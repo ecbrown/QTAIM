@@ -1,0 +1,4 @@
+preview/
+upload/
+__pycache__/
+*.pyc

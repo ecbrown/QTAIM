@@ -1,0 +1,276 @@
+{
+ "title": "QTAIM",
+ "url": "https://ecbrown.github.io/QTAIM/",
+ "rfwb_default": "~/src/rfwb",
+ "shared_js": [
+  "scene-render.js",
+  "rfwb-views.js",
+  "toy-views.js"
+ ],
+ "groups": [
+  {
+   "id": "h2p",
+   "title": "H₂⁺ and HD⁺, term by term"
+  },
+  {
+   "id": "toys",
+   "title": "The exact toys"
+  }
+ ],
+ "coming": [
+  {
+   "title": "The Dirac electron in spacetime algebra",
+   "card": "Relativity on H₂⁺-like dimers: the proper, charge and scalar densities side by side."
+  },
+  {
+   "title": "Quantum nuclei, exactly",
+   "card": "The three-body states of H₂⁺, HD⁺ and their isotopologues, with Goli and Shahbazian's multicomponent atoms."
+  },
+  {
+   "title": "A tetrahedron exploding",
+   "card": "Real H₄³⁺ breaking apart: the electron's topology through every kind of critical point in three dimensions."
+  },
+  {
+   "title": "Two electrons, then H₃⁺",
+   "card": "H₂ and HD with explicitly correlated functions, then the simplest polyatomic molecule."
+  }
+ ],
+ "pages": [
+  {
+   "slug": "h2p-r",
+   "group": "h2p",
+   "title": "From atoms to a molecule-ion",
+   "source": "tools/research/web/h2p-rscan.html",
+   "files": {
+    "scene-r-sto.json": "build/papers/rscan-h2p-sto-2026-11-30/scene-r.json",
+    "scene-r-gauss.json": "build/papers/rscan-h2p-2026-11-30/scene-r.json"
+   },
+   "card": "Bader's atoms of H₂⁺ from two separated atoms to a molecule-ion, and where the bond point turns classically forbidden.",
+   "question": "What happens when two isolated atoms become atoms in a molecule?",
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-r.md"
+   }
+  },
+  {
+   "slug": "h2p-field",
+   "group": "h2p",
+   "title": "H₂⁺ and HD⁺ in a field",
+   "source": "tools/research/web/h2p-field.html",
+   "files": {
+    "scene-sto.json": "build/papers/field-h2p-sto-2026-11-30/scene.json",
+    "scene.json": "build/papers/field-h2p-2026-11-30/scene.json"
+   },
+   "card": "A static field along the bond: how each atom's charge, dipole and surface respond, checked against exact differences.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-field.md"
+   }
+  },
+  {
+   "slug": "h2p-omega",
+   "group": "h2p",
+   "title": "H₂⁺ and HD⁺ at frequency ω",
+   "source": "tools/research/web/h2p-omega.html",
+   "files": {
+    "scene-omega-sto.json": "build/papers/omega-h2p-sto-2026-11-30/scene-omega.json",
+    "scene-omega-gauss.json": "build/papers/omega-h2p-2026-11-30/scene-omega.json"
+   },
+   "card": "Light below the first excitation: the atoms' response at frequency ω, in two bases.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-omega.md"
+   }
+  },
+  {
+   "slug": "h2p-transition",
+   "group": "h2p",
+   "title": "The excitation, atom by atom",
+   "source": "tools/research/web/h2p-transition.html",
+   "files": {
+    "scene-transition.json": "build/papers/transition-h2p-sto-2026-11-30/scene-transition.json"
+   },
+   "card": "The first excitation's transition moment, split by Bader's atoms into charge transfer and the atoms' own dipoles.",
+   "question": "Which atoms carry the transition moment, and how can one see it?",
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-transition.md"
+   }
+  },
+  {
+   "slug": "h2p-tunnelling",
+   "group": "h2p",
+   "title": "Tunnelling between atoms",
+   "source": "tools/research/web/h2p-tunnel.html",
+   "files": {
+    "scene-tunnel.json": "build/papers/tunnel-h2p-sto-2026-11-30/scene-tunnel.json"
+   },
+   "card": "Tunnelling ascribed to subsystems: the electron crosses between Bader's atoms through their interatomic surface.",
+   "question": "Can tunnelling, so common in quantum systems, be ascribed to subsystems?",
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-tunnelling.md"
+   }
+  },
+  {
+   "slug": "h2p-vibration",
+   "group": "h2p",
+   "title": "H₂⁺, HD⁺ and D₂⁺ vibrating",
+   "source": "tools/research/web/h2p-vib.html",
+   "files": {
+    "scene-vib.json": "build/papers/vib-h2p-sto-2026-11-30/scene-vib.json"
+   },
+   "card": "Zero-point motion and rotation: Bader's atoms averaged over each vibrational state, with the first isotope effects.",
+   "question": "What do vibration and rotation do to the atoms?",
+   "edits": [
+    [
+     "(Eric's policy)",
+     "(the multi-start policy)"
+    ],
+    [
+     "in the molecule-fixed frame Eric agreed to)",
+     "in the molecule-fixed frame)"
+    ]
+   ],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-vibration.md"
+   }
+  },
+  {
+   "slug": "h2p-laser",
+   "group": "h2p",
+   "title": "A laser that chooses the atom",
+   "source": "tools/research/web/h2p-localize.html",
+   "files": {
+    "scene-localize.json": "build/papers/localize-h2p-sto-2026-11-30/scene-localize.json"
+   },
+   "card": "The capstone: which part of the Bader split an optimal laser pulse steers through as H₂⁺ breaks.",
+   "question": "Can an optimal laser pulse act through a Bader quantity, so that subsystems matter beyond transferability?",
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-laser.md"
+   }
+  },
+  {
+   "slug": "toy-barrier-box",
+   "group": "toys",
+   "title": "The barrier box",
+   "source": "tools/research/web/toy-barrier-box.html",
+   "files": {
+    "scene-barrier-box.json": "build/papers/toys-2026-11-30/scene-barrier-box.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "The simplest system with subsystems: two atoms born when the middle turns classically forbidden.",
+   "question": "What is the simplest quantum system that exhibits subsystems?",
+   "edits": [
+    [
+     "It answers Eric's question of the simplest system with subsystems.",
+     "It answers the question of the simplest system with subsystems."
+    ]
+   ],
+   "review": {
+    "status": "pending",
+    "record": "reviews/toy-barrier-box.md"
+   }
+  },
+  {
+   "slug": "toy-harmonic",
+   "group": "toys",
+   "title": "Harmonic and double well",
+   "source": "tools/research/web/toy-harmonic.html",
+   "files": {
+    "scene-harmonic.json": "build/papers/toys-2026-11-30/scene-harmonic.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "The rigid-atom reference, and a double well whose charge-transfer pole sits at the tunnelling splitting.",
+   "question": null,
+   "edits": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/toy-harmonic.md"
+   }
+  },
+  {
+   "slug": "toy-double-delta",
+   "group": "toys",
+   "title": "The double delta",
+   "source": "tools/research/web/toy-double-delta.html",
+   "files": {
+    "scene-double-delta.json": "build/papers/toys-2026-11-30/scene-double-delta.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "A one-dimensional H₂⁺ with Kato's cusp exactly, and its transition split by Bader's atoms.",
+   "question": null,
+   "edits": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/toy-double-delta.md"
+   }
+  },
+  {
+   "slug": "toy-morse",
+   "group": "toys",
+   "title": "The Morse oscillator",
+   "source": "tools/research/web/toy-morse.html",
+   "files": {
+    "scene-morse.json": "build/papers/toys-2026-11-30/scene-morse.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "Exact levels that check the vibration page's solver.",
+   "question": null,
+   "edits": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/toy-morse.md"
+   }
+  },
+  {
+   "slug": "toy-free-electron",
+   "group": "toys",
+   "title": "The free electron",
+   "source": "tools/research/web/toy-free-electron.html",
+   "files": {
+    "scene-free-electron.json": "build/papers/toys-2026-11-30/scene-free-electron.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "The reference: uniform density, zero flux everywhere, no subsystem.",
+   "question": "Every comparison needs a reference.",
+   "edits": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/toy-free-electron.md"
+   }
+  }
+ ],
+ "data_host": {
+  "base": "https://ftp.ericcbrown.com/pub/QTAIM/",
+  "threshold_bytes": 1500000,
+  "note": "Pages with any data file above threshold_bytes fetch all their data from base/<slug>/. This machine's values (the folder served as base, and the link ids the source pages use for each other) live in site.local.json, which is not tracked. tools/upload.py copies the staged data there and checks every file over HTTPS, cross-origin header included."
+ }
+}
