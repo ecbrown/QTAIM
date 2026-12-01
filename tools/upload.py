@@ -28,6 +28,15 @@ def sha(path):
     return h.hexdigest()
 
 
+def load_local():
+    """This machine's values, kept out of git: the link ids the source pages use for each other, and the folder the data
+    host serves. Start from site.local.example.json."""
+    path = os.path.join(ROOT, "site.local.json")
+    if not os.path.exists(path):
+        sys.exit("site.local.json is missing: it holds this machine's link ids and data folder (copy site.local.example.json)")
+    return json.load(open(path, encoding="utf-8"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--go", action="store_true", help="required: the maintainer's go to publish the staged data")
@@ -36,7 +45,7 @@ def main():
     if not args.go:
         sys.exit("refusing: uploading publishes data; pass --go only with the maintainer's go")
     host = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))["data_host"]
-    src, dst, base = os.path.join(ROOT, "upload"), host["local_dir"], host["base"].rstrip("/") + "/"
+    src, dst, base = os.path.join(ROOT, "upload"), load_local().get("data_host", {}).get("local_dir"), host["base"].rstrip("/") + "/"
     if not os.path.isdir(src):
         sys.exit("nothing staged: run tools/build_site.py first")
     if not (dst and os.path.isdir(dst)):

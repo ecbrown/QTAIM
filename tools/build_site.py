@@ -93,7 +93,7 @@ def build_page(p, site, rfwb, out_dir, live, preview):
             problems.append(f"edit not found exactly once: {old[:50]!r}")
         src = src.replace(old, new)
     # links between pages: site-relative when the target is live, plain text otherwise
-    by_id = {q["artifact"]: q for q in site["pages"]}
+    by_id = {q["artifact"]: q for q in site["pages"] if q.get("artifact")}
 
     def relink(m):
         q = by_id.get(m.group(1))
@@ -168,12 +168,24 @@ def landing(site, live, preview):
     return tpl.replace("{{GROUPS}}", "".join(cards)).replace("{{COMING}}", coming)
 
 
+def load_local():
+    """This machine's values, kept out of git: the link ids the source pages use for each other, and the folder the data
+    host serves. Start from site.local.example.json."""
+    path = os.path.join(ROOT, "site.local.json")
+    if not os.path.exists(path):
+        sys.exit("site.local.json is missing: it holds this machine's link ids and data folder (copy site.local.example.json)")
+    return json.load(open(path, encoding="utf-8"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rfwb", default=os.path.expanduser("~/src/rfwb"))
     ap.add_argument("--preview", action="store_true", help="build every page into preview/ (local viewing only)")
     args = ap.parse_args()
     site = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
+    ids = load_local().get("artifacts", {})
+    for p in site["pages"]:
+        p["artifact"] = ids.get(p["slug"])
     passed = [p for p in site["pages"] if p["review"]["status"] == "passed"]
     for p in passed:
         if not os.path.exists(os.path.join(ROOT, p["review"]["record"])):

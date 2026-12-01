@@ -1,0 +1,68 @@
+# AGENTS.md
+
+These are the instructions for every coding agent working in this repository, in one file. Codex, Antigravity (`agy`),
+opencode, pi and the GitHub Copilot CLI read it directly. Claude Code reads it through `CLAUDE.md`, because Claude Code
+reads `AGENTS.md` itself only where there is no `CLAUDE.md`. Edit this file, never `CLAUDE.md`. Do not add
+`AGENTS.override.md`: Codex and pi read that instead of this file.
+
+## What QTAIM is
+
+- **A C library of orthodox QTAIM:** the quantum theory of atoms in molecules as Bader defined it (*Atoms in Molecules:
+  A Quantum Theory*, 1990). It covers:
+  - the critical points of the electron density, each certified;
+  - the bond paths and the molecular graph;
+  - the zero-flux interatomic surfaces and the atomic basins;
+  - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian
+    L(Ω), and the atomic energy by the virial theorem.
+- **Linkable from everything:** one stable C ABI, with bindings for Python, Julia, R, Fortran, C++, the Wolfram
+  Language (LibraryLink) and Rust. It is MIT-licensed, so any program, open or proprietary, can link it.
+- **Only finished code:** a part comes here from the maintainer's research code once it is final, validated against
+  Multiwfn and critic2, and reviewed. Experiments stay in the research code.
+- **The site** (`docs/`, served by GitHub Pages) is the showcase. It has one page per step of the climb, built from
+  `site.json` by `tools/build_site.py`.
+
+## The C library: rules for code as it arrives
+
+- **The language:** C17, with no VLAs (build with `-Werror=vla`), no `_Complex` (MSVC lacks it) and no `threads.h`
+  (macOS lacks it).
+- **Reentrant:** no mutable global or file-scope state. All state lives in an opaque context passed to each call.
+- **Threads:** OpenMP over pure kernels. Reductions run in a fixed order, so serial and threaded builds agree bit for
+  bit.
+- **Portable:** gcc, clang, icx and MSVC/clang-cl, on Linux, macOS, the BSDs and Windows.
+- **The public header is the contract:** it compiles as C17 and as C++17, and a breaking change bumps the major
+  version.
+- **Numerics:** analytic derivatives, with finite differences only as checks; adaptive integration before fixed grids.
+- **Honest output:** report the sum of N(Ω) minus N, and each atom's L(Ω), as computed. Never force closure, smooth a
+  result, or fill in a value.
+
+## The site
+
+- **Building:** `tools/build_site.py --rfwb <research code>` builds `docs/` from the reviewed pages. `--preview` builds
+  every page into `preview/` (ignored). `site.local.json` (ignored; start from `site.local.example.json`) holds one
+  machine's values.
+- **The review gate:** a page's `review.status` becomes `passed` only after an independent re-derivation of its
+  mathematics, of its numbers against the data, and of its citations. The record goes in `reviews/<slug>.md`, and the
+  build refuses `passed` without it.
+- **Openings** are neutral questions. Pages quote no one and link to no chat or private pages; the build checks both.
+- **Numbers** come only from computations, with their provenance; no value is typed in. Each page's scene has passed
+  its agreement test in the research code.
+- **Large data** is served from `data_host.base`. The build stages it in `upload/` (ignored). `tools/upload.py --go`
+  copies it and checks every file over HTTPS, the cross-origin header included.
+
+## Ground rules
+
+- **Nothing outward without an explicit go:** do not push, tag, release or upload data, and do not create, rename or
+  reconfigure anything on GitHub or on the data host, unless the maintainer asks for that action.
+- **Commits** are signed and carry no AI attribution or co-author trailers.
+- **Licences:** code is MIT (`LICENSE`); text and figures are CC BY 4.0 (`LICENSE-CONTENT.md`).
+- **Processes:** kill only processes you started, by their PID; never by name or pattern.
+
+## Agent files
+
+Each agent's file loading was checked on 2026-11-30, against Claude Code 2.1.333, Codex 0.172.0, Antigravity CLI
+1.5.20, opencode 2.4.3, pi 1.7.0 and Copilot CLI 1.0.117:
+- **opencode** skips a `CLAUDE.md` that sits beside an `AGENTS.md`.
+- **pi** takes the first of `AGENTS.override.md`, `AGENTS.md` and `CLAUDE.md`.
+- **Copilot** loads every one of them that exists, which is why there is no `GEMINI.md` here.
+
+Recheck when an agent changes how it finds its instructions.

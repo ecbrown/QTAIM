@@ -1,0 +1,4 @@
+{
+ "artifacts": {"<page slug>": "<the id the source pages use to link to that page>"},
+ "data_host": {"local_dir": "/path/to/the/folder/served/as/data_host.base"}
+}

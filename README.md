@@ -36,6 +36,9 @@ tools/build_site.py --rfwb ~/src/rfwb            # the published site: docs/ (re
 tools/build_site.py --rfwb ~/src/rfwb --preview  # every page, into preview/, for local viewing only
 ```
 
+`site.local.json`, which is not tracked, holds one machine's values: the link ids the source pages use for each
+other, and the folder the data host serves. Start from `site.local.example.json`.
+
 The build wraps each page in a full HTML document, replaces its opening with a neutral question, points shared
 scripts at `docs/assets/`, rewrites links between pages, checks each scene's agreement test, and records every file's
 SHA-256 in `docs/manifest.json`. Pages with large data fetch it from `https://ftp.ericcbrown.com/pub/QTAIM/<page>/`;
