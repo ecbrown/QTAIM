@@ -1,0 +1,33 @@
+# Independent Review: `h2p-sta` ("Where Bader's atoms live for a Dirac electron")
+
+- **Page:** `tools/research/web/h2p-sta.html` (`slug: h2p-sta`)
+- **Scene & Data:** `build/papers/sta-h2p-2026-11-30/scene-sta.json`, `h2p_sta.json`, `gates.json`, `dirac_crosscheck.json`, `rstar_checks.json`
+- **Reviewed `rfwb` Commits:** Solver & data `201591b` / `4d94101`; scene & page after resolution of all blocking findings `3062a56` (`05121e0`)
+- **Verdict:** **passed**
+
+## 1. Derivations Re-derived Step by Step
+
+1. **Restricted Kinetic Balance (RKB) Two-Centre Dirac–Coulomb Operator (`dirac2c.py`):**
+   - Verified closed-form $\boldsymbol{\sigma}\cdot\nabla$ action on two-centre Slater spinor primitives $w_a z^b r^k e^{-\zeta r}$ for both Kramers partners $m_j = +\tfrac{1}{2}$ and $m_j = -\tfrac{1}{2}$, associated Legendre and radial normalizations, prolate-spheroidal $\ln(\lambda - 1) \times \operatorname{atanh}(\mu)$ quadrature Jacobians, and Dyall's modified Dirac generalized eigenproblem with mass-gap midpoint branch cut $E > -c^2$ ($E_{\mathrm{Dirac}} > 0$). **Verdict: exact.**
+2. **Spacetime Algebra ($G_{1,3,0}$, West Coast) Bilinears, Analytic Derivatives, & Symmetry:**
+   - Re-derived analytic values, gradients, and Hessians for all eight fields: $J^0 = \psi^\dagger\psi$, $\sigma = \bar{\psi}\psi$, $\omega = \bar{\psi} i \gamma^5 \psi = -2\operatorname{Im}(L^\dagger S)$, proper density $|J| = \sqrt{(J^0)^2 - |\mathbf{j}|^2/c^2} = \sqrt{\sigma^2 + \omega^2}$ (Fierz identity), spatial current $\mathbf{j} = c\,\psi^\dagger\boldsymbol{\alpha}\psi$, and Doran–Lasenby chiral angle $\beta_{\mathrm{DL}} = -\operatorname{atan2}(\omega, \sigma)$.
+   - Verified cylindrical symmetry along the internuclear axis $s = 0$ ($\mathbf{j} = \mathbf{0} \implies |J| = \psi^\dagger\psi$, while $\omega \ne 0$ off the midplane) and $\sigma_{1/2g}$ inversion parity $\beta P = +1$ across the midplane $t = 1$ ($\omega = \beta = 0$ on $t = 1$ so $|J| = \bar{\psi}\psi$ where $\sigma > 0$, and $\psi_S(\mathbf{r}_b) = \mathbf{0}$ at the midpoint so all three densities share $Z^{-3}\rho_b$ while splitting in $Z^{-5}\nabla^2\rho_b$).
+   - Verified Kramers closed-shell pairing: summing $\psi_+$ and $\mathcal{T}\psi_+$ cancels $\mathbf{j}$ and $\omega$ so $|J_{\mathrm{pair}}| = J^0_{\mathrm{pair}}$, whereas $\sigma_{\mathrm{pair}} = J^0_{\mathrm{pair}} - 4|S_+|^2$ remains smaller wherever $S_+ \ne 0$. **Verdict: exact.**
+3. **Regional Dirac Action & Zero-Flux Convention (`I3`):**
+   - Re-derived on-shell vanishing of the symmetric first-order Dirac Lagrangian density $\mathcal{L}_D(\mathbf{r}) \equiv 0$ and the boundary current variation, confirming that 4-component zero-flux basins of $|J|$, $\psi^\dagger\psi$, and $\bar{\psi}\psi$ are distinct candidate definitions whose differences scale as $O(Z^2\alpha^2)$. **Verdict: exact.**
+
+## 2. Numbers Checked Against Data & Independent Reference
+
+- **Gates 0–9 (`gates.json`, `dirac_crosscheck.json`):**
+  - Analytic gradients/Hessians vs central differences: worst relative difference $8.1 \times 10^{-10}$.
+  - One-centre point nucleus vs exact $c^2(\gamma - 1)$: $+5.5 \times 10^{-11}$ ($Z = 92$) to $+7.5 \times 10^{-10}$ ($Z = 1$); Visscher–Dyall Gaussian nucleus vs DOP853 shooting (`radial_1s`) agrees to $4 \times 10^{-10}$ ($Z = 92$ shift $+7.0389836$ vs $+7.0389832$ Ha).
+  - `DIRAC` `.ONESYS` cross-check (`Z = 1, 20, 50, 92`, Gaussian nuclei): dimer energy within $2.7 \times 10^{-8}$ to $9.1 \times 10^{-8}$ relative; 10-point $\psi^\dagger\psi$ within $4.6 \times 10^{-4}$.
+  - Independent PySCF 4-component RKB spinor cross-check (`int1e_spnucsp_spinor`) independently reproduced $E_{\mathrm{Dirac}}$ and all six pointwise bilinears (`charge`, `scalar`, `proper`, `omega`, `beta`, `j_phi`) on and off the axis at $Z = 1, 20, 50, 92$.
+- **All 60/60 `(Z, model, density)` `R*` roots & Lengyel collars:**
+  - Verified at $Z = 92$ (point): $Z R^* = 4.40$ ($\psi^\dagger\psi$), $4.87$ ($|J|$), $5.79$ ($\bar{\psi}\psi$), exceeding the extended-basis (`d8 f6 g3`) spread ($\le 0.019$) by $25\times$–$73\times$.
+  - `agreement-sta.json` passes across all 180 view combinations (`max_abs_difference_bohr = 0.0`, moved-frame motor invariance $1.12 \times 10^{-14}$).
+
+## 3. Citations & Findings Resolution
+
+- Checked Doran & Lasenby (2003) ch. 8 eqs. (8.20), (8.67)–(8.83), Visscher & Dyall (1997), and `spec/action-principle.md` / `spec/novelty.md` tags (`(abstract)` qualifiers added for unread/abstract-only relativistic QTAIM papers, and scalar ZORA $\mathbf{p}\cdot K(\mathbf{r})\mathbf{p}$ distinguished from spin–orbit $\boldsymbol{\sigma}\cdot\mathbf{p} K(\mathbf{r})\boldsymbol{\sigma}\cdot\mathbf{p}$).
+- All seven Part-A blocking findings (`A1` axis vs midplane $\omega,\beta$ symmetry and axisymmetric $\beta$ canvas, `A2` closed-shell Kramers Fierz statement, `A3` Gate 6/8/9 JSON bindings with zero numeric fallback literals, `A4` Brent endpoint jitter vs fixed-basis smoothness and unsigned zero formatting, `A5` scaled `Z z` graph scale bar and labels, `A6` clean `3062a56` provenance with zero `-dirty` strings, and `A7` scalar ZORA operator & `[abstract]` tags) were verified resolved on `rfwb` `3062a56`.

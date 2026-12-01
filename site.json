@@ -13,22 +13,18 @@
    "title": "H₂⁺ and HD⁺, term by term"
   },
   {
+   "id": "tetra",
+   "title": "A tetrahedron exploding"
+  },
+  {
    "id": "toys",
    "title": "The exact toys"
   }
  ],
  "coming": [
   {
-   "title": "The Dirac electron in spacetime algebra",
-   "card": "Relativity on H₂⁺-like dimers: the proper, charge and scalar densities side by side."
-  },
-  {
    "title": "Quantum nuclei, exactly",
    "card": "The three-body states of H₂⁺, HD⁺ and their isotopologues, with Goli and Shahbazian's multicomponent atoms."
-  },
-  {
-   "title": "A tetrahedron exploding",
-   "card": "Real H₄³⁺ breaking apart: the electron's topology through every kind of critical point in three dimensions."
   },
   {
    "title": "Two electrons, then H₃⁺",
@@ -151,6 +147,23 @@
    }
   },
   {
+   "slug": "h2p-driven",
+   "group": "h2p",
+   "title": "Driving the excitation in time, and flux through a moving surface",
+   "source": "tools/research/web/h2p-driven.html",
+   "files": {
+    "scene-driven.json": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json"
+   },
+   "card": "A resonant π-pulse drives H₂⁺ from σ_g to σ_u: the bond point fades to zero, and the flux through the moving zero-flux surface matches dN_A/dt.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "pending",
+    "record": "reviews/h2p-driven.md"
+   }
+  },
+  {
    "slug": "h2p-laser",
    "group": "h2p",
    "title": "A laser that chooses the atom",
@@ -165,6 +178,40 @@
    "review": {
     "status": "pending",
     "record": "reviews/h2p-laser.md"
+   }
+  },
+  {
+   "slug": "h2p-sta",
+   "group": "h2p",
+   "title": "The Dirac electron in spacetime algebra",
+   "source": "tools/research/web/h2p-sta.html",
+   "files": {
+    "scene-sta.json": "build/papers/sta-h2p-2026-11-30/scene-sta.json"
+   },
+   "card": "Relativity on H₂⁺-like dimers from Z = 1 to 92: the proper, charge and scalar densities side by side, with point and finite nuclei.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-sta.md"
+   }
+  },
+  {
+   "slug": "h4-explode",
+   "group": "tetra",
+   "title": "Real H₄³⁺ exploding",
+   "source": "tools/research/web/h4-explode.html",
+   "files": {
+    "scene-tetra.json": "build/papers/h4-3plus-2026-11-30/scene-tetra.json"
+   },
+   "card": "Real H₄³⁺ breaking apart: the electron's topology through all three χ = 1 three-dimensional scenarios and four-dimensional spacetime critical points.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h4-explode.md"
    }
   },
   {

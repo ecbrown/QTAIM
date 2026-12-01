@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real H₄³⁺ Exploding: Four-Centre Topology in Space and Spacetime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --ring: #1f7a4d; --cage: #b3680d; --rho: #1d5e9c;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --ring: #6fd3a0; --cage: #e9a24a; --rho: #9cc3e6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --ring: #6fd3a0; --cage: #e9a24a; --rho: #9cc3e6; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1140px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; } h2 { font-size: 20px; } h3 { font-size: 16.5px; }
+p { margin: 0; max-width: 74ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; position: sticky; top: 0; z-index: 2; }
+.controls label { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.controls input[type=range] { width: min(230px, 48vw); accent-color: var(--target); }
+.controls output { font-family: var(--mono); font-size: 13px; color: var(--fg); min-width: 14ch; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.seg button, .play { font: 600 13px var(--display); padding: 5px 12px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.play { border: 1px solid var(--rule); border-radius: 999px; }
+.seg button[aria-pressed="true"], .play[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible, .play:focus-visible, input:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td { font-family: var(--mono); font-size: 12.5px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 9px 12px; font-size: 13px; display: grid; gap: 5px; }
+.callout.gap { border-left-color: var(--target); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 18px; }
+.tier { display: grid; gap: 10px; }
+.tier > h3 small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-left: 8px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 13px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.col .ch { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.col p { font-size: 13.5px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 3px 1px; font-size: 15.5px; }
+.eq.raw { font: 12.5px var(--mono); white-space: pre-wrap; color: var(--muted); }
+.num { font-family: var(--mono); font-size: 0.95em; }
+.space { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--inset); cursor: grab; touch-action: none; }
+.space:active { cursor: grabbing; }
+.space canvas, canvas.plane { width: 100%; height: auto; display: block; border-radius: 8px; background: var(--inset); }
+.graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.links { display: grid; gap: 6px; font-size: 13.5px; }
+.links a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.92em; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 900px) { .pair, .pair2, .graphs { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">rfwb · ℒ<sub>chem</sub> §2.4 + §2.5 + §2.3 · real H₄³⁺ Coulomb explosion · approach.md §2.1</div>
+  <h1>Real H₄³⁺ exploding: four-centre topology in space and spacetime</h1>
+  <p class="lede">One electron on four real protons (Z = 1) at the vertices of a regular tetrahedron of edge a, with real c = 137.036.
+    Because U(a) = E<sub>A₁</sub>(a) + 6/a is repulsive at every size, the protons' quantum mechanics is a T<sub>d</sub>-symmetric Coulomb
+    explosion wavepacket χ(a, t). As the cluster expands, the electron's Bader topology passes through all three χ = 1 3D scenarios — one central
+    non-nuclear maximum (1, 0, 0, 0), the 5-attractor star (5, 4, 0, 0), and the full tetrahedral cage (4, 6, 4, 1) decaying toward four
+    asymptotic H atoms — while its Born–Huang density ρ(<b>r</b>, t) traces worldlines and 4×4 spacetime critical points.</p>
+  <div class="result" id="result"></div>
+</header>
+
+<section class="panel theory" aria-labelledby="theory-h">
+  <h2 id="theory-h">From the tetrahedral Lagrangian to spacetime critical points</h2>
+  <p class="note">Kosher ℒ<sub>chem</sub> throughout: real charges, cusp-correct multi-start T<sub>d</sub> Slater wavefunctions, FFT split-operator
+    nuclear dynamics, Gregory kink-rule Born–Huang densities, and Breit–Pauli relativity checked against four-component DIRAC.</p>
+  <div class="tier">
+    <h3>Clamped-nuclei topology, and why T_d fixes the centre's critical-point type<small>chemical-lagrangian.md §2.1</small></h3>
+    <div class="pair"><div class="col" id="t-a"></div><div class="col" id="t-b"></div></div>
+  </div>
+  <div class="tier">
+    <h3>Quantum Coulomb explosion, and the swept-cusp Born–Huang density<small>chemical-lagrangian.md §2.4, §2.5</small></h3>
+    <div class="pair"><div class="col" id="t-c"></div><div class="col" id="t-d"></div></div>
+  </div>
+  <div class="tier">
+    <h3>4×4 Spacetime critical points, and relativity at real c<small>chemical-lagrangian.md §2.3</small></h3>
+    <div class="pair"><div class="col" id="t-e"></div><div class="col" id="t-f"></div></div>
+  </div>
+</section>
+
+<div class="controls">
+  <label for="a-slider">clamped edge a <input type="range" id="a-slider" min="0" max="50" step="1" value="18"><output id="a-out"></output></label>
+  <label for="t-slider">explosion t <input type="range" id="t-slider" min="0" max="57" step="1" value="0"><output id="t-out"></output></label>
+  <button class="play" id="play" type="button" aria-pressed="false">▶ explode</button>
+  <div class="seg" role="group" aria-label="slice plane">
+    <button type="button" id="pl-sigma_d" aria-pressed="true">σ_d mirror plane</button>
+    <button type="button" id="pl-face_234" aria-pressed="false">face (2,3,4) plane</button>
+  </div>
+</div>
+
+<section class="pair2">
+  <div class="panel">
+    <h2 id="static-h"><span class="dim">2D Lengyel</span>Clamped topology in the σ_d mirror plane (a dial)</h2>
+    <canvas class="plane" id="cv-static" width="520" height="420" role="img" aria-label="Critical points, protons, Lengyel centre quadric and density map in the tetrahedral plane"></canvas>
+    <div class="legend">
+      <span style="color:var(--atom)">● (3,−3) attractor</span>
+      <span style="color:var(--charge)">■ (3,−1) bond</span>
+      <span style="color:var(--ring)">▲ (3,+1) ring</span>
+      <span style="color:var(--cage)">◆ (3,+3) cage</span>
+      <span>○ proton (not yet a max)</span>
+    </div>
+    <p class="note" id="static-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">3D T_d</span>The tetrahedron and all symmetry critical points</h2>
+    <div class="space" id="tetra3d" role="img" aria-label="Interactive 3D tetrahedron showing all 4 protons, 6 edges and symmetry-replicated critical points; drag to rotate"></div>
+    <p class="note" id="tetra3d-note"></p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">4D time</span>Quantum explosion: Born–Huang density &amp; topological events</h2>
+    <canvas class="plane" id="cv-time" width="520" height="360" role="img" aria-label="Born-Huang wavepacket density slice at the nearest mapped explosion time"></canvas>
+    <div class="tablewrap"><table id="evtable"></table></div>
+    <p class="note" id="time-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">wavepacket</span>⟨a⟩(t), energy release, and centre worldline</h2>
+    <div class="graphs" id="dynplots"></div>
+    <p class="note" id="dyn-note"></p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">4×4 Hessian</span>Spacetime critical points (∇ρ = 0, ∂_tρ = 0)</h2>
+    <div class="tablewrap"><table id="sttable"></table></div>
+    <p class="note" id="st-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">boundaries</span>Exact clamped bifurcation &amp; turning-surface roots</h2>
+    <div class="tablewrap"><table id="bndtable"></table></div>
+    <p class="note" id="bnd-note"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="dim">a axis</span>Clamped potential curves, cusp test, and relativity from a = 0.3 to 30 bohr</h2>
+  <p class="note">Vertical dashed line: the selected edge a. Solid vertical references mark a₁ (where the four protons become attractors)
+    and a₂ (where the centre flips from a non-nuclear attractor to a cage point).</p>
+  <div class="minis" id="minis"></div>
+</section>
+
+<section class="panel"><h2>The gap register</h2><div class="callout gap" id="gaps"></div></section>
+<section class="panel"><h2>Gate checks and independent PySCF / DIRAC validation</h2><div class="tablewrap"><table id="checks"></table></div></section>
+<section class="panel"><h2>Where QTAIM specialists have worked on this</h2><div class="callout" id="prior"></div></section>
+<section class="panel"><h2>Neighbouring pages</h2><div class="links" id="links"></div></section>
+<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"></ul></section>
+<footer id="footer"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../assets/scene-render.js"></script>
+<script src="../assets/rfwb-views.js"></script>
+<script>window.QTAIM_DATA = "https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/";</script>
+<script>
+const V = window.RfwbViews;
+let S = null, iA = 18, iT = 0, plane = "sigma_d", timer = null, box3d = null;
+const SQ2 = Math.sqrt(2), SQ3 = Math.sqrt(3), SQ6 = Math.sqrt(6);
+const VDIRS = [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]];
+
+function eq(tex) {
+  const d = document.createElement("div"); d.className = "eq";
+  if (window.katex) { try { d.innerHTML = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: false })
+    .replace(/<mi mathvariant="script"([^>]*)>L<\/mi>/g, '<mi mathvariant="normal"$1>ℒ</mi>'); return d; } catch (_) {} }
+  d.classList.add("raw"); d.textContent = tex; return d;
+}
+function fill(id, head, parts) {
+  const box = document.getElementById(id); box.innerHTML = "";
+  const h = document.createElement("div"); h.className = "ch"; h.innerHTML = head; box.appendChild(h);
+  for (const part of parts) box.appendChild(typeof part === "object" ? eq(part.tex) : Object.assign(document.createElement("p"), { innerHTML: part }));
+}
+const M = tex => ({ tex });
+const tx = (x, d) => (x < 0 ? "-" : "") + Math.abs(x).toFixed(d);
+const fx = (x, d) => (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+const sci = (x, d = 1) => { if (!Number.isFinite(x)) return "—"; if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); return (x < 0 ? "−" : "") + (Math.abs(x) / 10 ** e).toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e); };
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex = c => { const m = /^#([0-9a-f]{6})$/i.exec(c); const n = m ? parseInt(m[1], 16) : 0x888888; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+
+const srow = () => S.tables.scan[iA];
+const frow = () => S.timeline.frames[iT];
+const bndOf = kind => (S.tables.boundaries || []).find(b => b.kind === kind && Number.isFinite(b.a) && (b.shells || []).length === 14);
+
+function scenarioName(r) {
+  if (r.below_floor || !r.counts) return "T_d cage with interior CPs decayed below 10⁻¹⁴ au floor (4 nuclear maxima observed)";
+  const c = r.counts;
+  if (c.n === 1 && c.b === 0) return "compact central non-nuclear attractor (1, 0, 0, 0)";
+  if (c.n === 5 && c.b === 4) return "5-attractor star (5, 4, 0, 0)";
+  if (c.n === 4 && c.b === 6 && c.r === 4 && c.c === 1) return "full T_d cage (4, 6, 4, 1)";
+  return `(${c.n}, ${c.b}, ${c.r}, ${c.c})`;
+}
+
+function drawResult() {
+  const r = srow(), fr = frow(), ex = S.explosion, a1 = bndOf("proton_maximum"), a2e = bndOf("centre_energy"), a2l = bndOf("centre_laplacian");
+  const auFs = S.units.au_time_fs || 0.024188843265857;
+  const phStr = r.below_floor ? "interior below 10⁻¹⁴ floor; exact χ = 1" : `Poincaré–Hopf n − b + r − c = <b>${r.poincare_hopf}</b>`;
+  document.getElementById("result").innerHTML =
+    `<p>Clamped at edge <b>a = ${r.a} bohr</b>: E<sub>A₁</sub> = <b>${fx(r.E, 7)}</b>, U(a) = E + 6/a = <b>${fx(r.U, 6)}</b> hartree, and the topology is the <b>${scenarioName(r)}</b> ` +
+    `(${phStr}; Kato cusp d ln ρ̄/dr = <b>${fx(r.cusp_ratio, 4)}</b>). ` +
+    `Static bifurcations: protons turn into attractors at <b>a₁ = ${a1 ? a1.a.toFixed(4) : "—"} bohr</b>; the centre flips from (3,−3) to (3,+3) at <b>a₂ = ${a2e ? a2e.a.toFixed(4) : (a2l ? a2l.a.toFixed(4) : "—")} bohr</b>.</p>` +
+    `<p class="note">In the quantum Coulomb explosion from a₀ = ${ex.initial_state.a0} bohr (KER = <b>${ex.ker.from_energy_conservation.toFixed(4)} hartree</b>), at frame <b>t = ${fr.t.toFixed(1)} au (${(fr.t * auFs).toFixed(2)} fs)</b> ` +
+    `the wavepacket sits at ⟨a⟩ = <b>${fr.a_mean.toFixed(3)} ± ${fr.a_width.toFixed(3)} bohr</b> with Born–Huang counts <b>(${fr.counts.n}, ${fr.counts.b}, ${fr.counts.r}, ${fr.counts.c})</b> (χ = ${fr.poincare_hopf}).</p>`;
+}
+
+function drawTheory() {
+  const r = srow(), ex = S.explosion, a1 = bndOf("proton_maximum"), a1k = bndOf("proton_maximum_kato"), a2e = bndOf("centre_energy"), a2l = bndOf("centre_laplacian");
+  const c0 = r.cps.find(c => c.axis === "centre");
+  fill("t-a", "Lagrangian and repulsive BO surface", [
+    "One electron on four protons at R<sub>A</sub> = (a / 2√2) s<sub>A</sub> (r<sub>v</sub> = a√6 / 4 from the centre) has clamped-nuclei energy U(a) = E<sub>A₁</sub>(a) + 6/a, solved in a T<sub>d</sub>-projected Slater basis (1s..5f on every proton):",
+    M(String.raw`\mathcal{L}^{\mathrm{BO}}=\int\Big[\tfrac{i}{2}(\psi^*\partial_t\psi-\psi\partial_t\psi^*)-\tfrac12|\nabla\psi|^2-V\psi^2\Big]d^3r-\frac{6}{a}`),
+    M(String.raw`E_{A_1}(${r.a})=${tx(r.E, 8)},\qquad U(${r.a})=${tx(r.U, 7)}\ \text{hartree}`),
+    `At this size PySCF aug-cc-pV5Z lies ${Number.isFinite(r.E_aug_cc_pV5Z) ? sci(r.E_aug_cc_pV5Z - r.E, 2) + " hartree above" : "beside"} our Slater energy, and the spherical nuclear cusp is d ln ρ̄/dr = ${fx(r.cusp_ratio, 4)} (exact Kato: −2).`,
+  ]);
+  fill("t-b", "Why T_d fixes the centre's critical-point type", [
+    "At the tetrahedron's centre <b>r</b> = <b>0</b>, T<sub>d</sub> symmetry forces ∇ρ = <b>0</b> and makes the 3×3 Hessian isotropic, H<sub>c</sub> = ⅓(∇²ρ<sub>c</sub>) I₃. For an exact one-electron eigenstate ∇²ρ<sub>c</sub> = 4(V<sub>c</sub> − E)ρ<sub>c</sub> with V<sub>c</sub> = −16/(a√6):",
+    M(String.raw`V_c-E=${tx(r.V_centre - r.E, 6)}\ \text{hartree},\qquad \nabla^2\rho_c=${c0 && Number.isFinite(c0.laplacian) ? tx(c0.laplacian, 6) : "\\text{—}"}`),
+    `Where V<sub>c</sub> &lt; E, all three eigenvalues are negative and the centre is a <b>(3,−3) non-nuclear attractor</b>; where V<sub>c</sub> &gt; E, all three are positive and it becomes a <b>(3,+3) cage point</b>! ` +
+      `Protons become attractors at a₁ = ${a1 ? a1.a.toFixed(5) : "—"} bohr (${a1k ? a1k.a.toFixed(5) : "—"} with exact Kato slope); E = V<sub>c</sub> at a₂ = ${a2e ? a2e.a.toFixed(5) : "—"} bohr (basis ∇²ρ<sub>c</sub> = 0 at ${a2l ? a2l.a.toFixed(5) : "—"} bohr).`,
+  ]);
+  fill("t-c", "1D T_d quantum Coulomb explosion", [
+    "When all four protons move radially in step (bending modes frozen, labelled), 4 · ½ m<sub>p</sub> ṙ² = ½(3m<sub>p</sub>/2) ȧ², giving effective mass M = 3m<sub>p</sub>/2 = 2754.23 m<sub>e</sub>:",
+    M(String.raw`i\partial_t\chi(a,t)=\Big[-\frac{1}{2M}\frac{\partial^2}{\partial a^2}+U(a)\Big]\chi(a,t),\qquad M=\tfrac32 m_p`),
+    M(String.raw`\mathrm{KER}=\langle\chi_0|\hat{H}|\chi_0\rangle-\big(-\tfrac12\big)=${ex.ker.from_energy_conservation.toFixed(6)}\ \text{hartree}\quad(\text{classical from rest: }${ex.ker.classical_from_rest.toFixed(6)})`),
+    `Symmetry forbids A₁ breathing motion from coupling to the asymptotically degenerate T₂ manifold; against the first excited A₁′ state the peak Massey parameter is ξ<sub>max</sub> = ${ex.nonadiabatic.max_xi.toFixed(4)} ≪ 1.`,
+  ]);
+  fill("t-d", "Born–Huang density and the swept Kato cusp", [
+    "At leading Born–Huang order the electron density and its time derivatives are averages over |χ(a, t)|²:",
+    M(String.raw`\rho(\mathbf{r},t)=\int |\chi(a,t)|^2\,\rho_{\mathrm{BO}}(\mathbf{r};a)\,da,\qquad \partial_t|\chi|^2=2\operatorname{Im}(\chi^*\hat{H}\chi)`),
+    "Along each C<sub>3v</sub> vertex half-axis, a proton crosses distance z at edge a*(z) = 4z/√6: ρ<sub>BO</sub> has a cusp kink in a, producing a transverse line cusp (−∞) and an axial curvature jump 4ψ<sub>A</sub>s<sub>iso</sub>(da*/dz), integrated to O(h⁴) by Gregory's split kink rule.",
+  ]);
+  const stCps = S.spacetime.critical_points || [];
+  const totalStPts = stCps.reduce((acc, c) => acc + (c.multiplicity || 1), 0);
+  fill("t-e", "4×4 Spacetime critical points", [
+    "In 4D spacetime (x, y, z, t), critical points satisfy ∇ρ = <b>0</b> and ∂<sub>t</sub>ρ = 0 simultaneously, classified as (4, n₊ − n₋) by the inertia of the 4×4 Hessian (strictly coordinate- and unit-invariant by Sylvester's law of inertia). On each symmetry axis the transverse spatial block decouples from the 2×2 (z, t) block:",
+    M(String.raw`\mathcal{H}_{4\times4}=\mathcal{H}_{\perp}\oplus\begin{pmatrix}\partial_z^2\rho & \partial_t\partial_z\rho \\ \partial_t\partial_z\rho & \partial_t^2\rho\end{pmatrix}`),
+    `Found <b>${stCps.length} T<sub>d</sub> orbits (${totalStPts} spacetime critical points)</b>: the t = 0 rest-state centre <b>${(stCps[0] || {}).type || "(4,−4)"}</b> maximum, plus the t &gt; 0 vertex worldline's temporal minimum <b>(4,−2)</b> (×4) and temporal maximum <b>(4,−4)</b> (×4) as inter-proton overlap vanishes before packet spreading dominates.`,
+  ]);
+  const dirRows = ((S.relativity || {}).dirac || []);
+  const d2 = dirRows.find(x => x.a === 2.0) || dirRows[0] || {};
+  fill("t-f", "Relativity at real c: Breit–Pauli vs DIRAC", [
+    "In the nondegenerate real A₁ ground state, first-order spin–orbit coupling vanishes identically; relativity enters via mass–velocity and four-proton Darwin terms, interpolating between united-atom Be³⁺ (−Z⁴/8c², Z = 4) and separated H (−1/8c²):",
+    M(String.raw`E_{\mathrm{rel}}=E_{\mathrm{MV}}+E_{\mathrm{D}}=-\frac{1}{8c^2}\langle p^4\rangle+\frac{\pi}{2c^2}\sum_{A=1}^4\rho(\mathbf{R}_A)=${tx(r.terms.E_rel, 8)}`),
+    `At a = ${d2.a || 2} bohr, four-component DIRAC (.ONESYS) gives E<sub>DC</sub> − E<sub>NR</sub> = ${sci(d2.shift_point, 3)} hartree against Slater Breit–Pauli ${sci(d2.slater_E_rel, 3)}; relativity shifts the explosion KER by ${sci(ex.relativity.ker_shift, 3)} hartree.`,
+  ]);
+}
+
+function drawPlaneMap(cvId, mapEntry, fallbackRow, protonsAreMaxima) {
+  const cv = document.getElementById(cvId), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const bg = hex(css("--inset")), cRho = hex(css("--rho"));
+  ctx.fillStyle = css("--inset"); ctx.fillRect(0, 0, W, H);
+  if (mapEntry && mapEntry.planes && mapEntry.planes[plane]) {
+    const pm = mapEntry.planes[plane], uArr = pm.u, vArr = pm.v, n = uArr.length;
+    const u0 = uArr[0], u1 = uArr[n - 1], du = (u1 - u0) / (n - 1);
+    const K = Math.min(W, H) / (u1 - u0), ox = (W - K * (u1 - u0)) / 2, oy = H / 2;
+    let vmax = 1e-6;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) vmax = Math.max(vmax, pm.rho[i][j]);
+    const img = ctx.createImageData(W, H), DEC = 5.5;
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      const u = u0 + (px - ox) / K, v = (oy - py) / K;
+      let col = bg;
+      if (u >= u0 && u <= u1 && v >= u0 && v <= u1) {
+        const fi = Math.min(n - 1.000001, Math.max(0, (u - u0) / du)), fj = Math.min(n - 1.000001, Math.max(0, (v - u0) / du));
+        const i = Math.floor(fi), j = Math.floor(fj), fu = fi - i, fv = fj - j;
+        const val = (1 - fu) * (1 - fv) * pm.rho[i][j] + fu * (1 - fv) * pm.rho[i + 1][j] + (1 - fu) * fv * pm.rho[i][j + 1] + fu * fv * pm.rho[i + 1][j + 1];
+        const a = Math.max(0, Math.min(1, (Math.log10(Math.max(val, 1e-30) / vmax) + DEC) / DEC));
+        col = [0, 1, 2].map(q => Math.round(bg[q] + (cRho[q] - bg[q]) * a));
+      }
+      const o = 4 * (py * W + px); img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const X = u => ox + (u - u0) * K, Y = v => oy - v * K;
+    for (const [pu, pv] of pm.protons || []) {
+      ctx.strokeStyle = css(protonsAreMaxima ? "--surface" : "--fg");
+      ctx.fillStyle = css("--atom"); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(X(pu), Y(pv), 6.5, 0, 2 * Math.PI);
+      if (protonsAreMaxima) { ctx.fill(); ctx.stroke(); } else ctx.stroke();
+    }
+    for (const c of pm.critical_points || []) drawCpGlyph(ctx, X(c.uv[0]), Y(c.uv[1]), c.type);
+    return { X, Y, K, ox, oy };
+  }
+  // Exact Lengyel σ_d scene fallback for any of the 51 sizes
+  const r = fallbackRow, half = Math.max(2.2, r.r_vertex + 1.8);
+  const K = Math.min(W, H) / (2 * half), ox = W / 2, oy = H / 2;
+  const X = u => ox + u * K, Y = v => oy - v * K;
+  ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.stroke();
+  const prims = RfwbScene.resolve(S, "sigma_d", { a: r.a });
+  for (const p of prims.filter(q => q.kind === "polyline" && q.layer === "collars")) {
+    ctx.strokeStyle = css("--target"); ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+    for (const sg of [1, -1]) {
+      ctx.beginPath(); p.points.forEach(([t, s], k) => (k ? ctx.lineTo(X(t), Y(sg * s)) : ctx.moveTo(X(t), Y(sg * s)))); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  for (const p of prims.filter(q => q.kind === "point" && q.role === "nucleus")) {
+    ctx.strokeStyle = css("--atom"); ctx.fillStyle = css("--atom"); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(p.at[0]), Y(p.at[1]), 6.5, 0, 2 * Math.PI);
+    if (r.proton_is_maximum) ctx.fill(); else ctx.stroke();
+  }
+  for (const p of prims.filter(q => q.kind === "point" && q.layer === "cps")) {
+    const tp = { "cp-attractor": "(3,-3)", "cp-bond": "(3,-1)", "cp-ring": "(3,+1)", "cp-cage": "(3,+3)" }[p.role] || "(3,-1)";
+    drawCpGlyph(ctx, X(p.at[0]), Y(p.at[1]), tp);
+  }
+  ctx.strokeStyle = css("--muted"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(14, H - 14); ctx.lineTo(14 + K, H - 14); ctx.stroke();
+  ctx.font = "11.5px " + css("--mono"); ctx.fillStyle = css("--muted"); ctx.fillText("1 bohr", 14, H - 20);
+  return { X, Y, K, ox, oy };
+}
+
+function drawCpGlyph(ctx, x, y, type) {
+  ctx.save(); ctx.strokeStyle = css("--surface"); ctx.lineWidth = 1.8;
+  if (type === "(3,-3)") { ctx.fillStyle = css("--atom"); ctx.beginPath(); ctx.arc(x, y, 5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+  else if (type === "(3,-1)") { ctx.fillStyle = css("--charge"); ctx.fillRect(x - 4.8, y - 4.8, 9.6, 9.6); ctx.strokeRect(x - 4.8, y - 4.8, 9.6, 9.6); }
+  else if (type === "(3,+1)") { ctx.fillStyle = css("--ring"); ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5.5, y + 4.5); ctx.lineTo(x - 5.5, y + 4.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  else if (type === "(3,+3)") { ctx.fillStyle = css("--cage"); ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 6); ctx.lineTo(x - 6, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+  ctx.restore();
+}
+
+function drawStaticPanel() {
+  const r = srow();
+  const nearMap = (S.maps.static || []).find(m => Math.abs(m.a - r.a) < 1e-6);
+  const showingFace = Boolean(nearMap && plane === "face_234");
+  document.getElementById("static-h").innerHTML = showingFace
+    ? `<span class="dim">2D slice</span>Clamped topology in the face (2,3,4) plane (a dial)`
+    : `<span class="dim">2D Lengyel</span>Clamped topology in the σ_d mirror plane (a dial)`;
+  drawPlaneMap("cv-static", nearMap, r, r.proton_is_maximum);
+  if (nearMap && plane === "sigma_d") {
+    // Also overlay the Lengyel centre collar quadric from RfwbScene.resolve
+    const prims = RfwbScene.resolve(S, "sigma_d", { a: r.a });
+    const col = prims.find(q => q.layer === "collars");
+    if (col && col.points.length > 1) {
+      const cv = document.getElementById("cv-static"), ctx = cv.getContext("2d"), pm = nearMap.planes.sigma_d;
+      const u0 = pm.u[0], u1 = pm.u[pm.u.length - 1], K = Math.min(cv.width, cv.height) / (u1 - u0), ox = (cv.width - K * (u1 - u0)) / 2, oy = cv.height / 2;
+      ctx.strokeStyle = css("--target"); ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+      for (const sg of [1, -1]) { ctx.beginPath(); col.points.forEach(([t, s], k) => (k ? ctx.lineTo(ox + (t - u0) * K, oy - sg * s * K) : ctx.moveTo(ox + (t - u0) * K, oy - sg * s * K))); ctx.stroke(); }
+      ctx.setLineDash([]);
+    }
+  }
+  document.getElementById("static-note").innerHTML = nearMap
+    ? `Full 2D log-density map at a = ${r.a} bohr on the ${plane === "sigma_d" ? "σ<sub>d</sub> mirror plane (with the Lengyel centre Hessian collar quadric dashed)" : "three-proton face (2,3,4) plane"}, with projected critical points.`
+    : `Lengyel σ<sub>d</sub> plane resolved by <code>RfwbScene.resolve</code> at a = ${r.a} bohr${plane === "face_234" ? " (face (2,3,4) raster maps are stored at a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} and in the explosion panel below)" : " (slide to a ∈ {0.8, 1.5, 4.0, 8.0, 15.0} for full raster density maps, or inspect any of the 51 exact states)"}.`;
+}
+
+function init3D() {
+  const host = document.getElementById("tetra3d");
+  if (!window.THREE) { host.innerHTML = `<div style="padding:20px" class="note">3D view requires three.js; see the 2D σ_d plane on the left.</div>`; return null; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (_) { host.innerHTML = `<div style="padding:20px" class="note">WebGL unavailable in this browser; see the 2D σ_d plane on the left.</div>`; return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 300);
+  camera.position.set(0, 0, 10);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(6, 9, 12); scene.add(sun);
+  const group = new THREE.Group(); group.rotation.set(0.48, -0.62, 0.12); scene.add(group);
+  let drag = null;
+  host.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; try { host.setPointerCapture(e.pointerId); } catch (_) {} });
+  host.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((e.clientY - drag[1]) * 0.01, (e.clientX - drag[0]) * 0.01, 0, "XYZ"));
+    group.quaternion.premultiply(q); drag = [e.clientX, e.clientY]; renderer.render(scene, camera);
+  });
+  host.addEventListener("pointerup", () => { drag = null; });
+  new ResizeObserver(() => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  }).observe(host);
+  return { renderer, scene, camera, group };
+}
+
+function draw3DTetra() {
+  const r = srow();
+  if (!box3d) return;
+  const { renderer, scene, camera, group } = box3d;
+  while (group.children.length) { const o = group.children.pop(); if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }
+  const s = r.a / (2 * SQ2);
+  const verts = VDIRS.map(d => new THREE.Vector3(d[0] * s, d[1] * s, d[2] * s));
+  camera.position.z = Math.max(4.5, 3.6 * r.r_vertex + 2.2); camera.updateProjectionMatrix();
+  const edgePos = [];
+  for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) edgePos.push(verts[i].x, verts[i].y, verts[i].z, verts[j].x, verts[j].y, verts[j].z);
+  const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(edgePos, 3));
+  group.add(new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: new THREE.Color(css("--muted")), transparent: true, opacity: 0.45 })));
+  const rad = Math.max(0.06, 0.065 * Math.min(r.a, 5));
+  for (const v of verts) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(rad * 1.35, 28, 20),
+      new THREE.MeshPhongMaterial({ color: new THREE.Color(css("--atom")), wireframe: !r.proton_is_maximum, shininess: 80 }));
+    m.position.copy(v); group.add(m);
+  }
+  const colFor = tp => new THREE.Color(css({ "(3,-3)": "--atom", "(3,-1)": "--charge", "(3,+1)": "--ring", "(3,+3)": "--cage" }[tp] || "--fg"));
+  const addGlyph = (vec, tp) => {
+    const geo = tp === "(3,-1)" ? new THREE.BoxGeometry(rad * 1.5, rad * 1.5, rad * 1.5)
+      : tp === "(3,+1)" ? new THREE.ConeGeometry(rad * 1.1, rad * 1.9, 4)
+      : tp === "(3,+3)" ? new THREE.OctahedronGeometry(rad * 1.35)
+      : new THREE.SphereGeometry(rad * 1.15, 24, 16);
+    const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: colFor(tp), shininess: 70 }));
+    m.position.copy(vec); group.add(m);
+  };
+  for (const c of r.cps) {
+    if (!c.type.startsWith("(3,")) continue;
+    if (c.axis === "centre") addGlyph(new THREE.Vector3(0, 0, 0), c.type);
+    else if (c.axis === "vertex") VDIRS.forEach(d => addGlyph(new THREE.Vector3(d[0], d[1], d[2]).normalize().multiplyScalar(c.t), c.type));
+    else if (c.axis === "face") VDIRS.forEach(d => addGlyph(new THREE.Vector3(-d[0], -d[1], -d[2]).normalize().multiplyScalar(c.t), c.type));
+    else if (c.axis === "edge") [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(d => addGlyph(new THREE.Vector3(d[0]*c.t, d[1]*c.t, d[2]*c.t), c.type));
+  }
+  renderer.render(scene, camera);
+  const cDisp = r.counts || r.counts_above_floor || { n: 0, b: 0, r: 0, c: 0 };
+  document.getElementById("tetra3d-note").innerHTML = r.below_floor
+    ? `3D T<sub>d</sub> critical-point graph at a = ${r.a} bohr: 4 nuclear maxima above floor; interior cage CPs lie below 10⁻¹⁴ au (exact χ = 1). Drag to rotate.`
+    : `3D T<sub>d</sub> critical-point graph at a = ${r.a} bohr: n = ${cDisp.n}, b = ${cDisp.b}, r = ${cDisp.r}, c = ${cDisp.c} ` +
+      `(Poincaré–Hopf n − b + r − c = ${r.poincare_hopf}; off-axis CPs found on σ<sub>d</sub>: ${r.off_axis_cps}). Drag to rotate.`;
+}
+
+function drawDynamicPanels() {
+  const fr = frow(), auFs = S.units.au_time_fs || 0.024188843265857;
+  const tmaps = S.maps.time || [];
+  const near = tmaps.length ? tmaps.reduce((a, b) => (Math.abs(b.t - fr.t) < Math.abs(a.t - fr.t) ? b : a)) : null;
+  if (near) drawPlaneMap("cv-time", near, srow(), false);
+  const evs = S.timeline.events || [];
+  document.getElementById("evtable").innerHTML =
+    `<thead><tr><th>explosion event</th><th>t (au)</th><th>t (fs)</th><th>before → after (n, b, r, c)</th></tr></thead><tbody>` +
+    evs.map((e, k) => {
+      const tm = 0.5 * (e.t_lo + e.t_hi), b = e.counts_before, a = e.counts_after;
+      return `<tr><td>event ${k + 1} (${e.axes.join(", ")})</td><td>${tm.toFixed(4)}</td><td>${(tm * auFs).toFixed(3)}</td>` +
+        `<td>(${b.n},${b.b},${b.r},${b.c}) → (${a.n},${a.b},${a.r},${a.c})</td></tr>`;
+    }).join("") + `</tbody>`;
+  const c0 = fr.cps.find(c => c.axis === "centre") || {};
+  document.getElementById("time-note").innerHTML =
+    `Frame t = ${fr.t.toFixed(1)} au (${(fr.t * auFs).toFixed(2)} fs), ⟨a⟩ = ${fr.a_mean.toFixed(3)} bohr: centre is ${c0.type || "—"} ` +
+    `(ρ<sub>c</sub> = ${sci(c0.rho, 2)}, ∂<sub>t</sub>ρ<sub>c</sub> = ${sci(c0.drho_dt, 2)}, ∂<sub>t</sub>²ρ<sub>c</sub> = ${sci(c0.d2rho_dt2, 2)}). ` +
+    (near ? `Canvas shows the nearest stored Born–Huang density map at t = ${near.t.toFixed(3)} au.` : "");
+
+  const host = document.getElementById("dynplots"); host.innerHTML = "";
+  const tr = S.explosion.trace || [], frms = S.timeline.frames || [];
+  const refs = evs.map((e, k) => ({ x: 0.5 * (e.t_lo + e.t_hi), label: `t_${k + 1}`, colour: "var(--charge)", dy: 12 * k }));
+  host.append(
+    V.mini("⟨a⟩(t) ± σ_a(t) during explosion", "bohr", [
+      { name: "⟨a⟩", colour: "var(--rho)", points: tr.map(q => [q.t, q.a_mean]) },
+      { name: "⟨a⟩+σ", colour: "var(--muted)", dash: "3 3", points: tr.filter(q => q.norm > 0.99).map(q => [q.t, q.a_mean + q.a_width]) },
+      { name: "⟨a⟩−σ", colour: "var(--muted)", dash: "3 3", points: tr.filter(q => q.norm > 0.99).map(q => [q.t, q.a_mean - q.a_width]) }],
+      { xlabel: "time t (au)", marker: fr.t, refs }),
+    V.mini("log₁₀ ρ(0, t) at the centre", "au", [
+      { name: "log₁₀ ρ_c", colour: "var(--atom)", points: frms.map(q => { const c = q.cps.find(x => x.axis === "centre"); return [q.t, c && c.rho > 0 ? Math.log10(c.rho) : NaN]; }) }],
+      { xlabel: "time t (au)", marker: fr.t, refs }),
+    V.mini("nuclear kinetic & potential energy", "hartree", [
+      { name: "⟨T_nuc⟩", colour: "var(--target)", points: tr.filter(q => q.norm > 0.999).map(q => [q.t, q.T]) },
+      { name: "⟨U⟩ + ½", colour: "var(--cm)", dash: "4 3", points: tr.filter(q => q.norm > 0.999).map(q => [q.t, q.U + 0.5]) }],
+      { xlabel: "time t (au)", marker: fr.t }),
+    V.mini("∂_t ρ(0, t) along centre worldline", "au", [
+      { name: "∂_t ρ_c", colour: "var(--charge)", points: frms.map(q => { const c = q.cps.find(x => x.axis === "centre"); return [q.t, c ? c.drho_dt : NaN]; }) }],
+      { xlabel: "time t (au)", marker: fr.t })
+  );
+  document.getElementById("dyn-note").innerHTML =
+    `Poincaré–Hopf holds across ${frms.length - (S.timeline.poincare_hopf_failures || []).length}/${frms.length} unabsorbed wavepacket frames. Notice ∂<sub>t</sub>ρ(0, t) &lt; 0 for all t &gt; 0 as electron density drains monotonically out of the expanding cage.`;
+}
+
+function drawTablesAndMinis() {
+  const stCps = S.spacetime.critical_points || [];
+  document.getElementById("sttable").innerHTML =
+    `<thead><tr><th>t (au)</th><th>axis (mult)</th><th>3D type</th><th>4D type</th><th>4×4 eigenvalues (⊥, ⊥, z–t)</th></tr></thead><tbody>` +
+    stCps.map(c => `<tr><td>${c.t.toFixed(4)}</td><td>${c.axis} (×${c.multiplicity || 1})</td><td>${c.spatial_type}</td><td><b>${c.type}</b></td>` +
+      `<td>${(c.eigenvalues_4x4 || []).map(v => typeof v === "string" ? v : sci(v, 2)).join(", ")}</td></tr>`).join("") + `</tbody>`;
+  document.getElementById("st-note").innerHTML =
+    `At t = 0 the real packet starts at rest (∂<sub>t</sub>ρ = 0), making the compact centre a <b>(4,−4)</b> spacetime maximum (×1). Along the 4 vertex worldlines for t &gt; 0, vanishing inter-proton overlap raises ρ<sub>BO</sub>(<b>R</b><sub>A</sub>) toward 1/(4π) before packet spreading dilutes the line cusp, creating a temporal minimum <b>(4,−2)</b> near t ≈ 93.1 au (Schur complement det(H<sub>zt</sub>)/h<sub>zz</sub> &gt; 0 with h<sub>zz</sub> &lt; 0) followed by a temporal maximum <b>(4,−4)</b> near t ≈ 166.3 au.`;
+
+  const bnds = (S.tables.boundaries || []).filter(b => Number.isFinite(b.a));
+  document.getElementById("bndtable").innerHTML =
+    `<thead><tr><th>transition / condition</th><th>basis</th><th>edge a (bohr)</th></tr></thead><tbody>` +
+    bnds.map(b => `<tr><td>${b.label}</td><td>${(b.shells || []).length === 14 ? "(5,3) prod" : `${(b.shells || []).length} shells`}</td><td><b>${b.a.toFixed(6)}</b></td></tr>`).join("") + `</tbody>`;
+  document.getElementById("bnd-note").innerHTML =
+    `Located by Brent's method (xtol = 10⁻⁶ bohr within each basis) with full exponent re-optimization at every trial geometry; compare the (4,3)/(6,3) rows for physical basis sensitivity.`;
+
+  const P = S.tables.scan, rCur = srow(), host = document.getElementById("minis"); host.innerHTML = "";
+  const a1 = bndOf("proton_maximum"), a2e = bndOf("centre_energy");
+  const refs = [].concat(a1 ? [{ x: a1.a, label: "a₁", colour: "var(--atom)" }] : [], a2e ? [{ x: a2e.a, label: "a₂", colour: "var(--cage)", dy: 12 }] : []);
+  const o = { xlabel: "edge a (bohr)", marker: rCur.a, refs };
+  host.append(
+    V.mini("clamped energies E_A1, E_T2 & U(a)", "hartree", [
+      { name: "E_A1", colour: "var(--rho)", points: P.filter(p => p.a >= 0.5).map(p => [p.a, p.E]) },
+      { name: "E_T2", colour: "var(--cm)", dash: "4 3", points: P.filter(p => p.a >= 0.5).map(p => [p.a, p.excited.T20]) },
+      { name: "U(a)", colour: "var(--target)", points: P.filter(p => p.a >= 0.8).map(p => [p.a, p.U]) }], o),
+    V.mini("E_A1 − V_centre (centre Hessian sign)", "hartree", [
+      { name: "E − V_c", colour: "var(--cage)", points: P.map(p => [p.a, p.E_minus_V_centre]) },
+      { name: "0", colour: "var(--muted)", dash: "2 3", points: [[P[0].a, 0], [P[P.length - 1].a, 0]] }], o),
+    V.mini("Kato nuclear cusp d ln ρ̄ / dr", "", [
+      { name: "Slater", colour: "var(--atom)", points: P.map(p => [p.a, p.cusp_ratio]) },
+      { name: "−2 exact", colour: "var(--muted)", dash: "3 3", points: [[P[0].a, -2], [P[P.length - 1].a, -2]] }], o),
+    V.mini("log₁₀ |E_rel| = |E_MV + E_D|", "hartree", [
+      { name: "Breit–Pauli", colour: "var(--charge)", points: P.map(p => [p.a, Math.log10(Math.abs(p.terms.E_rel))]) }], o)
+  );
+}
+
+function drawStaticFooter() {
+  const g = S.gates || {}, ex = S.explosion, qc = S.timeline.quadrature_checks || [], qcs = S.timeline.quadrature_check_summary || {};
+  const worstKink = Number.isFinite(qcs.max_abs_vertex_dzz_minus_fd)
+    ? qcs.max_abs_vertex_dzz_minus_fd
+    : (qc.length ? Math.max(...qc.flatMap(q => (q.vertex || []).map(v => Math.abs(v.dzz_minus_fd || 0)))) : NaN);
+  const kinkOk = qcs.pass !== undefined ? Boolean(qcs.pass) : (Number.isFinite(worstKink) && worstKink < 5e-3);
+  const rows = [
+    ["Gate (a) · single proton 1s exact closed form (−½ hartree)", sci(((g.a_one_proton || {}).all_shells_zeta1s_1 || {}).E_plus_half), (g.a_one_proton || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (b) · united-atom Be³⁺ perturbation limit as a → 0 (Richardson)", `ratio ${((g.b_united_atom || {}).richardson_01_02 || 0).toFixed(4)}`, (g.b_united_atom || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (c) · large-a H + 3p multipole/polarization asymptote −½ − 3/a − 27/2a⁴", `ln-split slope ${((g.c_large_a || {}).ln_splitting_slope || 0).toFixed(3)}`, (g.c_large_a || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (d) · Slater variational bound vs PySCF aug-cc-pVTZ across all 51 sizes", sci((g.d_gaussian_summary || {}).max_slater_minus_TZ), (g.d_gaussian_summary || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (e) · Kato spherical nuclear cusp |d ln ρ̄/dr + 2| across 51 sizes", sci((g.e_cusp || {}).max_abs_deviation, 2), (g.e_cusp || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (f) · reduced T_d Lebedev×Becke quadrature (150,770) vs (200,974)", sci((g.f_quadrature || {}).max_abs_production_minus_finest), (g.f_quadrature || {}).pass ? "PASS" : "FAIL"],
+    ["Gate (g) · T_d 3-fold degeneracy of T₂ eigenvalues", sci((g.g_degeneracy || {}).worst), (g.g_degeneracy || {}).pass ? "PASS" : "FAIL"],
+    ["Wavepacket split-operator dt/2 convergence: max |Δ⟨a⟩|, max |Δnorm|", `${sci(ex.checks.half_dt.max_abs_a_mean_difference)}, ${sci(ex.checks.half_dt.max_abs_norm_difference)}`, ex.checks.half_dt.max_abs_a_mean_difference < 1e-3 ? "PASS" : "FAIL"],
+    ["Swept-cusp kink rule + jump term 4ψ_A s_iso: |d²ρ/dz² − FD| on vertex ray (t ≥ 45 au)", sci(worstKink), kinkOk ? "PASS" : "FAIL"],
+  ];
+  document.getElementById("checks").innerHTML =
+    `<thead><tr><th>gate / verification</th><th>measured residual</th><th>status</th></tr></thead><tbody>` +
+    rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td>${c}</td></tr>`).join("") + `</tbody>`;
+
+  document.getElementById("gaps").innerHTML = (S.gap_candidates || []).map(x => `<div>${x}</div>`).join("");
+  document.getElementById("prior").innerHTML =
+    `<div><b>Non-nuclear attractors and cage catastrophes in QTAIM.</b> Bader (<i>Atoms in Molecules: A Quantum Theory</i>, 1990, chs. 2–3) classified 3D critical points (3, σ) obeying Poincaré–Hopf n − b + r − c = 1 and studied non-nuclear maxima in metal clusters and compressed polyhedra. Here one exact electron on four protons realizes all three χ = 1 3D topological scenarios along a single breathing coordinate, with T<sub>d</sub> symmetry reducing the central catastrophe to the exact algebraic condition E = V<sub>c</sub>.</div>` +
+    `<div><b>Quantum nuclei and multicomponent QTAIM.</b> Goli &amp; Shahbazian (<i>Theor. Chem. Acc.</i> 2011–2013, as reviewed in Shahbazian 2024, 2026) introduced the mass-weighted density Γ = ρ<sub>e</sub> + Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub> in a molecular frame, and Mátyus, Hutter, Müller-Herold &amp; Reiher (<i>Phys. Rev. A</i> 2011, abstract) studied how structure emerges from non-BO states. Because H₄³⁺ is unbound, this page follows the nuclear motion dynamically as a Coulomb-explosion wavepacket and resolves the swept Kato line cusp analytically.</div>` +
+    `<div><b>Spacetime Morse theory.</b> Extending 3×3 spatial Hessians to 4×4 spacetime Hessians (x, y, z, t) yields five nondegenerate signatures (4, ±4), (4, ±2), (4, 0) invariant under smooth coordinate rescalings by Sylvester's law of inertia. Stationary states produce only critical worldlines; genuine isolated 4D critical points require time dependence.</div>`;
+
+  const L = [
+    ["../#in-review", "ℒ_chem Endgame Map", "every term of ℒ_chem across molecules and toys"],
+    ["../#in-review", "H₂⁺ Isotopes Vibrating", "bound rovibrational nuclear motion on H₂⁺, HD⁺ and D₂⁺"],
+    ["../#in-review", "Tunnelling Between Atoms", "one-electron V − E turning surfaces and dynamic critical points along a bond"],
+    ["../#in-review", "Laser Chooses the Atom", "time-dependent wavepacket dissociation on H₂⁺"],
+  ];
+  document.getElementById("links").innerHTML = L.map(([u, t, w]) => `<div><a href="${u}" target="_blank" rel="noopener">${t}</a>: ${w}.</div>`).join("");
+  document.getElementById("caveats").innerHTML = (S.caveats || []).map(c => `<li>${c}</li>`).join("");
+  document.getElementById("footer").innerHTML =
+    `<div>Scene: <code>scene-tetra.json</code> from <code>${S.provenance.computation}</code> (scan rfwb <code>${S.provenance.rfwb}</code>, explosion <code>${S.provenance.explode_rfwb}</code>, scene <code>${S.provenance.scene_rfwb}</code>). Level: ${S.provenance.level}.</div>`;
+}
+
+function renderStatic() {
+  const r = srow();
+  const cTag = r.below_floor || !r.counts ? "below floor" : `${r.counts.n},${r.counts.b},${r.counts.r},${r.counts.c}`;
+  document.getElementById("a-out").value = `a = ${r.a.toFixed(2)} bohr (${cTag})`;
+  drawResult(); drawTheory(); drawStaticPanel(); draw3DTetra(); drawTablesAndMinis();
+}
+function renderTime() {
+  const fr = frow(), auFs = S.units.au_time_fs || 0.024188843265857;
+  document.getElementById("t-out").value = `t = ${fr.t.toFixed(0)} au (${(fr.t * auFs).toFixed(2)} fs, ⟨a⟩ ${fr.a_mean.toFixed(2)})`;
+  drawResult(); drawDynamicPanels();
+}
+
+fetch((window.QTAIM_DATA || "") + "scene-tetra.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
+  S = scene;
+  const P = S.tables.scan, F = S.timeline.frames;
+  const asl = document.getElementById("a-slider"), tsl = document.getElementById("t-slider");
+  asl.max = String(P.length - 1); tsl.max = String(F.length - 1);
+  iA = Math.max(0, P.findIndex(p => p.a === 2.0)); asl.value = String(iA);
+  asl.addEventListener("input", () => { iA = +asl.value; renderStatic(); });
+  tsl.addEventListener("input", () => { iT = +tsl.value; renderTime(); });
+  const btn = document.getElementById("play");
+  btn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; btn.textContent = "▶ explode"; btn.setAttribute("aria-pressed", "false"); return; }
+    btn.textContent = "❚❚ pause"; btn.setAttribute("aria-pressed", "true");
+    timer = setInterval(() => { iT = (iT + 1) % F.length; tsl.value = String(iT); renderTime(); }, 130);
+  });
+  for (const pl of ["sigma_d", "face_234"]) {
+    document.getElementById("pl-" + pl).addEventListener("click", () => {
+      plane = pl;
+      for (const k of ["sigma_d", "face_234"]) document.getElementById("pl-" + k).setAttribute("aria-pressed", String(k === pl));
+      drawStaticPanel(); drawDynamicPanels();
+    });
+  }
+  box3d = init3D();
+  drawStaticFooter(); renderStatic(); renderTime();
+}).catch(e => { document.getElementById("result").innerHTML = `<p>The scene file could not be loaded (${e.message}). Reload the page.</p>`; });
+</script>
+</body>
+</html>

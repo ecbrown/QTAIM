@@ -1,12 +1,51 @@
 {
  "site": "https://ecbrown.github.io/QTAIM/",
- "rfwb": "c7f0dd0-dirty",
- "qtaim": "unknown",
+ "rfwb": "6f66b8c",
+ "qtaim": "e4d7377-dirty",
  "preview": false,
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
   "rfwb-views.js": "534d9484a4537af6301cd21af9e96b3f80fd6c3d60a287f2eba8533b652423fd",
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
- "pages": []
+ "pages": [
+  {
+   "slug": "h2p-sta",
+   "title": "The Dirac electron in spacetime algebra",
+   "source": "tools/research/web/h2p-sta.html",
+   "files": {
+    "scene-sta.json": {
+     "from": "build/papers/sta-h2p-2026-11-30/scene-sta.json",
+     "sha256": "8743ffd9f052c64c274a7dadee1f9b6638c5321bcf158ee21c5ee28dc7b9f729",
+     "bytes": 11095814,
+     "agreement": "passed (agreement-sta.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-sta/scene-sta.json"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-sta.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h4-explode",
+   "title": "Real H₄³⁺ exploding",
+   "source": "tools/research/web/h4-explode.html",
+   "files": {
+    "scene-tetra.json": {
+     "from": "build/papers/h4-3plus-2026-11-30/scene-tetra.json",
+     "sha256": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20",
+     "bytes": 2897826,
+     "agreement": "passed (agreement-tetra.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/scene-tetra.json"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h4-explode.md"
+   },
+   "problems": []
+  }
+ ]
 }
