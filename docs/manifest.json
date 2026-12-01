@@ -1,7 +1,7 @@
 {
  "site": "https://ecbrown.github.io/QTAIM/",
- "rfwb": "4571c1c",
- "qtaim": "3c99645-dirty",
+ "rfwb": "dbbfec8",
+ "qtaim": "950d8d4-dirty",
  "preview": false,
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
@@ -25,6 +25,25 @@
    "review": {
     "status": "passed",
     "record": "reviews/h2p-nonbo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-driven",
+   "title": "Driving the excitation in time, and flux through a moving surface",
+   "source": "tools/research/web/h2p-driven.html",
+   "files": {
+    "scene-driven.json": {
+     "from": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json",
+     "sha256": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c",
+     "bytes": 6074397,
+     "agreement": "passed (agreement-driven.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-driven/scene-driven.json"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-driven.md"
    },
    "problems": []
   },

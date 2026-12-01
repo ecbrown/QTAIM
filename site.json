@@ -167,12 +167,12 @@
    "files": {
     "scene-driven.json": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json"
    },
-   "card": "A resonant π-pulse drives H₂⁺ from σ_g to σ_u: the bond point fades to zero, and the flux through the moving zero-flux surface matches dN_A/dt.",
+   "card": "A resonant π-pulse drives H₂⁺ from σ_g toward σ_u: the bond point fades across orders of magnitude to the pure-σ_u nodal limit, and the flux through the moving zero-flux surface matches dN_A/dt.",
    "question": null,
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-driven.md"
    }
   },
