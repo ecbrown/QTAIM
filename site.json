@@ -1,5 +1,5 @@
 {
- "title": "QTAIM",
+ "title": "Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation",
  "url": "https://ecbrown.github.io/QTAIM/",
  "rfwb_default": "~/src/rfwb",
  "shared_js": [
@@ -22,10 +22,6 @@
   }
  ],
  "coming": [
-  {
-   "title": "Quantum nuclei, exactly",
-   "card": "The three-body states of H₂⁺, HD⁺ and their isotopologues, with Goli and Shahbazian's multicomponent atoms."
-  },
   {
    "title": "Two electrons, then H₃⁺",
    "card": "H₂ and HD with explicitly correlated functions, then the simplest polyatomic molecule."
@@ -144,6 +140,23 @@
    "review": {
     "status": "pending",
     "record": "reviews/h2p-vibration.md"
+   }
+  },
+  {
+   "slug": "h2p-nonbo",
+   "group": "h2p",
+   "title": "Quantum nuclei, without Born–Oppenheimer",
+   "source": "tools/research/web/h2p-nonbo.html",
+   "files": {
+    "scene-nonbo.json": "build/papers/nonbo-h2p-2026-12-01/scene-nonbo.json"
+   },
+   "card": "Fifteen three-body ions from H₂⁺ and HD⁺ to ppμ … ttμ: unequal Bader atoms without Born–Oppenheimer, in both the midpoint frame and Goli–Shahbazian's multicomponent density Γ.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-nonbo.md"
    }
   },
   {

@@ -1,7 +1,7 @@
 {
  "site": "https://ecbrown.github.io/QTAIM/",
- "rfwb": "6f66b8c",
- "qtaim": "e4d7377-dirty",
+ "rfwb": "4571c1c",
+ "qtaim": "3c99645-dirty",
  "preview": false,
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
@@ -9,6 +9,25 @@
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
  "pages": [
+  {
+   "slug": "h2p-nonbo",
+   "title": "Quantum nuclei, without Born–Oppenheimer",
+   "source": "tools/research/web/h2p-nonbo.html",
+   "files": {
+    "scene-nonbo.json": {
+     "from": "build/papers/nonbo-h2p-2026-12-01/scene-nonbo.json",
+     "sha256": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31",
+     "bytes": 3418900,
+     "agreement": "passed (agreement-nonbo.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-nonbo/scene-nonbo.json"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-nonbo.md"
+   },
+   "problems": []
+  },
   {
    "slug": "h2p-sta",
    "title": "The Dirac electron in spacetime algebra",

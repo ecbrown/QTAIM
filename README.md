@@ -1,4 +1,4 @@
-# QTAIM
+# Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation
 
 **The orthodox Bader QTAIM, as a C library anyone can link.** Bader's quantum theory of atoms in molecules as
 defined in his 1990 book:
