@@ -1,6 +1,23 @@
 # QTAIM
 
-The public home of a project that carries Bader's quantum theory of atoms in molecules (QTAIM) term by term through
+**The orthodox Bader QTAIM, as a C library anyone can link.** Bader's quantum theory of atoms in molecules as
+defined in his 1990 book:
+- the critical points of the electron density (certified, not just found);
+- the bond paths and the molecular graph;
+- the zero-flux interatomic surfaces and the atomic basins;
+- the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian L(Ω),
+  and the atomic energy by the virial theorem.
+
+It is written in C17 behind one stable C ABI: reentrant, with no global state, and portable across gcc, clang, icx and
+MSVC. Bindings make it linkable from Python, Julia, R, Fortran, C++, the Wolfram Language and Rust. It is MIT-licensed,
+so any code, open or proprietary, can link it.
+
+The code is the best of what is developed in the research code, rfwb. A part comes here only once it is final,
+validated against Multiwfn and critic2, and reviewed. The pages below are its showcase.
+
+## The site
+
+The site is the public home of a project that carries Bader's quantum theory of atoms in molecules (QTAIM) term by term through
 the chemical Lagrangian: fields, light, nuclear motion, relativity and the quantized field. It starts with the
 simplest molecules, where everything can be computed exactly.
 
