@@ -1,5 +1,5 @@
 <title>Where Do Coulomb Attraction and Repulsion Live Inside ℒ_chem? · QTAIM</title>
-<meta name="description" content="Step-by-step calculus derivation showing how integration by parts and completing the square eliminate the scalar potential φ from ℒ_chem to produce V_BO—and why stopping at zero-flux basin walls ∂Ω_A distinguishes QTAIM IQA from Oviedo IQA.">
+<meta name="description" content="Step-by-step calculus derivation showing how integration by parts and completing the square eliminate the scalar potential φ from ℒ_chem to produce V_BO—and why keeping φ local inside zero-flux basin walls ∂Ω_A defines 3D IQA.">
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Foundations of ℒ<sub>chem</sub></div>
@@ -10,7 +10,7 @@
     attraction written down in it. Every electrostatic attraction and repulsion in chemistry sits inside the electric
     scalar potential <math><mi>φ</mi></math>—and eliminating <math><mi>φ</mi></math> by completing the square
     and integrating by parts with calculus reveals both the familiar potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>
-    and the exact bridge between Oviedo IQA (Blanco, Martín Pendás, and Francisco) and QTAIM IQA.</p>
+    and the interatomic surface flux <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> of local 3D <a href="../iqa-model/">IQA</a>.</p>
 </header>
 
 <section class="prose-sec">
@@ -198,8 +198,8 @@
 <section class="prose-sec">
   <h2>4. Why QTAIM cares: stopping at an interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
   <div class="callout bridge">
-    <b>Two exact atomic potential energies from one integration by parts:</b>
-    <span>Because <math><mrow><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub></mrow></math>, integrating <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts carries the boundary term <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∮</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. Over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, that sphere integral at infinity vanished. Inside a finite Bader atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, the boundary <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is the zero-flux interatomic surface right between bonded nuclei, where <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>≠</mo><mn>0</mn></mrow></math> whenever the bond is polar! Partitioning <b>after</b> ridding <math><mi>φ</mi></math> globally gives Oviedo IQA (Blanco, Martín Pendás, and Francisco) <math><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></math>; partitioning <b>before</b> integrating across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives QTAIM IQA <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> (derived line by line in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</span>
+    <b>Stopping at the zero-flux interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> in IQA:</b>
+    <span>Because <math><mrow><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub></mrow></math>, integrating <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts carries the boundary term <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∮</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. Over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, that sphere integral at infinity vanished. Inside a finite Bader atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, the boundary <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is the zero-flux interatomic surface right between bonded nuclei, where <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>≠</mo><mn>0</mn></mrow></math> whenever the bond is polar! Keeping the 3D field local inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> before integrating across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives the local <a href="../iqa-model/">IQA</a> potential energy <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> (derived line by line in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</span>
   </div>
 </section>
 
@@ -207,7 +207,6 @@
   <b>References</b>
   <ul>
     <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 8 <span class="tag">[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span class="tag">[abstract]</span>.</li>
-    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
   </ul>
 </section>
 

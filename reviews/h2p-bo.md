@@ -8,14 +8,14 @@
 ## 1. Physics, Basis, & Benchmark Audit
 
 1. **Pure Exponential-Type Orbitals (`0` RHF, `0` GTOs):**
-   - Verified one-electron variational Slater ETO eigenstate (`1s` through `5g` on each proton, multi-start Löwdin exponent optimization across 10 internuclear distances $R \in [1.00, 7.00]\text{ bohr}$ including $R_e = 1.997193\text{ bohr}$ and $R^* = 5.842940\text{ bohr}$).
-   - Verified `G1_tsogbayar_R2_benchmark`: $|E_{\mathrm{el}}(2.0) - E_{\mathrm{ref}}| = 6.65\times 10^{-8}\text{ Ha}$ and $|\Delta\alpha_\parallel| = 1.81\times 10^{-6}\text{ a.u.}$ against Bishop & Cheung (1978) and Tsogbayar (2008).
-   - Verified `G2_kato_nuclear_cusp`: spherical logarithmic radial slope $(\partial\bar{\rho}/\partial r_A)/\bar{\rho} = -2 Z_A = -2$ reproduced within $7.39\times 10^{-3}$ across all 10 geometries.
+   - Verified one-electron variational Slater ETO eigenstate (`1s` through `5g` on each proton, multi-start Löwdin exponent optimization across 123 internuclear distances $R \in [1.00, 7.00]\text{ bohr}$ at $\Delta R = 0.05\text{ bohr}$ spacing including $R_e = 1.997193\text{ bohr}$ and $R^* = 5.842940\text{ bohr}$, with interactive range slider and step controls).
+   - Verified `G1_tsogbayar_R2_benchmark`: $|E_{\mathrm{el}}(2.0) - E_{\mathrm{ref}}| \le 7.29\times 10^{-8}\text{ Ha}$ and $|\Delta\alpha_\parallel| \le 1.28\times 10^{-5}\text{ a.u.}$ (`< 2e-5`) against Bishop & Cheung (1978) and Tsogbayar (2008).
+   - Verified `G2_kato_nuclear_cusp`: spherical logarithmic radial slope $(\partial\bar{\rho}/\partial r_A)/\bar{\rho} = -2 Z_A = -2$ reproduced within $7.51\times 10^{-3}$ across all 123 geometries.
 2. **Schwinger Regional Action, Zero-Flux Basins, & Three Energy Partitions:**
-   - Verified `G3_zero_flux_kinetic_hermiticity`: raw unforced population closure $|N_A + N_B - 1| \le 8.84\times 10^{-12}$ and $|L(\Omega_A)| = |K - G| \le 5.25\times 10^{-12}\text{ Ha}$.
-   - Verified `G4_bader_virial_at_Re_and_off_Re`: $|E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)| = 7.31\times 10^{-8}\text{ Ha}$ at $R_e$, and $|(E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)) - \tfrac{1}{2}R\,dE_{\mathrm{BO}}/dR| \le 7.66\times 10^{-10}\text{ Ha}$ across all $R$.
-   - Verified `G5_1e_self_interaction_and_toroidal_coulomb` and `G6_greens_theorem_punctured_basin_bridge`: pointwise 1e self-field cancellation $|\mathbf{E}_e|^2 + \lambda_1|\mathbf{E}_1|^2 = 0$ (`0.0`), mirror-symmetric $\Delta V_{\mathrm{surf}}(\Omega_A) = 0$ ($\le 3.26\times 10^{-14}\text{ Ha}$), and independent 3D QTAIM IQA vs 6D Oviedo IQA agreement $|V_{\mathrm{QTAIM}}(\Omega_A) - (V_{\mathrm{Oviedo}}(\Omega_A) - \Delta V_{\mathrm{surf}}(\Omega_A))| \le 7.66\times 10^{-10}\text{ Ha}$.
-   - Verified `G7_rstar_laplacian_sign_crossing`: bond-critical-point $\nabla^2\rho_b$ crosses zero at $R^* = 5.84294\text{ bohr}$ ($|V_b - E| = 8.31\times 10^{-8}\text{ Ha}$).
+   - Verified `G3_zero_flux_kinetic_hermiticity`: raw unforced population closure $|N_A + N_B - 1| \le 1.34\times 10^{-11}$ and $|L(\Omega_A)| = |K - G| \le 1.87\times 10^{-11}\text{ Ha}$.
+   - Verified `G4_bader_virial_at_Re_and_off_Re`: $|E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)| = 1.41\times 10^{-7}\text{ Ha}$ at $R_e$, and $|(E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)) - \tfrac{1}{2}R\,dE_{\mathrm{BO}}/dR| \le 7.65\times 10^{-10}\text{ Ha}$ across all $R$.
+   - Verified `G5_1e_self_interaction_and_toroidal_coulomb` and `G6_greens_theorem_punctured_basin_bridge`: pointwise 1e self-field cancellation $|\mathbf{E}_e|^2 + \lambda_1|\mathbf{E}_1|^2 = 0$ (`0.0`), Runge-free C17 toroidal Hartree sum vs Neumann–Poisson within $2.56\times 10^{-6}\text{ Ha}$, mirror-symmetric $\Delta V_{\mathrm{surf}}(\Omega_A) = 0$ ($\le 2.35\times 10^{-14}\text{ Ha}$), and independent 3D QTAIM IQA vs 6D Oviedo IQA agreement $|V_{\mathrm{QTAIM}}(\Omega_A) - (V_{\mathrm{Oviedo}}(\Omega_A) - \Delta V_{\mathrm{surf}}(\Omega_A))| \le 7.65\times 10^{-10}\text{ Ha}$ (marking the final benchmark comparison before retiring Oviedo IQA on subsequent molecules).
+   - Verified `G7_rstar_laplacian_sign_crossing`: bond-critical-point $\nabla^2\rho_b$ crosses zero at $R^* = 5.84294\text{ bohr}$ ($|V_b - E| = 4.89\times 10^{-9}\text{ Ha}$).
 
 ## 2. Notation, Citations, & Markup Audit
 

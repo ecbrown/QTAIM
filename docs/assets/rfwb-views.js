@@ -81,7 +81,7 @@
       const ok = sr.points.filter(p => Number.isFinite(p[1]));
       if (!ok.length) continue;
       el("path", { d: "M" + ok.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" L"), fill: "none", stroke: sr.colour, "stroke-width": 1.8, "stroke-dasharray": sr.dash || "none" }, svg);
-      for (const p of ok) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: p[0] === opts.marker ? 3.6 : 1.7, fill: sr.colour }, svg);
+      for (const p of ok) if (ok.length <= 30 || p[0] === opts.marker) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: p[0] === opts.marker ? 3.6 : 1.7, fill: sr.colour }, svg);
     }
     if (series.length > 1) {
       let lx = pad.l + 4;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
 <title>Bader's Atoms from Schwinger's Action Principle · QTAIM</title>
-<meta name="description" content="Born–Oppenheimer starting point: step by step with calculus, underbracketed equations, and geometric diagrams from Schwinger's regional action principle to Bader's zero-flux surfaces, the molecular graph, and the equilibrium virial.">
+<meta name="description" content="How Bader saw real, transferable atoms in molecules in the observable electron density and showed—through Schwinger's action principle and quantum open systems—how their zero-flux boundaries and physical properties are uniquely determined.">
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
@@ -89,18 +89,9 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 <div class="site-crumb"><a href="../introduction/">← Introduction</a></div>
 <main class="article">
 <header class="art-head">
-  <div class="eyebrow">Introduction · Born–Oppenheimer Starting Point</div>
+  <div class="eyebrow">Introduction · Quantum Open Systems &amp; Action Principle</div>
   <h1>Bader's atoms from Schwinger's action principle</h1>
-  <p class="lede">Why did Bader hold fast to the Born–Oppenheimer model? Because he did not want to complicate things
-    before chemists had grasped a few clear, decisive physical concepts rooted in the topology of the observable
-    three-dimensional electron density <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:
-    nuclear attractors, bond paths, the molecular graph, and zero-flux interatomic surfaces
-    <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>.
-    Starting where Bader and Srebrenik started—applying Schwinger's action principle over an open region
-    <math><msub><mi>Ω</mi><mi>A</mi></msub></math> step by step with calculus—shows both
-    mathematically and graphically how boundary-flux accounting defines an atom in a molecule, makes kinetic energy
-    <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>
-    unambiguous, and prepares the bookkeeping needed when we later step beyond Born–Oppenheimer.</p>
+  <p class="lede">Across chemistry—in functional-group additivity, heats of atomization, reaction mechanisms, and experimental X-ray charge densities—Bader saw that there really are atoms in molecules, visible directly in the form and topology of the observable three-dimensional electron density <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>. His central insight, developed with Srebrenik, Nguyen-Dang, and Tal, was that an atom in a molecule is a <b>quantum open system</b>—a bounded region <math><msub><mi>Ω</mi><mi>A</mi></msub></math> of real space free to exchange electrons and momentum with its neighbors—and that both its boundary and all of its physical properties can be found directly from Schwinger's principle of stationary action. Carrying out that open-system variation step by step with calculus shows both mathematically and graphically how zero-flux interatomic surfaces <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> bound each atom, make its kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> unambiguous, and determine its observable properties.</p>
 </header>
 
 <div class="callout warm">
@@ -111,7 +102,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 <nav class="callout" aria-label="Chapters in this article">
   <b>Four steps on the chalkboard</b>
   <ol>
-    <li><a href="#ch1">Born–Oppenheimer starting point: V<sub>BO</sub>, Ĥ<sub>BO</sub>, and the symmetric action S[Ψ, Ψ*]</a></li>
+    <li><a href="#ch1">Atoms as quantum open systems: Schwinger's symmetric action S[Ψ, Ψ*], V<sub>BO</sub>, and Ĥ<sub>BO</sub></a></li>
     <li><a href="#ch2">Schwinger's regional action S(Ω<sub>A</sub>): step-by-step integration by parts (u, dv, du, v)</a></li>
     <li><a href="#ch3">Zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, small-molecule puzzles, and why beyond-BO bookkeeping matters</a></li>
     <li><a href="#ch4">Bader and Beddall's equilibrium virial, alternative subsystem transforms, and handoff to ℒ<sub>chem</sub> &amp; IQA</a></li>
@@ -119,11 +110,10 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </nav>
 
 <section class="prose-sec" id="ch1">
-  <h2>1. Born–Oppenheimer starting point: <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>, <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math>, and the symmetric action <math><mrow><mi>S</mi><mo stretchy="false">[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow></math></h2>
-  <p>In Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>),
-    place <math><mi>N</mi></math> nonrelativistic electrons around clamped point nuclei at fixed positions
-    <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> with charges <math><msub><mi>Z</mi><mi>A</mi></msub></math>, with zero external fields and zero relativity.
-    Every piece of the Born–Oppenheimer Coulomb potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> and Hamiltonian <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math> has a direct physical name:</p>
+  <h2>1. Atoms as quantum open systems: Schwinger's symmetric action <math><mrow><mi>S</mi><mo stretchy="false">[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow></math>, <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>, and <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math></h2>
+  <p>To determine the mechanics of an open spatial region <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>⊂</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math> that exchanges probability and momentum across its boundary with neighboring atoms, Bader turned to Schwinger's differential action principle, where observables and equations of motion emerge together from local variations of a real-space action functional. Working first in Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>) for <math><mi>N</mi></math> nonrelativistic electrons around clamped point nuclei at fixed positions
+    <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> with charges <math><msub><mi>Z</mi><mi>A</mi></msub></math> (zero external fields and zero relativity),
+    every piece of the Coulomb potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> and Hamiltonian <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math> has a direct physical name:</p>
 
   <div class="eq-box">
     <span class="eq-label">Born–Oppenheimer potential energy V<sub>BO</sub> and Hamiltonian Ĥ<sub>BO</sub> = T̂ + V̂<sub>BO</sub></span>
@@ -461,7 +451,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
   <div class="callout bridge">
     <b>Next in reading order:</b>
-    <span>First, <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>: organizing what gets added step by step →</b></a> sorts every electromagnetic, nuclear, and relativistic term we will add to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> as we derive and demonstrate them. Second, away from equilibrium (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≠</mo><mn>0</mn></mrow></math>), <a href="../iqa-model/"><b>The Interacting Quantum Atoms model (Oviedo IQA and QTAIM IQA) →</b></a> partitions the Coulomb potential energy <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">⟩</mo></mrow></math> across Bader's basins at every bond length.</span>
+    <span>First, <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>: organizing what gets added step by step →</b></a> sorts every electromagnetic, nuclear, and relativistic term we will add to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> as we derive and demonstrate them. Second, away from equilibrium (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≠</mo><mn>0</mn></mrow></math>), <a href="../iqa-model/"><b>The Interacting Quantum Atoms model →</b></a> partitions the potential energy locally across Bader's basins at every bond length.</span>
   </div>
 </section>
 

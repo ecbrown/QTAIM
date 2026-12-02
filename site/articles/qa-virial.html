@@ -1,5 +1,5 @@
 <title>When Does Bader's Virial Theorem Hold, and How Does IQA Extend It? · QTAIM</title>
-<meta name="description" content="How Bader and Beddall's regional virial theorem yields E(Ω_A) = −T(Ω_A) at equilibrium geometries, and how Oviedo IQA and QTAIM IQA carry atomic energies across every geometry.">
+<meta name="description" content="How Bader and Beddall's regional virial theorem yields E(Ω_A) = −T(Ω_A) at equilibrium geometries, and how local 3D IQA carries atomic energies across every geometry and regime of ℒ_chem.">
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Atomic Potential &amp; Total Energy</div>
@@ -7,7 +7,7 @@
   <p class="lede">Every atom in a molecule needs both a kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup></mrow></math>
     and a potential energy <math><mrow><msup><mi>V</mi><mi>A</mi></msup></mrow></math> summing to the molecular energy
     <math><mrow><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math>. Bader and Beddall discovered a jewel at equilibrium geometries;
-    Oviedo IQA (Blanco, Martín Pendás, and Francisco) and QTAIM IQA extend that exact additivity to every bond length and regime.</p>
+    Interacting Quantum Atoms (<a href="../iqa-model/">IQA</a>) extends that exact additivity to every bond length and regime of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
 </header>
 
 <section class="prose-sec">
@@ -52,17 +52,9 @@
     (3) nonrelativistic <math><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math> kinetic energy of degree <math><mrow><mo>+</mo><mn>2</mn></mrow></math> (modified by Dirac's <math><mrow><mi>c</mi><mi>𝛂</mi><mo>⋅</mo><mi>𝐩</mi><mo>+</mo><mo>(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo>)</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math>, mixing degree <math><mrow><mo>+</mo><mn>1</mn></mrow></math> and degree <math><mn>0</mn></math>),
     (4) zero external electromagnetic fields, and (5) a stationary eigenstate.</p>
 
-  <div class="compare-grid">
-    <div class="compare-card">
-      <h3>Oviedo IQA (<math><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></math>)</h3>
-      <p>Blanco, Martín Pendás, and Francisco (2005) partitioned <math><mrow><mi>V</mi><mo>=</mo><mo>⟨</mo><msub><mi>V</mi><mtext>BO</mtext></msub><mo>⟩</mo></mrow></math> directly over <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>:
-        <math><mrow><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>=</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><mo>(</mo><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>)</mo></mrow></math>.
-        It sums to <math><mi>V</mi></math> at <b>every</b> geometry <math><mi>R</mi></math> and cleanly separates classical ionicity from quantum covalency.</p>
-    </div>
-    <div class="compare-card">
-      <h3>QTAIM IQA (<math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>)</h3>
-      <p>Integrates the self-energy-subtracted 3D electric field energy density <math><mrow><msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> without a <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair split. It sums to <math><mi>V</mi></math> at <b>every</b> geometry <math><mi>R</mi></math>, satisfies <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, and carries forward across every regime of ℒ<sub>chem</sub>.</p>
-    </div>
+  <div class="callout bridge">
+    <b>Local 3D IQA (<math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msup><mi>T</mi><mi>A</mi></msup><mo>+</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>):</b>
+    <span>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, integrating the self-energy-subtracted 3D electric and cumulant field energy density <math><mrow><msub><mi>u</mi><mtext>IQA</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> assigns each zero-flux atom its exact potential energy at <b>every</b> geometry <math><mi>R</mi></math> without any arbitrary <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair-splitting choice, coincides with Bader's virial at <math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math> when mirror symmetry holds, and carries forward unchanged across external fields, quantum nuclei, real-time dynamics, and relativity in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</span>
   </div>
 </section>
 
@@ -70,7 +62,6 @@
   <b>References</b>
   <ul>
     <li>R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 6 <span class="tag">[read]</span>.</li>
-    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
   </ul>
 </section>
 

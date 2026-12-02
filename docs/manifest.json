@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "1c1d5d9-dirty",
- "qtaim": "b84dd05-dirty",
+ "rfwb": "0ef393c-dirty",
+ "qtaim": "8478ea2-dirty",
  "preview": false,
  "sections": [
   "introduction",
@@ -16,7 +16,7 @@
  ],
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
-  "rfwb-views.js": "534d9484a4537af6301cd21af9e96b3f80fd6c3d60a287f2eba8533b652423fd",
+  "rfwb-views.js": "56829e3db0726540af9f5bf8a84e74f1e27e96af836137a273d6c4980d43b723",
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
  "pages": [
@@ -50,7 +50,7 @@
    "slug": "iqa-model",
    "section": "iqa",
    "origin": "qtaim",
-   "title": "The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA",
+   "title": "The Interacting Quantum Atoms model",
    "source": "site/articles/iqa-model.html",
    "files": {},
    "review": {
@@ -68,8 +68,8 @@
    "files": {
     "scene-h2p-bo.json": {
      "from": "build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json",
-     "sha256": "495636547328511ca8c7e2300d749ef6428c8ef151836ceb96e809777e915adc",
-     "bytes": 1831212,
+     "sha256": "3f5f588750bbb7d73d5cd5b6c016c34281489c0bf7bedd6c5b4b9029fa4e9949",
+     "bytes": 4578905,
      "agreement": "passed (agreement-h2p-bo.json)",
      "hosted": "beside the page"
     }
@@ -89,8 +89,8 @@
    "files": {
     "scene-hehp-bo.json": {
      "from": "build/papers/hehp-bo-eto-2026-12-01/scene-hehp-bo.json",
-     "sha256": "4176d2bccc4441a3c86ab9057d7021b7b5c18a359c1fe8dc26574d1a9588509f",
-     "bytes": 1526873,
+     "sha256": "92a7046e0ff8267dfc0dc1da2700a3e560e46ed731415fc1dcf39c19f063e551",
+     "bytes": 3061696,
      "agreement": "passed (agreement-hehp-bo.json)",
      "hosted": "beside the page"
     }

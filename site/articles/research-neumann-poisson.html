@@ -1,10 +1,10 @@
 <title>Fast 3D/2D Prolate Neumann–Poisson Fields: Why They Were Developed, How They Work, and What They Accelerate · QTAIM</title>
-<meta name="description" content="Why cusp-exact Exponential-Type Orbital QTAIM IQA required a fast 3D/2D prolate-spheroidal Neumann–Poisson field solver, how azimuthal cumulant reduction and focal Vandermonde splitting achieve 14-digit smoothness, and how it accelerates 3D basin and curved zero-flux surface integrals by over two orders of magnitude.">
+<meta name="description" content="Why cusp-exact Exponential-Type Orbital IQA required a fast 3D/2D prolate-spheroidal Neumann–Poisson field solver, how azimuthal cumulant reduction and focal Vandermonde splitting achieve 14-digit smoothness, and how it accelerates 3D basin and curved zero-flux surface integrals by over two orders of magnitude.">
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Cusp-Exact Numerical Methods</div>
   <h1>Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate</h1>
-  <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, every nucleus carries Kato's true conical density cusp and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">QTAIM IQA</a> in three dimensions—and verifying its Green's-theorem bridge against six-dimensional <a href="../iqa-model/">Oviedo IQA</a> across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
+  <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, every nucleus carries Kato's true conical density cusp and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
 </header>
 
 <nav class="callout" aria-label="Sections in this research note">
@@ -13,20 +13,20 @@
     <li><a href="#why">Why it was developed: Kato cusps, punctured Maxwell fields, and the 6D bottleneck</a></li>
     <li><a href="#how">How it works: azimuthal cumulant reduction and Neumann's prolate-spheroidal splitting</a></li>
     <li><a href="#panels">Focal square-root panels, Vandermonde sub-intervals, and multipole asymptotics</a></li>
-    <li><a href="#applications">For what it was developed: QTAIM IQA, ΔV<sub>surf</sub>, and independent 6D/3D verification</a></li>
+    <li><a href="#applications">For what it was developed: 3D IQA, ΔV<sub>surf</sub>, and punctured Green's-theorem verification</a></li>
     <li><a href="#improvements">How it improves speed and accuracy: measured results on H₂⁺ and Full-CI HeH⁺</a></li>
   </ol>
 </nav>
 
 <section class="prose-sec" id="why">
   <h2>1. Why it was developed: Kato cusps, punctured Maxwell fields, and the 6D bottleneck</h2>
-  <p>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, two distinct definitions of atomic potential energy share Bader's zero-flux basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math>. Oviedo IQA (Blanco, Martín Pendás, and Francisco 2005) integrates two-particle Coulomb kernels <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> over six-dimensional basin pairs <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math> and splits each inter-basin interaction <math><mrow><msub><mi>E</mi><mtext>int</mtext></msub><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math> equally between atoms. QTAIM IQA instead keeps the Maxwell electric field <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math> and the spectral fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math> of the exchange–correlation cumulant <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> local in three-dimensional space:</p>
+  <p>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, each zero-flux basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> owns the local three-dimensional potential energy stored in the Maxwell electric field <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math> and the spectral fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math> of the exchange–correlation cumulant <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>, avoiding six-dimensional pair-domain integration over <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>:</p>
 
   <div class="eq-box">
-    <span class="eq-label">3D punctured-basin QTAIM IQA potential energy and its 2D interatomic surface bridge</span>
+    <span class="eq-label">3D punctured-basin IQA potential energy and its 2D interatomic surface identity</span>
     <math display="block">
       <mrow>
-        <msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
         <mo>=</mo>
         <munder>
           <mo>lim</mo>
@@ -53,7 +53,7 @@
           </munder>
         <mo>]</mo></mrow>
         <mo>=</mo>
-        <msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
         <mo>−</mo>
         <mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
       </mrow>
@@ -146,31 +146,31 @@
   <figure class="diagram-box">
     <svg viewBox="0 0 680 210" role="img" aria-label="Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline">
       <rect x="10" y="14" width="295" height="182" rx="10" fill="var(--inset)" stroke="var(--rule)"/>
-      <text x="26" y="38" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="var(--charge)">Direct 6D Pairwise Loop (Oviedo IQA)</text>
+      <text x="26" y="38" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="var(--charge)">Direct 6D Pair-Domain Loop</text>
       <text x="26" y="62" font-family="Inter, sans-serif" font-size="12" fill="var(--fg)">Every cell pair (p, q) in Ω_A × Ω_B coupled</text>
       <text x="26" y="80" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Elliptic K(m) kernel on N_grid × N_grid pairs</text>
       <text x="26" y="98" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Duffy GL24 self + 3×12 GL12 near-IAS split</text>
       <text x="26" y="116" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Cost scales quadratically: O(M · N_panel²)</text>
       <rect x="26" y="136" width="262" height="44" rx="7" fill="var(--surface)" stroke="var(--rule)"/>
       <text x="38" y="155" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--fg)">71 Full-CI modes (HeH⁺): 330–1,292 s</text>
-      <text x="38" y="172" font-family="Inter, sans-serif" font-size="11.5" fill="var(--muted)">Essential independent 6D reference oracle</text>
+      <text x="38" y="172" font-family="Inter, sans-serif" font-size="11.5" fill="var(--muted)">Quadratic 6D pair-Coulomb bottleneck</text>
 
       <path d="M 314 105 L 356 105" stroke="var(--diff)" stroke-width="2" fill="none"/>
       <polygon points="356,100 366,105 356,110" fill="var(--diff)"/>
       <text x="317" y="95" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--diff)">Green's</text>
-      <text x="317" y="122" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--diff)">bridge</text>
+      <text x="317" y="122" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--diff)">theorem</text>
 
       <rect x="374" y="14" width="296" height="182" rx="10" fill="var(--inset)" stroke="var(--rule)"/>
-      <text x="390" y="38" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="var(--cm)">3D → 2D → 1D Neumann–Poisson (QTAIM IQA)</text>
+      <text x="390" y="38" font-family="Space Grotesk, sans-serif" font-size="13.5" font-weight="600" fill="var(--cm)">3D → 2D → 1D Neumann–Poisson (IQA)</text>
       <text x="390" y="62" font-family="Inter, sans-serif" font-size="12" fill="var(--fg)">1. Azimuthal e^(i m φ) split → 2D (ξ, η) modes</text>
       <text x="390" y="80" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">2. P_l^m(η) projection → 1D radial channels</text>
       <text x="390" y="98" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">3. ξ = 1 + y² Vandermonde split + barycentric eval</text>
       <text x="390" y="116" font-family="Inter, sans-serif" font-size="12" fill="var(--muted)">• Cost scales linearly: O(M · L · N_grid)</text>
       <rect x="390" y="136" width="264" height="44" rx="7" fill="var(--surface)" stroke="var(--rule)"/>
       <text x="402" y="155" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--cm)">71 modes + 10k 3D pts: 3.05 s total</text>
-      <text x="402" y="172" font-family="Inter, sans-serif" font-size="11.5" fill="var(--muted)">110×–420× faster · 0.18 s for 10,000 targets</text>
+      <text x="402" y="172" font-family="Inter, sans-serif" font-size="11.5" fill="var(--muted)">110×–420× faster · enables ΔR = 0.05 scans</text>
     </svg>
-    <figcaption>Architectural comparison on two-electron Singlet Full-CI <a href="../hehp-bo/">HeH⁺</a> (<math><mn>71</mn></math> total Poisson modes across <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn><mo>…</mo><mn>6</mn></mrow></math>): pairwise 6D toroidal integration remains our independent Oviedo IQA reference, while the separable 3D/2D/1D Neumann–Poisson pipeline evaluates local 3D QTAIM IQA fields and 2D curved interatomic surface fluxes in seconds.</figcaption>
+    <figcaption>Architectural comparison on two-electron Singlet Full-CI <a href="../hehp-bo/">HeH⁺</a> (<math><mn>71</mn></math> total Poisson modes across <math><mrow><mi>m</mi><mo>=</mo><mn>0</mn><mo>…</mo><mn>6</mn></mrow></math>): replacing quadratic 6D pair-Coulomb integration with the separable 3D/2D/1D Neumann–Poisson pipeline evaluates local 3D IQA fields and 2D curved interatomic surface fluxes in seconds per geometry.</figcaption>
   </figure>
 </section>
 
@@ -186,28 +186,28 @@
 </section>
 
 <section class="prose-sec" id="applications">
-  <h2>4. For what it was developed: QTAIM IQA, ΔV<sub>surf</sub>, and independent 6D/3D verification</h2>
+  <h2>4. For what it was developed: 3D IQA, ΔV<sub>surf</sub>, and punctured Green's-theorem verification</h2>
   <p>Within our codebase, <code>ProlateNeumannPoissonM0</code> (<a href="../h2p-bo/">H₂⁺</a>) and <code>ProlateNeumannPoissonMultiM</code> (<a href="../hehp-bo/">HeH⁺</a>) serve three concrete roles:</p>
 
   <div class="compare-grid">
     <div class="compare-card">
-      <h3>Local 3D QTAIM IQA basin energies</h3>
-      <p>Evaluates <math><msub><mi>𝐄</mi><mrow><mtext>reg</mtext><mo>,</mo><mi>A</mi></mrow></msub></math> and all azimuthal cumulant fields <math><msub><mi>𝐄</mi><mi>ν</mi></msub></math> (<math><mrow><mi>m</mi><mo>=</mo><mn>0</mn><mo>…</mo><mn>6</mn></mrow></math>) on ray-traced polar zero-flux basin panels, yielding <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> directly from the 3D field density in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
+      <h3>Local 3D IQA basin energies</h3>
+      <p>Evaluates <math><msub><mi>𝐄</mi><mrow><mtext>reg</mtext><mo>,</mo><mi>A</mi></mrow></msub></math> and all azimuthal cumulant fields <math><msub><mi>𝐄</mi><mi>ν</mi></msub></math> (<math><mrow><mi>m</mi><mo>=</mo><mn>0</mn><mo>…</mo><mn>6</mn></mrow></math>) on ray-traced polar zero-flux basin panels, yielding <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> directly from the 3D field density in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
     </div>
     <div class="compare-card">
       <h3>Curved zero-flux surface flux ΔV<sub>surf</sub></h3>
-      <p>Evaluates <math><mrow><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> and <math><mrow><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msubsup><mi>φ</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> along curved interatomic surfaces <math><msub><mi>S</mi><mtext>HeH</mtext></msub></math> and their asymptotic cones—including compressed <math><mrow><mi>R</mi><mo>=</mo><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, where <math><msub><mi>z</mi><mi>b</mi></msub></math> passes within <math><mrow><mn>0.0061</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> of the proton.</p>
+      <p>Evaluates <math><mrow><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> and <math><mrow><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msubsup><mi>φ</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> along curved interatomic surfaces <math><msub><mi>S</mi><mtext>HeH</mtext></msub></math> and their asymptotic cones—including compressed geometries near <math><mrow><mi>R</mi><mo>≈</mo><mn>0.90</mn><mtext>–</mtext><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, where <math><msub><mi>z</mi><mi>b</mi></msub></math> passes within milli-bohrs of the proton.</p>
     </div>
     <div class="compare-card">
-      <h3>Unforced two-way 6D vs. 3D audit</h3>
-      <p>Because Oviedo IQA is computed independently via C17 6D elliptic toroidal quadrature (<code>_bo_eto_iqa_fast.c</code>), <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math> tests both engines against <a href="../bg-punctured-greens/">Green's theorem</a> with zero circularity.</p>
+      <h3>Unforced Green's-theorem &amp; molecular closure checks</h3>
+      <p>Independently checks both the punctured-basin Green's-theorem identity <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math> (<a href="../bg-punctured-greens/">derived step by step</a>) and unforced molecular energy additivity <math><mrow><mrow><mo stretchy="false">|</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>E</mi><mtext>BO</mtext></msub><mo stretchy="false">|</mo></mrow></mrow></math> at every <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> step.</p>
     </div>
   </div>
 </section>
 
 <section class="prose-sec" id="improvements">
   <h2>5. How it improves speed and accuracy: measured results on H₂⁺ and Full-CI HeH⁺</h2>
-  <p>Every figure in the table below is measured directly from our validated <a href="../h2p-bo/">H₂⁺</a> (<code>h2p_bo_eto.py</code>) and <a href="../hehp-bo/">HeH⁺</a> (<code>hehp_bo_eto.py</code>) Exponential-Type Orbital benchmark runs on commit <code>1b8b63b</code>:</p>
+  <p>Every figure in the table below is measured directly from our validated <a href="../h2p-bo/">H₂⁺</a> (<code>h2p_bo_eto.py</code>, <math><mn>123</mn></math> geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) and <a href="../hehp-bo/">HeH⁺</a> (<code>hehp_bo_eto.py</code>, <math><mn>86</mn></math> geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) Exponential-Type Orbital benchmark runs:</p>
 
   <div class="tablewrap">
     <table>
@@ -241,39 +241,34 @@
           <td class="num">110× – 420×</td>
         </tr>
         <tr>
-          <td>Curved-surface <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub></mrow></math> refinement across all <math><mn>9</mn></math> bonded geometries</td>
-          <td>HeH⁺ (<math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1.00</mn><mo>,</mo><mn>5.00</mn><mo stretchy="false">]</mo><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>)</td>
-          <td class="num">~11 s total</td>
+          <td>Spectral two-electron repulsion closure <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mtext>spec</mtext></msubsup><mo>−</mo><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mrow></math> across fine <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> scan</td>
+          <td>HeH⁺ Singlet Full CI (<math><mn>86</mn></math> <math><mi>R</mi></math> points)</td>
+          <td class="num">≤ 2.5 × 10⁻⁵ Ha</td>
         </tr>
         <tr>
-          <td>Spectral two-electron repulsion closure <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mtext>spec</mtext></msubsup><mo>−</mo><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mrow></math> across all <math><mn>10</mn></math> <math><mi>R</mi></math> points</td>
-          <td>HeH⁺ Singlet Full CI</td>
-          <td class="num">2.25 × 10⁻⁵ Ha</td>
+          <td>Punctured-basin Green's-theorem residual <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math></td>
+          <td>H₂⁺ Slater ETOs (<math><mn>123</mn></math> <math><mi>R</mi></math> points)</td>
+          <td class="num">≤ 1.0 × 10⁻⁹ Ha</td>
         </tr>
         <tr>
-          <td>Independent 3D vs. 6D Green's-theorem bridge residual <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math></td>
-          <td>H₂⁺ Slater ETOs (<math><mn>10</mn></math> <math><mi>R</mi></math> points)</td>
-          <td class="num">7.66 × 10⁻¹⁰ Ha</td>
-        </tr>
-        <tr>
-          <td>Independent 3D vs. 6D Green's-theorem bridge residual at equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (He / H)</td>
+          <td>Punctured-basin Green's-theorem residual at equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (He / H)</td>
           <td>HeH⁺ Singlet Full CI</td>
           <td class="num">1.90 × 10⁻⁶ / 1.47 × 10⁻⁸ Ha</td>
         </tr>
         <tr>
-          <td>Independent 3D vs. 6D Green's-theorem bridge across covalent window (<math><mrow><mn>1.00</mn><mo>≤</mo><mi>R</mi><mo>≤</mo><mn>2.50</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>)</td>
+          <td>Punctured-basin Green's-theorem residual across covalent window (<math><mrow><mn>1.00</mn><mo>≤</mo><mi>R</mi><mo>≤</mo><mn>2.50</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>)</td>
           <td>HeH⁺ Singlet Full CI</td>
-          <td class="num">≤ 6.11 × 10⁻⁶ Ha</td>
+          <td class="num">≤ 6.5 × 10⁻⁶ Ha</td>
         </tr>
       </tbody>
     </table>
   </div>
 
-  <p>Beyond raw speed, decoupling the 3D/2D field evaluation from the 6D toroidal kernel turns debugging and adaptive boundary refinement into an interactive few-second operation: when the compressed <math><mrow><mi>R</mi><mo>=</mo><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> geometry of <a href="../hehp-bo/">HeH⁺</a> required cubic <math><mi>σ</mi></math>-grading near the bond critical point (<math><mrow><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mtext>H</mtext><mn>3</mn></msubsup><mo>≈</mo><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math>), re-evaluating <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>He</mtext></msub><mo stretchy="false">)</mo></mrow></math> tightened the 6D-to-3D Green bridge from <math><mrow><mn>3.42</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> down to <math><mrow><mn>5.22</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> in eleven seconds without recomputing a single six-dimensional integral. As we climb <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> into external fields, vibrating quantum nuclei, and relativistic two-center Dirac–Maxwell densities, the same cusp-resolving prolate Neumann–Poisson engine provides local three-dimensional potentials and fields at interactive speed.</p>
+  <p>Beyond raw speed, decoupling the 3D/2D field evaluation from 6D pair-domain integrals turns dense <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> bond-dissociation curves and adaptive boundary refinement into a few-second parallel calculation: when compressed geometries of <a href="../hehp-bo/">HeH⁺</a> near <math><mrow><mi>R</mi><mo>=</mo><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> required cubic <math><mi>σ</mi></math>-grading near the bond critical point (<math><mrow><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mtext>H</mtext><mn>3</mn></msubsup><mo>≈</mo><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math>), re-evaluating <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>He</mtext></msub><mo stretchy="false">)</mo></mrow></math> tightened the punctured Green's-theorem residual from <math><mrow><mn>3.42</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> down to <math><mrow><mn>5.22</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> in seconds. As we climb <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> into external fields, vibrating quantum nuclei, and relativistic two-center Dirac–Maxwell densities, the same cusp-resolving prolate Neumann–Poisson engine provides local three-dimensional potentials and fields at interactive speed.</p>
 
   <div class="callout bridge">
     <b>See the solver in action on live interactive molecules:</b>
-    <span>Explore every geometry, zero-flux surface, and 3D-vs-6D bridge residual interactively in <a href="../h2p-bo/"><b>H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals →</b></a> and <a href="../hehp-bo/"><b>HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals →</b></a>.</span>
+    <span>Explore every <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> geometry, zero-flux surface, and IQA energy curve interactively in <a href="../h2p-bo/"><b>H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals →</b></a> and <a href="../hehp-bo/"><b>HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals →</b></a>.</span>
   </div>
 </section>
 
@@ -283,12 +278,12 @@
   <ul>
     <li>F. E. Neumann, <i>J. Reine Angew. Math.</i> <b>37</b>, 21 (1848) <span class="tag">[record]</span>; E. W. Hobson, <i>The Theory of Spherical and Ellipsoidal Harmonics</i> (Cambridge University Press, 1931) <span class="tag">[record]</span>; K. Rüdenberg, <i>J. Chem. Phys.</i> <b>19</b>, 1459 (1951) <span class="tag">[record]</span>.</li>
     <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>; P.-O. Löwdin and H. Shull, <i>Phys. Rev.</i> <b>101</b>, 1730 (1956) <span class="tag">[record]</span>; J.-P. Berrut and L. N. Trefethen, <i>SIAM Rev.</i> <b>46</b>, 501 (2004) <span class="tag">[read]</span>.</li>
-    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[record]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>; K. Pachucki, <i>Phys. Rev. A</i> <b>85</b>, 042511 (2012), arXiv:1203.3927 <span class="tag">[read]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>; K. Pachucki, <i>Phys. Rev. A</i> <b>85</b>, 042511 (2012), arXiv:1203.3927 <span class="tag">[read]</span>.</li>
   </ul>
 </section>
 
 <footer class="art-foot">
   <span>QTAIM · Research</span>
-  <span><a href="../research/">All Research</a> · <a href="../iqa-model/">← Oviedo IQA &amp; QTAIM IQA</a> · <a href="../hehp-bo/">Interactive Study: Full-CI HeH⁺ →</a></span>
+  <span><a href="../research/">All Research</a> · <a href="../iqa-model/">← The IQA Model</a> · <a href="../hehp-bo/">Interactive Study: Full-CI HeH⁺ →</a></span>
 </footer>
 </main>

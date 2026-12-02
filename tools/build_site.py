@@ -323,6 +323,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
         sz > host.get("threshold_bytes", 1 << 62) for sz in sizes.values()
     )
     inline_scene_js = None
+    prerender_scene_src = None
     if external:
         n_fetch = len(re.findall(r'fetch\((["`])scene', src))
         if n_fetch == 0:
@@ -335,16 +336,20 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
         scene_src_path = os.path.join(rfwb, rel_name)
         if pub_name.endswith(".json") and os.path.exists(scene_src_path) and f'fetch("{pub_name}")' in src:
             h8 = sha(scene_src_path)[:8]
-            js_scene_name = pub_name[:-5] + ".js"
-            inline_scene_js = (js_scene_name, scene_src_path)
-            src = src.replace("<script>", f'<script src="{js_scene_name}?v={h8}"></script>\n<script>', 1)
-            old_fetch = f'fetch("{pub_name}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }})'
-            new_fetch = (
-                f'(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : '
-                f'fetch("{pub_name}?v={h8}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }}))'
-            )
-            if old_fetch in src:
-                src = src.replace(old_fetch, new_fetch, 1)
+            prerender_scene_src = scene_src_path
+            if sizes.get(pub_name, 0) <= 5_000_000:
+                js_scene_name = pub_name[:-5] + ".js"
+                inline_scene_js = (js_scene_name, scene_src_path)
+                src = src.replace("<script>", f'<script src="{js_scene_name}?v={h8}"></script>\n<script>', 1)
+                old_fetch = f'fetch("{pub_name}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }})'
+                new_fetch = (
+                    f'(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : '
+                    f'fetch("{pub_name}?v={h8}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }}))'
+                )
+                if old_fetch in src:
+                    src = src.replace(old_fetch, new_fetch, 1)
+            else:
+                src = src.replace(f'fetch("{pub_name}")', f'fetch("{pub_name}?v={h8}")', 1)
 
     head, body = split_page(upgrade_mathml_bold(src))
     if origin == "qtaim":
@@ -402,8 +407,14 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
                 jf.write("window.__QTAIM_SCENE = ")
                 jf.write(open(scene_src_path, encoding="utf-8").read().strip())
                 jf.write(";\n")
-            if not preview:
-                prerender_scene_page(os.path.join(page_dir, "index.html"), out_dir, scene_src_path)
+        else:
+            for pub_name in p_files:
+                if pub_name.endswith(".json"):
+                    stale_js = os.path.join(page_dir, pub_name[:-5] + ".js")
+                    if os.path.exists(stale_js):
+                        os.remove(stale_js)
+        if prerender_scene_src is not None and not preview:
+            prerender_scene_page(os.path.join(page_dir, "index.html"), out_dir, prerender_scene_src)
     for m in re.finditer(r'src="\.\./assets/([^"?]+)', doc):
         if not os.path.exists(os.path.join(out_dir, "assets", m.group(1))):
             problems.append(f"missing asset {m.group(1)}")
@@ -432,20 +443,20 @@ def build_sections(site, out_dir, live, preview):
 
         if sid == "introduction":
             parts.append(
-                '<div class="callout"><b>Bader\'s atoms from Schwinger first, then the organized roadmap from ℒ<sub>BO</sub> to ℒ<sub>chem</sub>.</b>'
-                '<span>Start cleanly inside Born–Oppenheimer ℒ<sub>BO</sub>—clamped nuclei, nonrelativistic electrons, zero external '
-                'fields—so Schwinger\'s regional action and Bader\'s zero-flux surfaces stand out without clutter, then sort every '
-                'electromagnetic, nuclear, and relativistic addition we will turn on step by step toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>'
+                '<div class="callout"><b>Bader\'s atoms as quantum open systems from Schwinger, followed by the organized roadmap to ℒ<sub>chem</sub>.</b>'
+                '<span>Bader saw real, transferable atoms inside molecules in the observable electron density ρ(<b>r</b>) and showed '
+                'that their zero-flux boundaries and physical properties follow from Schwinger\'s action principle for quantum open systems. '
+                'From there, we organize every electromagnetic, nuclear, and relativistic addition step by step to build Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>'
             )
             items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
             parts.append(f'<section class="group"><h2>Foundational chapters</h2><ul class="cards">{items}</ul></section>')
             parts.append(
                 '<section class="group"><h2>Reading order across the spine</h2>'
                 '<ol class="ladder">'
-                '<li><b>1. Bader\'s atoms from Schwinger (ℒ<sub>BO</sub>)</b><span>Step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
+                '<li><b>1. Bader\'s atoms from Schwinger\'s action principle</b><span>Quantum open systems in real space, step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
                 '<li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li>'
-                '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Oviedo IQA alongside QTAIM IQA away from equilibrium, joined by Green\'s theorem on a punctured atom.</span></li>'
-                '<li><b>4. <a href="../climb/">The Climb</a></b><span>H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals first, then adding one term of ℒ<sub>chem</sub> at a time.</span></li>'
+                '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every bond length, joined across ∂Ω<sub>A</sub> by Green\'s theorem on a punctured atom.</span></li>'
+                '<li><b>4. <a href="../climb/">The Climb</a></b><span>H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals first, then adding one term of ℒ<sub>chem</sub> at a time.</span></li>'
                 '</ol></section>'
             )
             companion = [q for q in site["pages"] if q["slug"] in (
@@ -457,10 +468,10 @@ def build_sections(site, out_dir, live, preview):
 
         elif sid == "iqa":
             parts.append(
-                '<div class="callout"><b>Oviedo IQA alongside QTAIM IQA — away from equilibrium and ready for ℒ<sub>chem</sub>.</b>'
-                '<span>Away from dE/dR = 0, Blanco, Martín Pendás, and Francisco (2005) partitioned V<sub>BO</sub> pairwise across '
-                'Bader\'s basins (Oviedo IQA), while QTAIM IQA partitions the 3D electric field locally inside Ω<sub>A</sub> before '
-                'crossing ∂Ω<sub>A</sub>. We present both side by side here and run with QTAIM IQA as we climb ℒ<sub>chem</sub>.</span></div>'
+                '<div class="callout"><b>Interacting Quantum Atoms (IQA) — local 3D field energy away from equilibrium and across ℒ<sub>chem</sub>.</b>'
+                '<span>Away from dE/dR = 0, partitioning the punctured 3D Maxwell and cumulant electric fields locally inside each '
+                'zero-flux basin Ω<sub>A</sub> before integrating across ∂Ω<sub>A</sub> assigns exact atomic potential and total energies '
+                'at every geometry without an arbitrary pairwise 1/2 split, carrying forward unchanged through every term of ℒ<sub>chem</sub>.</span></div>'
             )
             items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
             parts.append(f'<section class="group"><h2>Flagship IQA derivation</h2><ul class="cards">{items}</ul></section>')
@@ -549,21 +560,21 @@ def landing(site, live, preview):
     iqa_href = "iqa-model/" if iqa_live else "iqa/"
     start_here = (
         f'<section class="start-card" aria-labelledby="start-h">'
-        f'<div class="start-top"><span class="eyebrow">Start here · Born–Oppenheimer starting point</span>{bo_badge}</div>'
+        f'<div class="start-top"><span class="eyebrow">Start here · Quantum open systems &amp; Schwinger\'s action principle</span>{bo_badge}</div>'
         f'<h2 id="start-h"><a href="{bo_href}">Bader\'s Atoms from Schwinger\'s Action Principle</a></h2>'
-        f'<p>Start cleanly inside Born–Oppenheimer ℒ<sub>BO</sub>—with underbracketed equations, step-by-step integration by parts '
-        f'(u, dv, du, v) varying both Ψ and Ψ*, and geometric diagrams—to see how Schwinger\'s regional action defines Bader\'s '
-        f'zero-flux atoms, then see every addition sorted toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub> and partition potential energy via Oviedo IQA and QTAIM IQA.</p>'
+        f'<p>Bader recognized real, transferable atoms inside molecules as quantum open systems whose zero-flux boundaries and observable '
+        f'properties follow directly from Schwinger\'s principle of stationary action—derived step by step with calculus and diagrams, '
+        f'carried across every bond length via local 3D IQA, and extended term by term toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</p>'
         f'<ol class="start-steps">'
-        f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: ℒ<sub>BO</sub> (and L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV), step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
+        f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: quantum open systems, step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
         f'<li><a href="{lchem_href}"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li>'
-        f'<li><a href="{iqa_href}"><b>Interacting Quantum Atoms (IQA)</b></a>: Oviedo IQA alongside QTAIM IQA, joined by Green\'s theorem on a punctured atom</li>'
-        f'<li><a href="climb/"><b>The Climb</b></a>: H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals, then one term of ℒ<sub>chem</sub> at a time</li>'
+        f'<li><a href="{iqa_href}"><b>Interacting Quantum Atoms (IQA)</b></a>: local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every geometry, joined across ∂Ω<sub>A</sub> by Green\'s theorem</li>'
+        f'<li><a href="climb/"><b>The Climb</b></a>: H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals, then one term of ℒ<sub>chem</sub> at a time</li>'
         f'</ol>'
         f'<div class="cta-row">'
         f'<a class="btn-primary" href="{bo_href}">1. Bader\'s Atoms →</a>'
         f'<a class="btn-secondary" href="{lchem_href}">2. ℒ<sub>BO</sub> → ℒ<sub>chem</sub> →</a>'
-        f'<a class="btn-secondary" href="{iqa_href}">3. Oviedo &amp; QTAIM IQA →</a>'
+        f'<a class="btn-secondary" href="{iqa_href}">3. IQA Model →</a>'
         f'<a class="btn-secondary" href="climb/">4. The Climb →</a>'
         f'</div></section>'
     )

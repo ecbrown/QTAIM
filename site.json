@@ -15,10 +15,10 @@
    "id": "introduction",
    "slug": "introduction",
    "nav": "Introduction",
-   "eyebrow": "Born–Oppenheimer starting point & roadmap",
+   "eyebrow": "Quantum open systems & chemical Lagrangian roadmap",
    "title": "Introduction",
-   "lede": "Start at our Born–Oppenheimer starting point ℒ_BO to derive Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
-   "card": "Bader's zero-flux atoms from Schwinger's action principle under ℒ_BO, followed by the organized stepwise roadmap from ℒ_BO to ℒ_chem."
+   "lede": "Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
+   "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle, followed by the organized stepwise roadmap from ℒ_BO to ℒ_chem."
   },
   {
    "id": "iqa",
@@ -26,8 +26,8 @@
    "nav": "IQA",
    "eyebrow": "Atomic potential energy",
    "title": "Interacting Quantum Atoms",
-   "lede": "Building on Bader's zero-flux basins away from equilibrium: Oviedo IQA (Blanco, Martín Pendás, and Francisco) alongside QTAIM IQA, joined by Green's theorem on a punctured atom and carried forward through ℒ_chem.",
-   "card": "Partitioning potential energy across Bader's basins at every bond length: Oviedo IQA alongside QTAIM IQA, joined by interatomic Maxwell surface flux ΔV_surf(Ω_A)."
+   "lede": "Building on Bader's zero-flux basins away from equilibrium: partitioning the 3D electric field and exchange–correlation cumulant fields locally inside Ω_A across every bond length and regime of ℒ_chem.",
+   "card": "Partitioning potential energy across Bader's basins at every bond length from the local 3D electric field inside Ω_A, joined across ∂Ω_A by Green's theorem on a punctured atom."
   },
   {
    "id": "climb",
@@ -35,7 +35,7 @@
    "nav": "The Climb",
    "eyebrow": "Interactive studies · starting with ETO benchmarks",
    "title": "The Climb",
-   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine in Exponential-Type Orbitals—homonuclear H₂⁺ and heteronuclear HeH⁺—followed step by step by fields, light, quantum nuclei without Born–Oppenheimer, exploding tetrahedra, and Dirac relativity.",
+   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine in Exponential-Type Orbitals—homonuclear H₂⁺ and heteronuclear HeH⁺ at ΔR = 0.05 bohr—followed step by step by fields, light, quantum nuclei without Born–Oppenheimer, exploding tetrahedra, and Dirac relativity.",
    "card": "Interactive 2D and 3D molecule studies: opening with H₂⁺ and HeH⁺ solved in Exponential-Type Orbitals within Born–Oppenheimer, then adding one term of ℒ_chem at a time."
   },
   {
@@ -44,8 +44,8 @@
    "nav": "Research",
    "eyebrow": "Original algorithms & mathematical methods",
    "title": "Research",
-   "lede": "Original numerical methods, cusp-resolving coordinate solvers, and subsystem formulations developed for exact Exponential-Type Orbital QTAIM, QTAIM IQA, and Dirac–Maxwell QTAIM across ℒ_BO and ℒ_chem.",
-   "card": "Original numerical methods and mathematical constructions developed in this project—starting with fast 3D/2D prolate Neumann–Poisson field solvers for pure Exponential-Type Orbital QTAIM IQA."
+   "lede": "Original numerical methods, cusp-resolving coordinate solvers, and subsystem formulations developed for exact Exponential-Type Orbital QTAIM, IQA, and Dirac–Maxwell QTAIM across ℒ_BO and ℒ_chem.",
+   "card": "Original numerical methods and mathematical constructions developed in this project—starting with fast 3D/2D prolate Neumann–Poisson field solvers for pure Exponential-Type Orbital IQA."
   },
   {
    "id": "commentary",
@@ -123,8 +123,8 @@
   },
   {
    "section": "research",
-   "title": "Duffy-paneled elliptic toroidal quadrature for 6D Oviedo IQA",
-   "card": "Resolving logarithmic ring-coalescence singularities in portable C17 + OpenMP so 6D pairwise Oviedo IQA cross-checks 3D QTAIM IQA to microhartrees."
+   "title": "Duffy-paneled elliptic toroidal quadrature for axisymmetric Coulomb modes",
+   "card": "Resolving logarithmic ring-coalescence singularities in portable C17 + OpenMP to cross-check axisymmetric electrostatic potentials and fields to microhartrees."
   },
   {
    "section": "research",
@@ -156,7 +156,7 @@
    "title": "Bader's atoms from Schwinger's action principle",
    "source": "site/articles/bo-spine.html",
    "files": {},
-   "card": "Our Born–Oppenheimer starting point ℒ_BO (with space integral L_BO = ∫ ℒ_BO dV): underbracketed equations, step-by-step integration by parts (u, dv, du, v) with calculus, and diagrams from Schwinger's regional action to Bader's zero-flux atoms and equilibrium virial.",
+   "card": "Bader's recognition that real, transferable atoms exist inside molecules as quantum open systems whose zero-flux boundaries ∇ρ · n_A = 0 and atomic properties follow step by step from Schwinger's action principle.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -187,10 +187,10 @@
    "section": "iqa",
    "group": null,
    "origin": "qtaim",
-   "title": "The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA",
+   "title": "The Interacting Quantum Atoms model",
    "source": "site/articles/iqa-model.html",
    "files": {},
-   "card": "Away from equilibrium on Bader's zero-flux basins: Oviedo IQA alongside QTAIM IQA, step-by-step elimination of φ(r), and the punctured-atom Green's-theorem bridge ΔV_surf(Ω_A).",
+   "card": "Away from equilibrium on Bader's zero-flux basins: why local 3D punctured-Maxwell IQA improves upon pairwise 1/2 splits, step-by-step elimination of φ(r), and Green's theorem on a punctured atom.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -209,7 +209,7 @@
    "files": {
     "scene-h2p-bo.json": "build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json"
    },
-   "card": "One electron on two clamped protons in variationally optimized Slater ETOs across R: exact −2 Kato cusps, exact one-electron self-interaction cancellation, ΔV_surf = 0 (E_QTAIM^A = E_Oviedo^A), and Bader's virial −T^A meeting E^A at R_e.",
+   "card": "One electron on two clamped protons in variationally optimized Slater ETOs across R ∈ [1.00, 7.00] bohr (ΔR = 0.05 bohr): exact −2 Kato cusps, pointwise self-interaction cancellation, IQA across every R, and Bader's virial −T^A meeting E_IQA^A at R_e.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -228,7 +228,7 @@
    "files": {
     "scene-hehp-bo.json": "build/papers/hehp-bo-eto-2026-12-01/scene-hehp-bo.json"
    },
-   "card": "Two correlated electrons on clamped He and H nuclei solved by Full CI in Exponential-Type Orbitals across R: exact −4 and −2 Kato cusps, Oviedo IQA alongside QTAIM IQA, and the nonzero interatomic surface flux ΔV_surf(Ω_A).",
+   "card": "Two correlated electrons on clamped He and H nuclei solved by Singlet Full CI in Exponential-Type Orbitals across R ∈ [0.80, 5.00] bohr (ΔR = 0.05 bohr): exact −4 and −2 Kato cusps, mononuclear-to-bonded catastrophe near R ≈ 0.90 bohr, local 3D IQA, and nonzero interatomic Maxwell flux ΔV_surf(Ω_A).",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -279,7 +279,7 @@
    "title": "When does Bader's virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?",
    "source": "site/articles/qa-virial.html",
    "files": {},
-   "card": "Celebrating Bader and Beddall's regional virial jewel at equilibrium geometries—and how Oviedo IQA and QTAIM IQA carry atomic potential energies across every R.",
+   "card": "Celebrating Bader and Beddall's regional virial jewel at equilibrium geometries—and how local 3D IQA carries exact atomic potential energies across every R and regime of ℒ_chem.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -347,7 +347,7 @@
    "title": "Green's theorem on a punctured atomic basin (Ω_A \\ B_ε)",
    "source": "site/articles/bg-punctured-greens.html",
    "files": {},
-   "card": "Every line of calculus connecting QTAIM IQA potential energy V_QTAIM(Ω_A) to Oviedo IQA minus the interatomic surface flux ΔV_surf(Ω_A).",
+   "card": "Every line of calculus showing why the local 3D IQA field energy V_IQA(Ω_A) is finite at point nuclei and how interatomic Maxwell surface fluxes ΔV_surf(Ω_A) cancel across shared walls.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -364,7 +364,7 @@
    "title": "Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate",
    "source": "site/articles/research-neumann-poisson.html",
    "files": {},
-   "card": "Reducing 3D cusp-exact Exponential-Type Orbital Coulomb and Full-CI cumulant potentials to separable 2D/1D prolate-spheroidal Neumann–Poisson modes—accelerating QTAIM IQA and curved zero-flux surface bridges by over two orders of magnitude.",
+   "card": "Reducing 3D cusp-exact Exponential-Type Orbital Coulomb and Full-CI cumulant potentials to separable 2D/1D prolate-spheroidal Neumann–Poisson modes—accelerating 3D IQA basin and curved zero-flux surface integrals by over two orders of magnitude.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -769,7 +769,7 @@
  ],
  "data_host": {
   "base": "https://ftp.ericcbrown.com/pub/QTAIM/",
-  "threshold_bytes": 5000000,
+  "threshold_bytes": 25000000,
   "note": "Compact scene JSON files under threshold_bytes (such as h2p-bo and hehp-bo) sit directly beside their page in docs/<slug>/ so both https://ericcbrown.com/QTAIM/ and https://ecbrown.github.io/QTAIM/ serve them same-origin with zero cross-domain dependencies; multi-megabyte scenes above threshold_bytes stage to upload/<slug>/ on ftp.ericcbrown.com via tools/upload.py --go."
  }
 }

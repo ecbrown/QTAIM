@@ -7,7 +7,8 @@
 
 ## 1. Derivations Re-derived Step by Step
 
-1. **Chapter 1 ($V_{\mathrm{BO}}$, $\hat{H}_{\mathrm{BO}}$, Symmetric Action $S[\Psi,\Psi^*]$, & $\Psi = A + iB$ Chain Rule):**
+1. **Opening & Chapter 1 (Atoms as Quantum Open Systems, Schwinger's Symmetric Action $S[\Psi,\Psi^*]$, $V_{\mathrm{BO}}$, & $\hat{H}_{\mathrm{BO}}$):**
+   - Verified opening leads directly with Bader recognizing real, transferable atoms in molecules in the observable 3D density $\rho(\mathbf{r})$ and deriving their zero-flux boundaries and physical properties from Schwinger's action principle for quantum open systems (Srebrenik, Nguyen-Dang, and Tal).
    - Verified Hartree atomic units ($\hbar = m_e = e = 4\pi\varepsilon_0 = 1$), underbracketed $V_{\mathrm{BO}} = V_{ne} + V_{ee} + V_{nn}$ and $\hat{H}_{\mathrm{BO}} = \hat{T} + \hat{V}_{\mathrm{BO}}$, first-order-in-time canonical momenta $\Pi_\Psi = (i/2)\Psi^*$ and $\Pi_{\Psi^*} = -(i/2)\Psi$ cancelling time derivatives in $H = \int d\tau\,(\Pi_\Psi\partial_t\Psi + \Pi_{\Psi^*}\partial_t\Psi^*) - L_{\mathrm{BO}} = T + V$.
    - Verified real/imaginary decomposition $\Psi = A + iB$ (reserving $u, v$ strictly for integration by parts) and Leibniz two-variable chain rule $\delta F = F_A\delta A + F_B\delta B = (\partial F/\partial\Psi)\delta\Psi + (\partial F/\partial\Psi^*)\delta\Psi^*$ varying **both** $\Psi$ and $\Psi^*$. **Verdict: exact.**
 2. **Chapter 2 (Schwinger's Regional Action $S(\Omega_A)$ & Step-by-Step Integration by Parts):**
