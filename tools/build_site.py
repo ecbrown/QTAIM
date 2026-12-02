@@ -46,6 +46,9 @@ SKELETON = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 {head}
 <style>{nav_css}</style>
 </head>
@@ -126,6 +129,128 @@ def render_nav(site, active_section=None, prefix="", crumb=None):
     return nav
 
 
+def prerender_scene_page(index_path, out_dir, scene_json_path):
+    """Pre-render default-state SVGs, buttons, and tables into static HTML so graphs appear at t=0ms even without JS/fetch."""
+    jsdom_pkg = "/home/ecbrown/.hermes/hermes-agent/package.json"
+    if not os.path.exists(jsdom_pkg):
+        return
+    script = r"""
+const fs = require("node:fs");
+const path = require("node:path");
+const { createRequire } = require("node:module");
+const requirePkg = createRequire(process.argv[1]);
+const { JSDOM } = requirePkg("jsdom");
+
+const [indexPath, assetsDir, scenePath] = process.argv.slice(2);
+const html = fs.readFileSync(indexPath, "utf8");
+const sceneJson = JSON.parse(fs.readFileSync(scenePath, "utf8"));
+const sceneRenderJs = fs.readFileSync(path.join(assetsDir, "scene-render.js"), "utf8");
+const rfwbViewsJs = fs.readFileSync(path.join(assetsDir, "rfwb-views.js"), "utf8");
+
+const dom = new JSDOM(html, { runScripts: "outside-only", url: "https://ecbrown.github.io/QTAIM/page/" });
+const { window } = dom;
+window.__QTAIM_SCENE = sceneJson;
+window.fetch = async () => ({ ok: true, json: async () => sceneJson });
+window.HTMLCanvasElement.prototype.getContext = () => ({
+  setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+  stroke() {}, arc() {}, fill() {}, fillText() {}, fillRect() {}
+});
+window.eval(sceneRenderJs);
+window.eval(rfwbViewsJs);
+const scripts = [...window.document.querySelectorAll("script:not([src])")];
+for (const s of scripts) window.eval(s.textContent);
+
+setTimeout(() => {
+  const sp = window.document.getElementById("space3d");
+  if (sp && window.RfwbScene) {
+    sp.innerHTML = "";
+    const pDef = (sceneJson.parameters || []).find(p => p.name === "r_index");
+    const rIdx = pDef && Number.isInteger(pDef.default) ? pDef.default : 0;
+    const pt = sceneJson.tables.points[rIdx];
+    const centerZ = 0.5 * pt.R;
+    const prims = window.RfwbScene.resolve(sceneJson, "space", { r_index: rIdx });
+    const W = 520, H = 390, yaw = -0.62, pitch = 0.36;
+    const span = Math.max(5.5, centerZ * 2 + 4.4);
+    const scale = (Math.min(W, H) / span) * 0.92;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spc = Math.sin(pitch);
+    const proj = (x, y, z) => {
+      const cz = z - centerZ;
+      const x1 = cy * cz + sy * x, z1 = -sy * cz + cy * x;
+      const y2 = cp * y - spc * z1, z2 = spc * y + cp * z1;
+      const persp = 18 / Math.max(6, 18 - z2 * 0.35);
+      return [(W * 0.5 + x1 * scale * persp).toFixed(1), (H * 0.5 - y2 * scale * persp).toFixed(1)];
+    };
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = window.document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("style", "width:100%;height:100%;display:block");
+    const addPath = (d, stroke, sw, op) => {
+      const el = window.document.createElementNS(NS, "path");
+      el.setAttribute("d", d); el.setAttribute("fill", "none");
+      el.setAttribute("stroke", stroke); el.setAttribute("stroke-width", sw);
+      if (op < 1) el.setAttribute("stroke-opacity", op);
+      svg.appendChild(el);
+    };
+    const contours = prims.filter(p => p.kind === "polyline" && p.role === "contour");
+    const pick = [contours[1] || contours[0], contours[6] || contours[contours.length - 1]].filter(Boolean);
+    pick.forEach((c, ic) => {
+      for (let k = 0; k < 12; k++) {
+        const ang = (k / 12) * Math.PI * 2;
+        const d = "M" + c.points.map(q => proj(q[1] * Math.cos(ang), q[1] * Math.sin(ang), q[0]).join(" ")).join(" L");
+        addPath(d, "var(--iso2)", 0.9, ic === 0 ? 0.28 : 0.48);
+      }
+    });
+    const surf = prims.find(p => p.kind === "polyline" && p.role === "surface");
+    if (surf && surf.points.length > 1) {
+      const step = Math.max(1, Math.floor(surf.points.length / 7));
+      for (let ir = step; ir < surf.points.length; ir += step) {
+        const [tz, sr] = surf.points[ir];
+        const pts = [];
+        for (let k = 0; k <= 40; k++) {
+          const ang = (k / 40) * Math.PI * 2;
+          pts.push(proj(sr * Math.cos(ang), sr * Math.sin(ang), tz).join(" "));
+        }
+        addPath("M" + pts.join(" L"), "var(--ias)", 1.35, 0.74);
+      }
+      for (let k = 0; k < 8; k++) {
+        const ang = (k / 8) * Math.PI * 2;
+        addPath("M" + surf.points.map(q => proj(q[1] * Math.cos(ang), q[1] * Math.sin(ang), q[0]).join(" ")).join(" L"), "var(--ias)", 1.35, 0.74);
+      }
+    }
+    const bpath = prims.find(p => p.kind === "polyline" && p.role === "bond-path");
+    if (bpath && bpath.points.length > 1) {
+      addPath("M" + bpath.points.map(q => proj(q[1], 0, q[0]).join(" ")).join(" L"), "var(--fg)", 2.6, 1);
+    }
+    for (const q of prims.filter(x => x.kind === "point")) {
+      const [px, py] = proj(q.at[1], 0, q.at[0]);
+      if (q.role === "nucleus") {
+        const c = window.document.createElementNS(NS, "circle");
+        c.setAttribute("cx", px); c.setAttribute("cy", py); c.setAttribute("r", q.label === "He" ? "7.2" : "6");
+        c.setAttribute("fill", q.label === "He" ? "var(--atom)" : "var(--fg)");
+        svg.appendChild(c);
+        const t = window.document.createElementNS(NS, "text");
+        t.setAttribute("x", String(Number(px) - 6)); t.setAttribute("y", String(Number(py) - 11));
+        t.setAttribute("fill", "var(--fg)"); t.setAttribute("font-size", "13"); t.setAttribute("font-weight", "600");
+        t.textContent = q.label || "";
+        svg.appendChild(t);
+      } else if (q.role === "cp-bond") {
+        const r = window.document.createElementNS(NS, "rect");
+        r.setAttribute("x", String(Number(px) - 4.5)); r.setAttribute("y", String(Number(py) - 4.5));
+        r.setAttribute("width", "9"); r.setAttribute("height", "9"); r.setAttribute("fill", "var(--charge)");
+        svg.appendChild(r);
+      }
+    }
+    sp.appendChild(svg);
+  }
+  fs.writeFileSync(indexPath, dom.serialize());
+}, 20);
+"""
+    subprocess.run(
+        ["node", "-e", script, jsdom_pkg, index_path, os.path.join(out_dir, "assets"), scene_json_path],
+        check=True,
+    )
+
+
 def agreement_ok(scene_path):
     """scene.py's agree() writes agreement*.json beside each scene: the back ends must resolve it identically."""
     d, name = os.path.split(scene_path)
@@ -186,7 +311,9 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
     src = re.sub(r'<a href="\.\./([a-z0-9-]+)/"[^>]*>(.*?)</a>', check_rel_page, src, flags=re.S)
 
     for js in site["shared_js"]:
-        src = src.replace(f'src="{js}"', f'src="../assets/{js}"')
+        js_path = os.path.join(out_dir, "assets", js)
+        js_ver = f"?v={sha(js_path)[:8]}" if os.path.exists(js_path) else ""
+        src = src.replace(f'src="{js}"', f'src="../assets/{js}{js_ver}"')
 
     host = site.get("data_host") or {}
     p_files = p.get("files") or {}
@@ -195,6 +322,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
     external = bool(host.get("base")) and not preview and any(
         sz > host.get("threshold_bytes", 1 << 62) for sz in sizes.values()
     )
+    inline_scene_js = None
     if external:
         n_fetch = len(re.findall(r'fetch\((["`])scene', src))
         if n_fetch == 0:
@@ -202,6 +330,21 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
         src = re.sub(r'fetch\((["`])scene', r'fetch((window.QTAIM_DATA || "") + \1scene', src)
         base = host["base"].rstrip("/") + "/" + p["slug"] + "/"
         src = src.replace("<script>", f'<script>window.QTAIM_DATA = "{base}";</script>\n<script>', 1)
+    elif len(p_files) == 1:
+        pub_name, rel_name = next(iter(p_files.items()))
+        scene_src_path = os.path.join(rfwb, rel_name)
+        if pub_name.endswith(".json") and os.path.exists(scene_src_path) and f'fetch("{pub_name}")' in src:
+            h8 = sha(scene_src_path)[:8]
+            js_scene_name = pub_name[:-5] + ".js"
+            inline_scene_js = (js_scene_name, scene_src_path)
+            src = src.replace("<script>", f'<script src="{js_scene_name}?v={h8}"></script>\n<script>', 1)
+            old_fetch = f'fetch("{pub_name}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }})'
+            new_fetch = (
+                f'(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : '
+                f'fetch("{pub_name}?v={h8}").then(r => {{ if (!r.ok) throw new Error(r.status); return r.json(); }}))'
+            )
+            if old_fetch in src:
+                src = src.replace(old_fetch, new_fetch, 1)
 
     head, body = split_page(upgrade_mathml_bold(src))
     if origin == "qtaim":
@@ -252,7 +395,16 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
                 "agreement": why,
                 "hosted": (host["base"].rstrip("/") + "/" + p["slug"] + "/" + published) if external else "beside the page",
             }
-    for m in re.finditer(r'src="\.\./assets/([^"]+)"', doc):
+        if inline_scene_js is not None:
+            js_scene_name, scene_src_path = inline_scene_js
+            js_out_path = os.path.join(page_dir, js_scene_name)
+            with open(js_out_path, "w", encoding="utf-8") as jf:
+                jf.write("window.__QTAIM_SCENE = ")
+                jf.write(open(scene_src_path, encoding="utf-8").read().strip())
+                jf.write(";\n")
+            if not preview:
+                prerender_scene_page(os.path.join(page_dir, "index.html"), out_dir, scene_src_path)
+    for m in re.finditer(r'src="\.\./assets/([^"?]+)', doc):
         if not os.path.exists(os.path.join(out_dir, "assets", m.group(1))):
             problems.append(f"missing asset {m.group(1)}")
     return {"slug": p["slug"], "section": p.get("section"), "origin": origin, "title": p["title"],
