@@ -1,12 +1,13 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "aa4080d-dirty",
- "qtaim": "f53edac-dirty",
+ "qtaim": "41b9b5b-dirty",
  "preview": false,
  "sections": [
   "introduction",
   "iqa",
   "climb",
+  "research",
   "commentary",
   "essays",
   "questions",
@@ -188,6 +189,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/bg-punctured-greens.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-neumann-poisson",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate",
+   "source": "site/articles/research-neumann-poisson.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-neumann-poisson.md"
    },
    "problems": []
   },

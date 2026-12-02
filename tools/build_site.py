@@ -1,7 +1,7 @@
 """build_site.py: assemble the public site, served by GitHub Pages from master/docs at https://ecbrown.github.io/QTAIM/.
 
 The site is organized as a multi-section landing portal (/) linking to dedicated section pages (/introduction/, /iqa/,
-/climb/, /commentary/, /essays/, /questions/, /background/, /library/) while preserving flat /<slug>/ URLs for every
+/climb/, /research/, /commentary/, /essays/, /questions/, /background/, /library/) while preserving flat /<slug>/ URLs for every
 article and interactive study.
 
 Two page origins are supported:
@@ -331,6 +331,17 @@ def build_sections(site, out_dir, live, preview):
                 g_items = "".join(render_card_li(p, live, preview, prefix="../")
                                   for p in sec_pages if p.get("group") == g["id"])
                 parts.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{g_items}</ul></section>')
+
+        elif sid == "research":
+            parts.append(
+                '<div class="callout"><b>Methods built specifically for cusp-exact atoms and local fields.</b>'
+                '<span>Moving away from Gaussian basis approximations requires numerical solvers that respect Kato\'s '
+                'nuclear cusps, curved zero-flux boundaries, and punctured-basin Maxwell fields without brute-force '
+                'six-dimensional scaling. Each note here documents why a method was needed, how it works step by step, '
+                'and what quantitative gains it delivers.</span></div>'
+            )
+            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+            parts.append(f'<section class="group"><h2>Research notes &amp; algorithms</h2><ul class="cards">{items}</ul></section>')
 
         elif sid == "commentary":
             parts.append(

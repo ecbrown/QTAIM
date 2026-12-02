@@ -39,6 +39,15 @@
    "card": "Interactive 2D and 3D molecule studies: opening with H₂⁺ and HeH⁺ solved in Exponential-Type Orbitals within Born–Oppenheimer, then adding one term of ℒ_chem at a time."
   },
   {
+   "id": "research",
+   "slug": "research",
+   "nav": "Research",
+   "eyebrow": "Original algorithms & mathematical methods",
+   "title": "Research",
+   "lede": "Original numerical methods, cusp-resolving coordinate solvers, and subsystem formulations developed for exact Exponential-Type Orbital QTAIM, QTAIM IQA, and Dirac–Maxwell QTAIM across ℒ_BO and ℒ_chem.",
+   "card": "Original numerical methods and mathematical constructions developed in this project—starting with fast 3D/2D prolate Neumann–Poisson field solvers for pure Exponential-Type Orbital QTAIM IQA."
+  },
+  {
    "id": "commentary",
    "slug": "commentary",
    "nav": "Commentary",
@@ -111,6 +120,16 @@
    "section": "climb",
    "title": "H₂, HD, and H₃⁺",
    "card": "Homonuclear covalent correlation and the simplest polyatomic ring, followed by static and dynamic fields, quantum nuclei, and Dirac relativity switched on one term at a time."
+  },
+  {
+   "section": "research",
+   "title": "Duffy-paneled elliptic toroidal quadrature for 6D Oviedo IQA",
+   "card": "Resolving logarithmic ring-coalescence singularities in portable C17 + OpenMP so 6D pairwise Oviedo IQA cross-checks 3D QTAIM IQA to microhartrees."
+  },
+  {
+   "section": "research",
+   "title": "Certified interval-Newton critical points in Exponential-Type Orbitals",
+   "card": "Rigorous enclosure of nuclear cusps, bond saddles, rings, and cages without grid interpolation or Gaussian cusp smoothing."
   },
   {
    "section": "essays",
@@ -335,6 +354,23 @@
    "review": {
     "status": "passed",
     "record": "reviews/bg-punctured-greens.md"
+   }
+  },
+  {
+   "slug": "research-neumann-poisson",
+   "section": "research",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate",
+   "source": "site/articles/research-neumann-poisson.html",
+   "files": {},
+   "card": "Reducing 3D cusp-exact Exponential-Type Orbital Coulomb and Full-CI cumulant potentials to separable 2D/1D prolate-spheroidal Neumann–Poisson modes—accelerating QTAIM IQA and curved zero-flux surface bridges by over two orders of magnitude.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-neumann-poisson.md"
    }
   },
   {
