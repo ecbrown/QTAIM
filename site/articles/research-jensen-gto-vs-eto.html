@@ -1,0 +1,613 @@
+<title>Exponential-type orbitals versus Jensen tight-nucleus Gaussian basis sets for QTAIM and 3D punctured-Maxwell IQA · QTAIM</title>
+<meta name="description" content="Systematic comparison of cusp-exact Exponential-Type Orbitals and Dunning vs Jensen tight-nucleus Gaussian basis sets (cc-pVTZ, aug-pcseg-3, aug-pcJ-2, aug-pcJ-3 in Spherical and Cartesian harmonics, and uncontracted u-aug-pcJ-3) across H₂⁺, H₂, HeH⁺, and four-electron Full-CI LiH for QTAIM topology and local 3D punctured-Maxwell IQA.">
+<style>
+.mol-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px 0; }
+.mol-tab { font: 600 13px var(--display); padding: 6px 13px; border-radius: 999px; border: 1px solid var(--rule);
+  background: var(--surface); color: var(--muted); cursor: pointer; transition: background 0.12s, color 0.12s; }
+.mol-tab:hover { color: var(--fg); background: var(--inset); }
+.mol-tab[aria-selected="true"] { background: var(--cm); color: #ffffff; border-color: var(--cm); }
+.mol-panel { display: grid; gap: 12px; }
+.mol-panel[hidden] { display: none; }
+</style>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Basis Convergence, Cusp Topology &amp; 3D Maxwell IQA</div>
+  <h1>Exponential-type orbitals versus Jensen tight-nucleus Gaussian basis sets for QTAIM and 3D punctured-Maxwell IQA</h1>
+  <p class="lede">Two-centre Exponential-Type Orbitals (<a href="../h2p-bo/">H₂⁺</a>, <a href="../hehp-bo/">HeH⁺</a>, <a href="../h2-bo/">H₂ and HD</a>) obey Kato's nuclear cusp condition identically and anchor the exact Born–Oppenheimer spine, yet moving to general polyatomic molecules and heavy relativistic chemistry requires the analytical McMurchie–Davidson product theorem of Gaussian-Type Orbitals (<code>GTO</code>s). Here we test whether Frank Jensen's tight-nucleus spin–spin coupling basis sets (<code>aug-pcJ-2</code>, <code>aug-pcJ-3</code>, and uncontracted <code>u-aug-pcJ-3</code>, preferring real Spherical Harmonics <code>5d, 7f, 9g</code> alongside explicit Cartesian <code>6d, 10f, 15g</code> comparisons) heal standard Gaussian nuclear-cusp pathologies while reproducing cusp-exact <code>ETO</code> zero-flux topology and local three-dimensional punctured-Maxwell <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> energies across <code>H₂⁺</code>, <code>H₂</code>, <code>HeH⁺</code>, and four-electron Full-CI <code>LiH</code>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Why standard valence Gaussians misplace nuclear attractors and topological catastrophes</a></li>
+    <li><a href="#sec2">Six-basis benchmark ladder across H₂⁺, H₂, HeH⁺, and four-electron Full-CI LiH</a></li>
+    <li><a href="#sec3">Sub-millibohr Kato cusp recovery and the compressed HeH⁺ tight-shell ripple</a></li>
+    <li><a href="#sec4">Spherical Harmonic (5d, 7f, 9g) versus Cartesian (6d, 10f, 15g) conditioning and speed</a></li>
+    <li><a href="#sec5">Asymptotic Gaussian vacuum-tail theorem on net-charged ions and Löwdin η* virial scaling</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Why standard valence Gaussians misplace nuclear attractors and topological catastrophes</h2>
+  <p>At a clamped point nucleus <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> of charge <math><msub><mi>Z</mi><mi>A</mi></msub></math>, the exact non-relativistic Coulomb Schrödinger equation enforces Kato's spherical-average cusp condition on the electron density <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, whereas any finite linear combination of smooth Gaussian primitives <math><mrow><mo>exp</mo><mo stretchy="false">(</mo><mo>−</mo><msub><mi>α</mi><mi>p</mi></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> has vanishing radial slope at <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">|</mo></mrow><mo>=</mo><mn>0</mn></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Kato nuclear cusp vs smooth Gaussian polarization shift Δz<sub>att</sub></span>
+    <math display="block">
+      <mrow>
+        <munder><mo>lim</mo><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></munder>
+        <mfrac><mn>1</mn><mrow><mover accent="true"><mi>ρ</mi><mo>¯</mo></mover><mo stretchy="false">(</mo><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></mfrac>
+        <mfrac><mrow><mo>∂</mo><mover accent="true"><mi>ρ</mi><mo>¯</mo></mover><mo stretchy="false">(</mo><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mo>∂</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></mfrac>
+        <mo>=</mo>
+        <mo>−</mo><mn>2</mn><msub><mi>Z</mi><mi>A</mi></msub>
+        <mspace width="0.7em"/><mtext>(exact ETO)</mtext><mo>,</mo>
+        <mspace width="1.5em"/>
+        <msub><mrow><mfrac><mrow><mo>∂</mo><msub><mover accent="true"><mi>ρ</mi><mo>¯</mo></mover><mtext>GTO</mtext></msub></mrow><mrow><mo>∂</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></mfrac><mo stretchy="true">|</mo></mrow><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></msub>
+        <mo>=</mo><mn>0</mn><mo>,</mo>
+        <mspace width="0.8em"/>
+        <msub><mo>∂</mo><mi>z</mi></msub><msub><mi>ρ</mi><mtext>GTO</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub><mo>∂</mo><mi>z</mi></msub><msub><mi>ρ</mi><mtext>pol</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>≠</mo><mn>0</mn>
+        <mspace width="0.5em"/><mo>⟹</mo><mspace width="0.5em"/>
+        <mi>Δ</mi><msub><mi>z</mi><mtext>att</mtext></msub>
+        <mo>≈</mo>
+        <mo>−</mo>
+        <mfrac><mrow><msub><mo>∂</mo><mi>z</mi></msub><msub><mi>ρ</mi><mtext>pol</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mrow><msub><mo>∂</mo><mrow><mi>z</mi><mi>z</mi></mrow></msub><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></mfrac>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><mrow><mo stretchy="false">|</mo><msub><mo>∂</mo><mrow><mi>z</mi><mi>z</mi></mrow></msub><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mo>∝</mo><msub><mi>α</mi><mo>max</mo></msub></mrow></math>, correlation-consistent valence sets such as Dunning's <code>cc-pVTZ</code> (<math><mrow><msub><mi>α</mi><mo>max</mo></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>33.87</mn><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math>) round off the nuclear peak over a radius <math><mrow><msubsup><mi>α</mi><mo>max</mo><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msubsup><mo>≈</mo><mn>0.17</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>. Off-centre bonding and <math><mi>p</mi></math>-polarization gradients displace the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> density maximum inward by <math><mrow><mn>26.8</mn><mtext>–</mtext><mn>60.0</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math>, underpredict <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> by <math><mrow><mn>11.1</mn><mo>%</mo></mrow></math>, and trigger premature fold annihilation of the proton basin in compressed <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> at <math><mrow><msub><mi>R</mi><mtext>crit</mtext></msub><mo>=</mo><mn>1.3214</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> rather than the exact <code>ETO</code> threshold <math><mrow><msub><mi>R</mi><mtext>crit</mtext></msub><mo>=</mo><mn>0.9810</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>.</p>
+
+  <p>Frank Jensen's polarization-consistent spin–spin coupling sets <code>pcJ-n</code> and <code>aug-pcJ-n</code> augment segmented valence and polarization shells with steep <math><mi>s</mi></math> primitives optimized specifically for Fermi-contact density at the nucleus (<math><mrow><msub><mi>α</mi><mrow><mo>max</mo><mo>,</mo><mi>s</mi></mrow></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>2.357</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math> in <code>aug-pcJ-2</code>, <math><mrow><mn>2.421</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math> in <code>aug-pcJ-3</code>, and <math><mrow><msub><mi>α</mi><mrow><mo>max</mo><mo>,</mo><mi>s</mi></mrow></msub><mo stretchy="false">(</mo><mtext>Li</mtext><mo stretchy="false">)</mo><mo>=</mo><mn>4.068</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math> in <code>aug-pcJ-3</code>, fetched with SHA-256 provenance from the MolSSI Basis Set Exchange). Simultaneously, every primitive pair <math><mrow><msub><mi>χ</mi><mi>μ</mi></msub><msub><mi>χ</mi><mi>ν</mi></msub></mrow></math> collapses by the Gaussian product theorem to a single Hermite expansion centre <math><msub><mi>𝐏</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub></math>, allowing the C17 + OpenMP Boys–Hermite kernel (<code>_gto_maxwell_fast.c</code> and <code>libqtaim</code>) to evaluate both the electronic field <math><mrow><msub><mi>𝐄</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> and every Full-CI exchange–correlation cumulant field <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> analytically in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> without two-centre prolate Neumann expansions.</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Six-basis benchmark ladder across <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>, <math><msub><mtext>H</mtext><mn>2</mn></msub></math>, <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math>, and four-electron Full-CI <math><mtext>LiH</mtext></math></h2>
+  <p>We evaluate six Gaussian basis configurations—<code>cc-pVTZ</code> (Spherical), <code>aug-pcseg-3</code> (Spherical), <code>aug-pcJ-2</code> (Spherical), <code>aug-pcJ-3</code> (Spherical), <code>aug-pcJ-3</code> (Cartesian <code>6d, 10f</code> on <code>H–Li</code>; <code>15g</code> enters at <math><mrow><mi>Z</mi><mo>≥</mo><mn>5</mn></mrow></math>), and uncontracted <code>u-aug-pcJ-3</code> (Spherical)—against our <a href="../h2p-bo/">H₂⁺</a>, <a href="../h2-bo/">H₂</a>, and <a href="../hehp-bo/">HeH⁺</a> Exponential-Type Orbital references and on four-electron Full-CI <code>LiH</code> at <math><mrow><msub><mi>R</mi><mi>e</mi></msub><mo>=</mo><mn>3.015</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (provenance <code>rfwb 3575d15</code>; zero forced population or energy rescaling). Select any molecule below to inspect its complete basis-convergence table:</p>
+
+  <div class="mol-tabs" role="tablist" aria-label="Molecule benchmark tables">
+    <button class="mol-tab" role="tab" id="tab-h2" aria-controls="panel-h2" aria-selected="true" type="button">H₂ Full CI (R<sub>e</sub> = 1.4013, R*, R = 5.00)</button>
+    <button class="mol-tab" role="tab" id="tab-h2p" aria-controls="panel-h2p" aria-selected="false" type="button">H₂⁺ Exact 1e (R = 2.00)</button>
+    <button class="mol-tab" role="tab" id="tab-hehp" aria-controls="panel-hehp" aria-selected="false" type="button">HeH⁺ Full CI (R<sub>e</sub> = 1.4634 &amp; R<sub>crit</sub>)</button>
+    <button class="mol-tab" role="tab" id="tab-lih" aria-controls="panel-lih" aria-selected="false" type="button">LiH 4e Full CI (R<sub>e</sub> = 3.015)</button>
+  </div>
+
+  <div class="mol-panel" id="panel-h2" role="tabpanel" aria-labelledby="tab-h2">
+    <div class="tablewrap">
+      <table>
+        <caption>Suite B · Singlet Full-CI H₂ at R<sub>e</sub> = 1.401334 bohr, Laplacians R*, and stretched R = 5.00 bohr (ETO ref: E<sub>BO</sub> = −1.174221 Ha, Pachucki ρ(0) = 0.459668 a.u., R*<sub>ETO</sub> = 3.3893 bohr, E<sub>IQA</sub>(H) = −0.587119 Ha, t<sub>ETO</sub> = 448.52 s)</caption>
+        <thead>
+          <tr>
+            <th>Basis (Harmonics)</th>
+            <th class="num">N<sub>AO</sub></th>
+            <th class="num">κ(S)</th>
+            <th class="num">ΔE vs ETO (μHa)</th>
+            <th class="num">|Δz<sub>att</sub>| (mbohr)</th>
+            <th class="num">ρ(0) err (%)</th>
+            <th class="num">R* (bohr)</th>
+            <th class="num">ΔE<sub>IQA</sub>(H) (μHa)</th>
+            <th class="num">|∑E<sub>IQA</sub>−E| (μHa)</th>
+            <th class="num">Time (s) · Speedup</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cc-pVTZ</code> (Sph)</td>
+            <td class="num">28</td>
+            <td class="num">2.62×10³</td>
+            <td class="num">+1885.0</td>
+            <td class="num">28.807</td>
+            <td class="num">−11.14%</td>
+            <td class="num">3.2092</td>
+            <td class="num">+951.0</td>
+            <td class="num">0.38</td>
+            <td class="num">0.36 s · 1253×</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcseg-3</code> (Sph)</td>
+            <td class="num">98</td>
+            <td class="num">1.82×10⁶</td>
+            <td class="num">+318.2</td>
+            <td class="num">5.949</td>
+            <td class="num">−3.10%</td>
+            <td class="num">3.3593</td>
+            <td class="num">+156.4</td>
+            <td class="num">22.00</td>
+            <td class="num">12.39 s · 36.2×</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-2</code> (Sph)</td>
+            <td class="num">66</td>
+            <td class="num">8.93×10⁴</td>
+            <td class="num">+924.7</td>
+            <td class="num">0.805</td>
+            <td class="num">−0.55%</td>
+            <td class="num">3.3086</td>
+            <td class="num">+464.3</td>
+            <td class="num">12.68</td>
+            <td class="num">2.92 s · 153.6×</td>
+          </tr>
+          <tr>
+            <td><b><code>aug-pcJ-3</code> (Sph)</b></td>
+            <td class="num"><b>118</b></td>
+            <td class="num"><b>2.07×10⁶</b></td>
+            <td class="num"><b>+178.8</b></td>
+            <td class="num"><b>0.251</b></td>
+            <td class="num"><b>−0.20%</b></td>
+            <td class="num"><b>3.3601</b></td>
+            <td class="num"><b>+84.9</b></td>
+            <td class="num"><b>25.73</b></td>
+            <td class="num"><b>20.90 s · 21.5×</b></td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-3</code> (Cart 6d,10f)</td>
+            <td class="num">138</td>
+            <td class="num">5.45×10⁷</td>
+            <td class="num">+133.5</td>
+            <td class="num">0.258</td>
+            <td class="num">−0.24%</td>
+            <td class="num">3.3653</td>
+            <td class="num">+60.7</td>
+            <td class="num">28.82</td>
+            <td class="num">27.06 s · 16.6×</td>
+          </tr>
+          <tr>
+            <td><code>u-aug-pcJ-3</code> (Sph)</td>
+            <td class="num">128</td>
+            <td class="num">2.18×10⁶</td>
+            <td class="num">+148.2</td>
+            <td class="num">0.257</td>
+            <td class="num">−0.25%</td>
+            <td class="num">3.3588</td>
+            <td class="num">+69.3</td>
+            <td class="num">26.17</td>
+            <td class="num">23.48 s · 19.1×</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At stretched homolytic dissociation <math><mrow><mi>R</mi><mo>=</mo><mn>5.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, <code>aug-pcJ-3</code> (Spherical) gives <math><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mn>1.003653</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> (<math><mrow><mo>+</mo><mn>132.3</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> above Pachucki's <math><mrow><mo>−</mo><mn>1.003786</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math>) and <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.501829</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> (<math><mrow><mo>+</mo><mn>44.4</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> vs <code>ETO</code> <math><mrow><mo>−</mo><mn>0.501874</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math>), with equilibrium raw regional Lagrangian <math><mrow><mrow><mo stretchy="false">|</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mo>=</mo><mn>7.60</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> at <math><msub><mi>R</mi><mi>e</mi></msub></math> and zero spurious non-nuclear attractors across all six sets.</p>
+  </div>
+
+  <div class="mol-panel" id="panel-h2p" role="tabpanel" aria-labelledby="tab-h2p" hidden>
+    <div class="tablewrap">
+      <table>
+        <caption>Suite A · Exact one-electron H₂⁺ at R = 2.00 bohr (ETO ref: E<sub>BO</sub> = −0.602634142 Ha, E<sub>IQA</sub>(H) = −0.301317071 Ha, t<sub>ETO</sub> = 68.58 s, exact λ<sub>1</sub> = −1 self-field cancellation = 0.0 across all bases)</caption>
+        <thead>
+          <tr>
+            <th>Basis (Harmonics)</th>
+            <th class="num">N<sub>AO</sub></th>
+            <th class="num">κ(S)</th>
+            <th class="num">E<sub>BO</sub> (Ha)</th>
+            <th class="num">ΔE vs ETO (μHa)</th>
+            <th class="num">|Δz<sub>att</sub>| (mbohr)</th>
+            <th class="num">Slope r=0.0047</th>
+            <th class="num">ΔE<sub>IQA</sub>(H) (μHa)</th>
+            <th class="num">|L|<sub>max</sub> (Ha)</th>
+            <th class="num">Time (s) · Speedup</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cc-pVTZ</code> (Sph)</td>
+            <td class="num">28</td>
+            <td class="num">4.08×10²</td>
+            <td class="num">−0.602244</td>
+            <td class="num">+389.72</td>
+            <td class="num">26.801</td>
+            <td class="num">−0.100</td>
+            <td class="num">+195.41</td>
+            <td class="num">1.22×10⁻⁶</td>
+            <td class="num">0.054 s · 1271×</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcseg-3</code> (Sph)</td>
+            <td class="num">98</td>
+            <td class="num">8.22×10⁵</td>
+            <td class="num">−0.602592</td>
+            <td class="num">+42.05</td>
+            <td class="num">5.543</td>
+            <td class="num">−0.489</td>
+            <td class="num">+21.13</td>
+            <td class="num">6.90×10⁻⁸</td>
+            <td class="num">0.370 s · 185.1×</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-2</code> (Sph)</td>
+            <td class="num">66</td>
+            <td class="num">3.23×10⁴</td>
+            <td class="num">−0.602490</td>
+            <td class="num">+144.37</td>
+            <td class="num">0.762</td>
+            <td class="num">−2.377</td>
+            <td class="num">+71.98</td>
+            <td class="num">5.17×10⁻⁷</td>
+            <td class="num">0.163 s · 419.9×</td>
+          </tr>
+          <tr>
+            <td><b><code>aug-pcJ-3</code> (Sph)</b></td>
+            <td class="num"><b>118</b></td>
+            <td class="num"><b>9.49×10⁵</b></td>
+            <td class="num"><b>−0.602624</b></td>
+            <td class="num"><b>+10.01</b></td>
+            <td class="num"><b>0.245</b></td>
+            <td class="num"><b>−1.768</b></td>
+            <td class="num"><b>+5.10</b></td>
+            <td class="num"><b>6.39×10⁻⁸</b></td>
+            <td class="num"><b>0.371 s · 185.0×</b></td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-3</code> (Cart 6d,10f)</td>
+            <td class="num">138</td>
+            <td class="num">5.82×10⁶</td>
+            <td class="num">−0.602626</td>
+            <td class="num">+8.24</td>
+            <td class="num">0.250</td>
+            <td class="num">−1.738</td>
+            <td class="num">+4.20</td>
+            <td class="num">7.61×10⁻⁸</td>
+            <td class="num">0.351 s · 195.6×</td>
+          </tr>
+          <tr>
+            <td><code>u-aug-pcJ-3</code> (Sph)</td>
+            <td class="num">128</td>
+            <td class="num">9.85×10⁵</td>
+            <td class="num">−0.602626</td>
+            <td class="num">+8.08</td>
+            <td class="num">0.251</td>
+            <td class="num">−1.734</td>
+            <td class="num">+4.13</td>
+            <td class="num">5.78×10⁻⁸</td>
+            <td class="num">0.352 s · 195.0×</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mol-panel" id="panel-hehp" role="tabpanel" aria-labelledby="tab-hehp" hidden>
+    <div class="tablewrap">
+      <table>
+        <caption>Suite C · Heteronuclear Singlet Full-CI HeH⁺ at R<sub>e</sub> = 1.463354 bohr &amp; compressed catastrophe R<sub>crit</sub> (ETO ref: R<sub>crit</sub> = 0.9810 bohr, E<sub>BO</sub> = −2.978293 Ha, E<sub>IQA</sub>(He) = −2.843929 Ha, E<sub>IQA</sub>(H) = −0.134347 Ha, ΔV<sub>surf</sub>(He) = −0.473 mHa, t<sub>ETO</sub> = 155.0 s)</caption>
+        <thead>
+          <tr>
+            <th>Basis (Harmonics)</th>
+            <th class="num">R<sub>crit</sub> (bohr)</th>
+            <th class="num">|Δz<sub>att</sub>(He)| (mbohr)</th>
+            <th class="num">|Δz<sub>att</sub>(H)| (mbohr)</th>
+            <th class="num">N(He)</th>
+            <th class="num">E<sub>IQA</sub>(He) cone (Ha)</th>
+            <th class="num">ΔE<sub>IQA</sub>(He) vs ETO (mHa)</th>
+            <th class="num">ΔE<sub>IQA</sub>(He) raw 10⁻¹² tail (mHa)</th>
+            <th class="num">|∑E<sub>IQA</sub>−E| (μHa)</th>
+            <th class="num">Time (s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cc-pVTZ</code> (Sph)</td>
+            <td class="num">1.3214</td>
+            <td class="num">1.717</td>
+            <td class="num">60.000</td>
+            <td class="num">1.934006</td>
+            <td class="num">−2.815006</td>
+            <td class="num">+28.92</td>
+            <td class="num">+64.10</td>
+            <td class="num">3.27</td>
+            <td class="num">1.17 s</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcseg-3</code> (Sph)</td>
+            <td class="num">0.9643</td>
+            <td class="num">0.593</td>
+            <td class="num">17.353</td>
+            <td class="num">1.951892</td>
+            <td class="num">−2.847295</td>
+            <td class="num">−3.37</td>
+            <td class="num">+181.95</td>
+            <td class="num">14.69</td>
+            <td class="num">18.19 s</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-2</code> (Sph)</td>
+            <td class="num">0.5967</td>
+            <td class="num">0.084</td>
+            <td class="num">2.144</td>
+            <td class="num">1.949137</td>
+            <td class="num">−2.847860</td>
+            <td class="num">−3.93</td>
+            <td class="num">−45.08</td>
+            <td class="num">19.19</td>
+            <td class="num">5.50 s</td>
+          </tr>
+          <tr>
+            <td><b><code>aug-pcJ-3</code> (Sph)</b></td>
+            <td class="num"><b>0.6381</b></td>
+            <td class="num"><b>0.028</b></td>
+            <td class="num"><b>0.651</b></td>
+            <td class="num"><b>1.950795</b></td>
+            <td class="num"><b>−2.844800</b></td>
+            <td class="num"><b>−0.871</b></td>
+            <td class="num"><b>−35.98</b></td>
+            <td class="num"><b>23.79</b></td>
+            <td class="num"><b>31.48 s</b></td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-3</code> (Cart 6d,10f)</td>
+            <td class="num">0.6416</td>
+            <td class="num">0.028</td>
+            <td class="num">0.689</td>
+            <td class="num">1.948189</td>
+            <td class="num">−2.841936</td>
+            <td class="num">+1.99</td>
+            <td class="num">+160.89</td>
+            <td class="num">20.42</td>
+            <td class="num">31.37 s</td>
+          </tr>
+          <tr>
+            <td><code>u-aug-pcJ-3</code> (Sph)</td>
+            <td class="num">0.6392</td>
+            <td class="num">0.028</td>
+            <td class="num">0.687</td>
+            <td class="num">1.948470</td>
+            <td class="num">−2.840017</td>
+            <td class="num">+3.91</td>
+            <td class="num">−31.98</td>
+            <td class="num">24.06</td>
+            <td class="num">29.14 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mol-panel" id="panel-lih" role="tabpanel" aria-labelledby="tab-lih" hidden>
+    <div class="tablewrap">
+      <table>
+        <caption>Suite D · Four-electron Singlet Full-CI LiH at R<sub>e</sub> = 3.015 bohr (C<sub>2v</sub> == C<sub>1</sub> verified to |ΔE| = 1.78×10⁻¹⁵ Ha; exact Kato slopes: −6 on Li, −2 on H)</caption>
+        <thead>
+          <tr>
+            <th>Basis (Harmonics)</th>
+            <th class="num">N<sub>AO</sub></th>
+            <th class="num">κ(S)</th>
+            <th class="num">E<sub>FCI</sub> (Ha)</th>
+            <th class="num">|Δz<sub>att</sub>(Li)| (mbohr)</th>
+            <th class="num">|Δz<sub>att</sub>(H)| (mbohr)</th>
+            <th class="num">q(Li)</th>
+            <th class="num">E<sub>IQA</sub>(Li) (Ha)</th>
+            <th class="num">E<sub>IQA</sub>(H) (Ha)</th>
+            <th class="num">|∑E<sub>IQA</sub>−E| (μHa) · Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>cc-pVTZ</code> (Sph)</td>
+            <td class="num">44</td>
+            <td class="num">5.93×10²</td>
+            <td class="num">−8.036702</td>
+            <td class="num">0.0187</td>
+            <td class="num">6.6211</td>
+            <td class="num">+0.905629</td>
+            <td class="num">−5.409062</td>
+            <td class="num">−2.627641</td>
+            <td class="num">1.56 μHa · 5.4 s</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcseg-3</code> (Sph)</td>
+            <td class="num">96</td>
+            <td class="num">6.13×10⁴</td>
+            <td class="num">−8.041044</td>
+            <td class="num">0.0164</td>
+            <td class="num">1.4028</td>
+            <td class="num">+0.903270</td>
+            <td class="num">−5.395237</td>
+            <td class="num">−2.645816</td>
+            <td class="num">8.68 μHa · 61.6 s</td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-2</code> (Sph)</td>
+            <td class="num">59</td>
+            <td class="num">8.62×10³</td>
+            <td class="num">−8.041899</td>
+            <td class="num">0.0023</td>
+            <td class="num">0.1940</td>
+            <td class="num">+0.892520</td>
+            <td class="num">−5.482538</td>
+            <td class="num">−2.559361</td>
+            <td class="num">0.09 μHa · 10.7 s</td>
+          </tr>
+          <tr>
+            <td><b><code>aug-pcJ-3</code> (Sph)</b></td>
+            <td class="num"><b>112</b></td>
+            <td class="num"><b>1.31×10⁵</b></td>
+            <td class="num"><b>−8.059205</b></td>
+            <td class="num"><b>0.0010</b></td>
+            <td class="num"><b>0.0592</b></td>
+            <td class="num"><b>+0.905030</b></td>
+            <td class="num"><b>−5.396809</b></td>
+            <td class="num"><b>−2.662401</b></td>
+            <td class="num"><b>4.95 μHa · 119.9 s</b></td>
+          </tr>
+          <tr>
+            <td><code>aug-pcJ-3</code> (Cart 6d,10f)</td>
+            <td class="num">131</td>
+            <td class="num">1.46×10⁶</td>
+            <td class="num">−8.060932</td>
+            <td class="num">0.0010</td>
+            <td class="num">0.0608</td>
+            <td class="num">+0.904153</td>
+            <td class="num">−5.407219</td>
+            <td class="num">−2.653720</td>
+            <td class="num">6.76 μHa · 216.5 s</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Sub-millibohr Kato cusp recovery and the compressed <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> tight-shell ripple</h2>
+  <p>Figure 1 plots the radial logarithmic density derivative <math><mrow><msup><mi>ρ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mo>∂</mo><mi>ρ</mi><mo>/</mo><mo>∂</mo><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> across 36 logarithmically spaced radii <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>∈</mo><mo stretchy="false">[</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mo>,</mo><mn>0.12</mn><mo stretchy="false">]</mo><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> outward from the proton in Full-CI <math><msub><mtext>H</mtext><mn>2</mn></msub></math> at <math><mrow><msub><mi>R</mi><mi>e</mi></msub><mo>=</mo><mn>1.401334</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>. Whereas <code>cc-pVTZ</code> remains flat past <math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (shifting the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractor by <math><mrow><mn>28.81</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math>), <code>aug-pcseg-3</code> reaches Kato's <math><mrow><mo>−</mo><mn>2</mn></mrow></math> slope near <math><mrow><mn>0.03</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (<math><mrow><mn>5.95</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> shift), <code>aug-pcJ-2</code> reaches <math><mrow><mo>−</mo><mn>2</mn></mrow></math> by <math><mrow><mn>3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (<math><mrow><mn>0.805</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> shift), and <code>aug-pcJ-3</code> reaches <math><mrow><mo>−</mo><mn>2</mn></mrow></math> inside <math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (<math><mrow><mn>0.251</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> shift, recovering <math><mrow><mn>99.80</mn><mo>%</mo></mrow></math> of Pachucki's exact <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math>). On the heavier lithium core of four-electron Full-CI <code>LiH</code>, <code>aug-pcJ-3</code> pins the Li <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractor to <math><mrow><mn>1.04</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> (<math><mrow><mn>0.0010</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math>) with logarithmic slope <math><mrow><mo>−</mo><mn>5.95</mn></mrow></math> at <math><mrow><mi>r</mi><mo>=</mo><mn>0.019</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> against Kato's exact <math><mrow><mo>−</mo><mn>2</mn><msub><mi>Z</mi><mtext>Li</mtext></msub><mo>=</mo><mo>−</mo><mn>6</mn></mrow></math> while capturing <math><mrow><mn>18.16</mn><mspace width="0.1em"/><mtext>mHa</mtext></mrow></math> of core–valence correlation missed by <code>aug-pcseg-3</code>.</p>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 300" role="img" aria-label="Radial logarithmic derivative of electron density near H nucleus in H2 across log10 r from 10^-4 to 0.12 bohr">
+      <rect x="64" y="24" width="584" height="232" fill="var(--inset)" stroke="var(--rule)" stroke-width="1"/>
+      <line x1="64" y1="113.2" x2="648" y2="113.2" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <line x1="64" y1="202.5" x2="648" y2="202.5" stroke="var(--target)" stroke-width="2" stroke-dasharray="6 4"/>
+      <line x1="253.7" y1="24" x2="253.7" y2="256" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <line x1="443.4" y1="24" x2="443.4" y2="256" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <!-- cc-pVTZ -->
+      <polyline fill="none" stroke="var(--muted)" stroke-width="2.1" points="64.0,24.2 130.7,24.4 197.5,24.9 247.5,25.7 297.6,27.1 331.0,28.6 364.3,31.0 397.7,34.5 431.1,39.7 464.5,47.6 497.8,59.2 547.9,87.4 597.9,133.3 648.0,188.1"/>
+      <!-- aug-pcseg-3 -->
+      <polyline fill="none" stroke="var(--diff)" stroke-width="2.1" points="64.0,24.9 130.7,26.1 197.5,28.6 247.5,32.5 297.6,39.5 331.0,47.2 364.3,58.7 397.7,75.6 431.1,99.7 464.5,132.2 497.8,170.3 547.9,206.7 597.9,191.0 648.0,197.0"/>
+      <!-- aug-pcJ-2 -->
+      <polyline fill="none" stroke="var(--cm)" stroke-width="2.2" points="64.0,30.7 130.7,39.1 197.5,57.9 247.5,85.5 297.6,132.4 331.0,175.6 364.3,219.1 397.7,236.1 431.1,202.4 464.5,172.7 497.8,200.1 547.9,215.9 597.9,184.7 648.0,206.4"/>
+      <!-- aug-pcJ-3 -->
+      <polyline fill="none" stroke="var(--atom)" stroke-width="2.6" points="64.0,45.9 130.7,72.8 197.5,129.3 247.5,195.4 297.6,239.8 331.0,211.3 364.3,175.4 397.7,198.5 431.1,223.5 464.5,209.2 497.8,188.5 547.9,211.1 597.9,195.9 648.0,200.1"/>
+      <!-- Axes labels -->
+      <text x="56" y="28" text-anchor="end" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">0.0</text>
+      <text x="56" y="117" text-anchor="end" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">−1.0</text>
+      <text x="56" y="206" text-anchor="end" font-size="11.5" fill="var(--target)" font-family="var(--mono)">−2.0</text>
+      <text x="56" y="256" text-anchor="end" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">−2.6</text>
+      <text x="64" y="273" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">10⁻⁴</text>
+      <text x="253.7" y="273" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">10⁻³</text>
+      <text x="443.4" y="273" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">10⁻²</text>
+      <text x="633.1" y="273" text-anchor="middle" font-size="11.5" fill="var(--muted)" font-family="var(--mono)">10⁻¹</text>
+      <text x="356" y="293" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--display)">Radial distance r<sub>A</sub> from H nucleus in Full-CI H₂ (bohr, log scale)</text>
+      <text x="16" y="140" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--display)" transform="rotate(-90 16 140)">ρ⁻¹ ∂ρ / ∂r<sub>A</sub> (a.u.)</text>
+      <!-- Legend -->
+      <rect x="78" y="34" width="218" height="92" rx="6" fill="var(--surface)" stroke="var(--rule)"/>
+      <line x1="88" y1="50" x2="112" y2="50" stroke="var(--target)" stroke-width="2" stroke-dasharray="5 3"/><text x="119" y="54" font-size="11.5" fill="var(--fg)">Exact Kato ETO (−2Z<sub>H</sub> = −2)</text>
+      <line x1="88" y1="68" x2="112" y2="68" stroke="var(--atom)" stroke-width="2.6"/><text x="119" y="72" font-size="11.5" fill="var(--fg)">aug-pcJ-3 Sph (0.251 mbohr)</text>
+      <line x1="88" y1="86" x2="112" y2="86" stroke="var(--cm)" stroke-width="2.2"/><text x="119" y="90" font-size="11.5" fill="var(--fg)">aug-pcJ-2 Sph (0.805 mbohr)</text>
+      <line x1="88" y1="104" x2="112" y2="104" stroke="var(--diff)" stroke-width="2.1"/><text x="119" y="108" font-size="11.5" fill="var(--fg)">aug-pcseg-3 (5.95) &amp; cc-pVTZ (28.8)</text>
+    </svg>
+    <figcaption><b>Figure 1.</b> Outward logarithmic radial derivative <math><mrow><msup><mi>ρ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mo>∂</mo><mi>ρ</mi><mo>/</mo><mo>∂</mo><msub><mi>r</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> on <math><msub><mtext>H</mtext><mn>2</mn></msub></math> (<math><mrow><msub><mi>R</mi><mi>e</mi></msub><mo>=</mo><mn>1.401334</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) plotted directly from the 36-point log grid in <code>jensen_gto_vs_eto.json</code>. Adding Jensen's tight <math><mi>s</mi></math> shells pushes cusp formation inward by nearly two decades in <math><msub><mi>r</mi><mi>A</mi></msub></math> while revealing a mild <math><mrow><mo>±</mo><mn>0.2</mn><mtext>–</mtext><mn>0.4</mn></mrow></math> shell-handoff oscillation around <math><mrow><mo>−</mo><mn>2</mn></mrow></math> at <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>≈</mo><mn>1.7</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>.</figcaption>
+  </figure>
+
+  <p>That <math><mrow><mn>1.7</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> shell-handoff oscillation explains a subtle topological effect in strongly compressed <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math>. In <code>cc-pVTZ</code>, lack of nuclear curvature destroys the proton's <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractor <math><mrow><mn>0.340</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> too early (<math><mrow><msub><mi>R</mi><mtext>crit</mtext></msub><mo>=</mo><mn>1.3214</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> vs <code>ETO</code> <math><mrow><mn>0.9810</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>). Segmented <code>aug-pcseg-3</code> lands within <math><mrow><mn>16.7</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> of the exact fold catastrophe (<math><mrow><msub><mi>R</mi><mtext>crit</mtext></msub><mo>=</mo><mn>0.9643</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>). In <code>aug-pcJ-2</code> and <code>aug-pcJ-3</code>, however, the ultra-steep Fermi-contact <math><mi>s</mi></math> primitives (<math><mrow><msub><mi>α</mi><mrow><mo>max</mo><mo>,</mo><mi>s</mi></mrow></msub><mo>=</mo><mn>2.36</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup><mtext>–</mtext><mn>2.42</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math>) have no matching <math><mrow><mi>α</mi><mo>∼</mo><msup><mn>10</mn><mn>4</mn></msup><mtext>–</mtext><msup><mn>10</mn><mn>5</mn></msup></mrow></math> tight <math><mi>p</mi></math> primitives (<math><mrow><msub><mi>α</mi><mrow><mo>max</mo><mo>,</mo><mi>p</mi></mrow></msub><mo>=</mo><mn>9.60</mn><mtext>–</mtext><mn>39.0</mn><mspace width="0.1em"/><msubsup><mi>a</mi><mn>0</mn><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></mrow></math>) to shift the inner cusp peak when <math><msup><mtext>He</mtext><mrow><mn>2</mn><mo>+</mo></mrow></msup></math> approaches below <math><mrow><mn>1</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, pinning a tiny local micro-cusp on the proton down to <math><mrow><msub><mi>R</mi><mtext>crit</mtext></msub><mo>=</mo><mn>0.6381</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>. At all chemically relevant equilibrium and stretched bond lengths (<math><mrow><mi>R</mi><mo>≥</mo><mn>1.1</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>), <code>aug-pcJ-3</code> reproduces the exact <code>ETO</code> topology and zero-flux geometry cleanly.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Spherical Harmonic (<math><mrow><mn>5</mn><mi>d</mi><mo>,</mo><mn>7</mn><mi>f</mi><mo>,</mo><mn>9</mn><mi>g</mi></mrow></math>) versus Cartesian (<math><mrow><mn>6</mn><mi>d</mi><mo>,</mo><mn>10</mn><mi>f</mi><mo>,</mo><mn>15</mn><mi>g</mi></mrow></math>) conditioning and speed</h2>
+  <p>Each unreduced Cartesian shell of angular momentum <math><mrow><mi>ℓ</mi><mo>≥</mo><mn>2</mn></mrow></math> embeds lower-<math><mi>ℓ</mi></math> radial contaminants <math><mrow><msup><mi>r</mi><mn>2</mn></msup><msub><mi>S</mi><mrow><mi>ℓ</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>m</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>α</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></msup></mrow></math> (<math><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math> inside <math><mrow><mn>6</mn><mi>d</mi></mrow></math>; three <math><mi>p</mi></math>-type traces inside <math><mrow><mn>10</mn><mi>f</mi></mrow></math>; six <math><mrow><mi>s</mi><mo>/</mo><mi>d</mi></mrow></math> traces inside <math><mrow><mn>15</mn><mi>g</mi></mrow></math>) that nearly duplicate diffuse <math><mi>s</mi></math> and <math><mi>p</mi></math> shells already present in <code>aug-pcJ-3</code>:</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3>26.3× better overlap conditioning on H₂</h3>
+      <p>In <code>aug-pcJ-3</code> on <math><msub><mtext>H</mtext><mn>2</mn></msub></math>, Spherical Harmonics (<code>118</code> AOs) hold <math><mrow><mi>κ</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2.07</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math>, whereas Cartesian <code>6d, 10f</code> (<code>138</code> AOs) inflates <math><mrow><mi>κ</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> to <math><mrow><mn>5.45</mn><mo>×</mo><msup><mn>10</mn><mn>7</mn></msup></mrow></math> while changing <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo></mrow></math> by only <math><mrow><mn>24.2</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math>.</p>
+    </div>
+    <div class="compare-card">
+      <h3>11.2× better conditioning &amp; 1.81× faster on 4e LiH</h3>
+      <p>On four-electron Full-CI <code>LiH</code>, Spherical <code>aug-pcJ-3</code> (<code>112</code> AOs, <math><mrow><mi>κ</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1.31</mn><mo>×</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math>) completes Full CI + 3D punctured-Maxwell <code>IQA</code> in <math><mrow><mn>119.9</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> versus <math><mrow><mn>216.5</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> for Cartesian (<code>131</code> AOs, <math><mrow><mi>κ</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1.46</mn><mo>×</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math>), closing <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>Li</mtext><mo stretchy="false">)</mo><mo>+</mo><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mtext>FCI</mtext></msub></mrow></math> to <math><mrow><mn>4.95</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math>.</p>
+    </div>
+    <div class="compare-card">
+      <h3>21.5×–420× speedup over two-centre ETO IQA</h3>
+      <p>Analytical Boys–Hermite field evaluation in Spherical <code>aug-pcJ-2</code> and <code>aug-pcJ-3</code> accelerates Full-CI <math><msub><mtext>H</mtext><mn>2</mn></msub></math> 3D <code>IQA</code> from <math><mrow><mn>448.5</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> (<code>ETO</code>) to <math><mrow><mn>2.92</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> (<math><mrow><mn>153.6</mn><mo>×</mo></mrow></math>) and <math><mrow><mn>20.90</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> (<math><mrow><mn>21.5</mn><mo>×</mo></mrow></math>), and <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> to <math><mrow><mn>0.163</mn><mtext>–</mtext><mn>0.371</mn><mspace width="0.1em"/><mtext>s</mtext></mrow></math> (<math><mrow><mn>185</mn><mtext>–</mtext><mn>420</mn><mo>×</mo></mrow></math>).</p>
+    </div>
+  </div>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 265" role="img" aria-label="Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2">
+      <rect x="74" y="22" width="574" height="196" fill="var(--inset)" stroke="var(--rule)" stroke-width="1"/>
+      <line x1="74" y1="87.3" x2="648" y2="87.3" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <line x1="74" y1="152.7" x2="648" y2="152.7" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <line x1="265.3" y1="22" x2="265.3" y2="218" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <line x1="456.7" y1="22" x2="456.7" y2="218" stroke="var(--rule)" stroke-dasharray="3 3"/>
+      <!-- Pareto line connecting u-aug-pcJ-3 Sph -> aug-pcJ-3 Sph -> aug-pcseg-3 -> aug-pcJ-2 -> cc-pVTZ -->
+      <polyline fill="none" stroke="var(--cm)" stroke-width="1.8" stroke-dasharray="5 3" points="138.5,152.1 150.2,145.2 202.3,124.4 346.3,87.3 555.7,62.9"/>
+      <!-- Points on H2 Re: x = 74 + (log10(speedup) - 1.0)/2.5 * 574; y = 22 + (3.5 - log10(dE_uHa))/2.5 * 196 -->
+      <!-- u-aug-pcJ-3 Sph: speedup 19.10 (log=1.281 -> x=138.5), dE=69.3 uHa (log=1.841 -> y=152.1) -->
+      <circle cx="138.5" cy="152.1" r="5.5" fill="var(--diff)"/>
+      <text x="148" y="149" font-size="11.5" fill="var(--fg)">u-aug-pcJ-3 Sph (19.1×, 69 μHa)</text>
+      <!-- aug-pcJ-3 Cart: speedup 16.58 (log=1.220 -> x=124.5), dE=60.7 uHa (log=1.783 -> y=156.6) -->
+      <rect x="119.5" y="151.6" width="10" height="10" fill="var(--charge)"/>
+      <text x="90" y="187" font-size="11.5" fill="var(--charge)">aug-pcJ-3 Cart (16.6×, κ=5.5×10⁷)</text>
+      <!-- aug-pcJ-3 Sph: speedup 21.46 (log=1.332 -> x=150.2), dE=84.9 uHa (log=1.929 -> y=145.2) -->
+      <circle cx="150.2" cy="145.2" r="6.5" fill="var(--atom)"/>
+      <text x="161" y="136" font-size="12" font-weight="600" fill="var(--atom)">aug-pcJ-3 Sph (21.5×, 85 μHa, 0.25 mbohr)</text>
+      <!-- aug-pcseg-3 Sph: speedup 36.21 (log=1.559 -> x=202.3), dE=156.4 uHa (log=2.194 -> y=124.4) -->
+      <circle cx="202.3" cy="124.4" r="5.5" fill="var(--diff)"/>
+      <text x="213" y="122" font-size="11.5" fill="var(--fg)">aug-pcseg-3 Sph (36.2×, 156 μHa, 5.95 mbohr)</text>
+      <!-- aug-pcJ-2 Sph: speedup 153.6 (log=2.186 -> x=346.3), dE=464.3 uHa (log=2.667 -> y=87.3) -->
+      <circle cx="346.3" cy="87.3" r="6.0" fill="var(--cm)"/>
+      <text x="357" y="85" font-size="11.5" font-weight="600" fill="var(--cm)">aug-pcJ-2 Sph (154×, 464 μHa, 0.81 mbohr)</text>
+      <!-- cc-pVTZ Sph: speedup 1253 (log=3.098 -> x=555.7), dE=951.0 uHa (log=2.978 -> y=62.9) -->
+      <circle cx="555.7" cy="62.9" r="5.5" fill="var(--muted)"/>
+      <text x="435" y="52" font-size="11.5" fill="var(--muted)">cc-pVTZ Sph (1253×, 28.8 mbohr cusp shift)</text>
+      <!-- Axis ticks -->
+      <text x="66" y="26" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">3000</text>
+      <text x="66" y="91" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">460</text>
+      <text x="66" y="156" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">70</text>
+      <text x="66" y="218" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">10</text>
+      <text x="74" y="235" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--mono)">10×</text>
+      <text x="265.3" y="235" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--mono)">68×</text>
+      <text x="456.7" y="235" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--mono)">464×</text>
+      <text x="648" y="235" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="var(--mono)">3160×</text>
+      <text x="361" y="255" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--display)">Wall-clock speedup vs 2-centre ETO 3D IQA on Full-CI H₂ (log scale)</text>
+      <text x="18" y="120" text-anchor="middle" font-size="12.5" fill="var(--fg)" font-family="var(--display)" transform="rotate(-90 18 120)">|ΔE<sub>IQA</sub>(H)| (μHa)</text>
+    </svg>
+    <figcaption><b>Figure 2.</b> Efficiency–accuracy Pareto trade-off on Full-CI <math><msub><mtext>H</mtext><mn>2</mn></msub></math> (<math><msub><mi>R</mi><mi>e</mi></msub></math>). Spherical <code>aug-pcJ-2</code> (<math><mrow><mn>154</mn><mo>×</mo></mrow></math> faster) and Spherical <code>aug-pcJ-3</code> (<math><mrow><mn>21.5</mn><mo>×</mo></mrow></math> faster, <math><mrow><mn>84.9</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> <code>IQA</code> error, <math><mrow><mn>0.251</mn><mspace width="0.1em"/><mtext>mbohr</mtext></mrow></math> cusp accuracy) dominate unreduced Cartesian shells in conditioning and scaling.</figcaption>
+  </figure>
+</section>
+
+<section class="prose-sec" id="sec5">
+  <h2>5. Asymptotic Gaussian vacuum-tail theorem on net-charged ions and Löwdin <math><msup><mi>η</mi><mo>*</mo></msup></math> virial scaling</h2>
+  <p>Benchmarking heteronuclear <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> (<math><mrow><msub><mi>Q</mi><mtext>net</mtext></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>) exposes an essential asymptotic difference between exponential and Gaussian wavefunctions for open interatomic surfaces in charged ions. For two Exponential-Type Orbitals <math><mrow><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>ζ</mi><mi>A</mi></msub><msub><mi>r</mi><mi>A</mi></msub></mrow></msup></mrow></math> and <math><mrow><msup><mi>e</mi><mrow><mo>−</mo><msub><mi>ζ</mi><mi>B</mi></msub><msub><mi>r</mi><mi>B</mi></msub></mrow></msup></mrow></math>, the far-field zero-flux wall approaches a straight cone of fixed asymptotic half-angle <math><msub><mi>θ</mi><mi>∞</mi></msub></math>. For Gaussian primitives with distinct smallest diffuse exponents <math><mrow><msubsup><mi>α</mi><mo>min</mo><mi>A</mi></msubsup><mo>≠</mo><msubsup><mi>α</mi><mo>min</mo><mi>B</mi></msubsup></mrow></math>, by contrast, the density ratio grows or decays <i>quadratically</i> with radius <math><mi>r</mi></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Gaussian diffuse-exponent ratio &amp; net-ion outer Maxwell surface shift</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mrow><msub><mi>χ</mi><mrow><mi>A</mi><mo>,</mo><mtext>diff</mtext></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mrow><msub><mi>χ</mi><mrow><mi>B</mi><mo>,</mo><mtext>diff</mtext></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        <mo>∼</mo>
+        <mo>exp</mo><mspace width="-0.15em"/><mrow><mo stretchy="false">[</mo><mo>−</mo><mo stretchy="false">(</mo><msubsup><mi>α</mi><mo>min</mo><mi>A</mi></msubsup><mo>−</mo><msubsup><mi>α</mi><mo>min</mo><mi>B</mi></msubsup><mo stretchy="false">)</mo><msup><mi>r</mi><mn>2</mn></msup><mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mo>,</mo><mspace width="1.3em"/>
+        <mi>δ</mi><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>∼</mo>
+        <mfrac><msubsup><mi>Q</mi><mtext>net</mtext><mn>2</mn></msubsup><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <mfrac><mrow><mi>δ</mi><msub><mi>ω</mi><mi>A</mi></msub></mrow><msub><mi>r</mi><mtext>cone</mtext></msub></mfrac>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Even though <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>9</mn></mrow></msup></mrow></math> in the vacuum tail (leaving <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> unchanged to <math><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></math> and keeping the molecular sum <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>He</mtext><mo stretchy="false">)</mo><mo>+</mo><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mtext>BO</mtext></msub></mrow></math> exact to <math><mrow><mn>23.8</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math>), a net-charged ion carries a long-range monopole electric field <math><mrow><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>∼</mo><msubsup><mi>Q</mi><mtext>net</mtext><mn>2</mn></msubsup><mo>/</mo><msup><mi>r</mi><mn>4</mn></msup></mrow></math> whose vacuum energy outside radius <math><msub><mi>r</mi><mtext>cone</mtext></msub></math> decays only as <math><mrow><msubsup><mi>Q</mi><mtext>net</mtext><mn>2</mn></msubsup><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>r</mi><mtext>cone</mtext></msub><mo stretchy="false">)</mo></mrow></math>. Tracing a Gaussian zero-flux sheet blindly down to <math><mrow><mi>ρ</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup></mrow></math> enters spurious diffuse-exponent tail bending and shifts individual ionic energies <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>He</mtext><mo stretchy="false">)</mo></mrow></math> by <math><mrow><mo>−</mo><mn>35.98</mn><mspace width="0.1em"/><mtext>mHa</mtext></mrow></math> (<code>aug-pcJ-3</code> Spherical) to <math><mrow><mo>+</mo><mn>181.95</mn><mspace width="0.1em"/><mtext>mHa</mtext></mrow></math> (<code>aug-pcseg-3</code>). Launching Keith and Bader's analytical outer-cone ray closure from the physical valence envelope (<math><mrow><msub><mi>ρ</mi><mtext>cone</mtext></msub><mo>=</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>a.u.</mtext></mrow></math>, <a href="../research-bader-keith/">Analytical Zero-Flux Surface Transport &amp; Outer-Cone Closure</a>) eliminates the Gaussian tail artifact completely and brings <code>aug-pcJ-3</code> <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><mtext>He</mtext><mo stretchy="false">)</mo></mrow></math> within <math><mrow><mo>−</mo><mn>0.871</mn><mspace width="0.1em"/><mtext>mHa</mtext></mrow></math> of the cusp-exact <code>ETO</code> benchmark.</p>
+
+  <p>Finally, unscaled fixed-exponent Gaussians at clamped <math><msub><mi>R</mi><mi>e</mi></msub></math> exhibit a small residual molecular virial imbalance <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mo>+</mo><mn>2.71</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> in <code>u-aug-pcJ-3</code> on <math><msub><mtext>H</mtext><mn>2</mn></msub></math>. Applying Löwdin uniform exponent scaling (<math><mrow><msub><mi>α</mi><mi>p</mi></msub><mo>↦</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>η</mi><mo>*</mo></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><msub><mi>α</mi><mi>p</mi></msub></mrow></math> with optimal <math><mrow><msup><mi>η</mi><mo>*</mo></msup><mo>=</mo><mn>0.980749</mn></mrow></math>) drives <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math> to <math><mrow><mo>−</mo><mn>4.77</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math>, where Bader's equilibrium virial energy <math><mrow><mo>−</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.587037</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> and local 3D <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.587049</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> coincide to <math><mrow><mn>11.9</mn><mspace width="0.1em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> while leaving <math><mrow><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo></mrow></math> itself invariant to <math><mrow><mn>1.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math>. Spherical-Harmonic Jensen <code>aug-pcJ-2</code> and <code>aug-pcJ-3</code> basis sets—paired with Keith–Bader valence outer-cone closure on net-charged ions—therefore serve as the standard polyatomic Gaussian foundation in <a href="../conventions/">QTAIM Conventions</a> and <code>libqtaim</code>.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>) or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>; R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>; K. Pachucki, <i>Phys. Rev. A</i> <b>82</b>, 032509 (2010) <span class="tag">[record]</span>; M. Puchalski, J. Komasa, and K. Pachucki, <i>Phys. Rev. A</i> <b>95</b>, 052506 (2017) <span class="tag">[record]</span>.</li>
+    <li>F. Jensen, <i>J. Chem. Theory Comput.</i> <b>2</b>, 1360 (2006) <span class="tag">[record]</span>; F. Jensen, <i>J. Chem. Theory Comput.</i> <b>10</b>, 1074 (2014) <span class="tag">[record]</span>; T. H. Dunning Jr., <i>J. Chem. Phys.</i> <b>90</b>, 1007 (1989) <span class="tag">[record]</span>.</li>
+    <li>B. P. Pritchard, D. Altarawy, B. Didier, T. D. Gibson, and T. L. Windus, <i>J. Chem. Inf. Model.</i> <b>59</b>, 4814 (2019) <span class="tag">[record]</span>.</li>
+    <li>H. B. Schlegel and M. J. Frisch, <i>Int. J. Quantum Chem.</i> <b>54</b>, 83 (1995) <span class="tag">[record]</span>; L. E. McMurchie and E. R. Davidson, <i>J. Comput. Phys.</i> <b>26</b>, 218 (1978) <span class="tag">[record]</span>.</li>
+    <li>T. A. Keith and R. F. W. Bader, <i>J. Chem. Phys.</i> <b>99</b>, 3669 (1993) <span class="tag">[record]</span>; P.-O. Löwdin, <i>J. Mol. Spectrosc.</i> <b>3</b>, 46 (1959) <span class="tag">[record]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-duffy-toroidal/">← Duffy Toroidal Quadrature</a> · <a href="../conventions/">Conventions &amp; Triple-Stack Contract →</a></span>
+</footer>
+</main>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll(".mol-tab")];
+  const panels = [...document.querySelectorAll(".mol-panel")];
+  tabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("aria-controls");
+      tabs.forEach(t => t.setAttribute("aria-selected", String(t === btn)));
+      panels.forEach(p => { p.hidden = p.id !== target; });
+    });
+  });
+})();
+</script>

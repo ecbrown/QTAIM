@@ -1,0 +1,212 @@
+/*
+ * qtaim_internal.h — Shared Private Structures & Cross-Module Declarations
+ *
+ * Included by all modular src/ C17 files (with hidden symbol visibility) and
+ * once at the top of the single-file amalgamated QTAIM.c (with static linkage).
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#ifndef QTAIM_INTERNAL_H
+#define QTAIM_INTERNAL_H
+
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#  define _POSIX_C_SOURCE 200809L
+#endif
+
+#include "QTAIM.h"
+
+#include <ctype.h>
+#include <float.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef _OPENMP
+#  include <omp.h>
+#endif
+
+#if defined(_WIN32)
+#  define WIN32_LEAN_AND_MEAN
+#  include <windows.h>
+#  include <process.h>
+#else
+#  include <pthread.h>
+#  if !defined(QTAIM_DISABLE_DLOPEN)
+#    include <dlfcn.h>
+#  endif
+#endif
+
+#ifdef QTAIM_AMALGAMATED_TU
+#  define QTAIM_INTERNAL static
+#elif defined(__GNUC__) || defined(__clang__)
+#  define QTAIM_INTERNAL __attribute__((visibility("hidden")))
+#else
+#  define QTAIM_INTERNAL
+#endif
+
+#define QTAIM_PI        3.14159265358979323846264338327950288
+#define QTAIM_TWO_PI    6.28318530717958647692528676655900577
+#define QTAIM_SQRT_PI   1.77245385090551602729816748334114518
+#define QTAIM_MAX_LPAIR 13
+#define QTAIM_NTUV_MAX  680
+
+struct qtaim_ctx {
+    int32_t           backend;
+    int32_t           n_threads;
+    qtaim_executor_fn custom_exec;
+    void             *custom_pool;
+};
+
+typedef struct qtaim_prim_term {
+    double  center[3];
+    double  alpha;
+    double  weight;
+    int32_t exp_xyz[3];
+} qtaim_prim_term;
+
+typedef struct qtaim_edf_term {
+    double  center[3];
+    double  alpha;
+    double  coeff;
+    int32_t exp_xyz[3];
+} qtaim_edf_term;
+
+typedef struct qtaim_hermite_ctr {
+    double    P[3];
+    double    p;
+    int32_t   L_max;
+    int32_t   n_tuv;
+    qtaim_int coeff_off;
+} qtaim_hermite_ctr;
+
+struct qtaim_wfn {
+    int32_t  n_atoms;
+    double  *atomic_Z;
+    double  *atom_xyz;     /* [n_atoms * 3] */
+    int32_t  cart;
+    int32_t  nao;
+    int32_t *ao_term_off;  /* [nao + 1] */
+    qtaim_prim_term *terms;
+    int32_t  n_no;
+    double  *no_occ;
+    double  *no_C;         /* [n_no * nao] */
+    double  *dm1_ao;       /* [nao * nao] */
+    double   nelec;
+
+    /* Optional AIMAll / ECP <EDF> core electron density primitives */
+    int32_t         n_edf;
+    qtaim_edf_term *edf_terms;
+
+    /* External fields & metadata from QTAIM-WFX-3.0 */
+    double   ext_efield[3];
+    double   ext_bfield[3];
+    double   c_light;
+    int32_t  xc_tier;
+    double   xc_trunc_residual;
+    double   horizon_lambda_c;
+
+    /* Cumulant modes & precompressed Hermite-Maxwell buffers (mode 0 = dm1_ao, 1..n_xc = cumulant) */
+    int32_t  n_xc_modes;
+    double  *xc_lambdas;
+    double  *xc_ao_mats;
+    int32_t  herm_dirty;
+    int32_t  n_hcenters;
+    qtaim_hermite_ctr *hcenters;
+    double  *herm_coeffs;
+
+    /* Cached interatomic mirror zero-flux planes (CONVENTIONS.md Section 5.2): (r - mirror_cbar) . n_m = 0 */
+    int32_t  n_mirror_planes;
+    double   mirror_cbar[3];
+    double   mirror_normals[16][3];
+};
+
+/* Inline combinatorics & Boys function shared across modules */
+static inline double qtaim_dfact_odd(int n)
+{
+    double p = 1.0;
+    for (int k = 1; k <= n; k += 2) {
+        p *= (double)k;
+    }
+    return p;
+}
+
+static inline int qtaim_tuv_idx(int t, int u, int v)
+{
+    int s = t + u + v;
+    int rem = u + v;
+    return (s * (s + 1) * (s + 2)) / 6 + (rem * (rem + 1)) / 2 + v;
+}
+
+static inline void qtaim_boys_vec(int m_max, double T, double *F)
+{
+    if (T <= 1e-15) {
+        for (int m = 0; m <= m_max; ++m) {
+            F[m] = 1.0 / (double)(2 * m + 1) - T / (double)(2 * m + 3);
+        }
+        return;
+    }
+    if (T >= 62.0) {
+        double inv_2T = 0.5 / T;
+        F[0] = 0.5 * QTAIM_SQRT_PI / sqrt(T);
+        for (int m = 1; m <= m_max; ++m) {
+            F[m] = (double)(2 * m - 1) * inv_2T * F[m - 1];
+        }
+        return;
+    }
+    double exp_mT = exp(-T);
+    if (T < 18.0) {
+        int m_seed = m_max + 16;
+        double two_T = 2.0 * T;
+        double denom = (double)(2 * m_seed + 1);
+        double term = 1.0 / denom;
+        double sum = term;
+        for (int k = 1; k < 140; ++k) {
+            denom += 2.0;
+            term *= two_T / denom;
+            sum += term;
+            if (term <= 1e-16 * sum) {
+                break;
+            }
+        }
+        double fm = exp_mT * sum;
+        for (int m = m_seed - 1; m >= 0; --m) {
+            fm = (two_T * fm + exp_mT) / (double)(2 * m + 1);
+            if (m <= m_max) {
+                F[m] = fm;
+            }
+        }
+    } else {
+        double sT = sqrt(T);
+        double inv_2T = 0.5 / T;
+        F[0] = (0.5 * QTAIM_SQRT_PI / sT) * erf(sT);
+        for (int m = 0; m < m_max; ++m) {
+            F[m + 1] = ((double)(2 * m + 1) * F[m] - exp_mT) * inv_2T;
+        }
+    }
+}
+
+/* Cross-module internal functions */
+QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
+QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out);
+QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs);
+QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
+QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);
+QTAIM_INTERNAL void    qtaim_hermite_coulomb_R0(int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out);
+QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn);
+QTAIM_INTERNAL int     qtaim_check_mol_op(const qtaim_wfn *wfn, const double cbar[3], const double R[9], int32_t *atom_perm_out);
+QTAIM_INTERNAL void    qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn);
+QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
+    const qtaim_wfn *wfn,
+    const double *xyz,
+    int32_t req_order,
+    double *ao_scratch,
+    double *rho_p,
+    double *grad_p,
+    double *hess_p,
+    double *lap_p,
+    double *G_p,
+    double *K_p);
+
+#endif /* QTAIM_INTERNAL_H */

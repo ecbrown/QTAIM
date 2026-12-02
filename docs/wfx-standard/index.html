@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>QTAIM-WFX-3.0 &amp; Wide-WFN Wavefunction Standard across ℒ_chem · QTAIM</title>
+<meta name="description" content="Complete specification of classic .wfn, arbitrary-width free-form Wide-WFN, Todd Keith 1..84 high-shell primitive types, automatic overlap permutation verification, and QTAIM-WFX-3.0 extended tags for KS/KR-SA-GASSCF(8), 4c Dirac quaternion spinors, non-BO quantum nuclei, electromagnetic fields, ECP/EDF core reconstruction, and Monkhorst–Pack periodic crystals.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/" aria-current="page">Library</a></div></nav>
+<div class="site-crumb"><a href="../library/">← The C17 &amp; WL15 Library</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Library Standard · Wavefunction Interchange Across ℒ<sub>chem</sub></div>
+  <h1>QTAIM-WFX-3.0 &amp; Wide-WFN wavefunction standard</h1>
+  <p class="lede">Standard <code>.wfn</code> and <code>.wfx</code> files were designed for single-reference clamped-nucleus Born–Oppenheimer molecules (<math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>) of modest size: fixed <code>I3</code>/<code>I5</code> Fortran columns in <code>.wfn</code> overflow past 999 nuclei or 99,999 primitives, third-party codes disagree on high-angular-momentum shell orderings, and neither format carries state-averaged multireference 1-/2-RDMs, Z-vector relaxed response densities, four-component Dirac quaternion spinors, external electromagnetic fields, quantum nuclei, pseudopotential core reconstructions, or periodic Brillouin-zone Bloch states. Here we specify <b><code>Wide-WFN</code></b>, <b><code>QTAIM-WFX-3.0</code></b>, and the direct in-memory C-ABI wavefunction constructors (<code>qtaim_wfn_create_raw_prims</code>, <code>qtaim_wfn_set_active_2rdm</code>) linked across <code>DIRAC</code>, <code>Dalton</code>, <code>OpenMolcas</code>, <code>PySCF</code>, and <code>CP2K</code>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in the QTAIM-WFX-3.0 guide">
+  <b>Sections in this standard</b>
+  <ol>
+    <li><a href="#wide-wfn">Classic .wfn and arbitrary-width free-form Wide-WFN</a></li>
+    <li><a href="#keith-84">Canonical Keith 1..84 primitive types (s..i), native Spherical shells, &amp; C S C† = I guard</a></li>
+    <li><a href="#gasscf">Multireference KS/KR-SA-GASSCF(8), Z-vector relaxed RDMs, &amp; transition couplings</a></li>
+    <li><a href="#dirac-fields">Relativistic 4c/X2C quaternion spinors, external E/B/A fields, &amp; non-BO species</a></li>
+    <li><a href="#cores-solids">EDF/ECP/PAW/Muffin-Tin core restoration &amp; 14-Bravais Monkhorst–Pack solids</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="wide-wfn">
+  <h2>1. Classic <code>.wfn</code> and arbitrary-width free-form <code>Wide-WFN</code></h2>
+  <p><code>qtaim_wfn_load_file</code> autodetects and parses three ASCII wavefunction families without external libraries:</p>
+  <ul class="math-steps">
+    <li><b>Classic AIMPACK / Gaussian <code>.wfn</code>:</b> fixed-width records (<code>GAUSSIAN</code> header, <code>CENTRE ASSIGNMENTS</code> and <code>TYPE ASSIGNMENTS</code> in <code>20I3</code>, <code>EXPONENTS</code> in <code>5D14.7</code>, and per-orbital <code>MO</code> blocks in <code>5D15.8</code>, accepting both <code>E</code> and Fortran <code>D</code> exponents).</li>
+    <li><b>Arbitrary-width <code>Wide-WFN</code> (<code>.wwfn</code> or header <code>WIDE WFN</code>):</b> replaces fixed <code>I3</code>/<code>I5</code> integer columns—which print <code>***</code> once <math><mrow><msub><mi>N</mi><mtext>nuc</mtext></msub><mo>&gt;</mo><mn>999</mn></mrow></math> or <math><mrow><msub><mi>N</mi><mtext>prim</mtext></msub><mo>&gt;</mo><mn>99999</mn></mrow></math>—with free-form whitespace-delimited 64-bit counts, full 17-digit IEEE-754 <code>ES24.16</code> coordinates, exponents, and coefficients (<code>qtaim_wfn_write_wide_wfn</code>), and Keith primitive types through <code>i</code> shells (<code>1..84</code>).</li>
+    <li><b><code>QTAIM-WFX-3.0</code> (<code>.wfx</code>):</b> a 100% backward-compatible XML-tag superset of Todd Keith's AIMAll <code>.wfx</code> specification and <code>DIRAC</code>'s <code>PGA-WFX-2.0</code> exporter (legacy <code>.wfx</code> readers ignore unknown <code>&lt;Tag&gt;…&lt;/Tag&gt;</code> blocks cleanly while reading standard ground-state orbitals and <code>&lt;EDF&gt;</code> cores).</li>
+  </ul>
+</section>
+
+<section class="prose-sec" id="keith-84">
+  <h2>2. Canonical Keith <code>1..84</code> primitive types (<math><mrow><mi>s</mi><mo>…</mo><mi>i</mi></mrow></math>), native Spherical shells, &amp; <math><mrow><mi>C</mi><mspace width="0.1em"/><msup><mi>S</mi><mtext>prim</mtext></msup><msup><mi>C</mi><mo>†</mo></msup><mo>=</mo><mi>I</mi></mrow></math> guard</h2>
+  <p>In <code>.wfn</code>, <code>Wide-WFN</code>, and <code>.wfx</code> files, unnormalized Cartesian primitives <math><mrow><msub><mi>χ</mi><mi>p</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>X</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>ℓ</mi><mi>x</mi></msub></msup><msup><mrow><mo stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>Y</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>ℓ</mi><mi>y</mi></msub></msup><msup><mrow><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>ℓ</mi><mi>z</mi></msub></msup><mo>exp</mo><mo stretchy="false">(</mo><mo>−</mo><msub><mi>α</mi><mi>p</mi></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> absorb primitive normalization factors directly into <code>&lt;Molecular Orbital Primitive Coefficients&gt;</code>. Notice the critical convention change at <math><mrow><mi>ℓ</mi><mo>=</mo><mn>5</mn></mrow></math> (<code>h</code> shells): types <code>1..35</code> (<math><mrow><mi>s</mi><mo>,</mo><mi>p</mi><mo>,</mo><mi>d</mi><mo>,</mo><mi>f</mi><mo>,</mo><mi>g</mi></mrow></math>) place pure axial powers <math><mrow><mo stretchy="false">(</mo><mi>ℓ</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>,</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>ℓ</mi><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>,</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mi>ℓ</mi><mo stretchy="false">)</mo></mrow></math> first, whereas Todd Keith's AIMAll specification switches at <code>h = 36..56</code> to <b>reverse-lexicographic</b> order:</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Canonical Keith &lt;Primitive Types&gt; bijection (1..84) enforced in CONVENTIONS.md, libqtaim, QTAIM.wl, and DIRAC</caption>
+      <thead>
+        <tr>
+          <th>Shell</th>
+          <th class="num">ℓ</th>
+          <th class="num">Count</th>
+          <th class="num">Type IDs</th>
+          <th>Canonical (ℓ<sub>x</sub>, ℓ<sub>y</sub>, ℓ<sub>z</sub>) ordering rule</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>s</code></td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num"><code>1</code></td>
+          <td><code>(0,0,0)</code></td>
+        </tr>
+        <tr>
+          <td><code>p</code></td>
+          <td class="num">1</td>
+          <td class="num">3</td>
+          <td class="num"><code>2..4</code></td>
+          <td><code>(1,0,0), (0,1,0), (0,0,1)</code></td>
+        </tr>
+        <tr>
+          <td><code>d</code></td>
+          <td class="num">2</td>
+          <td class="num">6</td>
+          <td class="num"><code>5..10</code></td>
+          <td>Axis-first: <code>(2,0,0), (0,2,0), (0,0,2), (1,1,0), (1,0,1), (0,1,1)</code></td>
+        </tr>
+        <tr>
+          <td><code>f</code></td>
+          <td class="num">3</td>
+          <td class="num">10</td>
+          <td class="num"><code>11..20</code></td>
+          <td>Axis-first: <code>(3,0,0), (0,3,0), (0,0,3), (2,1,0), (2,0,1), (0,2,1), (1,2,0), (1,0,2), (0,1,2), (1,1,1)</code></td>
+        </tr>
+        <tr>
+          <td><code>g</code></td>
+          <td class="num">4</td>
+          <td class="num">15</td>
+          <td class="num"><code>21..35</code></td>
+          <td>Axis-first: <code>(4,0,0)..(0,0,4)</code>, <code>(3,1,0)..(0,1,3)</code>, <code>(2,2,0)..(0,2,2)</code>, <code>(2,1,1), (1,2,1), (1,1,2)</code></td>
+        </tr>
+        <tr>
+          <td><b><code>h</code></b></td>
+          <td class="num"><b>5</b></td>
+          <td class="num"><b>21</b></td>
+          <td class="num"><b><code>36..56</code></b></td>
+          <td><b>Reverse-lex switch:</b> <code>ℓ<sub>x</sub> = 0..5, ℓ<sub>y</sub> = 0..(5−ℓ<sub>x</sub>), ℓ<sub>z</sub> = 5−ℓ<sub>x</sub>−ℓ<sub>y</sub></code>, i.e. <code>(0,0,5), (0,1,4), …, (5,0,0)</code></td>
+        </tr>
+        <tr>
+          <td><b><code>i</code></b></td>
+          <td class="num"><b>6</b></td>
+          <td class="num"><b>28</b></td>
+          <td class="num"><b><code>57..84</code></b></td>
+          <td><b>Reverse-lex continuation:</b> <code>ℓ<sub>x</sub> = 0..6, ℓ<sub>y</sub> = 0..(6−ℓ<sub>x</sub>), ℓ<sub>z</sub> = 6−ℓ<sub>x</sub>−ℓ<sub>y</sub></code>, i.e. <code>(0,0,6), (0,1,5), …, (6,0,0)</code></td>
+        </tr>
+        <tr>
+          <td><code>ℓ ≥ 7</code></td>
+          <td class="num">≥ 7</td>
+          <td class="num">(ℓ+1)(ℓ+2)/2</td>
+          <td class="num"><code>&gt; 84</code></td>
+          <td>Explicit <code>&lt;Primitive Exponents Lx Ly Lz&gt;</code> <math><mrow><mn>3</mn><mo>×</mo><msub><mi>N</mi><mtext>prim</mtext></msub></mrow></math> integer block</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>When a quantum-chemistry calculation uses contracted Spherical Harmonics (<code>5d, 7f, 9g, 11h, 13i</code>), <code>QTAIM-WFX-3.0</code> preserves the exact contracted spherical basis in <code>&lt;Native Spherical Shells&gt;</code> alongside the unfolded Cartesian primitive representation. Upon loading any <code>.wfn</code> or <code>.wfx</code> file, <code>qtaim_wfn_load_file</code> evaluates the analytic primitive overlap matrix <math><msup><mi>S</mi><mtext>prim</mtext></msup></math> and verifies orbital orthonormality <math><mrow><msub><mi>ε</mi><mtext>ovlp</mtext></msub><mo>=</mo><msub><mo>max</mo><mrow><mi>p</mi><mo>,</mo><mi>q</mi></mrow></msub><mrow><mo stretchy="false">|</mo><msub><mrow><mo stretchy="false">(</mo><mi>C</mi><msup><mi>S</mi><mtext>prim</mtext></msup><msup><mi>C</mi><mo>†</mo></msup><mo stretchy="false">)</mo></mrow><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo>−</mo><msub><mi>δ</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mrow></math>; if a third-party exporter wrote lexicographic Cartesian <code>d/f</code> coefficients against Keith type labels (<math><mrow><msub><mi>ε</mi><mtext>ovlp</mtext></msub><mo>&gt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math>), the loader tests known third-party shell permutations and repairs the coefficient ordering automatically when <math><mrow><msub><mi>ε</mi><mtext>ovlp</mtext></msub><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup></mrow></math>.</p>
+</section>
+
+<section class="prose-sec" id="gasscf">
+  <h2>3. Multireference <code>KS/KR-SA-GASSCF(8)</code>, Z-vector relaxed RDMs, &amp; transition couplings</h2>
+  <p>Single-determinant natural occupations cannot represent state-averaged generalized-active-space wavefunctions, conical intersections, or analytic orbital-response properties. Both <code>libqtaim</code> and <code>DIRAC</code>'s <code>pga_wfx_export.F90</code> therefore emit and consume:</p>
+  <ul>
+    <li><b><code>&lt;Extended MO Count&gt;</code> &amp; <code>&lt;Extended MO Primitive Coefficients&gt;</code>:</b> the complete orthonormal inactive + active + virtual orbital or Kramers-pair basis required by response and derivative-coupling matrices.</li>
+    <li><b><code>&lt;GAS Subspace Specification&gt;</code> &amp; <code>&lt;State Ensemble Metadata&gt;</code>:</b> up to <math><mrow><msub><mi>N</mi><mtext>GAS</mtext></msub><mo>≤</mo><mn>8</mn></mrow></math> generalized active subspaces with cumulative min/max electron occupation bounds, root count <math><msub><mi>N</mi><mtext>roots</mtext></msub></math>, symmetry irreps, ensemble weights <math><msub><mi>w</mi><mi>I</mi></msub></math>, and state energies <math><msub><mi>E</mi><mi>I</mi></msub></math>.</li>
+    <li><b><code>&lt;State Specific 1-RDMs&gt;</code> (<code>CI_UNRELAXED</code> and <code>ZVEC_RELAXED</code>):</b> stores both the unrelaxed CI expectation 1-RDM <math><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>I</mi><mo>,</mo><mtext>CI</mtext><mo stretchy="false">)</mo></mrow></msup></math> and the Lagrange-multiplier orbital-response Z-vector relaxed 1-RDM <math><msup><mi>D</mi><mrow><mo stretchy="false">(</mo><mi>I</mi><mo>,</mo><mtext>rel</mtext><mo stretchy="false">)</mo></mrow></msup></math> needed for analytic energy gradients and relaxed atomic dipoles.</li>
+    <li><b><code>&lt;Transition 1-RDMs&gt;</code>, <code>&lt;Nonadiabatic Derivative Couplings&gt;</code>, &amp; <code>&lt;Active 2-RDMs&gt;</code> / <code>&lt;Cumulant Modes&gt;</code>:</b> state-interaction transition densities <math><msup><mi>γ</mi><mrow><mi>I</mi><mo>←</mo><mi>J</mi></mrow></msup></math> (<a href="../h2p-transition/">Excitation Atom by Atom</a>, <a href="../research-moving-surface-control/">Moving-Surface Laser Control</a>), nonadiabatic couplings <math><mrow><mo stretchy="false">⟨</mo><msub><mi>Ψ</mi><mi>I</mi></msub><mo stretchy="false">|</mo><msub><mo>∂</mo><msub><mi>𝐑</mi><mi>A</mi></msub></msub><mo stretchy="false">|</mo><msub><mi>Ψ</mi><mi>J</mi></msub><mo stretchy="false">⟩</mo></mrow></math>, and correlated chemist active 2-RDMs <math><msub><mi>P</mi><mrow><mi>u</mi><mi>v</mi><mo>,</mo><mi>x</mi><mi>y</mi></mrow></msub></math> decomposed via <code>qtaim_wfn_set_active_2rdm</code> into spectral cumulant modes <math><mrow><mo stretchy="false">(</mo><msub><mi>λ</mi><mi>ν</mi></msub><mo>,</mo><msub><mi>M</mi><mi>ν</mi></msub><mo stretchy="false">)</mo></mrow></math> for 3D punctured-Maxwell <code>IQA</code>. In homonuclear radical-anion dissociation such as <math><mrow><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup><mo>→</mo><mtext>B</mtext><mo stretchy="false">(</mo><mmultiscripts><mi>P</mi><mprescripts/><none/><mn>2</mn></mmultiscripts><msup><none/><mo>∘</mo></msup><mo stretchy="false">)</mo><mo>+</mo><msup><mtext>B</mtext><mo>−</mo></msup><mo stretchy="false">(</mo><mmultiscripts><mi>P</mi><mprescripts/><none/><mn>3</mn></mmultiscripts><mo stretchy="false">)</mo></mrow></math> under 8-orbital valence <code>KS/KR-SA-GASSCF(8)</code>, state averaging preserves the cylindrical symmetry of the doubly degenerate <math><mrow><mn>1</mn><mspace width="0.12em"/><mmultiscripts><mi>Π</mi><mi>u</mi><none/><mprescripts/><none/><mn>2</mn></mmultiscripts></mrow></math> state alongside <math><mrow><mi>X</mi><mspace width="0.12em"/><mmultiscripts><mi>Σ</mi><mi>g</mi><mo>−</mo><mprescripts/><none/><mn>4</mn></mmultiscripts></mrow></math>, enforces symmetric <math><mrow><mo>−</mo><mn>0.5</mn><mo stretchy="false">|</mo><mo>−</mo><mn>0.5</mn></mrow></math> charge sharing (<math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>5.5</mn></mrow></math>), and uses the active 2-RDM cumulant to cancel the spurious <math><mrow><mo>+</mo><mn>0.25</mn><mo>/</mo><mi>R</mi></mrow></math> classical fractional-charge repulsion at dissociation.</li>
+    <li><b>Direct in-memory host execution vs disk <code>.wfx</code> interchange:</b> <code>DIRAC</code> (<code>**PROPERTIES .QTAIM</code>), <code>Dalton</code> (<code>**AIM .QTAIM</code>), <code>OpenMolcas</code> (<code>&amp;RASSCF KRQTaim</code> and <code>&amp;RASSI QTAIM</code>), <code>PySCF</code> (<code>pyscf.qtaim</code>), and <code>CP2K</code> (<code>&amp;DFT &amp;PRINT &amp;QTAIM</code>) link <code>QTAIM.c</code> directly in-process via <code>qtaim_wfn_create_raw_prims</code> while retaining identical <code>QTAIM-WFX-3.0</code> disk export.</li>
+  </ul>
+</section>
+
+<section class="prose-sec" id="dirac-fields">
+  <h2>4. Relativistic 4c/<code>X2C</code> quaternion spinors, external <math><mrow><mi>𝐄</mi><mo>/</mo><mi>𝐁</mi><mo>/</mo><mi>𝐀</mi></mrow></math> fields, &amp; non-BO species</h2>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3>4c Dirac &amp; X2C Quaternion Blocks</h3>
+      <p><code>&lt;Relativistic Hamiltonian&gt;</code> (<code>4C_DC</code>, <code>4C_DCB</code>, <code>4C_DCG</code>, <code>X2C</code>, <code>c_au</code>), Visscher–Dyall Gaussian nuclear charge exponents, separate small-component kinetic-balance primitives, and real four-component quaternion spinor coefficients <code>(Q0, Q1, Q2, Q3)</code> + <code>&lt;KRDM Block&gt;</code> / <code>&lt;KTDM Block&gt;</code> / <code>&lt;K2RDM Block&gt;</code> with zero complex numbers.</p>
+    </div>
+    <div class="compare-card">
+      <h3>Electromagnetic &amp; Cavity Fields</h3>
+      <p><code>&lt;External Electromagnetic Fields&gt;</code> records static <math><msub><mi>𝐄</mi><mn>0</mn></msub></math>, magnetic induction <math><msub><mi>𝐁</mi><mn>0</mn></msub></math>, London GIAO phase / gauge origin <math><msub><mi>𝐑</mi><mi>G</mi></msub></math>, laser pulse carrier/CEP/envelope parameters, excluded Aharonov–Bohm flux-line axes and <math><mrow><mi>Φ</mi><mo>/</mo><msub><mi>Φ</mi><mn>0</mn></msub></mrow></math>, and quantized cavity modes <math><mrow><mo stretchy="false">(</mo><msub><mi>ω</mi><mtext>cav</mtext></msub><mo>,</mo><msub><mi>𝛌</mi><mtext>cav</mtext></msub><mo stretchy="false">)</mo></mrow></math>.</p>
+    </div>
+    <div class="compare-card">
+      <h3>Non-BO Rovibronic Quantum Matter</h3>
+      <p><code>&lt;Non-BO Quantum Species&gt;</code> stores per-species masses <math><mrow><msub><mi>M</mi><mi>a</mi></msub><mo>/</mo><msub><mi>m</mi><mi>e</mi></msub></mrow></math>, charges <math><msub><mi>Z</mi><mi>a</mi></msub></math>, spins <math><msub><mi>I</mi><mi>a</mi></msub></math>, boson/fermion statistics, nuclear basis primitives, intraspecies 1-RDMs <math><msub><mi>Γ</mi><mi>a</mi></msub></math>, and electron–nuclear correlation 2-RDMs <math><msub><mi>Γ</mi><mrow><mi>e</mi><mi>a</mi></mrow></msub></math> for rovibronic <code>HD</code>, <code>H₂</code>, and muonic molecules.</p>
+    </div>
+  </div>
+</section>
+
+<section class="prose-sec" id="cores-solids">
+  <h2>5. <code>&lt;EDF&gt;</code>/ECP/PAW/Muffin-Tin core restoration &amp; 14-Bravais Monkhorst–Pack solids</h2>
+  <p>Heavy-element pseudopotentials omit inner-shell orbitals and would otherwise create hollow valence density minima instead of <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> nuclear attractors. <code>QTAIM-WFX-3.0</code> supports both AIMAll's <code>&lt;Number of EDF Primitives&gt;</code> / <code>&lt;EDF Primitive Centers, Types, Exponents, Coefficients&gt;</code> Gaussian core electron density functions (evaluated directly inside <code>libqtaim</code>'s density, gradient, Hessian, and Maxwell-field kernels) and <code>&lt;Pseudopotential and Core Reconstruction&gt;</code> blocks for semilocal <code>ECP</code>s, <code>PAW_AUGMENTATION</code> radial projectors, and all-electron <code>MUFFIN_TIN_SPHERE</code> grids.</p>
+  <p>Finally, <code>&lt;Periodic Lattice and Reciprocal Grid&gt;</code> extends QTAIM and 3D Ewald-regularized <code>IQA</code> across polymers (<math><mrow><mi>d</mi><mo>=</mo><mn>1</mn></mrow></math>), surfaces/interfaces (<math><mrow><mi>d</mi><mo>=</mo><mn>2</mn></mrow></math>), and bulk crystals (<math><mrow><mi>d</mi><mo>=</mo><mn>3</mn></mrow></math>) across all 14 Bravais lattices (<code>cP, cI, cF, hP, hR, tP, tI, oP, oC, oI, oF, mP, mC, aP</code>) and 230 space groups, storing primitive lattice vectors <math><mrow><msub><mi>𝐚</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐚</mi><mn>2</mn></msub><mo>,</mo><msub><mi>𝐚</mi><mn>3</mn></msub></mrow></math>, Monkhorst–Pack meshes and irreducible <math><mi>𝐤</mi></math>-weights, Bloch crystal-orbital coefficients or plane-wave reciprocal <math><mi>𝐆</mi></math>-vectors, and Ewald splitting parameters <math><msub><mi>η</mi><mtext>Ewald</mtext></msub></math>.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>) or bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>; T. A. Keith and R. F. W. Bader, <i>J. Chem. Phys.</i> <b>99</b>, 3669 (1993) <span class="tag">[record]</span>.</li>
+    <li>T. Saue <i>et al.</i>, <i>J. Chem. Phys.</i> <b>152</b>, 204104 (2020) <span class="tag">[read]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span class="tag">[record]</span>.</li>
+    <li>H. B. Schlegel and M. J. Frisch, <i>Int. J. Quantum Chem.</i> <b>54</b>, 83 (1995) <span class="tag">[record]</span>; H. J. Monkhorst and J. D. Pack, <i>Phys. Rev. B</i> <b>13</b>, 5188 (1976) <span class="tag">[record]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Wavefunction Standard</span>
+  <span><a href="../library/">← The C17 &amp; WL15 Library</a> · <a href="../conventions/">← Authoritative Conventions</a> · <a href="../research-jensen-gto-vs-eto/">Jensen GTO vs ETO Benchmark →</a></span>
+</footer>
+</main>
+</body>
+</html>

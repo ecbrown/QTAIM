@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>The multivector chemical Lagrangian in G_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA · QTAIM</title>
+<meta name="description" content="How the chemical Lagrangian lives natively inside the neutral Clifford–Weyl super-algebra G_{4+M_F,4+M_F,0|M_B,M_B} as one Grade-0 vacuum expectation, resolving the relativistic vanishing-Dirac-Lagrangian paradox via Madelung–Takabayasi–Hestenes polar spinors and generating Bader's zero-flux condition, regional virial theorem, Ehrenfest forces, quantum stress dyadics, and punctured-Maxwell 3D IQA as even bivector variations in G_{4,4,0}^+.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Research</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Algebraic &amp; Variational Foundations</div>
+  <h1>The multivector chemical Lagrangian in <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>: how one Schwinger–Bader action generates zero-flux, regional virials, Ehrenfest forces, and punctured-Maxwell IQA</h1>
+  <p class="lede">In classical Gibbs vector and <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic notation, the foundational equations of the quantum theory of atoms in molecules appear to inhabit five separate mathematical worlds: a scalar Lagrangian density <math><mrow><msub><mi>ℒ</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>, polar gradient and force 3-vectors, axial magnetic pseudovectors, <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Hessian and stress matrices, and external four-index determinant traces. Embedding QTAIM in the real neutral Clifford–Weyl super-algebra <math><mrow><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub><mo>≅</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊗</mo><msub><mi>G</mi><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn></mrow></msub><mo>⊗</mo><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math> reveals that all five objects are grades and generator contractions of a single multivector Lagrangian complex <math><mrow><msub><mi>𝐋</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>—while keeping classical 3D vectors and <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadics side-by-side via exact machine-precision isomorphisms.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Why neutral split signature <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math> is uniquely selected by <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></a></li>
+    <li><a href="#sec2">The Faraday multivector square: Maxwell action (Grade 0), optical Pontryagin invariant (Grade 4), and 3D IQA traction (Grade 1)</a></li>
+    <li><a href="#sec3">Resolving the vanishing first-order Dirac Lagrangian paradox across relativistic Klein horizons</a></li>
+    <li><a href="#sec4">One action, five Bader theorems: <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> bivector variations and Schwinger's open-atom boundary identity</a></li>
+    <li><a href="#sec5">Triple-stack numerical verification across ISO C17 and Wolfram Language 15</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Why neutral split signature <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math> is uniquely selected by <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></h2>
+  <p>A real Clifford algebra <math><msub><mi>G</mi><mrow><mi>p</mi><mo>,</mo><mi>q</mi><mo>,</mo><mn>0</mn></mrow></msub></math> admits a complete maximal Witt decomposition into mutually anticommuting null ladder pairs <math><mrow><mo stretchy="false">(</mo><msub><mi>w</mi><mi>k</mi></msub><mo>,</mo><msup><mi>w</mi><mi>k</mi></msup><mo stretchy="false">)</mo></mrow></math> satisfying <math><mrow><msubsup><mi>w</mi><mi>k</mi><mn>2</mn></msubsup><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>w</mi><mi>k</mi></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>0</mn></mrow></math> if and only if its signature is <i>neutral</i> (<math><mrow><mi>p</mi><mo>=</mo><mi>q</mi></mrow></math>; Doran, Lasenby, and Gull 1993; Doran and Lasenby 2003). In quantum chemistry and open-subsystem field theory, neutral split signature plays two complementary roles simultaneously:</p>
+
+  <ul>
+    <li><b>Many-body Fock contraction (<math><mrow><msub><mi>G</mi><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn></mrow></msub><mo>⊗</mo><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math>):</b> <math><msub><mi>M</mi><mi>F</mi></msub></math> fermionic spinor modes generate canonical anticommutation relations via orthogonal Witt pairs <math><mrow><mo stretchy="false">(</mo><msub><mi>f</mi><mi>p</mi></msub><mo>,</mo><msup><mi>f</mi><mi>q</mi></msup><mo stretchy="false">)</mo></mrow></math>, while <math><msub><mi>M</mi><mi>B</mi></msub></math> non-Born–Oppenheimer nuclear, vibronic, or cavity-photon modes generate canonical commutation relations via symplectic Weyl pairs <math><mrow><mo stretchy="false">(</mo><msub><mi>b</mi><mi>α</mi></msub><mo>,</mo><msup><mi>b</mi><mi>β</mi></msup><mo stretchy="false">)</mo></mrow></math>, closing the orthosymplectic Lie superalgebra <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> around the primitive vacuum idempotent <math><msub><mi>Ω</mi><mtext>vac</mtext></msub></math>. Wick's theorem—the step that reduces an <math><mi>N</mi></math>-electron/nuclear state <math><mi>Ψ</mi></math> to McWeeny 1-RDMs, correlated 2-RDM cumulant modes, and nuclear densities—is literally the <b>Grade-0 scalar projection</b> against <math><msub><mi>Ω</mi><mtext>vac</mtext></msub></math>.</li>
+    <li><b>Single-particle spacetime, conformal covariance, &amp; affine basin strain (<math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math>, <math><mrow><mtext>dim</mtext><mo>=</mo><msup><mn>2</mn><mn>8</mn></msup><mo>=</mo><mn>256</mn></mrow></math>):</b> Under the <a href="../conventions/">authoritative West-Coast basis signature</a> <math><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.3em"/><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mspace width="0.3em"/><mo>+</mo><mn>1</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> for <math><mrow><mo stretchy="false">(</mo><msub><mi>γ</mi><mn>0</mn></msub><mo>,</mo><msub><mi>γ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>γ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>γ</mi><mn>3</mn></msub><mo>,</mo><msub><mi>e</mi><mo>+</mo></msub><mo>,</mo><msub><mi>e</mi><mo>−</mo></msub><mo>,</mo><msub><mi>u</mi><mo>+</mo></msub><mo>,</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math>, the 256-blade single-particle mother algebra simultaneously embeds four-dimensional Minkowski spacetime <math><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math> (Dirac spinors and Faraday bivectors), three-dimensional conformal geometric algebra <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub></math> (null origin <math><msub><mi>e</mi><mi>o</mi></msub></math> and infinity <math><msub><mi>e</mi><mi>∞</mi></msub></math>), the three-pair spatial affine algebra <math><msub><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math> (exact <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic Witt bivectors), and internal <math><mrow><mi>U</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> gauge phase rotors—without ever introducing an external imaginary unit <math><msqrt><mrow><mo>−</mo><mn>1</mn></mrow></msqrt></math>.</li>
+  </ul>
+
+  <div class="eq-box">
+    <span class="eq-label">Multivector chemical Lagrangian complex &amp; exact Grade-0 vacuum expectation</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ℒ</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub>
+          <mrow><mo>⟨</mo><mover accent="true"><mi>Ψ</mi><mo>˜</mo></mover><mspace width="0.14em"/><mover accent="true"><mi>𝐋</mi><mo>^</mo></mover><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.14em"/><mi>Ψ</mi><mspace width="0.14em"/><msub><mi>Ω</mi><mtext>vac</mtext></msub><mo>⟩</mo></mrow>
+          <mn>0</mn>
+        </msub>
+        <mo>=</mo>
+        <msub><mrow><mo>⟨</mo><msub><mi>𝐋</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>⟩</mo></mrow><mn>0</mn></msub>
+        <mo>,</mo><mspace width="1.1em"/>
+        <msub><mi>L</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub>
+        <msub><mi>ℒ</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.12em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>In code (<code>src/qtaim_ga44_plugin.c</code>), we never materialize a <math><msup><mn>2</mn><mrow><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub></mrow></msup></math>-dimensional Fock array: external quantum-chemistry engines (<code>DIRAC</code>, <code>Dalton</code>, <code>OpenMolcas</code>, <code>PySCF</code>, <code>CP2K</code>, or user <code>dlopen</code> shared libraries implementing <code>qtaim_sector_plugin</code>) contract the <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> expectation into compact natural orbitals, correlated 2-RDM cumulant modes, and spinor currents that act directly inside the fixed 256-double <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> fiber.</p>
+
+  <figure class="diagram-box" aria-label="Grade and generator architecture of the multivector chemical Lagrangian in G_{4,4,0}">
+    <svg viewBox="0 0 880 330" role="img" aria-labelledby="ga44-lag-title ga44-lag-desc" style="width:100%;height:auto;display:block;">
+      <title id="ga44-lag-title">Grade spectrum and G_{4,4,0}^+ bivector variations of the multivector chemical Lagrangian</title>
+      <desc id="ga44-lag-desc">Diagram showing the multivector chemical Lagrangian L_chem(x) in G_{4+M_F,4+M_F,0|M_B,M_B} projecting via Wick vacuum Grade 0 into G_{4,4,0}, splitting into Grade 0 action, Grade 1 Maxwell/Ehrenfest boundary traction, Grade 2 Witt bivector stress/virial/Hessian, and Grade 4 Pontryagin density.</desc>
+      <rect x="8" y="8" width="864" height="314" rx="12" fill="#f8f7fc" stroke="#d5d1e3" stroke-width="1.2"/>
+      <rect x="28" y="28" width="824" height="58" rx="9" fill="#efeaf9" stroke="#6a3fb0" stroke-width="1.6"/>
+      <text x="440" y="53" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#23193d">Many-Body Fock–Maxwell Complex  L_chem(x)  in  G_{4+M_F, 4+M_F, 0 | M_B, M_B}</text>
+      <text x="440" y="74" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" fill="#4a3d6b">Grade-0 Vacuum Contraction  &lt; ~Psi L_hat(x) Psi Omega_vac &gt;_0   (qtaim_sector_plugin -&gt; G_{4,4,0}, dim = 256)</text>
+
+      <line x1="130" y1="86" x2="130" y2="122" stroke="#6a3fb0" stroke-width="1.8"/>
+      <line x1="336" y1="86" x2="336" y2="122" stroke="#2459a6" stroke-width="1.8"/>
+      <line x1="544" y1="86" x2="544" y2="122" stroke="#1f7a4d" stroke-width="1.8"/>
+      <line x1="750" y1="86" x2="750" y2="122" stroke="#b23a2c" stroke-width="1.8"/>
+
+      <rect x="28" y="122" width="194" height="104" rx="8" fill="#ffffff" stroke="#6a3fb0" stroke-width="1.5"/>
+      <text x="125" y="145" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#6a3fb0">Grade 0 · Action Density</text>
+      <text x="125" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#2c2a35">&lt;F^2&gt;_0 / (8 pi)</text>
+      <text x="125" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">Gordon / MTH kinetic +</text>
+      <text x="125" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">punctured-Maxwell 3D IQA</text>
+
+      <rect x="238" y="122" width="196" height="104" rx="8" fill="#ffffff" stroke="#2459a6" stroke-width="1.5"/>
+      <text x="336" y="145" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#2459a6">Grade 1 · Boundary Flux</text>
+      <text x="336" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#2c2a35">-(1 / 8 pi) F n F,  grad rho</text>
+      <text x="336" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">Zero-flux wall, Ehrenfest</text>
+      <text x="336" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">force, &amp; D_A = d_raw + Q e_o</text>
+
+      <rect x="450" y="122" width="194" height="104" rx="8" fill="#ffffff" stroke="#1f7a4d" stroke-width="1.5"/>
+      <text x="547" y="145" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1f7a4d">Grade 2 · Witt Generators</text>
+      <text x="547" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#2c2a35">B_M = 1/2 M_ij (w_i ^ w^j)</text>
+      <text x="547" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">Regional virial, Bader</text>
+      <text x="547" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">stress sigma_ij, &amp; Hessian</text>
+
+      <rect x="660" y="122" width="192" height="104" rx="8" fill="#ffffff" stroke="#b23a2c" stroke-width="1.5"/>
+      <text x="756" y="145" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b23a2c">Grade 4 · Pseudoscalar</text>
+      <text x="756" y="166" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="#2c2a35">&lt;F^2&gt;_4 / (8 pi),  I_4 beta</text>
+      <text x="756" y="185" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">Chiral E . B density &amp;</text>
+      <text x="756" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.5" fill="#4f4c5c">Yvon–Takabayasi Klein angle</text>
+
+      <rect x="28" y="246" width="824" height="58" rx="9" fill="#fdf6ec" stroke="#d08a2e" stroke-width="1.5"/>
+      <text x="440" y="270" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#7a4c10">Schwinger–Bader Open-Atom Closure via One Geometric Calculus Identity</text>
+      <text x="440" y="291" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.8" fill="#5c3b10">int_{Omega_A \ B_eps} d^3x (grad M)  =  oint_{d Omega_A} d^2x (n M) - oint_{d B_eps} d^2x (n M)   =&gt;   Delta G_AIM(d Omega_A) = 0</text>
+    </svg>
+    <figcaption>Figure 1. Grade decomposition and generator variations of <math><mrow><msub><mi>𝐋</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></math>. Quantities that require separate scalar, polar-vector, axial-vector, <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math>-matrix, and determinant formalisms in Gibbs notation arise as grades and <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> bivector derivatives of one algebraic object.</figcaption>
+  </figure>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. The Faraday multivector square: Maxwell action (Grade 0), optical Pontryagin invariant (Grade 4), and 3D IQA traction (Grade 1)</h2>
+  <p>Consider first the electromagnetic field sector inside <math><mrow><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math>. In Gaussian field units (<math><mrow><mi>𝐁</mi><mo>≡</mo><mi>c</mi><msub><mi>𝐁</mi><mtext>au</mtext></msub></mrow></math>, corresponding to <code>c_au = 1.0</code> in <code>qtaim_maxwell_faraday_stress44</code>), the electric and magnetic fields combine into a single even spacetime bivector <math><mrow><mi>F</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></msubsup><msub><mi>E</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>γ</mi><mi>k</mi></msub><msub><mi>γ</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></msubsup><msub><mi>B</mi><mi>k</mi></msub><mo stretchy="false">(</mo><msub><mi>γ</mi><mi>k</mi></msub><msub><mi>γ</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></math>, where <math><mrow><msub><mi>I</mi><mn>4</mn></msub><mo>=</mo><msub><mi>γ</mi><mn>0</mn></msub><msub><mi>γ</mi><mn>1</mn></msub><msub><mi>γ</mi><mn>2</mn></msub><msub><mi>γ</mi><mn>3</mn></msub></mrow></math> (<math><mrow><msubsup><mi>I</mi><mn>4</mn><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>). Forming the geometric square <math><msup><mi>F</mi><mn>2</mn></msup></math> requires neither metric index raising nor Levi-Civita tensors, and splits into Grade 0 plus Grade 4:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Faraday bivector square (Grades 0 &amp; 4) and coordinate-free Maxwell boundary traction (Grade 1)</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mi>F</mi><mn>2</mn></msup>
+        <mo>=</mo>
+        <munder>
+          <munder><mfrac><mrow><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup></mrow><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><mo stretchy="true">&#x23DF;</mo></munder>
+          <mrow><mtext>Grade 0: </mtext><msub><mi>ℒ</mi><mtext>EM</mtext></msub></mrow>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac><msub><mi>I</mi><mn>4</mn></msub><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>Grade 4: chiral Pontryagin density</mtext>
+        </munder>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mi>𝐓</mi><mtext>Max</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><mi>F</mi><mspace width="0.12em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>F</mi>
+        <mo>,</mo><mspace width="1.1em"/>
+        <msub><mi>u</mi><mtext>EM</mtext></msub>
+        <mo>=</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msub><mrow><mo>⟨</mo><msub><mi>γ</mi><mn>0</mn></msub><mi>F</mi><msub><mi>γ</mi><mn>0</mn></msub><mi>F</mi><mo>⟩</mo></mrow><mn>0</mn></msub>
+        <mo>=</mo>
+        <mfrac><mrow><msup><mi>𝐄</mi><mn>2</mn></msup><mo>+</mo><msup><mi>𝐁</mi><mn>2</mn></msup></mrow><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Three immediate structural consequences follow:</p>
+  <ol class="math-steps">
+    <li><b>Punctured-Maxwell 3D IQA from Grade 0:</b> As shown in <a href="../qa-where-is-potential/">Where do Coulomb attraction and repulsion live inside <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>?</a> and <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>, varying <math><mrow><msub><mrow><mo>⟨</mo><msup><mi>F</mi><mn>2</mn></msup><mo>⟩</mo></mrow><mn>0</mn></msub><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>ρ</mi><mtext>tot</mtext></msub><mi>φ</mi></mrow></math> with respect to <math><mrow><mi>φ</mi><mo>=</mo><msup><mi>A</mi><mn>0</mn></msup></mrow></math> on <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, subtracting infinite nuclear self-energies, and inserting the correlated 2-RDM cumulant fields <math><msub><mi>𝐄</mi><mi>ν</mi></msub></math> yields the local three-dimensional <a href="../iqa-model/">IQA</a> energy <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> without six-dimensional <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> singular quadratures.</li>
+    <li><b>Optical activity &amp; parity-odd response from Grade 4:</b> The pseudoscalar component <math><mrow><msub><mrow><mo>⟨</mo><msup><mi>F</mi><mn>2</mn></msup><mo>⟩</mo></mrow><mn>4</mn></msub><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>I</mi><mn>4</mn></msub><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>𝐁</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math> emerges from the exact same square <math><msup><mi>F</mi><mn>2</mn></msup></math>, partitioning chiral optical rotation and magnetoelectric response across zero-flux basins with zero auxiliary axial-vector conventions.</li>
+    <li><b>Interatomic surface traction from Grade 1:</b> Sandwiching the outward basin normal <math><msub><mi>𝐧</mi><mi>A</mi></msub></math> inside <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mi>F</mi><msub><mi>𝐧</mi><mi>A</mi></msub><mi>F</mi></mrow></math> (<code>qtaim_maxwell_faraday_stress44</code>) yields the spacetime stress-energy 4-vector across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>—whose spatial projection <math><mrow><msub><mi>P</mi><msup><mi>ℝ</mi><mn>3</mn></msup></msub><mo stretchy="false">[</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mi>F</mi><msub><mi>𝐧</mi><mi>A</mi></msub><mi>F</mi><mo stretchy="false">]</mo></mrow></math> reproduces the classical symmetric <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Maxwell traction <math><mrow><mo stretchy="false">[</mo><msub><mi>E</mi><mi>i</mi></msub><msub><mi>E</mi><mi>j</mi></msub><mo>+</mo><msub><mi>B</mi><mi>i</mi></msub><msub><mi>B</mi><mi>j</mi></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>+</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math> to <math><mrow><mn>3.47</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>18</mn></mrow></msup><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> while its <math><msub><mi>γ</mi><mn>0</mn></msub></math> slot carries the Poynting energy flux.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Resolving the vanishing first-order Dirac Lagrangian paradox across relativistic Klein horizons</h2>
+  <p>As analyzed in <a href="../commentary-cioslowski-dirac/">The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions</a>, the naive first-order four-component Dirac matter density <math><mrow><msubsup><mi>ℒ</mi><mi>D</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>Re</mtext><mspace width="0.1em"/><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mo stretchy="false">(</mo><mi>i</mi><mi>c</mi><msup><mi>γ</mi><mi>μ</mi></msup><msub><mi>D</mi><mi>μ</mi></msub><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mi>ψ</mi></mrow></math> vanishes identically pointwise (<math><mrow><msubsup><mi>ℒ</mi><mi>D</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≡</mo><mn>0</mn></mrow></math>) on every stationary Dirac eigenstate (Cioslowski and Karwowski 2001). Worse, near high-<math><mi>Z</mi></math> nuclei where <math><mrow><mi>Z</mi><mi>α</mi><mo>→</mo><mn>1</mn></mrow></math>, the Lorentz scalar <math><mrow><mi>σ</mi><mo>=</mo><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> can pass through zero along a relativistic <i>Klein horizon</i> where the Yvon–Takabayasi chiral angle reaches <math><mrow><mi>β</mi><mo>=</mo><mo>±</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math> (Takabayasi 1957; Hestenes 1966).</p>
+
+  <p>Inside <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math>, both difficulties disappear cleanly when the spinor is written in the real even subalgebra <math><mrow><mi>ψ</mi><mo>∈</mo><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> under its <b>Madelung–Takabayasi–Hestenes (MTH) polar factorization</b> (<code>qtaim_dirac_polar_mth</code>) paired with the second-order Gordon–Pauli–Dirac quadratic Lagrangian:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">MTH polar spinor factorization, strictly positive osmotic density, &amp; telescopic c → ∞ Bader limit</span>
+    <math display="block">
+      <mrow>
+        <mi>ψ</mi><mo>=</mo><msubsup><mi>ρ</mi><mn>0</mn><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msubsup><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi><mo>/</mo><mn>2</mn></mrow></msup><mi>R</mi>
+        <mo>,</mo><mspace width="1.0em"/>
+        <mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>=</mo><mi>σ</mi><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><mi>ω</mi><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi></mrow></msup>
+        <mo>,</mo><mspace width="1.0em"/>
+        <mi>R</mi><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo>=</mo><mn>1</mn>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mi>Γ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+        <mo>≡</mo>
+        <msup><mi>J</mi><mn>0</mn></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub><mrow><mo>⟨</mo><msub><mi>γ</mi><mn>0</mn></msub><mspace width="0.1em"/><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>⟩</mo></mrow><mn>0</mn></msub>
+        <mo>=</mo>
+        <msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup>
+        <mo>&gt;</mo><mn>0</mn>
+        <mo>,</mo><mspace width="1.0em"/>
+        <munder><mo>lim</mo><mrow><mi>c</mi><mo>→</mo><mi>∞</mi></mrow></munder><msubsup><mi>ℒ</mi><mtext>matter</mtext><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub><mi>ℒ</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Even at an exact Klein horizon where <math><mrow><mi>β</mi><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math> and <math><mrow><mi>σ</mi><mo>=</mo><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi><mo>=</mo><mn>0</mn></mrow></math>, the pseudoscalar invariant <math><mrow><mi>ω</mi><mo>=</mo><mo>−</mo><msub><mrow><mo>⟨</mo><mo stretchy="false">(</mo><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo stretchy="false">)</mo><msub><mi>I</mi><mn>4</mn></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub></mrow></math> and the timelike probability density <math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msup><mi>J</mi><mn>0</mn></msup><mo>≥</mo><msub><mi>ρ</mi><mn>0</mn></msub><mo>&gt;</mo><mn>0</mn></mrow></math> remain strictly positive, so the relativistic osmotic zero-flux surface <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>∇</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow></math> never degenerates. Under <code>QTAIM_HORIZON_AUTO</code>, the boundary horizon width <math><msub><mi>λ</mi><mi>C</mi></msub></math> telescopes automatically: on clamped-nucleus <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> wavefunctions <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>0</mn></mrow></math> reproduces sharp Heaviside Bader basins to machine precision, whereas on relativistic or non-Born–Oppenheimer <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> plugins <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math> activates the Furry–Foldy–Wouthuysen positive-operator-valued measure (<code>POVM</code>) skin alongside the Compton-regulated electrostatic kernel <math><mrow><msub><mi>φ</mi><msub><mi>λ</mi><mi>C</mi></msub></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>erf</mtext><mo stretchy="false">(</mo><mi>r</mi><mo>/</mo><mo stretchy="false">(</mo><msqrt><mn>2</mn></msqrt><msub><mi>λ</mi><mi>C</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mi>r</mi></mrow></math> (<code>qtaim_compton_erf_coulomb</code>), which stays finite (<math><mrow><msqrt><mrow><mn>2</mn><mo>/</mo><mi>π</mi></mrow></msqrt><mo>/</mo><msub><mi>λ</mi><mi>C</mi></msub><mo>≈</mo><mn>109.338908</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>) as <math><mrow><mi>r</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math> and agrees with <math><mrow><mn>1</mn><mo>/</mo><mi>r</mi></mrow></math> to 16 digits at valence distances (<math><mrow><mi>r</mi><mo>=</mo><mn>2.0</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>).</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. One action, five Bader theorems: <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> bivector variations and Schwinger's open-atom boundary identity</h2>
+  <p>Why embed QTAIM in eight-dimensional <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> rather than stopping at four-dimensional spacetime algebra <math><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math>? Because <math><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math> generates Lorentz rotations and boosts (<math><mrow><mtext>dim</mtext><mspace width="0.14em"/><msup><mi>Λ</mi><mn>2</mn></msup><mo>=</mo><mn>6</mn></mrow></math>), whereas Bader's regional theorems require <i>translations</i> of net-charged basins and distributed gauge origins (Keith and Bader 1993; Lasenby, Lasenby, and Doran 2000), <i>isotropic coordinate scaling</i> (the virial theorem), and <i>general <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> anisotropic shear deformations</i> (the quantum stress tensor <math><msub><mi>σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> and Hessian curvature <math><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math>). Pairing the three spatial minus generators <math><mrow><mo stretchy="false">(</mo><msub><mi>γ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>γ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>γ</mi><mn>3</mn></msub><mo stretchy="false">)</mo></mrow></math> with three orthogonal plus generators <math><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mo>+</mo></msub><mo>,</mo><msub><mi>u</mi><mo>+</mo></msub><mo>,</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math> inside <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> forms three spatial Witt pairs <math><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mo stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>+</mo><msub><mi>γ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>, <math><mrow><msup><mi>w</mi><mi>i</mi></msup><mo>=</mo><mo stretchy="false">(</mo><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>γ</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math> (<math><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>⋅</mo><msup><mi>w</mi><mi>j</mi></msup><mo>=</mo><msubsup><mi>δ</mi><mi>i</mi><mi>j</mi></msubsup></mrow></math>, with associative commutator <math><mrow><mo stretchy="false">[</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo stretchy="false">]</mo><mo>=</mo><mi>X</mi><mi>Y</mi><mo>−</mo><mi>Y</mi><mi>X</mi></mrow></math>) that realize <math><mrow><mi>𝔤𝔩</mi><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mi>ℝ</mi><mo stretchy="false">)</mo></mrow></math> natively inside Grade 2 of <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> (Doran, Hestenes, Sommen, and Van Acker 1993; Doran and Lasenby 2003, §11.3):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Exact Grade-2 Witt bivector isomorphism for 3×3 dyadics &amp; conformal origin-covariant charged dipoles</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>B</mi><mi>M</mi></msub>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac>
+        <munderover><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover>
+        <msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mspace width="0.1em"/><mo stretchy="false">(</mo><msub><mi>w</mi><mi>i</mi></msub><mo>∧</mo><msup><mi>w</mi><mi>j</mi></msup><mo stretchy="false">)</mo>
+        <mo>∈</mo><msubsup><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup>
+        <mo>,</mo><mspace width="0.9em"/>
+        <msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>w</mi><mi>i</mi></msup><mo>⋅</mo><mo stretchy="false">[</mo><msub><mi>B</mi><mi>M</mi></msub><mo>,</mo><msub><mi>w</mi><mi>j</mi></msub><mo stretchy="false">]</mo>
+        <mo>,</mo><mspace width="0.9em"/>
+        <mo stretchy="false">[</mo><msub><mi>B</mi><mi>A</mi></msub><mo>,</mo><msub><mi>B</mi><mi>B</mi></msub><mo stretchy="false">]</mo><mo>=</mo><msub><mi>B</mi><mrow><mo stretchy="false">[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo></mrow></msub>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mi>D</mi><mi>A</mi></msub>
+        <mo>=</mo>
+        <msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>+</mo>
+        <mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><msub><mi>e</mi><mi>o</mi></msub>
+        <mo>,</mo><mspace width="0.7em"/>
+        <msub><mi>T</mi><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub><mspace width="0.1em"/><msub><mi>D</mi><mi>A</mi></msub><mspace width="0.1em"/><msub><mover accent="true"><mi>T</mi><mo>˜</mo></mover><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub>
+        <mo>=</mo>
+        <mrow><mo>[</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo>]</mo></mrow>
+        <mo>+</mo>
+        <mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><msub><mi>e</mi><mi>o</mi></msub>
+        <mo>+</mo>
+        <mrow><mo>[</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>]</mo></mrow>
+        <msub><mi>e</mi><mi>∞</mi></msub>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Now apply Schwinger's Principle of Stationary Action (Schwinger 1951; Bader 1980; Bader 1990) to an open basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> punctured by an infinitesimal ball <math><mrow><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> around its nuclear attractor. In Geometric Calculus, Gauss's divergence theorem, Stokes's theorem, punctured-Green nuclear residue extraction, and Reynolds's moving-surface transport law collapse into a <i>single</i> multivector boundary theorem for any <math><mrow><mi>M</mi><mo>∈</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Fundamental Theorem of Geometric Calculus on a punctured atomic basin &amp; Schwinger–Bader closure</span>
+    <math display="block">
+      <mrow>
+        <msub><mo>∫</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></msub>
+        <msup><mi>d</mi><mn>3</mn></msup><mi>x</mi><mspace width="0.16em"/><mo>∇</mo><mi>M</mi>
+        <mo>=</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+        <msup><mi>d</mi><mn>2</mn></msup><mi>x</mi><mspace width="0.16em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>M</mi>
+        <mo>−</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></msub>
+        <msup><mi>d</mi><mn>2</mn></msup><mi>x</mi><mspace width="0.16em"/><msub><mi>𝐧</mi><mi>ε</mi></msub><mspace width="0.1em"/><mi>M</mi>
+        <mo>,</mo><mspace width="1.0em"/>
+        <mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msub><mi>G</mi><mtext>bulk</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>⊞</mo>
+        <mi>Δ</mi><msub><mi>G</mi><mtext>AIM</mtext></msub><mo stretchy="false">(</mo><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Requiring the boundary defect <math><mrow><mi>Δ</mi><msub><mi>G</mi><mtext>AIM</mtext></msub><mo stretchy="false">(</mo><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> to vanish so that Schwinger's action variation closes on <math><msub><mi>Ω</mi><mi>A</mi></msub></math> selects <a href="../qa-zero-flux/">Bader's zero-flux interatomic surface</a> (<math><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>T</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>), and varying <math><mrow><msub><mi>L</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> along the five canonical bivector subalgebras of <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> generates every regional law of QTAIM from one functional:</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>The five canonical <math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> bivector variations of <math><mrow><msub><mi>L</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> and their isomorphic Gibbs/dyadic counterparts</caption>
+      <thead>
+        <tr>
+          <th><math><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> Bivector Generator</th>
+          <th>Subsystem Symmetry / Deformation</th>
+          <th>Resulting Regional QTAIM Theorem</th>
+          <th>Isomorphic Gibbs / Dyadic Expression</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Internal phase plane <math><mrow><msub><mi>u</mi><mo>+</mo></msub><mo>∧</mo><msub><mi>u</mi><mo>−</mo></msub></mrow></math></td>
+          <td><math><mrow><mi>U</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> phase rotor <math><msup><mi>e</mi><mrow><mo stretchy="false">(</mo><msub><mi>u</mi><mo>+</mo></msub><mo>∧</mo><msub><mi>u</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mi>δ</mi><mi>χ</mi></mrow></msup></math></td>
+          <td>Regional continuity &amp; Reynolds moving-wall charge conservation</td>
+          <td><math><mrow><mover accent="true"><mi>N</mi><mo>˙</mo></mover><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo stretchy="false">(</mo><mi>𝐉</mi><mo>−</mo><mi>ρ</mi><msub><mi>𝐯</mi><mi>S</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Conformal translation <math><mrow><mi>𝐚</mi><mo>∧</mo><msub><mi>e</mi><mi>∞</mi></msub><mo>∈</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math></td>
+          <td>Rigid shift <math><mrow><mi>𝐫</mi><mo>↦</mo><mi>𝐫</mi><mo>+</mo><mi>𝐚</mi></mrow></math> via <math><mrow><msub><mi>T</mi><mi>𝐚</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>𝐚</mi><mo>∧</mo><msub><mi>e</mi><mi>∞</mi></msub></mrow></math></td>
+          <td>Ehrenfest atomic force balance &amp; origin-covariant ion dipole <math><msub><mi>D</mi><mi>A</mi></msub></math></td>
+          <td><math><mrow><mi>𝐅</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>𝛔</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Spatial rotation <math><mrow><msub><mi>γ</mi><mi>i</mi></msub><mo>∧</mo><msub><mi>γ</mi><mi>j</mi></msub><mo>∈</mo><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math></td>
+          <td><math><mrow><mtext>Spin</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> basin rotation</td>
+          <td>Atomic torque &amp; orbital-plus-spin angular-momentum balance</td>
+          <td><math><mrow><mi>𝛕</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>×</mo><mi>𝛔</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Isotropic Witt trace <math><mrow><msub><mi>B</mi><mi>I</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></msubsup><msub><mi>w</mi><mi>i</mi></msub><mo>∧</mo><msup><mi>w</mi><mi>i</mi></msup></mrow></math></td>
+          <td>Uniform dilation <math><mrow><mi>𝐫</mi><mo>↦</mo><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ϵ</mi><mo stretchy="false">)</mo><mi>𝐫</mi></mrow></math></td>
+          <td><a href="../qa-virial/">Bader and Beddall's regional virial theorem</a></td>
+          <td><math><mrow><mn>2</mn><mi>T</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>𝒱</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></td>
+        </tr>
+        <tr>
+          <td>General Witt bivector <math><mrow><msub><mi>B</mi><mi>M</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>j</mi></mrow></msub><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>w</mi><mi>i</mi></msub><mo>∧</mo><msup><mi>w</mi><mi>j</mi></msup><mo stretchy="false">)</mo></mrow></math></td>
+          <td>Anisotropic <math><mrow><mi>𝔤𝔩</mi><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mi>ℝ</mi><mo stretchy="false">)</mo></mrow></math> shear &amp; wall strain</td>
+          <td>Bader's quantum stress tensor &amp; Hessian catastrophe algebra</td>
+          <td><math><mrow><msub><mi>σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.5em"/><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∂</mo><mi>i</mi></msub><msub><mo>∂</mo><mi>j</mi></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec5">
+  <h2>5. Triple-stack numerical verification across ISO C17 and Wolfram Language 15</h2>
+  <p>Every algebraic bridge above is implemented in portable ISO C17 (<code>src/qtaim_ga44_plugin.c</code>, exposed in <code>include/QTAIM.h</code> and the single-file amalgamation <code>QTAIM.c</code>) and mirrored in Stack 2 (<code>wolfram/QTAIM.wl</code>) and Stack 3 (<code>wolfram/QTAIMC.wl</code> via <code>ForeignFunctionLoad</code>). The table below records live verification outputs from <code>libqtaim</code> (<code>v1.3.0</code>) on concrete non-collinear fields, non-commuting asymmetric <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> strain tensors, net-charged <math><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup></math> half-anion basins (<math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>B</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>), four-component Dirac spinors across the <math><mrow><mi>β</mi><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math> Klein horizon, Compton <code>Erf</code>-Coulomb regularization, and runtime <code>dlopen</code> sector plugins:</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Live <code>libqtaim</code> (<code>v1.3.0</code>) and Wolfram Language 15 verification of <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> Lagrangian, Witt bivector, MTH spinor, and sector-plugin identities</caption>
+      <thead>
+        <tr>
+          <th>Identity / Subsystem Test</th>
+          <th>Concrete Nonzero Input</th>
+          <th class="num"><math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> Output</th>
+          <th class="num">Gibbs / Exact Reference</th>
+          <th class="num">Max Residual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Faraday scalar <math><mrow><msub><mrow><mo>⟨</mo><msup><mi>F</mi><mn>2</mn></msup><mo>⟩</mo></mrow><mn>0</mn></msub><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ℒ</mi><mtext>EM</mtext></msub></mrow></math></td>
+          <td><math><mrow><mi>𝐄</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.42</mn><mo>,</mo><mo>−</mo><mn>0.31</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>𝐁</mi><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.18</mn><mo>,</mo><mn>0.27</mn><mo>,</mo><mn>0.39</mn><mo stretchy="false">)</mo></mrow></math> (<code>c_au = 1</code>)</td>
+          <td class="num">0.012636902481</td>
+          <td class="num">0.012636902481</td>
+          <td class="num">1.74×10<sup>−18</sup></td>
+        </tr>
+        <tr>
+          <td>Faraday traction <math><mrow><msub><mi>P</mi><msup><mi>ℝ</mi><mn>3</mn></msup></msub><mo stretchy="false">[</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mi>F</mi><msub><mi>γ</mi><mi>j</mi></msub><mi>F</mi><mo stretchy="false">]</mo></mrow></math> vs <math><msub><mi>𝐓</mi><mtext>Max</mtext></msub></math></td>
+          <td>Same non-collinear <math><mrow><mo stretchy="false">(</mo><mi>𝐄</mi><mo>,</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><msub><mi>u</mi><mtext>EM</mtext></msub><mo>=</mo><mn>0.033120143657</mn></mrow></math></td>
+          <td class="num"><math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> traction</td>
+          <td class="num"><math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic</td>
+          <td class="num">3.47×10<sup>−18</sup></td>
+        </tr>
+        <tr>
+          <td>Witt bivector round-trip &amp; dilation trace</td>
+          <td>Asymmetric <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> strain <math><mi>A</mi></math> (<math><mrow><mtext>Tr</mtext><mspace width="0.1em"/><mi>A</mi><mo>=</mo><mn>1.0</mn></mrow></math>)</td>
+          <td class="num">1.000000000000</td>
+          <td class="num">1.000000000000</td>
+          <td class="num">4.44×10<sup>−16</sup></td>
+        </tr>
+        <tr>
+          <td>Witt Lie bracket <math><mrow><mo stretchy="false">[</mo><msub><mi>B</mi><mi>A</mi></msub><mo>,</mo><msub><mi>B</mi><mi>B</mi></msub><mo stretchy="false">]</mo><mo>=</mo><msub><mi>B</mi><mrow><mo stretchy="false">[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo></mrow></msub></mrow></math></td>
+          <td>Non-commuting <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> shears <math><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow></math> (<math><mrow><mtext>Tr</mtext><mo stretchy="false">[</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow></math>)</td>
+          <td class="num"><math><mrow><mo>−</mo><mn>4.16</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></td>
+          <td class="num">0.000000000000</td>
+          <td class="num">4.44×10<sup>−16</sup></td>
+        </tr>
+        <tr>
+          <td>Conformal dipole shift on <math><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup></math> (<math><mrow><mi>Q</mi><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>)</td>
+          <td><math><mrow><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>−</mo><mn>0.7675</mn><mo stretchy="false">)</mo></mrow></math>, <math><mrow><msub><mi>𝐘</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo>,</mo><mo>−</mo><mn>0.40</mn><mo>,</mo><mn>1.535</mn><mo stretchy="false">)</mo></mrow></math></td>
+          <td class="num">(0.125, −0.200, 0.000)</td>
+          <td class="num">(0.125, −0.200, 0.000)</td>
+          <td class="num">3.12×10<sup>−17</sup></td>
+        </tr>
+        <tr>
+          <td>MTH polar spinor at Klein horizon (<math><mrow><mi>β</mi><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math>)</td>
+          <td><math><mrow><mi>ψ</mi><mo>=</mo><mn>1.25</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>π</mi><mo>/</mo><mn>4</mn></mrow></msup></mrow></math> (<math><mrow><mi>σ</mi><mo>=</mo><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi><mo>=</mo><mn>0</mn></mrow></math>, <math><mrow><mi>ω</mi><mo>=</mo><mn>1.5625</mn></mrow></math>)</td>
+          <td class="num"><math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><mn>1.562500</mn></mrow></math></td>
+          <td class="num"><math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><mn>1.562500</mn><mo>&gt;</mo><mn>0</mn></mrow></math></td>
+          <td class="num">0.00×10<sup>0</sup></td>
+        </tr>
+        <tr>
+          <td>Compton <code>Erf</code>-Coulomb (<math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math>, <math><mrow><mi>r</mi><mo>=</mo><mn>2.0</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>)</td>
+          <td><math><mrow><msub><mi>φ</mi><msub><mi>λ</mi><mi>C</mi></msub></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>109.33890794</mn><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> at origin</td>
+          <td class="num"><math><mrow><mi>φ</mi><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo><mo>=</mo><mn>0.50000000</mn></mrow></math></td>
+          <td class="num"><math><mrow><mn>1</mn><mo>/</mo><mn>2</mn><mo>=</mo><mn>0.50000000</mn></mrow></math></td>
+          <td class="num">0.00×10<sup>0</sup></td>
+        </tr>
+        <tr>
+          <td>Runtime <code>dlopen</code> <code>qtaim_sector_plugin</code> parity</td>
+          <td><code>libqtaim_demo_plugin.so</code> (<math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>, <math><mrow><mi>α</mi><mo>=</mo><mn>0.65</mn></mrow></math>, <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, <code>14×24×28</code> grid)</td>
+          <td class="num">−0.48911904 Ha</td>
+          <td class="num">−0.48911904 Ha</td>
+          <td class="num">0.00×10<sup>0</sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), DOI bibliographic record (<code>[record]</code>), or secondary monograph/chapter citation (<code>[secondhand]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>J. Schwinger, "The Theory of Quantized Fields. I," <i>Phys. Rev.</i> <b>82</b>, 914–927 (1951) <span class="tag">[record]</span>; T. Takabayasi, "Relativistic Hydrodynamics of the Dirac Matter. Part I. General Theory," <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span class="tag">[record]</span>; D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span class="tag">[read]</span>.</li>
+    <li>R. F. W. Bader and P. M. Beddall, "Virial Field Relationship for Molecular Charge Distributions and the Spatial Partitioning of Molecular Properties," <i>J. Chem. Phys.</i> <b>56</b>, 3320–3329 (1972) <span class="tag">[read]</span>; R. F. W. Bader, "Quantum Topology of Molecular Charge Distributions. III. The Mechanics of an Atom in a Molecule," <i>J. Chem. Phys.</i> <b>73</b>, 2871–2883 (1980) <span class="tag">[read]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span class="tag">[read]</span>.</li>
+    <li>T. A. Keith and R. F. W. Bader, "Calculation of magnetic response properties using a continuous set of gauge transformations," <i>Chem. Phys. Lett.</i> <b>210</b>, 223–231 (1993) <span class="tag">[abstract]</span>.</li>
+    <li>C. Doran, D. Hestenes, F. Sommen, and N. Van Acker, "Lie groups as spin groups," <i>J. Math. Phys.</i> <b>34</b>, 3642–3669 (1993) <span class="tag">[record]</span>; C. J. L. Doran, A. N. Lasenby, and S. F. Gull, "States and Operators in the Spacetime Algebra," <i>Found. Phys.</i> <b>23</b>, 1239–1264 (1993) <span class="tag">[record]</span>.</li>
+    <li>J. Lasenby, A. N. Lasenby, and C. J. L. Doran, "A unified mathematical language for physics and engineering in the 21st century," <i>Phil. Trans. R. Soc. Lond. A</i> <b>358</b>, 21–39 (2000) <span class="tag">[record]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003), §11.3 <span class="tag">[read]</span>.</li>
+    <li>J. Cioslowski and J. Karwowski, "Quantum-Mechanical Theory of Atoms in Molecules: A Relativistic Formulation," in <i>Fundamentals of Molecular Similarity</i>, edited by R. Carbó-Dorca, X. Gironés, and P. G. Mezey (Kluwer Academic / Plenum, New York, 2001), pp. 101–112 <span class="tag">[secondhand]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../conventions/">← Authoritative Conventions</a> · <a href="../research-jensen-gto-vs-eto/">Next: Jensen Tight-Nucleus GTO vs ETO →</a></span>
+</footer>
+</main>
+</body>
+</html>

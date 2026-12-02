@@ -1,0 +1,521 @@
+(* ::Package:: *)
+(*
+ * QTAIMC.wl — Stack 3: Wolfram Language 15 ForeignFunctionLoad C17 Bridge
+ *
+ * Calls the compiled ISO C17 library libqtaim.{so,dylib,dll} directly through
+ * the public include/QTAIM.h ABI using fixed-width CInt32 / CInt64 / CDouble
+ * FFI descriptors (cross-platform across Windows x64, Linux, macOS, and BSD).
+ * Zero Wolfram SDK headers exist inside QTAIM.c.
+ *
+ * SPDX-License-Identifier: MIT
+ *)
+
+BeginPackage["QTAIMC`"];
+
+qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public QTAIM.h C17 functions via ForeignFunctionLoad.";
+qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
+qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
+qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
+qtaimCKeithTypeToLXYZ::usage = "qtaimCKeithTypeToLXYZ[ptype] calls qtaim_keith_type_to_lxyz in libqtaim.";
+qtaimCLXYZToKeithType::usage = "qtaimCLXYZToKeithType[{lx, ly, lz}] calls qtaim_lxyz_to_keith_type in libqtaim.";
+qtaimCBoysBatch::usage = "qtaimCBoysBatch[mMax, tList] calls qtaim_boys_batch in libqtaim.";
+qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-Davidson S, T, and V_nuc matrices via libqtaim.";
+qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
+qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
+qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
+qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
+qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
+qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology, and Symmetry == C1 cell populations.";
+qtaimCDyadicWittRoundTrip::usage = "qtaimCDyadicWittRoundTrip[mat3x3] embeds a 3x3 dyadic into G_{4,4,0} Witt bivectors and recovers it via libqtaim.";
+qtaimCMaxwellFaradayStress44::usage = "qtaimCMaxwellFaradayStress44[eVec3, bVec3, cAU] calls qtaim_maxwell_faraday_stress44 in libqtaim.";
+qtaimCCovariantDipole44::usage = "qtaimCCovariantDipole44[dRaw3, qNet, shiftY3] calls qtaim_covariant_dipole44 in libqtaim.";
+qtaimCDiracPolarMTH::usage = "qtaimCDiracPolarMTH[spinorEven8] calls qtaim_dirac_polar_mth in libqtaim.";
+qtaimCComptonErfCoulomb::usage = "qtaimCComptonErfCoulomb[r, lambdaC] calls qtaim_compton_erf_coulomb in libqtaim.";
+
+Begin["`Private`"];
+
+If[!AssociationQ[$ffi], $ffi = <||>];
+If[!AssociationQ[$ffiSigs], $ffiSigs = <||>];
+
+ptrDoubleType = "RawPointer"::["CDouble"];
+ptrInt32Type  = "RawPointer"::["CInt"];
+
+$ffiSigs = <|
+  "verMaj"        -> {"qtaim_version_major", {} -> "CInt"},
+  "verMin"        -> {"qtaim_version_minor", {} -> "CInt"},
+  "verPat"        -> {"qtaim_version_patch", {} -> "CInt"},
+  "linalgTier"    -> {"qtaim_linalg_tier", {} -> "CInt"},
+  "ncomp"         -> {"qtaim_shell_ncomp", {"CInt", "CInt"} -> "CInt"},
+  "keithToL"      -> {"qtaim_keith_type_to_lxyz", {"CInt", ptrInt32Type} -> "CInt"},
+  "lToKeith"      -> {"qtaim_lxyz_to_keith_type", {"CInt", "CInt", "CInt"} -> "CInt"},
+  "ctxCreate"     -> {"qtaim_ctx_create", {"CInt", "CInt"} -> "OpaqueRawPointer"},
+  "ctxDestroy"    -> {"qtaim_ctx_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnCreate"     -> {"qtaim_wfn_create_gto", {
+      "CInt", ptrDoubleType, ptrDoubleType,
+      "CInt", ptrInt32Type, ptrInt32Type, ptrInt32Type,
+      ptrDoubleType, ptrDoubleType,
+      "CInt", "CInt",
+      "CInt", ptrDoubleType, ptrDoubleType} -> "OpaqueRawPointer"},
+  "wfnSetCumulant" -> {"qtaim_wfn_set_cumulant_modes", {"OpaqueRawPointer", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnNAO"         -> {"qtaim_wfn_nao", {"OpaqueRawPointer"} -> "CInt"},
+  "wfnDestroy"     -> {"qtaim_wfn_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "evalDensityBatch" -> {"qtaim_eval_density_batch", {
+      "OpaqueRawPointer", "OpaqueRawPointer",
+      "Integer64", ptrDoubleType, "CInt", "CInt",
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "certifyCPFlat" -> {"qtaim_certify_cp_flat", {"OpaqueRawPointer", ptrDoubleType, "CDouble", ptrDoubleType} -> "CInt"},
+  "sylvester4D"   -> {"qtaim_spacetime_sylvester_4d", {ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
+  "evalMaxwellBatch" -> {"qtaim_eval_maxwell_fields_batch", {
+      "OpaqueRawPointer", "OpaqueRawPointer",
+      "Integer64", ptrDoubleType, "CInt",
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer",
+      "CInt", "CInt", "CInt", "CInt",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "mdInt1e"       -> {"qtaim_md_int1e", {"OpaqueRawPointer", ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "crystBccLi"    -> {"qtaim_crystal_create_bcc_li", {"CDouble", "CInt"} -> "OpaqueRawPointer"},
+  "crystRockLiH"  -> {"qtaim_crystal_create_rocksalt_lih", {"CDouble", "CInt"} -> "OpaqueRawPointer"},
+  "crystDestroy"  -> {"qtaim_crystal_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "crystWSFlux"   -> {"qtaim_crystal_verify_ws_zero_flux", {"OpaqueRawPointer", "CInt", ptrDoubleType} -> "CInt"},
+  "crystTorus"    -> {"qtaim_crystal_torus_topology", {"OpaqueRawPointer", ptrInt32Type, ptrInt32Type} -> "CInt"},
+  "crystKInfo"    -> {"qtaim_crystal_kgrid_info", {"OpaqueRawPointer", ptrInt32Type, ptrInt32Type, ptrInt32Type, ptrDoubleType, ptrInt32Type} -> "CInt"},
+  "crystIntCell"  -> {"qtaim_crystal_integrate_cell_flat", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "dyadicToWitt"  -> {"qtaim_dyadic3x3_to_witt44", {ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wittToDyadic"  -> {"qtaim_witt44_to_dyadic3x3", {ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "faradayStress" -> {"qtaim_maxwell_faraday_stress44", {ptrDoubleType, ptrDoubleType, "CDouble", ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "covDipole44"   -> {"qtaim_covariant_dipole44", {ptrDoubleType, "CDouble", ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "diracPolar"    -> {"qtaim_dirac_polar_mth", {ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "comptonErf"    -> {"qtaim_compton_erf_coulomb", {"CDouble", "CDouble", ptrDoubleType, ptrDoubleType} -> "CInt"}
+|>;
+
+ffi[key_String] := Module[{spec},
+  If[!KeyExistsQ[$ffi, key],
+    spec = $ffiSigs[key];
+    $ffi[key] = ForeignFunctionLoad[$ffiLibPath, spec[[1]], spec[[2]]];
+  ];
+  $ffi[key]
+];
+
+qtaimCLoadLibrary[libPath_String] := Module[{},
+  If[!FileExistsQ[libPath],
+    Return[Failure["MissingSharedLibrary", <|"Path" -> libPath|>], Module]
+  ];
+  If[!StringQ[$ffiLibPath] || $ffiLibPath =!= libPath,
+    $ffi = <||>;
+    $ffiLibPath = libPath;
+  ];
+  <|"status" -> "loaded", "path" -> libPath, "version" -> qtaimCVersion[], "linalgTier" -> qtaimCLinalgTier[]|>
+];
+
+allocDouble[list_List] := RawMemoryExport[N[Flatten[list]], "CDouble"];
+allocInt32[list_List]  := RawMemoryExport[ Round[Flatten[list]], "CInt" ];
+allocZeroDouble[n_Integer] := RawMemoryExport[ConstantArray[0.0, Max[1, n]], "CDouble"];
+allocZeroInt32[n_Integer]  := RawMemoryExport[ConstantArray[0, Max[1, n]], "CInt"];
+
+qtaimCVersion[] := <|
+  "major" -> ffi["verMaj"][],
+  "minor" -> ffi["verMin"][],
+  "patch" -> ffi["verPat"][]
+|>;
+
+qtaimCLinalgTier[] := ffi["linalgTier"][];
+
+qtaimCShellNComp[l_Integer, cart_Integer] := ffi["ncomp"][l, cart];
+
+qtaimCKeithTypeToLXYZ[ptype_Integer] := Module[{pOut, rc},
+  pOut = allocZeroInt32[3];
+  rc = ffi["keithToL"][ptype, pOut];
+  If[rc != 0, Return[Failure["CKeithError", <|"Code" -> rc|>], Module]];
+  RawMemoryImport[pOut, {"List", 3}]
+];
+
+qtaimCLXYZToKeithType[{lx_Integer, ly_Integer, lz_Integer}] := ffi["lToKeith"][lx, ly, lz];
+
+qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
+  nPts = Length[tList];
+  pT = allocDouble[tList];
+  pOut = allocZeroDouble[nPts * (mMax + 1)];
+  rc = ffi["boysBatch"][mMax, nPts, pT, pOut];
+  flat = RawMemoryImport[pOut, {"List", nPts * (mMax + 1)}];
+  If[rc != 0, Return[Failure["CBoysError", <|"Code" -> rc|>], Module]];
+  Partition[flat, mMax + 1]
+];
+
+(* Helper: build C qtaim_wfn* handle from the exact same Association spec used by QTAIM`qtaimCreateGTOWfn *)
+withCWfn[spec_Association, bodyFn_] := Module[
+  {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, nAtoms, nShells,
+   shAtom0, shL, shNP, expsFlat, cfsFlat, pZ, pXYZ, pShA, pShL, pShN, pExp, pCf, pOcc, pC,
+   wfnPtr, modes, nModes, pLams, pMats, res},
+  atomicZ = N[spec["atomicZ"]];
+  atomXYZ = N[spec["atomXYZ"]];
+  shells = spec["shells"];
+  cart = Lookup[spec, "cart", 0];
+  coeffsNorm = Lookup[spec, "coeffsAreNorm", 1];
+  noOcc = N[spec["noOcc"]];
+  noC = N[spec["noC"]];
+  nAtoms = Length[atomicZ];
+  nShells = Length[shells];
+  shAtom0 = Map[Function[{s}, s["atom"] - 1], shells];
+  shL = Map[Function[{s}, s["l"]], shells];
+  shNP = Map[Function[{s}, Length[s["exponents"]]], shells];
+  expsFlat = Flatten[Map[Function[{s}, N[s["exponents"]]], shells]];
+  cfsFlat  = Flatten[Map[Function[{s}, N[s["coeffs"]]], shells]];
+
+  pZ   = allocDouble[atomicZ];
+  pXYZ = allocDouble[atomXYZ];
+  pShA = allocInt32[shAtom0];
+  pShL = allocInt32[shL];
+  pShN = allocInt32[shNP];
+  pExp = allocDouble[expsFlat];
+  pCf  = allocDouble[cfsFlat];
+  pOcc = allocDouble[noOcc];
+  pC   = allocDouble[noC];
+
+  wfnPtr = ffi["wfnCreate"][
+    nAtoms, pZ, pXYZ,
+    nShells, pShA, pShL, pShN, pExp, pCf,
+    cart, coeffsNorm,
+    Length[noOcc], pOcc, pC
+  ];
+
+  modes = Lookup[spec, "cumulantModes", Automatic];
+  If[ListQ[modes] && Length[modes] > 0,
+    nModes = Length[modes];
+    pLams = allocDouble[Map[Function[{m}, m["lambda"]], modes]];
+    pMats = allocDouble[Map[Function[{m}, m["aoMat"]], modes]];
+    ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]
+  ];
+
+  res = bodyFn[wfnPtr];
+  ffi["wfnDestroy"][wfnPtr];
+  res
+];
+
+qtaimCEvalDensityBatch[
+  spec_Association,
+  pts_List,
+  derivOrder_Integer: 0,
+  needKin_Integer: 0,
+  backend_Integer: 2,
+  nThreads_Integer: 2
+] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, nPts, pPts, pRho, pGrad, pHess, pLap, pG, pK, rc, rhoL, gradL, hessL, lapL, gL, kL},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      nPts = Length[pts];
+      pPts  = allocDouble[pts];
+      pRho  = allocZeroDouble[nPts];
+      pGrad = allocZeroDouble[3 * nPts];
+      pHess = allocZeroDouble[9 * nPts];
+      pLap  = allocZeroDouble[nPts];
+      pG    = allocZeroDouble[nPts];
+      pK    = allocZeroDouble[nPts];
+      rc = ffi["evalDensityBatch"][ctx, wfnPtr, nPts, pPts, derivOrder, needKin, pRho, pGrad, pHess, pLap, pG, pK];
+      rhoL  = RawMemoryImport[pRho,  {"List", nPts}];
+      gradL = Partition[RawMemoryImport[pGrad, {"List", 3 * nPts}], 3];
+      hessL = Map[Function[{m}, Partition[m, 3]], Partition[RawMemoryImport[pHess, {"List", 9 * nPts}], 9]];
+      lapL  = RawMemoryImport[pLap,  {"List", nPts}];
+      gL    = RawMemoryImport[pG,    {"List", nPts}];
+      kL    = RawMemoryImport[pK,    {"List", nPts}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CDensityError", <|"Code" -> rc|>], Module]];
+      Table[
+        <|
+          "rho"  -> rhoL[[i]],
+          "grad" -> gradL[[i]],
+          "hess" -> hessL[[i]],
+          "lap"  -> lapL[[i]],
+          "G"    -> gL[[i]],
+          "K"    -> kL[[i]],
+          "L"    -> kL[[i]] - gL[[i]]
+        |>,
+        {i, 1, nPts}
+      ]
+    ]
+  ]
+];
+
+qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{pSeed, pBuf, rc, b},
+      pSeed = allocDouble[seedXYZ];
+      pBuf  = allocZeroDouble[14];
+      rc = ffi["certifyCPFlat"][wfnPtr, pSeed, N[halfWidth], pBuf];
+      b = RawMemoryImport[pBuf, {"List", 14}];
+      If[rc != 0, Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
+      <|
+        "xyz"            -> b[[1 ;; 3]],
+        "rho"            -> b[[4]],
+        "gradNorm"       -> b[[5]],
+        "hessEig"        -> b[[6 ;; 8]],
+        "laplacian"      -> b[[9]],
+        "krawczykRadius" -> b[[10]],
+        "rank"           -> Round[b[[11]]],
+        "signature"      -> Round[b[[12]]],
+        "type"           -> Round[b[[13]]],
+        "certified"      -> Round[b[[14]]]
+      |>
+    ]
+  ]
+];
+
+qtaimCSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{pH, pOut, rc, out},
+  pH = allocDouble[hess4x4];
+  pOut = allocZeroInt32[2];
+  rc = ffi["sylvester4D"][pH, N[eigTol], pOut];
+  out = RawMemoryImport[pOut, {"List", 2}];
+  If[rc != 0, Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
+  <|"rank" -> out[[1]], "signature" -> out[[2]]|>
+];
+
+qtaimCEvalMaxwellFieldsBatch[
+  spec_Association,
+  pts_List,
+  puncturedAtomA_Integer: -1,
+  backend_Integer: 2,
+  nThreads_Integer: 2
+] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, nPts, pPts, pPT, pET, pPE, pEE, pU, rc, ptL, etL, peL, eeL, uL},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      nPts = Length[pts];
+      pPts = allocDouble[pts];
+      pPT  = allocZeroDouble[nPts];
+      pET  = allocZeroDouble[3 * nPts];
+      pPE  = allocZeroDouble[nPts];
+      pEE  = allocZeroDouble[3 * nPts];
+      pU   = allocZeroDouble[nPts];
+      rc = ffi["evalMaxwellBatch"][ctx, wfnPtr, nPts, pPts, puncturedAtomA, pPT, pET, pPE, pEE, pU];
+      ptL = RawMemoryImport[pPT, {"List", nPts}];
+      etL = Partition[RawMemoryImport[pET, {"List", 3 * nPts}], 3];
+      peL = RawMemoryImport[pPE, {"List", nPts}];
+      eeL = Partition[RawMemoryImport[pEE, {"List", 3 * nPts}], 3];
+      uL  = RawMemoryImport[pU,  {"List", nPts}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CMaxwellError", <|"Code" -> rc|>], Module]];
+      Table[
+        <|
+          "phiTot" -> ptL[[i]],
+          "ETot"   -> etL[[i]],
+          "phiE"   -> peL[[i]],
+          "EE"     -> eeL[[i]],
+          "uIQA"   -> uL[[i]]
+        |>,
+        {i, 1, nPts}
+      ]
+    ]
+  ]
+];
+
+qtaimCIntegrateBasins[
+  spec_Association,
+  nTheta_Integer: 14,
+  nPhi_Integer: 28,
+  nRad_Integer: 32,
+  computeIQA_Integer: 1,
+  backend_Integer: 2,
+  nThreads_Integer: 4
+] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      atomicZ = N[spec["atomicZ"]];
+      atomXYZ = N[spec["atomXYZ"]];
+      nAtoms = Length[atomicZ];
+      pAtoms = allocZeroDouble[14 * nAtoms];
+      pSum   = allocZeroDouble[4];
+      rc = ffi["integrateBasinsFlat"][ctx, wfnPtr, nTheta, nPhi, nRad, computeIQA, pAtoms, pSum];
+      rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
+      sum4 = RawMemoryImport[pSum, {"List", 4}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      atomsOut = Table[
+        <|
+          "atomIndex"     -> a - 1,
+          "nuclearCharge" -> atomicZ[[a]],
+          "center"        -> atomXYZ[[a]],
+          "N"             -> rows[[a, 1]],
+          "q"             -> rows[[a, 2]],
+          "dipole"        -> rows[[a, 3 ;; 5]],
+          "volume"        -> rows[[a, 6]],
+          "G"             -> rows[[a, 7]],
+          "K"             -> rows[[a, 8]],
+          "L"             -> rows[[a, 9]],
+          "EVirial"       -> rows[[a, 10]],
+          "VIQA"          -> rows[[a, 11]],
+          "EIQA"          -> rows[[a, 12]]
+        |>,
+        {a, 1, nAtoms}
+      ];
+      <|
+        "atoms"                     -> atomsOut,
+        "populationClosureResidual" -> sum4[[1]],
+        "lagrangianSum"             -> sum4[[2]],
+        "totalEIQA"                 -> sum4[[3]],
+        "maxAbsL"                   -> sum4[[4]]
+      |>
+    ]
+  ]
+];
+
+qtaimCMDInt1e[spec_Association] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{nao, pS, pT, pV, rc},
+      nao = ffi["wfnNAO"][wfnPtr];
+      pS = allocZeroDouble[nao * nao];
+      pT = allocZeroDouble[nao * nao];
+      pV = allocZeroDouble[nao * nao];
+      rc = ffi["mdInt1e"][wfnPtr, pS, pT, pV];
+      If[rc != 0, Return[Failure["CMDInt1eError", <|"Code" -> rc|>], Module]];
+      <|
+        "S"    -> Partition[RawMemoryImport[pS, {"List", nao * nao}], nao],
+        "T"    -> Partition[RawMemoryImport[pT, {"List", nao * nao}], nao],
+        "Vnuc" -> Partition[RawMemoryImport[pV, {"List", nao * nao}], nao]
+      |>
+    ]
+  ]
+];
+
+qtaimCCrystalAudit[kind_String, aBohr_: 6.597, nkMP_Integer: 0] := Module[
+  {crPtr, nBasis, ctx, pFlux, pNBRC, pEuler, pDim, pNK3, pNKTot, pGap, pMet,
+   pSym, pSumS, pC1, pSumC, flux, nbrc, euler, nk3, isMet, gap, symRows, c1Rows},
+  crPtr = If[kind === "BCC_Li",
+    nBasis = 1; ffi["crystBccLi"][N[aBohr], nkMP],
+    nBasis = 2; ffi["crystRockLiH"][N[aBohr], nkMP]
+  ];
+  ctx = ffi["ctxCreate"][2, 4];
+  pFlux  = allocZeroDouble[2];
+  pNBRC  = allocZeroInt32[4];
+  pEuler = allocZeroInt32[1];
+  pDim   = allocZeroInt32[1];
+  pNK3   = allocZeroInt32[3];
+  pNKTot = allocZeroInt32[1];
+  pGap   = allocZeroDouble[1];
+  pMet   = allocZeroInt32[1];
+  pSym   = allocZeroDouble[8 * nBasis];
+  pSumS  = allocZeroDouble[3];
+  pC1    = allocZeroDouble[8 * nBasis];
+  pSumC  = allocZeroDouble[3];
+
+  ffi["crystWSFlux"][crPtr, 4, pFlux];
+  ffi["crystTorus"][crPtr, pNBRC, pEuler];
+  ffi["crystKInfo"][crPtr, pDim, pNK3, pNKTot, pGap, pMet];
+  ffi["crystIntCell"][ctx, crPtr, 12, 20, 20, 1, pSym, pSumS];
+  ffi["crystIntCell"][ctx, crPtr, 12, 20, 20, 0, pC1,  pSumC];
+
+  flux    = RawMemoryImport[pFlux,  {"List", 2}];
+  nbrc    = RawMemoryImport[pNBRC,  {"List", 4}];
+  euler   = First[RawMemoryImport[pEuler, {"List", 1}]];
+  nk3     = RawMemoryImport[pNK3,   {"List", 3}];
+  gap     = First[RawMemoryImport[pGap,   {"List", 1}]];
+  isMet   = First[RawMemoryImport[pMet,   {"List", 1}]];
+  symRows = Partition[RawMemoryImport[pSym, {"List", 8 * nBasis}], 8];
+  c1Rows  = Partition[RawMemoryImport[pC1,  {"List", 8 * nBasis}], 8];
+
+  ffi["ctxDestroy"][ctx];
+  ffi["crystDestroy"][crPtr];
+  <|
+    "crystal"             -> kind,
+    "aBohr"               -> N[aBohr],
+    "autoKGrid"           -> nk3,
+    "isMetallic"          -> isMet,
+    "bandGapHa"           -> gap,
+    "maxMirrorNormalFlux" -> Max[flux],
+    "torusNBRC"           -> nbrc,
+    "torusEulerChi"       -> euler,
+    "N_SymMaximal"        -> symRows[[All, 2]],
+    "N_ExplicitC1"        -> c1Rows[[All, 2]],
+    "q_SymMaximal"        -> symRows[[All, 3]],
+    "L_SymMaximal"        -> symRows[[All, 7]],
+    "rBCP_Bohr"           -> symRows[[1, 8]],
+    "SymVsC1_MaxPopDiff"  -> Max[Abs[symRows[[All, 2]] - c1Rows[[All, 2]]]]
+  |>
+];
+
+qtaimCDyadicWittRoundTrip[mat3x3_List] := Module[{pM, pB, pOut, pTr},
+  pM   = allocDouble[mat3x3];
+  pB   = allocZeroDouble[256];
+  pOut = allocZeroDouble[9];
+  pTr  = allocZeroDouble[1];
+  ffi["dyadicToWitt"][pM, pB];
+  ffi["wittToDyadic"][pB, pOut, pTr];
+  <|
+    "wittMV" -> RawMemoryImport[pB, {"List", 256}],
+    "dyadic" -> Partition[RawMemoryImport[pOut, {"List", 9}], 3],
+    "trace"  -> First[RawMemoryImport[pTr, {"List", 1}]]
+  |>
+];
+
+qtaimCMaxwellFaradayStress44[eVec3_List, bVec3_List, cAU_: 137.035999084] := Module[
+  {pE, pB, pF, pL, pU, pS, pT},
+  pE = allocDouble[eVec3];
+  pB = allocDouble[bVec3];
+  pF = allocZeroDouble[256];
+  pL = allocZeroDouble[1];
+  pU = allocZeroDouble[1];
+  pS = allocZeroDouble[3];
+  pT = allocZeroDouble[9];
+  ffi["faradayStress"][pE, pB, N[cAU], pF, pL, pU, pS, pT];
+  <|
+    "faradayMV"    -> RawMemoryImport[pF, {"List", 256}],
+    "lagrangianEM" -> First[RawMemoryImport[pL, {"List", 1}]],
+    "energyDens"   -> First[RawMemoryImport[pU, {"List", 1}]],
+    "poynting"     -> RawMemoryImport[pS, {"List", 3}],
+    "stressDyadic" -> Partition[RawMemoryImport[pT, {"List", 9}], 3]
+  |>
+];
+
+qtaimCCovariantDipole44[dRaw3_List, qNet_, shiftY3_List] := Module[{pD, pY, pD0, pD1, pSh},
+  pD  = allocDouble[dRaw3];
+  pY  = allocDouble[shiftY3];
+  pD0 = allocZeroDouble[256];
+  pD1 = allocZeroDouble[256];
+  pSh = allocZeroDouble[3];
+  ffi["covDipole44"][pD, N[qNet], pY, pD0, pD1, pSh];
+  <|
+    "dipoleOrigMV"    -> RawMemoryImport[pD0, {"List", 256}],
+    "dipoleShiftedMV" -> RawMemoryImport[pD1, {"List", 256}],
+    "dipoleShifted3"  -> RawMemoryImport[pSh, {"List", 3}]
+  |>
+];
+
+qtaimCDiracPolarMTH[spinorEven8_List] := Module[{pSp, pG, pS, pO, pR0, pBe, pJ4, pR8},
+  pSp = allocDouble[spinorEven8];
+  pG  = allocZeroDouble[1];
+  pS  = allocZeroDouble[1];
+  pO  = allocZeroDouble[1];
+  pR0 = allocZeroDouble[1];
+  pBe = allocZeroDouble[1];
+  pJ4 = allocZeroDouble[4];
+  pR8 = allocZeroDouble[8];
+  ffi["diracPolar"][pSp, pG, pS, pO, pR0, pBe, pJ4, pR8];
+  <|
+    "gammaOsmotic" -> First[RawMemoryImport[pG,  {"List", 1}]],
+    "sigmaBar"     -> First[RawMemoryImport[pS,  {"List", 1}]],
+    "omegaPS"      -> First[RawMemoryImport[pO,  {"List", 1}]],
+    "rho0"         -> First[RawMemoryImport[pR0, {"List", 1}]],
+    "betaYT"       -> First[RawMemoryImport[pBe, {"List", 1}]],
+    "current4"     -> RawMemoryImport[pJ4, {"List", 4}],
+    "rotorEven8"   -> RawMemoryImport[pR8, {"List", 8}]
+  |>
+];
+
+qtaimCComptonErfCoulomb[r_, lambdaC_] := Module[{pPhi, pE},
+  pPhi = allocZeroDouble[1];
+  pE   = allocZeroDouble[1];
+  ffi["comptonErf"][N[r], N[lambdaC], pPhi, pE];
+  <|
+    "phi"  -> First[RawMemoryImport[pPhi, {"List", 1}]],
+    "eRad" -> First[RawMemoryImport[pE,   {"List", 1}]]
+  |>
+];
+
+End[];
+EndPackage[];

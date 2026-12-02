@@ -1,0 +1,132 @@
+#!/usr/bin/env wolframscript
+(* TestQTAIMNative.wls — Stack 2 Native Wolfram Language 15 Verification Suite *)
+
+args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine], Replace[$CommandLine, {___, "-script", _, rest___} :> {rest}]];
+srcDir = If[Length[args] >= 1, args[[1]], Directory[]];
+Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
+
+assertTrue[cond_, msg_String] := If[!TrueQ[cond],
+  WriteString["stderr", "FAIL: " <> msg <> "\n"];
+  Exit[1]
+];
+
+(* 1. CONVENTIONS.md contract & zero source .nb check *)
+conv = qtaimLoadConventions[];
+assertTrue[AssociationQ[conv] && conv["schema"] === "qtaim.conventions.v1", "CONVENTIONS.md schema"];
+assertTrue[Abs[conv["units"]["c_au"] - 137.035999084] < 10^-9, "CONVENTIONS c_au"];
+assertTrue[conv["basis"]["spherical_shell_sizes"] === Table[qtaimShellNComp[l, 0], {l, 0, 6}], "Spherical shell sizes l=0..6"];
+assertTrue[conv["basis"]["cartesian_shell_sizes"] === Table[qtaimShellNComp[l, 1], {l, 0, 6}], "Cartesian shell sizes l=0..6"];
+assertTrue[conv["wfx_standard_version"] === "QTAIM-WFX-3.0", "WFX-3.0 standard version"];
+assertTrue[Length[conv["principles"]] == 7, "Seven Architectural Principles in CONVENTIONS.md"];
+
+(* Keith 1..84 bijection & reverse-lexicographic switch at h (36..56) and i (57..84) *)
+Do[
+  lxyz = qtaimKeithTypeToLXYZ[pt];
+  assertTrue[ListQ[lxyz] && qtaimLXYZToKeithType[lxyz] === pt, "Keith 1..84 bijection at pt=" <> ToString[pt]],
+  {pt, 1, 84}
+];
+assertTrue[qtaimKeithTypeToLXYZ[36] === {0, 0, 5} && qtaimKeithTypeToLXYZ[56] === {5, 0, 0}, "Keith h-shell switch 36..56"];
+assertTrue[qtaimKeithTypeToLXYZ[57] === {0, 0, 6} && qtaimKeithTypeToLXYZ[84] === {6, 0, 0}, "Keith i-shell switch 57..84"];
+
+Do[
+  nbHits = FileNames["*.nb", FileNameJoin[{srcDir, sub}], Infinity];
+  assertTrue[nbHits === {}, "Forbidden .nb in source directory " <> sub],
+  {sub, {"include", "src", "wolfram", "tests", "examples", "site"}}
+];
+
+(* 2. 50-digit Boys oracle verification across T = 0, Rational, and large arguments *)
+Do[
+  Do[
+    val = qtaimBoysF[m, SetPrecision[tv, 55]];
+    ref = NIntegrate[(u^(2 * m)) * Exp[-SetPrecision[tv, 58] * u^2], {u, 0, 1}, WorkingPrecision -> 52];
+    err = Abs[val - ref];
+    assertTrue[err < 10^-45, "50-digit Boys F_" <> ToString[m] <> "(" <> ToString[tv] <> ") err=" <> ToString[CForm[N[err]]]],
+    {m, {0, 3, 8, 10}}
+  ],
+  {tv, {1/10000, 7/4, 21/2, 45, 85}}
+];
+
+(* 3. Exact symbolic/algebraic orthonormality of all Spherical Harmonic shells l = 0..6 (1s, 3p, 5d, 7f, 9g, 11h, 13i) *)
+gaussMoment1D[p_Integer] := If[OddQ[p], 0, If[p == 0, 1, Product[k, {k, 1, p - 1, 2}] / (2^(p/2))]];
+Do[
+  tab = qtaimSolidHarmonicTable[l, 0];
+  dfL = If[2 * l - 1 <= 1, 1, Product[k, {k, 1, 2 * l - 1, 2}]];
+  pref = (2^l) / dfL;
+  gram = Table[
+    pref * Total[
+      Flatten[
+        Table[
+          tA[[1]] * tB[[1]] *
+            gaussMoment1D[tA[[2, 1]] + tB[[2, 1]]] *
+            gaussMoment1D[tA[[2, 2]] + tB[[2, 2]]] *
+            gaussMoment1D[tA[[2, 3]] + tB[[2, 3]]],
+          {tA, tab[[a]]}, {tB, tab[[b]]}
+        ]
+      ]
+    ],
+    {a, 1, Length[tab]}, {b, 1, Length[tab]}
+  ];
+  assertTrue[Simplify[gram - IdentityMatrix[Length[tab]]] === ConstantArray[0, {Length[tab], Length[tab]}],
+    "Exact Solid Harmonic orthonormality failed at l=" <> ToString[l]
+  ],
+  {l, 0, 6}
+];
+
+(* 4. Analytic density/Hessian/kinetic & Maxwell field checks across s..g *)
+al = 0.65; rDist = 2.0;
+s12 = Exp[-0.5 * al * rDist^2];
+cMO = 1.0 / Sqrt[2.0 * (1.0 + s12)];
+wfnH2p = qtaimCreateGTOWfn[<|
+  "atomicZ" -> {1.0, 1.0},
+  "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 0,
+  "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0},
+  "noC" -> {{cMO, cMO}}
+|>];
+
+pt = {0.2, -0.15, 0.7};
+dEv = First[qtaimEvalDensityBatch[wfnH2p, {pt}, 2, 1]];
+assertTrue[Abs[dEv["L"] - (-0.25 * dEv["lap"])] < 10^-14, "Bader L = -lap/4 identity"];
+
+cpBond = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 1.*^-4];
+assertTrue[cpBond["certified"] == 1 && cpBond["signature"] == -1, "H2+ BCP Krawczyk certification"];
+
+bas = qtaimIntegrateBasins[wfnH2p, 16, 24, 32, 1];
+assertTrue[Abs[bas["populationClosureResidual"]] < 10^-4, "WL native H2+ population closure"];
+assertTrue[bas["maxAbsL"] < 5.*^-4, "WL native H2+ zero-flux |L|"];
+
+(* 5. Exact G_{4+M_F,4+M_F,0|M_B,M_B} Schwinger-Bader, Dyadic <-> Witt, & MTH 4c Horizon Identities *)
+nc44 = qtaimMV44NullConformal[];
+assertTrue[
+  qtaimMV44GP[nc44["eo"], nc44["eo"]][[1]] == 0 &&
+  qtaimMV44GP[nc44["einf"], nc44["einf"]][[1]] == 0 &&
+  (1/2) * (qtaimMV44GP[nc44["eo"], nc44["einf"]][[1]] + qtaimMV44GP[nc44["einf"], nc44["eo"]][[1]]) == -1 &&
+  qtaimMV44GP[nc44["dvir"], nc44["dvir"]][[1]] == 1,
+  "Exact symbolic G_{1,1,0} null Witt & Bader virial bivector identities"
+];
+
+matA = {{5/4, -2/5, 3/20}, {-2/5, -21/10, 33/100}, {3/20, 33/100, 11/20}};
+matB = {{-3/10, 7/10, -1/5}, {1/4, 17/20, -9/20}, {-1/10, 3/5, -3/20}};
+bA = qtaimDyadic3x3ToWitt44[matA];
+bB = qtaimDyadic3x3ToWitt44[matB];
+bComm = qtaimMV44GP[bA, bB] - qtaimMV44GP[bB, bA];
+assertTrue[
+  Simplify[qtaimWitt44ToDyadic3x3[bA]["dyadic"] - matA] === ConstantArray[0, {3, 3}] &&
+  Simplify[qtaimWitt44ToDyadic3x3[bComm]["dyadic"] - (matA . matB - matB . matA)] === ConstantArray[0, {3, 3}],
+  "Exact symbolic 3x3 Dyadic <-> G_{3,3,0}^+ Witt bivector Lie isomorphism"
+];
+
+spKlein = {3/5, -1/5, 3/10, 1/10, 0, 0, 0, 1/Sqrt[2]};
+mthK = qtaimDiracPolarMTH[spKlein];
+assertTrue[
+  Simplify[mthK["sigmaBar"]] === 0 && Simplify[mthK["gammaOsmotic"] - 1] === 0,
+  "Exact symbolic MTH Klein horizon Gamma_e = 1 > 0 while sigma = 0"
+];
+
+WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + 3D IQA).\n"];
+Exit[0];

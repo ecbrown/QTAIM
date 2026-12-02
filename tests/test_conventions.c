@@ -1,0 +1,222 @@
+/*
+ * test_conventions.c — Stack 1 Automated Enforcement of CONVENTIONS.md
+ *
+ * Parses CONVENTIONS.md directly in portable ISO C17 and asserts:
+ *   1. Version, physical constants, signs, Keith 1..84 table, and Spherical/Cartesian
+ *      shell sizes (s..i, l = 0..6) in QTAIM.h match qtaim.conventions.v1;
+ *   2. Zero Wolfram Notebook (.nb) files exist anywhere in source directories;
+ *   3. Principle 1: QTAIM_SYM_MAXIMAL computes only 1 unique atom on homonuclear H2+
+ *      and matches explicit QTAIM_SYM_C1 ("dumb way", 2 atoms);
+ *   4. Principle 4: 1-thread serial, OpenMP, native OS threads (_WIN32/pthread), and
+ *      reverse-order custom-executor runs agree BIT FOR BIT (memcmp == 0).
+ */
+
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#  define _POSIX_C_SOURCE 200809L
+#endif
+
+#include "QTAIM.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#if defined(_WIN32)
+#  define WIN32_LEAN_AND_MEAN
+#  include <windows.h>
+#else
+#  include <dirent.h>
+#  include <sys/stat.h>
+#endif
+
+static int check_no_nb_recursive(const char *dir_path)
+{
+#if defined(_WIN32)
+    char pat[1024];
+    snprintf(pat, sizeof(pat), "%s\\*", dir_path);
+    WIN32_FIND_DATAA fd;
+    HANDLE h = FindFirstFileA(pat, &fd);
+    if (h == INVALID_HANDLE_VALUE) return 0;
+    int bad = 0;
+    do {
+        if (strcmp(fd.cFileName, ".") == 0 || strcmp(fd.cFileName, "..") == 0) continue;
+        char sub[1024];
+        snprintf(sub, sizeof(sub), "%s\\%s", dir_path, fd.cFileName);
+        if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+            bad += check_no_nb_recursive(sub);
+        } else {
+            size_t len = strlen(fd.cFileName);
+            if (len >= 3 && strcmp(fd.cFileName + len - 3, ".nb") == 0) {
+                fprintf(stderr, "FAIL: forbidden .nb in source directory: %s\n", sub);
+                ++bad;
+            }
+        }
+    } while (FindNextFileA(h, &fd));
+    FindClose(h);
+    return bad;
+#else
+    DIR *dp = opendir(dir_path);
+    if (!dp) return 0;
+    int bad = 0;
+    struct dirent *ent;
+    while ((ent = readdir(dp)) != NULL) {
+        if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) continue;
+        char sub[1024];
+        snprintf(sub, sizeof(sub), "%s/%s", dir_path, ent->d_name);
+        struct stat st;
+        if (stat(sub, &st) == 0 && S_ISDIR(st.st_mode)) {
+            bad += check_no_nb_recursive(sub);
+        } else {
+            size_t len = strlen(ent->d_name);
+            if (len >= 3 && strcmp(ent->d_name + len - 3, ".nb") == 0) {
+                fprintf(stderr, "FAIL: forbidden .nb in source directory: %s\n", sub);
+                ++bad;
+            }
+        }
+    }
+    closedir(dp);
+    return bad;
+#endif
+}
+
+static double extract_json_number(const char *json, const char *key, int *ok)
+{
+    char pat[128];
+    snprintf(pat, sizeof(pat), "\"%s\"", key);
+    const char *p = strstr(json, pat);
+    if (!p) { *ok = 0; return 0.0; }
+    const char *col = strchr(p + strlen(pat), ':');
+    if (!col) { *ok = 0; return 0.0; }
+    *ok = 1;
+    return strtod(col + 1, NULL);
+}
+
+static void custom_test_executor(qtaim_int n_items, int32_t n_threads, qtaim_range_fn body, void *arg, void *pool)
+{
+    int32_t *call_count = (int32_t *)pool;
+    if (call_count) *call_count += 1;
+    qtaim_int chunk = (n_items + n_threads - 1) / n_threads;
+    for (int32_t t = n_threads - 1; t >= 0; --t) {
+        qtaim_int b = (qtaim_int)t * chunk;
+        qtaim_int e = b + chunk;
+        if (e > n_items) e = n_items;
+        if (b < e) body(b, e, t, arg);
+    }
+}
+
+int main(void)
+{
+    char conv_path[1024];
+    snprintf(conv_path, sizeof(conv_path), "%s/CONVENTIONS.md", QTAIM_SOURCE_DIR);
+    FILE *fp = fopen(conv_path, "rb");
+    if (!fp) {
+        fprintf(stderr, "FAIL: could not open %s\n", conv_path);
+        return 1;
+    }
+    fseek(fp, 0, SEEK_END);
+    long sz = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    char *raw = (char *)malloc((size_t)sz + 1);
+    if (!raw) { fclose(fp); return 1; }
+    size_t nr = fread(raw, 1, (size_t)sz, fp);
+    fclose(fp);
+    raw[nr] = '\0';
+
+    const char *jbeg = strstr(raw, "<!-- QTAIM_CONVENTIONS_JSON_BEGIN -->");
+    const char *jend = strstr(raw, "<!-- QTAIM_CONVENTIONS_JSON_END -->");
+    if (!jbeg || !jend || jend <= jbeg || !strstr(jbeg, "\"qtaim.conventions.v1\"") ||
+        !strstr(jbeg, "\"QTAIM-WFX-3.0\"")) {
+        fprintf(stderr, "FAIL: missing or invalid JSON block in CONVENTIONS.md\n");
+        free(raw);
+        return 1;
+    }
+
+    int ok = 0;
+    double c_au = extract_json_number(jbeg, "c_au", &ok);
+    double kato = extract_json_number(jbeg, "kato_cusp_slope_per_Z", &ok);
+    double lmax = extract_json_number(jbeg, "max_angular_momentum", &ok);
+    double kmax = extract_json_number(jbeg, "keith_wfx_max_type_id", &ok);
+    double p_eu = extract_json_number(jbeg, "periodic_3d_euler_characteristic", &ok);
+    free(raw);
+
+    if (!ok || fabs(c_au - QTAIM_C_AU) > 1e-9 || fabs(kato - QTAIM_KATO_SLOPE_PER_Z) > 1e-12 ||
+        (int32_t)lmax != QTAIM_MAX_ANGULAR_MOMENTUM || (int32_t)kmax != QTAIM_KEITH_MAX_WFX_TYPE ||
+        (int32_t)p_eu != 0) {
+        fprintf(stderr, "FAIL: CONVENTIONS.md constant/type mismatch\n");
+        return 1;
+    }
+
+    const int32_t sph_ref[7]  = {1, 3, 5, 7, 9, 11, 13};
+    const int32_t cart_ref[7] = {1, 3, 6, 10, 15, 21, 28};
+    for (int32_t l = 0; l <= 6; ++l) {
+        if (qtaim_shell_ncomp(l, 0) != sph_ref[l] || qtaim_shell_ncomp(l, 1) != cart_ref[l]) {
+            fprintf(stderr, "FAIL: shell_ncomp mismatch at l=%d\n", (int)l);
+            return 1;
+        }
+    }
+
+    static const char *const src_dirs[6] = {"include", "src", "wolfram", "tests", "examples", "site"};
+    for (int i = 0; i < 6; ++i) {
+        char dpath[1024];
+        snprintf(dpath, sizeof(dpath), "%s/%s", QTAIM_SOURCE_DIR, src_dirs[i]);
+        if (check_no_nb_recursive(dpath) != 0) return 1;
+    }
+
+    /* Verify Principle 1 (Maximal Symmetry vs C1) and Principle 4 (4-backend bit-determinism) */
+    const double Z[2] = {1.0, 1.0};
+    const double xyz[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 2.0};
+    const int32_t sh_atom[4] = {0, 0, 1, 1};
+    const int32_t sh_l[4]    = {0, 1, 0, 1};
+    const int32_t sh_np[4]   = {2, 1, 2, 1};
+    const double exps[6]     = {3.42525091, 0.62391373, 0.8, 3.42525091, 0.62391373, 0.8};
+    const double cfs[6]      = {0.15432897, 0.53532814, 1.0, 0.15432897, 0.53532814, 1.0};
+    const double occ[1]      = {1.0};
+    const double C[8]        = {0.52, 0.0, 0.0, 0.08, 0.52, 0.0, 0.0, -0.08};
+
+    qtaim_wfn *wfn = qtaim_wfn_create_gto(2, Z, xyz, 4, sh_atom, sh_l, sh_np, exps, cfs, 0, 1, 1, occ, C);
+    if (!wfn) return 1;
+
+    qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx_omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
+    qtaim_ctx *ctx_ost = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+    qtaim_ctx *ctx_cus = qtaim_ctx_create(QTAIM_EXEC_CUSTOM, 4);
+    int32_t custom_calls = 0;
+    qtaim_ctx_set_custom_executor(ctx_cus, custom_test_executor, &custom_calls);
+
+    qtaim_atom_result r_ser[2], r_omp[2], r_ost[2], r_cus[2], r_c1[2];
+    double s_ser[4], s_omp[4], s_ost[4], s_cus[4], s_c1[4];
+    int32_t n_uniq_sym = 0, n_uniq_c1 = 0;
+
+    qtaim_integrate_basins_sym(ctx_ser, wfn, 10, 16, 18, 1, QTAIM_SYM_MAXIMAL, 1, r_ser, &n_uniq_sym, NULL, s_ser);
+    qtaim_integrate_basins_sym(ctx_omp, wfn, 10, 16, 18, 1, QTAIM_SYM_MAXIMAL, 1, r_omp, NULL, NULL, s_omp);
+    qtaim_integrate_basins_sym(ctx_ost, wfn, 10, 16, 18, 1, QTAIM_SYM_MAXIMAL, 1, r_ost, NULL, NULL, s_ost);
+    qtaim_integrate_basins_sym(ctx_cus, wfn, 10, 16, 18, 1, QTAIM_SYM_MAXIMAL, 1, r_cus, NULL, NULL, s_cus);
+    qtaim_integrate_basins_sym(ctx_ser, wfn, 10, 16, 18, 1, QTAIM_SYM_C1,      1, r_c1,  &n_uniq_c1,  NULL, s_c1);
+
+    if (n_uniq_sym != 1 || n_uniq_c1 != 2 || custom_calls != 1) {
+        fprintf(stderr, "FAIL: Principle 1 symmetry projection expected n_uniq_sym=1 n_uniq_c1=2 calls=1, got %d %d %d\n",
+                (int)n_uniq_sym, (int)n_uniq_c1, (int)custom_calls);
+        return 1;
+    }
+    if (fabs(r_ser[1].N - r_c1[1].N) > 1e-12 || fabs(r_ser[1].dipole[2] - r_c1[1].dipole[2]) > 1e-12 ||
+        fabs(r_ser[0].dipole[2] + r_ser[1].dipole[2]) > 1e-13) {
+        fprintf(stderr, "FAIL: Projected partner atom differs from explicit C1 integration!\n");
+        return 1;
+    }
+    if (memcmp(r_ser, r_omp, sizeof(r_ser)) != 0 || memcmp(r_ser, r_ost, sizeof(r_ser)) != 0 ||
+        memcmp(r_ser, r_cus, sizeof(r_ser)) != 0 || memcmp(s_ser, s_cus, sizeof(s_ser)) != 0) {
+        fprintf(stderr, "FAIL: Parallel backend reduction differs from serial!\n");
+        return 1;
+    }
+
+    qtaim_ctx_destroy(ctx_ser);
+    qtaim_ctx_destroy(ctx_omp);
+    qtaim_ctx_destroy(ctx_ost);
+    qtaim_ctx_destroy(ctx_cus);
+    qtaim_wfn_destroy(wfn);
+
+    printf("PASS: CONVENTIONS.md v1.1, Principle 1 (Sym == C1), & 4-backend bit-determinism verified (linalg_tier=%d).\n",
+           (int)qtaim_linalg_tier());
+    return 0;
+}

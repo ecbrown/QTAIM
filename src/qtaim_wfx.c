@@ -1,0 +1,1362 @@
+/*
+ * qtaim_wfx.c — Keith 1..84 Primitive Mapping, .wfn, Free-Form Wide-WFN,
+ *               QTAIM-WFX-3.0 / PGA-WFX-2.0 Reader & Writer, <EDF>, and
+ *               Automatic Analytic Overlap Orthonormality / Permutation Guard
+ *
+ * Implements CONVENTIONS.md Section 4 in pure ISO C17 (zero VLAs, zero globals).
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include "qtaim_internal.h"
+
+int32_t qtaim_keith_type_to_lxyz(int32_t ptype, int32_t *lxyz_out3)
+{
+    static const int32_t tab35[35][3] = {
+        /* 1: s */
+        {0, 0, 0},
+        /* 2..4: p */
+        {1, 0, 0}, {0, 1, 0}, {0, 0, 1},
+        /* 5..10: d (axis-first) */
+        {2, 0, 0}, {0, 2, 0}, {0, 0, 2}, {1, 1, 0}, {1, 0, 1}, {0, 1, 1},
+        /* 11..20: f (axis-first) */
+        {3, 0, 0}, {0, 3, 0}, {0, 0, 3},
+        {2, 1, 0}, {2, 0, 1}, {0, 2, 1},
+        {1, 2, 0}, {1, 0, 2}, {0, 1, 2},
+        {1, 1, 1},
+        /* 21..35: g (axis-first) */
+        {4, 0, 0}, {0, 4, 0}, {0, 0, 4},
+        {3, 1, 0}, {3, 0, 1}, {1, 3, 0}, {0, 3, 1}, {1, 0, 3}, {0, 1, 3},
+        {2, 2, 0}, {2, 0, 2}, {0, 2, 2},
+        {2, 1, 1}, {1, 2, 1}, {1, 1, 2}
+    };
+
+    if (!lxyz_out3 || ptype < 1) {
+        return QTAIM_ERR_RANGE;
+    }
+    if (ptype <= 35) {
+        lxyz_out3[0] = tab35[ptype - 1][0];
+        lxyz_out3[1] = tab35[ptype - 1][1];
+        lxyz_out3[2] = tab35[ptype - 1][2];
+        return QTAIM_OK;
+    }
+    /* Keith reverse-lexicographic h (36..56, L=5) and i (57..84, L=6) */
+    if (ptype <= 56) {
+        int32_t rem = ptype - 36;
+        for (int32_t lx = 0; lx <= 5; ++lx) {
+            int32_t row_len = 6 - lx;
+            if (rem < row_len) {
+                lxyz_out3[0] = lx;
+                lxyz_out3[1] = rem;
+                lxyz_out3[2] = 5 - lx - rem;
+                return QTAIM_OK;
+            }
+            rem -= row_len;
+        }
+    }
+    if (ptype <= 84) {
+        int32_t rem = ptype - 57;
+        for (int32_t lx = 0; lx <= 6; ++lx) {
+            int32_t row_len = 7 - lx;
+            if (rem < row_len) {
+                lxyz_out3[0] = lx;
+                lxyz_out3[1] = rem;
+                lxyz_out3[2] = 6 - lx - rem;
+                return QTAIM_OK;
+            }
+            rem -= row_len;
+        }
+    }
+    return QTAIM_ERR_RANGE;
+}
+
+int32_t qtaim_lxyz_to_keith_type(int32_t lx, int32_t ly, int32_t lz)
+{
+    if (lx < 0 || ly < 0 || lz < 0) {
+        return QTAIM_ERR_RANGE;
+    }
+    int32_t ltot = lx + ly + lz;
+    if (ltot <= 4) {
+        for (int32_t t = 1; t <= 35; ++t) {
+            int32_t e[3];
+            qtaim_keith_type_to_lxyz(t, e);
+            if (e[0] == lx && e[1] == ly && e[2] == lz) {
+                return t;
+            }
+        }
+        return QTAIM_ERR_RANGE;
+    }
+    if (ltot == 5) {
+        return 36 + (lx * (13 - lx)) / 2 + ly;
+    }
+    if (ltot == 6) {
+        return 57 + (lx * (15 - lx)) / 2 + ly;
+    }
+    return 1 + (ltot * (ltot + 1) * (ltot + 2)) / 6 + (lx * (2 * ltot + 3 - lx)) / 2 + ly;
+}
+
+int32_t qtaim_wfn_set_edf_primitives(
+    qtaim_wfn *wfn,
+    int32_t n_edf,
+    const int32_t *edf_atom,
+    const int32_t *edf_type,
+    const double *edf_exp,
+    const double *edf_coeff)
+{
+    if (!wfn || n_edf < 0 || (n_edf > 0 && (!edf_atom || !edf_type || !edf_exp || !edf_coeff))) {
+        return QTAIM_ERR_ARG;
+    }
+    free(wfn->edf_terms);
+    wfn->edf_terms = NULL;
+    wfn->n_edf = 0;
+    if (n_edf == 0) {
+        return QTAIM_OK;
+    }
+    qtaim_edf_term *et = (qtaim_edf_term *)calloc((size_t)n_edf, sizeof(qtaim_edf_term));
+    if (!et) return QTAIM_ERR_NOMEM;
+    for (int32_t k = 0; k < n_edf; ++k) {
+        int32_t a = edf_atom[k];
+        if (a < 0 || a >= wfn->n_atoms) {
+            free(et);
+            return QTAIM_ERR_RANGE;
+        }
+        if (qtaim_keith_type_to_lxyz(edf_type[k], et[k].exp_xyz) != QTAIM_OK) {
+            free(et);
+            return QTAIM_ERR_PARSE;
+        }
+        et[k].center[0] = wfn->atom_xyz[3 * a + 0];
+        et[k].center[1] = wfn->atom_xyz[3 * a + 1];
+        et[k].center[2] = wfn->atom_xyz[3 * a + 2];
+        et[k].alpha = edf_exp[k];
+        et[k].coeff = edf_coeff[k];
+    }
+    wfn->edf_terms = et;
+    wfn->n_edf = n_edf;
+    qtaim_wfn_detect_mirror_planes(wfn);
+    return QTAIM_OK;
+}
+
+/* Parse Fortran D/d exponent floats cleanly alongside standard C E/e floats */
+static double qtaim_strtod_fortran(const char *s, char **endptr)
+{
+    while (*s && isspace((unsigned char)*s)) ++s;
+    char tmp[64];
+    size_t k = 0;
+    while (s[k] && !isspace((unsigned char)s[k]) && s[k] != '<' && k < 62) {
+        char c = s[k];
+        if (c == 'D' || c == 'd') c = 'E';
+        tmp[k] = c;
+        ++k;
+    }
+    tmp[k] = '\0';
+    if (k == 0) {
+        if (endptr) *endptr = (char *)s;
+        return 0.0;
+    }
+    char *loc_end = NULL;
+    double val = strtod(tmp, &loc_end);
+    if (endptr) {
+        *endptr = (char *)(s + (loc_end - tmp));
+    }
+    return val;
+}
+
+static const char *qtaim_find_xml_tag(const char *buf, const char *tag)
+{
+    const char *p = strstr(buf, tag);
+    if (!p) return NULL;
+    const char *gt = strchr(p, '>');
+    return gt ? (gt + 1) : NULL;
+}
+
+/* Analytic MO overlap check max_{p,q} |(C S C^T)_{pq} - delta_{pq}| + third-party f/g permutation repair */
+static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
+{
+    int32_t nao = wfn->nao;
+    int32_t nmo = wfn->n_no;
+    double *S = (double *)calloc((size_t)(nao * nao), sizeof(double));
+    if (!S) return 0.0;
+    if (qtaim_md_int1e(wfn, S, NULL, NULL) != QTAIM_OK) {
+        free(S);
+        return 0.0;
+    }
+    double max_err = 0.0;
+    for (int32_t p = 0; p < nmo; ++p) {
+        const double *cp = wfn->no_C + (size_t)p * (size_t)nao;
+        for (int32_t q = 0; q <= p; ++q) {
+            const double *cq = wfn->no_C + (size_t)q * (size_t)nao;
+            double ov = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                double row_s = 0.0;
+                const double *s_row = S + (size_t)mu * (size_t)nao;
+                for (int32_t nu = 0; nu < nao; ++nu) {
+                    row_s += s_row[nu] * cq[nu];
+                }
+                ov += cp[mu] * row_s;
+            }
+            /* Note: for fractional natural orbitals, <phi_p | phi_q> = delta_{pq} (unit-norm orbitals) */
+            double target = (p == q) ? 1.0 : 0.0;
+            double err = fabs(ov - target);
+            if (err > max_err) max_err = err;
+        }
+    }
+    free(S);
+    return max_err;
+}
+
+/* Attempt lexicographic f-shell (10-component) or d-shell (6-component) permutation repair if ortho_err > 1e-6 */
+static int32_t qtaim_try_third_party_shell_repair(qtaim_wfn *wfn, double *ortho_err_inout)
+{
+    if (*ortho_err_inout <= 1e-6) {
+        return 0;
+    }
+    /* Lexicographic f-shell order (xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz) mapped to Keith 11..20 */
+    static const int32_t lex_f_exps[10][3] = {
+        {3,0,0}, {2,1,0}, {2,0,1}, {1,2,0}, {1,1,1}, {1,0,2}, {0,3,0}, {0,2,1}, {0,1,2}, {0,0,3}
+    };
+    static const int32_t lex_d_exps[6][3] = {
+        {2,0,0}, {1,1,0}, {1,0,1}, {0,2,0}, {0,1,1}, {0,0,2}
+    };
+
+    int32_t nao = wfn->nao;
+    qtaim_prim_term *backup = (qtaim_prim_term *)malloc((size_t)nao * sizeof(qtaim_prim_term));
+    if (!backup) return 0;
+    memcpy(backup, wfn->terms, (size_t)nao * sizeof(qtaim_prim_term));
+
+    int changed = 0;
+    for (int32_t i = 0; i < nao; ) {
+        int lsum = wfn->terms[i].exp_xyz[0] + wfn->terms[i].exp_xyz[1] + wfn->terms[i].exp_xyz[2];
+        if (lsum == 3 && i + 10 <= nao) {
+            int same_sh = 1;
+            for (int k = 1; k < 10; ++k) {
+                if (fabs(wfn->terms[i + k].alpha - wfn->terms[i].alpha) > 1e-12) { same_sh = 0; break; }
+            }
+            if (same_sh) {
+                for (int k = 0; k < 10; ++k) {
+                    wfn->terms[i + k].exp_xyz[0] = lex_f_exps[k][0];
+                    wfn->terms[i + k].exp_xyz[1] = lex_f_exps[k][1];
+                    wfn->terms[i + k].exp_xyz[2] = lex_f_exps[k][2];
+                }
+                changed = 1;
+                i += 10;
+                continue;
+            }
+        } else if (lsum == 2 && i + 6 <= nao) {
+            int same_sh = 1;
+            for (int k = 1; k < 6; ++k) {
+                if (fabs(wfn->terms[i + k].alpha - wfn->terms[i].alpha) > 1e-12) { same_sh = 0; break; }
+            }
+            if (same_sh) {
+                for (int k = 0; k < 6; ++k) {
+                    wfn->terms[i + k].exp_xyz[0] = lex_d_exps[k][0];
+                    wfn->terms[i + k].exp_xyz[1] = lex_d_exps[k][1];
+                    wfn->terms[i + k].exp_xyz[2] = lex_d_exps[k][2];
+                }
+                changed = 1;
+                i += 6;
+                continue;
+            }
+        }
+        ++i;
+    }
+
+    if (changed) {
+        double new_err = qtaim_check_mo_orthonormality(wfn);
+        if (new_err < 0.1 * (*ortho_err_inout) && new_err < 1e-8) {
+            *ortho_err_inout = new_err;
+            qtaim_wfn_rebuild_hermite(wfn);
+            free(backup);
+            return 1;
+        }
+        memcpy(wfn->terms, backup, (size_t)nao * sizeof(qtaim_prim_term));
+    }
+    free(backup);
+    return 0;
+}
+
+static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
+    int32_t n_atoms,
+    double *Z,
+    double *xyz,
+    int32_t n_prims,
+    const int32_t *p_ctr,
+    const int32_t *p_typ,
+    const int32_t *p_lxyz_explicit, /* nullable [3 * n_prims] */
+    const double *p_exp,
+    int32_t n_mo,
+    double *occ,
+    double *mo_C,
+    const double *rdm1_mo_override, /* nullable [n_mo * n_mo] */
+    int32_t check_unit_mos,
+    double *ortho_err_out,
+    int32_t *perm_repaired_out,
+    int32_t *status_out)
+{
+    qtaim_wfn *wfn = (qtaim_wfn *)calloc(1, sizeof(qtaim_wfn));
+    if (!wfn) {
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+    wfn->n_atoms = n_atoms;
+    wfn->cart = 1;
+    wfn->nao = n_prims;
+    wfn->n_no = n_mo;
+    wfn->atomic_Z = Z;
+    wfn->atom_xyz = xyz;
+    wfn->no_occ = occ;
+    wfn->no_C = mo_C;
+    wfn->c_light = QTAIM_C_AU;
+    wfn->ao_term_off = (int32_t *)malloc((size_t)(n_prims + 1) * sizeof(int32_t));
+    wfn->terms = (qtaim_prim_term *)calloc((size_t)n_prims, sizeof(qtaim_prim_term));
+    wfn->dm1_ao = (double *)calloc((size_t)(n_prims * n_prims), sizeof(double));
+    if (!wfn->ao_term_off || !wfn->terms || !wfn->dm1_ao) {
+        qtaim_wfn_destroy(wfn);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+
+    for (int32_t ip = 0; ip < n_prims; ++ip) {
+        wfn->ao_term_off[ip] = ip;
+        int32_t a = p_ctr[ip];
+        if (a < 0 || a >= n_atoms) {
+            qtaim_wfn_destroy(wfn);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return NULL;
+        }
+        wfn->terms[ip].center[0] = xyz[3 * a + 0];
+        wfn->terms[ip].center[1] = xyz[3 * a + 1];
+        wfn->terms[ip].center[2] = xyz[3 * a + 2];
+        wfn->terms[ip].alpha = p_exp[ip];
+        wfn->terms[ip].weight = 1.0;
+        if (p_lxyz_explicit) {
+            wfn->terms[ip].exp_xyz[0] = p_lxyz_explicit[3 * ip + 0];
+            wfn->terms[ip].exp_xyz[1] = p_lxyz_explicit[3 * ip + 1];
+            wfn->terms[ip].exp_xyz[2] = p_lxyz_explicit[3 * ip + 2];
+        } else if (qtaim_keith_type_to_lxyz(p_typ[ip], wfn->terms[ip].exp_xyz) != QTAIM_OK) {
+            qtaim_wfn_destroy(wfn);
+            if (status_out) *status_out = QTAIM_ERR_PARSE;
+            return NULL;
+        }
+    }
+    wfn->ao_term_off[n_prims] = n_prims;
+
+    /* If an explicit non-diagonal 1-RDM (<State Specific 1-RDMs> ZVEC_RELAXED / CI_UNRELAXED) was supplied,
+     * diagonalize it via qtaim_dsyev to obtain exact natural orbitals & occupations! */
+    if (rdm1_mo_override) {
+        double *ev = (double *)calloc((size_t)n_mo, sizeof(double));
+        double *U  = (double *)calloc((size_t)(n_mo * n_mo), sizeof(double));
+        double *C_new = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
+        if (ev && U && C_new && qtaim_dsyev(n_mo, rdm1_mo_override, ev, U) == QTAIM_OK) {
+            for (int32_t j = 0; j < n_mo; ++j) {
+                int32_t src = n_mo - 1 - j;
+                occ[j] = ev[src];
+                for (int32_t ip = 0; ip < n_prims; ++ip) {
+                    double acc = 0.0;
+                    for (int32_t p = 0; p < n_mo; ++p) {
+                        acc += U[p * n_mo + src] * mo_C[p * n_prims + ip];
+                    }
+                    C_new[j * n_prims + ip] = acc;
+                }
+            }
+            memcpy(mo_C, C_new, (size_t)(n_mo * n_prims) * sizeof(double));
+        }
+        free(ev); free(U); free(C_new);
+    }
+
+    double nelec = 0.0;
+    for (int32_t im = 0; im < n_mo; ++im) nelec += occ[im];
+    wfn->nelec = nelec;
+
+    double o_err = 0.0;
+    int32_t repaired = 0;
+    if (check_unit_mos) {
+        o_err = qtaim_check_mo_orthonormality(wfn);
+        repaired = qtaim_try_third_party_shell_repair(wfn, &o_err);
+    }
+    if (ortho_err_out) *ortho_err_out = o_err;
+    if (perm_repaired_out) *perm_repaired_out = repaired;
+
+    for (int32_t mu = 0; mu < n_prims; ++mu) {
+        for (int32_t nu = 0; nu < n_prims; ++nu) {
+            double s = 0.0;
+            for (int32_t im = 0; im < n_mo; ++im) {
+                s += occ[im] * mo_C[(size_t)im * n_prims + mu] * mo_C[(size_t)im * n_prims + nu];
+            }
+            wfn->dm1_ao[(size_t)mu * n_prims + nu] = s;
+        }
+    }
+
+    if (fabs(nelec - 1.0) < 1e-10) {
+        qtaim_wfn_set_1e_exact_cumulant(wfn);
+    } else {
+        qtaim_wfn_set_rhf_exchange_cumulant(wfn);
+    }
+    if (status_out) *status_out = QTAIM_OK;
+    return wfn;
+}
+
+/* Parse classic fixed-column .wfn and arbitrary-width free-form Wide-WFN */
+static qtaim_wfn *qtaim_parse_wfn_or_wide(
+    const char *buf,
+    int32_t *format_out,
+    double *ortho_err_out,
+    int32_t *perm_repaired_out,
+    int32_t *status_out)
+{
+    int is_wide = (strncmp(buf, "WIDE WFN", 8) == 0 || strstr(buf, "WIDE_WFN") != NULL);
+    const char *line2 = strchr(buf, '\n');
+    if (!line2) {
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    ++line2;
+
+    /* Extract the 3 header integers (n_mo, n_prims, n_atoms) cleanly from line 2 regardless of width! */
+    int32_t hdr_ints[3] = {0, 0, 0};
+    int n_hdr = 0;
+    const char *p = line2;
+    while (*p && *p != '\n' && n_hdr < 3) {
+        if (isdigit((unsigned char)*p)) {
+            char *endp = NULL;
+            hdr_ints[n_hdr++] = (int32_t)strtol(p, &endp, 10);
+            p = endp;
+        } else {
+            ++p;
+        }
+    }
+    int32_t n_mo = hdr_ints[0], n_prims = hdr_ints[1], n_atoms = hdr_ints[2];
+    if (n_mo <= 0 || n_prims <= 0 || n_atoms <= 0) {
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    if (n_prims > 999 || n_atoms > 999) is_wide = 1;
+    if (format_out) *format_out = is_wide ? QTAIM_FMT_WIDE_WFN : QTAIM_FMT_WFN_CLASSIC;
+
+    double  *Z     = (double *)calloc((size_t)n_atoms, sizeof(double));
+    double  *xyz   = (double *)calloc((size_t)(n_atoms * 3), sizeof(double));
+    int32_t *p_ctr = (int32_t *)calloc((size_t)n_prims, sizeof(int32_t));
+    int32_t *p_typ = (int32_t *)calloc((size_t)n_prims, sizeof(int32_t));
+    double  *p_exp = (double *)calloc((size_t)n_prims, sizeof(double));
+    double  *occ   = (double *)calloc((size_t)n_mo, sizeof(double));
+    double  *mo_C  = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
+    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C) {
+        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+
+    const char *cur = strchr(line2, '\n');
+    if (cur) ++cur;
+
+    /* Read n_atoms nuclear coordinate + CHARGE lines */
+    for (int32_t a = 0; a < n_atoms && cur; ++a) {
+        const char *eol = strchr(cur, '\n');
+        size_t len = eol ? (size_t)(eol - cur) : strlen(cur);
+        char lbuf[512];
+        if (len >= sizeof(lbuf)) len = sizeof(lbuf) - 1;
+        memcpy(lbuf, cur, len);
+        lbuf[len] = '\0';
+
+        const char *lp = strchr(lbuf, ')');
+        if (!lp) {
+            /* Wide-WFN free-form atom line: Symbol Index X Y Z Charge */
+            lp = lbuf;
+            while (*lp && isspace((unsigned char)*lp)) ++lp;
+            while (*lp && !isspace((unsigned char)*lp)) ++lp;
+            char *ep = NULL;
+            (void)strtol(lp, &ep, 10);
+            xyz[3 * a + 0] = qtaim_strtod_fortran(ep, &ep);
+            xyz[3 * a + 1] = qtaim_strtod_fortran(ep, &ep);
+            xyz[3 * a + 2] = qtaim_strtod_fortran(ep, &ep);
+            const char *chg = strstr(ep, "=");
+            Z[a] = chg ? qtaim_strtod_fortran(chg + 1, &ep) : qtaim_strtod_fortran(ep, &ep);
+        } else {
+            char *ep = (char *)(lp + 1);
+            xyz[3 * a + 0] = qtaim_strtod_fortran(ep, &ep);
+            xyz[3 * a + 1] = qtaim_strtod_fortran(ep, &ep);
+            xyz[3 * a + 2] = qtaim_strtod_fortran(ep, &ep);
+            const char *chg = strstr(ep, "=");
+            Z[a] = chg ? qtaim_strtod_fortran(chg + 1, &ep) : 1.0;
+        }
+        cur = eol ? (eol + 1) : NULL;
+    }
+
+    /* Read CENTRE ASSIGNMENTS (supports both 20I3 fixed-column and free-form Wide-WFN) */
+    int32_t n_c_read = 0;
+    while (cur && n_c_read < n_prims) {
+        const char *eol = strchr(cur, '\n');
+        if (strncmp(cur, "CENTRE ASSIGNMENTS", 18) == 0 || strncmp(cur, "CENTER ASSIGNMENTS", 18) == 0) {
+            const char *s = cur + 20;
+            if (!is_wide) {
+                /* Classic 20I3 fixed-width columns (handles touching 3-digit ints like 100101) */
+                while (s < (eol ? eol : s + strlen(s)) && n_c_read < n_prims) {
+                    if (eol && (eol - s) < 3) break;
+                    char f3[4] = {s[0], s[1], s[2], '\0'};
+                    if (f3[0] != ' ' || f3[1] != ' ' || f3[2] != ' ') {
+                        p_ctr[n_c_read++] = (int32_t)strtol(f3, NULL, 10) - 1;
+                    }
+                    s += 3;
+                }
+            } else {
+                char *ep = (char *)s;
+                while ((!eol || ep < eol) && n_c_read < n_prims) {
+                    while (ep < eol && isspace((unsigned char)*ep)) ++ep;
+                    if (eol && ep >= eol) break;
+                    p_ctr[n_c_read++] = (int32_t)strtol(ep, &ep, 10) - 1;
+                }
+            }
+        }
+        cur = eol ? (eol + 1) : NULL;
+    }
+
+    /* Read TYPE ASSIGNMENTS */
+    int32_t n_t_read = 0;
+    while (cur && n_t_read < n_prims) {
+        const char *eol = strchr(cur, '\n');
+        if (strncmp(cur, "TYPE ASSIGNMENTS", 16) == 0) {
+            const char *s = cur + 20;
+            if (!is_wide) {
+                while (s < (eol ? eol : s + strlen(s)) && n_t_read < n_prims) {
+                    if (eol && (eol - s) < 3) break;
+                    char f3[4] = {s[0], s[1], s[2], '\0'};
+                    if (f3[0] != ' ' || f3[1] != ' ' || f3[2] != ' ') {
+                        p_typ[n_t_read++] = (int32_t)strtol(f3, NULL, 10);
+                    }
+                    s += 3;
+                }
+            } else {
+                char *ep = (char *)s;
+                while ((!eol || ep < eol) && n_t_read < n_prims) {
+                    while (ep < eol && isspace((unsigned char)*ep)) ++ep;
+                    if (eol && ep >= eol) break;
+                    p_typ[n_t_read++] = (int32_t)strtol(ep, &ep, 10);
+                }
+            }
+        }
+        cur = eol ? (eol + 1) : NULL;
+    }
+
+    /* Read EXPONENTS */
+    int32_t n_e_read = 0;
+    while (cur && n_e_read < n_prims) {
+        const char *eol = strchr(cur, '\n');
+        const char *s = (strncmp(cur, "EXPONENTS", 9) == 0) ? (cur + 9) : cur;
+        char *ep = (char *)s;
+        while ((!eol || ep < eol) && n_e_read < n_prims) {
+            while ((!eol || ep < eol) && isspace((unsigned char)*ep)) ++ep;
+            if (eol && ep >= eol) break;
+            char *next_ep = NULL;
+            double val = qtaim_strtod_fortran(ep, &next_ep);
+            if (next_ep == ep) break;
+            p_exp[n_e_read++] = val;
+            ep = next_ep;
+        }
+        cur = eol ? (eol + 1) : NULL;
+    }
+
+    /* Read n_mo MO blocks */
+    for (int32_t im = 0; im < n_mo && cur; ++im) {
+        while (cur && strncmp(cur, "MO", 2) != 0) {
+            const char *eol = strchr(cur, '\n');
+            cur = eol ? (eol + 1) : NULL;
+        }
+        if (!cur) break;
+        const char *eol = strchr(cur, '\n');
+        const char *occ_kw = strstr(cur, "OCC NO =");
+        if (!occ_kw) occ_kw = strstr(cur, "OCC=");
+        if (occ_kw) {
+            const char *eq = strchr(occ_kw, '=');
+            occ[im] = eq ? qtaim_strtod_fortran(eq + 1, NULL) : 2.0;
+        }
+        cur = eol ? (eol + 1) : NULL;
+
+        int32_t n_cf = 0;
+        while (cur && n_cf < n_prims) {
+            const char *le = strchr(cur, '\n');
+            char *ep = (char *)cur;
+            while ((!le || ep < le) && n_cf < n_prims) {
+                while ((!le || ep < le) && isspace((unsigned char)*ep)) ++ep;
+                if (le && ep >= le) break;
+                char *next_ep = NULL;
+                double val = qtaim_strtod_fortran(ep, &next_ep);
+                if (next_ep == ep) break;
+                mo_C[(size_t)im * n_prims + n_cf++] = val;
+                ep = next_ep;
+            }
+            cur = le ? (le + 1) : NULL;
+        }
+    }
+
+    qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
+        n_atoms, Z, xyz, n_prims, p_ctr, p_typ, NULL, p_exp,
+        n_mo, occ, mo_C, NULL, 1, ortho_err_out, perm_repaired_out, status_out);
+    free(p_ctr); free(p_typ); free(p_exp);
+    return wfn;
+}
+
+qtaim_wfn *qtaim_wfn_load_file(
+    const char *path,
+    int32_t *format_out,
+    double *ortho_err_out,
+    int32_t *perm_repaired_out,
+    int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    if (format_out) *format_out = QTAIM_FMT_UNKNOWN;
+    if (ortho_err_out) *ortho_err_out = 0.0;
+    if (perm_repaired_out) *perm_repaired_out = 0;
+    if (!path) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+
+    FILE *fp = fopen(path, "rb");
+    if (!fp) {
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    fseek(fp, 0, SEEK_END);
+    long sz = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    if (sz <= 0) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    char *buf = (char *)malloc((size_t)sz + 1);
+    if (!buf) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+    size_t nread = fread(buf, 1, (size_t)sz, fp);
+    fclose(fp);
+    buf[nread] = '\0';
+
+    /* Dispatch between XML-like .wfx / QTAIM-WFX-3.0 and .wfn / Wide-WFN */
+    if (!strstr(buf, "<Number of Nuclei>")) {
+        qtaim_wfn *res = qtaim_parse_wfn_or_wide(buf, format_out, ortho_err_out, perm_repaired_out, status_out);
+        free(buf);
+        return res;
+    }
+
+    if (format_out) {
+        if (strstr(buf, "<QTAIM Extended WFX Version>")) *format_out = QTAIM_FMT_QTAIM_WFX_3;
+        else if (strstr(buf, "<PGA Extended WFX Version>")) *format_out = QTAIM_FMT_PGA_WFX_2_0;
+        else *format_out = QTAIM_FMT_WFX_1_0;
+    }
+
+    const char *p_nat = qtaim_find_xml_tag(buf, "<Number of Nuclei>");
+    const char *p_npr = qtaim_find_xml_tag(buf, "<Number of Primitives>");
+    const char *p_nmo = qtaim_find_xml_tag(buf, "<Number of Occupied Molecular Orbitals>");
+    if (!p_nat || !p_npr || !p_nmo) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    int32_t n_atoms = (int32_t)strtol(p_nat, NULL, 10);
+    int32_t n_prims = (int32_t)strtol(p_npr, NULL, 10);
+    int32_t n_mo_occ = (int32_t)strtol(p_nmo, NULL, 10);
+
+    /* Check if QTAIM-WFX-3.0 / PGA-WFX-2.0 provides <Extended MO Count> + <State Specific 1-RDMs> */
+    const char *p_ext_mo = qtaim_find_xml_tag(buf, "<Extended MO Count>");
+    const char *p_ext_cf = qtaim_find_xml_tag(buf, "<Extended MO Primitive Coefficients>");
+    const char *p_ss_rdm = qtaim_find_xml_tag(buf, "<State Specific 1-RDMs>");
+    int32_t n_mo = (p_ext_mo && p_ext_cf && p_ss_rdm) ? (int32_t)strtol(p_ext_mo, NULL, 10) : n_mo_occ;
+
+    if (n_atoms <= 0 || n_prims <= 0 || n_mo <= 0) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+
+    double  *Z     = (double *)calloc((size_t)n_atoms, sizeof(double));
+    double  *xyz   = (double *)calloc((size_t)(n_atoms * 3), sizeof(double));
+    int32_t *p_ctr = (int32_t *)calloc((size_t)n_prims, sizeof(int32_t));
+    int32_t *p_typ = (int32_t *)calloc((size_t)n_prims, sizeof(int32_t));
+    double  *p_exp = (double *)calloc((size_t)n_prims, sizeof(double));
+    double  *occ   = (double *)calloc((size_t)n_mo, sizeof(double));
+    double  *mo_C  = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
+
+    const char *s_z   = qtaim_find_xml_tag(buf, "<Nuclear Charges>");
+    const char *s_xyz = qtaim_find_xml_tag(buf, "<Nuclear Cartesian Coordinates>");
+    const char *s_ctr = qtaim_find_xml_tag(buf, "<Primitive Centers>");
+    const char *s_typ = qtaim_find_xml_tag(buf, "<Primitive Types>");
+    const char *s_exp = qtaim_find_xml_tag(buf, "<Primitive Exponents>");
+    const char *s_occ = qtaim_find_xml_tag(buf, "<Molecular Orbital Occupation Numbers>");
+    const char *s_moc = (p_ext_mo && p_ext_cf && p_ss_rdm)
+        ? p_ext_cf
+        : qtaim_find_xml_tag(buf, "<Molecular Orbital Primitive Coefficients>");
+
+    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C ||
+        !s_z || !s_xyz || !s_ctr || !s_typ || !s_exp || !s_occ || !s_moc) {
+        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C); free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+
+    char *endp = (char *)s_z;
+    for (int32_t i = 0; i < n_atoms; ++i) Z[i] = qtaim_strtod_fortran(endp, &endp);
+    endp = (char *)s_xyz;
+    for (int32_t i = 0; i < n_atoms * 3; ++i) xyz[i] = qtaim_strtod_fortran(endp, &endp);
+    endp = (char *)s_ctr;
+    for (int32_t i = 0; i < n_prims; ++i) p_ctr[i] = (int32_t)strtol(endp, &endp, 10) - 1;
+    endp = (char *)s_typ;
+    for (int32_t i = 0; i < n_prims; ++i) p_typ[i] = (int32_t)strtol(endp, &endp, 10);
+    endp = (char *)s_exp;
+    for (int32_t i = 0; i < n_prims; ++i) p_exp[i] = qtaim_strtod_fortran(endp, &endp);
+    endp = (char *)s_occ;
+    for (int32_t i = 0; i < n_mo_occ && i < n_mo; ++i) occ[i] = qtaim_strtod_fortran(endp, &endp);
+
+    endp = (char *)s_moc;
+    for (int32_t im = 0; im < n_mo; ++im) {
+        const char *m_end = strstr(endp, "</MO Number>");
+        if (m_end) endp = (char *)(m_end + 12);
+        for (int32_t ip = 0; ip < n_prims; ++ip) {
+            mo_C[(size_t)im * n_prims + ip] = qtaim_strtod_fortran(endp, &endp);
+        }
+    }
+
+    /* Optional <Primitive Exponents Lx Ly Lz> for l >= 5 */
+    int32_t *p_lxyz = NULL;
+    const char *s_lxyz = qtaim_find_xml_tag(buf, "<Primitive Exponents Lx Ly Lz>");
+    if (s_lxyz) {
+        p_lxyz = (int32_t *)calloc((size_t)(3 * n_prims), sizeof(int32_t));
+        if (p_lxyz) {
+            endp = (char *)s_lxyz;
+            for (int32_t i = 0; i < 3 * n_prims; ++i) {
+                p_lxyz[i] = (int32_t)strtol(endp, &endp, 10);
+            }
+        }
+    }
+
+    /* Optional <State Specific 1-RDMs> (prefer ZVEC_RELAXED if present, else first <RDM Block>) */
+    double *rdm_override = NULL;
+    if (p_ss_rdm && n_mo == (p_ext_mo ? (int32_t)strtol(p_ext_mo, NULL, 10) : -1)) {
+        const char *blk = strstr(p_ss_rdm, "ZVEC_RELAXED");
+        if (!blk) blk = strstr(p_ss_rdm, "CI_UNRELAXED");
+        if (blk) {
+            const char *nl = strchr(blk, '\n');
+            if (nl) {
+                rdm_override = (double *)calloc((size_t)(n_mo * n_mo), sizeof(double));
+                if (rdm_override) {
+                    endp = (char *)(nl + 1);
+                    for (int32_t k = 0; k < n_mo * n_mo; ++k) {
+                        rdm_override[k] = qtaim_strtod_fortran(endp, &endp);
+                    }
+                }
+            }
+        }
+    }
+
+    /* Preserve pre-NO canonical MO coefficients in case <Active 2-RDMs> references them */
+    double *mo_C_orig = (double *)malloc((size_t)(n_mo * n_prims) * sizeof(double));
+    if (mo_C_orig) memcpy(mo_C_orig, mo_C, (size_t)(n_mo * n_prims) * sizeof(double));
+
+    qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
+        n_atoms, Z, xyz, n_prims, p_ctr, p_typ, p_lxyz, p_exp,
+        n_mo, occ, mo_C, rdm_override, 1, ortho_err_out, perm_repaired_out, status_out);
+    free(p_ctr); free(p_typ); free(p_exp); free(p_lxyz);
+
+    if (wfn) {
+        /* Optional <Active 2-RDMs> / <2RDM Block> (QTAIM-WFX-3.0 correlated cumulant 3D IQA) */
+        const char *s_a2 = qtaim_find_xml_tag(buf, "<Active 2-RDMs>");
+        if (s_a2 && mo_C_orig) {
+            char *ep2 = (char *)s_a2;
+            int32_t n_act = (int32_t)strtol(ep2, &ep2, 10);
+            const char *b2 = strstr(ep2, "<2RDM Block>");
+            if (n_act > 0 && n_act <= n_mo && b2) {
+                int32_t *act_idx = (int32_t *)calloc((size_t)n_act, sizeof(int32_t));
+                int32_t *is_act  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
+                int32_t *in_idx  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
+                double  *d1_act  = (double *)calloc((size_t)(n_act * n_act), sizeof(double));
+                size_t   n4      = (size_t)n_act * (size_t)n_act * (size_t)n_act * (size_t)n_act;
+                double  *p2_act  = (double *)calloc(n4, sizeof(double));
+                if (act_idx && is_act && in_idx && d1_act && p2_act) {
+                    int ok_idx = 1;
+                    for (int32_t u = 0; u < n_act; ++u) {
+                        int32_t id0 = (int32_t)strtol(ep2, &ep2, 10) - 1;
+                        if (id0 < 0 || id0 >= n_mo) { ok_idx = 0; break; }
+                        act_idx[u] = id0;
+                        is_act[id0] = 1;
+                    }
+                    char *ep_b2 = (char *)(b2 + 12);
+                    (void)strtol(ep_b2, &ep_b2, 10); /* state index */
+                    for (size_t k = 0; k < n4; ++k) {
+                        p2_act[k] = qtaim_strtod_fortran(ep_b2, &ep_b2);
+                    }
+                    if (ok_idx) {
+                        int32_t n_inact = 0;
+                        for (int32_t im = 0; im < n_mo; ++im) {
+                            if (is_act[im]) continue;
+                            double occ_im = rdm_override ? rdm_override[im * n_mo + im] : wfn->no_occ[im];
+                            if (occ_im > 1.90) in_idx[n_inact++] = im;
+                        }
+                        for (int32_t u = 0; u < n_act; ++u) {
+                            for (int32_t v = 0; v < n_act; ++v) {
+                                d1_act[u * n_act + v] = rdm_override
+                                    ? rdm_override[act_idx[u] * n_mo + act_idx[v]]
+                                    : ((u == v) ? wfn->no_occ[act_idx[u]] : 0.0);
+                            }
+                        }
+                        qtaim_wfn_set_active_2rdm(
+                            wfn, n_inact, in_idx, n_act, act_idx, mo_C_orig, d1_act, p2_act);
+                    }
+                }
+                free(act_idx); free(is_act); free(in_idx); free(d1_act); free(p2_act);
+            }
+        }
+        /* Optional <External Electromagnetic Fields> */
+        const char *s_fld = qtaim_find_xml_tag(buf, "<External Electromagnetic Fields>");
+        if (s_fld) {
+            endp = (char *)s_fld;
+            for (int k = 0; k < 3; ++k) wfn->ext_efield[k] = qtaim_strtod_fortran(endp, &endp);
+            for (int k = 0; k < 3; ++k) wfn->ext_bfield[k] = qtaim_strtod_fortran(endp, &endp);
+        }
+        /* Optional <Number of EDF Primitives> (ECP / core electron density restoration) */
+        const char *s_nedf = qtaim_find_xml_tag(buf, "<Number of EDF Primitives>");
+        if (s_nedf) {
+            int32_t n_edf = (int32_t)strtol(s_nedf, NULL, 10);
+            const char *ec = qtaim_find_xml_tag(buf, "<EDF Primitive Centers>");
+            const char *et = qtaim_find_xml_tag(buf, "<EDF Primitive Types>");
+            const char *ee = qtaim_find_xml_tag(buf, "<EDF Primitive Exponents>");
+            const char *ew = qtaim_find_xml_tag(buf, "<EDF Primitive Coefficients>");
+            if (n_edf > 0 && ec && et && ee && ew) {
+                int32_t *ea = (int32_t *)calloc((size_t)n_edf, sizeof(int32_t));
+                int32_t *ey = (int32_t *)calloc((size_t)n_edf, sizeof(int32_t));
+                double  *ex = (double *)calloc((size_t)n_edf, sizeof(double));
+                double  *ef = (double *)calloc((size_t)n_edf, sizeof(double));
+                if (ea && ey && ex && ef) {
+                    endp = (char *)ec; for (int32_t i = 0; i < n_edf; ++i) ea[i] = (int32_t)strtol(endp, &endp, 10) - 1;
+                    endp = (char *)et; for (int32_t i = 0; i < n_edf; ++i) ey[i] = (int32_t)strtol(endp, &endp, 10);
+                    endp = (char *)ee; for (int32_t i = 0; i < n_edf; ++i) ex[i] = qtaim_strtod_fortran(endp, &endp);
+                    endp = (char *)ew; for (int32_t i = 0; i < n_edf; ++i) ef[i] = qtaim_strtod_fortran(endp, &endp);
+                    qtaim_wfn_set_edf_primitives(wfn, n_edf, ea, ey, ex, ef);
+                }
+                free(ea); free(ey); free(ex); free(ef);
+            }
+        }
+    }
+
+    free(mo_C_orig);
+    free(rdm_override);
+    free(buf);
+    return wfn;
+}
+
+qtaim_wfn *qtaim_wfn_load_wfx(const char *wfx_path, int32_t *status_out)
+{
+    return qtaim_wfn_load_file(wfx_path, NULL, NULL, NULL, status_out);
+}
+
+/* Unfold contracted/spherical AOs into unnormalized Keith Cartesian primitives for Wide-WFN / WFX-3.0 export */
+static int32_t qtaim_unfold_raw_primitives(
+    const qtaim_wfn *wfn,
+    int32_t **ctr_out,
+    int32_t **typ_out,
+    int32_t **lxyz_out,
+    double **exp_out,
+    double **mo_prim_out)
+{
+    int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    int32_t *ctr = (int32_t *)calloc((size_t)n_terms, sizeof(int32_t));
+    int32_t *typ = (int32_t *)calloc((size_t)n_terms, sizeof(int32_t));
+    int32_t *lxyz = (int32_t *)calloc((size_t)(3 * n_terms), sizeof(int32_t));
+    double  *exps = (double *)calloc((size_t)n_terms, sizeof(double));
+    if (!ctr || !typ || !lxyz || !exps) {
+        free(ctr); free(typ); free(lxyz); free(exps);
+        return -1;
+    }
+
+    int32_t n_raw = 0;
+    for (int32_t it = 0; it < n_terms; ++it) {
+        const qtaim_prim_term *t = &wfn->terms[it];
+        int32_t a_match = 0;
+        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+            double dx = t->center[0] - wfn->atom_xyz[3 * a + 0];
+            double dy = t->center[1] - wfn->atom_xyz[3 * a + 1];
+            double dz = t->center[2] - wfn->atom_xyz[3 * a + 2];
+            if (dx * dx + dy * dy + dz * dz < 1e-18) { a_match = a; break; }
+        }
+        int32_t ktype = qtaim_lxyz_to_keith_type(t->exp_xyz[0], t->exp_xyz[1], t->exp_xyz[2]);
+        int32_t found = -1;
+        for (int32_t r = 0; r < n_raw; ++r) {
+            if (ctr[r] == a_match && typ[r] == ktype &&
+                fabs(exps[r] - t->alpha) <= 1e-12 * (1.0 + t->alpha)) {
+                found = r;
+                break;
+            }
+        }
+        if (found < 0) {
+            ctr[n_raw] = a_match;
+            typ[n_raw] = ktype;
+            lxyz[3 * n_raw + 0] = t->exp_xyz[0];
+            lxyz[3 * n_raw + 1] = t->exp_xyz[1];
+            lxyz[3 * n_raw + 2] = t->exp_xyz[2];
+            exps[n_raw] = t->alpha;
+            ++n_raw;
+        }
+    }
+
+    double *mo_p = (double *)calloc((size_t)(wfn->n_no * n_raw), sizeof(double));
+    if (!mo_p) {
+        free(ctr); free(typ); free(lxyz); free(exps);
+        return -1;
+    }
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+            const qtaim_prim_term *t = &wfn->terms[it];
+            int32_t a_match = 0;
+            for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+                double dx = t->center[0] - wfn->atom_xyz[3 * a + 0];
+                double dy = t->center[1] - wfn->atom_xyz[3 * a + 1];
+                double dz = t->center[2] - wfn->atom_xyz[3 * a + 2];
+                if (dx * dx + dy * dy + dz * dz < 1e-18) { a_match = a; break; }
+            }
+            int32_t ktype = qtaim_lxyz_to_keith_type(t->exp_xyz[0], t->exp_xyz[1], t->exp_xyz[2]);
+            int32_t r_idx = 0;
+            for (int32_t r = 0; r < n_raw; ++r) {
+                if (ctr[r] == a_match && typ[r] == ktype &&
+                    fabs(exps[r] - t->alpha) <= 1e-12 * (1.0 + t->alpha)) {
+                    r_idx = r;
+                    break;
+                }
+            }
+            for (int32_t im = 0; im < wfn->n_no; ++im) {
+                mo_p[(size_t)im * n_raw + r_idx] += wfn->no_C[(size_t)im * wfn->nao + mu] * t->weight;
+            }
+        }
+    }
+
+    *ctr_out = ctr;
+    *typ_out = typ;
+    *lxyz_out = lxyz;
+    *exp_out = exps;
+    *mo_prim_out = mo_p;
+    return n_raw;
+}
+
+int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path)
+{
+    if (!wfn || !path) return QTAIM_ERR_ARG;
+    int32_t *ctr = NULL, *typ = NULL, *lxyz = NULL;
+    double *exps = NULL, *mo_p = NULL;
+    int32_t n_raw = qtaim_unfold_raw_primitives(wfn, &ctr, &typ, &lxyz, &exps, &mo_p);
+    if (n_raw <= 0) return QTAIM_ERR_NOMEM;
+
+    FILE *fp = fopen(path, "wb");
+    if (!fp) {
+        free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+        return QTAIM_ERR_IO;
+    }
+    fprintf(fp, "WIDE WFN — QTAIM Free-Form Arbitrary-Width Wavefunction\n");
+    fprintf(fp, "GAUSSIAN %d MOL ORBITALS %d PRIMITIVES %d NUCLEI\n", wfn->n_no, n_raw, wfn->n_atoms);
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        fprintf(fp, "  ATOM %d (CENTRE %d) %.16e %.16e %.16e CHARGE = %.10f\n",
+                a + 1, a + 1,
+                wfn->atom_xyz[3 * a + 0], wfn->atom_xyz[3 * a + 1], wfn->atom_xyz[3 * a + 2],
+                wfn->atomic_Z[a]);
+    }
+    for (int32_t i = 0; i < n_raw; ++i) {
+        if (i % 12 == 0) fprintf(fp, "CENTRE ASSIGNMENTS  ");
+        fprintf(fp, " %d", ctr[i] + 1);
+        if (i % 12 == 11 || i == n_raw - 1) fprintf(fp, "\n");
+    }
+    for (int32_t i = 0; i < n_raw; ++i) {
+        if (i % 12 == 0) fprintf(fp, "TYPE ASSIGNMENTS    ");
+        fprintf(fp, " %d", typ[i]);
+        if (i % 12 == 11 || i == n_raw - 1) fprintf(fp, "\n");
+    }
+    for (int32_t i = 0; i < n_raw; ++i) {
+        if (i % 5 == 0) fprintf(fp, "EXPONENTS ");
+        fprintf(fp, " %.16e", exps[i]);
+        if (i % 5 == 4 || i == n_raw - 1) fprintf(fp, "\n");
+    }
+    for (int32_t im = 0; im < wfn->n_no; ++im) {
+        fprintf(fp, "MO %d    OCC NO = %.16e  ORB. ENERGY = 0.0000000000000000e+00\n",
+                im + 1, wfn->no_occ[im]);
+        for (int32_t ip = 0; ip < n_raw; ++ip) {
+            fprintf(fp, " %.16e", mo_p[(size_t)im * n_raw + ip]);
+            if (ip % 5 == 4 || ip == n_raw - 1) fprintf(fp, "\n");
+        }
+    }
+    fprintf(fp, "END DATA\n");
+    fclose(fp);
+    free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
+{
+    if (!wfn || !path) return QTAIM_ERR_ARG;
+    int32_t *ctr = NULL, *typ = NULL, *lxyz = NULL;
+    double *exps = NULL, *mo_p = NULL;
+    int32_t n_raw = qtaim_unfold_raw_primitives(wfn, &ctr, &typ, &lxyz, &exps, &mo_p);
+    if (n_raw <= 0) return QTAIM_ERR_NOMEM;
+
+    FILE *fp = fopen(path, "wb");
+    if (!fp) {
+        free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+        return QTAIM_ERR_IO;
+    }
+    double z_tot = 0.0;
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) z_tot += wfn->atomic_Z[a];
+
+    fprintf(fp, "<Title>\n QTAIM-WFX-3.0 Wavefunction\n</Title>\n");
+    fprintf(fp, "<Keywords>\n GTO\n</Keywords>\n");
+    fprintf(fp, "<Number of Nuclei>\n %d\n</Number of Nuclei>\n", wfn->n_atoms);
+    fprintf(fp, "<Number of Primitives>\n %d\n</Number of Primitives>\n", n_raw);
+    fprintf(fp, "<Number of Occupied Molecular Orbitals>\n %d\n</Number of Occupied Molecular Orbitals>\n", wfn->n_no);
+    fprintf(fp, "<Net Charge>\n %.15e\n</Net Charge>\n", z_tot - wfn->nelec);
+    fprintf(fp, "<Number of Electrons>\n %d\n</Number of Electrons>\n", (int)(wfn->nelec + 0.5));
+    fprintf(fp, "<Nuclear Charges>\n");
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) fprintf(fp, " %.15e\n", wfn->atomic_Z[a]);
+    fprintf(fp, "</Nuclear Charges>\n<Nuclear Cartesian Coordinates>\n");
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        fprintf(fp, " %.15e %.15e %.15e\n",
+                wfn->atom_xyz[3 * a + 0], wfn->atom_xyz[3 * a + 1], wfn->atom_xyz[3 * a + 2]);
+    }
+    fprintf(fp, "</Nuclear Cartesian Coordinates>\n<Primitive Centers>\n");
+    for (int32_t i = 0; i < n_raw; ++i) {
+        fprintf(fp, " %d%s", ctr[i] + 1, (i % 5 == 4 || i == n_raw - 1) ? "\n" : "");
+    }
+    fprintf(fp, "</Primitive Centers>\n<Primitive Types>\n");
+    for (int32_t i = 0; i < n_raw; ++i) {
+        fprintf(fp, " %d%s", typ[i], (i % 5 == 4 || i == n_raw - 1) ? "\n" : "");
+    }
+    fprintf(fp, "</Primitive Types>\n<Primitive Exponents>\n");
+    for (int32_t i = 0; i < n_raw; ++i) {
+        fprintf(fp, " %.15e%s", exps[i], (i % 5 == 4 || i == n_raw - 1) ? "\n" : "");
+    }
+    fprintf(fp, "</Primitive Exponents>\n<Molecular Orbital Occupation Numbers>\n");
+    for (int32_t im = 0; im < wfn->n_no; ++im) fprintf(fp, " %.15e\n", wfn->no_occ[im]);
+    fprintf(fp, "</Molecular Orbital Occupation Numbers>\n<Molecular Orbital Primitive Coefficients>\n");
+    for (int32_t im = 0; im < wfn->n_no; ++im) {
+        fprintf(fp, "<MO Number>\n %d\n</MO Number>\n", im + 1);
+        for (int32_t ip = 0; ip < n_raw; ++ip) {
+            fprintf(fp, " %.15e%s", mo_p[(size_t)im * n_raw + ip], (ip % 5 == 4 || ip == n_raw - 1) ? "\n" : "");
+        }
+    }
+    fprintf(fp, "</Molecular Orbital Primitive Coefficients>\n");
+    fprintf(fp, "<QTAIM Extended WFX Version>\n QTAIM-WFX-3.0  libqtaim\n</QTAIM Extended WFX Version>\n");
+    fprintf(fp, "<Primitive Exponents Lx Ly Lz>\n");
+    for (int32_t i = 0; i < n_raw; ++i) {
+        fprintf(fp, " %d %d %d\n", lxyz[3 * i + 0], lxyz[3 * i + 1], lxyz[3 * i + 2]);
+    }
+    fprintf(fp, "</Primitive Exponents Lx Ly Lz>\n");
+    if (wfn->n_edf > 0 && wfn->edf_terms) {
+        fprintf(fp, "<Number of EDF Primitives>\n %d\n</Number of EDF Primitives>\n", wfn->n_edf);
+        fprintf(fp, "<EDF Primitive Centers>\n");
+        for (int32_t i = 0; i < wfn->n_edf; ++i) {
+            int32_t best_a = 0;
+            double best_d2 = 1e300;
+            for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+                double dx = wfn->edf_terms[i].center[0] - wfn->atom_xyz[3 * a + 0];
+                double dy = wfn->edf_terms[i].center[1] - wfn->atom_xyz[3 * a + 1];
+                double dz = wfn->edf_terms[i].center[2] - wfn->atom_xyz[3 * a + 2];
+                double d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 < best_d2) { best_d2 = d2; best_a = a; }
+            }
+            fprintf(fp, " %d%s", best_a + 1, (i % 5 == 4 || i == wfn->n_edf - 1) ? "\n" : "");
+        }
+        fprintf(fp, "</EDF Primitive Centers>\n<EDF Primitive Types>\n");
+        for (int32_t i = 0; i < wfn->n_edf; ++i) {
+            int32_t kt = qtaim_lxyz_to_keith_type(
+                wfn->edf_terms[i].exp_xyz[0], wfn->edf_terms[i].exp_xyz[1], wfn->edf_terms[i].exp_xyz[2]);
+            if (kt <= 0) kt = 1;
+            fprintf(fp, " %d%s", kt, (i % 5 == 4 || i == wfn->n_edf - 1) ? "\n" : "");
+        }
+        fprintf(fp, "</EDF Primitive Types>\n<EDF Primitive Exponents>\n");
+        for (int32_t i = 0; i < wfn->n_edf; ++i) {
+            fprintf(fp, " %.15e%s", wfn->edf_terms[i].alpha, (i % 5 == 4 || i == wfn->n_edf - 1) ? "\n" : "");
+        }
+        fprintf(fp, "</EDF Primitive Exponents>\n<EDF Primitive Coefficients>\n");
+        for (int32_t i = 0; i < wfn->n_edf; ++i) {
+            fprintf(fp, " %.15e%s", wfn->edf_terms[i].coeff, (i % 5 == 4 || i == wfn->n_edf - 1) ? "\n" : "");
+        }
+        fprintf(fp, "</EDF Primitive Coefficients>\n");
+    }
+    fprintf(fp, "<End of WFX File>\n");
+    fclose(fp);
+    free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
+    return QTAIM_OK;
+}
+
+qtaim_wfn *qtaim_wfn_create_raw_prims(
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    int32_t n_prims,
+    const int32_t *prim_center_0based,
+    const int32_t *prim_keith_type,
+    const int32_t *prim_lxyz_explicit,
+    const double *prim_exponents,
+    int32_t n_mo,
+    const double *mo_occ,
+    const double *mo_prim_coeffs,
+    const double *rdm1_mo_optional,
+    int32_t check_unit_mos,
+    double *ortho_err_out,
+    int32_t *perm_repaired_out,
+    int32_t *status_out)
+{
+    if (n_atoms < 1 || !atomic_Z || !atom_xyz || n_prims < 1 || !prim_center_0based ||
+        (!prim_keith_type && !prim_lxyz_explicit) || !prim_exponents ||
+        n_mo < 1 || !mo_occ || !mo_prim_coeffs) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    double *Z   = (double *)malloc((size_t)n_atoms * sizeof(double));
+    double *xyz = (double *)malloc((size_t)(3 * n_atoms) * sizeof(double));
+    double *occ = (double *)malloc((size_t)n_mo * sizeof(double));
+    double *C   = (double *)malloc((size_t)n_mo * (size_t)n_prims * sizeof(double));
+    if (!Z || !xyz || !occ || !C) {
+        free(Z); free(xyz); free(occ); free(C);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+    memcpy(Z,   atomic_Z,       (size_t)n_atoms * sizeof(double));
+    memcpy(xyz, atom_xyz,       (size_t)(3 * n_atoms) * sizeof(double));
+    memcpy(occ, mo_occ,         (size_t)n_mo * sizeof(double));
+    memcpy(C,   mo_prim_coeffs, (size_t)n_mo * (size_t)n_prims * sizeof(double));
+
+    qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
+        n_atoms, Z, xyz, n_prims, prim_center_0based, prim_keith_type, prim_lxyz_explicit,
+        prim_exponents, n_mo, occ, C, rdm1_mo_optional, check_unit_mos,
+        ortho_err_out, perm_repaired_out, status_out);
+    if (wfn && !check_unit_mos && ortho_err_out) {
+        /* Report |Tr(D_AO S_prim) - nelec| for multi-channel 2c/4c spinor expansions */
+        double *S = (double *)calloc((size_t)n_prims * (size_t)n_prims, sizeof(double));
+        if (S && qtaim_md_int1e(wfn, S, NULL, NULL) == QTAIM_OK) {
+            double tr = 0.0;
+            for (size_t k = 0; k < (size_t)n_prims * (size_t)n_prims; ++k) {
+                tr += wfn->dm1_ao[k] * S[k];
+            }
+            *ortho_err_out = fabs(tr - wfn->nelec);
+        }
+        free(S);
+    }
+    return wfn;
+}
+
+qtaim_wfn *qtaim_wfn_from_caveman(
+    qtaim_ctx *ctx,
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    int32_t net_charge,
+    int32_t multiplicity,
+    double *scf_energy_out)
+{
+    if (n_atoms < 1 || !atomic_Z || !atom_xyz) return NULL;
+    int32_t z_sum = 0;
+    for (int32_t a = 0; a < n_atoms; ++a) z_sum += (int32_t)llround(atomic_Z[a]);
+    int32_t nelec = z_sum - net_charge;
+    if (nelec < 1) return NULL;
+    int32_t mult = (multiplicity >= 1) ? multiplicity : ((nelec & 1) ? 2 : 1);
+    int32_t n_open = mult - 1;
+    if (n_open < 0 || n_open > nelec || ((nelec - n_open) & 1) != 0) {
+        n_open = (nelec & 1);
+    }
+    int32_t n_closed = (nelec - n_open) / 2;
+    int32_t n_occ = n_closed + n_open;
+
+    /* Build compact Jensen-style tight-nucleus Spherical-Harmonic GTO basis per atom */
+    int32_t max_sh = 12 * n_atoms;
+    int32_t *sh_a = (int32_t *)calloc((size_t)max_sh, sizeof(int32_t));
+    int32_t *sh_l = (int32_t *)calloc((size_t)max_sh, sizeof(int32_t));
+    int32_t *sh_n = (int32_t *)calloc((size_t)max_sh, sizeof(int32_t));
+    double  *exps = (double *)calloc((size_t)(max_sh * 4), sizeof(double));
+    double  *cfs  = (double *)calloc((size_t)(max_sh * 4), sizeof(double));
+    if (!sh_a || !sh_l || !sh_n || !exps || !cfs) {
+        free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
+        return NULL;
+    }
+
+    int32_t n_sh = 0, ip = 0, nao = 0;
+    for (int32_t a = 0; a < n_atoms; ++a) {
+        double z = atomic_Z[a];
+        if (z <= 2.5) {
+            /* H, He: tight Fermi-contact contracted core + 3 split valence s + 1p polarization */
+            double z2 = z * z;
+            sh_a[n_sh] = a; sh_l[n_sh] = 0; sh_n[n_sh] = 3;
+            exps[ip] = 260.0 * z2; cfs[ip++] = 0.0062;
+            exps[ip] =  39.0 * z2; cfs[ip++] = 0.0460;
+            exps[ip] =   8.8 * z2; cfs[ip++] = 0.2200;
+            ++n_sh; nao += 1;
+            const double val_s[3] = {2.10 * z2, 0.58 * z2, 0.165 * z2};
+            for (int k = 0; k < 3; ++k) {
+                sh_a[n_sh] = a; sh_l[n_sh] = 0; sh_n[n_sh] = 1;
+                exps[ip] = val_s[k]; cfs[ip++] = 1.0;
+                ++n_sh; nao += 1;
+            }
+            sh_a[n_sh] = a; sh_l[n_sh] = 1; sh_n[n_sh] = 1;
+            exps[ip] = 0.85 * z2; cfs[ip++] = 1.0;
+            ++n_sh; nao += 3;
+        } else {
+            /* Z >= 3 (Li..): tight 1s core + 2s/2p split valence + Spherical 5d polarization */
+            double z2 = z * z;
+            double zeff = (z > 2.0) ? (0.35 * (z - 2.0) + 0.65) : 1.0;
+            double zv2 = zeff * zeff;
+            sh_a[n_sh] = a; sh_l[n_sh] = 0; sh_n[n_sh] = 4;
+            exps[ip] = 180.0 * z2; cfs[ip++] = 0.0045;
+            exps[ip] =  27.0 * z2; cfs[ip++] = 0.0340;
+            exps[ip] =   5.8 * z2; cfs[ip++] = 0.1850;
+            exps[ip] =   1.4 * z2; cfs[ip++] = 0.5600;
+            ++n_sh; nao += 1;
+
+            sh_a[n_sh] = a; sh_l[n_sh] = 0; sh_n[n_sh] = 1;
+            exps[ip] = 0.45 * z2; cfs[ip++] = 1.0;
+            ++n_sh; nao += 1;
+
+            const double vs2[2] = {0.52 * zv2, 0.14 * zv2};
+            for (int k = 0; k < 2; ++k) {
+                sh_a[n_sh] = a; sh_l[n_sh] = 0; sh_n[n_sh] = 1;
+                exps[ip] = vs2[k]; cfs[ip++] = 1.0;
+                ++n_sh; nao += 1;
+            }
+            const double vp2[2] = {1.15 * zv2, 0.26 * zv2};
+            for (int k = 0; k < 2; ++k) {
+                sh_a[n_sh] = a; sh_l[n_sh] = 1; sh_n[n_sh] = 1;
+                exps[ip] = vp2[k]; cfs[ip++] = 1.0;
+                ++n_sh; nao += 3;
+            }
+            sh_a[n_sh] = a; sh_l[n_sh] = 2; sh_n[n_sh] = 1;
+            exps[ip] = 0.55 * zv2; cfs[ip++] = 1.0;
+            ++n_sh; nao += 5;
+        }
+    }
+
+    double dummy_occ[1] = {1.0};
+    double *dummy_C = (double *)calloc((size_t)nao, sizeof(double));
+    dummy_C[0] = 1.0;
+    qtaim_wfn *seed = qtaim_wfn_create_gto(
+        n_atoms, atomic_Z, atom_xyz, n_sh, sh_a, sh_l, sh_n, exps, cfs, 0, 1, 1, dummy_occ, dummy_C);
+    free(dummy_C);
+    if (!seed || n_occ > nao) {
+        qtaim_wfn_destroy(seed);
+        free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
+        return NULL;
+    }
+
+    size_t nn = (size_t)nao * (size_t)nao;
+    double *S = (double *)calloc(nn, sizeof(double));
+    double *T = (double *)calloc(nn, sizeof(double));
+    double *V = (double *)calloc(nn, sizeof(double));
+    double *H = (double *)calloc(nn, sizeof(double));
+    double *s_ev = (double *)calloc((size_t)nao, sizeof(double));
+    double *Us   = (double *)calloc(nn, sizeof(double));
+    double *X    = (double *)calloc(nn, sizeof(double));
+    qtaim_md_int1e(seed, S, T, V);
+    for (size_t k = 0; k < nn; ++k) H[k] = T[k] + V[k];
+
+    /* Scale-relative Löwdin canonical orthogonalizer X = S^{-1/2} (Principle 6) */
+    qtaim_dsyev(nao, S, s_ev, Us);
+    double s_max = (s_ev[nao - 1] > 0.0) ? s_ev[nao - 1] : 1.0;
+    for (int32_t i = 0; i < nao; ++i) {
+        for (int32_t j = 0; j < nao; ++j) {
+            double acc = 0.0;
+            for (int32_t m = 0; m < nao; ++m) {
+                if (s_ev[m] > 1e-9 * s_max) {
+                    acc += Us[i * nao + m] * (1.0 / sqrt(s_ev[m])) * Us[j * nao + m];
+                }
+            }
+            X[i * nao + j] = acc;
+        }
+    }
+
+    double v_nn = 0.0;
+    for (int32_t a = 0; a < n_atoms; ++a) {
+        for (int32_t b = a + 1; b < n_atoms; ++b) {
+            double dx = atom_xyz[3*a+0] - atom_xyz[3*b+0];
+            double dy = atom_xyz[3*a+1] - atom_xyz[3*b+1];
+            double dz = atom_xyz[3*a+2] - atom_xyz[3*b+2];
+            double r = sqrt(dx*dx + dy*dy + dz*dz);
+            if (r > 1e-12) v_nn += atomic_Z[a] * atomic_Z[b] / r;
+        }
+    }
+
+    double *C_orb = (double *)calloc(nn, sizeof(double));
+    double *evals = (double *)calloc((size_t)nao, sizeof(double));
+    double *Tmp   = (double *)calloc(nn, sizeof(double));
+    double *Fo    = (double *)calloc(nn, sizeof(double));
+    double *Vo    = (double *)calloc(nn, sizeof(double));
+
+    /* Initial core-Hamiltonian guess */
+    qtaim_dgemm(0, 0, nao, nao, nao, 1.0, H, X, 0.0, Tmp);
+    qtaim_dgemm(1, 0, nao, nao, nao, 1.0, X, Tmp, 0.0, Fo);
+    qtaim_dsyev(nao, Fo, evals, Vo);
+    qtaim_dgemm(0, 0, nao, nao, nao, 1.0, X, Vo, 0.0, C_orb);
+
+    double e_scf = evals[0] + v_nn;
+    if (nelec >= 2) {
+        double *eri = (double *)calloc(nn * nn, sizeof(double));
+        double *D   = (double *)calloc(nn, sizeof(double));
+        double *D_o = (double *)calloc(nn, sizeof(double));
+        double *F   = (double *)calloc(nn, sizeof(double));
+        double *F_prev = (double *)calloc(nn, sizeof(double));
+        if (eri && D && D_o && F && F_prev) {
+            qtaim_md_int2e_full(ctx, seed, eri);
+            double e_prev = 0.0;
+            for (int iter = 0; iter < 85; ++iter) {
+                for (int32_t mu = 0; mu < nao; ++mu) {
+                    for (int32_t nu = 0; nu < nao; ++nu) {
+                        double dc = 0.0, dop = 0.0;
+                        for (int32_t k = 0; k < n_closed; ++k) dc += 2.0 * C_orb[mu * nao + k] * C_orb[nu * nao + k];
+                        for (int32_t k = n_closed; k < n_occ; ++k) dop += 1.0 * C_orb[mu * nao + k] * C_orb[nu * nao + k];
+                        D[mu * nao + nu] = dc + dop;
+                        D_o[mu * nao + nu] = dop;
+                    }
+                }
+                double e_el = 0.0;
+                for (int32_t mu = 0; mu < nao; ++mu) {
+                    for (int32_t nu = 0; nu < nao; ++nu) {
+                        double g_mn = 0.0;
+                        for (int32_t ka = 0; ka < nao; ++ka) {
+                            for (int32_t la = 0; la < nao; ++la) {
+                                double j_int = eri[(((size_t)mu * nao + nu) * nao + ka) * nao + la];
+                                double k_int = eri[(((size_t)mu * nao + ka) * nao + nu) * nao + la];
+                                g_mn += D[ka * nao + la] * (j_int - 0.5 * k_int)
+                                      - 0.5 * D_o[ka * nao + la] * k_int;
+                            }
+                        }
+                        double f_raw = H[mu * nao + nu] + g_mn;
+                        e_el += 0.5 * D[mu * nao + nu] * (H[mu * nao + nu] + f_raw);
+                        F[mu * nao + nu] = (iter > 0 && iter < 12) ? (0.7 * f_raw + 0.3 * F_prev[mu * nao + nu]) : f_raw;
+                        F_prev[mu * nao + nu] = F[mu * nao + nu];
+                    }
+                }
+                e_scf = e_el + v_nn;
+                if (iter > 2 && fabs(e_scf - e_prev) < 1e-11) break;
+                e_prev = e_scf;
+                qtaim_dgemm(0, 0, nao, nao, nao, 1.0, F, X, 0.0, Tmp);
+                qtaim_dgemm(1, 0, nao, nao, nao, 1.0, X, Tmp, 0.0, Fo);
+                qtaim_dsyev(nao, Fo, evals, Vo);
+                qtaim_dgemm(0, 0, nao, nao, nao, 1.0, X, Vo, 0.0, C_orb);
+            }
+        }
+        free(eri); free(D); free(D_o); free(F); free(F_prev);
+    }
+
+    double *occ_out = (double *)calloc((size_t)n_occ, sizeof(double));
+    double *no_C    = (double *)calloc((size_t)(n_occ * nao), sizeof(double));
+    for (int32_t k = 0; k < n_occ; ++k) {
+        occ_out[k] = (k < n_closed) ? 2.0 : 1.0;
+        for (int32_t mu = 0; mu < nao; ++mu) {
+            no_C[k * nao + mu] = C_orb[mu * nao + k];
+        }
+    }
+    qtaim_wfn *res = qtaim_wfn_create_gto(
+        n_atoms, atomic_Z, atom_xyz, n_sh, sh_a, sh_l, sh_n, exps, cfs, 0, 1, n_occ, occ_out, no_C);
+    if (res && n_open == 0 && nelec >= 2) {
+        qtaim_wfn_set_rhf_exchange_cumulant(res);
+    }
+    if (scf_energy_out) *scf_energy_out = e_scf;
+
+    qtaim_wfn_destroy(seed);
+    free(occ_out); free(no_C);
+    free(C_orb); free(evals); free(Tmp); free(Fo); free(Vo);
+    free(S); free(T); free(V); free(H); free(s_ev); free(Us); free(X);
+    free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
+    return res;
+}

@@ -1,0 +1,262 @@
+cmake_minimum_required(VERSION 3.20)
+project(QTAIM VERSION 1.3.0 LANGUAGES C)
+
+# Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
+  message(FATAL_ERROR "In-source builds are forbidden by CONVENTIONS.md. Use: cmake -B build -G Ninja")
+endif()
+
+set(CMAKE_C_STANDARD 17)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_C_EXTENSIONS OFF)
+
+option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS threads" ON)
+option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
+option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)
+option(QTAIM_ENABLE_WOLFRAM "Enable Wolfram Language 15 native, FFI, and out-of-source .nb targets" ON)
+
+find_package(Threads REQUIRED)
+if(QTAIM_ENABLE_OPENMP)
+  find_package(OpenMP)
+endif()
+
+# Three-Tier BLAS/LAPACK Resolution (CONVENTIONS.md Section 1.5)
+set(QTAIM_LINALG_LIBS "")
+set(QTAIM_LINALG_DEFS "")
+if(QTAIM_USE_SYSTEM_BLAS)
+  find_package(BLAS QUIET)
+  find_package(LAPACK QUIET)
+  if(BLAS_FOUND AND LAPACK_FOUND)
+    list(APPEND QTAIM_LINALG_LIBS ${LAPACK_LIBRARIES} ${BLAS_LIBRARIES})
+    list(APPEND QTAIM_LINALG_DEFS QTAIM_HAVE_SYSTEM_BLAS_LAPACK=1)
+    message(STATUS "QTAIM Linear Algebra: Tier 1 (System BLAS/LAPACK)")
+  endif()
+endif()
+if(NOT QTAIM_LINALG_DEFS AND QTAIM_FETCH_LAPACK)
+  include(CheckLanguage)
+  check_language(Fortran)
+  if(CMAKE_Fortran_COMPILER)
+    enable_language(Fortran)
+    include(FetchContent)
+    FetchContent_Declare(
+      reflapack
+      GIT_REPOSITORY https://github.com/Reference-LAPACK/lapack.git
+      GIT_TAG v3.12.0
+    )
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(reflapack)
+    list(APPEND QTAIM_LINALG_LIBS lapack blas)
+    list(APPEND QTAIM_LINALG_DEFS QTAIM_HAVE_FETCH_LAPACK=1)
+    message(STATUS "QTAIM Linear Algebra: Tier 2 (Fetched Reference-LAPACK)")
+  endif()
+endif()
+if(NOT QTAIM_LINALG_DEFS)
+  message(STATUS "QTAIM Linear Algebra: Tier 3 (Built-in pure-C17 mathlib)")
+endif()
+
+function(qtaim_apply_c_flags tgt use_ext_linalg)
+  if(MSVC)
+    target_compile_options(${tgt} PRIVATE /W4 /WX)
+  else()
+    target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic -Werror=vla -Werror)
+  endif()
+  target_link_libraries(${tgt} PRIVATE Threads::Threads)
+  if(UNIX)
+    target_link_libraries(${tgt} PRIVATE m ${CMAKE_DL_LIBS})
+  endif()
+  if(QTAIM_ENABLE_OPENMP AND OpenMP_C_FOUND)
+    target_link_libraries(${tgt} PRIVATE OpenMP::OpenMP_C)
+  endif()
+  if(use_ext_linalg AND QTAIM_LINALG_LIBS)
+    target_compile_definitions(${tgt} PRIVATE ${QTAIM_LINALG_DEFS})
+    target_link_libraries(${tgt} PRIVATE ${QTAIM_LINALG_LIBS})
+  endif()
+endfunction()
+
+set(QTAIM_MODULE_RELPATHS
+  "src/qtaim_linalg.c"
+  "src/QTAIM.c"
+  "src/qtaim_ints_md.c"
+  "src/qtaim_wfx.c"
+  "src/qtaim_sym_crystal.c"
+  "src/qtaim_ga44_plugin.c"
+)
+
+# 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
+add_library(qtaim SHARED ${QTAIM_MODULE_RELPATHS})
+target_include_directories(qtaim
+  PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+          $<INSTALL_INTERFACE:include>
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+target_compile_definitions(qtaim PRIVATE QTAIM_BUILD_SHARED=1)
+set_target_properties(qtaim PROPERTIES
+  VERSION ${PROJECT_VERSION}
+  SOVERSION ${PROJECT_VERSION_MAJOR}
+  POSITION_INDEPENDENT_CODE ON
+)
+qtaim_apply_c_flags(qtaim TRUE)
+
+# 2. Static library
+add_library(qtaim_static STATIC ${QTAIM_MODULE_RELPATHS})
+target_include_directories(qtaim_static
+  PUBLIC  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+          $<INSTALL_INTERFACE:include>
+  PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+set_target_properties(qtaim_static PROPERTIES OUTPUT_NAME qtaim_static POSITION_INDEPENDENT_CODE ON)
+qtaim_apply_c_flags(qtaim_static TRUE)
+
+# 3. Single-File Drop-In Amalgamation Target (build/amalgamation/{QTAIM.h,QTAIM.c})
+set(QTAIM_AMALG_DIR "${CMAKE_CURRENT_BINARY_DIR}/amalgamation")
+set(QTAIM_AMALG_H   "${QTAIM_AMALG_DIR}/QTAIM.h")
+set(QTAIM_AMALG_C   "${QTAIM_AMALG_DIR}/QTAIM.c")
+string(REPLACE ";" "," QTAIM_MODS_CSV "${QTAIM_MODULE_RELPATHS}")
+
+add_custom_command(
+  OUTPUT "${QTAIM_AMALG_H}" "${QTAIM_AMALG_C}"
+  COMMAND "${CMAKE_COMMAND}"
+          "-DSRC_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+          "-DOUT_DIR=${QTAIM_AMALG_DIR}"
+          "-DMODULE_FILES=${QTAIM_MODS_CSV}"
+          -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/amalgamate_qtaim.cmake"
+  DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h"
+          "${CMAKE_CURRENT_SOURCE_DIR}/src/qtaim_internal.h"
+          "${CMAKE_CURRENT_SOURCE_DIR}/tools/amalgamate_qtaim.cmake"
+          ${QTAIM_MODULE_RELPATHS}
+  COMMENT "Generating single-file ISO C17 amalgamation ${QTAIM_AMALG_C}"
+  VERBATIM
+)
+add_custom_target(qtaim_amalgamation ALL DEPENDS "${QTAIM_AMALG_H}" "${QTAIM_AMALG_C}")
+
+# 4. Standalone C17 Example
+add_executable(example_h2_iqa_c examples/example_h2_iqa.c)
+target_link_libraries(example_h2_iqa_c PRIVATE qtaim)
+qtaim_apply_c_flags(example_h2_iqa_c FALSE)
+
+# 5. Triple-Stack CTest Suite (including forced Tier-3 internal mathlib + single-file amalgamation test!)
+enable_testing()
+
+add_executable(test_conventions_c tests/test_conventions.c)
+target_link_libraries(test_conventions_c PRIVATE qtaim)
+target_compile_definitions(test_conventions_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_conventions_c FALSE)
+add_test(NAME stack1_conventions_and_determinism COMMAND test_conventions_c)
+
+add_library(qtaim_demo_plugin SHARED tests/demo_sector_plugin.c)
+target_link_libraries(qtaim_demo_plugin PRIVATE qtaim)
+target_compile_definitions(qtaim_demo_plugin PRIVATE QTAIM_BUILD_SHARED=1)
+qtaim_apply_c_flags(qtaim_demo_plugin FALSE)
+
+add_executable(test_qtaim_c tests/test_qtaim_c.c)
+target_link_libraries(test_qtaim_c PRIVATE qtaim)
+add_dependencies(test_qtaim_c qtaim_demo_plugin)
+target_compile_definitions(test_qtaim_c PRIVATE
+  QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
+  QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
+)
+qtaim_apply_c_flags(test_qtaim_c FALSE)
+add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
+
+add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
+target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_amalg_internal_c qtaim_demo_plugin)
+target_compile_definitions(test_amalg_internal_c PRIVATE
+  QTAIM_FORCE_INTERNAL_MATHLIB=1
+  QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
+  QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
+)
+qtaim_apply_c_flags(test_amalg_internal_c FALSE)
+add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
+
+add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
+
+# 6. Wolfram Language 15 Native (Stack 2), WL Calling C (Stack 3), & Out-of-Source Evaluated .nb
+if(QTAIM_ENABLE_WOLFRAM)
+  find_program(WOLFRAM_CLI NAMES wolfram WolframKernel PATHS /usr/local/bin /opt/Wolfram/WolframEngine/bin)
+  if(WOLFRAM_CLI)
+    set(QTAIM_NB_OUT "${CMAKE_CURRENT_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb")
+
+    add_custom_command(
+      OUTPUT "${QTAIM_NB_OUT}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/notebooks"
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/BuildEvaluatedNotebook.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+              "$<TARGET_FILE:qtaim>"
+              "${QTAIM_NB_OUT}"
+      DEPENDS qtaim
+              "${CMAKE_CURRENT_SOURCE_DIR}/CONVENTIONS.md"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/QTAIM.wl"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/QTAIMC.wl"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/BuildEvaluatedNotebook.wls"
+      COMMENT "Building and evaluating out-of-source Wolfram Notebook ${QTAIM_NB_OUT}"
+      VERBATIM
+    )
+    add_custom_target(qtaim_notebook ALL DEPENDS "${QTAIM_NB_OUT}")
+
+    add_test(
+      NAME stack2_wolfram_native
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMNative.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+    )
+    set_tests_properties(stack2_wolfram_native PROPERTIES RESOURCE_GROUPS "wolfram_seats:1")
+
+    add_test(
+      NAME stack3_wolfram_calling_c
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMCallingC.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+              "$<TARGET_FILE:qtaim>"
+    )
+    set_tests_properties(stack3_wolfram_calling_c PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+
+    add_test(
+      NAME stack3_evaluated_notebook_replay
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/VerifyEvaluatedNotebook.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+              "$<TARGET_FILE:qtaim>"
+              "${QTAIM_NB_OUT}"
+    )
+    set_tests_properties(stack3_evaluated_notebook_replay PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+
+    add_test(
+      NAME stack3_wolfram_example
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/examples/example_h2_triplestack.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+              "$<TARGET_FILE:qtaim>"
+    )
+    set_tests_properties(stack3_wolfram_example PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+  endif()
+endif()
+
+# 7. Cross-Repo Amalgamation Synchronizer (DIRAC, Dalton, OpenMolcas, PySCF, CP2K)
+set(QTAIM_HOST_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/..")
+add_custom_target(sync_host_amalgamation
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/dirac/src/qtaim"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/QTAIM.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dirac/src/qtaim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/dalton/DALTON/aim"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/QTAIM.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/dalton/DALTON/aim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/QTAIM.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/OpenMolcas/src/qtaim_util/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/QTAIM.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/pyscf/pyscf/lib/qtaim/QTAIM.c"
+  COMMAND "${CMAKE_COMMAND}" -E make_directory "${QTAIM_HOST_ROOT}/cp2k/src/qtaim"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_H}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/QTAIM.h"
+  COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${QTAIM_AMALG_C}" "${QTAIM_HOST_ROOT}/cp2k/src/qtaim/QTAIM.c"
+  DEPENDS qtaim_amalgamation
+  COMMENT "Synchronizing amalgamated QTAIM.h + QTAIM.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
+  VERBATIM
+)

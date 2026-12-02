@@ -1,0 +1,348 @@
+# QTAIM Authoritative Conventions, Seven Principles, & QTAIM-WFX-3.0 Standard
+
+Every C17 translation unit, public header, Wolfram Language 15 package, out-of-source evaluated Wolfram Notebook, CTest target, standalone example, DIRAC wavefunction exporter, scene file, and HTML article in `QTAIM` consults this single document as the authoritative specification for architectural principles, units, signs, basis orderings, wavefunction file formats (`.wfn`, `Wide-WFN`, and `QTAIM-WFX-3.0`), linear-algebra fallback tiers, periodic-crystal topology, and language boundaries.
+
+---
+
+## 1. Triple-Stack Architecture & Three-Tier Linear Algebra
+
+1. **Stack 1 — Portable ISO C17 (`include/QTAIM.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{QTAIM.h,QTAIM.c}`):**
+   - Compiled strictly under `-std=c17 -Werror=vla` on `gcc`, `clang`, `AppleClang`, and `icx`, and `/std:c17` on `MSVC` across Windows, Linux, macOS, FreeBSD, OpenBSD, and NetBSD.
+   - Zero variable-length arrays (`VLA`), zero C99 `_Complex` / `<complex.h>`, zero C11 `<threads.h>`, and zero mutable global or file-scope state.
+   - Modular source files in `src/` compile into `libqtaim` (`SHARED`) and `libqtaim_static` (`STATIC`), while a pure-CMake amalgamation target (`tools/amalgamate_qtaim.cmake`) emits a single drop-in `QTAIM.h` + `QTAIM.c` pair inside `${CMAKE_BINARY_DIR}/amalgamation/` for one-file embedding into external quantum-chemistry codes.
+   - Parallel execution supports four backends via opaque `qtaim_ctx`: `QTAIM_EXEC_SERIAL` (`0`), `QTAIM_EXEC_OPENMP` (`1`), `QTAIM_EXEC_OSTHREAD` (`2`, `_WIN32` threads on Windows and `pthread` on POSIX), and `QTAIM_EXEC_CUSTOM` (`3`, caller-provided `qtaim_executor_fn` callback).
+2. **Stack 2 — Wolfram Language 15 Native (`wolfram/QTAIM.wl`):**
+   - Pointer-free mathematical reference implementation and arbitrary-precision (`WorkingPrecision -> 50`) oracle mirroring `QTAIM.h` function for function.
+   - Enforces the 4-seat `WolframKernel` license cap via CTest `RESOURCE_GROUPS` (`wolfram_seats:1`) and `wolfram/run_seat_guarded_wolfram.sh`.
+3. **Stack 3 — Wolfram Language 15 Calling C (`wolfram/QTAIMC.wl` & Out-of-Source `.nb`):**
+   - Binds `libqtaim` directly via WL15 `ForeignFunctionLoad` against the public `QTAIM.h` ABI with zero Wolfram SDK headers inside C sources.
+   - Generates, evaluates, and verifies `${CMAKE_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb` strictly in the out-of-source CMake build directory (**never** in git source folders).
+4. **Strict Language Gate & Approved Host Adapters:**
+   - Official library code, bindings, tests, and examples inside `QTAIM` use **only** ISO C17 and Wolfram Language 15 (`C17`, `WL15 Native`, `WL15 Calling C`). No other programming languages may be introduced into `QTAIM` library implementations, bindings, tests, or examples without explicit maintainer approval (`tools/build_site.py` and `tools/upload.py` exist strictly for static HTML site generation and deployment).
+   - **Approved External Host Quantum-Chemistry Integrations (`sync_host_amalgamation`):** Four external quantum-chemistry packages embed and link the CMake-generated single-file amalgamation (`QTAIM.h` + `QTAIM.c`) directly in-process via thin host input adapters (`qtaim_wfn_create_raw_prims` / `qtaim_wfn_create_gto` / `qtaim_crystal_*`), eliminating mandatory disk I/O while maintaining exact bit-parity with `QTAIM-WFX-3.0` file interchange:
+     1. **`DIRAC`** (`src/qtaim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` `src/prp/qtaim_dirac_bridge.F90`, invoked via `.QTAIM` under `**PROPERTIES` alongside `.WFX`);
+     2. **`Dalton`** (`DALTON/aim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` inside `**AIM` via `.QTAIM` / `.IQA3D` even when `.NOWFX` is active, alongside `.WFX`);
+     3. **`OpenMolcas`** (`src/qtaim_util/{QTAIM.h,QTAIM.c,qtaim_molcas_bridge.F90}`, invoked in-memory from `RASSCF` `KR-SA-GASSCF` via `KRQTaim` and `RASSI` via `QTAIM` / `MOLCAS_QTAIM`, alongside `KRWFx` / `WFXExport`);
+     4. **`PySCF`** (`pyscf/lib/qtaim/{QTAIM.h,QTAIM.c}` built into `libqtaim.so` + `pyscf.qtaim` supporting raw `Mole`/`Cell` caveman calls, `SCF`, `FCI`, `CASSCF`/`KRGASSCF`, `X2C`/`4c`, and `pyscf.pbc` solids, alongside `pyscf.tools.wfx_format`).
+5. **Three-Tier BLAS / LAPACK `#ifdef` Contract (`src/qtaim_linalg.c`):**
+   - **Tier 1 (`QTAIM_LINALG_SYSTEM`, `-DQTAIM_USE_SYSTEM_BLAS=ON`):** Links host `OpenBLAS`, `Intel MKL`, `Apple Accelerate`, or system `BLAS`/`LAPACK`, clamping inner BLAS threads to `1` inside outer `QTAIM` parallel regions so zero oversubscription occurs.
+   - **Tier 2 (`QTAIM_LINALG_FETCH`, `-DQTAIM_FETCH_LAPACK=ON`):** Optional CMake `FetchContent` build of `Reference-LAPACK` when a Fortran compiler is available (falling back cleanly to Tier 3 on pure-C toolchains such as `MSVC`).
+   - **Tier 3 (`QTAIM_LINALG_INTERNAL`, always compiled in and forced under `-DQTAIM_FORCE_INTERNAL_MATHLIB=1`):** Self-contained pure-C17 linear-algebra kernel providing cache-tiled `dgemm`, Cholesky (`dpotrf`), pivoted LU (`dgesv`), Householder tridiagonalization + implicit QL/QR symmetric eigensolver (`dsyev`), real-$2\times 2$-block Hermitian eigensolver, real-$4\times 4$-block quaternion Kramers eigensolver (zero `_Complex`), and diagonally preconditioned Block Davidson. Every CTest run executes a dedicated target compiled with `-DQTAIM_FORCE_INTERNAL_MATHLIB=1` so the internal fallback never bit-rots.
+
+---
+
+## 2. The Seven Enshrined Architectural Principles
+
+1. **Principle 1 — Do Not Compute What You Can Project (Maximal Symmetry + Explicit `C1` + Full-Orbit Unfolding):**
+   - By default (`QTAIM_SYM_MAXIMAL`), detect and exploit the maximal molecular point group ($C_s \dots I_h, C_{\infty v}, D_{\infty h}$), relativistic double/magnetic group + Kramers time-reversal ($\mathcal{T}^2 = -1$), or 3D crystallographic space group (`1..230`, Wyckoff site stabilizers, and irreducible Brillouin-zone wedge) so only symmetry-inequivalent centers, shell quartets, critical-point seeds, zero-flux wedges, and basin rays are evaluated; symmetry-equivalent atoms and surfaces are reconstructed algebraically by group projection.
+   - Always support explicit `C1` ("the dumb way", `QTAIM_SYM_C1`) bypassing all symmetry reductions, plus `unfold_full_orbit = 1` so human callers receive the complete projected molecular or unit-cell list when desired.
+   - Every symmetry-accelerated routine is verified in CTest against `QTAIM_SYM_C1` (`Symmetry == C1` gate).
+2. **Principle 2 — Analytic Derivatives and Analytic Integrals Over Finite Differences and Quadrature:**
+   - All AO/spinor/Bloch spatial derivatives (orders `0..3`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
+3. **Principle 3 — Pure Functions With Zero Side Effects:**
+   - Wavefunction, crystal, and symmetry handles are immutable after construction (`const qtaim_wfn *`, `const qtaim_crystal *`). Kernels perform zero hidden I/O, mutate zero global state, and write strictly into caller-supplied output structs/arrays.
+4. **Principle 4 — Bit-Deterministic Parallelism:**
+   - Parallel basin, surface, and integral reductions accumulate in fixed deterministic index order so `1`-thread serial, `OpenMP`, native OS threads, and custom host thread-pool runs produce identical IEEE-754 results.
+5. **Principle 5 — Unforced Physical Honesty:**
+   - Implementations always report raw unforced basin populations $N(Ω_A)$, raw closure residual $\sum_A N(Ω_A) - N$, raw per-atom regional Lagrangian $L(Ω_A) = K(Ω_A) - G(Ω_A)$, raw `IQA` energy closure $\sum_A E_{\mathrm{IQA}}(Ω_A) - E$, and raw Morse–Poincaré–Hopf alternating sums ($\chi(\mathbb{R}^3) = n - b + r - c = 1$ for isolated molecules; $\chi(\mathbb{T}^3) = n - b + r - c = 0$ on periodic 3-tori). Post-hoc rescaling or residual zeroing is strictly forbidden.
+6. **Principle 6 — Scale-Relative Conditioning and Analytical Cliff Regularizers:**
+   - All numerical rank, Löwdin canonical-orthogonality, and Sylvester-inertia thresholds scale with the matrix spectral norm (`tol * s_max`, with an explicit zero-norm branch; never unit `Max[1.0, ...]` floors). Near physical singularities—point-Dirac Coulomb horizons ($\lambda_C = 1/c$), conical intersections (`SA-GASSCF` + Z-vector), and linear-molecule / spherical axes—analytical regularizers and singularity-free Maxwell–Hobson / quaternion representations are used.
+7. **Principle 7 — Exact Telescopic `ℒ_chem -> ℒ_BO` Limit Recovery:**
+   - Taking $c \to \infty$, nuclear masses $M_a \to \infty$, external fields $𝐄, 𝐁, 𝐀 \to 𝟎$, and unit-cell period $L \to \infty$ recovers clamped-nucleus Born–Oppenheimer QTAIM and local 3D punctured-Maxwell `IQA` continuously to machine precision.
+
+---
+
+## 3. Units, Fundamental Constants, Signs, & Punctured-Maxwell `IQA`
+
+All equations, files, and APIs use **Gaussian Hartree atomic units**:
+
+$$
+\hbar = 1, \qquad m_e = 1, \qquad |e| = 1, \qquad 4\pi\varepsilon_0 = 1
+$$
+
+- Length is in **bohr** ($a_0$), energy in **hartree** ($\mathrm{Ha}$), charge in elementary charges ($|e|$), electric potential $\varphi$ in $\mathrm{Ha}/|e|$, electric field $𝐄$ in $\mathrm{Ha}/(|e|\,a_0)$, magnetic induction $𝐁$ in atomic magnetic-flux units ($\hbar/(|e|\,a_0^2) \approx 2.35051756758\times 10^5\;\mathrm{T}$), and speed of light $c = 1/\alpha = 137.035999084$ (CODATA 2018; configurable per relativistic wavefunction when stored in `<Relativistic Hamiltonian>`).
+- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀/c$.
+- **Poisson & Electric-Field Sign Convention:** For total charge density $\rho_{\mathrm{tot}}(𝐫) = \sum_C Z_C \delta(𝐫 - 𝐑_C) - \rho(𝐫)$,
+
+$$
+-\nabla^2 \varphi(𝐫) = 4\pi\,\rho_{\mathrm{tot}}(𝐫), \qquad 𝐄(𝐫) = -\nabla\varphi(𝐫), \qquad \nabla\cdot𝐄(𝐫) = 4\pi\,\rho_{\mathrm{tot}}(𝐫)
+$$
+
+  Thus $\varphi_e(𝐫) = -\int \rho(𝐫')/|𝐫 - 𝐫'|\,d^3𝐫' \le 0$ and $𝐄_e(𝐫) = -\nabla\varphi_e(𝐫)$, whereas positive cumulant/source modes $g_\nu(𝐫)$ use $\phi_\nu^+(𝐫) = \int g_\nu(𝐫')/|𝐫 - 𝐫'|\,d^3𝐫'$ and $𝐄_\nu(𝐫) = -\nabla\phi_\nu^+(𝐫)$.
+- **Local 3D Punctured-Maxwell `IQA`:** With regular field $𝐄_{\mathrm{reg},A}(𝐫) = \sum_{B \neq A} 𝐄_B^{\mathrm{nuc}}(𝐫) + 𝐄_e(𝐫)$ inside punctured basin $Ω_A \setminus B_\varepsilon(𝐑_A)$,
+
+$$
+V_{\mathrm{IQA}}(Ω_A) = (8\pi)^{-1} \int_{Ω_A} \left[ 2\,𝐄_A^{\mathrm{nuc}}\cdot𝐄_{\mathrm{reg},A} + |𝐄_{\mathrm{reg},A}|^2 - \sum_{B \neq A} |𝐄_B^{\mathrm{nuc}}|^2 + \sum_\nu \lambda_\nu |𝐄_\nu|^2 \right] d^3𝐫
+$$
+
+  and $E_{\mathrm{IQA}}(Ω_A) = T(Ω_A) + V_{\mathrm{IQA}}(Ω_A)$ with outward basin normal $𝐧_A$ satisfying $V_{\mathrm{IQA}}(Ω_A) = V_{\mathrm{pot}}(Ω_A) - \Delta V_{\mathrm{surf}}(Ω_A)$ and $\sum_A E_{\mathrm{IQA}}(Ω_A) = E_{\mathrm{BO}}$ at all geometries.
+- **Kinetic & Regional Lagrangian Notation (`ℒ` vs `L`):** Calligraphic `ℒ` denotes a **3D spatial or 4D spacetime density** (`ℒ_BO`, `ℒ_chem`), while upright italic $L = \int \text{ℒ}\,d^3𝐫$ denotes its **volume integral**. Specifically, $G(𝐫) = (1/2)\sum_i n_i |\boldsymbol{\pi}\psi_i(𝐫)|^2 \ge 0$, $K(𝐫) = (1/2)\sum_i n_i \operatorname{Re}[\psi_i^*(𝐫)\boldsymbol{\pi}^2\psi_i(𝐫)]$, and $ℒ(𝐫) = -(1/4)\nabla^2\rho(𝐫) = K(𝐫) - G(𝐫)$.
+- **McWeeny RDM Normalization:** $\int \rho(𝐫)\,d^3𝐫 = N$, $\iint \rho_2(𝐫_1, 𝐫_2)\,d^3𝐫_1\,d^3𝐫_2 = N(N - 1)$, and $\rho_{\mathrm{xc}}(𝐫_1, 𝐫_2) = \rho_2(𝐫_1, 𝐫_2) - \rho(𝐫_1)\rho(𝐫_2) = \sum_\nu \lambda_\nu g_\nu(𝐫_1) g_\nu^*(𝐫_2)$, obeying $\lambda(A) + (1/2)\sum_{B \neq A}\delta(A, B) = N(Ω_A)$.
+
+---
+
+## 4. Basis Harmonics, Keith `1..84` Primitive Table, `.wfn` / `Wide-WFN`, & `QTAIM-WFX-3.0`
+
+### 4.1 Preferred Real Spherical Harmonics vs. Unreduced Cartesian Shells
+
+1. **Default Spherical Mode (`cart = 0`):** Real Maxwell–Hobson solid harmonics (`1s, 3p, 5d, 7f, 9g, 11h, 13i`, $2\ell + 1$ functions per shell) are preferred in all variational and QTAIM calculations because they eliminate radial $r^2 = x^2 + y^2 + z^2$ scalar contaminants inside $d, f, g, h, i$ shells (reducing overlap condition numbers $\kappa(S)$ by $20\times\text{--}100\times$ in tight-core Jensen `aug-pcJ-n` basis sets and preventing spurious diffuse $r^2 e^{-\alpha r^2}$ tail inflections).
+   - $\ell = 0$ (`1s`): $(1)$
+   - $\ell = 1$ (`3p`): $(x, y, z)$
+   - $\ell = 2$ (`5d`): $m = (-2, -1, 0, +1, +2) \equiv (xy,\; yz,\; z^2 - (x^2+y^2)/2,\; xz,\; (x^2-y^2)/2)$
+   - $\ell \ge 3$ (`7f, 9g, 11h, 13i`): real solid harmonics $r^\ell S_{\ell m}(𝐫)$ ordered in ascending $m = -\ell, -\ell+1, \dots, 0, \dots, +\ell$ (Schlegel–Frisch algebraic polynomial expansion; zero `acos`/`atan2` polar singularities).
+2. **Cartesian Mode (`cart = 1`):** Supported everywhere for completeness and exact `.wfn` / `.wfx` primitive unfolding (`1s, 3p, 6d, 10f, 15g, 21h, 28i`, $(\ell+1)(\ell+2)/2$ functions per shell).
+
+### 4.2 Canonical Keith `<Primitive Types>` Ordering (`1..84`, `s..i`) & High-Shell Switch
+
+In `.wfn`, `Wide-WFN`, and `.wfx` files, unnormalized primitives $\chi_p(𝐫) = (x - X_A)^{\ell_x}(y - Y_A)^{\ell_y}(z - Z_A)^{\ell_z} \exp(-\alpha_p |𝐫 - 𝐑_A|^2)$ absorb primitive normalization into `<Molecular Orbital Primitive Coefficients>` and map integer `<Primitive Types>` to $(\ell_x, \ell_y, \ell_z)$ via Todd Keith's AIMAll standard (`1..56`), extended canonically through $i$-shells (`57..84`):
+
+| Shell | $\ell$ | Count | Type IDs | Canonical $(\ell_x, \ell_y, \ell_z)$ Ordering Rule |
+| :--- | :---: | :---: | :---: | :--- |
+| `s` | $0$ | $1$ | `1` | `(0,0,0)` |
+| `p` | $1$ | $3$ | `2..4` | `(1,0,0), (0,1,0), (0,0,1)` |
+| `d` | $2$ | $6$ | `5..10` | Axis-first: `(2,0,0), (0,2,0), (0,0,2), (1,1,0), (1,0,1), (0,1,1)` |
+| `f` | $3$ | $10$ | `11..20` | Axis-first: `(3,0,0), (0,3,0), (0,0,3), (2,1,0), (2,0,1), (0,2,1), (1,2,0), (1,0,2), (0,1,2), (1,1,1)` |
+| `g` | $4$ | $15$ | `21..35` | Axis-first: `(4,0,0), (0,4,0), (0,0,4), (3,1,0), (3,0,1), (1,3,0), (0,3,1), (1,0,3), (0,1,3), (2,2,0), (2,0,2), (0,2,2), (2,1,1), (1,2,1), (1,1,2)` |
+| `h` | $5$ | $21$ | `36..56` | **Keith reverse-lexicographic switch:** $\ell_x = 0\dots 5$, $\ell_y = 0\dots(5-\ell_x)$, $\ell_z = 5-\ell_x-\ell_y$, i.e. `(0,0,5), (0,1,4), ..., (5,0,0)` with `type = 36 + lx*(13 - lx)/2 + ly` |
+| `i` | $6$ | $28$ | `57..84` | **Reverse-lexicographic continuation:** $\ell_x = 0\dots 6$, $\ell_y = 0\dots(6-\ell_x)$, $\ell_z = 6-\ell_x-\ell_y$, i.e. `(0,0,6), (0,1,5), ..., (6,0,0)` with `type = 57 + lx*(15 - lx)/2 + ly` |
+| $\ell \ge 7$ | $\ge 7$ | $(\ell+1)(\ell+2)/2$ | `> 84` | Explicit `<Primitive Exponents Lx Ly Lz>` $3 \times N_{\mathrm{prim}}$ integer block (eliminating any ambiguity above `i` shells) |
+
+- **Automatic Overlap Orthonormality & Third-Party Permutation Guard:** Because external quantum-chemistry packages (`Gaussian`, `ORCA`, `GAMESS`, `Molden`, `PySCF`) differ in Cartesian `f/g/h` ordering and axial vs off-diagonal primitive normalization when exporting `.wfn`/`.wfx`, `qtaim_wfn_load_file` computes the analytic primitive overlap matrix $S^{\mathrm{prim}}$ immediately upon load and checks $\varepsilon_{\mathrm{ovlp}} = \max_{p,q} |(C^{\mathrm{MO}}\,S^{\mathrm{prim}}\,C^{\mathrm{MO}\dagger})_{pq} - \delta_{pq}|$. If $\varepsilon_{\mathrm{ovlp}} > 10^{-6}$ and shells with $\ell \ge 3$ are present, the loader tests known third-party shell permutations (`lexicographic`, `Molden`, `ORCA` norm) and reports or repairs the exact mismatch transparently.
+
+### 4.3 Classic `.wfn` and Arbitrary-Width Free-Form `Wide-WFN`
+
+`QTAIM` reads and writes both:
+1. **Classic AIMPACK / Gaussian `.wfn`:** Fixed-column records (`GAUSSIAN`, `CENTRE ASSIGNMENTS` `20I3`, `TYPE ASSIGNMENTS` `20I3`, `EXPONENTS` `5D14.7`, `MO` header + `5D15.8` coefficients, accepting `D`/`d`/`E`/`e` exponents).
+2. **Free-Form `Wide-WFN` (`.wwfn` or `.wfn` beginning with `WIDE WFN` or whitespace-delimited counts):** Replaces fixed `I3`/`I5` Fortran columns (which overflow to `***` past `999` nuclei or `99999` primitives) with arbitrary-width whitespace-separated integers and full IEEE-754 `ES24.16` reals, supporting Keith types `1..84` and optional trailing `END DATA` extended blocks.
+
+### 4.4 `QTAIM-WFX-3.0` Extended Tags Covering All of `ℒ_chem`
+
+`QTAIM-WFX-3.0` is a 100% backward-compatible superset of Todd Keith's AIMAll `.wfx` format and DIRAC's `PGA-WFX-2.0` format (standard AIMAll/Multiwfn/`critic2` parsers ignore unknown `<Tag>...</Tag>` blocks cleanly):
+
+1. **Header & Contract:** `<QTAIM Extended WFX Version>` (`QTAIM-WFX-3.0 <Producer>`, backward-compatible with `<PGA Extended WFX Version> PGA-WFX-2.0`).
+2. **Contracted Spherical / High-Shell Basis:** `<Native Spherical Shells>` (contracted `cart=0` shells with exact `m = -l..+l` coefficients) and `<Primitive Exponents Lx Ly Lz>` (explicit $(\ell_x,\ell_y,\ell_z)$ triples for $\ell \ge 5$).
+3. **Symmetry & Group Projection:** `<Symmetry and Projection Group>` (point or space group name, Schoenflies/Hermann–Mauguin + Hall/IT number `1..230`, group order $|G|$, $3\times 3$ rotation-reflection matrices + fractional/Cartesian translations, and `C1_DESYMMETRIZED` vs `IRREDUCIBLE_WEDGE` storage flag).
+4. **Multireference `KS/KR-SA-GASSCF(8)` & Coupled-State RDMs:**
+   - `<Extended MO Count>` and `<Extended MO Primitive Coefficients>` (complete orthonormal active + virtual MO/NO basis);
+   - `<GAS Subspace Specification>` ($N_{\mathrm{GAS}} \le 8$, inactive shells, min/max cumulative electron bounds per GAS subspace) and `<KR-SA-GASSCF Convergence>`;
+   - `<State Ensemble Metadata>` ($N_{\mathrm{roots}}$, spin/Kramers irrep, ensemble weight $w_I$, total energy $E_I$, state label);
+   - `<State Specific 1-RDMs>` (`CI_UNRELAXED` for expectation values and `ZVEC_RELAXED` Lagrange-multiplier response 1-RDMs for analytic gradients and relaxed dipoles);
+   - `<Transition 1-RDMs>` ($\gamma^{I \leftarrow J}$ for state-interaction transition moments and laser control) and `<Nonadiabatic Derivative Couplings>` ($\langle \Psi_I | \partial/\partial 𝐑_A | \Psi_J \rangle$);
+   - `<Active Space 2-RDM>` and `<Cumulant Modes>` (exact pair density $\Gamma_{pqrs}$ and spectral modes $(\lambda_\nu, M_\nu)$ for correlated 3D `IQA` and delocalization indices).
+5. **Relativistic 4-Component Dirac & 2-Component `X2C` Blocks:**
+   - `<Relativistic 4c and X2C Spinor Blocks>` containing `<Relativistic Hamiltonian>` (`4C_DC`, `4C_DCB`, `4C_DCG`, `X2C`, `LEVY_LEBLOND`, and $c_{\mathrm{au}}$), `<Nuclear Charge Distribution>` (`POINT` or Visscher–Dyall `GAUSSIAN` exponents $\zeta_A$), `<Small Component Primitive Count/Centers/Types/Exponents>`, `<Kramers Symmetry Mode>` (`KR` or `KU`), `<Kramers Spinor Quaternion Coefficients>` (`Q0 Q1 Q2 Q3` without complex numbers), `<Kramers State Specific Spinor 1-RDMs>` (`<KRDM Block>` `CI_UNRELAXED` & `ZVEC_RELAXED`), `<Kramers Transition Spinor 1-RDMs>` (`<KTDM Block>`), `<Kramers State Specific Active 2-RDMs>` (`<K2RDM Block>`), and `<Relativistic Density Invariants Summary>` ($\int \psi^\dagger\psi$, $\int \bar{\psi}\psi$, $\rho_L$, $\rho_S$).
+6. **External & Quantized Electromagnetic Fields:**
+   - `<External Electromagnetic Fields>` specifying static electric field $𝐄_0$, static magnetic induction $𝐁_0$, gauge origin $𝐑_G$ / London GIAO phase flag, time-dependent pulse envelope parameters $(\omega, 𝐄_{\mathrm{amp}}, \phi_{\mathrm{CEP}}, \tau)$, excluded Aharonov–Bohm flux-line axis & $\Phi/\Phi_0$, and cavity QED mode $(\omega_{\mathrm{cav}}, \boldsymbol{\lambda}_{\mathrm{cav}}, n_{\mathrm{photon}})$.
+7. **Non-Born–Oppenheimer Rovibronic Multi-Species Quantum Matter:**
+   - `<Non-BO Quantum Species>` listing every quantum nuclear species ($a = 1 \dots N_{\mathrm{sp}}$: isotope symbol, mass $M_a/m_e$, charge $Z_a$, spin $I_a$, boson/fermion statistics, basis centers/types/exponents, intraspecies 1-RDM $\Gamma_a$, and electron–nuclear correlation 2-RDM $\Gamma_{ea}$ for full rovibronic `HD`, `H₂`, `HD⁺`, and muonic systems).
+8. **ECPs, `<EDF>` Core Electron Densities, PAW, & Muffin-Tin Reconstruction:**
+   - Standard AIMAll `<Number of EDF Primitives>`, `<EDF Primitive Centers/Types/Exponents/Coefficients>` for inner-shell electron density restoration, plus `<Pseudopotential and Core Reconstruction>` (`SEMILOCAL_ECP`, `PAW_AUGMENTATION`, or `MUFFIN_TIN_SPHERE` with $Z_{\mathrm{core},A}$, $R_{\mathrm{MT},A}$, and radial all-electron minus pseudo grids) so topological `(3,-3)` nuclear attractors and punctured-Maxwell core fields remain intact.
+9. **Periodic Solids, Surfaces, & Monkhorst–Pack / Plane-Wave Wavefunctions:**
+   - `<Periodic Lattice and Reciprocal Grid>`: periodicity dimension $d \in \{0,1,2,3\}$ (`0` molecule, `1` polymer/wire, `2` slab/interface, `3` bulk crystal), Bravais lattice code (`cP, cI, cF, hP, hR, tP, tI, oP, oC, oI, oF, mP, mC, aP`), space group `1..230`, primitive lattice vectors $𝐚_1, 𝐚_2, 𝐚_3$ in bohr, Monkhorst–Pack mesh $(N_1, N_2, N_3)$ and shift $(s_1, s_2, s_3)$, irreducible $𝐤$-points $(𝐤_j, w_j)$, Bloch crystal-orbital coefficients (or plane-wave cutoff $E_{\mathrm{cut}}$ + reciprocal $𝐆$-vectors), and Ewald convergence parameter $\eta_{\mathrm{Ewald}}$ for conditional neutral-cell Coulomb sums.
+
+---
+
+## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Walls
+
+1. **Torus Morse–Poincaré–Hopf Invariant:** On a smooth periodic density $\rho(𝐫 + 𝐑_{\mathbf{n}}) = \rho(𝐫)$ over the $d$-torus $\mathbb{T}^3 = \mathbb{R}^3 / \Lambda$, the alternating sum of non-degenerate critical points per primitive unit cell satisfies
+
+$$
+\chi(\mathbb{T}^3) = n - b + r - c = 0
+$$
+
+   (with Morse inequalities $n \ge 1$, $b \ge 3$, $r \ge 3$, $c \ge 1$). For example, a monoatomic body-centered cubic (`BCC`, $Im\bar{3}m$) crystal without non-nuclear attractors exhibits $n = 1$ `(3,-3)` nuclear attractor, $b = 7$ `(3,-1)` bond saddles ($4$ nearest-neighbor $\langle 111\rangle/2$ + $3$ next-nearest-neighbor $\langle 100\rangle/2$), $r = 12$ `(3,+1)` ring saddles, and $c = 6$ `(3,+3)` tetrahedral cage minima per primitive cell: $1 - 7 + 12 - 6 = 0$.
+2. **Crystallographic Mirror / Glide / Inversion Zero-Flux Theorem:** If a surface patch $\Sigma \subset \partial Ω_A$ is invariant under a crystallographic mirror reflection $\sigma_n$ with normal $𝐧$ ($\sigma_n 𝐫 = 𝐫$ on $\Sigma$, $\sigma_n 𝐧 = -𝐧$), then periodicity and space-group invariance $\rho(\sigma_n 𝐫) = \rho(𝐫)$ imply $\sigma_n \nabla\rho(𝐫) = \nabla\rho(𝐫)$ on $\Sigma$, hence
+
+$$
+\nabla\rho(𝐫)\cdot 𝐧 = (\sigma_n \nabla\rho(𝐫))\cdot(\sigma_n 𝐧) = -\nabla\rho(𝐫)\cdot 𝐧 \implies \nabla\rho(𝐫)\cdot 𝐧 = 0
+$$
+
+   identically at every point of $\Sigma$ prior to any numerical ODE surface tracing.
+   - **Monoatomic Bravais Crystal (`BCC Li`, $Im\bar{3}m$, #229):** The $6$ square $\{100\}$ Wigner–Seitz faces (Wyckoff `6b`, $D_{4h}$) and diagonal $\{110\}$ $\sigma_d$ planes lie on perpendicular mirror planes satisfying pointwise $\nabla\rho\cdot 𝐧 = 0$ (`~10^{-18}`), whereas at the $8$ hexagonal $\{111\}$ bond midpoints (Wyckoff `8c`, site symmetry $\bar{3}m = D_{3d}$ lacking $\sigma_h$), the three in-plane $C_2'$ dyads and the inversion-antisymmetric net face integral vanish to $10^{-18}$ while off-dyad points capture genuine $\sim 4.7\times 10^{-5}\;\mathrm{a.u.}$ $D_{3d}$ trigonal zero-flux surface puckering (`L(Ω_Li) = 0`, `N(Ω_Li) = Z = 3`).
+   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux wall to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.8\text{--}0.9$, verified identically in `Fm-3m` wedge mode and explicit `C1` mode.
+3. **Automatic Symmetry-Preserving $\Gamma$-Centered $k$-Point Selector & "Caveman" Geometry-Only Mode (`QTAIM_KGRID_AUTO = 0`):**
+   - When a caller specifies only atomic charges/coordinates and optional lattice vectors (`nk_mp = 0 / QTAIM_KGRID_AUTO` or `qtaim_wfn_from_caveman` / `qtaim_crystal_from_caveman`), `QTAIM` automates basis, electronic-structure, and Brillouin-zone selection without breaking crystal symmetry:
+     1. **Periodicity Detection ($d \in \{0, 1, 2, 3\}$):** Lattice axes with $|\mathbf{a}_j| = 0$ or inter-image vacuum gap $> 12.0\;\mathrm{bohr}$ are assigned $N_j = 1$ (handling isolated molecules $d = 0$, 1D wires/polymers $d = 1$, 2D slabs/interfaces $d = 2$, and 3D bulk crystals $d = 3$ uniformly).
+     2. **Point-Group-Preserving $\Gamma$-Centered $R_k$ Mesh:** Periodic axes receive initial counts $N_j = \max(1, \lceil R_k^{\mathrm{ins}} |\mathbf{b}_j| / (2\pi) \rceil)$ ($R_k^{\mathrm{ins}} = 30.0\;\mathrm{bohr}$, $\Delta k \approx 0.21\;\mathrm{bohr}^{-1}$) rounded up to odd $\Gamma$-centered integers $2 m_j + 1$ on non-orthogonal Bravais cells (`cI, cF, hP, hR, tI, oI, oF, mC, aP`) so $\Gamma = \mathbf{0}$ is included and zero zone-boundary Nyquist shifts break space-group mirror zero-flux ($\nabla\rho\cdot\mathbf{n} = 0$ to $10^{-18}$).
+     3. **Gap-Adaptive Metallic Refinement:** If the initial Bloch band pass detects a metallic or near-zero Fermi gap ($\Delta\varepsilon_{\mathrm{gap}} \le 0.02\;\mathrm{Ha}$, e.g. `BCC Li`), `QTAIM` automatically upgrades $R_k \to R_k^{\mathrm{metal}} = 50.0\;\mathrm{bohr}$ with Fermi–Dirac smearing ($k_B T = 0.01\;\mathrm{Ha}$); gapped insulators ($\Delta\varepsilon_{\mathrm{gap}} > 0.02\;\mathrm{Ha}$, e.g. `Rock-Salt LiH`) retain the $R_k^{\mathrm{ins}} = 30.0\;\mathrm{bohr}$ mesh by Kohn's exponential nearsightedness principle.
+     4. **Caveman Molecular Default ($d = 0$):** Neutral, lowest-spin-multiplicity Spherical-Harmonic tight-nucleus Gaussian basis (`cart = 0`) solved via native analytical McMurchie–Davidson RHF/ROHF (exact 1e diagonalization for $N_e = 1$).
+
+---
+
+## 6. `G_{4+M_F,4+M_F,0|M_B,M_B}` Schwinger–Bader Architecture, Isomorphic Gibbs/Dyadics, & Sector Plugins
+
+1. **Neutral Orthosymplectic Super-Clifford Architecture (`G_{4+M_F,4+M_F,0|M_B,M_B}`):**
+   - `QTAIM` unifies `ℒ_chem` across native solvers and external quantum-chemistry codes inside the non-degenerate split super-Clifford algebra $G_{4+M_F,\,4+M_F,\,0 \mid M_B,\,M_B} \cong G_{4,4,0} \widehat{\otimes} G_{M_F,M_F,0} \widehat{\otimes} W_{M_B,M_B}$, with fixed 256-blade West-Coast base signature $(g_0,\dots,g_7) \sim (+1,-1,-1,-1,\,+1,-1,\,+1,+1)$:
+     - `G_{1,3,0}` (`g_0..g_3`): four-component Dirac spinors $\psi \in G_{1,3,0}^+$ (`0` `_Complex`), Faraday bivector $F = \mathbf{E} + c I_4 \mathbf{B}$ ($I_4 = g_{0123}$), and Maxwell stress sandwich $-\frac{1}{8\pi} F v F$;
+     - `G_{1,1,0}` (`g_4, g_5`): null Witt pair $e_o = \frac{1}{2}(g_4+g_5)$, $e_\infty = g_5 - g_4$ ($e_o\cdot e_\infty = -1$), Bader virial dilation bivector $D_{\mathrm{vir}} = e_o \wedge e_\infty = g_4 g_5$ ($D_{\mathrm{vir}}^2 = +1$), and origin-covariant charged-basin dipoles $D_A = \mathbf{d}_{\mathrm{raw}}(\Omega_A) + Q(\Omega_A) e_o$ under spatial translation rotor $T_{-\mathbf{Y}_0} = 1 + \frac{1}{2}\mathbf{Y}_0 \wedge e_\infty$;
+     - `G_{3,3,0}^+ \subset G_{4,4,0}^+` (`(g_1,g_2,g_3)` paired with `(g_4,g_6,g_7)`): lossless bijective isomorphism $B_M = \frac{1}{2}\sum_{i,j=1}^3 M_{ij}(w_i \wedge w^j)$ (`[B_A, B_B] == B_{[A,B]}`) keeping classic $3\times 3$ **Gibbs vectors and dyadics** (`Hessian`, Bader quantum stress $\sigma_{ij}$, Maxwell stress $T^{\mathrm{EM}}_{ij}$, atomic quadrupoles) side-by-side with `G_{4,4,0}` (`< 10^{-15}` CTest parity).
+2. **Schwinger–Bader Positive Osmotic Horizon & Auto-Telescoping Compton Skin (`λ_C ∈ {0, 1/c}`):**
+   - By Hestenes's polar decomposition $\psi_e = \sqrt{\rho_0}\,e^{\frac{1}{2}I_4\beta} R$, the Yvon–Takabayasi chiral angle $\beta$ cancels identically in $J_e = \psi_e g_0 \tilde{\psi}_e$, keeping the body-frame osmotic scalar $\Gamma_{\mathrm{chem}} = |\psi_L|^2 + |\psi_S|^2 + \cdots > 0$ strictly positive even across the $\beta = \pi/2$ Klein horizon where $\bar{\psi}\psi = 0$.
+   - `QTAIM_HORIZON_AUTO` uses sharp Heaviside zero-flux boundaries ($\lambda_C = 0$) on `ℒ_BO` wavefunctions for exact classic Bader parity, and activates Furry Compton POVM + `Erf`-Maxwell ($\lambda_C = 1/c$) on relativistic/non-BO `ℒ_chem` plugins, recovering $\lambda_C \to 0^+$ continuously.
+3. **Polynomial-Scaling 3-Tier Sector Plugin Contract (`qtaim_sector_plugin`):**
+   - Rather than materializing $2^{2 M_F}$ Fock blades, solvers register in-process (`qtaim_wfn_from_sector_plugin`) or load dynamically at runtime (`qtaim_plugin_load_dso` via `dlopen` / `LoadLibraryA` exporting `qtaim_plugin_init_v1`), streaming compressed $\mathfrak{osp}(2M_F\mid 2M_B) \to G_{4,4,0}$ moments under three explicitly tagged XC tiers: `QTAIM_XC_EXACT_2RDM` (exact inactive + active 2-RDM cumulant), `QTAIM_XC_LOWRANK_MODES` (Cholesky/DF/geminal modes with raw truncation residual reported), and `QTAIM_XC_KS_DFT` (tagged Kohn–Sham DFT adapter, never conflated with exact 2-RDM `IQA`).
+4. **Priority First-Class Registry of Five `G`-Exclusive Subsystem Observables (Inaccessible to Classical $3\times 3$ Dyadics):**
+   - Because $\mathbb{R}^3 \otimes \mathbb{R}^3 \cong \mathbf{1}^+ \oplus \mathbf{3}^+ \oplus \mathbf{5}^+$ under $O(3)$ is strictly parity-even, single-valued under $\mathrm{SO}(3)$, origin-fixed, and purely spatial, `QTAIM` prioritizes five native $G_{4+M_F,4+M_F,0\mid M_B,M_B}$ subsystem observables to which classical $3\times 3$ dyadics are structurally blind:
+     1. **Signed Electromagnetic Pontryagin Chirality (`Grade 4` of $F^2/(8\pi)$):** $\Pi_{\mathrm{EM}}(\Omega_A) = \frac{1}{4\pi}\int_{\Omega_A} (\mathbf{E}\cdot c\mathbf{B}_{\mathrm{au}})\,d^3r$, separating $(R)$ vs $(S)$ parity enantiomers (`3x3` Maxwell stress dyadic difference $= 0$).
+     2. **Relativistic MTH Pseudoscalar & Klein Angle (`Grade 4` of $\psi\tilde{\psi}$):** $\Omega_{\mathrm{ps}}(\Omega_A) = \int_{\Omega_A} \omega\,d^3r$ and $\beta(\mathbf{r}) = \operatorname{atan2}(\omega, \sigma)$ (`qtaim_dirac_polar_mth`), separating opposite relativistic spinor helicities and atomic parity violation (`3x3` spatial Hessian difference $= 0$).
+     3. **Double-Cover $\mathrm{Spin}^+(1,3)$ Holonomy Sign (`Even Spinor Rotor` $R$):** Loop holonomy $h(\mathcal{C}) = \operatorname{sgn}\langle R(2\pi)\widetilde{R}(0)\rangle_0 \in \{+1, -1\}$ around conical intersections, Kramers pairs, and half-quantum Aharonov–Bohm rings (`SO(3)` dyadic difference $= 0$).
+     4. **Origin-Invariant Conformal Ion Multipole Bundle (`Grade 1` of $G_{4,1,0} \subset G_{4,4,0}$):** $D_A = \mathbf{d}_{\mathrm{raw}}(\Omega_A) + Q(\Omega_A) e_o$ (`qtaim_covariant_dipole44`), preserving $D_A^2 = -|\mathbf{d}_{\mathrm{raw}}(\Omega_A)|^2$ under arbitrary origin shifts on net-charged basins.
+     5. **Fermion–Boson $\mathfrak{osp}(2M_F\mid 2M_B)$ Vibronic & Polaritonic Basin Cumulants:** Non-adiabatic nuclear recoil and cavity-photon Weyl moments (`fetch_weyl_moments` in `qtaim_sector_plugin`) distinguishing vibronically entangled states that share an identical electronic 1-RDM.
+
+---
+
+## 7. Machine-Readable Specification Block
+
+All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `tools/build_site.py`) parse the JSON block between the sentinel markers below directly from this file.
+
+<!-- QTAIM_CONVENTIONS_JSON_BEGIN -->
+```json
+{
+  "schema": "qtaim.conventions.v1",
+  "version": {
+    "major": 1,
+    "minor": 3,
+    "patch": 0
+  },
+  "wfx_standard_version": "QTAIM-WFX-3.0",
+  "super_clifford_algebra": {
+    "signature": "G_{4+M_F,4+M_F,0|M_B,M_B}",
+    "base_algebra": "G_{4,4,0}",
+    "base_dim": 256,
+    "base_metric_west_coast": [1, -1, -1, -1, 1, -1, 1, 1],
+    "keep_gibbs_dyadic_isomorphism": true,
+    "plugin_abi_version": 1,
+    "xc_tiers": ["NONE", "EXACT_2RDM", "LOWRANK_MODES", "KS_DFT", "HF_EXCHANGE"],
+    "horizon_modes": ["AUTO", "SHARP", "COMPTON"],
+    "priority_beyond_dyadic_observables": [
+      "pontryagin_em_chirality_grade4",
+      "mth_pseudoscalar_klein_angle_grade4",
+      "spin_double_cover_holonomy_rotor",
+      "conformal_charged_ion_bundle_grade1",
+      "osp_vibronic_polaritonic_weyl_cumulants"
+    ]
+  },
+  "host_integrations": [
+    "DIRAC",
+    "Dalton",
+    "OpenMolcas",
+    "PySCF",
+    "CP2K"
+  ],
+  "auto_kgrid": {
+    "r_k_insulator_bohr": 30.0,
+    "r_k_metal_bohr": 50.0,
+    "metallic_gap_threshold_ha": 0.02,
+    "vacuum_slab_gap_bohr": 12.0,
+    "gamma_centered": true
+  },
+  "triple_stack": {
+    "allowed_library_languages": [
+      "C17",
+      "WolframLanguage15",
+      "WolframLanguage15CallingC"
+    ],
+    "c_standard": "c17",
+    "forbid_vla": true,
+    "forbid_c_complex": true,
+    "forbid_c_threads_h": true,
+    "forbid_mutable_globals": true,
+    "amalgamation_relpath_h": "amalgamation/QTAIM.h",
+    "amalgamation_relpath_c": "amalgamation/QTAIM.c",
+    "parallel_backends": [
+      "serial",
+      "openmp",
+      "osthreads",
+      "custom_callback"
+    ],
+    "linalg_tiers": [
+      "system_blas_lapack",
+      "fetch_reference_lapack",
+      "internal_c17_mathlib"
+    ],
+    "deterministic_reduction": true,
+    "notebook_forbidden_in_source": true,
+    "notebook_build_relpath": "notebooks/QTAIM_TripleStack.nb",
+    "wolfram_seat_cap": 4
+  },
+  "principles": [
+    "project_by_maximal_symmetry_with_c1_check",
+    "analytic_derivatives_and_integrals_first",
+    "pure_side_effect_free_functions",
+    "bit_deterministic_parallel_reductions",
+    "unforced_physical_honesty",
+    "scale_relative_conditioning_and_cliff_regularizers",
+    "exact_telescopic_lchem_to_lbo_recovery"
+  ],
+  "units": {
+    "system": "Gaussian atomic units",
+    "hbar": 1.0,
+    "m_e": 1.0,
+    "e_charge": 1.0,
+    "four_pi_eps0": 1.0,
+    "c_au": 137.035999084,
+    "poisson_rhs_factor": 12.566370614359172,
+    "maxwell_energy_divisor": 25.132741228718345
+  },
+  "signs": {
+    "electric_field_from_potential": -1,
+    "basin_normal_orientation": "outward",
+    "gradient_kinetic_G_prefactor": 0.5,
+    "laplacian_kinetic_K_prefactor": -0.5,
+    "bader_lagrangian_laplacian_prefactor": -0.25,
+    "bader_lagrangian_relation": "K - G",
+    "kato_cusp_slope_per_Z": -2.0,
+    "one_electron_cumulant_lambda": -1.0
+  },
+  "basis": {
+    "default_harmonics": "spherical",
+    "max_angular_momentum": 6,
+    "keith_wfx_max_type_id": 84,
+    "keith_reverse_lex_switch_l": 5,
+    "spherical_shell_sizes": [1, 3, 5, 7, 9, 11, 13],
+    "cartesian_shell_sizes": [1, 3, 6, 10, 15, 21, 28],
+    "p_shell_order": ["x", "y", "z"],
+    "d_spherical_order": ["xy", "yz", "z2", "xz", "x2-y2"],
+    "d_cartesian_keith_wfx_order": ["xx", "yy", "zz", "xy", "xz", "yz"],
+    "d_cartesian_lex_order": ["xx", "xy", "xz", "yy", "yz", "zz"],
+    "supported_wavefunction_formats": [
+      "wfn_classic",
+      "wide_wfn_freeform",
+      "wfx_keith_1_0",
+      "pga_wfx_2_0",
+      "qtaim_wfx_3_0"
+    ]
+  },
+  "topology": {
+    "attractor_signature": [3, -3],
+    "bond_signature": [3, -1],
+    "ring_signature": [3, 1],
+    "cage_signature": [3, 3],
+    "isolated_euler_characteristic": 1,
+    "periodic_3d_euler_characteristic": 0,
+    "spacetime_metric_signature": [1, -1, -1, -1]
+  },
+  "honesty_and_site": {
+    "forbid_forced_closure": true,
+    "density_symbol": "\u2112",
+    "integral_symbol": "L",
+    "bo_subscript": "BO",
+    "iqa_canonical_name": "IQA",
+    "site_forbidden_substrings": [
+      "claude.ai",
+      "Eric",
+      "DMN",
+      "Proper IQA"
+    ],
+    "new_page_forbidden_substrings": [
+      "Oviedo",
+      "Pend\u00e1s",
+      "Pendas",
+      "Blanco",
+      "Proper IQA",
+      "QTAIM IQA"
+    ]
+  }
+}
+```
+<!-- QTAIM_CONVENTIONS_JSON_END -->

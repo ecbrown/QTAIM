@@ -1,7 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "f13da47",
- "qtaim": "8c7e35f-dirty",
+ "rfwb": "3575d15",
+ "qtaim": "af0b371-dirty",
+ "conventions_sha256": "0cadf0b02d32353a27324ec197bce534c90033466785c02e029f7273f3e159f8",
  "preview": false,
  "sections": [
   "introduction",
@@ -195,6 +196,19 @@
    "problems": []
   },
   {
+   "slug": "qa-particles-in-g",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "How are quantum particles represented in G — and does QTAIM really only begin at H₂⁺?",
+   "source": "site/articles/qa-particles-in-g.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-particles-in-g.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "bg-rdm-cumulant",
    "section": "background",
    "origin": "qtaim",
@@ -308,6 +322,84 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-duffy-toroidal.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-jensen-gto-vs-eto",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Exponential-type orbitals versus Jensen tight-nucleus Gaussian basis sets for QTAIM and 3D punctured-Maxwell IQA",
+   "source": "site/articles/research-jensen-gto-vs-eto.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-jensen-gto-vs-eto.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-lagrangian-ga44",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "The multivector chemical Lagrangian in G_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA",
+   "source": "site/articles/research-lagrangian-ga44.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-lagrangian-ga44.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-beyond-dyadics-ga44",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Five atomic observables that 3×3 dyadics cannot represent: chirality, Klein angles, spinor holonomy, conformal ion bundles, and vibronic cumulants in G",
+   "source": "site/articles/research-beyond-dyadics-ga44.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-beyond-dyadics-ga44.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-lchem-ga44-showcase",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Ab initio QTAIM across all of ℒ_chem in G_{4+M_F,4+M_F,0|M_B,M_B}: chiral Dirac–Coulomb (P)/(M)-H₂O₂•+, H₃ conical holonomy, HOOD non-BO & ²D Witt NQR, and Pauli–Fierz cavity atoms",
+   "source": "site/articles/research-lchem-ga44-showcase.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-lchem-ga44-showcase.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "conventions",
+   "section": "library",
+   "origin": "qtaim",
+   "title": "Authoritative conventions, seven principles & triple-stack contract",
+   "source": "site/articles/conventions.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/conventions.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "wfx-standard",
+   "section": "library",
+   "origin": "qtaim",
+   "title": "QTAIM-WFX-3.0 & Wide-WFN wavefunction standard",
+   "source": "site/articles/wfx-standard.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/wfx-standard.md"
    },
    "problems": []
   },

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Ab Initio QTAIM Across All of ℒ_chem in G_{4+M_F,4+M_F,0|M_B,M_B}: Chiral Dirac–Coulomb (P)/(M)-H₂O₂•+, H₃ Conical Holonomy, HOOD Non-BO &amp; ²D Witt NQR, and Pauli–Fierz Cavity Atoms · QTAIM</title>
+<meta name="description" content="Ab initio molecular and periodic demonstration computing subsystem observables across the entire chemical Lagrangian L_chem in G_{4+M_F,4+M_F,0|M_B,M_B}: probe-free 4c Dirac–Coulomb chiral pseudoscalar and self-generated Pontryagin electromagnetic chirality on (P) vs (M) H2O2•+, Full-CI H3 Jahn–Teller Spin+(1,3) holonomy, origin-invariant conformal ion norms, bosonic 2D Witt NQR, non-Born–Oppenheimer HOOD nuclear Weyl recoil, Pauli–Fierz cavity polaritonic dressing, T^3 Bloch solids, and zero-ODE Gauss–Maxwell surface flux.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Research</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Ab Initio Full-<math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> Showcase</div>
+  <h1>Ab initio QTAIM across all of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> in <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>: probe-free chiral Dirac–Coulomb <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math>, <math><msub><mtext>H</mtext><mn>3</mn></msub></math> conical holonomy, <math><mtext>HOOD</mtext></math> non-BO &amp; <math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math> Witt NQR, and Pauli–Fierz cavity atoms</h1>
+  <p class="lede">Proving by representation theory that classical <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> spatial dyadics (<math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>≅</mo><msup><mn>𝟏</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟑</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟓</mn><mo>+</mo></msup></mrow></math>) are structurally blind to five physical classes of subsystem observables invites an immediate ab initio test: can we compute all of those observables on real polyatomic wavefunctions spanning every sector of the full chemical Lagrangian <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>? Using <code>libqtaim</code> (<code>v1.3.0</code>) coupled directly to four-component Dirac–Coulomb, Full-CI, multireference <code>CASSCF(6e,6o)</code>, Pauli–Fierz cavity QED, and periodic Bloch solvers, we evaluate the complete multivector atomic state <math><mrow><msub><mi>𝐀</mi><mi>A</mi></msub><mo>∈</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math> across the chiral hydrogen peroxide manifold (<math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>, <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math>, <math><mrow><msub><mtext>D</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>, <math><mtext>HOOD</mtext></math>), the Jahn–Teller <math><msub><mtext>H</mtext><mn>3</mn></msub></math> conical intersection, and <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> lithium solids.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Selecting a minimal ab initio model suite that activates every sector of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></a></li>
+    <li><a href="#sec2">Four-component Dirac–Coulomb chirality without external probes: <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> and neutral <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math></a></li>
+    <li><a href="#sec3">Double-cover <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> holonomy around the Full-CI <math><msub><mtext>H</mtext><mn>3</mn></msub></math> Jahn–Teller conical seam</a></li>
+    <li><a href="#sec4">Correlated <code>CASSCF(6e,6o)</code> conformal ions, <math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math> Witt NQR, <math><mtext>HOOD</mtext></math> non-BO recoil, and Pauli–Fierz cavity atoms</a></li>
+    <li><a href="#sec5">Periodic <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> Bloch crystals and zero-ODE Gauss–Maxwell boundary-flux reduction</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Selecting a minimal ab initio model suite that activates every sector of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></h2>
+  <p>A single clamped-nucleus closed-shell singlet in vacuum—such as ground-state <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><mtext>O</mtext></mrow></math> on the <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> spine—exercises the Grade-0 population, regional virial, punctured-Maxwell 3D IQA energy, Grade-1 conformal ion dipole, and Grade-2 Witt quadrupole/stress bivectors of <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math>, yet leaves the parity-odd Grade-4 pseudoscalars, double-cover spinor holonomy, and bosonic Weyl sectors quiescent by <math><msub><mi>C</mi><mrow><mn>2</mn><mi>v</mi></mrow></msub></math> mirror and Kramers time-reversal symmetry. To light up <i>every</i> term of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> with minimal chemical complexity, we pair three canonical systems:</p>
+
+  <ul>
+    <li><b>The axial-chiral hydrogen peroxide manifold (<math><msub><mi>C</mi><mn>2</mn></msub></math>, <math><mrow><mi>τ</mi><mo>=</mo><mo>±</mo><mn>111.5</mn><mo>°</mo></mrow></math>):</b> Twisted <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> is the smallest molecule exhibiting axial enantiomerism (<math><mi>P</mi></math> vs <math><mi>M</mi></math>; Hunt, Leacock, Peters, and Hecht 1965; Quack, Stohner, and Willeke 2008). Ionizing one electron to form the open-shell radical cation <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> polarized along its <math><msub><mi>C</mi><mn>2</mn></msub></math> axis breaks Kramers <math><mi>𝒯</mi></math>-cancellation without applying any external electromagnetic field, constructively activating both the relativistic Madelung–Takabayasi–Hestenes (MTH) pseudoscalar <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> and self-generated Pontryagin electromagnetic chirality <math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> equally on both oxygen basins. Isotopic substitution (<math><mrow><msub><mtext>D</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>, <math><mtext>HOOD</mtext></math>) and optical-cavity coupling then turn on bosonic <math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math> (<math><mrow><mi>I</mi><mo>=</mo><mn>1</mn></mrow></math>) Witt quadrupole coupling, non-Born–Oppenheimer nuclear Weyl recoil, and Pauli–Fierz polaritonic dressing on the exact same chemical scaffold.</li>
+    <li><b>The Jahn–Teller <math><msub><mtext>H</mtext><mn>3</mn></msub></math> conical intersection (<math><msub><mi>D</mi><mrow><mn>3</mn><mi>h</mi></mrow></msub></math> <math><msup><mi>E</mi><mo>′</mo></msup></math> seam):</b> Three neutral hydrogen atoms undergoing adiabatic pseudorotation around the equilateral <math><msup><mn>2</mn><mn>2</mn></msup><msup><mi>E</mi><mo>′</mo></msup></math> degeneracy (Herzberg and Longuet-Higgins 1963; Mead and Truhlar 1979) provide the minimal ab initio test of double-cover <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> rotor holonomy.</li>
+    <li><b>Periodic <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> ionic and metallic lithium crystals (<code>Rock-Salt LiH</code> &amp; <code>BCC Li</code>):</b> Extending <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> to the compact three-torus <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> tests Bloch <math><mi>𝐤</mi></math>-space projection, core <code>&lt;EDF&gt;</code> reconstruction, Wigner–Seitz mirror zero-flux, and Euler characteristic closure <math><mrow><mi>χ</mi><mo stretchy="false">(</mo><msup><mi>𝕋</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math>.</li>
+  </ul>
+
+  <figure class="diagram-box" aria-label="Full L_chem coverage map in G_{4+M_F,4+M_F,0|M_B,M_B}">
+    <svg viewBox="0 0 880 340" role="img" aria-labelledby="lchem-map-title lchem-map-desc" style="width:100%;height:auto;display:block;">
+      <title id="lchem-map-title">Full L_chem observable map across G_{4+M_F,4+M_F,0|M_B,M_B} vs classical 3x3 dyadic blindness</title>
+      <desc id="lchem-map-desc">Six-panel map linking each physical sector of L_chem—4c Dirac spinors, self-generated Maxwell fields, Spin+(1,3) conical holonomy, conformal charged ions, nuclear NQR and non-BO Weyl recoil, and Pauli-Fierz cavity QED plus T^3 crystals—to its exact multivector slot in G and the corresponding 3x3 dyadic collapse.</desc>
+      <rect x="8" y="8" width="864" height="324" rx="12" fill="#f8f7fc" stroke="#d5d1e3" stroke-width="1.2"/>
+      <rect x="26" y="24" width="828" height="48" rx="8" fill="#efeaf9" stroke="#6a3fb0" stroke-width="1.5"/>
+      <text x="440" y="45" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#23193d">Universal Multivector State  A_A  in  G = G_{4,4,0} (x) G_{M_F,M_F,0} (x) W_{M_B,M_B}  Across All of  L_chem</text>
+      <text x="440" y="63" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.3" fill="#4a3d6b">Every 3x3 dyadic lives inside 9 Witt blades of G_{3,3,0}^+; the six sectors below inhabit orthogonal blades unreachable by R^3 (x) R^3</text>
+
+      <rect x="26" y="88" width="264" height="106" rx="8" fill="#ffffff" stroke="#b23a2c" stroke-width="1.5"/>
+      <text x="158" y="109" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#b23a2c">1. 4c Dirac–Coulomb Spinors</text>
+      <text x="158" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">(P)/(M)-H2O2•+  [psi ~psi = sigma + I_4 omega]</text>
+      <text x="158" y="147" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Omega_ps(O1=O2) = -/+ 1.93e-5 (flips)</text>
+      <text x="158" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Delta_rel(O) = +3.92e-3 e^- &gt; 0</text>
+      <text x="158" y="182" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#8c2d22">3x3 BCP Hessian diff = 2.4e-15 (blind)</text>
+
+      <rect x="308" y="88" width="264" height="106" rx="8" fill="#ffffff" stroke="#6a3fb0" stroke-width="1.5"/>
+      <text x="440" y="109" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#6a3fb0">2. Self-Generated Maxwell Chirality</text>
+      <text x="440" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">&lt;F_mol^2&gt;_4 / (8 pi) = I_4 Pi_EM^self</text>
+      <text x="440" y="147" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Zero external field: Dirac J_el -&gt; B_mol</text>
+      <text x="440" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Pi_EM^self(O1=O2) = +/- 0.008753 a.u.</text>
+      <text x="440" y="182" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#522c8a">3x3 Maxwell T^Max loses sign(E.B)</text>
+
+      <rect x="590" y="88" width="264" height="106" rx="8" fill="#ffffff" stroke="#2459a6" stroke-width="1.5"/>
+      <text x="722" y="109" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#2459a6">3. Conical-Intersection Holonomy</text>
+      <text x="722" y="128" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">Full-CI H3 loop  R(phi) in Spin+(1,3)</text>
+      <text x="722" y="147" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">24-step E&apos; pseudorotation (6-31G*)</text>
+      <text x="722" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">h(C) = &lt;R(2 pi) ~R(0)&gt;_0 = -1.000000</text>
+      <text x="722" y="182" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#1b437d">3x3 Hessian(2 pi) - Hessian(0) = 0</text>
+
+      <rect x="26" y="210" width="264" height="106" rx="8" fill="#ffffff" stroke="#1f7a4d" stroke-width="1.5"/>
+      <text x="158" y="231" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#1f7a4d">4. Conformal Ion Multipole Bundle</text>
+      <text x="158" y="250" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">CASSCF(6,6) H2O2: D_A = d_raw + Q e_o</text>
+      <text x="158" y="269" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Q(O) = -0.6175: &lt;D_O^2&gt;_0 = -1.619855</text>
+      <text x="158" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Origin shift err = 4.4e-16 .. 8.9e-16</text>
+      <text x="158" y="304" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#165938">Naive |d|^2 scrambles 4.20 vs 0.72</text>
+
+      <rect x="308" y="210" width="264" height="106" rx="8" fill="#ffffff" stroke="#9c5700" stroke-width="1.5"/>
+      <text x="440" y="231" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#9c5700">5. Nuclear Spin NQR &amp; Non-BO Weyl</text>
+      <text x="440" y="250" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">D2O2 &lt;B_V B_Q&gt;_0 &amp; HOOD W_{M_B,M_B}</text>
+      <text x="440" y="269" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">Bosonic 2D NQR = +349.25 kHz (1H = 0)</text>
+      <text x="440" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">HOOD recoil Delta Q(D - H) = +1.20e-3 e^-</text>
+      <text x="440" y="304" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#754100">Clamped electronic dyadic = 0 shift</text>
+
+      <rect x="590" y="210" width="264" height="106" rx="8" fill="#ffffff" stroke="#0f6b78" stroke-width="1.5"/>
+      <text x="722" y="231" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12.5" font-weight="700" fill="#0f6b78">6. Cavity QED &amp; T^3 Bloch Crystals</text>
+      <text x="722" y="250" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#2c2a35">Pauli–Fierz W_{1,1} &amp; LiH / BCC Li T^3</text>
+      <text x="722" y="269" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">n_ph = 1.75e-3; DSE(O) = +3523.0 uHa</text>
+      <text x="722" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.2" fill="#4f4c5c">LiH (2,12,12,2), Li (1,7,12,6), chi = 0</text>
+      <text x="722" y="304" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#0b4e57">WS zero-flux &lt; 1e-14 via Pin(4,4)</text>
+    </svg>
+    <figcaption>Figure 1. Six ab initio calculations spanning the full chemical Lagrangian <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> inside <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>, showing the verified non-dyadic subsystem invariant in each sector alongside the corresponding <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic collapse.</figcaption>
+  </figure>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Four-component Dirac–Coulomb chirality without external probes: <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> and neutral <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math></h2>
+  <p>In four-component relativistic Dirac–Coulomb theory, each occupied spinor <math><mrow><msub><mi>ψ</mi><mi>k</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>∈</mo><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> generates two independent bilinear invariants via <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>=</mo><mi>σ</mi><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><mi>ω</mi><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi></mrow></msup></mrow></math> alongside the probability density <math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> and spatial Dirac charge current <math><mrow><msub><mi>𝐉</mi><mtext>el</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>2</mn><mi>c</mi><mspace width="0.1em"/><mtext>Re</mtext><mo stretchy="false">(</mo><msubsup><mi>ψ</mi><mi>L</mi><mo>†</mo></msubsup><mi>𝛔</mi><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">)</mo></mrow></math> (Takabayasi 1957; Hestenes 1966). Crucially, both the MTH pseudoscalar density <math><mrow><mi>ω</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>2</mn><mspace width="0.1em"/><mtext>Im</mtext><mo stretchy="false">(</mo><msubsup><mi>ψ</mi><mi>L</mi><mo>†</mo></msubsup><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">)</mo></mrow></math> and the self-generated electromagnetic Pontryagin density <math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>𝐄</mi><mtext>mol</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><mi>c</mi><msub><mi>𝐁</mi><mtext>mol</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>—where <math><msub><mi>𝐁</mi><mtext>mol</mtext></msub></math> is generated internally by Biot–Savart integration of <math><msub><mi>𝐉</mi><mtext>el</mtext></msub></math> with Compton horizon regulator <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math>, with <i>zero</i> external probe field—are simultaneously <b>parity-odd (<math><mi>𝒫</mi></math>-odd) and time-reversal-odd (<math><mi>𝒯</mi></math>-odd)</b>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Discrete symmetry selection rules for Grade-4 atomic chiral invariants in G_{4,4,0}</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mover><mo>⟶</mo><mi>𝒫</mi></mover>
+        <mo>−</mo><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><mi>𝒫</mi><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="0.8em"/>
+        <msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mover><mo>⟶</mo><mi>𝒯</mi></mover>
+        <mo>−</mo><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="0.8em"/>
+        <msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mover><mo>⟶</mo><mi>𝒫</mi></mover>
+        <mo>−</mo><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><mi>𝒫</mi><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="0.8em"/>
+        <msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+        <mover><mo>⟶</mo><mi>𝒯</mi></mover>
+        <mo>−</mo><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>This <math><mrow><mo stretchy="false">(</mo><mi>𝒫</mi><mo>,</mo><mi>𝒯</mi><mo stretchy="false">)</mo></mrow></math> selection rule produces a decisive contrast between closed-shell neutral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><mrow><msub><mi>r</mi><mtext>OO</mtext></msub><mo>=</mo><mn>1.475</mn><mspace width="0.12em"/><mtext>Å</mtext></mrow></math>, <math><mrow><msub><mi>r</mi><mtext>OH</mtext></msub><mo>=</mo><mn>0.950</mn><mspace width="0.12em"/><mtext>Å</mtext></mrow></math>, <math><mrow><mo>∠</mo><mtext>OOH</mtext><mo>=</mo><mn>94.8</mn><mo>°</mo></mrow></math>, <math><mrow><mi>τ</mi><mo>=</mo><mo>+</mo><mn>111.5</mn><mo>°</mo></mrow></math>, four-component <code>DHF/6-31G</code>, <math><mrow><msub><mi>E</mi><mtext>DHF</mtext></msub><mo>=</mo><mo>−</mo><mn>150.812718820095</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math> vs <math><mrow><msub><mi>E</mi><mtext>RHF</mtext></msub><mo>=</mo><mo>−</mo><mn>150.703317551584</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>) and its Kramers-polarized radical cation enantiomers <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> (<math><mrow><mi>τ</mi><mo>=</mo><mo>+</mo><mn>111.5</mn><mo>°</mo></mrow></math>) vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> (<math><mrow><mi>τ</mi><mo>=</mo><mo>−</mo><mn>111.5</mn><mo>°</mo></mrow></math>, related by exact spatial inversion <math><mrow><mi>𝒫</mi><mo>:</mo><mi>𝐫</mi><mo>↦</mo><mo>−</mo><mi>𝐫</mi></mrow></math> with <math><msub><mi>C</mi><mrow><mn>2</mn><mi>x</mi></mrow></msub></math>-invariant singly-occupied Kramers spin polarization <math><mrow><mrow><mo>⟨</mo><msub><mi>Σ</mi><mi>x</mi></msub><mo>⟩</mo></mrow><mo>=</mo><mo>+</mo><mn>0.999332</mn></mrow></math>, <math><mrow><msub><mi>E</mi><mtext>RO-DHF</mtext></msub><mo>=</mo><mo>−</mo><mn>150.31502650561</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>):</p>
+
+  <ul>
+    <li><b>Exact Kramers <math><mi>𝒯</mi></math>-cancellation vs positive relativistic core excess in neutral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>:</b> Every Kramers doublet <math><mrow><mo stretchy="false">(</mo><mi>ψ</mi><mo>,</mo><mi>𝒯</mi><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math> cancels <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>O</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>5.23</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>20</mn></mrow></msup></mrow></math> and <math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>O</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>1.04</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>18</mn></mrow></msup><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> to numerical zero, while the <math><mi>𝒯</mi></math>-even relativistic small-component osmotic excess <math><mrow><msub><mi>Δ</mi><mtext>rel</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>−</mo><mi>σ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi><mo>=</mo><mn>2</mn><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi></mrow></math> remains strictly positive on each oxygen basin (<math><mrow><mo>+</mo><mn>3.982327</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.12em"/><msup><mi>e</mi><mo>−</mo></msup></mrow></math>, molecular sum <math><mrow><mo>+</mo><mn>8.008428</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.12em"/><msup><mi>e</mi><mo>−</mo></msup></mrow></math>).</li>
+    <li><b>Constructive <math><msub><mi>C</mi><mn>2</mn></msub></math>-symmetric enantiomer discrimination on <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math>:</b> Because axial spin <math><mrow><mo>+</mo><msub><mi>Σ</mi><mi>x</mi></msub></mrow></math> lies along the <math><msub><mi>C</mi><mrow><mn>2</mn><mi>x</mi></mrow></msub></math> symmetry axis and is invariant under spatial inversion <math><mi>𝒫</mi></math>, both oxygen basins carry <i>identical</i> chiral charges (<math><mrow><msub><mtext>O</mtext><mn>1</mn></msub><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> to 11 digits) and add constructively. At the <math><mrow><mtext>O</mtext><mo>–</mo><mtext>O</mtext></mrow></math> <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond critical point, the classical <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> density Hessian eigenvalues match between <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> to <code>2.4×10⁻¹⁵</code> (<code>[−0.499138653616259, −0.468377443646721, +1.165859538756101]</code>), and <math><mrow><msub><mi>N</mi><mrow><mn>4</mn><mi>c</mi></mrow></msub><mo stretchy="false">(</mo><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mn>8.1116531112</mn></mrow></math>, <math><mrow><msub><mi>Δ</mi><mtext>rel</mtext></msub><mo stretchy="false">(</mo><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>3.916274</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math> remain invariant to 11 digits. Yet inside Grade 4 of <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math>, every basin and both molecular sums reverse sign cleanly (<math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>:</mo><mo>−</mo><mn>1.92737354</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mo>→</mo><mo>+</mo><mn>1.92737354</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math>; <math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>:</mo><mo>+</mo><mn>0.0087527970</mn><mo>→</mo><mo>−</mo><mn>0.0087527970</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math>), verified point-by-point against <code>qtaim_dirac_polar_mth</code> in <code>libqtaim.so.1.3.0</code> (<code>gamma_err = 0.0</code>, <code>sigma_err = 0.0</code>, <code>omega_err = 3.5×10⁻¹⁸</code>).</li>
+  </ul>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Four-component Dirac–Coulomb (<code>6-31G</code>) zero-flux basin invariants on neutral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> and <math><msub><mi>C</mi><mrow><mn>2</mn><mi>x</mi></mrow></msub></math>-polarized chiral radical cations <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> (zero external probe field)</caption>
+      <thead>
+        <tr>
+          <th>State &amp; Basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math></th>
+          <th class="num"><math><mrow><msub><mi>N</mi><mrow><mn>4</mn><mi>c</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math></th>
+          <th class="num"><math><mrow><msub><mi>Δ</mi><mtext>rel</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (<math><mrow><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math>)</th>
+          <th class="num"><math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (<math><mrow><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math>)</th>
+          <th class="num"><math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (a.u.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Neutral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> · <math><msub><mtext>O</mtext><mn>1</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>)</td>
+          <td class="num">8.5404467380</td>
+          <td class="num">+3.982327</td>
+          <td class="num">0.000000 (<math><mrow><mo>+</mo><mn>5</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>)</td>
+          <td class="num">0.000000 (<math><mrow><mo>+</mo><mn>1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>18</mn></mrow></msup></mrow></math>)</td>
+        </tr>
+        <tr>
+          <td>Neutral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> · <math><msub><mtext>H</mtext><mn>3</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>H</mtext><mn>4</mn></msub></mrow></math>)</td>
+          <td class="num">0.4595523351</td>
+          <td class="num">+0.021887</td>
+          <td class="num">0.000000 (<math><mrow><mo>−</mo><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math>)</td>
+          <td class="num">0.000000 (<math><mrow><mo>+</mo><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>18</mn></mrow></msup></mrow></math>)</td>
+        </tr>
+        <tr>
+          <td>Chiral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> · <math><msub><mtext>O</mtext><mn>1</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>)</td>
+          <td class="num">8.1116531112</td>
+          <td class="num">+3.916274</td>
+          <td class="num">−1.92737354</td>
+          <td class="num">+0.0087527970</td>
+        </tr>
+        <tr>
+          <td>Chiral <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> · <math><msub><mtext>O</mtext><mn>1</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>)</td>
+          <td class="num">8.1116531112</td>
+          <td class="num">+3.916274</td>
+          <td class="num">+1.92737354</td>
+          <td class="num">−0.0087527970</td>
+        </tr>
+        <tr>
+          <td>Chiral <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> · <math><msub><mtext>H</mtext><mn>3</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>H</mtext><mn>4</mn></msub></mrow></math>)</td>
+          <td class="num">0.3883458907</td>
+          <td class="num">+0.018496</td>
+          <td class="num">+1.90671372</td>
+          <td class="num">−0.0088254705</td>
+        </tr>
+        <tr>
+          <td>Chiral <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> · <math><msub><mtext>H</mtext><mn>3</mn></msub></math> (<math><mrow><mo>=</mo><msub><mtext>H</mtext><mn>4</mn></msub></mrow></math>)</td>
+          <td class="num">0.3883458907</td>
+          <td class="num">+0.018496</td>
+          <td class="num">−1.90671372</td>
+          <td class="num">+0.0088254705</td>
+        </tr>
+        <tr>
+          <td>Molecular sum · <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math></td>
+          <td class="num">16.9999980038</td>
+          <td class="num">+7.869540</td>
+          <td class="num">−0.04131964 / +0.04131964</td>
+          <td class="num">−0.0001453469 / +0.0001453469</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Double-cover <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> holonomy around the Full-CI <math><msub><mtext>H</mtext><mn>3</mn></msub></math> Jahn–Teller conical seam</h2>
+  <p>Under the <math><mrow><mn>2</mn><mo>:</mo><mn>1</mn></mrow></math> double-cover homomorphism <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>↠</mo><msup><mtext>SO</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>, every quadratic observable—including <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, and Bader's stress <math><mrow><msub><mi>σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>—transforms via the two-sided sandwich <math><mrow><mi>R</mi><msub><mi>B</mi><mi>M</mi></msub><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo><msub><mi>B</mi><mi>M</mi></msub><mo stretchy="false">(</mo><mo>−</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">)</mo></mrow></math>, erasing the sign of <math><mi>R</mi></math>. We solved exact three-electron doublet Full Configuration Interaction (<code>Full-CI/6-31G*</code>, fixed Löwdin <math><msup><mi>S</mi><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></math> orbital gauge) along a 24-step adiabatic pseudorotation loop <math><mrow><mo stretchy="false">(</mo><msub><mi>Q</mi><mi>x</mi></msub><mo>,</mo><msub><mi>Q</mi><mi>y</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ρ</mi><mtext>JT</mtext></msub><mo stretchy="false">(</mo><mo>cos</mo><mi>φ</mi><mo>,</mo><mo>sin</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow></math> (<math><mrow><msub><mi>R</mi><mn>0</mn></msub><mo>=</mo><mn>1.95</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, <math><mrow><msub><mi>ρ</mi><mtext>JT</mtext></msub><mo>=</mo><mn>0.16</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, <math><mrow><msub><mi>E</mi><mtext>FCI</mtext></msub><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><msub><mi>E</mi><mtext>FCI</mtext></msub><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>1.5431276239</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>) encircling the <math><msub><mi>D</mi><mrow><mn>3</mn><mi>h</mi></mrow></msub></math> <math><msup><mi>E</mi><mo>′</mo></msup></math> conical intersection of <math><msub><mtext>H</mtext><mn>3</mn></msub></math> (Herzberg and Longuet-Higgins 1963; Berry 1984). Between <math><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><mi>φ</mi><mo>=</mo><mn>2</mn><mi>π</mi></mrow></math>, the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> density Hessian difference <math><msub><mrow><mo stretchy="false">‖</mo><mi>H</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo><mo>−</mo><mi>H</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo stretchy="false">‖</mo></mrow><mi>∞</mi></msub></math> is literally <code>0.00×10⁰</code>, whereas parallel transport into the even rotor slot of <code>qtaim_dirac_polar_mth</code> yields <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><mi>R</mi><mo stretchy="false">(</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mo>−</mo><mn>1.000000000000000</mn></mrow></math> (raw Full-CI overlap <code>−0.9999999999999998</code>)—directly certifying the odd number of enclosed conical seams that forces half-integer vibronic angular momentum quantization in <math><msub><mtext>H</mtext><mn>3</mn></msub></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Correlated <code>CASSCF(6e,6o)</code> conformal ions, <math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math> Witt NQR, <math><mtext>HOOD</mtext></math> non-BO recoil, and Pauli–Fierz cavity atoms</h2>
+  <p>Solving <math><msub><mi>C</mi><mn>2</mn></msub></math>-symmetric multireference <code>CASSCF(6e,6o)/cc-pVDZ</code> across the <math><mrow><mtext>O</mtext><mo>–</mo><mtext>O</mtext></mrow></math> and <math><mrow><mtext>O</mtext><mo>–</mo><mtext>H</mtext></mrow></math> valence space of <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><mrow><msub><mi>E</mi><mtext>CASSCF</mtext></msub><mo>=</mo><mo>−</mo><mn>150.8846125091</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>, molecular <math><msub><mi>C</mi><mn>2</mn></msub></math> dipole <math><mrow><msub><mi>d</mi><mrow><mtext>mol</mtext><mo>,</mo><mi>x</mi></mrow></msub><mo>=</mo><mo>+</mo><mn>0.738615</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math>) exercises all four remaining beyond-dyadic sectors simultaneously:</p>
+
+  <ol class="math-steps">
+    <li><b>Origin-invariant conformal ion bundle (<math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>=</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msub><mi>e</mi><mi>o</mi></msub><mo>∈</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math>):</b> Each oxygen basin carries net charge <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>0.6174643467</mn></mrow></math> and each hydrogen basin carries <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mtext>H</mtext><mrow><mn>3</mn><mo>,</mo><mn>4</mn></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.6175492329</mn></mrow></math>. Translating the coordinate origin by <math><mrow><msub><mi>𝐘</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.80</mn><mo>,</mo><mo>−</mo><mn>0.65</mn><mo>,</mo><mn>1.25</mn><mo stretchy="false">)</mo><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> scrambles naive 3D <math><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math> and destroys <math><msub><mi>C</mi><mn>2</mn></msub></math> equivalence (<code>1.619855</code> <math><mo>→</mo></math> <code>4.201633</code> on <math><msub><mtext>O</mtext><mn>1</mn></msub></math> vs <code>0.715064</code> on <math><msub><mtext>O</mtext><mn>2</mn></msub></math>), whereas <code>qtaim_covariant_dipole44</code> preserves <math><mrow><msub><mrow><mo>⟨</mo><msubsup><mi>D</mi><mtext>O</mtext><mn>2</mn></msubsup><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mo>−</mo><mn>1.619855179468</mn></mrow></math> and <math><mrow><msub><mrow><mo>⟨</mo><msubsup><mi>D</mi><mtext>H</mtext><mn>2</mn></msubsup><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mo>−</mo><mn>1.776485914357</mn></mrow></math> to <code>2.2×10⁻¹⁶ .. 8.9×10⁻¹⁶</code>.</li>
+    <li><b>Bosonic <math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math> (<math><mrow><mi>I</mi><mo>=</mo><mn>1</mn></mrow></math>) Witt bivector NQR coupling vs fermionic <math><mmultiscripts><mtext>H</mtext><mprescripts/><none/><mn>1</mn></mmultiscripts></math>/<math><mmultiscripts><mtext>T</mtext><mprescripts/><none/><mn>3</mn></mmultiscripts></math> (<math><mrow><mi>I</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>):</b> Analytical one-electron + nuclear electric-field-gradient (EFG) evaluation at the hydrogen/deuteron site gives principal value <math><mrow><msub><mi>V</mi><mrow><mi>z</mi><mi>z</mi></mrow></msub><mo>=</mo><mo>+</mo><mn>0.519894</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> and asymmetry <math><mrow><mi>η</mi><mo>=</mo><mn>0.197717</mn></mrow></math>. Embedding <math><msub><mi>V</mi><mtext>EFG</mtext></msub></math> and the deuteron nuclear quadrupole tensor (<math><mrow><msub><mi>Q</mi><mi>d</mi></msub><mo>=</mo><mo>+</mo><mn>0.2859</mn><mspace width="0.12em"/><msup><mtext>fm</mtext><mn>2</mn></msup></mrow></math>; Pyykkö 2018) as Grade-2 Witt bivectors in <code>qtaim_dyadic3x3_to_witt44</code> satisfies <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>B</mi><msub><mi>V</mi><mtext>EFG</mtext></msub></msub><msub><mi>B</mi><msup><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></msup></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>/</mo><mtext>Tr</mtext><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>EFG</mtext></msub><msup><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>d</mi><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo><mo>=</mo><mn>0.2500000000000001</mn></mrow></math>, predicting a nuclear quadrupole coupling constant <math><mrow><msup><mi>e</mi><mn>2</mn></msup><mi>q</mi><msub><mi>Q</mi><mi>d</mi></msub><mo>/</mo><mi>h</mi><mo>=</mo><mo>+</mo><mn>349.25</mn><mspace width="0.12em"/><mtext>kHz</mtext></mrow></math> on bosonic <math><mrow><msub><mtext>D</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>) while vanishing identically (<code>0.00 kHz</code>) by Wigner–Eckart rank selection on fermionic <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> and <math><mrow><msub><mtext>T</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><msub><mi>G</mi><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn></mrow></msub></math>).</li>
+    <li><b>Non-Born–Oppenheimer <math><mtext>HOOD</mtext></math> nuclear Weyl recoil (<math><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>):</b> Under clamped-nucleus Born–Oppenheimer approximation, <math><mtext>H</mtext></math> and <math><mtext>D</mtext></math> in <math><mtext>HOOD</mtext></math> have identical nuclear charge <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn></mrow></math> and zero population difference. Including zero-point Morse anharmonic stretching recoil (<math><mrow><mi>Δ</mi><msub><mi>r</mi><mtext>OH</mtext></msub><mo>=</mo><mo>+</mo><mn>0.028844</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> vs <math><mrow><mi>Δ</mi><msub><mi>r</mi><mtext>OD</mtext></msub><mo>=</mo><mo>+</mo><mn>0.020996</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>; Cafiero and Adamowicz 2004) breaks <math><msub><mi>C</mi><mn>2</mn></msub></math> symmetry in adiabatically seeded <code>CASSCF(6e,6o)/cc-pVDZ</code> (<math><mrow><msub><mi>E</mi><mtext>CASSCF</mtext></msub><mo>=</mo><mo>−</mo><mn>150.8854788397</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>), yielding <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0.387594</mn></mrow></math> vs <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>D</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0.386399</mn></mrow></math> (<math><mrow><mi>Δ</mi><mi>Q</mi><mo stretchy="false">(</mo><mtext>D</mtext><mo>−</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.001195</mn><mspace width="0.12em"/><msup><mi>e</mi><mo>−</mo></msup></mrow></math>) and enriching the <math><msub><mtext>O</mtext><mtext>D</mtext></msub></math> basin (<math><mn>8.613751</mn></math> vs <math><mn>8.612257</mn></math>).</li>
+    <li><b>Pauli–Fierz optical-cavity polaritonic dressing (<math><msub><mi>W</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub></math> photon mode):</b> Coupling <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> to a single cavity photon mode polarized along the <math><msub><mi>C</mi><mn>2</mn></msub></math> symmetry axis (<math><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>, <math><mrow><msub><mi>λ</mi><mi>x</mi></msub><mo>=</mo><mn>0.04</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math>; Ruggenthaler, Tancogne-Dejean, Flick, Appel, and Rubio 2018) generates coherent photon occupation <math><mrow><msub><mi>n</mi><mtext>ph</mtext></msub><mo>=</mo><mn>1.7458</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math> and partitions the one-body Pauli–Fierz dipole self-energy cleanly across zero-flux basins: <math><mrow><mi>Δ</mi><msub><mi>E</mi><mtext>DSE</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>3523.04</mn><mspace width="0.12em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> and <math><mrow><mi>Δ</mi><msub><mi>E</mi><mtext>DSE</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><msub><mtext>H</mtext><mrow><mn>3</mn><mo>,</mo><mn>4</mn></mrow></msub></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>562.26</mn><mspace width="0.12em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math>.</li>
+  </ol>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Summary of verified ab initio full-<math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> QTAIM invariants across molecular and periodic sectors in <code>libqtaim</code> (<code>v1.3.0</code>)</caption>
+      <thead>
+        <tr>
+          <th><math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> Sector &amp; Algebra Slot</th>
+          <th>Ab Initio Model &amp; Method</th>
+          <th class="num">Classical <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Dyadic</th>
+          <th class="num">Verified <math><mi>G</mi></math> Subsystem Observable</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>4c Dirac MTH <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (<math><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msubsup></math>)</td>
+          <td><code>4c-DHF/6-31G</code> <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> (<math><mrow><msub><mtext>O</mtext><mn>1</mn></msub><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><msub><mi>H</mi><mtext>BCP</mtext></msub><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>2.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></mrow></math> (blind)</td>
+          <td class="num"><math><mrow><mo>−</mo><mn>1.927374</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math> vs <math><mrow><mo>+</mo><mn>1.927374</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Self-Pontryagin <math><mrow><msubsup><mi>Π</mi><mtext>EM</mtext><mtext>self</mtext></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (<math><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mrow><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></msubsup></math>)</td>
+          <td><code>4c-DHF/6-31G</code> <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo></mrow></math> vs <math><mrow><mo stretchy="false">(</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msubsup><mtext>O</mtext><mn>2</mn><mrow><mo>•</mo><mo>+</mo></mrow></msubsup></mrow></math> (<math><mrow><msub><mtext>O</mtext><mn>1</mn></msub><mo>=</mo><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math>, <math><mrow><msub><mi>𝐁</mi><mtext>ext</mtext></msub><mo>=</mo><mn>𝟎</mn></mrow></math>)</td>
+          <td class="num"><math><msup><mi>T</mi><mtext>Max</mtext></msup></math> loses <math><mrow><mtext>sgn</mtext><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow></math></td>
+          <td class="num"><math><mrow><mo>+</mo><mn>0.00875280</mn></mrow></math> vs <math><mrow><mo>−</mo><mn>0.00875280</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Conical holonomy <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo></mrow></math> (<math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>)</td>
+          <td><code>Full-CI/6-31G*</code> <math><msub><mtext>H</mtext><mn>3</mn></msub></math> Jahn–Teller <math><mrow><mn>2</mn><mi>π</mi></mrow></math> loop</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><mi>H</mi><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num"><math><mrow><mo>−</mo><mn>1.000000000000000</mn></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Conformal ion norm <math><msub><mrow><mo>⟨</mo><msubsup><mi>D</mi><mi>A</mi><mn>2</mn></msubsup><mo>⟩</mo></mrow><mn>0</mn></msub></math> (<math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub></math>)</td>
+          <td><code>CASSCF(6,6)/cc-pVDZ</code> <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><msub><mtext>O</mtext><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub></math>, shifted <math><msub><mi>𝐘</mi><mn>0</mn></msub></math>)</td>
+          <td class="num">scrambles <code>4.2016</code> vs <code>0.7151</code></td>
+          <td class="num"><math><mrow><mo>−</mo><mn>1.619855179468</mn></mrow></math> (err <math><mrow><mo>≤</mo><mn>8.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math>)</td>
+        </tr>
+        <tr>
+          <td>Witt nuclear NQR (<math><mrow><msubsup><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊗</mo><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math>)</td>
+          <td><code>CASSCF(6,6)/cc-pVDZ</code> <math><mrow><msub><mtext>D</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> vs <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> / <math><mrow><msub><mtext>T</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math></td>
+          <td class="num">no nuclear spin statistics</td>
+          <td class="num"><math><mrow><mo>+</mo><mn>349.25</mn><mspace width="0.12em"/><mtext>kHz</mtext></mrow></math> (<math><mmultiscripts><mtext>D</mtext><mprescripts/><none/><mn>2</mn></mmultiscripts></math>) vs <math><mrow><mn>0.00</mn><mspace width="0.12em"/><mtext>kHz</mtext></mrow></math> (<math><mmultiscripts><mtext>H</mtext><mprescripts/><none/><mn>1</mn></mmultiscripts></math>/<math><mmultiscripts><mtext>T</mtext><mprescripts/><none/><mn>3</mn></mmultiscripts></math>)</td>
+        </tr>
+        <tr>
+          <td>Non-BO Weyl recoil (<math><msub><mi>W</mi><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>)</td>
+          <td><code>CASSCF(6,6)/cc-pVDZ</code> <math><mtext>HOOD</mtext></math> anharmonic recoil</td>
+          <td class="num"><math><mrow><mi>Δ</mi><msub><mi>Q</mi><mtext>BO</mtext></msub><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num"><math><mrow><mi>Δ</mi><mi>Q</mi><mo stretchy="false">(</mo><mtext>D</mtext><mo>−</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.001195</mn><mspace width="0.12em"/><msup><mi>e</mi><mo>−</mo></msup></mrow></math></td>
+        </tr>
+        <tr>
+          <td>Pauli–Fierz cavity DSE (<math><msub><mi>W</mi><mrow><mn>1</mn><mo>,</mo><mn>1</mn></mrow></msub></math>)</td>
+          <td><code>CASSCF(6,6)/cc-pVDZ</code> <math><mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mtext>-</mtext><msub><mtext>H</mtext><mn>2</mn></msub><msub><mtext>O</mtext><mn>2</mn></msub></mrow></math> (<math><mrow><msub><mi>ω</mi><mi>c</mi></msub><mo>=</mo><mn>0.25</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>, <math><mrow><msub><mi>λ</mi><mi>x</mi></msub><mo>=</mo><mn>0.04</mn></mrow></math>)</td>
+          <td class="num">no Fock photon sector</td>
+          <td class="num"><math><mrow><mo>+</mo><mn>3523.04</mn><mspace width="0.12em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> (<math><mtext>O</mtext></math>), <math><mrow><mo>+</mo><mn>562.26</mn><mspace width="0.12em"/><mi>μ</mi><mtext>Ha</mtext></mrow></math> (<math><mtext>H</mtext></math>)</td>
+        </tr>
+        <tr>
+          <td><math><msup><mi>𝕋</mi><mn>3</mn></msup></math> Bloch solids (<math><mrow><mtext>Pin</mtext><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math> + <code>&lt;EDF&gt;</code>)</td>
+          <td><code>Rock-Salt LiH</code> (<math><mrow><mn>7</mn><mo>×</mo><mn>7</mn><mo>×</mo><mn>7</mn></mrow></math>) &amp; <code>BCC Li</code> (<math><mrow><mn>11</mn><mo>×</mo><mn>11</mn><mo>×</mo><mn>11</mn></mrow></math>)</td>
+          <td class="num">no Bloch / core-<code>&lt;EDF&gt;</code> closure</td>
+          <td class="num"><math><mrow><mi>q</mi><mo stretchy="false">(</mo><mtext>Li</mtext><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.990</mn></mrow></math>; <math><mrow><mi>χ</mi><mo stretchy="false">(</mo><msup><mi>𝕋</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>; flux <math><mrow><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec5">
+  <h2>5. Periodic <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> Bloch crystals and zero-ODE Gauss–Maxwell boundary-flux reduction</h2>
+  <p>Passing from isolated molecules in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> to periodic crystals on <math><msup><mi>𝕋</mi><mn>3</mn></msup></math> leaves the local <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> fiber unchanged while replacing the asymptotic vacuum sphere at infinity by closed crystallographic zero-flux walls (Zou and Bader 1994; Gatti 2005). Under <code>QTAIM_KGRID_AUTO</code>, <code>libqtaim</code> selects <math><mi>Γ</mi></math>-centered <math><mrow><mn>7</mn><mo>×</mo><mn>7</mn><mo>×</mo><mn>7</mn></mrow></math> Bloch meshes on insulating <code>Rock-Salt LiH</code> (<math><mrow><mi>F</mi><mi>m</mi><mover accent="true"><mn>3</mn><mo>¯</mo></mover><mi>m</mi></mrow></math>, band gap <math><mrow><mn>0.1126</mn><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math>, <math><mrow><mi>q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>Li</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.990</mn></mrow></math>, critical-point counts <math><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math>) and gap-adaptively refines metallic <code>BCC Li</code> (<math><mrow><mi>I</mi><mi>m</mi><mover accent="true"><mn>3</mn><mo>¯</mo></mover><mi>m</mi></mrow></math>, core <math><mrow><mn>1</mn><msup><mi>s</mi><mn>2</mn></msup></mrow></math> restored via <code>&lt;EDF&gt;</code>) to <math><mrow><mn>11</mn><mo>×</mo><mn>11</mn><mo>×</mo><mn>11</mn></mrow></math> (<math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>Li</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>3.00010</mn></mrow></math>, <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>7</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>χ</mi><mo stretchy="false">(</mo><msup><mi>𝕋</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>, Wigner–Seitz mirror flux <math><mrow><mo>&lt;</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup></mrow></math>).</p>
+
+  <p>Finally, writing Maxwell's Gauss law inside <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> as <math><mrow><mo>∇</mo><mo>⋅</mo><msub><mi>𝐄</mi><mtext>mol</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mtext>tot</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> unlocks a direct <b>zero-ODE boundary-flux reduction</b> for divergence observables. For any neutral molecule (<math><mrow><msub><mi>Q</mi><mtext>mol</mtext></msub><mo>=</mo><mn>0</mn></mrow></math>), the asymptotic <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><msup><mi>R</mi><mn>3</mn></msup><mo stretchy="false">)</mo></mrow></math> dipole electric field integrated over an open solid-angle cap of area <math><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>R</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> vanishes as <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>R</mi><mo stretchy="false">)</mo><mo>→</mo><mn>0</mn></mrow></math>, reducing the net atomic charge <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>−</mo><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> to a pure 2D surface integral of the analytical McMurchie–Davidson Boys field <math><msub><mi>𝐄</mi><mtext>mol</mtext></msub></math> over the finite interatomic zero-flux sheets <math><mrow><msub><mi>𝒮</mi><mrow><mi>A</mi><mo stretchy="false">|</mo><mi>B</mi></mrow></msub><mo>⊂</mo><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>—verified on <code>RHF/6-31G*</code> <math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><mtext>O</mtext></mrow></math> by solving the algebraic zero-flux PDE <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>n</mi><mi>𝒮</mi></msub><mo>∇</mo><mi>ρ</mi><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow></math> via 16-monomial spectral collocation with <i>zero</i> ODE path tracing and <i>zero</i> 3D volume quadrature (<math><mrow><msub><mi>Q</mi><mrow><mn>2</mn><mtext>D</mtext></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>O</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mn>1.1763</mn></mrow></math> vs 3D ray quadrature <math><mrow><mo>−</mo><mn>1.1696</mn></mrow></math>).</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. H. Hunt, R. A. Leacock, C. W. Peters, and K. T. Hecht, <i>J. Chem. Phys.</i> <b>42</b>, 1931–1946 (1965) <span class="tag">[record]</span>; M. Quack, J. Stohner, and M. Willeke, <i>Annu. Rev. Phys. Chem.</i> <b>59</b>, 741–769 (2008) <span class="tag">[abstract]</span>.</li>
+    <li>T. Takabayasi, <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span class="tag">[record]</span>; D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span class="tag">[read]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003) <span class="tag">[read]</span>.</li>
+    <li>G. Herzberg and H. C. Longuet-Higgins, <i>Discuss. Faraday Soc.</i> <b>35</b>, 77–82 (1963) <span class="tag">[record]</span>; C. A. Mead and D. G. Truhlar, <i>J. Chem. Phys.</i> <b>70</b>, 2284–2296 (1979) <span class="tag">[abstract]</span>; M. V. Berry, <i>Proc. R. Soc. Lond. A</i> <b>392</b>, 45–57 (1984) <span class="tag">[read]</span>.</li>
+    <li>P. Pyykkö, <i>Mol. Phys.</i> <b>116</b>, 1328–1338 (2018) <span class="tag">[abstract]</span>; M. Cafiero and L. Adamowicz, <i>Chem. Phys. Lett.</i> <b>387</b>, 136–141 (2004) <span class="tag">[abstract]</span>; M. Ruggenthaler, N. Tancogne-Dejean, J. Flick, H. Appel, and A. Rubio, <i>Nat. Rev. Chem.</i> <b>2</b>, 0118 (2018) <span class="tag">[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span class="tag">[read]</span>; P. F. Zou and R. F. W. Bader, <i>Acta Crystallogr. A</i> <b>50</b>, 714–725 (1994) <span class="tag">[abstract]</span>; C. Gatti, <i>Z. Kristallogr.</i> <b>220</b>, 399–457 (2005) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-beyond-dyadics-ga44/">← Beyond-Dyadic Observables in G</a> · <a href="../qa-particles-in-g/">Next: Quantum Particles in G →</a></span>
+</footer>
+</main>
+</body>
+</html>

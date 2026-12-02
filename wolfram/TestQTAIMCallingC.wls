@@ -1,0 +1,172 @@
+#!/usr/bin/env wolframscript
+(* TestQTAIMCallingC.wls — Stack 3 Cross-Stack Parity Suite (WL15 Native == WL15 Calling C17) *)
+
+args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine], Replace[$CommandLine, {___, "-script", _, rest___} :> {rest}]];
+srcDir  = args[[1]];
+libPath = args[[2]];
+
+Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
+Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
+
+assertTrue[cond_, msg_String] := If[!TrueQ[cond],
+  WriteString["stderr", "FAIL: " <> msg <> "\n"];
+  Exit[1]
+];
+
+loadInfo = qtaimCLoadLibrary[libPath];
+assertTrue[AssociationQ[loadInfo] && loadInfo["status"] === "loaded", "ForeignFunctionLoad libqtaim"];
+assertTrue[qtaimVersion[] === qtaimCVersion[], "Version parity WL vs C17"];
+
+Do[
+  assertTrue[qtaimShellNComp[l, c] === qtaimCShellNComp[l, c], "ShellNComp parity"],
+  {l, 0, 6}, {c, 0, 1}
+];
+
+Do[
+  lWL = qtaimKeithTypeToLXYZ[pt];
+  lC  = qtaimCKeithTypeToLXYZ[pt];
+  assertTrue[lWL === lC && qtaimCLXYZToKeithType[lC] === pt, "Keith 1..84 WL vs C17 parity at pt=" <> ToString[pt]],
+  {pt, 1, 84}
+];
+
+(* 1. Boys F_0..F_14 cross-stack parity *)
+tGrid = {0.0, 1.*^-12, 0.05, 1.75, 12.4, 24.0, 75.0};
+bWL = N[qtaimBoysBatch[14, tGrid]];
+bC  = qtaimCBoysBatch[14, tGrid];
+boysDiff = Max[Abs[bWL - bC]];
+assertTrue[boysDiff < 1.*^-14, "Boys WL vs C17 diff = " <> ToString[CForm[boysDiff]]];
+
+(* 2. Full s, p, d, f, g, h, i (l = 0..6) cross-stack parity in BOTH Spherical (cart=0) and Cartesian (cart=1) *)
+Do[
+  nCompTot = Total[Map[Function[{lv}, qtaimShellNComp[lv, cartMode]], {0, 2, 4, 6, 1, 3, 5}]];
+  cCoeffs = Table[0.11 * Cos[0.53 * k], {k, 1, nCompTot}];
+  spec = <|
+    "atomicZ" -> {2.0, 1.0},
+    "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 1.5}},
+    "shells" -> {
+      <|"atom" -> 1, "l" -> 0, "exponents" -> {1.4},  "coeffs" -> {1.0}|>,
+      <|"atom" -> 1, "l" -> 2, "exponents" -> {0.9},  "coeffs" -> {1.0}|>,
+      <|"atom" -> 1, "l" -> 4, "exponents" -> {0.55}, "coeffs" -> {1.0}|>,
+      <|"atom" -> 1, "l" -> 6, "exponents" -> {0.42}, "coeffs" -> {1.0}|>,
+      <|"atom" -> 2, "l" -> 1, "exponents" -> {1.1},  "coeffs" -> {1.0}|>,
+      <|"atom" -> 2, "l" -> 3, "exponents" -> {0.7},  "coeffs" -> {1.0}|>,
+      <|"atom" -> 2, "l" -> 5, "exponents" -> {0.48}, "coeffs" -> {1.0}|>
+    },
+    "cart" -> cartMode,
+    "coeffsAreNorm" -> 1,
+    "noOcc" -> {1.0},
+    "noC" -> {cCoeffs}
+  |>;
+  wfnWL = qtaimCreateGTOWfn[spec];
+  pts = {{0.23, -0.31, 0.64}, {-0.41, 0.19, 1.12}};
+
+  dWL = qtaimEvalDensityBatch[wfnWL, pts, 2, 1];
+  dC  = qtaimCEvalDensityBatch[spec, pts, 2, 1, 2, 2];
+  Do[
+    assertTrue[Max[Abs[N[dWL[[i, k]]] - dC[[i, k]]]] < 1.*^-12,
+      "Density jet mismatch cart=" <> ToString[cartMode] <> " key=" <> k],
+    {i, 1, 2}, {k, {"rho", "grad", "hess", "lap", "G", "K", "L"}}
+  ];
+
+  mWL = qtaimEvalMaxwellFieldsBatch[wfnWL, pts, 0];
+  mC  = qtaimCEvalMaxwellFieldsBatch[spec, pts, 0, 2, 2];
+  Do[
+    assertTrue[Max[Abs[N[mWL[[i, k]]] - mC[[i, k]]]] < 1.*^-11,
+      "Maxwell field mismatch cart=" <> ToString[cartMode] <> " key=" <> k],
+    {i, 1, 2}, {k, {"phiTot", "ETot", "phiE", "EE", "uIQA"}}
+  ],
+  {cartMode, {0, 1}}
+];
+
+(* 3. H2+ critical point, 4D Sylvester, & full 3D IQA basin cross-stack parity + OpenMP == OSThreads *)
+al = 0.65; rDist = 2.0;
+s12 = Exp[-0.5 * al * rDist^2];
+cMO = 1.0 / Sqrt[2.0 * (1.0 + s12)];
+specH2p = <|
+  "atomicZ" -> {1.0, 1.0},
+  "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 0,
+  "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0},
+  "noC" -> {{cMO, cMO}}
+|>;
+wfnH2p = qtaimCreateGTOWfn[specH2p];
+
+cpWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.05}, 1.*^-4];
+cpC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 0.0, 1.05}, 1.*^-4];
+assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP certified"];
+assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
+assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
+
+basWL  = qtaimIntegrateBasins[wfnH2p, 10, 16, 20, 1];
+basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
+basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];
+
+assertTrue[basOMP === basOST, "Bit-for-bit identity OpenMP == Native OSThreads via WL15 FFI"];
+assertTrue[Abs[basWL["totalEIQA"] - basOST["totalEIQA"]] < 1.*^-12,
+  "Basin 3D IQA energy WL native vs WL calling C17 diff = " <> ToString[CForm[Abs[basWL["totalEIQA"] - basOST["totalEIQA"]]]]
+];
+
+h4 = {{2.5, 0.1, 0.0, 0.0}, {0.1, -1.4, 0.0, 0.0}, {0.0, 0.0, -3.2, 0.0}, {0.0, 0.0, 0.0, -0.9}};
+s4WL = qtaimSpacetimeSylvester4D[h4];
+s4C  = qtaimCSpacetimeSylvester4D[h4];
+assertTrue[s4WL["rank"] == s4C["rank"] && s4WL["signature"] == s4C["signature"], "4D Sylvester parity"];
+
+(* 4. Analytical McMurchie-Davidson 1e integrals & Periodic Crystal Zero-Flux + Torus Euler = 0 *)
+mdH2p = qtaimCMDInt1e[specH2p];
+assertTrue[Abs[mdH2p["S"][[1, 1]] - 1.0] < 1.*^-14 && Abs[mdH2p["S"][[1, 2]] - s12] < 1.*^-14, "MD 1e overlap S"];
+assertTrue[Abs[mdH2p["T"][[1, 1]] - 1.5 * al] < 1.*^-14, "MD 1e kinetic T"];
+
+crLi  = qtaimCCrystalAudit["BCC_Li", 6.597, 0];
+crLiH = qtaimCCrystalAudit["RockSalt_LiH", 7.716, 0];
+assertTrue[crLi["isMetallic"] == 1 && crLiH["isMetallic"] == 0, "Auto-k metal vs insulator classification"];
+assertTrue[crLi["maxMirrorNormalFlux"] < 1.*^-14 && crLi["torusEulerChi"] == 0 && crLi["torusNBRC"] === {1, 7, 12, 6},
+  "BCC Li Wigner-Seitz mirror zero-flux & torus (1,7,12,6)"];
+assertTrue[crLi["SymVsC1_MaxPopDiff"] < 1.*^-2, "BCC Li Im-3m == C1 population"];
+assertTrue[crLiH["maxMirrorNormalFlux"] < 1.*^-14 && crLiH["torusEulerChi"] == 0,
+  "Rock-Salt LiH mirror zero-flux & torus Euler = 0"];
+assertTrue[crLiH["SymVsC1_MaxPopDiff"] < 1.5*^-2 && crLiH["q_SymMaximal"][[1]] > 0.5 &&
+  Abs[Total[crLiH["N_SymMaximal"]] - 4.0] < 4.*^-2,
+  "Rock-Salt LiH Fm-3m == C1 ionic charge transfer & neutral cell closure"];
+
+(* 5. Cross-Stack WL15 <-> C17 G_{4,4,0}, Dyadic <-> Witt, Faraday Stress, Covariant Dipole, & MTH Parity *)
+mTest = {{1.25, -0.40, 0.15}, {-0.40, -2.10, 0.33}, {0.15, 0.33, 0.55}};
+wWL = qtaimDyadic3x3ToWitt44[mTest];
+wC  = qtaimCDyadicWittRoundTrip[mTest];
+assertTrue[
+  Max[Abs[N[wWL] - wC["wittMV"]]] < 1.*^-15 && Max[Abs[wC["dyadic"] - mTest]] < 1.*^-14,
+  "WL15 <-> C17 3x3 Dyadic <-> G_{4,4,0} Witt bivector parity"
+];
+
+fWL = qtaimMaxwellFaradayStress44[{0.35, -0.22, 0.48}, {-0.004, 0.009, -0.003}, 137.035999084];
+fC  = qtaimCMaxwellFaradayStress44[{0.35, -0.22, 0.48}, {-0.004, 0.009, -0.003}, 137.035999084];
+assertTrue[
+  Max[Abs[fWL["stressDyadic"] - fC["stressDyadic"]]] < 1.*^-15 &&
+  Abs[fWL["energyDens"] - fC["energyDens"]] < 1.*^-15,
+  "WL15 <-> C17 Faraday Maxwell stress sandwich == 3x3 dyadic parity"
+];
+
+dWL = qtaimCovariantDipole44[{0.0, 0.0, -0.412}, -0.5, {0.3, -0.7, 1.535}];
+dC  = qtaimCCovariantDipole44[{0.0, 0.0, -0.412}, -0.5, {0.3, -0.7, 1.535}];
+assertTrue[Max[Abs[dWL["dipoleShifted3"] - dC["dipoleShifted3"]]] < 1.*^-15,
+  "WL15 <-> C17 origin-covariant charged-basin dipole parity"];
+
+mthWL = qtaimDiracPolarMTH[{0.6, -0.2, 0.3, 0.1, 0.0, 0.0, 0.0, Sqrt[0.5]}];
+mthC  = qtaimCDiracPolarMTH[{0.6, -0.2, 0.3, 0.1, 0.0, 0.0, 0.0, Sqrt[0.5]}];
+assertTrue[
+  Abs[mthWL["gammaOsmotic"] - mthC["gammaOsmotic"]] < 1.*^-15 &&
+  Max[Abs[mthWL["rotorEven8"] - mthC["rotorEven8"]]] < 1.*^-14,
+  "WL15 <-> C17 MTH 4c polar spinor decomposition parity"
+];
+
+erfWL = qtaimComptonErfCoulomb[0.02, 1.0 / 137.035999084];
+erfC  = qtaimCComptonErfCoulomb[0.02, 1.0 / 137.035999084];
+assertTrue[Abs[erfWL["phi"] - erfC["phi"]] < 1.*^-14 && Abs[erfWL["eRad"] - erfC["eRad"]] < 1.*^-12,
+  "WL15 <-> C17 Compton Erf-Maxwell parity"];
+
+WriteString["stdout", "PASS: Stack 3 WL15 ForeignFunctionLoad <-> C17 parity verified across s..i (Keith 1..84), MD 1e, Crystals, G_{4,4,0}/Dyadics, & 3D IQA.\n"];
+Exit[0];

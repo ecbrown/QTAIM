@@ -1,3 +1,6 @@
+build/
+build-*/
+*.nb
 preview/
 upload/
 __pycache__/

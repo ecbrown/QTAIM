@@ -14,8 +14,7 @@ reads `AGENTS.md` itself only where there is no `CLAUDE.md`. Edit this file, nev
   - the zero-flux interatomic surfaces and the atomic basins;
   - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian
     L(Ω), and the atomic energy by the virial theorem.
-- **Linkable from everything:** one stable C ABI, with bindings for Python, Julia, R, Fortran, C++, the Wolfram
-  Language (LibraryLink) and Rust. It is MIT-licensed, so any program, open or proprietary, can link it.
+- **Linkable from everything (Triple-Stack reference):** one stable ISO C17 ABI (`include/QTAIM.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{QTAIM.h,QTAIM.c}`), paired with the official Wolfram Language 15 native mathematical reference (`wolfram/QTAIM.wl`) and Wolfram Language 15 `ForeignFunctionLoad` C17 bridge (`wolfram/QTAIMC.wl`, evaluated out-of-source into `build/notebooks/QTAIM_TripleStack.nb`). Do not introduce other programming languages into library code, bindings, tests, or examples without explicit maintainer approval (`CONVENTIONS.md`). It is MIT-licensed, so any program, open or proprietary, can link `libqtaim`.
 - **Only finished code:** a part comes here from the maintainer's research code once it is final, validated against
   Multiwfn and critic2, and reviewed. Experiments stay in the research code.
 - **The site** (`docs/`, served by GitHub Pages) is the showcase. It has one page per step of the climb, built from

@@ -8,9 +8,12 @@ defined in his 1990 book:
 - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian L(Ω),
   and the atomic energy by the virial theorem.
 
-It is written in C17 behind one stable C ABI: reentrant, with no global state, and portable across gcc, clang, icx and
-MSVC. Bindings make it linkable from Python, Julia, R, Fortran, C++, the Wolfram Language and Rust. It is MIT-licensed,
-so any code, open or proprietary, can link it.
+It is built as an authoritative **Triple-Stack** library governed by [CONVENTIONS.md](CONVENTIONS.md):
+1. **Portable ISO C17 (`include/QTAIM.h`, `src/*.c`, and drop-in amalgamated `QTAIM.c`/`QTAIM.h`):** reentrant, zero global state, zero VLAs, bit-deterministic OpenMP + native OS threads (`_WIN32`/`pthread`), 3-tier BLAS/LAPACK fallback (`System BLAS/LAPACK` → optional `Reference-LAPACK` → self-contained C17 mathlib), `QTAIM-WFX-3.0` / `.wfn` / `Wide-WFN` loaders, analytical McMurchie–Davidson integrals, and periodic crystal symmetry engines across gcc, clang, icx, and MSVC.
+2. **Wolfram Language 15 Native (`wolfram/QTAIM.wl`):** pointer-free executable mathematical reference and 50-digit arbitrary-precision oracle.
+3. **Wolfram Language 15 Calling C (`wolfram/QTAIMC.wl`):** zero-SDK-header `ForeignFunctionLoad` bindings against `libqtaim`, verified out-of-source in `build/notebooks/QTAIM_TripleStack.nb`.
+
+It is MIT-licensed, so any quantum-chemistry code, open or proprietary, can link it directly.
 
 The code is the best of what is developed in the research code, rfwb. A part comes here only once it is final,
 validated against Multiwfn and critic2, and reviewed. The pages below are its showcase.

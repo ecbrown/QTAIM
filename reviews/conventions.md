@@ -1,0 +1,10 @@
+# Independent Review: `conventions` ("Authoritative conventions, seven principles & triple-stack contract")
+
+- **Page:** `site/articles/conventions.html` (`slug: conventions`, section: `library`)
+- **Independent Reviewer:** `f2578b93-c74f-41e4-b6d2-9d7199852fe7` (`Triple-Stack and Jensen GTO Reviewer`)
+- **Verdict:** **passed** (all Pass 1 and Pass 2 reviewer findings remediated and verified)
+
+## 1. Specification, Architecture, & Remediations Verified
+1. **Machine-Verified `CONVENTIONS.md` (`v1.3.0`, `qtaim.conventions.v1`):** Verified exact parity across the seven architectural principles, Gaussian atomic units, McWeeny 1- and 2-RDM normalizations, Todd Keith `1..84` (`s..i`) primitive types, universal `int64_t` `LP64`/`ILP64` 3-tier `BLAS`/`LAPACK`/internal `C17` solver, Monkhorst–Pack auto-$k$ selector, Caveman mode, and out-of-source `${CMAKE_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb` enforcement (`0` `.nb` files in git source).
+2. **Isomorphic Gibbs/Dyadic & $G_{4+M_F,4+M_F,0\mid M_B,M_B}$ Architecture:** Verified West-Coast $G_{4,4,0}$ (`dim = 256`) Grade-2 Witt bivector isomorphism $B_M = \frac{1}{2}\sum_{i,j=1}^3 M_{ij}(w_i\wedge w^j)$ (`[B_A,B_B]=B_{[A,B]}`), origin-covariant charged basin dipoles $D_A = \mathbf{d}_{\text{raw}}(\Omega_A)+Q(\Omega_A)e_o$, Faraday stress $-FvF/(8\pi)$, Madelung–Takabayasi–Hestenes 4c polar spinor positivity $\Gamma_e = |\psi_L|^2+|\psi_S|^2 > 0$, auto-telescoping Compton horizon (`QTAIM_HORIZON_AUTO`), and the dual static + `dlopen` 3-tier sector plugin (`qtaim_sector_plugin`).
+3. **Crystallographic & MathML Fixes:** Aligned rock-salt `LiH` charge-transfer prose (`+0.8–0.9 |e|`) with `CONVENTIONS.md` and benchmark outputs, closed the `<mrow>` tag on line 152, and verified strict `xml.etree.ElementTree` compliance across all `<math>` and `<svg>` blocks (`0` errors).

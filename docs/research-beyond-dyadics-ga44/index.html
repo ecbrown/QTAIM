@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Five Atomic Observables That 3×3 Dyadics Cannot Represent: Chirality, Klein Angles, Spinor Holonomy, Conformal Ion Bundles, and Vibronic Cumulants in G · QTAIM</title>
+<meta name="description" content="Representation-theoretic proof and machine-precision libqtaim counterexamples establishing five physical QTAIM subsystem observables inside G_{4+M_F,4+M_F,0|M_B,M_B} to which classical 3×3 spatial dyadics are identically blind: Grade-4 electromagnetic Pontryagin chirality, relativistic MTH pseudoscalar and Klein angles, double-cover Spin+(1,3) conical-intersection holonomy, origin-invariant conformal ion bundles, and fermion–boson vibronic cumulants.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Research</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Beyond-Dyadic Observables</div>
+  <h1>Five atomic observables that <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadics cannot represent: parity-odd chirality, relativistic Klein angles, double-cover spinor holonomy, conformal ion bundles, and vibronic cumulants in <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math></h1>
+  <p class="lede">Keeping classical 3D Gibbs vectors and <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadics alongside <math><mrow><mi>G</mi><mo>=</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></mrow></math> via the lossless Witt bivector embedding <math><mrow><msub><mi>B</mi><mi>M</mi></msub><mo>∈</mo><msubsup><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> raises a decisive physical question: is <math><mi>G</mi></math> merely a cleaner notation for <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> tensors, or does <math><mi>G</mi></math> compute genuine atomic observables inside <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> that a <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic <i>cannot</i> represent? By <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> versus <math><mrow><mtext>Pin</mtext><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math> representation theory—verified below on five explicit pairs of quantum states in <code>libqtaim</code> (<code>v1.3.0</code>) whose <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadics agree to exact IEEE-754 zero—five priority subsystem observables live strictly outside the reach of classical dyadics.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">The structural no-go theorem for <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> spatial dyadics (<math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math>)</a></li>
+    <li><a href="#sec2">The five priority <math><mi>G</mi></math>-exclusive subsystem observables of QTAIM</a></li>
+    <li><a href="#sec3">Exact dyadic-blind counterexamples verified in <code>libqtaim</code> (<code>v1.3.0</code>)</a></li>
+    <li><a href="#sec4">Blade-mask specialization: full <math><mi>G</mi></math> generality at bare-dyadic SIMD cost</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. The structural no-go theorem for <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> spatial dyadics (<math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math>)</h2>
+  <p>Under the full three-dimensional orthogonal group <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">{</mo><mo>+</mo><mi>I</mi><mo>,</mo><mo>−</mo><mi>I</mi><mo stretchy="false">}</mo></mrow></math> (rotations plus spatial inversion <math><mrow><mi>P</mi><mo>:</mo><mi>𝐫</mi><mo>↦</mo><mo>−</mo><mi>𝐫</mi></mrow></math>), every <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Cartesian dyadic <math><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∈</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math> built from polar spatial vectors or derivatives (<math><mrow><msub><mo>∂</mo><mi>i</mi></msub><msub><mo>∂</mo><mi>j</mi></msub><mi>ρ</mi></mrow></math>, Bader's stress <math><msub><mi>σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math>, or Maxwell's stress <math><msubsup><mi>T</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>Max</mtext></msubsup></math>) decomposes into exactly three irreducible representations (Hestenes 1966; Doran and Lasenby 2003):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Irreducible O(3) content of a 3×3 spatial dyadic vs the 256-blade fiber G_{4,4,0}</span>
+    <math display="block">
+      <mrow>
+        <msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup>
+        <mo>≅</mo>
+        <msup><mn>𝟏</mn><mo>+</mo></msup>
+        <mo>⊕</mo>
+        <msup><mn>𝟑</mn><mo>+</mo></msup>
+        <mo>⊕</mo>
+        <msup><mn>𝟓</mn><mo>+</mo></msup>
+        <mspace width="0.7em"/><mo stretchy="false">(</mo><mn>9</mn><mtext> parity-even, single-valued, origin-fixed components</mtext><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Inspecting the quantum numbers of <math><mrow><msup><mn>𝟏</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟑</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟓</mn><mo>+</mo></msup></mrow></math> exposes five structural blind spots that no linear combination or polynomial trace of <math><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> can overcome:</p>
+  <ul>
+    <li><b>Parity-even lock (<math><mrow><mi>P</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math> only):</b> Because <math><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>, <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math> contains <i>zero</i> parity-odd pseudoscalar (<math><msup><mn>𝟏</mn><mo>−</mo></msup></math>) slot. Every scalar invariant of a <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> polar/Maxwell dyadic (<math><mrow><mtext>Tr</mtext><mspace width="0.1em"/><mi>M</mi></mrow></math>, <math><mrow><mtext>Tr</mtext><mspace width="0.1em"/><msup><mi>M</mi><mn>2</mn></msup></mrow></math>, <math><mrow><mo>det</mo><mi>M</mi></mrow></math>) is strictly invariant under mirror reflection, erasing enantiomeric handedness.</li>
+    <li><b>Single-valued <math><mrow><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> quotient:</b> Under the <math><mrow><mn>2</mn><mo>:</mo><mn>1</mn></mrow></math> covering map <math><mrow><mtext>Spin</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>↠</mo><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>, rotor <math><mi>R</mi></math> and <math><mrow><mo>−</mo><mi>R</mi></mrow></math> act on any dyadic via <math><mrow><mi>R</mi><msub><mi>B</mi><mi>M</mi></msub><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo><msub><mi>B</mi><mi>M</mi></msub><mo stretchy="false">(</mo><mo>−</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">)</mo></mrow></math>, annihilating the <math><mrow><mo>−</mo><mn>1</mn></mrow></math> topological phase of <math><mrow><mn>2</mn><mi>π</mi></mrow></math> spinor and conical-intersection transport (Berry 1984; Herzberg and Longuet-Higgins 1963).</li>
+    <li><b>Zero Lorentz boost / chiral spinor sector:</b> Spatial dyadics carry no <math><msub><mi>γ</mi><mn>0</mn></msub></math> timelike generator or <math><msub><mi>I</mi><mn>4</mn></msub></math> spacetime pseudoscalar, so they cannot distinguish positive vs negative relativistic small-component chirality when <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi></mrow></math> match.</li>
+    <li><b>Zero translation / monopole slot:</b> <math><mrow><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> fixes the coordinate origin; without conformal null vectors <math><mrow><mo stretchy="false">(</mo><msub><mi>e</mi><mi>o</mi></msub><mo>,</mo><msub><mi>e</mi><mi>∞</mi></msub><mo stretchy="false">)</mo></mrow></math>, shifting the origin scrambles the dipole and quadrupole moments of every net-charged basin.</li>
+    <li><b>Zero Fock grading:</b> Single-particle spatial indices carry no <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> Grassmann/Weyl structure for non-adiabatic nuclear or cavity-photon entanglement.</li>
+  </ul>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. The five priority <math><mi>G</mi></math>-exclusive subsystem observables of QTAIM</h2>
+  <p>Enshrined in Section 6.4 of <a href="../conventions/">Authoritative conventions</a>, <code>QTAIM</code> elevates the five observables that fill those exact representation-theoretic gaps to first-class status:</p>
+
+  <ol class="math-steps">
+    <li><b>Signed Basin Electromagnetic Chirality <math><mrow><msub><mi>Π</mi><mtext>EM</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (Grade 4 of <math><mrow><msup><mi>F</mi><mn>2</mn></msup><mo>/</mo><mn>8</mn><mi>π</mi></mrow></math>):</b> While the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Maxwell stress dyadic <math><msubsup><mi>T</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>Max</mtext></msubsup></math> only retains <math><msup><mrow><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math> inside <math><mrow><mtext>Tr</mtext><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>T</mi><mtext>Max</mtext></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>, the full Faraday square <math><mrow><msup><mi>F</mi><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ℒ</mi><mtext>EM</mtext></msub><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><msub><mi>Π</mi><mtext>EM</mtext></msub></mrow></math> preserves the signed pseudoscalar density <math><mrow><msub><mi>Π</mi><mtext>EM</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>c</mi><msub><mi>𝐁</mi><mtext>au</mtext></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math> (Lipkin 1964; Tang and Cohen 2010), partitioning optical rotation and circular dichroism across open basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> with exact opposite signs on <math><mrow><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></mrow></math> enantiomers.</li>
+    <li><b>Relativistic MTH Pseudoscalar Charge <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> &amp; Klein Angle <math><mrow><mi>β</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> (Grade 4 of <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover></mrow></math>):</b> From <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>=</mo><mi>σ</mi><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><mi>ω</mi><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi></mrow></msup></mrow></math> (<code>qtaim_dirac_polar_mth</code>; Takabayasi 1957; Hestenes 1966), each basin acquires <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ω</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi></mrow></math> and osmotic excess <math><mrow><msub><mi>Δ</mi><mtext>rel</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>−</mo><msub><mi>ρ</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi><mo>≥</mo><mn>0</mn></mrow></math>, quantifying heavy-element spinor helicity and parity-violating chiral atomic asymmetries (Quack, Stohner, and Willeke 2008).</li>
+    <li><b>Double-Cover Spinor &amp; Conical-Intersection Holonomy <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">{</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">}</mo></mrow></math>:</b> Tracking the continuous even rotor <math><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>∈</mo><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>⊂</mo><msubsup><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> around a closed nuclear or spatial loop <math><mi>𝒞</mi></math> yields <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>sgn</mtext><msub><mrow><mo>⟨</mo><mi>R</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math> whenever <math><mi>𝒞</mi></math> encloses a Jahn–Teller conical intersection, Kramers vortex, or half-quantum Aharonov–Bohm flux line—even though every quadratic density and <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic returns smoothly to <math><mrow><mo>+</mo><mn>1</mn></mrow></math>.</li>
+    <li><b>Origin-Invariant Conformal Ion Multipole Bundle <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>∈</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math>:</b> Packing net basin charge <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> and raw dipole <math><mrow><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> into <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>=</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msub><mi>e</mi><mi>o</mi></msub></mrow></math> (<code>qtaim_covariant_dipole44</code>) yields an exact conformal invariant <math><mrow><msubsup><mi>D</mi><mi>A</mi><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> preserved under <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>↦</mo><msub><mi>T</mi><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub><msub><mi>D</mi><mi>A</mi></msub><msub><mover accent="true"><mi>T</mi><mo>˜</mo></mover><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub></mrow></math> (including the <math><mrow><mo stretchy="false">[</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo>⋅</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>Q</mi><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo><msub><mi>e</mi><mi>∞</mi></msub></mrow></math> null slot).</li>
+    <li><b>Fermion–Boson <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> Vibronic &amp; Polaritonic Basin Cumulants:</b> Streaming Weyl moments (<code>fetch_weyl_moments</code> in <code>qtaim_sector_plugin</code>) partitions non-Born–Oppenheimer nuclear zero-point recoil and cavity-photon dressing onto open basins even when two states share the exact same marginal electronic 1-RDM.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Exact dyadic-blind counterexamples verified in <code>libqtaim</code> (<code>v1.3.0</code>)</h2>
+  <p>Each row below constructs an explicit pair of distinct quantum/electromagnetic states <math><mrow><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo>,</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math> evaluated directly in <code>libqtaim</code> (<code>v1.3.0</code>). In Rows 1–3 and 5, the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic difference <math><msub><mrow><mo stretchy="false">‖</mo><mi>M</mi><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo stretchy="false">)</mo><mo>−</mo><mi>M</mi><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo stretchy="false">‖</mo></mrow><mi>∞</mi></msub></math> is literally <code>0.00×10⁰</code> (and in Row 4, naive 3D <math><msup><mrow><mo stretchy="false">|</mo><mi>𝐝</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math> drifts by <code>0.533431</code> under an origin shift), whereas <math><mi>G</mi></math> resolves every pair cleanly to 16 digits:</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Live <code>libqtaim</code> (<code>v1.3.0</code>) counterexamples where <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> spatial dyadics collapse while <math><msub><mi>G</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="false">|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math> resolves the exact invariant</caption>
+      <thead>
+        <tr>
+          <th>Priority Observable</th>
+          <th>State Pair <math><mrow><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo>,</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math></th>
+          <th class="num"><math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Dyadic Signal</th>
+          <th class="num"><math><mi>G</mi></math> Invariant on <math><msub><mi>𝒮</mi><mo>+</mo></msub></math></th>
+          <th class="num"><math><mi>G</mi></math> Invariant on <math><msub><mi>𝒮</mi><mo>−</mo></msub></math></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Pontryagin EM chirality <math><msub><mi>Π</mi><mtext>EM</mtext></msub></math></td>
+          <td>Parity pair <math><mrow><mo stretchy="false">(</mo><mo>±</mo><mi>𝐄</mi><mo>,</mo><mo>+</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>𝐄</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.42</mn><mo>,</mo><mo>−</mo><mn>0.31</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>𝐁</mi><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.18</mn><mo>,</mo><mn>0.27</mn><mo>,</mo><mn>0.39</mn><mo stretchy="false">)</mo></mrow></math> (<code>c_au = 1</code>)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><msup><mi>T</mi><mtext>Max</mtext></msup><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num">+0.004392676429</td>
+          <td class="num">−0.004392676429</td>
+        </tr>
+        <tr>
+          <td>2. MTH chiral pseudoscalar <math><mi>ω</mi></math></td>
+          <td><math><mrow><msub><mi>ψ</mi><mo>±</mo></msub><mo>=</mo><mn>1.20</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>±</mo><msub><mi>I</mi><mn>4</mn></msub><mi>π</mi><mo>/</mo><mn>6</mn></mrow></msup></mrow></math> (<math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><mn>1.44</mn></mrow></math>, <math><mrow><mi>σ</mi><mo>=</mo><mn>0.72</mn></mrow></math> identical)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><mi>H</mi><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num">+1.24707658</td>
+          <td class="num">−1.24707658</td>
+        </tr>
+        <tr>
+          <td>3. <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> holonomy <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo></mrow></math></td>
+          <td>Rotor loop <math><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow></math> vs <math><mrow><mi>φ</mi><mo>=</mo><mn>2</mn><mi>π</mi></mrow></math> around conical seam</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><mi>M</mi><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num">+1.0</td>
+          <td class="num">−1.0</td>
+        </tr>
+        <tr>
+          <td>4. Conformal ion norm <math><msubsup><mi>D</mi><mi>A</mi><mn>2</mn></msubsup></math></td>
+          <td><math><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup></math> (<math><mrow><mi>Q</mi><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>, <math><mrow><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>−</mo><mn>0.7675</mn><mo stretchy="false">)</mo></mrow></math>), origin <math><mn>𝟎</mn></math> vs <math><mrow><msub><mi>𝐘</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo>,</mo><mo>−</mo><mn>0.40</mn><mo>,</mo><mn>1.535</mn><mo stretchy="false">)</mo></mrow></math></td>
+          <td class="num">drifts by 0.533431</td>
+          <td class="num">−0.589056250000</td>
+          <td class="num">−0.589056250000</td>
+        </tr>
+        <tr>
+          <td>5. Weyl vibronic cumulants</td>
+          <td>Clamped <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> vs <code>libqtaim_demo_plugin.so</code> (<math><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>2</mn></mrow></math>)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><msub><mi>H</mi><mi>e</mi></msub><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (blind)</td>
+          <td class="num"><math><mrow><msub><mi>n</mi><mi>B</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">}</mo></mrow></math></td>
+          <td class="num"><math><mrow><msub><mi>n</mi><mi>B</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mn>1.0</mn><mo>,</mo><mn>0.05</mn><mo stretchy="false">}</mo></mrow></math></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Blade-mask specialization: full <math><mi>G</mi></math> generality at bare-dyadic SIMD cost</h2>
+  <p>Elevating <math><mi>G</mi></math> as the universal algebra of QTAIM never sacrifices numerical speed on sub-regimes such as clamped-nucleus <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>. Every physical subalgebra <math><mrow><msub><mi>G</mi><mtext>sub</mtext></msub><mo>⊂</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math> occupies a fixed compile-time bitmask out of the 256 basis blades: 9 Witt bivector blades for a <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Hessian or Bader stress dyadic, 6 spacetime bivector blades for Faraday <math><mi>F</mi></math>, 8 even <math><msubsup><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> blades for a four-component Dirac spinor, and 5 conformal Grade-1 blades for <math><msub><mi>D</mi><mi>A</mi></msub></math>. Sparse blade-mask unrolling executes the exact same 9-float inner-loop arithmetic as a hand-written dyadic kernel whenever <math><mrow><mi>𝐁</mi><mo>=</mo><mn>𝟎</mn></mrow></math>, <math><mrow><mi>β</mi><mo>=</mo><mn>0</mn></mrow></math>, and <math><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, while lighting up the five beyond-dyadic channels automatically the moment relativistic, chiral, topological, ionic, or vibronic sectors of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> are active.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>T. Takabayasi, <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span class="tag">[record]</span>; D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span class="tag">[read]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003) <span class="tag">[read]</span>.</li>
+    <li>G. Herzberg and H. C. Longuet-Higgins, <i>Discuss. Faraday Soc.</i> <b>35</b>, 77–82 (1963) <span class="tag">[record]</span>; M. V. Berry, <i>Proc. R. Soc. Lond. A</i> <b>392</b>, 45–57 (1984) <span class="tag">[read]</span>.</li>
+    <li>D. M. Lipkin, <i>J. Math. Phys.</i> <b>5</b>, 696–700 (1964) <span class="tag">[record]</span>; Y. Tang and A. E. Cohen, <i>Phys. Rev. Lett.</i> <b>104</b>, 163901 (2010) <span class="tag">[abstract]</span>.</li>
+    <li>M. Quack, J. Stohner, and M. Willeke, <i>Annu. Rev. Phys. Chem.</i> <b>59</b>, 741–769 (2008) <span class="tag">[abstract]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-lagrangian-ga44/">← Multivector Lagrangian in G</a> · <a href="../research-lchem-ga44-showcase/">Next: Ab Initio Full-ℒ<sub>chem</sub> Showcase →</a></span>
+</footer>
+</main>
+</body>
+</html>

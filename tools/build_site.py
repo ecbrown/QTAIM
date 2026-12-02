@@ -68,6 +68,32 @@ def sha(path):
     return h.hexdigest()
 
 
+def load_conventions():
+    conv_path = os.path.join(ROOT, "CONVENTIONS.md")
+    if not os.path.exists(conv_path):
+        sys.exit("CONVENTIONS.md is missing at repository root")
+    raw = open(conv_path, encoding="utf-8").read()
+    m = re.search(
+        r"<!--\s*QTAIM_CONVENTIONS_JSON_BEGIN\s*-->\s*```json\s*(\{.*?\})\s*```\s*<!--\s*QTAIM_CONVENTIONS_JSON_END\s*-->",
+        raw,
+        flags=re.S,
+    )
+    if not m:
+        sys.exit("CONVENTIONS.md is missing valid QTAIM_CONVENTIONS_JSON_BEGIN/END block")
+    spec = json.loads(m.group(1))
+    if spec.get("schema") != "qtaim.conventions.v1":
+        sys.exit(f"Unexpected conventions schema: {spec.get('schema')!r}")
+    if spec.get("triple_stack", {}).get("notebook_forbidden_in_source"):
+        for sdir in ("include", "src", "wolfram", "site", "tools", "tests", "examples"):
+            dpath = os.path.join(ROOT, sdir)
+            if os.path.isdir(dpath):
+                for rdir, _, fnames in os.walk(dpath):
+                    for fn in fnames:
+                        if fn.endswith(".nb"):
+                            sys.exit(f"CONVENTIONS violation: Wolfram Notebook {os.path.join(rdir, fn)} forbidden in source tree")
+    return spec, sha(conv_path)
+
+
 def git_describe(path):
     try:
         r = subprocess.run(["git", "-C", path, "describe", "--always"],
@@ -275,7 +301,7 @@ def agreement_ok(scene_path):
     return ok, ("passed" if ok else "failed") + f" ({os.path.basename(rec)})"
 
 
-def build_page(p, site, rfwb, out_dir, live, preview, article_css):
+def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
     origin = p.get("origin", "rfwb")
     src_path = os.path.join(ROOT if origin == "qtaim" else rfwb, p["source"])
     if not os.path.exists(src_path):
@@ -380,7 +406,8 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
     site_nav = render_nav(site, active_section=p.get("section"), prefix="../", crumb=crumb)
     doc = SKELETON.format(head=head, nav_css=NAV_CSS, site_nav=site_nav, body=body)
 
-    for bad in ("claude.ai", "Eric", "DMN"):
+    bad_terms = tuple(conventions.get("honesty_and_site", {}).get("site_forbidden_substrings", ["claude.ai", "Eric", "DMN"]))
+    for bad in bad_terms:
         if bad in doc:
             ctx = doc[max(0, doc.index(bad) - 60): doc.index(bad) + 60].replace("\n", " ")
             problems.append(f"{bad!r} remains: …{ctx}…")
@@ -533,6 +560,9 @@ def build_sections(site, out_dir, live, preview):
 
         elif sid == "library":
             parts.append(lib_frag)
+            if sec_pages:
+                items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+                parts.append(f'<section class="group"><h2>Authoritative standards &amp; guides</h2><ul class="cards">{items}</ul></section>')
 
         else:
             if sec_pages:
@@ -598,8 +628,8 @@ def landing(site, live, preview):
         n_live = sum(1 for p in spages if p["slug"] in live)
         n_rev = len(spages) - n_live
         if sid == "library":
-            badge_txt = "C17 · MIT"
-            badge_cls = "badge"
+            badge_txt = "C17 + WL15 · MIT"
+            badge_cls = "badge live" if n_live else "badge"
         elif n_live and n_rev:
             badge_txt = f"{n_live} live · {n_rev} in review"
             badge_cls = "badge live"
@@ -624,7 +654,7 @@ def landing(site, live, preview):
             links_html = f'<ul class="sec-links">{"".join(li)}</ul>'
         elif sid == "library":
             links_html = ('<ul class="sec-links">'
-                          '<li>→ <a href="library/">Certified topology, basins, and seven language bindings</a></li>'
+                          '<li>→ <a href="library/">ISO C17 + Wolfram Language 15 Triple Stack &amp; WFX-3.0</a></li>'
                           '</ul>')
 
         sec_cards.append(
@@ -652,6 +682,7 @@ def main():
     ap.add_argument("--preview", action="store_true", help="build every available page into preview/ (local viewing only)")
     args = ap.parse_args()
 
+    conventions, conv_sha = load_conventions()
     site = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
     article_css = open(os.path.join(ROOT, "site", "article.css"), encoding="utf-8").read()
     ids = load_local().get("artifacts", {})
@@ -684,7 +715,7 @@ def main():
 
     built = []
     for p in chosen:
-        res = build_page(p, site, args.rfwb, out_dir, live, args.preview, article_css)
+        res = build_page(p, site, args.rfwb, out_dir, live, args.preview, article_css, conventions)
         if res is not None:
             built.append(res)
 
@@ -703,6 +734,7 @@ def main():
         "site": site["url"],
         "rfwb": git_describe(args.rfwb),
         "qtaim": git_describe(ROOT),
+        "conventions_sha256": conv_sha,
         "preview": args.preview,
         "sections": [s["slug"] for s in site["sections"]],
         "assets": {js: sha(os.path.join(out_dir, "assets", js)) for js in site["shared_js"]},

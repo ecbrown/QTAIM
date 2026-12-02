@@ -6,8 +6,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<title>The C Library · QTAIM</title>
-<meta name="description" content="Orthodox Bader QTAIM in portable, bit-deterministic C17 (MIT-licensed), with bindings in preparation for Python, Julia, R, Fortran, C++, Wolfram, and Rust.">
+<title>The C17 &amp; WL15 Library · QTAIM</title>
+<meta name="description" content="Triple-Stack QTAIM and 3D IQA in portable ISO C17 (OpenMP + native OS threads + single-file amalgamation) and Wolfram Language 15, governed by CONVENTIONS.md and the QTAIM-WFX-3.0 wavefunction standard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -71,37 +71,43 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
 <nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/" aria-current="page">Library</a></div></nav>
 <main>
 <header class="sec-head">
-  <div class="eyebrow">Portable C17 · MIT license</div>
-  <h1>The C Library</h1>
-  <p class="lede">Orthodox Bader QTAIM in reentrant, deterministic C17—certified critical points, bond paths, zero-flux surfaces, and basin integrators with one stable ABI for seven languages.</p>
+  <div class="eyebrow">ISO C17 + Wolfram Language 15 · MIT license</div>
+  <h1>The C17 &amp; WL15 Library</h1>
+  <p class="lede">Bader QTAIM and local 3D punctured-Maxwell IQA in portable, bit-deterministic ISO C17 (modular libqtaim + single-file QTAIM.c amalgamation with 3-tier BLAS/LAPACK) paired one-to-one with Wolfram Language 15 (QTAIM.wl, QTAIMC.wl ForeignFunctionLoad, and out-of-source evaluated notebooks) under CONVENTIONS.md and QTAIM-WFX-3.0.</p>
 </header>
 
 <section class="group" aria-labelledby="lib-core">
-  <h2 id="lib-core">Orthodox Bader QTAIM in portable C17</h2>
-  <p><code>libqtaim</code> implements the quantum theory of atoms in molecules as Bader defined it in
-    <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990): certified critical points of the electron density,
-    steepest-ascent bond paths and the molecular graph, zero-flux interatomic surfaces
-    (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi mathvariant="bold">n</mi><mo>=</mo><mn>0</mn></mrow></math>),
-    and atomic basin integrations of populations, multipole moments, volumes, kinetic energies
-    <math><mrow><mi>G</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math> and
-    <math><mrow><mi>K</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>, Bader's regional Lagrangian
-    <math><mrow><mi>L</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>, and virial atomic energies.</p>
+  <h2 id="lib-core">The QTAIM Triple-Stack Library: ISO C17 &amp; Wolfram Language 15</h2>
+  <p><code>libqtaim</code> and <code>QTAIM.wl</code> implement Bader's quantum theory of atoms in molecules and local
+    3D punctured-Maxwell <code>IQA</code> across <math><mrow><msub><mi>ℒ</mi><mi mathvariant="normal">BO</mi></msub></mrow></math>
+    and <math><mrow><msub><mi>ℒ</mi><mi mathvariant="normal">chem</mi></msub></mrow></math> under one authoritative
+    specification (<a href="../conventions/">Authoritative Conventions</a> and <a href="../wfx-standard/">QTAIM-WFX-3.0 &amp; Wide-WFN Standard</a>): certified critical points in
+    3D space, periodic crystals (<math><mrow><mi>χ</mi><mo>(</mo><msup><mi>𝕋</mi><mn>3</mn></msup><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math>),
+    and 4D spacetime, steepest-ascent bond paths, zero-flux interatomic surfaces
+    (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>),
+    analytical McMurchie–Davidson integrals, and honest unforced basin integrations of populations, multipoles,
+    volumes, <math><mrow><mi>G</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>,
+    <math><mrow><mi>K</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>,
+    <math><mrow><mi>L</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>, virial estimates, and local 3D
+    <math><mrow><msub><mi>E</mi><mi mathvariant="normal">IQA</mi></msub><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>.</p>
 </section>
 
 <section class="group" aria-labelledby="lib-rules">
-  <h2 id="lib-rules">Engineering &amp; verification contract</h2>
+  <h2 id="lib-rules">Triple-Stack architecture &amp; seven principles</h2>
   <ul class="cards">
-    <li class="card live"><div class="card-top"><h3>One stable C17 ABI</h3><span class="badge">C17 / C++17</span></div>
-      <p>Compiled strictly under <code>-std=c17 -Werror=vla</code> with zero VLAs, zero C99 <code>_Complex</code>, and zero <code>&lt;threads.h&gt;</code> so gcc, clang, icx, and MSVC build cleanly across Linux, macOS, the BSDs, and Windows.</p></li>
-    <li class="card live"><div class="card-top"><h3>Reentrant &amp; bit-deterministic</h3><span class="badge">OpenMP</span></div>
-      <p>Zero mutable file-scope state: all context lives in an opaque handle, and parallel basin/surface loops reduce in a fixed deterministic order so 1-thread and 24-thread runs agree bit for bit.</p></li>
-    <li class="card live"><div class="card-top"><h3>Analytic jets &amp; honest residuals</h3><span class="badge">verified</span></div>
-      <p>Every gradient and Hessian is analytic (finite differences serve only as tests), and basin integrators always report raw closure <math><mrow><mo>∑</mo><mi>N</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>N</mi></mrow></math> and per-atom <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> without forcing sum rules.</p></li>
-    <li class="card live"><div class="card-top"><h3>Seven language bindings</h3><span class="badge">MIT</span></div>
-      <p>Linkable from any open or proprietary code, with thin bindings in preparation for Python, Julia, R, Fortran, C++, the Wolfram Language (<code>LibraryLink</code>), and Rust, cross-checked against Multiwfn and critic2.</p></li>
+    <li class="card live"><div class="card-top"><h3>Stack 1 · Portable ISO C17 + Amalgamation</h3><span class="badge">C17 / C++17</span></div>
+      <p>Compiled strictly under <code>-std=c17 -Werror=vla</code> with zero VLAs, zero C99 <code>_Complex</code>, zero <code>&lt;threads.h&gt;</code>, and a 3-tier BLAS/LAPACK fallback (system BLAS/LAPACK, optional Reference-LAPACK, and built-in C17 mathlib), emitted both as <code>libqtaim</code> and as a single drop-in <code>QTAIM.c</code> + <code>QTAIM.h</code> pair across Windows, Linux, macOS, and the BSDs.</p></li>
+    <li class="card live"><div class="card-top"><h3>Stack 2 &amp; 3 · Wolfram Language 15 Native &amp; FFI</h3><span class="badge">WL15</span></div>
+      <p><code>QTAIM.wl</code> provides a pointer-free mathematical reference and 50-digit arbitrary-precision oracle, while <code>QTAIMC.wl</code> binds <code>libqtaim</code> directly via <code>ForeignFunctionLoad</code> and builds the out-of-source evaluated notebook <code>build/notebooks/QTAIM_TripleStack.nb</code>.</p></li>
+    <li class="card live"><div class="card-top"><h3>Maximal symmetry + explicit C₁ check</h3><span class="badge">OpenMP + OS threads</span></div>
+      <p>Projects symmetry-equivalent centers, shells, and crystal Wyckoff faces automatically while always supporting explicit <code>C1</code> verification, with bit-deterministic parallel reductions across serial, OpenMP, native OS threads, and host thread-pool callbacks.</p></li>
+    <li class="card live"><div class="card-top"><h3>Isomorphic Gibbs/dyadics &amp; G<sub>4+M_F,4+M_F,0|M_B,M_B</sub> plugins</h3><span class="badge">MIT</span></div>
+      <p>Unifies <code>DIRAC</code>, <code>Dalton</code>, <code>OpenMolcas</code>, <code>PySCF</code>, and <code>CP2K</code> in-memory alongside classic 3D Gibbs vectors/dyadics (<math><msubsup><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> Witt bijection), West-Coast <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> spinor/Faraday/virial multivectors, <code>dlopen</code>/<code>LoadLibraryA</code> 3-tier sector plugins, and <code>QTAIM-WFX-3.0</code> (Keith <code>1..84</code>, <code>KS/KR-SA-GASSCF(8)</code> 2-RDMs, and automatic <math><mi>Γ</mi></math>-centered <math><mi>𝐤</mi></math>-mesh crystals) with raw unforced <math><mrow><mo>∑</mo><mi>N</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>N</mi></mrow></math> and <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>.</p></li>
   </ul>
 </section>
 
+
+<section class="group"><h2>Authoritative standards &amp; guides</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../conventions/">Authoritative conventions, seven principles &amp; triple-stack contract</a></h3><span class="badge">live</span></div><p>The single machine-verified specification (qtaim.conventions.v1) consulted by every C17 kernel, single-file amalgamation, 3-tier BLAS/LAPACK solver, Wolfram Language 15 package, out-of-source notebook, crystal solver, and HTML page.</p></li><li class="card live"><div class="card-top"><h3><a href="../wfx-standard/">QTAIM-WFX-3.0 &amp; Wide-WFN wavefunction standard</a></h3><span class="badge">live</span></div><p>Classic .wfn, arbitrary-width free-form Wide-WFN, Todd Keith 1..84 high-shell primitive types (s..i), automatic overlap permutation verification, and QTAIM-WFX-3.0 tags across KS/KR-SA-GASSCF(8), 4c Dirac quaternion spinors, fields, non-BO nuclei, EDF/ECPs, and Monkhorst–Pack crystals.</p></li></ul></section>
 
 <footer>
   <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>

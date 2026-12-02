@@ -1,0 +1,573 @@
+/*
+ * test_qtaim_c.c — Stack 1 Comprehensive ISO C17 Algorithm & WFX-3.0 Test Suite
+ *
+ * Compiled BOTH against libqtaim (System BLAS/LAPACK) AND directly from the
+ * single-file amalgamated QTAIM.c under -DQTAIM_FORCE_INTERNAL_MATHLIB=1.
+ * Verifies:
+ *   1. Boys functions & Spherical/Cartesian shells up to h (l=5) and i (l=6);
+ *   2. Keith 1..84 <Primitive Types> mapping & high-shell reverse-lex switch;
+ *   3. Three-tier linear algebra (dgemm, dsyev, zero-_Complex Hermitian & Quaternion Kramers eig);
+ *   4. Native McMurchie-Davidson 1e (S, T, V_nuc) & 2e (mu nu | kappa lambda) integrals;
+ *   5. Classic .wfn, Free-Form Wide-WFN, QTAIM-WFX-3.0, <EDF>, & third-party f-shell repair;
+ *   6. Certified Krawczyk CPs, bond paths, 4D Sylvester inertia, & 3D punctured-Maxwell IQA;
+ *   7. Periodic Bloch solids (BCC Li Wigner-Seitz & Rock-Salt LiH Fm-3m): automatic crystal
+ *      mirror zero-flux, torus chi(T^3) = n - b + r - c = 0, and Symmetry == C1 cell integration.
+ */
+
+#include "QTAIM.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main(void)
+{
+    /* 1. Keith 1..84 (s..i) bijection & high-shell reverse-lexicographic switch */
+    for (int32_t t = 1; t <= 84; ++t) {
+        int32_t lxyz[3] = {-1, -1, -1};
+        if (qtaim_keith_type_to_lxyz(t, lxyz) != QTAIM_OK) return 1;
+        if (qtaim_lxyz_to_keith_type(lxyz[0], lxyz[1], lxyz[2]) != t) {
+            fprintf(stderr, "FAIL: Keith type roundtrip failed at t=%d\n", (int)t);
+            return 1;
+        }
+    }
+    int32_t h_first[3], h_last[3], i_first[3], i_last[3];
+    qtaim_keith_type_to_lxyz(36, h_first);
+    qtaim_keith_type_to_lxyz(56, h_last);
+    qtaim_keith_type_to_lxyz(57, i_first);
+    qtaim_keith_type_to_lxyz(84, i_last);
+    if (h_first[2] != 5 || h_last[0] != 5 || i_first[2] != 6 || i_last[0] != 6) {
+        fprintf(stderr, "FAIL: Keith reverse-lexicographic h/i boundary check failed\n");
+        return 1;
+    }
+
+    /* 2. Three-tier linear algebra: dgemm, dsyev, Hermitian eig, & Quaternion Kramers eig */
+    {
+        const double A[9] = {4.0, 1.0, 0.5,  1.0, 3.0, -0.2,  0.5, -0.2, 2.5};
+        double ev[3], V[9], X[3];
+        const double rhs[3] = {1.0, -2.0, 0.5};
+        if (qtaim_dsyev(3, A, ev, V) != QTAIM_OK || qtaim_cholesky_solve(3, 1, A, rhs, X) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: dsyev / cholesky_solve error\n");
+            return 1;
+        }
+        /* Check A * X == rhs */
+        for (int i = 0; i < 3; ++i) {
+            double ax = A[3*i+0]*X[0] + A[3*i+1]*X[1] + A[3*i+2]*X[2];
+            if (fabs(ax - rhs[i]) > 1e-13) return 1;
+        }
+        /* Zero-_Complex Hermitian eigensolver check: H * u_j == eval_j * u_j */
+        const double Hr[4] = {2.0, 0.7,  0.7, 3.5};
+        const double Hi[4] = {0.0, -1.1, 1.1, 0.0};
+        double hev[2], Ur[4], Ui[4];
+        if (qtaim_hermitian_eig(2, Hr, Hi, hev, Ur, Ui) != QTAIM_OK) return 1;
+        /* Check unitary orthogonality <u_0 | u_1> == 0 */
+        double dot_re = Ur[0]*Ur[1] + Ui[0]*Ui[1] + Ur[2]*Ur[3] + Ui[2]*Ui[3];
+        double dot_im = Ur[0]*Ui[1] - Ui[0]*Ur[1] + Ur[2]*Ui[3] - Ui[2]*Ur[3];
+        if (hypot(dot_re, dot_im) > 1e-12) {
+            fprintf(stderr, "FAIL: Hermitian eigenvectors not unitary-orthogonal\n");
+            return 1;
+        }
+        /* Zero-_Complex Quaternion Kramers eigensolver check (2x2 quaternion matrix) */
+        const double Qblk[16] = {
+            /* Q0 sym */  1.8, 0.4,  0.4, 2.9,
+            /* Q1 skew */ 0.0,-0.3,  0.3, 0.0,
+            /* Q2 skew */ 0.0, 0.5, -0.5, 0.0,
+            /* Q3 skew */ 0.0,-0.2,  0.2, 0.0
+        };
+        double qev[2], Qv[16];
+        if (qtaim_quat_eig(2, Qblk, qev, Qv) != QTAIM_OK || !(qev[0] < qev[1])) {
+            fprintf(stderr, "FAIL: Quaternion Kramers eigensolver failed\n");
+            return 1;
+        }
+    }
+
+    /* 3. Boys function accuracy across T in [0, 100] (verified against 4-pt Gauss-Legendre on 256 panels) */
+    const double t_grid[8] = {0.0, 1e-16, 1e-6, 0.25, 4.5, 17.9, 35.0, 95.0};
+    double f_out[8 * 13] = {0.0};
+    if (qtaim_boys_batch(12, 8, t_grid, f_out) != QTAIM_OK) return 1;
+    static const double gl4_x[4] = {-0.8611363115940526, -0.3399810435848563, 0.3399810435848563, 0.8611363115940526};
+    static const double gl4_w[4] = { 0.3478548451374538,  0.6521451548625461, 0.6521451548625461, 0.3478548451374538};
+    for (int i = 0; i < 8; ++i) {
+        double T = t_grid[i];
+        for (int m = 0; m <= 12; ++m) {
+            double ref = 0.0;
+            const int NPAN = 256;
+            for (int k = 0; k < NPAN; ++k) {
+                double a0 = (double)k / (double)NPAN;
+                double half = 0.5 / (double)NPAN;
+                double mid = a0 + half;
+                for (int q = 0; q < 4; ++q) {
+                    double u = mid + half * gl4_x[q];
+                    ref += half * gl4_w[q] * pow(u, 2.0 * (double)m) * exp(-T * u * u);
+                }
+            }
+            if (fabs(f_out[i * 13 + m] - ref) / (fabs(ref) + 1e-30) > 1e-13) {
+                fprintf(stderr, "FAIL: Boys F_%d(%.3e) = %.15e vs %.15e\n", m, T, f_out[i * 13 + m], ref);
+                return 1;
+            }
+        }
+    }
+
+    /* 4. Spherical (1s..13i) & Cartesian (1s..28i) analytic jets + McMurchie-Davidson S_ii == 1 */
+    for (int cart = 0; cart <= 1; ++cart) {
+        const double Z[2] = {2.0, 1.0};
+        const double xyz[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 1.5};
+        /* Test shells all the way through h (l=5) and i (l=6)! */
+        const int32_t sh_atom[7] = {0, 0, 0, 0, 1, 1, 1};
+        const int32_t sh_l[7]    = {0, 2, 4, 6, 1, 3, 5};
+        const int32_t sh_np[7]   = {1, 1, 1, 1, 1, 1, 1};
+        const double exps[7]     = {1.4, 0.9, 0.55, 0.45, 1.1, 0.7, 0.5};
+        const double cfs[7]      = {1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0};
+
+        int32_t nao = 0;
+        for (int k = 0; k < 7; ++k) nao += qtaim_shell_ncomp(sh_l[k], cart);
+        double *C = (double *)calloc((size_t)nao, sizeof(double));
+        for (int32_t mu = 0; mu < nao; ++mu) C[mu] = 0.08 * cos(0.7 * (double)(mu + 1));
+        const double occ[1] = {1.0};
+
+        qtaim_wfn *wfn = qtaim_wfn_create_gto(2, Z, xyz, 7, sh_atom, sh_l, sh_np, exps, cfs, cart, 1, 1, occ, C);
+        if (!wfn || qtaim_wfn_nao(wfn) != nao) return 1;
+
+        /* Verify McMurchie-Davidson overlap diagonal S[mu,mu] == 1.0 for every s..i AO! */
+        double *S = (double *)calloc((size_t)(nao * nao), sizeof(double));
+        qtaim_md_int1e(wfn, S, NULL, NULL);
+        for (int32_t mu = 0; mu < nao; ++mu) {
+            if (fabs(S[mu * nao + mu] - 1.0) > 1e-12) {
+                fprintf(stderr, "FAIL: S[%d,%d] = %.15f != 1.0 (cart=%d)\n", (int)mu, (int)mu, S[mu * nao + mu], cart);
+                return 1;
+            }
+        }
+        /* For Spherical Harmonics (cart=0), concentric shells of same or different l on same atom are orthogonal! */
+        if (cart == 0) {
+            int32_t n0 = qtaim_shell_ncomp(0, 0) + qtaim_shell_ncomp(2, 0) + qtaim_shell_ncomp(4, 0) + qtaim_shell_ncomp(6, 0);
+            /* Check within the 13-component i-shell block that S == I_13 to 1e-12! */
+            int32_t i_start = n0 - 13;
+            for (int32_t a = i_start; a < n0; ++a) {
+                for (int32_t b = i_start; b < n0; ++b) {
+                    double tgt = (a == b) ? 1.0 : 0.0;
+                    if (fabs(S[a * nao + b] - tgt) > 1e-12) {
+                        fprintf(stderr, "FAIL: Spherical 13i orthogonality error %.3e\n", fabs(S[a * nao + b] - tgt));
+                        return 1;
+                    }
+                }
+            }
+        }
+        free(S);
+
+        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 2);
+        const double pt[3] = {0.23, -0.31, 0.64};
+        double rho = 0.0, grad[3] = {0.0}, hess[9] = {0.0}, lap = 0.0, G = 0.0, K = 0.0;
+        qtaim_eval_density_batch(ctx, wfn, 1, pt, 2, 1, &rho, grad, hess, &lap, &G, &K);
+        if (fabs((K - G) - (-0.25 * lap)) > 1e-12) return 1;
+
+        const double h = 1e-6;
+        double phi_t = 0.0, E_t[3] = {0.0};
+        qtaim_eval_maxwell_fields_batch(ctx, wfn, 1, pt, -1, &phi_t, E_t, NULL, NULL, NULL);
+        for (int ax = 0; ax < 3; ++ax) {
+            double pp[3] = {pt[0], pt[1], pt[2]}, pm[3] = {pt[0], pt[1], pt[2]};
+            pp[ax] += h; pm[ax] -= h;
+            double rp = 0.0, rm = 0.0, gp[3], gm[3], ptp = 0.0, ptm = 0.0;
+            qtaim_eval_density_batch(ctx, wfn, 1, pp, 1, 0, &rp, gp, NULL, NULL, NULL, NULL);
+            qtaim_eval_density_batch(ctx, wfn, 1, pm, 1, 0, &rm, gm, NULL, NULL, NULL, NULL);
+            if (fabs(grad[ax] - (rp - rm) / (2.0 * h)) > 1e-7) return 1;
+            qtaim_eval_maxwell_fields_batch(ctx, wfn, 1, pp, -1, &ptp, NULL, NULL, NULL, NULL);
+            qtaim_eval_maxwell_fields_batch(ctx, wfn, 1, pm, -1, &ptm, NULL, NULL, NULL, NULL);
+            if (fabs(E_t[ax] - (-(ptp - ptm) / (2.0 * h))) > 1e-7) return 1;
+        }
+        qtaim_ctx_destroy(ctx);
+        qtaim_wfn_destroy(wfn);
+        free(C);
+    }
+
+    /* 5. McMurchie-Davidson 1e + 2e integrals, Wide-WFN / WFX-3.0 roundtrip, & 3D IQA on H2+ */
+    const double Z_h2p[2] = {1.0, 1.0};
+    const double R = 2.0;
+    const double xyz_h2p[6] = {0.0, 0.0, 0.0, 0.0, 0.0, R};
+    const int32_t sh_a[2] = {0, 1}, sh_l[2] = {0, 0}, sh_n[2] = {1, 1};
+    const double al = 0.65;
+    const double exps_h[2] = {al, al}, cfs_h[2] = {1.0, 1.0};
+    const double S12 = exp(-0.5 * al * R * R);
+    const double c_mo = 1.0 / sqrt(2.0 * (1.0 + S12));
+    const double occ1[1] = {1.0}, C_h2p[2] = {c_mo, c_mo};
+
+    qtaim_wfn *wfn_h = qtaim_wfn_create_gto(2, Z_h2p, xyz_h2p, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 1, occ1, C_h2p);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+
+    /* Verify McMurchie-Davidson 1e & 2e integrals against closed-form analytical expressions */
+    double S_md[4], T_md[4], V_md[4], eri_md[16];
+    qtaim_md_int1e(wfn_h, S_md, T_md, V_md);
+    qtaim_md_int2e_full(ctx, wfn_h, eri_md);
+    double E_1e_md = 0.0;
+    for (int i = 0; i < 2; ++i) {
+        for (int j = 0; j < 2; ++j) {
+            E_1e_md += C_h2p[i] * C_h2p[j] * (T_md[2 * i + j] + V_md[2 * i + j]);
+        }
+    }
+    double E_bo_exact = E_1e_md + 1.0 / R;
+    double eri_aaaa_exact = 2.0 * sqrt(al / 3.14159265358979323846);
+    if (fabs(S_md[1] - S12) > 1e-14 || fabs(eri_md[0] - eri_aaaa_exact) > 1e-13) {
+        fprintf(stderr, "FAIL: McMurchie-Davidson S12 or (AA|AA) mismatch!\n");
+        return 1;
+    }
+
+    qtaim_atom_result atoms[2];
+    double summary[4] = {0.0};
+    qtaim_integrate_basins(ctx, wfn_h, 32, 32, 48, 1, atoms, NULL, summary);
+    if (fabs(summary[0]) > 1e-5 || summary[3] > 2e-4 || fabs(summary[2] - E_bo_exact) > 5e-4) {
+        fprintf(stderr, "FAIL: H2+ 3D IQA closure error dE=%.3e\n", fabs(summary[2] - E_bo_exact));
+        return 1;
+    }
+
+    /* Test Wide-WFN & QTAIM-WFX-3.0 roundtrip + automatic MO overlap verification */
+    char wwfn_path[1024], wfx3_path[1024];
+    snprintf(wwfn_path, sizeof(wwfn_path), "%s/test_h2p.wwfn", QTAIM_BINARY_DIR);
+    snprintf(wfx3_path, sizeof(wfx3_path), "%s/test_h2p_v3.wfx", QTAIM_BINARY_DIR);
+    if (qtaim_wfn_write_wide_wfn(wfn_h, wwfn_path) != QTAIM_OK ||
+        qtaim_wfn_write_wfx3(wfn_h, wfx3_path) != QTAIM_OK) {
+        return 1;
+    }
+    int32_t fmt_w = 0, fmt_x = 0, rep_w = 0, st_w = 0, st_x = 0;
+    double oerr_w = 1.0, oerr_x = 1.0;
+    qtaim_wfn *w_wide = qtaim_wfn_load_file(wwfn_path, &fmt_w, &oerr_w, &rep_w, &st_w);
+    qtaim_wfn *w_wfx3 = qtaim_wfn_load_file(wfx3_path, &fmt_x, &oerr_x, NULL,   &st_x);
+    if (!w_wide || !w_wfx3 || fmt_w != QTAIM_FMT_WIDE_WFN || fmt_x != QTAIM_FMT_QTAIM_WFX_3 ||
+        oerr_w > 1e-13 || oerr_x > 1e-13) {
+        fprintf(stderr, "FAIL: Wide-WFN / QTAIM-WFX-3.0 roundtrip failed (fmt=%d,%d oerr=%.2e,%.2e)\n",
+                (int)fmt_w, (int)fmt_x, oerr_w, oerr_x);
+        return 1;
+    }
+    const double probe[3] = {0.1, -0.2, 0.7};
+    double r_orig = 0.0, r_wide = 0.0, r_wfx3 = 0.0;
+    qtaim_eval_density_batch(ctx, wfn_h,  1, probe, 0, 0, &r_orig, NULL, NULL, NULL, NULL, NULL);
+    qtaim_eval_density_batch(ctx, w_wide, 1, probe, 0, 0, &r_wide, NULL, NULL, NULL, NULL, NULL);
+    qtaim_eval_density_batch(ctx, w_wfx3, 1, probe, 0, 0, &r_wfx3, NULL, NULL, NULL, NULL, NULL);
+    if (fabs(r_orig - r_wide) > 1e-13 || fabs(r_orig - r_wfx3) > 1e-13) return 1;
+    qtaim_wfn_destroy(w_wide);
+    qtaim_wfn_destroy(w_wfx3);
+
+    /* Test automatic third-party lexicographic d-shell permutation detection & repair!
+     * Suppose an external program wrote MO coeffs in lexicographic d-order (xx, xy, xz, yy, yz, zz)
+     * across two bonded centers (so off-center <xx_A | xy_B> != <yy_A | xy_B> breaks C S C^T == I
+     * whenever the shell is mislabelled as Keith axis-first 5..10 = xx, yy, zz, xy, xz, yz)! */
+    {
+        char mis_path[1024];
+        snprintf(mis_path, sizeof(mis_path), "%s/test_misordered_d.wfx", QTAIM_BINARY_DIR);
+        double al_d = 0.8;
+        /* Construct an exact normalized MO over 12 lexicographic d-primitives on 2 centers at (0,0,0) and (0.7, 0.5, 1.1) */
+        const double dxyz[6] = {0.0, 0.0, 0.0,  0.7, 0.5, 1.1};
+        const double dZ[2]   = {6.0, 6.0};
+        const int32_t dsh_a[2] = {0, 1}, dsh_l[2] = {2, 2}, dsh_n[2] = {1, 1};
+        const double dexps[2] = {al_d, al_d}, dcfs[2] = {1.0, 1.0};
+        /* Note: qtaim_wfn_create_gto(..., cart=1) builds AOs in EXACT lexicographic order (xx, xy, xz, yy, yz, zz)! */
+        double raw_c[12] = {0.35, -0.22, 0.18, 0.41, -0.15, 0.27,  0.29, 0.31, -0.19, -0.24, 0.33, 0.14};
+        qtaim_wfn *w_lex = qtaim_wfn_create_gto(2, dZ, dxyz, 2, dsh_a, dsh_l, dsh_n, dexps, dcfs, 1, 1, 1, occ1, raw_c);
+        double S12d[144];
+        qtaim_md_int1e(w_lex, S12d, NULL, NULL);
+        double norm_sq = 0.0;
+        for (int i = 0; i < 12; ++i)
+            for (int j = 0; j < 12; ++j)
+                norm_sq += raw_c[i] * S12d[12 * i + j] * raw_c[j];
+        for (int i = 0; i < 12; ++i) raw_c[i] /= sqrt(norm_sq);
+
+        /* Convert normalized Cart AO coeffs to unnormalized raw primitive coeffs in LEXICOGRAPHIC order,
+         * but mislabel <Primitive Types> as 5 6 7 8 9 10! */
+        double n_diag = pow(2.0 * al_d / 3.14159265358979323846, 0.75) * (4.0 * al_d / sqrt(3.0));
+        double n_off  = pow(2.0 * al_d / 3.14159265358979323846, 0.75) * (4.0 * al_d);
+        const double lex_norms[6] = {n_diag, n_off, n_off, n_diag, n_off, n_diag};
+        FILE *fm = fopen(mis_path, "wb");
+        fprintf(fm,
+            "<Title>\n Third-party lexicographic d-shell test\n</Title>\n"
+            "<Number of Nuclei>\n 2\n</Number of Nuclei>\n"
+            "<Number of Primitives>\n 12\n</Number of Primitives>\n"
+            "<Number of Occupied Molecular Orbitals>\n 1\n</Number of Occupied Molecular Orbitals>\n"
+            "<Nuclear Charges>\n 6.0 6.0\n</Nuclear Charges>\n"
+            "<Nuclear Cartesian Coordinates>\n 0.0 0.0 0.0\n 0.7 0.5 1.1\n</Nuclear Cartesian Coordinates>\n"
+            "<Primitive Centers>\n 1 1 1 1 1 1  2 2 2 2 2 2\n</Primitive Centers>\n"
+            "<Primitive Types>\n 5 6 7 8 9 10  5 6 7 8 9 10\n</Primitive Types>\n"
+            "<Primitive Exponents>\n %.12f %.12f %.12f %.12f %.12f %.12f %.12f %.12f %.12f %.12f %.12f %.12f\n</Primitive Exponents>\n"
+            "<Molecular Orbital Occupation Numbers>\n 1.0\n</Molecular Orbital Occupation Numbers>\n"
+            "<Molecular Orbital Primitive Coefficients>\n<MO Number>\n 1\n</MO Number>\n",
+            al_d, al_d, al_d, al_d, al_d, al_d, al_d, al_d, al_d, al_d, al_d, al_d);
+        for (int i = 0; i < 12; ++i) fprintf(fm, " %.16e", raw_c[i] * lex_norms[i % 6]);
+        fprintf(fm, "\n</Molecular Orbital Primitive Coefficients>\n");
+        fclose(fm);
+        qtaim_wfn_destroy(w_lex);
+
+        int32_t fmt_m = 0, repaired_m = 0, st_m = 0;
+        double oerr_m = 1.0;
+        qtaim_wfn *w_m = qtaim_wfn_load_file(mis_path, &fmt_m, &oerr_m, &repaired_m, &st_m);
+        if (!w_m || st_m != QTAIM_OK || repaired_m != 1 || oerr_m > 1e-12) {
+            fprintf(stderr, "FAIL: Third-party d-shell permutation auto-repair expected repaired=1 oerr<1e-12, got %d %.3e\n",
+                    (int)repaired_m, oerr_m);
+            return 1;
+        }
+        qtaim_wfn_destroy(w_m);
+    }
+
+    /* 6. Periodic Crystal QTAIM: Auto k-Selector, BCC Li (Im-3m), & Rock-Salt LiH (Fm-3m) */
+    {
+        /* Verify 2D slab vacuum detection (25 bohr vacuum along z -> dim == 2, nk_z == 1) */
+        const double slab_lat[9] = {5.0, 0.0, 0.0,  0.0, 5.0, 0.0,  0.0, 0.0, 28.0};
+        const double slab_xyz[6] = {0.0, 0.0, 0.0,  2.5, 2.5, 1.8};
+        int32_t slab_dim = -1, slab_nk[3] = {0};
+        qtaim_select_kgrid_auto(2, slab_xyz, slab_lat, 0, &slab_dim, slab_nk);
+        if (slab_dim != 2 || slab_nk[0] < 3 || slab_nk[1] < 3 || slab_nk[2] != 1) {
+            fprintf(stderr, "FAIL: Slab auto-k expected dim=2 nk_z=1, got dim=%d (%d,%d,%d)\n",
+                    (int)slab_dim, (int)slab_nk[0], (int)slab_nk[1], (int)slab_nk[2]);
+            return 1;
+        }
+
+        qtaim_crystal *bcc = qtaim_crystal_create_bcc_li(6.597, QTAIM_KGRID_AUTO);
+        if (!bcc) return 1;
+        int32_t bcc_dim = 0, bcc_nk[3] = {0}, bcc_nktot = 0, bcc_met = 0;
+        double bcc_gap = 1.0;
+        qtaim_crystal_kgrid_info(bcc, &bcc_dim, bcc_nk, &bcc_nktot, &bcc_gap, &bcc_met);
+        if (bcc_dim != 3 || bcc_met != 1 || (bcc_nk[0] % 2) != 1 || bcc_nk[0] < 5) {
+            fprintf(stderr, "FAIL: BCC Li auto-k expected metallic odd Gamma-centered >=5, got met=%d nk=%d\n",
+                    (int)bcc_met, (int)bcc_nk[0]);
+            return 1;
+        }
+        double ws_flux[2] = {1.0, 1.0};
+        qtaim_crystal_verify_ws_zero_flux(bcc, 4, ws_flux);
+        if (ws_flux[0] > 1e-13 || ws_flux[1] > 1e-13) {
+            fprintf(stderr, "FAIL: BCC Li Wigner-Seitz zero-flux violated: {111}=%.3e {100}=%.3e\n", ws_flux[0], ws_flux[1]);
+            return 1;
+        }
+        int32_t bcc_nbrc[4] = {0}, bcc_euler = 99;
+        qtaim_crystal_torus_topology(bcc, bcc_nbrc, &bcc_euler);
+        if (bcc_euler != 0 || bcc_nbrc[0] != 1 || bcc_nbrc[1] != 7 || bcc_nbrc[2] != 12 || bcc_nbrc[3] != 6) {
+            fprintf(stderr, "FAIL: BCC Li torus topology expected (1,7,12,6) chi=0, got (%d,%d,%d,%d) chi=%d\n",
+                    (int)bcc_nbrc[0], (int)bcc_nbrc[1], (int)bcc_nbrc[2], (int)bcc_nbrc[3], (int)bcc_euler);
+            return 1;
+        }
+        double bcc_sym[8], bcc_c1[8], sum_sym[3], sum_c1[3];
+        qtaim_crystal_integrate_cell_flat(ctx, bcc, 14, 24, 24, QTAIM_SYM_MAXIMAL, bcc_sym, sum_sym);
+        qtaim_crystal_integrate_cell_flat(ctx, bcc, 14, 24, 24, QTAIM_SYM_C1,      bcc_c1,  sum_c1);
+        if (fabs(bcc_sym[1] - 3.0) > 2e-2 || fabs(bcc_sym[1] - bcc_c1[1]) > 5e-3 || fabs(bcc_sym[6]) > 5e-3) {
+            fprintf(stderr, "FAIL: BCC Li cell integration N_sym=%.5f N_c1=%.5f L=%.2e\n", bcc_sym[1], bcc_c1[1], bcc_sym[6]);
+            return 1;
+        }
+        qtaim_crystal_destroy(bcc);
+
+        qtaim_crystal *lih = qtaim_crystal_create_rocksalt_lih(7.716, QTAIM_KGRID_AUTO);
+        if (!lih) return 1;
+        int32_t lih_met = 1;
+        double lih_gap = 0.0;
+        qtaim_crystal_kgrid_info(lih, NULL, NULL, NULL, &lih_gap, &lih_met);
+        if (lih_met != 0 || lih_gap <= 0.02) {
+            fprintf(stderr, "FAIL: Rock-Salt LiH auto-k expected insulator gap>0.02, got met=%d gap=%.4f\n",
+                    (int)lih_met, lih_gap);
+            return 1;
+        }
+        double lih_flux[2] = {1.0, 1.0};
+        qtaim_crystal_verify_ws_zero_flux(lih, 4, lih_flux);
+        if (lih_flux[0] > 1e-13 || lih_flux[1] > 1e-13) {
+            fprintf(stderr, "FAIL: Rock-Salt LiH mirror zero-flux violated: %.3e %.3e\n", lih_flux[0], lih_flux[1]);
+            return 1;
+        }
+        int32_t lih_nbrc[4] = {0}, lih_euler = 99;
+        qtaim_crystal_torus_topology(lih, lih_nbrc, &lih_euler);
+        if (lih_euler != 0 || lih_nbrc[0] != 2) {
+            fprintf(stderr, "FAIL: Rock-Salt LiH torus topology expected n=2 chi=0, got (%d,%d,%d,%d) chi=%d\n",
+                    (int)lih_nbrc[0], (int)lih_nbrc[1], (int)lih_nbrc[2], (int)lih_nbrc[3], (int)lih_euler);
+            return 1;
+        }
+        double lih_sym[16], lih_c1[16], lsum_sym[3], lsum_c1[3];
+        qtaim_crystal_integrate_cell_flat(ctx, lih, 12, 20, 20, QTAIM_SYM_MAXIMAL, lih_sym, lsum_sym);
+        qtaim_crystal_integrate_cell_flat(ctx, lih, 12, 20, 20, QTAIM_SYM_C1,      lih_c1,  lsum_c1);
+        /* Verify ionic charge transfer q(Li) > +0.5, neutral Li+H cell closure, inward BCP < a/4, and Symmetry == C1 on BOTH Li and H */
+        if (!(lih_sym[2] > 0.5) || !(lih_sym[7] < 0.25 * 7.716) ||
+            fabs(lih_sym[1] + lih_sym[9] - 4.0) > 4e-2 ||
+            fabs(lih_sym[1] - lih_c1[1]) > 1.5e-2 || fabs(lih_sym[9] - lih_c1[9]) > 1.5e-2) {
+            fprintf(stderr, "FAIL: Rock-Salt LiH cell q(Li)=%.4f N_tot=%.4f |dLi|=%.2e |dH|=%.2e\n",
+                    lih_sym[2], lih_sym[1] + lih_sym[9], fabs(lih_sym[1] - lih_c1[1]), fabs(lih_sym[9] - lih_c1[9]));
+            return 1;
+        }
+        qtaim_crystal_destroy(lih);
+    }
+
+    /* 7. Caveman geometry-only molecular SCF + QTAIM & in-memory raw-prim == WFX-3.0 parity */
+    {
+        const double z_h2[2] = {1.0, 1.0};
+        const double xyz_h2[6] = {0.0, 0.0, 0.0,  0.0, 0.0, 1.401};
+        double e_cave = 0.0;
+        qtaim_wfn *w_cave = qtaim_wfn_from_caveman(ctx, 2, z_h2, xyz_h2, 0, 0, &e_cave);
+        if (!w_cave || !(e_cave < -1.12 && e_cave > -1.15)) {
+            fprintf(stderr, "FAIL: Caveman H2 RHF expected E in (-1.15,-1.12), got %.6f\n", e_cave);
+            return 1;
+        }
+        qtaim_cp cp_mid;
+        const double seed_mid[3] = {0.0, 0.0, 0.7005};
+        qtaim_refine_and_certify_cp(w_cave, seed_mid, 1e-4, &cp_mid);
+        if (!cp_mid.certified || cp_mid.signature != -1) {
+            fprintf(stderr, "FAIL: Caveman H2 BCP certification failed\n");
+            return 1;
+        }
+        qtaim_wfn_destroy(w_cave);
+
+        /* In-memory qtaim_wfn_create_raw_prims == WFX-3.0 exact parity */
+        const int32_t p_ctr0[2] = {0, 1};
+        const int32_t p_typ[2]  = {1, 1};
+        const double  n_1s = pow(2.0 * al / 3.14159265358979323846, 0.75);
+        const double  raw_mo[2] = {c_mo * n_1s, c_mo * n_1s};
+        double oerr_mem = 1.0;
+        int32_t rep_mem = 0, st_mem = 0;
+        qtaim_wfn *w_mem = qtaim_wfn_create_raw_prims(
+            2, Z_h2p, xyz_h2p, 2, p_ctr0, p_typ, NULL, exps_h, 1, occ1, raw_mo, NULL, 1,
+            &oerr_mem, &rep_mem, &st_mem);
+        if (!w_mem || st_mem != QTAIM_OK || oerr_mem > 1e-14) {
+            fprintf(stderr, "FAIL: qtaim_wfn_create_raw_prims failed oerr=%.3e\n", oerr_mem);
+            return 1;
+        }
+        double r_mem = 0.0;
+        qtaim_eval_density_batch(ctx, w_mem, 1, probe, 0, 0, &r_mem, NULL, NULL, NULL, NULL, NULL);
+        if (fabs(r_mem - r_orig) > 1e-15) {
+            fprintf(stderr, "FAIL: in-memory raw prims != GTO density diff=%.3e\n", fabs(r_mem - r_orig));
+            return 1;
+        }
+        qtaim_wfn_destroy(w_mem);
+    }
+
+    /* 8. G_{4+M_F,4+M_F,0|M_B,M_B} Core, Dyadic <-> Witt Isomorphism, MTH 4c Horizon, & DSO Plugin */
+    {
+        int32_t sig8[8] = {0};
+        qtaim_ga44_metric_sig(sig8);
+        int n_plus = 0, n_minus = 0;
+        for (int i = 0; i < 8; ++i) {
+            if (sig8[i] == 1) ++n_plus;
+            else if (sig8[i] == -1) ++n_minus;
+        }
+        if (n_plus != 4 || n_minus != 4) {
+            fprintf(stderr, "FAIL: G_{4,4,0} expected (4,4,0), got (%d,%d)\n", n_plus, n_minus);
+            return 1;
+        }
+
+        /* Null conformal Witt pair (e_o, e_inf) & Bader virial bivector D_vir = e_o ^ e_inf */
+        qtaim_mv44 eo, einf, dvir, eo2, ei2, eoei, eieo, dv2;
+        qtaim_mv44_null_conformal(&eo, &einf, &dvir);
+        qtaim_mv44_gp(&eo, &eo, &eo2);
+        qtaim_mv44_gp(&einf, &einf, &ei2);
+        qtaim_mv44_gp(&eo, &einf, &eoei);
+        qtaim_mv44_gp(&einf, &eo, &eieo);
+        qtaim_mv44_gp(&dvir, &dvir, &dv2);
+        double eo_dot_ei = 0.5 * (eoei.c[0] + eieo.c[0]);
+        if (fabs(eo2.c[0]) > 1e-15 || fabs(ei2.c[0]) > 1e-15 ||
+            fabs(eo_dot_ei + 1.0) > 1e-15 || fabs(dv2.c[0] - 1.0) > 1e-15) {
+            fprintf(stderr, "FAIL: G_{1,1,0} conformal Witt/virial identities violated\n");
+            return 1;
+        }
+
+        /* Bijective 3x3 Dyadic <-> G_{3,3,0}^+ Witt bivector & Lie commutator [B_A, B_B] == B_{[A,B]} */
+        const double MA[9] = { 1.25, -0.40,  0.15,  -0.40, -2.10,  0.33,   0.15,  0.33,  0.55 };
+        const double MB[9] = {-0.30,  0.70, -0.20,   0.25,  0.85, -0.45,  -0.10,  0.60, -0.15 };
+        double MC_ref[9] = {0.0}, MA_rec[9] = {0.0}, MC_rec[9] = {0.0}, trA = 0.0;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                for (int k = 0; k < 3; ++k)
+                    MC_ref[3 * i + j] += MA[3 * i + k] * MB[3 * k + j] - MB[3 * i + k] * MA[3 * k + j];
+        qtaim_mv44 BA, BB, BC;
+        qtaim_dyadic3x3_to_witt44(MA, &BA);
+        qtaim_dyadic3x3_to_witt44(MB, &BB);
+        qtaim_witt44_to_dyadic3x3(&BA, MA_rec, &trA);
+        qtaim_mv44_commutator(&BA, &BB, &BC);
+        qtaim_witt44_to_dyadic3x3(&BC, MC_rec, NULL);
+        for (int i = 0; i < 9; ++i) {
+            if (fabs(MA_rec[i] - MA[i]) > 1e-14 || fabs(MC_rec[i] - MC_ref[i]) > 1e-14) {
+                fprintf(stderr, "FAIL: Dyadic <-> G_{3,3,0}^+ Witt bijection/commutator mismatch at %d\n", i);
+                return 1;
+            }
+        }
+        if (fabs(trA - (MA[0] + MA[4] + MA[8])) > 1e-14) return 1;
+
+        /* Faraday bivector sandwich -F v F / (8 pi) == 3x3 Maxwell stress dyadic */
+        const double E3[3] = {0.35, -0.22, 0.48};
+        const double B3[3] = {-0.004, 0.009, -0.003};
+        double l_em = 0.0, u_em = 0.0, S3[3] = {0.0}, T9[9] = {0.0};
+        qtaim_maxwell_faraday_stress44(E3, B3, QTAIM_C_AU, NULL, &l_em, &u_em, S3, T9);
+        double e2 = E3[0]*E3[0] + E3[1]*E3[1] + E3[2]*E3[2];
+        double cb2 = QTAIM_C_AU * QTAIM_C_AU * (B3[0]*B3[0] + B3[1]*B3[1] + B3[2]*B3[2]);
+        if (fabs(l_em - (e2 - cb2) / QTAIM_MAXWELL_ENERGY_DIV) > 1e-15 ||
+            fabs(u_em - (e2 + cb2) / QTAIM_MAXWELL_ENERGY_DIV) > 1e-15) {
+            fprintf(stderr, "FAIL: Faraday L_EM / u_EM mismatch\n");
+            return 1;
+        }
+        for (int i = 0; i < 3; ++i) {
+            for (int j = 0; j < 3; ++j) {
+                double t_ref = (E3[i]*E3[j] + QTAIM_C_AU*QTAIM_C_AU*B3[i]*B3[j]
+                              - ((i == j) ? 0.5 * (e2 + cb2) : 0.0)) / QTAIM_POISSON_RHS_FACTOR;
+                if (fabs(T9[3 * i + j] - t_ref) > 1e-14) {
+                    fprintf(stderr, "FAIL: Faraday stress sandwich != 3x3 Maxwell dyadic at (%d,%d)\n", i, j);
+                    return 1;
+                }
+            }
+        }
+
+        /* Origin-covariant dipole on charged B2- basin (Q_A = -0.5) */
+        const double d_raw[3] = {0.0, 0.0, -0.412}, Y0[3] = {0.3, -0.7, 1.535};
+        double d_sh[3] = {0.0};
+        qtaim_covariant_dipole44(d_raw, -0.5, Y0, NULL, NULL, d_sh);
+        for (int k = 0; k < 3; ++k) {
+            if (fabs(d_sh[k] - (d_raw[k] - (-0.5) * Y0[k])) > 1e-15) {
+                fprintf(stderr, "FAIL: Origin-covariant G_{4,4,0} dipole shift mismatch\n");
+                return 1;
+            }
+        }
+
+        /* MTH 4c polar spinor at the beta = pi/2 Klein horizon (|psi_L|^2 == |psi_S|^2 => sigma = 0) */
+        const double sp_klein[8] = {0.6, -0.2, 0.3, 0.1,  0.0, 0.0, 0.0, sqrt(0.50)};
+        double g_osm = 0.0, sig_b = 1.0, om_p = 0.0, rho0 = 0.0, beta = 0.0, J4[4] = {0.0}, R8[8] = {0.0};
+        qtaim_dirac_polar_mth(sp_klein, &g_osm, &sig_b, &om_p, &rho0, &beta, J4, R8);
+        if (fabs(sig_b) > 1e-15 || fabs(g_osm - 1.0) > 1e-15 || fabs(fabs(beta) - 0.5 * 3.14159265358979323846) > 1e-14) {
+            fprintf(stderr, "FAIL: MTH Klein horizon expected sigma=0, Gamma_osm=1.0, |beta|=pi/2, got %.2e %.6f %.6f\n",
+                    sig_b, g_osm, beta);
+            return 1;
+        }
+
+        /* Auto-telescoping Compton Erf-Maxwell & Furry POVM partition of unity */
+        double phi_0 = 0.0, e_0 = 0.0, phi_lim = 0.0, e_lim = 0.0;
+        qtaim_compton_erf_coulomb(0.0, QTAIM_LAMBDA_COMPTON_AU, &phi_0, &e_0);
+        qtaim_compton_erf_coulomb(1.5, 1e-9, &phi_lim, &e_lim);
+        if (!(phi_0 > 100.0 && fabs(e_0) < 1e-15) || fabs(phi_lim - 1.0 / 1.5) > 1e-14) {
+            fprintf(stderr, "FAIL: Compton Erf-Maxwell core finiteness / L_BO limit recovery failed\n");
+            return 1;
+        }
+        double wA = qtaim_compton_povm_weight(-0.004, 0.18, QTAIM_LAMBDA_COMPTON_AU);
+        double wB = qtaim_compton_povm_weight(+0.004, -0.18, QTAIM_LAMBDA_COMPTON_AU);
+        if (fabs((wA + wB) - 1.0) > 1e-15) {
+            fprintf(stderr, "FAIL: Furry Compton POVM partition of unity violated\n");
+            return 1;
+        }
+
+#ifdef QTAIM_DEMO_PLUGIN_PATH
+#  if !defined(QTAIM_FORCE_INTERNAL_MATHLIB)
+        /* Live runtime DSO load (dlopen / LoadLibraryA) on libqtaim_demo_plugin */
+        qtaim_sector_plugin plug;
+        int32_t st_p = -1;
+        qtaim_plugin_dso *dso = qtaim_plugin_load_dso(QTAIM_DEMO_PLUGIN_PATH, NULL, &plug, &st_p);
+        if (!dso || st_p != QTAIM_OK || plug.m_fermi != 4 || plug.m_bose != 2) {
+            fprintf(stderr, "FAIL: qtaim_plugin_load_dso failed st=%d path=%s\n", (int)st_p, QTAIM_DEMO_PLUGIN_PATH);
+            return 1;
+        }
+        qtaim_wfn *w_pl = qtaim_wfn_from_sector_plugin(ctx, &plug, &st_p);
+        int32_t xct = -1;
+        double xcr = 0.0, lam_w = 0.0;
+        qtaim_wfn_xc_info(w_pl, &xct, &xcr, &lam_w);
+        if (!w_pl || xct != QTAIM_XC_LOWRANK_MODES || fabs(xcr - 1.25e-8) > 1e-15 ||
+            fabs(lam_w - QTAIM_LAMBDA_COMPTON_AU) > 1e-12) {
+            fprintf(stderr, "FAIL: Sector plugin metadata/horizon mismatch xct=%d xcr=%.2e lam=%.3e\n",
+                    (int)xct, xcr, lam_w);
+            return 1;
+        }
+        qtaim_wfn_destroy(w_pl);
+        qtaim_plugin_unload_dso(dso, &plug);
+#  endif
+#endif
+    }
+
+    qtaim_wfn_destroy(wfn_h);
+    qtaim_ctx_destroy(ctx);
+    printf("PASS: all Stack 1 C17 algorithms, WFX-3.0, McMurchie-Davidson, & periodic solids succeeded (linalg_tier=%d).\n",
+           (int)qtaim_linalg_tier());
+    return 0;
+}

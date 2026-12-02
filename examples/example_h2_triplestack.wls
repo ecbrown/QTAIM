@@ -1,0 +1,47 @@
+#!/usr/bin/env wolframscript
+(*
+ * example_h2_triplestack.wls — Official WL15 Native + WL15 Calling C17 Example
+ *
+ * Demonstrates running QTAIM in both Stack 2 (pure Wolfram Language 15 mathematical
+ * reference) and Stack 3 (Wolfram Language 15 calling ISO C17 libqtaim via
+ * ForeignFunctionLoad across OpenMP and native OS threads).
+ *)
+
+args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine], Replace[$CommandLine, {___, "-script", _, rest___} :> {rest}]];
+srcDir  = If[Length[args] >= 1, args[[1]], DirectoryName[DirectoryName[$InputFileName]]];
+libPath = If[Length[args] >= 2, args[[2]], FileNameJoin[{srcDir, "build", "libqtaim.so"}]];
+
+Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
+Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
+qtaimCLoadLibrary[libPath];
+
+al = 0.65; rBond = 2.0;
+s12 = Exp[-0.5 * al * rBond^2];
+cMO = 1.0 / Sqrt[2.0 * (1.0 + s12)];
+spec = <|
+  "atomicZ" -> {1.0, 1.0},
+  "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, rBond}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {al}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 0,
+  "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0},
+  "noC" -> {{cMO, cMO}}
+|>;
+
+wfnWL  = qtaimCreateGTOWfn[spec];
+basWL  = qtaimIntegrateBasins[wfnWL, 14, 24, 28, 1];
+basOMP = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 1, 4];
+basOST = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 2, 4];
+
+WriteString["stdout", StringForm[
+  "QTAIM Triple Stack Example (H2+ at R = `` bohr):\n  WL15 Native E_IQA = `` Ha\n  WL15->C17 (OMP)   = `` Ha\n  WL15->C17 (OSTh)  = `` Ha\n  Bit-identical OMP == OSTh: ``\n",
+  rBond,
+  NumberForm[basWL["totalEIQA"], {10, 6}],
+  NumberForm[basOMP["totalEIQA"], {10, 6}],
+  NumberForm[basOST["totalEIQA"], {10, 6}],
+  basOMP === basOST
+]];
+Exit[0];
