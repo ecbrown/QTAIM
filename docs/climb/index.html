@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Climb · QTAIM</title>
+<meta name="description" content="Interactive 2D and 3D molecule studies: opening with H₂⁺ and HeH⁺ solved in Exponential-Type Orbitals within Born–Oppenheimer, then adding one term of ℒ_chem at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1060px; margin: 0 auto; display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; }
+h2 { font-size: 21px; } h3 { font-size: 17px; line-height: 1.3; }
+p { margin: 0; max-width: 72ch; }
+a { color: var(--cm); }
+math { font-family: "Noto Sans Math", math; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); max-width: 68ch; }
+header.sec-head { display: grid; gap: 12px; padding-top: 4px; }
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
+.ladder li { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; counter-increment: rung; }
+.ladder li::before { content: counter(rung); font: 600 13px var(--mono); color: var(--atom); }
+.ladder b { font-family: var(--display); font-weight: 600; }
+.ladder span { font-size: 14px; color: var(--muted); }
+.group { display: grid; gap: 14px; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card.pending { background: var(--inset); }
+.card-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.card h3 a { color: var(--fg); text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
+.card p { font-size: 14.5px; color: var(--muted); }
+.badge { font: 500 11.5px var(--mono); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.card.live .badge { background: var(--diff); color: var(--surface); }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout b { font-family: var(--display); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<main>
+<header class="sec-head">
+  <div class="eyebrow">Interactive studies · starting with ETO benchmarks</div>
+  <h1>The Climb</h1>
+  <p class="lede">Interactive molecule studies anchored first on the exact Born–Oppenheimer spine in Exponential-Type Orbitals—homonuclear H₂⁺ and heteronuclear HeH⁺—followed step by step by fields, light, quantum nuclei without Born–Oppenheimer, exploding tetrahedra, and Dirac relativity.</p>
+</header>
+
+<section class="group" aria-labelledby="ladder-h"><h2 id="ladder-h">Four rungs</h2><ol class="ladder"><li><b>H₂⁺ and HD⁺</b><span>One electron, two nuclei: every term of ℒ<sub>chem</sub>, one page each.</span></li><li><b>A tetrahedron exploding</b><span>Real H₄³⁺: every kind of critical point in three dimensions, plus spacetime saddles.</span></li><li><b>Two electrons, then H₃⁺</b><span>Correlation and exchange, then the simplest polyatomic molecule.</span></li><li><b>Heavy atoms</b><span>AuH, Au₂, and uranocene, where relativity reshapes the atoms.</span></li></ol></section><div id="in-review"></div>
+
+<section class="group"><h2>Born–Oppenheimer starting point: Exponential-Type Orbitals</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../h2p-bo/">H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals</a></h3><span class="badge">live</span></div><p>One electron on two clamped protons in variationally optimized Slater ETOs across R: exact −2 Kato cusps, exact one-electron self-interaction cancellation, ΔV_surf = 0 (E_QTAIM^A = E_Oviedo^A), and Bader&#x27;s virial −T^A meeting E^A at R_e.</p></li><li class="card live"><div class="card-top"><h3><a href="../hehp-bo/">HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals</a></h3><span class="badge">live</span></div><p>Two correlated electrons on clamped He and H nuclei solved by Full CI in Exponential-Type Orbitals across R: exact −4 and −2 Kato cusps, Oviedo IQA alongside QTAIM IQA, and the nonzero interatomic surface flux ΔV_surf(Ω_A).</p></li></ul></section>
+
+<section class="group"><h2>Next steps: H₂⁺ and HD⁺, term by term</h2><ul class="cards"><li class="card pending"><div class="card-top"><h3>From atoms to a molecule-ion</h3><span class="badge">in review</span></div><p>Bader&#x27;s atoms of H₂⁺ from two separated atoms to a molecule-ion, and where the bond point turns classically forbidden.</p></li><li class="card pending"><div class="card-top"><h3>H₂⁺ and HD⁺ in a field</h3><span class="badge">in review</span></div><p>A static field along the bond: how each atom&#x27;s charge, dipole and surface respond, checked against exact differences.</p></li><li class="card pending"><div class="card-top"><h3>H₂⁺ and HD⁺ at frequency ω</h3><span class="badge">in review</span></div><p>Light below the first excitation: the atoms&#x27; response at frequency ω, in two bases.</p></li><li class="card pending"><div class="card-top"><h3>The excitation, atom by atom</h3><span class="badge">in review</span></div><p>The first excitation&#x27;s transition moment, split by Bader&#x27;s atoms into charge transfer and the atoms&#x27; own dipoles.</p></li><li class="card pending"><div class="card-top"><h3>Tunnelling between atoms</h3><span class="badge">in review</span></div><p>Tunnelling ascribed to subsystems: the electron crosses between Bader&#x27;s atoms through their interatomic surface.</p></li><li class="card pending"><div class="card-top"><h3>H₂⁺, HD⁺ and D₂⁺ vibrating</h3><span class="badge">in review</span></div><p>Zero-point motion and rotation: Bader&#x27;s atoms averaged over each vibrational state, with the first isotope effects.</p></li><li class="card pending"><div class="card-top"><h3>Quantum nuclei, without Born–Oppenheimer</h3><span class="badge">in review</span></div><p>Fifteen three-body ions from H₂⁺ and HD⁺ to ppμ … ttμ: unequal Bader atoms without Born–Oppenheimer, in both the midpoint frame and Goli–Shahbazian&#x27;s multicomponent density Γ.</p></li><li class="card pending"><div class="card-top"><h3>Driving the excitation in time, and flux through a moving surface</h3><span class="badge">in review</span></div><p>A resonant π-pulse drives H₂⁺ from σ_g toward σ_u: the bond point fades across orders of magnitude to the pure-σ_u nodal limit, and the flux through the moving zero-flux surface matches dN_A/dt.</p></li><li class="card pending"><div class="card-top"><h3>A laser that chooses the atom</h3><span class="badge">in review</span></div><p>The capstone: which part of the Bader split an optimal laser pulse steers through as H₂⁺ breaks.</p></li><li class="card pending"><div class="card-top"><h3>The Dirac electron in spacetime algebra</h3><span class="badge">in review</span></div><p>Relativity on H₂⁺-like dimers from Z = 1 to 92: the proper, charge and scalar densities side by side, with point and finite nuclei.</p></li></ul></section>
+
+<section class="group"><h2>Next steps: A tetrahedron exploding</h2><ul class="cards"><li class="card pending"><div class="card-top"><h3>Real H₄³⁺ exploding</h3><span class="badge">in review</span></div><p>Real H₄³⁺ breaking apart: the electron&#x27;s topology through all three χ = 1 three-dimensional scenarios and four-dimensional spacetime critical points.</p></li></ul></section>
+
+<section class="group"><h2>The exact toys</h2><ul class="cards"><li class="card pending"><div class="card-top"><h3>The barrier box</h3><span class="badge">in review</span></div><p>The simplest system with subsystems: two atoms born when the middle turns classically forbidden.</p></li><li class="card pending"><div class="card-top"><h3>Harmonic and double well</h3><span class="badge">in review</span></div><p>The rigid-atom reference, and a double well whose charge-transfer pole sits at the tunnelling splitting.</p></li><li class="card pending"><div class="card-top"><h3>The double delta</h3><span class="badge">in review</span></div><p>A one-dimensional H₂⁺ with Kato&#x27;s cusp exactly, and its transition split by Bader&#x27;s atoms.</p></li><li class="card pending"><div class="card-top"><h3>The Morse oscillator</h3><span class="badge">in review</span></div><p>Exact levels that check the vibration page&#x27;s solver.</p></li><li class="card pending"><div class="card-top"><h3>The free electron</h3><span class="badge">in review</span></div><p>The reference: uniform density, zero flux everywhere, no subsystem.</p></li></ul></section>
+
+<section class="group"><h2>Coming next</h2><ul class="cards"><li class="card pending"><div class="card-top"><h3>H₂, HD, and H₃⁺</h3><span class="badge">coming</span></div><p>Homonuclear covalent correlation and the simplest polyatomic ring, followed by static and dynamic fields, quantum nuclei, and Dirac relativity switched on one term at a time.</p></li></ul></section>
+
+<footer>
+  <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>
+  <div>Text and figures: CC BY 4.0 · Code: MIT</div>
+</footer>
+</main>
+</body>
+</html>

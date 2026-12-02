@@ -1,0 +1,48 @@
+<title>Why Start with the Simplest Molecules Before Heavy Chemistry? · QTAIM</title>
+<meta name="description" content="Why exact one-, two-, and three-body molecules anchor every extension of QTAIM across the chemical Lagrangian before moving to heavy elements and large polyatomics.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Essays · Programmatic Strategy</div>
+  <h1>Why start with the simplest molecules before heavy chemistry?</h1>
+  <p class="lede">When extending Bader's theory beyond clamped-nucleus Schrödinger–Coulomb wavefunctions—adding
+    fields, laser pulses, nuclear motion without Born–Oppenheimer, and four-component relativity—every approximation in a
+    large basis set can masquerade as physics unless anchored first where everything can be solved to machine precision.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Eliminating basis-set artefacts before interpreting topology</h2>
+  <p>Consider how easily a finite Gaussian basis can mislead a topological analysis if not checked against an exact benchmark:
+    at a point nucleus, Gaussian orbitals have zero radial slope rather than Kato's <math><mrow><mo>−</mo><mn>2</mn><msub><mi>Z</mi><mi>A</mi></msub></mrow></math> logarithmic density cusp;
+    far behind a proton in a static electric field, an oscillating Gaussian orbital tail can cross zero (or reverse <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>) around <math><mrow><mi>ρ</mi><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mspace width="0.15em"/><mtext>au</mtext></mrow></math>;
+    and in a time-dependent pulse, Galerkin projection over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> leaves a measurable regional continuity residual inside a single basin <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math>.</p>
+
+  <p>Starting on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and <math><msup><mtext>HD</mtext><mo>+</mo></msup></math> in true exponential (Slater and perimetric Sturmian) bases removes every one of those ambiguities:</p>
+  <ul>
+    <li><b>One electron on two nuclei (<math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup><mo>,</mo><msup><mtext>HD</mtext><mo>+</mo></msup></math>):</b> isolates each physical term of ℒ<sub>chem</sub> one at a time—static and dynamic polarizability, moving zero-flux surface Reynolds transport, exact three-body quantum nuclei without Born–Oppenheimer, and two-centre four-component Dirac spinors on one-electron dimers up to <math><mrow><mi>Z</mi><mo>=</mo><mn>92</mn></mrow></math>—without conflating one-body field effects with approximate electron correlation.</li>
+    <li><b>One electron on four protons (<math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math>):</b> introduces non-abelian tetrahedral symmetry (<math><msub><mi>T</mi><mi>d</mi></msub></math>), all four three-dimensional critical-point types—attractors, bonds, rings, and cages—and four-dimensional spacetime saddles in a breathing Coulomb explosion.</li>
+    <li><b>Two electrons and the light-element ladder (<math><msub><mtext>H</mtext><mn>2</mn></msub><mo>,</mo><mtext>HD</mtext><mo>,</mo><msup><mtext>HeH</mtext><mo>+</mo></msup><mo>,</mo><msubsup><mtext>H</mtext><mn>3</mn><mo>+</mo></msubsup><mo>,</mo><mtext>LiH</mtext><mo>,</mo><msub><mtext>Li</mtext><mn>2</mn></msub></math>):</b> switches on exact electron–electron correlation (linear <math><msub><mi>r</mi><mn>12</mn></msub></math> cusps in Kołos–Wolniewicz bases on diatomics and explicitly correlated Gaussians on <math><msubsup><mtext>H</mtext><mn>3</mn><mo>+</mo></msubsup></math>), Oviedo IQA alongside QTAIM IQA, and the topological sensitivity of the lightest bonds—where low-level Gaussian sets on polar <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> can lose the proton's <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> peak, and diffuse <math><mrow><mn>2</mn><mi>s</mi></mrow></math> shells in <math><mtext>LiH</mtext></math> and <math><msub><mtext>Li</mtext><mn>2</mn></msub></math> sit near non-nuclear attractor (NNA) bifurcations, before settling into the structural smoothness of heavier organic chemistry right where Born–Oppenheimer approximations also become smooth.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Keeping Gaussians side by side as an honest bridge to polyatomic chemistry</h2>
+  <p>Most molecular quantum chemistry on larger systems runs in Gaussian basis sets. Rather than discarding Gaussians,
+    computing exponential/explicitly correlated benchmarks and standard correlation-consistent Gaussian hierarchies side by side
+    quantifies exactly which subsystem observables converge rapidly in Gaussians (populations, dipoles, equilibrium IQA energies)
+    and which require cusp-exact or finite-nucleus care (nuclear contact densities, far-tail topological transitions, relativistic heavy cores).</p>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>.</li>
+    <li>W. Kołos and L. Wolniewicz, <i>J. Chem. Phys.</i> <b>43</b>, 2429 (1965) <span class="tag">[record]</span>.</li>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Essays</span>
+  <span><a href="../essays/">All Essays</a> · <a href="../climb/">The Climb</a></span>
+</footer>
+</main>

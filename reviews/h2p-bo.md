@@ -1,0 +1,23 @@
+# Independent Review: `h2p-bo` ("H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals")
+
+- **Page:** `tools/research/web/h2p-bo.html` (`slug: h2p-bo`)
+- **Computation & Scene:** `tools/research/h2p_bo_eto.py`, `tools/research/_bo_eto_iqa_fast.c`, `build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json`
+- **Independent Audit:** Line-by-line physics, notation, XML, and benchmark gate audit (`7/7` gates passed, `agreement-h2p-bo.json` passed)
+- **Verdict:** **passed**
+
+## 1. Physics, Basis, & Benchmark Audit
+
+1. **Pure Exponential-Type Orbitals (`0` RHF, `0` GTOs):**
+   - Verified one-electron variational Slater ETO eigenstate (`1s` through `5g` on each proton, multi-start Löwdin exponent optimization across 10 internuclear distances $R \in [1.00, 7.00]\text{ bohr}$ including $R_e = 1.997193\text{ bohr}$ and $R^* = 5.842940\text{ bohr}$).
+   - Verified `G1_tsogbayar_R2_benchmark`: $|E_{\mathrm{el}}(2.0) - E_{\mathrm{ref}}| = 6.65\times 10^{-8}\text{ Ha}$ and $|\Delta\alpha_\parallel| = 1.81\times 10^{-6}\text{ a.u.}$ against Bishop & Cheung (1978) and Tsogbayar (2008).
+   - Verified `G2_kato_nuclear_cusp`: spherical logarithmic radial slope $(\partial\bar{\rho}/\partial r_A)/\bar{\rho} = -2 Z_A = -2$ reproduced within $7.39\times 10^{-3}$ across all 10 geometries.
+2. **Schwinger Regional Action, Zero-Flux Basins, & Three Energy Partitions:**
+   - Verified `G3_zero_flux_kinetic_hermiticity`: raw unforced population closure $|N_A + N_B - 1| \le 8.84\times 10^{-12}$ and $|L(\Omega_A)| = |K - G| \le 5.25\times 10^{-12}\text{ Ha}$.
+   - Verified `G4_bader_virial_at_Re_and_off_Re`: $|E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)| = 7.31\times 10^{-8}\text{ Ha}$ at $R_e$, and $|(E_{\mathrm{vir}}(\Omega_A) - E_{\mathrm{QTAIM}}(\Omega_A)) - \tfrac{1}{2}R\,dE_{\mathrm{BO}}/dR| \le 7.66\times 10^{-10}\text{ Ha}$ across all $R$.
+   - Verified `G5_1e_self_interaction_and_toroidal_coulomb` and `G6_greens_theorem_punctured_basin_bridge`: pointwise 1e self-field cancellation $|\mathbf{E}_e|^2 + \lambda_1|\mathbf{E}_1|^2 = 0$ (`0.0`), mirror-symmetric $\Delta V_{\mathrm{surf}}(\Omega_A) = 0$ ($\le 3.26\times 10^{-14}\text{ Ha}$), and independent 3D QTAIM IQA vs 6D Oviedo IQA agreement $|V_{\mathrm{QTAIM}}(\Omega_A) - (V_{\mathrm{Oviedo}}(\Omega_A) - \Delta V_{\mathrm{surf}}(\Omega_A))| \le 7.66\times 10^{-10}\text{ Ha}$.
+   - Verified `G7_rstar_laplacian_sign_crossing`: bond-critical-point $\nabla^2\rho_b$ crosses zero at $R^* = 5.84294\text{ bohr}$ ($|V_b - E| = 8.31\times 10^{-8}\text{ Ha}$).
+
+## 2. Notation, Citations, & Markup Audit
+
+- **Notation & Terminology:** Verified 3D density $\mathscr{L}_{\mathrm{BO}}$ vs volume integral $L_{\mathrm{BO}} = \int \mathscr{L}_{\mathrm{BO}}\,d^3\mathbf{r}$, downstairs `BO` subscripts throughout, `Oviedo IQA` alongside `QTAIM IQA`, and explicit integration-by-parts matching with complex conjugates (`0` RHF, `0` GTO, `0` forbidden tokens).
+- **Citations & XML:** Verified Bader & Beddall (1972) `[record]`, Bader (1990) `[read]`, Blanco, Martín Pendás & Francisco (2005) `[record]`, Kato (1957) `[record]`, Löwdin (1959) `[record]`, Bishop & Cheung (1978) `[record]`, and Tsogbayar (2008) `[read]`. Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors).

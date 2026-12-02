@@ -1,19 +1,16 @@
 """build_site.py: assemble the public site, served by GitHub Pages from master/docs at https://ecbrown.github.io/QTAIM/.
 
-The pages are made in rfwb, the research code. A page comes here only after an independent review has passed: its
-entry in site.json reads "review": {"status": "passed"}, and its record exists in reviews/. For each such page the build:
-- wraps it in a full HTML document (doctype, UTF-8, viewport), because claude.ai supplied the skeleton before;
-- replaces the opening quote with the page's neutral question, and applies the page's other exact edits;
-- points the shared scripts at docs/assets/, and copies the page's scene files beside it;
-- rewrites links between pages to site-relative ones (a link to a page not yet live becomes plain text);
-- checks that the scene's agreement test passed in rfwb (Python and JavaScript resolve the scene identically);
-- fails if any link to claude.ai, any "Eric", or any missing file remains in the output.
+The site is organized as a multi-section landing portal (/) linking to dedicated section pages (/introduction/, /iqa/,
+/climb/, /commentary/, /essays/, /questions/, /background/, /library/) while preserving flat /<slug>/ URLs for every
+article and interactive study.
 
-Large data: a page with any data file above site.json's data_host.threshold_bytes fetches all its data from
-data_host.base/<slug>/ (Eric's Caddy server), and the build stages those files in upload/<slug>/ instead of docs/. Nothing
-is uploaded by the build; tools/upload.py does that, on the maintainer's go. --preview keeps every file local.
+Two page origins are supported:
+- "rfwb" (default): interactive studies built in rfwb, carrying neutral scene JSON files verified by scene.py agree();
+- "qtaim": foundational math/prose articles authored in site/articles/<slug>.html using native MathML.
 
---preview builds every page, reviewed or not, into preview/ for local viewing only. It never writes docs/.
+Every page (both "rfwb" and "qtaim") goes live in docs/ only after an independent review has passed ("review.status" ==
+"passed" with a corresponding record in reviews/<slug>.md). --preview builds every available page into preview/ for
+local inspection without touching docs/.
 
 Usage: tools/build_site.py [--rfwb ~/src/rfwb] [--preview]
 """
@@ -29,14 +26,31 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+NAV_CSS = """
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+""".strip()
+
 SKELETON = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {head}
+<style>{nav_css}</style>
 </head>
 <body>
+{site_nav}
 {body}
 </body>
 </html>
@@ -53,17 +67,63 @@ def sha(path):
 
 def git_describe(path):
     try:
-        return subprocess.run(["git", "-C", path, "describe", "--always", "--dirty"], capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run(["git", "-C", path, "describe", "--always", "--dirty"],
+                              capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
 
 def split_page(src):
-    """rfwb's pages are fragments: <title>, <meta>, <link> and <style> first, then <main> and the scripts."""
+    """Pages are HTML fragments: <title>, <meta>, <link> and <style> first, then <main> and optional scripts."""
     i = src.index("<main")
     head, body = src[:i].strip(), src[i:].strip()
     head = re.sub(r'<meta name="claude:[^"]*"[^>]*>\s*', "", head)
     return head, body
+
+
+def _bold_math_char(ch):
+    o = ord(ch)
+    if 0x41 <= o <= 0x5A:
+        return chr(0x1D400 + (o - 0x41))
+    if 0x61 <= o <= 0x7A:
+        return chr(0x1D41A + (o - 0x61))
+    if 0x30 <= o <= 0x39:
+        return chr(0x1D7CE + (o - 0x30))
+    if 0x0391 <= o <= 0x03A9:
+        return chr(0x1D6A8 + (o - 0x0391))
+    if 0x03B1 <= o <= 0x03C9:
+        return chr(0x1D6C2 + (o - 0x03B1))
+    if ch == "∇":
+        return "𝛁"
+    if ch == "∂":
+        return "𝛛"
+    return ch
+
+
+def upgrade_mathml_bold(src):
+    """Convert deprecated MathML <mi/mn mathvariant='bold'>x</mi/mn> to W3C MathML Core Unicode Mathematical Bold."""
+    def repl(m):
+        tag, inner = m.group(1), m.group(2)
+        converted = "".join(_bold_math_char(c) for c in inner)
+        if converted != inner:
+            return f"<{tag}>{converted}</{tag}>"
+        return m.group(0)
+    return re.sub(r'<(mi|mn)\s+mathvariant="bold">([^<]+)</\1>', repl, src)
+
+
+def render_nav(site, active_section=None, prefix="", crumb=None):
+    links = []
+    for sec in site["sections"]:
+        cur = ' aria-current="page"' if sec["id"] == active_section else ""
+        links.append(f'<a href="{prefix}{sec["slug"]}/"{cur}>{html.escape(sec["nav"])}</a>')
+    home_cur = ' aria-current="page"' if active_section == "home" else ""
+    nav = (f'<nav class="site-nav" aria-label="Site sections">'
+           f'<a class="nav-brand" href="{prefix or "./"}"{home_cur}>QTAIM · ℒ<sub>chem</sub></a>'
+           f'<div class="nav-links">{"".join(links)}</div></nav>')
+    if crumb:
+        sec_slug, sec_title = crumb
+        nav += f'\n<div class="site-crumb"><a href="{prefix}{sec_slug}/">← {html.escape(sec_title)}</a></div>'
+    return nav
 
 
 def agreement_ok(scene_path):
@@ -72,14 +132,21 @@ def agreement_ok(scene_path):
     rec = os.path.join(d, name.replace("scene", "agreement", 1))
     if not os.path.exists(rec):
         return False, f"no agreement record for {name}"
-    ok = bool(json.load(open(rec)).get("pass"))
+    ok = bool(json.load(open(rec, encoding="utf-8")).get("pass"))
     return ok, ("passed" if ok else "failed") + f" ({os.path.basename(rec)})"
 
 
-def build_page(p, site, rfwb, out_dir, live, preview):
-    src = open(os.path.join(rfwb, p["source"]), encoding="utf-8").read()
+def build_page(p, site, rfwb, out_dir, live, preview, article_css):
+    origin = p.get("origin", "rfwb")
+    src_path = os.path.join(ROOT if origin == "qtaim" else rfwb, p["source"])
+    if not os.path.exists(src_path):
+        if preview and p["review"]["status"] != "passed":
+            return None
+        return {"slug": p["slug"], "title": p["title"], "source": p["source"], "files": {},
+                "review": p["review"], "problems": [f"missing source {p['source']}"]}
+
+    src = open(src_path, encoding="utf-8").read()
     problems = []
-    # the opening quote becomes the page's neutral question
     quote = re.compile(r"Eric: “[^”]*”\.?\s*")
     n = len(quote.findall(src))
     if p.get("question"):
@@ -88,31 +155,46 @@ def build_page(p, site, rfwb, out_dir, live, preview):
         src = quote.sub(lambda m: p["question"] + " ", src, count=1)
     elif n:
         problems.append(f"{n} quote(s) but no neutral question in site.json")
+
     for old, new in p.get("edits", []):
         if src.count(old) != 1:
             problems.append(f"edit not found exactly once: {old[:50]!r}")
         src = src.replace(old, new)
-    # links between pages: site-relative when the target is live, plain text otherwise
+
     by_id = {q["artifact"]: q for q in site["pages"] if q.get("artifact")}
 
     def relink(m):
         q = by_id.get(m.group(1))
         if q and q["slug"] in live:
-            return m.group(0).replace(f"https://claude.ai/artifact/{m.group(1)}", f"../{q['slug']}/").replace(' target="_blank" rel="noopener"', "")
+            return (m.group(0).replace(f"https://claude.ai/artifact/{m.group(1)}", f"../{q['slug']}/")
+                    .replace(' target="_blank" rel="noopener"', ""))
         return f'<span class="unlinked" title="in review">{m.group(2)}</span>'
     src = re.sub(r'<a href="https://claude\.ai/artifact/([A-Za-z0-9]+)"[^>]*>(.*?)</a>', relink, src, flags=re.S)
 
-    def rebare(m):            # a bare URL (e.g. in a JavaScript list of links): the page if live, else its card on the landing page
+    def rebare(m):
         q = by_id.get(m.group(1))
-        return f"../{q['slug']}/" if (q and q["slug"] in live) else "../#in-review"
+        return f"../{q['slug']}/" if (q and q["slug"] in live) else "../climb/#in-review"
     src = re.sub(r'https://claude\.ai/artifact/([A-Za-z0-9]+)', rebare, src)
-    # the shared scripts live once, in docs/assets/
+
+    # Rewrite internal page links data-slug="foo" or href="../foo/" when target is not yet live
+    def check_rel_page(m):
+        target_slug = m.group(1)
+        sec_slugs = {s["slug"] for s in site["sections"]}
+        if target_slug in live or target_slug in sec_slugs or target_slug == "assets":
+            return m.group(0)
+        return f'<span class="unlinked" title="in review">{m.group(2)}</span>'
+    src = re.sub(r'<a href="\.\./([a-z0-9-]+)/"[^>]*>(.*?)</a>', check_rel_page, src, flags=re.S)
+
     for js in site["shared_js"]:
         src = src.replace(f'src="{js}"', f'src="../assets/{js}"')
-    # large data lives on Eric's server: the page fetches it from data_host.base/<slug>/
+
     host = site.get("data_host") or {}
-    sizes = {k: os.path.getsize(os.path.join(rfwb, v)) for k, v in p["files"].items() if os.path.exists(os.path.join(rfwb, v))}
-    external = bool(host.get("base")) and not preview and any(sz > host.get("threshold_bytes", 1 << 62) for sz in sizes.values())
+    p_files = p.get("files") or {}
+    sizes = {k: os.path.getsize(os.path.join(rfwb, v))
+             for k, v in p_files.items() if os.path.exists(os.path.join(rfwb, v))}
+    external = bool(host.get("base")) and not preview and any(
+        sz > host.get("threshold_bytes", 1 << 62) for sz in sizes.values()
+    )
     if external:
         n_fetch = len(re.findall(r'fetch\((["`])scene', src))
         if n_fetch == 0:
@@ -120,57 +202,255 @@ def build_page(p, site, rfwb, out_dir, live, preview):
         src = re.sub(r'fetch\((["`])scene', r'fetch((window.QTAIM_DATA || "") + \1scene', src)
         base = host["base"].rstrip("/") + "/" + p["slug"] + "/"
         src = src.replace("<script>", f'<script>window.QTAIM_DATA = "{base}";</script>\n<script>', 1)
-    head, body = split_page(src)
-    doc = SKELETON.format(head=head, body=body)
-    for bad in ("claude.ai", "Eric"):
+
+    head, body = split_page(upgrade_mathml_bold(src))
+    if origin == "qtaim":
+        head = (
+            '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
+            '&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">\n'
+            + head + f"\n<style>{article_css}</style>"
+        )
+
+    sec_by_id = {s["id"]: s for s in site["sections"]}
+    sec = sec_by_id.get(p.get("section", "climb"))
+    crumb = (sec["slug"], sec["title"]) if sec else None
+    site_nav = render_nav(site, active_section=p.get("section"), prefix="../", crumb=crumb)
+    doc = SKELETON.format(head=head, nav_css=NAV_CSS, site_nav=site_nav, body=body)
+
+    for bad in ("claude.ai", "Eric", "DMN"):
         if bad in doc:
             ctx = doc[max(0, doc.index(bad) - 60): doc.index(bad) + 60].replace("\n", " ")
             problems.append(f"{bad!r} remains: …{ctx}…")
     if 'charset="utf-8"' not in doc:
         problems.append("no UTF-8 charset")
+
     page_dir = os.path.join(out_dir, p["slug"])
     os.makedirs(page_dir, exist_ok=True)
     open(os.path.join(page_dir, "index.html"), "w", encoding="utf-8").write(doc)
-    data_dir = os.path.join(ROOT, "upload", p["slug"]) if external else page_dir
-    os.makedirs(data_dir, exist_ok=True)
+
     files = {}
-    for published, rel in p["files"].items():
-        path = os.path.join(rfwb, rel)
-        if not os.path.exists(path):
-            problems.append(f"missing scene {rel}")
-            continue
-        ok, why = agreement_ok(path)
-        if not ok:
-            problems.append(f"agreement: {why}")
-        shutil.copy2(path, os.path.join(data_dir, published))
-        files[published] = {"from": rel, "sha256": sha(path), "bytes": sizes.get(published), "agreement": why,
-                            "hosted": (host["base"].rstrip("/") + "/" + p["slug"] + "/" + published) if external else "beside the page"}
+    if p_files:
+        data_dir = os.path.join(ROOT, "upload", p["slug"]) if external else page_dir
+        os.makedirs(data_dir, exist_ok=True)
+        for published, rel in p_files.items():
+            path = os.path.join(rfwb, rel)
+            if not os.path.exists(path):
+                problems.append(f"missing scene {rel}")
+                continue
+            ok, why = agreement_ok(path)
+            if not ok:
+                problems.append(f"agreement: {why}")
+            shutil.copy2(path, os.path.join(data_dir, published))
+            files[published] = {
+                "from": rel,
+                "sha256": sha(path),
+                "bytes": sizes.get(published),
+                "agreement": why,
+                "hosted": (host["base"].rstrip("/") + "/" + p["slug"] + "/" + published) if external else "beside the page",
+            }
     for m in re.finditer(r'src="\.\./assets/([^"]+)"', doc):
         if not os.path.exists(os.path.join(out_dir, "assets", m.group(1))):
             problems.append(f"missing asset {m.group(1)}")
-    return {"slug": p["slug"], "title": p["title"], "source": p["source"], "files": files, "review": p["review"], "problems": problems}
+    return {"slug": p["slug"], "section": p.get("section"), "origin": origin, "title": p["title"],
+            "source": p["source"], "files": files, "review": p["review"], "problems": problems}
+
+
+def render_card_li(p, live, preview, prefix="../"):
+    is_live = p["slug"] in live
+    badge = "preview" if (preview and is_live and p["review"]["status"] != "passed") else ("live" if is_live else "in review")
+    title = f'<a href="{prefix}{p["slug"]}/">{html.escape(p["title"])}</a>' if is_live else html.escape(p["title"])
+    cls = "live" if is_live else "pending"
+    return (f'<li class="card {cls}"><div class="card-top"><h3>{title}</h3>'
+            f'<span class="badge">{badge}</span></div><p>{html.escape(p["card"])}</p></li>')
+
+
+def build_sections(site, out_dir, live, preview):
+    tpl = open(os.path.join(ROOT, "site", "section.template.html"), encoding="utf-8").read()
+    lib_frag = open(os.path.join(ROOT, "site", "library.fragment.html"), encoding="utf-8").read()
+
+    for sec in site["sections"]:
+        sid = sec["id"]
+        sec_pages = [p for p in site["pages"] if p.get("section") == sid]
+        sec_coming = [c for c in site.get("coming", []) if c.get("section") == sid]
+        parts = []
+
+        if sid == "introduction":
+            parts.append(
+                '<div class="callout"><b>Bader\'s atoms from Schwinger first, then the organized roadmap from ℒ<sub>BO</sub> to ℒ<sub>chem</sub>.</b>'
+                '<span>Start cleanly inside Born–Oppenheimer ℒ<sub>BO</sub>—clamped nuclei, nonrelativistic electrons, zero external '
+                'fields—so Schwinger\'s regional action and Bader\'s zero-flux surfaces stand out without clutter, then sort every '
+                'electromagnetic, nuclear, and relativistic addition we will turn on step by step toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>'
+            )
+            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+            parts.append(f'<section class="group"><h2>Foundational chapters</h2><ul class="cards">{items}</ul></section>')
+            parts.append(
+                '<section class="group"><h2>Reading order across the spine</h2>'
+                '<ol class="ladder">'
+                '<li><b>1. Bader\'s atoms from Schwinger (ℒ<sub>BO</sub>)</b><span>Step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
+                '<li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li>'
+                '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Oviedo IQA alongside QTAIM IQA away from equilibrium, joined by Green\'s theorem on a punctured atom.</span></li>'
+                '<li><b>4. <a href="../climb/">The Climb</a></b><span>H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals first, then adding one term of ℒ<sub>chem</sub> at a time.</span></li>'
+                '</ol></section>'
+            )
+            companion = [q for q in site["pages"] if q["slug"] in (
+                "qa-zero-flux", "bg-critical-points", "qa-virial"
+            )]
+            if companion:
+                c_items = "".join(render_card_li(q, live, preview, prefix="../") for q in companion)
+                parts.append(f'<section class="group"><h2>Companion derivations</h2><ul class="cards">{c_items}</ul></section>')
+
+        elif sid == "iqa":
+            parts.append(
+                '<div class="callout"><b>Oviedo IQA alongside QTAIM IQA — away from equilibrium and ready for ℒ<sub>chem</sub>.</b>'
+                '<span>Away from dE/dR = 0, Blanco, Martín Pendás, and Francisco (2005) partitioned V<sub>BO</sub> pairwise across '
+                'Bader\'s basins (Oviedo IQA), while QTAIM IQA partitions the 3D electric field locally inside Ω<sub>A</sub> before '
+                'crossing ∂Ω<sub>A</sub>. We present both side by side here and run with QTAIM IQA as we climb ℒ<sub>chem</sub>.</span></div>'
+            )
+            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+            parts.append(f'<section class="group"><h2>Flagship IQA derivation</h2><ul class="cards">{items}</ul></section>')
+            companion = [q for q in site["pages"] if q["slug"] in (
+                "qa-where-is-potential", "bg-punctured-greens", "bg-rdm-cumulant", "qa-rhf-dissociation"
+            )]
+            if companion:
+                c_items = "".join(render_card_li(q, live, preview, prefix="../") for q in companion)
+                parts.append(f'<section class="group"><h2>Companion derivations</h2><ul class="cards">{c_items}</ul></section>')
+
+        elif sid == "climb":
+            parts.append(
+                '<section class="group" aria-labelledby="ladder-h">'
+                '<h2 id="ladder-h">Four rungs</h2>'
+                '<ol class="ladder">'
+                '<li><b>H₂⁺ and HD⁺</b><span>One electron, two nuclei: every term of ℒ<sub>chem</sub>, one page each.</span></li>'
+                '<li><b>A tetrahedron exploding</b><span>Real H₄³⁺: every kind of critical point in three dimensions, plus spacetime saddles.</span></li>'
+                '<li><b>Two electrons, then H₃⁺</b><span>Correlation and exchange, then the simplest polyatomic molecule.</span></li>'
+                '<li><b>Heavy atoms</b><span>AuH, Au₂, and uranocene, where relativity reshapes the atoms.</span></li>'
+                '</ol></section><div id="in-review"></div>'
+            )
+            for g in (grp for grp in site["groups"] if grp.get("section", "climb") == "climb"):
+                g_items = "".join(render_card_li(p, live, preview, prefix="../")
+                                  for p in sec_pages if p.get("group") == g["id"])
+                parts.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{g_items}</ul></section>')
+
+        elif sid == "commentary":
+            parts.append(
+                '<div class="callout"><b>Constructive dialogue with foundational papers in quantum chemical topology.</b>'
+                '<span>Colleagues who probe the variational and relativistic assumptions of QTAIM strengthen the field by separating '
+                'proven identities from unspoken conventions. Each commentary below states a foundational theorem or critique in full, '
+                'then examines step by step how ℒ<sub>BO</sub> and ℒ<sub>chem</sub> address it.</span></div>'
+            )
+            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+            parts.append(f'<section class="group"><h2>Commentaries</h2><ul class="cards">{items}</ul></section>')
+
+        elif sid == "library":
+            parts.append(lib_frag)
+
+        else:
+            if sec_pages:
+                items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+                parts.append(f'<section class="group"><h2>Articles</h2><ul class="cards">{items}</ul></section>')
+
+        if sec_coming:
+            c_html = "".join(
+                f'<li class="card pending"><div class="card-top"><h3>{html.escape(c["title"])}</h3>'
+                f'<span class="badge">coming</span></div><p>{html.escape(c["card"])}</p></li>'
+                for c in sec_coming
+            )
+            parts.append(f'<section class="group"><h2>Coming next</h2><ul class="cards">{c_html}</ul></section>')
+
+        doc = (tpl.replace("{{NAV_CSS}}", NAV_CSS)
+                  .replace("{{SITE_NAV}}", render_nav(site, active_section=sid, prefix="../"))
+                  .replace("{{SECTION_EYEBROW}}", html.escape(sec["eyebrow"]))
+                  .replace("{{SECTION_TITLE}}", html.escape(sec["title"]))
+                  .replace("{{SECTION_DESC}}", html.escape(sec["card"]))
+                  .replace("{{SECTION_LEDE}}", html.escape(sec["lede"]))
+                  .replace("{{SECTION_BODY}}", "\n\n".join(parts)))
+        sec_dir = os.path.join(out_dir, sec["slug"])
+        os.makedirs(sec_dir, exist_ok=True)
+        open(os.path.join(sec_dir, "index.html"), "w", encoding="utf-8").write(doc)
 
 
 def landing(site, live, preview):
     tpl = open(os.path.join(ROOT, "site", "index.template.html"), encoding="utf-8").read()
-    cards = []
-    for g in site["groups"]:
-        items = []
-        for p in (q for q in site["pages"] if q["group"] == g["id"]):
-            is_live = p["slug"] in live
-            badge = "preview" if (preview and is_live) else ("live" if is_live else "in review")
-            title = f'<a href="{p["slug"]}/">{html.escape(p["title"])}</a>' if is_live else html.escape(p["title"])
-            items.append(f'<li class="card {"live" if is_live else "pending"}"><div class="card-top"><h3>{title}</h3>'
-                         f'<span class="badge">{badge}</span></div><p>{html.escape(p["card"])}</p></li>')
-        cards.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{"".join(items)}</ul></section>')
-    coming = "".join(f'<li class="card pending"><div class="card-top"><h3>{html.escape(c["title"])}</h3><span class="badge">coming</span></div>'
-                     f'<p>{html.escape(c["card"])}</p></li>' for c in site["coming"])
-    return tpl.replace("{{GROUPS}}", "".join(cards)).replace("{{COMING}}", coming)
+    bo_spine = next((p for p in site["pages"] if p["slug"] == "bo-spine"), None)
+    bo_live = bool(bo_spine and bo_spine["slug"] in live)
+    bo_href = "bo-spine/" if bo_live else "introduction/"
+    bo_badge = ('<span class="badge live">live</span>' if bo_live
+                else '<span class="badge">introduction</span>')
+    lchem_live = any(p["slug"] == "lchem" and p["slug"] in live for p in site["pages"])
+    iqa_live = any(p["slug"] == "iqa-model" and p["slug"] in live for p in site["pages"])
+    lchem_href = "lchem/" if lchem_live else "introduction/"
+    iqa_href = "iqa-model/" if iqa_live else "iqa/"
+    start_here = (
+        f'<section class="start-card" aria-labelledby="start-h">'
+        f'<div class="start-top"><span class="eyebrow">Start here · Born–Oppenheimer starting point</span>{bo_badge}</div>'
+        f'<h2 id="start-h"><a href="{bo_href}">Bader\'s Atoms from Schwinger\'s Action Principle</a></h2>'
+        f'<p>Start cleanly inside Born–Oppenheimer ℒ<sub>BO</sub>—with underbracketed equations, step-by-step integration by parts '
+        f'(u, dv, du, v) varying both Ψ and Ψ*, and geometric diagrams—to see how Schwinger\'s regional action defines Bader\'s '
+        f'zero-flux atoms, then see every addition sorted toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub> and partition potential energy via Oviedo IQA and QTAIM IQA.</p>'
+        f'<ol class="start-steps">'
+        f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: ℒ<sub>BO</sub> (and L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV), step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
+        f'<li><a href="{lchem_href}"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li>'
+        f'<li><a href="{iqa_href}"><b>Interacting Quantum Atoms (IQA)</b></a>: Oviedo IQA alongside QTAIM IQA, joined by Green\'s theorem on a punctured atom</li>'
+        f'<li><a href="climb/"><b>The Climb</b></a>: H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals, then one term of ℒ<sub>chem</sub> at a time</li>'
+        f'</ol>'
+        f'<div class="cta-row">'
+        f'<a class="btn-primary" href="{bo_href}">1. Bader\'s Atoms →</a>'
+        f'<a class="btn-secondary" href="{lchem_href}">2. ℒ<sub>BO</sub> → ℒ<sub>chem</sub> →</a>'
+        f'<a class="btn-secondary" href="{iqa_href}">3. Oviedo &amp; QTAIM IQA →</a>'
+        f'<a class="btn-secondary" href="climb/">4. The Climb →</a>'
+        f'</div></section>'
+    )
+
+    sec_cards = []
+    for sec in site["sections"]:
+        sid = sec["id"]
+        spages = [p for p in site["pages"] if p.get("section") == sid]
+        n_live = sum(1 for p in spages if p["slug"] in live)
+        n_rev = len(spages) - n_live
+        if sid == "library":
+            badge_txt = "C17 · MIT"
+            badge_cls = "badge"
+        elif n_live and n_rev:
+            badge_txt = f"{n_live} live · {n_rev} in review"
+            badge_cls = "badge live"
+        elif n_live:
+            badge_txt = f"{n_live} live"
+            badge_cls = "badge live"
+        else:
+            badge_txt = f"{n_rev} in review" if n_rev else "section"
+            badge_cls = "badge"
+
+        featured = [p for p in spages if p["slug"] in live][:3]
+        if not featured:
+            featured = spages[:2]
+        links_html = ""
+        if featured:
+            li = []
+            for fp in featured:
+                if fp["slug"] in live:
+                    li.append(f'<li>→ <a href="{fp["slug"]}/">{html.escape(fp["title"])}</a></li>')
+                else:
+                    li.append(f'<li class="pending-item">· {html.escape(fp["title"])} (in review)</li>')
+            links_html = f'<ul class="sec-links">{"".join(li)}</ul>'
+        elif sid == "library":
+            links_html = ('<ul class="sec-links">'
+                          '<li>→ <a href="library/">Certified topology, basins, and seven language bindings</a></li>'
+                          '</ul>')
+
+        sec_cards.append(
+            f'<li class="sec-card"><div class="sec-top"><h3><a href="{sec["slug"]}/">{html.escape(sec["title"])}</a></h3>'
+            f'<span class="{badge_cls}">{badge_txt}</span></div>'
+            f'<p>{html.escape(sec["card"])}</p>{links_html}</li>'
+        )
+
+    return (tpl.replace("{{NAV_CSS}}", NAV_CSS)
+               .replace("{{SITE_NAV}}", render_nav(site, active_section="home", prefix=""))
+               .replace("{{START_HERE}}", start_here)
+               .replace("{{SECTIONS_GRID}}", "".join(sec_cards)))
 
 
 def load_local():
-    """This machine's values, kept out of git: the link ids the source pages use for each other, and the folder the data
-    host serves. Start from site.local.example.json."""
     path = os.path.join(ROOT, "site.local.json")
     if not os.path.exists(path):
         sys.exit("site.local.json is missing: it holds this machine's link ids and data folder (copy site.local.example.json)")
@@ -180,17 +460,28 @@ def load_local():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rfwb", default=os.path.expanduser("~/src/rfwb"))
-    ap.add_argument("--preview", action="store_true", help="build every page into preview/ (local viewing only)")
+    ap.add_argument("--preview", action="store_true", help="build every available page into preview/ (local viewing only)")
     args = ap.parse_args()
+
     site = json.load(open(os.path.join(ROOT, "site.json"), encoding="utf-8"))
+    article_css = open(os.path.join(ROOT, "site", "article.css"), encoding="utf-8").read()
     ids = load_local().get("artifacts", {})
     for p in site["pages"]:
         p["artifact"] = ids.get(p["slug"])
+
     passed = [p for p in site["pages"] if p["review"]["status"] == "passed"]
     for p in passed:
         if not os.path.exists(os.path.join(ROOT, p["review"]["record"])):
             sys.exit(f"{p['slug']}: review marked passed but {p['review']['record']} is missing")
-    chosen = site["pages"] if args.preview else passed
+
+    if args.preview:
+        chosen = [
+            p for p in site["pages"]
+            if os.path.exists(os.path.join(ROOT if p.get("origin") == "qtaim" else args.rfwb, p["source"]))
+        ]
+    else:
+        chosen = passed
+
     live = {p["slug"] for p in chosen}
     out_dir = os.path.join(ROOT, "preview" if args.preview else "docs")
     if os.path.isdir(out_dir):
@@ -201,16 +492,31 @@ def main():
         shutil.copy2(os.path.join(args.rfwb, "tools", "research", "web", js), os.path.join(out_dir, "assets", js))
     if not args.preview and os.path.isdir(os.path.join(ROOT, "upload")):
         shutil.rmtree(os.path.join(ROOT, "upload"))
-    built = [build_page(p, site, args.rfwb, out_dir, live, args.preview) for p in chosen]
+
+    built = []
+    for p in chosen:
+        res = build_page(p, site, args.rfwb, out_dir, live, args.preview, article_css)
+        if res is not None:
+            built.append(res)
+
+    build_sections(site, out_dir, live, args.preview)
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(landing(site, live, args.preview))
-    manifest = {"site": site["url"], "rfwb": git_describe(args.rfwb), "qtaim": git_describe(ROOT), "preview": args.preview,
-                "assets": {js: sha(os.path.join(out_dir, "assets", js)) for js in site["shared_js"]}, "pages": built}
+
+    manifest = {
+        "site": site["url"],
+        "rfwb": git_describe(args.rfwb),
+        "qtaim": git_describe(ROOT),
+        "preview": args.preview,
+        "sections": [s["slug"] for s in site["sections"]],
+        "assets": {js: sha(os.path.join(out_dir, "assets", js)) for js in site["shared_js"]},
+        "pages": built,
+    }
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     bad = [(b["slug"], pr) for b in built for pr in b["problems"]]
     for slug, pr in bad:
         print(f"PROBLEM {slug}: {pr}")
-    print(f"{'preview' if args.preview else 'docs'}: {len(built)} page(s) built, {len(site['pages']) - len(passed)} awaiting review; "
-          f"rfwb {manifest['rfwb']}; {len(bad)} problem(s)")
+    print(f"{'preview' if args.preview else 'docs'}: {len(site['sections'])} section(s), {len(built)} page(s) built, "
+          f"{len(site['pages']) - len(passed)} awaiting review; rfwb {manifest['rfwb']}; {len(bad)} problem(s)")
     sys.exit(1 if bad else 0)
 
 

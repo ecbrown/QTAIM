@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction · QTAIM</title>
+<meta name="description" content="Bader&#x27;s zero-flux atoms from Schwinger&#x27;s action principle under ℒ_BO, followed by the organized stepwise roadmap from ℒ_BO to ℒ_chem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1060px; margin: 0 auto; display: grid; gap: 36px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; }
+h2 { font-size: 21px; } h3 { font-size: 17px; line-height: 1.3; }
+p { margin: 0; max-width: 72ch; }
+a { color: var(--cm); }
+math { font-family: "Noto Sans Math", math; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); max-width: 68ch; }
+header.sec-head { display: grid; gap: 12px; padding-top: 4px; }
+.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
+.ladder li { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; counter-increment: rung; }
+.ladder li::before { content: counter(rung); font: 600 13px var(--mono); color: var(--atom); }
+.ladder b { font-family: var(--display); font-weight: 600; }
+.ladder span { font-size: 14px; color: var(--muted); }
+.group { display: grid; gap: 14px; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card.pending { background: var(--inset); }
+.card-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.card h3 a { color: var(--fg); text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
+.card p { font-size: 14.5px; color: var(--muted); }
+.badge { font: 500 11.5px var(--mono); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.card.live .badge { background: var(--diff); color: var(--surface); }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout b { font-family: var(--display); font-weight: 600; }
+footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/" aria-current="page">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<main>
+<header class="sec-head">
+  <div class="eyebrow">Born–Oppenheimer starting point &amp; roadmap</div>
+  <h1>Introduction</h1>
+  <p class="lede">Start at our Born–Oppenheimer starting point ℒ_BO to derive Bader&#x27;s zero-flux atoms from Schwinger&#x27;s action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.</p>
+</header>
+
+<div class="callout"><b>Bader's atoms from Schwinger first, then the organized roadmap from ℒ<sub>BO</sub> to ℒ<sub>chem</sub>.</b><span>Start cleanly inside Born–Oppenheimer ℒ<sub>BO</sub>—clamped nuclei, nonrelativistic electrons, zero external fields—so Schwinger's regional action and Bader's zero-flux surfaces stand out without clutter, then sort every electromagnetic, nuclear, and relativistic addition we will turn on step by step toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>
+
+<section class="group"><h2>Foundational chapters</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../bo-spine/">Bader&#x27;s atoms from Schwinger&#x27;s action principle</a></h3><span class="badge">live</span></div><p>Our Born–Oppenheimer starting point ℒ_BO (with space integral L_BO = ∫ ℒ_BO dV): underbracketed equations, step-by-step integration by parts (u, dv, du, v) with calculus, and diagrams from Schwinger&#x27;s regional action to Bader&#x27;s zero-flux atoms and equilibrium virial.</p></li><li class="card live"><div class="card-top"><h3><a href="../lchem/">From ℒ_BO to ℒ_chem: organizing what gets added step by step</a></h3><span class="badge">live</span></div><p>From Born–Oppenheimer Schrödinger–Coulomb QTAIM (ℒ_BO) to Dirac–Maxwell QTAIM (ℒ_chem)—keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV strictly organized across three stepwise tracks and a two-axis regime grid.</p></li></ul></section>
+
+<section class="group"><h2>Reading order across the spine</h2><ol class="ladder"><li><b>1. Bader's atoms from Schwinger (ℒ<sub>BO</sub>)</b><span>Step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall's equilibrium virial.</span></li><li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li><li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Oviedo IQA alongside QTAIM IQA away from equilibrium, joined by Green's theorem on a punctured atom.</span></li><li><b>4. <a href="../climb/">The Climb</a></b><span>H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals first, then adding one term of ℒ<sub>chem</sub> at a time.</span></li></ol></section>
+
+<section class="group"><h2>Companion derivations</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../qa-zero-flux/">Why does Bader&#x27;s zero-flux condition define an open quantum atom?</a></h3><span class="badge">live</span></div><p>Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and makes T^A = G(Ω_A) = K(Ω_A) unambiguous.</p></li><li class="card live"><div class="card-top"><h3><a href="../qa-virial/">When does Bader&#x27;s virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?</a></h3><span class="badge">live</span></div><p>Celebrating Bader and Beddall&#x27;s regional virial jewel at equilibrium geometries—and how Oviedo IQA and QTAIM IQA carry atomic potential energies across every R.</p></li><li class="card live"><div class="card-top"><h3><a href="../bg-critical-points/">Critical points (3, σ), Poincaré–Hopf, and Bader&#x27;s molecular graph</a></h3><span class="badge">live</span></div><p>Nuclear cusps, (3,−3) attractors, (3,−1) bond saddles, (3,+1) rings, (3,+3) cages, the Euler relation n − b + r − c = 1, and steepest-ascent bond paths.</p></li></ul></section>
+
+<footer>
+  <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>
+  <div>Text and figures: CC BY 4.0 · Code: MIT</div>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<title>From ℒ_BO to ℒ_chem: Toward Dirac–Maxwell QTAIM Step by Step · QTAIM</title>
+<meta name="description" content="Organized roadmap from Born–Oppenheimer Schrödinger–Coulomb QTAIM (ℒ_BO) to Dirac–Maxwell QTAIM—the relativistic quantum-mechanical and electromagnetic theory of atoms in molecules governed by ℒ_chem—sorting every field, nuclear, and relativistic addition step by step.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Introduction · From Schrödinger–Coulomb to Dirac–Maxwell QTAIM</div>
+  <h1>From <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> to <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>: organizing what gets added step by step</h1>
+  <p class="lede">In <a href="../bo-spine/">Bader's atoms from Schwinger's action principle</a>, we started at the
+    Born–Oppenheimer regime <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>—clamped point nuclei,
+    nonrelativistic electrons, and zero external fields—so the core topological ideas of zero-flux surfaces
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
+    and open quantum subsystems stood out clearly. Yet many puzzles in quantum chemistry are resolved only when we
+    restore the physical terms that Born–Oppenheimer leaves out. Everything then becomes mutually consistent, at the
+    price of richer boundary and field bookkeeping. This page organizes and sorts the chemical Lagrangian density
+    <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> so you can see how orthodox Born–Oppenheimer QTAIM grows, one
+    piece at a time, into <b>Dirac–Maxwell QTAIM</b>—the relativistic quantum-mechanical and electromagnetic theory of
+    atoms in molecules.</p>
+</header>
+
+<div class="callout warm">
+  <b>What ℒ<sub>chem</sub>'s QTAIM really is — Dirac–Maxwell QTAIM:</b>
+  <span>At <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>, Bader's starting point is <b>Schrödinger–Coulomb QTAIM</b>: nonrelativistic quantum mechanics coupled to static Coulomb electrostatics on clamped point nuclei. Across the full chemical Lagrangian density <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, QTAIM is <b>Dirac–Maxwell QTAIM</b>—uniting <b>Dirac</b> relativistic quantum mechanics of spinor electrons, <b>Maxwell</b> electromagnetism <math><mrow><mo stretchy="false">(</mo><mi>φ</mi><mo>,</mo><mi>𝐀</mi><mo>,</mo><mi>𝐄</mi><mo>,</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow></math>, and quantum nuclei of finite mass, size, and spin moments. As Dirac observed in 1929, relativistic quantum mechanics coupled to electromagnetism is the physical law of chemistry; carrying open quantum subsystems from <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> to <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> turns QTAIM into a complete relativistic quantum-electromagnetic theory of chemical atoms.</span>
+</div>
+
+<nav class="callout" aria-label="Chapters in this article">
+  <b>Four steps on the chalkboard</b>
+  <ol>
+    <li><a href="#ch1">Anchor: calligraphic density ℒ<sub>BO</sub>(r, t) vs. space-integrated L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV</a></li>
+    <li><a href="#ch2">The full chemical Lagrangian density ℒ<sub>chem</sub>(r, t) with every piece named</a></li>
+    <li><a href="#ch3">Sorted stepwise additions to ℒ<sub>BO</sub>: fields, quantum nuclei, and Dirac relativity</a></li>
+    <li><a href="#ch4">How the matter and electromagnetic axes form a regime grid</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="ch1">
+  <h2>1. Anchor: calligraphic density <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> vs. space-integrated <math><msub><mi>L</mi><mtext>BO</mtext></msub></math></h2>
+  <p>First, keep the two Lagrangian symbols strictly organized throughout the site: calligraphic <math><mrow><mi>ℒ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> always denotes a <b>3D spatial Lagrangian density</b> (energy per unit volume, <math><mrow><mtext>Ha</mtext><mo>⋅</mo><msup><mtext>bohr</mtext><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math>), whereas plain italic <math><mi>L</mi></math> always denotes a <b>volume-integrated Lagrangian</b> (energy, <math><mtext>Ha</mtext></math>), integrated either over all <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> or over a single atomic basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> (and <math><mtext>BO</mtext></math> sits downstairs as a subscript—<math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo>,</mo><msub><mi>L</mi><mtext>BO</mtext></msub><mo>,</mo><msub><mi>V</mi><mtext>BO</mtext></msub><mo>,</mo><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo>,</mo><msub><mi>E</mi><mtext>BO</mtext></msub></mrow></math>—moving upstairs only when a quantity already carries its own subscript, such as <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mtext>BO</mtext></msubsup></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Bookkeeping rule — calligraphic 3D density ℒ(<b>r</b>, <i>t</i>) vs. volume-integrated <i>L</i></span>
+    <math display="block">
+      <mrow>
+        <mi>S</mi><mo>=</mo>
+        <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup>
+        <munder>
+          <munder><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>space-integrated (Ha)</mtext>
+        </munder>
+        <mspace width="0.1em"/><mi>d</mi><mi>t</mi>
+        <mo>=</mo>
+        <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>d</mi><mi>t</mi>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <munder>
+          <munder><mrow><mi>ℒ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>3D density (Ha / bohr³)</mtext>
+        </munder>
+        <mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mo>,</mo><mspace width="1.1em"/>
+        <munder>
+          <munder><mrow><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>basin integral (Ha)</mtext>
+        </munder>
+        <mo>=</mo>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ℒ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>In the Born–Oppenheimer starting regime (<math><mrow><mi>c</mi><mo>→</mo><mi>∞</mi></mrow></math>, <math><mrow><msub><mi>M</mi><mi>s</mi></msub><mo>→</mo><mi>∞</mi></mrow></math>, <math><mrow><mi>𝐀</mi><mo>=</mo><mn>𝟎</mn></mrow></math>, clamped point nuclei with microscopic net charge density <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math>), the 3D density <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> keeps the electrostatic scalar potential <math><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> in plain sight, and integrating over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> to eliminate <math><mi>φ</mi></math> produces the <math><mi>N</mi></math>-electron integrated Lagrangian <math><msub><mi>L</mi><mtext>BO</mtext></msub></math> from the previous page:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Rung 0 — 3D density ℒ<sub>BO</sub>(<b>r</b>, <i>t</i>) and its volume integral L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ℒ</mi><mtext>BO</mtext></msub><mrow><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <munder>
+          <munder><mrow><mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo>−</mo><mrow><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">)</mo></mrow><mi>ψ</mi><mo stretchy="false">)</mo></mrow></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>3D time-phase density</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>3D kinetic density G(r)</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>local electrostatic density ℒ_φ(r)</mtext>
+        </munder>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mi>L</mi><mtext>BO</mtext></msub>
+        <mo>=</mo>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mspace width="0.5em"/><mover><mo>⟶</mo><mrow><mtext>eliminate </mtext><mi>φ</mi></mrow></mover><mspace width="0.5em"/>
+        <mo>∫</mo><mi>d</mi><mi>τ</mi>
+        <mrow><mo>{</mo>
+          <munder>
+            <munder><mrow><mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><mrow><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>electronic time phase</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msup><mrow><mo stretchy="false">|</mo><msub><mo>∇</mo><mi>k</mi></msub><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>integrated kinetic G</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><msub><mi>V</mi><mtext>BO</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>eliminated Coulomb V_BO</mtext>
+          </munder>
+        <mo>}</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>On shell (once <math><mi>Ψ</mi></math> solves Schrödinger's equation), the electronic part of <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> collapses to <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, whose integral over <math><msub><mi>Ω</mi><mi>A</mi></msub></math> is Bader's <math><mrow><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>; meanwhile, keeping <math><mrow><msub><mi>ℒ</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> local inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> before crossing <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> distinguishes QTAIM IQA from Oviedo IQA in <a href="../iqa-model/">The Interacting Quantum Atoms model</a>.</p>
+</section>
+
+<section class="prose-sec" id="ch2">
+  <h2>2. The full chemical Lagrangian density <math><mrow><msub><mi>ℒ</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> with every piece named</h2>
+  <p>In Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>, speed of light <math><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>α</mi><mo>≈</mo><mn>137.036</mn></mrow></math>, Gaussian electromagnetic factors), here is the complete local Lagrangian density of chemistry in Coulomb gauge (<math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math>), with <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>𝐀</mi></mrow></math> and <math><mrow><mi>𝐁</mi><mo>=</mo><mo>∇</mo><mo>×</mo><mi>𝐀</mi></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">The chemical Lagrangian density ℒ<sub>chem</sub>(<b>r</b>, <i>t</i>) — ledger of Dirac–Maxwell QTAIM</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ℒ</mi><mtext>chem</mtext></msub>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mrow><mo stretchy="false">(</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mi>ψ</mi></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>electron phase &amp; φ coupling</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mrow><mo stretchy="false">[</mo><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mrow><mo stretchy="false">(</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>+</mo><mi>𝐀</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><mo>+</mo><mrow><mo stretchy="false">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">]</mo></mrow><mi>ψ</mi></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>Dirac kinetic &amp; magnetic A coupling</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow>
+              <munder><mo>∑</mo><mi>s</mi></munder>
+              <mrow><mo>{</mo>
+                <msubsup><mi>χ</mi><mi>s</mi><mo lspace="0" rspace="0">†</mo></msubsup><mrow><mo stretchy="false">(</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mo>−</mo><msub><mi>Z</mi><mi>s</mi></msub><msub><mover accent="true"><mi>φ</mi><mo>¯</mo></mover><mi>s</mi></msub><mo stretchy="false">)</mo></mrow><msub><mi>χ</mi><mi>s</mi></msub>
+                <mo>−</mo><mfrac><mn>1</mn><mrow><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub></mrow></mfrac><msup><mrow><mo stretchy="false">|</mo><mrow><mo stretchy="false">(</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>−</mo><msub><mi>Z</mi><mi>s</mi></msub><msub><mover accent="true"><mi>𝐀</mi><mo>¯</mo></mover><mi>s</mi></msub><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><msub><mi>χ</mi><mi>s</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup>
+              <mo>}</mo></mrow>
+            </mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>finite-mass, finite-size quantum nuclei</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><mrow><mo stretchy="false">(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>Maxwell field</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>(with positive-energy electron projection <math><mrow><msub><mi>Λ</mi><mo lspace="0" rspace="0">+</mo></msub><mi>ψ</mi><mo>=</mo><mi>ψ</mi></mrow></math>, smeared finite-nucleus potentials <math><mrow><msub><mover accent="true"><mi>φ</mi><mo>¯</mo></mover><mi>s</mi></msub><mo stretchy="false">(</mo><mi>𝐑</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><msub><mi>n</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><mi>𝐑</mi><mo stretchy="false">)</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, and nuclear magnetic dipole <math><msub><mi>𝛍</mi><mi>s</mi></msub></math> and electric quadrupole <math><msub><mi>𝐐</mi><mi>s</mi></msub></math> couplings when nuclear spin structure is active; see <a href="../essay-outside-lchem/">What lies outside ℒ<sub>chem</sub>?</a> for the exact physical boundary of this ledger).</p>
+</section>
+
+<section class="prose-sec" id="ch3">
+  <h2>3. Sorted stepwise additions to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>: what changes at each rung</h2>
+  <p>Rather than switching everything on at once, we add terms to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> one controlled step at a time along three sorted tracks, tracking the exact new bookkeeping in Schwinger's regional variation:</p>
+
+  <h3>Track A — Electromagnetic fields &amp; light added to clamped nuclei</h3>
+  <ol class="math-steps">
+    <li><b>Local internal scalar potential <math><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> before elimination (<a href="../iqa-model/">IQA</a>):</b> keep <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>−</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>φ</mi></mrow></math> local inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> to derive QTAIM IQA and its surface-flux bridge <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> to Oviedo IQA on <a href="../h2p-bo/"><math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math></a> and <a href="../hehp-bo/"><math><msup><mtext>HeH</mtext><mo lspace="0" rspace="0">+</mo></msup></math></a>.</li>
+    <li><b>Static external electric field <math><mrow><mi>𝐅</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>F</mi><mi>x</mi></msub><mo>,</mo><mn>0</mn><mo>,</mo><msub><mi>F</mi><mi>z</mi></msub><mo stretchy="false">)</mo></mrow></math>:</b> adds <math><mrow><mo>−</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msub><mi>φ</mi><mtext>ext</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>; splits molecular polarizability into interatomic charge transfer and intra-atomic dipole polarization while tracking the displaced zero-flux wall <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐅</mi><mo stretchy="false">)</mo></mrow></math>.</li>
+    <li><b>Static magnetic field <math><mi>𝐁</mi></math> &amp; Aharonov–Bohm vector potential <math><mrow><mi>𝐀</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</b> replaces <math><mrow><mo>−</mo><mi>i</mi><mo>∇</mo></mrow></math> by gauge-covariant <math><mrow><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>+</mo><mi>𝐀</mi><mo>/</mo><mi>c</mi></mrow></math> and adds <math><mrow><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>; imaginary paramagnetic currents cancel on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> so <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><mi>G</mi><mo stretchy="false">[</mo><mi>𝐀</mi><mo stretchy="false">]</mo><mo>=</mo><mi>K</mi><mo stretchy="false">[</mo><mi>𝐀</mi><mo stretchy="false">]</mo></mrow></math> remain strictly gauge-invariant while persistent ring currents circulate.</li>
+    <li><b>Oscillating light <math><mi>ω</mi></math>, laser pulses <math><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>, &amp; cavity modes <math><msub><mi>ω</mi><mi>c</mi></msub></math>:</b> activates real-time <math><mrow><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi></mrow></math> and moving zero-flux walls <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> with surface velocity <math><msub><mi>𝐮</mi><mi>S</mi></msub></math>, governed by Reynolds continuity <math><mrow><msub><mover accent="true"><mi>N</mi><mo>˙</mo></mover><mi>A</mi></msub><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo stretchy="false">(</mo><mi>𝐣</mi><mo>−</mo><mi>ρ</mi><msub><mi>𝐮</mi><mi>S</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>.</li>
+  </ol>
+
+  <h3>Track B — Nuclear motion &amp; nuclear structure added to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math></h3>
+  <ol class="math-steps">
+    <li><b>Adiabatic vibration &amp; rotation on <math><mrow><msub><mi>E</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math>:</b> averages atomic observables over ro-vibrational eigenstates of <math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math>, <math><msup><mtext>HD</mtext><mo lspace="0" rspace="0">+</mo></msup></math>, and <math><msubsup><mtext>D</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math>—introducing the first zero-point isotope shifts while keeping electronic symmetry intact.</li>
+    <li><b>Full quantum nuclei without Born–Oppenheimer (<math><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow></math>):</b> restores the nuclear kinetic operator in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>; each species <math><mi>s</mi></math> contributes <math><mrow><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><msub><mi>M</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∮</mo><mo>∇</mo><msub><mi>ρ</mi><mi>s</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math> to Schwinger's regional boundary variation, producing Goli and Shahbazian's mass-weighted zero-flux law <math><mrow><mo>∇</mo><mi>Γ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> (<math><mrow><mi>Γ</mi><mo>=</mo><msub><mo>∑</mo><mi>s</mi></msub><mo stretchy="false">(</mo><msub><mi>m</mi><mi>e</mi></msub><mo>/</mo><msub><mi>M</mi><mi>s</mi></msub><mo stretchy="false">)</mo><msub><mi>ρ</mi><mi>s</mi></msub></mrow></math>) and resolving why <math><msup><mtext>HD</mtext><mo lspace="0" rspace="0">+</mo></msup></math> and <math><msup><mtext>MuH</mtext><mo lspace="0" rspace="0">+</mo></msup></math> have unequal atoms!</li>
+    <li><b>Finite nuclear charge profiles <math><msub><mi>n</mi><mi>s</mi></msub></math> &amp; nuclear moments (<math><mrow><msub><mi>𝛍</mi><mi>s</mi></msub><mo>,</mo><msub><mi>𝐐</mi><mi>s</mi></msub></mrow></math>):</b> replaces singular <math><mi>δ</mi></math>-function cusps by smooth <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> nuclear maxima with finite contact curvature and finite nuclear self-energy, and partitions hyperfine, quadrupole, and NMR couplings by atom.</li>
+  </ol>
+
+  <h3>Track C — Relativistic Dirac electrons &amp; picture-change bookkeeping added to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math></h3>
+  <ol class="math-steps">
+    <li><b>Order-<math><msup><mi>c</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup></math> Breit–Pauli &amp; two-component (<code>ZORA</code> / <code>X2C</code>) reductions:</b> adds scalar mass–velocity, Darwin, spin–orbit, Gaunt magnetic-current, and retardation terms while retaining a second-order kinetic operator (recovering zero-flux surfaces in the two-component density; Anderson and Ayers 2011) and tracking picture-change transformations <math><mrow><msup><mi>U</mi><mo lspace="0" rspace="0">†</mo></msup><msub><mover><mi>Θ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>U</mi></mrow></math>.</li>
+    <li><b>Full four-component Dirac–Maxwell QTAIM (<math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo>+</mo><mo stretchy="false">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math>):</b> replaces second-order <math><mrow><mo>−</mo><msup><mo>∇</mo><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math> by Dirac's first-order relativistic operator across <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn><mo>…</mo><mn>92</mn></mrow></math> (from <math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math> to <math><mtext>AuH</mtext></math>, <math><msub><mtext>Au</mtext><mn>2</mn></msub></math>, and uranocene), paired with the Maxwell field <math><mrow><mo stretchy="false">(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>. Because the symmetric first-order Dirac Lagrangian density vanishes pointwise on shell (Cioslowski and Karwowski 2001), four-component boundary selection—via modified-Dirac Lagrangians and Hestenes's spacetime-algebra spinor decomposition—is derived and tested openly rather than assumed (see <a href="../commentary-cioslowski-dirac/">The Cioslowski–Karwowski Dirac boundary problem</a>).</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="ch4">
+  <h2>4. How the matter and electromagnetic axes form a regime grid</h2>
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 235" role="img" aria-label="Two-dimensional regime grid with matter terms of L_chem along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner">
+      <rect x="8" y="8" width="664" height="219" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <!-- Grid cells (4 cols x 3 rows) -->
+      <!-- Row 3 (top): 4c Dirac & finite nuclei -->
+      <rect x="150" y="28" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="280" y="28" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="410" y="28" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="540" y="28" width="118" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <!-- Row 2 (middle): Quantum nuclei (non-BO) -->
+      <rect x="150" y="84" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="280" y="84" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="410" y="84" width="124" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="540" y="84" width="118" height="50" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <!-- Row 1 (bottom): Clamped BO -->
+      <rect x="150" y="140" width="124" height="52" rx="5" fill="var(--surface)" stroke="var(--cm)" stroke-width="2.4"/>
+      <rect x="280" y="140" width="124" height="52" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="410" y="140" width="124" height="52" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <rect x="540" y="140" width="118" height="52" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+      <!-- Row labels -->
+      <text x="20" y="50" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Dirac &amp; finite r_N</text>
+      <text x="20" y="65" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">c α·π, μ_s, Q_s</text>
+      <text x="20" y="106" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Quantum nuclei</text>
+      <text x="20" y="121" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">1/(2M_s), ∇Γ·n = 0</text>
+      <text x="20" y="162" fill="var(--cm)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Clamped BO</text>
+      <text x="20" y="177" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">M_s → ∞, c → ∞</text>
+      <!-- Cell text -->
+      <text x="212" y="162" text-anchor="middle" fill="var(--cm)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Start here (ℒ_BO)</text>
+      <text x="212" y="179" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11">Bader, IQA, H₂⁺, HeH⁺</text>
+      <text x="342" y="169" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Static E &amp; B / AB</text>
+      <text x="472" y="169" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Driven ω &amp; F(t)</text>
+      <text x="599" y="169" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Cavity QED ω_c</text>
+      <text x="212" y="113" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">HD⁺, MuH⁺, H₃⁺</text>
+      <text x="342" y="113" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Zeeman / NMR</text>
+      <text x="472" y="113" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Exploding H₄³⁺</text>
+      <text x="599" y="113" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Vibro-polaritons</text>
+      <text x="212" y="57" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">4c H₂⁺..U₂¹⁸³⁺, Au₂</text>
+      <text x="342" y="57" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Relativistic B / J</text>
+      <text x="472" y="57" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11.5">Dirac currents</text>
+      <text x="599" y="51" text-anchor="middle" fill="var(--atom)" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="600">Dirac–Maxwell QTAIM</text>
+      <text x="599" y="66" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="10.5">Full ℒ_chem</text>
+      <!-- Column labels (bottom) -->
+      <text x="212" y="212" text-anchor="middle" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Internal φ only</text>
+      <text x="342" y="212" text-anchor="middle" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Static E, B, A</text>
+      <text x="472" y="212" text-anchor="middle" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Time-dependent E(t), A(t)</text>
+      <text x="599" y="212" text-anchor="middle" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Quantized field</text>
+    </svg>
+    <figcaption><b>The two axes of <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>:</b> matter kinematics and structure climb vertically above clamped-nucleus <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>, while electromagnetic regimes step horizontally from pure internal electrostatics <math><mi>φ</mi></math> to static fields, laser pulses, and quantized cavity modes.</figcaption>
+  </figure>
+
+  <div class="callout bridge">
+    <b>Next in reading order:</b>
+    <span>Before stepping out of the bottom-left <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> square, we finish its energy bookkeeping completely in <a href="../iqa-model/"><b>The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA →</b></a>, and test both on <a href="../h2p-bo/"><b>H₂⁺</b></a> and <a href="../hehp-bo/"><b>HeH⁺</b></a> in Exponential-Type Orbitals in <a href="../climb/"><b>The Climb →</b></a>.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>P. A. M. Dirac, <i>Proc. R. Soc. London A</i> <b>123</b>, 714 (1929) <span class="tag">[record]</span>; J. Schwinger, <i>Phys. Rev.</i> <b>82</b>, 914 (1951) <span class="tag">[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 8 <span class="tag">[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span class="tag">[abstract]</span>.</li>
+    <li>M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span class="tag">[read]</span>; M. Goli and Sh. Shahbazian, <i>Theor. Chem. Acc.</i> <b>129</b>, 235 (2011) <span class="tag">[secondhand]</span>; Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span class="tag">[read]</span>.</li>
+    <li>J. Cioslowski and J. Karwowski, in <i>Fundamentals of Molecular Similarity</i> (Kluwer, 2001) <span class="tag">[secondhand]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Phys. Chem. A</i> <b>115</b>, 13001 (2011) <span class="tag">[abstract]</span>; D. Hestenes, <i>J. Math. Phys.</i> <b>8</b>, 798 (1967) <span class="tag">[record]</span>; K. G. Dyall and K. Fægri, <i>Introduction to Relativistic Quantum Chemistry</i> (Oxford University Press, 2007) <span class="tag">[record]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Introduction</span>
+  <span><a href="../bo-spine/">← Bader's Atoms from Schwinger</a> · <a href="../iqa-model/">Next: Interacting Quantum Atoms →</a></span>
+</footer>
+</main>

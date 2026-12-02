@@ -1,0 +1,98 @@
+<title>Why Does Stretching a Covalent Bond Require the Correlated Pair Cumulant ρ_xc? · QTAIM</title>
+<meta name="description" content="Plug-and-chug comparison of Restricted Hartree–Fock vs. exact correlated pair density ρ₂ = ρ⊗ρ + ρ_xc on stretched singlet H₂, showing how natural cumulant modes cancel intra-atomic self-repulsion.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Electron Correlation in IQA</div>
+  <h1>Why does stretching a covalent bond require the correlated pair cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math>?</h1>
+  <p class="lede">In both Oviedo IQA and QTAIM IQA, the electron–electron potential energy
+    <math><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub></math> comes from the two-electron pair density
+    <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math>.
+    Replacing the correlated cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> by Hartree–Fock exchange works near equilibrium,
+    but leaves half an electron's worth of spurious self-repulsion on each separated atom when a covalent bond breaks.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Splitting <math><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub></math> into classical Coulomb and exchange–correlation potential energy</h2>
+  <p>For any normalized <math><mi>N</mi></math>-electron state <math><mi>Ψ</mi></math>, the expectation value of electron–electron repulsion
+    <math><mrow><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub><mo>=</mo><mo>⟨</mo><mi>Ψ</mi><mo>|</mo><msub><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></msub><mn>1</mn><mo>/</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo><mi>Ψ</mi><mo>⟩</mo></mrow></math>
+    depends only on the real, symmetric pair density <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Exact pair density and exchange–correlation cumulant ρ_xc</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>=</mo><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>+</mo><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>,</mo><mspace width="1.2em"/>
+        <msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac>
+        <msub><mo>∬</mo><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>×</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></msub>
+        <mfrac><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow><msub><mi>r</mi><mn>12</mn></msub></mfrac>
+        <mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mspace width="0.12em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><mo>∫</mo><mi>ρ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><mi>N</mi></mrow></math> and
+    <math><mrow><mo>∬</mo><msub><mi>ρ</mi><mn>2</mn></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mi>N</mi><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>,
+    integrating <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> over <math><mrow><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub></mrow></math> obeys the exact hole sum rule
+    <math><mrow><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo></mrow></math>—each electron carves out a hole of total charge <math><mrow><mo>−</mo><mn>1</mn></mrow></math> around itself.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Plug and chug on stretched singlet H₂: RHF vs. correlated wavefunction</h2>
+  <p>Take singlet <math><msub><mtext>H</mtext><mn>2</mn></msub></math> (<math><mrow><mi>N</mi><mo>=</mo><mn>2</mn></mrow></math>) at large internuclear distance <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math>,
+    where left and right atomic <math><mrow><mn>1</mn><mi>s</mi></mrow></math> orbitals <math><mrow><msub><mi>ϕ</mi><mi>A</mi></msub><mo>,</mo><msub><mi>ϕ</mi><mi>B</mi></msub></mrow></math> reside inside basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> and <math><msub><mi>Ω</mi><mi>B</mi></msub></math> with negligible overlap (<math><mrow><msub><mi>ρ</mi><mi>A</mi></msub><mo>=</mo><msup><mrow><mo>|</mo><msub><mi>ϕ</mi><mi>A</mi></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>, <math><mrow><mi>ρ</mi><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Restricted Hartree–Fock (σ_g²): 50% ionic contamination at R → ∞</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mi>ρ</mi><mtext>xc</mtext><mtext>RHF</mtext></msubsup><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mspace width="1.0em"/><mo>⟹</mo><mspace width="1.0em"/>
+        <msubsup><mi>ρ</mi><mn>2</mn><mtext>RHF</mtext></msubsup><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>=</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Integrate <math><msubsup><mi>ρ</mi><mn>2</mn><mtext>RHF</mtext></msubsup></math> inside atom <math><mi>A</mi></math> alone (<math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>∈</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>):
+    instead of zero two-electron repulsion inside a neutral one-electron hydrogen atom, RHF leaves
+    <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi><mo>,</mo><mtext>RHF</mtext></mrow></msubsup><mo>=</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo>)</mo><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mo>(</mo><mn>5</mn><mo>/</mo><mn>32</mn><mo>)</mo><mspace width="0.15em"/><mtext>Ha</mtext><mo>=</mo><mo>+</mo><mn>0.15625</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>
+    on each H atom (since <math><mrow><mo>∬</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>1</mn><mo>)</mo><msub><mi>ρ</mi><mrow><mn>1</mn><mi>s</mi></mrow></msub><mo>(</mo><mn>2</mn><mo>)</mo><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>=</mo><mn>5</mn><mo>/</mo><mn>8</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>), and predicts a non-vanishing delocalization index <math><mrow><msup><mi>δ</mi><mtext>RHF</mtext></msup><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><mn>1</mn></mrow></math> at infinite separation!</p>
+
+  <p>Now plug in the correlated Heitler–London / FCI / Kołos–Wolniewicz spatial state <math><mrow><msub><mi>Ψ</mi><mtext>spatial</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><msub><mi>c</mi><mi>g</mi></msub><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>g</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>−</mo><msub><mi>c</mi><mi>u</mi></msub><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>σ</mi><mi>u</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow></math> (times the normalized singlet spin function) with <math><mrow><msub><mi>c</mi><mi>g</mi></msub><mo>,</mo><msub><mi>c</mi><mi>u</mi></msub><mo>→</mo><msup><mn>2</mn><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup></mrow></math> so <math><mrow><msubsup><mi>c</mi><mi>g</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>u</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow></math>.
+    Two real cumulant modes emerge—an even mode <math><mrow><msub><mi>g</mi><mi>g</mi></msub><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math> (<math><mrow><msub><mi>λ</mi><mi>g</mi></msub><mo>→</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>) and an odd left–right correlation mode <math><mrow><msub><mi>g</mi><mi>u</mi></msub><mo>→</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>B</mi></msub></mrow></math> (<math><mrow><msub><mi>λ</mi><mi>u</mi></msub><mo>→</mo><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Correlated cumulant modes restore exact separated H atoms</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ρ</mi><mtext>xc</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+        <mo>→</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>)</mo><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>+</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>)</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>)</mo><mo>(</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>)</mo>
+        <mo>=</mo><mo>−</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>−</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>ρ</mi><mi>B</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Inside <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>, <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>=</mo><msub><mi>ρ</mi><mi>A</mi></msub><msub><mi>ρ</mi><mi>A</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>A</mi></msub><msub><mi>ρ</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, so <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>→</mo><mn>0</mn></mrow></math> and <math><mrow><msup><mi>E</mi><mi>A</mi></msup><mo>→</mo><mo>−</mo><mn>0.5</mn><mspace width="0.15em"/><mtext>Ha</mtext></mrow></math>; across <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>, <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo>→</mo><mn>0</mn></mrow></math>, so <math><mrow><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>→</mo><mn>0</mn></mrow></math> and <math><mrow><msub><mi>δ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>→</mo><mn>0</mn></mrow></math>, exactly as Francisco, Martín Pendás, and Blanco demonstrated for correlated IQA.</p>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span class="tag">[abstract]</span>.</li>
+    <li>A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Questions and Answers</span>
+  <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
+</footer>
+</main>

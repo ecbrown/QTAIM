@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Where Do Coulomb Attraction and Repulsion Live Inside ℒ_chem? · QTAIM</title>
+<meta name="description" content="Step-by-step calculus derivation showing how integration by parts and completing the square eliminate the scalar potential φ from ℒ_chem to produce V_BO—and why stopping at zero-flux basin walls ∂Ω_A distinguishes QTAIM IQA from Oviedo IQA.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/">Essays</a><a href="../questions/" aria-current="page">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Questions and Answers</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Foundations of ℒ<sub>chem</sub></div>
+  <h1>Where do Coulomb attraction and repulsion live inside ℒ<sub>chem</sub>?</h1>
+  <p class="lede">When you first inspect the chemical Lagrangian density ℒ<sub>chem</sub>, there is no
+    <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> repulsion or
+    <math><mrow><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>A</mi></mrow></msub></mrow></math>
+    attraction written down in it. Every electrostatic attraction and repulsion in chemistry sits inside the electric
+    scalar potential <math><mi>φ</mi></math>—and eliminating <math><mi>φ</mi></math> by completing the square
+    and integrating by parts with calculus reveals both the familiar potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>
+    and the exact bridge between Oviedo IQA (Blanco, Martín Pendás, and Francisco) and QTAIM IQA.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Starting from the local 3D scalar potential in Coulomb gauge</h2>
+  <p>In Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>, Gaussian field factors),
+    impose Coulomb gauge <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math> and switch off magnetic/transverse fields
+    (<math><mrow><mi>𝐀</mi><mo>=</mo><mn>𝟎</mn></mrow></math>) so the electric field is purely electrostatic,
+    <math><mrow><mi>𝐄</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>.
+    Notice a crucial fact: <math><mi>φ</mi></math> has <b>no time derivative</b> <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><mi>φ</mi></mrow></math> anywhere in
+    ℒ<sub>chem</sub>. All terms involving the real potential <math><mrow><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> and the microscopic net charge density
+    <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msub><mover><mi>ρ</mi><mo>^</mo></mover><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>
+    (where <math><mrow><msub><mover><mi>ρ</mi><mo>^</mo></mover><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msup><mover><mi>ψ</mi><mo>^</mo></mover><mo>†</mo></msup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mover><mi>ψ</mi><mo>^</mo></mover><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> acts on <math><mi>N</mi></math> electrons at positions <math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>𝐫</mi><mi>N</mi></msub></mrow></math> as <math><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math>) collect into one spatial integral over a 3D region <math><mi>Ω</mi></math> with volume element <math><mrow><mi>d</mi><mi>V</mi><mo>=</mo><mi>d</mi><mi>x</mi><mspace width="0.16em"/><mi>d</mi><mi>y</mi><mspace width="0.16em"/><mi>d</mi><mi>z</mi></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Scalar-potential integral L<sub>φ</sub>[φ; Ω] = ∫<sub>Ω</sub> ℒ<sub>φ</sub>(<b>r</b>) dV</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><mi>φ</mi><mo>;</mo><mi>Ω</mi><mo>]</mo>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub><msub><mi>ℒ</mi><mi>φ</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub>
+        <mrow><mo>[</mo>
+          <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+          <msup><mrow><mo>|</mo><mo>∇</mo><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup>
+          <mo>−</mo>
+          <msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.12em"/><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo
+        ><mo>]</mo></mrow>
+        <mi>d</mi><mi>V</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Remember the sign rule of mechanics and field theory (with calligraphic <math><mi>ℒ</mi></math> for 3D densities and plain <math><mrow><mi>L</mi><mo>=</mo><mo>∫</mo><mi>ℒ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> for volume integrals): both in classical mechanics (<math><mrow><msub><mi>L</mi><mtext>mech</mtext></msub><mo>=</mo><mi>T</mi><mo>−</mo><mi>V</mi></mrow></math>)
+    and in the space-integrated Schrödinger Lagrangian (<math><mrow><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><mo>∫</mo><mi>d</mi><mi>τ</mi><mspace width="0.1em"/><mo>(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo>)</mo><mo>(</mo><msup><mi>Ψ</mi><mo>*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mi>Ψ</mi><mo>)</mo><mo>−</mo><mi>T</mi><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>),
+    potential energy enters the Lagrangian with a <b>minus sign</b> (<math><mrow><msub><mi>L</mi><mtext>pot</mtext></msub><mo>=</mo><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>),
+    whereas Legendre transformation flips it to a <b>plus sign</b> in the Hamiltonian <math><mrow><mi>H</mi><mo>=</mo><mi>T</mi><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math>.
+    Why does <math><mrow><msub><mi>L</mi><mi>φ</mi></msub></mrow></math> equal <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> once <math><mi>φ</mi></math> is eliminated?</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Calculus warm-up: completing a parabola's square to eliminate a variable</h2>
+  <p>Before touching 3D integrals, do the exact same algebra on a single real number <math><mi>x</mi></math> with constant <math><mrow><mi>a</mi><mo>&gt;</mo><mn>0</mn></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Calculus warm-up — completing the square</span>
+    <math display="block">
+      <mrow>
+        <mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo>
+        <mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mi>b</mi><mi>x</mi>
+        <mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi>
+        <msup><mrow><mo>(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>)</mo></mrow><mn>2</mn></msup>
+        <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>b</mi><mspace width="0.12em"/><msub><mi>x</mi><mo>⋆</mo></msub>
+        <mo>,</mo><mspace width="1.2em"/>
+        <mtext>where </mtext><mi>a</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>=</mo><mi>b</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Check it by plugging in <math><mrow><mi>x</mi><mo>=</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi></mrow></math>:
+    expanding <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msup><mrow><mo>(</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>b</mi><mo>(</mo><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow></math>
+    gives <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msubsup><mi>x</mi><mo>⋆</mo><mn>2</mn></msubsup><mo>−</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>+</mo><mo>(</mo><mi>a</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>−</mo><mi>b</mi><mo>)</mo><mi>δ</mi><mi>x</mi><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>a</mi><msup><mrow><mo>(</mo><mi>δ</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow></math>.
+    Because <math><mrow><mi>a</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>=</mo><mi>b</mi></mrow></math>, the linear cross-term in <math><mrow><mi>δ</mi><mi>x</mi></mrow></math> cancels out,
+    and <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>−</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub></mrow></math>.
+    Setting the slope <math><mrow><mi>d</mi><mi>f</mi><mo>/</mo><mi>d</mi><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math> sets <math><mrow><mi>δ</mi><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math> and eliminates <math><mi>x</mi></math> completely, leaving <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mi>b</mi><msub><mi>x</mi><mo>⋆</mo></msub></mrow></math>.</p>
+
+  <div class="callout warm">
+    <b>Care with complex conjugates when modes are complex:</b>
+    <span>If a mode <math><mi>z</mi></math> and source <math><mi>b</mi></math> are complex (for instance, Fourier modes <math><mrow><mover><mi>φ</mi><mo>~</mo></mover><mo>(</mo><mi>𝐤</mi><mo>)</mo></mrow></math> or complex spherical harmonics <math><msub><mi>Y</mi><mrow><mi>ℓ</mi><mi>m</mi></mrow></msub></math>), never write <math><msup><mi>z</mi><mn>2</mn></msup></math>; keep conjugates explicit:
+    <math><mrow><mi>a</mi><msup><mi>z</mi><mo>*</mo></msup><mi>z</mi><mo>−</mo><msup><mi>b</mi><mo>*</mo></msup><mi>z</mi><mo>−</mo><msup><mi>z</mi><mo>*</mo></msup><mi>b</mi><mo>=</mo><mi>a</mi><mo>(</mo><msup><mi>z</mi><mo>*</mo></msup><mo>−</mo><msup><mi>b</mi><mo>*</mo></msup><mo>/</mo><mi>a</mi><mo>)</mo><mo>(</mo><mi>z</mi><mo>−</mo><mi>b</mi><mo>/</mo><mi>a</mi><mo>)</mo><mo>−</mo><mo>(</mo><msup><mi>b</mi><mo>*</mo></msup><mi>b</mi><mo>)</mo><mo>/</mo><mi>a</mi></mrow></math>.
+    By Leibniz's chain rule on <math><mrow><mi>z</mi><mo>=</mo><mi>u</mi><mo>+</mo><mi>i</mi><mi>v</mi></mrow></math>, varying both <math><mi>z</mi></math> and <math><msup><mi>z</mi><mo>*</mo></msup></math> immediately gives <math><mrow><mi>a</mi><mi>z</mi><mo>−</mo><mi>b</mi><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><mi>a</mi><msup><mi>z</mi><mo>*</mo></msup><mo>−</mo><msup><mi>b</mi><mo>*</mo></msup><mo>=</mo><mn>0</mn></mrow></math>.</span>
+  </div>
+</section>
+
+<section class="prose-sec">
+  <h2>3. Integration by parts and completing the square for <math><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></math></h2>
+  <p>Now apply Leibniz's product rule in 3D,
+    <math><mrow><mo>∇</mo><mo>⋅</mo><mo>(</mo><mi>f</mi><mspace width="0.1em"/><mo>∇</mo><mi>g</mi><mo>)</mo><mo>=</mo><mo>(</mo><mo>∇</mo><mi>f</mi><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>g</mi><mo>)</mo><mo>+</mo><mi>f</mi><mspace width="0.1em"/><msup><mo>∇</mo><mn>2</mn></msup><mi>g</mi></mrow></math>.
+    Let <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> be the Coulomb potential solving Poisson's equation across all space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Poisson's equation (plays the role of a x_⋆ = b)</span>
+    <math display="block">
+      <mrow>
+        <mo>−</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>=</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mspace width="1.2em"/><mo>⟺</mo><mspace width="1.2em"/>
+        <msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>=</mo><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <mfrac><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>)</mo></mrow><mrow><mo>|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>|</mo></mrow></mfrac>
+        <mi>d</mi><msup><mi>V</mi><mo>′</mo></msup>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Write any trial scalar potential as <math><mrow><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>+</mo><mi>δ</mi><mi>φ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>
+    and plug into <math><mrow><msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><mi>φ</mi><mo>;</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>]</mo></mrow></math>, expanding
+    <math><mrow><msup><mrow><mo>|</mo><mo>∇</mo><mo>(</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo>(</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>+</mo><msup><mrow><mo>|</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Step 1 — Expand around φ_⋆</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>φ</mi><mo>;</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>]</mo>
+        <mo>=</mo>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <mrow><mo>[</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>−</mo><msub><mi>ρ</mi><mi>c</mi></msub><msub><mi>φ</mi><mo>⋆</mo></msub><mo>]</mo></mrow><mi>d</mi><mi>V</mi>
+        <mo>+</mo>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <mrow><mo>[</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac><mo>(</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>−</mo><msub><mi>ρ</mi><mi>c</mi></msub><mspace width="0.1em"/><mi>δ</mi><mi>φ</mi><mo>]</mo></mrow><mi>d</mi><mi>V</mi>
+        <mo>+</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <msup><mrow><mo>|</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Integrate the middle cross-term by parts over a large ball <math><msub><mi>B</mi><mi>R</mi></msub></math> of radius <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math> using the 3D integration-by-parts model form <math><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>𝐮</mi><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>v</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><mi>v</mi><mo>(</mo><mi>𝐮</mi><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>v</mi><mo>(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> with <math><mrow><mi>𝐮</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>⟹</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo>⋆</mo></msub></mrow></math> and <math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mo>∇</mo><mo>(</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><mi>φ</mi></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Step 2 — Integration by parts cancels the linear δφ cross-term</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <mo>(</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo>)</mo><mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∮</mo><msub><mi>S</mi><mi>∞</mi></msub></msub>
+        <mi>δ</mi><mi>φ</mi><mspace width="0.12em"/><mo>(</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+        <mo>+</mo>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <mi>δ</mi><mi>φ</mi><mrow><mo>(</mo><mo>−</mo><mfrac><mn>1</mn><mrow><mn>4</mn><mi>π</mi></mrow></mfrac><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo></mrow><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <mo>+</mo><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><msub><mi>ρ</mi><mi>c</mi></msub><mspace width="0.1em"/><mi>δ</mi><mi>φ</mi><mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><mi>δ</mi><mi>φ</mi><mo>=</mo><mi>O</mi><mo>(</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo></mrow></math>,
+    <math><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo><mo>=</mo><mi>O</mi><mo>(</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>)</mo></mrow></math>, and sphere area is <math><mrow><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup></mrow></math>, the sphere integral at infinity behaves as <math><mrow><mi>O</mi><mo>(</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>)</mo><mo>→</mo><mn>0</mn></mrow></math>, while <math><mrow><mo>+</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> cancels <math><mrow><mo>−</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.
+    Now integrate <math><mrow><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts one more time over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>:
+    <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∫</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∫</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><mo>−</mo><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mi>d</mi><mi>V</mi><mo>=</mo><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><msub><mi>φ</mi><mo>⋆</mo></msub><mi>d</mi><mi>V</mi></mrow></math>.
+    Combining <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mo>−</mo><mn>1</mn><mo>=</mo><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo></mrow></math> gives the completed square:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Step 3 — Completed square &amp; emergence of −V_BO</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>L</mi><mi>φ</mi></msub><mo>[</mo><mi>φ</mi><mo>;</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo>]</mo>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <msup><mrow><mo>|</mo><mo>∇</mo><mo>(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi>
+        <mo>−</mo>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac>
+        <msub><mo>∬</mo><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>×</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></msub>
+        <mfrac><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></mrow><mrow><mo>|</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>|</mo></mrow></mfrac>
+        <mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mspace width="0.12em"/><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Setting the variation <math><mrow><mi>δ</mi><msub><mi>L</mi><mi>φ</mi></msub><mo>=</mo><mn>0</mn></mrow></math> forces <math><mrow><mo>∇</mo><mo>(</mo><mi>φ</mi><mo>−</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>)</mo><mo>=</mo><mn>𝟎</mn></mrow></math>, so <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mo>⋆</mo></msub></mrow></math> and the first integral vanishes identically. Plugging in <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo>(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math> and normal-ordering away the divergent bare self-energy of each point particle with itself (<math><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></math> and <math><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow></math>) leaves the exact <math><mi>N</mi></math>-electron Coulomb operator <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><mi>L</mi></math>—including full two-electron correlation, not merely mean-field Hartree—or <math><mrow><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in the Hamiltonian:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Potential energy V_BO written out explicitly</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>V</mi><mtext>BO</mtext></msub>
+        <mo>=</mo>
+        <mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><munder><mo>∑</mo><mi>A</mi></munder>
+        <mfrac><msub><mi>Z</mi><mi>A</mi></msub><mrow><mo>|</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>|</mo></mrow></mfrac>
+        <mo>+</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder>
+        <mfrac><mn>1</mn><mrow><mo>|</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐫</mi><mi>j</mi></msub><mo>|</mo></mrow></mfrac>
+        <mo>+</mo><munder><mo>∑</mo><mrow><mi>A</mi><mo>&lt;</mo><mi>B</mi></mrow></munder>
+        <mfrac><mrow><msub><mi>Z</mi><mi>A</mi></msub><msub><mi>Z</mi><mi>B</mi></msub></mrow><mrow><mo>|</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>−</mo><msub><mi>𝐑</mi><mi>B</mi></msub><mo>|</mo></mrow></mfrac>
+        <mo>=</mo><msub><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow></msub><mo>+</mo><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub><mo>+</mo><msub><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow></msub>
+      </mrow>
+    </math>
+  </div>
+</section>
+
+<section class="prose-sec">
+  <h2>4. Why QTAIM cares: stopping at an interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
+  <div class="callout bridge">
+    <b>Two exact atomic potential energies from one integration by parts:</b>
+    <span>Because <math><mrow><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub></mrow></math>, integrating <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math> by parts carries the boundary term <math><mrow><mo>−</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>8</mn><mi>π</mi><mo>)</mo><mo>∮</mo><msub><mi>φ</mi><mo>⋆</mo></msub><mo>(</mo><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. Over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, that sphere integral at infinity vanished. Inside a finite Bader atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, the boundary <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is the zero-flux interatomic surface right between bonded nuclei, where <math><mrow><msub><mi>φ</mi><mo>⋆</mo></msub><msub><mi>𝐄</mi><mo>⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>≠</mo><mn>0</mn></mrow></math> whenever the bond is polar! Partitioning <b>after</b> ridding <math><mi>φ</mi></math> globally gives Oviedo IQA (Blanco, Martín Pendás, and Francisco) <math><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></math>; partitioning <b>before</b> integrating across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives QTAIM IQA <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> (derived line by line in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 8 <span class="tag">[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span class="tag">[abstract]</span>.</li>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Questions and Answers</span>
+  <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
+</footer>
+</main>
+</body>
+</html>

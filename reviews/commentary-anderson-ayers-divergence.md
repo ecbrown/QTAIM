@@ -1,0 +1,21 @@
+# Independent Review: `commentary-anderson-ayers-divergence` ("The Anderson–Ayers ∇·Q ambiguity and four structural resolutions")
+
+- **Page:** `site/articles/commentary-anderson-ayers-divergence.html` (`slug: commentary-anderson-ayers-divergence`)
+- **Reviewed `rfwb` Specs:** `spec/novelty.md` (lines 102–126), `spec/chemical-lagrangian.md` §6, `spec/bohmian-madelung.md` §1.2, `spec/fock-functor.md` §3, `spec/signatures.md`
+- **Verdict:** **passed**
+
+## 1. Derivations & Literature Balance Re-derived Step by Step
+
+1. **Introduction ($\nabla\cdot\mathbf{Q}$ on $\mathbb{R}^3$ vs. $\partial\Omega_A$):**
+   - Verified step-by-step divergence integration ($\mathbf{u} = \mathbf{Q}, v = 1$) showing $\int_{\mathbb{R}^3}\nabla\cdot\mathbf{Q}\,dV = 0$ while $L_{\mathbf{Q}}(\Omega_A) = \oint_{\partial\Omega_A}[-\frac{1}{4}\nabla\rho + \mathbf{Q}]\cdot\mathbf{n}_A\,dS$, distinguishing the $\mathbf{Q} = c\,\nabla\rho$ subfamily (Cohen 1979; Bader 1990) from general $\mathbf{Q}$ (Anderson, Ayers & Rodríguez Hernández 2010; Anderson & Ayers 2018) and net vs. pointwise zero flux (Heidarzadeh & Shahbazian 2011; Shahbazian 2018). **Verdict: exact.**
+2. **Resolutions 1 & 2 (Physical Admissibility Filter & Least-Flux Principle $\mathcal{J}[S] = 0$):**
+   - Verified local bilinearity, $U(1)$ gauge invariance $\mathrm{Re}(\Psi^*\mathbf{D}\Psi) = \frac{1}{2}\nabla\rho$, Euclidean covariance, and Ehrenfest/Noether stress-tensor uniqueness up to $(\delta_{ik}\nabla^2 - \partial_i\partial_k)\rho$ (Nielsen & Martin 1985; Godfrey 1988; Rogers & Rappe 2002; Goli & Shahbazian 2013).
+   - Verified quadratic boundary-flux functional $\mathcal{J}[S] = \int_S (\nabla\rho\cdot\mathbf{n})^2\,dS \ge 0$ attaining $\mathcal{J}[S] = 0$ uniquely along unions of $\nabla\rho$ trajectories pinned at $(3,-1)$ bond critical points. **Verdict: exact.**
+3. **Resolutions 3 & 4 (Explicit Divergence Bridges $t_\alpha, u_\lambda$ & Fock Partial-Trace Invariance):**
+   - Verified $t_\alpha = G - \frac{\alpha}{4}\nabla\cdot(\nabla\rho)$ vs. $u_\lambda = \frac{1}{8\pi}|\mathbf{E}|^2 + \frac{\lambda}{4\pi}\nabla\cdot(\varphi\mathbf{E})$ ($\lambda = 1/2$ Oviedo IQA vs. $\lambda = 0$ QTAIM IQA).
+   - Verified invariance of $N(\Omega_A)$, $P_n(\Omega_A)$, $S_{pq}(\Omega_A)$, and $\hat{\rho}_{\Omega_A} = \mathrm{Tr}_{\Omega_A^c}\hat{\rho}$ (Cancès et al. 2004; Francisco, Martín Pendás & Blanco 2007; Martín Pendás & Francisco 2019) under $t \mapsto t + \nabla\cdot\mathbf{Q}$, plus candid note on sharp-boundary $\mathrm{Var}\,\hat{L}(\Omega_A)$ double-layer divergence. **Verdict: exact.**
+
+## 2. Tone, Citations, & Markup Audit
+
+- **Tone & Style:** Reserved, collegial, generous to colleagues (`0` exclamation marks, `0` first names in prose, plain `calculus`, downstairs `BO`).
+- **Markup Audit:** Strict `ElementTree` XML validation passed on all `<math>` and `<svg>` blocks (`0` errors).

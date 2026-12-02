@@ -1,0 +1,19 @@
+# Independent Review: `qa-zero-flux` ("Why does Bader's zero-flux condition define an open quantum atom?")
+
+- **Page:** `site/articles/qa-zero-flux.html` (`slug: qa-zero-flux`)
+- **Reviewed `rfwb` Commit:** `e9c8528` (`spec/chemical-lagrangian.md`, `spec/action-principle.md`, `spec/iqa-tutorial.md`)
+- **Verdict:** **passed**
+
+## 1. Derivations Re-derived Step by Step
+
+1. **Symmetric Real Action & Two-Variable Leibniz Chain Rule:**
+   - Verified point-by-point reality of $S[\Psi, \Psi^*]$ under $(\cdots)^*$ and verified $\frac{1}{2}(\partial_u + i\partial_v) = \partial_{\Psi^*}$ and $\frac{1}{2}(\partial_u - i\partial_v) = \partial_\Psi$ for $\Psi = u + i v$. **Verdict: exact.**
+2. **Literal $\delta_{\Psi^*} S(\Omega_A)$ Variation & $N$-Electron Normalization:**
+   - Verified time integration by parts ($+\frac{i}{2} + \frac{i}{2} = +i$) and spatial divergence theorem on $\mathbf{r}_1 \in \Omega_A$ ($k = 1$ boundary term $-\frac{N}{2}\oint_{\partial\Omega_A} dS \sum_{\sigma_1}\int dx_2\cdots dx_N\,(\delta\Psi^*)(\nabla_1\Psi\cdot\mathbf{n}_A)$, $k \ge 2$ vanishing at infinity).
+   - Verified real scale variation $\delta\Psi^* = (\varepsilon/2)\Psi^*, \delta\Psi = (\varepsilon/2)\Psi$: imaginary currents $\pm i\mathbf{j}$ cancel via $\Psi^*\nabla_1\Psi + \Psi\nabla_1\Psi^* = \nabla_1(\Psi^*\Psi)$, yielding $\delta_{\mathrm{scale}} L(\Omega_A) = -\frac{\varepsilon}{4}\oint_{\partial\Omega_A}(\nabla\rho\cdot\mathbf{n}_A)\,dS = \varepsilon(K(\Omega_A) - G(\Omega_A))$ under $\int\rho\,dV = N$ (cross-checked analytically on a $1s$ H ball $B_R$: both sides equal $+2 R^2 e^{-2R}$).
+   - Verified distinction between vanishing net flux ($\oint_{\partial\Omega_A}\nabla\rho\cdot\mathbf{n}_A\,dS = 0 \implies G = K$) and Bader's local topological condition ($\nabla\rho(\mathbf{r})\cdot\mathbf{n}_A = 0$ on every patch $dS$). **Verdict: exact.**
+
+## 2. Numbers, Citations, & Markup Audit
+
+- **Citations Checked Against `rfwb/spec/`:** Bader (1990) chs. 5 & 8 `[read]`; Bader, *Phys. Rev. B* **49**, 13348 (1994) `[abstract]`; Shahbazian, *Chem. Eur. J.* **24**, 5401 (2018) `[read]`.
+- **Findings & Resolution:** Placed explicit $N$ prefactor on Step 1 & Step 2 regional integrals (`-N/2` on surface) to match $\int\rho\,dV = N$; distinguished net vs. local zero-flux in the lede and closing paragraph; updated `Phys. Rev. B 49, 13348 (1994)` tag to `[abstract]`; upgraded MathML bold vectors to Unicode Mathematical Bold (`101` `<math>` blocks strict XML valid).

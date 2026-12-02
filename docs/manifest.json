@@ -1,8 +1,18 @@
 {
- "site": "https://ecbrown.github.io/QTAIM/",
- "rfwb": "dbbfec8",
- "qtaim": "d6ceb04-dirty",
+ "site": "https://ericcbrown.com/QTAIM/",
+ "rfwb": "aa4080d-dirty",
+ "qtaim": "f0578ce-dirty",
  "preview": false,
+ "sections": [
+  "introduction",
+  "iqa",
+  "climb",
+  "commentary",
+  "essays",
+  "questions",
+  "background",
+  "library"
+ ],
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
   "rfwb-views.js": "534d9484a4537af6301cd21af9e96b3f80fd6c3d60a287f2eba8533b652423fd",
@@ -10,78 +20,226 @@
  },
  "pages": [
   {
-   "slug": "h2p-nonbo",
-   "title": "Quantum nuclei, without Born–Oppenheimer",
-   "source": "tools/research/web/h2p-nonbo.html",
-   "files": {
-    "scene-nonbo.json": {
-     "from": "build/papers/nonbo-h2p-2026-12-01/scene-nonbo.json",
-     "sha256": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31",
-     "bytes": 3418900,
-     "agreement": "passed (agreement-nonbo.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-nonbo/scene-nonbo.json"
-    }
-   },
+   "slug": "bo-spine",
+   "section": "introduction",
+   "origin": "qtaim",
+   "title": "Bader's atoms from Schwinger's action principle",
+   "source": "site/articles/bo-spine.html",
+   "files": {},
    "review": {
     "status": "passed",
-    "record": "reviews/h2p-nonbo.md"
+    "record": "reviews/bo-spine.md"
    },
    "problems": []
   },
   {
-   "slug": "h2p-driven",
-   "title": "Driving the excitation in time, and flux through a moving surface",
-   "source": "tools/research/web/h2p-driven.html",
-   "files": {
-    "scene-driven.json": {
-     "from": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json",
-     "sha256": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c",
-     "bytes": 6074397,
-     "agreement": "passed (agreement-driven.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-driven/scene-driven.json"
-    }
-   },
+   "slug": "lchem",
+   "section": "introduction",
+   "origin": "qtaim",
+   "title": "From ℒ_BO to ℒ_chem: organizing what gets added step by step",
+   "source": "site/articles/lchem.html",
+   "files": {},
    "review": {
     "status": "passed",
-    "record": "reviews/h2p-driven.md"
+    "record": "reviews/lchem.md"
    },
    "problems": []
   },
   {
-   "slug": "h2p-sta",
-   "title": "The Dirac electron in spacetime algebra",
-   "source": "tools/research/web/h2p-sta.html",
-   "files": {
-    "scene-sta.json": {
-     "from": "build/papers/sta-h2p-2026-11-30/scene-sta.json",
-     "sha256": "8743ffd9f052c64c274a7dadee1f9b6638c5321bcf158ee21c5ee28dc7b9f729",
-     "bytes": 11095814,
-     "agreement": "passed (agreement-sta.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-sta/scene-sta.json"
-    }
-   },
+   "slug": "iqa-model",
+   "section": "iqa",
+   "origin": "qtaim",
+   "title": "The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA",
+   "source": "site/articles/iqa-model.html",
+   "files": {},
    "review": {
     "status": "passed",
-    "record": "reviews/h2p-sta.md"
+    "record": "reviews/iqa-model.md"
    },
    "problems": []
   },
   {
-   "slug": "h4-explode",
-   "title": "Real H₄³⁺ exploding",
-   "source": "tools/research/web/h4-explode.html",
+   "slug": "h2p-bo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals",
+   "source": "tools/research/web/h2p-bo.html",
    "files": {
-    "scene-tetra.json": {
-     "from": "build/papers/h4-3plus-2026-11-30/scene-tetra.json",
-     "sha256": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20",
-     "bytes": 2897826,
-     "agreement": "passed (agreement-tetra.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h4-explode/scene-tetra.json"
+    "scene-h2p-bo.json": {
+     "from": "build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json",
+     "sha256": "495636547328511ca8c7e2300d749ef6428c8ef151836ceb96e809777e915adc",
+     "bytes": 1831212,
+     "agreement": "passed (agreement-h2p-bo.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-bo/scene-h2p-bo.json"
     }
    },
    "review": {
     "status": "passed",
-    "record": "reviews/h4-explode.md"
+    "record": "reviews/h2p-bo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "hehp-bo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
+   "source": "tools/research/web/hehp-bo.html",
+   "files": {
+    "scene-hehp-bo.json": {
+     "from": "build/papers/hehp-bo-eto-2026-12-01/scene-hehp-bo.json",
+     "sha256": "4176d2bccc4441a3c86ab9057d7021b7b5c18a359c1fe8dc26574d1a9588509f",
+     "bytes": 1526873,
+     "agreement": "passed (agreement-hehp-bo.json)",
+     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/hehp-bo/scene-hehp-bo.json"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/hehp-bo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-where-is-potential",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Where do Coulomb attraction and repulsion live inside ℒ_chem?",
+   "source": "site/articles/qa-where-is-potential.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-where-is-potential.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-zero-flux",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Why does Bader's zero-flux condition define an open quantum atom?",
+   "source": "site/articles/qa-zero-flux.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-zero-flux.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-virial",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "When does Bader's virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?",
+   "source": "site/articles/qa-virial.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-virial.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-rhf-dissociation",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Why does stretching a covalent bond require the correlated pair cumulant ρ_xc?",
+   "source": "site/articles/qa-rhf-dissociation.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-rhf-dissociation.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-rdm-cumulant",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Units, reduced density matrices (ρ, ρ₂, ρ_xc), and cumulant modes",
+   "source": "site/articles/bg-rdm-cumulant.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-rdm-cumulant.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-critical-points",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Critical points (3, σ), Poincaré–Hopf, and Bader's molecular graph",
+   "source": "site/articles/bg-critical-points.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-critical-points.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-punctured-greens",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Green's theorem on a punctured atomic basin (Ω_A \\ B_ε)",
+   "source": "site/articles/bg-punctured-greens.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-punctured-greens.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "commentary-cioslowski-dirac",
+   "section": "commentary",
+   "origin": "qtaim",
+   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
+   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-cioslowski-dirac.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "commentary-anderson-ayers-divergence",
+   "section": "commentary",
+   "origin": "qtaim",
+   "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
+   "source": "site/articles/commentary-anderson-ayers-divergence.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-anderson-ayers-divergence.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "essay-simplest-first",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Why start with the simplest molecules before heavy chemistry?",
+   "source": "site/articles/essay-simplest-first.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-simplest-first.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "essay-outside-lchem",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "What lies outside the chemical Lagrangian — and the path back",
+   "source": "site/articles/essay-outside-lchem.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-outside-lchem.md"
    },
    "problems": []
   }

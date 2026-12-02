@@ -1,0 +1,23 @@
+# Independent Review: `lchem` ("From ℒ_BO to ℒ_chem: organizing what gets added step by step")
+
+- **Page:** `site/articles/lchem.html` (`slug: lchem`)
+- **Reviewed `rfwb` Commit:** `d8ea5ba` (`spec/chemical-lagrangian.md`, `spec/action-principle.md`)
+- **Verdict:** **passed**
+
+## 1. Derivations & Sorting Re-derived Step by Step
+
+1. **Header, Callout, & Chapter 1 ($ℒ_{\mathrm{BO}}$ vs. $L_{\mathrm{BO}} = \int ℒ_{\mathrm{BO}}\,dV$):**
+   - Verified strict dimensional and notational organization: calligraphic $ℒ(\mathbf{r}, t)$ (`Ha · bohr⁻³`) for 3D spatial Lagrangian densities ($ℒ_{\mathrm{BO}}$, $ℒ_{\mathrm{chem}}$, $ℒ_\varphi$) vs. plain italic $L = \int ℒ\,dV$ (`Ha`) for volume-integrated Lagrangians ($L_{\mathrm{BO}}$, $L(\Omega_A) = \int_{\Omega_A} ℒ_{\mathrm{BO}}\,dV$, $L_\varphi[\varphi;\Omega]$), using clean matching subscripts (`BO`, `chem`, `φ`, `mech`).
+   - Verified physical naming: Born–Oppenheimer $ℒ_{\mathrm{BO}}$ defines **Schrödinger–Coulomb QTAIM**, while $ℒ_{\mathrm{chem}}$ defines **Dirac–Maxwell QTAIM** (relativistic quantum mechanics of spinor electrons + Maxwell electromagnetism + finite-mass, finite-size quantum nuclei at chemical energies, per Dirac 1929).
+   - Verified underbracketed $ℒ_{\mathrm{BO}}(\mathbf{r}, t)$, its $\varphi$-eliminated volume integral $L_{\mathrm{BO}}$, and on-shell $ℒ_{\mathrm{BO}}(\mathbf{r}) = -(1/4)\nabla^2\rho(\mathbf{r})$. **Verdict: exact.**
+2. **Chapter 2 (Complete $\mathscr{L}_{\mathrm{chem}}(\mathbf{r}, t)$ Ledger):**
+   - Verified Hartree atomic units ($\hbar = m_e = e = 4\pi\varepsilon_0 = 1$, $c = 1/\alpha \approx 137.036$), Gaussian Faraday Lagrangian $(\mathbf{E}^2 - \mathbf{B}^2)/(8\pi)$ in Coulomb gauge $\nabla\cdot\mathbf{A} = 0$ with $\mathbf{E} = -\nabla\varphi - (1/c)\partial_t\mathbf{A}$ and $\mathbf{B} = \nabla\times\mathbf{A}$, electron charge $-1$ couplings $i\partial_t + \varphi$ and $-i\nabla + \mathbf{A}/c$, rest-energy subtraction $(\beta - 1)c^2$, positive-energy projection $\Lambda_+\psi = \psi$, and smeared finite-nucleus potentials $(\bar{\varphi}_s, \bar{\mathbf{A}}_s)$ with nuclear charge $+Z_s$ and mass $M_s$. **Verdict: exact.**
+3. **Chapters 3 & 4 (Three Stepwise Tracks & 2D Matter-vs-E&M Regime Grid):**
+   - Verified Track A (local $\varphi$ for IQA; static $\mathbf{F}$ charge-transfer + polarization split; static $\mathbf{B}$ / Aharonov–Bohm $\boldsymbol{\pi} = -i\nabla + \mathbf{A}/c$ preserving gauge-invariant $\nabla\rho\cdot\mathbf{n}_A = 0$ and $G[\mathbf{A}] = K[\mathbf{A}]$; time-dependent Reynolds continuity $\dot{N}_A = -\oint_{\partial\Omega_A(t)}(\mathbf{j} - \rho\mathbf{u}_S)\cdot\mathbf{n}_A\,dS$).
+   - Verified Track B (adiabatic ro-vibrational averaging on $\mathrm{H_2^+}/\mathrm{HD^+}/\mathrm{D_2^+}$; full non-BO $1/(2M_s)$ yielding Goli–Shahbazian $\nabla\Gamma\cdot\mathbf{n}_A = 0$ with $\Gamma = \sum_s (m_e/M_s)\rho_s$; finite nuclear $n_s, \boldsymbol{\mu}_s, \mathbf{Q}_s$).
+   - Verified Track C (order-$c^{-2}$ Breit–Pauli and `ZORA`/`X2C` two-component reductions with picture-change $U^\dagger\hat{\Theta}_{\Omega_A}U$, Anderson & Ayers 2011; 4-component Dirac–Maxwell QTAIM across $Z = 1\ldots 92$, noting vanishing on-shell first-order symmetric Dirac Lagrangian density per Cioslowski & Karwowski 2001 and active spacetime-algebra / modified-Dirac derivations) and the 4×3 SVG regime grid. **Verdict: exact.**
+
+## 2. Citations & Markup Audit
+
+- **Citations Checked:** Dirac (1929) `[record]`; Schwinger (1951) `[record]`; Bader (1990, 1994) `[read]`/`[abstract]`; in het Panhuis, Popelier, Munn & Ángyán (2001) `[read]`; Goli & Shahbazian (2011) `[secondhand]`; Shahbazian (2018) `[read]`; Cioslowski & Karwowski (2001) `[secondhand]`; Anderson & Ayers (2011) `[abstract]`; Hestenes (1967) `[record]`; Dyall & Fægri (2007) `[record]`.
+- **Markup & Style Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` scientist first names in prose; plain `calculus` and friendly wording throughout.

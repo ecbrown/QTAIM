@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>The Anderson–Ayers ∇·Q Ambiguity and Four Structural Resolutions · QTAIM</title>
+<meta name="description" content="Collegial examination of Anderson and Ayers's divergence family ∇·Q in regional action principles and local kinetic energy densities, alongside four structural resolutions in ℒ_chem.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../commentary/" aria-current="page">Commentary</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../commentary/">← Commentary</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Commentary · Variational Foundations of ℒ<sub>chem</sub></div>
+  <h1>The Anderson–Ayers <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> ambiguity and four structural resolutions</h1>
+  <p class="lede">In whole-space field theory, adding a spatial divergence <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>
+    to a Lagrangian density leaves the bulk equations of motion unchanged because the integral of <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math>
+    over all <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> vanishes at infinity. Over a finite open subsystem <math><msub><mi>Ω</mi><mi>A</mi></msub></math>,
+    however, that same divergence deposits a boundary flux <math><mrow><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>𝐐</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>.
+    Building on Cohen's (1979) phase-space classification of local kinetic energies, Anderson, Ayers, and Rodríguez Hernández (2010),
+    Shahbazian (2018), and Anderson and Ayers (2018) showed clearly that <math><mrow><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>
+    eliminates only the <math><mrow><mi>𝐐</mi><mo>=</mo><mi>c</mi><mspace width="0.1em"/><mo>∇</mo><mi>ρ</mi></mrow></math> (<math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>) subfamily—and that if unrestricted
+    divergences <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> are admitted, a Lagrangian can be engineered to vanish on almost any trial surface.
+    Here we examine their observation with the care it deserves and set out four structural principles that govern
+    <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this commentary">
+  <b>Overview of this commentary</b>
+  <ol>
+    <li><a href="#intro">Introduction: Why ∇·Q drops out on ℝ³ yet survives on ∂Ω<sub>A</sub></a></li>
+    <li><a href="#sec1">Resolution 1: Physical admissibility filter (gauge covariance, universality, and Ehrenfest/Noether balance)</a></li>
+    <li><a href="#sec2">Resolution 2: Osmotic Madelung connection and Pontryagin least-flux selection of local ∇ρ · n<sub>A</sub> = 0</a></li>
+    <li><a href="#sec3">Resolution 3: Explicit divergence-family bookkeeping and exact Green/Stokes bridge theorems</a></li>
+    <li><a href="#sec4">Resolution 4: Fock-space and partial-trace observables immune to kinetic ∇·Q choices</a></li>
+    <li><a href="#conc">Conclusion: What Schwinger's principle settles and what explicit conventions complete</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="intro">
+  <h2>Introduction: Why <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> drops out on <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> yet survives on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
+  <p>Apply the three-dimensional integration-by-parts model form <math><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>𝐮</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>v</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><mi>v</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>v</mi><mo stretchy="false">(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> step by step with <math><mrow><mi>𝐮</mi><mo>=</mo><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> and constant <math><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow></math> (<math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mn>𝟎</mn></mrow></math>), shifting <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo>↦</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> and local kinetic density <math><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>↦</mo><msub><mi>t</mi><mi>𝐐</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">The divergence shift ∇·<b>Q</b>: silent on ℝ³, active across ∂Ω<sub>A</sub></span>
+    <math display="block">
+      <mrow>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub>
+        <munder>
+          <munder><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>decays at ∞ ⇒ 0 on whole molecule</mtext>
+        </munder>
+        <mo>=</mo><mn>0</mn>
+        <mo>,</mo><mspace width="1.1em"/>
+        <msub><mi>L</mi><mi>𝐐</mi></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><mrow><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>standard Schrödinger term</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><mrow><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>added vector field</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Two distinct questions sit inside this equation, as Anderson, Ayers, Rodríguez Hernández, and Shahbazian rightly emphasized:</p>
+  <ol class="math-steps">
+    <li><b>Which vector fields <math><mi>𝐐</mi></math> are physically admissible?</b> When <math><mrow><mi>𝐐</mi><mo>=</mo><mi>c</mi><mspace width="0.1em"/><mo>∇</mo><mi>ρ</mi></mrow></math> (generating the <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> kinetic family joining <math><mrow><mi>G</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, and Wigner phase-space kinetic densities; Cohen 1979; Bader 1990, ch. 5), Bader's zero-flux condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> eliminates the entire family at once. For more general <math><mrow><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> not parallel to <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> (Anderson, Ayers, and Rodríguez Hernández 2010; Anderson and Ayers 2018), <math><mrow><mi>𝐐</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> need not vanish on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>.</li>
+    <li><b>Even at <math><mrow><mi>𝐐</mi><mo>=</mo><mn>𝟎</mn></mrow></math>, net vs. pointwise zero flux:</b> uniform amplitude variation gives the <i>net</i> surface condition <math><mrow><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> (satisfied also by non-Bader "quantum divided basins" with cancelling inward and outward flux patches; Heidarzadeh and Shahbazian 2011; Shahbazian 2018), whereas Bader's proper open system imposes <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> at every surface point (adding <math><mrow><mo>∇</mo><mo>⋅</mo><mo>∇</mo><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover></mrow></math> in Bader 1994; Cassam-Chenaï and Jayatilaka 2001).</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Physical admissibility filter: gauge covariance, universality, and Ehrenfest/Noether balance</h2>
+  <p>Why cannot <math><mi>𝐐</mi></math> in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> be chosen as an arbitrary state-tailored vector field designed to manufacture a pre-selected surface? Because <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> is fixed <i>once</i> for all molecules, geometries, and external electromagnetic fields before any state <math><mi>Ψ</mi></math> is solved, and must obey five structural symmetries simultaneously:</p>
+
+  <ol class="math-steps">
+    <li><b>State-independent local bilinearity &amp; derivative order:</b> in a local second-order theory, the Lagrangian density is a universal Hermitian bilinear form in <math><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></math>, <math><mi>Ψ</mi></math>, and their first covariant derivatives <math><mrow><mi>𝐃</mi><mi>Ψ</mi><mo>=</mo><mo stretchy="false">(</mo><mo>∇</mo><mo>+</mo><mi>i</mi><mi>𝐀</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mi>Ψ</mi></mrow></math>—ruling out ad-hoc coordinate masks or state-dependent denominators tailored to a chosen surface.</li>
+    <li><b>Electromagnetic <math><mrow><mi>U</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> gauge invariance:</b> under <math><mrow><mi>Ψ</mi><mo>↦</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mi>χ</mi><mo>/</mo><mi>c</mi></mrow></msup><mi>Ψ</mi></mrow></math> and <math><mrow><mi>𝐀</mi><mo>↦</mo><mi>𝐀</mi><mo>+</mo><mo>∇</mo><mi>χ</mi></mrow></math>, <math><mi>𝐐</mi></math> must be strictly gauge-invariant. The unique real gauge-invariant vector linear in first covariant derivatives of <math><mrow><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>,</mo><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></math> that is time-reversal even is <math><mrow><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>𝐃</mi><mi>Ψ</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∇</mo><mi>ρ</mi></mrow></math>, while the imaginary time-reversal-odd counterpart is the conserved probability current <math><mi>𝐣</mi></math>.</li>
+    <li><b>Euclidean covariance &amp; additive separability:</b> <math><mi>𝐐</mi></math> must transform as a polar vector under rigid translations and rotations without reference to external origin points, and must sum additively over non-interacting separated subsystems.</li>
+    <li><b>Noether &amp; Ehrenfest stress-tensor compatibility:</b> spatial translation invariance generates the momentum balance law <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><msub><mi>j</mi><mi>i</mi></msub><mo>+</mo><msub><mo>∑</mo><mi>k</mi></msub><msub><mo>∂</mo><mi>k</mi></msub><msub><mi>Γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>=</mo><mo>−</mo><mi>ρ</mi><msub><mo>∂</mo><mi>i</mi></msub><mi>V</mi></mrow></math>, where the quantum stress tensor <math><msub><mi>Γ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></math> (Bader 1980; Nielsen and Martin 1985; Godfrey 1988; Rogers and Rappe 2002) is itself unique under locality, symmetry, and gauge invariance up to a single scalar parameter multiplying <math><mrow><mo stretchy="false">(</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msup><mo>∇</mo><mn>2</mn></msup><mo>−</mo><msub><mo>∂</mo><mi>i</mi></msub><msub><mo>∂</mo><mi>k</mi></msub><mo stretchy="false">)</mo><mi>ρ</mi></mrow></math>—whose trace is again the <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> family (promoting smoothly to <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>Γ</mi></mrow></math> when nuclear kinetic terms <math><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>s</mi></msub><mo stretchy="false">)</mo></mrow></math> are active; Goli and Shahbazian 2013).</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Osmotic Madelung connection and Pontryagin least-flux selection of local <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math></h2>
+  <p>Once physical symmetry narrows the kinetic boundary vector to the <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> direction, why require <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> <i>locally</i> at each point of <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> rather than settling for a net cancellation <math><mrow><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math>? Two clean geometric statements make the step from net to local completely transparent without pretending it came from uniform rescaling alone:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Least-flux boundary functional 𝒥[S] ≥ 0 pinned at the (3, −1) bond critical point</span>
+    <math display="block">
+      <mrow>
+        <mi>𝒥</mi><mrow><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>S</mi></msub>
+        <munder>
+          <munder><msup><mrow><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>nonnegative pointwise squared flux</mtext>
+        </munder>
+        <mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+        <mo>≥</mo><mn>0</mn>
+        <mo>,</mo><mspace width="1.1em"/>
+        <munder>
+          <munder><mrow><mi>𝒥</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>global minimum</mtext>
+        </munder>
+        <mspace width="0.6em"/><mo>⟺</mo><mspace width="0.6em"/>
+        <mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn><mtext> everywhere on </mtext><mi>S</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 215" role="img" aria-label="Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and Bader's unique J[S] = 0 zero-flux stable manifold through the bond saddle">
+      <rect x="8" y="8" width="214" height="199" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <rect x="233" y="8" width="214" height="199" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <rect x="458" y="8" width="214" height="199" rx="8" fill="var(--inset)" stroke="var(--cm)" stroke-width="2"/>
+      <!-- Panel 1 -->
+      <text x="115" y="30" text-anchor="middle" fill="var(--muted)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Ad-hoc Q(r) surface</text>
+      <circle cx="58" cy="112" r="5" fill="var(--cm)"/><circle cx="172" cy="112" r="5" fill="var(--cm)"/>
+      <path d="M 132 45 C 95 90, 152 140, 108 178" fill="none" stroke="var(--charge)" stroke-width="2.2" stroke-dasharray="4 3"/>
+      <text x="115" y="196" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="10.8">breaks universality / gauge</text>
+      <!-- Panel 2 -->
+      <text x="340" y="30" text-anchor="middle" fill="var(--target)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Net zero flux (∮ ∇ρ·n dS = 0)</text>
+      <circle cx="283" cy="112" r="5" fill="var(--cm)"/><circle cx="397" cy="112" r="5" fill="var(--cm)"/>
+      <path d="M 340 44 C 362 82, 318 142, 340 180" fill="none" stroke="var(--target)" stroke-width="2.2"/>
+      <text x="364" y="80" fill="var(--target)" font-family="Inter, sans-serif" font-size="11" font-weight="600">+flux</text>
+      <text x="303" y="150" fill="var(--target)" font-family="Inter, sans-serif" font-size="11" font-weight="600">−flux</text>
+      <text x="340" y="196" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="10.8">𝒥[S] &gt; 0 (non-unique)</text>
+      <!-- Panel 3 -->
+      <text x="565" y="30" text-anchor="middle" fill="var(--cm)" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="600">Pointwise ∇ρ·n = 0 (𝒥[S] = 0)</text>
+      <circle cx="508" cy="112" r="5" fill="var(--cm)"/><circle cx="622" cy="112" r="5" fill="var(--cm)"/>
+      <line x1="508" y1="112" x2="622" y2="112" stroke="var(--fg)" stroke-width="1.6"/>
+      <path d="M 565 44 L 565 180" fill="none" stroke="var(--atom)" stroke-width="2.8"/>
+      <circle cx="565" cy="112" r="4.5" fill="var(--target)" stroke="var(--surface)" stroke-width="1.2"/>
+      <text x="565" y="196" text-anchor="middle" fill="var(--cm)" font-family="Inter, sans-serif" font-size="10.8" font-weight="600">unique 2D stable manifold</text>
+    </svg>
+    <figcaption><b>Separating the three levels cleanly:</b> universality and gauge covariance rule out state-tailored <math><mrow><mi>𝐐</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> (left); net <math><mrow><mo>∮</mo><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> still admits infinitely many wavy surfaces with cancelling flux lobes (center, Shahbazian 2018); minimizing <math><mrow><mi>𝒥</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>=</mo><msub><mo>∫</mo><mi>S</mi></msub><msup><mrow><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>S</mi></mrow></math> pinned at the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> saddle selects the unique 2D stable manifold <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> (right).</figcaption>
+  </figure>
+
+  <p>Posed as an optimal-control problem in Pontryagin's framework with the meridian curve's slope as control, <math><mrow><mi>𝒥</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo></mrow></math> attains <math><mn>0</mn></math> solely along unions of <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> trajectories, and pinning at the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond saddle fixes the interatomic surface uniquely as the saddle's 2D stable manifold (where the osmotic velocity <math><mrow><msub><mi>𝐮</mi><mtext>osm</mtext></msub><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∇</mo><mo>ln</mo><mi>ρ</mi></mrow></math> has zero normal component across every patch <math><mrow><mi>d</mi><mi>S</mi></mrow></math>). Stating <math><mrow><mi>𝒥</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow></math> explicitly honors Shahbazian's distinction between net and local conditions while explaining why the gradient partition is canonical rather than arbitrary.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Explicit divergence-family bookkeeping and exact Green/Stokes bridge theorems</h2>
+  <p>Whenever two physically meaningful local densities <i>do</i> differ by a non-vanishing divergence across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>, the right response is not to hide one of them—it is to display the parameter family openly, prove the exact surface-flux bridge between its members, and check which member generalizes across <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>. We already saw this exact pattern in <a href="../iqa-model/">The Interacting Quantum Atoms model</a>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Kinetic α-family (eliminated on ∂Ω<sub>A</sub>) vs. electrostatic λ-family (bridged by ΔV<sub>surf</sub>)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>t</mi><mi>α</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mi>G</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+        <mo>−</mo>
+        <munder>
+          <munder><mrow><mfrac><mi>α</mi><mn>4</mn></mfrac><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>vanishes on ∇ρ · n_A = 0 for all α</mtext>
+        </munder>
+        <mo>,</mo><mspace width="1.1em"/>
+        <msub><mi>u</mi><mi>λ</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup>
+        <mo>+</mo>
+        <munder>
+          <munder><mrow><mfrac><mi>λ</mi><mrow><mn>4</mn><mi>π</mi></mrow></mfrac><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mi>φ</mi><mi>𝐄</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>λ = 1/2 Oviedo IQA vs. λ = 0 QTAIM IQA</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Notice the contrast: <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> collapses every <math><mi>α</mi></math> in <math><msub><mi>t</mi><mi>α</mi></msub></math> to the single kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>. By contrast, in a heteronuclear bond such as <a href="../hehp-bo/"><math><msup><mtext>HeH</mtext><mo lspace="0" rspace="0">+</mo></msup></math></a>, <math><mrow><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>≠</mo><mn>0</mn></mrow></math>, so <math><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> (Oviedo IQA's symmetric pairwise Coulomb split) and <math><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow></math> (QTAIM IQA's local Maxwell field energy) differ by the exact surface integral <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>—and <math><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow></math> is singled out physically as soon as external fields and propagating radiation enter <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Fock-space and partial-trace observables immune to kinetic <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> choices</h2>
+  <p>A final structural fact clarifies how much of open-subsystem quantum chemistry is untouched by local kinetic-density ambiguities altogether. Once a real-space partition <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>=</mo><msub><mo>⋃</mo><mi>A</mi></msub><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> is specified through its bounded domain indicator <math><msub><mover><mi>Θ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math>, the one-electron Hilbert space splits orthogonally as <math><mrow><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>=</mo><msub><mo>⨁</mo><mi>A</mi></msub><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, inducing the exact graded Fock factorization <math><mrow><mi>ℱ</mi><mo stretchy="false">(</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>≅</mo><msub><mover accent="true"><mo>⨂</mo><mo>^</mo></mover><mi>A</mi></msub><mi>ℱ</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>. Every observable built directly from <math><msub><mover><mi>Θ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> and the electromagnetic field is <b>strictly invariant</b> under <math><mrow><mi>t</mi><mo>↦</mo><mi>t</mi><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math>:</p>
+
+  <ol class="math-steps">
+    <li><b>Populations, moments, and electron-number distributions <math><mrow><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>:</b> the generating function <math><mrow><mo stretchy="false">⟨</mo><msup><mi>z</mi><msub><mover><mi>N</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></msup><mo stretchy="false">⟩</mo></mrow></math>, mean population <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, localization/delocalization indices <math><mrow><mi>λ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo><mo>,</mo><mi>δ</mi><mo stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false">)</mo></mrow></math>, and full sector probabilities <math><mrow><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (Cancès, Keriven, Lodier, and Savin 2004; Francisco, Martín Pendás, and Blanco 2007) depend solely on domain overlap matrices <math><mrow><msub><mi>S</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msubsup><mi>ϕ</mi><mi>p</mi><mo lspace="0" rspace="0">*</mo></msubsup><msub><mi>ϕ</mi><mi>q</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.</li>
+    <li><b>Reduced atomic density operator <math><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> &amp; entanglement entropy:</b> tracing out <math><msubsup><mi>Ω</mi><mi>A</mi><mi>c</mi></msubsup></math> yields each atom's exact open-system mixed state <math><mrow><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo>=</mo><msub><mtext>Tr</mtext><msubsup><mi>Ω</mi><mi>A</mi><mi>c</mi></msubsup></msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover></mrow></math>, its von Neumann entanglement entropy, and Ponec's domain natural orbitals (Martín Pendás and Francisco 2019), with zero dependence on <math><mi>𝐐</mi></math>. (By contrast, higher-moment kinetic fluctuations such as <math><mrow><mtext>Var</mtext><mspace width="0.12em"/><mover><mi>L</mi><mo lspace="0" rspace="0">^</mo></mover><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> involve the singular surface double layer <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub></mrow></math> and diverge as the basis approaches completeness unless the boundary indicator is smoothed.)</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="conc">
+  <h2>Conclusion: What Schwinger's principle settles and what explicit conventions complete</h2>
+  <p>Anderson, Ayers, Rodríguez Hernández, Shahbazian, and Cohen sharpened quantum chemical topology by separating mathematical theorems from unspoken assumptions. When <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> is constrained by universality, locality, electromagnetic gauge invariance, and Ehrenfest/Noether stress balance, arbitrary state-engineered divergences fall away and leave the physical <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> (or non-BO <math><mrow><mo>∇</mo><mi>Γ</mi></mrow></math>) direction; minimizing squared boundary flux <math><mrow><mi>𝒥</mi><mo stretchy="false">[</mo><mi>S</mi><mo stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow></math> selects Bader's pointwise zero-flux surface cleanly over wavy net-zero alternatives; genuine divergence families like <math><msub><mi>u</mi><mi>λ</mi></msub></math> in IQA are connected by exact surface-flux bridges; and the atom's Fock reduced state <math><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> stands completely independent of kinetic <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> choices.</p>
+
+  <div class="callout bridge">
+    <b>Related reading:</b>
+    <span>Compare the relativistic counterpart of this discussion in <a href="../commentary-cioslowski-dirac/"><b>The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions →</b></a>, and see the electrostatic <math><msub><mi>u</mi><mi>λ</mi></msub></math> bridge at work in <a href="../iqa-model/"><b>The Interacting Quantum Atoms model →</b></a>.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>L. Cohen, <i>J. Chem. Phys.</i> <b>70</b>, 788 (1979) <span class="tag">[record]</span>; <i>J. Chem. Phys.</i> <b>80</b>, 4277 (1984) <span class="tag">[record]</span>; J. S. M. Anderson, P. W. Ayers, and J. I. Rodríguez Hernández, <i>J. Phys. Chem. A</i> <b>114</b>, 8884 (2010) <span class="tag">[abstract]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Comput. Chem.</i> <b>39</b>, 1051 (2018) <span class="tag">[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>J. Chem. Phys.</i> <b>73</b>, 2871 (1980) <span class="tag">[record]</span>; <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 5 &amp; 8 <span class="tag">[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span class="tag">[abstract]</span>; P. Cassam-Chenaï and D. Jayatilaka, <i>Theor. Chem. Acc.</i> <b>105</b>, 213 (2001) <span class="tag">[record]</span>; R. F. W. Bader, <i>Theor. Chem. Acc.</i> <b>105</b>, 276 (2001) <span class="tag">[record]</span>.</li>
+    <li>P. Nasertayoob and Sh. Shahbazian, <i>Int. J. Quantum Chem.</i> <b>108</b>, 1477 (2008) <span class="tag">[record]</span>; <i>Int. J. Quantum Chem.</i> <b>110</b>, 1188 (2010) <span class="tag">[record]</span>; F. Heidarzadeh and Sh. Shahbazian, <i>Int. J. Quantum Chem.</i> <b>111</b>, 2788 (2011) <span class="tag">[abstract]</span>; M. Goli and Sh. Shahbazian, <i>Theor. Chem. Acc.</i> <b>132</b>, 1365 (2013) <span class="tag">[record]</span>; Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span class="tag">[read]</span>; <i>Int. J. Quantum Chem.</i> <b>118</b>, e25637 (2018) <span class="tag">[abstract]</span>.</li>
+    <li>O. H. Nielsen and R. M. Martin, <i>Phys. Rev. B</i> <b>32</b>, 3780 (1985) <span class="tag">[record]</span>; M. J. Godfrey, <i>Phys. Rev. B</i> <b>37</b>, 10176 (1988) <span class="tag">[record]</span>; C. L. Rogers and A. M. Rappe, <i>Phys. Rev. B</i> <b>65</b>, 224117 (2002) <span class="tag">[record]</span>.</li>
+    <li>E. Cancès, R. Keriven, F. Lodier, and A. Savin, <i>Theor. Chem. Acc.</i> <b>111</b>, 373 (2004) <span class="tag">[record]</span>; E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span class="tag">[abstract]</span>; A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Commentary</span>
+  <span><a href="../commentary/">All Commentary</a> · <a href="../commentary-cioslowski-dirac/">← Cioslowski–Karwowski Dirac Problem</a> · <a href="../iqa-model/">Interacting Quantum Atoms →</a></span>
+</footer>
+</main>
+</body>
+</html>

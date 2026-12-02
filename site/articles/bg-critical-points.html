@@ -1,0 +1,69 @@
+<title>Critical Points (3, σ), Poincaré–Hopf, and Bader's Molecular Graph · QTAIM</title>
+<meta name="description" content="Hessian classification of electron-density critical points (rank ω, signature σ), Kato's nuclear cusp, steepest-ascent bond paths, and the Poincaré–Hopf relation n − b + r − c = 1.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Background · Real-Space Density Topology</div>
+  <h1>How do critical points <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mi>σ</mi><mo>)</mo></mrow></math> and Poincaré–Hopf build Bader's molecular graph?</h1>
+  <p class="lede">How do atoms, bonds, rings, and cages emerge from a smooth scalar density in three dimensions?
+    Bader showed that chemical structure is encoded directly in the
+    gradient vector field <math><mrow><mo>∇</mo><mi>ρ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>
+    and the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> second-derivative Hessian matrix of the observable electron density <math><mrow><mi>ρ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. The second-derivative test in three dimensions</h2>
+  <p>Away from point nuclei, <math><mrow><mi>ρ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> is smooth, and a critical point <math><msub><mi>𝐫</mi><mi>c</mi></msub></math> is a point where all three first partial derivatives vanish,
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mi>c</mi></msub><mo>)</mo><mo>=</mo><mo>(</mo><msub><mo>∂</mo><mi>x</mi></msub><mi>ρ</mi><mo>,</mo><msub><mo>∂</mo><mi>y</mi></msub><mi>ρ</mi><mo>,</mo><msub><mo>∂</mo><mi>z</mi></msub><mi>ρ</mi><mo>)</mo><mo>=</mo><mn>𝟎</mn></mrow></math>.
+    Expanding <math><mrow><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mi>c</mi></msub><mo>+</mo><mi>δ</mi><mi>𝐫</mi><mo>)</mo></mrow></math> to second order by Taylor's theorem gives the real symmetric <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Hessian matrix <math><mrow><msub><mi>H</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>=</mo><msup><mo>∂</mo><mn>2</mn></msup><mi>ρ</mi><mo>/</mo><mo>(</mo><mo>∂</mo><msub><mi>x</mi><mi>a</mi></msub><mo>∂</mo><msub><mi>x</mi><mi>b</mi></msub><mo>)</mo></mrow></math> with real eigenvalues <math><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>≤</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>≤</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></math> whose sum is the Laplacian <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo>=</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>+</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></math>.</p>
+
+  <p>When all three eigenvalues are nonzero (rank <math><mrow><mi>ω</mi><mo>=</mo><mn>3</mn></mrow></math>), the algebraic sum of their signs <math><mrow><mi>σ</mi><mo>=</mo><mtext>sgn</mtext><mo>(</mo><msub><mi>λ</mi><mn>1</mn></msub><mo>)</mo><mo>+</mo><mtext>sgn</mtext><mo>(</mo><msub><mi>λ</mi><mn>2</mn></msub><mo>)</mo><mo>+</mo><mtext>sgn</mtext><mo>(</mo><msub><mi>λ</mi><mn>3</mn></msub><mo>)</mo></mrow></math> yields four non-degenerate <math><mrow><mo>(</mo><mi>ω</mi><mo>,</mo><mi>σ</mi><mo>)</mo></mrow></math> types:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Label <math><mrow><mo>(</mo><mi>ω</mi><mo>,</mo><mi>σ</mi><mo>)</mo></mrow></math></th><th>Eigenvalue signs</th><th>Local 3D geometry</th><th>Chemical role in QTAIM</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>(3, −3)</code></td><td><math><mrow><mo>(</mo><mo>−</mo><mo>,</mo><mo>−</mo><mo>,</mo><mo>−</mo><mo>)</mo></mrow></math></td><td>Local maximum in all 3 directions</td><td>Nuclear attractor (or non-nuclear attractor); its basin of attraction is <math><msub><mi>Ω</mi><mi>A</mi></msub></math></td></tr>
+        <tr><td><code>(3, −1)</code></td><td><math><mrow><mo>(</mo><mo>−</mo><mo>,</mo><mo>−</mo><mo>,</mo><mo>+</mo><mo>)</mo></mrow></math></td><td>Maximum in 2D interatomic plane, minimum along 1D axis</td><td>Bond critical point (BCP); its two ascending <math><mrow><mo>+</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></math> trajectories form the bond path, while descending <math><mrow><msub><mi>λ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>λ</mi><mn>2</mn></msub></mrow></math> rays sweep out <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math></td></tr>
+        <tr><td><code>(3, +1)</code></td><td><math><mrow><mo>(</mo><mo>−</mo><mo>,</mo><mo>+</mo><mo>,</mo><mo>+</mo><mo>)</mo></mrow></math></td><td>Minimum in a 2D ring surface, maximum perpendicular to ring</td><td>Ring critical point (RCP), e.g., inside stretched equilateral <math><msubsup><mtext>H</mtext><mn>3</mn><mo>+</mo></msubsup></math> (<math><mrow><mi>R</mi><mo>&gt;</mo><mn>1.81</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>) or cyclopropane</td></tr>
+        <tr><td><code>(3, +3)</code></td><td><math><mrow><mo>(</mo><mo>+</mo><mo>,</mo><mo>+</mo><mo>,</mo><mo>+</mo><mo>)</mo></mrow></math></td><td>Local minimum in all 3 directions</td><td>Cage critical point (CCP), e.g., inside expanded tetrahedral <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math> (<math><mrow><mi>a</mi><mo>&gt;</mo><mn>6.64</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>) or cubane</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warm">
+    <b>Point nuclei vs. finite nuclei:</b>
+    <span>For nonrelativistic wavefunctions at clamped point nuclei in isolated atoms and ordinary molecules, Kato's cusp theorem gives <math><mrow><msub><mrow><mo>(</mo><mo>∂</mo><mover><mi>ρ</mi><mo>¯</mo></mover><mo>/</mo><mo>∂</mo><msub><mi>r</mi><mi>A</mi></msub><mo>)</mo></mrow><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></msub><mo>=</mo><mo>−</mo><mn>2</mn><msub><mi>Z</mi><mi>A</mi></msub><mi>ρ</mi><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, a conical peak rather than <math><mrow><mo>∇</mo><mi>ρ</mi><mo>=</mo><mn>𝟎</mn></mrow></math>; topologically it acts identically to a <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo>)</mo></mrow></math> attractor (sink) of <math><mrow><mo>+</mo><mo>∇</mo><mi>ρ</mi></mrow></math>, and when finite Gaussian nuclear charge distributions or quantum nuclei are switched on in ℒ<sub>chem</sub>, each nuclear cusp rounds smoothly into a differentiable <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo>)</mo></mrow></math> maximum.</span>
+  </div>
+</section>
+
+<section class="prose-sec">
+  <h2>2. The Poincaré–Hopf Alternating Sum</h2>
+  <p>For any localized molecule in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> whose density decays outward across a large enclosing sphere, the counts of attractors <math><mi>n</mi></math>, bond critical points <math><mi>b</mi></math>, ring critical points <math><mi>r</mi></math>, and cage critical points <math><mi>c</mi></math> obey the exact topological invariant</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Poincaré–Hopf Euler relation on ℝ³</span>
+    <math display="block">
+      <mrow>
+        <mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn>
+      </mrow>
+    </math>
+  </div>
+
+  <p>When nuclear positions or external parameters cross a catastrophe boundary (where one eigenvalue <math><mrow><msub><mi>λ</mi><mi>k</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, so <math><mrow><mi>ω</mi><mo>&lt;</mo><mn>3</mn></mrow></math>), critical points appear or annihilate in adjacent pairs—for instance, a <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math> bond saddle meeting a <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo>)</mo></mrow></math> ring saddle when a three-membered ring opens (<math><mrow><mi>Δ</mi><mi>b</mi><mo>=</mo><mi>Δ</mi><mi>r</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>)—preserving <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math> identically.</p>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2 &amp; 3 <span class="tag">[read]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Background</span>
+  <span><a href="../background/">All Background</a> · <a href="../climb/">The Climb</a></span>
+</footer>
+</main>

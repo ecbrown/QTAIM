@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>What Lies Outside the Chemical Lagrangian — and the Path Back · QTAIM</title>
+<meta name="description" content="Mapping the physical scope of ℒ_chem—no-pair Dirac electrons, finite quantum nuclei with magnetic dipole and electric quadrupole moments, and the Maxwell field—and what sits deliberately outside it.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/" aria-current="page">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../essays/">← Essays</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Essays · Scope &amp; Boundaries</div>
+  <h1>What lies outside the chemical Lagrangian — and what is the path back?</h1>
+  <p class="lede">Which physical phenomena live inside ℒ<sub>chem</sub>, and which higher-energy or weaker effects sit deliberately outside it, each with a controlled route back when precision spectroscopy demands it?</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. What lives inside ℒ<sub>chem</sub></h2>
+  <p>At chemical energy scales, ℒ<sub>chem</sub> encompasses three coupled sectors:</p>
+  <ol>
+    <li><b>Electrons:</b> four-component Dirac spinors restricted to positive-energy states (<math><mrow><msub><mi>Λ</mi><mo>+</mo></msub><mi>ψ</mi><mo>=</mo><mi>ψ</mi></mrow></math>), minimally coupled to the electromagnetic potentials <math><mrow><mo>(</mo><mi>φ</mi><mo>,</mo><mi>𝐀</mi><mo>)</mo></mrow></math>.</li>
+    <li><b>Nuclei by species <math><mi>s</mi></math>:</b> quantum fields of charge <math><msub><mi>Z</mi><mi>s</mi></msub></math>, mass <math><msub><mi>M</mi><mi>s</mi></msub></math>, spin <math><msub><mi>I</mi><mi>s</mi></msub></math>, finite Gaussian charge distribution <math><msub><mi>n</mi><mi>s</mi></msub></math> (rms radius <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.15em"/><mtext>bohr</mtext></mrow></math> for heavy nuclei), magnetic dipole moment <math><msub><mi>𝛍</mi><mi>s</mi></msub></math> (<math><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>≥</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math>), and electric quadrupole moment <math><msub><mi>𝐐</mi><mi>s</mi></msub></math> (<math><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>≥</mo><mn>1</mn></mrow></math>), preserving exchange statistics for identical nuclei and capturing NMR, ESR, Mössbauer hyperfine splittings, and hyperfine couplings.</li>
+    <li><b>The Maxwell field:</b> <math><mrow><mo>(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo>)</mo><mo>/</mo><mo>(</mo><mn>8</mn><mi>π</mi><mo>)</mo></mrow></math>, yielding Coulomb electrostatics via <math><mi>φ</mi></math>, magnetic Breit interactions at <math><mrow><mi>O</mi><mo>(</mo><mn>1</mn><mo>/</mo><msup><mi>c</mi><mn>2</mn></msup><mo>)</mo></mrow></math> via transverse <math><mi>𝐀</mi></math>, and polaritonic cavity chemistry when <math><mi>𝐀</mi></math> is quantized in the Pauli–Fierz regime.</li>
+  </ol>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Five phenomena deliberately outside ℒ<sub>chem</sub>, and how each reconnects</h2>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Phenomenon</th><th>Typical scale</th><th>Path back to ℒ<sub>chem</sub></th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Electron–positron pair creation</b></td><td><math><mrow><mn>2</mn><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup><mo>≈</mo><mn>3.76</mn><mo>×</mo><msup><mn>10</mn><mn>4</mn></msup><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math></td><td>Lift the fixed no-pair projector <math><msub><mi>Λ</mi><mo>+</mo></msub></math> to full QED Furry-picture charge-conjugation normal ordering.</td></tr>
+        <tr><td><b>Radiative QED (self-energy &amp; vacuum polarization)</b></td><td>Lamb shift, <math><mrow><mi>O</mi><mo>(</mo><mo>(</mo><mi>α</mi><mo>/</mo><mi>π</mi><mo>)</mo><msup><mrow><mo>(</mo><mi>Z</mi><mi>α</mi><mo>)</mo></mrow><mn>4</mn></msup><msub><mi>m</mi><mi>e</mi></msub><msup><mi>c</mi><mn>2</mn></msup><mo>)</mo></mrow></math></td><td>Effective Uehling + model-QED short-range local potentials added around heavy nuclei (<math><mrow><mtext>Au</mtext><mo>,</mo><mtext>U</mtext></mrow></math>) or precision <math><mrow><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup><mo>/</mo><msup><mtext>HD</mtext><mo>+</mo></msup></mrow></math> metrology.</td></tr>
+        <tr><td><b>Internal nuclear excitations &amp; polarizability</b></td><td><math><mtext>keV–MeV</mtext></math></td><td>Effective nuclear contact shifts beyond static <math><mrow><mo>(</mo><msub><mi>n</mi><mi>s</mi></msub><mo>,</mo><msub><mi>𝛍</mi><mi>s</mi></msub><mo>,</mo><msub><mi>𝐐</mi><mi>s</mi></msub><mo>)</mo></mrow></math> (e.g., Mössbauer isomer-shift calibration <math><mrow><mi>Δ</mi><mo>⟨</mo><msup><mi>r</mi><mn>2</mn></msup><mo>⟩</mo></mrow></math>).</td></tr>
+        <tr><td><b>Electroweak parity violation</b></td><td><math><mrow><msup><mn>10</mn><mrow><mo>−</mo><mn>19</mn></mrow></msup><mtext>–</mtext><msup><mn>10</mn><mrow><mo>−</mo><mn>14</mn></mrow></msup><mspace width="0.12em"/><mtext>Ha</mtext></mrow></math></td><td>Four-fermion contact perturbation <math><mrow><msub><mover><mi>H</mi><mo>^</mo></mover><mtext>PV</mtext></msub><mo>∝</mo><msub><mi>G</mi><mi>F</mi></msub><msub><mi>Q</mi><mi>W</mi></msub><msup><mi>γ</mi><mn>5</mn></msup><msub><mi>n</mi><mi>A</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> differentiating enantiomers of chiral heavy-atom molecules.</td></tr>
+        <tr><td><b>Gravity</b></td><td><math><mrow><mi>G</mi><msubsup><mi>m</mi><mi>p</mi><mn>2</mn></msubsup><mo>/</mo><msup><mi>e</mi><mn>2</mn></msup><mo>≈</mo><mn>8.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>37</mn></mrow></msup></mrow></math> (<math><mrow><mn>4.4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>40</mn></mrow></msup></mrow></math> for <math><mrow><mi>e</mi><mtext>–</mtext><mi>p</mi></mrow></math>)</td><td>Uniform lab gravitational potential enters trivially as a linear external potential if ever needed for matter-wave interferometry.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>P. A. M. Dirac, <i>Proc. R. Soc. London A</i> <b>123</b>, 714 (1929) <span class="tag">[record]</span>.</li>
+    <li>K. G. Dyall and K. Fægri, <i>Introduction to Relativistic Quantum Chemistry</i> (Oxford University Press, 2007) <span class="tag">[read]</span>; J. Sucher, <i>Phys. Rev. A</i> <b>22</b>, 348 (1980) <span class="tag">[record]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span class="tag">[record]</span>.</li>
+    <li>V. A. Yerokhin and V. M. Shabaev, <i>J. Phys. Chem. Ref. Data</i> <b>44</b>, 033103 (2015) <span class="tag">[read]</span>; M. Quack, G. Seyfang, and G. Wichmann, <i>Chem. Sci.</i> <b>13</b>, 10598 (2022) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Essays</span>
+  <span><a href="../essays/">All Essays</a> · <a href="../introduction/">Introduction</a></span>
+</footer>
+</main>
+</body>
+</html>

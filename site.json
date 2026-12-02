@@ -1,36 +1,415 @@
 {
  "title": "Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation",
- "url": "https://ecbrown.github.io/QTAIM/",
+ "url": "https://ericcbrown.com/QTAIM/",
+ "mirrors": [
+  "https://ecbrown.github.io/QTAIM/"
+ ],
  "rfwb_default": "~/src/rfwb",
  "shared_js": [
   "scene-render.js",
   "rfwb-views.js",
   "toy-views.js"
  ],
+ "sections": [
+  {
+   "id": "introduction",
+   "slug": "introduction",
+   "nav": "Introduction",
+   "eyebrow": "Born–Oppenheimer starting point & roadmap",
+   "title": "Introduction",
+   "lede": "Start at our Born–Oppenheimer starting point ℒ_BO to derive Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
+   "card": "Bader's zero-flux atoms from Schwinger's action principle under ℒ_BO, followed by the organized stepwise roadmap from ℒ_BO to ℒ_chem."
+  },
+  {
+   "id": "iqa",
+   "slug": "iqa",
+   "nav": "IQA",
+   "eyebrow": "Atomic potential energy",
+   "title": "Interacting Quantum Atoms",
+   "lede": "Building on Bader's zero-flux basins away from equilibrium: Oviedo IQA (Blanco, Martín Pendás, and Francisco) alongside QTAIM IQA, joined by Green's theorem on a punctured atom and carried forward through ℒ_chem.",
+   "card": "Partitioning potential energy across Bader's basins at every bond length: Oviedo IQA alongside QTAIM IQA, joined by interatomic Maxwell surface flux ΔV_surf(Ω_A)."
+  },
+  {
+   "id": "climb",
+   "slug": "climb",
+   "nav": "The Climb",
+   "eyebrow": "Interactive studies · starting with ETO benchmarks",
+   "title": "The Climb",
+   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine in Exponential-Type Orbitals—homonuclear H₂⁺ and heteronuclear HeH⁺—followed step by step by fields, light, quantum nuclei without Born–Oppenheimer, exploding tetrahedra, and Dirac relativity.",
+   "card": "Interactive 2D and 3D molecule studies: opening with H₂⁺ and HeH⁺ solved in Exponential-Type Orbitals within Born–Oppenheimer, then adding one term of ℒ_chem at a time."
+  },
+  {
+   "id": "commentary",
+   "slug": "commentary",
+   "nav": "Commentary",
+   "eyebrow": "Literature dialogues",
+   "title": "Commentary",
+   "lede": "Collegial, step-by-step examinations of foundational theorems and open theoretical questions raised in the quantum chemical topology literature, showing how each is addressed across ℒ_BO and ℒ_chem.",
+   "card": "Scholarly dialogues with foundational questions in the literature—on relativistic four-component Dirac boundaries (Cioslowski and Karwowski) and Lagrangian divergence families ∇·Q (Anderson and Ayers)."
+  },
+  {
+   "id": "essays",
+   "slug": "essays",
+   "nav": "Essays",
+   "eyebrow": "Architecture & perspective",
+   "title": "Essays",
+   "lede": "Programmatic essays on why exact small molecules in exponential bases anchor subsystem quantum mechanics, and what physics sits inside and outside ℒ_chem.",
+   "card": "Conceptual essays on exact benchmark ladders, the boundaries of ℒ_chem, and open quantum subsystems in chemistry."
+  },
+  {
+   "id": "questions",
+   "slug": "questions",
+   "nav": "Q&A",
+   "eyebrow": "Focused derivations",
+   "title": "Questions and Answers",
+   "lede": "Self-contained answers to the foundational questions that arise when partitioning a quantum-mechanical molecule and its electric field into real-space atoms.",
+   "card": "Step-by-step calculus answers on zero-flux surfaces, Bader's equilibrium virial, stretched-bond correlation, and where 1/r₁₂ lives in ℒ_chem."
+  },
+  {
+   "id": "background",
+   "slug": "background",
+   "nav": "Background",
+   "eyebrow": "Mathematical & physical foundations",
+   "title": "Background",
+   "lede": "Reference notes on Gaussian atomic units, correlated reduced density matrices and cumulant modes, Morse–Poincaré–Hopf density topology, and Green's theorem on punctured atomic basins.",
+   "card": "Self-contained reference derivations on units, reduced density matrices, density critical points, and punctured-basin vector calculus."
+  },
+  {
+   "id": "library",
+   "slug": "library",
+   "nav": "Library",
+   "eyebrow": "Portable C17 · MIT license",
+   "title": "The C Library",
+   "lede": "Orthodox Bader QTAIM in reentrant, deterministic C17—certified critical points, bond paths, zero-flux surfaces, and basin integrators with one stable ABI for seven languages.",
+   "card": "Orthodox Bader QTAIM in portable, bit-deterministic C17 (MIT-licensed), with bindings in preparation for Python, Julia, R, Fortran, C++, Wolfram, and Rust."
+  }
+ ],
  "groups": [
   {
+   "id": "bo_eto",
+   "section": "climb",
+   "title": "Born–Oppenheimer starting point: Exponential-Type Orbitals"
+  },
+  {
    "id": "h2p",
-   "title": "H₂⁺ and HD⁺, term by term"
+   "section": "climb",
+   "title": "Next steps: H₂⁺ and HD⁺, term by term"
   },
   {
    "id": "tetra",
-   "title": "A tetrahedron exploding"
+   "section": "climb",
+   "title": "Next steps: A tetrahedron exploding"
   },
   {
    "id": "toys",
+   "section": "climb",
    "title": "The exact toys"
   }
  ],
  "coming": [
   {
-   "title": "Two electrons, then H₃⁺",
-   "card": "H₂ and HD with explicitly correlated functions, then the simplest polyatomic molecule."
+   "section": "climb",
+   "title": "H₂, HD, and H₃⁺",
+   "card": "Homonuclear covalent correlation and the simplest polyatomic ring, followed by static and dynamic fields, quantum nuclei, and Dirac relativity switched on one term at a time."
+  },
+  {
+   "section": "essays",
+   "title": "Open quantum atoms and transferable force fields",
+   "card": "How Mori–Zwanzig projection onto proper topological-atom variables recovers machine-learned IQA force fields (FFLUX) in the Markovian adiabatic limit."
+  },
+  {
+   "section": "questions",
+   "title": "Why does HD⁺ have equal Bader atoms under Born–Oppenheimer, and unequal atoms without it?",
+   "card": "Separating clamped-nucleus electronic symmetry from finite-mass g/u coupling and Goli–Shahbazian's multicomponent density Γ."
+  },
+  {
+   "section": "background",
+   "title": "Gauge invariance of zero-flux atoms in magnetic fields",
+   "card": "Why minimal coupling π = −i∇ + A/c leaves ∇ρ · n = 0 and G[A](Ω_A) = K[A](Ω_A) strictly gauge-invariant."
   }
  ],
  "pages": [
   {
+   "slug": "bo-spine",
+   "section": "introduction",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Bader's atoms from Schwinger's action principle",
+   "source": "site/articles/bo-spine.html",
+   "files": {},
+   "card": "Our Born–Oppenheimer starting point ℒ_BO (with space integral L_BO = ∫ ℒ_BO dV): underbracketed equations, step-by-step integration by parts (u, dv, du, v) with calculus, and diagrams from Schwinger's regional action to Bader's zero-flux atoms and equilibrium virial.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/bo-spine.md"
+   }
+  },
+  {
+   "slug": "lchem",
+   "section": "introduction",
+   "group": null,
+   "origin": "qtaim",
+   "title": "From ℒ_BO to ℒ_chem: organizing what gets added step by step",
+   "source": "site/articles/lchem.html",
+   "files": {},
+   "card": "From Born–Oppenheimer Schrödinger–Coulomb QTAIM (ℒ_BO) to Dirac–Maxwell QTAIM (ℒ_chem)—keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV strictly organized across three stepwise tracks and a two-axis regime grid.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/lchem.md"
+   }
+  },
+  {
+   "slug": "iqa-model",
+   "section": "iqa",
+   "group": null,
+   "origin": "qtaim",
+   "title": "The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA",
+   "source": "site/articles/iqa-model.html",
+   "files": {},
+   "card": "Away from equilibrium on Bader's zero-flux basins: Oviedo IQA alongside QTAIM IQA, step-by-step elimination of φ(r), and the punctured-atom Green's-theorem bridge ΔV_surf(Ω_A).",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/iqa-model.md"
+   }
+  },
+  {
+   "slug": "h2p-bo",
+   "section": "climb",
+   "group": "bo_eto",
+   "origin": "rfwb",
+   "title": "H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals",
+   "source": "tools/research/web/h2p-bo.html",
+   "files": {
+    "scene-h2p-bo.json": "build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json"
+   },
+   "card": "One electron on two clamped protons in variationally optimized Slater ETOs across R: exact −2 Kato cusps, exact one-electron self-interaction cancellation, ΔV_surf = 0 (E_QTAIM^A = E_Oviedo^A), and Bader's virial −T^A meeting E^A at R_e.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-bo.md"
+   }
+  },
+  {
+   "slug": "hehp-bo",
+   "section": "climb",
+   "group": "bo_eto",
+   "origin": "rfwb",
+   "title": "HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
+   "source": "tools/research/web/hehp-bo.html",
+   "files": {
+    "scene-hehp-bo.json": "build/papers/hehp-bo-eto-2026-12-01/scene-hehp-bo.json"
+   },
+   "card": "Two correlated electrons on clamped He and H nuclei solved by Full CI in Exponential-Type Orbitals across R: exact −4 and −2 Kato cusps, Oviedo IQA alongside QTAIM IQA, and the nonzero interatomic surface flux ΔV_surf(Ω_A).",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/hehp-bo.md"
+   }
+  },
+  {
+   "slug": "qa-where-is-potential",
+   "section": "questions",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Where do Coulomb attraction and repulsion live inside ℒ_chem?",
+   "source": "site/articles/qa-where-is-potential.html",
+   "files": {},
+   "card": "Why the chemical Lagrangian contains no separate 1/r₁₂ term—and how completing the square and integrating by parts rid φ to yield V_BO.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-where-is-potential.md"
+   }
+  },
+  {
+   "slug": "qa-zero-flux",
+   "section": "questions",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Why does Bader's zero-flux condition define an open quantum atom?",
+   "source": "site/articles/qa-zero-flux.html",
+   "files": {},
+   "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and makes T^A = G(Ω_A) = K(Ω_A) unambiguous.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-zero-flux.md"
+   }
+  },
+  {
+   "slug": "qa-virial",
+   "section": "questions",
+   "group": null,
+   "origin": "qtaim",
+   "title": "When does Bader's virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?",
+   "source": "site/articles/qa-virial.html",
+   "files": {},
+   "card": "Celebrating Bader and Beddall's regional virial jewel at equilibrium geometries—and how Oviedo IQA and QTAIM IQA carry atomic potential energies across every R.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-virial.md"
+   }
+  },
+  {
+   "slug": "qa-rhf-dissociation",
+   "section": "questions",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Why does stretching a covalent bond require the correlated pair cumulant ρ_xc?",
+   "source": "site/articles/qa-rhf-dissociation.html",
+   "files": {},
+   "card": "How single-determinant RHF locks in 50% ionic self-repulsion as H₂ stretches, and how natural cumulant modes restore exact separated atoms.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-rhf-dissociation.md"
+   }
+  },
+  {
+   "slug": "bg-rdm-cumulant",
+   "section": "background",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Units, reduced density matrices (ρ, ρ₂, ρ_xc), and cumulant modes",
+   "source": "site/articles/bg-rdm-cumulant.html",
+   "files": {},
+   "card": "Gaussian atomic units, H_BO = T + V_BO, McWeeny 1- and 2-RDMs with explicit complex conjugation, and exact localization/delocalization sum rules.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-rdm-cumulant.md"
+   }
+  },
+  {
+   "slug": "bg-critical-points",
+   "section": "background",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Critical points (3, σ), Poincaré–Hopf, and Bader's molecular graph",
+   "source": "site/articles/bg-critical-points.html",
+   "files": {},
+   "card": "Nuclear cusps, (3,−3) attractors, (3,−1) bond saddles, (3,+1) rings, (3,+3) cages, the Euler relation n − b + r − c = 1, and steepest-ascent bond paths.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-critical-points.md"
+   }
+  },
+  {
+   "slug": "bg-punctured-greens",
+   "section": "background",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Green's theorem on a punctured atomic basin (Ω_A \\ B_ε)",
+   "source": "site/articles/bg-punctured-greens.html",
+   "files": {},
+   "card": "Every line of calculus connecting QTAIM IQA potential energy V_QTAIM(Ω_A) to Oviedo IQA minus the interatomic surface flux ΔV_surf(Ω_A).",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-punctured-greens.md"
+   }
+  },
+  {
+   "slug": "commentary-cioslowski-dirac",
+   "section": "commentary",
+   "group": null,
+   "origin": "qtaim",
+   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
+   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "files": {},
+   "card": "Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell (Cioslowski and Karwowski 2001), alongside two-component X2C/ZORA folding, second-order squared Dirac, Hestenes spacetime algebra, and Fock/Maxwell subsystem resolutions.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-cioslowski-dirac.md"
+   }
+  },
+  {
+   "slug": "commentary-anderson-ayers-divergence",
+   "section": "commentary",
+   "group": null,
+   "origin": "qtaim",
+   "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
+   "source": "site/articles/commentary-anderson-ayers-divergence.html",
+   "files": {},
+   "card": "Why adding ∇·Q is silent on ℝ³ yet shifts regional fluxes across ∂Ω_A (Anderson and Ayers 2010, 2018; Shahbazian 2018), addressed through gauge/Noether admissibility, least-flux geometry 𝒥[S] = 0, explicit u_λ bridges, and Fock partial-trace invariance.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-anderson-ayers-divergence.md"
+   }
+  },
+  {
+   "slug": "essay-simplest-first",
+   "section": "essays",
+   "group": null,
+   "origin": "qtaim",
+   "title": "Why start with the simplest molecules before heavy chemistry?",
+   "source": "site/articles/essay-simplest-first.html",
+   "files": {},
+   "card": "Why H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals—where wavefunctions and zero-flux integrals can be verified to machine precision—must anchor the climb.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-simplest-first.md"
+   }
+  },
+  {
+   "slug": "essay-outside-lchem",
+   "section": "essays",
+   "group": null,
+   "origin": "qtaim",
+   "title": "What lies outside the chemical Lagrangian — and the path back",
+   "source": "site/articles/essay-outside-lchem.html",
+   "files": {},
+   "card": "Where ℒ_chem draws its boundary—radiative QED, pair creation, internal nuclear excitations, parity-violating weak interactions—and how each reconnects.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-outside-lchem.md"
+   }
+  },
+  {
    "slug": "h2p-r",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "From atoms to a molecule-ion",
    "source": "tools/research/web/h2p-rscan.html",
    "files": {
@@ -48,7 +427,9 @@
   },
   {
    "slug": "h2p-field",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "H₂⁺ and HD⁺ in a field",
    "source": "tools/research/web/h2p-field.html",
    "files": {
@@ -66,7 +447,9 @@
   },
   {
    "slug": "h2p-omega",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "H₂⁺ and HD⁺ at frequency ω",
    "source": "tools/research/web/h2p-omega.html",
    "files": {
@@ -84,7 +467,9 @@
   },
   {
    "slug": "h2p-transition",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "The excitation, atom by atom",
    "source": "tools/research/web/h2p-transition.html",
    "files": {
@@ -101,7 +486,9 @@
   },
   {
    "slug": "h2p-tunnelling",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "Tunnelling between atoms",
    "source": "tools/research/web/h2p-tunnel.html",
    "files": {
@@ -118,7 +505,9 @@
   },
   {
    "slug": "h2p-vibration",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "H₂⁺, HD⁺ and D₂⁺ vibrating",
    "source": "tools/research/web/h2p-vib.html",
    "files": {
@@ -144,7 +533,9 @@
   },
   {
    "slug": "h2p-nonbo",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "Quantum nuclei, without Born–Oppenheimer",
    "source": "tools/research/web/h2p-nonbo.html",
    "files": {
@@ -155,13 +546,15 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "passed",
+    "status": "pending",
     "record": "reviews/h2p-nonbo.md"
    }
   },
   {
    "slug": "h2p-driven",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "Driving the excitation in time, and flux through a moving surface",
    "source": "tools/research/web/h2p-driven.html",
    "files": {
@@ -172,13 +565,15 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "passed",
+    "status": "pending",
     "record": "reviews/h2p-driven.md"
    }
   },
   {
    "slug": "h2p-laser",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "A laser that chooses the atom",
    "source": "tools/research/web/h2p-localize.html",
    "files": {
@@ -195,7 +590,9 @@
   },
   {
    "slug": "h2p-sta",
+   "section": "climb",
    "group": "h2p",
+   "origin": "rfwb",
    "title": "The Dirac electron in spacetime algebra",
    "source": "tools/research/web/h2p-sta.html",
    "files": {
@@ -206,13 +603,15 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "passed",
+    "status": "pending",
     "record": "reviews/h2p-sta.md"
    }
   },
   {
    "slug": "h4-explode",
+   "section": "climb",
    "group": "tetra",
+   "origin": "rfwb",
    "title": "Real H₄³⁺ exploding",
    "source": "tools/research/web/h4-explode.html",
    "files": {
@@ -223,13 +622,15 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "passed",
+    "status": "pending",
     "record": "reviews/h4-explode.md"
    }
   },
   {
    "slug": "toy-barrier-box",
+   "section": "climb",
    "group": "toys",
+   "origin": "rfwb",
    "title": "The barrier box",
    "source": "tools/research/web/toy-barrier-box.html",
    "files": {
@@ -253,7 +654,9 @@
   },
   {
    "slug": "toy-harmonic",
+   "section": "climb",
    "group": "toys",
+   "origin": "rfwb",
    "title": "Harmonic and double well",
    "source": "tools/research/web/toy-harmonic.html",
    "files": {
@@ -272,15 +675,15 @@
   },
   {
    "slug": "toy-double-delta",
+   "section": "climb",
    "group": "toys",
+   "origin": "rfwb",
    "title": "The double delta",
    "source": "tools/research/web/toy-double-delta.html",
    "files": {
     "scene-double-delta.json": "build/papers/toys-2026-11-30/scene-double-delta.json"
    },
-   "extra_js": [
-    "toy-views.js"
-   ],
+   "extra_js": [],
    "card": "A one-dimensional H₂⁺ with Kato's cusp exactly, and its transition split by Bader's atoms.",
    "question": null,
    "edits": [],
@@ -291,15 +694,15 @@
   },
   {
    "slug": "toy-morse",
+   "section": "climb",
    "group": "toys",
+   "origin": "rfwb",
    "title": "The Morse oscillator",
    "source": "tools/research/web/toy-morse.html",
    "files": {
     "scene-morse.json": "build/papers/toys-2026-11-30/scene-morse.json"
    },
-   "extra_js": [
-    "toy-views.js"
-   ],
+   "extra_js": [],
    "card": "Exact levels that check the vibration page's solver.",
    "question": null,
    "edits": [],
@@ -310,15 +713,15 @@
   },
   {
    "slug": "toy-free-electron",
+   "section": "climb",
    "group": "toys",
+   "origin": "rfwb",
    "title": "The free electron",
    "source": "tools/research/web/toy-free-electron.html",
    "files": {
     "scene-free-electron.json": "build/papers/toys-2026-11-30/scene-free-electron.json"
    },
-   "extra_js": [
-    "toy-views.js"
-   ],
+   "extra_js": [],
    "card": "The reference: uniform density, zero flux everywhere, no subsystem.",
    "question": "Every comparison needs a reference.",
    "edits": [],
@@ -330,7 +733,7 @@
  ],
  "data_host": {
   "base": "https://ftp.ericcbrown.com/pub/QTAIM/",
-  "threshold_bytes": 1500000,
-  "note": "Pages with any data file above threshold_bytes fetch all their data from base/<slug>/. This machine's values (the folder served as base, and the link ids the source pages use for each other) live in site.local.json, which is not tracked. tools/upload.py copies the staged data there and checks every file over HTTPS, cross-origin header included."
+  "threshold_bytes": 0,
+  "note": "All scene JSON and non-text artifacts are hosted at base/<slug>/ on ftp.ericcbrown.com so the git repository (served at both https://ericcbrown.com/QTAIM/ and https://ecbrown.github.io/QTAIM/) holds only lightweight text/HTML/JS. tools/upload.py --go publishes upload/<slug>/ to the data store and syncs docs/ to ericcbrown.com/QTAIM/, verifying HTTPS 200 and CORS headers for both origins."
  }
 }

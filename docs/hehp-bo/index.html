@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeH⁺ in Exponential-Type Orbitals: Full CI, Oviedo IQA, and QTAIM IQA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --path: #8a96a3; --iso1: #9cc3e6; --iso2: #4a8fc9; --iso3: #1d5e9c; --iso4: #0d3b66; --ias: #d08a2e; --rho: #1d5e9c;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; --rho: #9cc3e6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; --rho: #9cc3e6; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.58 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1140px; margin: 0 auto; display: grid; gap: 26px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; } h2 { font-size: 20px; } h3 { font-size: 16.5px; }
+p { margin: 0; max-width: 76ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); font-size: 15.5px; max-width: 84ch; }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; margin-top: 12px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 11px 16px; position: sticky; top: 0; z-index: 2; }
+.controls .clab { font: 600 12.2px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.seg button { font: 600 12.2px var(--mono); padding: 5px 10px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 15px 18px; display: grid; gap: 11px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.1px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+td { font-family: var(--mono); font-size: 12.5px; }
+tr.here td { background: var(--chip); font-weight: 600; }
+.note { font-size: 12.8px; color: var(--muted); max-width: 84ch; }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 10px 13px; font-size: 13.5px; display: grid; gap: 6px; }
+.callout.gap { border-left-color: var(--target); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 16px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 11px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.col .ch { font: 600 11.8px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.col p { font-size: 13.6px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 4px 2px; font-size: 14.8px; }
+.num { font-family: var(--mono); font-size: 0.95em; }
+.space { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--inset); cursor: grab; touch-action: none; }
+.space:active { cursor: grabbing; }
+.space canvas { display: block; width: 100%; height: 100%; }
+code { font-family: var(--mono); font-size: 0.92em; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 900px) { .pair, .pair2 { grid-template-columns: 1fr; } }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../climb/">← The Climb</a></div>
+<main>
+<header>
+  <div class="eyebrow">ℒ<sub>BO</sub> · Pure Exponential-Type Orbitals · Two-Electron Full-CI Benchmark</div>
+  <h1>HeH⁺ in Exponential-Type Orbitals: Full CI, Oviedo IQA, and QTAIM IQA</h1>
+  <p class="lede">At our Born–Oppenheimer starting point, neither calculation on these companion pages uses Gaussian-type orbitals.
+    The two-electron helium hydride ion HeH⁺ (<math><msub><mi>Z</mi><mtext>He</mtext></msub><mo>=</mo><mn>2</mn></math> at <math><mi>z</mi><mo>=</mo><mn>0</mn></math>,
+    <math><msub><mi>Z</mi><mtext>H</mtext></msub><mo>=</mo><mn>1</mn></math> at <math><mi>z</mi><mo>=</mo><mi>R</mi></math>) is solved step by step across
+    <math><mi>R</mi><mo>∈</mo><mo>[</mo><mn>0.80</mn><mo>,</mo><mn>5.00</mn><mo>]</mo></math> bohr by exact singlet Full Configuration Interaction (Full CI)
+    in prolate-spheroidal Exponential-Type Orbitals (<math><mi>σ</mi><mo>,</mo><msub><mi>π</mi><mo>±</mo></msub><mo>,</mo><msub><mi>δ</mi><mo>±</mo></msub><mo>,</mo><msub><mi>φ</mi><mo>±</mo></msub></math> manifolds with Löwdin scale optimization),
+    preserving Kato's spherical nuclear cusp slopes
+    <math><mo>(</mo><mo>∂</mo><mover><mi>ρ</mi><mo>¯</mo></mover><mo>/</mo><mo>∂</mo><msub><mi>r</mi><mtext>He</mtext></msub><mo>)</mo><mo>/</mo><mover><mi>ρ</mi><mo>¯</mo></mover><mo>=</mo><mo>−</mo><mn>4</mn></math>
+    and <math><mo>(</mo><mo>∂</mo><mover><mi>ρ</mi><mo>¯</mo></mover><mo>/</mo><mo>∂</mo><msub><mi>r</mi><mtext>H</mtext></msub><mo>)</mo><mo>/</mo><mover><mi>ρ</mi><mo>¯</mo></mover><mo>=</mo><mo>−</mo><mn>2</mn></math>.
+    Breaking homonuclear mirror symmetry turns on a nonzero Maxwell–cumulant surface flux <math><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>≠</mo><mn>0</mn></math>
+    across the curved zero-flux surface <math><msub><mi>S</mi><mtext>HeH</mtext></msub></math>, cleanly separating QTAIM IQA from Oviedo IQA on each atom while their molecular sums remain identical.</p>
+  <div class="result" id="result"></div>
+</header>
+
+<section class="panel theory" aria-labelledby="th-head">
+  <h2 id="th-head">Two correlated electrons, broken mirror symmetry, and the curved zero-flux surface bridge</h2>
+  <p class="note">Every step uses ordinary calculus—product rules, chain rules, integration by parts, and Gauss's divergence theorem—keeping complex conjugates explicit and varying both <math><mi>Ψ</mi></math> and <math><msup><mi>Ψ</mi><mo>*</mo></msup></math>.
+    Companion one-electron Full-CI study: <a href="../h2p-bo/">H₂⁺ in Exponential-Type Orbitals</a>; foundational derivations:
+    <a href="../bo-spine/">Bader's atoms from Schwinger's action principle</a> ·
+    <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> ·
+    <a href="../iqa-model/">The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA</a>.</p>
+  <div class="pair">
+    <div class="col">
+      <div class="ch">1 · Clamped Two-Electron ℒ<sub>BO</sub> and L<sub>BO</sub> beside Ĥ<sub>BO</sub></div>
+      <p>Eliminating the Coulomb scalar potential <math><mi>φ</mi></math> by completing the square at clamped nuclear positions (<math><msub><mi>𝐑</mi><mtext>He</mtext></msub><mo>=</mo><mn>𝟎</mn></math>,
+        <math><msub><mi>𝐑</mi><mtext>H</mtext></msub><mo>=</mo><mi>R</mi><mover><mi>𝐳</mi><mo>^</mo></mover></math>) relates the 3D Born–Oppenheimer Lagrangian density
+        <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and its space-integrated Lagrangian <math><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.15em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi></math>
+        directly to the Legendre-transform Hamiltonian (<math><msub><mi>H</mi><mtext>BO</mtext></msub><mo>=</mo><mi>Π</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>+</mo><msup><mi>Π</mi><mo>*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>−</mo><msub><mi>L</mi><mtext>BO</mtext></msub></math>):</p>
+      <div class="eq">
+        <math display="block">
+          <msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.15em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi><mo>=</mo>
+          <mo>∫</mo><msup><mi>d</mi><mn>3</mn></msup><msub><mi>𝐫</mi><mn>1</mn></msub><msup><mi>d</mi><mn>3</mn></msup><msub><mi>𝐫</mi><mn>2</mn></msub>
+          <mrow><mo>[</mo>
+            <mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo>(</mo><msup><mi>Ψ</mi><mo>*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mi>Ψ</mi><mo>)</mo></mrow>
+            <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>2</mn></munderover>
+            <mo>(</mo><msub><mo>∇</mo><mi>k</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mo>⋅</mo><mo>(</mo><msub><mo>∇</mo><mi>k</mi></msub><mi>Ψ</mi><mo>)</mo>
+          <mo>]</mo></mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub>
+        </math>
+      </div>
+      <div class="eq">
+        <math display="block">
+          <msub><mover><mi>H</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>=</mo>
+          <mover><mi>T</mi><mo>^</mo></mover><mo>+</mo><msub><mover><mi>V</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>=</mo>
+          <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msubsup><mo>∇</mo><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mo>∇</mo><mn>2</mn><mn>2</mn></msubsup><mo>)</mo>
+          <mo>−</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mn>2</mn></munderover>
+          <mrow><mo>(</mo><mfrac><mn>2</mn><msub><mi>r</mi><mrow><mi>k</mi><mo>,</mo><mtext>He</mtext></mrow></msub></mfrac><mo>+</mo><mfrac><mn>1</mn><msub><mi>r</mi><mrow><mi>k</mi><mo>,</mo><mtext>H</mtext></mrow></msub></mfrac><mo>)</mo></mrow>
+          <mo>+</mo><mfrac><mn>1</mn><msub><mi>r</mi><mn>12</mn></msub></mfrac><mo>+</mo><mfrac><mn>2</mn><mi>R</mi></mfrac><mo>,</mo>
+          <mspace width="0.7em"/><msub><mi>E</mi><mtext>BO</mtext></msub><mo>(</mo><mi>R</mi><mo>)</mo><mo>=</mo><mo>⟨</mo><mi>Ψ</mi><mo>|</mo><msub><mover><mi>H</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>|</mo><mi>Ψ</mi><mo>⟩</mo><mo>=</mo><mi>T</mi><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub>
+        </math>
+      </div>
+      <p>Varying both <math><msup><mi>Ψ</mi><mo>*</mo></msup></math> and <math><mi>Ψ</mi></math> in <math><mi>W</mi><mo>=</mo><mo>∫</mo><msub><mi>L</mi><mtext>BO</mtext></msub><mspace width="0.15em"/><mi>d</mi><mi>t</mi></math>
+        (<math><mi>δ</mi><mi>W</mi><mo>=</mo><msub><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup></msub><mi>W</mi><mo>+</mo><msub><mi>δ</mi><mi>Ψ</mi></msub><mi>W</mi><mo>=</mo><mn>0</mn></math>) integrates by parts in time
+        (<math><mo>∫</mo><mi>u</mi><mspace width="0.15em"/><mi>d</mi><mi>v</mi><mo>=</mo><mo>[</mo><mi>u</mi><mi>v</mi><mo>]</mo><mo>−</mo><mo>∫</mo><mi>v</mi><mspace width="0.15em"/><mi>d</mi><mi>u</mi></math> with
+        <math><mi>u</mi><mo>=</mo><mo>−</mo><mfrac><mi>i</mi><mn>2</mn></mfrac><mi>Ψ</mi></math>, <math><mi>d</mi><mi>v</mi><mo>=</mo><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mi>d</mi><mi>t</mi></math>)
+        and in 3D space (<math><msub><mo>∫</mo><mi>Ω</mi></msub><mi>𝐮</mi><mo>⋅</mo><mo>(</mo><mo>∇</mo><mi>v</mi><mo>)</mo><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><mi>v</mi><mo>(</mo><mi>𝐮</mi><mo>⋅</mo><mi>𝐧</mi><mo>)</mo><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>v</mi><mo>(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>)</mo><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi></math>
+        matching <math><mi>𝐮</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∇</mo><mi>k</mi></msub><mi>Ψ</mi></math>, <math><mi>v</mi><mo>=</mo><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup></math>, <math><msub><mo>∇</mo><mi>k</mi></msub><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∇</mo><mi>k</mi><mn>2</mn></msubsup><mi>Ψ</mi></math> and its conjugate <math><mi>𝐮</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∇</mo><mi>k</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup></math>, <math><mi>v</mi><mo>=</mo><mi>δ</mi><mi>Ψ</mi></math>).
+        Diagonalizing <math><msub><mi>γ</mi><mn>1</mn></msub><mo>(</mo><mi>𝐫</mi><mo>;</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>)</mo><mo>=</mo><mn>2</mn><mo>∫</mo><mi>Ψ</mi><mo>(</mo><mi>𝐫</mi><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><msup><mi>d</mi><mn>3</mn></msup><msub><mi>𝐫</mi><mn>2</mn></msub></math>
+        into complex ETO natural orbitals <math><msub><mi>ψ</mi><mrow><mi>m</mi><mo>,</mo><mi>n</mi></mrow></msub><mo>∝</mo><msup><mi>e</mi><mrow><mi>i</mi><mi>m</mi><mi>ϕ</mi></mrow></msup></math>, Schwinger's regional generators of spatial translations (Ehrenfest momentum balance and stress-tensor traction <math><msub><mi>Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>n</mi><mi>j</mi></msub></math>), dilations, and Noether symmetries alongside local boundary deformations pair both conjugate halves to eliminate opposite currents and single out Bader's curved zero-flux surface <math><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></math>, where <math><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>G</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></math>.</p>
+    </div>
+    <div class="col">
+      <div class="ch">2 · Why QTAIM IQA and Oviedo IQA Differ on HeH⁺ (ΔV<sub>surf</sub> ≠ 0)</div>
+      <p>Expanding the Full-CI Hermitian exchange–correlation cumulant <math><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><msub><mi>ρ</mi><mn>2</mn></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>−</mo><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><msubsup><mi>g</mi><mi>ν</mi><mo>*</mo></msubsup><mo>(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo>)</mo></math>
+        into exact ETO Poisson modes <math><mo>−</mo><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mi>ν</mi></msub><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>g</mi><mi>ν</mi></msub></math> (<math><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></math>) and integrating by parts on <math><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub></math>
+        with <math><mi>𝐮</mi><mo>=</mo><mo>−</mo><mi>𝐄</mi><mo>=</mo><mo>∇</mo><mi>φ</mi></math>, <math><mi>v</mi><mo>=</mo><mi>φ</mi></math> (<math><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mi>c</mi></msub></math>) and <math><msub><mi>𝐮</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></math>, <math><msub><mi>v</mi><mi>ν</mi></msub><mo>=</mo><msubsup><mi>φ</mi><mi>ν</mi><mo>*</mo></msubsup></math> (<math><mo>∇</mo><mo>⋅</mo><msub><mi>𝐮</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>g</mi><mi>ν</mi></msub></math>) yields:</p>
+      <div class="eq">
+        <math display="block">
+          <msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo>
+          <msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        </math>
+      </div>
+      <div class="eq">
+        <math display="block">
+          <mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo>
+          <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+          <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>d</mi><mi>S</mi><mspace width="0.2em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mo>⋅</mo>
+          <mrow><mo>[</mo>
+            <mi>φ</mi><mi>𝐄</mi><mo>−</mo><munder><mo>∑</mo><mi>C</mi></munder><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup>
+            <mo>+</mo><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msubsup><mi>φ</mi><mi>ν</mi><mo>*</mo></msubsup><msub><mi>𝐄</mi><mi>ν</mi></msub>
+          <mo>]</mo></mrow><mo>≠</mo><mn>0</mn>
+        </math>
+      </div>
+      <p>Oviedo IQA (Blanco, Martín Pendás, and Francisco) splits <math><msub><mi>E</mi><mtext>int</mtext></msub><mo>(</mo><mtext>He</mtext><mo>,</mo><mtext>H</mtext><mo>)</mo></math> equally (<math><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>) between basins;
+        QTAIM IQA integrates the local 3D field energy density directly over <math><msub><mi>Ω</mi><mi>A</mi></msub></math> without any pairwise splitting convention,
+        making QTAIM IQA our primary regional energy partition going forward while Oviedo IQA supplies complementary intra- and inter-basin pair insight.</p>
+      <p id="live-bridge"></p>
+    </div>
+  </div>
+</section>
+
+<div class="controls" aria-label="Internuclear distance selector">
+  <span class="clab">Internuclear distance R (bohr)</span>
+  <div class="seg" role="group" aria-label="Internuclear distance R" id="r-seg"></div>
+</div>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">2D</span>Meridian density contours, gradient paths, and curved zero-flux surface</h2>
+    <div id="classic2d"></div>
+    <p class="note" id="classic-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">3D</span>Revolved curved interatomic surface and density envelopes (drag to rotate)</h2>
+    <div class="space" id="space3d" aria-label="Rotatable 3D revolved QTAIM view"></div>
+    <p class="note" id="space-note"></p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">Graph</span>Molecular graph, atomic charges, and Poincaré–Hopf topology</h2>
+    <div id="graph2d"></div>
+    <p class="note" id="graph-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">He &amp; H Basins</span>Side-by-side QTAIM IQA, Oviedo IQA, and Bader virial energies</h2>
+    <div class="tablewrap"><table id="atom-card"></table></div>
+    <p class="note" id="atom-note"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="dim">R Scan</span>QTAIM IQA, Oviedo IQA, nonzero surface flux ΔV<sub>surf</sub>, and pair interactions across R</h2>
+  <p class="note">Vertical reference marker indicates the Full-CI variational equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math>
+    where <math><mi>d</mi><msub><mi>E</mi><mtext>BO</mtext></msub><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></math> and Bader and Beddall's virial sum
+    <math><mo>(</mo><mo>−</mo><msup><mi>T</mi><mtext>He</mtext></msup><mo>)</mo><mo>+</mo><mo>(</mo><mo>−</mo><msup><mi>T</mi><mtext>H</mtext></msup><mo>)</mo></math> equals <math><msub><mi>E</mi><mtext>BO</mtext></msub><mo>(</mo><msub><mi>R</mi><mi>e</mi></msub><mo>)</mo></math>.
+    At compressed <math><mi>R</mi><mo>=</mo><mn>0.80</mn></math> bohr, HeH⁺ enters its <math><mo>(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>)</mo></math> mononuclear topology (<math><msub><mi>Ω</mi><mtext>He</mtext></msub><mo>=</mo><msup><mi>ℝ</mi><mn>3</mn></msup></math>, <math><msub><mi>Ω</mi><mtext>H</mtext></msub><mo>=</mo><mi>∅</mi></math>),
+    while across <math><mi>R</mi><mo>≥</mo><mn>1.00</mn></math> bohr Full-CI polarization preserves <math><mo>(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>)</mo></math> topology as <math><mi>N</mi><mo>(</mo><mtext>H</mtext><mo>)</mo><mo>→</mo><mn>0</mn></math> heterolytically.</p>
+  <div class="minis" id="minis"></div>
+</section>
+
+<section class="panel">
+  <h2><span class="dim">All 10 Geometries</span>Full-CI ETO energies, Poincaré–Hopf topology, and atomic partitions (click any row)</h2>
+  <div class="tablewrap"><table id="scan-table"></table></div>
+</section>
+
+<section class="panel">
+  <h2>Validation gates and primary ETO benchmarks</h2>
+  <div class="tablewrap"><table id="gates-table"></table></div>
+</section>
+
+<section class="panel">
+  <h2>Scope, caveats, and literature provenance</h2>
+  <div class="callout gap" id="gaps"></div>
+  <ul class="note" id="caveats"></ul>
+  <section class="refs callout" id="citations" aria-label="Literature references">
+    <div><b>Atoms in Molecules &amp; regional virial theorem.</b> R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) [record]; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) [read].</div>
+    <div><b>Oviedo Interacting Quantum Atoms (6D IQA).</b> M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) [record].</div>
+    <div><b>Kato cusps, Löwdin virial scaling, and HeH⁺ Born–Oppenheimer benchmarks.</b> T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) [record]; P.-O. Löwdin, <i>J. Mol. Spectrosc.</i> <b>3</b>, 46 (1959) [record]; K. Pachucki, <i>Phys. Rev. A</i> <b>85</b>, 042511 (2012), <code>arXiv:1203.3927</code> [read].</div>
+  </section>
+</section>
+
+<footer id="footer"></footer>
+</main>
+
+<script src="../assets/scene-render.js"></script>
+<script src="../assets/rfwb-views.js"></script>
+<script>window.QTAIM_DATA = "https://ftp.ericcbrown.com/pub/QTAIM/hehp-bo/";</script>
+<script>
+(function () {
+  "use strict";
+  const V = window.RfwbViews, RS = window.RfwbScene;
+  let S = null, rIdx = 4;
+
+  function clean(v, eps = 5e-13) { return Math.abs(v) < eps ? 0 : v; }
+  function fmt(v, d = 6) {
+    const x = clean(Number(v), 0.5 * Math.pow(10, -d));
+    if (x === 0) return (0).toFixed(d);
+    return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+  }
+  function sfmt(v, d = 6) {
+    const x = clean(Number(v), 0.5 * Math.pow(10, -d));
+    if (x === 0) return "+" + (0).toFixed(d);
+    return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(d);
+  }
+  function sci(v) {
+    const x = Number(v);
+    if (!Number.isFinite(x) || Math.abs(x) === 0) return "0";
+    return x.toExponential(2).replace("-", "−");
+  }
+
+  /* Zero-CDN-JS rotatable 3D canvas driven directly by RfwbScene.resolve(S, "space", param) */
+  class RevolvedCanvas3D {
+    constructor(host) {
+      this.host = host;
+      this.canvas = document.createElement("canvas");
+      host.innerHTML = "";
+      host.appendChild(this.canvas);
+      this.yaw = -0.62;
+      this.pitch = 0.36;
+      this.zoom = 1.0;
+      this.prims = [];
+      this.centerZ = 0.73;
+      let drag = null;
+      host.addEventListener("pointerdown", e => {
+        drag = [e.clientX, e.clientY, this.yaw, this.pitch];
+        try { host.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      host.addEventListener("pointermove", e => {
+        if (!drag) return;
+        this.yaw = drag[2] + (e.clientX - drag[0]) * 0.009;
+        this.pitch = Math.max(-1.35, Math.min(1.35, drag[3] + (e.clientY - drag[1]) * 0.009));
+        this.draw();
+      });
+      const end = () => { drag = null; };
+      host.addEventListener("pointerup", end);
+      host.addEventListener("pointercancel", end);
+      host.addEventListener("wheel", e => {
+        e.preventDefault();
+        this.zoom = Math.max(0.55, Math.min(2.4, this.zoom * (e.deltaY < 0 ? 1.08 : 0.925)));
+        this.draw();
+      }, { passive: false });
+      window.addEventListener("resize", () => this.draw());
+    }
+    setScene(scene, param, centerZ) {
+      this.prims = RS.resolve(scene, "space", param);
+      this.centerZ = centerZ;
+      this.draw();
+    }
+    project(x, y, z, W, H, scale) {
+      const cz = z - this.centerZ;
+      const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+      const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+      const x1 = cy * cz + sy * x;
+      const z1 = -sy * cz + cy * x;
+      const y2 = cp * y - sp * z1;
+      const z2 = sp * y + cp * z1;
+      const persp = 18 / Math.max(6, 18 - z2 * 0.35);
+      return [W * 0.5 + x1 * scale * persp, H * 0.5 - y2 * scale * persp, z2];
+    }
+    draw() {
+      const rect = this.host.getBoundingClientRect();
+      const W = Math.max(320, rect.width || 520), H = Math.max(240, rect.height || 390);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (this.canvas.width !== Math.round(W * dpr) || this.canvas.height !== Math.round(H * dpr)) {
+        this.canvas.width = Math.round(W * dpr);
+        this.canvas.height = Math.round(H * dpr);
+      }
+      const ctx = this.canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const cs = getComputedStyle(document.documentElement);
+      const colFg = cs.getPropertyValue("--fg").trim() || "#18202a";
+      const colIas = cs.getPropertyValue("--ias").trim() || "#d08a2e";
+      const colIso = cs.getPropertyValue("--iso2").trim() || "#4a8fc9";
+      const colPath = cs.getPropertyValue("--path").trim() || "#8a96a3";
+      const colChg = cs.getPropertyValue("--charge").trim() || "#b8342a";
+      const colAtom = cs.getPropertyValue("--atom").trim() || "#6a3fb0";
+      const colCm = cs.getPropertyValue("--cm").trim() || "#2459a6";
+      const span = Math.max(5.2, this.centerZ * 2 + 4.2);
+      const scale = (Math.min(W, H) / span) * 0.92 * this.zoom;
+
+      const contours = this.prims.filter(p => p.kind === "polyline" && p.role === "contour");
+      const pick = [contours[1] || contours[0], contours[6] || contours[contours.length - 1]].filter(Boolean);
+      ctx.lineWidth = 0.9;
+      for (let ic = 0; ic < pick.length; ic++) {
+        const pts = pick[ic].points;
+        ctx.strokeStyle = colIso;
+        ctx.globalAlpha = ic === 0 ? 0.28 : 0.48;
+        for (let k = 0; k < 12; k++) {
+          const ang = (k / 12) * Math.PI * 2;
+          ctx.beginPath();
+          pts.forEach((pt, j) => {
+            const [px, py] = this.project(pt[1] * Math.cos(ang), pt[1] * Math.sin(ang), pt[0], W, H, scale);
+            if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      }
+
+      ctx.strokeStyle = colPath;
+      ctx.globalAlpha = 0.25;
+      ctx.lineWidth = 0.8;
+      const paths = this.prims.filter(p => p.kind === "polyline" && p.role === "gradient-path");
+      for (let ip = 0; ip < paths.length; ip += 3) {
+        const pts = paths[ip].points;
+        for (let k = 0; k < 6; k++) {
+          const ang = (k / 6) * Math.PI * 2;
+          ctx.beginPath();
+          pts.forEach((pt, j) => {
+            const [px, py] = this.project(pt[1] * Math.cos(ang), pt[1] * Math.sin(ang), pt[0], W, H, scale);
+            if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      }
+
+      const surf = this.prims.find(p => p.kind === "polyline" && p.role === "surface");
+      if (surf && surf.points.length > 1) {
+        ctx.strokeStyle = colIas;
+        ctx.globalAlpha = 0.76;
+        ctx.lineWidth = 1.4;
+        const pts = surf.points;
+        const step = Math.max(1, Math.floor(pts.length / 7));
+        for (let ir = step; ir < pts.length; ir += step) {
+          const [tz, sr] = pts[ir];
+          ctx.beginPath();
+          for (let k = 0; k <= 40; k++) {
+            const ang = (k / 40) * Math.PI * 2;
+            const [px, py] = this.project(sr * Math.cos(ang), sr * Math.sin(ang), tz, W, H, scale);
+            if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        for (let k = 0; k < 8; k++) {
+          const ang = (k / 8) * Math.PI * 2;
+          ctx.beginPath();
+          pts.forEach((pt, j) => {
+            const [px, py] = this.project(pt[1] * Math.cos(ang), pt[1] * Math.sin(ang), pt[0], W, H, scale);
+            if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      }
+
+      ctx.globalAlpha = 1.0;
+      const bpath = this.prims.find(p => p.kind === "polyline" && p.role === "bond-path");
+      if (bpath && bpath.points.length > 1) {
+        ctx.strokeStyle = colFg;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        bpath.points.forEach((pt, j) => {
+          const [px, py] = this.project(pt[1], 0, pt[0], W, H, scale);
+          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+      for (const p of this.prims.filter(q => q.kind === "point")) {
+        const [px, py] = this.project(p.at[1], 0, p.at[0], W, H, scale);
+        if (p.role === "nucleus") {
+          ctx.fillStyle = p.label === "He" ? colAtom : colCm;
+          ctx.beginPath(); ctx.arc(px, py, p.label === "He" ? 7.2 : 5.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = colFg;
+          ctx.font = "600 13px Inter, sans-serif";
+          ctx.fillText(p.label || "", px - 7, py - 11);
+        } else if (p.role === "cp-bond") {
+          ctx.fillStyle = colChg;
+          ctx.fillRect(px - 4.5, py - 4.5, 9, 9);
+        }
+      }
+    }
+  }
+
+  let view3d = null;
+
+  function syncControls() {
+    const rHost = document.getElementById("r-seg");
+    rHost.innerHTML = "";
+    S.tables.points.forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(i === rIdx));
+      const tag = p.tag === "R_e" ? " (Rₑ)" : "";
+      const dec = p.tag === "R_e" ? 4 : 2;
+      b.textContent = p.R.toFixed(dec) + tag;
+      b.addEventListener("click", () => { rIdx = i; syncControls(); render(); });
+      rHost.appendChild(b);
+    });
+  }
+
+  function render() {
+    const pts = S.tables.points;
+    const pt = pts[rIdx];
+    const R = pt.R, sys = pt.system, he = pt.atoms[0], h = pt.atoms[1], ab = pt.pair_AB, res = pt.residuals;
+    const param = { r_index: rIdx };
+    const topo = `(${sys.topological_counts.join(", ")})`;
+    const pachTxt = sys.E_pachucki_ref !== null && sys.E_pachucki_ref !== undefined
+      ? ` (vs Pachucki benchmark <b>${sfmt(sys.E_total - sys.E_pachucki_ref, 6)} Ha</b>)`
+      : "";
+
+    document.getElementById("result").innerHTML =
+      `<div><b>Singlet Full CI in prolate-spheroidal ETOs</b> at <b>R = ${R.toFixed(6)} bohr</b>, topology <b>${topo}</b>: ` +
+      `total Born–Oppenheimer energy <b>E<sub>BO</sub>(R) = ${fmt(sys.E_total, 7)} Ha</b>${pachTxt}; ` +
+      `Kato nuclear cusp slopes <b>${fmt(sys.cusp_dlnrho_dr[0], 3)}</b> at He (exact −4) and ` +
+      `<b>${sys.has_bcp ? fmt(sys.cusp_dlnrho_dr[1], 3) : "bare H⁺ inside Ω_He"}</b>${sys.has_bcp ? " at H (exact −2)" : ""}.</div>` +
+      `<div><b>QTAIM IQA:</b> <b>E<sub>QTAIM</sub>(He) = ${fmt(he.E_QTAIM, 6)} Ha</b>, <b>E<sub>QTAIM</sub>(H) = ${fmt(h.E_QTAIM, 6)} Ha</b> · ` +
+      `<b>Oviedo IQA:</b> <b>E<sub>Oviedo</sub>(He) = ${fmt(he.E_Oviedo, 6)} Ha</b>, <b>E<sub>Oviedo</sub>(H) = ${fmt(h.E_Oviedo, 6)} Ha</b> · ` +
+      `nonzero surface flux <b>ΔV<sub>surf</sub>(Ω<sub>He</sub>) = ${sfmt(he.dV_surf, 6)} Ha</b> ` +
+      `(Green bridge residuals: He <b>${sci(res.bridge_abs_diff_He)} Ha</b>, H <b>${sci(res.bridge_abs_diff_H)} Ha</b>).</div>`;
+
+    document.getElementById("live-bridge").innerHTML =
+      `At <b>R = ${R.toFixed(4)} bohr</b>: ` +
+      `<span class="num">V<sub>Oviedo</sub>(He) − ΔV<sub>surf</sub>(He) = ${fmt(he.V_Oviedo - he.dV_surf, 6)} Ha</span> matches ` +
+      `<span class="num">V<sub>QTAIM</sub>(He) = ${fmt(he.V_QTAIM, 6)} Ha</span> to <span class="num">${sci(res.bridge_abs_diff_He)} Ha</span>, ` +
+      `while <span class="num">E<sub>QTAIM</sub>(He) + E<sub>QTAIM</sub>(H)</span> and <span class="num">E<sub>Oviedo</sub>(He) + E<sub>Oviedo</sub>(H)</span> agree to <span class="num">${sci(res.QTAIM_minus_Oviedo_sum)} Ha</span>.`;
+
+    const padT = Math.max(2.0, 0.44 * R);
+    const bounds = { t: [-padT, R + padT], s: [-3.0, 3.0] };
+    V.classic(S, "classic", param, document.getElementById("classic2d"), { bounds });
+    document.getElementById("classic-note").innerHTML = sys.has_bcp
+      ? `He at <span class="num">z = 0</span>, H at <span class="num">z = ${R.toFixed(4)}</span> bohr, and bond critical point at <span class="num">z<sub>b</sub> = ${pt.bcp.t.toFixed(4)}</span> bohr ` +
+        `(<span class="num">ρ<sub>b</sub> = ${fmt(pt.bcp.rho, 5)}</span> au, <span class="num">∇²ρ<sub>b</sub> = ${sfmt(pt.bcp.laplacian, 5)}</span> au). ` +
+        `The zero-flux surface <span class="num">S<sub>HeH</sub></span> curves strongly toward the proton and carries flux <span class="num">ΔV<sub>surf</sub>(Ω<sub>He</sub>) = ${sfmt(he.dV_surf, 6)} Ha</span>.`
+      : (R < 1.0
+        ? `Compressed mononuclear <span class="num">(1, 0, 0, 0)</span> regime at <span class="num">R = ${R.toFixed(2)}</span> bohr: the steep helium density gradient exceeds the proton's <span class="num">−2 Z<sub>H</sub></span> cusp slope, so <span class="num">Ω<sub>He</sub> = ℝ³</span> encloses both nuclei cleanly with no spurious Gaussian critical points.`
+        : `Heterolytic dissociation <span class="num">He(1s²) + H⁺</span> in <span class="num">(1, 0, 0, 0)</span> topology at <span class="num">R = ${R.toFixed(2)}</span> bohr: <span class="num">Ω<sub>He</sub> = ℝ³</span> holds all <span class="num">2.0000 e</span>, while the bare proton <span class="num">H⁺</span> sits inside <span class="num">Ω<sub>He</sub></span> and contributes punctured-sphere flux <span class="num">ΔV<sub>surf</sub>(Ω<sub>He</sub>) = −½ E<sub>int</sub> = ${sfmt(he.dV_surf, 6)} Ha</span>.`);
+
+    if (!view3d) view3d = new RevolvedCanvas3D(document.getElementById("space3d"));
+    view3d.setScene(S, param, 0.5 * R);
+    document.getElementById("space-note").innerHTML = sys.has_bcp
+      ? `Revolved curved zero-flux surface <span class="num">S<sub>HeH</sub></span> (gold) with asymptotic tangent cone, He nucleus (violet), H nucleus (blue), and density envelopes.`
+      : `Mononuclear <span class="num">(1, 0, 0, 0)</span> density envelopes around <span class="num">He</span> (violet) with the bare proton <span class="num">H⁺</span> (blue) embedded inside <span class="num">Ω<sub>He</sub> = ℝ³</span>.`;
+
+    V.graph(S, "graph", param, document.getElementById("graph2d"), {
+      bounds: { t: [-0.95, R + 0.95], s: [-0.8, 0.8] },
+      atoms: pt.atoms.map(x => ({ N: clean(x.N, 5e-5), q: clean(x.q, 5e-5) })),
+      caption: `Full CI · R = ${R.toFixed(4)} bohr · ${topo}`
+    });
+    document.getElementById("graph-note").innerHTML =
+      `Populations <span class="num">N(He) = ${fmt(he.N, 6)} e</span> (<span class="num">q = ${sfmt(he.q, 6)}</span>) and ` +
+      `<span class="num">N(H) = ${fmt(h.N, 6)} e</span> (<span class="num">q = ${sfmt(h.q, 6)}</span>); ` +
+      `raw closure <span class="num">|N<sub>He</sub> + N<sub>H</sub> − 2| = ${sci(res.raw_N_closure)}</span> and regional Hermiticity <span class="num">|L(Ω<sub>A</sub>)| = ${sci(res.max_abs_L_basin)} Ha</span>.`;
+
+    const virSum = he.E_vir + h.E_vir;
+    const qtaimSum = he.E_QTAIM + h.E_QTAIM;
+    const oviedoSum = he.E_Oviedo + h.E_Oviedo;
+    const cardRows = [
+      ["Electron population N(Ω_A)", fmt(he.N, 6), fmt(h.N, 6), fmt(he.N + h.N, 6) + " e"],
+      ["Net atomic charge q(Ω_A) = Z_A − N(Ω_A)", sfmt(he.q, 6), sfmt(h.q, 6), sfmt(he.q + h.q, 6) + " e"],
+      ["Kinetic energy T(Ω_A) = G(Ω_A) = K(Ω_A)", fmt(he.T, 6), fmt(h.T, 6), fmt(he.T + h.T, 6) + " Ha"],
+      ["QTAIM IQA potential V_QTAIM(Ω_A)", fmt(he.V_QTAIM, 6), fmt(h.V_QTAIM, 6), fmt(he.V_QTAIM + h.V_QTAIM, 6) + " Ha"],
+      ["Oviedo IQA potential V_Oviedo(Ω_A)", fmt(he.V_Oviedo, 6), fmt(h.V_Oviedo, 6), fmt(he.V_Oviedo + h.V_Oviedo, 6) + " Ha"],
+      ["Surface flux ΔV_surf(Ω_A) = V_Oviedo − V_QTAIM", sfmt(he.dV_surf, 6), sfmt(h.dV_surf, 6), sfmt(he.dV_surf + h.dV_surf, 6) + " Ha"],
+      ["Bader virial potential V_vir(Ω_A) = −2 T(Ω_A)", fmt(he.V_vir, 6), fmt(h.V_vir, 6), fmt(he.V_vir + h.V_vir, 6) + " Ha"],
+      ["QTAIM IQA atomic energy E_QTAIM(Ω_A)", fmt(he.E_QTAIM, 6), fmt(h.E_QTAIM, 6), fmt(qtaimSum, 6) + " Ha"],
+      ["Oviedo IQA atomic energy E_Oviedo(Ω_A)", fmt(he.E_Oviedo, 6), fmt(h.E_Oviedo, 6), fmt(oviedoSum, 6) + " Ha"],
+      ["Bader virial atomic energy E_vir(Ω_A) = −T(Ω_A)", fmt(he.E_vir, 6), fmt(h.E_vir, 6), fmt(virSum, 6) + " Ha"],
+      ["Oviedo net intra-basin energy E_net(Ω_A)", fmt(he.E_net, 6), fmt(h.E_net, 6), `E_int = ${sfmt(ab.E_int_AB, 6)} Ha`]
+    ];
+    document.getElementById("atom-card").innerHTML =
+      `<thead><tr><th>quantity</th><th>He (Z=2)</th><th>H (Z=1)</th><th>He + H / pair</th></tr></thead><tbody>` +
+      cardRows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("") + `</tbody>`;
+
+    document.getElementById("atom-note").innerHTML = pt.tag === "R_e"
+      ? `At the Full-CI variational equilibrium <span class="num">R<sub>e</sub> = ${R.toFixed(6)}</span> bohr, <span class="num">dE<sub>BO</sub>/dR = 0</span>, so Bader and Beddall's virial sum <span class="num">E<sub>vir</sub>(He) + E<sub>vir</sub>(H) = −T</span> matches <span class="num">E<sub>BO</sub></span> to <span class="num">${sci(Math.abs(virSum - sys.E_total))} Ha</span>, while QTAIM IQA and Oviedo IQA still differ on individual basins by <span class="num">ΔV<sub>surf</sub> = ${sfmt(he.dV_surf, 6)} Ha</span>.`
+      : `Away from <span class="num">R<sub>e</sub></span>, the virial sum differs from <span class="num">E<sub>BO</sub></span> by the clamped nuclear virial <span class="num">R dE<sub>BO</sub>/dR = ${sfmt(sys.R_dE_dR, 6)} Ha</span> (virial theorem residual <span class="num">${sci(res.virial_total_law_err)} Ha</span>), whereas both QTAIM IQA and Oviedo IQA sum to <span class="num">E<sub>BO</sub>(R)</span> at every <span class="num">R</span>.`;
+
+    const mHost = document.getElementById("minis");
+    mHost.innerHTML = "";
+    const reRef = [{ x: S.tables.R_eq_bohr, label: "R_e", colour: "var(--diff)" }];
+    mHost.append(
+      V.mini("He basin: QTAIM, Oviedo, and virial", "Ha", [
+        { name: "E_QTAIM", colour: "var(--atom)", points: pts.map(p => [p.R, p.atoms[0].E_QTAIM]) },
+        { name: "E_Oviedo", colour: "var(--diff)", dash: "4 3", points: pts.map(p => [p.R, p.atoms[0].E_Oviedo]) },
+        { name: "E_vir", colour: "var(--target)", dash: "2 2", points: pts.map(p => [p.R, p.atoms[0].E_vir]) }
+      ], { xlabel: "R (bohr)", marker: R, refs: reRef }),
+      V.mini("H basin: QTAIM, Oviedo, and virial", "Ha", [
+        { name: "E_QTAIM", colour: "var(--cm)", points: pts.map(p => [p.R, p.atoms[1].E_QTAIM]) },
+        { name: "E_Oviedo", colour: "var(--diff)", dash: "4 3", points: pts.map(p => [p.R, p.atoms[1].E_Oviedo]) },
+        { name: "E_vir", colour: "var(--target)", dash: "2 2", points: pts.map(p => [p.R, p.atoms[1].E_vir]) }
+      ], { xlabel: "R (bohr)", marker: R, refs: reRef }),
+      V.mini("Nonzero surface flux ΔV_surf(Ω_A)", "Ha", [
+        { name: "ΔV_surf(He)", colour: "var(--charge)", points: pts.map(p => [p.R, p.atoms[0].dV_surf]) },
+        { name: "ΔV_surf(H)", colour: "var(--cm)", dash: "4 3", points: pts.map(p => [p.R, p.atoms[1].dV_surf]) }
+      ], { xlabel: "R (bohr)", marker: R, refs: reRef }),
+      V.mini("Oviedo pair terms: V_cl, V_xc, and E_int", "Ha", [
+        { name: "V_cl", colour: "var(--charge)", points: pts.map(p => [p.R, p.pair_AB.V_cl_AB]) },
+        { name: "V_xc", colour: "var(--atom)", dash: "4 3", points: pts.map(p => [p.R, p.pair_AB.V_xc_AB]) },
+        { name: "E_int", colour: "var(--fg)", points: pts.map(p => [p.R, p.pair_AB.E_int_AB]) }
+      ], { xlabel: "R (bohr)", marker: R, refs: reRef })
+    );
+
+    const rows = pts.map((p, i) => {
+      const a0 = p.atoms[0], a1 = p.atoms[1];
+      const brMax = Math.max(p.residuals.bridge_abs_diff_He, p.residuals.bridge_abs_diff_H);
+      const rLab = p.tag === "R_e" ? `${p.R.toFixed(6)} (R<sub>e</sub>)` : p.R.toFixed(6);
+      return `<tr class="${i === rIdx ? "here" : ""}" style="cursor:pointer" data-ridx="${i}">` +
+        `<td>${rLab}</td>` +
+        `<td>(${p.system.topological_counts.join(",")})</td>` +
+        `<td>${fmt(p.system.E_total, 7)}</td>` +
+        `<td>${fmt(a0.N, 5)}</td>` +
+        `<td>${fmt(a0.E_QTAIM, 6)}</td>` +
+        `<td>${fmt(a0.E_Oviedo, 6)}</td>` +
+        `<td>${fmt(a1.E_QTAIM, 6)}</td>` +
+        `<td>${fmt(a1.E_Oviedo, 6)}</td>` +
+        `<td>${sfmt(a0.dV_surf, 6)}</td>` +
+        `<td>${sci(brMax)}</td></tr>`;
+    }).join("");
+    const st = document.getElementById("scan-table");
+    st.innerHTML =
+      `<thead><tr><th>R (bohr)</th><th>topology</th><th>E<sub>BO</sub> (Ha)</th><th>N(He)</th>` +
+      `<th>E<sub>QTAIM</sub>(He)</th><th>E<sub>Oviedo</sub>(He)</th><th>E<sub>QTAIM</sub>(H)</th>` +
+      `<th>E<sub>Oviedo</sub>(H)</th><th>ΔV<sub>surf</sub>(He)</th><th>max |bridge|</th></tr></thead><tbody>${rows}</tbody>`;
+    st.querySelectorAll("tr[data-ridx]").forEach(tr => {
+      tr.addEventListener("click", () => { rIdx = Number(tr.dataset.ridx); syncControls(); render(); });
+    });
+  }
+
+  function renderStatic() {
+    const gs = S.series.gates.gates;
+    document.getElementById("gates-table").innerHTML =
+      `<thead><tr><th>gate</th><th>description</th><th>measured</th><th>status</th></tr></thead><tbody>` +
+      gs.map(g => {
+        const m = Object.entries(g.measured).map(([k, v]) => `${k}: ${typeof v === "number" ? (Math.abs(v) < 1e-3 && v !== 0 ? sci(v) : fmt(v, 6)) : JSON.stringify(v)}`).join(" · ");
+        return `<tr><td><code>${g.id}</code></td><td style="white-space:normal">${g.description}</td><td>${m}</td><td><b>${g.pass ? "PASS" : "FAIL"}</b></td></tr>`;
+      }).join("") + `</tbody>`;
+    document.getElementById("gaps").innerHTML = (S.gap_candidates || []).map(x => `<div>${x}</div>`).join("");
+    document.getElementById("caveats").innerHTML = (S.caveats || []).map(c => `<li>${c}</li>`).join("");
+    const pr = S.provenance;
+    document.getElementById("footer").innerHTML =
+      `<div>Scene: <code>scene-hehp-bo.json</code> from <code>${pr.computation}</code> and <code>${pr.c_kernel}</code> ` +
+      `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
+  }
+
+  fetch((window.QTAIM_DATA || "") + "scene-hehp-bo.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
+    S = scene;
+    const rDef = (S.parameters || []).find(p => p.name === "r_index");
+    if (rDef && Number.isInteger(rDef.default)) rIdx = rDef.default;
+    syncControls();
+    renderStatic();
+    render();
+  }).catch(e => {
+    document.getElementById("result").innerHTML = `<p>The scene file could not be loaded (${e.message}).</p>`;
+  });
+})();
+</script>
+</body>
+</html>

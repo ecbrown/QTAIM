@@ -1,0 +1,286 @@
+<title>The Interacting Quantum Atoms Model: Oviedo IQA and QTAIM IQA · QTAIM</title>
+<meta name="description" content="Building on Bader's zero-flux basins away from equilibrium: underbracketed derivations and geometric diagrams of Oviedo IQA alongside QTAIM IQA, joined by Green's theorem on a punctured atom and anchored in ETOs on H₂⁺ and HeH⁺.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Interacting Quantum Atoms · Atomic Potential Energy</div>
+  <h1>The Interacting Quantum Atoms model: Oviedo IQA and QTAIM IQA</h1>
+  <p class="lede">In <a href="../bo-spine/">Bader's atoms from Schwinger's action principle</a>, the zero-flux boundary
+    condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
+    carves space into open atomic basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, fixes each atom's kinetic energy
+    <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>,
+    and gives exact equilibrium energies <math><mrow><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup></mrow></math> when
+    <math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math>. Away from equilibrium,
+    how does the Coulomb potential energy <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">⟩</mo></mrow></math>
+    partition across Bader's basins at every bond length? Here we work step by step—with underbracketed terms, numbered
+    steps, and a punctured-basin diagram—through <b>Oviedo IQA</b> (Blanco, Martín Pendás, and Francisco) and
+    <b>QTAIM IQA</b>, prove the surface-flux bridge between them, and show why we present Oviedo IQA here and run with
+    QTAIM IQA as Schwinger's action moves beyond Born–Oppenheimer into <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
+</header>
+
+<nav class="callout" aria-label="Chapters in this article">
+  <b>Four steps on the chalkboard</b>
+  <ol>
+    <li><a href="#ch1">Partitioning V<sub>BO</sub> on Bader's basins: Oviedo IQA (Blanco, Martín Pendás, and Francisco)</a></li>
+    <li><a href="#ch2">Where do 1/r<sub>12</sub> and −Z<sub>A</sub>/r<sub>iA</sub> come from? Numbered steps eliminating φ</a></li>
+    <li><a href="#ch3">QTAIM IQA: partitioning the 3D electric field inside Ω<sub>A</sub> before crossing ∂Ω<sub>A</sub></a></li>
+    <li><a href="#ch4">Green's theorem on a punctured atom &amp; ETO benchmarks (H₂⁺ and HeH⁺)</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="ch1">
+  <h2>1. Partitioning <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> on Bader's basins: Oviedo IQA (2005)</h2>
+  <p>At the University of Oviedo, Blanco, Martín Pendás, and Francisco partitioned <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><mi>Ψ</mi><mo stretchy="false">|</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">|</mo><mi>Ψ</mi><mo stretchy="false">⟩</mo></mrow></math> across all geometries in three clean moves:</p>
+
+  <ol class="math-steps">
+    <li><b>Insert basin indicator functions <math><mrow><mn>1</mn><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Θ</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</b> every 3D integral splits over single basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, and every 6D two-electron integral splits over basin pairs <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>.</li>
+    <li><b>Separate classical density from quantum exchange–correlation:</b> write the spinless pair density <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>N</mi><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>σ</mi><mn>2</mn></msub></mrow></msub><mo>∫</mo><msup><mrow><mo stretchy="false">|</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><msub><mi>x</mi><mn>3</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub></mrow></math> as <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>+</mo><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> (with a plus sign here so <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> is negative on average; several Oviedo papers write <math><mrow><msub><mi>ρ</mi><mn>2</mn></msub><mo>=</mo><mi>ρ</mi><mi>ρ</mi><mo>−</mo><msub><mi>ρ</mi><mi>X</mi></msub></mrow></math>).</li>
+    <li><b>Group into intra-atomic self-energies and symmetric <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair shares:</b> gather each atom's total charge density <math><mrow><msubsup><mi>ρ</mi><mtext>tot</mtext><mi>A</mi></msubsup><mo>=</mo><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>Θ</mi><mi>A</mi></msub><mi>ρ</mi></mrow></math> so nuclear repulsion <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>, cross-attractions <math><mrow><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></mrow></math>, and Hartree repulsion combine into one classical electrostatic term <math><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>:</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">Oviedo IQA (Blanco, Martín Pendás, and Francisco) — each piece named</span>
+    <math display="block">
+      <mrow>
+        <mi>E</mi><mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><munder><mo>∑</mo><mi>A</mi></munder><msubsup><mi>E</mi><mtext>net</mtext><mi>A</mi></msubsup></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>intra-atomic self-energies</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder><mo>∑</mo><mrow><mi>A</mi><mo>&lt;</mo><mi>B</mi></mrow></munder>
+        <mrow><mo stretchy="false">(</mo>
+          <munder>
+            <munder><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>classical ionicity</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>quantum covalency</mtext>
+          </munder>
+        <mo stretchy="false">)</mo></mrow>
+        <mo>,</mo><mspace width="1.0em"/>
+        <msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup>
+        <mo>=</mo><msubsup><mi>E</mi><mtext>net</mtext><mi>A</mi></msubsup>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></munder><mrow><mo stretchy="false">(</mo><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>symmetric 1/2 share of pair interactions</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+</section>
+
+<section class="prose-sec" id="ch2">
+  <h2>2. Where do <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub></mrow></math> and <math><mrow><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msub><mi>r</mi><mrow><mi>i</mi><mi>A</mi></mrow></msub></mrow></math> come from? Numbered steps eliminating <math><mi>φ</mi></math></h2>
+  <p>Where did the action-at-a-distance operator <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> come from in the first place?
+    In electrostatics (<math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math>), attraction and repulsion sit locally inside the scalar potential <math><mrow><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> coupled to the microscopic net charge density <math><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>Z</mi><mi>A</mi></msub><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><mi>δ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Electrostatic integral L<sub>φ</sub>[φ; Ω] = ∫<sub>Ω</sub> ℒ<sub>φ</sub>(<b>r</b>) dV — and its calculus parabola warm-up</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>L</mi><mi>φ</mi></msub><mrow><mo stretchy="false">[</mo><mi>φ</mi><mo>;</mo><mi>Ω</mi><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub><msub><mi>ℒ</mi><mi>φ</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <msub><mo>∫</mo><mi>Ω</mi></msub>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>quadratic field energy</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>linear charge×potential coupling</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>,</mo><mspace width="1.1em"/>
+        <mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mi>b</mi><mi>x</mi>
+        <mo>=</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>vanishes at x = x_⋆</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>b</mi><mspace width="0.1em"/><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>surviving −V_BO</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mi>φ</mi></math> has no time derivative in Coulomb gauge (<math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math>), eliminating <math><mi>φ</mi></math> over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> uses the 3D integration-by-parts model form <math><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>𝐮</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>v</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><mi>v</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>v</mi><mo stretchy="false">(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> (the 3D counterpart of <math><mrow><mo>∫</mo><mi>u</mi><mspace width="0.1em"/><mi>d</mi><mi>v</mi><mo>=</mo><mo stretchy="false">[</mo><mi>u</mi><mi>v</mi><mo stretchy="false">]</mo><mo>−</mo><mo>∫</mo><mi>v</mi><mspace width="0.1em"/><mi>d</mi><mi>u</mi></mrow></math>) step by step in five numbered steps:</p>
+
+  <ol class="math-steps">
+    <li><b>Write the parabola dictionary (<math><mrow><mi>φ</mi><mo>→</mo><mn>0</mn></mrow></math> at infinity):</b> <math><mrow><mi>x</mi><mo>↔</mo><mi>φ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>a</mi><mo>↔</mo><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mo>∇</mo><mn>2</mn></msup></mrow></math>, <math><mrow><mi>b</mi><mo>↔</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, and <math><mrow><mi>a</mi><msub><mi>x</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><mi>b</mi><mo>↔</mo><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> (Poisson's equation, solved by <math><mrow><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><mo stretchy="false">(</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>).</li>
+    <li><b>Expand around <math><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub></math>:</b> set <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>+</mo><mi>δ</mi><mi>φ</mi></mrow></math> so <math><mrow><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>φ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math>.</li>
+    <li><b>First integration by parts (cancel the linear <math><mrow><mi>δ</mi><mi>φ</mi></mrow></math> cross-term) — match <math><mrow><mi>𝐮</mi><mo>,</mo><mo>∇</mo><mi>v</mi><mo>,</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> set <math><mrow><mi>𝐮</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> and <math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mo>∇</mo><mo stretchy="false">(</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><mi>φ</mi></mrow></math>. Plugging into the model form on <math><msub><mi>B</mi><mi>R</mi></msub></math> gives <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∫</mo><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>δ</mi><mi>φ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>R</mi></msub></msub><mi>δ</mi><mi>φ</mi><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>+</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>; as <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math>, the sphere term vanishes as <math><mrow><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>⋅</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>2</mn></mrow></msup><mo>⋅</mo><mn>4</mn><mi>π</mi><msup><mi>R</mi><mn>2</mn></msup><mo>∼</mo><msup><mi>R</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>→</mo><mn>0</mn></mrow></math>, and <math><mrow><mo>+</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> cancels <math><mrow><mo>−</mo><mo>∫</mo><msub><mi>ρ</mi><mi>c</mi></msub><mi>δ</mi><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.</li>
+    <li><b>Second integration by parts (evaluate <math><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math>) — match <math><mrow><mi>𝐮</mi><mo>,</mo><mo>∇</mo><mi>v</mi><mo>,</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> set <math><mrow><mi>𝐮</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mi>c</mi></msub></mrow></math> and <math><mrow><mo>∇</mo><mi>v</mi><mo>=</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⟹</mo><mi>v</mi><mo>=</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub></mrow></math>, giving <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∫</mo><msub><mi>B</mi><mi>R</mi></msub></msub><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>R</mi></msub></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∫</mo><msub><mi>B</mi><mi>R</mi></msub></msub><msub><mi>ρ</mi><mi>c</mi></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>.</li>
+    <li><b>Send <math><mrow><mi>R</mi><mo>→</mo><mi>∞</mi></mrow></math> and subtract bare point-particle self-energies:</b> <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> leaves <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∬</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ρ</mi><mi>c</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>; dropping <math><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></math> and <math><mrow><mi>A</mi><mo>=</mo><mi>B</mi></mrow></math> self-terms produces <math><mrow><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><msub><mi>L</mi><mtext>BO</mtext></msub></math> (and <math><mrow><mo>+</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> in <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math>). Over a <i>finite</i> basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, however, the boundary integral <math><mrow><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">(</mo><msub><mi>𝐄</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math> sits right between bonded nuclei and does <i>not</i> vanish when the bond is polar!</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="ch3">
+  <h2>3. QTAIM IQA: partitioning the 3D electric field inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> before crossing <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></h2>
+  <p>Partitioning space into Bader's zero-flux basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> <i>before</i> integrating <math><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>φ</mi><mo lspace="0" rspace="0">⋆</mo></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math> across interatomic walls defines <b>QTAIM IQA</b>.
+    With nuclear fields <math><mrow><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><mo>−</mo><mo>∇</mo><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>C</mi></msub><mo>/</mo><msub><mi>r</mi><mi>C</mi></msub><mo stretchy="false">)</mo></mrow></math>, mean total field <math><mrow><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo>=</mo><msub><mo>∑</mo><mi>C</mi></msub><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>e</mi></msub></mrow></math> (<math><mrow><msub><mi>φ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo>∫</mo><mi>ρ</mi><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>), and spectral cumulant modes <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> carrying mode fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math> (<math><mrow><msub><mi>φ</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>∫</mo><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">|</mo></mrow><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">QTAIM IQA: V<sub>QTAIM</sub>(Ω<sub>A</sub>) and E<sub>QTAIM</sub><sup>A</sup> = T<sup>A</sup> + V<sub>QTAIM</sub>(Ω<sub>A</sub>)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>V</mi><mtext>QTAIM</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>mean molecular field</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><munder><mo>∑</mo><mi>C</mi></munder><msup><mrow><mo stretchy="false">|</mo><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>bare nuclear self-fields</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><mrow><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>xc fluctuation modes</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>,</mo><mspace width="0.8em"/>
+        <msubsup><mi>E</mi><mtext>QTAIM</mtext><mi>A</mi></msubsup><mo>=</mo><msup><mi>T</mi><mi>A</mi></msup><mo>+</mo><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Near <math><msub><mi>𝐑</mi><mi>A</mi></msub></math>, <math><mrow><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> cancels <math><mrow><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mi>A</mi><mn>4</mn></msubsup></mrow></math> and leaves <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup><mo stretchy="false">)</mo></mrow></math>, which integrates finitely against spherical shell area <math><mrow><mn>4</mn><mi>π</mi><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup><mspace width="0.1em"/><mi>d</mi><msub><mi>r</mi><mi>A</mi></msub></mrow></math>.
+    In the divergence-equivalent family <math><mrow><msub><mi>u</mi><mi>λ</mi></msub><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mi>λ</mi><mo>/</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mi>φ</mi><mi>𝐄</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>λ</mi><mo>=</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> is Oviedo IQA (resolving pairwise <math><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math> and <math><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></math>) while <math><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow></math> is QTAIM IQA. We place Oviedo IQA here so both decompositions stand side by side, and we run with <b>QTAIM IQA</b> going forward because a 3D field integral inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> generalizes directly to external fields, radiation, quantum nuclei, and relativity.</p>
+</section>
+
+<section class="prose-sec" id="ch4">
+  <h2>4. Green's theorem on a punctured atom &amp; ETO benchmarks (<math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math> and <math><msup><mtext>HeH</mtext><mo lspace="0" rspace="0">+</mo></msup></math>)</h2>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Punctured atomic basin Omega_A minus tiny ball B_epsilon around nucleus R_A, showing inward normal on inner sphere S_epsilon and electric field crossing polar zero-flux wall S_AB">
+      <defs>
+        <marker id="p-ch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--charge)"/>
+        </marker>
+        <marker id="p-df" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diff)"/>
+        </marker>
+      </defs>
+      <rect x="8" y="8" width="664" height="214" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <!-- Electric field lines crossing S_AB in polar HeH+ -->
+      <path d="M 226 88 C 286 70, 355 68, 468 92" fill="none" stroke="var(--diff)" stroke-width="1.7" marker-end="url(#p-df)"/>
+      <path d="M 226 142 C 286 160, 355 162, 468 138" fill="none" stroke="var(--diff)" stroke-width="1.7" marker-end="url(#p-df)"/>
+      <!-- Curved polar zero-flux wall S_AB -->
+      <path d="M 410 18 Q 345 115 410 212" fill="none" stroke="var(--atom)" stroke-width="3"/>
+      <!-- Outward normal n_A on S_AB -->
+      <line x1="378" y1="68" x2="430" y2="55" stroke="var(--charge)" stroke-width="2.2" marker-end="url(#p-ch)"/>
+      <!-- Punctured ball B_epsilon around R_A -->
+      <circle cx="195" cy="115" r="34" fill="var(--surface)" stroke="var(--target)" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <circle cx="195" cy="115" r="5.5" fill="var(--cm)"/>
+      <!-- Inward normal -r_hat_A on S_epsilon -->
+      <line x1="229" y1="115" x2="206" y2="115" stroke="var(--charge)" stroke-width="2" marker-end="url(#p-ch)"/>
+      <circle cx="505" cy="115" r="5.5" fill="var(--cm)"/>
+      <!-- Labels -->
+      <text x="28" y="34" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Punctured basin Ω_A \ B_ε(R_A)</text>
+      <text x="122" y="168" fill="var(--target)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Inner sphere S_ε (normal −r̂_A): 4πε² · Z_A/ε² = O(1)</text>
+      <text x="436" y="57" fill="var(--charge)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">outward n_A on ∂Ω_A</text>
+      <text x="424" y="206" fill="var(--atom)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Polar zero-flux wall ∂Ω_A (∇ρ · n_A = 0)</text>
+      <text x="275" y="56" fill="var(--diff)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Electric field E crosses wall (E · n_A ≠ 0 ⇒ ΔV_surf ≠ 0)</text>
+    </svg>
+    <figcaption><b>Graphical bookkeeping of the Punctured-Ball Bridge Theorem:</b> scooping out <math><mrow><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> gives two boundaries—the inner sphere <math><msub><mi>S</mi><mi>ε</mi></msub></math> (which supplies the missing half of nuclear Coulomb energy as <math><mrow><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo lspace="0" rspace="0">+</mo></msup></mrow></math>) and the outer zero-flux surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> (where <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>, yet <math><mrow><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>≠</mo><mn>0</mn></mrow></math> in a polar bond).</figcaption>
+  </figure>
+
+  <ol class="math-steps">
+    <li><b>Product rule on <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>:</b> for <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math> with <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐄</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mtext>src</mtext></msub></mrow></math>, <math><mrow><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>=</mo><mo>−</mo><mo>∇</mo><mo>⋅</mo><mo stretchy="false">(</mo><mi>φ</mi><mi>𝐄</mi><mo stretchy="false">)</mo><mo>+</mo><mn>4</mn><mi>π</mi><msub><mi>ρ</mi><mtext>src</mtext></msub><mi>φ</mi></mrow></math>.</li>
+    <li><b>Divergence theorem:</b> <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>∫</mo><msup><mrow><mo stretchy="false">|</mo><mi>𝐄</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∫</mo><msub><mi>ρ</mi><mtext>src</mtext></msub><mi>φ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><msub><mo>∮</mo><msub><mi>S</mi><mi>ε</mi></msub></msub><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>−</mo><msub><mover accent="true"><mi>𝐫</mi><mo>^</mo></mover><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>.</li>
+    <li><b>Improper limit on <math><msub><mi>S</mi><mi>ε</mi></msub></math>:</b> subtracting <math><mrow><msubsup><mi>φ</mi><mi>A</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup></mrow></math>, <math><mrow><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mi>π</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></math> hands back <math><mrow><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><mo stretchy="false">(</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo stretchy="false">)</mo></mrow></math> (full details in <a href="../bg-punctured-greens/">Green's theorem on a punctured atomic basin</a>).</li>
+    <li><b>Sum volume + <math><msub><mi>S</mi><mi>ε</mi></msub></math> + <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>:</b> opposite normals <math><mrow><msub><mi>𝐧</mi><mi>B</mi></msub><mo>=</mo><mo>−</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> cancel interior walls in pairs (<math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>):</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">The Exact Bridge Theorem between Oviedo IQA and QTAIM IQA</span>
+    <math display="block">
+      <mrow>
+        <munder>
+          <munder><msubsup><mi>E</mi><mtext>QTAIM</mtext><mi>A</mi></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>3D field partition</mtext>
+        </munder>
+        <mo>=</mo>
+        <munder>
+          <munder><msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>6D pairwise partition</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow>
+              <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+              <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+              <mrow><mo>[</mo>
+                <msub><mi>φ</mi><mtext>tot</mtext></msub><msub><mi>𝐄</mi><mtext>tot</mtext></msub>
+                <mo>−</mo><munder><mo>∑</mo><mi>C</mi></munder><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup>
+                <mo>+</mo><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>φ</mi><mi>ν</mi></msub><msub><mi>𝐄</mi><mi>ν</mi></msub>
+              <mo>]</mo></mrow>
+              <mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+            </mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>interatomic Maxwell flux ΔV_surf(Ω_A)</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Two companion benchmarks in Exponential-Type Orbitals (ETOs)—carrying Kato's exact <math><mrow><mo>−</mo><mn>2</mn><msub><mi>Z</mi><mi>A</mi></msub></mrow></math> nuclear cusps so <b>neither benchmark uses Gaussian-type orbitals</b>—test every term:</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3><a href="../h2p-bo/">H₂⁺ in ETOs (homonuclear, 1 electron)</a></h3>
+      <p>Variationally optimized Slater ETOs across <math><mi>R</mi></math>: exact one-electron self-interaction cancellation, mirror symmetry <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>=</mo><mn>0</mn><mo>⟹</mo><msubsup><mi>E</mi><mtext>QTAIM</mtext><mi>A</mi></msubsup><mo>=</mo><msubsup><mi>E</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></mrow></math> at every <math><mi>R</mi></math>, and Bader's virial <math><mrow><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup></mrow></math> meeting both curves at <math><mrow><msub><mi>R</mi><mi>e</mi></msub><mo>≈</mo><mn>1.9972</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>. <a href="../h2p-bo/">Open interactive study →</a></p>
+    </div>
+    <div class="compare-card">
+      <h3><a href="../hehp-bo/">HeH⁺ in Full-CI ETOs (polar, 2 electrons)</a></h3>
+      <p>Where low-level Gaussian approximations can lose the proton's <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> peak altogether, Full CI in Exponential-Type Orbitals enforces exact <math><mrow><mo>−</mo><mn>4</mn></mrow></math> and <math><mrow><mo>−</mo><mn>2</mn></mrow></math> Kato cusps across <math><mi>R</mi></math> and verifies <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>=</mo><msub><mi>V</mi><mtext>Oviedo</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub></mrow></math> with nonzero <math><mrow><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>. <a href="../hehp-bo/">Open interactive study →</a></p>
+    </div>
+  </div>
+
+  <div class="callout bridge">
+    <b>Connecting to the chemical Lagrangian and the interactive studies:</b>
+    <span>See <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> →</b></a> for the sorted roadmap of every field, nuclear, and relativistic term added step by step beyond Born–Oppenheimer, and explore the interactive studies in <a href="../climb/"><b>The Climb →</b></a>.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>; E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Theory Comput.</i> <b>2</b>, 90 (2006) <span class="tag">[abstract]</span>; <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span class="tag">[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 6 &amp; 8 <span class="tag">[read]</span>; R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>; W. Kołos and L. Wolniewicz, <i>J. Chem. Phys.</i> <b>43</b>, 2429 (1965) <span class="tag">[record]</span>.</li>
+    <li>M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Interacting Quantum Atoms</span>
+  <span><a href="../bo-spine/">← Bader's Atoms from Schwinger</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../climb/">The Climb →</a></span>
+</footer>
+</main>

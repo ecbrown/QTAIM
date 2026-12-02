@@ -1,0 +1,81 @@
+<title>When Does Bader's Virial Theorem Hold, and How Does IQA Extend It? · QTAIM</title>
+<meta name="description" content="How Bader and Beddall's regional virial theorem yields E(Ω_A) = −T(Ω_A) at equilibrium geometries, and how Oviedo IQA and QTAIM IQA carry atomic energies across every geometry.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Atomic Potential &amp; Total Energy</div>
+  <h1>When does Bader's virial theorem <math><mrow><mi>E</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> hold, and how does IQA extend it?</h1>
+  <p class="lede">Every atom in a molecule needs both a kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup></mrow></math>
+    and a potential energy <math><mrow><msup><mi>V</mi><mi>A</mi></msup></mrow></math> summing to the molecular energy
+    <math><mrow><mi>E</mi><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math>. Bader and Beddall discovered a jewel at equilibrium geometries;
+    Oviedo IQA (Blanco, Martín Pendás, and Francisco) and QTAIM IQA extend that exact additivity to every bond length and regime.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Bader and Beddall's regional virial jewel (1972 / Bader 1990 ch. 6)</h2>
+  <p>On any proper zero-flux atom <math><msub><mi>Ω</mi><mi>A</mi></msub></math> (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>),
+    the kinetic energy <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>K</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> is a single 3D basin integral.
+    What about the potential energy? Bader and Beddall showed from the quantum mechanical force balance inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math>
+    that every zero-flux basin obeys an exact regional virial theorem:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Regional virial theorem on a zero-flux atom Ω_A</span>
+    <math display="block">
+      <mrow>
+        <mn>2</mn><mspace width="0.1em"/><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>+</mo><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn>
+        <mspace width="1.2em"/><mo>⟹</mo><mspace width="1.2em"/>
+        <msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn><mspace width="0.1em"/><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>,</mo><mspace width="0.9em"/>
+        <msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>+</mo><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Here <math><mrow><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> is the basin virial of the Ehrenfest stress tensor plus boundary pressure on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>.
+    Summing over all atoms in a diatomic molecule of bond length <math><mi>R</mi></math> gives the molecular virial identity
+    <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mo>−</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math>, where <math><mrow><mi>V</mi><mo>=</mo><mo>⟨</mo><msub><mi>V</mi><mtext>BO</mtext></msub><mo>⟩</mo></mrow></math> is the true molecular Coulomb potential energy.
+    Therefore:</p>
+  <ul>
+    <li><b>At an equilibrium geometry (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math>):</b>
+      <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn><mi>T</mi><mo>=</mo><mi>V</mi></mrow></math> and
+      <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>−</mo><mi>T</mi><mo>=</mo><mi>E</mi></mrow></math> <b>exactly</b>! With 3D one-electron integrals alone, Bader obtained exact equilibrium atomic energies long before 6D two-electron basin quadratures were practical.</li>
+    <li><b>Away from equilibrium (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≠</mo><mn>0</mn></mrow></math>):</b>
+      <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>V</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>V</mi><mo>+</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math> includes the nuclear clamping virial <math><mrow><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo></mrow></math>, so <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mo>(</mo><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup><mo>)</mo><mo>=</mo><mi>E</mi><mo>+</mo><mi>R</mi><mspace width="0.1em"/><mo>(</mo><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>)</mo><mo>≠</mo><mi>E</mi></mrow></math>.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Five homogeneity conditions behind <math><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mi>T</mi></mrow></math>, and the two exact IQA potential energies</h2>
+  <p>By Euler's homogeneous-function theorem (if <math><mrow><mi>f</mi><mo>(</mo><mi>λ</mi><mi>𝐫</mi><mo>)</mo><mo>=</mo><msup><mi>λ</mi><mi>n</mi></msup><mi>f</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>, differentiating with respect to <math><mi>λ</mi></math> at <math><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow></math> gives <math><mrow><mi>𝐫</mi><mo>⋅</mo><mo>∇</mo><mi>f</mi><mo>=</mo><mi>n</mi><mi>f</mi></mrow></math>),
+    <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math> relies on five special conditions holding at once: (1) a stationary nuclear geometry (<math><mrow><mo>−</mo><msub><mo>∇</mo><mi>A</mi></msub><mi>E</mi><mo>=</mo><msub><mi>𝐅</mi><mi>A</mi></msub><mo>=</mo><mn>𝟎</mn></mrow></math>),
+    (2) point-charge <math><mrow><msup><mi>r</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math> potentials of degree <math><mrow><mi>n</mi><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math> (modified inside finite Gaussian nuclei),
+    (3) nonrelativistic <math><mrow><msup><mi>p</mi><mn>2</mn></msup><mo>/</mo><mn>2</mn></mrow></math> kinetic energy of degree <math><mrow><mo>+</mo><mn>2</mn></mrow></math> (modified by Dirac's <math><mrow><mi>c</mi><mi>𝛂</mi><mo>⋅</mo><mi>𝐩</mi><mo>+</mo><mo>(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo>)</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></math>, mixing degree <math><mrow><mo>+</mo><mn>1</mn></mrow></math> and degree <math><mn>0</mn></math>),
+    (4) zero external electromagnetic fields, and (5) a stationary eigenstate.</p>
+
+  <div class="compare-grid">
+    <div class="compare-card">
+      <h3>Oviedo IQA (<math><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup></math>)</h3>
+      <p>Blanco, Martín Pendás, and Francisco (2005) partitioned <math><mrow><mi>V</mi><mo>=</mo><mo>⟨</mo><msub><mi>V</mi><mtext>BO</mtext></msub><mo>⟩</mo></mrow></math> directly over <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>:
+        <math><mrow><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>=</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><mo>(</mo><msubsup><mi>V</mi><mtext>cl</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mtext>xc</mtext><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>)</mo></mrow></math>.
+        It sums to <math><mi>V</mi></math> at <b>every</b> geometry <math><mi>R</mi></math> and cleanly separates classical ionicity from quantum covalency.</p>
+    </div>
+    <div class="compare-card">
+      <h3>QTAIM IQA (<math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>)</h3>
+      <p>Integrates the self-energy-subtracted 3D electric field energy density <math><mrow><msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math> over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math> without a <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> pair split. It sums to <math><mi>V</mi></math> at <b>every</b> geometry <math><mi>R</mi></math>, satisfies <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>, and carries forward across every regime of ℒ<sub>chem</sub>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 6 <span class="tag">[read]</span>.</li>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Questions and Answers</span>
+  <span><a href="../questions/">All Q&amp;A</a> · <a href="../introduction/">Introduction</a></span>
+</footer>
+</main>

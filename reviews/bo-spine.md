@@ -1,0 +1,24 @@
+# Independent Review: `bo-spine` ("Bader's atoms from Schwinger's action principle")
+
+- **Page:** `site/articles/bo-spine.html` (`slug: bo-spine`)
+- **Reviewed `rfwb` Commit:** `d8ea5ba` (`spec/action-principle.md`, `spec/open-atoms.md`, `spec/approach.md`)
+- **Independent Audit:** Read-only mathematical/XML reviewer (`0245aa57`), Codex (`gpt-6-luna`, `max`), and full line-by-line MathML/SVG/prose re-verification after split into `bo-spine` + `lchem` + `iqa-model`
+- **Verdict:** **passed**
+
+## 1. Derivations Re-derived Step by Step
+
+1. **Chapter 1 ($V_{\mathrm{BO}}$, $\hat{H}_{\mathrm{BO}}$, Symmetric Action $S[\Psi,\Psi^*]$, & $\Psi = A + iB$ Chain Rule):**
+   - Verified Hartree atomic units ($\hbar = m_e = e = 4\pi\varepsilon_0 = 1$), underbracketed $V_{\mathrm{BO}} = V_{ne} + V_{ee} + V_{nn}$ and $\hat{H}_{\mathrm{BO}} = \hat{T} + \hat{V}_{\mathrm{BO}}$, first-order-in-time canonical momenta $\Pi_\Psi = (i/2)\Psi^*$ and $\Pi_{\Psi^*} = -(i/2)\Psi$ cancelling time derivatives in $H = \int d\tau\,(\Pi_\Psi\partial_t\Psi + \Pi_{\Psi^*}\partial_t\Psi^*) - L_{\mathrm{BO}} = T + V$.
+   - Verified real/imaginary decomposition $\Psi = A + iB$ (reserving $u, v$ strictly for integration by parts) and Leibniz two-variable chain rule $\delta F = F_A\delta A + F_B\delta B = (\partial F/\partial\Psi)\delta\Psi + (\partial F/\partial\Psi^*)\delta\Psi^*$ varying **both** $\Psi$ and $\Psi^*$. **Verdict: exact.**
+2. **Chapter 2 (Schwinger's Regional Action $S(\Omega_A)$ & Step-by-Step Integration by Parts):**
+   - Verified 1D time model $\int_{t_1}^{t_2} u\,dv = [uv]_{t_1}^{t_2} - \int_{t_1}^{t_2} v\,du$ and 3D spatial divergence model $\int_{\Omega_A} \mathbf{u}\cdot(\nabla_1 v)\,dV_1 = \oint_{\partial\Omega_A} v(\mathbf{u}\cdot\mathbf{n}_A)\,dS - \int_{\Omega_A} v(\nabla_1\cdot\mathbf{u})\,dV_1$ with explicit $(u, dv, du, v)$ and $(\mathbf{u}, \nabla_1 v, \nabla_1\cdot\mathbf{u}, v)$ matching on both $\delta\Psi^*$ and $\delta\Psi$.
+   - Verified $(N, -N/2)$ regional prefactors in $\delta S(\Omega_A)$, paired time-endpoint cancellation under real rescaling $\delta\Psi^* = (\varepsilon/2)\Psi^*, \delta\Psi = (\varepsilon/2)\Psi$, imaginary current $\pm i\mathbf{j}_1$ cancellation across $\partial\Omega_A$, and $L(\Omega_A) \equiv K(\Omega_A) - G(\Omega_A) = -\frac{1}{4}\int_{\Omega_A}\nabla^2\rho\,dV = -\frac{1}{4}\oint_{\partial\Omega_A}(\nabla\rho\cdot\mathbf{n}_A)\,dS \implies T^A = G(\Omega_A) = K(\Omega_A)$ on $\nabla\rho\cdot\mathbf{n}_A = 0$. **Verdict: exact.**
+3. **Chapter 3 (Ehrenfest/Noether/$\Gamma_{ij}$ Context & Light-Molecule Ladder):**
+   - Verified natural-orbital $G(\Omega_A)$ and $K(\Omega_A)$ identities, contextual framing of pointwise $\nabla\rho\cdot\mathbf{n}_A = 0$ via Schwinger's generators (spatial translations / Ehrenfest momentum balance with stress-tensor traction $\sum_j \Gamma_{ij} n_{A,j}$, coordinate dilations, and Noether symmetries), and topological behavior along $\mathrm{H_2^+}/\mathrm{H_2} \to \mathrm{HeH^+} \to \mathrm{LiH}/\mathrm{Li_2} \to \text{organic molecules}$. **Verdict: exact.**
+4. **Chapter 4 (Bader–Beddall Equilibrium Virial & Alternative Subsystem Transforms):**
+   - Verified $2T(\Omega_A) + V_{\mathrm{vir}}(\Omega_A) = 0 \implies E_{\mathrm{vir}}(\Omega_A) = -T(\Omega_A)$, Slater's diatomic virial $2T + V = -R\,dE/dR$, and graded Fock factorization $\mathscr{F}(\Omega_A)\mathbin{\hat{\otimes}}\mathscr{F}(\Omega_A^c)$ leading to $\hat{\rho}_{\Omega_A} = \mathrm{Tr}_{\Omega_A^c}\hat{\rho}$, Nakajima–Zwanzig / Mori–Zwanzig and Tokuyama–Mori / Shibata–Takahashi–Hashitsume TCL projections, Okubo–Suzuki–Lee decouplings, multicomponent $\Gamma$, and picture-change transforms. **Verdict: exact.**
+
+## 2. Citations & Markup Audit
+
+- **Citations Checked:** Schwinger (1951) `[record]`; Srebrenik & Bader (1975) `[record]`; Bader, Nguyen-Dang & Tal (1981) `[record]`; Bader (1990, 1994) `[read]`/`[abstract]`; Bader & Beddall (1972) `[record]`; Slater (1933) `[record]`; Kato (1957) `[record]`; Martín Pendás & Francisco (2019) `[abstract]`; Tokuyama & Mori (1976) `[abstract]`; Shibata, Takahashi & Hashitsume (1977) `[record]`; Shahbazian (2018) `[read]`.
+- **Markup & Style Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` scientist first names in prose; plain `calculus` throughout; friendly language (`eliminates`/`vanishes`).

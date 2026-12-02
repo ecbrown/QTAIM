@@ -1,0 +1,134 @@
+<title>Green's Theorem on a Punctured Atomic Basin (Ω_A \ B_ε) · QTAIM</title>
+<meta name="description" content="Complete calculus proof of the Punctured-Ball Bridge Theorem V_QTAIM(Ω_A) = V_Oviedo^A − ΔV_surf(Ω_A), showing every dV and dS integral around nucleus R_A and on the interatomic surface ∂Ω_A.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Background · Punctured-Basin Bridge Theorem</div>
+  <h1>How does Green's theorem on a punctured atomic basin (<math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub></mrow></math>) join QTAIM IQA and Oviedo IQA?</h1>
+  <p class="lede">How does integrating the 3D electric field energy density <math><mrow><msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>
+    over a single Bader basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> produce the exact factor of <math><mn>1</mn></math> on intra-atomic
+    <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup></math> and the exact factor of
+    <math><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> on every interatomic pair term in Oviedo IQA (Blanco, Martín Pendás, and Francisco)?
+    Here is every line of calculus, with explicit volume elements <math><mrow><mi>d</mi><mi>V</mi></mrow></math> and surface elements <math><mrow><mi>d</mi><mi>S</mi></mrow></math>.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Self-energy-subtracted 3D field energy density &amp; radial finiteness at <math><msub><mi>𝐑</mi><mi>A</mi></msub></math></h2>
+  <p>With nuclear potentials <math><mrow><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mi>Z</mi><mi>C</mi></msub><mo>/</mo><msub><mi>r</mi><mi>C</mi></msub></mrow></math>
+    (<math><mrow><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><mo>−</mo><mo>∇</mo><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><msub><mi>Z</mi><mi>C</mi></msub><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>C</mi></msub><mo>/</mo><msubsup><mi>r</mi><mi>C</mi><mn>2</mn></msubsup></mrow></math>),
+    electronic potential <math><mrow><msub><mi>φ</mi><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∫</mo><mo>(</mo><mi>ρ</mi><mo>(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>)</mo><mo>/</mo><mo>|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>|</mo><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>
+    (<math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mi>e</mi></msub><mo>=</mo><mo>+</mo><mn>4</mn><mi>π</mi><mi>ρ</mi></mrow></math>),
+    <math><mrow><msub><mi>φ</mi><mtext>tot</mtext></msub><mo>=</mo><msub><mo>∑</mo><mi>C</mi></msub><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mi>φ</mi><mi>e</mi></msub></mrow></math>,
+    and real cumulant mode fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math>
+    (<math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>g</mi><mi>ν</mi></msub></mrow></math>),
+    subtracting each isolated bare point nucleus's geometry-independent self-field density <math><msup><mrow><mo>|</mo><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>|</mo></mrow><mn>2</mn></msup></math> before integration
+    gives the finite 3D electrostatic potential energy density of QTAIM IQA:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">QTAIM IQA potential energy density u_QTAIM(r)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <mrow><mo>[</mo>
+          <msup><mrow><mo>|</mo><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup>
+          <mo>−</mo><munder><mo>∑</mo><mi>C</mi></munder><msup><mrow><mo>|</mo><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup>
+          <mo>+</mo><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msup><mrow><mo>|</mo><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>|</mo></mrow><mn>2</mn></msup>
+        <mo>]</mo></mrow>
+        <mo>,</mo><mspace width="1.1em"/>
+        <msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Why is <math><mrow><msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> finite right down to <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> with no cutoff?
+    Write <math><mrow><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo>=</mo><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mi>𝐄</mi><mtext>reg</mtext></msub></mrow></math> inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math>.
+    Expanding <math><mrow><msup><mrow><mo>|</mo><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mi>𝐄</mi><mtext>reg</mtext></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo>|</mo><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo>|</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>2</mn><msubsup><mi>𝐄</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo>⋅</mo><msub><mi>𝐄</mi><mtext>reg</mtext></msub><mo>+</mo><msup><mrow><mo>|</mo><msub><mi>𝐄</mi><mtext>reg</mtext></msub><mo>|</mo></mrow><mn>2</mn></msup></mrow></math>
+    cancels <math><mrow><msubsup><mi>Z</mi><mi>A</mi><mn>2</mn></msubsup><mo>/</mo><msubsup><mi>r</mi><mi>A</mi><mn>4</mn></msubsup></mrow></math> identically, leaving <math><mrow><mi>O</mi><mo>(</mo><msubsup><mi>r</mi><mi>A</mi><mrow><mo>−</mo><mn>2</mn></mrow></msubsup><mo>)</mo></mrow></math>,
+    and in spherical shells <math><mrow><mi>d</mi><mi>V</mi><mo>=</mo><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup><mo>sin</mo><mi>θ</mi><mspace width="0.1em"/><mi>d</mi><msub><mi>r</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>θ</mi><mspace width="0.1em"/><mi>d</mi><mi>φ</mi></mrow></math>
+    the shell area <math><msubsup><mi>r</mi><mi>A</mi><mn>2</mn></msubsup></math> cancels <math><msubsup><mi>r</mi><mi>A</mi><mrow><mo>−</mo><mn>2</mn></mrow></msubsup></math> cleanly!</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Puncturing <math><msub><mi>Ω</mi><mi>A</mi></msub></math> at radius <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math></h2>
+  <p>To apply the divergence theorem safely inside a basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> enclosing nucleus <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> without differentiating across the <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></math> cusp (if multiple point nuclei ever lie inside one basin, puncture each in the same way),
+    scoop out a tiny ball <math><mrow><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>{</mo><mi>𝐫</mi><mo>:</mo><msub><mi>r</mi><mi>A</mi></msub><mo>&lt;</mo><mi>ε</mi><mo>}</mo></mrow></math>
+    and work on the punctured basin <math><mrow><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub><mo>=</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo></mrow></math>.
+    By Leibniz's product rule <math><mrow><mo>∇</mo><mo>⋅</mo><mo>(</mo><mi>φ</mi><mi>𝐄</mi><mo>)</mo><mo>=</mo><mo>−</mo><msup><mrow><mo>|</mo><mi>𝐄</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>φ</mi><msup><mo>∇</mo><mn>2</mn></msup><mi>φ</mi></mrow></math>,
+    inside <math><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub></math> (where <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><mn>0</mn></mrow></math> for all <math><mi>C</mi></math>, <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mtext>tot</mtext></msub><mo>=</mo><mo>+</mo><mn>4</mn><mi>π</mi><mi>ρ</mi></mrow></math>, and <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>φ</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mn>4</mn><mi>π</mi><msub><mi>g</mi><mi>ν</mi></msub></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Pointwise identity on Ω_{A,ε}</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>u</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>=</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>ρ</mi><mo>(</mo><mi>𝐫</mi><mo>)</mo><msub><mi>φ</mi><mtext>tot</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>ν</mi></munder><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><msub><mi>φ</mi><mi>ν</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac><mo>∇</mo><mo>⋅</mo><msub><mi>𝐒</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>with <math><mrow><msub><mi>𝐒</mi><mtext>QTAIM</mtext></msub><mo>=</mo><msub><mi>φ</mi><mtext>tot</mtext></msub><msub><mi>𝐄</mi><mtext>tot</mtext></msub><mo>−</mo><msub><mo>∑</mo><mi>C</mi></msub><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>φ</mi><mi>ν</mi></msub><msub><mi>𝐄</mi><mi>ν</mi></msub></mrow></math>.
+    Integrating the two volume terms over <math><mrow><mi>d</mi><mi>V</mi></mrow></math> as <math><mrow><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math> gives
+    <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><mo>(</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>)</mo></mrow></math>
+    (with <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>=</mo><mo>−</mo><msub><mi>Z</mi><mi>B</mi></msub><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo>(</mo><mi>ρ</mi><mo>/</mo><msub><mi>r</mi><mi>B</mi></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, <math><mrow><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>=</mo><mo>−</mo><msub><mi>Z</mi><mi>A</mi></msub><msub><mo>∫</mo><msub><mi>Ω</mi><mi>B</mi></msub></msub><mo>(</mo><mi>ρ</mi><mo>/</mo><msub><mi>r</mi><mi>A</mi></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup><mo>=</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>(</mo><msub><mi>ρ</mi><mn>2</mn></msub><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub></mrow></math>, and <math><mrow><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>=</mo><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></msub><mo>(</mo><msub><mi>ρ</mi><mn>2</mn></msub><mo>/</mo><msub><mi>r</mi><mn>12</mn></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub></mrow></math> for <math><mrow><mi>A</mi><mo>≠</mo><mi>B</mi></mrow></math>).</p>
+
+  <p>Where does the other half of <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup></math> (plus <math><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup></mrow></math>) come from?
+    From the <b>two boundary surfaces</b> of <math><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub></math>:</p>
+  <ol>
+    <li><b>Outer zero-flux interatomic surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math></b> (outward normal <math><msub><mi>𝐧</mi><mi>A</mi></msub></math>, area element <math><mrow><mi>d</mi><mi>S</mi></mrow></math>): gives <math><mrow><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>.</li>
+    <li><b>Inner puncture sphere <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>ε</mi></mrow></math></b> (area element <math><mrow><mi>d</mi><mi>S</mi><mo>=</mo><msup><mi>ε</mi><mn>2</mn></msup><mo>sin</mo><mi>θ</mi><mspace width="0.1em"/><mi>d</mi><mi>θ</mi><mspace width="0.1em"/><mi>d</mi><mi>φ</mi></mrow></math>, total area <math><mrow><mn>4</mn><mi>π</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></math>, outward normal from <math><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub></math> pointing <b>inward</b> toward <math><msub><mi>𝐑</mi><mi>A</mi></msub></math>: <math><mrow><msub><mi>𝐧</mi><mtext>inner</mtext></msub><mo>=</mo><mo>−</mo><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>A</mi></msub></mrow></math>): writing <math><mrow><msub><mi>φ</mi><mtext>tot</mtext></msub><mo>=</mo><msubsup><mi>φ</mi><mi>A</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mi>ψ</mi><mtext>reg</mtext></msub></mrow></math> with <math><mrow><msub><mi>ψ</mi><mtext>reg</mtext></msub><mo>=</mo><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><msubsup><mi>φ</mi><mi>B</mi><mtext>nuc</mtext></msubsup><mo>+</mo><msub><mi>φ</mi><mi>e</mi></msub></mrow></math> smooth at <math><msub><mi>𝐑</mi><mi>A</mi></msub></math>, only <math><mrow><msub><mi>ψ</mi><mtext>reg</mtext></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>(</mo><msub><mi>Z</mi><mi>A</mi></msub><mo>/</mo><msup><mi>ε</mi><mn>2</mn></msup><mo>)</mo></mrow></math> survives against <math><mrow><mn>4</mn><mi>π</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></math>:</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">Inner sphere limit + Exact Bridge Theorem</span>
+    <math display="block">
+      <mrow>
+        <munder><mo>lim</mo><mrow><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></munder>
+        <mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∮</mo><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>ε</mi></mrow></msub>
+        <msub><mi>𝐒</mi><mtext>QTAIM</mtext></msub><mo>⋅</mo><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi
+        >
+        <mo>=</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>Z</mi><mi>A</mi></msub><msub><mi>ψ</mi><mtext>reg</mtext></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>=</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup>
+        <mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></munder><mo>(</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>n</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>+</mo><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>B</mi></mrow></msubsup><mo>)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <div class="eq-box">
+    <span class="eq-label">Adding volume + inner sphere + outer interatomic surface ∂Ω_A</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>V</mi><mtext>QTAIM</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>=</mo><msubsup><mi>V</mi><mtext>Oviedo</mtext><mi>A</mi></msubsup><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>,</mo><mspace width="1.1em"/>
+        <mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo>
+        <mo>=</mo><mfrac><mn>1</mn><mrow><mn>8</mn><mi>π</mi></mrow></mfrac>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+        <msub><mi>𝐒</mi><mtext>QTAIM</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><msub><mi>𝐧</mi><mi>B</mi></msub><mo>=</mo><mo>−</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> on every shared interatomic wall <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math>,
+    <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mn>0</mn></mrow></math> identically.</p>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span class="tag">[read]</span>.</li>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
+    <li>P. L. A. Popelier, <i>Theor. Chem. Acc.</i> <b>105</b>, 393 (2001) <span class="tag">[abstract]</span>; M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Background</span>
+  <span><a href="../background/">All Background</a> · <a href="../introduction/">Introduction</a></span>
+</footer>
+</main>

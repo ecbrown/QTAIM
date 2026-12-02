@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Bader's Atoms from Schwinger's Action Principle · QTAIM</title>
+<meta name="description" content="Born–Oppenheimer starting point: step by step with calculus, underbracketed equations, and geometric diagrams from Schwinger's regional action principle to Bader's zero-flux surfaces, the molecular graph, and the equilibrium virial.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/" aria-current="page">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../commentary/">Commentary</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../introduction/">← Introduction</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Introduction · Born–Oppenheimer Starting Point</div>
+  <h1>Bader's atoms from Schwinger's action principle</h1>
+  <p class="lede">Why did Bader hold fast to the Born–Oppenheimer model? Because he did not want to complicate things
+    before chemists had grasped a few clear, decisive physical concepts rooted in the topology of the observable
+    three-dimensional electron density <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:
+    nuclear attractors, bond paths, the molecular graph, and zero-flux interatomic surfaces
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>.
+    Starting where Bader and Srebrenik started—applying Schwinger's action principle over an open region
+    <math><msub><mi>Ω</mi><mi>A</mi></msub></math> step by step with calculus—shows both
+    mathematically and graphically how boundary-flux accounting defines an atom in a molecule, makes kinetic energy
+    <math><mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>
+    unambiguous, and prepares the bookkeeping needed when we later step beyond Born–Oppenheimer.</p>
+</header>
+
+<div class="callout warm">
+  <b>Why we call them Bader's atoms:</b>
+  <span>Bader himself disliked the phrases <i>Bader atoms</i> and <i>Bader charges</i>. As he insisted, these are not one researcher's arbitrary recipe—they are <i>the</i> atoms in molecules: open quantum subsystems dictated by Schwinger's principle of stationary action with explicit surface-term accounting. We call them <b>Bader's atoms</b> anyway, out of respect, because this project follows his exact working philosophy: do the derivations honestly, track every boundary integral without hand-waving, compute the numbers, and publish the results openly.</span>
+</div>
+
+<nav class="callout" aria-label="Chapters in this article">
+  <b>Four steps on the chalkboard</b>
+  <ol>
+    <li><a href="#ch1">Born–Oppenheimer starting point: V<sub>BO</sub>, Ĥ<sub>BO</sub>, and the symmetric action S[Ψ, Ψ*]</a></li>
+    <li><a href="#ch2">Schwinger's regional action S(Ω<sub>A</sub>): step-by-step integration by parts (u, dv, du, v)</a></li>
+    <li><a href="#ch3">Zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, small-molecule puzzles, and why beyond-BO bookkeeping matters</a></li>
+    <li><a href="#ch4">Bader and Beddall's equilibrium virial, alternative subsystem transforms, and handoff to ℒ<sub>chem</sub> &amp; IQA</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="ch1">
+  <h2>1. Born–Oppenheimer starting point: <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>, <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math>, and the symmetric action <math><mrow><mi>S</mi><mo stretchy="false">[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow></math></h2>
+  <p>In Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>),
+    place <math><mi>N</mi></math> nonrelativistic electrons around clamped point nuclei at fixed positions
+    <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> with charges <math><msub><mi>Z</mi><mi>A</mi></msub></math>, with zero external fields and zero relativity.
+    Every piece of the Born–Oppenheimer Coulomb potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math> and Hamiltonian <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math> has a direct physical name:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Born–Oppenheimer potential energy V<sub>BO</sub> and Hamiltonian Ĥ<sub>BO</sub> = T̂ + V̂<sub>BO</sub></span>
+    <math display="block">
+      <mrow>
+        <msub><mi>V</mi><mtext>BO</mtext></msub>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><mo>−</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munder><mo>∑</mo><mi>A</mi></munder><mfrac><msub><mi>Z</mi><mi>A</mi></msub><mrow><mo stretchy="false">|</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>−</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo stretchy="false">|</mo></mrow></mfrac></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>electron–nucleus attraction V_ne</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>&lt;</mo><mi>j</mi></mrow></munder><mfrac><mn>1</mn><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>electron–electron repulsion V_ee</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <mrow><munder><mo>∑</mo><mrow><mi>A</mi><mo>&lt;</mo><mi>B</mi></mrow></munder><mfrac><mrow><msub><mi>Z</mi><mi>A</mi></msub><msub><mi>Z</mi><mi>B</mi></msub></mrow><msub><mi>R</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mfrac></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>nuclear repulsion V_nn</mtext>
+        </munder>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><msubsup><mo>∇</mo><mi>i</mi><mn>2</mn></msubsup></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>kinetic operator T̂</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder>
+            <msub><mi>V</mi><mtext>BO</mtext></msub>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>potential energy V̂_BO</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Why write a Lagrangian and action <math><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><msub><mi>L</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>d</mi><mi>t</mi><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> when <math><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub></math> is already known?
+    (Notice our convention throughout the site: calligraphic <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> denotes the <b>3D Lagrangian density</b> per unit volume in <math><mrow><mtext>Ha</mtext><mo>⋅</mo><msup><mtext>bohr</mtext><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow></math>, while plain italic <math><mrow><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> denotes its <b>space-integrated Lagrangian</b> in <math><mtext>Ha</mtext></math>.)
+    Because inside a <i>finite</i> atomic region <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, the Laplacian <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mo>∇</mo><mn>1</mn><mn>2</mn></msubsup></mrow></math> differs from the gradient-squared form <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> by a surface term across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>—and Lagrangians keep every boundary surface integral in plain sight.
+    Writing <math><mrow><mo>∫</mo><mi>d</mi><mi>τ</mi><mo>≡</mo><msub><mo>∑</mo><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>σ</mi><mi>N</mi></msub></mrow></msub><mo>∫</mo><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>V</mi><mi>N</mi></msub></mrow></math> over all <math><mrow><mn>3</mn><mi>N</mi></mrow></math> spatial and spin coordinates:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Symmetric real Born–Oppenheimer action S[Ψ, Ψ*] — each term named</span>
+    <math display="block">
+      <mrow>
+        <mi>S</mi><mrow><mo stretchy="false">[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>d</mi><mi>t</mi>
+        <mo>∫</mo><mi>d</mi><mi>τ</mi>
+        <mrow><mo>{</mo>
+          <munder>
+            <munder>
+              <mrow><mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo>(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mfrac><mrow><mo>∂</mo><mi>Ψ</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>−</mo><mfrac><mrow><mo>∂</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mi>Ψ</mi><mo>)</mo></mrow></mrow>
+              <mo stretchy="true">&#x23DF;</mo>
+            </munder>
+            <mtext>symmetrized time-phase rate</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder>
+              <mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mi>k</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow><mo>⋅</mo><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mi>k</mi></msub><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></mrow>
+              <mo stretchy="true">&#x23DF;</mo>
+            </munder>
+            <mtext>gradient kinetic density G</mtext>
+          </munder>
+          <mo>−</mo>
+          <munder>
+            <munder>
+              <mrow><msub><mi>V</mi><mtext>BO</mtext></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>Ψ</mi></mrow>
+              <mo stretchy="true">&#x23DF;</mo>
+            </munder>
+            <mtext>potential energy density V</mtext>
+          </munder>
+        <mo>}</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Two quick bookkeeping checks before we vary <math><mi>S</mi></math>, numbered out step by step:</p>
+  <ol class="math-steps">
+    <li><b>Why both <math><mrow><mo>−</mo><mi>T</mi></mrow></math> and <math><mrow><mo>−</mo><mi>V</mi></mrow></math> carry minus signs in <math><msub><mi>L</mi><mtext>BO</mtext></msub></math>:</b> for classical point particles moving at velocity <math><msub><mover accent="true"><mi>𝐫</mi><mo>˙</mo></mover><mi>i</mi></msub></math>, <math><mrow><msub><mi>L</mi><mtext>mech</mtext></msub><mo>=</mo><mi>T</mi><mo>−</mo><msub><mi>V</mi><mtext>BO</mtext></msub></mrow></math> is quadratic in <math><msub><mover accent="true"><mi>𝐫</mi><mo>˙</mo></mover><mi>i</mi></msub></math>. In Schrödinger's wave Lagrangian <math><msub><mi>L</mi><mtext>BO</mtext></msub></math>, the time derivative is <i>first order</i>, so canonical momenta <math><mrow><msub><mi>Π</mi><mi>Ψ</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> and <math><mrow><msub><mi>Π</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></msub><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mi>Ψ</mi></mrow></math> cancel the time-derivative piece in Legendre's rule <math><mrow><mi>H</mi><mo>=</mo><mo>∫</mo><mi>d</mi><mi>τ</mi><mspace width="0.1em"/><mo stretchy="false">(</mo><msub><mi>Π</mi><mi>Ψ</mi></msub><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>+</mo><msub><mi>Π</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></msub><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo>−</mo><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mi>T</mi><mo>+</mo><mi>V</mi></mrow></math>.</li>
+    <li><b>Split into real and imaginary parts (<math><mrow><mi>Ψ</mi><mo>=</mo><mi>A</mi><mo>+</mo><mi>i</mi><mi>B</mi></mrow></math>, saving <math><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math> for integration by parts below):</b> with real functions <math><mi>A</mi></math> and <math><mi>B</mi></math>, <math><mrow><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>=</mo><mi>A</mi><mo>−</mo><mi>i</mi><mi>B</mi></mrow></math>, so <math><mrow><mi>δ</mi><mi>A</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>δ</mi><mi>Ψ</mi><mo>+</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mi>δ</mi><mi>B</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>δ</mi><mi>Ψ</mi><mo>−</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow></math>.</li>
+    <li><b>Apply Leibniz's two-variable chain rule—varying both <math><mi>Ψ</mi></math> and <math><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></math>:</b> <math><mrow><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><mi>A</mi><mo>=</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><mi>Ψ</mi><mo>+</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> and <math><mrow><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><mi>B</mi><mo>=</mo><mi>i</mi><mo stretchy="false">(</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><mi>Ψ</mi><mo>−</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow></math>, so the total variation always sums <b>both</b> pieces: <math><mrow><mi>δ</mi><mi>F</mi><mo>=</mo><msub><mi>F</mi><mi>A</mi></msub><mi>δ</mi><mi>A</mi><mo>+</mo><msub><mi>F</mi><mi>B</mi></msub><mi>δ</mi><mi>B</mi><mo>=</mo><mo stretchy="false">(</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><mi>Ψ</mi><mo stretchy="false">)</mo><mi>δ</mi><mi>Ψ</mi><mo>+</mo><mo stretchy="false">(</mo><mo>∂</mo><mi>F</mi><mo>/</mo><mo>∂</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math>.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="ch2">
+  <h2>2. Schwinger's regional action <math><mrow><mi>S</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>: step-by-step integration by parts (<math><mrow><mi>u</mi><mo>,</mo><mi>d</mi><mi>v</mi><mo>,</mo><mi>d</mi><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math>)</h2>
+  <p>Following Schwinger's action principle as developed for open subsystems by Bader, Srebrenik, and Nguyen-Dang (Bader 1990, ch. 8), restrict electron 1's coordinate <math><msub><mi>𝐫</mi><mn>1</mn></msub></math> to a finite 3D region <math><msub><mi>Ω</mi><mi>A</mi></msub></math> bounded by surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> (area patch <math><mrow><mi>d</mi><mi>S</mi></mrow></math>, outward unit normal <math><msub><mi>𝐧</mi><mi>A</mi></msub></math>), integrate electrons <math><mrow><mn>2</mn><mo>,</mo><mo>…</mo><mo>,</mo><mi>N</mi></mrow></math> over all <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> (<math><mrow><mi>d</mi><msub><mi>x</mi><mi>j</mi></msub><mo>≡</mo><msub><mo>∑</mo><msub><mi>σ</mi><mi>j</mi></msub></msub><mi>d</mi><msub><mi>V</mi><mi>j</mi></msub></mrow></math>), and multiply by <math><mi>N</mi></math> for <math><mi>N</mi></math> indistinguishable electrons.
+    To move every derivative off <math><mrow><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> and <math><mrow><mi>δ</mi><mi>Ψ</mi></mrow></math>, write the general integration-by-parts model forms first—in 1D time <math><mi>t</mi></math> and in 3D space <math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>∈</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>—and then match <math><mrow><mi>u</mi><mo>,</mo><mi>d</mi><mi>u</mi><mo>,</mo><mi>d</mi><mi>v</mi><mo>,</mo><mi>v</mi></mrow></math> explicitly:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Integration by parts — the general model forms in 1D time and 3D space</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup>
+        <munder><munder><mi>u</mi><mo stretchy="true">&#x23DF;</mo></munder><mtext>keep</mtext></munder>
+        <mspace width="0.12em"/>
+        <munder><munder><mrow><mi>d</mi><mi>v</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder><mtext>integrate</mtext></munder>
+        <mo>=</mo>
+        <msubsup><mrow><mo stretchy="false">[</mo><mi>u</mi><mspace width="0.1em"/><mi>v</mi><mo stretchy="false">]</mo></mrow><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup>
+        <mo>−</mo>
+        <msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup>
+        <munder><munder><mi>v</mi><mo stretchy="true">&#x23DF;</mo></munder><mtext>integrated</mtext></munder>
+        <mspace width="0.12em"/>
+        <munder><munder><mrow><mi>d</mi><mi>u</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder><mtext>differentiated</mtext></munder>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub>
+        <munder><munder><mi>𝐮</mi><mo stretchy="true">&#x23DF;</mo></munder><mtext>vector u</mtext></munder>
+        <mo>⋅</mo>
+        <munder><munder><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>v</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder><mtext>role of dv</mtext></munder>
+        <mo>=</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+        <munder><munder><mi>v</mi><mo stretchy="true">&#x23DF;</mo></munder><mtext>v</mtext></munder>
+        <mspace width="0.1em"/>
+        <munder><munder><mrow><mo stretchy="false">(</mo><mi>𝐮</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder><mtext>boundary [u v]</mtext></munder>
+        <mo>−</mo>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub>
+        <munder><munder><mi>v</mi><mo stretchy="true">&#x23DF;</mo></munder><mtext>v</mtext></munder>
+        <mspace width="0.1em"/>
+        <munder><munder><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mo>⋅</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder><mtext>role of du</mtext></munder>
+      </mrow>
+    </math>
+  </div>
+
+  <ol class="math-steps">
+    <li><b>Time integral on <math><mrow><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> — match <math><mrow><mi>u</mi><mo>,</mo><mi>d</mi><mi>v</mi><mo>,</mo><mi>d</mi><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> in <math><mrow><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>Ψ</mi><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>, set <math><mrow><mi>u</mi><mo>=</mo><mi>Ψ</mi><mo>⟹</mo><mi>d</mi><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math> and <math><mrow><mi>d</mi><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math>. Plugging into <math><mrow><msubsup><mrow><mo stretchy="false">[</mo><mi>u</mi><mi>v</mi><mo stretchy="false">]</mo></mrow><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo>−</mo><mo>∫</mo><mi>v</mi><mspace width="0.1em"/><mi>d</mi><mi>u</mi></mrow></math> and multiplying by <math><mrow><mo>−</mo><mi>i</mi><mo>/</mo><mn>2</mn></mrow></math> gives <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mrow><mo stretchy="false">[</mo><mi>Ψ</mi><mspace width="0.1em"/><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo>+</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>, which adds to the first <math><mrow><mo>+</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> term to make <math><mrow><mo>+</mo><mi>i</mi><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>.</li>
+    <li><b>Time integral on <math><mrow><mi>δ</mi><mi>Ψ</mi></mrow></math> — match <math><mrow><mi>u</mi><mo>,</mo><mi>d</mi><mi>v</mi><mo>,</mo><mi>d</mi><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> in <math><mrow><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>, set <math><mrow><mi>u</mi><mo>=</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>⟹</mo><mi>d</mi><mi>u</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math> and <math><mrow><mi>d</mi><mi>v</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><mi>Ψ</mi></mrow></math>. Multiplying by <math><mrow><mo>+</mo><mi>i</mi><mo>/</mo><mn>2</mn></mrow></math> and adding the untouched <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> term gives <math><mrow><mo>+</mo><mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msubsup><mrow><mo stretchy="false">[</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">]</mo></mrow><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo>−</mo><mi>i</mi><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>.</li>
+    <li><b>3D spatial integral on electron <math><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow></math> — match <math><mrow><mi>𝐮</mi><mo>,</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>v</mi><mo>,</mo><msub><mo>∇</mo><mn>1</mn></msub><mo>⋅</mo><mi>𝐮</mi><mo>,</mo><mi>v</mi></mrow></math>:</b> in <math><mrow><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo stretchy="false">)</mo><mo>⋅</mo><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub></mrow></math>, set <math><mrow><mi>𝐮</mi><mo>=</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo>⟹</mo><msub><mo>∇</mo><mn>1</mn></msub><mo>⋅</mo><mi>𝐮</mi><mo>=</mo><msubsup><mo>∇</mo><mn>1</mn><mn>2</mn></msubsup><mi>Ψ</mi></mrow></math> and <math><mrow><msub><mo>∇</mo><mn>1</mn></msub><mi>v</mi><mo>=</mo><msub><mo>∇</mo><mn>1</mn></msub><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo>⟹</mo><mi>v</mi><mo>=</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math>. Multiplying by <math><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> gives <math><mrow><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><msubsup><mo>∇</mo><mn>1</mn><mn>2</mn></msubsup><mi>Ψ</mi><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub></mrow></math> (and for <math><mrow><mi>δ</mi><mi>Ψ</mi></mrow></math>, set <math><mrow><mi>𝐮</mi><mo>=</mo><msub><mo>∇</mo><mn>1</mn></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> and <math><mrow><mi>v</mi><mo>=</mo><mi>δ</mi><mi>Ψ</mi></mrow></math>; for <math><mrow><mi>k</mi><mo>≥</mo><mn>2</mn></mrow></math> over <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>, the sphere at infinity vanishes, while at the nuclear cusp <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> a tiny sphere's area shrinks to zero as <math><mrow><mn>4</mn><mi>π</mi><msup><mi>ε</mi><mn>2</mn></msup><mo>→</mo><mn>0</mn></mrow></math>).</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">Total variation δS(Ω<sub>A</sub>) varying both Ψ* and Ψ — bulk vs. surface bookkeeping</span>
+    <math display="block">
+      <mrow>
+        <mi>δ</mi><mi>S</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow>
+              <mi>N</mi><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>d</mi><mi>t</mi>
+              <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub>
+              <munder><mo>∑</mo><msub><mi>σ</mi><mn>1</mn></msub></munder><mo>∫</mo><mi>d</mi><msub><mi>x</mi><mn>2</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub>
+              <mrow><mo>{</mo>
+                <mrow><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">[</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mi>Ψ</mi><mo stretchy="false">]</mo></mrow>
+                <mo>+</mo><mrow><mo stretchy="false">[</mo><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>−</mo><msub><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">]</mo></mrow><mrow><mo stretchy="false">(</mo><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">)</mo></mrow>
+              <mo>}</mo></mrow>
+            </mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>bulk Schrödinger equations for Ψ and Ψ* (= 0 on shell)</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow>
+              <mfrac><mi>N</mi><mn>2</mn></mfrac><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>d</mi><mi>t</mi>
+              <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>d</mi><mi>S</mi>
+              <munder><mo>∑</mo><msub><mi>σ</mi><mn>1</mn></msub></munder><mo>∫</mo><mi>d</mi><msub><mi>x</mi><mn>2</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub>
+              <mrow><mo stretchy="false">[</mo><mrow><mo stretchy="false">(</mo><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mrow><mo stretchy="false">(</mo><mi>δ</mi><mi>Ψ</mi><mo stretchy="false">)</mo></mrow><mo stretchy="false">]</mo></mrow>
+            </mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>real boundary flux across ∂Ω_A from both Ψ* and Ψ</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>(plus the paired time-endpoint bracket <math><msubsup><mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>i</mi><mi>N</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><msub><mo>∑</mo><msub><mi>σ</mi><mn>1</mn></msub></msub><mo>∫</mo><mi>d</mi><msub><mi>x</mi><mn>2</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub><mspace width="0.1em"/><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>δ</mi><mi>Ψ</mi><mo>−</mo><mi>Ψ</mi><mspace width="0.1em"/><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup></math>).
+    Once <math><mi>Ψ</mi></math> and <math><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></math> solve Schrödinger's equation and its conjugate, both bulk terms vanish identically. Now plug in a gentle real amplitude rescaling of <math><mi>Ψ</mi></math> and <math><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></math>:</p>
+
+  <ol class="math-steps">
+    <li><b>Choose a real amplitude nudge on both <math><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></math> and <math><mi>Ψ</mi></math>:</b> set <math><mrow><mi>δ</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup></mrow></math> and <math><mrow><mi>δ</mi><mi>Ψ</mi><mo>=</mo><mo stretchy="false">(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mi>Ψ</mi></mrow></math> with small real <math><mi>ε</mi></math>.</li>
+    <li><b>Time-endpoint brackets cancel on sight:</b> <math><mrow><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mi>Ψ</mi><mo>−</mo><mi>Ψ</mi><mo stretchy="false">(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>=</mo><mn>0</mn></mrow></math> at both <math><msub><mi>t</mi><mn>1</mn></msub></math> and <math><msub><mi>t</mi><mn>2</mn></msub></math>.</li>
+    <li><b>Imaginary currents on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> cancel between the two variations:</b> writing <math><mrow><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><msub><mo>∇</mo><mn>1</mn></msub><mi>Ψ</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∇</mo><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>Ψ</mi><mo stretchy="false">)</mo><mo>+</mo><mi>i</mi><msub><mi>𝐣</mi><mn>1</mn></msub></mrow></math> and <math><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mn>1</mn></msub><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">)</mo><mi>Ψ</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∇</mo><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>Ψ</mi><mo stretchy="false">)</mo><mo>−</mo><mi>i</mi><msub><mi>𝐣</mi><mn>1</mn></msub></mrow></math>, their sum eliminates <math><mrow><mo>±</mo><mi>i</mi><msub><mi>𝐣</mi><mn>1</mn></msub></mrow></math> and leaves <math><mrow><msub><mo>∇</mo><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></math>.</li>
+    <li><b>Identify the electron density <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</b> because <math><mrow><mi>S</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math> is bilinear in <math><mrow><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo>,</mo><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mi>ε</mi><mo>+</mo><mi>O</mi><mo stretchy="false">(</mo><msup><mi>ε</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> gives <math><mrow><mi>δ</mi><mi>S</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>ε</mi><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math>, while integrating <math><mrow><mi>N</mi><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mi>Ψ</mi></mrow></math> over <math><mrow><msub><mi>σ</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub></mrow></math> produces <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>:</li>
+  </ol>
+
+  <div class="eq-box">
+    <span class="eq-label">On-shell regional identity (any Ω<sub>A</sub>), then Bader's zero-flux atom</span>
+    <math display="block">
+      <mrow>
+        <munder>
+          <munder>
+            <mrow><mi>L</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>≡</mo><mi>K</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>−</mo><mi>G</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>basin integral of ℒ_BO(r) (= K − G)</mtext>
+        </munder>
+        <mo>=</mo>
+        <mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.12em"/><mi>d</mi><mi>V</mi>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mrow><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mspace width="0.12em"/><mi>d</mi><mi>S</mi></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>net density-gradient flux across ∂Ω_A</mtext>
+        </munder>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <munder>
+          <munder>
+            <mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn><mtext> on every patch </mtext><mi>d</mi><mi>S</mi></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>zero-flux interatomic surface</mtext>
+        </munder>
+        <mspace width="0.9em"/><mo>⟹</mo><mspace width="0.9em"/>
+        <mi>L</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn>
+        <mspace width="0.9em"/><mo>⟹</mo><mspace width="0.9em"/>
+        <munder>
+          <munder>
+            <mrow><msup><mi>T</mi><mi>A</mi></msup><mo>=</mo><mi>G</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>K</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>unique atomic kinetic energy</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Geometric diagram of two atomic basins separated by a zero-flux interatomic surface where steepest-ascent density-gradient trajectories run tangent to the surface and perpendicular to the outward normal">
+      <defs>
+        <marker id="arr-cm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cm)"/>
+        </marker>
+        <marker id="arr-ch" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--charge)"/>
+        </marker>
+      </defs>
+      <rect x="8" y="8" width="664" height="214" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <!-- Gradient trajectories in Omega_A -->
+      <path d="M 326 24 C 316 76, 272 104, 196 113" fill="none" stroke="var(--cm)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-cm)"/>
+      <path d="M 326 206 C 316 154, 272 126, 196 117" fill="none" stroke="var(--cm)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-cm)"/>
+      <path d="M 76 52 C 110 78, 145 98, 180 110" fill="none" stroke="var(--cm)" stroke-width="1.3" opacity="0.65" marker-end="url(#arr-cm)"/>
+      <path d="M 76 178 C 110 152, 145 132, 180 120" fill="none" stroke="var(--cm)" stroke-width="1.3" opacity="0.65" marker-end="url(#arr-cm)"/>
+      <!-- Gradient trajectories in Omega_B -->
+      <path d="M 346 24 C 358 76, 405 104, 488 113" fill="none" stroke="var(--cm)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-cm)"/>
+      <path d="M 346 206 C 358 154, 405 126, 488 117" fill="none" stroke="var(--cm)" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-cm)"/>
+      <!-- Bond path -->
+      <line x1="188" y1="115" x2="496" y2="115" stroke="var(--fg)" stroke-width="2.2"/>
+      <!-- Zero-flux surface S_AB -->
+      <path d="M 336 16 Q 320 115 336 214" fill="none" stroke="var(--atom)" stroke-width="3"/>
+      <!-- Outward normal n_A and right-angle box at y=68 -->
+      <line x1="330" y1="68" x2="386" y2="73" stroke="var(--charge)" stroke-width="2.2" marker-end="url(#arr-ch)"/>
+      <path d="M 329 77 L 338 78 L 339 69" fill="none" stroke="var(--muted)" stroke-width="1.3"/>
+      <!-- Attractors and BCP -->
+      <circle cx="188" cy="115" r="7" fill="var(--cm)"/>
+      <circle cx="496" cy="115" r="7" fill="var(--cm)"/>
+      <circle cx="328" cy="115" r="5" fill="var(--target)" stroke="var(--surface)" stroke-width="1.5"/>
+      <!-- Labels -->
+      <text x="34" y="34" fill="var(--fg)" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Basin Ω_A (varied region)</text>
+      <text x="488" y="34" fill="var(--muted)" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600">Neighbor basin Ω_B</text>
+      <text x="155" y="140" fill="var(--fg)" font-family="Inter, sans-serif" font-size="12.5">(3,−3) nucleus R_A</text>
+      <text x="458" y="140" fill="var(--fg)" font-family="Inter, sans-serif" font-size="12.5">(3,−3) nucleus R_B</text>
+      <text x="252" y="136" fill="var(--target)" font-family="Inter, sans-serif" font-size="12" font-weight="600">(3,−1) BCP</text>
+      <text x="392" y="77" fill="var(--charge)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">outward n_A (∇ρ · n_A = 0)</text>
+      <text x="345" y="208" fill="var(--atom)" font-family="Inter, sans-serif" font-size="12.5" font-weight="600">Zero-flux wall ∂Ω_A = S_AB</text>
+      <text x="206" y="72" fill="var(--cm)" font-family="Inter, sans-serif" font-size="12">steepest-ascent ∇ρ</text>
+    </svg>
+    <figcaption><b>What the regional variation sees geometrically:</b> steepest-ascent trajectories of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> terminate at the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> nuclear cusps and run <i>tangent</i> to the interatomic surface <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math>, perpendicular to the outward normal <math><msub><mi>𝐧</mi><mi>A</mi></msub></math>. Every surface patch <math><mrow><mi>d</mi><mi>S</mi></mrow></math> therefore contributes zero density-gradient flux, making <math><mrow><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> inside each basin.</figcaption>
+  </figure>
+</section>
+
+<section class="prose-sec" id="ch3">
+  <h2>3. Zero-flux surfaces, small-molecule puzzles, and why beyond-BO bookkeeping matters</h2>
+  <p>In natural orbitals <math><msub><mi>ϕ</mi><mi>m</mi></msub></math> of the spinless one-electron density matrix <math><mrow><msub><mi>γ</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>;</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>m</mi></msub><msub><mi>η</mi><mi>m</mi></msub><msub><mi>ϕ</mi><mi>m</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msubsup><mi>ϕ</mi><mi>m</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo stretchy="false">)</mo></mrow></math> (<math><mrow><msub><mo>∑</mo><mi>m</mi></msub><msub><mi>η</mi><mi>m</mi></msub><mo>=</mo><mi>N</mi></mrow></math>),
+    the positive-definite gradient kinetic integral <math><mrow><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mi>m</mi></msub><msub><mi>η</mi><mi>m</mi></msub><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><msub><mi>ϕ</mi><mi>m</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mi>d</mi><mi>V</mi></mrow></math>
+    and Schrödinger's Laplacian kinetic integral <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msub><mo>∑</mo><mi>m</mi></msub><msub><mi>η</mi><mi>m</mi></msub><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><msubsup><mi>ϕ</mi><mi>m</mi><mo lspace="0" rspace="0">*</mo></msubsup><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ϕ</mi><mi>m</mi></msub><mo>+</mo><msub><mi>ϕ</mi><mi>m</mi></msub><msup><mo>∇</mo><mn>2</mn></msup><msubsup><mi>ϕ</mi><mi>m</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>
+    coincide identically on every zero-flux basin.
+    Notice the physical context behind writing <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> on every patch <math><mrow><mi>d</mi><mi>S</mi></mrow></math> rather than merely a vanishing net integral <math><mrow><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math>: uniform rescaling is only one generator in Schwinger's action principle. When spatial translations (Ehrenfest's momentum balance and the quantum stress tensor <math><msub><mi>Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> / <math><mover accent="true"><mi>σ</mi><mo>↔</mo></mover></math> with traction <math><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>Γ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>n</mi><mrow><mi>A</mi><mo>,</mo><mi>j</mi></mrow></msub></mrow></math> across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>), coordinate dilations, and Noether symmetry generators are tested alongside local boundary deformations, following the gradient field (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>) partitions <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> canonically without arbitrary cancelling flux patches; we defer the full Ehrenfest, Noether, and stress-tensor boundary discussion to a dedicated upcoming article (see <a href="../commentary-anderson-ayers-divergence/">The Anderson–Ayers ∇·Q ambiguity</a>, <a href="../bg-critical-points/">Critical points (3, σ) and Bader's molecular graph</a>, and <a href="../qa-zero-flux/">Why zero-flux defines an open quantum atom</a>).</p>
+
+  <p>Holding onto Born–Oppenheimer made the topology immediately legible in organic chemistry, where heavy <math><mrow><mtext>C</mtext><mo>,</mo><mtext>N</mtext><mo>,</mo><mtext>O</mtext><mo>,</mo><mtext>F</mtext></mrow></math> nuclei, deep core cusps, and localized covalent valence densities keep every <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractor and <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond saddle structurally rock-solid.
+    At the bottom of the periodic table, however, walking up the lightest molecules shows clearly where approximate basis sets and clamped-nucleus assumptions feel the strain:</p>
+
+  <ol class="math-steps">
+    <li><b><math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math> and <math><msub><mtext>H</mtext><mn>2</mn></msub></math> (clean homonuclear prototypes):</b> two equal <math><mrow><mo>−</mo><mn>2</mn></mrow></math> nuclear cusps, one central <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond saddle, and a flat midplane zero-flux wall at every bond length. Even here, replacing <math><msubsup><mtext>H</mtext><mn>2</mn><mo lspace="0" rspace="0">+</mo></msubsup></math> by <math><msup><mtext>HD</mtext><mo lspace="0" rspace="0">+</mo></msup></math> highlights what clamped nuclei leave out: Born–Oppenheimer assigns <math><mtext>H</mtext></math> and <math><mtext>D</mtext></math> identical atoms, whereas finite nuclear masses distinguish them.</li>
+    <li><b><math><msup><mtext>HeH</mtext><mo lspace="0" rspace="0">+</mo></msup></math> (polar acid test—where low-level basis sets can lose the H atom):</b> the <math><mrow><mi>Z</mi><mo>=</mo><mn>2</mn></mrow></math> helium core draws most of the electron density toward <math><mtext>He</mtext></math>. At low levels of theory with rounded Gaussian orbitals (zero radial slope at the proton instead of Kato's <math><mrow><mo>−</mo><mn>2</mn><msub><mi>Z</mi><mtext>H</mtext></msub></mrow></math> cusp), the proton's <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> peak can merge with the <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> saddle and disappear into helium's tail—whereas Exponential-Type Orbitals preserve Kato's exact proton cusp at every finite <math><mi>R</mi></math>.</li>
+    <li><b><math><mtext>LiH</mtext></math> and <math><msub><mtext>Li</mtext><mn>2</mn></msub></math> (diffuse <math><mrow><mn>2</mn><mi>s</mi></mrow></math> shells and non-nuclear attractors):</b> shallow internuclear valence densities sit right near catastrophe boundaries where fragile non-nuclear attractors (NNAs) appear and vanish with basis set, correlation, and nuclear motion—smoothing out only once we reach heavier organic molecules, tracking the exact regime where Born–Oppenheimer failures subside!</li>
+    <li><b>Restoring beyond-BO terms solves the puzzles—at the cost of bookkeeping:</b> when finite nuclear masses, moving surfaces, electromagnetic potentials, and Dirac relativity are restored from <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, the paradoxes disappear and everything becomes physically consistent, provided we keep disciplined mathematical and graphical track of every new flux and source term.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="ch4">
+  <h2>4. Bader and Beddall's equilibrium virial, alternative subsystem transforms, and the handoff to IQA</h2>
+  <p>Running Step 2's regional action variation with a coordinate scaling <math><mrow><msub><mi>𝐫</mi><mn>1</mn></msub><mo>⋅</mo><msub><mo>∇</mo><mn>1</mn></msub></mrow></math> instead of an amplitude nudge yields Bader and Beddall's regional virial theorem (1972 / Bader 1990, ch. 6):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Bader and Beddall's regional virial theorem on a zero-flux atom Ω<sub>A</sub></span>
+    <math display="block">
+      <mrow>
+        <mn>2</mn><mspace width="0.1em"/><mi>T</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>+</mo><msub><mi>V</mi><mtext>vir</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn>
+        <mspace width="1.1em"/><mo>⟹</mo><mspace width="1.1em"/>
+        <munder>
+          <munder>
+            <mrow><msub><mi>E</mi><mtext>vir</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mi>T</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><msub><mi>V</mi><mtext>vir</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mo>=</mo><mo>−</mo><mi>T</mi><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>sums to E at equilibrium (dE/dR = 0)</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>At any stationary equilibrium geometry (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></mrow></math> in Slater's virial identity <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mo>−</mo><mi>R</mi><mspace width="0.1em"/><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi></mrow></math>), <math><mrow><mn>2</mn><mi>T</mi><mo>+</mo><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math>, so <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mo stretchy="false">(</mo><mo>−</mo><msup><mi>T</mi><mi>A</mi></msup><mo stretchy="false">)</mo><mo>=</mo><mi>E</mi></mrow></math> from 3D kinetic integrals alone!
+    Even deeper, because <math><mrow><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>ℝ</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mo>=</mo><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>⊕</mo><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">(</mo><msubsup><mi>Ω</mi><mi>A</mi><mi>c</mi></msubsup><mo stretchy="false">)</mo></mrow></math> factors the many-electron Fock space into <math><mrow><mi>ℱ</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mover accent="true"><mo>⊗</mo><mo>^</mo></mover><mi>ℱ</mi><mo stretchy="false">(</mo><msubsup><mi>Ω</mi><mi>A</mi><mi>c</mi></msubsup><mo stretchy="false">)</mo></mrow></math>, Schwinger's flux averages are only the first rung of open-subsystem theory: ongoing work also transforms the full molecular problem directly into the chosen atom—via partial-trace reduced states <math><mrow><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo>=</mo><msub><mtext>Tr</mtext><msubsup><mi>Ω</mi><mi>A</mi><mi>c</mi></msubsup></msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover></mrow></math> (Martín Pendás and Francisco 2019), Nakajima–Zwanzig / Mori–Zwanzig and Tokuyama–Mori / Shibata–Takahashi–Hashitsume time-convolutionless (TCL) projections that project out the rest of the molecule, Okubo–Suzuki–Lee effective-Hamiltonian decouplings, non-BO multicomponent <math><mi>Γ</mi></math> densities, and relativistic picture-change transformations.</p>
+
+  <div class="callout bridge">
+    <b>Next in reading order:</b>
+    <span>First, <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>: organizing what gets added step by step →</b></a> sorts every electromagnetic, nuclear, and relativistic term we will add to <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> as we derive and demonstrate them. Second, away from equilibrium (<math><mrow><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≠</mo><mn>0</mn></mrow></math>), <a href="../iqa-model/"><b>The Interacting Quantum Atoms model (Oviedo IQA and QTAIM IQA) →</b></a> partitions the Coulomb potential energy <math><mrow><mi>V</mi><mo>=</mo><mo stretchy="false">⟨</mo><msub><mover><mi>V</mi><mo lspace="0" rspace="0">^</mo></mover><mtext>BO</mtext></msub><mo stretchy="false">⟩</mo></mrow></math> across Bader's basins at every bond length.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>J. Schwinger, <i>Phys. Rev.</i> <b>82</b>, 914 (1951) <span class="tag">[record]</span>; S. Srebrenik and R. F. W. Bader, <i>J. Chem. Phys.</i> <b>63</b>, 3945 (1975) <span class="tag">[record]</span>; R. F. W. Bader, T. T. Nguyen-Dang, and Y. Tal, <i>Rep. Prog. Phys.</i> <b>44</b>, 893 (1981) <span class="tag">[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2, 3, 5, 6, 8 <span class="tag">[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span class="tag">[abstract]</span>.</li>
+    <li>R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span class="tag">[record]</span>; J. C. Slater, <i>J. Chem. Phys.</i> <b>1</b>, 687 (1933) <span class="tag">[record]</span>; T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span class="tag">[record]</span>.</li>
+    <li>A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span class="tag">[abstract]</span>; M. Tokuyama and H. Mori, <i>Prog. Theor. Phys.</i> <b>55</b>, 411 (1976) <span class="tag">[abstract]</span>; F. Shibata, Y. Takahashi, and N. Hashitsume, <i>J. Stat. Phys.</i> <b>17</b>, 171 (1977) <span class="tag">[record]</span>; Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Introduction</span>
+  <span><a href="../introduction/">Introduction</a> · <a href="../lchem/">Next: From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> →</a> · <a href="../iqa-model/">Interacting Quantum Atoms →</a></span>
+</footer>
+</main>
+</body>
+</html>

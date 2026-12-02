@@ -1,0 +1,25 @@
+<section class="group" aria-labelledby="lib-core">
+  <h2 id="lib-core">Orthodox Bader QTAIM in portable C17</h2>
+  <p><code>libqtaim</code> implements the quantum theory of atoms in molecules as Bader defined it in
+    <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990): certified critical points of the electron density,
+    steepest-ascent bond paths and the molecular graph, zero-flux interatomic surfaces
+    (<math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi mathvariant="bold">n</mi><mo>=</mo><mn>0</mn></mrow></math>),
+    and atomic basin integrations of populations, multipole moments, volumes, kinetic energies
+    <math><mrow><mi>G</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math> and
+    <math><mrow><mi>K</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>, Bader's regional Lagrangian
+    <math><mrow><mi>L</mi><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></math>, and virial atomic energies.</p>
+</section>
+
+<section class="group" aria-labelledby="lib-rules">
+  <h2 id="lib-rules">Engineering &amp; verification contract</h2>
+  <ul class="cards">
+    <li class="card live"><div class="card-top"><h3>One stable C17 ABI</h3><span class="badge">C17 / C++17</span></div>
+      <p>Compiled strictly under <code>-std=c17 -Werror=vla</code> with zero VLAs, zero C99 <code>_Complex</code>, and zero <code>&lt;threads.h&gt;</code> so gcc, clang, icx, and MSVC build cleanly across Linux, macOS, the BSDs, and Windows.</p></li>
+    <li class="card live"><div class="card-top"><h3>Reentrant &amp; bit-deterministic</h3><span class="badge">OpenMP</span></div>
+      <p>Zero mutable file-scope state: all context lives in an opaque handle, and parallel basin/surface loops reduce in a fixed deterministic order so 1-thread and 24-thread runs agree bit for bit.</p></li>
+    <li class="card live"><div class="card-top"><h3>Analytic jets &amp; honest residuals</h3><span class="badge">verified</span></div>
+      <p>Every gradient and Hessian is analytic (finite differences serve only as tests), and basin integrators always report raw closure <math><mrow><mo>∑</mo><mi>N</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>N</mi></mrow></math> and per-atom <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math> without forcing sum rules.</p></li>
+    <li class="card live"><div class="card-top"><h3>Seven language bindings</h3><span class="badge">MIT</span></div>
+      <p>Linkable from any open or proprietary code, with thin bindings in preparation for Python, Julia, R, Fortran, C++, the Wolfram Language (<code>LibraryLink</code>), and Rust, cross-checked against Multiwfn and critic2.</p></li>
+  </ul>
+</section>
