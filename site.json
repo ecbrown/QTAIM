@@ -35,8 +35,8 @@
    "nav": "The Climb",
    "eyebrow": "Interactive 2D & 3D molecule studies across ℒ_BO and ℒ_chem",
    "title": "The Climb",
-   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine—homonuclear H₂⁺ and heteronuclear HeH⁺ at ΔR = 0.05 bohr in Exponential-Type Orbitals, plus polyatomic H₃⁺ in Explicitly Correlated Gaussians—followed step by step by static and dynamic electric fields, magnetic fields and Aharonov–Bohm flux, transitions, tunnelling, vibrations, quantum nuclei without Born–Oppenheimer, laser control, exploding tetrahedra, Dirac relativity, and six closed-form 1D/2D toys.",
-   "card": "21 interactive 2D and 3D molecule and exact-toy studies: H₂⁺ and HeH⁺ in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, every electromagnetic, nuclear, and relativistic term of ℒ_chem on H₂⁺/HD⁺, exploding H₄³⁺, and six exact toys."
+   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine—homonuclear H₂⁺, heteronuclear HeH⁺, and two-electron H₂ and HD at ΔR = 0.05 bohr in Exponential-Type Orbitals, plus polyatomic H₃⁺ in Explicitly Correlated Gaussians—followed step by step by static and dynamic electric fields, magnetic fields and Aharonov–Bohm flux, transitions, tunnelling, vibrations, quantum nuclei without Born–Oppenheimer, laser control, exploding tetrahedra, Dirac relativity, and six closed-form 1D/2D toys.",
+   "card": "22 interactive 2D and 3D molecule and exact-toy studies: H₂⁺, HeH⁺, and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, every electromagnetic, nuclear, and relativistic term of ℒ_chem on H₂⁺/HD⁺, exploding H₄³⁺, and six exact toys."
   },
   {
    "id": "research",
@@ -45,7 +45,7 @@
    "eyebrow": "Original theorems, methods & literature dialogues",
    "title": "Research",
    "lede": "Original theorems, analytical zero-flux response equations, cusp-exact numerical solvers, real-time open-system control results, and collegial examinations of foundational questions in the quantum chemical topology literature across ℒ_BO and ℒ_chem.",
-   "card": "Original theorems, cusp-exact solvers, shoring up Bader and Keith's electromagnetic response theory, certified critical points in ℝ³ and 4D spacetime, and foundational literature dialogues."
+   "card": "Original theorems, cusp-exact solvers, analytical zero-flux surface transport and relativistic magnetic response, certified critical points in ℝ³ and 4D spacetime, and foundational literature dialogues."
   },
   {
    "id": "essays",
@@ -124,8 +124,8 @@
  "coming": [
   {
    "section": "climb",
-   "title": "H₂ and HD, plus Cartesian and Spherical Gaussian Orbitals",
-   "card": "Homonuclear covalent correlation across R at ΔR = 0.05 bohr on H₂ and HD, followed by analytic Cartesian D and Maxwell–Hobson Spherical Harmonic Gaussian IQA solvers on polyatomic molecules."
+   "title": "Spherical Harmonic and Cartesian Gaussian Orbitals for Polyatomic IQA",
+   "card": "Analytical Maxwell–Hobson Spherical Harmonic and McMurchie–Davidson Cartesian D Gaussian 3D punctured-Maxwell IQA solvers in Jensen tight-nucleus basis sets on polyatomic molecules."
   },
   {
    "section": "essays",
@@ -231,6 +231,25 @@
    "review": {
     "status": "passed",
     "record": "reviews/hehp-bo.md"
+   }
+  },
+  {
+   "slug": "h2-bo",
+   "section": "climb",
+   "group": "bo_eto",
+   "origin": "rfwb",
+   "title": "H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
+   "source": "tools/research/web/h2-bo.html",
+   "files": {
+    "scene-h2-bo.json": "build/papers/h2-bo-eto-2026-12-02/scene-h2-bo.json"
+   },
+   "card": "Two correlated electrons on clamped H₂ and HD solved by 361-configuration Singlet Full CI in Exponential-Type Orbitals across R ∈ [0.60, 7.00] bohr (ΔR = 0.05 bohr): exact −2 Kato cusps, local 3D IQA alongside Bader's virial −T^A, 2-RDM pair probabilities and delocalization across homolytic stretching, and rovibrational isotopologues.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2-bo.md"
    }
   },
   {
@@ -376,7 +395,7 @@
    "section": "research",
    "group": "research_papers",
    "origin": "qtaim",
-   "title": "Shoring up Bader and Keith: analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response from CSGT to four-component Dirac",
+   "title": "Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory",
    "source": "site/articles/research-bader-keith.html",
    "files": {},
    "card": "Completing four pillars of Bader and Keith's electromagnetic response program: non-singular Melnikov transport ODEs for perturbed zero-flux walls, asymptotic solid-angle outer-cone closure for open basins, minimal-coupling gauge invariance with Aharonov–Bohm holonomy, and connecting CSGT shielding to 4c Dirac negative-energy diamagnetism.",

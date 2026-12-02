@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "698e6b2",
- "qtaim": "f8eb7db-dirty",
+ "rfwb": "f13da47",
+ "qtaim": "8c7e35f-dirty",
  "preview": false,
  "sections": [
   "introduction",
@@ -97,6 +97,27 @@
    "review": {
     "status": "passed",
     "record": "reviews/hehp-bo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2-bo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
+   "source": "tools/research/web/h2-bo.html",
+   "files": {
+    "scene-h2-bo.json": {
+     "from": "build/papers/h2-bo-eto-2026-12-02/scene-h2-bo.json",
+     "sha256": "d36e24026280e1a7031788450231fcc227b02cd5883e193679ffa31eeed879fc",
+     "bytes": 4547279,
+     "agreement": "passed (agreement-h2-bo.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2-bo.md"
    },
    "problems": []
   },
@@ -216,7 +237,7 @@
    "slug": "research-bader-keith",
    "section": "research",
    "origin": "qtaim",
-   "title": "Shoring up Bader and Keith: analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response from CSGT to four-component Dirac",
+   "title": "Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory",
    "source": "site/articles/research-bader-keith.html",
    "files": {},
    "review": {

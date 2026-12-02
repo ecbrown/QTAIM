@@ -1,0 +1,24 @@
+# Independent Review: `h2-bo` ("H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals")
+
+- **Page:** `tools/research/web/h2-bo.html` (`slug: h2-bo`)
+- **Computation & Scene:** `tools/research/h2_bo_eto.py` (`f13da47`), `tools/research/_bo_eto_iqa_fast.c`, `build/papers/h2-bo-eto-2026-12-02/scene-h2-bo.json`
+- **Independent Audit:** Subagent `84f4dbb8-4b1a-4eb7-a540-2ee23886491b` line-by-line Full-CI physics, 2-RDM, C17 6D vs 3D Green's theorem, sinc-DVR, notation, XML, and UI audit (`7/7` gates passed, `agreement-h2-bo.json` passed)
+- **Verdict:** **passed**
+
+## 1. Physics, Full-CI Basis, 2-RDM Sharing, & Benchmark Audit
+
+1. **Constant-Rank `361`-Configuration Singlet Full CI in Prolate-Spheroidal ETOs (`0` RHF, `0` GTOs):**
+   - Verified inversion-adapted $^1\Sigma_g^+$ prolate-spheroidal ETO manifolds ($\sigma, \pi_\pm, \delta_\pm, \phi_\pm, \gamma_\pm$; `min_overlap_sv_ratio = 4.50e-11`, `0` dropped primitives) across `131` geometries $R \in [0.60, 7.00]\text{ bohr}$ at $\Delta R = 0.05\text{ bohr}$ spacing plus variational equilibrium $R_e = 1.401334\text{ bohr}$ ($E_{\mathrm{BO}}(R_e) = -1.17422092\text{ Ha}$) and bond-critical-point Laplacian sign crossing $R^* = 3.389252\text{ bohr}$ ($\nabla^2\rho_b = 0$).
+   - Verified `G1_pachucki_2010_variational_fci_benchmark`: strictly variational above all 13 Pachucki (2010, `arXiv:1007.0322` Table IV) benchmarks ($\max_R |E_{\mathrm{BO}} - E_{\mathrm{Pachucki}}| = 3.43\times 10^{-4}\text{ Ha}$, $2.07\times 10^{-6}\text{ Ha}$ at $R = 6.00\text{ bohr}$).
+   - Verified `G2_kato_nuclear_cusps_both_protons` and `G3_zero_flux_population_and_kinetic_hermiticity`: Kato spherical cusp slopes within $6.37\times 10^{-3}$ of $-2$ on both nuclei, raw $|N_A + N_B - 2| \le 4.70\times 10^{-10}$, and $|L(\Omega_A)| = |K - G| \le 4.71\times 10^{-10}\text{ Ha}$.
+2. **Local 3D Punctured-Maxwell IQA, Bader Virial, & Independent C17 6D Bridge:**
+   - Remediated Reviewer `84f4dbb8` Finding #1: replaced algebraic subtraction `W0_vec - s0_vec` with genuinely independent C17 `rfwb_toroidal_cross` + `rfwb_toroidal_self_paneled` 6D pair integrals (`G5_local_3d_iqa_and_greens_theorem_closure`), confirming $|V_{\mathrm{IQA}}(\Omega_A) - (V_{\mathrm{pair}}(\Omega_A) - \Delta V_{\mathrm{surf}}(\Omega_A))| \le 3.96\times 10^{-5}\text{ Ha}$ with $\Delta V_{\mathrm{surf}} = 0.0$ across all 131 geometries.
+   - Verified `G4_bader_virial_theorem_and_lowdin_scaling`: $|(E_{\mathrm{vir}}^A + E_{\mathrm{vir}}^B) - E_{\mathrm{BO}}(R_e)| = 7.79\times 10^{-8}\text{ Ha}$ at $R_e$, $|(E_{\mathrm{vir}}^A - E_{\mathrm{IQA}}^A) - \tfrac{1}{2} R\,dE_{\mathrm{BO}}/dR| \le 2.10\times 10^{-5}\text{ Ha}$, and $|dE_{\mathrm{BO}}/dR_{\mathrm{vir}} - dE_{\mathrm{BO}}/dR_{\mathrm{fd}}| \le 2.65\times 10^{-7}\text{ Ha/bohr}$.
+3. **2-RDM Pair Probabilities & Sinc-DVR Isotopologues (`H₂`, `HD`, `D₂`):**
+   - Verified `G6_2rdm_pair_probabilities_and_homolytic_dissociation`: $|P_0 + P_1 + P_2 - 1| \le 6.01\times 10^{-13}$, $|\lambda(A) + \lambda(B) + \delta(A,B) - 2| \le 3.61\times 10^{-12}$, $\delta(A,B) = 0.84975$ at $R_e$, and smooth homolytic dissociation $P_1(7.00) = 0.99524 \to 1$, $\delta(7.00) = 0.00952 \to 0$.
+   - Verified `G7_rovibrational_isotopologues_H2_HD_D2`: Colbert–Miller sinc-DVR gives $D_{0,\mathrm{BO}}(\mathrm{H_2}) = 36057.54\,\mathrm{cm}^{-1}$ vs Pachucki & Komasa (2009, `arXiv:0811.4355` Table II) $36112.59\,\mathrm{cm}^{-1}$ ($55.05\,\mathrm{cm}^{-1}$ variational offset), $D_{0,\mathrm{BO}}(\mathrm{HD}) = 36346.76\,\mathrm{cm}^{-1}$, and $D_{0,\mathrm{BO}}(\mathrm{D_2}) = 36690.84\,\mathrm{cm}^{-1}$.
+
+## 2. Notation, Citations, Markup, & UI Remediations
+
+- **Legendre Transform & Explicit Both-Conjugate Integration by Parts:** Remediated Reviewer Finding #2 in `h2-bo.html:109-145` by writing out $\Pi = \tfrac{i}{2}\Psi^*$, $\Pi^* = -\tfrac{i}{2}\Psi$, $H_{\mathrm{BO}} = \int d^3\mathbf{r}_1 d^3\mathbf{r}_2\,(\Pi\partial_t\Psi + \Pi^*\partial_t\Psi^*) - L_{\mathrm{BO}}$, $-\Psi^*\hat{V}_{\mathrm{BO}}\Psi$ inside $L_{\mathrm{BO}}$, and explicit $(u, dv, du, v)$ and $\nabla_k\cdot\mathbf{u}$ expressions for both $\delta\Psi^*$ and $\delta\Psi$.
+- **Terminology, Citations, XML, & Isotopologue UI:** Verified `0` occurrences of `Oviedo`/`Pendás`/`Blanco`/`Proper IQA`/`QTAIM IQA` or banned tokens, downstairs `BO` throughout, `87/87` valid `<math>` XML blocks, aligned static default `rIdx = 17` (`R = 1.4013 bohr (R_e)`), dynamic `H`/`D` SVG nuclear relabelling in `#classic2d` and `#graph2d`, and clean `f13da47` provenance (`0` `-dirty`).

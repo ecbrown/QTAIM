@@ -1,4 +1,4 @@
-# Independent Review: `research-bader-keith` ("Shoring up Bader and Keith: analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response from CSGT to four-component Dirac")
+# Independent Review: `research-bader-keith` ("Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory")
 
 - **Page:** `site/articles/research-bader-keith.html` (`slug: research-bader-keith`, section: `research`)
 - **Independent Reviewer:** `b7b2004c-3d8d-4fb9-bb48-9a33337ab7c3` (`Research Papers Independent Reviewer`)
