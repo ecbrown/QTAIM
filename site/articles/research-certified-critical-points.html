@@ -1,0 +1,131 @@
+<title>Certified Critical-Point Theorems in 3D Space and 4D Spacetime: Whole-Space Krawczyk Completeness and Invariant (4, σ) Catastrophes · QTAIM</title>
+<meta name="description" content="Computer-assisted whole-space ℝ³ critical-point completeness proofs via primitive-rescaled interval Taylor enclosures, Krawczyk contraction, and explicit far-field bounds on seven ab initio densities, paired with the diffeomorphism- and Lorentz-invariant 4×4 Sylvester-inertia classification (4, σ) of spacetime critical points.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Certified Topology &amp; Spacetime Critical Points</div>
+  <h1>Certified critical-point theorems in 3D space and 4D spacetime: whole-space Krawczyk completeness and invariant <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> catastrophes</h1>
+  <p class="lede">Standard QTAIM programs locate critical points of <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> by seeded Newton searches and check the resulting list against the Poincaré–Hopf relation <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math>—a necessary topological identity that cannot detect a missed pair of critical points whose alternating Morse indices cancel (Matta and Boyd 2007, ch. 1). Here we present two complementary results developed and verified in this project: (1) a computer-assisted interval-Newton / Krawczyk and analytical far-field theorem certifying whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> critical-point completeness for stored Gaussian-basis densities, and (2) the diffeomorphism- and Lorentz-invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> Sylvester-inertia classification <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> of four-dimensional spacetime critical points during real-time molecular dynamics.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Why Poincaré–Hopf alone is not a completeness proof</a></li>
+    <li><a href="#sec2">Theorem 1: Primitive-rescaled Krawczyk contraction and whole-space ℝ³ far-field completeness</a></li>
+    <li><a href="#sec3">Certified benchmark results on seven ab initio densities and the Li₂ far-field zero</a></li>
+    <li><a href="#sec4">Theorem 2: Invariant 4×4 spacetime critical points (4, σ) in exploding H₄³⁺</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Why Poincaré–Hopf alone is not a completeness proof</h2>
+  <p>In <a href="../bg-critical-points/">Critical points (3, σ), Poincaré–Hopf, and Bader's molecular graph</a>, every nondegenerate zero of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn></mrow></math> carries degree sign <math><mrow><mo>−</mo><mn>1</mn></mrow></math> for <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractors and <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> rings, and <math><mrow><mo>+</mo><mn>1</mn></mrow></math> for <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond saddles and <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> cages. Omitting a non-nuclear attractor together with one adjacent bond saddle (as easily happens in <math><msub><mtext>Li</mtext><mn>2</mn></msub></math>), or omitting a bond–ring pair near a fold catastrophe, leaves <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math> intact while reporting the wrong molecular graph. Turning heuristic seeding into a mathematical guarantee requires proving both uniqueness inside every candidate box and strict absence of zeros everywhere else in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> for the exact IEEE-754 density defined by the wavefunction file.</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Theorem 1: Primitive-rescaled Krawczyk contraction and whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> far-field completeness</h2>
+  <p>Direct interval evaluation of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo></mrow></math> over outer boxes fails because <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>∼</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup></mrow></math> varies on the tiny length scale <math><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><msub><mi>α</mi><mtext>min</mtext></msub><mi>d</mi><mo stretchy="false">)</mo></mrow></math> at distance <math><mi>d</mi></math>, causing severe interval dependency blowup. On each search box <math><mi>𝐗</mi></math>, we factor the slowest Gaussian exponent <math><msub><mi>α</mi><mtext>min</mtext></msub></math> (centered at its nearest carrier nucleus <math><msub><mi>𝐎</mi><mi>X</mi></msub></math>) analytically out of every primitive <i>before</i> forming intervals:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Primitive-rescaled gradient field <b>f</b><sub>O<sub>X</sub></sub>(<b>x</b>) and whole-space inward-radial theorem about box center <b>O</b><sub>B</sub></span>
+    <math display="block">
+      <mrow>
+        <msub><mi>𝐟</mi><msub><mi>O</mi><mi>X</mi></msub></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msup><mi>e</mi><mrow><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>X</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup>
+        <mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mo>∇</mo><mi>S</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo>
+        <mo>−</mo>
+        <mn>4</mn><msub><mi>α</mi><mtext>min</mtext></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>X</mi></msub><mo stretchy="false">)</mo><mi>S</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="1.1em"/>
+        <mi>S</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><mo>=</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>X</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup>
+      </mrow>
+    </math>
+    <math display="block">
+      <mrow>
+        <mi>𝐊</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo><mo>⊂</mo><mtext>int</mtext><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo>
+        <mspace width="0.5em"/><mo>⟹</mo><mspace width="0.5em"/>
+        <mo>∃</mo><mo>!</mo><mspace width="0.2em"/><msup><mi>𝐱</mi><mo>*</mo></msup><mo>∈</mo><mi>𝐗</mi><mo>:</mo><mspace width="0.3em"/><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><msup><mi>𝐱</mi><mo>*</mo></msup><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn>
+        <mo>;</mo><mspace width="1.1em"/>
+        <mrow><mo stretchy="false">|</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>B</mi></msub><mo stretchy="false">|</mo></mrow><mo>≥</mo><msub><mi>R</mi><mi>∞</mi></msub>
+        <mspace width="0.5em"/><mo>⟹</mo><mspace width="0.5em"/>
+        <mo stretchy="false">(</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mn>0</mn>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><msup><mi>e</mi><mrow><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>X</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup><mo>&gt;</mo><mn>0</mn></mrow></math> everywhere, <math><msub><mi>𝐟</mi><msub><mi>O</mi><mi>X</mi></msub></msub></math> shares the exact zeros and zero-Jacobian Sylvester inertia of <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>. Exact 1D Hermite-polynomial root isolation, Higham directed-rounding dot-product error bounds with MPFR outward-rounded exponentials, Krawczyk contraction <math><mrow><mi>𝐊</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo><mo>⊂</mo><mtext>int</mtext><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo></mrow></math> inside the primary box <math><mi>B</mi></math> (centered at <math><msub><mi>𝐎</mi><mi>B</mi></msub></math>), an analytical far-field theorem establishing <math><mrow><mo stretchy="false">(</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>B</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mn>0</mn></mrow></math> for <math><mrow><mrow><mo stretchy="false">|</mo><mi>𝐱</mi><mo>−</mo><msub><mi>𝐎</mi><mi>B</mi></msub><mo stretchy="false">|</mo></mrow><mo>≥</mo><msub><mi>R</mi><mi>∞</mi></msub></mrow></math>, and an interval exclusion shell search between <math><mi>B</mi></math> and <math><msub><mi>R</mi><mi>∞</mi></msub></math> yield a rigorous whole-space proof over all <math><msup><mi>ℝ</mi><mn>3</mn></msup></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Certified benchmark results on seven ab initio densities and the <math><msub><mtext>Li</mtext><mn>2</mn></msub></math> far-field zero</h2>
+  <p>Across <code>177,017</code> unit assertions and <code>35,140</code> PySCF fourth-order derivative cross-checks, every stored certificate encloses each critical point within <math><mrow><mo>≤</mo><mn>1.05</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> with zero unresolved boxes:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Molecule (<code>HF/6-31G**</code> WFX)</th>
+          <th class="num">Inradius of <i>B</i> (bohr)</th>
+          <th class="num">Far-field <i>R</i><sub>∞</sub> (bohr)</th>
+          <th class="num">Shell box tests</th>
+          <th>Whole-space ℝ³ verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Water (<math><mrow><msub><mtext>H</mtext><mn>2</mn></msub><mtext>O</mtext></mrow></math>)</td><td class="num">10.016</td><td class="num">10.641</td><td class="num">408</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Ethylene (<math><mrow><msub><mtext>C</mtext><mn>2</mn></msub><msub><mtext>H</mtext><mn>4</mn></msub></mrow></math>)</td><td class="num">10.016</td><td class="num">34.016</td><td class="num">60,582</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Cyclopropane (<math><mrow><msub><mtext>C</mtext><mn>3</mn></msub><msub><mtext>H</mtext><mn>6</mn></msub></mrow></math>)</td><td class="num">11.719</td><td class="num">26.047</td><td class="num">97,746</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Diborane (<math><mrow><msub><mtext>B</mtext><mn>2</mn></msub><msub><mtext>H</mtext><mn>6</mn></msub></mrow></math>)</td><td class="num">11.844</td><td class="num">26.500</td><td class="num">13,850</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Tetrahedrane (<math><mrow><msub><mtext>C</mtext><mn>4</mn></msub><msub><mtext>H</mtext><mn>4</mn></msub></mrow></math>)</td><td class="num">12.141</td><td class="num">26.875</td><td class="num">201,554</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Bicyclo[1.1.1]pentane (<math><mrow><msub><mtext>C</mtext><mn>5</mn></msub><msub><mtext>H</mtext><mn>8</mn></msub></mrow></math>)</td><td class="num">13.359</td><td class="num">23.969</td><td class="num">202,620</td><td>Proven complete in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math></td></tr>
+        <tr><td>Dilithium (<math><msub><mtext>Li</mtext><mn>2</mn></msub></math>, non-nuclear attractor)</td><td class="num">20.000</td><td class="num">—</td><td class="num">14,382 (to 100 bohr)</td><td>Complete in <math><mi>B</mi></math>; certified <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> zero at <math><mrow><mn>2.7</mn><mo>×</mo><msup><mn>10</mn><mn>16</mn></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Notably, in <math><msub><mtext>Li</mtext><mn>2</mn></msub></math>, tiny <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math> symmetry-breaking <math><msub><mi>p</mi><mi>x</mi></msub></math>, <math><msub><mi>p</mi><mi>y</mi></msub></math> coefficients stored in the wavefunction file allow the outer <code>sp</code> shell to vanish simultaneously across all three occupied orbitals at <math><mrow><mn>2.7</mn><mo>×</mo><msup><mn>10</mn><mn>16</mn></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, creating a genuine <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> minimum that no seeded search could suspect and proving why far-field hypotheses must be checked rather than assumed. (Interval Krawczyk methods themselves are classical; this work establishes their whole-space QTAIM application without making priority claims beyond the literature searched.)</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Theorem 2: Invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> spacetime critical points <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> in exploding <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math></h2>
+  <p>When nuclei and electrons evolve in real time <math><mrow><msup><mi>x</mi><mi>μ</mi></msup><mo>=</mo><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false">)</mo></mrow></math>, instantaneous 3D spatial snapshots <math><mrow><msub><mo>∇</mo><mi>𝐱</mi></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn></mrow></math> depend on time slicing and jump discontinuously across structural catastrophes. Promoting topology to four-dimensional spacetime defines a spacetime critical point of any smooth scalar field <math><mrow><mi>Φ</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>μ</mi></msup><mo stretchy="false">)</mo></mrow></math> by vanishing of the four-gradient <math><mrow><msub><mo>∂</mo><mi>μ</mi></msub><mi>Φ</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Diffeomorphism and Lorentz congruence invariance of 4×4 spacetime Sylvester inertia (4, σ)</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mi>H</mi><mrow><mi>μ</mi><mi>ν</mi></mrow><mo>′</mo></msubsup><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msubsup><mi>J</mi><mi>μ</mi><mrow><mspace width="0.2em"/><mi>α</mi></mrow></msubsup>
+        <msub><mi>H</mi><mrow><mi>α</mi><mi>β</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo>
+        <msubsup><mi>J</mi><mi>ν</mi><mrow><mspace width="0.2em"/><mi>β</mi></mrow></msubsup>
+        <mspace width="0.4em"/><mrow><mo stretchy="false">(</mo><mo>det</mo><mi>J</mi><mo>≠</mo><mn>0</mn><mo stretchy="false">)</mo></mrow>
+        <mspace width="0.6em"/><mo>⟹</mo><mspace width="0.6em"/>
+        <mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow><mo>∈</mo>
+        <mrow><mo>{</mo><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.25em"/><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.25em"/><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.25em"/><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>+</mo><mn>2</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.25em"/><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>+</mo><mn>4</mn><mo stretchy="false">)</mo><mo>}</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Because <math><mrow><msub><mo>∂</mo><mi>α</mi></msub><mi>Φ</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math> kills all second-derivative coordinate-connection terms at <math><msub><mi>x</mi><mi>c</mi></msub></math>, <math><mrow><msub><mi>H</mi><mrow><mi>α</mi><mi>β</mi></mrow></msub><mo>=</mo><msub><mo>∂</mo><mi>α</mi></msub><msub><mo>∂</mo><mi>β</mi></msub><mi>Φ</mi></mrow></math> transforms by congruence <math><mrow><mi>J</mi><mi>H</mi><msup><mi>J</mi><mi>T</mi></msup></mrow></math> under <i>any</i> nonsingular spacetime diffeomorphism—covering Lorentz boosts <math><mrow><mi>J</mi><mo>=</mo><mi>Λ</mi><mo>∈</mo><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> for relativistic scalars such as proper density <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> as well as Galilean boosts and space-time unit rescalings for nonrelativistic Born–Huang densities <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math>. By Sylvester's law of inertia, <math><mrow><mi>σ</mi><mo>=</mo><msub><mi>n</mi><mo>+</mo></msub><mo>−</mo><msub><mi>n</mi><mo>−</mo></msub></mrow></math> is strictly invariant. In the <math><msub><mi>T</mi><mi>d</mi></msub></math> Coulomb explosion of real <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math> from <math><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>0.70</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> across all three <math><mrow><mi>χ</mi><mo>=</mo><mn>1</mn></mrow></math> spatial topologies (<math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo><mo>→</mo><mo stretchy="false">(</mo><mn>5</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></math> at <math><mrow><mi>t</mi><mo>≈</mo><mn>21.39</mn><mspace width="0.12em"/><mtext>a.u.</mtext><mo>→</mo><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> at <math><mrow><mi>t</mi><mo>≈</mo><mn>120.94</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math>), Newton rootfinding along the symmetry worldlines resolves nine nondegenerate <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> spacetime critical points in three <math><msub><mi>T</mi><mi>d</mi></msub></math> orbits: the rest-state central <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math> spacetime maximum at <math><mrow><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math>, four vertex <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></math> temporal bond saddles at <math><mrow><mi>t</mi><mo>=</mo><mn>93.096</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> (<math><mrow><mi>z</mi><mo>=</mo><mn>3.041</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>), and four vertex <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mo>−</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math> spacetime maxima at <math><mrow><mi>t</mi><mo>=</mo><mn>166.293</mn><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> (<math><mrow><mi>z</mi><mo>=</mo><mn>5.546</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>).</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon, Oxford, 1990), ch. 2–4 <span class="tag">[read]</span>; C. F. Matta and R. J. Boyd (eds.), <i>The Quantum Theory of Atoms in Molecules</i> (Wiley-VCH, 2007), ch. 1, p. 4 <span class="tag">[read]</span>.</li>
+    <li>R. Krawczyk, <i>Computing</i> <b>4</b>, 187 (1969) <span class="tag">[record]</span>; R. E. Moore, <i>Interval Analysis</i> (Prentice-Hall, 1966) <span class="tag">[record]</span>; <i>SIAM J. Numer. Anal.</i> <b>14</b>, 611 (1977) <span class="tag">[record]</span>; R. B. Kearfott, <i>Rigorous Global Search: Continuous Problems</i> (Kluwer, 1996) <span class="tag">[record]</span>.</li>
+    <li>N. J. Higham, <i>Accuracy and Stability of Numerical Algorithms</i>, 2nd ed. (SIAM, 2002) <span class="tag">[record]</span>; S. M. Rump, <i>Acta Numer.</i> <b>19</b>, 287 (2010) <span class="tag">[record]</span>.</li>
+    <li>T. Lu and F. Chen, <i>J. Comput. Chem.</i> <b>33</b>, 580 (2012) <span class="tag">[record]</span>; A. Otero-de-la-Roza, <i>J. Chem. Phys.</i> <b>156</b>, 224116 (2022) <span class="tag">[abstract]</span>; E. Francisco, Á. Martín Pendás, and D. Suárez, <i>J. Comput. Chem.</i> <b>46</b>, e70188 (2025) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-bader-keith/">← Shoring Up Bader and Keith</a> · <a href="../research-moving-surface-control/">Next: Moving-Surface Continuity &amp; Control →</a></span>
+</footer>
+</main>

@@ -1,0 +1,115 @@
+<title>Moving Zero-Flux Surface Reynolds Continuity and Subsystem-Steered Laser Optimal Control · QTAIM</title>
+<meta name="description" content="Two-sided real-time verification of Bader's moving-surface Reynolds continuity equation across resonant π-pulse excitation in H₂⁺, paired with Pontryagin optimal control proving that dissociative electron localization steers predominantly through Bader's interatomic charge-transfer transition moment −R q^tr(R).">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Real-Time Open Quantum Subsystems &amp; Control</div>
+  <h1>Moving zero-flux surface Reynolds continuity and subsystem-steered laser optimal control</h1>
+  <p class="lede">Most time-dependent real-space analyses in the literature integrate electron currents across fixed dividing planes or hold ground-state QTAIM basins frozen in time (Manz and co-workers; Jornet-Somoza and Lebedeva 2019). Yet in Bader's time-dependent variational principle (Bader 1990, §8.3.2, §8.5), the atomic boundary <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> moves continuously with <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>. Here we report two linked time-dependent results on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>: (1) a two-sided numerical verification of Bader's moving-surface Reynolds continuity equation and instantaneous kinetic Hermiticity <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> during resonant <math><mrow><msub><mi>σ</mi><mi>g</mi></msub><mo>→</mo><msub><mi>σ</mi><mi>u</mi></msub></mrow></math> driving, and (2) a projected Pontryagin optimal-control test showing that dissociative laser localization acts selectively through Bader's interatomic transition charge <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Two-sided moving-boundary Reynolds continuity and instantaneous L(Ω<sub>A</sub>, t) = 0</a></li>
+    <li><a href="#sec2">Measured closure across resonant π-pulse excitation and bond-point fading</a></li>
+    <li><a href="#sec3">Partitioning the transition dipole into charge transfer −R q<sup>tr</sup>(R) and intra-atomic polarization</a></li>
+    <li><a href="#sec4">Pontryagin optimal control of dissociative localization: testing whether subsystems steer</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Two-sided moving-boundary Reynolds continuity and instantaneous <math><mrow><mi>L</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math></h2>
+  <p>Applying Reynolds's moving-domain transport theorem to <math><mrow><msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> and substituting the Schrödinger continuity balance <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mo>−</mo><mn>2</mn><mspace width="0.1em"/><mtext>Im</mtext><mo stretchy="false">[</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">(</mo><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mi>ψ</mi><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math> separates physical probability current <math><mrow><mi>𝐣</mi><mo>=</mo><mi>ρ</mi><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub></mrow></math> from the normal velocity <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo>=</mo><msub><mi>𝐮</mi><mi>S</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> of the moving zero-flux wall (Bader 1990, eqs. 8.202, 8.223):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Moving-surface Reynolds continuity law and exact Galerkin finite-basis complement</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mrow><mi>d</mi><msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+        <mo>=</mo>
+        <mo>−</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub>
+        <mrow><mo stretchy="false">[</mo><mi>𝐣</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>𝐮</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+        <mo>+</mo>
+        <msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>A</mi></mrow><mtext>basis</mtext></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Here <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>l</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> is obtained analytically at each instant <math><mi>t</mi></math>—without finite-time differencing of meshes—by solving the Melnikov transport ODE <math><mrow><mrow><mo stretchy="false">‖</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">‖</mo></mrow><mspace width="0.1em"/><msub><mo>∂</mo><mi>l</mi></msub><msub><mi>u</mi><mi>n</mi></msub><mo>+</mo><msub><mi>H</mi><mrow><mi>n</mi><mi>n</mi></mrow></msub><msub><mi>u</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo stretchy="false">)</mo></mrow></math> outward from the moving bond saddle <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mn>3</mn></msub><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></math>. Simultaneously, because <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math> holds pointwise on the moving boundary, <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> at every time step.</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Measured closure across resonant <math><mi>π</mi></math>-pulse excitation and bond-point fading</h2>
+  <p>Propagating <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> in variationally optimized Slater Exponential-Type Orbitals with a fourth-order Commutator-Free Magnus (<code>CF4</code>) unitary propagator at <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn></mrow></math> and <math><mrow><mn>6.00</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> under a resonant <math><mrow><msub><mi>σ</mi><mi>g</mi></msub><mo>→</mo><msub><mi>σ</mi><mi>u</mi></msub></mrow></math> <math><mi>π</mi></math>-pulse (cross-checked against PySCF <code>aug-cc-pVQZ</code>) confirms every term quantitatively:</p>
+  <ol class="math-steps">
+    <li><b>Ten-digit Reynolds closure:</b> integrating the adaptive Gauss–Kronrod surface flux <math><mrow><msub><mi>F</mi><mtext>net</mtext></msub><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>L</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo stretchy="false">(</mo><mi>𝐣</mi><mo>−</mo><mi>ρ</mi><msub><mi>𝐮</mi><mi>S</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>L</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math> together with the exact three-dimensional Galerkin basis-projection residual <math><msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>L</mi></mrow><mtext>basis</mtext></msubsup></math> matches <math><mrow><mi>d</mi><msub><mi>N</mi><mi>L</mi></msub><mo>/</mo><mi>d</mi><mi>t</mi></mrow></math> to <math><mrow><mn>6.79</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup><mspace width="0.12em"/><mtext>a.u.</mtext></mrow></math> (with <math><mrow><msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>L</mi></mrow><mtext>basis</mtext></msubsup><mo>+</mo><msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>R</mi></mrow><mtext>basis</mtext></msubsup><mo>=</mo><mn>2.56</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math>), whereas omitting the moving-wall term <math><mrow><mo>−</mo><mi>ρ</mi><msub><mi>𝐮</mi><mi>S</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>L</mi></msub></mrow></math> during coherent tunnelling incurs half-period errors of <math><mrow><mn>0.4134</mn><mspace width="0.12em"/><mi>e</mi></mrow></math> at <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> (<math><mrow><mn>0.3465</mn><mspace width="0.12em"/><mi>e</mi></mrow></math> across the frozen midplane <math><mrow><mi>z</mi><mo>=</mo><mi>R</mi><mo>/</mo><mn>2</mn></mrow></math>).</li>
+    <li><b>Logarithmic canyon fading to the pure-<math><msub><mi>σ</mi><mi>u</mi></msub></math> nodal limit:</b> as <math><msub><mi>σ</mi><mi>u</mi></msub></math> population climbs toward unity (<math><mrow><msub><mi>p</mi><mi>u</mi></msub><mo>=</mo><mn>0.99696</mn></mrow></math> at <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn></mrow></math>, <math><mrow><mn>0.99968</mn></mrow></math> at <math><mrow><mi>R</mi><mo>=</mo><mn>6.00</mn></mrow></math>), logarithmic-radius Radau tracing tracks the fading <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond point cleanly with <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>N</mi><mi>L</mi></msub><mo>+</mo><msub><mi>N</mi><mi>R</mi></msub><mo>−</mo><mn>1</mn><mo stretchy="false">|</mo></mrow><mo>≤</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup></mrow></math> until, in pure <math><msub><mi>σ</mi><mi>u</mi></msub></math>, <math><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math> across the entire midplane and the bond path disappears.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Partitioning the transition dipole into charge transfer <math><mrow><mo>−</mo><mi>R</mi><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> and intra-atomic polarization</h2>
+  <p>Partitioning the electronic transition density <math><mrow><msub><mi>ρ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ψ</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ψ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> over Bader's ground-state basins (compare Bader, Bayles, and Heard 2000; Vargas-Rodríguez et al. 2026) splits <math><mrow><msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo>∫</mo><mi>z</mi><mspace width="0.1em"/><msub><mi>ψ</mi><mi>g</mi></msub><msub><mi>ψ</mi><mi>u</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> (for proton axial coordinates <math><msub><mi>z</mi><mi>L</mi></msub></math> and <math><mrow><msub><mi>z</mi><mi>R</mi></msub><mo>=</mo><msub><mi>z</mi><mi>L</mi></msub><mo>+</mo><mi>R</mi></mrow></math>, with <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>≡</mo><msubsup><mi>q</mi><mi>L</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msubsup><mi>q</mi><mi>R</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>L</mi></msub></msub><msub><mi>ψ</mi><mi>g</mi></msub><msub><mi>ψ</mi><mi>u</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>&gt;</mo><mn>0</mn></mrow></math>) into an inter-basin charge-transfer term and intra-atomic transition dipoles <math><mrow><msubsup><mi>μ</mi><mi>A</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><mi>z</mi><mo>−</mo><msub><mi>z</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msub><mi>ψ</mi><mi>g</mi></msub><msub><mi>ψ</mi><mi>u</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Atomic transition-dipole split and left-atom population kernel on coupled σ<sub>g</sub> / σ<sub>u</sub> nuclear wavepackets</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <munder><mo>∑</mo><mi>A</mi></munder><mrow><mo stretchy="false">[</mo><msub><mi>z</mi><mi>A</mi></msub><msubsup><mi>q</mi><mi>A</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><msubsup><mi>μ</mi><mi>A</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <mo>−</mo><mi>R</mi><mspace width="0.12em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><msubsup><mi>μ</mi><mi>L</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="1.0em"/>
+        <msub><mi>N</mi><mi>L</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>−</mo><mn>2</mn><mo>∫</mo><mi>d</mi><mi>R</mi><mspace width="0.15em"/><mtext>Re</mtext><mrow><mo stretchy="false">[</mo><msubsup><mi>χ</mi><mi>g</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>χ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Notice that the same Bader quantity <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>→</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> plays two roles at once: <math><mrow><mo>−</mo><mi>R</mi><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> is Mulliken's charge-resonance coupling to the laser field (<math><mrow><mo>−</mo><mn>0.840102</mn><mspace width="0.1em"/><mtext>a.u.</mtext></mrow></math> out of <math><mrow><msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo>=</mo><mo>−</mo><mn>1.049943</mn><mspace width="0.1em"/><mtext>a.u.</mtext></mrow></math> at <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>), while <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> itself is the exact projector kernel turning <math><mrow><msub><mi>σ</mi><mi>g</mi></msub><mo>/</mo><msub><mi>σ</mi><mi>u</mi></msub></mrow></math> coherence into the measured fragment population <math><msub><mi>P</mi><mi>L</mi></msub></math> as the bond breaks.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Pontryagin optimal control of dissociative localization: testing whether subsystems steer</h2>
+  <p>Coupling quantum nuclear wavepackets <math><mrow><mo stretchy="false">(</mo><msub><mi>χ</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><msub><mi>χ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math> on union-basis Slater potential curves under peak-capped projected Pontryagin gradient ascent over five fixed fluences (<math><mrow><mn>0.25</mn><mo>×</mo></mrow></math> to <math><mrow><mn>4</mn><mo>×</mo></mrow></math> reference fluence) tests directly which part of <math><mrow><msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> steers the electron onto the chosen proton:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Laser pulse &amp; dipole coupling channel (<math><mrow><mn>1</mn><mo>×</mo></mrow></math> fluence)</th>
+          <th class="num">Left-fragment yield <i>P</i><sub>L</sub></th>
+          <th>Fragment selectivity among dissociated ions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Best parameterized two-color pump–steering pulse (full <math><msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub></math>)</td><td class="num">0.084</td><td>baseline reference</td></tr>
+        <tr><td>Pontryagin shaped optimal pulse with <b>full</b> <math><mrow><msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math></td><td class="num">0.371</td><td>95% on left proton</td></tr>
+        <tr><td>Pontryagin shaped optimal pulse with <b>charge-transfer only</b> <math><mrow><mo>−</mo><mi>R</mi><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math></td><td class="num">0.272</td><td>95% on left proton</td></tr>
+        <tr><td>Pontryagin shaped optimal pulse with <b>intra-atomic dipoles only</b> <math><mrow><mn>2</mn><msubsup><mi>μ</mi><mi>L</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math></td><td class="num">0.011</td><td>50% (unsteered symmetric split)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Cutting the laser–molecule interaction to Bader's interatomic charge-transfer term <math><mrow><mo>−</mo><mi>R</mi><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> preserves the <code>95%</code> fragment selectivity of the full coupling, whereas retaining only the atoms' internal transition dipoles <math><mrow><mn>2</mn><msubsup><mi>μ</mi><mi>L</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> collapses localization completely to <code>50%</code>—demonstrating quantitatively that optimal dissociative control acts through electron passage between Bader's open quantum atoms.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon, Oxford, 1990), §8.3.2, §8.5, eqs. 8.202 and 8.223 <span class="tag">[read]</span>; R. F. W. Bader, D. Bayles, and G. L. Heard, <i>J. Chem. Phys.</i> <b>112</b>, 10095 (2000) <span class="tag">[abstract]</span>.</li>
+    <li>J. Jornet-Somoza and I. Lebedeva, <i>J. Chem. Theory Comput.</i> <b>15</b>, 3743 (2019) <span class="tag">[read]</span>; F. Vismarra et al., <i>Nat. Chem.</i> <b>16</b>, 2017 (2024) <span class="tag">[read]</span>; I. Vargas-Rodríguez et al., <i>J. Phys. Chem. A</i> <b>130</b>, 5367 (2026) <span class="tag">[abstract]</span>.</li>
+    <li>T. Bredtmann, D. J. Diestler, S.-D. Li, J. Manz, J. F. Pérez-Torres, W.-J. Tian, Y.-B. Wu, Y. Yang, and H.-J. Zhai, <i>Phys. Chem. Chem. Phys.</i> <b>17</b>, 29421 (2015) <span class="tag">[abstract]</span>.</li>
+    <li>I. Serban, J. Werschnik, and E. K. U. Gross, <i>Phys. Rev. A</i> <b>71</b>, 053810 (2005) <span class="tag">[read]</span>; M. F. Kling et al., <i>Science</i> <b>312</b>, 246 (2006) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-certified-critical-points/">← Certified Critical-Point Theorems</a> · <a href="../research-ga-graphics-reconstruction/">Next: GA Graphics &amp; Reconstruction →</a></span>
+</footer>
+</main>

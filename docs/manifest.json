@@ -1,14 +1,13 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "0ef393c-dirty",
- "qtaim": "8478ea2-dirty",
+ "qtaim": "364fbd6-dirty",
  "preview": false,
  "sections": [
   "introduction",
   "iqa",
   "climb",
   "research",
-  "commentary",
   "essays",
   "questions",
   "background",
@@ -193,6 +192,58 @@
    "problems": []
   },
   {
+   "slug": "research-bader-keith",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Shoring up Bader and Keith: analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response from CSGT to four-component Dirac",
+   "source": "site/articles/research-bader-keith.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-bader-keith.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-certified-critical-points",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Certified critical-point theorems in 3D space and 4D spacetime: whole-space Krawczyk completeness and invariant (4, σ) catastrophes",
+   "source": "site/articles/research-certified-critical-points.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-certified-critical-points.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-moving-surface-control",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Moving zero-flux surface Reynolds continuity and subsystem-steered laser optimal control",
+   "source": "site/articles/research-moving-surface-control.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-moving-surface-control.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-ga-graphics-reconstruction",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction",
+   "source": "site/articles/research-ga-graphics-reconstruction.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-ga-graphics-reconstruction.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "research-neumann-poisson",
    "section": "research",
    "origin": "qtaim",
@@ -206,21 +257,21 @@
    "problems": []
   },
   {
-   "slug": "commentary-cioslowski-dirac",
-   "section": "commentary",
+   "slug": "research-duffy-toroidal",
+   "section": "research",
    "origin": "qtaim",
-   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
-   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "title": "Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17",
+   "source": "site/articles/research-duffy-toroidal.html",
    "files": {},
    "review": {
     "status": "passed",
-    "record": "reviews/commentary-cioslowski-dirac.md"
+    "record": "reviews/research-duffy-toroidal.md"
    },
    "problems": []
   },
   {
    "slug": "commentary-anderson-ayers-divergence",
-   "section": "commentary",
+   "section": "research",
    "origin": "qtaim",
    "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
    "source": "site/articles/commentary-anderson-ayers-divergence.html",
@@ -228,6 +279,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/commentary-anderson-ayers-divergence.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "commentary-cioslowski-dirac",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
+   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-cioslowski-dirac.md"
    },
    "problems": []
   },

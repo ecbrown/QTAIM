@@ -42,19 +42,10 @@
    "id": "research",
    "slug": "research",
    "nav": "Research",
-   "eyebrow": "Original algorithms & mathematical methods",
+   "eyebrow": "Original theorems, methods & literature dialogues",
    "title": "Research",
-   "lede": "Original numerical methods, cusp-resolving coordinate solvers, and subsystem formulations developed for exact Exponential-Type Orbital QTAIM, IQA, and Dirac–Maxwell QTAIM across ℒ_BO and ℒ_chem.",
-   "card": "Original numerical methods and mathematical constructions developed in this project—starting with fast 3D/2D prolate Neumann–Poisson field solvers for pure Exponential-Type Orbital IQA."
-  },
-  {
-   "id": "commentary",
-   "slug": "commentary",
-   "nav": "Commentary",
-   "eyebrow": "Literature dialogues",
-   "title": "Commentary",
-   "lede": "Collegial, step-by-step examinations of foundational theorems and open theoretical questions raised in the quantum chemical topology literature, showing how each is addressed across ℒ_BO and ℒ_chem.",
-   "card": "Scholarly dialogues with foundational questions in the literature—on relativistic four-component Dirac boundaries (Cioslowski and Karwowski) and Lagrangian divergence families ∇·Q (Anderson and Ayers)."
+   "lede": "Original theorems, analytical zero-flux response equations, cusp-exact numerical solvers, real-time open-system control results, and collegial examinations of foundational questions in the quantum chemical topology literature across ℒ_BO and ℒ_chem.",
+   "card": "Original theorems, cusp-exact solvers, shoring up Bader and Keith's electromagnetic response theory, certified critical points in ℝ³ and 4D spacetime, and foundational literature dialogues."
   },
   {
    "id": "essays",
@@ -113,6 +104,16 @@
    "id": "toys",
    "section": "climb",
    "title": "The exact toys"
+  },
+  {
+   "id": "research_papers",
+   "section": "research",
+   "title": "Original theorems, algorithms & subsystem methods"
+  },
+  {
+   "id": "research_dialogues",
+   "section": "research",
+   "title": "Foundational theorems & literature dialogues"
   }
  ],
  "coming": [
@@ -120,16 +121,6 @@
    "section": "climb",
    "title": "H₂, HD, and H₃⁺",
    "card": "Homonuclear covalent correlation and the simplest polyatomic ring, followed by static and dynamic fields, quantum nuclei, and Dirac relativity switched on one term at a time."
-  },
-  {
-   "section": "research",
-   "title": "Duffy-paneled elliptic toroidal quadrature for axisymmetric Coulomb modes",
-   "card": "Resolving logarithmic ring-coalescence singularities in portable C17 + OpenMP to cross-check axisymmetric electrostatic potentials and fields to microhartrees."
-  },
-  {
-   "section": "research",
-   "title": "Certified interval-Newton critical points in Exponential-Type Orbitals",
-   "card": "Rigorous enclosure of nuclear cusps, bond saddles, rings, and cages without grid interpolation or Gaussian cusp smoothing."
   },
   {
    "section": "essays",
@@ -357,9 +348,77 @@
    }
   },
   {
+   "slug": "research-bader-keith",
+   "section": "research",
+   "group": "research_papers",
+   "origin": "qtaim",
+   "title": "Shoring up Bader and Keith: analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response from CSGT to four-component Dirac",
+   "source": "site/articles/research-bader-keith.html",
+   "files": {},
+   "card": "Completing four pillars of Bader and Keith's electromagnetic response program: non-singular Melnikov transport ODEs for perturbed zero-flux walls, asymptotic solid-angle outer-cone closure for open basins, minimal-coupling gauge invariance with Aharonov–Bohm holonomy, and connecting CSGT shielding to 4c Dirac negative-energy diamagnetism.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-bader-keith.md"
+   }
+  },
+  {
+   "slug": "research-certified-critical-points",
+   "section": "research",
+   "group": "research_papers",
+   "origin": "qtaim",
+   "title": "Certified critical-point theorems in 3D space and 4D spacetime: whole-space Krawczyk completeness and invariant (4, σ) catastrophes",
+   "source": "site/articles/research-certified-critical-points.html",
+   "files": {},
+   "card": "Computer-assisted whole-space ℝ³ completeness proofs via primitive-rescaled interval Taylor enclosures, Krawczyk contraction, and explicit far-field bounds on seven ab initio molecules, paired with the diffeomorphism- and Lorentz-invariant 4×4 Sylvester-inertia classification (4, σ) of spacetime critical points.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-certified-critical-points.md"
+   }
+  },
+  {
+   "slug": "research-moving-surface-control",
+   "section": "research",
+   "group": "research_papers",
+   "origin": "qtaim",
+   "title": "Moving zero-flux surface Reynolds continuity and subsystem-steered laser optimal control",
+   "source": "site/articles/research-moving-surface-control.html",
+   "files": {},
+   "card": "Two-sided 10-digit verification of Bader's moving-surface Reynolds continuity law across resonant π-pulse excitation in H₂⁺, paired with projected Pontryagin optimal control proving that dissociative laser localization steers through Bader's interatomic transition moment −R q^tr(R).",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-moving-surface-control.md"
+   }
+  },
+  {
+   "slug": "research-ga-graphics-reconstruction",
+   "section": "research",
+   "group": "research_papers",
+   "origin": "qtaim",
+   "title": "Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction",
+   "source": "site/articles/research-ga-graphics-reconstruction.html",
+   "files": {},
+   "card": "Commuting G_{4,1,0} Madelung versors, West Coast STA Lorentz contraction |J|/(ψ†ψ), the Bär–Strohmaier relativistic QTAIM corollary, state-dependent basin Mori–Zwanzig projection framework, and the four-tier inverse QTAIM reconstruction hierarchy ({Atoms} ↦ Ψ).",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-ga-graphics-reconstruction.md"
+   }
+  },
+  {
    "slug": "research-neumann-poisson",
    "section": "research",
-   "group": null,
+   "group": "research_papers",
    "origin": "qtaim",
    "title": "Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate",
    "source": "site/articles/research-neumann-poisson.html",
@@ -374,26 +433,26 @@
    }
   },
   {
-   "slug": "commentary-cioslowski-dirac",
-   "section": "commentary",
-   "group": null,
+   "slug": "research-duffy-toroidal",
+   "section": "research",
+   "group": "research_papers",
    "origin": "qtaim",
-   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
-   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "title": "Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17",
+   "source": "site/articles/research-duffy-toroidal.html",
    "files": {},
-   "card": "Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell (Cioslowski and Karwowski 2001), alongside two-component X2C/ZORA folding, second-order squared Dirac, Hestenes spacetime algebra, and Fock/Maxwell subsystem resolutions.",
+   "card": "Mode-independent four-triangle τ³ Duffy cell operators and charge-conserving Jacobian–density product upsampling in portable C17 + OpenMP, closing 3D punctured-Maxwell IQA benchmarks to 10–11 digits on H₂⁺ and microhartrees on Full-CI HeH⁺.",
    "question": null,
    "edits": [],
    "extra_js": [],
    "review": {
     "status": "passed",
-    "record": "reviews/commentary-cioslowski-dirac.md"
+    "record": "reviews/research-duffy-toroidal.md"
    }
   },
   {
    "slug": "commentary-anderson-ayers-divergence",
-   "section": "commentary",
-   "group": null,
+   "section": "research",
+   "group": "research_dialogues",
    "origin": "qtaim",
    "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
    "source": "site/articles/commentary-anderson-ayers-divergence.html",
@@ -405,6 +464,23 @@
    "review": {
     "status": "passed",
     "record": "reviews/commentary-anderson-ayers-divergence.md"
+   }
+  },
+  {
+   "slug": "commentary-cioslowski-dirac",
+   "section": "research",
+   "group": "research_dialogues",
+   "origin": "qtaim",
+   "title": "The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions",
+   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "files": {},
+   "card": "Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell (Cioslowski and Karwowski 2001), alongside two-component X2C/ZORA folding, second-order squared Dirac, Hestenes spacetime algebra, and Fock/Maxwell subsystem resolutions.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-cioslowski-dirac.md"
    }
   },
   {

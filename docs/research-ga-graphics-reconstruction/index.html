@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Real Geometric-Algebra Graphics, Relativistic No-Pair Localization, Open-Atom Mori–Zwanzig Projection, and Inverse QTAIM Reconstruction · QTAIM</title>
+<meta name="description" content="Imaginary-free geometric-algebra assembly from Hilbert-space quantum chemistry through conformal Madelung versors and West Coast spacetime algebra to Lengyel PGA graphics primitives, alongside the Bär–Strohmaier relativistic QTAIM corollary, state-dependent basin Mori–Zwanzig projection framework, and the four-tier inverse QTAIM reconstruction hierarchy.">
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Research</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Geometric Algebra, Relativistic Subsystems &amp; Inverse Theory</div>
+  <h1>Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction</h1>
+  <p class="lede">Four theoretical results and frameworks link our computational linear-algebra engine to real geometric-algebra graphics and open-system dynamics across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>: (1) an imaginary-free representation of QTAIM density, osmotic zero-flux horizons, spin, and Dirac proper density in conformal and spacetime geometric algebras mapped directly to projective graphics primitives; (2) the Bär–Strohmaier unique-continuation corollary explaining why relativistic four-component atoms carry populations and local Maxwell energies without Hilbert-space tensor factorization; (3) the state-dependent zero-flux basin Mori–Zwanzig projection framework and its adiabatic force-field limit; and (4) the exact four-tier invertibility hierarchy governing when regional QTAIM data reconstruct the global wavefunction <math><mi>Ψ</mi></math>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Commuting dilation–spin Madelung versor in G<sub>4,1,0</sub> and Lengyel PGA graphics primitives</a></li>
+    <li><a href="#sec2">West Coast spacetime algebra |J| / (ψ†ψ) = γ<sub>Lorentz</sub><sup>−1</sup> and the Bär–Strohmaier corollary</a></li>
+    <li><a href="#sec3">State-dependent zero-flux basin Mori–Zwanzig projection framework and adiabatic limit</a></li>
+    <li><a href="#sec4">Four-tier inverse QTAIM reconstruction hierarchy ({Atoms} ↦ Ψ) and two-chart Hopf recovery</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Commuting dilation–spin Madelung versor in <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub></math> and Lengyel PGA graphics primitives</h2>
+  <p>Embedding three-dimensional Euclidean space (<math><mrow><msubsup><mi>𝐞</mi><mn>1</mn><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>𝐞</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><msubsup><mi>𝐞</mi><mn>3</mn><mn>2</mn></msubsup><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>) into conformal geometric algebra <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub></math> (<math><mrow><msub><mi>𝐞</mi><mi>o</mi></msub><mo>⋅</mo><msub><mi>𝐞</mi><mi>∞</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>, Dorst, Fontijne, and Mann 2007; Lengyel 2024), the conformal dilation bivector <math><mrow><msub><mi>𝐄</mi><mtext>dil</mtext></msub><mo>=</mo><msub><mi>𝐞</mi><mi>o</mi></msub><mo>∧</mo><msub><mi>𝐞</mi><mi>∞</mi></msub></mrow></math> (<math><mrow><msubsup><mi>𝐄</mi><mtext>dil</mtext><mn>2</mn></msubsup><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>) commutes identically with every spatial Pauli–Hestenes spin/phase rotor <math><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>exp</mo><mo stretchy="false">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>𝛀</mi><mtext>spin</mtext></msub><mo stretchy="false">)</mo><mo>∈</mo><mtext>Spin</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>. Consequently, density amplitude and spin/phase combine with zero Baker–Campbell–Hausdorff cross terms into one real unit versor whose Maurer–Cartan connection <math><mrow><msubsup><mi>A</mi><mi>k</mi><mtext>Mad</mtext></msubsup><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>k</mi></msub><mi>V</mi><mo stretchy="false">)</mo><mover accent="true"><mi>V</mi><mo>˜</mo></mover></mrow></math> separates osmotic and convective physics cleanly:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Commuting conformal Madelung versor V(<b>x</b>, <i>t</i>) and pure Grade-2 osmotic/spin connection</span>
+    <math display="block">
+      <mrow>
+        <mi>V</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <mo>exp</mo><mrow><mo>(</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>ln</mo><mi>ρ</mi><mspace width="0.15em"/><msub><mi>𝐄</mi><mtext>dil</mtext></msub><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>𝛀</mi><mtext>spin</mtext></msub><mo>)</mo></mrow>
+        <mo>,</mo><mspace width="1.0em"/>
+        <msubsup><mi>A</mi><mi>k</mi><mtext>Mad</mtext></msubsup>
+        <mo>=</mo>
+        <munder>
+          <munder><mrow><mo>−</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>k</mi></msub><mo>ln</mo><mi>ρ</mi><mo stretchy="false">)</mo><msub><mi>𝐄</mi><mtext>dil</mtext></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>osmotic slot ⇒ Bader ∇ρ·n = 0</mtext>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder><mrow><mn>2</mn><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>k</mi></msub><mi>R</mi><mo stretchy="false">)</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>Spin(3) phase/vorticity slot</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Left-translating by <math><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>𝐗</mi><mo>∧</mo><msub><mi>𝐞</mi><mi>∞</mi></msub></mrow></math> (<math><mrow><mi>M</mi><mo>=</mo><mi>T</mi><mi>V</mi></mrow></math>) produces the conformal point <math><mrow><mi>M</mi><msub><mi>𝐞</mi><mi>o</mi></msub><mover accent="true"><mi>M</mi><mo>˜</mo></mover><mo>=</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo><mi>P</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo></mrow></math> (<math><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>𝐞</mi><mi>o</mi></msub><mo>+</mo><mi>𝐗</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>𝐗</mi><mn>2</mn></msup><msub><mi>𝐞</mi><mi>∞</mi></msub></mrow></math>), which stays smooth across exact wavefunction nodes (<math><mrow><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math>), while critical-point Hessian collars, weighted atomic dipoles, and curved surfaces map to neutral projective geometric-algebra (<code>PGA</code>) primitives verified across web SVG/WebGL, LuaLaTeX/TikZ, Wolfram Language 15, glTF, and Avogadro 2 back ends (pedagogical synthesis not found in prior literature searched).</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. West Coast spacetime algebra <math><mrow><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow><mo>/</mo><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo><mo>=</mo><msubsup><mi>γ</mi><mtext>Lorentz</mtext><mrow><mo>−</mo><mn>1</mn></mrow></msubsup></mrow></math> and the Bär–Strohmaier corollary</h2>
+  <p>In four-component Dirac theory expressed in Hestenes's spacetime algebra <math><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math> (<math><mrow><mi>ψ</mi><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><msup><mi>e</mi><mrow><mi>I</mi><mi>β</mi><mo>/</mo><mn>2</mn></mrow></msup><mi>L</mi></mrow></math>; Hestenes 1966, 1967; Gull, Lasenby, and Doran 1993), the Dirac–Bohm guiding velocity <math><mrow><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub><mo>=</mo><mi>c</mi><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>𝛂</mi><mi>ψ</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math> satisfies <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub><mo stretchy="false">|</mo></mrow><mo>≤</mo><mi>c</mi></mrow></math> everywhere, linking Hestenes's proper invariant density <math><mrow><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow><mo>=</mo><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><mi>𝐣</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>/</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></msqrt></mrow></math> and the probability density <math><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> by exact Lorentz contraction:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Dirac–Bohm Lorentz-factor identity and no-pair indicator projection (I4)</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mi>ψ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></mfrac>
+        <mo>=</mo>
+        <msqrt><mrow><mn>1</mn><mo>−</mo><mfrac><mrow><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow></msqrt>
+        <mo>,</mo><mspace width="1.1em"/>
+        <mrow><mo stretchy="false">⟨</mo><mi>ψ</mi><mo stretchy="false">|</mo></mrow><msub><mi>Λ</mi><mo>+</mo></msub><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>Λ</mi><mo>+</mo></msub><mrow><mo stretchy="false">|</mo><mi>ψ</mi><mo stretchy="false">⟩</mo></mrow>
+        <mo>=</mo>
+        <msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi>
+        <mspace width="0.4em"/><mrow><mo stretchy="false">(</mo><msub><mi>Λ</mi><mo>+</mo></msub><mi>ψ</mi><mo>=</mo><mi>ψ</mi><mo stretchy="false">)</mo></mrow>
+      </mrow>
+    </math>
+  </div>
+
+  <p>By Bär and Strohmaier's (2001) unique-continuation theorem for local Dirac operators with smooth finite-nucleus or punctured Coulomb potentials on connected manifolds, no nonzero positive-energy state <math><mrow><mi>ψ</mi><mo>∈</mo><msub><mi>ℋ</mi><mo>+</mo></msub></mrow></math> can vanish on any nonempty open region <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>∖</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> (<math><mrow><msub><mi>Λ</mi><mo>+</mo></msub><msubsup><mi>C</mi><mi>c</mi><mi>∞</mi></msubsup><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> is dense in <math><msub><mi>ℋ</mi><mo>+</mo></msub></math>). Consequently, the positive-energy Hilbert space <math><msub><mi>ℋ</mi><mo>+</mo></msub></math> does not tensor-factor over spatial basins: four-component zero-flux basins of <math><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> or <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> (stated explicitly as a labelled convention, <a href="../commentary-cioslowski-dirac/">Cioslowski and Karwowski 2001</a>) carry exact regional populations <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> with zero Compton smoothing needed for finite Visscher–Dyall Gaussian nuclei and local Maxwell field energies <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, while two-component reductions recover second-order subsystem variation up to picture-change nonlocality on the Compton scale <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. State-dependent zero-flux basin Mori–Zwanzig projection framework and adiabatic limit</h2>
+  <p>Formally projecting coupled electronic–nuclear dynamics onto coarse-grained variables defined over instantaneous zero-flux basins <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">[</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math> defines a nonlinear state-dependent Robertson / Kawasaki–Gunton Mori–Zwanzig framework (Robertson 1966; Kawasaki and Gunton 1973) whose streaming drift incorporates Bader's moving-surface velocity <math><msub><mi>𝐮</mi><mi>S</mi></msub></math>. In the strict adiabatic Markovian limit where electronic degrees of freedom relax at clamped nuclear geometry <math><mi>𝐑</mi></math>, memory and electronic-friction kernels vanish and the Born–Oppenheimer surface decomposes additively via <a href="../iqa-model/">IQA</a> into <math><mrow><msub><mi>E</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐑</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>;</mo><mi>𝐑</mi><mo stretchy="false">)</mo></mrow></math> (approximated in machine-learned multipole/IQA force fields such as <code>FFLUX</code>, Symons, Bane, and Popelier 2021), while deriving and computing explicit per-atom nonadiabatic memory and friction terms constitutes the programmatic target of our transferable-subsystems engine <code>AOC</code>.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Four-tier inverse QTAIM reconstruction hierarchy (<math><mrow><mo stretchy="false">{</mo><mtext>Atoms</mtext><mo stretchy="false">}</mo><mo>↦</mo><mi>Ψ</mi></mrow></math>) and two-chart Hopf recovery</h2>
+  <p>How much regional QTAIM subsystem information (Martín Pendás and Francisco 2019; Oriols 2007) is required to reconstruct the global quantum state <math><mi>Ψ</mi></math> up to a single overall <math><mrow><mi>U</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> phase? Symbolic 30-digit verification in <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow></msub></math> and <math><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub></math> establishes a four-tier hierarchy:</p>
+
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Retained regional QTAIM data on <math><msub><mi>Ω</mi><mi>A</mi></msub></math></th>
+          <th>Invertible to global <math><mi>Ψ</mi></math>?</th>
+          <th>Mathematical mechanism &amp; topological obstructions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Tier 0</b></td>
+          <td>0D moments <math><mrow><mo stretchy="false">{</mo><msub><mi>N</mi><mi>A</mi></msub><mo>,</mo><msub><mi>𝛍</mi><mi>A</mi></msub><mo>,</mo><msub><mi>𝐐</mi><mi>A</mi></msub><mo>,</mo><msub><mi>T</mi><mi>A</mi></msub><mo>,</mo><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">}</mo></mrow></math></td>
+          <td>No</td>
+          <td>Determines multipole points and Hessian collars, not <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> or phases.</td>
+        </tr>
+        <tr>
+          <td><b>Tier 1</b></td>
+          <td>Basin densities <math><mrow><mo stretchy="false">{</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">}</mo></mrow></math></td>
+          <td>Clamped nondegenerate <math><mrow><mi>𝐁</mi><mo>=</mo><mn>𝟎</mn></mrow></math> ground state only</td>
+          <td>Existential via Hohenberg–Kohn (1964) on <math><mrow><mi>ρ</mi><mo>=</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>ρ</mi><mi>A</mi></msub></mrow></math>; fails for excited, time-dependent, or degenerate states.</td>
+        </tr>
+        <tr>
+          <td><b>Tier 2</b></td>
+          <td>Hydrodynamic / STA fields <math><mrow><mo stretchy="false">{</mo><msub><mi>ρ</mi><mi>A</mi></msub><mo>,</mo><msub><mi>𝐣</mi><mi>A</mi></msub><mo>,</mo><msub><mi>𝐬</mi><mi>A</mi></msub><mo stretchy="false">}</mo></mrow></math> or <math><mrow><mo stretchy="false">{</mo><msub><mi>σ</mi><mi>A</mi></msub><mo>,</mo><msub><mi>ω</mi><mi>A</mi></msub><mo>,</mo><msub><mi>J</mi><mi>A</mi></msub><mo>,</mo><msub><mi>K</mi><mi>A</mi></msub><mo stretchy="false">}</mo></mrow></math></td>
+          <td>Constructive for <math><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>=</mo><mn>1</mn></mrow></math>; No for <math><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>≥</mo><mn>2</mn></mrow></math></td>
+          <td>Canonical holonomy <math><mrow><mo>∇</mo><mi>S</mi><mo>=</mo><msup><mi>ρ</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mi>𝐣</mi><mo>−</mo><mo>∇</mo><mo>×</mo><mo stretchy="false">(</mo><mi>ρ</mi><mi>𝐬</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>−</mo><mi>𝐀</mi><mo>/</mo><mi>c</mi></mrow></math> (with spin-frame Berry/Hopf alignment via two Hopf charts for both Kramers partners) and <math><msup><mi>C</mi><mn>1</mn></msup></math> parity gluing across generic first-order nodal <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math> (<math><mrow><msub><mo>∂</mo><mi>n</mi></msub><mi>ψ</mi><mo>≢</mo><mn>0</mn></mrow></math>); blocked at <math><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>≥</mo><mn>2</mn></mrow></math> by Harriman (1981) equidensity non-uniqueness.</td>
+        </tr>
+        <tr>
+          <td><b>Tier 3</b></td>
+          <td><math><msub><mi>N</mi><mi>e</mi></msub></math>-basin sector amplitudes or conditional Oriols versors <math><mrow><msub><mi>V</mi><mi>a</mi></msub><mo stretchy="false">(</mo><mi>𝐱</mi><mo stretchy="false">|</mo><msub><mi>𝐗</mi><mrow><mi>b</mi><mo>≠</mo><mi>a</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math></td>
+          <td>Yes (<math><mrow><msub><mi>N</mi><mi>e</mi></msub><mo>≥</mo><mn>2</mn></mrow></math>, exact)</td>
+          <td>Retains inter-basin entanglement phases discarded by single-atom electron-number marginals <math><mrow><msub><mi>P</mi><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, 1966) <span class="tag">[record]</span>; <i>J. Math. Phys.</i> <b>8</b>, 798 (1967) <span class="tag">[record]</span>; S. Gull, A. Lasenby, and C. Doran, <i>Found. Phys.</i> <b>23</b>, 1175 (1993) <span class="tag">[record]</span>.</li>
+    <li>L. Dorst, D. Fontijne, and S. Mann, <i>Geometric Algebra for Computer Science</i> (Morgan Kaufmann, 2007) <span class="tag">[record]</span>; E. Lengyel, <i>Projective Geometric Algebra Illuminated</i> (2024) <span class="tag">[record]</span>.</li>
+    <li>C. Bär and A. Strohmaier, <i>Differential Geom. Appl.</i> <b>15</b>, 175 (2001), arXiv:math-ph/0004002 <span class="tag">[read]</span>.</li>
+    <li>B. Robertson, <i>Phys. Rev.</i> <b>144</b>, 151 (1966) <span class="tag">[abstract]</span>; K. Kawasaki and J. D. Gunton, <i>Phys. Rev. A</i> <b>8</b>, 2048 (1973) <span class="tag">[abstract]</span>; B. C. B. Symons, M. K. Bane, and P. L. A. Popelier, <i>J. Chem. Theory Comput.</i> <b>17</b>, 7043 (2021) <span class="tag">[abstract]</span>.</li>
+    <li>P. Hohenberg and W. Kohn, <i>Phys. Rev.</i> <b>136</b>, B864 (1964) <span class="tag">[record]</span>; J. E. Harriman, <i>Phys. Rev. A</i> <b>24</b>, 680 (1981) <span class="tag">[record]</span>; X. Oriols, <i>Phys. Rev. Lett.</i> <b>98</b>, 066803 (2007) <span class="tag">[record]</span>; Á. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-moving-surface-control/">← Moving-Surface Continuity &amp; Control</a> · <a href="../research-duffy-toroidal/">Next: Duffy Toroidal Quadrature →</a></span>
+</footer>
+</main>
+</body>
+</html>

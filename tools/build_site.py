@@ -162,13 +162,14 @@ for (const s of scripts) window.eval(s.textContent);
 
 setTimeout(() => {
   const sp = window.document.getElementById("space3d");
+  const pts = sceneJson.tables && Array.isArray(sceneJson.tables.points) ? sceneJson.tables.points : null;
   if (sp && window.RfwbScene) {
     sp.innerHTML = "";
     const pDef = (sceneJson.parameters || []).find(p => p.name === "r_index");
     const rIdx = pDef && Number.isInteger(pDef.default) ? pDef.default : 0;
-    const pt = sceneJson.tables.points[rIdx];
-    const centerZ = 0.5 * pt.R;
-    const prims = window.RfwbScene.resolve(sceneJson, "space", { r_index: rIdx });
+    const pt = pts && pts[rIdx] ? pts[rIdx] : null;
+    const centerZ = pt && Number.isFinite(pt.R) ? 0.5 * pt.R : 0.0;
+    const prims = window.RfwbScene.resolve(sceneJson, "space", pDef ? { r_index: rIdx } : {});
     const W = 520, H = 390, yaw = -0.62, pitch = 0.36;
     const span = Math.max(5.5, centerZ * 2 + 4.4);
     const scale = (Math.min(W, H) / span) * 0.92;
@@ -500,24 +501,22 @@ def build_sections(site, out_dir, live, preview):
 
         elif sid == "research":
             parts.append(
-                '<div class="callout"><b>Methods built specifically for cusp-exact atoms and local fields.</b>'
-                '<span>Moving away from Gaussian basis approximations requires numerical solvers that respect Kato\'s '
-                'nuclear cusps, curved zero-flux boundaries, and punctured-basin Maxwell fields without brute-force '
-                'six-dimensional scaling. Each note here documents why a method was needed, how it works step by step, '
-                'and what quantitative gains it delivers.</span></div>'
+                '<div class="callout"><b>Original theorems, cusp-exact methods, and foundational literature dialogues.</b>'
+                '<span>Moving beyond Born–Oppenheimer and Gaussian basis approximations requires rigorous critical-point '
+                'theorems, analytical zero-flux surface transport, cusp-resolving field solvers, and open-minded examination '
+                'of foundational questions in quantum chemical topology. Each paper below derives its identities step by step '
+                'and reports verified numerical benchmarks across ℒ<sub>BO</sub> and ℒ<sub>chem</sub>.</span></div>'
             )
-            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
-            parts.append(f'<section class="group"><h2>Research notes &amp; algorithms</h2><ul class="cards">{items}</ul></section>')
-
-        elif sid == "commentary":
-            parts.append(
-                '<div class="callout"><b>Constructive dialogue with foundational papers in quantum chemical topology.</b>'
-                '<span>Colleagues who probe the variational and relativistic assumptions of QTAIM strengthen the field by separating '
-                'proven identities from unspoken conventions. Each commentary below states a foundational theorem or critique in full, '
-                'then examines step by step how ℒ<sub>BO</sub> and ℒ<sub>chem</sub> address it.</span></div>'
-            )
-            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
-            parts.append(f'<section class="group"><h2>Commentaries</h2><ul class="cards">{items}</ul></section>')
+            r_groups = [grp for grp in site.get("groups", []) if grp.get("section") == "research"]
+            if r_groups:
+                for g in r_groups:
+                    g_items = "".join(render_card_li(p, live, preview, prefix="../")
+                                      for p in sec_pages if p.get("group") == g["id"])
+                    if g_items:
+                        parts.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{g_items}</ul></section>')
+            else:
+                items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+                parts.append(f'<section class="group"><h2>Research papers &amp; methods</h2><ul class="cards">{items}</ul></section>')
 
         elif sid == "library":
             parts.append(lib_frag)
@@ -677,6 +676,14 @@ def main():
             built.append(res)
 
     build_sections(site, out_dir, live, args.preview)
+    if not any(s["slug"] == "commentary" for s in site["sections"]):
+        os.makedirs(os.path.join(out_dir, "commentary"), exist_ok=True)
+        open(os.path.join(out_dir, "commentary", "index.html"), "w", encoding="utf-8").write(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url=../research/">'
+            '<link rel="canonical" href="../research/"><title>Moved to Research · QTAIM</title></head>'
+            '<body><p>Commentary has moved to <a href="../research/">Research</a>.</p></body></html>\n'
+        )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(landing(site, live, args.preview))
 
     manifest = {

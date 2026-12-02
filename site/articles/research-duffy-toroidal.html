@@ -1,0 +1,98 @@
+<title>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17 · QTAIM</title>
+<meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Runge-free Jacobian–density product upsampling developed to benchmark 3D punctured-Maxwell IQA to 10–11 digits.">
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Singular Quadrature &amp; C17 Kernels</div>
+  <h1>Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17</h1>
+  <p class="lede">Proving numerically—rather than assuming algebraically—that local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux reproduce six-dimensional Coulomb and cumulant pair integrals to microhartree precision on <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> required an independent, high-precision six-dimensional axisymmetric reference kernel in portable C17. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Azimuthal ring Green's kernels G<sub>m</sub>(s<sub>1</sub>, z<sub>1</sub>; s<sub>2</sub>, z<sub>2</sub>) and toroidal Legendre recurrences</a></li>
+    <li><a href="#sec2">Mode-independent four-triangle τ³ Duffy diagonal cell operator D<sub>m</sub></a></li>
+    <li><a href="#sec3">Runge-free Jacobian–density product upsampling across compactified near-cells</a></li>
+    <li><a href="#sec4">Verified 10–11-digit H₂⁺ and microhartree Full-CI HeH⁺ Green's-theorem closure</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Azimuthal ring Green's kernels <math><mrow><msub><mi>G</mi><mi>m</mi></msub><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo>;</mo><msub><mi>s</mi><mn>2</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math> and toroidal Legendre recurrences</h2>
+  <p>Integrating <math><mrow><mo>cos</mo><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">(</mo><msub><mi>ϕ</mi><mn>1</mn></msub><mo>−</mo><msub><mi>ϕ</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>/</mo><mrow><mo stretchy="false">|</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>−</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">|</mo></mrow></mrow></math> over both azimuthal angles reduces six-dimensional Coulomb and <math><mrow><mi>m</mi><mo>≥</mo><mn>0</mn></mrow></math> cumulant integrals on axisymmetric domains to four-dimensional meridian integrals weighted by toroidal ring kernels. Arithmetic–geometric mean iteration evaluates <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> and <math><mrow><mi>E</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mn>2</mn></msup><mo stretchy="false">)</mo></mrow></math> in fewer than six iterations to 16 digits with <math><mrow><msup><mi>k</mi><mn>2</mn></msup><mo>=</mo><mn>4</mn><msub><mi>s</mi><mn>1</mn></msub><msub><mi>s</mi><mn>2</mn></msub><mo>/</mo><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>. In <code>_bo_eto_iqa_fast.c</code>, higher azimuthal channels <math><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow></math> are evaluated in batch via exact half-integer toroidal Legendre functions <math><mrow><msub><mi>Q</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo stretchy="false">(</mo><mi>χ</mi><mo stretchy="false">)</mo></mrow></math> using forward recurrence near coalescence (<math><mrow><mi>χ</mi><mo>&lt;</mo><mn>1.5</mn></mrow></math>) and Miller's backward recurrence away from the ring (<math><mrow><mi>χ</mi><mo>≥</mo><mn>1.5</mn></mrow></math>), cross-checked against <code>rfwb_iqa.c</code>'s Lipschitz-regularized 24-node Gauss–Legendre subtracted kernel <math><mrow><mo stretchy="false">(</mo><mo>cos</mo><mo stretchy="false">(</mo><mn>2</mn><mi>m</mi><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>/</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>k</mi><mn>2</mn></msup><msup><mo>cos</mo><mn>2</mn></msup><mi>t</mi></mrow></msqrt></mrow></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy diagonal cell operator <math><msub><mi>D</mi><mi>m</mi></msub></math></h2>
+  <p>As two meridian rings coalesce (<math><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>2</mn></msub><mo>,</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>→</mo><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></math>, <math><mrow><msup><mi>k</mi><mn>2</mn></msup><mo>→</mo><mn>1</mn></mrow></math>), <math><msub><mi>G</mi><mi>m</mi></msub></math> diverges logarithmically as <math><mrow><mo>−</mo><mo>ln</mo><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>s</mi><mn>1</mn></msub><mo>−</mo><msub><mi>s</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>z</mi><mn>1</mn></msub><mo>−</mo><msub><mi>z</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>. On each diagonal reference cell <math><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>=</mo><msub><mi>c</mi><mn>2</mn></msub></mrow></math> around node <math><mrow><mo stretchy="false">(</mo><msub><mi>u</mi><mn>0</mn></msub><mo>,</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>∈</mo><msup><mrow><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><mn>2</mn></msup></mrow></math>, splitting the square into four triangles of altitude <math><mi>L</mi></math> and base <math><mn>2</mn></math> and introducing the cubic simplicial Duffy map <math><mrow><mo stretchy="false">(</mo><msub><mi>u</mi><mn>2</mn></msub><mo>−</mo><msub><mi>u</mi><mn>0</mn></msub><mo>,</mo><msub><mi>v</mi><mn>2</mn></msub><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mo>±</mo><mi>L</mi><msup><mi>τ</mi><mn>3</mn></msup><mo>,</mo><mo stretchy="false">(</mo><mi>η</mi><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="false">)</mo><msup><mi>τ</mi><mn>3</mn></msup><mo stretchy="false">)</mo></mrow></math> multiplies the integrand by Jacobian <math><mrow><mn>3</mn><mi>L</mi><msup><mi>τ</mi><mn>5</mn></msup></mrow></math> (for <math><mrow><mo stretchy="false">(</mo><mi>τ</mi><mo>,</mo><mi>η</mi><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo><mo>×</mo><mo stretchy="false">[</mo><mo>−</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math>), turning <math><mrow><msup><mi>τ</mi><mn>5</mn></msup><mo>ln</mo><mi>τ</mi></mrow></math> into a <math><msup><mi>C</mi><mn>4</mn></msup></math>-smooth function at <math><mrow><mi>τ</mi><mo>=</mo><mn>0</mn></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Mode-independent intra-cell Duffy operator D<sub>m</sub>[p<sub>1</sub>, p<sub>2</sub>] contracted across all M modes</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mi>I</mi><mtext>diag</mtext><mrow><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">[</mo><msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">]</mo>
+        <mo>=</mo>
+        <munderover><mo>∑</mo><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mtext>per</mtext></msub></munderover>
+        <munderover><mo>∑</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><msub><mi>n</mi><mtext>per</mtext></msub></munderover>
+        <msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>p</mi><mn>1</mn></msub><mo stretchy="false">)</mo>
+        <mspace width="0.15em"/>
+        <msubsup><mi>D</mi><msub><mi>m</mi><mi>ν</mi></msub><mrow><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">[</mo><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false">]</mo>
+        <mspace width="0.15em"/>
+        <msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>p</mi><mn>2</mn></msub><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Crucially, <math><msubsup><mi>D</mi><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msubsup></math> depends only on cell geometry and <math><mrow><mi>m</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mo>…</mo><mo>,</mo><mn>6</mn><mo stretchy="false">}</mo></mrow></math>, never on the <math><mrow><mi>M</mi><mo>=</mo><mn>71</mn></mrow></math> Full-CI modes <math><msub><mi>f</mi><mi>ν</mi></msub></math>: assembling <math><msubsup><mi>D</mi><mi>m</mi><mrow><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></msubsup></math> once per OpenMP thread and contracting all <math><mi>M</mi></math> modes by dense matrix–vector products cuts diagonal singular quadrature cost by over <math><mrow><mn>10</mn><mo>×</mo></mrow></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Runge-free Jacobian–density product upsampling across compactified near-cells</h2>
+  <p>Adjacent cells sharing an edge or corner still experience near-singular <math><mrow><mo>ln</mo><mi>d</mi></mrow></math> gradients and are upsampled onto composite <math><mrow><mn>3</mn><mo>×</mo><mn>12</mn></mrow></math> Gauss–Legendre subgrids. On compactified outer radial cells (<math><mrow><mi>r</mi><mo>=</mo><mi>L</mi><mi>W</mi><mo>/</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>W</mi><mo stretchy="false">)</mo></mrow></math>), however, the coordinate Jacobian <math><mrow><mi>J</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>∝</mo><msup><mi>r</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>W</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>2</mn></mrow></msup></mrow></math> grows by six orders of magnitude across a single angular panel near <math><mrow><mi>θ</mi><mo>→</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math> while the exponential density <math><mrow><msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>∼</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>ζ</mi><mi>r</mi></mrow></msup></mrow></math> drops to <math><msup><mn>10</mn><mrow><mo>−</mo><mn>24</mn></mrow></msup></math>. Interpolating <math><mi>J</mi></math> and <math><msub><mi>f</mi><mi>ν</mi></msub></math> separately and multiplying them afterwards triggers severe Runge overshoot (<math><mrow><mn>1.20</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>2</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> at compressed <math><mrow><mi>R</mi><mo>=</mo><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>). Interpolating the smooth, exponentially decaying <i>product</i> <math><mrow><msub><mi>h</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi>J</mi><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo><msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math> directly (for panel node counts <math><mrow><msub><mi>k</mi><mi>u</mi></msub><mo>,</mo><msub><mi>k</mi><mi>v</mi></msub><mo>≤</mo><mn>24</mn></mrow></math>):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Charge-conserving Jacobian–mode product upsampling (exact polynomial moment conservation)</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mi>f</mi><mrow><mi>ν</mi><mo>,</mo><mtext>up</mtext></mrow><mi>w</mi></msubsup><mo stretchy="false">(</mo><msub><mi>q</mi><mi>u</mi></msub><mo>,</mo><msub><mi>q</mi><mi>v</mi></msub><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <msubsup><mi>w</mi><msub><mi>q</mi><mi>u</mi></msub><mtext>up</mtext></msubsup>
+        <msubsup><mi>w</mi><msub><mi>q</mi><mi>v</mi></msub><mtext>up</mtext></msubsup>
+        <munder><mo>∑</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow></munder>
+        <msub><mi>L</mi><mi>a</mi></msub><mo stretchy="false">(</mo><msub><mi>u</mi><msub><mi>q</mi><mi>u</mi></msub></msub><mo stretchy="false">)</mo>
+        <msub><mi>L</mi><mi>b</mi></msub><mo stretchy="false">(</mo><msub><mi>v</mi><msub><mi>q</mi><mi>v</mi></msub></msub><mo stretchy="false">)</mo>
+        <mrow><mo stretchy="false">[</mo><mi>J</mi><mo stretchy="false">(</mo><msub><mi>u</mi><mi>a</mi></msub><mo>,</mo><msub><mi>v</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mspace width="0.12em"/><msub><mi>f</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>u</mi><mi>a</mi></msub><mo>,</mo><msub><mi>v</mi><mi>b</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mspace width="0.6em"/><mo>⟹</mo><mspace width="0.6em"/>
+        <munder><mo>∑</mo><mrow><msub><mi>q</mi><mi>u</mi></msub><mo>,</mo><msub><mi>q</mi><mi>v</mi></msub></mrow></munder>
+        <msubsup><mi>f</mi><mrow><mi>ν</mi><mo>,</mo><mtext>up</mtext></mrow><mi>w</mi></msubsup>
+        <mo>=</mo>
+        <munder><mo>∑</mo><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow></munder>
+        <msub><mi>w</mi><mi>a</mi></msub><msub><mi>w</mi><mi>b</mi></msub><mi>J</mi><msub><mi>f</mi><mi>ν</mi></msub>
+      </mrow>
+    </math>
+  </div>
+
+  <p>preserves cell charge to machine precision (<math><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></math>) and reduces compressed <math><mrow><mi>R</mi><mo>=</mo><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> Hartree error by <math><mrow><mn>4,700</mn><mo>×</mo></mrow></math> down to <math><mrow><mn>2.56</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math>.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Verified 10–11-digit <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and microhartree Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> Green's-theorem closure</h2>
+  <p>With this independent C17 toroidal benchmark in place, both Born–Oppenheimer Exponential-Type Orbital foundation scans (<a href="../h2p-bo/">H₂⁺</a> across 123 geometries and <a href="../hehp-bo/">HeH⁺</a> across 86 geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) verify the punctured-basin Green's-theorem bridge <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mo>≤</mo><mn>7.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>, and <math><mrow><mn>1.90</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> at <math><msub><mi>R</mi><mi>e</mi></msub></math> (<math><mrow><mo>≤</mo><mn>6.99</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on bounded <math><msub><mi>Ω</mi><mtext>H</mtext></msub></math>, <math><mrow><mo>≤</mo><mn>2.74</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across <math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1.20</mn><mo>,</mo><mn>3.00</mn><mo stretchy="false">]</mo></mrow></math>, and <math><mrow><mo>≤</mo><mn>3.88</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across all 86 geometries) on Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math>—retiring six-dimensional pair-basin integration permanently for all subsequent polyatomic rungs of <a href="../climb/">The Climb</a>.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>M. G. Duffy, <i>SIAM J. Numer. Anal.</i> <b>19</b>, 1260 (1982) <span class="tag">[record]</span>.</li>
+    <li>J.-P. Berrut and L. N. Trefethen, <i>SIAM Rev.</i> <b>46</b>, 501 (2004) <span class="tag">[read]</span>.</li>
+    <li>M. A. Blanco, Á. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-neumann-poisson/">← Prolate Neumann–Poisson Fields</a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+</footer>
+</main>
