@@ -398,7 +398,7 @@
    "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
    "source": "site/articles/commentary-anderson-ayers-divergence.html",
    "files": {},
-   "card": "Why adding ∇·Q is silent on ℝ³ yet shifts regional fluxes across ∂Ω_A (Anderson and Ayers 2010, 2018; Shahbazian 2018), addressed through gauge/Noether admissibility, least-flux geometry 𝒥[S] = 0, explicit u_λ bridges, and Fock partial-trace invariance.",
+   "card": "Why adding ∇·Q does not make atoms in molecules arbitrary: gauge covariance, Ehrenfest/Noether stress balance, least-flux geometry 𝒥[S] = 0, explicit u_λ bridges, and Fock partial-trace invariance fix Bader's atoms uniquely.",
    "question": null,
    "edits": [],
    "extra_js": [],
@@ -769,7 +769,7 @@
  ],
  "data_host": {
   "base": "https://ftp.ericcbrown.com/pub/QTAIM/",
-  "threshold_bytes": 0,
-  "note": "All scene JSON and non-text artifacts are hosted at base/<slug>/ on ftp.ericcbrown.com so the git repository (served at both https://ericcbrown.com/QTAIM/ and https://ecbrown.github.io/QTAIM/) holds only lightweight text/HTML/JS. tools/upload.py --go publishes upload/<slug>/ to the data store and syncs docs/ to ericcbrown.com/QTAIM/, verifying HTTPS 200 and CORS headers for both origins."
+  "threshold_bytes": 5000000,
+  "note": "Compact scene JSON files under threshold_bytes (such as h2p-bo and hehp-bo) sit directly beside their page in docs/<slug>/ so both https://ericcbrown.com/QTAIM/ and https://ecbrown.github.io/QTAIM/ serve them same-origin with zero cross-domain dependencies; multi-megabyte scenes above threshold_bytes stage to upload/<slug>/ on ftp.ericcbrown.com via tools/upload.py --go."
  }
 }

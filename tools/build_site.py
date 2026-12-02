@@ -231,7 +231,10 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css):
 
     files = {}
     if p_files:
-        data_dir = os.path.join(ROOT, "upload", p["slug"]) if external else page_dir
+        stale_upload = os.path.join(ROOT, "upload", p["slug"])
+        if not external and not preview and os.path.isdir(stale_upload):
+            shutil.rmtree(stale_upload)
+        data_dir = stale_upload if external else page_dir
         os.makedirs(data_dir, exist_ok=True)
         for published, rel in p_files.items():
             path = os.path.join(rfwb, rel)

@@ -247,7 +247,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 
 <script src="../assets/scene-render.js"></script>
 <script src="../assets/rfwb-views.js"></script>
-<script>window.QTAIM_DATA = "https://ftp.ericcbrown.com/pub/QTAIM/hehp-bo/";</script>
 <script>
 (function () {
   "use strict";
@@ -595,7 +594,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
   }
 
-  fetch((window.QTAIM_DATA || "") + "scene-hehp-bo.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
+  fetch("scene-hehp-bo.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
     S = scene;
     const rDef = (S.parameters || []).find(p => p.name === "r_index");
     if (rDef && Number.isInteger(rDef.default)) rIdx = rDef.default;

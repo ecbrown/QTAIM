@@ -247,7 +247,6 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 
 <script src="../assets/scene-render.js"></script>
 <script src="../assets/rfwb-views.js"></script>
-<script>window.QTAIM_DATA = "https://ftp.ericcbrown.com/pub/QTAIM/h2p-bo/";</script>
 <script>
 (function () {
   "use strict";
@@ -527,20 +526,20 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       { x: S.tables.R_star_bohr, label: "R*", colour: "var(--charge)", dy: 12 }
     ];
     mHost.append(
-      V.mini("Atomic energy: QTAIM, Oviedo, and Bader virial", "Ha", [
+      V.mini("Atomic energy: QTAIM, Oviedo, & virial", "Ha", [
         { name: "E_QTAIM", colour: "var(--cm)", points: pts.map(p => [p.R, p.atoms[0].E_QTAIM]) },
         { name: "E_Oviedo", colour: "var(--diff)", dash: "4 3", points: pts.map(p => [p.R, p.atoms[0].E_Oviedo]) },
-        { name: "E_vir = −T", colour: "var(--target)", dash: "2 2", points: pts.map(p => [p.R, p.atoms[0].E_vir]) }
+        { name: "E_vir", colour: "var(--target)", dash: "2 2", points: pts.map(p => [p.R, p.atoms[0].E_vir]) }
       ], { xlabel: "R (bohr)", marker: R, refs }),
-      V.mini("Kinetic T(Ω_A) and three potential energies", "Ha", [
+      V.mini("Kinetic T(Ω_A) and potential energies", "Ha", [
         { name: "T(Ω_A)", colour: "var(--atom)", points: pts.map(p => [p.R, p.atoms[0].T]) },
-        { name: "V_QTAIM = V_Oviedo", colour: "var(--cm)", points: pts.map(p => [p.R, p.atoms[0].V_QTAIM]) },
-        { name: "V_vir = −2T", colour: "var(--target)", dash: "3 2", points: pts.map(p => [p.R, p.atoms[0].V_vir]) }
+        { name: "V_QTAIM", colour: "var(--cm)", points: pts.map(p => [p.R, p.atoms[0].V_QTAIM]) },
+        { name: "V_vir", colour: "var(--target)", dash: "3 2", points: pts.map(p => [p.R, p.atoms[0].V_vir]) }
       ], { xlabel: "R (bohr)", marker: R, refs }),
-      V.mini("Oviedo 6D pair terms & 1e self-interaction cancellation", "Ha", [
+      V.mini("1e self-interaction pair cancellation", "Ha", [
         { name: "V_cl^elec", colour: "var(--charge)", points: pts.map(p => [p.R, p.pair_AB.V_cl_elec_AB]) },
         { name: "V_xc", colour: "var(--atom)", points: pts.map(p => [p.R, p.pair_AB.V_xc_AB]) },
-        { name: "V_cl^elec+V_xc", colour: "var(--fg)", dash: "2 2", points: pts.map(p => [p.R, p.pair_AB.self_interaction_pair_sum]) }
+        { name: "sum = 0", colour: "var(--fg)", dash: "2 2", points: pts.map(p => [p.R, p.pair_AB.self_interaction_pair_sum]) }
       ], { xlabel: "R (bohr)", marker: R, refs }),
       V.mini("Bond-point Laplacian ∇²ρ_b across R*", "au", [
         { name: "∇²ρ_b", colour: "var(--rho)", points: pts.map(p => [p.R, p.bcp.laplacian]) }
@@ -587,7 +586,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
   }
 
-  fetch((window.QTAIM_DATA || "") + "scene-h2p-bo.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
+  fetch("scene-h2p-bo.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(scene => {
     S = scene;
     const pDef = (S.parameters || []).find(p => p.name === "r_index");
     if (pDef && Number.isInteger(pDef.default)) rIdx = pDef.default;

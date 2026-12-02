@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "aa4080d-dirty",
- "qtaim": "15a458c-dirty",
+ "rfwb": "1c1d5d9-dirty",
+ "qtaim": "43ffcdf-dirty",
  "preview": false,
  "sections": [
   "introduction",
@@ -71,7 +71,7 @@
      "sha256": "495636547328511ca8c7e2300d749ef6428c8ef151836ceb96e809777e915adc",
      "bytes": 1831212,
      "agreement": "passed (agreement-h2p-bo.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/h2p-bo/scene-h2p-bo.json"
+     "hosted": "beside the page"
     }
    },
    "review": {
@@ -92,7 +92,7 @@
      "sha256": "4176d2bccc4441a3c86ab9057d7021b7b5c18a359c1fe8dc26574d1a9588509f",
      "bytes": 1526873,
      "agreement": "passed (agreement-hehp-bo.json)",
-     "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/hehp-bo/scene-hehp-bo.json"
+     "hosted": "beside the page"
     }
    },
    "review": {
