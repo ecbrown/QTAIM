@@ -70,8 +70,12 @@ def sha(path):
 
 def git_describe(path):
     try:
-        return subprocess.run(["git", "-C", path, "describe", "--always", "--dirty"],
-                              capture_output=True, text=True, check=True).stdout.strip()
+        r = subprocess.run(["git", "-C", path, "describe", "--always"],
+                           capture_output=True, text=True, check=True)
+        st = subprocess.run(["git", "-C", path, "status", "--porcelain", "--untracked-files=no"],
+                            capture_output=True, text=True, check=True)
+        changed = [ln[3:] for ln in st.stdout.splitlines() if not ln[3:].strip().startswith("docs/status/")]
+        return (r.stdout.strip() or "unknown") + ("-dirty" if changed else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
 
@@ -146,30 +150,39 @@ const html = fs.readFileSync(indexPath, "utf8");
 const sceneJson = JSON.parse(fs.readFileSync(scenePath, "utf8"));
 const sceneRenderJs = fs.readFileSync(path.join(assetsDir, "scene-render.js"), "utf8");
 const rfwbViewsJs = fs.readFileSync(path.join(assetsDir, "rfwb-views.js"), "utf8");
+const toyViewsPath = path.join(assetsDir, "toy-views.js");
+const toyViewsJs = fs.existsSync(toyViewsPath) ? fs.readFileSync(toyViewsPath, "utf8") : "";
 
 const dom = new JSDOM(html, { runScripts: "outside-only", url: "https://ecbrown.github.io/QTAIM/page/" });
 const { window } = dom;
 window.__QTAIM_SCENE = sceneJson;
 window.fetch = async () => ({ ok: true, json: async () => sceneJson });
+window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 window.HTMLCanvasElement.prototype.getContext = () => ({
-  setTransform() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
-  stroke() {}, arc() {}, fill() {}, fillText() {}, fillRect() {}
+  setTransform() {}, clearRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+  quadraticCurveTo() {}, bezierCurveTo() {}, stroke() {}, arc() {}, rect() {}, fill() {},
+  fillText() {}, fillRect() {}, strokeRect() {}, save() {}, restore() {}, clip() {},
+  setLineDash() {}, translate() {}, scale() {}, rotate() {},
+  measureText: () => ({ width: 0 }),
+  createImageData: (w, h) => ({ data: new Uint8ClampedArray(Math.max(1, (w || 1) * (h || 1) * 4)) }),
+  putImageData() {}
 });
 window.eval(sceneRenderJs);
 window.eval(rfwbViewsJs);
+if (toyViewsJs) window.eval(toyViewsJs);
 const scripts = [...window.document.querySelectorAll("script:not([src])")];
 for (const s of scripts) window.eval(s.textContent);
 
 setTimeout(() => {
   const sp = window.document.getElementById("space3d");
+  const pDef = (sceneJson.parameters || []).find(p => p.name === "r_index");
   const pts = sceneJson.tables && Array.isArray(sceneJson.tables.points) ? sceneJson.tables.points : null;
-  if (sp && window.RfwbScene) {
+  if (sp && window.RfwbScene && pDef && pts) {
     sp.innerHTML = "";
-    const pDef = (sceneJson.parameters || []).find(p => p.name === "r_index");
-    const rIdx = pDef && Number.isInteger(pDef.default) ? pDef.default : 0;
-    const pt = pts && pts[rIdx] ? pts[rIdx] : null;
+    const rIdx = Number.isInteger(pDef.default) ? pDef.default : 0;
+    const pt = pts[rIdx] || pts[0];
     const centerZ = pt && Number.isFinite(pt.R) ? 0.5 * pt.R : 0.0;
-    const prims = window.RfwbScene.resolve(sceneJson, "space", pDef ? { r_index: rIdx } : {});
+    const prims = window.RfwbScene.resolve(sceneJson, "space", { r_index: rIdx });
     const W = 520, H = 390, yaw = -0.62, pitch = 0.36;
     const span = Math.max(5.5, centerZ * 2 + 4.4);
     const scale = (Math.min(W, H) / span) * 0.92;

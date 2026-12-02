@@ -256,12 +256,12 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   </section>
 </section>
 
-<footer id="footer"><div>Scene: <code>scene-h2p-bo.json</code> from <code>tools/research/h2p_bo_eto.py</code> and <code>tools/research/_bo_eto_iqa_fast.c</code> (rfwb <code>0ef393c-dirty</code>, gates <code>0ef393c-dirty</code>, scene <code>0ef393c-dirty</code>). Basis: Variationally optimized Slater Exponential-Type Orbitals (1s..5g on each proton; zero Gaussians).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-h2p-bo.json</code> from <code>tools/research/h2p_bo_eto.py</code> and <code>tools/research/_bo_eto_iqa_fast.c</code> (rfwb <code>0ef393c</code>, gates <code>698e6b2</code>, scene <code>698e6b2</code>). Basis: Variationally optimized Slater Exponential-Type Orbitals (1s..5g on each proton; zero Gaussians).</div></footer>
 </main>
 
 <script src="../assets/scene-render.js?v=9b55de0b"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-h2p-bo.js?v=3f5f5887"></script>
+<script src="scene-h2p-bo.js?v=b995717c"></script>
 <script>
 (function () {
   "use strict";
@@ -629,7 +629,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
   }
 
-  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2p-bo.json?v=3f5f5887").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h2p-bo.json?v=b995717c").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
     S = scene;
     const pDef = (S.parameters || []).find(p => p.name === "r_index");
     if (pDef && Number.isInteger(pDef.default)) rIdx = pDef.default;

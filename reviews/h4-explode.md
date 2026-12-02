@@ -28,3 +28,5 @@
 
 - Verified `[secondhand]` and `[abstract]` source qualifications in `#prior` matching `spec/action-principle.md`.
 - All seven Part-A blocking findings (`A1` JSON key bindings for `from_energy_conservation`, `classical_from_rest`, `DIRAC`, and Gates `b/f/g`, `A2` real isotropic Lengyel collar quadric sign and hemisphere cap motor invariance, `A3` `TAIL_RHO_FLOOR` basis-tail quarantine eliminating the spurious `t = 276`/`284` tail artifact, `A4` exact one-sided `rho_vertex_branches` eliminating grid-node `NaN`/wrong-branch jumps, `A5` relative `1e-8 * max_eig` eigenvalue classification and accurate 3-scenario $\chi = 1$ `ℝ³` topology statement, `A6` clean `3062a56` provenance with zero `-dirty` strings, and `A7` citation source tags) were verified resolved on `rfwb` `3062a56`.
+
+- **Post-Remediation Audit (`rfwb 698e6b2`):** Updated `L241` to `L_{\mathrm{BO}} = \int [...] - V|\psi|^2 [...] - 6/a`, removed `!` in prose (`L248`), standardized `[read]`/`[secondhand]`/`[abstract]` tags in `#prior`, and updated `#links` to relative site slugs.

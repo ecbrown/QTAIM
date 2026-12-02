@@ -33,10 +33,10 @@
    "id": "climb",
    "slug": "climb",
    "nav": "The Climb",
-   "eyebrow": "Interactive studies · starting with ETO benchmarks",
+   "eyebrow": "Interactive 2D & 3D molecule studies across ℒ_BO and ℒ_chem",
    "title": "The Climb",
-   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine in Exponential-Type Orbitals—homonuclear H₂⁺ and heteronuclear HeH⁺ at ΔR = 0.05 bohr—followed step by step by fields, light, quantum nuclei without Born–Oppenheimer, exploding tetrahedra, and Dirac relativity.",
-   "card": "Interactive 2D and 3D molecule studies: opening with H₂⁺ and HeH⁺ solved in Exponential-Type Orbitals within Born–Oppenheimer, then adding one term of ℒ_chem at a time."
+   "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine—homonuclear H₂⁺ and heteronuclear HeH⁺ at ΔR = 0.05 bohr in Exponential-Type Orbitals, plus polyatomic H₃⁺ in Explicitly Correlated Gaussians—followed step by step by static and dynamic electric fields, magnetic fields and Aharonov–Bohm flux, transitions, tunnelling, vibrations, quantum nuclei without Born–Oppenheimer, laser control, exploding tetrahedra, Dirac relativity, and six closed-form 1D/2D toys.",
+   "card": "21 interactive 2D and 3D molecule and exact-toy studies: H₂⁺ and HeH⁺ in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, every electromagnetic, nuclear, and relativistic term of ℒ_chem on H₂⁺/HD⁺, exploding H₄³⁺, and six exact toys."
   },
   {
    "id": "research",
@@ -91,6 +91,11 @@
    "title": "Born–Oppenheimer starting point: Exponential-Type Orbitals"
   },
   {
+   "id": "bo_poly",
+   "section": "climb",
+   "title": "Born–Oppenheimer polyatomic ring: Explicitly Correlated Gaussians"
+  },
+  {
    "id": "h2p",
    "section": "climb",
    "title": "Next steps: H₂⁺ and HD⁺, term by term"
@@ -119,8 +124,8 @@
  "coming": [
   {
    "section": "climb",
-   "title": "H₂, HD, and H₃⁺",
-   "card": "Homonuclear covalent correlation and the simplest polyatomic ring, followed by static and dynamic fields, quantum nuclei, and Dirac relativity switched on one term at a time."
+   "title": "H₂ and HD, plus Cartesian and Spherical Gaussian Orbitals",
+   "card": "Homonuclear covalent correlation across R at ΔR = 0.05 bohr on H₂ and HD, followed by analytic Cartesian D and Maxwell–Hobson Spherical Harmonic Gaussian IQA solvers on polyatomic molecules."
   },
   {
    "section": "essays",
@@ -226,6 +231,25 @@
    "review": {
     "status": "passed",
     "record": "reviews/hehp-bo.md"
+   }
+  },
+  {
+   "slug": "h3p-bo",
+   "section": "climb",
+   "group": "bo_poly",
+   "origin": "rfwb",
+   "title": "H₃⁺ within Born–Oppenheimer, in Explicitly Correlated Gaussians",
+   "source": "tools/research/web/h3p-ecg.html",
+   "files": {
+    "scene-h3p.json": "build/papers/h3p-ecg-2026-12-01/scene-h3p.json"
+   },
+   "card": "Two correlated electrons on three protons in symmetry-projected Explicitly Correlated Gaussians: Thom's D₃h elliptic-umbilic and C₂v ring-opening fold catastrophes, 2c and 3c delocalization indices, and local 3D IQA across curved zero-flux walls.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h3p-bo.md"
    }
   },
   {
@@ -522,18 +546,18 @@
    "section": "climb",
    "group": "h2p",
    "origin": "rfwb",
-   "title": "From atoms to a molecule-ion",
+   "title": "H₂⁺ across R: Exponential-Type vs Gaussian Orbitals",
    "source": "tools/research/web/h2p-rscan.html",
    "files": {
     "scene-r-sto.json": "build/papers/rscan-h2p-sto-2026-11-30/scene-r.json",
     "scene-r-gauss.json": "build/papers/rscan-h2p-2026-11-30/scene-r.json"
    },
-   "card": "Bader's atoms of H₂⁺ from two separated atoms to a molecule-ion, and where the bond point turns classically forbidden.",
+   "card": "Side-by-side comparison of cusp-exact Exponential-Type Orbitals and aug-cc-pV5Z Gaussians across R ∈ [1.0, 12.0] bohr and weak axial fields: nuclear cusps vs inward (3,−3) attractor offsets and classical turning at R*.",
    "question": "What happens when two isolated atoms become atoms in a molecule?",
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-r.md"
    }
   },
@@ -553,7 +577,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-field.md"
    }
   },
@@ -573,8 +597,27 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-omega.md"
+   }
+  },
+  {
+   "slug": "h2p-ab",
+   "section": "climb",
+   "group": "h2p",
+   "origin": "rfwb",
+   "title": "H₂⁺ and HD⁺ in a magnetic field and an Aharonov–Bohm flux",
+   "source": "tools/research/web/h2p-ab.html",
+   "files": {
+    "scene-ab.json": "build/papers/ab-h2p-2026-12-01/scene-ab.json"
+   },
+   "card": "Minimal coupling across axial B∥, transverse B⊥ (London GIAOs vs CSGT and Bader–Keith surface current-flux magnetizability), and an excluded B = 0 Aharonov–Bohm flux line with Byers–Yang Φ₀-periodicity.",
+   "question": null,
+   "edits": [],
+   "extra_js": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-ab.md"
    }
   },
   {
@@ -592,7 +635,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-transition.md"
    }
   },
@@ -611,7 +654,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-tunnelling.md"
    }
   },
@@ -631,15 +674,11 @@
     [
      "(Eric's policy)",
      "(the multi-start policy)"
-    ],
-    [
-     "in the molecule-fixed frame Eric agreed to)",
-     "in the molecule-fixed frame)"
     ]
    ],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-vibration.md"
    }
   },
@@ -658,7 +697,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-nonbo.md"
    }
   },
@@ -677,7 +716,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-driven.md"
    }
   },
@@ -696,7 +735,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-laser.md"
    }
   },
@@ -715,7 +754,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h2p-sta.md"
    }
   },
@@ -734,7 +773,7 @@
    "edits": [],
    "extra_js": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/h4-explode.md"
    }
   },
@@ -760,7 +799,7 @@
     ]
    ],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/toy-barrier-box.md"
    }
   },
@@ -781,7 +820,7 @@
    "question": null,
    "edits": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/toy-harmonic.md"
    }
   },
@@ -800,7 +839,7 @@
    "question": null,
    "edits": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/toy-double-delta.md"
    }
   },
@@ -819,7 +858,7 @@
    "question": null,
    "edits": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/toy-morse.md"
    }
   },
@@ -838,8 +877,29 @@
    "question": "Every comparison needs a reference.",
    "edits": [],
    "review": {
-    "status": "pending",
+    "status": "passed",
     "record": "reviews/toy-free-electron.md"
+   }
+  },
+  {
+   "slug": "toy-ab-ring",
+   "section": "climb",
+   "group": "toys",
+   "origin": "rfwb",
+   "title": "The Aharonov–Bohm flux ring & two-slit toy",
+   "source": "tools/research/web/toy-ab-ring.html",
+   "files": {
+    "scene-ab-ring.json": "build/papers/ab-h2p-2026-12-01/scene-ab-ring.json"
+   },
+   "extra_js": [
+    "toy-views.js"
+   ],
+   "card": "An electron on a ring around an excluded solenoid across four regimes: free parabolas, persistent currents, gauge-scramble invariance, canonical phase recovery, and half-flux node birth.",
+   "question": null,
+   "edits": [],
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-ab-ring.md"
    }
   }
  ],

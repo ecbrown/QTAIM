@@ -1,0 +1,796 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>H₂⁺ and HD⁺ in a Magnetic Field and an Aharonov–Bohm Flux</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Math&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --path: #8a96a3; --iso1: #9cc3e6; --iso2: #4a8fc9; --iso3: #1d5e9c; --iso4: #0d3b66; --ias: #d08a2e; --rho: #1d5e9c;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; --rho: #9cc3e6; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; --rho: #9cc3e6; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1140px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; } h2 { font-size: 20px; } h3 { font-size: 16.5px; }
+p { margin: 0; max-width: 74ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; position: sticky; top: 0; z-index: 2; }
+.controls label { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.controls input[type=range] { width: min(260px, 52vw); accent-color: var(--target); }
+.controls output { font-family: var(--mono); font-size: 13.5px; color: var(--fg); min-width: 14ch; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.seg button { font: 600 13px var(--display); padding: 5px 12px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mapcard { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; display: grid; gap: 6px; min-width: 0; }
+.mapcard h3 { font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.mapcard h3 small { font: 400 11.5px var(--mono); color: var(--muted); }
+.mapcard canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+td { font-family: var(--mono); font-size: 13px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 9px 12px; font-size: 13px; display: grid; gap: 6px; }
+.callout[hidden] { display: none; }
+.callout b { font-family: var(--display); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 10px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 18px; }
+.tier { display: grid; gap: 10px; }
+.tier > h3 small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-left: 8px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 13px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.col .ch { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.col p { font-size: 13.5px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 3px 1px; font-size: 15.5px; }
+.eq.raw { font: 12.5px var(--mono); white-space: pre-wrap; color: var(--muted); }
+.num { font-family: var(--mono); font-size: 0.95em; }
+.space { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--inset); cursor: grab; touch-action: none; }
+.space:active { cursor: grabbing; }
+.space canvas { display: block; width: 100%; height: 100%; }
+.space .lab { position: absolute; font: 600 15px var(--display); color: var(--fg); pointer-events: none; transform: translate(-50%, 60%); }
+.space .lab.bcp { font: 500 12px var(--mono); color: var(--charge); transform: translate(-50%, 40%); white-space: nowrap; }
+.space .lab.nuc { transform: translate(-50%, -100%); }
+.space .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; font-size: 13px; color: var(--muted); }
+.links { display: grid; gap: 6px; font-size: 13.5px; }
+.links a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.92em; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 900px) { .pair, .pair2, .trio { grid-template-columns: 1fr; } }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../climb/">← The Climb</a></div>
+<main>
+<header style="display:grid;gap:12px">
+  <div class="eyebrow">rfwb · ℒ<sub>chem</sub> §2.2 · static magnetic field B &amp; Aharonov–Bohm flux Φ · approach.md §2.1</div>
+  <h1>H₂⁺ and HD⁺ in a magnetic field and an Aharonov–Bohm flux</h1>
+  <p class="lede">Adding a static vector potential <b>A</b>(<b>r</b>) to ℒ<sub>BO</sub> leaves Bader's zero-flux condition
+    ∇ρ·<b>n</b> = 0 and covariant kinetic identity G[<b>A</b>](Ω) = K[<b>A</b>](Ω) strictly gauge-invariant (I1), while bringing in the
+    Bohmian current <b>j</b> = ρ<b>v</b><sub>Bohm</sub>. One gauge-invariant two-centre solver explores three magnetic regimes at R = 2.0 bohr:
+    axial <b>B</b><sub>∥</sub> along the bond (Lorentz compression and azimuthal diamagnetism), transverse <b>B</b><sub>⊥</sub> across the bond
+    (interatomic current vortices, London GIAOs vs CSGT, and Bader–Keith surface current-flux magnetizability), and a pure <b>B</b> = <b>0</b>
+    Aharonov–Bohm flux line through the midplane (Byers–Yang Φ₀-periodicity and topological bond-point splitting at Φ = ½Φ₀).</p>
+  <div class="result" id="result"><p>In <b>transverse B<sub>⊥</sub> = 0.25 c au</b> (γ = B<sub>⊥</sub>/c = <b>0.25</b> along x) on <b>H2+</b>, axial symmetry breaks to C<sub>2h</sub> (bond ellipticity ε = <b>0.01243</b>), London GIAO orbital energy is <b>−0.5900162</b> hartree (invariant to <b>0</b> under shifting <b>R</b>₀ → (3.7, −2.1, 5.4) bohr, where an ordinary non-London basis errs by <b>+0.00315</b> hartree), and closed Bohmian vortex loops cross S<sub>AB</sub> with ∮|<b>j</b>·<b>n</b>|dS = <b>0.03658</b> au yet net flux ∮<b>j</b>·<b>n</b> dS = <b>1.5e−18</b>.</p><p class="note">Weak-field magnetizability: London GIAO c²χ<sub>⊥</sub> = <b>−0.401023</b> vs Keith–Bader CSGT <b>−0.398634</b> (per atom: basin <b>−0.125712</b> + interatomic surface current flux <b>−0.073605</b>).</p></div>
+</header>
+
+<section class="panel theory" aria-labelledby="theory-h">
+  <h2 id="theory-h">From minimal coupling in ℒ<sub>chem</sub> to gauge-invariant atoms and Bohmian vortices</h2>
+  <p class="note">Gaussian atomic units throughout (<code>spec/chemical-lagrangian.md</code> §0 &amp; §2.2): ħ = m<sub>e</sub> = e = 1,
+    electron charge q = −1, c = 137.035999177, Bohr magneton μ<sub>B</sub> = 1/(2c), reduced cyclotron field γ = B/c ∈ [0, 0.40]
+    (where γ = 1 is B₀ ≈ 2.3505×10⁵ T), and magnetic flux quantum Φ₀ = 2πc ≈ 861.023 au.</p>
+  <div class="tier">
+    <h3>Minimal coupling, London GIAOs, and Identity (I1)<small>chemical-lagrangian.md §2.2; action-principle.md (I1)</small></h3>
+    <div class="pair"><div class="col" id="t-a"><div class="ch">Pauli–Schrödinger Lagrangian in Gaussian atomic units</div><p>In spec/chemical-lagrangian.md §0 &amp; §2.2 (ħ = m_e = e = 1, q = −1, c = 137.035999177, μ_B = 1/(2c)), minimal coupling π = −i∇ + A(r)/c and electron spin give:</p><div class="eq raw">\mathcal{L}_{\mathrm{BO},\mathbf{B}}=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\partial_t\psi^*\bigr)-\tfrac{1}{2}\bigl|(-i\nabla+\mathbf{A}/c)\psi\bigr|^2-\frac{1}{2c}\psi^*\boldsymbol{\sigma}\cdot\mathbf{B}\,\psi-V_{\mathrm{BO}}|\psi|^2</div><div class="eq raw">\hat{H}=\tfrac{1}{2}\bigl(-i\nabla+\mathbf{A}(\mathbf{r})/c\bigr)^2+\frac{1}{2c}\boldsymbol{\sigma}\cdot\mathbf{B}-\frac{1}{r_A}-\frac{1}{r_B}+\frac{1}{R},\qquad \mathbf{j}=\operatorname{Im}(\psi^*\nabla\psi)+\frac{\mathbf{A}}{c}\rho=\rho\,\mathbf{v}_{\mathrm{Bohm}}</div><p>For 1s hydrogen (Gate 0, aug-cc-pv5z), H_dia = B²(x²+y²)/(8c²) gives ΔE_dia = +B²/(4c²) and c²χ_1s = −½: C17 London gives -0.500077, matching PySCF libcint to 1.1e−9.</p></div><div class="col" id="t-b"><div class="ch">London GIAOs and Identity (I1) on zero-flux &amp; cut domains</div><p>For uniform B with A(r) = ½B×(r − R₀), London phase-dressed orbitals χ̃_μ(r) = e^{−i A(R_μ)·r/c}χ_μ(r) shift by one global factor e^{−iχ(r)/c} when R₀ → R₀ + d, making every observable strictly origin-independent:</p><div class="eq raw">G[\mathbf{A}](\Omega)-K[\mathbf{A}](\Omega)=\tfrac{1}{2}\int_\Omega\Bigl[|D\psi|^2+\operatorname{Re}(\psi^*D^2\psi)\Bigr]d^3r=+\tfrac{1}{4}\oint_{\partial\Omega}\nabla\rho\cdot\mathbf{n}\,dS=-L(\Omega)</div><p>At γ_⊥ = 0.25 (Gate 1), shifting R₀ from (0,0,0) to (3.7,−2.1,5.4) changes GIAO E, ρ, j by ≤ 2.1e−17, and on the displaced non-zero-flux cut z &lt; 0.70 bohr, G[A] − K[A] = -0.002758 matches +¼∮∇ρ·n dS to 4.7e−10.</p></div></div>
+  </div>
+  <div class="tier">
+    <h3>Atomic magnetizabilities and the interatomic current flux<small>Keith &amp; Bader 1993; Bader &amp; Keith 1993</small></h3>
+    <div class="pair"><div class="col" id="t-c"><div class="ch">Axial B∥ vs transverse B⊥: Lorentz pinch vs vortex loops</div><p>Along the bond (B = B_∥ ẑ), σ_g keeps m_l = 0 (ψ real in cylindrical gauge): paramagnetic current vanishes and pure azimuthal diamagnetic rings pinch ρ toward the z axis:</p><div class="eq raw">j_\phi(s,z)=\frac{B_\parallel s}{2c}\,\rho(s,z),\qquad c^2\chi_\parallel=-0.321608=2\times\bigl(-0.160804\bigr)</div><p>Across the bond (B = B_⊥ x̂), magnetic coupling mixes π_g shells into σ_g, driving closed Bohmian vortex loops in the yz plane that cross S_AB forward on one half and backward on the other:</p><div class="eq raw">\oint_{S_{AB}}\mathbf{j}\cdot\mathbf{n}_A\,dS=0,\qquad \oint_{S_{AB}}|\mathbf{j}\cdot\mathbf{n}_A|\,dS&gt;0</div></div><div class="col" id="t-d"><div class="ch">Bader &amp; Keith's basin + interatomic-surface magnetizability</div><p>Partitioning m_orb = −(1/2c)∫(r − R_O)×j d³r over zero-flux atoms via r − R_O = (r − R_A) + (R_A − R_O) and ∇·(y j) = j_y yields Bader &amp; Keith's (1993) exact surface current-flux law:</p><div class="eq raw">\int_{\Omega_A}j_y\,d^3r=\oint_{S_{AB}}y\,(\mathbf{j}\cdot\mathbf{n}_A)\,dS,\qquad \chi_\perp=\sum_A\Bigl[\chi_\perp^{\mathrm{basin}}(\Omega_A)+\chi_\perp^{\mathrm{surface}}(\Omega_A)\Bigr]</div><p>In aug-cc-pvtz, Keith &amp; Bader's CSGT gives origin-invariant c²χ_⊥ = -0.398634 (against London GIAO -0.401023), splitting per atom into -0.125712 (intra-atomic circulation) + -0.073605 (interatomic surface flux).</p></div></div>
+  </div>
+  <div class="tier">
+    <h3>Two-centre Aharonov–Bohm flux line and topological BCP splitting<small>bohmian-madelung.md §3.1 &amp; §4.2</small></h3>
+    <div class="pair"><div class="col" id="t-e"><div class="ch">Pure 3D Aharonov–Bohm flux line through the midplane</div><p>Threading an infinitesimally thin flux line along the x axis through (0, 0, R/2) gives B = ∇×A = 0 everywhere off {y = 0, z = R/2} and misses both nuclei at (0,0,0) and (0,0,R):</p><div class="eq raw">\mathbf{A}_{\mathrm{AB}}(\mathbf{r})=\frac{\Phi}{2\pi}\,\frac{-(z-R/2)\hat{\mathbf{y}}+y\hat{\mathbf{z}}}{y^2+(z-R/2)^2},\qquad \alpha=\frac{\Phi}{\Phi_0}\in[0,1]</div><p>Solved in the single-valued multi-winding vortex basis W_{m,α}(y,z)χ_μ(r), E(Φ) is Φ₀-periodic to 2.7e−14 hartree, with C_{2x} level crossing gap 7.8e−15 at α = ½.</p></div><div class="col" id="t-f"><div class="ch">Topological BCP destruction and curved two-path bonding</div><p>Around the x-axis flux line (r_tube = √(y² + (z − R/2)²)), single-valuedness imposes the centrifugal barrier |m + α|²/(2r_tube²), forcing ψ ~ r_tube^{|m+α|} and ρ(x, 0, R/2) = 0 for all α ∉ ℤ:</p><div class="eq raw">\alpha=\tfrac{1}{2}\implies \min_{m\in\mathbb{Z}}|m+\alpha|=\tfrac{1}{2},\qquad \rho(\mathbf{r})\propto r_{\mathrm{tube}}\to 0\text{ on }\{y=0,\,z=R/2\}</div><p>At Φ = ½Φ₀, the midpoint (3,−1) BCP is pinched to zero and replaced by two certified (3,−1) BCPs at (0, ±0.6103, 1.0000) bohr connected to the protons by two curved bond paths encircling the flux line.</p></div></div>
+  </div>
+</section>
+
+<div class="controls">
+  <span class="seg" role="group" aria-label="Magnetic regime" id="reg-seg">
+    <button type="button" data-reg="axial_B" aria-pressed="false">Axial B∥ (along z)</button>
+    <button type="button" data-reg="transverse_B" aria-pressed="true">Transverse B⊥ (along x)</button>
+    <button type="button" data-reg="ab_flux" aria-pressed="false">Pure AB flux Φ/Φ₀</button>
+  </span>
+  <label for="d-slider"><span id="d-label">Field γ = B/c</span> <input type="range" id="d-slider" min="0" max="8" step="1" value="5"><output id="d-out">0.25 B₀ (34.3 au)</output></label>
+  <span class="seg" role="group" aria-label="Molecule" id="mol-seg">
+    <button type="button" data-mol="H2+" aria-pressed="true">H₂⁺</button>
+    <button type="button" data-mol="HD+" aria-pressed="false">HD⁺</button>
+  </span>
+</div>
+
+<div class="callout" id="hd-callout" hidden="">
+  <div><b>Why clamped HD⁺ has the exact same magnetic energy E(B) as H₂⁺ (unlike the Stark field E(F)).</b>
+    In an electric field φ = −F(z − z<sub>cm</sub>), shifting z<sub>cm</sub> toward the deuteron shifts an ion's potential energy by +FQΔz<sub>cm</sub>.
+    In a magnetic field <b>A</b>(<b>r</b>) = ½<b>B</b>×(<b>r</b> − <b>R</b>₀), shifting the origin from H₂⁺'s midpoint (z = 1.000 bohr) to HD⁺'s
+    centre of mass (z<sub>cm</sub> = 1.333 bohr) is a pure gauge transformation <b>A</b> → <b>A</b> + ∇χ, which London GIAOs absorb identically.
+    What changes for clamped HD⁺ is its permanent electric dipole μ<sub>z</sub> = −0.3332 au about z<sub>cm</sub> and the lever arm (Z<sub>A</sub> − z<sub>cm</sub>)
+    in each atom's Bader–Keith surface current moment (whose sum over H and D stays strictly invariant). Beyond Born–Oppenheimer,
+    the ion's centre of mass no longer separates and nuclear motion acquires pseudomomentum plus electronic Berry screening (Johnson, Hirschfelder &amp; Yang 1983 [abstract]; Schmelcher, Cederbaum &amp; Meyer 1988 [abstract]; Culpitt et al. 2021 [record]).</div>
+</div>
+
+<section class="panel">
+  <h2><span class="dim">2D</span>Density, Bohmian current vortices, and the interatomic surface face on</h2>
+  <p class="note">Left and middle: the yz plane (x = 0; bond axis z horizontal from 0 to 2 bohr, transverse coordinate y vertical).
+    Right: the interatomic zero-flux surface S<sub>AB</sub> (z = 1 bohr) seen face on along the bond, coloured by the normal current
+    j<sub>z</sub> = <b>j</b>·<b>n</b><sub>A</sub>. Net current across S<sub>AB</sub> vanishes identically in every stationary state, even when strong
+    bidirectional vortices cross at +y and return at −y.</p>
+  <div class="trio">
+    <div class="mapcard"><h3><span>ρ(0, y, z) &amp; bond paths</span><small>5.5-decade log scale</small></h3><canvas id="cv-rho" width="360" height="220"></canvas></div>
+    <div class="mapcard"><h3><span id="cv-j-title">|j(0, y, z)| &amp; v<sub>Bohm</sub> loops</span><small id="cv-j-sub">in-plane vortex circulation</small></h3><canvas id="cv-j" width="360" height="220"></canvas></div>
+    <div class="mapcard"><h3><span>Face-on S<sub>AB</sub>: j<sub>z</sub>(x, y, R/2)</span><small>∮j·n dS = 0</small></h3><canvas id="cv-ias" width="360" height="220"></canvas></div>
+  </div>
+  <div class="legend">
+    <span><i style="border-color:var(--fg)"></i>interatomic surface S<sub>AB</sub> (z = 1)</span>
+    <span><i style="border-color:var(--target);border-top-style:dashed"></i>Lengyel Hessian collar</span>
+    <span><i style="border-color:var(--diff)"></i>Bohmian vortex streamlines <b>v</b><sub>Bohm</sub> = <b>j</b>/ρ</span>
+    <span style="color:var(--charge)">■ (3,−1) bond critical point</span>
+  </div>
+  <p class="note" id="map-note">Peak |<b>j</b>| in yz slice: <b>1.01e−2 au</b>; peak |<b>j</b>·<b>n</b><sub>A</sub>| on S<sub>AB</sub>: <b>7.82e−3 au</b> (net S<sub>AB</sub> flux ∮<b>j</b>·<b>n</b><sub>A</sub> dS = <b>1.5e−18</b>; y-weighted Bader–Keith surface current flux ∮y(<b>j</b>·<b>n</b><sub>A</sub>)dS = <b>+0.036674</b> au).</p>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">2D &amp; 3D</span>Molecular graph and subsystem partition</h2>
+    <div id="graph2d"><svg viewBox="0 0 520 220" role="img" aria-label="Two-dimensional molecular graph in the yz plane showing nuclei, midplane zero-flux surface, bond paths, and bond critical points"><line x1="0" y1="110" x2="520" y2="110" stroke="var(--rule)" stroke-dasharray="2 4"></line><line x1="260" y1="12" x2="260" y2="208" stroke="var(--ias)" stroke-width="2" stroke-dasharray="5 3"></line><path d="M107.1 110.0 L260.0 110.0" fill="none" stroke="var(--atom)" stroke-width="5.5" stroke-linecap="round"></path><path d="M260.0 110.0 L412.9 110.0" fill="none" stroke="var(--cm)" stroke-width="5.5" stroke-linecap="round"></path><text x="260" y="136" font-size="10.5" fill="var(--cm)" font-family="var(--mono)" text-anchor="middle">× CM (1.000)</text><circle cx="107.05882352941175" cy="110" r="15" fill="var(--atom)" stroke="var(--surface)" stroke-width="2.2"></circle><text x="107.05882352941175" y="115" font-size="15" fill="#ffffff" font-family="var(--display)" text-anchor="middle" font-weight="700">H</text><circle cx="412.94117647058823" cy="110" r="15" fill="var(--cm)" stroke="var(--surface)" stroke-width="2.2"></circle><text x="412.94117647058823" y="115" font-size="15" fill="#ffffff" font-family="var(--display)" text-anchor="middle" font-weight="700">H</text><rect x="254" y="104" width="12" height="12" fill="var(--charge)" stroke="var(--surface)" stroke-width="2"></rect><text x="260" y="98" font-size="11.5" fill="var(--fg)" font-family="var(--mono)" text-anchor="middle"><tspan dy="0.00">ρ</tspan><tspan dy="3.45" font-size="8.3">b</tspan><tspan dy="-3.45"> 0.10128</tspan></text></svg></div>
+    <div class="space" id="space3d" role="img" aria-label="Three-dimensional molecular graph with interatomic surface and bond paths; drag to rotate"></div>
+    <p class="note" id="graph-note">Each Bader atom holds N(Ω) = 0.500000 e (q = +0.500000), separated by the midplane z = 1 bohr.</p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">0D</span>System, zero-flux atoms Ω<sub>A</sub>, and gauge tables</h2>
+    <div class="tablewrap"><table id="tbl-atoms"><thead><tr><th>zero-flux atom</th><th>N(Ω)</th><th>G[A](Ω)</th><th>K[A](Ω)</th><th>G[A] − K[A]</th><th>L(Ω)</th></tr></thead><tbody><tr><td><b>H (left)</b></td><td>0.500000</td><td>0.313332</td><td>0.313332</td><td>−4.6e−10</td><td>4.6e−10</td></tr><tr><td><b>H (right)</b></td><td>0.500000</td><td>0.313332</td><td>0.313332</td><td>−4.6e−10</td><td>4.6e−10</td></tr></tbody></table></div>
+    <div class="tablewrap"><table id="tbl-mag"><thead><tr><th>transverse moment (×c, about z<sub>cm</sub>)</th><th>H (left)</th><th>H (right)</th><th>ion sum</th></tr></thead><tbody><tr><td>c·m<sub>x</sub><sup>basin</sup>(Ω)</td><td>−0.030270</td><td>−0.030270</td><td>−0.060541</td></tr><tr><td>c·m<sub>x</sub><sup>surface</sup>(Ω) [Bader–Keith]</td><td>−0.018337</td><td>−0.018337</td><td>−0.036674</td></tr><tr><td><b>c·m<sub>x</sub><sup>total</sup>(Ω)</b></td><td>−0.048607</td><td>−0.048607</td><td><b>−0.097214</b></td></tr></tbody></table></div>
+    <div class="tablewrap"><table id="tbl-sys"><thead><tr><th>system property</th><th>value</th></tr></thead><tbody><tr><td>London GIAO E_orb, E_Pauli (m_s = −½) (hartree)</td><td>−0.5900162, −0.7150162</td></tr><tr><td>Non-London E_orb at R₀ = (3.7,−2.1,5.4) (gauge error)</td><td>−0.5868691 (+0.00315)</td></tr><tr><td>BCP ρ_b, ∇²ρ_b, ellipticity ε</td><td>0.101285, −0.38914, 0.01243</td></tr><tr><td>Permanent electric dipole μ_z about z_cm (H2+)</td><td>0.000000 au</td></tr></tbody></table></div>
+    <p class="note" id="tbl-note">Population closure (N_L + N_R − 1) = −5.0e−12. Toggle H₂⁺ / HD⁺ above to see how z_cm redistributes Bader–Keith's surface current moment without changing the ion sum; note that the finite-field surface row uses ∮<sub>S<sub>AB</sub></sub> y(<b>j</b>·<b>n</b><sub>A</sub>)dS whereas first-order CSGT integrates (Z<sub>A</sub> − z<sub>cm</sub>)/(2c) ∫<sub>Ω<sub>A</sub></sub> j<sub>y</sub><sup>(1)</sup>d³r, differing in a finite basis by Gate 2's continuity integral ∫<sub>Ω<sub>A</sub></sub> y(∇·<b>j</b>)d³r.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="dim">scan</span>Across the active magnetic or Aharonov–Bohm dial</h2>
+  <div class="minis" id="minis"><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="total energy vs γ = B/c"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">total energy vs γ = B/c</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="104.07559598251983" x2="280" y2="104.07559598251983" stroke="var(--rule)"></line><text x="47" y="107.57559598251983" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.7</text><line x1="52" y1="57.21809093982975" x2="280" y2="57.21809093982975" stroke="var(--rule)"></line><text x="47" y="60.71809093982975" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.6</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.1</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.2</text><line x1="222.99999999999997" y1="24" x2="222.99999999999997" y2="148" stroke="var(--rule)"></line><text x="222.99999999999997" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.3</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.4</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">reduced field γ = B / c (B₀)</text><line x1="194.5" y1="24" x2="194.5" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><path d="M52.0 58.3 L80.5 58.1 L109.0 57.4 L137.5 56.2 L166.0 54.6 L194.5 52.5 L223.0 50.1 L251.5 47.2 L280.0 44.0" fill="none" stroke="var(--fg)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="58.29661372945207" r="1.7" fill="var(--fg)"></circle><circle cx="80.5" cy="58.06192430849646" r="1.7" fill="var(--fg)"></circle><circle cx="109" cy="57.36020008608391" r="1.7" fill="var(--fg)"></circle><circle cx="137.5" cy="56.19827835337053" r="1.7" fill="var(--fg)"></circle><circle cx="166" cy="54.58691669203183" r="1.7" fill="var(--fg)"></circle><circle cx="194.5" cy="52.539927475306754" r="3.6" fill="var(--fg)"></circle><circle cx="222.99999999999997" cy="50.073264359224076" r="1.7" fill="var(--fg)"></circle><circle cx="251.49999999999997" cy="47.20435020268124" r="1.7" fill="var(--fg)"></circle><circle cx="280" cy="43.951656581286514" r="1.7" fill="var(--fg)"></circle><path d="M52.0 58.3 L80.5 69.8 L109.0 80.8 L137.5 91.3 L166.0 101.4 L194.5 111.1 L223.0 120.4 L251.5 129.2 L280.0 137.7" fill="none" stroke="var(--cm)" stroke-width="1.8" stroke-dasharray="4 3"></path><circle cx="52" cy="58.29661372945207" r="1.7" fill="var(--cm)"></circle><circle cx="80.5" cy="69.776300569169" r="1.7" fill="var(--cm)"></circle><circle cx="109" cy="80.78895260742897" r="1.7" fill="var(--cm)"></circle><circle cx="137.5" cy="91.34140713538808" r="1.7" fill="var(--cm)"></circle><circle cx="166" cy="101.44442173472191" r="1.7" fill="var(--cm)"></circle><circle cx="194.5" cy="111.11180877866936" r="3.6" fill="var(--cm)"></circle><circle cx="222.99999999999997" cy="120.35952192325922" r="1.7" fill="var(--cm)"></circle><circle cx="251.49999999999997" cy="129.2049840273889" r="1.7" fill="var(--cm)"></circle><circle cx="280" cy="137.66666666666666" r="1.7" fill="var(--cm)"></circle><path d="M52.0 58.3 L80.5 58.0 L109.0 57.2 L137.5 55.9 L166.0 53.9 L194.5 51.1 L223.0 47.1 L251.5 41.7 L280.0 34.3" fill="none" stroke="var(--charge)" stroke-width="1.8" stroke-dasharray="2 2"></path><circle cx="52" cy="58.29661372945207" r="1.7" fill="var(--charge)"></circle><circle cx="80.5" cy="58.033778514217445" r="1.7" fill="var(--charge)"></circle><circle cx="109" cy="57.23760796677556" r="1.7" fill="var(--charge)"></circle><circle cx="137.5" cy="55.878804854003285" r="1.7" fill="var(--charge)"></circle><circle cx="166" cy="53.879555366950115" r="1.7" fill="var(--charge)"></circle><circle cx="194.5" cy="51.06527302731672" r="3.6" fill="var(--charge)"></circle><circle cx="222.99999999999997" cy="47.132898375187835" r="1.7" fill="var(--charge)"></circle><circle cx="251.49999999999997" cy="41.68597680652607" r="1.7" fill="var(--charge)"></circle><circle cx="280" cy="34.33333333333334" r="1.7" fill="var(--charge)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--fg)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">E</tspan><tspan dy="3.15" font-size="7.6">o</tspan><tspan dy="-3.15">rb (GIAO)</tspan></text><line x1="158.8" y1="32" x2="172.8" y2="32" stroke="var(--cm)" stroke-width="2" stroke-dasharray="4 3"></line><text x="175.8" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">E</tspan><tspan dy="3.15" font-size="7.6">P</tspan><tspan dy="-3.15">auli (m</tspan><tspan dy="3.15" font-size="7.6">s</tspan><tspan dy="-3.15">=−½)</tspan></text><line x1="287.20000000000005" y1="32" x2="301.20000000000005" y2="32" stroke="var(--charge)" stroke-width="2" stroke-dasharray="2 2"></line><text x="304.20000000000005" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">non-London (R₀′)</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="bond-point density ρ_b(γ)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">bond-point density ρ</tspan><tspan dy="3.45" font-size="8.3">b</tspan><tspan dy="-3.45">(γ)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">au</text><line x1="52" y1="120.10106875915547" x2="280" y2="120.10106875915547" stroke="var(--rule)"></line><text x="47" y="123.60106875915547" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.100</text><line x1="52" y1="81.18425734227026" x2="280" y2="81.18425734227026" stroke="var(--rule)"></line><text x="47" y="84.68425734227026" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.102</text><line x1="52" y1="42.267445925384806" x2="280" y2="42.267445925384806" stroke="var(--rule)"></line><text x="47" y="45.767445925384806" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.104</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.1</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.2</text><line x1="222.99999999999997" y1="24" x2="222.99999999999997" y2="148" stroke="var(--rule)"></line><text x="222.99999999999997" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.3</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.4</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">reduced field γ = B / c (B₀)</text><line x1="194.5" y1="24" x2="194.5" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><path d="M52.0 137.7 L80.5 135.9 L109.0 130.6 L137.5 121.9 L166.0 110.0 L194.5 95.1 L223.0 77.4 L251.5 57.0 L280.0 34.3" fill="none" stroke="var(--rho)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="137.66666666666674" r="1.7" fill="var(--rho)"></circle><circle cx="80.5" cy="135.88516602727583" r="1.7" fill="var(--rho)"></circle><circle cx="109" cy="130.58696361042792" r="1.7" fill="var(--rho)"></circle><circle cx="137.5" cy="121.90026966551267" r="1.7" fill="var(--rho)"></circle><circle cx="166" cy="110.0054681940545" r="1.7" fill="var(--rho)"></circle><circle cx="194.5" cy="95.0988574524304" r="3.6" fill="var(--rho)"></circle><circle cx="222.99999999999997" cy="77.37505214457363" r="1.7" fill="var(--rho)"></circle><circle cx="251.49999999999997" cy="57.040672254756274" r="1.7" fill="var(--rho)"></circle><circle cx="280" cy="34.33333333333324" r="1.7" fill="var(--rho)"></circle></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="bond ellipticity ε(γ)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">bond ellipticity ε(γ)</tspan></text><line x1="52" y1="137.6666666666674" x2="280" y2="137.6666666666674" stroke="var(--rule)"></line><text x="47" y="141.1666666666674" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0</text><line x1="52" y1="104.7503844841265" x2="280" y2="104.7503844841265" stroke="var(--rule)"></line><text x="47" y="108.2503844841265" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.01</text><line x1="52" y1="71.83410230158562" x2="280" y2="71.83410230158562" stroke="var(--rule)"></line><text x="47" y="75.33410230158562" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.02</text><line x1="52" y1="38.91782011904473" x2="280" y2="38.91782011904473" stroke="var(--rule)"></line><text x="47" y="42.41782011904473" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.03</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.1</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.2</text><line x1="222.99999999999997" y1="24" x2="222.99999999999997" y2="148" stroke="var(--rule)"></line><text x="222.99999999999997" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.3</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.4</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">reduced field γ = B / c (B₀)</text><line x1="194.5" y1="24" x2="194.5" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><path d="M52.0 137.7 L80.5 136.0 L109.0 131.2 L137.5 123.0 L166.0 111.5 L194.5 96.8 L223.0 78.9 L251.5 58.0 L280.0 34.3" fill="none" stroke="var(--target)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="137.66666666666666" r="1.7" fill="var(--target)"></circle><circle cx="80.5" cy="136.04325249677822" r="1.7" fill="var(--target)"></circle><circle cx="109" cy="131.15876283128605" r="1.7" fill="var(--target)"></circle><circle cx="137.5" cy="122.9814932749027" r="1.7" fill="var(--target)"></circle><circle cx="166" cy="111.49691449162226" r="1.7" fill="var(--target)"></circle><circle cx="194.5" cy="96.75513996138221" r="3.6" fill="var(--target)"></circle><circle cx="222.99999999999997" cy="78.88708841988742" r="1.7" fill="var(--target)"></circle><circle cx="251.49999999999997" cy="58.048746428905304" r="1.7" fill="var(--target)"></circle><circle cx="280" cy="34.33333333333333" r="1.7" fill="var(--target)"></circle></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="IAS vortex circulation vs net flux"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">IAS vortex circulation vs net flux</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">au</text><line x1="52" y1="137.66666666666666" x2="280" y2="137.66666666666666" stroke="var(--rule)"></line><text x="47" y="141.16666666666666" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0</text><line x1="52" y1="102.19167190820359" x2="280" y2="102.19167190820359" stroke="var(--rule)"></line><text x="47" y="105.69167190820359" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.02</text><line x1="52" y1="66.71667714974052" x2="280" y2="66.71667714974052" stroke="var(--rule)"></line><text x="47" y="70.21667714974052" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.04</text><line x1="52" y1="31.241682391277454" x2="280" y2="31.241682391277454" stroke="var(--rule)"></line><text x="47" y="34.74168239127745" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.06</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.1</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.2</text><line x1="222.99999999999997" y1="24" x2="222.99999999999997" y2="148" stroke="var(--rule)"></line><text x="222.99999999999997" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.3</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.4</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">reduced field γ = B / c (B₀)</text><line x1="194.5" y1="24" x2="194.5" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><path d="M52.0 137.7 L80.5 124.6 L109.0 111.6 L137.5 98.7 L166.0 85.7 L194.5 72.8 L223.0 59.9 L251.5 47.1 L280.0 34.3" fill="none" stroke="var(--diff)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="137.66666666666666" r="1.7" fill="var(--diff)"></circle><circle cx="80.5" cy="124.6479809511987" r="1.7" fill="var(--diff)"></circle><circle cx="109" cy="111.63967994485981" r="1.7" fill="var(--diff)"></circle><circle cx="137.5" cy="98.65233695669646" r="1.7" fill="var(--diff)"></circle><circle cx="166" cy="85.69626541199055" r="1.7" fill="var(--diff)"></circle><circle cx="194.5" cy="72.78037517162696" r="3.6" fill="var(--diff)"></circle><circle cx="222.99999999999997" cy="59.91129660683714" r="1.7" fill="var(--diff)"></circle><circle cx="251.49999999999997" cy="47.093958003220145" r="1.7" fill="var(--diff)"></circle><circle cx="280" cy="34.33333333333333" r="1.7" fill="var(--diff)"></circle><path d="M52.0 137.7 L80.5 137.7 L109.0 137.7 L137.5 137.7 L166.0 137.7 L194.5 137.7 L223.0 137.7 L251.5 137.7 L280.0 137.7" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="3 3"></path><circle cx="52" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="80.5" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="109" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="137.5" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="166" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="194.5" cy="137.66666666666666" r="3.6" fill="var(--muted)"></circle><circle cx="222.99999999999997" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><circle cx="251.49999999999997" cy="137.66666666666663" r="1.7" fill="var(--muted)"></circle><circle cx="280" cy="137.66666666666666" r="1.7" fill="var(--muted)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--diff)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">∮|j·n|dS</tspan></text><line x1="133.2" y1="32" x2="147.2" y2="32" stroke="var(--muted)" stroke-width="2" stroke-dasharray="3 3"></line><text x="150.2" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">∮j·n dS</tspan></text></svg></div></div>
+</section>
+
+<section class="panel">
+  <h2>Verification gates (<code>gates.json</code>) and independent PySCF cross-checks</h2>
+  <div class="tablewrap"><table id="checks"><thead><tr><th>gate / verification</th><th>measured residual</th><th>status</th></tr></thead><tbody><tr><td>Gate 0A · C17 19-jet analytic ∇ρ, ∇∇ρ, ∇·j vs central FD &amp; pointwise (I1)</td><td class="num">3.2e−11, 1.4e−17</td><td>PASS</td></tr><tr><td>Gate 0B · 1s H atom (aug-cc-pv5z): rotational isotropy |E(B_z) − E(B_x)| &amp; c²χ vs PySCF libcint</td><td class="num">1.3e−15, 1.1e−9</td><td>PASS</td></tr><tr><td>Gate 1A · GIAO invariance R₀=(0,0,0) vs (3.7,−2.1,5.4): |ΔE|, |Δρ|, |Δj|, |ΔN_A|</td><td class="num">0, 1.4e−17, 2.1e−17, 0</td><td>PASS</td></tr><tr><td>Gate 1B · CSGT c²χ_⊥ origin shift &amp; non-zero-flux cut (z&lt;0.70) |(G[A]−K[A]) − ¼∮∇ρ·n dS|</td><td class="num">1.1e−16, 4.7e−10</td><td>PASS</td></tr><tr><td>Gate 2 · Zero net IAS flux |∮j·n dS| &amp; 3-term Green's closure (B_⊥, AB)</td><td class="num">1.5e−18, 1.1e−11, 3.7e−9</td><td>PASS</td></tr><tr><td>Gate 3 · Byers–Yang Φ₀-periodicity (0 vs 1), cylindrical AB (I1) max |G−K|, &amp; Φ=½Φ₀ 2×(3,−1)</td><td class="num">2.7e−14, 4.3e−8, 2×(3,−1)</td><td>PASS</td></tr><tr><td>Gate 4 · Switch-off null controls (even E &amp; ρ, odd j, quadratic halving ratios B &amp; ring Φ)</td><td class="num">3.9900, 3.9979</td><td>PASS</td></tr></tbody></table></div>
+</section>
+
+<section class="panel"><h2>Where QTAIM and quantum-chemistry specialists have worked on this</h2><div class="callout" id="prior"><div><b>QTAIM in electromagnetic fields and CSGT.</b> Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; <i>Atoms in Molecules</i>, 1990, §8.5, eqs. 8.214–8.248 [read]) proved that minimal coupling leaves −¼∇²ρ and ∇ρ·<b>n</b> = 0 unchanged (Identity I1). Keith &amp; Bader introduced IGAIM (<i>Chem. Phys. Lett.</i> 194, 1, 1992 [abstract]) and CSGT (<i>Chem. Phys. Lett.</i> 210, 223, 1993 [abstract]), mapped induced current topologies (<i>J. Chem. Phys.</i> 99, 3669, 1993 [record]), and partitioned atomic magnetic susceptibilities into basin circulation plus interatomic-surface position-weighted current flux (Bader &amp; Keith, <i>J. Chem. Phys.</i> 99, 3683, 1993 [abstract]; Keith in Matta &amp; Boyd 2007, ch. 3 [read]).</div><div><b>Current-density topology and finite-field London orbitals.</b> Stagnation graphs and molecular continuity checks were developed by Gomes (1983 [abstract]), Lazzeretti (<i>Prog. Nucl. Magn. Reson. Spectrosc.</i> 36, 1, 2000 [record]; <i>J. Chem. Phys.</i> 151, 114108, 2019 [abstract]), and Pelloni et al. (2006 [abstract]). Finite-field London Gaussian integrals and strong-field bonding follow Tellgren, Soncini &amp; Helgaker (<i>J. Chem. Phys.</i> 129, 154114, 2008 [record]), Lange, Tellgren, Hoffmann &amp; Helgaker (<i>Science</i> 337, 327, 2012 [abstract]), and Irons, Garner &amp; Teale (2021 [abstract]).</div><div><b>Aharonov–Bohm holonomy and Bohmian mechanics.</b> Potential-driven interference with <b>B</b> = <b>0</b> and Φ₀-periodicity follow Aharonov &amp; Bohm (<i>Phys. Rev.</i> 115, 485, 1959 [record]), Byers &amp; Yang (<i>Phys. Rev. Lett.</i> 7, 46, 1961 [record]), and Philippidis, Bohm &amp; Kaye (<i>Il Nuovo Cimento B</i> 71, 75, 1982 [record]).</div></div></section>
+<section class="panel"><h2>Neighbouring pages</h2><div class="links" id="links"><div><a href="../toy-ab-ring/">The Aharonov–Bohm Flux Ring &amp; Two-Slit Toy</a>: exact 1D/2D companion ring showing free parabolas, canonical phase recovery, and half-flux node birth.</div><div><a href="../h2p-field/">H₂⁺ and HD⁺ in an Electric Field</a>: the static Stark counterpart φ = −F(z − z_cm) with moving zero-flux surfaces.</div><div><a href="../h2p-tunnelling/">Tunnelling Between Atoms</a>: time-dependent midplane current j_z(t) across S_AB during σ_g / σ_u charge oscillation.</div><div><a href="../h2p-sta/">The Dirac Electron in Spacetime Algebra</a>: relativistic Gordon azimuthal currents in Spacetime Algebra.</div></div></section>
+<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Units follow spec/chemical-lagrangian.md §0 &amp; §2.2 (Gaussian atomic units hbar = m_e = e = 1, q = -1, c = 137.035999177, mu_B = 1/(2c)): the dial gamma = B / c measures magnetic flux density in atomic units B_0 (~2.3505e5 T), while Phi_0 = 2 pi c is the magnetic flux quantum.</li><li>Under clamped-nuclei Born-Oppenheimer, nuclear masses do not enter the electronic Pauli Hamiltonian, and London GIAOs make E(B), rho(r), and j(r) strictly origin-invariant. H2+ and HD+ therefore share identical densities, zero-flux atoms, and total magnetizabilities; only the nuclear centre of mass (hence the permanent ion dipole and the per-atom Bader-Keith surface current lever arm Z_A - z_cm) differs until non-BO pseudomomentum and electronic Berry screening enter (spec/action-principle.md §2 Row 4).</li><li>In a finite Gaussian basis, pointwise div j = 0 holds to the basis completeness residual (Gate 2), whereas net steady-state current across the symmetry midplane S_AB vanishes to machine precision (&lt; 1e-13) by antisymmetry even when bidirectional vortex loops cross S_AB locally.</li><li>In the 3D Aharonov-Bohm regime, the infinitesimally thin flux line threads {y = 0, z = R/2} perpendicular to the bond: B = 0 everywhere off that line, and for 0 &lt; Phi / Phi_0 &lt; 1 the topological centrifugal barrier |m + alpha|^2 / (2 r_tube^2) forces rho = 0 along the flux line, pinching out the midpoint (3,-1) BCP and splitting it into two off-axis (3,-1) BCPs at (0, +-y_b, R/2) connected by curved bond paths; at the exact half-flux level crossing Phi = 1/2 Phi_0, densities and currents are evaluated on the 50:50 doublet state average 1/2 (|+&gt;&lt;+| + |-&gt;&lt;-|) per spec/state-averaging.md.</li></ul></section>
+<footer id="footer"><div>Scene: <code>scene-ab.json</code> from <code>tools/research/ab_h2p.py + tools/research/_ab_fast.c</code> (data rfwb <code>f2991c4</code>, scene <code>f2991c4</code>). Passing <code>scene.agree</code> with 0.0 bohr difference.</div></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../assets/scene-render.js?v=9b55de0b"></script>
+<script src="../assets/rfwb-views.js?v=56829e3d"></script>
+<script>
+const V = window.RfwbViews;
+let S = null, D = null, G = null, reg = "transverse_B", idx = 5, mol = "H2+", space = null;
+
+const zclean = (x, d) => Math.abs(x) < 0.5 * 10 ** (-d) ? 0 : x;
+const fx = (x, d = 6) => { const v = zclean(x, d); return (v < 0 ? "−" : "") + Math.abs(v).toFixed(d); };
+const sfx = (x, d = 6) => { const v = zclean(x, d); return v === 0 ? (0).toFixed(d) : (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d); };
+const tx = (x, d = 6) => { const v = zclean(x, d); return (v < 0 ? "-" : "") + Math.abs(v).toFixed(d); };
+const sci = (x, d = 1) => {
+  if (!Number.isFinite(x)) return "—";
+  if (x === 0) return "0";
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let m = +(Math.abs(x) / 10 ** e).toFixed(d);
+  if (m >= 10) { m /= 10; e += 1; }
+  return (x < 0 ? "−" : "") + m.toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e);
+};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hex = c => { const m = /^#([0-9a-f]{6})$/i.exec(c); const n = m ? parseInt(m[1], 16) : 0x888888; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+
+function eq(tex) {
+  const d = document.createElement("div"); d.className = "eq";
+  if (window.katex) { try { d.innerHTML = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: false })
+    .replace(/<mi mathvariant="script"([^>]*)>L<\/mi>/g, '<mi mathvariant="normal"$1>ℒ</mi>'); return d; } catch (_) {} }
+  d.classList.add("raw"); d.textContent = tex; return d;
+}
+function fill(id, head, parts) {
+  const box = document.getElementById(id); box.innerHTML = "";
+  const h = document.createElement("div"); h.className = "ch"; h.innerHTML = head; box.appendChild(h);
+  for (const part of parts) box.appendChild(typeof part === "object" ? eq(part.tex) : Object.assign(document.createElement("p"), { innerHTML: part }));
+}
+const M = tex => ({ tex });
+
+function rowsOf(r) { return D.regimes[r].rows; }
+function curRow() { return rowsOf(reg)[idx]; }
+function nearestSceneStep() {
+  if (reg !== "ab_flux") return idx;
+  const al = curRow().alpha, list = S.ab_scene_alphas;
+  let best = 0;
+  for (let k = 1; k < list.length; k++) if (Math.abs(list[k] - al) < Math.abs(list[best] - al)) best = k;
+  return best;
+}
+
+function drawResult() {
+  const r = curRow(), wf = D.weak_field_magnetizability;
+  const g1 = G.gates["1_giao_and_identity_I1"];
+  if (reg === "axial_B") {
+    document.getElementById("result").innerHTML =
+      `<p>In <b>axial B<sub>∥</sub> = ${fx(r.gamma, 2)} c au</b> (γ = B<sub>∥</sub>/c = <b>${r.gamma.toFixed(2)}</b>, B<sub>∥</sub> = <b>${fx(r.B_au, 2)}</b> Gaussian au) on <b>${mol}</b>, ` +
+      `orbital energy E<sub>orb</sub> = <b>${fx(r.E_orb_total, 7)}</b> hartree and Pauli m<sub>s</sub> = −½ energy E<sub>Pauli</sub> = <b>${fx(r.E_pauli_total, 7)}</b> hartree. ` +
+      `Radial Lorentz compression pinches the electron toward the bond axis, raising ρ<sub>b</sub> from <b>${D.regimes.axial_B.rows[0].bcp.rho.toFixed(6)}</b> to <b>${r.bcp.rho.toFixed(6)}</b> au ` +
+      `while azimuthal diamagnetic current j<sub>φ</sub> = (B<sub>∥</sub>s/2c)ρ circulates around z with <b>j·n = 0</b> everywhere on S<sub>AB</sub>.</p>` +
+      `<p class="note">Weak-field GIAO magnetizability: c²χ<sub>∥</sub> = <b>${fx(wf.c2_chi_parallel_giao, 6)}</b> (<b>${fx(wf.c2_chi_parallel_per_atom, 6)}</b> per Bader atom; N<sub>A</sub> = ½, |G[<b>A</b>](Ω<sub>A</sub>) − K[<b>A</b>](Ω<sub>A</sub>)| = <b>${sci(Math.abs(r.atoms[0].G_minus_K))}</b>).</p>`;
+  } else if (reg === "transverse_B") {
+    document.getElementById("result").innerHTML =
+      `<p>In <b>transverse B<sub>⊥</sub> = ${fx(r.gamma, 2)} c au</b> (γ = B<sub>⊥</sub>/c = <b>${r.gamma.toFixed(2)}</b> along x) on <b>${mol}</b>, ` +
+      `axial symmetry breaks to C<sub>2h</sub> (bond ellipticity ε = <b>${r.bcp.ellipticity.toFixed(5)}</b>), London GIAO orbital energy is <b>${fx(r.E_orb_total, 7)}</b> hartree ` +
+      `(invariant to <b>${sci(g1.giao_abs_dE)}</b> under shifting <b>R</b>₀ → (3.7, −2.1, 5.4) bohr, where an ordinary non-London basis errs by <b>${sfx(r.non_london_gauge_error_ha, 5)}</b> hartree), ` +
+      `and closed Bohmian vortex loops cross S<sub>AB</sub> with ∮|<b>j</b>·<b>n</b>|dS = <b>${fx(r.ias.int_abs_j_dot_n, 5)}</b> au yet net flux ∮<b>j</b>·<b>n</b> dS = <b>${sci(r.ias.int_j_dot_n)}</b>.</p>` +
+      `<p class="note">Weak-field magnetizability: London GIAO c²χ<sub>⊥</sub> = <b>${fx(wf.c2_chi_perp_giao, 6)}</b> vs Keith–Bader CSGT <b>${fx(wf.c2_chi_perp_csgt, 6)}</b> ` +
+      `(per atom: basin <b>${fx(wf.c2_chi_perp_csgt_basin_per_atom, 6)}</b> + interatomic surface current flux <b>${fx(wf.c2_chi_perp_csgt_surface_per_atom, 6)}</b>).</p>`;
+  } else {
+    const splitTxt = r.bcps.length === 2
+      ? `destroys the midpoint BCP (<b>ρ(0,0,R/2) = 0</b>) and splits it into <b>two off-axis (3,−1) BCPs</b> at y<sub>b</sub> = <b>±${r.y_b.toFixed(4)}</b> bohr (ρ<sub>b</sub> = <b>${r.bcps[0].rho.toFixed(6)}</b>)`
+      : `restores the single on-axis (3,−1) BCP at (0,0,R/2) with ρ<sub>b</sub> = <b>${r.midpoint_rho.toFixed(6)}</b> au by Byers–Yang periodicity`;
+    const circTxt = r.state_averaged
+      ? `50:50 doublet state-averaged ∮|<b>j</b>·<b>n</b>|dS = <b>${fx(r.ias.int_abs_j_dot_n, 5)}</b> au (single-branch <b>${fx(r.single_branch_abs_ias_vortex_circulation, 5)}</b> au)`
+      : `interatomic vortex circulation ∮|<b>j</b>·<b>n</b>|dS = <b>${fx(r.ias.int_abs_j_dot_n, 5)}</b> au`;
+    document.getElementById("result").innerHTML =
+      `<p>With a <b>pure Aharonov–Bohm flux line Φ/Φ₀ = ${r.alpha.toFixed(2)}</b> along {y = 0, z = R/2} (<b>B = 0</b> everywhere off the line) on <b>${mol}</b>, ` +
+      `total energy E₀(Φ) = <b>${fx(r.E0_total, 7)}</b> hartree (gap E₁ − E₀ = <b>${fx(r.gap_10, 6)}</b>), and the topological centrifugal barrier |m + α|²/(2r<sub>tube</sub>²) ${splitTxt}.</p>` +
+      `<p class="note">Byers–Yang periodicity |E(Φ₀) − E(0)| = <b>${sci(G.gates["3_byers_yang_and_bcp_pinch"].h2p_3d_abs_dE_0_vs_1)}</b> hartree; ` +
+      `${circTxt} with net steady-state flux ∮<b>j</b>·<b>n</b> dS = <b>${sci(r.ias.int_j_dot_n)}</b> and |G[<b>A</b>](Ω<sub>A</sub>) − K[<b>A</b>](Ω<sub>A</sub>)| = <b>${sci(Math.abs(r.atoms[0].G_minus_K))}</b>.</p>`;
+  }
+}
+
+function drawTheory() {
+  const wf = D.weak_field_magnetizability, g0 = G.gates["0_one_centre_and_jet"], g1 = G.gates["1_giao_and_identity_I1"], g3 = G.gates["3_byers_yang_and_bcp_pinch"];
+  fill("t-a", "Pauli–Schrödinger Lagrangian in Gaussian atomic units", [
+    "In spec/chemical-lagrangian.md §0 & §2.2 (ħ = m_e = e = 1, q = −1, c = 137.035999177, μ_B = 1/(2c)), minimal coupling π = −i∇ + A(r)/c and electron spin give:",
+    M(String.raw`\mathcal{L}_{\mathrm{BO},\mathbf{B}}=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\partial_t\psi^*\bigr)-\tfrac{1}{2}\bigl|(-i\nabla+\mathbf{A}/c)\psi\bigr|^2-\frac{1}{2c}\psi^*\boldsymbol{\sigma}\cdot\mathbf{B}\,\psi-V_{\mathrm{BO}}|\psi|^2`),
+    M(String.raw`\hat{H}=\tfrac{1}{2}\bigl(-i\nabla+\mathbf{A}(\mathbf{r})/c\bigr)^2+\frac{1}{2c}\boldsymbol{\sigma}\cdot\mathbf{B}-\frac{1}{r_A}-\frac{1}{r_B}+\frac{1}{R},\qquad \mathbf{j}=\operatorname{Im}(\psi^*\nabla\psi)+\frac{\mathbf{A}}{c}\rho=\rho\,\mathbf{v}_{\mathrm{Bohm}}`),
+    `For 1s hydrogen (Gate 0, ${g0.h_atom_1s.basis}), H_dia = B²(x²+y²)/(8c²) gives ΔE_dia = +B²/(4c²) and c²χ_1s = −½: C17 London gives ${tx(g0.h_atom_1s.c2_chi_london_c17, 6)}, matching PySCF libcint to ${sci(g0.h_atom_1s.abs_diff_c17_vs_pyscf_c2_chi)}.`,
+  ]);
+  fill("t-b", "London GIAOs and Identity (I1) on zero-flux & cut domains", [
+    "For uniform B with A(r) = ½B×(r − R₀), London phase-dressed orbitals χ̃_μ(r) = e^{−i A(R_μ)·r/c}χ_μ(r) shift by one global factor e^{−iχ(r)/c} when R₀ → R₀ + d, making every observable strictly origin-independent:",
+    M(String.raw`G[\mathbf{A}](\Omega)-K[\mathbf{A}](\Omega)=\tfrac{1}{2}\int_\Omega\Bigl[|D\psi|^2+\operatorname{Re}(\psi^*D^2\psi)\Bigr]d^3r=+\tfrac{1}{4}\oint_{\partial\Omega}\nabla\rho\cdot\mathbf{n}\,dS=-L(\Omega)`),
+    `At γ_⊥ = 0.25 (Gate 1), shifting R₀ from (0,0,0) to (3.7,−2.1,5.4) changes GIAO E, ρ, j by ≤ ${sci(Math.max(g1.giao_abs_dE, g1.giao_max_abs_drho, g1.giao_max_abs_dj))}, and on the displaced non-zero-flux cut z < 0.70 bohr, G[A] − K[A] = ${tx(g1.identity_I1_nonzero_flux_cut_z0p70.G_minus_K, 6)} matches +¼∮∇ρ·n dS to ${sci(g1.identity_I1_nonzero_flux_cut_z0p70.abs_residual_R0)}.`,
+  ]);
+  fill("t-c", "Axial B∥ vs transverse B⊥: Lorentz pinch vs vortex loops", [
+    "Along the bond (B = B_∥ ẑ), σ_g keeps m_l = 0 (ψ real in cylindrical gauge): paramagnetic current vanishes and pure azimuthal diamagnetic rings pinch ρ toward the z axis:",
+    M(String.raw`j_\phi(s,z)=\frac{B_\parallel s}{2c}\,\rho(s,z),\qquad c^2\chi_\parallel=${tx(wf.c2_chi_parallel_giao, 6)}=2\times\bigl(${tx(wf.c2_chi_parallel_per_atom, 6)}\bigr)`),
+    "Across the bond (B = B_⊥ x̂), magnetic coupling mixes π_g shells into σ_g, driving closed Bohmian vortex loops in the yz plane that cross S_AB forward on one half and backward on the other:",
+    M(String.raw`\oint_{S_{AB}}\mathbf{j}\cdot\mathbf{n}_A\,dS=0,\qquad \oint_{S_{AB}}|\mathbf{j}\cdot\mathbf{n}_A|\,dS>0`),
+  ]);
+  fill("t-d", "Bader & Keith's basin + interatomic-surface magnetizability", [
+    "Partitioning m_orb = −(1/2c)∫(r − R_O)×j d³r over zero-flux atoms via r − R_O = (r − R_A) + (R_A − R_O) and ∇·(y j) = j_y yields Bader & Keith's (1993) exact surface current-flux law:",
+    M(String.raw`\int_{\Omega_A}j_y\,d^3r=\oint_{S_{AB}}y\,(\mathbf{j}\cdot\mathbf{n}_A)\,dS,\qquad \chi_\perp=\sum_A\Bigl[\chi_\perp^{\mathrm{basin}}(\Omega_A)+\chi_\perp^{\mathrm{surface}}(\Omega_A)\Bigr]`),
+    `In ${wf.basis}, Keith & Bader's CSGT gives origin-invariant c²χ_⊥ = ${tx(wf.c2_chi_perp_csgt, 6)} (against London GIAO ${tx(wf.c2_chi_perp_giao, 6)}), splitting per atom into ${tx(wf.c2_chi_perp_csgt_basin_per_atom, 6)} (intra-atomic circulation) + ${tx(wf.c2_chi_perp_csgt_surface_per_atom, 6)} (interatomic surface flux).`,
+  ]);
+  fill("t-e", "Pure 3D Aharonov–Bohm flux line through the midplane", [
+    "Threading an infinitesimally thin flux line along the x axis through (0, 0, R/2) gives B = ∇×A = 0 everywhere off {y = 0, z = R/2} and misses both nuclei at (0,0,0) and (0,0,R):",
+    M(String.raw`\mathbf{A}_{\mathrm{AB}}(\mathbf{r})=\frac{\Phi}{2\pi}\,\frac{-(z-R/2)\hat{\mathbf{y}}+y\hat{\mathbf{z}}}{y^2+(z-R/2)^2},\qquad \alpha=\frac{\Phi}{\Phi_0}\in[0,1]`),
+    `Solved in the single-valued multi-winding vortex basis W_{m,α}(y,z)χ_μ(r), E(Φ) is Φ₀-periodic to ${sci(g3.h2p_3d_abs_dE_0_vs_1)} hartree, with C_{2x} level crossing gap ${sci(g3.half_flux_level_crossing_gap)} at α = ½.`,
+  ]);
+  fill("t-f", "Topological BCP destruction and curved two-path bonding", [
+    "Around the x-axis flux line (r_tube = √(y² + (z − R/2)²)), single-valuedness imposes the centrifugal barrier |m + α|²/(2r_tube²), forcing ψ ~ r_tube^{|m+α|} and ρ(x, 0, R/2) = 0 for all α ∉ ℤ:",
+    M(String.raw`\alpha=\tfrac{1}{2}\implies \min_{m\in\mathbb{Z}}|m+\alpha|=\tfrac{1}{2},\qquad \rho(\mathbf{r})\propto r_{\mathrm{tube}}\to 0\text{ on }\{y=0,\,z=R/2\}`),
+    `At Φ = ½Φ₀, the midpoint (3,−1) BCP is pinched to zero and replaced by two certified (3,−1) BCPs at (0, ±${g3.half_flux_split_bcps[0].r[1].toFixed(4)}, 1.0000) bohr connected to the protons by two curved bond paths encircling the flux line.`,
+  ]);
+}
+
+function drawYZCanvas(cvId, mp, field, isDiv, r, overlays) {
+  const cv = document.getElementById(cvId), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const ts = mp.t, ss = mp.s, nt = ts.length, ns = ss.length;
+  const t0 = ts[0], t1 = ts[nt - 1], s0 = ss[0], s1 = ss[ns - 1];
+  const K = Math.min(W / (t1 - t0), H / (s1 - s0));
+  const ox = (W - K * (t1 - t0)) / 2, oy = H / 2;
+  const dt = (t1 - t0) / (nt - 1), ds = (s1 - s0) / (ns - 1);
+  const bg = hex(css("--inset")), cPos = hex(css("--rho")), cNeg = hex(css("--charge")), cWarm = hex(css("--diff"));
+  const arr = mp[field];
+  let vmax = 0;
+  for (let i = 0; i < arr.length; i++) vmax = Math.max(vmax, Math.abs(arr[i]));
+  vmax = Math.max(vmax, 1e-9);
+  const img = ctx.createImageData(W, H), DEC = 5.5;
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const t = t0 + (px - ox) / K, s = (oy - py) / K;
+    let col = bg;
+    if (t >= t0 && t <= t1 && s >= s0 && s <= s1) {
+      const fi = Math.min(nt - 1.00001, Math.max(0, (t - t0) / dt)), fj = Math.min(ns - 1.00001, Math.max(0, (s - s0) / ds));
+      const i = Math.floor(fi), j = Math.floor(fj), u = fi - i, w = fj - j;
+      const v = (1 - u) * (1 - w) * arr[i * ns + j] + u * (1 - w) * arr[(i + 1) * ns + j] + (1 - u) * w * arr[i * ns + (j + 1)] + u * w * arr[(i + 1) * ns + (j + 1)];
+      if (field === "rho") {
+        const a = Math.max(0, Math.min(1, (Math.log10(Math.max(v, 0) / vmax + 1e-30) + DEC) / DEC));
+        col = [0, 1, 2].map(q => Math.round(bg[q] + (cPos[q] - bg[q]) * a));
+      } else if (isDiv) {
+        const a = Math.min(1, Math.sqrt(Math.abs(v) / vmax));
+        const tgt = v >= 0 ? cWarm : cNeg;
+        col = [0, 1, 2].map(q => Math.round(bg[q] + (tgt[q] - bg[q]) * a));
+      } else {
+        const a = Math.min(1, Math.sqrt(Math.max(v, 0) / vmax));
+        col = [0, 1, 2].map(q => Math.round(bg[q] + (cWarm[q] - bg[q]) * a));
+      }
+    }
+    const o = 4 * (py * W + px); img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const X = t => ox + (t - t0) * K, Y = s => oy - s * K;
+  // Midplane IAS z = 1
+  ctx.strokeStyle = css("--fg"); ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(X(1.0), Y(s0)); ctx.lineTo(X(1.0), Y(s1)); ctx.stroke();
+
+  if (overlays.collars) {
+    ctx.strokeStyle = css("--target"); ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    for (const pts of overlays.collars) {
+      if (pts.length < 2) continue;
+      ctx.beginPath(); pts.forEach(([t, s], k) => (k ? ctx.lineTo(X(t), Y(s)) : ctx.moveTo(X(t), Y(s)))); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  if (overlays.bondPaths) {
+    ctx.strokeStyle = css("--fg"); ctx.lineWidth = 2.2;
+    for (const pts of overlays.bondPaths) {
+      ctx.beginPath(); pts.forEach(([t, s], k) => (k ? ctx.lineTo(X(t), Y(s)) : ctx.moveTo(X(t), Y(s)))); ctx.stroke();
+    }
+  }
+  if (overlays.vortices) {
+    ctx.strokeStyle = css("--fg"); ctx.lineWidth = 1.3;
+    for (const pts of overlays.vortices) {
+      ctx.beginPath(); pts.forEach(([t, s], k) => (k ? ctx.lineTo(X(t), Y(s)) : ctx.moveTo(X(t), Y(s)))); ctx.stroke();
+    }
+  }
+  // Nuclei
+  for (const [tz, tok] of [[0.0, "--atom"], [2.0, "--cm"]]) {
+    ctx.fillStyle = css(tok); ctx.strokeStyle = css("--surface"); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(X(tz), Y(0), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  }
+  // BCPs (and AB flux node if present)
+  const bcps = r.bcps || [r.bcp];
+  for (const b of bcps) {
+    ctx.fillStyle = css("--charge"); ctx.strokeStyle = css("--surface"); ctx.lineWidth = 1.4;
+    ctx.fillRect(X(b.r[2]) - 4, Y(b.r[1]) - 4, 8, 8); ctx.strokeRect(X(b.r[2]) - 4, Y(b.r[1]) - 4, 8, 8);
+  }
+  if (reg === "ab_flux" && r.midpoint_rho === 0) {
+    ctx.fillStyle = css("--surface"); ctx.strokeStyle = css("--target"); ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(X(1.0), Y(0.0), 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  }
+  return vmax;
+}
+
+/* Solve [0, s, t, 1]^T Q [0, s, t, 1] = 0 for BOTH real hyperbola branches s_-(t) and s_+(t) around each BCP. */
+function quadricBothBranchesYZ(Q, tCentre, halfW = 0.38, nSamp = 41) {
+  const a = Q[1][1];
+  if (Math.abs(a) < 1e-12) return [];
+  const brLo = [], brHi = [];
+  for (let i = 0; i < nSamp; i++) {
+    const t = (tCentre - halfW) + (2 * halfW * i) / (nSamp - 1);
+    const b = 2 * (Q[1][2] * t + Q[1][3]);
+    const c = Q[2][2] * t * t + 2 * Q[2][3] * t + Q[3][3];
+    const disc = b * b - 4 * a * c;
+    if (disc < 0) continue;
+    const sq = Math.sqrt(disc);
+    const r1 = (-b - sq) / (2 * a), r2 = (-b + sq) / (2 * a);
+    brLo.push([t, Math.min(r1, r2)]);
+    brHi.push([t, Math.max(r1, r2)]);
+  }
+  return [brLo, brHi].filter(p => p.length >= 2);
+}
+
+function drawIASCanvas(mp, r) {
+  const cv = document.getElementById("cv-ias"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height, u = mp.xy, n = u.length, u0 = u[0], u1 = u[n - 1];
+  const K = Math.min(W, H) / (u1 - u0), ox = (W - K * (u1 - u0)) / 2, oy = (H + K * (u1 - u0)) / 2;
+  const du = (u1 - u0) / (n - 1);
+  const bg = hex(css("--inset")), cPos = hex(css("--diff")), cNeg = hex(css("--charge"));
+  let jmax = 0;
+  for (let i = 0; i < mp.j_n.length; i++) jmax = Math.max(jmax, Math.abs(mp.j_n[i]));
+  const img = ctx.createImageData(W, H);
+  for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+    const xv = u0 + (px - ox) / K, yv = u0 + (oy - py) / K;
+    let col = bg;
+    if (xv >= u0 && xv <= u1 && yv >= u0 && yv <= u1 && jmax > 1e-10) {
+      const fi = Math.min(n - 1.00001, Math.max(0, (xv - u0) / du)), fj = Math.min(n - 1.00001, Math.max(0, (yv - u0) / du));
+      const i = Math.floor(fi), j = Math.floor(fj), a0 = fi - i, b0 = fj - j;
+      const v = (1 - a0) * (1 - b0) * mp.j_n[i * n + j] + a0 * (1 - b0) * mp.j_n[(i + 1) * n + j] + (1 - a0) * b0 * mp.j_n[i * n + (j + 1)] + a0 * b0 * mp.j_n[(i + 1) * n + (j + 1)];
+      const a = Math.min(1, Math.sqrt(Math.abs(v) / jmax));
+      const tgt = v >= 0 ? cPos : cNeg;
+      col = [0, 1, 2].map(q => Math.round(bg[q] + (tgt[q] - bg[q]) * a));
+    }
+    const o = 4 * (py * W + px); img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const X = x => ox + (x - u0) * K, Y = y => oy - (y - u0) * K;
+  ctx.strokeStyle = css("--rule"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), H); ctx.moveTo(0, Y(0)); ctx.lineTo(W, Y(0)); ctx.stroke();
+  if (reg === "ab_flux") {
+    ctx.strokeStyle = css("--target"); ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(X(u0), Y(0)); ctx.lineTo(X(u1), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+  }
+  const bcps = r.bcps || [r.bcp];
+  for (const b of bcps) {
+    ctx.fillStyle = css("--charge"); ctx.strokeStyle = css("--surface"); ctx.lineWidth = 1.3;
+    ctx.fillRect(X(b.r[0]) - 3.5, Y(b.r[1]) - 3.5, 7, 7); ctx.strokeRect(X(b.r[0]) - 3.5, Y(b.r[1]) - 3.5, 7, 7);
+  }
+  return jmax;
+}
+
+function drawMaps() {
+  const r = curRow(), key = `${reg === "ab_flux" ? r.alpha : r.gamma}`;
+  const mp = D.regimes[reg].maps[key], imp = D.regimes[reg].ias_maps[key];
+  const collarDefs = reg === "ab_flux"
+    ? r.collars.map(c => [c.quadric, c.centre[2], 0.35])
+    : [[r.collar_quadric, r.bcp.r[2], 0.42]];
+  const collars = collarDefs.flatMap(([Q, tc, hw]) => quadricBothBranchesYZ(Q, tc, hw, 41));
+  const bps = reg === "ab_flux" ? r.bond_paths_ts : [[[0, 0], [2, 0]]];
+
+  drawYZCanvas("cv-rho", mp, "rho", false, r, { collars, bondPaths: bps });
+  let jmaxYZ;
+  if (reg === "axial_B") {
+    document.getElementById("cv-j-title").innerHTML = "j<sub>x</sub>(0, y, z), azimuthal ring current";
+    document.getElementById("cv-j-sub").textContent = "out-of-plane ±j_φ";
+    jmaxYZ = drawYZCanvas("cv-j", mp, "j_out", true, r, {});
+  } else {
+    document.getElementById("cv-j-title").innerHTML = "|j(0, y, z)| &amp; v<sub>Bohm</sub> loops";
+    document.getElementById("cv-j-sub").textContent = "in-plane vortex circulation";
+    jmaxYZ = drawYZCanvas("cv-j", mp, "j_mag", false, r, { vortices: r.vortex_loops_ts || [] });
+  }
+  const jmaxIAS = drawIASCanvas(imp, r);
+  document.getElementById("map-note").innerHTML =
+    `Peak |<b>j</b>| in yz slice: <b>${sci(jmaxYZ, 2)} au</b>; peak |<b>j</b>·<b>n</b><sub>A</sub>| on S<sub>AB</sub>: <b>${sci(jmaxIAS, 2)} au</b> ` +
+    `(net S<sub>AB</sub> flux ∮<b>j</b>·<b>n</b><sub>A</sub> dS = <b>${sci(r.ias.int_j_dot_n)}</b>; y-weighted Bader–Keith surface current flux ∮y(<b>j</b>·<b>n</b><sub>A</sub>)dS = <b>${sfx(r.ias.int_y_j_dot_n, 6)}</b> au).`;
+}
+
+/* Explicit non-axisymmetric 3D Three.js builder for the AB flux-line regime:
+ * physical (x_p, y_p, z_p) maps to Three.js (z_p, y_p, x_p) with content.position.x = -1.0 centering z_p = 1. */
+function buildABSpace3D(sp, r) {
+  if (!sp || !sp.ok || !window.THREE) return;
+  const c = sp.content;
+  while (c.children.length) {
+    const o = c.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  }
+  const col = name => new THREE.Color(V.cssColour(name) || "#888888");
+  c.position.x = -1.0;
+
+  // 1. Midplane zero-flux surface S_AB (z_p = 1.0)
+  const iasDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(1.75, 64),
+    new THREE.MeshPhongMaterial({ color: col("--ias"), transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false })
+  );
+  iasDisc.rotation.y = Math.PI / 2;
+  iasDisc.position.set(1.0, 0, 0);
+  iasDisc.renderOrder = 10;
+  c.add(iasDisc);
+
+  // 2. Aharonov-Bohm flux tube along physical x axis {y_p = 0, z_p = 1.0} (Three.js Z axis at X = 1, Y = 0)
+  const fluxCyl = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.032, 0.032, 3.6, 24),
+    new THREE.MeshPhongMaterial({ color: col("--target"), transparent: r.midpoint_rho > 0, opacity: r.midpoint_rho > 0 ? 0.35 : 0.95, shininess: 80 })
+  );
+  fluxCyl.rotation.x = Math.PI / 2;
+  fluxCyl.position.set(1.0, 0, 0);
+  fluxCyl.renderOrder = 25;
+  c.add(fluxCyl);
+  if (r.midpoint_rho === 0) {
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.22, 24), new THREE.MeshPhongMaterial({ color: col("--target") }));
+    tip.rotation.x = Math.PI / 2;
+    tip.position.set(1.0, 0, 1.85);
+    c.add(tip);
+  }
+
+  // 3. Curved 3D bond-path tubes colored by atomic basin (z_p <= 1 vs z_p >= 1)
+  const cA = col("--atom"), cB = col("--cm");
+  for (const pts of r.bond_paths_ts) {
+    const leftPts = pts.filter(p => p[0] <= 1.02).map(p => new THREE.Vector3(p[0], p[1], 0));
+    const rightPts = pts.filter(p => p[0] >= 0.98).map(p => new THREE.Vector3(p[0], p[1], 0));
+    for (const [seg, clr] of [[leftPts, cA], [rightPts, cB]]) {
+      if (seg.length < 2) continue;
+      const curve = new THREE.CatmullRomCurve3(seg);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.052, 16, false), new THREE.MeshPhongMaterial({ color: clr, shininess: 70 }));
+      tube.renderOrder = 30;
+      c.add(tube);
+    }
+  }
+
+  // 4. Bohmian persistent-current vortex loops encircling the x-axis flux tube in x_p = 0
+  for (const vpts of (r.vortex_loops_ts || [])) {
+    if (vpts.length < 3) continue;
+    const g = new THREE.BufferGeometry().setFromPoints(vpts.map(p => new THREE.Vector3(p[0], p[1], 0)));
+    c.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: col("--diff"), transparent: true, opacity: 0.8 })));
+  }
+
+  // 5. Nuclei & off-axis / on-axis (3,-1) BCP cubes + HTML overlay labels
+  sp.nuclei = [];
+  [[0.0, "H", cA], [2.0, mol === "H2+" ? "H" : "D", cB]].forEach(([zp, lbl, clr]) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 40, 28), new THREE.MeshPhongMaterial({ color: clr, shininess: 90, specular: 0x333333 }));
+    m.position.set(zp, 0, 0);
+    m.renderOrder = 31;
+    c.add(m);
+    sp.nuclei.push({ pos: new THREE.Vector3(zp, 0.36, 0), label: lbl, cls: "nuc" });
+  });
+  r.bcps.forEach((b, k) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshPhongMaterial({ color: col("--charge"), shininess: 60 }));
+    m.position.set(b.r[2], b.r[1], b.r[0]);
+    m.rotation.set(0.6, 0.6, 0);
+    m.renderOrder = 32;
+    c.add(m);
+    if (k === 0) {
+      const dy = b.r[1] >= 0 ? 0.24 : -0.24;
+      sp.nuclei.push({ pos: new THREE.Vector3(b.r[2], b.r[1] + dy, b.r[0]), html: `ρ<sub>b</sub> ${b.rho.toFixed(4)}`, cls: "bcp" });
+    }
+  });
+  if (r.midpoint_rho === 0) {
+    sp.nuclei.push({ pos: new THREE.Vector3(1.0, -0.18, 1.55), html: `Φ = ${r.alpha.toFixed(2)}Φ₀`, cls: "bcp" });
+  }
+  sp.group.updateMatrixWorld(true);
+  sp.frame();
+}
+
+function drawGraphAndTables() {
+  const r = curRow(), host = document.getElementById("graph2d");
+  const W = 520, H = 220, t0 = -0.7, t1 = 2.7, K = W / (t1 - t0), y0 = H / 2;
+  const X = t => (t - t0) * K, Y = s => y0 - s * K;
+  const svg = V.el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Two-dimensional molecular graph in the yz plane showing nuclei, midplane zero-flux surface, bond paths, and bond critical points" });
+  V.el("line", { x1: 0, y1: y0, x2: W, y2: y0, stroke: "var(--rule)", "stroke-dasharray": "2 4" }, svg);
+  V.el("line", { x1: X(1.0), y1: 12, x2: X(1.0), y2: H - 12, stroke: "var(--ias)", "stroke-width": 2, "stroke-dasharray": "5 3" }, svg);
+
+  const bps = reg === "ab_flux" ? r.bond_paths_ts : [[[0, 0], [1, 0], [2, 0]]];
+  for (const pts of bps) {
+    const left = pts.filter(p => p[0] <= 1.02), right = pts.filter(p => p[0] >= 0.98);
+    if (left.length > 1) V.el("path", { d: "M" + left.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" L"), fill: "none", stroke: "var(--atom)", "stroke-width": 5.5, "stroke-linecap": "round" }, svg);
+    if (right.length > 1) V.el("path", { d: "M" + right.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" L"), fill: "none", stroke: "var(--cm)", "stroke-width": 5.5, "stroke-linecap": "round" }, svg);
+  }
+  const zcm = D.geometry.centre_of_mass_z[mol];
+  V.text(svg, X(zcm), y0 + 26, `× CM (${zcm.toFixed(3)})`, { "text-anchor": "middle", "font-size": 10.5, fill: "var(--cm)" });
+
+  [[0.0, "H", "var(--atom)"], [2.0, mol === "H2+" ? "H" : "D", "var(--cm)"]].forEach(([tz, lbl, col]) => {
+    V.el("circle", { cx: X(tz), cy: y0, r: 15, fill: col, stroke: "var(--surface)", "stroke-width": 2.2 }, svg);
+    V.text(svg, X(tz), y0 + 5, lbl, { "text-anchor": "middle", "font-size": 15, fill: "#ffffff", "font-family": "var(--display)", "font-weight": 700 });
+  });
+  if (reg === "ab_flux" && r.midpoint_rho === 0) {
+    V.el("circle", { cx: X(1.0), cy: y0, r: 6, fill: "var(--surface)", stroke: "var(--target)", "stroke-width": 2 }, svg);
+    V.text(svg, X(1.0) + 10, y0 - 8, "Φ line (ρ = 0)", { "font-size": 10.5, fill: "var(--target)" });
+  }
+  const bcps = r.bcps || [r.bcp];
+  bcps.forEach((b, k) => {
+    const bx = X(b.r[2]), by = Y(b.r[1]);
+    V.el("rect", { x: bx - 6, y: by - 6, width: 12, height: 12, fill: "var(--charge)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    if (k === 0) V.rich(svg, bx + (bcps.length === 2 ? 12 : 0), by - 12, `ρ_b ${b.rho.toFixed(5)}`, { "text-anchor": bcps.length === 2 ? "start" : "middle", "font-size": 11.5, fill: "var(--fg)" });
+  });
+  host.innerHTML = ""; host.appendChild(svg);
+
+  if (space && space.ok) {
+    if (reg === "ab_flux") {
+      buildABSpace3D(space, r);
+    } else {
+      const stp = nearestSceneStep();
+      const bp0 = bcps[0];
+      space.build({ regime: reg, step: stp, molecule: mol }, {
+        graph: true, surface: true, iso: new Set([0.02]), context: "space",
+        bcpLabel: `ρ_b ${bp0.rho.toFixed(4)}`, bcpHtml: `ρ<sub>b</sub> ${bp0.rho.toFixed(4)}`
+      });
+    }
+  }
+  document.getElementById("graph-note").innerHTML = reg === "ab_flux" && r.bcps.length === 2
+    ? `Two curved bond paths loop through (0, ±${r.y_b.toFixed(4)}, 1.0000) bohr around the x-axis Aharonov–Bohm vortex line where ρ = 0.`
+    : `Each Bader atom holds N(Ω) = ${r.atoms[0].N.toFixed(6)} e (q = +${(1 - r.atoms[0].N).toFixed(6)}), separated by the midplane z = 1 bohr.`;
+
+  const lblB = mol === "H2+" ? "H (right)" : "D (right)";
+  const aL = r.atoms[0], aR = r.atoms[1];
+  document.getElementById("tbl-atoms").innerHTML =
+    `<thead><tr><th>zero-flux atom</th><th>N(Ω)</th><th>G[A](Ω)</th><th>K[A](Ω)</th><th>G[A] − K[A]</th><th>L(Ω)</th></tr></thead><tbody>` +
+    `<tr><td><b>H (left)</b></td><td>${aL.N.toFixed(6)}</td><td>${fx(aL.G_cov, 6)}</td><td>${fx(aL.K_cov, 6)}</td><td>${sci(aL.G_minus_K)}</td><td>${sci(aL.L_lap)}</td></tr>` +
+    `<tr><td><b>${lblB}</b></td><td>${aR.N.toFixed(6)}</td><td>${fx(aR.G_cov, 6)}</td><td>${fx(aR.K_cov, 6)}</td><td>${sci(aR.G_minus_K)}</td><td>${sci(aR.L_lap)}</td></tr>` +
+    `</tbody>`;
+
+  // Magnetic moment & Bader-Keith surface current split referenced to molecule's centre of mass z_cm
+  const c_au = D.units_convention.c_au;
+  if (reg === "axial_B") {
+    document.getElementById("tbl-mag").innerHTML =
+      `<thead><tr><th>magnetic / IAS observable</th><th>H (left)</th><th>${lblB}</th><th>ion sum</th></tr></thead><tbody>` +
+      `<tr><td>c·m<sub>z</sub><sup>orb</sup>(Ω)</td><td>${sfx(c_au * r.m_orb_z_per_atom[0], 6)}</td><td>${sfx(c_au * r.m_orb_z_per_atom[1], 6)}</td><td>${sfx(c_au * r.m_orb_z_total, 6)}</td></tr>` +
+      `<tr><td>j<sub>φ</sub>(s=0.85) vs (B<sub>∥</sub>s/2c)ρ</td><td>${fx(r.j_phi_check.j_phi, 6)}</td><td>${fx(r.j_phi_check.formula_Bs_2c_rho, 6)}</td><td>Δ ${sci(r.j_phi_check.abs_diff)}</td></tr>` +
+      `</tbody>`;
+  } else {
+    const mSurfL = (0.0 - zcm) / (2 * c_au) * r.ias.int_y_j_dot_n;
+    const mSurfR = (2.0 - zcm) / (2 * c_au) * (-r.ias.int_y_j_dot_n);
+    const mBasL = aL.m_orb_basin[0], mBasR = aR.m_orb_basin[0];
+    document.getElementById("tbl-mag").innerHTML =
+      `<thead><tr><th>transverse moment (×c, about z<sub>cm</sub>)</th><th>H (left)</th><th>${lblB}</th><th>ion sum</th></tr></thead><tbody>` +
+      `<tr><td>c·m<sub>x</sub><sup>basin</sup>(Ω)</td><td>${sfx(c_au * mBasL, 6)}</td><td>${sfx(c_au * mBasR, 6)}</td><td>${sfx(c_au * (mBasL + mBasR), 6)}</td></tr>` +
+      `<tr><td>c·m<sub>x</sub><sup>surface</sup>(Ω) [Bader–Keith]</td><td>${sfx(c_au * mSurfL, 6)}</td><td>${sfx(c_au * mSurfR, 6)}</td><td>${sfx(c_au * (mSurfL + mSurfR), 6)}</td></tr>` +
+      `<tr><td><b>c·m<sub>x</sub><sup>total</sup>(Ω)</b></td><td>${sfx(c_au * (mBasL + mSurfL), 6)}</td><td>${sfx(c_au * (mBasR + mSurfR), 6)}</td><td><b>${sfx(c_au * (mBasL + mBasR + mSurfL + mSurfR), 6)}</b></td></tr>` +
+      `</tbody>`;
+  }
+
+  const muPerm = D.geometry.permanent_dipole_z[mol];
+  const sysRows = reg === "ab_flux"
+    ? [
+        ["Ground energy E₀(Φ), excited E₁(Φ) (hartree)", `${fx(r.E0_total, 7)}, ${fx(r.E1_total, 7)}`],
+        ["Midpoint ρ(0,0,R/2), off-axis BCP y_b (bohr)", `${fx(r.midpoint_rho, 6)}, ±${r.y_b.toFixed(4)}`],
+        [r.state_averaged ? "IAS ∮j·n dS (net) vs ∮|j·n| dS (50:50 SA / branch)" : "IAS ∮j·n dS (net) vs ∮|j·n| dS (vortex)",
+         r.state_averaged ? `${sci(r.ias.int_j_dot_n)} vs ${fx(r.ias.int_abs_j_dot_n, 6)} / ${fx(r.single_branch_abs_ias_vortex_circulation, 6)}`
+                          : `${sci(r.ias.int_j_dot_n)} vs ${fx(r.ias.int_abs_j_dot_n, 6)}`],
+        [`Permanent electric dipole μ_z about z_cm (${mol})`, `${sfx(muPerm, 6)} au`],
+      ]
+    : [
+        ["London GIAO E_orb, E_Pauli (m_s = −½) (hartree)", `${fx(r.E_orb_total, 7)}, ${fx(r.E_pauli_total, 7)}`],
+        reg === "transverse_B"
+          ? ["Non-London E_orb at R₀ = (3.7,−2.1,5.4) (gauge error)", `${fx(r.E_non_london_shifted_origin, 7)} (${sfx(r.non_london_gauge_error_ha, 5)})`]
+          : ["1π_u Zeeman-split excited branches E₁, E₂", `${fx(r.E_excited_1, 6)}, ${fx(r.E_excited_2, 6)}`],
+        ["BCP ρ_b, ∇²ρ_b, ellipticity ε", `${r.bcp.rho.toFixed(6)}, ${sfx(r.bcp.laplacian, 5)}, ${r.bcp.ellipticity.toFixed(5)}`],
+        [`Permanent electric dipole μ_z about z_cm (${mol})`, `${sfx(muPerm, 6)} au`],
+      ];
+  document.getElementById("tbl-sys").innerHTML =
+    `<thead><tr><th>system property</th><th>value</th></tr></thead><tbody>` +
+    sysRows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("") + `</tbody>`;
+  document.getElementById("tbl-note").innerHTML =
+    `Population closure (N_L + N_R − 1) = ${sci(r.closure_N)}. Toggle H₂⁺ / HD⁺ above to see how z_cm redistributes Bader–Keith's surface current moment without changing the ion sum; note that the finite-field surface row uses ∮<sub>S<sub>AB</sub></sub> y(<b>j</b>·<b>n</b><sub>A</sub>)dS whereas first-order CSGT integrates (Z<sub>A</sub> − z<sub>cm</sub>)/(2c) ∫<sub>Ω<sub>A</sub></sub> j<sub>y</sub><sup>(1)</sup>d³r, differing in a finite basis by Gate 2's continuity integral ∫<sub>Ω<sub>A</sub></sub> y(∇·<b>j</b>)d³r.`;
+}
+
+function drawMinis() {
+  const host = document.getElementById("minis"); host.innerHTML = "";
+  const rows = rowsOf(reg), cur = curRow();
+  if (reg === "axial_B" || reg === "transverse_B") {
+    const o = { xlabel: "reduced field γ = B / c (B₀)", marker: cur.gamma };
+    const eSeries = [
+      { name: "E_orb (GIAO)", colour: "var(--fg)", points: rows.map(r => [r.gamma, r.E_orb_total]) },
+      { name: "E_Pauli (m_s=−½)", colour: "var(--cm)", dash: "4 3", points: rows.map(r => [r.gamma, r.E_pauli_total]) }
+    ];
+    if (reg === "transverse_B") eSeries.push({ name: "non-London (R₀′)", colour: "var(--charge)", dash: "2 2", points: rows.map(r => [r.gamma, r.E_non_london_shifted_origin]) });
+    host.append(
+      V.mini("total energy vs γ = B/c", "hartree", eSeries, o),
+      V.mini("bond-point density ρ_b(γ)", "au", [
+        { name: "ρ_b", colour: "var(--rho)", points: rows.map(r => [r.gamma, r.bcp.rho]) }], o),
+      V.mini("bond ellipticity ε(γ)", "", [
+        { name: "ε", colour: "var(--target)", points: rows.map(r => [r.gamma, r.bcp.ellipticity]) }], o),
+      V.mini("IAS vortex circulation vs net flux", "au", [
+        { name: "∮|j·n|dS", colour: "var(--diff)", points: rows.map(r => [r.gamma, r.ias.int_abs_j_dot_n]) },
+        { name: "∮j·n dS", colour: "var(--muted)", dash: "3 3", points: rows.map(r => [r.gamma, r.ias.int_j_dot_n]) }], o)
+    );
+  } else {
+    const o = { xlabel: "Aharonov–Bohm flux α = Φ / Φ₀", marker: cur.alpha, refs: [{ x: 0.5, label: "½Φ₀" }] };
+    host.append(
+      V.mini("Byers–Yang branches E₀(α), E₁(α)", "hartree", [
+        { name: "E₀", colour: "var(--fg)", points: rows.map(r => [r.alpha, r.E0_total]) },
+        { name: "E₁", colour: "var(--cm)", dash: "4 3", points: rows.map(r => [r.alpha, r.E1_total]) }], o),
+      V.mini("midpoint vs off-axis BCP ρ", "au", [
+        { name: "ρ(0,0,R/2)", colour: "var(--muted)", dash: "3 3", points: rows.map(r => [r.alpha, r.midpoint_rho]) },
+        { name: "ρ_b(0,±y_b,R/2)", colour: "var(--charge)", points: rows.map(r => [r.alpha, r.bcps[0].rho]) }], o),
+      V.mini("off-axis BCP displacement y_b(α)", "bohr", [
+        { name: "|y_b|", colour: "var(--target)", points: rows.map(r => [r.alpha, r.y_b]) }], o),
+      V.mini("IAS persistent vortex circulation", "au", [
+        { name: "∮|j·n|dS (SA)", colour: "var(--diff)", points: rows.map(r => [r.alpha, r.ias.int_abs_j_dot_n]) },
+        { name: "branch", colour: "var(--atom)", dash: "4 3", points: rows.map(r => [r.alpha, r.single_branch_abs_ias_vortex_circulation]) },
+        { name: "∮j·n dS", colour: "var(--muted)", dash: "2 3", points: rows.map(r => [r.alpha, r.ias.int_j_dot_n]) }], o)
+    );
+  }
+}
+
+function drawStatic() {
+  const g0 = G.gates["0_one_centre_and_jet"], g1 = G.gates["1_giao_and_identity_I1"], g2 = G.gates["2_current_conservation_and_vortices"], g3 = G.gates["3_byers_yang_and_bcp_pinch"], g4 = G.gates["4_switchoff_null_controls"];
+  const checkRows = [
+    ["Gate 0A · C17 19-jet analytic ∇ρ, ∇∇ρ, ∇·j vs central FD & pointwise (I1)", `${sci(g0.jet_checks.max_abs_hess_vs_fd)}, ${sci(g0.jet_checks.max_abs_pointwise_I1_residual)}`, g0.passed ? "PASS" : "FAIL"],
+    [`Gate 0B · 1s H atom (${g0.h_atom_1s.basis}): rotational isotropy |E(B_z) − E(B_x)| & c²χ vs PySCF libcint`, `${sci(g0.h_atom_1s.gamma_0p10_isotropy_abs_dE)}, ${sci(g0.h_atom_1s.abs_diff_c17_vs_pyscf_c2_chi)}`, g0.passed ? "PASS" : "FAIL"],
+    ["Gate 1A · GIAO invariance R₀=(0,0,0) vs (3.7,−2.1,5.4): |ΔE|, |Δρ|, |Δj|, |ΔN_A|", `${sci(g1.giao_abs_dE)}, ${sci(g1.giao_max_abs_drho)}, ${sci(g1.giao_max_abs_dj)}, ${sci(g1.giao_abs_dN_A)}`, g1.passed ? "PASS" : "FAIL"],
+    ["Gate 1B · CSGT c²χ_⊥ origin shift & non-zero-flux cut (z<0.70) |(G[A]−K[A]) − ¼∮∇ρ·n dS|", `${sci(Math.abs(g1.c2_chi_perp_csgt_R0 - g1.c2_chi_perp_csgt_shifted))}, ${sci(g1.identity_I1_nonzero_flux_cut_z0p70.abs_residual_R0)}`, g1.passed ? "PASS" : "FAIL"],
+    ["Gate 2 · Zero net IAS flux |∮j·n dS| & 3-term Green's closure (B_⊥, AB)", `${sci(Math.abs(g2.transverse_B_gamma_0p25.net_ias_current_flux))}, ${sci(g2.transverse_B_gamma_0p25.bader_keith_greens_closure_abs_err)}, ${sci(g2.ab_flux_alpha_0p25.bader_keith_greens_closure_abs_err)}`, g2.passed ? "PASS" : "FAIL"],
+    ["Gate 3 · Byers–Yang Φ₀-periodicity (0 vs 1), cylindrical AB (I1) max |G−K|, & Φ=½Φ₀ 2×(3,−1)", `${sci(g3.h2p_3d_abs_dE_0_vs_1)}, ${sci(g3.h2p_3d_max_abs_basin_I1_err)}, 2×(3,−1)`, g3.passed ? "PASS" : "FAIL"],
+    ["Gate 4 · Switch-off null controls (even E & ρ, odd j, quadratic halving ratios B & ring Φ)", `${g4.quadratic_halving_ratio_B.toFixed(4)}, ${g4.quadratic_halving_ratio_Phi_excluded_ring.toFixed(4)}`, g4.passed ? "PASS" : "FAIL"],
+  ];
+  document.getElementById("checks").innerHTML =
+    `<thead><tr><th>gate / verification</th><th>measured residual</th><th>status</th></tr></thead><tbody>` +
+    checkRows.map(([a, b, s]) => `<tr><td>${a}</td><td class="num">${b}</td><td>${s}</td></tr>`).join("") + `</tbody>`;
+
+  document.getElementById("prior").innerHTML =
+    `<div><b>QTAIM in electromagnetic fields and CSGT.</b> Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; <i>Atoms in Molecules</i>, 1990, §8.5, eqs. 8.214–8.248 [read]) proved that minimal coupling leaves −¼∇²ρ and ∇ρ·<b>n</b> = 0 unchanged (Identity I1). Keith &amp; Bader introduced IGAIM (<i>Chem. Phys. Lett.</i> 194, 1, 1992 [abstract]) and CSGT (<i>Chem. Phys. Lett.</i> 210, 223, 1993 [abstract]), mapped induced current topologies (<i>J. Chem. Phys.</i> 99, 3669, 1993 [record]), and partitioned atomic magnetic susceptibilities into basin circulation plus interatomic-surface position-weighted current flux (Bader &amp; Keith, <i>J. Chem. Phys.</i> 99, 3683, 1993 [abstract]; Keith in Matta &amp; Boyd 2007, ch. 3 [read]).</div>` +
+    `<div><b>Current-density topology and finite-field London orbitals.</b> Stagnation graphs and molecular continuity checks were developed by Gomes (1983 [abstract]), Lazzeretti (<i>Prog. Nucl. Magn. Reson. Spectrosc.</i> 36, 1, 2000 [record]; <i>J. Chem. Phys.</i> 151, 114108, 2019 [abstract]), and Pelloni et al. (2006 [abstract]). Finite-field London Gaussian integrals and strong-field bonding follow Tellgren, Soncini &amp; Helgaker (<i>J. Chem. Phys.</i> 129, 154114, 2008 [record]), Lange, Tellgren, Hoffmann &amp; Helgaker (<i>Science</i> 337, 327, 2012 [abstract]), and Irons, Garner &amp; Teale (2021 [abstract]).</div>` +
+    `<div><b>Aharonov–Bohm holonomy and Bohmian mechanics.</b> Potential-driven interference with <b>B</b> = <b>0</b> and Φ₀-periodicity follow Aharonov &amp; Bohm (<i>Phys. Rev.</i> 115, 485, 1959 [record]), Byers &amp; Yang (<i>Phys. Rev. Lett.</i> 7, 46, 1961 [record]), and Philippidis, Bohm &amp; Kaye (<i>Il Nuovo Cimento B</i> 71, 75, 1982 [record]).</div>`;
+
+  const L = [
+    ["../toy-ab-ring/", "The Aharonov–Bohm Flux Ring & Two-Slit Toy", "exact 1D/2D companion ring showing free parabolas, canonical phase recovery, and half-flux node birth"],
+    ["../h2p-field/", "H₂⁺ and HD⁺ in an Electric Field", "the static Stark counterpart φ = −F(z − z_cm) with moving zero-flux surfaces"],
+    ["../h2p-tunnelling/", "Tunnelling Between Atoms", "time-dependent midplane current j_z(t) across S_AB during σ_g / σ_u charge oscillation"],
+    ["../h2p-sta/", "The Dirac Electron in Spacetime Algebra", "relativistic Gordon azimuthal currents in Spacetime Algebra"],
+  ];
+  document.getElementById("links").innerHTML = L.map(([u, t, w]) => `<div><a href="${u}">${t}</a>: ${w}.</div>`).join("");
+  document.getElementById("caveats").innerHTML = S.caveats.map(c => `<li>${c}</li>`).join("");
+  document.getElementById("footer").innerHTML =
+    `<div>Scene: <code>scene-ab.json</code> from <code>${S.provenance.computation}</code> (data rfwb <code>${S.provenance.rfwb}</code>, scene <code>${S.provenance.scene_rfwb}</code>). Passing <code>scene.agree</code> with 0.0 bohr difference.</div>`;
+}
+
+function syncSlider() {
+  const sl = document.getElementById("d-slider"), rows = rowsOf(reg);
+  sl.max = String(rows.length - 1);
+  if (idx >= rows.length) idx = rows.length - 1;
+  sl.value = String(idx);
+  document.getElementById("d-label").textContent = reg === "ab_flux" ? "Flux α = Φ/Φ₀" : "Field γ = B/c";
+}
+
+function render() {
+  const r = curRow();
+  document.getElementById("d-out").value = reg === "ab_flux" ? `${r.alpha.toFixed(2)} Φ₀` : `${r.gamma.toFixed(2)} B₀ (${fx(r.B_au, 1)} au)`;
+  document.getElementById("hd-callout").hidden = mol !== "HD+";
+  drawResult(); drawTheory(); drawMaps(); drawGraphAndTables(); drawMinis();
+}
+
+fetch("scene-ab.json?v=8a8d9db9").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(sc => {
+  S = sc; D = sc.data; G = sc.gates;
+  const sl = document.getElementById("d-slider");
+  syncSlider();
+  sl.addEventListener("input", () => { idx = +sl.value; render(); });
+  for (const btn of document.querySelectorAll("#reg-seg button")) {
+    btn.addEventListener("click", () => {
+      const prevReg = reg;
+      reg = btn.dataset.reg;
+      for (const b of document.querySelectorAll("#reg-seg button")) b.setAttribute("aria-pressed", String(b === btn));
+      if (reg === "ab_flux" && prevReg !== "ab_flux") idx = 10;       // default to alpha = 0.50!
+      else if (reg !== "ab_flux" && prevReg === "ab_flux") idx = 5;   // default to gamma = 0.25!
+      syncSlider(); render();
+    });
+  }
+  for (const btn of document.querySelectorAll("#mol-seg button")) {
+    btn.addEventListener("click", () => {
+      mol = btn.dataset.mol;
+      for (const b of document.querySelectorAll("#mol-seg button")) b.setAttribute("aria-pressed", String(b === btn));
+      render();
+    });
+  }
+  try { space = window.THREE ? new V.Space(document.getElementById("space3d"), S, "space", { cameraZ: 12.0, euler: [0.38, -0.52, 0.0] }) : null; } catch (_) { space = null; }
+  drawStatic(); render();
+}).catch(e => { document.getElementById("result").innerHTML = `<p>The scene could not be loaded (${e.message}).</p>`; });
+</script>
+
+
+</body></html>

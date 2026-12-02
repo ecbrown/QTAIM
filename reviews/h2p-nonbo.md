@@ -24,3 +24,5 @@
   - All 40 virial-evaluated gate states satisfy $|\text{virial defect}| \le 3.94 \times 10^{-9} < 10^{-8}$.
 - **Findings Resolution (`docs/status/reviews/nonbo-findings.md`):**
   - Verified all Part-A blocking findings (`A1` `res_fh` virial inclusion & $M = 50000$ $N = 68$ convergence, `A2` Tsogbayar 2009 sole-author citation, `Mu2+..MuT+` internal convergence ladder labelling, and `[read]`/`[abstract]`/`[record]` tags, and `A3` basin closure bounds, 3-curve fixed-midplane vs full Bader $\mathrm{HD}^+$ plot, and $\Gamma$ recoil-filament panel-quadrature `L(\Omega_A)` explanation) plus Part-B items (`B2`, `B4`) are resolved on `4571c1c`, with zero `undefined`/`NaN` in Node DOM checks.
+
+- **Post-Remediation Audit (`rfwb 698e6b2`):** Moved `\tfrac{i}{2}(\Psi^*\dot\Psi - \Psi\dot\Psi^*)` outside `\sum_{a=1}^{3}` in `h2p-nonbo.html` (`L335`, matching `spec/chemical-lagrangian.md` §2.4) and updated `#links` to relative site slugs (`../lchem/`, `../h2p-vibration/`, `../h2p-bo/`, `../h2p-field/`).

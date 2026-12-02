@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "0ef393c-dirty",
- "qtaim": "364fbd6-dirty",
+ "rfwb": "698e6b2",
+ "qtaim": "a0bf9c0-dirty",
  "preview": false,
  "sections": [
   "introduction",
@@ -67,8 +67,8 @@
    "files": {
     "scene-h2p-bo.json": {
      "from": "build/papers/h2p-bo-eto-2026-12-01/scene-h2p-bo.json",
-     "sha256": "3f5f588750bbb7d73d5cd5b6c016c34281489c0bf7bedd6c5b4b9029fa4e9949",
-     "bytes": 4578905,
+     "sha256": "b995717c3f0d1081ffa30e016be6c22e4e751edd9b5d0c786c786b93ce81abe6",
+     "bytes": 4578875,
      "agreement": "passed (agreement-h2p-bo.json)",
      "hosted": "beside the page"
     }
@@ -88,8 +88,8 @@
    "files": {
     "scene-hehp-bo.json": {
      "from": "build/papers/hehp-bo-eto-2026-12-01/scene-hehp-bo.json",
-     "sha256": "92a7046e0ff8267dfc0dc1da2700a3e560e46ed731415fc1dcf39c19f063e551",
-     "bytes": 3061696,
+     "sha256": "e64b8d24a18ed4a0a2e17660f9a3f3e935e2024fb97a0ed891b3aef684a6ed6c",
+     "bytes": 3061666,
      "agreement": "passed (agreement-hehp-bo.json)",
      "hosted": "beside the page"
     }
@@ -97,6 +97,27 @@
    "review": {
     "status": "passed",
     "record": "reviews/hehp-bo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h3p-bo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₃⁺ within Born–Oppenheimer, in Explicitly Correlated Gaussians",
+   "source": "tools/research/web/h3p-ecg.html",
+   "files": {
+    "scene-h3p.json": {
+     "from": "build/papers/h3p-ecg-2026-12-01/scene-h3p.json",
+     "sha256": "a849b18b838b8ecb5b9c59a1d432ed6b0da4d05b9a01225a5e2a89c100300859",
+     "bytes": 1828836,
+     "agreement": "passed (agreement-h3p.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h3p-bo.md"
    },
    "problems": []
   },
@@ -318,6 +339,405 @@
    "review": {
     "status": "passed",
     "record": "reviews/essay-outside-lchem.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-r",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ across R: Exponential-Type vs Gaussian Orbitals",
+   "source": "tools/research/web/h2p-rscan.html",
+   "files": {
+    "scene-r-sto.json": {
+     "from": "build/papers/rscan-h2p-sto-2026-11-30/scene-r.json",
+     "sha256": "67b9cf6632e9bf50914325fc7344a1373a6943f930e06126a0e8b7ef96b8488a",
+     "bytes": 10368506,
+     "agreement": "passed (agreement-r.json)",
+     "hosted": "beside the page"
+    },
+    "scene-r-gauss.json": {
+     "from": "build/papers/rscan-h2p-2026-11-30/scene-r.json",
+     "sha256": "f06b3d9688c5d77e1aeb83aed7de2f4fdd760a61796c4f714e6939a3e123b388",
+     "bytes": 7226248,
+     "agreement": "passed (agreement-r.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-r.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-field",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ and HD⁺ in a field",
+   "source": "tools/research/web/h2p-field.html",
+   "files": {
+    "scene-sto.json": {
+     "from": "build/papers/field-h2p-sto-2026-11-30/scene.json",
+     "sha256": "9a4d0c630d6f3ac129c110803988cc4662b3a6a48760a388978188491af35d1c",
+     "bytes": 5427985,
+     "agreement": "passed (agreement.json)",
+     "hosted": "beside the page"
+    },
+    "scene.json": {
+     "from": "build/papers/field-h2p-2026-11-30/scene.json",
+     "sha256": "3114d97113623729b0666268581a9044c6e460a330c0aa6e35ca471ecc5b78a8",
+     "bytes": 5410533,
+     "agreement": "passed (agreement.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-field.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-omega",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ and HD⁺ at frequency ω",
+   "source": "tools/research/web/h2p-omega.html",
+   "files": {
+    "scene-omega-sto.json": {
+     "from": "build/papers/omega-h2p-sto-2026-11-30/scene-omega.json",
+     "sha256": "7a8c354f6b677cab9ab6529f9ed8718c398d8375738a60496ec90f572902c544",
+     "bytes": 90806,
+     "agreement": "passed (agreement-omega.json)",
+     "hosted": "beside the page"
+    },
+    "scene-omega-gauss.json": {
+     "from": "build/papers/omega-h2p-2026-11-30/scene-omega.json",
+     "sha256": "8f8f5502f00c95b27ed9751d27a07d241ae16bce879e81ec7818ecc71005e69f",
+     "bytes": 88052,
+     "agreement": "passed (agreement-omega.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-omega.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-ab",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ and HD⁺ in a magnetic field and an Aharonov–Bohm flux",
+   "source": "tools/research/web/h2p-ab.html",
+   "files": {
+    "scene-ab.json": {
+     "from": "build/papers/ab-h2p-2026-12-01/scene-ab.json",
+     "sha256": "8a8d9db91cfa5b44ee468cdc5bdaba69712329f4a512065d172f85bb6eed9539",
+     "bytes": 6607477,
+     "agreement": "passed (agreement-ab.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-ab.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-transition",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The excitation, atom by atom",
+   "source": "tools/research/web/h2p-transition.html",
+   "files": {
+    "scene-transition.json": {
+     "from": "build/papers/transition-h2p-sto-2026-11-30/scene-transition.json",
+     "sha256": "1e6c3b875d7e7523302fe29def4a8888a913b0bca7036783ffc45b5babab308e",
+     "bytes": 1805222,
+     "agreement": "passed (agreement-transition.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-transition.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-tunnelling",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "Tunnelling between atoms",
+   "source": "tools/research/web/h2p-tunnel.html",
+   "files": {
+    "scene-tunnel.json": {
+     "from": "build/papers/tunnel-h2p-sto-2026-11-30/scene-tunnel.json",
+     "sha256": "be3f028112c8eabeda57fe69425ea0b1ab2789a7d39dc97183903523a9429789",
+     "bytes": 4694985,
+     "agreement": "passed (agreement-tunnel.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-tunnelling.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-vibration",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺, HD⁺ and D₂⁺ vibrating",
+   "source": "tools/research/web/h2p-vib.html",
+   "files": {
+    "scene-vib.json": {
+     "from": "build/papers/vib-h2p-sto-2026-11-30/scene-vib.json",
+     "sha256": "da70f63501b3dcdd6f1bdb26a6f30800810b49de8805625d65d4e0bdf88ca78f",
+     "bytes": 146269,
+     "agreement": "passed (agreement-vib.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-vibration.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-nonbo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "Quantum nuclei, without Born–Oppenheimer",
+   "source": "tools/research/web/h2p-nonbo.html",
+   "files": {
+    "scene-nonbo.json": {
+     "from": "build/papers/nonbo-h2p-2026-12-01/scene-nonbo.json",
+     "sha256": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31",
+     "bytes": 3418900,
+     "agreement": "passed (agreement-nonbo.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-nonbo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-driven",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "Driving the excitation in time, and flux through a moving surface",
+   "source": "tools/research/web/h2p-driven.html",
+   "files": {
+    "scene-driven.json": {
+     "from": "build/papers/driven-h2p-sto-2026-12-01/scene-driven.json",
+     "sha256": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c",
+     "bytes": 6074397,
+     "agreement": "passed (agreement-driven.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-driven.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-laser",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "A laser that chooses the atom",
+   "source": "tools/research/web/h2p-localize.html",
+   "files": {
+    "scene-localize.json": {
+     "from": "build/papers/localize-h2p-sto-2026-11-30/scene-localize.json",
+     "sha256": "e47778748e964db654fcffffcc447760afac39bbcf1f0e245cd01ffd2b22d485",
+     "bytes": 740718,
+     "agreement": "passed (agreement-localize.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-laser.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-sta",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The Dirac electron in spacetime algebra",
+   "source": "tools/research/web/h2p-sta.html",
+   "files": {
+    "scene-sta.json": {
+     "from": "build/papers/sta-h2p-2026-11-30/scene-sta.json",
+     "sha256": "8743ffd9f052c64c274a7dadee1f9b6638c5321bcf158ee21c5ee28dc7b9f729",
+     "bytes": 11095814,
+     "agreement": "passed (agreement-sta.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-sta.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h4-explode",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "Real H₄³⁺ exploding",
+   "source": "tools/research/web/h4-explode.html",
+   "files": {
+    "scene-tetra.json": {
+     "from": "build/papers/h4-3plus-2026-11-30/scene-tetra.json",
+     "sha256": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20",
+     "bytes": 2897826,
+     "agreement": "passed (agreement-tetra.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h4-explode.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-barrier-box",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The barrier box",
+   "source": "tools/research/web/toy-barrier-box.html",
+   "files": {
+    "scene-barrier-box.json": {
+     "from": "build/papers/toys-2026-11-30/scene-barrier-box.json",
+     "sha256": "8b14583c47741097bd5f486ece310b14095bd258388807e7e64b42c052abda49",
+     "bytes": 277930,
+     "agreement": "passed (agreement-barrier-box.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-barrier-box.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-harmonic",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "Harmonic and double well",
+   "source": "tools/research/web/toy-harmonic.html",
+   "files": {
+    "scene-harmonic.json": {
+     "from": "build/papers/toys-2026-11-30/scene-harmonic.json",
+     "sha256": "1318c979fe57cf2af46cdf9aaecddcd8b37a79317275adbfed2e072bfceda715",
+     "bytes": 26630,
+     "agreement": "passed (agreement-harmonic.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-harmonic.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-double-delta",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The double delta",
+   "source": "tools/research/web/toy-double-delta.html",
+   "files": {
+    "scene-double-delta.json": {
+     "from": "build/papers/toys-2026-11-30/scene-double-delta.json",
+     "sha256": "fb15c335a5dbaa09c5a20fdf0d71423aef956121d4e9c8c50296b5f24b8dbcde",
+     "bytes": 32390,
+     "agreement": "passed (agreement-double-delta.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-double-delta.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-morse",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The Morse oscillator",
+   "source": "tools/research/web/toy-morse.html",
+   "files": {
+    "scene-morse.json": {
+     "from": "build/papers/toys-2026-11-30/scene-morse.json",
+     "sha256": "c580ca5864dccea472311c26458661ca1d4eb88e10218e51d81fb4d671482366",
+     "bytes": 94804,
+     "agreement": "passed (agreement-morse.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-morse.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-free-electron",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The free electron",
+   "source": "tools/research/web/toy-free-electron.html",
+   "files": {
+    "scene-free-electron.json": {
+     "from": "build/papers/toys-2026-11-30/scene-free-electron.json",
+     "sha256": "a201af9528040cb0df6da7f1e95235a296cadcdcca10385bd56a26e6c45a0250",
+     "bytes": 65663,
+     "agreement": "passed (agreement-free-electron.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-free-electron.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "toy-ab-ring",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The Aharonov–Bohm flux ring & two-slit toy",
+   "source": "tools/research/web/toy-ab-ring.html",
+   "files": {
+    "scene-ab-ring.json": {
+     "from": "build/papers/ab-h2p-2026-12-01/scene-ab-ring.json",
+     "sha256": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049",
+     "bytes": 3620765,
+     "agreement": "passed (agreement-ab-ring.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-ab-ring.md"
    },
    "problems": []
   }

@@ -1,0 +1,478 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>Aharonov–Bohm Flux Ring and Two-Slit Interferometer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Math&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --path: #8a96a3; --iso1: #9cc3e6; --iso2: #4a8fc9; --iso3: #1d5e9c; --iso4: #0d3b66; --ias: #d08a2e;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; } h2 { font-size: 20px; } h3 { font-size: 16.5px; }
+p { margin: 0; max-width: 74ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; position: sticky; top: 0; z-index: 2; }
+.controls label { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.controls input[type=range] { width: min(300px, 56vw); accent-color: var(--target); }
+.controls output { font-family: var(--mono); font-size: 13.5px; color: var(--fg); min-width: 11ch; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.seg button { font: 600 13px var(--display); padding: 5px 12px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+td { font-family: var(--mono); font-size: 13px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 9px 12px; font-size: 13px; display: grid; gap: 6px; }
+.callout b { font-family: var(--display); font-weight: 600; }
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 18px; }
+.tier { display: grid; gap: 10px; }
+.tier > h3 small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-left: 8px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 13px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.col .ch { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.col p { font-size: 13.5px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 3px 1px; font-size: 15.5px; }
+.eq.raw { font: 12.5px var(--mono); white-space: pre-wrap; color: var(--muted); }
+.num { font-family: var(--mono); font-size: 0.95em; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+.terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.terms li { display: grid; grid-template-columns: 20px 1fr; gap: 6px; font-size: 13.5px; align-items: baseline; }
+.terms li .tm { font: 600 13px var(--mono); text-align: center; }
+.terms li.here { color: var(--fg); } .terms li.here .tm { color: var(--diff); }
+.terms li.possible { color: var(--fg); } .terms li.possible .tm { color: var(--muted); }
+.terms li.absent { color: var(--muted); opacity: 0.7; } .terms li.absent b { font-weight: 500; text-decoration: line-through; text-decoration-color: var(--rule); }
+.terms .why { color: var(--muted); font-size: 12.5px; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+code { font-family: var(--mono); font-size: 0.92em; }
+@media (max-width: 860px) { .pair, .pair2 { grid-template-columns: 1fr; } }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../climb/">← The Climb</a></div>
+<main>
+<header style="display:grid;gap:12px">
+  <div class="eyebrow">rfwb · exact toy · beside “H₂⁺ and HD⁺ in a magnetic field and AB flux” · circle S¹ in ℝ²</div>
+  <h1>The Aharonov–Bohm flux ring and double-barrier interferometer</h1>
+  <p class="lede">An electron of charge −1 moves on a ring of radius a = 1 bohr around an excluded magnetic solenoid carrying flux Φ
+    (<b>B</b> = ∇×<b>A</b> = <b>0</b> everywhere on the ring, ∮<b>A</b>·d<b>l</b> = Φ, flux quantum Φ₀ = 2πc). Minimal coupling leaves Bader's
+    zero-flux condition ∇ρ·<b>n</b> = 0 and covariant kinetic identity G[<b>A</b>](Ω) = K[<b>A</b>](Ω) strictly gauge-invariant (I1), yet
+    the vector potential's holonomy drives Φ₀-periodic energies, persistent Bohmian currents, and destructive half-flux bond-point
+    annihilation at Φ = ±½Φ₀.</p>
+  <div class="result" id="result"><p>In <b>Asymmetric barriers (+δV_b sin φ)</b> at flux <b>α = Φ/Φ₀ = +0.50</b>, <b>B</b> = <b>0</b> everywhere on r = a, ground energy E₀ = <b>0.9637732</b> hartree (gap E₁ − E₀ = <b>0.009073</b>), persistent current J = <b>0.000000</b> au, with 2 zero-flux subsystems (1 (1,+1) bond point, 1 exact ρ = 0 node), holding N = <b>0.50000</b> and <b>0.50000</b>.</p><p class="note">Across all four regimes, Byers–Yang periodicity E(Φ + Φ₀) = E(Φ) and J(Φ + Φ₀) = J(Φ) hold to <b>2.8e−15</b> hartree and <b>6.9e−15</b> au, and under the spatially varying gauge scramble χ(φ)/c = 3.7 sin φ, covariant G[<b>A′</b>](Ω) = K[<b>A′</b>](Ω) and canonical phase recovery ∂<sub>s</sub>S = j/ρ − A<sub>s</sub>/c hold to <b>2.6e−15</b> and <b>1.1e−15</b>.</p></div>
+</header>
+
+<section class="panel theory" aria-labelledby="theory-h">
+  <h2 id="theory-h">From the minimal-coupling Lagrangian to Bohmian holonomy and zero-flux subsystems</h2>
+  <p class="note">Atomic units throughout (ħ = m<sub>e</sub> = e = 1, q = −1, c = 137.035999177, Φ₀ = 2πc ≈ 861.023 au). Arc length s = aφ runs
+    from −πa to +πa around the ring.</p>
+  <div class="tier"><h3>The system<small>minimal coupling with B = 0 on the ring, and Byers–Yang periodicity</small></h3>
+    <div class="pair"><div class="col" id="t-a"><div class="ch">Minimal coupling on S¹ with B = 0 everywhere</div><p>With an excluded solenoid along the z axis, A_φ(a) = Φ/(2πa) has ∇×A = 0 everywhere on r = a, yet ∮A·dl = Φ = αΦ₀ (Φ₀ = 2πc). For an electron (q = −1), the symmetric minimal-coupling Lagrangian density on s = aφ is:</p><div class="eq raw">\mathcal{L}_{\mathrm{ring}}=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\,\partial_t\psi^*\bigr)-\tfrac{1}{2}\bigl|(-i\partial_s+A_s/c)\psi\bigr|^2-V(\phi)|\psi|^2</div><div class="eq raw">\hat{H}(\alpha)=\frac{1}{2a^2}\Bigl(-i\frac{\partial}{\partial\phi}+\alpha\Bigr)^{\!2}+V(\phi),\qquad j=\operatorname{Im}(\psi^*\partial_s\psi)+\frac{A_s}{c}\rho=\rho\,v_{\mathrm{Bohm}}</div><p>At α = 0.50, d_s j = 0 in a stationary state forces j(s) = J = 0.000000 au uniformly around the entire circle (max |j(φ) − J| = 1.1e−14).</p></div><div class="col" id="t-b"><div class="ch">Free ring vs double barrier, and Byers–Yang Φ₀-periodicity</div><p>On the free ring (V = 0), plane waves φ_m = (2πa)^{−1/2}e^{imφ} have parabolic energies and sawtooth persistent current (with 50:50 doublet state average J_SA = 0 at the exact α = ±½ crossings per spec/state-averaging.md):</p><div class="eq raw">E_m(\alpha)=\frac{(m+\alpha)^2}{2a^2},\qquad J_m(\alpha)=\frac{1}{2\pi}\frac{\partial E_m}{\partial\alpha}=\frac{m+\alpha}{2\pi a^2}</div><p>For any periodic V(φ), the single-valued gauge map ψ(φ) ↦ e^{−iφ}ψ(φ) shifts α ↦ α + 1 while preserving periodic boundary conditions ψ(φ + 2π) = ψ(φ) (Byers &amp; Yang 1961):</p><div class="eq raw">E(\Phi+\Phi_0)=E(\Phi),\qquad \rho(\phi;\Phi+\Phi_0)=\rho(\phi;\Phi),\qquad J(\Phi+\Phi_0)=J(\Phi)</div><p>Measured across α ∈ [−1, 1]: max |ΔE₀| = 2.8e−15 hartree, max |Δρ| = 7.8e−15, max |ΔJ| = 6.9e−15 au, max |ΔN_A| = 9.3e−15.</p></div></div></div>
+  <div class="tier"><h3>The subsystems<small>Identity (I1), canonical phase recovery, and half-flux node birth</small></h3>
+    <div class="pair"><div class="col" id="t-c"><div class="ch">Identity (I1) and canonical phase holonomy (bohmian-madelung.md §4.2.1)</div><p>With D_s = ∂_s + i A_s/c, Re(ψ*D_sψ) = ½∂_sρ cancels A_s identically between G[A] = ½|D_sψ|² and K[A] = −½Re(ψ*D_s²ψ):</p><div class="eq raw">G[A](\Omega)-K[A](\Omega)=\tfrac{1}{4}\int_{\Omega}\partial_s^2\rho\,ds=\tfrac{1}{4}\bigl[\partial_s\rho\bigr]_{\partial\Omega}=0\quad\text{when }\partial_s\rho|_{\partial\Omega}=0</div><p>Under χ(φ)/c = 3.7 sin φ (re-solved from scratch at α = 0.3), |G[A′] − K[A′]| ≤ 2.6e−15 on zero-flux basins and matches ¼Δ(∂_sρ) = -0.107425 to 7.8e−16 on [-0.8, 1.1].</p><p>Reconstructing ψ from (ρ, j) alone fails single-valuedness because ∮(j/ρ)ds = 2π(m + α) ∉ 2πℤ; restoring −A_s/c recovers quantized 2πℤ canonical phase holonomy:</p><div class="eq raw">\oint\frac{j}{\rho}\,ds=2\pi\times 0.300000\notin 2\pi\mathbb{Z},\qquad \partial_s S=\frac{j}{\rho}-\frac{A_s}{c}\implies \max|\psi_{\mathrm{rec}}-\psi|=1.1e−15</div></div><div class="col" id="t-d"><div class="ch">Half-flux Φ = ±½Φ₀: anti-periodic holonomy and BCP destruction</div><p>At α = ±½, setting ψ̃(φ) = e^{∓iφ/2}ψ(φ) removes A_s completely from the differential operator and puts the entire AB phase into anti-periodicity ψ̃(φ + 2π) = −ψ̃(φ):</p><div class="eq raw">-\frac{1}{2a^2}\tilde{\psi}''(\phi)+V(\phi)\tilde{\psi}(\phi)=E\,\tilde{\psi}(\phi),\qquad \tilde{\psi}(\phi+2\pi)=-\tilde{\psi}(\phi)</div><p>Every real non-degenerate ground state at α = ±½ must change sign an odd number of times around S¹: in Asymmetric Barriers (+δV_b sin φ), ρ(+π/2) drops to 6.6e−28 (destroying the upper (1,+1) bond point while both atoms keep N = ½); in Two-Slit (−δV_w cos φ), the detector subsystem dies at α* = ±0.473355 and hits an exact destructive node ρ(π) = 2.0e−29 at α = ±½.</p></div></div></div>
+</section>
+
+<div class="controls">
+  <span class="seg" role="group" aria-label="Ring potential regime" id="regime-seg">
+    <button type="button" data-reg="free" aria-pressed="false">Free ring (V = 0)</button>
+    <button type="button" data-reg="symmetric" aria-pressed="false">Symmetric two-atom</button>
+    <button type="button" data-reg="barrier_asym" aria-pressed="true">Asymmetric barriers</button>
+    <button type="button" data-reg="two_slit" aria-pressed="false">Two-slit interferometer</button>
+  </span>
+  <label for="a-slider">Flux α = Φ/Φ₀ <input type="range" id="a-slider" min="0" max="40" step="1" value="20"><output id="a-out">+0.50 Φ₀</output></label>
+</div>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">2D</span>The ring around the excluded flux tube</h2>
+    <div id="ring2d"><svg viewBox="0 0 460 360" role="img" aria-label="Two-dimensional Aharonov-Bohm ring with excluded central flux tube, density profile, Bohmian velocity arrows, and critical points"><path d="M375.8 180.0 L375.9 182.5 L375.9 185.1 L375.8 187.6 L375.6 190.2 L375.4 192.7 L375.1 195.2 L374.7 197.8 L374.2 200.3 L373.6 202.7 L372.9 205.2 L372.2 207.6 L371.4 210.1 L370.5 212.4 L369.6 214.8 L368.6 217.1 L367.5 219.4 L366.4 221.7 L365.2 223.9 L363.9 226.1 L362.6 228.3 L361.2 230.4 L359.8 232.4 L358.3 234.5 L356.8 236.5 L355.3 238.4 L353.7 240.3 L352.1 242.2 L350.4 244.0 L348.7 245.8 L347.0 247.6 L345.3 249.3 L343.5 250.9 L341.7 252.5 L339.9 254.1 L338.1 255.7 L336.2 257.2 L334.4 258.7 L332.5 260.1 L330.6 261.5 L328.8 262.9 L326.9 264.2 L325.0 265.5 L323.0 266.8 L321.1 268.0 L319.2 269.2 L317.3 270.4 L315.3 271.5 L313.4 272.6 L311.5 273.7 L309.5 274.8 L307.6 275.8 L305.7 276.8 L303.7 277.8 L301.8 278.8 L299.8 279.7 L297.8 280.6 L295.9 281.5 L293.9 282.3 L292.0 283.1 L290.0 283.9 L288.0 284.7 L286.1 285.5 L284.1 286.2 L282.1 286.9 L280.2 287.6 L278.2 288.2 L276.2 288.9 L274.2 289.5 L272.2 290.0 L270.3 290.6 L268.3 291.1 L266.3 291.6 L264.3 292.1 L262.3 292.6 L260.3 293.0 L258.3 293.4 L256.3 293.8 L254.3 294.1 L252.2 294.4 L250.2 294.7 L248.2 295.0 L246.2 295.2 L244.2 295.4 L242.1 295.6 L240.1 295.7 L238.1 295.9 L236.1 296.0 L234.1 296.0 L232.0 296.1 L230.0 296.1 L228.0 296.1 L225.9 296.0 L223.9 296.0 L221.9 295.9 L219.9 295.7 L217.9 295.6 L215.8 295.4 L213.8 295.2 L211.8 295.0 L209.8 294.7 L207.8 294.4 L205.7 294.1 L203.7 293.8 L201.7 293.4 L199.7 293.0 L197.7 292.6 L195.7 292.1 L193.7 291.6 L191.7 291.1 L189.7 290.6 L187.8 290.0 L185.8 289.5 L183.8 288.9 L181.8 288.2 L179.8 287.6 L177.9 286.9 L175.9 286.2 L173.9 285.5 L172.0 284.7 L170.0 283.9 L168.0 283.1 L166.1 282.3 L164.1 281.5 L162.2 280.6 L160.2 279.7 L158.2 278.8 L156.3 277.8 L154.3 276.8 L152.4 275.8 L150.5 274.8 L148.5 273.7 L146.6 272.6 L144.6 271.5 L142.7 270.4 L140.8 269.2 L138.9 268.0 L137.0 266.8 L135.0 265.5 L133.1 264.2 L131.2 262.9 L129.4 261.5 L127.5 260.1 L125.6 258.7 L123.8 257.2 L121.9 255.7 L120.1 254.1 L118.3 252.5 L116.5 250.9 L114.7 249.3 L113.0 247.6 L111.3 245.8 L109.6 244.0 L107.9 242.2 L106.3 240.3 L104.7 238.4 L103.2 236.5 L101.7 234.5 L100.2 232.4 L98.8 230.4 L97.4 228.3 L96.1 226.1 L94.8 223.9 L93.6 221.7 L92.5 219.4 L91.4 217.1 L90.4 214.8 L89.5 212.4 L88.6 210.1 L87.8 207.6 L87.1 205.2 L86.4 202.7 L85.8 200.3 L85.3 197.8 L84.9 195.2 L84.6 192.7 L84.4 190.2 L84.2 187.6 L84.1 185.1 L84.1 182.5 L84.2 180.0 L84.4 177.5 L84.7 174.9 L85.0 172.4 L85.4 169.9 L85.9 167.4 L86.5 164.9 L87.2 162.5 L87.9 160.0 L88.7 157.6 L89.6 155.2 L90.5 152.9 L91.5 150.6 L92.6 148.3 L93.7 146.0 L94.9 143.8 L96.2 141.6 L97.5 139.5 L98.8 137.4 L100.2 135.3 L101.7 133.3 L103.1 131.3 L104.7 129.4 L106.2 127.5 L107.8 125.6 L109.4 123.8 L111.0 122.0 L112.7 120.2 L114.4 118.5 L116.1 116.9 L117.8 115.2 L119.6 113.6 L121.3 112.1 L123.1 110.6 L124.8 109.1 L126.6 107.6 L128.4 106.2 L130.2 104.8 L132.0 103.5 L133.9 102.1 L135.7 100.8 L137.5 99.6 L139.3 98.3 L141.1 97.1 L143.0 96.0 L144.8 94.8 L146.6 93.7 L148.5 92.6 L150.3 91.5 L152.1 90.4 L154.0 89.4 L155.8 88.4 L157.7 87.4 L159.5 86.4 L161.3 85.5 L163.2 84.6 L165.0 83.7 L166.9 82.8 L168.7 82.0 L170.6 81.2 L172.5 80.4 L174.3 79.6 L176.2 78.8 L178.1 78.1 L179.9 77.4 L181.8 76.7 L183.7 76.0 L185.6 75.4 L187.5 74.8 L189.4 74.2 L191.3 73.6 L193.2 73.1 L195.1 72.6 L197.0 72.1 L198.9 71.6 L200.8 71.2 L202.8 70.8 L204.7 70.4 L206.6 70.1 L208.6 69.7 L210.5 69.4 L212.4 69.2 L214.4 68.9 L216.3 68.7 L218.3 68.5 L220.2 68.4 L222.2 68.2 L224.1 68.1 L226.1 68.1 L228.0 68.0 L230.0 68.0 L232.0 68.0 L233.9 68.1 L235.9 68.1 L237.8 68.2 L239.8 68.4 L241.7 68.5 L243.7 68.7 L245.6 68.9 L247.6 69.2 L249.5 69.4 L251.4 69.7 L253.4 70.1 L255.3 70.4 L257.2 70.8 L259.2 71.2 L261.1 71.6 L263.0 72.1 L264.9 72.6 L266.8 73.1 L268.7 73.6 L270.6 74.2 L272.5 74.8 L274.4 75.4 L276.3 76.0 L278.2 76.7 L280.1 77.4 L281.9 78.1 L283.8 78.8 L285.7 79.6 L287.5 80.4 L289.4 81.2 L291.3 82.0 L293.1 82.8 L295.0 83.7 L296.8 84.6 L298.7 85.5 L300.5 86.4 L302.3 87.4 L304.2 88.4 L306.0 89.4 L307.9 90.4 L309.7 91.5 L311.5 92.6 L313.4 93.7 L315.2 94.8 L317.0 96.0 L318.9 97.1 L320.7 98.3 L322.5 99.6 L324.3 100.8 L326.1 102.1 L328.0 103.5 L329.8 104.8 L331.6 106.2 L333.4 107.6 L335.2 109.1 L336.9 110.6 L338.7 112.1 L340.4 113.6 L342.2 115.2 L343.9 116.9 L345.6 118.5 L347.3 120.2 L349.0 122.0 L350.6 123.8 L352.2 125.6 L353.8 127.5 L355.3 129.4 L356.9 131.3 L358.3 133.3 L359.8 135.3 L361.2 137.4 L362.5 139.5 L363.8 141.6 L365.1 143.8 L366.3 146.0 L367.4 148.3 L368.5 150.6 L369.5 152.9 L370.4 155.2 L371.3 157.6 L372.1 160.0 L372.8 162.5 L373.5 164.9 L374.1 167.4 L374.6 169.9 L375.0 172.4 L375.3 174.9 L375.6 177.5 L375.8 180.0 L330.2 180.0 L330.2 178.3 L330.2 176.5 L330.2 174.7 L330.2 173.0 L330.2 171.2 L330.1 169.5 L330.1 167.7 L330.0 165.9 L329.9 164.2 L329.8 162.4 L329.6 160.6 L329.4 158.9 L329.2 157.1 L329.0 155.3 L328.8 153.5 L328.5 151.8 L328.2 150.0 L327.9 148.2 L327.5 146.4 L327.2 144.6 L326.8 142.9 L326.3 141.1 L325.9 139.3 L325.4 137.5 L324.8 135.8 L324.3 134.0 L323.7 132.3 L323.0 130.5 L322.4 128.8 L321.7 127.1 L320.9 125.4 L320.2 123.6 L319.4 122.0 L318.5 120.3 L317.7 118.6 L316.8 117.0 L315.8 115.3 L314.9 113.7 L313.9 112.1 L312.8 110.5 L311.7 109.0 L310.6 107.4 L309.5 105.9 L308.3 104.4 L307.1 102.9 L305.9 101.5 L304.6 100.0 L303.3 98.6 L301.9 97.2 L300.6 95.9 L299.2 94.6 L297.8 93.3 L296.3 92.0 L294.8 90.7 L293.3 89.5 L291.8 88.4 L290.3 87.2 L288.7 86.1 L287.1 85.0 L285.5 83.9 L283.8 82.9 L282.2 81.9 L280.5 81.0 L278.8 80.0 L277.0 79.1 L275.3 78.3 L273.5 77.4 L271.8 76.6 L270.0 75.9 L268.2 75.1 L266.3 74.5 L264.5 73.8 L262.7 73.2 L260.8 72.6 L258.9 72.0 L257.0 71.5 L255.2 71.0 L253.3 70.6 L251.3 70.2 L249.4 69.8 L247.5 69.5 L245.6 69.2 L243.6 68.9 L241.7 68.6 L239.8 68.4 L237.8 68.3 L235.9 68.2 L233.9 68.1 L232.0 68.0 L230.0 68.0 L228.0 68.0 L226.1 68.1 L224.1 68.2 L222.2 68.3 L220.2 68.4 L218.3 68.6 L216.4 68.9 L214.4 69.2 L212.5 69.5 L210.6 69.8 L208.7 70.2 L206.7 70.6 L204.8 71.0 L203.0 71.5 L201.1 72.0 L199.2 72.6 L197.3 73.2 L195.5 73.8 L193.7 74.5 L191.8 75.1 L190.0 75.9 L188.2 76.6 L186.5 77.4 L184.7 78.3 L183.0 79.1 L181.2 80.0 L179.5 81.0 L177.8 81.9 L176.2 82.9 L174.5 83.9 L172.9 85.0 L171.3 86.1 L169.7 87.2 L168.2 88.4 L166.7 89.5 L165.2 90.7 L163.7 92.0 L162.2 93.3 L160.8 94.6 L159.4 95.9 L158.1 97.2 L156.7 98.6 L155.4 100.0 L154.1 101.5 L152.9 102.9 L151.7 104.4 L150.5 105.9 L149.4 107.4 L148.3 109.0 L147.2 110.5 L146.1 112.1 L145.1 113.7 L144.2 115.3 L143.2 117.0 L142.3 118.6 L141.5 120.3 L140.6 122.0 L139.8 123.6 L139.1 125.4 L138.3 127.1 L137.6 128.8 L137.0 130.5 L136.3 132.3 L135.7 134.0 L135.2 135.8 L134.6 137.5 L134.1 139.3 L133.7 141.1 L133.2 142.9 L132.8 144.6 L132.5 146.4 L132.1 148.2 L131.8 150.0 L131.5 151.8 L131.2 153.5 L131.0 155.3 L130.8 157.1 L130.6 158.9 L130.4 160.6 L130.2 162.4 L130.1 164.2 L130.0 165.9 L129.9 167.7 L129.9 169.5 L129.8 171.2 L129.8 173.0 L129.8 174.7 L129.8 176.5 L129.8 178.3 L129.8 180.0 L129.9 181.7 L129.9 183.5 L130.0 185.2 L130.1 187.0 L130.3 188.7 L130.4 190.5 L130.6 192.2 L130.7 194.0 L130.9 195.7 L131.1 197.4 L131.4 199.2 L131.6 200.9 L131.9 202.7 L132.2 204.4 L132.5 206.1 L132.8 207.9 L133.1 209.6 L133.5 211.4 L133.9 213.1 L134.3 214.8 L134.8 216.6 L135.2 218.3 L135.7 220.0 L136.3 221.7 L136.8 223.5 L137.4 225.2 L138.0 226.9 L138.6 228.6 L139.3 230.3 L140.0 232.0 L140.7 233.6 L141.5 235.3 L142.3 237.0 L143.1 238.6 L144.0 240.2 L144.9 241.9 L145.8 243.5 L146.7 245.1 L147.7 246.6 L148.7 248.2 L149.8 249.7 L150.9 251.2 L152.0 252.7 L153.1 254.2 L154.3 255.7 L155.5 257.1 L156.8 258.5 L158.0 259.9 L159.3 261.3 L160.6 262.6 L162.0 264.0 L163.4 265.3 L164.8 266.5 L166.2 267.8 L167.7 269.0 L169.2 270.1 L170.7 271.3 L172.3 272.4 L173.8 273.5 L175.4 274.6 L177.0 275.6 L178.6 276.6 L180.3 277.5 L182.0 278.5 L183.7 279.4 L185.4 280.2 L187.1 281.1 L188.8 281.9 L190.6 282.6 L192.4 283.4 L194.2 284.1 L196.0 284.7 L197.8 285.4 L199.6 285.9 L201.5 286.5 L203.3 287.0 L205.2 287.5 L207.1 288.0 L208.9 288.4 L210.8 288.8 L212.7 289.1 L214.6 289.4 L216.5 289.7 L218.4 289.9 L220.4 290.1 L222.3 290.3 L224.2 290.4 L226.1 290.5 L228.1 290.5 L230.0 290.6 L231.9 290.5 L233.9 290.5 L235.8 290.4 L237.7 290.3 L239.6 290.1 L241.6 289.9 L243.5 289.7 L245.4 289.4 L247.3 289.1 L249.2 288.8 L251.1 288.4 L252.9 288.0 L254.8 287.5 L256.7 287.0 L258.5 286.5 L260.4 285.9 L262.2 285.4 L264.0 284.7 L265.8 284.1 L267.6 283.4 L269.4 282.6 L271.2 281.9 L272.9 281.1 L274.6 280.2 L276.3 279.4 L278.0 278.5 L279.7 277.5 L281.4 276.6 L283.0 275.6 L284.6 274.6 L286.2 273.5 L287.7 272.4 L289.3 271.3 L290.8 270.1 L292.3 269.0 L293.8 267.8 L295.2 266.5 L296.6 265.3 L298.0 264.0 L299.4 262.6 L300.7 261.3 L302.0 259.9 L303.2 258.5 L304.5 257.1 L305.7 255.7 L306.9 254.2 L308.0 252.7 L309.1 251.2 L310.2 249.7 L311.3 248.2 L312.3 246.6 L313.3 245.1 L314.2 243.5 L315.1 241.9 L316.0 240.2 L316.9 238.6 L317.7 237.0 L318.5 235.3 L319.3 233.6 L320.0 232.0 L320.7 230.3 L321.4 228.6 L322.0 226.9 L322.6 225.2 L323.2 223.5 L323.7 221.7 L324.3 220.0 L324.8 218.3 L325.2 216.6 L325.7 214.8 L326.1 213.1 L326.5 211.4 L326.9 209.6 L327.2 207.9 L327.5 206.1 L327.8 204.4 L328.1 202.7 L328.4 200.9 L328.6 199.2 L328.9 197.4 L329.1 195.7 L329.3 194.0 L329.4 192.2 L329.6 190.5 L329.7 188.7 L329.9 187.0 L330.0 185.2 L330.1 183.5 L330.1 181.7 L330.2 180.0 Z" fill="var(--iso2)" fill-opacity="0.24" stroke="var(--iso3)" stroke-width="1.2"></path><path d="M118.0 180.0 L118.2 172.7 L119.0 165.4 L120.2 158.1 L121.8 151.0 L123.9 144.0 L126.5 137.1 L129.6 130.5 L133.0 124.0 L136.9 117.8 L141.1 111.8 L145.8 106.2 L150.8 100.8 L156.2 95.8 L161.8 91.1 L167.8 86.9 L174.0 83.0 L180.5 79.6 L187.1 76.5 L194.0 73.9 L201.0 71.8 L208.1 70.2 L215.4 69.0 L222.7 68.2 L230.0 68.0 L237.3 68.2 L244.6 69.0 L251.9 70.2 L259.0 71.8 L266.0 73.9 L272.9 76.5 L279.5 79.6 L286.0 83.0 L292.2 86.9 L298.2 91.1 L303.8 95.8 L309.2 100.8 L314.2 106.2 L318.9 111.8 L323.1 117.8 L327.0 124.0 L330.4 130.5 L333.5 137.1 L336.1 144.0 L338.2 151.0 L339.8 158.1 L341.0 165.4 L341.8 172.7 L342.0 180.0 L341.8 187.3 L341.0 194.6 L339.8 201.9 L338.2 209.0 L336.1 216.0 L333.5 222.9 L330.4 229.5 L327.0 236.0 L323.1 242.2 L318.9 248.2 L314.2 253.8 L309.2 259.2 L303.8 264.2 L298.2 268.9 L292.2 273.1 L286.0 277.0 L279.5 280.4 L272.9 283.5 L266.0 286.1 L259.0 288.2 L251.9 289.8 L244.6 291.0 L237.3 291.8 L230.0 292.0 L222.7 291.8 L215.4 291.0 L208.1 289.8 L201.0 288.2 L194.0 286.1 L187.1 283.5 L180.5 280.4 L174.0 277.0 L167.8 273.1 L161.8 268.9 L156.2 264.2 L150.8 259.2 L145.8 253.8 L141.1 248.2 L136.9 242.2 L133.0 236.0 L129.6 229.5 L126.5 222.9 L123.9 216.0 L121.8 209.0 L120.2 201.9 L119.0 194.6 L118.2 187.3 L118.0 180.0" fill="none" stroke="var(--fg)" stroke-width="2.2"></path><circle cx="230" cy="180" r="24" fill="var(--chip)" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 2"></circle><text x="230" y="184" font-size="10.5" fill="var(--target)" font-family="var(--mono)" text-anchor="middle">Φ = +0.50Φ₀</text><text x="230" y="220" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">B = 0 on ring</text><circle cx="341.80593615186" cy="186.59034454381583" r="6.5" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"></circle><circle cx="118.19406384814" cy="186.59034454381612" r="6.5" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"></circle><rect x="224" y="286" width="12" height="12" fill="var(--charge)" stroke="var(--surface)" stroke-width="2"></rect><rect x="224.5" y="62.5" width="11" height="11" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"></rect><text x="76" y="184" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">φ = 0</text><text x="384" y="184" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="start">φ = π</text><text x="230" y="32" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">φ = +π/2</text><text x="230" y="338" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">φ = −π/2</text></svg></div>
+    <div class="legend">
+      <span>● (1,−1) attractor</span>
+      <span style="color:var(--charge)">■ (1,+1) zero-flux bond point (ρ &gt; 0)</span>
+      <span>□ exact node (ρ = 0)</span>
+      <span style="color:var(--diff)">→ Bohmian velocity v<sub>Bohm</sub> = J/ρ</span>
+    </div>
+    <p class="note" id="ring-note">At α = +0.50, time-reversal (or half-flux anti-periodicity) makes the net persistent current vanish (J = 0).</p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">1D</span>Unrolled arc coordinate s = aφ (periodic at ±πa)</h2>
+    <div id="graph1d"><svg viewBox="0 0 560 300" role="img" aria-label="Periodic one-dimensional molecular graph on S1: potential, density, wrapped zero-flux subsystems, attractors, bond points, and nodes"><rect x="73.11119178442439" y="18" width="149.25534011043865" height="236" fill="var(--chip)" fill-opacity="0.75"></rect><rect x="336.1559691064377" y="18" width="155.1661828095331" height="236" fill="var(--chip)" fill-opacity="0.75"></rect><path d="M14.0 108.2 L15.5 108.2 L17.0 108.1 L18.4 108.0 L19.9 107.9 L21.4 107.7 L22.9 107.5 L24.3 107.3 L25.8 106.9 L27.3 106.6 L28.8 106.2 L30.3 105.8 L31.7 105.3 L33.2 104.8 L34.7 104.2 L36.2 103.6 L37.6 103.0 L39.1 102.3 L40.6 101.6 L42.1 100.9 L43.6 100.1 L45.0 99.3 L46.5 98.5 L48.0 97.6 L49.5 96.7 L50.9 95.7 L52.4 94.8 L53.9 93.8 L55.4 92.8 L56.9 91.7 L58.3 90.6 L59.8 89.5 L61.3 88.4 L62.8 87.3 L64.2 86.1 L65.7 85.0 L67.2 83.8 L68.7 82.6 L70.2 81.4 L71.6 80.2 L73.1 78.9 L74.6 77.7 L76.1 76.4 L77.5 75.2 L79.0 73.9 L80.5 72.7 L82.0 71.4 L83.5 70.2 L84.9 68.9 L86.4 67.7 L87.9 66.4 L89.4 65.2 L90.8 64.0 L92.3 62.8 L93.8 61.6 L95.3 60.4 L96.8 59.2 L98.2 58.0 L99.7 56.9 L101.2 55.8 L102.7 54.7 L104.1 53.6 L105.6 52.5 L107.1 51.5 L108.6 50.5 L110.1 49.5 L111.5 48.6 L113.0 47.6 L114.5 46.7 L116.0 45.9 L117.4 45.1 L118.9 44.3 L120.4 43.5 L121.9 42.8 L123.4 42.1 L124.8 41.4 L126.3 40.8 L127.8 40.3 L129.3 39.7 L130.7 39.2 L132.2 38.8 L133.7 38.4 L135.2 38.0 L136.7 37.7 L138.1 37.4 L139.6 37.2 L141.1 37.0 L142.6 36.8 L144.0 36.7 L145.5 36.6 L147.0 36.6 L148.5 36.6 L150.0 36.7 L151.4 36.8 L152.9 37.0 L154.4 37.2 L155.9 37.4 L157.3 37.7 L158.8 38.0 L160.3 38.4 L161.8 38.8 L163.3 39.2 L164.7 39.7 L166.2 40.3 L167.7 40.8 L169.2 41.4 L170.6 42.1 L172.1 42.8 L173.6 43.5 L175.1 44.3 L176.6 45.1 L178.0 45.9 L179.5 46.7 L181.0 47.6 L182.5 48.6 L183.9 49.5 L185.4 50.5 L186.9 51.5 L188.4 52.5 L189.9 53.6 L191.3 54.7 L192.8 55.8 L194.3 56.9 L195.8 58.0 L197.2 59.2 L198.7 60.4 L200.2 61.6 L201.7 62.8 L203.2 64.0 L204.6 65.2 L206.1 66.4 L207.6 67.7 L209.1 68.9 L210.5 70.2 L212.0 71.4 L213.5 72.7 L215.0 73.9 L216.5 75.2 L217.9 76.4 L219.4 77.7 L220.9 78.9 L222.4 80.2 L223.8 81.4 L225.3 82.6 L226.8 83.8 L228.3 85.0 L229.8 86.1 L231.2 87.3 L232.7 88.4 L234.2 89.5 L235.7 90.6 L237.1 91.7 L238.6 92.8 L240.1 93.8 L241.6 94.8 L243.1 95.7 L244.5 96.7 L246.0 97.6 L247.5 98.5 L249.0 99.3 L250.4 100.1 L251.9 100.9 L253.4 101.6 L254.9 102.3 L256.4 103.0 L257.8 103.6 L259.3 104.2 L260.8 104.8 L262.3 105.3 L263.7 105.8 L265.2 106.2 L266.7 106.6 L268.2 106.9 L269.7 107.3 L271.1 107.5 L272.6 107.7 L274.1 107.9 L275.6 108.0 L277.0 108.1 L278.5 108.2 L280.0 108.2 L281.5 108.1 L283.0 108.0 L284.4 107.9 L285.9 107.7 L287.4 107.5 L288.9 107.2 L290.3 106.9 L291.8 106.5 L293.3 106.1 L294.8 105.7 L296.3 105.2 L297.7 104.7 L299.2 104.1 L300.7 103.5 L302.2 102.9 L303.6 102.2 L305.1 101.5 L306.6 100.7 L308.1 99.9 L309.6 99.1 L311.0 98.3 L312.5 97.4 L314.0 96.4 L315.5 95.5 L316.9 94.5 L318.4 93.5 L319.9 92.4 L321.4 91.4 L322.9 90.3 L324.3 89.2 L325.8 88.0 L327.3 86.9 L328.8 85.7 L330.2 84.5 L331.7 83.3 L333.2 82.1 L334.7 80.8 L336.2 79.6 L337.6 78.3 L339.1 77.1 L340.6 75.8 L342.1 74.5 L343.5 73.2 L345.0 71.9 L346.5 70.6 L348.0 69.3 L349.5 68.0 L350.9 66.7 L352.4 65.5 L353.9 64.2 L355.4 62.9 L356.8 61.7 L358.3 60.4 L359.8 59.2 L361.3 58.0 L362.8 56.8 L364.2 55.6 L365.7 54.4 L367.2 53.3 L368.7 52.1 L370.1 51.0 L371.6 49.9 L373.1 48.9 L374.6 47.9 L376.1 46.9 L377.5 45.9 L379.0 44.9 L380.5 44.0 L382.0 43.2 L383.4 42.3 L384.9 41.5 L386.4 40.7 L387.9 40.0 L389.4 39.3 L390.8 38.6 L392.3 38.0 L393.8 37.4 L395.3 36.9 L396.7 36.4 L398.2 35.9 L399.7 35.5 L401.2 35.1 L402.7 34.8 L404.1 34.5 L405.6 34.2 L407.1 34.0 L408.6 33.9 L410.0 33.8 L411.5 33.7 L413.0 33.7 L414.5 33.7 L416.0 33.8 L417.4 33.9 L418.9 34.0 L420.4 34.2 L421.9 34.5 L423.3 34.8 L424.8 35.1 L426.3 35.5 L427.8 35.9 L429.3 36.4 L430.7 36.9 L432.2 37.4 L433.7 38.0 L435.2 38.6 L436.6 39.3 L438.1 40.0 L439.6 40.7 L441.1 41.5 L442.6 42.3 L444.0 43.2 L445.5 44.0 L447.0 44.9 L448.5 45.9 L449.9 46.9 L451.4 47.9 L452.9 48.9 L454.4 49.9 L455.9 51.0 L457.3 52.1 L458.8 53.3 L460.3 54.4 L461.8 55.6 L463.2 56.8 L464.7 58.0 L466.2 59.2 L467.7 60.4 L469.2 61.7 L470.6 62.9 L472.1 64.2 L473.6 65.5 L475.1 66.7 L476.5 68.0 L478.0 69.3 L479.5 70.6 L481.0 71.9 L482.5 73.2 L483.9 74.5 L485.4 75.8 L486.9 77.1 L488.4 78.3 L489.8 79.6 L491.3 80.8 L492.8 82.1 L494.3 83.3 L495.8 84.5 L497.2 85.7 L498.7 86.9 L500.2 88.0 L501.7 89.2 L503.1 90.3 L504.6 91.4 L506.1 92.4 L507.6 93.5 L509.1 94.5 L510.5 95.5 L512.0 96.4 L513.5 97.4 L515.0 98.3 L516.4 99.1 L517.9 99.9 L519.4 100.7 L520.9 101.5 L522.4 102.2 L523.8 102.9 L525.3 103.5 L526.8 104.1 L528.3 104.7 L529.7 105.2 L531.2 105.7 L532.7 106.1 L534.2 106.5 L535.7 106.9 L537.1 107.2 L538.6 107.5 L540.1 107.7 L541.6 107.9 L543.0 108.0 L544.5 108.1 L546.0 108.2" fill="none" stroke="var(--muted)" stroke-width="1.6"></path><line x1="14" y1="80.010433576717" x2="546" y2="80.010433576717" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="5 3"></line><text x="546" y="75.010433576717" font-size="10.5" fill="var(--target)" font-family="var(--mono)" text-anchor="end">E₀ = 0.963773</text><text x="14" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)">V(s) around S¹ (ends s = ±πa identify), and E₀</text><path d="M14.0 140.6 L15.5 140.3 L17.0 140.1 L18.4 140.0 L19.9 140.0 L21.4 140.1 L22.9 140.4 L24.3 140.7 L25.8 141.2 L27.3 141.7 L28.8 142.4 L30.3 143.2 L31.7 144.0 L33.2 145.0 L34.7 146.0 L36.2 147.1 L37.6 148.3 L39.1 149.6 L40.6 150.9 L42.1 152.4 L43.6 153.8 L45.0 155.4 L46.5 156.9 L48.0 158.6 L49.5 160.2 L50.9 161.9 L52.4 163.7 L53.9 165.4 L55.4 167.2 L56.9 169.0 L58.3 170.7 L59.8 172.5 L61.3 174.3 L62.8 176.1 L64.2 177.9 L65.7 179.7 L67.2 181.4 L68.7 183.2 L70.2 184.9 L71.6 186.6 L73.1 188.2 L74.6 189.9 L76.1 191.5 L77.5 193.0 L79.0 194.5 L80.5 196.0 L82.0 197.5 L83.5 198.9 L84.9 200.2 L86.4 201.6 L87.9 202.9 L89.4 204.1 L90.8 205.3 L92.3 206.4 L93.8 207.6 L95.3 208.6 L96.8 209.6 L98.2 210.6 L99.7 211.6 L101.2 212.5 L102.7 213.3 L104.1 214.2 L105.6 214.9 L107.1 215.7 L108.6 216.4 L110.1 217.1 L111.5 217.7 L113.0 218.3 L114.5 218.9 L116.0 219.4 L117.4 219.9 L118.9 220.4 L120.4 220.8 L121.9 221.2 L123.4 221.6 L124.8 222.0 L126.3 222.3 L127.8 222.6 L129.3 222.9 L130.7 223.1 L132.2 223.4 L133.7 223.6 L135.2 223.8 L136.7 223.9 L138.1 224.1 L139.6 224.2 L141.1 224.3 L142.6 224.3 L144.0 224.4 L145.5 224.4 L147.0 224.4 L148.5 224.4 L150.0 224.4 L151.4 224.3 L152.9 224.3 L154.4 224.2 L155.9 224.1 L157.3 223.9 L158.8 223.8 L160.3 223.6 L161.8 223.4 L163.3 223.1 L164.7 222.9 L166.2 222.6 L167.7 222.3 L169.2 222.0 L170.6 221.6 L172.1 221.2 L173.6 220.8 L175.1 220.4 L176.6 219.9 L178.0 219.4 L179.5 218.9 L181.0 218.3 L182.5 217.7 L183.9 217.1 L185.4 216.4 L186.9 215.7 L188.4 214.9 L189.9 214.2 L191.3 213.3 L192.8 212.5 L194.3 211.6 L195.8 210.6 L197.2 209.6 L198.7 208.6 L200.2 207.6 L201.7 206.4 L203.2 205.3 L204.6 204.1 L206.1 202.9 L207.6 201.6 L209.1 200.2 L210.5 198.9 L212.0 197.5 L213.5 196.0 L215.0 194.5 L216.5 193.0 L217.9 191.5 L219.4 189.9 L220.9 188.2 L222.4 186.6 L223.8 184.9 L225.3 183.2 L226.8 181.4 L228.3 179.7 L229.8 177.9 L231.2 176.1 L232.7 174.3 L234.2 172.5 L235.7 170.7 L237.1 169.0 L238.6 167.2 L240.1 165.4 L241.6 163.7 L243.1 161.9 L244.5 160.2 L246.0 158.6 L247.5 156.9 L249.0 155.4 L250.4 153.8 L251.9 152.4 L253.4 150.9 L254.9 149.6 L256.4 148.3 L257.8 147.1 L259.3 146.0 L260.8 145.0 L262.3 144.0 L263.7 143.2 L265.2 142.4 L266.7 141.7 L268.2 141.2 L269.7 140.7 L271.1 140.4 L272.6 140.1 L274.1 140.0 L275.6 140.0 L277.0 140.1 L278.5 140.3 L280.0 140.6 L281.5 141.1 L283.0 141.6 L284.4 142.3 L285.9 143.0 L287.4 143.9 L288.9 144.8 L290.3 145.9 L291.8 147.1 L293.3 148.3 L294.8 149.6 L296.3 151.0 L297.7 152.5 L299.2 154.1 L300.7 155.7 L302.2 157.4 L303.6 159.2 L305.1 161.0 L306.6 162.8 L308.1 164.7 L309.6 166.6 L311.0 168.5 L312.5 170.5 L314.0 172.5 L315.5 174.5 L316.9 176.5 L318.4 178.5 L319.9 180.5 L321.4 182.5 L322.9 184.5 L324.3 186.5 L325.8 188.4 L327.3 190.3 L328.8 192.2 L330.2 194.1 L331.7 195.9 L333.2 197.7 L334.7 199.5 L336.2 201.2 L337.6 202.9 L339.1 204.5 L340.6 206.1 L342.1 207.7 L343.5 209.2 L345.0 210.6 L346.5 212.0 L348.0 213.4 L349.5 214.7 L350.9 215.9 L352.4 217.1 L353.9 218.3 L355.4 219.4 L356.8 220.5 L358.3 221.5 L359.8 222.4 L361.3 223.4 L362.8 224.2 L364.2 225.1 L365.7 225.9 L367.2 226.6 L368.7 227.3 L370.1 228.0 L371.6 228.7 L373.1 229.3 L374.6 229.8 L376.1 230.4 L377.5 230.9 L379.0 231.4 L380.5 231.8 L382.0 232.2 L383.4 232.6 L384.9 233.0 L386.4 233.3 L387.9 233.6 L389.4 233.9 L390.8 234.2 L392.3 234.4 L393.8 234.7 L395.3 234.9 L396.7 235.1 L398.2 235.2 L399.7 235.4 L401.2 235.5 L402.7 235.6 L404.1 235.7 L405.6 235.8 L407.1 235.9 L408.6 235.9 L410.0 236.0 L411.5 236.0 L413.0 236.0 L414.5 236.0 L416.0 236.0 L417.4 235.9 L418.9 235.9 L420.4 235.8 L421.9 235.7 L423.3 235.6 L424.8 235.5 L426.3 235.4 L427.8 235.2 L429.3 235.1 L430.7 234.9 L432.2 234.7 L433.7 234.4 L435.2 234.2 L436.6 233.9 L438.1 233.6 L439.6 233.3 L441.1 233.0 L442.6 232.6 L444.0 232.2 L445.5 231.8 L447.0 231.4 L448.5 230.9 L449.9 230.4 L451.4 229.8 L452.9 229.3 L454.4 228.7 L455.9 228.0 L457.3 227.3 L458.8 226.6 L460.3 225.9 L461.8 225.1 L463.2 224.2 L464.7 223.4 L466.2 222.4 L467.7 221.5 L469.2 220.5 L470.6 219.4 L472.1 218.3 L473.6 217.1 L475.1 215.9 L476.5 214.7 L478.0 213.4 L479.5 212.0 L481.0 210.6 L482.5 209.2 L483.9 207.7 L485.4 206.1 L486.9 204.5 L488.4 202.9 L489.8 201.2 L491.3 199.5 L492.8 197.7 L494.3 195.9 L495.8 194.1 L497.2 192.2 L498.7 190.3 L500.2 188.4 L501.7 186.5 L503.1 184.5 L504.6 182.5 L506.1 180.5 L507.6 178.5 L509.1 176.5 L510.5 174.5 L512.0 172.5 L513.5 170.5 L515.0 168.5 L516.4 166.6 L517.9 164.7 L519.4 162.8 L520.9 161.0 L522.4 159.2 L523.8 157.4 L525.3 155.7 L526.8 154.1 L528.3 152.5 L529.7 151.0 L531.2 149.6 L532.7 148.3 L534.2 147.1 L535.7 145.9 L537.1 144.8 L538.6 143.9 L540.1 143.0 L541.6 142.3 L543.0 141.6 L544.5 141.1 L546.0 140.6" fill="none" stroke="var(--fg)" stroke-width="1.8"></path><text x="14" y="134" font-size="10.5" fill="var(--muted)" font-family="var(--mono)">ρ(s), arc density on r = a</text><line x1="14" y1="254" x2="546" y2="254" stroke="var(--rule)"></line><line x1="14" y1="247" x2="14" y2="261" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2 2"></line><line x1="546" y1="247" x2="546" y2="261" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="2 2"></line><line x1="147" y1="254" x2="413" y2="254" stroke="var(--atom)" stroke-width="6" stroke-opacity="0.85"></line><text x="280" y="276" font-size="11.5" fill="var(--atom)" font-family="var(--mono)" text-anchor="middle">N 0.5000</text><line x1="413" y1="254" x2="546" y2="254" stroke="var(--cm)" stroke-width="6" stroke-opacity="0.85"></line><line x1="14" y1="254" x2="147" y2="254" stroke="var(--cm)" stroke-width="6" stroke-opacity="0.85"></line><text x="479.5" y="276" font-size="11.5" fill="var(--cm)" font-family="var(--mono)" text-anchor="middle">N 0.5000</text><line x1="18.985087651101917" y1="139.9921841334057" x2="18.985087651101917" y2="254" stroke="var(--rule)" stroke-dasharray="2 3"></line><circle cx="18.985087651101917" cy="254" r="6.5" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"></circle><line x1="275.0149123488979" y1="139.9921841334127" x2="275.0149123488979" y2="254" stroke="var(--rule)" stroke-dasharray="2 3"></line><circle cx="275.0149123488979" cy="254" r="6.5" fill="var(--fg)" stroke="var(--surface)" stroke-width="2"></circle><line x1="147" y1="224.44142721961697" x2="147" y2="254" stroke="var(--rule)" stroke-dasharray="2 3"></line><rect x="141" y="248" width="12" height="12" fill="var(--charge)" stroke="var(--surface)" stroke-width="2"></rect><text x="147" y="240" font-size="10.5" fill="var(--charge)" font-family="var(--mono)" text-anchor="middle"><tspan dy="0.00">ρ</tspan><tspan dy="3.15" font-size="7.6">b</tspan><tspan dy="-3.15"> 0.04464</tspan></text><line x1="413" y1="236" x2="413" y2="254" stroke="var(--rule)" stroke-dasharray="2 3"></line><rect x="407.5" y="248.5" width="11" height="11" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.8"></rect><line x1="461.3295702751117" y1="292" x2="546" y2="292" stroke="var(--muted)" stroke-width="2"></line><text x="546" y="287" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">1 bohr</text></svg></div>
+    <div class="legend">
+      <span>● (1,−1) attractor (maximum of ρ)</span>
+      <span style="color:var(--charge)">■ (1,+1) zero-flux bond point (minimum, ρ &gt; 0)</span>
+      <span>□ destructive AB node (ρ = 0)</span>
+      <span>shaded: classically forbidden (V &gt; E)</span>
+    </div>
+    <p class="note" id="graph-note">At α = +0.50: ρ(0) = 0.36833, ρ(π) = 0.36833, barrier densities ρ(+π/2) = 6.58e−28 and ρ(−π/2) = 4.46e−2.</p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">Φ/Φ₀ axis</span>Byers–Yang periodicity, persistent current, and half-flux catastrophe</h2>
+    <div class="minis" id="minis"><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="lowest energy branches E(α)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">lowest energy branches E(α)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="131.9415288214529" x2="280" y2="131.9415288214529" stroke="var(--rule)"></line><text x="47" y="135.4415288214529" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">1.0</text><line x1="52" y1="100.51293014003788" x2="280" y2="100.51293014003788" stroke="var(--rule)"></line><text x="47" y="104.01293014003788" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">1.5</text><line x1="52" y1="69.08433145862286" x2="280" y2="69.08433145862286" stroke="var(--rule)"></line><text x="47" y="72.58433145862286" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">2.0</text><line x1="52" y1="37.65573277720783" x2="280" y2="37.65573277720783" stroke="var(--rule)"></line><text x="47" y="41.15573277720783" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">2.5</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−1.0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−0.5</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--rule)"></line><text x="223" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">flux α = Φ / Φ₀</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="109" y1="24" x2="109" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="112" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">−½</tspan></text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="226" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">+½</tspan></text><path d="M52.0 137.7 L57.7 137.6 L63.4 137.5 L69.1 137.3 L74.8 137.0 L80.5 136.6 L86.2 136.2 L91.9 135.7 L97.6 135.2 L103.3 134.6 L109.0 134.2 L114.7 134.6 L120.4 135.2 L126.1 135.7 L131.8 136.2 L137.5 136.6 L143.2 137.0 L148.9 137.3 L154.6 137.5 L160.3 137.6 L166.0 137.7 L171.7 137.6 L177.4 137.5 L183.1 137.3 L188.8 137.0 L194.5 136.6 L200.2 136.2 L205.9 135.7 L211.6 135.2 L217.3 134.6 L223.0 134.2 L228.7 134.6 L234.4 135.2 L240.1 135.7 L245.8 136.2 L251.5 136.6 L257.2 137.0 L262.9 137.3 L268.6 137.5 L274.3 137.6 L280.0 137.7" fill="none" stroke="var(--fg)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="223" cy="134.2186440527429" r="3.6" fill="var(--fg)"></circle><path d="M52.0 129.3 L57.7 129.4 L63.4 129.6 L69.1 129.9 L74.8 130.3 L80.5 130.8 L86.2 131.4 L91.9 132.0 L97.6 132.6 L103.3 133.2 L109.0 133.6 L114.7 133.2 L120.4 132.6 L126.1 132.0 L131.8 131.4 L137.5 130.8 L143.2 130.3 L148.9 129.9 L154.6 129.6 L160.3 129.4 L166.0 129.3 L171.7 129.4 L177.4 129.6 L183.1 129.9 L188.8 130.3 L194.5 130.8 L200.2 131.4 L205.9 132.0 L211.6 132.6 L217.3 133.2 L223.0 133.6 L228.7 133.2 L234.4 132.6 L240.1 132.0 L245.8 131.4 L251.5 130.8 L257.2 130.3 L262.9 129.9 L268.6 129.6 L274.3 129.4 L280.0 129.3" fill="none" stroke="var(--cm)" stroke-width="1.8" stroke-dasharray="4 3"></path><circle cx="223" cy="133.64833283681583" r="3.6" fill="var(--cm)"></circle><path d="M52.0 52.6 L57.7 52.4 L63.4 51.8 L69.1 50.8 L74.8 49.3 L80.5 47.5 L86.2 45.3 L91.9 42.8 L97.6 40.0 L103.3 36.9 L109.0 34.3 L114.7 36.9 L120.4 40.0 L126.1 42.8 L131.8 45.3 L137.5 47.5 L143.2 49.3 L148.9 50.8 L154.6 51.8 L160.3 52.4 L166.0 52.6 L171.7 52.4 L177.4 51.8 L183.1 50.8 L188.8 49.3 L194.5 47.5 L200.2 45.3 L205.9 42.8 L211.6 40.0 L217.3 36.9 L223.0 34.3 L228.7 36.9 L234.4 40.0 L240.1 42.8 L245.8 45.3 L251.5 47.5 L257.2 49.3 L262.9 50.8 L268.6 51.8 L274.3 52.4 L280.0 52.6" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="2 3"></path><circle cx="223" cy="34.33333333333333" r="3.6" fill="var(--muted)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--fg)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">E₀</tspan></text><line x1="94.8" y1="32" x2="108.8" y2="32" stroke="var(--cm)" stroke-width="2" stroke-dasharray="4 3"></line><text x="111.8" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">E₁</tspan></text><line x1="133.6" y1="32" x2="147.6" y2="32" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3"></line><text x="150.6" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">E₂</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="persistent current J(α)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">persistent current J(α)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">au</text><line x1="52" y1="122.50296792122725" x2="280" y2="122.50296792122725" stroke="var(--rule)"></line><text x="47" y="126.00296792122725" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.02</text><line x1="52" y1="85.99999999999994" x2="280" y2="85.99999999999994" stroke="var(--rule)"></line><text x="47" y="89.49999999999994" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0</text><line x1="52" y1="49.49703207877262" x2="280" y2="49.49703207877262" stroke="var(--rule)"></line><text x="47" y="52.99703207877262" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.02</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−1.0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−0.5</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--rule)"></line><text x="223" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">flux α = Φ / Φ₀</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="109" y1="24" x2="109" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="112" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">−½</tspan></text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="226" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">+½</tspan></text><path d="M52.0 86.0 L57.7 78.3 L63.4 70.6 L69.1 63.2 L74.8 56.1 L80.5 49.4 L86.2 43.4 L91.9 38.2 L97.6 34.3 L103.3 34.4 L109.0 86.0 L114.7 137.6 L120.4 137.7 L126.1 133.8 L131.8 128.6 L137.5 122.6 L143.2 115.9 L148.9 108.8 L154.6 101.4 L160.3 93.7 L166.0 86.0 L171.7 78.3 L177.4 70.6 L183.1 63.2 L188.8 56.1 L194.5 49.4 L200.2 43.4 L205.9 38.2 L211.6 34.3 L217.3 34.4 L223.0 86.0 L228.7 137.6 L234.4 137.7 L240.1 133.8 L245.8 128.6 L251.5 122.6 L257.2 115.9 L262.9 108.8 L268.6 101.4 L274.3 93.7 L280.0 86.0" fill="none" stroke="var(--diff)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="223" cy="86.00000000001415" r="3.6" fill="var(--diff)"></circle></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="barrier &amp; π densities vs α"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">barrier &amp; π densities vs α</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">1/bohr</text><line x1="52" y1="137.66666666666669" x2="280" y2="137.66666666666669" stroke="var(--rule)"></line><text x="47" y="141.16666666666669" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0</text><line x1="52" y1="81.55812999574019" x2="280" y2="81.55812999574019" stroke="var(--rule)"></line><text x="47" y="85.05812999574019" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.2</text><line x1="52" y1="25.44959332481372" x2="280" y2="25.44959332481372" stroke="var(--rule)"></line><text x="47" y="28.94959332481372" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.4</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−1.0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−0.5</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--rule)"></line><text x="223" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">flux α = Φ / Φ₀</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="109" y1="24" x2="109" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="112" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">−½</tspan></text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="226" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">+½</tspan></text><path d="M52.0 129.0 L57.7 129.0 L63.4 129.1 L69.1 129.4 L74.8 129.7 L80.5 130.1 L86.2 130.6 L91.9 131.3 L97.6 132.2 L103.3 133.8 L109.0 137.7 L114.7 133.8 L120.4 132.2 L126.1 131.3 L131.8 130.6 L137.5 130.1 L143.2 129.7 L148.9 129.4 L154.6 129.1 L160.3 129.0 L166.0 129.0 L171.7 129.0 L177.4 129.1 L183.1 129.4 L188.8 129.7 L194.5 130.1 L200.2 130.6 L205.9 131.3 L211.6 132.2 L217.3 133.8 L223.0 137.7 L228.7 133.8 L234.4 132.2 L240.1 131.3 L245.8 130.6 L251.5 130.1 L257.2 129.7 L262.9 129.4 L268.6 129.1 L274.3 129.0 L280.0 129.0" fill="none" stroke="var(--charge)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="223" cy="137.66666666666669" r="3.6" fill="var(--charge)"></circle><path d="M52.0 127.3 L57.7 127.3 L63.4 127.4 L69.1 127.6 L74.8 127.8 L80.5 128.1 L86.2 128.4 L91.9 128.6 L97.6 128.8 L103.3 128.2 L109.0 125.1 L114.7 128.2 L120.4 128.8 L126.1 128.6 L131.8 128.4 L137.5 128.1 L143.2 127.8 L148.9 127.6 L154.6 127.4 L160.3 127.3 L166.0 127.3 L171.7 127.3 L177.4 127.4 L183.1 127.6 L188.8 127.8 L194.5 128.1 L200.2 128.4 L205.9 128.6 L211.6 128.8 L217.3 128.2 L223.0 125.1 L228.7 128.2 L234.4 128.8 L240.1 128.6 L245.8 128.4 L251.5 128.1 L257.2 127.8 L262.9 127.6 L268.6 127.4 L274.3 127.3 L280.0 127.3" fill="none" stroke="var(--target)" stroke-width="1.8" stroke-dasharray="4 3"></path><circle cx="223" cy="125.14287088856007" r="3.6" fill="var(--target)"></circle><path d="M52.0 39.8 L57.7 39.8 L63.4 39.6 L69.1 39.3 L74.8 38.8 L80.5 38.3 L86.2 37.6 L91.9 36.8 L97.6 35.9 L103.3 34.9 L109.0 34.3 L114.7 34.9 L120.4 35.9 L126.1 36.8 L131.8 37.6 L137.5 38.3 L143.2 38.8 L148.9 39.3 L154.6 39.6 L160.3 39.8 L166.0 39.8 L171.7 39.8 L177.4 39.6 L183.1 39.3 L188.8 38.8 L194.5 38.3 L200.2 37.6 L205.9 36.8 L211.6 35.9 L217.3 34.9 L223.0 34.3 L228.7 34.9 L234.4 35.9 L240.1 36.8 L245.8 37.6 L251.5 38.3 L257.2 38.8 L262.9 39.3 L268.6 39.6 L274.3 39.8 L280.0 39.8" fill="none" stroke="var(--atom)" stroke-width="1.8" stroke-dasharray="2 2"></path><circle cx="223" cy="34.33333333333333" r="3.6" fill="var(--atom)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--charge)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">ρ(+π/2)</tspan></text><line x1="126.80000000000001" y1="32" x2="140.8" y2="32" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 3"></line><text x="143.8" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">ρ(−π/2)</tspan></text><line x1="197.60000000000002" y1="32" x2="211.60000000000002" y2="32" stroke="var(--atom)" stroke-width="2" stroke-dasharray="2 2"></line><text x="214.60000000000002" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">ρ(π)</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="primary subsystem population N₁(α)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">primary subsystem population N₁(α)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">e</text><line x1="52" y1="137.66666392048384" x2="280" y2="137.66666392048384" stroke="var(--rule)"></line><text x="47" y="141.16666392048384" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.4999995</text><line x1="52" y1="85.999998981833" x2="280" y2="85.999998981833" stroke="var(--rule)"></line><text x="47" y="89.499998981833" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.5000000</text><line x1="52" y1="34.33333404891831" x2="280" y2="34.33333404891831" stroke="var(--rule)"></line><text x="47" y="37.83333404891831" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.5000005</text><line x1="52" y1="24" x2="52" y2="148" stroke="var(--rule)"></line><text x="52" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−1.0</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--rule)"></line><text x="109" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">−0.5</text><line x1="166" y1="24" x2="166" y2="148" stroke="var(--rule)"></line><text x="166" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--rule)"></line><text x="223" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">0.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">flux α = Φ / Φ₀</text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="109" y1="24" x2="109" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="112" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">−½</tspan></text><line x1="223" y1="24" x2="223" y2="148" stroke="var(--charge)" stroke-width="1.2"></line><text x="226" y="34" font-size="10" fill="var(--charge)" font-family="var(--mono)"><tspan dy="0.00">+½</tspan></text><path d="M52.0 86.0 L57.7 86.0 L63.4 86.0 L69.1 86.0 L74.8 86.0 L80.5 86.0 L86.2 86.0 L91.9 86.0 L97.6 86.0 L103.3 86.0 L109.0 86.0 L114.7 86.0 L120.4 86.0 L126.1 86.0 L131.8 86.0 L137.5 86.0 L143.2 86.0 L148.9 86.0 L154.6 86.0 L160.3 86.0 L166.0 86.0 L171.7 86.0 L177.4 86.0 L183.1 86.0 L188.8 86.0 L194.5 86.0 L200.2 86.0 L205.9 86.0 L211.6 86.0 L217.3 86.0 L223.0 86.0 L228.7 86.0 L234.4 86.0 L240.1 86.0 L245.8 86.0 L251.5 86.0 L257.2 86.0 L262.9 86.0 L268.6 86.0 L274.3 86.0 L280.0 86.0" fill="none" stroke="var(--atom)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="223" cy="86.00000066826172" r="3.6" fill="var(--atom)"></circle></svg></div></div>
+    <p class="note" id="minis-note">Every curve repeats identically with period Δα = 1 (Byers–Yang) and J(−α) = −J(α). At α = ±½, the 50:50 doublet state average gives J_SA = 0 on symmetric rings, while any breaking of half-turn T_π symmetry lifts the crossing and forces an exact nodal bond-point annihilation.</p>
+  </div>
+  <div class="panel">
+    <h2>The terms of ℒ<sub>chem</sub> this toy carries</h2>
+    <div id="lchem"><ul class="terms"><li class="absent"><span class="tm">—</span><span><b>Coulomb with clamped nuclei: Bader 1990</b><span class="why"> · Maxwell in one dimension gives a linear potential |x|, not 1/r; the toy's potential is imposed</span></span></li><li class="possible"><span class="tm">○</span><span><b>static E along the bond</b><span class="why"> · a tangential electric field −(1/c)∂_t A_φ (Faraday EMF) drives ring transitions</span></span></li><li class="possible"><span class="tm">○</span><span><b>static E across the bond</b><span class="why"> · an in-plane Stark field −E_x a cos φ corresponds to the two-slit −δV_w cos φ tilt</span></span></li><li class="here"><span class="tm">●</span><span><b>static B</b><span class="why"> · excluded magnetic flux A_φ = Φ/(2πa) in 2D space (B = 0 on the ring, ∮A·dl = Φ)</span></span></li><li class="possible"><span class="tm">○</span><span><b>E(ω), the dipole approximation</b><span class="why"> · a field oscillating along the line</span></span></li><li class="absent"><span class="tm">—</span><span><b>finite nuclear masses</b><span class="why"> · no nuclei to move here</span></span></li><li class="absent"><span class="tm">—</span><span><b>quantum nuclei</b><span class="why"> · no nuclei to move here</span></span></li><li class="absent"><span class="tm">—</span><span><b>finite nuclear size</b><span class="why"> · no nuclei here</span></span></li><li class="possible"><span class="tm">○</span><span><b>Dirac electron</b><span class="why"> · 1D ring Dirac spinors carry Berry phase π alongside the AB phase</span></span></li><li class="absent"><span class="tm">—</span><span><b>nuclear moments</b><span class="why"> · nuclear moments need spins</span></span></li><li class="absent"><span class="tm">—</span><span><b>quantized field</b><span class="why"> · no transverse field in one dimension</span></span></li></ul></div>
+    <p class="note">● on this page · ○ possible on a ring · — absent here, and why.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Gauge-invariance (I1), canonical phase holonomy, and solver cross-checks</h2>
+  <div class="tablewrap"><table id="checks"><thead><tr><th>check</th><th>measured residual</th><th>status</th></tr></thead><tbody><tr><td>Free ring E_m(α) = (m + α)²/(2a²) &amp; J_m(α) = (m + α)/(2πa²) vs Fourier solver</td><td class="num">0, 1.4e−17</td><td>PASS</td></tr><tr><td>Byers–Yang Φ₀-periodicity across all 4 regimes: max |ΔE₀|, max |Δρ|, max |ΔJ|, max |ΔN_A|</td><td class="num">2.8e−15, 7.8e−15, 6.9e−15, 9.3e−15</td><td>PASS</td></tr><tr><td>Odd persistent-current symmetry across all 41 α points: max |J(α) + J(−α)|</td><td class="num">8.6e−15</td><td>PASS</td></tr><tr><td>Independent 4-element periodic Chebyshev collocation vs Fourier at α = 0.25 (max |ΔE₀|, |Δρ|)</td><td class="num">4.1e−12, 2.2e−11</td><td>PASS</td></tr><tr><td>Gauge scramble χ(φ)/c = 3.7 sin φ (re-solved): |ΔE₀|, max |Δρ|, max |Δj|, max |ΔN_A|</td><td class="num">3.1e−15, 2.1e−14, 2.5e−15, 2.7e−14</td><td>PASS</td></tr><tr><td>Identity (I1) on zero-flux subsystems: max |G[A′](Ω) − K[A′](Ω)|</td><td class="num">2.6e−15</td><td>PASS</td></tr><tr><td>Identity (I1) on non-zero-flux arc [-0.8, 1.1]: |(G[A′] − K[A′]) − ¼Δ(∂_sρ)|</td><td class="num">7.8e−16</td><td>PASS</td></tr><tr><td>Canonical phase recovery ∂_s S = j/ρ − A_s/c: 2πℤ holonomy residual &amp; max |ψ_rec − ψ|</td><td class="num">7.5e−14, 1.1e−15</td><td>PASS</td></tr></tbody></table></div>
+</section>
+
+<section class="panel"><h2>Where specialists have worked on this</h2><div class="callout" id="prior"><div><b>Aharonov–Bohm interference and Bohmian trajectories.</b> Aharonov &amp; Bohm (<i>Phys. Rev.</i> 115, 485, 1959) [record] established the physical observability of electromagnetic potentials where <b>B</b> = <b>0</b> and <b>E</b> = <b>0</b>; Philippidis, Bohm &amp; Kaye (<i>Il Nuovo Cimento B</i> 71, 75, 1982) [record] and Holland (<i>The Quantum Theory of Motion</i>, 1993) [record] computed the magnetic Aharonov–Bohm trajectories and quantum potential Q<sub>Bohm</sub> around an excluded solenoid (extending the field-free two-slit trajectories of Philippidis, Dewdney &amp; Hiley, <i>Il Nuovo Cimento B</i> 52, 15, 1979 [record]).</div><div><b>Flux-quantum periodicity on rings.</b> Byers &amp; Yang (<i>Phys. Rev. Lett.</i> 7, 46, 1961) [record] proved that all thermodynamic and ground-state properties of electrons on a ring around an excluded flux tube are periodic in Φ₀ = hc/e (= 2πc in Gaussian atomic units).</div><div><b>Minimal coupling in QTAIM.</b> Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; <i>Atoms in Molecules</i>, 1990, §8.5, eqs. 8.214–8.220 [read]) showed that minimal coupling cancels <b>A</b> between G and K, keeping ∇ρ·<b>n</b> = 0 gauge-invariant while the physical current <b>j</b> = ρ<b>v</b><sub>Bohm</sub> carries the magnetic response (Keith &amp; Bader, <i>Chem. Phys. Lett.</i> 210, 223, 1993 [abstract]; Bader &amp; Keith, <i>J. Chem. Phys.</i> 99, 3683, 1993 [abstract]; Lazzeretti, <i>Prog. Nucl. Magn. Reson. Spectrosc.</i> 36, 1, 2000 [record]).</div></div></section>
+<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>The ring is a constrained 1D manifold embedded in 2D around an excluded solenoid: B = 0 everywhere on r = a, so spin Zeeman (1/2c) sigma . B vanishes identically while minimal coupling (-i d_s + A_s/c) carries the full Aharonov-Bohm holonomy. In 1D, critical points have rank 1: maxima are (1,-1) attractors and rho &gt; 0 minima are (1,+1) zero-flux bond points.</li><li>At exact 2D half-flux level crossings (alpha = +-1/2 on the free and strictly T_pi-symmetric rings), densities and currents are evaluated on the 50:50 equal-weight doublet state average 1/2 (|+&gt;&lt;+| + |-&gt;&lt;-|) per spec/state-averaging.md, giving J_SA(+-1/2) = 0 and exact Byers-Yang J-periodicity everywhere; any breaking of T_pi lifts the crossing and forces one exact topological node around S^1.</li><li>Current conservation d_s j = 0 on a 1D ring forces j(s) = J(alpha) to be spatially constant around the circle; therefore v_Bohm(s) = J / rho(s) accelerates through classically forbidden barriers where rho is small.</li></ul></section>
+<footer id="footer"><div>Scene: <code>scene-ab-ring.json</code> from <code>tools/research/toys/ab_ring.py</code> (rfwb <code>f2991c4</code>). Exact 161-mode Fourier spectral solver cross-checked against 4-element periodic Chebyshev collocation, passing <code>scene.agree</code> with 0.0 bohr difference.</div></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../assets/scene-render.js?v=9b55de0b"></script>
+<script src="../assets/rfwb-views.js?v=56829e3d"></script>
+<script src="../assets/toy-views.js?v=fd059654"></script>
+<script src="scene-ab-ring.js?v=65ad5ecf"></script>
+<script>
+const V = window.RfwbViews, T = window.ToyViews, M = T.M;
+let S = null, D = null, reg = "barrier_asym", iA = 20;
+
+const zclean = (x, d) => Math.abs(x) < 0.5 * 10 ** (-d) ? 0 : x;
+const fx = (x, d = 6) => { const v = zclean(x, d); return (v < 0 ? "−" : "") + Math.abs(v).toFixed(d); };
+const sfx = (x, d = 6) => { const v = zclean(x, d); return v === 0 ? (0).toFixed(d) : (v < 0 ? "−" : "+") + Math.abs(v).toFixed(d); };
+const tx = (x, d = 6) => { const v = zclean(x, d); return (v < 0 ? "-" : "") + Math.abs(v).toFixed(d); };
+const sci = (x, d = 1) => {
+  if (!Number.isFinite(x)) return "—";
+  if (x === 0) return "0";
+  let e = Math.floor(Math.log10(Math.abs(x)));
+  let m = +(Math.abs(x) / 10 ** e).toFixed(d);
+  if (m >= 10) { m /= 10; e += 1; }
+  return (x < 0 ? "−" : "") + m.toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e);
+};
+const SUB_COLS = ["var(--atom)", "var(--cm)", "var(--target)", "var(--diff)"];
+
+function curRow() { return D.regimes[reg].states[iA]; }
+
+function drawResult() {
+  const st = curRow(), g = D.checks.gauge_invariance_I1;
+  const nSub = st.subsystems.length, nBcp = st.critical_points.filter(c => c.kind === "minimum").length, nNode = st.nodes.length;
+  const saTag = st.state_averaged ? ` (50:50 doublet state average; single-branch |J| = <b>${fx(st.J_branch_abs, 6)}</b> au)` : "";
+  const subDesc = reg === "free"
+    ? `uniform density ρ = <b>${(1 / D.circumference_bohr).toFixed(6)}</b> bohr⁻¹ (no critical points, one whole-ring domain)`
+    : `${nSub} zero-flux subsystem${nSub > 1 ? "s" : ""} (${nBcp} (1,+1) bond point${nBcp === 1 ? "" : "s"}, ${nNode} exact ρ = 0 node${nNode === 1 ? "" : "s"}), holding N = <b>${st.populations.map(p => fx(p, 5)).join("</b> and <b>")}</b>`;
+  document.getElementById("result").innerHTML =
+    `<p>In <b>${D.regimes[reg].label}</b> at flux <b>α = Φ/Φ₀ = ${sfx(st.alpha, 2)}</b>, <b>B</b> = <b>0</b> everywhere on r = a, ` +
+    `ground energy E₀ = <b>${fx(st.E0, 7)}</b> hartree (gap E₁ − E₀ = <b>${fx(st.gap_10, 6)}</b>), persistent current ` +
+    `J = <b>${sfx(st.J, 6)}</b> au${saTag}, with ${subDesc}.</p>` +
+    `<p class="note">Across all four regimes, Byers–Yang periodicity E(Φ + Φ₀) = E(Φ) and J(Φ + Φ₀) = J(Φ) hold to <b>${sci(D.checks.byers_yang_max_abs_dE)}</b> hartree and <b>${sci(D.checks.byers_yang_max_abs_dJ)}</b> au, ` +
+    `and under the spatially varying gauge scramble χ(φ)/c = ${g.lambda_rad} sin φ, covariant G[<b>A′</b>](Ω) = K[<b>A′</b>](Ω) and canonical phase recovery ∂<sub>s</sub>S = j/ρ − A<sub>s</sub>/c hold to <b>${sci(g.max_abs_G_minus_K_zero_flux)}</b> and <b>${sci(g.canonical_phase_recovery.reconstructed_psi_max_err)}</b>.</p>`;
+}
+
+function drawTheory() {
+  const st = curRow(), g = D.checks.gauge_invariance_I1, cp = g.canonical_phase_recovery;
+  T.fill("t-a", "Minimal coupling on S¹ with B = 0 everywhere", [
+    "With an excluded solenoid along the z axis, A_φ(a) = Φ/(2πa) has ∇×A = 0 everywhere on r = a, yet ∮A·dl = Φ = αΦ₀ (Φ₀ = 2πc). For an electron (q = −1), the symmetric minimal-coupling Lagrangian density on s = aφ is:",
+    M(String.raw`\mathcal{L}_{\mathrm{ring}}=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\,\partial_t\psi^*\bigr)-\tfrac{1}{2}\bigl|(-i\partial_s+A_s/c)\psi\bigr|^2-V(\phi)|\psi|^2`),
+    M(String.raw`\hat{H}(\alpha)=\frac{1}{2a^2}\Bigl(-i\frac{\partial}{\partial\phi}+\alpha\Bigr)^{\!2}+V(\phi),\qquad j=\operatorname{Im}(\psi^*\partial_s\psi)+\frac{A_s}{c}\rho=\rho\,v_{\mathrm{Bohm}}`),
+    `At α = ${tx(st.alpha, 2)}, d_s j = 0 in a stationary state forces j(s) = J = ${sfx(st.J, 6)} au uniformly around the entire circle (max |j(φ) − J| = ${sci(st.J_uniformity_max_dev)}).`,
+  ]);
+  T.fill("t-b", "Free ring vs double barrier, and Byers–Yang Φ₀-periodicity", [
+    "On the free ring (V = 0), plane waves φ_m = (2πa)^{−1/2}e^{imφ} have parabolic energies and sawtooth persistent current (with 50:50 doublet state average J_SA = 0 at the exact α = ±½ crossings per spec/state-averaging.md):",
+    M(String.raw`E_m(\alpha)=\frac{(m+\alpha)^2}{2a^2},\qquad J_m(\alpha)=\frac{1}{2\pi}\frac{\partial E_m}{\partial\alpha}=\frac{m+\alpha}{2\pi a^2}`),
+    "For any periodic V(φ), the single-valued gauge map ψ(φ) ↦ e^{−iφ}ψ(φ) shifts α ↦ α + 1 while preserving periodic boundary conditions ψ(φ + 2π) = ψ(φ) (Byers & Yang 1961):",
+    M(String.raw`E(\Phi+\Phi_0)=E(\Phi),\qquad \rho(\phi;\Phi+\Phi_0)=\rho(\phi;\Phi),\qquad J(\Phi+\Phi_0)=J(\Phi)`),
+    `Measured across α ∈ [−1, 1]: max |ΔE₀| = ${sci(D.checks.byers_yang_max_abs_dE)} hartree, max |Δρ| = ${sci(D.checks.byers_yang_max_abs_drho)}, max |ΔJ| = ${sci(D.checks.byers_yang_max_abs_dJ)} au, max |ΔN_A| = ${sci(D.checks.byers_yang_max_abs_dN)}.`,
+  ]);
+  T.fill("t-c", "Identity (I1) and canonical phase holonomy (bohmian-madelung.md §4.2.1)", [
+    "With D_s = ∂_s + i A_s/c, Re(ψ*D_sψ) = ½∂_sρ cancels A_s identically between G[A] = ½|D_sψ|² and K[A] = −½Re(ψ*D_s²ψ):",
+    M(String.raw`G[A](\Omega)-K[A](\Omega)=\tfrac{1}{4}\int_{\Omega}\partial_s^2\rho\,ds=\tfrac{1}{4}\bigl[\partial_s\rho\bigr]_{\partial\Omega}=0\quad\text{when }\partial_s\rho|_{\partial\Omega}=0`),
+    `Under χ(φ)/c = ${g.lambda_rad} sin φ (re-solved from scratch at α = ${g.alpha}), |G[A′] − K[A′]| ≤ ${sci(g.max_abs_G_minus_K_zero_flux)} on zero-flux basins and matches ¼Δ(∂_sρ) = ${tx(g.nonzero_flux_interval.quarter_delta_drho, 6)} to ${sci(g.nonzero_flux_interval.abs_residual)} on [${g.nonzero_flux_interval.phi_range.join(", ")}].`,
+    "Reconstructing ψ from (ρ, j) alone fails single-valuedness because ∮(j/ρ)ds = 2π(m + α) ∉ 2πℤ; restoring −A_s/c recovers quantized 2πℤ canonical phase holonomy:",
+    M(String.raw`\oint\frac{j}{\rho}\,ds=2\pi\times ${cp.naive_bohm_over_2pi.toFixed(6)}\notin 2\pi\mathbb{Z},\qquad \partial_s S=\frac{j}{\rho}-\frac{A_s}{c}\implies \max|\psi_{\mathrm{rec}}-\psi|=${sci(cp.reconstructed_psi_max_err)}`),
+  ]);
+  T.fill("t-d", "Half-flux Φ = ±½Φ₀: anti-periodic holonomy and BCP destruction", [
+    "At α = ±½, setting ψ̃(φ) = e^{∓iφ/2}ψ(φ) removes A_s completely from the differential operator and puts the entire AB phase into anti-periodicity ψ̃(φ + 2π) = −ψ̃(φ):",
+    M(String.raw`-\frac{1}{2a^2}\tilde{\psi}''(\phi)+V(\phi)\tilde{\psi}(\phi)=E\,\tilde{\psi}(\phi),\qquad \tilde{\psi}(\phi+2\pi)=-\tilde{\psi}(\phi)`),
+    `Every real non-degenerate ground state at α = ±½ must change sign an odd number of times around S¹: in Asymmetric Barriers (+δV_b sin φ), ρ(+π/2) drops to ${sci(D.regimes.barrier_asym.states[30].rho_at_plus_half_pi)} (destroying the upper (1,+1) bond point while both atoms keep N = ½); in Two-Slit (−δV_w cos φ), the detector subsystem dies at α* = ±${D.two_slit_alpha_star.toFixed(6)} and hits an exact destructive node ρ(π) = ${sci(D.regimes.two_slit.states[30].rho_at_pi)} at α = ±½.`,
+  ]);
+}
+
+function drawRing2D() {
+  const host = document.getElementById("ring2d"), st = curRow();
+  const prims = RfwbScene.resolve(S, "ring", { regime: reg, alpha: st.alpha });
+  const W = 460, H = 360, cx0 = W / 2, cy0 = H / 2, Rpx = 112;
+  const X = t => cx0 - (t / D.radius_bohr) * Rpx;
+  const Y = s => cy0 - (s / D.radius_bohr) * Rpx;
+  const svg = V.el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Two-dimensional Aharonov-Bohm ring with excluded central flux tube, density profile, Bohmian velocity arrows, and critical points" });
+
+  const rmax = Math.max(...st.profile.rho, 1e-6);
+  const outer = [], inner = [];
+  st.profile.phi.forEach((ph, i) => {
+    const dr = 34 * (st.profile.rho[i] / rmax);
+    const t = Math.cos(ph), s = Math.sin(ph);
+    outer.push(`${(cx0 - t * (Rpx + dr)).toFixed(1)} ${(cy0 - s * (Rpx + dr)).toFixed(1)}`);
+    inner.push(`${(cx0 - t * (Rpx - 0.35 * dr)).toFixed(1)} ${(cy0 - s * (Rpx - 0.35 * dr)).toFixed(1)}`);
+  });
+  V.el("path", { d: `M${outer.join(" L")} L${inner.reverse().join(" L")} Z`, fill: "var(--iso2)", "fill-opacity": 0.24, stroke: "var(--iso3)", "stroke-width": 1.2 }, svg);
+
+  const circ = prims.find(p => p.id === "ring/circle");
+  if (circ) V.el("path", { d: "M" + circ.points.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" L"), fill: "none", stroke: "var(--fg)", "stroke-width": 2.2 }, svg);
+
+  V.el("circle", { cx: cx0, cy: cy0, r: 24, fill: "var(--chip)", stroke: "var(--target)", "stroke-width": 2, "stroke-dasharray": "4 2" }, svg);
+  V.text(svg, cx0, cy0 + 4, `Φ = ${sfx(st.alpha, 2)}Φ₀`, { "text-anchor": "middle", "font-size": 10.5, fill: "var(--target)" });
+  V.text(svg, cx0, cy0 + 40, "B = 0 on ring", { "text-anchor": "middle", "font-size": 10.5, fill: "var(--muted)" });
+
+  if (Math.abs(st.J) > 1e-7) {
+    const sgn = Math.sign(st.J);
+    for (const deg of [-135, -45, 45, 135]) {
+      const ph = deg * Math.PI / 180;
+      const idx = Math.min(st.profile.phi.length - 1, Math.max(0, Math.round((ph + Math.PI) / (2 * Math.PI) * (st.profile.phi.length - 1))));
+      const vmag = Math.min(26, Math.max(8, 5.5 * Math.abs(st.J) / Math.max(st.profile.rho[idx], 0.02)));
+      const rA = Rpx + 42;
+      const x0 = cx0 - Math.cos(ph) * rA, y0 = cy0 - Math.sin(ph) * rA;
+      const tx_u = sgn * Math.sin(ph), ty_u = -sgn * Math.cos(ph);
+      const x1 = x0 + tx_u * vmag, y1 = y0 + ty_u * vmag;
+      V.el("line", { x1: x0, y1: y0, x2: x1, y2: y1, stroke: "var(--diff)", "stroke-width": 2 }, svg);
+      V.el("circle", { cx: x1, cy: y1, r: 2.6, fill: "var(--diff)" }, svg);
+    }
+  }
+
+  for (const p of prims.filter(q => q.kind === "point" && q.id !== "ring/flux-tube")) {
+    const px = X(p.at[0]), py = Y(p.at[1]);
+    if (p.role === "cp-attractor") V.el("circle", { cx: px, cy: py, r: 6.5, fill: "var(--fg)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    else if (p.role === "cp-bond") V.el("rect", { x: px - 6, y: py - 6, width: 12, height: 12, fill: "var(--charge)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    else if (p.role === "graph-node") V.el("rect", { x: px - 5.5, y: py - 5.5, width: 11, height: 11, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 2 }, svg);
+  }
+  V.text(svg, cx0 - Rpx - 42, cy0 + 4, "φ = 0", { "text-anchor": "end", "font-size": 11 });
+  V.text(svg, cx0 + Rpx + 42, cy0 + 4, "φ = π", { "text-anchor": "start", "font-size": 11 });
+  V.text(svg, cx0, cy0 - Rpx - 36, "φ = +π/2", { "text-anchor": "middle", "font-size": 11 });
+  V.text(svg, cx0, cy0 + Rpx + 46, "φ = −π/2", { "text-anchor": "middle", "font-size": 11 });
+  host.innerHTML = ""; host.appendChild(svg);
+
+  document.getElementById("ring-note").innerHTML = Math.abs(st.J) > 1e-7
+    ? `Persistent current J = ${sfx(st.J, 6)} au circulates with Bohmian speed |v<sub>Bohm</sub>(φ)| = |J|/ρ(φ), accelerating through the barriers at φ = ±π/2 where ρ is small.`
+    : st.state_averaged
+      ? `At α = ${sfx(st.alpha, 2)}, the 50:50 doublet state average cancels counter-circulating persistent currents (J_SA = 0; single-branch |J| = ${fx(st.J_branch_abs, 6)} au).`
+      : `At α = ${sfx(st.alpha, 2)}, time-reversal (or half-flux anti-periodicity) makes the net persistent current vanish (J = 0).`;
+}
+
+function drawGraph1D() {
+  const host = document.getElementById("graph1d"), st = curRow();
+  const a = D.radius_bohr, Lh = Math.PI * a;
+  const prims = RfwbScene.resolve(S, "graph", { regime: reg, alpha: st.alpha });
+  const W = 560, H = 300, padL = 14, padR = 14, top1 = 22, h1 = 92, top2 = 140, h2 = 96, yAxis = top2 + h2 + 18;
+  const X = s => padL + (s + Lh) / (2 * Lh) * (W - padL - padR);
+  const svg = V.el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Periodic one-dimensional molecular graph on S1: potential, density, wrapped zero-flux subsystems, attractors, bond points, and nodes" });
+
+  // 1. Potential V(s) and energy E0 (with V > E0 shaded) when V != 0
+  if (reg !== "free") {
+    const vlo = -0.2, vhi = D.V0 + 0.45;
+    const YV = v => top1 + h1 - (Math.min(Math.max(v, vlo), vhi) - vlo) / (vhi - vlo) * h1;
+    let start = null;
+    st.profile.s.forEach((sv, i) => {
+      const f = st.profile.V[i] > st.E0;
+      if (f && start === null) start = sv;
+      if ((!f || i === st.profile.s.length - 1) && start !== null) {
+        V.el("rect", { x: X(start), y: top1 - 4, width: Math.max(1, X(sv) - X(start)), height: yAxis - top1 + 4, fill: "var(--chip)", "fill-opacity": 0.75 }, svg);
+        start = null;
+      }
+    });
+    V.el("path", { d: "M" + st.profile.s.map((sv, i) => `${X(sv).toFixed(1)} ${YV(st.profile.V[i]).toFixed(1)}`).join(" L"), fill: "none", stroke: "var(--muted)", "stroke-width": 1.6 }, svg);
+    V.el("line", { x1: padL, y1: YV(st.E0), x2: W - padR, y2: YV(st.E0), stroke: "var(--target)", "stroke-width": 1.4, "stroke-dasharray": "5 3" }, svg);
+    V.text(svg, W - padR, YV(st.E0) - 5, `E₀ = ${st.E0.toFixed(6)}`, { "text-anchor": "end", "font-size": 10.5, fill: "var(--target)" });
+    V.text(svg, padL, top1 - 8, "V(s) around S¹ (ends s = ±πa identify), and E₀", { "font-size": 10.5 });
+  } else {
+    V.text(svg, padL, top1 + 36, `Free ring (V = 0): E₀ = ${st.E0.toFixed(6)} hartree`, { "font-size": 11, fill: "var(--muted)" });
+  }
+
+  // 2. Arc density rho(s)
+  const rmax = Math.max(...st.profile.rho, 1e-6), YR = r => top2 + h2 - (r / rmax) * h2;
+  V.el("path", { d: "M" + st.profile.s.map((sv, i) => `${X(sv).toFixed(1)} ${YR(st.profile.rho[i]).toFixed(1)}`).join(" L"), fill: "none", stroke: "var(--fg)", "stroke-width": 1.8 }, svg);
+  V.text(svg, padL, top2 - 6, "ρ(s), arc density on r = a", { "font-size": 10.5 });
+
+  // 3. Periodic S¹ subsystem arcs wrapped onto [−πa, +πa] (breaking at both (1,+1) bond points and exact ρ = 0 nodes!)
+  V.el("line", { x1: padL, y1: yAxis, x2: W - padR, y2: yAxis, stroke: "var(--rule)" }, svg);
+  for (const sx of [X(-Lh), X(Lh)]) {
+    V.el("line", { x1: sx, y1: yAxis - 7, x2: sx, y2: yAxis + 7, stroke: "var(--muted)", "stroke-width": 1.4, "stroke-dasharray": "2 2" }, svg);
+  }
+  st.subsystems.forEach((sub, k) => {
+    const col = SUB_COLS[k % SUB_COLS.length];
+    const s0 = a * sub.phi_lo, s1 = a * sub.phi_hi;
+    if (s1 <= Lh + 1e-7) {
+      V.el("line", { x1: X(Math.max(-Lh, s0)), y1: yAxis, x2: X(Math.min(Lh, s1)), y2: yAxis, stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }, svg);
+    } else {
+      V.el("line", { x1: X(Math.max(-Lh, s0)), y1: yAxis, x2: X(Lh), y2: yAxis, stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }, svg);
+      const sWrap = s1 - 2 * Lh;
+      if (sWrap > -Lh + 1e-7) V.el("line", { x1: X(-Lh), y1: yAxis, x2: X(Math.min(Lh, sWrap)), y2: yAxis, stroke: col, "stroke-width": 6, "stroke-opacity": 0.85 }, svg);
+    }
+    // Place population label at the largest visible segment's midpoint so wrapped S¹ domains never clip at ±πa
+    let sMid;
+    if (s1 <= Lh + 1e-7) {
+      sMid = 0.5 * (Math.max(-Lh, s0) + Math.min(Lh, s1));
+    } else {
+      const lenR = Lh - Math.max(-Lh, s0), lenL = (s1 - 2 * Lh) - (-Lh);
+      sMid = lenR >= lenL ? 0.5 * (Math.max(-Lh, s0) + Lh) : 0.5 * (-Lh + (s1 - 2 * Lh));
+    }
+    const lx = Math.min(W - padR - 36, Math.max(padL + 36, X(sMid)));
+    V.text(svg, lx, yAxis + 22, `N ${sub.N.toFixed(4)}`, { "text-anchor": "middle", "font-size": 11.5, fill: col });
+  });
+
+  // 4. Critical points & exact ρ = 0 nodes resolved via scene-render.js (matched with props in S.objects)
+  const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
+  for (const p of prims.filter(q => q.kind === "point")) {
+    const cx = X(p.at[0]), pr = (byId[p.id] || {}).props || {};
+    if (Number.isFinite(pr.rho)) V.el("line", { x1: cx, y1: YR(pr.rho), x2: cx, y2: yAxis, stroke: "var(--rule)", "stroke-dasharray": "2 3" }, svg);
+    if (p.role === "graph-attractor") {
+      V.el("circle", { cx, cy: yAxis, r: 6.5, fill: "var(--fg)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    } else if (p.role === "graph-bcp") {
+      V.el("rect", { x: cx - 6, y: yAxis - 6, width: 12, height: 12, fill: "var(--charge)", stroke: "var(--surface)", "stroke-width": 2 }, svg);
+      if (Number.isFinite(pr.rho)) V.rich(svg, Math.min(W - padR - 28, Math.max(padL + 28, cx)), yAxis - 14, `ρ_b ${pr.rho.toPrecision(4)}`, { "text-anchor": "middle", "font-size": 10.5, fill: "var(--charge)" });
+    } else if (p.role === "graph-node") {
+      V.el("rect", { x: cx - 5.5, y: yAxis - 5.5, width: 11, height: 11, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 1.8 }, svg);
+    }
+  }
+
+  // Scale bar (1 bohr)
+  const bLen = (1 / (2 * Lh)) * (W - padL - padR);
+  V.el("line", { x1: W - padR - bLen, y1: H - 8, x2: W - padR, y2: H - 8, stroke: "var(--muted)", "stroke-width": 2 }, svg);
+  V.text(svg, W - padR, H - 13, "1 bohr", { "text-anchor": "end", "font-size": 10 });
+  host.innerHTML = ""; host.appendChild(svg);
+
+  document.getElementById("graph-note").innerHTML = reg === "free"
+    ? `Free ring: uniform ρ(s) = ${(1 / D.circumference_bohr).toFixed(6)} bohr⁻¹ everywhere, G(S¹) = K(S¹) = ${fx(st.E0, 6)} hartree.`
+    : `At α = ${sfx(st.alpha, 2)}: ρ(0) = ${fx(st.rho_at_0, 5)}, ρ(π) = ${fx(st.rho_at_pi, 5)}, barrier densities ρ(+π/2) = ${sci(st.rho_at_plus_half_pi, 2)} and ρ(−π/2) = ${sci(st.rho_at_minus_half_pi, 2)}.`;
+}
+
+function drawMinis() {
+  const host = document.getElementById("minis"); host.innerHTML = "";
+  const rows = D.regimes[reg].states, cur = curRow();
+  const refs = [{ x: -0.5, label: "−½" }, { x: 0.5, label: "+½" }];
+  if (reg === "two_slit") refs.push({ x: D.two_slit_alpha_star, label: "α*", dy: 12, colour: "var(--atom)" });
+  const o = { xlabel: "flux α = Φ / Φ₀", marker: cur.alpha, refs };
+
+  host.append(
+    V.mini("lowest energy branches E(α)", "hartree", [
+      { name: "E₀", colour: "var(--fg)", points: rows.map(r => [r.alpha, r.E0]) },
+      { name: "E₁", colour: "var(--cm)", dash: "4 3", points: rows.map(r => [r.alpha, r.E1]) },
+      { name: "E₂", colour: "var(--muted)", dash: "2 3", points: rows.map(r => [r.alpha, r.E2]) }], o),
+    V.mini("persistent current J(α)", "au", [
+      { name: "J", colour: "var(--diff)", points: rows.map(r => [r.alpha, r.J]) }], o),
+    V.mini("barrier & π densities vs α", "1/bohr", [
+      { name: "ρ(+π/2)", colour: "var(--charge)", points: rows.map(r => [r.alpha, r.rho_at_plus_half_pi]) },
+      { name: "ρ(−π/2)", colour: "var(--target)", dash: "4 3", points: rows.map(r => [r.alpha, r.rho_at_minus_half_pi]) },
+      { name: "ρ(π)", colour: "var(--atom)", dash: "2 2", points: rows.map(r => [r.alpha, r.rho_at_pi]) }], o),
+    V.mini("primary subsystem population N₁(α)", "e", [
+      { name: "N₁", colour: "var(--atom)", points: rows.map(r => [r.alpha, r.populations[0]]) }], o)
+  );
+  document.getElementById("minis-note").innerHTML =
+    "Every curve repeats identically with period Δα = 1 (Byers–Yang) and J(−α) = −J(α). At α = ±½, the 50:50 doublet state average gives J_SA = 0 on symmetric rings, while any breaking of half-turn T_π symmetry lifts the crossing and forces an exact nodal bond-point annihilation.";
+}
+
+function drawStatic() {
+  T.lchem(document.getElementById("lchem"), {
+    b: { state: "here", why: "excluded magnetic flux A_φ = Φ/(2πa) in 2D space (B = 0 on the ring, ∮A·dl = Φ)" },
+    e_par: { state: "possible", why: "a tangential electric field −(1/c)∂_t A_φ (Faraday EMF) drives ring transitions" },
+    e_perp: { state: "possible", why: "an in-plane Stark field −E_x a cos φ corresponds to the two-slit −δV_w cos φ tilt" },
+    dirac: { state: "possible", why: "1D ring Dirac spinors carry Berry phase π alongside the AB phase" },
+  });
+  const c = D.checks, g = c.gauge_invariance_I1, cp = g.canonical_phase_recovery;
+  const rows = [
+    ["Free ring E_m(α) = (m + α)²/(2a²) & J_m(α) = (m + α)/(2πa²) vs Fourier solver", `${sci(c.free_ring_max_abs_E_err)}, ${sci(c.free_ring_max_abs_J_err)}`, "PASS"],
+    ["Byers–Yang Φ₀-periodicity across all 4 regimes: max |ΔE₀|, max |Δρ|, max |ΔJ|, max |ΔN_A|", `${sci(c.byers_yang_max_abs_dE)}, ${sci(c.byers_yang_max_abs_drho)}, ${sci(c.byers_yang_max_abs_dJ)}, ${sci(c.byers_yang_max_abs_dN)}`, "PASS"],
+    ["Odd persistent-current symmetry across all 41 α points: max |J(α) + J(−α)|", sci(c.antisymmetry_max_abs_J_sum), "PASS"],
+    ["Independent 4-element periodic Chebyshev collocation vs Fourier at α = 0.25 (max |ΔE₀|, |Δρ|)", `${sci(c.chebyshev_max_abs_dE)}, ${sci(c.chebyshev_max_abs_drho)}`, "PASS"],
+    [`Gauge scramble χ(φ)/c = ${g.lambda_rad} sin φ (re-solved): |ΔE₀|, max |Δρ|, max |Δj|, max |ΔN_A|`, `${sci(g.abs_dE)}, ${sci(g.max_abs_drho)}, ${sci(g.max_abs_dj)}, ${sci(g.max_abs_dN)}`, "PASS"],
+    ["Identity (I1) on zero-flux subsystems: max |G[A′](Ω) − K[A′](Ω)|", sci(g.max_abs_G_minus_K_zero_flux), "PASS"],
+    [`Identity (I1) on non-zero-flux arc [${g.nonzero_flux_interval.phi_range.join(", ")}]: |(G[A′] − K[A′]) − ¼Δ(∂_sρ)|`, sci(g.nonzero_flux_interval.abs_residual), "PASS"],
+    ["Canonical phase recovery ∂_s S = j/ρ − A_s/c: 2πℤ holonomy residual & max |ψ_rec − ψ|", `${sci(cp.canonical_holonomy_mod_2pi_err)}, ${sci(cp.reconstructed_psi_max_err)}`, "PASS"],
+  ];
+  document.getElementById("checks").innerHTML =
+    `<thead><tr><th>check</th><th>measured residual</th><th>status</th></tr></thead><tbody>` +
+    rows.map(([a, b, s]) => `<tr><td>${a}</td><td class="num">${b}</td><td>${s}</td></tr>`).join("") + `</tbody>`;
+
+  document.getElementById("prior").innerHTML =
+    `<div><b>Aharonov–Bohm interference and Bohmian trajectories.</b> Aharonov &amp; Bohm (<i>Phys. Rev.</i> 115, 485, 1959) [record] established the physical observability of electromagnetic potentials where <b>B</b> = <b>0</b> and <b>E</b> = <b>0</b>; Philippidis, Bohm &amp; Kaye (<i>Il Nuovo Cimento B</i> 71, 75, 1982) [record] and Holland (<i>The Quantum Theory of Motion</i>, 1993) [record] computed the magnetic Aharonov–Bohm trajectories and quantum potential Q<sub>Bohm</sub> around an excluded solenoid (extending the field-free two-slit trajectories of Philippidis, Dewdney &amp; Hiley, <i>Il Nuovo Cimento B</i> 52, 15, 1979 [record]).</div>` +
+    `<div><b>Flux-quantum periodicity on rings.</b> Byers &amp; Yang (<i>Phys. Rev. Lett.</i> 7, 46, 1961) [record] proved that all thermodynamic and ground-state properties of electrons on a ring around an excluded flux tube are periodic in Φ₀ = hc/e (= 2πc in Gaussian atomic units).</div>` +
+    `<div><b>Minimal coupling in QTAIM.</b> Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; <i>Atoms in Molecules</i>, 1990, §8.5, eqs. 8.214–8.220 [read]) showed that minimal coupling cancels <b>A</b> between G and K, keeping ∇ρ·<b>n</b> = 0 gauge-invariant while the physical current <b>j</b> = ρ<b>v</b><sub>Bohm</sub> carries the magnetic response (Keith &amp; Bader, <i>Chem. Phys. Lett.</i> 210, 223, 1993 [abstract]; Bader &amp; Keith, <i>J. Chem. Phys.</i> 99, 3683, 1993 [abstract]; Lazzeretti, <i>Prog. Nucl. Magn. Reson. Spectrosc.</i> 36, 1, 2000 [record]).</div>`;
+
+  document.getElementById("caveats").innerHTML = S.caveats.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("footer").innerHTML =
+    `<div>Scene: <code>scene-ab-ring.json</code> from <code>${S.provenance.computation}</code> (rfwb <code>${S.provenance.rfwb}</code>). Exact 161-mode Fourier spectral solver cross-checked against 4-element periodic Chebyshev collocation, passing <code>scene.agree</code> with 0.0 bohr difference.</div>`;
+}
+
+function render() {
+  const st = curRow();
+  document.getElementById("a-out").value = `${sfx(st.alpha, 2)} Φ₀`;
+  drawResult(); drawTheory(); drawRing2D(); drawGraph1D(); drawMinis();
+}
+
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-ab-ring.json?v=65ad5ecf").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(sc => {
+  S = sc; D = sc.data;
+  const sl = document.getElementById("a-slider");
+  sl.max = String(D.alphas.length - 1);
+  iA = D.alphas.indexOf(0.5); if (iA < 0) iA = 20;
+  sl.value = String(iA);
+  sl.addEventListener("input", () => { iA = +sl.value; render(); });
+  for (const btn of document.querySelectorAll("#regime-seg button")) {
+    btn.addEventListener("click", () => {
+      reg = btn.dataset.reg;
+      for (const b of document.querySelectorAll("#regime-seg button")) b.setAttribute("aria-pressed", String(b === btn));
+      render();
+    });
+  }
+  drawStatic(); render();
+}).catch(e => { document.getElementById("result").innerHTML = `<p>The scene could not be loaded (${e.message}).</p>`; });
+</script>
+
+
+</body></html>

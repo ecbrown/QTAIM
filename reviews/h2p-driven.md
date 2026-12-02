@@ -22,3 +22,5 @@
   - Free-tunnelling moving-surface Reynolds closure (`Gate 5`): $6.32 \times 10^{-10}$ ($R = 2.0$) and $1.60 \times 10^{-10}$ ($R = 6.0$) vs frozen-surface errors $0.4134\,e$ and $0.0268\,e$.
 - **Findings Resolution (`docs/status/reviews/driven-findings.md`) & Headless Node DOM Sweep:**
   - All 5 Part-A and 6 Part-B review items resolved; headless sweep across all 149 interactive DOM states (`R = 2.0, 6.0`, strobes `0..13`, driven `0..23`, tunnelling `0..35`, play/pause, 3D toggles) produced `0` exceptions, `0` `undefined`/`NaN`, `0` `-0.00`, `0` `DMN`, and `0` `Eric`.
+
+- **Post-Remediation Audit (`rfwb 698e6b2`):** Converted upstairs `BO` to downstairs `ℒ_BO`, changed volume-integrated Lagrangian symbol `\mathcal{L} = \int` to `L = \int` (`L324`), and updated `#links` to relative site slugs.

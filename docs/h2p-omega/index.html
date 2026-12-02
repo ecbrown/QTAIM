@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>H₂⁺ and HD⁺ at Frequency ω</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one column. The math (Bader 1990 and the field, for the system and its atoms) comes first, then the
+   interactive views: controls, the 2D meridian beside the 0D tables, then the parameter-axis and 1D plots. */
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --path: #8a96a3; --iso1: #9cc3e6; --iso2: #4a8fc9; --iso3: #1d5e9c; --iso4: #0d3b66; --ias: #d08a2e;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --path: #66727e; --iso1: #4f86b8; --iso2: #6fa8dc; --iso3: #9cc3e6; --iso4: #cfe2f3; --ias: #e9a24a; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1120px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.12; } h2 { font-size: 20px; } h3 { font-size: 16.5px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; position: sticky; top: 0; z-index: 2; }
+.controls label { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+.controls input[type=range] { width: min(320px, 60vw); accent-color: var(--target); }
+.controls output { font-family: var(--mono); font-size: 14px; color: var(--fg); min-width: 8ch; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.seg button { font: 600 14px var(--display); padding: 5px 14px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.seg button:focus-visible, input:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; vertical-align: middle; margin-right: 5px; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+td { font-family: var(--mono); font-size: 13px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 9px 12px; font-size: 13px; display: grid; gap: 4px; }
+.callout b { font-family: var(--display); font-weight: 600; }
+.callout[hidden] { display: none; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+ul.caveats { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); max-width: 90ch; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+code { font-family: var(--mono); font-size: 0.92em; }
+/* the math */
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 18px; }
+.tier { display: grid; gap: 10px; }
+.tier > h3 small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-left: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 13px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.col.changes { grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 12px 26px; }
+.col .ch { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); grid-column: 1 / -1; }
+.col.changes .item { display: grid; gap: 5px; align-content: start; min-width: 0; }
+.col p { font-size: 13.5px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 3px 1px; font-size: 15.5px; }
+.eq.raw { font: 12.5px var(--mono); white-space: pre-wrap; color: var(--muted); }
+.num { font-family: var(--mono); font-size: 0.95em; }
+#regimes td, #regimes th { font-family: var(--body); white-space: normal; text-align: left; vertical-align: top; font-size: 13px; }
+#regimes tr.here td { background: var(--chip); font-weight: 600; }
+/* Bader's picture: 2D beside 3D */
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.space { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--inset);
+  cursor: grab; touch-action: none; }
+.space:active { cursor: grabbing; }
+.space canvas { display: block; width: 100%; height: 100%; }
+.space .lab { position: absolute; font: 600 15px var(--display); color: var(--fg); pointer-events: none; transform: translate(-50%, 60%); }
+.space .lab.bcp { font: 500 12px var(--mono); color: var(--charge); transform: translate(-50%, 40%); white-space: nowrap; }
+.space .lab.nuc { transform: translate(-50%, -100%); }
+.legend .disc { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; }
+#graph2d svg { width: 100%; height: auto; display: block; }
+.space .msg { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; font-size: 13px; color: var(--muted); }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.toggles label { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.toggles input { accent-color: var(--iso2); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+/* the properties against F */
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
+@media (max-width: 860px) { .two, .pair, .pair2 { grid-template-columns: 1fr; } .col.changes { grid-template-columns: 1fr; } }
+.legend .disc { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 3px; vertical-align: -1px; }
+#graph2d svg { width: 100%; height: auto; display: block; }
+.play { font: 500 13px var(--body); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); color: var(--fg); cursor: pointer; }
+.play[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.play:focus-visible { outline: 2px solid var(--cm); outline-offset: 2px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../climb/">← The Climb</a></div>
+<main>
+<header>
+  <div class="eyebrow">ℒ<sub>BO</sub> plus a field at frequency ω · dynamic dipole response</div>
+  <h1>H₂⁺ and HD⁺ in a field at frequency ω</h1>
+  <p class="lede">Light whose wavelength is far larger than the ion drives its electron back and forth along the bond at
+    the light's frequency ω. Below the ion's first excitation the electron follows in step with the field. Bader's atoms
+    follow it too: each atom's population, the bond point and the interatomic surface swing at ω, by amounts that
+    grow as ω approaches the excitation. The static page is this page at ω = 0. Everything here is first order in the
+    field and exact in the basis (<span id="basis-name">…</span>, R = 2.0 bohr, clamped nuclei).</p>
+  <div class="result" id="result"></div>
+</header>
+
+<section class="panel theory" aria-labelledby="theory-h">
+  <h2 id="theory-h">From the Lagrangian to the atoms at frequency ω</h2>
+  <p class="note">Lagrangian first, then the system, then its atoms. Every formula carries the numbers at the frequency
+    selected below. Atomic units throughout (ħ = mₑ = e = 1). (B1), (T1), (P1) and (P2) are the first-order laws of
+    <code>spec/zero-flux-response.md</code>; (P1) and (P2) are Bader's basin and surface terms.</p>
+  <div class="tier">
+    <h3>The Lagrangian, with the field switched on at ω<small>chemical-lagrangian.md §2.2, §2.5</small></h3>
+    <div class="col" id="lag"></div>
+  </div>
+  <div class="tier">
+    <h3>The system<small>the whole ion</small></h3>
+    <div class="pair"><div class="col" id="sys-a"></div><div class="col" id="sys-b"></div></div>
+  </div>
+  <div class="tier">
+    <h3>The subsystems<small>its atoms, Ω</small></h3>
+    <div class="pair"><div class="col" id="sub-a"></div><div class="col" id="sub-b"></div></div>
+  </div>
+</section>
+
+<div class="controls">
+  <span class="seg" role="group" aria-label="Basis" id="basis-seg">
+    <button type="button" data-basis="sto" aria-pressed="true">exponential (cusp)</button>
+    <button type="button" data-basis="gauss" aria-pressed="false">Gaussian (teaching)</button>
+  </span>
+  <label for="w-slider">Frequency ω <input type="range" id="w-slider" min="0" max="15" step="1" value="8"><output id="w-out"></output></label>
+  <span class="seg" role="group" aria-label="Molecule">
+    <button type="button" data-mol="H2+" aria-pressed="true">H₂⁺</button>
+    <button type="button" data-mol="HD+" aria-pressed="false">HD⁺</button>
+  </span>
+  <label for="phase">Phase ωt <input type="range" id="phase" min="0" max="360" step="5" value="0"><output id="phase-out"></output></label>
+  <button type="button" class="play" id="play" aria-pressed="false">Play</button>
+</div>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">2D</span>The molecular graph, swinging at ω</h2>
+    <div id="graph2d"></div>
+    <div class="legend">
+      <span><b class="disc" style="background:var(--atom)"></b><b class="disc" style="background:var(--cm)"></b>nuclei, each its atom's (3,−3) attractor</span>
+      <span><i style="border-color:var(--atom);border-top-width:5px"></i><i style="border-color:var(--cm);border-top-width:5px"></i>bond path, coloured by basin</span>
+      <span style="color:var(--charge)">■ (3,−1) bond critical point</span><span>⬚ without the field</span>
+    </div>
+    <p class="note" id="graph-note"></p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">1D</span>How far the interatomic surface swings</h2>
+    <div id="u1plot" style="max-width:460px"></div>
+    <p class="note" id="u1-note"></p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><span class="dim">ω axis</span>Everything against the frequency</h2>
+  <p class="note">The dashed line is the selected ω; the solid line is the first excitation, where every amplitude diverges.
+    Per unit field; multiply by F for the swing. Left atom: violet; right: blue.</p>
+  <div class="minis" id="minis"></div>
+</section>
+
+<section class="panel">
+  <h2>Checks</h2>
+  <div class="tablewrap"><table id="checks"></table></div>
+  <p class="note" id="checks-note"></p>
+</section>
+
+<section class="panel">
+  <h2>Where QTAIM specialists have worked on this</h2>
+  <div class="callout" id="prior"></div>
+</section>
+
+<section class="panel">
+  <h2>Caveats</h2>
+  <ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"></ul>
+</section>
+
+<footer id="footer"></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../assets/scene-render.js?v=9b55de0b"></script>
+<script src="../assets/rfwb-views.js?v=56829e3d"></script>
+<script>
+const V = window.RfwbViews;
+const HARTREE_EV = 27.211386245988;          // CODATA 2018
+const F_SHOW = 0.001, MAGNIFY = 25;          // the displayed swing: F = 0.001 au, bond-point motion drawn x25 (declared)
+const state = { i: 8, molecule: "H2+", phase: 0 };
+let S = null, timer = null;
+
+function eq(tex) {
+  const d = document.createElement("div"); d.className = "eq";
+  if (window.katex) {
+    try { d.innerHTML = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: false })
+            .replace(/<mi mathvariant="script"([^>]*)>L<\/mi>/g, '<mi mathvariant="normal"$1>ℒ</mi>'); return d; } catch (e) { /* source */ }
+  }
+  d.classList.add("raw"); d.textContent = tex; return d;
+}
+function fill(id, head, parts) {
+  const box = document.getElementById(id); box.innerHTML = "";
+  const h = document.createElement("div"); h.className = "ch"; h.innerHTML = head; box.appendChild(h);
+  for (const part of parts) box.appendChild(typeof part === "object" ? eq(part.tex) : Object.assign(document.createElement("p"), { innerHTML: part }));
+}
+const M = tex => ({ tex });
+const n4 = x => (x < 0 ? "-" : "") + Math.abs(x).toFixed(4), n6 = x => (x < 0 ? "-" : "") + Math.abs(x).toFixed(6);
+// three significant figures, fixed notation (book_values.py sig3): for anything that carries Bader's surface term, which
+// depends on where the exponent optimization lands far more than the energy does (h2p-vib.html, vib_endpoints.py)
+const dp3 = x => Math.max(0, 2 - Math.floor(Math.log10(Math.abs(x))));
+const s3 = x => x === 0 ? "0" : (x < 0 ? "-" : "") + Math.abs(x).toFixed(dp3(x)), u3 = x => s3(x).replace("-", "−");
+const sci = (x, d = 1) => { if (x === 0) return "0"; const e = Math.floor(Math.log10(Math.abs(x))); return (x < 0 ? "−" : "") + (Math.abs(x) / 10 ** e).toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e); };
+const row = () => S.tables.points[state.i];
+
+function drawTheory() {
+  const r = row(), p = S.series.first_pole, w = r.omega, de = p.excitation_hartree, z10 = p.transition_dipole_z;
+  fill("lag", "ℒ<sub>BO</sub> and the oscillating field", [
+    "Lagrangian first. With clamped nuclei the electron's Lagrangian density is Bader's, plus the potential energy of the electron in the field. The field now changes sign at the frequency ω:",
+    M(String.raw`\mathcal{L}(\mathbf r,t)=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\,\partial_t\psi^*\bigr)-\tfrac12|\nabla\psi|^2-V|\psi|^2-F\cos(\omega t)\,(z-z_0)\,|\psi|^2`),
+    "Schwinger's principle (stationary action) gives the time-dependent Schrödinger equation. To first order in F, the steady response has one part at e<sup>−iωt</sup> and one at e<sup>+iωt</sup>. Each is a sum over the field-free states k, and one line of algebra adds the two denominators:",
+    M(String.raw`\frac{1}{\Delta E_k-\omega}+\frac{1}{\Delta E_k+\omega}=\frac{2\,\Delta E_k}{\Delta E_k^{2}-\omega^{2}},\qquad \Delta E_k=E_k-E_0`),
+    `For the first excitation here, ΔE₁ = ${n4(de)} hartree and ω = ${n4(w)}: the factor is ${n4(2 * de / (de * de - w * w))}, against ${n4(2 / de)} at ω = 0.`,
+  ]);
+  fill("sys-a", "The density and the polarizability", [
+    "So the density swings in step with the field (below the first excitation there is no damping and no lag):",
+    M(String.raw`\rho(\mathbf r,t)=\rho_0+F\,\rho_1(\mathbf r;\omega)\cos\omega t,\qquad \rho_1=2\psi_0\psi_1(\omega),\quad \psi_1(\omega)=-\sum_k\psi_k\,z_{k0}\,\frac{\Delta E_k}{\Delta E_k^2-\omega^2}`),
+    M(String.raw`\alpha(\omega)=2\sum_k |z_{k0}|^2\,\frac{\Delta E_k}{\Delta E_k^{2}-\omega^{2}} = ${r.alpha_sum_over_states.toFixed(6)}\ \text{au}`),
+    `At ω = 0 this is the static α∥ = ${S.tables.points[0].alpha_sum_over_states.toFixed(6)}. The first excitation, σ<sub>g</sub> → σ<sub>u</sub>, carries f∥ = ${p.oscillator_strength_parallel.toFixed(4)} of the one-electron oscillator strength (z₁₀ = ${n4(z10)}), so α(ω) follows it closely.`,
+  ]);
+  fill("sys-b", "Two ways to the same dipole", [
+    "The dipole is the field's handle on the ion, and it can be read two ways: from the sum over states, or as the first moment of ρ₁ itself:",
+    M(String.raw`-\int z\,\rho_1(\mathbf r;\omega)\,d^3r=${r.alpha_from_dipole.toFixed(6)}\qquad \int\rho_1\,d^3r=${sci(r.int_rho1_all_space)}`),
+    "The second integral says the electron is conserved: what one atom gains, the other loses.",
+  ]);
+  fill("sub-a", "Bader's atoms at frequency ω", [
+    "Every first-order law of the static page is linear in ρ₁, so each holds at ω with ρ₁(ω) in its place. The left atom's population swings by a basin term (P1) plus a surface term (P2):",
+    M(String.raw`\frac{dN_{\rm left}}{dF}(\omega)=\int_{\Omega(0)}\rho_1\,d\tau+\oint\rho_0\,u_1\,dS=${n4(r.dN0_dF_bulk)}+${s3(r.dN0_dF_surface)}=${s3(r.dN0_dF)}`),
+    "The bond point (B1) and the surface (T1) move with it:",
+    M(String.raw`H\,\delta\mathbf r_b=-\nabla\rho_1(\omega):\quad \frac{\delta z_b}{F}=${s3(r.bond_point_shift_per_F)}\ \text{bohr/au},\qquad \frac{u_1}{F}\Big|_b=${s3(r.surface_u_at_bond_point)}`),
+  ]);
+  fill("sub-b", "Charge transfer against atomic polarization", [
+    "The dipole splits between charge moving from atom to atom and each atom's own polarization:",
+    M(String.raw`\alpha(\omega)=\underbrace{${s3(r.charge_transfer)}}_{\text{charge transfer}}\ \underbrace{${r.atomic_polarization < 0 ? "-" : "+"}\,${s3(Math.abs(r.atomic_polarization))}}_{\text{atomic polarization}}=${n4(r.charge_transfer + r.atomic_polarization)}`),
+    "The atoms polarize against the charge they exchange, as in the static field. Both parts grow toward the excitation, which is a charge-resonance transition: it moves the electron between the atoms.",
+    "The electron crosses the moving surface. With N(t) = ½ + F (dN/dF) cos ωt, the flux through the surface, taken relative to its motion (Bader 1990, eq. 8.223), is",
+    M(String.raw`\frac{dN_{\rm left}}{dt}=-\oint(\mathbf j-\rho\,\mathbf u)\cdot\mathbf n\,dS=-\,\omega F\,\frac{dN}{dF}(\omega)\,\sin\omega t`),
+    `a quarter period out of phase with the field. Its peak at F = ${F_SHOW} au is ${sci(r.omega * F_SHOW * r.dN0_dF, 2)} electrons per atomic unit of time.`,
+  ]);
+}
+
+function drawGraph() {
+  const r = row(), ph = state.phase * Math.PI / 180, c = Math.cos(ph);
+  const g0 = S.objects.find(o => o.role === "graph-bcp");
+  const shift = F_SHOW * r.bond_point_shift_per_F * c * MAGNIFY, cap = 0.95;
+  const shown = Math.max(-cap, Math.min(cap, shift));
+  V.graph(S, "graph", { omega: r.omega, molecule: state.molecule }, document.getElementById("graph2d"), {
+    bcpShift: shown, deltaScale: MAGNIFY, ghost: [g0.pga[2], 0], field: null,
+    atoms: [{ N: 0.5 + F_SHOW * r.dN0_dF * c, q: 0.5 - F_SHOW * r.dN0_dF * c }, { N: 0.5 - F_SHOW * r.dN0_dF * c, q: 0.5 + F_SHOW * r.dN0_dF * c }],
+    caption: `F = ${F_SHOW} au · bond point ×${MAGNIFY}${Math.abs(shift) > cap ? " (off scale)" : ""}` });
+  document.getElementById("graph-note").innerHTML = `At phase ωt = ${state.phase}°, with F = ${F_SHOW} au, the bond point is ${(F_SHOW * r.bond_point_shift_per_F * c).toFixed(dp3(F_SHOW * r.bond_point_shift_per_F)).replace("-", "−")} bohr from the midpoint. It is drawn ${MAGNIFY} times larger; the labels give the true shift and bonded radii. The populations are ½ ± ${u3(F_SHOW * r.dN0_dF)} cos ωt: the field's force on the electron points toward −z when the field is positive, so the left atom gains as the field rises.`;
+}
+
+function drawU1() {
+  const r = row(), r0 = S.tables.points[0];
+  const host = document.getElementById("u1plot"); host.innerHTML = "";
+  host.append(V.mini("u₁(s; ω) along the surface, per unit field", "bohr/au", [
+    { name: "this ω", colour: "var(--ias)", points: r.u1_samples },
+    { name: "ω = 0", colour: "var(--muted)", dash: "4 4", points: r0.u1_samples }], { xlabel: "s, along the surface (bohr)" }));
+  document.getElementById("u1-note").innerHTML = `The surface's normal displacement per unit field, from the transport equation (T1) with ρ₁(ω). At the bond point it is ${u3(r.surface_u_at_bond_point)}, ${(r.surface_u_at_bond_point / r0.surface_u_at_bond_point).toFixed(2)} times the static value. Far from the axis the surface swings more than at the bond point, where the density holds it.`;
+}
+
+function drawMinis() {
+  const pts = S.tables.points, p = S.series.first_pole, host = document.getElementById("minis"); host.innerHTML = "";
+  const o = { xlabel: "ω (hartree)", marker: row().omega, refs: [{ x: p.excitation_hartree, label: "σg→σu" }], xlo: 0, xhi: p.excitation_hartree * 1.04 };
+  const s = (key, colour, name, dash) => ({ name, colour, dash, points: pts.map(r => [r.omega, r[key]]) });
+  host.append(
+    V.mini("α(ω), the polarizability", "au", [s("alpha_sum_over_states", "var(--fg)", "sum over states"), s("alpha_from_dipole", "var(--diff)", "−∫zρ₁", "3 3")], o),
+    V.mini("charge transfer and atomic polarization", "au", [s("charge_transfer", "var(--target)", "charge transfer"), s("atomic_polarization", "var(--cm)", "atomic")], o),
+    V.mini("dN_{left}/dF: basin + surface", "e/au", [s("dN0_dF", "var(--fg)", "total"), s("dN0_dF_bulk", "var(--atom)", "basin"), s("dN0_dF_surface", "var(--ias)", "surface")], o),
+    V.mini("bond point shift per unit field", "bohr/au", [s("bond_point_shift_per_F", "var(--charge)", "δz_b/F")], o),
+    V.mini("u₁ at the bond point", "bohr/au", [s("surface_u_at_bond_point", "var(--ias)", "u₁ at b")], o),
+    V.mini("the same, relative to ω = 0", "ratio", [{ name: "α", colour: "var(--fg)", points: pts.map(r => [r.omega, r.alpha_sum_over_states / pts[0].alpha_sum_over_states]) },
+      { name: "dN/dF", colour: "var(--atom)", dash: "3 3", points: pts.map(r => [r.omega, r.dN0_dF / pts[0].dN0_dF]) }], o));
+}
+
+function drawChecks() {
+  const n = S.series.null_control, st = n.static, w0 = n.omega0, cold = n.cold_start_basis_omega0;
+  const keys = [["alpha_sum_over_states", "alpha", "α∥"], ["dN0_dF", "dN0_dF", "dN/dF"], ["dN0_dF_bulk", "dN0_dF_bulk", "  basin term"],
+                ["dN0_dF_surface", "dN0_dF_surface", "  surface term"], ["bond_point_shift_per_F", "bond_point_shift_per_F", "bond point shift / F"]];
+  const maxa = Math.max(...S.tables.points.map(r => Math.abs(r.alpha_sum_over_states - r.alpha_from_dipole)));
+  const maxq = Math.max(...S.tables.points.map(r => Math.abs(r.int_rho1_all_space)));
+  document.getElementById("checks").innerHTML = `<tr><th>quantity</th><th>static page</th><th>this run, ω = 0</th><th>difference</th>${cold ? "<th>exponents re-optimized from scratch</th><th>difference</th>" : ""}</tr>` +
+    keys.map(([a, b, lab]) => `<tr><td>${lab}</td><td class="num">${st[b].toFixed(10)}</td><td class="num">${w0[a].toFixed(10)}</td><td class="num">${sci(w0[a] - st[b])}</td>` +
+      (cold ? `<td class="num">${cold[a].toFixed(10)}</td><td class="num">${sci(cold[a] - w0[a])}</td>` : "") + "</tr>").join("");
+  document.getElementById("checks-note").innerHTML = `The null control: at ω = 0 this run reproduces the static page, in the static page's own basis (${n.static_run}). Across all ${S.tables.points.length} frequencies, the dipole read two ways agrees to ${sci(maxa)} au, and ∫ρ₁ vanishes to ${sci(maxq)}.` +
+    (cold ? ` <b>Basis sensitivity.</b> The last two columns optimize the Slater exponents again from the default start. Run single-threaded, the optimization reproduces the static run: the energy moves by ${sci(cold.E_electronic - n.fixed_basis_E_electronic)} hartree and the surface term by ${sci(cold.dN0_dF_surface - w0.dN0_dF_surface)}. That is reproducibility, not convergence. Other endpoints of the optimization, as close in energy as 10<sup>−10</sup> hartree, move the surface term and the bond point far more than the energy (the vibration page's exponent check), because the surface term reaches into the density's far tail, which the variational principle barely constrains. So the atoms' response is given to three significant figures.` : "");
+}
+
+function drawPrior() {
+  document.getElementById("prior").innerHTML =
+    `<div><b>The split into charge transfer and atomic polarization</b> is Laidig and Bader's (<i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]), for atomic polarizabilities in static fields. Bader, Keith, Gough and Laidig (<i>Mol. Phys.</i> 75, 1167, 1992 [abstract]) and Ángyán, Jansen, Loos, Hättig and Heß (<i>Chem. Phys. Lett.</i> 219, 267, 1994 [abstract]) continued it, and Hättig, Jansen, Heß and Ángyán (<i>Can. J. Chem.</i> 74, 976, 1996 [abstract]) took distributed polarizabilities to frequency-dependent fields.</div>` +
+    `<div><b>The surface term</b> is where approaches differ. Cioslowski and Stefanov (<i>J. Chem. Phys.</i> 105, 8741, 1996 [abstract]) gave the analytic perturbation theory of atomic zero-flux surfaces. Keith (in Matta &amp; Boyd 2007, §3.6 [read]) obtained surface terms by finite differences of the field, and in het Panhuis, Popelier, Munn and Ángyán (<i>J. Chem. Phys.</i> 114, 9951, 2001 [read]) used unperturbed basins alone. Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; 1990, §8.5 [read]) showed that the zero-flux condition defines atoms in external fields.</div>` +
+    `<div><b>What this page adds:</b> every term is evaluated analytically at each ω, including the surface's normal displacement through the first-order transport ODE (T1). The electron flux through the oscillating surface follows directly, and the ω = 0 limit reproduces exact finite-field differences on the <a href="../h2p-field/">static-field page</a>.</div>`;
+}
+
+function render() {
+  const r = row(), p = S.series.first_pole;
+  document.getElementById("w-out").value = `${r.omega.toFixed(4)} ha · ${(r.omega * HARTREE_EV).toFixed(2)} eV · ${(100 * r.fraction_of_pole).toFixed(0)}% of σg→σu`;
+  document.getElementById("phase-out").value = `${state.phase}°`;
+  document.querySelectorAll("[data-mol]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mol === state.molecule)));
+  drawTheory(); drawGraph(); drawU1(); drawMinis();
+  const r0 = S.tables.points[0];
+  document.getElementById("result").innerHTML =
+    `<p>The first excitation that the field can drive along the bond, σ<sub>g</sub> → σ<sub>u</sub>, is at <b>${p.excitation_hartree.toFixed(5)}</b> hartree (${(p.excitation_hartree * HARTREE_EV).toFixed(2)} eV). At ω = ${r.omega.toFixed(4)} (${(100 * r.fraction_of_pole).toFixed(0)}% of the way there), the polarizability is <b>${(r.alpha_sum_over_states / r0.alpha_sum_over_states).toFixed(2)}×</b> its static value. The left atom's charge swing is <b>${(r.dN0_dF / r0.dN0_dF).toFixed(2)}×</b>, and the bond point's is <b>${(r.bond_point_shift_per_F / r0.bond_point_shift_per_F).toFixed(2)}×</b>.</p>` +
+    `<p class="note">Charge transfer ${u3(r.charge_transfer)} against atomic polarization ${u3(r.atomic_polarization)}: as the frequency rises, the electron's swing between the atoms grows, and the atoms' own polarization pulls against it more strongly.</p>` +
+    `<p class="note">dN/dF, its surface term, the bond point's shift and the charge-transfer and atomic-polarization split are given to three significant figures: the surface term depends on where the optimization of the Slater exponents lands far more than the energy does (see the vibration page). The basin terms keep four decimals; the null control below keeps every digit, since it compares two computations of the same thing.</p>`;
+}
+
+function setPlaying(on) {
+  const b = document.getElementById("play"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "Pause" : "Play";
+  if (timer) { clearInterval(timer); timer = null; }
+  if (on) timer = setInterval(() => { state.phase = (state.phase + 10) % 360; document.getElementById("phase").value = String(state.phase); document.getElementById("phase-out").value = `${state.phase}°`; drawGraph(); }, 90);
+}
+
+const scenes = {};
+let basis = "sto";
+function useBasis(b) {
+  basis = b; S = scenes[b];
+  document.querySelectorAll("[data-basis]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.basis === b)));
+  document.getElementById("basis-name").textContent = S.provenance.basis.name +
+    (b === "gauss" ? " — the teaching contrast: Gaussians have no Kato cusp, so no conclusion here rests on them" : "");
+  drawChecks(); drawPrior();
+  document.getElementById("caveats").innerHTML = S.caveats.map(c => `<li>${c}</li>`).join("") +
+    (b === "gauss" ? "<li>Gaussian basis: no nuclear cusp, and spurious far-tail maxima at long range (R page). Shown beside the exponential results as a lesson; every claim rests on the exponential basis.</li>" : "");
+  document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-omega-${b}.json</code> from <code>${S.provenance.computation}</code> (rfwb ${S.provenance.rfwb}), the molecular graph from <code>${S.provenance.static_scene}</code>; drawn by <code>rfwb-views.js</code>. Level: ${S.provenance.level}. Theory: R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990).</div>`;
+  render();
+}
+Promise.all([["sto", "scene-omega-sto.json"], ["gauss", "scene-omega-gauss.json"]].map(([b, f]) =>
+  fetch(f).then(r => (r.ok ? r.json() : null)).catch(() => null).then(sc => { if (sc) scenes[b] = sc; }))).then(() => {
+  if (!scenes.sto && !scenes.gauss) throw new Error("no scene file");
+  S = scenes.sto || scenes.gauss;
+  document.querySelectorAll("[data-basis]").forEach(x => { x.disabled = !scenes[x.dataset.basis]; x.addEventListener("click", () => scenes[x.dataset.basis] && useBasis(x.dataset.basis)); });
+  const sl = document.getElementById("w-slider"); sl.max = String(S.tables.points.length - 1);
+  state.i = Math.min(8, S.tables.points.length - 1); sl.value = String(state.i);
+  sl.addEventListener("input", () => { state.i = +sl.value; render(); });
+  document.getElementById("phase").addEventListener("input", e => { state.phase = +e.target.value; setPlaying(false); document.getElementById("phase-out").value = `${state.phase}°`; drawGraph(); });
+  document.getElementById("play").addEventListener("click", () => setPlaying(!timer));
+  document.querySelectorAll("[data-mol]").forEach(b => b.addEventListener("click", () => { state.molecule = b.dataset.mol; render(); }));
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.getElementById("play").title = "Animation is off by default for reduced motion; the phase slider steps through it.";
+  useBasis(scenes.sto ? "sto" : "gauss");
+}).catch(e => { document.getElementById("result").innerHTML = `<p>The scene file could not be loaded (${e.message}). Reload the page.</p>`; });
+</script>
+</body>
+</html>

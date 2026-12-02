@@ -31,3 +31,5 @@
 
 - Checked Doran & Lasenby (2003) ch. 8 eqs. (8.20), (8.67)–(8.83), Visscher & Dyall (1997), and `spec/action-principle.md` / `spec/novelty.md` tags (`(abstract)` qualifiers added for unread/abstract-only relativistic QTAIM papers, and scalar ZORA $\mathbf{p}\cdot K(\mathbf{r})\mathbf{p}$ distinguished from spin–orbit $\boldsymbol{\sigma}\cdot\mathbf{p} K(\mathbf{r})\boldsymbol{\sigma}\cdot\mathbf{p}$).
 - All seven Part-A blocking findings (`A1` axis vs midplane $\omega,\beta$ symmetry and axisymmetric $\beta$ canvas, `A2` closed-shell Kramers Fierz statement, `A3` Gate 6/8/9 JSON bindings with zero numeric fallback literals, `A4` Brent endpoint jitter vs fixed-basis smoothness and unsigned zero formatting, `A5` scaled `Z z` graph scale bar and labels, `A6` clean `3062a56` provenance with zero `-dirty` strings, and `A7` scalar ZORA operator & `[abstract]` tags) were verified resolved on `rfwb` `3062a56`.
+
+- **Post-Remediation Audit (`rfwb 698e6b2`):** Standardized `[record]`/`[read]` tags on Hestenes (1966, 1973), Doran & Lasenby (2003), Kutzelnigg (1989), Visscher & Dyall (1997), and Dyall & Fægri (2007), and updated `#links` to relative site slugs.

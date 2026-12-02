@@ -256,12 +256,12 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
   </section>
 </section>
 
-<footer id="footer"><div>Scene: <code>scene-hehp-bo.json</code> from <code>tools/research/hehp_bo_eto.py</code> and <code>tools/research/_bo_eto_iqa_fast.c</code> (rfwb <code>0ef393c-dirty</code>, gates <code>0ef393c-dirty</code>, scene <code>0ef393c-dirty</code>). Basis: Singlet Full CI in prolate-spheroidal Exponential-Type Orbitals (sigma, pi, delta, phi manifolds; zero Gaussians).</div></footer>
+<footer id="footer"><div>Scene: <code>scene-hehp-bo.json</code> from <code>tools/research/hehp_bo_eto.py</code> and <code>tools/research/_bo_eto_iqa_fast.c</code> (rfwb <code>0ef393c</code>, gates <code>698e6b2</code>, scene <code>698e6b2</code>). Basis: Singlet Full CI in prolate-spheroidal Exponential-Type Orbitals (sigma, pi, delta, phi manifolds; zero Gaussians).</div></footer>
 </main>
 
 <script src="../assets/scene-render.js?v=9b55de0b"></script>
 <script src="../assets/rfwb-views.js?v=56829e3d"></script>
-<script src="scene-hehp-bo.js?v=92a7046e"></script>
+<script src="scene-hehp-bo.js?v=e64b8d24"></script>
 <script>
 (function () {
   "use strict";
@@ -635,7 +635,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
       `(rfwb <code>${pr.rfwb}</code>, gates <code>${pr.gates_rfwb}</code>, scene <code>${pr.scene_rfwb}</code>). Basis: ${pr.level}.</div>`;
   }
 
-  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-hehp-bo.json?v=92a7046e").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+  (window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-hehp-bo.json?v=e64b8d24").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
     S = scene;
     const rDef = (S.parameters || []).find(p => p.name === "r_index");
     if (rDef && Number.isInteger(rDef.default)) rIdx = rDef.default;

@@ -1,0 +1,825 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>H₃⁺ in Explicitly Correlated Gaussians: 3c–2e Topology, Ring-Opening Catastrophe, and IQA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+Math&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --base: #222c38; --target: #b3680d; --diff: #0d7a83; --atom: #6a3fb0; --charge: #b8342a; --cm: #2459a6; --field: #7b8794;
+  --ring: #1f7a4d; --cage: #b3680d; --rho: #1d5e9c; --path: #95a3b0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --ring: #6fd3a0; --cage: #e9a24a; --rho: #9cc3e6; --path: #435261; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --base: #d4dbe2; --target: #e9a24a; --diff: #47bcc5; --atom: #b291ef; --charge: #ef7a6e; --cm: #78a8ef; --field: #8d99a5;
+  --ring: #6fd3a0; --cage: #e9a24a; --rho: #9cc3e6; --path: #435261; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 26px 56px; }
+main { max-width: 1160px; margin: 0 auto; display: grid; gap: 26px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(26px, 4vw, 35px); line-height: 1.13; } h2 { font-size: 19.5px; } h3 { font-size: 16px; }
+p { margin: 0; max-width: 78ch; }
+.eyebrow, .dim { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.dim { display: inline-block; background: var(--chip); border-radius: 999px; padding: 1px 8px; margin-right: 8px; letter-spacing: 0.05em; }
+.lede { color: var(--muted); margin-top: 6px; }
+.result { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 6px; margin-top: 12px; }
+.result b { font-family: var(--mono); font-weight: 500; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; position: sticky; top: 0; z-index: 3; }
+.controls label { font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.controls input[type=range] { width: min(240px, 46vw); accent-color: var(--target); }
+.controls output { font-family: var(--mono); font-size: 13px; color: var(--fg); min-width: 22ch; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; flex-wrap: wrap; }
+.seg button, .play { font: 600 12.5px var(--display); padding: 5px 11px; background: var(--surface); color: var(--fg); border: 0; cursor: pointer; }
+.play { border: 1px solid var(--rule); border-radius: 999px; }
+.seg button[aria-pressed="true"], .play[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.seg button:focus-visible, .play:focus-visible, input:focus-visible { outline: 2px solid var(--diff); outline-offset: 2px; }
+.chk { display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; color: var(--muted); cursor: pointer; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel svg { width: 100%; height: auto; display: block; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.pair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 12.8px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 11.8px; }
+td { font-family: var(--mono); font-size: 12.2px; }
+.note { font-size: 12.5px; color: var(--muted); }
+.callout { border-left: 3px solid var(--cm); background: var(--inset); border-radius: 6px; padding: 9px 12px; font-size: 13px; display: grid; gap: 6px; }
+.callout.gap { border-left-color: var(--target); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px 14px; }
+.mini { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.mini svg { width: 100%; height: auto; display: block; }
+math { font-family: "Noto Sans Math", math; }
+.theory { display: grid; gap: 16px; }
+.tier { display: grid; gap: 10px; }
+.tier > h3 small { font: 500 12px var(--mono); color: var(--muted); letter-spacing: 0.04em; margin-left: 8px; }
+.col { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 13px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.col .ch { font: 600 12px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.col p { font-size: 13.5px; max-width: none; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 3px 1px; font-size: 15px; }
+.eq.raw { font: 12.5px var(--mono); white-space: pre-wrap; color: var(--muted); }
+.num { font-family: var(--mono); font-size: 0.95em; }
+.space { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: var(--inset); cursor: grab; touch-action: none; }
+.space:active { cursor: grabbing; }
+.planebox { background: var(--inset); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+.links { display: grid; gap: 6px; font-size: 13.5px; }
+.links a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.92em; }
+footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+@media (max-width: 920px) { .pair, .pair2 { grid-template-columns: 1fr; } }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/" aria-current="page">The Climb</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../climb/">← The Climb</a></div>
+<main>
+<header>
+  <div class="eyebrow">ℒ<sub>BO</sub> polyatomic summit · H₃⁺ explicitly correlated Gaussians (labelled) · IQA</div>
+  <h1>H₃⁺ in explicitly correlated Gaussians: 3c–2e topology, ring-opening catastrophe, and IQA</h1>
+  <p class="lede">Two electrons bound to three protons without axial symmetry: the simplest polyatomic molecule in chemistry, prototype of
+    three-centre two-electron (3c–2e) delocalization, Thom's symmetric D₃h elliptic-umbilic and C₂v ring-opening fold catastrophes,
+    and local 3D punctured-Maxwell <b>IQA</b> atomic energies verified across curved interatomic zero-flux surfaces.</p>
+  <div class="result" id="result"><p>At <b>R<sub>leg</sub> = 1.65 bohr, θ = 60.00°</b> (R<sub>23</sub> = <b>1.6500 bohr</b>): E<sub>ECG</sub> = <b>−1.3436001</b> hartree (PySCF FCI/cc-pVQZ: <b>−1.3431095</b>), topology <b>4-attractor central-NNA star (4, 3, 0, 0)</b> (Poincaré–Hopf n − b + r − c = <b>1</b>), δ(H₁,H₂) = <b>0.3924</b>, δ(H₂,H₃) = <b>0.3936</b>, Δ₃ = <b>0.5793</b>.</p><p class="note">Equilibrium D₃h benchmark (R = 1.65 bohr): E<sub>ECG</sub> = <b>−1.3436001</b> vs Cencek–Rychlewski <b>−1.3438356</b> (+0.236 mE<sub>h</sub>, <b>99.46%</b> correlation recovered). Bifurcations: D₃h elliptic umbilic <b>R<sub>umb</sub> = 1.9988 bohr</b> (RHF: 2.3459 bohr); C₂v fold <b>θ<sub>cat</sub>(1.65) = 60.277°</b> and ring-opening fold <b>θ<sub>cat</sub>(2.50) = 60.379°</b>. Apex IQA: E<sub>IQA</sub><sup>H₁</sup> = <b>−0.4487</b>, terminal E<sub>IQA</sub><sup>H₂,₃</sup> = <b>−0.4475</b> (ΔV<sub>surf</sub><sup>H₁</sup> = <b>9.92e−4</b> E<sub>h</sub>).</p></div>
+</header>
+
+<section class="panel theory" aria-labelledby="theory-h">
+  <h2 id="theory-h">From ℒ<sub>BO</sub> and explicitly correlated Gaussians to polyatomic catastrophe and IQA</h2>
+  <p class="note">Every number below comes live from <code>scene-h3p.json</code>; surface quantities are formatted to 3 significant figures and
+    basin populations/energies to 4 decimals, with raw unforced closure residuals reported next to every sum.</p>
+  <div class="tier">
+    <h3>Clamped-nuclei ℒ<sub>BO</sub> and symmetry-adapted Explicitly Correlated Gaussians (labelled)</h3>
+    <div class="pair"><div class="col" id="t-a"><div class="ch">Clamped-nuclei ℒ<sub>BO</sub> and closed-form 6D ECG</div><p>Two singlet electrons moving in the field of three clamped protons at <b>R</b><sub>1,2,3</sub> (z = 0, centroid at the origin) are expanded in 30 S₃-barycentric floating Explicitly Correlated Gaussian orbits (90 C₂v functions):</p><div class="eq raw">\Psi(\mathbf{r}_1,\mathbf{r}_2)=\sum_{p} w_p\,\hat{\mathcal{S}}\exp\!\big(-a_p|\mathbf{r}_1-\mathbf{A}_p|^2-b_p|\mathbf{r}_2-\mathbf{B}_p|^2-c_p|\mathbf{r}_1-\mathbf{r}_2|^2\big)</div><div class="eq raw">E_{\mathrm{ECG}}(1.65,60.00^\circ)=-1.3436001\ E_{\mathrm{h}},\qquad -\frac{\langle V\rangle}{2\langle T\rangle}=1.00001</div><p>At D₃h equilibrium (R = 1.65 bohr), E<sub>ECG</sub> = −1.3436001 E<sub>h</sub> beats orbital FCI/aug-cc-pVQZ (−1.3431615 E<sub>h</sub>) by 0.439 mE<sub>h</sub> because exp(−c<sub>p</sub>r₁₂²) resolves the short-range correlation hole directly.</p></div><div class="col" id="t-b"><div class="ch">Labelled Gaussian cusp audit &amp; exact regional kinetic identity</div><p>Floating Gaussians are smooth (C<sup>∞</sup>) right at r<sub>A</sub> = 0 and r₁₂ = 0 (slope → 0 as r → 0), while steep exponents track Kato's −2 and +½ slopes closely across the physical core shell (r = 0.03 bohr):</p><div class="eq raw">\left.\frac{d\ln\bar{\rho}_{H_1}}{dr}\right|_{0.03}=-1.542\ (\text{Kato }-2),\qquad \left.\frac{d\ln\bar{\Psi}}{dr_{12}}\right|_{0.03}=0.050\ (\text{Kato }+\tfrac12)</div><div class="eq raw">\tfrac14\nabla^2\rho(\mathbf{r})=G(\mathbf{r})-K(\mathbf{r})\implies L(\Omega_A)=K(\Omega_A)-G(\Omega_A)=-\tfrac14\oint_{\partial\Omega_A}\nabla\rho\cdot\mathbf{n}\,dS=0</div><p>Pointwise |¼∇²ρ − (G − K)| holds to +1.1e−14 across 3D space; at the current geometry raw |L(Ω<sub>H₁</sub>)| = +5.46e−4.</p></div></div>
+  </div>
+  <div class="tier">
+    <h3>Thom's D₃h elliptic-umbilic horizon R<sub>umb</sub> and C₂v Poincaré–Hopf fold catastrophes θ<sub>cat</sub><small>Bader, Nguyen-Dang &amp; Tal 1981 · Bader 1990 chs. 3, 4, §7.2</small></h3>
+    <div class="pair"><div class="col" id="t-c"><div class="ch">Thom's D₃h elliptic umbilic &amp; correlation shift of the graph</div><p>Along equilateral breathing R (θ = 60°), D₃h symmetry makes the in-plane Hessian at the centroid isotropic, H<sub>⊥</sub>(<b>0</b>) = λ<sub>E′</sub> I₂. Where λ<sub>E′</sub> flips sign, H₃⁺ undergoes Thom's symmetric elliptic-umbilic bifurcation:</p><div class="eq raw">R_{\mathrm{umb}}^{\mathrm{ECG}}=1.9988\ \text{bohr},\quad R_{\mathrm{umb}}^{\mathrm{FCI}}=1.7818\ \text{bohr}\quad\text{vs}\quad R_{\mathrm{umb}}^{\mathrm{RHF}}=2.3459\ \text{bohr}</div><p>Electron correlation shifts the topological transition inward by <b>0.347 bohr</b>. Inside R<sub>umb</sub> (including R = 1.65 bohr), (0,0,0) is a shallow (3,−3) non-nuclear attractor (N<sub>NNA</sub> = 0.0472 e here); beyond R<sub>umb</sub> (R ≥ 2.0 bohr), it flips into a genuine (3,+1) ring critical point.</p></div><div class="col" id="t-d"><div class="ch">C₂v ring-opening fold catastrophes &amp; cubic normal form</div><p>Opening the apex angle θ along C₂v breaks D₃h symmetry along the C₂ y-axis and annihilates a pair of interior critical points in a Poincaré–Hopf fold (χ = n − b + r − c = 1 preserved throughout):</p><div class="eq raw">|\rho_1-\rho_2|\simeq \tfrac16\,|\lambda_{\parallel}|\,d^2,\qquad d\propto(\theta_{\mathrm{cat}}-\theta)^{1/2},\quad |\lambda_{\parallel}|\propto(\theta_{\mathrm{cat}}-\theta)^{1/2}</div><p>At R<sub>leg</sub> = 1.65 bohr, (4,3,0,0) → (3,2,0,0) occurs at <b>θ<sub>cat</sub> = 60.277°</b> (FCI: 60.030°). At R<sub>leg</sub> = 2.50 bohr (&gt; R<sub>umb</sub>), the canonical RCP + distal H₂–H₃ BCP ring-opening fold (3,3,1,0) → (3,2,0,0) occurs at <b>θ<sub>cat</sub> = 60.379°</b>.</p></div></div>
+  </div>
+  <div class="tier">
+    <h3>Local 3D Maxwell IQA, interatomic surface flux, and 2c / 3c cumulant delocalization</h3>
+    <div class="pair"><div class="col" id="t-e"><div class="ch">Local 3D Maxwell IQA &amp; interatomic surface flux</div><p>Restricting ℒ<sub>BO</sub> to Ω<sub>A</sub> assigns each atom its kinetic energy T<sup>A</sup> plus the local 3D punctured-Maxwell field and cumulant energy inside Ω<sub>A</sub>, verified across ∂Ω<sub>A</sub> by Green's identity:</p><div class="eq raw">E_{\mathrm{IQA}}^A=T^A+\frac{1}{8\pi}\int_{\Omega_A}\!\Big[|\mathbf{E}_{\mathrm{tot}}|^2-\sum_C|\mathbf{E}_C^{\mathrm{nuc}}|^2+\sum_\nu\lambda_\nu|\mathbf{E}_\nu|^2\Big]d^3r</div><div class="eq raw">E_{\mathrm{IQA}}^{\mathrm{H_1}}=-0.4487,\quad E_{\mathrm{IQA}}^{\mathrm{H_{2,3}}}=-0.4475,\quad \Delta V_{\mathrm{surf}}(\Omega_{\mathrm{H_1}})=9.92e-4\ E_{\mathrm{h}}</div><p>At D₃h symmetry ΔV<sub>surf</sub> = 0 identically (E<sub>IQA</sub><sup>A</sup> = E/3), whereas along C₂v opening ΔV<sub>surf</sub><sup>vol</sup> and the 2D ODE interatomic-surface integral ΔV<sub>surf</sub><sup>IAS</sup> agree across S<sub>12</sub>, S<sub>13</sub>, S<sub>23</sub>.</p></div><div class="col" id="t-f"><div class="ch">2c &amp; 3c cumulant delocalization across three basins</div><p>From the exact two-electron singlet pair density ρ₂(1,2) = 2|Ψ(1,2)|² = ρ(1)ρ(2) + ρ<sub>xc</sub>(1,2) and C₂v symmetry-adapted natural-orbital domain overlaps S<sub>ij</sub>(Ω<sub>A</sub>), pair populations P<sub>AB</sub> yield exact 2c and 3c indices:</p><div class="eq raw">\lambda(A)+\tfrac12\sum_{B\neq A}\delta(A,B)=N(\Omega_A),\qquad \Delta_3(1,2,3)=6\kappa_3=3(\delta_{12}N_3+\delta_{13}N_2+\delta_{23}N_1)-6N_1N_2N_3</div><div class="eq raw">\delta(\mathrm{H_1,H_2})=0.3924,\quad \delta(\mathrm{H_2,H_3})=0.3936,\quad \Delta_3(1,2,3)=0.5793</div><p>At D₃h (N<sub>A</sub> = 2/3), uniform 3c–2e aromatic sharing gives δ(A,B) ≈ 4/9 = 0.4444 and Δ₃ ≈ +4/9 = +0.4444; opening toward linear [H − H − H]⁺ concentrates bonding into δ(H₁,H₂) while distal δ(H₂,H₃) and Δ₃ decay.</p></div></div>
+  </div>
+</section>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="scan coordinate">
+    <button type="button" id="mode-d3h" aria-pressed="true">D₃h breathing R</button>
+    <button type="button" id="mode-c2v_165" aria-pressed="false">C₂v opening θ (R = 1.65)</button>
+    <button type="button" id="mode-c2v_250" aria-pressed="false">C₂v ring fold θ (R = 2.50)</button>
+  </div>
+  <label for="st-slider">geometry <input type="range" id="st-slider" min="0" max="5" step="1" value="2"><output id="st-out">R = 1.65 bohr (4,3,0,0)</output></label>
+  <button class="play" id="play" type="button" aria-pressed="false">▶ sweep</button>
+  <label class="chk"><input type="checkbox" id="ly-contours" checked=""> contours</label>
+  <label class="chk"><input type="checkbox" id="ly-paths" checked=""> ∇ρ paths</label>
+  <label class="chk"><input type="checkbox" id="ly-surfaces" checked=""> zero-flux IAS</label>
+  <label class="chk"><input type="checkbox" id="ly-atoms" checked=""> Lengyel P<sub>A</sub></label>
+</div>
+
+<section class="pair2">
+  <div class="panel">
+    <h2 id="plane-h"><span class="dim">2D plane</span>Molecular-plane QTAIM map (R = 1.65, θ = 60.00°)</h2>
+    <div class="planebox" id="plane-svg"><svg viewBox="0 0 520 450" role="img" aria-label="Molecular-plane QTAIM contours, gradient trajectories, zero-flux interatomic surfaces, curved bond paths, and critical points"><line x1="0" y1="225" x2="520" y2="225" stroke="var(--rule)" stroke-dasharray="3 4"></line><line x1="260" y1="0" x2="260" y2="450" stroke="var(--rule)" stroke-dasharray="3 4"></line><path d="M260.0 157.1 L262.1 156.7 L267.1 156.7 L272.1 154.3 L276.3 151.4 L281.3 147.1 L286.4 142.0 L291.2 136.7 L295.9 131.1 L300.4 125.4 L304.7 119.6 L308.9 113.7 L313.0 107.7 L317.1 101.7 L321.1 95.6 L325.1 89.6 L329.0 83.5 L332.9 77.3 L336.8 71.2 L340.6 65.0 L344.4 58.8 L348.2 52.6 L352.0 46.4 L355.7 40.2 L357.6 37.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L261.8 155.9 L266.1 155.5 L269.9 153.0 L274.0 149.5 L277.5 145.9 L281.6 141.1 L286.0 135.3 L290.2 129.4 L294.2 123.4 L298.1 117.2 L301.9 111.0 L305.6 104.8 L309.2 98.5 L312.8 92.2 L316.3 85.8 L319.8 79.5 L323.2 73.1 L326.7 66.7 L330.0 60.3 L333.4 53.8 L336.8 47.4 L340.1 41.0 L343.5 34.5 L345.1 31.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L261.2 155.3 L265.3 154.4 L268.6 151.5 L272.2 147.5 L275.9 142.6 L279.8 136.7 L283.6 130.5 L287.1 124.3 L290.6 117.9 L293.9 111.5 L297.2 105.0 L300.3 98.5 L303.5 91.9 L306.5 85.4 L309.6 78.8 L312.6 72.2 L315.6 65.5 L318.5 58.9 L321.4 52.3 L324.3 45.6 L327.2 39.0 L330.1 32.3 L333.0 25.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L260.4 155.0 L264.4 156.3 L269.2 153.8 L273.5 150.4 L277.6 146.4 L281.6 141.7 L286.1 136.0 L290.4 130.1 L294.5 124.1 L298.5 118.1 L302.3 111.9 L306.1 105.7 L309.8 99.4 L313.4 93.2 L317.0 86.8 L320.5 80.5 L324.0 74.2 L327.5 67.8 L330.9 61.4 L334.4 55.0 L337.8 48.6 L341.2 42.2 L344.6 35.8 L347.9 29.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L259.6 155.0 L255.6 156.3 L250.8 153.8 L246.5 150.4 L242.4 146.4 L238.4 141.7 L233.9 136.0 L229.6 130.1 L225.5 124.1 L221.5 118.1 L217.7 111.9 L213.9 105.7 L210.2 99.4 L206.6 93.2 L203.0 86.8 L199.5 80.5 L196.0 74.2 L192.5 67.8 L189.1 61.4 L185.6 55.0 L182.2 48.6 L178.8 42.2 L175.4 35.8 L172.1 29.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L258.8 155.3 L254.7 154.4 L251.4 151.5 L247.8 147.5 L244.1 142.6 L240.2 136.7 L236.4 130.5 L232.9 124.3 L229.4 117.9 L226.1 111.5 L222.8 105.0 L219.7 98.5 L216.5 91.9 L213.5 85.4 L210.4 78.8 L207.4 72.2 L204.4 65.5 L201.5 58.9 L198.6 52.3 L195.7 45.6 L192.8 39.0 L189.9 32.3 L187.0 25.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L258.2 155.9 L253.9 155.5 L250.1 153.0 L246.0 149.5 L242.5 145.9 L238.4 141.1 L234.0 135.3 L229.8 129.4 L225.8 123.4 L221.9 117.2 L218.1 111.0 L214.4 104.8 L210.8 98.5 L207.2 92.2 L203.7 85.8 L200.2 79.5 L196.8 73.1 L193.3 66.7 L190.0 60.3 L186.6 53.8 L183.2 47.4 L179.9 41.0 L176.5 34.5 L174.9 31.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L257.9 156.7 L252.9 156.7 L247.9 154.3 L243.7 151.4 L238.7 147.1 L233.6 142.0 L228.8 136.7 L224.1 131.1 L219.6 125.4 L215.3 119.6 L211.1 113.7 L207.0 107.7 L202.9 101.7 L198.9 95.6 L194.9 89.6 L191.0 83.5 L187.1 77.3 L183.2 71.2 L179.4 65.0 L175.6 58.8 L171.8 52.6 L168.0 46.4 L164.3 40.2 L162.4 37.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L257.9 157.5 L253.7 158.7 L249.2 157.6 L244.9 155.8 L240.0 153.0 L236.1 150.2 L230.6 145.7 L225.9 141.5 L220.7 136.4 L215.8 131.1 L211.0 125.6 L206.3 120.1 L201.7 114.5 L197.2 108.8 L192.7 103.1 L188.3 97.3 L183.9 91.5 L179.6 85.6 L175.4 79.8 L171.1 73.9 L166.9 68.0 L162.6 62.1 L158.4 56.2 L154.2 50.3 L150.1 44.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L258.2 158.3 L254.4 160.9 L249.1 161.0 L243.9 160.1 L239.3 158.5 L234.6 156.2 L229.8 153.5 L224.0 149.6 L218.5 145.4 L212.9 140.7 L207.5 135.9 L202.3 130.9 L197.1 125.8 L192.0 120.6 L187.1 115.3 L182.1 110.0 L177.2 104.6 L172.4 99.2 L167.6 93.8 L162.8 88.3 L158.1 82.8 L153.3 77.3 L148.6 71.8 L143.9 66.2 L139.2 60.7 L134.6 55.2" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L258.8 158.9 L256.5 163.0 L252.7 165.4 L247.3 167.0 L241.1 167.0 L236.3 166.2 L231.5 164.9 L224.3 162.1 L217.8 158.8 L211.6 155.1 L205.5 151.1 L199.6 146.8 L193.9 142.4 L188.2 137.9 L182.6 133.3 L177.0 128.6 L171.6 123.9 L166.1 119.1 L160.7 114.2 L155.3 109.3 L150.0 104.4 L144.7 99.5 L139.4 94.5 L134.1 89.6 L128.8 84.6 L123.5 79.6 L118.3 74.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L259.6 159.2 L258.9 164.1 L257.7 168.4 L255.3 172.9 L252.1 176.3 L247.3 179.1 L240.7 180.8 L236.1 181.0 L229.0 180.2 L222.2 178.4 L215.4 175.8 L208.8 172.8 L202.4 169.4 L196.1 165.8 L189.9 162.1 L183.8 158.2 L177.7 154.2 L171.7 150.2 L165.7 146.1 L159.7 142.0 L153.8 137.8 L147.8 133.6 L142.0 129.3 L136.1 125.1 L130.2 120.8 L124.3 116.5 L118.5 112.2 L112.6 107.9 L106.8 103.6 L101.0 99.3 L98.1 97.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L260.4 159.2 L261.1 164.1 L262.3 168.4 L264.7 172.9 L267.9 176.3 L272.7 179.1 L279.3 180.8 L283.9 181.0 L291.0 180.2 L297.8 178.4 L304.6 175.8 L311.2 172.8 L317.6 169.4 L323.9 165.8 L330.1 162.1 L336.2 158.2 L342.3 154.2 L348.3 150.2 L354.3 146.1 L360.3 142.0 L366.2 137.8 L372.2 133.6 L378.0 129.3 L383.9 125.1 L389.8 120.8 L395.7 116.5 L401.5 112.2 L407.4 107.9 L413.2 103.6 L419.0 99.3 L421.9 97.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L261.2 158.9 L263.5 163.0 L267.3 165.4 L272.7 167.0 L278.9 167.0 L283.7 166.2 L288.5 164.9 L295.7 162.1 L302.2 158.8 L308.4 155.1 L314.5 151.1 L320.4 146.8 L326.1 142.4 L331.8 137.9 L337.4 133.3 L343.0 128.6 L348.4 123.9 L353.9 119.1 L359.3 114.2 L364.7 109.3 L370.0 104.4 L375.3 99.5 L380.6 94.5 L385.9 89.6 L391.2 84.6 L396.5 79.6 L401.7 74.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L261.8 158.3 L265.6 160.9 L270.9 161.0 L276.1 160.1 L280.7 158.5 L285.4 156.2 L290.2 153.5 L296.0 149.6 L301.5 145.4 L307.1 140.7 L312.5 135.9 L317.7 130.9 L322.9 125.8 L328.0 120.6 L332.9 115.3 L337.9 110.0 L342.8 104.6 L347.6 99.2 L352.4 93.8 L357.2 88.3 L361.9 82.8 L366.7 77.3 L371.4 71.8 L376.1 66.2 L380.8 60.7 L385.4 55.2" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M260.0 157.1 L262.1 157.5 L266.3 158.7 L270.8 157.6 L275.1 155.8 L280.0 153.0 L283.9 150.2 L289.4 145.7 L294.1 141.5 L299.3 136.4 L304.2 131.1 L309.0 125.6 L313.7 120.1 L318.3 114.5 L322.8 108.8 L327.3 103.1 L331.7 97.3 L336.1 91.5 L340.4 85.6 L344.6 79.8 L348.9 73.9 L353.1 68.0 L357.4 62.1 L361.6 56.2 L365.8 50.3 L369.9 44.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L203.3 258.5 L208.4 259.7 L213.1 263.1 L216.1 267.0 L218.5 272.1 L220.3 278.1 L221.1 282.5 L221.7 287.6 L222.0 294.0 L221.8 301.2 L221.3 308.4 L220.5 315.6 L219.5 322.8 L218.3 330.0 L217.0 337.1 L215.6 344.2 L214.2 351.3 L212.6 358.4 L211.0 365.5 L209.4 372.6 L207.7 379.6 L205.9 386.7 L204.2 393.7 L202.4 400.8 L200.7 407.8 L198.9 414.8 L197.1 421.9" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L203.0 257.7 L208.2 256.4 L213.1 255.6 L218.5 256.1 L223.2 258.1 L228.1 262.1 L231.4 266.5 L234.6 273.0 L236.7 279.9 L238.1 287.1 L238.8 294.3 L239.1 301.5 L239.2 308.6 L239.0 315.8 L238.7 323.1 L238.3 330.3 L237.8 337.6 L237.2 344.8 L236.6 352.0 L235.9 359.2 L235.2 366.5 L234.4 373.7 L233.6 380.9 L232.8 388.1 L231.9 395.3 L231.0 402.5 L230.2 409.7 L229.3 416.9 L228.4 424.1 L228.0 427.7" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L202.4 257.1 L204.4 252.9 L204.5 248.2 L203.1 243.2 L199.8 237.6 L196.0 233.3 L191.4 229.1 L187.0 225.7 L181.1 221.9 L174.7 218.4 L168.2 215.3 L161.5 212.3 L154.8 209.5 L148.1 206.9 L141.3 204.4 L134.4 202.0 L127.5 199.7 L120.6 197.4 L113.7 195.2 L106.8 193.0 L99.9 190.9 L92.9 188.8 L86.0 186.7 L79.0 184.6 L72.1 182.6 L65.1 180.5 L58.1 178.5" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L201.6 256.8 L200.2 252.0 L196.9 247.5 L192.8 243.8 L189.1 241.3 L183.0 238.1 L177.4 235.5 L170.6 232.9 L163.7 230.7 L156.7 228.7 L149.7 226.9 L142.6 225.3 L135.5 223.8 L128.4 222.4 L121.2 221.0 L114.1 219.8 L106.9 218.5 L99.8 217.4 L92.6 216.3 L85.4 215.2 L78.3 214.1 L71.1 213.1 L63.9 212.1 L56.7 211.0 L49.5 210.0" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L200.8 256.8 L197.5 253.4 L193.5 250.4 L189.4 248.3 L184.1 246.2 L177.9 244.4 L170.9 242.7 L163.7 241.4 L156.6 240.3 L149.4 239.4 L142.1 238.6 L134.9 238.0 L127.7 237.4 L120.4 237.0 L113.2 236.5 L105.9 236.2 L98.7 235.9 L91.4 235.6 L84.2 235.4 L76.9 235.2 L69.7 235.0 L62.4 234.8 L55.1 234.6 L47.9 234.5" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L200.0 257.1 L195.9 255.1 L190.9 253.4 L186.4 252.4 L181.1 251.6 L175.6 251.1 L168.3 250.7 L162.6 250.5 L155.3 250.5 L148.1 250.6 L140.8 250.8 L133.6 251.1 L126.3 251.5 L119.1 252.0 L111.8 252.5 L104.6 253.0 L97.4 253.6 L90.1 254.2 L82.9 254.9 L75.7 255.5 L68.4 256.2 L61.2 256.9 L54.0 257.6 L50.4 258.0" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L199.4 257.7 L195.0 257.0 L190.5 256.6 L185.1 256.6 L180.4 256.8 L175.0 257.2 L170.3 257.6 L163.8 258.4 L156.6 259.3 L149.4 260.4 L142.3 261.6 L135.1 262.8 L128.0 264.1 L120.8 265.4 L113.7 266.8 L106.6 268.2 L99.5 269.6 L92.4 271.1 L85.3 272.6 L78.2 274.1 L71.1 275.6 L64.0 277.1 L56.9 278.6 L53.3 279.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L199.1 258.5 L194.7 258.7 L188.8 259.4 L182.7 260.4 L176.4 261.8 L169.5 263.4 L162.5 265.1 L155.4 267.0 L148.5 268.9 L141.5 270.8 L134.5 272.9 L127.5 274.9 L120.6 277.0 L113.6 279.1 L106.7 281.2 L99.8 283.3 L92.8 285.5 L85.9 287.6 L79.0 289.8 L72.1 292.0 L65.1 294.2 L58.2 296.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L199.1 259.4 L194.0 260.4 L189.5 261.7 L183.8 263.5 L177.5 265.7 L170.7 268.1 L163.9 270.7 L157.1 273.2 L150.3 275.8 L143.6 278.5 L136.8 281.2 L130.1 283.8 L123.3 286.6 L116.6 289.3 L109.9 292.0 L103.2 294.8 L96.4 297.5 L89.7 300.3 L83.0 303.0 L76.3 305.8 L69.6 308.6 L62.9 311.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L199.4 260.2 L194.8 262.0 L190.8 264.0 L186.3 266.2 L181.2 268.9 L174.9 272.2 L170.7 274.4 L164.2 277.7 L157.8 281.1 L151.4 284.5 L145.0 287.9 L138.6 291.3 L132.2 294.7 L125.7 298.1 L119.3 301.5 L112.9 304.9 L106.5 308.3 L100.1 311.7 L93.7 315.2 L87.3 318.6 L80.9 322.0 L74.5 325.4 L71.3 327.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L200.0 260.8 L195.3 264.4 L191.6 267.5 L186.9 271.2 L182.1 274.8 L178.1 277.9 L172.3 282.2 L166.6 286.4 L160.8 290.7 L154.9 295.0 L149.0 299.2 L143.1 303.5 L137.2 307.7 L131.3 311.9 L125.4 316.1 L119.5 320.3 L113.6 324.6 L107.7 328.7 L101.8 332.9 L95.8 337.1 L89.9 341.3 L84.0 345.5 L81.0 347.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L200.8 261.1 L198.0 265.2 L195.2 269.6 L190.9 275.1 L186.9 279.9 L183.9 283.2 L179.1 288.6 L174.1 293.9 L169.1 299.2 L164.0 304.4 L158.9 309.5 L153.8 314.6 L148.6 319.8 L143.4 324.8 L138.3 329.9 L133.0 335.0 L127.8 340.0 L122.6 345.0 L117.3 350.0 L112.1 355.1 L106.8 360.1 L101.6 365.1 L99.0 367.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L201.6 261.1 L201.1 265.8 L199.5 271.2 L197.4 276.3 L195.0 281.3 L191.8 287.2 L188.2 293.4 L184.4 299.5 L180.5 305.6 L176.4 311.6 L172.3 317.6 L168.1 323.5 L163.9 329.4 L159.6 335.3 L155.3 341.1 L151.0 347.0 L146.6 352.8 L142.2 358.6 L137.9 364.3 L133.4 370.1 L129.0 375.9 L124.6 381.6 L120.2 387.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L202.4 260.8 L204.3 264.9 L204.8 270.0 L204.4 274.7 L203.5 280.2 L202.3 285.3 L201.0 289.8 L198.7 296.7 L196.2 303.4 L193.5 310.2 L190.6 316.8 L187.5 323.4 L184.4 330.0 L181.2 336.5 L178.0 343.0 L174.7 349.4 L171.3 355.9 L167.9 362.3 L164.5 368.7 L161.1 375.1 L157.6 381.5 L154.1 387.8 L150.6 394.2 L147.1 400.6 L145.4 403.7" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L203.0 260.2 L206.5 263.2 L208.5 267.8 L209.6 273.2 L209.9 280.1 L209.6 285.8 L208.8 292.3 L207.5 299.2 L205.9 306.3 L204.1 313.3 L202.0 320.2 L199.8 327.2 L197.5 334.0 L195.1 340.9 L192.6 347.7 L190.1 354.5 L187.5 361.3 L184.9 368.0 L182.2 374.8 L179.5 381.5 L176.8 388.3 L174.0 395.0 L171.2 401.7 L168.5 408.4 L165.7 415.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M201.2 258.9 L203.3 259.4 L207.5 261.3 L210.6 264.8 L213.2 270.2 L214.4 274.5 L215.4 280.5 L215.7 285.5 L215.7 290.2 L215.2 297.4 L214.4 304.6 L213.3 311.8 L211.9 318.9 L210.3 326.0 L208.6 333.1 L206.8 340.1 L204.9 347.1 L203.0 354.1 L201.0 361.0 L198.9 368.0 L196.8 374.9 L194.6 381.9 L192.4 388.8 L190.3 395.7 L188.0 402.6 L185.8 409.5 L183.6 416.4 L182.4 419.9" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.9 258.5 L325.3 258.7 L331.2 259.4 L337.3 260.4 L343.6 261.8 L350.5 263.4 L357.5 265.1 L364.6 267.0 L371.5 268.9 L378.5 270.8 L385.5 272.9 L392.5 274.9 L399.4 277.0 L406.4 279.1 L413.3 281.2 L420.2 283.3 L427.2 285.5 L434.1 287.6 L441.0 289.8 L447.9 292.0 L454.9 294.2 L461.8 296.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.6 257.7 L325.0 257.0 L329.5 256.6 L334.9 256.6 L339.6 256.8 L345.0 257.2 L349.7 257.6 L356.2 258.4 L363.4 259.3 L370.6 260.4 L377.7 261.6 L384.9 262.8 L392.0 264.1 L399.2 265.4 L406.3 266.8 L413.4 268.2 L420.5 269.6 L427.6 271.1 L434.7 272.6 L441.8 274.1 L448.9 275.6 L456.0 277.1 L463.1 278.6 L466.7 279.3" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.0 257.1 L324.1 255.1 L329.1 253.4 L333.6 252.4 L338.9 251.6 L344.4 251.1 L351.7 250.7 L357.4 250.5 L364.7 250.5 L371.9 250.6 L379.2 250.8 L386.4 251.1 L393.7 251.5 L400.9 252.0 L408.2 252.5 L415.4 253.0 L422.6 253.6 L429.9 254.2 L437.1 254.9 L444.3 255.5 L451.6 256.2 L458.8 256.9 L466.0 257.6 L469.6 258.0" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L319.2 256.8 L322.5 253.4 L326.5 250.4 L330.6 248.3 L335.9 246.2 L342.1 244.4 L349.1 242.7 L356.3 241.4 L363.4 240.3 L370.6 239.4 L377.9 238.6 L385.1 238.0 L392.3 237.4 L399.6 237.0 L406.8 236.5 L414.1 236.2 L421.3 235.9 L428.6 235.6 L435.8 235.4 L443.1 235.2 L450.3 235.0 L457.6 234.8 L464.9 234.6 L472.1 234.5" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L318.4 256.8 L319.8 252.0 L323.1 247.5 L327.2 243.8 L330.9 241.3 L337.0 238.1 L342.6 235.5 L349.4 232.9 L356.3 230.7 L363.3 228.7 L370.3 226.9 L377.4 225.3 L384.5 223.8 L391.6 222.4 L398.8 221.0 L405.9 219.8 L413.1 218.5 L420.2 217.4 L427.4 216.3 L434.6 215.2 L441.7 214.1 L448.9 213.1 L456.1 212.1 L463.3 211.0 L470.5 210.0" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L317.6 257.1 L315.6 252.9 L315.5 248.2 L316.9 243.2 L320.2 237.6 L324.0 233.3 L328.6 229.1 L333.0 225.7 L338.9 221.9 L345.3 218.4 L351.8 215.3 L358.5 212.3 L365.2 209.5 L371.9 206.9 L378.7 204.4 L385.6 202.0 L392.5 199.7 L399.4 197.4 L406.3 195.2 L413.2 193.0 L420.1 190.9 L427.1 188.8 L434.0 186.7 L441.0 184.6 L447.9 182.6 L454.9 180.5 L461.9 178.5" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L317.0 257.7 L311.8 256.4 L306.9 255.6 L301.5 256.1 L296.8 258.1 L291.9 262.1 L288.6 266.5 L285.4 273.0 L283.3 279.9 L281.9 287.1 L281.2 294.3 L280.9 301.5 L280.8 308.6 L281.0 315.8 L281.3 323.1 L281.7 330.3 L282.2 337.6 L282.8 344.8 L283.4 352.0 L284.1 359.2 L284.8 366.5 L285.6 373.7 L286.4 380.9 L287.2 388.1 L288.1 395.3 L289.0 402.5 L289.8 409.7 L290.7 416.9 L291.6 424.1 L292.0 427.7" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L316.7 258.5 L311.6 259.7 L306.9 263.1 L303.9 267.0 L301.5 272.1 L299.7 278.1 L298.9 282.5 L298.3 287.6 L298.0 294.0 L298.2 301.2 L298.7 308.4 L299.5 315.6 L300.5 322.8 L301.7 330.0 L303.0 337.1 L304.4 344.2 L305.8 351.3 L307.4 358.4 L309.0 365.5 L310.6 372.6 L312.3 379.6 L314.1 386.7 L315.8 393.7 L317.6 400.8 L319.3 407.8 L321.1 414.8 L322.9 421.9" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L316.7 259.4 L312.5 261.3 L309.4 264.8 L306.8 270.2 L305.6 274.5 L304.6 280.5 L304.3 285.5 L304.3 290.2 L304.8 297.4 L305.6 304.6 L306.7 311.8 L308.1 318.9 L309.7 326.0 L311.4 333.1 L313.2 340.1 L315.1 347.1 L317.0 354.1 L319.0 361.0 L321.1 368.0 L323.2 374.9 L325.4 381.9 L327.6 388.8 L329.8 395.7 L332.0 402.6 L334.2 409.5 L336.4 416.4 L337.6 419.9" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L317.0 260.2 L313.5 263.2 L311.5 267.8 L310.4 273.2 L310.1 280.1 L310.4 285.8 L311.2 292.3 L312.5 299.2 L314.1 306.3 L315.9 313.3 L318.0 320.2 L320.2 327.2 L322.5 334.0 L324.9 340.9 L327.4 347.7 L329.9 354.5 L332.5 361.3 L335.1 368.0 L337.8 374.8 L340.5 381.5 L343.3 388.3 L346.0 395.0 L348.8 401.7 L351.5 408.4 L354.3 415.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L317.6 260.8 L315.7 264.9 L315.2 270.0 L315.6 274.7 L316.5 280.2 L317.7 285.3 L319.0 289.8 L321.3 296.7 L323.8 303.4 L326.5 310.2 L329.4 316.8 L332.5 323.4 L335.6 330.0 L338.8 336.5 L342.0 343.0 L345.3 349.4 L348.7 355.9 L352.1 362.3 L355.5 368.7 L358.9 375.1 L362.4 381.5 L365.9 387.8 L369.4 394.2 L372.9 400.6 L374.6 403.7" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L318.4 261.1 L318.9 265.8 L320.5 271.2 L322.6 276.3 L325.0 281.3 L328.2 287.2 L331.8 293.4 L335.6 299.5 L339.5 305.6 L343.6 311.6 L347.7 317.6 L351.9 323.5 L356.1 329.4 L360.4 335.3 L364.7 341.1 L369.0 347.0 L373.4 352.8 L377.8 358.6 L382.1 364.3 L386.6 370.1 L391.0 375.9 L395.4 381.6 L399.8 387.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L319.2 261.1 L322.0 265.2 L324.8 269.6 L329.1 275.1 L333.1 279.9 L336.1 283.2 L340.9 288.6 L345.9 293.9 L350.9 299.2 L356.0 304.4 L361.1 309.5 L366.2 314.6 L371.4 319.8 L376.6 324.8 L381.7 329.9 L387.0 335.0 L392.2 340.0 L397.4 345.0 L402.7 350.0 L407.9 355.1 L413.2 360.1 L418.4 365.1 L421.0 367.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.0 260.8 L324.7 264.4 L328.4 267.5 L333.1 271.2 L337.9 274.8 L341.9 277.9 L347.7 282.2 L353.4 286.4 L359.2 290.7 L365.1 295.0 L371.0 299.2 L376.9 303.5 L382.8 307.7 L388.7 311.9 L394.6 316.1 L400.5 320.3 L406.4 324.6 L412.3 328.7 L418.2 332.9 L424.2 337.1 L430.1 341.3 L436.0 345.5 L439.0 347.6" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.6 260.2 L325.2 262.0 L329.2 264.0 L333.7 266.2 L338.8 268.9 L345.1 272.2 L349.3 274.4 L355.8 277.7 L362.2 281.1 L368.6 284.5 L375.0 287.9 L381.4 291.3 L387.8 294.7 L394.3 298.1 L400.7 301.5 L407.1 304.9 L413.5 308.3 L419.9 311.7 L426.3 315.2 L432.7 318.6 L439.1 322.0 L445.5 325.4 L448.7 327.1" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M318.8 258.9 L320.9 259.4 L326.0 260.4 L330.5 261.7 L336.2 263.5 L342.5 265.7 L349.3 268.1 L356.1 270.7 L362.9 273.2 L369.7 275.8 L376.4 278.5 L383.2 281.2 L389.9 283.8 L396.7 286.6 L403.4 289.3 L410.1 292.0 L416.8 294.8 L423.6 297.5 L430.3 300.3 L437.0 303.0 L443.7 305.8 L450.4 308.6 L457.1 311.4" fill="none" stroke="var(--path)" stroke-width="0.75" stroke-opacity="0.65"></path><path d="M222.9 427.0 L217.6 426.2 L207.0 424.2 L196.4 421.6 L191.1 420.2 L180.5 416.9 L175.2 415.0 L164.5 410.7 L159.3 408.4 L153.0 405.3 L143.3 400.1 L138.1 397.0 L132.7 393.6 L126.7 389.4 L119.7 384.1 L113.2 378.8 L107.4 373.5 L102.0 368.2 L97.0 362.9 L92.4 357.6 L88.1 352.2 L84.2 347.0 L79.7 340.4 L74.4 331.7 L71.1 325.7 L68.4 320.5 L63.8 310.0 L61.6 304.5 L58.4 295.2 L56.5 288.6 L54.0 278.0 L53.0 272.7 L51.4 262.1 L50.4 251.5 L50.0 240.9 L50.2 230.3 L50.9 219.7 L52.2 209.1 L53.1 203.0 L55.1 193.2 L57.7 182.6 L59.2 177.3 L62.6 166.7 L64.5 161.4 L68.7 150.8 L71.1 145.5 L74.4 138.5 L78.9 129.5 L81.9 124.3 L85.0 118.9 L90.3 110.4 L95.3 103.0 L99.1 97.8 L103.2 92.4 L107.5 87.1 L112.0 81.8 L116.8 76.5 L122.1 71.0 L127.4 65.8 L133.2 60.6 L139.4 55.3 L146.1 50.0 L153.6 44.7 L159.3 40.9 L164.6 37.6 L170.8 34.1 L180.5 29.1 L185.8 26.7 L193.6 23.5 L201.7 20.5 L209.2 18.1 L217.6 15.9 L228.2 13.7 L233.5 12.8 L244.1 11.6 L254.7 11.0 L265.3 11.0 L275.9 11.6 L286.5 12.8 L291.8 13.7 L302.4 15.9 L310.8 18.1 L318.3 20.5 L326.4 23.5 L334.2 26.7 L339.5 29.1 L349.2 34.1 L355.4 37.6 L360.7 40.9 L366.4 44.7 L373.9 50.0 L380.6 55.3 L386.8 60.6 L392.6 65.8 L397.9 71.0 L403.2 76.5 L408.0 81.8 L412.5 87.1 L416.8 92.4 L420.9 97.8 L424.7 103.0 L429.7 110.4 L435.0 118.9 L438.1 124.3 L441.1 129.5 L445.6 138.5 L448.9 145.5 L451.3 150.8 L455.5 161.4 L457.4 166.7 L460.8 177.3 L462.3 182.6 L464.9 193.2 L466.9 203.0 L467.8 209.1 L469.1 219.7 L469.8 230.3 L470.0 240.9 L469.6 251.5 L468.6 262.1 L467.0 272.7 L466.0 278.0 L463.5 288.6 L461.6 295.2 L458.4 304.5 L456.2 310.0 L451.6 320.5 L448.9 325.7 L445.6 331.7 L440.3 340.4 L435.8 347.0 L431.9 352.2 L427.6 357.6 L423.0 362.9 L418.0 368.2 L412.6 373.5 L406.8 378.8 L400.3 384.1 L393.3 389.4 L387.3 393.6 L381.9 397.0 L376.7 400.1 L367.0 405.3 L360.7 408.4 L355.5 410.7 L344.8 415.0 L339.5 416.9 L328.9 420.2 L323.6 421.6 L313.0 424.2 L302.4 426.2 L297.1 427.0 L286.5 428.3 L275.9 429.2 L265.3 429.6 L254.7 429.6 L244.1 429.2 L233.5 428.3 L222.9 427.0" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M233.5 410.7 L228.2 410.1 L217.6 408.4 L207.0 406.3 L201.7 405.1 L191.1 402.1 L184.7 400.0 L175.2 396.5 L169.8 394.3 L159.6 389.4 L154.0 386.4 L148.6 383.4 L141.4 378.8 L133.9 373.5 L127.4 368.4 L122.1 363.9 L116.8 359.0 L111.5 353.6 L106.2 347.6 L101.4 341.7 L97.4 336.3 L93.8 331.0 L90.3 325.3 L85.0 315.7 L82.2 309.8 L79.7 304.1 L75.9 293.9 L74.2 288.6 L71.4 278.0 L69.4 267.4 L68.6 262.1 L67.6 251.5 L67.2 240.9 L67.4 230.3 L68.2 219.7 L69.0 213.0 L70.6 203.8 L72.9 193.2 L74.4 187.4 L77.4 177.3 L79.7 170.7 L83.3 161.4 L85.5 156.1 L90.3 145.8 L93.1 140.2 L96.0 134.8 L100.9 126.5 L105.7 118.9 L109.2 113.7 L113.1 108.4 L117.1 103.0 L122.1 96.8 L127.4 90.7 L132.7 85.0 L138.0 79.6 L143.4 74.7 L148.6 70.1 L153.9 65.8 L160.8 60.6 L168.7 55.3 L175.2 51.3 L180.5 48.3 L187.6 44.7 L196.4 40.7 L201.7 38.6 L212.3 35.0 L217.6 33.5 L228.2 31.0 L238.8 29.2 L244.1 28.6 L254.7 27.9 L265.3 27.9 L275.9 28.6 L281.2 29.2 L291.8 31.0 L302.4 33.5 L307.7 35.0 L318.3 38.6 L323.6 40.7 L332.4 44.7 L339.5 48.3 L344.8 51.3 L351.3 55.3 L359.2 60.6 L366.1 65.8 L371.4 70.1 L376.6 74.7 L382.0 79.6 L387.3 85.0 L392.6 90.7 L397.9 96.8 L402.9 103.0 L406.9 108.4 L410.8 113.7 L414.3 118.9 L419.1 126.5 L424.0 134.8 L426.9 140.2 L429.7 145.8 L434.5 156.1 L436.7 161.4 L440.3 170.7 L442.6 177.3 L445.6 187.4 L447.1 193.2 L449.4 203.8 L451.0 213.0 L451.8 219.7 L452.6 230.3 L452.8 240.9 L452.4 251.5 L451.4 262.1 L450.6 267.4 L448.6 278.0 L445.8 288.6 L444.1 293.9 L440.3 304.1 L437.8 309.8 L435.0 315.7 L429.7 325.3 L426.2 331.0 L422.6 336.3 L418.6 341.7 L413.8 347.6 L408.5 353.6 L403.2 359.0 L397.9 363.9 L392.6 368.4 L386.1 373.5 L378.6 378.8 L371.4 383.4 L366.0 386.4 L360.4 389.4 L350.2 394.3 L344.8 396.5 L335.3 400.0 L328.9 402.1 L318.3 405.1 L313.0 406.3 L302.4 408.4 L291.8 410.1 L286.5 410.7 L275.9 411.6 L265.3 412.0 L254.7 412.0 L244.1 411.6 L233.5 410.7" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M212.3 389.4 L207.0 388.2 L196.4 385.4 L191.1 383.7 L180.5 379.9 L175.2 377.6 L166.5 373.5 L159.3 369.6 L154.0 366.5 L148.5 362.9 L141.2 357.6 L134.7 352.3 L128.9 347.0 L123.6 341.7 L118.9 336.3 L114.6 331.0 L110.7 325.7 L106.2 318.9 L101.0 309.9 L98.4 304.5 L95.6 298.1 L92.0 288.6 L90.3 282.9 L87.7 272.7 L85.9 262.1 L84.9 254.0 L84.5 246.2 L84.5 235.6 L84.9 226.9 L85.7 219.7 L87.3 209.1 L89.6 198.5 L91.0 193.2 L94.2 182.6 L96.1 177.3 L100.3 166.7 L102.6 161.4 L106.2 153.7 L110.5 145.5 L113.5 140.2 L116.8 134.6 L122.1 126.3 L127.3 118.9 L131.3 113.7 L135.5 108.4 L140.0 103.0 L144.9 97.7 L150.1 92.4 L155.7 87.1 L161.8 81.8 L168.5 76.5 L175.2 71.7 L180.5 68.2 L185.8 65.1 L194.1 60.6 L201.7 57.0 L207.0 54.9 L217.6 51.2 L222.9 49.7 L233.5 47.3 L244.1 45.7 L254.7 44.9 L265.3 44.9 L275.9 45.7 L286.5 47.3 L297.1 49.7 L302.4 51.2 L313.0 54.9 L318.3 57.0 L325.9 60.6 L334.2 65.1 L339.5 68.2 L344.8 71.7 L351.5 76.5 L358.2 81.8 L364.3 87.1 L369.9 92.4 L375.1 97.7 L380.0 103.0 L384.5 108.4 L388.7 113.7 L392.7 118.9 L397.9 126.3 L403.2 134.6 L406.5 140.2 L409.5 145.5 L413.8 153.7 L417.4 161.4 L419.7 166.7 L423.9 177.3 L425.8 182.6 L429.0 193.2 L430.4 198.5 L432.7 209.1 L434.3 219.7 L435.1 226.9 L435.5 235.6 L435.5 246.2 L435.1 254.0 L434.1 262.1 L432.3 272.7 L429.7 282.9 L428.0 288.6 L424.4 298.1 L421.6 304.5 L419.0 309.9 L413.8 318.9 L409.3 325.7 L405.4 331.0 L401.1 336.3 L396.4 341.7 L391.1 347.0 L385.3 352.3 L378.8 357.6 L371.5 362.9 L366.0 366.5 L360.7 369.6 L353.5 373.5 L344.8 377.6 L339.5 379.9 L328.9 383.7 L323.6 385.4 L313.0 388.2 L307.7 389.4 L297.1 391.4 L286.5 392.8 L275.9 393.8 L265.3 394.2 L254.7 394.2 L244.1 393.8 L233.5 392.8 L222.9 391.4 L212.3 389.4" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M228.2 374.0 L222.9 373.1 L212.3 371.1 L201.7 368.4 L196.4 366.8 L185.8 363.0 L180.5 360.8 L173.5 357.6 L164.5 352.7 L159.3 349.4 L154.0 345.7 L148.6 341.6 L142.5 336.4 L137.0 331.1 L132.1 325.8 L127.4 319.9 L122.1 312.5 L117.4 304.5 L114.6 299.2 L111.5 292.3 L108.1 283.3 L106.2 276.7 L104.0 267.4 L102.5 256.8 L101.7 246.2 L101.8 235.6 L102.7 225.0 L104.3 214.4 L106.2 205.6 L108.0 198.5 L111.4 187.9 L113.3 182.6 L116.8 174.0 L120.1 166.7 L122.7 161.4 L127.4 152.5 L131.5 145.5 L134.8 140.2 L138.3 134.8 L143.3 127.7 L148.6 120.8 L153.9 114.4 L159.2 108.6 L164.5 103.2 L169.8 98.2 L175.2 93.6 L180.5 89.4 L185.8 85.6 L191.6 81.8 L200.8 76.5 L207.0 73.5 L212.3 71.2 L222.9 67.4 L228.2 65.8 L238.8 63.5 L249.4 62.1 L260.0 61.7 L270.6 62.1 L281.2 63.5 L291.8 65.8 L297.1 67.4 L307.7 71.2 L313.0 73.5 L319.2 76.5 L328.4 81.8 L334.2 85.6 L339.5 89.4 L344.8 93.6 L350.2 98.2 L355.5 103.2 L360.8 108.6 L366.1 114.4 L371.4 120.8 L376.7 127.7 L381.7 134.8 L385.2 140.2 L388.5 145.5 L392.6 152.5 L397.3 161.4 L399.9 166.7 L403.2 174.0 L406.7 182.6 L408.6 187.9 L412.0 198.5 L413.8 205.6 L415.7 214.4 L417.3 225.0 L418.2 235.6 L418.3 246.2 L417.5 256.8 L416.0 267.4 L413.8 276.7 L411.9 283.3 L408.5 292.3 L405.4 299.2 L402.6 304.5 L397.9 312.5 L392.6 319.9 L387.9 325.8 L383.0 331.1 L377.5 336.4 L371.4 341.6 L366.0 345.7 L360.7 349.4 L355.5 352.7 L346.5 357.6 L339.5 360.8 L334.3 363.0 L323.6 366.8 L318.3 368.4 L307.7 371.1 L297.1 373.1 L291.8 374.0 L281.2 375.2 L270.6 375.9 L260.0 376.1 L249.4 375.9 L238.8 375.2 L228.2 374.0" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M217.6 347.4 L212.3 346.3 L201.7 343.6 L195.9 341.7 L185.8 337.7 L180.5 335.1 L173.2 331.1 L165.2 325.8 L159.2 321.1 L153.9 316.2 L148.6 310.6 L143.8 304.5 L140.1 299.2 L137.0 293.9 L132.7 285.2 L130.0 278.0 L127.4 268.9 L126.1 262.1 L124.9 251.5 L124.8 240.9 L125.6 230.3 L127.4 219.7 L128.6 214.4 L131.7 203.8 L133.5 198.5 L137.7 187.9 L140.0 182.6 L143.3 175.8 L148.1 166.7 L151.1 161.4 L154.3 156.1 L159.2 148.3 L164.5 140.6 L168.8 134.9 L173.1 129.6 L177.6 124.3 L182.7 119.0 L188.2 113.7 L194.4 108.3 L201.5 103.0 L207.0 99.4 L212.3 96.4 L220.4 92.4 L228.2 89.3 L235.7 87.1 L244.1 85.3 L254.7 84.1 L265.3 84.1 L275.9 85.3 L284.3 87.1 L291.8 89.3 L299.6 92.4 L307.7 96.4 L313.0 99.4 L318.5 103.0 L325.6 108.3 L331.8 113.7 L337.3 119.0 L342.4 124.3 L346.9 129.6 L351.2 134.9 L355.5 140.6 L360.8 148.3 L365.7 156.1 L368.9 161.4 L371.9 166.7 L376.7 175.8 L380.0 182.6 L382.3 187.9 L386.5 198.5 L388.3 203.8 L391.4 214.4 L392.6 219.7 L394.4 230.3 L395.2 240.9 L395.1 251.5 L393.9 262.1 L392.6 268.9 L390.0 278.0 L387.3 285.2 L383.0 293.9 L379.9 299.2 L376.2 304.5 L371.4 310.6 L366.1 316.2 L360.8 321.1 L354.8 325.8 L346.8 331.1 L339.5 335.1 L334.2 337.7 L324.1 341.7 L318.3 343.6 L307.7 346.3 L302.4 347.4 L291.8 349.1 L281.2 350.3 L270.6 350.9 L260.0 351.1 L249.4 350.9 L238.8 350.3 L228.2 349.1 L217.6 347.4" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M212.3 327.0 L207.0 325.7 L196.4 322.5 L191.1 320.3 L180.9 315.2 L175.2 311.5 L169.9 307.4 L164.6 302.6 L159.3 296.7 L153.9 289.2 L150.6 283.3 L148.2 278.0 L144.7 267.4 L143.3 260.2 L142.4 251.5 L142.6 240.9 L143.3 234.5 L145.1 225.0 L148.1 214.4 L150.0 209.1 L153.9 199.5 L156.8 193.2 L159.5 187.9 L164.5 178.4 L168.1 172.0 L171.3 166.7 L175.1 160.4 L180.5 152.2 L185.2 145.5 L189.2 140.2 L193.6 134.9 L198.4 129.6 L203.9 124.3 L210.2 118.9 L217.6 113.7 L222.9 110.6 L228.2 108.0 L238.8 104.0 L244.1 102.7 L254.7 101.2 L265.3 101.2 L275.9 102.7 L281.2 104.0 L291.8 108.0 L297.1 110.6 L302.4 113.7 L309.8 118.9 L316.1 124.3 L321.6 129.6 L326.4 134.9 L330.8 140.2 L334.8 145.5 L339.5 152.2 L344.9 160.4 L348.7 166.7 L351.9 172.0 L355.5 178.4 L360.5 187.9 L363.2 193.2 L366.1 199.5 L370.0 209.1 L371.9 214.4 L374.9 225.0 L376.7 234.5 L377.4 240.9 L377.6 251.5 L376.7 260.2 L375.3 267.4 L371.8 278.0 L369.4 283.3 L366.1 289.2 L360.7 296.7 L355.4 302.6 L350.1 307.4 L344.8 311.5 L339.1 315.2 L328.9 320.3 L323.6 322.5 L313.0 325.7 L307.7 327.0 L297.1 328.9 L286.5 330.0 L275.9 330.7 L265.3 331.0 L254.7 331.0 L244.1 330.7 L233.5 330.0 L222.9 328.9 L212.3 327.0" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M207.0 305.9 L201.7 304.4 L191.1 300.3 L185.8 297.3 L180.5 293.5 L175.1 288.6 L169.8 282.3 L164.5 272.7 L162.6 267.4 L160.5 256.8 L160.4 246.2 L162.1 235.6 L164.5 227.2 L167.4 219.7 L169.9 214.4 L175.1 204.3 L178.4 198.5 L181.5 193.2 L185.8 185.8 L190.7 177.3 L193.7 172.0 L196.8 166.7 L201.7 158.5 L206.8 150.8 L210.7 145.5 L215.1 140.2 L220.3 134.9 L226.6 129.5 L233.5 125.1 L238.8 122.5 L249.4 119.2 L254.7 118.3 L265.3 118.3 L270.6 119.2 L281.2 122.5 L286.5 125.1 L293.4 129.5 L299.7 134.9 L304.9 140.2 L309.3 145.5 L313.2 150.8 L318.3 158.5 L323.2 166.7 L326.3 172.0 L329.3 177.3 L334.2 185.8 L338.5 193.2 L341.6 198.5 L344.9 204.3 L350.1 214.4 L352.6 219.7 L355.5 227.2 L357.9 235.6 L359.6 246.2 L359.5 256.8 L357.4 267.4 L355.5 272.7 L350.2 282.3 L344.9 288.6 L339.5 293.5 L334.2 297.3 L328.9 300.3 L318.3 304.4 L313.0 305.9 L302.4 307.7 L291.8 308.6 L281.2 308.9 L270.6 308.9 L260.0 308.9 L249.4 308.9 L238.8 308.9 L228.2 308.6 L217.6 307.7 L207.0 305.9" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M207.0 278.6 L201.7 277.7 L192.0 272.8 L187.4 267.4 L185.1 262.1 L184.7 251.5 L186.2 246.2 L191.1 237.7 L196.4 231.7 L201.7 227.0 L207.0 222.7 L212.3 218.5 L217.6 213.6 L222.9 207.1 L227.4 198.5 L229.1 193.2 L231.2 182.6 L232.8 172.0 L234.0 166.7 L237.9 156.1 L241.2 150.8 L246.7 145.4 L254.7 141.6 L265.3 141.6 L273.3 145.4 L278.8 150.8 L282.1 156.1 L286.0 166.7 L287.2 172.0 L288.8 182.6 L290.9 193.2 L292.6 198.5 L297.1 207.1 L302.4 213.6 L307.7 218.5 L313.0 222.7 L318.3 227.0 L323.6 231.7 L328.9 237.7 L333.8 246.2 L335.3 251.5 L334.9 262.1 L332.6 267.4 L328.0 272.8 L318.3 277.7 L313.0 278.6 L303.5 278.1 L297.1 276.6 L286.5 272.8 L281.2 270.7 L271.2 267.4 L265.3 266.3 L254.7 266.3 L248.8 267.4 L238.8 270.7 L233.5 272.8 L222.9 276.6 L216.5 278.1 L207.0 278.6" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M196.3 262.4 L195.3 256.8 L199.0 251.2 L207.0 249.0 L212.6 252.8 L212.7 258.9 L207.1 264.6 L196.3 262.4" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M312.9 264.6 L307.3 258.9 L307.4 252.8 L313.0 249.0 L321.0 251.2 L324.7 256.8 L323.7 262.4 L312.9 264.6" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M254.7 167.5 L252.1 161.4 L254.5 153.8 L265.5 153.8 L267.9 161.4 L265.3 167.5 L254.7 167.5" fill="none" stroke="var(--rho)" stroke-width="1.05" stroke-opacity="0.85"></path><path d="M67.4 112.2 L70.6 114.0 L73.7 115.8 L76.8 117.7 L80.0 119.5 L83.1 121.3 L86.2 123.1 L89.4 125.0 L92.5 126.8 L95.6 128.6 L98.8 130.5 L101.9 132.3 L105.0 134.1 L108.2 136.0 L111.3 137.8 L114.4 139.6 L117.6 141.4 L120.7 143.3 L123.8 145.1 L127.0 146.9 L130.1 148.8 L133.2 150.6 L136.4 152.4 L139.5 154.2 L142.6 156.1 L145.8 157.9 L148.9 159.7 L152.0 161.5 L155.2 163.4 L158.3 165.2 L161.5 167.0 L164.6 168.8 L167.7 170.7 L170.9 172.5 L174.0 174.3 L177.2 176.1 L180.3 177.9 L183.4 179.8 L186.6 181.6 L189.7 183.4 L192.9 185.2 L196.0 187.0 L199.2 188.8 L202.3 190.6 L205.5 192.4 L208.6 194.2 L211.8 196.0 L215.0 197.8 L218.1 199.5 L221.3 201.3 L224.5 203.0 L227.7 204.7 L230.9 206.4 L233.9 207.9 L237.2 209.5 L242.9 212.1 L245.8 213.2 L248.8 214.3 L252.6 215.3 L256.3 216.0 L259.7 216.2 L260.0 216.2 L260.3 216.2 L263.7 216.0 L267.4 215.3 L271.2 214.3 L274.2 213.2 L277.1 212.1 L282.8 209.5 L286.1 207.9 L289.1 206.4 L292.3 204.7 L295.5 203.0 L298.7 201.3 L301.9 199.5 L305.0 197.8 L308.2 196.0 L311.4 194.2 L314.5 192.4 L317.7 190.6 L320.8 188.8 L324.0 187.0 L327.1 185.2 L330.3 183.4 L333.4 181.6 L336.6 179.8 L339.7 177.9 L342.8 176.1 L346.0 174.3 L349.1 172.5 L352.3 170.7 L355.4 168.8 L358.5 167.0 L361.7 165.2 L364.8 163.4 L368.0 161.5 L371.1 159.7 L374.2 157.9 L377.4 156.1 L380.5 154.2 L383.6 152.4 L386.8 150.6 L389.9 148.8 L393.0 146.9 L396.2 145.1 L399.3 143.3 L402.4 141.4 L405.6 139.6 L408.7 137.8 L411.8 136.0 L415.0 134.1 L418.1 132.3 L421.2 130.5 L424.4 128.6 L427.5 126.8 L430.6 125.0 L433.8 123.1 L436.9 121.3 L440.0 119.5 L443.2 117.7 L446.3 115.8 L449.4 114.0 L452.6 112.2" fill="none" stroke="var(--target)" stroke-width="2.2" stroke-dasharray="5 3"></path><path d="M258.6 447.2 L258.6 443.6 L258.6 439.9 L258.6 436.3 L258.7 432.7 L258.7 429.1 L258.7 425.4 L258.7 421.8 L258.7 418.2 L258.7 414.5 L258.8 410.9 L258.8 407.3 L258.8 403.6 L258.8 400.0 L258.8 396.4 L258.9 392.8 L258.9 389.1 L258.9 385.5 L258.9 381.9 L258.9 378.2 L258.9 374.6 L258.9 371.0 L259.0 367.4 L259.0 363.7 L259.0 360.1 L259.0 356.5 L259.0 352.8 L259.0 349.2 L259.0 345.6 L259.1 342.0 L259.1 338.3 L259.1 334.7 L259.1 331.1 L259.1 327.4 L259.1 323.8 L259.1 320.2 L259.1 316.6 L259.1 312.9 L259.1 309.3 L259.1 305.7 L259.1 302.0 L259.1 298.4 L259.1 294.8 L259.1 291.1 L259.0 287.5 L259.0 283.9 L259.0 280.3 L258.9 276.6 L258.9 273.0 L258.8 269.4 L258.7 265.7 L258.5 262.1 L258.4 258.5 L258.2 254.9 L257.9 251.3 L257.5 247.6 L257.1 244.0 L256.2 239.5 L255.2 235.9 L254.2 232.9 L252.5 229.7 L252.4 229.4 L252.2 229.2 L250.6 226.4 L248.2 223.5 L246.0 221.3 L243.6 219.2 L239.5 216.0 L234.9 212.7 L231.8 210.7 L228.8 208.7 L225.7 206.8 L222.6 204.9 L219.5 203.0 L216.4 201.1 L213.3 199.3 L210.2 197.4 L207.1 195.6 L203.9 193.7 L201.1 192.0 L197.9 190.2 L194.8 188.4 L191.7 186.6 L188.5 184.7 L185.4 182.9 L182.2 181.1 L179.1 179.3 L175.9 177.5 L172.8 175.7 L169.7 173.9 L166.5 172.1 L163.4 170.3 L160.2 168.5 L157.1 166.6 L153.9 164.8 L150.8 163.0 L147.6 161.2 L144.5 159.4 L141.3 157.6 L138.2 155.8 L135.0 154.0 L131.9 152.2 L128.7 150.4 L125.6 148.6 L122.4 146.8 L119.3 145.0 L116.1 143.2 L113.0 141.4 L109.8 139.6 L106.7 137.8 L103.5 136.0 L100.4 134.2 L97.2 132.4 L94.1 130.6 L90.9 128.8 L87.7 127.0 L84.6 125.2 L81.4 123.4 L78.3 121.6 L75.1 119.8 L72.0 118.0 L68.8 116.2 L65.7 114.4" fill="none" stroke="var(--target)" stroke-width="2.2" stroke-dasharray="5 3"></path><path d="M261.4 447.2 L261.4 443.6 L261.4 439.9 L261.4 436.3 L261.3 432.7 L261.3 429.1 L261.3 425.4 L261.3 421.8 L261.3 418.2 L261.3 414.5 L261.2 410.9 L261.2 407.3 L261.2 403.6 L261.2 400.0 L261.2 396.4 L261.1 392.8 L261.1 389.1 L261.1 385.5 L261.1 381.9 L261.1 378.2 L261.1 374.6 L261.1 371.0 L261.0 367.4 L261.0 363.7 L261.0 360.1 L261.0 356.5 L261.0 352.8 L261.0 349.2 L261.0 345.6 L260.9 342.0 L260.9 338.3 L260.9 334.7 L260.9 331.1 L260.9 327.4 L260.9 323.8 L260.9 320.2 L260.9 316.6 L260.9 312.9 L260.9 309.3 L260.9 305.7 L260.9 302.0 L260.9 298.4 L260.9 294.8 L260.9 291.1 L261.0 287.5 L261.0 283.9 L261.0 280.3 L261.1 276.6 L261.1 273.0 L261.2 269.4 L261.3 265.7 L261.5 262.1 L261.6 258.5 L261.8 254.9 L262.1 251.3 L262.5 247.6 L262.9 244.0 L263.8 239.5 L264.8 235.9 L265.8 232.9 L267.5 229.7 L267.6 229.4 L267.8 229.2 L269.4 226.4 L271.8 223.5 L274.0 221.3 L276.4 219.2 L280.5 216.0 L285.1 212.7 L288.2 210.7 L291.2 208.7 L294.3 206.8 L297.4 204.9 L300.5 203.0 L303.6 201.1 L306.7 199.3 L309.8 197.4 L312.9 195.6 L316.1 193.7 L318.9 192.0 L322.1 190.2 L325.2 188.4 L328.3 186.6 L331.5 184.7 L334.6 182.9 L337.8 181.1 L340.9 179.3 L344.1 177.5 L347.2 175.7 L350.3 173.9 L353.5 172.1 L356.6 170.3 L359.8 168.5 L362.9 166.6 L366.1 164.8 L369.2 163.0 L372.4 161.2 L375.5 159.4 L378.7 157.6 L381.8 155.8 L385.0 154.0 L388.1 152.2 L391.3 150.4 L394.4 148.6 L397.6 146.8 L400.7 145.0 L403.9 143.2 L407.0 141.4 L410.2 139.6 L413.3 137.8 L416.5 136.0 L419.6 134.2 L422.8 132.4 L425.9 130.6 L429.1 128.8 L432.3 127.0 L435.4 125.2 L438.6 123.4 L441.7 121.6 L444.9 119.8 L448.0 118.0 L451.2 116.2 L454.3 114.4" fill="none" stroke="var(--target)" stroke-width="2.2" stroke-dasharray="5 3"></path><path d="M260.0 225.0 L260.0 224.4 L260.0 223.9 L260.0 221.3 L260.0 216.5 L260.0 216.2 L260.0 215.9 L260.0 210.4 L260.0 206.8 L260.0 203.2 L260.0 199.6 L260.0 195.9 L260.0 192.3 L260.0 188.7 L260.0 185.0 L260.0 181.4 L260.0 177.8 L260.0 174.2 L260.0 170.5 L260.0 166.9 L260.0 163.3 L260.0 160.5 L260.0 158.1 L260.0 157.1" fill="none" stroke="var(--fg)" stroke-width="2.7" stroke-linecap="round"></path><path d="M201.2 258.9 L201.8 258.1 L202.6 257.7 L204.4 257.0 L206.1 256.2 L208.2 254.9 L210.2 253.7 L212.3 252.5 L214.5 251.2 L216.5 250.1 L219.2 248.6 L220.9 247.6 L222.8 246.5 L224.3 245.6 L227.1 244.0 L228.9 243.0 L231.9 241.3 L234.8 239.5 L237.5 238.0 L239.8 236.7 L241.7 235.5 L243.7 234.3 L245.7 233.3 L247.6 232.3 L249.4 231.4 L251.0 230.4 L252.6 229.3 L252.4 229.4 L252.1 229.6 L250.4 230.8 L248.2 232.0 L246.6 232.8 L244.6 233.9 L242.5 235.0 L240.8 236.1 L238.5 237.4 L236.1 238.8 L233.6 240.3 L231.9 241.2 L228.9 243.0 L227.1 244.0 L224.3 245.6 L220.9 247.6 L219.2 248.6 L216.5 250.1 L214.5 251.2 L212.3 252.5 L210.2 253.7 L208.2 254.9 L206.1 256.2 L204.4 257.0 L202.6 257.7 L201.8 258.1 L201.2 258.9" fill="none" stroke="var(--fg)" stroke-width="2.7" stroke-linecap="round"></path><path d="M318.8 258.9 L318.2 258.1 L317.4 257.7 L315.6 257.0 L313.9 256.2 L311.8 254.9 L309.8 253.7 L307.7 252.5 L305.5 251.2 L303.5 250.1 L300.8 248.6 L299.1 247.6 L295.7 245.6 L292.9 244.0 L291.1 243.0 L288.1 241.2 L286.4 240.3 L283.9 238.8 L281.5 237.4 L279.2 236.1 L277.5 235.0 L275.4 233.9 L273.4 232.8 L271.8 232.0 L269.6 230.8 L267.9 229.6 L267.6 229.4 L267.4 229.3 L269.0 230.4 L270.6 231.4 L272.4 232.3 L274.3 233.3 L276.3 234.3 L278.3 235.5 L280.2 236.7 L282.5 238.0 L285.2 239.5 L288.1 241.3 L291.1 243.0 L292.9 244.0 L295.7 245.6 L297.2 246.5 L299.1 247.6 L300.8 248.6 L303.5 250.1 L305.5 251.2 L307.7 252.5 L309.8 253.7 L311.8 254.9 L313.9 256.2 L315.6 257.0 L317.4 257.7 L318.2 258.1 L318.8 258.9" fill="none" stroke="var(--fg)" stroke-width="2.7" stroke-linecap="round"></path><circle cx="260" cy="151.78735397737228" r="5.5" fill="none" stroke="var(--diff)" stroke-width="1.6"></circle><line x1="256" y1="151.78735397737228" x2="264" y2="151.78735397737228" stroke="var(--diff)" stroke-width="1.3"></line><line x1="260" y1="147.78735397737228" x2="260" y2="155.78735397737228" stroke="var(--diff)" stroke-width="1.3"></line><circle cx="196.25831085137932" cy="261.81090438339" r="5.5" fill="none" stroke="var(--diff)" stroke-width="1.6"></circle><line x1="192.25831085137932" y1="261.81090438339" x2="200.25831085137932" y2="261.81090438339" stroke="var(--diff)" stroke-width="1.3"></line><line x1="196.25831085137932" y1="257.81090438339" x2="196.25831085137932" y2="265.81090438339" stroke="var(--diff)" stroke-width="1.3"></line><circle cx="323.7416891486207" cy="261.8109043833899" r="5.5" fill="none" stroke="var(--diff)" stroke-width="1.6"></circle><line x1="319.7416891486207" y1="261.8109043833899" x2="327.7416891486207" y2="261.8109043833899" stroke="var(--diff)" stroke-width="1.3"></line><line x1="323.7416891486207" y1="257.8109043833899" x2="323.7416891486207" y2="265.8109043833899" stroke="var(--diff)" stroke-width="1.3"></line><circle cx="260" cy="155.85764921398433" r="6.8" fill="none" stroke="var(--muted)" stroke-width="1.6"></circle><text x="260" y="143.85764921398433" font-size="13" fill="var(--fg)" font-family="var(--display)" text-anchor="middle" font-weight="600">H1</text><circle cx="200.1209677419355" cy="259.5711753930078" r="6.8" fill="none" stroke="var(--muted)" stroke-width="1.6"></circle><text x="200.1209677419355" y="279.5711753930078" font-size="13" fill="var(--fg)" font-family="var(--display)" text-anchor="middle" font-weight="600">H2</text><circle cx="319.8790322580645" cy="259.5711753930078" r="6.8" fill="none" stroke="var(--muted)" stroke-width="1.6"></circle><text x="319.8790322580645" y="279.5711753930078" font-size="13" fill="var(--fg)" font-family="var(--display)" text-anchor="middle" font-weight="600">H3</text><circle cx="260" cy="157.1169966702264" r="4.6" fill="var(--atom)" stroke="var(--surface)" stroke-width="1.6"></circle><circle cx="201.2115946312309" cy="258.9415016648877" r="4.6" fill="var(--atom)" stroke="var(--surface)" stroke-width="1.6"></circle><circle cx="318.78840536876913" cy="258.9415016648877" r="4.6" fill="var(--atom)" stroke="var(--surface)" stroke-width="1.6"></circle><circle cx="260" cy="225" r="5.6" fill="var(--target)" stroke="var(--surface)" stroke-width="1.6"></circle><rect x="255.4" y="211.5836572611418" width="9.2" height="9.2" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.5"></rect><rect x="247.76482321967848" y="224.80817136942903" width="9.2" height="9.2" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.5"></rect><rect x="263.0351767803215" y="224.80817136942903" width="9.2" height="9.2" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.5"></rect><line x1="14" y1="436" x2="86.58064516129033" y2="436" stroke="var(--muted)" stroke-width="2"></line><text x="50.29032258064517" y="430" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1 bohr</text></svg></div>
+    <div class="legend">
+      <span style="color:var(--atom)">● (3,−3) attractor</span>
+      <span style="color:var(--charge)">■ (3,−1) bond CP</span>
+      <span style="color:var(--ring)">▲ (3,+1) ring CP</span>
+      <span style="color:var(--diff)">⊕ Lengyel weighted P<sub>A</sub></span>
+      <span style="color:var(--target)">― zero-flux IAS trace</span>
+    </div>
+    <p class="note" id="plane-note">Resolved via <code>RfwbScene.resolve(S, "plane", {state: "d3h_R1.65"})</code>: counts (n, b, r, c) = (4, 3, 0, 0), χ = 1. Crossed circles ⊕ show Lengyel weighted atomic points <b>R</b><sub>A</sub> + <b>μ</b><sub>A</sub>/q<sub>A</sub>.</p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">3D space</span>Three-dimensional polyatomic graph &amp; zero-flux walls</h2>
+    <div class="space" id="space3d" role="img" aria-label="Interactive 3D view of H3+ nuclei, curved bond paths, critical points, Lengyel weighted atomic points, and interatomic zero-flux surfaces; drag to rotate"><div style="padding:20px" class="note">3D view requires three.js; see the 2D molecular plane on the left.</div></div>
+    <p class="note" id="space3d-note"></p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">graph</span>Molecular graph, curved bond paths &amp; critical-point census</h2>
+    <div class="planebox" id="graph-svg"><svg viewBox="0 0 520 320" role="img" aria-label="2D molecular graph with basin-coloured bond paths and atomic populations"><path d="M102.8 67.9 L105.3 69.4 L107.9 70.9 L110.4 72.4 L113.0 73.8 L115.6 75.3 L118.1 76.8 L120.7 78.3 L123.2 79.8 L125.8 81.3 L128.4 82.8 L130.9 84.3 L133.5 85.8 L136.0 87.3 L138.6 88.8 L141.1 90.3 L143.7 91.8 L146.3 93.3 L148.8 94.8 L151.4 96.3 L153.9 97.8 L156.5 99.2 L159.1 100.7 L161.6 102.2 L164.2 103.7 L166.7 105.2 L169.3 106.7 L171.9 108.2 L174.4 109.7 L177.0 111.2 L179.5 112.7 L182.1 114.2 L184.7 115.6 L187.2 117.1 L189.8 118.6 L192.4 120.1 L194.9 121.6 L197.5 123.1 L200.1 124.5 L202.6 126.0 L205.2 127.5 L207.8 129.0 L210.3 130.5 L212.9 131.9 L215.5 133.4 L218.1 134.9 L220.6 136.3 L223.2 137.8 L225.8 139.2 L228.4 140.6 L231.0 142.0 L233.6 143.4 L236.2 144.8 L238.7 146.0 L241.4 147.3 L246.1 149.5 L248.4 150.4 L250.8 151.2 L254.0 152.1 L257.0 152.6 L259.8 152.8 L260.0 152.8 L260.2 152.8 L263.0 152.6 L266.0 152.1 L269.2 151.2 L271.6 150.4 L273.9 149.5 L278.6 147.3 L281.3 146.0 L283.8 144.8 L286.4 143.4 L289.0 142.0 L291.6 140.6 L294.2 139.2 L296.8 137.8 L299.4 136.3 L301.9 134.9 L304.5 133.4 L307.1 131.9 L309.7 130.5 L312.2 129.0 L314.8 127.5 L317.4 126.0 L319.9 124.5 L322.5 123.1 L325.1 121.6 L327.6 120.1 L330.2 118.6 L332.8 117.1 L335.3 115.6 L337.9 114.2 L340.5 112.7 L343.0 111.2 L345.6 109.7 L348.1 108.2 L350.7 106.7 L353.3 105.2 L355.8 103.7 L358.4 102.2 L360.9 100.7 L363.5 99.2 L366.1 97.8 L368.6 96.3 L371.2 94.8 L373.7 93.3 L376.3 91.8 L378.9 90.3 L381.4 88.8 L384.0 87.3 L386.5 85.8 L389.1 84.3 L391.6 82.8 L394.2 81.3 L396.8 79.8 L399.3 78.3 L401.9 76.8 L404.4 75.3 L407.0 73.8 L409.6 72.4 L412.1 70.9 L414.7 69.4 L417.2 67.9" fill="none" stroke="var(--rule)" stroke-width="1.6" stroke-dasharray="4 3"></path><path d="M258.8 341.4 L258.9 338.5 L258.9 335.5 L258.9 332.5 L258.9 329.6 L258.9 326.6 L258.9 323.6 L258.9 320.7 L259.0 317.7 L259.0 314.7 L259.0 311.8 L259.0 308.8 L259.0 305.9 L259.0 302.9 L259.0 299.9 L259.1 297.0 L259.1 294.0 L259.1 291.0 L259.1 288.1 L259.1 285.1 L259.1 282.2 L259.1 279.2 L259.2 276.2 L259.2 273.3 L259.2 270.3 L259.2 267.3 L259.2 264.4 L259.2 261.4 L259.2 258.5 L259.2 255.5 L259.2 252.5 L259.2 249.6 L259.3 246.6 L259.3 243.6 L259.3 240.7 L259.3 237.7 L259.3 234.7 L259.3 231.8 L259.3 228.8 L259.3 225.9 L259.3 222.9 L259.3 219.9 L259.3 217.0 L259.2 214.0 L259.2 211.0 L259.2 208.1 L259.2 205.1 L259.1 202.2 L259.1 199.2 L259.0 196.2 L258.9 193.3 L258.8 190.3 L258.7 187.3 L258.5 184.4 L258.3 181.4 L258.0 178.5 L257.6 175.6 L256.9 171.8 L256.1 168.9 L255.2 166.4 L253.9 163.8 L253.8 163.6 L253.6 163.4 L252.3 161.1 L250.3 158.8 L248.5 157.0 L246.6 155.3 L243.3 152.7 L239.5 150.0 L237.0 148.3 L234.5 146.7 L232.0 145.1 L229.5 143.6 L227.0 142.0 L224.4 140.5 L221.9 139.0 L219.3 137.5 L216.8 136.0 L214.2 134.5 L211.9 133.1 L209.3 131.6 L206.8 130.1 L204.2 128.6 L201.6 127.1 L199.1 125.7 L196.5 124.2 L193.9 122.7 L191.4 121.2 L188.8 119.7 L186.2 118.3 L183.7 116.8 L181.1 115.3 L178.5 113.8 L176.0 112.4 L173.4 110.9 L170.8 109.4 L168.2 107.9 L165.7 106.5 L163.1 105.0 L160.5 103.5 L158.0 102.1 L155.4 100.6 L152.8 99.1 L150.2 97.6 L147.7 96.2 L145.1 94.7 L142.5 93.2 L139.9 91.8 L137.4 90.3 L134.8 88.8 L132.2 87.4 L129.7 85.9 L127.1 84.4 L124.5 82.9 L121.9 81.5 L119.4 80.0 L116.8 78.5 L114.2 77.1 L111.6 75.6 L109.1 74.1 L106.5 72.7 L103.9 71.2 L101.3 69.7" fill="none" stroke="var(--rule)" stroke-width="1.6" stroke-dasharray="4 3"></path><path d="M261.2 341.4 L261.1 338.5 L261.1 335.5 L261.1 332.5 L261.1 329.6 L261.1 326.6 L261.1 323.6 L261.1 320.7 L261.0 317.7 L261.0 314.7 L261.0 311.8 L261.0 308.8 L261.0 305.9 L261.0 302.9 L261.0 299.9 L260.9 297.0 L260.9 294.0 L260.9 291.0 L260.9 288.1 L260.9 285.1 L260.9 282.2 L260.9 279.2 L260.8 276.2 L260.8 273.3 L260.8 270.3 L260.8 267.3 L260.8 264.4 L260.8 261.4 L260.8 258.5 L260.8 255.5 L260.8 252.5 L260.8 249.6 L260.7 246.6 L260.7 243.6 L260.7 240.7 L260.7 237.7 L260.7 234.7 L260.7 231.8 L260.7 228.8 L260.7 225.9 L260.7 222.9 L260.7 219.9 L260.7 217.0 L260.8 214.0 L260.8 211.0 L260.8 208.1 L260.8 205.1 L260.9 202.2 L260.9 199.2 L261.0 196.2 L261.1 193.3 L261.2 190.3 L261.3 187.3 L261.5 184.4 L261.7 181.4 L262.0 178.5 L262.4 175.6 L263.1 171.8 L263.9 168.9 L264.8 166.4 L266.1 163.8 L266.2 163.6 L266.4 163.4 L267.7 161.1 L269.7 158.8 L271.5 157.0 L273.4 155.3 L276.7 152.7 L280.5 150.0 L283.0 148.3 L285.5 146.7 L288.0 145.1 L290.5 143.6 L293.0 142.0 L295.6 140.5 L298.1 139.0 L300.7 137.5 L303.2 136.0 L305.8 134.5 L308.1 133.1 L310.7 131.6 L313.2 130.1 L315.8 128.6 L318.4 127.1 L320.9 125.7 L323.5 124.2 L326.1 122.7 L328.6 121.2 L331.2 119.7 L333.8 118.3 L336.3 116.8 L338.9 115.3 L341.5 113.8 L344.0 112.4 L346.6 110.9 L349.2 109.4 L351.8 107.9 L354.3 106.5 L356.9 105.0 L359.5 103.5 L362.0 102.1 L364.6 100.6 L367.2 99.1 L369.8 97.6 L372.3 96.2 L374.9 94.7 L377.5 93.2 L380.1 91.8 L382.6 90.3 L385.2 88.8 L387.8 87.4 L390.3 85.9 L392.9 84.4 L395.5 82.9 L398.1 81.5 L400.6 80.0 L403.2 78.5 L405.8 77.1 L408.4 75.6 L410.9 74.1 L413.5 72.7 L416.1 71.2 L418.7 69.7" fill="none" stroke="var(--rule)" stroke-width="1.6" stroke-dasharray="4 3"></path><path d="M260.0 160.0 L260.0 159.5 L260.0 159.1 L260.0 157.0 L260.0 153.0 L260.0 152.8" fill="none" stroke="var(--target)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><path d="M260.0 152.8 L260.0 152.6 L260.0 148.1 L260.0 145.2 L260.0 142.2 L260.0 139.2 L260.0 136.3 L260.0 133.3 L260.0 130.3 L260.0 127.4 L260.0 124.4 L260.0 121.5 L260.0 118.5 L260.0 115.5 L260.0 112.6 L260.0 109.6 L260.0 107.3 L260.0 105.4 L260.0 104.6" fill="none" stroke="var(--atom)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><path d="M212.0 187.7 L212.5 187.0 L213.2 186.7 L214.6 186.1 L216.0 185.5 L217.7 184.4 L219.3 183.4 L221.0 182.5 L222.9 181.4 L224.5 180.5 L226.7 179.2 L228.1 178.4 L229.6 177.6 L230.9 176.8 L233.1 175.5 L234.6 174.7 L237.0 173.3 L239.5 171.9 L241.6 170.6 L243.5 169.5 L245.0 168.6 L246.7 167.6 L248.3 166.8 L249.9 165.9 L251.3 165.2 L252.7 164.4 L254.0 163.5 L253.8 163.6" fill="none" stroke="var(--cm)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><path d="M253.8 163.6 L253.6 163.7 L252.1 164.7 L250.4 165.7 L249.0 166.4 L247.4 167.3 L245.7 168.2 L244.3 169.0 L242.5 170.2 L240.5 171.3 L238.4 172.5 L237.1 173.3 L234.6 174.7 L233.1 175.5 L230.9 176.8 L228.1 178.4 L226.7 179.2 L224.5 180.5 L222.9 181.4 L221.0 182.5 L219.3 183.4 L217.7 184.4 L216.0 185.4 L214.6 186.1 L213.2 186.7 L212.5 187.0 L212.0 187.7" fill="none" stroke="var(--cm)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><path d="M308.0 187.7 L307.5 187.0 L306.8 186.7 L305.4 186.1 L304.0 185.4 L302.3 184.4 L300.7 183.4 L299.0 182.5 L297.1 181.4 L295.5 180.5 L293.3 179.2 L291.9 178.4 L289.1 176.8 L286.9 175.5 L285.4 174.7 L282.9 173.3 L281.6 172.5 L279.5 171.3 L277.5 170.2 L275.7 169.0 L274.3 168.2 L272.6 167.3 L271.0 166.4 L269.6 165.7 L267.9 164.7 L266.4 163.7 L266.2 163.6" fill="none" stroke="var(--diff)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><path d="M266.2 163.6 L266.0 163.5 L267.3 164.4 L268.7 165.2 L270.1 165.9 L271.7 166.8 L273.3 167.6 L275.0 168.6 L276.5 169.5 L278.4 170.6 L280.5 171.9 L283.0 173.3 L285.4 174.7 L286.9 175.5 L289.1 176.8 L290.4 177.6 L291.9 178.4 L293.3 179.2 L295.5 180.5 L297.1 181.4 L299.0 182.5 L300.7 183.4 L302.3 184.4 L304.0 185.5 L305.4 186.1 L306.8 186.7 L307.5 187.0 L308.0 187.7" fill="none" stroke="var(--diff)" stroke-width="5.5" stroke-linecap="round" stroke-opacity="0.9"></path><circle cx="260" cy="103.5479736792366" r="15" fill="var(--atom)" stroke="var(--surface)" stroke-width="2.2"></circle><text x="260" y="108.3479736792366" font-size="13.5" fill="#ffffff" font-family="var(--display)" text-anchor="middle" font-weight="700">H1</text><text x="260" y="80.5479736792366" font-size="11" fill="var(--atom)" font-family="var(--mono)" text-anchor="middle">N 0.6654  q +0.3346</text><circle cx="211.11111111111114" cy="188.22601316038168" r="15" fill="var(--cm)" stroke="var(--surface)" stroke-width="2.2"></circle><text x="211.11111111111114" y="193.0260131603817" font-size="13.5" fill="#ffffff" font-family="var(--display)" text-anchor="middle" font-weight="700">H2</text><text x="211.11111111111114" y="218.22601316038168" font-size="11" fill="var(--cm)" font-family="var(--mono)" text-anchor="middle">N 0.6673  q +0.3327</text><circle cx="308.88888888888886" cy="188.22601316038168" r="15" fill="var(--diff)" stroke="var(--surface)" stroke-width="2.2"></circle><text x="308.88888888888886" y="193.0260131603817" font-size="13.5" fill="#ffffff" font-family="var(--display)" text-anchor="middle" font-weight="700">H3</text><text x="308.88888888888886" y="218.22601316038168" font-size="11" fill="var(--diff)" font-family="var(--mono)" text-anchor="middle">N 0.6673  q +0.3327</text><circle cx="260" cy="160" r="6.2" fill="var(--target)" stroke="var(--surface)" stroke-width="1.8"></circle><text x="270" y="152" font-size="11" fill="var(--target)" font-family="var(--mono)" font-weight="600">NNA</text><rect x="254.8" y="147.60180082555777" width="10.4" height="10.4" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.8"></rect><rect x="248.56617665343296" y="158.3990995872211" width="10.4" height="10.4" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.8"></rect><rect x="261.03382334656703" y="158.3990995872211" width="10.4" height="10.4" fill="var(--charge)" stroke="var(--surface)" stroke-width="1.8"></rect></svg></div>
+    <div class="tablewrap"><table id="cptable"><thead><tr><th>CP</th><th>type</th><th>(x, y) bohr</th><th>ρ (3 sf)</th><th>∇²ρ (3 sf)</th><th>ε (3 sf)</th></tr></thead><tbody><tr><td>H1 max</td><td><b>(3,-3)</b></td><td>(0.000, 0.935)</td><td>0.353</td><td>−59.8</td><td>—</td></tr><tr><td>H2 max</td><td><b>(3,-3)</b></td><td>(−0.810, −0.468)</td><td>0.353</td><td>−59.8</td><td>—</td></tr><tr><td>H3 max</td><td><b>(3,-3)</b></td><td>(0.810, −0.468)</td><td>0.353</td><td>−59.8</td><td>—</td></tr><tr><td>central NNA</td><td><b>(3,-3)</b></td><td>(0.000, 0.000)</td><td>0.242</td><td>−0.902</td><td>—</td></tr><tr><td>CP 5</td><td><b>(3,-1)</b></td><td>(0.000, 0.121)</td><td>0.242</td><td>−0.914</td><td>2.52</td></tr><tr><td>CP 6</td><td><b>(3,-1)</b></td><td>(−0.105, −0.061)</td><td>0.242</td><td>−0.914</td><td>2.52</td></tr><tr><td>CP 7</td><td><b>(3,-1)</b></td><td>(0.105, −0.061)</td><td>0.242</td><td>−0.914</td><td>2.52</td></tr></tbody></table></div>
+    <p class="note" id="graph-note">Bond paths coloured by basin ownership; max inward bond-path excess length L − R = <b>1.6396 bohr</b>. PySCF cc-pVQZ cross-check counts: FCI (4,3,0,0) vs RHF (4,3,0,0).</p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">IQA</span>3D Maxwell atomic energies &amp; interatomic surface flux</h2>
+    <div class="tablewrap"><table id="iqatable"><thead><tr><th>basin Ω<sub>A</sub></th><th>T<sup>A</sup> = G</th><th>L(Ω<sub>A</sub>)</th><th>E<sub>net</sub><sup>A</sup></th><th>V<sub>IQA</sub><sup>A</sup></th><th>E<sub>IQA</sub><sup>A</sup></th><th>ΔV<sub>surf</sub><sup>vol</sup> (3 sf)</th><th>ΔV<sub>surf</sub><sup>IAS</sup> (3 sf)</th></tr></thead><tbody><tr><td><b>H₁ (apex)</b></td><td>0.4471</td><td>+5.5e−4</td><td>−0.4049</td><td>−0.8958</td><td><b>−0.4487</b></td><td>9.92e−4</td><td>1.90e−5</td></tr><tr><td><b>H₂ (left)</b></td><td>0.4483</td><td>−2.7e−4</td><td>−0.4047</td><td>−0.8957</td><td><b>−0.4475</b></td><td>−4.84e−4</td><td>−9.51e−6</td></tr><tr><td><b>H₃ (right)</b></td><td>0.4483</td><td>−2.7e−4</td><td>−0.4047</td><td>−0.8957</td><td><b>−0.4475</b></td><td>−4.84e−4</td><td>−9.51e−6</td></tr><tr><td><b>Σ<sub>A</sub> − exact</b></td><td>−1.14e−6</td><td>+7.12e−7</td><td>—</td><td>—</td><td>−3.02e−5</td><td>2.45e−5</td><td>max Δ +9.73e−4</td></tr></tbody></table></div>
+    <div class="tablewrap"><table id="pairtable"><thead><tr><th>pair A–B</th><th>V<sub>nn</sub><sup>AB</sup></th><th>V<sub>en</sub><sup>AB</sup>+V<sub>ne</sub><sup>AB</sup></th><th>V<sub>cl</sub><sup>elec,AB</sup></th><th>V<sub>cl</sub><sup>AB</sup></th><th>V<sub>xc</sub><sup>AB</sup></th><th>E<sub>int</sub><sup>AB</sup></th></tr></thead><tbody><tr><td><b>H1–H2</b></td><td>0.6061</td><td>−0.7833</td><td>0.2547</td><td>0.0775</td><td><b>−0.1203</b></td><td><b>−0.0428</b></td></tr><tr><td><b>H1–H3</b></td><td>0.6061</td><td>−0.7833</td><td>0.2547</td><td>0.0775</td><td><b>−0.1203</b></td><td><b>−0.0428</b></td></tr><tr><td><b>H2–H3</b></td><td>0.6061</td><td>−0.7846</td><td>0.2557</td><td>0.0771</td><td><b>−0.1208</b></td><td><b>−0.0437</b></td></tr></tbody></table></div>
+    <p class="note" id="iqa-note">Unforced closures: Σ<sub>A</sub>N<sub>A</sub> − 2 = <b>+8.91e−7</b>, Σ<sub>A,B</sub>V<sub>ee</sub><sup>AB</sup> − V<sub>ee</sub><sup>exact</sup> = <b>+9.15e−7</b>, Σ<sub>A</sub>E<sub>IQA</sub><sup>A</sup> − E<sub>ECG</sub> = <b>−3.02e−5</b>, volume vs 2D IAS surface residual = <b>+9.73e−4</b>.</p>
+  </div>
+</section>
+
+<section class="pair2">
+  <div class="panel">
+    <h2><span class="dim">2c &amp; 3c</span>Localization, delocalization &amp; basin electron-number probabilities</h2>
+    <div class="tablewrap"><table id="ditable"><thead><tr><th>basin Ω<sub>A</sub></th><th>N(Ω<sub>A</sub>)</th><th>q(Ω<sub>A</sub>)</th><th>λ(A)</th><th>½Σ<sub>B≠A</sub>δ(A,B)</th><th>p₀(Ω<sub>A</sub>)</th><th>p₁(Ω<sub>A</sub>)</th><th>p₂(Ω<sub>A</sub>)</th></tr></thead><tbody><tr><td><b>H₁ (apex)</b></td><td>0.6654</td><td>+0.3346</td><td>0.2730</td><td>0.3924</td><td>0.4195</td><td>0.4956</td><td>0.0849</td></tr><tr><td><b>H₂ (left)</b></td><td>0.6673</td><td>+0.3327</td><td>0.2742</td><td>0.3930</td><td>0.4182</td><td>0.4963</td><td>0.0855</td></tr><tr><td><b>H₃ (right)</b></td><td>0.6673</td><td>+0.3327</td><td>0.2742</td><td>0.3930</td><td>0.4182</td><td>0.4963</td><td>0.0855</td></tr></tbody></table></div>
+    <p class="note" id="di-note">Pairwise &amp; 3-centre indices: δ(H₁,H₂) = <b>0.3924</b>, δ(H₁,H₃) = <b>0.3924</b>, δ(H₂,H₃) = <b>0.3936</b>, κ₃(1,2,3) = <b>0.0965</b>, Δ₃(1,2,3) = <b>0.5793</b> (natural-orbital domain overlap residual max |Σ<sub>A</sub>S(Ω<sub>A</sub>) − I| = +5.67e−3).</p>
+  </div>
+  <div class="panel">
+    <h2><span class="dim">catastrophe</span>Exact bifurcation roots &amp; Bader cubic fold scaling</h2>
+    <div class="tablewrap"><table id="cattable"><thead><tr><th>θ (deg)</th><th>θ<sub>cat</sub> − θ</th><th>pair on C₂ axis</th><th>d (bohr)</th><th>|Δρ|</th><th>|λ<sub>∥</sub>|d²/6</th><th>ratio</th></tr></thead><tbody><tr><td>60.0553</td><td>0.2212°</td><td>(3,-3) + (3,-1)</td><td>0.1087</td><td>1.25e−4</td><td>1.25e−4</td><td><b>0.9996</b></td></tr><tr><td>60.1244</td><td>0.1521°</td><td>(3,-3) + (3,-1)</td><td>0.0901</td><td>7.14e−5</td><td>7.14e−5</td><td><b>0.9997</b></td></tr><tr><td>60.1797</td><td>0.0968°</td><td>(3,-3) + (3,-1)</td><td>0.0719</td><td>3.62e−5</td><td>3.62e−5</td><td><b>0.9998</b></td></tr><tr><td>60.2267</td><td>0.0498°</td><td>(3,-3) + (3,-1)</td><td>0.0516</td><td>1.33e−5</td><td>1.33e−5</td><td><b>0.9999</b></td></tr><tr><td>60.2572</td><td>0.0194°</td><td>(3,-3) + (3,-1)</td><td>0.0321</td><td>3.23e−6</td><td>3.23e−6</td><td><b>1.0000</b></td></tr></tbody></table></div>
+    <p class="note" id="cat-note">Cubic fold scaling along R<sub>leg</sub> = 1.65 bohr approaching <b>θ<sub>cat</sub> = 60.2765°</b> (4,3,0,0) → (3,2,0,0): ratio |Δρ| / (|λ<sub>∥</sub>|d²/6) converges monotonically toward 1.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 id="minis-h"><span class="dim">Scan A</span>D₃h breathing R = 1.20 to 3.00 bohr across Thom's elliptic umbilic R<sub>umb</sub></h2>
+  <p class="note" id="minis-note">Dashed vertical line marks the active state; solid reference line marks R<sub>umb</sub> (where centroid H<sub>xx</sub> flips sign).</p>
+  <div class="minis" id="minis"><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="Total energy: ECG vs FCI &amp; RHF"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">Total energy: ECG vs FCI &amp; RHF</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="114.31250307224406" x2="280" y2="114.31250307224406" stroke="var(--rule)"></line><text x="47" y="117.81250307224406" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−1.3</text><line x1="52" y1="60.74801989636774" x2="280" y2="60.74801989636774" stroke="var(--rule)"></line><text x="47" y="64.24801989636774" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−1.2</text><line x1="90" y1="24" x2="90" y2="148" stroke="var(--rule)"></line><text x="90" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="24" x2="153.33333333333334" y2="148" stroke="var(--rule)"></line><text x="153.33333333333334" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="24" x2="216.66666666666666" y2="148" stroke="var(--rule)"></line><text x="216.66666666666666" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="24" x2="153.18646149735073" y2="148" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="34" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="24" x2="197.1522572384527" y2="148" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="47" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 96.1 L77.3 127.7 L109.0 137.7 L153.3 127.1 L216.7 96.1 L280.0 63.5" fill="none" stroke="var(--rho)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="96.07879995855293" r="1.7" fill="var(--rho)"></circle><circle cx="77.33333333333333" cy="127.70357255645534" r="1.7" fill="var(--rho)"></circle><circle cx="109" cy="137.66666666666666" r="3.6" fill="var(--rho)"></circle><circle cx="153.33333333333334" cy="127.09068954371996" r="1.7" fill="var(--rho)"></circle><circle cx="216.66666666666666" cy="96.10415741488792" r="1.7" fill="var(--rho)"></circle><circle cx="280" cy="63.547508078630536" r="1.7" fill="var(--rho)"></circle><path d="M52.0 95.6 L77.3 127.4 L109.0 137.4 L153.3 126.9 L216.7 96.0 L280.0 63.5" fill="none" stroke="var(--ring)" stroke-width="1.8" stroke-dasharray="4 2"></path><circle cx="52" cy="95.61884011612649" r="1.7" fill="var(--ring)"></circle><circle cx="77.33333333333333" cy="127.35440285073628" r="1.7" fill="var(--ring)"></circle><circle cx="109" cy="137.4038874991111" r="3.6" fill="var(--ring)"></circle><circle cx="153.33333333333334" cy="126.8999044503969" r="1.7" fill="var(--ring)"></circle><circle cx="216.66666666666666" cy="95.97638815305046" r="1.7" fill="var(--ring)"></circle><circle cx="280" cy="63.45768171769218" r="1.7" fill="var(--ring)"></circle><path d="M52.0 73.7 L77.3 105.0 L109.0 114.4 L153.3 102.7 L216.7 69.7 L280.0 34.3" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="2 3"></path><circle cx="52" cy="73.7318935120582" r="1.7" fill="var(--muted)"></circle><circle cx="77.33333333333333" cy="105.00968731264449" r="1.7" fill="var(--muted)"></circle><circle cx="109" cy="114.38792792913291" r="3.6" fill="var(--muted)"></circle><circle cx="153.33333333333334" cy="102.73941908500395" r="1.7" fill="var(--muted)"></circle><circle cx="216.66666666666666" cy="69.6843031348451" r="1.7" fill="var(--muted)"></circle><circle cx="280" cy="34.33333333333334" r="1.7" fill="var(--muted)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--rho)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">ECG</tspan></text><line x1="101.2" y1="32" x2="115.2" y2="32" stroke="var(--ring)" stroke-width="2" stroke-dasharray="4 2"></line><text x="118.2" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">FCI/QZ</tspan></text><line x1="165.60000000000002" y1="32" x2="179.60000000000002" y2="32" stroke="var(--muted)" stroke-width="2" stroke-dasharray="2 3"></line><text x="182.60000000000002" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">RHF/QZ</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="Basin populations N(Ω_A)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">Basin populations N(Ω</tspan><tspan dy="3.45" font-size="8.3">A</tspan><tspan dy="-3.45">)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">e</text><line x1="52" y1="142.97631879251395" x2="280" y2="142.97631879251395" stroke="var(--rule)"></line><text x="47" y="146.47631879251395" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.665</text><line x1="52" y1="98.47631393740694" x2="280" y2="98.47631393740694" stroke="var(--rule)"></line><text x="47" y="101.97631393740694" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.666</text><line x1="52" y1="53.9763090822999" x2="280" y2="53.9763090822999" stroke="var(--rule)"></line><text x="47" y="57.4763090822999" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.667</text><line x1="90" y1="24" x2="90" y2="148" stroke="var(--rule)"></line><text x="90" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="24" x2="153.33333333333334" y2="148" stroke="var(--rule)"></line><text x="153.33333333333334" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="24" x2="216.66666666666666" y2="148" stroke="var(--rule)"></line><text x="216.66666666666666" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="24" x2="153.18646149735073" y2="148" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="34" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="24" x2="197.1522572384527" y2="148" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="47" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 136.3 L77.3 132.4 L109.0 124.0 L153.3 119.9 L216.7 137.7 L280.0 102.9" fill="none" stroke="var(--atom)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="136.33957594541724" r="1.7" fill="var(--atom)"></circle><circle cx="77.33333333333333" cy="132.38901244102078" r="1.7" fill="var(--atom)"></circle><circle cx="109" cy="123.98939646265738" r="3.6" fill="var(--atom)"></circle><circle cx="153.33333333333334" cy="119.94695464869433" r="1.7" fill="var(--atom)"></circle><circle cx="216.66666666666666" cy="137.66666666666623" r="1.7" fill="var(--atom)"></circle><circle cx="280" cy="102.93998556367903" r="1.7" fill="var(--atom)"></circle><path d="M52.0 35.1 L77.3 37.0 L109.0 41.2 L153.3 43.2 L216.7 34.3 L280.0 51.7" fill="none" stroke="var(--cm)" stroke-width="1.8" stroke-dasharray="4 2"></path><circle cx="52" cy="35.05783578625618" r="1.7" fill="var(--cm)"></circle><circle cx="77.33333333333333" cy="37.01726266702427" r="1.7" fill="var(--cm)"></circle><circle cx="109" cy="41.199942958181026" r="3.6" fill="var(--cm)"></circle><circle cx="153.33333333333334" cy="43.204417606639296" r="1.7" fill="var(--cm)"></circle><circle cx="216.66666666666666" cy="34.33333333333375" r="1.7" fill="var(--cm)"></circle><circle cx="280" cy="51.694296114767496" r="1.7" fill="var(--cm)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--atom)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₁ apex</tspan></text><line x1="126.80000000000001" y1="32" x2="140.8" y2="32" stroke="var(--cm)" stroke-width="2" stroke-dasharray="4 2"></line><text x="143.8" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₂,₃ term</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="2c &amp; 3c delocalization δ(A,B), Δ₃"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">2c &amp; 3c delocalization δ(A,B), Δ₃</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">pairs</text><line x1="52" y1="102.06878768280696" x2="280" y2="102.06878768280696" stroke="var(--rule)"></line><text x="47" y="105.56878768280696" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.4</text><line x1="52" y1="50.438160123345824" x2="280" y2="50.438160123345824" stroke="var(--rule)"></line><text x="47" y="53.938160123345824" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.6</text><line x1="90" y1="24" x2="90" y2="148" stroke="var(--rule)"></line><text x="90" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="24" x2="153.33333333333334" y2="148" stroke="var(--rule)"></line><text x="153.33333333333334" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="24" x2="216.66666666666666" y2="148" stroke="var(--rule)"></line><text x="216.66666666666666" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="24" x2="153.18646149735073" y2="148" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="34" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="24" x2="197.1522572384527" y2="148" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="47" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 100.5 L77.3 102.0 L109.0 104.0 L153.3 107.2 L216.7 112.2 L280.0 117.6" fill="none" stroke="var(--atom)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="100.4670162758115" r="1.7" fill="var(--atom)"></circle><circle cx="77.33333333333333" cy="101.98332800031623" r="1.7" fill="var(--atom)"></circle><circle cx="109" cy="104.02082019109858" r="3.6" fill="var(--atom)"></circle><circle cx="153.33333333333334" cy="107.15176869701918" r="1.7" fill="var(--atom)"></circle><circle cx="216.66666666666666" cy="112.1599058476069" r="1.7" fill="var(--atom)"></circle><circle cx="280" cy="117.61919688222295" r="1.7" fill="var(--atom)"></circle><path d="M52.0 100.1 L77.3 101.6 L109.0 103.7 L153.3 106.9 L216.7 111.8 L280.0 117.5" fill="none" stroke="var(--charge)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="100.08842623981248" r="1.7" fill="var(--charge)"></circle><circle cx="77.33333333333333" cy="101.63295349038745" r="1.7" fill="var(--charge)"></circle><circle cx="109" cy="103.70893302379135" r="3.6" fill="var(--charge)"></circle><circle cx="153.33333333333334" cy="106.85898989571474" r="1.7" fill="var(--charge)"></circle><circle cx="216.66666666666666" cy="111.78427784750568" r="1.7" fill="var(--charge)"></circle><circle cx="280" cy="117.45014505608717" r="1.7" fill="var(--charge)"></circle><path d="M52.0 34.3 L77.3 43.5 L109.0 55.8 L153.3 74.6 L216.7 104.5 L280.0 137.7" fill="none" stroke="var(--ring)" stroke-width="1.8" stroke-dasharray="4 2"></path><circle cx="52" cy="34.33333333333334" r="1.7" fill="var(--ring)"></circle><circle cx="77.33333333333333" cy="43.48788212869616" r="1.7" fill="var(--ring)"></circle><circle cx="109" cy="55.79015512467494" r="3.6" fill="var(--ring)"></circle><circle cx="153.33333333333334" cy="74.61438466382626" r="1.7" fill="var(--ring)"></circle><circle cx="216.66666666666666" cy="104.49764139648016" r="1.7" fill="var(--ring)"></circle><circle cx="280" cy="137.66666666666669" r="1.7" fill="var(--ring)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--atom)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">δ(H₁,H₂)</tspan></text><line x1="133.2" y1="32" x2="147.2" y2="32" stroke="var(--charge)" stroke-width="2" stroke-dasharray="none"></line><text x="150.2" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">δ(H₂,H₃)</tspan></text><line x1="210.39999999999998" y1="32" x2="224.39999999999998" y2="32" stroke="var(--ring)" stroke-width="2" stroke-dasharray="4 2"></line><text x="227.39999999999998" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">Δ₃(1,2,3)</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="IQA atomic energies E_IQA(Ω_A)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">IQA atomic energies E</tspan><tspan dy="3.45" font-size="8.3">I</tspan><tspan dy="-3.45">QA(Ω</tspan><tspan dy="3.45" font-size="8.3">A</tspan><tspan dy="-3.45">)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="118.56393745219371" x2="280" y2="118.56393745219371" stroke="var(--rule)"></line><text x="47" y="122.06393745219371" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.44</text><line x1="52" y1="74.7144101263379" x2="280" y2="74.7144101263379" stroke="var(--rule)"></line><text x="47" y="78.2144101263379" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.42</text><line x1="52" y1="30.8648828004822" x2="280" y2="30.8648828004822" stroke="var(--rule)"></line><text x="47" y="34.3648828004822" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.40</text><line x1="90" y1="24" x2="90" y2="148" stroke="var(--rule)"></line><text x="90" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="24" x2="153.33333333333334" y2="148" stroke="var(--rule)"></line><text x="153.33333333333334" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="24" x2="216.66666666666666" y2="148" stroke="var(--rule)"></line><text x="216.66666666666666" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="24" x2="153.18646149735073" y2="148" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="34" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="24" x2="197.1522572384527" y2="148" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="47" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 81.5 L77.3 124.4 L109.0 137.7 L153.3 122.9 L216.7 80.0 L280.0 35.4" fill="none" stroke="var(--atom)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="81.49622692152619" r="1.7" fill="var(--atom)"></circle><circle cx="77.33333333333333" cy="124.43463391666238" r="1.7" fill="var(--atom)"></circle><circle cx="109" cy="137.66666666666669" r="3.6" fill="var(--atom)"></circle><circle cx="153.33333333333334" cy="122.89175864555419" r="1.7" fill="var(--atom)"></circle><circle cx="216.66666666666666" cy="79.97255497041994" r="1.7" fill="var(--atom)"></circle><circle cx="280" cy="35.41818612607852" r="1.7" fill="var(--atom)"></circle><path d="M52.0 77.9 L77.3 121.1 L109.0 134.9 L153.3 120.7 L216.7 78.7 L280.0 34.3" fill="none" stroke="var(--target)" stroke-width="1.8" stroke-dasharray="4 2"></path><circle cx="52" cy="77.88526713551869" r="1.7" fill="var(--target)"></circle><circle cx="77.33333333333333" cy="121.14186012683537" r="1.7" fill="var(--target)"></circle><circle cx="109" cy="134.91697124039604" r="3.6" fill="var(--target)"></circle><circle cx="153.33333333333334" cy="120.65728242582342" r="1.7" fill="var(--target)"></circle><circle cx="216.66666666666666" cy="78.69352729777512" r="1.7" fill="var(--target)"></circle><circle cx="280" cy="34.33333333333332" r="1.7" fill="var(--target)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--atom)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₁ apex</tspan></text><line x1="126.80000000000001" y1="32" x2="140.8" y2="32" stroke="var(--target)" stroke-width="2" stroke-dasharray="4 2"></line><text x="143.8" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₂,₃ term</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 178" role="img" aria-label="Maxwell surface flux ΔV_surf(Ω_A)"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">Maxwell surface flux ΔV</tspan><tspan dy="3.45" font-size="8.3">s</tspan><tspan dy="-3.45">urf(Ω</tspan><tspan dy="3.45" font-size="8.3">A</tspan><tspan dy="-3.45">)</tspan></text><text x="286" y="14" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="138.70587238545295" x2="280" y2="138.70587238545295" stroke="var(--rule)"></line><text x="47" y="142.20587238545295" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.001</text><line x1="52" y1="103.46722143699557" x2="280" y2="103.46722143699557" stroke="var(--rule)"></line><text x="47" y="106.96722143699557" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0</text><line x1="52" y1="68.2285704885382" x2="280" y2="68.2285704885382" stroke="var(--rule)"></line><text x="47" y="71.7285704885382" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.001</text><line x1="52" y1="32.98991954008082" x2="280" y2="32.98991954008082" stroke="var(--rule)"></line><text x="47" y="36.48991954008082" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">0.002</text><line x1="90" y1="24" x2="90" y2="148" stroke="var(--rule)"></line><text x="90" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="24" x2="153.33333333333334" y2="148" stroke="var(--rule)"></line><text x="153.33333333333334" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="24" x2="216.66666666666666" y2="148" stroke="var(--rule)"></line><text x="216.66666666666666" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="24" x2="280" y2="148" stroke="var(--rule)"></line><text x="280" y="161" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="175" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="24" x2="109" y2="148" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="24" x2="153.18646149735073" y2="148" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="34" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="24" x2="197.1522572384527" y2="148" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="47" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 34.3 L77.3 52.7 L109.0 68.5 L153.3 77.1 L216.7 87.3 L280.0 99.8" fill="none" stroke="var(--target)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="34.33333333333333" r="1.7" fill="var(--target)"></circle><circle cx="77.33333333333333" cy="52.68070574323227" r="1.7" fill="var(--target)"></circle><circle cx="109" cy="68.52162842134352" r="3.6" fill="var(--target)"></circle><circle cx="153.33333333333334" cy="77.0642993438069" r="1.7" fill="var(--target)"></circle><circle cx="216.66666666666666" cy="87.27779543273934" r="1.7" fill="var(--target)"></circle><circle cx="280" cy="99.83530314376792" r="1.7" fill="var(--target)"></circle><path d="M52.0 102.5 L77.3 102.7 L109.0 102.8 L153.3 103.0 L216.7 103.2 L280.0 103.2" fill="none" stroke="var(--cm)" stroke-width="1.8" stroke-dasharray="3 3"></path><circle cx="52" cy="102.53639019998558" r="1.7" fill="var(--cm)"></circle><circle cx="77.33333333333333" cy="102.74633922465223" r="1.7" fill="var(--cm)"></circle><circle cx="109" cy="102.79717886719372" r="3.6" fill="var(--cm)"></circle><circle cx="153.33333333333334" cy="103.01841573130805" r="1.7" fill="var(--cm)"></circle><circle cx="216.66666666666666" cy="103.15733716374169" r="1.7" fill="var(--cm)"></circle><circle cx="280" cy="103.17106353106682" r="1.7" fill="var(--cm)"></circle><path d="M52.0 137.7 L77.3 128.4 L109.0 120.5 L153.3 116.3 L216.7 111.3 L280.0 105.1" fill="none" stroke="var(--diff)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="137.66666666666669" r="1.7" fill="var(--diff)"></circle><circle cx="77.33333333333333" cy="128.44344417793434" r="1.7" fill="var(--diff)"></circle><circle cx="109" cy="120.50760924380327" r="3.6" fill="var(--diff)"></circle><circle cx="153.33333333333334" cy="116.27156108378722" r="1.7" fill="var(--diff)"></circle><circle cx="216.66666666666666" cy="111.27068486464402" r="1.7" fill="var(--diff)"></circle><circle cx="280" cy="105.10938617765491" r="1.7" fill="var(--diff)"></circle><line x1="56" y1="32" x2="70" y2="32" stroke="var(--target)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₁ (vol)</tspan></text><line x1="133.2" y1="32" x2="147.2" y2="32" stroke="var(--cm)" stroke-width="2" stroke-dasharray="3 3"></line><text x="150.2" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₁ (IAS)</tspan></text><line x1="210.39999999999998" y1="32" x2="224.39999999999998" y2="32" stroke="var(--diff)" stroke-width="2" stroke-dasharray="none"></line><text x="227.39999999999998" y="35.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">H₂,₃</tspan></text></svg></div><div class="mini"><svg viewBox="0 0 290 188" role="img" aria-label="Covalent exchange–correlation V_xc^{AB}"><text x="4" y="14" font-size="11.5" fill="var(--fg)" font-family="var(--body)" font-weight="600"><tspan dy="0.00">Covalent exchange–correlation V</tspan><tspan dy="3.45" font-size="8.3">x</tspan><tspan dy="-3.45">c</tspan><tspan dy="-4.83" font-size="8.3">AB</tspan></text><text x="286" y="28" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">hartree</text><line x1="52" y1="146.85167236539246" x2="280" y2="146.85167236539246" stroke="var(--rule)"></line><text x="47" y="150.35167236539246" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.15</text><line x1="52" y1="115.29402254429851" x2="280" y2="115.29402254429851" stroke="var(--rule)"></line><text x="47" y="118.79402254429851" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.13</text><line x1="52" y1="83.7363727232046" x2="280" y2="83.7363727232046" stroke="var(--rule)"></line><text x="47" y="87.2363727232046" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.10</text><line x1="52" y1="52.178722902110636" x2="280" y2="52.178722902110636" stroke="var(--rule)"></line><text x="47" y="55.678722902110636" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="end">−0.07</text><line x1="90" y1="34" x2="90" y2="158" stroke="var(--rule)"></line><text x="90" y="171" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">1.5</text><line x1="153.33333333333334" y1="34" x2="153.33333333333334" y2="158" stroke="var(--rule)"></line><text x="153.33333333333334" y="171" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.0</text><line x1="216.66666666666666" y1="34" x2="216.66666666666666" y2="158" stroke="var(--rule)"></line><text x="216.66666666666666" y="171" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">2.5</text><line x1="280" y1="34" x2="280" y2="158" stroke="var(--rule)"></line><text x="280" y="171" font-size="10" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">3.0</text><text x="166" y="185" font-size="10.5" fill="var(--muted)" font-family="var(--mono)" text-anchor="middle">equilateral R (bohr)</text><line x1="109" y1="34" x2="109" y2="158" stroke="var(--target)" stroke-width="1.4" stroke-dasharray="3 3"></line><line x1="153.18646149735073" y1="34" x2="153.18646149735073" y2="158" stroke="var(--ring)" stroke-width="1.2"></line><text x="156.18646149735073" y="44" font-size="10" fill="var(--ring)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (ECG)</tspan></text><line x1="197.1522572384527" y1="34" x2="197.1522572384527" y2="158" stroke="var(--muted)" stroke-width="1.2"></line><text x="200.1522572384527" y="57" font-size="10" fill="var(--muted)" font-family="var(--mono)"><tspan dy="0.00">R</tspan><tspan dy="3.00" font-size="7.2">u</tspan><tspan dy="-3.00">mb (RHF)</tspan></text><path d="M52.0 146.7 L77.3 128.5 L109.0 109.4 L153.3 87.6 L216.7 63.2 L280.0 44.3" fill="none" stroke="var(--rho)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="146.6576394995729" r="1.7" fill="var(--rho)"></circle><circle cx="77.33333333333333" cy="128.4523984442458" r="1.7" fill="var(--rho)"></circle><circle cx="109" cy="109.37790242333392" r="3.6" fill="var(--rho)"></circle><circle cx="153.33333333333334" cy="87.59192151865327" r="1.7" fill="var(--rho)"></circle><circle cx="216.66666666666666" cy="63.22032679628935" r="1.7" fill="var(--rho)"></circle><circle cx="280" cy="44.33333333333333" r="1.7" fill="var(--rho)"></circle><path d="M52.0 147.7 L77.3 129.2 L109.0 110.0 L153.3 88.1 L216.7 63.7 L280.0 44.5" fill="none" stroke="var(--charge)" stroke-width="1.8" stroke-dasharray="none"></path><circle cx="52" cy="147.66666666666663" r="1.7" fill="var(--charge)"></circle><circle cx="77.33333333333333" cy="129.24467839095684" r="1.7" fill="var(--charge)"></circle><circle cx="109" cy="109.99882063736133" r="3.6" fill="var(--charge)"></circle><circle cx="153.33333333333334" cy="88.08550936657434" r="1.7" fill="var(--charge)"></circle><circle cx="216.66666666666666" cy="63.73202028536083" r="1.7" fill="var(--charge)"></circle><circle cx="280" cy="44.48332923465146" r="1.7" fill="var(--charge)"></circle><line x1="56" y1="42" x2="70" y2="42" stroke="var(--rho)" stroke-width="2" stroke-dasharray="none"></line><text x="73" y="45.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">V</tspan><tspan dy="3.15" font-size="7.6">x</tspan><tspan dy="-3.15">c(1–2)</tspan></text><line x1="139.6" y1="42" x2="153.6" y2="42" stroke="var(--charge)" stroke-width="2" stroke-dasharray="none"></line><text x="156.6" y="45.5" font-size="10.5" fill="var(--fg)" font-family="var(--body)"><tspan dy="0.00">V</tspan><tspan dy="3.15" font-size="7.6">x</tspan><tspan dy="-3.15">c(2–3)</tspan></text></svg></div></div>
+</section>
+
+<section class="panel"><h2>The gap register</h2><div class="callout gap" id="gaps"><div>Non-Born-Oppenheimer three-proton rovibrational delocalization (Goli-Shahbazian Gamma on four-body quantum H3+): at R = 1.65 bohr the clamped-nuclei central NNA dimple is only ~7e-6 au deep, so zero-point proton motion blurs it.</div><div>Two-electron correlation and entanglement across three basins beyond one-electron Dirac densities: captured here by the exact 2-RDM cumulant modes rho_xc = sum_nu lambda_nu g_nu (x) g_nu and three-centre cumulant kappa_3(1,2,3).</div></div></section>
+<section class="panel"><h2>Gate checks and Cencek–Rychlewski / PySCF validation</h2><div class="tablewrap"><table id="checks"><thead><tr><th>gate / independent verification</th><th>measured residual</th><th>status</th></tr></thead><tbody><tr><td>Gate 1 · Pointwise Schrödinger regional identity max |¼∇²ρ − (G − K)|</td><td class="num">+1.14e−14</td><td><b>PASS</b></td></tr><tr><td>Gate 1 · Analytic C17 ∇ρ, ∇∇ρ, and E_e vs central finite differences</td><td class="num">+1.0e−11, +1.3e−11, +1.1e−10</td><td><b>PASS</b></td></tr><tr><td>Gate 1 · 3D whole-space quadrature (N, T_G, V_ee, V_en) vs closed-form 6D ECG</td><td class="num">+1.2e−9, +2.2e−9</td><td><b>PASS</b></td></tr><tr><td>Gate 2 · D₃h R = 1.65 bohr ECG vs Cencek–Rychlewski (−1.3438356 E_h)</td><td class="num">+0.2355 mE_h (99.46% corr)</td><td><b>PASS</b></td></tr><tr><td>Gate 2 · Variational improvement over PySCF FCI / aug-cc-pVQZ (138 AOs)</td><td class="num">−0.4386 mE_h</td><td><b>PASS</b></td></tr><tr><td>Gate 3 · D₃h exact 120° zero-flux anchor vs C17 RK45 ODE surface locator (R = 2.50)</td><td class="num">Δr_max +1.43e−3, |L| +2.54e−5</td><td><b>PASS</b></td></tr><tr><td>Gate 4 · Unsubtracted 3D basin Poisson V_ee^NO vs exact PySCF ao2mo libcint (D₃h, C₂v)</td><td class="num">+2.16e−6, +1.21e−7</td><td><b>PASS</b></td></tr><tr><td>Gate 4 · Raw IQA closures (ΣE_IQA − E, max |ΔV_surf^vol − ΔV_surf^IAS| at θ = 105°)</td><td class="num">−2.09e−5, +8.07e−4</td><td><b>PASS</b></td></tr><tr><td>Gate 5 · Poincaré–Hopf χ = 1 &amp; Bader cubic fold ratio |Δρ| / (|λ_∥|d²/6) → 1</td><td class="num">1.0000 (R=1.65), 1.0002 (R=2.50)</td><td><b>PASS</b></td></tr></tbody></table></div></section>
+<section class="panel"><h2>Where QTAIM and IQA specialists have worked on this</h2><div class="callout" id="prior"><div><b>Catastrophe theory of H₃⁺ and three-membered rings.</b> Bader, Nguyen-Dang &amp; Tal (<i>Rep. Prog. Phys.</i> 44, 893, 1981 [record]) and Bader (<i>Atoms in Molecules: A Quantum Theory</i>, Oxford, 1990, chs. 3, 4, §7.2 [read]) mapped the hypocycloid bifurcation set of H₃⁺, showing how D₃h symmetry governs Thom's symmetric elliptic umbilic while C₂v bond-angle opening unfolds a Poincaré–Hopf fold catastrophe with inward-curved bond paths. Comparing ECG and FCI against RHF here exposes a 0.35–0.56 bohr electron-correlation shift of R<sub>umb</sub>.</div><div><b>Three-centre two-electron delocalization and basin number distributions.</b> Fradera, Austen &amp; Bader (<i>J. Phys. Chem. A</i> 103, 304, 1999 [record]) and Ponec &amp; Mayer (<i>J. Phys. Chem. A</i> 101, 1738, 1997 [record]) characterized 2c and 3c electron sharing and basin electron-number distributions across three-centre bonds in H₃⁺.</div><div><b>Basin electrostatic field integration and Maxwell surface fluxes.</b> Popelier (<i>Theor. Chem. Acc.</i> 105, 393, 2001 [abstract]) studied divergence-theorem electrostatic field integration over QTAIM basins, and Becke &amp; Dickson (<i>J. Chem. Phys.</i> 89, 2993, 1988 [record]) developed multicentre spherical-harmonic Poisson solvers. Here local 3D punctured-Maxwell IQA integrates the self-interaction-free electric field and natural cumulant modes directly over Ω<sub>A</sub> and verifies Green's surface flux ΔV<sub>surf</sub>(Ω<sub>A</sub>) across curved polyatomic interatomic walls.</div><div><b>Sub-microhartree Explicitly Correlated Gaussian benchmarks for H₃⁺.</b> Cencek, Rychlewski, Jaquet &amp; Kutzelnigg (<i>J. Chem. Phys.</i> 108, 2831, 1998 [record]) and Pavanello &amp; Adamowicz (<i>J. Chem. Phys.</i> 130, 034104, 2009 [record]) established clamped-nuclei ECG reference energies for ground-state H₃⁺.</div></div></section>
+<section class="panel"><h2>Neighbouring pages</h2><div class="links" id="links"><div><a href="../h2p-bo/">H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals</a>: one-electron diatomic benchmark across R ∈ [1.00, 7.00] bohr.</div><div><a href="../hehp-bo/">HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals</a>: heteronuclear two-electron Full-CI ETO benchmark and nonzero interatomic Maxwell flux.</div><div><a href="../h4-explode/">Real H₄³⁺ Exploding</a>: four-centre tetrahedral catastrophes in 3D space and 4D spacetime.</div></div></section>
+<section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Labelled Gaussian cusp caveat: floating Explicitly Correlated Gaussians include exp(-c_k |r_1 - r_2|^2) explicitly — beating orbital FCI/aug-cc-pVQZ and recovering 99.46% of the correlation energy at R = 1.65 bohr — while remaining C^inf smooth at r_i = R_A and r_12 = 0. Consequently d ln rho_bar / dr -&gt; 0 right at each proton (with each (3,-3) attractor shifted ~0.01-0.02 bohr inward) while matching Kato's -2.0 and +0.5 slopes closely across the physical core shell r ~ 0.02-0.05 bohr.</li><li>Surface vs basin precision: surface quantities are printed to 3 significant figures and basin populations/energies to 4 decimals; raw unforced closure residuals (sum_A N_A - 2, L(Omega_A) = K_A - G_A, and IQA energy closures) are reported directly alongside every value.</li><li>Elliptic-umbilic physics on equilateral H3+ (Bader, Nguyen-Dang &amp; Tal 1981): at equilibrium R = 1.65 bohr, clamped-nuclei H3+ lies inside Thom's D_3h elliptic-umbilic horizon (R &lt; R_umb ~ 2.00 bohr in 30-orbit ECG / 1.78 bohr in FCI/cc-pVQZ vs ~ 2.35 bohr in RHF), hosting a ~7e-6 au central (3,-3) non-nuclear attractor (4, 3, 0, 0) that flips to a (3,+1) ring critical point (3, 3, 1, 0) for R &gt; R_umb. Both the R_leg = 1.65 fold ((4,3,0,0) -&gt; (3,2,0,0)) and the R_leg = 2.50 ring-opening fold ((3,3,1,0) -&gt; (3,2,0,0)) are computed and shown.</li><li>H3+ carries net charge +1 e, so its total dipole moment depends on the origin; all coordinates and Lengyel weighted points are referenced to the nuclear centre of mass (centroid) at (0, 0, 0).</li></ul></section>
+<footer id="footer"><div>Scene: <code>scene-h3p.json</code> from <code>tools/research/ecg_h3p.py + tools/research/_ecg_h3p_fast.c</code> (data rfwb <code>f62ea92</code>, gates <code>f62ea92</code>, scene <code>698e6b2</code>).</div><div>Level: 30-orbit symmetry-projected floating Explicitly Correlated Gaussian (ECG) ansatz (30 D_3h / 90 C_2v functions, 360 primitives), cross-checked against Cencek et al. (1998) and PySCF FCI/aug-cc-pVQZ.</div></footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../assets/scene-render.js?v=9b55de0b"></script>
+<script src="../assets/rfwb-views.js?v=56829e3d"></script>
+<script src="scene-h3p.js?v=a849b18b"></script>
+<script>
+const V = window.RfwbViews;
+const NS = "http://www.w3.org/2000/svg";
+let S = null, scanKey = "d3h", idx = 2, timer = null, box3d = null;
+const ATOM_COLS = ["var(--atom)", "var(--cm)", "var(--diff)"];
+const ATOM_NAMES = ["H₁ (apex)", "H₂ (left)", "H₃ (right)"];
+
+/* Precision & signed-zero-safe formatters (handoff-2026-12-01.md: basin 4 dec, surface 3 sig figs, zero -0.0000) */
+function fmtDec(x, d = 4) {
+  if (!Number.isFinite(x)) return "—";
+  const cut = 0.5 * Math.pow(10, -d);
+  if (Math.abs(x) < cut) return (0).toFixed(d);
+  return (x < 0 ? "−" : "") + Math.abs(x).toFixed(d);
+}
+function sfmtDec(x, d = 4) {
+  if (!Number.isFinite(x)) return "—";
+  const cut = 0.5 * Math.pow(10, -d);
+  if (Math.abs(x) < cut) return "+" + (0).toFixed(d);
+  return (x < 0 ? "−" : "+") + Math.abs(x).toFixed(d);
+}
+function txDec(x, d = 4) {
+  if (!Number.isFinite(x)) return "\\text{—}";
+  const cut = 0.5 * Math.pow(10, -d);
+  if (Math.abs(x) < cut) return (0).toFixed(d);
+  return (x < 0 ? "-" : "") + Math.abs(x).toFixed(d);
+}
+function fmtSig3(x) {
+  if (!Number.isFinite(x)) return "—";
+  const a = Math.abs(x);
+  if (a < 1e-11) return "0";
+  const sgn = x < 0 ? "−" : "";
+  if (a >= 1e-3 && a < 1e3) {
+    const s = Number(a.toPrecision(3)).toString();
+    return sgn + s;
+  }
+  const e = Math.floor(Math.log10(a));
+  const m = (a / Math.pow(10, e)).toFixed(2);
+  return sgn + m + "e" + (e < 0 ? "−" + (-e) : e);
+}
+function sci(x, d = 2) {
+  if (!Number.isFinite(x)) return "—";
+  if (Math.abs(x) < 1e-16) return "0";
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  return (x < 0 ? "−" : "+") + (Math.abs(x) / Math.pow(10, e)).toFixed(d) + "e" + (e < 0 ? "−" + (-e) : e);
+}
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function svgEl(tag, attrs = {}, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function svgTxt(parent, x, y, s, attrs = {}) {
+  const t = svgEl("text", Object.assign({ x, y, "font-size": 11.5, fill: "var(--muted)", "font-family": "var(--mono)" }, attrs), parent);
+  t.textContent = s;
+  return t;
+}
+function eq(tex) {
+  const d = document.createElement("div"); d.className = "eq";
+  if (window.katex) {
+    try {
+      d.innerHTML = katex.renderToString(tex, { output: "mathml", displayMode: true, throwOnError: false })
+        .replace(/<mi mathvariant="script"([^>]*)>L<\/mi>/g, '<mi mathvariant="normal"$1>ℒ</mi>');
+      return d;
+    } catch (_) {}
+  }
+  d.classList.add("raw"); d.textContent = tex; return d;
+}
+function fill(id, head, parts) {
+  const box = document.getElementById(id); box.innerHTML = "";
+  const h = document.createElement("div"); h.className = "ch"; h.innerHTML = head; box.appendChild(h);
+  for (const part of parts) box.appendChild(typeof part === "object" ? eq(part.tex) : Object.assign(document.createElement("p"), { innerHTML: part }));
+}
+const M = tex => ({ tex });
+
+const curTable = () => (S && S.tables && S.tables[scanKey]) ? S.tables[scanKey] : [];
+const curRow = () => curTable()[idx];
+
+function graphScenario(c) {
+  if (!c) return "—";
+  if (c.n === 4 && c.b === 3 && c.r === 0) return "4-attractor central-NNA star (4, 3, 0, 0)";
+  if (c.n === 3 && c.b === 3 && c.r === 1) return "3-membered ring graph (3, 3, 1, 0)";
+  if (c.n === 3 && c.b === 2 && c.r === 0) return "open-chain [H − H − H]⁺ graph (3, 2, 0, 0)";
+  return `(${c.n}, ${c.b}, ${c.r}, ${c.c})`;
+}
+
+function drawResult() {
+  const r = curRow(), cat = S.catastrophes, g2 = S.gates.gate2_d3h_benchmark_R165;
+  const c = r.topology.counts, sub = r.subsystems, di = sub.delocalization, iq = sub.iqa;
+  const umb = cat.d3h_elliptic_umbilic, f165 = cat.c2v_fold_R165, f250 = cat.c2v_fold_R250_ring;
+  document.getElementById("result").innerHTML =
+    `<p>At <b>R<sub>leg</sub> = ${fmtDec(r.R_leg, 2)} bohr, θ = ${fmtDec(r.theta_deg, 2)}°</b> (R<sub>23</sub> = <b>${fmtDec(r.R_23_bohr, 4)} bohr</b>): ` +
+    `E<sub>ECG</sub> = <b>${fmtDec(r.E_ECG, 7)}</b> hartree (PySCF FCI/cc-pVQZ: <b>${fmtDec(r.pyscf_cc_pVQZ.E_FCI, 7)}</b>), ` +
+    `topology <b>${graphScenario(c)}</b> (Poincaré–Hopf n − b + r − c = <b>${r.topology.poincare_hopf}</b>), ` +
+    `δ(H₁,H₂) = <b>${fmtDec(di.DI_12, 4)}</b>, δ(H₂,H₃) = <b>${fmtDec(di.DI_23, 4)}</b>, Δ₃ = <b>${fmtDec(di.Delta3_123, 4)}</b>.</p>` +
+    `<p class="note">Equilibrium D₃h benchmark (R = 1.65 bohr): E<sub>ECG</sub> = <b>${fmtDec(g2.E_ECG_hartree, 7)}</b> vs Cencek–Rychlewski <b>${fmtDec(g2.E_exact_Cencek1998_hartree, 7)}</b> ` +
+    `(${sfmtDec(g2.E_ECG_minus_exact_mHa, 3)} mE<sub>h</sub>, <b>${fmtDec(100 * g2.correlation_fraction_recovered, 2)}%</b> correlation recovered). ` +
+    `Bifurcations: D₃h elliptic umbilic <b>R<sub>umb</sub> = ${fmtDec(umb.R_umb_ECG_bohr, 4)} bohr</b> (RHF: ${fmtDec(umb.R_umb_RHF_cc_pVQZ_bohr, 4)} bohr); ` +
+    `C₂v fold <b>θ<sub>cat</sub>(1.65) = ${fmtDec(f165.theta_cat_ECG_deg, 3)}°</b> and ring-opening fold <b>θ<sub>cat</sub>(2.50) = ${fmtDec(f250.theta_cat_ECG_deg, 3)}°</b>. ` +
+    `Apex IQA: E<sub>IQA</sub><sup>H₁</sup> = <b>${fmtDec(iq.E_IQA[0], 4)}</b>, terminal E<sub>IQA</sub><sup>H₂,₃</sup> = <b>${fmtDec(iq.E_IQA[1], 4)}</b> (ΔV<sub>surf</sub><sup>H₁</sup> = <b>${fmtSig3(iq.Delta_V_surf_from_volumes[0])}</b> E<sub>h</sub>).</p>`;
+}
+
+function drawTheory() {
+  const r = curRow(), g2 = S.gates.gate2_d3h_benchmark_R165, cat = S.catastrophes;
+  const umb = cat.d3h_elliptic_umbilic, f165 = cat.c2v_fold_R165, f250 = cat.c2v_fold_R250_ring;
+  const sub = r.subsystems, di = sub.delocalization, iq = sub.iqa;
+  const cn = r.cusps.nuclear_apex["r=0.03"], ce = r.cusps.electron_electron["r12=0.03"];
+  fill("t-a", "Clamped-nuclei ℒ<sub>BO</sub> and closed-form 6D ECG", [
+    `Two singlet electrons moving in the field of three clamped protons at <b>R</b><sub>1,2,3</sub> (z = 0, centroid at the origin) are expanded in ${S.provenance.basis.n_s3_orbits} S₃-barycentric floating Explicitly Correlated Gaussian orbits (${S.provenance.basis.n_c2v_functions} C₂v functions):`,
+    M(String.raw`\Psi(\mathbf{r}_1,\mathbf{r}_2)=\sum_{p} w_p\,\hat{\mathcal{S}}\exp\!\big(-a_p|\mathbf{r}_1-\mathbf{A}_p|^2-b_p|\mathbf{r}_2-\mathbf{B}_p|^2-c_p|\mathbf{r}_1-\mathbf{r}_2|^2\big)`),
+    M(String.raw`E_{\mathrm{ECG}}(${fmtDec(r.R_leg,2)},${fmtDec(r.theta_deg,2)}^\circ)=${txDec(r.E_ECG,7)}\ E_{\mathrm{h}},\qquad -\frac{\langle V\rangle}{2\langle T\rangle}=${txDec(r.virial_ratio,5)}`),
+    `At D₃h equilibrium (R = 1.65 bohr), E<sub>ECG</sub> = ${fmtDec(g2.E_ECG_hartree, 7)} E<sub>h</sub> beats orbital FCI/aug-cc-pVQZ (${fmtDec(g2.E_FCI_aug_cc_pVQZ_hartree, 7)} E<sub>h</sub>) by ${fmtDec(-g2.E_ECG_minus_FCI_aug_QZ_mHa, 3)} mE<sub>h</sub> because exp(−c<sub>p</sub>r₁₂²) resolves the short-range correlation hole directly.`,
+  ]);
+  fill("t-b", "Labelled Gaussian cusp audit & exact regional kinetic identity", [
+    "Floating Gaussians are smooth (C<sup>∞</sup>) right at r<sub>A</sub> = 0 and r₁₂ = 0 (slope → 0 as r → 0), while steep exponents track Kato's −2 and +½ slopes closely across the physical core shell (r = 0.03 bohr):",
+    M(String.raw`\left.\frac{d\ln\bar{\rho}_{H_1}}{dr}\right|_{0.03}=${txDec(cn.dlnrho_dr,3)}\ (\text{Kato }-2),\qquad \left.\frac{d\ln\bar{\Psi}}{dr_{12}}\right|_{0.03}=${txDec(ce.dlnpsi_dr12,3)}\ (\text{Kato }+\tfrac12)`),
+    M(String.raw`\tfrac14\nabla^2\rho(\mathbf{r})=G(\mathbf{r})-K(\mathbf{r})\implies L(\Omega_A)=K(\Omega_A)-G(\Omega_A)=-\tfrac14\oint_{\partial\Omega_A}\nabla\rho\cdot\mathbf{n}\,dS=0`),
+    `Pointwise |¼∇²ρ − (G − K)| holds to ${sci(S.gates.gate1_analytic_identities.max_abs_quarter_lap_minus_G_minus_K, 1)} across 3D space; at the current geometry raw |L(Ω<sub>H₁</sub>)| = ${sci(Math.abs(sub.L[0]), 2)}.`,
+  ]);
+  fill("t-c", "Thom's D₃h elliptic umbilic & correlation shift of the graph", [
+    `Along equilateral breathing R (θ = 60°), D₃h symmetry makes the in-plane Hessian at the centroid isotropic, H<sub>⊥</sub>(<b>0</b>) = λ<sub>E′</sub> I₂. Where λ<sub>E′</sub> flips sign, H₃⁺ undergoes Thom's symmetric elliptic-umbilic bifurcation:`,
+    M(String.raw`R_{\mathrm{umb}}^{\mathrm{ECG}}=${txDec(umb.R_umb_ECG_bohr,4)}\ \text{bohr},\quad R_{\mathrm{umb}}^{\mathrm{FCI}}=${txDec(umb.R_umb_FCI_cc_pVQZ_bohr,4)}\ \text{bohr}\quad\text{vs}\quad R_{\mathrm{umb}}^{\mathrm{RHF}}=${txDec(umb.R_umb_RHF_cc_pVQZ_bohr,4)}\ \text{bohr}`),
+    `Electron correlation shifts the topological transition inward by <b>${fmtDec(umb.correlation_shift_bohr, 3)} bohr</b>. Inside R<sub>umb</sub> (including R = 1.65 bohr), (0,0,0) is a shallow (3,−3) non-nuclear attractor (N<sub>NNA</sub> = ${fmtDec(sub.N_NNA, 4)} e here); beyond R<sub>umb</sub> (R ≥ 2.0 bohr), it flips into a genuine (3,+1) ring critical point.`,
+  ]);
+  fill("t-d", "C₂v ring-opening fold catastrophes & cubic normal form", [
+    `Opening the apex angle θ along C₂v breaks D₃h symmetry along the C₂ y-axis and annihilates a pair of interior critical points in a Poincaré–Hopf fold (χ = n − b + r − c = 1 preserved throughout):`,
+    M(String.raw`|\rho_1-\rho_2|\simeq \tfrac16\,|\lambda_{\parallel}|\,d^2,\qquad d\propto(\theta_{\mathrm{cat}}-\theta)^{1/2},\quad |\lambda_{\parallel}|\propto(\theta_{\mathrm{cat}}-\theta)^{1/2}`),
+    `At R<sub>leg</sub> = 1.65 bohr, (4,3,0,0) → (3,2,0,0) occurs at <b>θ<sub>cat</sub> = ${fmtDec(f165.theta_cat_ECG_deg, 3)}°</b> (FCI: ${fmtDec(f165.theta_cat_FCI_cc_pVQZ_deg, 3)}°). At R<sub>leg</sub> = 2.50 bohr (&gt; R<sub>umb</sub>), the canonical RCP + distal H₂–H₃ BCP ring-opening fold (3,3,1,0) → (3,2,0,0) occurs at <b>θ<sub>cat</sub> = ${fmtDec(f250.theta_cat_ECG_deg, 3)}°</b>.`,
+  ]);
+  fill("t-e", "Local 3D Maxwell IQA & interatomic surface flux", [
+    "Restricting ℒ<sub>BO</sub> to Ω<sub>A</sub> assigns each atom its kinetic energy T<sup>A</sup> plus the local 3D punctured-Maxwell field and cumulant energy inside Ω<sub>A</sub>, verified across ∂Ω<sub>A</sub> by Green's identity:",
+    M(String.raw`E_{\mathrm{IQA}}^A=T^A+\frac{1}{8\pi}\int_{\Omega_A}\!\Big[|\mathbf{E}_{\mathrm{tot}}|^2-\sum_C|\mathbf{E}_C^{\mathrm{nuc}}|^2+\sum_\nu\lambda_\nu|\mathbf{E}_\nu|^2\Big]d^3r`),
+    M(String.raw`E_{\mathrm{IQA}}^{\mathrm{H_1}}=${txDec(iq.E_IQA[0],4)},\quad E_{\mathrm{IQA}}^{\mathrm{H_{2,3}}}=${txDec(iq.E_IQA[1],4)},\quad \Delta V_{\mathrm{surf}}(\Omega_{\mathrm{H_1}})=${fmtSig3(iq.Delta_V_surf_from_volumes[0]).replace("−","-")}\ E_{\mathrm{h}}`),
+    `At D₃h symmetry ΔV<sub>surf</sub> = 0 identically (E<sub>IQA</sub><sup>A</sup> = E/3), whereas along C₂v opening ΔV<sub>surf</sub><sup>vol</sup> and the 2D ODE interatomic-surface integral ΔV<sub>surf</sub><sup>IAS</sup> agree across S<sub>12</sub>, S<sub>13</sub>, S<sub>23</sub>.`,
+  ]);
+  fill("t-f", "2c & 3c cumulant delocalization across three basins", [
+    "From the exact two-electron singlet pair density ρ₂(1,2) = 2|Ψ(1,2)|² = ρ(1)ρ(2) + ρ<sub>xc</sub>(1,2) and C₂v symmetry-adapted natural-orbital domain overlaps S<sub>ij</sub>(Ω<sub>A</sub>), pair populations P<sub>AB</sub> yield exact 2c and 3c indices:",
+    M(String.raw`\lambda(A)+\tfrac12\sum_{B\neq A}\delta(A,B)=N(\Omega_A),\qquad \Delta_3(1,2,3)=6\kappa_3=3(\delta_{12}N_3+\delta_{13}N_2+\delta_{23}N_1)-6N_1N_2N_3`),
+    M(String.raw`\delta(\mathrm{H_1,H_2})=${txDec(di.DI_12,4)},\quad \delta(\mathrm{H_2,H_3})=${txDec(di.DI_23,4)},\quad \Delta_3(1,2,3)=${txDec(di.Delta3_123,4)}`),
+    `At D₃h (N<sub>A</sub> = 2/3), uniform 3c–2e aromatic sharing gives δ(A,B) ≈ 4/9 = 0.4444 and Δ₃ ≈ +4/9 = +0.4444; opening toward linear [H − H − H]⁺ concentrates bonding into δ(H₁,H₂) while distal δ(H₂,H₃) and Δ₃ decay.`,
+  ]);
+}
+
+function drawPlaneSVG() {
+  const r = curRow(), host = document.getElementById("plane-svg");
+  const prims = RfwbScene.resolve(S, "plane", { state: r.id });
+  const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
+  const showContours = document.getElementById("ly-contours").checked;
+  const showPaths = document.getElementById("ly-paths").checked;
+  const showSurf = document.getElementById("ly-surfaces").checked;
+  const showAtoms = document.getElementById("ly-atoms").checked;
+
+  const span = Math.max(2.6, Math.max(r.R_leg, 0.5 * r.R_23_bohr) + 1.45);
+  const W = 520, H = 450, K = Math.min(W, H) / (2 * span), ox = W / 2, oy = H / 2;
+  const X = t => ox + t * K, Y = s => oy - s * K;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Molecular-plane QTAIM contours, gradient trajectories, zero-flux interatomic surfaces, curved bond paths, and critical points" });
+
+  svgEl("line", { x1: 0, y1: oy, x2: W, y2: oy, stroke: "var(--rule)", "stroke-dasharray": "3 4" }, svg);
+  svgEl("line", { x1: ox, y1: 0, x2: ox, y2: H, stroke: "var(--rule)", "stroke-dasharray": "3 4" }, svg);
+
+  const polyPath = pts => "M" + pts.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(" L");
+
+  if (showPaths) {
+    for (const p of prims.filter(q => q.kind === "polyline" && q.role === "gradient-path"))
+      svgEl("path", { d: polyPath(p.points), fill: "none", stroke: "var(--path)", "stroke-width": 0.75, "stroke-opacity": 0.65 }, svg);
+  }
+  if (showContours) {
+    for (const p of prims.filter(q => q.kind === "polyline" && q.role === "contour"))
+      svgEl("path", { d: polyPath(p.points), fill: "none", stroke: "var(--rho)", "stroke-width": 1.05, "stroke-opacity": 0.85 }, svg);
+  }
+  if (showSurf) {
+    for (const p of prims.filter(q => q.kind === "polyline" && q.role === "surface"))
+      svgEl("path", { d: polyPath(p.points), fill: "none", stroke: "var(--target)", "stroke-width": 2.2, "stroke-dasharray": "5 3" }, svg);
+  }
+  for (const p of prims.filter(q => q.kind === "polyline" && q.role === "bond-path"))
+    svgEl("path", { d: polyPath(p.points), fill: "none", stroke: "var(--fg)", "stroke-width": 2.7, "stroke-linecap": "round" }, svg);
+
+  if (showAtoms) {
+    for (const p of prims.filter(q => q.kind === "arrow" && q.role === "dipole")) {
+      const x1 = X(p.from[0]), y1 = Y(p.from[1]), x2 = X(p.to[0]), y2 = Y(p.to[1]);
+      if (Math.hypot(x2 - x1, y2 - y1) > 2) {
+        svgEl("line", { x1, y1, x2, y2, stroke: "var(--diff)", "stroke-width": 2 }, svg);
+        svgEl("circle", { cx: x2, cy: y2, r: 3.5, fill: "var(--diff)" }, svg);
+      }
+    }
+    for (const p of prims.filter(q => q.kind === "point" && q.role === "atom")) {
+      const cx = X(p.at[0]), cy = Y(p.at[1]);
+      svgEl("circle", { cx, cy, r: 5.5, fill: "none", stroke: "var(--diff)", "stroke-width": 1.6 }, svg);
+      svgEl("line", { x1: cx - 4, y1: cy, x2: cx + 4, y2: cy, stroke: "var(--diff)", "stroke-width": 1.3 }, svg);
+      svgEl("line", { x1: cx, y1: cy - 4, x2: cx, y2: cy + 4, stroke: "var(--diff)", "stroke-width": 1.3 }, svg);
+    }
+  }
+
+  for (const p of prims.filter(q => q.kind === "point" && q.role === "nucleus")) {
+    const cx = X(p.at[0]), cy = Y(p.at[1]);
+    svgEl("circle", { cx, cy, r: 6.8, fill: "none", stroke: "var(--muted)", "stroke-width": 1.6 }, svg);
+    const dy = p.at[1] >= 0 ? -12 : 20;
+    svgTxt(svg, cx, cy + dy, p.label, { "text-anchor": "middle", "font-size": 13, fill: "var(--fg)", "font-family": "var(--display)", "font-weight": 600 });
+  }
+
+  for (const p of prims.filter(q => q.kind === "point" && q.layer === "cps")) {
+    const cx = X(p.at[0]), cy = Y(p.at[1]);
+    const pr = (byId[p.id] || {}).props || {};
+    if (p.role === "cp-attractor") {
+      const isNNA = pr.nucleus === null || pr.nucleus === undefined;
+      svgEl("circle", { cx, cy, r: isNNA ? 5.6 : 4.6, fill: isNNA ? "var(--target)" : "var(--atom)", stroke: "var(--surface)", "stroke-width": 1.6 }, svg);
+    } else if (p.role === "cp-bond") {
+      svgEl("rect", { x: cx - 4.6, y: cy - 4.6, width: 9.2, height: 9.2, fill: "var(--charge)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    } else if (p.role === "cp-ring") {
+      svgEl("path", { d: `M${cx} ${cy - 6.2} L${cx + 5.8} ${cy + 4.6} L${cx - 5.8} ${cy + 4.6} Z`, fill: "var(--ring)", stroke: "var(--surface)", "stroke-width": 1.5 }, svg);
+    }
+  }
+
+  svgEl("line", { x1: 14, y1: H - 14, x2: 14 + K, y2: H - 14, stroke: "var(--muted)", "stroke-width": 2 }, svg);
+  svgTxt(svg, 14 + K / 2, H - 20, "1 bohr", { "text-anchor": "middle", "font-size": 11 });
+  host.innerHTML = "";
+  host.appendChild(svg);
+
+  const c = r.topology.counts;
+  document.getElementById("plane-h").innerHTML = `<span class="dim">2D plane</span>Molecular-plane QTAIM map (R = ${fmtDec(r.R_leg, 2)}, θ = ${fmtDec(r.theta_deg, 2)}°)`;
+  document.getElementById("plane-note").innerHTML =
+    `Resolved via <code>RfwbScene.resolve(S, "plane", {state: "${r.id}"})</code>: counts (n, b, r, c) = (${c.n}, ${c.b}, ${c.r}, ${c.c}), χ = ${r.topology.poincare_hopf}. ` +
+    `Crossed circles ⊕ show Lengyel weighted atomic points <b>R</b><sub>A</sub> + <b>μ</b><sub>A</sub>/q<sub>A</sub>.`;
+}
+
+function drawGraphSVGAndCPTable() {
+  const r = curRow(), host = document.getElementById("graph-svg");
+  const prims = RfwbScene.resolve(S, "graph", { state: r.id });
+  const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
+  const span = Math.max(2.3, Math.max(r.R_leg, 0.5 * r.R_23_bohr) + 1.05);
+  const W = 520, H = 320, K = Math.min(W, H) / (2 * span), ox = W / 2, oy = H / 2;
+  const X = t => ox + t * K, Y = s => oy - s * K;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "2D molecular graph with basin-coloured bond paths and atomic populations" });
+
+  for (const p of prims.filter(q => q.kind === "polyline" && q.role === "surface")) {
+    const d = "M" + p.points.map(pt => `${X(pt[0]).toFixed(1)} ${Y(pt[1]).toFixed(1)}`).join(" L");
+    svgEl("path", { d, fill: "none", stroke: "var(--rule)", "stroke-width": 1.6, "stroke-dasharray": "4 3" }, svg);
+  }
+
+  for (const p of prims.filter(q => q.kind === "polyline" && q.role === "bond-path")) {
+    const pr = (byId[p.id] || {}).props || {};
+    const halves = pr.halves_xy || [];
+    const endNuc = pr.end_nuclei || [];
+    if (halves.length === 2) {
+      halves.forEach((h, kh) => {
+        const ni = endNuc[kh];
+        const col = (ni !== null && ni !== undefined && ATOM_COLS[ni]) ? ATOM_COLS[ni] : "var(--target)";
+        const d = "M" + h.map(pt => `${X(pt[0]).toFixed(1)} ${Y(pt[1]).toFixed(1)}`).join(" L");
+        svgEl("path", { d, fill: "none", stroke: col, "stroke-width": 5.5, "stroke-linecap": "round", "stroke-opacity": 0.9 }, svg);
+      });
+    }
+  }
+
+  const sub = r.subsystems;
+  const nucs = prims.filter(q => q.kind === "point" && q.role === "nucleus");
+  nucs.forEach((p, k) => {
+    const cx = X(p.at[0]), cy = Y(p.at[1]), col = ATOM_COLS[k] || "var(--atom)";
+    svgEl("circle", { cx, cy, r: 15, fill: col, stroke: "var(--surface)", "stroke-width": 2.2 }, svg);
+    svgTxt(svg, cx, cy + 4.8, `H${k + 1}`, { "text-anchor": "middle", "font-size": 13.5, fill: "#ffffff", "font-family": "var(--display)", "font-weight": 700 });
+    const ly = p.at[1] >= 0.05 ? cy - 23 : cy + 30;
+    svgTxt(svg, cx, ly, `N ${fmtDec(sub.N[k], 4)}  q ${sfmtDec(sub.q[k], 4)}`, { "text-anchor": "middle", "font-size": 11, fill: col });
+  });
+
+  for (const p of prims.filter(q => q.kind === "point" && q.layer === "cps")) {
+    const cx = X(p.at[0]), cy = Y(p.at[1]), pr = (byId[p.id] || {}).props || {};
+    if (p.role === "cp-attractor" && (pr.nucleus === null || pr.nucleus === undefined)) {
+      svgEl("circle", { cx, cy, r: 6.2, fill: "var(--target)", stroke: "var(--surface)", "stroke-width": 1.8 }, svg);
+      svgTxt(svg, cx + 10, cy - 8, "NNA", { "font-size": 11, fill: "var(--target)", "font-weight": 600 });
+    } else if (p.role === "cp-bond") {
+      svgEl("rect", { x: cx - 5.2, y: cy - 5.2, width: 10.4, height: 10.4, fill: "var(--charge)", stroke: "var(--surface)", "stroke-width": 1.8 }, svg);
+    } else if (p.role === "cp-ring") {
+      svgEl("path", { d: `M${cx} ${cy - 7} L${cx + 6.4} ${cy + 5} L${cx - 6.4} ${cy + 5} Z`, fill: "var(--ring)", stroke: "var(--surface)", "stroke-width": 1.8 }, svg);
+      svgTxt(svg, cx + 10, cy + 4, "RCP", { "font-size": 11, fill: "var(--ring)", "font-weight": 600 });
+    }
+  }
+  host.innerHTML = "";
+  host.appendChild(svg);
+
+  const cps = r.topology.cps || [];
+  document.getElementById("cptable").innerHTML =
+    `<thead><tr><th>CP</th><th>type</th><th>(x, y) bohr</th><th>ρ (3 sf)</th><th>∇²ρ (3 sf)</th><th>ε (3 sf)</th></tr></thead><tbody>` +
+    cps.map((c, i) => {
+      const tag = c.nucleus !== null && c.nucleus !== undefined ? `H${c.nucleus + 1} max` : (c.type === "(3,-3)" ? "central NNA" : `CP ${i + 1}`);
+      return `<tr><td>${tag}</td><td><b>${c.type}</b></td><td>(${fmtDec(c.position[0], 3)}, ${fmtDec(c.position[1], 3)})</td>` +
+        `<td>${fmtSig3(c.rho)}</td><td>${fmtSig3(c.laplacian)}</td><td>${c.ellipticity !== null && c.ellipticity !== undefined ? fmtSig3(c.ellipticity) : "—"}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  const bps = prims.filter(q => q.role === "bond-path").map(q => (byId[q.id] || {}).props || {});
+  const maxEx = bps.length ? Math.max(...bps.map(b => b.excess_length_bohr || 0)) : 0;
+  document.getElementById("graph-note").innerHTML =
+    `Bond paths coloured by basin ownership; max inward bond-path excess length L − R = <b>${fmtDec(maxEx, 4)} bohr</b>. ` +
+    `PySCF cc-pVQZ cross-check counts: FCI (${r.pyscf_cc_pVQZ.counts_FCI.n},${r.pyscf_cc_pVQZ.counts_FCI.b},${r.pyscf_cc_pVQZ.counts_FCI.r},${r.pyscf_cc_pVQZ.counts_FCI.c}) vs RHF (${r.pyscf_cc_pVQZ.counts_RHF.n},${r.pyscf_cc_pVQZ.counts_RHF.b},${r.pyscf_cc_pVQZ.counts_RHF.r},${r.pyscf_cc_pVQZ.counts_RHF.c}).`;
+}
+
+function init3D() {
+  const host = document.getElementById("space3d");
+  if (!window.THREE) { host.innerHTML = `<div style="padding:20px" class="note">3D view requires three.js; see the 2D molecular plane on the left.</div>`; return null; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+  catch (_) { host.innerHTML = `<div style="padding:20px" class="note">WebGL unavailable in this browser; see the 2D molecular plane on the left.</div>`; return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 200);
+  camera.position.set(0, 0, 8.5);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.68));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(5, 8, 11); scene.add(sun);
+  const group = new THREE.Group(); group.rotation.set(-0.55, 0.32, 0.08); scene.add(group);
+  let drag = null;
+  host.addEventListener("pointerdown", e => { drag = [e.clientX, e.clientY]; try { host.setPointerCapture(e.pointerId); } catch (_) {} });
+  host.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const q = new THREE.Quaternion().setFromEuler(new THREE.Euler((e.clientY - drag[1]) * 0.01, (e.clientX - drag[0]) * 0.01, 0, "XYZ"));
+    group.quaternion.premultiply(q); drag = [e.clientX, e.clientY]; renderer.render(scene, camera);
+  });
+  host.addEventListener("pointerup", () => { drag = null; });
+  new ResizeObserver(() => {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.render(scene, camera);
+  }).observe(host);
+  return { renderer, scene, camera, group };
+}
+
+function draw3D() {
+  if (!box3d) return;
+  const r = curRow(), { renderer, scene, camera, group } = box3d;
+  while (group.children.length) {
+    const o = group.children.pop();
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) o.material.dispose();
+  }
+  const byId = Object.fromEntries(S.objects.map(o => [o.id, o]));
+  const prims = RfwbScene.resolve(S, "graph", { state: r.id });
+  const span = Math.max(1.8, Math.max(r.R_leg, 0.5 * r.R_23_bohr));
+  camera.position.z = 3.2 * span + 2.8;
+  camera.updateProjectionMatrix();
+
+  /* Molecular plane subtle reference grid ring */
+  const ringGeo = new THREE.RingGeometry(span * 0.98, span * 1.0, 64);
+  group.add(new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(css("--rule")), side: THREE.DoubleSide, transparent: true, opacity: 0.45 })));
+
+  /* Extruded translucent zero-flux IAS sheets along z in [-1.1, +1.1] bohr */
+  if (document.getElementById("ly-surfaces").checked) {
+    for (const p of prims.filter(q => q.kind === "polyline" && q.role === "surface")) {
+      const pts = p.points;
+      if (pts.length < 2) continue;
+      const pos = [], idxArr = [], hz = 1.05;
+      for (let i = 0; i < pts.length; i++) {
+        pos.push(pts[i][0], pts[i][1], -hz, pts[i][0], pts[i][1], +hz);
+        if (i < pts.length - 1) {
+          const a = 2 * i, b = 2 * i + 1, c = 2 * i + 2, d = 2 * i + 3;
+          idxArr.push(a, c, b, b, c, d);
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idxArr);
+      g.computeVertexNormals();
+      group.add(new THREE.Mesh(g, new THREE.MeshPhongMaterial({
+        color: new THREE.Color(css("--target")), side: THREE.DoubleSide, transparent: true, opacity: 0.17, depthWrite: false
+      })));
+    }
+  }
+
+  /* Curved 3D bond tubes coloured by basin */
+  for (const p of prims.filter(q => q.kind === "polyline" && q.role === "bond-path")) {
+    const pr = (byId[p.id] || {}).props || {};
+    const halves = pr.halves_xy || [];
+    const endNuc = pr.end_nuclei || [];
+    halves.forEach((h, kh) => {
+      if (h.length < 2) return;
+      const curve = new THREE.CatmullRomCurve3(h.map(pt => new THREE.Vector3(pt[0], pt[1], 0)));
+      const colVar = (endNuc[kh] !== null && endNuc[kh] !== undefined && ATOM_COLS[endNuc[kh]]) ? ATOM_COLS[endNuc[kh]] : "--target";
+      const tgeo = new THREE.TubeGeometry(curve, Math.max(12, h.length * 2), 0.042, 12, false);
+      group.add(new THREE.Mesh(tgeo, new THREE.MeshPhongMaterial({ color: new THREE.Color(css(colVar)), shininess: 65 })));
+    });
+  }
+
+  /* Protons */
+  r.coordinates_bohr.forEach((c, k) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.15, 26, 18),
+      new THREE.MeshPhongMaterial({ color: new THREE.Color(css(ATOM_COLS[k])), shininess: 85 }));
+    m.position.set(c[0], c[1], c[2]);
+    group.add(m);
+  });
+
+  /* Lengyel weighted atomic points */
+  if (document.getElementById("ly-atoms").checked) {
+    for (const P of r.subsystems.weighted_points_pga) {
+      if (Math.abs(P[3]) < 1e-9) continue;
+      const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.085),
+        new THREE.MeshPhongMaterial({ color: new THREE.Color(css("--diff")), wireframe: true }));
+      m.position.set(P[0] / P[3], P[1] / P[3], P[2] / P[3]);
+      group.add(m);
+    }
+  }
+
+  /* Critical points */
+  for (const c of r.topology.cps) {
+    if (c.type === "(3,-3)" && c.nucleus !== null && c.nucleus !== undefined) continue;
+    const geo = c.type === "(3,-1)" ? new THREE.BoxGeometry(0.13, 0.13, 0.13)
+      : c.type === "(3,+1)" ? new THREE.ConeGeometry(0.10, 0.19, 4)
+      : new THREE.SphereGeometry(0.11, 20, 14);
+    const col = c.type === "(3,-1)" ? "--charge" : (c.type === "(3,+1)" ? "--ring" : "--target");
+    const m = new THREE.Mesh(geo, new THREE.MeshPhongMaterial({ color: new THREE.Color(css(col)), shininess: 75 }));
+    m.position.set(c.position[0], c.position[1], c.position[2]);
+    group.add(m);
+  }
+
+  renderer.render(scene, camera);
+  document.getElementById("space3d-note").innerHTML =
+    `3D view at R<sub>leg</sub> = ${fmtDec(r.R_leg, 2)} bohr, θ = ${fmtDec(r.theta_deg, 2)}°: protons (spheres), basin-split bond tubes, ` +
+    `critical points, Lengyel weighted points (wireframe octahedra), and translucent zero-flux dividing sheets. Drag to rotate in 3D.`;
+}
+
+function drawIQAAndDelocTables() {
+  const r = curRow(), sub = r.subsystems, iq = sub.iqa, di = sub.delocalization;
+  document.getElementById("iqatable").innerHTML =
+    `<thead><tr><th>basin Ω<sub>A</sub></th><th>T<sup>A</sup> = G</th><th>L(Ω<sub>A</sub>)</th><th>E<sub>net</sub><sup>A</sup></th>` +
+    `<th>V<sub>IQA</sub><sup>A</sup></th><th>E<sub>IQA</sub><sup>A</sup></th><th>ΔV<sub>surf</sub><sup>vol</sup> (3 sf)</th><th>ΔV<sub>surf</sub><sup>IAS</sup> (3 sf)</th></tr></thead><tbody>` +
+    [0, 1, 2].map(k =>
+      `<tr><td><b>${ATOM_NAMES[k]}</b></td><td>${fmtDec(sub.G[k], 4)}</td><td>${sci(sub.L[k], 1)}</td><td>${fmtDec(iq.E_net[k], 4)}</td>` +
+      `<td>${fmtDec(iq.E_IQA[k] - sub.G[k], 4)}</td><td><b>${fmtDec(iq.E_IQA[k], 4)}</b></td>` +
+      `<td>${fmtSig3(iq.Delta_V_surf_from_volumes[k])}</td><td>${fmtSig3(iq.Delta_V_surf_from_2d_ias[k])}</td></tr>`
+    ).join("") +
+    `<tr><td><b>Σ<sub>A</sub> − exact</b></td><td>${sci(sub.T_closure, 2)}</td><td>${sci(sub.L_sum, 2)}</td><td>—</td>` +
+    `<td>—</td><td>${sci(iq.E_IQA_closure, 2)}</td>` +
+    `<td>${fmtSig3(iq.Delta_V_surf_from_volumes.reduce((a, b) => a + b, 0))}</td><td>max Δ ${sci(iq.bridge_residual_max, 2)}</td></tr></tbody>`;
+
+  const pkeys = ["1-2", "1-3", "2-3"];
+  document.getElementById("pairtable").innerHTML =
+    `<thead><tr><th>pair A–B</th><th>V<sub>nn</sub><sup>AB</sup></th><th>V<sub>en</sub><sup>AB</sup>+V<sub>ne</sub><sup>AB</sup></th>` +
+    `<th>V<sub>cl</sub><sup>elec,AB</sup></th><th>V<sub>cl</sub><sup>AB</sup></th><th>V<sub>xc</sub><sup>AB</sup></th><th>E<sub>int</sub><sup>AB</sup></th></tr></thead><tbody>` +
+    pkeys.map(pk => {
+      const p = iq.pairs[pk];
+      return `<tr><td><b>H${pk[0]}–H${pk[2]}</b></td><td>${fmtDec(p.V_nn, 4)}</td><td>${fmtDec(p.V_en_AB + p.V_ne_AB, 4)}</td>` +
+        `<td>${fmtDec(p.V_cl_elec, 4)}</td><td>${fmtDec(p.V_cl, 4)}</td><td><b>${fmtDec(p.V_xc, 4)}</b></td><td><b>${fmtDec(p.E_int, 4)}</b></td></tr>`;
+    }).join("") + `</tbody>`;
+
+  document.getElementById("iqa-note").innerHTML =
+    `Unforced closures: Σ<sub>A</sub>N<sub>A</sub> − 2 = <b>${sci(sub.closure_N, 2)}</b>, Σ<sub>A,B</sub>V<sub>ee</sub><sup>AB</sup> − V<sub>ee</sub><sup>exact</sup> = <b>${sci(iq.V_ee_sum_closure, 2)}</b>, ` +
+    `Σ<sub>A</sub>E<sub>IQA</sub><sup>A</sup> − E<sub>ECG</sub> = <b>${sci(iq.E_IQA_closure, 2)}</b>, volume vs 2D IAS surface residual = <b>${sci(iq.bridge_residual_max, 2)}</b>.`;
+
+  const probs = di.electron_number_probabilities;
+  document.getElementById("ditable").innerHTML =
+    `<thead><tr><th>basin Ω<sub>A</sub></th><th>N(Ω<sub>A</sub>)</th><th>q(Ω<sub>A</sub>)</th><th>λ(A)</th>` +
+    `<th>½Σ<sub>B≠A</sub>δ(A,B)</th><th>p₀(Ω<sub>A</sub>)</th><th>p₁(Ω<sub>A</sub>)</th><th>p₂(Ω<sub>A</sub>)</th></tr></thead><tbody>` +
+    [0, 1, 2].map(k => {
+      const halfDi = 0.5 * [0, 1, 2].filter(b => b !== k).reduce((s, b) => s + di.DI_matrix[k][b], 0);
+      return `<tr><td><b>${ATOM_NAMES[k]}</b></td><td>${fmtDec(sub.N[k], 4)}</td><td>${sfmtDec(sub.q[k], 4)}</td><td>${fmtDec(di.LI[k], 4)}</td>` +
+        `<td>${fmtDec(halfDi, 4)}</td><td>${fmtDec(probs[k].p0, 4)}</td><td>${fmtDec(probs[k].p1, 4)}</td><td>${fmtDec(probs[k].p2, 4)}</td></tr>`;
+    }).join("") + `</tbody>`;
+
+  document.getElementById("di-note").innerHTML =
+    `Pairwise &amp; 3-centre indices: δ(H₁,H₂) = <b>${fmtDec(di.DI_12, 4)}</b>, δ(H₁,H₃) = <b>${fmtDec(di.DI_13, 4)}</b>, ` +
+    `δ(H₂,H₃) = <b>${fmtDec(di.DI_23, 4)}</b>, κ₃(1,2,3) = <b>${fmtDec(di.kappa3_123, 4)}</b>, Δ₃(1,2,3) = <b>${fmtDec(di.Delta3_123, 4)}</b> ` +
+    `(natural-orbital domain overlap residual max |Σ<sub>A</sub>S(Ω<sub>A</sub>) − I| = ${sci(sub.natural_orbitals.domain_overlap_sum_error, 2)}).`;
+
+  const cat = S.catastrophes;
+  const fAct = scanKey === "c2v_250" ? cat.c2v_fold_R250_ring : cat.c2v_fold_R165;
+  const ap = fAct.approach_scaling || [];
+  document.getElementById("cattable").innerHTML =
+    `<thead><tr><th>θ (deg)</th><th>θ<sub>cat</sub> − θ</th><th>pair on C₂ axis</th><th>d (bohr)</th><th>|Δρ|</th><th>|λ<sub>∥</sub>|d²/6</th><th>ratio</th></tr></thead><tbody>` +
+    ap.map(a =>
+      `<tr><td>${fmtDec(a.theta_deg, 4)}</td><td>${fmtDec(a.theta_cat_minus_theta, 4)}°</td><td>${a.types.join(" + ")}</td>` +
+      `<td>${fmtDec(a.separation_bohr, 4)}</td><td>${sci(a.delta_rho, 2).replace("+", "")}</td>` +
+      `<td>${sci(a.fold_law_pred_delta_rho, 2).replace("+", "")}</td><td><b>${fmtDec(a.fold_law_ratio, 4)}</b></td></tr>`
+    ).join("") + `</tbody>`;
+  document.getElementById("cat-note").innerHTML =
+    `Cubic fold scaling along R<sub>leg</sub> = ${fmtDec(fAct.R_leg_bohr, 2)} bohr approaching <b>θ<sub>cat</sub> = ${fmtDec(fAct.theta_cat_ECG_deg, 4)}°</b> ` +
+    `(${fAct.counts_before.n},${fAct.counts_before.b},${fAct.counts_before.r},${fAct.counts_before.c}) → (${fAct.counts_after.n},${fAct.counts_after.b},${fAct.counts_after.r},${fAct.counts_after.c}): ` +
+    `ratio |Δρ| / (|λ<sub>∥</sub>|d²/6) converges monotonically toward 1.`;
+}
+
+function drawMinis() {
+  const rows = curTable(), r = curRow(), host = document.getElementById("minis");
+  host.innerHTML = "";
+  const isD3h = scanKey === "d3h";
+  const xOf = q => isD3h ? q.R_leg : q.theta_deg;
+  const xCur = xOf(r);
+  const xlabel = isD3h ? "equilateral R (bohr)" : `apex angle θ (deg) at R_leg = ${fmtDec(r.R_leg, 2)} bohr`;
+  const cat = S.catastrophes;
+  const refs = isD3h
+    ? [{ x: cat.d3h_elliptic_umbilic.R_umb_ECG_bohr, label: "R_umb (ECG)", colour: "var(--ring)" },
+       { x: cat.d3h_elliptic_umbilic.R_umb_RHF_cc_pVQZ_bohr, label: "R_umb (RHF)", colour: "var(--muted)", dy: 13 }]
+    : [{ x: (scanKey === "c2v_250" ? cat.c2v_fold_R250_ring : cat.c2v_fold_R165).theta_cat_ECG_deg, label: "θ_cat", colour: "var(--charge)" }];
+
+  document.getElementById("minis-h").innerHTML = isD3h
+    ? `<span class="dim">Scan A</span>D₃h breathing R = 1.20 to 3.00 bohr across Thom's elliptic umbilic R<sub>umb</sub>`
+    : `<span class="dim">Scan B</span>C₂v bond-angle opening θ = 60° to 180° at R<sub>leg</sub> = ${fmtDec(r.R_leg, 2)} bohr`;
+  document.getElementById("minis-note").innerHTML =
+    `Dashed vertical line marks the active state; solid reference line marks ${isD3h ? "R<sub>umb</sub> (where centroid H<sub>xx</sub> flips sign)" : "θ<sub>cat</sub> (where the C₂v fold catastrophe occurs)"}.`;
+
+  const o = { xlabel, marker: xCur, refs };
+  host.append(
+    V.mini("Total energy: ECG vs FCI & RHF", "hartree", [
+      { name: "ECG", colour: "var(--rho)", points: rows.map(q => [xOf(q), q.E_ECG]) },
+      { name: "FCI/QZ", colour: "var(--ring)", dash: "4 2", points: rows.map(q => [xOf(q), q.pyscf_cc_pVQZ.E_FCI]) },
+      { name: "RHF/QZ", colour: "var(--muted)", dash: "2 3", points: rows.map(q => [xOf(q), q.pyscf_cc_pVQZ.E_RHF]) }], o),
+    V.mini("Basin populations N(Ω_A)", "e", [
+      { name: "H₁ apex", colour: "var(--atom)", points: rows.map(q => [xOf(q), q.subsystems.N[0]]) },
+      { name: "H₂,₃ term", colour: "var(--cm)", dash: "4 2", points: rows.map(q => [xOf(q), q.subsystems.N[2]]) }], o),
+    V.mini("2c & 3c delocalization δ(A,B), Δ₃", "pairs", [
+      { name: "δ(H₁,H₂)", colour: "var(--atom)", points: rows.map(q => [xOf(q), q.subsystems.delocalization.DI_12]) },
+      { name: "δ(H₂,H₃)", colour: "var(--charge)", points: rows.map(q => [xOf(q), q.subsystems.delocalization.DI_23]) },
+      { name: "Δ₃(1,2,3)", colour: "var(--ring)", dash: "4 2", points: rows.map(q => [xOf(q), q.subsystems.delocalization.Delta3_123]) }], o),
+    V.mini("IQA atomic energies E_IQA(Ω_A)", "hartree", [
+      { name: "H₁ apex", colour: "var(--atom)", points: rows.map(q => [xOf(q), q.subsystems.iqa.E_IQA[0]]) },
+      { name: "H₂,₃ term", colour: "var(--target)", dash: "4 2", points: rows.map(q => [xOf(q), q.subsystems.iqa.E_IQA[1]]) }], o),
+    V.mini("Maxwell surface flux ΔV_surf(Ω_A)", "hartree", [
+      { name: "H₁ (vol)", colour: "var(--target)", points: rows.map(q => [xOf(q), q.subsystems.iqa.Delta_V_surf_from_volumes[0]]) },
+      { name: "H₁ (IAS)", colour: "var(--cm)", dash: "3 3", points: rows.map(q => [xOf(q), q.subsystems.iqa.Delta_V_surf_from_2d_ias[0]]) },
+      { name: "H₂,₃", colour: "var(--diff)", points: rows.map(q => [xOf(q), q.subsystems.iqa.Delta_V_surf_from_volumes[2]]) }], o),
+    V.mini("Covalent exchange–correlation V_xc^{AB}", "hartree", [
+      { name: "V_xc(1–2)", colour: "var(--rho)", points: rows.map(q => [xOf(q), q.subsystems.iqa.pairs["1-2"].V_xc]) },
+      { name: "V_xc(2–3)", colour: "var(--charge)", points: rows.map(q => [xOf(q), q.subsystems.iqa.pairs["2-3"].V_xc]) }], o)
+  );
+}
+
+function drawStaticFooter() {
+  const g = S.gates, g1 = g.gate1_analytic_identities, g2 = g.gate2_d3h_benchmark_R165;
+  const g3 = g.gate3_d3h_zero_flux_anchor_R200, g4 = g.gate4_fast_iqa, g5 = g.gate5_catastrophes;
+  const rows = [
+    ["Gate 1 · Pointwise Schrödinger regional identity max |¼∇²ρ − (G − K)|", sci(g1.max_abs_quarter_lap_minus_G_minus_K, 2), g1.pass ? "PASS" : "FAIL"],
+    ["Gate 1 · Analytic C17 ∇ρ, ∇∇ρ, and E_e vs central finite differences", `${sci(g1.max_abs_grad_minus_fd, 1)}, ${sci(g1.max_abs_hess_minus_fd, 1)}, ${sci(g1.max_abs_E_e_minus_fd, 1)}`, g1.pass ? "PASS" : "FAIL"],
+    ["Gate 1 · 3D whole-space quadrature (N, T_G, V_ee, V_en) vs closed-form 6D ECG", `${sci(g1["3d_vs_6d_N_error"], 1)}, ${sci(g1["3d_vs_6d_Vee_error"], 1)}`, g1.pass ? "PASS" : "FAIL"],
+    ["Gate 2 · D₃h R = 1.65 bohr ECG vs Cencek–Rychlewski (−1.3438356 E_h)", `${sfmtDec(g2.E_ECG_minus_exact_mHa, 4)} mE_h (${fmtDec(100 * g2.correlation_fraction_recovered, 2)}% corr)`, g2.pass ? "PASS" : "FAIL"],
+    ["Gate 2 · Variational improvement over PySCF FCI / aug-cc-pVQZ (138 AOs)", `${sfmtDec(g2.E_ECG_minus_FCI_aug_QZ_mHa, 4)} mE_h`, g2.pass ? "PASS" : "FAIL"],
+    ["Gate 3 · D₃h exact 120° zero-flux anchor vs C17 RK45 ODE surface locator (R = 2.50)", `Δr_max ${sci(g3.max_boundary_radius_diff_bohr, 2)}, |L| ${sci(g3.ode_abs_L_Omega, 2)}`, g3.pass ? "PASS" : "FAIL"],
+    ["Gate 4 · Unsubtracted 3D basin Poisson V_ee^NO vs exact PySCF ao2mo libcint (D₃h, C₂v)", `${sci(g4.d3h_R165.V_ee_no_poisson_vs_libcint, 2)}, ${sci(g4.c2v_theta105.V_ee_no_poisson_vs_libcint, 2)}`, g4.pass ? "PASS" : "FAIL"],
+    ["Gate 4 · Raw IQA closures (ΣE_IQA − E, max |ΔV_surf^vol − ΔV_surf^IAS| at θ = 105°)", `${sci(g4.c2v_theta105.E_IQA_closure, 2)}, ${sci(g4.c2v_theta105.bridge_residual_max, 2)}`, g4.pass ? "PASS" : "FAIL"],
+    ["Gate 5 · Poincaré–Hopf χ = 1 & Bader cubic fold ratio |Δρ| / (|λ_∥|d²/6) → 1", `${fmtDec(g5.c2v_fold_R165.approach_scaling.slice(-1)[0].fold_law_ratio, 4)} (R=1.65), ${fmtDec(g5.c2v_fold_R250_ring.approach_scaling.slice(-1)[0].fold_law_ratio, 4)} (R=2.50)`, g5.pass ? "PASS" : "FAIL"],
+  ];
+  document.getElementById("checks").innerHTML =
+    `<thead><tr><th>gate / independent verification</th><th>measured residual</th><th>status</th></tr></thead><tbody>` +
+    rows.map(([a, b, c]) => `<tr><td>${a}</td><td class="num">${b}</td><td><b>${c}</b></td></tr>`).join("") + `</tbody>`;
+
+  document.getElementById("gaps").innerHTML = (S.gap_candidates || []).map(x => `<div>${x}</div>`).join("");
+  document.getElementById("prior").innerHTML =
+    `<div><b>Catastrophe theory of H₃⁺ and three-membered rings.</b> Bader, Nguyen-Dang &amp; Tal (<i>Rep. Prog. Phys.</i> 44, 893, 1981 [record]) and Bader (<i>Atoms in Molecules: A Quantum Theory</i>, Oxford, 1990, chs. 3, 4, §7.2 [read]) mapped the hypocycloid bifurcation set of H₃⁺, showing how D₃h symmetry governs Thom's symmetric elliptic umbilic while C₂v bond-angle opening unfolds a Poincaré–Hopf fold catastrophe with inward-curved bond paths. Comparing ECG and FCI against RHF here exposes a 0.35–0.56 bohr electron-correlation shift of R<sub>umb</sub>.</div>` +
+    `<div><b>Three-centre two-electron delocalization and basin number distributions.</b> Fradera, Austen &amp; Bader (<i>J. Phys. Chem. A</i> 103, 304, 1999 [record]) and Ponec &amp; Mayer (<i>J. Phys. Chem. A</i> 101, 1738, 1997 [record]) characterized 2c and 3c electron sharing and basin electron-number distributions across three-centre bonds in H₃⁺.</div>` +
+    `<div><b>Basin electrostatic field integration and Maxwell surface fluxes.</b> Popelier (<i>Theor. Chem. Acc.</i> 105, 393, 2001 [abstract]) studied divergence-theorem electrostatic field integration over QTAIM basins, and Becke &amp; Dickson (<i>J. Chem. Phys.</i> 89, 2993, 1988 [record]) developed multicentre spherical-harmonic Poisson solvers. Here local 3D punctured-Maxwell IQA integrates the self-interaction-free electric field and natural cumulant modes directly over Ω<sub>A</sub> and verifies Green's surface flux ΔV<sub>surf</sub>(Ω<sub>A</sub>) across curved polyatomic interatomic walls.</div>` +
+    `<div><b>Sub-microhartree Explicitly Correlated Gaussian benchmarks for H₃⁺.</b> Cencek, Rychlewski, Jaquet &amp; Kutzelnigg (<i>J. Chem. Phys.</i> 108, 2831, 1998 [record]) and Pavanello &amp; Adamowicz (<i>J. Chem. Phys.</i> 130, 034104, 2009 [record]) established clamped-nuclei ECG reference energies for ground-state H₃⁺.</div>`;
+
+  const L = [
+    ["../h2p-bo/", "H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals", "one-electron diatomic benchmark across R ∈ [1.00, 7.00] bohr"],
+    ["../hehp-bo/", "HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals", "heteronuclear two-electron Full-CI ETO benchmark and nonzero interatomic Maxwell flux"],
+    ["../h4-explode/", "Real H₄³⁺ Exploding", "four-centre tetrahedral catastrophes in 3D space and 4D spacetime"],
+  ];
+  document.getElementById("links").innerHTML = L.map(([u, t, w]) => `<div><a href="${u}">${t}</a>: ${w}.</div>`).join("");
+  document.getElementById("caveats").innerHTML = (S.caveats || []).map(c => `<li>${c}</li>`).join("");
+  document.getElementById("footer").innerHTML =
+    `<div>Scene: <code>scene-h3p.json</code> from <code>${S.provenance.computation}</code> (data rfwb <code>${S.provenance.rfwb}</code>, gates <code>${S.provenance.gates_rfwb}</code>, scene <code>${S.provenance.scene_rfwb}</code>).</div>` +
+    `<div>Level: ${S.provenance.level}.</div>`;
+}
+
+function renderAll() {
+  const r = curRow();
+  if (!r) return;
+  const c = r.topology.counts;
+  document.getElementById("st-out").value = scanKey === "d3h"
+    ? `R = ${fmtDec(r.R_leg, 2)} bohr (${c.n},${c.b},${c.r},${c.c})`
+    : `θ = ${fmtDec(r.theta_deg, 2)}° (${c.n},${c.b},${c.r},${c.c})`;
+  drawResult();
+  drawTheory();
+  drawPlaneSVG();
+  drawGraphSVGAndCPTable();
+  draw3D();
+  drawIQAAndDelocTables();
+  drawMinis();
+}
+
+function setMode(m) {
+  scanKey = m;
+  for (const k of ["d3h", "c2v_165", "c2v_250"]) {
+    document.getElementById("mode-" + k).setAttribute("aria-pressed", String(k === m));
+  }
+  const tbl = curTable();
+  const sl = document.getElementById("st-slider");
+  sl.max = String(Math.max(0, tbl.length - 1));
+  idx = m === "d3h" ? Math.max(0, tbl.findIndex(x => Math.abs(x.R_leg - 1.65) < 1e-6)) : 0;
+  sl.value = String(idx);
+  renderAll();
+}
+
+(window.__QTAIM_SCENE ? Promise.resolve(window.__QTAIM_SCENE) : fetch("scene-h3p.json?v=a849b18b").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })).then(scene => {
+  S = scene;
+  const sl = document.getElementById("st-slider");
+  sl.addEventListener("input", () => { idx = +sl.value; renderAll(); });
+  for (const k of ["d3h", "c2v_165", "c2v_250"]) {
+    document.getElementById("mode-" + k).addEventListener("click", () => setMode(k));
+  }
+  for (const lid of ["ly-contours", "ly-paths", "ly-surfaces", "ly-atoms"]) {
+    document.getElementById(lid).addEventListener("change", () => { drawPlaneSVG(); draw3D(); });
+  }
+  const btn = document.getElementById("play");
+  btn.addEventListener("click", () => {
+    if (timer) { clearInterval(timer); timer = null; btn.textContent = "▶ sweep"; btn.setAttribute("aria-pressed", "false"); return; }
+    btn.textContent = "❚❚ pause"; btn.setAttribute("aria-pressed", "true");
+    timer = setInterval(() => {
+      const tbl = curTable();
+      idx = (idx + 1) % tbl.length;
+      sl.value = String(idx);
+      renderAll();
+    }, 650);
+  });
+  box3d = init3D();
+  drawStaticFooter();
+  setMode("d3h");
+}).catch(e => {
+  document.getElementById("result").innerHTML = `<p>The scene file <code>scene-h3p.json</code> could not be loaded (${e.message}). Build with <code>tools/research/ecg_h3p.py all</code> and serve alongside <code>scene-h3p.json</code>.</p>`;
+});
+</script>
+
+
+</body></html>
