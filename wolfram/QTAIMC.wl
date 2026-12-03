@@ -25,6 +25,8 @@ qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, h
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
+qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
+qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim.";
 qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology, and Symmetry == C1 cell populations.";
 qtaimCDyadicWittRoundTrip::usage = "qtaimCDyadicWittRoundTrip[mat3x3] embeds a 3x3 dyadic into G_{4,4,0} Witt bivectors and recovers it via libqtaim.";
 qtaimCMaxwellFaradayStress44::usage = "qtaimCMaxwellFaradayStress44[eVec3, bVec3, cAU] calls qtaim_maxwell_faraday_stress44 in libqtaim.";
@@ -71,6 +73,14 @@ $ffiSigs = <|
       "Integer64", ptrDoubleType, "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer",
+      "CInt", "CInt", "CInt", "CInt",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "iasZeroODEFlat" -> {"qtaim_ias_gauss_maxwell_zero_ode_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer",
+      "CInt", "CInt", "CDouble", "CInt", "CInt",
+      ptrDoubleType} -> "CInt"},
+  "integrateBasinsZeroODEFlat" -> {"qtaim_integrate_basins_zero_ode_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer",
       "CInt", "CInt", "CInt", "CInt",
       ptrDoubleType, ptrDoubleType} -> "CInt"},
@@ -335,6 +345,96 @@ qtaimCIntegrateBasins[
       sum4 = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
       If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      atomsOut = Table[
+        <|
+          "atomIndex"     -> a - 1,
+          "nuclearCharge" -> atomicZ[[a]],
+          "center"        -> atomXYZ[[a]],
+          "N"             -> rows[[a, 1]],
+          "q"             -> rows[[a, 2]],
+          "dipole"        -> rows[[a, 3 ;; 5]],
+          "volume"        -> rows[[a, 6]],
+          "G"             -> rows[[a, 7]],
+          "K"             -> rows[[a, 8]],
+          "L"             -> rows[[a, 9]],
+          "EVirial"       -> rows[[a, 10]],
+          "VIQA"          -> rows[[a, 11]],
+          "EIQA"          -> rows[[a, 12]]
+        |>,
+        {a, 1, nAtoms}
+      ];
+      <|
+        "atoms"                     -> atomsOut,
+        "populationClosureResidual" -> sum4[[1]],
+        "lagrangianSum"             -> sum4[[2]],
+        "totalEIQA"                 -> sum4[[3]],
+        "maxAbsL"                   -> sum4[[4]]
+      |>
+    ]
+  ]
+];
+
+qtaimCIASGaussMaxwellZeroODE[
+  spec_Association,
+  atomCup_Integer,
+  atomOther_Integer,
+  rBallBohr_: 4.8,
+  nCheb_Integer: 8,
+  mFourier_Integer: 2,
+  backend_Integer: 2,
+  nThreads_Integer: 4
+] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pOut, rc, b},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pOut = allocZeroDouble[15];
+      rc = ffi["iasZeroODEFlat"][ctx, wfnPtr, atomCup, atomOther, N[rBallBohr], nCheb, mFourier, pOut];
+      b = RawMemoryImport[pOut, {"List", 15}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CIASZeroODEError", <|"Code" -> rc|>], Module]];
+      <|
+        "bcpXYZ"         -> b[[1 ;; 3]],
+        "bcpRho"         -> b[[4]],
+        "r0BCP"          -> b[[5]],
+        "rBall"          -> b[[6]],
+        "rmsZeroFluxCos" -> b[[7]],
+        "fluxIAS"        -> b[[8]],
+        "fluxCap"        -> b[[9]],
+        "QNet"           -> b[[10]],
+        "NElec"          -> b[[11]],
+        "LDefect2D"      -> b[[12]],
+        "iasArea"        -> b[[13]],
+        "nIters"         -> Round[b[[14]]],
+        "mirrorExact"    -> Round[b[[15]]]
+      |>
+    ]
+  ]
+];
+
+qtaimCIntegrateBasinsZeroODE[
+  spec_Association,
+  nTheta_Integer: 14,
+  nPhi_Integer: 28,
+  nRad_Integer: 32,
+  computeIQA_Integer: 1,
+  backend_Integer: 2,
+  nThreads_Integer: 4
+] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      atomicZ = N[spec["atomicZ"]];
+      atomXYZ = N[spec["atomXYZ"]];
+      nAtoms = Length[atomicZ];
+      pAtoms = allocZeroDouble[14 * nAtoms];
+      pSum   = allocZeroDouble[4];
+      rc = ffi["integrateBasinsZeroODEFlat"][ctx, wfnPtr, nTheta, nPhi, nRad, computeIQA, pAtoms, pSum];
+      rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
+      sum4 = RawMemoryImport[pSum, {"List", 4}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CBasinZeroODEError", <|"Code" -> rc|>], Module]];
       atomsOut = Table[
         <|
           "atomIndex"     -> a - 1,

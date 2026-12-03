@@ -28,6 +28,8 @@ qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] c
 qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2 Pi / p) R_{t,u,v}^{(0)}(p, P - r) for all t + u + v <= lTop.";
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
+qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
+qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] integrates 3D atomic basins and punctured-Maxwell IQA via a single-pass Becke-Bragg-Slater decreasing-rho Lyapunov DAG with zero ODE path tracing.";
 qtaimGA44MetricSig::usage = "qtaimGA44MetricSig[] returns the 8-generator West-Coast G_{4,4,0} signature {+1,-1,-1,-1,+1,-1,+1,+1}.";
 qtaimMV44Blade::usage = "qtaimMV44Blade[mask, coeff] constructs a 256-component G_{4,4,0} multivector with coeff at bitmask 0..255.";
 qtaimMV44GP::usage = "qtaimMV44GP[a, b] evaluates the exact geometric product in West-Coast G_{4,4,0}.";
@@ -62,7 +64,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 3, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 4, "patch" -> 0|>;
 
 $keithTab35 = {
   {0, 0, 0},
@@ -876,6 +878,704 @@ qtaimIntegrateBasins[
     "lagrangianSum" -> Total[Lookup[atomsOut, "L"]],
     "maxAbsL" -> Max[Abs[Lookup[atomsOut, "L"]]],
     "totalEIQA" -> Total[Lookup[atomsOut, "EIQA"]]
+  |>
+];
+
+(* -------------------------------------------------------------------------
+ * Section 8.5: Zero-ODE Variational IAS, Bounded-Ball Gauss-Maxwell Flux,
+ *              and 3D Monotone Lyapunov DAG Basin Solvers (v1.4.0)
+ * ------------------------------------------------------------------------- *)
+
+chebTauPair[nt_Integer, tau_] := Module[{x, tArr, dtArr, dPrev2, dPrev1, dCur, n},
+  x = 2.0 * tau - 1.0;
+  tArr = ConstantArray[0.0, nt];
+  dtArr = ConstantArray[0.0, nt];
+  tArr[[1]] = 1.0;
+  dtArr[[1]] = 0.0;
+  If[nt >= 2,
+    tArr[[2]] = x;
+    dtArr[[2]] = 2.0;
+    dPrev2 = 0.0;
+    dPrev1 = 1.0;
+    Do[
+      tArr[[n]] = 2.0 * x * tArr[[n - 1]] - tArr[[n - 2]];
+      dCur = 2.0 * tArr[[n - 1]] + 2.0 * x * dPrev1 - dPrev2;
+      dtArr[[n]] = 2.0 * dCur;
+      dPrev2 = dPrev1;
+      dPrev1 = dCur,
+      {n, 3, nt}
+    ]
+  ];
+  {tArr, dtArr}
+];
+
+detectMirrorPlanesWL[wfn_Association] := Module[
+  {atomXYZ, atomicZ, nat, cbar, cands, a, b, dVec, dn, normals, k, nv, rMat, ok, p, x1, x2, r1, r2, swaps, matchIdx, d2},
+  atomXYZ = N[wfn["atomXYZ"]];
+  atomicZ = N[wfn["atomicZ"]];
+  nat = Length[atomicZ];
+  cbar = Mean[atomXYZ];
+  If[nat <= 1, Return[<|"cbar" -> cbar, "normals" -> {}|>, Module]];
+  cands = {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
+  Do[
+    If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
+      dVec = atomXYZ[[b]] - atomXYZ[[a]];
+      dn = Norm[dVec];
+      If[dn > 10^-6,
+        dVec = dVec / dn;
+        If[NoneTrue[cands, Function[{u}, Abs[dVec . u] > 1.0 - 10^-8]],
+          AppendTo[cands, dVec]
+        ]
+      ]
+    ],
+    {a, 1, nat}, {b, a + 1, nat}
+  ];
+  normals = {};
+  Do[
+    nv = cands[[k]];
+    rMat = IdentityMatrix[3] - 2.0 * Outer[Times, nv, nv];
+    ok = True;
+    swaps = False;
+    Do[
+      matchIdx = 0;
+      Do[
+        If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
+          d2 = Total[((cbar + rMat . (atomXYZ[[a]] - cbar)) - atomXYZ[[b]])^2];
+          If[d2 < 10^-14, matchIdx = b; Break[]]
+        ],
+        {b, 1, nat}
+      ];
+      If[matchIdx == 0, ok = False; Break[]];
+      If[matchIdx != a, swaps = True],
+      {a, 1, nat}
+    ];
+    If[ok && swaps,
+      Do[
+        x1 = cbar + p;
+        x2 = cbar + rMat . p;
+        r1 = N[qtaimEvalDensityPoint[wfn, x1, 0, 0]["rho"]];
+        r2 = N[qtaimEvalDensityPoint[wfn, x2, 0, 0]["rho"]];
+        If[Abs[r1 - r2] > 10^-10 * (1.0 + Abs[r1]), ok = False; Break[]],
+        {p, {{0.31, -0.47, 0.63}, {-0.59, 0.23, -0.41}}}
+      ];
+      If[ok, AppendTo[normals, nv]]
+    ],
+    {k, 1, Length[cands]}
+  ];
+  <|"cbar" -> cbar, "normals" -> normals|>
+];
+
+qtaimIASGaussMaxwellZeroODE[
+  wfn_Association,
+  atomCup_Integer,
+  atomOther_Integer,
+  rBallBohr_: 4.8,
+  nCheb_Integer: 8,
+  mFourier_Integer: 2
+] := Module[
+  {atomXYZ, atomicZ, nat, nt, mp, rCup, rOth, vCO, dAB, segT, segPts, segRho, minIdx,
+   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact, uAB, midAB, rOp, r1p, r2p,
+   modes, nPar, nqT, nqP, nqTot, xtq, wtq, wpq, logRat, cVec, nIters, rmsCos,
+   ntC, npC, nCol, xtc, wtc, rCol, rpCol, erhoCol, ephiCol, bTh, bTht, bThp, regW,
+   evalResJac, lam, fVec, jMat, cost, iter, aMat, rhs, dc, cTry, tryOut, fTry, costTry,
+   sRim, pQuad, nQuad, iasArea, rhoMax2, rhoMax, thRim, tau, wT, phi, cpV, spV,
+   tCheb, dtCheb, erV, epV, sVal, stVal, spVal, th, tht, thp, st, ct, uV, utV, ptT, ppT, nRaw, w2,
+   mBatchIAS, dBatchIAS, fluxIAS, gradFluxIAS, mCos2, span, dS, mBatchCap, dBatchCap, fluxCap, gradFluxCap},
+  atomXYZ = N[wfn["atomXYZ"]];
+  atomicZ = N[wfn["atomicZ"]];
+  nat = Length[atomicZ];
+  If[atomCup < 0 || atomCup >= nat || atomOther < 0 || atomOther >= nat || atomCup == atomOther,
+    Return[Failure["InvalidAtomIndices", <|"AtomCup" -> atomCup, "AtomOther" -> atomOther|>], Module]
+  ];
+  nt = Clip[If[nCheb <= 0, 8, nCheb], {2, 14}];
+  mp = Clip[If[mFourier < 0, 2, mFourier], {0, 6}];
+  rCup = atomXYZ[[atomCup + 1]];
+  rOth = atomXYZ[[atomOther + 1]];
+  vCO = rOth - rCup;
+  dAB = Norm[vCO];
+
+  segT = Table[0.08 + 0.84 * (i / 24.0), {i, 0, 24}];
+  segPts = Map[Function[{tv}, rCup + tv * vCO], segT];
+  segRho = Map[Function[{pt}, N[qtaimEvalDensityPoint[wfn, pt, 0, 0]["rho"]]], segPts];
+  minIdx = First[Ordering[segRho, 1]];
+  cp = qtaimCertifyCriticalPoint[wfn, segPts[[minIdx]], 1.*^-4];
+  If[cp["type"] != 2,
+    Return[Failure["NoBondCriticalPoint", cp], Module]
+  ];
+  bcp = N[cp["xyz"]];
+  r0Vec = bcp - rCup;
+  r0 = Norm[r0Vec];
+  rBall = If[N[rBallBohr] > 0.0, N[rBallBohr], 4.8];
+  If[rBall < 1.25 * r0, rBall = 1.25 * r0];
+
+  ez = r0Vec / r0;
+  uRef = If[Abs[ez[[1]]] < 0.9, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}];
+  ey = Cross[ez, uRef]; ey = ey / Norm[ey];
+  ex = Cross[ey, ez];   ex = ex / Norm[ex];
+
+  mirrorExact = 0;
+  If[nat == 2 && Abs[atomicZ[[1]] - atomicZ[[2]]] <= 10^-8,
+    uAB = vCO / dAB;
+    midAB = 0.5 * (rCup + rOth);
+    rOp = IdentityMatrix[3] - 2.0 * Outer[Times, uAB, uAB];
+    r1p = N[qtaimEvalDensityPoint[wfn, midAB + {0.31, -0.47, 0.63}, 0, 0]["rho"]];
+    r2p = N[qtaimEvalDensityPoint[wfn, midAB + rOp . {0.31, -0.47, 0.63}, 0, 0]["rho"]];
+    If[Abs[r1p - r2p] <= 10^-10 * (1.0 + Abs[r1p]),
+      mirrorExact = 1;
+      r0 = 0.5 * dAB;
+      bcp = midAB;
+      ez = uAB;
+      uRef = If[Abs[ez[[1]]] < 0.9, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}];
+      ey = Cross[ez, uRef]; ey = ey / Norm[ey];
+      ex = Cross[ey, ez];   ex = ex / Norm[ex]
+    ]
+  ];
+
+  modes = Join[
+    Table[{n, 0, 0}, {n, 0, nt - 1}],
+    Flatten[Table[{{n, m, 1}, {n, m, 2}}, {n, 0, nt - 1}, {m, 1, mp}], 2]
+  ];
+  nPar = Length[modes];
+  cVec = ConstantArray[0.0, nPar];
+  nIters = 0;
+  rmsCos = 0.0;
+
+  If[mirrorExact == 0,
+    ntC = nt + 6;
+    npC = Max[12, 2 * mp + 6];
+    nCol = ntC * npC;
+    {xtc, wtc} = gaussLegendreRule[ntC];
+    logRat = Log[rBall / r0];
+    regW = Map[Function[{md}, 1.*^-6 * (md[[1]]^2 + md[[2]]^2)], modes];
+
+    rCol = ConstantArray[0.0, nCol];
+    rpCol = ConstantArray[0.0, nCol];
+    erhoCol = ConstantArray[0.0, {nCol, 3}];
+    ephiCol = ConstantArray[0.0, {nCol, 3}];
+    bTh = ConstantArray[0.0, {nCol, nPar}];
+    bTht = ConstantArray[0.0, {nCol, nPar}];
+    bThp = ConstantArray[0.0, {nCol, nPar}];
+
+    Do[
+      tau = 0.5 * (xtc[[it]] + 1.0);
+      {tCheb, dtCheb} = chebTauPair[nt, tau];
+      Do[
+        With[{q = (it - 1) * npC + ip, ph = 2.0 * Pi * (ip - 0.5) / npC, rv = r0 * Exp[logRat * tau^2]},
+          rCol[[q]] = rv;
+          rpCol[[q]] = rv * (2.0 * logRat * tau);
+          erhoCol[[q]] = Cos[ph] * ex + Sin[ph] * ey;
+          ephiCol[[q]] = -Sin[ph] * ex + Cos[ph] * ey;
+          Do[
+            With[{n = modes[[k, 1]], m = modes[[k, 2]], kd = modes[[k, 3]]},
+              With[{
+                ang = Which[kd == 0, 1.0, kd == 1, Cos[m * ph], True, Sin[m * ph]],
+                dang = Which[kd == 0, 0.0, kd == 1, -m * Sin[m * ph], True, m * Cos[m * ph]]
+              },
+                bTh[[q, k]] = tau * tCheb[[n + 1]] * ang;
+                bTht[[q, k]] = (tCheb[[n + 1]] + tau * dtCheb[[n + 1]]) * ang;
+                bThp[[q, k]] = tau * tCheb[[n + 1]] * dang
+              ]
+            ],
+            {k, 1, nPar}
+          ]
+        ],
+        {ip, 1, npC}
+      ],
+      {it, 1, ntC}
+    ];
+
+    cVec[[1]] = ArcCos[Min[0.95, r0 / rBall]];
+
+    evalResJac = Function[{cv, wantJac},
+      Module[{thV, thtV, thpV, fC, jC, sumC2, q, stV, ctV, uQ, utQ, pQ, ptQ, ppQ, nQ, nnQ, nHat,
+              dEv, rhoQ, gQ, gnQ, gHat, wQ, gdn, hQ, rUt, dgDth, dgHat, dwDth, dPtDth, dPpDth,
+              dNDth, dNDtht, dNDthp, dnTh, dnTht, dnThp, dfTh, dfTht, dfThp},
+        thV = bTh . cv;
+        If[AnyTrue[thV, Function[{tv}, !(tv > 1.*^-5 && tv < Pi - 1.*^-4)]],
+          Return[<|"ok" -> False|>, Module]
+        ];
+        thtV = bTht . cv;
+        thpV = bThp . cv;
+        fC = ConstantArray[0.0, nCol + nPar];
+        jC = If[wantJac, ConstantArray[0.0, {nCol + nPar, nPar}], None];
+        sumC2 = 0.0;
+        Do[
+          stV = Sin[thV[[q]]]; ctV = Cos[thV[[q]]];
+          uQ = stV * erhoCol[[q]] + ctV * ez;
+          utQ = ctV * erhoCol[[q]] - stV * ez;
+          pQ = rCup + rCol[[q]] * uQ;
+          ptQ = rpCol[[q]] * uQ + (rCol[[q]] * thtV[[q]]) * utQ;
+          ppQ = (rCol[[q]] * thpV[[q]]) * utQ + (rCol[[q]] * stV) * ephiCol[[q]];
+          nQ = Cross[ptQ, ppQ];
+          nnQ = Max[Norm[nQ], 1.*^-15];
+          nHat = nQ / nnQ;
+          dEv = qtaimEvalDensityPoint[wfn, pQ, If[wantJac, 2, 1], 0];
+          rhoQ = Max[N[dEv["rho"]], 1.*^-30];
+          gQ = N[dEv["grad"]];
+          gnQ = Max[Norm[gQ], 1.*^-15];
+          gHat = gQ / gnQ;
+          wQ = rhoQ^0.15;
+          gdn = gHat . nHat;
+          fC[[q]] = wQ * gdn;
+          sumC2 = sumC2 + gdn^2;
+          If[wantJac,
+            hQ = N[dEv["hess"]];
+            rUt = rCol[[q]] * utQ;
+            dgDth = hQ . rUt;
+            dgHat = (dgDth - gHat * (gHat . dgDth)) / gnQ;
+            dwDth = 0.15 * (rhoQ^(-0.85)) * (gQ . rUt);
+            dPtDth = rpCol[[q]] * utQ - (rCol[[q]] * thtV[[q]]) * uQ;
+            dPpDth = -(rCol[[q]] * thpV[[q]]) * uQ + (rCol[[q]] * ctV) * ephiCol[[q]];
+            dNDth = Cross[dPtDth, ppQ] + Cross[ptQ, dPpDth];
+            dNDtht = Cross[rUt, ppQ];
+            dNDthp = Cross[ptQ, rUt];
+            dnTh = (dNDth - nHat * (nHat . dNDth)) / nnQ;
+            dnTht = (dNDtht - nHat * (nHat . dNDtht)) / nnQ;
+            dnThp = (dNDthp - nHat * (nHat . dNDthp)) / nnQ;
+            dfTh = dwDth * gdn + wQ * ((dgHat . nHat) + (gHat . dnTh));
+            dfTht = wQ * (gHat . dnTht);
+            dfThp = wQ * (gHat . dnThp);
+            jC[[q]] = dfTh * bTh[[q]] + dfTht * bTht[[q]] + dfThp * bThp[[q]]
+          ],
+          {q, 1, nCol}
+        ];
+        Do[
+          fC[[nCol + k]] = regW[[k]] * cv[[k]];
+          If[wantJac, jC[[nCol + k, k]] = regW[[k]]],
+          {k, 1, nPar}
+        ];
+        <|"ok" -> True, "f" -> fC, "J" -> jC, "rmsCos" -> Sqrt[sumC2 / nCol]|>
+      ]
+    ];
+
+    lam = 1.*^-3;
+    tryOut = evalResJac[cVec, True];
+    fVec = tryOut["f"]; jMat = tryOut["J"]; rmsCos = tryOut["rmsCos"];
+    cost = 0.5 * (fVec . fVec);
+    Do[
+      nIters = iter;
+      aMat = Transpose[jMat] . jMat + (lam + 1.*^-12) * IdentityMatrix[nPar];
+      rhs = -(Transpose[jMat] . fVec);
+      dc = Quiet[Check[LinearSolve[aMat, rhs], None]];
+      If[dc === None, lam = lam * 10.0; If[lam > 1.*^8, Break[], Continue[]]];
+      If[Norm[dc] < 1.*^-10, Break[]];
+      cTry = cVec + dc;
+      tryOut = evalResJac[cTry, False];
+      If[TrueQ[tryOut["ok"]],
+        fTry = tryOut["f"];
+        costTry = 0.5 * (fTry . fTry);
+        If[costTry < cost,
+          cVec = cTry;
+          lam = Max[1.*^-8, 0.35 * lam];
+          tryOut = evalResJac[cVec, True];
+          fVec = tryOut["f"]; jMat = tryOut["J"]; rmsCos = tryOut["rmsCos"];
+          If[Abs[cost - costTry] < 1.*^-13 * (1.0 + cost), cost = costTry; Break[]];
+          cost = costTry;
+          Continue[]
+        ]
+      ];
+      lam = lam * 4.0;
+      If[lam > 1.*^8, Break[]],
+      {iter, 1, 35}
+    ]
+  ];
+
+  (* 2D Quadrature on IAS Patch + Exact S_{R_ball} Spherical Cap *)
+  nqT = 24; nqP = 32; nqTot = nqT * nqP;
+  {xtq, wtq} = gaussLegendreRule[nqT];
+  wpq = 2.0 * Pi / nqP;
+  logRat = Log[rBall / r0];
+  pQuad = ConstantArray[0.0, {nqTot, 3}];
+  nQuad = ConstantArray[0.0, {nqTot, 3}];
+  sRim = ConstantArray[0.0, nqP];
+  iasArea = 0.0;
+
+  If[mirrorExact == 1,
+    rhoMax2 = Max[0.0, rBall^2 - r0^2];
+    rhoMax = Sqrt[rhoMax2];
+    thRim = ArcCos[r0 / rBall];
+    sRim = ConstantArray[thRim, nqP];
+    Do[
+      tau = 0.5 * (xtq[[it]] + 1.0);
+      wT = 0.5 * wtq[[it]];
+      Do[
+        With[{q = (it - 1) * nqP + ip, ph = 2.0 * Pi * (ip - 0.5) / nqP, jac = tau * rhoMax2},
+          erV = Cos[ph] * ex + Sin[ph] * ey;
+          pQuad[[q]] = rCup + (tau * rhoMax) * erV + r0 * ez;
+          nQuad[[q]] = (wT * wpq * jac) * ez;
+          iasArea = iasArea + wT * wpq * jac
+        ],
+        {ip, 1, nqP}
+      ],
+      {it, 1, nqT}
+    ],
+    Do[
+      phi = 2.0 * Pi * (ip - 0.5) / nqP;
+      sVal = Sum[
+        cVec[[k]] * Which[modes[[k, 3]] == 0, 1.0, modes[[k, 3]] == 1, Cos[modes[[k, 2]] * phi], True, Sin[modes[[k, 2]] * phi]],
+        {k, 1, nPar}
+      ];
+      sRim[[ip]] = Clip[sVal, {1.*^-5, Pi - 1.*^-4}],
+      {ip, 1, nqP}
+    ];
+    Do[
+      tau = 0.5 * (xtq[[it]] + 1.0);
+      wT = 0.5 * wtq[[it]];
+      {tCheb, dtCheb} = chebTauPair[nt, tau];
+      Do[
+        phi = 2.0 * Pi * (ip - 0.5) / nqP;
+        erV = Cos[phi] * ex + Sin[phi] * ey;
+        epV = -Sin[phi] * ex + Cos[phi] * ey;
+        sVal = 0.0; stVal = 0.0; spVal = 0.0;
+        Do[
+          With[{n = modes[[k, 1]], m = modes[[k, 2]], kd = modes[[k, 3]]},
+            With[{
+              ang = Which[kd == 0, 1.0, kd == 1, Cos[m * phi], True, Sin[m * phi]],
+              dang = Which[kd == 0, 0.0, kd == 1, -m * Sin[m * phi], True, m * Cos[m * phi]]
+            },
+              sVal = sVal + cVec[[k]] * tCheb[[n + 1]] * ang;
+              stVal = stVal + cVec[[k]] * dtCheb[[n + 1]] * ang;
+              spVal = spVal + cVec[[k]] * tCheb[[n + 1]] * dang
+            ]
+          ],
+          {k, 1, nPar}
+        ];
+        th = tau * sVal; tht = sVal + tau * stVal; thp = tau * spVal;
+        st = Sin[th]; ct = Cos[th];
+        uV = st * erV + ct * ez;
+        utV = ct * erV - st * ez;
+        With[{q = (it - 1) * nqP + ip, rv = r0 * Exp[logRat * tau^2]},
+          ptT = (rv * 2.0 * logRat * tau) * uV + (rv * tht) * utV;
+          ppT = (rv * thp) * utV + (rv * st) * epV;
+          nRaw = Cross[ptT, ppT];
+          w2 = wT * wpq;
+          pQuad[[q]] = rCup + rv * uV;
+          nQuad[[q]] = w2 * nRaw;
+          iasArea = iasArea + w2 * Norm[nRaw]
+        ],
+        {ip, 1, nqP}
+      ],
+      {it, 1, nqT}
+    ]
+  ];
+
+  mBatchIAS = qtaimEvalMaxwellFieldsBatch[wfn, pQuad, -1];
+  dBatchIAS = qtaimEvalDensityBatch[wfn, pQuad, 1, 0];
+  fluxIAS = Sum[N[mBatchIAS[[q, "ETot"]]] . nQuad[[q]], {q, 1, nqTot}] / (4.0 * Pi);
+  gradFluxIAS = Sum[N[dBatchIAS[[q, "grad"]]] . nQuad[[q]], {q, 1, nqTot}];
+  If[mirrorExact == 1,
+    mCos2 = Sum[
+      With[{gv = N[dBatchIAS[[q, "grad"]]], nv = nQuad[[q]]},
+        If[Norm[gv] > 1.*^-20 && Norm[nv] > 1.*^-20, ((gv . nv) / (Norm[gv] * Norm[nv]))^2, 0.0]
+      ],
+      {q, 1, nqTot}
+    ];
+    rmsCos = Sqrt[mCos2 / nqTot]
+  ];
+
+  Do[
+    tau = 0.5 * (xtq[[it]] + 1.0);
+    wT = 0.5 * wtq[[it]];
+    Do[
+      phi = 2.0 * Pi * (ip - 0.5) / nqP;
+      span = Pi - sRim[[ip]];
+      th = sRim[[ip]] + span * tau;
+      st = Sin[th]; ct = Cos[th];
+      erV = Cos[phi] * ex + Sin[phi] * ey;
+      uV = st * erV + ct * ez;
+      dS = (wT * span * wpq) * (rBall^2 * st);
+      With[{q = (it - 1) * nqP + ip},
+        pQuad[[q]] = rCup + rBall * uV;
+        nQuad[[q]] = dS * uV
+      ],
+      {ip, 1, nqP}
+    ],
+    {it, 1, nqT}
+  ];
+
+  mBatchCap = qtaimEvalMaxwellFieldsBatch[wfn, pQuad, -1];
+  dBatchCap = qtaimEvalDensityBatch[wfn, pQuad, 1, 0];
+  fluxCap = Sum[N[mBatchCap[[q, "ETot"]]] . nQuad[[q]], {q, 1, nqTot}] / (4.0 * Pi);
+  gradFluxCap = Sum[N[dBatchCap[[q, "grad"]]] . nQuad[[q]], {q, 1, nqTot}];
+
+  <|
+    "bcpXYZ" -> bcp,
+    "bcpRho" -> N[cp["rho"]],
+    "r0BCP" -> r0,
+    "rBall" -> rBall,
+    "rmsZeroFluxCos" -> rmsCos,
+    "fluxIAS" -> fluxIAS,
+    "fluxCap" -> fluxCap,
+    "QNet" -> fluxIAS + fluxCap,
+    "NElec" -> atomicZ[[atomCup + 1]] - (fluxIAS + fluxCap),
+    "LDefect2D" -> -0.25 * (gradFluxIAS + gradFluxCap),
+    "iasArea" -> iasArea,
+    "nIters" -> nIters,
+    "mirrorExact" -> mirrorExact
+  |>
+];
+
+crossesMirrorWL[cbar_List, normals_List, p_List, q_List] := Module[{im, nm, sp, sq},
+  Do[
+    nm = normals[[im]];
+    sp = (p - cbar) . nm;
+    If[Abs[sp] > 1.*^-13,
+      sq = (q - cbar) . nm;
+      If[sp * sq <= 0.0, Return[True, Module]]
+    ],
+    {im, 1, Length[normals]}
+  ];
+  False
+];
+
+qtaimIntegrateBasinsZeroODE[
+  wfn_Association,
+  nTheta_Integer: 14,
+  nPhi_Integer: 28,
+  nRad_Integer: 32,
+  computeIQA_Integer: 1
+] := Module[
+  {atomicZ, atomXYZ, nat, nAng, nPerAtom, nPts, xTh, wTh, xRad, wRad, wPhi,
+   pts, wBecke, c, ctr, r0, ir, u, uw, om, rv, drdu, wr, it, cosTh, sinTh, wAng, ip, pIdx, phi,
+   pAtom, dAtom, a, b, rab, mu, pv, sAB, pSum, dBatch, rho, grad, gArr, kArr,
+   mirInfo, cbar, normals, attXYZ, cpA, nearB, d2List, sd, rMolMax, rBox, rCent, minDAtt, minAtt,
+   boxIds, nf, order, owner, idx, p, rp, gp, gnorm, ux, cOwn, rem, ia, knnRaw, knnList,
+   drI, dtI, dpI, ir2, it2, ip2, qSt, k,
+   bestSc, bestQ, q, rq, dn, proj, sc, qIn, atomsOut, ptsA, wA, mA, vIQA, nPop, dip, vol, gInt, kInt},
+  atomicZ = N[wfn["atomicZ"]];
+  atomXYZ = N[wfn["atomXYZ"]];
+  nat = Length[atomicZ];
+  nAng = nTheta * nPhi;
+  nPerAtom = nRad * nAng;
+  nPts = nat * nPerAtom;
+
+  {xTh, wTh} = gaussLegendreRule[nTheta];
+  {xRad, wRad} = gaussLegendreRule[nRad];
+  wPhi = 2.0 * Pi / nPhi;
+
+  pts = ConstantArray[0.0, {nPts, 3}];
+  wBecke = ConstantArray[0.0, nPts];
+
+  Do[
+    ctr = atomXYZ[[c]];
+    r0 = 1.4 / Max[1.0, Abs[atomicZ[[c]]]^(1.0 / 3.0)];
+    Do[
+      u = 0.5 * (xRad[[ir]] + 1.0);
+      uw = 0.5 * wRad[[ir]];
+      om = Max[1.*^-12, 1.0 - u];
+      rv = r0 * (u^2) / (om^2);
+      drdu = 2.0 * r0 * u / (om^3);
+      wr = uw * drdu * (rv^2);
+      Do[
+        cosTh = xTh[[it]];
+        sinTh = Sqrt[Max[0.0, 1.0 - cosTh^2]];
+        wAng = wTh[[it]] * wPhi;
+        Do[
+          pIdx = (c - 1) * nPerAtom + (ir - 1) * nAng + (it - 1) * nPhi + ip;
+          phi = 2.0 * Pi * (ip - 0.5) / nPhi;
+          pts[[pIdx]] = ctr + {rv * sinTh * Cos[phi], rv * sinTh * Sin[phi], rv * cosTh};
+          wBecke[[pIdx]] = wr * wAng,
+          {ip, 1, nPhi}
+        ],
+        {it, 1, nTheta}
+      ],
+      {ir, 1, nRad}
+    ],
+    {c, 1, nat}
+  ];
+
+  If[nat > 1,
+    Do[
+      rp = pts[[pIdx]];
+      cOwn = Quotient[pIdx - 1, nPerAtom] + 1;
+      pAtom = ConstantArray[1.0, nat];
+      dAtom = Map[Function[{ac}, Norm[rp - ac]], atomXYZ];
+      Do[
+        rab = Norm[atomXYZ[[a]] - atomXYZ[[b]]];
+        If[rab >= 1.*^-12,
+          mu = Clip[(dAtom[[a]] - dAtom[[b]]) / rab, {-1.0, 1.0}];
+          pv = mu;
+          Do[pv = 1.5 * pv - 0.5 * (pv^3), {3}];
+          sAB = 0.5 * (1.0 - pv);
+          pAtom[[a]] = pAtom[[a]] * sAB;
+          pAtom[[b]] = pAtom[[b]] * (1.0 - sAB)
+        ],
+        {a, 1, nat}, {b, a + 1, nat}
+      ];
+      pSum = Total[pAtom];
+      wBecke[[pIdx]] = wBecke[[pIdx]] * If[pSum > 1.*^-30, pAtom[[cOwn]] / pSum, 1.0 / nat],
+      {pIdx, 1, nPts}
+    ]
+  ];
+
+  dBatch = qtaimEvalDensityBatch[wfn, pts, 1, 1];
+  rho = Map[Function[{d}, N[d["rho"]]], dBatch];
+  grad = Map[Function[{d}, N[d["grad"]]], dBatch];
+  gArr = Map[Function[{d}, N[d["G"]]], dBatch];
+  kArr = Map[Function[{d}, N[d["K"]]], dBatch];
+
+  mirInfo = detectMirrorPlanesWL[wfn];
+  cbar = mirInfo["cbar"];
+  normals = mirInfo["normals"];
+
+  attXYZ = Table[
+    cpA = qtaimCertifyCriticalPoint[wfn, atomXYZ[[a]], 1.*^-4];
+    If[cpA["type"] == 1 && Norm[N[cpA["xyz"]] - atomXYZ[[a]]] < 0.5,
+      N[cpA["xyz"]],
+      If[nat > 1,
+        d2List = Table[If[b == a, 1.*^30, Total[(atomXYZ[[b]] - atomXYZ[[a]])^2]], {b, 1, nat}];
+        nearB = First[Ordering[d2List, 1]];
+        sd = atomXYZ[[a]] + 0.03 * (atomXYZ[[nearB]] - atomXYZ[[a]]);
+        cpA = qtaimCertifyCriticalPoint[wfn, sd, 1.*^-4];
+        If[cpA["type"] == 1 && Norm[N[cpA["xyz"]] - atomXYZ[[a]]] < 0.5, N[cpA["xyz"]], atomXYZ[[a]]],
+        atomXYZ[[a]]
+      ]
+    ],
+    {a, 1, nat}
+  ];
+
+  rMolMax = Max[Map[Function[{ac}, Norm[ac - cbar]], atomXYZ]];
+  rBox = rMolMax + 8.0;
+  rCent = Map[Function[{pt}, Norm[pt - cbar]], pts];
+  minAtt = ConstantArray[0, nPts];
+  minDAtt = ConstantArray[0.0, nPts];
+  Do[
+    dAtom = Map[Function[{at}, Norm[pts[[pIdx]] - at]], attXYZ];
+    a = First[Ordering[dAtom, 1]];
+    minAtt[[pIdx]] = a - 1;
+    minDAtt[[pIdx]] = dAtom[[a]],
+    {pIdx, 1, nPts}
+  ];
+
+  owner = ConstantArray[If[nat == 1, 0, -1], nPts];
+  If[nat > 1,
+    boxIds = Flatten[Position[rCent, _?(# <= rBox &), {1}, Heads -> False]];
+    nf = Nearest[pts[[boxIds]] -> "Index"];
+    order = Ordering[Transpose[{-rho, rCent, Range[nPts]}]];
+    Do[
+      p = order[[idx]];
+      If[minDAtt[[p]] < 0.06,
+        owner[[p]] = minAtt[[p]];
+        Continue[]
+      ];
+      rp = pts[[p]];
+      gp = grad[[p]];
+      gnorm = Norm[gp];
+      cOwn = Quotient[p - 1, nPerAtom];
+      rem = Mod[p - 1, nPerAtom];
+      ir = Quotient[rem, nAng];
+      ia = Mod[rem, nAng];
+      it = Quotient[ia, nPhi];
+      ip = Mod[ia, nPhi];
+      If[gnorm > 1.*^-12 && rCent[[p]] <= rBox,
+        ux = gp / gnorm;
+        knnRaw = nf[rp, Min[25, Length[boxIds]]];
+        knnList = Select[boxIds[[knnRaw]], Function[{id}, id != p]];
+        If[Length[knnList] > 24, knnList = Take[knnList, 24]];
+        Do[
+          ir2 = ir + drI;
+          If[ir2 >= 0 && ir2 < nRad,
+            Do[
+              it2 = it + dtI;
+              If[it2 >= 0 && it2 < nTheta,
+                Do[
+                  If[!(drI == 0 && dtI == 0 && dpI == 0),
+                    ip2 = Mod[ip + dpI + nPhi, nPhi];
+                    qSt = cOwn * nPerAtom + ir2 * nAng + it2 * nPhi + ip2 + 1;
+                    If[!MemberQ[knnList, qSt], AppendTo[knnList, qSt]]
+                  ],
+                  {dpI, -1, 1}
+                ]
+              ],
+              {dtI, -1, 1}
+            ]
+          ],
+          {drI, -1, 1}
+        ];
+        bestSc = -1.*^30;
+        bestQ = -1;
+        Do[
+          q = knnList[[k]];
+          If[owner[[q]] >= 0 && rho[[q]] > rho[[p]],
+            rq = pts[[q]];
+            If[!crossesMirrorWL[cbar, normals, rp, rq],
+              dn = Norm[rq - rp];
+              If[dn >= 1.*^-14,
+                proj = ((rq - rp) . ux) / dn;
+                If[proj > 0.10,
+                  sc = proj - 0.12 * dn;
+                  If[sc > bestSc + 1.*^-15 || (Abs[sc - bestSc] <= 1.*^-15 && (bestQ < 0 || q < bestQ)),
+                    bestSc = sc;
+                    bestQ = q
+                  ]
+                ]
+              ]
+            ]
+          ],
+          {k, 1, Length[knnList]}
+        ];
+        If[bestQ > 0,
+          owner[[p]] = owner[[bestQ]];
+          Continue[]
+        ]
+      ];
+      If[ir > 0,
+        qIn = cOwn * nPerAtom + (ir - 1) * nAng + ia + 1;
+        If[owner[[qIn]] >= 0 && !crossesMirrorWL[cbar, normals, rp, pts[[qIn]]],
+          owner[[p]] = owner[[qIn]];
+          Continue[]
+        ]
+      ];
+      owner[[p]] = minAtt[[p]],
+      {idx, 1, nPts}
+    ]
+  ];
+
+  atomsOut = Table[
+    ctr = atomXYZ[[a]];
+    nPop = 0.0; dip = {0.0, 0.0, 0.0}; vol = 0.0; gInt = 0.0; kInt = 0.0; vIQA = 0.0;
+    ptsA = Pick[pts, owner, a - 1];
+    wA   = Pick[wBecke, owner, a - 1];
+    Do[
+      If[owner[[pIdx]] == a - 1,
+        With[{w = wBecke[[pIdx]], rVal = rho[[pIdx]]},
+          nPop = nPop + w * rVal;
+          dip = dip - w * (pts[[pIdx]] - ctr) * rVal;
+          If[rVal >= 0.001, vol = vol + w];
+          gInt = gInt + w * gArr[[pIdx]];
+          kInt = kInt + w * kArr[[pIdx]]
+        ]
+      ],
+      {pIdx, 1, nPts}
+    ];
+    If[computeIQA != 0 && Length[ptsA] > 0,
+      mA = qtaimEvalMaxwellFieldsBatch[wfn, ptsA, a - 1];
+      vIQA = Sum[wA[[k]] * N[mA[[k, "uIQA"]]], {k, 1, Length[ptsA]}]
+    ];
+    <|
+      "atomIndex" -> a - 1,
+      "nuclearCharge" -> atomicZ[[a]],
+      "center" -> ctr,
+      "N" -> nPop,
+      "q" -> atomicZ[[a]] - nPop,
+      "dipole" -> dip,
+      "volume" -> vol,
+      "G" -> gInt,
+      "K" -> kInt,
+      "L" -> kInt - gInt,
+      "EVirial" -> -gInt,
+      "VIQA" -> vIQA,
+      "EIQA" -> gInt + vIQA
+    |>,
+    {a, 1, nat}
+  ];
+
+  <|
+    "atoms" -> atomsOut,
+    "populationClosureResidual" -> Total[Lookup[atomsOut, "N"]] - Total[N[wfn["noOcc"]]],
+    "lagrangianSum" -> Total[Lookup[atomsOut, "L"]],
+    "totalEIQA" -> Total[Lookup[atomsOut, "EIQA"]],
+    "maxAbsL" -> Max[Abs[Lookup[atomsOut, "L"]]]
   |>
 ];
 

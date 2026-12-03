@@ -128,5 +128,23 @@ assertTrue[
   "Exact symbolic MTH Klein horizon Gamma_e = 1 > 0 while sigma = 0"
 ];
 
-WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + 3D IQA).\n"];
+(* 6. v1.4.0 Zero-ODE Variational IAS + Gauss-Maxwell Flux & 3D Lyapunov DAG *)
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 4, "patch" -> 0|>, "WL native version 1.4.0"];
+
+iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
+assertTrue[
+  iasH2p["mirrorExact"] == 1 && iasH2p["nIters"] == 0 &&
+  iasH2p["rmsZeroFluxCos"] < 10^-14 && Abs[iasH2p["QNet"] - 0.5] < 2.*^-4,
+  "WL native H2+ Zero-ODE mirror-exact Gauss-Maxwell flux"
+];
+
+dagH2p = qtaimIntegrateBasinsZeroODE[wfnH2p, 12, 20, 28, 1];
+assertTrue[
+  Abs[dagH2p["populationClosureResidual"]] < 1.*^-3 &&
+  Abs[dagH2p["atoms"][[1, "N"]] - 0.5] < 5.*^-4 &&
+  Abs[dagH2p["totalEIQA"] - bas["totalEIQA"]] < 1.*^-3,
+  "WL native H2+ Zero-ODE 3D Lyapunov DAG IQA parity"
+];
+
+WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + Zero-ODE + 3D IQA).\n"];
 Exit[0];

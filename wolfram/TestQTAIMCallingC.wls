@@ -168,5 +168,52 @@ erfC  = qtaimCComptonErfCoulomb[0.02, 1.0 / 137.035999084];
 assertTrue[Abs[erfWL["phi"] - erfC["phi"]] < 1.*^-14 && Abs[erfWL["eRad"] - erfC["eRad"]] < 1.*^-12,
   "WL15 <-> C17 Compton Erf-Maxwell parity"];
 
-WriteString["stdout", "PASS: Stack 3 WL15 ForeignFunctionLoad <-> C17 parity verified across s..i (Keith 1..84), MD 1e, Crystals, G_{4,4,0}/Dyadics, & 3D IQA.\n"];
+(* 6. Cross-Stack WL15 <-> C17 v1.4.0 Zero-ODE IAS + Gauss-Maxwell & 3D Lyapunov DAG Parity *)
+iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
+iasH2pC  = qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 5.2, 8, 2, 2, 4];
+assertTrue[
+  iasH2pWL["mirrorExact"] == 1 && iasH2pC["mirrorExact"] == 1 &&
+  Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]] < 1.*^-13,
+  "WL15 <-> C17 H2+ Zero-ODE mirror IAS parity"
+];
+
+(* Heteronuclear curved Chebyshev-Fourier IAS cross-stack parity (1e polar HeH2+ model) *)
+alA = 1.60; alB = 1.15; rPol = 1.80;
+pPol = alA + alB;
+sPol = ((4.0 * alA * alB) / (pPol^2))^(3/4) * Exp[-(alA * alB / pPol) * rPol^2];
+cA0 = 0.78; cB0 = 0.52;
+nrmPol = Sqrt[cA0^2 + cB0^2 + 2.0 * cA0 * cB0 * sPol];
+specPol = <|
+  "atomicZ" -> {2.0, 1.0},
+  "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, rPol}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {alA}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {alB}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 0,
+  "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0},
+  "noC" -> {{cA0 / nrmPol, cB0 / nrmPol}}
+|>;
+wfnPol = qtaimCreateGTOWfn[specPol];
+iasPolWL = qtaimIASGaussMaxwellZeroODE[wfnPol, 1, 0, 4.6, 8, 2];
+iasPolC  = qtaimCIASGaussMaxwellZeroODE[specPol, 1, 0, 4.6, 8, 2, 2, 4];
+assertTrue[
+  iasPolWL["mirrorExact"] == 0 && iasPolC["mirrorExact"] == 0 &&
+  iasPolWL["nIters"] == iasPolC["nIters"] &&
+  Abs[iasPolWL["QNet"] - iasPolC["QNet"]] < 1.*^-11,
+  "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity diff=" <> ToString[CForm[Abs[iasPolWL["QNet"] - iasPolC["QNet"]]]]
+];
+
+dagWL  = qtaimIntegrateBasinsZeroODE[wfnH2p, 8, 12, 16, 1];
+dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 1, 4];
+dagOST = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 2, 4];
+assertTrue[dagOMP === dagOST, "Zero-ODE 3D DAG OpenMP == OSThreads bit-for-bit via WL15 FFI"];
+assertTrue[
+  Abs[dagWL["totalEIQA"] - dagOST["totalEIQA"]] < 1.*^-11 &&
+  Abs[dagWL["atoms"][[1, "N"]] - dagOST["atoms"][[1, "N"]]] < 1.*^-12,
+  "WL15 <-> C17 Zero-ODE 3D Lyapunov DAG parity"
+];
+
+WriteString["stdout", "PASS: Stack 3 WL15 ForeignFunctionLoad <-> C17 parity verified across s..i (Keith 1..84), MD 1e, Crystals, G_{4,4,0}/Dyadics, Zero-ODE, & 3D IQA.\n"];
 Exit[0];

@@ -116,6 +116,11 @@
       "title": "Original theorems, algorithms & subsystem methods"
     },
     {
+      "id": "lchem_horizons",
+      "section": "research",
+      "title": "Dirac–Maxwell subsystem horizons: interrogating alternatives to ∇ρ · n = 0 across ℒ_chem"
+    },
+    {
       "id": "research_dialogues",
       "section": "research",
       "title": "Foundational theorems & literature dialogues"
@@ -357,6 +362,23 @@
       }
     },
     {
+      "slug": "qa-h2o-lcao-zero-ode",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom in {dyadic, G}—and can we compute QTAIM properties with zero ODE path tracing?",
+      "source": "site/articles/qa-h2o-lcao-zero-ode.html",
+      "files": {},
+      "card": "From an RHF/6-31G* Gaussian LCAO-MO wavefunction of H₂O to what the Oxygen atom is in classical 3×3 dyadics versus G_{4+M_F,4+M_F,0|M_B,M_B}, the Morse–Smale and Liouville PDE form of the subsystem solution, and QTAIM v1.4.0's three zero-ODE solvers: Pin(4,4) mirror rotors, 2D Chebyshev–Fourier IAS + Gauss–Maxwell Boys surface flux, and 3D monotone Lyapunov DAG sweeps.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-h2o-lcao-zero-ode.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
@@ -575,6 +597,91 @@
       "review": {
         "status": "passed",
         "record": "reviews/research-lchem-ga44-showcase.md"
+      }
+    },
+    {
+      "slug": "research-lchem-subsystem-horizons",
+      "section": "research",
+      "group": "lchem_horizons",
+      "origin": "qtaim",
+      "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem in {dyadic, G}—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+      "source": "site/articles/research-lchem-subsystem-horizons.html",
+      "files": {},
+      "card": "Summary and synthesis hub of the five-paper suite: unified Schwinger–Bader osmotic density Γ_chem(x) > 0 versus the Schwinger–Noether polymomentum flux-traction matrix Γ_{i,μ}(x), the three-rung Frobenius/Morse–Smale integrability ladder, 4D spacetime worldtubes (x⁰ = ct), Melnikov surface perturbations, Compton POVM skins, and the 11-candidate master scorecard.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-lchem-subsystem-horizons.md"
+      }
+    },
+    {
+      "slug": "research-horizon-ehrenfest-stress",
+      "section": "research",
+      "group": "lchem_horizons",
+      "origin": "qtaim",
+      "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions in {dyadic, G}",
+      "source": "site/articles/research-horizon-ehrenfest-stress.html",
+      "files": {},
+      "card": "Why full 3×3 stress traction σ · n = 0 has zero 2D surface by Rank–Nullity (det σ ≠ 0) and Frobenius helicity v₃ · (∇ × v₃) ≠ 0 on chiral H₂O₂, why Ehrenfest and E_tot · n = 0 break kinetic Hermiticity on H₂⁺ and Full-CI HeH⁺, and how the 2-RDM cumulant F_xc · n = 0 isolates the exchange–correlation hole.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-horizon-ehrenfest-stress.md"
+      }
+    },
+    {
+      "slug": "research-horizon-elf-orbital-fock",
+      "section": "research",
+      "group": "lchem_horizons",
+      "origin": "qtaim",
+      "title": "Deep-Dive II: Heuristic orbital indicators (ELF, LOL, ∇²ρ = 0) versus exact osp(2M_F | 2M_B) Witt subspace horizons",
+      "source": "site/articles/research-horizon-elf-orbital-fock.html",
+      "files": {},
+      "card": "Why ELF collapses identically to 1 everywhere on H₂⁺, HD⁺, and RHF H₂ and creates a non-nuclear, non-Hermitian central slab in Li₂, whereas positive-semidefinite Witt contractions ∇Tr(O ρ₁) · n = 0 enforce exact subspace kinetic Hermiticity G_O(Ω_A) = K_O(Ω_A) on open-shell B₂⁻ and stretched FCI H₂.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-horizon-elf-orbital-fock.md"
+      }
+    },
+    {
+      "slug": "research-horizon-noether-spacetime",
+      "section": "research",
+      "group": "lchem_horizons",
+      "origin": "qtaim",
+      "title": "Deep-Dive III: Noether currents, 4D spacetime worldtubes (⟨N_A Γ_i⟩_0 = 0), the time coordinate x⁰ = ct, and exotic horizons",
+      "source": "site/articles/research-horizon-noether-spacetime.html",
+      "files": {},
+      "card": "How the temporal slot μ = 0 supplies moving-wall Reynolds advection −(u_n/c) Γ_i^0, why stationary j · n = 0 is underdetermined, and how three exotic horizons—off-diagonal transition chromophores j_{IJ} · n = 0 (q^tr = 0, regional length ≡ velocity gauge), Belinfante mass–energy across ρ_e = 0 cavities, and Sturm–Liouville metric fluxes—work in practice.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-horizon-noether-spacetime.md"
+      }
+    },
+    {
+      "slug": "research-horizon-dirac-compton-surface",
+      "section": "research",
+      "group": "lchem_horizons",
+      "origin": "qtaim",
+      "title": "Deep-Dive IV: Surviving ℒ_BO → ℒ_chem — non-BO HD⁺, relativistic MTH osmotic Γ_chem, Compton POVM skins, and surface perturbations",
+      "source": "site/articles/research-horizon-dirac-compton-surface.html",
+      "files": {},
+      "card": "Testing survival across finite nuclear masses (H₂⁺ vs HD⁺), 4c Dirac Klein horizons (ψ̄ψ ≤ 0 vs Γ_e = |ψ_L|² + |ψ_S|² > 0), O(λ_C²) Furry Compton POVM boundary skins, and analytical Melnikov surface response u_n under electric, magnetic, isotopic, and Coriolis perturbations.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-horizon-dirac-compton-surface.md"
       }
     },
     {

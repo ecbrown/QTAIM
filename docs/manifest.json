@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "3575d15",
- "qtaim": "af0b371-dirty",
- "conventions_sha256": "0cadf0b02d32353a27324ec197bce534c90033466785c02e029f7273f3e159f8",
+ "qtaim": "b1bdb20-dirty",
+ "conventions_sha256": "421bec0dde02eb44c9170db93a8e33da82a361182f21589dcba16a1073906446",
  "preview": false,
  "sections": [
   "introduction",
@@ -209,6 +209,19 @@
    "problems": []
   },
   {
+   "slug": "qa-h2o-lcao-zero-ode",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom in {dyadic, G}—and can we compute QTAIM properties with zero ODE path tracing?",
+   "source": "site/articles/qa-h2o-lcao-zero-ode.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-h2o-lcao-zero-ode.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "bg-rdm-cumulant",
    "section": "background",
    "origin": "qtaim",
@@ -374,6 +387,71 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-lchem-ga44-showcase.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-lchem-subsystem-horizons",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem in {dyadic, G}—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+   "source": "site/articles/research-lchem-subsystem-horizons.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-lchem-subsystem-horizons.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-horizon-ehrenfest-stress",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions in {dyadic, G}",
+   "source": "site/articles/research-horizon-ehrenfest-stress.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-horizon-ehrenfest-stress.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-horizon-elf-orbital-fock",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Deep-Dive II: Heuristic orbital indicators (ELF, LOL, ∇²ρ = 0) versus exact osp(2M_F | 2M_B) Witt subspace horizons",
+   "source": "site/articles/research-horizon-elf-orbital-fock.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-horizon-elf-orbital-fock.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-horizon-noether-spacetime",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Deep-Dive III: Noether currents, 4D spacetime worldtubes (⟨N_A Γ_i⟩_0 = 0), the time coordinate x⁰ = ct, and exotic horizons",
+   "source": "site/articles/research-horizon-noether-spacetime.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-horizon-noether-spacetime.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-horizon-dirac-compton-surface",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Deep-Dive IV: Surviving ℒ_BO → ℒ_chem — non-BO HD⁺, relativistic MTH osmotic Γ_chem, Compton POVM skins, and surface perturbations",
+   "source": "site/articles/research-horizon-dirac-compton-surface.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-horizon-dirac-compton-surface.md"
    },
    "problems": []
   },

@@ -565,9 +565,82 @@ int main(void)
 #endif
     }
 
+    /* 9. v1.4.0 Zero-ODE Variational IAS + Gauss-Maxwell Flux & 3D Lyapunov DAG */
+    {
+        /* 9a. Homonuclear H2+ exact mirror-disk short-circuit (0 iterations, 0 ODEs, 0 3D pts) */
+        qtaim_zero_ode_ias_result ias_h;
+        if (qtaim_ias_gauss_maxwell_zero_ode(ctx, wfn_h, 0, 1, 5.2, 8, 2, &ias_h) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: H2+ qtaim_ias_gauss_maxwell_zero_ode failed\n");
+            return 1;
+        }
+        if (ias_h.mirror_exact != 1 || ias_h.n_iters != 0 || ias_h.rms_zero_flux_cos > 1e-14 ||
+            fabs(ias_h.Q_net - 0.5) > 2e-4 || fabs(ias_h.N_elec - 0.5) > 2e-4) {
+            fprintf(stderr, "FAIL: H2+ Zero-ODE IAS mirror=%d it=%d cos=%.2e Q=%.6f N=%.6f\n",
+                    (int)ias_h.mirror_exact, (int)ias_h.n_iters, ias_h.rms_zero_flux_cos, ias_h.Q_net, ias_h.N_elec);
+            return 1;
+        }
+
+        /* 9b. Heteronuclear polar HeH+ curved Chebyshev-Fourier IAS + spherical cap vs 3D ray reference */
+        const double z_hehp[2] = {2.0, 1.0};
+        const double xyz_hehp[6] = {0.0, 0.0, 0.0,  0.0, 0.0, 1.4632};
+        double e_hehp = 0.0;
+        qtaim_wfn *w_hehp = qtaim_wfn_from_caveman(ctx, 2, z_hehp, xyz_hehp, 1, 1, &e_hehp);
+        if (!w_hehp) {
+            fprintf(stderr, "FAIL: Caveman HeH+ construction failed\n");
+            return 1;
+        }
+        qtaim_atom_result ar_hehp_ref[2];
+        qtaim_integrate_basins(ctx, w_hehp, 24, 32, 40, 0, ar_hehp_ref, NULL, NULL);
+
+        qtaim_zero_ode_ias_result ias_heh;
+        if (qtaim_ias_gauss_maxwell_zero_ode(ctx, w_hehp, 1, 0, 4.6, 12, 2, &ias_heh) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: HeH+ qtaim_ias_gauss_maxwell_zero_ode failed\n");
+            return 1;
+        }
+        if (ias_heh.mirror_exact != 0 || ias_heh.n_iters < 1 || ias_heh.rms_zero_flux_cos > 5e-3 ||
+            fabs(ias_heh.Q_net - ar_hehp_ref[1].q) > 2.5e-3) {
+            fprintf(stderr, "FAIL: HeH+ Zero-ODE IAS Q=%.6f vs ref=%.6f (it=%d cos=%.2e)\n",
+                    ias_heh.Q_net, ar_hehp_ref[1].q, (int)ias_heh.n_iters, ias_heh.rms_zero_flux_cos);
+            return 1;
+        }
+
+        /* 9c. Zero-ODE 3D Lyapunov DAG: bit-for-bit parallel determinism & 3D IQA energy closure */
+        qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+        qtaim_atom_result ar_z_ser[2], ar_z_ost[2];
+        double sum_z_ser[4] = {0.0}, sum_z_ost[4] = {0.0};
+        if (qtaim_integrate_basins_zero_ode(ctx_ser, wfn_h, 16, 28, 36, 1, ar_z_ser, sum_z_ser) != QTAIM_OK ||
+            qtaim_integrate_basins_zero_ode(ctx,     wfn_h, 16, 28, 36, 1, ar_z_ost, sum_z_ost) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: qtaim_integrate_basins_zero_ode failed on H2+\n");
+            return 1;
+        }
+        if (memcmp(ar_z_ser, ar_z_ost, sizeof(ar_z_ser)) != 0 ||
+            memcmp(sum_z_ser, sum_z_ost, sizeof(sum_z_ser)) != 0) {
+            fprintf(stderr, "FAIL: Zero-ODE 3D DAG Serial != OSThreads bit-determinism!\n");
+            return 1;
+        }
+        if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 ||
+            fabs(sum_z_ost[2] - E_bo_exact) > 5e-4) {
+            fprintf(stderr, "FAIL: H2+ Zero-ODE 3D DAG closure dN=%.2e N0=%.6f dE=%.2e\n",
+                    sum_z_ost[0], ar_z_ost[0].N, fabs(sum_z_ost[2] - E_bo_exact));
+            return 1;
+        }
+
+        qtaim_atom_result ar_hehp_dag[2];
+        double sum_hehp_dag[4] = {0.0};
+        qtaim_integrate_basins_zero_ode(ctx, w_hehp, 16, 28, 40, 0, ar_hehp_dag, sum_hehp_dag);
+        if (fabs(sum_hehp_dag[0]) > 2e-4 || fabs(ar_hehp_dag[1].q - ar_hehp_ref[1].q) > 2e-2) {
+            fprintf(stderr, "FAIL: HeH+ Zero-ODE 3D DAG dN=%.2e q(H)=%.5f vs %.5f\n",
+                    sum_hehp_dag[0], ar_hehp_dag[1].q, ar_hehp_ref[1].q);
+            return 1;
+        }
+
+        qtaim_ctx_destroy(ctx_ser);
+        qtaim_wfn_destroy(w_hehp);
+    }
+
     qtaim_wfn_destroy(wfn_h);
     qtaim_ctx_destroy(ctx);
-    printf("PASS: all Stack 1 C17 algorithms, WFX-3.0, McMurchie-Davidson, & periodic solids succeeded (linalg_tier=%d).\n",
+    printf("PASS: all Stack 1 C17 algorithms, WFX-3.0, McMurchie-Davidson, Zero-ODE, & periodic solids succeeded (linalg_tier=%d).\n",
            (int)qtaim_linalg_tier());
     return 0;
 }

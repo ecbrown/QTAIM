@@ -1,0 +1,16 @@
+# Independent Review Record: `research-horizon-noether-spacetime`
+
+- **Slug:** `research-horizon-noether-spacetime`
+- **Source:** `site/articles/research-horizon-noether-spacetime.html`
+- **Reviewer:** Independent read-only subagent `f2578b93-c74f-41e4-b6d2-9d7199852fe7` (`Triple-Stack and Jensen GTO Reviewer`)
+- **Final Verdict:** `PASS` (two-pass audit; all Pass-1 findings remediated and verified in Pass 2)
+
+## Scope Verified
+1. **Physics, `{dyadic, G}` Algebra, & Numerical Ground-Truth (`H2+`, `HeH+`, Belinfante, Sturm-Liouville):**
+   - Verified 4D worldtube $\mathcal{W}_A$ geometry in West-Coast $\mathcal{G}_{1,3,0} \subset \mathcal{G}_{4,4,0}$: contravariant spacelike 4-normal $N_A^\mu(x) = \gamma_S(+u_n/c, \mathbf{n}_A)$ ($N_A^2 = -1$, orthogonal to $U_S^\mu = (c, u_n\mathbf{n}_A)$), outward covariant surface 1-form $d\Sigma_\mu = c\,dt\,dS(-u_n/c, \mathbf{n}_A)$, and $\Gamma_i^\mu d\Sigma_\mu = (\sum_{j=1}^3 \Gamma_i^j n_{A,j} - (u_n/c)\Gamma_i^0)\,c\,dt\,dS$ reproducing Bader's moving-surface Reynolds continuity law ($6.79\times 10^{-11}\;\mathrm{a.u.}$ residual vs $0.4134\,e^-$ static-wall error on $\mathrm{H}_2^+$) and Cioslowski-Karwowski stationary $\nabla\cdot\mathbf{j} = 0$ underdetermination.
+   - Verified the three exotic Tier-II spacetime horizons: off-diagonal transition chromophores $\mathbf{j}_{01}\cdot\mathbf{n} = 0$ on Singlet `FCI/cc-pVTZ` $\mathrm{HeH}^+$ ($1^1\Sigma^+ \to 2^1\Sigma^+$, $\omega_{10} = 0.967533\;\mathrm{a.u.}$, $q_{01}^{\mathrm{tr}}(\Omega_{\mathrm{H}}) = +0.25992\;\mathrm{a.u.}$, $\mu_{01}^{\mathrm{len}} - \mu_{01}^{\mathrm{vel}} = +0.34266\;\mathrm{a.u.}$ vs $+\omega_{10}^{-1}\oint_{\partial\Omega_{\mathrm{H}}} z(\mathbf{j}_{01}\cdot\mathbf{n}_{\mathrm{H}})\,dS = +0.34534\;\mathrm{a.u.}$), covariant Belinfante mass-energy $\nabla(u_\mu u_\nu T^{\mu\nu})\cdot\mathbf{n} = 0$ across $\rho_e = 0$ cavities, and Sturm-Liouville metric flux $(M^{ab}\partial_b\rho)n_a = 0$.
+2. **Pass-1 Remediations Applied & Confirmed in Pass 2:**
+   - Synchronized West-Coast contravariant $N_A^\mu = \gamma_S(+u_n/c, \mathbf{n}_A)$ and covariant $d\Sigma_\mu = c\,dt\,dS(-u_n/c, \mathbf{n}_A)$ across title, `<h1>`, lede, Eq. 1, SVG line 57, and `site.json`.
+   - Aligned SVG line 64 sign to `+(1/omega) oint z (j_{01} . n_H) dS = +0.3453`, added explicit definitions of $\mathbf{j}_{01}$, $\boldsymbol{\mu}_{01}^{\mathrm{vel}}$, and $\Omega_{\mathrm{H}} = \{z > z_{\mathrm{BCP}}\}$ on lines 78 and 98, and updated Cioslowski & Karwowski (2001) to the Kluwer/Plenum book chapter (`pp. 101–112 [record]`).
+3. **MathML Core, SVG, & Site Guardrails:**
+   - `98/98` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.

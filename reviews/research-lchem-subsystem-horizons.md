@@ -1,0 +1,18 @@
+# Independent Review Record: `research-lchem-subsystem-horizons`
+
+- **Slug:** `research-lchem-subsystem-horizons`
+- **Source:** `site/articles/research-lchem-subsystem-horizons.html`
+- **Reviewer:** Independent read-only subagent `f2578b93-c74f-41e4-b6d2-9d7199852fe7` (`Triple-Stack and Jensen GTO Reviewer`)
+- **Final Verdict:** `PASS` (two-pass audit; all Pass-1 findings remediated and verified in Pass 2)
+
+## Scope Verified
+1. **Physics, `{dyadic, G}` Algebra, & 11-Candidate Master Scorecard:**
+   - Verified unified collision-free notation separating scalar Schwinger-Bader osmotic density $\Gamma_{\mathrm{chem}}(x) > 0$, indexed Schwinger-Noether polymomentum flux-traction matrix $\Gamma_{i,j}(\mathbf{r})$ / $\Gamma_i^\mu(x)$, and McWeeny orbital/spinor 1-RDM elements $\rho_{pq}(\mathbf{r})$.
+   - Verified West-Coast $\mathcal{G}_{1,3,0} \subset \mathcal{G}_{4,4,0}$ contravariant spacelike 4-normal $N_A^\mu = \gamma_S(+u_n/c, \mathbf{n}_A)$ ($N_A^2 = -1$) paired with outward covariant normal 1-form $\nu_{A,\mu} = -\eta_{\mu\nu}N_A^\nu = \gamma_S(-u_n/c, \mathbf{n}_A)$ yielding $\sum_{\mu=0}^3 \Gamma_i^\mu \nu_{A,\mu} = -\langle N_A \Gamma_i\rangle_0 = 0$ and $\mu = 0$ Reynolds advection $-(u_n/c)\Gamma_i^0$.
+   - Verified the three-rung differential-geometric integrability ladder (Rank-Nullity, Frobenius helicity $\mathbf{V}\cdot(\nabla\times\mathbf{V}) = 0$, and Morse-Smale $(3,-3)$ nuclear attractors), the two-layer relativistic verdict (2D guiding zero-flux worldtube + $\mathcal{O}(\lambda_C^2)$ Furry Compton POVM skin $\Theta_{\Omega_A}^{\lambda_C}$), Melnikov surface perturbations $u_n$, and all 11 scorecard benchmark values against `wolfram/InterrogateHorizonsLChem.wls` and `libqtaim` `v1.4.0`.
+2. **Pass-1 Remediations Applied & Confirmed in Pass 2:**
+   - Synchronized West-Coast contravariant $N_A^\mu = \gamma_S(+u_n/c, \mathbf{n}_A)$ vs outward covariant 1-form $\nu_{A,\mu} = \gamma_S(-u_n/c, \mathbf{n}_A)$ on lines 59, 62, and 149.
+   - Added atomic-unit electron sign $-\rho\mathbf{E}_{\mathrm{nuc}}$ on line 215 and clarified one-electron $\mathbf{F}_c \equiv \mathbf{0}$ (zero nuclear cusps) on line 191.
+   - Updated SVG labels to calligraphic `ℒ_BO → ℒ_chem` and `ℒ_chem` on lines 114 and 137, and verified provenance tags (`[read]` restricted strictly to locally verified texts).
+3. **MathML Core, SVG, & Site Guardrails:**
+   - `227/227` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.

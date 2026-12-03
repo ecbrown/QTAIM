@@ -132,6 +132,18 @@ cell7 = evalPairCell[
   7
 ];
 
+cell8 = evalPairCell[
+  "iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnNative, 0, 1, 4.8, 8, 2];\n" <>
+  "iasH2pC  = qtaimCIASGaussMaxwellZeroODE[h2pSpec, 0, 1, 4.8, 8, 2, 2, 4];\n" <>
+  "dagH2pWL = qtaimIntegrateBasinsZeroODE[wfnNative, 10, 16, 20, 1];\n" <>
+  "dagH2pC  = qtaimCIntegrateBasinsZeroODE[h2pSpec, 10, 16, 20, 1, 2, 4];\n" <>
+  "<|\"MirrorExact_ZeroIters\" -> {iasH2pC[\"mirrorExact\"], iasH2pC[\"nIters\"]},\n" <>
+  "  \"IAS_GaussMaxwell_QNet_CrossStackDiff\" -> Abs[iasH2pWL[\"QNet\"] - iasH2pC[\"QNet\"]],\n" <>
+  "  \"DAG_ZeroODE_TotalEIQA_CrossStackDiff\" -> Abs[dagH2pWL[\"totalEIQA\"] - dagH2pC[\"totalEIQA\"]],\n" <>
+  "  \"DAG_ZeroODE_PopClosureResidual\" -> dagH2pC[\"populationClosureResidual\"]|>",
+  8
+];
+
 eqDisplayCell = Cell[
   BoxData[
     RowBox[{
@@ -167,7 +179,9 @@ nbExpr = Notebook[{
   Cell["6. Periodic Crystals: Symmetry-Guaranteed Zero-Flux Walls, Torus Euler = 0, & Symmetry == C1", "Section", CellTags -> "Sec_Crystals"],
   cell6,
   Cell["7. G_{4+M_F,4+M_F,0|M_B,M_B} Schwinger-Bader Horizon, Isomorphic 3x3 Dyadics, & Covariant Dipoles", "Section", CellTags -> "Sec_GA44"],
-  cell7
+  cell7,
+  Cell["8. Zero-ODE Variational IAS, Bounded-Ball Gauss-Maxwell Flux, & 3D Lyapunov DAG", "Section", CellTags -> "Sec_ZeroODE"],
+  cell8
 },
   WindowTitle -> "QTAIM Triple-Stack Verified Notebook"
 ];

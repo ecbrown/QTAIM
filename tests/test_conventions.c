@@ -216,7 +216,8 @@ int main(void)
     qtaim_ctx_destroy(ctx_cus);
     qtaim_wfn_destroy(wfn);
 
-    printf("PASS: CONVENTIONS.md v1.1, Principle 1 (Sym == C1), & 4-backend bit-determinism verified (linalg_tier=%d).\n",
+    printf("PASS: CONVENTIONS.md v%d.%d.%d, Principle 1 (Sym == C1), & 4-backend bit-determinism verified (linalg_tier=%d).\n",
+           (int)QTAIM_VERSION_MAJOR, (int)QTAIM_VERSION_MINOR, (int)QTAIM_VERSION_PATCH,
            (int)qtaim_linalg_tier());
     return 0;
 }

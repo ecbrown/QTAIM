@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QTAIM VERSION 1.3.0 LANGUAGES C)
+project(QTAIM VERSION 1.4.0 LANGUAGES C)
 
 # Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
@@ -80,6 +80,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
   "src/qtaim_ga44_plugin.c"
+  "src/qtaim_zero_ode.c"
 )
 
 # 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
