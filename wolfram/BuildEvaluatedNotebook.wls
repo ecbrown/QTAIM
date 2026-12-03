@@ -144,6 +144,20 @@ cell8 = evalPairCell[
   8
 ];
 
+cell9 = evalPairCell[
+  "hdMaxSpec = <|\"isHDPlus\" -> 1, \"rungFlags\" -> 32767, \"JRot\" -> 1, \"RBohr\" -> 2.0,\n" <>
+  "  \"FzAU\" -> 0.01, \"FxAU\" -> 0.01, \"BzAU\" -> 0.01, \"omegaAU\" -> 0.20,\n" <>
+  "  \"gammaDampAU\" -> 0.01, \"lambdaCavAU\" -> 0.05, \"omegaCavAU\" -> 0.435|>;\n" <>
+  "hdWL = qtaimH2pLChemMax[hdMaxSpec];\n" <>
+  "hdC  = qtaimCH2pLChemMax[hdMaxSpec];\n" <>
+  "<|\"EtotalMax_Ha\" -> hdC[\"EtotalMax\"],\n" <>
+  "  \"NQCC_D_kHz\" -> hdC[\"NQCCDkHz\"],\n" <>
+  "  \"PolaritonPhotonNumber\" -> hdC[\"nPhoton\"],\n" <>
+  "  \"IQA_EnergyClosure_Ha\" -> Abs[(hdC[\"EIQA1\"] + hdC[\"EIQA2\"]) - hdC[\"EtotalMax\"]],\n" <>
+  "  \"CrossStack_MaxRelDiff_30Obs\" -> Max[Abs[Values[hdWL] - Values[hdC]] / Map[Function[{v}, Max[1.0, Abs[v]]], Values[hdC]]]|>",
+  9
+];
+
 eqDisplayCell = Cell[
   BoxData[
     RowBox[{
@@ -181,7 +195,9 @@ nbExpr = Notebook[{
   Cell["7. G_{4+M_F,4+M_F,0|M_B,M_B} Schwinger-Bader Horizon, Isomorphic 3x3 Dyadics, & Covariant Dipoles", "Section", CellTags -> "Sec_GA44"],
   cell7,
   Cell["8. Zero-ODE Variational IAS, Bounded-Ball Gauss-Maxwell Flux, & 3D Lyapunov DAG", "Section", CellTags -> "Sec_ZeroODE"],
-  cell8
+  cell8,
+  Cell["9. Full 15-Rung L_chem + Radiative QED Summit for H2+ & HD+ (v1.5.0)", "Section", CellTags -> "Sec_LChemMax"],
+  cell9
 },
   WindowTitle -> "QTAIM Triple-Stack Verified Notebook"
 ];

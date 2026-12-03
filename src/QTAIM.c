@@ -1828,100 +1828,325 @@ QTAIM_INTERNAL void qtaim_gauss_legendre(int n, double *x_out, double *w_out)
     }
 }
 
-static int32_t qtaim_basin_owner(const qtaim_wfn *wfn, const double pt_in[3], double *ao_scratch)
+/* Locate true (3,-3) electron-density attractors (accounting for inward proton shifts in X-H bonds)
+ * with mirror-plane bit-symmetrization and bond-adaptive capture radii. */
+static void qtaim_find_basin_attractors(
+    const qtaim_wfn *wfn,
+    double *att_xyz,
+    double *att_cap)
+{
+    int32_t nat = wfn->n_atoms;
+    for (int32_t a = 0; a < nat; ++a) {
+        att_xyz[3 * a + 0] = wfn->atom_xyz[3 * a + 0];
+        att_xyz[3 * a + 1] = wfn->atom_xyz[3 * a + 1];
+        att_xyz[3 * a + 2] = wfn->atom_xyz[3 * a + 2];
+        att_cap[a] = 0.04;
+    }
+    if (nat <= 1) return;
+
+    double *scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
+    if (!scratch) return;
+
+    for (int32_t a = 0; a < nat; ++a) {
+        const double *nuc = &wfn->atom_xyz[3 * a];
+        double min_nn = 1e30;
+        for (int32_t b = 0; b < nat; ++b) {
+            if (a == b) continue;
+            double dx = nuc[0] - wfn->atom_xyz[3 * b + 0];
+            double dy = nuc[1] - wfn->atom_xyz[3 * b + 1];
+            double dz = nuc[2] - wfn->atom_xyz[3 * b + 2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < min_nn) min_nn = d;
+        }
+        double leash = 0.20 * min_nn;
+        if (leash > 0.25) leash = 0.25;
+        if (leash < 0.005) leash = 0.005;
+
+        double cur[3] = {nuc[0], nuc[1], nuc[2]};
+        double rho_c = 0.0, g[3] = {0.0};
+        qtaim_eval_density_point_buf(wfn, cur, 1, scratch, &rho_c, g, NULL, NULL, NULL, NULL);
+        double h = (0.25 * leash < 0.015) ? (0.25 * leash) : 0.015;
+        for (int it = 0; it < 120; ++it) {
+            double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+            if (gn < 1e-12 || h < 1e-6) break;
+            double cand[3] = {cur[0] + h * (g[0] / gn), cur[1] + h * (g[1] / gn), cur[2] + h * (g[2] / gn)};
+            double sx = cand[0] - nuc[0], sy = cand[1] - nuc[1], sz = cand[2] - nuc[2];
+            if (sx * sx + sy * sy + sz * sz > leash * leash) {
+                h *= 0.5;
+                continue;
+            }
+            double rc = 0.0, gc[3] = {0.0};
+            qtaim_eval_density_point_buf(wfn, cand, 1, scratch, &rc, gc, NULL, NULL, NULL, NULL);
+            if (rc > rho_c) {
+                cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
+                rho_c = rc;
+                g[0] = gc[0]; g[1] = gc[1]; g[2] = gc[2];
+            } else {
+                h *= 0.5;
+            }
+        }
+        att_xyz[3 * a + 0] = cur[0];
+        att_xyz[3 * a + 1] = cur[1];
+        att_xyz[3 * a + 2] = cur[2];
+    }
+
+    /* Enforce exact mirror-plane symmetry on partner attractors (Principle 1: Sym == C1) */
+    for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
+        const double *nm = wfn->mirror_normals[im];
+        const double *cb = wfn->mirror_cbar;
+        for (int32_t a = 0; a < nat; ++a) {
+            double dax = wfn->atom_xyz[3 * a + 0] - cb[0];
+            double day = wfn->atom_xyz[3 * a + 1] - cb[1];
+            double daz = wfn->atom_xyz[3 * a + 2] - cb[2];
+            double proj_n = dax * nm[0] + day * nm[1] + daz * nm[2];
+            double rx = cb[0] + dax - 2.0 * proj_n * nm[0];
+            double ry = cb[1] + day - 2.0 * proj_n * nm[1];
+            double rz = cb[2] + daz - 2.0 * proj_n * nm[2];
+            for (int32_t b = a + 1; b < nat; ++b) {
+                if (fabs(wfn->atomic_Z[a] - wfn->atomic_Z[b]) > 1e-8) continue;
+                double ex = rx - wfn->atom_xyz[3 * b + 0];
+                double ey = ry - wfn->atom_xyz[3 * b + 1];
+                double ez = rz - wfn->atom_xyz[3 * b + 2];
+                if (ex * ex + ey * ey + ez * ez < 1e-12) {
+                    double dbx = att_xyz[3 * b + 0] - cb[0];
+                    double dby = att_xyz[3 * b + 1] - cb[1];
+                    double dbz = att_xyz[3 * b + 2] - cb[2];
+                    double pb = dbx * nm[0] + dby * nm[1] + dbz * nm[2];
+                    double rbx = cb[0] + dbx - 2.0 * pb * nm[0];
+                    double rby = cb[1] + dby - 2.0 * pb * nm[1];
+                    double rbz = cb[2] + dbz - 2.0 * pb * nm[2];
+                    double mx = 0.5 * (att_xyz[3 * a + 0] + rbx);
+                    double my = 0.5 * (att_xyz[3 * a + 1] + rby);
+                    double mz = 0.5 * (att_xyz[3 * a + 2] + rbz);
+                    att_xyz[3 * a + 0] = mx;
+                    att_xyz[3 * a + 1] = my;
+                    att_xyz[3 * a + 2] = mz;
+                    double pm = (mx - cb[0]) * nm[0] + (my - cb[1]) * nm[1] + (mz - cb[2]) * nm[2];
+                    att_xyz[3 * b + 0] = mx - 2.0 * pm * nm[0];
+                    att_xyz[3 * b + 1] = my - 2.0 * pm * nm[1];
+                    att_xyz[3 * b + 2] = mz - 2.0 * pm * nm[2];
+                    break;
+                }
+            }
+        }
+    }
+
+    for (int32_t a = 0; a < nat; ++a) {
+        double min_nn = 1e30;
+        for (int32_t b = 0; b < nat; ++b) {
+            if (a == b) continue;
+            double dx = att_xyz[3 * a + 0] - att_xyz[3 * b + 0];
+            double dy = att_xyz[3 * a + 1] - att_xyz[3 * b + 1];
+            double dz = att_xyz[3 * a + 2] - att_xyz[3 * b + 2];
+            double d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < min_nn) min_nn = d;
+        }
+        double r_cap = 0.12 * min_nn;
+        if (r_cap > 0.04) r_cap = 0.04;
+        if (r_cap < 0.008) r_cap = 0.008;
+        att_cap[a] = r_cap;
+    }
+
+    free(scratch);
+}
+
+static inline int qtaim_crossed_any_mirror(const qtaim_wfn *wfn, const double pt_in[3], const double cand[3])
+{
+    for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
+        const double *nm = wfn->mirror_normals[im];
+        double s0 = (pt_in[0] - wfn->mirror_cbar[0]) * nm[0]
+                  + (pt_in[1] - wfn->mirror_cbar[1]) * nm[1]
+                  + (pt_in[2] - wfn->mirror_cbar[2]) * nm[2];
+        if (fabs(s0) > 1e-13) {
+            double sc = (cand[0] - wfn->mirror_cbar[0]) * nm[0]
+                      + (cand[1] - wfn->mirror_cbar[1]) * nm[1]
+                      + (cand[2] - wfn->mirror_cbar[2]) * nm[2];
+            if (s0 * sc <= 0.0) return 1;
+        }
+    }
+    return 0;
+}
+
+/* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner
+ * with embedded 2nd-order curvature/lateral error control, Pin(4,4) mirror guards,
+ * and scale-proportional vacuum tail acceleration. */
+static int32_t qtaim_basin_owner(
+    const qtaim_wfn *wfn,
+    const double *att_xyz,
+    const double *att_cap,
+    const double pt_in[3],
+    double lat_tol,
+    double *ao_scratch)
 {
     if (wfn->n_atoms <= 1) return 0;
     double cur[3] = {pt_in[0], pt_in[1], pt_in[2]};
-    double rho_cur = 0.0, g1[3] = {0.0}, g2[3] = {0.0};
+    double rho_cur = 0.0, g1[3] = {0.0};
     qtaim_eval_density_point_buf(wfn, cur, 1, ao_scratch, &rho_cur, g1, NULL, NULL, NULL, NULL);
-    for (int step = 0; step < 260; ++step) {
-        double min_d = 1e30;
+
+    /* Start cautiously near probed IAS points; grow smoothly in straight funnels */
+    double h = 0.035;
+
+    for (int step = 0; step < 800; ++step) {
+        double d1 = 1e30;
         int32_t min_a = 0;
         for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-            double dx = cur[0] - wfn->atom_xyz[3 * a + 0];
-            double dy = cur[1] - wfn->atom_xyz[3 * a + 1];
-            double dz = cur[2] - wfn->atom_xyz[3 * a + 2];
+            double dx = cur[0] - att_xyz[3 * a + 0];
+            double dy = cur[1] - att_xyz[3 * a + 1];
+            double dz = cur[2] - att_xyz[3 * a + 2];
             double d = sqrt(dx * dx + dy * dy + dz * dz);
-            if (d < min_d) { min_d = d; min_a = a; }
+            if (d < d1) { d1 = d; min_a = a; }
         }
-        if (min_d < 0.12) return min_a;
-        double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
-        if (gn1 < 1e-13) return min_a;
-        double sl = (0.35 * min_d < 0.25) ? (0.35 * min_d) : 0.25;
-        double ux = g1[0] / gn1, uy = g1[1] / gn1, uz = g1[2] / gn1;
-        double mid[3] = {cur[0] + 0.5 * sl * ux, cur[1] + 0.5 * sl * uy, cur[2] + 0.5 * sl * uz};
-        qtaim_eval_density_point_buf(wfn, mid, 1, ao_scratch, NULL, g2, NULL, NULL, NULL, NULL);
-        double gn2 = sqrt(g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]);
-        double dx_dir = (gn2 > 1e-13 && (g2[0]*ux + g2[1]*uy + g2[2]*uz) > 0.0) ? (g2[0] / gn2) : ux;
-        double dy_dir = (gn2 > 1e-13 && (g2[0]*ux + g2[1]*uy + g2[2]*uz) > 0.0) ? (g2[1] / gn2) : uy;
-        double dz_dir = (gn2 > 1e-13 && (g2[0]*ux + g2[1]*uy + g2[2]*uz) > 0.0) ? (g2[2] / gn2) : uz;
+        if (d1 < att_cap[min_a]) return min_a;
 
-        /* Enforce monotonic ascent without stepping past critical-point summits or mirror zero-flux planes */
+        double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
+        if (gn1 < 1e-14) return min_a;
+        double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
+
+        double h_max = (d1 > 4.0)
+            ? ((0.18 * d1 < 3.0) ? (0.18 * d1) : 3.0)
+            : ((0.35 * d1 < 0.22) ? (0.35 * d1) : 0.22);
+        double step_tol = (d1 > 4.0) ? (lat_tol * 0.25 * d1) : lat_tol;
+        double sl = (h < h_max) ? h : h_max;
+
         int accepted = 0;
         for (int bt = 0; bt < 24; ++bt) {
-            double cand[3] = {cur[0] + sl * dx_dir, cur[1] + sl * dy_dir, cur[2] + sl * dz_dir};
-            int crossed_mirror = 0;
-            for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
-                const double *nm = wfn->mirror_normals[im];
-                double s0 = (pt_in[0] - wfn->mirror_cbar[0]) * nm[0]
-                          + (pt_in[1] - wfn->mirror_cbar[1]) * nm[1]
-                          + (pt_in[2] - wfn->mirror_cbar[2]) * nm[2];
-                if (fabs(s0) > 1e-13) {
-                    double sc = (cand[0] - wfn->mirror_cbar[0]) * nm[0]
-                              + (cand[1] - wfn->mirror_cbar[1]) * nm[1]
-                              + (cand[2] - wfn->mirror_cbar[2]) * nm[2];
-                    if (s0 * sc <= 0.0) {
-                        crossed_mirror = 1;
+            double p2[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
+            if (qtaim_crossed_any_mirror(wfn, pt_in, p2) && sl > 1e-6) {
+                sl *= 0.45; h = sl; continue;
+            }
+            double g2[3] = {0.0};
+            qtaim_eval_density_point_buf(wfn, p2, 1, ao_scratch, NULL, g2, NULL, NULL, NULL, NULL);
+            double gn2 = sqrt(g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]);
+            if ((gn2 < 1e-14 || (g2[0] * k1[0] + g2[1] * k1[1] + g2[2] * k1[2]) < 0.25 * gn2) && sl > 1e-4) {
+                sl *= 0.45; h = sl; continue;
+            }
+            double k2[3] = {
+                (gn2 > 1e-14) ? (g2[0] / gn2) : k1[0],
+                (gn2 > 1e-14) ? (g2[1] / gn2) : k1[1],
+                (gn2 > 1e-14) ? (g2[2] / gn2) : k1[2]
+            };
+
+            double p3[3] = {cur[0] + 0.75 * sl * k2[0], cur[1] + 0.75 * sl * k2[1], cur[2] + 0.75 * sl * k2[2]};
+            if (qtaim_crossed_any_mirror(wfn, pt_in, p3) && sl > 1e-6) {
+                sl *= 0.45; h = sl; continue;
+            }
+            double g3[3] = {0.0};
+            qtaim_eval_density_point_buf(wfn, p3, 1, ao_scratch, NULL, g3, NULL, NULL, NULL, NULL);
+            double gn3 = sqrt(g3[0] * g3[0] + g3[1] * g3[1] + g3[2] * g3[2]);
+            double k3[3] = {
+                (gn3 > 1e-14) ? (g3[0] / gn3) : k2[0],
+                (gn3 > 1e-14) ? (g3[1] / gn3) : k2[1],
+                (gn3 > 1e-14) ? (g3[2] / gn3) : k2[2]
+            };
+
+            double dx = (2.0 * k1[0] + 3.0 * k2[0] + 4.0 * k3[0]) / 9.0;
+            double dy = (2.0 * k1[1] + 3.0 * k2[1] + 4.0 * k3[1]) / 9.0;
+            double dz = (2.0 * k1[2] + 3.0 * k2[2] + 4.0 * k3[2]) / 9.0;
+            double cand[3] = {cur[0] + sl * dx, cur[1] + sl * dy, cur[2] + sl * dz};
+            if (qtaim_crossed_any_mirror(wfn, pt_in, cand)) {
+                sl *= 0.45; h = sl; continue;
+            }
+
+            double rho_cand = 0.0, g4[3] = {0.0};
+            qtaim_eval_density_point_buf(wfn, cand, 1, ao_scratch, &rho_cand, g4, NULL, NULL, NULL, NULL);
+            double gn4 = sqrt(g4[0] * g4[0] + g4[1] * g4[1] + g4[2] * g4[2]);
+            double k4[3] = {
+                (gn4 > 1e-14) ? (g4[0] / gn4) : k3[0],
+                (gn4 > 1e-14) ? (g4[1] / gn4) : k3[1],
+                (gn4 > 1e-14) ? (g4[2] / gn4) : k3[2]
+            };
+
+            double ex = sl * (-5.0 * k1[0] + 6.0 * k2[0] + 8.0 * k3[0] - 9.0 * k4[0]) / 72.0;
+            double ey = sl * (-5.0 * k1[1] + 6.0 * k2[1] + 8.0 * k3[1] - 9.0 * k4[1]) / 72.0;
+            double ez = sl * (-5.0 * k1[2] + 6.0 * k2[2] + 8.0 * k3[2] - 9.0 * k4[2]) / 72.0;
+            double err = sqrt(ex * ex + ey * ey + ez * ez);
+
+            double g_proj = g4[0] * dx + g4[1] * dy + g4[2] * dz;
+            int mono_ok = (rho_cand > rho_cur)
+                       || (rho_cur < 1e-13 && (k4[0] * k1[0] + k4[1] * k1[1] + k4[2] * k1[2]) > 0.5);
+            if (mono_ok && g_proj >= 0.0 && (err <= step_tol || sl <= 1e-4)) {
+                cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
+                rho_cur = rho_cand;
+                g1[0] = g4[0]; g1[1] = g4[1]; g1[2] = g4[2];
+                if (err < 1e-12) {
+                    h = (sl * 2.2 < h_max) ? (sl * 2.2) : h_max;
+                } else {
+                    double fac = 0.88 * cbrt(step_tol / err);
+                    if (fac < 0.8) fac = 0.8;
+                    if (fac > 2.2) fac = 2.2;
+                    h = (sl * fac < h_max) ? (sl * fac) : h_max;
+                }
+                accepted = 1;
+                break;
+            }
+            if (err > step_tol && sl > 1e-4) {
+                double fac = 0.85 * cbrt(step_tol / err);
+                if (fac < 0.25) fac = 0.25;
+                if (fac > 0.70) fac = 0.70;
+                sl *= fac;
+                h = sl;
+                continue;
+            }
+            if (sl <= 2e-4) {
+                double ce[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
+                if (!qtaim_crossed_any_mirror(wfn, pt_in, ce)) {
+                    double rce = 0.0, gce[3] = {0.0};
+                    qtaim_eval_density_point_buf(wfn, ce, 1, ao_scratch, &rce, gce, NULL, NULL, NULL, NULL);
+                    if (rce > rho_cur) {
+                        cur[0] = ce[0]; cur[1] = ce[1]; cur[2] = ce[2];
+                        rho_cur = rce;
+                        g1[0] = gce[0]; g1[1] = gce[1]; g1[2] = gce[2];
+                        h = 0.5 * sl;
+                        accepted = 1;
                         break;
                     }
                 }
             }
-            if (!crossed_mirror) {
-                double rho_cand = 0.0, g_cand[3] = {0.0};
-                qtaim_eval_density_point_buf(wfn, cand, 1, ao_scratch, &rho_cand, g_cand, NULL, NULL, NULL, NULL);
-                double g_proj = g_cand[0] * dx_dir + g_cand[1] * dy_dir + g_cand[2] * dz_dir;
-                if (rho_cand > rho_cur && g_proj >= 0.0) {
-                    cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
-                    rho_cur = rho_cand;
-                    g1[0] = g_cand[0]; g1[1] = g_cand[1]; g1[2] = g_cand[2];
-                    accepted = 1;
-                    break;
-                }
-            }
-            dx_dir = ux; dy_dir = uy; dz_dir = uz;
             sl *= 0.5;
+            h = sl;
         }
         if (!accepted) return min_a;
     }
+
     double min_d = 1e30;
     int32_t min_a = 0;
     for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        double dx = cur[0] - wfn->atom_xyz[3 * a + 0];
-        double dy = cur[1] - wfn->atom_xyz[3 * a + 1];
-        double dz = cur[2] - wfn->atom_xyz[3 * a + 2];
+        double dx = cur[0] - att_xyz[3 * a + 0];
+        double dy = cur[1] - att_xyz[3 * a + 1];
+        double dz = cur[2] - att_xyz[3 * a + 2];
         double d = dx * dx + dy * dy + dz * dz;
         if (d < min_d) { min_d = d; min_a = a; }
     }
     return min_a;
 }
 
-static double qtaim_ray_boundary(const qtaim_wfn *wfn, int32_t a_idx, const double dir[3], double *ao_scratch)
+static double qtaim_ray_boundary(
+    const qtaim_wfn *wfn,
+    const double *att_xyz,
+    const double *att_cap,
+    int32_t a_idx,
+    const double dir[3],
+    double *ao_scratch)
 {
     if (wfn->n_atoms <= 1) return -1.0;
-    static const double probes[12] = {0.25, 0.50, 0.90, 1.40, 2.10, 3.20, 4.80, 7.50, 14.0, 28.0, 60.0, 140.0};
+    static const double probes[13] = {0.12, 0.25, 0.50, 0.90, 1.40, 2.10, 3.20, 4.80, 7.50, 14.0, 28.0, 60.0, 140.0};
     const double *ctr = &wfn->atom_xyz[3 * a_idx];
-    double lo = 0.08, hi = -1.0;
-    for (int k = 0; k < 12; ++k) {
+    double lo = (0.5 * att_cap[a_idx] < 0.04) ? (0.5 * att_cap[a_idx]) : 0.04;
+    double hi = -1.0;
+    const double fine_tol = 3.5e-4;
+    for (int k = 0; k < 13; ++k) {
         double r = probes[k];
+        if (r <= lo) continue;
         double pt[3] = {ctr[0] + r * dir[0], ctr[1] + r * dir[1], ctr[2] + r * dir[2]};
-        if (qtaim_basin_owner(wfn, pt, ao_scratch) == a_idx) lo = r;
+        if (qtaim_basin_owner(wfn, att_xyz, att_cap, pt, 2.0 * fine_tol, ao_scratch) == a_idx) lo = r;
         else { hi = r; break; }
     }
     if (hi < 0.0) return -1.0;
     for (int it = 0; it < 18; ++it) {
         double mid = 0.5 * (lo + hi);
         double pt[3] = {ctr[0] + mid * dir[0], ctr[1] + mid * dir[1], ctr[2] + mid * dir[2]};
-        if (qtaim_basin_owner(wfn, pt, ao_scratch) == a_idx) lo = mid;
+        double cur_tol = (hi - lo > 0.05) ? (2.5 * fine_tol) : fine_tol;
+        if (qtaim_basin_owner(wfn, att_xyz, att_cap, pt, cur_tol, ao_scratch) == a_idx) lo = mid;
         else hi = mid;
     }
     return 0.5 * (lo + hi);
@@ -1943,6 +2168,8 @@ typedef struct qtaim_basin_job {
     int32_t          n_phi;
     int32_t          n_rad;
     int32_t          compute_iqa;
+    const double    *att_xyz;
+    const double    *att_cap;
     const double    *x_th;
     const double    *w_th;
     const double    *u_rad;
@@ -1973,7 +2200,7 @@ static void qtaim_basin_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, 
         double phi = QTAIM_TWO_PI * ((double)ip + 0.5) / (double)jb->n_phi;
         double dir[3] = {sin_th * cos(phi), sin_th * sin(phi), cos_th};
         double w_ang = jb->w_th[it] * w_phi;
-        double r_bound = qtaim_ray_boundary(wfn, jb->a_idx, dir, ao_scratch);
+        double r_bound = qtaim_ray_boundary(wfn, jb->att_xyz, jb->att_cap, jb->a_idx, dir, ao_scratch);
 
         qtaim_ray_accum acc;
         memset(&acc, 0, sizeof(acc));
@@ -2025,20 +2252,25 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     int32_t compute_iqa,
     qtaim_atom_result *ar_out)
 {
-    double *x_th   = (double *)malloc((size_t)n_theta * sizeof(double));
-    double *w_th   = (double *)malloc((size_t)n_theta * sizeof(double));
-    double *x_rad  = (double *)malloc((size_t)n_rad * sizeof(double));
-    double *w_rad  = (double *)malloc((size_t)n_rad * sizeof(double));
-    double *u_rad  = (double *)malloc((size_t)n_rad * sizeof(double));
-    double *uw_rad = (double *)malloc((size_t)n_rad * sizeof(double));
+    double *x_th    = (double *)malloc((size_t)n_theta * sizeof(double));
+    double *w_th    = (double *)malloc((size_t)n_theta * sizeof(double));
+    double *x_rad   = (double *)malloc((size_t)n_rad * sizeof(double));
+    double *w_rad   = (double *)malloc((size_t)n_rad * sizeof(double));
+    double *u_rad   = (double *)malloc((size_t)n_rad * sizeof(double));
+    double *uw_rad  = (double *)malloc((size_t)n_rad * sizeof(double));
+    size_t  nat_sz  = (wfn->n_atoms > 0) ? (size_t)wfn->n_atoms : 1u;
+    double *att_xyz = (double *)malloc(3u * nat_sz * sizeof(double));
+    double *att_cap = (double *)malloc(nat_sz * sizeof(double));
     qtaim_int n_rays = (qtaim_int)n_theta * (qtaim_int)n_phi;
     qtaim_ray_accum *ray_buf = (qtaim_ray_accum *)calloc((size_t)n_rays, sizeof(qtaim_ray_accum));
 
-    if (!x_th || !w_th || !x_rad || !w_rad || !u_rad || !uw_rad || !ray_buf) {
-        free(x_th); free(w_th); free(x_rad); free(w_rad); free(u_rad); free(uw_rad); free(ray_buf);
+    if (!x_th || !w_th || !x_rad || !w_rad || !u_rad || !uw_rad || !att_xyz || !att_cap || !ray_buf) {
+        free(x_th); free(w_th); free(x_rad); free(w_rad); free(u_rad); free(uw_rad);
+        free(att_xyz); free(att_cap); free(ray_buf);
         return QTAIM_ERR_NOMEM;
     }
 
+    qtaim_find_basin_attractors(wfn, att_xyz, att_cap);
     qtaim_gauss_legendre(n_theta, x_th, w_th);
     qtaim_gauss_legendre(n_rad, x_rad, w_rad);
     for (int32_t ir = 0; ir < n_rad; ++ir) {
@@ -2054,6 +2286,8 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     jb.n_phi = n_phi;
     jb.n_rad = n_rad;
     jb.compute_iqa = compute_iqa;
+    jb.att_xyz = att_xyz;
+    jb.att_cap = att_cap;
     jb.x_th = x_th;
     jb.w_th = w_th;
     jb.u_rad = u_rad;
@@ -2108,7 +2342,8 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     ar_out->dV_surf = 0.0;
     ar_out->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : tot.N;
 
-    free(x_th); free(w_th); free(x_rad); free(w_rad); free(u_rad); free(uw_rad); free(ray_buf);
+    free(x_th); free(w_th); free(x_rad); free(w_rad); free(u_rad); free(uw_rad);
+    free(att_xyz); free(att_cap); free(ray_buf);
     return QTAIM_OK;
 }
 

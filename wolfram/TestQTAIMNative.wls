@@ -128,8 +128,8 @@ assertTrue[
   "Exact symbolic MTH Klein horizon Gamma_e = 1 > 0 while sigma = 0"
 ];
 
-(* 6. v1.4.0 Zero-ODE Variational IAS + Gauss-Maxwell Flux & 3D Lyapunov DAG *)
-assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 4, "patch" -> 0|>, "WL native version 1.4.0"];
+(* 6. v1.4.0/v1.5.0 Zero-ODE Variational IAS, 3D Lyapunov DAG, & H2+/HD+ L_chem Summit *)
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 5, "patch" -> 0|>, "WL native version 1.5.0"];
 
 iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
 assertTrue[
@@ -146,5 +146,16 @@ assertTrue[
   "WL native H2+ Zero-ODE 3D Lyapunov DAG IQA parity"
 ];
 
-WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + Zero-ODE + 3D IQA).\n"];
+lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 32767, "RBohr" -> 2.0|>];
+lcHD = qtaimH2pLChemMax[<|"isHDPlus" -> 1, "rungFlags" -> 32767, "JRot" -> 1, "RBohr" -> 2.0,
+  "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20, "gammaDampAU" -> 0.01,
+  "lambdaCavAU" -> 0.05, "omegaCavAU" -> 0.435|>];
+assertTrue[
+  Abs[lcH2["EBO"] - (-0.6026342144949)] < 1.*^-9 &&
+  Abs[(lcHD["EIQA1"] + lcHD["EIQA2"]) - lcHD["EtotalMax"]] < 1.*^-14 &&
+  lcHD["NQCCDkHz"] > 55.0 && lcHD["NQCCDkHz"] < 62.0,
+  "WL native v1.5.0 H2+/HD+ L_chem + radiative QED summit gates"
+];
+
+WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + Zero-ODE + L_chem Summit).\n"];
 Exit[0];

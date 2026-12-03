@@ -40,7 +40,7 @@ extern "C" {
 
 /* Semantic version (mirrors CONVENTIONS.md qtaim.conventions.v1) */
 #define QTAIM_VERSION_MAJOR 1
-#define QTAIM_VERSION_MINOR 4
+#define QTAIM_VERSION_MINOR 5
 #define QTAIM_VERSION_PATCH 0
 
 /* Automatic symmetry-preserving Gamma-centered k-point selector sentinel */
@@ -759,6 +759,88 @@ QTAIM_API int32_t qtaim_wfn_xc_info(const qtaim_wfn *wfn, int32_t *xc_tier_out, 
 QTAIM_API qtaim_wfn *qtaim_wfn_from_sector_plugin(qtaim_ctx *ctx, const qtaim_sector_plugin *plugin, int32_t *status_out);
 QTAIM_API qtaim_plugin_dso *qtaim_plugin_load_dso(const char *dso_path, const char *init_symbol, qtaim_sector_plugin *plugin_out, int32_t *status_out);
 QTAIM_API void    qtaim_plugin_unload_dso(qtaim_plugin_dso *dso, qtaim_sector_plugin *plugin_inout);
+
+/* -------------------------------------------------------------------------
+ * 10. Full 15-Rung L_chem + Radiative QED Summit Solver for H2+ & HD+ (v1.5.0)
+ * ------------------------------------------------------------------------- */
+enum qtaim_lchem_rung_flags {
+    QTAIM_LCHEM_BO_ONLY     = 0u,
+    QTAIM_LCHEM_E_PAR       = (1u << 0),
+    QTAIM_LCHEM_E_PERP      = (1u << 1),
+    QTAIM_LCHEM_B_STATIC    = (1u << 2),
+    QTAIM_LCHEM_E_OMEGA     = (1u << 3),
+    QTAIM_LCHEM_MASS_DBOC   = (1u << 4),
+    QTAIM_LCHEM_NUCLEI_3B   = (1u << 5),
+    QTAIM_LCHEM_FINITE_SIZE = (1u << 6),
+    QTAIM_LCHEM_DIRAC       = (1u << 7),
+    QTAIM_LCHEM_DIRAC_B     = (1u << 8),
+    QTAIM_LCHEM_MOMENTS     = (1u << 9),
+    QTAIM_LCHEM_ROT_MAG     = (1u << 10),
+    QTAIM_LCHEM_DIRAC_NUC   = (1u << 11),
+    QTAIM_LCHEM_MIXED_OPT   = (1u << 12),
+    QTAIM_LCHEM_CAVITY      = (1u << 13),
+    QTAIM_LCHEM_QED_LAMB    = (1u << 14),
+    QTAIM_LCHEM_ALL_MAX     = 0x7FFFu
+};
+
+typedef struct qtaim_h2p_lchem_params {
+    int32_t  is_hd_plus;     /* 0 = H2+, 1 = HD+ */
+    uint32_t rung_flags;     /* bitmask of enum qtaim_lchem_rung_flags */
+    int32_t  J_rot;          /* rotational angular momentum J >= 0 */
+    double   R_bohr;         /* internuclear distance R > 0 */
+    double   F_z_au;         /* static axial electric field */
+    double   F_x_au;         /* static transverse electric field */
+    double   B_z_au;         /* static axial magnetic induction */
+    double   omega_au;       /* optical driving frequency */
+    double   gamma_damp_au;  /* resonant Lorentzian damping */
+    double   lambda_cav_au;  /* Pauli-Fierz cavity coupling strength */
+    double   omega_cav_au;   /* quantized cavity mode frequency */
+    double   c_au;           /* speed of light (<= 0 uses QTAIM_C_AU) */
+} qtaim_h2p_lchem_params;
+
+typedef struct qtaim_h2p_lchem_result {
+    double E_BO;
+    double alpha_par;
+    double alpha_perp;
+    double E_DBOC;
+    double E_nonBO_shift;
+    double N_atom1;
+    double N_atom2;
+    double z_bcp;
+    double rho_bcp;
+    double lap_bcp;
+    double E_fns;
+    double E_Dirac_shift;
+    double E_recoil_rel;
+    double E_QED_tot;
+    double E_cavity_PF;
+    double E_total_max;
+    double E_IQA_atom1;
+    double E_IQA_atom2;
+    double re_alpha_w;
+    double im_alpha_w;
+    double beta_zzz;
+    double alpha_prime_xy;
+    double delta_g_par_ppm;
+    double delta_g_perp_ppm;
+    double bF_1_MHz;
+    double bF_2_MHz;
+    double NQCC_D_kHz;
+    double g_rot;
+    double n_photon;
+    double g_super_norm;
+} qtaim_h2p_lchem_result;
+
+QTAIM_API int32_t qtaim_h2p_lchem_max(
+    const qtaim_h2p_lchem_params *params,
+    qtaim_h2p_lchem_result *out_res);
+
+QTAIM_API int32_t qtaim_h2p_lchem_max_flat(
+    int32_t is_hd_plus,
+    uint32_t rung_flags,
+    int32_t J_rot,
+    const double *dials9,
+    double *out_buf30);
 
 #ifdef __cplusplus
 }

@@ -638,6 +638,61 @@ int main(void)
         qtaim_wfn_destroy(w_hehp);
     }
 
+    /* 10. v1.5.0 Full 15-Rung L_chem + Radiative QED Summit Solver (H2+ & HD+) */
+    {
+        qtaim_h2p_lchem_params ph2 = {0}, phd = {0};
+        qtaim_h2p_lchem_result rh2, rhd;
+        ph2.is_hd_plus = 0;
+        ph2.rung_flags = QTAIM_LCHEM_ALL_MAX;
+        ph2.J_rot      = 0;
+        ph2.R_bohr     = 2.0;
+
+        phd.is_hd_plus    = 1;
+        phd.rung_flags    = QTAIM_LCHEM_ALL_MAX;
+        phd.J_rot         = 1;
+        phd.R_bohr        = 2.0;
+        phd.F_z_au        = 0.01;
+        phd.F_x_au        = 0.01;
+        phd.B_z_au        = 0.01;
+        phd.omega_au      = 0.20;
+        phd.gamma_damp_au = 0.01;
+        phd.lambda_cav_au = 0.05;
+        phd.omega_cav_au  = 0.435;
+
+        if (qtaim_h2p_lchem_max(&ph2, &rh2) != QTAIM_OK ||
+            qtaim_h2p_lchem_max(&phd, &rhd) != QTAIM_OK) {
+            fprintf(stderr, "FAIL: qtaim_h2p_lchem_max returned error\n");
+            return 1;
+        }
+        if (fabs(rh2.E_BO - (-0.6026342144949)) > 1e-9 ||
+            fabs(rh2.alpha_par - 5.0776490) > 1e-5 ||
+            fabs(rh2.alpha_perp - 1.7576486) > 1e-5 ||
+            fabs(rh2.E_Dirac_shift - (-7.3678e-6)) > 5e-9 ||
+            fabs(rh2.beta_zzz) > 1e-15 ||
+            fabs(rh2.NQCC_D_kHz) > 1e-15) {
+            fprintf(stderr, "FAIL: H2+ L_chem summit accuracy gate E_BO=%.12f a_par=%.7f E_Dirac=%.8e\n",
+                    rh2.E_BO, rh2.alpha_par, rh2.E_Dirac_shift);
+            return 1;
+        }
+        if (fabs((rhd.N_atom1 + rhd.N_atom2) - 1.0) > 1e-14 ||
+            fabs((rhd.E_IQA_atom1 + rhd.E_IQA_atom2) - rhd.E_total_max) > 1e-14 ||
+            !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) ||
+            !(fabs(rhd.beta_zzz) > 1e-4) ||
+            !(rhd.n_photon > 1e-4)) {
+            fprintf(stderr, "FAIL: HD+ All-Switches-On summit gate N=%.12f NQCC=%.3f beta=%.3e nph=%.3e\n",
+                    rhd.N_atom1 + rhd.N_atom2, rhd.NQCC_D_kHz, rhd.beta_zzz, rhd.n_photon);
+            return 1;
+        }
+        double dials9[9] = {2.0, 0.01, 0.01, 0.01, 0.20, 0.01, 0.05, 0.435, 0.0};
+        double buf30[30] = {0.0};
+        if (qtaim_h2p_lchem_max_flat(1, QTAIM_LCHEM_ALL_MAX, 1, dials9, buf30) != QTAIM_OK ||
+            fabs(buf30[15] - rhd.E_total_max) > 1e-15 ||
+            fabs(buf30[26] - rhd.NQCC_D_kHz) > 1e-13) {
+            fprintf(stderr, "FAIL: qtaim_h2p_lchem_max_flat mismatch\n");
+            return 1;
+        }
+    }
+
     qtaim_wfn_destroy(wfn_h);
     qtaim_ctx_destroy(ctx);
     printf("PASS: all Stack 1 C17 algorithms, WFX-3.0, McMurchie-Davidson, Zero-ODE, & periodic solids succeeded (linalg_tier=%d).\n",

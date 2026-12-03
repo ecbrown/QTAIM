@@ -201,6 +201,10 @@ $$
      2. *Tier II (Well-Posed Special-Purpose Auxiliary Horizons):* Off-diagonal transition chromophores $\mathbf{j}_{IJ}\cdot\mathbf{n} = 0$ ($q_{IJ}^{\mathrm{tr}} = 0$, exact regional length $\equiv$ velocity gauge), Sturm–Liouville metric flux $(M\cdot\nabla\rho)\cdot\mathbf{n} = 0$, 2-RDM cumulant hole force $\mathbf{F}_{\mathrm{xc}}\cdot\mathbf{n} = 0$, covariant Belinfante mass–energy $\nabla(u_\mu u_\nu T^{\mu\nu})\cdot\mathbf{n} = 0$ across $\rho_e = 0$ photon cavities, and positive-semidefinite $\mathfrak{osp}(2M_F\mid 2M_B)$ Witt subspaces $\nabla\operatorname{Tr}(O\rho_1)\cdot\mathbf{n} = 0$ ($G_O(\Omega_A) = K_O(\Omega_A)$).
      3. *Tier III (Structurally Disqualified Universal Atom Candidates):* Full $3\times 3$ stress $\sigma\cdot\mathbf{n} = \mathbf{0}$ (blocked by Rank–Nullity $\det\sigma \neq 0$ and Frobenius non-integrability $\mathbf{n}\cdot(\nabla\times\mathbf{n}) \neq 0$), Ehrenfest force $\mathbf{F}_{\mathrm{Ehr}}\cdot\mathbf{n} = 0$ and electrostatic $\mathbf{E}_{\mathrm{tot}}\cdot\mathbf{n} = 0$ ($G \neq K$ and forced $Q = 0$ Gauss cells), heuristic `ELF`/`LOL`/$\nabla^2\rho = 0$ ($\mathrm{ELF} \equiv 1$ on $1e^-$ $\mathrm{H}_2^+$/$\mathrm{HD}^+$ and $G \neq K$), stationary $\mathbf{j}\cdot\mathbf{n} = 0$ ($\nabla\cdot\mathbf{j} = 0$ Cioslowski–Karwowski underdetermination), and Lorentz scalar $\bar{\psi}\psi$ (Klein-horizon sign flip at $\beta = \pm\pi/2$).
 
+7. **Adaptive RK23 Curved-IAS Stepper & Full 15-Rung `ℒ_chem` + QED Summit Solver (`v1.5.0`):**
+   - Star-domain ray-bisection (`qtaim_integrate_basins` / `qtaimIntegrateBasins`) seeds mirror-symmetrized $(3,-3)$ attractors (`qtaim_find_basin_attractors`) and traces ascent characteristics via an embedded 3rd-order Bogacki–Shampine RK23 (`FSAL`) controller with $\mathrm{Pin}(4,4)$ mirror-plane stage guards and scale-proportional vacuum tail acceleration.
+   - `qtaim_h2p_lchem_max` (`qtaimH2pLChemMax` / `qtaimCH2pLChemMax`) solves cusp-exact orthogonal Laguerre–Legendre prolate-spheroidal ETOs ($\sigma_g, \sigma_u, \pi_u, \pi_g$) coupled to all 15 rungs of $\mathcal{L}_{\mathrm{chem}}$ plus $\mathcal{O}(\alpha^3, \alpha^4)$ Bethe-logarithm and Uehling radiative QED for $\mathrm{H}_2^+$ and $\mathrm{HD}^+$ in $\{ \text{dyadic}, G \}$, recovering clamped $\mathcal{L}_{\mathrm{BO}}$ identically when `rung_flags = 0` (`Principle 7`).
+
 ---
 
 ## 7. Machine-Readable Specification Block
@@ -213,7 +217,7 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
   "schema": "qtaim.conventions.v1",
   "version": {
     "major": 1,
-    "minor": 4,
+    "minor": 5,
     "patch": 0
   },
   "wfx_standard_version": "QTAIM-WFX-3.0",

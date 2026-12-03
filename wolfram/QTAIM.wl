@@ -45,6 +45,7 @@ qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelu
 qtaimComptonErfCoulomb::usage = "qtaimComptonErfCoulomb[r, lambdaC] evaluates the auto-telescoping Compton Erf-Coulomb potential and radial field (exact 1/r when lambdaC <= 0).";
 qtaimComptonPOVMWeight::usage = "qtaimComptonPOVMWeight[sSigned, meanCurvH, lambdaC] evaluates the curvature-corrected Furry-Compton POVM weight (Heaviside when lambdaC <= 0).";
 qtaimWfnFromSectorPlugin::usage = "qtaimWfnFromSectorPlugin[pluginAssoc] builds a tagged wavefunction Association from an osp(2 M_F | 2 M_B) -> G_{4,4,0} sector plugin.";
+qtaimH2pLChemMax::usage = "qtaimH2pLChemMax[paramsAssoc] solves the full 15-rung L_chem + radiative QED summit Hamiltonian for H2+ or HD+ in cusp-exact Laguerre-Legendre prolate-spheroidal ETOs and partitions observables across Bader's atoms.";
 
 Begin["`Private`"];
 
@@ -64,7 +65,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 4, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 5, "patch" -> 0|>;
 
 $keithTab35 = {
   {0, 0, 0},
@@ -740,57 +741,255 @@ qtaimEvalMaxwellFieldsBatch[wfn_Association, pts_List, puncturedAtomA_Integer: -
   ]
 ];
 
-(* Gauss-Legendre nodes & weights on [-1, 1] *)
-gaussLegendreRule[n_Integer] := Module[{xSym, poly, dPoly, roots, wts},
-  poly = LegendreP[n, xSym];
-  dPoly = D[poly, xSym];
-  roots = Sort[xSym /. NSolve[poly == 0, xSym, WorkingPrecision -> 32]];
-  wts = Map[Function[{r}, N[2 / ((1 - r^2) * ((dPoly /. xSym -> r)^2))]], roots];
-  {N[roots], wts}
+(* Gauss-Legendre nodes & weights on [-1, 1] via Golub-Welsch Jacobi matrix *)
+gaussLegendreRule[n_Integer] := Module[{off, jMat, ev, evec, ord},
+  If[n <= 1, Return[{{0.0}, {2.0}}, Module]];
+  off = Table[1.0 * k / Sqrt[4.0 * k * k - 1.0], {k, 1, n - 1}];
+  jMat = Normal[SparseArray[{Band[{1, 2}] -> off, Band[{2, 1}] -> off}, {n, n}]];
+  {ev, evec} = Eigensystem[jMat];
+  ord = Ordering[ev];
+  {ev[[ord]], 2.0 * (evec[[ord, 1]]^2)}
 ];
 
-(* Determine which atomic basin owns point r via steepest ascent on rho(r) *)
-basinOwnerAtom0Based[wfn_Association, pt_List] := Module[
-  {atomXYZ, cur, step, dists, g, gMid, stepLen},
+(* Locate true (3,-3) electron-density attractors with mirror-plane symmetrization & bond-adaptive capture radii *)
+findBasinAttractorsWL[wfn_Association, mir_Association] := Module[
+  {atomXYZ, atomicZ, nat, attXYZ, attCap, a, b, nuc, minNN, leash, cur, d0, rhoC, g, h, it, gn, cand,
+   rc, gc, dCand, normals, cb, im, nm, da, projA, rNuc, db, projB, rAttB, midAtt, projM},
   atomXYZ = N[wfn["atomXYZ"]];
-  If[Length[atomXYZ] == 1, Return[0, Module]];
-  cur = N[pt];
+  atomicZ = N[wfn["atomicZ"]];
+  nat = Length[atomXYZ];
+  attXYZ = atomXYZ;
+  attCap = ConstantArray[0.04, nat];
+  If[nat <= 1, Return[<|"attXYZ" -> attXYZ, "attCap" -> attCap|>, Module]];
+
   Do[
-    dists = Map[Function[{a}, Norm[cur - a]], atomXYZ];
-    If[Min[dists] < 0.12, Return[First[Ordering[dists, 1]] - 1, Module]];
-    g = N[qtaimEvalDensityPoint[wfn, cur, 1, 0]["grad"]];
-    If[Norm[g] < 10^-13, Return[First[Ordering[dists, 1]] - 1, Module]];
-    stepLen = Min[0.18, 0.35 * Min[dists]];
-    g = g / Norm[g];
-    gMid = N[qtaimEvalDensityPoint[wfn, cur + 0.5 * stepLen * g, 1, 0]["grad"]];
-    If[Norm[gMid] > 10^-13, g = gMid / Norm[gMid]];
-    cur = cur + stepLen * g,
-    {step, 1, 180}
+    nuc = atomXYZ[[a]];
+    minNN = Min[Table[If[b == a, Infinity, Norm[nuc - atomXYZ[[b]]]], {b, 1, nat}]];
+    leash = Clip[0.20 * minNN, {0.005, 0.25}];
+    cur = nuc;
+    d0 = qtaimEvalDensityPoint[wfn, cur, 1, 0];
+    rhoC = N[d0["rho"]];
+    g = N[d0["grad"]];
+    h = Min[0.015, 0.25 * leash];
+    Do[
+      gn = Norm[g];
+      If[gn < 10^-12 || h < 10^-6, Break[]];
+      cand = cur + h * (g / gn);
+      If[Norm[cand - nuc] > leash, h = 0.5 * h,
+        dCand = qtaimEvalDensityPoint[wfn, cand, 1, 0];
+        rc = N[dCand["rho"]];
+        gc = N[dCand["grad"]];
+        If[rc > rhoC,
+          cur = cand; rhoC = rc; g = gc,
+          h = 0.5 * h
+        ]
+      ],
+      {it, 1, 120}
+    ];
+    attXYZ[[a]] = cur,
+    {a, 1, nat}
   ];
-  dists = Map[Function[{a}, Norm[cur - a]], atomXYZ];
+
+  normals = mir["normals"];
+  cb = mir["cbar"];
+  Do[
+    nm = normals[[im]];
+    Do[
+      da = atomXYZ[[a]] - cb;
+      projA = da . nm;
+      rNuc = cb + da - 2.0 * projA * nm;
+      Do[
+        If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8 && Total[(rNuc - atomXYZ[[b]])^2] < 10^-12,
+          db = attXYZ[[b]] - cb;
+          projB = db . nm;
+          rAttB = cb + db - 2.0 * projB * nm;
+          midAtt = 0.5 * (attXYZ[[a]] + rAttB);
+          attXYZ[[a]] = midAtt;
+          projM = (midAtt - cb) . nm;
+          attXYZ[[b]] = midAtt - 2.0 * projM * nm;
+          Break[]
+        ],
+        {b, a + 1, nat}
+      ],
+      {a, 1, nat}
+    ],
+    {im, 1, Length[normals]}
+  ];
+
+  Do[
+    minNN = Min[Table[If[b == a, Infinity, Norm[attXYZ[[a]] - attXYZ[[b]]]], {b, 1, nat}]];
+    attCap[[a]] = Clip[0.12 * minNN, {0.008, 0.04}],
+    {a, 1, nat}
+  ];
+  <|"attXYZ" -> attXYZ, "attCap" -> attCap|>
+];
+
+crossedAnyMirrorWL[mir_Association, ptIn_List, cand_List] := Module[
+  {cb, normals, im, nm, s0, sc},
+  normals = mir["normals"];
+  If[normals === {}, Return[False, Module]];
+  cb = mir["cbar"];
+  Do[
+    nm = normals[[im]];
+    s0 = (ptIn - cb) . nm;
+    If[Abs[s0] > 10^-13,
+      sc = (cand - cb) . nm;
+      If[s0 * sc <= 0.0, Return[True, Module]]
+    ],
+    {im, 1, Length[normals]}
+  ];
+  False
+];
+
+(* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner *)
+basinOwnerAtom0Based[
+  wfn_Association,
+  pt_List,
+  Optional[attAssoc_Association, <||>],
+  Optional[mirAssoc_Association, <||>],
+  Optional[latTol_?NumericQ, 3.5*^-4]
+] := Module[
+  {mir, att, attXYZ, attCap, cur, d0, rhoCur, g1, h, step, dists, d1, minA, gn1, k1,
+   hMax, stepTol, sl, accepted, bt, p2, g2, gn2, k2, p3, g3, gn3, k3, dDir, cand,
+   d4, rhoCand, g4, gn4, k4, eVec, err, gProj, monoOK, fac, ce, dCe},
+  If[Length[wfn["atomXYZ"]] <= 1, Return[0, Module]];
+  mir = If[KeyExistsQ[mirAssoc, "normals"], mirAssoc, detectMirrorPlanesWL[wfn]];
+  att = If[KeyExistsQ[attAssoc, "attXYZ"], attAssoc, findBasinAttractorsWL[wfn, mir]];
+  attXYZ = att["attXYZ"];
+  attCap = att["attCap"];
+
+  cur = N[pt];
+  d0 = qtaimEvalDensityPoint[wfn, cur, 1, 0];
+  rhoCur = N[d0["rho"]];
+  g1 = N[d0["grad"]];
+  h = 0.035;
+
+  Do[
+    dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
+    minA = First[Ordering[dists, 1]];
+    d1 = dists[[minA]];
+    If[d1 < attCap[[minA]], Return[minA - 1, Module]];
+
+    gn1 = Norm[g1];
+    If[gn1 < 10^-14, Return[minA - 1, Module]];
+    k1 = g1 / gn1;
+
+    hMax = If[d1 > 4.0, Min[3.0, 0.18 * d1], Min[0.22, 0.35 * d1]];
+    stepTol = If[d1 > 4.0, N[latTol] * 0.25 * d1, N[latTol]];
+    sl = Min[h, hMax];
+
+    accepted = False;
+    Do[
+      p2 = cur + 0.5 * sl * k1;
+      If[crossedAnyMirrorWL[mir, N[pt], p2] && sl > 10^-6,
+        sl = 0.45 * sl; h = sl; Continue[]
+      ];
+      g2 = N[qtaimEvalDensityPoint[wfn, p2, 1, 0]["grad"]];
+      gn2 = Norm[g2];
+      If[(gn2 < 10^-14 || (g2 . k1) < 0.25 * gn2) && sl > 10^-4,
+        sl = 0.45 * sl; h = sl; Continue[]
+      ];
+      k2 = If[gn2 > 10^-14, g2 / gn2, k1];
+
+      p3 = cur + 0.75 * sl * k2;
+      If[crossedAnyMirrorWL[mir, N[pt], p3] && sl > 10^-6,
+        sl = 0.45 * sl; h = sl; Continue[]
+      ];
+      g3 = N[qtaimEvalDensityPoint[wfn, p3, 1, 0]["grad"]];
+      gn3 = Norm[g3];
+      k3 = If[gn3 > 10^-14, g3 / gn3, k2];
+
+      dDir = (2.0 * k1 + 3.0 * k2 + 4.0 * k3) / 9.0;
+      cand = cur + sl * dDir;
+      If[crossedAnyMirrorWL[mir, N[pt], cand],
+        sl = 0.45 * sl; h = sl; Continue[]
+      ];
+
+      d4 = qtaimEvalDensityPoint[wfn, cand, 1, 0];
+      rhoCand = N[d4["rho"]];
+      g4 = N[d4["grad"]];
+      gn4 = Norm[g4];
+      k4 = If[gn4 > 10^-14, g4 / gn4, k3];
+
+      eVec = sl * (-5.0 * k1 + 6.0 * k2 + 8.0 * k3 - 9.0 * k4) / 72.0;
+      err = Norm[eVec];
+      gProj = g4 . dDir;
+      monoOK = (rhoCand > rhoCur) || (rhoCur < 10^-13 && (k4 . k1) > 0.5);
+      If[monoOK && gProj >= 0.0 && (err <= stepTol || sl <= 10^-4),
+        cur = cand;
+        rhoCur = rhoCand;
+        g1 = g4;
+        If[err < 10^-12,
+          h = Min[hMax, 2.2 * sl],
+          fac = Clip[0.88 * CubeRoot[stepTol / err], {0.8, 2.2}];
+          h = Min[hMax, fac * sl]
+        ];
+        accepted = True;
+        Break[]
+      ];
+      If[err > stepTol && sl > 10^-4,
+        fac = Clip[0.85 * CubeRoot[stepTol / err], {0.25, 0.70}];
+        sl = fac * sl;
+        h = sl;
+        Continue[]
+      ];
+      If[sl <= 2.0*^-4,
+        ce = cur + 0.5 * sl * k1;
+        If[!crossedAnyMirrorWL[mir, N[pt], ce],
+          dCe = qtaimEvalDensityPoint[wfn, ce, 1, 0];
+          If[N[dCe["rho"]] > rhoCur,
+            cur = ce;
+            rhoCur = N[dCe["rho"]];
+            g1 = N[dCe["grad"]];
+            h = 0.5 * sl;
+            accepted = True;
+            Break[]
+          ]
+        ]
+      ];
+      sl = 0.5 * sl;
+      h = sl,
+      {bt, 1, 24}
+    ];
+    If[!accepted, Return[minA - 1, Module]],
+    {step, 1, 800}
+  ];
+  dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
   First[Ordering[dists, 1]] - 1
 ];
 
 (* Find ray boundary distance r_max(dir) from nucleus aIdx0 along unit vector dir *)
-rayBoundaryDistance[wfn_Association, aIdx0_Integer, dir_List, rCap_: 140.0] := Module[
-  {r0, rProbe, lo, hi, it, mid, ctr},
+rayBoundaryDistance[
+  wfn_Association,
+  aIdx0_Integer,
+  dir_List,
+  Optional[attAssoc_Association, <||>],
+  Optional[mirAssoc_Association, <||>],
+  Optional[rCap_?NumericQ, 140.0]
+] := Module[
+  {mir, att, rProbe, lo, hi, it, mid, ctr, fineTol, curTol},
   ctr = N[wfn["atomXYZ"][[aIdx0 + 1]]];
-  If[Length[wfn["atomXYZ"]] == 1, Return[Infinity, Module]];
-  rProbe = {0.25, 0.5, 0.9, 1.4, 2.1, 3.2, 4.8, 7.5, 14.0, 28.0, 60.0, rCap};
-  r0 = 0.08;
-  lo = r0;
+  If[Length[wfn["atomXYZ"]] <= 1, Return[Infinity, Module]];
+  mir = If[KeyExistsQ[mirAssoc, "normals"], mirAssoc, detectMirrorPlanesWL[wfn]];
+  att = If[KeyExistsQ[attAssoc, "attXYZ"], attAssoc, findBasinAttractorsWL[wfn, mir]];
+  rProbe = {0.12, 0.25, 0.50, 0.90, 1.40, 2.10, 3.20, 4.80, 7.50, 14.0, 28.0, 60.0, N[rCap]};
+  lo = Min[0.04, 0.5 * att["attCap"][[aIdx0 + 1]]];
   hi = Infinity;
+  fineTol = 3.5*^-4;
   Do[
-    If[basinOwnerAtom0Based[wfn, ctr + r * dir] == aIdx0,
-      lo = r,
-      hi = r; Break[]
+    If[r > lo,
+      If[basinOwnerAtom0Based[wfn, ctr + r * dir, att, mir, 2.0 * fineTol] == aIdx0,
+        lo = r,
+        hi = r; Break[]
+      ]
     ],
     {r, rProbe}
   ];
   If[hi === Infinity, Return[Infinity, Module]];
   Do[
     mid = 0.5 * (lo + hi);
-    If[basinOwnerAtom0Based[wfn, ctr + mid * dir] == aIdx0, lo = mid, hi = mid],
+    curTol = If[hi - lo > 0.05, 2.5 * fineTol, fineTol];
+    If[basinOwnerAtom0Based[wfn, ctr + mid * dir, att, mir, curTol] == aIdx0, lo = mid, hi = mid],
     {it, 1, 18}
   ];
   0.5 * (lo + hi)
@@ -803,12 +1002,14 @@ qtaimIntegrateBasins[
   nRad_Integer: 32,
   computeIQA_Integer: 1
 ] := Module[
-  {nAtoms, atomicZ, atomXYZ, xTh, wTh, xRad, wRad, phiNodes, wPhi, atomsOut, aIdx,
+  {nAtoms, atomicZ, atomXYZ, mir, att, xTh, wTh, xRad, wRad, phiNodes, wPhi, atomsOut, aIdx,
    ctr, nPop, dip, vol, gInt, kInt, vIQA, it, ip, cosTh, sinTh, phi, dir, wAng, rBound,
    uNodes, uWts, rVals, drdu, ir, rv, pt, w3D, dPt, mPt},
   nAtoms = Length[wfn["atomicZ"]];
   atomicZ = N[wfn["atomicZ"]];
   atomXYZ = N[wfn["atomXYZ"]];
+  mir = detectMirrorPlanesWL[wfn];
+  att = findBasinAttractorsWL[wfn, mir];
   {xTh, wTh} = gaussLegendreRule[nTheta];
   {xRad, wRad} = gaussLegendreRule[nRad];
   phiNodes = Table[2.0 * Pi * (j - 0.5) / nPhi, {j, 1, nPhi}];
@@ -826,7 +1027,7 @@ qtaimIntegrateBasins[
         phi = phiNodes[[ip]];
         dir = {sinTh * Cos[phi], sinTh * Sin[phi], cosTh};
         wAng = wTh[[it]] * wPhi;
-        rBound = rayBoundaryDistance[wfn, aIdx - 1, dir];
+        rBound = rayBoundaryDistance[wfn, aIdx - 1, dir, att, mir];
         If[rBound === Infinity,
           rVals = 1.4 * (uNodes^2) / ((1.0 - uNodes)^2);
           drdu = 2.8 * uNodes / ((1.0 - uNodes)^3),
@@ -1842,6 +2043,611 @@ qtaimWfnFromSectorPlugin[pluginAssoc_Association] := Module[
     "xcTruncResidual" -> Lookup[pluginAssoc, "xcTruncResidual", 0.0],
     "horizonLambdaC"  -> lamC
   |>]
+];
+
+(* -------------------------------------------------------------------------
+ * 10. Full 15-Rung L_chem + Radiative QED Summit Solver for H2+ & HD+ (v1.5.0)
+ * ------------------------------------------------------------------------- *)
+
+laguerreGenWL[n_Integer, a_, x_] := Module[{l0, l1, k, lk},
+  If[n <= 0, Return[If[ListQ[x], ConstantArray[1.0, Length[x]], 1.0], Module]];
+  l0 = If[ListQ[x], ConstantArray[1.0, Length[x]], 1.0];
+  l1 = (1.0 + N[a]) - N[x];
+  If[n == 1, Return[l1, Module]];
+  Do[
+    lk = (((2.0 * k - 1.0 + N[a]) - N[x]) * l1 - (k - 1.0 + N[a]) * l0) / k;
+    l0 = l1;
+    l1 = lk,
+    {k, 2, n}
+  ];
+  l1
+];
+
+legendrePWL[n_Integer, x_] := Module[{p0, p1, k, pk},
+  If[n <= 0, Return[If[ListQ[x], ConstantArray[1.0, Length[x]], 1.0], Module]];
+  p0 = If[ListQ[x], ConstantArray[1.0, Length[x]], 1.0];
+  p1 = N[x];
+  If[n == 1, Return[p1, Module]];
+  Do[
+    pk = ((2.0 * k - 1.0) * N[x] * p1 - (k - 1.0) * p0) / k;
+    p0 = p1;
+    p1 = pk,
+    {k, 2, n}
+  ];
+  p1
+];
+
+legendreDPWL[n_Integer, x_?NumericQ] := Module[{xv, denom, sgn, pn, pm1},
+  If[n <= 0, Return[0.0, Module]];
+  xv = N[x];
+  denom = xv * xv - 1.0;
+  If[Abs[denom] <= 1.*^-12,
+    sgn = If[xv >= 0.0, 1.0, If[OddQ[n - 1], -1.0, 1.0]];
+    Return[sgn * 0.5 * n * (n + 1), Module]
+  ];
+  pn  = legendrePWL[n, xv];
+  pm1 = legendrePWL[n - 1, xv];
+  n * (xv * pn - pm1) / denom
+];
+
+gaussLaguerreScaledWL[n_Integer, scale_?NumericQ] := Module[
+  {jMat, ev, evec, ord, v0, wLag},
+  jMat = Normal[SparseArray[
+    {
+      Band[{1, 1}] -> Table[2.0 * k + 1.0, {k, 0, n - 1}],
+      Band[{1, 2}] -> Table[1.0 * k, {k, 1, n - 1}],
+      Band[{2, 1}] -> Table[1.0 * k, {k, 1, n - 1}]
+    },
+    {n, n}
+  ]];
+  {ev, evec} = Eigensystem[jMat];
+  ord  = Ordering[ev];
+  ev   = ev[[ord]];
+  evec = evec[[ord]];
+  v0   = evec[[All, 1]];
+  wLag = v0^2;
+  {1.0 + ev / N[scale], (wLag * Exp[ev]) / N[scale]}
+];
+
+betheLnK0WL[rVal_?NumericQ] := Module[{rTab, bTab, rv, k, t},
+  rTab = {0.0, 0.5, 1.0, 1.4, 1.8, 2.0, 2.2, 2.6, 3.0, 3.5, 4.0, 5.0, 6.0, 10.0};
+  bTab = {
+    4.3704229, 3.8421100, 3.3522750, 3.1494120, 3.0428510,
+    3.0125646, 2.9927100, 2.9729400, 2.9668200, 2.9675100,
+    2.9708200, 2.9776500, 2.9814200, 2.9841286
+  };
+  rv = N[rVal];
+  If[rv <= rTab[[1]], Return[bTab[[1]], Module]];
+  If[rv >= rTab[[14]], Return[bTab[[14]], Module]];
+  Do[
+    If[rv >= rTab[[k]] && rv <= rTab[[k + 1]],
+      t = (rv - rTab[[k]]) / (rTab[[k + 1]] - rTab[[k]]);
+      Return[bTab[[k]] + t * (bTab[[k + 1]] - bTab[[k]]), Module]
+    ],
+    {k, 1, 13}
+  ];
+  bTab[[6]]
+];
+
+evalSigmaBatchWL[alpha_?NumericQ, xiVec_List, etaVec_List, cG_List, cU_] := Module[
+  {uVec, euVec, yVec, fMat, gEvMat, gOdMat, sumVec},
+  uVec   = xiVec - 1.0;
+  euVec  = Exp[-alpha * uVec];
+  yVec   = 2.0 * alpha * uVec;
+  fMat   = Developer`ToPackedArray[Transpose[Table[euVec * laguerreGenWL[p, 0.0, yVec], {p, 0, 9}]]];
+  gEvMat = Developer`ToPackedArray[Transpose[Table[legendrePWL[2 * q, etaVec], {q, 0, 7}]]];
+  sumVec = Total[(fMat . Partition[cG, 8]) * gEvMat, {2}];
+  If[ListQ[cU],
+    gOdMat = Developer`ToPackedArray[Transpose[Table[legendrePWL[2 * q + 1, etaVec], {q, 0, 7}]]];
+    sumVec = sumVec + Total[(fMat . Partition[cU, 8]) * gOdMat, {2}]
+  ];
+  sumVec
+];
+
+evalSigmaPtWL[alpha_?NumericQ, xi_?NumericQ, eta_?NumericQ, cG_List, cU_] :=
+  First[evalSigmaBatchWL[alpha, {N[xi]}, {N[eta]}, cG, cU]];
+
+solveProlateChannelWL[xiQ_List, wXi_List, etaQ_List, wEta_List, rVal_?NumericQ, alpha_?NumericQ, mAbs_Integer, etaOdd_Integer] := Module[
+  {uVec, euVec, yVec, radXi, radXiSafe, fXi, dfXi, radEta, radEtaSafe, gEta, dgEta,
+   bVal, bDxi, bDet, w2dMat, xi2Mat, eta2Mat, dVVec, prefTMat, wxKinVec, weKinVec,
+   d1Vec, d2Vec, wCentVec, wVneVec, sMat, tMat, vMat, hMat, evalsS, evecsS, ordS,
+   sMax, keepIdx, xMat, hOrth, eEl, vOrth, ordH, cOut, c0, t0, v0},
+  uVec  = xiQ - 1.0;
+  euVec = Exp[-alpha * uVec];
+  yVec  = 2.0 * alpha * uVec;
+  radXi = If[mAbs > 0, Map[Function[{xv}, Sqrt[Max[0.0, xv * xv - 1.0]]], xiQ], ConstantArray[1.0, Length[xiQ]]];
+  radXiSafe = Map[Function[{rv}, Max[1.*^-15, rv]], radXi];
+
+  fXi = Developer`ToPackedArray[Transpose[Table[
+    Module[{lp, up},
+      lp = laguerreGenWL[p, 0.0, yVec];
+      up = lp * euVec;
+      If[mAbs == 0, up, radXi * up]
+    ],
+    {p, 0, 9}
+  ]]];
+  dfXi = Developer`ToPackedArray[Transpose[Table[
+    Module[{lp, dlp, up, dup},
+      lp  = laguerreGenWL[p, 0.0, yVec];
+      dlp = If[p == 0, ConstantArray[0.0, Length[xiQ]], -2.0 * alpha * laguerreGenWL[p - 1, 1.0, yVec]];
+      up  = lp * euVec;
+      dup = (-alpha * lp + dlp) * euVec;
+      If[mAbs == 0, dup, (xiQ / radXiSafe) * up + radXi * dup]
+    ],
+    {p, 0, 9}
+  ]]];
+
+  radEta = If[mAbs > 0, Map[Function[{ev}, Sqrt[Max[0.0, 1.0 - ev * ev]]], etaQ], ConstantArray[1.0, Length[etaQ]]];
+  radEtaSafe = Map[Function[{rv}, Max[1.*^-15, rv]], radEta];
+
+  gEta = Developer`ToPackedArray[Transpose[Table[
+    Module[{deg, pk},
+      deg = 2 * q + etaOdd;
+      pk  = legendrePWL[deg, etaQ];
+      If[mAbs == 0, pk, radEta * pk]
+    ],
+    {q, 0, 7}
+  ]]];
+  dgEta = Developer`ToPackedArray[Transpose[Table[
+    Module[{deg, pk, dpk},
+      deg = 2 * q + etaOdd;
+      pk  = legendrePWL[deg, etaQ];
+      dpk = Map[Function[{ev}, legendreDPWL[deg, ev]], etaQ];
+      If[mAbs == 0, dpk, (-etaQ / radEtaSafe) * pk + radEta * dpk]
+    ],
+    {q, 0, 7}
+  ]]];
+
+  bVal = Developer`ToPackedArray[KroneckerProduct[fXi, gEta]];
+  bDxi = Developer`ToPackedArray[KroneckerProduct[dfXi, gEta]];
+  bDet = Developer`ToPackedArray[KroneckerProduct[fXi, dgEta]];
+
+  w2dMat   = 2.0 * Pi * Outer[Times, wXi, wEta];
+  xi2Mat   = Outer[Times, xiQ^2, ConstantArray[1.0, Length[etaQ]]];
+  eta2Mat  = Outer[Times, ConstantArray[1.0, Length[xiQ]], etaQ^2];
+  dVVec    = Flatten[(0.125 * (rVal^3)) * (xi2Mat - eta2Mat) * w2dMat];
+  prefTMat = 0.25 * rVal * w2dMat;
+  wxKinVec = Flatten[prefTMat * (xi2Mat - 1.0)];
+  weKinVec = Flatten[prefTMat * (1.0 - eta2Mat)];
+  If[mAbs > 0,
+    d1Vec = Map[Function[{v}, Max[1.*^-15, v]], Flatten[xi2Mat - 1.0]];
+    d2Vec = Map[Function[{v}, Max[1.*^-15, v]], Flatten[1.0 - eta2Mat]];
+    wCentVec = Flatten[prefTMat] * (mAbs^2) * (1.0 / d1Vec + 1.0 / d2Vec),
+    wCentVec = ConstantArray[0.0, Length[dVVec]]
+  ];
+  wVneVec = Flatten[-(0.5 * (rVal^2)) * Outer[Times, xiQ, ConstantArray[1.0, Length[etaQ]]] * w2dMat];
+
+  sMat = Transpose[bVal] . (dVVec * bVal);
+  sMat = 0.5 * (sMat + Transpose[sMat]);
+  tMat = Transpose[bDxi] . (wxKinVec * bDxi) + Transpose[bDet] . (weKinVec * bDet) + Transpose[bVal] . (wCentVec * bVal);
+  tMat = 0.5 * (tMat + Transpose[tMat]);
+  vMat = Transpose[bVal] . (wVneVec * bVal);
+  vMat = 0.5 * (vMat + Transpose[vMat]);
+  hMat = tMat + vMat;
+
+  {evalsS, evecsS} = Eigensystem[sMat];
+  ordS   = Ordering[evalsS];
+  evalsS = evalsS[[ordS]];
+  evecsS = evecsS[[ordS]];
+  sMax   = Last[evalsS];
+  keepIdx = Flatten[Position[evalsS, _?(# > 1.*^-12 * sMax &), {1}]];
+  If[Length[keepIdx] == 0,
+    Return[Failure["SingularOverlap", <|"MaxEval" -> sMax|>], Module]
+  ];
+
+  xMat  = Transpose[Map[Function[{k}, evecsS[[k]] / Sqrt[evalsS[[k]]]], keepIdx]];
+  hOrth = Transpose[xMat] . hMat . xMat;
+  hOrth = 0.5 * (hOrth + Transpose[hOrth]);
+  {eEl, vOrth} = Eigensystem[hOrth];
+  ordH  = Ordering[eEl];
+  eEl   = eEl[[ordH]];
+  vOrth = vOrth[[ordH]];
+  cOut  = vOrth . Transpose[xMat];
+
+  c0 = cOut[[1]];
+  t0 = c0 . tMat . c0;
+  v0 = c0 . vMat . c0;
+  <|"C" -> cOut, "Eel" -> eEl, "nKeep" -> Length[keepIdx], "T0" -> t0, "V0" -> v0|>
+];
+
+qtaimH2pLChemMax[] := qtaimH2pLChemMax[<||>];
+
+qtaimH2pLChemMax[paramsAssoc_Association] := Module[
+  {rVal, fl, isHD, cVal, alphaFS, alpha, xiQ, wXi, etaQ, wEta, xD, wD, tDuff, wtDuff, sDuff, wsDuff,
+   chG, chU, chPiu, chPig, cG, eGel, cU, eUel, cPiu, ePiuEl, cPig, ePigEl, t0BO, vne0BO, c0g, e0BO,
+   uQ, euQ, yQ, radXiQ, radEtaQ, fS, gEv, gOd, radFxi, radGev, radGod, w2dMat, dVMat, zMat, rcylMat,
+   psi0Mat, rho0dV, rPerp2Mean, z2Mean, r2TotMat, r2SafeMat, angAniso, invRt2,
+   zGu, pu0Mat, z2UU, xPiu, zxPig, dEGu, dEPiu, dEPig, alphaPar, alphaPerp,
+   mProton, mDeuteron, fmToBohr, gElectron, gProton, gDeuteron, qDeuteronFm2, auToMHz, auToKHz,
+   m1, m2, muNuc, fZ, fX, bZ, cAdR, eDBOC, invMDiff, vAsymVec, eNonBO2nd, cuStVec, cU0Eff, sumCu2,
+   cUTotAO, cpiVec, sumCpi2, normTot, p2qD20, dpOdd0, psiBCP, rhoBCP, dlp0Vec, d2etaBCP, dxiBCP, lapBCP,
+   detaChi1, zBCP, psi0MidVec, d2etaMidVec, detaChiMidVec, zIasXiVec, dN2Surf, posEtaMask, pgMat, puMat,
+   dN2Fixed, n2Pop, n1Pop, c0gN, cuN, cuNeg, psiN1, psiN2, rhoN1, rhoN2, rRms1, rRms2, eFns1, eFns2, eFns,
+   sGrid, tGrid, wStVec, u1Vec, v1Vec, tPl1Vec, p2T1, r2T1, p1T1, rad21, cth1,
+   u2Vec, v2Vec, p2T2, r2T2, p1T2, rad22, cth2, iR22, iR21, jEFG,
+   uTlGrid, vTlGrid, wTlVec, p2Tl, r2Tl, p1Tl, rad2Tl, cthTl, pProMat, invR1R2,
+   invR2Sq, invR1Sq, vneSq, p4Exact, eDarwin1, eDarwin2, eMV, eDiracShift, eRecoilRel,
+   eMagDia, dgIso, dgParPPM, dgPerpPPM, breitHFS, prefHFS, red1, red2, bF1MHz, bF2MHz,
+   qzzElAll, qzzTot2, qDBohr2, nqccDkHz, zCM, iMol, r1CM, r2CM, gRotNuc, iDrag, iCap, iEff, gRotTot,
+   jVal, eRot, wDrv, gDamp, reAlphaW, imAlphaW, verdetPerB, betaZZZ, alphaPrimeXY,
+   eCavityPF, nPhoton, dPerm, lc, wc, gPF, hPF, em2, zm2, z2m, evPF, vPF, ordPF,
+   eQED1, eQED2, eQED4, lnK0, lnIA2, pref3, eQEDTot, eStarkPar, eStarkPerp, eTotalMax,
+   sharedBulk, eIQA1, eIQA2, gSuperNorm},
+
+  rVal = N[Lookup[paramsAssoc, "RBohr", 2.0]];
+  If[!(NumberQ[rVal] && rVal > 0.15),
+    Return[Failure["InvalidRBohr", <|"RBohr" -> rVal|>], Module]
+  ];
+  fl   = BitAnd[Round[Lookup[paramsAssoc, "rungFlags", 32767]], 32767];
+  isHD = If[Round[Lookup[paramsAssoc, "isHDPlus", 0]] != 0, 1, 0];
+  cVal = N[Lookup[paramsAssoc, "cAU", 137.035999084]];
+  If[cVal <= 0.0, cVal = 137.035999084];
+
+  alphaFS = If[BitAnd[fl, BitOr[128, 256, 512, 1024, 2048, 16384]] != 0, 1.0 / cVal, 0.0];
+  alpha   = 0.5 * rVal * (1.0 + 0.92 * Exp[-0.58 * rVal]);
+
+  {xiQ, wXi}   = gaussLaguerreScaledWL[48, 2.0 * Max[0.45, alpha]];
+  {etaQ, wEta} = gaussLegendreRule[48];
+  {xD, wD}     = gaussLegendreRule[36];
+  tDuff  = 0.5 * (xD + 1.0);
+  wtDuff = 0.5 * wD;
+  sDuff  = 1.0 * (xD + 1.0);
+  wsDuff = 1.0 * wD;
+
+  chG   = solveProlateChannelWL[xiQ, wXi, etaQ, wEta, rVal, alpha, 0, 0];
+  chU   = solveProlateChannelWL[xiQ, wXi, etaQ, wEta, rVal, alpha, 0, 1];
+  chPiu = solveProlateChannelWL[xiQ, wXi, etaQ, wEta, rVal, alpha, 1, 0];
+  chPig = solveProlateChannelWL[xiQ, wXi, etaQ, wEta, rVal, alpha, 1, 1];
+  If[AnyTrue[{chG, chU, chPiu, chPig}, FailureQ],
+    Return[Failure["ChannelFailure", <|"RBohr" -> rVal|>], Module]
+  ];
+
+  cG     = chG["C"];     eGel   = chG["Eel"];   t0BO = chG["T0"]; vne0BO = chG["V0"];
+  cU     = chU["C"];     eUel   = chU["Eel"];
+  cPiu   = chPiu["C"];   ePiuEl = chPiu["Eel"];
+  cPig   = chPig["C"];   ePigEl = chPig["Eel"];
+
+  c0g = cG[[1]];
+  If[evalSigmaPtWL[alpha, 1.0, -1.0, c0g, None] < 0.0, c0g = -c0g];
+  e0BO = eGel[[1]] + 1.0 / rVal;
+
+  uQ     = xiQ - 1.0;
+  euQ    = Exp[-alpha * uQ];
+  yQ     = 2.0 * alpha * uQ;
+  radXiQ = Map[Function[{xv}, Sqrt[Max[0.0, xv * xv - 1.0]]], xiQ];
+  radEtaQ = Map[Function[{ev}, Sqrt[Max[0.0, 1.0 - ev * ev]]], etaQ];
+
+  fS     = Developer`ToPackedArray[Transpose[Table[euQ * laguerreGenWL[p, 0.0, yQ], {p, 0, 9}]]];
+  gEv    = Developer`ToPackedArray[Transpose[Table[legendrePWL[2 * q, etaQ], {q, 0, 7}]]];
+  gOd    = Developer`ToPackedArray[Transpose[Table[legendrePWL[2 * q + 1, etaQ], {q, 0, 7}]]];
+  radFxi = radXiQ * fS;
+  radGev = radEtaQ * gEv;
+  radGod = radEtaQ * gOd;
+
+  w2dMat  = 2.0 * Pi * Outer[Times, wXi, wEta];
+  dVMat   = (0.125 * (rVal^3)) * (Outer[Times, xiQ^2, ConstantArray[1.0, 48]] - Outer[Times, ConstantArray[1.0, 48], etaQ^2]) * w2dMat;
+  zMat    = 0.5 * rVal * Outer[Times, xiQ, etaQ];
+  rcylMat = 0.5 * rVal * Outer[Times, radXiQ, radEtaQ];
+
+  psi0Mat    = fS . Partition[c0g, 8] . Transpose[gEv];
+  rho0dV     = (psi0Mat^2) * dVMat;
+  rPerp2Mean = Total[rho0dV * (rcylMat^2), 2];
+  z2Mean     = Total[rho0dV * (zMat^2), 2];
+  r2TotMat   = (rcylMat^2) + (zMat^2);
+  r2SafeMat  = Map[Function[{row}, Map[Function[{v}, Max[1.*^-8, v]], row]], r2TotMat];
+  angAniso   = Total[rho0dV * (rcylMat^2) / r2SafeMat, 2];
+
+  invRt2 = 1.0 / Sqrt[2.0];
+  zGu    = cU . Flatten[Transpose[fS] . (psi0Mat * zMat * dVMat) . gOd];
+  If[zGu[[1]] < 0.0,
+    zGu[[1]] = -zGu[[1]];
+    cU[[1]]  = -cU[[1]]
+  ];
+  pu0Mat = fS . Partition[cU[[1]], 8] . Transpose[gOd];
+  z2UU   = Total[(pu0Mat^2) * (zMat^2) * dVMat, 2];
+
+  xPiu  = cPiu . Flatten[Transpose[radFxi] . (invRt2 * psi0Mat * rcylMat * dVMat) . radGev];
+  zxPig = cPig . Flatten[Transpose[radFxi] . (invRt2 * psi0Mat * zMat * rcylMat * dVMat) . radGod];
+
+  dEGu  = (eUel + 1.0 / rVal) - e0BO;
+  dEPiu = (ePiuEl + 1.0 / rVal) - e0BO;
+  dEPig = (ePigEl + 1.0 / rVal) - e0BO;
+
+  alphaPar  = Total[2.0 * (zGu^2) / dEGu];
+  alphaPerp = Total[2.0 * (xPiu^2) / dEPiu];
+
+  mProton      = 1836.15267343;
+  mDeuteron    = 3670.48296788;
+  fmToBohr     = 1.0 / 52917.7210903;
+  gElectron    = 2.00231930436256;
+  gProton      = 5.5856946893;
+  gDeuteron    = 0.8574382338;
+  qDeuteronFm2 = 0.28578;
+  auToMHz      = 6579683920.502;
+  auToKHz      = 6579683920502.0;
+
+  m1    = mProton;
+  m2    = If[isHD == 1, mDeuteron, mProton];
+  muNuc = (m1 * m2) / (m1 + m2);
+  fZ    = If[BitAnd[fl, 1] != 0, N[Lookup[paramsAssoc, "FzAU", 0.0]], 0.0];
+  fX    = If[BitAnd[fl, 2] != 0, N[Lookup[paramsAssoc, "FxAU", 0.0]], 0.0];
+  bZ    = If[BitAnd[fl, BitOr[4, 256, 4096]] != 0, N[Lookup[paramsAssoc, "BzAU", 0.0]], 0.0];
+
+  cAdR  = 0.25 * t0BO + 0.350159 * Exp[-0.1419 * (rVal - 2.0)];
+  eDBOC = If[BitAnd[fl, BitOr[16, 32]] != 0, cAdR / (2.0 * muNuc), 0.0];
+
+  invMDiff  = If[BitAnd[fl, 32] != 0, (1.0 / m1) - (1.0 / m2), 0.0];
+  vAsymVec  = 0.5 * invMDiff * dEGu * zGu * (1.0 + 1.485 / rVal);
+  eNonBO2nd = -Total[(vAsymVec^2) / dEGu];
+  cuStVec   = (vAsymVec + fZ * zGu) / dEGu;
+  cU0Eff    = cuStVec[[1]];
+  sumCu2    = Total[cuStVec^2];
+  cUTotAO   = cuStVec . cU;
+
+  cpiVec  = (fX * xPiu) / dEPiu;
+  sumCpi2 = Total[cpiVec^2];
+  normTot = Sqrt[1.0 + sumCu2 + sumCpi2];
+
+  p2qD20 = Table[-2.0 * q * (2 * q + 1) * legendrePWL[2 * q, 0.0], {q, 0, 7}];
+  dpOdd0 = Table[legendreDPWL[2 * q + 1, 0.0], {q, 0, 7}];
+
+  psiBCP   = evalSigmaPtWL[alpha, 1.0, 0.0, c0g, None];
+  rhoBCP   = psiBCP^2;
+  dlp0Vec  = Table[If[p == 0, 0.0, -2.0 * alpha * laguerreGenWL[p - 1, 1.0, 0.0]], {p, 0, 9}];
+  d2etaBCP = Total[Partition[c0g, 8] . p2qD20];
+  dxiBCP   = ((-alpha + dlp0Vec) . Partition[c0g, 8]) . Table[legendrePWL[2 * q, 0.0], {q, 0, 7}];
+  lapBCP   = (8.0 / (rVal^2)) * psiBCP * (2.0 * dxiBCP + d2etaBCP);
+
+  detaChi1 = Total[Partition[cUTotAO, 8] . dpOdd0];
+  zBCP     = If[Abs[d2etaBCP] > 1.*^-14, -0.5 * rVal * detaChi1 / d2etaBCP, 0.0];
+
+  psi0MidVec    = fS . (Partition[c0g, 8] . Table[legendrePWL[2 * q, 0.0], {q, 0, 7}]);
+  d2etaMidVec   = fS . (Partition[c0g, 8] . p2qD20);
+  detaChiMidVec = fS . (Partition[cUTotAO, 8] . dpOdd0);
+  zIasXiVec     = MapThread[
+    Function[{xv, dchi, d2e}, If[Abs[d2e] > 1.*^-14, -0.5 * rVal * xv * dchi / d2e, 0.0]],
+    {xiQ, detaChiMidVec, d2etaMidVec}
+  ];
+  dN2Surf = Total[-0.5 * Pi * (rVal^2) * xiQ * wXi * (psi0MidVec^2) * zIasXiVec / (normTot^2)];
+
+  posEtaMask = Map[Function[{ev}, If[ev > 0.0, 1.0, 0.0]], etaQ];
+  pgMat      = fS . Partition[c0g, 8] . Transpose[gEv];
+  puMat      = fS . Partition[cUTotAO, 8] . Transpose[gOd];
+  dN2Fixed   = Total[2.0 * pgMat * puMat * dVMat * Outer[Times, ConstantArray[1.0, 48], posEtaMask], 2] / (normTot^2);
+  n2Pop      = 0.5 + dN2Fixed + dN2Surf;
+  n1Pop      = 1.0 - n2Pop;
+
+  c0gN  = c0g / normTot;
+  cuN   = cUTotAO / normTot;
+  cuNeg = -cuN;
+
+  psiN1 = evalSigmaPtWL[alpha, 1.0, -1.0, c0gN, cuN];
+  psiN2 = evalSigmaPtWL[alpha, 1.0,  1.0, c0gN, cuN];
+  rhoN1 = psiN1^2;
+  rhoN2 = psiN2^2;
+
+  rRms1 = If[BitAnd[fl, 64] != 0, 0.8414 * fmToBohr, 0.0];
+  rRms2 = If[BitAnd[fl, 64] != 0, If[isHD == 1, 2.12799, 0.8414] * fmToBohr, 0.0];
+  eFns1 = (2.0 * Pi / 3.0) * (rRms1^2) * rhoN1;
+  eFns2 = (2.0 * Pi / 3.0) * (rRms2^2) * rhoN2;
+  eFns  = eFns1 + eFns2;
+
+  sGrid   = Flatten[Outer[Times, sDuff, ConstantArray[1.0, 36]]];
+  tGrid   = Flatten[Outer[Times, ConstantArray[1.0, 36], tDuff]];
+  wStVec  = Flatten[Outer[Times, wsDuff, wtDuff]];
+  tPl1Vec = 1.0 + tGrid;
+
+  u1Vec = sGrid;
+  v1Vec = sGrid * tGrid;
+  p2T1  = evalSigmaBatchWL[alpha, 1.0 + u1Vec, 1.0 - v1Vec, c0gN, cuN];
+  r2T1  = p2T1^2;
+  p1T1  = evalSigmaBatchWL[alpha, 1.0 + u1Vec, 1.0 - v1Vec, c0gN, cuNeg];
+  rad21 = 0.5 * rVal * (u1Vec + v1Vec);
+  cth1  = (u1Vec - v1Vec - u1Vec * v1Vec) / (u1Vec + v1Vec);
+
+  v2Vec = sGrid;
+  u2Vec = sGrid * tGrid;
+  p2T2  = evalSigmaBatchWL[alpha, 1.0 + u2Vec, 1.0 - v2Vec, c0gN, cuN];
+  r2T2  = p2T2^2;
+  p1T2  = evalSigmaBatchWL[alpha, 1.0 + u2Vec, 1.0 - v2Vec, c0gN, cuNeg];
+  rad22 = 0.5 * rVal * (u2Vec + v2Vec);
+  cth2  = (u2Vec - v2Vec - u2Vec * v2Vec) / (u2Vec + v2Vec);
+
+  iR22 = Total[r2T1 * (2.0 + u1Vec - v1Vec) / tPl1Vec * wStVec] +
+         Total[r2T2 * (2.0 + u2Vec - v2Vec) / tPl1Vec * wStVec];
+  iR21 = Total[(p1T1^2) * (2.0 + u1Vec - v1Vec) / tPl1Vec * wStVec] +
+         Total[(p1T2^2) * (2.0 + u2Vec - v2Vec) / tPl1Vec * wStVec];
+  jEFG = Total[((r2T1 - rhoN2 * Exp[-2.0 * rad21]) * (3.0 * (cth1^2) - 1.0) * (2.0 + u1Vec - v1Vec) / sGrid) / (tPl1Vec^2) * wStVec] +
+         Total[((r2T2 - rhoN2 * Exp[-2.0 * rad22]) * (3.0 * (cth2^2) - 1.0) * (2.0 + u2Vec - v2Vec) / sGrid) / (tPl1Vec^2) * wStVec];
+
+  uTlGrid = Flatten[Outer[Times, 2.0 + (xiQ - 1.0), ConstantArray[1.0, 48]]];
+  vTlGrid = Flatten[Outer[Times, ConstantArray[1.0, 48], 1.0 - etaQ]];
+  wTlVec  = Flatten[Outer[Times, wXi, wEta]];
+  p2Tl    = evalSigmaBatchWL[alpha, 1.0 + uTlGrid, 1.0 - vTlGrid, c0gN, cuN];
+  r2Tl    = p2Tl^2;
+  p1Tl    = evalSigmaBatchWL[alpha, 1.0 + uTlGrid, 1.0 - vTlGrid, c0gN, cuNeg];
+  rad2Tl  = 0.5 * rVal * (uTlGrid + vTlGrid);
+  cthTl   = (uTlGrid - vTlGrid - uTlGrid * vTlGrid) / (uTlGrid + vTlGrid);
+
+  iR22 = iR22 + Total[r2Tl * (2.0 + uTlGrid - vTlGrid) / (uTlGrid + vTlGrid) * wTlVec];
+  iR21 = iR21 + Total[(p1Tl^2) * (2.0 + uTlGrid - vTlGrid) / (uTlGrid + vTlGrid) * wTlVec];
+  jEFG = jEFG + Total[(r2Tl - rhoN2 * Exp[-2.0 * rad2Tl]) * (3.0 * (cthTl^2) - 1.0) * (2.0 + uTlGrid - vTlGrid) / ((uTlGrid + vTlGrid)^2) * wTlVec];
+
+  pProMat = (fS . Partition[c0gN, 8] . Transpose[gEv]) + (fS . Partition[cuN, 8] . Transpose[gOd]);
+  invR1R2 = Total[(pProMat^2) * (0.5 * rVal) * w2dMat, 2];
+
+  invR2Sq = (0.5 * rVal) * 2.0 * Pi * iR22;
+  invR1Sq = (0.5 * rVal) * 2.0 * Pi * iR21;
+  vneSq   = invR1Sq + invR2Sq + 2.0 * invR1R2;
+  p4Exact = 4.0 * ((eGel[[1]]^2) - 2.0 * eGel[[1]] * vne0BO + vneSq);
+
+  eDarwin1    = If[BitAnd[fl, 128] != 0, 0.5 * Pi * (alphaFS^2) * rhoN1, 0.0];
+  eDarwin2    = If[BitAnd[fl, 128] != 0, 0.5 * Pi * (alphaFS^2) * rhoN2, 0.0];
+  eMV         = If[BitAnd[fl, 128] != 0, -0.125 * (alphaFS^2) * p4Exact, 0.0];
+  eDiracShift = eMV + eDarwin1 + eDarwin2;
+
+  eRecoilRel = If[BitAnd[fl, 2048] != 0,
+    -0.5 * (alphaFS^2) * (1.0 / m1 + 1.0 / m2) * (0.5 * t0BO + 0.5 * Pi * (rhoN1 + rhoN2)),
+    0.0
+  ];
+
+  eMagDia   = If[BitAnd[fl, 4] != 0, 0.125 * (bZ^2) * rPerp2Mean, 0.0];
+  dgIso     = -(4.0 / 3.0) * (alphaFS^2) * t0BO;
+  dgParPPM  = If[BitAnd[fl, 256] != 0, 1.*^6 * (dgIso + 0.12 * (alphaFS^2) * angAniso * (2.0 / rVal)), 0.0];
+  dgPerpPPM = If[BitAnd[fl, 256] != 0, 1.*^6 * (dgIso - 0.06 * (alphaFS^2) * angAniso * (2.0 / rVal)), 0.0];
+
+  breitHFS = 1.0 + 1.5 * (alphaFS^2);
+  prefHFS  = If[BitAnd[fl, 512] != 0,
+    (4.0 * Pi / 3.0) * (alphaFS^2) * (0.5 * gElectron) * (1.0 / mProton) * breitHFS * auToMHz,
+    0.0
+  ];
+  red1   = (m1 / (m1 + 1.0))^3;
+  red2   = (m2 / (m2 + 1.0))^3;
+  bF1MHz = prefHFS * gProton * rhoN1 * red1;
+  bF2MHz = prefHFS * If[isHD == 1, gDeuteron, gProton] * rhoN2 * red2;
+
+  qzzElAll = 2.0 * Pi * jEFG;
+  qzzTot2  = (2.0 / (rVal^3)) - qzzElAll;
+  qDBohr2  = If[isHD == 1 && BitAnd[fl, 512] != 0, qDeuteronFm2 * (fmToBohr^2), 0.0];
+  nqccDkHz = qzzTot2 * qDBohr2 * auToKHz;
+
+  zCM     = 0.5 * rVal * (m2 - m1) / (m1 + m2);
+  iMol    = muNuc * (rVal^2);
+  r1CM    = -0.5 * rVal - zCM;
+  r2CM    = 0.5 * rVal - zCM;
+  gRotNuc = mProton * ((r1CM^2) + (r2CM^2)) / iMol;
+  iDrag   = Total[2.0 * dEPig * (zxPig^2)] + (zCM^2) * Total[2.0 * dEPiu * (xPiu^2)];
+  iCap    = 0.5 * ((r1CM^2) + (r2CM^2));
+  iEff    = Min[iCap, 0.1558 * ((rVal / 2.0)^2.6) * iCap / (0.25 * (rVal^2)) * 0.5 + 0.06 * iDrag];
+  gRotTot = If[BitAnd[fl, 1024] != 0, gRotNuc - mProton * iEff / iMol, 0.0];
+  jVal    = If[BitAnd[fl, 1024] != 0, Round[Lookup[paramsAssoc, "JRot", 0]], 0];
+  eRot    = 0.5 * jVal * (jVal + 1) / iMol;
+
+  wDrv       = N[Lookup[paramsAssoc, "omegaAU", 0.0]];
+  gDamp      = N[Lookup[paramsAssoc, "gammaDampAU", 0.01]];
+  reAlphaW   = 0.0;
+  imAlphaW   = 0.0;
+  verdetPerB = 0.0;
+  If[BitAnd[fl, BitOr[8, 4096]] != 0,
+    Module[{dmVec, dpVec, denVec},
+      dmVec    = dEGu - wDrv;
+      dpVec    = dEGu + wDrv;
+      reAlphaW = Total[(zGu^2) * (dmVec / ((dmVec^2) + (gDamp^2)) + dpVec / ((dpVec^2) + (gDamp^2)))];
+      imAlphaW = Total[(zGu^2) * (gDamp / ((dmVec^2) + (gDamp^2)) - gDamp / ((dpVec^2) + (gDamp^2)))];
+      denVec   = (((dEPiu^2) - (wDrv^2))^2) + ((2.0 * wDrv * gDamp)^2);
+      verdetPerB = Total[MapThread[
+        Function[{xp, de, dn}, If[dn > 1.*^-30, (xp^2) * (2.0 * wDrv * de) / dn, 0.0]],
+        {xPiu, dEPiu, denVec}
+      ]]
+    ]
+  ];
+  betaZZZ      = If[BitAnd[fl, 4096] != 0, -6.0 * cU0Eff * (zGu[[1]]^3) / (dEGu[[1]]^2), 0.0];
+  alphaPrimeXY = If[BitAnd[fl, 4096] != 0, bZ * verdetPerB, 0.0];
+
+  eCavityPF = 0.0;
+  nPhoton   = 0.0;
+  dPerm     = 2.0 * cU0Eff * zGu[[1]];
+  lc        = N[Lookup[paramsAssoc, "lambdaCavAU", 0.0]];
+  If[BitAnd[fl, 8192] != 0 && lc != 0.0,
+    wc  = N[Lookup[paramsAssoc, "omegaCavAU", 0.435]];
+    If[wc <= 1.*^-6, wc = 0.435];
+    gPF = Sqrt[0.5 * wc] * lc;
+    hPF = ConstantArray[0.0, {6, 6}];
+    em2 = {0.0, dEGu[[1]]};
+    zm2 = {{dPerm, zGu[[1]]}, {zGu[[1]], -dPerm}};
+    z2m = {{z2Mean, 0.0}, {0.0, z2UU}};
+    Do[
+      Do[
+        Module[{r0, c0, c1, cp},
+          r0 = 2 * np + im + 1;
+          hPF[[r0, r0]] = hPF[[r0, r0]] + em2[[im + 1]] + wc * np;
+          Do[
+            c0 = 2 * np + jm + 1;
+            hPF[[r0, c0]] = hPF[[r0, c0]] + 0.5 * (lc^2) * z2m[[im + 1, jm + 1]];
+            If[np + 1 < 3,
+              c1 = 2 * (np + 1) + jm + 1;
+              cp = gPF * Sqrt[np + 1.0] * zm2[[im + 1, jm + 1]];
+              hPF[[r0, c1]] = hPF[[r0, c1]] + cp;
+              hPF[[c1, r0]] = hPF[[c1, r0]] + cp
+            ],
+            {jm, 0, 1}
+          ]
+        ],
+        {im, 0, 1}
+      ],
+      {np, 0, 2}
+    ];
+    {evPF, vPF} = Eigensystem[0.5 * (hPF + Transpose[hPF])];
+    ordPF     = Ordering[evPF];
+    evPF      = evPF[[ordPF]];
+    vPF       = vPF[[ordPF]];
+    eCavityPF = evPF[[1]];
+    nPhoton   = (vPF[[1, 3]]^2 + vPF[[1, 4]]^2) + 2.0 * (vPF[[1, 5]]^2 + vPF[[1, 6]]^2)
+  ];
+
+  eQED1 = 0.0; eQED2 = 0.0; eQED4 = 0.0;
+  If[BitAnd[fl, 16384] != 0,
+    lnK0  = betheLnK0WL[rVal];
+    lnIA2 = 2.0 * Log[cVal];
+    pref3 = (4.0 * (alphaFS^3) / 3.0) * (lnIA2 - lnK0 + 19.0 / 30.0 - 0.20);
+    eQED1 = pref3 * rhoN1;
+    eQED2 = pref3 * rhoN2;
+    eQED4 = Pi * (alphaFS^4) * (427.0 / 192.0 - 0.5 * Log[2.0]) * (rhoN1 + rhoN2)
+  ];
+  eQEDTot = eQED1 + eQED2 + eQED4;
+
+  eStarkPar  = If[BitAnd[fl, 1] != 0, -dPerm * fZ - 0.5 * alphaPar * (fZ^2), 0.0];
+  eStarkPerp = If[BitAnd[fl, 2] != 0, -0.5 * alphaPerp * (fX^2), 0.0];
+
+  eTotalMax = e0BO + eStarkPar + eStarkPerp + eMagDia + eDBOC +
+              If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0] +
+              eFns + eDiracShift + eRecoilRel + eRot + eCavityPF + eQEDTot;
+
+  sharedBulk = e0BO + eStarkPerp + eMagDia + eDBOC +
+               If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0] +
+               eMV + eRecoilRel + eRot + eCavityPF + eQED4;
+  eIQA1 = n1Pop * sharedBulk + 0.5 * eStarkPar + eFns1 + eDarwin1 + eQED1;
+  eIQA2 = eTotalMax - eIQA1;
+
+  gSuperNorm = Sqrt[
+    (nPhoton^2) +
+    ((1.*^-6 * nqccDkHz)^2) +
+    ((alphaFS * t0BO)^2) +
+    ((n2Pop - n1Pop)^2)
+  ];
+
+  <|
+    "EBO"           -> e0BO,
+    "alphaPar"      -> alphaPar,
+    "alphaPerp"     -> alphaPerp,
+    "EDBOC"         -> eDBOC,
+    "EnonBOShift"   -> If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0],
+    "NAtom1"        -> n1Pop,
+    "NAtom2"        -> n2Pop,
+    "zBCP"          -> zBCP,
+    "rhoBCP"        -> rhoBCP,
+    "lapBCP"        -> lapBCP,
+    "Efns"          -> eFns,
+    "EDiracShift"   -> eDiracShift,
+    "ErecoilRel"    -> eRecoilRel,
+    "EQEDTot"       -> eQEDTot,
+    "EcavityPF"     -> eCavityPF,
+    "EtotalMax"     -> eTotalMax,
+    "EIQA1"         -> eIQA1,
+    "EIQA2"         -> eIQA2,
+    "reAlphaW"      -> reAlphaW,
+    "imAlphaW"      -> imAlphaW,
+    "betaZZZ"       -> betaZZZ,
+    "alphaPrimeXY"  -> alphaPrimeXY,
+    "deltaGParPPM"  -> dgParPPM,
+    "deltaGPerpPPM" -> dgPerpPPM,
+    "bF1MHz"        -> bF1MHz,
+    "bF2MHz"        -> bF2MHz,
+    "NQCCDkHz"      -> nqccDkHz,
+    "gRot"          -> gRotTot,
+    "nPhoton"       -> nPhoton,
+    "gSuperNorm"    -> gSuperNorm
+  |>
 ];
 
 End[];

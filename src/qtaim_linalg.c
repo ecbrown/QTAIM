@@ -315,7 +315,7 @@ int32_t qtaim_dsyev(int32_t n, const double *A_sym, double *evals_out, double *e
         return QTAIM_ERR_ARG;
     }
 #ifdef QTAIM_USE_EXTERNAL_LINALG
-    if (n <= 32) {
+    if (n <= 128) {
         return qtaim_internal_dsyev(n, A_sym, evals_out, evecs_out);
     }
     size_t nn = (size_t)n * (size_t)n;
