@@ -1,7 +1,10 @@
 # H₂⁺ / HD⁺ finite-mass response handoff
 
 Date: 2026-12-03
-Status: fixed-R electron-density study is computed; independent mathematics/data/citation review passed; production site build succeeded (56 pages, zero problems). Publication to both configured website mirrors remains pending. The next science rung is the H₂⁺ dissociation baseline, followed by field-dressed states and multicomponent Γ/RDM implementation.
+Status: fixed-R electron-density study is computed; independent mathematics/data/citation review passed; production site build succeeded (56 pages, zero problems); the writeup and figure were verified live with HTTP 200 on both configured mirrors. The next science rung is the H₂⁺ dissociation baseline, followed by field-dressed states and multicomponent Γ/RDM implementation.
+
+- Custom-domain mirror: https://ericcbrown.com/QTAIM/hdp-mass-ramp/
+- GitHub Pages mirror: https://ecbrown.github.io/QTAIM/hdp-mass-ramp/
 
 ## Question and result
 

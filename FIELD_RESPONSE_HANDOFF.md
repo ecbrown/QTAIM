@@ -192,3 +192,20 @@ fixed-$R$ conditional $\rho_{e\mid R}$, a body-frame average, or a later all-par
 fields do not define the same basins.
 
 This follows Bader's geometry-independent subsystem mechanics ([J. Chem. Phys. 73, 2871 (1980)](https://doi.org/10.1063/1.440457)). For the control distinction, see the quantum-control PMP tutorial by Boscain, Sigalotti, and Sugny ([PRX Quantum 2, 030203 (2021)](https://doi.org/10.1103/PRXQuantum.2.030203)) and the quantum-feedback HJB derivation by Gough, Belavkin, and Smolyanov ([J. Opt. B 7, S237 (2005)](https://doi.org/10.1088/1464-4266/7/10/006)).
+
+## Existing research prototypes and release gates
+
+RFwB already has the relevant prototypes: `tools/research/rscan_h2p.py` scans the BO H₂⁺ density and basin properties
+over $R$ and a small set of axial fields; `tools/research/ias_h2p.py` traces the curved meridional IAS and checks
+its stress-traction force integral against the basin-volume Ehrenfest force; `tools/research/field_h2p.py` computes
+the fixed-$R$ field response. Audit these results before writing a duplicate calculation. The present `rscan_h2p.py`
+source configures 19 $R$ values through 12 bohr, while the matching `build/papers/rscan-h2p-2026-11-30/h2p_rscan.json`
+contains 54 records (18 $R$ values × 3 fields) and reaches only 10 bohr. Reconcile or complete that output before
+calling the dissociation scan complete; it also records topology-coverage gaps that must stay visible.
+
+The finite-basis real-field eigenvectors from `field_h2p.py` are useful for weak-field density response, but they do
+not provide Stark-resonance ionization widths. They cannot establish the selected static barrier-suppression threshold
+by themselves. `ias_h2p.py` demonstrates the general curved-surface traction calculation at its sampled geometry;
+the next review should extend the force/topology comparison across $R$, then to finite-mass HD⁺ and transverse-field
+surfaces. Keep the research prototype separate from the production C17/WL/WL+C contract until it is independently
+validated.
