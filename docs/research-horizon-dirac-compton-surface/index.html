@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
   padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
-main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
 h2 { font-size: 21px; padding-top: 6px; }
@@ -50,6 +50,11 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
 .callout ol, .callout ul { gap: 4px; }
 .callout.warm { border-left-color: var(--atom); }
@@ -85,7 +90,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../research/">← Research</a></div>
 <main class="article">
 <header class="art-head">
@@ -98,23 +103,34 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <h2>1. Unclamped quantum nuclei (<math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> vs <math><msup><mtext>HD</mtext><mo>+</mo></msup></math>): why mass-weighted <math><msub><mi>Γ</mi><mtext>chem</mtext></msub></math> beats unweighted and charge densities</h2>
   <p>Under <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>, <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and <math><msup><mtext>HD</mtext><mo>+</mo></msup></math> share the identical electronic density <math><mrow><msub><mi>ρ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>;</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> and identical midplane <math><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow></math> (<math><mrow><mi>Q</mi><mo stretchy="false">(</mo><mtext>H</mtext><mo stretchy="false">)</mo><mo>=</mo><mi>Q</mi><mo stretchy="false">(</mo><mtext>D</mtext><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>0.500000</mn></mrow></math>). Restoring nuclear kinetic operators <math><mrow><mo>−</mo><msubsup><mo>∇</mo><mi>a</mi><mn>2</mn></msubsup><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>a</mi></msub><mo stretchy="false">)</mo></mrow></math> (<math><mrow><msub><mi>m</mi><mi>p</mi></msub><mo>=</mo><mn>1836.1527</mn></mrow></math>, <math><mrow><msub><mi>m</mi><mi>d</mi></msub><mo>=</mo><mn>3670.4830</mn></mrow></math>; Moss 1993; Goli and Shahbazian 2013; <a href="../h2p-nonbo/">Quantum nuclei without Born–Oppenheimer</a>) couples <math><mrow><mn>1</mn><msub><mi>σ</mi><mi>g</mi></msub></mrow></math> and <math><mrow><mn>1</mn><msub><mi>σ</mi><mi>u</mi></msub></mrow></math> with amplitude <math><mrow><mo stretchy="false">|</mo><msub><mi>c</mi><mi>u</mi></msub><mo stretchy="false">|</mo><mo>=</mo><mn>6.887</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></mrow></math> at <math><mrow><mi>R</mi><mo>=</mo><mn>2.00</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, polarizing the electron toward the heavier deuteron (<math><mrow><msub><mi>N</mi><mi>e</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>D</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0.500058</mn><mo>&gt;</mo><msub><mi>N</mi><mi>e</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mtext>H</mtext></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0.499942</mn></mrow></math>, <math><mrow><msub><mi>σ</mi><mtext>D</mtext></msub><mo>=</mo><mn>0.07050</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> vs <math><mrow><msub><mi>σ</mi><mtext>H</mtext></msub><mo>=</mo><mn>0.14092</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>). Summing kinetic differences across all species fixes the multicomponent scalar uniquely:</p>
 
-  <div class="eq-box">
-    <span class="eq-label">Multicomponent kinetic Hermiticity selects mass-weighted Γ_chem over unweighted or net-charge densities</span>
-    <math display="block">
-      <mrow>
-        <munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>e</mi><mo>,</mo><mtext>D</mtext><mo>,</mo><mtext>H</mtext><mo stretchy="false">}</mo></mrow></munder>
-        <mrow><mo>[</mo><msub><mi>K</mi><mi>α</mi></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>G</mi><mi>α</mi></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>]</mo></mrow>
-        <mo>=</mo>
-        <mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup>
-        <munder>
-          <munder>
-            <mrow><mo>(</mo><msub><mi>ρ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>m</mi><mi>d</mi></msub></mfrac><msub><mi>ρ</mi><mtext>D</mtext></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>m</mi><mi>p</mi></msub></mfrac><msub><mi>ρ</mi><mtext>H</mtext></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>)</mo></mrow>
-            <mo stretchy="true">&#x23DF;</mo>
-          </munder>
-          <mrow><msub><mi>Γ</mi><mtext>chem</mtext></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow>
-        </munder>
-      </mrow>
-    </math>
+  <div class="dual-eq">
+    <div class="dual-col dyad">
+      <span class="eq-label">Vector / Dyadic Form · Multicomponent Kinetic Difference</span>
+      <math display="block">
+        <mrow>
+          <munder><mo>∑</mo><mrow><mi>α</mi><mo>∈</mo><mo stretchy="false">{</mo><mi>e</mi><mo>,</mo><mtext>D</mtext><mo>,</mo><mtext>H</mtext><mo stretchy="false">}</mo></mrow></munder>
+          <mrow><mo>[</mo><msub><mi>K</mi><mi>α</mi></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>G</mi><mi>α</mi></msub><mo stretchy="false">(</mo><mi>𝐲</mi><mo stretchy="false">)</mo><mo>]</mo></mrow>
+          <mo>=</mo>
+          <mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup>
+          <mrow><mo>(</mo><msub><mi>ρ</mi><mi>e</mi></msub><mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>m</mi><mi>d</mi></msub></mfrac><msub><mi>ρ</mi><mtext>D</mtext></msub><mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>m</mi><mi>p</mi></msub></mfrac><msub><mi>ρ</mi><mtext>H</mtext></msub><mo>)</mo></mrow>
+        </mrow>
+      </math>
+    </div>
+    <div class="dual-col ga">
+      <span class="eq-label">Geometric Algebra G Form · MTH Osmotic vs Lorentz Scalar</span>
+      <math display="block">
+        <mrow>
+          <msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msub><mrow><mo>⟨</mo><msub><mi>γ</mi><mn>0</mn></msub><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>L</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ψ</mi><mi>S</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>&gt;</mo><mn>0</mn>
+        </mrow>
+      </math>
+      <math display="block">
+        <mrow>
+          <msub><mrow><mo>⟨</mo><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><mo>cos</mo><mi>β</mi><mo>≤</mo><mn>0</mn>
+          <mspace width="0.5em"/><mtext>for </mtext>
+          <mi>β</mi><mo>≥</mo><mn>90</mn><mo>°</mo>
+        </mrow>
+      </math>
+    </div>
   </div>
 
   <p>By contrast, total net charge density <math><mrow><msub><mi>ρ</mi><mtext>ch</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mtext>D</mtext></msub><mo>+</mo><msub><mi>ρ</mi><mtext>H</mtext></msub><mo>−</mo><msub><mi>ρ</mi><mi>e</mi></msub></mrow></math> passes through zero across spherical nodal shells around each nucleus (<math><mrow><mi>z</mi><mo>=</mo><mo>±</mo><mn>0.5455</mn><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> in <math><msup><mtext>HD</mtext><mo>+</mo></msup></math>), destroying Morse <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> topology, while unweighted <math><mrow><msub><mi>ρ</mi><mi>e</mi></msub><mo>+</mo><msub><mi>ρ</mi><mtext>D</mtext></msub><mo>+</mo><msub><mi>ρ</mi><mtext>H</mtext></msub></mrow></math> weights nuclear gradients <math><mrow><mn>1836</mn><mo>×</mo><mtext>–</mtext><mn>3670</mn><mo>×</mo></mrow></math> too heavily to cancel <math><mrow><msub><mo>∑</mo><mi>α</mi></msub><mo stretchy="false">(</mo><msub><mi>K</mi><mi>α</mi></msub><mo>−</mo><msub><mi>G</mi><mi>α</mi></msub><mo stretchy="false">)</mo></mrow></math>.</p>

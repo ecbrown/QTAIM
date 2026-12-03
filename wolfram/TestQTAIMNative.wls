@@ -100,6 +100,22 @@ bas = qtaimIntegrateBasins[wfnH2p, 16, 24, 32, 1];
 assertTrue[Abs[bas["populationClosureResidual"]] < 10^-4, "WL native H2+ population closure"];
 assertTrue[bas["maxAbsL"] < 5.*^-4, "WL native H2+ zero-flux |L|"];
 
+(* Published fixed-nucleus H2+ Bethe-log values: Korobov, Hilico & Karr, Table I. *)
+betheLogReferences = {
+  {0.0, 4.370422917}, {0.5, 3.215803070}, {1.0, 3.062912414},
+  {1.4, 3.027454949}, {1.8, 3.015147393}, {2.0, 3.012508830},
+  {2.2, 3.010932968}, {2.6, 3.009099455}, {3.0, 3.007520064},
+  {3.5, 3.004987392}, {4.0, 3.001853814}, {5.0, 2.995328425},
+  {6.0, 2.990304442}, {7.0, 2.987243004}
+};
+Do[
+  assertTrue[
+    Abs[QTAIM`Private`betheLnK0WL[betheRef[[1]]] - betheRef[[2]]] < 5.*^-10,
+    "Published H2+ Bethe logarithm at R=" <> ToString[betheRef[[1]]]
+  ],
+  {betheRef, betheLogReferences}
+];
+
 (* 5. Exact G_{4+M_F,4+M_F,0|M_B,M_B} Schwinger-Bader, Dyadic <-> Witt, & MTH 4c Horizon Identities *)
 nc44 = qtaimMV44NullConformal[];
 assertTrue[
@@ -154,8 +170,12 @@ assertTrue[
   Abs[lcH2["EBO"] - (-0.6026342144949)] < 1.*^-9 &&
   Abs[(lcHD["EIQA1"] + lcHD["EIQA2"]) - lcHD["EtotalMax"]] < 1.*^-14 &&
   lcHD["NQCCDkHz"] > 55.0 && lcHD["NQCCDkHz"] < 62.0,
-  "WL native v1.5.0 H2+/HD+ L_chem + radiative QED summit gates"
+  "WL native v1.5.0 H2+/HD+ L_chem summit-model gates"
 ];
+
+qedOutsideRange = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 16384, "RBohr" -> 7.01|>];
+assertTrue[FailureQ[qedOutsideRange] && qedOutsideRange[[1]] === "BetheLogOutOfRange",
+  "WL rejects QED Bethe-log requests outside the published range"];
 
 WriteString["stdout", "PASS: Stack 2 Wolfram Language 15 native suite verified (50-digit Boys + s..g Solid Harmonics + G_{4,4,0} + Zero-ODE + L_chem Summit).\n"];
 Exit[0];

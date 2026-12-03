@@ -5,6 +5,23 @@ opencode, pi and the GitHub Copilot CLI read it directly. Claude Code reads it t
 reads `AGENTS.md` itself only where there is no `CLAUDE.md`. Edit this file, never `CLAUDE.md`. Do not add
 `AGENTS.override.md`: Codex and pi read that instead of this file.
 
+## Picking up code work
+
+For numerical correctness or performance work, start with the relevant section of
+[PERFORMANCE_HANDOFF.md](PERFORMANCE_HANDOFF.md). Check Git status and changes to the cited files since the handoff's
+recorded commit. Start with those files and their direct callers, then widen the search as the task requires.
+
+## Picking up science work
+
+For scientific claims or equation/code conformity, start with [SCIENCE_HANDOFF.md](SCIENCE_HANDOFF.md). Recheck its
+source locations against the current tree. Treat C/Wolfram parity and closure imposed by code as implementation checks,
+not independent scientific validation; use primary derivations and independent reference data before promoting claims
+or passing site reviews.
+
+For the H₂⁺/HD⁺ summit, `E_QED_tot` currently contains only the fixed-nucleus electronic leading O(α³) Bethe-log radiative contact term.
+Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled calls above 7 bohr are rejected. Finite-mass
+α³ recoil terms and higher radiative orders are omitted, so do not describe this output as complete radiative QED.
+
 ## What QTAIM is
 
 - **A C library of orthodox QTAIM:** the quantum theory of atoms in molecules as Bader defined it (*Atoms in Molecules:

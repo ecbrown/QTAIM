@@ -761,7 +761,7 @@ QTAIM_API qtaim_plugin_dso *qtaim_plugin_load_dso(const char *dso_path, const ch
 QTAIM_API void    qtaim_plugin_unload_dso(qtaim_plugin_dso *dso, qtaim_sector_plugin *plugin_inout);
 
 /* -------------------------------------------------------------------------
- * 10. Full 15-Rung L_chem + Radiative QED Summit Solver for H2+ & HD+ (v1.5.0)
+ * 10. 15-Rung L_chem Summit Model for H2+ & HD+ (v1.5.0)
  * ------------------------------------------------------------------------- */
 enum qtaim_lchem_rung_flags {
     QTAIM_LCHEM_BO_ONLY     = 0u,
@@ -787,7 +787,7 @@ typedef struct qtaim_h2p_lchem_params {
     int32_t  is_hd_plus;     /* 0 = H2+, 1 = HD+ */
     uint32_t rung_flags;     /* bitmask of enum qtaim_lchem_rung_flags */
     int32_t  J_rot;          /* rotational angular momentum J >= 0 */
-    double   R_bohr;         /* internuclear distance R > 0 */
+    double   R_bohr;         /* internuclear distance R > 0.15; QED flag requires R <= 7 bohr */
     double   F_z_au;         /* static axial electric field */
     double   F_x_au;         /* static transverse electric field */
     double   B_z_au;         /* static axial magnetic induction */
@@ -812,7 +812,7 @@ typedef struct qtaim_h2p_lchem_result {
     double E_fns;
     double E_Dirac_shift;
     double E_recoil_rel;
-    double E_QED_tot;
+    double E_QED_tot; /* fixed-nucleus electronic O(alpha^3) Bethe-log radiative contact term only */
     double E_cavity_PF;
     double E_total_max;
     double E_IQA_atom1;

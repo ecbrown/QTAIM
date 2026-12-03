@@ -196,7 +196,7 @@ nbExpr = Notebook[{
   cell7,
   Cell["8. Zero-ODE Variational IAS, Bounded-Ball Gauss-Maxwell Flux, & 3D Lyapunov DAG", "Section", CellTags -> "Sec_ZeroODE"],
   cell8,
-  Cell["9. Full 15-Rung L_chem + Radiative QED Summit for H2+ & HD+ (v1.5.0)", "Section", CellTags -> "Sec_LChemMax"],
+  Cell["9. 15-Rung L_chem Summit Model for H2+ & HD+ (v1.5.0)", "Section", CellTags -> "Sec_LChemMax"],
   cell9
 },
   WindowTitle -> "QTAIM Triple-Stack Verified Notebook"

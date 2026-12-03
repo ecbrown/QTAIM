@@ -26,7 +26,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
   padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
-main.article { max-width: 820px; margin: 0 auto; display: grid; gap: 28px; }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
 h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
 h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
 h2 { font-size: 21px; padding-top: 6px; }
@@ -50,6 +50,11 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
 .callout ol, .callout ul { gap: 4px; }
 .callout.warm { border-left-color: var(--atom); }
@@ -85,7 +90,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../climb/">The Climb</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../research/">← Research</a></div>
 <main class="article">
 <header class="art-head">
@@ -124,22 +129,46 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <h2>2. Exact Tier-II replacement in <math><mi>G</mi></math>: positive-semidefinite <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> Witt subspace horizons</h2>
   <p>Suppose one genuinely wants to partition a <i>specific electronic channel</i>—such as <math><mi>α</mi></math>-spin versus <math><mi>β</mi></math>-spin electrons in an open-shell radical, active-space valence electrons in a multi-reference state, or static-correlation unpaired electrons—without sacrificing Schwinger's regional kinetic Hermiticity. Inside <math><mrow><msub><mi>G</mi><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><mi>G</mi></mrow></math> (Doran and Lasenby 2003), let <math><mrow><mi>O</mi><mo>=</mo><msup><mi>O</mi><mo>†</mo></msup></mrow></math> be any Hermitian one-body Fock operator whose symmetrized product with the natural-orbital 1-RDM <math><mi>γ</mi></math> is positive semidefinite, <math><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo stretchy="false">(</mo><mi>γ</mi><mi>O</mi><mo>+</mo><mi>O</mi><mi>γ</mi><mo stretchy="false">)</mo><mo>⪰</mo><mn>0</mn></mrow></math>, with eigenweights <math><mrow><msub><mi>w</mi><mi>p</mi></msub><mo>≥</mo><mn>0</mn></mrow></math>. Mode-by-mode linearity immediately yields an <b>exact subspace kinetic Hermiticity theorem</b> (verified symbolically in <code>wolfram/InterrogateHorizonsLChem.wls</code>):</p>
 
-  <div class="eq-box">
-    <span class="eq-label">Exact osp(2M_F | 2M_B) positive-semidefinite Witt subspace Hermiticity identity</span>
-    <math display="block">
-      <mrow>
-        <msub><mi>ρ</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
-        <mo>=</mo>
-        <mtext>Tr</mtext><mrow><mo stretchy="false">(</mo><mi>O</mi><msub><mi>ρ</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow>
-        <mo>=</mo>
-        <munder><mo>∑</mo><mi>p</mi></munder><msub><mi>w</mi><mi>p</mi></msub><msup><mrow><mo stretchy="false">|</mo><msub><mi>ϕ</mi><mi>p</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup>
-        <mo>≥</mo><mn>0</mn>
-        <mspace width="0.7em"/><mo>⟹</mo><mspace width="0.7em"/>
-        <msub><mi>G</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>K</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
-        <mo>=</mo>
-        <mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
-      </mrow>
-    </math>
+  <div class="dual-eq">
+    <div class="dual-col dyad">
+      <span class="eq-label">Vector / Dyadic Form · Matrix Trace Subspace Density</span>
+      <math display="block">
+        <mrow>
+          <msub><mi>ρ</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+          <mo>=</mo>
+          <mtext>Tr</mtext><mrow><mo stretchy="false">(</mo><mi>O</mi><msub><mi>ρ</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow>
+          <mo>=</mo>
+          <munder><mo>∑</mo><mi>p</mi></munder><msub><mi>w</mi><mi>p</mi></msub><msup><mrow><mo stretchy="false">|</mo><msub><mi>ϕ</mi><mi>p</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup>
+          <mo>≥</mo><mn>0</mn>
+        </mrow>
+      </math>
+      <math display="block">
+        <mrow>
+          <mo>∇</mo><msub><mi>ρ</mi><mi>O</mi></msub><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn>
+          <mspace width="0.5em"/><mo>⟹</mo><mspace width="0.5em"/>
+          <msub><mi>G</mi><mi>O</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mrow><mi>O</mi><mo>,</mo><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>O</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mrow><mi>O</mi><mo>,</mo><mi>A</mi></mrow></msub><mo stretchy="false">)</mo>
+        </mrow>
+      </math>
+    </div>
+    <div class="dual-col ga">
+      <span class="eq-label">Geometric Algebra G Form · osp(2M_F | 2M_B) Witt Expectation</span>
+      <math display="block">
+        <mrow>
+          <msub><mi>ρ</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo>
+          <mo>=</mo>
+          <msub><mrow><mo>⟨</mo><mover accent="true"><mi>Ψ</mi><mo>˜</mo></mover><mspace width="0.1em"/><msub><mi>B</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>Ψ</mi><mo>⟩</mo></mrow><mn>0</mn></msub>
+          <mo>,</mo><mspace width="0.6em"/>
+          <msub><mi>B</mi><mi>O</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>p</mi><mo>,</mo><mi>q</mi></mrow></munder><msub><mi>O</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><msubsup><mi>f</mi><mi>p</mi><mo>†</mo></msubsup><msub><mi>f</mi><mi>q</mi></msub>
+        </mrow>
+      </math>
+      <math display="block">
+        <mrow>
+          <msub><mrow><mo>⟨</mo><mi>n</mi><mo>∇</mo><msub><mrow><mo>⟨</mo><mover accent="true"><mi>Ψ</mi><mo>˜</mo></mover><msub><mi>B</mi><mi>O</mi></msub><mi>Ψ</mi><mo>⟩</mo></mrow><mn>0</mn></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mn>0</mn>
+          <mo>⟹</mo>
+          <msub><mi>G</mi><mi>O</mi></msub><mo>−</mo><msub><mi>K</mi><mi>O</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>O</mi></msub>
+        </mrow>
+      </math>
+    </div>
   </div>
 
   <p>Consequently, partitioning along <math><mrow><mo>∇</mo><msub><mi>ρ</mi><mi>O</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> guarantees <math><mrow><msub><mi>G</mi><mi>O</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mrow><mi>O</mi><mo>,</mo><mi>A</mi></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mi>K</mi><mi>O</mi></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mrow><mi>O</mi><mo>,</mo><mi>A</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math> with zero heuristic Uniform-Electron-Gas denominators:</p>

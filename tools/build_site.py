@@ -497,7 +497,7 @@ def build_sections(site, out_dir, live, preview):
                 '<li><b>1. Bader\'s atoms from Schwinger\'s action principle</b><span>Quantum open systems in real space, step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
                 '<li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li>'
                 '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every bond length, joined across ∂Ω<sub>A</sub> by Green\'s theorem on a punctured atom.</span></li>'
-                '<li><b>4. <a href="../ladder/">The Ladder</a></b><span>H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals first, then climbing every term of ℒ<sub>chem</sub> and radiative QED to the summit.</span></li>'
+                '<li><b>4. <a href="../ladder/">The Ladder</a></b><span>H₂⁺ and HeH⁺ in variational Exponential-Type Orbitals first, then exploring the model terms in ℒ<sub>chem</sub>.</span></li>'
                 '</ol></section>'
             )
             companion = [q for q in site["pages"] if q["slug"] in (
@@ -530,7 +530,7 @@ def build_sections(site, out_dir, live, preview):
                 return html.escape(label)
 
             rungs = [
-                ("QED", "Radiative Lamb shift (Bethe log + Uehling O(α³, α⁴))", "α³, α⁴", "h2p-lchem-max", "Summit & Dirac+Nuclei"),
+                ("QED", "Fixed-nucleus electronic α³ Bethe-log radiative contact term", "R ≤ 7 bohr", "h2p-lchem-max", "Summit model"),
                 ("15", "Quantized electromagnetic cavity (Pauli–Fierz)", "g_c, ω_c", "h2p-cavity", "Cavity QED polaritons"),
                 ("14", "Resonant damped E(ω + iΓ_d), SHG β_zzz & Faraday/Verdet", "F(ω), B", "h2p-mixed-opt", "Nonlinear & magneto-optics"),
                 ("13", "Dirac electron with quantum nuclei & recoil", "c, M_a", "h2p-dirac-nuclei", "Breit–Pauli + recoil + QED"),
@@ -554,17 +554,18 @@ def build_sections(site, out_dir, live, preview):
                 f'<td>{rung_link(r[3], r[4])}</td></tr>'
                 for r in rungs
             )
-            summit_title = rung_link("h2p-lchem-max", "H₂⁺ and HD⁺: ℒ_chem to the Max — All 15 Rungs + Radiative QED Simultaneously →")
+            summit_title = rung_link("h2p-lchem-max", "H₂⁺ and HD⁺: ℒ_chem models and the fixed-nucleus α³ radiative contact term →")
             parts.append(
                 f'<section class="summit-hero" aria-labelledby="summit-h">'
                 f'<div class="summit-top">'
-                f'<span class="eyebrow">Summit Scoreboard · Complete H₂⁺ &amp; HD⁺ Closure (Dyadic &amp; Geometric Algebra G)</span>'
-                f'<span class="siren-pill"><span class="siren-dot"></span>All 15 ℒ_chem rungs + QED active · 32 / 32 cells</span>'
+                f'<span class="eyebrow">Summit model · fixed-nucleus electronic α³ Bethe-log contact term</span>'
+                f'<span class="siren-pill"><span class="siren-dot"></span>15 model flags · recoil and higher radiative orders omitted</span>'
                 f'</div>'
                 f'<h2 id="summit-h">{summit_title}</h2>'
-                f'<p>Every electromagnetic, finite-mass, non-adiabatic three-body, nuclear-moment, relativistic Dirac–Breit–Pauli, '
-                f'magneto-optical, quantized Pauli–Fierz cavity, and leading radiative QED term is active and verified across '
-                f'homonuclear H₂⁺ and heteronuclear HD⁺—both term by term down the ladder and with every switch engaged simultaneously.</p>'
+                f'<p>The code exposes electromagnetic, finite-mass, three-body, nuclear-moment, relativistic, magneto-optical, and cavity model terms for '
+                f'homonuclear H₂⁺ and heteronuclear HD⁺. Its QED output currently includes only the fixed-nucleus electronic leading α³ Bethe-log radiative contact term, '
+                f'using a published Bethe-log table interpolated over 0–7 bohr. Finite-mass α³ recoil terms and higher radiative orders are omitted; '
+                f'the model flags do not imply independent validation of every term.</p>'
                 f'<div class="rung-wrap"><table class="rung-board">'
                 f'<thead><tr><th>Rung</th><th>ℒ<sub>chem</sub> / QED regime</th><th>Dial</th><th>H₂⁺</th><th>HD⁺</th><th>Study</th></tr></thead>'
                 f'<tbody>{rows_html}</tbody></table></div>'
@@ -574,7 +575,7 @@ def build_sections(site, out_dir, live, preview):
                 '<section class="group" aria-labelledby="ladder-h">'
                 '<h2 id="ladder-h">Four benchmark tiers</h2>'
                 '<ol class="ladder">'
-                '<li><b>H₂⁺ and HD⁺ to the summit</b><span>One electron, two nuclei: all 15 rungs of ℒ<sub>chem</sub> plus radiative QED, individually and all at once.</span></li>'
+                '<li><b>H₂⁺ and HD⁺ summit models</b><span>Fifteen model flags, with the current radiative output limited to the fixed-nucleus electronic leading α³ Bethe-log contact term.</span></li>'
                 '<li><b>A tetrahedron exploding</b><span>Real H₄³⁺: every kind of critical point in three dimensions, plus spacetime saddles.</span></li>'
                 '<li><b>Two electrons, then H₃⁺</b><span>Full-CI ETO correlation and exchange in H₂, HD, and HeH⁺, then polyatomic H₃⁺ in Explicitly Correlated Gaussians.</span></li>'
                 '<li><b>Heavy &amp; open-shell atoms</b><span>4c Dirac dimers up to Z = 92, chiral (P)/(M)-H₂O₂•+, open-shell B₂⁻, and periodic crystals.</span></li>'
@@ -658,7 +659,7 @@ def landing(site, live, preview):
         f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: quantum open systems, step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
         f'<li><a href="{lchem_href}"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li>'
         f'<li><a href="{iqa_href}"><b>Interacting Quantum Atoms (IQA)</b></a>: local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every geometry, joined across ∂Ω<sub>A</sub> by Green\'s theorem</li>'
-        f'<li><a href="ladder/"><b>The Ladder</b></a>: H₂⁺, HeH⁺, H₂/HD, and H₃⁺ on the Born–Oppenheimer spine, climbing through all 15 rungs of ℒ<sub>chem</sub> and radiative QED</li>'
+        f'<li><a href="ladder/"><b>The Ladder</b></a>: H₂⁺, HeH⁺, H₂/HD, and H₃⁺ on the Born–Oppenheimer spine, exploring the model terms in ℒ<sub>chem</sub> and the fixed-nucleus electronic leading α³ Bethe-log contact term</li>'
         f'</ol>'
         f'<div class="cta-row">'
         f'<a class="btn-primary" href="{bo_href}">1. Bader\'s Atoms →</a>'

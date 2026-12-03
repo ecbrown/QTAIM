@@ -33,10 +33,10 @@
       "id": "climb",
       "slug": "ladder",
       "nav": "The Ladder",
-      "eyebrow": "All 15 rungs of ℒ_chem + radiative QED · Interactive 2D & 3D molecule studies",
+      "eyebrow": "15 ℒ_chem model flags · Interactive 2D & 3D molecule studies",
       "title": "The Ladder",
-      "lede": "Every electromagnetic, finite-mass, three-body non-Born–Oppenheimer, nuclear-moment, relativistic Dirac–Breit–Pauli, magneto-optical, quantized Pauli–Fierz cavity, and radiative QED term active and verified across H₂⁺ and HD⁺—both rung by rung down the ladder and with every switch engaged simultaneously—anchored on cusp-exact Exponential-Type Orbitals for H₂⁺, HeH⁺, and H₂/HD, Explicitly Correlated Gaussians for H₃⁺, exploding H₄³⁺, and six exact toys.",
-      "card": "30 interactive 2D and 3D molecule and exact-toy studies: H₂⁺ and HD⁺ across all 15 rungs of ℒ_chem plus radiative QED (term by term and all switches on), HeH⁺ and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, exploding H₄³⁺, and six exact toys."
+      "lede": "Interactive studies cover electromagnetic, finite-mass, three-body, nuclear-moment, relativistic, magneto-optical, and cavity models across H₂⁺ and HD⁺. Their current QED output is limited to the fixed-nucleus electronic leading α³ Bethe-log radiative contact term; finite-mass recoil and higher radiative orders are omitted. Other molecular and exact-toy studies use variational Exponential-Type or Explicitly Correlated Gaussian bases.",
+      "card": "Interactive molecule studies span H₂⁺ and HD⁺ model terms, HeH⁺ and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, exploding H₄³⁺, and six exact toys. The current H₂⁺/HD⁺ radiative output is the fixed-nucleus leading electronic α³ Bethe-log term only."
     },
     {
       "id": "research",
@@ -88,7 +88,7 @@
     {
       "id": "summit",
       "section": "climb",
-      "title": "The Summit: Full ℒ_chem + Radiative QED, All Switches On"
+      "title": "The Summit: ℒ_chem models and the fixed-nucleus α³ term"
     },
     {
       "id": "h2p",
@@ -765,7 +765,7 @@
       "title": "Why start with the simplest molecules before heavy chemistry?",
       "source": "site/articles/essay-simplest-first.html",
       "files": {},
-      "card": "Why H₂⁺ and HeH⁺ in cusp-exact Exponential-Type Orbitals—where wavefunctions and zero-flux integrals can be verified to machine precision—must anchor the climb.",
+      "card": "Why variational Exponential-Type Orbitals for H₂⁺ and HeH⁺ provide useful benchmarks for the climb through molecular model terms.",
       "question": null,
       "edits": [],
       "extra_js": [],

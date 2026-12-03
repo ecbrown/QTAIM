@@ -1,14 +1,13 @@
 /*
- * qtaim_h2p_lchem.c -- Full 15-Rung L_chem + Radiative QED Summit Solver
- *                      for H2+ and HD+ in {dyadic, G} (v1.5.0)
+ * qtaim_h2p_lchem.c -- 15-Rung L_chem Summit Model for H2+ and HD+ (v1.5.0)
  *
- * Solves cusp-exact orthogonal Laguerre-Legendre prolate-spheroidal Exponential-Type
- * Orbitals (sigma_g, sigma_u, pi_u, pi_g) coupled to static (F_z, F_x, B_z) and dynamic
+ * Uses orthogonal variational Laguerre-Legendre prolate-spheroidal Exponential-Type
+ * Orbitals (sigma_g, sigma_u, pi_u, pi_g) with static (F_z, F_x, B_z) and dynamic
  * E(omega + i*Gamma_d) fields, clamped finite-mass DBOC, non-adiabatic 3-body g/u mixing,
  * heteronuclear proton/deuteron finite nuclear charge radii, two-triangle Duffy Breit-Pauli
  * relativity, relativistic nuclear recoil, RMB ESR Zeeman shifts, hyperfine & deuteron
- * quadrupole moments, rotational magnetism, 6x6 Pauli-Fierz cavity QED, and O(alpha^3, alpha^4)
- * Bethe-logarithm + Uehling radiative QED, partitioning observables across Bader's atoms.
+ * quadrupole moments, rotational magnetism, and a 6x6 Pauli-Fierz cavity model. Its QED
+ * output is limited to the fixed-nucleus electronic leading O(alpha^3) Bethe-log radiative contact term.
  *
  * Pure ISO C17: zero VLAs, zero _Complex, zero mutable globals, 100% 7-bit ASCII.
  *
@@ -109,24 +108,26 @@ static int qtaim_gauss_laguerre_scaled(int n, double scale, double *xi_out, doub
     return rc;
 }
 
-/* Korobov H2+ 1s sigma_g Bethe logarithm ln(k0(R) / E_h) piecewise linear table */
+/* Korobov-Hilico-Karr H2+ 1s sigma_g nonrelativistic Bethe logarithm beta_nr(R),
+ * Table I, R in bohr. Linear interpolation is supported only on the published 0-7 range. */
 static double qtaim_bethe_lnk0(double R)
 {
-    static const double r_tab[14] = {0.0, 0.5, 1.0, 1.4, 1.8, 2.0, 2.2, 2.6, 3.0, 3.5, 4.0, 5.0, 6.0, 10.0};
+    static const double r_tab[14] = {0.0, 0.5, 1.0, 1.4, 1.8, 2.0, 2.2, 2.6, 3.0, 3.5, 4.0, 5.0, 6.0, 7.0};
     static const double b_tab[14] = {
-        4.3704229, 3.8421100, 3.3522750, 3.1494120, 3.0428510,
-        3.0125646, 2.9927100, 2.9729400, 2.9668200, 2.9675100,
-        2.9708200, 2.9776500, 2.9814200, 2.9841286
+        4.370422917, 3.215803070, 3.062912414, 3.027454949, 3.015147393,
+        3.012508830, 3.010932968, 3.009099455, 3.007520064, 3.004987392,
+        3.001853814, 2.995328425, 2.990304442, 2.987243004
     };
-    if (R <= r_tab[0]) return b_tab[0];
-    if (R >= r_tab[13]) return b_tab[13];
+    if (!isfinite(R) || R < r_tab[0] || R > r_tab[13]) return NAN;
+    if (R == r_tab[0]) return b_tab[0];
+    if (R == r_tab[13]) return b_tab[13];
     for (int k = 0; k < 13; ++k) {
         if (R >= r_tab[k] && R <= r_tab[k + 1]) {
             double t = (R - r_tab[k]) / (r_tab[k + 1] - r_tab[k]);
             return b_tab[k] + t * (b_tab[k + 1] - b_tab[k]);
         }
     }
-    return b_tab[5];
+    return NAN;
 }
 
 static double qtaim_eval_sigma_pt(double alpha, double xi, double eta, const double *c_g, const double *c_u)
@@ -205,6 +206,19 @@ static int qtaim_solve_prolate_channel(
     memset(ws->T, 0, sizeof(ws->T));
     memset(ws->V, 0, sizeof(ws->V));
 
+    const size_t n_pts = (size_t)nq * (size_t)nq;
+    const size_t n_basis = n_pts * (size_t)nb;
+    double *scratch = (double *)calloc(3u * n_basis + 5u * n_pts, sizeof(double));
+    if (!scratch) return QTAIM_ERR_NOMEM;
+    double *b_val = scratch;
+    double *b_dxi = b_val + n_basis;
+    double *b_det = b_dxi + n_basis;
+    double *w_dv = b_det + n_basis;
+    double *w_xkin = w_dv + n_pts;
+    double *w_ekin = w_xkin + n_pts;
+    double *weights_cent = w_ekin + n_pts;
+    double *weights_vne = weights_cent + n_pts;
+
     for (int ix = 0; ix < nq; ++ix) {
         double xi = ws->xi_q[ix];
         double u = xi - 1.0;
@@ -227,6 +241,7 @@ static int qtaim_solve_prolate_channel(
         }
 
         for (int ie = 0; ie < nq; ++ie) {
+            size_t pt = (size_t)ix * (size_t)nq + (size_t)ie;
             double eta = ws->eta_q[ie];
             double rad_eta = (m_abs > 0) ? sqrt((1.0 - eta * eta > 0.0) ? (1.0 - eta * eta) : 0.0) : 1.0;
             double g_eta[QTAIM_H2P_NETA], dg_eta[QTAIM_H2P_NETA];
@@ -243,13 +258,13 @@ static int qtaim_solve_prolate_channel(
                 }
             }
 
-            double b_val[QTAIM_H2P_NB], b_dxi[QTAIM_H2P_NB], b_det[QTAIM_H2P_NB];
+            size_t pt_basis = pt * (size_t)nb;
             int idx = 0;
             for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
                 for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-                    b_val[idx] = f_xi[p] * g_eta[q];
-                    b_dxi[idx] = df_xi[p] * g_eta[q];
-                    b_det[idx] = f_xi[p] * dg_eta[q];
+                    b_val[pt_basis + (size_t)idx] = f_xi[p] * g_eta[q];
+                    b_dxi[pt_basis + (size_t)idx] = df_xi[p] * g_eta[q];
+                    b_det[pt_basis + (size_t)idx] = f_xi[p] * dg_eta[q];
                     ++idx;
                 }
             }
@@ -267,19 +282,40 @@ static int qtaim_solve_prolate_channel(
             }
             double w_vne = -(0.5 * R * R) * xi * w2d;
 
-            for (int i = 0; i < nb; ++i) {
-                double *s_row = ws->S + i * nb;
-                double *t_row = ws->T + i * nb;
-                double *v_row = ws->V + i * nb;
-                double vi = b_val[i], dxi_i = b_dxi[i], det_i = b_det[i];
-                for (int j = i; j < nb; ++j) {
-                    s_row[j] += dV * vi * b_val[j];
-                    t_row[j] += wx_kin * dxi_i * b_dxi[j] + we_kin * det_i * b_det[j] + w_cent * vi * b_val[j];
-                    v_row[j] += w_vne * vi * b_val[j];
-                }
-            }
+            w_dv[pt] = dV;
+            w_xkin[pt] = wx_kin;
+            w_ekin[pt] = we_kin;
+            weights_cent[pt] = w_cent;
+            weights_vne[pt] = w_vne;
         }
     }
+
+    /* Each matrix row is independent. Every element sums quadrature points in the
+     * same fixed order, so OpenMP and serial builds produce bit-identical matrices. */
+#ifdef _OPENMP
+#pragma omp parallel for schedule(static)
+#endif
+    for (int i = 0; i < nb; ++i) {
+        for (int j = i; j < nb; ++j) {
+            double s = 0.0, t = 0.0, v = 0.0;
+            for (size_t pt = 0; pt < n_pts; ++pt) {
+                size_t pt_basis = pt * (size_t)nb;
+                double vi = b_val[pt_basis + (size_t)i];
+                double dxi_i = b_dxi[pt_basis + (size_t)i];
+                double det_i = b_det[pt_basis + (size_t)i];
+                double vj = b_val[pt_basis + (size_t)j];
+                s += w_dv[pt] * vi * vj;
+                t += w_xkin[pt] * dxi_i * b_dxi[pt_basis + (size_t)j]
+                   + w_ekin[pt] * det_i * b_det[pt_basis + (size_t)j]
+                   + weights_cent[pt] * vi * vj;
+                v += weights_vne[pt] * vi * vj;
+            }
+            ws->S[(size_t)i * (size_t)nb + (size_t)j] = s;
+            ws->T[(size_t)i * (size_t)nb + (size_t)j] = t;
+            ws->V[(size_t)i * (size_t)nb + (size_t)j] = v;
+        }
+    }
+    free(scratch);
 
     for (int i = 0; i < nb; ++i) {
         for (int j = i; j < nb; ++j) {
@@ -362,7 +398,8 @@ int32_t qtaim_h2p_lchem_max(
     const qtaim_h2p_lchem_params *params,
     qtaim_h2p_lchem_result *out_res)
 {
-    if (!params || !out_res || params->R_bohr <= 0.15) return QTAIM_ERR_ARG;
+    if (!params || !out_res || !isfinite(params->R_bohr) || params->R_bohr <= 0.15) return QTAIM_ERR_ARG;
+    if ((params->rung_flags & QTAIM_LCHEM_QED_LAMB) && params->R_bohr > 7.0) return QTAIM_ERR_ARG;
 
     qtaim_h2p_ws *ws = (qtaim_h2p_ws *)calloc(1u, sizeof(qtaim_h2p_ws));
     if (!ws) return QTAIM_ERR_NOMEM;
@@ -788,17 +825,16 @@ int32_t qtaim_h2p_lchem_max(
         }
     }
 
-    /* Radiative QED (Bethe-log self-energy + Uehling vacuum polarization + O(alpha^4)) */
-    double E_qed_1 = 0.0, E_qed_2 = 0.0, E_qed_4 = 0.0;
+    /* Fixed-nucleus electronic leading O(alpha^3) Bethe-log contact term; recoil and higher orders omitted. */
+    double E_qed_1 = 0.0, E_qed_2 = 0.0;
     if (fl & QTAIM_LCHEM_QED_LAMB) {
         double ln_k0 = qtaim_bethe_lnk0(R);
         double ln_ia2 = 2.0 * log(c_val);
-        double pref3 = (4.0 * alpha_fs * alpha_fs * alpha_fs / 3.0) * (ln_ia2 - ln_k0 + 19.0 / 30.0 - 0.20);
+        double pref3 = (4.0 * alpha_fs * alpha_fs * alpha_fs / 3.0) * (ln_ia2 - ln_k0 + 19.0 / 30.0);
         E_qed_1 = pref3 * rho_n1;
         E_qed_2 = pref3 * rho_n2;
-        E_qed_4 = QTAIM_PI * (alpha_fs * alpha_fs * alpha_fs * alpha_fs) * (427.0 / 192.0 - 0.5 * log(2.0)) * (rho_n1 + rho_n2);
     }
-    const double E_qed_tot = E_qed_1 + E_qed_2 + E_qed_4;
+    const double E_qed_tot = E_qed_1 + E_qed_2;
 
     const double E_stark_par = (fl & QTAIM_LCHEM_E_PAR) ? (-d_perm * F_z - 0.5 * alpha_par * F_z * F_z) : 0.0;
     const double E_stark_perp = (fl & QTAIM_LCHEM_E_PERP) ? (-0.5 * alpha_perp * F_x * F_x) : 0.0;
@@ -809,7 +845,7 @@ int32_t qtaim_h2p_lchem_max(
 
     const double shared_bulk = E0_bo + E_stark_perp + E_mag_dia + E_dboc
                              + ((fl & QTAIM_LCHEM_NUCLEI_3B) ? E_nonbo_2nd : 0.0)
-                             + E_mv + E_recoil_rel + E_rot + E_cavity_pf + E_qed_4;
+                             + E_mv + E_recoil_rel + E_rot + E_cavity_pf;
     const double E_iqa_1 = N1 * shared_bulk + 0.5 * E_stark_par + E_fns_1 + E_darwin_1 + E_qed_1;
     const double E_iqa_2 = E_total_max - E_iqa_1;
 

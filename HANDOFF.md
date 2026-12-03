@@ -1,4 +1,21 @@
-# `QTAIM` `v1.4.0` Architecture, Zero-ODE Solvers, & Dirac–Maxwell Subsystem Horizon Handoff
+# `QTAIM` Architecture, Zero-ODE Solvers, & Dirac–Maxwell Subsystem Horizon Handoff
+
+## Current implementation update (2026-12-03)
+
+- The H₂⁺/HD⁺ summit is a finite variational model. `E_QED_tot` includes only the fixed-nucleus electronic leading
+  O(α³) Bethe-log radiative contact term. The published table is interpolated on 0–7 bohr and QED requests above
+  7 bohr are rejected; finite-mass recoil terms and higher radiative orders are omitted. See
+  [SCIENCE_HANDOFF.md](SCIENCE_HANDOFF.md) for the derivation, sources, and remaining limits.
+- Channel assembly reuses basis values at quadrature nodes and uses OpenMP across independent matrix rows. Each matrix
+  element keeps a fixed quadrature accumulation order. Serial and threaded H₂⁺ results compare bit for bit. See
+  [PERFORMANCE_HANDOFF.md](PERFORMANCE_HANDOFF.md); a preliminary local default-build sample measured 2.33× at 22
+  threads, while an optimized Release-build benchmark remains to be done.
+- `cmake --build build -j 22` succeeded. All eight CTests passed, including modular and amalgamated C, native Wolfram,
+  C/Wolfram FFI parity, evaluated notebook replay, and examples. The site builder produced 55 pages in 8 sections with
+  zero problems.
+- The v1.4.0 architecture and v1.5.0 checkpoint below are historical notes. Recheck Git and hosted-site state before
+  resuming work. The configured website mirror is `site.local.json`; `tools/upload.py --go` also publishes staged data,
+  so use its `sync_tree` helper for a site-only mirror when data publication is not requested.
 
 ## 1. Repository & Triple-Stack ABI Status (`v1.4.0`)
 
@@ -68,8 +85,8 @@ All five quantum chemistry host codes are synced to amalgamated `dist/QTAIM.{h,c
 
 ```bash
 # 1. Build out-of-source C17 + WL15 + evaluated .nb targets and run all 8 Triple-Stack CTests
-cmake --build /home/ecbrown/src/QTAIM/build -j 6
-ctest --test-dir /home/ecbrown/src/QTAIM/build -j 1 --output-on-failure
+cmake --build /home/ecbrown/src/QTAIM/build -j 22
+OMP_NUM_THREADS=22 OMP_DYNAMIC=FALSE ctest --test-dir /home/ecbrown/src/QTAIM/build -j 1 --output-on-failure
 
 # 2. Run standalone WL15 L_chem {dyadic, G} horizon interrogation verifier (respecting 4-seat cap)
 /home/ecbrown/src/QTAIM/wolfram/run_seat_guarded_wolfram.sh \
@@ -77,20 +94,19 @@ ctest --test-dir /home/ecbrown/src/QTAIM/build -j 1 --output-on-failure
   /home/ecbrown/src/QTAIM/wolfram/InterrogateHorizonsLChem.wls \
   /home/ecbrown/src/QTAIM
 
-# 3. Rebuild all 55 static site pages (0 awaiting review, 0 problems) and deploy live
+# 3. Rebuild all static site pages
 python3 /home/ecbrown/src/QTAIM/tools/build_site.py --rfwb /home/ecbrown/src/rfwb
-python3 /home/ecbrown/src/QTAIM/tools/upload.py --go
 ```
+
+For a site-only local mirror, load `site_host.local_dir` from ignored `site.local.json` and call
+`tools.upload.sync_tree("docs", site_host.local_dir)`. `tools/upload.py --go` also publishes staged data to the data
+host; only run it when that separate upload is explicitly requested. Pushing `master` publishes the committed `docs/`
+tree through GitHub Pages; both actions require the maintainer's explicit authorization.
 
 ---
 
-## 7. v1.5.0 work in progress (stopped 2026-12-02, uncommitted)
+## 7. Historical v1.5.0 checkpoint (2026-12-02)
 
-Out of agent credits mid-task. State, open problems, and resume order are recorded in the session handoff artifact
-(`~/.gemini/antigravity-cli/brain/e991acf0-caaf-4aa8-bf8e-b4824c423534/handoff.md`). Summary:
-
-- Uncommitted in this repo: `src/qtaim_h2p_lchem.c` (new), `include/QTAIM.h`, `CMakeLists.txt` (1.5.0), `CONVENTIONS.md`, `src/QTAIM.c`, `src/qtaim_linalg.c`, `wolfram/*`, `tests/test_qtaim_c.c`, `site.json`, `tools/build_site.py`, `site/*`.
-- CTests: 8/8 pass on v1.5.0 (C17, amalgamation, native WL15, WL15 FFI parity on 30 observables, notebook replay, example).
-- Site: "The Climb" renamed "The Ladder" in source but not built; `/climb/` redirect emitter written; rung pages other than `h2p-lchem-max` are unverified drafts.
-- Not done: review gate, `conventions.html` 1.5.0, host-fork sync, push, deploy. Live site and forks remain v1.4.0.
-- Notation: never print literal `{dyadic, G}`; write "side by side in dyadic and Geometric Algebra G form".
+An earlier session stopped with the v1.5.0 implementation, site review, push, and deployment still in progress. Its
+“uncommitted” and “not done” statements are obsolete after the 2026-12-03 update above. The old private session handoff
+is intentionally not required to resume this repository; use `SCIENCE_HANDOFF.md` and `PERFORMANCE_HANDOFF.md`.

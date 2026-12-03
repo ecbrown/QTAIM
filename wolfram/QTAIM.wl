@@ -45,7 +45,7 @@ qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelu
 qtaimComptonErfCoulomb::usage = "qtaimComptonErfCoulomb[r, lambdaC] evaluates the auto-telescoping Compton Erf-Coulomb potential and radial field (exact 1/r when lambdaC <= 0).";
 qtaimComptonPOVMWeight::usage = "qtaimComptonPOVMWeight[sSigned, meanCurvH, lambdaC] evaluates the curvature-corrected Furry-Compton POVM weight (Heaviside when lambdaC <= 0).";
 qtaimWfnFromSectorPlugin::usage = "qtaimWfnFromSectorPlugin[pluginAssoc] builds a tagged wavefunction Association from an osp(2 M_F | 2 M_B) -> G_{4,4,0} sector plugin.";
-qtaimH2pLChemMax::usage = "qtaimH2pLChemMax[paramsAssoc] solves the full 15-rung L_chem + radiative QED summit Hamiltonian for H2+ or HD+ in cusp-exact Laguerre-Legendre prolate-spheroidal ETOs and partitions observables across Bader's atoms.";
+qtaimH2pLChemMax::usage = "qtaimH2pLChemMax[paramsAssoc] evaluates the 15-rung H2+/HD+ summit model with a variational Laguerre-Legendre prolate-spheroidal basis. E_QED_tot contains only the fixed-nucleus electronic leading O(alpha^3) Bethe-log radiative contact term, using the published H2+ table for 0 <= R <= 7 bohr; nuclear recoil and higher radiative orders are omitted.";
 
 Begin["`Private`"];
 
@@ -2046,7 +2046,7 @@ qtaimWfnFromSectorPlugin[pluginAssoc_Association] := Module[
 ];
 
 (* -------------------------------------------------------------------------
- * 10. Full 15-Rung L_chem + Radiative QED Summit Solver for H2+ & HD+ (v1.5.0)
+ * 10. 15-Rung L_chem Summit Model for H2+ & HD+ (v1.5.0)
  * ------------------------------------------------------------------------- *)
 
 laguerreGenWL[n_Integer, a_, x_] := Module[{l0, l1, k, lk},
@@ -2110,15 +2110,16 @@ gaussLaguerreScaledWL[n_Integer, scale_?NumericQ] := Module[
 ];
 
 betheLnK0WL[rVal_?NumericQ] := Module[{rTab, bTab, rv, k, t},
-  rTab = {0.0, 0.5, 1.0, 1.4, 1.8, 2.0, 2.2, 2.6, 3.0, 3.5, 4.0, 5.0, 6.0, 10.0};
+  rTab = {0.0, 0.5, 1.0, 1.4, 1.8, 2.0, 2.2, 2.6, 3.0, 3.5, 4.0, 5.0, 6.0, 7.0};
   bTab = {
-    4.3704229, 3.8421100, 3.3522750, 3.1494120, 3.0428510,
-    3.0125646, 2.9927100, 2.9729400, 2.9668200, 2.9675100,
-    2.9708200, 2.9776500, 2.9814200, 2.9841286
+    4.370422917, 3.215803070, 3.062912414, 3.027454949, 3.015147393,
+    3.012508830, 3.010932968, 3.009099455, 3.007520064, 3.004987392,
+    3.001853814, 2.995328425, 2.990304442, 2.987243004
   };
   rv = N[rVal];
-  If[rv <= rTab[[1]], Return[bTab[[1]], Module]];
-  If[rv >= rTab[[14]], Return[bTab[[14]], Module]];
+  If[!(NumericQ[rv] && rTab[[1]] <= rv <= rTab[[14]]), Return[Indeterminate, Module]];
+  If[rv == rTab[[1]], Return[bTab[[1]], Module]];
+  If[rv == rTab[[14]], Return[bTab[[14]], Module]];
   Do[
     If[rv >= rTab[[k]] && rv <= rTab[[k + 1]],
       t = (rv - rTab[[k]]) / (rTab[[k + 1]] - rTab[[k]]);
@@ -2126,7 +2127,7 @@ betheLnK0WL[rVal_?NumericQ] := Module[{rTab, bTab, rv, k, t},
     ],
     {k, 1, 13}
   ];
-  bTab[[6]]
+  Indeterminate
 ];
 
 evalSigmaBatchWL[alpha_?NumericQ, xiVec_List, etaVec_List, cG_List, cU_] := Module[
@@ -2271,7 +2272,7 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
    qzzElAll, qzzTot2, qDBohr2, nqccDkHz, zCM, iMol, r1CM, r2CM, gRotNuc, iDrag, iCap, iEff, gRotTot,
    jVal, eRot, wDrv, gDamp, reAlphaW, imAlphaW, verdetPerB, betaZZZ, alphaPrimeXY,
    eCavityPF, nPhoton, dPerm, lc, wc, gPF, hPF, em2, zm2, z2m, evPF, vPF, ordPF,
-   eQED1, eQED2, eQED4, lnK0, lnIA2, pref3, eQEDTot, eStarkPar, eStarkPerp, eTotalMax,
+   eQED1, eQED2, lnK0, lnIA2, pref3, eQEDTot, eStarkPar, eStarkPerp, eTotalMax,
    sharedBulk, eIQA1, eIQA2, gSuperNorm},
 
   rVal = N[Lookup[paramsAssoc, "RBohr", 2.0]];
@@ -2279,6 +2280,9 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
     Return[Failure["InvalidRBohr", <|"RBohr" -> rVal|>], Module]
   ];
   fl   = BitAnd[Round[Lookup[paramsAssoc, "rungFlags", 32767]], 32767];
+  If[BitAnd[fl, 16384] != 0 && rVal > 7.0,
+    Return[Failure["BetheLogOutOfRange", <|"RBohr" -> rVal, "MaximumRBohr" -> 7.0|>], Module]
+  ];
   isHD = If[Round[Lookup[paramsAssoc, "isHDPlus", 0]] != 0, 1, 0];
   cVal = N[Lookup[paramsAssoc, "cAU", 137.035999084]];
   If[cVal <= 0.0, cVal = 137.035999084];
@@ -2585,16 +2589,15 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
     nPhoton   = (vPF[[1, 3]]^2 + vPF[[1, 4]]^2) + 2.0 * (vPF[[1, 5]]^2 + vPF[[1, 6]]^2)
   ];
 
-  eQED1 = 0.0; eQED2 = 0.0; eQED4 = 0.0;
+  eQED1 = 0.0; eQED2 = 0.0;
   If[BitAnd[fl, 16384] != 0,
     lnK0  = betheLnK0WL[rVal];
     lnIA2 = 2.0 * Log[cVal];
-    pref3 = (4.0 * (alphaFS^3) / 3.0) * (lnIA2 - lnK0 + 19.0 / 30.0 - 0.20);
+    pref3 = (4.0 * (alphaFS^3) / 3.0) * (lnIA2 - lnK0 + 19.0 / 30.0);
     eQED1 = pref3 * rhoN1;
-    eQED2 = pref3 * rhoN2;
-    eQED4 = Pi * (alphaFS^4) * (427.0 / 192.0 - 0.5 * Log[2.0]) * (rhoN1 + rhoN2)
+    eQED2 = pref3 * rhoN2
   ];
-  eQEDTot = eQED1 + eQED2 + eQED4;
+  eQEDTot = eQED1 + eQED2;
 
   eStarkPar  = If[BitAnd[fl, 1] != 0, -dPerm * fZ - 0.5 * alphaPar * (fZ^2), 0.0];
   eStarkPerp = If[BitAnd[fl, 2] != 0, -0.5 * alphaPerp * (fX^2), 0.0];
@@ -2605,7 +2608,7 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
 
   sharedBulk = e0BO + eStarkPerp + eMagDia + eDBOC +
                If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0] +
-               eMV + eRecoilRel + eRot + eCavityPF + eQED4;
+               eMV + eRecoilRel + eRot + eCavityPF;
   eIQA1 = n1Pop * sharedBulk + 0.5 * eStarkPar + eFns1 + eDarwin1 + eQED1;
   eIQA2 = eTotalMax - eIQA1;
 

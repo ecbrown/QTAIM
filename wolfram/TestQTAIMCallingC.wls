@@ -215,7 +215,7 @@ assertTrue[
   "WL15 <-> C17 Zero-ODE 3D Lyapunov DAG parity"
 ];
 
-(* 7. Cross-Stack WL15 <-> C17 v1.5.0 H2+ & HD+ Full 15-Rung L_chem + Radiative QED Summit Parity *)
+(* 7. Cross-Stack WL15 <-> C17 v1.5.0 H2+/HD+ 15-Rung Summit Model Parity *)
 lcSpecHD = <|
   "isHDPlus" -> 1, "rungFlags" -> 32767, "JRot" -> 1, "RBohr" -> 2.0,
   "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20,
@@ -230,6 +230,19 @@ lcMaxRelDiff = Max[MapThread[
 assertTrue[
   Keys[lcWL] === Keys[lcC] && lcMaxRelDiff < 1.*^-10,
   "WL15 <-> C17 HD+ All-Switches-On L_chem Summit 30-observable parity maxRelDiff=" <> ToString[CForm[lcMaxRelDiff]]
+];
+
+(* Check the C Bethe-log path against the native WL path at independent table nodes. *)
+Do[
+  refSpec = <|"isHDPlus" -> 0, "rungFlags" -> 16384, "RBohr" -> refR|>;
+  refWL = qtaimH2pLChemMax[refSpec];
+  refC = qtaimCH2pLChemMax[refSpec];
+  assertTrue[
+    Abs[refWL["EQEDTot"] - refC["EQEDTot"]] < 1.*^-13 &&
+    Abs[refWL["EtotalMax"] - refC["EtotalMax"]] < 1.*^-13,
+    "H2+ fixed-nucleus alpha^3 radiative-contact parity at R=" <> ToString[refR]
+  ],
+  {refR, {0.5, 2.0, 7.0}}
 ];
 
 WriteString["stdout", "PASS: Stack 3 WL15 ForeignFunctionLoad <-> C17 parity verified across s..i (Keith 1..84), MD 1e, Crystals, G_{4,4,0}/Dyadics, Zero-ODE, & v1.5.0 L_chem Summit.\n"];

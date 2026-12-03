@@ -1,13 +1,13 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
- "rfwb": "3575d15",
- "qtaim": "b1bdb20-dirty",
- "conventions_sha256": "421bec0dde02eb44c9170db93a8e33da82a361182f21589dcba16a1073906446",
+ "rfwb": "6af3420",
+ "qtaim": "e42b91d-dirty",
+ "conventions_sha256": "af9825471a7badc911b3545b64fd0ae70e5f90266528e234aa00a537f25b2fd2",
  "preview": false,
  "sections": [
   "introduction",
   "iqa",
-  "climb",
+  "ladder",
   "research",
   "essays",
   "questions",
@@ -212,7 +212,7 @@
    "slug": "qa-h2o-lcao-zero-ode",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom in {dyadic, G}—and can we compute QTAIM properties with zero ODE path tracing?",
+   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra G form—and can we compute QTAIM properties with zero ODE path tracing?",
    "source": "site/articles/qa-h2o-lcao-zero-ode.html",
    "files": {},
    "review": {
@@ -394,7 +394,7 @@
    "slug": "research-lchem-subsystem-horizons",
    "section": "research",
    "origin": "qtaim",
-   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem in {dyadic, G}—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra G form—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
    "source": "site/articles/research-lchem-subsystem-horizons.html",
    "files": {},
    "review": {
@@ -407,7 +407,7 @@
    "slug": "research-horizon-ehrenfest-stress",
    "section": "research",
    "origin": "qtaim",
-   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions in {dyadic, G}",
+   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra G form",
    "source": "site/articles/research-horizon-ehrenfest-stress.html",
    "files": {},
    "review": {

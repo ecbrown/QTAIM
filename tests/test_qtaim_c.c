@@ -20,6 +20,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 
 int main(void)
 {
@@ -638,7 +641,7 @@ int main(void)
         qtaim_wfn_destroy(w_hehp);
     }
 
-    /* 10. v1.5.0 Full 15-Rung L_chem + Radiative QED Summit Solver (H2+ & HD+) */
+    /* 10. v1.5.0 15-Rung L_chem Summit Model (H2+ & HD+) */
     {
         qtaim_h2p_lchem_params ph2 = {0}, phd = {0};
         qtaim_h2p_lchem_result rh2, rhd;
@@ -674,6 +677,27 @@ int main(void)
                     rh2.E_BO, rh2.alpha_par, rh2.E_Dirac_shift);
             return 1;
         }
+#ifdef _OPENMP
+        {
+            qtaim_h2p_lchem_result rh2_serial;
+            int n_threads = omp_get_max_threads();
+            int was_dynamic = omp_get_dynamic();
+            if (n_threads > 1) {
+                omp_set_dynamic(0);
+                omp_set_num_threads(1);
+                if (qtaim_h2p_lchem_max(&ph2, &rh2_serial) != QTAIM_OK) {
+                    fprintf(stderr, "FAIL: serial H2+ summit solve returned error\n");
+                    return 1;
+                }
+                omp_set_num_threads(n_threads);
+                omp_set_dynamic(was_dynamic);
+                if (memcmp(&rh2, &rh2_serial, sizeof(rh2)) != 0) {
+                    fprintf(stderr, "FAIL: H2+ OpenMP and serial summit results differ\n");
+                    return 1;
+                }
+            }
+        }
+#endif
         if (fabs((rhd.N_atom1 + rhd.N_atom2) - 1.0) > 1e-14 ||
             fabs((rhd.E_IQA_atom1 + rhd.E_IQA_atom2) - rhd.E_total_max) > 1e-14 ||
             !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) ||
@@ -689,6 +713,15 @@ int main(void)
             fabs(buf30[15] - rhd.E_total_max) > 1e-15 ||
             fabs(buf30[26] - rhd.NQCC_D_kHz) > 1e-13) {
             fprintf(stderr, "FAIL: qtaim_h2p_lchem_max_flat mismatch\n");
+            return 1;
+        }
+
+        qtaim_h2p_lchem_params p_out_of_range = {0};
+        qtaim_h2p_lchem_result r_out_of_range;
+        p_out_of_range.rung_flags = QTAIM_LCHEM_QED_LAMB;
+        p_out_of_range.R_bohr = 7.01;
+        if (qtaim_h2p_lchem_max(&p_out_of_range, &r_out_of_range) != QTAIM_ERR_ARG) {
+            fprintf(stderr, "FAIL: QED Bethe-log request outside published R range was accepted\n");
             return 1;
         }
     }
