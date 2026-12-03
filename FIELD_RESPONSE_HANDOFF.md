@@ -209,3 +209,10 @@ by themselves. `ias_h2p.py` demonstrates the general curved-surface traction cal
 the next review should extend the force/topology comparison across $R$, then to finite-mass HD⁺ and transverse-field
 surfaces. Keep the research prototype separate from the production C17/WL/WL+C contract until it is independently
 validated.
+
+The production QTAIM package already has `qtaim_ias_gauss_maxwell_zero_ode` in C17, native-WL
+`qtaimIASGaussMaxwellZeroODE`, and WL+C `qtaimCIASGaussMaxwellZeroODE` wrappers. They solve bounded 2D zero-flux
+IAS patches and report area/zero-flux diagnostics. Reuse this surface representation; the missing production capability
+for the proposed mechanics comparison is electronic quantum-stress traction and virial integrated over the actual
+curved IAS, with its local normal and quadrature exposed consistently in all three stacks. The existing `G` stress
+routine is Maxwell stress, not the electronic Bader stress, so keep those tensors separate.
