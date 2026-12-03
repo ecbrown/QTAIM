@@ -56,6 +56,12 @@ reads `AGENTS.md` itself only where there is no `CLAUDE.md`. Edit this file, nev
 - **Licences:** code is MIT (`LICENSE`); text and figures are CC BY 4.0 (`LICENSE-CONTENT.md`).
 - **Processes:** kill only processes you started, by their PID; never by name or pattern.
 
+## Conventions, `{dyadic, G}` horizon notation, and host forks (`v1.4.0`)
+
+- **Canonical contracts:** read `CONVENTIONS.md` and `HANDOFF.md` before modifying public structs, `G_{4,4,0}` / `{dyadic, G}` algebra, or zero-flux horizon articles.
+- **Notation & HTML/MathML/SVG guardrails:** use calligraphic `ℒ` for Lagrangian densities and upright `L` for integrated subsystem Lagrangians, strictly downstairs `BO` (`ℒ_BO`, `E_BO`), scalar `Γ_chem(x) > 0` for the Schwinger–Bader osmotic density, `Γ_{i,j}(r)` / `Γ_i^μ(x)` for the Schwinger–Noether polymomentum flux-traction matrix (`ν_{A,μ} = -η_{μν} N_A^ν = γ_S(-u_n/c, n_A)` under West-Coast `(+1,-1,-1,-1)`), and `ρ_{pq}(r)` for 1-RDM elements. Every HTML article must parse cleanly under `xml.etree.ElementTree` (including `<meta>`, `<math>`, and `#rrggbb`-only `<svg>` blocks, with zero `mathvariant="bold"`, zero `!`, zero raw backticks outside `<code>`, and `[read]` used only for locally verified primary texts).
+- **External quantum chemistry forks (`pyscf`, `cp2k`, `OpenMolcas`, `dalton`, `dirac`):** `origin` points to upstream while `github` (`https://github.com/ecbrown/<repo>.git`) and `gitlab` (`git@gitlab.com:ecbrown/dirac.git`) hold branch `ecbrown`. Never push to any remote unless explicitly asked; on `OpenMolcas`, keep `src/qtaim_util/QTAIM.{h,c}` 100% 7-bit ASCII with its 10-line LGPL v2.1 banner.
+
 ## Agent files
 
 Each agent's file loading was checked on 2026-11-30, against Claude Code 2.1.333, Codex 0.172.0, Antigravity CLI
