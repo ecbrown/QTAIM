@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>How nuclear mass moves a QTAIM basin in HD⁺ · QTAIM</title>
+<meta name="description" content="A fixed-R H₂⁺/HD⁺ non-Born–Oppenheimer comparison, explained in Cartesian dyadic and Geometric Algebra notation, with computed density, basin, and zero-flux surface changes." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← The Ladder</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">The Ladder · Isotope mass and QTAIM</div>
+  <h1>Mass changes the QTAIM basin without changing the clamped-nucleus electronic Hamiltonian</h1>
+  <p class="lede">If H₂⁺ and HD⁺ have the same fixed-nuclei electronic problem at the same bond length, why does the deuterium side gain a different QTAIM population when nuclear motion is resolved?</p>
+</header>
+
+<nav class="callout" aria-label="Sections">
+  <b>In this result</b>
+  <ol>
+    <li><a href="#systems">Two isotopologues, one clamped-nucleus reference</a></li>
+    <li><a href="#result">The computed basin and surface changes</a></li>
+    <li><a href="#dyadic">The Cartesian dyadic description</a></li>
+    <li><a href="#ga">The same result in Geometric Algebra <math><mi>G</mi></math></a></li>
+    <li><a href="#scope">What this does and does not establish</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="systems">
+  <h2>1. Two isotopologues, one clamped-nucleus reference</h2>
+  <p>Place H at <math><mrow><mi>z</mi><mo>=</mo><mo>−</mo><mn>1</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math> and the second nucleus at <math><mrow><mi>z</mi><mo>=</mo><mo>+</mo><mn>1</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math>, so the bond length is <math><mrow><mi>R</mi><mo>=</mo><mn>2</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math>. At this geometry, the electronic Hamiltonian contains the same two unit nuclear charges for H₂⁺ and HD⁺:</p>
+  <div class="eq-box">
+    <span class="eq-label">The common fixed-nuclei electronic operator</span>
+    <math display="block"><mrow>
+      <msub><mi>H</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+      <mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msubsup><mo>∇</mo><mi>r</mi><mn>2</mn></msubsup>
+      <mo>−</mo><mfrac><mn>1</mn><msub><mi>r</mi><mi>H</mi></msub></mfrac>
+      <mo>−</mo><mfrac><mn>1</mn><msub><mi>r</mi><mi>D</mi></msub></mfrac>
+      <mo>,</mo><mspace width="0.8em" /><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mo>|</mo><mi>r</mi><mo>−</mo><msub><mi>R</mi><mi>A</mi></msub><mo>|</mo>
+    </mrow></math>
+  </div>
+  <p>The nuclear repulsion <math><mrow><mn>1</mn><mo>/</mo><mi>R</mi></mrow></math> adds a constant to the fixed-geometry energy and does not change the electronic wavefunction. Because both nuclear charges are +1, the clamped-nucleus ground-state density is inversion symmetric at this matched geometry. In that limit, H₂⁺ and HD⁺ have the same electronic density, equal half-electron basin populations, and a planar interatomic zero-flux surface at the midpoint.</p>
+  <p>The mass ramp changes the molecular state by un-clamping the nuclei. For each nonzero <math><mi>λ</mi></math>, the complete nuclear kinetic operator is scaled as <math><mrow><msub><mi>T</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>λ</mi><msub><mi>T</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>, equivalently <math><mrow><msub><mi>M</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>λ</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>M</mi><mi>A</mi></msub><mo>/</mo><mi>λ</mi></mrow></math>. The <math><mi>λ</mi><mo>=</mo><mn>0</mn></math> endpoint is the common clamped Born–Oppenheimer reference; <math><mi>λ</mi><mo>=</mo><mn>1</mn></math> uses the proton and deuteron masses. H₂⁺ is the identical-proton symmetry control. H and D are distinguishable, and the HD⁺ finite-mass kinetic operator is not invariant under inversion through the geometric midpoint.</p>
+  <p>This comparison changes the kinetic and correlation structure of the state. It does not tack a new electron-interaction term onto the fixed-nuclei electronic operator. The plotted observable is the normalized electron density conditioned on <math><mrow><mi>R</mi><mo>=</mo><mn>2</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math> in a molecular body frame, not the vibrationally averaged density.</p>
+</section>
+
+<section class="prose-sec" id="result">
+  <h2>2. The computed basin and surface changes</h2>
+  <p>At physical masses and fixed <math><mi>R</mi><mo>=</mo><mn>2</mn></math> bohr, direct integration gives a small but resolved difference: the right, D-centered basin contains more electron population. Its boundary shifts slightly toward H, expanding the D basin.</p>
+  <div class="eq-box">
+    <span class="eq-label">Physical-mass endpoint, with H left and D right</span>
+    <math display="block"><mrow>
+      <msub><mi>N</mi><mi>D</mi></msub><mo>−</mo><msub><mi>N</mi><mi>H</mi></msub><mo>=</mo><mn>+6.814425650</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> e</mtext>
+      <mo>,</mo><mspace width="1em" />
+      <msub><mi>z</mi><mtext>BCP</mtext></msub><mo>=</mo><mo>−</mo><mn>4.131127374</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><msub><mi>a</mi><mn>0</mn></msub>
+    </mrow></math>
+  </div>
+  <p>The numerical population split separates two effects relative to the Born–Oppenheimer midpoint: the changed density at the fixed plane contributes <math><mrow><mo>+</mo><mn>2.969483375</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> e</mtext></mrow></math>; motion of the zero-flux surface contributes <math><mrow><mo>+</mo><mn>3.846830172</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> e</mtext></mrow></math>. Direct basin integration minus the sum of those two contributions is <math><mrow><mo>−</mo><mn>1.888</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mtext> e</mtext></mrow></math>. We report that residual as computed and do not force population closure.</p>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/mass_ramp.png" alt="Cumulative finite-mass QTAIM observables for H₂⁺ and HD⁺ from the Born–Oppenheimer endpoint to physical nuclear masses" />
+    <figcaption>As the nuclear kinetic energy is turned on, H₂⁺ remains symmetric while HD⁺ develops a basin population difference and a moving bond critical point. The plotted points are samples along one mass interpolation.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/mass_ramp_increments.png" alt="Changes in HD⁺ basin population, BCP position, and BCP density between adjacent mass-scale samples" />
+    <figcaption>These bars are finite differences between adjacent λ samples along this one Hamiltonian path. They are not derivatives and are not independent additive terms in ℒ<sub>chem</sub>.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/density_difference.png" alt="Meridian maps of the H₂⁺ and HD⁺ electron-density changes relative to the clamped-nucleus reference, with zero-flux surfaces overlaid" />
+    <figcaption>At <math><mi>λ</mi><mo>=</mo><mn>1</mn></math>, the isotope-dependent density change is localized around the two nuclei. The gold curve is the computed interatomic zero-flux surface; axial revolution gives the three-dimensional surface.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/isotope_density_difference.png" alt="HD⁺ minus H₂⁺ conditional electron density at physical nuclear masses, shown on a body-frame meridian plane" />
+    <figcaption>This direct isotope difference isolates the HD⁺ asymmetry from the density-shape response that finite nuclear motion also produces in symmetric H₂⁺.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/ias_surface_ramp.png" alt="Body-frame meridian traces of the HD⁺ interatomic zero-flux surface at selected nuclear-mass ramp values" />
+    <figcaption>The small axial displacement is visible in the full surface trace. The surface is not replaced by a plane when isotope symmetry is lost.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/basis_convergence.png" alt="Logarithmic absolute differences in basin population, bond critical point position, and bond critical point density between the selected and enlarged bases across all mass ramp samples" />
+    <figcaption>Each sample is checked against a basis with four more radial and two more angular functions. The maximum absolute changes across 22 comparisons are <math><mrow><mn>7.476</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mtext> e</mtext></mrow></math> for the population difference, <math><mrow><mn>2.208</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>8</mn></mrow></msup><mtext> bohr</mtext></mrow></math> for the BCP coordinate, and <math><mrow><mn>1.828</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mtext> e bohr⁻³</mtext></mrow></math> for its density. These are finite basis-difference diagnostics, not rigorous error bounds.</figcaption>
+  </figure>
+  <figure>
+    <img src="../assets/hdp-mass-ramp/dboc_only_control.png" alt="Fixed-R DBOC-only control showing energy shifts with zero frozen-orbital density and QTAIM response" />
+    <figcaption>The frozen-orbital DBOC control changes a scalar energy while the density and its QTAIM partition remain unchanged. The finite-mass density response above comes from the full three-body state.</figcaption>
+  </figure>
+  <p>H₂⁺ stays symmetric: its right-minus-left population is at roundoff and its BCP remains on the midpoint. This control shows that turning on finite nuclear mass alone need not break a symmetry that the full system still has. HD⁺ differs because inversion through the midpoint exchanges two distinct isotope masses and does not preserve its kinetic operator.</p>
+  <p>The fixed-R slice marginal used to normalize the conditional electron density changes by less than <math><mn>4</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>15</mn></mrow></msup></math> when the quadrature order increases from 32 to 64 at the endpoint. This checks the normalization factor's quadrature, not the integral of the already-normalized conditional density.</p>
+</section>
+
+<section class="prose-sec" id="dyadic">
+  <h2>3. The Cartesian dyadic description</h2>
+  <p>In Cartesian vector notation, QTAIM starts from the scalar field <math><mi>ρ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></math>, its gradient <math><mrow><mi>g</mi><mo>=</mo><mo>∇</mo><mi>ρ</mi></mrow></math>, and the unit normal <math><mover accent="true"><mi>n</mi><mo>^</mo></mover></math> to an interatomic surface. The zero-flux condition is the scalar contraction</p>
+  <div class="eq-box">
+    <math display="block"><mrow><mo>∇</mo><mi>ρ</mi><mo>·</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo>=</mo><mn>0</mn><mspace width="1em" /><mo stretchy="false">(</mo><mi>r</mi><mo>∈</mo><msub><mi>Σ</mi><mrow><mi>H</mi><mi>D</mi></mrow></msub><mo stretchy="false">)</mo></mrow></math>
+  </div>
+  <p>Equivalently, the normal dyadic projector <math><mrow><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo>⊗</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover></mrow></math> removes no part of the density gradient on the surface:</p>
+  <div class="eq-box">
+    <math display="block"><mrow><mo stretchy="false">(</mo><mi>I</mi><mo>−</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo>⊗</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo stretchy="false">)</mo><mo>∇</mo><mi>ρ</mi><mo>=</mo><mo>∇</mo><mi>ρ</mi></mrow></math>
+  </div>
+  <p>The gradient is tangent to the zero-flux surface. The isotope response changes both the field <math><mi>ρ</mi></math> and the surface <math><msub><mi>Σ</mi><mrow><mi>H</mi><mi>D</mi></mrow></msub></math>. For a basin <math><msub><mi>Ω</mi><mi>D</mi></msub></math>, the population remains the ordinary volume integral <math><mrow><msub><mi>N</mi><mi>D</mi></msub><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>D</mi></msub></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo><msup><mi>d</mi><mn>3</mn></msup><mi>r</mi></mrow></math>. The numerical split above distinguishes density change at the original plane from the population carried by the moving boundary. This is the direct way to see how a symmetry change moves QTAIM basins.</p>
+</section>
+
+<section class="prose-sec" id="ga">
+  <h2>4. The same result in Geometric Algebra <math><mi>G</mi></math></h2>
+  <p>In Euclidean geometric algebra, <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> and <math><mover accent="true"><mi>n</mi><mo>^</mo></mover></math> are still vectors. Their geometric product separates into the same scalar dot product and an oriented bivector:</p>
+  <div class="eq-box">
+    <math display="block"><mrow>
+      <mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">)</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover>
+      <mo>=</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo>·</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo stretchy="false">)</mo>
+      <mo>+</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>ρ</mi><mo>∧</mo><mover accent="true"><mi>n</mi><mo>^</mo></mover><mo stretchy="false">)</mo>
+    </mrow></math>
+  </div>
+  <p>On the QTAIM surface the scalar part is zero, exactly the dyadic zero-flux condition. The bivector part retains the orientation of the tangent density gradient relative to the surface normal. An oriented area element may also be written <math><mrow><mi>d</mi><mi>A</mi><mo>=</mo><mi>I</mi><mover accent="true"><mi>n</mi><mo>^</mo></mover><mi>dA</mi></mrow></math>, where <math><mi>I</mi></math> is the Euclidean pseudoscalar. This makes rotations of the body frame and surface orientation explicit, while the scalar density, population integral, and computed numbers remain unchanged.</p>
+  <p>For this fixed-axis isotope comparison, the dyadic form is the shorter route to the numerical response tensor components and plane-versus-surface population split. The <math><mi>G</mi></math> form is a compact route to coordinate-free orientation and frame changes. Neither notation supplies a second physical model: both describe the same conditional density and the same moving surface. Their connection matters as the analysis moves from electron-only <math><mi>ρ</mi></math> to the multicomponent field <math><mi>Γ</mi></math>.</p>
+</section>
+
+<section class="prose-sec" id="scope">
+  <h2>5. What this does and does not establish</h2>
+  <p>This calculation analyzes the conditional electron density <math><msub><mi>ρ</mi><mrow><mi>e</mi><mo>|</mo><mi>R</mi></mrow></msub></math>. It is not yet the multicomponent MC-QTAIM field. For HD⁺, the mass-weighted field is built from the one-particle densities of all quantum species, schematically</p>
+  <div class="eq-box">
+    <math display="block"><mrow>
+      <msub><mi>Γ</mi><mtext>MC</mtext></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo>
+      <mo>=</mo><msub><mi>ρ</mi><mi>e</mi></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo>
+      <mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>M</mi><mi>H</mi></msub></mfrac><msub><mi>ρ</mi><mi>H</mi></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo>
+      <mo>+</mo><mfrac><msub><mi>m</mi><mi>e</mi></msub><msub><mi>M</mi><mi>D</mi></msub></mfrac><msub><mi>ρ</mi><mi>D</mi></msub><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo>
+    </mrow></math>
+  </div>
+  <p>For H₂⁺, the nuclear contribution instead contains the two proton marginals weighted by <math><mrow><msub><mi>m</mi><mi>e</mi></msub><mo>/</mo><msub><mi>M</mi><mi>p</mi></msub></mrow></math>. These species densities are distinct one-particle marginals of the full three-particle reduced density matrix and must be expressed in one common center-of-mass frame. The electron conditional density used here is not a substitute for the electron marginal in <math><msub><mi>Γ</mi><mtext>MC</mtext></msub></math>. The next implementation step is to expose the electron–proton–proton 3-RDM for H₂⁺ and the electron–hydrogen–deuteron 3-RDM for HD⁺, derive and validate their one-particle contractions, and report both the 3D <math><mi>Γ</mi></math>-basin topology and the joint internal-coordinate 3-RDM topology. Proton exchange and spin-statistics sectors must be explicit for H₂⁺; H and D remain distinguishable.</p>
+  <p>The separate fixed-R DBOC-only control changes the energy by <math><mrow><mn>2.591385616</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> Ha</mtext></mrow></math> for H₂⁺ and <math><mrow><mn>1.943860865</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mtext> Ha</mtext></mrow></math> for HD⁺ while a frozen BO electronic orbital leaves <math><mi>ρ</mi></math>, the basin populations, BCP, and IAS unchanged. The full three-body state already contains the finite-mass coupling; the DBOC scalar is not added again.</p>
+  <p>Raw volume-integrated <math><mrow><mi>L</mi><mo stretchy="false">(</mo><mi>Ω</mi><mo stretchy="false">)</mo></mrow></math> values are retained in the research output but are not interpreted here. Electron–nuclear cusps prevent the current generic Hessian volume quadrature from agreeing with the independent IAS surface-flux residual. A cusp-aware integration is still needed before claiming a physical <math><mrow><msub><mi>L</mi><mtext>BO</mtext></msub><mo>+</mo><msub><mi>L</mi><mtext>mass</mtext></msub></mrow></math> result.</p>
+  <p>The next external-field comparison is fixed to the molecular body frame, as requested: longitudinal and transverse static fields will be measured against the same field-free state. The field-dressed density, critical points, and moving zero-flux surface must be computed for each case. A field changes the Hamiltonian; isotope mass here changes the nuclear kinetic structure of the state. These are distinct response paths.</p>
+  <p class="callout"><b>Computed files:</b> <a href="../assets/hdp-mass-ramp/mass_ramp.csv">sampled basin and critical-point data</a>, <a href="../assets/hdp-mass-ramp/mass_ramp_increments.csv">stepwise changes</a>, <a href="../assets/hdp-mass-ramp/basis_convergence.csv">basis comparison data</a>, and <a href="../assets/hdp-mass-ramp/provenance.json">run and source-hash provenance</a>. Full meridian density arrays remain in the research output rather than being copied to the website.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References and provenance</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), <a href="https://doi.org/10.1093/oso/9780198551683.001.0001">publisher record</a> <span class="tag">[record]</span>.</li>
+    <li>S. Bubin, E. Bednarz, and L. Adamowicz, “Charge asymmetry in HD⁺,” <i>J. Chem. Phys.</i> <b>122</b>, 041102 (2005), <a href="https://doi.org/10.1063/1.1850905">doi:10.1063/1.1850905</a> <span class="tag">[record]</span>.</li>
+    <li>M. Goli and S. Shahbazian, “Hidden aspects of the structural theory of chemistry: the MC-QTAIM analysis reveals ‘alchemical’ transformation from a triatomic to a diatomic structure,” <i>Phys. Chem. Chem. Phys.</i> <b>17</b>, 245–255 (2015), <a href="https://doi.org/10.1039/C4CP03722G">doi:10.1039/C4CP03722G</a> <span class="tag">[abstract]</span>.</li>
+    <li>E. Tiesinga <i>et al.</i>, “CODATA recommended values of the fundamental physical constants: 2018,” NIST SP 961 (2019), <a href="https://pml.nist.gov/cuu/pdf/wall_2018.pdf">NIST publication</a> <span class="tag">[record]</span>.</li>
+  </ul>
+  <p>Computed with the full three-body variational solver at fixed <math><mi>R</mi><mo>=</mo><mn>2</mn></math> bohr, 11 nonzero mass-scale samples, and 22 worker processes. The generated record contains 46 solved cases and 22 enlarged-basis comparisons. RFwB base commit <code>6af3420</code>; detailed solver and source hashes are available in the provenance file.</p>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · The Ladder</span>
+  <span><a href="../ladder/">The Ladder</a> · <a href="../h2p-nonbo/">Full non-BO H₂⁺ and HD⁺ study</a> · <a href="../lchem/">ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a></span>
+</footer>
+</main>
+</body>
+</html>

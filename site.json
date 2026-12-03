@@ -952,6 +952,23 @@
       }
     },
     {
+      "slug": "hdp-mass-ramp",
+      "section": "climb",
+      "group": "h2p",
+      "origin": "qtaim",
+      "title": "Mass changes the HD⁺ QTAIM basin without changing the clamped electronic Hamiltonian",
+      "source": "site/articles/hdp-mass-ramp.html",
+      "files": {},
+      "card": "One fixed-R H₂⁺/HD⁺ mass ramp, with the same computed basin response explained in Cartesian dyadic and Geometric Algebra notation.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/hdp-mass-ramp.md"
+      }
+    },
+    {
       "slug": "h2p-driven",
       "section": "climb",
       "group": "h2p",

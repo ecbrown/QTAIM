@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "e42b91d-dirty",
- "conventions_sha256": "af9825471a7badc911b3545b64fd0ae70e5f90266528e234aa00a537f25b2fd2",
+ "qtaim": "aa46dba-dirty",
+ "conventions_sha256": "924a530a1f5836563f6a793ba93a1401b2494393cf34f9b35d72ce0123c09a58",
  "preview": false,
  "sections": [
   "introduction",
@@ -719,6 +719,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/h2p-nonbo.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "hdp-mass-ramp",
+   "section": "climb",
+   "origin": "qtaim",
+   "title": "Mass changes the HD⁺ QTAIM basin without changing the clamped electronic Hamiltonian",
+   "source": "site/articles/hdp-mass-ramp.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/hdp-mass-ramp.md"
    },
    "problems": []
   },

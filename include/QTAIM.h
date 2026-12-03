@@ -677,7 +677,9 @@ typedef struct qtaim_sector_plugin {
     /* Project osp(2 M_F | 2 M_B) state into a qtaim_wfn* handle (1-RDM + tagged cumulant + <EDF>) */
     int32_t   (*build_wfn)(void *pctx, qtaim_ctx *ctx, qtaim_wfn **wfn_out);
 
-    /* Optional direct G_{4,4,0} body-frame osmotic scalar Gamma_chem(y) > 0 & 4-current/Faraday jet */
+    /* Optional provider-supplied body-frame scalar/current jet. Its field definition and status
+     * belong to the provider; this callback alone does not define an all-particle MC-QTAIM Gamma
+     * or connect the field to QTAIM critical-point/basin analysis. */
     int32_t   (*eval_osmotic_ga44)(
         void *pctx,
         qtaim_int n_pts,
@@ -737,7 +739,8 @@ QTAIM_API int32_t qtaim_covariant_dipole44(
     double *d_shifted3_out);
 
 /* Madelung-Takabayasi-Hestenes 4c polar spinor decomposition in G_{1,3,0}^+ (zero _Complex):
- * proves Gamma_e = J^0 = |psi_L|^2 + |psi_S|^2 > 0 even at the beta = pi/2 Klein horizon (sigma = 0). */
+ * returns the electron-sector density Gamma_e = J^0 = |psi_L|^2 + |psi_S|^2 >= 0. It may vanish
+ * at nodes and is not the mass-weighted all-particle MC-QTAIM field. */
 QTAIM_API int32_t qtaim_dirac_polar_mth(
     const double *spinor_even8,
     double *gamma_osm_out,

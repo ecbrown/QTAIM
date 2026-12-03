@@ -18,6 +18,12 @@ source locations against the current tree. Treat C/Wolfram parity and closure im
 not independent scientific validation; use primary derivations and independent reference data before promoting claims
 or passing site reviews.
 
+For the first fixed-axis static electric-field rung, read [FIELD_RESPONSE_HANDOFF.md](FIELD_RESPONSE_HANDOFF.md). It
+specifies the field-dressed QTAIM observables, state comparisons, spin/exchange scope, and the dyadic-to-`G` mapping.
+
+For the fixed-R H₂⁺/HD⁺ finite-mass result, its limits, and the `ρ`-to-`Γ` implementation sequence, read
+[MASS_RESPONSE_HANDOFF.md](MASS_RESPONSE_HANDOFF.md).
+
 For the H₂⁺/HD⁺ summit, `E_QED_tot` currently contains only the fixed-nucleus electronic leading O(α³) Bethe-log radiative contact term.
 Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled calls above 7 bohr are rejected. Finite-mass
 α³ recoil terms and higher radiative orders are omitted, so do not describe this output as complete radiative QED.
@@ -75,8 +81,8 @@ Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled cal
 
 ## Conventions, `{dyadic, G}` horizon notation, and host forks (`v1.4.0`)
 
-- **Canonical contracts:** read `CONVENTIONS.md` and `HANDOFF.md` before modifying public structs, `G_{4,4,0}` / `{dyadic, G}` algebra, or zero-flux horizon articles.
-- **Notation & HTML/MathML/SVG guardrails:** use calligraphic `ℒ` for Lagrangian densities and upright `L` for integrated subsystem Lagrangians, strictly downstairs `BO` (`ℒ_BO`, `E_BO`), scalar `Γ_chem(x) > 0` for the Schwinger–Bader osmotic density, `Γ_{i,j}(r)` / `Γ_i^μ(x)` for the Schwinger–Noether polymomentum flux-traction matrix (`ν_{A,μ} = -η_{μν} N_A^ν = γ_S(-u_n/c, n_A)` under West-Coast `(+1,-1,-1,-1)`), and `ρ_{pq}(r)` for 1-RDM elements. Every HTML article must parse cleanly under `xml.etree.ElementTree` (including `<meta>`, `<math>`, and `#rrggbb`-only `<svg>` blocks, with zero `mathvariant="bold"`, zero `!`, zero raw backticks outside `<code>`, and `[read]` used only for locally verified primary texts).
+- **Canonical contracts:** read `CONVENTIONS.md` and `HANDOFF.md` before modifying public structs, `G_{4,4,0}` / `{dyadic, G}` algebra, or zero-flux horizon articles. Read `MULTICOMPONENT_HANDOFF.md` before changing non-BO multicomponent fields or particle-resolved RDMs, and `MASS_RESPONSE_HANDOFF.md` before changing the H₂⁺/HD⁺ finite-mass response study.
+- **Notation & HTML/MathML/SVG guardrails:** use calligraphic `ℒ` for Lagrangian densities and upright `L` for integrated subsystem Lagrangians, strictly downstairs `BO` (`ℒ_BO`, `E_BO`), `Γ_MC(r) = Σ_s (m_e/m_s) ρ_s^(1)(r) ≥ 0` for the nonrelativistic mass-weighted multicomponent field, and `Γ_e(r) = J_e^0(r) = ψ†ψ ≥ 0` for the relativistic electron-sector density. Do not claim either field is strictly positive; do not identify `Γ_e` with the all-particle `Γ_MC`. Keep species- and order-labeled RDMs distinct (`γ_s^(1)`, `Γ_st^(2)`, `Γ_epp^(3)` for H₂⁺, `Γ_eHD^(3)` for HD⁺), and distinguish 3D one-particle-field topology from topology in joint configuration space. A fixed-R mass-only model has no quantum nuclear coordinates and therefore no nuclear RDM. `Γ_{i,j}(r)` / `Γ_i^μ(x)` denotes the proposed Schwinger–Noether polymomentum flux-traction matrix (`ν_{A,μ} = -η_{μν} N_A^ν = γ_S(-u_n/c, n_A)` under West-Coast `(+1,-1,-1,-1)`); it is not a claim that the current library implements that horizon. Every HTML article must parse cleanly under `xml.etree.ElementTree` (including `<meta>`, `<math>`, and `#rrggbb`-only `<svg>` blocks, with zero `mathvariant="bold"`, zero `!`, zero raw backticks outside `<code>`, and `[read]` used only for locally verified primary texts).
 - **External quantum chemistry forks (`pyscf`, `cp2k`, `OpenMolcas`, `dalton`, `dirac`):** `origin` points to upstream while `github` (`https://github.com/ecbrown/<repo>.git`) and `gitlab` (`git@gitlab.com:ecbrown/dirac.git`) hold branch `ecbrown`. Never push to any remote unless explicitly asked; on `OpenMolcas`, keep `src/qtaim_util/QTAIM.{h,c}` 100% 7-bit ASCII with its 10-line LGPL v2.1 banner.
 
 ## Agent files

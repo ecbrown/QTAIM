@@ -41,7 +41,7 @@ qtaimDyadic3x3ToWitt44::usage = "qtaimDyadic3x3ToWitt44[mat3x3] embeds a 3x3 Gib
 qtaimWitt44ToDyadic3x3::usage = "qtaimWitt44ToDyadic3x3[mvB] recovers the 3x3 Gibbs dyadic and trace from a G_{3,3,0}^+ Witt bivector.";
 qtaimMaxwellFaradayStress44::usage = "qtaimMaxwellFaradayStress44[eVec3, bVec3, cAU] builds F = E + c I_4 B and evaluates Maxwell Lagrangian, energy density, Poynting vector, and 3x3 stress dyadic via -F v F / (8 Pi).";
 qtaimCovariantDipole44::usage = "qtaimCovariantDipole44[dRaw3, qNet, shiftY3] shifts D_A = d_raw + Q_A e_o via rotor T_{-Y0} = 1 + (1/2) Y_0 ^ e_inf.";
-qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelung-Takabayasi-Hestenes 4c polar decomposition in G_{1,3,0}^+, proving Gamma_e = J^0 = |psi_L|^2 + |psi_S|^2 > 0.";
+qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelung-Takabayasi-Hestenes 4c polar decomposition and electron-sector density Gamma_e = J^0 = |psi_L|^2 + |psi_S|^2 >= 0; this is not the all-particle MC-QTAIM Gamma.";
 qtaimComptonErfCoulomb::usage = "qtaimComptonErfCoulomb[r, lambdaC] evaluates the auto-telescoping Compton Erf-Coulomb potential and radial field (exact 1/r when lambdaC <= 0).";
 qtaimComptonPOVMWeight::usage = "qtaimComptonPOVMWeight[sSigned, meanCurvH, lambdaC] evaluates the curvature-corrected Furry-Compton POVM weight (Heaviside when lambdaC <= 0).";
 qtaimWfnFromSectorPlugin::usage = "qtaimWfnFromSectorPlugin[pluginAssoc] builds a tagged wavefunction Association from an osp(2 M_F | 2 M_B) -> G_{4,4,0} sector plugin.";

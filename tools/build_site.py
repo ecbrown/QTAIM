@@ -8,6 +8,8 @@ Two page origins are supported:
 - "rfwb" (default): interactive studies built in rfwb, carrying neutral scene JSON files verified by scene.py agree();
 - "qtaim": foundational math/prose articles authored in site/articles/<slug>.html using native MathML.
 
+Static article assets under site/assets/ are copied into docs/assets/ and preview/assets/.
+
 Every page (both "rfwb" and "qtaim") goes live in docs/ only after an independent review has passed ("review.status" ==
 "passed" with a corresponding record in reviews/<slug>.md). --preview builds every available page into preview/ for
 local inspection without touching docs/.
@@ -756,6 +758,9 @@ def main():
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "assets"))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()
+    static_assets = os.path.join(ROOT, "site", "assets")
+    if os.path.isdir(static_assets):
+        shutil.copytree(static_assets, os.path.join(out_dir, "assets"), dirs_exist_ok=True)
     for js in site["shared_js"]:
         shutil.copy2(os.path.join(args.rfwb, "tools", "research", "web", js), os.path.join(out_dir, "assets", js))
     if not args.preview and os.path.isdir(os.path.join(ROOT, "upload")):

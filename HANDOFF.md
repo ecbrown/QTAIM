@@ -42,15 +42,14 @@ Alongside steepest-ascent ODE ray bisection (`qtaim_integrate_basins_3d_iqa`), `
 
 ---
 
-## 3. Unified `Gamma_chem`, `Gamma_i^mu`, & `rho_{pq}` Conventions (`CONVENTIONS.md` §6.6)
+## 3. Multicomponent density, RDM, and horizon status
 
-- **Scalar `Gamma_chem(x) > 0` — Schwinger–Bader Osmotic Density:**
-  - Strictly positive mass-weighted body-frame probability density `u_{CM,mu} J^mu_{prob,e} + sum_a (m_e / M_a) u_{CM,mu} J^mu_{prob,a} + ... = |psi_L|^2 + |psi_S|^2 + ... > 0` (reducing telescopically to `rho(r)` in `L_BO`, and using causal Schwinger–Keldysh `Gamma^cl = (1/2)(Gamma^+ + Gamma^-)` in real-time open dynamics).
-- **Indexed `Gamma_{i,j}(r)` / `Gamma_i^mu(x)` — Schwinger–Noether Polymomentum Flux-Traction Matrix:**
-  - Row `i` indexes the symmetry generator / field channel across `spin(4,4) (+) osp(2M_F | 2M_B)` (`i = 0` amplitude scaling giving `-(1/4) grad_j Gamma_chem`; `i in {1,2,3}` momentum giving stress `-sigma_{ij} + T^EM_{ij} <-> B_Gamma in G^+_{3,3,0}`; `i = phase` giving `J^mu`; `i = vir` giving `D_vir = e_o ^ e_inf`; `i = O` giving internal Witt subspaces).
-  - Column `j in {1,2,3}` or `mu in {0,1,2,3}` indexes the spatial/spacetime divergence slot contracted with `n_A` or with the outward covariant normal 1-form `nu_{A,mu} = -eta_{mu nu} N_A^nu = gamma_S(-u_n/c, n_A)` of the West-Coast spacelike 4-normal `N_A^mu = gamma_S(+u_n/c, n_A)` (`N_A^2 = -1`), where `mu = 0` is `x^0 = c t` delivering Reynolds moving-wall advection `-(u_n/c) Gamma_i^0`.
-- **Orbital / Spinor 1-RDM Matrix Elements `rho_{pq}(r)`:**
-  - Follow McWeeny normalization (`sum_p rho_{pp} = N_e`), keeping `(p, q)` completely separate from `(i, j / mu)`.
+- **Nonrelativistic MC-QTAIM:** `Gamma_MC(r) = sum_s (m_e/m_s) rho_s^(1)(r)` combines species one-body number-density marginals in a common body-frame coordinate. It is nonnegative, not necessarily strictly positive. The current QTAIM topology/basin API still accepts electron `qtaim_wfn` objects; it does not implement general multicomponent Gamma basins.
+- **Relativistic electron sector:** `Gamma_e = J_e^0 = psi_e^dagger psi_e >= 0` is the electron-sector density returned by `qtaim_dirac_polar_mth`. It is not the all-particle `Gamma_MC` and may vanish at nodes. The horizon selector stores metadata; the optional Compton/Erf kernels are not consumed by core basin/IQA routines.
+- **RDM hierarchy:** use species- and order-labeled `gamma_s^(1)`, `Gamma_st^(2)`, `Gamma_epp^(3)` for full non-BO H2+, and `Gamma_eHD^(3)` for full non-BO HD+. Their diagonal is the joint coordinate probability; lower RDMs are contractions. For ordered particle-counting normalization, `Tr Gamma_epp^(3) = 2`, while the corresponding unit-normalized joint probability integrates to 1; `Tr Gamma_eHD^(3) = 1`. State which convention is used. `Gamma_MC` depends on the one-body marginals; pair and three-body RDMs retain correlations.
+- **Two distinct topologies:** the first is ordinary 3D critical-point and zero-flux basin topology of `Gamma_MC`. The full three-body density has joint-coordinate topology; after center-of-mass and rotational reduction its scalar internal-coordinate representation uses the three interparticle distances, their triangle domain, and the correct internal-coordinate measure. H2+ also has proton-exchange symmetry; HD+ has no H-D exchange symmetry. Any numerical factorization of a 3-RDM must name its convention and is not itself a unique physical topology. A fixed-R mass-only model has no quantum nuclear coordinates, so its plot must not be labeled as a proton 3-RDM result.
+- **H$_2^+$ and HD$^+$:** proton exchange statistics in H$_2^+$ couples spatial exchange symmetry to nuclear spin and rotational state. H and D in HD$^+$ are distinguishable. For a spin-free Coulomb Hamiltonian, an equal-mass labeled control has the same symmetric ground-state spatial density as the physical exchange-even state; compare exchange-odd sectors only as separately labeled states, not as an added density term.
+- **Future `Gamma_{i,j}` / `Gamma_i^mu` notation:** the Schwinger–Noether flux-traction matrix and Compton horizon are research proposals, not implemented ABI or zero-flux contracts. Orbital/spinor RDM matrix elements remain `rho_pq` and are not spatial species marginals.
 
 ---
 
