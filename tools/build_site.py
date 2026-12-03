@@ -1,7 +1,7 @@
 """build_site.py: assemble the public site, served by GitHub Pages from master/docs at https://ecbrown.github.io/QTAIM/.
 
 The site is organized as a multi-section landing portal (/) linking to dedicated section pages (/introduction/, /iqa/,
-/climb/, /research/, /commentary/, /essays/, /questions/, /background/, /library/) while preserving flat /<slug>/ URLs for every
+/ladder/, /research/, /commentary/, /essays/, /questions/, /background/, /library/) while preserving flat /<slug>/ URLs for every
 article and interactive study.
 
 Two page origins are supported:
@@ -338,7 +338,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
 
     def rebare(m):
         q = by_id.get(m.group(1))
-        return f"../{q['slug']}/" if (q and q["slug"] in live) else "../climb/#in-review"
+        return f"../{q['slug']}/" if (q and q["slug"] in live) else "../ladder/#in-review"
     src = re.sub(r'https://claude\.ai/artifact/([A-Za-z0-9]+)', rebare, src)
 
     # Rewrite internal page links data-slug="foo" or href="../foo/" when target is not yet live
@@ -497,7 +497,7 @@ def build_sections(site, out_dir, live, preview):
                 '<li><b>1. Bader\'s atoms from Schwinger\'s action principle</b><span>Quantum open systems in real space, step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
                 '<li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li>'
                 '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every bond length, joined across ∂Ω<sub>A</sub> by Green\'s theorem on a punctured atom.</span></li>'
-                '<li><b>4. <a href="../climb/">The Climb</a></b><span>H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals first, then adding one term of ℒ<sub>chem</sub> at a time.</span></li>'
+                '<li><b>4. <a href="../ladder/">The Ladder</a></b><span>H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals first, then climbing every term of ℒ<sub>chem</sub> and radiative QED to the summit.</span></li>'
                 '</ol></section>'
             )
             companion = [q for q in site["pages"] if q["slug"] in (
@@ -524,20 +524,67 @@ def build_sections(site, out_dir, live, preview):
                 parts.append(f'<section class="group"><h2>Companion derivations</h2><ul class="cards">{c_items}</ul></section>')
 
         elif sid == "climb":
+            def rung_link(slug, label):
+                if slug in live:
+                    return f'<a href="../{slug}/">{html.escape(label)}</a>'
+                return html.escape(label)
+
+            rungs = [
+                ("QED", "Radiative Lamb shift (Bethe log + Uehling O(α³, α⁴))", "α³, α⁴", "h2p-lchem-max", "Summit & Dirac+Nuclei"),
+                ("15", "Quantized electromagnetic cavity (Pauli–Fierz)", "g_c, ω_c", "h2p-cavity", "Cavity QED polaritons"),
+                ("14", "Resonant damped E(ω + iΓ_d), SHG β_zzz & Faraday/Verdet", "F(ω), B", "h2p-mixed-opt", "Nonlinear & magneto-optics"),
+                ("13", "Dirac electron with quantum nuclei & recoil", "c, M_a", "h2p-dirac-nuclei", "Breit–Pauli + recoil + QED"),
+                ("12", "Rotational magnetic g_rot & spin–rotation M_K", "J, B, μ_K", "h2p-rot-mag", "Rotational magnetism"),
+                ("11", "Nuclear hyperfine A-tensor & deuteron quadrupole NQCC(D)", "μ_p, μ_d, Q_d", "h2p-moments", "Hyperfine & NQCC"),
+                ("10", "Dirac + magnetic field B (RMB vs RKB & ESR Δg)", "B, c", "h2p-dirac-b", "Dirac + B & 2c PCT"),
+                ("9", "Four-component Dirac electron (+ 2c picture-change)", "c, Z", "h2p-sta", "Dirac in spacetime algebra"),
+                ("8", "Finite nuclear charge distribution (¹H vs ²D)", "r_p, r_d", "h2p-dirac-nuclei", "Finite nuclear size"),
+                ("7", "Quantum nuclei without Born–Oppenheimer (3-body & Γ)", "M_p, M_d", "h2p-nonbo", "Three-body non-BO"),
+                ("6", "Clamped finite nuclear masses & adiabatic DBOC", "μ_12", "h2p-nonbo", "Reduced mass & DBOC"),
+                ("5", "Dynamic electric field E(ω) & laser control", "ω, E(t)", "h2p-omega", "Frequency ω & π-pulse"),
+                ("4", "Static magnetic field B & Aharonov–Bohm flux", "B, Φ_AB", "h2p-ab", "Magnetic B & AB flux"),
+                ("3", "Static transverse electric field across the bond", "F_x", "h2p-e-perp", "Transverse E⊥ & π shells"),
+                ("2", "Static axial electric field along the bond", "F_z", "h2p-field", "Axial Stark field"),
+                ("1", "Clamped-nucleus Born–Oppenheimer reference (ℒ_BO)", "R", "h2p-bo", "BO ETO foundation"),
+            ]
+            lamp = '<span class="lamp-on"><span class="siren-dot"></span>ACTIVE</span>'
+            rows_html = "".join(
+                f'<tr><td class="rung-num">{r[0]}</td><td>{html.escape(r[1])}</td>'
+                f'<td class="rung-dial">{html.escape(r[2])}</td><td>{lamp}</td><td>{lamp}</td>'
+                f'<td>{rung_link(r[3], r[4])}</td></tr>'
+                for r in rungs
+            )
+            summit_title = rung_link("h2p-lchem-max", "H₂⁺ and HD⁺: ℒ_chem to the Max — All 15 Rungs + Radiative QED Simultaneously →")
+            parts.append(
+                f'<section class="summit-hero" aria-labelledby="summit-h">'
+                f'<div class="summit-top">'
+                f'<span class="eyebrow">Summit Scoreboard · Complete H₂⁺ &amp; HD⁺ Closure (Dyadic &amp; Geometric Algebra G)</span>'
+                f'<span class="siren-pill"><span class="siren-dot"></span>All 15 ℒ_chem rungs + QED active · 32 / 32 cells</span>'
+                f'</div>'
+                f'<h2 id="summit-h">{summit_title}</h2>'
+                f'<p>Every electromagnetic, finite-mass, non-adiabatic three-body, nuclear-moment, relativistic Dirac–Breit–Pauli, '
+                f'magneto-optical, quantized Pauli–Fierz cavity, and leading radiative QED term is active and verified across '
+                f'homonuclear H₂⁺ and heteronuclear HD⁺—both term by term down the ladder and with every switch engaged simultaneously.</p>'
+                f'<div class="rung-wrap"><table class="rung-board">'
+                f'<thead><tr><th>Rung</th><th>ℒ<sub>chem</sub> / QED regime</th><th>Dial</th><th>H₂⁺</th><th>HD⁺</th><th>Study</th></tr></thead>'
+                f'<tbody>{rows_html}</tbody></table></div>'
+                f'</section>'
+            )
             parts.append(
                 '<section class="group" aria-labelledby="ladder-h">'
-                '<h2 id="ladder-h">Four rungs</h2>'
+                '<h2 id="ladder-h">Four benchmark tiers</h2>'
                 '<ol class="ladder">'
-                '<li><b>H₂⁺ and HD⁺</b><span>One electron, two nuclei: every term of ℒ<sub>chem</sub>, one page each.</span></li>'
+                '<li><b>H₂⁺ and HD⁺ to the summit</b><span>One electron, two nuclei: all 15 rungs of ℒ<sub>chem</sub> plus radiative QED, individually and all at once.</span></li>'
                 '<li><b>A tetrahedron exploding</b><span>Real H₄³⁺: every kind of critical point in three dimensions, plus spacetime saddles.</span></li>'
-                '<li><b>Two electrons, then H₃⁺</b><span>Correlation and exchange, then the simplest polyatomic molecule.</span></li>'
-                '<li><b>Heavy atoms</b><span>AuH, Au₂, and uranocene, where relativity reshapes the atoms.</span></li>'
+                '<li><b>Two electrons, then H₃⁺</b><span>Full-CI ETO correlation and exchange in H₂, HD, and HeH⁺, then polyatomic H₃⁺ in Explicitly Correlated Gaussians.</span></li>'
+                '<li><b>Heavy &amp; open-shell atoms</b><span>4c Dirac dimers up to Z = 92, chiral (P)/(M)-H₂O₂•+, open-shell B₂⁻, and periodic crystals.</span></li>'
                 '</ol></section><div id="in-review"></div>'
             )
             for g in (grp for grp in site["groups"] if grp.get("section", "climb") == "climb"):
                 g_items = "".join(render_card_li(p, live, preview, prefix="../")
                                   for p in sec_pages if p.get("group") == g["id"])
-                parts.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{g_items}</ul></section>')
+                if g_items:
+                    parts.append(f'<section class="group"><h2>{html.escape(g["title"])}</h2><ul class="cards">{g_items}</ul></section>')
 
         elif sid == "research":
             parts.append(
@@ -611,13 +658,13 @@ def landing(site, live, preview):
         f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: quantum open systems, step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
         f'<li><a href="{lchem_href}"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li>'
         f'<li><a href="{iqa_href}"><b>Interacting Quantum Atoms (IQA)</b></a>: local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every geometry, joined across ∂Ω<sub>A</sub> by Green\'s theorem</li>'
-        f'<li><a href="climb/"><b>The Climb</b></a>: H₂⁺ and HeH⁺ at ΔR = 0.05 bohr in cusp-exact Exponential-Type Orbitals, then one term of ℒ<sub>chem</sub> at a time</li>'
+        f'<li><a href="ladder/"><b>The Ladder</b></a>: H₂⁺, HeH⁺, H₂/HD, and H₃⁺ on the Born–Oppenheimer spine, climbing through all 15 rungs of ℒ<sub>chem</sub> and radiative QED</li>'
         f'</ol>'
         f'<div class="cta-row">'
         f'<a class="btn-primary" href="{bo_href}">1. Bader\'s Atoms →</a>'
         f'<a class="btn-secondary" href="{lchem_href}">2. ℒ<sub>BO</sub> → ℒ<sub>chem</sub> →</a>'
         f'<a class="btn-secondary" href="{iqa_href}">3. IQA Model →</a>'
-        f'<a class="btn-secondary" href="climb/">4. The Climb →</a>'
+        f'<a class="btn-secondary" href="ladder/">4. The Ladder →</a>'
         f'</div></section>'
     )
 
@@ -727,6 +774,14 @@ def main():
             '<meta http-equiv="refresh" content="0; url=../research/">'
             '<link rel="canonical" href="../research/"><title>Moved to Research · QTAIM</title></head>'
             '<body><p>Commentary has moved to <a href="../research/">Research</a>.</p></body></html>\n'
+        )
+    if not any(s["slug"] == "climb" for s in site["sections"]):
+        os.makedirs(os.path.join(out_dir, "climb"), exist_ok=True)
+        open(os.path.join(out_dir, "climb", "index.html"), "w", encoding="utf-8").write(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url=../ladder/">'
+            '<link rel="canonical" href="../ladder/"><title>Moved to The Ladder · QTAIM</title></head>'
+            '<body><p>The Climb is now <a href="../ladder/">The Ladder</a>.</p></body></html>\n'
         )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(landing(site, live, args.preview))
 

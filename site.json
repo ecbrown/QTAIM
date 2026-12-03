@@ -31,12 +31,12 @@
     },
     {
       "id": "climb",
-      "slug": "climb",
-      "nav": "The Climb",
-      "eyebrow": "Interactive 2D & 3D molecule studies across ℒ_BO and ℒ_chem",
-      "title": "The Climb",
-      "lede": "Interactive molecule studies anchored first on the exact Born–Oppenheimer spine—homonuclear H₂⁺, heteronuclear HeH⁺, and two-electron H₂ and HD at ΔR = 0.05 bohr in Exponential-Type Orbitals, plus polyatomic H₃⁺ in Explicitly Correlated Gaussians—followed step by step by static and dynamic electric fields, magnetic fields and Aharonov–Bohm flux, transitions, tunnelling, vibrations, quantum nuclei without Born–Oppenheimer, laser control, exploding tetrahedra, Dirac relativity, and six closed-form 1D/2D toys.",
-      "card": "22 interactive 2D and 3D molecule and exact-toy studies: H₂⁺, HeH⁺, and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, every electromagnetic, nuclear, and relativistic term of ℒ_chem on H₂⁺/HD⁺, exploding H₄³⁺, and six exact toys."
+      "slug": "ladder",
+      "nav": "The Ladder",
+      "eyebrow": "All 15 rungs of ℒ_chem + radiative QED · Interactive 2D & 3D molecule studies",
+      "title": "The Ladder",
+      "lede": "Every electromagnetic, finite-mass, three-body non-Born–Oppenheimer, nuclear-moment, relativistic Dirac–Breit–Pauli, magneto-optical, quantized Pauli–Fierz cavity, and radiative QED term active and verified across H₂⁺ and HD⁺—both rung by rung down the ladder and with every switch engaged simultaneously—anchored on cusp-exact Exponential-Type Orbitals for H₂⁺, HeH⁺, and H₂/HD, Explicitly Correlated Gaussians for H₃⁺, exploding H₄³⁺, and six exact toys.",
+      "card": "30 interactive 2D and 3D molecule and exact-toy studies: H₂⁺ and HD⁺ across all 15 rungs of ℒ_chem plus radiative QED (term by term and all switches on), HeH⁺ and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, exploding H₄³⁺, and six exact toys."
     },
     {
       "id": "research",
@@ -86,6 +86,16 @@
   ],
   "groups": [
     {
+      "id": "summit",
+      "section": "climb",
+      "title": "The Summit: Full ℒ_chem + Radiative QED, All Switches On"
+    },
+    {
+      "id": "h2p",
+      "section": "climb",
+      "title": "H₂⁺ and HD⁺ across the 15 rungs of ℒ_chem, top to bottom"
+    },
+    {
       "id": "bo_eto",
       "section": "climb",
       "title": "Born–Oppenheimer starting point: Exponential-Type Orbitals"
@@ -94,11 +104,6 @@
       "id": "bo_poly",
       "section": "climb",
       "title": "Born–Oppenheimer polyatomic ring: Explicitly Correlated Gaussians"
-    },
-    {
-      "id": "h2p",
-      "section": "climb",
-      "title": "Next steps: H₂⁺ and HD⁺, term by term"
     },
     {
       "id": "tetra",
@@ -366,10 +371,10 @@
       "section": "questions",
       "group": null,
       "origin": "qtaim",
-      "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom in {dyadic, G}—and can we compute QTAIM properties with zero ODE path tracing?",
+      "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra G form—and can we compute QTAIM properties with zero ODE path tracing?",
       "source": "site/articles/qa-h2o-lcao-zero-ode.html",
       "files": {},
-      "card": "From an RHF/6-31G* Gaussian LCAO-MO wavefunction of H₂O to what the Oxygen atom is in classical 3×3 dyadics versus G_{4+M_F,4+M_F,0|M_B,M_B}, the Morse–Smale and Liouville PDE form of the subsystem solution, and QTAIM v1.4.0's three zero-ODE solvers: Pin(4,4) mirror rotors, 2D Chebyshev–Fourier IAS + Gauss–Maxwell Boys surface flux, and 3D monotone Lyapunov DAG sweeps.",
+      "card": "From an RHF/6-31G* Gaussian LCAO-MO wavefunction of H₂O to what the Oxygen atom is side by side in classical 3×3 dyadics and Geometric Algebra G = G_{4+M_F,4+M_F,0|M_B,M_B}, the Morse–Smale and Liouville PDE form of the subsystem solution, and QTAIM's three zero-ODE solvers: Pin(4,4) mirror rotors, 2D Chebyshev–Fourier IAS + Gauss–Maxwell Boys surface flux, and 3D monotone Lyapunov DAG sweeps.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -604,10 +609,10 @@
       "section": "research",
       "group": "lchem_horizons",
       "origin": "qtaim",
-      "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem in {dyadic, G}—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+      "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra G form—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
       "source": "site/articles/research-lchem-subsystem-horizons.html",
       "files": {},
-      "card": "Summary and synthesis hub of the five-paper suite: unified Schwinger–Bader osmotic density Γ_chem(x) > 0 versus the Schwinger–Noether polymomentum flux-traction matrix Γ_{i,μ}(x), the three-rung Frobenius/Morse–Smale integrability ladder, 4D spacetime worldtubes (x⁰ = ct), Melnikov surface perturbations, Compton POVM skins, and the 11-candidate master scorecard.",
+      "card": "Summary and synthesis hub of the five-paper suite: side-by-side classical vector/dyadic and Geometric Algebra G formulations of the Schwinger–Bader osmotic density Γ_chem(x) > 0 and Schwinger–Noether polymomentum flux-traction matrix Γ_{i,μ}(x), the three-rung Frobenius/Morse–Smale integrability ladder, 4D spacetime worldtubes (x⁰ = ct), Melnikov surface perturbations, Compton POVM skins, and the 11-candidate master scorecard.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -621,7 +626,7 @@
       "section": "research",
       "group": "lchem_horizons",
       "origin": "qtaim",
-      "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions in {dyadic, G}",
+      "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra G form",
       "source": "site/articles/research-horizon-ehrenfest-stress.html",
       "files": {},
       "card": "Why full 3×3 stress traction σ · n = 0 has zero 2D surface by Rank–Nullity (det σ ≠ 0) and Frobenius helicity v₃ · (∇ × v₃) ≠ 0 on chiral H₂O₂, why Ehrenfest and E_tot · n = 0 break kinetic Hermiticity on H₂⁺ and Full-CI HeH⁺, and how the 2-RDM cumulant F_xc · n = 0 isolates the exchange–correlation hole.",

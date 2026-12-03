@@ -11,24 +11,45 @@
   <h2>1. How the time coordinate <math><mrow><msup><mi>x</mi><mn>0</mn></msup><mo>=</mo><mi>c</mi><mi>t</mi></mrow></math> enters: 4D worldtubes <math><msub><mi>𝒲</mi><mi>A</mi></msub></math> and Reynolds advection</h2>
   <p>In four-dimensional Minkowski spacetime <math><mrow><msub><mi>G</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math> (<a href="../conventions/">West-Coast signature</a> <math><mrow><mo stretchy="false">(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math>; Hestenes 1966; Doran and Lasenby 2003), an open quantum atom evolving from <math><msub><mi>t</mi><mn>1</mn></msub></math> to <math><msub><mi>t</mi><mn>2</mn></msub></math> sweeps out a <b>four-dimensional worldtube</b> <math><mrow><msub><mi>𝒲</mi><mi>A</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo>,</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>:</mo><mi>𝐫</mi><mo>∈</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">}</mo></mrow></math>. Suppose the spatial interatomic wall <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> has outward spatial unit normal <math><mrow><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math> and moves with instantaneous normal speed <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo>=</mo><msub><mi>𝐮</mi><mi>S</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> (<math><mrow><mo stretchy="false">|</mo><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">|</mo><mo>&lt;</mo><mi>c</mi></mrow></math>). A worldline riding on the moving boundary has tangent <math><mrow><msubsup><mi>U</mi><mi>S</mi><mi>μ</mi></msubsup><mo>=</mo><mo stretchy="false">(</mo><mi>c</mi><mo>,</mo><msub><mi>u</mi><mi>n</mi></msub><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, so Minkowski orthogonality <math><mrow><msub><mi>η</mi><mrow><mi>μ</mi><mi>ν</mi></mrow></msub><msubsup><mi>N</mi><mi>A</mi><mi>μ</mi></msubsup><msubsup><mi>U</mi><mi>S</mi><mi>ν</mi></msubsup><mo>=</mo><mn>0</mn></mrow></math> fixes the contravariant spacelike 4-normal <math><msubsup><mi>N</mi><mi>A</mi><mi>μ</mi></msubsup></math> (<math><mrow><msub><mi>N</mi><mi>A</mi></msub><mo>⋅</mo><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>) and outward covariant surface 1-form <math><mrow><mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub></mrow></math>:</p>
 
-  <div class="eq-box">
-    <span class="eq-label">West-Coast spacelike 4-normal N_A^μ, covariant 1-form dΣ_μ, &amp; exact μ = 0 Reynolds flux</span>
-    <math display="block">
-      <mrow>
-        <msubsup><mi>N</mi><mi>A</mi><mi>μ</mi></msubsup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
-        <mo>=</mo>
-        <msub><mi>γ</mi><mi>S</mi></msub><mrow><mo>(</mo><mo>+</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><mo>,</mo><mspace width="0.2em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mo>)</mo></mrow>
-        <mo>,</mo><mspace width="0.9em"/>
-        <mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub>
-        <mo>=</mo>
-        <mi>c</mi><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mspace width="0.14em"/><mrow><mo>(</mo><mo>−</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><mo>,</mo><mspace width="0.2em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mo>)</mo></mrow>
-        <mspace width="0.6em"/><mo>⟹</mo><mspace width="0.6em"/>
-        <msubsup><mi>Γ</mi><mi>i</mi><mi>μ</mi></msubsup><mspace width="0.08em"/><mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub>
-        <mo>=</mo>
-        <mrow><mo>(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover><msubsup><mi>Γ</mi><mi>i</mi><mi>j</mi></msubsup><msub><mi>n</mi><mrow><mi>A</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><msubsup><mi>Γ</mi><mi>i</mi><mn>0</mn></msubsup><mo>)</mo></mrow>
-        <mi>c</mi><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi>
-      </mrow>
-    </math>
+  <div class="dual-eq">
+    <div class="dual-col dyad">
+      <span class="eq-label">Vector / Dyadic Form · Covariant 1-Form &amp; Reynolds Flux</span>
+      <math display="block">
+        <mrow>
+          <mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub>
+          <mo>=</mo>
+          <mi>c</mi><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mspace width="0.12em"/>
+          <mrow><mo>(</mo><mo>−</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><mo>,</mo><mspace width="0.2em"/><msub><mi>𝐧</mi><mi>A</mi></msub><mo>)</mo></mrow>
+        </mrow>
+      </math>
+      <math display="block">
+        <mrow>
+          <msubsup><mi>Γ</mi><mi>i</mi><mi>μ</mi></msubsup><mspace width="0.08em"/><mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub>
+          <mo>=</mo>
+          <mrow><mo>(</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>3</mn></munderover><msubsup><mi>Γ</mi><mi>i</mi><mi>j</mi></msubsup><msub><mi>n</mi><mrow><mi>A</mi><mo>,</mo><mi>j</mi></mrow></msub><mo>−</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><msubsup><mi>Γ</mi><mi>i</mi><mn>0</mn></msubsup><mo>)</mo></mrow>
+          <mi>c</mi><mspace width="0.1em"/><mi>d</mi><mi>t</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi>
+        </mrow>
+      </math>
+    </div>
+    <div class="dual-col ga">
+      <span class="eq-label">Geometric Algebra G Form · West-Coast 4-Normal Contraction</span>
+      <math display="block">
+        <mrow>
+          <msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo>
+          <mo>=</mo>
+          <msub><mi>γ</mi><mi>S</mi></msub><mrow><mo>(</mo><mfrac><msub><mi>u</mi><mi>n</mi></msub><mi>c</mi></mfrac><msub><mi>γ</mi><mn>0</mn></msub><mo>+</mo><msubsup><mi>n</mi><mi>A</mi><mi>j</mi></msubsup><msub><mi>γ</mi><mi>j</mi></msub><mo>)</mo></mrow>
+          <mo>,</mo><mspace width="0.6em"/>
+          <msubsup><mi>N</mi><mi>A</mi><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><mn>1</mn>
+        </mrow>
+      </math>
+      <math display="block">
+        <mrow>
+          <mo>−</mo><msub><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msub><mi>Γ</mi><mi>i</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>⟩</mo></mrow><mn>0</mn></msub><mspace width="0.1em"/><mrow><mo stretchy="false">|</mo><mi>d</mi><mi>Σ</mi><mo stretchy="false">|</mo></mrow>
+          <mo>=</mo>
+          <msubsup><mi>Γ</mi><mi>i</mi><mi>μ</mi></msubsup><mspace width="0.08em"/><mi>d</mi><msub><mi>Σ</mi><mi>μ</mi></msub>
+        </mrow>
+      </math>
+    </div>
   </div>
 
   <p>Watch what this 4D identity reveals across rows of <math><msub><mi>Γ</mi><mrow><mi>i</mi><mo>,</mo><mi>μ</mi></mrow></msub></math>:</p>

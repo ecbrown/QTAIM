@@ -81,3 +81,16 @@ ctest --test-dir /home/ecbrown/src/QTAIM/build -j 1 --output-on-failure
 python3 /home/ecbrown/src/QTAIM/tools/build_site.py --rfwb /home/ecbrown/src/rfwb
 python3 /home/ecbrown/src/QTAIM/tools/upload.py --go
 ```
+
+---
+
+## 7. v1.5.0 work in progress (stopped 2026-12-02, uncommitted)
+
+Out of agent credits mid-task. State, open problems, and resume order are recorded in the session handoff artifact
+(`~/.gemini/antigravity-cli/brain/e991acf0-caaf-4aa8-bf8e-b4824c423534/handoff.md`). Summary:
+
+- Uncommitted in this repo: `src/qtaim_h2p_lchem.c` (new), `include/QTAIM.h`, `CMakeLists.txt` (1.5.0), `CONVENTIONS.md`, `src/QTAIM.c`, `src/qtaim_linalg.c`, `wolfram/*`, `tests/test_qtaim_c.c`, `site.json`, `tools/build_site.py`, `site/*`.
+- CTests: 8/8 pass on v1.5.0 (C17, amalgamation, native WL15, WL15 FFI parity on 30 observables, notebook replay, example).
+- Site: "The Climb" renamed "The Ladder" in source but not built; `/climb/` redirect emitter written; rung pages other than `h2p-lchem-max` are unverified drafts.
+- Not done: review gate, `conventions.html` 1.5.0, host-fork sync, push, deploy. Live site and forks remain v1.4.0.
+- Notation: never print literal `{dyadic, G}`; write "side by side in dyadic and Geometric Algebra G form".
