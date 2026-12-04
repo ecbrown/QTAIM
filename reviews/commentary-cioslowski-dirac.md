@@ -1,3 +1,86 @@
+# 2026-12-04: correction checked
+
+**Verdict: passed.** Replacements 1 to 3 below are applied to the page source. The diff against the previous copy contains only those changes (lines 144, 155, 157 and 169). The display equation now reads `π² + Σ·B/c − (i/c) α·E`, the coupling is named `(−i/c) α·E`, and the added sentence states the static-field condition and defines `E_rel`; all 116 `<math>` blocks parse. This resolves the finding below. Only the diff was checked; the rest of the page rests on the earlier review. The built `docs/` copy still needs a rebuild. Separate and older than this change: the `<meta name="description">` tag is not self-closed, so the whole page does not parse under `ElementTree` as `AGENTS.md` requires; ending that tag with ` />` fixes it.
+
+# 2026-12-04: the squared-Dirac identity in section 2 is wrong (changes required)
+
+**Verdict at the time of the finding: changes required (since resolved, see above).** This supersedes the "exact" verdict below for the Kramers–Feynman–Gell-Mann identity. Found while reviewing `bg-schrodinger-dirac`. No page was edited. The rest of the earlier review was not repeated.
+
+## Finding
+
+The page defines `π = −i∇ + A/c` (electron, charge −1), `H = cα·π + (β−1)c² − φ`, and puts `(E_rel + φ)²` on the right. With those definitions it prints
+
+`[π² − Σ·B/c + (i/c) α·E] ψ = c⁻²[(E_rel + φ)² − c⁴] ψ`.
+
+Both signs on the left are reversed. The correct identity is
+
+`[π² + Σ·B/c − (i/c) α·E] ψ = c⁻²[(E_rel + φ)² − c⁴] ψ`, with `E = −∇φ`, static fields, and `E_rel` the energy including the rest energy.
+
+The printed signs are those of a particle of charge +1 (`π = p − A/c`, `(E_rel − φ)²`), so the page mixes two charge conventions. (The MathML has no parentheses after the leading minus; the underbrace does not supply them, so it reads as above. Reading the minus as applying to the whole group would give `−Σ·B/c − (i/c)α·E`, which is wrong too.)
+
+## Derivation
+
+With `M = cα·π + βc²` the equation is `Mψ = (E_rel + φ)ψ`. Applying `M`: `M²ψ = (E_rel + φ)²ψ − icα·(∇φ)ψ = (E_rel + φ)²ψ + icα·E ψ`. Also `M² = c²(α·π)² + c⁴`, and `(α·π)² = π² + iΣ·(π×π) = π² + Σ·B/c`, since `π×π = −iB/c`. Rearranging gives the correct identity.
+
+## Numerical and symbolic tests (Wolfram 15, own script)
+
+- Generic `A(r)`, `φ(r)`, four-component `ψ(r)`: of the four sign choices only `(+Σ·B, −α·E)` is an identity. The printed signs are an identity when `π = p − A/c` and `E_rel − φ`.
+- Exact Dirac `1s` of a charge −1 electron, `φ = 79/r`: relative residual below 1e-200 with `−(i/c)α·E`; 1.38 with `+(i/c)α·E`.
+- Uniform `B`, charge −1: the lowest Landau zero mode of `π² + Σ·B/c` is spin down (moment along the electron's `g = +2`). The printed operator makes spin up the zero mode, in effect `g = −2` for an electron.
+- Cross-check: `bg-schrodinger-dirac` section 4 and `rfwb/spec/chemical-lagrangian.md` (`+(1/2c)Σσ·B`) agree with the corrected sign.
+
+## Exact replacements in `site/articles/commentary-cioslowski-dirac.html`
+
+1. In the display equation of section 2, replace (lines 155–157; the `<mo>−</mo>` that follows the closing `</munder>` of "second-order kinetic operator" and precedes the Zeeman underbrace)
+
+```
+          <mo>−</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mi>c</mi></mfrac><mi>𝚺</mi><mo>⋅</mo><mi>𝐁</mi><mo>+</mo><mfrac><mi>i</mi><mi>c</mi></mfrac><mi>𝛂</mi>
+```
+
+with
+
+```
+          <mo>+</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mi>c</mi></mfrac><mi>𝚺</mi><mo>⋅</mo><mi>𝐁</mi><mo>−</mo><mfrac><mi>i</mi><mi>c</mi></mfrac><mi>𝛂</mi>
+```
+
+2. In the following paragraph (the coupling's name must carry the same sign), replace
+
+`<mo stretchy="false">(</mo><mi>i</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mi>𝛂</mi>`
+
+with
+
+`<mo stretchy="false">(</mo><mo>−</mo><mi>i</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mi>𝛂</mi>`
+
+(occurs once).
+
+3. Recommended, because `E_rel` and the static-field condition are never stated: replace
+
+`restores a genuine second-order spatial derivative directly on four-component spinors:`
+
+with
+
+`restores a genuine second-order spatial derivative directly on four-component spinors. For static fields and a stationary state, with <math><msub><mi>E</mi><mtext>rel</mtext></msub></math> the stationary-state energy including the rest energy <math><msup><mi>c</mi><mn>2</mn></msup></math>, it reads:`
+
+## What depends on the sign
+
+- Section 2: only the display equation and the name of the coupling. The underbrace label stays correct.
+- The `(1/2)∇²(ψ†ψ)` Laplacian difference compares `|πψ|²` with `Re(ψ†π²ψ)` and does not use these signs. The statement that `(i/c)α·E` is non-Hermitian under `ψ†` and needs the `γ₀` pairing holds for either sign.
+- No other equation, figure, number or the `site.json` card on this page uses the sign. The page makes no `g`-factor statement.
+- Elsewhere: searched the stripped text and raw HTML/JS of all pages of a scratch preview build (which includes the research-code pages), the repository `site/articles`, `site/*.html`, `site/figures`, `wolfram/` and `src/`, and `rfwb` (`*.md`, `*.py`, `*.wl`, `*.html`, `*.tex`) for bold, LaTeX and ASCII spellings of `Σ·B`, `σ·B`, `Gell-Mann` and "second-order / squared Dirac". No other copy of this identity or statement derived from it was found. `rfwb/spec/action-principle.md` mentions the second-order Dirac form without these signs; `h2p-ab` writes the Pauli term as `+(1/2c)σ·B`, which agrees with the correction. `g` statements found (`bg-schrodinger-dirac`, `g = 2`; `qa-particles-in-g`, `g_e ≈ 2`) are unaffected. This is a text search, not a proof of absence.
+- The built copy `docs/commentary-cioslowski-dirac/index.html` carries the same text and needs a rebuild after the source is fixed; so does any deployed copy.
+
+`site.json` marks this page `review.status: passed`; with the fix checked, that status stands.
+
+## If a notice is wanted before the fix
+
+Suggested entry for `site/audit-notices.json` under `commentary-cioslowski-dirac`: "The squared Dirac identity in section 2 has both field terms with the wrong sign for the page's electron convention; it should read π² + Σ·B/c − (i/c) α·E."
+
+---
+
 # Independent Review: `commentary-cioslowski-dirac` ("The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions")
 
 - **Page:** `site/articles/commentary-cioslowski-dirac.html` (`slug: commentary-cioslowski-dirac`)

@@ -1,0 +1,55 @@
+# Independent Review: `bg-schrodinger-dirac` ("Schrödinger and Dirac: What Changes in the Electron's Equation")
+
+**Verdict: passed** (2026-12-04). No error found in the page's mathematics, computed numbers or quoted values. Optional wording edits are in section 4. One matter outside this page must be handled by the maintainer: sections 4 and 11 sit beside `commentary-cioslowski-dirac` (linked from section 11), whose published squared-Dirac identity has the opposite signs and is wrong (see `reviews/commentary-cioslowski-dirac.md`). This page's version is the correct one.
+
+- **Page:** `site/articles/bg-schrodinger-dirac.html` (unpublished; entry `build/handoff/entries/bg-schrodinger-dirac.json`, not yet in `site.json`)
+- **Generator and data:** `build/handoff/bg-schrodinger-dirac/`
+- **`rfwb` commit at the preview build:** `6af3420`
+- **Method:** own scripts (Wolfram 15 for the operator identities; own numpy code for energies, radial solutions and the Gordon decomposition). `compute.py` was read, not run.
+
+## 1. Derivations
+
+Re-derived: both Euler–Lagrange steps; the squared plane-wave relation; `(α·π)² = π² + Σ·B/c` and the squared Dirac equation with `V = −φ`; `g = 2`; both continuity equations; the Gordon steps; the small-component elimination, the `σ·p (ε−V) σ·p` identity, the renormalisation `φ = (1+p²/8c²)χ`, the Darwin and spin–orbit forms; the Dirac `1s` density, small weight, mean radius and flux power `r^(2γ−1)`; the surface terms for both variations; `ℒ_S = −∇²ρ/4` and `ℒ_D = 0` on shell; the one-sided minus symmetrised kinetic density; the leading-order limit `t_D − 2c²η†η → −Re[χ†∇²χ]/2`; the node condition count.
+
+Numerical and symbolic checks:
+
+| check | result |
+|---|---|
+| squared operator with generic `A(r)`, `φ(r)`, `ψ(r)` | holds only for `π² + Σ·B/c − (i/c)α·E` |
+| exact Dirac `1s`, `Z = 79` | residual below 1e-200 with that sign; 1.38 with the other `α·E` sign |
+| uniform `B`, charge −1 | the zero mode of `π² + Σ·B/c` is spin down, as `g = +2` requires |
+| `σ·p (ε−V) σ·p` identity, `[p², V]` and the halving of the Darwin term, the four surface-term entries, one-sided minus symmetrised kinetic density, `t_D − 2c²η†η` limit (generic fields, symbolic) | all hold |
+| Gordon decomposition, random `A`, `V`, `ψ`, `∇ψ`, with `∂tψ` from the Dirac equation (200 trials) | error 1.1e-15; opposite polarisation sign fails |
+
+## 2. Numbers
+
+| item | independent result | page |
+|---|---|---|
+| energy table, 16 rows | closed forms | all agree to printed digits |
+| free-particle table, `2c²`, 1.0220 MeV, `g = 2.002323` | recomputed | agree |
+| first-order `1s` corrections, `Z` = 1, 26, 79, 118 | analytic `−5Z⁴/8c²`, `Z⁴/2c²` | agree |
+| first-order miss 0.056 (Fe), 978 (Og); ratio on doubling `c` | 0.05601, 978.09; 16.28 | agree |
+| `γ`, `2γ−2`, small weight, radius ratios, `Z < 118.68`, `(Zα)²` | recomputed | agree |
+| density ratios at `r` = 1e-4 and `1/Z` (`Z = 79`) | 6.215, 1.058 | 6.22, 1.06 |
+| Gaussian nucleus, own RK4 on `(P, Q)` in `ln r` with two-sided matching (same method family as `compute.py`, separately written), two step counts | rms 1.027e-4, 1.158e-4; shifts 1.7900, 127.283; ρ(0) (at r = 1e-7) 9.192e5, 2.340e7 | agree |
+| `n = 2` Dirac states solved with the same code, not from the closed-form radial functions; energies reproduce the closed form to 1e-12, which validates the solver | `2s` zeros and min/max ratios for all four `Z`; `2p₁/₂` small zero 0.06685 (`Z = 79`), no large zero | agree |
+| quoted check errors (2.3e-16, 4.8e-2, 7.8e-16, 1.2e-16) | match `data.json` | agree |
+
+## 3. Literature and citations
+
+- **Mercury, 105 K:** confirmed in the abstract as served by PubMed (PMID 23780699): the melting temperature of bulk mercury is lowered by 105 K. The author's search-summary caveat is resolved. `literature.json` may cite that record.
+- **Powell 1968:** Crossref (`10.1021/ed045p558`) gives "Relativistic quantum chemistry: The electrons and the nodes", J. Chem. Educ. 45, 558. The page claims only what the title supports. Full text not read.
+- **Gold, 3.5 and 1.9 eV:** confirmed in the Romaniello–de Boeij abstract as served by the ETSF publication record (`etsf.polytechnique.fr/bibcite/reference/422`).
+- **Lead–acid, 2.13 V, 2.11 V, 1.7–1.8 V, mainly PbO₂:** confirmed in the arXiv:1008.4872 abstract.
+- **Bibliography:** Crossref records matched for Schrödinger, Dirac, Pauli, Gordon, Lévy-Leblond, Foldy–Wouthuysen, Brown–Ravenhall, Sucher, Stanton–Havriliak, Kato, Visscher–Dyall, Powell, Pyykkö–Desclaux, Pyykkö, Romaniello–de Boeij (article 164303), Calvo et al. and Ahuja et al. (article 018301). Cioslowski–Karwowski stays `[secondhand]`; Bader 1990 not rechecked.
+
+## 4. House rules, markup, links; optional edits
+
+- XML parses; no `!`, backticks or `mathvariant="bold"`; links resolve; opening is a neutral question; `Γ_e`, `ℒ_BO` and `L(Ω)` follow the conventions; no "strictly positive".
+- No claim listed in `site/audit-notices.json` is repeated.
+- Scratch preview build with the entry added: 0 problems; no overflow at 1000 or 500 px. The three figures were rendered and inspected.
+- Not required, offered as improvements:
+  1. Section 12: replace `These three numbers are quoted from the cited work, not computed here.` with `The values in these three examples are quoted from the cited work, not computed here.`
+  2. Section 7: replace `The bare many-electron Dirac–Coulomb operator has no normalisable bound eigenstates` with `The bare many-electron Dirac–Coulomb operator is not expected to have normalisable bound eigenstates` (the cited argument is not a general theorem).
+- The quoted literature numbers enter `page.tpl` through `literature.json`; none is typed into the text. The 0.0001 bohr in the density caption is a chosen radius. The figures are generated TikZ SVGs inlined by `page.py`; `figures.json` has no entry for this page, which that route does not need.
+- At publication: add the entry to `site.json` and set `review.status`. Correct the commentary page first or at the same time, since sections 4 and 11 sit beside it.

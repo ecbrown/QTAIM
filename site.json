@@ -520,6 +520,23 @@
       }
     },
     {
+      "slug": "bg-schrodinger-dirac",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Schrödinger and Dirac: What Changes in the Electron's Equation",
+      "source": "site/articles/bg-schrodinger-dirac.html",
+      "files": {},
+      "card": "Both equations from their Lagrangian densities, spin and g = 2 step by step, density and current, the nonrelativistic limit, computed hydrogen-like energies, cusps and nodes, and what changes for the QTAIM atom.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-schrodinger-dirac.md"
+      }
+    },
+    {
       "slug": "research-bader-keith",
       "section": "research",
       "group": "research_papers",
