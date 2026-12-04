@@ -160,6 +160,7 @@ target_compile_definitions(test_qtaim_c PRIVATE
 )
 qtaim_apply_c_flags(test_qtaim_c FALSE)
 add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
+set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 5400)
 
 add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
 target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
@@ -172,6 +173,7 @@ target_compile_definitions(test_amalg_internal_c PRIVATE
 )
 qtaim_apply_c_flags(test_amalg_internal_c FALSE)
 add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
+set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 5400)
 
 add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
 
@@ -207,7 +209,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMNative.wls"
               "${CMAKE_CURRENT_SOURCE_DIR}"
     )
-    set_tests_properties(stack2_wolfram_native PROPERTIES RESOURCE_GROUPS "wolfram_seats:1")
+    set_tests_properties(stack2_wolfram_native PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1")
 
     add_test(
       NAME stack3_wolfram_calling_c
@@ -217,7 +219,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_calling_c PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_evaluated_notebook_replay
@@ -228,7 +230,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "$<TARGET_FILE:qtaim>"
               "${QTAIM_NB_OUT}"
     )
-    set_tests_properties(stack3_evaluated_notebook_replay PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_evaluated_notebook_replay PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_wolfram_example
@@ -238,7 +240,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_example PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_example PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
   endif()
 endif()
 

@@ -32,14 +32,15 @@ spec = <|
 |>;
 
 wfnWL  = qtaimCreateGTOWfn[spec];
-basWL  = qtaimIntegrateBasins[wfnWL, 14, 24, 28, 1];
+rayWL  = qtaimRayBasinIntegrals[wfnWL, 0, {0.6, 0.0, 0.8}, 1.*^-4, 3.*^-3, 1];
+rayC   = qtaimCRayBasinIntegrals[spec, 0, {0.6, 0.0, 0.8}, 1.*^-4, 3.*^-3, 1];
 basOMP = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[spec, 14, 24, 28, 1, 2, 4];
 
 WriteString["stdout", StringForm[
-  "QTAIM Triple Stack Example (H2+ at R = `` bohr):\n  WL15 Native E_IQA = `` Ha\n  WL15->C17 (OMP)   = `` Ha\n  WL15->C17 (OSTh)  = `` Ha\n  Bit-identical OMP == OSTh: ``\n",
+  "QTAIM Triple Stack Example (H2+ at R = `` bohr):\n  |WL15 Native - C17| on one basin ray = ``\n  WL15->C17 (OMP)   = `` Ha\n  WL15->C17 (OSTh)  = `` Ha\n  Bit-identical OMP == OSTh: ``\n",
   rBond,
-  NumberForm[basWL["totalEIQA"], {10, 6}],
+  ScientificForm[Max[Abs[rayWL[[1 ;; 8]] - rayC[[1 ;; 8]]]], 3],
   NumberForm[basOMP["totalEIQA"], {10, 6}],
   NumberForm[basOST["totalEIQA"], {10, 6}],
   basOMP === basOST
