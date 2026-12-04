@@ -4,7 +4,7 @@
 - **Page:** `site/articles/essay-qtaim-in-time.html`; assets `site/assets/essay-qtaim-in-time/`
 - **Generator and data:** `build/handoff/anim-h2p/` (`compute2.py`, `pop.py`, `an.py`, `an.json`, `render3.py`, `page.py`)
 - **rfwb commit:** none (origin `qtaim`; PySCF research script). QTAIM `master` at `6739b05`, page uncommitted.
-- **Verdict:** **changes required: E11 only** (re-review below). When exactly E11 is applied and the page is otherwise unchanged, the verdict is **passed**.
+- **Verdict:** **passed.** E12 to E15 applied exactly as the second re-review required; no other change to the page.
 
 ## Re-review (changed items only)
 
@@ -149,3 +149,57 @@ continuity within that basis only. The exact solution at t = 1.880 gives dN/dt =
 - `an.py` writes the energies E into `an.json` as typed constants; take them from the computation.
 
 A re-review of the regenerated page is needed before `review.status` may become `passed`.
+
+## Second re-review: new section 5, "Critical points in space and time", and renumbering
+
+Reviewer: the same AI reviewer agent. Scope: the diff against `build/handoff/anim-h2p/before-st.html`, `st.py`,
+`st2.py`, `st.json`, `spacetime.tex`. E11 is applied (no `0.9970` remains).
+
+### Derivation, step by step
+
+1. rho = (g^2 + u^2)/2 + g u cos wt, so drho/dt = -w g u sin wt. Zero if sin wt = 0 or g u = 0.
+2. If sin wt = 0, grad rho = 0 is then the only condition.
+3. On u = 0 (midplane): grad rho = g (grad g + cos wt grad u). By symmetry dg/dz = 0 and the in-plane derivatives of u
+   vanish. Axial part g cos wt du/dz = 0 needs cos wt = 0; in-plane part g grad g = 0 needs the axis. Given the stated
+   assumptions on g and u, only the midpoint at quarter periods remains.
+4. d2rho/dt2 = -w^2 g u cos wt; grad drho/dt = -w sin wt grad(g u). At the midpoint, T/4: the z-t block
+   [[rho_zz, b], [b, 0]] has determinant -b^2 < 0; x and y do not couple.
+5. Node: rho = |psi|^2 with psi = 0 has Hessian 2 Re(d psi* d psi), rank at most 2, positive: across the surface
+   grad(g+u), and time. Two real conditions in four dimensions give generically two-dimensional zero sets.
+6. d/dt grad rho(r_c(t), t) = H v + grad drho/dt = 0, so H v = -grad drho/dt.
+
+### Checks (own code, aug-cc-pVQZ)
+
+| Item | Result |
+|---|---|
+| Midpoint, T/4 | rho 0.049338; eigenvalues -0.128184 (twice), -0.011383, +0.257885; (4,-2); agrees |
+| Occupied proton, t = 0 | z 0.998846, rho 0.389120; -13.2546 (twice), -13.2365, -0.036829; (4,-4); agrees |
+| Non-nuclear maximum, t = 0 | z -1.859156, rho 0.003165; -0.009457, -0.005855 (twice), +0.006185; (4,-2); agrees |
+| Node on the axis | z -1.011434; nonzero eigenvalues 0.04871 (normal), 0.03673 (time); rank 2; agrees |
+| Velocity | formula 0.2198018, finite difference of the tracked saddle 0.2198018; agrees |
+| Figure | rendered: markers at the right times, heights and classes, mirrored at T/2 |
+| Rank and signature invariance | correct at a critical point (Hessian transforms by congruence) for an invertible change of coordinates (E14) |
+| Lorentz caveat | appropriate |
+| Tail assumption | the page's statement is wrong (E13). Basis: u keeps the sign of z; midplane dg/dx < 0 and du/dz > 0 to 10 bohr; g changes sign at 9.53 bohr in the midplane and is negative in places from 7.24 bohr from the centre, max abs(g) there 2.3e-5. The author's `st2.py` itself prints min g = -1.09e-6 within 10 bohr. Exact: g > 0, dg/dx < 0, du/dz > 0 in the midplane to 10 bohr |
+| Renumbering, cross-references, links | sections 5 to 7 and "section 6" correct; `research-certified-critical-points` is `passed` |
+| XML (one root), no `!`, backtick, `mathvariant`, `rgb(`; SVG ids unique | pass |
+
+### Required edits (in `page.py`, then regenerate)
+
+- **E12 (wrong statement).** "At t = T/2 the first two reappear mirrored." The first two table rows include the
+  quarter-period saddle. Replace with "At t = T/2 the two maxima reappear mirrored."
+- **E13 (wrong statement).** Replace the whole second bullet of section 5 ("The list in steps 2 and 3 assumes ...") with:
+  "The list in steps 2 and 3 assumes that u vanishes only on the midplane with ∂u/∂z not zero there, and that g does
+  not vanish and falls steadily away from the axis; step 2 also rests on the search for spatial critical points. In the
+  aug-cc-pVQZ basis g changes sign in the far tail, beyond about 7 bohr from the centre (at 9.5 bohr in the midplane),
+  where |g| is of order 10<sup>−5</sup> or less. On the midplane circle where this happens g = u = 0, so ρ = 0 at all
+  times: an artefact set of spacetime critical points that the list leaves out."
+  (Add the 7 and 9.5 bohr computation to `st2.py` for provenance.)
+- **E14.** Replace "under any smooth change of coordinates, including" with "under any smooth change of coordinates
+  with a smooth inverse, including".
+- **E15.** Replace "The instants of section 4, where a pair of spatial critical points appears or vanishes, are those
+  where the spatial Hessian H becomes singular." with "In this basis the instants of section 4, where a pair of spatial
+  critical points appears or vanishes, are those where the spatial Hessian H becomes singular; in the exact solution
+  the destruction takes place at a proton’s cusp, where H does not exist."
+
+Not blocking: the legend entry "(4, −2)" in the figure is oddly spaced.
