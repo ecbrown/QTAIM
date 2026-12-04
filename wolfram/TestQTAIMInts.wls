@@ -80,6 +80,12 @@ boysErr = Max[Table[
   {t, {0., 1.*^-9, 0.05, 0.35000001, 7.77, 18., 35.949, 35.95, 36., 47.3, 62., 200.}}]];
 check["relative error against 50-digit Hypergeometric1F1", boysErr, 1.*^-14];
 
+nativeErr = Max[Table[
+  exact = Table[N[Hypergeometric1F1[m + 1/2, m + 3/2, -t]/(2 m + 1), 30], {m, 0, 24}];
+  Max[Abs[(First[qtaimBoysBatch[24, {N[t]}]] - exact)/exact]],
+  {t, {36, 61, 62, 63, 70, 119, 121}}]];
+check["native qtaimBoysBatch, m <= 24 around the former seam at 62", nativeErr, 1.*^-13];
+
 Print["Geometry-only SCF through C (not mirrored natively); PySCF values in the same basis"];
 check["H2 RHF", Abs[qtaimCIntsCaveman[{1., 1.}, {{0, 0, -0.7}, {0, 0, 0.7}}, 0, 1] - (-1.1323637030582923)], 1.*^-9];
 check["Li ROHF", Abs[qtaimCIntsCaveman[{3.}, {{0, 0, 0}}, 0, 2] - (-7.190799611564307)], 1.*^-9];

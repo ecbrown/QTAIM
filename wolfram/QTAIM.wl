@@ -202,7 +202,8 @@ boysVectorInternal[mMax_Integer, tVal_, defaultPrec_: 50] := Module[
   eps = If[prec === MachinePrecision, 1.*^-16, 10^(-prec - 2)];
   fVec = ConstantArray[liftPrecisionQTAIM[0, prec], mMax + 1];
 
-  If[t >= If[prec === MachinePrecision, 62, 2.5 * prec + 12],
+  (* at machine precision the asymptotic form stays below 1e-13 relative from t = 62 only for m <= 13 *)
+  If[t >= If[prec === MachinePrecision, If[mMax > 13, 120, 62], 2.5 * prec + 12],
     inv2T = 1 / (2 * t);
     fVec[[1]] = Sqrt[liftPrecisionQTAIM[Pi, prec] / t] / 2;
     Do[

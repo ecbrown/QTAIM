@@ -185,3 +185,33 @@ raw-primitive wavefunctions (one with fractional nuclear charges); 6 OpenMP and 
 Through FFI against native Wolfram <= 8.5e-14. Native Wolfram has no provider mechanism (not mirrored).
 
 Not tested: Windows loading path; MSVC build of the plugin; provider speed was not benchmarked.
+
+## Review pass
+
+- Bug 2 was also in native Wolfram (`boysVectorInternal`, `wolfram/QTAIM.wl`): `qtaimBoysBatch[24, {62.}]` was
+  2.0e-8 off `Hypergeometric1F1` (2.2e-14 for m <= 13). Same one-line threshold fix; checked in
+  `TestQTAIMInts.wls`.
+- l = 7, 8 (raw primitives only) executed: internal against libcint 6.2.0/6.1.3, S/T/V 1.5e-14, ERI 7.6e-14, J/K
+  5.6e-13, clean under ASan/UBSan; part of the provider test.
+- **Bug 4, pre-existing and NOT fixed (it is in `src/QTAIM.c`, which branch `fix2` is editing):**
+  `qtaim_wfn_create_raw_prims` with occupied primitives of l >= 7 overflows the stack in `qtaim_md_1d_gen`
+  (`E[7][7][14]`, called from `qtaim_wfn_rebuild_hermite`, QTAIM.c:299/570; ASan stack-buffer-overflow with one
+  occupied l = 8 primitive), although the header documents explicit (lx, ly, lz) for l >= 7.
+- ASan/UBSan (with leak check) clean: `test_ints_c`, `test_ints_provider_c`.
+- Header compiles as C17 and C++17 (gcc/g++ 16.2, clang 23).
+
+## Deviations from CONVENTIONS.md / open points for the maintainer
+
+- Version left at 1.5.0 although the public API grew (additive; a minor bump touches files `fix2` is editing).
+- The new Wolfram bridge and native mirror are separate packages: `qtaimCLoadLibrary` and the evaluated notebook do
+  not cover the new routines.
+- Principle 1 (symmetry projection of shell quartets) is not implemented in the integrals engine.
+- The "no external library" rule now has the opt-in provider plugin as an exception; `CONVENTIONS.md` not edited.
+- The reference generator under `tools/` is Python (reference data only).
+- Merge with `fix2` (committed state 7db1f3b) is textually clean per `git merge-tree`; the merged tree was not built,
+  and `fix2` had further uncommitted edits at the time.
+
+## Next steps (out of scope here)
+
+Derivative integrals; small-component and Breit integrals; Rys or Head-Gordon-Pople kernels; a fitting-basis source
+and DF inside the SCF; screening in the three-centre build; symmetry projection.

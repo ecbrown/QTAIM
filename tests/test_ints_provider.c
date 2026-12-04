@@ -142,6 +142,17 @@ static qtaim_wfn *raw_molecule(void)
     return qtaim_wfn_create_raw_prims(2, Z, X, 9, cen, NULL, lxyz, e, 1, occ, C, NULL, 0, NULL, NULL, NULL);
 }
 
+/* l = 7 and 8, which only raw primitives can express; they are left unoccupied because the density code of the
+ * wavefunction constructor is limited to l <= 6 */
+static qtaim_wfn *raw_high_l(void)
+{
+    double Z[2] = {3.0, 1.0}, X[6] = {0.0, 0.0, 0.0, 0.9, -1.1, 0.7};
+    int32_t cen[6] = {0, 0, 1, 1, 0, 1};
+    int32_t lxyz[18] = {8, 0, 0,  3, 3, 2,  0, 7, 0,  4, 0, 3,  0, 0, 0,  2, 2, 4};
+    double e[6] = {1.3, 0.9, 1.1, 0.7, 0.8, 1.0}, occ[1] = {2.0}, C[6] = {0.0, 0.0, 0.0, 0.0, 1.0, 0.0};
+    return qtaim_wfn_create_raw_prims(2, Z, X, 6, cen, NULL, lxyz, e, 1, occ, C, NULL, 0, NULL, NULL, NULL);
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 2) { fprintf(stderr, "usage: %s provider-library\n", argv[0]); return 2; }
@@ -159,6 +170,10 @@ int main(int argc, char **argv)
     qtaim_wfn *w = raw_molecule();
     if (!w) { fprintf(stderr, "FAIL: raw wfn\n"); return 2; }
     compare_builds(w, &prov, "raw Cartesian primitives, fractional charges");
+    qtaim_wfn_destroy(w);
+    w = raw_high_l();
+    if (!w) { fprintf(stderr, "FAIL: raw l = 8 wfn\n"); return 2; }
+    compare_builds(w, &prov, "raw primitives l = 0, 7, 8");
     qtaim_wfn_destroy(w);
     qtaim_ints_provider_unload(dso);
     printf(n_fail ? "test_ints_provider: %d FAILURES\n" : "test_ints_provider: all gates passed\n", n_fail);
