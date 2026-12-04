@@ -361,6 +361,69 @@ static void refine_checks(const qtaim_wfn *h2o)
     check(qtaim_refine_and_certify_cp(h2o, gone, 1e-4, &cp) == QTAIM_ERR_CONVERGE, "empty space", name);
 }
 
+/* Two s Gaussians far apart: the bond point has a density near the default floor and a Hessian determinant far below
+ * any absolute threshold. The refinement, the search and the zero-flux routine must all reach it (review M1) */
+static void weak_bond_checks(qtaim_ctx *ctx)
+{
+    static const double alpha[2] = {0.5, 0.45};
+    static const struct { double R, occ; } cases[4] = {{9.0, 2.0}, {9.4, 2.0}, {9.6, 2.0}, {8.0, 2e-9}};
+    for (int k = 0; k < 4; ++k) {
+        const char *name = "weak bond";
+        double xyz[6] = {0.0, 0.0, 0.0, 0.0, 0.0, cases[k].R};
+        double occ[2] = {cases[k].occ, cases[k].occ};
+        qtaim_wfn *w = s_model(2, xyz, alpha, occ);
+        qtaim_cp_search_options opt = {(cases[k].occ < 1.0) ? 1e-20 : 0.0, 0.0, 0, 0};
+        qtaim_cp cps[MAXCP], q;
+        qtaim_cp_search_report rep;
+        int32_t rc = qtaim_search_critical_points(ctx, w, &opt, MAXCP, cps, &rep);
+        check(rc == QTAIM_OK && rep.n_written == 3 && rep.counts_nbrc[1] == 1, "search", name);
+        for (int32_t i = 0; i < rep.n_written; ++i) {
+            if (cps[i].signature != -1) continue;
+            for (int off = 0; off < 2; ++off) {
+                double seed[3] = {cps[i].xyz[0], cps[i].xyz[1], cps[i].xyz[2] + 0.05 * off};
+                rc = qtaim_refine_and_certify_cp(w, seed, 1e-4, &q);
+                check(rc == QTAIM_OK && q.rank == 3 && q.type == QTAIM_CP_BOND && q.local_test_passed == 1 &&
+                          fabs(q.xyz[2] - cps[i].xyz[2]) < 1e-7,
+                      off ? "refinement from 0.05 away" : "refinement at the searched point", name);
+            }
+        }
+        if (cases[k].occ > 1.0) {
+            qtaim_zero_ode_ias_result ias;
+            check(qtaim_ias_gauss_maxwell_zero_ode(ctx, w, 0, 1, 0.0, 6, 1, &ias) == QTAIM_OK, "zero-flux routine", name);
+        }
+        qtaim_wfn_destroy(w);
+    }
+}
+
+static int32_t nan_eval(void *user, const double xyz[3], int32_t deriv_order, double *scratch, double *rho,
+                        double grad[3], double hess[9])
+{
+    (void)user; (void)xyz; (void)scratch;
+    *rho = NAN;
+    if (deriv_order >= 2) {
+        memset(grad, 0, 3 * sizeof(double));
+        memset(hess, 0, 9 * sizeof(double));
+    }
+    return QTAIM_OK;
+}
+
+/* Values that are not numbers fail loudly (review L3) */
+static void nan_checks(qtaim_ctx *ctx)
+{
+    double xyz[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 1.0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = nan_eval;
+    src.n_centers = 2;
+    src.center_xyz = xyz;
+    qtaim_cp cps[4];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points_source(ctx, &src, NULL, 4, cps, &rep);
+    check(rc == QTAIM_ERR_RANGE && rep.status_flags == QTAIM_CPS_SOURCE_FAILED, "NaN density", "source");
+    xyz[4] = NAN;
+    check(qtaim_search_critical_points_source(ctx, &src, NULL, 4, cps, &rep) == QTAIM_ERR_ARG, "NaN centre", "source");
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
@@ -396,6 +459,8 @@ int main(void)
     source_checks(ctx, cube_xyz, cube_al, cube_occ);
     scaled_checks(ctx, clus_xyz, clus_al, clus_occ);
     refine_checks(h2o);
+    weak_bond_checks(ctx);
+    nan_checks(ctx);
 
     determinism(tet, "tetrahedrane");
     determinism(lih, "LiH");

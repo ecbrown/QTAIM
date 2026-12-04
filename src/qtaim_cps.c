@@ -104,7 +104,15 @@ QTAIM_INTERNAL int qtaim_newton_step3(const double H[9], const double g[3], doub
 static int32_t qtaim_cps_jet(const qtaim_density_source *src, const double x[3], int32_t order, double *scratch,
                              double *rho, double g[3], double H[9])
 {
-    return src->eval(src->user, x, order, scratch, rho, g, H);
+    int32_t rc = src->eval(src->user, x, order, scratch, rho, g, H);
+    if (rc != QTAIM_OK) return rc;
+    /* a value that is not a number is a failure of the source, not a low density */
+    int ok = isfinite(*rho);
+    if (order >= 2) {
+        for (int i = 0; i < 3; ++i) ok = ok && isfinite(g[i]);
+        for (int i = 0; i < 9; ++i) ok = ok && isfinite(H[i]);
+    }
+    return ok ? QTAIM_OK : QTAIM_ERR_RANGE;
 }
 
 static double *qtaim_cps_scratch(const qtaim_density_source *src)
@@ -165,9 +173,12 @@ static void qtaim_cps_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
     free(scratch);
 }
 
-/* Record of a converged point: signature from the Hessian, and a contraction test sampled at 27 points of a box of
- * half width min(1e-4 bohr, 0.01 sqrt(rho / |largest eigenvalue|)), inside the local length scale at heavy nuclei */
-static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double x[3], double *scratch, qtaim_cp *cp)
+/* Record of a point: signature from the Hessian, and a contraction test sampled at 27 points of a box of half width
+ * box_halfwidth, or, if that is <= 0, min(1e-4 bohr, 0.01 sqrt(rho / |largest eigenvalue|)), which stays inside the
+ * local length scale at heavy nuclei. No threshold is absolute in the density: rank is relative to the largest
+ * eigenvalue (CONVENTIONS.md Principle 6) */
+static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double x[3], double box_halfwidth,
+                                  double *scratch, qtaim_cp *cp)
 {
     double rho = 0.0, g[3] = {0.0}, H[9] = {0.0}, e[3], V[9];
     int32_t rc = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
@@ -184,8 +195,8 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
     }
     double k_rad = -1.0;
     int32_t passed = 0;
-    if (rank == 3) {
-        const double rad = fmin(1e-4, 0.01 * sqrt(rho / big));
+    if (rank == 3 && rho > 0.0) {
+        const double rad = (box_halfwidth > 0.0) ? box_halfwidth : fmin(1e-4, 0.01 * sqrt(rho / big));
         double inv[9], y_inf = 0.0, max_norm = 0.0;
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
@@ -296,7 +307,7 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
             list->cp = p;
             list->cap = cap;
         }
-        rc = qtaim_cps_describe(jb->src, h->xyz, scratch, &list->cp[list->n++]);
+        rc = qtaim_cps_describe(jb->src, h->xyz, 0.0, scratch, &list->cp[list->n++]);
         if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(rep, rc);
     }
     free(hits);
@@ -443,6 +454,15 @@ int32_t qtaim_search_critical_points_source(
         (max_cps > 0 && !cps_out) || !report) {
         return QTAIM_ERR_ARG;
     }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_centers; ++i) {
+        if (!isfinite(src->center_xyz[i])) return QTAIM_ERR_ARG;
+    }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_extra_seeds; ++i) {
+        if (!isfinite(src->extra_seed_xyz[i])) return QTAIM_ERR_ARG;
+    }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_mirror_planes; ++i) {
+        if (!isfinite(src->mirror_normals[i]) || !isfinite(src->mirror_point[i % 3])) return QTAIM_ERR_ARG;
+    }
     qtaim_cp_search_report rep;
     memset(&rep, 0, sizeof(rep));
     rep.rho_floor = (options && options->rho_floor > 0.0) ? options->rho_floor : QTAIM_CPS_RHO_FLOOR;
@@ -547,6 +567,58 @@ static int32_t qtaim_cps_wfn_eval(void *user, const double xyz[3], int32_t deriv
 {
     qtaim_eval_density_point_buf((const qtaim_wfn *)user, xyz, deriv_order, scratch, rho, grad, hess, NULL, NULL, NULL);
     return QTAIM_OK;
+}
+
+int32_t qtaim_refine_and_certify_cp(
+    const qtaim_wfn *wfn, const double *seed_xyz, double krawczyk_box_halfwidth, qtaim_cp *cp_out)
+{
+    if (!wfn || !seed_xyz || !cp_out || !isfinite(krawczyk_box_halfwidth)) return QTAIM_ERR_ARG;
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = qtaim_cps_wfn_eval;
+    src.user = (void *)wfn; /* the callback only reads it */
+    src.n_scratch = 10 * (qtaim_int)wfn->nao;
+    double *scratch = qtaim_cps_scratch(&src);
+    if (!scratch) return QTAIM_ERR_NOMEM;
+
+    double x[3] = {seed_xyz[0], seed_xyz[1], seed_xyz[2]};
+    double rho = 0.0, g[3] = {0.0}, H[9] = {0.0}, s[3];
+    for (int it = 0; it < 35; ++it) {
+        qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
+        if (!qtaim_newton_step3(H, g, s)) break;
+        double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
+        if (!(len >= 1e-12) || !isfinite(len)) break;
+        double sc = (len > 0.25) ? 0.25 / len : 1.0;
+        for (int i = 0; i < 3; ++i) x[i] += sc * s[i];
+    }
+    /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
+    qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
+    int converged = qtaim_newton_step3(H, g, s) && sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL;
+    qtaim_cp cp;
+    memset(&cp, 0, sizeof(cp));
+    int32_t rc = qtaim_cps_describe(&src, x, (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4, scratch, &cp);
+    free(scratch);
+    if (rc != QTAIM_OK) return rc;
+    if (!converged) {
+        cp.local_test_passed = 0;
+        cp.krawczyk_radius = -1.0;
+    }
+    *cp_out = cp;
+    return converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
+}
+
+int32_t qtaim_certify_cp_flat(
+    const qtaim_wfn *wfn, const double *seed_xyz, double krawczyk_box_halfwidth, double *out_buf14)
+{
+    if (!out_buf14) return QTAIM_ERR_ARG;
+    qtaim_cp cp;
+    int32_t rc = qtaim_refine_and_certify_cp(wfn, seed_xyz, krawczyk_box_halfwidth, &cp);
+    if (rc != QTAIM_OK && rc != QTAIM_ERR_CONVERGE) return rc;
+    const double v[14] = {cp.xyz[0], cp.xyz[1], cp.xyz[2], cp.rho, cp.grad_norm, cp.hess_eig[0], cp.hess_eig[1],
+                          cp.hess_eig[2], cp.laplacian, cp.krawczyk_radius, (double)cp.rank, (double)cp.signature,
+                          (double)cp.type, (double)cp.local_test_passed};
+    memcpy(out_buf14, v, sizeof(v));
+    return rc;
 }
 
 int32_t qtaim_search_critical_points(

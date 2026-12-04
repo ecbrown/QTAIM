@@ -119,7 +119,8 @@ typedef struct qtaim_crystal qtaim_crystal;
 
 /* Critical-point record. local_test_passed is a contraction test sampled at 27 points of a small box: it is not an
  * interval enclosure and not a proof of existence, uniqueness or completeness. `certified` is the former name of the
- * same member, deprecated and kept so that existing code compiles; it certifies nothing. */
+ * same member, deprecated and kept so that existing code compiles; it certifies nothing. The anonymous union needs
+ * C11 or C++ (C99 rejects it), and a full positional brace initializer of qtaim_cp now draws -Wmissing-braces. */
 typedef struct qtaim_cp {
     double  xyz[3];
     double  rho;
@@ -560,7 +561,8 @@ QTAIM_API int32_t qtaim_eval_density_batch(
  * two names is historical). Returns QTAIM_OK when the iteration converged (Newton step below 1e-8 bohr). Returns
  * QTAIM_ERR_CONVERGE when it did not; cp_out then holds the last iterate, with local_test_passed = 0 and
  * krawczyk_radius = -1, and its type does not describe a critical point. Other negative values leave cp_out
- * untouched. */
+ * untouched. krawczyk_box_halfwidth <= 0 selects 1e-4 bohr. No threshold is absolute in the density: convergence is
+ * judged on the step, rank relative to the largest Hessian eigenvalue (1e-10). */
 QTAIM_API int32_t qtaim_refine_and_certify_cp(
     const qtaim_wfn *wfn,
     const double *seed_xyz,
@@ -623,7 +625,8 @@ typedef struct qtaim_cp_search_report {
 } qtaim_cp_search_report;
 
 /* A real density seen by the search. eval writes rho at xyz, and for deriv_order 2 also grad[3] and the row-major
- * hess[9] (both NULL for deriv_order 0); it returns QTAIM_OK or a negative status. A failure ends the search: that
+ * hess[9] (both NULL for deriv_order 0); it returns QTAIM_OK or a negative status. The values must be finite wherever
+ * it is called in the box: a value that is not counts as a failure with QTAIM_ERR_RANGE. A failure ends the search: that
  * status is returned (QTAIM_ERR_ARG for a positive one) and report carries QTAIM_CPS_SOURCE_FAILED, which tells a
  * callback's QTAIM_ERR_RANGE or QTAIM_ERR_CONVERGE apart from the search's own. It is called concurrently, each caller with its own scratch of n_scratch doubles, and must be deterministic.
  * The centres (usually the nuclei, at least one) fix the search box and the geometric seeds. */
@@ -680,7 +683,9 @@ QTAIM_API int32_t qtaim_search_critical_points_flat(
 
 /* The search above with default options. Returns the number of points stored (<= max_cps), or a negative status;
  * counts_nbrc_out and euler_out cover all points found. It does not signal a Poincare-Hopf mismatch or truncation
- * through its return value: check *euler_out, or call qtaim_search_critical_points. */
+ * through its return value, and discards every other report flag (density at the box, failed local tests, degenerate
+ * zeros, still finding): check *euler_out, or call qtaim_search_critical_points. This search costs one to two orders of
+ * magnitude more CPU time than that of libqtaim 1.6.0. */
 QTAIM_API int32_t qtaim_find_critical_points(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -699,8 +704,8 @@ QTAIM_API int32_t qtaim_trace_bond_path(
     int32_t *termi_atom_out);
 
 /* Inertia of a symmetric n x n matrix (n <= 4) after a diagonal congruence that equilibrates it, which preserves
- * the inertia and removes the dependence on the units of each coordinate. inertia_out4 = {n_pos, n_neg, n_zero,
- * n_undetermined}; n_zero counts rows that are exactly zero. Returns QTAIM_OK when n_undetermined is 0, else
+ * the inertia; with error bounds the decision follows a change of the units of any coordinate, without them it can
+ * still depend on those units. inertia_out4 = {n_pos, n_neg, n_zero, n_undetermined}; n_zero counts rows that are exactly zero. Returns QTAIM_OK when n_undetermined is 0, else
  * QTAIM_ERR_CONVERGE with the output filled.
  * err_rowmajor (n x n, >= 0) bounds the error of each entry: a sign is decided only where the equilibrated
  * eigenvalue exceeds the norm of the equilibrated error (tol is not used). With err_rowmajor NULL there is no such

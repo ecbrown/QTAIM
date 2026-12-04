@@ -2,8 +2,9 @@
  * qtaim_inertia.c — Rank and Signature of a Small Symmetric Matrix, With an Undetermined Outcome
  *
  * Sylvester: a congruence D A D with a positive diagonal D preserves the inertia. A is equilibrated that way (by
- * powers of two, so the scaling is exact) before its eigenvalues are judged, which makes the decision insensitive to
- * the units of the individual coordinates (t in atomic units or x0 = c t in bohr). An eigenvalue that cannot be told
+ * powers of two, so the scaling is exact) before its eigenvalues are judged, which makes the decision much less
+ * sensitive to the units of the individual coordinates (t in atomic units or x0 = c t in bohr); independence needs
+ * error bounds. An eigenvalue that cannot be told
  * from zero is counted as undetermined, never silently dropped from the rank.
  *
  * SPDX-License-Identifier: MIT
