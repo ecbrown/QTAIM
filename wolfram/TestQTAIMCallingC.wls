@@ -311,11 +311,24 @@ specPol = <|
 wfnPol = qtaimCreateGTOWfn[specPol];
 iasPolWL = qtaimIASGaussMaxwellZeroODE[wfnPol, 1, 0, 4.6, 8, 2];
 iasPolC  = qtaimCIASGaussMaxwellZeroODE[specPol, 1, 0, 4.6, 8, 2, 2, 4];
+(* The iteration stops when the cost no longer falls by 1*^-13, which is at rounding level: fused multiply-add moves that
+   step (5 iterations natively, 8 in C17 built by Apple clang on arm64) while the surface and what follows from it
+   agree. The counts are therefore bounded, not equated. *)
+iasPolDiff = {
+  Max[Abs[iasPolWL["bcpXYZ"] - iasPolC["bcpXYZ"]]],
+  Abs[iasPolWL["QNet"] - iasPolC["QNet"]],
+  Abs[iasPolWL["NElec"] - iasPolC["NElec"]],
+  Abs[iasPolWL["fluxIAS"] - iasPolC["fluxIAS"]],
+  Abs[iasPolWL["fluxCap"] - iasPolC["fluxCap"]],
+  Abs[iasPolWL["iasArea"] / iasPolC["iasArea"] - 1],
+  Abs[iasPolWL["rmsZeroFluxCos"] - iasPolC["rmsZeroFluxCos"]]};
 assertTrue[
   iasPolWL["mirrorExact"] == 0 && iasPolC["mirrorExact"] == 0 &&
-  iasPolWL["nIters"] == iasPolC["nIters"] &&
-  Abs[iasPolWL["QNet"] - iasPolC["QNet"]] < 1.*^-11,
-  "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity diff=" <> ToString[CForm[Abs[iasPolWL["QNet"] - iasPolC["QNet"]]]]
+  1 <= iasPolWL["nIters"] <= 12 && 1 <= iasPolC["nIters"] <= 12 &&
+  Abs[iasPolWL["nIters"] - iasPolC["nIters"]] <= 4 &&
+  And @@ Thread[iasPolDiff < {1.*^-10, 1.*^-11, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
+  "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity: " <>
+    ToString[InputForm[{iasPolWL["nIters"], iasPolC["nIters"], iasPolDiff}]]
 ];
 
 dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 10, 16, 20, 1, 1, 4];
