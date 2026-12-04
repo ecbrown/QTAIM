@@ -140,3 +140,26 @@ Measured gain is small and barely above the noise of this machine. Min CPU secon
 water 0.421/0.431/0.374 -> 0.370/0.348/0.418; s..i 0.142/0.169/0.167 -> 0.131/0.153/0.173.
 
 NOT done: Rys quadrature or Head-Gordon-Pople kernels, special-case low-L kernels, SIMD-specific code.
+
+## Stage 6: triple stack — PASSED (with the exceptions listed)
+
+New files, so that the Wolfram files being edited on branch `fix2` are untouched: `wolfram/QTAIMInts.wl` (native),
+`wolfram/QTAIMIntsC.wl` (FFI bridge), `wolfram/TestQTAIMInts.wls` (ctest `stack3_wolfram_integrals`).
+
+| C routine (QTAIM.h section 4) | C test | WL FFI | native WL |
+|---|---|---|---|
+| qtaim_md_int1e | yes | yes | yes (qtaimIntsInt1e) |
+| qtaim_md_int2e_full | yes | yes | yes (qtaimIntsERIDense) |
+| qtaim_ints_create/destroy/nao/nshells/shell | yes | yes | not mirrored (handle bookkeeping) |
+| qtaim_ints_eri_shells | yes | yes | element-wise (qtaimIntsERIElement) |
+| qtaim_ints_schwarz | yes | yes | checked in the test from the native ERI |
+| qtaim_ints_eri_dense | yes | yes | unscreened only; screening and threads not mirrored |
+| qtaim_ints_jk | yes | yes | from the dense tensor (qtaimIntsJK); not a direct build |
+| qtaim_ints_2c / 3c | yes | yes | yes |
+| qtaim_df_create/destroy/residual/jk | yes | yes | qtaimIntsDensityFit (B, residual); J/K formed in the test |
+| qtaim_ints_boys | yes | yes | qtaimBoysBatch (existing, QTAIM.wl) |
+| qtaim_wfn_from_caveman (SCF) | yes | yes (energy) | NOT mirrored |
+
+Native against C (spherical and Cartesian s, p, d): S, T, V <= 9e-15; ERI 1.3e-15; J/K <= 9e-15; 2c/3c 2.7e-15; DF
+residual, J, K <= 9e-15; Boys against 50-digit Hypergeometric1F1 1.5e-15; H2 RHF and Li ROHF through FFI 2e-15.
+The native stack is exercised only for l <= 2; higher l rests on the C-against-libcint gate.

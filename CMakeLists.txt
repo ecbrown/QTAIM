@@ -271,3 +271,15 @@ target_link_libraries(test_ints_c PRIVATE qtaim)
 target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 qtaim_apply_c_flags(test_ints_c FALSE)
 add_test(NAME stack1_integrals COMMAND test_ints_c)
+
+if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
+  add_test(
+    NAME stack3_wolfram_integrals
+    COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+            "${WOLFRAM_CLI}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMInts.wls"
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+            "$<TARGET_FILE:qtaim>"
+  )
+  set_tests_properties(stack3_wolfram_integrals PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+endif()
