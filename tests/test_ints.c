@@ -92,48 +92,6 @@ static void test_reference(const char *path)
     if (n_cases != 5) { fprintf(stderr, "FAIL: expected 5 reference cases, read %d\n", n_cases); exit(2); }
 }
 
-/* water-like test molecule with contracted s, p, d, f shells and a stretched H to make screening act */
-static qtaim_wfn *test_molecule(int cart, int n_h)
-{
-    double Z[10] = {8}, X[30] = {0.0, 0.0, 0.0};
-    int32_t sa[64], sl[64], sn[64];
-    double e[128], cf[128];
-    int ns = 0, ip = 0;
-    static const double o_s[3] = {130.7, 23.81, 6.444}, o_sc[3] = {0.154, 0.535, 0.445};
-    sa[ns] = 0; sl[ns] = 0; sn[ns] = 3;
-    for (int k = 0; k < 3; ++k, ++ip) { e[ip] = o_s[k]; cf[ip] = o_sc[k]; }
-    ++ns;
-    static const double o_e[5] = {5.033, 1.17, 0.38, 1.2, 1.4};
-    static const int o_l[5] = {0, 1, 1, 2, 3};
-    for (int k = 0; k < 5; ++k, ++ns, ++ip) { sa[ns] = 0; sl[ns] = o_l[k]; sn[ns] = 1; e[ip] = o_e[k]; cf[ip] = 1.0; }
-    for (int h = 1; h <= n_h; ++h) {
-        Z[h] = 1;
-        X[3 * h] = ((h & 1) ? 1.43 : -1.43) * (1 + 3 * ((h - 1) / 2));
-        X[3 * h + 1] = 1.1 + 0.37 * (h > 2);
-        X[3 * h + 2] = 0.2 * (h - 1);
-        static const double h_e[3] = {3.425, 0.6239, 0.1689}, h_c[3] = {0.154, 0.535, 0.445};
-        sa[ns] = h; sl[ns] = 0; sn[ns] = 3;
-        for (int k = 0; k < 3; ++k, ++ip) { e[ip] = h_e[k]; cf[ip] = h_c[k]; }
-        ++ns;
-        sa[ns] = h; sl[ns] = 1; sn[ns] = 1; e[ip] = 1.1; cf[ip] = 1.0; ++ns; ++ip;
-    }
-    int nao = 0;
-    for (int s = 0; s < ns; ++s) nao += cart ? (sl[s] + 1) * (sl[s] + 2) / 2 : 2 * sl[s] + 1;
-    double occ[1] = {2.0};
-    double *C = (double *)calloc((size_t)nao, sizeof(double));
-    C[0] = 1.0;
-    qtaim_wfn *w = qtaim_wfn_create_gto(n_h + 1, Z, X, ns, sa, sl, sn, e, cf, cart, 1, 1, occ, C);
-    free(C);
-    return w;
-}
-
-static double max_abs_diff(const double *a, const double *b, size_t n)
-{
-    double m = 0.0;
-    for (size_t i = 0; i < n; ++i) m = fmax(m, fabs(a[i] - b[i]));
-    return m;
-}
-
 static void test_dense_screening_threads(void)
 {
     qtaim_wfn *w = test_molecule(0, 4);
@@ -553,8 +511,50 @@ static void test_boys(void)
     qtaim_wfn_destroy(w);
 }
 
+/* the provider interface without any external library: rejections and error propagation */
+static void *stub_create(int32_t ns, const qtaim_ints_shell_view *v, int32_t na, const double *Z, const double *X,
+                         int32_t *status)
+{
+    (void)ns; (void)v; (void)na; (void)Z; (void)X;
+    static const int token = 1;
+    *status = QTAIM_OK;
+    return (void *)&token;
+}
+static void stub_destroy(void *s) { (void)s; }
+static int32_t stub_1e(const void *s, int32_t a, int32_t b, double *S, double *T, double *V)
+{
+    (void)s; (void)a; (void)b; (void)S; (void)T; (void)V;
+    return QTAIM_ERR_RANGE;
+}
+static int32_t stub_eri(const void *s, int32_t a, int32_t b, int32_t c, int32_t d, double *out)
+{
+    (void)s; (void)a; (void)b; (void)c; (void)d; (void)out;
+    return QTAIM_ERR_RANGE;
+}
+
+static void test_provider_interface(void)
+{
+    qtaim_wfn *w = test_molecule(0, 1);
+    qtaim_ints_provider p = {QTAIM_INTS_PROVIDER_ABI, "stub", "0", stub_create, stub_destroy, stub_1e, stub_eri};
+    int32_t rc = 0;
+    printf("provider interface\n");
+    qtaim_ints *in = qtaim_ints_create_with_provider(w, &p, &rc);
+    check("a failing provider fails creation with its code", (!in && rc == QTAIM_ERR_RANGE) ? 0 : 1, 0);
+    p.abi_version = 99;
+    in = qtaim_ints_create_with_provider(w, &p, &rc);
+    check("unknown ABI version rejected", (!in && rc == QTAIM_ERR_ARG) ? 0 : 1, 0);
+    qtaim_ints_provider q;
+    check("missing library reported", (!qtaim_ints_provider_load("/nonexistent/provider.so", NULL, &q, &rc) &&
+                                       rc == QTAIM_ERR_IO) ? 0 : 1, 0);
+    in = qtaim_ints_create(w);
+    check("default handle is the internal engine", strcmp(qtaim_ints_provider_name(in), "internal") ? 1 : 0, 0);
+    qtaim_ints_destroy(in);
+    qtaim_wfn_destroy(w);
+}
+
 int main(void)
 {
+    test_provider_interface();
     test_boys();
     test_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt");
     test_dense_screening_threads();

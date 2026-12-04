@@ -21,6 +21,7 @@ qtaimCInts2C::usage = "qtaimCInts2C[auxSpec] calls qtaim_ints_2c.";
 qtaimCInts3C::usage = "qtaimCInts3C[spec, auxSpec, nThreads] calls qtaim_ints_3c.";
 qtaimCIntsDensityFit::usage = "qtaimCIntsDensityFit[spec, auxSpec, lindep, dms, nThreads] calls qtaim_df_create, qtaim_df_residual and qtaim_df_jk.";
 qtaimCIntsBoys::usage = "qtaimCIntsBoys[spec, mMax, t] calls qtaim_ints_boys.";
+qtaimCIntsProvider::usage = "qtaimCIntsProvider[spec, providerLibrary] loads an external provider and gives <|\"name\", \"S\", \"T\", \"Vnuc\", \"eri\"|> computed by it.";
 qtaimCIntsCaveman::usage = "qtaimCIntsCaveman[atomicZ, atomXYZ, charge, multiplicity] calls qtaim_wfn_from_caveman and gives its SCF energy.";
 
 Begin["`Private`"];
@@ -28,6 +29,10 @@ Begin["`Private`"];
 pd = "RawPointer"::["CDouble"];
 pi = "RawPointer"::["CInt"];
 op = "OpaqueRawPointer";
+pc = "RawPointer"::["UnsignedInteger8"];
+
+(* NUL-terminated UTF-8 *)
+cstring[s_String] := RawMemoryExport[Join[ToCharacterCode[s, "UTF-8"], {0}], "UnsignedInteger8"];
 
 signatures = <|
   "wfnCreate" -> {"qtaim_wfn_create_gto", {"CInt", pd, pd, "CInt", pi, pi, pi, pd, pd, "CInt", "CInt", "CInt", pd, pd} -> op},
@@ -53,6 +58,11 @@ signatures = <|
   "dfResidual" -> {"qtaim_df_residual", {op, pd} -> "CInt"},
   "dfJK" -> {"qtaim_df_jk", {op, op, "CInt", pd, pd, pd} -> "CInt"},
   "boys" -> {"qtaim_ints_boys", {op, "CInt", "CDouble", pd} -> "CInt"},
+  "provLoad" -> {"qtaim_ints_provider_load", {pc, pc, op, pi} -> op},
+  "provUnload" -> {"qtaim_ints_provider_unload", {op} -> "Void"},
+  "provCreate" -> {"qtaim_ints_create_with_provider", {op, op, pi} -> op},
+  "provName" -> {"qtaim_ints_provider_name", {op} -> pc},
+  "handle1e" -> {"qtaim_ints_int1e", {op, pd, pd, pd} -> "CInt"},
   "caveman" -> {"qtaim_wfn_from_caveman", {op, "CInt", pd, pd, "CInt", "CInt", pd} -> op}
 |>;
 
@@ -89,10 +99,11 @@ withCtx[nThreads_, body_] := Module[{c = f["ctxCreate"][2, nThreads], res},
   res
 ];
 
-(* qtaim_ints_stats: three int64 and one double, read through the bytes of four doubles *)
+(* qtaim_ints_stats: three int64, one double and char[40], read through the bytes of nine doubles *)
 statsOf[ptr_] := Module[{d = read[ptr, 4], i},
   i = ImportByteArray[ExportByteArray[d[[1 ;; 3]], "Real64"], "Integer64"];
-  <|"nQuartets" -> i[[1]], "nScreened" -> i[[2]], "nPrimScreened" -> i[[3]], "screenedBound" -> d[[4]]|>
+  <|"nQuartets" -> i[[1]], "nScreened" -> i[[2]], "nPrimScreened" -> i[[3]], "screenedBound" -> d[[4]],
+    "provider" -> FromCharacterCode[TakeWhile[Normal[ExportByteArray[read[ptr, 9][[5 ;;]], "Real64"]], # != 0 &]]|>
 ];
 
 square[x_, n_] := Partition[x, n];
@@ -129,12 +140,12 @@ qtaimCIntsERIShells[spec_, quartet : {_, _, _, _}] := Catch[withInts[spec, Funct
     ArrayReshape[read[e, Times @@ dims], dims]]]], "qtaimCInts"];
 
 qtaimCIntsERIDense[spec_, tau_, nThreads_ : 2] := Catch[withInts[spec, Function[{h, n}, withCtx[nThreads, Function[{c},
-  Module[{e = zeros[n^4], st = zeros[4]},
+  Module[{e = zeros[n^4], st = zeros[9]},
     check[f["eriDense"][c, h, N[tau], e, st]];
     <|"eri" -> ArrayReshape[read[e, n^4], {n, n, n, n}], "stats" -> statsOf[st]|>]]]]], "qtaimCInts"];
 
 qtaimCIntsJK[spec_, dms_List, tau_, nThreads_ : 2] := Catch[withInts[spec, Function[{h, n}, withCtx[nThreads, Function[{c},
-  Module[{m = Length[dms], j, k, st = zeros[4]},
+  Module[{m = Length[dms], j, k, st = zeros[9]},
     j = zeros[m n^2]; k = zeros[m n^2];
     check[f["jk"][c, h, m, doubles[dms], N[tau], j, k, st]];
     <|"J" -> ArrayReshape[read[j, m n^2], {m, n, n}], "K" -> ArrayReshape[read[k, m n^2], {m, n, n}],
@@ -169,6 +180,26 @@ qtaimCIntsDensityFit[spec_, aux_, lindep_, dms_List, nThreads_ : 2] := Catch[
 qtaimCIntsBoys[spec_, mMax_Integer, t_] := Catch[withInts[spec, Function[{h, n}, Module[{o = zeros[mMax + 1]},
   check[f["boys"][h, mMax, N[t], o]];
   read[o, mMax + 1]]]], "qtaimCInts"];
+
+(* the provider table (7 pointer-sized members) is kept in opaque storage of 16 doubles *)
+qtaimCIntsProvider[spec_, path_String, symbol_ : "qtaim_ints_provider_init"] := Catch[
+  Module[{table = zeros[16], status = ints[0], dso, tablePtr, out},
+    dso = f["provLoad"][cstring[path], cstring[symbol], table, status];
+    check[read[status, 1][[1]]];
+    out = withWfn[spec, Function[{w}, Module[{h, n, s, t, v, e, res},
+      h = f["provCreate"][w, table, status];
+      check[read[status, 1][[1]]];
+      n = f["nao"][h];
+      {s, t, v} = Table[zeros[n^2], 3];
+      e = zeros[n^4];
+      check[f["handle1e"][h, s, t, v]];
+      withCtx[2, Function[{c}, check[f["eriDense"][c, h, 0., e, zeros[9]]]]];
+      res = <|"name" -> RawMemoryImport[f["provName"][h], "String"], "S" -> square[read[s, n^2], n], "T" -> square[read[t, n^2], n],
+        "Vnuc" -> square[read[v, n^2], n], "eri" -> ArrayReshape[read[e, n^4], {n, n, n, n}]|>;
+      f["destroy"][h];
+      res]]];
+    f["provUnload"][dso];
+    out], "qtaimCInts"];
 
 qtaimCIntsCaveman[z_List, xyz_List, charge_Integer, mult_Integer] := withCtx[2, Function[{c},
   Module[{e = zeros[1], w},

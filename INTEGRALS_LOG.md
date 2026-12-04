@@ -163,3 +163,25 @@ New files, so that the Wolfram files being edited on branch `fix2` are untouched
 Native against C (spherical and Cartesian s, p, d): S, T, V <= 9e-15; ERI 1.3e-15; J/K <= 9e-15; 2c/3c 2.7e-15; DF
 residual, J, K <= 9e-15; Boys against 50-digit Hypergeometric1F1 1.5e-15; H2 RHF and Li ROHF through FFI 2e-15.
 The native stack is exercised only for l <= 2; higher l rests on the C-against-libcint gate.
+
+## Extra stage (approved by the maintainer during the run): optional external provider — PASSED
+
+Interface: `qtaim_ints_provider` (a table of C functions with a stated ordering/normalisation contract),
+`qtaim_ints_create_with_provider`, `qtaim_ints_provider_load/unload` (run-time DSO, like the sector plugins),
+`qtaim_ints_provider_name`, `qtaim_ints_int1e`, and `qtaim_ints_stats.provider`. Internal engine is the default and
+reference; no fallback in either direction. A provider serves int1e, eri_shells, schwarz, eri_dense, jk (shell-level
+screening only); 2c/3c/DF refuse provider handles; `qtaim_md_int1e`, `qtaim_md_int2e_full` and the SCF are always
+internal.
+
+libcint provider: `src/providers/qtaim_provider_libcint.c`, `cmake/qtaim_libcint_provider.cmake`, option
+`QTAIM_ENABLE_LIBCINT_PROVIDER` (OFF). Pin: v6.1.3 tarball, SHA-256 in the cmake file; its contents equal the local
+tree `~/src/libcint-6.1.3` (diff -r, excluding build/). libcint is Apache-2.0 (README note). Verified three ways:
+fetched pin (build + all gates), local source tree (all gates, tree not modified), installed library (PySCF's
+libcint 6.2.0, all gates). `~/src/libcint-6.1.3/build/libcint.a` is unusable here: its objects are Mach-O.
+
+libcint against internal engine (relative-or-absolute, gate 1e-11): S/T/V <= 2.1e-13; every element of all reference
+quartets <= 1.8e-13; against the stored PySCF samples <= 1.3e-14; dense/J/K <= 5.1e-14 on spherical, Cartesian and
+raw-primitive wavefunctions (one with fractional nuclear charges); 6 OpenMP and 6 OS threads bitwise equal to serial.
+Through FFI against native Wolfram <= 8.5e-14. Native Wolfram has no provider mechanism (not mirrored).
+
+Not tested: Windows loading path; MSVC build of the plugin; provider speed was not benchmarked.

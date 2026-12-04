@@ -376,6 +376,7 @@ typedef struct qtaim_ints_stats {
     int64_t n_screened;       /* shell quartets skipped */
     int64_t n_prim_screened;  /* primitive quartets skipped inside evaluated shell quartets */
     double  screened_bound;   /* largest bound of any skipped shell quartet */
+    char    provider[40];     /* who computed the integrals: "internal" or "name version" */
 } qtaim_ints_stats;
 
 QTAIM_API qtaim_ints *qtaim_ints_create(const qtaim_wfn *wfn);
@@ -461,6 +462,59 @@ QTAIM_API int32_t qtaim_df_jk(
  * times the largest l in the handle, to better than 1e-14 relative (table with a bounded Taylor remainder below
  * T = 36, erf and upward recursion above). */
 QTAIM_API int32_t qtaim_ints_boys(const qtaim_ints *ints, int32_t m_max, double T, double *F_out);
+
+/* S, T and V_ne (each [nao * nao], nullable) from the handle's provider */
+QTAIM_API int32_t qtaim_ints_int1e(const qtaim_ints *ints, double *S_out, double *T_out, double *Vnuc_out);
+
+/* Optional external providers of the shell integrals. The internal engine is the default and the reference; a
+ * provider is used only by a handle created with qtaim_ints_create_with_provider, and never as a fallback. The
+ * library links none: a provider is a table of functions, filled by the caller or by the init symbol of a shared
+ * library loaded explicitly with qtaim_ints_provider_load. Handles with a provider serve int1e, eri_shells,
+ * schwarz, eri_dense and jk (shell-level screening only); two-/three-centre integrals and density fitting are
+ * internal and refuse such handles.
+ *
+ * Contract. Function f of a shell is sum_k sum_c weights[(k * nfunc + f) * ncart + c] x^lx y^ly z^lz
+ * exp(-exponents[k] r^2), r from center, ncart = (l+1)(l+2)/2 monomials with lx descending, then ly descending; all
+ * normalisation is in the weights. Integral blocks are row-major in shell function order: pair_1e writes [na * nb]
+ * blocks (nullable), eri_shells writes (ab|cd) into [na * nb * nc * nd]. Both must be callable concurrently on one
+ * state and deterministic, and return QTAIM_OK or an error code. create returns NULL and sets *status on failure;
+ * the views are valid only during the call. */
+#define QTAIM_INTS_PROVIDER_ABI 1u
+
+typedef struct qtaim_ints_shell_view {
+    int32_t       l, nfunc, nprim;
+    double        center[3];
+    const double *exponents;   /* [nprim] */
+    const double *weights;     /* [nprim * nfunc * ncart] */
+} qtaim_ints_shell_view;
+
+typedef struct qtaim_ints_provider {
+    uint32_t    abi_version;   /* QTAIM_INTS_PROVIDER_ABI */
+    const char *name;
+    const char *version;
+    void *(*create)(int32_t n_shells, const qtaim_ints_shell_view *shells, int32_t n_atoms, const double *atomic_Z,
+                    const double *atom_xyz, int32_t *status);
+    void (*destroy)(void *state);
+    int32_t (*pair_1e)(const void *state, int32_t a, int32_t b, double *S, double *T, double *Vnuc);
+    int32_t (*eri_shells)(const void *state, int32_t a, int32_t b, int32_t c, int32_t d, double *out);
+} qtaim_ints_provider;
+
+typedef int32_t (*qtaim_ints_provider_init_fn)(qtaim_ints_provider *provider_out);
+typedef struct qtaim_ints_provider_dso qtaim_ints_provider_dso;
+
+/* init_symbol NULL: "qtaim_ints_provider_init". Unload only after every handle using the provider is destroyed. */
+QTAIM_API qtaim_ints_provider_dso *qtaim_ints_provider_load(
+    const char *dso_path,
+    const char *init_symbol,
+    qtaim_ints_provider *provider_out,
+    int32_t *status_out);
+QTAIM_API void qtaim_ints_provider_unload(qtaim_ints_provider_dso *dso);
+
+QTAIM_API qtaim_ints *qtaim_ints_create_with_provider(
+    const qtaim_wfn *wfn,
+    const qtaim_ints_provider *provider,
+    int32_t *status_out /* nullable */);
+QTAIM_API const char *qtaim_ints_provider_name(const qtaim_ints *ints);
 
 /* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
 QTAIM_API int32_t qtaim_ints_eri_shells(

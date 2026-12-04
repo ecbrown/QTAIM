@@ -131,4 +131,46 @@ static double ref_err(double got, double want)
     return fabs(got - want) / fmax(1.0, fabs(want));
 }
 
+/* water-like test molecule with contracted s, p, d, f shells and a stretched H to make screening act */
+static qtaim_wfn *test_molecule(int cart, int n_h)
+{
+    double Z[10] = {8}, X[30] = {0.0, 0.0, 0.0};
+    int32_t sa[64], sl[64], sn[64];
+    double e[128], cf[128];
+    int ns = 0, ip = 0;
+    static const double o_s[3] = {130.7, 23.81, 6.444}, o_sc[3] = {0.154, 0.535, 0.445};
+    sa[ns] = 0; sl[ns] = 0; sn[ns] = 3;
+    for (int k = 0; k < 3; ++k, ++ip) { e[ip] = o_s[k]; cf[ip] = o_sc[k]; }
+    ++ns;
+    static const double o_e[5] = {5.033, 1.17, 0.38, 1.2, 1.4};
+    static const int o_l[5] = {0, 1, 1, 2, 3};
+    for (int k = 0; k < 5; ++k, ++ns, ++ip) { sa[ns] = 0; sl[ns] = o_l[k]; sn[ns] = 1; e[ip] = o_e[k]; cf[ip] = 1.0; }
+    for (int h = 1; h <= n_h; ++h) {
+        Z[h] = 1;
+        X[3 * h] = ((h & 1) ? 1.43 : -1.43) * (1 + 3 * ((h - 1) / 2));
+        X[3 * h + 1] = 1.1 + 0.37 * (h > 2);
+        X[3 * h + 2] = 0.2 * (h - 1);
+        static const double h_e[3] = {3.425, 0.6239, 0.1689}, h_c[3] = {0.154, 0.535, 0.445};
+        sa[ns] = h; sl[ns] = 0; sn[ns] = 3;
+        for (int k = 0; k < 3; ++k, ++ip) { e[ip] = h_e[k]; cf[ip] = h_c[k]; }
+        ++ns;
+        sa[ns] = h; sl[ns] = 1; sn[ns] = 1; e[ip] = 1.1; cf[ip] = 1.0; ++ns; ++ip;
+    }
+    int nao = 0;
+    for (int s = 0; s < ns; ++s) nao += cart ? (sl[s] + 1) * (sl[s] + 2) / 2 : 2 * sl[s] + 1;
+    double occ[1] = {2.0};
+    double *C = (double *)calloc((size_t)nao, sizeof(double));
+    C[0] = 1.0;
+    qtaim_wfn *w = qtaim_wfn_create_gto(n_h + 1, Z, X, ns, sa, sl, sn, e, cf, cart, 1, 1, occ, C);
+    free(C);
+    return w;
+}
+
+static inline double max_abs_diff(const double *a, const double *b, size_t n)
+{
+    double m = 0.0;
+    for (size_t i = 0; i < n; ++i) m = fmax(m, fabs(a[i] - b[i]));
+    return m;
+}
+
 #endif

@@ -84,6 +84,19 @@ Print["Geometry-only SCF through C (not mirrored natively); PySCF values in the 
 check["H2 RHF", Abs[qtaimCIntsCaveman[{1., 1.}, {{0, 0, -0.7}, {0, 0, 0.7}}, 0, 1] - (-1.1323637030582923)], 1.*^-9];
 check["Li ROHF", Abs[qtaimCIntsCaveman[{3.}, {{0, 0, 0}}, 0, 2] - (-7.190799611564307)], 1.*^-9];
 
+(* optional third argument: an external provider library, held to the native results *)
+If[Length[args] >= 3,
+  spec = makeSpec[0, {sh[1, 0, {13.0, 2.4}, {0.4, 0.7}], sh[1, 2, {0.9}, {1.0}], sh[2, 0, {0.6}, {1.0}], sh[2, 1, {1.1}, {1.0}]}];
+  wfn = qtaimCreateGTOWfn[spec];
+  pr = qtaimCIntsProvider[spec, args[[3]]];
+  If[!AssociationQ[pr], Print["  provider failed: ", pr]; failures++,
+    Print["provider ", pr["name"], " through FFI against native Wolfram"];
+    w1 = qtaimIntsInt1e[wfn];
+    Do[check[key <> " native vs provider", maxd[w1[key], pr[key]], 1.*^-11], {key, {"S", "T", "Vnuc"}}];
+    check["ERI native vs provider", maxd[qtaimIntsERIDense[wfn], pr["eri"]], 1.*^-11]]];
+check["statistics name the internal engine",
+  If[qtaimCIntsERIDense[makeSpec[0, {sh[1, 0, {1.0}, {1.0}]}], 0., 1]["stats"]["provider"] === "internal", 0, 1], 0];
+
 If[failures > 0, Print["TestQTAIMInts: ", failures, " FAILURES"]; Exit[1]];
 Print["TestQTAIMInts: all gates passed"];
 Exit[0];

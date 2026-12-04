@@ -59,6 +59,10 @@ struct qtaim_ints {
     int32_t     *sumidx;     /* [nhp * nhp] */
     double      *sgn;        /* (-1)^(t+u+v) [nhp] */
     double      *boys;       /* [QINTS_BOYS_POINTS * (Ltab + QINTS_BOYS_TAYLOR)] F_m at the grid points */
+    /* external provider of the shell integrals; pstate == NULL: the internal engine */
+    qtaim_ints_provider prov;
+    void        *pstate;
+    char         provider[40];
 };
 
 /* -------------------------------------------------------------------------
@@ -252,6 +256,7 @@ void qtaim_ints_destroy(qtaim_ints *in)
         for (int32_t k = 0; k < in->npair; ++k) qints_pair_free(&in->pair[k]);
     }
     free(in->pair);
+    if (in->pstate) in->prov.destroy(in->pstate);
     qints_free_shells(in);
     free(in->Z); free(in->xyz);
     free(in->rec_i1); free(in->rec_i2); free(in->rec_axis); free(in->rec_c);
@@ -272,6 +277,7 @@ static qtaim_ints *qints_create_shells(const qtaim_wfn *w)
     if (!in || !owner || !first || !count) goto fail;
     in->nao = nao;
     in->natom = w->n_atoms;
+    snprintf(in->provider, sizeof(in->provider), "internal");
     for (int32_t mu = 0; mu < nao; ++mu) {
         if (!qints_ao_info(w, mu, &a)) goto fail;
         const qtaim_prim_term *ta = &w->terms[w->ao_term_off[mu]];
@@ -494,6 +500,7 @@ static int qints_pair_build(const qints_shell *sa, const qints_shell *sb, qints_
 typedef struct qints_work {
     double *R, *I, *out, *tmp;
     int64_t n_prim_skipped;
+    int32_t err;                /* first failure reported by a provider */
 } qints_work;
 
 static void qints_work_free(qints_work *w)
@@ -593,6 +600,15 @@ static double qints_quartet_cost(const qints_pair *bra, const qints_pair *ket)
 static void qints_quartet(
     const qtaim_ints *in, const qints_pair *bra, const qints_pair *ket, double tau, qints_work *w, double *out)
 {
+    if (in->pstate) {
+        /* shell-level screening only: a provider applies its own primitive cutoffs */
+        int32_t rc = in->prov.eri_shells(in->pstate, bra->A, bra->B, ket->A, ket->B, out);
+        if (rc != QTAIM_OK) {
+            if (w->err == QTAIM_OK) w->err = rc;
+            memset(out, 0, (size_t)bra->nab * (size_t)ket->nab * sizeof(double));
+        }
+        return;
+    }
     double tau_prim = (tau > 0.0 && bra->npp && ket->npp) ? tau / ((double)bra->npp * (double)ket->npp) : 0.0;
     if (qints_quartet_cost(ket, bra) < qints_quartet_cost(bra, ket)) {
         qints_quartet_oriented(in, ket, bra, tau_prim, w, w->tmp);
@@ -646,32 +662,88 @@ static int32_t qints_pair_id(int32_t A, int32_t B)
     return A * (A + 1) / 2 + B;
 }
 
-qtaim_ints *qtaim_ints_create(const qtaim_wfn *wfn)
+/* Completes a shell-only handle: tables, shell pairs and Schwarz factors */
+static int32_t qints_finish(qtaim_ints *in)
 {
-    qtaim_ints *in = qints_create_shells(wfn);
-    if (!in) return NULL;
     in->npair = in->nsh * (in->nsh + 1) / 2;
     in->pair = (qints_pair *)calloc((size_t)in->npair, sizeof(qints_pair));
-    if (!in->pair || !qints_build_tables(in, 4 * in->lmax, 2 * in->lmax)) {
-        qtaim_ints_destroy(in);
-        return NULL;
-    }
+    if (!in->pair || !qints_build_tables(in, 4 * in->lmax, 2 * in->lmax)) return QTAIM_ERR_NOMEM;
     qints_work w = {0};
-    int ok = qints_work_alloc(in, qints_nab_max(in), &w);
-    for (int32_t A = 0; A < in->nsh && ok; ++A) {
-        for (int32_t B = 0; B <= A && ok; ++B) {
+    int32_t rc = qints_work_alloc(in, qints_nab_max(in), &w) ? QTAIM_OK : QTAIM_ERR_NOMEM;
+    for (int32_t A = 0; A < in->nsh && rc == QTAIM_OK; ++A) {
+        for (int32_t B = 0; B <= A && rc == QTAIM_OK; ++B) {
             qints_pair *pr = &in->pair[qints_pair_id(A, B)];
             pr->A = A;
             pr->B = B;
-            ok = qints_pair_build(&in->sh[A], &in->sh[B], pr) && qints_pair_schwarz(in, pr, &w);
+            if (in->pstate) {
+                pr->L = in->sh[A].l + in->sh[B].l;
+                pr->na = in->sh[A].nfunc;
+                pr->nb = in->sh[B].nfunc;
+                pr->nab = pr->na * pr->nb;
+            } else if (!qints_pair_build(&in->sh[A], &in->sh[B], pr)) {
+                rc = QTAIM_ERR_NOMEM;
+                break;
+            }
+            if (!qints_pair_schwarz(in, pr, &w)) rc = QTAIM_ERR_NOMEM;
+            if (w.err != QTAIM_OK) rc = w.err;
         }
     }
     qints_work_free(&w);
-    if (!ok) {
+    return rc;
+}
+
+qtaim_ints *qtaim_ints_create(const qtaim_wfn *wfn)
+{
+    qtaim_ints *in = qints_create_shells(wfn);
+    if (in && qints_finish(in) != QTAIM_OK) {
         qtaim_ints_destroy(in);
         return NULL;
     }
     return in;
+}
+
+qtaim_ints *qtaim_ints_create_with_provider(
+    const qtaim_wfn *wfn, const qtaim_ints_provider *provider, int32_t *status_out)
+{
+    int32_t rc = QTAIM_ERR_ARG;
+    qtaim_ints *in = NULL;
+    if (wfn && provider && provider->abi_version == QTAIM_INTS_PROVIDER_ABI && provider->name && provider->version &&
+        provider->create && provider->destroy && provider->pair_1e && provider->eri_shells) {
+        in = qints_create_shells(wfn);
+    }
+    if (in) {
+        qtaim_ints_shell_view *view = (qtaim_ints_shell_view *)calloc((size_t)in->nsh, sizeof(*view));
+        rc = QTAIM_ERR_NOMEM;
+        if (view) {
+            for (int32_t i = 0; i < in->nsh; ++i) {
+                const qints_shell *sh = &in->sh[i];
+                view[i].l = sh->l;
+                view[i].nfunc = sh->nfunc;
+                view[i].nprim = sh->nprim;
+                memcpy(view[i].center, sh->center, sizeof(view[i].center));
+                view[i].exponents = sh->alpha;
+                view[i].weights = sh->W;
+            }
+            in->prov = *provider;
+            snprintf(in->provider, sizeof(in->provider), "%s %s", provider->name, provider->version);
+            rc = QTAIM_OK;
+            in->pstate = provider->create(in->nsh, view, in->natom, in->Z, in->xyz, &rc);
+            if (!in->pstate && rc == QTAIM_OK) rc = QTAIM_ERR_ARG;
+            if (in->pstate) rc = qints_finish(in);
+        }
+        free(view);
+        if (rc != QTAIM_OK) {
+            qtaim_ints_destroy(in);
+            in = NULL;
+        }
+    }
+    if (status_out) *status_out = rc;
+    return in;
+}
+
+const char *qtaim_ints_provider_name(const qtaim_ints *in)
+{
+    return in ? in->provider : "";
 }
 
 int32_t qtaim_ints_nao(const qtaim_ints *in)
@@ -730,6 +802,7 @@ int32_t qtaim_ints_eri_shells(
         return QTAIM_ERR_NOMEM;
     }
     qints_quartet(in, bra, ket, 0.0, &w, w.out);
+    int32_t rc = w.err;
     for (int i = 0; i < na; ++i) {
         for (int j = 0; j < nb; ++j) {
             int ij = (a >= b) ? i * nb + j : j * na + i;
@@ -742,7 +815,7 @@ int32_t qtaim_ints_eri_shells(
         }
     }
     qints_work_free(&w);
-    return QTAIM_OK;
+    return rc;
 }
 
 /* -------------------------------------------------------------------------
@@ -834,33 +907,25 @@ static int qints_pair_1e(
     return 1;
 }
 
-int32_t qtaim_md_int1e(
-    const qtaim_wfn *wfn,
-    double *S_out,
-    double *T_out,
-    double *Vnuc_out)
+/* S, T, V (nullable) of all shell pairs of a handle, internal or provider */
+static int32_t qints_int1e(const qtaim_ints *in, double *S_out, double *T_out, double *Vnuc_out)
 {
-    if (!wfn) return QTAIM_ERR_ARG;
-    qtaim_ints *in = qints_create_shells(wfn);
-    if (!in) return QTAIM_ERR_ARG;
     size_t nao = (size_t)in->nao, nab = qints_nab_max(in);
     double *blk = (double *)malloc(3 * nab * sizeof(double));
-    if (!blk || !qints_build_tables(in, 2 * in->lmax, 0)) {
-        free(blk);
-        qtaim_ints_destroy(in);
-        return QTAIM_ERR_NOMEM;
-    }
+    if (!blk) return QTAIM_ERR_NOMEM;
     double *out[3] = {S_out, T_out, Vnuc_out};
     int32_t rc = QTAIM_OK;
     for (int32_t A = 0; A < in->nsh && rc == QTAIM_OK; ++A) {
         for (int32_t B = 0; B <= A; ++B) {
             const qints_shell *sa = &in->sh[A], *sb = &in->sh[B];
+            double *S = S_out ? blk : NULL, *T = T_out ? blk + nab : NULL, *V = Vnuc_out ? blk + 2 * nab : NULL;
             memset(blk, 0, 3 * nab * sizeof(double));
-            if (!qints_pair_1e(in, sa, sb, S_out ? blk : NULL, T_out ? blk + nab : NULL,
-                               Vnuc_out ? blk + 2 * nab : NULL)) {
+            if (in->pstate) {
+                rc = in->prov.pair_1e(in->pstate, A, B, S, T, V);
+            } else if (!qints_pair_1e(in, sa, sb, S, T, V)) {
                 rc = QTAIM_ERR_NOMEM;
-                break;
             }
+            if (rc != QTAIM_OK) break;
             for (int m = 0; m < 3; ++m) {
                 if (!out[m]) continue;
                 for (int i = 0; i < sa->nfunc; ++i) {
@@ -876,6 +941,24 @@ int32_t qtaim_md_int1e(
         }
     }
     free(blk);
+    return rc;
+}
+
+int32_t qtaim_ints_int1e(const qtaim_ints *in, double *S_out, double *T_out, double *Vnuc_out)
+{
+    return in ? qints_int1e(in, S_out, T_out, Vnuc_out) : QTAIM_ERR_ARG;
+}
+
+int32_t qtaim_md_int1e(
+    const qtaim_wfn *wfn,
+    double *S_out,
+    double *T_out,
+    double *Vnuc_out)
+{
+    if (!wfn) return QTAIM_ERR_ARG;
+    qtaim_ints *in = qints_create_shells(wfn);
+    if (!in) return QTAIM_ERR_ARG;
+    int32_t rc = qints_build_tables(in, 2 * in->lmax, 0) ? qints_int1e(in, S_out, T_out, Vnuc_out) : QTAIM_ERR_NOMEM;
     qtaim_ints_destroy(in);
     return rc;
 }
@@ -886,7 +969,7 @@ int32_t qtaim_md_int1e(
 
 typedef struct qints_tally {
     qtaim_ints_stats st;
-    int              fail;
+    int32_t          fail;      /* QTAIM_OK or the first error */
 } qints_tally;
 
 static void qints_tally_sum(const qints_tally *t, int32_t n, qtaim_ints_stats *out)
@@ -946,7 +1029,7 @@ static void qints_dense_worker(qtaim_int begin, qtaim_int end, int32_t tid, void
         qints_tally *t = &jb->tally[bin];
         qints_work w = {0};
         if (!qints_work_alloc(in, qints_nab_max(in), &w)) {
-            t->fail = 1;
+            t->fail = QTAIM_ERR_NOMEM;
             qints_work_free(&w);
             continue;
         }
@@ -968,6 +1051,7 @@ static void qints_dense_worker(qtaim_int begin, qtaim_int end, int32_t tid, void
             }
         }
         t->st.n_prim_screened = w.n_prim_skipped;
+        t->fail = w.err;
         qints_work_free(&w);
     }
 }
@@ -983,10 +1067,11 @@ int32_t qtaim_ints_eri_dense(
     qtaim_parallel_for(ctx, (qtaim_int)nbin, qints_dense_worker, &jb);
     int32_t rc = QTAIM_OK;
     for (int32_t i = 0; i < nbin; ++i) {
-        if (tally[i].fail) rc = QTAIM_ERR_NOMEM;
+        if (tally[i].fail != QTAIM_OK) rc = tally[i].fail;
     }
     if (stats_out) {
         qints_tally_sum(tally, nbin, stats_out);
+        memcpy(stats_out->provider, in->provider, sizeof(stats_out->provider));
     }
     free(tally);
     return rc;
@@ -1217,6 +1302,7 @@ int32_t qtaim_ints_jk(
                 }
                 tally[b0 + s] = slot[s].t;
                 tally[b0 + s].st.n_prim_screened = slot[s].w.n_prim_skipped;
+                if (slot[s].w.err != QTAIM_OK) rc = slot[s].w.err;
             }
         }
         if (symmetric) {
@@ -1225,6 +1311,7 @@ int32_t qtaim_ints_jk(
         }
         if (stats_out) {
             qints_tally_sum(tally, QINTS_NBATCH, stats_out);
+            memcpy(stats_out->provider, in->provider, sizeof(stats_out->provider));
         }
     }
     for (int32_t s = 0; slot && s < nslot; ++s) {
@@ -1284,7 +1371,7 @@ static int qints_aux_init(const qtaim_ints *orb, const qtaim_ints *aux, qints_au
 
 int32_t qtaim_ints_2c(const qtaim_ints *aux, double *V_out)
 {
-    if (!aux || !V_out) return QTAIM_ERR_ARG;
+    if (!aux || !V_out || aux->pstate) return QTAIM_ERR_ARG;
     qints_aux x;
     qints_work w = {0};
     if (!qints_aux_init(NULL, aux, &x) || !qints_work_alloc(&x.tab, x.nab_max, &w)) {
@@ -1388,7 +1475,7 @@ static int32_t qints_3c(qtaim_ctx *ctx, const qtaim_ints *orb, const qtaim_ints 
 
 int32_t qtaim_ints_3c(qtaim_ctx *ctx, const qtaim_ints *orb, const qtaim_ints *aux, double *out)
 {
-    if (!orb || !aux || !out) return QTAIM_ERR_ARG;
+    if (!orb || !aux || !out || orb->pstate || aux->pstate) return QTAIM_ERR_ARG;
     return qints_3c(ctx, orb, aux, out, NULL);
 }
 
@@ -1442,7 +1529,7 @@ static void qints_fit_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
 qtaim_df *qtaim_df_create(
     qtaim_ctx *ctx, const qtaim_ints *orb, const qtaim_ints *aux, double lindep, qtaim_df_report *report)
 {
-    if (!orb || !aux || !(lindep > 0.0)) return NULL;
+    if (!orb || !aux || !(lindep > 0.0) || orb->pstate || aux->pstate) return NULL;
     size_t n = (size_t)orb->nao, na = (size_t)aux->nao;
     qtaim_df *df = (qtaim_df *)calloc(1, sizeof(qtaim_df));
     double *V = (double *)malloc(na * na * sizeof(double));
@@ -1611,4 +1698,74 @@ int32_t qtaim_df_jk(qtaim_ctx *ctx, const qtaim_df *df, int32_t n_dm, const doub
     free(gamma);
     free(fail);
     return rc;
+}
+
+/* -------------------------------------------------------------------------
+ * External integral providers loaded at run time (never used unless the caller passes the table to
+ * qtaim_ints_create_with_provider)
+ * ------------------------------------------------------------------------- */
+
+struct qtaim_ints_provider_dso {
+    void *handle;
+};
+
+qtaim_ints_provider_dso *qtaim_ints_provider_load(
+    const char *dso_path, const char *init_symbol, qtaim_ints_provider *provider_out, int32_t *status_out)
+{
+    int32_t rc = QTAIM_ERR_ARG;
+    qtaim_ints_provider_dso *dso = NULL;
+    if (dso_path && provider_out) {
+        const char *sym = init_symbol ? init_symbol : "qtaim_ints_provider_init";
+        qtaim_ints_provider_init_fn init = NULL;
+        void *h = NULL;
+        memset(provider_out, 0, sizeof(*provider_out));
+        rc = QTAIM_ERR_IO;
+#if defined(_WIN32)
+        HMODULE m = LoadLibraryA(dso_path);
+        h = (void *)m;
+        if (m) {
+            FARPROC f = GetProcAddress(m, sym);
+            memcpy(&init, &f, sizeof(init));
+        }
+#elif !defined(QTAIM_DISABLE_DLOPEN)
+        h = dlopen(dso_path, RTLD_NOW | RTLD_LOCAL);
+        if (h) {
+            void *f = dlsym(h, sym);
+            memcpy(&init, &f, sizeof(init));
+        }
+#else
+        (void)sym;
+#endif
+        if (h && !init) rc = QTAIM_ERR_PARSE;
+        if (init) {
+            rc = init(provider_out);
+            if (rc == QTAIM_OK && provider_out->abi_version != QTAIM_INTS_PROVIDER_ABI) rc = QTAIM_ERR_ARG;
+        }
+        if (rc == QTAIM_OK) {
+            dso = (qtaim_ints_provider_dso *)malloc(sizeof(*dso));
+            if (dso) dso->handle = h;
+            else rc = QTAIM_ERR_NOMEM;
+        }
+        if (!dso) {
+            memset(provider_out, 0, sizeof(*provider_out));
+#if defined(_WIN32)
+            if (h) FreeLibrary((HMODULE)h);
+#elif !defined(QTAIM_DISABLE_DLOPEN)
+            if (h) dlclose(h);
+#endif
+        }
+    }
+    if (status_out) *status_out = rc;
+    return dso;
+}
+
+void qtaim_ints_provider_unload(qtaim_ints_provider_dso *dso)
+{
+    if (!dso) return;
+#if defined(_WIN32)
+    if (dso->handle) FreeLibrary((HMODULE)dso->handle);
+#elif !defined(QTAIM_DISABLE_DLOPEN)
+    if (dso->handle) dlclose(dso->handle);
+#endif
+    free(dso);
 }
