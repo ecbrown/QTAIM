@@ -108,15 +108,19 @@ rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3,
     qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
 assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
 
-(* Angular cubature: WL native against C17 where rays are cheap (one atom), with refinement *)
+(* Angular cubature: WL native against C17 where rays are cheap (one atom), with refinement. The s + p density
+   has no symmetry of the cell mesh, so no two cells tie in the refinement order. *)
+cSP = Normalize[{0.5, 0.31, -0.47, 0.62}];
 specP = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
-  "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
-  "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>;
-adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 1600, 0];
-adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 1600, 0, 2, 4];
-assertTrue[adWL["report"]["nRays"] == adC["report"]["nRays"] && Abs[adWL["N"] - adC["N"]] < 1.*^-12 &&
-  Abs[adWL["G"] - adC["G"]] < 1.*^-12 && Max[Abs[adWL["dipole"] - adC["dipole"]]] < 1.*^-12,
-  "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[{adWL["N"] - adC["N"], adC["report"]["nRays"]}]]];
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.0}, "noC" -> {cSP}|>;
+adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0];
+adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0, 2, 4];
+adDiff = {adWL["report"]["nRays"] - adC["report"]["nRays"], adWL["N"] - adC["N"], adWL["G"] - adC["G"],
+  Max[Abs[adWL["dipole"] - adC["dipole"]]], adWL["report"]["angularErrorN"] - adC["report"]["angularErrorN"]};
+assertTrue[adDiff[[1]] == 0 && Max[Abs[adDiff]] < 1.*^-11,
+  "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[adDiff]]];
 
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];

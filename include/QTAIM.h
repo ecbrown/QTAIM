@@ -482,7 +482,7 @@ typedef struct qtaim_basin_error {
 } qtaim_basin_error;
 
 /* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
- * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-5 bohr per
+ * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-7 bohr per
  * step) nor segments shorter than the radial probe spacing (0.3 bohr to 8 bohr, then 30 percent of r). */
 typedef struct qtaim_basin_report {
     double  radial_error_N;
@@ -496,12 +496,12 @@ typedef struct qtaim_basin_report {
     int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays */
 } qtaim_basin_report;
 
-/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity, with a 3 x 3 Gauss
- * rule on (cos theta, phi) cells refined until the angular estimates meet tol_N electrons and, with compute_iqa,
- * tol_E hartree, or max_rays is reached (0: first mesh only). n_theta and n_phi size the first mesh (one cell per
- * 12 points, at least 4 x 8 cells, 8 x 16 with compute_iqa). Atomic IQA energies cover all of space exactly once: the ascent follows grad ln(rho), which remains
- * defined where rho underflows. qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3 and
- * max_rays = 400000 per atom. */
+/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity, with a 4 x 4
+ * Gauss-Lobatto rule on (cos theta, phi) cells, refined until the angular estimates meet tol_N electrons and, with
+ * compute_iqa, tol_E hartree, or max_rays is reached (0: first mesh only). n_theta and n_phi size the first mesh
+ * (one cell per 12 points, at least 4 x 8 cells, 8 x 16 with compute_iqa). Atomic IQA energies cover all of space
+ * exactly once: the ascent follows grad ln(rho), which remains defined where rho underflows.
+ * qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3 and max_rays = 400000 per atom. */
 QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

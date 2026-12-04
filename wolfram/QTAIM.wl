@@ -985,7 +985,7 @@ basinOwnerAtom0Based[
       {bt, 1, 24}
     ];
     If[!accepted, Return[minA - 1, Module]],
-    {step, 1, 800}
+    {step, 1, 6000}
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
   First[Ordering[dists, 1]] - 1
@@ -994,7 +994,8 @@ basinOwnerAtom0Based[
 (* All segments {r0, r1} (r1 = Infinity allowed) of one ray inside the basin of its nucleus; mirrors
    qtaim_ray_segments: probes to 1*^4 bohr, every change of ownership bisected. *)
 $rayFar = 1.*^4;
-$boundaryTol = 3.*^-5;
+$boundaryTol = 3.*^-7;
+$probeTol = 1.2*^-4;
 
 raySegmentsWL[wfn_Association, aIdx0_Integer, dir_List, att_Association, mir_Association, computeIQA_] := Module[
   {ctr, prev, inside = True, segs = {}, start = 0.0, r = 0.12, now, lo, hi, it, mid, tol, edge, isIn},
@@ -1005,12 +1006,12 @@ raySegmentsWL[wfn_Association, aIdx0_Integer, dir_List, att_Association, mir_Ass
   While[prev < $rayFar,
     r = Min[r, $rayFar];
     If[computeIQA == 0 && r > 4.0 && qtaimEvalDensityPoint[wfn, ctr + r dir, 0, 0]["rho"] < 1.*^-10, Break[]];
-    now = isIn[r, 4.0 $boundaryTol];
+    now = isIn[r, $probeTol];
     If[now =!= inside,
       lo = prev; hi = r; it = 0;
-      While[it < 40 && hi - lo > 2.*^-5 (1.0 + lo lo / 16.0),
+      While[it < 40 && hi - lo > 2.*^-6 (1.0 + lo lo / 16.0),
         mid = 0.5 (lo + hi);
-        tol = If[hi - lo > 0.02, 4.0 $boundaryTol, $boundaryTol];
+        tol = If[hi - lo > 0.02, $probeTol, $boundaryTol];
         If[isIn[mid, tol] === inside, lo = mid, hi = mid];
         it++];
       edge = 0.5 (lo + hi);
@@ -1132,17 +1133,18 @@ rayTotalWL[wfn_, aIdx_, dir_, att_, mir_, tols_, computeIQA_] := Module[{ctr, se
   Total[Map[rayRadialWL[wfn, aIdx, ctr, dir, #, tols, computeIQA] &, segs]]
 ];
 
-(* Adaptive cubature over directions; mirrors qtaim_integrate_atom_tol.  A cell is {u0, u1, p0, p1}. *)
-$gl3X = {-0.774596669241483377035853079956, 0.0, 0.774596669241483377035853079956};
-$gl3W = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
+(* Adaptive cubature over directions; mirrors qtaim_integrate_atom_tol.  A cell is {u0, u1, p0, p1}; its rule is
+   4 x 4 Gauss-Lobatto, whose nodes include the cell edges. *)
+$gl4X = {-1.0, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 1.0};
+$gl4W = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
 
 cellValueWL[ray_, {u0_, u1_, p0_, p1_}] := Total[Flatten[Table[
   Module[{u, st, phi},
-    u = 0.5 (u0 + u1) + 0.5 (u1 - u0) $gl3X[[i]];
+    u = 0.5 (u0 + u1) + 0.5 (u1 - u0) $gl4X[[i]];
     st = Sqrt[Max[0.0, 1.0 - u u]];
-    phi = 0.5 (p0 + p1) + 0.5 (p1 - p0) $gl3X[[j]];
-    0.25 (u1 - u0) (p1 - p0) $gl3W[[i]] $gl3W[[j]] ray[{st Cos[phi], st Sin[phi], u}]
-  ], {i, 3}, {j, 3}], 1]];
+    phi = 0.5 (p0 + p1) + 0.5 (p1 - p0) $gl4X[[j]];
+    0.25 (u1 - u0) (p1 - p0) $gl4W[[i]] $gl4W[[j]] ray[{st Cos[phi], st Sin[phi], u}]
+  ], {i, 4}, {j, 4}], 1]];
 
 cellHalfWL[{u0_, u1_, p0_, p1_}, dirn_, c_] := Module[{b = {u0, u1, p0, p1}, lo, mid},
   lo = If[dirn == 1, 3, 1];
@@ -1185,7 +1187,7 @@ qtaimIntegrateAtomAdaptive[wfn_Association, atom_Integer, nTheta_Integer: 24, nP
     total = Total[scores[[order]]];
     take = 0; acc = 0.0;
     While[take < Length[order] && acc < 0.7 total, take++; acc += scores[[order[[take]]]]];
-    room = Quotient[maxRays - nRays, 72];
+    room = Quotient[maxRays - nRays, 128];
     take = Min[take, Max[0, room]];
     If[take == 0, Break[]];
     chosen = order[[1 ;; take]];

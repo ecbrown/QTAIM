@@ -668,8 +668,8 @@ int main(void)
                            2.0 * (r1[1].angular_error_E + r1[1].radial_error_E);
             printf("H2O IQA: N(O)=%.6f N(H)=%.6f sumN-10=%.1e E(O)=%.6f E(H)=%.6f dE=%.2e estimate=%.2e\n", a1[0].N,
                    a1[1].N, sum_N - 10.0, a1[0].E_IQA, a1[1].E_IQA, sum_E + 76.0091080, est_E);
-            if (!r1[0].converged || !r1[1].converged || fabs(sum_N - 10.0) > 1e-4 || fabs(a1[0].N - 9.165813) > 1e-4 ||
-                fabs(a1[1].N - 0.417097) > 1e-4 || fabs(sum_E + 76.0091080) > 3e-3 ||
+            if (!r1[0].converged || !r1[1].converged || fabs(sum_N - 10.0) > 1e-4 || fabs(a1[0].N - 9.165775) > 1e-4 ||
+                fabs(a1[1].N - 0.417113) > 1e-4 || fabs(sum_E + 76.0091080) > 3e-3 ||
                 fabs(sum_E + 76.0091080) > est_E ||
                 fabs(a1[1].E_IQA - a0.E_IQA) > r0.angular_error_E + r1[1].angular_error_E) {
                 fprintf(stderr, "FAIL: H2O adaptive IQA gates\n");
@@ -702,7 +702,8 @@ int main(void)
         }
 
         /* 9d'. LiH RHF/6-31G* (PySCF wfn, E_SCF = -7.9806512): the H rays leave and re-enter the basin, so the
-         * first-segment rule lost electrons; and the sum of E_IQA of qtaim_integrate_basins. */
+         * first-segment rule lost electrons; |L(Li)| gates the crossing position (a loose ascent left 1e-5 hartree);
+         * and the sum of E_IQA of qtaim_integrate_basins. */
         {
             char path[1024];
             int32_t fmt = 0, rep = 0, st = 0;
@@ -718,7 +719,7 @@ int main(void)
             }
             printf("LiH IQA: N(Li)=%.6f N(H)=%.6f E=%.7f %.7f dE=%.2e\n", ar[0].N, ar[1].N, ar[0].E_IQA, ar[1].E_IQA,
                    sum[2] + 7.980651244);
-            if (fabs(sum[0]) > 1e-4 || fabs(ar[0].N - 2.094378) > 1e-4 || fabs(ar[1].N - 1.905612) > 1e-4 ||
+            if (fabs(sum[0]) > 1e-4 || fabs(ar[0].N - 2.094395) > 1e-4 || fabs(ar[1].N - 1.905604) > 1e-4 || fabs(ar[0].L) > 4e-6 ||
                 fabs(sum[2] + 7.980651244) > 1e-3 ||
                 fabs(coarse.E_IQA - ar[1].E_IQA) > rc.angular_error_E + 3e-3) {
                 fprintf(stderr, "FAIL: LiH gates\n");

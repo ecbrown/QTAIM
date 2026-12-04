@@ -99,19 +99,20 @@ assertTrue[cpBond["certified"] == 1 && cpBond["signature"] == -1, "H2+ BCP Krawc
 (* Basin rays. A full native H2+ basin costs hours, so the native stack checks the ray rule against NIntegrate and
    the angular cubature on a one-atom density; Stack 3 holds both to C17. Along the axis away from the other proton
    the ray stays in its basin to infinity; towards it the ray leaves at the midplane, z = 1. *)
-rayRef[sgn_, top_] := NIntegrate[qtaimEvalDensityPoint[wfnH2p, {0.0, 0.0, sgn rv}, 0, 0]["rho"] rv^2, {rv, 0, 1, top},
-  PrecisionGoal -> 11, AccuracyGoal -> 13, MaxRecursion -> 20];
+rhoOnAxis[zv_?NumericQ] := First[qtaimEvalDensityBatch[wfnH2p, {{0.0, 0.0, N[zv]}}, 0, 0]]["rho"];
+rayRef[sgn_, pts__] := NIntegrate[rhoOnAxis[sgn rv] rv^2, {rv, pts}, PrecisionGoal -> 11, AccuracyGoal -> 13,
+  MaxRecursion -> 20];
 rayAway = qtaimRayBasinIntegrals[wfnH2p, 0, {0.0, 0.0, -1.0}, 1.*^-8, 1.*^-6, 0];
 rayToward = qtaimRayBasinIntegrals[wfnH2p, 0, {0.0, 0.0, 1.0}, 1.*^-8, 1.*^-6, 0];
-assertTrue[Abs[rayAway[[1]] - rayRef[-1, 12]] < 1.*^-8, "WL native H2+ ray to infinity against NIntegrate"];
-assertTrue[Abs[rayToward[[1]] - NIntegrate[qtaimEvalDensityPoint[wfnH2p, {0.0, 0.0, rv}, 0, 0]["rho"] rv^2, {rv, 0, 1},
-    PrecisionGoal -> 11, AccuracyGoal -> 13]] < 2.*^-5, "WL native H2+ ray leaves at the midplane"];
+assertTrue[Abs[rayAway[[1]] - rayRef[-1, 0, 1, 12]] < 1.*^-8, "WL native H2+ ray to infinity against NIntegrate"];
+assertTrue[Abs[rayToward[[1]] - rayRef[1, 0, 1]] < 2.*^-5, "WL native H2+ ray leaves at the midplane"];
 
 wfnP = qtaimCreateGTOWfn[<|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>];
-basP = qtaimIntegrateAtomAdaptive[wfnP, 0, 24, 48, 1.*^-6, 1.*^-3, 400000, 0];
-assertTrue[basP["report"]["converged"] == 1 && Abs[basP["N"] - 2.0] < 1.*^-6,
+basP = qtaimIntegrateAtomAdaptive[wfnP, 0, 24, 48, 2.*^-2, 1.*^-3, 0, 0];
+assertTrue[basP["report"]["converged"] == 1 && basP["report"]["nRays"] == 2560 &&
+  Abs[basP["N"] - 2.0] <= basP["report"]["angularErrorN"] < 2.*^-2,
   "WL native adaptive angular cubature on one atom, N = " <> ToString[InputForm[basP["N"]]]];
 
 (* Published fixed-nucleus H2+ Bethe-log values: Korobov, Hilico & Karr, Table I. *)

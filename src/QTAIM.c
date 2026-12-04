@@ -2072,7 +2072,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
     /* Start cautiously near probed IAS points; grow smoothly in straight funnels */
     double h = 0.035;
 
-    for (int step = 0; step < 800; ++step) {
+    for (int step = 0; step < 6000; ++step) {
         double d1 = 1e30;
         int32_t min_a = 0;
         for (int32_t a = 0; a < wfn->n_atoms; ++a) {
@@ -2215,7 +2215,8 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
 #define QTAIM_RAY_FAR      1e4
 #define QTAIM_RAY_NSEG     16
 #define QTAIM_RAY_EMPTY    1e-10
-#define QTAIM_BOUNDARY_TOL 3e-5 /* lateral error of one step of the ascent, bohr */
+#define QTAIM_BOUNDARY_TOL 3e-7 /* lateral error of one ascent step that places a surface crossing, bohr */
+#define QTAIM_PROBE_TOL    1.2e-4 /* the same, for probes and brackets wider than 0.02 bohr */
 
 static int qtaim_ray_inside(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap, int32_t a_idx,
                             const double dir[3], double r, double lat_tol, double *ao_scratch)
@@ -2245,12 +2246,12 @@ static int qtaim_ray_segments(const qtaim_wfn *wfn, const double *att_xyz, const
             qtaim_eval_density_point_buf(wfn, pt, 0, ao_scratch, &rho, NULL, NULL, NULL, NULL, NULL);
             if (rho < QTAIM_RAY_EMPTY) break;
         }
-        int now = qtaim_ray_inside(wfn, att_xyz, att_cap, a_idx, dir, r, 4.0 * QTAIM_BOUNDARY_TOL, ao_scratch);
+        int now = qtaim_ray_inside(wfn, att_xyz, att_cap, a_idx, dir, r, QTAIM_PROBE_TOL, ao_scratch);
         if (now != inside) {
             double lo = prev, hi = r;
-            for (int it = 0; it < 40 && hi - lo > 2e-5 * (1.0 + lo * lo / 16.0); ++it) {
+            for (int it = 0; it < 40 && hi - lo > 2e-6 * (1.0 + lo * lo / 16.0); ++it) {
                 double mid = 0.5 * (lo + hi);
-                double tol = (hi - lo > 0.02) ? (4.0 * QTAIM_BOUNDARY_TOL) : QTAIM_BOUNDARY_TOL;
+                double tol = (hi - lo > 0.02) ? QTAIM_PROBE_TOL : QTAIM_BOUNDARY_TOL;
                 if (qtaim_ray_inside(wfn, att_xyz, att_cap, a_idx, dir, mid, tol, ao_scratch) == inside) lo = mid;
                 else hi = mid;
             }
@@ -2473,12 +2474,12 @@ static void qtaim_ray_radial(const qtaim_basin_job *jb, const double *ctr, const
 }
 
 /* ---- adaptive cubature over the directions from one nucleus ----
- * The direction sphere is the rectangle (u = cos theta, phi). A cell is integrated with the 3 x 3 Gauss rule. Every
+ * The direction sphere is the rectangle (u = cos theta, phi). A cell is integrated with the 4 x 4 Gauss-Lobatto rule. Every
  * leaf also holds the two halvings of itself, in u and in phi; |cell - sum of halves| in the two directions is its
  * error estimate, and the halving that differs more supplies its value. Leaves are halved along that direction,
  * largest errors first, until the summed estimates meet the tolerances or the ray budget is spent. Rays of one round
  * run in parallel; every decision and sum follows the fixed leaf order, so the result is schedule independent. */
-#define QTAIM_NQ_CELL 9
+#define QTAIM_NQ_CELL 16
 
 typedef struct qtaim_acell {
     double u0, u1, p0, p1;
@@ -2528,17 +2529,18 @@ static void qtaim_basin_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, 
     free(m_scratch);
 }
 
-/* the 9 directions of the cell [u0, u1] x [p0, p1] */
+/* the 16 directions of the cell [u0, u1] x [p0, p1]: 4 x 4 Gauss-Lobatto. The nodes include the cell edges: an open
+ * rule and its halvings can both step over a kink of the integrand that lies just inside an edge, and then agree. */
 static void qtaim_cell_rays(double u0, double u1, double p0, double p1, double *dirw)
 {
-    static const double x[3] = {-0.774596669241483377035853079956, 0.0, 0.774596669241483377035853079956};
-    static const double w[3] = {5.0 / 9.0, 8.0 / 9.0, 5.0 / 9.0};
-    for (int i = 0; i < 3; ++i) {
+    static const double x[4] = {-1.0, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 1.0};
+    static const double w[4] = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
+    for (int i = 0; i < 4; ++i) {
         double u = 0.5 * (u0 + u1) + 0.5 * (u1 - u0) * x[i];
         double st = sqrt(1.0 - u * u > 0.0 ? 1.0 - u * u : 0.0);
-        for (int j = 0; j < 3; ++j) {
+        for (int j = 0; j < 4; ++j) {
             double phi = 0.5 * (p0 + p1) + 0.5 * (p1 - p0) * x[j];
-            double *d = &dirw[4 * (3 * i + j)];
+            double *d = &dirw[4 * (4 * i + j)];
             d[0] = st * cos(phi);
             d[1] = st * sin(phi);
             d[2] = u;
@@ -2561,7 +2563,8 @@ static int32_t qtaim_cells_evaluate(qtaim_ctx *ctx, const qtaim_basin_job *jb, q
                                     int32_t n, int with_self, int64_t *n_rays)
 {
     int nc = with_self ? 5 : 4;
-    qtaim_int nr = (qtaim_int)n * nc * QTAIM_NQ_CELL;
+    qtaim_int stride = (qtaim_int)nc * QTAIM_NQ_CELL;
+    qtaim_int nr = (qtaim_int)n * stride;
     double *dirw = (double *)malloc((size_t)nr * 4u * sizeof(double));
     qtaim_ray_accum *out = (qtaim_ray_accum *)calloc((size_t)nr, sizeof(qtaim_ray_accum));
     if (!dirw || !out) { free(dirw); free(out); return QTAIM_ERR_NOMEM; }
@@ -2570,7 +2573,7 @@ static int32_t qtaim_cells_evaluate(qtaim_ctx *ctx, const qtaim_basin_job *jb, q
         for (int c = 0; c < nc; ++c) {
             double b[4] = {q->u0, q->u1, q->p0, q->p1};
             if (c < 4) qtaim_cell_half(q, c / 2, c % 2, b);
-            qtaim_cell_rays(b[0], b[1], b[2], b[3], &dirw[4 * QTAIM_NQ_CELL * (nc * k + c)]);
+            qtaim_cell_rays(b[0], b[1], b[2], b[3], &dirw[4 * (stride * k + QTAIM_NQ_CELL * c)]);
         }
     }
     qtaim_ray_job rj = {jb, dirw, out};
@@ -2586,7 +2589,7 @@ static int32_t qtaim_cells_evaluate(qtaim_ctx *ctx, const qtaim_basin_job *jb, q
             qtaim_ray_accum *t = c < 4 ? &q->half[c / 2][c % 2] : &q->self;
             memset(t, 0, sizeof(*t));
             for (int m = 0; m < QTAIM_NQ_CELL; ++m) {
-                qtaim_ray_accum_add(t, &out[QTAIM_NQ_CELL * (nc * k + c) + m], 1.0);
+                qtaim_ray_accum_add(t, &out[stride * k + QTAIM_NQ_CELL * c + m], 1.0);
             }
         }
         double eN[2], eE[2];
