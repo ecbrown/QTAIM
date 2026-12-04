@@ -554,6 +554,57 @@
       }
     },
     {
+      "slug": "bg-calc-sums",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Adding Up Slices: Counting One Electron",
+      "source": "site/articles/bg-calc-sums.html",
+      "files": {},
+      "card": "Calculus I for chemists, part 1: rectangle sums, limits, the integral, errors and cutoff tails, by counting the electron of a hydrogen atom, with a slider.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-calc-sums.md"
+      }
+    },
+    {
+      "slug": "bg-calc-derivatives",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Running Totals and Rates: The Derivative",
+      "source": "site/articles/bg-calc-derivatives.html",
+      "files": {},
+      "card": "Calculus I for chemists, part 2: running totals, the derivative as a limit, the basic rules derived, and the maximum of the radial density at one bohr, with a slope slider.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-calc-derivatives.md"
+      }
+    },
+    {
+      "slug": "bg-calc-fundamental",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "The Fundamental Theorem: Counting the Electron Exactly",
+      "source": "site/articles/bg-calc-fundamental.html",
+      "files": {},
+      "card": "Calculus I for chemists, part 3: the fundamental theorem both ways, integration by parts in pictures, the exact electron count inside any radius, and sums over boxes in space.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-calc-fundamental.md"
+      }
+    },
+    {
       "slug": "research-bader-keith",
       "section": "research",
       "group": "research_papers",

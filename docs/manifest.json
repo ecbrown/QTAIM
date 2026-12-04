@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "02806bf-dirty",
+ "qtaim": "edfe809-dirty",
  "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
@@ -348,6 +348,45 @@
    "review": {
     "status": "passed",
     "record": "reviews/atlas-tetrahedrane.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-calc-sums",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Adding Up Slices: Counting One Electron",
+   "source": "site/articles/bg-calc-sums.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-calc-sums.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-calc-derivatives",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Running Totals and Rates: The Derivative",
+   "source": "site/articles/bg-calc-derivatives.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-calc-derivatives.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-calc-fundamental",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "The Fundamental Theorem: Counting the Electron Exactly",
+   "source": "site/articles/bg-calc-fundamental.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-calc-fundamental.md"
    },
    "problems": []
   },

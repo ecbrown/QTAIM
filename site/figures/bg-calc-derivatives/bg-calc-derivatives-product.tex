@@ -1,0 +1,33 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{ink}{HTML}{18202A}
+\definecolor{muted}{HTML}{56626E}
+\definecolor{rule}{HTML}{D5DCE3}
+\definecolor{blue}{HTML}{2459A6}
+\definecolor{red}{HTML}{B8342A}
+\definecolor{teal}{HTML}{0D7A83}
+\definecolor{violet}{HTML}{6A3FB0}
+\definecolor{amber}{HTML}{B3680D}
+\definecolor{pale}{HTML}{DCE6F4}
+\definecolor{mint}{HTML}{D5ECEE}
+\definecolor{sand}{HTML}{F6E6CF}
+\begin{document}
+\begin{tikzpicture}[figure, line join=round]
+\useasboundingbox (0,0) rectangle (600,340);
+\clip (0,0) rectangle (600,340);
+\fill[white] (0,0) rectangle (600,340);
+\filldraw[fill=pale, draw=ink, line width=1bp] (90,130) rectangle (390,280);
+\filldraw[fill=mint, draw=ink, line width=1bp] (390,130) rectangle (470,280);
+\filldraw[fill=mint, draw=ink, line width=1bp] (90,60) rectangle (390,130);
+\filldraw[fill=sand, draw=ink, line width=1bp] (390,60) rectangle (470,130);
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (240.0,205.0) {\fontsize{18}{22.5}\selectfont $u\,v$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (240.0,95.0) {\fontsize{18}{22.5}\selectfont $u\,\Delta v$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (430.0,205.0) {\fontsize{18}{22.5}\selectfont $v\,\Delta u$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (430.0,95.0) {\fontsize{16}{20}\selectfont $\Delta u\,\Delta v$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (240.0,300.0) {\fontsize{17}{21.25}\selectfont $u$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (430.0,300.0) {\fontsize{17}{21.25}\selectfont $\Delta u$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (68.0,205.0) {\fontsize{17}{21.25}\selectfont $v$};
+\node[inner sep=0pt, anchor=center, text=ink, rotate=0] at (68.0,95.0) {\fontsize{17}{21.25}\selectfont $\Delta v$};
+\node[inner sep=0pt, anchor=center, text=muted, rotate=0] at (300.0,28.0) {\fontsize{15}{18.75}\selectfont both sides grow a little};
+\end{tikzpicture}
+\end{document}

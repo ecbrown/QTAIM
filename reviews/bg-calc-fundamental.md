@@ -1,0 +1,106 @@
+# Independent Review: `bg-calc-fundamental` ("The Fundamental Theorem: Counting the Electron Exactly")
+
+- **Verdict:** **passed** (after revision; the first round asked for changes, recorded below and now resolved)
+- **Reviewer:** an AI reviewer agent (Claude) that did not write the page. This is not a human peer review.
+- **Date:** 2026-12-04
+- **Page:** `site/articles/bg-calc-fundamental.html` (untracked), sha256 `9581038be5d207734047ce0a818b7e6e22a925aa7a8e1c1d661503b2ee3b5ae1`
+- **Assets:** `site/assets/bg-calc/calc.js` sha256 `0fe36317034f0ba514c07d02b04dd88fc9bdf1578146bca6264bcd3acaf7e813`; `calc.css` sha256 `3b6c1142a30117555e34e3fd8ba3dce80c8e3df5d8b0b308c9db3ce98c782dd2`
+- **Repository HEAD:** `bdf04fd`; **rfwb commit:** `6af3420`. The pages use no library or rfwb data; all numbers are closed-form or sums of the closed form.
+- **Method:** own Python (stdlib and numpy) for the numbers; own headless-chromium DevTools driver on a preview build made by `build/handoff/bg-calc/build.sh` in a scratch copy (67 pages, 0 problems). The author's `data.json` and check scripts were not used as evidence; afterwards, 67 values in `data.json` (three rule tables and N, P) matched the reviewer's formulas exactly, and its other entries agreed on inspection.
+
+## Re-check of the revised page (2026-12-04)
+
+- Revised page sha256 `77175b5c4085e5f7466b5b0e0cad127f7f70602a257c5011c257af71ddfe5b59`; `calc.js` `bee4f08d43e40f276f31deddf0599eab8e36bdd36ed430627ece6528b6bb6473`; `calc.css` unchanged. The hashes in the header are those of the first round.
+- Diffed the revised page and `calc.js` directly against the copies in `build/handoff/bg-calc/reviewed/`: only the changes described here and in the other two records. `revise.py --verify` also reports equality.
+- R1, R2 and R3 applied as written, as were the h < 0 step, exercise 4 and the section 8 sentence. The new MathML was viewed rendered (section 4 and exercise 4 at 390 px, section 2 steps at 1000 px, caption at 390 px) and reads correctly. The buttons carry the new labels; no page overflow with answers open.
+- All three fragments parse as XML, with no `!` and no `mathvariant="bold"`. Preview rebuilt in a scratch copy: 0 problems; no console errors in the re-run checks.
+- Still open, not blocking: the small static-figure labels at 390 px. The site-wide Google Fonts request is unchanged.
+
+## First round: required changes
+
+### R1. Section 6 buttons do not give what their labels say
+
+The slider step is 0.01, and the buttons set r = 1.34, 2.66, 4.20. The readout then shows N = 0.501464, 0.899839 and 0.989953: the button "Nine tenths" gives less than nine tenths and "Ninety-nine hundredths" less than 0.99, against the table's 1.3370, 2.6612, 4.2030.
+
+In `site/assets/bg-calc/calc.js`, replace
+```js
+    [["Half the electron", 1.34], ["Nine tenths", 2.66], ["Ninety-nine hundredths", 4.2]].forEach(function (o) {
+```
+with
+```js
+    [["About half (r = 1.34)", 1.34], ["About nine tenths (r = 2.66)", 2.66], ["About ninety-nine hundredths (r = 4.20)", 4.2]].forEach(function (o) {
+```
+Tried on a scratch preview copy: the buttons read as before under honest labels, with no overflow at 390 px; the page fragment with all replacements below parses as XML.
+
+### R2. Section 4: the integrals without limits are never introduced
+
+The series has only defined the integral with limits over a variable of x or r; the figure and the boxed equation use ∫u dv and ∫v du.
+
+Replace
+```html
+Thin level slices to the left of the curve have area <math display="inline"><mrow><mi>u</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi></mrow></math>.</p>
+```
+with
+```html
+Thin level slices to the left of the curve have area <math display="inline"><mrow><mi>u</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi></mrow></math>, where <math display="inline"><mrow><mi>d</mi><mi>v</mi><mo>=</mo><mi>v</mi><mo>′</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></math>. Adding up each kind of slice gives two integrals, written for short without limits: <math display="inline"><mrow><mo>∫</mo><mi>v</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>u</mi></mrow></math> means <math display="inline"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>v</mi><mspace width="0.167em"></mspace><mi>u</mi><mo>′</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></math>, and <math display="inline"><mrow><mo>∫</mo><mi>u</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>v</mi></mrow></math> means <math display="inline"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>u</mi><mspace width="0.167em"></mspace><mi>v</mi><mo>′</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow></math>.</p>
+```
+
+### R3. Section 5 figure: "integrand" is never introduced
+
+The upper panel of the area figure is labelled "P(r), the integrand". None of the three pages uses or defines the word. A clause in the caption fixes it without rebuilding the figure.
+
+Replace
+```html
+Above, the area up to 2 bohr.
+```
+with
+```html
+Above, the area up to 2 bohr under <math display="inline"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>r</mi><mo stretchy="false">)</mo></mrow></math>, the function being integrated, which is called the integrand.
+```
+
+## Recommended (not blocking)
+
+- Section 2, step 5 uses an integral running backwards, which the series has not defined. Replace the step with
+```html
+<li><div class="sx">For <math display="inline"><mrow><mi>h</mi><mo>&lt;</mo><mn>0</mn></mrow></math> the slice runs from <math display="inline"><mrow><mi>x</mi><mo>+</mo><mi>h</mi></mrow></math> to <math display="inline"><mi>x</mi></math> and has width <math display="inline"><mrow><mo>−</mo><mi>h</mi></mrow></math>. Its area is <math display="inline"><mrow><mi>A</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>−</mo><mi>A</mi><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></math>. Dividing that by the width gives the same quotient, between the same kind of bounds.</div></li>
+```
+- Exercise 4 leaves the far boundary term to the reader. Replace `(at the far end by one more integration of the inequality of section 7). The last integral is` with `(at the far end because integrating the inequality of section 7 once more gives <math display="inline"><mrow><msup><mi>e</mi><mi>x</mi></msup><mo>≥</mo><msup><mi>x</mi><mn>4</mn></msup><mo>/</mo><mn>24</mn></mrow></math>, so that <math display="inline"><mrow><msup><mi>r</mi><mn>3</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>r</mi></mrow></msup><mo>≤</mo><mn>3</mn><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><mi>r</mi><mo stretchy="false">)</mo></mrow></math>). By section 5, letting <math display="inline"><mi>R</mi></math> grow in <math display="inline"><msub><mi>I</mi><mn>2</mn></msub></math>, the last integral is`.
+- Section 8: "Two checks need no computer" is followed by three sentences, the first of which is not a check. Replace `Two checks need no computer. A ball` with `Some checks need no box sums. A ball`.
+- At 390 px the static figures' tick and legend text is about 8 px or smaller.
+
+## Mathematics re-derived
+
+First direction (trapping between m and M; h < 0 true, see above); second direction via zero slope implies constant; the sum-of-changes heuristic; integration by parts, algebraically and as areas; I0, I1, I2 and N(R) = 1 - e^(-2R)(1+2R+2R^2), checked by differentiation and by Simpson quadrature; the inequalities e^x ≥ 1, 1+x, ..., x^3/6 and the limit; tail 221 e^(-20); the box sum and the cube bounds and half-space symmetry. All correct. Exercises 1 to 5: correct (13e^(-4); 5e^(-2) - 13e^(-4); 1; 3/2, also by quadrature; 2x P(x^2)).
+
+## Numbers
+
+N(R) table and the three radii (bisection: 1.337030, 2.661160, 4.202973): agree. Cube sums for 8 to 128 per edge recomputed by octant symmetry and the limit by an independent face-pyramid Gauss quadrature (0.9998714032): all sums and errors agree. Bounds 0.9994777 and 0.9999998; 9.86e-7; 4.56e-7: correct.
+
+## Sliders against the text
+
+36 readouts (12 distances, 3 readouts) agree with own computation, 0 mismatches; the defect is only the button labels (R1). Keyboard and mouse drag on both plots work. Touch emulation at 390 px, light and dark: vertical swipes scroll without changing r; tap and sideways drag set it; the slider responds. The violet bar and tangent match the text in the light screenshot; in the dark one (r = 6.52) the tangent is violet and the bar, which shares its style class, is too short to see.
+
+## Self-containment and where a student may stall
+
+Stall points: ∫u dv (R2), the h < 0 case and exercise 4 (recommended). The closing links announce that they need more mathematics; their link texts match the target pages, which are passed.
+
+## Citations
+
+Bader (1990) appears in rfwb `spec/action-principle.md` (line 224, marked `[read]` there); the calculus texts were not found in `spec/` by name search.
+
+OpenStax Calculus Vol. 1 section 5.3 and Vol. 2 section 3.1 (titles match), MIT OCW RES.18-001: fetched 2026-12-04, HTTP 200, free. Bader (1990) was not checked against a primary copy; it is tagged `[record]` and cited only as the source of the atomic regions.
+
+## House rules, markup, rendering
+
+- The opening is a neutral question. No `!` anywhere in the file (MathML and SVG included), no raw backticks, no `mathvariant="bold"`; SVG colours are `#rrggbb` or `none`. The fragment parses under `xml.etree.ElementTree` inside one wrapper. Curly quotes on the page mark terms, not quotations of a person.
+- Inline SVGs are byte-identical to the files in `site/figures/bg-calc-fundamental/`.
+- Headless chromium at 1000 and 390 px, light and dark (`prefers-color-scheme`; `data-theme="dark"` also switches the background): no horizontal page overflow, answers open or closed; no console errors or warnings. Spot-checked screenshots show legible figures and controls; two elements with a few pixels of `scrollHeight` excess showed no visible clipping.
+- JavaScript off: the fallback sentence appears and is true; answers open.
+- Requests: the page's own HTML, `calc.css`, `calc.js`, plus Google Fonts (stylesheet and font files). The fonts link is added by `tools/build_site.py` to every `qtaim` page, not by this page; if "no external requests" is meant strictly, that is a site-wide change.
+- Relative links resolve in the preview. In a live build, links among the three parts render as "in review" until each target is passed.
+
+## Not done
+
+- Replacement HTML was checked only for XML parsing, not rendered; the added MathML writes primes without the inner `<mrow>` the page uses, so look at them after applying.
+- No Firefox or Safari, no physical touch device (touch was emulated), no screen-reader or print check.
+- Contrast was judged by eye, not measured. TikZ figures were inspected as rendered, not recompiled.
