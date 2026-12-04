@@ -755,6 +755,13 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
 /* -------------------------------------------------------------------------
  * 8. Symmetry-Projected & C1 Zero-Flux Basin + 3D Punctured-Maxwell IQA
  * ------------------------------------------------------------------------- */
+/* The whole-molecule entry points of this section (qtaim_integrate_basins, _sym, _flat, _tol, _zero_ode and
+ * _zero_ode_flat) partition space among one attractor per nucleus. They return QTAIM_ERR_CONVERGE, with every output
+ * written as for QTAIM_OK, when some basin is not converged (qtaim_basin_report.converged = 0): its angular tolerance
+ * was not met, or some ascent ended on a density maximum of 1e-8 or more that belongs to no nucleus (a non-nuclear
+ * attractor, or a maximum in the tail of a Gaussian basis; the electrons of its basin are then shared among the nuclei
+ * on no topological ground). qtaim_integrate_density_basins gives each such maximum that the critical-point search
+ * lists its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases. */
 QTAIM_API int32_t qtaim_integrate_basins_sym(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

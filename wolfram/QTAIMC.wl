@@ -499,7 +499,8 @@ qtaimCIntegrateBasins[
       rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
       sum4 = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
-      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      (* -6: some basin is not converged; every result is present *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
       atomsOut = Table[
         <|
           "atomIndex"     -> a - 1,
@@ -519,6 +520,7 @@ qtaimCIntegrateBasins[
         {a, 1, nAtoms}
       ];
       <|
+        "status"                    -> rc,
         "atoms"                     -> atomsOut,
         "populationClosureResidual" -> sum4[[1]],
         "lagrangianSum"             -> sum4[[2]],
@@ -589,7 +591,8 @@ qtaimCIntegrateBasinsZeroODE[
       rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
       sum4 = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
-      If[rc != 0, Return[Failure["CBasinZeroODEError", <|"Code" -> rc|>], Module]];
+      (* -6: some basin is not converged; every result is present *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinZeroODEError", <|"Code" -> rc|>], Module]];
       atomsOut = Table[
         <|
           "atomIndex"     -> a - 1,
@@ -609,6 +612,7 @@ qtaimCIntegrateBasinsZeroODE[
         {a, 1, nAtoms}
       ];
       <|
+        "status"                    -> rc,
         "atoms"                     -> atomsOut,
         "populationClosureResidual" -> sum4[[1]],
         "lagrangianSum"             -> sum4[[2]],

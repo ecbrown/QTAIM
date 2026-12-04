@@ -801,7 +801,7 @@ int32_t qtaim_integrate_basins_zero_ode_flat(
     qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)wfn->n_atoms, sizeof(qtaim_atom_result));
     if (!ar) return QTAIM_ERR_NOMEM;
     int32_t rc = qtaim_integrate_basins_zero_ode(ctx, wfn, n_theta, n_phi, n_rad, compute_iqa, ar, summary_out4);
-    if (rc == QTAIM_OK) {
+    if (rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) {
         for (int32_t a = 0; a < wfn->n_atoms; ++a) {
             double *row = atoms_flat_out + 14 * a;
             row[0]  = ar[a].N;

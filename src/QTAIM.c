@@ -2236,8 +2236,11 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     qtaim_atom_result *ar_out)
 {
     (void)n_rad; /* the radial rule is adaptive */
-    return qtaim_integrate_atom_tol(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
-                                    QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa, ar_out, NULL);
+    qtaim_basin_report rep;
+    int32_t rc = qtaim_integrate_atom_tol(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
+                                          QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa, ar_out, &rep);
+    if (rc == QTAIM_OK && !rep.converged) rc = QTAIM_ERR_CONVERGE;
+    return rc;
 }
 
 int32_t qtaim_integrate_atom_adaptive(
@@ -2617,6 +2620,7 @@ int32_t qtaim_integrate_basins_tol(
     qtaim_basin_error *errors_out)
 {
     if (!wfn || !atoms_out || n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || !(tol_L > 0.0)) return QTAIM_ERR_ARG;
+    int32_t status = QTAIM_OK;
     for (int32_t a = 0; a < wfn->n_atoms; ++a) {
         qtaim_basin_report r;
         int32_t rc = qtaim_integrate_atom_tol(ctx, wfn, a, n_theta, n_phi, tol_N, tol_L, QTAIM_BASIN_TOL_E,
@@ -2628,8 +2632,9 @@ int32_t qtaim_integrate_basins_tol(
             errors_out[a].n_points = r.n_points;
             errors_out[a].n_unconverged_panels = r.n_unconverged_panels;
         }
+        if (!r.converged) status = QTAIM_ERR_CONVERGE;
     }
-    return QTAIM_OK;
+    return status;
 }
 
 int32_t qtaim_integrate_basins(
@@ -2663,7 +2668,7 @@ int32_t qtaim_integrate_basins_flat(
     qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)wfn->n_atoms, sizeof(qtaim_atom_result));
     if (!ar) return QTAIM_ERR_NOMEM;
     int32_t rc = qtaim_integrate_basins(ctx, wfn, n_theta, n_phi, n_rad, compute_iqa, ar, NULL, summary_out4);
-    if (rc == QTAIM_OK) {
+    if (rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) {
         for (int32_t a = 0; a < wfn->n_atoms; ++a) qtaim_atom_flat(&ar[a], atoms_flat_out + 14 * a);
     }
     free(ar);

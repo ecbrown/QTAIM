@@ -98,10 +98,10 @@ static int test_li2(qtaim_ctx *serial, qtaim_ctx *threaded)
               one[0] == b[2].N && one[8] == b[2].L && one_rep[5] == (double)r[2].n_rays,
           "Li2 flat attractor basin N=%.15f %.15f", one[0], b[2].N);
 
-    /* the older entry point still returns one result per nucleus */
+    /* the older entry point still returns one result per nucleus, and says that the partition is not topological */
     qtaim_atom_result old[3];
     memset(old, 0, sizeof(old));
-    CHECK(qtaim_integrate_basins(threaded, w, 24, 48, 40, 0, old, NULL, NULL) == QTAIM_OK && old[2].N == 0.0,
+    CHECK(qtaim_integrate_basins(threaded, w, 24, 48, 40, 0, old, NULL, NULL) == QTAIM_ERR_CONVERGE && old[2].N == 0.0,
           "Li2 qtaim_integrate_basins");
     printf("Li2 nuclear partition: N=%.6f %.6f\n", old[0].N, old[1].N);
     CHECK(fabs(old[0].N + old[1].N - 6.0) < 2e-4 && fabs(old[0].N - 3.0) < 2e-4, "Li2 nuclear partition");

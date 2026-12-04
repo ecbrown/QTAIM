@@ -932,13 +932,26 @@ logDensityWL[tab_Association, x_List] := Module[{d, d2, ex, shift, e, l, v, dv, 
   {Log[rho] - 2.0 shift, g / rho}
 ];
 
-(* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest |grad ln rho| met on
-   the way}; mirrors qtaim_basin_owner. *)
+(* distance of the farthest attractor or centre from the origin of the rays *)
+basinReachWL[fld_Association] := Max[0.0, Map[Norm[# - fld["origin"]] &, Join[N[fld["attXYZ"]], N[fld["centers"]]]]];
+
+(* True where an ascent that stopped at cur, d from the nearest attractor, stands on a maximum that the list lacks, of
+   density $unlistedRho or more *)
+$unlisted = 0.5;
+$unlistedRho = 1.*^-8;
+unlistedMaximumWL[tab_, cur_, d_] := TrueQ[d > $unlisted] && Module[{top = logDensityWL[tab, cur][[1]]},
+  top >= Log[$unlistedRho] &&
+    AllTrue[Flatten[Table[cur + sg 0.05 UnitVector[3, k], {k, 3}, {sg, {1, -1}}], 1], logDensityWL[tab, #][[1]] < top &]
+];
+
+(* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest
+   |grad ln rho| met on the way, whether the ascent ended on a maximum missing from the list}; mirrors
+   qtaim_basin_owner. *)
 basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, latTol_?NumericQ] := Module[
   {tab, attXYZ, attCap, cur, rhoCur, g1, gMin = 1.*^30, lower, h, step, dists, d1, minA, gn1, k1,
    hMax, stepTol, sl, accepted, bt, p2, g2, gn2, k2, p3, g3, gn3, k3, dDir, cand,
    d4, rhoCand, g4, gn4, k4, eVec, err, gProj, monoOK, fac, ce, dCe},
-  If[Length[att["attXYZ"]] <= 1, Return[{0, 1.*^30}, Module]];
+  If[Length[att["attXYZ"]] <= 1 && basinReachWL[att] == 0.0, Return[{0, 1.*^30, False}, Module]];
   attXYZ = att["attXYZ"];
   attCap = att["attCap"];
 
@@ -957,10 +970,10 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
     dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
     minA = First[Ordering[dists, 1]];
     d1 = dists[[minA]];
-    If[d1 < attCap[[minA]], Return[{minA - 1, gMin}, Module]];
+    If[d1 < attCap[[minA]], Return[{minA - 1, gMin, False}, Module]];
 
     gn1 = Norm[g1];
-    If[gn1 < 10^-14, Return[{minA - 1, gMin}, Module]];
+    If[gn1 < 10^-14, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]];
     k1 = g1 / gn1;
 
     hMax = If[d1 > 4.0, 0.18 * d1, Min[0.22, 0.35 * d1]];
@@ -1039,11 +1052,11 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
       h = sl,
       {bt, 1, 24}
     ];
-    If[!accepted, Return[{minA - 1, gMin}, Module]],
+    If[!accepted, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]],
     {step, 1, 6000}
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
-  {First[Ordering[dists, 1]] - 1, gMin}
+  {First[Ordering[dists, 1]] - 1, gMin, unlistedMaximumWL[tab, cur, Min[dists]]}
 ];
 
 (* The density as the basin integration sees it; mirrors qtaim_basin_field. The attractors are a list of their own,
@@ -1054,7 +1067,7 @@ basinFieldWL[wfn_Association, aIdx0_Integer, computeIQA_Integer] := Module[{mir,
   att = findBasinAttractorsWL[wfn, mir];
   <|"attXYZ" -> att["attXYZ"], "attCap" -> att["attCap"], "weight" -> N[wfn["atomicZ"]], "target" -> aIdx0,
     "origin" -> N[wfn["atomXYZ"][[aIdx0 + 1]]], "originZ" -> N[wfn["atomicZ"][[aIdx0 + 1]]], "iqaAtom" -> aIdx0,
-    "computeIQA" -> computeIQA, "mir" -> mir, "logTables" -> logDensityTables[wfn]|>
+    "computeIQA" -> computeIQA, "centers" -> N[wfn["atomXYZ"]], "mir" -> mir, "logTables" -> logDensityTables[wfn]|>
 ];
 
 (* The nucleus (1-based) that a density maximum belongs to: the nearest one within 0.3 bohr, else 0 *)
@@ -1075,6 +1088,7 @@ attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
   <|"attXYZ" -> att, "attCap" -> cap, "weight" -> weight, "target" -> target0,
     "origin" -> If[k > 0, N[wfn["atomXYZ"][[k]]], att[[target0 + 1]]],
     "originZ" -> If[k > 0, N[wfn["atomicZ"][[k]]], 0.0], "iqaAtom" -> 0, "computeIQA" -> 0,
+    "centers" -> N[wfn["atomXYZ"]],
     "mir" -> detectMirrorPlanesWL[wfn], "logTables" -> logDensityTables[wfn]|>
 ];
 
@@ -1089,18 +1103,36 @@ $boundaryTol = 3.*^-7;
 $probeTol = 1.2*^-4;
 $rayNSeg = 16;
 $rayNCross = 32;
-$rayNProbe = 96;
+$rayNProbe = 512;
+$rayEmpty = 1.*^-10; (* beyond every centre, a ray without IQA ends once rho and rho r^2 are below *)
+$rayEmptyR2 = 1.*^-9;
 $rayDip = 0.7;
 
 rayDensityWL[wfn_, fld_, dir_, r_] := N[qtaimEvalDensityPoint[wfn, fld["origin"] + r dir, 0, 0]["rho"]] r r;
 
-(* {segments, crossings {r, neighbour} in order of r, overflow} *)
+rayDensityMaxWL[wfn_, fld_, dir_, rs__] := Max[Map[rayDensityWL[wfn, fld, dir, #] &, {rs}]];
+
+(* the step to the probe after the one at r; mirrors qtaim_ray_step *)
+rayStepWL[fld_, dir_, r_] := Which[
+  r < 0.3, 0.3 - r,
+  r < 8.0, 0.3,
+  True, Min[0.3 r, Map[
+    If[Total[(# - fld["origin"])^2] > 36.0, Max[0.3 Sqrt[Total[(# - fld["origin"] - r dir)^2]], 0.3], Infinity] &,
+    Join[N[fld["attXYZ"]], N[fld["centers"]]]]]
+];
+
+(* {segments, crossings {r, neighbour} in order of r, overflow, unresolved} *)
 raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, resolve, dip, cross = {}, overflow = False, p, r, i, segs = {}, k, nc, start},
-  If[Length[fld["attXYZ"]] <= 1, Return[{{{0.0, Infinity}}, {}, False}, Module]];
+  {target, probe, resolve, dip, cross = {}, overflow = False, p, r, i, segs = {}, k, nc, start, reach, far,
+   ended = False, unlisted = False, f, toInfinity},
+  reach = basinReachWL[fld];
+  If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
+  toInfinity = fld["computeIQA"] != 0;
+  far = Max[100.0 reach, $rayFar];
   target = fld["target"];
   probe[rv_, tol_] := Module[{o},
     o = basinOwnerGminWL[wfn, fld["origin"] + rv dir, fld, fld["mir"], tol];
+    If[o[[3]], unlisted = True];
     {rv, o[[2]], o[[1]]}];
   resolve[lo0_, hi_, depth0_] := Module[{lo = lo0, depth = depth0, w, mid, own, done, m},
     While[lo[[3]] != hi[[3]] && !overflow,
@@ -1108,7 +1140,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
       mid = 0.5 (lo[[1]] + hi[[1]]);
       own = lo[[3]] == target || hi[[3]] == target;
       done = depth >= 48 || w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0);
-      If[!own && !done, done = rayDensityWL[wfn, fld, dir, mid] w <= $raySheet];
+      If[!own && !done, done = rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet];
       If[done,
         If[Xor[lo[[3]] == target, hi[[3]] == target],
           If[Length[cross] < $rayNCross,
@@ -1126,7 +1158,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
       it++;
       fall = Max[a[[2]] - m[[2]], b[[2]] - m[[2]]];
       If[m[[2]] > 2.0 fall, Return[Null, Module]];
-      If[rayDensityWL[wfn, fld, dir, m[[1]]] (b[[1]] - a[[1]]) <= $raySheet, Return[Null, Module]];
+      If[rayDensityMaxWL[wfn, fld, dir, a[[1]], m[[1]], b[[1]]] (b[[1]] - a[[1]]) <= $raySheet, Return[Null, Module]];
       right = b[[1]] - m[[1]] > m[[1]] - a[[1]];
       rv = If[right, m[[1]] + 0.381966011250105 (b[[1]] - m[[1]]), m[[1]] - 0.381966011250105 (m[[1]] - a[[1]])];
       x = probe[rv, If[b[[1]] - a[[1]] > 0.02, $probeTol, $boundaryTol]];
@@ -1141,12 +1173,14 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   ];
   p = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target}};
   r = 0.12;
-  While[Last[p][[1]] < $rayFar && Length[p] < $rayNProbe,
-    r = Min[r, $rayFar];
-    (* without the field energy only the density matters: ownership of the empty tail is not probed *)
-    If[fld["computeIQA"] == 0 && r > 4.0 && rayDensityWL[wfn, fld, dir, r] < 1.*^-10 r r, Break[]];
+  While[!ended && Length[p] < $rayNProbe,
+    If[r >= far, r = far; ended = True];
     AppendTo[p, probe[r, $probeTol]];
-    r = Which[r < 0.3, 0.3, r < 8.0, r + 0.3, True, 1.3 r]
+    (* without the field energy only the density matters: past every centre an empty tail ends the ray *)
+    If[!toInfinity && r > 4.0 && r > reach + 4.0,
+      f = rayDensityWL[wfn, fld, dir, r];
+      If[f < $rayEmpty r r && f < $rayEmptyR2, ended = True]];
+    r += rayStepWL[fld, dir, r]
   ];
   Do[
     resolve[p[[i - 1]], p[[i]], 0];
@@ -1165,9 +1199,9 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   (* an even number of crossings leaves the ray inside beyond the last one *)
   If[EvenQ[nc],
     If[Length[segs] < $rayNSeg,
-      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], Infinity}],
+      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], If[toInfinity && ended, Infinity, Last[p][[1]]]}],
       overflow = True]];
-  {segs, cross, overflow}
+  {segs, cross, overflow, unlisted || !ended}
 ];
 
 (* Composite adaptive radial quadrature of one ray (Gauss-Kronrod 7/15); mirrors qtaim_ray_radial.
@@ -1263,10 +1297,10 @@ rayRadialWL[wfn_, fld_, dir_, {r0_, r1_}, tols_] := Module[
   tot
 ];
 
-(* One direction: {13 numbers as rayRadialWL, signature of the surfaces the ray meets}; integrate False places a
-   change of surfaces only. Mirrors qtaim_ray_eval. *)
-rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow, tot, sig},
-  {segs, cross, overflow} = raySegmentsWL[wfn, dir, fld];
+(* One direction: {13 numbers as rayRadialWL, signature of the surfaces the ray meets, unresolved (0 or 1)};
+   integrate False places a change of surfaces only. Mirrors qtaim_ray_eval. *)
+rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow, unresolved, tot, sig},
+  {segs, cross, overflow, unresolved} = raySegmentsWL[wfn, dir, fld];
   tot = ConstantArray[0.0, 13];
   If[integrate, Do[tot = tot + rayRadialWL[wfn, fld, dir, s, tols], {s, segs}]];
   If[overflow, tot[[13]] += 1];
@@ -1276,13 +1310,14 @@ rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow,
       If[rayDensityWL[wfn, fld, dir, cross[[k, 1]]] >= $rayFeature, Sow[{cross[[k, 2]], Mod[k - 1, 2]}]],
       {k, Length[cross]}
     ]][[2]];
-  {tot, sig}
+  {tot, sig, Boole[unresolved || overflow]}
 ];
 
 (* The integrals of one direction from the nucleus over every in-basin segment, per steradian *)
 qtaimRayBasinIntegrals[wfn_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] :=
-  Take[First[rayEvalWL[wfn, basinFieldWL[wfn, atom, computeIQA], N[dir],
-    {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, True]], 11];
+  If[!(0 < N[Total[dir^2]] < 1.*^12), Failure["RayDirection", <|"Code" -> -1|>],
+    Take[First[rayEvalWL[wfn, basinFieldWL[wfn, atom, computeIQA], N[dir],
+      {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, True]], 11]];
 
 (* Adaptive iterated cubature over the directions; mirrors qtaim_basin_cubature. Directions are (theta, phi) about a
    pole towards a neighbouring attractor. Each meridian is split at the polar angles where the set of surfaces met by
@@ -1340,15 +1375,16 @@ basinFrameWL[fld_Association] := Module[
   {N[e1], N[e2], N[e3]}
 ];
 
-(* one meridian: <|"val" -> 13-vector, "errN", "errE", "nRays", "points"|> *)
+(* one meridian: <|"val" -> 13-vector, "errN", "errE", "nRays", "points", "unresolved"|> *)
 lineIntegrateWL[wfn_, fld_, cub_, phi_] := Module[
-  {frame = cub["frame"], iqa = fld["computeIQA"] != 0, nRays = 0, points = 0.0, ray, breaks, panel, brk, found = {},
+  {frame = cub["frame"], iqa = fld["computeIQA"] != 0, nRays = 0, points = 0.0, unresolved = 0, ray, breaks, panel, brk, found = {},
    ns = cub["nScan"], prev, now, tp, t, cut = {}, isb = {}, j, u, nb, pan, lo, blo, p, eN, eE, worst, w, sc, m,
    atChange, inner, hi, val},
   ray[theta_, integrate_] := Module[{d, o},
     d = Sin[theta] (Cos[phi] frame[[1]] + Sin[phi] frame[[2]]) + Cos[theta] frame[[3]];
     o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate];
     nRays++;
+    unresolved += o[[3]];
     points += o[[1, 12]];
     o];
   (* the polar angles in (a, b) at which the signature changes, appended to found *)
@@ -1443,13 +1479,13 @@ lineIntegrateWL[wfn_, fld_, cub_, phi_] := Module[
   ];
   val = Total[Lookup[pan, "val"]];
   <|"val" -> val, "errN" -> Total[Lookup[pan, "errN"]], "errE" -> Total[Lookup[pan, "errE"]], "nRays" -> nRays,
-    "points" -> points|>
+    "points" -> points, "unresolved" -> unresolved|>
 ];
 
 (* one sector in phi: 15 meridians *)
 pcellWL[wfn_, fld_, cub_, {a_, b_}] := Module[
   {val = ConstantArray[0.0, 13], gN = 0.0, gE = 0.0, inN = 0.0, inE = 0.0, half = 0.5 (b - a), nRays = 0, points = 0.0,
-   x, wk, wg, ln, v},
+   unresolved = 0, x, wk, wg, ln, v},
   Do[
     {x, wk, wg} = k15WL[i];
     ln = lineIntegrateWL[wfn, fld, cub, 0.5 (a + b) + 0.5 (b - a) x];
@@ -1460,23 +1496,25 @@ pcellWL[wfn_, fld_, cub_, {a_, b_}] := Module[
     inN += wk half ln["errN"];
     inE += wk half ln["errE"];
     nRays += ln["nRays"];
+    unresolved += ln["unresolved"];
     points += ln["points"],
     {i, 0, 14}
   ];
   <|"a" -> a, "b" -> b, "val" -> val, "outN" -> Abs[val[[1]] - gN],
     "outE" -> If[fld["computeIQA"] != 0, Abs[(val[[6]] + val[[8]]) - gE], 0.0], "inN" -> inN, "inE" -> inE,
-    "nRays" -> nRays, "points" -> points|>
+    "nRays" -> nRays, "points" -> points, "unresolved" -> unresolved|>
 ];
 
 (* {13-vector of the whole basin, report} *)
 basinCubatureWL[wfn_, fld_, {tN_, tL_, tE_}, nTheta_Integer, nPhi_Integer, maxRays_Integer] := Module[
-  {iqa = fld["computeIQA"] != 0, cub, n0, n, cells, nRays = 0, points = 0.0, evaluate, new, converged = False,
+  {iqa = fld["computeIQA"] != 0, cub, n0, n, cells, nRays = 0, points = 0.0, unresolved = 0, evaluate, new, converged = False,
    eN, eE, inN, inE, scores, order, total, take, acc, perCell, room, chosen, halves, tot},
   cub = <|"frame" -> basinFrameWL[fld], "rayTols" -> {tN, tL, tE}, "lineN" -> tN / (4.0 Pi), "lineE" -> tE / (4.0 Pi),
     "nScan" -> Clip[Quotient[nTheta + 3, 4], {8, $lineNScan}]|>;
   evaluate[box_] := Module[{c = pcellWL[wfn, fld, cub, box]},
     nRays += c["nRays"];
     points += c["points"];
+    unresolved += c["unresolved"];
     c];
   n0 = Clip[Quotient[nPhi + 31, 32], {2, 64}];
   n = n0;
@@ -1513,8 +1551,8 @@ basinCubatureWL[wfn_, fld_, {tN_, tL_, tE_}, nTheta_Integer, nPhi_Integer, maxRa
   {tot, <|"radialErrorN" -> tot[[9]], "radialErrorL" -> tot[[10]], "radialErrorE" -> tot[[11]],
     "angularErrorN" -> Total[Lookup[cells, "outN"]] + Total[Lookup[cells, "inN"]],
     "angularErrorE" -> Total[Lookup[cells, "outE"]] + Total[Lookup[cells, "inE"]],
-    "nRays" -> nRays, "nPoints" -> Round[points], "nUnconvergedPanels" -> Round[tot[[13]]],
-    "converged" -> Boole[converged]|>}
+    "nRays" -> nRays, "nPoints" -> Round[points], "nUnconvergedPanels" -> Round[tot[[13]]] + unresolved,
+    "converged" -> Boole[converged && unresolved == 0]|>}
 ];
 
 basinResultWL[index_, center_, z_, tot_, computeIQA_, report_] := <|
@@ -1543,6 +1581,9 @@ qtaimIntegrateAtomAdaptive[wfn_Association, atom_Integer, nTheta_Integer: 24, nP
 
 qtaimIntegrateAttractorBasin[wfn_Association, attractors_List, target_Integer, nTheta_Integer: 24,
   nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000] := Module[{fld, tot, rep},
+  If[!(AllTrue[N[Flatten[attractors]], Abs[#] <= 1.*^6 &] &&
+       AllTrue[Subsets[N[attractors], {2}], Total[(#[[1]] - #[[2]])^2] > 1.*^-8 &]),
+    Return[Failure["AttractorList", <|"Code" -> -1|>], Module]];
   fld = attractorFieldWL[wfn, attractors, target];
   {tot, rep} = basinCubatureWL[wfn, fld, {N[tolN], Min[N[tolN], 1.*^-5], 3.*^-3}, nTheta, nPhi, maxRays];
   basinResultWL[target, fld["origin"], fld["originZ"], tot, 0, rep]
@@ -1554,12 +1595,17 @@ qtaimIntegrateBasins[
   nPhi_Integer: 28,
   nRad_Integer: 32,
   computeIQA_Integer: 1
-] := Module[{atomsOut},
+] := Module[{atomsOut, unconverged},
   atomsOut = Table[
-    KeyDrop[qtaimIntegrateAtomAdaptive[wfn, a - 1, nTheta, nPhi, 5.*^-5, 3.*^-3, 400000, computeIQA], "report"],
+    qtaimIntegrateAtomAdaptive[wfn, a - 1, nTheta, nPhi, 5.*^-5, 3.*^-3, 400000, computeIQA],
     {a, 1, Length[wfn["atomicZ"]]}
   ];
+  (* as the C17 entry points: -6 when some basin is not converged, with every result present *)
+  unconverged = Select[atomsOut, #["report"]["converged"] == 0 &];
+  atomsOut = Map[KeyDrop[#, "report"] &, atomsOut];
   <|
+    "status" -> If[unconverged === {}, 0, -6],
+    "unconvergedAtoms" -> Map[#["atomIndex"] &, unconverged],
     "atoms" -> atomsOut,
     "populationClosureResidual" -> Total[Lookup[atomsOut, "N"]] - Total[wfn["noOcc"]],
     "lagrangianSum" -> Total[Lookup[atomsOut, "L"]],
