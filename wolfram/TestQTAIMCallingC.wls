@@ -145,6 +145,9 @@ Do[
   {z0, {4.879674, 4.929674}}];
 assertTrue[qtaimSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}] === qtaimCSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}],
   "Antisymmetric input parity"];
+assertTrue[qtaimSymmetricInertia[IdentityMatrix[2], None]["nPos"] == 2 &&
+  qtaimSymmetricInertia[IdentityMatrix[2], None, 1.*^-10]["nPos"] == 2 &&
+  qtaimSpacetimeSylvester4D[IdentityMatrix[4]]["rank"] == 4, "Inertia with explicit optional arguments"];
 assertTrue[FailureQ[qtaimSymmetricInertia[IdentityMatrix[5]]] && FailureQ[qtaimCSymmetricInertia[IdentityMatrix[5]]],
   "Inertia argument checks"];
 

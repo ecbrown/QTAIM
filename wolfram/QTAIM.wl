@@ -661,14 +661,15 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
 qtaimHalfExp[r_] := IntegerPart[MantissaExponent[r, 2][[2]] / 2];
 
 (* Inertia after an equilibrating diagonal congruence by powers of two; mirrors qtaim_symmetric_inertia *)
+(* one definition: a conditional second rule would let the optional arguments rematch (None taken as tol) *)
 qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] :=
-  Failure["InertiaArgument", <||>] /; !qtaimInertiaArgumentsQ[a, err, tol];
+  If[TrueQ[qtaimInertiaArgumentsQ[a, err, tol]], qtaimInertiaDecide[a, err, tol], Failure["InertiaArgument", <||>]];
 
 qtaimInertiaArgumentsQ[a_, err_, tol_] := MatrixQ[a, NumericQ] && 1 <= Length[a] <= 4 &&
   Dimensions[a] === {Length[a], Length[a]} && NumericQ[tol] &&
   (err === None || (MatrixQ[err, NumericQ] && Dimensions[err] === Dimensions[a] && Min[err] >= 0));
 
-qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[
+qtaimInertiaDecide[a_, err_, tol_] := Module[
   {n, aS, eS, idx, m, big, sub, s, fixed, k, it, r, step, b, f, e, cut, nPos, nNeg, nUnd},
   n = Length[a];
   aS = N[(a + Transpose[a]) / 2];
