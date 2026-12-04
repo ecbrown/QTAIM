@@ -469,6 +469,23 @@
       }
     },
     {
+      "slug": "qa-crystal-surfaces",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms?",
+      "source": "site/articles/qa-crystal-surfaces.html",
+      "files": {},
+      "card": "Where the zero-flux surfaces of a crystal stop: rims of ring-point lines and cage points, computed examples of a surface with a free edge and of a basin with V-E+F = 3, the condition that rules a free edge out, and the lithium and hydride cells of rock-salt LiH with a measured thin spike.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-crystal-surfaces.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,

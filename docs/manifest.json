@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-16-gc7ca0f4-dirty",
+ "qtaim": "v1.6.0-19-g1edc684-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -283,6 +283,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-q021-boundary-laws.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-crystal-surfaces",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms?",
+   "source": "site/articles/qa-crystal-surfaces.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-crystal-surfaces.md"
    },
    "problems": []
   },
