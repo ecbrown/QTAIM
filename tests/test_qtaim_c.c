@@ -728,6 +728,59 @@ int main(void)
             qtaim_wfn_destroy(w);
         }
 
+        /* 9d2. Ethane (PySCF wfn): two rays of carbon 1 leave its basin, re-enter it and leave again. In the
+         * first the gap is 0.1 bohr and lies between probes of one owner; in the second the far piece is 0.18 bohr
+         * thin between a hydrogen and the other carbon. Probes alone returned 0.621416 and 0.512063. */
+        {
+            static const double dir[2][3] = {{0.88441706751570748, 0.027744342328359144, -0.46587198043634653},
+                                             {0.83602958562864926, 0.029019757412925822, -0.54791640387314944}};
+            static const double n_ray[2] = {0.616753, 0.512298};
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0, out[11];
+            snprintf(path, sizeof(path), "%s/tests/data/ethane_pyscf.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w) {
+                fprintf(stderr, "FAIL: cannot load %s\n", path);
+                return 1;
+            }
+            for (int k = 0; k < 2; ++k) {
+                if (qtaim_ray_basin_integrals(w, 0, dir[k], 5e-5, 3e-3, 0, out) != QTAIM_OK ||
+                    fabs(out[0] - n_ray[k]) > 2e-5) {
+                    fprintf(stderr, "FAIL: ethane ray %d N=%.7f expected %.6f\n", k, out[0], n_ray[k]);
+                    return 1;
+                }
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9d3. Li2 RHF/def2-TZVP: a density maximum midway between the nuclei. With the three attractors given,
+         * the three basins hold the six electrons and each Lagrangian vanishes. */
+        {
+            static const double att[9] = {0.0, 0.0, -2.5255, 0.0, 0.0, 2.5255, 0.0, 0.0, 0.0};
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            qtaim_atom_result li, nna;
+            qtaim_basin_report r1, r2;
+            snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w || qtaim_integrate_attractor_basin(ctx, w, 3, att, 0, 48, 48, 5e-5, 400000, &li, &r1) != QTAIM_OK ||
+                qtaim_integrate_attractor_basin(ctx, w, 3, att, 2, 48, 48, 5e-5, 400000, &nna, &r2) != QTAIM_OK) {
+                fprintf(stderr, "FAIL: Li2 attractor basins (%s)\n", path);
+                return 1;
+            }
+            printf("Li2: q(Li)=%.6f N(midpoint)=%.6f sumN-6=%.1e L=%.1e %.1e\n", li.q, nna.N, 2.0 * li.N + nna.N - 6.0,
+                   li.L, nna.L);
+            if (!r1.converged || !r2.converged || li.nuclear_charge != 3.0 || nna.nuclear_charge != 0.0 ||
+                fabs(2.0 * li.N + nna.N - 6.0) > 1e-4 || fabs(li.L) > 1e-4 || fabs(nna.L) > 1e-4 ||
+                fabs(li.q - 0.527) > 2e-3 || fabs(nna.N - 1.053) > 3e-3) {
+                fprintf(stderr, "FAIL: Li2 attractor gates\n");
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
         /* 9e. H2CO PBE0/def2-TZVP (PySCF wfn): per-atom populations against an independent
          * code, critic2 bisection integration on a 120 x 180 angular grid. */
         {
