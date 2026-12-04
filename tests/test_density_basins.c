@@ -191,7 +191,7 @@ static int test_separated(qtaim_ctx *threaded, const char *name, int natom, int3
     return 0;
 }
 
-static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_central)
+static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_central, double n_total)
 {
     qtaim_wfn *w = load(name);
     CHECK(w, "cannot load %s", name);
@@ -202,9 +202,10 @@ static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_centra
     CHECK(rc == QTAIM_OK && s.n_basins == 3, "%s density basins rc=%d flags=%d n=%d", name, rc, s.status_flags,
           s.n_basins);
     /* the third nucleus sits on the central maximum */
-    printf("%s: central N=%.7f closure=%.1e\n", name, b[2].N, s.closure_residual);
-    /* the model orbitals are not normalized: the density integrates to 0.7^2 + 0.7^2 + 0.758699441^2 */
-    CHECK(fabs(b[2].N - n_central) < 5e-5 && fabs(s.sum_N - 1.5556248) < 1e-4, "%s central basin N=%.7f sum=%.7f", name,
+    printf("%s: central N=%.7f total error=%.1e\n", name, b[2].N, s.sum_N - n_total);
+    /* The model orbitals are not normalized, so the occupations do not give the electron count: n_total is the exact
+     * integral of the density of the file, sum of c^2 (pi / 2 alpha)^(3/2) over its one-primitive orbitals. */
+    CHECK(fabs(b[2].N - n_central) < 5e-5 && fabs(s.sum_N - n_total) < 1e-4, "%s central basin N=%.7f sum=%.7f", name,
           b[2].N, s.sum_N);
     /* the same maxima handed to the single-basin entry, which has no list of saddles, and the nuclear partition */
     double att[9];
@@ -226,8 +227,8 @@ int main(void)
     CHECK(serial && threaded, "context");
     int rc = test_li2(serial, threaded);
     if (rc == 0) rc = test_h2o(threaded);
-    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062);
-    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977);
+    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248);
+    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830);
     if (rc == 0) rc = test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5);
     if (rc == 0) rc = test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6);
     if (rc == 0) rc = test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6);
