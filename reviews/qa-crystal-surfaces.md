@@ -1,0 +1,335 @@
+# Review: qa-crystal-surfaces
+
+**Verdict: passed.** (4 December 2026, third pass.) Passed page `site/articles/qa-crystal-surfaces.html`, sha256
+`0a6434a7c8ac4d82f6d3788bde3461c35b6094b56a82eb580560ee114743304d` (untracked). The reviewer did not write the page
+and did not edit it.
+
+## Third pass: the differences only
+
+Compared with `build/handoff/qa-crystal/reviewed2/` (sha256 `3842d71b...`). The only changes in the page text are S1,
+S2 and recommendations 1 to 3 of the second pass, each as intended; the SVG figures in the page are unchanged.
+`page.py`, run with its outputs redirected to scratch, reproduces the page and `data.json` byte for byte. The fragment
+parses inside a wrapper element; no "!" or backticks. Recommendation 4 (turn the view of Figure 2) was not done and
+does not block; the example offered under recommendation 1 is not on the page, which states the point without it.
+Bader's 1990 book record remains unverified by me. The 1000 and 500 px renders were made on the second-pass page and
+not repeated (text changes only).
+
+---
+
+# Record of the second pass
+
+Page sha256 `3842d71be921a0ed9347ed14aa29b9bba46d14349a3ce6ebb84b04a915d671ab`. R1 to R6 and the recommendations of the
+first pass were applied; the condition C argument held and both examples reproduced. Verdict then: changes required
+(S1, S2), now resolved.
+
+## Second pass: required changes (resolved)
+
+### S1. "Cells computed below" now includes the counterexamples
+
+Section 5 computes a ring line with one basin round it, and a basin that is not a polyhedron. Both sentences below
+were meant for lithium hydride (the first follows my own first-pass wording). Replace
+
+    In the cells computed below several basins meet along each edge and at each corner.
+
+with
+
+    In the lithium hydride cells computed below several basins meet along each edge and at each corner.
+
+and in section 1 replace
+
+    In the example computed here they are curved cells
+
+with
+
+    In the lithium hydride densities computed here they are curved cells
+
+### S2. Where the tolerance differences are largest
+
+The numbers are right (largest difference 3.3×10⁻⁹ bohr, largest fraction 0.00278 %), but the parenthesis is not. The
+largest fraction is at the width 8.4×10⁻⁶; the two smallest widths (2.2×10⁻⁶ and 6.2×10⁻⁷) are identical at the two
+tolerances. In `page.py` (the `toltext` line) delete
+
+     (the largest fraction at the smallest widths)
+
+## Second pass: recommended
+
+1. Section 5, after "no edge is free.": add " The argument concerns ring lines on the rim of a surface. A ring line at
+   which no surface arrives, lying inside a single basin, is not excluded by A, B and C." I computed one:
+   ρ = 4 + cos x + cos y + cos z − 0.8 exp{12 [cos(x−1.5) + cos(y−1.2) + cos(z−1) − 3]} has per cell 1 maximum,
+   3 bond, 4 ring and 2 cage points; every bond path ends at two different copies, and all 36 sampled uphill paths round
+   the ring point (1.679, 1.376, 1.165) end at one copy of the maximum, with no bond point among them. If the example
+   itself goes on the page, put it in `counter.py`.
+2. Section 5: replace "in the plane in which ρ rises" with "on the surface of points flowing out of it, along which ρ
+   rises" (the circle has to lie on that surface, to which the plane is only tangent).
+3. Section 1: replace "Both lithium hydride densities computed here satisfy it." with "Both lithium
+   hydride densities whose cells are traced here satisfy it." Condition C was not examined for the compression series.
+4. Figure 2: the new bond point and a back-face bond point project almost on top of each other; turn the view a few
+   degrees.
+
+## Second pass: what was checked
+
+**Diff** against `build/handoff/qa-crystal/reviewed/` (page text, `axis.py`, `cells.py`, `figs.py`, new `counter.py`).
+`page.py`, run with its two outputs redirected to scratch, reproduces the page and `data.json` byte for byte.
+
+**Condition C argument.** Sound, for ring lines on the rim of a surface. Under B the circle on the outflowing surface
+meets finitely many connecting orbits to bond points; the basin is constant between them; transversality makes the two
+sides of each follow the two halves of that bond path; under C these are different copies, so one mark is impossible
+and any mark forces two arcs and two marks. Cases tried against it: the same copy of a bond point reached twice (two
+sheets, the basin changes and changes back); halves reaching two copies of one nucleus (counted as different, and the
+basins around are then different copies); no mark at all (not on a rim; this is recommendation 1). The use of B is
+essential and stated. Necessity of C is correctly left open.
+
+**Flap example** (my `ex.py`, `ce.py`, `ce3.py`; SciPy DOP853, own Newton search): counts (1,4,5,2); the only looped
+bond path is that of (1.697, 1.394, 0); both its halves reach one copy; one planar descent of that saddle ends at the
+new minimum; the ring point (1.524, 1.216, 0) has one arc and one basin; the other ring lines have two or four basins.
+The reduction of B to the plane is valid for this sum of a planar function and cos z. The function is positive.
+
+**Bubble example:** counts (2,4,3,1), all nondegenerate; all 8 bond-path halves reach maxima, every pair different;
+ring edges end at the cage; 90 surface paths of (1.234, 0.969, 0.799) reach one cage copy; my own incidence gives
+V, E, F = 8, 12, 7 (χ = 3) and 1, 0, 1. Tangency not tested, as the page says.
+
+**"Can a surface be terminated?"** Correct as stated: the free edge is allowed by A and B and excluded by C.
+
+**Spike text.** κs/g = 1.003, anisotropy 5×10⁻⁵, half-angles 2.7×10⁻⁵ (spread 0.2 %) and 7.6×10⁻⁶ (0.1 %), rows 0.33
+to 0.84 bohr, bracket below 0.01 %, last entry 6.2×10⁻⁷: all agree with `axis.json`, `spike.json` and my first-pass
+values. The argument that the tip is a cone is sound for the isotropic cage.
+
+**Rest.** Section, figure and contents numbering is consistent; the Zou–Bader entry is gone and Iversen is titled and
+cited. No "!", backticks, bold `mathvariant`, `rgb(` or private paths; the fragment parses inside a wrapper. Preview
+built from a scratch copy with 0 problems; the three new figures viewed at 1000 and 500 px, legible. Bader's 1990 book
+record remains unverified by me.
+
+---
+
+# Record of the first pass
+
+Page sha256 `21690af6170a71e4b869f410f265c42d6008a74d842f3e3f9cf1a5d3aea8f6a0` (copy in
+`build/handoff/qa-crystal/reviewed/`). Verdict then: changes required. Its required items are resolved.
+
+The LiH cell counts, face types, widths, spike table and compression series reproduce. Two general topological
+statements are false under the stated conditions, and the spike half-angles and the quoted value of `κs/g` are biased
+by an error in `axis.py`.
+
+## First pass: required changes (resolved)
+
+Page strings below are quoted from the raw HTML. Apply them in `build/handoff/qa-crystal/page.py` and regenerate.
+
+### R1. Cone half-angles and `κs/g` (numerical error)
+
+`axis.py` measures the distance `s` from the nominal point (1/4,1/4,1/4). The cage of the computed density is at
+`0.2499997768 (1,1,1)` in units of `a`, 2.98×10⁻⁶ bohr short of it. The integral starts at `s = 1e-4`, where that
+offset adds about 0.030 to it. With the nominal tip, minus with the true cage, ∫(κ/g − 1/s) ds over 1e-4 to 0.02 is
++0.03015. Both half-angles are therefore 3 % low, ten times the quoted spreads.
+
+| quantity | page | with the true cage (my adaptive `quad`) |
+|---|---|---|
+| half-angle toward (1,1,−2) | 2.6×10⁻⁵ | 2.72×10⁻⁵ (rows 0.33 to 0.84 bohr: 2.711 to 2.719) |
+| half-angle toward (−1,−1,2) | 7.4×10⁻⁶ | 7.64×10⁻⁶ (7.633 to 7.646) |
+| κs/g at s = 0.001 bohr | 1.006 | 1.0029 |
+
+Direct confirmation, with no thin-tube extrapolation from far rows: bisection with my own integrator at 0.01 bohr from
+the true cage gives half-widths 2.7949×10⁻⁷ and 7.865×10⁻⁸. The corrected angles predict 2.7958×10⁻⁷ and
+7.864×10⁻⁸. At 0.05 bohr: measured 1.57320×10⁻⁶ and 4.4230×10⁻⁷, predicted 1.57325×10⁻⁶ and 4.4255×10⁻⁷.
+
+Generator fix in `axis.py`: after the `assert abs(R['first_cage_on_diagonal'] - tip) < 2e-3` line add
+
+```python
+c = tip * d
+for _ in range(6):
+    o = D(c[None], 2); c = c - np.linalg.solve(o['hess'][0], o['grad'][0])
+assert np.linalg.norm(c - (c @ d) * d) < 1e-9
+tip = float(c @ d)
+```
+
+then rerun `axis.py` and `page.py`. Expected text: 1.003, 2.7×10⁻⁵, 7.6×10⁻⁶, spreads 0.3 % and 0.2 %.
+
+Replace, in the paragraph beginning "Does the spike end",
+
+    At a nondegenerate cage point of this symmetry
+
+with
+
+    At a cage point whose Hessian is a multiple of the unit matrix, as the symmetry of this site requires (the computed density departs from that by 5 parts in 10<sup>5</sup>),
+
+replace "between 0.3 and 0.8 bohr from the cage" with "between 0.33 and 0.84 bohr from the cage" (in `page.py`, print
+two decimals), and replace
+
+    On this evidence the tip is a cone, an extraordinarily narrow one.
+
+with
+
+    That the tip is a cone also follows without the numbers: near an isotropic cage point the gradient paths can be smoothly straightened into rays, and the basin is an open set that contains the axis, so it contains a cone of nonzero angle. The computation supplies the size of that angle, which is extraordinarily small.
+
+### R2. The explanation of the accuracy of the smallest widths is wrong
+
+The computed density keeps the threefold axis far better than the page says: the offset |∇ρ⊥|/κ on the nominal
+diagonal is below 10⁻¹² bohr at every table row. What limits the last rows is the bisection bracket. My values with
+brackets near 0.05 %: 2.2154×10⁻⁶ and 6.225×10⁻⁷ at 3.28 bohr (page 2.235 and 6.258, both inside the page's bracket),
+7.698×10⁻⁶ and 2.164×10⁻⁶ at 3.17 bohr. The smallest entry prints as 6.2×10⁻⁷, not 6.3×10⁻⁷.
+
+In `cells.spike` replace `(hi - lo > 1e-7 + 1e-4 * lo)` with `(hi - lo > 1e-4 * lo)`, rerun `series.py spike`, and
+replace in the page
+
+    for the widths below 10<sup>−4</sup> bohr its half-width is at most 3.0×10<sup>−8</sup> bohr.
+
+with (generated from the new brackets)
+
+    the brackets are narrower than 0.01 % of the width.
+
+and delete
+
+     The computed density carries its symmetry only to finite accuracy, so entries near or below 10<sup>−6</sup> bohr should be read as orders of magnitude.
+
+Check after the rerun that the two tolerances still give identical brackets; if not, change that sentence to what the
+run shows.
+
+### R3. "It does not end alone" and "Several basins meet along an edge" are false under A and B
+
+Section 4 itself allows a flap inside a single basin. Such a flap can have a free edge. Explicit example, computed:
+h(x,y) = cos x + cos y − 0.8 exp{12 [cos(x−1.4) + cos(y−1.1) − 2]} has per cell one maximum, three saddles and two
+minima. Both ascending paths of the new saddle (1.697, 1.394) end at the same copy of the maximum (0,0); its two descending paths
+end at the new minimum and at the old one (π, π). All 24
+sampled ascents around the new minimum (1.524, 1.216) end at that maximum too (one exceptional path runs to the new
+saddle). The three-dimensional density ρ = const + h(x,y) + cos z is a product, with nondegenerate critical points and
+no saddle-to-saddle path of the forbidden kinds. The surface of the bond point (new saddle, z = 0) ends along the ring
+line through (new minimum, z = 0), where no other surface arrives and only one basin is present.
+
+Replace
+
+    <li><strong>Which atoms meet.</strong> Several basins meet along an edge and several at a corner. The numbers are set by the density; there is no rule such as the three films along a soap-foam edge.</li>
+
+with
+
+    <li><strong>Which atoms meet.</strong> In the cells computed below several basins meet along each edge and at each corner. The numbers are set by the density; there is no rule such as the three films along a soap-foam edge, and the two conditions do not even require a second basin at an edge.</li>
+
+and replace the whole paragraph "So the answer to “where does a surface end” is: ... it does not occur in the example
+below." with
+
+    <p>So the answer to “where does a surface end” is: on its rim, made of ring lines and cage points. In the cells computed below every edge is shared with other surfaces. Conditions A and B do not require that. A surface whose two bond-path halves reach the same copy of one maximum is a flap inside a single basin, and it can have a free edge along a ring line where no other surface arrives. A surface can also have no ring point at all and close on a single cage point. Neither occurs in the examples below.</p>
+
+### R4. V − E + F = 2 does not follow from A and B: counterexample
+
+The page leaves this open. It can be settled. For
+ρ = 4 + cos x + cos y + cos z + 0.8 exp{12 [cos(x−1.5) + cos(y−1.2) + cos(z−1) − 3]} (my `ce.py`, `ce2.py`) there are
+per cell 2 maxima, 4 bond, 3 ring and 1 cage point, all nondegenerate (sum 0). Every bond-path half ends at a maximum
+and every ring edge half at the cage, so no forbidden saddle-to-saddle path exists (tangency of two surfaces was not
+tested numerically). All 24 sampled surface paths of the new bond point (1.234, 0.969, 0.799) end at one copy of the
+cage: its surface closes on that single point and encloses the new maximum (1.368, 1.081, 0.895). The new basin has
+V = 1, E = 0, F = 1. The surrounding basin has the six faces of a cube and this inner face: V = 8, E = 12, F = 7,
+V − E + F = 3. A generic birth of a maximum and bond point inside a basin should produce this form (an argument, not
+computed beyond this case).
+
+If the numbers go on the page, move the computation into the generator (house rule on numbers). Replace
+
+    Conditions A and B make the open basin a ball, but no proof that they alone make its closure one was found or is given here. For example, if both bond-path halves of a bond point led to the same copy of one nucleus, its surface would be a flap inside a single basin. So V − E + F = 2 is counted below, not assumed.
+
+with
+
+    The open basin is a ball already under condition A, but conditions A and B do not make its closure one. A periodic example is ρ = 4 + cos x + cos y + cos z + 0.8 exp{12 [cos(x − 1.5) + cos(y − 1.2) + cos(z − 1) − 3]}. Computed, it has per cell 2 maxima, 4 bond, 3 ring and 1 cage point, all nondegenerate, with every bond-path half ending at a maximum and every ring-line half at the cage. The surface of one bond point closes on a single copy of the cage point and encloses the second maximum. That inner basin has V = 1, E = 0, F = 1; the surrounding basin has the six faces of a cube and this inner surface, V = 8, E = 12, F = 7, so V − E + F = 3. The relation is therefore counted below, not assumed.
+
+and in section 12 replace
+
+    <li>No general proof that V − E + F = 2 for every basin of a Morse–Smale periodic density is given or cited here.</li>
+
+with
+
+    <li>V − E + F = 2 does not follow from conditions A and B (section 4). No further condition that guarantees it is given here.</li>
+
+### R5. The short answer states more than A and B give
+
+Replace
+
+    Each surface belongs to one bond critical point, and its rim consists of lines that belong to ring critical points, joined at cage critical points. The atomic basins are finite curved cells that fill space: faces, edges and corners.
+
+with
+
+    Each surface belongs to one bond critical point, and its rim consists of lines that belong to ring critical points, joined at cage critical points, or, in a case the conditions allow, of a single cage point. The atomic basins have finite extent and fill space. In the example computed here they are curved cells with faces, edges and corners, but the two conditions alone do not make every basin such a polyhedron (section 4).
+
+### R6. Section 2 states the bond path unconditionally
+
+Replace
+
+    The two uphill paths that leave the bond critical point across the surface run to two maxima and form the <em>bond path</em>.
+
+with
+
+    The two uphill paths that leave the bond critical point across the surface form the <em>bond path</em> when each runs to a maximum, as it does under the conditions of section 4. The two ends are usually, but not necessarily, different atoms.
+
+## First pass: recommended (applied)
+
+1. Section 3: "no surface runs off to infinity" is nowhere argued, and it holds under A alone. After "however thin it
+   becomes." add: " Its extent is also finite: ρ rises along an uphill path, so once the path has climbed out of the
+   neighbourhood of a critical point it cannot return to that point or to any periodic copy of it, and away from such
+   neighbourhoods the slope is bounded below. Every gradient path therefore has bounded length."
+2. Section 3: delete "A topological definition of the Wigner–Seitz cell is the subject of a paper by Zou and Bader,
+   listed as a record. " and its reference. It uses an undefined term and supports nothing.
+3. Section 4: B also forbids an uphill path from a bond point to a ring point. A concrete way symmetry can force a
+   violation: a bond point and a ring point adjacent on a threefold axis, with ρ rising along the axis from the bond
+   point, are joined by the axis itself. Neither LiH density has such a pair on (100), (110) or (111).
+4. Section 6: the 192 surface paths do not test B. Replace "All 24 edge halves and all 192 sampled surface paths
+   reached cage points, and" with "All 24 edge halves and all 192 sampled surface paths reached cage points, all 24
+   bond-path halves reach nuclei, and", and replace "This is consistent with condition B; sampling cannot prove it."
+   with "With nondegenerate critical points a forbidden saddle-to-saddle path would be one of those edge or bond-path
+   halves, so this is consistent with condition B. Numerical traces cannot prove it, and tangency of two surfaces was
+   not tested."
+5. Section 9: replace "(a ring and a cage point together, or a bond and a ring point)" with "(a ring and a cage point
+   together, a bond and a ring point, or a maximum and a bond point)"; section 10 relies on the third. Replace "At all
+   six no critical point is born or destroyed:" with "The counts are the same at all six:".
+6. References: add the title to Iversen et al.: “Experimental evidence for the existence of non-nuclear maxima in the
+   electron-density distribution of metallic beryllium. A comparative study of the maximum entropy method and the
+   multipole refinement method”, and cite it in section 10. In the Gatti tag add "Fig. 2 (LiH)", which section 7 uses.
+7. Figure 1: two back-corner spikes are drawn without a cage diamond (the near-side cutoff in `cell_figure`); draw all
+   eight, or say so. Figure 2: the colour boundaries between faces are visibly straighter than the traced edges
+   (coarse ray mesh); add that to the caption. At 500 px the labels "(3, −3)" and so on wrap in the first table.
+
+## First pass: what was checked
+
+My scripts and logs: `/run/media/ecbrown/ssd4t/ecbrown/scratch/lih/review-scripts/cs/`. They use the LiH page's
+density evaluator (reviewed with that page) and nothing of this page's tracing or counting code: own Newton search,
+batched adaptive DOP853 with no forced step acceptance, own incidence construction.
+
+**Cells** (`topo.py`, both densities at 4.084 Å). Counts (2,12,12,2) and (2,12,20,10). All 24 bond-path halves end at
+maxima, each bond at two distinct images; all 24 and 40 edge halves end at cages; three basins surround every ring.
+Each of the 36 and 60 transitions on the ring circles was bisected and its orbit passes closest to the expected bond
+translate (worst distance 0.10 and 0.21 bohr between stored step points; weak eigenvalue ratios in the flat region).
+All 120 sampled surface paths per density end at cages. Every edge borders two faces of the basin and every face has
+one closed rim.
+
+| basin | V | E | F | χ | faces (across, edges) |
+|---|---|---|---|---|---|
+| ref. Li | 8 | 12 | 6 | 2 | 6 H (4) |
+| ref. H | 8 | 24 | 18 | 2 | 6 Li (4), 12 H (2) |
+| pob Li | 8 | 12 | 6 | 2 | 6 H (4) |
+| pob H | 32 | 48 | 18 | 2 | 6 Li (4), 12 H (6) |
+
+Corner degrees, 8 basins (4 Li, 4 H) at each reference cage, two neighbouring Li basins sharing exactly two corners and
+no edge in the reference density and nothing in pob, new pob cages bordering 1 Li and 3 H, central pob cages and new pob
+edges bordering H only: all as stated. My first pob search missed two cages (Morse sum 2); the rerun with more seeds
+gave the page's counts.
+
+**Lengths.** 5.457 = a/√2, 3.859 = a/2, 3.342 = √3a/4. u = 0.181450 gives width 1.4964. Smallest sampled Li radius
+(37 directions) 1.6203, at the Li–H bond point. Volumes 24.92 and 90.00 match the LiH page's data.
+
+**Spike.** Rows at 1.50, 2.51, 2.84, 3.17 and 3.28 bohr re-bisected, both directions; all agree with the page within
+the combined brackets. See R1 and R2.
+
+**Compression series.** Roots of the axial slope on (100), (110), (111) at all six lattice constants for both families,
+and full searches at 3.90 and 4.21 Å for both (counts as stated). Every u, width and x in the table reproduces. The
+volume changes −12.9 % and +9.5 % are fairly rounded.
+
+**General statements that held.** Disjoint decomposition and finiteness under A; open sink basin a ball; the Morse
+relations; rim, edge and corner statements for Morse–Smale flows (apart from R3 and R5); every two-dimensional piece of
+basin boundary belongs to a bond point, and a face between different maxima requires a bond path; structural stability
+between failures of A or B; surfaces do not cross. The H₂ and linear-molecule remarks are correct.
+
+**Citations.** Gatti 2005 `[read]`, checked in the retrieved text: Morse relations and bounds, points at infinity acting
+as cages, finite basins in perfect crystals, Fig. 1 (LiI, modified from Martín Pendás et al.), Table 2, Fig. 2 (LiH
+anion–anion paths), non-nuclear maxima and Al, Cu, Fe. Luaña et al. IV `[read]`, checked in the author manuscript: faces,
+edges, vertices and Euler's relation. Crossref records agree for Gatti, Luaña IV, Martín Pendás 1997, Zou–Bader, Smale,
+Bader–Nguyen-Dang–Tal, Luaña 2003 (alkali metals) and Iversen (DOI 10.1107/S0108768194010360). I did not verify a
+record for Bader's 1990 book (the query was rate-limited).
+
+**House rules.** Neutral lede; no "!", backticks, bold `mathvariant`, `rgb(` or private paths in the text or source;
+Title Case headings; the fragment parses with `xml.etree.ElementTree` inside a wrapper element. Preview with the entry
+added to a scratch copy of `site.json`: 0 problems. Rendered at 1000 and 500 px and viewed; figures and tables are
+legible at both widths (items in recommendation 7).

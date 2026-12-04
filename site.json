@@ -469,6 +469,40 @@
       }
     },
     {
+      "slug": "qa-crystal-surfaces",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms?",
+      "source": "site/articles/qa-crystal-surfaces.html",
+      "files": {},
+      "card": "Where the zero-flux surfaces of a crystal stop: rims of ring-point lines and cage points, computed examples of a surface with a free edge and of a basin with V-E+F = 3, the condition that rules a free edge out, and the lithium and hydride cells of rock-salt LiH with a measured thin spike.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-crystal-surfaces.md"
+      }
+    },
+    {
+      "slug": "qa-coverage-lchem",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "How Much of the Chemical Lagrangian Does QTAIM Here Cover?",
+      "source": "site/articles/qa-coverage-lchem.html",
+      "files": {},
+      "card": "Piece by piece through the chemical Lagrangian: what library version 1.6.0 computes, which published pages study each term, which Lean statements are proposed, and what is not done, dated 4 December 2026.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-coverage-lchem.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,

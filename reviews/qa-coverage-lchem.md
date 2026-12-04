@@ -1,0 +1,328 @@
+# Independent review: `qa-coverage-lchem`
+
+**Verdict: passed** (2026-12-04, second pass), for `site/articles/qa-coverage-lchem.html` with sha256
+`7969a8d17db93f5addcaab0bc6e965fbfc4382d867bc98fe7e910554fdb48f61`.
+
+Second pass. R1–R20 are applied; the optional `qa-crystal-surfaces` link of R11 is not added, which is acceptable. The
+text of the page was compared with the reviewed copy (`build/handoff/qa-coverage/reviewed.html`) and `data.json` with
+`data.reviewed.json`. Besides R1–R20, "included" without limits was dropped from the list of status words (no row uses
+it), the status chips no longer wrap, and `page.py` was restructured around a `release` block. A copy of `page.py`
+with its two outputs redirected to the scratchpad reproduced the page and the entry exactly. The nine known issues
+equal the README's at d7edbb1. The page parses as XML; it has no exclamation mark, backtick, bold mathvariant or the
+words "proved" and "proven"; the `lean_names` exist in the ledger as proposed, and `approvals.json` is empty. At 1000
+and 500 px (same stand-in wrapper) nothing overflows or clips; not every slice was reread by eye.
+
+**Further README warnings.** None of the faults of section 4, if added to the README as worded there, would make a table
+cell false. Section 6 would remain a correct list of what it quotes but no longer the whole README list, and its closing
+sentence "The table adds further limits" would then name items the README also has. The page need not wait. Because
+`page.py` reads the README at `HEAD` and asserts nine items, the next rebuild will stop until the count and that sentence
+are updated; setting `"ref": "d7edbb1"` and saying "as the README listed them when this page was built" would avoid
+that. A warning that reports a different behaviour from a cell would need a new check.
+
+## First pass (page sha256 `cf61c586c60ae68678e60747fd1e0305fa2ef2e8c19ab1691f555dd50cfe9673`): changes required
+
+The sections below, including their "old" and "new" text, refer to that first version.
+
+Page reviewed: that version of `site/articles/qa-coverage-lchem.html`, unchanged while the first pass ran, with
+`build/handoff/qa-coverage/{data.json,page.py}` and `build/handoff/entries/qa-coverage-lchem.json`. The reviewer did not
+write the page and edited neither it, its data nor its generator; nothing was committed.
+
+Blocking findings (since resolved):
+
+1. **The interaction-energy cell reports a 1.5.0 result as a limit of 1.6.0.** The figures -7.796 against -7.998
+   hartree (LiH) and 5e-4 (H2) were measured with `libqtaim.so.1.5.0` (`build/handoff/research-dmrg-qtaim/lib.py`
+   loads it; `reviews/audit-2026-12-04.md` traces them to that run and did not rerun them). The release's
+   `CORRECTNESS_AUDIT.md` carried them over. On 1.6.0 they do not recur (section 3c).
+2. **The known issues are out of date.** `HEAD` moved during the review (37946db, 1edc684, then d7edbb1) and the README
+   now lists nine items for 1.6.0; the page copies six. `page.py` will stop on `known_issue_count`.
+3. **"Nothing was rebuilt or rerun"** was true of the page as written; running the release shows faults that several
+   cells do not mention (section 4).
+4. Several cells under- or overstate (section 2).
+
+## 1. Method
+
+- Release: `git archive v1.6.0` (commit 11083e4) into `/tmp/claude-1000/s/316675546563/scratchpad/rev/`, built out of
+  source (gcc, CMake, Release, Wolfram off); `libqtaim.so.1.6.0` sha256
+  `e3877398e9a089081823f0dfd0e98c11f7b8999dc431e75bede676f4adaac65f`. The extracted tree matched a second fresh export.
+  No test suite was run. Programs and logs are in `.../rev/run/` (scratch, not durable).
+- Full-CI densities: PySCF (`~/src/pyscf/env`), LiH 6-31G at 3.015 bohr and H2 cc-pVDZ at 1.4 bohr, natural-orbital
+  `.wfn` plus `qtaim_wfn_set_active_2rdm`.
+- Lean: `ledger.json`, `annotations.txt`, `HEADLINES.md`, module sources, `reviews/lean-proofs-2026-12-04.md` and
+  `reviews/lean-headlines-2026-12-04.md` (written after the page). Lean was not built.
+- Pages: `docs/` at `HEAD`, `site.json`, `site/audit-notices.json`. Page notes were spot-checked by text search, not
+  by rereading every page.
+- Render: Chromium at 1000 and 500 px, with the head and navigation of a published page as a stand-in for the site
+  build. No element overflows and no table cell clips at either width; the table stacks at 500 px. Cosmetic: at 1000 px
+  some "audit notice" chips break over two lines (`table.cov .tag { white-space: nowrap; }` would stop it).
+
+## 2. Cells
+
+Checked and found right: tag and commit; the density, derivative, loader and libcint statements; the critical-point
+seeding; the critic2 test (formaldehyde, tolerance 3e-4) and the 3 millihartree water and LiH tests; dipole and 0.001
+volume; `E_virial = -G`; the H2+/HD+ model limits (fields, NaN cases, 7 bohr, cavity); `.wfx` field values read and
+unused; the model crystals; the audit-notice marks; the ladder correction notice and the later change of its routine
+(0f66d01 is not contained in the notice commit c3628de and is contained in v1.6.0); only `lean/STANDARD.md` is tracked
+under `lean/` at `HEAD`, at the tag and at the local `origin/master` ref (d7edbb1; not fetched anew); no Lean approval
+record exists. Section 1's identity (the upright L as the integral of the script density) follows the repository's
+notation rule; the Bader 1990 book citation is the project's standard one and was not rechecked against the text.
+The page and the replacement strings below were checked for XML parsing (page), exclamation marks, backticks, bold
+mathvariant and the words "proved" and "proven". The "None" Lean cells (Breit, projector, quantum nuclei, photons, weak interaction) hold: searches of
+`annotations.txt` find those subjects only in "does not show" and departure clauses.
+
+Replacement text follows. It carries no number from this review's scratch runs. Field names are those of `data.json`.
+
+### R1. `page.py`, section 2, "Released library"
+
+Old: `nothing was rebuilt or rerun for this page.`
+New: `where an entry rests on running the library, the independent review of this page built the tagged release and ran
+small programs, not its test suite.`
+
+### R2. `page.py`, section 2, "Published pages" (the Ladder is not among the pages marked passed in `site.json`)
+
+Old: `reviewed pages of this site.`
+New: `reviewed pages of this site, and the Ladder overview, which carries a correction notice.`
+
+### R3. `page.py`, "Lean" wording (the ledger records every statement as proposed, none reviewed or approved)
+
+- `Statements bearing on many rows have been written, and all are under review: none has been approved, including`
+  -> `Statements bearing on many rows have been written, and all are proposed: the maintainer has approved none, including`
+- Cell prefix `<b>Statements under review.</b>` -> `<b>Statements proposed, none approved.</b>`
+- Section 3, `a statement under review` -> `a proposed statement`
+- Meta/card, `which Lean statements are under review` -> `which Lean statements are proposed`
+
+### R4. Row `density`, `library`: append
+
+`The in-memory constructor overflows the stack for an occupied function with angular momentum above 6 (known issues below).`
+
+### R5. Row `cps`
+
+`library`: replace `The search can miss points.` with
+`The search can miss points, and does so on the release's own lithium hydride test wavefunction, where further critical
+points lie on the axis beyond lithium although the count already reads 1. The routine that refines one point can report
+success without having converged.`
+
+`lean`: `The type of a critical point under changes of coordinates; the counting relation for smooth functions under
+stated conditions, which exclude the cusps at point nuclei; conditional statements about bond paths along a line and
+about critical points forced by symmetry; an interval test for model sums of Gaussians, which are not molecular
+wavefunctions; an example showing that a test at sampled points does not show that a zero exists.`
+
+Page note `atlas-tetrahedrane`: `an atlas of one molecular graph; it records that the finder of the earlier version
+1.5.0 missed all four ring points`
+
+`todo`: unchanged.
+
+### R6. Row `basins`
+
+`library`: after the critic2 sentence insert
+`That is the only comparison with another QTAIM program in the release's tests; none compares with Multiwfn.`
+After `(known issues below).` insert
+`In a correlated lithium hydride calculation made in reviewing this page, one population missed the requested accuracy
+while the routine reported convergence; a tighter tolerance removed the discrepancy.`
+
+`lean` (the maps need not be one to one): `Flux and variation identities on boxes, also carried by smooth maps, which
+give integrals over the image only if the map is one to one and keeps orientation; conditions under which the basins of
+a smooth function cover almost all space, not shown to hold for any molecular density. No atomic basin of a molecule is
+constructed.`
+
+### R7. Row `kinetic`, `lean`
+
+`K − G = −¼∇²ρ for real and for complex orbitals; a vanishing regional Lagrangian and a regional virial relation for
+boxes carried by smooth maps with zero flux, which are integrals over the image only if the map is one to one and keeps
+orientation. These exclude point nuclei; a separate identity treats the flux of the hydrogen 1s density on a box around
+its nucleus.`
+
+### R8. Row `iqa` (main overstatement)
+
+`status`: `Partial`
+
+`library`: `A potential energy and a total for each basin; no pairwise terms are returned, and the field for the flux
+between atoms (dV_surf) is always zero. Tests on water and lithium hydride at the Hartree–Fock level compare the sum
+over atoms with the self-consistent energy to 3 millihartree. A correlated pair density can be attached; no test in the
+release compares the resulting atomic sum with a correlated total energy. The large mismatch listed in the release's
+audit file was measured with version 1.5.0 and did not recur when version 1.6.0 was run in reviewing this page. A
+natural-orbital .wfn file of a correlated wavefunction, loaded without its pair density, gives wrong interaction
+energies without any error. Open-shell cases are wrong (known issues below).`
+
+`todo`: `Pairwise terms. Corrected exchange for open shells and fractional occupations (planned for the next version).
+Tests with correlated wavefunctions.`
+
+If the maintainer wants no reliance on the review's runs, drop the sentence beginning "The large mismatch" and the old
+audit figures with it; do not keep the figures without saying they are from 1.5.0.
+
+`page.py`: the assertion on `-7.796` and `-7.998` is then unused.
+
+### R9. Row `force`
+
+`library`: `No routine returns an atomic force or a quantum stress tensor. The electric field of the molecule can be
+evaluated, also with one nucleus left out, but no routine integrates it into a force.`
+
+`lean` (understated; the Dirac balances are in no row but are mentioned in the projector row): `Local force and virial
+identities for one particle with smooth functions; momentum and energy balances of classical electromagnetic fields on
+boxes; force, momentum and spin balances for a single Dirac field with classical fields, without a projector or point
+nuclei. No atomic force on an atom of a molecule.`
+
+### R10. Row `indices`, `library`
+
+`Not computed. The result fields exist: the localization field returns the atom's population (zero for a one-electron
+system, where the exact value is the square of the population), and the array for shared pairs is filled with zeros. Do
+not use either (known issues below).`
+
+### R11. Row `solids`, `library`
+
+Replace `The constructor that accepts any atoms and lattice returns one of these two models whatever the atoms are.` with
+`The constructor that accepts any atoms and lattice returns one of these two models: the number of atoms chooses which,
+and only the volume of the cell sets its size. Charges, positions and the shape of the lattice are ignored, and a slab
+given with a zero third vector comes back as a three-dimensional crystal (known issues below).`
+
+Optional: the page `qa-crystal-surfaces` was published (d7edbb1) during this review and was not reviewed here; consider
+adding it to this row's `pages`.
+
+### R12. Row `dirac`
+
+`library`: replace `for which no test was found` with `for which no test with spinor rows was found`, and append
+`The H₂⁺ and HD⁺ model adds the leading relativistic energy corrections (mass–velocity and Darwin), which are not a
+Dirac calculation.`
+
+`lean` (headline review, item 9: the statement behind "rule for choosing atoms" is a limit of a dot product):
+`The first-order Lagrangian vanishes on solutions, so it singles out no region; current conservation; further
+identities of the Dirac equation; conditions on a general rule for choosing atoms, and a statement that a pointwise
+zero-flux condition passes to a limit of gradients, which involves no surface. Which surface bounds a Dirac atom is open
+theory.`
+
+### R13. Row `efield`, `library` (understated): insert after the first two sentences
+
+`A wavefunction computed in a field by another program can be loaded and its density analysed, but no energy then
+contains the field.`
+
+### R14. Row `time`, `library`: after the 4 × 4 sentence insert
+
+`That routine uses an absolute threshold and reports rank zero for a full-rank matrix with very small entries.`
+
+### R15. Row `breit`, `lean`
+
+`None. Several integral statements say that they do not cover Gaunt or Breit terms.`
+
+### R16. Row `projector`, `library`
+
+`No projector. The interface has flags by which an external plug-in can label its data relativistic, and a smooth
+boundary weight that a header comment calls a Furry POVM skin; no routine applies a projector to a wavefunction.`
+
+### R17. `known_issue_count` and section 6
+
+`"known_issue_count": 9`. Replace the paragraph under the list with:
+`The table adds further limits, among them: the critical-point search misses points; the field named certified on a
+critical point is a sampled test; interaction energies of correlated natural-orbital files loaded without their pair
+density are wrong; and the field for the flux between atoms is always zero. Fixes are in progress and are not released.`
+Rebuild only after the README's wording is final. The page then repeats the three new items; no cell contradicts them.
+
+### R18. `plans`, first item
+
+`Repairs to the known issues, and a broader critical-point search.`
+
+The order of the plans agrees with `DIRAC_MAXWELL_ROADMAP.md` (untracked).
+
+### R19. Row `time`, `lean` (same caveat as R6 and R7)
+
+`Transport and balance theorems for integrals written on boxes carried by moving smooth maps, which equal integrals over
+the moving image only if the map is one to one with a non-negative Jacobian; charge balance of a Dirac field on a box;
+and the time-dependent squared Dirac equation.`
+
+### R20. `lean_names` additions for the new sentences (each name exists in `ledger.json`; all are proposed)
+
+| row | add |
+|---|---|
+| `cps` | `Topo.bondPath_on_line`, `Topo.critical_of_symmetric` (`Certify.sampled_jacobian_test_not_sufficient` is listed) |
+| `kinetic` | `Core.hydrogen_box_gauss` |
+| `force` | `DiracStress.total_force_box`, `DiracStress.momentum_balance_symmetric`, `DiracStress.spin_balance` |
+| `dirac` | none (`Select.zero_flux_limit_moving` is listed) |
+
+## 3. Questions resolved by running 1.6.0
+
+**(a) Does `qtaim_crystal_from_caveman` ignore the atoms?** Yes. Li,H in the fcc cell, Z = 11,17 at other positions,
+O,H,H, and simple-cubic and orthorhombic cells of equal volume all gave densities identical to 12 printed digits to
+`qtaim_crystal_create_rocksalt_lih(7.716)`, with the same k-grid, gap and counts (2,12,12,2). One Au atom gave the bcc
+Li model, (1,7,12,6). A slab with zero third vector gave the 3D rock-salt model. An fcc cell with a = 8.716 gave the
+density of the built-in model at that a.
+
+**(b) `lambda_loc` and `delta_pair_out`.** H2+: lambda 0, 0 (exact 0.25 each). H2 RHF: lambda 0.999999 each, equal to
+N (the determinant's value is half that). Full-CI H2 and LiH: lambda equals N. `delta_pair_out`, prefilled with NaN,
+came back all zeros. `dV_surf` was zero in every run, and the source assigns it 0.0.
+
+**(c) Do full-CI interaction energies still fail to close?** No. Both close at tight tolerance.
+
+| system | route | sum of E_IQA | full CI | difference (hartree) |
+|---|---|---|---|---|
+| H2 | `integrate_basins` 24×48×40 | -1.1633968 | -1.1633987 | +2.0e-6 |
+| H2 | adaptive, tol_N 2e-5, tol_E 1e-4 | -1.1633987 | -1.1633987 | +7e-8 |
+| LiH | `integrate_basins` 24×48×40 | -7.9965603 | -7.9982841 | +1.7e-3 |
+| LiH | adaptive, tol_N 5e-5, tol_E 3e-3 | -7.996441 | -7.998284 | +1.8e-3 |
+| LiH | adaptive, tol_N 2e-5, tol_E 1e-4 | -7.9982993 | -7.9982841 | -1.5e-5 (estimate 1.1e-4) |
+
+The 1.5.0 run used a 48×96×100 grid and gave +0.202 (LiH) and +5.0e-4 (H2). At the default tolerances LiH closes only at
+the millihartree level (within the per-atom `tol_E` of 3e-3). Hartree–Fock controls: H2 +1e-7, LiH -6.9e-5 (tight).
+
+LiH population: at default `tol_N` = 5e-5 the sum of N is 3.999534 (-4.7e-4) with both atoms `converged = 1` and angular
+estimates 2e-5 and 3e-5. With `tol_N` = 5e-6 (no IQA) N(H) rises from 1.872690 to 1.873159, L(H) falls from 5.4e-5 to
+-1.0e-6, and the sum is 4.000005. The default result is therefore wrong by about 17 times its estimate. The cause was
+not determined: an axial scan of this density (z from -25 to 10 bohr) found no maximum besides the two nuclear ones, and
+sample gradient ascents from behind Li ended near a nucleus. The working-tree `CORRECTNESS_AUDIT.md` already records
+basin error estimates that can be too small (LiH hydrogen).
+
+**(d) "Validated against Multiwfn and critic2" (README and `AGENTS.md`).** The repository does not support this as a
+statement about the released library.
+
+- In the release's tests: one comparison, four formaldehyde populations against numbers typed into
+  `tests/test_qtaim_c.c` as critic2's. No critic2 input, output or version is tracked with them. No Multiwfn comparison.
+- No tracked test compares critical points, bond paths, G, K, L, dipoles, volumes, interaction energies, crystals or the
+  H2+/HD+ model with either program.
+- Page level: `atlas-tetrahedrane` quotes agreement of libqtaim **1.5.0** basin populations with stored critic2 values
+  (8.3e-5), which its review says it did not repeat, and rejects the stored Multiwfn values as a yardstick.
+  `research-lih-rocksalt` checks research code with critic2. `reviews/qa-alkane-methyls.md` runs both on a page's
+  numbers.
+- Untracked or unreleased: `reviews/angular-integration-2026-12-04.md` compares an unreleased branch with a patched
+  Multiwfn; `build/handoff/water-0004/REPORT.md` reports that Multiwfn as run differs from libqtaim on water by about
+  4e-3 e because of its step size.
+
+The page itself does not repeat the claim. Suggested README wording: `A part is meant to come here only once it is
+final, checked against independent programs and reviewed. In version 1.6.0 the tests contain one such comparison, basin
+populations of formaldehyde against critic2; none against Multiwfn.`
+
+## 4. Faults of 1.6.0 confirmed by running in this review
+
+Already warned in the README (confirmed here):
+
+- `qtaim_crystal_from_caveman` ignores the atoms. Optional addition: `The lattice's shape is ignored too, and a slab is
+  returned as a three-dimensional crystal.`
+- Indices are placeholders. Optional addition: `For one electron the exact localization index is not zero but the square
+  of the population.`
+- `qtaim_wfn_create_raw_prims`, occupied l above 6: AddressSanitizer reports a stack-buffer overflow for l = 7 and
+  l = 8 (`qtaim_md_1d_gen`, `QTAIM.c:299`); l = 6 is clean. A release build returned success for l = 8.
+- He...He at 34 bohr without IQA: N = 4.000001 each, success. With IQA: 2 each.
+- Geometry-only He triplet: atomic sum minus SCF energy +1.349 hartree.
+
+Not yet warned:
+
+1. **Critical points are missed.** `tests/data/lih_rhf_631gs.wfn`: 3 returned, (2,1,0,0), sum 1, all `certified`. An
+   axial scan finds four more zeros of the gradient: z = -8.185 (ring), -6.772 (bond), -4.752 (maximum), -3.805 (bond);
+   sum still 1. Wording: **`qtaim_find_critical_points` can miss critical points**, including a maximum away from the
+   nuclei, while n − b + r − c still equals 1. Do not treat the list as complete.
+2. **Correlated natural-orbital files give wrong interaction energies silently.** Full-CI `.wfn` without an attached
+   pair density: atomic sums off by +0.081 (H2) and +0.051 hartree (LiH), status OK. The cause, a closed-shell determinant
+   formula applied to any file with more than one electron, is taken from `CORRECTNESS_AUDIT.md` and
+   `reviews/loader-2026-12-04.md`, which read it in the source. Wording: **Interaction energies of
+   a `.wfn` file with fractional occupations are wrong**, because a closed-shell determinant formula is applied. For a
+   correlated wavefunction attach its pair density; otherwise do not use them.
+3. **A converged basin report can be wrong** (section 3c, LiH population). Wording: **Basin populations can miss the
+   requested tolerance although the report says converged.** Check the sum of the populations and each atom's L, and
+   tighten `tol_N`.
+4. **`dV_surf` is never computed** (always 0). Wording: **`dV_surf` is returned as zero and is not a result.**
+5. **`qtaim_refine_and_certify_cp` returns `QTAIM_OK` without a critical point.** H2+, seed (3,3,3): rho 3.7e-9,
+   |grad rho| 1.6e-8; seed (8,0,1): rho 3.0e-12, |grad rho| 1.6e-11; both OK, rank 3, `certified` 0. Wording:
+   **`QTAIM_OK` from the refinement routine does not mean it converged.** Check the gradient relative to the density.
+6. **`qtaim_spacetime_sylvester_4d` depends on scale.** With `eig_tol` = 0, a symmetric matrix with only H01 = s and
+   H23 = 2s: rank 4 down to s = 1e-12, rank 0 at s = 1e-16 and below, status OK. A diagonally dominant test matrix kept
+   rank 4 down to scale 1e-20. Wording: **Rescale the matrix to entries of order one before
+   classifying it.**
+
+Reported by other reviews and not rerun here: spinor files; truncated or incomplete files; open shells reloaded from
+files; basins of unlisted or non-nuclear maxima.

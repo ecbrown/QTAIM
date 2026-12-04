@@ -15,8 +15,10 @@ It is built as an authoritative **Triple-Stack** library governed by [CONVENTION
 
 It is MIT-licensed, so any quantum-chemistry code, open or proprietary, can link it directly.
 
-The code is the best of what is developed in the research code, rfwb. A part comes here only once it is final,
-validated against Multiwfn and critic2, and reviewed. The pages below are its showcase.
+The code is the best of what is developed in the research code, rfwb. A part is meant to come here only once it is
+final, checked against independent programs and reviewed. In version 1.6.0 the tests contain one such comparison, basin
+populations of formaldehyde against critic2, and none against Multiwfn; 1.7.0 adds none against either. The pages
+below are its showcase.
 
 ## What is required, what is optional
 
@@ -102,25 +104,34 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   A caller that takes any non-zero status as no result must change (`examples/example_h2_iqa.c` ignores the status).
 - `qtaim_integrate_atom_adaptive` and `qtaim_integrate_attractor_basin` return `QTAIM_OK` with
   `report.converged = 0`: read the report.
+- Atomic interaction energies from `qtaim_integrate_basins*` are converged only to 3e-3 hartree per atom. On a coarse
+  mesh of H₂⁺ the sum is 5e-4 hartree from the exact value; ask `qtaim_integrate_atom_adaptive` for a tighter `tol_E`.
 - IQA requests return the new `QTAIM_ERR_UNSUPPORTED` (-8) where the data do not determine the pair density
   (fractional occupations, open-shell `.wfn` files, spin-orbit files). Four-component files are refused with -8,
   incomplete or inconsistent files with -5. Programs with their own list of status values, among them the PySCF
   bridge, do not yet name -8.
+- The constructors refuse Gaussian exponents outside [1e-30, 1e30], non-finite numbers and primitives above the
+  angular momentum bounds stated in `include/QTAIM.h`.
 - The critical-point search costs much more CPU time than in 1.6.0, one to two orders of magnitude in some systems
   (one review measured cubane 6-31G* at 17 s against 2.3 s, and Li8 PBE/6-31G* at 23 s against 0.09 s, where 1.6.0
-  missed four points). Newton refinement now returns -6 when it does not converge.
+  missed four points). `qtaim_refine_and_certify_cp` returns -6 when Newton does not converge.
 
 ### Fixed since 1.6.0
 
 - Four-component files are no longer read as their large component.
-- Open-shell interaction energies, from reloaded files and from `qtaim_wfn_from_caveman`, now use exchange per spin,
-  or are refused.
+- Interaction energies of open-shell wavefunctions, from reloaded files and from `qtaim_wfn_from_caveman`, use
+  exchange per spin or are refused; those of `.wfn` files with fractional occupations are refused.
 - Basin populations of well-separated fragments are no longer counted twice.
 - Truncated or incomplete `.wfx` and `.wfn` files are refused or withheld, and truncated `.wfn` files are no longer
   read out of bounds.
-- The critical-point search finds points that 1.6.0 missed.
-- `qtaim_wfn_create_raw_prims` no longer overflows the stack on high angular momentum: a primitive of an occupied
-  orbital with lx + ly + lz above 6, any total above 8 and negative exponents are refused.
+- `qtaim_wfn_create_raw_prims` no longer goes out of bounds on high angular momentum or on invalid Gaussian
+  exponents, and non-finite input is refused.
+- `QTAIM_OK` from `qtaim_refine_and_certify_cp` now means that the iteration converged. The local test it reports is
+  still a sample, not a proof.
+- `qtaim_spacetime_sylvester_4d` no longer changes its rank with the scale or the time unit of the matrix; an
+  eigenvalue it cannot tell from zero is reported (-6). Without error bounds that decision is a heuristic.
+- The critical-point search finds points that 1.6.0 missed, among them maxima away from the nuclei. It is still not
+  complete (below).
 
 ### Still open
 
@@ -128,15 +139,32 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population
   (zero for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
-- The critical-point search is sampled and carries no completeness guarantee.
-- Basin error estimates are differences of successive rules, not bounds. `max_rays` does not limit the first mesh.
-  L(Ω) and volumes have no angular estimate; a single ray near tangency can be wrong by up to 4e-4 electron per
-  steradian; `converged` does not cover radial panels accepted at the bisection limit. See `include/QTAIM.h`.
+- **`dV_surf` is returned as zero** and is not a result.
+- **The critical-point search is sampled and can miss points,** and n − b + r − c does not always show it.
+- **Basin populations can miss the requested tolerance although the report says converged.** The error estimates are
+  differences of successive rules, not bounds. Check the sum of the populations and each atom's L, and tighten
+  `tol_N`. `max_rays` does not limit the first mesh; L(Ω) and volumes have no error control; a single ray near
+  tangency can be wrong by up to 4e-4 electron per steradian; `converged` does not cover radial panels accepted at the
+  bisection limit. See `include/QTAIM.h`.
+- Found with model densities, not yet independently reviewed:
+  - a small basin of a non-nuclear maximum just after it splits off can be swallowed by a capture radius and reported
+    converged (0.034 against 0.010 electron), which the closure of the populations cannot show;
+  - nuclei closer than 0.3 bohr (muonic or other exotic cases) give wrong basins reported as converged, with closure
+    errors up to 0.89 electron;
+  - the search missed smooth bond points of density 1e-8 to 2e-5 in several random Gaussian models, in some cases
+    with success and no warning flag. Cusps of point-nucleus Slater densities are never listed (the sum flags it).
 - A self-consistent `.wfx` that stores a density as non-orthonormal rows is refused. In a `.wfn`, the mark of an
   unavailable pair density follows `END DATA` and is lost if the file is cut there.
 - A `.wfx` or `.wfn` without the optional end markers that is cut exactly between blocks cannot be recognised.
 - With a spin-free X2C file, `G` and `E_IQA` use non-relativistic operators.
 - The Wolfram native reference has no critical-point search.
+- **macOS** (interim findings on one Apple silicon machine; the first three also occur with 1.6.0):
+  - Apple clang 21 crashes while compiling `tests/test_ints.c` at `-O2` and `-O3`, so a default Release build of all
+    targets stops (`-DCMAKE_C_FLAGS=-fno-vectorize` is a likely way round, tried only on that file);
+  - a library built with MacPorts libomp aborts the Wolfram kernel (`OMP: Error #15`); build with
+    `-DQTAIM_ENABLE_OPENMP=OFF` for Wolfram;
+  - the Wolfram seat guard script does nothing there (BSD `pgrep` lacks `-c`);
+  - a default Apple clang configuration does not find OpenMP and builds without it.
 
 ## Machine-checked proofs
 
