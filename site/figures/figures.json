@@ -190,13 +190,35 @@
   {
    "name": "essay-variations-first-2",
    "page": "essay-variations-first",
-   "sha256": "cbb474579b254730350816eae10df1f70009d75b868dcd0ffed6b48260e56e5a",
+   "sha256": "09ab951c828e34884ecb2fba0c291d76e260cee43aa7c7d88dbc0b88eae460bd",
    "original_aria": "Steps from Calc I up to Dirac-Maxwell QTAIM",
    "label": "Steps from Calc I up to Dirac-Maxwell QTAIM",
    "style": "",
    "tex": "site/figures/essay-variations-first/essay-variations-first-2.tex",
    "svg": "site/figures/essay-variations-first/essay-variations-first-2.svg",
-   "tex_sha256": "778136d14424b7cf7091587cad8eb7ac7bf2c641d877aa258361ae0560e3667b"
+   "tex_sha256": "4243d9363db9225c63f6ca93b25a68acb3236faf7212f55a011d1912d49b7f3d"
+  },
+  {
+   "name": "essay-variations-first-brach",
+   "page": "essay-variations-first",
+   "sha256": "7bd3d58904ae54855930d4eba2bbc6d40adffed7afd46dc429f175b0f9269003",
+   "original_aria": "A bead released from rest at the upper left reaches the lower right point sooner on the cycloid than on the shorter straight chute",
+   "label": "A bead released from rest at the upper left reaches the lower right point sooner on the cycloid than on the shorter straight chute",
+   "style": "",
+   "tex": "site/figures/essay-variations-first/essay-variations-first-brach.tex",
+   "svg": "site/figures/essay-variations-first/essay-variations-first-brach.svg",
+   "tex_sha256": "8c2488417aa13850d9a80c623a88b03ba07d8104333c589ef65fcc518246fd0c"
+  },
+  {
+   "name": "essay-variations-first-pendulum",
+   "page": "essay-variations-first",
+   "sha256": "bddc949dabe9f5a938f27debf4ba8697c224eb6c997b72d0daaffd1205aa9ec3",
+   "original_aria": "A pendulum of length l and mass m at angle phi from the vertical, described by the single coordinate phi",
+   "label": "A pendulum of length l and mass m at angle phi from the vertical, described by the single coordinate phi",
+   "style": "",
+   "tex": "site/figures/essay-variations-first/essay-variations-first-pendulum.tex",
+   "svg": "site/figures/essay-variations-first/essay-variations-first-pendulum.svg",
+   "tex_sha256": "cb71ba30bfcbfbb6486b3ff2fadc9f99d2d11bc7557988bca1f83f019b171cf4"
   },
   {
    "name": "iqa-model-0",

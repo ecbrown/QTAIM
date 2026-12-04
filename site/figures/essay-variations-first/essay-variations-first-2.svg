@@ -190,18 +190,6 @@
 <g id="fig-essay-variations-first-2-glyph-2-15">
 <path d="M 8.5 -6.28125 L 7.375 -6.28125 L 6.125 -1.390625 L 4.890625 -6.28125 L 3.65625 -6.28125 L 2.453125 -1.390625 L 1.171875 -6.28125 L 0.078125 -6.28125 L 1.890625 0 L 3.03125 0 L 4.234375 -4.9375 L 5.515625 0 L 6.640625 0 Z M 8.5 -6.28125 "/>
 </g>
-<g id="fig-essay-variations-first-2-glyph-2-16">
-<path d="M 9.125 0 L 9.125 -4.71875 C 9.125 -5.84375 8.5 -6.46875 7.3125 -6.46875 C 6.484375 -6.46875 5.96875 -6.21875 5.390625 -5.515625 C 5.015625 -6.1875 4.515625 -6.46875 3.703125 -6.46875 C 2.859375 -6.46875 2.296875 -6.15625 1.765625 -5.40625 L 1.765625 -6.28125 L 0.859375 -6.28125 L 0.859375 0 L 1.84375 0 L 1.84375 -3.953125 C 1.84375 -4.859375 2.515625 -5.59375 3.328125 -5.59375 C 4.0625 -5.59375 4.484375 -5.140625 4.484375 -4.328125 L 4.484375 0 L 5.484375 0 L 5.484375 -3.953125 C 5.484375 -4.859375 6.15625 -5.59375 6.96875 -5.59375 C 7.703125 -5.59375 8.125 -5.125 8.125 -4.328125 L 8.125 0 Z M 9.125 0 "/>
-</g>
-<g id="fig-essay-variations-first-2-glyph-2-17">
-<path d="M 6.28125 -3.21875 C 6.28125 -5.25 5.25 -6.46875 3.59375 -6.46875 C 2.71875 -6.46875 2.109375 -6.140625 1.640625 -5.4375 L 1.640625 -8.75 L 0.640625 -8.75 L 0.640625 0 L 1.546875 0 L 1.546875 -0.90625 C 2.03125 -0.171875 2.65625 0.1875 3.546875 0.1875 C 5.203125 0.1875 6.28125 -1.171875 6.28125 -3.21875 Z M 5.234375 -3.15625 C 5.234375 -1.734375 4.484375 -0.75 3.390625 -0.75 C 2.34375 -0.75 1.640625 -1.71875 1.640625 -3.140625 C 1.640625 -4.625 2.34375 -5.578125 3.390625 -5.53125 C 4.515625 -5.53125 5.234375 -4.5625 5.234375 -3.15625 Z M 5.234375 -3.15625 "/>
-</g>
-<g id="fig-essay-variations-first-2-glyph-2-18">
-<path d="M 5.78125 0 L 5.78125 -6.28125 L 4.78125 -6.28125 L 4.78125 -2.8125 C 4.78125 -1.53125 4.109375 -0.703125 3.078125 -0.703125 C 2.28125 -0.703125 1.78125 -1.171875 1.78125 -1.9375 L 1.78125 -6.28125 L 0.78125 -6.28125 L 0.78125 -1.53125 C 0.78125 -0.484375 1.5625 0.1875 2.78125 0.1875 C 3.703125 0.1875 4.296875 -0.140625 4.890625 -0.96875 L 4.890625 0 Z M 5.78125 0 "/>
-</g>
-<g id="fig-essay-variations-first-2-glyph-2-19">
-<path d="M 5.828125 0 L 5.828125 -4.75 C 5.828125 -5.8125 5.078125 -6.46875 3.859375 -6.46875 C 2.96875 -6.46875 2.421875 -6.1875 1.84375 -5.421875 L 1.84375 -8.75 L 0.84375 -8.75 L 0.84375 0 L 1.84375 0 L 1.84375 -3.46875 C 1.84375 -4.75 2.515625 -5.59375 3.546875 -5.59375 C 4.25 -5.59375 4.84375 -5.1875 4.84375 -4.359375 L 4.84375 0 Z M 5.828125 0 "/>
-</g>
 </g>
 <clipPath id="fig-essay-variations-first-2-clip-0">
 <path clip-rule="nonzero" d="M 0 0 L 759.980469 0 L 759.980469 419.988281 L 0 419.988281 Z M 0 0 "/>
@@ -522,45 +510,5 @@
 <g fill="#6a3fb0" fill-opacity="1">
 <use xlink:href="#fig-essay-variations-first-2-glyph-2-1" x="560.096356" y="379.990476"/>
 <use xlink:href="#fig-essay-variations-first-2-glyph-2-5" x="566.768276" y="379.990476"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-2" x="469.989429" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-16" x="476.661349" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-17" x="486.65723" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-1" x="493.329151" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-13" x="500.001071" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-4" x="503.757027" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-5" x="511.532934" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-6" x="518.204855" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-8" x="528.212735" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-18" x="534.884656" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-17" x="541.556577" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-3" x="548.228497" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-9" x="550.892465" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-10" x="553.556434" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-19" x="559.556362" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-1" x="566.228283" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-11" x="572.900203" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-8" x="582.908084" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-2" x="589.580005" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-7" x="596.251925" y="399.990238"/>
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-1" x="602.923846" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-14" x="612.931727" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-1" x="618.643659" y="399.990238"/>
-</g>
-<g fill="#b3680d" fill-opacity="1">
-<use xlink:href="#fig-essay-variations-first-2-glyph-2-0" x="625.195581" y="399.990238"/>
 </g>
 </svg>

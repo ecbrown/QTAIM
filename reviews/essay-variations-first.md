@@ -1,3 +1,74 @@
+# Review 2026-12-04 (third round, tribute rewrite): passed
+
+**Verdict: passed** (2026-12-04 diff check, AI reviewer agent; E1 to E3 applied, see below). The first reading of this round required those three edits; everything else passed. This section supersedes the older verdicts below, which apply to the previous text of the page.
+
+- **Page:** "In Praise of the Calculus of Variations: One Move, Many Equations" (`site/articles/essay-variations-first.html`; generator `build/handoff/essay-var/page.py`).
+- **Reviewer:** an AI reviewer agent (Claude) that did not write the rewrite. `site.json` was not changed.
+- **Reviewed text (sha256):** HTML `5b52cfe928a4441ebe9afcc27c4404d820300fdf9c6bdbf2f5a717f56def7f3b`; `page.py` `58500ff0bbbb90639929cfaa2c24726712892e88221fa05b5ec3b8dc5bdcd3f6`.
+
+## Diff check after E1-E3: passed
+
+- Applying the three replacements below to `build/handoff/essay-var/before-E123.html` (sha256 `5b52cfe9...`, the text reviewed) reproduces the current HTML exactly; there are no other changes. The optional sentence was not added.
+- `page.py`, run with writes captured, reproduces the HTML, TikZ sources, `figures.json` and hand-off entry. ElementTree parse passes; no `!` or backtick; the figure check reports no problems.
+- Current sha256: HTML `72b28bd47ceafba37854935c19a844b62de882e080c0546082aa6234123d117d`; `page.py` `48a7d245eac5fa207720d6497c8f5ef87749540105373f8a32996f2bd92b691b`.
+
+## Edits required at first reading (now applied)
+
+Make all three in `page.py` as well as in the HTML.
+
+**E1 (number, section 10).** The Hartree-Fock splitting is 2.3505e-4 hartree (first run and restart) and 2.3502e-4 (rerun), so "2.3" is truncated, not rounded. (2.33e-4 is the value in the multiconfigurational orbital set, but the sentence is about the Hartree-Fock run.)
+Replace `was split by 2.3×10<sup>−4</sup> hartree` with `was split by 2.35×10<sup>−4</sup> hartree`.
+The paragraph is carried over from `before-tribute.html`; in `page.py` add after the `au4=between(...)` line: `au4=au4.replace('2.3×10<sup>−4</sup>','2.35×10<sup>−4</sup>')`.
+
+**E2 (claim, section 1).** The method does not supply the functional; the equations follow only once it is given.
+Replace `Someone who can carry them out can rebuild much of physical theory instead of memorizing it.` with `Someone who can carry them out, and is given the right functional, can rebuild many central equations of physics instead of memorizing them.`
+
+**E3 (wording and convention, section 9).** ℒ<sub>chem</sub> is a Lagrangian density (as in section 8 and on the `lchem` page); it is not itself the equations.
+Replace `The chemical Lagrangian, written ℒ<sub>chem</sub>, stands for the equations that govern how chemistry works: electrons and nuclei with the electromagnetic field.` with `The chemical Lagrangian density, written ℒ<sub>chem</sub>, collects the terms for electrons, nuclei and the electromagnetic field, from which the equations of motion used in chemistry follow.`
+
+## Mathematics (re-derived by hand): correct
+
+- Key steps: F - y' dF/dy' = [(1+y'^2) - y'^2]/sqrt(2gy(1+y'^2)). Chute of length L = R sqrt(pi^2+4), acceleration g 2R/L, so t^2 = L^2/(gR). For psi*: dℒ/d(∂t psi*) = -(i/2) psi, dℒ/d(grad psi*) = -(1/2) grad psi, dℒ/dpsi* = (i/2) ∂t psi - V psi, giving i ∂t psi = (-(1/2) lap + V) psi. Phase: rho = (i/2) psi*(-i psi) + (-(i/2) psi)(i psi*) = psi* psi; j = (-(1/2) grad psi*)(-i psi) + (-(1/2) grad psi)(i psi*) = (psi* grad psi - psi grad psi*)/(2i). Exercise 4: Q = m x' t - m x = -m x(0).
+- Section 3: first variation, integration by parts, localization argument, natural boundary condition.
+- Section 4: straight line; the derivative identity and Beltrami; brachistochrone first integral; y(1+y'^2) = 2R; cycloid. For the end point at theta = pi, times are pi sqrt(R/g) and sqrt(pi^2+4) sqrt(R/g) = 3.7242 sqrt(R/g), ratio 1.1854; chute length 3.72R against 4R.
+- Sections 5-6: action, Newton, pendulum; Noether identity and sign of Q; momentum, energy, angular momentum.
+- Sections 7-8: first variation and surface term; free delta psi* gives n.grad psi = 0; field Euler-Lagrange equation gives the Schrodinger equation; the global phase gives rho and j = (psi* grad psi - psi grad psi*)/2i with the stated signs; the second-theorem remark.
+- Section 12: all five exercises and answers.
+
+## Numbers, generator and figures
+
+- `page.py`, run with all writes captured, reproduces the HTML, the three TikZ sources it writes, `figures.json` and the hand-off entry exactly. Its numerical descent-time checks pass.
+- `build_site.replace_figures` finds all four inline SVGs with matching hashes and current TikZ sources. The four committed SVGs were rendered and inspected: curves, labels and the ladder legend (no amber entry) agree with the text.
+
+## Au4 paragraph
+
+- Identical to the paragraph in `before-tribute.html`.
+- Checked against `/home/ecbrown/src/au4-scratch`: PBE (`dft/au4_x2c_au4.h5`) has 8 spacings below 1e-10 hartree among 24 valence levels, including the active pair. Average-of-configuration runs: final gradients 7.96e-8 (`x2c_serial`), 7.09e-8 (`x2c`), 7.32e-8 (`fix_scf`); no valence spacing below 1e-6. SA-GASSCF converged after 0 macro iterations. Geometry (six edges 2.7500 A), basis, `.X2C .NOAMFI`, 312 closed plus 4 electrons in 8 spinors match the inputs.
+- **Newer run `fix_scf`** (overlap selection `.OVLSEL .NODYNSEL`, started from the PBE checkpoint): converged in 50 iterations to the same energy (-76115.896914468 hartree, within about 1e-9) with the same splitting; `queue3.log` records "SYMMETRY CHECK FAILED: CI not started". The paragraph remains accurate (apart from E1), including "not reproduced with another code" and leaving stability open. The cause of the symmetry loss (solution or implementation) is not established, and the paragraph does not claim one.
+- Optional addition after "...without moving them. Both steps reported convergence.": `A later rerun from the same density-functional orbitals with overlap selection reached the same energy and the same splitting.`
+- `IAS_CONTROL_HANDOFF.md` still lists that rerun as the next step; it should be updated by its owner.
+
+## Dates, attributions, citations (web search)
+
+- June 1696 challenge and May 1697 issue: [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Brachistochrone/). It prints Leibniz's note, both Bernoullis and Newton; l'Hopital's solution was first published in 1988. The page's wording ("solutions ... followed; the May 1697 issue printed several of them") is consistent.
+- Lagrange to Euler, 12 August 1755, at 19: search results citing MacTutor. Essai, Misc. Taurinensia 2 (1760-1761), usually dated 1762: [Wikisource](https://fr.wikisource.org/wiki/M%C3%A9moires_extraits_des_recueils_de_l%E2%80%99Acad%C3%A9mie_de_Turin%2FEssai_d%E2%80%99une_nouvelle_m%C3%A9thode_pour_d%C3%A9terminer_les_maxima_et_les_minima_des_formules_int%C3%A9grales_ind%C3%A9finies).
+- Euler, Elementa (E296), Novi Comment. 10, 51-93, 1766: [Euler Archive](https://scholarlycommons.pacific.edu/euler-works/296).
+- Hamilton 1834, 247 and 1835, 95: [TCD](https://www.maths.tcd.ie/pub/HistMath/People/Hamilton/Dynamics/) and search results. Noether 1918, 235: search results. Schrodinger, Ann. Phys. 79, 361: [Vienna bibliography](https://zbphysik.univie.ac.at/ausstellung/schroedinger/bibliographie/bibliographie.htm). Schwinger, Phys. Rev. 82, 914: reference list in [arXiv:1402.3762](https://arxiv.org/abs/1402.3762).
+- Methodus (1744), Mechanique analitique (1788), Gelfand-Fomin and Bader are standard records; the last two were treated in the first round. These are record checks; the historical texts were not read.
+
+## Links, markup, house rules
+
+- All internal links point to pages with status `passed` and present in `docs/`; `../essays/` exists.
+- ElementTree parse and MathML child counts pass; no `!`, backtick, `mathvariant="bold"` or claude.ai link; SVG colours are `#rrggbb` or `none`; upright L and script L used per convention.
+- The lede opens with a neutral question; the praise that follows is declared as a tribute. The page states that stationarity is not minimality, that the cycloid's optimality needs more argument, and that the four-component surface is a convention.
+
+## Optional, non-blocking
+
+- Section 6, energy: `with T quadratic in the velocities` -> `with T homogeneous quadratic in the velocities and V independent of them`.
+- Section 7 uses V for potential and volume element, and S for functional and surface element.
+
+---
+
 # Independent Review: `essay-variations-first` ("Is the calculus of variations of fields the first thing a student should get good at?")
 
 - **Page:** `site/articles/essay-variations-first.html` (generator `build/handoff/essay-var/page.py`; entry `build/handoff/entries/essay-variations-first.json`)
