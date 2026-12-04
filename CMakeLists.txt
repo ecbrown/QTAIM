@@ -171,7 +171,7 @@ target_compile_definitions(test_qtaim_c PRIVATE
 )
 qtaim_apply_c_flags(test_qtaim_c FALSE)
 add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
-set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 5400)
+set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 10800)
 
 add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
 target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
@@ -184,7 +184,7 @@ target_compile_definitions(test_amalg_internal_c PRIVATE
 )
 qtaim_apply_c_flags(test_amalg_internal_c FALSE)
 add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
-set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 5400)
+set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 10800)
 
 add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
 

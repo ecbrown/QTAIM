@@ -900,7 +900,8 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
  * density has a non-nuclear maximum, its electrons are shared among the nuclei there. This call searches for the
  * critical points first and integrates one basin per (3,-3) point. The search is sampled and carries no completeness
  * guarantee: a maximum that it misses gets no basin, and its electrons go to others. closure_residual is reported as
- * computed and does not show that. No IQA energies.
+ * computed and does not show that; the basins are left unconverged when an ascent ends on such a maximum of density
+ * 1e-8 or more over 0.5 bohr from every listed one, which a sampled set of rays need not do. No IQA energies.
  * ------------------------------------------------------------------------- */
 enum qtaim_density_basins_flag {
     QTAIM_DBAS_PH_MISMATCH               = 1,  /* the search's n - b + r - c != 1: points are missing */
@@ -932,7 +933,8 @@ typedef struct qtaim_density_basins_report {
  * non-nuclear basin. Nuclear and non-nuclear are told apart by the 0.3 bohr rule of qtaim_integrate_attractor_basin.
  * options may be NULL; n_theta, n_phi, tol_N and max_rays apply to every basin.
  *
- * Returns QTAIM_OK; QTAIM_ERR_CONVERGE with the basins written when only the Poincare-Hopf sum is not 1;
+ * Returns QTAIM_OK; QTAIM_ERR_CONVERGE with the basins written when the Poincare-Hopf sum is not 1 or some basin is
+ * not converged (status_flags tells which);
  * QTAIM_ERR_CONVERGE with n_basins = 0 when a nucleus cannot be assigned exactly one maximum or no maximum is listed;
  * QTAIM_ERR_RANGE with n_basins = 0 when max_basins is too small (QTAIM_DBAS_NO_ROOM; n_attractors gives the size)
  * or the search list was truncated; else the status of the search or of the integration, with n_basins = 0.

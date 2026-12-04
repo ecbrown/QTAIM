@@ -2340,7 +2340,8 @@ int32_t qtaim_integrate_density_basins(
     report->sum_L = sum_L;
     report->max_abs_L = max_L;
     if (report->n_unconverged_basins > 0) report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
-    return (report->status_flags & QTAIM_DBAS_PH_MISMATCH) ? QTAIM_ERR_CONVERGE : QTAIM_OK;
+    return (report->status_flags & (QTAIM_DBAS_PH_MISMATCH | QTAIM_DBAS_UNCONVERGED_BASIN)) ? QTAIM_ERR_CONVERGE
+                                                                                             : QTAIM_OK;
 }
 
 static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
