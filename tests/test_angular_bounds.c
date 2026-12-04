@@ -268,6 +268,7 @@ static void test_numbers(qtaim_ctx *ctx)
         refused(0.9, 0.9, 0.0, v, 1.0, 3.0, NULL, "non-finite coefficient in an empty orbital");
         refused(0.9, 0.9, 1.0, 0.5, v, 3.0, NULL, "non-finite charge");
         refused(0.9, 0.9, 1.0, 0.5, 1.0, v, NULL, "non-finite coordinate");
+        refused(0.9, 0.9, 1.0, 0.5, 1.0, k ? 1e308 : -1.1e6, NULL, "coordinate beyond 1e6 bohr");
         refused(0.9, 0.9, 1.0, 0.5, 1.0, 3.0, &v, "non-finite 1-RDM");
         int32_t sa[1] = {0}, sl[1] = {0}, np[1] = {1};
         double e[1] = {0.9}, c[1] = {v}, occ[1] = {1.0}, C[1] = {1.0};
@@ -278,6 +279,15 @@ static void test_numbers(qtaim_ctx *ctx)
         C[0] = 1.0;
         occ[0] = v;
         check(!qtaim_wfn_create_gto(1, Z1, X1, 1, sa, sl, np, e, c, 0, 1, 1, occ, C), "non-finite GTO occupation");
+    }
+    /* a huge finite occupation is written without converting it to an integer */
+    {
+        int32_t st;
+        qtaim_wfn *w = pair(0.9, 0.9, 1e300, 0.5, 1.0, 3.0, NULL, 0, &st);
+        check(w && st == QTAIM_OK, "huge occupation");
+        if (w) check(qtaim_wfn_write_wfx3(w, "test_angular_bounds.wfx") == QTAIM_OK, "writing it");
+        qtaim_wfn_destroy(w);
+        remove("test_angular_bounds.wfx");
     }
     /* the ends of the accepted range, together and apart: finite integrals and fields */
     const double end[3] = {1e-30, 1.0, 1e30};

@@ -217,8 +217,10 @@ int main(void)
     qtaim_atom_result atoms[2];
     double summary[4] = {0.0};
     qtaim_integrate_basins(ctx, wfn_h, 32, 32, 48, 1, atoms, NULL, summary);
-    if (fabs(summary[0]) > 1e-5 || summary[3] > 2e-4) {
-        fprintf(stderr, "FAIL: H2+ basin closure dN=%.3e max|L|=%.3e\n", summary[0], summary[3]);
+    /* its energy, at the 3e-3 hartree per atom it converges to */
+    if (fabs(summary[0]) > 1e-5 || summary[3] > 2e-4 || fabs(summary[2] - E_bo_exact) > 3e-3) {
+        fprintf(stderr, "FAIL: H2+ basin closure dN=%.3e max|L|=%.3e dE=%.3e\n", summary[0], summary[3],
+                summary[2] - E_bo_exact);
         return 1;
     }
     /* That call converges each atomic energy to 3e-3 hartree only (its total is 5.0e-4 from the exact value, whatever
@@ -638,8 +640,9 @@ int main(void)
             fprintf(stderr, "FAIL: basins_zero_ode serial != threaded bit-determinism!\n");
             return 1;
         }
-        if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4) {
-            fprintf(stderr, "FAIL: H2+ basins_zero_ode closure dN=%.2e N0=%.6f\n", sum_z_ost[0], ar_z_ost[0].N);
+        if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 || fabs(sum_z_ost[2] - E_bo_exact) > 3e-3) {
+            fprintf(stderr, "FAIL: H2+ basins_zero_ode closure dN=%.2e N0=%.6f dE=%.2e\n", sum_z_ost[0], ar_z_ost[0].N,
+                    sum_z_ost[2] - E_bo_exact);
             return 1;
         }
 

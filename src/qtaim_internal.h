@@ -40,7 +40,7 @@
 
 #ifdef QTAIM_AMALGAMATED_TU
 #  define QTAIM_INTERNAL static
-#elif defined(__GNUC__) || defined(__clang__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32) && !defined(__CYGWIN__) /* PE has no visibility */
 #  define QTAIM_INTERNAL __attribute__((visibility("hidden")))
 #else
 #  define QTAIM_INTERNAL
@@ -154,6 +154,17 @@ static inline int qtaim_alphas_ok(const double *alpha, size_t n)
 {
     for (size_t k = 0; k < n; ++k) {
         if (!qtaim_alpha_ok(alpha[k])) return 0;
+    }
+    return 1;
+}
+
+/* nuclear coordinates: finite and within this many bohr of the origin; the searches and rays do not return far beyond */
+#define QTAIM_COORD_MAX 1e6
+
+static inline int qtaim_coords_ok(const double *x, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!(fabs(x[k]) <= QTAIM_COORD_MAX)) return 0;
     }
     return 1;
 }
@@ -331,6 +342,13 @@ typedef struct qtaim_crossing {
  * every listed attractor; the nearest one is still returned. */
 QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
                                          double *scratch, double *gmin_out, int *unlisted_out);
+/* An ascent that comes within its capture radius of an attractor is taken to be in that basin. This checks the balls:
+ * from sample points on each sphere (26 fixed directions and towards and away from the attractors within 6 bohr) the
+ * ascent, run with that ball shrunk eightfold, must still end on the attractor. A ball that fails is reduced until it
+ * passes and then by four more; cap is updated in place (fd->attr_cap must be cap). Balls that pass keep their
+ * radius, so results change only where a ball held part of another basin. A sampled test, not a proof. Returns the
+ * number of balls that still fail at 1e-5 bohr, or a negative status. */
+QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, double *cap);
 /* one direction (unit vector) from the origin, over all of its in-basin segments, per steradian */
 QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
                                        qtaim_ray_accum *out);

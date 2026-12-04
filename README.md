@@ -107,7 +107,8 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 - **Atomic interaction energies from `qtaim_integrate_basins*` are less accurate than in 1.6.0 where 1.6.0 was right:**
   they are converged only to 3e-3 hartree per atom, whatever mesh is asked of these calls. For H₂⁺ the sum is 5e-4
   hartree from the exact value, against 9e-8 in 1.6.0. Ask `qtaim_integrate_atom_adaptive` for a tighter `tol_E`
-  (3e-4 gives 6e-6 here).
+  (3e-4 gives 6e-6 here). For molecules the default is no better: H₂O/6-31G* sums to 1.2e-3 hartree from the SCF
+  energy.
 - IQA requests return the new `QTAIM_ERR_UNSUPPORTED` (-8) where the data do not determine the pair density
   (fractional occupations, open-shell `.wfn` files, spin-orbit files). Four-component files are refused with -8,
   incomplete or inconsistent files with -5. Programs with their own list of status values, among them the PySCF
@@ -124,6 +125,10 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 - Interaction energies of open-shell wavefunctions, from reloaded files and from `qtaim_wfn_from_caveman`, use
   exchange per spin or are refused; those of `.wfn` files with fractional occupations are refused.
 - Basin populations of well-separated fragments are no longer counted twice.
+- A small basin between saddles closer to its maximum than the capture radius (a non-nuclear maximum just after it
+  splits off) is no longer swallowed and reported converged: the capture balls are checked by sample ascents and, with
+  the critical points at hand (`qtaim_integrate_density_basins`), kept below a tenth of the distance to the nearest
+  saddle. The check is sampled, not a proof.
 - Truncated or incomplete `.wfx` and `.wfn` files are refused or withheld, and truncated `.wfn` files are no longer
   read out of bounds.
 - `qtaim_wfn_create_raw_prims` no longer goes out of bounds on high angular momentum or on invalid Gaussian
@@ -134,7 +139,8 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   eigenvalue it cannot tell from zero is reported (-6). Without error bounds that decision is a heuristic.
 - The critical-point search finds points that 1.6.0 missed, among them maxima away from the nuclei. It is still not
   complete (below).
-- The C library and its tests compile with MSVC 19.50 (1.6.0 did not).
+- Changes were made so that the C library and its tests build with MSVC (1.6.0 does not compile with MSVC 19.50) and
+  with MinGW gcc; whether they do on the release commit is recorded separately before the release.
 - With Apple clang, a Release build no longer stops in `tests/test_ints.c`, and the Wolfram seat guard works with BSD
   `pgrep`.
 
@@ -151,9 +157,7 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   `tol_N`. `max_rays` does not limit the first mesh; L(Ω) and volumes have no error control; a single ray near
   tangency can be wrong by up to 4e-4 electron per steradian; `converged` does not cover radial panels accepted at the
   bisection limit. See `include/QTAIM.h`.
-- Found with model densities, not yet independently reviewed:
-  - a small basin of a non-nuclear maximum just after it splits off can be swallowed by a capture radius and reported
-    converged (0.034 against 0.010 electron), which the closure of the populations cannot show;
+- Found with model densities:
   - nuclei closer than 0.3 bohr (muonic or other exotic cases) give wrong basins reported as converged, with closure
     errors up to 0.89 electron;
   - the search missed smooth bond points of density 1e-8 to 2e-5 in several random Gaussian models, in some cases

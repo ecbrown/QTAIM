@@ -1133,6 +1133,35 @@ attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
    change bisected; between two foreign owners the interval is bisected until a hidden sheet could hold no more than
    $raySheet electrons per steradian; a local minimum along the ray of the smallest |grad ln rho| met on the ascent is
    followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner}. *)
+(* Capture radii checked by ascents from sample points on each ball, run with that ball shrunk eightfold; a failing
+   ball is reduced until it passes and by four more. Gives {field with its radii, number of balls still failing at
+   1*^-5 bohr}; mirrors qtaim_basin_fit_capture. *)
+$captureMin = 1.*^-5;
+$captureReach = 6.0;
+captureDirectionsWL[fld_, a_] := Module[{att = fld["attXYZ"], to},
+  to = Select[Table[If[b == a, Nothing, att[[b]] - att[[a]]], {b, Length[att]}], 0 < Total[#^2] <= $captureReach^2 &];
+  Join[Normalize /@ N[DeleteCases[Tuples[{-1, 0, 1}, 3], {0, 0, 0}]],
+    Flatten[Map[{Normalize[#], -Normalize[#]} &, to], 1]]
+];
+captureBallWL[wfn_, fld_, cap_, a_, r_] := Module[{f = Join[fld, <|"attCap" -> ReplacePart[cap, a -> r/8]|>]},
+  AllTrue[captureDirectionsWL[fld, a],
+    First[basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] == a - 1 &]
+];
+fitCaptureWL[wfn_, fld_] := Module[{cap = N[fld["attCap"]], bad = 0, r, ok, reduced},
+  If[Length[fld["attXYZ"]] <= 1, Return[{fld, 0}, Module]];
+  Do[
+    r = cap[[a]];
+    ok = captureBallWL[wfn, fld, cap, a, r];
+    reduced = False;
+    While[!ok && 0.25 r >= $captureMin,
+      r = 0.25 r; reduced = True; ok = captureBallWL[wfn, fld, cap, a, r]];
+    If[!ok, bad++];
+    If[reduced, cap[[a]] = 0.25 r],
+    {a, Length[cap]}
+  ];
+  {Join[fld, <|"attCap" -> cap|>], bad}
+];
+
 $rayFar = 1.*^4;
 $raySheet = 4.*^-7;
 $rayFeature = 1.*^-3;
@@ -1353,7 +1382,7 @@ rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow,
 (* The integrals of one direction from the nucleus over every in-basin segment, per steradian *)
 qtaimRayBasinIntegrals[wfn_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] :=
   If[!(0 < N[Total[dir^2]] < 1.*^12), Failure["RayDirection", <|"Code" -> -1|>],
-    Take[First[rayEvalWL[wfn, basinFieldWL[wfn, atom, computeIQA], N[dir],
+    Take[First[rayEvalWL[wfn, First[fitCaptureWL[wfn, basinFieldWL[wfn, atom, computeIQA]]], N[dir],
       {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, True]], 11]];
 
 (* Adaptive iterated cubature over the directions; mirrors qtaim_basin_cubature. Directions are (theta, phi) about a
@@ -1610,19 +1639,21 @@ basinResultWL[index_, center_, z_, tot_, computeIQA_, report_] := <|
 |>;
 
 qtaimIntegrateAtomAdaptive[wfn_Association, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
-  tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1] := Module[{fld, tot, rep},
-  fld = basinFieldWL[wfn, atom, computeIQA];
+  tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1] := Module[{fld, bad, tot, rep},
+  {fld, bad} = fitCaptureWL[wfn, basinFieldWL[wfn, atom, computeIQA]];
   {tot, rep} = basinCubatureWL[wfn, fld, {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, nTheta, nPhi, maxRays];
+  If[bad > 0, rep["converged"] = 0];
   basinResultWL[atom, fld["origin"], fld["originZ"], tot, computeIQA, rep]
 ];
 
 qtaimIntegrateAttractorBasin[wfn_Association, attractors_List, target_Integer, nTheta_Integer: 24,
-  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000] := Module[{fld, tot, rep},
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000] := Module[{fld, bad, tot, rep},
   If[!(AllTrue[N[Flatten[attractors]], Abs[#] <= 1.*^6 &] &&
        AllTrue[Subsets[N[attractors], {2}], Total[(#[[1]] - #[[2]])^2] > 1.*^-8 &]),
     Return[Failure["AttractorList", <|"Code" -> -1|>], Module]];
-  fld = attractorFieldWL[wfn, attractors, target];
+  {fld, bad} = fitCaptureWL[wfn, attractorFieldWL[wfn, attractors, target]];
   {tot, rep} = basinCubatureWL[wfn, fld, {N[tolN], Min[N[tolN], 1.*^-5], 3.*^-3}, nTheta, nPhi, maxRays];
+  If[bad > 0, rep["converged"] = 0];
   basinResultWL[target, fld["origin"], fld["originZ"], tot, 0, rep]
 ];
 

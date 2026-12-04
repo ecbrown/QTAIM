@@ -9,6 +9,11 @@
  * atoms (RHF/6-31G) keep two electrons each. These are agreements between entry points of one integrator and the
  * closure of the populations, not independent reference values.
  *
+ * toy_nna_*.wfn are model densities (three s Gaussians, not molecules) just after a pitchfork: the central basin lies
+ * between two saddles 0.011 and 0.03 bohr from its maximum, closer than the capture radius that the spacing of the
+ * maxima alone suggests, which claimed 3.4 and 1.3 times the basin and reported it converged. Its population grows as
+ * 0.581 sqrt(delta) with the distance delta from the pitchfork, which the two values obey.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -186,6 +191,34 @@ static int test_separated(qtaim_ctx *threaded, const char *name, int natom, int3
     return 0;
 }
 
+static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_central)
+{
+    qtaim_wfn *w = load(name);
+    CHECK(w, "cannot load %s", name);
+    qtaim_atom_result b[3], one, whole;
+    qtaim_basin_report r1, r2;
+    qtaim_density_basins_report s;
+    int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, NULL, &s);
+    CHECK(rc == QTAIM_OK && s.n_basins == 3, "%s density basins rc=%d flags=%d n=%d", name, rc, s.status_flags,
+          s.n_basins);
+    /* the third nucleus sits on the central maximum */
+    printf("%s: central N=%.7f closure=%.1e\n", name, b[2].N, s.closure_residual);
+    /* the model orbitals are not normalized: the density integrates to 0.7^2 + 0.7^2 + 0.758699441^2 */
+    CHECK(fabs(b[2].N - n_central) < 5e-5 && fabs(s.sum_N - 1.5556248) < 1e-4, "%s central basin N=%.7f sum=%.7f", name,
+          b[2].N, s.sum_N);
+    /* the same maxima handed to the single-basin entry, which has no list of saddles, and the nuclear partition */
+    double att[9];
+    for (int a = 0; a < 3; ++a) memcpy(&att[3 * a], b[a].center, sizeof(b[a].center));
+    CHECK(qtaim_integrate_attractor_basin(threaded, w, 3, att, 2, 24, 48, 5e-5, 400000, &one, &r1) == QTAIM_OK &&
+              r1.converged && fabs(one.N - n_central) < 5e-5,
+          "%s attractor basin N=%.7f converged=%d", name, one.N, r1.converged);
+    CHECK(qtaim_integrate_atom_adaptive(threaded, w, 2, 24, 48, 5e-5, 3e-3, 400000, 0, &whole, &r2) == QTAIM_OK &&
+              r2.converged && fabs(whole.N - n_central) < 5e-5,
+          "%s atom basin N=%.7f converged=%d", name, whole.N, r2.converged);
+    qtaim_wfn_destroy(w);
+    return 0;
+}
+
 int main(void)
 {
     qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
@@ -193,6 +226,8 @@ int main(void)
     CHECK(serial && threaded, "context");
     int rc = test_li2(serial, threaded);
     if (rc == 0) rc = test_h2o(threaded);
+    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062);
+    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977);
     if (rc == 0) rc = test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5);
     if (rc == 0) rc = test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6);
     if (rc == 0) rc = test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6);

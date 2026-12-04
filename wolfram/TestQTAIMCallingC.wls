@@ -166,6 +166,23 @@ rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3,
     qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
 assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
 
+(* A model density just after a pitchfork (three s Gaussians): the saddles lie inside the capture radius of the central
+   maximum, so rays from it are right only where both stacks reduce that ball *)
+nnaA = 0.81; nnaB = 0.2025;
+specNNA = <|"atomicZ" -> {1.0, 1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, -2.0}, {0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {nnaA}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {nnaA}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 3, "l" -> 0, "exponents" -> {nnaB}, "coeffs" -> {1.0}|>}, "cart" -> 1, "coeffsAreNorm" -> 0,
+  "noOcc" -> {1.0, 1.0, 1.0},
+  "noC" -> {{0.425963019, 0.0, 0.0}, {0.0, 0.425963019, 0.0}, {0.0, 0.0, 0.163229491}}|>;
+wfnNNA = qtaimCreateGTOWfn[specNNA];
+nnaRays = Table[{qtaimRayBasinIntegrals[wfnNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]],
+    qtaimCRayBasinIntegrals[specNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]]}, {d, {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {1.0, 0.0, 0.0}}}];
+(* Along the axis the ray ends at the saddle, 0.011 bohr out (1.35*^-8; with the unfitted radius it ran to 0.04). Oblique
+   rays leave between two close surfaces, where the crossing is placed only to the bisection width of 2*^-6 bohr. *)
+assertTrue[Max[Abs[nnaRays[[All, 1]] - nnaRays[[All, 2]]]] < 2.*^-9 && nnaRays[[1, 2]] < 2.*^-8,
+  "WL15 <-> C17 rays of the basin between two close saddles: " <> ToString[InputForm[nnaRays]]];
+
 (* The same pair 34 bohr apart, where probing must go past the far nucleus and a ray ends at its last probed radius *)
 specFar = <|specH2p, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 34.0}}, "noC" -> {{1.0, 1.0} / Sqrt[2.0]}|>;
 wfnFar = qtaimCreateGTOWfn[specFar];

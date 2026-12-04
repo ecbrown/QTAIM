@@ -236,6 +236,77 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
     return qtaim_ascent_stopped(fd, cur, min_a, sqrt(min_d), scratch, unlisted_out);
 }
 
+/* ---- capture radii ---- */
+#define QTAIM_CAPTURE_MIN   1e-5
+#define QTAIM_CAPTURE_REACH 6.0 /* bohr: attractors towards which a ball is also sampled */
+
+static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,
+                                const double u[3], double *scratch)
+{
+    qtaim_basin_field f = *fd;
+    memcpy(tmp, cap, (size_t)fd->n_attr * sizeof(double));
+    tmp[a] = 0.125 * r;
+    f.attr_cap = tmp;
+    const double *c = &fd->attr_xyz[3 * a];
+    double x[3] = {c[0] + r * u[0], c[1] + r * u[1], c[2] + r * u[2]};
+    return qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, NULL) == a;
+}
+
+static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,
+                              double *scratch)
+{
+    for (int i = -1; i <= 1; ++i) {
+        for (int j = -1; j <= 1; ++j) {
+            for (int k = -1; k <= 1; ++k) {
+                if (!i && !j && !k) continue;
+                double n = sqrt((double)(i * i + j * j + k * k)), u[3] = {i / n, j / n, k / n};
+                if (!qtaim_capture_sample(fd, cap, tmp, a, r, u, scratch)) return 0;
+            }
+        }
+    }
+    for (int32_t b = 0; b < fd->n_attr; ++b) {
+        if (b == a) continue;
+        double u[3], d2 = 0.0;
+        for (int q = 0; q < 3; ++q) {
+            u[q] = fd->attr_xyz[3 * b + q] - fd->attr_xyz[3 * a + q];
+            d2 += u[q] * u[q];
+        }
+        if (!(d2 > 0.0) || d2 > QTAIM_CAPTURE_REACH * QTAIM_CAPTURE_REACH) continue;
+        for (int sign = 0; sign < 2; ++sign) {
+            double s = (sign ? -1.0 : 1.0) / sqrt(d2), v[3] = {s * u[0], s * u[1], s * u[2]};
+            if (!qtaim_capture_sample(fd, cap, tmp, a, r, v, scratch)) return 0;
+        }
+    }
+    return 1;
+}
+
+QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, double *cap)
+{
+    if (fd->n_attr <= 1) return 0;
+    double *scratch = (double *)malloc((size_t)fd->n_scratch * sizeof(double));
+    double *tmp = (double *)malloc((size_t)fd->n_attr * sizeof(double));
+    if (!scratch || !tmp) {
+        free(scratch);
+        free(tmp);
+        return QTAIM_ERR_NOMEM;
+    }
+    int32_t bad = 0;
+    for (int32_t a = 0; a < fd->n_attr; ++a) {
+        double r = cap[a];
+        int ok = qtaim_capture_ball(fd, cap, tmp, a, r, scratch), reduced = 0;
+        while (!ok && 0.25 * r >= QTAIM_CAPTURE_MIN) {
+            r *= 0.25;
+            reduced = 1;
+            ok = qtaim_capture_ball(fd, cap, tmp, a, r, scratch);
+        }
+        if (!ok) ++bad;
+        if (reduced) cap[a] = 0.25 * r;
+    }
+    free(scratch);
+    free(tmp);
+    return bad;
+}
+
 /* ---- all segments of one ray that lie in the basin ----
  * Ownership is probed outwards: 0.3 bohr steps to 8 bohr, then steps of 30 percent of r, shortened to 30 percent
  * of the distance to any centre more than 6 bohr from the origin (at least 0.3 bohr). With IQA probing goes on to

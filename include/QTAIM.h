@@ -272,7 +272,8 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  * orbital that touches a primitive above 6. Before 1.7.0 such input could overflow the stack. The writers do write a
  * handle with unused primitives of total 7 or 8, and the loader refuses the file.
  * Numbers: every Gaussian exponent must be finite and within [1e-30, 1e30], and every charge, coordinate, occupation,
- * coefficient and 1-RDM element finite; otherwise the result is NULL with QTAIM_ERR_ARG. At most 46340 primitives
+ * coefficient and 1-RDM element finite, and no coordinate beyond 1e6 bohr; otherwise the result is NULL with
+ * QTAIM_ERR_ARG (a file with such a coordinate: QTAIM_ERR_PARSE). At most 46340 primitives
  * and orbitals (QTAIM_ERR_RANGE). qtaim_wfn_create_gto applies the same rules to its numbers, takes at most 46340
  * orbitals and AO functions, and returns NULL otherwise.
  * qtaim_wfn_set_edf_primitives and qtaim_wfn_set_cumulant_modes return QTAIM_ERR_ARG for such values and leave the
@@ -875,7 +876,16 @@ typedef struct qtaim_basin_report {
                                    * not a listed attractor, more than 16 segments, or probes exhausted) */
 } qtaim_basin_report;
 
-/* One basin: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
+/* An ascent that comes within a capture radius of a maximum, 0.12 of the distance to the nearest other one within
+ * 0.008 to 0.04 bohr, is taken to be in its basin. Each such ball is checked by ascents from sample points on its
+ * sphere and reduced where one of them belongs elsewhere (a saddle inside the ball, as just after a pitchfork);
+ * report.converged is 0 when a ball cannot be verified. qtaim_integrate_density_basins also keeps each radius below a
+ * tenth of the distance to the nearest listed saddle or minimum. The check is sampled: a ball can still hold a sliver
+ * of another basin that no sample sees, and qtaim_integrate_attractor_basin, which knows no saddles, relies on it
+ * alone. Maxima that are not in the list, and nuclei closer than 0.3 bohr, are not helped by it. Before 1.7.0, and in
+ * its candidates, such a basin could be several times too large and reported converged.
+ *
+ * One basin: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
  * to 1e4 bohr and a ray still inside there runs to infinity; without it a ray still inside ends once it has left
  * every nucleus by 4 bohr and the density is negligible. The directions are
  * (theta, phi) about a pole towards a neighbouring atom. Each meridian is split at the polar angles where the set of

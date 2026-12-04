@@ -849,7 +849,7 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
 
     /* Read n_mo MO blocks, each complete, then END DATA */
     int complete = n_c_read == n_prims && n_t_read == n_prims && n_e_read == n_prims && cur != NULL;
-    for (int32_t a = 0; a < 3 * n_atoms; ++a) complete = complete && isfinite(xyz[a]);
+    complete = complete && qtaim_coords_ok(xyz, 3 * (size_t)n_atoms);
     for (int32_t ip = 0; ip < n_prims; ++ip) complete = complete && qtaim_alpha_ok(p_exp[ip]);
     for (int32_t im = 0; complete && im < n_mo; ++im) {
         while (*cur && isspace((unsigned char)*cur)) ++cur;
@@ -1008,6 +1008,7 @@ qtaim_wfn *qtaim_wfn_load_file(
         --p_ctr[ip];
         if (!qtaim_alpha_ok(p_exp[ip])) fail = QTAIM_ERR_PARSE;
     }
+    if (fail == QTAIM_OK && !qtaim_coords_ok(xyz, 3 * (size_t)n_atoms)) fail = QTAIM_ERR_PARSE;
     const char *cur = s_moc;
     for (int32_t im = 0; fail == QTAIM_OK && im < n_mo; ++im) {
         int32_t number = 0;
@@ -1335,7 +1336,7 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
     fprintf(fp, "<Number of Primitives>\n %d\n</Number of Primitives>\n", n_raw);
     fprintf(fp, "<Number of Occupied Molecular Orbitals>\n %d\n</Number of Occupied Molecular Orbitals>\n", wfn->n_no);
     fprintf(fp, "<Net Charge>\n %.15e\n</Net Charge>\n", z_tot - wfn->nelec);
-    if (fabs(wfn->nelec - floor(wfn->nelec + 0.5)) <= 1e-6) {
+    if (fabs(wfn->nelec) < 1e9 && fabs(wfn->nelec - floor(wfn->nelec + 0.5)) <= 1e-6) {
         fprintf(fp, "<Number of Electrons>\n %d\n</Number of Electrons>\n", (int)(wfn->nelec + 0.5));
     } else {
         fprintf(fp, "<Number of Electrons>\n %.12f\n</Number of Electrons>\n", wfn->nelec);
@@ -1343,7 +1344,8 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
     if (wfn->no_spin) {
         int n_alpha = 0, n_beta = 0;
         for (int32_t im = 0; im < wfn->n_no; ++im) {
-            int n = (int)(wfn->no_occ[im] + 0.5);
+            double occ = wfn->no_occ[im];
+            int n = (occ > -0.5 && occ < 2.5) ? (int)(occ + 0.5) : 0; /* any other value is no spin count */
             if (n == 2) { ++n_alpha; ++n_beta; }
             else if (n == 1 && wfn->no_spin[im] == QTAIM_SPIN_BETA) ++n_beta;
             else if (n == 1) ++n_alpha;
@@ -1462,7 +1464,7 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
         if (status_out) *status_out = QTAIM_ERR_RANGE;
         return NULL;
     }
-    if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_all_finite(atom_xyz, 3 * (size_t)n_atoms) ||
+    if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_coords_ok(atom_xyz, 3 * (size_t)n_atoms) ||
         !qtaim_alphas_ok(prim_exponents, (size_t)n_prims) || !qtaim_all_finite(mo_occ, (size_t)n_mo) ||
         !qtaim_all_finite(mo_prim_coeffs, (size_t)n_mo * (size_t)n_prims) ||
         (rdm1_mo_optional && !qtaim_all_finite(rdm1_mo_optional, (size_t)n_mo * (size_t)n_mo))) {
