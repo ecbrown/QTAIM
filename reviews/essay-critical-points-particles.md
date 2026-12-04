@@ -6,6 +6,8 @@
 - **Verdict:** **passed**, for sha256 `ee01ac9807f240def458b4a3b8191bb8f19337cda2178121e01ef586fae07a69`. The changes
   required at the first round (E1 to E8 below) have been applied and checked. Two wording points remain as
   recommendations; neither blocks.
+- **Current copy:** **passed**, sha256 `26ff0144a45bba7eb959d8078944a69e3f3c18e87740c6855308093289bd84f0` (see "Check of
+  the regeneration" at the end).
 - **First round:** changes required, for sha256 `179f961e124285e4fdbb295a76aaa22a2183f2828fb7e127bf4e513c047bf47d`. The
   section "What Is the Area of a Spacetime Interatomic Surface?" was added while that round was under way and is covered
   by it. Earlier copies: `build/handoff/essay-cps/before-ias/` and `build/handoff/essay-cps/reviewed/`.
@@ -219,3 +221,19 @@ conclusion that no spacelike patch was found in the exact samples stands.
 - https://maths.dur.ac.uk/users/P.E.Dorey/SOLITONS_2025_26/notes/Chapter4.pdf
 - https://arxiv.org/pdf/1007.1567
 - https://arxiv.org/pdf/hep-ph/0008098
+
+## Check of the regeneration of 14:35:38 (after commit `f5136bd`)
+
+- **Compared:** the page at HEAD `f5136bd` (sha256 `ee01ac98...`, the copy passed above) with the working copy
+  (sha256 `26ff0144a45bba7eb959d8078944a69e3f3c18e87740c6855308093289bd84f0`), whole file, embedded SVG included.
+- **Difference:** one paragraph, the basis-limit text under the spatial-boost table (section 7). Nine values are
+  printed with one more significant figure. No words, other numbers, mathematics or figures changed.
+
+| value | new text | reviewer's data |
+|---|---|---|
+| sum per β, lower / upper maximum, aug-cc-pVTZ | 8.05e-4 / −1.33e-4 | 8.05e-4 / −1.33e-4 |
+| same, aug-cc-pVQZ | 5.38e-4 / −9.01e-5 | 5.38e-4 / −9.01e-5 |
+| same, aug-cc-pV5Z | 2.78e-4 / −4.71e-5 | 2.78e-4 / −4.71e-5 |
+| exact saddle: tilt, mixing, sum | −7.77e-4, −3.42e-5, −8.11e-4 | −7.766e-4, −3.424e-5, −8.108e-4 |
+
+- **Verdict:** **passed** for `26ff0144...`. The two recommendations above still stand and do not block.
