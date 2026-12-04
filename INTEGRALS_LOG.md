@@ -208,10 +208,17 @@ Not tested: Windows loading path; MSVC build of the plugin; provider speed was n
 - Principle 1 (symmetry projection of shell quartets) is not implemented in the integrals engine.
 - The "no external library" rule now has the opt-in provider plugin as an exception; `CONVENTIONS.md` not edited.
 - The reference generator under `tools/` is Python (reference data only).
-- Merge with `fix2` (committed state 7db1f3b) is textually clean per `git merge-tree`; the merged tree was not built,
-  and `fix2` had further uncommitted edits at the time.
+- Merge with `fix2` (committed state 7db1f3b) is textually clean per `git merge-tree`; the merged tree builds and passes
+  its 5 C tests (Wolfram off; the merged Wolfram tests were not run),
+  and `fix2` had further uncommitted edits at the time, which are not covered.
 
 ## Next steps (out of scope here)
 
 Derivative integrals; small-component and Breit integrals; Rys or Head-Gordon-Pople kernels; a fitting-basis source
 and DF inside the SCF; screening in the three-centre build; symmetry projection.
+
+## Final test runs
+
+- Before any change (master 1a5c065, Wolfram on): 8/8 ctests passed, 3776 s.
+- Final tree (909efc8, Wolfram on, libcint provider on with the fetched pin): 12/12 passed, 3597 s.
+- Trial merge of ints and fix2 7db1f3b (Wolfram off): 5/5 passed, 1639 s.
