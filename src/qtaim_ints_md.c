@@ -846,7 +846,7 @@ static void qints_tally_sum(const qints_tally *t, int32_t n, qtaim_ints_stats *o
         out->n_quartets += t[i].st.n_quartets;
         out->n_screened += t[i].st.n_screened;
         out->n_prim_screened += t[i].st.n_prim_screened;
-        out->screened_bound += t[i].st.screened_bound;
+        out->screened_bound = fmax(out->screened_bound, t[i].st.screened_bound);
     }
 }
 
@@ -922,12 +922,6 @@ static void qints_dense_worker(qtaim_int begin, qtaim_int end, int32_t tid, void
     }
 }
 
-static void qints_tally_max_bound(const qints_tally *t, int32_t n, qtaim_ints_stats *out)
-{
-    out->screened_bound = 0.0;
-    for (int32_t i = 0; i < n; ++i) out->screened_bound = fmax(out->screened_bound, t[i].st.screened_bound);
-}
-
 int32_t qtaim_ints_eri_dense(
     qtaim_ctx *ctx, const qtaim_ints *in, double tau, double *eri_out, qtaim_ints_stats *stats_out)
 {
@@ -943,7 +937,6 @@ int32_t qtaim_ints_eri_dense(
     }
     if (stats_out) {
         qints_tally_sum(tally, nbin, stats_out);
-        qints_tally_max_bound(tally, nbin, stats_out);
     }
     free(tally);
     return rc;
@@ -956,5 +949,190 @@ int32_t qtaim_md_int2e_full(qtaim_ctx *ctx, const qtaim_wfn *wfn, double *eri_ou
     if (!in) return QTAIM_ERR_ARG;
     int32_t rc = qtaim_ints_eri_dense(ctx, in, 0.0, eri_out, NULL);
     qtaim_ints_destroy(in);
+    return rc;
+}
+
+/* -------------------------------------------------------------------------
+ * Direct Coulomb and exchange builds
+ * ------------------------------------------------------------------------- */
+
+/* Quartets are dealt into this fixed number of batches, whatever the thread count. Each batch sums into its own
+ * J and K; the batches of one wave (one per thread) run concurrently and are then added in batch order, so the
+ * result does not depend on the number of threads. Memory: threads x (2 n_dm nao^2 + one quartet workspace). */
+#define QINTS_NBATCH 61
+
+typedef struct qints_jk_slot {
+    qints_work  w;
+    double     *J, *K;
+    qints_tally t;
+} qints_jk_slot;
+
+typedef struct qints_jk_job {
+    const qtaim_ints *in;
+    int32_t           n_dm, want_j, want_k, batch0;
+    const double     *D;       /* [n_dm * nao * nao] */
+    const double     *Ds;      /* [nsh * nsh] largest |D| of a shell block, both triangles, all densities */
+    double            tau;
+    qints_jk_slot    *slot;
+} qints_jk_job;
+
+static void qints_digest(const qints_jk_job *jb, const qints_pair *bra, const qints_pair *ket, qints_jk_slot *sl)
+{
+    const qtaim_ints *in = jb->in;
+    const qints_shell *sa = &in->sh[bra->A], *sb = &in->sh[bra->B];
+    const qints_shell *sc = &in->sh[ket->A], *sd = &in->sh[ket->B];
+    size_t n = (size_t)in->nao;
+    for (int ij = 0; ij < bra->nab; ++ij) {
+        int i = ij / sb->nfunc, j = ij % sb->nfunc;
+        if (bra->A == bra->B && i < j) continue;
+        for (int kl = 0; kl < ket->nab; ++kl) {
+            int k = kl / sd->nfunc, l = kl % sd->nfunc;
+            if (ket->A == ket->B && k < l) continue;
+            if (bra == ket && ij < kl) continue;
+            size_t m = (size_t)sa->ao[i], q = (size_t)sb->ao[j], r = (size_t)sc->ao[k], s = (size_t)sd->ao[l];
+            double v = sl->w.out[(size_t)ij * ket->nab + kl];
+            if (m == q) v *= 0.5;
+            if (r == s) v *= 0.5;
+            if (bra == ket && ij == kl) v *= 0.5;
+            for (int32_t d = 0; d < jb->n_dm; ++d) {
+                const double *D = jb->D + (size_t)d * n * n;
+                if (jb->want_j) {
+                    double *J = sl->J + (size_t)d * n * n;
+                    double jab = v * (D[r * n + s] + D[s * n + r]), jcd = v * (D[m * n + q] + D[q * n + m]);
+                    J[m * n + q] += jab;
+                    J[q * n + m] += jab;
+                    J[r * n + s] += jcd;
+                    J[s * n + r] += jcd;
+                }
+                if (jb->want_k) {
+                    double *K = sl->K + (size_t)d * n * n;
+                    K[m * n + r] += v * D[q * n + s];
+                    K[q * n + r] += v * D[m * n + s];
+                    K[m * n + s] += v * D[q * n + r];
+                    K[q * n + s] += v * D[m * n + r];
+                    K[r * n + m] += v * D[s * n + q];
+                    K[s * n + m] += v * D[r * n + q];
+                    K[r * n + q] += v * D[s * n + m];
+                    K[s * n + q] += v * D[r * n + m];
+                }
+            }
+        }
+    }
+}
+
+static void qints_jk_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    (void)tid;
+    qints_jk_job *jb = (qints_jk_job *)arg;
+    const qtaim_ints *in = jb->in;
+    size_t ns = (size_t)in->nsh;
+    for (qtaim_int is = begin; is < end; ++is) {
+        qints_jk_slot *sl = &jb->slot[is];
+        int64_t batch = jb->batch0 + is, count = 0;
+        for (int32_t pb = 0; pb < in->npair; ++pb) {
+            for (int32_t pk = 0; pk <= pb; ++pk, ++count) {
+                if (count % QINTS_NBATCH != batch) continue;
+                const qints_pair *bra = &in->pair[pb], *ket = &in->pair[pk];
+                ++sl->t.st.n_quartets;
+                double tau = 0.0;
+                if (jb->tau > 0.0) {
+                    size_t A = (size_t)bra->A, B = (size_t)bra->B, C = (size_t)ket->A, E = (size_t)ket->B;
+                    double dm = 0.0;
+                    if (jb->want_j) dm = fmax(jb->Ds[A * ns + B], jb->Ds[C * ns + E]);
+                    if (jb->want_k) {
+                        dm = fmax(dm, fmax(fmax(jb->Ds[A * ns + C], jb->Ds[A * ns + E]),
+                                           fmax(jb->Ds[B * ns + C], jb->Ds[B * ns + E])));
+                    }
+                    double bound = bra->Q * ket->Q * dm;
+                    if (bound < jb->tau) {
+                        ++sl->t.st.n_screened;
+                        sl->t.st.screened_bound = fmax(sl->t.st.screened_bound, bound);
+                        continue;
+                    }
+                    tau = jb->tau / dm;
+                }
+                qints_quartet(in, bra, ket, tau, &sl->w, sl->w.out);
+                qints_digest(jb, bra, ket, sl);
+            }
+        }
+    }
+}
+
+int32_t qtaim_ints_jk(
+    qtaim_ctx *ctx,
+    const qtaim_ints *in,
+    int32_t n_dm,
+    const double *D,
+    double tau,
+    double *J_out,
+    double *K_out,
+    qtaim_ints_stats *stats_out)
+{
+    if (!in || n_dm < 1 || !D || !(tau >= 0.0) || (!J_out && !K_out)) return QTAIM_ERR_ARG;
+    size_t n = (size_t)in->nao, ns = (size_t)in->nsh, len = (size_t)n_dm * n * n;
+    for (size_t i = 0; i < len; ++i) {
+        if (!isfinite(D[i])) return QTAIM_ERR_ARG;
+    }
+    int32_t nslot = (ctx && ctx->n_threads > 1) ? ctx->n_threads : 1;
+    if (nslot > QINTS_NBATCH) nslot = QINTS_NBATCH;
+    double *Ds = (double *)calloc(ns * ns, sizeof(double));
+    qints_jk_slot *slot = (qints_jk_slot *)calloc((size_t)nslot, sizeof(qints_jk_slot));
+    qints_tally *tally = (qints_tally *)calloc(QINTS_NBATCH, sizeof(qints_tally));
+    int32_t rc = (Ds && slot && tally) ? QTAIM_OK : QTAIM_ERR_NOMEM;
+    for (int32_t s = 0; s < nslot && rc == QTAIM_OK; ++s) {
+        if (!qints_work_alloc(in, qints_nab_max(in), &slot[s].w)) rc = QTAIM_ERR_NOMEM;
+        if (J_out && !(slot[s].J = (double *)malloc(len * sizeof(double)))) rc = QTAIM_ERR_NOMEM;
+        if (K_out && !(slot[s].K = (double *)malloc(len * sizeof(double)))) rc = QTAIM_ERR_NOMEM;
+    }
+    if (rc == QTAIM_OK) {
+        for (size_t A = 0; A < ns; ++A) {
+            for (size_t B = 0; B < ns; ++B) {
+                const qints_shell *sa = &in->sh[A], *sb = &in->sh[B];
+                double m = 0.0;
+                for (int32_t d = 0; d < n_dm; ++d) {
+                    const double *Dd = D + (size_t)d * n * n;
+                    for (int i = 0; i < sa->nfunc; ++i) {
+                        for (int j = 0; j < sb->nfunc; ++j) {
+                            size_t mu = (size_t)sa->ao[i], nu = (size_t)sb->ao[j];
+                            m = fmax(m, fmax(fabs(Dd[mu * n + nu]), fabs(Dd[nu * n + mu])));
+                        }
+                    }
+                }
+                Ds[A * ns + B] = m;
+            }
+        }
+        if (J_out) memset(J_out, 0, len * sizeof(double));
+        if (K_out) memset(K_out, 0, len * sizeof(double));
+        for (int32_t b0 = 0; b0 < QINTS_NBATCH; b0 += nslot) {
+            int32_t nw = (QINTS_NBATCH - b0 < nslot) ? QINTS_NBATCH - b0 : nslot;
+            for (int32_t s = 0; s < nw; ++s) {
+                if (J_out) memset(slot[s].J, 0, len * sizeof(double));
+                if (K_out) memset(slot[s].K, 0, len * sizeof(double));
+                memset(&slot[s].t, 0, sizeof(slot[s].t));
+                slot[s].w.n_prim_skipped = 0;
+            }
+            qints_jk_job jb = {in, n_dm, J_out != NULL, K_out != NULL, b0, D, Ds, tau, slot};
+            qtaim_parallel_for(ctx, (qtaim_int)nw, qints_jk_worker, &jb);
+            for (int32_t s = 0; s < nw; ++s) {
+                if (J_out) {
+                    for (size_t i = 0; i < len; ++i) J_out[i] += slot[s].J[i];
+                }
+                if (K_out) {
+                    for (size_t i = 0; i < len; ++i) K_out[i] += slot[s].K[i];
+                }
+                tally[b0 + s] = slot[s].t;
+                tally[b0 + s].st.n_prim_screened = slot[s].w.n_prim_skipped;
+            }
+        }
+        if (stats_out) {
+            qints_tally_sum(tally, QINTS_NBATCH, stats_out);
+        }
+    }
+    for (int32_t s = 0; slot && s < nslot; ++s) {
+        qints_work_free(&slot[s].w);
+        free(slot[s].J);
+        free(slot[s].K);
+    }
+    free(Ds); free(slot); free(tally);
     return rc;
 }

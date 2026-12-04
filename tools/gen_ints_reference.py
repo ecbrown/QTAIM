@@ -7,6 +7,7 @@ Cartesian shells share the ordering and libqtaim's unit-normalised component (a,
 sqrt((2l+1)!! / (4 pi (2a-1)!!(2b-1)!!(2c-1)!!)) for l >= 2 (and 1 for l = 0, 1).
 
 Usage: python tools/gen_ints_reference.py tests/data/ints_reference.txt
+       python tools/gen_ints_reference.py --scf tests/data/ints_scf_reference.txt
 """
 import math
 import random
@@ -148,7 +149,80 @@ def tight_shells():
     ]
 
 
+# ---- J/K and SCF references: written to a second file --------------------------------------------------------------
+
+SCF_SYSTEMS = [  # name, charge, multiplicity, [(Z, x, y, z)]
+    ("H2", 0, 1, [(1, 0, 0, -0.7), (1, 0, 0, 0.7)]),
+    ("HeH+", 1, 1, [(2, 0, 0, 0), (1, 0, 0, 1.46)]),
+    ("LiH", 0, 1, [(3, 0, 0, 0), (1, 0, 0, 3.0)]),
+    ("H2O", 0, 1, [(8, 0, 0, 0), (1, 1.43, 1.1, 0), (1, -1.43, 1.1, 0)]),
+    ("Li", 0, 2, [(3, 0, 0, 0)]),
+    ("OH", 0, 2, [(8, 0, 0, 0), (1, 0, 0, 1.83)]),
+    ("NH", 0, 3, [(7, 0, 0, 0), (1, 0, 0, 1.96)]),
+    ("O2", 0, 3, [(8, 0, 0, -1.14), (8, 0, 0, 1.14)]),
+]
+
+
+def caveman_basis(z):
+    """The shells of qtaim_wfn_from_caveman (src/qtaim_wfx.c)."""
+    z2 = float(z) ** 2
+    if z <= 2:
+        return [[0, [260.0 * z2, 0.0062], [39.0 * z2, 0.046], [8.8 * z2, 0.22]], [0, [2.10 * z2, 1.0]],
+                [0, [0.58 * z2, 1.0]], [0, [0.165 * z2, 1.0]], [1, [0.85 * z2, 1.0]]]
+    zv2 = (0.35 * (z - 2.0) + 0.65) ** 2
+    return [[0, [180.0 * z2, 0.0045], [27.0 * z2, 0.034], [5.8 * z2, 0.185], [1.4 * z2, 0.56]], [0, [0.45 * z2, 1.0]],
+            [0, [0.52 * zv2, 1.0]], [0, [0.14 * zv2, 1.0]], [1, [1.15 * zv2, 1.0]], [1, [0.26 * zv2, 1.0]],
+            [2, [0.55 * zv2, 1.0]]]
+
+
+def analytic_density(n, k):
+    """Deterministic non-symmetric test densities (the same formula is in tests/test_ints.c)."""
+    i, j = np.meshgrid(np.arange(n), np.arange(n), indexing="ij")
+    return np.cos(0.7 * i + 1.3 * j + k) / (1.0 + 0.05 * np.abs(i - j))
+
+
+def emit_scf(path):
+    from pyscf import scf
+    with open(path, "w") as fh:
+        fh.write("# libcint/PySCF %s reference; generator tools/gen_ints_reference.py\n" % pyscf.__version__)
+        for name, charge, mult, atoms in SCF_SYSTEMS:
+            labels = ["%s%d" % (gto.mole.elements.ELEMENTS[a[0]], i + 1) for i, a in enumerate(atoms)]
+            mol = gto.M(atom=[(labels[i], a[1:]) for i, a in enumerate(atoms)], unit="Bohr", charge=charge,
+                        spin=mult - 1, basis={labels[i]: caveman_basis(a[0]) for i, a in enumerate(atoms)}, verbose=0)
+            best = None
+            for guess in ("minao", "1e", "atom"):
+                mf = scf.RHF(mol) if mult == 1 else scf.ROHF(mol)
+                mf.conv_tol = 1e-12
+                mf.init_guess = guess
+                mf = mf.newton()
+                e = mf.kernel()
+                if mf.converged and (best is None or e < best):
+                    best = e
+            fh.write("scf %s %d %d %d %.15f\n" % (name, charge, mult, len(atoms), best))
+            for a in atoms:
+                fh.write("atom %d %.17g %.17g %.17g\n" % a)
+            print(name, best, flush=True)
+        bent = [("C", 6, (0.0, 0.0, 0.0)), ("N", 7, (1.9, 0.35, -0.4)), ("O", 8, (-0.7, 1.75, 1.1))]
+        shells = [(a, l, contract_normalise(l, p)) for a, l, p in ladder_shells()]
+        labels = ["%s%d" % (s, i + 1) for i, (s, _, _) in enumerate(bent)]
+        mol = gto.M(atom=[(labels[i], bent[i][2]) for i in range(3)], unit="Bohr",
+                    basis={labels[i]: [[l] + [list(x) for x in p] for a, l, p in shells if a == i] for i in range(3)},
+                    spin=1, verbose=0)
+        n = mol.nao_nr()
+        for k in range(2):
+            vj, vk = scf.hf.get_jk(mol, analytic_density(n, k), hermi=0)
+            for tag, m in (("J", vj), ("K", vk)):
+                fh.write("%s %d\n" % (tag, n * n))
+                v = m.ravel()
+                for i in range(0, v.size, 4):
+                    fh.write(" ".join("%.17g" % x for x in v[i:i + 4]) + "\n")
+        fh.write("end\n")
+
+
 def main():
+    if sys.argv[1] == "--scf":
+        emit_scf(sys.argv[2])
+        return
     out = sys.argv[1]
     bent = [("C", 6, (0.0, 0.0, 0.0)), ("N", 7, (1.9, 0.35, -0.4)), ("O", 8, (-0.7, 1.75, 1.1))]
     one = [("C", 6, (0.3, -0.2, 0.1))] * 1 + [("N", 7, (0.3, -0.2, 0.1001)), ("O", 8, (9.0, -7.0, 8.0))]

@@ -276,7 +276,8 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
  * Given ONLY atomic charges Z[n_atoms] and Cartesian coordinates atom_xyz[3*n_atoms] in bohr
  * (with net_charge = 0 and multiplicity = 0 selecting neutral lowest spin automatically),
  * builds a tight-nucleus Spherical-Harmonic GTO basis, evaluates analytical McMurchie-Davidson
- * 1e/2e integrals, solves RHF/ROHF SCF (exact 1e for N_e = 1), and returns qtaim_wfn*. */
+ * 1e/2e integrals, solves RHF/ROHF SCF with direct J/K (no nao^4 storage; exact 1e for N_e = 1), and returns
+ * qtaim_wfn*, or NULL if the SCF did not converge. */
 QTAIM_API qtaim_wfn *qtaim_wfn_from_caveman(
     qtaim_ctx *ctx,
     int32_t n_atoms,
@@ -401,6 +402,20 @@ QTAIM_API int32_t qtaim_ints_eri_dense(
     double tau,
     double *eri_out,
     qtaim_ints_stats *stats_out /* nullable */);
+
+/* Direct builds without nao^4 storage: J[d][mn] = sum_kl (mn|kl) D[d][kl], K[d][mn] = sum_kl (mk|nl) D[d][kl] for
+ * n_dm densities, row-major [n_dm * nao * nao], D not necessarily symmetric. Screening uses the density elements a
+ * quartet multiplies; tau bounds each skipped quartet, so the error of an element of J or K is a sum of such terms.
+ * Bit-identical for any thread count. Memory: threads x (2 n_dm nao^2 + one quartet) beyond the handle. */
+QTAIM_API int32_t qtaim_ints_jk(
+    qtaim_ctx *ctx,
+    const qtaim_ints *ints,
+    int32_t n_dm,
+    const double *D,
+    double tau,
+    double *J_out,                  /* nullable */
+    double *K_out,                  /* nullable */
+    qtaim_ints_stats *stats_out);   /* nullable */
 
 /* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
 QTAIM_API int32_t qtaim_ints_eri_shells(

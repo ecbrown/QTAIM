@@ -200,10 +200,138 @@ static void test_dense_screening_threads(void)
     qtaim_wfn_destroy(w);
 }
 
+static void test_jk_dense(void)
+{
+    for (int cart = 0; cart < 2; ++cart) {
+        qtaim_wfn *w = test_molecule(cart, 3);
+        qtaim_ints *in = qtaim_ints_create(w);
+        size_t n = (size_t)qtaim_wfn_nao(w), nn = n * n, n4 = nn * nn;
+        double *E = (double *)malloc(n4 * sizeof(double));
+        double *D = (double *)malloc(2 * nn * sizeof(double));
+        double *M = (double *)calloc(8 * 2 * nn, sizeof(double));
+        double *J0 = M, *K0 = M + 2 * nn, *J = M + 4 * nn, *K = M + 6 * nn, *J6 = M + 8 * nn, *K6 = M + 10 * nn;
+        double *Jr = M + 12 * nn, *Kr = M + 14 * nn;
+        for (size_t d = 0; d < 2; ++d)
+            for (size_t i = 0; i < n; ++i)
+                for (size_t j = 0; j < n; ++j) {
+                    double r = fabs((double)i - (double)j);
+                    /* non-symmetric, decaying so that density screening acts */
+                    D[d * nn + i * n + j] = cos(0.7 * (double)i + 1.3 * (double)j + (double)d) * exp(-0.4 * r) *
+                                            ((d && i > n / 2) ? 1e-8 : 1.0);
+                }
+        qtaim_ints_eri_dense(NULL, in, 0.0, E, NULL);
+        for (size_t d = 0; d < 2; ++d)
+            for (size_t m = 0; m < n; ++m)
+                for (size_t q = 0; q < n; ++q)
+                    for (size_t k = 0; k < n; ++k)
+                        for (size_t l = 0; l < n; ++l) {
+                            Jr[d * nn + m * n + q] += E[((m * n + q) * n + k) * n + l] * D[d * nn + k * n + l];
+                            Kr[d * nn + m * n + q] += E[((m * n + k) * n + q) * n + l] * D[d * nn + k * n + l];
+                        }
+        printf("direct J/K: %s nao %d, two non-symmetric densities\n", cart ? "Cartesian" : "spherical", (int)n);
+        qtaim_ints_stats st;
+        if (qtaim_ints_jk(NULL, in, 2, D, 0.0, J0, K0, &st) != QTAIM_OK || st.n_screened) check("jk", 1.0, 0.0);
+        check("J(tau=0) - dense contraction", max_abs_diff(J0, Jr, 2 * nn), 1e-11);
+        check("K(tau=0) - dense contraction", max_abs_diff(K0, Kr, 2 * nn), 1e-11);
+        const double taus[2] = {1e-13, 1e-9};
+        for (int t = 0; t < 2; ++t) {
+            qtaim_ints_jk(NULL, in, 2, D, taus[t], J, K, &st);
+            char label[96];
+            snprintf(label, sizeof(label), "J tau %.0e (%lld/%lld skipped)", taus[t], (long long)st.n_screened,
+                     (long long)st.n_quartets);
+            check(label, max_abs_diff(J, J0, 2 * nn), 100.0 * taus[t] + 1e-13);
+            check("K at the same tau", max_abs_diff(K, K0, 2 * nn), 100.0 * taus[t] + 1e-13);
+        }
+        qtaim_ints_jk(NULL, in, 2, D, QTAIM_INTS_TAU_DEFAULT, J, K, NULL);
+        const int backend[2] = {QTAIM_EXEC_OPENMP, QTAIM_EXEC_OSTHREAD};
+        for (int b = 0; b < 2; ++b) {
+            for (int nt = 4; nt <= 6; nt += 2) {
+                qtaim_ctx *ctx = qtaim_ctx_create(backend[b], nt);
+                qtaim_ints_jk(ctx, in, 2, D, QTAIM_INTS_TAU_DEFAULT, J6, K6, NULL);
+                char label[96];
+                snprintf(label, sizeof(label), "%d %s threads, bitwise", nt, b ? "OS" : "OpenMP");
+                check(label, (memcmp(J, J6, 2 * nn * sizeof(double)) || memcmp(K, K6, 2 * nn * sizeof(double))) ? 1 : 0,
+                      0.0);
+                qtaim_ctx_destroy(ctx);
+            }
+        }
+        /* one-sided requests give the same numbers at tau = 0 */
+        qtaim_ints_jk(NULL, in, 2, D, 0.0, J, NULL, NULL);
+        qtaim_ints_jk(NULL, in, 2, D, 0.0, NULL, K, NULL);
+        check("J alone, K alone", fmax(max_abs_diff(J, J0, 2 * nn), max_abs_diff(K, K0, 2 * nn)), 0.0);
+        free(E); free(D); free(M);
+        qtaim_ints_destroy(in);
+        qtaim_wfn_destroy(w);
+    }
+}
+
+static void test_scf_reference(const char *ladder_path, const char *path)
+{
+    FILE *fh = fopen(path, "r");
+    if (!fh) { fprintf(stderr, "FAIL: cannot open %s\n", path); exit(2); }
+    char word[64], name[64];
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
+    int n_scf = 0;
+    printf("geometry-only RHF/ROHF against PySCF in the same basis\n");
+    long mark;
+    while ((mark = ftell(fh)) >= 0 && ref_word(fh, word) && strcmp(word, "scf") == 0) {
+        ref_word(fh, name);
+        int charge = (int)ref_num(fh), mult = (int)ref_num(fh), na = (int)ref_num(fh);
+        double e_ref = ref_num(fh), Z[4], X[12], e = 0.0;
+        for (int a = 0; a < na; ++a) {
+            char tag[64];
+            ref_word(fh, tag);
+            Z[a] = ref_num(fh);
+            for (int k = 0; k < 3; ++k) X[3 * a + k] = ref_num(fh);
+        }
+        qtaim_wfn *w = qtaim_wfn_from_caveman(ctx, na, Z, X, charge, mult, &e);
+        char label[96];
+        snprintf(label, sizeof(label), "%s (2S+1 = %d) E = %.10f", name, mult, e);
+        check(label, w ? fabs(e - e_ref) : 1.0, 1e-9);
+        qtaim_wfn_destroy(w);
+        ++n_scf;
+    }
+    if (n_scf != 8 || fseek(fh, mark, SEEK_SET) != 0) { fprintf(stderr, "FAIL: expected 8 SCF references\n"); exit(2); }
+    /* J and K of the first (s..i) reference basis with two analytic non-symmetric densities */
+    FILE *lf = fopen(ladder_path, "r");
+    static ref_case c;
+    if (!lf || !ref_read_case(lf, &c)) { fprintf(stderr, "FAIL: ladder case\n"); exit(2); }
+    fclose(lf);
+    qtaim_wfn *w = ref_wfn(&c);
+    qtaim_ints *in = qtaim_ints_create(w);
+    int n = c.nao;
+    size_t nn = (size_t)n * n;
+    double *D = (double *)malloc(6 * nn * sizeof(double)), *J = D + 2 * nn, *K = D + 4 * nn;
+    for (int k = 0; k < 2; ++k)
+        for (int i = 0; i < n; ++i)
+            for (int j = 0; j < n; ++j)
+                D[k * nn + i * n + j] = cos(0.7 * i + 1.3 * j + k) / (1.0 + 0.05 * abs(i - j));
+    if (qtaim_ints_jk(ctx, in, 2, D, 0.0, J, K, NULL) != QTAIM_OK) { fprintf(stderr, "FAIL: jk\n"); exit(2); }
+    double ej = 0.0, ek = 0.0;
+    for (int k = 0; k < 2; ++k) {
+        double *rj = ref_block(fh, "J", (int)nn), *rk = ref_block(fh, "K", (int)nn);
+        for (size_t i = 0; i < nn; ++i) {
+            ej = fmax(ej, ref_err(J[k * nn + i], rj[i]));
+            ek = fmax(ek, ref_err(K[k * nn + i], rk[i]));
+        }
+        free(rj); free(rk);
+    }
+    check("J of the s..i basis vs libcint", ej, GATE);
+    check("K of the s..i basis vs libcint", ek, GATE);
+    free(D); free(c.S); free(c.T); free(c.V);
+    qtaim_ints_destroy(in);
+    qtaim_wfn_destroy(w);
+    qtaim_ctx_destroy(ctx);
+    fclose(fh);
+}
+
 int main(void)
 {
     test_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt");
     test_dense_screening_threads();
+    test_jk_dense();
+    test_scf_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt",
+                       QTAIM_SOURCE_DIR "/tests/data/ints_scf_reference.txt");
     printf(n_fail ? "test_ints: %d FAILURES\n" : "test_ints: all gates passed\n", n_fail);
     return n_fail ? 1 : 0;
 }

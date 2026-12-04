@@ -73,3 +73,32 @@ Speed against the pre-change code (both -O3, wall seconds, loaded machine):
 | 40 AO Cartesian, s..f | 0.442 / 0.246 | 0.043 / 0.016 | 0.026 / 0.008 | 1.1e-15 |
 
 (tau > 0 timings exclude handle creation; tau = 0 timings include it.)
+
+## Stage 3: direct J and K, SCF without nao^4 storage — PASSED
+
+`qtaim_ints_jk(ctx, ints, n_dm, D, tau, J, K, stats)`; D need not be symmetric. 61 fixed batches, added in batch order.
+
+- J, K at tau = 0 against the dense contraction: 8.9e-15 / 8.0e-15; against libcint on the s..i basis (59 AO, two
+  analytic non-symmetric densities): J 1.5e-13, K 1.8e-13 (relative-or-absolute).
+- tau = 1e-13 error 7e-14 .. 9e-14 (32-36 AO), 4.5e-13 / 5.0e-13 (87 AO); tau = 1e-9: 2.2e-10 / 7.8e-10.
+- Bitwise equal for serial, 4 and 6 threads, OpenMP and OS-thread backends.
+- Water clusters in the caveman basis, one J/K, tau = 1e-13: 87 AO 0.06 s (6 threads), 0.27 s serial, 0.11 s at tau=0;
+  174 AO 0.62 s (6 threads), 11.0e6 of 13.8e6 shell quartets screened; peak RSS 11 MB where nao^4 doubles are 7.3 GB.
+
+`qtaim_wfn_from_caveman` now uses these builds, DIIS, and returns NULL if not converged (before: 85 damped iterations
+and whatever energy came out). Bug found and fixed:
+
+3. **Open-shell energies of `qtaim_wfn_from_caveman` were wrong.** The Fock matrix J[D] - K[D]/2 - K[D_open]/2 with
+   E = sum D (H + F)/2 carries an extra -Tr(D_closed K[D_open])/4 relative to ROHF. Same basis, PySCF ROHF:
+
+| system | old E (hartree) | ROHF | old error |
+|---|---|---|---|
+| Li (doublet) | -7.0130906015 | -7.1907996116 | +0.178 |
+| OH (doublet) | -71.7061143102 | -71.7239771059 | +0.018 |
+| NH (triplet) | -52.5993430583 | -52.4089956209 | -0.190 (below the variational ROHF energy) |
+| O2 (triplet) | -135.9695215590 | -138.9278787665 | +2.958 |
+
+   Closed shells were right (H2, HeH+, LiH, H2O to 1.4e-12). New code: all eight agree with PySCF to <= 1.8e-12.
+   Note: in this crude basis H2O has a second aufbau solution at -72.6119 that direct DIIS finds; the constructor
+   therefore starts DIIS both from damped iterations and directly and keeps the lower energy.
+   Note (not changed): the caveman basis itself is poor for O (H2O RHF -72.91 hartree).
