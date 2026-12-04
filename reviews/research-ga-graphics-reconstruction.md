@@ -1,10 +1,87 @@
-# Independent Review: `research-ga-graphics-reconstruction` ("Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction")
+# Independent Review: `research-ga-graphics-reconstruction` ("Geometric-algebra graphics, relativistic QTAIM questions, a proposed open-atom Mori–Zwanzig model, and inverse QTAIM reconstruction")
 
 - **Page:** `site/articles/research-ga-graphics-reconstruction.html` (`slug: research-ga-graphics-reconstruction`, section: `research`)
 - **Independent Reviewer:** `b7b2004c-3d8d-4fb9-bb48-9a33337ab7c3` (`Research Papers Independent Reviewer`)
-- **Verdict:** **passed** (all reviewer findings remediated and verified)
+- **Verdict:** **passed** (2026-12-04 diff check by an AI reviewer agent, at the end of this file; the working `site.json` title and card may stand with status `passed`). The reopening notes and the "changes required" re-review below are history.
+
+> **Review reopened 2026-12-03:** the Mori–Zwanzig section has since been narrowed to a proposal and open derivation, and now distinguishes the fixed-reference population autocorrelation from longitudinal-field response. The prior pass predates these edits and does not review the current wording. The manifest is `awaiting_review`; do not publish a rebuilt version until the revised page receives an independent review.
+
+> **Research update 2026-12-03:** an exploratory finite-basis fixed-reference H₂⁺ population kernel and direct-vs-Volterra autocorrelation comparison now exist. The full surface-current versus `i[H,q]` residual remains 0.170 in the Kubo–Mori-weighted norm, so the boundary-current interpretation is not yet validated. A spectral active-space check also shows that the q autocorrelation approaches the full retained-space result faster than the memory kernel. The article now reports these limits and cites molecular-junction memory-kernel prior art. The prior independent review did not inspect this computation or the updated wording; the manifest remains `awaiting_review`.
+
+> **Research update 2026-12-03:** the draft now also reports a joint finite-basis (q, μ_z) Mori kernel, its q–dipole response reconstruction, and a direct weak-pulse comparison with full retained-space CF4 propagation. These are same-basis consistency checks. The vector kernel, surface-current interpretation, and basis convergence still need independent mathematical and numerical review. The manifest remains `awaiting_review`.
+
+> **Research update 2026-12-03:** a 48-state cutoff for the joint (q, μ_z) projection retains 99.9835% of the full covariance and reproduces the direct response within 6.72×10⁻⁴ relative RMS, while its kernel differs by 49.4% RMS; the 2-state joint covariance is rank-deficient. These are same-basis cutoff diagnostics and make kernel convergence a remaining issue. They have not received independent review; the manifest remains `awaiting_review`.
 
 ## 1. Derivations, Hierarchy, & Remediations Verified
 1. **Conformal $G_{4,1,0}$ Madelung versor & West Coast STA:** Verified $V(\mathbf{x},t) = \exp(-\frac{1}{2}\ln\rho\,\mathbf{E}_{\mathrm{dil}} + \frac{1}{2}\boldsymbol{\Omega}_{\mathrm{spin}})$, $M\mathbf{e}_o\tilde{M} = \rho(\mathbf{X})P(\mathbf{X})$, $|J|/(\psi^\dagger\psi) = \sqrt{1 - |\mathbf{v}_{\mathrm{Bohm}}|^2/c^2}$, `(I4)` $\langle\psi|\Lambda_+\Theta_{\Omega_A}\Lambda_+|\psi\rangle = \int_{\Omega_A}\psi^\dagger\psi\,dV$, and `(I3)` labelled-convention / local-operator scope on Bär & Strohmaier (2001).
 2. **Mori–Zwanzig framework & Four-Tier Inverse Hierarchy:** Framed moving-basin Mori–Zwanzig / `AOC` accurately as a formal projection framework and programmatic target, verified Tiers 0–3 including two-chart Hopf Kramers alignment and generic first-order nodal parity gluing.
 3. **Citations & Markup:** Corrected Bär & Strohmaier (2001) to *Differential Geom. Appl.* **15**, 175 (2001) `[read]`, Oriols (2007) to *Phys. Rev. Lett.* **98**, 066803 (2007) `[record]`, Martín Pendás & Francisco (2019) to *J. Chem. Theory Comput.* **15**, 1079 (2019) `[abstract]`, Symons initials (`B. C. B. Symons`), added Hohenberg & Kohn (1964) `[record]` and Harriman (1981) `[record]`, replaced raw backticks with `<code>PGA</code>`, fixed `.tablewrap`, and verified strict `ElementTree` XML validity (`0` errors).
+
+## Re-review 2026-12-04 (AI reviewer agent)
+
+I am an AI reviewer agent (Claude) and did not write the page or the edits. Scope: the uncommitted changes to `site/articles/research-ga-graphics-reconstruction.html` (title, description, lede, contents, section 3, two references) and the script-G convention. Sections 1, 2 and 4 are unchanged by that diff and were not re-derived. This section supersedes the "passed" verdict above for the current wording.
+
+**Verdict: changes required (G1-G5).** Keep the manifest at `awaiting_review`.
+
+### Reviewed text
+
+sha256 of the HTML reviewed: `0fbe3d2bb46a72a3e1643bb95285ed324af299f29f335eb2d93ff51a0255f5d2`.
+
+### Checked
+
+- Section 3 against `CAUSAL_QTAIM_BRIEF_AUDIT.md` and `OPEN_ATOM_MORI_ZWANZIG_HANDOFF.md`: the proposal framing, time-dependent projector, separate FDT assumptions, no delocalization-index or excursion identity, and FFLUX as comparator only, all agree.
+- Data: section 3 statements against the saved output `rfwb-open-atom-mori/build/papers/h2p-mori-fixed-basin-2026-12-03/h2p_mori_summary.json` (sha256 `d11564891ffba77dd1846bee84d4971093a26e56b44294082350394e78de1b90`; uncommitted script on `6af3420`) and the run record (`docs/status/handoff-2026-12-03-open-atom-mori.md`). Confirmed: 2-state joint covariance rank-deficient; current/commutator residual 0.818 unweighted and 0.170 weighted; 48 of 63 states, q kernel 35.4% against correlation RMS 8.63e-4; joint reconstruction 1.55e-5; CF4 comparison about 9.3e-7; joint 48-state covariance 99.9835%, response 6.72e-4, kernel 49.4%. (0.818 unweighted taken from the run record). They agree. In the same file the initial kernel value grows from 0.19 (2 states) to 0.51 (48) to 0.77 (63), consistent with the finding below. I reran the script (sha256 `c8013492eb33eff8e4473e7523653ac05363cd7bd76ec73190fdbcc01f180f53`, one thread, 226 s, output outside the repository) with cutoffs 2,4,8,16,32,48,63: every entry at the shared cutoffs 2, 48, 63 and every other common number agrees with the saved summary to 1e-3 relative (values below 1e-8 not compared). The initial kernel over the full ladder is 0.19, 0.20, 0.21, 0.22, 0.31, 0.51, 0.77. This reproduces the same code; it is not an independent implementation or a basis-convergence study.
+- Crossref bibliographic records only: Mori, *Prog. Theor. Phys.* 33, 423 (1965) and Dan, Xu, Yan, Shi, *J. Chem. Phys.* 156, 134114 (2022) match. The Dan et al. abstract (the page tags it `[abstract]`) was not reread; the other references were not rechecked.
+- The changed `site.json` title and card for this page and the changed essay-section card agree with the new section 3 wording.
+- ElementTree parse passes; no `!`, backtick or `mathvariant`; MathML child counts are correct.
+
+### Finding on the mathematics
+
+For a sharp basin the current is not normalizable in the Kubo-Mori product. Derivation: differentiating e^{λH}Ae^{−λH} in λ and integrating over [0, β] gives (i[H,A], B) = −iβ⁻¹⟨[A†,B]⟩; with A = q and B = i[H,q] this is (q̇, q̇) = β⁻¹⟨[q,[H,q]]⟩. For q = Θ − 1/2 and a local potential, [Θ,[H,Θ]] = |∇Θ|², so (q̇, q̇) = β⁻¹∫ρ_β |∇Θ|² d³r, which diverges when the density is nonzero on the surface. (Also noted, there marked unchecked, in `IAS_CONTROL_HANDOFF.md`.) Time-reversal symmetry makes F = q̇ at t = 0, so K(0) = (F,F)/(q,q) is infinite in a complete basis. The page presents the exact-theory kernel and "basis convergence remains open" without saying this.
+
+### Required edits
+
+**G1 (script G, U+1D4A2).** Six occurrences denote the geometric algebra:
+
+| line | now | replace with |
+|---|---|---|
+| 13 (contents) | `G<sub>4,1,0</sub>` | `𝒢<sub>4,1,0</sub>` |
+| 22 (h2) | `<msub><mi>G</mi>` (4,1,0) | `<msub><mi>𝒢</mi>` |
+| 23 | `<msub><mi>G</mi>` (4,1,0) | `<msub><mi>𝒢</mi>` |
+| 53 | `<msub><mi>G</mi>` (1,3,0) | `<msub><mi>𝒢</mi>` |
+| 83 | `<msub><mi>G</mi>` (4,1,0) | `<msub><mi>𝒢</mi>` |
+| 83 | `<msub><mi>G</mi>` (1,3,0) | `<msub><mi>𝒢</mi>` |
+
+**G2 (Bär-Strohmaier status).** The changed title, description, lede and card call this a proposed application or a question, while the unchanged contents item 2, section 2 heading and body call it a corollary and say "Consequently ... carry exact regional populations". Choose one status. To match the new framing (recommended, since no independent derivation of the application was reviewed here):
+- contents: `and the Bär–Strohmaier corollary` → `and a proposed Bär–Strohmaier application`
+- section 2 heading: `and the Bär–Strohmaier corollary` → `and a proposed Bär–Strohmaier application`
+- body: `Consequently, the positive-energy Hilbert space` → `We propose the following reading for QTAIM: the positive-energy Hilbert space`
+- equally the closing clause: `carry exact regional populations` → `would carry regional populations`
+
+To keep "corollary" instead, restore that status in the lede (`a proposed application of the Bär–Strohmaier unique-continuation result` → `a corollary of the Bär–Strohmaier unique-continuation result`), the description and the card, and have section 2 re-reviewed against that claim.
+
+**G3 (setup and wording, section 3).**
+- `At fixed <math><mi>R</mi></math>, define the H₂⁺ basin-population imbalance <code>q = N_A − 1/2</code> from the field-free equilibrium density used for the Kubo–Mori product.` → `At fixed <math><mi>R</mi></math>, define the H₂⁺ basin-population imbalance <code>q = N_A − 1/2</code>, with the basin taken from the same field-free canonical equilibrium density that defines the Kubo–Mori product.`
+- `the memory kernel as the equilibrium correlation of the orthogonalized current force` → `the memory kernel as the equilibrium correlation, normalized by that of <code>q</code>, of the orthogonalized current force`
+- `An exploratory finite-basis H₂⁺ calculation has evaluated` → `An exploratory, unpublished H₂⁺ calculation (R = 2 bohr, β = 100 per hartree, an 84-function Slater-type basis with 63 retained states) has evaluated`
+- `a 48-state model can closely track` → `a model keeping 48 of the 63 states can closely track`
+
+**G4 (divergence).** After `(Mori 1965)</a>.` add: `For a sharp surface this exact-theory expression is singular at zero time: the Kubo–Mori norm of the current is proportional to the integral of ρ|∇Θ|², which diverges when the density is nonzero on the surface. A finite-basis value of the kernel there therefore cannot be expected to converge with basis completeness; a smeared basin of stated width, or a time-integrated quantity, needs to be defined and tested.`
+
+**G5 (uncited references).** Robertson, Kawasaki-Gunton, Symons and Dan et al. are listed but no longer cited in the text.
+- `so a projector built from it is time-dependent.` → `so a projector built from it is time-dependent (compare the time-dependent projections of Robertson 1966 and Kawasaki and Gunton 1973).`
+- `FFLUX uses machine-learned models trained on QTAIM/QCT atomic energies and multipole moments,` → `FFLUX uses machine-learned models trained on QTAIM/QCT atomic energies and multipole moments (Symons, Bane, and Popelier 2021),`
+- After `covariance agreement alone therefore cannot certify a reduced model.` add: `Exact memory kernels for state populations and current have been computed before for molecular junctions (Dan, Xu, Yan, and Shi 2022), so memory in charge transfer is not itself new.`
+
+### Observation (not required by this re-review)
+
+The lede now calls the Bär-Strohmaier use a "proposed application", while the contents and section 2 still call it a "corollary". The authors should make these agree.
+
+## Diff check 2026-12-04 (AI reviewer agent): passed
+
+- Compared with the pre-edit copy (sha256 `0fbe3d2b...`, the text re-reviewed above): the changes are G1 (six script-G symbols), G2 (contents, section 2 heading and body now say proposed application, "would carry"), G3, G4 and G5. No other text changed. The optional lede-count rewording of the first draft of this re-review was not required.
+- The Crossref abstract of Dan et al. supports the added sentence (memory kernels for state populations and tunneling current, junction models).
+- ElementTree parse and MathML child counts pass; no forbidden tokens.
+- `site.json`: the working title matches the page heading and the card matches the revised claims. Both may stand with status `passed`. The manifest was not edited by this reviewer, and `docs/` has to be rebuilt.
+- sha256 of the passed HTML: `c889426bf00d6f1be8b191fb2b9758805922b1ea236ec7e2c34975baace384c1`.
+- Limits of the pass: sections 1 and 4 and the unchanged mathematics of section 2 rest on the earlier review; the Mori calculation was rerun with the same code, not independently implemented.

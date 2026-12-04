@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "1a5c065-dirty",
+ "qtaim": "dc00ecd-dirty",
  "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
@@ -329,7 +329,7 @@
    "slug": "research-ga-graphics-reconstruction",
    "section": "research",
    "origin": "qtaim",
-   "title": "Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction",
+   "title": "Geometric-algebra graphics, relativistic QTAIM questions, a proposed open-atom Mori–Zwanzig model, and inverse QTAIM reconstruction",
    "source": "site/articles/research-ga-graphics-reconstruction.html",
    "files": {},
    "review": {
@@ -556,6 +556,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/essay-outside-lchem.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "essay-variations-first",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Is the calculus of variations of fields the first thing a student should get good at?",
+   "source": "site/articles/essay-variations-first.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-variations-first.md"
    },
    "problems": []
   },

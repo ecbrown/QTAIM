@@ -140,7 +140,7 @@
     {
       "section": "essays",
       "title": "Open quantum atoms and transferable force fields",
-      "card": "How Mori–Zwanzig projection onto proper topological-atom variables recovers machine-learned IQA force fields (FFLUX) in the Markovian adiabatic limit."
+      "card": "Exploratory fixed-basin scalar and q–dipole Mori kernels, active-space sensitivity, a weak-field response check, the open moving-basin derivation, and tests for comparison with learned IQA force fields such as FFLUX."
     },
     {
       "section": "questions",
@@ -524,10 +524,10 @@
       "section": "research",
       "group": "research_papers",
       "origin": "qtaim",
-      "title": "Real geometric-algebra graphics, relativistic no-pair localization, open-atom Mori–Zwanzig projection, and inverse QTAIM reconstruction",
+      "title": "Geometric-algebra graphics, relativistic QTAIM questions, a proposed open-atom Mori–Zwanzig model, and inverse QTAIM reconstruction",
       "source": "site/articles/research-ga-graphics-reconstruction.html",
       "files": {},
-      "card": "Commuting G_{4,1,0} Madelung versors, West Coast STA Lorentz contraction |J|/(ψ†ψ), the Bär–Strohmaier relativistic QTAIM corollary, state-dependent basin Mori–Zwanzig projection framework, and the four-tier inverse QTAIM reconstruction hierarchy ({Atoms} ↦ Ψ).",
+      "card": "Geometric-algebra graphics, a proposed Bär–Strohmaier application, exploratory fixed-basin scalar and q–dipole Mori kernels, with moving-basin dynamics still open.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -823,6 +823,23 @@
       "review": {
         "status": "passed",
         "record": "reviews/essay-outside-lchem.md"
+      }
+    },
+    {
+      "slug": "essay-variations-first",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Is the calculus of variations of fields the first thing a student should get good at?",
+      "source": "site/articles/essay-variations-first.html",
+      "files": {},
+      "card": "Testing field variations as the first skill to master, a stationary solution that broke symmetry, and a route from Calc I to Dirac–Maxwell QTAIM.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-variations-first.md"
       }
     },
     {
