@@ -712,7 +712,8 @@ int main(void)
             qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
             qtaim_atom_result ar[2], coarse;
             qtaim_basin_report rc;
-            if (!w || qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) != QTAIM_OK ||
+            /* a maximum in the tail of the basis behind Li makes the one-attractor-per-nucleus basins unconverged */
+            if (!w || qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) != QTAIM_ERR_CONVERGE ||
                 qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-4, 3e-2, 400000, 1, &coarse, &rc) != QTAIM_OK) {
                 fprintf(stderr, "FAIL: LiH basin integration (%s)\n", path);
                 return 1;

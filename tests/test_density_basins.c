@@ -3,8 +3,11 @@
  *
  * Li2 RHF/def2-TZVP has a density maximum midway between its nuclei, so it has three basins; the populations are the
  * values that test_qtaim_c.c holds qtaim_integrate_attractor_basin to with the three positions typed in. H2O has
- * nuclear maxima only, and its basins are those of qtaim_integrate_atom_adaptive. These are agreements between entry
- * points of one integrator and the closure of the populations, not independent reference values.
+ * nuclear maxima only, and its basins are those of qtaim_integrate_atom_adaptive. LiF RHF/6-31G* (R = 1.564 A) and
+ * LiH RHF/6-31G* and RHF/def2-TZVP (all PySCF) have a small density maximum behind Li: the one-attractor-per-nucleus
+ * partition is unconverged there, and the searched maxima give it a basin of its own. Two and three separated He
+ * atoms (RHF/6-31G) keep two electrons each. These are agreements between entry points of one integrator and the
+ * closure of the populations, not independent reference values.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -131,6 +134,58 @@ static int test_h2o(qtaim_ctx *threaded)
     return 0;
 }
 
+/* a molecule with a maximum in the tail of its basis behind Li: tail electrons in a basin of their own */
+static int test_tail(qtaim_ctx *threaded, const char *name, double n_tail, double tol_tail)
+{
+    qtaim_wfn *w = load(name);
+    CHECK(w, "cannot load %s", name);
+    qtaim_atom_result old[2], b[3];
+    qtaim_basin_report r[3], ra;
+    qtaim_density_basins_report s;
+    double sum[4] = {0.0}, flat[28], flat_sum[4];
+
+    /* one attractor per nucleus: every result is written, and the status says that the basins are not converged */
+    memset(old, 0, sizeof(old));
+    int32_t rc = qtaim_integrate_basins(threaded, w, 24, 48, 40, 0, old, NULL, sum);
+    CHECK(rc == QTAIM_ERR_CONVERGE && old[0].N > 1.0 && old[1].N > 1.0 &&
+              sum[0] == old[0].N + old[1].N - qtaim_wfn_nelec(w),
+          "%s qtaim_integrate_basins rc=%d", name, rc);
+    CHECK(qtaim_integrate_basins_flat(threaded, w, 24, 48, 40, 0, flat, flat_sum) == QTAIM_ERR_CONVERGE &&
+              flat[0] == old[0].N && flat[14] == old[1].N && flat_sum[0] == sum[0],
+          "%s flat results under QTAIM_ERR_CONVERGE", name);
+    qtaim_atom_result a;
+    CHECK(qtaim_integrate_atom_adaptive(threaded, w, 0, 24, 48, 5e-5, 3e-3, 400000, 0, &a, &ra) == QTAIM_OK &&
+              !ra.converged && ra.n_unconverged_panels > 0,
+          "%s adaptive Li converged=%d", name, ra.converged);
+
+    rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, r, &s);
+    CHECK(rc == QTAIM_OK && s.n_basins == 3 && s.n_nuclear == 2 && s.n_non_nuclear == 1 &&
+              s.n_unconverged_basins == 0 && s.status_flags == 0,
+          "%s density basins rc=%d flags=%d n=%d unconverged=%d", name, rc, s.status_flags, s.n_attractors,
+          s.n_unconverged_basins);
+    printf("%s: N=%.6f %.6f tail=%.3e residual=%.1e (nuclear partition %.1e)\n", name, b[0].N, b[1].N, b[2].N,
+           s.closure_residual, sum[0]);
+    CHECK(b[2].center[2] < -4.0 && fabs(b[2].N - n_tail) < tol_tail && fabs(s.closure_residual) < 1e-4,
+          "%s tail basin", name);
+    qtaim_wfn_destroy(w);
+    return 0;
+}
+
+static int test_separated(qtaim_ctx *threaded, const char *name, int natom, int32_t expected)
+{
+    qtaim_wfn *w = load(name);
+    CHECK(w, "cannot load %s", name);
+    qtaim_atom_result b[3];
+    qtaim_density_basins_report s;
+    int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, NULL, &s);
+    CHECK(rc == expected && s.n_basins == natom && s.n_nuclear == natom && s.n_unconverged_basins == 0 &&
+              ((s.status_flags & QTAIM_DBAS_PH_MISMATCH) != 0) == (expected == QTAIM_ERR_CONVERGE),
+          "%s rc=%d flags=%d n=%d euler=%d", name, rc, s.status_flags, s.n_basins, s.search.euler);
+    for (int a = 0; a < natom; ++a) CHECK(fabs(b[a].N - 2.0) < 1e-5, "%s basin %d N=%.7f", name, a, b[a].N);
+    qtaim_wfn_destroy(w);
+    return 0;
+}
+
 int main(void)
 {
     qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
@@ -138,6 +193,13 @@ int main(void)
     CHECK(serial && threaded, "context");
     int rc = test_li2(serial, threaded);
     if (rc == 0) rc = test_h2o(threaded);
+    if (rc == 0) rc = test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5);
+    if (rc == 0) rc = test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6);
+    if (rc == 0) rc = test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6);
+    if (rc == 0) rc = test_separated(threaded, "he2_8bohr_631g.wfn", 2, QTAIM_OK);
+    /* far apart the search finds no bond point, and the status says so */
+    if (rc == 0) rc = test_separated(threaded, "he2_34bohr_631g.wfn", 2, QTAIM_ERR_CONVERGE);
+    if (rc == 0) rc = test_separated(threaded, "he3_far_631g.wfn", 3, QTAIM_ERR_CONVERGE);
     qtaim_ctx_destroy(serial);
     qtaim_ctx_destroy(threaded);
     if (rc == 0) printf("PASS: density basins of the searched maxima\n");
