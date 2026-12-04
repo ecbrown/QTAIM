@@ -25,6 +25,11 @@ A page is published only after independent review (AGENTS.md). Status: [ ] open,
 - [ ] research-ga-graphics-reconstruction: awaiting review (another session's edit)
 
 ## D. New and incomplete articles
+Q&A: [ ] Is the stress tensor on an interatomic surface meaningful? (requested 2026-12-04; after the audit)
+  Force density fixes only div sigma; show sigma + c(grad grad rho - I lap rho): pointwise traction and eigenvalues
+  change, net atomic force unchanged, virial unchanged on zero-flux atoms (tr = -2 lap rho; show steps); not every
+  divergence-free addition covered; which stress (kinetic/Ehrenfest vs two-body or Maxwell); basis-set force theorem;
+  sigma.n = 0 surfaces and nonsingular stress; molecular graphs with traction maps computed and checked.
 Q&A: [ ] Relativistic quantum mechanics in light versus heavy molecules, contrasted (requested 2026-12-04; after the
   audit): sizes of scalar, spin-orbit, picture-change, Breit/Gaunt and QED effects; computed pairs (H2 vs Au2,
   H2O vs a heavy analogue, Xe/Rn/Og fluorides); what changes in rho, the graph, atomic properties and surfaces.
@@ -35,6 +40,16 @@ Q&A: [ ] Which commonly used electronic-structure techniques violate QTAIM? (req
   (Au4), non-BO, 4c, currents. Rival atom partitions out of scope.
 Q&A: [ ] Electron Localization Function; [~] Why do bonds form (Feynman, Slater, Ruedenberg vs virial);
 [~] What is a functional group; [ ] HD+ equal atoms under BO, unequal without
+Essays: [ ] QTAIM in time (requested 2026-12-04; after the audit): a simple system with temporal QTAIM behaviour,
+  starting from H2+ in a g/u superposition (moving bond point and surface, atomic population, current through the moving
+  wall), then driven, vibrating and bond-breaking cases; movies and animated GIFs. Draft animation build/handoff/anim-h2p/h2p-superposition.gif (render2.py): 3 -> 5 -> 3 axial critical
+  points near full localization, stable in aug-cc-pVTZ/QZ/5Z; population less reliable in 4 of 96 frames (folded surface). Link the existing h2p-driven, h2p-tunnelling, h2p-vibration, h2p-laser pages.
+Essays: [ ] Do we need subsystems when we have the whole wavefunction? (requested 2026-12-04; after the audit; neutral
+  question title, the essay argues the refutation) Purpose of subsystems; what the whole state does not hand over;
+  realistic chances; how big a fragment before an atom or functional group has its local view: H2+, H2, small
+  molecules, n-alkanes (own methyl study), polar and conjugated and charged cases, peptides and proteins; separate
+  transferability of density-local properties, long-range electrostatics, delocalization, response; computed size
+  convergence with error bars; molecular graphs.
 Essays: [ ] Are critical points particles? (requested 2026-12-04; after the audit) Whether CPs behave like composites of
   protons/neutrons/electrons; creation and annihilation in pairs (catastrophes) vs particle pair processes; spacetime
   meaning (4D critical points, inertia invariant) beyond markers of location; many molecular graphs; show the work;
@@ -60,6 +75,12 @@ Goal (2026-12-04): take readers from Calc I to Dirac-Maxwell QTAIM. Route and ga
 [ ] div-grad-curl and integral theorems; [ ] GA primer; [ ] Maxwell from the action; [ ] Dirac from its Lagrangian;
 [ ] exercises with answers on every step; [ ] a Learning Path page linking the route in order
 [x] essay-variations-first
+
+Experiments: [ ] Au4 field-response benchmark, planar rhombus and tetrahedron (AU4_FIELD_BENCHMARK.md; after repairs)
+
+Figures: [ ] redraw figures whose labels show raw math in TikZ/LuaLaTeX -> committed SVG (126 labels, 22 pages of
+  205 inline SVGs, plus 2 canvas labels; some in the research tree); pilot build/handoff/tikz-pilot/. Fix audited
+  content at the same time, not before.
 
 ## E. Interrupted work to resume
 [~] Au4 SA-GASSCF (running, 12 processes); [ ] library spinor branch: rebase on master, one-sweep integrator
