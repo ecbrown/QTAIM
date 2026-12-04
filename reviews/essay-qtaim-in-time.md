@@ -4,7 +4,7 @@
 - **Page:** `site/articles/essay-qtaim-in-time.html`; assets `site/assets/essay-qtaim-in-time/`
 - **Generator and data:** `build/handoff/anim-h2p/` (`compute2.py`, `pop.py`, `an.py`, `an.json`, `render3.py`, `page.py`)
 - **rfwb commit:** none (origin `qtaim`; PySCF research script). QTAIM `master` at `6739b05`, page uncommitted.
-- **Verdict:** **passed.** E12 to E15 applied exactly as the second re-review required; no other change to the page.
+- **Verdict:** **passed.** Page sha256 `ddb1525a8e163a9a41d3f805d6eb6a5949b1dd819956ccbc55c37ebcdee5642a`. E17 and E18 are applied (fifth re-review, below).
 
 ## Re-review (changed items only)
 
@@ -203,3 +203,104 @@ Reviewer: the same AI reviewer agent. Scope: the diff against `build/handoff/ani
   the destruction takes place at a proton’s cusp, where H does not exist."
 
 Not blocking: the legend entry "(4, −2)" in the figure is oddly spaced.
+
+## Third re-review: zigzagging inner-surface curves (reported by another agent after the pass)
+
+Reviewer: the same AI reviewer agent. **The fault is real, and the earlier reviews missed it** (frames 0 and 47 were
+viewed only at reduced size).
+
+### Independent check (own LSODA trace, aug-cc-pVQZ, against `frames3.pkl`)
+
+| Item | Result |
+|---|---|
+| Which curves | of all stored surfaces in the 96 frames, only the inner surface of frames 0, 47, 48, 95 (abs(cos wt) = 0.99946) reverses direction (737 to 745 times). The accurate curves have no reversal |
+| Size | stored minus accurate z: about -0.018 to +0.018 bohr (about 3 px peak to peak in the 1100 px film), from the axis outward. The stored curve also stops at x = 4.2 bohr, its 900 points spent on the zigzag |
+| Other frames sampled (1 to 4, 24, 44, 46, 49) | stored and accurate curves agree within 0.0003 bohr in view |
+| Film, GIF, poster | **wrong**: a ragged, thickened cyan line, visible when enlarged in mp4 frames 0 and 47, GIF frame 0 and `poster.png`; the neighbouring frames are smooth |
+| `five-point.png` (frame 3), page SVG figures | not affected |
+| Population, frames 0 and 95 | accurate 0.9690256; page data 0.9690258 and 0.9690257 |
+| Population, frames 47 and 48 | accurate 0.0309744; page data 0.0309745 |
+| "0.0310 to 0.9690" | unaffected: the error is below 2e-7, because the density in the valley along the node is nearly zero |
+| Half-period sum, "4 x 10^-7" | its maximum is at frame 1 and is the same without the four frames |
+| Reynolds rows (frames 3, 12, 24, 40, 51, 72), five-point table, sections 5 and 6 | no use of the faulty curves (section 5 uses no surfaces); no published number changes at the printed precision |
+
+The other agent's area difference (over 0.01 bohr^2) concerns a quantity this page does not publish; its value was not
+rechecked.
+
+### Cause
+
+`surface()` in `compute2.py` is a fixed-step midpoint trace of the normalised gradient. In the narrow valley along the
+node the step overshoots from one wall to the other. `pop.py` calls the same function.
+
+### E16 (required)
+
+1. In `build/handoff/anim-h2p/compute2.py` replace `surface()` with an adaptive, stiff-capable trace (tested here at
+   cos wt = +-0.99946, 0.99518, 0, 0.9999, all saddles: no reversals, reaches x = 8):
+
+       def surface(c,zb,xmax=6.0,h=0.015):
+           from scipy.integrate import solve_ivp
+           def f(l,p):
+               d=rho_grad(P(np.array([abs(p[0])]),np.array([p[1]])),c)[1][0]; v=-np.array([d[0],d[2]]); return v/np.linalg.norm(v)
+           ev=lambda l,p:p[0]-xmax; ev.terminal=True
+           sol=solve_ivp(f,(0,4*xmax+8),[2e-4,zb],method='LSODA',rtol=1e-9,atol=1e-11,events=ev,dense_output=True,max_step=0.25)
+           L=sol.t[-1]; p=sol.sol(np.linspace(0,L,int(L/h)+2)).T
+           return np.vstack([[0,zb],p])
+
+2. Re-run in order `compute2.py`, `an.py`, `pop.py`, `render3.py`, `page.py` (and anything `page.py` reads that depends
+   on them). Take every number from the new `an.json`; the printed populations should not change, and the half-period
+   figure must be whatever the new run gives.
+3. Re-render and replace `h2p-superposition.mp4`, `h2p-superposition.gif`, `poster.png` (new `frame0.png`), and
+   `five-point.png` from the new frame 3 (expected to look the same). If the timeline SVG is regenerated, its curves
+   should be unchanged. `symmetric.png` is unreferenced; remove it or regenerate it too.
+4. No change to the page's wording is required. A short re-check of frames 0, 47, 48, 95, the poster, the GIF and any
+   changed number is needed before the status returns to `passed`; if the page is already published, replace these
+   media there as well.
+
+## Fourth re-review: E16 applied
+
+Reviewer: the same AI reviewer agent. Page sha256 `9f34e2d085ce2b67005e2251db562c4e2f2cb249f7847d4e6f1fa5bac4a9f70d`. Compared with `build/handoff/anim-h2p/before-e16/`.
+
+| Item | Result |
+|---|---|
+| `compute2.py` | `surface()` replaced as required; `an.py`, `pop.py`, `render3.py`, `page.py` unchanged |
+| `frames3.pkl` | no stored curve in any frame reverses direction; all reach x = 6; frames 0, 47, 48, 95 included |
+| mp4 (96 frames), GIF (96 frames) | frames 0, 47, 48, 95 viewed enlarged: smooth |
+| `poster.png`, `five-point.png`, `symmetric.png` | equal the new `frame0.png`, `png/f003.png`, `png/f024.png`; poster viewed |
+| Page changes | six sixth-decimal cells in the Reynolds table; both SVG figures identical |
+| New dN/dt and sweep cells | converged: tracing and sampling at spacing 0.012 and 0.003 round to the printed values |
+| Population range, five-point table | unchanged at printed precision (0.030974 to 0.969026) |
+| Flux column | **not converged in the printed last digit, in all six rows** (author's finding confirmed and extended) |
+| Half-period statement | **false as worded** (missed in earlier reviews): the maximum is 4.37e-7, which is not within 4e-7 |
+
+Flux, midpoint sampling at spacing 0.012 / 0.006 / 0.003 / 0.0015 (converges quadratically):
+
+| t | 0.012 (printed) | 0.006 | 0.003 | 0.0015 | volume term |
+|---|---|---|---|---|---|
+| 0.527 | -0.02487391 | -0.02487346 | -0.02487335 | -0.02487332 | -0.02494126 |
+| 1.880 | -0.11482951 | -0.11482826 | -0.11482795 | -0.11482787 | -0.11483112 |
+| 3.686 | -0.18233101 | -0.18232925 | -0.18232881 | -0.18232870 | -0.18263209 |
+| 6.092 | -0.06099807 | -0.06099723 | -0.06099702 | -0.06099696 | -0.06081343 |
+
+t = 7.747 and 10.906 mirror 0.527 and 3.686 with the opposite sign. The t = 1.880 limit also agrees with the reviewer's
+separate quadrature in the first review (-0.11482784).
+
+**Decision: it must be fixed.** The table prints six decimals and a difference between two of them; at t = 1.880 that
+difference is printed as 2 x 10^-6 and is 3 x 10^-6.
+
+### Required edits
+
+- **E17.** In `build/handoff/anim-h2p/pop.py`, in the Reynolds-row loop, replace `fl=-flux_j(c,sn,s)` with
+  `fl=-flux_j(c,sn,surface(c,z,xmax=8.0,h=0.0015))`; re-run `pop.py` (after `an.py`) and `page.py`. Expected flux
+  cells, in row order: -0.024873, -0.114828, -0.182329, -0.060997, +0.024873, +0.182329. Expected differences:
+  7 x 10^-5, 3 x 10^-6, 3 x 10^-4, 2 x 10^-4, 7 x 10^-5, 3 x 10^-4 (only the second changes). All other numbers and the
+  media stay as they are.
+- **E18.** In `page.py` replace "and values half a period apart add to one electron within {sci(d['sym'])}." so that
+  the page reads "and values half a period apart add to one electron within 5 × 10<sup>−7</sup>." (an upper bound; the
+  computed maximum is 4.4 x 10^-7). Better, compute the bound by rounding `d['sym']` up.
+
+## Fifth re-review: E17 and E18
+
+Reviewer: the same AI reviewer agent. Page sha256 `ddb1525a8e163a9a41d3f805d6eb6a5949b1dd819956ccbc55c37ebcdee5642a`. Replacing, in the 9f34e2d0 page, the six flux cells, the one
+difference cell (2 to 3 x 10^-6) and "within 4 x 10^-7" (to 5 x 10^-7) gives this page byte for byte. The values are
+those E17 expected. `pop.py` differs only as E17 required; `page.py` adds `sci_up`, which rounds the bound up. The page
+parses as XML. Media file times are those of the E16 render. **Passed.**
