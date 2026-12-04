@@ -77,6 +77,11 @@ specL[l_] := <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "coeffsAreNorm" -> 1, "noOcc" -> {1.0}, "noC" -> {UnitVector[Max[1, (l + 1) (l + 2)/2], 1]}|>;
 assertTrue[AssociationQ[qtaimCreateGTOWfn[specL[6]]] && FailureQ[qtaimCreateGTOWfn[specL[7]]] &&
   FailureQ[qtaimCreateGTOWfn[specL[-1]]], "Angular momentum 6 accepted, 7 and -1 refused"];
+specN[a_, c_] := <|specL[0], "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {a}, "coeffs" -> {c}|>}|>;
+assertTrue[AssociationQ[qtaimCreateGTOWfn[specN[1/2, 1]]] &&
+  AllTrue[{specN[-1.0, 1.0], specN[0.0, 1.0], specN[1.*^31, 1.0], specN[Indeterminate, 1.0], specN[Infinity, 1.0],
+    specN[1.0, Indeterminate]}, FailureQ[qtaimCreateGTOWfn[#]] &],
+  "Gaussian exponents and coefficients are validated"];
 
 (* 4. Analytic density/Hessian/kinetic & Maxwell field checks across s..g *)
 al = 0.65; rDist = 2.0;

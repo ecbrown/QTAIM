@@ -106,6 +106,9 @@ int32_t qtaim_wfn_set_edf_primitives(
     if (!wfn || n_edf < 0 || (n_edf > 0 && (!edf_atom || !edf_type || !edf_exp || !edf_coeff))) {
         return QTAIM_ERR_ARG;
     }
+    if (n_edf > 0 && (!qtaim_alphas_ok(edf_exp, (size_t)n_edf) || !qtaim_all_finite(edf_coeff, (size_t)n_edf))) {
+        return QTAIM_ERR_ARG; /* the primitives already attached stay */
+    }
     free(wfn->edf_terms);
     wfn->edf_terms = NULL;
     wfn->n_edf = 0;
@@ -847,7 +850,7 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
     /* Read n_mo MO blocks, each complete, then END DATA */
     int complete = n_c_read == n_prims && n_t_read == n_prims && n_e_read == n_prims && cur != NULL;
     for (int32_t a = 0; a < 3 * n_atoms; ++a) complete = complete && isfinite(xyz[a]);
-    for (int32_t ip = 0; ip < n_prims; ++ip) complete = complete && isfinite(p_exp[ip]) && p_exp[ip] > 0.0;
+    for (int32_t ip = 0; ip < n_prims; ++ip) complete = complete && qtaim_alpha_ok(p_exp[ip]);
     for (int32_t im = 0; complete && im < n_mo; ++im) {
         while (*cur && isspace((unsigned char)*cur)) ++cur;
         const char *eol = strchr(cur, '\n');
@@ -1003,7 +1006,7 @@ qtaim_wfn *qtaim_wfn_load_file(
     }
     for (int32_t ip = 0; fail == QTAIM_OK && ip < n_prims; ++ip) {
         --p_ctr[ip];
-        if (!(p_exp[ip] > 0.0)) fail = QTAIM_ERR_PARSE;
+        if (!qtaim_alpha_ok(p_exp[ip])) fail = QTAIM_ERR_PARSE;
     }
     const char *cur = s_moc;
     for (int32_t im = 0; fail == QTAIM_OK && im < n_mo; ++im) {
@@ -1452,6 +1455,17 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
     if (n_atoms < 1 || !atomic_Z || !atom_xyz || n_prims < 1 || !prim_center_0based ||
         (!prim_keith_type && !prim_lxyz_explicit) || !prim_exponents ||
         n_mo < 1 || !mo_occ || !mo_prim_coeffs) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    if (n_prims > 46340 || n_mo > 46340) { /* the square matrices over them are indexed in 32 bits */
+        if (status_out) *status_out = QTAIM_ERR_RANGE;
+        return NULL;
+    }
+    if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_all_finite(atom_xyz, 3 * (size_t)n_atoms) ||
+        !qtaim_alphas_ok(prim_exponents, (size_t)n_prims) || !qtaim_all_finite(mo_occ, (size_t)n_mo) ||
+        !qtaim_all_finite(mo_prim_coeffs, (size_t)n_mo * (size_t)n_prims) ||
+        (rdm1_mo_optional && !qtaim_all_finite(rdm1_mo_optional, (size_t)n_mo * (size_t)n_mo))) {
         if (status_out) *status_out = QTAIM_ERR_ARG;
         return NULL;
     }

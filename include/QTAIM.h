@@ -264,10 +264,18 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  *                        (with more than one electron such a handle starts at QTAIM_XC_UNAVAILABLE)
  * Angular momentum: a primitive used by an orbital of non-zero occupation is limited to lx + ly + lz <=
  * QTAIM_MAX_ANGULAR_MOMENTUM (6). Primitives of total 7 or 8 are accepted only where every such orbital has a zero
- * coefficient (they serve the integral engine). A negative exponent gives QTAIM_ERR_ARG; a total above 8, or above 6
- * on an occupied orbital, QTAIM_ERR_UNSUPPORTED. In both cases the result is NULL and status_out says which.
+ * coefficient (they serve the integral engine). A negative lx, ly or lz gives QTAIM_ERR_ARG; a total above 8, or
+ * above 6 on an occupied orbital, QTAIM_ERR_UNSUPPORTED. With rdm1_mo_optional the condition applies to the natural
+ * orbitals computed from it, whose zeros need not stay exact: an empty high primitive may then be refused unless it
+ * belongs to the first two or the last orbital.
  * qtaim_wfn_set_cumulant_modes and qtaim_wfn_set_active_2rdm refuse with QTAIM_ERR_UNSUPPORTED any matrix or listed
- * orbital that touches a primitive above 6. Before 1.7.0 such input overflowed the stack. */
+ * orbital that touches a primitive above 6. Before 1.7.0 such input could overflow the stack. The writers do write a
+ * handle with unused primitives of total 7 or 8, and the loader refuses the file.
+ * Numbers: every Gaussian exponent must be finite and within [1e-30, 1e30], and every charge, coordinate, occupation,
+ * coefficient and 1-RDM element finite; otherwise the result is NULL with QTAIM_ERR_ARG. At most 46340 primitives
+ * and orbitals (QTAIM_ERR_RANGE). qtaim_wfn_create_gto applies the same rules and returns NULL.
+ * qtaim_wfn_set_edf_primitives and qtaim_wfn_set_cumulant_modes return QTAIM_ERR_ARG for such values and leave the
+ * handle as it was. */
 QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
     int32_t n_atoms,
     const double *atomic_Z,

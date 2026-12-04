@@ -141,6 +141,29 @@ struct qtaim_wfn {
  * density touches them. */
 #define QTAIM_MAX_PRIM_L 8
 
+/* Gaussian exponents that the constructors accept: finite, positive and within a range that keeps pair sums, products
+ * and the prefactors built from them finite. A NaN or negative exponent led out of bounds in the integral tables. */
+#define QTAIM_ALPHA_MIN 1e-30
+#define QTAIM_ALPHA_MAX 1e30
+
+static inline int qtaim_alpha_ok(double alpha) { return alpha >= QTAIM_ALPHA_MIN && alpha <= QTAIM_ALPHA_MAX; }
+
+static inline int qtaim_alphas_ok(const double *alpha, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!qtaim_alpha_ok(alpha[k])) return 0;
+    }
+    return 1;
+}
+
+static inline int qtaim_all_finite(const double *v, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!isfinite(v[k])) return 0;
+    }
+    return 1;
+}
+
 static inline int qtaim_ao_above_density_l(const qtaim_wfn *wfn, int32_t mu)
 {
     for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {

@@ -638,9 +638,14 @@ qtaim_wfn *qtaim_wfn_create_gto(
         (cart != 0 && cart != 1) || n_no <= 0 || !no_occ || !no_C) {
         return NULL;
     }
+    if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_all_finite(atom_xyz, 3 * (size_t)n_atoms) ||
+        !qtaim_all_finite(no_occ, (size_t)n_no)) {
+        return NULL;
+    }
 
     int32_t nao = 0;
     int32_t total_terms = 0;
+    size_t n_prim_all = 0;
     qtaim_sh_poly polys[28];
     for (int32_t is = 0; is < n_shells; ++is) {
         int32_t l = shell_l[is];
@@ -654,7 +659,13 @@ qtaim_wfn *qtaim_wfn_create_gto(
         for (int k = 0; k < nc; ++k) {
             total_terms += np * polys[k].n_terms;
         }
+        if (!qtaim_alphas_ok(prim_exponents + n_prim_all, (size_t)np) ||
+            !qtaim_all_finite(prim_coeffs + n_prim_all, (size_t)np)) {
+            return NULL;
+        }
+        n_prim_all += (size_t)np;
     }
+    if (!qtaim_all_finite(no_C, (size_t)n_no * (size_t)nao)) return NULL;
 
     qtaim_wfn *wfn = (qtaim_wfn *)calloc(1, sizeof(qtaim_wfn));
     if (!wfn) return NULL;
@@ -742,6 +753,10 @@ int32_t qtaim_wfn_set_cumulant_modes(
     qtaim_wfn *wfn, int32_t n_modes, const double *mode_lambdas, const double *mode_ao_mats)
 {
     if (!wfn || n_modes < 0 || (n_modes > 0 && (!mode_lambdas || !mode_ao_mats))) {
+        return QTAIM_ERR_ARG;
+    }
+    if (n_modes > 0 && (!qtaim_all_finite(mode_lambdas, (size_t)n_modes) ||
+                        !qtaim_all_finite(mode_ao_mats, (size_t)n_modes * (size_t)wfn->nao * (size_t)wfn->nao))) {
         return QTAIM_ERR_ARG;
     }
     for (int32_t im = 0; im < n_modes; ++im) { /* refused before anything changes */
@@ -944,7 +959,7 @@ int32_t qtaim_wfn_set_active_2rdm(
     for (int32_t k = 0; k < n_inact + n_act; ++k) {
         int32_t p = k < n_inact ? (inact_mo_idx ? inact_mo_idx[k] : k)
                                 : (act_mo_idx ? act_mo_idx[k - n_inact] : k);
-        if (qtaim_vector_above_density_l(wfn, C_mo + (size_t)p * nao)) {
+        if (!qtaim_all_finite(C_mo + (size_t)p * nao, nao) || qtaim_vector_above_density_l(wfn, C_mo + (size_t)p * nao)) {
             return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
         }
     }

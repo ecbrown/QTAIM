@@ -373,6 +373,15 @@ qtaimShellsSupportedQ[spec_Association] :=
 qtaimCreateGTOWfn[spec_Association] /; !qtaimShellsSupportedQ[spec] :=
   Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
 
+(* exponents in [1*^-30, 1*^30] and every other number real and finite, as qtaim_wfn_create_gto *)
+qtaimRealsQ[list_] := AllTrue[Flatten[{list}], NumericQ[#] && Element[N[#], Reals] &];
+qtaimSpecNumbersQ[spec_Association] := qtaimRealsQ[{spec["atomicZ"], spec["atomXYZ"], spec["noOcc"], spec["noC"],
+    Lookup[spec["shells"], "exponents"], Lookup[spec["shells"], "coeffs"]}] &&
+  AllTrue[Flatten[Lookup[spec["shells"], "exponents"]], 1.*^-30 <= N[#] <= 1.*^30 &];
+
+qtaimCreateGTOWfn[spec_Association] /; qtaimShellsSupportedQ[spec] && !qtaimSpecNumbersQ[spec] :=
+  Failure["InvalidNumber", <||>];
+
 qtaimCreateGTOWfn[spec_Association] := Module[
   {cart, coeffsNorm, shells, atomXYZ, aoList, rawPrims, is, sh, aIdx, center, l, exps, cfs,
    polyTab, nComp, k, pTerms, ip, al, cf, radNorm, termScale, nao, dm1AO, noOcc, noC, modes},

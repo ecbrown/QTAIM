@@ -1,9 +1,10 @@
 /*
- * test_angular_bounds.c -- the angular momentum bounds of the wavefunction constructors and pair-density setters
+ * test_angular_bounds.c -- what the wavefunction constructors and setters accept: angular momentum and numbers
  *
  * The density code holds primitives of total lx + ly + lz <= 6. Raw primitives of total 7 and 8 are accepted where no
- * occupied orbital uses them (the integral engine goes to 8). Everything else is refused; before 1.7.0 it overflowed
- * the stack. Run it under AddressSanitizer to check the second statement.
+ * occupied orbital uses them (the integral engine goes to 8). Gaussian exponents must lie in [1e-30, 1e30] and every
+ * other number must be finite. Everything else is refused; before 1.7.0 much of it led out of bounds. Run it under
+ * AddressSanitizer to check the second statement.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -205,6 +206,103 @@ static void test_loader_path(void)
     }
 }
 
+/* two s primitives on centres 3 bohr apart, one orbital */
+static qtaim_wfn *pair(double a0, double a1, double occ, double c0, double z1, double x1, const double *rdm,
+                       int32_t check_unit, int32_t *st)
+{
+    double Z[2] = {1.0, z1}, X[6] = {0.0, 0.0, 0.0, 0.0, 0.0, x1}, e[2] = {a0, a1}, C[2] = {c0, 0.5};
+    int32_t cen[2] = {0, 1}, type[2] = {1, 1};
+    *st = 99;
+    return qtaim_wfn_create_raw_prims(2, Z, X, 2, cen, type, NULL, e, 1, &occ, C, rdm, check_unit, NULL, NULL, st);
+}
+
+static void refused(double a0, double a1, double occ, double c0, double z1, double x1, const double *rdm,
+                    const char *what)
+{
+    for (int32_t unit = 0; unit < 2; ++unit) {
+        int32_t st;
+        qtaim_wfn *w = pair(a0, a1, occ, c0, z1, x1, rdm, unit, &st);
+        check(!w && st == QTAIM_ERR_ARG, what);
+        qtaim_wfn_destroy(w);
+    }
+}
+
+static void test_numbers(qtaim_ctx *ctx)
+{
+    const double bad_alpha[7] = {NAN, -1.0, 0.0, INFINITY, -INFINITY, 1e31, 1e-31};
+    for (int k = 0; k < 7; ++k) {
+        refused(bad_alpha[k], 0.9, 1.0, 0.5, 1.0, 3.0, NULL, "bad first exponent");
+        refused(0.9, bad_alpha[k], 1.0, 0.5, 1.0, 3.0, NULL, "bad second exponent");
+        int32_t sa[2] = {0, 1}, sl[2] = {0, 2}, np[2] = {1, 1};
+        double Z[2] = {1.0, 1.0}, X[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 3.0}, e[2] = {0.9, 0.9}, c[2] = {1.0, 1.0};
+        double occ[1] = {1.0}, C[6] = {1.0};
+        e[1] = bad_alpha[k];
+        qtaim_wfn *w = qtaim_wfn_create_gto(2, Z, X, 2, sa, sl, np, e, c, 0, 1, 1, occ, C);
+        check(!w, "bad GTO exponent");
+        qtaim_wfn_destroy(w);
+        e[1] = 0.9;
+        w = qtaim_wfn_create_gto(2, Z, X, 2, sa, sl, np, e, c, 0, 1, 1, occ, C);
+        check(w != NULL, "GTO handle");
+        if (!w) continue;
+        int32_t at[1] = {0}, type[1] = {1};
+        double ex[1] = {bad_alpha[k]}, co[1] = {1.0}, before[3], after[3];
+        check(fields(ctx, w, 1, before), "fields before");
+        check(qtaim_wfn_set_edf_primitives(w, 1, at, type, ex, co) == QTAIM_ERR_ARG, "bad EDF exponent");
+        check(fields(ctx, w, 1, after) && after[0] == before[0], "a refused EDF leaves the handle");
+        double lam = bad_alpha[k], M[36] = {1.0};
+        if (!isfinite(lam)) {
+            check(qtaim_wfn_set_cumulant_modes(w, 1, &lam, M) == QTAIM_ERR_ARG, "non-finite mode weight");
+            M[7] = lam;
+            lam = -1.0;
+            check(qtaim_wfn_set_cumulant_modes(w, 1, &lam, M) == QTAIM_ERR_ARG, "non-finite mode matrix");
+            check(fields(ctx, w, 1, after) && after[2] == before[2], "a refused mode leaves the integrand");
+        }
+        qtaim_wfn_destroy(w);
+    }
+    const double nonfinite[3] = {NAN, INFINITY, -INFINITY};
+    for (int k = 0; k < 3; ++k) {
+        double v = nonfinite[k];
+        refused(0.9, 0.9, v, 0.5, 1.0, 3.0, NULL, "non-finite occupation");
+        refused(0.9, 0.9, 1.0, v, 1.0, 3.0, NULL, "non-finite coefficient");
+        refused(0.9, 0.9, 0.0, v, 1.0, 3.0, NULL, "non-finite coefficient in an empty orbital");
+        refused(0.9, 0.9, 1.0, 0.5, v, 3.0, NULL, "non-finite charge");
+        refused(0.9, 0.9, 1.0, 0.5, 1.0, v, NULL, "non-finite coordinate");
+        refused(0.9, 0.9, 1.0, 0.5, 1.0, 3.0, &v, "non-finite 1-RDM");
+        int32_t sa[1] = {0}, sl[1] = {0}, np[1] = {1};
+        double e[1] = {0.9}, c[1] = {v}, occ[1] = {1.0}, C[1] = {1.0};
+        check(!qtaim_wfn_create_gto(1, Z1, X1, 1, sa, sl, np, e, c, 0, 1, 1, occ, C), "non-finite GTO contraction");
+        c[0] = 1.0;
+        C[0] = v;
+        check(!qtaim_wfn_create_gto(1, Z1, X1, 1, sa, sl, np, e, c, 0, 1, 1, occ, C), "non-finite GTO orbital");
+        C[0] = 1.0;
+        occ[0] = v;
+        check(!qtaim_wfn_create_gto(1, Z1, X1, 1, sa, sl, np, e, c, 0, 1, 1, occ, C), "non-finite GTO occupation");
+    }
+    /* the ends of the accepted range, together and apart: finite integrals and fields */
+    const double end[3] = {1e-30, 1.0, 1e30};
+    for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            for (int far = 0; far < 2; ++far) {
+                int32_t st;
+                qtaim_wfn *w = pair(end[i], end[j], 1.0, 0.5, 1.0, far ? 1e4 : 3.0, NULL, 0, &st);
+                double S[4], T[4], V[4], out[3];
+                check(w && st == QTAIM_OK, "accepted exponent range");
+                if (w) {
+                    check(qtaim_md_int1e(w, S, T, V) == QTAIM_OK && isfinite(S[1]) && isfinite(T[1]) && isfinite(V[1]),
+                          "integrals at the ends of the range");
+                    check(fields(ctx, w, 1, out), "fields at the ends of the range");
+                }
+                qtaim_wfn_destroy(w);
+            }
+        }
+    }
+    int32_t st = 99, cen[1] = {0}, type[1] = {1};
+    double e[1] = {1.0}, occ[1] = {1.0}, C[1] = {1.0};
+    check(!qtaim_wfn_create_raw_prims(1, Z1, X1, 46341, cen, type, NULL, e, 1, occ, C, NULL, 0, NULL, NULL, &st) &&
+              st == QTAIM_ERR_RANGE,
+          "too many primitives");
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
@@ -213,6 +311,7 @@ int main(void)
     test_mixed(ctx);
     test_other_paths();
     test_loader_path();
+    test_numbers(ctx);
     qtaim_ctx_destroy(ctx);
     printf(n_fail ? "test_angular_bounds: %d FAILURES\n" : "test_angular_bounds: all gates passed\n", n_fail);
     return n_fail ? 1 : 0;

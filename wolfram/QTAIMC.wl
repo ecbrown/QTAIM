@@ -183,6 +183,13 @@ qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
 withCWfn[spec_Association, bodyFn_] /; !AllTrue[Lookup[spec["shells"], "l"], IntegerQ[#] && 0 <= # <= 6 &] :=
   Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
 
+(* nor for an exponent outside [1*^-30, 1*^30] or any number that is not real and finite *)
+specNumbersQ[spec_Association] := AllTrue[Flatten[{spec["atomicZ"], spec["atomXYZ"], spec["noOcc"], spec["noC"],
+      Lookup[spec["shells"], "exponents"], Lookup[spec["shells"], "coeffs"]}], NumericQ[#] && Element[N[#], Reals] &] &&
+  AllTrue[Flatten[Lookup[spec["shells"], "exponents"]], 1.*^-30 <= N[#] <= 1.*^30 &];
+
+withCWfn[spec_Association, bodyFn_] /; !specNumbersQ[spec] := Failure["InvalidNumber", <||>];
+
 withCWfn[spec_Association, bodyFn_] := Module[
   {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, nAtoms, nShells,
    shAtom0, shL, shNP, expsFlat, cfsFlat, pZ, pXYZ, pShA, pShL, pShN, pExp, pCf, pOcc, pC,

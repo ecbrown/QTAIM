@@ -352,6 +352,8 @@ add_dependencies(test_angular_bounds_amalg_internal_c qtaim_amalgamation)
 target_compile_definitions(test_angular_bounds_amalg_internal_c PRIVATE QTAIM_FORCE_INTERNAL_MATHLIB=1)
 qtaim_apply_c_flags(test_angular_bounds_amalg_internal_c FALSE)
 add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amalg_internal_c)
+# both write the same scratch file in the build directory
+set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PROPERTIES RESOURCE_LOCK angular_bounds_wfx)
 
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
