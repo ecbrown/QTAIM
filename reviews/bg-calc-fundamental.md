@@ -1,12 +1,28 @@
 # Independent Review: `bg-calc-fundamental` ("The Fundamental Theorem: Counting the Electron Exactly")
 
-- **Verdict:** **passed** (after revision; the first round asked for changes, recorded below and now resolved)
+- **Verdict:** **passed** (including the box "How to Choose u and v" added to section 4; earlier rounds recorded below)
 - **Reviewer:** an AI reviewer agent (Claude) that did not write the page. This is not a human peer review.
 - **Date:** 2026-12-04
 - **Page:** `site/articles/bg-calc-fundamental.html` (untracked), sha256 `9581038be5d207734047ce0a818b7e6e22a925aa7a8e1c1d661503b2ee3b5ae1`
 - **Assets:** `site/assets/bg-calc/calc.js` sha256 `0fe36317034f0ba514c07d02b04dd88fc9bdf1578146bca6264bcd3acaf7e813`; `calc.css` sha256 `3b6c1142a30117555e34e3fd8ba3dce80c8e3df5d8b0b308c9db3ce98c782dd2`
 - **Repository HEAD:** `bdf04fd`; **rfwb commit:** `6af3420`. The pages use no library or rfwb data; all numbers are closed-form or sums of the closed form.
 - **Method:** own Python (stdlib and numpy) for the numbers; own headless-chromium DevTools driver on a preview build made by `build/handoff/bg-calc/build.sh` in a scratch copy (67 pages, 0 problems). The author's `data.json` and check scripts were not used as evidence; afterwards, 67 values in `data.json` (three rule tables and N, P) matched the reviewer's formulas exactly, and its other entries agreed on inspection.
+
+## Check of the added box "How to Choose u and v" (2026-12-04)
+
+- Page sha256 `1521203a9f7e17f850c1df6882be0ec1717648246be164e1432d7057ece12bec`. The diff against `build/handoff/bg-calc/published/bg-calc-fundamental.html` (sha256 `77175b5c...`, the revision passed below) is this one block, at the end of section 4. Only the block was reviewed.
+- Mathematics re-derived: both steps of the good choice and the sum -e^(-2r)(2r^2+2r+1)+C; the poor choice 4/3 r^3 e^(-2r) + integral of 8/3 r^3 e^(-2r); C = 1 from N(0) = 0, matching N(R) of section 5; (ln r)' = 1/r by the chain rule; integral of ln r = r ln r - r + C; the exercise r^3 ln r/3 - r^3/9 + C. The three antiderivatives were also checked by numerical differentiation (error below 1e-8). All correct.
+- Definitions: the antiderivative reading is scoped to the box and rests on section 3; ln r is defined from e, and the existence of its derivative is declared as assumed. The rule of thumb is stated as a guide with no promise of success, and the ln example shows a case where half of it fails.
+- House rules: parses as XML; no `!`, raw backtick or `mathvariant="bold"`; no quotation, link or research anecdote.
+- Preview rebuilt in a scratch copy (70 pages, 0 problems). At 320, 390 (light and dark) and 1000 px, answer open: no page or box overflow, no console errors; screenshots read correctly.
+
+Recommended, not blocking:
+
+- The sentence before the box uses the short integrals to mean limits a to b. Replace `In this box an integral <em>without limits</em> means` with `In this box, unlike in the picture above, an integral <em>without limits</em> means`.
+- Section 5 comes after the box. Replace `The good result agrees with section 5:` with `The good result agrees with what section 5 finds next:`.
+- Replace `Take the integral of the electron,` with `Take the integral that counts the electron,`.
+- "r ln r" is set tight and looks like "rln r": add `<mspace width="0.167em"></mspace>` before the `ln` group where it follows `r` or a fraction.
+- At 390 px the final period of the answer wraps to a line of its own.
 
 ## Re-check of the revised page (2026-12-04)
 
