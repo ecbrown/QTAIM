@@ -1,0 +1,22 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink, line cap=round]
+\draw[ink, line width=1bp] (40bp,0bp) .. controls (54bp,55bp) and (26bp,110bp) .. (44bp,165bp);
+\draw[ink, line width=1bp] (160bp,0bp) .. controls (174bp,55bp) and (146bp,110bp) .. (164bp,165bp);
+\draw[blu, line width=1.8bp] (41.00bp,62.00bp) -- (158.00bp,62.00bp);
+\draw[amb, line width=1.8bp] (39.00bp,44.00bp) -- (161.00bp,112.00bp);
+\node[text=blu, anchor=west, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (176.00bp,60.00bp) {cut at one lab time};
+\node[text=amb, anchor=west, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (176.00bp,114.00bp) {cut at one time of a moving observer};
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (100.00bp,174.00bp) {world tube of the region};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (100.00bp,25.00bp) {world tube wall, normal $N_\mu$};
+\draw[red, line width=1.2bp, -{Stealth}] (161.00bp,28.00bp) -- (190.00bp,22.00bp);
+\node[text=red, anchor=west, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (194.00bp,20.00bp) {$T^{\mu\nu}N_\mu$: momentum through the wall};
+\draw[mut, line width=0.8bp, -{Stealth}] (0.00bp,0.00bp) -- (0.00bp,60.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0.00bp,68.00bp) {$ct$};
+
+\end{tikzpicture}
+\end{document}

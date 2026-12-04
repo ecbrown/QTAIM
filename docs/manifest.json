@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-9-g22b4e1f-dirty",
+ "qtaim": "v1.6.0-15-ga9400f2-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -270,6 +270,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-q007-h2plus-bond-point.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q021-boundary-laws",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What Are All the Possible Boundary Laws Besides ∇ρ · n = 0, and Do Fuzzy Atoms Explain the Same Data More Simply?",
+   "source": "site/articles/qa-q021-boundary-laws.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q021-boundary-laws.md"
    },
    "problems": []
   },
@@ -677,6 +690,19 @@
    "problems": []
   },
   {
+   "slug": "research-lih-rocksalt",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "How does QTAIM partition crystalline lithium hydride?",
+   "source": "site/articles/research-lih-rocksalt.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-lih-rocksalt.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "essay-simplest-first",
    "section": "essays",
    "origin": "qtaim",
@@ -725,6 +751,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/essay-qtaim-in-time.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "essay-critical-points-particles",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Are Critical Points Particles?",
+   "source": "site/articles/essay-critical-points-particles.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-critical-points-particles.md"
    },
    "problems": []
   },

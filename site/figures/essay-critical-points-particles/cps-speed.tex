@@ -1,0 +1,40 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink, line cap=round]
+\draw[mut, line width=0.8bp] (0.00bp,0.00bp) -- (420.00bp,0.00bp);
+\draw[mut, line width=0.8bp] (0.00bp,0.00bp) -- (0.00bp,220.00bp);
+\draw[mut, line width=0.8bp] (0.00bp,0.00bp) -- (0.00bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (0.00bp,-11.00bp) {$10^{-7}$};
+\draw[mut, line width=0.8bp] (73.68bp,0.00bp) -- (73.68bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (73.68bp,-11.00bp) {$10^{-6}$};
+\draw[mut, line width=0.8bp] (147.37bp,0.00bp) -- (147.37bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (147.37bp,-11.00bp) {$10^{-5}$};
+\draw[mut, line width=0.8bp] (221.05bp,0.00bp) -- (221.05bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (221.05bp,-11.00bp) {$10^{-4}$};
+\draw[mut, line width=0.8bp] (294.74bp,0.00bp) -- (294.74bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (294.74bp,-11.00bp) {$10^{-3}$};
+\draw[mut, line width=0.8bp] (368.42bp,0.00bp) -- (368.42bp,-3.00bp);
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (368.42bp,-11.00bp) {$10^{-2}$};
+\node[text=mut, anchor=east, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (-6.00bp,12.94bp) {$10^{-2}$};
+\node[text=mut, anchor=east, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (-6.00bp,77.65bp) {$10^{-1}$};
+\node[text=mut, anchor=east, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (-6.00bp,142.35bp) {$10^{0}$};
+\node[text=mut, anchor=east, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (-6.00bp,207.06bp) {$10^{1}$};
+\draw[amb, line width=1bp, dashed] (0.00bp,142.35bp) -- (420.00bp,142.35bp);
+\node[text=amb, anchor=east, inner sep=1bp, font=\fontsize{8bp}{9.6bp}\selectfont] at (418.00bp,149.35bp) {speed of light};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (210.00bp,-25.00bp) {time after the birth of the pair (au)};
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (-34.00bp,112.00bp) {$|v|/c$};
+\draw[blu, line width=1.2bp, solid] (0.00bp,199.79bp) -- (73.68bp,167.42bp) -- (108.84bp,151.98bp) -- (147.37bp,135.04bp) -- (221.05bp,102.59bp) -- (294.74bp,69.99bp) -- (368.42bp,37.32bp) -- (419.92bp,15.00bp);
+\draw[blu, line width=1.2bp, densely dotted] (0.00bp,199.80bp) -- (73.68bp,167.46bp) -- (108.84bp,152.03bp) -- (147.37bp,135.14bp) -- (221.05bp,102.90bp) -- (294.74bp,70.97bp) -- (368.42bp,40.77bp) -- (419.92bp,23.90bp);
+\draw[blu, line width=1.4bp] (270.00bp,200.00bp) -- (290.00bp,200.00bp);
+\node[text=ink, anchor=west, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (295.00bp,200.00bp) {aug-cc-pVQZ};
+\draw[teal, line width=1.2bp, solid] (0.00bp,205.17bp) -- (73.68bp,172.82bp) -- (108.84bp,157.39bp) -- (147.37bp,140.48bp) -- (221.05bp,108.17bp) -- (294.74bp,75.90bp) -- (368.42bp,43.58bp) -- (419.92bp,19.97bp);
+\draw[teal, line width=1.2bp, densely dotted] (0.00bp,205.17bp) -- (73.68bp,172.81bp) -- (108.84bp,157.37bp) -- (147.37bp,140.45bp) -- (221.05bp,108.05bp) -- (294.74bp,75.54bp) -- (368.42bp,42.43bp) -- (419.92bp,17.43bp);
+\draw[teal, line width=1.4bp] (270.00bp,186.00bp) -- (290.00bp,186.00bp);
+\node[text=ink, anchor=west, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (295.00bp,186.00bp) {exact orbitals};
+
+\end{tikzpicture}
+\end{document}

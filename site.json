@@ -452,6 +452,23 @@
       }
     },
     {
+      "slug": "qa-q021-boundary-laws",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "What Are All the Possible Boundary Laws Besides ∇ρ · n = 0, and Do Fuzzy Atoms Explain the Same Data More Simply?",
+      "source": "site/articles/qa-q021-boundary-laws.html",
+      "files": {},
+      "card": "Boundary rules for atoms arranged as selectors: what Schwinger's principle selects, a table of properties, computed regions for LiH, water and HeH⁺, exact Dirac states, and the strongest case for fuzzy weights.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-q021-boundary-laws.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
@@ -979,6 +996,23 @@
       }
     },
     {
+      "slug": "research-lih-rocksalt",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "How does QTAIM partition crystalline lithium hydride?",
+      "source": "site/articles/research-lih-rocksalt.html",
+      "files": {},
+      "card": "All-electron periodic PBE and Hartree-Fock densities of rock-salt LiH: critical points on the three-torus, bond paths, zero-flux basins with closure errors, basis and k-mesh dependence, and a grid check with critic2.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-lih-rocksalt.md"
+      }
+    },
+    {
       "slug": "essay-simplest-first",
       "section": "essays",
       "group": null,
@@ -1044,6 +1078,23 @@
       "review": {
         "status": "passed",
         "record": "reviews/essay-qtaim-in-time.md"
+      }
+    },
+    {
+      "slug": "essay-critical-points-particles",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Are Critical Points Particles?",
+      "source": "site/articles/essay-critical-points-particles.html",
+      "files": {},
+      "card": "Are critical points particles, and do they have mass? Computed molecular graphs, births and deaths, a critical point whose speed briefly exceeds that of light, and why none of this makes it a particle.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-critical-points-particles.md"
       }
     },
     {

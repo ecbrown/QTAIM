@@ -1,0 +1,60 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink]
+\draw[ink, line width=0.6bp] (0.000,0.000) -- (5.400,0.000);
+\draw[ink, line width=0.6bp] (0.000,0.000) -- (0.000,3.800);
+\draw[ink, line width=0.5bp] (0.000,0.000) -- (0.000,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (0.000,-0.350) {$-$0.5};
+\draw[ink, line width=0.5bp] (1.350,0.000) -- (1.350,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (1.350,-0.350) {$-$0.25};
+\draw[ink, line width=0.5bp] (2.700,0.000) -- (2.700,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (2.700,-0.350) {0};
+\draw[ink, line width=0.5bp] (4.050,0.000) -- (4.050,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (4.050,-0.350) {0.25};
+\draw[ink, line width=0.5bp] (5.400,0.000) -- (5.400,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (5.400,-0.350) {0.5};
+\draw[ink, line width=0.5bp] (0.000,0.442) -- (-0.080,0.442);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (-0.120,0.442) {$-$0.10};
+\draw[ink, line width=0.5bp] (0.000,1.267) -- (-0.080,1.267);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (-0.120,1.267) {0.00};
+\draw[ink, line width=0.5bp] (0.000,2.091) -- (-0.080,2.091);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (-0.120,2.091) {0.10};
+\draw[ink, line width=0.5bp] (0.000,2.916) -- (-0.080,2.916);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (-0.120,2.916) {0.20};
+\draw[grid, line width=0.8bp, dashed] (0.000,1.267) -- (5.400,1.267);
+\draw[blu, line width=1.2bp] (0.000,0.262) -- (0.270,0.298) -- (0.540,0.339) -- (0.810,0.384) -- (1.080,0.434) -- (1.350,0.491) -- (1.620,0.556) -- (1.890,0.630) -- (2.160,0.717) -- (2.430,0.818) -- (2.700,0.937) -- (2.970,1.075) -- (3.240,1.237) -- (3.510,1.423) -- (3.780,1.637) -- (4.050,1.880) -- (4.320,2.153) -- (4.590,2.456) -- (4.860,2.788) -- (5.130,3.150) -- (5.400,3.538);
+\fill[red] (3.286,1.267) circle[radius=2.8bp];
+\node[text=ink, anchor=center, inner sep=1.5bp] at (2.700,4.200) {weighted L of Li (hartree)};
+\node[text=mut, anchor=center, inner sep=1.5bp] at (2.700,-0.800) {size parameter a};
+\draw[ink, line width=0.6bp] (7.600,0.000) -- (13.000,0.000);
+\draw[ink, line width=0.6bp] (7.600,0.000) -- (7.600,3.800);
+\draw[ink, line width=0.5bp] (7.600,0.000) -- (7.600,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (7.600,-0.350) {$-$0.5};
+\draw[ink, line width=0.5bp] (8.950,0.000) -- (8.950,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (8.950,-0.350) {$-$0.25};
+\draw[ink, line width=0.5bp] (10.300,0.000) -- (10.300,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (10.300,-0.350) {0};
+\draw[ink, line width=0.5bp] (11.650,0.000) -- (11.650,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (11.650,-0.350) {0.25};
+\draw[ink, line width=0.5bp] (13.000,0.000) -- (13.000,-0.080);
+\node[text=mut, anchor=center, inner sep=1.5bp] at (13.000,-0.350) {0.5};
+\draw[ink, line width=0.5bp] (7.600,0.196) -- (7.520,0.196);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (7.480,0.196) {2.00};
+\draw[ink, line width=0.5bp] (7.600,1.027) -- (7.520,1.027);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (7.480,1.027) {2.20};
+\draw[ink, line width=0.5bp] (7.600,1.858) -- (7.520,1.858);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (7.480,1.858) {2.40};
+\draw[ink, line width=0.5bp] (7.600,2.689) -- (7.520,2.689);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (7.480,2.689) {2.60};
+\draw[ink, line width=0.5bp] (7.600,3.520) -- (7.520,3.520);
+\node[text=mut, anchor=east, inner sep=1.5bp] at (7.480,3.520) {2.80};
+\draw[blu, line width=1.2bp] (7.600,3.538) -- (7.870,3.359) -- (8.140,3.174) -- (8.410,2.983) -- (8.680,2.788) -- (8.950,2.591) -- (9.220,2.392) -- (9.490,2.193) -- (9.760,1.998) -- (10.030,1.807) -- (10.300,1.622) -- (10.570,1.445) -- (10.840,1.277) -- (11.110,1.119) -- (11.380,0.971) -- (11.650,0.833) -- (11.920,0.704) -- (12.190,0.584) -- (12.460,0.471) -- (12.730,0.364) -- (13.000,0.262);
+\fill[red] (10.886,1.250) circle[radius=2.8bp];
+\node[text=ink, anchor=center, inner sep=1.5bp] at (10.300,4.200) {electrons of Li};
+\node[text=mut, anchor=center, inner sep=1.5bp] at (10.300,-0.800) {size parameter a};
+\end{tikzpicture}
+\end{document}
