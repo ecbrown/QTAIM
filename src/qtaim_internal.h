@@ -224,6 +224,8 @@ typedef struct qtaim_basin_field {
     double         origin[3];     /* the rays start here, inside the target basin: its nucleus or attractor */
     double         origin_Z;      /* nuclear charge there, for the radial break points; 0 where there is none */
     int32_t        compute_iqa;
+    int32_t        n_center;      /* further centres of the density (nuclei, basis centres); may be 0 */
+    const double  *center_xyz;    /* [3 * n_center] */
     int32_t        n_mirror;      /* symmetry planes (r - mirror_point) . n = 0 that no ascent crosses */
     const double  *mirror_normals; /* [3 * n_mirror] */
     const double  *mirror_point;   /* [3] */
@@ -247,7 +249,7 @@ typedef struct qtaim_ray_accum {
     double err_V;
     int64_t n_points;
     int32_t n_unconverged;
-} qtaim_ray_accum;
+} qtaim_ray_accum; /* sums over rays */
 
 typedef struct qtaim_crossing {
     double  r;
@@ -257,9 +259,11 @@ typedef struct qtaim_crossing {
 #define QTAIM_RAY_NSEG 16
 
 /* attractor reached by adaptive steepest ascent from pt. gmin_out (may be NULL) receives the smallest
- * |grad ln rho| met on the way, which vanishes on an interatomic surface. */
+ * |grad ln rho| met on the way, which vanishes on an interatomic surface. unlisted_out (may be NULL) is set to 1,
+ * and left alone otherwise, when the ascent ends on a maximum of density 1e-8 or more further than 0.5 bohr from
+ * every listed attractor; the nearest one is still returned. */
 QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
-                                         double *scratch, double *gmin_out);
+                                         double *scratch, double *gmin_out, int *unlisted_out);
 /* one direction (unit vector) from the origin, over all of its in-basin segments, per steradian */
 QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
                                        qtaim_ray_accum *out);

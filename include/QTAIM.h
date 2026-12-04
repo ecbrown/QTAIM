@@ -801,7 +801,8 @@ typedef struct qtaim_basin_error {
 
 /* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
  * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-7 bohr per
- * step). The segments of a ray are sampled every 0.3 bohr to 8 bohr, then every 30 percent of r; between samples
+ * step). The segments of a ray are sampled every 0.3 bohr to 8 bohr, then every 30 percent of r (finer near atoms
+ * more than 6 bohr from the origin); between samples
  * they are found where two other basins meet and where |grad ln rho| on the ascent has a minimum along the ray. A
  * segment or gap that neither shows can be missed, and so can a change of surfaces narrower than the meridian scan
  * and the quadrature nodes. */
@@ -813,11 +814,15 @@ typedef struct qtaim_basin_report {
     double  angular_error_E;      /* hartree */
     int64_t n_rays;
     int64_t n_points;
-    int32_t n_unconverged_panels; /* includes rays with more than 16 segments */
-    int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays */
+    int32_t n_unconverged_panels; /* includes rays with more than 16 segments and rays left unresolved */
+    int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays, and no ray was
+                                   * left unresolved (an ascent ending on a maximum of density 1e-8 or more that is
+                                   * not a listed attractor, more than 16 segments, or probes exhausted) */
 } qtaim_basin_report;
 
-/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity. The directions are
+/* One basin: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
+ * to 1e4 bohr and a ray still inside there runs to infinity; without it a ray still inside ends once it has left
+ * every nucleus by 4 bohr and the density is negligible. The directions are
  * (theta, phi) about a pole towards a neighbouring atom. Each meridian is split at the polar angles where the set of
  * interatomic surfaces met by the ray changes (the ray integral has a square-root onset there) and integrated with
  * adaptive Gauss-Kronrod 7/15 panels; the meridians are integrated over phi with the same rule, adaptively, until
@@ -842,8 +847,11 @@ QTAIM_API int32_t qtaim_integrate_atom_adaptive(
 
 /* As qtaim_integrate_atom_adaptive without IQA, for the basin of attractor target in a list of the maxima of the
  * density given by the caller (from a critical-point search): attractor_xyz[3 n_attractors]. The maxima need not
- * belong to nuclei. The list must hold them all: an ascent that reaches none is assigned to the nearest one, and
- * only the sum of the populations shows it. An attractor within 0.3 bohr of a nucleus counts as that atom's (its
+ * belong to nuclei. The list must hold them all: an ascent that reaches none is assigned to the nearest one; when
+ * it ends on a maximum of density 1e-8 or more that lies over 0.5 bohr from every listed one, the report has
+ * converged = 0. This includes maxima in the tail of a Gaussian basis, which the one-attractor-per-nucleus entry
+ * points give to the nearest atom. Maxima of lower density are not reported. The attractors must be finite,
+ * within 1e6 bohr of the origin and 1e-4 bohr apart. An attractor within 0.3 bohr of a nucleus counts as that atom's (its
  * rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0.
  * atom_out->atom_index is target. */
 QTAIM_API int32_t qtaim_integrate_attractor_basin(
