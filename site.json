@@ -894,6 +894,23 @@
       }
     },
     {
+      "slug": "essay-qtaim-in-time",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "What does QTAIM look like when the electron density moves?",
+      "source": "site/articles/essay-qtaim-in-time.html",
+      "files": {},
+      "card": "An animation of H₂⁺ in a superposition: a moving zero-flux surface, population flowing through it, and critical points born and destroyed.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-qtaim-in-time.md"
+      }
+    },
+    {
       "slug": "h2p-r",
       "section": "climb",
       "group": "h2p",

@@ -1,0 +1,151 @@
+# Independent Review: `essay-qtaim-in-time` ("What does QTAIM look like when the electron density moves?")
+
+- **Reviewer:** an AI reviewer agent (Claude), independent of the page's author. Not a human review.
+- **Page:** `site/articles/essay-qtaim-in-time.html`; assets `site/assets/essay-qtaim-in-time/`
+- **Generator and data:** `build/handoff/anim-h2p/` (`compute2.py`, `pop.py`, `an.py`, `an.json`, `render3.py`, `page.py`)
+- **rfwb commit:** none (origin `qtaim`; PySCF research script). QTAIM `master` at `6739b05`, page uncommitted.
+- **Verdict:** **changes required: E11 only** (re-review below). When exactly E11 is applied and the page is otherwise unchanged, the verdict is **passed**.
+
+## Re-review (changed items only)
+
+Compared `build/handoff/anim-h2p/before-review.html` with the regenerated page, and viewed the new media.
+
+- E1, E3: applied in the earlier wording ("inner pair destroyed", "outer pair born"). With the bullet now saying
+  "toward full swing", they agree with section 4. Accepted.
+- E2, E4 to E9: applied. Quoted exact values agree with `exact_pops.log` and with the reviewer's runs, except below.
+- E10: applied; mp4 (96 frames, h264 yuv420p) frame 44 and GIF frame 50 show the cyan inner surface on top.
+  `poster.png` equals the new `frame0.png`.
+- XML parse and guardrail string checks pass.
+- **E11 (required). The exact destruction value 0.9970 is wrong; it is 0.9972.** The fault is in the reviewer's own
+  helper `both.py`, copied into the generator folder: its `axis_pts` discards critical points within 0.001 bohr of a
+  proton, so `exact_run.log` (0.99701) loses the inner saddle before it reaches the nucleus. At cos = 0.9971 the
+  saddle is still there, at z = -0.99956. The condition that the one-sided axial slope at the nucleus vanishes gives
+  0.997172 (bases 14 x 8, 18 x 10, 22 x 12), as does the bisection in `exact.py`, which can be re-run for provenance.
+  In `page.py` and the page, replace both occurrences of `0.9970` (section 5 table, exact row; first bullet) with
+  `0.9972`. The other quoted values are unaffected.
+- Not blocking: the exact values are typed into `page.py`; reading them from a data file would match the site rule
+  better.
+
+The sections below are the first review, of the earlier page.
+
+## Method
+
+Own scripts, two backends through the same code: (a) PySCF core Hamiltonian, aug-cc-pVQZ; (b) a non-Gaussian
+variational solution in prolate spheroidal coordinates, `exp(-p(xi-1)) L_m(2p(xi-1)) P_n(eta)`, 14 x 8 per parity.
+(b) gives E_g = -0.60263421, E_u = -0.16753439 (the known H2+ values at R = 2), unchanged between 10 x 6 and 18 x 10.
+Surfaces were traced with an adaptive integrator; populations are line integrals with separate quadrature.
+
+## Blocking findings
+
+1. **The exact solution differs materially from the page's account of the inner pair.** Going from |cos wt| = 0.9
+   toward 1: aug-cc-pVQZ goes 3 to 5 at 0.96919 (outer maximum and saddle appear) and 5 to 3 at 0.98749 (weak
+   proton's maximum and inner saddle vanish). Exact: 0.97121 and **0.99717** (aug-cc-pV5Z: 0.9705, 0.9926). The
+   Gaussian bases have no nuclear cusp. The film, made in aug-cc-pVQZ, shows three points at |cos wt| = 0.99518 where
+   the exact solution has five (by the transition values, 12 of the 96 frame times have five points exactly, 8 in the
+   film). The page gives no exact value and does not say this.
+2. **Section 3: "They are evaluated separately here" is false** and contradicts the paragraph under the table
+   (the sweep is dN/dt minus the volume term).
+3. **Reynolds table: the six decimals are basis values.** Exact at t = 1.880: dN/dt -0.146202 against -0.147008 (0.5%),
+   sweep -0.031338 against -0.032177 (2.6%), checked with two time steps. The "difference" column (2e-6 there) measures
+   only continuity within the basis, not the error against the exact solution.
+4. **Film: the colours are wrong in the half period with cos wt < 0 and five points.** `render3.py` paints the surfaces
+   in list order, so where they coincide the orange (outer saddle) surface is drawn over the cyan inner surface; the
+   outer part of the inner surface appears orange (frame 44, compare frame 3).
+5. **Sections 4 and 5 use opposite directions without saying so.** Section 4 narrates the approach to full swing (a
+   pair appears, then a different one disappears); the section 5 headers "pair born" (0.9875) and "pair destroyed"
+   (0.9692), and its first bullet, are right only for the swing leaving full amplitude. A reader will take the labels
+   as reversed.
+
+## Derivation
+
+- psi = (g exp(-i E_g t) + u exp(-i E_u t))/sqrt2, so |psi|^2 = (g^2 + u^2)/2 + g u cos wt, w = E_u - E_g.
+- psi* grad psi = [g grad g + u grad u + g grad u exp(-i w t) + u grad g exp(+i w t)]/2; the imaginary part is
+  j = (sin wt)(u grad g - g grad u)/2.
+- del2 g = 2(V - E_g) g and likewise for u, so u del2 g - g del2 u = 2 w g u. Hence div j = w g u sin wt = -drho/dt.
+- For a moving region, dN/dt = volume integral of drho/dt + surface integral of rho v_n; with continuity the first
+  term is minus the outward flux of j.
+
+## Verified
+
+| Item | Result |
+|---|---|
+| psi, rho, j, `u del2 g - g del2 u = 2 w gu`, continuity, Reynolds transport, signs | re-derived, correct |
+| Axial points at cos = 0, 0.9, 0.98, 0.9995 (VQZ) | reproduced; same count and types in the exact solution (nuclear maxima are cusps) |
+| Sequence 3, 5, 3 and VQZ transitions 0.96919, 0.98749 | reproduced (labels wrong, finding 1) |
+| Exact axial points at cos = 0.98 | -1.662, -1.191, -1.000 (nuclear cusp), -0.913, +1.000 |
+| Off-axis critical points, rings | none found. Meridian half-plane grid on both gradient components, clean with no unresolved cells: aug-cc-pVQZ at cos = 0, 0.9, 0.97, 0.972, 0.98, 0.9866, 0.995, 0.998, 0.9995, -0.98; exact at cos = 0, 0.9, 0.97, 0.972, 0.98, 0.9866, 0.995. Exact at 0.998 and 0.9995 left 5 and 39 flagged cells that did not refine to a root (inconclusive); aug-cc-pVQZ at +-0.99999 likewise. Density along the near-nodal valley of g+u at 0.999 and 0.99999, both backends, decreases monotonically away from the axis (x to 7 bohr). Exact at cos < 0 was not run (mirror symmetry). A search, not a proof |
+| Population range 0.0310 to 0.9690 | frame values reproduced; this is the range over frame times. Limit at cos = 1: 0.96916 above the node (exact 0.96915) |
+| Populations at cos = 0.95694, 0.99518, 0.99946, -0.0327 (VQZ) | 0.95797, 0.96797, 0.96903, 0.48256; agree |
+| Five-point rows (VQZ) 0.9866 and 0.9739 | 0.034093 / 0.000066 / 0.034159 and 0.036757 / 0.000682 / 0.037439; agree |
+| Same, exact | 0.9866: 0.03411 / 0.00005 / 0.03416. 0.9739: 0.03678 / 0.00066 / 0.03743 |
+| Exact solution at cos = 0.99518 (film shows three points) | five points confirmed; weak side 0.03204, weak proton's basin 0.000001 |
+| Exact populations above the surface at cos = 0.95694, 0.99946, -0.0327 | 0.95797, 0.96902, 0.48251 (VQZ 0.95797, 0.96903, 0.48256) |
+| Exact N at cos = 0.68359 | 0.850957 (VQZ 0.851019, page 0.85102) |
+| Reynolds row t = 1.880 (VQZ) | dN/dt -0.147008, volume -0.114831, sweep -0.032177, minus flux -0.114828; agree |
+| Same row, exact | dN/dt -0.146202, volume -0.114864, sweep -0.031338; volume and minus flux agree to about 1e-11 |
+| Period 14.44 au = 0.349 fs | correct (exact 14.441) |
+| Other Reynolds rows, TZ and 5Z table rows, half-period sum | compared with `an.json` / `page.py` only, not recomputed |
+| Film | 96 frames, h264 yuv420p 1100 x 640; GIF 96 frames. Frames 0, 3, 4, 24, 44, 47 viewed: counts, population readout, orange only with five points agree; colours fail in frame 44 (finding 4). `five-point.png` shows five |
+| XML parse (wrapped in one root); no `!`, backtick, `mathvariant`, `rgb(`; SVG colours `#rrggbb` | pass |
+| Links and assets | four `h2p-*` pages are `passed` in `site.json`; assets exist. Full site build not run (entry not yet in `site.json`) |
+| Citation | Bader 1990, tagged `[record]`; bibliographic record only |
+
+## Required edits
+
+Make them in `build/handoff/anim-h2p/page.py` and regenerate. So that the exact numbers have provenance, add an exact
+prolate spheroidal computation to `build/handoff/anim-h2p/` (the reviewer's copy is `exact.py` and `both.py` in the
+session scratchpad `rev6/`, which is not durable) and re-run it there.
+
+The exact values quoted below are for comparison. The page's numbers must come from the author's own exact run, passed
+through `an.json`.
+
+**E1. Section 5 table header.** Replace
+`<th class="num">pair born at |cos ωt|</th><th class="num">pair destroyed at |cos ωt|</th>`
+with
+`<th class="num">weak proton’s maximum present below |cos ωt|</th><th class="num">outer pair present above |cos ωt|</th>`
+(the values stay in their columns).
+
+**E2. Section 5 table,** add a last row "exact (prolate spheroidal)" with E_g, E_u, the two transition values and the
+points at 0.98 (reviewer: −0.602634, −0.167534, 0.9972, 0.9712; −1.66, −1.19, −1.00, −0.91, 1.00).
+
+**E3. Section 5, first bullet.** Replace the whole bullet with:
+"All three bases and an exact prolate spheroidal solution of the two orbitals give the same sequence of three, five
+and three critical points toward full swing. Where the outer pair appears is nearly converged (0.969 to 0.971 in
+|cos ωt|; exact 0.9712). Where the weak proton’s maximum and the inner saddle vanish is not: the Gaussian bases, which
+have no nuclear cusp, give 0.983 to 0.993, and the exact value is 0.9972. The film therefore shows three points at
+|cos ωt| = 0.9952, where the exact solution still has five."
+
+**E4. Section 1, after "... is 14.44 atomic units, 0.349 fs."** add:
+"The film and the figures are computed in the aug-cc-pVQZ basis; section 5 says where this differs from the exact
+solution."
+
+**E5. Section 3.** Replace "They are evaluated separately here, and the first is also computed from the current as an
+independent route." with "The volume term is computed from ∂ρ/∂t and, as a second route, from the flux of the current;
+the sweep is obtained by subtracting the volume term from a numerical dN/dt."
+
+**E6. Section 3, definition of the region.** Replace "Take Ω(t) as the region beyond the surface of the saddle
+nearest the midplane." with "Take Ω(t) as the region on the upper side (the side the density moves to when
+cos ωt &gt; 0) of the surface of the saddle nearest the midplane."
+In section 1 replace "the population beyond the inner surface" with "the population above the inner surface".
+
+**E7. Section 3, range.** Replace "The population runs from 0.0310 to 0.9690" with "Over the 96 frame times the
+population runs from 0.0310 to 0.9690".
+
+**E8. Section 4, after the five-point table** add (from the author's exact run):
+"These are aug-cc-pVQZ values. The exact solution gives 0.0341, 0.00005 and 0.0342 at +0.9866, and 0.0368, 0.00066 and
+0.0374 at +0.9739. In the exact solution the maxima at the protons are cusps at ±1 bohr."
+
+**E9. Section 3, under the Reynolds table** add: "The table is in the aug-cc-pVQZ basis; its last column tests
+continuity within that basis only. The exact solution at t = 1.880 gives dN/dt = −0.1462 and a wall sweep of −0.0313."
+(again from the author's exact run).
+
+**E10. `render3.py`.** Draw the inner (cyan) surface after the others, for example iterate
+`sorted(enumerate(surfs), key=lambda p: p[0]==main)`; re-render `png/`, the mp4, the GIF, `poster.png` and
+`five-point.png`.
+
+## Optional
+
+- `site/assets/essay-qtaim-in-time/symmetric.png` is not referenced by the page.
+- `an.py` writes the energies E into `an.json` as typed constants; take them from the computation.
+
+A re-review of the regenerated page is needed before `review.status` may become `passed`.
