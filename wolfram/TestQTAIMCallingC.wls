@@ -130,6 +130,24 @@ assertTrue[
   "WL15 <-> C17 symmetric inertia parity"];
 assertTrue[qtaimCSymmetricInertia[inertiaCases[[1, 1]]]["nNeg"] == 4, "C17 equilibrated inertia of a graded diagonal"];
 
+(* Two s Gaussians 10 bohr apart: the bond point has rho 3.4e-11; native and C17 must agree (review M1) *)
+specFar = <|"atomicZ" -> {1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 10.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {0.45}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.0, 2.0}, "noC" -> {{1.0, 0.0}, {0.0, 1.0}}|>;
+wfnFar = qtaimCreateGTOWfn[specFar];
+Do[
+  weakWL = qtaimCertifyCriticalPoint[wfnFar, {0.0, 0.0, z0}, 1.*^-4];
+  weakC = qtaimCCertifyCriticalPoint[specFar, {0.0, 0.0, z0}, 1.*^-4];
+  assertTrue[{weakWL["status"], weakWL["rank"], weakWL["type"], weakWL["localTestPassed"]} === {0, 3, 2, 1} &&
+    {weakC["status"], weakC["rank"], weakC["type"], weakC["localTestPassed"]} === {0, 3, 2, 1} &&
+    Max[Abs[N[weakWL["xyz"]] - weakC["xyz"]]] < 1.*^-8, "Cross-stack weak bond point"],
+  {z0, {4.879674, 4.929674}}];
+assertTrue[qtaimSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}] === qtaimCSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}],
+  "Antisymmetric input parity"];
+assertTrue[FailureQ[qtaimSymmetricInertia[IdentityMatrix[5]]] && FailureQ[qtaimCSymmetricInertia[IdentityMatrix[5]]],
+  "Inertia argument checks"];
+
 (* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
 rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};
 rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]] -

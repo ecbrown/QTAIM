@@ -538,39 +538,51 @@ qtaimEvalDensityPoint[wfn_Association, xyz_List, derivOrder_Integer, needKin_Int
 qtaimEvalDensityBatch[wfn_Association, pts_List, derivOrder_Integer: 0, needKin_Integer: 0] :=
   Map[Function[{pt}, qtaimEvalDensityPoint[wfn, pt, derivOrder, needKin]], pts];
 
+(* Newton step H^-1 g in the eigenbasis of H, with no absolute threshold; None where H vanishes.
+   Mirrors qtaim_newton_step3 with the sign of the correction to subtract *)
+qtaimNewtonStep3[h_, g_] := Module[{evals, evecs, big, v, gk, lam},
+  {evals, evecs} = Eigensystem[N[h]];
+  big = Max[Abs[evals]];
+  If[!(big > 0), Return[None, Module]];
+  Total[Table[
+    v = Normalize[evecs[[k]]];
+    gk = v . N[g];
+    lam = evals[[k]];
+    If[Abs[lam] < 10^-10 big && Abs[gk] < 10^-12 big, {0., 0., 0.},
+      If[Abs[lam] < 10^-14 big, lam = If[lam < 0, -1, 1] 10^-14 big];
+      v gk / lam],
+    {k, 3}]]
+];
+
 (* Refine a 3D critical point of rho(r) and apply the sampled local test; the name "Certify" is historical.
    status is 0 when the iteration converged, else -6 *)
 qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := Module[
-  {x, it, ptData, g, h, step, eigs, rank, sig, cpType, rad, invH, corners, maxDiffH, yPt, kRad, bound, passed,
-   evals, evecs, big, gk, left, converged},
-  x = seedXYZ;
+  {x, it, ptData, g, h, step, len, eigs, evals, evecs, big, rank, sig, cpType, rad, invH, corners, maxDiffH, yPt,
+   kRad, bound, passed, left, converged},
+  x = N[seedXYZ];
   Do[
     ptData = qtaimEvalDensityPoint[wfn, x, 2, 0];
     g = ptData["grad"];
-    h = ptData["hess"];
-    step = Quiet[Check[LinearSolve[h, g], None]];
+    h = (1/2) (ptData["hess"] + Transpose[ptData["hess"]]);
+    step = qtaimNewtonStep3[h, g];
     If[step === None, Break[]];
-    If[Norm[g] < 10^-13 && Norm[step] < 10^-8, Break[]];
-    If[Norm[step] > 0.25, step = 0.25 * step / Norm[step]];
+    len = Norm[step];
+    If[!(len >= 10^-12), Break[]];
+    If[len > 0.25, step = 0.25 step / len];
     x = x - step,
     {it, 1, 35}
   ];
   ptData = qtaimEvalDensityPoint[wfn, x, 2, 0];
   g = ptData["grad"];
   h = (1/2) * (ptData["hess"] + Transpose[ptData["hess"]]);
-  eigs = Sort[Eigenvalues[N[h]]];
+  left = qtaimNewtonStep3[h, g];
+  converged = left =!= None && TrueQ[Norm[left] < 10^-8];
   {evals, evecs} = Eigensystem[N[h]];
+  evecs = Map[Normalize, evecs];
+  eigs = Sort[evals];
   big = Max[Abs[evals]];
-  (* the Newton step left at the final point, in the eigenbasis; none where the Hessian vanishes *)
-  converged = big > 0 && (
-    left = Total[Table[
-      gk = Normalize[evecs[[k]]] . N[g];
-      If[Abs[evals[[k]]] < 10^-10 big && Abs[gk] < 10^-12 big, {0., 0., 0.},
-        Normalize[evecs[[k]]] gk / (If[evals[[k]] < 0, -1, 1] Max[Abs[evals[[k]]], 10^-14 big])],
-      {k, 3}]];
-    Norm[left] < 10^-8);
-  rank = If[big > 10^-12, Count[eigs, _?(Abs[#] > 10^-10 big &)], 0];
-  sig = If[big > 10^-12, Count[eigs, _?(# > 10^-10 big &)] - Count[eigs, _?(# < -10^-10 big &)], 0];
+  rank = If[big > 0, Count[eigs, _?(Abs[#] > 10^-10 big &)], 0];
+  sig = If[big > 0, Count[eigs, _?(# > 10^-10 big &)] - Count[eigs, _?(# < -10^-10 big &)], 0];
   cpType = Which[
     rank < 3, 0,
     sig == -3, 1,
@@ -579,11 +591,11 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
     sig == 3, 4,
     True, 0
   ];
-  rad = N[halfWidth];
-  invH = Quiet[Check[Inverse[N[h]], None]];
+  rad = If[N[halfWidth] > 0, N[halfWidth], 1.*^-4];
   passed = 0;
   kRad = -1.0;
-  If[converged && invH =!= None && rank == 3,
+  If[converged && rank == 3 && ptData["rho"] > 0,
+    invH = Sum[Outer[Times, evecs[[k]], evecs[[k]]] / evals[[k]], {k, 3}];
     corners = Tuples[{-rad, 0.0, rad}, 3];
     maxDiffH = Max[
       Map[
@@ -595,7 +607,7 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
     ];
     yPt = Norm[invH . N[g], Infinity];
     bound = yPt + 1.25 * maxDiffH * rad;
-    If[bound < rad && 1.25 * maxDiffH < 1.0 && ptData["rho"] > 10^-12, passed = 1; kRad = bound]
+    If[bound < rad && 1.25 * maxDiffH < 1.0, passed = 1; kRad = bound]
   ];
   <|
     "xyz" -> x,
@@ -649,16 +661,24 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
 qtaimHalfExp[r_] := IntegerPart[MantissaExponent[r, 2][[2]] / 2];
 
 (* Inertia after an equilibrating diagonal congruence by powers of two; mirrors qtaim_symmetric_inertia *)
+qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] :=
+  Failure["InertiaArgument", <||>] /; !qtaimInertiaArgumentsQ[a, err, tol];
+
+qtaimInertiaArgumentsQ[a_, err_, tol_] := MatrixQ[a, NumericQ] && 1 <= Length[a] <= 4 &&
+  Dimensions[a] === {Length[a], Length[a]} && NumericQ[tol] &&
+  (err === None || (MatrixQ[err, NumericQ] && Dimensions[err] === Dimensions[a] && Min[err] >= 0));
+
 qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[
   {n, aS, eS, idx, m, big, sub, s, fixed, k, it, r, step, b, f, e, cut, nPos, nNeg, nUnd},
   n = Length[a];
   aS = N[(a + Transpose[a]) / 2];
   eS = If[err === None, ConstantArray[0., {n, n}], N[MapThread[Max, {err, Transpose[err]}, 2]]];
-  idx = Select[Range[n], Max[Abs[aS[[#]]], eS[[#]]] > 0 &];
+  (* a row is dropped as exactly zero only if neither it nor its column holds anything, as in C *)
+  idx = Select[Range[n], Max[Abs[N[a[[#]]]], Abs[N[a[[All, #]]]], eS[[#]]] > 0 &];
   m = Length[idx];
   {nPos, nNeg, nUnd} = {0, 0, 0};
   If[m > 0,
-    big = Max[Abs[aS], eS];
+    big = Max[Abs[N[a]], eS];
     sub = aS[[idx, idx]];
     s = If[err === None, Abs[sub], MapThread[Max, {eS[[idx, idx]], $MachineEpsilon Abs[sub]}, 2]];
     fixed = If[err === None, Map[Max[Abs[#]] <= 64 $MachineEpsilon big &, sub], ConstantArray[False, m]];

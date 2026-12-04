@@ -151,6 +151,10 @@ int main(void)
     }
     expect(4, a, d, 2, 2, 0, 0, "error bounds in other units");
 
+    /* a purely antisymmetric input has a zero symmetric part but no zero row: undetermined (review L5) */
+    static const double anti[4] = {0.0, 1.0, -1.0, 0.0};
+    expect(2, anti, NULL, 0, 0, 0, 2, "antisymmetric input");
+
     int32_t in[4];
     check(qtaim_symmetric_inertia(5, base, NULL, 0.0, in) == QTAIM_ERR_ARG &&
               qtaim_symmetric_inertia(4, NULL, NULL, 0.0, in) == QTAIM_ERR_ARG,
