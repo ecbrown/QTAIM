@@ -91,32 +91,51 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
-## Known issues in 1.6.0
+## Changes and known issues in 1.7.0
 
-- Do not load a four-component (spinor) `.wfn` or `.wfx` file: it is accepted, and only the large component is returned,
-  without an error.
-- Interaction energies (IQA) of open-shell wavefunctions reloaded from a `.wfn` or `.wfx` file are wrong, because a
-  closed-shell exchange formula is applied (reproduced: a helium triplet is off by 0.67 hartree, a lithium doublet by
-  0.087 hartree).
+### Behaviour changes from 1.6.0
 
-- Interaction energies of open-shell wavefunctions built by the geometry-only constructor
-  (`qtaim_wfn_from_caveman`) are also wrong: no exchange is applied (a helium triplet is off by 1.35 hartree).
-- **Basin populations of well-separated fragments can be badly wrong without any error** (computed without IQA): two
-  helium atoms 34 bohr apart each integrate to 4 electrons, 8 in place of 4 in all. In a 6-31G test it begins between
-  10 and 12 bohr.
+- `qtaim_integrate_basins`, `_sym`, `_flat`, `_tol`, `_zero_ode` and `_zero_ode_flat` return `QTAIM_ERR_CONVERGE`
+  (-6), with every result written, when some basin is not converged. This includes ordinary lithium compounds in some
+  bases (LiH and LiF in 6-31G*, LiH in def2-TZVP), whose density has a small maximum in the tail of the basis behind
+  Li, and molecules with a non-nuclear attractor. `qtaim_integrate_density_basins` gives such a maximum its own basin.
+  A caller that takes any non-zero status as no result must change (`examples/example_h2_iqa.c` ignores the status).
+- `qtaim_integrate_atom_adaptive` and `qtaim_integrate_attractor_basin` return `QTAIM_OK` with
+  `report.converged = 0`: read the report.
+- IQA requests return the new `QTAIM_ERR_UNSUPPORTED` (-8) where the data do not determine the pair density
+  (fractional occupations, open-shell `.wfn` files, spin-orbit files). Four-component files are refused with -8,
+  incomplete or inconsistent files with -5. Programs with their own list of status values, among them the PySCF
+  bridge, do not yet name -8.
+- The critical-point search costs much more CPU time than in 1.6.0, one to two orders of magnitude in some systems
+  (one review measured cubane 6-31G* at 17 s against 2.3 s, and Li8 PBE/6-31G* at 23 s against 0.09 s, where 1.6.0
+  missed four points). Newton refinement now returns -6 when it does not converge.
 
-- **Truncated or incomplete `.wfx` files can load without an error** and give wrong results: a file cut off inside its
-  state density matrices loads as a molecule with fewer electrons, and an empty, garbled or cut-off two-electron density
-  block is accepted as exact (for HeH⁺ an empty block drops about 1 hartree of electron repulsion). Check the electron
-  count of a loaded wavefunction against the file.
-- **Loading a truncated `.wfn` file can read out of bounds:** a file cut off inside a centre or type-assignment line
-  makes the loader read past the end of its buffer. Load only complete files.
-- **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model and
-  otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
-- **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population (zero
-  for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
+### Fixed since 1.6.0
 
-Fixes are in progress.
+- Four-component files are no longer read as their large component.
+- Open-shell interaction energies, from reloaded files and from `qtaim_wfn_from_caveman`, now use exchange per spin,
+  or are refused.
+- Basin populations of well-separated fragments are no longer counted twice.
+- Truncated or incomplete `.wfx` and `.wfn` files are refused or withheld, and truncated `.wfn` files are no longer
+  read out of bounds.
+- The critical-point search finds points that 1.6.0 missed.
+
+### Still open
+
+- **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model
+  and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
+- **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population
+  (zero for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
+- `qtaim_wfn_create_raw_prims` overflows the stack for an occupied primitive with lx, ly or lz above 6.
+- The critical-point search is sampled and carries no completeness guarantee.
+- Basin error estimates are differences of successive rules, not bounds. `max_rays` does not limit the first mesh.
+  L(Ω) and volumes have no angular estimate; a single ray near tangency can be wrong by up to 4e-4 electron per
+  steradian; `converged` does not cover radial panels accepted at the bisection limit. See `include/QTAIM.h`.
+- A self-consistent `.wfx` that stores a density as non-orthonormal rows is refused. In a `.wfn`, the mark of an
+  unavailable pair density follows `END DATA` and is lost if the file is cut there.
+- A `.wfx` or `.wfn` without the optional end markers that is cut exactly between blocks cannot be recognised.
+- With a spin-free X2C file, `G` and `E_IQA` use non-relativistic operators.
+- The Wolfram native reference has no critical-point search.
 
 ## Machine-checked proofs
 

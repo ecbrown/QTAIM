@@ -261,7 +261,8 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  *   mo_prim_coeffs     : [n_mo * n_prims] row-major unnormalized primitive coefficients
  *   rdm1_mo_optional   : nullable [n_mo * n_mo] non-diagonal 1-RDM (e.g. ZVEC_RELAXED / CI_UNRELAXED)
  *   check_unit_mos     : 1 for scalar orthonormal MOs/NOs; 0 for split multi-channel 2c/4c spinor rows
- *                        (with more than one electron such a handle starts at QTAIM_XC_UNAVAILABLE) */
+ *                        (with more than one electron such a handle starts at QTAIM_XC_UNAVAILABLE)
+ * Known defect: do not pass an occupied primitive with lx, ly or lz above 6; the call overflows the stack. */
 QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
     int32_t n_atoms,
     const double *atomic_Z,
@@ -362,7 +363,12 @@ QTAIM_API int32_t qtaim_wfn_set_active_2rdm(
  * values, a block opened and not closed, a .wfn without END DATA, an extended .wfx without <End of WFX File>, or a
  * handle whose electron count differs from <Number of Electrons> by more than 1e-3. A file without the optional
  * markers that is cut exactly between blocks cannot be recognised. In spin-free X2C files the orbitals give the
- * determinant and its exchange, but G and E_IQA use non-relativistic operators: E_IQA is not the source energy. */
+ * determinant and its exchange, but G and E_IQA use non-relativistic operators: E_IQA is not the source energy.
+ * Known limits: a self-consistent .wfx that stores a density as non-orthonormal rows (for instance a picture-change
+ * corrected density) is refused with QTAIM_ERR_PARSE, because the electron count is compared with the sum of the row
+ * occupations. In a .wfn the mark of an unavailable pair density is the line after END DATA: a file cut there, or
+ * rewritten by a tool that stops at END DATA, loads with exchange if its occupations look like a determinant.
+ * Orthonormality is judged to 1e-3. */
 QTAIM_API qtaim_wfn *qtaim_wfn_load_file(
     const char *path,
     int32_t *format_out,
@@ -816,7 +822,7 @@ QTAIM_API int32_t qtaim_integrate_basins_flat(
     double *summary_out4);
 
 /* Radial quadrature report of one basin. The estimates cover the radial rule only; the angular estimate is in
- * qtaim_basin_report. */
+ * qtaim_basin_report. There is no converged member: qtaim_integrate_basins_tol says it by QTAIM_ERR_CONVERGE. */
 typedef struct qtaim_basin_error {
     double  radial_error_N;       /* electrons: sum of |Kronrod - Gauss| over accepted panels */
     double  radial_error_L;       /* hartree, for int (K - G) */
@@ -830,7 +836,17 @@ typedef struct qtaim_basin_error {
  * more than 6 bohr from the origin); between samples
  * they are found where two other basins meet and where |grad ln rho| on the ascent has a minimum along the ray. A
  * segment or gap that neither shows can be missed, and so can a change of surfaces narrower than the meridian scan
- * and the quadrature nodes. */
+ * and the quadrature nodes. Further limits:
+ *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
+ *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
+ *  - L = K - G and the volume have no angular error estimate. On H2O the angular error of L(O) at tol_N 5e-5 was
+ *    fifteen times the radial estimate, and volumes converge more slowly than populations.
+ *  - A single ray near tangency to an interatomic surface has been seen wrong by up to 4e-4 electron per steradian.
+ *  - A missing attractor is detected only where a sampled ascent ends on it, on a maximum of density 1e-8 or more
+ *    over 0.5 bohr from every listed one. A listed point that is no maximum is accepted (a point in the vacuum gets
+ *    no electrons and converged = 1).
+ *  - An incomplete attractor list can cost about ten times the complete one before it reports converged = 0, and a
+ *    very extended system (a chain of 290 bohr) can run out of ray probes and report converged = 0. */
 typedef struct qtaim_basin_report {
     double  radial_error_N;
     double  radial_error_L;
@@ -856,7 +872,12 @@ typedef struct qtaim_basin_report {
  * sizes the meridian scan (one interval per 4 points, 8 to 64) and n_phi the first mesh in phi (one sector per 32
  * points, at least 2). Atomic IQA energies cover all of space exactly once: the ascent follows grad ln(rho), which
  * remains defined where rho underflows. qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3
- * and max_rays = 400000 per atom. */
+ * and max_rays = 400000 per atom.
+ *
+ * max_rays limits refinement only: the first mesh is always evaluated in full, and it grows as tol_N falls (a call
+ * with max_rays = 1 can take thousands of rays). n_theta and n_phi must be moderate; values near INT32_MAX overflow.
+ * QTAIM_OK does not mean converged: this call and qtaim_integrate_attractor_basin return QTAIM_OK with
+ * report_out->converged = 0, and say nothing when report_out is NULL. */
 QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -983,7 +1004,8 @@ QTAIM_API int32_t qtaim_integrate_density_basins_flat(
     double *summary_out14);
 
 /* One direction (unit vector dir3) from the nucleus of an atom, integrated over all of its in-basin segments, per
- * steradian: out11 = {N, dx, dy, dz, volume, G, K, V_IQA, radial error of N, of K - G, of G + V_IQA}. */
+ * steradian: out11 = {N, dx, dy, dz, volume, G, K, V_IQA, radial error of N, of K - G, of G + V_IQA}. No flag says
+ * that the segments of the ray were left unresolved. */
 QTAIM_API int32_t qtaim_ray_basin_integrals(
     const qtaim_wfn *wfn,
     int32_t atom,
