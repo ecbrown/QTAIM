@@ -143,6 +143,8 @@ struct qtaim_wfn {
 
 /* Gaussian exponents that the constructors accept: finite, positive and within a range that keeps pair sums, products
  * and the prefactors built from them finite. A NaN or negative exponent led out of bounds in the integral tables. */
+#define QTAIM_MAX_SQUARE 46340 /* largest count whose square is a 32-bit integer */
+
 #define QTAIM_ALPHA_MIN 1e-30
 #define QTAIM_ALPHA_MAX 1e30
 

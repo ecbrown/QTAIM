@@ -638,6 +638,7 @@ qtaim_wfn *qtaim_wfn_create_gto(
         (cart != 0 && cart != 1) || n_no <= 0 || !no_occ || !no_C) {
         return NULL;
     }
+    if (n_no > QTAIM_MAX_SQUARE) return NULL; /* the matrices over orbitals and AOs are indexed in 32 bits */
     if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_all_finite(atom_xyz, 3 * (size_t)n_atoms) ||
         !qtaim_all_finite(no_occ, (size_t)n_no)) {
         return NULL;
@@ -656,9 +657,13 @@ qtaim_wfn *qtaim_wfn_create_gto(
         }
         int nc = qtaim_build_shell_polys(l, cart, polys);
         nao += nc;
+        if (nao > QTAIM_MAX_SQUARE) return NULL;
+        int64_t shell_terms = 0;
         for (int k = 0; k < nc; ++k) {
-            total_terms += np * polys[k].n_terms;
+            shell_terms += (int64_t)np * polys[k].n_terms;
         }
+        if (shell_terms > INT32_MAX - (int64_t)total_terms) return NULL;
+        total_terms += (int32_t)shell_terms;
         if (!qtaim_alphas_ok(prim_exponents + n_prim_all, (size_t)np) ||
             !qtaim_all_finite(prim_coeffs + n_prim_all, (size_t)np)) {
             return NULL;

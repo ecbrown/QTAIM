@@ -273,7 +273,8 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  * handle with unused primitives of total 7 or 8, and the loader refuses the file.
  * Numbers: every Gaussian exponent must be finite and within [1e-30, 1e30], and every charge, coordinate, occupation,
  * coefficient and 1-RDM element finite; otherwise the result is NULL with QTAIM_ERR_ARG. At most 46340 primitives
- * and orbitals (QTAIM_ERR_RANGE). qtaim_wfn_create_gto applies the same rules and returns NULL.
+ * and orbitals (QTAIM_ERR_RANGE). qtaim_wfn_create_gto applies the same rules to its numbers, takes at most 46340
+ * orbitals and AO functions, and returns NULL otherwise.
  * qtaim_wfn_set_edf_primitives and qtaim_wfn_set_cumulant_modes return QTAIM_ERR_ARG for such values and leave the
  * handle as it was. */
 QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(

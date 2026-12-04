@@ -231,7 +231,10 @@ withCWfn[spec_Association, bodyFn_] := Module[
     nModes = Length[modes];
     pLams = allocDouble[Map[Function[{m}, m["lambda"]], modes]];
     pMats = allocDouble[Map[Function[{m}, m["aoMat"]], modes]];
-    ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]
+    With[{rc = ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]},
+      If[rc != 0,
+        ffi["wfnDestroy"][wfnPtr];
+        Return[Failure["CCumulantError", <|"Code" -> rc|>], Module]]]
   ];
 
   res = bodyFn[wfnPtr];

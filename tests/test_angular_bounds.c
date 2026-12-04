@@ -13,6 +13,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int n_fail = 0;
@@ -301,6 +302,26 @@ static void test_numbers(qtaim_ctx *ctx)
     check(!qtaim_wfn_create_raw_prims(1, Z1, X1, 46341, cen, type, NULL, e, 1, occ, C, NULL, 0, NULL, NULL, &st) &&
               st == QTAIM_ERR_RANGE,
           "too many primitives");
+    /* the GTO constructor: more orbitals or AO functions than its square matrices can index */
+    int32_t sa[1] = {0}, sl[1] = {0}, np[1] = {1};
+    double c[1] = {1.0};
+    check(!qtaim_wfn_create_gto(1, Z1, X1, 1, sa, sl, np, e, c, 0, 1, 46341, occ, C), "too many GTO orbitals");
+    enum { NSH = 65536 };
+    int32_t *many = (int32_t *)calloc(3 * NSH, sizeof(int32_t));
+    double *num = (double *)malloc(2 * NSH * sizeof(double));
+    if (many && num) {
+        for (int k = 0; k < NSH; ++k) {
+            many[2 * NSH + k] = 1; /* one primitive per s shell on atom 0 */
+            num[k] = 1.0;
+            num[NSH + k] = 1.0;
+        }
+        check(!qtaim_wfn_create_gto(1, Z1, X1, NSH, many, many + NSH, many + 2 * NSH, num, num + NSH, 0, 1, 1, occ, C),
+              "too many AO functions");
+    } else {
+        check(0, "allocation");
+    }
+    free(many);
+    free(num);
 }
 
 int main(void)

@@ -1458,7 +1458,7 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
         if (status_out) *status_out = QTAIM_ERR_ARG;
         return NULL;
     }
-    if (n_prims > 46340 || n_mo > 46340) { /* the square matrices over them are indexed in 32 bits */
+    if (n_prims > QTAIM_MAX_SQUARE || n_mo > QTAIM_MAX_SQUARE) { /* the square matrices over them are indexed in 32 bits */
         if (status_out) *status_out = QTAIM_ERR_RANGE;
         return NULL;
     }

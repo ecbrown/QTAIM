@@ -226,7 +226,7 @@ assertTrue[Abs[basOST["populationClosureResidual"]] < 1.*^-4,
    tol_E 3*^-4. *)
 eAtoms = Table[qtaimCIntegrateAtomAdaptive[specH2p, a, 10, 16, 5.*^-5, 3.*^-4, 400000, 1, 2, 4], {a, 0, 1}];
 eTotal = Total[Map[#["EIQA"] &, eAtoms]];
-assertTrue[And @@ Map[#["report"]["converged"] == 1 &, eAtoms] && Abs[eTotal - (-0.4919650417507121)] < 3.*^-4,
+assertTrue[And @@ Map[#["report"]["converged"] == 1 &, eAtoms] && Abs[eTotal - (-0.4919650417507121)] < 5.*^-5,
   "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[eTotal]]];
 
 h4 = {{2.5, 0.1, 0.0, 0.0}, {0.1, -1.4, 0.0, 0.0}, {0.0, 0.0, -3.2, 0.0}, {0.0, 0.0, 0.0, -0.9}};
