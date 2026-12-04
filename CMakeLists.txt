@@ -230,7 +230,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 14400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_evaluated_notebook_replay

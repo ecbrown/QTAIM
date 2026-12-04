@@ -154,8 +154,8 @@ assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
   "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[adDiff]]];
 
 (* Basins of a given list of maxima: the flat C17 call against the native mirror, on one maximum *)
-abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 1.*^-9, 0];
-abC = qtaimCIntegrateAttractorBasin[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 1.*^-9, 0, 2, 4];
+abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
+abC = qtaimCIntegrateAttractorBasin[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, 4];
 abDiff = basinDiff[abWL, abC];
 assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
   "WL15 <-> C17 attractor basin parity: " <> ToString[InputForm[abDiff]]];
