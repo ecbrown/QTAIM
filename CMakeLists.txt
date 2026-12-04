@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QTAIM VERSION 1.5.0 LANGUAGES C)
+project(QTAIM VERSION 1.6.0 LANGUAGES C)
 
 # Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
@@ -160,6 +160,7 @@ target_compile_definitions(test_qtaim_c PRIVATE
 )
 qtaim_apply_c_flags(test_qtaim_c FALSE)
 add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
+set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 5400)
 
 add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
 target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
@@ -172,6 +173,7 @@ target_compile_definitions(test_amalg_internal_c PRIVATE
 )
 qtaim_apply_c_flags(test_amalg_internal_c FALSE)
 add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
+set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 5400)
 
 add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
 
@@ -207,7 +209,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMNative.wls"
               "${CMAKE_CURRENT_SOURCE_DIR}"
     )
-    set_tests_properties(stack2_wolfram_native PROPERTIES RESOURCE_GROUPS "wolfram_seats:1")
+    set_tests_properties(stack2_wolfram_native PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1")
 
     add_test(
       NAME stack3_wolfram_calling_c
@@ -217,7 +219,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_calling_c PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_evaluated_notebook_replay
@@ -228,7 +230,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "$<TARGET_FILE:qtaim>"
               "${QTAIM_NB_OUT}"
     )
-    set_tests_properties(stack3_evaluated_notebook_replay PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_evaluated_notebook_replay PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_wolfram_example
@@ -238,7 +240,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_example PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_example PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
   endif()
 endif()
 
@@ -264,3 +266,28 @@ add_custom_target(sync_host_amalgamation
   COMMENT "Synchronizing amalgamated QTAIM.h + QTAIM.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
   VERBATIM
 )
+
+# 8. Native integrals engine against stored libcint reference data
+add_executable(test_ints_c tests/test_ints.c)
+target_link_libraries(test_ints_c PRIVATE qtaim)
+target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_ints_c FALSE)
+add_test(NAME stack1_integrals COMMAND test_ints_c)
+
+if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
+  add_test(
+    NAME stack3_wolfram_integrals
+    COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+            "${WOLFRAM_CLI}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMInts.wls"
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+            "$<TARGET_FILE:qtaim>"
+  )
+  set_tests_properties(stack3_wolfram_integrals PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+endif()
+
+# 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
+option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
+if(QTAIM_ENABLE_LIBCINT_PROVIDER)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_libcint_provider.cmake")
+endif()

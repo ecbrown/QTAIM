@@ -638,38 +638,41 @@ int main(void)
             return 1;
         }
 
-        /* 9d. Polyatomic H2O RHF/6-31G* (PySCF wfn, E_SCF = -76.0091080): PER-ATOM populations,
-         * G and L against the ray integrator on a finer grid, IQA sum against the SCF energy,
-         * and serial == threaded bit for bit.  Totals alone did not catch the former classifier. */
+        /* 9d. Polyatomic H2O RHF/6-31G* (PySCF wfn, E_SCF = -76.0091080): the atomic IQA energies cover all of
+         * space once. Sum against the SCF energy and the summed error estimates, per atom between two angular
+         * levels, populations to 1e-4 e, and serial == threaded bit for bit on the first mesh. */
         {
             char path[1024];
             int32_t fmt = 0, rep = 0, st = 0;
             double oerr = 1.0;
             snprintf(path, sizeof(path), "%s/tests/data/h2o_rhf_631gs.wfn", QTAIM_SOURCE_DIR);
             qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
-            qtaim_atom_result a_ref[3], a_ser[3], a_thr[3];
-            double s_ser[4] = {0.0}, s_thr[4] = {0.0};
+            qtaim_atom_result a0_ser, a0, a1[2];
+            qtaim_basin_report r0_ser, r0, r1[2];
+            memset(&r0_ser, 0, sizeof(r0_ser));
+            memset(&r0, 0, sizeof(r0));
             if (!w ||
-                qtaim_integrate_basins(ctx, w, 32, 64, 60, 0, a_ref, NULL, NULL) != QTAIM_OK ||
-                qtaim_integrate_basins_zero_ode(ctx_ser, w, 22, 40, 56, 1, a_ser, s_ser) != QTAIM_OK ||
-                qtaim_integrate_basins_zero_ode(ctx,     w, 22, 40, 56, 1, a_thr, s_thr) != QTAIM_OK) {
+                qtaim_integrate_atom_adaptive(ctx_ser, w, 1, 24, 48, 5e-5, 3e-3, 0, 1, &a0_ser, &r0_ser) != QTAIM_OK ||
+                qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-5, 3e-3, 0, 1, &a0, &r0) != QTAIM_OK ||
+                qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 400000, 1, &a1[0], &r1[0]) != QTAIM_OK ||
+                qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-5, 3e-3, 400000, 1, &a1[1], &r1[1]) != QTAIM_OK) {
                 fprintf(stderr, "FAIL: H2O basin integration (%s)\n", path);
                 return 1;
             }
-            if (memcmp(a_ser, a_thr, sizeof(a_ser)) != 0 || memcmp(s_ser, s_thr, sizeof(s_ser)) != 0) {
-                fprintf(stderr, "FAIL: H2O basins_zero_ode serial != threaded\n");
+            if (memcmp(&a0_ser, &a0, sizeof(a0)) != 0 || memcmp(&r0_ser, &r0, sizeof(r0)) != 0) {
+                fprintf(stderr, "FAIL: H2O adaptive basin serial != threaded\n");
                 return 1;
             }
-            for (int a = 0; a < 3; ++a) {
-                if (fabs(a_thr[a].N - a_ref[a].N) > 1e-3 || fabs(a_thr[a].G - a_ref[a].G) > 1e-3 ||
-                    fabs(a_thr[a].L - a_ref[a].L) > 1e-3) {
-                    fprintf(stderr, "FAIL: H2O atom %d N=%.6f/%.6f G=%.6f/%.6f L=%.2e/%.2e\n", a,
-                            a_thr[a].N, a_ref[a].N, a_thr[a].G, a_ref[a].G, a_thr[a].L, a_ref[a].L);
-                    return 1;
-                }
-            }
-            if (fabs(s_thr[2] - (-76.0091080)) > 2e-3) {
-                fprintf(stderr, "FAIL: H2O basins_zero_ode sum E_IQA=%.6f\n", s_thr[2]);
+            double sum_N = a1[0].N + 2.0 * a1[1].N, sum_E = a1[0].E_IQA + 2.0 * a1[1].E_IQA;
+            double est_E = r1[0].angular_error_E + r1[0].radial_error_E +
+                           2.0 * (r1[1].angular_error_E + r1[1].radial_error_E);
+            printf("H2O IQA: N(O)=%.6f N(H)=%.6f sumN-10=%.1e E(O)=%.6f E(H)=%.6f dE=%.2e estimate=%.2e\n", a1[0].N,
+                   a1[1].N, sum_N - 10.0, a1[0].E_IQA, a1[1].E_IQA, sum_E + 76.0091080, est_E);
+            if (!r1[0].converged || !r1[1].converged || fabs(sum_N - 10.0) > 1e-4 || fabs(a1[0].N - 9.165775) > 1e-4 ||
+                fabs(a1[1].N - 0.417113) > 1e-4 || fabs(sum_E + 76.0091080) > 3e-3 ||
+                fabs(sum_E + 76.0091080) > est_E ||
+                fabs(a1[1].E_IQA - a0.E_IQA) > r0.angular_error_E + r1[1].angular_error_E) {
+                fprintf(stderr, "FAIL: H2O adaptive IQA gates\n");
                 return 1;
             }
             /* both bond paths from an O-H bond point must terminate: one on O, one on that H,
@@ -698,6 +701,33 @@ int main(void)
             qtaim_wfn_destroy(w);
         }
 
+        /* 9d'. LiH RHF/6-31G* (PySCF wfn, E_SCF = -7.9806512): the H rays leave and re-enter the basin, so the
+         * first-segment rule lost electrons; |L(Li)| gates the crossing position (a loose ascent left 1e-5 hartree);
+         * and the sum of E_IQA of qtaim_integrate_basins. */
+        {
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0, sum[4] = {0.0};
+            snprintf(path, sizeof(path), "%s/tests/data/lih_rhf_631gs.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            qtaim_atom_result ar[2], coarse;
+            qtaim_basin_report rc;
+            if (!w || qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) != QTAIM_OK ||
+                qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-4, 3e-2, 400000, 1, &coarse, &rc) != QTAIM_OK) {
+                fprintf(stderr, "FAIL: LiH basin integration (%s)\n", path);
+                return 1;
+            }
+            printf("LiH IQA: N(Li)=%.6f N(H)=%.6f E=%.7f %.7f dE=%.2e\n", ar[0].N, ar[1].N, ar[0].E_IQA, ar[1].E_IQA,
+                   sum[2] + 7.980651244);
+            if (fabs(sum[0]) > 1e-4 || fabs(ar[0].N - 2.094395) > 1e-4 || fabs(ar[1].N - 1.905604) > 1e-4 || fabs(ar[0].L) > 4e-6 ||
+                fabs(sum[2] + 7.980651244) > 3e-3 ||
+                fabs(coarse.E_IQA - ar[1].E_IQA) > rc.angular_error_E + 3e-3) {
+                fprintf(stderr, "FAIL: LiH gates\n");
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
         /* 9e. H2CO PBE0/def2-TZVP (PySCF wfn): per-atom populations against an independent
          * code, critic2 bisection integration on a 120 x 180 angular grid. */
         {
@@ -713,7 +743,7 @@ int main(void)
                 return 1;
             }
             for (int a = 0; a < 4; ++a) {
-                if (fabs(ar[a].N - n_c2[a]) > 1e-3) {
+                if (fabs(ar[a].N - n_c2[a]) > 3e-4) {
                     fprintf(stderr, "FAIL: H2CO atom %d N=%.6f critic2=%.5f\n", a, ar[a].N, n_c2[a]);
                     return 1;
                 }
@@ -782,20 +812,52 @@ int main(void)
             }
         }
 #endif
-        if (fabs((rhd.N_atom1 + rhd.N_atom2) - 1.0) > 1e-14 ||
-            fabs((rhd.E_IQA_atom1 + rhd.E_IQA_atom2) - rhd.E_total_max) > 1e-14 ||
-            !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) ||
-            !(fabs(rhd.beta_zzz) > 1e-4) ||
-            !(rhd.n_photon > 1e-4)) {
-            fprintf(stderr, "FAIL: HD+ All-Switches-On summit gate N=%.12f NQCC=%.3f beta=%.3e nph=%.3e\n",
-                    rhd.N_atom1 + rhd.N_atom2, rhd.NQCC_D_kHz, rhd.beta_zzz, rhd.n_photon);
+        if (!isnan(rhd.N_atom1) || !isnan(rhd.E_DBOC) || !isnan(rhd.E_nonBO_shift) || !isnan(rhd.E_total_max) ||
+            !isnan(rhd.E_IQA_atom1) || !isnan(rhd.n_photon)) {
+            fprintf(stderr, "FAIL: HD+ all-rungs unsupported terms must be NaN\n");
             return 1;
         }
+        {
+            /* independent variational finite-field H2+ at R = 2 bohr: dN/dF = 3.874138, dz_BCP/dF = 3.66190 */
+            qtaim_h2p_lchem_params pf = {0};
+            qtaim_h2p_lchem_result rp, rm, r0;
+            qtaim_h2p_lchem_diag dp;
+            pf.R_bohr = 2.0;
+            pf.rung_flags = QTAIM_LCHEM_E_PAR;
+            pf.F_z_au = 0.0005;
+            if (qtaim_h2p_lchem_max_diag(&pf, &rp, &dp) != QTAIM_OK) return 1;
+            pf.F_z_au = -0.0005;
+            if (qtaim_h2p_lchem_max(&pf, &rm) != QTAIM_OK) return 1;
+            pf.F_z_au = 0.0;
+            if (qtaim_h2p_lchem_max(&pf, &r0) != QTAIM_OK) return 1;
+            double dNdF = (rp.N_atom2 - rm.N_atom2) / 0.001;
+            double dzdF = (rp.z_bcp - rm.z_bcp) / 0.001;
+            double stark = rp.E_total_max - r0.E_total_max + 0.5 * r0.alpha_par * 0.0005 * 0.0005;
+            printf("H2+ summit: dN/dF=%.7f dz/dF=%.6f Nres=%.2e IQAres=%.2e\n", dNdF, dzdF, dp.N_residual,
+                   dp.E_IQA_residual);
+            if (fabs(dNdF - 3.874138) > 2e-5 || fabs(fabs(dzdF) - 3.66190) > 2e-5 || fabs(dp.N_residual) > 1e-10 ||
+                fabs(dp.E_IQA_residual) > 1e-10 || fabs(stark) > 1e-14 || dp.unsupported_flags != 0u ||
+                fabs(r0.N_atom1 - 0.5) > 1e-10) {
+                fprintf(stderr, "FAIL: H2+ summit zero-flux gates\n");
+                return 1;
+            }
+        }
+        phd.rung_flags = QTAIM_LCHEM_ALL_MAX & ~(uint32_t)(QTAIM_LCHEM_MASS_DBOC | QTAIM_LCHEM_NUCLEI_3B |
+                                                           QTAIM_LCHEM_E_PERP);
+        {
+            qtaim_h2p_lchem_diag dh;
+            if (qtaim_h2p_lchem_max_diag(&phd, &rhd, &dh) != QTAIM_OK || !(fabs(dh.N_residual) < 1e-10) ||
+                !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) || !isfinite(rhd.E_total_max) ||
+                !isnan(rhd.E_IQA_atom1) || !(rhd.n_photon > 1e-4) || dh.unsupported_flags != 0u || dh.empirical_flags == 0u) {
+                fprintf(stderr, "FAIL: HD+ summit gate N res=%.3e NQCC=%.3f\n", dh.N_residual, rhd.NQCC_D_kHz);
+                return 1;
+            }
+        }
+        phd.rung_flags = QTAIM_LCHEM_ALL_MAX;
         double dials9[9] = {2.0, 0.01, 0.01, 0.01, 0.20, 0.01, 0.05, 0.435, 0.0};
         double buf30[30] = {0.0};
         if (qtaim_h2p_lchem_max_flat(1, QTAIM_LCHEM_ALL_MAX, 1, dials9, buf30) != QTAIM_OK ||
-            fabs(buf30[15] - rhd.E_total_max) > 1e-15 ||
-            fabs(buf30[26] - rhd.NQCC_D_kHz) > 1e-13) {
+            !isnan(buf30[15]) || fabs(buf30[0] - rhd.E_BO) > 1e-15) {
             fprintf(stderr, "FAIL: qtaim_h2p_lchem_max_flat mismatch\n");
             return 1;
         }

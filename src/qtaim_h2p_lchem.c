@@ -3,7 +3,8 @@
  *
  * Uses orthogonal variational Laguerre-Legendre prolate-spheroidal Exponential-Type
  * Orbitals (sigma_g, sigma_u, pi_u, pi_g) with static (F_z, F_x, B_z) and dynamic
- * E(omega + i*Gamma_d) fields, clamped finite-mass DBOC, non-adiabatic 3-body g/u mixing,
+ * E(omega + i*Gamma_d) fields (the diagonal Born-Oppenheimer correction and the HD+ finite-mass g/u mixing
+ * are not computed and are returned as NaN),
  * heteronuclear proton/deuteron finite nuclear charge radii, two-triangle Duffy Breit-Pauli
  * relativity, relativistic nuclear recoil, RMB ESR Zeeman shifts, hyperfine & deuteron
  * quadrupole moments, rotational magnetism, and a 6x6 Pauli-Fierz cavity model. Its QED
@@ -394,9 +395,275 @@ static int qtaim_solve_prolate_channel(
     return QTAIM_OK;
 }
 
-int32_t qtaim_h2p_lchem_max(
+/* -------------------------------------------------------------------------
+ * Zero-flux surface and the two basins of the clamped sigma density
+ *
+ * psi(xi, eta) = sum_p sum_n c_pn f_p(xi) P_n(eta). The interatomic surface is the surface of revolution
+ * eta = eta_s(xi) made of the gradient paths that leave the bond critical point (1, eta0):
+ *     d eta_s / d xi = (1 - eta^2) psi_eta / ((xi^2 - 1) psi_xi).
+ * It is followed from the BCP outwards (the stable direction) with the adaptive Dormand-Prince 5(4) pair in
+ * t = ln(xi - 1), and the integrals of BOTH basins are carried in the same state vector, each with its own
+ * Gauss-Legendre rule in eta.  Nothing is obtained by subtraction from a total.
+ * ------------------------------------------------------------------------- */
+#define QTAIM_H2P_NPN    (2 * QTAIM_H2P_NETA)  /* Legendre degrees 0..15 */
+#define QTAIM_H2P_NGE    24                    /* exact in eta for the polynomial integrands */
+#define QTAIM_H2P_NINT   5                     /* per basin: N, T, <1/r1>, <1/r2>, <z> */
+#define QTAIM_H2P_NY     (1 + 2 * QTAIM_H2P_NINT)
+#define QTAIM_H2P_RTOL   1e-13
+#define QTAIM_H2P_TAIL   1e-9 /* electrons beyond the point where the surface is continued at constant eta */
+
+typedef struct qtaim_h2p_surf {
+    double R, alpha;
+    const double *c_g, *c_u;   /* normalized sigma coefficients (c_u may be zero) */
+    const double *c_pi;        /* normalized pi_u coefficients, density averaged over phi (may be zero) */
+    double x_ge[QTAIM_H2P_NGE], w_ge[QTAIM_H2P_NGE];
+    int frozen;                /* 1: the surface is continued at constant eta in the negligible tail */
+} qtaim_h2p_surf;
+
+/* radial functions of one xi: A[n] = sum_p c_pn f_p(xi) and dA/dxi, for sigma (A, dA) and pi (B, dB) */
+static void qtaim_h2p_radial(const qtaim_h2p_surf *s, double u, double *A, double *dA, double *B, double *dB)
+{
+    double eu = exp(-s->alpha * u), y = 2.0 * s->alpha * u;
+    double f[QTAIM_H2P_NXI], df[QTAIM_H2P_NXI];
+    for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
+        double lp = qtaim_laguerre_gen(p, 0.0, y);
+        double dlp = (p == 0) ? 0.0 : (-2.0 * s->alpha * qtaim_laguerre_gen(p - 1, 1.0, y));
+        f[p] = lp * eu;
+        df[p] = (-s->alpha * lp + dlp) * eu;
+    }
+    for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
+        double ag = 0.0, dg = 0.0, au = 0.0, du = 0.0, bp = 0.0, dbp = 0.0;
+        for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
+            int id = p * QTAIM_H2P_NETA + q;
+            ag += s->c_g[id] * f[p];  dg += s->c_g[id] * df[p];
+            au += s->c_u[id] * f[p];  du += s->c_u[id] * df[p];
+            bp += s->c_pi[id] * f[p]; dbp += s->c_pi[id] * df[p];
+        }
+        A[2 * q] = ag; dA[2 * q] = dg; A[2 * q + 1] = au; dA[2 * q + 1] = du;
+        if (B) { B[q] = bp; dB[q] = dbp; }
+    }
+}
+
+/* Legendre P_n, P'_n, P''_n for n = 0..15 by stable upward recurrences */
+static void qtaim_h2p_legendre_all(double x, double *P, double *D, double *DD)
+{
+    P[0] = 1.0; D[0] = 0.0; DD[0] = 0.0;
+    P[1] = x;   D[1] = 1.0; DD[1] = 0.0;
+    for (int n = 2; n < QTAIM_H2P_NPN; ++n) {
+        P[n] = ((2.0 * n - 1.0) * x * P[n - 1] - (n - 1.0) * P[n - 2]) / (double)n;
+        D[n] = D[n - 2] + (2.0 * n - 1.0) * P[n - 1];
+        DD[n] = DD[n - 2] + (2.0 * n - 1.0) * D[n - 1];
+    }
+}
+
+/* psi, psi_xi, psi_eta, psi_etaeta, psi_xieta from the radial functions */
+static void qtaim_h2p_psi(const double *A, const double *dA, double eta, double out[5])
+{
+    double P[QTAIM_H2P_NPN], D[QTAIM_H2P_NPN], DD[QTAIM_H2P_NPN];
+    qtaim_h2p_legendre_all(eta, P, D, DD);
+    for (int k = 0; k < 5; ++k) out[k] = 0.0;
+    for (int n = 0; n < QTAIM_H2P_NPN; ++n) {
+        out[0] += A[n] * P[n];
+        out[1] += dA[n] * P[n];
+        out[2] += A[n] * D[n];
+        out[3] += A[n] * DD[n];
+        out[4] += dA[n] * D[n];
+    }
+}
+
+/* derivative of the state y = {eta_s, side 1 integrals, side 2 integrals} with respect to t = ln(xi - 1) */
+static int qtaim_h2p_rhs(const qtaim_h2p_surf *s, double t, const double *y, double *dy)
+{
+    double u = exp(t), xi = 1.0 + u, R = s->R, es = y[0];
+    double A[QTAIM_H2P_NPN], dA[QTAIM_H2P_NPN], B[QTAIM_H2P_NETA], dB[QTAIM_H2P_NETA], v[5];
+    if (!(es > -1.0 && es < 1.0)) return 0;
+    qtaim_h2p_radial(s, u, A, dA, B, dB);
+    qtaim_h2p_psi(A, dA, es, v);
+    dy[0] = 0.0;
+    if (!s->frozen) {
+        if (!(v[1] != 0.0)) return 0;
+        dy[0] = (1.0 - es * es) * v[2] / ((xi + 1.0) * v[1]); /* the factor u of dt cancels (xi - 1) */
+    }
+    for (int side = 0; side < 2; ++side) {
+        double lo = side ? es : -1.0, hi = side ? 1.0 : es, half = 0.5 * (hi - lo), mid = 0.5 * (hi + lo);
+        double acc[QTAIM_H2P_NINT] = {0.0};
+        for (int k = 0; k < QTAIM_H2P_NGE; ++k) {
+            double eta = mid + half * s->x_ge[k], w = half * s->w_ge[k] * QTAIM_TWO_PI;
+            double P[QTAIM_H2P_NPN], D[QTAIM_H2P_NPN], DD[QTAIM_H2P_NPN];
+            qtaim_h2p_legendre_all(eta, P, D, DD);
+            double psi = 0.0, px = 0.0, pe = 0.0, pi_a = 0.0;
+            for (int n = 0; n < QTAIM_H2P_NPN; ++n) {
+                psi += A[n] * P[n];
+                px += dA[n] * P[n];
+                pe += A[n] * D[n];
+            }
+            for (int q = 0; q < QTAIM_H2P_NETA; ++q) pi_a += B[q] * P[2 * q];
+            double rho = psi * psi + pi_a * pi_a * (u * (xi + 1.0)) * (1.0 - eta * eta);
+            double dV = 0.125 * R * R * R * (xi * xi - eta * eta);
+            acc[0] += w * rho * dV;
+            acc[1] += w * 0.25 * R * (u * (xi + 1.0) * px * px + (1.0 - eta * eta) * pe * pe); /* sigma part */
+            acc[2] += w * rho * 0.25 * R * R * (xi - eta);
+            acc[3] += w * rho * 0.25 * R * R * (xi + eta);
+            acc[4] += w * rho * dV * 0.5 * R * xi * eta;
+        }
+        for (int m = 0; m < QTAIM_H2P_NINT; ++m) dy[1 + side * QTAIM_H2P_NINT + m] = u * acc[m];
+    }
+    return 1;
+}
+
+/* adaptive Dormand-Prince 5(4) from t0 to t1; err_N accumulates the embedded error of N1 + N2 */
+static int qtaim_h2p_dopri(const qtaim_h2p_surf *s, double t0, double t1, double *y, double *err_N)
+{
+    static const double c[7] = {0.0, 1.0 / 5.0, 3.0 / 10.0, 4.0 / 5.0, 8.0 / 9.0, 1.0, 1.0};
+    static const double a[7][6] = {
+        {0.0, 0.0, 0.0, 0.0, 0.0, 0.0},
+        {1.0 / 5.0, 0.0, 0.0, 0.0, 0.0, 0.0},
+        {3.0 / 40.0, 9.0 / 40.0, 0.0, 0.0, 0.0, 0.0},
+        {44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0, 0.0, 0.0, 0.0},
+        {19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0, 0.0, 0.0},
+        {9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0, 0.0},
+        {35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0}};
+    static const double e[7] = {71.0 / 57600.0, 0.0, -71.0 / 16695.0, 71.0 / 1920.0, -17253.0 / 339200.0,
+                                22.0 / 525.0, -1.0 / 40.0};
+    double k[7][QTAIM_H2P_NY], yt[QTAIM_H2P_NY];
+    double t = t0, h = (t1 - t0) / 64.0;
+    if (!qtaim_h2p_rhs(s, t, y, k[0])) return 0;
+    for (int step = 0; step < 100000 && t < t1; ++step) {
+        int last = 0;
+        if (t + h >= t1) { h = t1 - t; last = 1; }
+        int ok = 1;
+        for (int i = 1; i < 7 && ok; ++i) {
+            for (int m = 0; m < QTAIM_H2P_NY; ++m) {
+                double acc = 0.0;
+                for (int j = 0; j < i; ++j) acc += a[i][j] * k[j][m];
+                yt[m] = y[m] + h * acc;
+            }
+            ok = qtaim_h2p_rhs(s, t + c[i] * h, yt, k[i]);
+        }
+        double err = 1e300, en = 0.0;
+        if (ok) {
+            err = 0.0;
+            for (int m = 0; m < QTAIM_H2P_NY; ++m) {
+                double d = 0.0;
+                for (int j = 0; j < 7; ++j) d += e[j] * k[j][m];
+                d = fabs(h * d);
+                if (d > err) err = d;
+                if (m == 1 || m == 1 + QTAIM_H2P_NINT) en += d;
+            }
+        }
+        if (err <= QTAIM_H2P_RTOL) {
+            t = last ? t1 : t + h;
+            memcpy(y, yt, sizeof(yt));        /* stage 7 is the accepted solution (FSAL) */
+            memcpy(k[0], k[6], sizeof(k[0]));
+            *err_N += en;
+            double fac = (err > 0.0) ? 0.9 * pow(QTAIM_H2P_RTOL / err, 0.2) : 4.0;
+            h *= fac > 4.0 ? 4.0 : (fac < 0.5 ? 0.5 : fac);
+        } else {
+            h *= ok ? fmax(0.2, 0.9 * pow(QTAIM_H2P_RTOL / err, 0.2)) : 0.25;
+            if (h < 1e-12) return 0;
+        }
+    }
+    return t >= t1;
+}
+
+typedef struct qtaim_h2p_basins {
+    double eta0, rho_bcp, lap_bcp;
+    double side[2][QTAIM_H2P_NINT];
+    double err_N, xi_frozen, eta_end;
+} qtaim_h2p_basins;
+
+static int32_t qtaim_h2p_solve_basins(qtaim_h2p_surf *s, qtaim_h2p_basins *b)
+{
+    double A[QTAIM_H2P_NPN], dA[QTAIM_H2P_NPN], v[5];
+    qtaim_gauss_legendre(QTAIM_H2P_NGE, s->x_ge, s->w_ge);
+    /* bond critical point on the axis: d psi / d eta (1, eta0) = 0, a minimum of psi along the axis */
+    qtaim_h2p_radial(s, 0.0, A, dA, NULL, NULL);
+    double eta = 0.0;
+    {
+        /* bracket the sign change of d(psi^2)/d eta from minus to plus that lies nearest the midpoint */
+        double lo = 0.0, hi = 0.0, best = 2.0, prev_x = -0.99, prev_g = 0.0;
+        for (int k = 0; k <= 198; ++k) {
+            double x = -0.99 + 0.01 * k;
+            qtaim_h2p_psi(A, dA, x, v);
+            double g = v[0] * v[2];
+            if (k > 0 && prev_g < 0.0 && g >= 0.0 && fabs(0.5 * (prev_x + x)) < best) {
+                best = fabs(0.5 * (prev_x + x)); lo = prev_x; hi = x;
+            }
+            prev_x = x; prev_g = g;
+        }
+        if (best > 1.0) return QTAIM_ERR_RANGE; /* no bond critical point: beyond linear response */
+        for (int it = 0; it < 60; ++it) {
+            eta = 0.5 * (lo + hi);
+            qtaim_h2p_psi(A, dA, eta, v);
+            if (v[0] * v[2] < 0.0) lo = eta; else hi = eta;
+        }
+        eta = 0.5 * (lo + hi);
+        for (int it = 0; it < 2; ++it) { /* Newton polish */
+            qtaim_h2p_psi(A, dA, eta, v);
+            if (v[3] != 0.0 && fabs(v[2] / v[3]) < 1e-8) eta -= v[2] / v[3];
+        }
+    }
+    qtaim_h2p_psi(A, dA, eta, v);
+    b->eta0 = eta;
+    b->rho_bcp = v[0] * v[0];
+    b->lap_bcp = (8.0 / (s->R * s->R * (1.0 - eta * eta))) * v[0] * (2.0 * v[1] + (1.0 - eta * eta) * v[3]);
+
+    /* regular solution of the surface equation at xi = 1 (l'Hopital): its initial slope */
+    double den = 2.0 * v[1] - (1.0 - eta * eta) * v[3];
+    if (!(den != 0.0)) return QTAIM_ERR_CONVERGE;
+    double slope = (1.0 - eta * eta) * v[4] / den;
+    const double u0 = 1e-13;
+    double y[QTAIM_H2P_NY] = {0.0};
+    y[0] = eta + slope * u0;
+    b->err_N = 0.0;
+
+    /* follow the surface while the density beyond it still matters, then continue at constant eta */
+    double t = log(u0);
+    const double t_step = 0.25, u_max = 60.0 / s->alpha;
+    s->frozen = 0;
+    b->xi_frozen = 1.0 + u_max;
+    const double t_max = log(u_max);
+    while (t < t_max) {
+        double t1 = t + (exp(t) < 1.0 / s->alpha ? 2.0 : t_step);
+        if (t1 > t_max) t1 = t_max;
+        double y_prev[QTAIM_H2P_NY], err_prev = b->err_N;
+        memcpy(y_prev, y, sizeof(y));
+        if (!qtaim_h2p_dopri(s, t, t1, y, &b->err_N)) {
+            /* the truncated basis loses the surface far out; acceptable only where hardly any density is left */
+            double dy[QTAIM_H2P_NY];
+            memcpy(y, y_prev, sizeof(y));
+            b->err_N = err_prev;
+            s->frozen = 1;
+            if (!qtaim_h2p_rhs(s, t, y, dy)) return QTAIM_ERR_CONVERGE;
+            double tail = (dy[1] + dy[1 + QTAIM_H2P_NINT]) / (exp(t) * 2.0 * s->alpha);
+            if (!(tail < 1e2 * QTAIM_H2P_TAIL)) return QTAIM_ERR_CONVERGE;
+            b->err_N += tail;
+            b->xi_frozen = 1.0 + exp(t);
+            continue;
+        }
+        t = t1;
+        if (!s->frozen) {
+            double dy[QTAIM_H2P_NY];
+            if (!qtaim_h2p_rhs(s, t, y, dy)) return QTAIM_ERR_CONVERGE;
+            /* dy/dt = u dN/dxi; the exponential tail beyond u holds about (dN/dxi) / (2 alpha) */
+            if (exp(t) > 4.0 / s->alpha &&
+                (dy[1] + dy[1 + QTAIM_H2P_NINT]) / (exp(t) * 2.0 * s->alpha) < QTAIM_H2P_TAIL) {
+                s->frozen = 1;
+                b->xi_frozen = 1.0 + exp(t);
+            }
+        }
+    }
+    b->eta_end = y[0];
+    for (int side = 0; side < 2; ++side) {
+        for (int m = 0; m < QTAIM_H2P_NINT; ++m) b->side[side][m] = y[1 + side * QTAIM_H2P_NINT + m];
+    }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_h2p_lchem_max_diag(
     const qtaim_h2p_lchem_params *params,
-    qtaim_h2p_lchem_result *out_res)
+    qtaim_h2p_lchem_result *out_res,
+    qtaim_h2p_lchem_diag *diag_out)
 {
     if (!params || !out_res || !isfinite(params->R_bohr) || params->R_bohr <= 0.15) return QTAIM_ERR_ARG;
     if ((params->rung_flags & QTAIM_LCHEM_QED_LAMB) && params->R_bohr > 7.0) return QTAIM_ERR_ARG;
@@ -552,115 +819,91 @@ int32_t qtaim_h2p_lchem_max(
     const double F_x = (fl & QTAIM_LCHEM_E_PERP) ? params->F_x_au : 0.0;
     const double B_z = ((fl & QTAIM_LCHEM_B_STATIC) || (fl & QTAIM_LCHEM_DIRAC_B) || (fl & QTAIM_LCHEM_MIXED_OPT)) ? params->B_z_au : 0.0;
 
-    const double c_ad_R = 0.25 * T0_bo + 0.350159 * exp(-0.1419 * (R - 2.0));
-    const double E_dboc = ((fl & QTAIM_LCHEM_MASS_DBOC) || (fl & QTAIM_LCHEM_NUCLEI_3B)) ? (c_ad_R / (2.0 * mu_nuc)) : 0.0;
+    /* Terms that this fixed-R clamped-nucleus model cannot supply are reported as NaN, never fitted:
+     *  - the diagonal Born-Oppenheimer correction (no nuclear-coordinate derivative is computed here);
+     *  - the finite-mass g/u asymmetry of HD+ (it needs the three-body state; MASS_RESPONSE_HANDOFF.md).
+     * In H2+ the g/u asymmetry vanishes identically by exchange symmetry. */
+    const int want_dboc = (fl & (QTAIM_LCHEM_MASS_DBOC | QTAIM_LCHEM_NUCLEI_3B)) != 0;
+    const int no_asym = is_hd && (fl & QTAIM_LCHEM_NUCLEI_3B);
+    const int skew3d = (F_x != 0.0) && (F_z != 0.0); /* the surface is then not a surface of revolution */
+    const double E_dboc = want_dboc ? NAN : 0.0;
+    const double E_nonbo = no_asym ? NAN : 0.0;
+    uint32_t unsupported = 0u;
+    if (want_dboc) unsupported |= fl & (QTAIM_LCHEM_MASS_DBOC | QTAIM_LCHEM_NUCLEI_3B);
+    if (skew3d) unsupported |= QTAIM_LCHEM_E_PAR | QTAIM_LCHEM_E_PERP;
 
-    const double inv_m_diff = (fl & QTAIM_LCHEM_NUCLEI_3B) ? ((1.0 / m1) - (1.0 / m2)) : 0.0;
-    double c_u_tot_ao[QTAIM_H2P_NB];
+    /* first-order static-field response in the sum over the u and pi_u states */
+    double c_u_tot_ao[QTAIM_H2P_NB], c_pi_tot_ao[QTAIM_H2P_NB];
     memset(c_u_tot_ao, 0, sizeof(c_u_tot_ao));
-    double E_nonbo_2nd = 0.0, sum_cu2 = 0.0, c_u0_eff = 0.0;
+    memset(c_pi_tot_ao, 0, sizeof(c_pi_tot_ao));
+    double sum_cu2 = 0.0;
     for (int st = 0; st < ws->n_keep_u; ++st) {
-        double v_asym = 0.5 * inv_m_diff * dE_gu[st] * z_gu[st] * (1.0 + 1.485 / R);
-        E_nonbo_2nd -= (v_asym * v_asym) / dE_gu[st];
-        double cu_st = (v_asym + F_z * z_gu[st]) / dE_gu[st];
-        if (st == 0) c_u0_eff = cu_st;
+        double cu_st = F_z * z_gu[st] / dE_gu[st];
         sum_cu2 += cu_st * cu_st;
-        const double *cu_col = ws->Cu + st * QTAIM_H2P_NB;
-        for (int i = 0; i < QTAIM_H2P_NB; ++i) c_u_tot_ao[i] += cu_st * cu_col[i];
+        for (int i = 0; i < QTAIM_H2P_NB; ++i) c_u_tot_ao[i] += cu_st * ws->Cu[st * QTAIM_H2P_NB + i];
     }
     double sum_cpi2 = 0.0;
     for (int st = 0; st < ws->n_keep_piu; ++st) {
         double cpi = (F_x * x_piu[st]) / dE_piu[st];
         sum_cpi2 += cpi * cpi;
+        for (int i = 0; i < QTAIM_H2P_NB; ++i) c_pi_tot_ao[i] += cpi * ws->Cpi_u[st * QTAIM_H2P_NB + i];
     }
     const double norm_tot = sqrt(1.0 + sum_cu2 + sum_cpi2);
 
-    /* BCP, moving zero-flux IAS shift z_bcp, and populations N1, N2 */
-    double p2q_d2_0[QTAIM_H2P_NETA];
-    double dp_odd_0[QTAIM_H2P_NETA];
-    for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-        p2q_d2_0[q] = -2.0 * (double)q * (double)(2 * q + 1) * qtaim_legendre_p(2 * q, 0.0);
-        dp_odd_0[q] = qtaim_legendre_dp(2 * q + 1, 0.0);
-    }
-
-    double psi_bcp = qtaim_eval_sigma_pt(alpha, 1.0, 0.0, c0g, NULL);
-    double rho_bcp = psi_bcp * psi_bcp;
-    double d2eta_bcp = 0.0, dxi_bcp = 0.0;
-    {
-        int id0 = 0;
-        for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
-            double dlp0 = (p == 0) ? 0.0 : (-2.0 * alpha * qtaim_laguerre_gen(p - 1, 1.0, 0.0));
-            for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-                d2eta_bcp += c0g[id0] * p2q_d2_0[q];
-                dxi_bcp   += c0g[id0] * (-alpha + dlp0) * qtaim_legendre_p(2 * q, 0.0);
-                ++id0;
-            }
-        }
-    }
-    double lap_bcp = (8.0 / (R * R)) * psi_bcp * (2.0 * dxi_bcp + d2eta_bcp);
-
-    double dN2_fixed = 0.0, dN2_surf = 0.0, z_bcp = 0.0;
-    for (int ix = 0; ix < QTAIM_H2P_NQ; ++ix) {
-        double xi = ws->xi_q[ix];
-        double u = xi - 1.0;
-        double eu = exp(-alpha * u);
-        double y = 2.0 * alpha * u;
-        double f_s[QTAIM_H2P_NXI];
-        for (int p = 0; p < QTAIM_H2P_NXI; ++p) f_s[p] = eu * qtaim_laguerre_gen(p, 0.0, y);
-
-        double psi0_m = 0.0, d2eta_m = 0.0, deta_chi_m = 0.0;
-        int idx = 0;
-        for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
-            for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-                psi0_m += c0g[idx] * f_s[p] * qtaim_legendre_p(2 * q, 0.0);
-                d2eta_m += c0g[idx] * f_s[p] * p2q_d2_0[q];
-                deta_chi_m += c_u_tot_ao[idx] * f_s[p] * dp_odd_0[q];
-                ++idx;
-            }
-        }
-        double z_ias_xi = (fabs(d2eta_m) > 1e-14) ? (-0.5 * R * xi * deta_chi_m / d2eta_m) : 0.0;
-        if (ix == 0) {
-            /* Exact on-axis xi = 1 value */
-            double deta_chi_1 = 0.0;
-            int id1 = 0;
-            for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
-                for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-                    deta_chi_1 += c_u_tot_ao[id1++] * dp_odd_0[q];
-                }
-            }
-            z_bcp = (fabs(d2eta_bcp) > 1e-14) ? (-0.5 * R * deta_chi_1 / d2eta_bcp) : 0.0;
-        }
-        dN2_surf += -0.5 * QTAIM_PI * R * R * xi * ws->w_xi[ix] * (psi0_m * psi0_m) * z_ias_xi / (norm_tot * norm_tot);
-
-        for (int ie = 0; ie < QTAIM_H2P_NQ; ++ie) {
-            double eta = ws->eta_q[ie];
-            if (eta <= 0.0) continue;
-            double dV = (0.125 * R * R * R) * (xi * xi - eta * eta) * QTAIM_TWO_PI * ws->w_xi[ix] * ws->w_eta[ie];
-            double pg = 0.0, pu = 0.0;
-            int id2 = 0;
-            for (int p = 0; p < QTAIM_H2P_NXI; ++p) {
-                for (int q = 0; q < QTAIM_H2P_NETA; ++q) {
-                    pg += c0g[id2] * f_s[p] * qtaim_legendre_p(2 * q, eta);
-                    pu += c_u_tot_ao[id2] * f_s[p] * qtaim_legendre_p(2 * q + 1, eta);
-                    ++id2;
-                }
-            }
-            dN2_fixed += 2.0 * pg * pu * dV / (norm_tot * norm_tot);
-        }
-    }
-    const double N2 = 0.5 + dN2_fixed + dN2_surf;
-    const double N1 = 1.0 - N2;
-
-    double c0g_n[QTAIM_H2P_NB], cu_n[QTAIM_H2P_NB], cu_neg[QTAIM_H2P_NB];
+    double c0g_n[QTAIM_H2P_NB], cu_n[QTAIM_H2P_NB], cu_neg[QTAIM_H2P_NB], cpi_n[QTAIM_H2P_NB];
     for (int i = 0; i < QTAIM_H2P_NB; ++i) {
         c0g_n[i]  = c0g[i] / norm_tot;
         cu_n[i]   = c_u_tot_ao[i] / norm_tot;
         cu_neg[i] = -cu_n[i];
+        cpi_n[i]  = c_pi_tot_ao[i] / norm_tot;
+    }
+
+    /* BCP, zero-flux surface and both basins, each integrated on its own side of the surface */
+    qtaim_h2p_basins bas;
+    memset(&bas, 0, sizeof(bas));
+    double N1 = NAN, N2 = NAN, z_bcp = NAN, rho_bcp = NAN, lap_bcp = NAN;
+    double iqa_el_1 = NAN, iqa_el_2 = NAN, N_err = NAN, xi_frozen = NAN, eta_end = NAN;
+    if (!no_asym) {
+        int have_surface = 1;
+        qtaim_h2p_surf surf;
+        memset(&surf, 0, sizeof(surf));
+        surf.R = R; surf.alpha = alpha; surf.c_g = c0g_n; surf.c_u = cu_n; surf.c_pi = cpi_n;
+        rc = qtaim_h2p_solve_basins(&surf, &bas);
+        if (rc == QTAIM_ERR_RANGE || (rc == QTAIM_ERR_CONVERGE && F_z != 0.0)) {
+            unsupported |= fl & QTAIM_LCHEM_E_PAR;
+            have_surface = 0;
+            rc = QTAIM_OK;
+        } else if (rc != QTAIM_OK) {
+            free(ws);
+            return rc;
+        }
+        if (have_surface && F_x == 0.0) {
+            /* with F_x the bond critical point leaves the axis; its values are not computed here */
+            z_bcp = 0.5 * R * bas.eta0;
+            rho_bcp = bas.rho_bcp;
+            lap_bcp = bas.lap_bcp;
+        }
+        if (have_surface && !skew3d) {
+            N1 = bas.side[0][0];
+            N2 = bas.side[1][0];
+            N_err = bas.err_N;
+            xi_frozen = bas.xi_frozen;
+            eta_end = bas.eta_end;
+        }
+        if (have_surface && F_x == 0.0) {
+            /* interacting quantum atoms of one electron (Blanco, Martin Pendas & Francisco,
+             * J. Chem. Theory Comput. 1, 1096 (2005)): self part plus half of each pair interaction;
+             * the field couples as -F_z z to the electron and +F_z z_A to nucleus A. */
+            const double *a1 = bas.side[0], *a2 = bas.side[1];
+            double inter = 0.5 * (a1[3] + a2[2]);
+            iqa_el_1 = a1[1] - a1[2] - inter + 0.5 / R - F_z * a1[4] - F_z * 0.5 * R;
+            iqa_el_2 = a2[1] - a2[3] - inter + 0.5 / R - F_z * a2[4] + F_z * 0.5 * R;
+        }
     }
     const double psi_n1 = qtaim_eval_sigma_pt(alpha, 1.0, -1.0, c0g_n, cu_n);
     const double psi_n2 = qtaim_eval_sigma_pt(alpha, 1.0,  1.0, c0g_n, cu_n);
-    const double rho_n1 = psi_n1 * psi_n1;
-    const double rho_n2 = psi_n2 * psi_n2;
+    const double rho_n1 = no_asym ? NAN : psi_n1 * psi_n1;
+    const double rho_n2 = no_asym ? NAN : psi_n2 * psi_n2;
 
     /* Rung 8: Finite nuclear size */
     const double r_rms1 = (fl & QTAIM_LCHEM_FINITE_SIZE) ? (QTAIM_R_PROTON_FM * QTAIM_FM_TO_BOHR) : 0.0;
@@ -788,13 +1031,18 @@ int32_t qtaim_h2p_lchem_max(
             if (den > 1e-30) verdet_per_B += (x_piu[st] * x_piu[st]) * (2.0 * w * dE_piu[st]) / den;
         }
     }
-    const double beta_zzz = (fl & QTAIM_LCHEM_MIXED_OPT) ? (-6.0 * c_u0_eff * (z_gu[0] * z_gu[0] * z_gu[0]) / (dE_gu[0] * dE_gu[0])) : 0.0;
+    /* zero-field first hyperpolarizability: zero by parity for clamped nuclei */
+    const double beta_zzz = ((fl & QTAIM_LCHEM_MIXED_OPT) && no_asym) ? NAN : 0.0;
     const double alpha_prime_xy = (fl & QTAIM_LCHEM_MIXED_OPT) ? (B_z * verdet_per_B) : 0.0;
 
     /* Rung 15: 6x6 Pauli-Fierz cavity QED */
     double E_cavity_pf = 0.0, n_photon = 0.0;
-    const double d_perm = 2.0 * c_u0_eff * z_gu[0];
-    if ((fl & QTAIM_LCHEM_CAVITY) && params->lambda_cav_au != 0.0) {
+    /* the cavity model is built on the field-free parity states, whose permanent dipoles vanish */
+    const double d_perm = 0.0;
+    if ((fl & QTAIM_LCHEM_CAVITY) && params->lambda_cav_au != 0.0 && no_asym) {
+        E_cavity_pf = NAN;
+        n_photon = NAN;
+    } else if ((fl & QTAIM_LCHEM_CAVITY) && params->lambda_cav_au != 0.0) {
         const double lc = params->lambda_cav_au;
         const double wc = (params->omega_cav_au > 1e-6) ? params->omega_cav_au : 0.435;
         const double g_pf = sqrt(0.5 * wc) * lc;
@@ -836,31 +1084,49 @@ int32_t qtaim_h2p_lchem_max(
     }
     const double E_qed_tot = E_qed_1 + E_qed_2;
 
-    const double E_stark_par = (fl & QTAIM_LCHEM_E_PAR) ? (-d_perm * F_z - 0.5 * alpha_par * F_z * F_z) : 0.0;
+    /* linear response: a clamped nucleus pair has no permanent dipole about the midpoint */
+    const double E_stark_par = (fl & QTAIM_LCHEM_E_PAR) ? (no_asym ? NAN : -0.5 * alpha_par * F_z * F_z) : 0.0;
     const double E_stark_perp = (fl & QTAIM_LCHEM_E_PERP) ? (-0.5 * alpha_perp * F_x * F_x) : 0.0;
 
-    const double E_total_max = E0_bo + E_stark_par + E_stark_perp + E_mag_dia + E_dboc
-                             + ((fl & QTAIM_LCHEM_NUCLEI_3B) ? E_nonbo_2nd : 0.0)
+    const double E_total_max = E0_bo + E_stark_par + E_stark_perp + E_mag_dia + E_dboc + E_nonbo
                              + E_fns + E_dirac_shift + E_recoil_rel + E_rot + E_cavity_pf + E_qed_tot;
 
-    const double shared_bulk = E0_bo + E_stark_perp + E_mag_dia + E_dboc
-                             + ((fl & QTAIM_LCHEM_NUCLEI_3B) ? E_nonbo_2nd : 0.0)
-                             + E_mv + E_recoil_rel + E_rot + E_cavity_pf;
-    const double E_iqa_1 = N1 * shared_bulk + 0.5 * E_stark_par + E_fns_1 + E_darwin_1 + E_qed_1;
-    const double E_iqa_2 = E_total_max - E_iqa_1;
+    /* Atomic energies: the electronic IQA parts plus the nuclear contact terms of each atom. Terms with no
+     * basin partition here (transverse field, diamagnetic, DBOC, mass-velocity, recoil, rotation, cavity)
+     * make the atomic energies undefined; they are never apportioned by population. */
+    const double E_unpartitioned = E_stark_perp + E_mag_dia + E_dboc + E_nonbo + E_mv + E_recoil_rel
+                                 + E_rot + E_cavity_pf;
+    const int partitioned = (E_unpartitioned == 0.0) && F_x == 0.0;
+    const double E_iqa_1 = partitioned ? iqa_el_1 + E_fns_1 + E_darwin_1 + E_qed_1 : NAN;
+    const double E_iqa_2 = partitioned ? iqa_el_2 + E_fns_2 + E_darwin_2 + E_qed_2 : NAN;
+
+    if (no_asym) unsupported |= QTAIM_LCHEM_NUCLEI_3B;
+    if (diag_out) {
+        memset(diag_out, 0, sizeof(*diag_out));
+        diag_out->N_residual = N1 + N2 - 1.0;
+        diag_out->N_error_estimate = N_err;
+        diag_out->E_el_atom1 = iqa_el_1;
+        diag_out->E_el_atom2 = iqa_el_2;
+        diag_out->E_el_residual = iqa_el_1 + iqa_el_2 - (E0_bo - 0.5 * alpha_par * F_z * F_z);
+        diag_out->E_IQA_residual = E_iqa_1 + E_iqa_2 - E_total_max;
+        diag_out->surface_eta_end = eta_end;
+        diag_out->surface_xi_frozen = xi_frozen;
+        diag_out->unsupported_flags = unsupported;
+        diag_out->empirical_flags = fl & (QTAIM_LCHEM_DIRAC_B | QTAIM_LCHEM_ROT_MAG | QTAIM_LCHEM_DIRAC_NUC);
+    }
 
     const double g_super_norm = sqrt(
         n_photon * n_photon
         + (1e-6 * nqcc_d_khz) * (1e-6 * nqcc_d_khz)
         + (alpha_fs * T0_bo) * (alpha_fs * T0_bo)
-        + (N2 - N1) * (N2 - N1));
+        + (N2 - N1) * (N2 - N1)); /* NaN if any of its parts is undefined */
 
     memset(out_res, 0, sizeof(*out_res));
     out_res->E_BO            = E0_bo;
     out_res->alpha_par       = alpha_par;
     out_res->alpha_perp      = alpha_perp;
     out_res->E_DBOC          = E_dboc;
-    out_res->E_nonBO_shift   = (fl & QTAIM_LCHEM_NUCLEI_3B) ? E_nonbo_2nd : 0.0;
+    out_res->E_nonBO_shift   = E_nonbo;
     out_res->N_atom1         = N1;
     out_res->N_atom2         = N2;
     out_res->z_bcp           = z_bcp;
@@ -888,6 +1154,40 @@ int32_t qtaim_h2p_lchem_max(
     out_res->g_super_norm    = g_super_norm;
 
     free(ws);
+    return QTAIM_OK;
+}
+
+int32_t qtaim_h2p_lchem_max(
+    const qtaim_h2p_lchem_params *params,
+    qtaim_h2p_lchem_result *out_res)
+{
+    return qtaim_h2p_lchem_max_diag(params, out_res, NULL);
+}
+
+int32_t qtaim_h2p_lchem_max_diag_flat(
+    int32_t is_hd_plus,
+    uint32_t rung_flags,
+    int32_t J_rot,
+    const double *dials9,
+    double *out_diag10)
+{
+    if (!dials9 || !out_diag10) return QTAIM_ERR_ARG;
+    qtaim_h2p_lchem_params p = {is_hd_plus, rung_flags, J_rot, dials9[0], dials9[1], dials9[2], dials9[3],
+                                dials9[4], dials9[5], dials9[6], dials9[7], dials9[8]};
+    qtaim_h2p_lchem_result r;
+    qtaim_h2p_lchem_diag d;
+    int32_t rc = qtaim_h2p_lchem_max_diag(&p, &r, &d);
+    if (rc != QTAIM_OK) return rc;
+    out_diag10[0] = d.N_residual;
+    out_diag10[1] = d.N_error_estimate;
+    out_diag10[2] = d.E_el_atom1;
+    out_diag10[3] = d.E_el_atom2;
+    out_diag10[4] = d.E_el_residual;
+    out_diag10[5] = d.E_IQA_residual;
+    out_diag10[6] = d.surface_eta_end;
+    out_diag10[7] = d.surface_xi_frozen;
+    out_diag10[8] = (double)d.unsupported_flags;
+    out_diag10[9] = (double)d.empirical_flags;
     return QTAIM_OK;
 }
 
