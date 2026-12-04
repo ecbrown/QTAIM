@@ -346,7 +346,8 @@ endif()
 
 # 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
 # stack2_* and stack3_*; the long C tests are listed here; any other test is quick.
-set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib)
+set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib
+    stack1_density_basins stack1_density_basins_amalgamated)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   if(t MATCHES "^stack[23]_")
