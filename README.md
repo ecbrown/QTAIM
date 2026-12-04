@@ -104,8 +104,10 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   A caller that takes any non-zero status as no result must change (`examples/example_h2_iqa.c` ignores the status).
 - `qtaim_integrate_atom_adaptive` and `qtaim_integrate_attractor_basin` return `QTAIM_OK` with
   `report.converged = 0`: read the report.
-- Atomic interaction energies from `qtaim_integrate_basins*` are converged only to 3e-3 hartree per atom. On a coarse
-  mesh of H₂⁺ the sum is 5e-4 hartree from the exact value; ask `qtaim_integrate_atom_adaptive` for a tighter `tol_E`.
+- **Atomic interaction energies from `qtaim_integrate_basins*` are less accurate than in 1.6.0 where 1.6.0 was right:**
+  they are converged only to 3e-3 hartree per atom, whatever mesh is asked of these calls. For H₂⁺ the sum is 5e-4
+  hartree from the exact value, against 9e-8 in 1.6.0. Ask `qtaim_integrate_atom_adaptive` for a tighter `tol_E`
+  (3e-4 gives 6e-6 here).
 - IQA requests return the new `QTAIM_ERR_UNSUPPORTED` (-8) where the data do not determine the pair density
   (fractional occupations, open-shell `.wfn` files, spin-orbit files). Four-component files are refused with -8,
   incomplete or inconsistent files with -5. Programs with their own list of status values, among them the PySCF
@@ -132,6 +134,9 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   eigenvalue it cannot tell from zero is reported (-6). Without error bounds that decision is a heuristic.
 - The critical-point search finds points that 1.6.0 missed, among them maxima away from the nuclei. It is still not
   complete (below).
+- The C library and its tests compile with MSVC 19.50 (1.6.0 did not).
+- With Apple clang, a Release build no longer stops in `tests/test_ints.c`, and the Wolfram seat guard works with BSD
+  `pgrep`.
 
 ### Still open
 
@@ -158,13 +163,9 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 - A `.wfx` or `.wfn` without the optional end markers that is cut exactly between blocks cannot be recognised.
 - With a spin-free X2C file, `G` and `E_IQA` use non-relativistic operators.
 - The Wolfram native reference has no critical-point search.
-- **macOS** (interim findings on one Apple silicon machine; the first three also occur with 1.6.0):
-  - Apple clang 21 crashes while compiling `tests/test_ints.c` at `-O2` and `-O3`, so a default Release build of all
-    targets stops (`-DCMAKE_C_FLAGS=-fno-vectorize` is a likely way round, tried only on that file);
-  - a library built with MacPorts libomp aborts the Wolfram kernel (`OMP: Error #15`); build with
-    `-DQTAIM_ENABLE_OPENMP=OFF` for Wolfram;
-  - the Wolfram seat guard script does nothing there (BSD `pgrep` lacks `-c`);
-  - a default Apple clang configuration does not find OpenMP and builds without it.
+- **macOS:** a library built with a libomp other than Wolfram's (MacPorts, for instance) aborts the Wolfram kernel
+  (`OMP: Error #15`), also in 1.6.0. For use from Wolfram build with `-DQTAIM_ENABLE_OPENMP=OFF` or link to the libomp
+  that Wolfram ships. A default Apple clang configuration does not find OpenMP and builds without it.
 
 ## Machine-checked proofs
 
