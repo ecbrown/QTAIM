@@ -325,6 +325,164 @@ static void test_scf_reference(const char *ladder_path, const char *path)
     fclose(fh);
 }
 
+static void test_df_reference(const char *ladder_path, const char *path)
+{
+    FILE *fh = fopen(path, "r"), *lf = fopen(ladder_path, "r");
+    static ref_case c, x;
+    if (!fh || !lf || !ref_read_case(lf, &c)) { fprintf(stderr, "FAIL: DF reference\n"); exit(2); }
+    fclose(lf);
+    x = c;
+    char word[64];
+    ref_word(fh, word);
+    x.nshell = (int)ref_num(fh);
+    x.nao = (int)ref_num(fh);
+    int ip = 0;
+    for (int s = 0; s < x.nshell; ++s) {
+        ref_word(fh, word);
+        x.sh_atom[s] = (int32_t)ref_num(fh);
+        x.sh_l[s] = (int32_t)ref_num(fh);
+        x.sh_np[s] = (int32_t)ref_num(fh);
+        for (int p = 0; p < x.sh_np[s]; ++p, ++ip) {
+            x.exps[ip] = ref_num(fh);
+            x.cfs[ip] = ref_num(fh);
+        }
+    }
+    qtaim_wfn *w = ref_wfn(&c), *wa = ref_wfn(&x);
+    qtaim_ints *in = qtaim_ints_create(w), *aux = qtaim_ints_create(wa);
+    size_t n = (size_t)c.nao, na = (size_t)x.nao;
+    double *V = (double *)malloc(na * na * sizeof(double)), *T = (double *)malloc(n * n * na * sizeof(double));
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
+    if (!aux || qtaim_ints_2c(aux, V) != QTAIM_OK || qtaim_ints_3c(ctx, in, aux, T) != QTAIM_OK) {
+        fprintf(stderr, "FAIL: 2c/3c\n");
+        exit(2);
+    }
+    printf("two- and three-centre integrals vs libcint: nao %d, naux %d\n", c.nao, x.nao);
+    double *rv = ref_block(fh, "V", (int)(na * (na + 1) / 2)), e = 0.0;
+    for (size_t i = 0, k = 0; i < na; ++i)
+        for (size_t j = i; j < na; ++j, ++k) e = fmax(e, ref_err(V[i * na + j], rv[k]));
+    check("(P|Q)", e, GATE);
+    ref_word(fh, word);
+    int ns = (int)ref_num(fh);
+    e = 0.0;
+    for (int k = 0; k < ns; ++k) {
+        long idx = (long)ref_num(fh);
+        double v = ref_num(fh);
+        e = fmax(e, ref_err(T[idx], v));
+    }
+    check("(mn|P)", e, GATE);
+    fclose(fh);
+    free(rv); free(V); free(T); free(c.S); free(c.T); free(c.V);
+    qtaim_ctx_destroy(ctx);
+    qtaim_ints_destroy(in); qtaim_ints_destroy(aux);
+    qtaim_wfn_destroy(w); qtaim_wfn_destroy(wa);
+}
+
+/* even-tempered auxiliary shells on the centres of test_molecule(0, 3); copies > 1 repeats every shell */
+static qtaim_wfn *aux_molecule(int n_per_l, int lmax, double ratio, int copies)
+{
+    double Z[4] = {8, 1, 1, 1};
+    double X[12] = {0.0, 0.0, 0.0, 1.43, 1.1, 0.0, -1.43, 1.1, 0.2, 5.72, 1.47, 0.4};
+    static int32_t sa[512], sl[512], sn[512];
+    static double e[512], cf[512];
+    int ns = 0, nao = 0;
+    for (int a = 0; a < 4; ++a)
+        for (int l = 0; l <= ((a == 0) ? lmax : lmax - 2); ++l) {
+            /* s exponents reach the 2 x 130 of the oxygen core products; higher l need less */
+            int count = (l == 0) ? n_per_l : (l == 1 ? n_per_l - 2 : n_per_l - 4);
+            if (a != 0) count = count / 2 + 1;
+            for (int k = 0; k < count; ++k)
+                for (int r = 0; r < copies; ++r) {
+                    sa[ns] = a; sl[ns] = l; sn[ns] = 1; cf[ns] = 1.0;
+                    e[ns] = ((a == 0) ? 0.3 : 0.25) * pow(ratio, k);
+                    nao += 2 * l + 1;
+                    ++ns;
+                }
+        }
+    double occ[1] = {2.0};
+    double *C = (double *)calloc((size_t)nao, sizeof(double));
+    C[0] = 1.0;
+    qtaim_wfn *w = qtaim_wfn_create_gto(4, Z, X, ns, sa, sl, sn, e, cf, 0, 1, 1, occ, C);
+    free(C);
+    return w;
+}
+
+static void test_density_fitting(void)
+{
+    qtaim_wfn *w = test_molecule(0, 3);
+    qtaim_ints *in = qtaim_ints_create(w);
+    size_t n = (size_t)qtaim_wfn_nao(w), nn = n * n;
+    double *E = (double *)malloc(nn * nn * sizeof(double)), *M = (double *)calloc(8 * nn, sizeof(double));
+    double *D = M, *J = M + nn, *K = M + 2 * nn, *Jr = M + 3 * nn, *Kr = M + 4 * nn, *res = M + 5 * nn;
+    double *J6 = M + 6 * nn, *K6 = M + 7 * nn;
+    qtaim_ints_eri_dense(NULL, in, 0.0, E, NULL);
+    for (size_t i = 0; i < n; ++i)
+        for (size_t j = 0; j < n; ++j) D[i * n + j] = cos(0.7 * (double)i + 1.3 * (double)j) * exp(-0.3 * fabs((double)i - (double)j));
+    for (size_t m = 0; m < n; ++m)
+        for (size_t q = 0; q < n; ++q)
+            for (size_t k = 0; k < n; ++k)
+                for (size_t l = 0; l < n; ++l) {
+                    Jr[m * n + q] += E[((m * n + q) * n + k) * n + l] * D[k * n + l];
+                    Kr[m * n + q] += E[((m * n + k) * n + q) * n + l] * D[k * n + l];
+                }
+    double prev = 1e300;
+    printf("density fitting, nao %d\n", (int)n);
+    for (int step = 0; step < 3; ++step) {
+        qtaim_wfn *wa = aux_molecule(7 + 2 * step, 4 + step, (step == 0) ? 3.4 : (step == 1 ? 2.45 : 2.05), 1);
+        qtaim_ints *aux = qtaim_ints_create(wa);
+        qtaim_df_report rep;
+        qtaim_df *df = qtaim_df_create(NULL, in, aux, QTAIM_DF_LINDEP_DEFAULT, &rep);
+        if (!df || qtaim_df_jk(NULL, df, 1, D, J, K) != QTAIM_OK) { fprintf(stderr, "FAIL: df\n"); exit(2); }
+        qtaim_df_residual(df, res);
+        printf("  naux %d (fit %d): max residual %.3e, min %.1e, max |dJ| %.3e, max |dK| %.3e\n", rep.n_aux, rep.n_fit,
+               rep.max_residual, rep.min_residual, max_abs_diff(J, Jr, nn), max_abs_diff(K, Kr, nn));
+        /* the reported residual bounds the error of every integral */
+        double over = 0.0;
+        for (size_t k = 0; k < n; ++k)
+            for (size_t l = 0; l < n; ++l) {
+                /* the fitted integrals (ab|kl) are J of the unit density at (k, l) */
+                memset(J6, 0, nn * sizeof(double));
+                J6[k * n + l] = 1.0;
+                qtaim_df_jk(NULL, df, 1, J6, K6, NULL);
+                for (size_t i = 0; i < nn; ++i)
+                    over = fmax(over, fabs(K6[i] - E[(i * n + k) * n + l]) -
+                                          sqrt(fmax(res[i], 0.0) * fmax(res[k * n + l], 0.0)));
+            }
+        check("error of any integral beyond the residual bound", over, 1e-9);
+        check("residual not negative beyond rounding", -rep.min_residual, 1e-9);
+        check("residual shrinks as the auxiliary basis grows", rep.max_residual - prev, 0.0);
+        prev = rep.max_residual;
+        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 6);
+        qtaim_df *df6 = qtaim_df_create(ctx, in, aux, QTAIM_DF_LINDEP_DEFAULT, NULL);
+        qtaim_df_jk(ctx, df6, 1, D, J6, K6);
+        check("6 threads, bitwise", (memcmp(J, J6, nn * sizeof(double)) || memcmp(K, K6, nn * sizeof(double))) ? 1 : 0,
+              0.0);
+        qtaim_df_destroy(df6);
+        qtaim_ctx_destroy(ctx);
+        if (step == 0) {
+            /* every shell twice: the copies must be reported as dependent and change nothing */
+            qtaim_wfn *w2 = aux_molecule(7, 4, 3.4, 2);
+            qtaim_ints *aux2 = qtaim_ints_create(w2);
+            qtaim_df_report rep2;
+            qtaim_df *df2 = qtaim_df_create(NULL, in, aux2, 1e-10, &rep2);
+            if (!df2) { fprintf(stderr, "FAIL: dependent df\n"); exit(2); }
+            printf("  duplicated auxiliary basis: %d supplied, %d kept, largest dropped pivot %.1e\n", rep2.n_aux,
+                   rep2.n_fit, rep2.largest_dropped_pivot);
+            check("duplicates dropped", (double)abs(rep2.n_fit - rep.n_fit), 0.0);
+            qtaim_df_jk(NULL, df2, 1, D, J6, K6);
+            check("same J and K", fmax(max_abs_diff(J, J6, nn), max_abs_diff(K, K6, nn)), 1e-8);
+            qtaim_df_destroy(df2);
+            qtaim_ints_destroy(aux2);
+            qtaim_wfn_destroy(w2);
+        }
+        qtaim_df_destroy(df);
+        qtaim_ints_destroy(aux);
+        qtaim_wfn_destroy(wa);
+    }
+    free(E); free(M);
+    qtaim_ints_destroy(in);
+    qtaim_wfn_destroy(w);
+}
+
 int main(void)
 {
     test_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt");
@@ -332,6 +490,9 @@ int main(void)
     test_jk_dense();
     test_scf_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt",
                        QTAIM_SOURCE_DIR "/tests/data/ints_scf_reference.txt");
+    test_df_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt",
+                      QTAIM_SOURCE_DIR "/tests/data/ints_df_reference.txt");
+    test_density_fitting();
     printf(n_fail ? "test_ints: %d FAILURES\n" : "test_ints: all gates passed\n", n_fail);
     return n_fail ? 1 : 0;
 }

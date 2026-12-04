@@ -102,3 +102,23 @@ and whatever energy came out). Bug found and fixed:
    Note: in this crude basis H2O has a second aufbau solution at -72.6119 that direct DIIS finds; the constructor
    therefore starts DIIS both from damped iterations and directly and keeps the lower energy.
    Note (not changed): the caveman basis itself is poor for O (H2O RHF -72.91 hartree).
+
+## Stage 4: density fitting — PASSED
+
+`qtaim_ints_2c`, `qtaim_ints_3c`, `qtaim_df_create/jk/residual`; the auxiliary basis is supplied by the caller (none is
+built in). Metric: pivoted Cholesky at unit diagonal; dropped functions and pivots are reported.
+
+- (P|Q) and (mn|P) against libcint (nao 59, naux 60, s..i): 4.5e-14, 5.4e-14.
+- Fitting error (32 AO s..f molecule, even-tempered auxiliaries made for the test, NOT a published fitting set):
+
+| naux | max residual (mn|mn) - fit (hartree) | max abs dJ | max abs dK |
+|---|---|---|---|
+| 154 (l <= 4) | 2.9e-2 | 3.6e-2 | 1.8e-2 |
+| 349 (l <= 5) | 1.5e-2 | 1.7e-2 | 9.5e-3 |
+| 668 (l <= 6) | 5.1e-5 | 3.8e-5 | 9.1e-5 |
+
+  (the f-f products need l = 6). No integral's error exceeds sqrt(r_mn r_kl) (excess 0 at 1e-9), residuals are
+  >= -2e-31, a duplicated auxiliary basis keeps exactly the original count (largest dropped pivot 5.6e-16) and
+  reproduces J, K to 1.8e-15; 6 threads bitwise equal.
+- Not done: no auxiliary-basis generator, no screening in the three-centre build, DF not used by the SCF, DF J/K use
+  plain loops (no BLAS).

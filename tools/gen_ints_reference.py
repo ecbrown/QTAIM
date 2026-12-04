@@ -8,6 +8,7 @@ sqrt((2l+1)!! / (4 pi (2a-1)!!(2b-1)!!(2c-1)!!)) for l >= 2 (and 1 for l = 0, 1)
 
 Usage: python tools/gen_ints_reference.py tests/data/ints_reference.txt
        python tools/gen_ints_reference.py --scf tests/data/ints_scf_reference.txt
+       python tools/gen_ints_reference.py --df tests/data/ints_df_reference.txt
 """
 import math
 import random
@@ -219,7 +220,52 @@ def emit_scf(path):
         fh.write("end\n")
 
 
+def aux_shells():
+    """Auxiliary basis of the two- and three-centre reference: s..i on atom 0."""
+    return [(0, 0, [(30.0, 1.0)]), (0, 0, [(1.7, 0.6), (0.4, 0.5)]), (0, 1, [(2.2, 1.0)]), (0, 2, [(1.3, 1.0)]),
+            (0, 3, [(1.9, 1.0)]), (0, 4, [(1.5, 1.0)]), (0, 5, [(1.2, 1.0)]), (0, 6, [(1.4, 1.0)]),
+            (1, 0, [(5.0, 1.0)]), (1, 1, [(0.9, 1.0)]), (1, 2, [(2.1, 1.0)]), (2, 0, [(11.0, 0.3), (2.4, 0.8)])]
+
+
+def emit_df(path):
+    bent = [("C", 6, (0.0, 0.0, 0.0)), ("N", 7, (1.9, 0.35, -0.4)), ("O", 8, (-0.7, 1.75, 1.1))]
+    labels = ["%s%d" % (s, i + 1) for i, (s, _, _) in enumerate(bent)]
+
+    def build(shells):
+        shells = [(a, l, contract_normalise(l, p)) for a, l, p in shells]
+        mol = gto.M(atom=[(labels[i], bent[i][2]) for i in range(3)], unit="Bohr", spin=1, verbose=0,
+                    basis={labels[i]: [[l] + [list(x) for x in p] for a, l, p in shells if a == i] for i in range(3)})
+        return mol, shells
+
+    mol, _ = build(ladder_shells())
+    aux, shells = build(aux_shells())
+    n, na = mol.nao_nr(), aux.nao_nr()
+    both = mol + aux
+    t = both.intor("int3c2e_sph", shls_slice=(0, mol.nbas, 0, mol.nbas, mol.nbas, mol.nbas + aux.nbas)).ravel()
+    v = aux.intor("int2c2e_sph")
+    with open(path, "w") as fh:
+        fh.write("# libcint/PySCF %s reference; generator tools/gen_ints_reference.py\n" % pyscf.__version__)
+        fh.write("aux %d %d\n" % (len(shells), na))
+        for a, l, p in shells:
+            fh.write("shell %d %d %d %s\n" % (a, l, len(p), " ".join("%.17g %.17g" % x for x in p)))
+        vals = [v[i, j] for i in range(na) for j in range(i, na)]
+        fh.write("V %d\n" % len(vals))
+        for i in range(0, len(vals), 4):
+            fh.write(" ".join("%.17g" % x for x in vals[i:i + 4]) + "\n")
+        rng = random.Random(7)
+        big = np.argsort(-np.abs(t))[:500]
+        idx = sorted(set(int(i) for i in big) | set(rng.sample(range(t.size), 2500)))
+        fh.write("T %d\n" % len(idx))
+        for i in range(0, len(idx), 4):
+            fh.write(" ".join("%d %.17g" % (k, t[k]) for k in idx[i:i + 4]) + "\n")
+        fh.write("end\n")
+    print("df reference: nao", n, "naux", na, "3c samples", len(idx))
+
+
 def main():
+    if sys.argv[1] == "--df":
+        emit_df(sys.argv[2])
+        return
     if sys.argv[1] == "--scf":
         emit_scf(sys.argv[2])
         return

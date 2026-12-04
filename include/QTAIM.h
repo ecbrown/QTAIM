@@ -417,6 +417,46 @@ QTAIM_API int32_t qtaim_ints_jk(
     double *K_out,                  /* nullable */
     qtaim_ints_stats *stats_out);   /* nullable */
 
+/* Two- and three-centre Coulomb integrals over an auxiliary basis supplied by the caller (any qtaim_wfn, turned
+ * into a handle with qtaim_ints_create): V_out[naux * naux] = (P|Q), out[nao * nao * naux] = (mn|P). Unscreened. */
+QTAIM_API int32_t qtaim_ints_2c(const qtaim_ints *aux, double *V_out);
+QTAIM_API int32_t qtaim_ints_3c(qtaim_ctx *ctx, const qtaim_ints *orb, const qtaim_ints *aux, double *out);
+
+/* Density fitting in the Coulomb metric, (mn|kl) ~ sum_Q B[mn Q] B[kl Q]. The metric, scaled to unit diagonal, is
+ * factorised by pivoted Cholesky; auxiliary functions whose pivot does not exceed lindep (> 0) are dropped as
+ * linearly dependent and counted. The fitting error is measured exactly: residual r_mn = (mn|mn) - sum_Q B[mn Q]^2
+ * (>= 0 up to rounding) bounds every element, |(mn|kl) - fit| <= sqrt(r_mn r_kl) <= max_residual.
+ * Memory: nao^2 naux doubles. */
+#define QTAIM_DF_LINDEP_DEFAULT 1e-12
+
+typedef struct qtaim_df qtaim_df;
+
+typedef struct qtaim_df_report {
+    int32_t n_aux;                  /* auxiliary functions supplied */
+    int32_t n_fit;                  /* kept; n_aux - n_fit were dropped as linearly dependent */
+    double  smallest_pivot;         /* smallest kept pivot of the unit-diagonal metric */
+    double  largest_dropped_pivot;  /* 0 if none was dropped */
+    double  max_residual;           /* hartree */
+    double  min_residual;           /* negative values show the rounding level */
+} qtaim_df_report;
+
+QTAIM_API qtaim_df *qtaim_df_create(
+    qtaim_ctx *ctx,
+    const qtaim_ints *orb,
+    const qtaim_ints *aux,
+    double lindep,
+    qtaim_df_report *report_out /* nullable */);
+QTAIM_API void    qtaim_df_destroy(qtaim_df *df);
+QTAIM_API int32_t qtaim_df_residual(const qtaim_df *df, double *residual_out /* [nao * nao] */);
+/* as qtaim_ints_jk, with the fitted integrals */
+QTAIM_API int32_t qtaim_df_jk(
+    qtaim_ctx *ctx,
+    const qtaim_df *df,
+    int32_t n_dm,
+    const double *D,
+    double *J_out,   /* nullable */
+    double *K_out);  /* nullable */
+
 /* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
 QTAIM_API int32_t qtaim_ints_eri_shells(
     const qtaim_ints *ints,
