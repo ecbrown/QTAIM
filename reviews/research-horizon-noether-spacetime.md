@@ -14,3 +14,5 @@
    - Aligned SVG line 64 sign to `+(1/omega) oint z (j_{01} . n_H) dS = +0.3453`, added explicit definitions of $\mathbf{j}_{01}$, $\boldsymbol{\mu}_{01}^{\mathrm{vel}}$, and $\Omega_{\mathrm{H}} = \{z > z_{\mathrm{BCP}}\}$ on lines 78 and 98, and updated Cioslowski & Karwowski (2001) to the Kluwer/Plenum book chapter (`pp. 101–112 [record]`).
 3. **MathML Core, SVG, & Site Guardrails:**
    - `98/98` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
+
+2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.

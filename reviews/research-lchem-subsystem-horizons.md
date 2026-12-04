@@ -16,3 +16,5 @@
    - Updated SVG labels to calligraphic `ℒ_BO → ℒ_chem` and `ℒ_chem` on lines 114 and 137, and verified provenance tags (`[read]` restricted strictly to locally verified texts).
 3. **MathML Core, SVG, & Site Guardrails:**
    - `227/227` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
+
+2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.

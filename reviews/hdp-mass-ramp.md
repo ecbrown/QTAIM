@@ -49,3 +49,5 @@ The seven plotted PNGs, three CSV files, and provenance JSON staged under `site/
 - `xml.etree.ElementTree` parses the article fragment when wrapped in a root element. The source has zero exclamation marks, zero `mathvariant="bold"`, and zero raw backticks.
 - `tools/build_site.py --preview --rfwb /home/ecbrown/src/rfwb` built 56 pages with zero problems. All seven image references and four downloads resolve in the preview.
 - This review passes the one QTAIM article, which is built to both configured mirrors. It does not certify a separate dyadic website or a general Γ/3-RDM implementation.
+
+2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.

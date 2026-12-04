@@ -34,11 +34,15 @@ Background: [ ] integrating out a variable; [ ] completing the square; [ ] div g
 [ ] geometric algebra primer; [ ] calculus of variations, Euler-Lagrange, action; [ ] "Old Testament" (Bader 1990;
 cover art is copyrighted: needs permission); [ ] gauge invariance of zero-flux atoms in magnetic fields
 SE: [ ] chemistry.stackexchange 196215, H-O-O in H2O2 vs F-O-O in O2F2 (ELF, Laplacian)
-Research: [ ] certified critical points: explosion video/diagrams with all CPs in view; [ ] ELF analysis of
+Research: [ ] what is the connection of DMRG methods to QTAIM (requested 2026-12-04; next free writer; block2 0.5.4
+installed in the PySCF env and checked against full CI on N2/STO-3G);
+[~] alternative definitions of an open system suited to L_chem (requested 2026-12-04); [ ] certified critical points: explosion video/diagrams with all CPs in view; [ ] ELF analysis of
 superheavy noble-gas halides (paper); [ ] key article: everywhere QTAIM.c computes in geometric algebra
 Ladder: [ ] H2+ and HD+ first, dyadic and GA, with and without electromagnetic fields at each rung;
 [ ] spherical-harmonic/Cartesian Gaussians for polyatomic IQA
 Triple stack: [ ] C, FFI, WL15 parity for everything added
+
+Library: [~] native integrals engine up to production quality (INTEGRALS_SPEC.md)
 
 ## E. Interrupted work to resume
 [~] Au4 SA-GASSCF (running, 12 processes); [ ] library spinor branch: rebase on master, one-sweep integrator;

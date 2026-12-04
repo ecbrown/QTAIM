@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "531de96-dirty",
- "conventions_sha256": "779269491f589da31909407871f03ed31bded22de7decd736e1b254755b65507",
+ "qtaim": "1a5c065-dirty",
+ "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
   "introduction",
@@ -199,7 +199,7 @@
    "slug": "qa-particles-in-g",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How are quantum particles represented in G — and does QTAIM really only begin at H₂⁺?",
+   "title": "How are quantum particles represented in 𝒢 — and does QTAIM really only begin at H₂⁺?",
    "source": "site/articles/qa-particles-in-g.html",
    "files": {},
    "review": {
@@ -212,7 +212,7 @@
    "slug": "qa-h2o-lcao-zero-ode",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra G form—and which of its QTAIM properties can be computed without ODE path tracing?",
+   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra 𝒢 form—and which of its QTAIM properties can be computed without ODE path tracing?",
    "source": "site/articles/qa-h2o-lcao-zero-ode.html",
    "files": {},
    "review": {
@@ -381,7 +381,7 @@
    "slug": "research-lagrangian-ga44",
    "section": "research",
    "origin": "qtaim",
-   "title": "The multivector chemical Lagrangian in G_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA",
+   "title": "The multivector chemical Lagrangian in 𝒢_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA",
    "source": "site/articles/research-lagrangian-ga44.html",
    "files": {},
    "review": {
@@ -394,7 +394,7 @@
    "slug": "research-beyond-dyadics-ga44",
    "section": "research",
    "origin": "qtaim",
-   "title": "Five atomic observables that 3×3 dyadics cannot represent: chirality, Klein angles, spinor holonomy, conformal ion bundles, and vibronic cumulants in G",
+   "title": "Five atomic observables that 3×3 dyadics cannot represent: chirality, Klein angles, spinor holonomy, conformal ion bundles, and vibronic cumulants in 𝒢",
    "source": "site/articles/research-beyond-dyadics-ga44.html",
    "files": {},
    "review": {
@@ -407,7 +407,7 @@
    "slug": "research-lchem-ga44-showcase",
    "section": "research",
    "origin": "qtaim",
-   "title": "Ab initio QTAIM across all of ℒ_chem in G_{4+M_F,4+M_F,0|M_B,M_B}: chiral Dirac–Coulomb (P)/(M)-H₂O₂•+, H₃ conical holonomy, HOOD non-BO & ²D Witt NQR, and Pauli–Fierz cavity atoms",
+   "title": "Ab initio QTAIM across all of ℒ_chem in 𝒢_{4+M_F,4+M_F,0|M_B,M_B}: chiral Dirac–Coulomb (P)/(M)-H₂O₂•+, H₃ conical holonomy, HOOD non-BO & ²D Witt NQR, and Pauli–Fierz cavity atoms",
    "source": "site/articles/research-lchem-ga44-showcase.html",
    "files": {},
    "review": {
@@ -420,7 +420,7 @@
    "slug": "research-lchem-subsystem-horizons",
    "section": "research",
    "origin": "qtaim",
-   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra G form—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra 𝒢 form—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
    "source": "site/articles/research-lchem-subsystem-horizons.html",
    "files": {},
    "review": {
@@ -433,7 +433,7 @@
    "slug": "research-horizon-ehrenfest-stress",
    "section": "research",
    "origin": "qtaim",
-   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra G form",
+   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra 𝒢 form",
    "source": "site/articles/research-horizon-ehrenfest-stress.html",
    "files": {},
    "review": {

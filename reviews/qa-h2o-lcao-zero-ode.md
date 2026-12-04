@@ -73,3 +73,5 @@ The text above, including its `PASS` verdict, certified an older page. These cer
 - Edit 5 (`site.json`) is not yet applied; the coordinator states it will be applied at registration.
 - `site/articles/conventions.html`: only the changed list item (line 156) was checked. It no longer calls the compatibility entry zero-ODE or a DAG and agrees with `CONVENTIONS.md`. This is not a review of the rest of that page. Not blocking: its link label still reads "Zero-ODE Solvers", and its description meta tag is not self-closed.
 - **Verdict: passed**, subject to edit 5.
+
+2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
