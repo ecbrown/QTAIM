@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
+<title>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector? · QTAIM</title>
+<meta name="description" content="A technical note, every step shown: the factor 1/2 in the map from a 3 by 3 dyadic to a bivector, which conventions fix it, and what no factor can repair." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/" aria-current="page">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Questions and Answers</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions and Answers · Geometric Algebra</div>
+  <h1>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</h1>
+  <p class="lede">Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢 with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. The Setting</h2>
+  <p>A <b>dyadic</b> here is a 3 × 3 array of numbers M, such as a stress or a matrix of second derivatives. In the geometric algebra 𝒢 vectors can be multiplied, the product is associative, and the square of a vector is a number. The antisymmetric half (ab − ba)/2 of a product of two vectors, or a sum of such halves, is called a bivector; the anticommutator of a and b is ab + ba. We use three pairs of vectors, with lower and upper index. Their products obey</p>
+  <div class="eq-box"><span class="eq-label">Rules for the three pairs</span><math display="block"><mrow><mrow><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup><mo>+</mo><msup><mi>w</mi><mi>j</mi></msup><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mrow></math><math display="block"><mrow><mrow><msub><mi>w</mi><mi>i</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><msup><mi>w</mi><mi>j</mi></msup><msup><mi>w</mi><mi>l</mi></msup><mo>+</mo><msup><mi>w</mi><mi>l</mi></msup><msup><mi>w</mi><mi>j</mi></msup><mo>=</mo><mn>0</mn></mrow></mrow></math></div>
+  <p>Here δ is 1 when the two indices are equal and 0 otherwise. In particular each w squares to zero. In the library each pair is built from two unit vectors, p with p² = +1 and m with m² = −1, as w = (p + m)/√2 for the lower index and (p − m)/√2 for the upper one. The six unit vectors all anticommute with one another. The anticommutator of a matching pair is then p² − m² = 2, which is the first rule.</p>
+  <p>The <b>commutator</b> of two elements is [a, b] = ab − ba, with no factor in front. The <b>wedge</b> of a pair is the antisymmetric half of the product:</p>
+  <div class="eq-box"><span class="eq-label">Wedge of a pair</span><math display="block"><mrow><mrow><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>∧</mo><msup><mi>w</mi><mi>j</mi></msup></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup><mo>−</mo><msup><mi>w</mi><mi>j</mi></msup><msub><mi>w</mi><mi>i</mi></msub><mo>)</mo><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup><mo>−</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mrow></math></div>
+  <p>The map to be explained is the following, with a number λ that we leave open.</p>
+  <div class="eq-box"><span class="eq-label">The map</span><math display="block"><mrow><mrow><msub><mi>B</mi><mi>M</mi></msub><mo>=</mo><mi>λ</mi><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>∧</mo><msup><mi>w</mi><mi>j</mi></msup></mrow></mrow></mrow></math></div>
+</section>
+
+<section class="prose-sec">
+  <h2>2. One Commutator Fixes the Factor</h2>
+  <p><b>Step 1.</b> A number commutes with everything, so the δ in the wedge drops out of any commutator. Add and subtract the middle term w<sub>i</sub>w<sub>k</sub>w<sup>j</sup>:</p>
+  <div class="eq-box"><span class="eq-label">A pair acting on a lower vector</span><math display="block"><mrow><mrow><mrow><mo>[</mo><mrow><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup></mrow><mo>,</mo><msub><mi>w</mi><mi>k</mi></msub><mo>]</mo></mrow><mo>=</mo><msub><mi>w</mi><mi>i</mi></msub><mo>(</mo><msup><mi>w</mi><mi>j</mi></msup><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><msup><mi>w</mi><mi>j</mi></msup><mo>)</mo><mo>−</mo><mo>(</mo><msub><mi>w</mi><mi>i</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>)</mo><msup><mi>w</mi><mi>j</mi></msup></mrow></mrow></math><math display="block"><mrow><mrow><mo>=</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>w</mi><mi>i</mi></msub></mrow></mrow></math></div>
+  <p><b>Step 2.</b> Sum with the coefficients of M.</p>
+  <div class="eq-box"><span class="eq-label">The map acting on a vector</span><math display="block"><mrow><mrow><mrow><mo>[</mo><msub><mi>B</mi><mi>M</mi></msub><mo>,</mo><msub><mi>w</mi><mi>k</mi></msub><mo>]</mo></mrow><mo>=</mo><mn>2</mn><mi>λ</mi><msub><mo>∑</mo><mrow><mi>i</mi></mrow></msub><msub><mi>M</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><msub><mi>w</mi><mi>i</mi></msub></mrow></mrow></math></div>
+  <p><b>Step 3.</b> We want the bivector to act on vectors exactly as the matrix acts on components, namely to send w<sub>k</sub> to the sum of M<sub>ik</sub>w<sub>i</sub>. That requires 2λ = 1.</p>
+  <div class="eq-box"><span class="eq-label">The factor</span><math display="block"><mrow><mrow><mi>λ</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></mrow></math></div>
+  <p><b>The upper vectors</b> then carry minus the transpose. The same two steps give</p>
+  <div class="eq-box"><span class="eq-label">Action on an upper vector</span><math display="block"><mrow><mrow><mrow><mo>[</mo><msub><mi>B</mi><mi>M</mi></msub><mo>,</mo><msup><mi>w</mi><mi>l</mi></msup><mo>]</mo></mrow><mo>=</mo><mo>−</mo><msub><mo>∑</mo><mrow><mi>j</mi></mrow></msub><msub><mi>M</mi><mrow><mi>l</mi><mi>j</mi></mrow></msub><msup><mi>w</mi><mi>j</mi></msup></mrow></mrow></math></div>
+</section>
+
+<section class="prose-sec">
+  <h2>3. The Commutators Then Match With No Further Factor</h2>
+  <p><b>Step 1.</b> The commutator with a product follows the product rule, so the results of section 2 give</p>
+  <div class="eq-box"><span class="eq-label">Two pairs</span><math display="block"><mrow><mrow><mrow><mo>[</mo><mrow><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup></mrow><mo>,</mo><mrow><msub><mi>w</mi><mi>k</mi></msub><msup><mi>w</mi><mi>l</mi></msup></mrow><mo>]</mo></mrow><mo>=</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>l</mi></msup><mo>−</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>w</mi><mi>k</mi></msub><msup><mi>w</mi><mi>j</mi></msup></mrow></mrow></math></div>
+  <p><b>Step 2.</b> Multiply by A<sub>ij</sub>C<sub>kl</sub> and by λ² = 1/4, and sum. With K = AC − CA,</p>
+  <div class="eq-box"><span class="eq-label">Sum</span><math display="block"><mrow><mrow><mrow><mo>[</mo><msub><mi>B</mi><mi>A</mi></msub><mo>,</mo><msub><mi>B</mi><mi>C</mi></msub><mo>]</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>K</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>l</mi></msup></mrow></mrow></math></div>
+  <p><b>Step 3.</b> Replace w<sub>i</sub>w<sup>l</sup> by the wedge plus δ<sub>il</sub>. The extra term is half the trace of K, and the trace of any commutator of matrices is zero.</p>
+  <div class="eq-box"><span class="eq-label">Result</span><math display="block"><mrow><mrow><mrow><mo>[</mo><msub><mi>B</mi><mi>A</mi></msub><mo>,</mo><msub><mi>B</mi><mi>C</mi></msub><mo>]</mo></mrow><mo>=</mo><msub><mi>B</mi><mi>K</mi></msub><mo>,</mo><mspace width="1em"/><mi>K</mi><mo>=</mo><mi>A</mi><mi>C</mi><mo>−</mo><mi>C</mi><mi>A</mi></mrow></mrow></math></div>
+</section>
+
+<section class="prose-sec">
+  <h2>4. Getting the Matrix Back</h2>
+  <p>Take x = [B<sub>M</sub>, w<sub>k</sub>], which by section 2 is the sum of M<sub>lk</sub>w<sub>l</sub>. Half the anticommutator with an upper vector picks out one entry:</p>
+  <div class="eq-box"><span class="eq-label">Recovery</span><math display="block"><mrow><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>(</mo><msup><mi>w</mi><mi>i</mi></msup><mi>x</mi><mo>+</mo><mi>x</mi><msup><mi>w</mi><mi>i</mi></msup><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>l</mi></mrow></msub><msub><mi>M</mi><mrow><mi>l</mi><mi>k</mi></mrow></msub><mo>·</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></mrow></math></div>
+  <p>This second one half belongs to the first rule of section 1, where the anticommutator of a matching pair is 2.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>5. Other Conventions Give Other Factors</h2>
+  <p>Keep the wedge as the antisymmetric half of the product, suppose a matching pair anticommutes to 2κ, and write the commutator as s(ab − ba). Repeating section 2 gives 2κsλ = 1.</p>
+  <table><thead><tr><th>matching pair anticommutes to</th><th>commutator</th><th class="num">factor λ</th></tr></thead><tbody>
+  <tr><td>2 (this project)</td><td>ab − ba</td><td class="num">1/2</td></tr>
+  <tr><td>2</td><td>(ab − ba)/2, often used in geometric algebra</td><td class="num">1</td></tr>
+  <tr><td>1, as for fermion operators</td><td>ab − ba</td><td class="num">1</td></tr>
+  <tr><td>1</td><td>(ab − ba)/2</td><td class="num">2</td></tr>
+  </tbody></table>
+  <p>So the half is not a property of dyadics. Quoting it without both conventions says nothing. With the library’s pairs, using the halved commutator together with λ = 1/2 would be wrong by a factor of two.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>6. What No Factor Can Repair</h2>
+  <p>The match holds for sums, commutators and the action on vectors. It does <b>not</b> hold for the ordinary product. Take the matrix E with a single 1 in the first diagonal place, so that EE = E. Then B<sub>E</sub> = λ(x − 1) with x = w<sub>1</sub>w<sup>1</sup>. Since w<sub>1</sub> squares to zero, x² = w<sub>1</sub>(2 − w<sub>1</sub>w<sup>1</sup>)w<sup>1</sup> = 2x, and</p>
+  <div class="eq-box"><span class="eq-label">A square that is a number</span><math display="block"><mrow><mrow><msup><msub><mi>B</mi><mi>E</mi></msub><mn>2</mn></msup><mo>=</mo><msup><mi>λ</mi><mn>2</mn></msup><mo>(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>=</mo><msup><mi>λ</mi><mn>2</mn></msup></mrow></mrow></math></div>
+  <p>It is a pure number, 1/4 for λ = 1/2, and a number is never equal to B<sub>E</sub> for any λ other than zero. Likewise, take the two matrices with a single 1 in the first and in the second diagonal place. Their matrix product is zero, but the product of their bivectors is not: it is a product of four vectors.</p>
+  <p><b>The matrix product does fit another way.</b> Let P be the product, over the three pairs n, of the factors w<sup>n</sup>w<sub>n</sub>/2. Each factor equals its own square, because (w<sup>n</sup>w<sub>n</sub>)² = 2w<sup>n</sup>w<sub>n</sub>, and the factors commute, so P² = P. Moreover w<sup>j</sup>P = 0 and Pw<sub>j</sub> = 0. Putting w<sup>j</sup>w<sub>k</sub> = 2δ<sub>jk</sub> − w<sub>k</sub>w<sup>j</sup> between two copies of P leaves</p>
+  <div class="eq-box"><span class="eq-label">Matrix units</span><math display="block"><mrow><mrow><mo>(</mo><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo><mo>(</mo><msub><mi>e</mi><mrow><mi>k</mi><mi>l</mi></mrow></msub><mo>)</mo><mo>=</mo><msub><mi>δ</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>e</mi><mrow><mi>i</mi><mi>l</mi></mrow></msub><mo>,</mo><mspace width="1em"/><msub><mi>e</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>w</mi><mi>i</mi></msub><mi>P</mi><msup><mi>w</mi><mi>j</mi></msup></mrow></mrow></math></div>
+  <p>These objects multiply exactly like matrix units, the matrices with a single 1 and zeros elsewhere. None of them is zero: each factor of P is (1 + pm)/2 with the p and m of its pair, so the number part of P is 1/8, and w<sup>i</sup>e<sub>ij</sub>w<sub>j</sub> = 2P for every i and j. They are not bivectors, and here too a one half is required, again because matching pairs anticommute to 2. This construction does not send the unit matrix to the number 1.</p>
+  <p><b>The recovery of section 4 has a blind spot.</b> A product w<sub>1</sub>w<sub>2</sub> of two lower vectors commutes with every lower vector, so the formula returns nothing from it. The map and its recovery are inverse to each other only on the bivectors made of one lower and one upper vector.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>7. A Numerical Check With the Library</h2>
+  <p>Part of this was evaluated with the C routines of libqtaim 1.5.0, in double precision: the first rule of section 1, the commutator of section 3 for two arbitrary 3 × 3 matrices A and C, the action and recovery of sections 2 and 4 for A, and the two products of section 6. The first five rows are largest absolute differences; the last four are sizes of coefficients. The other two rules, the action on upper vectors, P, the matrix units and the blind spot were not part of this run.</p>
+  <table><thead><tr><th>quantity</th><th class="num">value</th></tr></thead><tbody>
+  <tr><td>first rule of section 1</td><td class="num">4.4 × 10<sup>−16</sup></td></tr>
+  <tr><td>[B<sub>A</sub>, B<sub>C</sub>] − B<sub>K</sub>, commutator ab − ba</td><td class="num">3.3 × 10<sup>−16</sup></td></tr>
+  <tr><td>the same with the commutator halved, for contrast</td><td class="num">0.485</td></tr>
+  <tr><td>action on the lower vectors</td><td class="num">4.4 × 10<sup>−16</sup></td></tr>
+  <tr><td>recovered matrix − original</td><td class="num">8.9 × 10<sup>−16</sup></td></tr>
+  <tr><td>square of B<sub>E</sub>: its number part</td><td class="num">0.25</td></tr>
+  <tr><td>square of B<sub>E</sub>: everything else</td><td class="num">0</td></tr>
+  <tr><td>product of the two bivectors of section 6: largest coefficient of a product of four unit vectors</td><td class="num">0.25</td></tr>
+  <tr><td>the same product: largest of all other coefficients</td><td class="num">0</td></tr>
+  </tbody></table>
+  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. Machine-checked versions in Lean are being written under the project’s proof standard and have not been approved, so they are not cited here as proof.</p>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Questions and Answers</span>
+  <span><a href="../qa-particles-in-g/">Particles in 𝒢</a> · <a href="../research-beyond-dyadics-ga44/">Beyond Dyadics</a></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

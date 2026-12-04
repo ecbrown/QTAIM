@@ -1,0 +1,122 @@
+# Independent review: `qa-dyadic-half` ("Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?")
+
+**Verdict: passed** (2026-12-04, after R1–R6). First round: changes required (section 1, kept as the record). Second round: applying the ten replacements of section 1 to `before-R.html` gives the current page exactly; the diff contains nothing else; the page parses as XML, has no `!` or backtick, and `page.py`, output redirected, reproduces it byte for byte. The table values are unchanged. `BUILD.txt` now records a build command (against the amalgamation); that command was not run in this review.
+
+- **Page:** `site/articles/qa-dyadic-half.html`; generator `build/handoff/qa-half/page.py`; entry `build/handoff/entries/qa-dyadic-half.json` (`awaiting_review`).
+
+## 1. Required replacements (in `page.py`, then rerun it in its own directory)
+
+### R1. "bivector", "anticommutator" and 𝒢 are never defined
+
+Old:
+```
+In the algebra we use three pairs of vectors, with lower and upper index. Products of vectors obey
+```
+New:
+```
+In the geometric algebra 𝒢 vectors can be multiplied, the product is associative, and the square of a vector is a number. The antisymmetric half (ab − ba)/2 of a product of two vectors, or a sum of such halves, is called a bivector; the anticommutator of a and b is ab + ba. We use three pairs of vectors, with lower and upper index. Their products obey
+```
+
+### R2. The unit vectors must also anticommute with one another
+
+Old:
+```
+In the library the pairs are built from two kinds of unit vector, p with p² = +1 and m with m² = −1, as w = (p + m)/√2 for the lower index and (p − m)/√2 for the upper one; the first rule then follows from (p² − m²) = 2.
+```
+New:
+```
+In the library each pair is built from two unit vectors, p with p² = +1 and m with m² = −1, as w = (p + m)/√2 for the lower index and (p − m)/√2 for the upper one. The six unit vectors all anticommute with one another. The anticommutator of a matching pair is then p² − m² = 2, which is the first rule.
+```
+
+### R3. Section 5: the table also assumes the wedge
+
+Old:
+```
+Suppose a matching pair anticommutes to 2κ and the commutator is written s(ab − ba). Repeating section 2 gives 2κsλ = 1.
+```
+New:
+```
+Keep the wedge as the antisymmetric half of the product, suppose a matching pair anticommutes to 2κ, and write the commutator as s(ab − ba). Repeating section 2 gives 2κsλ = 1.
+```
+
+### R4. "whatever λ is chosen" fails at λ = 0, and "diagonal matrices" is unclear
+
+Old:
+```
+It is a pure number, 1/4 for λ = 1/2, and a number is never equal to B<sub>E</sub>, whatever λ is chosen. Likewise, for the first and second diagonal matrices, whose matrix product is zero, the product of the two bivectors is not zero: it is a product of four vectors.
+```
+New:
+```
+It is a pure number, 1/4 for λ = 1/2, and a number is never equal to B<sub>E</sub> for any λ other than zero. Likewise, take the two matrices with a single 1 in the first and in the second diagonal place. Their matrix product is zero, but the product of their bivectors is not: it is a product of four vectors.
+```
+
+### R5. P: `m` is already a unit vector, "each factor satisfies P² = P" is garbled, and the units are not shown to be nonzero
+
+R5a. Old:
+```
+Let P be the product, over the three pairs, of w<sup>m</sup>w<sub>m</sub>/2. Each factor satisfies P² = P because (w<sup>m</sup>w<sub>m</sub>)² = 2w<sup>m</sup>w<sub>m</sub>, and the factors commute.
+```
+New:
+```
+Let P be the product, over the three pairs n, of the factors w<sup>n</sup>w<sub>n</sub>/2. Each factor equals its own square, because (w<sup>n</sup>w<sub>n</sub>)² = 2w<sup>n</sup>w<sub>n</sub>, and the factors commute, so P² = P.
+```
+R5b. Old:
+```
+These objects multiply exactly like matrix units. They are not bivectors,
+```
+New:
+```
+These objects multiply exactly like matrix units, the matrices with a single 1 and zeros elsewhere. None of them is zero: each factor of P is (1 + pm)/2 with the p and m of its pair, so the number part of P is 1/8, and w<sup>i</sup>e<sub>ij</sub>w<sub>j</sub> = 2P for every i and j. They are not bivectors,
+```
+
+### R6. Section 7 claims more was checked than `t.c` checks
+
+`t.c` tests only the mixed rule of section 1, the action and recovery only for A, and not the upper-vector action, P, the matrix units or the blind spot. Only the first five rows are differences.
+
+R6a. Old:
+```
+The identities were evaluated with the C routines of libqtaim 1.5.0 for two arbitrary 3 × 3 matrices, in double precision. Each entry is the largest absolute difference over all coefficients.
+```
+New:
+```
+Part of this was evaluated with the C routines of libqtaim 1.5.0, in double precision: the first rule of section 1, the commutator of section 3 for two arbitrary 3 × 3 matrices A and C, the action and recovery of sections 2 and 4 for A, and the two products of section 6. The first five rows are largest absolute differences; the last four are sizes of coefficients. The other two rules, the action on upper vectors, P, the matrix units and the blind spot were not part of this run.
+```
+R6b. Old:
+```
+<tr><td>rules of section 1</td>
+```
+New:
+```
+<tr><td>first rule of section 1</td>
+```
+
+R4b, the matching table rows of section 7. Old:
+```
+<tr><td>product for the two diagonal matrices: largest four-vector coefficient</td>
+```
+New:
+```
+<tr><td>product of the two bivectors of section 6: largest coefficient of a product of four unit vectors</td>
+```
+R4c. Old:
+```
+<tr><td>the same product: every other coefficient</td>
+```
+New:
+```
+<tr><td>the same product: largest of all other coefficients</td>
+```
+
+## 2. Re-derivation
+
+By hand: the wedge as `w_i w^j − δ_ij`; both actions (`[B_M, w_k] = 2λΣM_ik w_i`, upper vectors minus the transpose); the pair commutator; `[B_A, B_C] = B_K` with the trace term vanishing; the recovery; `2κsλ = 1` and all four table rows; `x² = 2x` and `B_E² = λ²`; `(B E_11)(B E_22) = λ² p_1 m_1 p_2 m_2`; `P² = P`, `w^j P = 0 = P w_j`, the matrix-unit law and `e_ij = w_i P w^j / 2`; `Σe_ii ≠ 1` (it annihilates P, since `w^i P = 0`); the blind spot.
+
+Independently in a small Clifford product written for this review (six generators, random A and C): all rules, both actions, commutator, recovery, `P² = P`, number part of P = 0.125, `w^j P`, `P w_j`, all 81 unit products, `w^i e_ij w_j = 2P`, no unit zero, `Σe_ii ≠ 1`, `[w_1 w_2, w_k] = 0` with `w_1 w_2 ≠ 0`: residuals at most 9e-16.
+
+## 3. C check, conventions, house rules
+
+- `t.c` compiled against `include/` and `src/qtaim_ga44_plugin.c` (version 1.5.0, `src` and `include` unmodified) with unresolved symbols of other modules ignored: output identical to `data.json`, and the page's table matches it. `t.c` was not relinked against the built library. The generator directory records no build command; add one.
+- "This project" row: pairs anticommuting to 2 and `qtaim_mv44_commutator = AB − BA` match the C source; `B_M` and `[B_A, B_B] = B_[A,B]` match `CONVENTIONS.md` section 6, which does not itself state the anticommutator (the C comment does).
+- Lean: the page cites no Lean statement as proved and says the machine-checked versions are unapproved. Correct.
+- The unpatched generator, output redirected, reproduces the page byte for byte, and the file parses as XML; neutral opening question; no quotation, `!`, backtick or `mathvariant`; both footer links point to existing articles.
+- Optional: wrap the two tables in `<div class="tablewrap">` as other pages do.

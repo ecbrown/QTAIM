@@ -418,6 +418,23 @@
       }
     },
     {
+      "slug": "qa-dyadic-half",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?",
+      "source": "site/articles/qa-dyadic-half.html",
+      "files": {},
+      "card": "A technical note with every step: the one half in the dyadic-to-bivector map, the conventions that fix it, and what no factor can repair.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-dyadic-half.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
