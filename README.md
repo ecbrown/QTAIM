@@ -105,6 +105,11 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   helium atoms 34 bohr apart each integrate to 4 electrons, 8 in place of 4 in all. In a 6-31G test it begins between
   10 and 12 bohr.
 
+- **Truncated or incomplete `.wfx` files can load without an error** and give wrong results: a file cut off inside its
+  state density matrices loads as a molecule with fewer electrons, and an empty, garbled or cut-off two-electron density
+  block is accepted as exact (for HeH⁺ an empty block drops about 1 hartree of electron repulsion). Check the electron
+  count of a loaded wavefunction against the file.
+
 Fixes are in progress.
 
 ## Machine-checked proofs
