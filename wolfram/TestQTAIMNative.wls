@@ -159,7 +159,7 @@ assertTrue[
   Abs[dagH2p["populationClosureResidual"]] < 1.*^-3 &&
   Abs[dagH2p["atoms"][[1, "N"]] - 0.5] < 5.*^-4 &&
   Abs[dagH2p["totalEIQA"] - bas["totalEIQA"]] < 1.*^-3,
-  "WL native H2+ Zero-ODE 3D Lyapunov DAG IQA parity"
+  "WL native H2+ compatibility basin entry (Becke-grid V_IQA) parity"
 ];
 
 lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 32767, "RBohr" -> 2.0|>];

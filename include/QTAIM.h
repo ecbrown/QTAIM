@@ -472,6 +472,28 @@ QTAIM_API int32_t qtaim_integrate_basins_flat(
     double *atoms_flat_out,
     double *summary_out4);
 
+/* Radial quadrature report of one basin. The estimates cover the radial rule only: neither the angular grid, nor the
+ * position of the interatomic surface, nor basin segments beyond a ray's first exit are included. */
+typedef struct qtaim_basin_error {
+    double  radial_error_N;       /* electrons: sum of |Kronrod - Gauss| over accepted panels */
+    double  radial_error_L;       /* hartree, for int (K - G) */
+    int64_t n_points;
+    int32_t n_unconverged_panels; /* panels accepted at the bisection limit */
+} qtaim_basin_error;
+
+/* All atoms without symmetry reuse, adaptive radial rule to tol_N electrons and tol_L hartree per atom
+ * (qtaim_integrate_basins and _sym use the same rule with 1e-6 and 1e-5; their n_rad is validated but unused). */
+QTAIM_API int32_t qtaim_integrate_basins_tol(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    double tol_L,
+    int32_t compute_iqa,
+    qtaim_atom_result *atoms_out,
+    qtaim_basin_error *errors_out);
+
 /* Result of Bounded-Ball 2D Chebyshev-Fourier Zero-ODE IAS + Gauss-Maxwell Flux Solver */
 typedef struct qtaim_zero_ode_ias_result {
     double  bcp_xyz[3];        /* Krawczyk-certified (3,-1) bond critical point */
@@ -514,10 +536,15 @@ QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode_flat(
     int32_t m_fourier,
     double *out_flat15);
 
-/* Zero-ODE 3D Monotone Lyapunov DAG Basin Classifier & Punctured-Maxwell IQA Integrator:
- * Evaluates (rho, grad_rho, G, K) ONCE per multi-center Becke-Bragg-Slater vertex, sorts vertices
- * in strictly decreasing order of rho(r_p), seeds certified (3,-3) attractors, and assigns basin
- * ownership in one algebraic upwind DAG sweep respecting interatomic mirror zero-flux planes. */
+/* Compatibility basin entry point.  Despite its historical name it is NOT trajectory-free.  N,
+ * multipoles, volume, G, K and L are those of qtaim_integrate_basins; with compute_iqa, V_IQA is
+ * integrated on a multi-center Becke grid (n_theta, n_phi, n_rad per atom) whose points are each
+ * assigned by adaptive steepest ascent.  The earlier "3D monotone Lyapunov DAG" classifier was
+ * removed because its per-atom populations did not converge with grid refinement.  The sum of
+ * E_IQA over atoms converges to the total energy; per-atom V_IQA / E_IQA do not converge, because
+ * the field integrand decays only algebraically into the vacuum, where basin assignment falls
+ * back to the nearest attractor.  The ray rule omits basin segments beyond a ray's first exit
+ * (LiH RHF/6-31G*: N(H) about 2e-3 e low, scatter about 4e-3 e between n_theta = 48 and 96). */
 QTAIM_API int32_t qtaim_integrate_basins_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

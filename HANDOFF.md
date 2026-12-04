@@ -23,22 +23,23 @@
 - **Live Site (`55` pages across `8` sections):** `https://ericcbrown.com/QTAIM/`
 - **ABI Version:** `1.4.0` (`QTAIM_VERSION_MAJOR = 1`, `QTAIM_VERSION_MINOR = 4`, `QTAIM_VERSION_PATCH = 0` in `include/qtaim/qtaim.h`, `CONVENTIONS.md`, `wolfram/QTAIM.wl`, and amalgamated `dist/QTAIM.{h,c}`).
 - **Triple-Stack Parity (`8/8` CTests Passing):**
-  1. **Stack 1 — Pure ISO C17 (`libqtaim` + `dist/QTAIM.{h,c}`):** Zero `_Complex`, zero VLAs (`-Werror=vla`), bit-deterministic 4-backend linear algebra (`Internal` Double-Double `2xIEEE754`, `OpenBLAS`, `BLIS`, `MKL`), 256-blade West-Coast `G_{4,4,0}` multivector engine (`src/qtaim_ga44.c`), and Zero-ODE variational subsystem solvers (`src/qtaim_zero_ode.c`).
-  2. **Stack 2 — Native Wolfram Language 15 (`wolfram/QTAIM.wl`):** Pure WL15 implementation of all critical-point, 3D punctured-Maxwell `IQA`, `G_{4,4,0}`, and Zero-ODE IAS / Lyapunov DAG algorithms (`qtaimIASGaussMaxwellZeroODE`, `qtaimIntegrateBasinsZeroODE`).
+  1. **Stack 1 — Pure ISO C17 (`libqtaim` + `dist/QTAIM.{h,c}`):** Zero `_Complex`, zero VLAs (`-Werror=vla`), bit-deterministic 4-backend linear algebra (`Internal` Double-Double `2xIEEE754`, `OpenBLAS`, `BLIS`, `MKL`), 256-blade West-Coast `G_{4,4,0}` multivector engine (`src/qtaim_ga44.c`), and the Zero-ODE variational IAS surface solver (`src/qtaim_zero_ode.c`).
+  2. **Stack 2 — Native Wolfram Language 15 (`wolfram/QTAIM.wl`):** Pure WL15 implementation of all critical-point, 3D punctured-Maxwell `IQA`, `G_{4,4,0}`, and the Zero-ODE IAS algorithm (`qtaimIASGaussMaxwellZeroODE`).
   3. **Stack 3 — WL15 Calling C17 FFI (`LibraryLink` / `ForeignFunctionLoad`) & Pre-Evaluated Out-of-Source Notebook:** `build/notebooks/QTAIM_TripleStack.nb` (never committed to git; built and replayed by CTest `stack3_evaluated_notebook_replay`).
 
 ---
 
 ## 2. Newly Promoted Zero-ODE Subsystem APIs (`v1.4.0`)
 
-Alongside steepest-ascent ODE ray bisection (`qtaim_integrate_basins_3d_iqa`), `v1.4.0` promotes two **zero-ODE** subsystem solvers solving the linear first-order Liouville PDE `<grad rho, grad Theta_A>_0 = 0`:
+Alongside steepest-ascent ODE ray bisection (`qtaim_integrate_basins`), `v1.4.0` promoted one **zero-ODE** surface solver for the linear first-order Liouville PDE `<grad rho, grad Theta_A>_0 = 0`:
 
 1. **2D Bounded-Ball Chebyshev–Fourier IAS Collocation + Gauss–Maxwell Surface Flux (`qtaim_ias_gauss_maxwell_zero_ode` / `qtaimIASGaussMaxwellZeroODE`):**
    - Solves `((grad rho . n_out) / (|grad rho| |n_out|)) * rho^0.15 = 0` on `S_{A|B} cap B_{R_ball}(R_A)` via damped analytical-Hessian Gauss–Newton collocation (`K_tau = 12` Chebyshev x `M_phi = 12` Fourier modes).
    - Short-circuits in `0` iterations on symmetric `Pin(4,4)` mirror pairs (`H2+` `Q(H) = +0.50000000000000 e^-`).
    - Closes `partial(Omega_A cap B_{R_ball})` with the exact spherical cap on `S_{R_ball}(R_A)` so all `1/r^(l+2)` multipole tails cancel analytically, yielding `Q(Omega_A) = (1/(4 pi)) oint E_tot . n_out dS` via analytical Boys–Hermite electric-field evaluation (`H2O` `Q(O) = -1.166288 e^-`, error `1.85e-4 e^-`, `0` ODEs, `0` 3D grid points).
-2. **3D Monotone Lyapunov DAG Basin Classifier & Punctured-Maxwell `IQA` (`qtaim_integrate_basins_zero_ode` / `qtaimIntegrateBasinsZeroODE`):**
-   - Evaluates `(rho, grad rho, G, K)` once per multi-center Becke–Bragg–Slater rational spherical vertex, sorts vertices in strictly decreasing order of `rho(r_p)`, seeds Krawczyk-certified `(3,-3)` attractors (`r_seed < 0.06 bohr`), and propagates basin ownership in one deterministic upwind sweep over the union of `kNN(24)` and the structured 26-neighbor `(ir+-1, it+-1, ip+-1)` spherical lattice stencil (preventing polar azimuthal crowding near `theta -> 0, pi`).
+2. **`qtaim_integrate_basins_zero_ode` / `qtaimIntegrateBasinsZeroODE` is no longer zero-ODE:**
+   - The one-neighbour decreasing-density DAG released in `v1.4.0` did not converge per atom (H2O RHF/6-31G* `N(O)` = 9.17366 at `(22,40,56)`, 9.09832 at `(48,96,100)`; ray integrator 9.16592), although totals closed.
+   - Both names now return the ray integrator's `N`, `G`, `K`, `L` and take only `V_IQA` from a Becke grid assigned point by point with steepest ascent. Per-atom `V_IQA` depends on the vacuum convention; the ray integrator's `V_IQA` leaves vacuum regions of polyatomics uncovered (open defect). Anything quoting the old DAG numbers, including the `qa-h2o-lcao-zero-ode` page, needs recomputation.
 
 ---
 

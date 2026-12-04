@@ -208,11 +208,11 @@ assertTrue[
 dagWL  = qtaimIntegrateBasinsZeroODE[wfnH2p, 8, 12, 16, 1];
 dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 1, 4];
 dagOST = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 2, 4];
-assertTrue[dagOMP === dagOST, "Zero-ODE 3D DAG OpenMP == OSThreads bit-for-bit via WL15 FFI"];
+assertTrue[dagOMP === dagOST, "Compatibility basin entry OpenMP == OSThreads bit-for-bit via WL15 FFI"];
 assertTrue[
   Abs[dagWL["totalEIQA"] - dagOST["totalEIQA"]] < 1.*^-11 &&
   Abs[dagWL["atoms"][[1, "N"]] - dagOST["atoms"][[1, "N"]]] < 1.*^-12,
-  "WL15 <-> C17 Zero-ODE 3D Lyapunov DAG parity"
+  "WL15 <-> C17 compatibility basin entry parity"
 ];
 
 (* 7. Cross-Stack WL15 <-> C17 v1.5.0 H2+/HD+ 15-Rung Summit Model Parity *)

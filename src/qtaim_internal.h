@@ -190,6 +190,12 @@ static inline void qtaim_boys_vec(int m_max, double T, double *F)
 /* Cross-module internal functions */
 QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
 QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out);
+
+/* Mirror-symmetrized (3,-3) attractors and their capture radii: att_xyz[3 nat], att_cap[nat] */
+QTAIM_INTERNAL void    qtaim_find_basin_attractors(const qtaim_wfn *wfn, double *att_xyz, double *att_cap);
+/* Atom reached by adaptive steepest ascent from pt; ao_scratch[10 nao] */
+QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap,
+                                         const double pt[3], double lat_tol, double *ao_scratch);
 QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs);
 QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);

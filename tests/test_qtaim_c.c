@@ -568,7 +568,7 @@ int main(void)
 #endif
     }
 
-    /* 9. v1.4.0 Zero-ODE Variational IAS + Gauss-Maxwell Flux & 3D Lyapunov DAG */
+    /* 9. Zero-ODE Variational IAS + Gauss-Maxwell Flux & the compatibility basin entry point */
     {
         /* 9a. Homonuclear H2+ exact mirror-disk short-circuit (0 iterations, 0 ODEs, 0 3D pts) */
         qtaim_zero_ode_ias_result ias_h;
@@ -607,7 +607,7 @@ int main(void)
             return 1;
         }
 
-        /* 9c. Zero-ODE 3D Lyapunov DAG: bit-for-bit parallel determinism & 3D IQA energy closure */
+        /* 9c. qtaim_integrate_basins_zero_ode: bit-for-bit parallel determinism & IQA energy closure */
         qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
         qtaim_atom_result ar_z_ser[2], ar_z_ost[2];
         double sum_z_ser[4] = {0.0}, sum_z_ost[4] = {0.0};
@@ -618,23 +618,84 @@ int main(void)
         }
         if (memcmp(ar_z_ser, ar_z_ost, sizeof(ar_z_ser)) != 0 ||
             memcmp(sum_z_ser, sum_z_ost, sizeof(sum_z_ser)) != 0) {
-            fprintf(stderr, "FAIL: Zero-ODE 3D DAG Serial != OSThreads bit-determinism!\n");
+            fprintf(stderr, "FAIL: basins_zero_ode serial != threaded bit-determinism!\n");
             return 1;
         }
         if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 ||
             fabs(sum_z_ost[2] - E_bo_exact) > 5e-4) {
-            fprintf(stderr, "FAIL: H2+ Zero-ODE 3D DAG closure dN=%.2e N0=%.6f dE=%.2e\n",
+            fprintf(stderr, "FAIL: H2+ basins_zero_ode closure dN=%.2e N0=%.6f dE=%.2e\n",
                     sum_z_ost[0], ar_z_ost[0].N, fabs(sum_z_ost[2] - E_bo_exact));
             return 1;
         }
 
-        qtaim_atom_result ar_hehp_dag[2];
-        double sum_hehp_dag[4] = {0.0};
-        qtaim_integrate_basins_zero_ode(ctx, w_hehp, 16, 28, 40, 0, ar_hehp_dag, sum_hehp_dag);
-        if (fabs(sum_hehp_dag[0]) > 2e-4 || fabs(ar_hehp_dag[1].q - ar_hehp_ref[1].q) > 2e-2) {
-            fprintf(stderr, "FAIL: HeH+ Zero-ODE 3D DAG dN=%.2e q(H)=%.5f vs %.5f\n",
-                    sum_hehp_dag[0], ar_hehp_dag[1].q, ar_hehp_ref[1].q);
+        qtaim_atom_result ar_hehp_z[2];
+        double sum_hehp_z[4] = {0.0};
+        qtaim_integrate_basins_zero_ode(ctx, w_hehp, 24, 28, 40, 0, ar_hehp_z, sum_hehp_z);
+        if (fabs(sum_hehp_z[0]) > 1e-3 || fabs(ar_hehp_z[1].q - ar_hehp_ref[1].q) > 1e-3 ||
+            fabs(ar_hehp_z[0].q - ar_hehp_ref[0].q) > 1e-3) {
+            fprintf(stderr, "FAIL: HeH+ basins_zero_ode dN=%.2e q(H)=%.5f vs %.5f\n",
+                    sum_hehp_z[0], ar_hehp_z[1].q, ar_hehp_ref[1].q);
             return 1;
+        }
+
+        /* 9d. Polyatomic H2O RHF/6-31G* (PySCF wfn, E_SCF = -76.0091080): PER-ATOM populations,
+         * G and L against the ray integrator on a finer grid, IQA sum against the SCF energy,
+         * and serial == threaded bit for bit.  Totals alone did not catch the former classifier. */
+        {
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            snprintf(path, sizeof(path), "%s/tests/data/h2o_rhf_631gs.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            qtaim_atom_result a_ref[3], a_ser[3], a_thr[3];
+            double s_ser[4] = {0.0}, s_thr[4] = {0.0};
+            if (!w ||
+                qtaim_integrate_basins(ctx, w, 32, 64, 60, 0, a_ref, NULL, NULL) != QTAIM_OK ||
+                qtaim_integrate_basins_zero_ode(ctx_ser, w, 22, 40, 56, 1, a_ser, s_ser) != QTAIM_OK ||
+                qtaim_integrate_basins_zero_ode(ctx,     w, 22, 40, 56, 1, a_thr, s_thr) != QTAIM_OK) {
+                fprintf(stderr, "FAIL: H2O basin integration (%s)\n", path);
+                return 1;
+            }
+            if (memcmp(a_ser, a_thr, sizeof(a_ser)) != 0 || memcmp(s_ser, s_thr, sizeof(s_ser)) != 0) {
+                fprintf(stderr, "FAIL: H2O basins_zero_ode serial != threaded\n");
+                return 1;
+            }
+            for (int a = 0; a < 3; ++a) {
+                if (fabs(a_thr[a].N - a_ref[a].N) > 1e-3 || fabs(a_thr[a].G - a_ref[a].G) > 1e-3 ||
+                    fabs(a_thr[a].L - a_ref[a].L) > 1e-3) {
+                    fprintf(stderr, "FAIL: H2O atom %d N=%.6f/%.6f G=%.6f/%.6f L=%.2e/%.2e\n", a,
+                            a_thr[a].N, a_ref[a].N, a_thr[a].G, a_ref[a].G, a_thr[a].L, a_ref[a].L);
+                    return 1;
+                }
+            }
+            if (fabs(s_thr[2] - (-76.0091080)) > 2e-3) {
+                fprintf(stderr, "FAIL: H2O basins_zero_ode sum E_IQA=%.6f\n", s_thr[2]);
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9e. H2CO PBE0/def2-TZVP (PySCF wfn): per-atom populations against an independent
+         * code, critic2 bisection integration on a 120 x 180 angular grid. */
+        {
+            static const double n_c2[4] = {4.97501, 9.10960, 0.95774, 0.95774};
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            snprintf(path, sizeof(path), "%s/tests/data/h2co_pbe0_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            qtaim_atom_result ar[4];
+            if (!w || qtaim_integrate_basins_zero_ode(ctx, w, 24, 48, 40, 0, ar, NULL) != QTAIM_OK) {
+                fprintf(stderr, "FAIL: H2CO basin integration (%s)\n", path);
+                return 1;
+            }
+            for (int a = 0; a < 4; ++a) {
+                if (fabs(ar[a].N - n_c2[a]) > 1e-3) {
+                    fprintf(stderr, "FAIL: H2CO atom %d N=%.6f critic2=%.5f\n", a, ar[a].N, n_c2[a]);
+                    return 1;
+                }
+            }
+            qtaim_wfn_destroy(w);
         }
 
         qtaim_ctx_destroy(ctx_ser);

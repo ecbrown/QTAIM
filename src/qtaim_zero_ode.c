@@ -1,8 +1,7 @@
 /*
- * qtaim_zero_ode.c -- Zero-ODE Variational IAS, Gauss-Maxwell Surface Flux,
- *                     and 3D Monotone Lyapunov DAG Basin Solvers (v1.4.0)
+ * qtaim_zero_ode.c -- Zero-ODE Variational IAS and Gauss-Maxwell Surface Flux Solver,
+ *                     and the compatibility basin entry point (CONVENTIONS.md Section 6.5)
  *
- * Implements CONVENTIONS.md Section 6.5 under Principles 1-7:
  *   1) qtaim_ias_gauss_maxwell_zero_ode:
  *      Determines the 2D zero-flux interatomic surface patch S_{cup|other} cap B_{R_ball}
  *      via 100% analytical-Hessian damped Gauss-Newton Chebyshev-Fourier collocation
@@ -10,14 +9,11 @@
  *      closes partial(Omega_cup cap B_{R_ball}) with the analytical spherical cap on S_{R_ball}
  *      to cancel all 1/r^{l+2} multipole tails identically, and computes Q(Omega_cup) and
  *      N(Omega_cup) purely from 2D Boys-Hermite electric-field surface flux (zero ODE path
- *      tracing, zero finite differences, zero 3D volume grid points).
+ *      tracing, zero finite differences, zero 3D volume grid points).  One surface only: the
+ *      result is a ball-bounded region, not in general a whole atomic basin.
  *   2) qtaim_integrate_basins_zero_ode:
- *      Evaluates (rho, grad_rho, G, K) ONCE on a multi-center Becke + Bragg-Slater rational
- *      spherical grid (sum_C w_C(r) == 1 across R^3), sorts vertices deterministically in
- *      decreasing order of rho(r_p), seeds Krawczyk-certified (3,-3) attractors, and assigns
- *      basin ownership in one O(N_pts) algebraic upwind Lyapunov DAG sweep respecting cached
- *      molecular mirror zero-flux planes (zero ODE stepping, bit-deterministic across all
- *      four parallel execution backends).
+ *      Despite its name, NOT trajectory-free: the ray integrator's atomic properties, with
+ *      V_IQA from a multi-center Becke grid assigned by steepest ascent.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -768,243 +764,82 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode_flat(
 }
 
 /* -------------------------------------------------------------------------
- * 2. Zero-ODE 3D Monotone Lyapunov DAG Basin Classifier & IQA Integrator
+ * 2. qtaim_integrate_basins_zero_ode: ray integrator plus a Becke-grid V_IQA
+ *
+ * Despite the historical name, this routine is NOT trajectory-free.  The 1.4.0/1.5.0
+ * classifier gave every point of a multi-center Becke grid the owner of ONE uphill
+ * neighbour of a kNN(24)+stencil graph.  A one-neighbour graph path does not converge to the
+ * gradient trajectory as the grid is refined, so atomic populations were wrong by up to
+ * several 0.01 electron and did not converge, although the sums over atoms closed.
+ *
+ * Now: N, multipoles, volume, G, K and L are those of qtaim_integrate_basins (steepest-ascent
+ * ray boundaries, adaptive radial rule; n_rad is not used by it).  V_IQA, if requested, is
+ * integrated on the Becke grid (n_theta, n_phi, n_rad per atom) with every point assigned by
+ * its own adaptive RK23 ascent.  The V_IQA integrand (the field energy density) decays only
+ * algebraically into the vacuum: the Becke grid covers all of space, so the sum over atoms
+ * closes on the total energy, but each atom's share depends on the ascent's fallback to the
+ * nearest attractor where the density gradient vanishes, and on the grid.  Per-atom V_IQA and
+ * E_IQA are therefore not converged quantities.  (The rays of qtaim_integrate_basins leave
+ * parts of the vacuum of a polyatomic uncovered, so their V_IQA does not sum to the total.)
+ *
+ * N, G, K and L inherit the ray integrator's limitation: basin segments beyond a ray's first
+ * exit are omitted.  On LiH RHF/6-31G* the H population stays about 2e-3 e low in the angular
+ * limit and scatters by about 4e-3 e between n_theta = 48 and 96.
+ * The name and signature are kept for ABI compatibility.
  * ------------------------------------------------------------------------- */
 
-static inline int qtaim_rho_less_before(
-    qtaim_int a,
-    qtaim_int b,
-    const double *rho,
-    const double *rcent)
-{
-    if (rho[a] > rho[b]) return 1;
-    if (rho[a] < rho[b]) return 0;
-    if (rcent[a] < rcent[b]) return 1;
-    if (rcent[a] > rcent[b]) return 0;
-    return a < b;
-}
+typedef struct qtaim_owner_job {
+    const qtaim_wfn *wfn;
+    const double    *att_xyz;
+    const double    *att_cap;
+    const double    *pts;
+    int32_t         *owner;
+} qtaim_owner_job;
 
-static void qtaim_merge_sort_rho_desc(
-    qtaim_int n,
-    qtaim_int *idx,
-    qtaim_int *tmp,
-    const double *rho,
-    const double *rcent)
+static void qtaim_owner_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
-    for (qtaim_int width = 1; width < n; width *= 2) {
-        for (qtaim_int left = 0; left < n; left += 2 * width) {
-            qtaim_int mid = left + width;
-            qtaim_int right = left + 2 * width;
-            if (mid > n) mid = n;
-            if (right > n) right = n;
-            qtaim_int i = left, j = mid, k = left;
-            while (i < mid && j < right) {
-                if (qtaim_rho_less_before(idx[i], idx[j], rho, rcent)) {
-                    tmp[k++] = idx[i++];
-                } else {
-                    tmp[k++] = idx[j++];
-                }
-            }
-            while (i < mid) tmp[k++] = idx[i++];
-            while (j < right) tmp[k++] = idx[j++];
-        }
-        memcpy(idx, tmp, (size_t)n * sizeof(qtaim_int));
+    (void)tid;
+    const qtaim_owner_job *jb = (const qtaim_owner_job *)arg;
+    double *ao_scratch = (double *)malloc((size_t)(10 * jb->wfn->nao) * sizeof(double));
+    if (!ao_scratch) return; /* owners stay -1 */
+    for (qtaim_int p = begin; p < end; ++p) {
+        jb->owner[p] = qtaim_basin_owner(jb->wfn, jb->att_xyz, jb->att_cap, &jb->pts[3 * p], 7e-4, ao_scratch);
     }
+    free(ao_scratch);
 }
 
-static inline int qtaim_crosses_mirror(const qtaim_wfn *wfn, const double p[3], const double q[3])
-{
-    for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
-        const double *nm = wfn->mirror_normals[im];
-        double sp = (p[0] - wfn->mirror_cbar[0]) * nm[0]
-                  + (p[1] - wfn->mirror_cbar[1]) * nm[1]
-                  + (p[2] - wfn->mirror_cbar[2]) * nm[2];
-        if (fabs(sp) > 1e-13) {
-            double sq = (q[0] - wfn->mirror_cbar[0]) * nm[0]
-                      + (q[1] - wfn->mirror_cbar[1]) * nm[1]
-                      + (q[2] - wfn->mirror_cbar[2]) * nm[2];
-            if (sp * sq <= 0.0) return 1;
-        }
-    }
-    return 0;
-}
-
-/* Deterministic flat-array 3D k-d tree for exact kNN(24) lookup (zero dynamic nodes) */
-static inline int qtaim_kd_less(int32_t a, int32_t b, int ax, const double *pts)
-{
-    double va = pts[3 * (qtaim_int)a + ax];
-    double vb = pts[3 * (qtaim_int)b + ax];
-    if (va < vb) return 1;
-    if (va > vb) return 0;
-    return a < b;
-}
-
-static void qtaim_kd_nth(int32_t *arr, int32_t lo, int32_t hi, int32_t target, int ax, const double *pts)
-{
-    while (lo + 1 < hi) {
-        int32_t mid = lo + (hi - lo) / 2;
-        int32_t piv = arr[mid];
-        arr[mid] = arr[hi - 1];
-        arr[hi - 1] = piv;
-        int32_t store = lo;
-        for (int32_t i = lo; i < hi - 1; ++i) {
-            if (qtaim_kd_less(arr[i], piv, ax, pts)) {
-                int32_t tmp = arr[store];
-                arr[store] = arr[i];
-                arr[i] = tmp;
-                ++store;
-            }
-        }
-        arr[hi - 1] = arr[store];
-        arr[store] = piv;
-        if (store == target) return;
-        if (target < store) hi = store;
-        else lo = store + 1;
-    }
-}
-
-static void qtaim_kd_build(int32_t *kd_idx, uint8_t *kd_ax, int32_t lo, int32_t hi, const double *pts)
-{
-    if (lo >= hi) return;
-    if (lo + 1 == hi) {
-        kd_ax[lo] = 0;
-        return;
-    }
-    double bmin[3] = {1e30, 1e30, 1e30}, bmax[3] = {-1e30, -1e30, -1e30};
-    int32_t stride = (hi - lo > 128) ? ((hi - lo) / 64) : 1;
-    for (int32_t i = lo; i < hi; i += stride) {
-        const double *r = &pts[3 * (qtaim_int)kd_idx[i]];
-        for (int a = 0; a < 3; ++a) {
-            if (r[a] < bmin[a]) bmin[a] = r[a];
-            if (r[a] > bmax[a]) bmax[a] = r[a];
-        }
-    }
-    int ax = 0;
-    if ((bmax[1] - bmin[1]) > (bmax[ax] - bmin[ax])) ax = 1;
-    if ((bmax[2] - bmin[2]) > (bmax[ax] - bmin[ax])) ax = 2;
-
-    int32_t mid = lo + (hi - lo) / 2;
-    qtaim_kd_nth(kd_idx, lo, hi, mid, ax, pts);
-    kd_ax[mid] = (uint8_t)ax;
-    qtaim_kd_build(kd_idx, kd_ax, lo, mid, pts);
-    qtaim_kd_build(kd_idx, kd_ax, mid + 1, hi, pts);
-}
-
-static int32_t qtaim_kd_knn24(
-    const int32_t *kd_idx,
-    const uint8_t *kd_ax,
-    int32_t n_kd,
-    const double *pts,
-    int32_t self_p,
-    const double rp[3],
-    int32_t knn_q[24],
-    double knn_d2[24])
-{
-    int32_t st_lo[64], st_hi[64];
-    int sp = 0;
-    if (n_kd <= 0) return 0;
-    st_lo[sp] = 0; st_hi[sp] = n_kd; ++sp;
-
-    int32_t n_knn = 0;
-    int32_t max_slot = 0;
-    double max_d2 = 1e30;
-
-    while (sp > 0) {
-        --sp;
-        int32_t lo = st_lo[sp], hi = st_hi[sp];
-        if (lo >= hi) continue;
-        int32_t mid = lo + (hi - lo) / 2;
-        int32_t q = kd_idx[mid];
-        if (q != self_p) {
-            const double *rq = &pts[3 * (qtaim_int)q];
-            double vx = rq[0] - rp[0], vy = rq[1] - rp[1], vz = rq[2] - rp[2];
-            double d2 = vx * vx + vy * vy + vz * vz;
-            if (n_knn < 24) {
-                knn_q[n_knn]  = q;
-                knn_d2[n_knn] = d2;
-                ++n_knn;
-                if (n_knn == 24) {
-                    max_slot = 0; max_d2 = knn_d2[0];
-                    for (int32_t s = 1; s < 24; ++s) {
-                        if (knn_d2[s] > max_d2 || (knn_d2[s] == max_d2 && knn_q[s] > knn_q[max_slot])) {
-                            max_d2 = knn_d2[s]; max_slot = s;
-                        }
-                    }
-                }
-            } else if (d2 < max_d2 || (d2 == max_d2 && q < knn_q[max_slot])) {
-                knn_q[max_slot]  = q;
-                knn_d2[max_slot] = d2;
-                max_slot = 0; max_d2 = knn_d2[0];
-                for (int32_t s = 1; s < 24; ++s) {
-                    if (knn_d2[s] > max_d2 || (knn_d2[s] == max_d2 && knn_q[s] > knn_q[max_slot])) {
-                        max_d2 = knn_d2[s]; max_slot = s;
-                    }
-                }
-            }
-        }
-        if (lo + 1 >= hi) continue;
-        int ax = (int)kd_ax[mid];
-        double diff = rp[ax] - pts[3 * (qtaim_int)q + ax];
-        int32_t near_lo = (diff <= 0.0) ? lo : (mid + 1);
-        int32_t near_hi = (diff <= 0.0) ? mid : hi;
-        int32_t far_lo  = (diff <= 0.0) ? (mid + 1) : lo;
-        int32_t far_hi  = (diff <= 0.0) ? hi : mid;
-
-        if ((n_knn < 24 || diff * diff <= max_d2) && far_lo < far_hi && sp < 62) {
-            st_lo[sp] = far_lo; st_hi[sp] = far_hi; ++sp;
-        }
-        if (near_lo < near_hi && sp < 63) {
-            st_lo[sp] = near_lo; st_hi[sp] = near_hi; ++sp;
-        }
-    }
-    return n_knn;
-}
-
-int32_t qtaim_integrate_basins_zero_ode(
+/* v_out[nat]: int over each basin of the punctured-Maxwell IQA density on the Becke grid */
+static int32_t qtaim_becke_basin_viqa(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t n_theta,
     int32_t n_phi,
     int32_t n_rad,
-    int32_t compute_iqa,
-    qtaim_atom_result *atoms_out,
-    double *summary_out4)
+    double *v_out)
 {
-    if (!wfn || !atoms_out || n_theta < 2 || n_phi < 4 || n_rad < 4) {
-        return QTAIM_ERR_ARG;
-    }
-
     const int32_t nat = wfn->n_atoms;
     const qtaim_int n_ang = (qtaim_int)n_theta * (qtaim_int)n_phi;
     const qtaim_int n_per_atom = (qtaim_int)n_rad * n_ang;
     const qtaim_int n_pts = (qtaim_int)nat * n_per_atom;
 
-    double *x_th      = (double *)calloc((size_t)n_theta, sizeof(double));
-    double *w_th      = (double *)calloc((size_t)n_theta, sizeof(double));
-    double *x_rad     = (double *)calloc((size_t)n_rad, sizeof(double));
-    double *w_rad     = (double *)calloc((size_t)n_rad, sizeof(double));
-    double *pts       = (double *)calloc((size_t)(3 * n_pts), sizeof(double));
-    double *w_becke   = (double *)calloc((size_t)n_pts, sizeof(double));
-    double *rho       = (double *)calloc((size_t)n_pts, sizeof(double));
-    double *grad      = (double *)calloc((size_t)(3 * n_pts), sizeof(double));
-    double *G_arr     = (double *)calloc((size_t)n_pts, sizeof(double));
-    double *K_arr     = (double *)calloc((size_t)n_pts, sizeof(double));
-    double *rcent     = (double *)calloc((size_t)n_pts, sizeof(double));
-    double *min_d_att = (double *)calloc((size_t)n_pts, sizeof(double));
-    int32_t *min_att  = (int32_t *)calloc((size_t)n_pts, sizeof(int32_t));
-    int32_t *owner    = (int32_t *)malloc((size_t)n_pts * sizeof(int32_t));
-    int32_t *kd_idx   = (int32_t *)malloc((size_t)n_pts * sizeof(int32_t));
-    uint8_t *kd_ax    = (uint8_t *)calloc((size_t)n_pts, sizeof(uint8_t));
-    qtaim_int *order  = (qtaim_int *)malloc((size_t)n_pts * sizeof(qtaim_int));
-    qtaim_int *ms_tmp = (qtaim_int *)malloc((size_t)n_pts * sizeof(qtaim_int));
-    double *att_xyz   = (double *)calloc((size_t)(3 * nat), sizeof(double));
-    double *P_atom    = (double *)calloc((size_t)nat, sizeof(double));
-    double *d_atom    = (double *)calloc((size_t)nat, sizeof(double));
+    double *x_th    = (double *)calloc((size_t)n_theta, sizeof(double));
+    double *w_th    = (double *)calloc((size_t)n_theta, sizeof(double));
+    double *x_rad   = (double *)calloc((size_t)n_rad, sizeof(double));
+    double *w_rad   = (double *)calloc((size_t)n_rad, sizeof(double));
+    double *pts     = (double *)calloc((size_t)(3 * n_pts), sizeof(double));
+    double *w_becke = (double *)calloc((size_t)n_pts, sizeof(double));
+    int32_t *owner  = (int32_t *)malloc((size_t)n_pts * sizeof(int32_t));
+    double *pts_a   = (double *)malloc((size_t)(3 * n_pts) * sizeof(double));
+    double *w_a     = (double *)malloc((size_t)n_pts * sizeof(double));
+    double *u_a     = (double *)malloc((size_t)n_pts * sizeof(double));
+    double *att_xyz = (double *)calloc((size_t)(3 * nat), sizeof(double));
+    double *att_cap = (double *)calloc((size_t)nat, sizeof(double));
+    double *P_atom  = (double *)calloc((size_t)nat, sizeof(double));
+    double *d_atom  = (double *)calloc((size_t)nat, sizeof(double));
 
     int32_t status = QTAIM_OK;
-    if (!x_th || !w_th || !x_rad || !w_rad || !pts || !w_becke || !rho || !grad ||
-        !G_arr || !K_arr || !rcent || !min_d_att || !min_att || !owner ||
-        !kd_idx || !kd_ax || !order || !ms_tmp || !att_xyz || !P_atom || !d_atom) {
+    if (!x_th || !w_th || !x_rad || !w_rad || !pts || !w_becke || !owner || !pts_a || !w_a ||
+        !u_a || !att_xyz || !att_cap || !P_atom || !d_atom) {
         status = QTAIM_ERR_NOMEM;
         goto cleanup;
     }
@@ -1013,7 +848,7 @@ int32_t qtaim_integrate_basins_zero_ode(
     qtaim_gauss_legendre(n_rad, x_rad, w_rad);
     const double w_phi = QTAIM_TWO_PI / (double)n_phi;
 
-    /* 1. Multi-center concentric spherical grid + smooth 3-iteration Becke partition of unity */
+    /* Multi-center concentric spherical grid + smooth 3-iteration Becke partition of unity */
     for (int32_t c = 0; c < nat; ++c) {
         const double *ctr = &wfn->atom_xyz[3 * c];
         double z_abs = fabs(wfn->atomic_Z[c]);
@@ -1079,284 +914,74 @@ int32_t qtaim_integrate_basins_zero_ode(
         }
     }
 
-    /* 2. Single-pass parallel density, gradient, G, and K evaluation (zero ODEs) */
-    status = qtaim_eval_density_batch(ctx, wfn, n_pts, pts, 1, 1, rho, grad, NULL, NULL, G_arr, K_arr);
-    if (status != QTAIM_OK) goto cleanup;
+    /* each owner depends on its own point only, so the result does not depend on the schedule */
+    qtaim_find_basin_attractors(wfn, att_xyz, att_cap);
+    {
+        qtaim_owner_job job = {wfn, att_xyz, att_cap, pts, owner};
+        for (qtaim_int p = 0; p < n_pts; ++p) owner[p] = -1;
+        qtaim_parallel_for(ctx, n_pts, qtaim_owner_worker, &job);
+        for (qtaim_int p = 0; p < n_pts; ++p) {
+            if (owner[p] < 0) { status = QTAIM_ERR_NOMEM; goto cleanup; }
+        }
+    }
 
-    /* 3. Locate certified (3,-3) attractors around each nucleus (including slight H inward shift) */
-    double cbar[3] = {0.0, 0.0, 0.0};
     for (int32_t a = 0; a < nat; ++a) {
-        const double *ra = &wfn->atom_xyz[3 * a];
-        cbar[0] += ra[0] / (double)nat;
-        cbar[1] += ra[1] / (double)nat;
-        cbar[2] += ra[2] / (double)nat;
-
-        att_xyz[3 * a + 0] = ra[0];
-        att_xyz[3 * a + 1] = ra[1];
-        att_xyz[3 * a + 2] = ra[2];
-        qtaim_cp cp_a;
-        if (qtaim_refine_and_certify_cp(wfn, ra, 1e-4, &cp_a) == QTAIM_OK && cp_a.type == QTAIM_CP_ATTRACTOR) {
-            double dx = cp_a.xyz[0] - ra[0], dy = cp_a.xyz[1] - ra[1], dz = cp_a.xyz[2] - ra[2];
-            if (dx * dx + dy * dy + dz * dz < 0.25) {
-                att_xyz[3 * a + 0] = cp_a.xyz[0];
-                att_xyz[3 * a + 1] = cp_a.xyz[1];
-                att_xyz[3 * a + 2] = cp_a.xyz[2];
-                continue;
+        qtaim_int cnt = 0;
+        for (qtaim_int p = 0; p < n_pts; ++p) {
+            if (owner[p] == a) {
+                pts_a[3 * cnt + 0] = pts[3 * p + 0];
+                pts_a[3 * cnt + 1] = pts[3 * p + 1];
+                pts_a[3 * cnt + 2] = pts[3 * p + 2];
+                w_a[cnt] = w_becke[p];
+                ++cnt;
             }
         }
-        if (nat > 1) {
-            int32_t near_b = (a == 0) ? 1 : 0;
-            double best_d2 = 1e30;
-            for (int32_t b = 0; b < nat; ++b) {
-                if (b == a) continue;
-                double dx = wfn->atom_xyz[3 * b + 0] - ra[0];
-                double dy = wfn->atom_xyz[3 * b + 1] - ra[1];
-                double dz = wfn->atom_xyz[3 * b + 2] - ra[2];
-                double d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 < best_d2) { best_d2 = d2; near_b = b; }
-            }
-            double sd[3] = {
-                ra[0] + 0.03 * (wfn->atom_xyz[3 * near_b + 0] - ra[0]),
-                ra[1] + 0.03 * (wfn->atom_xyz[3 * near_b + 1] - ra[1]),
-                ra[2] + 0.03 * (wfn->atom_xyz[3 * near_b + 2] - ra[2])
-            };
-            if (qtaim_refine_and_certify_cp(wfn, sd, 1e-4, &cp_a) == QTAIM_OK && cp_a.type == QTAIM_CP_ATTRACTOR) {
-                double dx = cp_a.xyz[0] - ra[0], dy = cp_a.xyz[1] - ra[1], dz = cp_a.xyz[2] - ra[2];
-                if (dx * dx + dy * dy + dz * dz < 0.25) {
-                    att_xyz[3 * a + 0] = cp_a.xyz[0];
-                    att_xyz[3 * a + 1] = cp_a.xyz[1];
-                    att_xyz[3 * a + 2] = cp_a.xyz[2];
-                }
-            }
+        double v_acc = 0.0;
+        if (cnt > 0) {
+            status = qtaim_eval_maxwell_fields_batch(ctx, wfn, cnt, pts_a, a, NULL, NULL, NULL, NULL, u_a);
+            if (status != QTAIM_OK) goto cleanup;
+            for (qtaim_int k = 0; k < cnt; ++k) v_acc += w_a[k] * u_a[k];
         }
-    }
-
-    double r_mol_max = 0.0;
-    for (int32_t a = 0; a < nat; ++a) {
-        double dx = wfn->atom_xyz[3 * a + 0] - cbar[0];
-        double dy = wfn->atom_xyz[3 * a + 1] - cbar[1];
-        double dz = wfn->atom_xyz[3 * a + 2] - cbar[2];
-        double d  = sqrt(dx * dx + dy * dy + dz * dz);
-        if (d > r_mol_max) r_mol_max = d;
-    }
-    const double r_box = r_mol_max + 8.0;
-    int32_t n_kd = 0;
-
-    for (qtaim_int p = 0; p < n_pts; ++p) {
-        const double *rp = &pts[3 * p];
-        double cx = rp[0] - cbar[0], cy = rp[1] - cbar[1], cz = rp[2] - cbar[2];
-        rcent[p] = sqrt(cx * cx + cy * cy + cz * cz);
-
-        double best_d = 1e30;
-        int32_t best_a = 0;
-        for (int32_t a = 0; a < nat; ++a) {
-            double dx = rp[0] - att_xyz[3 * a + 0];
-            double dy = rp[1] - att_xyz[3 * a + 1];
-            double dz = rp[2] - att_xyz[3 * a + 2];
-            double d  = sqrt(dx * dx + dy * dy + dz * dz);
-            if (d < best_d) { best_d = d; best_a = a; }
-        }
-        min_d_att[p] = best_d;
-        min_att[p]   = best_a;
-        owner[p]     = (nat == 1) ? 0 : -1;
-        order[p]     = p;
-
-        if (nat > 1 && rcent[p] <= r_box) {
-            kd_idx[n_kd++] = (int32_t)p;
-        }
-    }
-
-    /* 4. Single-pass Scale-Adaptive kNN(24) Monotone Lyapunov DAG Sweep */
-    if (nat > 1) {
-        qtaim_kd_build(kd_idx, kd_ax, 0, n_kd, pts);
-        qtaim_merge_sort_rho_desc(n_pts, order, ms_tmp, rho, rcent);
-
-        for (qtaim_int idx = 0; idx < n_pts; ++idx) {
-            qtaim_int p = order[idx];
-            if (min_d_att[p] < 0.06) {
-                owner[p] = min_att[p];
-                continue;
-            }
-
-            const double *rp = &pts[3 * p];
-            const double *gp = &grad[3 * p];
-            double gnorm = sqrt(gp[0] * gp[0] + gp[1] * gp[1] + gp[2] * gp[2]);
-            qtaim_int c_own = p / n_per_atom;
-            qtaim_int rem   = p % n_per_atom;
-            int32_t ir = (int32_t)(rem / n_ang);
-            int32_t ia = (int32_t)(rem % n_ang);
-            int32_t it = ia / n_phi;
-            int32_t ip = ia % n_phi;
-
-            if (gnorm > 1e-12 && rcent[p] <= r_box) {
-                double ux = gp[0] / gnorm, uy = gp[1] / gnorm, uz = gp[2] / gnorm;
-                int32_t cand_q[50];
-                double  knn_d2_buf[24];
-                int32_t n_cand = qtaim_kd_knn24(kd_idx, kd_ax, n_kd, pts, (int32_t)p, rp, cand_q, knn_d2_buf);
-                for (int dr_i = -1; dr_i <= 1; ++dr_i) {
-                    int32_t ir2 = ir + dr_i;
-                    if (ir2 < 0 || ir2 >= n_rad) continue;
-                    for (int dt_i = -1; dt_i <= 1; ++dt_i) {
-                        int32_t it2 = it + dt_i;
-                        if (it2 < 0 || it2 >= n_theta) continue;
-                        for (int dp_i = -1; dp_i <= 1; ++dp_i) {
-                            if (dr_i == 0 && dt_i == 0 && dp_i == 0) continue;
-                            int32_t ip2 = (ip + dp_i + n_phi) % n_phi;
-                            int32_t q_st = (int32_t)(c_own * n_per_atom + (qtaim_int)ir2 * n_ang + (qtaim_int)it2 * n_phi + ip2);
-                            int dup = 0;
-                            for (int32_t u_i = 0; u_i < n_cand; ++u_i) {
-                                if (cand_q[u_i] == q_st) { dup = 1; break; }
-                            }
-                            if (!dup && n_cand < 50) cand_q[n_cand++] = q_st;
-                        }
-                    }
-                }
-
-                double best_score = -1e30;
-                int32_t best_q = -1;
-                for (int32_t s = 0; s < n_cand; ++s) {
-                    int32_t q = cand_q[s];
-                    if (owner[q] < 0 || !(rho[q] > rho[p])) continue;
-                    const double *rq = &pts[3 * (qtaim_int)q];
-                    if (qtaim_crosses_mirror(wfn, rp, rq)) continue;
-                    double dx = rq[0] - rp[0], dy = rq[1] - rp[1], dz = rq[2] - rp[2];
-                    double dn = sqrt(dx * dx + dy * dy + dz * dz);
-                    if (dn < 1e-14) continue;
-                    double proj = (dx * ux + dy * uy + dz * uz) / dn;
-                    if (proj <= 0.10) continue;
-                    double sc = proj - 0.12 * dn;
-                    if (sc > best_score + 1e-15 ||
-                        (fabs(sc - best_score) <= 1e-15 && (best_q < 0 || q < best_q))) {
-                        best_score = sc;
-                        best_q = q;
-                    }
-                }
-
-                if (best_q >= 0) {
-                    owner[p] = owner[best_q];
-                    continue;
-                }
-            }
-
-            /* Asymptotic outer-cone propagation along inward ray (ir - 1) */
-            if (ir > 0) {
-                qtaim_int q_in = c_own * n_per_atom + (qtaim_int)(ir - 1) * n_ang + ia;
-                if (owner[q_in] >= 0 && !qtaim_crosses_mirror(wfn, rp, &pts[3 * q_in])) {
-                    owner[p] = owner[q_in];
-                    continue;
-                }
-            }
-            owner[p] = min_att[p];
-        }
-    }
-
-    /* 5. Deterministic sequential basin reduction + optional 3D punctured-Maxwell IQA */
-    memset(atoms_out, 0, (size_t)nat * sizeof(qtaim_atom_result));
-    for (int32_t a = 0; a < nat; ++a) {
-        atoms_out[a].atom_index     = a;
-        atoms_out[a].nuclear_charge = wfn->atomic_Z[a];
-        atoms_out[a].center[0]      = wfn->atom_xyz[3 * a + 0];
-        atoms_out[a].center[1]      = wfn->atom_xyz[3 * a + 1];
-        atoms_out[a].center[2]      = wfn->atom_xyz[3 * a + 2];
-    }
-
-    for (qtaim_int p = 0; p < n_pts; ++p) {
-        int32_t a = owner[p];
-        if (a < 0 || a >= nat) continue;
-        qtaim_atom_result *ar = &atoms_out[a];
-        double w = w_becke[p];
-        double rp_v = rho[p];
-        ar->N += w * rp_v;
-        ar->dipole[0] -= w * (pts[3 * p + 0] - ar->center[0]) * rp_v;
-        ar->dipole[1] -= w * (pts[3 * p + 1] - ar->center[1]) * rp_v;
-        ar->dipole[2] -= w * (pts[3 * p + 2] - ar->center[2]) * rp_v;
-        if (rp_v >= 0.001) ar->volume += w;
-        ar->G += w * G_arr[p];
-        ar->K += w * K_arr[p];
-    }
-
-    if (compute_iqa) {
-        double *pts_a = (double *)malloc((size_t)(3 * n_pts) * sizeof(double));
-        double *w_a   = (double *)malloc((size_t)n_pts * sizeof(double));
-        double *u_a   = (double *)malloc((size_t)n_pts * sizeof(double));
-        if (!pts_a || !w_a || !u_a) {
-            free(pts_a); free(w_a); free(u_a);
-            status = QTAIM_ERR_NOMEM;
-            goto cleanup;
-        }
-        for (int32_t a = 0; a < nat; ++a) {
-            qtaim_int cnt = 0;
-            for (qtaim_int p = 0; p < n_pts; ++p) {
-                if (owner[p] == a) {
-                    pts_a[3 * cnt + 0] = pts[3 * p + 0];
-                    pts_a[3 * cnt + 1] = pts[3 * p + 1];
-                    pts_a[3 * cnt + 2] = pts[3 * p + 2];
-                    w_a[cnt] = w_becke[p];
-                    ++cnt;
-                }
-            }
-            if (cnt > 0) {
-                status = qtaim_eval_maxwell_fields_batch(ctx, wfn, cnt, pts_a, a, NULL, NULL, NULL, NULL, u_a);
-                if (status != QTAIM_OK) {
-                    free(pts_a); free(w_a); free(u_a);
-                    goto cleanup;
-                }
-                double v_acc = 0.0;
-                for (qtaim_int k = 0; k < cnt; ++k) v_acc += w_a[k] * u_a[k];
-                atoms_out[a].V_IQA = v_acc;
-            }
-        }
-        free(pts_a);
-        free(w_a);
-        free(u_a);
-    }
-
-    double sum_N = 0.0, sum_L = 0.0, sum_EIQA = 0.0, max_abs_L = 0.0;
-    for (int32_t a = 0; a < nat; ++a) {
-        qtaim_atom_result *ar = &atoms_out[a];
-        ar->q          = ar->nuclear_charge - ar->N;
-        ar->L          = ar->K - ar->G;
-        ar->E_virial   = -ar->G;
-        ar->E_IQA      = ar->G + ar->V_IQA;
-        ar->dV_surf    = 0.0;
-        ar->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : ar->N;
-
-        sum_N    += ar->N;
-        sum_L    += ar->L;
-        sum_EIQA += ar->E_IQA;
-        if (fabs(ar->L) > max_abs_L) max_abs_L = fabs(ar->L);
-    }
-
-    if (summary_out4) {
-        summary_out4[0] = sum_N - wfn->nelec;
-        summary_out4[1] = sum_L;
-        summary_out4[2] = sum_EIQA;
-        summary_out4[3] = max_abs_L;
+        v_out[a] = v_acc;
     }
 
 cleanup:
-    free(x_th);
-    free(w_th);
-    free(x_rad);
-    free(w_rad);
-    free(pts);
-    free(w_becke);
-    free(rho);
-    free(grad);
-    free(G_arr);
-    free(K_arr);
-    free(rcent);
-    free(min_d_att);
-    free(min_att);
-    free(owner);
-    free(kd_idx);
-    free(kd_ax);
-    free(order);
-    free(ms_tmp);
-    free(att_xyz);
-    free(P_atom);
-    free(d_atom);
+    free(x_th); free(w_th); free(x_rad); free(w_rad); free(pts); free(w_becke); free(owner);
+    free(pts_a); free(w_a); free(u_a); free(att_xyz); free(att_cap); free(P_atom); free(d_atom);
     return status;
+}
+
+int32_t qtaim_integrate_basins_zero_ode(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_theta,
+    int32_t n_phi,
+    int32_t n_rad,
+    int32_t compute_iqa,
+    qtaim_atom_result *atoms_out,
+    double *summary_out4)
+{
+    if (!wfn || !atoms_out || n_theta < 2 || n_phi < 4 || n_rad < 4) {
+        return QTAIM_ERR_ARG;
+    }
+    int32_t rc = qtaim_integrate_basins(ctx, wfn, n_theta, n_phi, n_rad, 0, atoms_out, NULL, summary_out4);
+    if (rc != QTAIM_OK || !compute_iqa) return rc;
+
+    const int32_t nat = wfn->n_atoms;
+    double *v = (double *)calloc((size_t)nat, sizeof(double));
+    if (!v) return QTAIM_ERR_NOMEM;
+    rc = qtaim_becke_basin_viqa(ctx, wfn, n_theta, n_phi, n_rad, v);
+    if (rc == QTAIM_OK) {
+        double sum_E = 0.0;
+        for (int32_t a = 0; a < nat; ++a) {
+            atoms_out[a].V_IQA = v[a];
+            atoms_out[a].E_IQA = atoms_out[a].G + v[a];
+            sum_E += atoms_out[a].E_IQA;
+        }
+        if (summary_out4) summary_out4[2] = sum_E;
+    }
+    free(v);
+    return rc;
 }
 
 int32_t qtaim_integrate_basins_zero_ode_flat(

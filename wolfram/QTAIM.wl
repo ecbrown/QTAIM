@@ -29,7 +29,7 @@ qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
 qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
-qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] integrates 3D atomic basins and punctured-Maxwell IQA via a single-pass Becke-Bragg-Slater decreasing-rho Lyapunov DAG with zero ODE path tracing.";
+qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] returns the properties of qtaimIntegrateBasins with V_IQA from a multi-center Becke grid assigned by steepest ascent; despite the name it is not trajectory-free.";
 qtaimGA44MetricSig::usage = "qtaimGA44MetricSig[] returns the 8-generator West-Coast G_{4,4,0} signature {+1,-1,-1,-1,+1,-1,+1,+1}.";
 qtaimMV44Blade::usage = "qtaimMV44Blade[mask, coeff] constructs a 256-component G_{4,4,0} multivector with coeff at bitmask 0..255.";
 qtaimMV44GP::usage = "qtaimMV44GP[a, b] evaluates the exact geometric product in West-Coast G_{4,4,0}.";
@@ -995,6 +995,98 @@ rayBoundaryDistance[
   0.5 * (lo + hi)
 ];
 
+(* Composite adaptive radial quadrature of one ray (Gauss-Kronrod 7/15); mirrors qtaim_ray_radial.
+   Panels are logarithmic in r inside the core (break points scaled by 1/Z), linear above, with
+   r = r0 + 2 v/(1 - v) on the last panel of an unbounded ray. A panel is bisected until the
+   Kronrod and Gauss values of the population and of Integrate[K - G] meet its share of the
+   tolerance. Returns per steradian {N, dx, dy, dz, volume, G, K, VIQA}. *)
+$gk15X = {0.991455371120812639206854697526329, 0.949107912342758524526189684047851,
+  0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
+  0.586087235467691130294144845693013, 0.405845151377397166906606412076961,
+  0.207784955007898467600689403773245, 0.0};
+$gk15W = {0.022935322010529224963732008058970, 0.063092092629978553290700663189204,
+  0.104790010322250183839876322541518, 0.140653259715525918745189590510238,
+  0.169004726639267902826583426598550, 0.190350578064785409913256402421014,
+  0.204432940075298892414161999234649, 0.209482141084727828012999174891714};
+$gk15G = {0.129484966168869693270611432679082, 0.279705391489276667901467771423780,
+  0.381830050505118944950369775488975, 0.417959183673469387755102040816327};
+
+rayPanelWL[wfn_, aIdx_, ctr_, dir_, {a_, b_, r0_, kind_, depth_}, computeIQA_] := Module[
+  {mid = 0.5 * (a + b), half = 0.5 * (b - a), nodes = {}, i, m, v, rv, drdv, jac, om, pts, d, mx,
+   acc, gN = 0.0, gL = 0.0, k, w, q, rho, g, kk},
+  Do[
+    m = If[i < 8, i, 14 - i];
+    v = mid + If[i < 8, -half, half] * $gk15X[[m + 1]];
+    Which[
+      kind == 0, rv = Exp[v]; drdv = rv,
+      kind == 1, rv = v; drdv = 1.0,
+      True, om = 1.0 - v; rv = r0 + 2.0 * v / om; drdv = 2.0 / (om * om)
+    ];
+    If[rv < 1.*^6, AppendTo[nodes, {m, rv, half * drdv * rv * rv}]],
+    {i, 0, 14}
+  ];
+  acc = ConstantArray[0.0, 8];
+  If[nodes === {}, Return[{acc, 0.0, 0.0}, Module]];
+  pts = Map[Function[{nd}, ctr + nd[[2]] * dir], nodes];
+  d = qtaimEvalDensityBatch[wfn, pts, 0, 1];
+  If[computeIQA != 0, mx = qtaimEvalMaxwellFieldsBatch[wfn, pts, aIdx]];
+  Do[
+    {m, rv, jac} = nodes[[k]];
+    w = $gk15W[[m + 1]] * jac;
+    rho = N[d[[k]]["rho"]]; g = N[d[[k]]["G"]]; kk = N[d[[k]]["K"]];
+    acc = acc + w * Join[{rho}, -rv * dir * rho, {If[rho >= 0.001, 1.0, 0.0], g, kk,
+      If[computeIQA != 0, N[mx[[k]]["uIQA"]], 0.0]}];
+    If[OddQ[m],
+      q = $gk15G[[Quotient[m, 2] + 1]] * jac;
+      gN = gN + q * rho;
+      gL = gL + q * (kk - g)
+    ],
+    {k, 1, Length[nodes]}
+  ];
+  {acc, Abs[acc[[1]] - gN], Abs[(acc[[7]] - acc[[6]]) - gL]}
+];
+
+rayRadialWL[wfn_, aIdx_, ctr_, dir_, rBound_, computeIQA_] := Module[
+  {z, rEnd, panels = {}, lo = 1.*^-8, hi, shareN, shareL, tot, stack, p, k, dN, dL, scale, c},
+  z = Max[1.0, N[wfn["atomicZ"][[aIdx + 1]]]];
+  rEnd = If[rBound === Infinity, 1.*^300, rBound];
+  Do[
+    If[lo < rEnd,
+      hi = Min[h / z, rEnd];
+      If[hi > lo, AppendTo[panels, {Log[lo], Log[hi], 0.0, 0, 0}]; lo = hi]
+    ],
+    {h, {1.*^-3, 1.*^-2, 0.1, 0.5, 2.0}}
+  ];
+  Do[
+    If[lo < rEnd,
+      hi = Min[h, rEnd];
+      If[hi > lo, AppendTo[panels, {lo, hi, 0.0, 1, 0}]; lo = hi]
+    ],
+    {h, {8.0 / z, 1.5, 3.5, 7.0}}
+  ];
+  If[lo < rEnd,
+    AppendTo[panels, If[rBound === Infinity, {0.0, 1.0, lo, 2, 0}, {lo, rEnd, 0.0, 1, 0}]]
+  ];
+  shareN = 1.*^-6 / (4.0 * Pi) / 8.0;
+  shareL = 1.*^-5 / (4.0 * Pi) / 8.0;
+  tot = ConstantArray[0.0, 8];
+  Do[
+    stack = {first};
+    While[stack =!= {},
+      p = Last[stack]; stack = Most[stack];
+      {k, dN, dL} = rayPanelWL[wfn, aIdx, ctr, dir, p, computeIQA];
+      scale = 2.0^(-p[[5]]);
+      If[!(dN <= shareN * scale && dL <= shareL * scale) && p[[5]] < 14,
+        c = 0.5 * (p[[1]] + p[[2]]);
+        stack = Join[stack, {{c, p[[2]], p[[3]], p[[4]], p[[5]] + 1}, {p[[1]], c, p[[3]], p[[4]], p[[5]] + 1}}],
+        tot = tot + k
+      ]
+    ],
+    {first, panels}
+  ];
+  tot
+];
+
 qtaimIntegrateBasins[
   wfn_Association,
   nTheta_Integer: 14,
@@ -1002,20 +1094,16 @@ qtaimIntegrateBasins[
   nRad_Integer: 32,
   computeIQA_Integer: 1
 ] := Module[
-  {nAtoms, atomicZ, atomXYZ, mir, att, xTh, wTh, xRad, wRad, phiNodes, wPhi, atomsOut, aIdx,
-   ctr, nPop, dip, vol, gInt, kInt, vIQA, it, ip, cosTh, sinTh, phi, dir, wAng, rBound,
-   uNodes, uWts, rVals, drdu, ir, rv, pt, w3D, dPt, mPt},
+  {nAtoms, atomicZ, atomXYZ, mir, att, xTh, wTh, phiNodes, wPhi, atomsOut, aIdx,
+   ctr, nPop, dip, vol, gInt, kInt, vIQA, it, ip, cosTh, sinTh, phi, dir, wAng, rBound, rad},
   nAtoms = Length[wfn["atomicZ"]];
   atomicZ = N[wfn["atomicZ"]];
   atomXYZ = N[wfn["atomXYZ"]];
   mir = detectMirrorPlanesWL[wfn];
   att = findBasinAttractorsWL[wfn, mir];
   {xTh, wTh} = gaussLegendreRule[nTheta];
-  {xRad, wRad} = gaussLegendreRule[nRad];
   phiNodes = Table[2.0 * Pi * (j - 0.5) / nPhi, {j, 1, nPhi}];
   wPhi = 2.0 * Pi / nPhi;
-  uNodes = 0.5 * (xRad + 1.0);
-  uWts = 0.5 * wRad;
 
   atomsOut = Table[
     ctr = atomXYZ[[aIdx]];
@@ -1028,30 +1116,13 @@ qtaimIntegrateBasins[
         dir = {sinTh * Cos[phi], sinTh * Sin[phi], cosTh};
         wAng = wTh[[it]] * wPhi;
         rBound = rayBoundaryDistance[wfn, aIdx - 1, dir, att, mir];
-        If[rBound === Infinity,
-          rVals = 1.4 * (uNodes^2) / ((1.0 - uNodes)^2);
-          drdu = 2.8 * uNodes / ((1.0 - uNodes)^3),
-          rVals = rBound * (uNodes^2) * (3.0 - 2.0 * uNodes);
-          drdu = 6.0 * rBound * uNodes * (1.0 - uNodes)
-        ];
-        Do[
-          rv = rVals[[ir]];
-          If[rv > 10^-10 && rv < 1.*^12,
-            pt = ctr + rv * dir;
-            w3D = wAng * uWts[[ir]] * drdu[[ir]] * (rv^2);
-            dPt = qtaimEvalDensityPoint[wfn, pt, 0, 1];
-            nPop = nPop + w3D * dPt["rho"];
-            dip = dip - w3D * (rv * dir) * dPt["rho"];
-            If[dPt["rho"] >= 0.001, vol = vol + w3D];
-            gInt = gInt + w3D * dPt["G"];
-            kInt = kInt + w3D * dPt["K"];
-            If[computeIQA != 0,
-              mPt = First[qtaimEvalMaxwellFieldsBatch[wfn, {pt}, aIdx - 1]];
-              vIQA = vIQA + w3D * mPt["uIQA"]
-            ]
-          ],
-          {ir, 1, nRad}
-        ],
+        rad = rayRadialWL[wfn, aIdx - 1, ctr, dir, rBound, computeIQA];
+        nPop = nPop + wAng * rad[[1]];
+        dip = dip + wAng * rad[[2 ;; 4]];
+        vol = vol + wAng * rad[[5]];
+        gInt = gInt + wAng * rad[[6]];
+        kInt = kInt + wAng * rad[[7]];
+        vIQA = vIQA + wAng * rad[[8]],
         {ip, 1, nPhi}
       ],
       {it, 1, nTheta}
@@ -1084,7 +1155,7 @@ qtaimIntegrateBasins[
 
 (* -------------------------------------------------------------------------
  * Section 8.5: Zero-ODE Variational IAS, Bounded-Ball Gauss-Maxwell Flux,
- *              and 3D Monotone Lyapunov DAG Basin Solvers (v1.4.0)
+ *              and the compatibility basin entry point (v1.4.0)
  * ------------------------------------------------------------------------- *)
 
 chebTauPair[nt_Integer, tau_] := Module[{x, tArr, dtArr, dPrev2, dPrev1, dCur, n},
@@ -1516,33 +1587,13 @@ qtaimIASGaussMaxwellZeroODE[
   |>
 ];
 
-crossesMirrorWL[cbar_List, normals_List, p_List, q_List] := Module[{im, nm, sp, sq},
-  Do[
-    nm = normals[[im]];
-    sp = (p - cbar) . nm;
-    If[Abs[sp] > 1.*^-13,
-      sq = (q - cbar) . nm;
-      If[sp * sq <= 0.0, Return[True, Module]]
-    ],
-    {im, 1, Length[normals]}
-  ];
-  False
-];
-
-qtaimIntegrateBasinsZeroODE[
-  wfn_Association,
-  nTheta_Integer: 14,
-  nPhi_Integer: 28,
-  nRad_Integer: 32,
-  computeIQA_Integer: 1
-] := Module[
+(* Despite its name this is NOT trajectory-free: the atomic properties are those of
+   qtaimIntegrateBasins; V_IQA is integrated on a multi-center Becke grid whose points are each
+   assigned by steepest ascent. Mirrors qtaim_integrate_basins_zero_ode. *)
+beckeBasinVIQA[wfn_Association, nTheta_Integer, nPhi_Integer, nRad_Integer] := Module[
   {atomicZ, atomXYZ, nat, nAng, nPerAtom, nPts, xTh, wTh, xRad, wRad, wPhi,
    pts, wBecke, c, ctr, r0, ir, u, uw, om, rv, drdu, wr, it, cosTh, sinTh, wAng, ip, pIdx, phi,
-   pAtom, dAtom, a, b, rab, mu, pv, sAB, pSum, dBatch, rho, grad, gArr, kArr,
-   mirInfo, cbar, normals, attXYZ, cpA, nearB, d2List, sd, rMolMax, rBox, rCent, minDAtt, minAtt,
-   boxIds, nf, order, owner, idx, p, rp, gp, gnorm, ux, cOwn, rem, ia, knnRaw, knnList,
-   drI, dtI, dpI, ir2, it2, ip2, qSt, k,
-   bestSc, bestQ, q, rq, dn, proj, sc, qIn, atomsOut, ptsA, wA, mA, vIQA, nPop, dip, vol, gInt, kInt},
+   pAtom, dAtom, a, b, rab, mu, pv, sAB, pSum, rp, cOwn, mirInfo, att, owner, ptsA, wA, mA},
   atomicZ = N[wfn["atomicZ"]];
   atomXYZ = N[wfn["atomXYZ"]];
   nat = Length[atomicZ];
@@ -1609,175 +1660,39 @@ qtaimIntegrateBasinsZeroODE[
     ]
   ];
 
-  dBatch = qtaimEvalDensityBatch[wfn, pts, 1, 1];
-  rho = Map[Function[{d}, N[d["rho"]]], dBatch];
-  grad = Map[Function[{d}, N[d["grad"]]], dBatch];
-  gArr = Map[Function[{d}, N[d["G"]]], dBatch];
-  kArr = Map[Function[{d}, N[d["K"]]], dBatch];
-
   mirInfo = detectMirrorPlanesWL[wfn];
-  cbar = mirInfo["cbar"];
-  normals = mirInfo["normals"];
-
-  attXYZ = Table[
-    cpA = qtaimCertifyCriticalPoint[wfn, atomXYZ[[a]], 1.*^-4];
-    If[cpA["type"] == 1 && Norm[N[cpA["xyz"]] - atomXYZ[[a]]] < 0.5,
-      N[cpA["xyz"]],
-      If[nat > 1,
-        d2List = Table[If[b == a, 1.*^30, Total[(atomXYZ[[b]] - atomXYZ[[a]])^2]], {b, 1, nat}];
-        nearB = First[Ordering[d2List, 1]];
-        sd = atomXYZ[[a]] + 0.03 * (atomXYZ[[nearB]] - atomXYZ[[a]]);
-        cpA = qtaimCertifyCriticalPoint[wfn, sd, 1.*^-4];
-        If[cpA["type"] == 1 && Norm[N[cpA["xyz"]] - atomXYZ[[a]]] < 0.5, N[cpA["xyz"]], atomXYZ[[a]]],
-        atomXYZ[[a]]
-      ]
-    ],
-    {a, 1, nat}
+  att = findBasinAttractorsWL[wfn, mirInfo];
+  owner = Table[
+    If[nat == 1, 0, basinOwnerAtom0Based[wfn, pts[[p]], att, mirInfo, 7.*^-4]],
+    {p, 1, nPts}
   ];
-
-  rMolMax = Max[Map[Function[{ac}, Norm[ac - cbar]], atomXYZ]];
-  rBox = rMolMax + 8.0;
-  rCent = Map[Function[{pt}, Norm[pt - cbar]], pts];
-  minAtt = ConstantArray[0, nPts];
-  minDAtt = ConstantArray[0.0, nPts];
-  Do[
-    dAtom = Map[Function[{at}, Norm[pts[[pIdx]] - at]], attXYZ];
-    a = First[Ordering[dAtom, 1]];
-    minAtt[[pIdx]] = a - 1;
-    minDAtt[[pIdx]] = dAtom[[a]],
-    {pIdx, 1, nPts}
-  ];
-
-  owner = ConstantArray[If[nat == 1, 0, -1], nPts];
-  If[nat > 1,
-    boxIds = Flatten[Position[rCent, _?(# <= rBox &), {1}, Heads -> False]];
-    nf = Nearest[pts[[boxIds]] -> "Index"];
-    order = Ordering[Transpose[{-rho, rCent, Range[nPts]}]];
-    Do[
-      p = order[[idx]];
-      If[minDAtt[[p]] < 0.06,
-        owner[[p]] = minAtt[[p]];
-        Continue[]
-      ];
-      rp = pts[[p]];
-      gp = grad[[p]];
-      gnorm = Norm[gp];
-      cOwn = Quotient[p - 1, nPerAtom];
-      rem = Mod[p - 1, nPerAtom];
-      ir = Quotient[rem, nAng];
-      ia = Mod[rem, nAng];
-      it = Quotient[ia, nPhi];
-      ip = Mod[ia, nPhi];
-      If[gnorm > 1.*^-12 && rCent[[p]] <= rBox,
-        ux = gp / gnorm;
-        knnRaw = nf[rp, Min[25, Length[boxIds]]];
-        knnList = Select[boxIds[[knnRaw]], Function[{id}, id != p]];
-        If[Length[knnList] > 24, knnList = Take[knnList, 24]];
-        Do[
-          ir2 = ir + drI;
-          If[ir2 >= 0 && ir2 < nRad,
-            Do[
-              it2 = it + dtI;
-              If[it2 >= 0 && it2 < nTheta,
-                Do[
-                  If[!(drI == 0 && dtI == 0 && dpI == 0),
-                    ip2 = Mod[ip + dpI + nPhi, nPhi];
-                    qSt = cOwn * nPerAtom + ir2 * nAng + it2 * nPhi + ip2 + 1;
-                    If[!MemberQ[knnList, qSt], AppendTo[knnList, qSt]]
-                  ],
-                  {dpI, -1, 1}
-                ]
-              ],
-              {dtI, -1, 1}
-            ]
-          ],
-          {drI, -1, 1}
-        ];
-        bestSc = -1.*^30;
-        bestQ = -1;
-        Do[
-          q = knnList[[k]];
-          If[owner[[q]] >= 0 && rho[[q]] > rho[[p]],
-            rq = pts[[q]];
-            If[!crossesMirrorWL[cbar, normals, rp, rq],
-              dn = Norm[rq - rp];
-              If[dn >= 1.*^-14,
-                proj = ((rq - rp) . ux) / dn;
-                If[proj > 0.10,
-                  sc = proj - 0.12 * dn;
-                  If[sc > bestSc + 1.*^-15 || (Abs[sc - bestSc] <= 1.*^-15 && (bestQ < 0 || q < bestQ)),
-                    bestSc = sc;
-                    bestQ = q
-                  ]
-                ]
-              ]
-            ]
-          ],
-          {k, 1, Length[knnList]}
-        ];
-        If[bestQ > 0,
-          owner[[p]] = owner[[bestQ]];
-          Continue[]
-        ]
-      ];
-      If[ir > 0,
-        qIn = cOwn * nPerAtom + (ir - 1) * nAng + ia + 1;
-        If[owner[[qIn]] >= 0 && !crossesMirrorWL[cbar, normals, rp, pts[[qIn]]],
-          owner[[p]] = owner[[qIn]];
-          Continue[]
-        ]
-      ];
-      owner[[p]] = minAtt[[p]],
-      {idx, 1, nPts}
-    ]
-  ];
-
-  atomsOut = Table[
-    ctr = atomXYZ[[a]];
-    nPop = 0.0; dip = {0.0, 0.0, 0.0}; vol = 0.0; gInt = 0.0; kInt = 0.0; vIQA = 0.0;
+  Table[
     ptsA = Pick[pts, owner, a - 1];
     wA   = Pick[wBecke, owner, a - 1];
-    Do[
-      If[owner[[pIdx]] == a - 1,
-        With[{w = wBecke[[pIdx]], rVal = rho[[pIdx]]},
-          nPop = nPop + w * rVal;
-          dip = dip - w * (pts[[pIdx]] - ctr) * rVal;
-          If[rVal >= 0.001, vol = vol + w];
-          gInt = gInt + w * gArr[[pIdx]];
-          kInt = kInt + w * kArr[[pIdx]]
-        ]
-      ],
-      {pIdx, 1, nPts}
-    ];
-    If[computeIQA != 0 && Length[ptsA] > 0,
+    If[Length[ptsA] > 0,
       mA = qtaimEvalMaxwellFieldsBatch[wfn, ptsA, a - 1];
-      vIQA = Sum[wA[[k]] * N[mA[[k, "uIQA"]]], {k, 1, Length[ptsA]}]
-    ];
-    <|
-      "atomIndex" -> a - 1,
-      "nuclearCharge" -> atomicZ[[a]],
-      "center" -> ctr,
-      "N" -> nPop,
-      "q" -> atomicZ[[a]] - nPop,
-      "dipole" -> dip,
-      "volume" -> vol,
-      "G" -> gInt,
-      "K" -> kInt,
-      "L" -> kInt - gInt,
-      "EVirial" -> -gInt,
-      "VIQA" -> vIQA,
-      "EIQA" -> gInt + vIQA
-    |>,
+      Sum[wA[[k]] * N[mA[[k, "uIQA"]]], {k, 1, Length[ptsA]}],
+      0.0
+    ],
     {a, 1, nat}
-  ];
+  ]
+];
 
-  <|
-    "atoms" -> atomsOut,
-    "populationClosureResidual" -> Total[Lookup[atomsOut, "N"]] - Total[N[wfn["noOcc"]]],
-    "lagrangianSum" -> Total[Lookup[atomsOut, "L"]],
-    "totalEIQA" -> Total[Lookup[atomsOut, "EIQA"]],
-    "maxAbsL" -> Max[Abs[Lookup[atomsOut, "L"]]]
-  |>
+qtaimIntegrateBasinsZeroODE[
+  wfn_Association,
+  nTheta_Integer: 14,
+  nPhi_Integer: 28,
+  nRad_Integer: 32,
+  computeIQA_Integer: 1
+] := Module[{res, v, atoms},
+  res = qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, 0];
+  If[computeIQA == 0, Return[res, Module]];
+  v = beckeBasinVIQA[wfn, nTheta, nPhi, nRad];
+  atoms = MapThread[
+    Function[{at, va}, Join[at, <|"VIQA" -> va, "EIQA" -> at["G"] + va|>]],
+    {res["atoms"], v}
+  ];
+  Join[res, <|"atoms" -> atoms, "totalEIQA" -> Total[Lookup[atoms, "EIQA"]]|>]
 ];
 
 (* -------------------------------------------------------------------------

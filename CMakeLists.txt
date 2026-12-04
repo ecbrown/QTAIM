@@ -154,6 +154,7 @@ add_executable(test_qtaim_c tests/test_qtaim_c.c)
 target_link_libraries(test_qtaim_c PRIVATE qtaim)
 add_dependencies(test_qtaim_c qtaim_demo_plugin)
 target_compile_definitions(test_qtaim_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
   QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
   QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
 )
@@ -164,6 +165,7 @@ add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
 target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
 add_dependencies(test_amalg_internal_c qtaim_demo_plugin)
 target_compile_definitions(test_amalg_internal_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
   QTAIM_FORCE_INTERNAL_MATHLIB=1
   QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
   QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
