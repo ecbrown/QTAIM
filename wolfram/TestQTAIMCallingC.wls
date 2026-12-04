@@ -154,6 +154,14 @@ rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3,
     qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
 assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
 
+(* The same pair 34 bohr apart, where probing must go past the far nucleus and a ray ends at its last probed radius *)
+specFar = <|specH2p, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 34.0}}, "noC" -> {{1.0, 1.0} / Sqrt[2.0]}|>;
+wfnFar = qtaimCreateGTOWfn[specFar];
+farDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnFar, 0, d, 1.*^-4, 3.*^-3, iqa][[1 ;; 8]] -
+    qtaimCRayBasinIntegrals[specFar, 0, d, 1.*^-4, 3.*^-3, iqa][[1 ;; 8]]]],
+  {d, {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}}}, {iqa, {0, 1}}]];
+assertTrue[farDiff < 1.*^-12, "WL15 <-> C17 separated-pair ray parity diff = " <> ToString[CForm[farDiff]]];
+
 (* Angular cubature: WL native against C17 where rays are cheap (one atom), with refinement. The s + p density
    has no symmetry of the cell mesh, so no two cells tie in the refinement order. *)
 cSP = Normalize[{0.5, 0.31, -0.47, 0.62}];
