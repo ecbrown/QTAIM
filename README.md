@@ -52,6 +52,15 @@ the build stages those files in `upload/` and uploads nothing itself.
 - Text and figures: [CC BY 4.0](LICENSE-CONTENT.md).
 - Code: [MIT](LICENSE).
 
+### Optional third-party integral provider
+
+`libqtaim` links no integral library. With `-DQTAIM_ENABLE_LIBCINT_PROVIDER=ON` (default off) a separate plugin is built
+against [libcint](https://github.com/sunqm/libcint) (Apache License 2.0; not distributed here). A program uses it only
+if it loads the plugin with `qtaim_ints_provider_load` and creates its handle with `qtaim_ints_create_with_provider`.
+Anyone redistributing the plugin with libcint must meet libcint's licence terms. The library source is taken from an
+installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
+(`cmake/qtaim_libcint_provider.cmake`).
+
 ## Comments, questions and contributions
 
 Please [open an issue or a pull request](https://github.com/ecbrown/QTAIM/issues) on GitHub.

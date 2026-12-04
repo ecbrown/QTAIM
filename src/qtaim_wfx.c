@@ -1139,6 +1139,212 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
     return wfn;
 }
 
+/* -------------------------------------------------------------------------
+ * Restricted (open-shell) Hartree-Fock for the geometry-only constructor
+ * ------------------------------------------------------------------------- */
+
+#define QCAVE_DIIS 8
+
+/* Gaussian elimination with partial pivoting; returns 0 for a numerically singular system */
+static int qcave_solve(int n, double *A, double *b)
+{
+    for (int k = 0; k < n; ++k) {
+        int piv = k;
+        for (int i = k + 1; i < n; ++i) {
+            if (fabs(A[i * n + k]) > fabs(A[piv * n + k])) piv = i;
+        }
+        if (!(fabs(A[piv * n + k]) > 1e-14)) return 0;
+        for (int j = 0; j < n; ++j) {
+            double t = A[k * n + j]; A[k * n + j] = A[piv * n + j]; A[piv * n + j] = t;
+        }
+        double t = b[k]; b[k] = b[piv]; b[piv] = t;
+        for (int i = k + 1; i < n; ++i) {
+            double f = A[i * n + k] / A[k * n + k];
+            for (int j = k; j < n; ++j) A[i * n + j] -= f * A[k * n + j];
+            b[i] -= f * b[k];
+        }
+    }
+    for (int k = n - 1; k >= 0; --k) {
+        for (int j = k + 1; j < n; ++j) b[k] -= A[k * n + j] * b[j];
+        b[k] /= A[k * n + k];
+    }
+    return 1;
+}
+
+/* out = op(A) B op(C) for square m x m matrices */
+static void qcave_triple(int m, int ta, const double *A, const double *B, int tc, const double *C, double *tmp,
+                         double *out)
+{
+    qtaim_dgemm(0, tc, m, m, m, 1.0, B, C, 0.0, tmp);
+    qtaim_dgemm(ta, 0, m, m, m, 1.0, A, tmp, 0.0, out);
+}
+
+/* RHF / ROHF (Roothaan effective Fock operator) with direct J and K and DIIS. ints may be NULL for one electron.
+ * C_out[nao * nao]: orbitals in columns, occupied first. e_out: electronic energy. Returns 1 only if the orbital
+ * gradient fell below 1e-7 and the energy change below 1e-10. */
+static int qtaim_caveman_scf(
+    qtaim_ctx *ctx,
+    const qtaim_ints *ints,
+    int32_t nao,
+    int32_t n_closed,
+    int32_t n_open,
+    const double *S,
+    const double *H,
+    double level_shift,
+    int damped_start,
+    int max_iter,
+    double *C_out,
+    double *e_out)
+{
+    size_t n = (size_t)nao, nn = n * n;
+    int32_t n_occ = n_closed + n_open, n_dm = (n_open > 0) ? 2 : 1;
+    double *work = (double *)calloc((size_t)(20 + 2 * QCAVE_DIIS) * nn + 2 * n, sizeof(double));
+    if (!work) return 0;
+    double *Us = work, *X = Us + nn, *U = X + nn, *C = U + nn, *D = C + nn, *J = D + 2 * nn, *K = J + 2 * nn;
+    double *Fa = K + 2 * nn, *Fb = Fa + nn, *fa = Fb + nn, *fb = fa + nn, *Feff = fb + nn, *G = Feff + nn;
+    double *T1 = G + nn, *T2 = T1 + nn, *Fx = T2 + nn, *hist_F = Fx + nn, *hist_e = hist_F + QCAVE_DIIS * nn;
+    double *Fdamp = hist_e + QCAVE_DIIS * nn, *ev = Fdamp + nn, *s_ev = ev + n;
+    int done = 0;
+
+    /* canonical orthogonalisation, dropping eigenvalues below 1e-9 of the largest (Principle 6) */
+    qtaim_dsyev(nao, S, s_ev, Us);
+    double s_max = (s_ev[nao - 1] > 0.0) ? s_ev[nao - 1] : 1.0;
+    int m = 0;
+    for (int32_t i = 0; i < nao; ++i) m += (s_ev[i] > 1e-9 * s_max);
+    if (m < n_occ) goto out;
+    for (int32_t i = 0, k = 0; i < nao; ++i) {
+        if (!(s_ev[i] > 1e-9 * s_max)) continue;
+        for (int32_t mu = 0; mu < nao; ++mu) X[(size_t)mu * m + k] = Us[(size_t)mu * n + i] / sqrt(s_ev[i]);
+        ++k;
+    }
+    /* core-Hamiltonian guess */
+    qtaim_dgemm(0, 0, nao, m, nao, 1.0, H, X, 0.0, T1);
+    qtaim_dgemm(1, 0, m, m, nao, 1.0, X, T1, 0.0, Fx);
+    qtaim_dsyev(m, Fx, ev, U);
+    qtaim_dgemm(0, 0, nao, m, m, 1.0, X, U, 0.0, C);
+    if (!ints) {
+        *e_out = ev[0];
+        for (int32_t mu = 0; mu < nao; ++mu) {
+            for (int k = 0; k < m; ++k) C_out[(size_t)mu * n + k] = C[(size_t)mu * m + k];
+        }
+        done = 1;
+        goto out;
+    }
+
+    double e_prev = 0.0;
+    int n_hist = 0, next = 0;
+    for (int iter = 0; iter < max_iter; ++iter) {
+        qtaim_dgemm(0, 0, nao, m, m, 1.0, X, U, 0.0, C);
+        for (size_t mu = 0; mu < n; ++mu) {
+            for (size_t nu = 0; nu < n; ++nu) {
+                double dc = 0.0, dop = 0.0;
+                for (int32_t k = 0; k < n_closed; ++k) dc += C[mu * m + k] * C[nu * m + k];
+                for (int32_t k = n_closed; k < n_occ; ++k) dop += C[mu * m + k] * C[nu * m + k];
+                D[mu * n + nu] = dc + dop;                       /* alpha */
+                if (n_dm == 2) D[nn + mu * n + nu] = dc;         /* beta */
+            }
+        }
+        if (qtaim_ints_jk(ctx, ints, n_dm, D, QTAIM_INTS_TAU_DEFAULT, J, K, NULL) != QTAIM_OK) goto out;
+        const double *Db = (n_dm == 2) ? D + nn : D;
+        double e = 0.0;
+        for (size_t k = 0; k < nn; ++k) {
+            double j_tot = (n_dm == 2) ? J[k] + J[nn + k] : 2.0 * J[k];
+            Fa[k] = H[k] + j_tot - K[k];
+            Fb[k] = H[k] + j_tot - ((n_dm == 2) ? K[nn + k] : K[k]);
+            e += 0.5 * (D[k] * (H[k] + Fa[k]) + Db[k] * (H[k] + Fb[k]));
+        }
+        qtaim_dgemm(0, 0, nao, m, nao, 1.0, Fa, C, 0.0, T1);
+        qtaim_dgemm(1, 0, m, m, nao, 1.0, C, T1, 0.0, fa);
+        qtaim_dgemm(0, 0, nao, m, nao, 1.0, Fb, C, 0.0, T1);
+        qtaim_dgemm(1, 0, m, m, nao, 1.0, C, T1, 0.0, fb);
+        double g_max = 0.0;
+        for (int a = 0; a < m; ++a) {
+            int ca = (a < n_closed) ? 0 : ((a < n_occ) ? 1 : 2);
+            for (int b = 0; b < m; ++b) {
+                int cb = (b < n_closed) ? 0 : ((b < n_occ) ? 1 : 2);
+                double avg = 0.5 * (fa[a * m + b] + fb[a * m + b]);
+                double v = avg;
+                if (ca + cb == 1) v = fb[a * m + b];        /* closed-open */
+                else if (ca + cb == 3) v = fa[a * m + b];   /* open-virtual */
+                Feff[a * m + b] = v;
+                G[a * m + b] = (ca == cb) ? 0.0 : ((ca < cb) ? v : -v);
+                if (ca != cb) g_max = fmax(g_max, fabs(v));
+            }
+        }
+        if (iter > 0 && g_max < 1e-7 && fabs(e - e_prev) < 1e-10) {
+            *e_out = e;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                for (int k = 0; k < m; ++k) C_out[(size_t)mu * n + k] = C[(size_t)mu * m + k];
+            }
+            done = 1;
+            goto out;
+        }
+        e_prev = e;
+        qcave_triple(m, 0, U, Feff, 1, U, T1, Fx);
+        if (damped_start && g_max > 0.1 && iter < 40 && n_hist == 0) {
+            /* average with the previous operator until the gradient is small enough for extrapolation */
+            if (iter > 0) {
+                for (size_t k = 0; k < (size_t)m * m; ++k) Fx[k] = 0.7 * Fx[k] + 0.3 * Fdamp[k];
+            }
+            memcpy(Fdamp, Fx, (size_t)m * m * sizeof(double));
+            memcpy(T2, Fx, (size_t)m * m * sizeof(double));
+            qtaim_dsyev(m, T2, ev, U);
+            continue;
+        }
+        /* DIIS in the orthonormal basis X */
+        memcpy(hist_F + (size_t)next * nn, Fx, (size_t)m * m * sizeof(double));
+        qcave_triple(m, 0, U, G, 1, U, T1, hist_e + (size_t)next * nn);
+        next = (next + 1) % QCAVE_DIIS;
+        if (n_hist < QCAVE_DIIS) ++n_hist;
+        int last = (next + QCAVE_DIIS - 1) % QCAVE_DIIS;
+        memcpy(Fx, hist_F + (size_t)last * nn, (size_t)m * m * sizeof(double));
+        for (int used = n_hist; used >= 2; --used) {
+            double B[(QCAVE_DIIS + 1) * (QCAVE_DIIS + 1)], rhs[QCAVE_DIIS + 1];
+            int dim = used + 1, slot[QCAVE_DIIS];
+            for (int i = 0; i < used; ++i) slot[i] = (next + QCAVE_DIIS - 1 - i) % QCAVE_DIIS;
+            double scale = 0.0;
+            for (int i = 0; i < used; ++i) {
+                for (int j = 0; j < used; ++j) {
+                    double v = 0.0;
+                    for (size_t k = 0; k < (size_t)m * m; ++k) {
+                        v += hist_e[(size_t)slot[i] * nn + k] * hist_e[(size_t)slot[j] * nn + k];
+                    }
+                    B[i * dim + j] = v;
+                    scale = fmax(scale, fabs(v));
+                }
+            }
+            if (!(scale > 0.0)) break;
+            for (int i = 0; i < used; ++i) {
+                for (int j = 0; j < used; ++j) B[i * dim + j] /= scale;
+                B[i * dim + used] = B[used * dim + i] = 1.0;
+                rhs[i] = 0.0;
+            }
+            B[used * dim + used] = 0.0;
+            rhs[used] = 1.0;
+            if (!qcave_solve(dim, B, rhs)) continue;
+            memset(Fx, 0, (size_t)m * m * sizeof(double));
+            for (int i = 0; i < used; ++i) {
+                for (size_t k = 0; k < (size_t)m * m; ++k) Fx[k] += rhs[i] * hist_F[(size_t)slot[i] * nn + k];
+            }
+            break;
+        }
+        if (level_shift > 0.0) {
+            for (int a = 0; a < m; ++a) {
+                for (int b = 0; b < m; ++b) {
+                    double v = 0.0;
+                    for (int k = n_closed; k < m; ++k) v += ((k < n_occ) ? 0.5 : 1.0) * U[a * m + k] * U[b * m + k];
+                    Fx[a * m + b] += level_shift * v;
+                }
+            }
+        }
+        memcpy(T2, Fx, (size_t)m * m * sizeof(double));
+        qtaim_dsyev(m, T2, ev, U);
+    }
+out:
+    free(work);
+    return done;
+}
+
 qtaim_wfn *qtaim_wfn_from_caveman(
     qtaim_ctx *ctx,
     int32_t n_atoms,
@@ -1241,29 +1447,9 @@ qtaim_wfn *qtaim_wfn_from_caveman(
 
     size_t nn = (size_t)nao * (size_t)nao;
     double *S = (double *)calloc(nn, sizeof(double));
-    double *T = (double *)calloc(nn, sizeof(double));
-    double *V = (double *)calloc(nn, sizeof(double));
     double *H = (double *)calloc(nn, sizeof(double));
-    double *s_ev = (double *)calloc((size_t)nao, sizeof(double));
-    double *Us   = (double *)calloc(nn, sizeof(double));
-    double *X    = (double *)calloc(nn, sizeof(double));
-    qtaim_md_int1e(seed, S, T, V);
-    for (size_t k = 0; k < nn; ++k) H[k] = T[k] + V[k];
-
-    /* Scale-relative Löwdin canonical orthogonalizer X = S^{-1/2} (Principle 6) */
-    qtaim_dsyev(nao, S, s_ev, Us);
-    double s_max = (s_ev[nao - 1] > 0.0) ? s_ev[nao - 1] : 1.0;
-    for (int32_t i = 0; i < nao; ++i) {
-        for (int32_t j = 0; j < nao; ++j) {
-            double acc = 0.0;
-            for (int32_t m = 0; m < nao; ++m) {
-                if (s_ev[m] > 1e-9 * s_max) {
-                    acc += Us[i * nao + m] * (1.0 / sqrt(s_ev[m])) * Us[j * nao + m];
-                }
-            }
-            X[i * nao + j] = acc;
-        }
-    }
+    double *V = (double *)calloc(nn, sizeof(double));
+    double *C_orb = (double *)calloc(nn, sizeof(double));
 
     double v_nn = 0.0;
     for (int32_t a = 0; a < n_atoms; ++a) {
@@ -1276,67 +1462,41 @@ qtaim_wfn *qtaim_wfn_from_caveman(
         }
     }
 
-    double *C_orb = (double *)calloc(nn, sizeof(double));
-    double *evals = (double *)calloc((size_t)nao, sizeof(double));
-    double *Tmp   = (double *)calloc(nn, sizeof(double));
-    double *Fo    = (double *)calloc(nn, sizeof(double));
-    double *Vo    = (double *)calloc(nn, sizeof(double));
-
-    /* Initial core-Hamiltonian guess */
-    qtaim_dgemm(0, 0, nao, nao, nao, 1.0, H, X, 0.0, Tmp);
-    qtaim_dgemm(1, 0, nao, nao, nao, 1.0, X, Tmp, 0.0, Fo);
-    qtaim_dsyev(nao, Fo, evals, Vo);
-    qtaim_dgemm(0, 0, nao, nao, nao, 1.0, X, Vo, 0.0, C_orb);
-
-    double e_scf = evals[0] + v_nn;
-    if (nelec >= 2) {
-        double *eri = (double *)calloc(nn * nn, sizeof(double));
-        double *D   = (double *)calloc(nn, sizeof(double));
-        double *D_o = (double *)calloc(nn, sizeof(double));
-        double *F   = (double *)calloc(nn, sizeof(double));
-        double *F_prev = (double *)calloc(nn, sizeof(double));
-        if (eri && D && D_o && F && F_prev) {
-            qtaim_md_int2e_full(ctx, seed, eri);
-            double e_prev = 0.0;
-            for (int iter = 0; iter < 85; ++iter) {
-                for (int32_t mu = 0; mu < nao; ++mu) {
-                    for (int32_t nu = 0; nu < nao; ++nu) {
-                        double dc = 0.0, dop = 0.0;
-                        for (int32_t k = 0; k < n_closed; ++k) dc += 2.0 * C_orb[mu * nao + k] * C_orb[nu * nao + k];
-                        for (int32_t k = n_closed; k < n_occ; ++k) dop += 1.0 * C_orb[mu * nao + k] * C_orb[nu * nao + k];
-                        D[mu * nao + nu] = dc + dop;
-                        D_o[mu * nao + nu] = dop;
-                    }
+    double e_scf = 0.0;
+    int converged = 0;
+    if (S && H && V && C_orb && qtaim_md_int1e(seed, S, H, V) == QTAIM_OK) {
+        for (size_t k = 0; k < nn; ++k) H[k] += V[k];
+        qtaim_ints *ints = (nelec >= 2) ? qtaim_ints_create(seed) : NULL;
+        if (nelec < 2 || ints) {
+            /* Hartree-Fock has several stationary points: DIIS is started both from damped iterations and
+             * directly, and the lowest converged energy is kept; level shifts only if neither converges */
+            static const double shift[4] = {0.0, 0.0, 0.3, 1.0};
+            static const int damped[4] = {1, 0, 1, 1};
+            static const int max_iter[4] = {120, 60, 200, 400};
+            double *C_try = (double *)malloc(nn * sizeof(double));
+            for (int attempt = 0; C_try && attempt < 4 && !(converged && (attempt >= 2 || !ints)); ++attempt) {
+                double e_try = 0.0;
+                if (!qtaim_caveman_scf(ctx, ints, nao, n_closed, n_open, S, H, shift[attempt], damped[attempt],
+                                       max_iter[attempt], C_try, &e_try)) {
+                    continue;
                 }
-                double e_el = 0.0;
-                for (int32_t mu = 0; mu < nao; ++mu) {
-                    for (int32_t nu = 0; nu < nao; ++nu) {
-                        double g_mn = 0.0;
-                        for (int32_t ka = 0; ka < nao; ++ka) {
-                            for (int32_t la = 0; la < nao; ++la) {
-                                double j_int = eri[(((size_t)mu * nao + nu) * nao + ka) * nao + la];
-                                double k_int = eri[(((size_t)mu * nao + ka) * nao + nu) * nao + la];
-                                g_mn += D[ka * nao + la] * (j_int - 0.5 * k_int)
-                                      - 0.5 * D_o[ka * nao + la] * k_int;
-                            }
-                        }
-                        double f_raw = H[mu * nao + nu] + g_mn;
-                        e_el += 0.5 * D[mu * nao + nu] * (H[mu * nao + nu] + f_raw);
-                        F[mu * nao + nu] = (iter > 0 && iter < 12) ? (0.7 * f_raw + 0.3 * F_prev[mu * nao + nu]) : f_raw;
-                        F_prev[mu * nao + nu] = F[mu * nao + nu];
-                    }
+                if (!converged || e_try < e_scf - 1e-9) {
+                    e_scf = e_try;
+                    memcpy(C_orb, C_try, nn * sizeof(double));
                 }
-                e_scf = e_el + v_nn;
-                if (iter > 2 && fabs(e_scf - e_prev) < 1e-11) break;
-                e_prev = e_scf;
-                qtaim_dgemm(0, 0, nao, nao, nao, 1.0, F, X, 0.0, Tmp);
-                qtaim_dgemm(1, 0, nao, nao, nao, 1.0, X, Tmp, 0.0, Fo);
-                qtaim_dsyev(nao, Fo, evals, Vo);
-                qtaim_dgemm(0, 0, nao, nao, nao, 1.0, X, Vo, 0.0, C_orb);
+                converged = 1;
             }
+            free(C_try);
         }
-        free(eri); free(D); free(D_o); free(F); free(F_prev);
+        qtaim_ints_destroy(ints);
     }
+    free(S); free(H); free(V);
+    if (!converged) {
+        qtaim_wfn_destroy(seed);
+        free(C_orb); free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
+        return NULL;
+    }
+    e_scf += v_nn;
 
     double *occ_out = (double *)calloc((size_t)n_occ, sizeof(double));
     double *no_C    = (double *)calloc((size_t)(n_occ * nao), sizeof(double));
@@ -1354,9 +1514,7 @@ qtaim_wfn *qtaim_wfn_from_caveman(
     if (scf_energy_out) *scf_energy_out = e_scf;
 
     qtaim_wfn_destroy(seed);
-    free(occ_out); free(no_C);
-    free(C_orb); free(evals); free(Tmp); free(Fo); free(Vo);
-    free(S); free(T); free(V); free(H); free(s_ev); free(Us); free(X);
+    free(occ_out); free(no_C); free(C_orb);
     free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
     return res;
 }

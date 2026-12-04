@@ -266,3 +266,28 @@ add_custom_target(sync_host_amalgamation
   COMMENT "Synchronizing amalgamated QTAIM.h + QTAIM.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
   VERBATIM
 )
+
+# 8. Native integrals engine against stored libcint reference data
+add_executable(test_ints_c tests/test_ints.c)
+target_link_libraries(test_ints_c PRIVATE qtaim)
+target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_ints_c FALSE)
+add_test(NAME stack1_integrals COMMAND test_ints_c)
+
+if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
+  add_test(
+    NAME stack3_wolfram_integrals
+    COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+            "${WOLFRAM_CLI}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMInts.wls"
+            "${CMAKE_CURRENT_SOURCE_DIR}"
+            "$<TARGET_FILE:qtaim>"
+  )
+  set_tests_properties(stack3_wolfram_integrals PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+endif()
+
+# 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
+option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
+if(QTAIM_ENABLE_LIBCINT_PROVIDER)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_libcint_provider.cmake")
+endif()
