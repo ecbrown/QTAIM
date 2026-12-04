@@ -219,10 +219,15 @@ basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];
 
 assertTrue[basOMP === basOST, "Bit-for-bit identity OpenMP == Native OSThreads via WL15 FFI"];
-(* The mesh asked for here converges at tol_E 3*^-3 per atom without refinement: the total is 5.0*^-4 hartree from the
-   exact value, inside the reported angular estimate 6.2*^-4, and tighter tol_E brings it to 6*^-6. *)
-assertTrue[Abs[basOST["totalEIQA"] - (-0.4919650417507121)] < 6.*^-4 && Abs[basOST["populationClosureResidual"]] < 1.*^-4,
-  "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[{basOST["totalEIQA"], basOST["populationClosureResidual"]}]]];
+assertTrue[Abs[basOST["populationClosureResidual"]] < 1.*^-4,
+  "C17 H2+ basin population closure via WL15 FFI: " <> ToString[InputForm[basOST["populationClosureResidual"]]]];
+(* The whole-molecule call takes no tolerance and converges each atomic energy to 3*^-3 hartree only: its H2+ total is
+   5.0*^-4 hartree from the exact value (9*^-8 in 1.6.0). The energy gate therefore asks the adaptive call for
+   tol_E 3*^-4. *)
+eAtoms = Table[qtaimCIntegrateAtomAdaptive[specH2p, a, 10, 16, 5.*^-5, 3.*^-4, 400000, 1, 2, 4], {a, 0, 1}];
+eTotal = Total[Map[#["EIQA"] &, eAtoms]];
+assertTrue[And @@ Map[#["report"]["converged"] == 1 &, eAtoms] && Abs[eTotal - (-0.4919650417507121)] < 3.*^-4,
+  "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[eTotal]]];
 
 h4 = {{2.5, 0.1, 0.0, 0.0}, {0.1, -1.4, 0.0, 0.0}, {0.0, 0.0, -3.2, 0.0}, {0.0, 0.0, 0.0, -0.9}};
 s4WL = qtaimSpacetimeSylvester4D[h4];
