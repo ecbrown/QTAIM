@@ -766,6 +766,13 @@ QTAIM_INTERNAL void qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn)
     wfn->pair_unavailable = 1;
 }
 
+/* A setter that cannot deliver leaves a handle with an exact 2-RDM as it was, and any other one unavailable */
+static int32_t qtaim_setter_failed(qtaim_wfn *wfn, int32_t rc)
+{
+    if (!(wfn->xc_tier == QTAIM_XC_EXACT_2RDM && !wfn->pair_unavailable)) qtaim_wfn_mark_pair_unavailable(wfn);
+    return rc;
+}
+
 /* Alpha and beta occupations of orbital i in the determinant: returns 0 if the occupation is not that of one */
 static int qtaim_det_spin_occ(const qtaim_wfn *wfn, int32_t i, int *na, int *nb)
 {
@@ -789,6 +796,7 @@ static int qtaim_det_spin_occ(const qtaim_wfn *wfn, int32_t i, int *na, int *nb)
 int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
 {
     if (!wfn) return QTAIM_ERR_ARG;
+    if (!(wfn->nelec <= 1.0 + 1e-6)) return QTAIM_ERR_UNSUPPORTED; /* it would cancel all electron repulsion */
     wfn->xc_tier = QTAIM_XC_NONE;
     wfn->xc_trunc_residual = 0.0;
     double lam = -1.0;
@@ -798,13 +806,13 @@ int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
 int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
 {
     if (!wfn) return QTAIM_ERR_ARG;
+    if (wfn->no_exchange) return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
     /* a determinant needs integer occupations and known relative spins of its singly occupied orbitals */
     int32_t n_occ = 0, n_single_any = 0, n_labelled = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
         int na, nb;
         if (!qtaim_det_spin_occ(wfn, i, &na, &nb)) {
-            qtaim_wfn_mark_pair_unavailable(wfn);
-            return QTAIM_ERR_UNSUPPORTED;
+            return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
         }
         if (na + nb == 0) continue;
         ++n_occ;
@@ -812,8 +820,7 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
         else if (na + nb == 1) ++n_single_any;
     }
     if (n_single_any > 1 || (n_single_any == 1 && n_labelled > 0)) {
-        qtaim_wfn_mark_pair_unavailable(wfn);
-        return QTAIM_ERR_UNSUPPORTED;
+        return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
     }
     if (n_occ <= 0) {
         wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
@@ -827,8 +834,7 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
     int32_t *occ_ids = (int32_t *)malloc((size_t)n_occ * sizeof(int32_t));
     if (!lams || !mats || !occ_ids) {
         free(lams); free(mats); free(occ_ids);
-        qtaim_wfn_mark_pair_unavailable(wfn);
-        return QTAIM_ERR_NOMEM;
+        return qtaim_setter_failed(wfn, QTAIM_ERR_NOMEM);
     }
     int32_t k = 0, m_idx = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
@@ -869,6 +875,36 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
     return rc;
 }
 
+/* Finite matrices, usable indices, a 2-RDM trace of N_act (N_act - 1) (or half) and the electron count of the handle */
+static int32_t qtaim_check_active_2rdm(const qtaim_wfn *wfn, int32_t n_inact, const int32_t *inact_mo_idx,
+                                       int32_t n_act, const int32_t *act_mo_idx, int has_ref,
+                                       const double *rdm1_act, const double *rdm2_act_chem)
+{
+    for (int32_t k = 0; k < n_inact + n_act; ++k) {
+        int32_t p = k < n_inact ? (inact_mo_idx ? inact_mo_idx[k] : k)
+                                : (act_mo_idx ? act_mo_idx[k - n_inact] : k);
+        if (p < 0 || (!has_ref && p >= wfn->n_no)) return QTAIM_ERR_RANGE;
+    }
+    size_t na = (size_t)n_act, n4 = na * na * na * na;
+    double n_e = 0.0, tr2 = 0.0;
+    for (size_t k = 0; k < na * na; ++k) {
+        if (!isfinite(rdm1_act[k])) return QTAIM_ERR_UNSUPPORTED;
+    }
+    for (size_t k = 0; k < n4; ++k) {
+        if (!isfinite(rdm2_act_chem[k])) return QTAIM_ERR_UNSUPPORTED;
+    }
+    for (size_t u = 0; u < na; ++u) {
+        n_e += rdm1_act[u * na + u];
+        for (size_t x = 0; x < na; ++x) tr2 += rdm2_act_chem[((u * na + u) * na + x) * na + x];
+    }
+    if (n_act > 0) {
+        double target = n_e * (n_e - 1.0), tol = QTAIM_RDM2_TRACE_TOL * fmax(1.0, fabs(target));
+        if (!(fabs(tr2 - target) <= tol || fabs(2.0 * tr2 - target) <= tol)) return QTAIM_ERR_UNSUPPORTED;
+    }
+    if (!(fabs(2.0 * (double)n_inact + n_e - wfn->nelec) <= QTAIM_NELEC_TOL)) return QTAIM_ERR_UNSUPPORTED;
+    return QTAIM_OK;
+}
+
 int32_t qtaim_wfn_set_active_2rdm(
     qtaim_wfn *wfn,
     int32_t n_inact,
@@ -882,6 +918,9 @@ int32_t qtaim_wfn_set_active_2rdm(
     if (!wfn || n_inact < 0 || n_act < 0 || (n_act > 0 && (!rdm1_act || !rdm2_act_chem))) {
         return QTAIM_ERR_ARG;
     }
+    int32_t bad = qtaim_check_active_2rdm(wfn, n_inact, inact_mo_idx, n_act, act_mo_idx, ref_mo_C != NULL,
+                                          rdm1_act, rdm2_act_chem);
+    if (bad != QTAIM_OK) return qtaim_setter_failed(wfn, bad);
     wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
     wfn->xc_trunc_residual = 0.0;
     const double *C_mo = ref_mo_C ? ref_mo_C : wfn->no_C;
@@ -918,20 +957,17 @@ int32_t qtaim_wfn_set_active_2rdm(
     }
     wfn->nelec = ne_tot + n_act_e;
 
-    /* Check chemist 2-RDM normalization: sum_{u,x} P2[u,u,x,x] == N_act * (N_act - 1) */
+    /* chemist 2-RDM normalization: sum_{u,x} P2[u,u,x,x] is N_act (N_act - 1), or half of it (PV scaling) */
     double p2_scale = 1.0;
-    if (n_act > 0 && n_act_e > 1.05) {
-        double tr2 = 0.0;
+    if (n_act > 0) {
+        double tr2 = 0.0, target = n_act_e * (n_act_e - 1.0);
         size_t na = (size_t)n_act;
         for (size_t u = 0; u < na; ++u) {
             for (size_t x = 0; x < na; ++x) {
                 tr2 += rdm2_act_chem[((u * na + u) * na + x) * na + x];
             }
         }
-        double target = n_act_e * (n_act_e - 1.0);
-        if (fabs(tr2 - 0.5 * target) < 0.08 * target && fabs(tr2 - target) > 0.20 * target) {
-            p2_scale = 2.0;
-        }
+        if (fabs(tr2 - target) > fabs(2.0 * tr2 - target)) p2_scale = 2.0;
     }
 
     int32_t n_ii = (n_inact * (n_inact + 1)) / 2;
