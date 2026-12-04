@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "b57497d-dirty",
+ "qtaim": "cbd9be7-dirty",
  "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
@@ -647,6 +647,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/commentary-cioslowski-dirac.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-spacetime-cp-tests",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Which spacetime critical points does a moving electron density have in cases that can be checked?",
+   "source": "site/articles/research-spacetime-cp-tests.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-spacetime-cp-tests.md"
    },
    "problems": []
   },

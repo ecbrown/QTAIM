@@ -945,6 +945,23 @@
       }
     },
     {
+      "slug": "research-spacetime-cp-tests",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "Which spacetime critical points does a moving electron density have in cases that can be checked?",
+      "source": "site/articles/research-spacetime-cp-tests.html",
+      "files": {},
+      "card": "Test cases for critical points of the electron density in space and time: stationary and rotating controls, what replaces the rank-2 node in four-component H2+, Lorentz scalars under boosts, a null result for spin-orbit holes in Kr+ and Xe+, and Hessian test vectors for the library classifier.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-spacetime-cp-tests.md"
+      }
+    },
+    {
       "slug": "essay-simplest-first",
       "section": "essays",
       "group": null,
