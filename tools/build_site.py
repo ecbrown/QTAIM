@@ -31,6 +31,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+FONT_LINK = '<link rel="stylesheet" href="../assets/fonts/fonts.css">\n'
+FONT_SERVICE_LINK = re.compile(r'<link\b[^>]*\bhref="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?')
+
 NAV_CSS = """
 .site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
@@ -429,13 +432,12 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
                 src = src.replace(f'fetch("{pub_name}")', f'fetch("{pub_name}?v={h8}")', 1)
 
     head, body = split_page(upgrade_mathml_bold(src))
+    # fonts are served from site/assets/fonts: replace any link a page source carries to the font service
+    head, n_font_links = FONT_SERVICE_LINK.subn("", head)
     if origin == "qtaim":
-        head = (
-            '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600'
-            '&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">\n'
-            + head + f"\n<style>{article_css}</style>"
-        )
+        head = FONT_LINK + head + f"\n<style>{article_css}</style>"
+    elif n_font_links:
+        head = FONT_LINK + head
 
     sec_by_id = {s["id"]: s for s in site["sections"]}
     sec = sec_by_id.get(p.get("section", "climb"))
@@ -450,6 +452,8 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
             problems.append(f"{bad!r} remains: …{ctx}…")
     if 'charset="utf-8"' not in doc:
         problems.append("no UTF-8 charset")
+    if re.search(r"fonts\.(googleapis|gstatic)\.com", doc):
+        problems.append("external font reference remains")
 
     page_dir = os.path.join(out_dir, p["slug"])
     os.makedirs(page_dir, exist_ok=True)
