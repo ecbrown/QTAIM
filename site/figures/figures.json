@@ -221,6 +221,17 @@
    "tex_sha256": "cb71ba30bfcbfbb6486b3ff2fadc9f99d2d11bc7557988bca1f83f019b171cf4"
   },
   {
+   "name": "essay-variations-first-control",
+   "page": "essay-variations-first",
+   "sha256": "dc807dda730fb01f6810cc9b70a16ac07c60e6bc9953d8af4f2bd3dfdc0c6f2f",
+   "original_aria": "Left, the position and velocity plane with the switching curve and two fastest paths to rest at the origin. Right, the control jumping from minus one to plus one where the second costate crosses zero",
+   "label": "Left, the position and velocity plane with the switching curve and two fastest paths to rest at the origin. Right, the control jumping from minus one to plus one where the second costate crosses zero",
+   "style": "",
+   "tex": "site/figures/essay-variations-first/essay-variations-first-control.tex",
+   "svg": "site/figures/essay-variations-first/essay-variations-first-control.svg",
+   "tex_sha256": "d4f980a686f107ea498ff165d0ae55b34ea6e5c11319243d9938c7176975900d"
+  },
+  {
    "name": "iqa-model-0",
    "page": "iqa-model",
    "sha256": "84599cb7caaa5b0e5bc9fd4fe866d5948d508b84ed591a4cdf3aa06c89162f46",

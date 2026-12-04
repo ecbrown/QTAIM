@@ -1,3 +1,70 @@
+# Review 2026-12-04 (fourth round: Pontryagin, Bellman, field steering, new section 13): passed
+
+**Verdict: passed** (2026-12-04 diff check, AI reviewer agent; R1 to R4 applied). The first reading of this round required those four edits; everything else in the changed material passed. This section supersedes the verdicts below for the current text.
+
+- **Reviewer:** an AI reviewer agent (Claude) that did not write the revision. `site.json` was not changed.
+- **Reviewed text (sha256):** HTML `33a601cadd67d5230d8ffeb17cea6a8b31b34cd7da691d97024ec23bbdfb1b2f`; `page.py` `80d5860db41cc50157126e5082f741d1eab6e9b77eab56d5037e897def9f60dd`.
+- **Baseline:** `build/handoff/essay-var/published-ae8c276.html` (`72b28bd4...`, identical to commit `ae8c276` and to the text passed in round three). Changed material only.
+
+## Diff check after R1-R4: passed
+
+- Applying the four replacements below to `build/handoff/essay-var/before-R.html` (sha256 `33a601ca...`, the text reviewed) reproduces the current HTML exactly; there are no other changes. The optional sentence and symbol change were not made.
+- `page.py`, run with writes captured, passes its assertions and reproduces the HTML, TikZ sources, `figures.json` and hand-off entry. Parse passes; no `!` or backtick; the figure check reports no problems.
+- Current sha256: HTML `09e7794e2660782bd6ecbb77275381d4a7cc129cd588b8f390918d550ad4a779`; `page.py` `7e55010f2f192d63c8d33e45709644b5c500c10367faeeb23f9423f40baffc4a`.
+
+## Edits required at first reading (now applied)
+
+**R1 (wrong statement, section 8).** Above the switching curve both roots v ± s can be positive (exercise 8's state x = 0, v = 1 gives 1 ± √½). The right root is chosen by the branch it lands on.
+Replace `The positive root is t<sub>1</sub> = v + s, with s = √(x + v²/2).` with `The root that lands on the lower branch, where v − t<sub>1</sub> is negative, is t<sub>1</sub> = v + s, with s = √(x + v²/2).`
+
+**R2 (unproved premise, section 8).** W is called the least time, but section 7 proves optimality only for the start at x = 1 (and its mirror).
+Replace `The velocity there is −s, and the second arc takes a time s.` with `The velocity there is −s, and the second arc takes a time s. We take this one-switch path to be the fastest from every start above the curve; section 7 shows that only for the start at x = 1, and the general proof is not given here.`
+
+**R3 (gap, section 7).** H = 0 and constant H are derived for a smooth unlimited control, then used for the bang-bang cart.
+Replace `It is stated here, not proved;` with `The end conditions of step 4 go with it unchanged, including H = 0 for a free final time, and H still keeps one value when f and ℓ do not depend on t. All of this is stated here, not proved;`
+
+**R4 (overstatement, section 7).** The maximum does not fix u where σ vanishes on an interval.
+Replace `The control jumps between its limits: <b>bang-bang</b> control.` with `If σ is zero only at isolated moments, the control jumps between its limits: <b>bang-bang</b> control. Where σ stays zero for a while, this condition does not fix u.`
+
+## Mathematics (re-derived by hand): correct apart from R1-R4
+
+- Section 7: H = p f - l; variation and the three conditions; transversality; free final time, (p x' - H) dt - p x' dt = -H dt; Euler-Lagrange recovered; Legendre sign. Cart: p1' = 0, p2' = -p1, switching curve, times t = 1 and 2, p2 = c(t-1), p1 = -c, H(0) = c - 1 = 0. Optimality for x = 1: |v| <= min(t, tf - t), area tf^2/4 >= 1, so tf >= 2.
+- Section 8: HJB; max_u H(x, -dW/dx, u) = -min_u [l + dW/dx f]; d(dW/dx)/dt = d2W/dxdt + d2W/dx2 f, giving p' = dl/dx - p df/dx. Cart: dW/dx = 1/s, dW/dv = 1 + v/s, equation satisfied; on the first arc from x = 1, s = 1. On the lower branch dW/dv tends to 0 from above and -1 + v/sqrt(v^2/2 - x) is unbounded below it. Hamilton-Jacobi: dS/dt + H = 0, and -W obeys it for the velocity problem (L convex in the velocity). 100^6 = 10^12.
+- Section 11: the psi variation leaves -2Re<chi|dpsi> at tf plus 2Re of the integral of <dchi/dt + i H chi|dpsi>; hence i dchi/dt = H chi and chi(tf) = <goal|psi> goal. Field term -2Re<chi|i(-mu dE)psi> = -2 dE Im<chi|mu|psi>; stationary field and bounded-field sign follow.
+- Section 13: model energy, symmetry argument, downhill behaviour; oscillator second variation (a^2 tf/4)(n^2 pi^2/tf^2 - 1).
+- Exercise 6: u = p2 = a + bt, 1 - b tf^3/12 = 0, b = 12/tf^3, a = -6/tf^2. Exercise 7: W = x^2/2, u = -x, p' = x = -dH/dx. Exercise 8: 1 + sqrt(2), switch at 1 + sqrt(1/2) (uses the premise of R2).
+- Reworded zero-flux caveat and exercise 5 cross-reference: correct.
+
+## Generator and figure (author's checks and mechanical checks)
+
+- `page.py`, with writes captured, passes its own numerical assertions and reproduces the HTML, TikZ sources, `figures.json` and hand-off entry. Its finite-difference test of W does not test the root wording of R1.
+- Parse and MathML child counts pass; no `!`, backtick, `mathvariant="bold"`, claude.ai link, Au4 or DIRAC text. Figure hashes report no problems. The control figure was rendered and agrees with the text, including the mirror path.
+
+## Self-containment, section 11, links
+
+- New terms are defined where used; no result from an unpublished run is quoted.
+- Section 11 contains no link and no H2+/HD+, surface, zero-flux or atom wording; it states that no result for a particular molecule is reported.
+- `bo-spine`, `iqa-model` and `research-horizon-dirac-compton-surface` carry audit notices (`site/audit-notices.json`). The essay repeats none of the disputed statements (no cusp, Compton, positivity or population claim). Ruling: linking them as further reading and in the route table is acceptable, since each target shows its notice; "teal: no gap listed" refers to missing pages, not to correctness.
+- The new background sources in `site/articles` (`bg-calc-*`, `bg-div-grad-curl`, `bg-eigenvalues-inertia`) are not in `site.json`, so the "still needed" cells are accurate for now.
+
+## Dates and citations
+
+No explicit "unverified" mark was found in the page, generator, hand-off files or backlog diff; every new `[record]` entry was searched except Bellman's book as a separate item.
+
+- Bellman 1954, Bull. AMS 60, 503: [AMS](https://www.ams.org/bull/1954-60-06/S0002-9904-1954-09848-8/S0002-9904-1954-09848-8.pdf). Dynamic Programming (1957) and the phrase "curse of dimensionality": attributed in [Encyclopedia of Mathematics](https://encyclopediaofmath.org/wiki/Curse_of_dimension) and search results.
+- Boltyanskii, Gamkrelidze, Pontryagin 1956, Dokl. 110, 7: search-result reference list. Book, Russian 1961, Interscience 1962: [review record](https://cambridge.org/core/services/aop-cambridge-core/content/view/038EC92B6B08D1869E942956BFA909B9/S0008439500032112a.pdf/the-mathematical-theory-of-optimal-processes-by-l-s-pontryagin-v-g-boltyanskii-r-v-gamkrelidze-and-e-f-mishchenko-authorized-translation-from-the-russian-translator-k-n-trirogoff-editor-l-w-neustadt-i.pdf).
+- Crandall and Lions 1983, Trans. AMS 277, 1: [DOI](https://www.doi.org/10.1090/S0002-9947-1983-0690039-8).
+- Peirce, Dahleh, Rabitz 1988, Phys. Rev. A 37, 4950: [APS](https://link.aps.org/doi/10.1103/PhysRevA.37.4950). Kosloff et al. 1989, Chem. Phys. 139, 201: [authors' copy](https://scholars.huji.ac.il/sites/default/files/ronniekosloff/files/chemphys139.pdf).
+- Hamilton to Jacobi: [Nakane and Fraser](https://cfraser.artsci.utoronto.ca/HJ.pdf).
+- These are record checks; the works were not read.
+
+## Optional, non-blocking
+
+- After "the choice of atomic surface is still a convention." in section 14: `Some of the linked pages also carry a dated audit notice listing statements not yet to be relied on.`
+- The field symbol is U+1D4D4 (bold script E), beside bold n and j; a non-bold script E (U+2130) would sit better with the other symbols.
+
+---
+
 # Review 2026-12-04 (third round, tribute rewrite): passed
 
 **Verdict: passed** (2026-12-04 diff check, AI reviewer agent; E1 to E3 applied, see below). The first reading of this round required those three edits; everything else passed. This section supersedes the older verdicts below, which apply to the previous text of the page.
