@@ -535,7 +535,8 @@ def title_case(text):
         if k:
             pi, pj, pt = words[k - 1]
             before = pt[pj] + (pt[pj + 1] if pj + 1 < len(pt) else "")
-        edge = k == 0 or k == len(words) - 1 or re.search(r"[:.?\u2014]\s*$", before)
+        last = k == len(words) - 1 and not any(isinstance(p, str) and p.startswith("<math") for p in parts[i + 1:])
+        edge = k == 0 or last or re.search(r"[:.?\u2014]\s*$", before)
         if m.group(2) in MINOR and not edge:
             continue
         tokens[j] = m.group(1) + m.group(2)[0].upper() + m.group(2)[1:] + m.group(3)
@@ -570,6 +571,31 @@ def lagrangian_names(doc):
         elif part.startswith("<meta"):
             parts[i] = LAG.sub(lambda n: "\u2112" + n.group(1), part)
     return "".join(parts)
+
+
+def mtext_scripts(doc):
+    """Formula captions written as text with underscores (V_ne, n_A) become real subscripts."""
+    pat = re.compile(r"([^\W\d_]\u0302?)_([A-Za-z0-9]+)")
+
+    def one(m):
+        attrs, text = m.group(1), m.group(2)
+        if not pat.search(text):
+            return m.group(0)
+        def plain(t):
+            if not t:
+                return ""
+            t = ("\u00a0" + t[1:]) if t.startswith(" ") else t
+            t = (t[:-1] + "\u00a0") if t.endswith(" ") else t
+            return f"<mtext{attrs}>{t}</mtext>"
+        out, k = [], 0
+        for n in pat.finditer(text):
+            out.append(plain(text[k:n.start()]))
+            out.append(f"<msub><mi>{n.group(1)}</mi><mtext>{n.group(2)}</mtext></msub>")
+            k = n.end()
+        out.append(plain(text[k:]))
+        return "<mrow>" + "".join(out) + "</mrow>"
+
+    return re.sub(r"<mtext([^>]*)>([^<]*)</mtext>", one, doc)
 
 
 def render_card_li(p, live, preview, prefix="../"):
@@ -958,7 +984,7 @@ def main():
             if name.endswith(".html"):
                 path = os.path.join(folder, name)
                 text = open(path, encoding="utf-8").read()
-                fixed = lagrangian_names(title_case_page(text))
+                fixed = mtext_scripts(lagrangian_names(title_case_page(text)))
                 if fixed != text:
                     open(path, "w", encoding="utf-8").write(fixed)
 
