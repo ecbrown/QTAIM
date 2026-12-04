@@ -683,10 +683,10 @@ int main(void)
             int n_bcp = 0;
             for (int32_t k = 0; k < ncp; ++k) {
                 if (cps[k].type != QTAIM_CP_BOND) continue;
-                static double path[3 * 600];
+                static double bond_pts[3 * 600];
                 int32_t t_plus = -1, t_minus = -1;
-                int32_t n1 = qtaim_trace_bond_path(w, cps[k].xyz, 1, 0.01, 600, path, &t_plus);
-                int32_t n2 = qtaim_trace_bond_path(w, cps[k].xyz, -1, 0.01, 600, path, &t_minus);
+                int32_t n1 = qtaim_trace_bond_path(w, cps[k].xyz, 1, 0.01, 600, bond_pts, &t_plus);
+                int32_t n2 = qtaim_trace_bond_path(w, cps[k].xyz, -1, 0.01, 600, bond_pts, &t_minus);
                 if (n1 >= 600 || n2 >= 600 || t_plus < 0 || t_minus < 0 || t_plus == t_minus ||
                     t_plus * t_minus != 0) {
                     fprintf(stderr, "FAIL: H2O bond path n=%d,%d termini=%d,%d\n", n1, n2, t_plus, t_minus);
