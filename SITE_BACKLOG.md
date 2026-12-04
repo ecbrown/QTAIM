@@ -25,9 +25,21 @@ A page is published only after independent review (AGENTS.md). Status: [ ] open,
 - [ ] research-ga-graphics-reconstruction: awaiting review (another session's edit)
 
 ## D. New and incomplete articles
+Q&A: [ ] Relativistic quantum mechanics in light versus heavy molecules, contrasted (requested 2026-12-04; after the
+  audit): sizes of scalar, spin-orbit, picture-change, Breit/Gaunt and QED effects; computed pairs (H2 vs Au2,
+  H2O vs a heavy analogue, Xe/Rn/Og fluorides); what changes in rho, the graph, atomic properties and surfaces.
+Q&A: [ ] Which commonly used electronic-structure techniques violate QTAIM? (requested 2026-12-04; after the audit)
+  Separate geometry (holds for any smooth density) from theorems and from the density itself; computed example per row:
+  ECP/pseudopotential vs all-electron on a heavy atom, PAW, semiempirical, 2c picture change, Gaussian tails, ONIOM,
+  Kohn-Sham kinetic energy and virial atoms, MP2/CC relaxed vs unrelaxed, EOM-CC, incomplete basis, broken symmetry
+  (Au4), non-BO, 4c, currents. Rival atom partitions out of scope.
 Q&A: [ ] Electron Localization Function; [~] Why do bonds form (Feynman, Slater, Ruedenberg vs virial);
 [~] What is a functional group; [ ] HD+ equal atoms under BO, unequal without
-Essays: [ ] simple laws, much variety; [ ] Bader and Woodward-Hoffmann (check dates against primary papers; orbital
+Essays: [ ] Are critical points particles? (requested 2026-12-04; after the audit) Whether CPs behave like composites of
+  protons/neutrons/electrons; creation and annihilation in pairs (catastrophes) vs particle pair processes; spacetime
+  meaning (4D critical points, inertia invariant) beyond markers of location; many molecular graphs; show the work;
+  include the basis-set 'ghost' points found in LiH and what makes a point physical.
+Essays: [ ] simple laws, much variety; [~] Bader and Woodward-Hoffmann (draft written; anchor paper per maintainer: Bader 1962, Can. J. Chem. 40, 1164; full text still to be obtained and read before review) (check dates against primary papers; orbital
 vs state correlation diagrams); [ ] simplest-first addendum: light molecules and quantum effects;
 [ ] Open quantum atoms and transferable force fields
 Background: [x] integrating out a variable; [x] completing the square; [ ] div grad curl, Stokes-Green-Gauss;
@@ -50,5 +62,11 @@ Goal (2026-12-04): take readers from Calc I to Dirac-Maxwell QTAIM. Route and ga
 [x] essay-variations-first
 
 ## E. Interrupted work to resume
-[~] Au4 SA-GASSCF (running, 12 processes); [ ] library spinor branch: rebase on master, one-sweep integrator;
+[~] Au4 SA-GASSCF (running, 12 processes); [ ] library spinor branch: rebase on master, one-sweep integrator
+with arbitrary groups and group pairs (ONE_SWEEP_SPEC.md);
 [ ] SA-GASSCF gradient: solver fix, coupled-perturbed stage 1b; [ ] transfer pilot rerun (eclipsed methyls)
+
+## F. Decisions of 2026-12-04
+- Flagship after the repairs: superheavy noble-gas fluorides; first step OgF4 square and tetrahedral frequencies.
+- Provenance in the local repository ~/src/qtaim-provenance (no remote).
+- Tag a release when the repair phase passes (local tag; pushing it needs a further go). CP2K stays local.

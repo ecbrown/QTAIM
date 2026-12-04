@@ -31,7 +31,8 @@
    "In section 1 the field response of the H₂⁺ atomic population, 3.8729948, is low: the audit's converged value is 3.874155.",
    "The numerical benchmarks claimed for the first three pillars have no saved computation.",
    "The summit-routine values in section 5.6, including the HD⁺ charge asymmetry, come from a surface that is not the zero-flux surface.",
-   "The LiH densities used in section 5 also have a weak non-nuclear maximum and further critical points that the two-atom partition omits."
+   "The LiH densities used in section 5 also have a weak non-nuclear maximum and further critical points that the two-atom partition omits.",
+   "The HeH⁺ atomic charges differ from an independent check by about 3 × 10⁻⁴, and the LiH hydrogen dipole term is not converged."
   ],
   "research-lchem-subsystem-horizons": [
    "The scorecard numbers come from a research script outside this repository; the cited Wolfram file checks only four identities.",
@@ -78,7 +79,8 @@
    "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported."
   ],
   "iqa-model": [
-   "The definitions and derivations are not affected, but libqtaim 1.5.0's implementation of this atomic energy partition does not sum to the total energy."
+   "The definitions and derivations are not affected, but libqtaim 1.5.0's implementation of this atomic energy partition does not sum to the total energy.",
+   "The statement that the Exponential-Type Orbital expansions enforce Kato's cusps exactly is not supported: finite expansions used here meet them only approximately."
   ],
   "research-certified-critical-points": [
    "The certificates on this page come from separate research code for seven stored wavefunctions. libqtaim's certified flag is a local sampled test with no completeness guarantee; for LiH it passes a three-point graph that misses four points."
