@@ -94,7 +94,8 @@ enum qtaim_status {
     QTAIM_ERR_RANGE     = -3,
     QTAIM_ERR_IO        = -4,
     QTAIM_ERR_PARSE     = -5,
-    QTAIM_ERR_CONVERGE  = -6
+    QTAIM_ERR_CONVERGE  = -6,
+    QTAIM_ERR_UNSUPPORTED = -8  /* the data cannot be represented, or do not determine the requested quantity */
 };
 
 /* Critical-point signatures (3, s) */
@@ -253,7 +254,8 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  *   mo_occ             : [n_mo] spin-summed orbital/channel occupations
  *   mo_prim_coeffs     : [n_mo * n_prims] row-major unnormalized primitive coefficients
  *   rdm1_mo_optional   : nullable [n_mo * n_mo] non-diagonal 1-RDM (e.g. ZVEC_RELAXED / CI_UNRELAXED)
- *   check_unit_mos     : 1 for scalar orthonormal MOs/NOs; 0 for split multi-channel 2c/4c spinor rows */
+ *   check_unit_mos     : 1 for scalar orthonormal MOs/NOs; 0 for split multi-channel 2c/4c spinor rows
+ *                        (with more than one electron such a handle starts at QTAIM_XC_UNAVAILABLE) */
 QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
     int32_t n_atoms,
     const double *atomic_Z,
@@ -304,6 +306,15 @@ QTAIM_API int32_t qtaim_wfn_set_cumulant_modes(
     const double *mode_ao_mats);
 
 QTAIM_API int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn);
+/* Exchange cumulant -sum_spin |gamma_spin(r1, r2)|^2 of the single determinant fixed by the occupations (and, for
+ * handles from a spin-labelled .wfx or qtaim_wfn_from_caveman, the orbital spins): occupations 0 or 2 (within 1e-6), at most one
+ * singly occupied orbital without a spin label, or spin-labelled orbitals of occupation 0 or 1. Anything else
+ * (fractional occupations, several unlabelled singly occupied orbitals) returns QTAIM_ERR_UNSUPPORTED and leaves
+ * the handle at QTAIM_XC_UNAVAILABLE. The orbitals must be orthonormal within each spin; this call does not test it.
+ * While a handle is unavailable, qtaim_wfn_xc_info reports QTAIM_XC_UNAVAILABLE and every IQA request returns
+ * QTAIM_ERR_UNSUPPORTED; explicit qtaim_wfn_set_cumulant_modes or qtaim_wfn_set_active_2rdm supply a pair density.
+ * A handle from qtaim_wfn_create_gto with more than one electron carries no cumulant (QTAIM_XC_NONE, Hartree only)
+ * until one is set. */
 QTAIM_API int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn);
 
 /* Attach correlated active-space 1-RDM & chemist 2-RDM P2[p,q,r,s] (e.g. KS-SA-GASSCF / CASSCF / FCI):
@@ -327,7 +338,12 @@ QTAIM_API int32_t qtaim_wfn_set_active_2rdm(
 
 /* Unified loader for classic .wfn, arbitrary-width free-form Wide-WFN, and .wfx / QTAIM-WFX-3.0:
  * automatically computes analytic primitive overlap S and verifies MO/NO orthonormality
- * (detecting and repairing third-party f/g/h shell permutations when present). */
+ * (detecting and repairing third-party f/g/h shell permutations when present).
+ * Files with small-component (four-component) spinor blocks are refused with QTAIM_ERR_UNSUPPORTED: the scalar
+ * orbitals hold the large component only. Two-component spinor files load (density and kinetic energy), but unless
+ * the Hamiltonian is spin free and the shells are closed (or a spin-free file carries <Active 2-RDMs>) the handle is
+ * QTAIM_XC_UNAVAILABLE. So is any file whose occupations, <Molecular Orbital Spin Types>, alpha/beta electron
+ * counts and <Active 2-RDMs> do not determine the pair density (see qtaim_wfn_set_rhf_exchange_cumulant). */
 QTAIM_API qtaim_wfn *qtaim_wfn_load_file(
     const char *path,
     int32_t *format_out,
@@ -879,7 +895,8 @@ enum qtaim_xc_tier {
     QTAIM_XC_EXACT_2RDM    = 1, /* Exact inactive + active 2-RDM cumulant (KS/KR-SA-GASSCF, FCI) */
     QTAIM_XC_LOWRANK_MODES = 2, /* Low-rank Cholesky / DF / natural-geminal modes + honest residual */
     QTAIM_XC_KS_DFT        = 3, /* Semilocal/hybrid Kohn-Sham DFT adapter (never conflated with 2-RDM) */
-    QTAIM_XC_HF_EXCHANGE   = 4  /* Single-determinant RHF/ROHF/UHF Fock exchange cumulant */
+    QTAIM_XC_HF_EXCHANGE   = 4, /* Single-determinant RHF/ROHF/UHF Fock exchange cumulant */
+    QTAIM_XC_UNAVAILABLE   = 5  /* The data do not determine the pair density: IQA requests return QTAIM_ERR_UNSUPPORTED */
 };
 
 /* Auto-telescoping Schwinger-Bader horizon selector (lambda_C = 0 on L_BO; 1/c on L_chem) */

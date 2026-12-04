@@ -475,10 +475,12 @@ double qtaim_compton_povm_weight(double s_signed, double mean_curv_H, double lam
 
 int32_t qtaim_wfn_set_xc_metadata(qtaim_wfn *wfn, int32_t xc_tier, double trunc_residual, double lambda_c)
 {
-    if (!wfn || xc_tier < QTAIM_XC_NONE || xc_tier > QTAIM_XC_HF_EXCHANGE || lambda_c < 0.0) {
+    if (!wfn || xc_tier < QTAIM_XC_NONE || xc_tier > QTAIM_XC_UNAVAILABLE || lambda_c < 0.0) {
         return QTAIM_ERR_ARG;
     }
-    wfn->xc_tier = xc_tier;
+    /* metadata cannot supply a missing pair density: only a cumulant setter clears that state */
+    if (xc_tier == QTAIM_XC_UNAVAILABLE) qtaim_wfn_mark_pair_unavailable(wfn);
+    else wfn->xc_tier = xc_tier;
     wfn->xc_trunc_residual = trunc_residual;
     wfn->horizon_lambda_c = lambda_c;
     return QTAIM_OK;
@@ -487,7 +489,7 @@ int32_t qtaim_wfn_set_xc_metadata(qtaim_wfn *wfn, int32_t xc_tier, double trunc_
 int32_t qtaim_wfn_xc_info(const qtaim_wfn *wfn, int32_t *xc_tier_out, double *trunc_residual_out, double *lambda_c_out)
 {
     if (!wfn) return QTAIM_ERR_ARG;
-    if (xc_tier_out)        *xc_tier_out        = wfn->xc_tier;
+    if (xc_tier_out)        *xc_tier_out        = wfn->pair_unavailable ? QTAIM_XC_UNAVAILABLE : wfn->xc_tier;
     if (trunc_residual_out) *trunc_residual_out = wfn->xc_trunc_residual;
     if (lambda_c_out)       *lambda_c_out       = wfn->horizon_lambda_c;
     return QTAIM_OK;

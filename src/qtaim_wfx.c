@@ -169,6 +169,8 @@ static const char *qtaim_find_xml_tag(const char *buf, const char *tag)
     return gt ? (gt + 1) : NULL;
 }
 
+#define QTAIM_DET_ORTHO_TOL 1e-3 /* beyond this the orbitals do not form the determinant their occupations claim */
+
 /* Analytic MO overlap check max_{p,q} |(C S C^T)_{pq} - delta_{pq}| + third-party f/g permutation repair */
 static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
 {
@@ -195,6 +197,10 @@ static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
                 ov += cp[mu] * row_s;
             }
             /* Note: for fractional natural orbitals, <phi_p | phi_q> = delta_{pq} (unit-norm orbitals) */
+            if (wfn->no_spin && wfn->no_spin[p] != QTAIM_SPIN_ANY && wfn->no_spin[q] != QTAIM_SPIN_ANY &&
+                wfn->no_spin[p] != wfn->no_spin[q]) {
+                continue; /* alpha and beta spatial orbitals need not be orthogonal */
+            }
             double target = (p == q) ? 1.0 : 0.0;
             double err = fabs(ov - target);
             if (err > max_err) max_err = err;
@@ -288,15 +294,18 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
     double *mo_C,
     const double *rdm1_mo_override, /* nullable [n_mo * n_mo] */
     int32_t check_unit_mos,
+    uint8_t *mo_spin, /* nullable [n_mo], QTAIM_SPIN_*; owned by the handle */
     double *ortho_err_out,
     int32_t *perm_repaired_out,
     int32_t *status_out)
 {
     qtaim_wfn *wfn = (qtaim_wfn *)calloc(1, sizeof(qtaim_wfn));
     if (!wfn) {
+        free(mo_spin);
         if (status_out) *status_out = QTAIM_ERR_NOMEM;
         return NULL;
     }
+    wfn->no_spin = mo_spin;
     wfn->n_atoms = n_atoms;
     wfn->cart = 1;
     wfn->nao = n_prims;
@@ -386,13 +395,88 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
         }
     }
 
+    /* a setter that fails (no determinant, or no memory for the modes) leaves the handle unavailable */
     if (fabs(nelec - 1.0) < 1e-10) {
-        qtaim_wfn_set_1e_exact_cumulant(wfn);
+        (void)qtaim_wfn_set_1e_exact_cumulant(wfn);
+    } else if (check_unit_mos && o_err <= QTAIM_DET_ORTHO_TOL) {
+        (void)qtaim_wfn_set_rhf_exchange_cumulant(wfn);
     } else {
-        qtaim_wfn_set_rhf_exchange_cumulant(wfn);
+        /* spinor channel rows, or orbitals that cannot form a determinant */
+        qtaim_wfn_mark_pair_unavailable(wfn);
     }
     if (status_out) *status_out = QTAIM_OK;
     return wfn;
+}
+
+/* Small-component blocks of either spinor tag family (PGA-WFX-2.0 from DIRAC, or the unspaced older names) */
+static int qtaim_wfx_has_small_component(const char *buf)
+{
+    const char *cnt = qtaim_find_xml_tag(buf, "<Small Component Primitive Count>");
+    if (cnt && strtol(cnt, NULL, 10) > 0) return 1;
+    return strstr(buf, "<Small Component Primitive Centers>") || strstr(buf, "<Small Spinor ") ||
+           strstr(buf, "<Small Quaternion ") || strstr(buf, "<SmallQuaternion");
+}
+
+static int qtaim_wfx_is_spinor(const char *buf)
+{
+    return strstr(buf, "<Relativistic 4c and X2C Spinor Blocks>") || strstr(buf, "<Relativistic4cSpinorBlocks>") ||
+           strstr(buf, "<Kramers Spinor Quaternion Coefficients>") || strstr(buf, "<Quaternion Kramers Spinor Basis>");
+}
+
+static int qtaim_wfx_is_spin_free(const char *buf)
+{
+    const char *h = qtaim_find_xml_tag(buf, "<Relativistic Hamiltonian>");
+    if (!h) return 0;
+    while (*h && isspace((unsigned char)*h)) ++h;
+    return strncmp(h, "LEVY-LEBLOND", 12) == 0 || strncmp(h, "LEVY_LEBLOND", 12) == 0 || strncmp(h, "SF-X2C", 6) == 0;
+}
+
+/* <Molecular Orbital Spin Types>, one line per listed orbital: "Alpha", "Beta" or "Alpha and Beta". Singly occupied
+ * orbitals labelled with both spins take one spin only if the alpha and beta electron counts force it (all of them
+ * parallel). Returns NULL when the file labels nothing; *bad is set if the block cannot be read. */
+static uint8_t *qtaim_wfx_orbital_spins(const char *buf, int32_t n_mo, int32_t n_listed, const double *occ,
+                                        int *bad)
+{
+    *bad = 0;
+    uint8_t *spin = (uint8_t *)calloc((size_t)n_mo, sizeof(uint8_t));
+    if (!spin) { *bad = 1; return NULL; }
+    const char *s = qtaim_find_xml_tag(buf, "<Molecular Orbital Spin Types>");
+    for (int32_t i = 0; s && i < n_listed && i < n_mo; ++i) {
+        while (*s && isspace((unsigned char)*s)) ++s;
+        if (*s == '<' || !*s) { *bad = 1; break; }
+        const char *eol = strchr(s, '\n');
+        size_t len = eol ? (size_t)(eol - s) : strlen(s);
+        while (len > 0 && isspace((unsigned char)s[len - 1])) --len;
+        if (len == 5 && strncmp(s, "Alpha", 5) == 0) spin[i] = QTAIM_SPIN_ALPHA;
+        else if (len == 4 && strncmp(s, "Beta", 4) == 0) spin[i] = QTAIM_SPIN_BETA;
+        else if (!(len == 14 && strncmp(s, "Alpha and Beta", 14) == 0)) { *bad = 1; break; }
+        s = eol ? eol + 1 : s + len;
+    }
+
+    const char *pa = qtaim_find_xml_tag(buf, "<Number of Alpha Electrons>");
+    const char *pb = qtaim_find_xml_tag(buf, "<Number of Beta Electrons>");
+    if (!*bad && pa && pb) {
+        long left_a = strtol(pa, NULL, 10), left_b = strtol(pb, NULL, 10), n_open = 0;
+        for (int32_t i = 0; i < n_mo; ++i) {
+            int one = fabs(occ[i] - 1.0) <= QTAIM_OCC_TOL;
+            int two = fabs(occ[i] - 2.0) <= QTAIM_OCC_TOL;
+            if (two) { --left_a; --left_b; }
+            else if (one && spin[i] == QTAIM_SPIN_ALPHA) --left_a;
+            else if (one && spin[i] == QTAIM_SPIN_BETA) --left_b;
+            else if (one) ++n_open;
+        }
+        int fill = 0;
+        if (n_open > 0 && left_a == n_open && left_b == 0) fill = QTAIM_SPIN_ALPHA;
+        if (n_open > 0 && left_b == n_open && left_a == 0) fill = QTAIM_SPIN_BETA;
+        for (int32_t i = 0; fill && i < n_mo; ++i) {
+            if (spin[i] == QTAIM_SPIN_ANY && fabs(occ[i] - 1.0) <= QTAIM_OCC_TOL) spin[i] = (uint8_t)fill;
+        }
+    }
+    for (int32_t i = 0; !*bad && i < n_mo; ++i) {
+        if (spin[i] != QTAIM_SPIN_ANY) return spin;
+    }
+    free(spin);
+    return NULL;
 }
 
 /* Parse classic fixed-column .wfn and arbitrary-width free-form Wide-WFN */
@@ -589,7 +673,7 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, p_ctr, p_typ, NULL, p_exp,
-        n_mo, occ, mo_C, NULL, 1, ortho_err_out, perm_repaired_out, status_out);
+        n_mo, occ, mo_C, NULL, 1, NULL, ortho_err_out, perm_repaired_out, status_out);
     free(p_ctr); free(p_typ); free(p_exp);
     return wfn;
 }
@@ -645,6 +729,15 @@ qtaim_wfn *qtaim_wfn_load_file(
         else if (strstr(buf, "<PGA Extended WFX Version>")) *format_out = QTAIM_FMT_PGA_WFX_2_0;
         else *format_out = QTAIM_FMT_WFX_1_0;
     }
+
+    /* the scalar orbitals of a four-component file are its large component alone */
+    if (qtaim_wfx_has_small_component(buf)) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+        return NULL;
+    }
+    int spinor = qtaim_wfx_is_spinor(buf);
+    int spin_free = spinor && qtaim_wfx_is_spin_free(buf);
 
     const char *p_nat = qtaim_find_xml_tag(buf, "<Number of Nuclei>");
     const char *p_npr = qtaim_find_xml_tag(buf, "<Number of Primitives>");
@@ -753,15 +846,35 @@ qtaim_wfn *qtaim_wfn_load_file(
     double *mo_C_orig = (double *)malloc((size_t)(n_mo * n_prims) * sizeof(double));
     if (mo_C_orig) memcpy(mo_C_orig, mo_C, (size_t)(n_mo * n_prims) * sizeof(double));
 
+    /* spin labels describe the listed orbitals; they do not survive rotation to the natural orbitals of a 1-RDM */
+    int bad_spin = 0;
+    uint8_t *mo_spin = qtaim_wfx_orbital_spins(buf, n_mo, n_mo_occ, occ, &bad_spin);
+    if (rdm_override && mo_spin) {
+        free(mo_spin);
+        mo_spin = NULL;
+        bad_spin = 1;
+    }
+
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, p_ctr, p_typ, p_lxyz, p_exp,
-        n_mo, occ, mo_C, rdm_override, 1, ortho_err_out, perm_repaired_out, status_out);
+        n_mo, occ, mo_C, rdm_override, 1, mo_spin, ortho_err_out, perm_repaired_out, status_out);
     free(p_ctr); free(p_typ); free(p_exp); free(p_lxyz);
 
     if (wfn) {
+        if (bad_spin) qtaim_wfn_mark_pair_unavailable(wfn);
+        /* a spinor determinant of occupied Kramers pairs is a scalar closed shell only without spin-orbit
+         * coupling, and the multiplicity of a spinor open shell does not fix the spins of its orbitals */
+        if (spinor && wfn->nelec > 1.0 + 1e-10) {
+            int closed = spin_free;
+            for (int32_t i = 0; i < wfn->n_no; ++i) {
+                if (fabs(wfn->no_occ[i]) > QTAIM_OCC_TOL && fabs(wfn->no_occ[i] - 2.0) > QTAIM_OCC_TOL) closed = 0;
+            }
+            if (!closed) qtaim_wfn_mark_pair_unavailable(wfn);
+        }
+        int active_applied = 0;
         /* Optional <Active 2-RDMs> / <2RDM Block> (QTAIM-WFX-3.0 correlated cumulant 3D IQA) */
         const char *s_a2 = qtaim_find_xml_tag(buf, "<Active 2-RDMs>");
-        if (s_a2 && mo_C_orig) {
+        if (s_a2 && mo_C_orig && (!spinor || spin_free)) {
             char *ep2 = (char *)s_a2;
             int32_t n_act = (int32_t)strtol(ep2, &ep2, 10);
             const char *b2 = strstr(ep2, "<2RDM Block>");
@@ -799,12 +912,16 @@ qtaim_wfn *qtaim_wfn_load_file(
                                     : ((u == v) ? wfn->no_occ[act_idx[u]] : 0.0);
                             }
                         }
-                        qtaim_wfn_set_active_2rdm(
-                            wfn, n_inact, in_idx, n_act, act_idx, mo_C_orig, d1_act, p2_act);
+                        active_applied = qtaim_wfn_set_active_2rdm(
+                            wfn, n_inact, in_idx, n_act, act_idx, mo_C_orig, d1_act, p2_act) == QTAIM_OK;
                     }
                 }
                 free(act_idx); free(is_act); free(in_idx); free(d1_act); free(p2_act);
             }
+        }
+        /* a correlated pair density that could not be read is not replaced by an exchange formula */
+        if (strstr(buf, "<Active 2-RDMs>") && !active_applied && wfn->nelec > 1.0 + 1e-10) {
+            qtaim_wfn_mark_pair_unavailable(wfn);
         }
         /* Optional <External Electromagnetic Fields> */
         const char *s_fld = qtaim_find_xml_tag(buf, "<External Electromagnetic Fields>");
@@ -1009,6 +1126,24 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
     fprintf(fp, "<Number of Occupied Molecular Orbitals>\n %d\n</Number of Occupied Molecular Orbitals>\n", wfn->n_no);
     fprintf(fp, "<Net Charge>\n %.15e\n</Net Charge>\n", z_tot - wfn->nelec);
     fprintf(fp, "<Number of Electrons>\n %d\n</Number of Electrons>\n", (int)(wfn->nelec + 0.5));
+    if (wfn->no_spin) {
+        int n_alpha = 0, n_beta = 0;
+        for (int32_t im = 0; im < wfn->n_no; ++im) {
+            int n = (int)(wfn->no_occ[im] + 0.5);
+            if (n == 2) { ++n_alpha; ++n_beta; }
+            else if (n == 1 && wfn->no_spin[im] == QTAIM_SPIN_BETA) ++n_beta;
+            else if (n == 1) ++n_alpha;
+        }
+        fprintf(fp, "<Number of Alpha Electrons>\n %d\n</Number of Alpha Electrons>\n", n_alpha);
+        fprintf(fp, "<Number of Beta Electrons>\n %d\n</Number of Beta Electrons>\n", n_beta);
+        fprintf(fp, "<Molecular Orbital Spin Types>\n");
+        for (int32_t im = 0; im < wfn->n_no; ++im) {
+            fprintf(fp, " %s\n", wfn->no_spin[im] == QTAIM_SPIN_ALPHA  ? "Alpha"
+                                  : wfn->no_spin[im] == QTAIM_SPIN_BETA ? "Beta"
+                                                                        : "Alpha and Beta");
+        }
+        fprintf(fp, "</Molecular Orbital Spin Types>\n");
+    }
     fprintf(fp, "<Nuclear Charges>\n");
     for (int32_t a = 0; a < wfn->n_atoms; ++a) fprintf(fp, " %.15e\n", wfn->atomic_Z[a]);
     fprintf(fp, "</Nuclear Charges>\n<Nuclear Cartesian Coordinates>\n");
@@ -1122,7 +1257,7 @@ qtaim_wfn *qtaim_wfn_create_raw_prims(
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, prim_center_0based, prim_keith_type, prim_lxyz_explicit,
-        prim_exponents, n_mo, occ, C, rdm1_mo_optional, check_unit_mos,
+        prim_exponents, n_mo, occ, C, rdm1_mo_optional, check_unit_mos, NULL,
         ortho_err_out, perm_repaired_out, status_out);
     if (wfn && !check_unit_mos && ortho_err_out) {
         /* Report |Tr(D_AO S_prim) - nelec| for multi-channel 2c/4c spinor expansions */
@@ -1508,8 +1643,14 @@ qtaim_wfn *qtaim_wfn_from_caveman(
     }
     qtaim_wfn *res = qtaim_wfn_create_gto(
         n_atoms, atomic_Z, atom_xyz, n_sh, sh_a, sh_l, sh_n, exps, cfs, 0, 1, n_occ, occ_out, no_C);
-    if (res && n_open == 0 && nelec >= 2) {
-        qtaim_wfn_set_rhf_exchange_cumulant(res);
+    if (res && nelec >= 2) {
+        if (n_open > 0) {
+            /* high-spin restricted open shell: every singly occupied orbital is alpha */
+            res->no_spin = (uint8_t *)calloc((size_t)n_occ, sizeof(uint8_t));
+            for (int32_t k = n_closed; res->no_spin && k < n_occ; ++k) res->no_spin[k] = QTAIM_SPIN_ALPHA;
+        }
+        if (n_open > 0 && !res->no_spin) qtaim_wfn_mark_pair_unavailable(res);
+        else (void)qtaim_wfn_set_rhf_exchange_cumulant(res);
     }
     if (scf_energy_out) *scf_energy_out = e_scf;
 
