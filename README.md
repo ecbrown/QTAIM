@@ -115,6 +115,8 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population (zero
   for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
+- **`qtaim_wfn_create_raw_prims` overflows the stack** for an occupied primitive with angular momentum above 6. Do not
+  pass it such input.
 
 Fixes are in progress.
 
