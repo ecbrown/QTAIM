@@ -1,5 +1,7 @@
 # Independent Review: `research-bader-keith` ("Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory")
 
+> **Current verdict (2026-12-04, after diff check): passed.** Section 5 is covered by the dated sections at the end; sections 1 to 4 rest on the older review below.
+
 - **Page:** `site/articles/research-bader-keith.html` (`slug: research-bader-keith`, section: `research`)
 - **Independent Reviewer:** `b7b2004c-3d8d-4fb9-bb48-9a33337ab7c3` (`Research Papers Independent Reviewer`)
 - **Verdict:** **passed** (all reviewer findings remediated and verified)
@@ -9,3 +11,43 @@
 2. **Asymptotic solid-angle outer-cone closure:** Verified $q(\Omega_A) = \frac{1}{4\pi}\sum_{B\ne A}\int_{S_{AB}}\mathbf{E}\cdot\mathbf{n}_A\,dS + Q_{\mathrm{mol}}(\omega_\infty^A/4\pi)$, $O(R_\infty^{-1})$ decay of outer-sphere $\mathbf{S}_{\mathrm{IQA}}/(8\pi)$, and equilibrium $\mathrm{HeH^+}$ ($R_e = 1.4634\text{ bohr}$) bridge closure $1.90\times 10^{-6}\text{ Ha}$.
 3. **Minimal coupling `(I1)` & Aharonov–Bohm circulation:** Remediated sign of electron ($q = -1$, $\mathbf{D} = \nabla + (i/c)\mathbf{A}$) AB circulation to $\oint \mathbf{v}_{\mathrm{Bohm}}\cdot d\mathbf{l} = 2\pi(m + \Phi/\Phi_0)$ (`ab_ring.py`), distinguished probability current $\mathbf{j}$ from electric charge current $\mathbf{J}_{\mathrm{el}} = -\mathbf{j}$, and qualified off-axis 3D $\mathrm{H_2^+}$ saddle splitting vs nondegenerate two-path AB ring nodal destruction.
 4. **CSGT to 4c Dirac $\Lambda_-$ diamagnetism & Citations:** Fixed SVG Pauli paramagnetic factor to `(1/c) A · p`, corrected Keith & Bader (1996) citation to *Can. J. Chem.* **74**, 185 (1996) `[abstract]`, and added Aucar et al. (1999) `[record]` and Komorovský et al. (2008) `[record]`. Strict `ElementTree` XML check passed (`0` errors).
+
+---
+
+## Re-review of new section 5, 2026-12-04
+
+- **Reviewer:** an AI reviewer agent (Claude, Anthropic) that did not write the section. This is not a human review.
+- **Verdict: changes required**, mechanical only (edits 1 to 3). No error was found in the numbers or equations of section 5 that were checked; after exactly these edits the page may be marked `passed`.
+- **Scope:** the diff against `263d5ab` (section 5, its contents entry, the added "§6.4 (Table 6.1)" locator). Sections 1 to 4 were not re-reviewed; the earlier record above covers them and not section 5.
+- **Reviewed text:** SHA-256 of the page `17199a83ddeac98b...`. Library `build/libqtaim.so.1.5.0` built 2026-12-04 04:00:58.
+- **Own scripts:** `/tmp/claude-1000/s/316675546563/scratchpad/rev2/` (session scratchpad, not durable).
+
+### Checks
+
+- Equations: dipole partition into charge transfer plus atomic first moments; field derivative into charge-transfer and polarization parts; sign conventions (h + F z, positive dN of the atom at the origin); additivity identity holding for any partition; origin dependence of the charge-transfer part when charge is not conserved. Correct.
+- Bader 1990 Table 6.1 (local OCR copy, printed p. 202): LiH, BH, FH rows match; bond lengths follow from mu(CT)/q; section 8.5.4 exists. `[read]` is supported.
+- Keith 2007 chapter (local text of Matta and Boyd): Table 3.3 zz totals 128.214, 137.297, -9.083 (sign inferred from the sum, lost in text extraction), analytic 128.487; Table 3.5 zz and isotropic values, experimental -91.6, multiplicity sum -184.448; chapter starts p. 61; eqs. 22 and 28 located. `[read]` is supported.
+- Recomputed from own PySCF wavefunctions with the library: HF, BH, LiH field-free rows (72 grid); HF and BH atomic polarizability; H2, H2+, HeH+ field-free and response rows (72 grid); molecular alpha by a five-point stencil (HF 5.7125, HeH+ 1.4677, H2+ 5.0793, H2 6.4455, BH 22.6299); LiH aug-cc-pVTZ own traced N(Li) = 2.087722, ray N = 2.087685 / 1.911906 at grid 96, own traced dN(Li)/dF = 1.325; N(H) = 1.908712 at (144,8,180).
+- H2+ uncontracted aug-cc-pV5Z: dN/dF 3.8625, dz/dF 3.5851, alpha 5.0780.
+- `qtaim_h2p_lchem_max`: whole mass ladder, hyperfine and quadrupole couplings, HD+ N_D - N_H = +0.0008498 and z = -0.0002921, axial-field rung 4.4565, 3.6619, alpha 5.0776/5.0777; comparison values +0.0006814, -0.0004131 match `MASS_RESPONSE_HANDOFF.md`. Source confirms the linearised d(rho)/d(eta) = 0 surface, N1 = 1 - N2, E2 = total - E1, empirical coefficients, and the QED scope wording.
+- All rows of tables 5.1, 5.2, 5.3, 5.5 and the step-size check were compared with the author's `bkz.json` (rerun with the rebuilt library; the older `bk.json` is superseded) and agree. H2O and H2CO were checked against that file only, not recomputed.
+- No magnetic-response routine appears in the public header, as section 5.7 states.
+- No statement in section 5 relies on `qtaim_integrate_basins_zero_ode`.
+- XML: all `math`, `svg` blocks parse; no `mathvariant="bold"`, `!` or raw backtick outside code.
+- LiH large grids reproduced: N(H) = 1.911906, 1.908712, 1.909577, 1.910593 at 96, 144, 192, 288 polar angles (no monotone trend); N(Li) = 2.087683 to 2.087685.
+
+### Required edits
+
+1. Replace "This section was added after the review of this page and has not itself been independently reviewed." by "This section was reviewed by an AI reviewer agent on 2026-12-04."
+2. Guardrail (pre-existing): close the description meta tag as `.../>`.
+3. Guardrail (pre-existing, in the unchanged SVG; `#rrggbb` only): replace `var(--fg)` by `#18202a`, `var(--muted)` `#56626e`, `var(--rule)` `#d5dce3`, `var(--surface)` `#ffffff`, `var(--inset)` `#f7f9fb`, `var(--cm)` `#2459a6`, `var(--charge)` `#b8342a`, `var(--diff)` `#0d7a83` (light-theme values of `site/article.css`; give the figure an opaque background if it has none).
+
+### Recommended, not required
+
+- Section 5.3 step-size check: add BH. Its molecular alpha is 22.6406 at F = 0.002 and 22.6299 from a five-point stencil with step 0.0005.
+- The earlier record's "strict ElementTree XML check passed" did not cover the unclosed meta tag.
+
+## Diff check of the applied edits, 2026-12-04 (AI reviewer agent)
+
+- Edits 1 to 3 are applied: review sentence replaced, description meta self-closed, SVG colours now hex; `math`, `svg` and meta blocks parse. SHA-256 of the page `533f5d218d4a10d3...`. No recomputation.
+- **Verdict: passed.**

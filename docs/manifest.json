@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "3e971dc-dirty",
+ "qtaim": "263d5ab-dirty",
  "conventions_sha256": "779269491f589da31909407871f03ed31bded22de7decd736e1b254755b65507",
  "preview": false,
  "sections": [
@@ -212,7 +212,7 @@
    "slug": "qa-h2o-lcao-zero-ode",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra G form—and can we compute QTAIM properties with zero ODE path tracing?",
+   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra G form—and which of its QTAIM properties can be computed without ODE path tracing?",
    "source": "site/articles/qa-h2o-lcao-zero-ode.html",
    "files": {},
    "review": {
