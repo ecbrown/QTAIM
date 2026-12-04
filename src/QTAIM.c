@@ -742,12 +742,48 @@ int32_t qtaim_wfn_set_cumulant_modes(
         wfn->xc_ao_mats = (double *)malloc((size_t)n_modes * n2 * sizeof(double));
         if (!wfn->xc_lambdas || !wfn->xc_ao_mats) {
             wfn->n_xc_modes = 0;
+            qtaim_wfn_mark_pair_unavailable(wfn);
             return QTAIM_ERR_NOMEM;
         }
         memcpy(wfn->xc_lambdas, mode_lambdas, (size_t)n_modes * sizeof(double));
         memcpy(wfn->xc_ao_mats, mode_ao_mats, (size_t)n_modes * n2 * sizeof(double));
     }
-    return qtaim_wfn_rebuild_hermite(wfn);
+    int32_t rc = qtaim_wfn_rebuild_hermite(wfn);
+    wfn->pair_unavailable = (rc != QTAIM_OK);
+    return rc;
+}
+
+QTAIM_INTERNAL void qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn)
+{
+    free(wfn->xc_lambdas);
+    free(wfn->xc_ao_mats);
+    wfn->xc_lambdas = NULL;
+    wfn->xc_ao_mats = NULL;
+    wfn->n_xc_modes = 0;
+    wfn->xc_tier = QTAIM_XC_NONE;
+    wfn->xc_trunc_residual = 0.0;
+    (void)qtaim_wfn_rebuild_hermite(wfn);
+    wfn->pair_unavailable = 1;
+}
+
+/* Alpha and beta occupations of orbital i in the determinant: returns 0 if the occupation is not that of one */
+static int qtaim_det_spin_occ(const qtaim_wfn *wfn, int32_t i, int *na, int *nb)
+{
+    double occ = wfn->no_occ[i];
+    int spin = wfn->no_spin ? wfn->no_spin[i] : QTAIM_SPIN_ANY;
+    *na = 0;
+    *nb = 0;
+    if (fabs(occ) <= QTAIM_OCC_TOL) return 1;
+    if (fabs(occ - 2.0) <= QTAIM_OCC_TOL && spin == QTAIM_SPIN_ANY) {
+        *na = *nb = 1;
+        return 1;
+    }
+    if (fabs(occ - 1.0) <= QTAIM_OCC_TOL) {
+        if (spin == QTAIM_SPIN_BETA) *nb = 1;
+        else *na = 1;
+        return 1;
+    }
+    return 0;
 }
 
 int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
@@ -762,34 +798,56 @@ int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
 int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
 {
     if (!wfn) return QTAIM_ERR_ARG;
-    wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
-    wfn->xc_trunc_residual = 0.0;
-    int32_t n_occ = 0;
+    /* a determinant needs integer occupations and known relative spins of its singly occupied orbitals */
+    int32_t n_occ = 0, n_single_any = 0, n_labelled = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
-        if (wfn->no_occ[i] > 1e-10) ++n_occ;
+        int na, nb;
+        if (!qtaim_det_spin_occ(wfn, i, &na, &nb)) {
+            qtaim_wfn_mark_pair_unavailable(wfn);
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+        if (na + nb == 0) continue;
+        ++n_occ;
+        if (wfn->no_spin && wfn->no_spin[i] != QTAIM_SPIN_ANY) ++n_labelled;
+        else if (na + nb == 1) ++n_single_any;
+    }
+    if (n_single_any > 1 || (n_single_any == 1 && n_labelled > 0)) {
+        qtaim_wfn_mark_pair_unavailable(wfn);
+        return QTAIM_ERR_UNSUPPORTED;
     }
     if (n_occ <= 0) {
+        wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
+        wfn->xc_trunc_residual = 0.0;
         return qtaim_wfn_set_cumulant_modes(wfn, 0, NULL, NULL);
     }
-    int32_t n_modes = (n_occ * (n_occ + 1)) / 2;
+    size_t max_modes = (size_t)n_occ * ((size_t)n_occ + 1) / 2;
     size_t nao = (size_t)wfn->nao;
-    double *lams = (double *)calloc((size_t)n_modes, sizeof(double));
-    double *mats = (double *)calloc((size_t)n_modes * nao * nao, sizeof(double));
+    double *lams = (double *)calloc(max_modes, sizeof(double));
+    double *mats = (double *)calloc(max_modes * nao * nao, sizeof(double));
     int32_t *occ_ids = (int32_t *)malloc((size_t)n_occ * sizeof(int32_t));
     if (!lams || !mats || !occ_ids) {
         free(lams); free(mats); free(occ_ids);
+        qtaim_wfn_mark_pair_unavailable(wfn);
         return QTAIM_ERR_NOMEM;
     }
     int32_t k = 0, m_idx = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
-        if (wfn->no_occ[i] > 1e-10) occ_ids[k++] = i;
+        int na, nb;
+        qtaim_det_spin_occ(wfn, i, &na, &nb);
+        if (na + nb > 0) occ_ids[k++] = i;
     }
     for (int32_t a = 0; a < n_occ; ++a) {
         int32_t ia = occ_ids[a];
+        int na_a, nb_a;
+        qtaim_det_spin_occ(wfn, ia, &na_a, &nb_a);
         for (int32_t b = a; b < n_occ; ++b) {
             int32_t ib = occ_ids[b];
+            int na_b, nb_b;
+            qtaim_det_spin_occ(wfn, ib, &na_b, &nb_b);
+            int shared = na_a * na_b + nb_a * nb_b; /* spin channels holding both orbitals */
+            if (shared == 0) continue;
             double fac = (a == b) ? 1.0 : sqrt(2.0);
-            lams[m_idx] = -0.5 * wfn->no_occ[ia] * wfn->no_occ[ib];
+            lams[m_idx] = -(double)shared;
             double *M = mats + (size_t)m_idx * nao * nao;
             for (size_t mu = 0; mu < nao; ++mu) {
                 for (size_t nu = 0; nu < nao; ++nu) {
@@ -802,7 +860,10 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
         }
     }
     free(occ_ids);
-    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, n_modes, lams, mats);
+    wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
+    wfn->xc_trunc_residual = 0.0;
+    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, m_idx, lams, mats);
+    if (rc != QTAIM_OK) qtaim_wfn_mark_pair_unavailable(wfn);
     free(lams);
     free(mats);
     return rc;
@@ -885,9 +946,11 @@ int32_t qtaim_wfn_set_active_2rdm(
     double *mats = (double *)calloc((size_t)max_modes * nao * nao, sizeof(double));
     if (!lams || !mats) {
         free(lams); free(mats);
+        qtaim_wfn_mark_pair_unavailable(wfn);
         return QTAIM_ERR_NOMEM;
     }
     int32_t m_cur = 0;
+    int32_t part_rc = QTAIM_OK; /* a missing block of modes is a failure, not a smaller cumulant */
 
     /* 1. Closed-shell inactive-inactive exchange modes: lambda = -2.0 */
     for (int32_t a = 0; a < n_inact; ++a) {
@@ -937,6 +1000,8 @@ int32_t qtaim_wfn_set_active_2rdm(
                     ++m_cur;
                 }
             }
+        } else {
+            part_rc = (ev1 && U1 && c_no) ? QTAIM_ERR_CONVERGE : QTAIM_ERR_NOMEM;
         }
         free(ev1); free(U1); free(c_no);
     }
@@ -999,12 +1064,17 @@ int32_t qtaim_wfn_set_active_2rdm(
                     }
                     ++m_cur;
                 }
+            } else {
+                part_rc = QTAIM_ERR_CONVERGE;
             }
+        } else {
+            part_rc = QTAIM_ERR_NOMEM;
         }
         free(Kxc); free(ev2); free(U2); free(pu_arr); free(pv_arr);
     }
 
-    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, m_cur, lams, mats);
+    int32_t rc = part_rc == QTAIM_OK ? qtaim_wfn_set_cumulant_modes(wfn, m_cur, lams, mats) : part_rc;
+    if (rc != QTAIM_OK) qtaim_wfn_mark_pair_unavailable(wfn);
     free(lams);
     free(mats);
     return rc;
@@ -1027,6 +1097,7 @@ void qtaim_wfn_destroy(qtaim_wfn *wfn)
     free(wfn->edf_terms);
     free(wfn->xc_lambdas);
     free(wfn->xc_ao_mats);
+    free(wfn->no_spin);
     free(wfn->hcenters);
     free(wfn->herm_coeffs);
     free(wfn);
@@ -1706,6 +1777,9 @@ int32_t qtaim_eval_maxwell_fields_batch(
     double *u_iqa_A_out)
 {
     if (!wfn || n_pts < 0 || (n_pts > 0 && !xyz_pts)) return QTAIM_ERR_ARG;
+    if (u_iqa_A_out && punctured_atom_A >= 0 && punctured_atom_A < wfn->n_atoms && wfn->pair_unavailable) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
     if (n_pts == 0) return QTAIM_OK;
     qtaim_maxwell_job jb;
     memset(&jb, 0, sizeof(jb));
@@ -2112,6 +2186,7 @@ static int32_t qtaim_integrate_atom_tol(
     qtaim_atom_result *ar_out,
     qtaim_basin_report *rep_out)
 {
+    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
     double *att = (double *)malloc(4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1) * sizeof(double));
     qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
     if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }
@@ -2466,6 +2541,7 @@ int32_t qtaim_ray_basin_integrals(
     if (!wfn || !dir3 || !out11 || atom < 0 || atom >= wfn->n_atoms || !(tol_N > 0.0) || !(tol_E > 0.0)) {
         return QTAIM_ERR_ARG;
     }
+    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
     double *att = (double *)malloc(4u * (size_t)wfn->n_atoms * sizeof(double));
     qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
     if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }

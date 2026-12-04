@@ -81,6 +81,12 @@ typedef struct qtaim_hermite_ctr {
     qtaim_int coeff_off;
 } qtaim_hermite_ctr;
 
+#define QTAIM_SPIN_ANY    0 /* no spin label: both spins when doubly occupied */
+#define QTAIM_SPIN_ALPHA  1
+#define QTAIM_SPIN_BETA   2
+#define QTAIM_OCC_TOL     1e-6 /* occupations this close to 0, 1 or 2 are integers (.wfn prints 7 decimals; DIRAC
+                                  * natural orbitals carry 3e-7 of projection noise) */
+
 struct qtaim_wfn {
     int32_t  n_atoms;
     double  *atomic_Z;
@@ -106,6 +112,8 @@ struct qtaim_wfn {
     int32_t  xc_tier;
     double   xc_trunc_residual;
     double   horizon_lambda_c;
+    int32_t  pair_unavailable; /* 1: the data do not determine the pair density (QTAIM_XC_UNAVAILABLE) */
+    uint8_t *no_spin;          /* nullable [n_no]: QTAIM_SPIN_ANY, _ALPHA or _BETA */
 
     /* Cumulant modes & precompressed Hermite-Maxwell buffers (mode 0 = dm1_ao, 1..n_xc = cumulant) */
     int32_t  n_xc_modes;
@@ -189,6 +197,7 @@ static inline void qtaim_boys_vec(int m_max, double T, double *F)
 }
 
 /* Cross-module internal functions */
+QTAIM_INTERNAL void    qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
 QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out);
 

@@ -150,6 +150,12 @@ target_compile_definitions(test_conventions_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_
 qtaim_apply_c_flags(test_conventions_c FALSE)
 add_test(NAME stack1_conventions_and_determinism COMMAND test_conventions_c)
 
+add_executable(test_loader_c tests/test_loader.c)
+target_link_libraries(test_loader_c PRIVATE qtaim)
+target_compile_definitions(test_loader_c PRIVATE QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+qtaim_apply_c_flags(test_loader_c FALSE)
+add_test(NAME stack1_c17_loader COMMAND test_loader_c)
+
 add_library(qtaim_demo_plugin SHARED tests/demo_sector_plugin.c)
 target_link_libraries(qtaim_demo_plugin PRIVATE qtaim)
 target_compile_definitions(qtaim_demo_plugin PRIVATE QTAIM_BUILD_SHARED=1)
