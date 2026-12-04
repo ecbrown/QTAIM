@@ -259,6 +259,27 @@ static void test_jk_dense(void)
         qtaim_ints_jk(NULL, in, 2, D, 0.0, J, NULL, NULL);
         qtaim_ints_jk(NULL, in, 2, D, 0.0, NULL, K, NULL);
         check("J alone, K alone", fmax(max_abs_diff(J, J0, 2 * nn), max_abs_diff(K, K0, 2 * nn)), 0.0);
+        /* the shorter path taken for exactly symmetric densities */
+        for (size_t d = 0; d < 2; ++d)
+            for (size_t i = 0; i < n; ++i)
+                for (size_t j = 0; j < i; ++j) D[d * nn + j * n + i] = D[d * nn + i * n + j];
+        memset(Jr, 0, 4 * nn * sizeof(double));
+        for (size_t d = 0; d < 2; ++d)
+            for (size_t m = 0; m < n; ++m)
+                for (size_t q = 0; q < n; ++q)
+                    for (size_t k = 0; k < n; ++k)
+                        for (size_t l = 0; l < n; ++l) {
+                            Jr[d * nn + m * n + q] += E[((m * n + q) * n + k) * n + l] * D[d * nn + k * n + l];
+                            Kr[d * nn + m * n + q] += E[((m * n + k) * n + q) * n + l] * D[d * nn + k * n + l];
+                        }
+        qtaim_ints_jk(NULL, in, 2, D, 0.0, J, K, NULL);
+        check("symmetric D: J - dense contraction", max_abs_diff(J, Jr, 2 * nn), 1e-11);
+        check("symmetric D: K - dense contraction", max_abs_diff(K, Kr, 2 * nn), 1e-11);
+        qtaim_ctx *c6 = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 6);
+        qtaim_ints_jk(c6, in, 2, D, 0.0, J6, K6, NULL);
+        check("symmetric D: 6 threads, bitwise",
+              (memcmp(J, J6, 2 * nn * sizeof(double)) || memcmp(K, K6, 2 * nn * sizeof(double))) ? 1 : 0, 0.0);
+        qtaim_ctx_destroy(c6);
         free(E); free(D); free(M);
         qtaim_ints_destroy(in);
         qtaim_wfn_destroy(w);
@@ -483,8 +504,58 @@ static void test_density_fitting(void)
     qtaim_wfn_destroy(w);
 }
 
+static long double boys_reference(int m, long double T)
+{
+    long double denom = 2 * m + 1, term = 1.0L / denom, sum = term;
+    for (int k = 1; k < 2000; ++k) {
+        denom += 2;
+        term *= 2 * T / denom;
+        sum += term;
+        if (term <= 1e-21L * sum && denom > 2 * T) break;
+    }
+    return expl(-T) * sum;
+}
+
+static void test_boys(void)
+{
+    double Z[1] = {1.0}, X[3] = {0.0, 0.0, 0.0}, e[1] = {1.0}, cf[1] = {1.0}, occ[1] = {2.0}, C[13] = {1.0};
+    int32_t sa[1] = {0}, sl[1] = {6}, sn[1] = {1};
+    qtaim_wfn *w = qtaim_wfn_create_gto(1, Z, X, 1, sa, sl, sn, e, cf, 0, 1, 1, occ, C);
+    qtaim_ints *in = qtaim_ints_create(w);
+    double F[25], err = 0.0, at = 0.0;
+    long n = 0;
+    for (int i = 0; i <= 20000; ++i) {
+        /* fine sweep over the table, its half-way points, the switch at 36 and the asymptotic region */
+        double T = (i < 16000) ? i * 0.0025 + ((i % 7) ? 0.0 : 1e-9) : 40.0 + (i - 16000) * 0.15;
+        if (i == 20000) T = 1.0e4;
+        if (qtaim_ints_boys(in, 24, T, F) != QTAIM_OK) { err = 1.0; break; }
+        for (int m = 0; m <= 24; m += (i % 3) ? 4 : 1, ++n) {
+            double ref;
+            if (T < 600.0) {
+                ref = (double)boys_reference(m, (long double)T);
+            } else { /* exp(-T) is zero here */
+                ref = 0.5 * sqrt(3.14159265358979323846 / T);
+                for (int k = 1; k <= m; ++k) ref *= (2 * k - 1) / (2.0 * T);
+            }
+            double d = fabs(F[m] - ref) / ref;
+            if (d > err) { err = d; at = T; }
+        }
+        for (int mm = 0; mm < 24 && i % 97 == 0; ++mm) {
+            double G[25];
+            qtaim_ints_boys(in, mm, T, G);
+            double d = fabs(G[mm] - F[mm]) / F[mm];
+            if (d > err) { err = d; at = T; }
+        }
+    }
+    printf("Boys function, %ld values m <= 24 (worst at T = %g)\n", n, at);
+    check("relative error", err, 1e-14);
+    qtaim_ints_destroy(in);
+    qtaim_wfn_destroy(w);
+}
+
 int main(void)
 {
+    test_boys();
     test_reference(QTAIM_SOURCE_DIR "/tests/data/ints_reference.txt");
     test_dense_screening_threads();
     test_jk_dense();

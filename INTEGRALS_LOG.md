@@ -122,3 +122,21 @@ built in). Metric: pivoted Cholesky at unit diagonal; dropped functions and pivo
   reproduces J, K to 1.8e-15; 6 threads bitwise equal.
 - Not done: no auxiliary-basis generator, no screening in the three-centre build, DF not used by the SCF, DF J/K use
   plain loops (no BLAS).
+
+## Stage 5: faster kernels, adaptive Boys with stated accuracy — PARTIAL
+
+Done:
+- Boys function tabulated on a 0.1 grid (the table is filled by the term-adaptive series), eight-term Taylor step with
+  remainder <= 9.7e-16 relative, downward recursion; erf and upward recursion above T = 36. Public as
+  `qtaim_ints_boys`. Measured 3.2e-15 worst relative error over 260013 values, m <= 24, T in [0, 1e4]
+  (long double series as reference); ctest gate 1e-14.
+- Four-row unrolling of the Hermite contraction; half the J/K updates for exactly symmetric densities.
+
+Profile (gprof, -fno-inline, serial J/K tau = 0, water x3 + an s..i set) before the unrolling/symmetry changes but
+after the Boys table: Hermite contraction 46 %, J/K digestion 32 %, batch loop 10 %, Hermite R 5 %, Boys 4 %.
+
+Measured gain is small and barely above the noise of this machine. Min CPU seconds of 7 (87 AO water x3) and 3
+(50 AO s..i) serial J/K builds, three alternating repeats, stage 4 -> stage 5:
+water 0.421/0.431/0.374 -> 0.370/0.348/0.418; s..i 0.142/0.169/0.167 -> 0.131/0.153/0.173.
+
+NOT done: Rys quadrature or Head-Gordon-Pople kernels, special-case low-L kernels, SIMD-specific code.

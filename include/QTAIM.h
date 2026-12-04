@@ -457,6 +457,11 @@ QTAIM_API int32_t qtaim_df_jk(
     double *J_out,   /* nullable */
     double *K_out);  /* nullable */
 
+/* The Boys function as the engine evaluates it: F_out[m_max + 1] = F_0..F_m_max(T), T >= 0, for m_max up to four
+ * times the largest l in the handle, to better than 1e-14 relative (table with a bounded Taylor remainder below
+ * T = 36, erf and upward recursion above). */
+QTAIM_API int32_t qtaim_ints_boys(const qtaim_ints *ints, int32_t m_max, double T, double *F_out);
+
 /* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
 QTAIM_API int32_t qtaim_ints_eri_shells(
     const qtaim_ints *ints,

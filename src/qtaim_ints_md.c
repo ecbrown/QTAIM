@@ -19,6 +19,10 @@
 #define QINTS_LTOT (4 * QINTS_LMAX)     /* per quartet */
 #define QINTS_NF_MAX 64                 /* AOs merged into one shell */
 #define QINTS_PAIR_EXP_MAX 120.0        /* primitive pairs with exp(-more) vanish in double precision */
+#define QINTS_BOYS_STEP 0.1             /* grid of the tabulated Boys function */
+#define QINTS_BOYS_TAYLOR 8             /* terms: remainder <= (STEP/2)^8 / 8! = 9.7e-16 relative */
+#define QINTS_BOYS_SWITCH 36.0
+#define QINTS_BOYS_POINTS 361
 #define QINTS_NH(L) ((((L) + 1) * ((L) + 2) * ((L) + 3)) / 6)
 
 typedef struct qints_shell {
@@ -54,37 +58,68 @@ struct qtaim_ints {
     int32_t      nhp;
     int32_t     *sumidx;     /* [nhp * nhp] */
     double      *sgn;        /* (-1)^(t+u+v) [nhp] */
+    double      *boys;       /* [QINTS_BOYS_POINTS * (Ltab + QINTS_BOYS_TAYLOR)] F_m at the grid points */
 };
 
 /* -------------------------------------------------------------------------
  * Boys function and Hermite Coulomb tensor
  * ------------------------------------------------------------------------- */
 
-/* F_0..F_mmax(T), mmax <= QINTS_LTOT, to a few ulp: below T = 36 the all-positive series
- * F_m = exp(-T) sum_k (2T)^k / ((2m+1)(2m+3)...(2m+2k+1)) summed until its terms drop below one ulp, followed by
- * downward recursion; above, F_0 from erf and upward recursion, which damps errors because T > mmax. */
-static void qints_boys(int mmax, double T, double *F)
+/* The all-positive series F_m = exp(-T) sum_k (2T)^k / ((2m+1)(2m+3)...(2m+2k+1)), summed until its terms drop
+ * below one ulp (adaptive: the number of terms follows T). Used to tabulate. */
+static double qints_boys_series(int m, double T)
 {
-    double ex = exp(-T);
-    if (T < 36.0) {
-        double two_T = 2.0 * T, denom = (double)(2 * mmax + 1);
-        double term = 1.0 / denom, sum = term;
-        for (int k = 1; k < 400; ++k) {
-            denom += 2.0;
-            term *= two_T / denom;
-            sum += term;
-            if (term <= 1e-17 * sum && denom > two_T) break;
-        }
-        F[mmax] = ex * sum;
-        for (int m = mmax - 1; m >= 0; --m) {
-            F[m] = (two_T * F[m + 1] + ex) / (double)(2 * m + 1);
+    double two_T = 2.0 * T, denom = (double)(2 * m + 1);
+    double term = 1.0 / denom, sum = term;
+    for (int k = 1; k < 600; ++k) {
+        denom += 2.0;
+        term *= two_T / denom;
+        sum += term;
+        if (term <= 1e-17 * sum && denom > two_T) break;
+    }
+    return exp(-T) * sum;
+}
+
+static int qints_boys_table(qtaim_ints *in)
+{
+    int nm = in->Ltab + QINTS_BOYS_TAYLOR;
+    in->boys = (double *)malloc((size_t)QINTS_BOYS_POINTS * (size_t)nm * sizeof(double));
+    if (!in->boys) return 0;
+    for (int i = 0; i < QINTS_BOYS_POINTS; ++i) {
+        double T = QINTS_BOYS_STEP * (double)i, ex = exp(-T);
+        double *F = in->boys + (size_t)i * nm;
+        F[nm - 1] = qints_boys_series(nm - 1, T);
+        for (int m = nm - 2; m >= 0; --m) F[m] = (2.0 * T * F[m + 1] + ex) / (double)(2 * m + 1);
+    }
+    return 1;
+}
+
+/* F_0..F_mmax(T), T >= 0, mmax <= in->Ltab, to a few 1e-15 relative: below T = 36 an eight-term Taylor expansion of
+ * F_mmax about the nearest grid point (dF_m/dT = -F_{m+1}) followed by downward recursion; above, F_0 from erf and
+ * upward recursion, which damps errors because T > mmax. */
+static void qints_boys(const qtaim_ints *in, int mmax, double T, double *F)
+{
+    if (T < QINTS_BOYS_SWITCH) {
+        int i = (int)(T / QINTS_BOYS_STEP + 0.5);
+        double h = QINTS_BOYS_STEP * (double)i - T;
+        const double *g = in->boys + (size_t)i * (in->Ltab + QINTS_BOYS_TAYLOR) + mmax;
+        double v = g[7];
+        v = g[6] + v * h * (1.0 / 7.0);
+        v = g[5] + v * h * (1.0 / 6.0);
+        v = g[4] + v * h * (1.0 / 5.0);
+        v = g[3] + v * h * 0.25;
+        v = g[2] + v * h * (1.0 / 3.0);
+        v = g[1] + v * h * 0.5;
+        v = g[0] + v * h;
+        F[mmax] = v;
+        if (mmax > 0) {
+            double ex = exp(-T), two_T = 2.0 * T;
+            for (int m = mmax - 1; m >= 0; --m) F[m] = (two_T * F[m + 1] + ex) / (double)(2 * m + 1);
         }
     } else {
-        double sT = sqrt(T), inv_2T = 0.5 / T;
+        double sT = sqrt(T), inv_2T = 0.5 / T, ex = exp(-T);
         F[0] = (0.5 * QTAIM_SQRT_PI / sT) * erf(sT);
-        for (int m = 0; m < mmax; ++m) {
-            F[m + 1] = ((double)(2 * m + 1) * F[m] - ex) * inv_2T;
-        }
+        for (int m = 0; m < mmax; ++m) F[m + 1] = ((double)(2 * m + 1) * F[m] - ex) * inv_2T;
     }
 }
 
@@ -93,7 +128,7 @@ static void qints_boys(int mmax, double T, double *F)
 static void qints_hermite_R(const qtaim_ints *in, int L, double theta, const double X[3], double pref, double *R)
 {
     double F[QINTS_LTOT + 1], seed[QINTS_LTOT + 1] = {0.0};
-    qints_boys(L, theta * (X[0] * X[0] + X[1] * X[1] + X[2] * X[2]), F);
+    qints_boys(in, L, theta * (X[0] * X[0] + X[1] * X[1] + X[2] * X[2]), F);
     double f = pref;
     for (int n = 0; n <= L; ++n) {
         seed[n] = f * F[n];
@@ -220,7 +255,7 @@ void qtaim_ints_destroy(qtaim_ints *in)
     qints_free_shells(in);
     free(in->Z); free(in->xyz);
     free(in->rec_i1); free(in->rec_i2); free(in->rec_axis); free(in->rec_c);
-    free(in->sumidx); free(in->sgn);
+    free(in->sumidx); free(in->sgn); free(in->boys);
     free(in);
 }
 
@@ -353,7 +388,7 @@ static int qints_build_tables(qtaim_ints *in, int Ltab, int Lpair)
         }
     }
     free(tuv);
-    return 1;
+    return qints_boys_table(in);
 }
 
 /* -------------------------------------------------------------------------
@@ -519,7 +554,15 @@ static void qints_quartet_oriented(
                     d[0] += s;
                     continue;
                 }
-                for (int b = 0; b < nh2; ++b) {
+                int b = 0;
+                for (; b + 4 <= nh2; b += 4) {
+                    double r0 = in->sgn[b] * R[idx[b]], r1 = in->sgn[b + 1] * R[idx[b + 1]];
+                    double r2 = in->sgn[b + 2] * R[idx[b + 2]], r3 = in->sgn[b + 3] * R[idx[b + 3]];
+                    const double *restrict s0 = H2 + (size_t)b * ncd, *restrict s1 = s0 + ncd;
+                    const double *restrict s2 = s1 + ncd, *restrict s3 = s2 + ncd;
+                    for (int c = 0; c < ncd; ++c) d[c] += r0 * s0[c] + r1 * s1[c] + r2 * s2[c] + r3 * s3[c];
+                }
+                for (; b < nh2; ++b) {
                     double r = in->sgn[b] * R[idx[b]];
                     const double *restrict s = H2 + (size_t)b * ncd;
                     for (int c = 0; c < ncd; ++c) d[c] += r * s[c];
@@ -661,6 +704,13 @@ int32_t qtaim_ints_schwarz(const qtaim_ints *in, double *Q_out)
         Q_out[(size_t)pr->A * in->nsh + pr->B] = pr->Q;
         Q_out[(size_t)pr->B * in->nsh + pr->A] = pr->Q;
     }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_ints_boys(const qtaim_ints *in, int32_t m_max, double T, double *F_out)
+{
+    if (!in || !F_out || m_max < 0 || m_max > in->Ltab || !(T >= 0.0) || !isfinite(T)) return QTAIM_ERR_ARG;
+    qints_boys(in, m_max, T, F_out);
     return QTAIM_OK;
 }
 
@@ -970,6 +1020,7 @@ typedef struct qints_jk_slot {
 typedef struct qints_jk_job {
     const qtaim_ints *in;
     int32_t           n_dm, want_j, want_k, batch0;
+    int32_t           symmetric;
     const double     *D;       /* [n_dm * nao * nao] */
     const double     *Ds;      /* [nsh * nsh] largest |D| of a shell block, both triangles, all densities */
     double            tau;
@@ -996,6 +1047,22 @@ static void qints_digest(const qints_jk_job *jb, const qints_pair *bra, const qi
             if (bra == ket && ij == kl) v *= 0.5;
             for (int32_t d = 0; d < jb->n_dm; ++d) {
                 const double *D = jb->D + (size_t)d * n * n;
+                if (jb->symmetric) {
+                    /* half of the images; the caller adds the transpose */
+                    if (jb->want_j) {
+                        double *J = sl->J + (size_t)d * n * n;
+                        J[m * n + q] += 2.0 * v * D[r * n + s];
+                        J[r * n + s] += 2.0 * v * D[m * n + q];
+                    }
+                    if (jb->want_k) {
+                        double *K = sl->K + (size_t)d * n * n;
+                        K[m * n + r] += v * D[q * n + s];
+                        K[q * n + r] += v * D[m * n + s];
+                        K[m * n + s] += v * D[q * n + r];
+                        K[q * n + s] += v * D[m * n + r];
+                    }
+                    continue;
+                }
                 if (jb->want_j) {
                     double *J = sl->J + (size_t)d * n * n;
                     double jab = v * (D[r * n + s] + D[s * n + r]), jcd = v * (D[m * n + q] + D[q * n + m]);
@@ -1058,6 +1125,21 @@ static void qints_jk_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *a
     }
 }
 
+/* M <- M + M^T for each of n_dm square matrices */
+static void qints_add_transpose(double *M, int32_t n_dm, size_t n)
+{
+    for (int32_t d = 0; d < n_dm; ++d) {
+        double *A = M + (size_t)d * n * n;
+        for (size_t i = 0; i < n; ++i) {
+            for (size_t j = 0; j <= i; ++j) {
+                double v = A[i * n + j] + A[j * n + i];
+                A[i * n + j] = v;
+                A[j * n + i] = v;
+            }
+        }
+    }
+}
+
 int32_t qtaim_ints_jk(
     qtaim_ctx *ctx,
     const qtaim_ints *in,
@@ -1072,6 +1154,19 @@ int32_t qtaim_ints_jk(
     size_t n = (size_t)in->nao, ns = (size_t)in->nsh, len = (size_t)n_dm * n * n;
     for (size_t i = 0; i < len; ++i) {
         if (!isfinite(D[i])) return QTAIM_ERR_ARG;
+    }
+    /* exactly symmetric densities need half of the updates */
+    int32_t symmetric = 1;
+    for (int32_t d = 0; d < n_dm && symmetric; ++d) {
+        const double *Dd = D + (size_t)d * n * n;
+        for (size_t i = 0; i < n && symmetric; ++i) {
+            for (size_t j = 0; j < i; ++j) {
+                if (Dd[i * n + j] != Dd[j * n + i]) {
+                    symmetric = 0;
+                    break;
+                }
+            }
+        }
     }
     int32_t nslot = (ctx && ctx->n_threads > 1) ? ctx->n_threads : 1;
     if (nslot > QINTS_NBATCH) nslot = QINTS_NBATCH;
@@ -1111,7 +1206,7 @@ int32_t qtaim_ints_jk(
                 memset(&slot[s].t, 0, sizeof(slot[s].t));
                 slot[s].w.n_prim_skipped = 0;
             }
-            qints_jk_job jb = {in, n_dm, J_out != NULL, K_out != NULL, b0, D, Ds, tau, slot};
+            qints_jk_job jb = {in, n_dm, J_out != NULL, K_out != NULL, b0, symmetric, D, Ds, tau, slot};
             qtaim_parallel_for(ctx, (qtaim_int)nw, qints_jk_worker, &jb);
             for (int32_t s = 0; s < nw; ++s) {
                 if (J_out) {
@@ -1123,6 +1218,10 @@ int32_t qtaim_ints_jk(
                 tally[b0 + s] = slot[s].t;
                 tally[b0 + s].st.n_prim_screened = slot[s].w.n_prim_skipped;
             }
+        }
+        if (symmetric) {
+            if (J_out) qints_add_transpose(J_out, n_dm, n);
+            if (K_out) qints_add_transpose(K_out, n_dm, n);
         }
         if (stats_out) {
             qints_tally_sum(tally, QINTS_NBATCH, stats_out);
@@ -1156,7 +1255,7 @@ static void qints_aux_free(qints_aux *x)
     }
     free(x->pair);
     free(x->tab.rec_i1); free(x->tab.rec_i2); free(x->tab.rec_axis); free(x->tab.rec_c);
-    free(x->tab.sumidx); free(x->tab.sgn);
+    free(x->tab.sumidx); free(x->tab.sgn); free(x->tab.boys);
 }
 
 static int qints_aux_init(const qtaim_ints *orb, const qtaim_ints *aux, qints_aux *x)
