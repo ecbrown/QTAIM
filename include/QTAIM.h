@@ -688,6 +688,24 @@ QTAIM_API int32_t qtaim_trace_bond_path(
     double *path_xyz_out,
     int32_t *termi_atom_out);
 
+/* Inertia of a symmetric n x n matrix (n <= 4) after a diagonal congruence that equilibrates it, which preserves
+ * the inertia and removes the dependence on the units of each coordinate. inertia_out4 = {n_pos, n_neg, n_zero,
+ * n_undetermined}; n_zero counts rows that are exactly zero. Returns QTAIM_OK when n_undetermined is 0, else
+ * QTAIM_ERR_CONVERGE with the output filled.
+ * err_rowmajor (n x n, >= 0) bounds the error of each entry: a sign is decided only where the equilibrated
+ * eigenvalue exceeds the norm of the equilibrated error (tol is not used). With err_rowmajor NULL there is no such
+ * bound: eigenvalues within tol (<= 0 selects 1e-10) of zero, relative to the largest equilibrated one, are
+ * undetermined, as are rows no larger than 64 machine epsilons of the largest entry. That is a heuristic: noise above
+ * that level in an otherwise null direction is taken for curvature. */
+QTAIM_API int32_t qtaim_symmetric_inertia(
+    int32_t n,
+    const double *a_rowmajor,
+    const double *err_rowmajor,
+    double tol,
+    int32_t *inertia_out4);
+
+/* qtaim_symmetric_inertia of a 4 x 4 matrix without error bounds: rank_sig_out = {n_pos + n_neg, n_pos - n_neg}.
+ * Returns QTAIM_ERR_CONVERGE, with rank_sig_out filled from the decided eigenvalues, when any is undetermined. */
 QTAIM_API int32_t qtaim_spacetime_sylvester_4d(
     const double *hess4x4_rowmajor,
     double eig_tol,

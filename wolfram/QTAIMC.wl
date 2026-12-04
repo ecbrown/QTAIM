@@ -23,6 +23,7 @@ qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-David
 qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
 qtaimCSearchCriticalPoints::usage = "qtaimCSearchCriticalPoints[spec, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_flat in libqtaim: a sampled critical-point search with its Poincare-Hopf sum as computed (no Wolfram-native mirror).";
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
+qtaimCSymmetricInertia::usage = "qtaimCSymmetricInertia[a, err, tol] calls qtaim_symmetric_inertia in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
@@ -74,6 +75,8 @@ $ffiSigs = <|
   "certifyCPFlat" -> {"qtaim_certify_cp_flat", {"OpaqueRawPointer", ptrDoubleType, "CDouble", ptrDoubleType} -> "CInt"},
   "searchCPFlat"  -> {"qtaim_search_critical_points_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer", "CDouble", "CDouble", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "symInertia"    -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
+  "symInertiaNoErr" -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, "OpaqueRawPointer", "CDouble", ptrInt32Type} -> "CInt"},
   "sylvester4D"   -> {"qtaim_spacetime_sylvester_4d", {ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
   "evalMaxwellBatch" -> {"qtaim_eval_maxwell_fields_batch", {
       "OpaqueRawPointer", "OpaqueRawPointer",
@@ -319,8 +322,21 @@ qtaimCSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{pH, pOut, 
   pOut = allocZeroInt32[2];
   rc = ffi["sylvester4D"][pH, N[eigTol], pOut];
   out = RawMemoryImport[pOut, {"List", 2}];
-  If[rc != 0, Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
-  <|"rank" -> out[[1]], "signature" -> out[[2]]|>
+  (* -6: some eigenvalue is undetermined; the outputs hold the decided ones *)
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
+  <|"rank" -> out[[1]], "signature" -> out[[2]], "status" -> rc|>
+];
+
+qtaimCSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[{pA, pE, pOut, rc, out},
+  pA = allocDouble[a];
+  pOut = allocZeroInt32[4];
+  rc = If[err === None,
+    ffi["symInertiaNoErr"][Length[a], pA, OpaqueRawPointer[0], N[tol], pOut],
+    pE = allocDouble[err];
+    ffi["symInertia"][Length[a], pA, pE, N[tol], pOut]];
+  out = RawMemoryImport[pOut, {"List", 4}];
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CInertiaError", <|"Code" -> rc|>], Module]];
+  <|"nPos" -> out[[1]], "nNeg" -> out[[2]], "nZero" -> out[[3]], "nUndetermined" -> out[[4]], "status" -> rc|>
 ];
 
 qtaimCEvalMaxwellFieldsBatch[

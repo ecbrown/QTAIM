@@ -114,6 +114,18 @@ assertTrue[
     cpsC["criticalPoints"]],
   "WL15 native certification of the searched points"];
 
+(* Inertia of small symmetric matrices: native mirror against C17 *)
+inertiaCases = {
+  {DiagonalMatrix[{-1.*^9, -1.*^9, -1.*^9, -1.*^-2}], None},
+  {1.*^-20 {{2.0, 1.0, 0.3, -0.2}, {1.0, -1.5, 0.4, 0.1}, {0.3, 0.4, 0.7, 0.5}, {-0.2, 0.1, 0.5, -0.9}}, None},
+  {{{1.0, 1.0}, {1.0, 1.0}}, None},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 2.8*^-17}], 1.*^-15 IdentityMatrix[4]},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 0.}], None}};
+assertTrue[
+  And @@ Map[qtaimSymmetricInertia[#[[1]], #[[2]]] === qtaimCSymmetricInertia[#[[1]], #[[2]]] &, inertiaCases],
+  "WL15 <-> C17 symmetric inertia parity"];
+assertTrue[qtaimCSymmetricInertia[inertiaCases[[1, 1]]]["nNeg"] == 4, "C17 equilibrated inertia of a graded diagonal"];
+
 (* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
 rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};
 rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]] -

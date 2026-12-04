@@ -24,7 +24,8 @@ qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO value
 qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts.";
 qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point via Newton-Raphson and applies a contraction test sampled at 27 points of a box of half width halfWidth (not an interval proof).";
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
-qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] classifies a 4x4 symmetric spacetime Hessian under West-Coast (+,-,-,-) signature.";
+qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
+qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
 qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2 Pi / p) R_{t,u,v}^{(0)}(p, P - r) for all t + u + v <= lTop.";
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
@@ -628,12 +629,48 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
   <|"path" -> path, "terminusAtom0Based" -> minIdx|>
 ];
 
-qtaimSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{hSym, eigs, nPos, nNeg},
-  hSym = (1/2) * (hess4x4 + Transpose[hess4x4]);
-  eigs = Eigenvalues[N[hSym]];
-  nPos = Count[eigs, _?(# > eigTol &)];
-  nNeg = Count[eigs, _?(# < -eigTol &)];
-  <|"rank" -> nPos + nNeg, "signature" -> nPos - nNeg, "eigenvalues" -> Sort[eigs]|>
+(* Half the binary exponent of r > 0, toward zero *)
+qtaimHalfExp[r_] := IntegerPart[MantissaExponent[r, 2][[2]] / 2];
+
+(* Inertia after an equilibrating diagonal congruence by powers of two; mirrors qtaim_symmetric_inertia *)
+qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[
+  {n, aS, eS, idx, m, big, sub, s, fixed, k, it, r, step, b, f, e, cut, nPos, nNeg, nUnd},
+  n = Length[a];
+  aS = N[(a + Transpose[a]) / 2];
+  eS = If[err === None, ConstantArray[0., {n, n}], N[MapThread[Max, {err, Transpose[err]}, 2]]];
+  idx = Select[Range[n], Max[Abs[aS[[#]]], eS[[#]]] > 0 &];
+  m = Length[idx];
+  {nPos, nNeg, nUnd} = {0, 0, 0};
+  If[m > 0,
+    big = Max[Abs[aS], eS];
+    sub = aS[[idx, idx]];
+    s = If[err === None, Abs[sub], MapThread[Max, {eS[[idx, idx]], $MachineEpsilon Abs[sub]}, 2]];
+    fixed = If[err === None, Map[Max[Abs[#]] <= 64 $MachineEpsilon big &, sub], ConstantArray[False, m]];
+    k = Map[If[#, -qtaimHalfExp[big], 0] &, fixed];
+    Do[
+      step = Table[
+        If[fixed[[i]], 0,
+          r = Max[Table[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}]];
+          If[r > 0, -qtaimHalfExp[r], 0]],
+        {i, m}];
+      k += step;
+      If[Max[Abs[step]] == 0, Break[]],
+      {it, 64}];
+    b = Table[sub[[i, j]] 2.^(k[[i]] + k[[j]]), {i, m}, {j, m}];
+    f = Max[Table[Sum[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}], {i, m}]];
+    e = Eigenvalues[b];
+    cut = If[err === None, If[tol > 0, tol, 1.*^-10] Max[Abs[e]], f + 8 m $MachineEpsilon Max[Abs[b]]];
+    nPos = Count[e, _?(# > cut &)];
+    nNeg = Count[e, _?(# < -cut &)];
+    nUnd = m - nPos - nNeg
+  ];
+  <|"nPos" -> nPos, "nNeg" -> nNeg, "nZero" -> n - m, "nUndetermined" -> nUnd, "status" -> If[nUnd == 0, 0, -6]|>
+];
+
+qtaimSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{in},
+  in = qtaimSymmetricInertia[hess4x4, None, eigTol];
+  <|"rank" -> in["nPos"] + in["nNeg"], "signature" -> in["nPos"] - in["nNeg"], "status" -> in["status"],
+    "eigenvalues" -> Sort[Eigenvalues[N[(hess4x4 + Transpose[hess4x4]) / 2]]]|>
 ];
 
 (* Exact potential & electric field of an AO symmetric mode matrix M at target points *)

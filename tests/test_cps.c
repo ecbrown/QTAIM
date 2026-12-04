@@ -267,6 +267,37 @@ static int32_t failing_eval(void *user, const double xyz[3], int32_t deriv_order
     return QTAIM_ERR_RANGE;
 }
 
+/* A copy of the cluster density scaled by 2^-60, floor and all, has the same points: neither the search nor the
+ * eigensolver under it may depend on the magnitude of the density */
+static void scaled_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha, const double *occ)
+{
+    double small_occ[6];
+    for (int i = 0; i < 6; ++i) small_occ[i] = ldexp(occ[i], -60);
+    gauss_sum m = {6, xyz, alpha, small_occ};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = gauss_sum_eval;
+    src.user = &m;
+    src.n_centers = 6;
+    src.center_xyz = xyz;
+    qtaim_cp_search_options opt = {ldexp(1e-10, -60), 0.0, 0, 0};
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points_source(ctx, &src, &opt, MAXCP, cps, &rep);
+    printf("scaled       rc=%d (n,b,r,c)=(%d,%d,%d,%d) sum=%d\n", (int)rc, (int)rep.counts_nbrc[0],
+           (int)rep.counts_nbrc[1], (int)rep.counts_nbrc[2], (int)rep.counts_nbrc[3], (int)rep.euler);
+    check(rc == QTAIM_OK && rep.n_written == 25, "status and number of points", "scaled cluster");
+    for (int32_t i = 0; i < 25; ++i) {
+        int hits = 0;
+        for (int32_t j = 0; j < rep.n_written; ++j) {
+            double dx = cps[j].xyz[0] - ref_cluster[i].xyz[0], dy = cps[j].xyz[1] - ref_cluster[i].xyz[1];
+            double dz = cps[j].xyz[2] - ref_cluster[i].xyz[2];
+            if (sqrt(dx * dx + dy * dy + dz * dz) < 2e-5 && cps[j].signature == ref_cluster[i].signature) ++hits;
+        }
+        check(hits == 1, "reference point", "scaled cluster");
+    }
+}
+
 static void source_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha, const double *occ)
 {
     gauss_sum m = {8, xyz, alpha, occ};
@@ -334,6 +365,7 @@ int main(void)
     compare(ctx, cluster, ref_cluster, 25, "cluster");
 
     source_checks(ctx, cube_xyz, cube_al, cube_occ);
+    scaled_checks(ctx, clus_xyz, clus_al, clus_occ);
 
     determinism(tet, "tetrahedrane");
     determinism(lih, "LiH");

@@ -1259,12 +1259,19 @@ QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, d
 {
     double A[16] = {0.0};
     double V[16] = {0.0};
+    double big = 0.0;
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < n; ++j) {
-            A[i * n + j] = 0.5 * (A_in[i * n + j] + A_in[j * n + i]);
+            A[i * n + j] = 0.5 * A_in[i * n + j] + 0.5 * A_in[j * n + i];
             V[i * n + j] = (i == j) ? 1.0 : 0.0;
+            if (fabs(A[i * n + j]) > big) big = fabs(A[i * n + j]);
         }
     }
+    /* work on the matrix scaled exactly (by a power of two) to unit magnitude, so that the stopping test below does
+     * not depend on the units of A */
+    int scale = 0;
+    if (big > 0.0 && isfinite(big)) (void)frexp(big, &scale);
+    for (int i = 0; i < n * n; ++i) A[i] = ldexp(A[i], -scale);
     for (int sweep = 0; sweep < 60; ++sweep) {
         double max_off = 0.0;
         int p = 0, q = 1;
@@ -1295,7 +1302,7 @@ QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, d
             V[r * n + q] = s * vrp + c * vrq;
         }
     }
-    for (int i = 0; i < n; ++i) evals[i] = A[i * n + i];
+    for (int i = 0; i < n; ++i) evals[i] = ldexp(A[i * n + i], scale);
     for (int i = 0; i < n - 1; ++i) {
         int m = i;
         for (int j = i + 1; j < n; ++j) if (evals[j] < evals[m]) m = j;
@@ -1531,27 +1538,6 @@ int32_t qtaim_trace_bond_path(
     free(scratch); free(att_xyz); free(att_cap);
     if (termi_atom_out) *termi_atom_out = term_atom;
     return n_pts;
-}
-
-int32_t qtaim_spacetime_sylvester_4d(
-    const double *hess4x4_rowmajor, double eig_tol, int32_t *rank_sig_out)
-{
-    if (!hess4x4_rowmajor || !rank_sig_out) return QTAIM_ERR_ARG;
-    double eigs[4];
-    qtaim_jacobi_sym(4, hess4x4_rowmajor, eigs, NULL);
-    double s_max = 0.0;
-    for (int k = 0; k < 4; ++k) if (fabs(eigs[k]) > s_max) s_max = fabs(eigs[k]);
-    double tol = ((eig_tol > 0.0) ? eig_tol : 1e-10) * ((s_max > 0.0) ? s_max : 1.0);
-    int32_t n_pos = 0, n_neg = 0;
-    if (s_max > 0.0) {
-        for (int k = 0; k < 4; ++k) {
-            if (eigs[k] > tol) ++n_pos;
-            else if (eigs[k] < -tol) ++n_neg;
-        }
-    }
-    rank_sig_out[0] = n_pos + n_neg;
-    rank_sig_out[1] = n_pos - n_neg;
-    return QTAIM_OK;
 }
 
 /* -------------------------------------------------------------------------

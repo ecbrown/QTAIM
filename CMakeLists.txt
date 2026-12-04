@@ -76,13 +76,14 @@ endfunction()
 set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
   "src/QTAIM.c"
-  "src/qtaim_cps.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
   "src/qtaim_ga44_plugin.c"
   "src/qtaim_zero_ode.c"
   "src/qtaim_h2p_lchem.c"
+  "src/qtaim_cps.c"
+  "src/qtaim_inertia.c"
 )
 
 # 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
@@ -301,6 +302,15 @@ target_compile_definitions(test_cps_amalg_internal_c PRIVATE
   QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
 qtaim_apply_c_flags(test_cps_amalg_internal_c FALSE)
 add_test(NAME stack1_critical_points_amalgamated COMMAND test_cps_amalg_internal_c)
+
+add_executable(test_inertia_c tests/test_inertia.c)
+target_link_libraries(test_inertia_c PRIVATE qtaim)
+target_compile_definitions(test_inertia_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_inertia_c FALSE)
+if(UNIX)
+  target_link_libraries(test_inertia_c PRIVATE m)
+endif()
+add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
