@@ -30,8 +30,8 @@ Q&A: [ ] Electron Localization Function; [~] Why do bonds form (Feynman, Slater,
 Essays: [ ] simple laws, much variety; [ ] Bader and Woodward-Hoffmann (check dates against primary papers; orbital
 vs state correlation diagrams); [ ] simplest-first addendum: light molecules and quantum effects;
 [ ] Open quantum atoms and transferable force fields
-Background: [ ] integrating out a variable; [ ] completing the square; [ ] div grad curl, Stokes-Green-Gauss;
-[ ] geometric algebra primer; [ ] calculus of variations, Euler-Lagrange, action; [ ] "Old Testament" (Bader 1990;
+Background: [x] integrating out a variable; [x] completing the square; [ ] div grad curl, Stokes-Green-Gauss;
+[ ] geometric algebra primer; [x] calculus of variations, Euler-Lagrange, action; [ ] "Old Testament" (Bader 1990;
 cover art is copyrighted: needs permission); [ ] gauge invariance of zero-flux atoms in magnetic fields
 SE: [ ] chemistry.stackexchange 196215, H-O-O in H2O2 vs F-O-O in O2F2 (ELF, Laplacian)
 Research: [~] what is the connection of DMRG methods to QTAIM (requested 2026-12-04; next free writer; block2 0.5.4
@@ -47,7 +47,7 @@ Library: [~] native integrals engine up to production quality (INTEGRALS_SPEC.md
 Goal (2026-12-04): take readers from Calc I to Dirac-Maxwell QTAIM. Route and gaps: essay-variations-first, section 6:
 [ ] div-grad-curl and integral theorems; [ ] GA primer; [ ] Maxwell from the action; [ ] Dirac from its Lagrangian;
 [ ] exercises with answers on every step; [ ] a Learning Path page linking the route in order
-[~] essay-variations-first (drafted, needs review)
+[x] essay-variations-first
 
 ## E. Interrupted work to resume
 [~] Au4 SA-GASSCF (running, 12 processes); [ ] library spinor branch: rebase on master, one-sweep integrator;

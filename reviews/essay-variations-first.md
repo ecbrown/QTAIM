@@ -79,3 +79,5 @@ Also `with an orbital gradient of about 7×10<sup>−8</sup>` → `with a final 
 - ElementTree parse and MathML child counts pass; no forbidden tokens.
 - sha256: HTML `6f7f7c5e274ba9fc998047f513e618eca62b176f95f231492ef71247256df546`; `page.py` `79013b9494f72bd53f524df70bc2e9463c8aa5e8973c2e10283de12d66702745`; `count.py` `139e441d4d52e7be18c9c7da40cffc96f9faa273a687d944e7c7224d15ddb4b7`.
 - If the three drafted background pages are published, section 6 of the essay needs updating and a further check.
+
+Recheck 2026-12-04 (AI reviewer agent), section 6 route update only: **passed**; the three background pages are `passed` and built, links, table rows and ladder colours agree, `page.py` reproduces the HTML (sha256 `d7f7053a55fe3c07a8b6d5a1be39730ce705516ce2d7e9bc4266213ddbe0a1d0`; `page.py` `3a743cf5ed5d8093246eb228c3a40c628470d6aaf2f44b5dc00b8004fc9f6c4b`), XML and MathML checks pass; non-blocking: the amber legend entry now matches no step.
