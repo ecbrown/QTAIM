@@ -1,0 +1,47 @@
+# The C core alone, on the compilers AGENTS.md names: every optional part off (cmake/qtaim_c_only.cmake), every C
+# target built, and the tests labelled "quick" run. The slow C tests, Wolfram and Lean are not run here.
+name: C core
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux gcc, os: ubuntu-24.04, args: -DCMAKE_C_COMPILER=gcc }
+          - { name: Linux clang, os: ubuntu-24.04, args: -DCMAKE_C_COMPILER=clang }
+          - { name: macOS AppleClang, os: macos-15, args: -DCMAKE_C_COMPILER=clang }
+          - { name: Windows MSVC, os: windows-2025, args: -A x64 }
+          - { name: Windows clang-cl, os: windows-2025, args: -A x64 -T ClangCL }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake -C cmake/qtaim_c_only.cmake -S . -B build -DCMAKE_BUILD_TYPE=Release ${{ matrix.args }}
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Check that no optional library is linked
+        if: runner.os == 'Linux'
+        run: |
+          ldd build/libqtaim.so | tee ldd.txt
+          ! grep -Ei 'gomp|libomp|iomp|blas|lapack|mkl|cint' ldd.txt
+      - name: Quick tests
+        timeout-minutes: 15
+        run: ctest --test-dir build -C Release -L quick --output-on-failure --no-tests=error --timeout 600
