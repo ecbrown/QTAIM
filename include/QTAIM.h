@@ -359,6 +359,34 @@ QTAIM_API int32_t qtaim_md_int2e_full(
     const qtaim_wfn *wfn,
     double *eri_out);  /* [nao * nao * nao * nao] chemists' (mu nu | kappa lambda) */
 
+/* Shell-based integral handle. AOs sharing a centre, an angular momentum and an exponent list form a shell; the
+ * handle holds the Hermite expansion of every primitive pair (memory O(nao^2)) and is read-only after creation, so
+ * one handle may serve concurrent calls. Returns NULL for l > 8 or on allocation failure. */
+typedef struct qtaim_ints qtaim_ints;
+
+QTAIM_API qtaim_ints *qtaim_ints_create(const qtaim_wfn *wfn);
+QTAIM_API void        qtaim_ints_destroy(qtaim_ints *ints);
+QTAIM_API int32_t     qtaim_ints_nao(const qtaim_ints *ints);
+QTAIM_API int32_t     qtaim_ints_nshells(const qtaim_ints *ints);
+
+/* ao_out: nullable [nfunc] AO indices of the shell (not necessarily contiguous) */
+QTAIM_API int32_t qtaim_ints_shell(
+    const qtaim_ints *ints,
+    int32_t shell,
+    int32_t *l_out,
+    int32_t *nfunc_out,
+    int32_t *nprim_out,
+    int32_t *ao_out);
+
+/* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
+QTAIM_API int32_t qtaim_ints_eri_shells(
+    const qtaim_ints *ints,
+    int32_t a,
+    int32_t b,
+    int32_t c,
+    int32_t d,
+    double *out);
+
 /* -------------------------------------------------------------------------
  * 5. Analytic Density, Gradient, Hessian, Kinetic (G, K), & Lagrangian Jets
  * ------------------------------------------------------------------------- */

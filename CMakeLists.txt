@@ -264,3 +264,10 @@ add_custom_target(sync_host_amalgamation
   COMMENT "Synchronizing amalgamated QTAIM.h + QTAIM.c into DIRAC, Dalton, OpenMolcas, PySCF, and CP2K"
   VERBATIM
 )
+
+# 8. Native integrals engine against stored libcint reference data
+add_executable(test_ints_c tests/test_ints.c)
+target_link_libraries(test_ints_c PRIVATE qtaim)
+target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_ints_c FALSE)
+add_test(NAME stack1_integrals COMMAND test_ints_c)

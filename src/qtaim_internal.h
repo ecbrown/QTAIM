@@ -147,7 +147,8 @@ static inline void qtaim_boys_vec(int m_max, double T, double *F)
         }
         return;
     }
-    if (T >= 62.0) {
+    /* the asymptotic form drops exp(-T) terms, which stays below 1e-13 relative from T = 62 only for m <= 13 */
+    if (T >= ((m_max > 13) ? 120.0 : 62.0)) {
         double inv_2T = 0.5 / T;
         F[0] = 0.5 * QTAIM_SQRT_PI / sqrt(T);
         for (int m = 1; m <= m_max; ++m) {
