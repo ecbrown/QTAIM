@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-10-g16879d9-dirty",
+ "qtaim": "v1.6.0-12-g3e963a0-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -738,6 +738,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/essay-qtaim-in-time.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "essay-critical-points-particles",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Are Critical Points Particles?",
+   "source": "site/articles/essay-critical-points-particles.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-critical-points-particles.md"
    },
    "problems": []
   },

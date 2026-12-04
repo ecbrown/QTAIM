@@ -1064,6 +1064,23 @@
       }
     },
     {
+      "slug": "essay-critical-points-particles",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Are Critical Points Particles?",
+      "source": "site/articles/essay-critical-points-particles.html",
+      "files": {},
+      "card": "Are critical points particles, and do they have mass? Computed molecular graphs, births and deaths, a critical point whose speed briefly exceeds that of light, and why none of this makes it a particle.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-critical-points-particles.md"
+      }
+    },
+    {
       "slug": "h2p-r",
       "section": "climb",
       "group": "h2p",
