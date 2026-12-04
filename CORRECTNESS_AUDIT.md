@@ -6,7 +6,8 @@ tail; first-crossing-only populations; stack overflow and large-T Boys error in 
 1. [x] Public notice on the ladder summit board; under-audit notices on 20 pages (site/audit-notices.json, f0d8363).
    Remove each notice item only when its correction has been independently reviewed.
 2. [ ] Merge fix2 (summit surface, all ray segments, IQA tail) only after all tests run to completion.
-3. [ ] Merge ints (integrals verified against libcint) the same way; find what used the faulty paths.
+3. [ ] (branch finished 2026-12-04: 12/12 tests; fixes ERI stack overflow, Boys at T=62, open-shell caveman energies;
+   still open: stack overflow in qtaim_wfn_create_raw_prims for occupied l>=7) Merge ints (integrals verified against libcint) the same way; find what used the faulty paths.
 4. [~] Audit finished for 21 pages (reviews/audit-2026-12-04.md: 30 reproduced, 11 traced, 24 unsupported, 44 wrong,
    25 not checked rows); tier 3 remainder not reached. Original item: tier 1 pages that quote libqtaim numbers or name affected routines; tier 2 the
        libqtaim-era research pages (G_{4,4,0}, horizon deep dives, conventions, wfx-standard, lchem); tier 3 the rest.
