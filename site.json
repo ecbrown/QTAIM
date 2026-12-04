@@ -401,6 +401,23 @@
       }
     },
     {
+      "slug": "qa-electron-localization-function",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "What is the Electron Localization Function, and how is it useful?",
+      "source": "site/articles/qa-electron-localization-function.html",
+      "files": {},
+      "card": "Becke and Edgecombe’s ELF derived step by step from the same-spin pair probability, its relation to G, K and ∇²ρ, maps over QTAIM molecular graphs beside −∇²ρ, bond-critical-point values, ELF maxima against QTAIM atoms, and the limits.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-electron-localization-function.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,

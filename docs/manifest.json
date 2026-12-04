@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "325de06-dirty",
+ "qtaim": "531de96-dirty",
  "conventions_sha256": "779269491f589da31909407871f03ed31bded22de7decd736e1b254755b65507",
  "preview": false,
  "sections": [
@@ -231,6 +231,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-alkane-methyls.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-electron-localization-function",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What is the Electron Localization Function, and how is it useful?",
+   "source": "site/articles/qa-electron-localization-function.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-electron-localization-function.md"
    },
    "problems": []
   },
