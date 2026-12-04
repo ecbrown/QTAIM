@@ -1,0 +1,64 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 1 of the page research-jensen-gto-vs-eto
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,265);
+\clip (0,0) rectangle (680,265);
+\fill[hffffff] (0,0) rectangle (680,265);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] (74,22) rectangle (648,218);
+\path[fill=h000000, draw=hd5dce3, line width=1bp, dash pattern=on 3bp off 3bp] (74,87.3) -- (648,87.3);
+\path[fill=h000000, draw=hd5dce3, line width=1bp, dash pattern=on 3bp off 3bp] (74,152.7) -- (648,152.7);
+\path[fill=h000000, draw=hd5dce3, line width=1bp, dash pattern=on 3bp off 3bp] (265.3,22) -- (265.3,218);
+\path[fill=h000000, draw=hd5dce3, line width=1bp, dash pattern=on 3bp off 3bp] (456.7,22) -- (456.7,218);
+\path[draw=h2459a6, line width=1.8bp, dash pattern=on 5bp off 3bp] (138.5,152.1) -- (150.2,145.2) -- (202.3,124.4) -- (346.3,87.3) -- (555.7,62.9);
+\path[fill=h0d7a83] (138.5,152.1) circle[radius=5.5bp];
+% 0: u-aug-pcJ-3 Sph (19.1×, 69 μHa)
+\figlabel{0}{base west}{159,154}{h18202a}{11.5}{}{0}{u-aug-pcJ-3 Sph (19.1×, 69 μHa)}
+\path[fill=hb8342a] (119.5,151.6) rectangle (129.5,161.6);
+% 1: aug-pcJ-3 Cart (16.6×, κ=5.5×10⁷)
+\figlabel{1}{base west}{90,187}{hb8342a}{11.5}{}{0}{aug-pcJ-3 Cart (16.6×, $κ = 5.5×10^7$)}
+\path[fill=h6a3fb0] (150.2,145.2) circle[radius=6.5bp];
+% 2: aug-pcJ-3 Sph (21.5×, 85 μHa, 0.25 mbohr)
+\figlabel{2}{base west, fill=hf7f9fb}{161,136}{h6a3fb0}{12}{\bfseries}{0}{aug-pcJ-3 Sph (21.5×, 85 μHa, 0.25 mbohr)}
+\path[fill=h0d7a83] (202.3,124.4) circle[radius=5.5bp];
+% 3: aug-pcseg-3 Sph (36.2×, 156 μHa, 5.95 mbohr)
+\figlabel{3}{base west}{213,122}{h18202a}{11.5}{}{0}{aug-pcseg-3 Sph (36.2×, 156 μHa, 5.95 mbohr)}
+\path[fill=h2459a6] (346.3,87.3) circle[radius=6bp];
+% 4: aug-pcJ-2 Sph (154×, 464 μHa, 0.81 mbohr)
+\figlabel{4}{base west, fill=hf7f9fb}{357,85}{h2459a6}{11.5}{\bfseries}{0}{aug-pcJ-2 Sph (154×, 464 μHa, 0.81 mbohr)}
+\path[fill=h56626e] (555.7,62.9) circle[radius=5.5bp];
+% 5: cc-pVTZ Sph (1253×, 28.8 mbohr cusp shift)
+\figlabel{5}{base west}{435,52}{h56626e}{10.2}{}{0}{cc-pVTZ Sph (1253×, 28.8 mbohr cusp shift)}
+% 6: 3000
+\figlabel{6}{base east}{66,26}{h56626e}{11}{\ttfamily}{0}{3000}
+% 7: 460
+\figlabel{7}{base east}{66,91}{h56626e}{11}{\ttfamily}{0}{460}
+% 8: 70
+\figlabel{8}{base east}{66,156}{h56626e}{11}{\ttfamily}{0}{70}
+% 9: 10
+\figlabel{9}{base east}{66,218}{h56626e}{11}{\ttfamily}{0}{10}
+% 10: 10×
+\figlabel{10}{base}{74,235}{h56626e}{11}{\ttfamily}{0}{10×}
+% 11: 68×
+\figlabel{11}{base}{265.3,235}{h56626e}{11}{\ttfamily}{0}{68×}
+% 12: 464×
+\figlabel{12}{base}{456.7,235}{h56626e}{11}{\ttfamily}{0}{464×}
+% 13: 3160×
+\figlabel{13}{base}{648,235}{h56626e}{11}{\ttfamily}{0}{3160×}
+% 14: Wall-clock speedup vs 2-centre ETO 3D IQA on Full-CI H₂ (log scale)
+\figlabel{14}{base}{361,255}{h18202a}{12.5}{}{0}{Wall-clock speedup vs 2-centre ETO 3D IQA on Full-CI H$_2$ (log scale)}
+% 15: |ΔEIQA(H)| (μHa)
+\figlabel{15}{base}{18,120}{h18202a}{12.5}{}{90}{$|ΔE_{\mathrm{IQA}}(\mathrm{H})|$ (μHa)}
+\end{tikzpicture}
+\end{document}

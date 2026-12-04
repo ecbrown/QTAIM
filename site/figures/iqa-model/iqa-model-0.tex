@@ -1,0 +1,47 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb3680d}{HTML}{B3680D}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page iqa-model
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,230);
+\clip (0,0) rectangle (680,230);
+\fill[hffffff] (0,0) rectangle (680,230);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (8,8) rectangle (672,222);
+\path[draw=h0d7a83, line width=1.7bp] (226,88) .. controls (286,70) and (355,68) .. (468,92);
+\begin{scope}[shift={(468,92)}]\begin{scope}[cm={0.9977,-0.2119,0.2119,0.9977,(0,0)}]
+\path[fill=h0d7a83] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h0d7a83, line width=1.7bp] (226,142) .. controls (286,160) and (355,162) .. (468,138);
+\begin{scope}[shift={(468,138)}]\begin{scope}[cm={0.9977,0.2119,-0.2119,0.9977,(0,0)}]
+\path[fill=h0d7a83] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h6a3fb0, line width=3bp] (410,18) .. controls (366.6667,82.6667) and (366.6667,147.3333) .. (410,212);
+\path[fill=h000000, draw=hb8342a, line width=2.2bp] (378,68) -- (430,55);
+\begin{scope}[shift={(430,55)}]\begin{scope}[cm={1.2806,0.3201,-0.3201,1.2806,(0,0)}]
+\path[fill=hb8342a] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[fill=hffffff, draw=hb3680d, line width=2.2bp, dash pattern=on 5bp off 3bp] (195,115) circle[radius=34bp];
+\path[fill=h2459a6] (195,115) circle[radius=5.5bp];
+\path[fill=h000000, draw=hb8342a, line width=2bp] (229,115) -- (206,115);
+\begin{scope}[shift={(206,115)}]\begin{scope}[cm={-1.2,0,0,-1.2,(0,0)}]
+\path[fill=hb8342a] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[fill=h2459a6] (505,115) circle[radius=5.5bp];
+% 0: Punctured basin Ω_A \ B_ε(R_A)
+\figlabel{0}{base west}{28,34}{h18202a}{14}{\bfseries}{0}{Punctured basin $Ω_A ∖ B_ε(\mathbf{R}_A)$}
+% 1: Inner sphere S_ε (normal −r̂_A): 4πε² · Z_A/ε² = O(1)
+\figlabel{1}{base west}{36,168}{hb3680d}{12.5}{\bfseries}{0}{Inner sphere $S_ε$ (normal $−\hat{\mathbf{r}}_A$): $4πε² · Z_A/ε² = O(1)$}
+% 2: outward n_A on ∂Ω_A
+\figlabel{2}{base west}{436,57}{hb8342a}{12.5}{\bfseries}{0}{outward $\mathbf{n}_A$ on $∂Ω_A$}
+% 3: Polar zero-flux wall ∂Ω_A (∇ρ · n_A = 0)
+\figlabel{3}{base west}{424,206}{h6a3fb0}{12.5}{\bfseries}{0}{Polar zero-flux wall $∂Ω_A$ ($∇ρ · \mathbf{n}_A = 0$)}
+% 4: Electric field E crosses wall (E · n_A ≠ 0 ⇒ ΔV_surf ≠ 0)
+\figlabel{4}{base west}{28,207}{h0d7a83}{12.5}{\bfseries}{0}{Electric field $\mathbf{E}$ crosses wall ($\mathbf{E} · \mathbf{n}_A ≠ 0 ⇒ ΔV_{\mathrm{surf}} ≠ 0$)}
+\end{tikzpicture}
+\end{document}

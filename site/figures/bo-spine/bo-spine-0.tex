@@ -1,0 +1,64 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb3680d}{HTML}{B3680D}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page bo-spine
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,230);
+\clip (0,0) rectangle (680,230);
+\fill[hffffff] (0,0) rectangle (680,230);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (8,8) rectangle (672,222);
+\path[draw=h2459a6, line width=1.5bp, dash pattern=on 4bp off 3bp] (326,24) .. controls (316,76) and (272,104) .. (196,113);
+\begin{scope}[shift={(196,113)}]\begin{scope}[cm={-0.8938,-0.1058,0.1058,-0.8938,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h2459a6, line width=1.5bp, dash pattern=on 4bp off 3bp] (326,206) .. controls (316,154) and (272,126) .. (196,117);
+\begin{scope}[shift={(196,117)}]\begin{scope}[cm={-0.8938,0.1058,-0.1058,-0.8938,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h2459a6, line width=1.3bp, fill opacity=0.65, draw opacity=0.65] (76,52) .. controls (110,78) and (145,98) .. (180,110);
+\begin{scope}[shift={(180,110)}]\begin{scope}[cm={0.7378,-0.253,0.253,0.7378,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h2459a6, line width=1.3bp, fill opacity=0.65, draw opacity=0.65] (76,178) .. controls (110,152) and (145,132) .. (180,120);
+\begin{scope}[shift={(180,120)}]\begin{scope}[cm={0.7378,0.253,-0.253,0.7378,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h2459a6, line width=1.5bp, dash pattern=on 4bp off 3bp] (346,24) .. controls (358,76) and (405,104) .. (488,113);
+\begin{scope}[shift={(488,113)}]\begin{scope}[cm={0.8948,-0.097,0.097,0.8948,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h2459a6, line width=1.5bp, dash pattern=on 4bp off 3bp] (346,206) .. controls (358,154) and (405,126) .. (488,117);
+\begin{scope}[shift={(488,117)}]\begin{scope}[cm={0.8948,0.097,-0.097,0.8948,(0,0)}]
+\path[fill=h2459a6] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[fill=h000000, draw=h18202a, line width=2.2bp] (188,115) -- (496,115);
+\path[draw=h6a3fb0, line width=3bp] (336,16) .. controls (325.3333,82) and (325.3333,148) .. (336,214);
+\path[fill=h000000, draw=hb8342a, line width=2.2bp] (330,68) -- (386,73);
+\begin{scope}[shift={(386,73)}]\begin{scope}[cm={1.3148,-0.1174,0.1174,1.3148,(0,0)}]
+\path[fill=hb8342a] (-8,-4) -- (2,0) -- (-8,4) -- cycle;\end{scope}\end{scope}
+\path[draw=h56626e, line width=1.3bp] (329,77) -- (338,78) -- (339,69);
+\path[fill=h2459a6] (188,115) circle[radius=7bp];
+\path[fill=h2459a6] (496,115) circle[radius=7bp];
+\path[fill=hb3680d, draw=hffffff, line width=1.5bp] (328,115) circle[radius=5bp];
+% 0: Basin Ω_A (varied region)
+\figlabel{0}{base west}{34,34}{h18202a}{14}{\bfseries}{0}{Basin $Ω_A$ (varied region)}
+% 1: Neighbor basin Ω_B
+\figlabel{1}{base west}{488,34}{h56626e}{14}{\bfseries}{0}{Neighbor basin $Ω_B$}
+% 2: (3,−3) nucleus R_A
+\figlabel{2}{base west}{155,140}{h18202a}{12.5}{}{0}{$(3,−3)$ nucleus $\mathbf{R}_A$}
+% 3: (3,−3) nucleus R_B
+\figlabel{3}{base west}{458,140}{h18202a}{12.5}{}{0}{$(3,−3)$ nucleus $\mathbf{R}_B$}
+% 4: (3,−1) BCP
+\figlabel{4}{base west}{338,133}{hb3680d}{12}{\bfseries}{0}{(3,−1) BCP}
+% 5: outward n_A (∇ρ · n_A = 0)
+\figlabel{5}{base west}{392,77}{hb8342a}{12.5}{\bfseries}{0}{outward $\mathbf{n}_A$ ($∇ρ · \mathbf{n}_A = 0$)}
+% 6: Zero-flux wall ∂Ω_A = S_AB
+\figlabel{6}{base west, fill=hf7f9fb}{345,208}{h6a3fb0}{12.5}{\bfseries}{0}{Zero-flux wall $∂Ω_A = S_{AB}$}
+% 7: steepest-ascent ∇ρ
+\figlabel{7}{base west}{190,62}{h2459a6}{12}{}{0}{steepest-ascent ∇ρ}
+\end{tikzpicture}
+\end{document}

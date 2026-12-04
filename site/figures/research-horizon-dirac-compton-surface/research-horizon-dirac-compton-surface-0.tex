@@ -1,0 +1,46 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h1f1e24}{HTML}{1F1E24}
+\definecolor{h1f2e26}{HTML}{1F2E26}
+\definecolor{h1f5a96}{HTML}{1F5A96}
+\definecolor{h1f7a4d}{HTML}{1F7A4D}
+\definecolor{h2c2a35}{HTML}{2C2A35}
+\definecolor{h2d6da8}{HTML}{2D6DA8}
+\definecolor{hc93b2b}{HTML}{C93B2B}
+\definecolor{hdff0e6}{HTML}{DFF0E6}
+\definecolor{hfbfaf7}{HTML}{FBFAF7}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page research-horizon-dirac-compton-surface
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (880,250);
+\clip (0,0) rectangle (880,250);
+\fill[hffffff] (0,0) rectangle (880,250);
+\path[fill=hfbfaf7] [rounded corners=10bp] (0,0) rectangle (880,250);
+% 0: Two-Layer Dirac–Maxwell Horizon (Left) and Analytical Surface Perturbation Laws (Right)
+\figlabel{0}{base}{440,26}{h1f1e24}{13.8}{\bfseries}{0}{Two-Layer Dirac–Maxwell Horizon (Left) and Analytical Surface Perturbation Laws (Right)}
+\path[fill=hffffff, draw=h1f7a4d, line width=1.5bp] [rounded corners=8bp] (24,42) rectangle (430,230);
+% 1: 2D Guiding Horizon + Compton POVM Skin
+\figlabel{1}{base}{227,64}{h1f7a4d}{12.2}{\bfseries}{0}{2D Guiding Horizon + Compton POVM Skin}
+\path[fill=hdff0e6] (206,78) rectangle (248,192);
+\path[fill=h000000, draw=h1f7a4d, line width=2.8bp] (227,74) -- (227,196);
+\path[fill=hc93b2b] (118,135) circle[radius=11bp];
+\path[fill=h2d6da8] (336,135) circle[radius=11bp];
+% 2: <n_A grad Gamma_chem>_0 = 0 +/- lambda_C = 1/c
+\figlabel{2}{base}{227,213}{h1f2e26}{10.4}{\ttfamily}{0}{$⟨n_A ∇Γ_{\mathrm{chem}}⟩_0 = 0$ \quad$±$\quad $λ_C = 1/c$}
+\path[fill=hffffff, draw=h1f5a96, line width=1.5bp] [rounded corners=8bp] (450,42) rectangle (856,230);
+% 3: Melnikov Normal Displacement u_n on H2+ / HD+
+\figlabel{3}{base}{653,64}{h1f5a96}{12.2}{\bfseries}{0}{Melnikov Normal Displacement $u_n$ on H$_2^+$ / HD$^+$}
+% 4: • Electric E_z: du_n / dE_z = +3.66025 bohr/a.u. (CT)
+\figlabel{4}{base west}{472,95}{h2c2a35}{11.1}{}{0}{• Electric $E_z$: $du_n / dE_z = +3.66025$ bohr/a.u. (CT)}
+% 5: • Isotope H2+ -> HD+: Delta N_e(D - H) = +1.16e-4 e^-
+\figlabel{5}{base west}{472,122}{h2c2a35}{11.1}{}{0}{• Isotope H$_2^+$ → HD$^+$: $ΔN_e(\mathrm{D} − \mathrm{H}) = +1.16\mathrm{e}{-}4\ e^−$}
+% 6: • Static Magnetic B: u_n^(1_B) == 0 (T-parity locked)
+\figlabel{6}{base west}{472,149}{h1f7a4d}{11.1}{}{0}{• Static Magnetic $B$: $u_n^{(1_B)} ≡ 0$ ($T$-parity locked)}
+% 7: • Coriolis Twist omega: u_n^(1_omega) == 0 (all orders)
+\figlabel{7}{base west}{472,176}{h1f7a4d}{11.1}{}{0}{• Coriolis Twist $ω$: $u_n^{(1_ω)} ≡ 0$ (all orders)}
+% 8: Sum_A u_n^(1) dS == 0 => 0.0 Ha global energy drift
+\figlabel{8}{base}{653,210}{h1f5a96}{10.5}{\ttfamily}{0}{$Σ_A\, u_n^{(1)} dS ≡ 0\ \ ⇒\ \ 0.0$ Ha global energy drift}
+\end{tikzpicture}
+\end{document}

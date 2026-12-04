@@ -1,0 +1,72 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h1f1e24}{HTML}{1F1E24}
+\definecolor{h1f7a4d}{HTML}{1F7A4D}
+\definecolor{h2c2a35}{HTML}{2C2A35}
+\definecolor{h2d6da8}{HTML}{2D6DA8}
+\definecolor{h3a3842}{HTML}{3A3842}
+\definecolor{h4a4754}{HTML}{4A4754}
+\definecolor{h6c6978}{HTML}{6C6978}
+\definecolor{h7a3eb1}{HTML}{7A3EB1}
+\definecolor{ha85f0e}{HTML}{A85F0E}
+\definecolor{hb23a2c}{HTML}{B23A2C}
+\definecolor{hc7771a}{HTML}{C7771A}
+\definecolor{hc93b2b}{HTML}{C93B2B}
+\definecolor{hd5d1e3}{HTML}{D5D1E3}
+\definecolor{he0dce8}{HTML}{E0DCE8}
+\definecolor{hfbfaf7}{HTML}{FBFAF7}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page research-horizon-ehrenfest-stress
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (880,265);
+\clip (0,0) rectangle (880,265);
+\fill[hffffff] (0,0) rectangle (880,265);
+\path[fill=hfbfaf7] [rounded corners=10bp] (0,0) rectangle (880,265);
+% 0: Singlet Full-CI HeH+ (R = 1.4632 bohr): Mechanical Zero-Flux Cuts vs Bader's Osmotic Horizon
+\figlabel{0}{base}{440,26}{h1f1e24}{13.8}{\bfseries}{0}{Singlet Full-CI HeH$^+$ ($R = 1.4632$ bohr): Mechanical Zero-Flux Cuts vs Bader’s Osmotic Horizon}
+\path[fill=hffffff, draw=hd5d1e3, line width=1.4bp] [rounded corners=8bp] (24,42) rectangle (554,244);
+\path[fill=h000000, draw=h6c6978, line width=2bp] (80,138) -- (490,138);
+\path[fill=hc93b2b] (96,138) circle[radius=16bp];
+% 1: He
+\figlabel{1}{base}{96,143}{hffffff}{11.5}{\bfseries}{0}{He}
+% 2: z = 0.000
+\figlabel{2}{base}{96,172}{h3a3842}{10.5}{\ttfamily}{0}{$z = 0.000$}
+\path[fill=h2d6da8] (476,138) circle[radius=11bp];
+% 3: H
+\figlabel{3}{base}{476,142}{hffffff}{10.5}{\bfseries}{0}{H}
+% 4: z = 1.4632
+\figlabel{4}{base}{476,172}{h3a3842}{10.5}{\ttfamily}{0}{$z = 1.4632$}
+\path[fill=h000000, draw=hb23a2c, line width=2.2bp, dash pattern=on 5bp off 4bp] (295,68) -- (295,204);
+% 5: E_tot = 0 (z = 0.7656)
+\figlabel{5}{base east}{276,62}{hb23a2c}{11}{\bfseries}{0}{$E_{\mathrm{tot}} = 0$ ($z = 0.7656$)}
+% 6: L = -0.2316 Ha (G ≠ K)
+\figlabel{6}{base east}{276,220}{hb23a2c}{10.3}{\ttfamily}{0}{$\mathrm{L} = −0.2316$ Ha ($G ≠ K$)}
+\path[fill=h000000, draw=hc7771a, line width=2.2bp, dash pattern=on 3bp off 3bp] (313,78) -- (313,196);
+% 7: F_Ehr = 0 (z = 0.8328)
+\figlabel{7}{base west}{322,88}{ha85f0e}{8.6}{\bfseries}{0}{$F_{\mathrm{Ehr}} = 0$ ($z = 0.8328$)}
+\path[draw=h1f7a4d, line width=2.8bp] (412,68) .. controls (429.3333,114.6667) and (429.3333,161.3333) .. (412,208);
+\path[fill=h1f7a4d] (426,138) circle[radius=4bp];
+% 8: Bader IAS (z = 1.2729)
+\figlabel{8}{base}{426,60}{h1f7a4d}{11.2}{\bfseries}{0}{Bader IAS ($z = 1.2729$)}
+% 9: Q(H) = +0.9215 e^-, K = G
+\figlabel{9}{base}{426,224}{h1f7a4d}{10.3}{\ttfamily}{0}{$Q(\mathrm{H}) = +0.9215\ e^−$, $K = G$}
+\path[fill=hffffff, draw=h7a3eb1, line width=1.5bp] [rounded corners=8bp] (574,42) rectangle (856,244);
+% 10: Chiral C2 H2O2 Stress Obstructions
+\figlabel{10}{base}{715,66}{h7a3eb1}{12.2}{\bfseries}{0}{Chiral $C_2$ H$_2$O$_2$ Stress Obstructions}
+% 11: det sigma(0) = +9.83e-3 ≠ 0
+\figlabel{11}{base}{715,95}{h2c2a35}{10.8}{\ttfamily}{0}{$\det σ(0) = +9.83\mathrm{e}{-}3 ≠ 0$}
+% 12: => rank(sigma) = 3, ker(sigma) = {0}
+\figlabel{12}{base}{715,114}{h4a4754}{11}{}{0}{$⇒ \mathrm{rank}(σ) = 3$, $\ker(σ) = \{0\}$}
+\path[fill=h000000, draw=he0dce8, line width=1.2bp] (600,132) -- (830,132);
+% 13: v_3 . (curl v_3) = -3.89e-3 ≠ 0
+\figlabel{13}{base}{715,156}{hb23a2c}{10.8}{\ttfamily}{0}{$v_3 · (\mathrm{curl}\, v_3) = −3.89\mathrm{e}{-}3 ≠ 0$}
+% 14: (Frobenius non-integrable twist)
+\figlabel{14}{base}{715,176}{h4a4754}{11}{}{0}{(Frobenius non-integrable twist)}
+% 15: g_hat . (curl g_hat) = -5.7e-13 ≡ 0
+\figlabel{15}{base}{715,204}{h1f7a4d}{10.8}{\ttfamily}{0}{$\hat{g} · (\mathrm{curl}\, \hat{g}) = −5.7\mathrm{e}{-}13 ≡ 0$}
+% 16: (Exact Morse–Smale 2D sheets)
+\figlabel{16}{base}{715,223}{h1f7a4d}{11}{}{0}{(Exact Morse–Smale 2D sheets)}
+\end{tikzpicture}
+\end{document}

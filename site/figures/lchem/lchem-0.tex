@@ -1,0 +1,78 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page lchem
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,235);
+\clip (0,0) rectangle (680,235);
+\fill[hffffff] (0,0) rectangle (680,235);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (8,8) rectangle (672,227);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (150,28) rectangle (274,78);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (280,28) rectangle (404,78);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (410,28) rectangle (534,78);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (540,28) rectangle (658,78);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (150,84) rectangle (274,134);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (280,84) rectangle (404,134);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (410,84) rectangle (534,134);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (540,84) rectangle (658,134);
+\path[fill=hffffff, draw=h2459a6, line width=2.4bp] [rounded corners=5bp] (150,140) rectangle (274,192);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (280,140) rectangle (404,192);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (410,140) rectangle (534,192);
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=5bp] (540,140) rectangle (658,192);
+% 0: Dirac & finite r_N
+\figlabel{0}{base west}{20,50}{h18202a}{12}{\bfseries}{0}{Dirac \& finite $r_N$}
+% 1: c α·π, μ_s, Q_s
+\figlabel{1}{base west}{20,65}{h56626e}{11}{}{0}{$c\,α·π$, $μ_s$, $Q_s$}
+% 2: Quantum nuclei
+\figlabel{2}{base west}{20,106}{h18202a}{12}{\bfseries}{0}{Quantum nuclei}
+% 3: 1/(2M_s), ∇Γ·n = 0
+\figlabel{3}{base west}{20,121}{h56626e}{11}{}{0}{$1/(2M_s)$, $∇Γ·\mathbf{n} = 0$}
+% 4: Clamped BO
+\figlabel{4}{base west}{20,162}{h2459a6}{12}{\bfseries}{0}{Clamped BO}
+% 5: M_s → ∞, c → ∞
+\figlabel{5}{base west}{20,177}{h56626e}{11}{}{0}{$M_s → ∞$, $c → ∞$}
+% 6: Start here (ℒ_BO)
+\figlabel{6}{base}{212,162}{h2459a6}{12}{\bfseries}{0}{Start here ($ℒ_{\mathrm{BO}}$)}
+% 7: Bader, IQA, H₂⁺, HeH⁺
+\figlabel{7}{base}{212,179}{h18202a}{11}{}{0}{Bader, IQA, H₂⁺, HeH⁺}
+% 8: Static E & B / AB
+\figlabel{8}{base}{342,169}{h56626e}{11.5}{}{0}{Static E \& B / AB}
+% 9: Driven ω & F(t)
+\figlabel{9}{base}{472,169}{h56626e}{11.5}{}{0}{Driven $ω$ \& $F(t)$}
+% 10: Cavity QED ω_c
+\figlabel{10}{base}{599,169}{h56626e}{11.5}{}{0}{Cavity QED $ω_c$}
+% 11: HD⁺, MuH⁺, H₃⁺
+\figlabel{11}{base}{212,113}{h56626e}{11.5}{}{0}{HD⁺, MuH⁺, H₃⁺}
+% 12: Zeeman / NMR
+\figlabel{12}{base}{342,113}{h56626e}{11.5}{}{0}{Zeeman / NMR}
+% 13: Exploding H₄³⁺
+\figlabel{13}{base}{472,113}{h56626e}{11.5}{}{0}{Exploding H₄³⁺}
+% 14: Vibro-polaritons
+\figlabel{14}{base}{599,113}{h56626e}{11.5}{}{0}{Vibro-polaritons}
+% 15: 4c H₂⁺..U₂¹⁸³⁺, Au₂
+\figlabel{15}{base}{212,57}{h56626e}{11.5}{}{0}{4c H₂⁺..U₂¹⁸³⁺, Au₂}
+% 16: Relativistic B / J
+\figlabel{16}{base}{342,57}{h56626e}{11.5}{}{0}{Relativistic B / J}
+% 17: Dirac currents
+\figlabel{17}{base}{472,57}{h56626e}{11.5}{}{0}{Dirac currents}
+% 18: Dirac–Maxwell QTAIM
+\figlabel{18}{base}{599,51}{h6a3fb0}{11}{\bfseries}{0}{Dirac–Maxwell QTAIM}
+% 19: Full ℒ_chem
+\figlabel{19}{base}{599,66}{h56626e}{10.5}{}{0}{Full $ℒ_{\mathrm{chem}}$}
+% 20: Internal φ only
+\figlabel{20}{base}{212,212}{h18202a}{12}{\bfseries}{0}{Internal $φ$ only}
+% 21: Static E, B, A
+\figlabel{21}{base}{342,212}{h18202a}{12}{\bfseries}{0}{Static E, B, A}
+% 22: Time-dependent E(t), A(t)
+\figlabel{22}{base}{472,212}{h18202a}{12}{\bfseries}{0}{Time-dependent $E(t)$, $A(t)$}
+% 23: Quantized field
+\figlabel{23}{base}{599,212}{h18202a}{12}{\bfseries}{0}{Quantized field}
+\end{tikzpicture}
+\end{document}

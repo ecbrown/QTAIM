@@ -1,0 +1,51 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h1f1e24}{HTML}{1F1E24}
+\definecolor{h1f7a4d}{HTML}{1F7A4D}
+\definecolor{h2c2a35}{HTML}{2C2A35}
+\definecolor{h5a5665}{HTML}{5A5665}
+\definecolor{hb23a2c}{HTML}{B23A2C}
+\definecolor{hdce8e1}{HTML}{DCE8E1}
+\definecolor{he5dfe0}{HTML}{E5DFE0}
+\definecolor{hfbfaf7}{HTML}{FBFAF7}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page research-horizon-elf-orbital-fock
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (880,250);
+\clip (0,0) rectangle (880,250);
+\fill[hffffff] (0,0) rectangle (880,250);
+\path[fill=hfbfaf7] [rounded corners=10bp] (0,0) rectangle (880,250);
+% 0: Heuristic ELF Indicators (Tier III) vs Exact Positive-Semidefinite osp Witt Horizons (Tier II)
+\figlabel{0}{base}{440,26}{h1f1e24}{13.8}{\bfseries}{0}{Heuristic ELF Indicators (Tier III) vs Exact Positive-Semidefinite osp Witt Horizons (Tier II)}
+\path[fill=hffffff, draw=hb23a2c, line width=1.5bp] [rounded corners=8bp] (24,42) rectangle (428,230);
+% 1: Tier III Failure: ELF(r) = 1 / [1 + (D / D_h)^2]
+\figlabel{1}{base}{226,65}{hb23a2c}{12.4}{\bfseries}{0}{Tier III Failure: $\mathrm{ELF}(r) = 1 / [1 + (D / D_h)^2]$}
+% 2: H2+, HD+, RHF H2: |D(r)|_max = 3.5e-18
+\figlabel{2}{base}{226,92}{h2c2a35}{11}{\ttfamily}{0}{H$_2^+$, HD$^+$, RHF H$_2$: $|D(r)|_{\max} = 3.5\mathrm{e}{-}18$}
+% 3: => ELF(r) == 1.000000 everywhere (0 surfaces)
+\figlabel{3}{base}{226,112}{hb23a2c}{11.2}{}{0}{$⇒ \mathrm{ELF}(r) ≡ 1.000000$ everywhere (0 surfaces)}
+\path[fill=h000000, draw=he5dfe0, line width=1.2bp] (54,130) -- (398,130);
+% 4: Li2 (R = 5.051 bohr): ELF(0) = 0.9916 NNA slab
+\figlabel{4}{base}{226,154}{h2c2a35}{11.2}{}{0}{Li$_2$ ($R = 5.051$ bohr): ELF$(0) = 0.9916$ NNA slab}
+% 5: |z| < 1.1442 bohr: N = 0.696 e^-, L = +0.0177 Ha
+\figlabel{5}{base}{226,175}{hb23a2c}{10.8}{\ttfamily}{0}{$|z| < 1.1442$ bohr: $N = 0.696\ e^−$, $\mathrm{L} = +0.0177$ Ha}
+% 6: Violates G = K & loses magnetic U(1) gauge invariance
+\figlabel{6}{base}{226,205}{h5a5665}{10.8}{}{0}{Violates $G = K$ \& loses magnetic U(1) gauge invariance}
+\path[fill=hffffff, draw=h1f7a4d, line width=1.5bp] [rounded corners=8bp] (452,42) rectangle (856,230);
+% 7: Tier II Exact Witt Subspaces: rho_O = Tr(O rho_1) >= 0
+\figlabel{7}{base}{654,65}{h1f7a4d}{12.4}{\bfseries}{0}{Tier II Exact Witt Subspaces: $ρ_O = \mathrm{Tr}(O ρ_1) ≥ 0$}
+% 8: G_O(r) - K_O(r) == (1/4) Lap[rho_O(r)]
+\figlabel{8}{base}{654,92}{h1f7a4d}{11}{\ttfamily}{0}{$G_O(r) − K_O(r) ≡ (1/4)\, ∇^2[ρ_O(r)]$}
+% 9: => grad rho_O . n = 0 enforces G_O(Omega) = K_O(Omega)
+\figlabel{9}{base}{654,112}{h2c2a35}{11.2}{}{0}{$⇒ ∇ρ_O · n = 0$ enforces $G_O(Ω) = K_O(Ω)$}
+\path[fill=h000000, draw=hdce8e1, line width=1.2bp] (482,130) -- (826,130);
+% 10: • Spin projectors O = P_alpha, P_beta (open-shell B2-)
+\figlabel{10}{base}{654,154}{h2c2a35}{11.2}{}{0}{• Spin projectors $O = P_α, P_β$ (open-shell B$_2^−$)}
+% 11: • Active-space O = P_act (CASSCF Brillouin decoupling)
+\figlabel{11}{base}{654,175}{h2c2a35}{11.2}{}{0}{• Active-space $O = P_{\mathrm{act}}$ (CASSCF Brillouin decoupling)}
+% 12: • Unpaired O = 1 - gamma/2 (FCI H2: N_u = 0.7699)
+\figlabel{12}{base}{654,196}{h2c2a35}{11.2}{}{0}{• Unpaired $O = 1 − γ/2$ (FCI H$_2$: $N_u = 0.7699$)}
+\end{tikzpicture}
+\end{document}

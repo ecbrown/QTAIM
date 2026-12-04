@@ -1003,7 +1003,7 @@
       },
       "card": "Tunnelling ascribed to subsystems: the electron crosses between Bader's atoms through their interatomic surface.",
       "question": "Can tunnelling, so common in quantum systems, be ascribed to subsystems?",
-      "edits": [],
+      "edits": [["ctx.fillText(`N_L ${p.N_L.toFixed(4)}`, X(r.R / 2) - 112, 18);", "ctx.fillText(\"N\", X(r.R / 2) - 112, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"L\", X(r.R / 2) - 105, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText(p.N_L.toFixed(4), X(r.R / 2) - 94, 18);"], ["ctx.fillText(`N_R ${(1 - p.N_L).toFixed(4)}`, X(r.R / 2) + 10, 18);", "ctx.fillText(\"N\", X(r.R / 2) + 10, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"R\", X(r.R / 2) + 17, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText((1 - p.N_L).toFixed(4), X(r.R / 2) + 28, 18);"]],
       "extra_js": [],
       "review": {
         "status": "passed",

@@ -1,0 +1,84 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h1f1e24}{HTML}{1F1E24}
+\definecolor{h1f5a96}{HTML}{1F5A96}
+\definecolor{h28734a}{HTML}{28734A}
+\definecolor{h2c2a35}{HTML}{2C2A35}
+\definecolor{h2d6da8}{HTML}{2D6DA8}
+\definecolor{h3a3842}{HTML}{3A3842}
+\definecolor{h7a2fb5}{HTML}{7A2FB5}
+\definecolor{h8a5a14}{HTML}{8A5A14}
+\definecolor{hb23a2c}{HTML}{B23A2C}
+\definecolor{hc93b2b}{HTML}{C93B2B}
+\definecolor{heef7f1}{HTML}{EEF7F1}
+\definecolor{hfbfaf7}{HTML}{FBFAF7}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 2 of the page qa-h2o-lcao-zero-ode
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (880,310);
+\clip (0,0) rectangle (880,310);
+\fill[hffffff] (0,0) rectangle (880,310);
+\path[fill=hfbfaf7] [rounded corners=10bp] (0,0) rectangle (880,310);
+% 0: H2O in QTAIM v1.5.0: what is, and what is not, trajectory-free
+\figlabel{0}{base}{440,28}{h1f1e24}{14}{\bfseries}{0}{H$_2$O in QTAIM v1.5.0: what is, and what is not, trajectory-free}
+\path[fill=hffffff, draw=h1f5a96, line width=1.5bp] [rounded corners=8bp] (20,48) rectangle (288,290);
+% 1: Pathway I: Pin(4,4) Mirror Rotors
+\figlabel{1}{base}{154,70}{h1f5a96}{12.5}{\bfseries}{0}{Pathway I: Pin$(4,4)$ Mirror Rotors}
+% 2: x |-> -n_m x n_m => <grad rho n_m>_0 = 0
+\figlabel{2}{base}{154,88}{h3a3842}{10.8}{\ttfamily}{0}{$x ↦ −n_m\, x\, n_m\ \ ⇒\ \ ⟨∇ρ\, n_m⟩_0 = 0$}
+\path[fill=h000000, draw=h1f5a96, line width=2bp, dash pattern=on 5bp off 4bp] (154,104) -- (154,212);
+\path[fill=hc93b2b] (154,134) circle[radius=14bp];
+% 3: O
+\figlabel{3}{base}{154,138}{hffffff}{11}{\bfseries}{0}{O}
+\path[fill=h2d6da8] (94,186) circle[radius=9bp];
+% 4: H2
+\figlabel{4}{base}{94,190}{hffffff}{9.5}{\bfseries}{0}{H$_2$}
+\path[fill=h2d6da8] (214,186) circle[radius=9bp];
+% 5: H1
+\figlabel{5}{base}{214,190}{hffffff}{9.5}{\bfseries}{0}{H$_1$}
+% 6: sigma_v (y = 0) swaps H1 <-> H2
+\figlabel{6}{base}{154,232}{h2c2a35}{11}{}{0}{$σ_v$ $(y = 0)$ swaps H$_1$ $↔$ H$_2$}
+% 7: Homonuclear IAS = exact flat disk
+\figlabel{7}{base}{154,250}{h2c2a35}{11}{}{0}{Homonuclear IAS = exact flat disk}
+% 8: 0 ODEs · 0 collocation iters
+\figlabel{8}{base}{154,271}{h1f5a96}{10.8}{\ttfamily \bfseries}{0}{0 ODEs · 0 collocation iters}
+\path[fill=hffffff, draw=h28734a, line width=1.5bp] [rounded corners=8bp] (306,48) rectangle (574,290);
+% 9: Pathway II: 2D IAS + Gauss–Maxwell
+\figlabel{9}{base}{440,70}{h28734a}{12.5}{\bfseries}{0}{Pathway II: 2D IAS $+$ Gauss–Maxwell}
+% 10: Q(H1) = (1/4pi) oint E_tot . n_out dS
+\figlabel{10}{base}{440,88}{h3a3842}{10.8}{\ttfamily}{0}{$Q(\mathrm{H}_1) = (1/4π) ∮ \mathbf{E}_{\mathrm{tot}} · \mathbf{n}_{\mathrm{out}}\, dS$}
+\path[fill=heef7f1, draw=h28734a, line width=1.6bp, dash pattern=on 4bp off 3bp] (448,162) circle[radius=48bp];
+\path[draw=hb23a2c, line width=2.6bp] (412,128) .. controls (424,150.6667) and (424,173.3333) .. (412,196);
+\path[fill=hc93b2b] (382,162) circle[radius=12bp];
+% 11: O
+\figlabel{11}{base}{382,166}{hffffff}{10.5}{\bfseries}{0}{O}
+\path[fill=h2d6da8] (448,162) circle[radius=8.5bp];
+% 12: H1
+\figlabel{12}{base}{448,166}{hffffff}{9.5}{\bfseries}{0}{H$_1$}
+\path[fill=h7a2fb5] (421,162) circle[radius=3.5bp];
+% 13: Chebyshev–Fourier IAS + S_Rball cap
+\figlabel{13}{base}{440,232}{h2c2a35}{11}{}{0}{Chebyshev–Fourier IAS $+$ $S_{R\mathrm{ball}}$ cap}
+% 14: Q(O) = -1.1663 e^- (depends on R_ball)
+\figlabel{14}{base}{440,250}{h2c2a35}{11}{}{0}{$Q(\mathrm{O}) = −1.1663\ e^−$ (depends on $R_{\mathrm{ball}}$)}
+% 15: 0 ODEs · 0 3D volume grid pts
+\figlabel{15}{base}{440,271}{h28734a}{10.8}{\ttfamily \bfseries}{0}{0 ODEs · 0 3D volume grid pts}
+\path[fill=hffffff, draw=h8a5a14, line width=1.5bp, dash pattern=on 6bp off 4bp] [rounded corners=8bp] (592,48) rectangle (860,290);
+% 16: General basins: not zero-ODE
+\figlabel{16}{base}{726,70}{h8a5a14}{12.5}{}{0}{General basins: not zero-ODE}
+% 17: steepest ascent on rays and grid points
+\figlabel{17}{base}{726,88}{h3a3842}{10.8}{}{0}{steepest ascent on rays and grid points}
+\path[fill=hc93b2b] (690,150) circle[radius=12bp];
+% 18: O
+\figlabel{18}{base}{690,154}{hffffff}{10.5}{\bfseries}{0}{O}
+\path[draw=h8a5a14, line width=2bp] (780,190) .. controls (756,163.3333) and (730.3333,150) .. (703,150);
+\path[fill=h8a5a14] (780,190) circle[radius=4bp];
+% 19: N, multipoles, G, K, L: ray integrator
+\figlabel{19}{base}{726,232}{h2c2a35}{11}{}{0}{$N$, multipoles, $G$, $K$, $\mathrm{L}$: ray integrator}
+% 20: V_IQA: ascent from each Becke-grid point
+\figlabel{20}{base}{726,250}{h2c2a35}{11}{}{0}{$V_{\mathrm{IQA}}$: ascent from each Becke-grid point}
+% 21: per-atom E_IQA not converged
+\figlabel{21}{base}{726,271}{h8a5a14}{10.8}{}{0}{per-atom $E_{\mathrm{IQA}}$ not converged}
+\end{tikzpicture}
+\end{document}

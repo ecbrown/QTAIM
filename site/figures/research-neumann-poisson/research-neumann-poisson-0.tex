@@ -1,0 +1,56 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page research-neumann-poisson
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,210);
+\clip (0,0) rectangle (680,210);
+\fill[hffffff] (0,0) rectangle (680,210);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=10bp] (10,14) rectangle (305,196);
+% 0: Direct 6D Pair-Domain Loop
+\figlabel{0}{base west}{26,38}{hb8342a}{13.5}{\bfseries}{0}{Direct 6D Pair-Domain Loop}
+% 1: Every cell pair (p, q) in Ω_A × Ω_B coupled
+\figlabel{1}{base west}{26,62}{h18202a}{12}{}{0}{Every cell pair $(p, q)$ in $Ω_A × Ω_B$ coupled}
+% 2: • Elliptic K(m) kernel on N_grid × N_grid pairs
+\figlabel{2}{base west}{26,80}{h56626e}{12}{}{0}{• Elliptic $K(m)$ kernel on $N_{\mathrm{grid}} × N_{\mathrm{grid}}$ pairs}
+% 3: • Duffy GL24 self + 3×12 GL12 near-IAS split
+\figlabel{3}{base west}{26,98}{h56626e}{12}{}{0}{• Duffy GL24 self + 3×12 GL12 near-IAS split}
+% 4: • Cost scales quadratically: O(M · N_panel²)
+\figlabel{4}{base west}{26,116}{h56626e}{12}{}{0}{• Cost scales quadratically: $O(M · N_{\mathrm{panel}}^2)$}
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=7bp] (26,136) rectangle (288,180);
+% 5: 71 Full-CI modes (HeH⁺): 330–1,292 s
+\figlabel{5}{base west}{38,155}{h18202a}{11}{\ttfamily}{0}{71 Full-CI modes (HeH$^+$): 330–1,292 s}
+% 6: Quadratic 6D pair-Coulomb bottleneck
+\figlabel{6}{base west}{38,172}{h56626e}{11.5}{}{0}{Quadratic 6D pair-Coulomb bottleneck}
+\path[draw=h0d7a83, line width=2bp] (314,105) -- (356,105);
+\path[fill=h0d7a83] (356,100) -- (366,105) -- (356,110) -- cycle;
+% 7: Green's
+\figlabel{7}{base west}{317,95}{h0d7a83}{10.5}{\ttfamily}{0}{Green's}
+% 8: theorem
+\figlabel{8}{base west}{317,122}{h0d7a83}{10.5}{\ttfamily}{0}{theorem}
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=10bp] (374,14) rectangle (670,196);
+% 9: 3D → 2D → 1D Neumann–Poisson (IQA)
+\figlabel{9}{base west}{390,38}{h2459a6}{13.5}{\bfseries}{0}{3D → 2D → 1D Neumann–Poisson (IQA)}
+% 10: 1. Azimuthal e^(i m φ) split → 2D (ξ, η) modes
+\figlabel{10}{base west}{390,62}{h18202a}{12}{}{0}{1. Azimuthal $e^{imφ}$ split → 2D $(ξ, η)$ modes}
+% 11: 2. P_l^m(η) projection → 1D radial channels
+\figlabel{11}{base west}{390,80}{h56626e}{12}{}{0}{2. $P_l^m(η)$ projection → 1D radial channels}
+% 12: 3. ξ = 1 + y² Vandermonde split + barycentric eval
+\figlabel{12}{base west}{390,98}{h56626e}{12}{}{0}{3. $ξ = 1 + y²$ Vandermonde split $+$ barycentric eval}
+% 13: • Cost scales linearly: O(M · L · N_grid)
+\figlabel{13}{base west}{390,116}{h56626e}{12}{}{0}{• Cost scales linearly: $O(M · L · N_{\mathrm{grid}})$}
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=7bp] (390,136) rectangle (654,180);
+% 14: 71 modes + 10k 3D pts: 3.05 s total
+\figlabel{14}{base west}{402,155}{h2459a6}{11.5}{\ttfamily}{0}{71 modes + 10k 3D pts: 3.05 s total}
+% 15: 110×–420× faster · enables ΔR = 0.05 scans
+\figlabel{15}{base west}{402,172}{h56626e}{11.5}{}{0}{110×–420× faster · enables $ΔR = 0.05$ scans}
+\end{tikzpicture}
+\end{document}

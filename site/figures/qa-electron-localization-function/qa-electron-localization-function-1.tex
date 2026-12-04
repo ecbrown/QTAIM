@@ -1,0 +1,62 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h1f1e24}{HTML}{1F1E24}
+\definecolor{h1f7a4d}{HTML}{1F7A4D}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h55515c}{HTML}{55515C}
+\definecolor{h6f2a6b}{HTML}{6F2A6B}
+\definecolor{hb0651d}{HTML}{B0651D}
+\definecolor{hfbfaf7}{HTML}{FBFAF7}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 1 of the page qa-electron-localization-function
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (880,150);
+\clip (0,0) rectangle (880,150);
+\fill[hffffff] (0,0) rectangle (880,150);
+\path[fill=hffffff] (0,0) rectangle (880,150);
+\path[fill=hfbfaf7, draw=h2459a6, line width=1.6bp] [rounded corners=7bp] (10,8) rectangle (210,60);
+% 0: G(r)
+\figlabel{0}{base}{110,30}{h1f1e24}{13}{\bfseries}{0}{$G(\mathbf{r})$}
+% 1: positive kinetic density
+\figlabel{1}{base}{110,49}{h55515c}{11.5}{}{0}{positive kinetic density}
+\path[fill=hfbfaf7, draw=h2459a6, line width=1.6bp] [rounded corners=7bp] (10,90) rectangle (210,142);
+% 2: ρ(r), ∇ρ(r)
+\figlabel{2}{base}{110,112}{h1f1e24}{13}{\bfseries}{0}{$ρ(\mathbf{r})$, $∇ρ(\mathbf{r})$}
+% 3: density and gradient
+\figlabel{3}{base}{110,131}{h55515c}{11.5}{}{0}{density and gradient}
+\path[fill=hfbfaf7, draw=h6f2a6b, line width=1.6bp] [rounded corners=7bp] (275,8) rectangle (505,60);
+% 4: D = G − |∇ρ|²/(8ρ)
+\figlabel{4}{base}{390,30}{h1f1e24}{13}{\bfseries}{0}{$D = G − |∇ρ|²/(8ρ)$}
+% 5: excess over one-orbital kinetic density
+\figlabel{5}{base}{390,49}{h55515c}{11.5}{}{0}{excess over one-orbital kinetic density}
+\path[fill=hfbfaf7, draw=h6f2a6b, line width=1.6bp] [rounded corners=7bp] (275,90) rectangle (505,142);
+% 6: D_h = c_F ρ^(5/3)
+\figlabel{6}{base}{390,112}{h1f1e24}{13}{\bfseries}{0}{$D_h = c_F\, ρ^{5/3}$}
+% 7: same excess in a uniform gas
+\figlabel{7}{base}{390,131}{h55515c}{11.5}{}{0}{same excess in a uniform gas}
+\path[fill=hfbfaf7, draw=hb0651d, line width=1.6bp] [rounded corners=7bp] (575,49) rectangle (695,101);
+% 8: χ = D/D_h
+\figlabel{8}{base}{635,71}{h1f1e24}{13}{\bfseries}{0}{$χ = D/D_h$}
+% 9: dimensionless
+\figlabel{9}{base}{635,90}{h55515c}{11.5}{}{0}{dimensionless}
+\path[fill=hfbfaf7, draw=h1f7a4d, line width=1.6bp] [rounded corners=7bp] (740,49) rectangle (870,101);
+% 10: ELF = 1/(1+χ²)
+\figlabel{10}{base}{805,71}{h1f1e24}{13}{\bfseries}{0}{$\mathrm{ELF} = 1/(1+χ²)$}
+% 11: between 0 and 1
+\figlabel{11}{base}{805,90}{h55515c}{11.5}{}{0}{between 0 and 1}
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (210,34) -- (273,34);
+\path[fill=h55515c] (273,34) -- (264.7,37.5) -- (264.7,30.5) -- cycle;
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (210,112) -- (273,45);
+\path[fill=h55515c] (273,45) -- (269.9,53.4) -- (264.8,48.6) -- cycle;
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (210,116) -- (273,116);
+\path[fill=h55515c] (273,116) -- (264.7,119.5) -- (264.7,112.5) -- cycle;
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (505,34) -- (573,66);
+\path[fill=h55515c] (573,66) -- (564,65.6) -- (567,59.3) -- cycle;
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (505,116) -- (573,84);
+\path[fill=h55515c] (573,84) -- (567,90.7) -- (564,84.4) -- cycle;
+\path[fill=h000000, draw=h55515c, line width=1.5bp] (695,75) -- (738,75);
+\path[fill=h55515c] (738,75) -- (729.7,78.5) -- (729.7,71.5) -- cycle;
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,57 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{he7ecf1}{HTML}{E7ECF1}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page bg-integrating-out
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (700,270);
+\clip (0,0) rectangle (700,270);
+\fill[hffffff] (0,0) rectangle (700,270);
+\path[fill=hffffff] [rounded corners=8bp] (0,0) rectangle (700,270);
+\path[fill=he7ecf1, draw=h18202a, line width=1.6bp] (70,230) -- (270,230) -- (270,50) -- (70,230);
+\path[draw=h2459a6, line width=1.2bp] (90,230) -- (90,212);
+\path[draw=h2459a6, line width=1.2bp] (110,230) -- (110,194);
+\path[draw=h2459a6, line width=1.2bp] (130,230) -- (130,176);
+\path[draw=h2459a6, line width=1.2bp] (150,230) -- (150,158);
+\path[draw=h2459a6, line width=1.2bp] (170,230) -- (170,140);
+\path[draw=h2459a6, line width=1.2bp] (190,230) -- (190,122);
+\path[draw=h2459a6, line width=1.2bp] (210,230) -- (210,104);
+\path[draw=h2459a6, line width=1.2bp] (230,230) -- (230,86);
+\path[draw=h2459a6, line width=1.2bp] (250,230) -- (250,68);
+\path[draw=hb8342a, line width=2.6bp] (200,230) -- (200,120);
+\path[fill=hb8342a] (200,113) -- (204,122) -- (196,122) -- cycle;
+% 0: x
+\figlabel{0}{base}{170,255.2}{h18202a}{14}{}{0}{$x$}
+% 1: y
+\figlabel{1}{base}{56,140}{h18202a}{14}{}{0}{$y$}
+% 2: y = x
+\figlabel{2}{base east}{140,131}{h18202a}{13}{}{0}{$y = x$}
+% 3: inner integral over y, then x
+\figlabel{3}{base}{170,24}{h18202a}{13}{\bfseries}{0}{inner integral over $y$, then $x$}
+\path[fill=he7ecf1, draw=h18202a, line width=1.6bp] (420,230) -- (620,230) -- (620,50) -- (420,230);
+\path[draw=h0d7a83, line width=1.2bp] (440,212) -- (620,212);
+\path[draw=h0d7a83, line width=1.2bp] (460,194) -- (620,194);
+\path[draw=h0d7a83, line width=1.2bp] (480,176) -- (620,176);
+\path[draw=h0d7a83, line width=1.2bp] (500,158) -- (620,158);
+\path[draw=h0d7a83, line width=1.2bp] (520,140) -- (620,140);
+\path[draw=h0d7a83, line width=1.2bp] (540,122) -- (620,122);
+\path[draw=h0d7a83, line width=1.2bp] (560,104) -- (620,104);
+\path[draw=h0d7a83, line width=1.2bp] (580,86) -- (620,86);
+\path[draw=h0d7a83, line width=1.2bp] (600,68) -- (620,68);
+\path[draw=hb8342a, line width=2.6bp] (510,149) -- (613,149);
+\path[fill=hb8342a] (620,149) -- (611,153) -- (611,145) -- cycle;
+% 4: x
+\figlabel{4}{base}{520,255.2}{h18202a}{14}{}{0}{$x$}
+% 5: y
+\figlabel{5}{base}{406,140}{h18202a}{14}{}{0}{$y$}
+% 6: y = x
+\figlabel{6}{base east}{490,131}{h18202a}{13}{}{0}{$y = x$}
+% 7: inner integral over x, then y
+\figlabel{7}{base}{520,24}{h18202a}{13}{\bfseries}{0}{inner integral over $x$, then $y$}
+\end{tikzpicture}
+\end{document}

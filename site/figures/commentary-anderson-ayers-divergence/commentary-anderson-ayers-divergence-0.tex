@@ -1,0 +1,50 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb3680d}{HTML}{B3680D}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page commentary-anderson-ayers-divergence
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,215);
+\clip (0,0) rectangle (680,215);
+\fill[hffffff] (0,0) rectangle (680,215);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (8,8) rectangle (222,207);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (233,8) rectangle (447,207);
+\path[fill=hf7f9fb, draw=h2459a6, line width=2bp] [rounded corners=8bp] (458,8) rectangle (672,207);
+% 0: Ad-hoc Q(r) surface
+\figlabel{0}{base}{115,30}{h56626e}{12}{\bfseries}{0}{Ad-hoc Q(r) surface}
+\path[fill=h2459a6] (58,112) circle[radius=5bp];
+\path[fill=h2459a6] (172,112) circle[radius=5bp];
+\path[draw=hb8342a, line width=2.2bp, dash pattern=on 4bp off 3bp] (132,45) .. controls (95,90) and (152,140) .. (108,178);
+% 1: breaks universality / gauge
+\figlabel{1}{base}{115,196}{h56626e}{10.8}{}{0}{breaks universality / gauge}
+% 2: Net zero flux (∮ ∇ρ·n dS = 0)
+\figlabel{2}{base}{340,30}{hb3680d}{12}{\bfseries}{0}{Net zero flux ($∮ ∇ρ·\mathbf{n}\, dS = 0$)}
+\path[fill=h2459a6] (283,112) circle[radius=5bp];
+\path[fill=h2459a6] (397,112) circle[radius=5bp];
+\path[draw=hb3680d, line width=2.2bp] (340,44) .. controls (362,82) and (318,142) .. (340,180);
+% 3: +flux
+\figlabel{3}{base west}{364,80}{hb3680d}{11}{\bfseries}{0}{+flux}
+% 4: −flux
+\figlabel{4}{base west}{303,150}{hb3680d}{11}{\bfseries}{0}{−flux}
+% 5: 𝒥[S] > 0 (non-unique)
+\figlabel{5}{base}{340,196}{h56626e}{10.8}{}{0}{$𝒥[S] > 0$ (non-unique)}
+% 6: Pointwise ∇ρ·n = 0 (𝒥[S] = 0)
+\figlabel{6}{base}{565,30}{h2459a6}{12}{\bfseries}{0}{Pointwise $∇ρ·\mathbf{n} = 0$ ($𝒥[S] = 0$)}
+\path[fill=h2459a6] (508,112) circle[radius=5bp];
+\path[fill=h2459a6] (622,112) circle[radius=5bp];
+\path[fill=h000000, draw=h18202a, line width=1.6bp] (508,112) -- (622,112);
+\path[draw=h6a3fb0, line width=2.8bp] (565,44) -- (565,180);
+\path[fill=hb3680d, draw=hffffff, line width=1.2bp] (565,112) circle[radius=4.5bp];
+% 7: unique 2D stable manifold
+\figlabel{7}{base}{565,196}{h2459a6}{10.8}{\bfseries}{0}{unique 2D stable manifold}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,52 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page research-bader-keith
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,205);
+\clip (0,0) rectangle (680,205);
+\fill[hffffff] (0,0) rectangle (680,205);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=9bp] (10,12) rectangle (306,192);
+% 0: Nonrelativistic CSGT (Keith & Bader 1993)
+\figlabel{0}{base west}{26,36}{h2459a6}{13}{\bfseries}{0}{Nonrelativistic CSGT (Keith \& Bader 1993)}
+% 1: • Pauli H has explicit (1/c) A · p + A²/(2c²) split
+\figlabel{1}{base west}{26,60}{h18202a}{12}{}{0}{• Pauli $H$ has explicit $(1/c)\, \mathbf{A} · \mathbf{p} + A²/(2c²)$ split}
+% 2: • Single origin R_G fails in finite bases
+\figlabel{2}{base west}{26,80}{h56626e}{12}{}{0}{• Single origin $\mathbf{R}_G$ fails in finite bases}
+% 3: • CSGT sets local origin d(r) = r at each point
+\figlabel{3}{base west}{26,100}{h56626e}{12}{}{0}{• CSGT sets local origin $\mathbf{d}(\mathbf{r}) = \mathbf{r}$ at each point}
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=7bp] (26,120) rectangle (290,174);
+% 4: J_CSGT(r) = J_p^[d=r](r), J_d^[d=r](r) ≡ 0
+\figlabel{4}{base west}{38,141}{h18202a}{11.5}{\ttfamily}{0}{$\mathbf{J}_{\mathrm{CSGT}}(\mathbf{r}) = \mathbf{J}_p^{[d=r]}(\mathbf{r}),\quad \mathbf{J}_d^{[d=r]}(\mathbf{r}) ≡ 0$}
+% 5: Additive over Bader basins: σ_K = Σ_A σ_K(Ω_A)
+\figlabel{5}{base west}{38,160}{h56626e}{11.5}{}{0}{Additive over Bader basins: $σ_K = Σ_A\, σ_K(Ω_A)$}
+\path[draw=h0d7a83, line width=2bp] (314,102) -- (358,102);
+\path[fill=h0d7a83] (358,97) -- (368,102) -- (358,107) -- cycle;
+% 6: c → ∞
+\figlabel{6}{base west}{319,92}{h0d7a83}{10.5}{\ttfamily}{0}{$c → ∞$}
+% 7: Λ₋ sum
+\figlabel{7}{base west}{316,119}{h0d7a83}{10.5}{\ttfamily}{0}{$Λ_−$ sum}
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=9bp] (374,12) rectangle (670,192);
+% 8: 4c Dirac–Maxwell + RMB (ℒ_chem)
+\figlabel{8}{base west}{390,36}{hb8342a}{13}{\bfseries}{0}{4c Dirac–Maxwell $+$ RMB ($ℒ_{\mathrm{chem}}$)}
+% 9: • No A² term: coupling is purely c α · (A/c)
+\figlabel{9}{base west}{390,60}{h18202a}{12}{}{0}{• No $A²$ term: coupling is purely $c\, \mathbf{α} · (\mathbf{A}/c)$}
+% 10: • "Diamagnetism" = Λ₊ ↔ Λ₋ virtual pair sum
+\figlabel{10}{base west}{390,80}{h56626e}{12}{}{0}{• ``Diamagnetism’’ $=$ $Λ_+ ↔ Λ_−$ virtual pair sum}
+% 11: • RMB builds σ · (p + A/c) into small spinor
+\figlabel{11}{base west}{390,100}{h56626e}{12}{}{0}{• RMB builds $\mathbf{σ} · (\mathbf{p} + \mathbf{A}/c)$ into small spinor}
+\path[fill=hffffff, draw=hd5dce3, line width=1bp] [rounded corners=7bp] (390,120) rectangle (654,174);
+% 12: J_el,4c(r) = −c ψ† α ψ (exact 1-body current)
+\figlabel{12}{base west}{402,141}{hb8342a}{10}{\ttfamily}{0}{$\mathbf{J}_{\mathrm{el},4c}(\mathbf{r}) = −c\, ψ^† \mathbf{α}\, ψ$ (exact 1-body current)}
+% 13: RMB + distributed origin recovers CSGT as c → ∞
+\figlabel{13}{base west}{402,160}{h56626e}{10}{}{0}{RMB $+$ distributed origin recovers CSGT as $c → ∞$}
+\end{tikzpicture}
+\end{document}

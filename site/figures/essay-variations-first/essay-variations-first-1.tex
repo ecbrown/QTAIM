@@ -1,0 +1,27 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 1 of the page essay-variations-first
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (760,270);
+\clip (0,0) rectangle (760,270);
+\fill[hffffff] (0,0) rectangle (760,270);
+\path[draw=h6a3fb0, line width=2.5bp] (44,31.7) -- (52.4,62.9) -- (60.8,90.8) -- (69.2,115.6) -- (77.6,137.4) -- (86,156.5) -- (94.4,172.9) -- (102.8,187) -- (111.2,198.9) -- (119.6,208.7) -- (128,216.5) -- (136.4,222.6) -- (144.8,227.2) -- (153.2,230.2) -- (161.6,232) -- (170,232.5) -- (178.4,232) -- (186.8,230.6) -- (195.2,228.3) -- (203.6,225.3) -- (212,221.8) -- (220.4,217.8) -- (228.8,213.4) -- (237.2,208.7) -- (245.6,203.7) -- (254,198.7) -- (262.4,193.6) -- (270.8,188.6) -- (279.2,183.6) -- (287.6,178.9) -- (296,174.3) -- (304.4,170) -- (312.8,166) -- (321.2,162.4) -- (329.6,159.2) -- (338,156.5) -- (346.4,154.2) -- (354.8,152.4) -- (363.2,151.1) -- (371.6,150.3) -- (380,150) -- (388.4,150.3) -- (396.8,151.1) -- (405.2,152.4) -- (413.6,154.2) -- (422,156.5) -- (430.4,159.2) -- (438.8,162.4) -- (447.2,166) -- (455.6,170) -- (464,174.3) -- (472.4,178.9) -- (480.8,183.6) -- (489.2,188.6) -- (497.6,193.6) -- (506,198.7) -- (514.4,203.7) -- (522.8,208.7) -- (531.2,213.4) -- (539.6,217.8) -- (548,221.8) -- (556.4,225.3) -- (564.8,228.3) -- (573.2,230.6) -- (581.6,232) -- (590,232.5) -- (598.4,232) -- (606.8,230.2) -- (615.2,227.2) -- (623.6,222.6) -- (632,216.5) -- (640.4,208.7) -- (648.8,198.9) -- (657.2,187) -- (665.6,172.9) -- (674,156.5) -- (682.4,137.4) -- (690.8,115.6) -- (699.2,90.8) -- (707.6,62.9) -- (716,31.7);
+\path[fill=hb8342a] (380,150) circle[radius=6bp];
+% 0: θ = 0: symmetric, gradient zero, not a minimum
+\figlabel{0}{base}{380,136}{hb8342a}{12.5}{}{0}{$θ = 0$: symmetric, gradient zero, not a minimum}
+\path[fill=h0d7a83] (170,232.5) circle[radius=6bp];
+% 1: broken, lower
+\figlabel{1}{base}{170,250}{h0d7a83}{12.5}{}{0}{broken, lower}
+\path[fill=h0d7a83] (590,232.5) circle[radius=6bp];
+% 2: broken, lower
+\figlabel{2}{base}{590,250}{h0d7a83}{12.5}{}{0}{broken, lower}
+% 3: model energy E(θ) = −θ²/2 + θ⁴/4 along a symmetry-breaking coordinate θ (illustration, not a molecule)
+\figlabel{3}{base}{380,266.5}{h56626e}{12}{}{0}{model energy $E(θ) = −θ^2/2 + θ^4/4$ along a symmetry-breaking coordinate $θ$ (illustration, not a molecule)}
+\end{tikzpicture}
+\end{document}

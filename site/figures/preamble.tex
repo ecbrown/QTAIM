@@ -1,0 +1,17 @@
+% Shared preamble of the site figures. Coordinates are the viewBox units of the figure each one redraws (y downwards).
+\usepackage{unicode-math}
+\usepackage{xcolor}
+\directlua{luaotfload.add_fallback("qtaimsym", {"latinmodern-math.otf:mode=node;", "DejaVuSans.ttf:mode=node;"})}
+\setmainfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic, RawFeature={fallback=qtaimsym}]
+\setmonofont{DejaVuSansMono}[Extension=.ttf, UprightFont=*, BoldFont=*-Bold, Scale=1, RawFeature={fallback=qtaimsym}]
+\setmathfont{latinmodern-math.otf}
+\tikzset{
+  figure/.style={x=1bp, y=-1bp, line cap=butt, line join=miter, miter limit=4},
+  label/.style={inner sep=0pt, outer sep=0pt},
+}
+% \figlabel{number}{anchor}{x,y}{colour}{size}{font}{rotation}{content}; the box is written to the log for the layout check
+\newcommand{\figlabel}[8]{%
+  \node[label, anchor=#2, text=#4, rotate=#7] (n) at (#3) {\fontsize{#5bp}{#5bp}\selectfont#6\strut\ignorespaces#8};
+  \path let \p1=(n.south west), \p2=(n.north east) in \pgfextra{\typeout{LABEL #1 \x1\space\y1\space\x2\space\y2}};}
+\usetikzlibrary{calc}

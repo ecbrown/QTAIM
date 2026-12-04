@@ -1,0 +1,44 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{h000000}{HTML}{000000}
+\definecolor{h0d7a83}{HTML}{0D7A83}
+\definecolor{h18202a}{HTML}{18202A}
+\definecolor{h2459a6}{HTML}{2459A6}
+\definecolor{h56626e}{HTML}{56626E}
+\definecolor{h6a3fb0}{HTML}{6A3FB0}
+\definecolor{hb3680d}{HTML}{B3680D}
+\definecolor{hb8342a}{HTML}{B8342A}
+\definecolor{hd5dce3}{HTML}{D5DCE3}
+\definecolor{hf7f9fb}{HTML}{F7F9FB}
+\definecolor{hffffff}{HTML}{FFFFFF}
+\begin{document}
+% redraws inline SVG 0 of the page commentary-cioslowski-dirac
+\begin{tikzpicture}[figure]
+\useasboundingbox (0,0) rectangle (680,220);
+\clip (0,0) rectangle (680,220);
+\fill[hffffff] (0,0) rectangle (680,220);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (8,8) rectangle (330,212);
+\path[fill=hf7f9fb, draw=hd5dce3, line width=1bp] [rounded corners=8bp] (350,8) rectangle (672,212);
+% 0: Second-order Schrödinger / 2c (ℒ_BO, X2C)
+\figlabel{0}{base}{169,32}{h2459a6}{13}{\bfseries}{0}{Second-order Schrödinger / 2c ($ℒ_{\mathrm{BO}}$, X2C)}
+\path[fill=h2459a6] (95,115) circle[radius=5.5bp];
+\path[fill=h2459a6] (245,115) circle[radius=5.5bp];
+\path[fill=h000000, draw=h18202a, line width=1.8bp] (95,115) -- (245,115);
+\path[fill=h000000, draw=h6a3fb0, line width=2.8bp] (170,46) -- (170,184);
+% 1: G − K = ¼∇²ρ ⇒ selects ∇ρ · n_A = 0
+\figlabel{1}{base}{169,199}{h18202a}{11.5}{}{0}{$G − K = ¼∇²ρ$ $⇒$ selects $∇ρ · \mathbf{n}_A = 0$}
+% 2: osmotic gradient flux vanishes only on S_AB
+\figlabel{2}{base, fill=hf7f9fb}{169,64}{h56626e}{11}{}{0}{osmotic gradient flux vanishes only on $S_{AB}$}
+% 3: First-order 4c Dirac (Cioslowski–Karwowski)
+\figlabel{3}{base}{511,32}{hb8342a}{13}{\bfseries}{0}{First-order 4c Dirac (Cioslowski–Karwowski)}
+\path[fill=h2459a6] (437,115) circle[radius=5.5bp];
+\path[fill=h2459a6] (587,115) circle[radius=5.5bp];
+\path[fill=hb3680d, fill opacity=0.18, draw opacity=0.18] (503,46) rectangle (519,184);
+\path[fill=h000000, draw=hb8342a, line width=2.2bp, dash pattern=on 5bp off 3bp] (511,46) -- (511,184);
+\path[draw=h0d7a83, line width=1.5bp] (437,115) ellipse[x radius=28bp, y radius=42bp];
+% 4: ∇·j = 0 ⇒ ∮ j·n dS = 0 on every closed surface
+\figlabel{4}{base, fill=hf7f9fb}{511,64}{h56626e}{11}{}{0}{$∇·\mathbf{j} = 0$ $⇒$ $∮ \mathbf{j}·\mathbf{n}\, dS = 0$ on every closed surface}
+% 5: ℒ_D = 0 on shell + λ_C collar 2‖P₋ Θ_Ω ψ‖
+\figlabel{5}{base}{511,199}{h18202a}{11.5}{}{0}{$ℒ_D = 0$ on shell $+$ $λ_C$ collar $2‖P_− Θ_Ω ψ‖$}
+\end{tikzpicture}
+\end{document}
