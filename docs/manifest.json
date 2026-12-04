@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-9-g22b4e1f-dirty",
+ "qtaim": "v1.6.0-10-g16879d9-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -673,6 +673,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-spacetime-cp-tests.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-lih-rocksalt",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "How does QTAIM partition crystalline lithium hydride?",
+   "source": "site/articles/research-lih-rocksalt.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-lih-rocksalt.md"
    },
    "problems": []
   },

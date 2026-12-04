@@ -979,6 +979,23 @@
       }
     },
     {
+      "slug": "research-lih-rocksalt",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "How does QTAIM partition crystalline lithium hydride?",
+      "source": "site/articles/research-lih-rocksalt.html",
+      "files": {},
+      "card": "All-electron periodic PBE and Hartree-Fock densities of rock-salt LiH: critical points on the three-torus, bond paths, zero-flux basins with closure errors, basis and k-mesh dependence, and a grid check with critic2.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-lih-rocksalt.md"
+      }
+    },
+    {
       "slug": "essay-simplest-first",
       "section": "essays",
       "group": null,
