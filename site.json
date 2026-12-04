@@ -537,6 +537,23 @@
       }
     },
     {
+      "slug": "atlas-tetrahedrane",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "An atlas of the molecular graph of tetrahedrane",
+      "source": "site/articles/atlas-tetrahedrane.html",
+      "files": {},
+      "card": "Every critical point found in the Hartree–Fock electron density of tetrahedrane, named and tabulated, with bent bond paths, interatomic surfaces, plane slices, atomic properties and a rotatable molecular graph.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/atlas-tetrahedrane.md"
+      }
+    },
+    {
       "slug": "research-bader-keith",
       "section": "research",
       "group": "research_papers",

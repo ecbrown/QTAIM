@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "bdf04fd-dirty",
+ "qtaim": "02806bf-dirty",
  "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
@@ -335,6 +335,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/bg-schrodinger-dirac.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "atlas-tetrahedrane",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "An atlas of the molecular graph of tetrahedrane",
+   "source": "site/articles/atlas-tetrahedrane.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/atlas-tetrahedrane.md"
    },
    "problems": []
   },

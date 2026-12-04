@@ -9,6 +9,7 @@
 <title>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</title>
 <meta name="description" content="Bader's quantum theory of atoms in molecules, carried term by term through the chemical Lagrangian: Bader's zero-flux atoms as quantum open systems from Schwinger's action principle, local 3D Interacting Quantum Atoms (IQA) across every bond length, and Dirac–Maxwell QTAIM in ℒ_chem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="assets/home-graphs/viewer.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Math&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
 :root {
@@ -83,6 +84,22 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
   <p class="lede"><math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> is the chemical Lagrangian: the equations that govern how chemistry works.</p>
 </header>
 
+<section class="group" aria-labelledby="graphs-h">
+  <h2 id="graphs-h">What a molecule looks like in QTAIM</h2>
+  <p class="qg-note">The electron density of a molecule has points where its gradient vanishes, lines of steepest ascent, and surfaces that no such line crosses. Together they give the molecular graph and the atoms. Turn these two to see them; add a plane slice to see the density contours. Drag sideways or use the arrow keys to turn, and point at or tap a critical point to read its values. The thin curves around the atoms are gradient paths, blue from carbon, red from oxygen, teal from hydrogen. In the slices, grey lines are contours of the density at 0.001, 0.002, 0.004, 0.008, 0.02, 0.04, 0.08, 0.14, 0.2, 0.26, 0.32, 0.4, 0.8, 2 and 8 atomic units (as far as each plane reaches them); in mirror planes, blue lines are gradient paths and red lines are traces of surfaces through saddle points. Gaussian functions place the maxima near the nuclei, not exactly on them.</p>
+  <div class="qg-pair">
+    <figure class="qg" data-qgraph="tetrahedrane" data-label="Rotatable molecular graph of tetrahedrane" data-view="14,17" data-layers="points,surfCC">
+      <img class="qg-fallback" src="assets/home-graphs/tetrahedrane.svg" alt="Molecular graph of tetrahedrane with bent carbon-carbon bond paths"/>
+      <figcaption><b>Tetrahedrane, C<sub>4</sub>H<sub>4</sub>.</b> Computed from a restricted Hartree–Fock wavefunction, def2-TZVP basis, geometry optimised at that level. Bond paths, gradient curves, interatomic surfaces (drawn to ρ = 0.001 atomic units or to a saddle point) and contours in three planes; the mirror plane x = y also carries gradient paths.</figcaption>
+    </figure>
+    <figure class="qg" data-qgraph="water" data-label="Rotatable molecular graph of water" data-view="28,16" data-layers="points,curves,surfXH">
+      <img class="qg-fallback" src="assets/home-graphs/water.svg" alt="Molecular graph of water"/>
+      <figcaption><b>Water, H<sub>2</sub>O.</b> Computed from a restricted Hartree–Fock wavefunction, def2-TZVP basis, geometry optimised at that level. The two surfaces cut space into the oxygen atom and two hydrogen atoms; the two slices are the mirror planes of the molecule.</figcaption>
+    </figure>
+  </div>
+  <div class="qg-key"><span><i class="k-path"></i>bond path</span><span><i class="k-bond"></i>bond critical point</span><span><i class="k-ring"></i>ring critical point</span><span><i class="k-cage"></i>cage critical point</span><span><i class="k-cc"></i>surface between carbons</span><span><i class="k-xh"></i>surface bounding a hydrogen</span></div>
+</section>
+
 {{START_HERE}}
 
 <section class="group" aria-labelledby="sections-h">
@@ -105,5 +122,8 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
   <div>Text and figures: CC BY 4.0. Code: MIT.</div>
 </footer>
 </main>
+<script src="assets/home-graphs/tetrahedrane.js"></script>
+<script src="assets/home-graphs/water.js"></script>
+<script src="assets/home-graphs/viewer.js"></script>
 </body>
 </html>
