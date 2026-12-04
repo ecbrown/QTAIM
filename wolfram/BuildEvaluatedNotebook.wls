@@ -86,12 +86,13 @@ cell4 = evalPairCell[
   "               <|\"atom\" -> 2, \"l\" -> 0, \"exponents\" -> {alH}, \"coeffs\" -> {1.0}|>},\n" <>
   "  \"cart\" -> 0, \"coeffsAreNorm\" -> 1, \"noOcc\" -> {1.0}, \"noC\" -> {{cBond, cBond}}|>;\n" <>
   "wfnNative = qtaimCreateGTOWfn[h2pSpec];\n" <>
-  "basNative = qtaimIntegrateBasins[wfnNative, 8, 12, 16, 1];\n" <>
+  "rayDir = {0.6, 0.0, 0.8};\n" <>
+  "rayNative = qtaimRayBasinIntegrals[wfnNative, 0, rayDir, 1.*^-4, 3.*^-3, 1];\n" <>
+  "rayC17 = qtaimCRayBasinIntegrals[h2pSpec, 0, rayDir, 1.*^-4, 3.*^-3, 1];\n" <>
   "basC17OMP = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 1, 4];\n" <>
   "basC17OST = qtaimCIntegrateBasins[h2pSpec, 8, 12, 16, 1, 2, 4];\n" <>
-  "<|\"NativeWL_TotalEIQA\" -> basNative[\"totalEIQA\"],\n" <>
-  "  \"C17_OSThreads_TotalEIQA\" -> basC17OST[\"totalEIQA\"],\n" <>
-  "  \"CrossStack_AbsDiff_Ha\" -> Abs[basNative[\"totalEIQA\"] - basC17OST[\"totalEIQA\"]],\n" <>
+  "<|\"C17_OSThreads_TotalEIQA\" -> basC17OST[\"totalEIQA\"],\n" <>
+  "  \"CrossStack_Ray_MaxAbsDiff\" -> Max[Abs[rayNative[[1 ;; 8]] - rayC17[[1 ;; 8]]]],\n" <>
   "  \"OpenMP_Equals_OSThreads_BitForBit\" -> (basC17OMP === basC17OST)|>",
   4
 ];
@@ -135,11 +136,10 @@ cell7 = evalPairCell[
 cell8 = evalPairCell[
   "iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnNative, 0, 1, 4.8, 8, 2];\n" <>
   "iasH2pC  = qtaimCIASGaussMaxwellZeroODE[h2pSpec, 0, 1, 4.8, 8, 2, 2, 4];\n" <>
-  "dagH2pWL = qtaimIntegrateBasinsZeroODE[wfnNative, 10, 16, 20, 1];\n" <>
   "dagH2pC  = qtaimCIntegrateBasinsZeroODE[h2pSpec, 10, 16, 20, 1, 2, 4];\n" <>
   "<|\"MirrorExact_ZeroIters\" -> {iasH2pC[\"mirrorExact\"], iasH2pC[\"nIters\"]},\n" <>
   "  \"IAS_GaussMaxwell_QNet_CrossStackDiff\" -> Abs[iasH2pWL[\"QNet\"] - iasH2pC[\"QNet\"]],\n" <>
-  "  \"DAG_ZeroODE_TotalEIQA_CrossStackDiff\" -> Abs[dagH2pWL[\"totalEIQA\"] - dagH2pC[\"totalEIQA\"]],\n" <>
+  "  \"CompatibilityEntry_TotalEIQA\" -> dagH2pC[\"totalEIQA\"],\n" <>
   "  \"DAG_ZeroODE_PopClosureResidual\" -> dagH2pC[\"populationClosureResidual\"]|>",
   8
 ];

@@ -102,14 +102,28 @@ assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP cer
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
 
-basWL  = qtaimIntegrateBasins[wfnH2p, 10, 16, 20, 1];
+(* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
+rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};
+rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]] -
+    qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
+assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
+
+(* Angular cubature: WL native against C17 where rays are cheap (one atom), with refinement *)
+specP = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>;
+adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 1600, 0];
+adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 1600, 0, 2, 4];
+assertTrue[adWL["report"]["nRays"] == adC["report"]["nRays"] && Abs[adWL["N"] - adC["N"]] < 1.*^-12 &&
+  Abs[adWL["G"] - adC["G"]] < 1.*^-12 && Max[Abs[adWL["dipole"] - adC["dipole"]]] < 1.*^-12,
+  "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[{adWL["N"] - adC["N"], adC["report"]["nRays"]}]]];
+
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];
 
 assertTrue[basOMP === basOST, "Bit-for-bit identity OpenMP == Native OSThreads via WL15 FFI"];
-assertTrue[Abs[basWL["totalEIQA"] - basOST["totalEIQA"]] < 1.*^-12,
-  "Basin 3D IQA energy WL native vs WL calling C17 diff = " <> ToString[CForm[Abs[basWL["totalEIQA"] - basOST["totalEIQA"]]]]
-];
+assertTrue[Abs[basOST["totalEIQA"] - (-0.4919650417507121)] < 3.*^-4 && Abs[basOST["populationClosureResidual"]] < 1.*^-4,
+  "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[{basOST["totalEIQA"], basOST["populationClosureResidual"]}]]];
 
 h4 = {{2.5, 0.1, 0.0, 0.0}, {0.1, -1.4, 0.0, 0.0}, {0.0, 0.0, -3.2, 0.0}, {0.0, 0.0, 0.0, -0.9}};
 s4WL = qtaimSpacetimeSylvester4D[h4];
@@ -205,15 +219,8 @@ assertTrue[
   "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity diff=" <> ToString[CForm[Abs[iasPolWL["QNet"] - iasPolC["QNet"]]]]
 ];
 
-dagWL  = qtaimIntegrateBasinsZeroODE[wfnH2p, 8, 12, 16, 1];
-dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 1, 4];
-dagOST = qtaimCIntegrateBasinsZeroODE[specH2p, 8, 12, 16, 1, 2, 4];
-assertTrue[dagOMP === dagOST, "Compatibility basin entry OpenMP == OSThreads bit-for-bit via WL15 FFI"];
-assertTrue[
-  Abs[dagWL["totalEIQA"] - dagOST["totalEIQA"]] < 1.*^-11 &&
-  Abs[dagWL["atoms"][[1, "N"]] - dagOST["atoms"][[1, "N"]]] < 1.*^-12,
-  "WL15 <-> C17 compatibility basin entry parity"
-];
+dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 10, 16, 20, 1, 1, 4];
+assertTrue[dagOMP === basOMP, "Compatibility basin entry returns the basin integrator's results via WL15 FFI"];
 
 (* 7. Cross-Stack WL15 <-> C17 H2+/HD+ summit parity: results and diagnostics, Indeterminate matched exactly *)
 lcBase = <|"JRot" -> 1, "RBohr" -> 2.0, "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20,

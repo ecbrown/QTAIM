@@ -472,8 +472,8 @@ QTAIM_API int32_t qtaim_integrate_basins_flat(
     double *atoms_flat_out,
     double *summary_out4);
 
-/* Radial quadrature report of one basin. The estimates cover the radial rule only: neither the angular grid, nor the
- * position of the interatomic surface, nor basin segments beyond a ray's first exit are included. */
+/* Radial quadrature report of one basin. The estimates cover the radial rule only; the angular estimate is in
+ * qtaim_basin_report. */
 typedef struct qtaim_basin_error {
     double  radial_error_N;       /* electrons: sum of |Kronrod - Gauss| over accepted panels */
     double  radial_error_L;       /* hartree, for int (K - G) */
@@ -481,8 +481,68 @@ typedef struct qtaim_basin_error {
     int32_t n_unconverged_panels; /* panels accepted at the bisection limit */
 } qtaim_basin_error;
 
-/* All atoms without symmetry reuse, adaptive radial rule to tol_N electrons and tol_L hartree per atom
- * (qtaim_integrate_basins and _sym use the same rule with 1e-6 and 1e-5; their n_rad is validated but unused). */
+/* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
+ * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-5 bohr per
+ * step) nor segments shorter than the radial probe spacing (0.3 bohr to 8 bohr, then 30 percent of r). */
+typedef struct qtaim_basin_report {
+    double  radial_error_N;
+    double  radial_error_L;
+    double  radial_error_E;       /* hartree, for G + V_IQA; 0 without compute_iqa */
+    double  angular_error_N;      /* electrons */
+    double  angular_error_E;      /* hartree */
+    int64_t n_rays;
+    int64_t n_points;
+    int32_t n_unconverged_panels; /* includes rays with more than 16 segments */
+    int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays */
+} qtaim_basin_report;
+
+/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity, with a 3 x 3 Gauss
+ * rule on (cos theta, phi) cells refined until the angular estimates meet tol_N electrons and, with compute_iqa,
+ * tol_E hartree, or max_rays is reached (0: first mesh only). n_theta and n_phi size the first mesh (one cell per
+ * 12 points, at least 4 x 8 cells, 8 x 16 with compute_iqa). Atomic IQA energies cover all of space exactly once: the ascent follows grad ln(rho), which remains
+ * defined where rho underflows. qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3 and
+ * max_rays = 400000 per atom. */
+QTAIM_API int32_t qtaim_integrate_atom_adaptive(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t atom,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    double tol_E,
+    int64_t max_rays,
+    int32_t compute_iqa,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out /* may be NULL */);
+
+/* One direction (unit vector dir3) from the nucleus of an atom, integrated over all of its in-basin segments, per
+ * steradian: out11 = {N, dx, dy, dz, volume, G, K, V_IQA, radial error of N, of K - G, of G + V_IQA}. */
+QTAIM_API int32_t qtaim_ray_basin_integrals(
+    const qtaim_wfn *wfn,
+    int32_t atom,
+    const double *dir3,
+    double tol_N,
+    double tol_E,
+    int32_t compute_iqa,
+    double *out11);
+
+/* atom_out14 as one row of qtaim_integrate_basins_flat; report_out9: the members of qtaim_basin_report in order */
+QTAIM_API int32_t qtaim_integrate_atom_adaptive_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t atom,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    double tol_E,
+    int64_t max_rays,
+    int32_t compute_iqa,
+    double *atom_out14,
+    double *report_out9);
+
+/* All atoms without symmetry reuse, adaptive in angle and radius to tol_N electrons and tol_L hartree per atom
+ * (the angular rule of qtaim_integrate_atom_adaptive, with tol_N and tol_E = 3e-3; n_rad of the other entry
+ * points is validated but unused). */
 QTAIM_API int32_t qtaim_integrate_basins_tol(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -536,15 +596,8 @@ QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode_flat(
     int32_t m_fourier,
     double *out_flat15);
 
-/* Compatibility basin entry point.  Despite its historical name it is NOT trajectory-free.  N,
- * multipoles, volume, G, K and L are those of qtaim_integrate_basins; with compute_iqa, V_IQA is
- * integrated on a multi-center Becke grid (n_theta, n_phi, n_rad per atom) whose points are each
- * assigned by adaptive steepest ascent.  The earlier "3D monotone Lyapunov DAG" classifier was
- * removed because its per-atom populations did not converge with grid refinement.  The sum of
- * E_IQA over atoms converges to the total energy; per-atom V_IQA / E_IQA do not converge, because
- * the field integrand decays only algebraically into the vacuum, where basin assignment falls
- * back to the nearest attractor.  The ray rule omits basin segments beyond a ray's first exit
- * (LiH RHF/6-31G*: N(H) about 2e-3 e low, scatter about 4e-3 e between n_theta = 48 and 96). */
+/* Compatibility basin entry point. Despite its historical name it is NOT trajectory-free: it returns the results
+ * of qtaim_integrate_basins. (Its earlier Becke-grid V_IQA is gone: the ray integrator now covers all of space.) */
 QTAIM_API int32_t qtaim_integrate_basins_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

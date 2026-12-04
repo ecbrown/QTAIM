@@ -96,9 +96,23 @@ assertTrue[Abs[dEv["L"] - (-0.25 * dEv["lap"])] < 10^-14, "Bader L = -lap/4 iden
 cpBond = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 1.*^-4];
 assertTrue[cpBond["certified"] == 1 && cpBond["signature"] == -1, "H2+ BCP Krawczyk certification"];
 
-bas = qtaimIntegrateBasins[wfnH2p, 16, 24, 32, 1];
-assertTrue[Abs[bas["populationClosureResidual"]] < 10^-4, "WL native H2+ population closure"];
-assertTrue[bas["maxAbsL"] < 5.*^-4, "WL native H2+ zero-flux |L|"];
+(* Basin rays. A full native H2+ basin costs hours, so the native stack checks the ray rule against NIntegrate and
+   the angular cubature on a one-atom density; Stack 3 holds both to C17. Along the axis away from the other proton
+   the ray stays in its basin to infinity; towards it the ray leaves at the midplane, z = 1. *)
+rayRef[sgn_, top_] := NIntegrate[qtaimEvalDensityPoint[wfnH2p, {0.0, 0.0, sgn rv}, 0, 0]["rho"] rv^2, {rv, 0, 1, top},
+  PrecisionGoal -> 11, AccuracyGoal -> 13, MaxRecursion -> 20];
+rayAway = qtaimRayBasinIntegrals[wfnH2p, 0, {0.0, 0.0, -1.0}, 1.*^-8, 1.*^-6, 0];
+rayToward = qtaimRayBasinIntegrals[wfnH2p, 0, {0.0, 0.0, 1.0}, 1.*^-8, 1.*^-6, 0];
+assertTrue[Abs[rayAway[[1]] - rayRef[-1, 12]] < 1.*^-8, "WL native H2+ ray to infinity against NIntegrate"];
+assertTrue[Abs[rayToward[[1]] - NIntegrate[qtaimEvalDensityPoint[wfnH2p, {0.0, 0.0, rv}, 0, 0]["rho"] rv^2, {rv, 0, 1},
+    PrecisionGoal -> 11, AccuracyGoal -> 13]] < 2.*^-5, "WL native H2+ ray leaves at the midplane"];
+
+wfnP = qtaimCreateGTOWfn[<|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>];
+basP = qtaimIntegrateAtomAdaptive[wfnP, 0, 24, 48, 1.*^-6, 1.*^-3, 400000, 0];
+assertTrue[basP["report"]["converged"] == 1 && Abs[basP["N"] - 2.0] < 1.*^-6,
+  "WL native adaptive angular cubature on one atom, N = " <> ToString[InputForm[basP["N"]]]];
 
 (* Published fixed-nucleus H2+ Bethe-log values: Korobov, Hilico & Karr, Table I. *)
 betheLogReferences = {
@@ -152,16 +166,6 @@ assertTrue[
   iasH2p["mirrorExact"] == 1 && iasH2p["nIters"] == 0 &&
   iasH2p["rmsZeroFluxCos"] < 10^-14 && Abs[iasH2p["QNet"] - 0.5] < 2.*^-4,
   "WL native H2+ Zero-ODE mirror-exact Gauss-Maxwell flux"
-];
-
-dagH2p = qtaimIntegrateBasinsZeroODE[wfnH2p, 12, 20, 28, 1];
-assertTrue[
-  Abs[dagH2p["populationClosureResidual"]] < 1.*^-3 &&
-  Abs[dagH2p["atoms"][[1, "N"]] - 0.5] < 5.*^-4 &&
-  (* analytic total energy of this one-electron two-Gaussian H2+ (al = 0.65, R = 2); the ray
-     integrator's own EIQA sum at nTheta = 16 is 1.6*^-3 from it *)
-  Abs[dagH2p["totalEIQA"] - (-0.4919650417507121)] < 1.*^-3,
-  "WL native H2+ compatibility basin entry (Becke-grid V_IQA) parity"
 ];
 
 lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 0, "RBohr" -> 2.0|>];

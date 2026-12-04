@@ -24,6 +24,8 @@ qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, n
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
+qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
+qtaimCIntegrateAtomAdaptive::usage = "qtaimCIntegrateAtomAdaptive[spec, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA, backend, nThreads] calls qtaim_integrate_atom_adaptive_flat.";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim; despite the name it uses steepest-ascent ray bisection and a steepest-ascent Becke-grid V_IQA and is not trajectory-free.";
@@ -74,6 +76,11 @@ $ffiSigs = <|
       "OpaqueRawPointer", "OpaqueRawPointer",
       "Integer64", ptrDoubleType, "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "rayBasinIntegrals" -> {"qtaim_ray_basin_integrals", {
+      "OpaqueRawPointer", "CInt", ptrDoubleType, "CDouble", "CDouble", "CInt", ptrDoubleType} -> "CInt"},
+  "integrateAtomAdaptiveFlat" -> {"qtaim_integrate_atom_adaptive_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CDouble", "CDouble", "Integer64", "CInt",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
   "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer",
       "CInt", "CInt", "CInt", "CInt",
@@ -322,6 +329,41 @@ qtaimCEvalMaxwellFieldsBatch[
         |>,
         {i, 1, nPts}
       ]
+    ]
+  ]
+];
+
+qtaimCRayBasinIntegrals[spec_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{pDir, pOut, rc},
+      pDir = allocDouble[N[dir]];
+      pOut = allocZeroDouble[11];
+      rc = ffi["rayBasinIntegrals"][wfnPtr, atom, pDir, N[tolN], N[tolE], computeIQA, pOut];
+      If[rc != 0, Return[Failure["CRayError", <|"Code" -> rc|>], Module]];
+      RawMemoryImport[pOut, {"List", 11}]
+    ]
+  ]
+];
+
+qtaimCIntegrateAtomAdaptive[spec_Association, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
+  tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1, backend_Integer: 2,
+  nThreads_Integer: 4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pAt, pRep, rc, b, r},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pAt = allocZeroDouble[14];
+      pRep = allocZeroDouble[9];
+      rc = ffi["integrateAtomAdaptiveFlat"][ctx, wfnPtr, atom, nTheta, nPhi, N[tolN], N[tolE], maxRays, computeIQA, pAt, pRep];
+      b = RawMemoryImport[pAt, {"List", 14}];
+      r = RawMemoryImport[pRep, {"List", 9}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      <|"atomIndex" -> atom, "N" -> b[[1]], "q" -> b[[2]], "dipole" -> b[[3 ;; 5]], "volume" -> b[[6]], "G" -> b[[7]],
+        "K" -> b[[8]], "L" -> b[[9]], "EVirial" -> b[[10]], "VIQA" -> b[[11]], "EIQA" -> b[[12]],
+        "report" -> <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radialErrorE" -> r[[3]],
+          "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "converged" -> Round[r[[9]]]|>|>
     ]
   ]
 ];
