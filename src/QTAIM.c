@@ -2185,6 +2185,24 @@ int32_t qtaim_integrate_atom_adaptive(
                                     atom_out, report_out);
 }
 
+#define QTAIM_NUCLEAR_MAXIMUM_RADIUS 0.3 /* bohr */
+
+/* the nucleus that a density maximum at x belongs to: the nearest one within the radius, else -1 */
+static int32_t qtaim_nucleus_of_maximum(const qtaim_wfn *wfn, const double x[3])
+{
+    int32_t best = -1;
+    double d2_best = QTAIM_NUCLEAR_MAXIMUM_RADIUS * QTAIM_NUCLEAR_MAXIMUM_RADIUS;
+    for (int32_t k = 0; k < wfn->n_atoms; ++k) {
+        double dx = x[0] - wfn->atom_xyz[3 * k], dy = x[1] - wfn->atom_xyz[3 * k + 1];
+        double dz = x[2] - wfn->atom_xyz[3 * k + 2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < d2_best) {
+            d2_best = d2;
+            best = k;
+        }
+    }
+    return best;
+}
+
 int32_t qtaim_integrate_attractor_basin(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -2228,13 +2246,10 @@ int32_t qtaim_integrate_attractor_basin(
         double r = 0.12 * nn;
         cap[a] = r > 0.04 ? 0.04 : (r < 0.008 ? 0.008 : r);
         weight[a] = 1.0;
-        for (int32_t k = 0; k < wfn->n_atoms; ++k) {
-            double dx = x[0] - wfn->atom_xyz[3 * k], dy = x[1] - wfn->atom_xyz[3 * k + 1];
-            double dz = x[2] - wfn->atom_xyz[3 * k + 2];
-            if (dx * dx + dy * dy + dz * dz < 0.09) {
-                weight[a] = wfn->atomic_Z[k];
-                if (a == target) nucleus = k;
-            }
+        int32_t k = qtaim_nucleus_of_maximum(wfn, x);
+        if (k >= 0) {
+            weight[a] = wfn->atomic_Z[k];
+            if (a == target) nucleus = k;
         }
     }
     fd.n_attr = n_attractors;
@@ -2253,6 +2268,190 @@ int32_t qtaim_integrate_attractor_basin(
     free(buf);
     qtaim_wfn_field_free(u);
     return status;
+}
+
+/* Puts the maxima among the n_cp points in the order of the basins: those of the nuclei in atom order, then the others
+ * in the order of the search. Fills the counts of the report; xyz receives 3 coordinates per maximum. Returns the
+ * status flags of the nuclear assignment. */
+static int32_t qtaim_order_attractors(const qtaim_wfn *wfn, const qtaim_cp *cps, int32_t n_cp, double *xyz,
+                                      qtaim_density_basins_report *rep)
+{
+    int32_t n = 0, flags = 0;
+    for (int32_t k = 0; k < wfn->n_atoms; ++k) {
+        int32_t here = 0;
+        for (int32_t j = 0; j < n_cp; ++j) {
+            if (cps[j].type != QTAIM_CP_ATTRACTOR || qtaim_nucleus_of_maximum(wfn, cps[j].xyz) != k) continue;
+            memcpy(&xyz[3 * n], cps[j].xyz, 3 * sizeof(double));
+            ++n;
+            ++here;
+        }
+        if (here == 0 && wfn->atomic_Z[k] > 0.0) {
+            ++rep->n_nuclei_without_attractor;
+            flags |= QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR;
+        }
+        if (here > 1) {
+            ++rep->n_nuclei_with_several;
+            flags |= QTAIM_DBAS_NUCLEUS_WITH_SEVERAL;
+        }
+    }
+    rep->n_nuclear = n;
+    for (int32_t j = 0; j < n_cp; ++j) {
+        if (cps[j].type != QTAIM_CP_ATTRACTOR || qtaim_nucleus_of_maximum(wfn, cps[j].xyz) >= 0) continue;
+        memcpy(&xyz[3 * n], cps[j].xyz, 3 * sizeof(double));
+        ++n;
+    }
+    rep->n_attractors = n;
+    rep->n_non_nuclear = n - rep->n_nuclear;
+    return flags;
+}
+
+int32_t qtaim_integrate_density_basins(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    qtaim_basin_report *reports_out,
+    qtaim_density_basins_report *report)
+{
+    if (!wfn || wfn->n_atoms < 1 || !basins_out || !report || max_basins < 1 || n_theta < 2 || n_phi < 4 ||
+        !(tol_N > 0.0) || max_rays < 0) {
+        return QTAIM_ERR_ARG;
+    }
+    memset(report, 0, sizeof(*report));
+    report->n_electrons = wfn->nelec;
+    int32_t max_cps = 4096 + 64 * wfn->n_atoms;
+    qtaim_cp *cps = (qtaim_cp *)calloc((size_t)max_cps, sizeof(qtaim_cp));
+    double *xyz = (double *)malloc(3u * (size_t)max_cps * sizeof(double));
+    if (!cps || !xyz) {
+        free(cps);
+        free(xyz);
+        return QTAIM_ERR_NOMEM;
+    }
+    int32_t search_rc = qtaim_search_critical_points(ctx, wfn, options, max_cps, cps, &report->search);
+    int32_t rc = QTAIM_OK;
+    if (search_rc != QTAIM_OK && search_rc != QTAIM_ERR_CONVERGE) {
+        rc = search_rc; /* includes QTAIM_ERR_RANGE: a truncated list is not integrated */
+    } else {
+        report->status_flags = qtaim_order_attractors(wfn, cps, report->search.n_written, xyz, report);
+        if (report->search.euler != 1) report->status_flags |= QTAIM_DBAS_PH_MISMATCH;
+        if (report->status_flags & (QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR | QTAIM_DBAS_NUCLEUS_WITH_SEVERAL)) {
+            rc = QTAIM_ERR_CONVERGE;
+        } else if (report->n_attractors < 1) {
+            rc = QTAIM_ERR_CONVERGE;
+        } else if (report->n_attractors > max_basins) {
+            report->status_flags |= QTAIM_DBAS_NO_ROOM;
+            rc = QTAIM_ERR_RANGE;
+        }
+    }
+    free(cps);
+    double sum_N = 0.0, sum_L = 0.0, max_L = 0.0;
+    for (int32_t a = 0; rc == QTAIM_OK && a < report->n_attractors; ++a) {
+        qtaim_basin_report r;
+        rc = qtaim_integrate_attractor_basin(ctx, wfn, report->n_attractors, xyz, a, n_theta, n_phi, tol_N, max_rays,
+                                             &basins_out[a], &r);
+        if (rc != QTAIM_OK) break;
+        if (reports_out) reports_out[a] = r;
+        if (!r.converged || r.n_unconverged_panels > 0) ++report->n_unconverged_basins;
+        sum_N += basins_out[a].N;
+        sum_L += basins_out[a].L;
+        if (fabs(basins_out[a].L) > max_L) max_L = fabs(basins_out[a].L);
+        ++report->n_basins;
+    }
+    free(xyz);
+    if (rc != QTAIM_OK) {
+        report->n_basins = 0;
+        report->n_unconverged_basins = 0;
+        return rc;
+    }
+    report->sum_N = sum_N;
+    report->closure_residual = sum_N - wfn->nelec;
+    report->sum_L = sum_L;
+    report->max_abs_L = max_L;
+    if (report->n_unconverged_basins > 0) report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
+    return (report->status_flags & QTAIM_DBAS_PH_MISMATCH) ? QTAIM_ERR_CONVERGE : QTAIM_OK;
+}
+
+static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
+{
+    out9[0] = r->radial_error_N;
+    out9[1] = r->radial_error_L;
+    out9[2] = r->radial_error_E;
+    out9[3] = r->angular_error_N;
+    out9[4] = r->angular_error_E;
+    out9[5] = (double)r->n_rays;
+    out9[6] = (double)r->n_points;
+    out9[7] = (double)r->n_unconverged_panels;
+    out9[8] = (double)r->converged;
+}
+
+int32_t qtaim_integrate_attractor_basin_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9)
+{
+    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
+    qtaim_atom_result ar;
+    qtaim_basin_report r;
+    int32_t rc = qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi, tol_N,
+                                                 max_rays, &ar, &r);
+    if (rc != QTAIM_OK) return rc;
+    qtaim_atom_flat(&ar, atom_out14);
+    qtaim_report_flat(&r, report_out9);
+    return QTAIM_OK;
+}
+
+int32_t qtaim_integrate_density_basins_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    double *basins_out14,
+    double *centers_out3,
+    double *reports_out9,
+    double *summary_out14)
+{
+    if (max_basins < 1 || !basins_out14 || !centers_out3 || !reports_out9 || !summary_out14) return QTAIM_ERR_ARG;
+    qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)max_basins, sizeof(qtaim_atom_result));
+    qtaim_basin_report *r = (qtaim_basin_report *)calloc((size_t)max_basins, sizeof(qtaim_basin_report));
+    if (!ar || !r) {
+        free(ar);
+        free(r);
+        return QTAIM_ERR_NOMEM;
+    }
+    qtaim_density_basins_report s;
+    memset(&s, 0, sizeof(s));
+    int32_t rc = qtaim_integrate_density_basins(ctx, wfn, NULL, n_theta, n_phi, tol_N, max_rays, max_basins, ar, r, &s);
+    if (rc != QTAIM_ERR_ARG) {
+        for (int32_t a = 0; a < s.n_basins; ++a) {
+            qtaim_atom_flat(&ar[a], &basins_out14[14 * a]);
+            memcpy(&centers_out3[3 * a], ar[a].center, 3 * sizeof(double));
+            qtaim_report_flat(&r[a], &reports_out9[9 * a]);
+        }
+        double v[14] = {(double)s.status_flags, (double)s.n_attractors, (double)s.n_nuclear, (double)s.n_non_nuclear,
+                        (double)s.n_basins, (double)s.n_nuclei_without_attractor, (double)s.n_nuclei_with_several,
+                        (double)s.n_unconverged_basins, s.sum_N, s.n_electrons, s.closure_residual, s.sum_L,
+                        s.max_abs_L, (double)s.search.status_flags};
+        memcpy(summary_out14, v, sizeof(v));
+    }
+    free(ar);
+    free(r);
+    return rc;
 }
 
 int32_t qtaim_ray_basin_integrals(
@@ -2310,15 +2509,7 @@ int32_t qtaim_integrate_atom_adaptive_flat(
                                                &ar, &r);
     if (rc != QTAIM_OK) return rc;
     qtaim_atom_flat(&ar, atom_out14);
-    report_out9[0] = r.radial_error_N;
-    report_out9[1] = r.radial_error_L;
-    report_out9[2] = r.radial_error_E;
-    report_out9[3] = r.angular_error_N;
-    report_out9[4] = r.angular_error_E;
-    report_out9[5] = (double)r.n_rays;
-    report_out9[6] = (double)r.n_points;
-    report_out9[7] = (double)r.n_unconverged_panels;
-    report_out9[8] = (double)r.converged;
+    qtaim_report_flat(&r, report_out9);
     return QTAIM_OK;
 }
 

@@ -117,9 +117,14 @@ wfnP = qtaimCreateGTOWfn[<|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>];
 basP = qtaimIntegrateAtomAdaptive[wfnP, 0, 24, 48, 2.*^-2, 1.*^-3, 0, 0];
-assertTrue[basP["report"]["converged"] == 1 && basP["report"]["nRays"] == 2560 &&
-  Abs[basP["N"] - 2.0] <= basP["report"]["angularErrorN"] < 2.*^-2,
+WriteString["stdout", "one-atom basin: " <> ToString[InputForm[{basP["N"], basP["report"]}]] <> "\n"];
+(* 2 phi sectors of 15 meridians, each a scan of 9 rays and 3 panels of 15 *)
+assertTrue[basP["report"]["converged"] == 1 && basP["report"]["nRays"] == 1620 &&
+  Abs[basP["N"] - 2.0] < 1.*^-3 && basP["report"]["angularErrorN"] < 2.*^-2,
   "WL native adaptive angular cubature on one atom, N = " <> ToString[InputForm[basP["N"]]]];
+basPa = qtaimIntegrateAttractorBasin[wfnP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
+assertTrue[basPa["N"] === basP["N"] && basPa["nuclearCharge"] == 1.0,
+  "WL native basin of a one-maximum list is the whole space"];
 
 (* Published fixed-nucleus H2+ Bethe-log values: Korobov, Hilico & Karr, Table I. *)
 betheLogReferences = {

@@ -843,6 +843,94 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out /* may be NULL */);
 
+/* Flat form of qtaim_integrate_attractor_basin; atom_out14 and report_out9 as qtaim_integrate_atom_adaptive_flat */
+QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9);
+
+/* -------------------------------------------------------------------------
+ * Basins of all density maxima that the critical-point search lists, nuclear or not
+ *
+ * qtaim_integrate_basins and the other entry points above partition space among one attractor per nucleus: where the
+ * density has a non-nuclear maximum, its electrons are shared among the nuclei there. This call searches for the
+ * critical points first and integrates one basin per (3,-3) point. The search is sampled and carries no completeness
+ * guarantee: a maximum that it misses gets no basin, and its electrons go to others. closure_residual is reported as
+ * computed and does not show that. No IQA energies.
+ * ------------------------------------------------------------------------- */
+enum qtaim_density_basins_flag {
+    QTAIM_DBAS_PH_MISMATCH               = 1,  /* the search's n - b + r - c != 1: points are missing */
+    QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR = 2,  /* a nucleus of positive charge has no listed maximum within 0.3 bohr */
+    QTAIM_DBAS_NUCLEUS_WITH_SEVERAL      = 4,  /* a nucleus has more than one listed maximum within 0.3 bohr */
+    QTAIM_DBAS_NO_ROOM                   = 8,  /* more maxima than max_basins */
+    QTAIM_DBAS_UNCONVERGED_BASIN         = 16  /* some basin misses its angular tolerance or has unconverged panels */
+};
+
+typedef struct qtaim_density_basins_report {
+    int32_t status_flags;               /* OR of enum qtaim_density_basins_flag */
+    int32_t n_attractors;               /* maxima listed by the search */
+    int32_t n_nuclear;                  /* of those, within 0.3 bohr of a nucleus */
+    int32_t n_non_nuclear;
+    int32_t n_basins;                   /* basins written to basins_out: n_attractors, or 0 on refusal */
+    int32_t n_nuclei_without_attractor;
+    int32_t n_nuclei_with_several;
+    int32_t n_unconverged_basins;
+    double  sum_N;                      /* over the basins written */
+    double  n_electrons;                /* qtaim_wfn_nelec */
+    double  closure_residual;           /* sum_N - n_electrons, as computed (0 when n_basins is 0) */
+    double  sum_L;
+    double  max_abs_L;
+    qtaim_cp_search_report search;      /* of the critical-point search */
+} qtaim_density_basins_report;
+
+/* The basins are ordered with the nuclear ones first, in atom order, then the non-nuclear ones in the order the search
+ * found them; basins_out[i].atom_index is i, center is the nucleus or the maximum, and nuclear_charge is 0 for a
+ * non-nuclear basin. Nuclear and non-nuclear are told apart by the 0.3 bohr rule of qtaim_integrate_attractor_basin.
+ * options may be NULL; n_theta, n_phi, tol_N and max_rays apply to every basin.
+ *
+ * Returns QTAIM_OK; QTAIM_ERR_CONVERGE with the basins written when only the Poincare-Hopf sum is not 1;
+ * QTAIM_ERR_CONVERGE with n_basins = 0 when a nucleus cannot be assigned exactly one maximum or no maximum is listed;
+ * QTAIM_ERR_RANGE with n_basins = 0 when max_basins is too small (QTAIM_DBAS_NO_ROOM; n_attractors gives the size)
+ * or the search list was truncated; else the status of the search or of the integration, with n_basins = 0.
+ * Past the argument checks report is always written (zeroed first). */
+QTAIM_API int32_t qtaim_integrate_density_basins(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,       /* [max_basins] */
+    qtaim_basin_report *reports_out,     /* [max_basins], may be NULL */
+    qtaim_density_basins_report *report);
+
+/* Flat form with default search options: basins_out14[14 * max_basins] as rows of qtaim_integrate_basins_flat,
+ * centers_out3[3 * max_basins], reports_out9[9 * max_basins]; summary_out14 = {status_flags, n_attractors, n_nuclear,
+ * n_non_nuclear, n_basins, n_nuclei_without_attractor, n_nuclei_with_several, n_unconverged_basins, sum_N,
+ * n_electrons, closure_residual, sum_L, max_abs_L, search.status_flags} */
+QTAIM_API int32_t qtaim_integrate_density_basins_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    double *basins_out14,
+    double *centers_out3,
+    double *reports_out9,
+    double *summary_out14);
+
 /* One direction (unit vector dir3) from the nucleus of an atom, integrated over all of its in-basin segments, per
  * steradian: out11 = {N, dx, dy, dz, volume, G, K, V_IQA, radial error of N, of K - G, of G + V_IQA}. */
 QTAIM_API int32_t qtaim_ray_basin_integrals(

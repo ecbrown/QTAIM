@@ -30,6 +30,7 @@ qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
 qtaimRayBasinIntegrals::usage = "qtaimRayBasinIntegrals[wfn, atom, dir, tolN, tolE, computeIQA] gives {N, dx, dy, dz, volume, G, K, VIQA, errN, errL, errE} per steradian of one direction.";
+qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of the maxima of the density given by the caller; mirrors qtaim_integrate_attractor_basin.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
 qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
 qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] returns the properties of qtaimIntegrateBasins with V_IQA from a multi-center Becke grid assigned by steepest ascent; despite the name it is not trajectory-free.";
@@ -931,36 +932,35 @@ logDensityWL[tab_Association, x_List] := Module[{d, d2, ex, shift, e, l, v, dv, 
   {Log[rho] - 2.0 shift, g / rho}
 ];
 
-(* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner *)
-basinOwnerAtom0Based[
-  wfn_Association,
-  pt_List,
-  Optional[attAssoc_Association, <||>],
-  Optional[mirAssoc_Association, <||>],
-  Optional[latTol_?NumericQ, 3.5*^-4]
-] := Module[
-  {mir, att, tab, attXYZ, attCap, cur, rhoCur, g1, h, step, dists, d1, minA, gn1, k1,
+(* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest |grad ln rho| met on
+   the way}; mirrors qtaim_basin_owner. *)
+basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, latTol_?NumericQ] := Module[
+  {tab, attXYZ, attCap, cur, rhoCur, g1, gMin = 1.*^30, lower, h, step, dists, d1, minA, gn1, k1,
    hMax, stepTol, sl, accepted, bt, p2, g2, gn2, k2, p3, g3, gn3, k3, dDir, cand,
    d4, rhoCand, g4, gn4, k4, eVec, err, gProj, monoOK, fac, ce, dCe},
-  If[Length[wfn["atomXYZ"]] <= 1, Return[0, Module]];
-  mir = If[KeyExistsQ[mirAssoc, "normals"], mirAssoc, detectMirrorPlanesWL[wfn]];
-  att = If[KeyExistsQ[attAssoc, "attXYZ"], attAssoc, findBasinAttractorsWL[wfn, mir]];
+  If[Length[att["attXYZ"]] <= 1, Return[{0, 1.*^30}, Module]];
   attXYZ = att["attXYZ"];
   attCap = att["attCap"];
 
   cur = N[pt];
   tab = If[KeyExistsQ[att, "logTables"], att["logTables"], logDensityTables[wfn]];
   {rhoCur, g1} = logDensityWL[tab, cur]; (* ln rho, grad rho / rho *)
+  gMin = Norm[g1];
+  (* the smallest length on the segment between the gradients of two successive points *)
+  lower[u_, v_] := Module[{d = v - u, dd, t},
+    dd = d . d;
+    t = Clip[If[dd > 0.0, -(u . d) / dd, 0.0], {0.0, 1.0}];
+    gMin = Min[gMin, Norm[u + t d]]];
   h = 0.035;
 
   Do[
     dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
     minA = First[Ordering[dists, 1]];
     d1 = dists[[minA]];
-    If[d1 < attCap[[minA]], Return[minA - 1, Module]];
+    If[d1 < attCap[[minA]], Return[{minA - 1, gMin}, Module]];
 
     gn1 = Norm[g1];
-    If[gn1 < 10^-14, Return[minA - 1, Module]];
+    If[gn1 < 10^-14, Return[{minA - 1, gMin}, Module]];
     k1 = g1 / gn1;
 
     hMax = If[d1 > 4.0, 0.18 * d1, Min[0.22, 0.35 * d1]];
@@ -1005,6 +1005,7 @@ basinOwnerAtom0Based[
       If[monoOK && gProj >= 0.0 && (err <= stepTol || sl <= 10^-4),
         cur = cand;
         rhoCur = rhoCand;
+        lower[g1, g4];
         g1 = g4;
         If[err < 10^-12,
           h = Min[hMax, 2.2 * sl],
@@ -1026,6 +1027,7 @@ basinOwnerAtom0Based[
           dCe = logDensityWL[tab, ce];
           If[dCe[[1]] > rhoCur,
             cur = ce;
+            lower[g1, dCe[[2]]];
             {rhoCur, g1} = dCe;
             h = 0.5 * sl;
             accepted = True;
@@ -1037,53 +1039,142 @@ basinOwnerAtom0Based[
       h = sl,
       {bt, 1, 24}
     ];
-    If[!accepted, Return[minA - 1, Module]],
+    If[!accepted, Return[{minA - 1, gMin}, Module]],
     {step, 1, 6000}
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
-  First[Ordering[dists, 1]] - 1
+  {First[Ordering[dists, 1]] - 1, gMin}
 ];
 
-(* All segments {r0, r1} (r1 = Infinity allowed) of one ray inside the basin of its nucleus; mirrors
-   qtaim_ray_segments: probes to 1*^4 bohr, every change of ownership bisected. *)
+(* The density as the basin integration sees it; mirrors qtaim_basin_field. The attractors are a list of their own,
+   "target" (0-based) is the one whose basin is integrated, rays start at "origin", and "iqaAtom" is the nucleus
+   whose punctured field enters V_IQA. *)
+basinFieldWL[wfn_Association, aIdx0_Integer, computeIQA_Integer] := Module[{mir, att},
+  mir = detectMirrorPlanesWL[wfn];
+  att = findBasinAttractorsWL[wfn, mir];
+  <|"attXYZ" -> att["attXYZ"], "attCap" -> att["attCap"], "weight" -> N[wfn["atomicZ"]], "target" -> aIdx0,
+    "origin" -> N[wfn["atomXYZ"][[aIdx0 + 1]]], "originZ" -> N[wfn["atomicZ"][[aIdx0 + 1]]], "iqaAtom" -> aIdx0,
+    "computeIQA" -> computeIQA, "mir" -> mir, "logTables" -> logDensityTables[wfn]|>
+];
+
+(* The nucleus (1-based) that a density maximum belongs to: the nearest one within 0.3 bohr, else 0 *)
+nucleusOfMaximumWL[wfn_Association, x_List] := Module[{d2, k},
+  d2 = Map[Total[(N[x] - #)^2] &, N[wfn["atomXYZ"]]];
+  k = First[Ordering[d2, 1]];
+  If[d2[[k]] < 0.09, k, 0]
+];
+
+(* The field of one maximum of a list given by the caller; mirrors qtaim_integrate_attractor_basin *)
+attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
+  {att = N[attractors], n, nuc, cap, weight, k},
+  n = Length[att];
+  nuc = Map[nucleusOfMaximumWL[wfn, #] &, att];
+  cap = Table[Clip[0.12 Min[Table[If[b == a, 1.*^30, Norm[att[[a]] - att[[b]]]], {b, n}]], {0.008, 0.04}], {a, n}];
+  weight = Map[If[# > 0, N[wfn["atomicZ"][[#]]], 1.0] &, nuc];
+  k = nuc[[target0 + 1]];
+  <|"attXYZ" -> att, "attCap" -> cap, "weight" -> weight, "target" -> target0,
+    "origin" -> If[k > 0, N[wfn["atomXYZ"][[k]]], att[[target0 + 1]]],
+    "originZ" -> If[k > 0, N[wfn["atomicZ"][[k]]], 0.0], "iqaAtom" -> 0, "computeIQA" -> 0,
+    "mir" -> detectMirrorPlanesWL[wfn], "logTables" -> logDensityTables[wfn]|>
+];
+
+(* All segments of one ray that lie in the basin; mirrors qtaim_ray_segments. Ownership is probed outwards and every
+   change bisected; between two foreign owners the interval is bisected until a hidden sheet could hold no more than
+   $raySheet electrons per steradian; a local minimum along the ray of the smallest |grad ln rho| met on the ascent is
+   followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner}. *)
 $rayFar = 1.*^4;
+$raySheet = 4.*^-7;
+$rayFeature = 1.*^-3;
 $boundaryTol = 3.*^-7;
 $probeTol = 1.2*^-4;
+$rayNSeg = 16;
+$rayNCross = 32;
+$rayNProbe = 96;
+$rayDip = 0.7;
 
-raySegmentsWL[wfn_Association, aIdx0_Integer, dir_List, att_Association, mir_Association, computeIQA_] := Module[
-  {ctr, prev, inside = True, segs = {}, start = 0.0, r = 0.12, now, lo, hi, it, mid, tol, edge, isIn},
-  If[Length[wfn["atomXYZ"]] <= 1, Return[{{0.0, Infinity}}, Module]];
-  ctr = N[wfn["atomXYZ"][[aIdx0 + 1]]];
-  isIn[rv_, t_] := basinOwnerAtom0Based[wfn, ctr + rv dir, att, mir, t] == aIdx0;
-  prev = Min[0.04, 0.5 att["attCap"][[aIdx0 + 1]]];
-  While[prev < $rayFar,
+rayDensityWL[wfn_, fld_, dir_, r_] := N[qtaimEvalDensityPoint[wfn, fld["origin"] + r dir, 0, 0]["rho"]] r r;
+
+(* {segments, crossings {r, neighbour} in order of r, overflow} *)
+raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
+  {target, probe, resolve, dip, cross = {}, overflow = False, p, r, i, segs = {}, k, nc, start},
+  If[Length[fld["attXYZ"]] <= 1, Return[{{{0.0, Infinity}}, {}, False}, Module]];
+  target = fld["target"];
+  probe[rv_, tol_] := Module[{o},
+    o = basinOwnerGminWL[wfn, fld["origin"] + rv dir, fld, fld["mir"], tol];
+    {rv, o[[2]], o[[1]]}];
+  resolve[lo0_, hi_, depth0_] := Module[{lo = lo0, depth = depth0, w, mid, own, done, m},
+    While[lo[[3]] != hi[[3]] && !overflow,
+      w = hi[[1]] - lo[[1]];
+      mid = 0.5 (lo[[1]] + hi[[1]]);
+      own = lo[[3]] == target || hi[[3]] == target;
+      done = depth >= 48 || w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0);
+      If[!own && !done, done = rayDensityWL[wfn, fld, dir, mid] w <= $raySheet];
+      If[done,
+        If[Xor[lo[[3]] == target, hi[[3]] == target],
+          If[Length[cross] < $rayNCross,
+            AppendTo[cross, {mid, If[lo[[3]] == target, hi[[3]], lo[[3]]]}],
+            overflow = True]];
+        Return[Null, Module]];
+      m = probe[mid, If[w > 0.02, $probeTol, $boundaryTol]];
+      depth++;
+      resolve[lo, m, depth];
+      lo = m
+    ]
+  ];
+  dip[a0_, m0_, b0_] := Module[{a = a0, m = m0, b = b0, it = 0, fall, right, rv, x},
+    While[it < 40 && !overflow,
+      it++;
+      fall = Max[a[[2]] - m[[2]], b[[2]] - m[[2]]];
+      If[m[[2]] > 2.0 fall, Return[Null, Module]];
+      If[rayDensityWL[wfn, fld, dir, m[[1]]] (b[[1]] - a[[1]]) <= $raySheet, Return[Null, Module]];
+      right = b[[1]] - m[[1]] > m[[1]] - a[[1]];
+      rv = If[right, m[[1]] + 0.381966011250105 (b[[1]] - m[[1]]), m[[1]] - 0.381966011250105 (m[[1]] - a[[1]])];
+      x = probe[rv, If[b[[1]] - a[[1]] > 0.02, $probeTol, $boundaryTol]];
+      If[x[[3]] != m[[3]],
+        resolve[If[right, m, a], x, 0];
+        resolve[x, If[right, b, m], 0];
+        Return[Null, Module]];
+      If[x[[2]] < m[[2]],
+        If[right, a = m, b = m]; m = x,
+        If[right, b = x, a = x]]
+    ]
+  ];
+  p = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target}};
+  r = 0.12;
+  While[Last[p][[1]] < $rayFar && Length[p] < $rayNProbe,
     r = Min[r, $rayFar];
-    If[computeIQA == 0 && r > 4.0 && qtaimEvalDensityPoint[wfn, ctr + r dir, 0, 0]["rho"] < 1.*^-10, Break[]];
-    now = isIn[r, $probeTol];
-    If[now =!= inside,
-      lo = prev; hi = r; it = 0;
-      While[it < 40 && hi - lo > 2.*^-6 (1.0 + lo lo / 16.0),
-        mid = 0.5 (lo + hi);
-        tol = If[hi - lo > 0.02, $probeTol, $boundaryTol];
-        If[isIn[mid, tol] === inside, lo = mid, hi = mid];
-        it++];
-      edge = 0.5 (lo + hi);
-      If[inside,
-        AppendTo[segs, {start, edge}],
-        If[Length[segs] < 16, start = edge, Return[segs, Module]]];
-      inside = now];
-    prev = r;
+    (* without the field energy only the density matters: ownership of the empty tail is not probed *)
+    If[fld["computeIQA"] == 0 && r > 4.0 && rayDensityWL[wfn, fld, dir, r] < 1.*^-10 r r, Break[]];
+    AppendTo[p, probe[r, $probeTol]];
     r = Which[r < 0.3, 0.3, r < 8.0, r + 0.3, True, 1.3 r]
   ];
-  If[inside, AppendTo[segs, {start, Infinity}]];
-  segs
+  Do[
+    resolve[p[[i - 1]], p[[i]], 0];
+    If[i < Length[p] && p[[i - 1, 3]] == p[[i, 3]] && p[[i + 1, 3]] == p[[i, 3]] && p[[i, 2]] < $rayDip &&
+       p[[i, 2]] <= p[[i - 1, 2]] && p[[i, 2]] < p[[i + 1, 2]],
+      dip[p[[i - 1]], p[[i]], p[[i + 1]]]],
+    {i, 2, Length[p]}
+  ];
+  cross = SortBy[cross, First];
+  nc = Length[cross];
+  Do[
+    start = If[k > 1, cross[[k - 1, 1]], 0.0];
+    AppendTo[segs, {start, cross[[k, 1]]}],
+    {k, 1, nc, 2}
+  ];
+  (* an even number of crossings leaves the ray inside beyond the last one *)
+  If[EvenQ[nc],
+    If[Length[segs] < $rayNSeg,
+      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], Infinity}],
+      overflow = True]];
+  {segs, cross, overflow}
 ];
 
 (* Composite adaptive radial quadrature of one ray (Gauss-Kronrod 7/15); mirrors qtaim_ray_radial.
    Panels are logarithmic in r inside the core (break points scaled by 1/Z), linear above, with
-   r = r0 + 2 v/(1 - v) on the last panel of an unbounded ray. A panel is bisected until the
-   Kronrod and Gauss values of the population and of Integrate[K - G] meet its share of the
-   tolerance. Returns per steradian {N, dx, dy, dz, volume, G, K, VIQA}. *)
+   r = r0 + max(2, r0) v/(1 - v) on the last panel of an unbounded ray. A panel is bisected until the
+   Kronrod and Gauss values of the population, of Integrate[K - G] and, with IQA, of G + VIQA meet
+   its share of the tolerance. *)
 $gk15X = {0.991455371120812639206854697526329, 0.949107912342758524526189684047851,
   0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
   0.586087235467691130294144845693013, 0.405845151377397166906606412076961,
@@ -1095,9 +1186,9 @@ $gk15W = {0.022935322010529224963732008058970, 0.0630920926299785532907006631892
 $gk15G = {0.129484966168869693270611432679082, 0.279705391489276667901467771423780,
   0.381830050505118944950369775488975, 0.417959183673469387755102040816327};
 
-rayPanelWL[wfn_, aIdx_, ctr_, dir_, {a_, b_, r0_, kind_, depth_}, computeIQA_] := Module[
+rayPanelWL[wfn_, fld_, dir_, {a_, b_, r0_, kind_, depth_}] := Module[
   {mid = 0.5 * (a + b), half = 0.5 * (b - a), nodes = {}, i, m, v, rv, drdv, om, sc, pts, d, mx,
-   acc, gN = 0.0, gL = 0.0, gE = 0.0, k, w, q, rho, g, kk, u, jac},
+   acc, gN = 0.0, gL = 0.0, gE = 0.0, k, w, q, rho, g, kk, u, jac, computeIQA = fld["computeIQA"]},
   Do[
     m = If[i < 8, i, 14 - i];
     v = mid + If[i < 8, -half, half] * $gk15X[[m + 1]];
@@ -1111,9 +1202,9 @@ rayPanelWL[wfn_, aIdx_, ctr_, dir_, {a_, b_, r0_, kind_, depth_}, computeIQA_] :
   ];
   acc = ConstantArray[0.0, 8];
   If[nodes === {}, Return[{acc, 0.0, 0.0, 0.0}, Module]];
-  pts = Map[Function[{nd}, ctr + nd[[2]] * dir], nodes];
+  pts = Map[Function[{nd}, fld["origin"] + nd[[2]] * dir], nodes];
   d = qtaimEvalDensityBatch[wfn, pts, 0, 1];
-  If[computeIQA != 0, mx = qtaimEvalMaxwellFieldsBatch[wfn, pts, aIdx]];
+  If[computeIQA != 0, mx = qtaimEvalMaxwellFieldsBatch[wfn, pts, fld["iqaAtom"]]];
   Do[
     {m, rv, jac} = nodes[[k]];
     w = $gk15W[[m + 1]] * jac;
@@ -1132,10 +1223,10 @@ rayPanelWL[wfn_, aIdx_, ctr_, dir_, {a_, b_, r0_, kind_, depth_}, computeIQA_] :
     If[computeIQA != 0, Abs[(acc[[6]] + acc[[8]]) - gE], 0.0]}
 ];
 
-(* returns per steradian {N, dx, dy, dz, volume, G, K, VIQA, errN, errL, errE} over [r0, r1] *)
-rayRadialWL[wfn_, aIdx_, ctr_, dir_, {r0_, r1_}, tols_, computeIQA_] := Module[
+(* returns per steradian {N, dx, dy, dz, volume, G, K, VIQA, errN, errL, errE, points, unconverged} over [r0, r1] *)
+rayRadialWL[wfn_, fld_, dir_, {r0_, r1_}, tols_] := Module[
   {z, rEnd, panels = {}, lo, hi, brk, i, share, tot, stack, p, k, dN, dL, dE, scale, c, good},
-  z = Max[1.0, N[wfn["atomicZ"][[aIdx + 1]]]];
+  z = Max[1.0, fld["originZ"]];
   rEnd = If[r1 === Infinity, 1.*^300, r1];
   brk = {1.*^-3 / z, 1.*^-2 / z, 0.1 / z, 0.5 / z, 2.0 / z, Min[8.0 / z, 1.5], 1.5, 3.5, 7.0};
   lo = Max[r0, 1.*^-8];
@@ -1152,18 +1243,19 @@ rayRadialWL[wfn_, aIdx_, ctr_, dir_, {r0_, r1_}, tols_, computeIQA_] := Module[
     AppendTo[panels, If[r1 === Infinity, {0.0, 1.0, lo, 2, 0}, {Log[lo], Log[rEnd], 0.0, 0, 0}]]
   ];
   share = tols / (4.0 * Pi) / 8.0;
-  tot = ConstantArray[0.0, 11];
+  tot = ConstantArray[0.0, 13];
   Do[
     stack = {first};
     While[stack =!= {},
       p = Last[stack]; stack = Most[stack];
-      {k, dN, dL, dE} = rayPanelWL[wfn, aIdx, ctr, dir, p, computeIQA];
+      {k, dN, dL, dE} = rayPanelWL[wfn, fld, dir, p];
       scale = 2.0^(-p[[5]]);
       good = dN <= share[[1]] scale && dL <= share[[2]] scale && dE <= share[[3]] scale;
       If[!good && p[[5]] < 14,
         c = 0.5 * (p[[1]] + p[[2]]);
+        tot[[12]] += 15;
         stack = Join[stack, {{c, p[[2]], p[[3]], p[[4]], p[[5]] + 1}, {p[[1]], c, p[[3]], p[[4]], p[[5]] + 1}}],
-        tot = tot + Join[k, {dN, dL, dE}]
+        tot = tot + Join[k, {dN, dL, dE, 15, If[good, 0, 1]}]
       ]
     ],
     {first, panels}
@@ -1171,108 +1263,289 @@ rayRadialWL[wfn_, aIdx_, ctr_, dir_, {r0_, r1_}, tols_, computeIQA_] := Module[
   tot
 ];
 
+(* One direction: {13 numbers as rayRadialWL, signature of the surfaces the ray meets}; integrate False places a
+   change of surfaces only. Mirrors qtaim_ray_eval. *)
+rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow, tot, sig},
+  {segs, cross, overflow} = raySegmentsWL[wfn, dir, fld];
+  tot = ConstantArray[0.0, 13];
+  If[integrate, Do[tot = tot + rayRadialWL[wfn, fld, dir, s, tols], {s, segs}]];
+  If[overflow, tot[[13]] += 1];
+  (* the list of {neighbour, entering or leaving} of the crossings that carry density *)
+  sig = Reap[
+    Do[
+      If[rayDensityWL[wfn, fld, dir, cross[[k, 1]]] >= $rayFeature, Sow[{cross[[k, 2]], Mod[k - 1, 2]}]],
+      {k, Length[cross]}
+    ]][[2]];
+  {tot, sig}
+];
+
 (* The integrals of one direction from the nucleus over every in-basin segment, per steradian *)
-qtaimRayBasinIntegrals[wfn_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] := Module[
-  {mir, att, d},
-  mir = detectMirrorPlanesWL[wfn];
-  att = Join[findBasinAttractorsWL[wfn, mir], <|"logTables" -> logDensityTables[wfn]|>];
-  d = N[dir];
-  rayTotalWL[wfn, atom, d, att, mir, {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, computeIQA]
+qtaimRayBasinIntegrals[wfn_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] :=
+  Take[First[rayEvalWL[wfn, basinFieldWL[wfn, atom, computeIQA], N[dir],
+    {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, True]], 11];
+
+(* Adaptive iterated cubature over the directions; mirrors qtaim_basin_cubature. Directions are (theta, phi) about a
+   pole towards a neighbouring attractor. Each meridian is split at the polar angles where the set of surfaces met by
+   the ray changes and integrated with Gauss-Kronrod 7/15 panels; the meridians are integrated over phi with the same
+   rule, adaptively. Sums over a ray set are 13-vectors as rayRadialWL; "points" are counted separately. *)
+$lineNScan = 64;
+$lineNBreak = 24;
+$lineNPanel = 64;
+$breakTol = 2.*^-4;
+$thetaEnd = 1.*^-6;
+
+(* node i = 0..14 of the Kronrod rule on [-1, 1]: {x, Kronrod weight, Gauss weight or 0} *)
+k15WL[i_] := Module[{m = If[i < 8, i, 14 - i]},
+  {If[i < 7, -$gk15X[[m + 1]], $gk15X[[m + 1]]], $gk15W[[m + 1]], If[OddQ[m], $gk15G[[Quotient[m, 2] + 1]], 0.0]}
 ];
 
-rayTotalWL[wfn_, aIdx_, dir_, att_, mir_, tols_, computeIQA_] := Module[{ctr, segs},
-  ctr = N[wfn["atomXYZ"][[aIdx + 1]]];
-  segs = raySegmentsWL[wfn, aIdx, dir, att, mir, computeIQA];
-  Total[Map[rayRadialWL[wfn, aIdx, ctr, dir, #, tols, computeIQA] &, segs]]
+(* t in [0, 1] to {h, dh/dt}, quadratically towards an end that is a change of surfaces *)
+endMapWL[t_, at0_, at1_] := Which[
+  at0 && at1, {t t (3.0 - 2.0 t), 6.0 t (1.0 - t)},
+  at0, {t t, 2.0 t},
+  at1, {1.0 - (1.0 - t)^2, 2.0 (1.0 - t)},
+  True, {t, 1.0}
 ];
 
-(* Adaptive cubature over directions; mirrors qtaim_integrate_atom_tol.  A cell is {u0, u1, p0, p1}; its rule is
-   4 x 4 Gauss-Lobatto, whose nodes include the cell edges. *)
-(* end nodes just inside the edges: a ray exactly on a bond axis or symmetry plane can run into a saddle *)
-$gl4X = {-0.99999998, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 0.99999998};
-$gl4W = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
-
-cellValueWL[ray_, {u0_, u1_, p0_, p1_}] := Total[Flatten[Table[
-  Module[{u, st, phi},
-    u = 0.5 (u0 + u1) + 0.5 (u1 - u0) $gl4X[[i]];
-    st = Sqrt[Max[0.0, 1.0 - u u]];
-    phi = 0.5 (p0 + p1) + 0.5 (p1 - p0) $gl4X[[j]];
-    0.25 (u1 - u0) (p1 - p0) $gl4W[[i]] $gl4W[[j]] ray[{st Cos[phi], st Sin[phi], u}]
-  ], {i, 4}, {j, 4}], 1]];
-
-cellHalfWL[{u0_, u1_, p0_, p1_}, dirn_, c_] := Module[{b = {u0, u1, p0, p1}, lo, mid},
-  lo = If[dirn == 1, 3, 1];
-  mid = 0.5 (b[[lo]] + b[[lo + 1]]);
-  If[c == 2, b[[lo]] = mid, b[[lo + 1]] = mid];
-  b
+basinFrameWL[fld_Association] := Module[
+  {att = fld["attXYZ"], w = fld["weight"], target = fld["target"] + 1, origin = fld["origin"], e1, e2, e3,
+   best = 0.0, second = 0.0, b1 = 0, v, d2, par, perp, score, ax},
+  e3 = {0.0, 0.0, 1.0};
+  e1 = {1.0, 0.0, 0.0};
+  Do[
+    Do[
+      If[b != target && !(pass == 1 && b == b1),
+        v = att[[b]] - origin;
+        d2 = v . v;
+        If[d2 > 1.*^-4,
+          score = w[[b]] / (d2 d2);
+          If[pass == 0,
+            If[score > best (1.0 + 1.*^-8), best = score; b1 = b],
+            par = v . e3;
+            v = v - par e3;
+            perp = v . v;
+            If[perp > 1.*^-4 && score > second (1.0 + 1.*^-8), second = score; e1 = v / Sqrt[perp]]
+          ]
+        ]
+      ],
+      {b, Length[att]}
+    ];
+    If[pass == 0 && b1 > 0, e3 = Normalize[att[[b1]] - origin]],
+    {pass, 0, 1}
+  ];
+  If[second == 0.0, (* no second direction: any unit vector across the pole *)
+    ax = If[Abs[e3[[1]]] < 0.9, 1, 2];
+    e1 = Normalize[UnitVector[3, ax] - e3[[ax]] e3]];
+  e2 = Cross[e3, e1];
+  {N[e1], N[e2], N[e3]}
 ];
 
-cellMakeWL[ray_, box_, self_, levels_, tolN_, tolE_, iqa_] := Module[{half, eN, eE, s, split},
-  half = Table[cellValueWL[ray, cellHalfWL[box, dirn, c]], {dirn, 2}, {c, 2}];
-  eN = Table[Abs[self[[1]] - half[[d, 1, 1]] - half[[d, 2, 1]]], {d, 2}];
-  eE = Table[If[iqa != 0, Abs[(self[[6]] + self[[8]]) - Total[half[[d, All, {6, 8}]], 2]], 0.0], {d, 2}];
-  s = eN / tolN + If[iqa != 0, eE / tolE, {0.0, 0.0}];
-  split = If[s[[2]] > s[[1]] || (s[[2]] == s[[1]] && levels[[2]] < levels[[1]]), 2, 1];
-  <|"box" -> box, "half" -> half, "errN" -> Total[eN], "errE" -> Total[eE], "split" -> split, "levels" -> levels|>
-];
-
-qtaimIntegrateAtomAdaptive[wfn_Association, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
-  tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1] := Module[
-  {mir, att, tols, ray, nu, np, cells, nRays = 0, eN, eE, converged = False, scores, order, total, take, acc,
-   tot, room, chosen, new, tN = N[tolN], tE = N[tolE], i, j, box},
-  mir = detectMirrorPlanesWL[wfn];
-  att = Join[findBasinAttractorsWL[wfn, mir], <|"logTables" -> logDensityTables[wfn]|>];
-  tols = {tN, Min[tN, 1.*^-5], tE};
-  ray[dir_] := (nRays++; rayTotalWL[wfn, atom, dir, att, mir, tols, computeIQA]);
-  nu = Max[If[computeIQA != 0, 8, 4], Quotient[nTheta + 11, 12]];
-  If[OddQ[nu], nu++];
-  np = Max[If[computeIQA != 0, 16, 8], Quotient[nPhi + 11, 12]];
-  cells = Flatten[Table[
-    box = {-1.0 + 2.0 i / nu, -1.0 + 2.0 (i + 1) / nu, 2.0 Pi j / np, 2.0 Pi (j + 1) / np} // N;
-    cellMakeWL[ray, box, cellValueWL[ray, box], {0, 0}, tN, tE, computeIQA],
-    {i, 0, nu - 1}, {j, 0, np - 1}], 1];
+(* one meridian: <|"val" -> 13-vector, "errN", "errE", "nRays", "points"|> *)
+lineIntegrateWL[wfn_, fld_, cub_, phi_] := Module[
+  {frame = cub["frame"], iqa = fld["computeIQA"] != 0, nRays = 0, points = 0.0, ray, breaks, panel, brk, found = {},
+   ns = cub["nScan"], prev, now, tp, t, cut = {}, isb = {}, j, u, nb, pan, lo, blo, p, eN, eE, worst, w, sc, m,
+   atChange, inner, hi, val},
+  ray[theta_, integrate_] := Module[{d, o},
+    d = Sin[theta] (Cos[phi] frame[[1]] + Sin[phi] frame[[2]]) + Cos[theta] frame[[3]];
+    o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate];
+    nRays++;
+    points += o[[1, 12]];
+    o];
+  (* the polar angles in (a, b) at which the signature changes, appended to found *)
+  breaks[a0_, sa0_, b_, sb_] := Module[{a = a0, sa = sa0, mm, o},
+    While[sa =!= sb && Length[found] < $lineNBreak,
+      If[b - a <= $breakTol, AppendTo[found, 0.5 (a + b)]; Return[Null, Module]];
+      mm = 0.5 (a + b);
+      o = ray[mm, False];
+      breaks[a, sa, mm, o[[2]]];
+      a = mm;
+      sa = o[[2]]
+    ]];
+  panel[a_, b_, ba_, bb_] := Module[{k = ConstantArray[0.0, 13], gN = 0.0, gE = 0.0, prevT = 0.0, prevSig, nChange = 0,
+    ch = {0.0, 0.0}, chSig, x, wk, wg, h, dh, theta, jac, o, v},
+    Do[
+      {x, wk, wg} = k15WL[i];
+      {h, dh} = endMapWL[0.5 + 0.5 x, ba, bb];
+      theta = a + (b - a) h;
+      jac = 0.5 (b - a) dh Sin[theta];
+      o = ray[theta, True];
+      v = o[[1]];
+      k = k + Join[wk jac Take[v, 11], {0.0, v[[13]]}];
+      gN += wg jac v[[1]];
+      gE += wg jac (v[[6]] + v[[8]]);
+      If[i > 0 && o[[2]] =!= prevSig,
+        If[nChange == 0, ch = {prevT, theta}; chSig = prevSig];
+        nChange++];
+      prevSig = o[[2]];
+      prevT = theta,
+      {i, 0, 14}
+    ];
+    <|"a" -> a, "b" -> b, "ba" -> ba, "bb" -> bb, "val" -> k, "errN" -> Abs[k[[1]] - gN],
+      "errE" -> If[iqa, Abs[(k[[6]] + k[[8]]) - gE], 0.0], "nChange" -> nChange, "ch" -> ch, "chSig" -> chSig|>
+  ];
+  tp = $thetaEnd;
+  prev = ray[tp, False];
+  Do[
+    t = If[i == ns, N[Pi] - $thetaEnd, N[Pi] i / ns];
+    now = ray[t, False];
+    breaks[tp, prev[[2]], t, now[[2]]];
+    tp = t;
+    prev = now,
+    {i, 1, ns}
+  ];
+  brk = found;
+  (* panel ends: the changes, and the thirds of the meridian where no change is near *)
+  nb = Length[brk];
+  j = 1;
+  Do[
+    u = N[Pi] k / 3.0;
+    While[j <= nb && brk[[j]] < u - 0.05, AppendTo[cut, brk[[j]]]; AppendTo[isb, True]; j++];
+    If[!(j <= nb && brk[[j]] <= u + 0.05) && !(Length[cut] > 0 && Last[cut] > u - 0.05),
+      AppendTo[cut, u]; AppendTo[isb, False]],
+    {k, 1, 2}
+  ];
+  While[j <= nb, AppendTo[cut, brk[[j]]]; AppendTo[isb, True]; j++];
+  AppendTo[cut, N[Pi]];
+  AppendTo[isb, False];
+  pan = {};
+  lo = 0.0;
+  blo = False;
+  Do[
+    AppendTo[pan, panel[lo, cut[[k]], blo, isb[[k]]]];
+    lo = cut[[k]];
+    blo = isb[[k]],
+    {k, Length[cut]}
+  ];
   While[True,
-    eN = Total[Lookup[cells, "errN"]];
-    eE = Total[Lookup[cells, "errE"]];
-    converged = eN <= tN && (computeIQA == 0 || eE <= tE);
+    eN = 0.0; eE = 0.0; worst = 0.0; w = 0;
+    Do[
+      eN += pan[[k]]["errN"];
+      eE += pan[[k]]["errE"];
+      sc = pan[[k]]["errN"] / cub["lineN"] + If[iqa, pan[[k]]["errE"] / cub["lineE"], 0.0];
+      If[pan[[k]]["b"] - pan[[k]]["a"] > 4.0 $breakTol && sc > worst, worst = sc; w = k],
+      {k, Length[pan]}
+    ];
+    If[(eN <= cub["lineN"] && (!iqa || eE <= cub["lineE"])) || w == 0 || Length[pan] >= $lineNPanel, Break[]];
+    p = pan[[w]];
+    m = 0.5 (p["a"] + p["b"]);
+    atChange = False;
+    If[p["nChange"] > 0,
+      (* a change that the scan stepped over: place it and end the halves on it *)
+      found = {};
+      hi = ray[p["ch"][[2]], False];
+      breaks[p["ch"][[1]], p["chSig"], p["ch"][[2]], hi[[2]]];
+      inner = found;
+      If[inner =!= {} && First[inner] - p["a"] > 4.0 $breakTol && p["b"] - First[inner] > 4.0 $breakTol,
+        m = First[inner]; atChange = True]
+    ];
+    pan[[w]] = panel[p["a"], m, p["ba"], atChange];
+    AppendTo[pan, panel[m, p["b"], atChange, p["bb"]]]
+  ];
+  val = Total[Lookup[pan, "val"]];
+  <|"val" -> val, "errN" -> Total[Lookup[pan, "errN"]], "errE" -> Total[Lookup[pan, "errE"]], "nRays" -> nRays,
+    "points" -> points|>
+];
+
+(* one sector in phi: 15 meridians *)
+pcellWL[wfn_, fld_, cub_, {a_, b_}] := Module[
+  {val = ConstantArray[0.0, 13], gN = 0.0, gE = 0.0, inN = 0.0, inE = 0.0, half = 0.5 (b - a), nRays = 0, points = 0.0,
+   x, wk, wg, ln, v},
+  Do[
+    {x, wk, wg} = k15WL[i];
+    ln = lineIntegrateWL[wfn, fld, cub, 0.5 (a + b) + 0.5 (b - a) x];
+    v = ln["val"];
+    val = val + Join[wk half Take[v, 11], {0.0, v[[13]]}];
+    gN += wg half v[[1]];
+    gE += wg half (v[[6]] + v[[8]]);
+    inN += wk half ln["errN"];
+    inE += wk half ln["errE"];
+    nRays += ln["nRays"];
+    points += ln["points"],
+    {i, 0, 14}
+  ];
+  <|"a" -> a, "b" -> b, "val" -> val, "outN" -> Abs[val[[1]] - gN],
+    "outE" -> If[fld["computeIQA"] != 0, Abs[(val[[6]] + val[[8]]) - gE], 0.0], "inN" -> inN, "inE" -> inE,
+    "nRays" -> nRays, "points" -> points|>
+];
+
+(* {13-vector of the whole basin, report} *)
+basinCubatureWL[wfn_, fld_, {tN_, tL_, tE_}, nTheta_Integer, nPhi_Integer, maxRays_Integer] := Module[
+  {iqa = fld["computeIQA"] != 0, cub, n0, n, cells, nRays = 0, points = 0.0, evaluate, new, converged = False,
+   eN, eE, inN, inE, scores, order, total, take, acc, perCell, room, chosen, halves, tot},
+  cub = <|"frame" -> basinFrameWL[fld], "rayTols" -> {tN, tL, tE}, "lineN" -> tN / (4.0 Pi), "lineE" -> tE / (4.0 Pi),
+    "nScan" -> Clip[Quotient[nTheta + 3, 4], {8, $lineNScan}]|>;
+  evaluate[box_] := Module[{c = pcellWL[wfn, fld, cub, box]},
+    nRays += c["nRays"];
+    points += c["points"];
+    c];
+  n0 = Clip[Quotient[nPhi + 31, 32], {2, 64}];
+  n = n0;
+  cells = Table[evaluate[{2.0 Pi k / n0, 2.0 Pi (k + 1) / n0}], {k, 0, n0 - 1}];
+  While[True,
+    eN = Total[Lookup[cells, "outN"]];
+    eE = Total[Lookup[cells, "outE"]];
+    inN = Total[Lookup[cells, "inN"]];
+    inE = Total[Lookup[cells, "inE"]];
+    converged = eN + inN <= tN && (!iqa || eE + inE <= tE);
     If[converged, Break[]];
-    scores = Map[If[Total[#["levels"]] >= 40, 0.0, #["errN"] / tN + If[computeIQA != 0, #["errE"] / tE, 0.0]] &, cells];
-    order = SortBy[Select[Range[Length[cells]], scores[[#]] > 0.0 &], {-scores[[#]], #} &];
+    (* halving in phi cannot remove what the meridians leave *)
+    If[eN <= 0.25 tN && (!iqa || eE <= 0.25 tE), Break[]];
+    scores = Map[#["outN"] / tN + If[iqa, #["outE"] / tE, 0.0] &, cells];
+    order = SortBy[Select[Range[n], scores[[#]] > 0.0 && cells[[#]]["b"] - cells[[#]]["a"] > 1.*^-6 &],
+      {-scores[[#]], #} &];
     total = Total[scores[[order]]];
     take = 0; acc = 0.0;
     While[take < Length[order] && acc < 0.7 total, take++; acc += scores[[order[[take]]]]];
-    room = Quotient[maxRays - nRays, 128];
-    take = Min[take, Max[0, room]];
+    perCell = Quotient[nRays, 2 n - n0]; (* cells evaluated so far *)
+    room = IntegerPart[(maxRays - nRays) / (2 Max[perCell, 1])];
+    If[take > room, take = Max[room, 0]];
     If[take == 0, Break[]];
     chosen = order[[1 ;; take]];
-    new = Table[
-      Module[{par = cells[[c]], lv},
-        lv = par["levels"] + If[par["split"] == 1, {1, 0}, {0, 1}];
-        Table[cellMakeWL[ray, cellHalfWL[par["box"], par["split"], h], par["half"][[par["split"], h]], lv,
-          tN, tE, computeIQA], {h, 2}]
-      ], {c, chosen}];
-    Do[cells[[chosen[[i]]]] = new[[i, 1]], {i, take}];
-    cells = Join[cells, new[[All, 2]]]
+    halves = Table[
+      With[{a = cells[[c]]["a"], b = cells[[c]]["b"]},
+        {evaluate[{a, 0.5 (a + b)}], evaluate[{0.5 (a + b), b}]}],
+      {c, chosen}];
+    Do[cells[[chosen[[i]]]] = halves[[i, 1]], {i, take}];
+    cells = Join[cells, halves[[All, 2]]];
+    n += take
   ];
-  tot = Total[Map[Total[#["half"][[#["split"]]]] &, cells]];
-  <|
-    "atomIndex" -> atom,
-    "nuclearCharge" -> N[wfn["atomicZ"][[atom + 1]]],
-    "center" -> N[wfn["atomXYZ"][[atom + 1]]],
-    "N" -> tot[[1]],
-    "q" -> N[wfn["atomicZ"][[atom + 1]]] - tot[[1]],
-    "dipole" -> tot[[2 ;; 4]],
-    "volume" -> tot[[5]],
-    "G" -> tot[[6]],
-    "K" -> tot[[7]],
-    "L" -> tot[[7]] - tot[[6]],
-    "EVirial" -> -tot[[6]],
-    "VIQA" -> tot[[8]],
-    "EIQA" -> tot[[6]] + tot[[8]],
-    "report" -> <|"radialErrorN" -> tot[[9]], "radialErrorL" -> tot[[10]], "radialErrorE" -> tot[[11]],
-      "angularErrorN" -> Total[Lookup[cells, "errN"]], "angularErrorE" -> Total[Lookup[cells, "errE"]],
-      "nRays" -> nRays, "converged" -> Boole[converged]|>
-  |>
+  tot = Total[Lookup[cells, "val"]];
+  {tot, <|"radialErrorN" -> tot[[9]], "radialErrorL" -> tot[[10]], "radialErrorE" -> tot[[11]],
+    "angularErrorN" -> Total[Lookup[cells, "outN"]] + Total[Lookup[cells, "inN"]],
+    "angularErrorE" -> Total[Lookup[cells, "outE"]] + Total[Lookup[cells, "inE"]],
+    "nRays" -> nRays, "nPoints" -> Round[points], "nUnconvergedPanels" -> Round[tot[[13]]],
+    "converged" -> Boole[converged]|>}
+];
+
+basinResultWL[index_, center_, z_, tot_, computeIQA_, report_] := <|
+  "atomIndex" -> index,
+  "nuclearCharge" -> z,
+  "center" -> center,
+  "N" -> tot[[1]],
+  "q" -> z - tot[[1]],
+  "dipole" -> tot[[2 ;; 4]],
+  "volume" -> tot[[5]],
+  "G" -> tot[[6]],
+  "K" -> tot[[7]],
+  "L" -> tot[[7]] - tot[[6]],
+  "EVirial" -> -tot[[6]],
+  "VIQA" -> tot[[8]],
+  "EIQA" -> If[computeIQA != 0, tot[[6]] + tot[[8]], tot[[6]]],
+  "report" -> report
+|>;
+
+qtaimIntegrateAtomAdaptive[wfn_Association, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
+  tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1] := Module[{fld, tot, rep},
+  fld = basinFieldWL[wfn, atom, computeIQA];
+  {tot, rep} = basinCubatureWL[wfn, fld, {N[tolN], Min[N[tolN], 1.*^-5], N[tolE]}, nTheta, nPhi, maxRays];
+  basinResultWL[atom, fld["origin"], fld["originZ"], tot, computeIQA, rep]
+];
+
+qtaimIntegrateAttractorBasin[wfn_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000] := Module[{fld, tot, rep},
+  fld = attractorFieldWL[wfn, attractors, target];
+  {tot, rep} = basinCubatureWL[wfn, fld, {N[tolN], Min[N[tolN], 1.*^-5], 3.*^-3}, nTheta, nPhi, maxRays];
+  basinResultWL[target, fld["origin"], fld["originZ"], tot, 0, rep]
 ];
 
 qtaimIntegrateBasins[

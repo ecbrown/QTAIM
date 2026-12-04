@@ -143,12 +143,39 @@ specP = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
     <|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {cSP}|>;
-adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0];
-adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0, 2, 4];
-adDiff = {adWL["report"]["nRays"] - adC["report"]["nRays"], adWL["N"] - adC["N"], adWL["G"] - adC["G"],
-  Max[Abs[adWL["dipole"] - adC["dipole"]]], adWL["report"]["angularErrorN"] - adC["report"]["angularErrorN"]};
-assertTrue[adDiff[[1]] == 0 && Max[Abs[adDiff]] < 1.*^-11,
+basinDiff[a_, b_] := {a["report"]["nRays"] - b["report"]["nRays"], a["report"]["nPoints"] - b["report"]["nPoints"],
+  a["N"] - b["N"], a["G"] - b["G"], Max[Abs[a["dipole"] - b["dipole"]]],
+  a["report"]["angularErrorN"] - b["report"]["angularErrorN"]};
+adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0];
+adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0, 2, 4];
+adDiff = basinDiff[adWL, adC];
+WriteString["stdout", "one-atom cubature: " <> ToString[InputForm[{adC["report"], adDiff}]] <> "\n"];
+assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
   "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[adDiff]]];
+
+(* Basins of a given list of maxima: the flat C17 call against the native mirror, on one maximum *)
+abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 1.*^-9, 0];
+abC = qtaimCIntegrateAttractorBasin[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 1.*^-9, 0, 2, 4];
+abDiff = basinDiff[abWL, abC];
+assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
+  "WL15 <-> C17 attractor basin parity: " <> ToString[InputForm[abDiff]]];
+
+(* Two basins, with a surface to place on every meridian (H2+, first mesh). The native cubature takes of the order of
+   an hour, so it runs only when QTAIM_SLOW_PARITY is 1. *)
+If[Environment["QTAIM_SLOW_PARITY"] === "1",
+  attH2p = {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}};
+  abWL = qtaimIntegrateAttractorBasin[wfnH2p, attH2p, 1, 24, 48, 1.*^-3, 0];
+  abC = qtaimCIntegrateAttractorBasin[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, 4];
+  abDiff = basinDiff[abWL, abC];
+  WriteString["stdout", "H2+ attractor basin: " <> ToString[InputForm[{abC["N"], abC["report"], abDiff}]] <> "\n"];
+  assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-10 && Abs[abC["N"] - 0.5] < 2.*^-3,
+    "WL15 <-> C17 H2+ attractor basin parity: " <> ToString[InputForm[abDiff]]]
+];
+
+dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 0, 4, 2, 4];
+assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2 && Length[dbC["basins"]] == 2 &&
+  Abs[dbC["closureResidual"]] < 2.*^-3,
+  "C17 H2+ basins of the searched maxima via WL15 FFI: " <> ToString[InputForm[KeyDrop[dbC, "basins"]]]];
 
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];

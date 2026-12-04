@@ -28,6 +28,8 @@ qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol]
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
 qtaimCIntegrateAtomAdaptive::usage = "qtaimCIntegrateAtomAdaptive[spec, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA, backend, nThreads] calls qtaim_integrate_atom_adaptive_flat.";
+qtaimCIntegrateAttractorBasin::usage = "qtaimCIntegrateAttractorBasin[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls qtaim_integrate_attractor_basin_flat.";
+qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta, nPhi, tolN, maxRays, maxBasins, backend, nThreads] calls qtaim_integrate_density_basins_flat: one basin per maximum listed by the sampled critical-point search, with no completeness guarantee (no Wolfram-native mirror).";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim; despite the name it uses steepest-ascent ray bisection and a steepest-ascent Becke-grid V_IQA and is not trajectory-free.";
@@ -87,6 +89,12 @@ $ffiSigs = <|
   "integrateAtomAdaptiveFlat" -> {"qtaim_integrate_atom_adaptive_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CDouble", "CDouble", "Integer64", "CInt",
       ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "attractorBasinFlat" -> {"qtaim_integrate_attractor_basin_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", ptrDoubleType, "CInt", "CInt", "CInt", "CDouble", "Integer64",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "densityBasinsFlat" -> {"qtaim_integrate_density_basins_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CDouble", "Integer64", "CInt",
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer",
       "CInt", "CInt", "CInt", "CInt",
@@ -409,10 +417,62 @@ qtaimCIntegrateAtomAdaptive[spec_Association, atom_Integer, nTheta_Integer: 24, 
       r = RawMemoryImport[pRep, {"List", 9}];
       ffi["ctxDestroy"][ctx];
       If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
-      <|"atomIndex" -> atom, "N" -> b[[1]], "q" -> b[[2]], "dipole" -> b[[3 ;; 5]], "volume" -> b[[6]], "G" -> b[[7]],
-        "K" -> b[[8]], "L" -> b[[9]], "EVirial" -> b[[10]], "VIQA" -> b[[11]], "EIQA" -> b[[12]],
-        "report" -> <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radialErrorE" -> r[[3]],
-          "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "converged" -> Round[r[[9]]]|>|>
+      <|"atomIndex" -> atom, atomRowC[b], "report" -> basinReportC[r]|>
+    ]
+  ]
+];
+
+atomRowC[b_] := <|"N" -> b[[1]], "q" -> b[[2]], "dipole" -> b[[3 ;; 5]], "volume" -> b[[6]], "G" -> b[[7]],
+  "K" -> b[[8]], "L" -> b[[9]], "EVirial" -> b[[10]], "VIQA" -> b[[11]], "EIQA" -> b[[12]]|>;
+
+basinReportC[r_] := <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radialErrorE" -> r[[3]],
+  "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "nPoints" -> Round[r[[7]]],
+  "nUnconvergedPanels" -> Round[r[[8]]], "converged" -> Round[r[[9]]]|>;
+
+qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pX, pAt, pRep, rc, b, r},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pX = allocDouble[attractors];
+      pAt = allocZeroDouble[14];
+      pRep = allocZeroDouble[9];
+      rc = ffi["attractorBasinFlat"][ctx, wfnPtr, Length[attractors], pX, target, nTheta, nPhi, N[tolN], maxRays,
+        pAt, pRep];
+      b = RawMemoryImport[pAt, {"List", 14}];
+      r = RawMemoryImport[pRep, {"List", 9}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      <|"atomIndex" -> target, atomRowC[b], "report" -> basinReportC[r]|>
+    ]
+  ]
+];
+
+qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
+  maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pAt, pCen, pRep, pSum, rc, rows, centers, reps, s, n},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pAt = allocZeroDouble[14 * maxBasins];
+      pCen = allocZeroDouble[3 * maxBasins];
+      pRep = allocZeroDouble[9 * maxBasins];
+      pSum = allocZeroDouble[14];
+      rc = ffi["densityBasinsFlat"][ctx, wfnPtr, nTheta, nPhi, N[tolN], maxRays, maxBasins, pAt, pCen, pRep, pSum];
+      rows = Partition[RawMemoryImport[pAt, {"List", 14 * maxBasins}], 14];
+      centers = Partition[RawMemoryImport[pCen, {"List", 3 * maxBasins}], 3];
+      reps = Partition[RawMemoryImport[pRep, {"List", 9 * maxBasins}], 9];
+      s = RawMemoryImport[pSum, {"List", 14}];
+      ffi["ctxDestroy"][ctx];
+      (* -3 and -6 come with a summary; other codes carry no result *)
+      If[! MemberQ[{0, -3, -6}, rc], Return[Failure["CDensityBasinsError", <|"Code" -> rc|>], Module]];
+      n = Round[s[[5]]];
+      <|"status" -> rc, "flags" -> Round[s[[1]]], "nAttractors" -> Round[s[[2]]], "nNuclear" -> Round[s[[3]]],
+        "nNonNuclear" -> Round[s[[4]]], "sumN" -> s[[9]], "nElectrons" -> s[[10]], "closureResidual" -> s[[11]],
+        "sumL" -> s[[12]], "maxAbsL" -> s[[13]], "searchFlags" -> Round[s[[14]]],
+        "basins" -> Table[<|"atomIndex" -> i - 1, "center" -> centers[[i]], atomRowC[rows[[i]]],
+          "report" -> basinReportC[reps[[i]]]|>, {i, n}]|>
     ]
   ]
 ];

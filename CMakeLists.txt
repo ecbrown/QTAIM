@@ -313,6 +313,23 @@ if(UNIX)
 endif()
 add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
+# 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation)
+add_executable(test_density_basins_c tests/test_density_basins.c)
+target_link_libraries(test_density_basins_c PRIVATE qtaim)
+target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_density_basins_c FALSE)
+add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
+set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
+
+add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c "${QTAIM_AMALG_C}")
+target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_density_basins_amalg_internal_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
+add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
+set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
