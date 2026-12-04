@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-20-gd7edbb1-dirty",
+ "qtaim": "v1.6.0-22-g972ea7c-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -725,6 +725,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-lih-rocksalt.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-toy-spacetime",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "A Few-Parameter Model That Shows The Critical Points Of A Moving Density",
+   "source": "site/articles/research-toy-spacetime.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-toy-spacetime.md"
    },
    "problems": []
   },
