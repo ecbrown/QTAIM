@@ -215,21 +215,27 @@ assertTrue[
   "WL15 <-> C17 compatibility basin entry parity"
 ];
 
-(* 7. Cross-Stack WL15 <-> C17 v1.5.0 H2+/HD+ 15-Rung Summit Model Parity *)
-lcSpecHD = <|
-  "isHDPlus" -> 1, "rungFlags" -> 32767, "JRot" -> 1, "RBohr" -> 2.0,
-  "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20,
-  "gammaDampAU" -> 0.01, "lambdaCavAU" -> 0.05, "omegaCavAU" -> 0.435
-|>;
-lcWL = qtaimH2pLChemMax[lcSpecHD];
-lcC  = qtaimCH2pLChemMax[lcSpecHD];
-lcMaxRelDiff = Max[MapThread[
-  Function[{v1, v2}, Abs[v1 - v2] / Max[1.0, Abs[v2]]],
-  {Values[lcWL], Values[lcC]}
-]];
-assertTrue[
-  Keys[lcWL] === Keys[lcC] && lcMaxRelDiff < 1.*^-10,
-  "WL15 <-> C17 HD+ All-Switches-On L_chem Summit 30-observable parity maxRelDiff=" <> ToString[CForm[lcMaxRelDiff]]
+(* 7. Cross-Stack WL15 <-> C17 H2+/HD+ summit parity: results and diagnostics, Indeterminate matched exactly *)
+lcBase = <|"JRot" -> 1, "RBohr" -> 2.0, "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20,
+  "gammaDampAU" -> 0.01, "lambdaCavAU" -> 0.05, "omegaCavAU" -> 0.435|>;
+lcCases = {
+  Join[lcBase, <|"isHDPlus" -> 1, "rungFlags" -> 32767|>],
+  Join[lcBase, <|"isHDPlus" -> 1, "rungFlags" -> 32767 - 48 - 2|>],
+  <|"isHDPlus" -> 0, "rungFlags" -> 1, "RBohr" -> 2.0, "FzAU" -> 0.001|>,
+  <|"isHDPlus" -> 1, "rungFlags" -> 16384 + 64 + 1, "RBohr" -> 2.5, "FzAU" -> -0.002|>
+};
+lcDiff[a_, b_] := Max[0.0, MapThread[
+  Which[NumberQ[#1] && NumberQ[#2], Abs[#1 - #2] / Max[1.0, Abs[#2]], #1 === #2, 0.0, True, Infinity] &,
+  {Values[a], Values[b]}]];
+Do[
+  lcWL = qtaimH2pLChemMax[spec];
+  lcC = qtaimCH2pLChemMax[spec];
+  lcDWL = qtaimH2pLChemMaxDiag[spec];
+  lcDC = qtaimCH2pLChemMaxDiag[spec];
+  lcD = {lcDiff[lcWL, lcC], lcDiff[KeyDrop[lcDWL, "NErrorEstimate"], KeyDrop[lcDC, "NErrorEstimate"]]};
+  assertTrue[Keys[lcWL] === Keys[lcC] && Keys[lcDWL] === Keys[lcDC] && Max[lcD] < 1.*^-10,
+    "WL15 <-> C17 H2+/HD+ summit parity diffs=" <> ToString[InputForm[lcD]]],
+  {spec, lcCases}
 ];
 
 (* Check the C Bethe-log path against the native WL path at independent table nodes. *)

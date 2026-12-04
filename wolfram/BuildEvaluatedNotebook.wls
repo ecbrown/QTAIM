@@ -145,7 +145,7 @@ cell8 = evalPairCell[
 ];
 
 cell9 = evalPairCell[
-  "hdMaxSpec = <|\"isHDPlus\" -> 1, \"rungFlags\" -> 32767, \"JRot\" -> 1, \"RBohr\" -> 2.0,\n" <>
+  "hdMaxSpec = <|\"isHDPlus\" -> 1, \"rungFlags\" -> 32717, \"JRot\" -> 1, \"RBohr\" -> 2.0,\n" <>
   "  \"FzAU\" -> 0.01, \"FxAU\" -> 0.01, \"BzAU\" -> 0.01, \"omegaAU\" -> 0.20,\n" <>
   "  \"gammaDampAU\" -> 0.01, \"lambdaCavAU\" -> 0.05, \"omegaCavAU\" -> 0.435|>;\n" <>
   "hdWL = qtaimH2pLChemMax[hdMaxSpec];\n" <>

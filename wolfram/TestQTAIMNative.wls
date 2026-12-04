@@ -164,15 +164,18 @@ assertTrue[
   "WL native H2+ compatibility basin entry (Becke-grid V_IQA) parity"
 ];
 
-lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 32767, "RBohr" -> 2.0|>];
-lcHD = qtaimH2pLChemMax[<|"isHDPlus" -> 1, "rungFlags" -> 32767, "JRot" -> 1, "RBohr" -> 2.0,
-  "FzAU" -> 0.01, "FxAU" -> 0.01, "BzAU" -> 0.01, "omegaAU" -> 0.20, "gammaDampAU" -> 0.01,
-  "lambdaCavAU" -> 0.05, "omegaCavAU" -> 0.435|>];
+lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 0, "RBohr" -> 2.0|>];
+{lcP, lcM} = Table[qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 1, "RBohr" -> 2.0, "FzAU" -> f|>], {f, {0.0005, -0.0005}}];
+lcDiag = qtaimH2pLChemMaxDiag[<|"isHDPlus" -> 0, "rungFlags" -> 1, "RBohr" -> 2.0, "FzAU" -> 0.0005|>];
+lcHD = qtaimH2pLChemMax[<|"isHDPlus" -> 1, "rungFlags" -> 32767, "RBohr" -> 2.0|>];
 assertTrue[
   Abs[lcH2["EBO"] - (-0.6026342144949)] < 1.*^-9 &&
-  Abs[(lcHD["EIQA1"] + lcHD["EIQA2"]) - lcHD["EtotalMax"]] < 1.*^-14 &&
-  lcHD["NQCCDkHz"] > 55.0 && lcHD["NQCCDkHz"] < 62.0,
-  "WL native v1.5.0 H2+/HD+ L_chem summit-model gates"
+  (* independent variational finite-field solution at R = 2: dN/dF = 3.874138 *)
+  Abs[(lcP["NAtom2"] - lcM["NAtom2"]) / 0.001 - 3.874138] < 2.*^-5 &&
+  Abs[lcDiag["NResidual"]] < 1.*^-10 && Abs[lcDiag["EIQAResidual"]] < 1.*^-10 &&
+  Abs[lcP["EtotalMax"] - lcH2["EBO"] + 0.5 lcP["alphaPar"] 0.0005^2] < 1.*^-14 &&
+  lcHD["NAtom1"] === Indeterminate && lcHD["EDBOC"] === Indeterminate,
+  "WL native H2+/HD+ summit-model gates"
 ];
 
 qedOutsideRange = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 16384, "RBohr" -> 7.01|>];

@@ -861,6 +861,47 @@ typedef struct qtaim_h2p_lchem_result {
     double g_super_norm;
 } qtaim_h2p_lchem_result;
 
+/* Sign convention of this model: a positive F_z (F_x) draws the electron toward +z (+x), toward atom 2.
+ * Populations: the zero-flux surface of the first-order density is followed from the bond critical point and
+ * both atoms are integrated independently; N_atom1 + N_atom2 - 1 is not forced.
+ * NaN marks what the model cannot supply:
+ *  - E_DBOC (MASS_DBOC or NUCLEI_3B): not computed; hence E_total_max;
+ *  - HD+ with NUCLEI_3B: the finite-mass g/u asymmetry, hence every quantity that depends on the density;
+ *  - F_x and F_z both nonzero: the surface is not one of revolution, so no populations;
+ *  - F_x nonzero: no bond-critical-point values;
+ *  - an F_z so strong (or R so large) that the first-order density has no bond critical point or no surface
+ *    reaching the density tail: no BCP, populations or atomic energies;
+ *  - E_IQA_atom1/2: whenever a requested term has no basin partition (transverse field, B^2 diamagnetic,
+ *    DBOC, mass-velocity, recoil, rotation, cavity). Otherwise they are the one-electron IQA energies plus
+ *    each nucleus' contact terms, and their sum is not forced onto E_total_max.
+ * The B-field g-shift anisotropy (DIRAC_B), the rotational g factor (ROT_MAG) and the recoil expression
+ * (DIRAC_NUC) contain coefficients with no cited derivation; qtaim_h2p_lchem_diag.empirical_flags marks them. */
+typedef struct qtaim_h2p_lchem_diag {
+    double   N_residual;        /* N_atom1 + N_atom2 - 1, as computed */
+    double   N_error_estimate;  /* embedded error estimate of the surface-direction quadrature */
+    double   E_el_atom1;        /* one-electron IQA energy of the density (NaN if F_x != 0) */
+    double   E_el_atom2;
+    double   E_el_residual;     /* E_el_atom1 + E_el_atom2 - (E_BO - alpha_par F_z^2 / 2); O(F_z^4) */
+    double   E_IQA_residual;    /* E_IQA_atom1 + E_IQA_atom2 - E_total_max */
+    double   surface_eta_end;   /* eta of the surface at large xi */
+    double   surface_xi_frozen; /* beyond this xi (negligible density) eta is held constant */
+    uint32_t unsupported_flags; /* requested rungs with outputs returned as NaN */
+    uint32_t empirical_flags;   /* requested rungs whose values contain uncited coefficients */
+} qtaim_h2p_lchem_diag;
+
+QTAIM_API int32_t qtaim_h2p_lchem_max_diag(
+    const qtaim_h2p_lchem_params *params,
+    qtaim_h2p_lchem_result *out_res,
+    qtaim_h2p_lchem_diag *diag_out /* may be NULL */);
+
+/* out_diag10: the members of qtaim_h2p_lchem_diag in order */
+QTAIM_API int32_t qtaim_h2p_lchem_max_diag_flat(
+    int32_t is_hd_plus,
+    uint32_t rung_flags,
+    int32_t J_rot,
+    const double *dials9,
+    double *out_diag10);
+
 QTAIM_API int32_t qtaim_h2p_lchem_max(
     const qtaim_h2p_lchem_params *params,
     qtaim_h2p_lchem_result *out_res);

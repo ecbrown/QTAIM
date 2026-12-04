@@ -782,20 +782,52 @@ int main(void)
             }
         }
 #endif
-        if (fabs((rhd.N_atom1 + rhd.N_atom2) - 1.0) > 1e-14 ||
-            fabs((rhd.E_IQA_atom1 + rhd.E_IQA_atom2) - rhd.E_total_max) > 1e-14 ||
-            !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) ||
-            !(fabs(rhd.beta_zzz) > 1e-4) ||
-            !(rhd.n_photon > 1e-4)) {
-            fprintf(stderr, "FAIL: HD+ All-Switches-On summit gate N=%.12f NQCC=%.3f beta=%.3e nph=%.3e\n",
-                    rhd.N_atom1 + rhd.N_atom2, rhd.NQCC_D_kHz, rhd.beta_zzz, rhd.n_photon);
+        if (!isnan(rhd.N_atom1) || !isnan(rhd.E_DBOC) || !isnan(rhd.E_nonBO_shift) || !isnan(rhd.E_total_max) ||
+            !isnan(rhd.E_IQA_atom1) || !isnan(rhd.n_photon)) {
+            fprintf(stderr, "FAIL: HD+ all-rungs unsupported terms must be NaN\n");
             return 1;
         }
+        {
+            /* independent variational finite-field H2+ at R = 2 bohr: dN/dF = 3.874138, dz_BCP/dF = 3.66190 */
+            qtaim_h2p_lchem_params pf = {0};
+            qtaim_h2p_lchem_result rp, rm, r0;
+            qtaim_h2p_lchem_diag dp;
+            pf.R_bohr = 2.0;
+            pf.rung_flags = QTAIM_LCHEM_E_PAR;
+            pf.F_z_au = 0.0005;
+            if (qtaim_h2p_lchem_max_diag(&pf, &rp, &dp) != QTAIM_OK) return 1;
+            pf.F_z_au = -0.0005;
+            if (qtaim_h2p_lchem_max(&pf, &rm) != QTAIM_OK) return 1;
+            pf.F_z_au = 0.0;
+            if (qtaim_h2p_lchem_max(&pf, &r0) != QTAIM_OK) return 1;
+            double dNdF = (rp.N_atom2 - rm.N_atom2) / 0.001;
+            double dzdF = (rp.z_bcp - rm.z_bcp) / 0.001;
+            double stark = rp.E_total_max - r0.E_total_max + 0.5 * r0.alpha_par * 0.0005 * 0.0005;
+            printf("H2+ summit: dN/dF=%.7f dz/dF=%.6f Nres=%.2e IQAres=%.2e\n", dNdF, dzdF, dp.N_residual,
+                   dp.E_IQA_residual);
+            if (fabs(dNdF - 3.874138) > 2e-5 || fabs(fabs(dzdF) - 3.66190) > 2e-5 || fabs(dp.N_residual) > 1e-10 ||
+                fabs(dp.E_IQA_residual) > 1e-10 || fabs(stark) > 1e-14 || dp.unsupported_flags != 0u ||
+                fabs(r0.N_atom1 - 0.5) > 1e-10) {
+                fprintf(stderr, "FAIL: H2+ summit zero-flux gates\n");
+                return 1;
+            }
+        }
+        phd.rung_flags = QTAIM_LCHEM_ALL_MAX & ~(uint32_t)(QTAIM_LCHEM_MASS_DBOC | QTAIM_LCHEM_NUCLEI_3B |
+                                                           QTAIM_LCHEM_E_PERP);
+        {
+            qtaim_h2p_lchem_diag dh;
+            if (qtaim_h2p_lchem_max_diag(&phd, &rhd, &dh) != QTAIM_OK || !(fabs(dh.N_residual) < 1e-10) ||
+                !(rhd.NQCC_D_kHz > 55.0 && rhd.NQCC_D_kHz < 62.0) || !isfinite(rhd.E_total_max) ||
+                !isnan(rhd.E_IQA_atom1) || !(rhd.n_photon > 1e-4) || dh.unsupported_flags != 0u || dh.empirical_flags == 0u) {
+                fprintf(stderr, "FAIL: HD+ summit gate N res=%.3e NQCC=%.3f\n", dh.N_residual, rhd.NQCC_D_kHz);
+                return 1;
+            }
+        }
+        phd.rung_flags = QTAIM_LCHEM_ALL_MAX;
         double dials9[9] = {2.0, 0.01, 0.01, 0.01, 0.20, 0.01, 0.05, 0.435, 0.0};
         double buf30[30] = {0.0};
         if (qtaim_h2p_lchem_max_flat(1, QTAIM_LCHEM_ALL_MAX, 1, dials9, buf30) != QTAIM_OK ||
-            fabs(buf30[15] - rhd.E_total_max) > 1e-15 ||
-            fabs(buf30[26] - rhd.NQCC_D_kHz) > 1e-13) {
+            !isnan(buf30[15]) || fabs(buf30[0] - rhd.E_BO) > 1e-15) {
             fprintf(stderr, "FAIL: qtaim_h2p_lchem_max_flat mismatch\n");
             return 1;
         }

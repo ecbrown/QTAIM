@@ -33,6 +33,7 @@ qtaimCMaxwellFaradayStress44::usage = "qtaimCMaxwellFaradayStress44[eVec3, bVec3
 qtaimCCovariantDipole44::usage = "qtaimCCovariantDipole44[dRaw3, qNet, shiftY3] calls qtaim_covariant_dipole44 in libqtaim.";
 qtaimCDiracPolarMTH::usage = "qtaimCDiracPolarMTH[spinorEven8] calls qtaim_dirac_polar_mth in libqtaim.";
 qtaimCComptonErfCoulomb::usage = "qtaimCComptonErfCoulomb[r, lambdaC] calls qtaim_compton_erf_coulomb in libqtaim.";
+qtaimCH2pLChemMaxDiag::usage = "qtaimCH2pLChemMaxDiag[paramsAssoc] calls qtaim_h2p_lchem_max_diag_flat in libqtaim.";
 qtaimCH2pLChemMax::usage = "qtaimCH2pLChemMax[paramsAssoc] calls qtaim_h2p_lchem_max_flat in libqtaim.";
 
 Begin["`Private`"];
@@ -99,7 +100,8 @@ $ffiSigs = <|
   "covDipole44"   -> {"qtaim_covariant_dipole44", {ptrDoubleType, "CDouble", ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "diracPolar"    -> {"qtaim_dirac_polar_mth", {ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "comptonErf"    -> {"qtaim_compton_erf_coulomb", {"CDouble", "CDouble", ptrDoubleType, ptrDoubleType} -> "CInt"},
-  "h2pLChemMaxFlat" -> {"qtaim_h2p_lchem_max_flat", {"CInt", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"}
+  "h2pLChemMaxFlat" -> {"qtaim_h2p_lchem_max_flat", {"CInt", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "h2pLChemDiagFlat" -> {"qtaim_h2p_lchem_max_diag_flat", {"CInt", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"}
 |>;
 
 ffi[key_String] := Module[{spec},
@@ -628,9 +630,20 @@ $h2pLChemResultKeys = {
   "bF1MHz", "bF2MHz", "NQCCDkHz", "gRot", "nPhoton", "gSuperNorm"
 };
 
+$h2pLChemDiagKeys = {
+  "NResidual", "NErrorEstimate", "EelAtom1", "EelAtom2", "EelResidual", "EIQAResidual",
+  "surfaceEtaEnd", "surfaceXiFrozen", "unsupportedFlags", "empiricalFlags"
+};
+
 qtaimCH2pLChemMax[] := qtaimCH2pLChemMax[<||>];
 
-qtaimCH2pLChemMax[paramsAssoc_Association] := Module[
+qtaimCH2pLChemMax[paramsAssoc_Association] :=
+  h2pLChemCall["h2pLChemMaxFlat", $h2pLChemResultKeys, paramsAssoc];
+
+qtaimCH2pLChemMaxDiag[paramsAssoc_Association] :=
+  h2pLChemCall["h2pLChemDiagFlat", $h2pLChemDiagKeys, paramsAssoc];
+
+h2pLChemCall[symbol_String, keys_List, paramsAssoc_Association] := Module[
   {isHD, fl, jRot, dials, pDials, pOut, rc, b},
   isHD  = Round[Lookup[paramsAssoc, "isHDPlus", 0]];
   fl    = BitAnd[Round[Lookup[paramsAssoc, "rungFlags", 32767]], 32767];
@@ -647,11 +660,11 @@ qtaimCH2pLChemMax[paramsAssoc_Association] := Module[
     Lookup[paramsAssoc, "cAU", 137.035999084]
   }];
   pDials = allocDouble[dials];
-  pOut   = allocZeroDouble[30];
-  rc     = ffi["h2pLChemMaxFlat"][isHD, fl, jRot, pDials, pOut];
-  b      = RawMemoryImport[pOut, {"List", 30}];
+  pOut   = allocZeroDouble[Length[keys]];
+  rc     = ffi[symbol][isHD, fl, jRot, pDials, pOut];
+  b      = RawMemoryImport[pOut, {"List", Length[keys]}];
   If[rc != 0, Return[Failure["CH2pLChemError", <|"Code" -> rc|>], Module]];
-  AssociationThread[$h2pLChemResultKeys, b]
+  AssociationThread[keys, Map[If[NumberQ[#], #, Indeterminate] &, b]]
 ];
 
 End[];

@@ -45,7 +45,8 @@ qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelu
 qtaimComptonErfCoulomb::usage = "qtaimComptonErfCoulomb[r, lambdaC] evaluates the auto-telescoping Compton Erf-Coulomb potential and radial field (exact 1/r when lambdaC <= 0).";
 qtaimComptonPOVMWeight::usage = "qtaimComptonPOVMWeight[sSigned, meanCurvH, lambdaC] evaluates the curvature-corrected Furry-Compton POVM weight (Heaviside when lambdaC <= 0).";
 qtaimWfnFromSectorPlugin::usage = "qtaimWfnFromSectorPlugin[pluginAssoc] builds a tagged wavefunction Association from an osp(2 M_F | 2 M_B) -> G_{4,4,0} sector plugin.";
-qtaimH2pLChemMax::usage = "qtaimH2pLChemMax[paramsAssoc] evaluates the 15-rung H2+/HD+ summit model with a variational Laguerre-Legendre prolate-spheroidal basis. E_QED_tot contains only the fixed-nucleus electronic leading O(alpha^3) Bethe-log radiative contact term, using the published H2+ table for 0 <= R <= 7 bohr; nuclear recoil and higher radiative orders are omitted.";
+qtaimH2pLChemMaxDiag::usage = "qtaimH2pLChemMaxDiag[paramsAssoc] returns the unforced residuals, surface data and unsupported/empirical rung flags of qtaimH2pLChemMax.";
+qtaimH2pLChemMax::usage = "qtaimH2pLChemMax[paramsAssoc] integrates both zero-flux basins independently; outputs this model cannot supply (DBOC, HD+ mass asymmetry, atomic energies of unpartitioned terms) are Indeterminate. It evaluates the 15-rung H2+/HD+ summit model with a variational Laguerre-Legendre prolate-spheroidal basis. E_QED_tot contains only the fixed-nucleus electronic leading O(alpha^3) Bethe-log radiative contact term, using the published H2+ table for 0 <= R <= 7 bohr; nuclear recoil and higher radiative orders are omitted.";
 
 Begin["`Private`"];
 
@@ -2167,9 +2168,168 @@ solveProlateChannelWL[xiQ_List, wXi_List, etaQ_List, wEta_List, rVal_?NumericQ, 
   <|"C" -> cOut, "Eel" -> eEl, "nKeep" -> Length[keepIdx], "T0" -> t0, "V0" -> v0|>
 ];
 
+(* Zero-flux surface and both basins of the clamped sigma density; mirrors qtaim_h2p_solve_basins.
+   The surface eta_s(xi) leaves the bond critical point along d eta/d xi = (1-eta^2) psi_eta/((xi^2-1) psi_xi). *)
+h2pLegendreAll[x_List] := Module[{p, d, dd, n},
+  p = {ConstantArray[1.0, Length[x]], x};
+  d = {ConstantArray[0.0, Length[x]], ConstantArray[1.0, Length[x]]};
+  dd = {ConstantArray[0.0, Length[x]], ConstantArray[0.0, Length[x]]};
+  Do[
+    AppendTo[p, ((2.0 n - 1.0) x p[[n]] - (n - 1.0) p[[n - 1]]) / n];
+    AppendTo[d, d[[n - 1]] + (2.0 n - 1.0) p[[n]]];
+    AppendTo[dd, dd[[n - 1]] + (2.0 n - 1.0) d[[n]]],
+    {n, 2, 15}];
+  {p, d, dd}
+];
+
+h2pRadial[s_, u_] := Module[{eu, y, f, df, lp, a, da},
+  eu = Exp[-s["alpha"] u];
+  y = 2.0 s["alpha"] u;
+  lp = Table[laguerreGenWL[k, 0.0, y], {k, 0, 9}];
+  f = lp eu;
+  df = (-s["alpha"] lp + Table[If[k == 0, 0.0, -2.0 s["alpha"] laguerreGenWL[k - 1, 1.0, y]], {k, 0, 9}]) eu;
+  a = Riffle[f . s["cg"], f . s["cu"]];
+  da = Riffle[df . s["cg"], df . s["cu"]];
+  {a, da, f . s["cpi"], df . s["cpi"]}
+];
+
+(* psi, psi_xi, psi_eta, psi_etaeta, psi_xieta *)
+h2pPsi[a_, da_, eta_] := Module[{p, d, dd},
+  {p, d, dd} = h2pLegendreAll[{N[eta]}];
+  First /@ {a . p, da . p, a . d, a . dd, da . d}
+];
+
+h2pRHS[s_, t_, y_] := Module[{u, xi, r, es, a, da, b, db, v, dEta, sides},
+  u = Exp[t]; xi = 1.0 + u; r = s["R"]; es = y[[1]];
+  If[!(-1.0 < es < 1.0), Return[$Failed, Module]];
+  {a, da, b, db} = h2pRadial[s, u];
+  dEta = 0.0;
+  If[!s["frozen"],
+    v = h2pPsi[a, da, es];
+    If[v[[2]] == 0.0, Return[$Failed, Module]];
+    dEta = (1.0 - es^2) v[[3]] / ((xi + 1.0) v[[2]])];
+  sides = Table[
+    Module[{half, mid, eta, w, p, d, dd, psi, px, pe, pia, rho, dV},
+      half = 0.5 (bounds[[2]] - bounds[[1]]);
+      mid = 0.5 (bounds[[2]] + bounds[[1]]);
+      eta = mid + half s["xGE"];
+      w = 2.0 Pi half s["wGE"];
+      {p, d, dd} = h2pLegendreAll[eta];
+      psi = a . p; px = da . p; pe = a . d;
+      pia = b . p[[1 ;; 15 ;; 2]];
+      rho = psi^2 + pia^2 (u (xi + 1.0)) (1.0 - eta^2);
+      dV = 0.125 r^3 (xi^2 - eta^2);
+      u {Total[w rho dV],
+         Total[w 0.25 r (u (xi + 1.0) px^2 + (1.0 - eta^2) pe^2)],
+         Total[w rho 0.25 r^2 (xi - eta)],
+         Total[w rho 0.25 r^2 (xi + eta)],
+         Total[w rho dV 0.5 r xi eta]}
+    ],
+    {bounds, {{-1.0, es}, {es, 1.0}}}];
+  Join[{dEta}, sides[[1]], sides[[2]]]
+];
+
+$h2pRTol = 1.*^-13;
+$h2pTail = 1.*^-9;
+$h2pDPc = {0.0, 1/5, 3/10, 4/5, 8/9, 1.0, 1.0} // N;
+$h2pDPa = N[{
+  {}, {1/5}, {3/40, 9/40}, {44/45, -56/15, 32/9},
+  {19372/6561, -25360/2187, 64448/6561, -212/729},
+  {9017/3168, -355/33, 46732/5247, 49/176, -5103/18656},
+  {35/384, 0, 500/1113, 125/192, -2187/6784, 11/84}}];
+$h2pDPe = N[{71/57600, 0, -71/16695, 71/1920, -17253/339200, 22/525, -1/40}];
+
+(* returns {y, errN} or $Failed *)
+h2pDopri[s_, t0_, t1_, y0_] := Module[
+  {t = t0, h = (t1 - t0) / 64.0, y = y0, k = ConstantArray[0, 7], errN = 0.0, last, ok, yt, err, d, i, step = 0, fac},
+  k[[1]] = h2pRHS[s, t, y];
+  If[k[[1]] === $Failed, Return[$Failed, Module]];
+  While[step < 100000 && t < t1,
+    step++;
+    last = False;
+    If[t + h >= t1, h = t1 - t; last = True];
+    ok = True;
+    Do[
+      If[ok,
+        yt = y + h ($h2pDPa[[i]] . k[[1 ;; i - 1]]);
+        k[[i]] = h2pRHS[s, t + $h2pDPc[[i]] h, yt];
+        ok = k[[i]] =!= $Failed],
+      {i, 2, 7}];
+    err = 1.*^300;
+    If[ok, d = Abs[h ($h2pDPe . k)]; err = Max[d]];
+    If[err <= $h2pRTol,
+      t = If[last, t1, t + h];
+      y = yt;
+      k[[1]] = k[[7]];
+      errN += d[[2]] + d[[7]];
+      fac = If[err > 0.0, 0.9 ($h2pRTol / err)^0.2, 4.0];
+      h *= Min[4.0, Max[0.5, fac]],
+      h *= If[ok, Max[0.2, 0.9 ($h2pRTol / err)^0.2], 0.25];
+      If[h < 1.*^-12, Return[$Failed, Module]]
+    ]
+  ];
+  If[t >= t1, {y, errN}, $Failed]
+];
+
+h2pSolveBasins[s0_] := Module[
+  {s = s0, a, da, g, xs, gs, brackets, lo, hi, eta, v, rhoB, lapB, slope, den, u0 = 1.*^-13, y, errN = 0.0,
+   t, t1, tMax, uMax, xiFrozen, res, dy, tail, xGE, wGE},
+  {xGE, wGE} = gaussLegendreRule[24];
+  s["xGE"] = N[xGE]; s["wGE"] = N[wGE]; s["frozen"] = False;
+  {a, da} = h2pRadial[s, 0.0][[1 ;; 2]];
+  g[x_] := Module[{w = h2pPsi[a, da, x]}, w[[1]] w[[3]]];
+  xs = Table[-0.99 + 0.01 k, {k, 0, 198}];
+  gs = g /@ xs;
+  brackets = Select[Range[2, 199], gs[[# - 1]] < 0.0 && gs[[#]] >= 0.0 &];
+  If[brackets === {}, Return["NoBCP", Module]];
+  hi = First[SortBy[brackets, Abs[0.5 (xs[[# - 1]] + xs[[#]])] &]];
+  {lo, hi} = {xs[[hi - 1]], xs[[hi]]};
+  Do[eta = 0.5 (lo + hi); If[g[eta] < 0.0, lo = eta, hi = eta], {60}];
+  eta = 0.5 (lo + hi);
+  Do[v = h2pPsi[a, da, eta]; If[v[[4]] != 0.0 && Abs[v[[3]] / v[[4]]] < 1.*^-8, eta -= v[[3]] / v[[4]]], {2}];
+  v = h2pPsi[a, da, eta];
+  rhoB = v[[1]]^2;
+  lapB = (8.0 / (s["R"]^2 (1.0 - eta^2))) v[[1]] (2.0 v[[2]] + (1.0 - eta^2) v[[4]]);
+  den = 2.0 v[[2]] - (1.0 - eta^2) v[[4]];
+  If[den == 0.0, Return[$Failed, Module]];
+  slope = (1.0 - eta^2) v[[5]] / den;
+  y = ConstantArray[0.0, 11];
+  y[[1]] = eta + slope u0;
+  t = Log[u0]; uMax = 60.0 / s["alpha"]; tMax = Log[uMax]; xiFrozen = 1.0 + uMax;
+  While[t < tMax,
+    t1 = t + If[Exp[t] < 1.0 / s["alpha"], 2.0, 0.25];
+    If[t1 > tMax, t1 = tMax];
+    res = h2pDopri[s, t, t1, y];
+    If[res === $Failed,
+      s["frozen"] = True;
+      dy = h2pRHS[s, t, y];
+      If[dy === $Failed, Return[$Failed, Module]];
+      tail = (dy[[2]] + dy[[7]]) / (Exp[t] 2.0 s["alpha"]);
+      If[!(tail < 100 $h2pTail), Return[$Failed, Module]];
+      errN += tail; xiFrozen = 1.0 + Exp[t];
+      Continue[]];
+    y = res[[1]]; errN += res[[2]]; t = t1;
+    If[!s["frozen"],
+      dy = h2pRHS[s, t, y];
+      If[dy === $Failed, Return[$Failed, Module]];
+      If[Exp[t] > 4.0 / s["alpha"] && (dy[[2]] + dy[[7]]) / (Exp[t] 2.0 s["alpha"]) < $h2pTail,
+        s["frozen"] = True; xiFrozen = 1.0 + Exp[t]]]
+  ];
+  <|"eta0" -> eta, "rhoBCP" -> rhoB, "lapBCP" -> lapB, "side" -> {y[[2 ;; 6]], y[[7 ;; 11]]},
+    "errN" -> errN, "xiFrozen" -> xiFrozen, "etaEnd" -> y[[1]]|>
+];
+
 qtaimH2pLChemMax[] := qtaimH2pLChemMax[<||>];
 
-qtaimH2pLChemMax[paramsAssoc_Association] := Module[
+qtaimH2pLChemMax[paramsAssoc_Association] := Module[{r = h2pLChemFull[paramsAssoc]},
+  If[FailureQ[r], r, r[[1]]]
+];
+
+qtaimH2pLChemMaxDiag[paramsAssoc_Association] := Module[{r = h2pLChemFull[paramsAssoc]},
+  If[FailureQ[r], r, r[[2]]]
+];
+
+h2pLChemFull[paramsAssoc_Association] := Module[
   {rVal, fl, isHD, cVal, alphaFS, alpha, xiQ, wXi, etaQ, wEta, xD, wD, tDuff, wtDuff, sDuff, wsDuff,
    chG, chU, chPiu, chPig, cG, eGel, cU, eUel, cPiu, ePiuEl, cPig, ePigEl, t0BO, vne0BO, c0g, e0BO,
    uQ, euQ, yQ, radXiQ, radEtaQ, fS, gEv, gOd, radFxi, radGev, radGod, w2dMat, dVMat, zMat, rcylMat,
@@ -2189,7 +2349,8 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
    jVal, eRot, wDrv, gDamp, reAlphaW, imAlphaW, verdetPerB, betaZZZ, alphaPrimeXY,
    eCavityPF, nPhoton, dPerm, lc, wc, gPF, hPF, em2, zm2, z2m, evPF, vPF, ordPF,
    eQED1, eQED2, lnK0, lnIA2, pref3, eQEDTot, eStarkPar, eStarkPerp, eTotalMax,
-   sharedBulk, eIQA1, eIQA2, gSuperNorm},
+   eIQA1, eIQA2, gSuperNorm, wantDBOC, noAsym, skew3d, unsupported, eNonBO, cPiTotAO, cpiN, bas,
+   nErr, xiFrozen, etaEnd, iqaEl1, iqaEl2, haveSurface, eUnpart, partitioned, res, diag},
 
   rVal = N[Lookup[paramsAssoc, "RBohr", 2.0]];
   If[!(NumberQ[rVal] && rVal > 0.15),
@@ -2293,58 +2454,53 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
   fX    = If[BitAnd[fl, 2] != 0, N[Lookup[paramsAssoc, "FxAU", 0.0]], 0.0];
   bZ    = If[BitAnd[fl, BitOr[4, 256, 4096]] != 0, N[Lookup[paramsAssoc, "BzAU", 0.0]], 0.0];
 
-  cAdR  = 0.25 * t0BO + 0.350159 * Exp[-0.1419 * (rVal - 2.0)];
-  eDBOC = If[BitAnd[fl, BitOr[16, 32]] != 0, cAdR / (2.0 * muNuc), 0.0];
+  (* DBOC and the HD+ finite-mass g/u asymmetry are not supplied by this fixed-R model: Indeterminate, never fitted *)
+  wantDBOC = BitAnd[fl, 48] != 0;
+  noAsym = isHD == 1 && BitAnd[fl, 32] != 0;
+  skew3d = fX != 0.0 && fZ != 0.0;
+  eDBOC = If[wantDBOC, Indeterminate, 0.0];
+  eNonBO = If[noAsym, Indeterminate, 0.0];
+  unsupported = 0;
+  If[wantDBOC, unsupported = BitOr[unsupported, BitAnd[fl, 48]]];
+  If[skew3d, unsupported = BitOr[unsupported, 3]];
 
-  invMDiff  = If[BitAnd[fl, 32] != 0, (1.0 / m1) - (1.0 / m2), 0.0];
-  vAsymVec  = 0.5 * invMDiff * dEGu * zGu * (1.0 + 1.485 / rVal);
-  eNonBO2nd = -Total[(vAsymVec^2) / dEGu];
-  cuStVec   = (vAsymVec + fZ * zGu) / dEGu;
-  cU0Eff    = cuStVec[[1]];
-  sumCu2    = Total[cuStVec^2];
-  cUTotAO   = cuStVec . cU;
-
-  cpiVec  = (fX * xPiu) / dEPiu;
+  cuStVec = fZ zGu / dEGu;
+  sumCu2  = Total[cuStVec^2];
+  cUTotAO = cuStVec . cU[[1 ;; Length[cuStVec]]];
+  cpiVec  = (fX xPiu) / dEPiu;
   sumCpi2 = Total[cpiVec^2];
+  cPiTotAO = cpiVec . cPiu[[1 ;; Length[cpiVec]]];
   normTot = Sqrt[1.0 + sumCu2 + sumCpi2];
-
-  p2qD20 = Table[-2.0 * q * (2 * q + 1) * legendrePWL[2 * q, 0.0], {q, 0, 7}];
-  dpOdd0 = Table[legendreDPWL[2 * q + 1, 0.0], {q, 0, 7}];
-
-  psiBCP   = evalSigmaPtWL[alpha, 1.0, 0.0, c0g, None];
-  rhoBCP   = psiBCP^2;
-  dlp0Vec  = Table[If[p == 0, 0.0, -2.0 * alpha * laguerreGenWL[p - 1, 1.0, 0.0]], {p, 0, 9}];
-  d2etaBCP = Total[Partition[c0g, 8] . p2qD20];
-  dxiBCP   = ((-alpha + dlp0Vec) . Partition[c0g, 8]) . Table[legendrePWL[2 * q, 0.0], {q, 0, 7}];
-  lapBCP   = (8.0 / (rVal^2)) * psiBCP * (2.0 * dxiBCP + d2etaBCP);
-
-  detaChi1 = Total[Partition[cUTotAO, 8] . dpOdd0];
-  zBCP     = If[Abs[d2etaBCP] > 1.*^-14, -0.5 * rVal * detaChi1 / d2etaBCP, 0.0];
-
-  psi0MidVec    = fS . (Partition[c0g, 8] . Table[legendrePWL[2 * q, 0.0], {q, 0, 7}]);
-  d2etaMidVec   = fS . (Partition[c0g, 8] . p2qD20);
-  detaChiMidVec = fS . (Partition[cUTotAO, 8] . dpOdd0);
-  zIasXiVec     = MapThread[
-    Function[{xv, dchi, d2e}, If[Abs[d2e] > 1.*^-14, -0.5 * rVal * xv * dchi / d2e, 0.0]],
-    {xiQ, detaChiMidVec, d2etaMidVec}
-  ];
-  dN2Surf = Total[-0.5 * Pi * (rVal^2) * xiQ * wXi * (psi0MidVec^2) * zIasXiVec / (normTot^2)];
-
-  posEtaMask = Map[Function[{ev}, If[ev > 0.0, 1.0, 0.0]], etaQ];
-  pgMat      = fS . Partition[c0g, 8] . Transpose[gEv];
-  puMat      = fS . Partition[cUTotAO, 8] . Transpose[gOd];
-  dN2Fixed   = Total[2.0 * pgMat * puMat * dVMat * Outer[Times, ConstantArray[1.0, 48], posEtaMask], 2] / (normTot^2);
-  n2Pop      = 0.5 + dN2Fixed + dN2Surf;
-  n1Pop      = 1.0 - n2Pop;
 
   c0gN  = c0g / normTot;
   cuN   = cUTotAO / normTot;
   cuNeg = -cuN;
+  cpiN  = cPiTotAO / normTot;
+
+  n1Pop = n2Pop = zBCP = rhoBCP = lapBCP = iqaEl1 = iqaEl2 = nErr = xiFrozen = etaEnd = Indeterminate;
+  If[!noAsym,
+    haveSurface = True;
+    bas = h2pSolveBasins[<|"R" -> rVal, "alpha" -> alpha, "cg" -> Partition[c0gN, 8],
+      "cu" -> Partition[cuN, 8], "cpi" -> Partition[cpiN, 8]|>];
+    If[bas === "NoBCP" || (bas === $Failed && fZ != 0.0),
+      unsupported = BitOr[unsupported, BitAnd[fl, 1]]; haveSurface = False,
+      If[bas === $Failed, Return[Failure["H2pSurface", <|"RBohr" -> rVal|>], Module]]];
+    If[haveSurface && fX == 0.0,
+      zBCP = 0.5 rVal bas["eta0"]; rhoBCP = bas["rhoBCP"]; lapBCP = bas["lapBCP"]];
+    If[haveSurface && !skew3d,
+      n1Pop = bas["side"][[1, 1]]; n2Pop = bas["side"][[2, 1]];
+      nErr = bas["errN"]; xiFrozen = bas["xiFrozen"]; etaEnd = bas["etaEnd"]];
+    If[haveSurface && fX == 0.0,
+      Module[{a1 = bas["side"][[1]], a2 = bas["side"][[2]], inter},
+        inter = 0.5 (a1[[4]] + a2[[3]]);
+        iqaEl1 = a1[[2]] - a1[[3]] - inter + 0.5 / rVal - fZ a1[[5]] - fZ 0.5 rVal;
+        iqaEl2 = a2[[2]] - a2[[4]] - inter + 0.5 / rVal - fZ a2[[5]] + fZ 0.5 rVal]]
+  ];
 
   psiN1 = evalSigmaPtWL[alpha, 1.0, -1.0, c0gN, cuN];
   psiN2 = evalSigmaPtWL[alpha, 1.0,  1.0, c0gN, cuN];
-  rhoN1 = psiN1^2;
-  rhoN2 = psiN2^2;
+  rhoN1 = If[noAsym, Indeterminate, psiN1^2];
+  rhoN2 = If[noAsym, Indeterminate, psiN2^2];
 
   rRms1 = If[BitAnd[fl, 64] != 0, 0.8414 * fmToBohr, 0.0];
   rRms2 = If[BitAnd[fl, 64] != 0, If[isHD == 1, 2.12799, 0.8414] * fmToBohr, 0.0];
@@ -2461,14 +2617,15 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
       ]]
     ]
   ];
-  betaZZZ      = If[BitAnd[fl, 4096] != 0, -6.0 * cU0Eff * (zGu[[1]]^3) / (dEGu[[1]]^2), 0.0];
+  betaZZZ      = If[BitAnd[fl, 4096] != 0 && noAsym, Indeterminate, 0.0];
   alphaPrimeXY = If[BitAnd[fl, 4096] != 0, bZ * verdetPerB, 0.0];
 
   eCavityPF = 0.0;
   nPhoton   = 0.0;
-  dPerm     = 2.0 * cU0Eff * zGu[[1]];
+  dPerm     = 0.0;
   lc        = N[Lookup[paramsAssoc, "lambdaCavAU", 0.0]];
-  If[BitAnd[fl, 8192] != 0 && lc != 0.0,
+  If[BitAnd[fl, 8192] != 0 && lc != 0.0 && noAsym, eCavityPF = Indeterminate; nPhoton = Indeterminate];
+  If[BitAnd[fl, 8192] != 0 && lc != 0.0 && !noAsym,
     wc  = N[Lookup[paramsAssoc, "omegaCavAU", 0.435]];
     If[wc <= 1.*^-6, wc = 0.435];
     gPF = Sqrt[0.5 * wc] * lc;
@@ -2515,18 +2672,17 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
   ];
   eQEDTot = eQED1 + eQED2;
 
-  eStarkPar  = If[BitAnd[fl, 1] != 0, -dPerm * fZ - 0.5 * alphaPar * (fZ^2), 0.0];
+  eStarkPar  = If[BitAnd[fl, 1] != 0, If[noAsym, Indeterminate, -0.5 * alphaPar * (fZ^2)], 0.0];
   eStarkPerp = If[BitAnd[fl, 2] != 0, -0.5 * alphaPerp * (fX^2), 0.0];
 
-  eTotalMax = e0BO + eStarkPar + eStarkPerp + eMagDia + eDBOC +
-              If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0] +
+  eTotalMax = e0BO + eStarkPar + eStarkPerp + eMagDia + eDBOC + eNonBO +
               eFns + eDiracShift + eRecoilRel + eRot + eCavityPF + eQEDTot;
 
-  sharedBulk = e0BO + eStarkPerp + eMagDia + eDBOC +
-               If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0] +
-               eMV + eRecoilRel + eRot + eCavityPF;
-  eIQA1 = n1Pop * sharedBulk + 0.5 * eStarkPar + eFns1 + eDarwin1 + eQED1;
-  eIQA2 = eTotalMax - eIQA1;
+  eUnpart = eStarkPerp + eMagDia + eDBOC + eNonBO + eMV + eRecoilRel + eRot + eCavityPF;
+  partitioned = NumberQ[eUnpart] && eUnpart == 0.0 && fX == 0.0;
+  eIQA1 = If[partitioned, iqaEl1 + eFns1 + eDarwin1 + eQED1, Indeterminate];
+  eIQA2 = If[partitioned, iqaEl2 + eFns2 + eDarwin2 + eQED2, Indeterminate];
+  If[noAsym, unsupported = BitOr[unsupported, 32]];
 
   gSuperNorm = Sqrt[
     (nPhoton^2) +
@@ -2535,12 +2691,12 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
     ((n2Pop - n1Pop)^2)
   ];
 
-  <|
+  res = <|
     "EBO"           -> e0BO,
     "alphaPar"      -> alphaPar,
     "alphaPerp"     -> alphaPerp,
     "EDBOC"         -> eDBOC,
-    "EnonBOShift"   -> If[BitAnd[fl, 32] != 0, eNonBO2nd, 0.0],
+    "EnonBOShift"   -> eNonBO,
     "NAtom1"        -> n1Pop,
     "NAtom2"        -> n2Pop,
     "zBCP"          -> zBCP,
@@ -2566,7 +2722,20 @@ qtaimH2pLChemMax[paramsAssoc_Association] := Module[
     "gRot"          -> gRotTot,
     "nPhoton"       -> nPhoton,
     "gSuperNorm"    -> gSuperNorm
-  |>
+  |>;
+  diag = <|
+    "NResidual"       -> n1Pop + n2Pop - 1.0,
+    "NErrorEstimate"  -> nErr,
+    "EelAtom1"        -> iqaEl1,
+    "EelAtom2"        -> iqaEl2,
+    "EelResidual"     -> iqaEl1 + iqaEl2 - (e0BO - 0.5 alphaPar fZ^2),
+    "EIQAResidual"    -> eIQA1 + eIQA2 - eTotalMax,
+    "surfaceEtaEnd"   -> etaEnd,
+    "surfaceXiFrozen" -> xiFrozen,
+    "unsupportedFlags" -> unsupported,
+    "empiricalFlags"  -> BitAnd[fl, BitOr[256, 1024, 2048]]
+  |>;
+  {Map[If[NumberQ[#], #, Indeterminate] &, res], Map[If[NumberQ[#], #, Indeterminate] &, diag]}
 ];
 
 End[];
