@@ -593,7 +593,7 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
 ];
 
 qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.02, maxSteps_Integer: 400] := Module[
-  {ptData, sys, evals, evecs, idxMax, vPos, cur, path, atomXYZ, dists, minIdx, step, g1, g2},
+  {ptData, sys, evals, evecs, idxMax, vPos, cur, path, attXYZ, dists, minIdx, step, g1, g2},
   ptData = qtaimEvalDensityPoint[wfn, bcpXYZ, 2, 0];
   {evals, evecs} = Eigensystem[N[(1/2) * (ptData["hess"] + Transpose[ptData["hess"]])]];
   idxMax = First[Ordering[evals, -1]];
@@ -601,13 +601,14 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
   If[vPos . (wfn["atomXYZ"][[2]] - wfn["atomXYZ"][[1]]) < 0, vPos = -vPos];
   cur = N[bcpXYZ] + dirSign * stepBohr * vPos;
   path = {N[bcpXYZ], cur};
-  atomXYZ = N[wfn["atomXYZ"]];
+  (* a path ends at an atom's density maximum, which need not lie on its nucleus (hydrogen) *)
+  attXYZ = findBasinAttractorsWL[wfn, detectMirrorPlanesWL[wfn]]["attXYZ"];
   minIdx = -1;
   Do[
-    dists = Map[Function[{a}, Norm[cur - a]], atomXYZ];
+    dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
     If[Min[dists] < 1.5 * stepBohr,
       minIdx = First[Ordering[dists, 1]] - 1;
-      AppendTo[path, atomXYZ[[minIdx + 1]]];
+      AppendTo[path, attXYZ[[minIdx + 1]]];
       Break[]
     ];
     g1 = N[qtaimEvalDensityPoint[wfn, cur, 1, 0]["grad"]];

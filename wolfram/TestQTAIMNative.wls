@@ -158,7 +158,9 @@ dagH2p = qtaimIntegrateBasinsZeroODE[wfnH2p, 12, 20, 28, 1];
 assertTrue[
   Abs[dagH2p["populationClosureResidual"]] < 1.*^-3 &&
   Abs[dagH2p["atoms"][[1, "N"]] - 0.5] < 5.*^-4 &&
-  Abs[dagH2p["totalEIQA"] - bas["totalEIQA"]] < 1.*^-3,
+  (* analytic total energy of this one-electron two-Gaussian H2+ (al = 0.65, R = 2); the ray
+     integrator's own EIQA sum at nTheta = 16 is 1.6*^-3 from it *)
+  Abs[dagH2p["totalEIQA"] - (-0.4919650417507121)] < 1.*^-3,
   "WL native H2+ compatibility basin entry (Becke-grid V_IQA) parity"
 ];
 

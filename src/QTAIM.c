@@ -1529,7 +1529,14 @@ int32_t qtaim_trace_bond_path(
         return QTAIM_ERR_ARG;
     }
     double *scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
-    if (!scratch) return QTAIM_ERR_NOMEM;
+    double *att_xyz = (double *)malloc((size_t)(3 * wfn->n_atoms + 1) * sizeof(double));
+    double *att_cap = (double *)malloc((size_t)(wfn->n_atoms + 1) * sizeof(double));
+    if (!scratch || !att_xyz || !att_cap) {
+        free(scratch); free(att_xyz); free(att_cap);
+        return QTAIM_ERR_NOMEM;
+    }
+    /* a path ends at an atom's density maximum, which need not lie on its nucleus (hydrogen) */
+    qtaim_find_basin_attractors(wfn, att_xyz, att_cap);
 
     double H[9], eigs[3], V[9];
     qtaim_eval_density_point_buf(wfn, bcp_xyz, 2, scratch, NULL, NULL, H, NULL, NULL, NULL);
@@ -1555,17 +1562,17 @@ int32_t qtaim_trace_bond_path(
         double best_d = 1e30;
         int32_t best_a = -1;
         for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-            double dx = cur[0] - wfn->atom_xyz[3 * a + 0];
-            double dy = cur[1] - wfn->atom_xyz[3 * a + 1];
-            double dz = cur[2] - wfn->atom_xyz[3 * a + 2];
+            double dx = cur[0] - att_xyz[3 * a + 0];
+            double dy = cur[1] - att_xyz[3 * a + 1];
+            double dz = cur[2] - att_xyz[3 * a + 2];
             double d = sqrt(dx * dx + dy * dy + dz * dz);
             if (d < best_d) { best_d = d; best_a = a; }
         }
         if (best_d < 1.5 * step_bohr) {
             term_atom = best_a;
-            path_xyz_out[3 * n_pts + 0] = wfn->atom_xyz[3 * best_a + 0];
-            path_xyz_out[3 * n_pts + 1] = wfn->atom_xyz[3 * best_a + 1];
-            path_xyz_out[3 * n_pts + 2] = wfn->atom_xyz[3 * best_a + 2];
+            path_xyz_out[3 * n_pts + 0] = att_xyz[3 * best_a + 0];
+            path_xyz_out[3 * n_pts + 1] = att_xyz[3 * best_a + 1];
+            path_xyz_out[3 * n_pts + 2] = att_xyz[3 * best_a + 2];
             ++n_pts;
             break;
         }
@@ -1590,7 +1597,7 @@ int32_t qtaim_trace_bond_path(
         ++n_pts;
     }
 
-    free(scratch);
+    free(scratch); free(att_xyz); free(att_cap);
     if (termi_atom_out) *termi_atom_out = term_atom;
     return n_pts;
 }
