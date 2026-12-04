@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "c35c7c9-dirty",
+ "qtaim": "3e971dc-dirty",
  "conventions_sha256": "779269491f589da31909407871f03ed31bded22de7decd736e1b254755b65507",
  "preview": false,
  "sections": [
@@ -218,6 +218,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-h2o-lcao-zero-ode.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-alkane-methyls",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "How long must a straight-chain alkane be before its terminal methyl groups stop interacting appreciably, according to QTAIM?",
+   "source": "site/articles/qa-alkane-methyls.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-alkane-methyls.md"
    },
    "problems": []
   },

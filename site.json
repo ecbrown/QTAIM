@@ -384,6 +384,23 @@
       }
     },
     {
+      "slug": "qa-alkane-methyls",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "How long must a straight-chain alkane be before its terminal methyl groups stop interacting appreciably, according to QTAIM?",
+      "source": "site/articles/qa-alkane-methyls.html",
+      "files": {},
+      "card": "Electron sharing, classical Coulomb energy and group properties of the terminal methyl atoms of all-anti n-alkanes from ethane to dodecane, with the cutoffs, the figure and the limits.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-alkane-methyls.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
