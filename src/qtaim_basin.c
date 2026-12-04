@@ -393,7 +393,7 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     qtaim_ray_scan s;
     s.fd = fd; s.dir = dir; s.scratch = scratch; s.n_cross = 0; s.overflow = 0; s.unlisted = 0;
     double cap = fd->attr_cap[fd->target];
-    double far = 100.0 * reach > QTAIM_RAY_FAR ? 100.0 * reach : QTAIM_RAY_FAR;
+    double r_far = 100.0 * reach > QTAIM_RAY_FAR ? 100.0 * reach : QTAIM_RAY_FAR; /* "far" is a windows.h macro */
     qtaim_probe p[QTAIM_RAY_NPROBE];
     p[0].r = (0.5 * cap < 0.04) ? (0.5 * cap) : 0.04;
     p[0].owner = fd->target;
@@ -401,8 +401,8 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     int np = 1, ended = 0;
     double r = 0.12;
     while (!ended && np < QTAIM_RAY_NPROBE) {
-        if (r >= far) {
-            r = far;
+        if (r >= r_far) {
+            r = r_far;
             ended = 1;
         }
         p[np++] = qtaim_ray_probe(&s, r, QTAIM_PROBE_TOL);

@@ -2520,6 +2520,7 @@ int32_t qtaim_ray_basin_integrals(
     int32_t rc = qtaim_wfn_basin_field(wfn, atom, compute_iqa, att, u, &fd);
     qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, tol_E};
     qtaim_ray_accum a;
+    memset(&a, 0, sizeof(a));
     if (rc == QTAIM_OK) rc = qtaim_basin_ray(&fd, &tol, dir3, &a);
     free(att);
     qtaim_wfn_field_free(u);

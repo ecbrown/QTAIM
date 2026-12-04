@@ -833,6 +833,8 @@ int main(void)
             double oerr = 1.0;
             qtaim_atom_result ar;
             qtaim_basin_report r;
+            memset(&ar, 0, sizeof(ar));
+            memset(&r, 0, sizeof(r));
             snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
             qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
             if (!w || qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 0, 0, &ar, &r) != QTAIM_OK ||
