@@ -36,17 +36,17 @@ math { font-family: "Noto Sans Math", math; }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); max-width: 68ch; }
 header.sec-head { display: grid; gap: 12px; padding-top: 4px; }
-.ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
-.ladder li { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 4px; counter-increment: rung; }
+.ladder { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
+.ladder li { border-top: 1px solid var(--rule); padding: 14px 0 0; display: grid; gap: 4px; counter-increment: rung; }
 .ladder li::before { content: counter(rung); font: 600 13px var(--mono); color: var(--atom); }
 .ladder b { font-family: var(--display); font-weight: 600; }
 .ladder span { font-size: 14px; color: var(--muted); }
 .group { display: grid; gap: 14px; }
-.cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; }
-.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
-.card.pending { background: var(--inset); }
-.card-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-.card h3 a { color: var(--fg); text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
+.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.card { border-top: 1px solid var(--rule); padding: 18px 0 0; display: grid; gap: 8px; }
+.card.pending h3 { color: var(--muted); }
+.card-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
+.card h3 { font-size: 19px; } .card h3 a { color: var(--cm); text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
 .card p { font-size: 14.5px; color: var(--muted); }
 .badge { font: 500 11.5px var(--mono); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
 .card.live .badge { background: var(--diff); color: var(--surface); }
