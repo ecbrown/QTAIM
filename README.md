@@ -61,6 +61,11 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
+## Known issue in 1.6.0: four-component wavefunction files
+
+Do not load a four-component (spinor) `.wfn` or `.wfx` file with the 1.6.0 library: it is accepted, and only the large
+component is returned, without an error. A fix is in progress.
+
 ## Machine-checked proofs
 
 Proofs in Lean are being added, separately from the C library, under [the proof standard](lean/STANDARD.md). No theorem
