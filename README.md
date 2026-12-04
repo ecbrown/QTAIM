@@ -2,7 +2,7 @@
 
 **The orthodox Bader QTAIM, as a C library anyone can link.** Bader's quantum theory of atoms in molecules as
 defined in his 1990 book:
-- the critical points of the electron density (certified, not just found);
+- the critical points of the electron density (a sampled search with a local test of each point; no completeness proof);
 - the bond paths and the molecular graph;
 - the zero-flux interatomic surfaces and the atomic basins;
 - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian L(Ω),

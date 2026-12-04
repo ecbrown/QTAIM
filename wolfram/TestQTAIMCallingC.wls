@@ -98,9 +98,37 @@ wfnH2p = qtaimCreateGTOWfn[specH2p];
 
 cpWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.05}, 1.*^-4];
 cpC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 0.0, 1.05}, 1.*^-4];
-assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP certified"];
+assertTrue[cpWL["localTestPassed"] == 1 && cpC["localTestPassed"] == 1, "Cross-stack BCP local test"];
+cpFarWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+cpFarC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+assertTrue[{cpFarWL["status"], cpFarWL["localTestPassed"]} === {-6, 0} && {cpFarC["status"], cpFarC["localTestPassed"]} === {-6, 0} &&
+  cpFarWL["krawczykRadius"] == -1.0 && cpFarC["krawczykRadius"] == -1.0, "Cross-stack non-convergence status"];
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
+
+(* Critical-point search through the FFI. There is no native Wolfram mirror of the search, so each point is checked
+   with the native certification, and H2+ has exactly two maxima and the bond point between them. *)
+cpsC = qtaimCSearchCriticalPoints[specH2p];
+assertTrue[cpsC["status"] == 0 && cpsC["counts"] == {2, 1, 0, 0} && cpsC["poincareHopf"] == 1,
+  "C17 H2+ critical-point search via WL15 FFI: " <> ToString[InputForm[{cpsC["status"], cpsC["counts"]}]]];
+assertTrue[
+  And @@ Map[
+    Function[{cp}, With[{n = qtaimCertifyCriticalPoint[wfnH2p, cp["xyz"], 1.*^-4]},
+      n["signature"] == cp["signature"] && Max[Abs[N[n["xyz"]] - cp["xyz"]]] < 1.*^-8]],
+    cpsC["criticalPoints"]],
+  "WL15 native certification of the searched points"];
+
+(* Inertia of small symmetric matrices: native mirror against C17 *)
+inertiaCases = {
+  {DiagonalMatrix[{-1.*^9, -1.*^9, -1.*^9, -1.*^-2}], None},
+  {1.*^-20 {{2.0, 1.0, 0.3, -0.2}, {1.0, -1.5, 0.4, 0.1}, {0.3, 0.4, 0.7, 0.5}, {-0.2, 0.1, 0.5, -0.9}}, None},
+  {{{1.0, 1.0}, {1.0, 1.0}}, None},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 2.8*^-17}], 1.*^-15 IdentityMatrix[4]},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 0.}], None}};
+assertTrue[
+  And @@ Map[qtaimSymmetricInertia[#[[1]], #[[2]]] === qtaimCSymmetricInertia[#[[1]], #[[2]]] &, inertiaCases],
+  "WL15 <-> C17 symmetric inertia parity"];
+assertTrue[qtaimCSymmetricInertia[inertiaCases[[1, 1]]]["nNeg"] == 4, "C17 equilibrated inertia of a graded diagonal"];
 
 (* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
 rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};

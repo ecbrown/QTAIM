@@ -21,7 +21,9 @@ qtaimCLXYZToKeithType::usage = "qtaimCLXYZToKeithType[{lx, ly, lz}] calls qtaim_
 qtaimCBoysBatch::usage = "qtaimCBoysBatch[mMax, tList] calls qtaim_boys_batch in libqtaim.";
 qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-Davidson S, T, and V_nuc matrices via libqtaim.";
 qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
+qtaimCSearchCriticalPoints::usage = "qtaimCSearchCriticalPoints[spec, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_flat in libqtaim: a sampled critical-point search with its Poincare-Hopf sum as computed (no Wolfram-native mirror).";
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
+qtaimCSymmetricInertia::usage = "qtaimCSymmetricInertia[a, err, tol] calls qtaim_symmetric_inertia in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
@@ -71,6 +73,10 @@ $ffiSigs = <|
       "Integer64", ptrDoubleType, "CInt", "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "certifyCPFlat" -> {"qtaim_certify_cp_flat", {"OpaqueRawPointer", ptrDoubleType, "CDouble", ptrDoubleType} -> "CInt"},
+  "searchCPFlat"  -> {"qtaim_search_critical_points_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CDouble", "CDouble", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "symInertia"    -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
+  "symInertiaNoErr" -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, "OpaqueRawPointer", "CDouble", ptrInt32Type} -> "CInt"},
   "sylvester4D"   -> {"qtaim_spacetime_sylvester_4d", {ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
   "evalMaxwellBatch" -> {"qtaim_eval_maxwell_fields_batch", {
       "OpaqueRawPointer", "OpaqueRawPointer",
@@ -267,7 +273,8 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
       pBuf  = allocZeroDouble[14];
       rc = ffi["certifyCPFlat"][wfnPtr, pSeed, N[halfWidth], pBuf];
       b = RawMemoryImport[pBuf, {"List", 14}];
-      If[rc != 0, Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
+      (* -6: Newton did not converge; the outputs hold the last iterate *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
       <|
         "xyz"            -> b[[1 ;; 3]],
         "rho"            -> b[[4]],
@@ -278,8 +285,37 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
         "rank"           -> Round[b[[11]]],
         "signature"      -> Round[b[[12]]],
         "type"           -> Round[b[[13]]],
-        "certified"      -> Round[b[[14]]]
+        "localTestPassed" -> Round[b[[14]]],
+        "certified"      -> Round[b[[14]]], (* deprecated key *)
+        "status"         -> rc
       |>
+    ]
+  ]
+];
+
+qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pCPs, pRep, rc, r, flat, cps},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pCPs = allocZeroDouble[14 * maxCPs];
+      pRep = allocZeroDouble[20];
+      rc = ffi["searchCPFlat"][ctx, wfnPtr, N[rhoFloor], N[boxMargin], maxRounds, maxCPs, pCPs, pRep];
+      r = RawMemoryImport[pRep, {"List", 20}];
+      flat = RawMemoryImport[pCPs, {"List", 14 * maxCPs}];
+      ffi["ctxDestroy"][ctx];
+      (* -3 truncated and -6 Poincare-Hopf mismatch still fill the outputs *)
+      If[! MemberQ[{0, -3, -6}, rc], Return[Failure["CCPSearchError", <|"Code" -> rc|>], Module]];
+      cps = Map[
+        Function[{b}, <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]],
+          "laplacian" -> b[[9]], "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]],
+          "type" -> Round[b[[13]]], "localTestPassed" -> Round[b[[14]]], "certified" -> Round[b[[14]]]|>],
+        Take[Partition[flat, 14], Round[r[[3]]]]
+      ];
+      <|"status" -> rc, "flags" -> Round[r[[1]]], "nFound" -> Round[r[[2]]], "counts" -> Round[r[[4 ;; 7]]],
+        "poincareHopf" -> Round[r[[8]]], "nDegenerate" -> Round[r[[9]]], "rounds" -> Round[r[[11]]],
+        "criticalPoints" -> cps|>
     ]
   ]
 ];
@@ -289,8 +325,21 @@ qtaimCSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{pH, pOut, 
   pOut = allocZeroInt32[2];
   rc = ffi["sylvester4D"][pH, N[eigTol], pOut];
   out = RawMemoryImport[pOut, {"List", 2}];
-  If[rc != 0, Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
-  <|"rank" -> out[[1]], "signature" -> out[[2]]|>
+  (* -6: some eigenvalue is undetermined; the outputs hold the decided ones *)
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
+  <|"rank" -> out[[1]], "signature" -> out[[2]], "status" -> rc|>
+];
+
+qtaimCSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[{pA, pE, pOut, rc, out},
+  pA = allocDouble[a];
+  pOut = allocZeroInt32[4];
+  rc = If[err === None,
+    ffi["symInertiaNoErr"][Length[a], pA, OpaqueRawPointer[0], N[tol], pOut],
+    pE = allocDouble[err];
+    ffi["symInertia"][Length[a], pA, pE, N[tol], pOut]];
+  out = RawMemoryImport[pOut, {"List", 4}];
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CInertiaError", <|"Code" -> rc|>], Module]];
+  <|"nPos" -> out[[1]], "nNeg" -> out[[2]], "nZero" -> out[[3]], "nUndetermined" -> out[[4]], "status" -> rc|>
 ];
 
 qtaimCEvalMaxwellFieldsBatch[

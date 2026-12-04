@@ -1,6 +1,6 @@
 /*
  * QTAIM.c — Stack 1 Core: Contexts, Parallel Pool, Solid Harmonics (s..i),
- *           Analytic Density/Kinetic Jets, Certified Critical Points,
+ *           Analytic Density/Kinetic Jets, Critical Points,
  *           4D Spacetime Sylvester Inertia, Punctured-Maxwell Fields, & Basins
  *
  * Consults CONVENTIONS.md (qtaim.conventions.v1) and implements include/QTAIM.h.
@@ -1252,19 +1252,26 @@ int32_t qtaim_eval_density_batch(
 }
 
 /* -------------------------------------------------------------------------
- * 5. Small Jacobi Helper, Certified Critical Points, & 4D Sylvester Inertia
+ * 5. Small Jacobi Helper & Critical-Point Refinement
  * ------------------------------------------------------------------------- */
 
 QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs)
 {
     double A[16] = {0.0};
     double V[16] = {0.0};
+    double big = 0.0;
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < n; ++j) {
-            A[i * n + j] = 0.5 * (A_in[i * n + j] + A_in[j * n + i]);
+            A[i * n + j] = 0.5 * A_in[i * n + j] + 0.5 * A_in[j * n + i];
             V[i * n + j] = (i == j) ? 1.0 : 0.0;
+            if (fabs(A[i * n + j]) > big) big = fabs(A[i * n + j]);
         }
     }
+    /* work on the matrix scaled exactly (by a power of two) to unit magnitude, so that the stopping test below does
+     * not depend on the units of A */
+    int scale = 0;
+    if (big > 0.0 && isfinite(big)) (void)frexp(big, &scale);
+    for (int i = 0; i < n * n; ++i) A[i] = ldexp(A[i], -scale);
     for (int sweep = 0; sweep < 60; ++sweep) {
         double max_off = 0.0;
         int p = 0, q = 1;
@@ -1295,7 +1302,7 @@ QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, d
             V[r * n + q] = s * vrp + c * vrq;
         }
     }
-    for (int i = 0; i < n; ++i) evals[i] = A[i * n + i];
+    for (int i = 0; i < n; ++i) evals[i] = ldexp(A[i * n + i], scale);
     for (int i = 0; i < n - 1; ++i) {
         int m = i;
         for (int j = i + 1; j < n; ++j) if (evals[j] < evals[m]) m = j;
@@ -1341,12 +1348,13 @@ int32_t qtaim_refine_and_certify_cp(
     for (int it = 0; it < 35; ++it) {
         qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
         double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-        if (gn < 1e-13) break;
         if (qtaim_inv3x3(H, invH) != 0) break;
         double sx = invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2];
         double sy = invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2];
         double sz = invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2];
         double sn = sqrt(sx * sx + sy * sy + sz * sz);
+        /* a small gradient alone is not convergence: in a flat tail the point may still be far away */
+        if (gn < 1e-13 && sn < 1e-8) break;
         if (sn > 0.25) { double sc = 0.25 / sn; sx *= sc; sy *= sc; sz *= sc; }
         x[0] -= sx; x[1] -= sy; x[2] -= sz;
     }
@@ -1354,6 +1362,9 @@ int32_t qtaim_refine_and_certify_cp(
     qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
     double eigs[3];
     qtaim_jacobi_sym(3, H, eigs, NULL);
+    /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
+    double left[3];
+    int converged = qtaim_newton_step3(H, g, left) && sqrt(left[0] * left[0] + left[1] * left[1] + left[2] * left[2]) < 1e-8;
 
     double max_eig = fabs(eigs[0]);
     if (fabs(eigs[1]) > max_eig) max_eig = fabs(eigs[1]);
@@ -1375,10 +1386,10 @@ int32_t qtaim_refine_and_certify_cp(
         else if (sig == 3)  ctype = QTAIM_CP_CAGE;
     }
 
-    int32_t certified = 0;
+    int32_t passed = 0;
     double k_rad = -1.0;
     double rad = (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4;
-    if (rank == 3 && qtaim_inv3x3(H, invH) == 0) {
+    if (converged && rank == 3 && qtaim_inv3x3(H, invH) == 0) {
         double y0 = fabs(invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2]);
         double y1 = fabs(invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2]);
         double y2 = fabs(invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2]);
@@ -1405,8 +1416,11 @@ int32_t qtaim_refine_and_certify_cp(
                 }
             }
         }
-        k_rad = y_inf + 1.25 * max_norm * rad;
-        if (k_rad < rad && 1.25 * max_norm < 1.0 && rho > 1e-12) certified = 1;
+        double bound = y_inf + 1.25 * max_norm * rad;
+        if (bound < rad && 1.25 * max_norm < 1.0 && rho > 1e-12) {
+            passed = 1;
+            k_rad = bound;
+        }
     }
 
     free(scratch);
@@ -1419,8 +1433,8 @@ int32_t qtaim_refine_and_certify_cp(
     cp_out->rank = rank;
     cp_out->signature = sig;
     cp_out->type = ctype;
-    cp_out->certified = certified;
-    return QTAIM_OK;
+    cp_out->local_test_passed = passed;
+    return converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
 }
 
 int32_t qtaim_certify_cp_flat(
@@ -1429,7 +1443,7 @@ int32_t qtaim_certify_cp_flat(
     if (!out_buf14) return QTAIM_ERR_ARG;
     qtaim_cp cp;
     int32_t rc = qtaim_refine_and_certify_cp(wfn, seed_xyz, krawczyk_box_halfwidth, &cp);
-    if (rc != QTAIM_OK) return rc;
+    if (rc != QTAIM_OK && rc != QTAIM_ERR_CONVERGE) return rc;
     out_buf14[0]  = cp.xyz[0];
     out_buf14[1]  = cp.xyz[1];
     out_buf14[2]  = cp.xyz[2];
@@ -1443,77 +1457,8 @@ int32_t qtaim_certify_cp_flat(
     out_buf14[10] = (double)cp.rank;
     out_buf14[11] = (double)cp.signature;
     out_buf14[12] = (double)cp.type;
-    out_buf14[13] = (double)cp.certified;
-    return QTAIM_OK;
-}
-
-int32_t qtaim_find_critical_points(
-    qtaim_ctx *ctx,
-    const qtaim_wfn *wfn,
-    int32_t max_cps,
-    qtaim_cp *cps_out,
-    int32_t *counts_nbrc_out,
-    int32_t *euler_out)
-{
-    (void)ctx;
-    if (!wfn || max_cps <= 0 || !cps_out) return QTAIM_ERR_ARG;
-    int32_t n_found = 0;
-    int32_t n_seeds = wfn->n_atoms + (wfn->n_atoms * (wfn->n_atoms - 1)) / 2 * 5 + 1;
-    double *seeds = (double *)calloc((size_t)(n_seeds * 3), sizeof(double));
-    if (!seeds) return QTAIM_ERR_NOMEM;
-
-    int32_t ns = 0;
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        seeds[3 * ns + 0] = wfn->atom_xyz[3 * a + 0];
-        seeds[3 * ns + 1] = wfn->atom_xyz[3 * a + 1];
-        seeds[3 * ns + 2] = wfn->atom_xyz[3 * a + 2];
-        ++ns;
-    }
-    static const double fracs[5] = {0.25, 0.38, 0.50, 0.62, 0.75};
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        for (int32_t b = a + 1; b < wfn->n_atoms; ++b) {
-            for (int f = 0; f < 5; ++f) {
-                double t = fracs[f];
-                seeds[3 * ns + 0] = (1.0 - t) * wfn->atom_xyz[3 * a + 0] + t * wfn->atom_xyz[3 * b + 0];
-                seeds[3 * ns + 1] = (1.0 - t) * wfn->atom_xyz[3 * a + 1] + t * wfn->atom_xyz[3 * b + 1];
-                seeds[3 * ns + 2] = (1.0 - t) * wfn->atom_xyz[3 * a + 2] + t * wfn->atom_xyz[3 * b + 2];
-                ++ns;
-            }
-        }
-    }
-    if (wfn->n_atoms >= 3) {
-        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-            seeds[3 * ns + 0] += wfn->atom_xyz[3 * a + 0] / (double)wfn->n_atoms;
-            seeds[3 * ns + 1] += wfn->atom_xyz[3 * a + 1] / (double)wfn->n_atoms;
-            seeds[3 * ns + 2] += wfn->atom_xyz[3 * a + 2] / (double)wfn->n_atoms;
-        }
-        ++ns;
-    }
-
-    for (int32_t is = 0; is < ns && n_found < max_cps; ++is) {
-        qtaim_cp cand;
-        if (qtaim_refine_and_certify_cp(wfn, &seeds[3 * is], 1e-4, &cand) != QTAIM_OK) continue;
-        if (cand.grad_norm > 1e-9 || cand.rho < 1e-10 || cand.rank < 3) continue;
-        int dup = 0;
-        for (int32_t j = 0; j < n_found; ++j) {
-            double dx = cand.xyz[0] - cps_out[j].xyz[0];
-            double dy = cand.xyz[1] - cps_out[j].xyz[1];
-            double dz = cand.xyz[2] - cps_out[j].xyz[2];
-            if (dx * dx + dy * dy + dz * dz < 1e-6) { dup = 1; break; }
-        }
-        if (!dup) cps_out[n_found++] = cand;
-    }
-    free(seeds);
-
-    int32_t nbrc[4] = {0, 0, 0, 0};
-    for (int32_t j = 0; j < n_found; ++j) {
-        if (cps_out[j].type >= QTAIM_CP_ATTRACTOR && cps_out[j].type <= QTAIM_CP_CAGE) {
-            nbrc[cps_out[j].type - 1] += 1;
-        }
-    }
-    if (counts_nbrc_out) memcpy(counts_nbrc_out, nbrc, 4 * sizeof(int32_t));
-    if (euler_out) *euler_out = nbrc[0] - nbrc[1] + nbrc[2] - nbrc[3];
-    return n_found;
+    out_buf14[13] = (double)cp.local_test_passed;
+    return rc;
 }
 
 int32_t qtaim_trace_bond_path(
@@ -1600,27 +1545,6 @@ int32_t qtaim_trace_bond_path(
     free(scratch); free(att_xyz); free(att_cap);
     if (termi_atom_out) *termi_atom_out = term_atom;
     return n_pts;
-}
-
-int32_t qtaim_spacetime_sylvester_4d(
-    const double *hess4x4_rowmajor, double eig_tol, int32_t *rank_sig_out)
-{
-    if (!hess4x4_rowmajor || !rank_sig_out) return QTAIM_ERR_ARG;
-    double eigs[4];
-    qtaim_jacobi_sym(4, hess4x4_rowmajor, eigs, NULL);
-    double s_max = 0.0;
-    for (int k = 0; k < 4; ++k) if (fabs(eigs[k]) > s_max) s_max = fabs(eigs[k]);
-    double tol = ((eig_tol > 0.0) ? eig_tol : 1e-10) * ((s_max > 0.0) ? s_max : 1.0);
-    int32_t n_pos = 0, n_neg = 0;
-    if (s_max > 0.0) {
-        for (int k = 0; k < 4; ++k) {
-            if (eigs[k] > tol) ++n_pos;
-            else if (eigs[k] < -tol) ++n_neg;
-        }
-    }
-    rank_sig_out[0] = n_pos + n_neg;
-    rank_sig_out[1] = n_pos - n_neg;
-    return QTAIM_OK;
 }
 
 /* -------------------------------------------------------------------------

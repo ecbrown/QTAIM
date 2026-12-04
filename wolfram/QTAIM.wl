@@ -22,9 +22,10 @@ qtaimBoysBatch::usage = "qtaimBoysBatch[mMax, tList] evaluates F_0..F_mMax acros
 qtaimCreateGTOWfn::usage = "qtaimCreateGTOWfn[assoc] constructs a pure mathematical GTO wavefunction Association with analytic AO, natural-orbital, and Hermite-Maxwell tables.";
 qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO values (0), gradients (1), and Hessians (2) at xyz.";
 qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts.";
-qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point via Newton-Raphson and certifies existence/uniqueness inside seed +- halfWidth via interval Krawczyk contraction.";
+qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point by Newton-Raphson and applies a contraction test sampled at 27 points of a box of half width halfWidth; \"localTestPassed\" is not a proof (\"certified\" is its deprecated key) and \"status\" is -6 without convergence.";
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
-qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] classifies a 4x4 symmetric spacetime Hessian under West-Coast (+,-,-,-) signature.";
+qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
+qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
 qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2 Pi / p) R_{t,u,v}^{(0)}(p, P - r) for all t + u + v <= lTop.";
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
@@ -536,16 +537,19 @@ qtaimEvalDensityPoint[wfn_Association, xyz_List, derivOrder_Integer, needKin_Int
 qtaimEvalDensityBatch[wfn_Association, pts_List, derivOrder_Integer: 0, needKin_Integer: 0] :=
   Map[Function[{pt}, qtaimEvalDensityPoint[wfn, pt, derivOrder, needKin]], pts];
 
-(* Refine & Krawczyk-certify a 3D critical point of rho(r) *)
+(* Refine a 3D critical point of rho(r) and apply the sampled local test; the name "Certify" is historical.
+   status is 0 when the iteration converged, else -6 *)
 qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := Module[
-  {x, it, ptData, g, h, step, eigs, rank, sig, cpType, rad, invH, corners, maxDiffH, yPt, kRad, certified},
+  {x, it, ptData, g, h, step, eigs, rank, sig, cpType, rad, invH, corners, maxDiffH, yPt, kRad, bound, passed,
+   evals, evecs, big, gk, left, converged},
   x = seedXYZ;
   Do[
     ptData = qtaimEvalDensityPoint[wfn, x, 2, 0];
     g = ptData["grad"];
     h = ptData["hess"];
-    If[Norm[g] < 10^-13, Break[]];
-    step = Quiet[Check[LinearSolve[h, g], {0, 0, 0}]];
+    step = Quiet[Check[LinearSolve[h, g], None]];
+    If[step === None, Break[]];
+    If[Norm[g] < 10^-13 && Norm[step] < 10^-8, Break[]];
     If[Norm[step] > 0.25, step = 0.25 * step / Norm[step]];
     x = x - step,
     {it, 1, 35}
@@ -554,8 +558,18 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
   g = ptData["grad"];
   h = (1/2) * (ptData["hess"] + Transpose[ptData["hess"]]);
   eigs = Sort[Eigenvalues[N[h]]];
-  rank = Count[eigs, _?(Abs[#] > 10^-10 &)];
-  sig = Count[eigs, _?(# > 10^-10 &)] - Count[eigs, _?(# < -10^-10 &)];
+  {evals, evecs} = Eigensystem[N[h]];
+  big = Max[Abs[evals]];
+  (* the Newton step left at the final point, in the eigenbasis; none where the Hessian vanishes *)
+  converged = big > 0 && (
+    left = Total[Table[
+      gk = Normalize[evecs[[k]]] . N[g];
+      If[Abs[evals[[k]]] < 10^-10 big && Abs[gk] < 10^-12 big, {0., 0., 0.},
+        Normalize[evecs[[k]]] gk / (If[evals[[k]] < 0, -1, 1] Max[Abs[evals[[k]]], 10^-14 big])],
+      {k, 3}]];
+    Norm[left] < 10^-8);
+  rank = If[big > 10^-12, Count[eigs, _?(Abs[#] > 10^-10 big &)], 0];
+  sig = If[big > 10^-12, Count[eigs, _?(# > 10^-10 big &)] - Count[eigs, _?(# < -10^-10 big &)], 0];
   cpType = Which[
     rank < 3, 0,
     sig == -3, 1,
@@ -566,9 +580,9 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
   ];
   rad = N[halfWidth];
   invH = Quiet[Check[Inverse[N[h]], None]];
-  certified = 0;
+  passed = 0;
   kRad = -1.0;
-  If[invH =!= None && rank == 3,
+  If[converged && invH =!= None && rank == 3,
     corners = Tuples[{-rad, 0.0, rad}, 3];
     maxDiffH = Max[
       Map[
@@ -579,8 +593,8 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
       ]
     ];
     yPt = Norm[invH . N[g], Infinity];
-    kRad = yPt + 1.25 * maxDiffH * rad;
-    If[kRad < rad && 1.25 * maxDiffH < 1.0, certified = 1]
+    bound = yPt + 1.25 * maxDiffH * rad;
+    If[bound < rad && 1.25 * maxDiffH < 1.0 && ptData["rho"] > 10^-12, passed = 1; kRad = bound]
   ];
   <|
     "xyz" -> x,
@@ -592,7 +606,9 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
     "rank" -> rank,
     "signature" -> sig,
     "type" -> cpType,
-    "certified" -> certified
+    "localTestPassed" -> passed,
+    "certified" -> passed, (* deprecated key *)
+    "status" -> If[converged, 0, -6]
   |>
 ];
 
@@ -628,12 +644,48 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
   <|"path" -> path, "terminusAtom0Based" -> minIdx|>
 ];
 
-qtaimSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{hSym, eigs, nPos, nNeg},
-  hSym = (1/2) * (hess4x4 + Transpose[hess4x4]);
-  eigs = Eigenvalues[N[hSym]];
-  nPos = Count[eigs, _?(# > eigTol &)];
-  nNeg = Count[eigs, _?(# < -eigTol &)];
-  <|"rank" -> nPos + nNeg, "signature" -> nPos - nNeg, "eigenvalues" -> Sort[eigs]|>
+(* Half the binary exponent of r > 0, toward zero *)
+qtaimHalfExp[r_] := IntegerPart[MantissaExponent[r, 2][[2]] / 2];
+
+(* Inertia after an equilibrating diagonal congruence by powers of two; mirrors qtaim_symmetric_inertia *)
+qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[
+  {n, aS, eS, idx, m, big, sub, s, fixed, k, it, r, step, b, f, e, cut, nPos, nNeg, nUnd},
+  n = Length[a];
+  aS = N[(a + Transpose[a]) / 2];
+  eS = If[err === None, ConstantArray[0., {n, n}], N[MapThread[Max, {err, Transpose[err]}, 2]]];
+  idx = Select[Range[n], Max[Abs[aS[[#]]], eS[[#]]] > 0 &];
+  m = Length[idx];
+  {nPos, nNeg, nUnd} = {0, 0, 0};
+  If[m > 0,
+    big = Max[Abs[aS], eS];
+    sub = aS[[idx, idx]];
+    s = If[err === None, Abs[sub], MapThread[Max, {eS[[idx, idx]], $MachineEpsilon Abs[sub]}, 2]];
+    fixed = If[err === None, Map[Max[Abs[#]] <= 64 $MachineEpsilon big &, sub], ConstantArray[False, m]];
+    k = Map[If[#, -qtaimHalfExp[big], 0] &, fixed];
+    Do[
+      step = Table[
+        If[fixed[[i]], 0,
+          r = Max[Table[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}]];
+          If[r > 0, -qtaimHalfExp[r], 0]],
+        {i, m}];
+      k += step;
+      If[Max[Abs[step]] == 0, Break[]],
+      {it, 64}];
+    b = Table[sub[[i, j]] 2.^(k[[i]] + k[[j]]), {i, m}, {j, m}];
+    f = Max[Table[Sum[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}], {i, m}]];
+    e = Eigenvalues[b];
+    cut = If[err === None, If[tol > 0, tol, 1.*^-10] Max[Abs[e]], f + 8 m $MachineEpsilon Max[Abs[b]]];
+    nPos = Count[e, _?(# > cut &)];
+    nNeg = Count[e, _?(# < -cut &)];
+    nUnd = m - nPos - nNeg
+  ];
+  <|"nPos" -> nPos, "nNeg" -> nNeg, "nZero" -> n - m, "nUndetermined" -> nUnd, "status" -> If[nUnd == 0, 0, -6]|>
+];
+
+qtaimSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{in},
+  in = qtaimSymmetricInertia[hess4x4, None, eigTol];
+  <|"rank" -> in["nPos"] + in["nNeg"], "signature" -> in["nPos"] - in["nNeg"], "status" -> in["status"],
+    "eigenvalues" -> Sort[Eigenvalues[N[(hess4x4 + Transpose[hess4x4]) / 2]]]|>
 ];
 
 (* Exact potential & electric field of an AO symmetric mode matrix M at target points *)
@@ -1361,7 +1413,7 @@ qtaimIASGaussMaxwellZeroODE[
   segRho = Map[Function[{pt}, N[qtaimEvalDensityPoint[wfn, pt, 0, 0]["rho"]]], segPts];
   minIdx = First[Ordering[segRho, 1]];
   cp = qtaimCertifyCriticalPoint[wfn, segPts[[minIdx]], 1.*^-4];
-  If[cp["type"] != 2,
+  If[cp["status"] != 0 || cp["type"] != 2,
     Return[Failure["NoBondCriticalPoint", cp], Module]
   ];
   bcp = N[cp["xyz"]];

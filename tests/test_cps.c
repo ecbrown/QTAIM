@@ -1,0 +1,470 @@
+/*
+ * test_cps.c — Critical-point search against independently computed point sets
+ *
+ * Reference points: a separate multistart Newton search over its own density evaluator (numpy on the primitives, no
+ * libqtaim) on the same wavefunctions and model densities, with density floor 1e-10 and box margin 12, except that the
+ * tabulated tetrahedrane (floor 1e-6, margin 8), H2CO (margin 8) and model sets (margin 6) used smaller boxes; the
+ * first two were repeated at 1e-10 and 12 with the same sets. The reference is a sampled search too: with a 0.6 bohr
+ * seed grid it missed both cages of the cluster model, found at 0.35 bohr. Agreement is evidence, not a proof of
+ * completeness. Positions in bohr.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include "QTAIM.h"
+
+#include <math.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAXCP 64
+
+typedef struct ref_cp {
+    int32_t signature;
+    double  xyz[3];
+} ref_cp;
+
+static const ref_cp ref_tet[23] = {
+    {-3, {-2.11340467, -2.11340467, 2.11340467}},
+    {-3, {-2.11340467, 2.11340467, -2.11340467}},
+    {-3, {-0.97579223, -0.97579223, 0.97579223}},
+    {-3, {-0.97579223, 0.97579223, -0.97579223}},
+    {-3, {0.97579223, -0.97579223, -0.97579223}},
+    {-3, {0.97579223, 0.97579223, 0.97579223}},
+    {-3, {2.11340467, -2.11340467, -2.11340467}},
+    {-3, {2.11340467, 2.11340467, 2.11340467}},
+    {-1, {-1.73326312, -1.73326312, 1.73326312}},
+    {-1, {-1.73326312, 1.73326312, -1.73326312}},
+    {-1, {-1.12852901, 0.00000000, 0.00000000}},
+    {-1, {0.00000000, -1.12852901, 0.00000000}},
+    {-1, {0.00000000, 0.00000000, -1.12852901}},
+    {-1, {0.00000000, 0.00000000, 1.12852901}},
+    {-1, {0.00000000, 1.12852901, 0.00000000}},
+    {-1, {1.12852901, 0.00000000, 0.00000000}},
+    {-1, {1.73326312, -1.73326312, -1.73326312}},
+    {-1, {1.73326312, 1.73326312, 1.73326312}},
+    { 1, {-0.38918510, -0.38918510, -0.38918510}},
+    { 1, {-0.38918510, 0.38918510, 0.38918510}},
+    { 1, {0.38918510, -0.38918510, 0.38918510}},
+    { 1, {0.38918510, 0.38918510, -0.38918510}},
+    { 3, {0.00000000, 0.00000000, 0.00000000}},
+};
+static const ref_cp ref_lih[7] = {
+    {-3, {0.00000000, 0.00000000, -4.75229749}},
+    {-3, {0.00000000, 0.00000000, -0.00002890}},
+    {-3, {0.00000000, 0.00000000, 3.01889475}},
+    {-1, {0.00000000, 0.00000000, -6.77208873}},
+    {-1, {0.00000000, 0.00000000, -3.80467439}},
+    {-1, {0.00000000, 0.00000000, 1.36874411}},
+    { 1, {0.00000000, 0.00000000, -8.18459340}},
+};
+static const ref_cp ref_h2o[5] = {
+    {-3, {0.00000000, -1.37884179, -0.84909340}},
+    {-3, {0.00000000, 0.00000000, 0.22165490}},
+    {-3, {0.00000000, 1.37884179, -0.84909340}},
+    {-1, {0.00000000, -1.14271206, -0.67462880}},
+    {-1, {0.00000000, 1.14271206, -0.67462880}},
+};
+static const ref_cp ref_h2co[7] = {
+    {-3, {0.00000000, -1.75860649, -1.09700461}},
+    {-3, {0.00000000, 0.00000000, 0.00000101}},
+    {-3, {0.00000000, 0.00000000, 2.27711413}},
+    {-3, {0.00000000, 1.75860649, -1.09700461}},
+    {-1, {0.00000000, -1.16208145, -0.72843316}},
+    {-1, {0.00000000, 0.00000000, 0.75958674}},
+    {-1, {0.00000000, 1.16208145, -0.72843316}},
+};
+static const ref_cp ref_cube[27] = {
+    {-3, {-1.29921663, -1.29921663, -1.29921663}},
+    {-3, {-1.29921663, -1.29921663, 1.29921663}},
+    {-3, {-1.29921663, 1.29921663, -1.29921663}},
+    {-3, {-1.29921663, 1.29921663, 1.29921663}},
+    {-3, {1.29921663, -1.29921663, -1.29921663}},
+    {-3, {1.29921663, -1.29921663, 1.29921663}},
+    {-3, {1.29921663, 1.29921663, -1.29921663}},
+    {-3, {1.29921663, 1.29921663, 1.29921663}},
+    {-1, {-1.29921663, -1.29921663, 0.00000000}},
+    {-1, {-1.29921663, 0.00000000, -1.29921663}},
+    {-1, {-1.29921663, 0.00000000, 1.29921663}},
+    {-1, {-1.29921663, 1.29921663, 0.00000000}},
+    {-1, {0.00000000, -1.29921663, -1.29921663}},
+    {-1, {0.00000000, -1.29921663, 1.29921663}},
+    {-1, {0.00000000, 1.29921663, -1.29921663}},
+    {-1, {0.00000000, 1.29921663, 1.29921663}},
+    {-1, {1.29921663, -1.29921663, 0.00000000}},
+    {-1, {1.29921663, 0.00000000, -1.29921663}},
+    {-1, {1.29921663, 0.00000000, 1.29921663}},
+    {-1, {1.29921663, 1.29921663, 0.00000000}},
+    { 1, {-1.29921663, 0.00000000, 0.00000000}},
+    { 1, {0.00000000, -1.29921663, 0.00000000}},
+    { 1, {0.00000000, 0.00000000, -1.29921663}},
+    { 1, {0.00000000, 0.00000000, 1.29921663}},
+    { 1, {0.00000000, 1.29921663, 0.00000000}},
+    { 1, {1.29921663, 0.00000000, 0.00000000}},
+    { 3, {0.00000000, 0.00000000, 0.00000000}},
+};
+static const ref_cp ref_cluster[25] = {
+    {-3, {-1.46741589, 1.28778017, -1.17793690}},
+    {-3, {0.00153827, 0.00547299, -0.00196605}},
+    {-3, {1.01946641, 2.12404988, 0.11031109}},
+    {-3, {1.12967783, 0.78020841, 2.03796437}},
+    {-3, {2.30662313, 0.17096749, -0.08962272}},
+    {-3, {3.21919762, 2.04965304, 1.36948699}},
+    {-1, {-0.67305918, 0.59675817, -0.54172450}},
+    {-1, {0.55291079, 1.04565896, 0.06068112}},
+    {-1, {0.58393501, 0.41258317, 0.93627332}},
+    {-1, {1.04006139, 0.10537228, -0.03372635}},
+    {-1, {1.06853876, 1.45145677, 0.99162296}},
+    {-1, {1.56818235, 1.20507722, 0.02851720}},
+    {-1, {1.64508811, 0.51117524, 0.95443434}},
+    {-1, {2.13111322, 2.04060834, 0.74447430}},
+    {-1, {2.20175452, 1.44314636, 1.64502263}},
+    {-1, {2.76191014, 1.18902579, 0.68684876}},
+    { 1, {0.78434840, 0.89548748, 0.69238958}},
+    { 1, {1.00560675, 0.85034304, 0.03754886}},
+    { 1, {1.09000654, 0.45271682, 0.71618355}},
+    { 1, {1.37327193, 0.96117107, 0.70588637}},
+    { 1, {1.95063438, 1.62550829, 1.13882875}},
+    { 1, {2.18502709, 1.19715374, 1.10163225}},
+    { 1, {2.24082262, 1.57491848, 0.60102829}},
+    { 3, {1.06812609, 0.77788984, 0.63197960}},
+    { 3, {2.07538697, 1.35253556, 1.01600446}},
+};
+
+static int failures = 0;
+
+static void check(int ok, const char *what, const char *name)
+{
+    if (!ok) {
+        fprintf(stderr, "FAIL: %s: %s\n", name, what);
+        ++failures;
+    }
+}
+
+static qtaim_wfn *load(const char *name)
+{
+    char path[1024];
+    int32_t fmt = 0, repaired = 0, status = 0;
+    double oerr = 0.0;
+    snprintf(path, sizeof(path), "%s/tests/data/%s", QTAIM_SOURCE_DIR, name);
+    qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &repaired, &status);
+    if (!w) {
+        fprintf(stderr, "FAIL: cannot load %s (status %d)\n", path, (int)status);
+        exit(1);
+    }
+    return w;
+}
+
+/* one s Gaussian per centre, each its own natural orbital: rho is a positive sum of atomic Gaussians */
+static qtaim_wfn *s_model(int32_t n, const double *xyz, const double *alpha, const double *occ)
+{
+    double Z[8], coeff[8], C[64] = {0.0};
+    int32_t atom[8], l[8], np[8];
+    for (int32_t i = 0; i < n; ++i) {
+        Z[i] = 1.0;
+        coeff[i] = 1.0;
+        atom[i] = i;
+        l[i] = 0;
+        np[i] = 1;
+        C[i * n + i] = 1.0;
+    }
+    qtaim_wfn *w = qtaim_wfn_create_gto(n, Z, xyz, n, atom, l, np, alpha, coeff, 0, 1, n, occ, C);
+    if (!w) {
+        fprintf(stderr, "FAIL: cannot build model density\n");
+        exit(1);
+    }
+    return w;
+}
+
+/* The search returns exactly the reference set: every reference point once, nothing else */
+static void compare(qtaim_ctx *ctx, const qtaim_wfn *w, const ref_cp *ref, int32_t n_ref, const char *name)
+{
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points(ctx, w, NULL, MAXCP, cps, &rep);
+    int32_t want[4] = {0, 0, 0, 0};
+    for (int32_t i = 0; i < n_ref; ++i) ++want[(ref[i].signature + 3) / 2];
+    printf("%-12s rc=%d flags=%d facerho=%.1e (n,b,r,c)=(%d,%d,%d,%d) sum=%d rounds=%d seeds=%lld\n", name, (int)rc,
+           (int)rep.status_flags, rep.box_face_rho_max, (int)rep.counts_nbrc[0], (int)rep.counts_nbrc[1], (int)rep.counts_nbrc[2],
+           (int)rep.counts_nbrc[3], (int)rep.euler, (int)rep.rounds, (long long)rep.n_seeds);
+    check(rc == QTAIM_OK && rep.euler == 1, "status or Poincare-Hopf sum", name);
+    check(rep.n_found == n_ref && rep.n_written == n_ref, "number of points", name);
+    check(memcmp(want, rep.counts_nbrc, sizeof(want)) == 0, "counts by type", name);
+    for (int32_t i = 0; i < n_ref; ++i) {
+        int hits = 0;
+        for (int32_t j = 0; j < rep.n_written; ++j) {
+            double dx = cps[j].xyz[0] - ref[i].xyz[0], dy = cps[j].xyz[1] - ref[i].xyz[1];
+            double dz = cps[j].xyz[2] - ref[i].xyz[2];
+            if (sqrt(dx * dx + dy * dy + dz * dz) < 2e-5 && cps[j].signature == ref[i].signature) ++hits;
+        }
+        if (hits != 1) {
+            fprintf(stderr, "FAIL: %s: reference point %d (%d at %.6f %.6f %.6f) matched %d times\n", name, (int)i,
+                    (int)ref[i].signature, ref[i].xyz[0], ref[i].xyz[1], ref[i].xyz[2], hits);
+            ++failures;
+        }
+    }
+}
+
+/* Bit-for-bit identity of points and report across backends and thread counts */
+static void determinism(const qtaim_wfn *w, const char *name)
+{
+    static const int32_t backend[3] = {QTAIM_EXEC_SERIAL, QTAIM_EXEC_OSTHREAD, QTAIM_EXEC_OPENMP};
+    static const int32_t threads[3] = {1, 3, 2};
+    static qtaim_cp cps[3][MAXCP];
+    qtaim_cp_search_report rep[3];
+    for (int k = 0; k < 3; ++k) {
+        qtaim_ctx *ctx = qtaim_ctx_create(backend[k], threads[k]);
+        memset(cps[k], 0, sizeof(cps[k]));
+        memset(&rep[k], 0, sizeof(rep[k]));
+        qtaim_search_critical_points(ctx, w, NULL, MAXCP, cps[k], &rep[k]);
+        qtaim_ctx_destroy(ctx);
+    }
+    for (int k = 1; k < 3; ++k) {
+        check(memcmp(&rep[0], &rep[k], sizeof(rep[0])) == 0, "report differs across thread counts", name);
+        check(memcmp(cps[0], cps[k], sizeof(cps[0])) == 0, "points differ across thread counts", name);
+    }
+}
+
+/* The cube model once more, through the density-source interface with its own analytic evaluator */
+typedef struct gauss_sum {
+    int32_t       n;
+    const double *xyz, *alpha, *occ;
+} gauss_sum;
+
+static int32_t gauss_sum_eval(void *user, const double xyz[3], int32_t deriv_order, double *scratch, double *rho,
+                              double grad[3], double hess[9])
+{
+    const gauss_sum *m = (const gauss_sum *)user;
+    (void)scratch;
+    *rho = 0.0;
+    if (deriv_order >= 2) {
+        memset(grad, 0, 3 * sizeof(double));
+        memset(hess, 0, 9 * sizeof(double));
+    }
+    for (int32_t a = 0; a < m->n; ++a) {
+        double d[3], r2 = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d[i] = xyz[i] - m->xyz[3 * a + i];
+            r2 += d[i] * d[i];
+        }
+        double k = 2.0 * m->alpha[a];
+        double v = m->occ[a] * pow(k / 3.14159265358979323846, 1.5) * exp(-k * r2);
+        *rho += v;
+        if (deriv_order < 2) continue;
+        for (int i = 0; i < 3; ++i) {
+            grad[i] += -2.0 * k * d[i] * v;
+            for (int j = 0; j < 3; ++j) hess[3 * i + j] += (4.0 * k * k * d[i] * d[j] - (i == j ? 2.0 * k : 0.0)) * v;
+        }
+    }
+    return QTAIM_OK;
+}
+
+static int32_t failing_eval(void *user, const double xyz[3], int32_t deriv_order, double *scratch, double *rho,
+                            double grad[3], double hess[9])
+{
+    (void)user; (void)xyz; (void)deriv_order; (void)scratch; (void)rho; (void)grad; (void)hess;
+    return QTAIM_ERR_RANGE;
+}
+
+/* A copy of the cluster density scaled by 2^-60, floor and all, has the same points: neither the search nor the
+ * eigensolver under it may depend on the magnitude of the density */
+static void scaled_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha, const double *occ)
+{
+    double small_occ[6];
+    for (int i = 0; i < 6; ++i) small_occ[i] = ldexp(occ[i], -60);
+    gauss_sum m = {6, xyz, alpha, small_occ};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = gauss_sum_eval;
+    src.user = &m;
+    src.n_centers = 6;
+    src.center_xyz = xyz;
+    qtaim_cp_search_options opt = {ldexp(1e-10, -60), 0.0, 0, 0};
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points_source(ctx, &src, &opt, MAXCP, cps, &rep);
+    printf("scaled       rc=%d (n,b,r,c)=(%d,%d,%d,%d) sum=%d\n", (int)rc, (int)rep.counts_nbrc[0],
+           (int)rep.counts_nbrc[1], (int)rep.counts_nbrc[2], (int)rep.counts_nbrc[3], (int)rep.euler);
+    check(rc == QTAIM_OK && rep.n_written == 25, "status and number of points", "scaled cluster");
+    for (int32_t i = 0; i < 25; ++i) {
+        int hits = 0;
+        for (int32_t j = 0; j < rep.n_written; ++j) {
+            double dx = cps[j].xyz[0] - ref_cluster[i].xyz[0], dy = cps[j].xyz[1] - ref_cluster[i].xyz[1];
+            double dz = cps[j].xyz[2] - ref_cluster[i].xyz[2];
+            if (sqrt(dx * dx + dy * dy + dz * dz) < 2e-5 && cps[j].signature == ref_cluster[i].signature) ++hits;
+        }
+        check(hits == 1, "reference point", "scaled cluster");
+    }
+}
+
+static void source_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha, const double *occ)
+{
+    gauss_sum m = {8, xyz, alpha, occ};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = gauss_sum_eval;
+    src.user = &m;
+    src.n_centers = 8;
+    src.center_xyz = xyz;
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, cps, &rep);
+    check(rc == QTAIM_OK && rep.n_written == 27 && rep.euler == 1 && rep.counts_nbrc[0] == 8 &&
+              rep.counts_nbrc[1] == 12 && rep.counts_nbrc[2] == 6 && rep.counts_nbrc[3] == 1,
+          "counts", "cube source");
+    for (int32_t i = 0; i < 27; ++i) {
+        int hits = 0;
+        for (int32_t j = 0; j < rep.n_written; ++j) {
+            double dx = cps[j].xyz[0] - ref_cube[i].xyz[0], dy = cps[j].xyz[1] - ref_cube[i].xyz[1];
+            double dz = cps[j].xyz[2] - ref_cube[i].xyz[2];
+            if (sqrt(dx * dx + dy * dy + dz * dz) < 2e-5 && cps[j].signature == ref_cube[i].signature) ++hits;
+        }
+        check(hits == 1, "reference point", "cube source");
+    }
+    src.eval = failing_eval;
+    rc = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, cps, &rep);
+    check(rc == QTAIM_ERR_RANGE && rep.status_flags == QTAIM_CPS_SOURCE_FAILED && rep.source_status == QTAIM_ERR_RANGE &&
+              rep.n_written == 0 && rep.n_found == 0,
+          "callback failure is told apart from truncation", "cube source");
+    src.eval = NULL;
+    check(qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, cps, &rep) == QTAIM_ERR_ARG, "argument check",
+          "cube source");
+}
+
+/* qtaim_refine_and_certify_cp: success only on convergence, a radius only with a passed local test */
+static void refine_checks(const qtaim_wfn *h2o)
+{
+    const char *name = "refine";
+    qtaim_cp cp;
+    double flat[14];
+    check(offsetof(qtaim_cp, local_test_passed) == offsetof(qtaim_cp, certified) &&
+              sizeof(cp.local_test_passed) == sizeof(cp.certified),
+          "alias layout", name);
+    const double near[3] = {0.0, 1.14, -0.67};
+    int32_t rc = qtaim_refine_and_certify_cp(h2o, near, 1e-4, &cp);
+    check(rc == QTAIM_OK && cp.type == QTAIM_CP_BOND && cp.local_test_passed == 1 && cp.certified == 1 &&
+              cp.krawczyk_radius >= 0.0 && cp.krawczyk_radius < 1e-4,
+          "converged bond point", name);
+    /* converged, but a box too large for the sampled test: no radius */
+    rc = qtaim_refine_and_certify_cp(h2o, near, 2.0, &cp);
+    check(rc == QTAIM_OK && cp.local_test_passed == 0 && cp.krawczyk_radius == -1.0, "failed local test", name);
+    /* far in the tail Newton does not get anywhere in its iteration budget */
+    const double far[3] = {0.0, 6.0, 6.0};
+    rc = qtaim_refine_and_certify_cp(h2o, far, 1e-4, &cp);
+    check(rc == QTAIM_ERR_CONVERGE && cp.local_test_passed == 0 && cp.krawczyk_radius == -1.0, "no convergence", name);
+    rc = qtaim_certify_cp_flat(h2o, far, 1e-4, flat);
+    check(rc == QTAIM_ERR_CONVERGE && flat[13] == 0.0 && flat[9] == -1.0 && flat[0] == cp.xyz[0], "flat form", name);
+    /* where the density has vanished altogether there is nothing to converge to */
+    const double gone[3] = {400.0, 0.0, 0.0};
+    check(qtaim_refine_and_certify_cp(h2o, gone, 1e-4, &cp) == QTAIM_ERR_CONVERGE, "empty space", name);
+}
+
+int main(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
+    qtaim_wfn *tet = load("tetrahedrane_rhf_def2tzvp.wfx");
+    qtaim_wfn *lih = load("lih_rhf_631gs.wfn");
+    qtaim_wfn *h2o = load("h2o_rhf_631gs.wfn");
+    qtaim_wfn *h2co = load("h2co_pbe0_def2tzvp.wfn");
+
+    double cube_xyz[24], cube_al[8], cube_occ[8];
+    for (int i = 0; i < 8; ++i) {
+        cube_xyz[3 * i + 0] = (i & 4) ? 1.3 : -1.3;
+        cube_xyz[3 * i + 1] = (i & 2) ? 1.3 : -1.3;
+        cube_xyz[3 * i + 2] = (i & 1) ? 1.3 : -1.3;
+        cube_al[i] = 0.6;
+        cube_occ[i] = 1.0;
+    }
+    qtaim_wfn *cube = s_model(8, cube_xyz, cube_al, cube_occ);
+    static const double clus_xyz[18] = {0.0,  0.0,  0.0,  2.31,  0.17, -0.09, 1.02, 2.13, 0.11,
+                                        1.13, 0.78, 2.04, -1.47, 1.29, -1.18, 3.22, 2.05, 1.37};
+    static const double clus_al[6] = {0.55, 0.70, 0.62, 0.81, 0.66, 0.74};
+    static const double clus_occ[6] = {1.0, 1.3, 0.9, 1.1, 1.2, 0.8};
+    qtaim_wfn *cluster = s_model(6, clus_xyz, clus_al, clus_occ);
+
+    /* tetrahedrane: the four ring points lie near no nucleus or pair line */
+    compare(ctx, tet, ref_tet, 23, "tetrahedrane");
+    /* LiH: four points in the density tail beyond Li, down to rho = 2e-8 */
+    compare(ctx, lih, ref_lih, 7, "LiH");
+    compare(ctx, h2o, ref_h2o, 5, "H2O");
+    compare(ctx, h2co, ref_h2co, 7, "H2CO");
+    compare(ctx, cube, ref_cube, 27, "cube");
+    compare(ctx, cluster, ref_cluster, 25, "cluster");
+
+    source_checks(ctx, cube_xyz, cube_al, cube_occ);
+    scaled_checks(ctx, clus_xyz, clus_al, clus_occ);
+    refine_checks(h2o);
+
+    determinism(tet, "tetrahedrane");
+    determinism(lih, "LiH");
+
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t counts[4] = {0}, euler = 0;
+    int32_t n = qtaim_find_critical_points(ctx, tet, MAXCP, cps, counts, &euler);
+    check(n == 23 && counts[2] == 4 && euler == 1, "qtaim_find_critical_points", "tetrahedrane");
+
+    /* a box that cuts through the density says so */
+    qtaim_cp_search_options tight = {0.0, 1.0, 0, 0};
+    qtaim_search_critical_points(ctx, h2o, &tight, MAXCP, cps, &rep);
+    check((rep.status_flags & QTAIM_CPS_DENSITY_AT_BOX) && rep.box_face_rho_max >= rep.rho_floor, "box flag", "H2O");
+
+    /* truncation is reported, and counts still cover every point found */
+    int32_t rc = qtaim_search_critical_points(ctx, tet, NULL, 3, cps, &rep);
+    check(rc == QTAIM_ERR_RANGE && (rep.status_flags & QTAIM_CPS_TRUNCATED) && rep.n_written == 3 &&
+              rep.n_found == 23 && rep.counts_nbrc[2] == 4 && rep.euler == 1,
+          "truncation status", "tetrahedrane");
+
+    /* a floor that cuts the tail between its points: the sum fails, is reported, and nothing is added or removed */
+    qtaim_cp_search_options opt = {2e-7, 0.0, 0, 0};
+    rc = qtaim_search_critical_points(ctx, lih, &opt, MAXCP, cps, &rep);
+    check(rc == QTAIM_ERR_CONVERGE && (rep.status_flags & QTAIM_CPS_PH_MISMATCH) &&
+              (rep.status_flags & QTAIM_CPS_BELOW_FLOOR_ZEROS) && rep.n_written == 6 && rep.euler == 2 &&
+              rep.rounds == 6,
+          "Poincare-Hopf mismatch status", "LiH floor 2e-7");
+    /* a sum of 1 is not completeness: above 1e-5 the three-point graph also gives 1 */
+    opt.rho_floor = 1e-5;
+    rc = qtaim_search_critical_points(ctx, lih, &opt, MAXCP, cps, &rep);
+    check(rc == QTAIM_OK && rep.n_found == 3 && rep.euler == 1 && (rep.status_flags & QTAIM_CPS_BELOW_FLOOR_ZEROS),
+          "floor flag", "LiH floor 1e-5");
+
+    /* a p_x^2 + p_y^2 shell has a circle of maxima: degenerate zeros are flagged, not listed */
+    const double Z1[1] = {1.0}, origin[3] = {0.0, 0.0, 0.0}, al1[1] = {0.8}, c1[1] = {1.0};
+    const double occ2[2] = {1.0, 1.0}, Cp[6] = {1.0, 0.0, 0.0, 0.0, 1.0, 0.0};
+    const int32_t at0[1] = {0}, l1[1] = {1}, np1[1] = {1};
+    qtaim_wfn *ring = qtaim_wfn_create_gto(1, Z1, origin, 1, at0, l1, np1, al1, c1, 1, 1, 2, occ2, Cp);
+    check(ring != NULL, "model", "p ring");
+    if (ring) {
+        rc = qtaim_search_critical_points(ctx, ring, NULL, MAXCP, cps, &rep);
+        printf("p ring       rc=%d flags=%d degenerate=%d listed=%d sum=%d\n", (int)rc, (int)rep.status_flags,
+               (int)rep.n_degenerate, (int)rep.n_written, (int)rep.euler);
+        check(rc == QTAIM_ERR_CONVERGE && (rep.status_flags & QTAIM_CPS_DEGENERATE_POINTS) && rep.n_degenerate > 0,
+              "degenerate status", "p ring");
+    }
+
+    double flat[14 * MAXCP], r20[20];
+    rc = qtaim_search_critical_points_flat(ctx, h2o, 0.0, 0.0, 0, MAXCP, flat, r20);
+    check(rc == QTAIM_OK && r20[2] == 5.0 && r20[7] == 1.0 && flat[12] >= 1.0, "flat form", "H2O");
+
+    check(qtaim_search_critical_points(ctx, NULL, NULL, MAXCP, cps, &rep) == QTAIM_ERR_ARG &&
+              qtaim_search_critical_points(ctx, h2o, NULL, MAXCP, NULL, &rep) == QTAIM_ERR_ARG &&
+              qtaim_search_critical_points(ctx, h2o, NULL, MAXCP, cps, NULL) == QTAIM_ERR_ARG,
+          "argument checks", "H2O");
+
+    qtaim_wfn_destroy(ring);
+    qtaim_wfn_destroy(cluster);
+    qtaim_wfn_destroy(cube);
+    qtaim_wfn_destroy(h2co);
+    qtaim_wfn_destroy(h2o);
+    qtaim_wfn_destroy(lih);
+    qtaim_wfn_destroy(tet);
+    qtaim_ctx_destroy(ctx);
+    if (failures) {
+        fprintf(stderr, "%d failure(s)\n", failures);
+        return 1;
+    }
+    printf("critical-point search: all checks passed\n");
+    return 0;
+}
