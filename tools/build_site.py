@@ -515,6 +515,28 @@ def title_case_page(doc):
     return "".join(blocks)
 
 
+LAG = re.compile(r"(?<![A-Za-z])[L\u2112]_\{?(chem|BO)\}?")
+
+
+def lagrangian_names(doc):
+    """Written as plain text, L_chem and L_BO mean the Lagrangian: set them as script L with a downstairs label.
+    Upright L in markup (the space integral) is left as authored; code, scripts and MathML are not touched."""
+    def svg_block(m):
+        return LAG.sub(lambda n: f'\u2112<tspan dy="3" font-size="72%">{n.group(1)}</tspan><tspan dy="-3">\u200b</tspan>', m.group(0))
+
+    parts = re.split(r"(<(?:script|style|math|code|pre|title|svg)\b.*?</(?:script|style|math|code|pre|title|svg)>|<[^<>]*>)", doc, flags=re.S)
+    for i, part in enumerate(parts):
+        if i % 2 == 0:
+            parts[i] = LAG.sub(lambda n: f"\u2112<sub>{n.group(1)}</sub>", part)
+        elif part.startswith("<svg"):
+            parts[i] = re.sub(r"<text\b.*?</text>", svg_block, part, flags=re.S)
+        elif part.startswith("<title"):
+            parts[i] = LAG.sub(lambda n: "\u2112" + n.group(1), part)
+        elif part.startswith("<meta"):
+            parts[i] = LAG.sub(lambda n: "\u2112" + n.group(1), part)
+    return "".join(parts)
+
+
 def render_card_li(p, live, preview, prefix="../"):
     is_live = p["slug"] in live
     badge = "preview" if (preview and is_live and p["review"]["status"] != "passed") else ("live" if is_live else "in review")
@@ -882,7 +904,7 @@ def main():
             if name.endswith(".html"):
                 path = os.path.join(folder, name)
                 text = open(path, encoding="utf-8").read()
-                fixed = title_case_page(text)
+                fixed = lagrangian_names(title_case_page(text))
                 if fixed != text:
                     open(path, "w", encoding="utf-8").write(fixed)
 
