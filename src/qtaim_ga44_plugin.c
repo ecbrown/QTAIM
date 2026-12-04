@@ -288,7 +288,7 @@ int32_t qtaim_maxwell_faraday_stress44(
     if (poynting3_out) {
         /* Contravariant spatial components of T^{0k} (g_k^2 = -1 => +tv.c[g_k] * c) */
         for (int k = 0; k < 3; ++k) {
-            poynting3_out[k] = -c * inv_8pi * tv.c[1u << (k + 1)];
+            poynting3_out[k] = -c * inv_8pi * tv.c[(size_t)1 << (k + 1)];
         }
     }
     if (T_dyadic9_out) {
@@ -300,7 +300,7 @@ int32_t qtaim_maxwell_faraday_stress44(
             qtaim_mv44_gp(&tmp, &F, &tv);
             for (int i = 0; i < 3; ++i) {
                 /* Since g_i^2 = -1, <g_i * X>_0 = -X.c[g_i], so -<g_i * (-inv_8pi * tv)>_0 = -inv_8pi * tv.c[g_i] */
-                T_dyadic9_out[3 * i + j] = -inv_8pi * tv.c[1u << (i + 1)];
+                T_dyadic9_out[3 * i + j] = -inv_8pi * tv.c[(size_t)1 << (i + 1)];
             }
         }
     }
@@ -321,8 +321,8 @@ int32_t qtaim_covariant_dipole44(
     qtaim_mv44_zero(&D0);
     qtaim_mv44_zero(&y_vec);
     for (int k = 0; k < 3; ++k) {
-        D0.c[1u << (k + 1)]    = d_raw3[k];
-        y_vec.c[1u << (k + 1)] = shift_Y3[k];
+        D0.c[(size_t)1 << (k + 1)]    = d_raw3[k];
+        y_vec.c[(size_t)1 << (k + 1)] = shift_Y3[k];
     }
     for (int b = 0; b < QTAIM_GA44_DIM; ++b) D0.c[b] += Q_net * eo.c[b];
 
@@ -338,7 +338,7 @@ int32_t qtaim_covariant_dipole44(
     if (D_orig_out)    *D_orig_out    = D0;
     if (D_shifted_out) *D_shifted_out = D1;
     if (d_shifted3_out) {
-        for (int k = 0; k < 3; ++k) d_shifted3_out[k] = D1.c[1u << (k + 1)];
+        for (int k = 0; k < 3; ++k) d_shifted3_out[k] = D1.c[(size_t)1 << (k + 1)];
     }
     return QTAIM_OK;
 }

@@ -57,6 +57,8 @@ endif()
 function(qtaim_apply_c_flags tgt use_ext_linalg)
   if(MSVC)
     target_compile_options(${tgt} PRIVATE /W4 /WX)
+    # standard C file functions are used deliberately; MSVC's *_s variants are not portable C
+    target_compile_definitions(${tgt} PRIVATE _CRT_SECURE_NO_WARNINGS)
   else()
     target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic -Werror=vla -Werror)
   endif()
