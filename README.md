@@ -61,10 +61,15 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
-## Known issue in 1.6.0: four-component wavefunction files
+## Known issues in 1.6.0: loading wavefunction files
 
-Do not load a four-component (spinor) `.wfn` or `.wfx` file with the 1.6.0 library: it is accepted, and only the large
-component is returned, without an error. A fix is in progress.
+- Do not load a four-component (spinor) `.wfn` or `.wfx` file: it is accepted, and only the large component is returned,
+  without an error.
+- Interaction energies (IQA) of open-shell wavefunctions reloaded from a `.wfn` or `.wfx` file are wrong, because a
+  closed-shell exchange formula is applied (reproduced: a helium triplet is off by 0.67 hartree, a lithium doublet by
+  0.087 hartree).
+
+Fixes are in progress.
 
 ## Machine-checked proofs
 
