@@ -91,13 +91,19 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
-## Known issues in 1.6.0: loading wavefunction files
+## Known issues in 1.6.0
 
 - Do not load a four-component (spinor) `.wfn` or `.wfx` file: it is accepted, and only the large component is returned,
   without an error.
 - Interaction energies (IQA) of open-shell wavefunctions reloaded from a `.wfn` or `.wfx` file are wrong, because a
   closed-shell exchange formula is applied (reproduced: a helium triplet is off by 0.67 hartree, a lithium doublet by
   0.087 hartree).
+
+- Interaction energies of open-shell wavefunctions built by the geometry-only constructor
+  (`qtaim_wfn_from_caveman`) are also wrong: no exchange is applied (a helium triplet is off by 1.35 hartree).
+- **Basin populations of well-separated fragments can be badly wrong without any error** (computed without IQA): two
+  helium atoms 34 bohr apart each integrate to 4 electrons, 8 in place of 4 in all. In a 6-31G test it begins between
+  10 and 12 bohr.
 
 Fixes are in progress.
 
