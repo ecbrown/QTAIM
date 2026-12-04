@@ -465,6 +465,18 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
             "source": p["source"], "files": files, "review": p["review"], "problems": problems}
 
 
+def typeset(doc):
+    """Show _ and ^ notation in the listing pages' visible text as subscripts and superscripts."""
+    def script(text):
+        def wrap(tag):
+            return lambda m: f"<{tag}>{script(m.group(1) if m.group(1) is not None else m.group(2))}</{tag}>"
+        text = re.sub(r"(?<=[^\W\d_]|\u27e9)_(?:\{((?:[^{}]|\{[^{}]*\})*)\}|([^\W_]+))", wrap("sub"), text)
+        return re.sub(r"(?<=[^\s^])\^(?:\{([^{}]*)\}|([A-Za-z0-9+]+|\u2020))", wrap("sup"), text)
+
+    parts = re.split(r"(<(?:style|script|math|code|pre|title)\b.*?</(?:style|script|math|code|pre|title)>|<[^<>]*>)", doc, flags=re.S)
+    return "".join(part if i % 2 else script(part) for i, part in enumerate(parts))
+
+
 def render_card_li(p, live, preview, prefix="../"):
     is_live = p["slug"] in live
     badge = "preview" if (preview and is_live and p["review"]["status"] != "passed") else ("live" if is_live else "in review")
@@ -636,7 +648,7 @@ def build_sections(site, out_dir, live, preview):
                   .replace("{{SECTION_BODY}}", "\n\n".join(parts)))
         sec_dir = os.path.join(out_dir, sec["slug"])
         os.makedirs(sec_dir, exist_ok=True)
-        open(os.path.join(sec_dir, "index.html"), "w", encoding="utf-8").write(doc)
+        open(os.path.join(sec_dir, "index.html"), "w", encoding="utf-8").write(typeset(doc))
 
 
 def landing(site, live, preview):
@@ -772,6 +784,14 @@ def main():
         if res is not None:
             built.append(res)
 
+    for b in built:
+        page = os.path.join(out_dir, b["slug"], "index.html")
+        if os.path.exists(page):
+            text = open(page, encoding="utf-8").read()
+            fixed = re.sub(r"(<h[12]\b[^>]*>)(.*?)(</h[12]>)", lambda m: m.group(1) + typeset(m.group(2)) + m.group(3), text, flags=re.S)
+            if fixed != text:
+                open(page, "w", encoding="utf-8").write(fixed)
+
     build_sections(site, out_dir, live, args.preview)
     if not any(s["slug"] == "commentary" for s in site["sections"]):
         os.makedirs(os.path.join(out_dir, "commentary"), exist_ok=True)
@@ -789,7 +809,7 @@ def main():
             '<link rel="canonical" href="../ladder/"><title>Moved to The Ladder · QTAIM</title></head>'
             '<body><p>The Climb is now <a href="../ladder/">The Ladder</a>.</p></body></html>\n'
         )
-    open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(landing(site, live, args.preview))
+    open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(typeset(landing(site, live, args.preview)))
 
     manifest = {
         "site": site["url"],
