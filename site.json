@@ -80,8 +80,8 @@
       "nav": "Library",
       "eyebrow": "ISO C17 + Wolfram Language 15 · MIT license",
       "title": "The C17 & WL15 Library",
-      "lede": "Bader QTAIM and local 3D punctured-Maxwell IQA in portable, bit-deterministic ISO C17 (modular libqtaim + single-file QTAIM.c amalgamation with 3-tier BLAS/LAPACK) paired one-to-one with Wolfram Language 15 (QTAIM.wl, QTAIMC.wl ForeignFunctionLoad, and out-of-source evaluated notebooks) under CONVENTIONS.md and QTAIM-WFX-3.0.",
-      "card": "Triple-Stack QTAIM and 3D IQA in portable ISO C17 (OpenMP + native OS threads + single-file amalgamation) and Wolfram Language 15, governed by CONVENTIONS.md and the QTAIM-WFX-3.0 wavefunction standard."
+      "lede": "Bader QTAIM and local 3D punctured-Maxwell IQA in portable, bit-deterministic ISO C17 (modular libqtaim + single-file QTAIM.c amalgamation with 3-tier BLAS/LAPACK) paired one-to-one with Wolfram Language 15 (QTAIM.wl, QTAIMC.wl ForeignFunctionLoad, and out-of-source evaluated notebooks) under CONVENTIONS.md and QTAIM-WFX-3.0. Machine-checked proofs in Lean are being added under the proof standard in lean/STANDARD.md; no theorem statement has yet been approved, so no result on this site is yet cited as proved by Lean.",
+      "card": "Triple-Stack QTAIM and 3D IQA in portable ISO C17 (OpenMP + native OS threads + single-file amalgamation) and Wolfram Language 15, governed by CONVENTIONS.md and the QTAIM-WFX-3.0 wavefunction standard. Lean proofs of its mathematics are being added."
     }
   ],
   "groups": [
