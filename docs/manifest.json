@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-19-g1edc684-dirty",
+ "qtaim": "v1.6.0-20-gd7edbb1-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -296,6 +296,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-crystal-surfaces.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-coverage-lchem",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "How Much of the Chemical Lagrangian Does QTAIM Here Cover?",
+   "source": "site/articles/qa-coverage-lchem.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-coverage-lchem.md"
    },
    "problems": []
   },

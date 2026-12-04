@@ -486,6 +486,23 @@
       }
     },
     {
+      "slug": "qa-coverage-lchem",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "How Much of the Chemical Lagrangian Does QTAIM Here Cover?",
+      "source": "site/articles/qa-coverage-lchem.html",
+      "files": {},
+      "card": "Piece by piece through the chemical Lagrangian: what library version 1.6.0 computes, which published pages study each term, which Lean statements are proposed, and what is not done, dated 4 December 2026.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-coverage-lchem.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
