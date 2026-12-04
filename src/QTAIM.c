@@ -2530,10 +2530,12 @@ static void qtaim_basin_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, 
 }
 
 /* the 16 directions of the cell [u0, u1] x [p0, p1]: 4 x 4 Gauss-Lobatto. The nodes include the cell edges: an open
- * rule and its halvings can both step over a kink of the integrand that lies just inside an edge, and then agree. */
+ * rule and its halvings can both step over a kink of the integrand that lies just inside an edge, and then agree.
+ * The end nodes sit 2e-8 of the half width inside: the ray exactly along a bond axis or in a symmetry plane can run
+ * into a saddle of the density and then differs from all its neighbours. */
 static void qtaim_cell_rays(double u0, double u1, double p0, double p1, double *dirw)
 {
-    static const double x[4] = {-1.0, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 1.0};
+    static const double x[4] = {-0.99999998, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 0.99999998};
     static const double w[4] = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
     for (int i = 0; i < 4; ++i) {
         double u = 0.5 * (u0 + u1) + 0.5 * (u1 - u0) * x[i];

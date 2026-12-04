@@ -1135,7 +1135,8 @@ rayTotalWL[wfn_, aIdx_, dir_, att_, mir_, tols_, computeIQA_] := Module[{ctr, se
 
 (* Adaptive cubature over directions; mirrors qtaim_integrate_atom_tol.  A cell is {u0, u1, p0, p1}; its rule is
    4 x 4 Gauss-Lobatto, whose nodes include the cell edges. *)
-$gl4X = {-1.0, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 1.0};
+(* end nodes just inside the edges: a ray exactly on a bond axis or symmetry plane can run into a saddle *)
+$gl4X = {-0.99999998, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 0.99999998};
 $gl4W = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
 
 cellValueWL[ray_, {u0_, u1_, p0_, p1_}] := Total[Flatten[Table[
