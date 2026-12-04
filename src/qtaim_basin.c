@@ -525,15 +525,18 @@ typedef struct qtaim_ray_out {
     uint64_t        sig; /* which interatomic surfaces the ray meets, and in what order */
 } qtaim_ray_out;
 
-static void qtaim_ray_eval(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3], double *scratch,
-                           qtaim_ray_out *out)
+/* integrate 0: only the signature, for rays that serve to place a change of surfaces */
+static void qtaim_ray_eval(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3], int integrate,
+                           double *scratch, qtaim_ray_out *out)
 {
     double seg[2 * QTAIM_RAY_NSEG + 2];
     qtaim_crossing cross[2 * QTAIM_RAY_NSEG];
     int n_cross = 0, overflow = 0;
     int ns = qtaim_ray_segments(fd, dir, fd->compute_iqa, scratch, seg, cross, &n_cross, &overflow);
     memset(out, 0, sizeof(*out));
-    for (int k = 0; k < ns; ++k) qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], scratch, &out->a);
+    for (int k = 0; integrate && k < ns; ++k) {
+        qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], scratch, &out->a);
+    }
     out->a.n_unconverged += overflow;
     /* crossings of negligible density do not shape the integrand */
     uint64_t sig = 1;
@@ -552,7 +555,7 @@ int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *t, con
     if (!scratch) return QTAIM_ERR_NOMEM;
     qtaim_ray_tol tol = {t->N, t->L, t->E};
     qtaim_ray_out o;
-    qtaim_ray_eval(fd, &tol, dir, scratch, &o);
+    qtaim_ray_eval(fd, &tol, dir, 1, scratch, &o);
     *out = o.a;
     free(scratch);
     return QTAIM_OK;
@@ -620,13 +623,13 @@ typedef struct qtaim_cub {
     int32_t                  n_scan;
 } qtaim_cub;
 
-static void qtaim_line_ray(const qtaim_cub *c, qtaim_line *ln, double theta, double *scratch, qtaim_ray_out *out)
+static void qtaim_line_ray(const qtaim_cub *c, qtaim_line *ln, double theta, int integrate, double *scratch,
+                           qtaim_ray_out *out)
 {
     double st = sin(theta), ct = cos(theta), cp = cos(ln->phi), sp = sin(ln->phi), d[3];
     for (int q = 0; q < 3; ++q) d[q] = st * (cp * c->frame[0][q] + sp * c->frame[1][q]) + ct * c->frame[2][q];
-    qtaim_ray_eval(c->fd, &c->ray_tol, d, scratch, out);
+    qtaim_ray_eval(c->fd, &c->ray_tol, d, integrate, scratch, out);
     ln->n_rays += 1;
-    /* all work counts, also on rays that serve only to place a change */
     ln->val.n_points += out->a.n_points;
 }
 
@@ -641,7 +644,7 @@ static void qtaim_line_breaks(const qtaim_cub *c, qtaim_line *ln, double a, uint
         }
         double m = 0.5 * (a + b);
         qtaim_ray_out o;
-        qtaim_line_ray(c, ln, m, scratch, &o);
+        qtaim_line_ray(c, ln, m, 0, scratch, &o);
         qtaim_line_breaks(c, ln, a, sa, m, o.sig, scratch, brk, n);
         a = m;
         sa = o.sig;
@@ -673,7 +676,7 @@ static void qtaim_line_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p
         double theta = p->a + (p->b - p->a) * h;
         double jac = 0.5 * (p->b - p->a) * dh * sin(theta);
         qtaim_ray_out o;
-        qtaim_line_ray(c, ln, theta, scratch, &o);
+        qtaim_line_ray(c, ln, theta, 1, scratch, &o);
         o.a.n_points = 0;
         qtaim_ray_accum_add(&k, &o.a, wk * jac);
         gN += wg * jac * o.a.N;
@@ -699,10 +702,10 @@ static void qtaim_line_integrate(const qtaim_cub *c, qtaim_line *ln, double *scr
     double tp = QTAIM_THETA_END;
     memset(&ln->val, 0, sizeof(ln->val));
     ln->n_rays = 0;
-    qtaim_line_ray(c, ln, tp, scratch, &prev);
+    qtaim_line_ray(c, ln, tp, 0, scratch, &prev);
     for (int i = 1; i <= ns; ++i) {
         double t = i == ns ? QTAIM_PI - QTAIM_THETA_END : QTAIM_PI * i / ns;
-        qtaim_line_ray(c, ln, t, scratch, &now);
+        qtaim_line_ray(c, ln, t, 0, scratch, &now);
         qtaim_line_breaks(c, ln, tp, prev.sig, t, now.sig, scratch, brk, &nb);
         tp = t;
         prev = now;
@@ -745,7 +748,7 @@ static void qtaim_line_integrate(const qtaim_cub *c, qtaim_line *ln, double *scr
             double inner[QTAIM_LINE_NBREAK];
             int ni = 0;
             qtaim_ray_out hi;
-            qtaim_line_ray(c, ln, p.ch_t[1], scratch, &hi);
+            qtaim_line_ray(c, ln, p.ch_t[1], 0, scratch, &hi);
             qtaim_line_breaks(c, ln, p.ch_t[0], p.ch_sig, p.ch_t[1], hi.sig, scratch, inner, &ni);
             if (ni && inner[0] - p.a > 4.0 * QTAIM_BREAK_TOL && p.b - inner[0] > 4.0 * QTAIM_BREAK_TOL) {
                 m = inner[0];
