@@ -15,8 +15,9 @@ It is built as an authoritative **Triple-Stack** library governed by [CONVENTION
 
 It is MIT-licensed, so any quantum-chemistry code, open or proprietary, can link it directly.
 
-The code is the best of what is developed in the research code, rfwb. A part comes here only once it is final,
-validated against Multiwfn and critic2, and reviewed. The pages below are its showcase.
+The code is the best of what is developed in the research code, rfwb. A part is meant to come here only once it is
+final, checked against independent programs and reviewed. In version 1.6.0 the tests contain one such comparison, basin
+populations of formaldehyde against critic2, and none against Multiwfn. The pages below are its showcase.
 
 ## What is required, what is optional
 
@@ -117,6 +118,17 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
 - **`qtaim_wfn_create_raw_prims` overflows the stack** for an occupied primitive with angular momentum above 6. Do not
   pass it such input.
+- **`qtaim_find_critical_points` can miss critical points,** including a maximum away from the nuclei, while
+  n − b + r − c still equals 1. Do not treat the list as complete.
+- **Interaction energies of a `.wfn` file with fractional occupations are wrong,** without an error, because a
+  closed-shell determinant formula is applied. For a correlated wavefunction attach its pair density; otherwise do not
+  use them.
+- **Basin populations can miss the requested tolerance although the report says converged.** Check the sum of the
+  populations and each atom's L, and tighten `tol_N`.
+- **`dV_surf` is returned as zero** and is not a result.
+- **`QTAIM_OK` from `qtaim_refine_and_certify_cp` does not mean it converged.** Check the gradient relative to the
+  density.
+- **`qtaim_spacetime_sylvester_4d` depends on the scale of its matrix.** Rescale it to entries of order one first.
 
 Fixes are in progress.
 
