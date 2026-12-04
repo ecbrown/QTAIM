@@ -2147,6 +2147,8 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
     for (int q = 0; q < 3; ++q) fd->origin[q] = wfn->atom_xyz[3 * a_idx + q];
     fd->origin_Z = wfn->atomic_Z[a_idx];
     fd->compute_iqa = compute_iqa;
+    fd->n_center = wfn->n_atoms;
+    fd->center_xyz = wfn->atom_xyz;
     fd->n_mirror = wfn->n_mirror_planes;
     fd->mirror_normals = &wfn->mirror_normals[0][0];
     fd->mirror_point = wfn->mirror_cbar;
@@ -2278,6 +2280,18 @@ int32_t qtaim_integrate_attractor_basin(
         n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) {
         return QTAIM_ERR_ARG;
     }
+    /* a non-finite or repeated attractor would stall the ascents or take the whole of space */
+    for (int32_t a = 0; a < n_attractors; ++a) {
+        for (int q = 0; q < 3; ++q) {
+            if (!(fabs(attractor_xyz[3 * a + q]) <= 1e6)) return QTAIM_ERR_ARG;
+        }
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = attractor_xyz[3 * a] - attractor_xyz[3 * b];
+            double dy = attractor_xyz[3 * a + 1] - attractor_xyz[3 * b + 1];
+            double dz = attractor_xyz[3 * a + 2] - attractor_xyz[3 * b + 2];
+            if (!(dx * dx + dy * dy + dz * dz > 1e-8)) return QTAIM_ERR_ARG;
+        }
+    }
     size_t n = (size_t)n_attractors;
     double *buf = (double *)malloc((2u * n + 4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1)) * sizeof(double));
     qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
@@ -2343,6 +2357,8 @@ int32_t qtaim_ray_basin_integrals(
     if (!wfn || !dir3 || !out11 || atom < 0 || atom >= wfn->n_atoms || !(tol_N > 0.0) || !(tol_E > 0.0)) {
         return QTAIM_ERR_ARG;
     }
+    double len = dir3[0] * dir3[0] + dir3[1] * dir3[1] + dir3[2] * dir3[2];
+    if (!(len > 0.0 && len < 1e12)) return QTAIM_ERR_ARG;
     double *att = (double *)malloc(4u * (size_t)wfn->n_atoms * sizeof(double));
     qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
     if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }

@@ -770,12 +770,74 @@ int main(void)
                 fprintf(stderr, "FAIL: Li2 attractor basins (%s)\n", path);
                 return 1;
             }
+            {
+                double bad[9];
+                memcpy(bad, att, sizeof(bad));
+                bad[6] = nan("");
+                qtaim_atom_result x;
+                if (qtaim_integrate_attractor_basin(ctx, w, 3, bad, 2, 48, 48, 5e-5, 0, &x, NULL) != QTAIM_ERR_ARG ||
+                    qtaim_integrate_attractor_basin(ctx, w, 3, bad, 0, 48, 48, 5e-5, 0, &x, NULL) != QTAIM_ERR_ARG) {
+                    fprintf(stderr, "FAIL: a non-finite attractor was accepted\n");
+                    return 1;
+                }
+            }
             printf("Li2: q(Li)=%.6f N(midpoint)=%.6f sumN-6=%.1e L=%.1e %.1e\n", li.q, nna.N, 2.0 * li.N + nna.N - 6.0,
                    li.L, nna.L);
             if (!r1.converged || !r2.converged || li.nuclear_charge != 3.0 || nna.nuclear_charge != 0.0 ||
                 fabs(2.0 * li.N + nna.N - 6.0) > 1e-4 || fabs(li.L) > 1e-4 || fabs(nna.L) > 1e-4 ||
                 fabs(li.q - 0.527) > 2e-3 || fabs(nna.N - 1.053) > 3e-3) {
                 fprintf(stderr, "FAIL: Li2 attractor gates\n");
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9d4. Separated fragments (He atoms, PySCF RHF/6-31G): each basin holds two electrons at every distance.
+         * Without IQA, probing used to stop where rho fell below 1e-10 and a ray still inside ran on to infinity,
+         * through the other atom: at 34 bohr each atom held all four. he3: a third atom off the line. */
+        {
+            static const char *const file[3] = {"he2_8bohr_631g", "he2_34bohr_631g", "he3_far_631g"};
+            for (int m = 0; m < 3; ++m) {
+                char path[1024];
+                int32_t fmt = 0, rep = 0, st = 0;
+                double oerr = 1.0;
+                snprintf(path, sizeof(path), "%s/tests/data/%s.wfn", QTAIM_SOURCE_DIR, file[m]);
+                qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+                if (!w) {
+                    fprintf(stderr, "FAIL: cannot load %s\n", path);
+                    return 1;
+                }
+                for (int a = 0; a < (m == 2 ? 3 : 2); ++a) {
+                    for (int iqa = 0; iqa <= (m == 1 && a == 0); ++iqa) {
+                        qtaim_atom_result ar;
+                        qtaim_basin_report r;
+                        if (qtaim_integrate_atom_adaptive(ctx, w, a, 24, 48, 5e-5, 3e-3, 400000, iqa, &ar, &r) !=
+                                QTAIM_OK ||
+                            !r.converged || r.n_unconverged_panels != 0 || fabs(ar.N - 2.0) > 1e-5) {
+                            fprintf(stderr, "FAIL: %s atom %d iqa %d N=%.7f converged=%d\n", file[m], a, iqa, ar.N,
+                                    r.converged);
+                            return 1;
+                        }
+                    }
+                }
+                qtaim_wfn_destroy(w);
+            }
+        }
+
+        /* 9d5. Li2 with the nuclei as the only attractors: the maximum between them is missing from the list, and
+         * the report must say so. */
+        {
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            qtaim_atom_result ar;
+            qtaim_basin_report r;
+            snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w || qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 0, 0, &ar, &r) != QTAIM_OK ||
+                r.converged || r.n_unconverged_panels == 0) {
+                fprintf(stderr, "FAIL: Li2 with a missing attractor reports converged=%d unresolved=%d\n", r.converged,
+                        r.n_unconverged_panels);
                 return 1;
             }
             qtaim_wfn_destroy(w);
