@@ -102,6 +102,18 @@ assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP cer
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
 
+(* Critical-point search through the FFI. There is no native Wolfram mirror of the search, so each point is checked
+   with the native certification, and H2+ has exactly two maxima and the bond point between them. *)
+cpsC = qtaimCSearchCriticalPoints[specH2p];
+assertTrue[cpsC["status"] == 0 && cpsC["counts"] == {2, 1, 0, 0} && cpsC["poincareHopf"] == 1,
+  "C17 H2+ critical-point search via WL15 FFI: " <> ToString[InputForm[{cpsC["status"], cpsC["counts"]}]]];
+assertTrue[
+  And @@ Map[
+    Function[{cp}, With[{n = qtaimCertifyCriticalPoint[wfnH2p, cp["xyz"], 1.*^-4]},
+      n["signature"] == cp["signature"] && Max[Abs[N[n["xyz"]] - cp["xyz"]]] < 1.*^-8]],
+    cpsC["criticalPoints"]],
+  "WL15 native certification of the searched points"];
+
 (* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
 rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};
 rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]] -

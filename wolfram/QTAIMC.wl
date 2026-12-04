@@ -21,6 +21,7 @@ qtaimCLXYZToKeithType::usage = "qtaimCLXYZToKeithType[{lx, ly, lz}] calls qtaim_
 qtaimCBoysBatch::usage = "qtaimCBoysBatch[mMax, tList] calls qtaim_boys_batch in libqtaim.";
 qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-Davidson S, T, and V_nuc matrices via libqtaim.";
 qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
+qtaimCSearchCriticalPoints::usage = "qtaimCSearchCriticalPoints[spec, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_flat in libqtaim: a sampled critical-point search with its Poincare-Hopf sum as computed (no Wolfram-native mirror).";
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
@@ -71,6 +72,8 @@ $ffiSigs = <|
       "Integer64", ptrDoubleType, "CInt", "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "certifyCPFlat" -> {"qtaim_certify_cp_flat", {"OpaqueRawPointer", ptrDoubleType, "CDouble", ptrDoubleType} -> "CInt"},
+  "searchCPFlat"  -> {"qtaim_search_critical_points_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CDouble", "CDouble", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "sylvester4D"   -> {"qtaim_spacetime_sylvester_4d", {ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
   "evalMaxwellBatch" -> {"qtaim_eval_maxwell_fields_batch", {
       "OpaqueRawPointer", "OpaqueRawPointer",
@@ -280,6 +283,33 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
         "type"           -> Round[b[[13]]],
         "certified"      -> Round[b[[14]]]
       |>
+    ]
+  ]
+];
+
+qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pCPs, pRep, rc, r, flat, cps},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pCPs = allocZeroDouble[14 * maxCPs];
+      pRep = allocZeroDouble[20];
+      rc = ffi["searchCPFlat"][ctx, wfnPtr, N[rhoFloor], N[boxMargin], maxRounds, maxCPs, pCPs, pRep];
+      r = RawMemoryImport[pRep, {"List", 20}];
+      flat = RawMemoryImport[pCPs, {"List", 14 * maxCPs}];
+      ffi["ctxDestroy"][ctx];
+      (* -3 truncated and -6 Poincare-Hopf mismatch still fill the outputs *)
+      If[! MemberQ[{0, -3, -6}, rc], Return[Failure["CCPSearchError", <|"Code" -> rc|>], Module]];
+      cps = Map[
+        Function[{b}, <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]],
+          "laplacian" -> b[[9]], "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]],
+          "type" -> Round[b[[13]]], "certified" -> Round[b[[14]]]|>],
+        Take[Partition[flat, 14], Round[r[[3]]]]
+      ];
+      <|"status" -> rc, "flags" -> Round[r[[1]]], "nFound" -> Round[r[[2]]], "counts" -> Round[r[[4 ;; 7]]],
+        "poincareHopf" -> Round[r[[8]]], "nDegenerate" -> Round[r[[9]]], "rounds" -> Round[r[[11]]],
+        "criticalPoints" -> cps|>
     ]
   ]
 ];

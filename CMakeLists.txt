@@ -76,6 +76,7 @@ endfunction()
 set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
   "src/QTAIM.c"
+  "src/qtaim_cps.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
@@ -285,6 +286,21 @@ if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
   )
   set_tests_properties(stack3_wolfram_integrals PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 endif()
+
+# 10. Critical-point search against independently computed point sets (C17 modules and the amalgamation)
+add_executable(test_cps_c tests/test_cps.c)
+target_link_libraries(test_cps_c PRIVATE qtaim)
+target_compile_definitions(test_cps_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_cps_c FALSE)
+add_test(NAME stack1_critical_points COMMAND test_cps_c)
+
+add_executable(test_cps_amalg_internal_c tests/test_cps.c "${QTAIM_AMALG_C}")
+target_include_directories(test_cps_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_cps_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_cps_amalg_internal_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_cps_amalg_internal_c FALSE)
+add_test(NAME stack1_critical_points_amalgamated COMMAND test_cps_amalg_internal_c)
 
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)

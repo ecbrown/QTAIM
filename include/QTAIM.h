@@ -117,18 +117,18 @@ typedef struct qtaim_ctx     qtaim_ctx;
 typedef struct qtaim_wfn     qtaim_wfn;
 typedef struct qtaim_crystal qtaim_crystal;
 
-/* Critical-point record with Krawczyk interval enclosure radius */
+/* Critical-point record; krawczyk_radius and certified come from a sampled test, not an interval enclosure */
 typedef struct qtaim_cp {
     double  xyz[3];
     double  rho;
     double  grad_norm;
     double  hess_eig[3];      /* ascending: eig[0] <= eig[1] <= eig[2] */
     double  laplacian;
-    double  krawczyk_radius;  /* > 0 when enclosure contraction certified */
+    double  krawczyk_radius;  /* > 0 when the sampled contraction test passed */
     int32_t rank;
     int32_t signature;        /* n_pos - n_neg in {-3, -1, +1, +3} */
     int32_t type;             /* enum qtaim_cp_type */
-    int32_t certified;        /* 1 if Krawczyk contraction succeeded */
+    int32_t certified;        /* 1 if the sampled contraction test passed (not a proof) */
 } qtaim_cp;
 
 /* Per-atom basin & 3D punctured-Maxwell IQA result (honest unforced values) */
@@ -549,7 +549,7 @@ QTAIM_API int32_t qtaim_eval_density_batch(
     double *K_out);
 
 /* -------------------------------------------------------------------------
- * 6. Certified Critical Points (Krawczyk), Bond Paths, & 4D Sylvester Inertia
+ * 6. Critical Points, Bond Paths, & 4D Sylvester Inertia
  * ------------------------------------------------------------------------- */
 QTAIM_API int32_t qtaim_refine_and_certify_cp(
     const qtaim_wfn *wfn,
@@ -563,6 +563,114 @@ QTAIM_API int32_t qtaim_certify_cp_flat(
     double krawczyk_box_halfwidth,
     double *out_buf14);
 
+/* -------------------------------------------------------------------------
+ * Critical-point search of a molecular density
+ *
+ * A sampled multistart Newton search (seeds from the geometry, from the points already found, and from a
+ * deterministic low-discrepancy sequence in a box about the nuclei), refined in rounds. It carries no completeness
+ * guarantee: points can be missed. The Poincare-Hopf sum n - b + r - c of the points found is reported as computed.
+ * A sum other than 1 means points are missing (or lie below rho_floor, outside the box, or are degenerate); a sum of
+ * 1 does not show that none are missing. The `certified` member of qtaim_cp is a contraction test sampled at 27
+ * points of a small box, not an interval proof. The result is the same for every backend and thread count.
+ * ------------------------------------------------------------------------- */
+enum qtaim_cp_search_flag {
+    QTAIM_CPS_PH_MISMATCH        = 1,  /* n - b + r - c != 1 */
+    QTAIM_CPS_TRUNCATED          = 2,  /* more points found than max_cps */
+    QTAIM_CPS_DEGENERATE_POINTS  = 4,  /* rank < 3 zeros of grad rho were reached; not listed or counted */
+    QTAIM_CPS_UNCERTIFIED_POINTS = 8,  /* some listed points fail the sampled contraction test */
+    QTAIM_CPS_STILL_FINDING      = 16, /* the last round still added points */
+    QTAIM_CPS_BELOW_FLOOR_ZEROS  = 32, /* zeros of grad rho below rho_floor were reached and discarded */
+    QTAIM_CPS_DENSITY_AT_BOX     = 64, /* rho >= rho_floor on a face of the box: points may lie outside it */
+    QTAIM_CPS_SOURCE_FAILED      = 128 /* the density callback failed: nothing else in the report is a result */
+};
+
+typedef struct qtaim_cp_search_options {
+    double  rho_floor;    /* points of lower density are not reported; <= 0 selects 1e-10 */
+    double  box_margin;   /* search box margin beyond the nuclei in bohr; <= 0 selects 12 */
+    int32_t max_rounds;   /* refinement rounds after the geometric round; <= 0 selects 6 */
+    int32_t reserved;     /* set to 0 */
+} qtaim_cp_search_options;
+
+typedef struct qtaim_cp_search_report {
+    int32_t status_flags;       /* OR of enum qtaim_cp_search_flag */
+    int32_t n_found;            /* non-degenerate points found */
+    int32_t n_written;          /* points stored in cps_out */
+    int32_t counts_nbrc[4];     /* over all n_found points */
+    int32_t euler;              /* n - b + r - c of those counts */
+    int32_t n_degenerate;       /* distinct degenerate zeros reached; a continuum of them gives many */
+    int32_t n_uncertified;
+    int32_t rounds;             /* refinement rounds run */
+    int32_t n_new_last_round;   /* non-degenerate points first reached in the last round */
+    int32_t source_status;      /* the callback's status when QTAIM_CPS_SOURCE_FAILED is set, else 0 */
+    int64_t n_seeds;            /* Newton iterations started (seeds at or above the floor) */
+    int64_t n_unconverged;
+    int64_t n_left_region;      /* left the box or fell far below the floor */
+    int64_t n_below_floor;      /* converged below the floor and discarded */
+    double  rho_floor;
+    double  box_lo[3];
+    double  box_hi[3];
+    double  box_face_rho_max;   /* largest density sampled on a 41 x 41 mesh of each box face */
+} qtaim_cp_search_report;
+
+/* A real density seen by the search. eval writes rho at xyz, and for deriv_order 2 also grad[3] and the row-major
+ * hess[9] (both NULL for deriv_order 0); it returns QTAIM_OK or a negative status. A failure ends the search: that
+ * status is returned (QTAIM_ERR_ARG for a positive one) and report carries QTAIM_CPS_SOURCE_FAILED, which tells a
+ * callback's QTAIM_ERR_RANGE or QTAIM_ERR_CONVERGE apart from the search's own. It is called concurrently, each caller with its own scratch of n_scratch doubles, and must be deterministic.
+ * The centres (usually the nuclei, at least one) fix the search box and the geometric seeds. */
+typedef int32_t (*qtaim_density_jet_fn)(void *user, const double xyz[3], int32_t deriv_order, double *scratch,
+                                        double *rho, double grad[3], double hess[9]);
+
+typedef struct qtaim_density_source {
+    qtaim_density_jet_fn eval;
+    void           *user;
+    qtaim_int       n_scratch;
+    int32_t         n_centers;
+    int32_t         n_extra_seeds;   /* optional further seeds */
+    int32_t         n_mirror_planes; /* optional symmetry planes (r - mirror_point) . n = 0, used only for seeding */
+    int32_t         reserved;        /* set to 0 */
+    const double   *center_xyz;      /* [3 * n_centers] */
+    const double   *extra_seed_xyz;  /* [3 * n_extra_seeds] */
+    const double   *mirror_point;    /* [3] */
+    const double   *mirror_normals;  /* [3 * n_mirror_planes], unit vectors */
+} qtaim_density_source;
+
+/* As qtaim_search_critical_points, for any density source */
+QTAIM_API int32_t qtaim_search_critical_points_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report);
+
+/* options may be NULL. Returns QTAIM_OK, QTAIM_ERR_RANGE if truncated, else QTAIM_ERR_CONVERGE if the Poincare-Hopf
+ * sum is not 1; in all three cases cps_out (up to max_cps points, in order of discovery) and report are filled.
+ * Past the argument checks report is always written (zeroed first); on any other failure it holds no result, and
+ * cps_out is not written. */
+QTAIM_API int32_t qtaim_search_critical_points(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report);
+
+/* Flat form for foreign-function callers: cps_out14[14 * max_cps] as qtaim_certify_cp_flat; report_out20 =
+ * {status_flags, n_found, n_written, n, b, r, c, euler, n_degenerate, n_uncertified, rounds, n_new_last_round,
+ *  n_seeds, n_unconverged, n_left_region, n_below_floor, rho_floor, box_lo_x, box_hi_x, box_face_rho_max} */
+QTAIM_API int32_t qtaim_search_critical_points_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    double rho_floor,
+    double box_margin,
+    int32_t max_rounds,
+    int32_t max_cps,
+    double *cps_out14,
+    double *report_out20);
+
+/* The search above with default options. Returns the number of points stored (<= max_cps), or a negative status;
+ * counts_nbrc_out and euler_out cover all points found. It does not signal a Poincare-Hopf mismatch or truncation
+ * through its return value: check *euler_out, or call qtaim_search_critical_points. */
 QTAIM_API int32_t qtaim_find_critical_points(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
