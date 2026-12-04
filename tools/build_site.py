@@ -546,10 +546,15 @@ def build_sections(site, out_dir, live, preview):
             parts.append(
                 '<section class="group"><h2>Reading order across the spine</h2>'
                 '<ol class="ladder">'
-                '<li><b>1. Bader\'s atoms from Schwinger\'s action principle</b><span>Quantum open systems in real space, step-by-step integration by parts (u, dv, du, v) varying both Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, T<sup>A</sup> = G = K, and Bader and Beddall\'s equilibrium virial.</span></li>'
-                '<li><b>2. From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> stepwise</b><span>Keeping 3D densities ℒ and volume integrals L = ∫ ℒ dV organized across fields, quantum nuclei, and Dirac–Maxwell QTAIM.</span></li>'
-                '<li><b>3. <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every bond length, joined across ∂Ω<sub>A</sub> by Green\'s theorem on a punctured atom.</span></li>'
-                '<li><b>4. <a href="../ladder/">The Ladder</a></b><span>H₂⁺ and HeH⁺ in variational Exponential-Type Orbitals first, then exploring the model terms in ℒ<sub>chem</sub>.</span></li>'
+                '<li><b><a href="../bg-rdm-cumulant/">Before you start: densities and units</a></b><span>Atomic units, the electron density, the reduced density matrices ρ and ρ<sub>2</sub>, and the exchange-correlation cumulant used on every later page.</span></li>'
+                '<li><b><a href="../bg-critical-points/">Critical points and the molecular graph</a></b><span>Where ∇ρ vanishes, how the (3, σ) points are classified, the Poincaré–Hopf sum, and Bader\'s molecular graph.</span></li>'
+                '<li><b><a href="../bo-spine/">Bader\'s atoms from Schwinger\'s action principle</a></b><span>Quantum open systems in real space, integration by parts step by step while varying Ψ and Ψ*, zero-flux surfaces ∇ρ · n<sub>A</sub> = 0, G = K and the equilibrium virial.</span></li>'
+                '<li><b><a href="../qa-zero-flux/">Why zero flux defines an atom</a></b><span>The boundary condition seen on its own: what it removes from the variation of a subsystem, and why other surfaces keep it.</span></li>'
+                '<li><b><a href="../qa-virial/">Energies of atoms: the virial theorem</a></b><span>When E(Ω<sub>A</sub>) = −T(Ω<sub>A</sub>) holds, and what replaces it away from equilibrium.</span></li>'
+                '<li><b><a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a></b><span>Potential energy located inside each zero-flux atom at any geometry, joined across the surfaces by Green\'s theorem on a punctured basin.</span></li>'
+                '<li><b><a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>, term by term</a></b><span>Densities ℒ and volume integrals L = ∫ ℒ dV kept in order as fields, quantum nuclei and Dirac–Maxwell terms are added.</span></li>'
+                '<li><b><a href="../ladder/">The Ladder</a></b><span>H<sub>2</sub><sup>+</sup> and HeH<sup>+</sup> in variational Exponential-Type Orbitals first, then the model terms of ℒ<sub>chem</sub> one rung at a time.</span></li>'
+                '<li><b><a href="../conventions/">The contract the code follows</a></b><span>The conventions, the principles and the C17 and Wolfram Language definitions that every page is meant to agree with.</span></li>'
                 '</ol></section>'
             )
             companion = [q for q in site["pages"] if q["slug"] in (
