@@ -111,6 +111,10 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   count of a loaded wavefunction against the file.
 - **Loading a truncated `.wfn` file can read out of bounds:** a file cut off inside a centre or type-assignment line
   makes the loader read past the end of its buffer. Load only complete files.
+- **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model and
+  otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
+- **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population (zero
+  for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
 
 Fixes are in progress.
 
