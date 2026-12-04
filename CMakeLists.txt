@@ -285,6 +285,10 @@ add_executable(test_ints_c tests/test_ints.c)
 target_link_libraries(test_ints_c PRIVATE qtaim)
 target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 qtaim_apply_c_flags(test_ints_c FALSE)
+# Apple clang 21 segfaults in its loop vectorizer on this file at -O2 and -O3
+if(CMAKE_C_COMPILER_ID STREQUAL "AppleClang")
+  set_source_files_properties(tests/test_ints.c PROPERTIES COMPILE_OPTIONS "-fno-vectorize")
+endif()
 add_test(NAME stack1_integrals COMMAND test_ints_c)
 
 if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
