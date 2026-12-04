@@ -19,6 +19,9 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
    - Generates, evaluates, and verifies `${CMAKE_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb` strictly in the out-of-source CMake build directory (**never** in git source folders).
 4. **Strict Language Gate & Approved Host Adapters:**
    - Official library code, bindings, tests, and examples inside `QTAIM` use **only** ISO C17 and Wolfram Language 15 (`C17`, `WL15 Native`, `WL15 Calling C`). No other programming languages may be introduced into `QTAIM` library implementations, bindings, tests, or examples without explicit maintainer approval (`tools/build_site.py` and `tools/upload.py` exist strictly for static HTML site generation and deployment).
+   - **Approved exceptions (maintainer, 2026-12-04):** (a) Lean proofs, in `lean/` only, under `lean/STANDARD.md`; they
+     are never part of the library, its bindings, examples or build. (b) Python scripts under `tools/` that generate
+     reference values for tests; they are never library code, and building or testing the library does not run them.
    - **Approved External Host Quantum-Chemistry Integrations (`sync_host_amalgamation`):** Four external quantum-chemistry packages embed and link the CMake-generated single-file amalgamation (`QTAIM.h` + `QTAIM.c`) directly in-process via thin host input adapters (`qtaim_wfn_create_raw_prims` / `qtaim_wfn_create_gto` / `qtaim_crystal_*`), eliminating mandatory disk I/O while maintaining exact bit-parity with `QTAIM-WFX-3.0` file interchange:
      1. **`DIRAC`** (`src/qtaim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` `src/prp/qtaim_dirac_bridge.F90`, invoked via `.QTAIM` under `**PROPERTIES` alongside `.WFX`);
      2. **`Dalton`** (`DALTON/aim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` inside `**AIM` via `.QTAIM` / `.IQA3D` even when `.NOWFX` is active, alongside `.WFX`);

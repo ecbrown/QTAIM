@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "bafba56-dirty",
- "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
+ "qtaim": "v1.6.0-3-g6a92823-dirty",
+ "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
   "introduction",
@@ -257,6 +257,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-dyadic-half.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q007-h2plus-bond-point",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "H₂⁺: Is There a Bond Point at Infinite Separation?",
+   "source": "site/articles/qa-q007-h2plus-bond-point.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q007-h2plus-bond-point.md"
    },
    "problems": []
   },

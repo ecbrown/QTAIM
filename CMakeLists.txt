@@ -57,6 +57,8 @@ endif()
 function(qtaim_apply_c_flags tgt use_ext_linalg)
   if(MSVC)
     target_compile_options(${tgt} PRIVATE /W4 /WX)
+    # standard C file functions are used deliberately; MSVC's *_s variants are not portable C
+    target_compile_definitions(${tgt} PRIVATE _CRT_SECURE_NO_WARNINGS)
   else()
     target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic -Werror=vla -Werror)
   endif()
@@ -335,3 +337,17 @@ option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
   include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_libcint_provider.cmake")
 endif()
+
+# 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
+# stack2_* and stack3_*; the long C tests are listed here; any other test is quick.
+set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib)
+get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
+foreach(t IN LISTS QTAIM_ALL_TESTS)
+  if(t MATCHES "^stack[23]_")
+    set_property(TEST ${t} APPEND PROPERTY LABELS wolfram)
+  elseif(t IN_LIST QTAIM_SLOW_TESTS)
+    set_property(TEST ${t} APPEND PROPERTY LABELS slow)
+  else()
+    set_property(TEST ${t} APPEND PROPERTY LABELS quick)
+  endif()
+endforeach()

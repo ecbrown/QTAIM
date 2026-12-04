@@ -18,6 +18,36 @@ It is MIT-licensed, so any quantum-chemistry code, open or proprietary, can link
 The code is the best of what is developed in the research code, rfwb. A part comes here only once it is final,
 validated against Multiwfn and critic2, and reviewed. The pages below are its showcase.
 
+## What is required, what is optional
+
+Required to build and use `libqtaim`:
+- a C17 compiler;
+- the platform's threads (POSIX threads, or Windows threads);
+- CMake 3.20 or later, to build it as set up here.
+
+Optional:
+
+| Part | Switch (default) | Without it |
+|---|---|---|
+| OpenMP backend | `QTAIM_ENABLE_OPENMP` (on, used if found) | the serial, native-thread and caller-supplied backends remain |
+| System BLAS/LAPACK | `QTAIM_USE_SYSTEM_BLAS` (on, used if found) | the built-in C17 linear algebra is used |
+| Fetched Reference-LAPACK (needs Fortran and network) | `QTAIM_FETCH_LAPACK` (off) | the same |
+| libcint integral provider (below) | `QTAIM_ENABLE_LIBCINT_PROVIDER` (off) | the native integrals are used |
+| Wolfram mirror and bridge (needs Wolfram Language 15) | `QTAIM_ENABLE_WOLFRAM` (on, used if found) | no Wolfram tests or notebook |
+| Lean proofs, in `lean/` | not part of the CMake build | nothing in the library changes |
+| Python site tools, in `tools/` | not part of the CMake build | nothing in the library changes |
+
+To build with every optional part off, and run the quick tests:
+
+```
+cmake -C cmake/qtaim_c_only.cmake -S . -B build-c -DCMAKE_BUILD_TYPE=Release
+cmake --build build-c --config Release --parallel
+ctest --test-dir build-c -C Release -L quick --output-on-failure
+```
+
+Every test carries one CTest label: `quick`, `slow` (the long C tests) or `wolfram`. `quick` is a smoke set and does
+not replace `slow` before a release. Use a fresh build directory with `-C`: it does not override options already cached.
+
 ## The site
 
 The site is the public home of a project that carries Bader's quantum theory of atoms in molecules (QTAIM) term by term through
@@ -60,6 +90,22 @@ if it loads the plugin with `qtaim_ints_provider_load` and creates its handle wi
 Anyone redistributing the plugin with libcint must meet libcint's licence terms. The library source is taken from an
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
+
+## Known issues in 1.6.0
+
+- Do not load a four-component (spinor) `.wfn` or `.wfx` file: it is accepted, and only the large component is returned,
+  without an error.
+- Interaction energies (IQA) of open-shell wavefunctions reloaded from a `.wfn` or `.wfx` file are wrong, because a
+  closed-shell exchange formula is applied (reproduced: a helium triplet is off by 0.67 hartree, a lithium doublet by
+  0.087 hartree).
+
+- Interaction energies of open-shell wavefunctions built by the geometry-only constructor
+  (`qtaim_wfn_from_caveman`) are also wrong: no exchange is applied (a helium triplet is off by 1.35 hartree).
+- **Basin populations of well-separated fragments can be badly wrong without any error** (computed without IQA): two
+  helium atoms 34 bohr apart each integrate to 4 electrons, 8 in place of 4 in all. In a 6-31G test it begins between
+  10 and 12 bohr.
+
+Fixes are in progress.
 
 ## Machine-checked proofs
 

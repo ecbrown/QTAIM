@@ -435,6 +435,23 @@
       }
     },
     {
+      "slug": "qa-q007-h2plus-bond-point",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "H₂⁺: Is There a Bond Point at Infinite Separation?",
+      "source": "site/articles/qa-q007-h2plus-bond-point.html",
+      "files": {},
+      "card": "Two protons and one electron pulled apart: the bond point in closed form with two 1s orbitals, a proof for the exact solution at every finite separation, its exponential decay, and what survives of the question for localized states, unequal charges and finite nuclear mass.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-q007-h2plus-bond-point.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,

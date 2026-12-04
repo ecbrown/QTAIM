@@ -1,0 +1,33 @@
+Web fonts served by the site. All are under the SIL Open Font License 1.1; no copyright line declares a Reserved Font Name.
+
+Source: https://github.com/google/fonts at commit 4662aa00aa3cbe69de11428b65ead922c2ab9683
+(raw.githubusercontent.com/google/fonts/<commit>/ofl/<dir>/<file>), retrieved 2026-12-04.
+
+served file                       version                   source file (under ofl/)                 upstream
+inter-4.001-wght.woff2            4.001;git-66647c0bb       inter/Inter[opsz,wght].ttf               github.com/rsms/inter
+jetbrains-mono-2.211-wght.woff2   2.211                     jetbrainsmono/JetBrainsMono[wght].ttf    github.com/JetBrains/JetBrainsMono
+space-grotesk-2.000-wght.woff2    2.000                     spacegrotesk/SpaceGrotesk[wght].ttf      github.com/floriankarsten/space-grotesk
+noto-sans-math-3.000.woff2        3.000; ttfautohint 1.8.4.7 notosansmath/NotoSansMath-Regular.ttf   github.com/notofonts/math
+
+No file is subset. fonts.css limits each family's unicode-range to the characters the previous service delivered, so
+fallback is unchanged. Changes made to the files:
+- Inter only: the optical-size axis is pinned at its default, 14, as the previously linked service did:
+    python -m fontTools.varLib.instancer 'Inter[opsz,wght].ttf' opsz=14 --no-recalc-timestamp   (fontTools 4.60.1)
+- All: compressed to WOFF2 with woff2_compress (woff2 1.0.2).
+- OFL-<name>.txt is each directory's OFL.txt, unchanged.
+
+SHA-256 of the source files:
+29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031  Inter.ttf
+48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda  JetBrainsMono.ttf
+acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72  SpaceGrotesk.ttf
+3f495fe933c06786e4d5f6d86b8ee70b6753a68ee3b9d87528726de0f6e2c47d  NotoSansMath.ttf
+
+SHA-256 of the files here:
+20aaba2f6ea778635de5be3988ab71c48604d5b33fe370565dc57ac8df6692d8  inter-4.001-wght.woff2
+11038e282dd7cb983dfc4e565017f37a91041c073c8929771fb6e64d27814396  jetbrains-mono-2.211-wght.woff2
+edc7b7ab01d1e89b3d8c751fd789d4cbf28611a79c2771510c344f416e8b1a23  noto-sans-math-3.000.woff2
+cb48953e20ccd61690a20f1d910d333aa3a352e62ac18d3ffc4e0264a3c4aaa4  space-grotesk-2.000-wght.woff2
+5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57  OFL-Inter.txt
+b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d  OFL-JetBrainsMono.txt
+403a95275b469061b7d4371c328e0ada3bc7d63328abe2e88aad5cd243b2fe21  OFL-NotoSansMath.txt
+564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72  OFL-SpaceGrotesk.txt
