@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "7baf374-dirty",
+ "qtaim": "a44acd7-dirty",
  "conventions_sha256": "ae6390e30403419c9ad3bebb65c3dcaf01496f1d5531f6dcf9464e2028a3d57d",
  "preview": false,
  "sections": [
@@ -296,6 +296,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/bg-completing-square.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-integrating-out",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Removing a variable by integration: marginals, the electron density, and the zero-flux atom",
+   "source": "site/articles/bg-integrating-out.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-integrating-out.md"
    },
    "problems": []
   },

@@ -486,6 +486,23 @@
       }
     },
     {
+      "slug": "bg-integrating-out",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Removing a variable by integration: marginals, the electron density, and the zero-flux atom",
+      "source": "site/articles/bg-integrating-out.html",
+      "files": {},
+      "card": "Fubini, marginals, ρ(r) and the pair density from the N-electron wavefunction, Gaussian integrating-out, eliminating the potential φ, and why an atom integrates ρ over Ω, with libqtaim graphs of formaldehyde.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-integrating-out.md"
+      }
+    },
+    {
       "slug": "research-bader-keith",
       "section": "research",
       "group": "research_papers",
