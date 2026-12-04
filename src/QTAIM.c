@@ -290,6 +290,7 @@ QTAIM_INTERNAL void qtaim_md_1d_gen(
     int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14])
 {
     memset(E, 0, sizeof(double) * 7 * 7 * 14);
+    if (la < 0 || lb < 0 || la > 6 || lb > 6) return; /* the table's extent; the constructors keep inside it */
     E[0][0][0] = kab;
     double inv_2p = 0.5 / p;
     for (int i = 0; i < la; ++i) {
@@ -458,6 +459,13 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
 
     int32_t n_tot_modes = 1 + wfn->n_xc_modes;
     int32_t nao = wfn->nao;
+    /* the constructors and setters refuse density on functions above the bound; this keeps the tables in range */
+    if (wfn->dm1_ao && qtaim_matrix_above_density_l(wfn, wfn->dm1_ao)) return QTAIM_ERR_UNSUPPORTED;
+    for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
+        if (qtaim_matrix_above_density_l(wfn, wfn->xc_ao_mats + (size_t)im * (size_t)nao * (size_t)nao)) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+    }
     int32_t cap = 64;
     qtaim_hermite_ctr *ctrs = (qtaim_hermite_ctr *)calloc((size_t)cap, sizeof(qtaim_hermite_ctr));
     if (!ctrs) return QTAIM_ERR_NOMEM;
@@ -467,8 +475,10 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
     for (int32_t ia = 0; ia < n_terms_all; ++ia) {
         const qtaim_prim_term *ta = &wfn->terms[ia];
         int la_tot = ta->exp_xyz[0] + ta->exp_xyz[1] + ta->exp_xyz[2];
+        if (la_tot > QTAIM_MAX_ANGULAR_MOMENTUM) continue; /* carries no density: only the integral engine sees it */
         for (int32_t ib = ia; ib < n_terms_all; ++ib) {
             const qtaim_prim_term *tb = &wfn->terms[ib];
+            if (tb->exp_xyz[0] + tb->exp_xyz[1] + tb->exp_xyz[2] > QTAIM_MAX_ANGULAR_MOMENTUM) continue;
             double p = ta->alpha + tb->alpha;
             double mu = (ta->alpha * tb->alpha) / p;
             double dx = ta->center[0] - tb->center[0];
@@ -567,6 +577,9 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
 
                     int lxa = ta->exp_xyz[0], lya = ta->exp_xyz[1], lza = ta->exp_xyz[2];
                     int lxb = tb->exp_xyz[0], lyb = tb->exp_xyz[1], lzb = tb->exp_xyz[2];
+                    if (lxa + lya + lza > QTAIM_MAX_ANGULAR_MOMENTUM || lxb + lyb + lzb > QTAIM_MAX_ANGULAR_MOMENTUM) {
+                        continue;
+                    }
                     qtaim_md_1d_gen(lxa, lxb, p, Px - ta->center[0], Px - tb->center[0], 1.0, Ex);
                     qtaim_md_1d_gen(lya, lyb, p, Py - ta->center[1], Py - tb->center[1], 1.0, Ey);
                     qtaim_md_1d_gen(lza, lzb, p, Pz - ta->center[2], Pz - tb->center[2], kab, Ez);
@@ -730,6 +743,11 @@ int32_t qtaim_wfn_set_cumulant_modes(
 {
     if (!wfn || n_modes < 0 || (n_modes > 0 && (!mode_lambdas || !mode_ao_mats))) {
         return QTAIM_ERR_ARG;
+    }
+    for (int32_t im = 0; im < n_modes; ++im) { /* refused before anything changes */
+        if (qtaim_matrix_above_density_l(wfn, mode_ao_mats + (size_t)im * (size_t)wfn->nao * (size_t)wfn->nao)) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
     }
     free(wfn->xc_lambdas);
     free(wfn->xc_ao_mats);
@@ -921,10 +939,17 @@ int32_t qtaim_wfn_set_active_2rdm(
     int32_t bad = qtaim_check_active_2rdm(wfn, n_inact, inact_mo_idx, n_act, act_mo_idx, ref_mo_C != NULL,
                                           rdm1_act, rdm2_act_chem);
     if (bad != QTAIM_OK) return qtaim_setter_failed(wfn, bad);
-    wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
-    wfn->xc_trunc_residual = 0.0;
     const double *C_mo = ref_mo_C ? ref_mo_C : wfn->no_C;
     size_t nao = (size_t)wfn->nao;
+    for (int32_t k = 0; k < n_inact + n_act; ++k) {
+        int32_t p = k < n_inact ? (inact_mo_idx ? inact_mo_idx[k] : k)
+                                : (act_mo_idx ? act_mo_idx[k - n_inact] : k);
+        if (qtaim_vector_above_density_l(wfn, C_mo + (size_t)p * nao)) {
+            return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
+        }
+    }
+    wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
+    wfn->xc_trunc_residual = 0.0;
 
     /* Also refresh wfn->dm1_ao from inactive (occ = 2) + rdm1_act so 1-RDM & 2-RDM use identical orbitals */
     memset(wfn->dm1_ao, 0, nao * nao * sizeof(double));

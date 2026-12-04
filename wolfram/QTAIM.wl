@@ -366,6 +366,13 @@ qtaimHermiteCoulombR0[lTop_Integer, p_, rpc_List] := Module[
  *   "noC"           : matrix [nNO, nao]
  *   "cumulantModes" : optional list of <|"lambda" -> lam, "aoMat" -> M|>
  *)
+(* shells of angular momentum 0..6 only, as qtaim_wfn_create_gto *)
+qtaimShellsSupportedQ[spec_Association] :=
+  AllTrue[Lookup[spec["shells"], "l"], IntegerQ[#] && 0 <= # <= 6 &];
+
+qtaimCreateGTOWfn[spec_Association] /; !qtaimShellsSupportedQ[spec] :=
+  Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
+
 qtaimCreateGTOWfn[spec_Association] := Module[
   {cart, coeffsNorm, shells, atomXYZ, aoList, rawPrims, is, sh, aIdx, center, l, exps, cfs,
    polyTab, nComp, k, pTerms, ip, al, cf, radNorm, termScale, nao, dm1AO, noOcc, noC, modes},

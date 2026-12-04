@@ -134,6 +134,44 @@ struct qtaim_wfn {
     double   mirror_normals[16][3];
 };
 
+/* Angular momentum bounds of a primitive, lx + ly + lz. The density code (Hermite expansion of qtaim_md_1d_gen,
+ * the R^0_{tuv} tables and the fields built on them) holds pairs up to total 12, so a primitive that carries density
+ * is limited to QTAIM_MAX_ANGULAR_MOMENTUM in total, not merely in each of lx, ly, lz. The integral engine goes to
+ * QTAIM_MAX_PRIM_L; raw primitives above the first bound may exist for it as long as no orbital or matrix of the
+ * density touches them. */
+#define QTAIM_MAX_PRIM_L 8
+
+static inline int qtaim_ao_above_density_l(const qtaim_wfn *wfn, int32_t mu)
+{
+    for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+        const int32_t *l = wfn->terms[it].exp_xyz;
+        if (l[0] + l[1] + l[2] > QTAIM_MAX_ANGULAR_MOMENTUM) return 1;
+    }
+    return 0;
+}
+
+/* an AO coefficient vector with weight on such a function */
+static inline int qtaim_vector_above_density_l(const qtaim_wfn *wfn, const double *c)
+{
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        if (c[mu] != 0.0 && qtaim_ao_above_density_l(wfn, mu)) return 1;
+    }
+    return 0;
+}
+
+/* an AO matrix [nao * nao] with an element in the row or column of such a function */
+static inline int qtaim_matrix_above_density_l(const qtaim_wfn *wfn, const double *m)
+{
+    size_t n = (size_t)wfn->nao;
+    for (size_t mu = 0; mu < n; ++mu) {
+        if (!qtaim_ao_above_density_l(wfn, (int32_t)mu)) continue;
+        for (size_t nu = 0; nu < n; ++nu) {
+            if (m[mu * n + nu] != 0.0 || m[nu * n + mu] != 0.0) return 1;
+        }
+    }
+    return 0;
+}
+
 /* Inline combinatorics & Boys function shared across modules */
 static inline double qtaim_dfact_odd(int n)
 {

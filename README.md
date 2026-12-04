@@ -119,6 +119,8 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 - Truncated or incomplete `.wfx` and `.wfn` files are refused or withheld, and truncated `.wfn` files are no longer
   read out of bounds.
 - The critical-point search finds points that 1.6.0 missed.
+- `qtaim_wfn_create_raw_prims` no longer overflows the stack on high angular momentum: a primitive of an occupied
+  orbital with lx + ly + lz above 6, any total above 8 and negative exponents are refused.
 
 ### Still open
 
@@ -126,7 +128,6 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population
   (zero for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
-- `qtaim_wfn_create_raw_prims` overflows the stack for an occupied primitive with lx, ly or lz above 6.
 - The critical-point search is sampled and carries no completeness guarantee.
 - Basin error estimates are differences of successive rules, not bounds. `max_rays` does not limit the first mesh.
   L(Ω) and volumes have no angular estimate; a single ray near tangency can be wrong by up to 4e-4 electron per

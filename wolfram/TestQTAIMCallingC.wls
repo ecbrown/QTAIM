@@ -29,6 +29,12 @@ Do[
   {pt, 1, 84}
 ];
 
+badSpec = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 7, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 1, "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0}, "noC" -> {UnitVector[36, 1]}|>;
+assertTrue[FailureQ[qtaimCreateGTOWfn[badSpec]] && FailureQ[qtaimCEvalDensityBatch[badSpec, {{0.1, 0.2, 0.3}}, 0, 0]],
+  "WL15 <-> C17 refuse angular momentum 7"];
+
 (* 1. Boys F_0..F_14 cross-stack parity *)
 tGrid = {0.0, 1.*^-12, 0.05, 1.75, 12.4, 24.0, 75.0};
 bWL = N[qtaimBoysBatch[14, tGrid]];

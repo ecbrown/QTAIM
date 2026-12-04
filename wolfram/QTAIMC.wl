@@ -179,6 +179,10 @@ qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
 ];
 
 (* Helper: build C qtaim_wfn* handle from the exact same Association spec used by QTAIM`qtaimCreateGTOWfn *)
+(* qtaim_wfn_create_gto returns no handle for angular momentum outside 0..6 *)
+withCWfn[spec_Association, bodyFn_] /; !AllTrue[Lookup[spec["shells"], "l"], IntegerQ[#] && 0 <= # <= 6 &] :=
+  Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
+
 withCWfn[spec_Association, bodyFn_] := Module[
   {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, nAtoms, nShells,
    shAtom0, shL, shNP, expsFlat, cfsFlat, pZ, pXYZ, pShA, pShL, pShN, pExp, pCf, pOcc, pC,

@@ -72,6 +72,12 @@ Do[
   {l, 0, 6}
 ];
 
+specL[l_] := <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> l, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 1,
+  "coeffsAreNorm" -> 1, "noOcc" -> {1.0}, "noC" -> {UnitVector[Max[1, (l + 1) (l + 2)/2], 1]}|>;
+assertTrue[AssociationQ[qtaimCreateGTOWfn[specL[6]]] && FailureQ[qtaimCreateGTOWfn[specL[7]]] &&
+  FailureQ[qtaimCreateGTOWfn[specL[-1]]], "Angular momentum 6 accepted, 7 and -1 refused"];
+
 (* 4. Analytic density/Hessian/kinetic & Maxwell field checks across s..g *)
 al = 0.65; rDist = 2.0;
 s12 = Exp[-0.5 * al * rDist^2];

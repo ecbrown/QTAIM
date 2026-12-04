@@ -340,6 +340,19 @@ qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
 add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
 set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
 
+# 12. Angular momentum bounds of the wavefunction constructors and pair-density setters
+add_executable(test_angular_bounds_c tests/test_angular_bounds.c)
+target_link_libraries(test_angular_bounds_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_angular_bounds_c FALSE)
+add_test(NAME stack1_angular_bounds COMMAND test_angular_bounds_c)
+
+add_executable(test_angular_bounds_amalg_internal_c tests/test_angular_bounds.c "${QTAIM_AMALG_C}")
+target_include_directories(test_angular_bounds_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_angular_bounds_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_angular_bounds_amalg_internal_c PRIVATE QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_angular_bounds_amalg_internal_c FALSE)
+add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amalg_internal_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

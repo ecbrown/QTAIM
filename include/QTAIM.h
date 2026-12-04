@@ -255,14 +255,19 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_gto(
  * exporting QTAIM-WFX-3.0 without touching disk:
  *   prim_center_0based : [n_prims] 0-based atom index (0 .. n_atoms - 1)
  *   prim_keith_type    : [n_prims] Keith primitive type 1..84 (ignored if prim_lxyz_explicit != NULL)
- *   prim_lxyz_explicit : nullable [3 * n_prims] explicit (lx, ly, lz) triples for l >= 7
+ *   prim_lxyz_explicit : nullable [3 * n_prims] explicit (lx, ly, lz) triples, used instead of prim_keith_type
  *   prim_exponents     : [n_prims] Gaussian exponents alpha_p
  *   mo_occ             : [n_mo] spin-summed orbital/channel occupations
  *   mo_prim_coeffs     : [n_mo * n_prims] row-major unnormalized primitive coefficients
  *   rdm1_mo_optional   : nullable [n_mo * n_mo] non-diagonal 1-RDM (e.g. ZVEC_RELAXED / CI_UNRELAXED)
  *   check_unit_mos     : 1 for scalar orthonormal MOs/NOs; 0 for split multi-channel 2c/4c spinor rows
  *                        (with more than one electron such a handle starts at QTAIM_XC_UNAVAILABLE)
- * Known defect: do not pass an occupied primitive with lx, ly or lz above 6; the call overflows the stack. */
+ * Angular momentum: a primitive used by an orbital of non-zero occupation is limited to lx + ly + lz <=
+ * QTAIM_MAX_ANGULAR_MOMENTUM (6). Primitives of total 7 or 8 are accepted only where every such orbital has a zero
+ * coefficient (they serve the integral engine). A negative exponent gives QTAIM_ERR_ARG; a total above 8, or above 6
+ * on an occupied orbital, QTAIM_ERR_UNSUPPORTED. In both cases the result is NULL and status_out says which.
+ * qtaim_wfn_set_cumulant_modes and qtaim_wfn_set_active_2rdm refuse with QTAIM_ERR_UNSUPPORTED any matrix or listed
+ * orbital that touches a primitive above 6. Before 1.7.0 such input overflowed the stack. */
 QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
     int32_t n_atoms,
     const double *atomic_Z,

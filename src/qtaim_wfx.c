@@ -431,6 +431,15 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
         wfn->terms[ip].alpha = p_exp[ip];
         wfn->terms[ip].weight = 1.0;
         if (p_lxyz_explicit) {
+            const int32_t *l = p_lxyz_explicit + 3 * ip;
+            int32_t bad = (l[0] < 0 || l[1] < 0 || l[2] < 0) ? QTAIM_ERR_ARG
+                          : (l[0] > QTAIM_MAX_PRIM_L || l[1] > QTAIM_MAX_PRIM_L || l[2] > QTAIM_MAX_PRIM_L ||
+                             l[0] + l[1] + l[2] > QTAIM_MAX_PRIM_L) ? QTAIM_ERR_UNSUPPORTED : QTAIM_OK;
+            if (bad != QTAIM_OK) {
+                qtaim_wfn_destroy(wfn);
+                if (status_out) *status_out = bad;
+                return NULL;
+            }
             wfn->terms[ip].exp_xyz[0] = p_lxyz_explicit[3 * ip + 0];
             wfn->terms[ip].exp_xyz[1] = p_lxyz_explicit[3 * ip + 1];
             wfn->terms[ip].exp_xyz[2] = p_lxyz_explicit[3 * ip + 2];
@@ -474,6 +483,15 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
     double nelec = 0.0;
     for (int32_t im = 0; im < n_mo; ++im) nelec += occ[im];
     wfn->nelec = nelec;
+
+    /* no occupied orbital may use a primitive above the bound of the density code */
+    for (int32_t im = 0; im < n_mo; ++im) {
+        if (occ[im] != 0.0 && qtaim_vector_above_density_l(wfn, mo_C + (size_t)im * n_prims)) {
+            qtaim_wfn_destroy(wfn);
+            if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+            return NULL;
+        }
+    }
 
     double o_err = 0.0;
     int32_t repaired = 0;
