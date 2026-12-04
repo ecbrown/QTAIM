@@ -194,9 +194,71 @@ QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out)
 
 /* Mirror-symmetrized (3,-3) attractors and their capture radii: att_xyz[3 nat], att_cap[nat] */
 QTAIM_INTERNAL void    qtaim_find_basin_attractors(const qtaim_wfn *wfn, double *att_xyz, double *att_cap);
-/* Atom reached by adaptive steepest ascent from pt; ao_scratch[10 nao] */
-QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap,
-                                         const double pt[3], double lat_tol, double *ao_scratch);
+/* ---- integration over one atomic basin (src/qtaim_basin.c) ----
+ * The density enters only through the callbacks, so any real density with a gradient can use it. The callbacks run
+ * concurrently, each caller with its own scratch of n_scratch doubles, and must be deterministic. The attractors are
+ * a list of its own, of any length: the maxima of the density, nuclear or not. An ascent that reaches none of them
+ * is assigned to the nearest. */
+typedef struct qtaim_basin_field {
+    const void    *user;
+    qtaim_int      n_scratch;
+    /* ln(rho) and grad(rho)/rho */
+    void         (*log_density)(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3]);
+    double       (*density)(const void *user, const double x[3], double *scratch);
+    /* out4 = {rho, G, K, V_IQA (0 without compute_iqa)} */
+    void         (*sample)(const void *user, const double x[3], double *scratch, double out4[4]);
+    int32_t        n_attr;
+    int32_t        target;        /* the attractor whose basin is integrated */
+    const double  *attr_xyz;      /* [3 * n_attr] */
+    const double  *attr_cap;      /* [n_attr]: capture radius, bohr */
+    const double  *attr_weight;   /* [n_attr] or NULL: preference in the choice of the polar axis */
+    double         origin[3];     /* the rays start here, inside the target basin: its nucleus or attractor */
+    double         origin_Z;      /* nuclear charge there, for the radial break points; 0 where there is none */
+    int32_t        compute_iqa;
+    int32_t        n_mirror;      /* symmetry planes (r - mirror_point) . n = 0 that no ascent crosses */
+    const double  *mirror_normals; /* [3 * n_mirror] */
+    const double  *mirror_point;   /* [3] */
+} qtaim_basin_field;
+
+typedef struct qtaim_ray_tol {
+    double N; /* electrons per basin */
+    double L; /* hartree, for int (K - G) */
+    double E; /* hartree, for G + V_IQA */
+} qtaim_ray_tol;
+
+typedef struct qtaim_ray_accum {
+    double N;
+    double dip[3]; /* - int (r - origin) rho */
+    double vol;    /* where rho >= 0.001 */
+    double G;
+    double K;
+    double V_IQA;
+    double err_N;      /* radial error estimates: sum of |Kronrod - Gauss| over accepted panels */
+    double err_L;
+    double err_V;
+    int64_t n_points;
+    int32_t n_unconverged;
+} qtaim_ray_accum;
+
+typedef struct qtaim_crossing {
+    double  r;
+    int32_t neighbor; /* the other basin */
+} qtaim_crossing;
+
+#define QTAIM_RAY_NSEG 16
+
+/* attractor reached by adaptive steepest ascent from pt. gmin_out (may be NULL) receives the smallest
+ * |grad ln rho| met on the way, which vanishes on an interatomic surface. */
+QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
+                                         double *scratch, double *gmin_out);
+/* one direction (unit vector) from the origin, over all of its in-basin segments, per steradian */
+QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
+                                       qtaim_ray_accum *out);
+/* the whole basin: n_scan intervals of each meridian scan, n_sectors initial intervals in phi */
+QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *tol,
+                                            int32_t n_scan, int32_t n_sectors, int64_t max_rays,
+                                            qtaim_ray_accum *total, qtaim_basin_report *report /* may be NULL */);
+
 QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs);
 QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);

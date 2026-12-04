@@ -649,7 +649,10 @@ typedef struct qtaim_basin_error {
 
 /* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
  * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-7 bohr per
- * step) nor segments shorter than the radial probe spacing (0.3 bohr to 8 bohr, then 30 percent of r). */
+ * step). The segments of a ray are sampled every 0.3 bohr to 8 bohr, then every 30 percent of r; between samples
+ * they are found where two other basins meet and where |grad ln rho| on the ascent has a minimum along the ray. A
+ * segment or gap that neither shows can be missed, and so can a change of surfaces narrower than the meridian scan
+ * and the quadrature nodes. */
 typedef struct qtaim_basin_report {
     double  radial_error_N;
     double  radial_error_L;
@@ -662,12 +665,16 @@ typedef struct qtaim_basin_report {
     int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays */
 } qtaim_basin_report;
 
-/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity, with a 4 x 4
- * Gauss-Lobatto rule on (cos theta, phi) cells, refined until the angular estimates meet tol_N electrons and, with
- * compute_iqa, tol_E hartree, or max_rays is reached (0: first mesh only). n_theta and n_phi size the first mesh
- * (one cell per 12 points, at least 4 x 8 cells, 8 x 16 with compute_iqa). Atomic IQA energies cover all of space
- * exactly once: the ascent follows grad ln(rho), which remains defined where rho underflows.
- * qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3 and max_rays = 400000 per atom. */
+/* One basin: every segment of every ray from the nucleus that ascends to it, out to infinity. The directions are
+ * (theta, phi) about a pole towards a neighbouring atom. Each meridian is split at the polar angles where the set of
+ * interatomic surfaces met by the ray changes (the ray integral has a square-root onset there) and integrated with
+ * adaptive Gauss-Kronrod 7/15 panels; the meridians are integrated over phi with the same rule, adaptively, until
+ * the angular estimates meet tol_N electrons and, with compute_iqa, tol_E hartree, or max_rays is reached (0: first
+ * mesh only). The angular estimate is the difference |Kronrod - Gauss| in phi plus that of the meridians. n_theta
+ * sizes the meridian scan (one interval per 4 points, 8 to 64) and n_phi the first mesh in phi (one sector per 32
+ * points, at least 2). Atomic IQA energies cover all of space exactly once: the ascent follows grad ln(rho), which
+ * remains defined where rho underflows. qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3
+ * and max_rays = 400000 per atom. */
 QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -678,6 +685,25 @@ QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     double tol_E,
     int64_t max_rays,
     int32_t compute_iqa,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out /* may be NULL */);
+
+/* As qtaim_integrate_atom_adaptive without IQA, for the basin of attractor target in a list of the maxima of the
+ * density given by the caller (from a critical-point search): attractor_xyz[3 n_attractors]. The maxima need not
+ * belong to nuclei. The list must hold them all: an ascent that reaches none is assigned to the nearest one, and
+ * only the sum of the populations shows it. An attractor within 0.3 bohr of a nucleus counts as that atom's (its
+ * rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0.
+ * atom_out->atom_index is target. */
+QTAIM_API int32_t qtaim_integrate_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out /* may be NULL */);
 

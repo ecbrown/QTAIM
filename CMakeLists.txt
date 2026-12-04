@@ -76,6 +76,7 @@ endfunction()
 set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
   "src/QTAIM.c"
+  "src/qtaim_basin.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
