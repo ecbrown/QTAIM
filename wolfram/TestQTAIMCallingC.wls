@@ -98,7 +98,11 @@ wfnH2p = qtaimCreateGTOWfn[specH2p];
 
 cpWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.05}, 1.*^-4];
 cpC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 0.0, 1.05}, 1.*^-4];
-assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP certified"];
+assertTrue[cpWL["localTestPassed"] == 1 && cpC["localTestPassed"] == 1, "Cross-stack BCP local test"];
+cpFarWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+cpFarC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+assertTrue[{cpFarWL["status"], cpFarWL["localTestPassed"]} === {-6, 0} && {cpFarC["status"], cpFarC["localTestPassed"]} === {-6, 0} &&
+  cpFarWL["krawczykRadius"] == -1.0 && cpFarC["krawczykRadius"] == -1.0, "Cross-stack non-convergence status"];
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
 

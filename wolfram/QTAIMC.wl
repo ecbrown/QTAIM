@@ -273,7 +273,8 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
       pBuf  = allocZeroDouble[14];
       rc = ffi["certifyCPFlat"][wfnPtr, pSeed, N[halfWidth], pBuf];
       b = RawMemoryImport[pBuf, {"List", 14}];
-      If[rc != 0, Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
+      (* -6: Newton did not converge; the outputs hold the last iterate *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
       <|
         "xyz"            -> b[[1 ;; 3]],
         "rho"            -> b[[4]],
@@ -284,7 +285,9 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
         "rank"           -> Round[b[[11]]],
         "signature"      -> Round[b[[12]]],
         "type"           -> Round[b[[13]]],
-        "certified"      -> Round[b[[14]]]
+        "localTestPassed" -> Round[b[[14]]],
+        "certified"      -> Round[b[[14]]], (* deprecated key *)
+        "status"         -> rc
       |>
     ]
   ]
@@ -307,7 +310,7 @@ qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxR
       cps = Map[
         Function[{b}, <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]],
           "laplacian" -> b[[9]], "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]],
-          "type" -> Round[b[[13]]], "certified" -> Round[b[[14]]]|>],
+          "type" -> Round[b[[13]]], "localTestPassed" -> Round[b[[14]]], "certified" -> Round[b[[14]]]|>],
         Take[Partition[flat, 14], Round[r[[3]]]]
       ];
       <|"status" -> rc, "flags" -> Round[r[[1]]], "nFound" -> Round[r[[2]]], "counts" -> Round[r[[4 ;; 7]]],

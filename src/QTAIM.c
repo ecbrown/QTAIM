@@ -1,6 +1,6 @@
 /*
  * QTAIM.c — Stack 1 Core: Contexts, Parallel Pool, Solid Harmonics (s..i),
- *           Analytic Density/Kinetic Jets, Certified Critical Points,
+ *           Analytic Density/Kinetic Jets, Critical Points,
  *           4D Spacetime Sylvester Inertia, Punctured-Maxwell Fields, & Basins
  *
  * Consults CONVENTIONS.md (qtaim.conventions.v1) and implements include/QTAIM.h.
@@ -1252,7 +1252,7 @@ int32_t qtaim_eval_density_batch(
 }
 
 /* -------------------------------------------------------------------------
- * 5. Small Jacobi Helper, Certified Critical Points, & 4D Sylvester Inertia
+ * 5. Small Jacobi Helper & Critical-Point Refinement
  * ------------------------------------------------------------------------- */
 
 QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs)
@@ -1348,12 +1348,13 @@ int32_t qtaim_refine_and_certify_cp(
     for (int it = 0; it < 35; ++it) {
         qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
         double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-        if (gn < 1e-13) break;
         if (qtaim_inv3x3(H, invH) != 0) break;
         double sx = invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2];
         double sy = invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2];
         double sz = invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2];
         double sn = sqrt(sx * sx + sy * sy + sz * sz);
+        /* a small gradient alone is not convergence: in a flat tail the point may still be far away */
+        if (gn < 1e-13 && sn < 1e-8) break;
         if (sn > 0.25) { double sc = 0.25 / sn; sx *= sc; sy *= sc; sz *= sc; }
         x[0] -= sx; x[1] -= sy; x[2] -= sz;
     }
@@ -1361,6 +1362,9 @@ int32_t qtaim_refine_and_certify_cp(
     qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
     double eigs[3];
     qtaim_jacobi_sym(3, H, eigs, NULL);
+    /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
+    double left[3];
+    int converged = qtaim_newton_step3(H, g, left) && sqrt(left[0] * left[0] + left[1] * left[1] + left[2] * left[2]) < 1e-8;
 
     double max_eig = fabs(eigs[0]);
     if (fabs(eigs[1]) > max_eig) max_eig = fabs(eigs[1]);
@@ -1382,10 +1386,10 @@ int32_t qtaim_refine_and_certify_cp(
         else if (sig == 3)  ctype = QTAIM_CP_CAGE;
     }
 
-    int32_t certified = 0;
+    int32_t passed = 0;
     double k_rad = -1.0;
     double rad = (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4;
-    if (rank == 3 && qtaim_inv3x3(H, invH) == 0) {
+    if (converged && rank == 3 && qtaim_inv3x3(H, invH) == 0) {
         double y0 = fabs(invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2]);
         double y1 = fabs(invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2]);
         double y2 = fabs(invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2]);
@@ -1412,8 +1416,11 @@ int32_t qtaim_refine_and_certify_cp(
                 }
             }
         }
-        k_rad = y_inf + 1.25 * max_norm * rad;
-        if (k_rad < rad && 1.25 * max_norm < 1.0 && rho > 1e-12) certified = 1;
+        double bound = y_inf + 1.25 * max_norm * rad;
+        if (bound < rad && 1.25 * max_norm < 1.0 && rho > 1e-12) {
+            passed = 1;
+            k_rad = bound;
+        }
     }
 
     free(scratch);
@@ -1426,8 +1433,8 @@ int32_t qtaim_refine_and_certify_cp(
     cp_out->rank = rank;
     cp_out->signature = sig;
     cp_out->type = ctype;
-    cp_out->certified = certified;
-    return QTAIM_OK;
+    cp_out->local_test_passed = passed;
+    return converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
 }
 
 int32_t qtaim_certify_cp_flat(
@@ -1436,7 +1443,7 @@ int32_t qtaim_certify_cp_flat(
     if (!out_buf14) return QTAIM_ERR_ARG;
     qtaim_cp cp;
     int32_t rc = qtaim_refine_and_certify_cp(wfn, seed_xyz, krawczyk_box_halfwidth, &cp);
-    if (rc != QTAIM_OK) return rc;
+    if (rc != QTAIM_OK && rc != QTAIM_ERR_CONVERGE) return rc;
     out_buf14[0]  = cp.xyz[0];
     out_buf14[1]  = cp.xyz[1];
     out_buf14[2]  = cp.xyz[2];
@@ -1450,8 +1457,8 @@ int32_t qtaim_certify_cp_flat(
     out_buf14[10] = (double)cp.rank;
     out_buf14[11] = (double)cp.signature;
     out_buf14[12] = (double)cp.type;
-    out_buf14[13] = (double)cp.certified;
-    return QTAIM_OK;
+    out_buf14[13] = (double)cp.local_test_passed;
+    return rc;
 }
 
 int32_t qtaim_trace_bond_path(

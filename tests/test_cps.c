@@ -14,6 +14,7 @@
 #include "QTAIM.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -332,6 +333,34 @@ static void source_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha
           "cube source");
 }
 
+/* qtaim_refine_and_certify_cp: success only on convergence, a radius only with a passed local test */
+static void refine_checks(const qtaim_wfn *h2o)
+{
+    const char *name = "refine";
+    qtaim_cp cp;
+    double flat[14];
+    check(offsetof(qtaim_cp, local_test_passed) == offsetof(qtaim_cp, certified) &&
+              sizeof(cp.local_test_passed) == sizeof(cp.certified),
+          "alias layout", name);
+    const double near[3] = {0.0, 1.14, -0.67};
+    int32_t rc = qtaim_refine_and_certify_cp(h2o, near, 1e-4, &cp);
+    check(rc == QTAIM_OK && cp.type == QTAIM_CP_BOND && cp.local_test_passed == 1 && cp.certified == 1 &&
+              cp.krawczyk_radius >= 0.0 && cp.krawczyk_radius < 1e-4,
+          "converged bond point", name);
+    /* converged, but a box too large for the sampled test: no radius */
+    rc = qtaim_refine_and_certify_cp(h2o, near, 2.0, &cp);
+    check(rc == QTAIM_OK && cp.local_test_passed == 0 && cp.krawczyk_radius == -1.0, "failed local test", name);
+    /* far in the tail Newton does not get anywhere in its iteration budget */
+    const double far[3] = {0.0, 6.0, 6.0};
+    rc = qtaim_refine_and_certify_cp(h2o, far, 1e-4, &cp);
+    check(rc == QTAIM_ERR_CONVERGE && cp.local_test_passed == 0 && cp.krawczyk_radius == -1.0, "no convergence", name);
+    rc = qtaim_certify_cp_flat(h2o, far, 1e-4, flat);
+    check(rc == QTAIM_ERR_CONVERGE && flat[13] == 0.0 && flat[9] == -1.0 && flat[0] == cp.xyz[0], "flat form", name);
+    /* where the density has vanished altogether there is nothing to converge to */
+    const double gone[3] = {400.0, 0.0, 0.0};
+    check(qtaim_refine_and_certify_cp(h2o, gone, 1e-4, &cp) == QTAIM_ERR_CONVERGE, "empty space", name);
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
@@ -366,6 +395,7 @@ int main(void)
 
     source_checks(ctx, cube_xyz, cube_al, cube_occ);
     scaled_checks(ctx, clus_xyz, clus_al, clus_occ);
+    refine_checks(h2o);
 
     determinism(tet, "tetrahedrane");
     determinism(lih, "LiH");

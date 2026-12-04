@@ -117,18 +117,23 @@ typedef struct qtaim_ctx     qtaim_ctx;
 typedef struct qtaim_wfn     qtaim_wfn;
 typedef struct qtaim_crystal qtaim_crystal;
 
-/* Critical-point record; krawczyk_radius and certified come from a sampled test, not an interval enclosure */
+/* Critical-point record. local_test_passed is a contraction test sampled at 27 points of a small box: it is not an
+ * interval enclosure and not a proof of existence, uniqueness or completeness. `certified` is the former name of the
+ * same member, deprecated and kept so that existing code compiles; it certifies nothing. */
 typedef struct qtaim_cp {
     double  xyz[3];
     double  rho;
     double  grad_norm;
     double  hess_eig[3];      /* ascending: eig[0] <= eig[1] <= eig[2] */
     double  laplacian;
-    double  krawczyk_radius;  /* > 0 when the sampled contraction test passed */
+    double  krawczyk_radius;  /* radius estimate of the sampled test when it passed, else -1 */
     int32_t rank;
     int32_t signature;        /* n_pos - n_neg in {-3, -1, +1, +3} */
     int32_t type;             /* enum qtaim_cp_type */
-    int32_t certified;        /* 1 if the sampled contraction test passed (not a proof) */
+    union {
+        int32_t local_test_passed; /* 1 if the iteration converged and the sampled test passed; not a proof */
+        int32_t certified;         /* deprecated name of local_test_passed */
+    };
 } qtaim_cp;
 
 /* Per-atom basin & 3D punctured-Maxwell IQA result (honest unforced values) */
@@ -551,6 +556,11 @@ QTAIM_API int32_t qtaim_eval_density_batch(
 /* -------------------------------------------------------------------------
  * 6. Critical Points, Bond Paths, & 4D Sylvester Inertia
  * ------------------------------------------------------------------------- */
+/* Newton refinement of one critical point from seed_xyz, followed by the sampled local test (the "certify" in these
+ * two names is historical). Returns QTAIM_OK when the iteration converged (Newton step below 1e-8 bohr). Returns
+ * QTAIM_ERR_CONVERGE when it did not; cp_out then holds the last iterate, with local_test_passed = 0 and
+ * krawczyk_radius = -1, and its type does not describe a critical point. Other negative values leave cp_out
+ * untouched. */
 QTAIM_API int32_t qtaim_refine_and_certify_cp(
     const qtaim_wfn *wfn,
     const double *seed_xyz,
@@ -570,14 +580,14 @@ QTAIM_API int32_t qtaim_certify_cp_flat(
  * deterministic low-discrepancy sequence in a box about the nuclei), refined in rounds. It carries no completeness
  * guarantee: points can be missed. The Poincare-Hopf sum n - b + r - c of the points found is reported as computed.
  * A sum other than 1 means points are missing (or lie below rho_floor, outside the box, or are degenerate); a sum of
- * 1 does not show that none are missing. The `certified` member of qtaim_cp is a contraction test sampled at 27
- * points of a small box, not an interval proof. The result is the same for every backend and thread count.
+ * 1 does not show that none are missing. The local_test_passed member of qtaim_cp is a contraction test sampled at
+ * 27 points of a small box, not an interval proof. The result is the same for every backend and thread count.
  * ------------------------------------------------------------------------- */
 enum qtaim_cp_search_flag {
     QTAIM_CPS_PH_MISMATCH        = 1,  /* n - b + r - c != 1 */
     QTAIM_CPS_TRUNCATED          = 2,  /* more points found than max_cps */
     QTAIM_CPS_DEGENERATE_POINTS  = 4,  /* rank < 3 zeros of grad rho were reached; not listed or counted */
-    QTAIM_CPS_UNCERTIFIED_POINTS = 8,  /* some listed points fail the sampled contraction test */
+    QTAIM_CPS_LOCAL_TEST_FAILED  = 8,  /* some listed points fail the sampled contraction test */
     QTAIM_CPS_STILL_FINDING      = 16, /* the last round still added points */
     QTAIM_CPS_BELOW_FLOOR_ZEROS  = 32, /* zeros of grad rho below rho_floor were reached and discarded */
     QTAIM_CPS_DENSITY_AT_BOX     = 64, /* rho >= rho_floor on a face of the box: points may lie outside it */
@@ -598,7 +608,7 @@ typedef struct qtaim_cp_search_report {
     int32_t counts_nbrc[4];     /* over all n_found points */
     int32_t euler;              /* n - b + r - c of those counts */
     int32_t n_degenerate;       /* distinct degenerate zeros reached; a continuum of them gives many */
-    int32_t n_uncertified;
+    int32_t n_local_test_failed;
     int32_t rounds;             /* refinement rounds run */
     int32_t n_new_last_round;   /* non-degenerate points first reached in the last round */
     int32_t source_status;      /* the callback's status when QTAIM_CPS_SOURCE_FAILED is set, else 0 */
@@ -656,7 +666,7 @@ QTAIM_API int32_t qtaim_search_critical_points(
     qtaim_cp_search_report *report);
 
 /* Flat form for foreign-function callers: cps_out14[14 * max_cps] as qtaim_certify_cp_flat; report_out20 =
- * {status_flags, n_found, n_written, n, b, r, c, euler, n_degenerate, n_uncertified, rounds, n_new_last_round,
+ * {status_flags, n_found, n_written, n, b, r, c, euler, n_degenerate, n_local_test_failed, rounds, n_new_last_round,
  *  n_seeds, n_unconverged, n_left_region, n_below_floor, rho_floor, box_lo_x, box_hi_x, box_face_rho_max} */
 QTAIM_API int32_t qtaim_search_critical_points_flat(
     qtaim_ctx *ctx,
@@ -848,7 +858,7 @@ QTAIM_API int32_t qtaim_integrate_basins_tol(
 
 /* Result of Bounded-Ball 2D Chebyshev-Fourier Zero-ODE IAS + Gauss-Maxwell Flux Solver */
 typedef struct qtaim_zero_ode_ias_result {
-    double  bcp_xyz[3];        /* Krawczyk-certified (3,-1) bond critical point */
+    double  bcp_xyz[3];        /* refined (3,-1) bond critical point */
     double  bcp_rho;           /* electron density rho(r_bcp) */
     double  r0_bcp;            /* |r_bcp - R_cup| in bohr */
     double  r_ball;            /* bounding sphere radius R_ball in bohr */

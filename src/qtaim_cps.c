@@ -82,7 +82,7 @@ static void qtaim_cps_push(qtaim_cps_seeds *s, double x, double y, double z)
 }
 
 /* Newton step -H^{-1} g in the eigenbasis of H, with no absolute threshold on H: returns 0 if H vanishes */
-static int qtaim_cps_newton_step(const double H[9], const double g[3], double step[3])
+QTAIM_INTERNAL int qtaim_newton_step3(const double H[9], const double g[3], double step[3])
 {
     double e[3], V[9];
     qtaim_jacobi_sym(3, H, e, V);
@@ -123,7 +123,7 @@ static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], doub
         hit->code = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
         if (hit->code != QTAIM_OK) { hit->state = QTAIM_CPS_FAILED; hit->from_source = 1; return; }
         if (it == 0 && !(rho >= jb->rho_floor)) { hit->state = QTAIM_CPS_SKIPPED; return; }
-        if (!(rho >= 1e-2 * jb->rho_floor) || !qtaim_cps_newton_step(H, g, s)) { hit->state = QTAIM_CPS_LEFT; return; }
+        if (!(rho >= 1e-2 * jb->rho_floor) || !qtaim_newton_step3(H, g, s)) { hit->state = QTAIM_CPS_LEFT; return; }
         double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
         if (!isfinite(len)) return;
         if (len < QTAIM_CPS_STEP_TOL) {
@@ -183,7 +183,7 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
         type = (sig == -3) ? QTAIM_CP_ATTRACTOR : (sig == -1) ? QTAIM_CP_BOND : (sig == 1) ? QTAIM_CP_RING : QTAIM_CP_CAGE;
     }
     double k_rad = -1.0;
-    int32_t certified = 0;
+    int32_t passed = 0;
     if (rank == 3) {
         const double rad = fmin(1e-4, 0.01 * sqrt(rho / big));
         double inv[9], y_inf = 0.0, max_norm = 0.0;
@@ -209,8 +209,11 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
                 max_norm = fmax(max_norm, rsum);
             }
         }
-        k_rad = y_inf + 1.25 * max_norm * rad;
-        if (k_rad < rad && 1.25 * max_norm < 1.0) certified = 1;
+        double bound = y_inf + 1.25 * max_norm * rad;
+        if (bound < rad && 1.25 * max_norm < 1.0) {
+            passed = 1;
+            k_rad = bound;
+        }
     }
     for (int i = 0; i < 3; ++i) { cp->xyz[i] = x[i]; cp->hess_eig[i] = e[i]; }
     cp->rho = rho;
@@ -220,7 +223,7 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
     cp->rank = rank;
     cp->signature = sig;
     cp->type = type;
-    cp->certified = certified;
+    cp->local_test_passed = passed;
     return QTAIM_OK;
 }
 
@@ -414,15 +417,15 @@ static double qtaim_cps_halton(qtaim_int i, int base)
     return r;
 }
 
-static void qtaim_cps_count(const qtaim_cps_list *list, int32_t counts[4], int32_t *n_deg, int32_t *n_uncert)
+static void qtaim_cps_count(const qtaim_cps_list *list, int32_t counts[4], int32_t *n_deg, int32_t *n_failed)
 {
     counts[0] = counts[1] = counts[2] = counts[3] = 0;
     *n_deg = 0;
-    *n_uncert = 0;
+    *n_failed = 0;
     for (int32_t j = 0; j < list->n; ++j) {
         if (list->cp[j].type == QTAIM_CP_DEGENERATE) { ++*n_deg; continue; }
         ++counts[list->cp[j].type - 1];
-        if (!list->cp[j].certified) ++*n_uncert;
+        if (!list->cp[j].local_test_passed) ++*n_failed;
     }
 }
 
@@ -469,7 +472,7 @@ int32_t qtaim_search_critical_points_source(
     qtaim_cps_geometry_seeds(src, &s);
     int32_t rc = qtaim_cps_run(ctx, &jb, &s, &list, scratch, &rep);
 
-    int32_t first_new = 0, quiet = 0, n_deg = 0, n_uncert = 0, counts[4];
+    int32_t first_new = 0, quiet = 0, n_deg = 0, n_failed = 0, counts[4];
     qtaim_int h_index = 1;
     qtaim_int batch = 1000 * (qtaim_int)((src->n_centers + 3) / 4);
     for (int32_t round = 1; rc == QTAIM_OK && round <= max_rounds; ++round) {
@@ -493,7 +496,7 @@ int32_t qtaim_search_critical_points_source(
             if (list.cp[j].type != QTAIM_CP_DEGENERATE) ++rep.n_new_last_round;
         }
         quiet = (rep.n_new_last_round == 0) ? quiet + 1 : 0;
-        qtaim_cps_count(&list, counts, &n_deg, &n_uncert);
+        qtaim_cps_count(&list, counts, &n_deg, &n_failed);
         /* The sum only decides how long to keep looking; it never adds, drops or reclassifies a point */
         if (round >= QTAIM_CPS_MIN_ROUNDS && quiet >= QTAIM_CPS_QUIET_ROUNDS &&
             counts[0] - counts[1] + counts[2] - counts[3] == 1) {
@@ -515,12 +518,12 @@ int32_t qtaim_search_critical_points_source(
         return rc;
     }
 
-    qtaim_cps_count(&list, counts, &n_deg, &n_uncert);
+    qtaim_cps_count(&list, counts, &n_deg, &n_failed);
     memcpy(rep.counts_nbrc, counts, sizeof(counts));
     rep.euler = counts[0] - counts[1] + counts[2] - counts[3];
     rep.n_found = list.n - n_deg;
     rep.n_degenerate = n_deg;
-    rep.n_uncertified = n_uncert;
+    rep.n_local_test_failed = n_failed;
     for (int32_t j = 0; j < list.n && rep.n_written < max_cps; ++j) {
         if (list.cp[j].type != QTAIM_CP_DEGENERATE) cps_out[rep.n_written++] = list.cp[j];
     }
@@ -528,7 +531,7 @@ int32_t qtaim_search_critical_points_source(
     if (rep.euler != 1) rep.status_flags |= QTAIM_CPS_PH_MISMATCH;
     if (rep.n_written < rep.n_found) rep.status_flags |= QTAIM_CPS_TRUNCATED;
     if (rep.n_degenerate > 0) rep.status_flags |= QTAIM_CPS_DEGENERATE_POINTS;
-    if (rep.n_uncertified > 0) rep.status_flags |= QTAIM_CPS_UNCERTIFIED_POINTS;
+    if (rep.n_local_test_failed > 0) rep.status_flags |= QTAIM_CPS_LOCAL_TEST_FAILED;
     if (rep.n_new_last_round > 0) rep.status_flags |= QTAIM_CPS_STILL_FINDING;
     if (rep.n_below_floor > 0) rep.status_flags |= QTAIM_CPS_BELOW_FLOOR_ZEROS;
     if (rep.box_face_rho_max >= rep.rho_floor) rep.status_flags |= QTAIM_CPS_DENSITY_AT_BOX;
@@ -604,13 +607,13 @@ int32_t qtaim_search_critical_points_flat(
             const qtaim_cp *p = &cps[j];
             double v[14] = {p->xyz[0], p->xyz[1], p->xyz[2], p->rho, p->grad_norm, p->hess_eig[0], p->hess_eig[1],
                             p->hess_eig[2], p->laplacian, p->krawczyk_radius, (double)p->rank, (double)p->signature,
-                            (double)p->type, (double)p->certified};
+                            (double)p->type, (double)p->local_test_passed};
             memcpy(&cps_out14[14 * j], v, sizeof(v));
         }
         double r[20] = {(double)rep.status_flags, (double)rep.n_found, (double)rep.n_written,
                         (double)rep.counts_nbrc[0], (double)rep.counts_nbrc[1], (double)rep.counts_nbrc[2],
                         (double)rep.counts_nbrc[3], (double)rep.euler, (double)rep.n_degenerate,
-                        (double)rep.n_uncertified, (double)rep.rounds, (double)rep.n_new_last_round,
+                        (double)rep.n_local_test_failed, (double)rep.rounds, (double)rep.n_new_last_round,
                         (double)rep.n_seeds, (double)rep.n_unconverged, (double)rep.n_left_region,
                         (double)rep.n_below_floor, rep.rho_floor, rep.box_lo[0], rep.box_hi[0], rep.box_face_rho_max};
         memcpy(report_out20, r, sizeof(r));

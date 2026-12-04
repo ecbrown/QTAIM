@@ -94,7 +94,13 @@ dEv = First[qtaimEvalDensityBatch[wfnH2p, {pt}, 2, 1]];
 assertTrue[Abs[dEv["L"] - (-0.25 * dEv["lap"])] < 10^-14, "Bader L = -lap/4 identity"];
 
 cpBond = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 1.*^-4];
-assertTrue[cpBond["certified"] == 1 && cpBond["signature"] == -1, "H2+ BCP Krawczyk certification"];
+assertTrue[cpBond["localTestPassed"] == 1 && cpBond["status"] == 0 && cpBond["signature"] == -1, "H2+ BCP local test"];
+cpFar = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+assertTrue[cpFar["status"] == -6 && cpFar["localTestPassed"] == 0 && cpFar["krawczykRadius"] == -1.0,
+  "Newton without convergence is not reported as success"];
+cpWide = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 2.0];
+assertTrue[cpWide["status"] == 0 && cpWide["localTestPassed"] == 0 && cpWide["krawczykRadius"] == -1.0,
+  "no radius without a passed local test"];
 
 (* Basin rays. A full native H2+ basin costs hours, so the native stack checks the ray rule against NIntegrate and
    the angular cubature on a one-atom density; Stack 3 holds both to C17. Along the axis away from the other proton

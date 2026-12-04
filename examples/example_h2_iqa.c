@@ -2,7 +2,7 @@
  * example_h2_iqa.c — Minimal C17 Quantum-Chemistry Linkage Example for libqtaim
  *
  * Demonstrates constructing a Spherical-Harmonic GTO wavefunction in memory,
- * certifying critical points, and integrating zero-flux atomic basins + 3D IQA
+ * searching for critical points, and integrating zero-flux atomic basins + 3D IQA
  * across native OS threads.
  */
 

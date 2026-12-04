@@ -9,7 +9,7 @@
  *   3. Three-tier linear algebra (dgemm, dsyev, zero-_Complex Hermitian & Quaternion Kramers eig);
  *   4. Native McMurchie-Davidson 1e (S, T, V_nuc) & 2e (mu nu | kappa lambda) integrals;
  *   5. Classic .wfn, Free-Form Wide-WFN, QTAIM-WFX-3.0, <EDF>, & third-party f-shell repair;
- *   6. Certified Krawczyk CPs, bond paths, 4D Sylvester inertia, & 3D punctured-Maxwell IQA;
+ *   6. Refined critical points, bond paths, 4D Sylvester inertia, & 3D punctured-Maxwell IQA;
  *   7. Periodic Bloch solids (BCC Li Wigner-Seitz & Rock-Salt LiH Fm-3m): automatic crystal
  *      mirror zero-flux, torus chi(T^3) = n - b + r - c = 0, and Symmetry == C1 cell integration.
  */
@@ -403,8 +403,8 @@ int main(void)
         qtaim_cp cp_mid;
         const double seed_mid[3] = {0.0, 0.0, 0.7005};
         qtaim_refine_and_certify_cp(w_cave, seed_mid, 1e-4, &cp_mid);
-        if (!cp_mid.certified || cp_mid.signature != -1) {
-            fprintf(stderr, "FAIL: Caveman H2 BCP certification failed\n");
+        if (!cp_mid.local_test_passed || cp_mid.signature != -1) {
+            fprintf(stderr, "FAIL: Caveman H2 BCP local test failed\n");
             return 1;
         }
         qtaim_wfn_destroy(w_cave);
