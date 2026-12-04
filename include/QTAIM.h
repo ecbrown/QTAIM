@@ -317,6 +317,10 @@ QTAIM_API int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn);
  * singly occupied orbital without a spin label, or spin-labelled orbitals of occupation 0 or 1. Anything else
  * (fractional occupations, several unlabelled singly occupied orbitals) returns QTAIM_ERR_UNSUPPORTED and leaves
  * the handle at QTAIM_XC_UNAVAILABLE. The orbitals must be orthonormal within each spin; this call does not test it.
+ * A handle withheld for a reason the occupations do not show (spin-orbit spinors, spinor channel rows,
+ * non-orthonormal orbitals, unreadable pair data in the file) refuses this call as well. A refused call leaves a
+ * handle with an exact 2-RDM unchanged. qtaim_wfn_set_1e_exact_cumulant refuses more than one electron.
+ * qtaim_wfn_set_cumulant_modes is taken at the caller's word; with n_modes = 0 it asks for Hartree only.
  * While a handle is unavailable, qtaim_wfn_xc_info reports QTAIM_XC_UNAVAILABLE and every IQA request returns
  * QTAIM_ERR_UNSUPPORTED; explicit qtaim_wfn_set_cumulant_modes or qtaim_wfn_set_active_2rdm supply a pair density.
  * A handle from qtaim_wfn_create_gto with more than one electron carries no cumulant (QTAIM_XC_NONE, Hartree only)
@@ -331,7 +335,10 @@ QTAIM_API int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn);
  *   ref_mo_C      : nullable [n_ref_mo * nao] reference MO matrix if wfn->no_C was rotated to NOs
  *   rdm1_act      : [n_act * n_act] spin-summed active 1-RDM (trace = N_act)
  *   rdm2_act_chem : [n_act^4] chemist (pq|rs) spin-summed active 2-RDM (trace P2[p,p,r,r] = N_act*(N_act-1);
- *                   0.5*N_act*(N_act-1) PV-scaled tensors are auto-detected and normalized) */
+ *                   0.5*N_act*(N_act-1) PV-scaled tensors are auto-detected and normalized)
+ * Non-finite matrices, a 2-RDM trace that is neither of the two (to 1e-6 relative), or 2 n_inact + N_act differing
+ * from the electron count of the handle by more than 1e-3 are refused with QTAIM_ERR_UNSUPPORTED; a handle without
+ * an earlier exact 2-RDM is then unavailable. */
 QTAIM_API int32_t qtaim_wfn_set_active_2rdm(
     qtaim_wfn *wfn,
     int32_t n_inact,
@@ -349,7 +356,13 @@ QTAIM_API int32_t qtaim_wfn_set_active_2rdm(
  * orbitals hold the large component only. Two-component spinor files load (density and kinetic energy), but unless
  * the Hamiltonian is spin free and the shells are closed (or a spin-free file carries <Active 2-RDMs>) the handle is
  * QTAIM_XC_UNAVAILABLE. So is any file whose occupations, <Molecular Orbital Spin Types>, alpha/beta electron
- * counts and <Active 2-RDMs> do not determine the pair density (see qtaim_wfn_set_rhf_exchange_cumulant). */
+ * counts and <Active 2-RDMs> do not determine the pair density (see qtaim_wfn_set_rhf_exchange_cumulant); an
+ * <Active 2-RDMs> section with values missing, non-finite or inconsistent is such a case.
+ * Incomplete one-particle data are refused with QTAIM_ERR_PARSE: a block with too few or too many or non-finite
+ * values, a block opened and not closed, a .wfn without END DATA, an extended .wfx without <End of WFX File>, or a
+ * handle whose electron count differs from <Number of Electrons> by more than 1e-3. A file without the optional
+ * markers that is cut exactly between blocks cannot be recognised. In spin-free X2C files the orbitals give the
+ * determinant and its exchange, but G and E_IQA use non-relativistic operators: E_IQA is not the source energy. */
 QTAIM_API qtaim_wfn *qtaim_wfn_load_file(
     const char *path,
     int32_t *format_out,

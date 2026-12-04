@@ -81,6 +81,9 @@ typedef struct qtaim_hermite_ctr {
     qtaim_int coeff_off;
 } qtaim_hermite_ctr;
 
+#define QTAIM_NELEC_TOL      1e-3 /* electrons: two statements of one electron count */
+#define QTAIM_INACTIVE_TOL   1e-5 /* occupation of an orbital outside the active space against 0 or 2 */
+#define QTAIM_RDM2_TRACE_TOL 1e-6 /* relative; exported 2-RDMs meet N (N - 1) to 1e-10 or better */
 #define QTAIM_SPIN_ANY    0 /* no spin label: both spins when doubly occupied */
 #define QTAIM_SPIN_ALPHA  1
 #define QTAIM_SPIN_BETA   2
@@ -114,6 +117,7 @@ struct qtaim_wfn {
     double   horizon_lambda_c;
     int32_t  pair_unavailable; /* 1: the data do not determine the pair density (QTAIM_XC_UNAVAILABLE) */
     uint8_t *no_spin;          /* nullable [n_no]: QTAIM_SPIN_ANY, _ALPHA or _BETA */
+    int32_t  no_exchange;      /* 1: the occupations do not describe a determinant here, whatever they are */
 
     /* Cumulant modes & precompressed Hermite-Maxwell buffers (mode 0 = dm1_ao, 1..n_xc = cumulant) */
     int32_t  n_xc_modes;

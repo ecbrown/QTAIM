@@ -171,6 +171,98 @@ static const char *qtaim_find_xml_tag(const char *buf, const char *tag)
 
 #define QTAIM_DET_ORTHO_TOL 1e-3 /* beyond this the orbitals do not form the determinant their occupations claim */
 
+/* Exactly n finite reals from *pp; fixed-column files may write a sign against the previous number */
+static int qtaim_read_reals(const char **pp, size_t n, double *out)
+{
+    const char *p = *pp;
+    for (size_t i = 0; i < n; ++i) {
+        while (*p && isspace((unsigned char)*p)) ++p;
+        if (!*p || *p == '<') return 0;
+        char *e = NULL;
+        double v = qtaim_strtod_fortran(p, &e);
+        if (e == p || !isfinite(v) || (*e && !isspace((unsigned char)*e) && *e != '<' && *e != '+' && *e != '-')) {
+            return 0;
+        }
+        out[i] = v;
+        p = e;
+    }
+    *pp = p;
+    return 1;
+}
+
+static int qtaim_read_ints(const char **pp, size_t n, int32_t *out)
+{
+    const char *p = *pp;
+    for (size_t i = 0; i < n; ++i) {
+        while (*p && isspace((unsigned char)*p)) ++p;
+        char *e = NULL;
+        long v = strtol(p, &e, 10);
+        if (e == p || (*e && !isspace((unsigned char)*e) && *e != '<') || v < -2000000000L || v > 2000000000L) return 0;
+        out[i] = (int32_t)v;
+        p = e;
+    }
+    *pp = p;
+    return 1;
+}
+
+/* Skip white space and consume the literal text; 0 if something else comes next */
+static int qtaim_expect(const char **pp, const char *text)
+{
+    const char *p = *pp;
+    size_t n = strlen(text);
+    while (*p && isspace((unsigned char)*p)) ++p;
+    if (strncmp(p, text, n) != 0) return 0;
+    *pp = p + n;
+    return 1;
+}
+
+/* <name> followed by exactly n values and </name> */
+static int qtaim_block_reals(const char *buf, const char *open, const char *close, size_t n, double *out)
+{
+    const char *p = qtaim_find_xml_tag(buf, open);
+    return p && qtaim_read_reals(&p, n, out) && qtaim_expect(&p, close);
+}
+
+static int qtaim_block_ints(const char *buf, const char *open, const char *close, size_t n, int32_t *out)
+{
+    const char *p = qtaim_find_xml_tag(buf, open);
+    return p && qtaim_read_ints(&p, n, out) && qtaim_expect(&p, close);
+}
+
+/* Every block the loader looks at must be closed where it is opened; the extended formats also end with a marker */
+static int qtaim_wfx_is_complete(const char *buf)
+{
+    static const char *const names[] = {
+        "Number of Nuclei", "Number of Primitives", "Number of Occupied Molecular Orbitals", "Number of Electrons",
+        "Nuclear Charges", "Nuclear Cartesian Coordinates", "Primitive Centers", "Primitive Types",
+        "Primitive Exponents", "Molecular Orbital Occupation Numbers", "Molecular Orbital Spin Types",
+        "Molecular Orbital Primitive Coefficients", "Primitive Exponents Lx Ly Lz", "Extended MO Count",
+        "Extended MO Primitive Coefficients", "State Specific 1-RDMs", "Active 2-RDMs",
+        "External Electromagnetic Fields", "Number of EDF Primitives", "EDF Primitive Centers",
+        "EDF Primitive Types", "EDF Primitive Exponents", "EDF Primitive Coefficients",
+        "Relativistic 4c and X2C Spinor Blocks", "Relativistic Hamiltonian", "Quaternion Kramers Spinor Basis",
+        "QTAIM Pair Density Unavailable"};
+    char open[64], close[64];
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        snprintf(open, sizeof(open), "<%s>", names[i]);
+        snprintf(close, sizeof(close), "</%s>", names[i]);
+        const char *p = strstr(buf, open);
+        if (p && !strstr(p, close)) return 0;
+    }
+    if ((strstr(buf, "<QTAIM Extended WFX Version>") || strstr(buf, "<PGA Extended WFX Version>")) &&
+        !strstr(buf, "<End of WFX File>")) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Counts that the file could hold and that keep the matrix sizes in range */
+static int qtaim_counts_ok(int32_t n_atoms, int32_t n_prims, int32_t n_mo, size_t len)
+{
+    return n_atoms > 0 && n_prims > 0 && n_mo > 0 && (size_t)n_atoms <= len && (size_t)n_prims <= len &&
+           (size_t)n_mo <= len && n_prims <= 46340 && (uint64_t)n_mo * (uint64_t)n_prims <= (uint64_t)len;
+}
+
 /* Analytic MO overlap check max_{p,q} |(C S C^T)_{pq} - delta_{pq}| + third-party f/g permutation repair */
 static double qtaim_check_mo_orthonormality(const qtaim_wfn *wfn)
 {
@@ -306,6 +398,7 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
         return NULL;
     }
     wfn->no_spin = mo_spin;
+    wfn->pair_unavailable = 1; /* until a setter delivers a pair density */
     wfn->n_atoms = n_atoms;
     wfn->cart = 1;
     wfn->nao = n_prims;
@@ -368,6 +461,12 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
                 }
             }
             memcpy(mo_C, C_new, (size_t)(n_mo * n_prims) * sizeof(double));
+        } else {
+            int32_t rc = (ev && U && C_new) ? QTAIM_ERR_CONVERGE : QTAIM_ERR_NOMEM;
+            free(ev); free(U); free(C_new);
+            qtaim_wfn_destroy(wfn);
+            if (status_out) *status_out = rc;
+            return NULL;
         }
         free(ev); free(U); free(C_new);
     }
@@ -402,6 +501,7 @@ static qtaim_wfn *qtaim_finalize_raw_prim_wfn(
         (void)qtaim_wfn_set_rhf_exchange_cumulant(wfn);
     } else {
         /* spinor channel rows, or orbitals that cannot form a determinant */
+        wfn->no_exchange = 1;
         qtaim_wfn_mark_pair_unavailable(wfn);
     }
     if (status_out) *status_out = QTAIM_OK;
@@ -419,16 +519,35 @@ static int qtaim_wfx_has_small_component(const char *buf)
 
 static int qtaim_wfx_is_spinor(const char *buf)
 {
-    return strstr(buf, "<Relativistic 4c and X2C Spinor Blocks>") || strstr(buf, "<Relativistic4cSpinorBlocks>") ||
+    return strstr(buf, "<Relativistic 4c and X2C Spinor Blocks>") || strstr(buf, "<Relativistic Hamiltonian>") ||
            strstr(buf, "<Kramers Spinor Quaternion Coefficients>") || strstr(buf, "<Quaternion Kramers Spinor Basis>");
+}
+
+/* First word of <Relativistic Hamiltonian>, in upper case; empty without the tag */
+static void qtaim_wfx_hamiltonian(const char *buf, char *word, size_t cap)
+{
+    const char *h = qtaim_find_xml_tag(buf, "<Relativistic Hamiltonian>");
+    size_t k = 0;
+    while (h && *h && isspace((unsigned char)*h)) ++h;
+    while (h && *h && !isspace((unsigned char)*h) && *h != '<' && k + 1 < cap) word[k++] = (char)toupper((unsigned char)*h++);
+    word[k] = '\0';
+}
+
+/* Four-component data, labelled or present. A 4C label without small-component functions still holds the large
+ * component only; the older <Relativistic4cSpinorBlocks> family is four-component throughout. */
+static int qtaim_wfx_is_four_component(const char *buf)
+{
+    char h[32];
+    qtaim_wfx_hamiltonian(buf, h, sizeof(h));
+    return qtaim_wfx_has_small_component(buf) || strstr(buf, "<Relativistic4cSpinorBlocks>") ||
+           strncmp(h, "4C", 2) == 0 || strcmp(h, "SF-DYALL") == 0;
 }
 
 static int qtaim_wfx_is_spin_free(const char *buf)
 {
-    const char *h = qtaim_find_xml_tag(buf, "<Relativistic Hamiltonian>");
-    if (!h) return 0;
-    while (*h && isspace((unsigned char)*h)) ++h;
-    return strncmp(h, "LEVY-LEBLOND", 12) == 0 || strncmp(h, "LEVY_LEBLOND", 12) == 0 || strncmp(h, "SF-X2C", 6) == 0;
+    char h[32];
+    qtaim_wfx_hamiltonian(buf, h, sizeof(h));
+    return strcmp(h, "LEVY-LEBLOND") == 0 || strcmp(h, "LEVY_LEBLOND") == 0 || strcmp(h, "SF-X2C") == 0;
 }
 
 /* <Molecular Orbital Spin Types>, one line per listed orbital: "Alpha", "Beta" or "Alpha and Beta". Singly occupied
@@ -452,6 +571,7 @@ static uint8_t *qtaim_wfx_orbital_spins(const char *buf, int32_t n_mo, int32_t n
         else if (!(len == 14 && strncmp(s, "Alpha and Beta", 14) == 0)) { *bad = 1; break; }
         s = eol ? eol + 1 : s + len;
     }
+    if (!*bad && s && n_listed <= n_mo && !qtaim_expect(&s, "</Molecular Orbital Spin Types>")) *bad = 1;
 
     const char *pa = qtaim_find_xml_tag(buf, "<Number of Alpha Electrons>");
     const char *pb = qtaim_find_xml_tag(buf, "<Number of Beta Electrons>");
@@ -471,12 +591,70 @@ static uint8_t *qtaim_wfx_orbital_spins(const char *buf, int32_t n_mo, int32_t n
         for (int32_t i = 0; fill && i < n_mo; ++i) {
             if (spin[i] == QTAIM_SPIN_ANY && fabs(occ[i] - 1.0) <= QTAIM_OCC_TOL) spin[i] = (uint8_t)fill;
         }
+        /* orbitals of known spin and integer occupation must add up to the stated counts */
+        long na = 0, nb = 0;
+        int labelled = 0, decided = 1;
+        for (int32_t i = 0; i < n_mo; ++i) {
+            labelled |= spin[i] != QTAIM_SPIN_ANY;
+            if (fabs(occ[i] - 2.0) <= QTAIM_OCC_TOL) { ++na; ++nb; }
+            else if (fabs(occ[i] - 1.0) <= QTAIM_OCC_TOL && spin[i] == QTAIM_SPIN_ALPHA) ++na;
+            else if (fabs(occ[i] - 1.0) <= QTAIM_OCC_TOL && spin[i] == QTAIM_SPIN_BETA) ++nb;
+            else if (fabs(occ[i]) > QTAIM_OCC_TOL) decided = 0;
+        }
+        if (labelled && decided && (na != strtol(pa, NULL, 10) || nb != strtol(pb, NULL, 10))) *bad = 1;
     }
     for (int32_t i = 0; !*bad && i < n_mo; ++i) {
         if (spin[i] != QTAIM_SPIN_ANY) return spin;
     }
     free(spin);
     return NULL;
+}
+
+/* The <Active 2-RDMs> section: 1 if the handle now carries its pair density, or if it declares no active orbitals
+ * (then the occupations speak for themselves); 0 if anything in it is missing, unreadable or inconsistent. */
+static int qtaim_wfx_apply_active_2rdm(qtaim_wfn *wfn, const char *buf, const double *mo_C_orig,
+                                       const double *rdm_override)
+{
+    const char *p = qtaim_find_xml_tag(buf, "<Active 2-RDMs>");
+    int32_t n_act = -1, n_mo = wfn->n_no;
+    if (!p || !mo_C_orig || !qtaim_read_ints(&p, 1, &n_act)) return 0;
+    if (n_act == 0) return qtaim_expect(&p, "</Active 2-RDMs>");
+    if (n_act < 0 || n_act > n_mo || n_act > 200) return 0;
+    size_t na = (size_t)n_act, n4 = na * na * na * na;
+    if (n4 > strlen(buf)) return 0;
+    int32_t *act_idx = (int32_t *)calloc(na, sizeof(int32_t));
+    int32_t *is_act  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
+    int32_t *in_idx  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
+    double  *d1_act  = (double *)calloc(na * na, sizeof(double));
+    double  *p2_act  = (double *)calloc(n4, sizeof(double));
+    int ok = act_idx && is_act && in_idx && d1_act && p2_act && qtaim_read_ints(&p, na, act_idx);
+    for (int32_t u = 0; ok && u < n_act; ++u) {
+        int32_t id = --act_idx[u];
+        ok = id >= 0 && id < n_mo && !is_act[id];
+        if (ok) is_act[id] = 1;
+    }
+    int32_t state = 0;
+    ok = ok && qtaim_expect(&p, "<2RDM Block>") && qtaim_read_ints(&p, 1, &state) &&
+         qtaim_read_reals(&p, n4, p2_act) && qtaim_expect(&p, "</2RDM Block>");
+    /* every other orbital is doubly occupied or empty */
+    int32_t n_inact = 0;
+    for (int32_t im = 0; ok && im < n_mo; ++im) {
+        if (is_act[im]) continue;
+        double occ = rdm_override ? rdm_override[(size_t)im * n_mo + im] : wfn->no_occ[im];
+        if (fabs(occ - 2.0) <= QTAIM_INACTIVE_TOL) in_idx[n_inact++] = im;
+        else ok = fabs(occ) <= QTAIM_INACTIVE_TOL;
+    }
+    if (ok) {
+        for (int32_t u = 0; u < n_act; ++u) {
+            for (int32_t v = 0; v < n_act; ++v) {
+                d1_act[u * n_act + v] = rdm_override ? rdm_override[(size_t)act_idx[u] * n_mo + act_idx[v]]
+                                                     : ((u == v) ? wfn->no_occ[act_idx[u]] : 0.0);
+            }
+        }
+        ok = qtaim_wfn_set_active_2rdm(wfn, n_inact, in_idx, n_act, act_idx, mo_C_orig, d1_act, p2_act) == QTAIM_OK;
+    }
+    free(act_idx); free(is_act); free(in_idx); free(d1_act); free(p2_act);
+    return ok;
 }
 
 /* Parse classic fixed-column .wfn and arbitrary-width free-form Wide-WFN */
@@ -509,7 +687,7 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
         }
     }
     int32_t n_mo = hdr_ints[0], n_prims = hdr_ints[1], n_atoms = hdr_ints[2];
-    if (n_mo <= 0 || n_prims <= 0 || n_atoms <= 0) {
+    if (!qtaim_counts_ok(n_atoms, n_prims, n_mo, strlen(buf))) {
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
@@ -570,11 +748,12 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
     while (cur && n_c_read < n_prims) {
         const char *eol = strchr(cur, '\n');
         if (strncmp(cur, "CENTRE ASSIGNMENTS", 18) == 0 || strncmp(cur, "CENTER ASSIGNMENTS", 18) == 0) {
-            const char *s = cur + 20;
+            size_t len = eol ? (size_t)(eol - cur) : strlen(cur);
+            const char *s = cur + (len > 20 ? 20 : len); /* a truncated line must not be read past its end */
             if (!is_wide) {
                 /* Classic 20I3 fixed-width columns (handles touching 3-digit ints like 100101) */
                 while (s < (eol ? eol : s + strlen(s)) && n_c_read < n_prims) {
-                    if (eol && (eol - s) < 3) break;
+                    if ((eol ? (size_t)(eol - s) : strlen(s)) < 3) break;
                     char f3[4] = {s[0], s[1], s[2], '\0'};
                     if (f3[0] != ' ' || f3[1] != ' ' || f3[2] != ' ') {
                         p_ctr[n_c_read++] = (int32_t)strtol(f3, NULL, 10) - 1;
@@ -586,7 +765,11 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
                 while ((!eol || ep < eol) && n_c_read < n_prims) {
                     while (ep < eol && isspace((unsigned char)*ep)) ++ep;
                     if (eol && ep >= eol) break;
-                    p_ctr[n_c_read++] = (int32_t)strtol(ep, &ep, 10) - 1;
+                    char *next = NULL;
+                    long v = strtol(ep, &next, 10);
+                    if (next == ep) break;
+                    ep = next;
+                    p_ctr[n_c_read++] = (int32_t)v - 1;
                 }
             }
         }
@@ -598,10 +781,11 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
     while (cur && n_t_read < n_prims) {
         const char *eol = strchr(cur, '\n');
         if (strncmp(cur, "TYPE ASSIGNMENTS", 16) == 0) {
-            const char *s = cur + 20;
+            size_t len = eol ? (size_t)(eol - cur) : strlen(cur);
+            const char *s = cur + (len > 20 ? 20 : len); /* a truncated line must not be read past its end */
             if (!is_wide) {
                 while (s < (eol ? eol : s + strlen(s)) && n_t_read < n_prims) {
-                    if (eol && (eol - s) < 3) break;
+                    if ((eol ? (size_t)(eol - s) : strlen(s)) < 3) break;
                     char f3[4] = {s[0], s[1], s[2], '\0'};
                     if (f3[0] != ' ' || f3[1] != ' ' || f3[2] != ' ') {
                         p_typ[n_t_read++] = (int32_t)strtol(f3, NULL, 10);
@@ -613,7 +797,11 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
                 while ((!eol || ep < eol) && n_t_read < n_prims) {
                     while (ep < eol && isspace((unsigned char)*ep)) ++ep;
                     if (eol && ep >= eol) break;
-                    p_typ[n_t_read++] = (int32_t)strtol(ep, &ep, 10);
+                    char *next = NULL;
+                    long v = strtol(ep, &next, 10);
+                    if (next == ep) break;
+                    ep = next;
+                    p_typ[n_t_read++] = (int32_t)v;
                 }
             }
         }
@@ -638,43 +826,40 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
         cur = eol ? (eol + 1) : NULL;
     }
 
-    /* Read n_mo MO blocks */
-    for (int32_t im = 0; im < n_mo && cur; ++im) {
-        while (cur && strncmp(cur, "MO", 2) != 0) {
-            const char *eol = strchr(cur, '\n');
-            cur = eol ? (eol + 1) : NULL;
-        }
-        if (!cur) break;
+    /* Read n_mo MO blocks, each complete, then END DATA */
+    int complete = n_c_read == n_prims && n_t_read == n_prims && n_e_read == n_prims && cur != NULL;
+    for (int32_t a = 0; a < 3 * n_atoms; ++a) complete = complete && isfinite(xyz[a]);
+    for (int32_t ip = 0; ip < n_prims; ++ip) complete = complete && isfinite(p_exp[ip]) && p_exp[ip] > 0.0;
+    for (int32_t im = 0; complete && im < n_mo; ++im) {
+        while (*cur && isspace((unsigned char)*cur)) ++cur;
         const char *eol = strchr(cur, '\n');
         const char *occ_kw = strstr(cur, "OCC NO =");
-        if (!occ_kw) occ_kw = strstr(cur, "OCC=");
-        if (occ_kw) {
-            const char *eq = strchr(occ_kw, '=');
-            occ[im] = eq ? qtaim_strtod_fortran(eq + 1, NULL) : 2.0;
-        }
-        cur = eol ? (eol + 1) : NULL;
-
-        int32_t n_cf = 0;
-        while (cur && n_cf < n_prims) {
-            const char *le = strchr(cur, '\n');
-            char *ep = (char *)cur;
-            while ((!le || ep < le) && n_cf < n_prims) {
-                while ((!le || ep < le) && isspace((unsigned char)*ep)) ++ep;
-                if (le && ep >= le) break;
-                char *next_ep = NULL;
-                double val = qtaim_strtod_fortran(ep, &next_ep);
-                if (next_ep == ep) break;
-                mo_C[(size_t)im * n_prims + n_cf++] = val;
-                ep = next_ep;
-            }
-            cur = le ? (le + 1) : NULL;
-        }
+        if (!occ_kw || (eol && occ_kw > eol)) occ_kw = strstr(cur, "OCC=");
+        complete = eol && strncmp(cur, "MO", 2) == 0 && occ_kw && occ_kw < eol;
+        if (!complete) break;
+        const char *v = strchr(occ_kw, '=') + 1;
+        complete = qtaim_read_reals(&v, 1, &occ[im]) && v <= eol;
+        cur = eol + 1;
+        complete = complete && qtaim_read_reals(&cur, (size_t)n_prims, mo_C + (size_t)im * n_prims);
+        while (complete && (*cur == ' ' || *cur == '\t' || *cur == '\r')) ++cur;
+        complete = complete && (*cur == '\n' || !*cur); /* no coefficients beyond the count */
     }
+    complete = complete && qtaim_expect(&cur, "END DATA");
+    if (!complete) {
+        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    int withheld = strstr(cur, "QTAIM PAIR_DENSITY UNAVAILABLE") != NULL;
 
     qtaim_wfn *wfn = qtaim_finalize_raw_prim_wfn(
         n_atoms, Z, xyz, n_prims, p_ctr, p_typ, NULL, p_exp,
         n_mo, occ, mo_C, NULL, 1, NULL, ortho_err_out, perm_repaired_out, status_out);
     free(p_ctr); free(p_typ); free(p_exp);
+    if (wfn && withheld && wfn->nelec > 1.0 + 1e-10) {
+        wfn->no_exchange = 1;
+        qtaim_wfn_mark_pair_unavailable(wfn);
+    }
     return wfn;
 }
 
@@ -731,9 +916,14 @@ qtaim_wfn *qtaim_wfn_load_file(
     }
 
     /* the scalar orbitals of a four-component file are its large component alone */
-    if (qtaim_wfx_has_small_component(buf)) {
+    if (qtaim_wfx_is_four_component(buf)) {
         free(buf);
         if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+        return NULL;
+    }
+    if (!qtaim_wfx_is_complete(buf)) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
     }
     int spinor = qtaim_wfx_is_spinor(buf);
@@ -757,7 +947,7 @@ qtaim_wfn *qtaim_wfn_load_file(
     const char *p_ss_rdm = qtaim_find_xml_tag(buf, "<State Specific 1-RDMs>");
     int32_t n_mo = (p_ext_mo && p_ext_cf && p_ss_rdm) ? (int32_t)strtol(p_ext_mo, NULL, 10) : n_mo_occ;
 
-    if (n_atoms <= 0 || n_prims <= 0 || n_mo <= 0) {
+    if (!qtaim_counts_ok(n_atoms, n_prims, n_mo, strlen(buf)) || n_mo_occ <= 0 || n_mo_occ > n_mo) {
         free(buf);
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;
@@ -771,75 +961,81 @@ qtaim_wfn *qtaim_wfn_load_file(
     double  *occ   = (double *)calloc((size_t)n_mo, sizeof(double));
     double  *mo_C  = (double *)calloc((size_t)(n_mo * n_prims), sizeof(double));
 
-    const char *s_z   = qtaim_find_xml_tag(buf, "<Nuclear Charges>");
-    const char *s_xyz = qtaim_find_xml_tag(buf, "<Nuclear Cartesian Coordinates>");
-    const char *s_ctr = qtaim_find_xml_tag(buf, "<Primitive Centers>");
-    const char *s_typ = qtaim_find_xml_tag(buf, "<Primitive Types>");
-    const char *s_exp = qtaim_find_xml_tag(buf, "<Primitive Exponents>");
-    const char *s_occ = qtaim_find_xml_tag(buf, "<Molecular Orbital Occupation Numbers>");
     const char *s_moc = (p_ext_mo && p_ext_cf && p_ss_rdm)
         ? p_ext_cf
         : qtaim_find_xml_tag(buf, "<Molecular Orbital Primitive Coefficients>");
+    const char *moc_end = (p_ext_mo && p_ext_cf && p_ss_rdm) ? "</Extended MO Primitive Coefficients>"
+                                                             : "</Molecular Orbital Primitive Coefficients>";
+    int32_t *p_lxyz = NULL;
+    double *rdm_override = NULL;
+    int32_t fail = QTAIM_OK;
 
-    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C ||
-        !s_z || !s_xyz || !s_ctr || !s_typ || !s_exp || !s_occ || !s_moc) {
-        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C); free(buf);
-        if (status_out) *status_out = QTAIM_ERR_PARSE;
-        return NULL;
+    if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C) {
+        fail = QTAIM_ERR_NOMEM;
+    } else if (!s_moc ||
+               !qtaim_block_reals(buf, "<Nuclear Charges>", "</Nuclear Charges>", (size_t)n_atoms, Z) ||
+               !qtaim_block_reals(buf, "<Nuclear Cartesian Coordinates>", "</Nuclear Cartesian Coordinates>",
+                                  3 * (size_t)n_atoms, xyz) ||
+               !qtaim_block_ints(buf, "<Primitive Centers>", "</Primitive Centers>", (size_t)n_prims, p_ctr) ||
+               !qtaim_block_ints(buf, "<Primitive Types>", "</Primitive Types>", (size_t)n_prims, p_typ) ||
+               !qtaim_block_reals(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prims, p_exp) ||
+               !qtaim_block_reals(buf, "<Molecular Orbital Occupation Numbers>",
+                                  "</Molecular Orbital Occupation Numbers>", (size_t)n_mo_occ, occ)) {
+        fail = QTAIM_ERR_PARSE;
     }
-
-    char *endp = (char *)s_z;
-    for (int32_t i = 0; i < n_atoms; ++i) Z[i] = qtaim_strtod_fortran(endp, &endp);
-    endp = (char *)s_xyz;
-    for (int32_t i = 0; i < n_atoms * 3; ++i) xyz[i] = qtaim_strtod_fortran(endp, &endp);
-    endp = (char *)s_ctr;
-    for (int32_t i = 0; i < n_prims; ++i) p_ctr[i] = (int32_t)strtol(endp, &endp, 10) - 1;
-    endp = (char *)s_typ;
-    for (int32_t i = 0; i < n_prims; ++i) p_typ[i] = (int32_t)strtol(endp, &endp, 10);
-    endp = (char *)s_exp;
-    for (int32_t i = 0; i < n_prims; ++i) p_exp[i] = qtaim_strtod_fortran(endp, &endp);
-    endp = (char *)s_occ;
-    for (int32_t i = 0; i < n_mo_occ && i < n_mo; ++i) occ[i] = qtaim_strtod_fortran(endp, &endp);
-
-    endp = (char *)s_moc;
-    for (int32_t im = 0; im < n_mo; ++im) {
-        const char *m_end = strstr(endp, "</MO Number>");
-        if (m_end) endp = (char *)(m_end + 12);
-        for (int32_t ip = 0; ip < n_prims; ++ip) {
-            mo_C[(size_t)im * n_prims + ip] = qtaim_strtod_fortran(endp, &endp);
+    for (int32_t ip = 0; fail == QTAIM_OK && ip < n_prims; ++ip) {
+        --p_ctr[ip];
+        if (!(p_exp[ip] > 0.0)) fail = QTAIM_ERR_PARSE;
+    }
+    const char *cur = s_moc;
+    for (int32_t im = 0; fail == QTAIM_OK && im < n_mo; ++im) {
+        int32_t number = 0;
+        if (!qtaim_expect(&cur, "<MO Number>") || !qtaim_read_ints(&cur, 1, &number) ||
+            !qtaim_expect(&cur, "</MO Number>") ||
+            !qtaim_read_reals(&cur, (size_t)n_prims, mo_C + (size_t)im * n_prims)) {
+            fail = QTAIM_ERR_PARSE;
         }
     }
+    if (fail == QTAIM_OK && !qtaim_expect(&cur, moc_end)) fail = QTAIM_ERR_PARSE;
 
     /* Optional <Primitive Exponents Lx Ly Lz> for l >= 5 */
-    int32_t *p_lxyz = NULL;
-    const char *s_lxyz = qtaim_find_xml_tag(buf, "<Primitive Exponents Lx Ly Lz>");
-    if (s_lxyz) {
+    if (fail == QTAIM_OK && strstr(buf, "<Primitive Exponents Lx Ly Lz>")) {
         p_lxyz = (int32_t *)calloc((size_t)(3 * n_prims), sizeof(int32_t));
-        if (p_lxyz) {
-            endp = (char *)s_lxyz;
-            for (int32_t i = 0; i < 3 * n_prims; ++i) {
-                p_lxyz[i] = (int32_t)strtol(endp, &endp, 10);
+        if (!p_lxyz) {
+            fail = QTAIM_ERR_NOMEM;
+        } else if (!qtaim_block_ints(buf, "<Primitive Exponents Lx Ly Lz>", "</Primitive Exponents Lx Ly Lz>",
+                                     3 * (size_t)n_prims, p_lxyz)) {
+            fail = QTAIM_ERR_PARSE;
+        }
+        for (int32_t i = 0; fail == QTAIM_OK && i < n_prims; ++i) {
+            const int32_t *l = p_lxyz + 3 * i;
+            if (l[0] < 0 || l[1] < 0 || l[2] < 0 || l[0] > QTAIM_MAX_ANGULAR_MOMENTUM ||
+                l[1] > QTAIM_MAX_ANGULAR_MOMENTUM || l[2] > QTAIM_MAX_ANGULAR_MOMENTUM ||
+                l[0] + l[1] + l[2] > QTAIM_MAX_ANGULAR_MOMENTUM) {
+                fail = QTAIM_ERR_PARSE;
             }
         }
     }
 
     /* Optional <State Specific 1-RDMs> (prefer ZVEC_RELAXED if present, else first <RDM Block>) */
-    double *rdm_override = NULL;
-    if (p_ss_rdm && n_mo == (p_ext_mo ? (int32_t)strtol(p_ext_mo, NULL, 10) : -1)) {
+    if (fail == QTAIM_OK && p_ss_rdm && p_ext_mo && p_ext_cf) {
+        const char *end = strstr(p_ss_rdm, "</State Specific 1-RDMs>");
         const char *blk = strstr(p_ss_rdm, "ZVEC_RELAXED");
-        if (!blk) blk = strstr(p_ss_rdm, "CI_UNRELAXED");
-        if (blk) {
-            const char *nl = strchr(blk, '\n');
-            if (nl) {
-                rdm_override = (double *)calloc((size_t)(n_mo * n_mo), sizeof(double));
-                if (rdm_override) {
-                    endp = (char *)(nl + 1);
-                    for (int32_t k = 0; k < n_mo * n_mo; ++k) {
-                        rdm_override[k] = qtaim_strtod_fortran(endp, &endp);
-                    }
-                }
+        if (!blk || blk > end) blk = strstr(p_ss_rdm, "CI_UNRELAXED");
+        if (blk && blk < end) {
+            const char *p = strchr(blk, '\n');
+            size_t n2 = (size_t)n_mo * (size_t)n_mo;
+            rdm_override = n2 <= strlen(buf) ? (double *)calloc(n2, sizeof(double)) : NULL;
+            if (!p || !rdm_override || !qtaim_read_reals(&p, n2, rdm_override) || !qtaim_expect(&p, "</RDM Block>")) {
+                fail = QTAIM_ERR_PARSE;
             }
         }
+    }
+    if (fail != QTAIM_OK) {
+        free(Z); free(xyz); free(p_ctr); free(p_typ); free(p_exp); free(occ); free(mo_C);
+        free(p_lxyz); free(rdm_override); free(buf);
+        if (status_out) *status_out = fail;
+        return NULL;
     }
 
     /* Preserve pre-NO canonical MO coefficients in case <Active 2-RDMs> references them */
@@ -861,7 +1057,10 @@ qtaim_wfn *qtaim_wfn_load_file(
     free(p_ctr); free(p_typ); free(p_exp); free(p_lxyz);
 
     if (wfn) {
-        if (bad_spin) qtaim_wfn_mark_pair_unavailable(wfn);
+        if (bad_spin && wfn->nelec > 1.0 + 1e-10) {
+            wfn->no_exchange = 1;
+            qtaim_wfn_mark_pair_unavailable(wfn);
+        }
         /* a spinor determinant of occupied Kramers pairs is a scalar closed shell only without spin-orbit
          * coupling, and the multiplicity of a spinor open shell does not fix the spins of its orbitals */
         if (spinor && wfn->nelec > 1.0 + 1e-10) {
@@ -869,89 +1068,69 @@ qtaim_wfn *qtaim_wfn_load_file(
             for (int32_t i = 0; i < wfn->n_no; ++i) {
                 if (fabs(wfn->no_occ[i]) > QTAIM_OCC_TOL && fabs(wfn->no_occ[i] - 2.0) > QTAIM_OCC_TOL) closed = 0;
             }
-            if (!closed) qtaim_wfn_mark_pair_unavailable(wfn);
-        }
-        int active_applied = 0;
-        /* Optional <Active 2-RDMs> / <2RDM Block> (QTAIM-WFX-3.0 correlated cumulant 3D IQA) */
-        const char *s_a2 = qtaim_find_xml_tag(buf, "<Active 2-RDMs>");
-        if (s_a2 && mo_C_orig && (!spinor || spin_free)) {
-            char *ep2 = (char *)s_a2;
-            int32_t n_act = (int32_t)strtol(ep2, &ep2, 10);
-            const char *b2 = strstr(ep2, "<2RDM Block>");
-            if (n_act > 0 && n_act <= n_mo && b2) {
-                int32_t *act_idx = (int32_t *)calloc((size_t)n_act, sizeof(int32_t));
-                int32_t *is_act  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
-                int32_t *in_idx  = (int32_t *)calloc((size_t)n_mo, sizeof(int32_t));
-                double  *d1_act  = (double *)calloc((size_t)(n_act * n_act), sizeof(double));
-                size_t   n4      = (size_t)n_act * (size_t)n_act * (size_t)n_act * (size_t)n_act;
-                double  *p2_act  = (double *)calloc(n4, sizeof(double));
-                if (act_idx && is_act && in_idx && d1_act && p2_act) {
-                    int ok_idx = 1;
-                    for (int32_t u = 0; u < n_act; ++u) {
-                        int32_t id0 = (int32_t)strtol(ep2, &ep2, 10) - 1;
-                        if (id0 < 0 || id0 >= n_mo) { ok_idx = 0; break; }
-                        act_idx[u] = id0;
-                        is_act[id0] = 1;
-                    }
-                    char *ep_b2 = (char *)(b2 + 12);
-                    (void)strtol(ep_b2, &ep_b2, 10); /* state index */
-                    for (size_t k = 0; k < n4; ++k) {
-                        p2_act[k] = qtaim_strtod_fortran(ep_b2, &ep_b2);
-                    }
-                    if (ok_idx) {
-                        int32_t n_inact = 0;
-                        for (int32_t im = 0; im < n_mo; ++im) {
-                            if (is_act[im]) continue;
-                            double occ_im = rdm_override ? rdm_override[im * n_mo + im] : wfn->no_occ[im];
-                            if (occ_im > 1.90) in_idx[n_inact++] = im;
-                        }
-                        for (int32_t u = 0; u < n_act; ++u) {
-                            for (int32_t v = 0; v < n_act; ++v) {
-                                d1_act[u * n_act + v] = rdm_override
-                                    ? rdm_override[act_idx[u] * n_mo + act_idx[v]]
-                                    : ((u == v) ? wfn->no_occ[act_idx[u]] : 0.0);
-                            }
-                        }
-                        active_applied = qtaim_wfn_set_active_2rdm(
-                            wfn, n_inact, in_idx, n_act, act_idx, mo_C_orig, d1_act, p2_act) == QTAIM_OK;
-                    }
-                }
-                free(act_idx); free(is_act); free(in_idx); free(d1_act); free(p2_act);
+            if (!closed) {
+                wfn->no_exchange = 1;
+                qtaim_wfn_mark_pair_unavailable(wfn);
             }
         }
-        /* a correlated pair density that could not be read is not replaced by an exchange formula */
-        if (strstr(buf, "<Active 2-RDMs>") && !active_applied && wfn->nelec > 1.0 + 1e-10) {
+        /* Optional <Active 2-RDMs> / <2RDM Block> (QTAIM-WFX-3.0 correlated cumulant 3D IQA) */
+        if (strstr(buf, "<Active 2-RDMs>") && (!spinor || spin_free) &&
+            !qtaim_wfx_apply_active_2rdm(wfn, buf, mo_C_orig, rdm_override) && wfn->nelec > 1.0 + 1e-10) {
+            /* a correlated pair density that could not be used is not replaced by an exchange formula */
+            wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
         }
         /* Optional <External Electromagnetic Fields> */
         const char *s_fld = qtaim_find_xml_tag(buf, "<External Electromagnetic Fields>");
         if (s_fld) {
-            endp = (char *)s_fld;
-            for (int k = 0; k < 3; ++k) wfn->ext_efield[k] = qtaim_strtod_fortran(endp, &endp);
-            for (int k = 0; k < 3; ++k) wfn->ext_bfield[k] = qtaim_strtod_fortran(endp, &endp);
+            double f[6] = {0.0};
+            if (qtaim_read_reals(&s_fld, 6, f)) {
+                for (int k = 0; k < 3; ++k) { wfn->ext_efield[k] = f[k]; wfn->ext_bfield[k] = f[3 + k]; }
+            } else {
+                fail = QTAIM_ERR_PARSE;
+            }
         }
         /* Optional <Number of EDF Primitives> (ECP / core electron density restoration) */
         const char *s_nedf = qtaim_find_xml_tag(buf, "<Number of EDF Primitives>");
         if (s_nedf) {
-            int32_t n_edf = (int32_t)strtol(s_nedf, NULL, 10);
-            const char *ec = qtaim_find_xml_tag(buf, "<EDF Primitive Centers>");
-            const char *et = qtaim_find_xml_tag(buf, "<EDF Primitive Types>");
-            const char *ee = qtaim_find_xml_tag(buf, "<EDF Primitive Exponents>");
-            const char *ew = qtaim_find_xml_tag(buf, "<EDF Primitive Coefficients>");
-            if (n_edf > 0 && ec && et && ee && ew) {
+            int32_t n_edf = 0;
+            if (!qtaim_read_ints(&s_nedf, 1, &n_edf) || n_edf < 0 || (size_t)n_edf > strlen(buf)) {
+                fail = QTAIM_ERR_PARSE;
+            } else if (n_edf > 0) {
                 int32_t *ea = (int32_t *)calloc((size_t)n_edf, sizeof(int32_t));
                 int32_t *ey = (int32_t *)calloc((size_t)n_edf, sizeof(int32_t));
                 double  *ex = (double *)calloc((size_t)n_edf, sizeof(double));
                 double  *ef = (double *)calloc((size_t)n_edf, sizeof(double));
-                if (ea && ey && ex && ef) {
-                    endp = (char *)ec; for (int32_t i = 0; i < n_edf; ++i) ea[i] = (int32_t)strtol(endp, &endp, 10) - 1;
-                    endp = (char *)et; for (int32_t i = 0; i < n_edf; ++i) ey[i] = (int32_t)strtol(endp, &endp, 10);
-                    endp = (char *)ee; for (int32_t i = 0; i < n_edf; ++i) ex[i] = qtaim_strtod_fortran(endp, &endp);
-                    endp = (char *)ew; for (int32_t i = 0; i < n_edf; ++i) ef[i] = qtaim_strtod_fortran(endp, &endp);
-                    qtaim_wfn_set_edf_primitives(wfn, n_edf, ea, ey, ex, ef);
+                if (!ea || !ey || !ex || !ef) {
+                    fail = QTAIM_ERR_NOMEM;
+                } else if (!qtaim_block_ints(buf, "<EDF Primitive Centers>", "</EDF Primitive Centers>", (size_t)n_edf, ea) ||
+                           !qtaim_block_ints(buf, "<EDF Primitive Types>", "</EDF Primitive Types>", (size_t)n_edf, ey) ||
+                           !qtaim_block_reals(buf, "<EDF Primitive Exponents>", "</EDF Primitive Exponents>",
+                                              (size_t)n_edf, ex) ||
+                           !qtaim_block_reals(buf, "<EDF Primitive Coefficients>", "</EDF Primitive Coefficients>",
+                                              (size_t)n_edf, ef)) {
+                    fail = QTAIM_ERR_PARSE;
+                } else {
+                    for (int32_t i = 0; i < n_edf; ++i) --ea[i];
+                    fail = qtaim_wfn_set_edf_primitives(wfn, n_edf, ea, ey, ex, ef);
                 }
                 free(ea); free(ey); free(ex); free(ef);
             }
+        }
+        /* the handle must hold the electrons the header states */
+        const char *s_ne = qtaim_find_xml_tag(buf, "<Number of Electrons>");
+        if (s_ne) {
+            double ne = 0.0;
+            if (!qtaim_read_reals(&s_ne, 1, &ne) || !(fabs(wfn->nelec - ne) <= QTAIM_NELEC_TOL)) fail = QTAIM_ERR_PARSE;
+        }
+        if (strstr(buf, "<QTAIM Pair Density Unavailable>") && wfn->nelec > 1.0 + 1e-10) {
+            wfn->no_exchange = 1;
+            qtaim_wfn_mark_pair_unavailable(wfn);
+        }
+        if (fail != QTAIM_OK) {
+            qtaim_wfn_destroy(wfn);
+            wfn = NULL;
+            if (status_out) *status_out = fail;
         }
     }
 
@@ -1053,6 +1232,15 @@ static int32_t qtaim_unfold_raw_primitives(
     return n_raw;
 }
 
+/* The files hold orbitals and occupations only. A reader must not derive an exchange number from them if this
+ * handle has none, or has a pair density they cannot carry. */
+static int qtaim_pair_density_is_lost(const qtaim_wfn *wfn)
+{
+    return wfn->nelec > 1.0 + 1e-10 &&
+           (wfn->pair_unavailable || wfn->no_exchange || wfn->xc_tier == QTAIM_XC_EXACT_2RDM ||
+            wfn->xc_tier == QTAIM_XC_LOWRANK_MODES || (wfn->xc_tier == QTAIM_XC_NONE && wfn->n_xc_modes > 0));
+}
+
 int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path)
 {
     if (!wfn || !path) return QTAIM_ERR_ARG;
@@ -1098,6 +1286,7 @@ int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path)
         }
     }
     fprintf(fp, "END DATA\n");
+    if (qtaim_pair_density_is_lost(wfn)) fprintf(fp, "QTAIM PAIR_DENSITY UNAVAILABLE\n");
     fclose(fp);
     free(ctr); free(typ); free(lxyz); free(exps); free(mo_p);
     return QTAIM_OK;
@@ -1125,7 +1314,11 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
     fprintf(fp, "<Number of Primitives>\n %d\n</Number of Primitives>\n", n_raw);
     fprintf(fp, "<Number of Occupied Molecular Orbitals>\n %d\n</Number of Occupied Molecular Orbitals>\n", wfn->n_no);
     fprintf(fp, "<Net Charge>\n %.15e\n</Net Charge>\n", z_tot - wfn->nelec);
-    fprintf(fp, "<Number of Electrons>\n %d\n</Number of Electrons>\n", (int)(wfn->nelec + 0.5));
+    if (fabs(wfn->nelec - floor(wfn->nelec + 0.5)) <= 1e-6) {
+        fprintf(fp, "<Number of Electrons>\n %d\n</Number of Electrons>\n", (int)(wfn->nelec + 0.5));
+    } else {
+        fprintf(fp, "<Number of Electrons>\n %.12f\n</Number of Electrons>\n", wfn->nelec);
+    }
     if (wfn->no_spin) {
         int n_alpha = 0, n_beta = 0;
         for (int32_t im = 0; im < wfn->n_no; ++im) {
@@ -1210,6 +1403,9 @@ int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path)
             fprintf(fp, " %.15e%s", wfn->edf_terms[i].coeff, (i % 5 == 4 || i == wfn->n_edf - 1) ? "\n" : "");
         }
         fprintf(fp, "</EDF Primitive Coefficients>\n");
+    }
+    if (qtaim_pair_density_is_lost(wfn)) {
+        fprintf(fp, "<QTAIM Pair Density Unavailable>\n 1\n</QTAIM Pair Density Unavailable>\n");
     }
     fprintf(fp, "<End of WFX File>\n");
     fclose(fp);
@@ -1649,6 +1845,7 @@ qtaim_wfn *qtaim_wfn_from_caveman(
             res->no_spin = (uint8_t *)calloc((size_t)n_occ, sizeof(uint8_t));
             for (int32_t k = n_closed; res->no_spin && k < n_occ; ++k) res->no_spin[k] = QTAIM_SPIN_ALPHA;
         }
+        res->pair_unavailable = 1;
         if (n_open > 0 && !res->no_spin) qtaim_wfn_mark_pair_unavailable(res);
         else (void)qtaim_wfn_set_rhf_exchange_cumulant(res);
     }
