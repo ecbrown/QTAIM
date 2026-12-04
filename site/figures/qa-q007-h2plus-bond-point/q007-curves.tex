@@ -1,0 +1,22 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{10bp}{12bp}\selectfont, text=ink]
+\begin{axis}[name=a, width=7.4cm, height=6cm, xlabel={$R$ (bohr)}, ylabel={$\rho_b\,e^{R}$}, xmin=0, xmax=14, ymin=0, ymax=1.4, grid=major, grid style={grid, line width=0.3bp},
+ legend style={at={(0.97,0.04)}, anchor=south east, draw=none, fill=white}]
+\addplot[blu, line width=1.1bp, no marks] coordinates {(0.6,1.21302) (1,0.92346) (1.5,0.77745) (2,0.73175) (2.5,0.73564) (3,0.76842) (3.5,0.81871) (4,0.87811) (4.5,0.93932) (5,0.99606) (5.5,1.04379) (6,1.08015) (7,1.11958) (8,1.12681) (9,1.11792) (10,1.10339) (11,1.08826) (12,1.07443) (13,1.06240) (14,1.05209)};\addlegendentry{exact}
+\addplot[amb, dashed, line width=1.1bp, no marks] coordinates {(0.6,0.32749) (1,0.34257) (1.5,0.36902) (2,0.40129) (2.5,0.43655) (3,0.47209) (3.5,0.50558) (4,0.53531) (4.5,0.56036) (5,0.58055) (5.5,0.59621) (6,0.60799) (7,0.62280) (8,0.63021) (9,0.63373) (10,0.63534) (11,0.63606) (12,0.63638) (13,0.63652) (14,0.63658)};\addlegendentry{two 1s orbitals}
+\addplot[blu, dotted, no marks, domain=0:14, forget plot] {0.936797};
+\addplot[amb, dotted, no marks, domain=0:14, forget plot] {0.636620};
+\end{axis}
+\begin{axis}[at={(a.outer east)}, anchor=outer west, xshift=3mm, width=7.4cm, height=6cm, xlabel={$R$ (bohr)}, ylabel={$\nabla^2\rho_b/\rho_b$}, xmin=0, xmax=14, ymin=-4, ymax=2, grid=major, grid style={grid, line width=0.3bp}]
+\addplot[blu, line width=1.1bp, no marks] coordinates {(1.5,-5.67071) (2,-3.58946) (2.5,-2.42471) (3,-1.68975) (3.5,-1.18515) (4,-0.81566) (4.5,-0.53091) (5,-0.30232) (5.5,-0.11289) (6,0.04788) (7,0.30809) (8,0.51028) (9,0.67145) (10,0.80231) (11,0.91029) (12,1.00067) (13,1.07734) (14,1.14313)};
+\addplot[amb, dashed, line width=1.1bp, no marks] coordinates {(1.5,-3.33333) (2,-2.00000) (2.5,-1.20000) (3,-0.66667) (3.5,-0.28571) (4,0.00000) (4.5,0.22222) (5,0.40000) (5.5,0.54545) (6,0.66667) (7,0.85714) (8,1.00000) (9,1.11111) (10,1.20000) (11,1.27273) (12,1.33333) (13,1.38462) (14,1.42857)};
+\addplot[mut, no marks, domain=0:14] {0};
+\fill[blu] (axis cs:5.8429,0) circle[radius=2bp]; \fill[amb] (axis cs:4,0) circle[radius=2bp];
+\end{axis}
+\end{tikzpicture}
+\end{document}
