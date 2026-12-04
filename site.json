@@ -18,12 +18,12 @@
       "eyebrow": "Quantum open systems & chemical Lagrangian roadmap",
       "title": "Introduction",
       "lede": "Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
-      "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle, followed by the organized stepwise roadmap from ℒ_BO to ℒ_chem."
+      "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle."
     },
     {
       "id": "iqa",
       "slug": "iqa",
-      "nav": "IQA",
+      "nav": "Atoms",
       "eyebrow": "Atomic potential energy",
       "title": "Interacting Quantum Atoms",
       "lede": "Building on Bader's zero-flux basins away from equilibrium: partitioning the 3D electric field and exchange–correlation cumulant fields locally inside Ω_A across every bond length and regime of ℒ_chem.",

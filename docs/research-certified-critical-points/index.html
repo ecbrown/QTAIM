@@ -90,12 +90,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../research/">← Research</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Certified Topology &amp; Spacetime Critical Points</div>
-  <h1>Certified critical-point theorems in 3D space and 4D spacetime: whole-space Krawczyk completeness and invariant <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> catastrophes</h1>
+  <h1>Certified Critical-Point Theorems in 3D Space and 4D Spacetime: Whole-Space Krawczyk Completeness and Invariant <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> Catastrophes</h1>
   <p class="lede">Standard QTAIM programs locate critical points of <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> by seeded Newton searches and check the resulting list against the Poincaré–Hopf relation <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math>—a necessary topological identity that cannot detect a missed pair of critical points whose alternating Morse indices cancel (Matta and Boyd 2007, ch. 1). Here we present two complementary results developed and verified in this project: (1) a computer-assisted interval-Newton / Krawczyk and analytical far-field theorem certifying whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> critical-point completeness for stored Gaussian-basis densities, and (2) the diffeomorphism- and Lorentz-invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> Sylvester-inertia classification <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> of four-dimensional spacetime critical points during real-time molecular dynamics.</p>
 </header>
 
@@ -111,12 +111,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </nav>
 
 <section class="prose-sec" id="sec1">
-  <h2>1. Why Poincaré–Hopf alone is not a completeness proof</h2>
+  <h2>1. Why Poincaré–Hopf Alone Is Not a Completeness Proof</h2>
   <p>In <a href="../bg-critical-points/">Critical points (3, σ), Poincaré–Hopf, and Bader's molecular graph</a>, every nondegenerate zero of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn></mrow></math> carries degree sign <math><mrow><mo>−</mo><mn>1</mn></mrow></math> for <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> attractors and <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> rings, and <math><mrow><mo>+</mo><mn>1</mn></mrow></math> for <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></math> bond saddles and <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> cages. Omitting a non-nuclear attractor together with one adjacent bond saddle (as easily happens in <math><msub><mtext>Li</mtext><mn>2</mn></msub></math>), or omitting a bond–ring pair near a fold catastrophe, leaves <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math> intact while reporting the wrong molecular graph. Turning heuristic seeding into a mathematical guarantee requires proving both uniqueness inside every candidate box and strict absence of zeros everywhere else in <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> for the exact IEEE-754 density defined by the wavefunction file.</p>
 </section>
 
 <section class="prose-sec" id="sec2">
-  <h2>2. Theorem 1: Primitive-rescaled Krawczyk contraction and whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> far-field completeness</h2>
+  <h2>2. Theorem 1: Primitive-Rescaled Krawczyk Contraction and Whole-Space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> Far-Field Completeness</h2>
   <p>Direct interval evaluation of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo></mrow></math> over outer boxes fails because <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>∼</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup></mrow></math> varies on the tiny length scale <math><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><msub><mi>α</mi><mtext>min</mtext></msub><mi>d</mi><mo stretchy="false">)</mo></mrow></math> at distance <math><mi>d</mi></math>, causing severe interval dependency blowup. On each search box <math><mi>𝐗</mi></math>, we factor the slowest Gaussian exponent <math><msub><mi>α</mi><mtext>min</mtext></msub></math> (centered at its nearest carrier nucleus <math><msub><mi>𝐎</mi><mi>X</mi></msub></math>) analytically out of every primitive <i>before</i> forming intervals:</p>
 
   <div class="eq-box">
@@ -152,7 +152,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="sec3">
-  <h2>3. Certified benchmark results on seven ab initio densities and the <math><msub><mtext>Li</mtext><mn>2</mn></msub></math> far-field zero</h2>
+  <h2>3. Certified Benchmark Results on Seven ab initio Densities and the <math><msub><mtext>Li</mtext><mn>2</mn></msub></math> Far-Field Zero</h2>
   <p>Across <code>177,017</code> unit assertions and <code>35,140</code> PySCF fourth-order derivative cross-checks, every stored certificate encloses each critical point within <math><mrow><mo>≤</mo><mn>1.05</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>12</mn></mrow></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math> with zero unresolved boxes:</p>
 
   <div class="tablewrap">
@@ -182,7 +182,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="sec4">
-  <h2>4. Theorem 2: Invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> spacetime critical points <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> in exploding <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math></h2>
+  <h2>4. Theorem 2: Invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> Spacetime Critical Points <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> in Exploding <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math></h2>
   <p>When nuclei and electrons evolve in real time <math><mrow><msup><mi>x</mi><mi>μ</mi></msup><mo>=</mo><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false">)</mo></mrow></math>, instantaneous 3D spatial snapshots <math><mrow><msub><mo>∇</mo><mi>𝐱</mi></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn></mrow></math> depend on time slicing and jump discontinuously across structural catastrophes. Promoting topology to four-dimensional spacetime defines a spacetime critical point of any smooth scalar field <math><mrow><mi>Φ</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>μ</mi></msup><mo stretchy="false">)</mo></mrow></math> by vanishing of the four-gradient <math><mrow><msub><mo>∂</mo><mi>μ</mi></msub><mi>Φ</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>:</p>
 
   <div class="eq-box">

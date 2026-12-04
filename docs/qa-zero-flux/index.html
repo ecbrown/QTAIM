@@ -90,12 +90,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/" aria-current="page">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/" aria-current="page">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../questions/">← Questions and Answers</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Regional Action</div>
-  <h1>Why does Bader's zero-flux condition define an open quantum atom?</h1>
+  <h1>Why Does Bader's Zero-Flux Condition Define an Open Quantum Atom?</h1>
   <p class="lede">Why not carve a molecule into Voronoi polyhedra, Hirshfeld weights, or surfaces where the electric field
     satisfies <math><mrow><mi>𝐄</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>?
     Bader showed that varying the action integral <math><mi>S</mi></math> with respect to
@@ -108,7 +108,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </header>
 
 <section class="prose-sec">
-  <h2>1. Writing the action <math><mi>S</mi><mo>[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>]</mo></math> with explicit complex conjugates</h2>
+  <h2>1. Writing the Action <math><mi>S</mi><mo>[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>]</mo></math> with Explicit Complex Conjugates</h2>
   <p>For <math><mi>N</mi></math> electrons moving in the clamped-nucleus Coulomb potential energy <math><msub><mi>V</mi><mtext>BO</mtext></msub></math>,
     the action integral <math><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>L</mi><mspace width="0.12em"/><mi>d</mi><mi>t</mi></mrow></math>
     must be a <b>real number</b> (<math><mrow><msup><mi>S</mi><mo>*</mo></msup><mo>=</mo><mi>S</mi></mrow></math>) even on a finite region. Writing <math><mrow><mo>∫</mo><mi>d</mi><mi>τ</mi></mrow></math> for the integral over all <math><mrow><mn>3</mn><mi>N</mi></mrow></math> spatial coordinates and spin sums:</p>
@@ -139,7 +139,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>2. Leibniz's chain rule: varying both <math><mi>Ψ</mi></math> and <math><msup><mi>Ψ</mi><mo>*</mo></msup></math></h2>
+  <h2>2. Leibniz's Chain Rule: Varying Both <math><mi>Ψ</mi></math> And <math><msup><mi>Ψ</mi><mo>*</mo></msup></math></h2>
   <p>Split <math><mrow><mi>Ψ</mi><mo>=</mo><mi>A</mi><mo>+</mo><mi>i</mi><mi>B</mi></mrow></math> and <math><mrow><msup><mi>Ψ</mi><mo>*</mo></msup><mo>=</mo><mi>A</mi><mo>−</mo><mi>i</mi><mi>B</mi></mrow></math> into real and imaginary parts <math><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow></math> (keeping <math><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow></math> free for integration by parts below). For any smooth expression <math><mrow><mi>F</mi><mo>(</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo></mrow></math>, plug and chug Leibniz's two-variable chain rule:</p>
 
   <div class="eq-box">
@@ -164,7 +164,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>3. Varying <math><msup><mi>Ψ</mi><mo>*</mo></msup></math> and <math><mi>Ψ</mi></math> over an atomic basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math></h2>
+  <h2>3. Varying <math><msup><mi>Ψ</mi><mo>*</mo></msup></math> and <math><mi>Ψ</mi></math> Over an Atomic Basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math></h2>
   <p>Write <math><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><mo>(</mo><msub><mi>𝐫</mi><mi>j</mi></msub><mo>,</mo><msub><mi>σ</mi><mi>j</mi></msub><mo>)</mo></mrow></math> with <math><mrow><mo>∫</mo><mi>d</mi><msub><mi>x</mi><mi>j</mi></msub><mo>≡</mo><msub><mo>∑</mo><msub><mi>σ</mi><mi>j</mi></msub></msub><msub><mo>∫</mo><msup><mi>ℝ</mi><mn>3</mn></msup></msub><mi>d</mi><msub><mi>V</mi><mi>j</mi></msub></mrow></math>.
     Because <math><msup><mrow><mo>|</mo><mi>Ψ</mi><mo>|</mo></mrow><mn>2</mn></msup></math> is symmetric across all <math><mi>N</mi></math> electrons and the electron density is normalized to <math><mrow><mi>ρ</mi><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>)</mo><mo>=</mo><mi>N</mi><msub><mo>∑</mo><msub><mi>σ</mi><mn>1</mn></msub></msub><mo>∫</mo><msup><mrow><mo>|</mo><mi>Ψ</mi><mo>|</mo></mrow><mn>2</mn></msup><mi>d</mi><msub><mi>x</mi><mn>2</mn></msub><mo>⋯</mo><mi>d</mi><msub><mi>x</mi><mi>N</mi></msub></mrow></math>, restrict electron 1's 3D coordinate <math><msub><mi>𝐫</mi><mn>1</mn></msub></math> to basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> (bounded by <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> with outward normal <math><msub><mi>𝐧</mi><mi>A</mi></msub></math> and area patch <math><mrow><mi>d</mi><mi>S</mi></mrow></math>) and include the explicit factor <math><mi>N</mi></math> in the single-electron regional action <math><mrow><mi>S</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>t</mi></mrow></math> (so <math><mrow><msub><mo>∑</mo><mi>A</mi></msub><mi>S</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mi>N</mi><mspace width="0.1em"/><mi>S</mi><mo>[</mo><mi>Ψ</mi><mo>,</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>]</mo></mrow></math>). Varying <math><mrow><msup><mi>Ψ</mi><mo>*</mo></msup><mo>↦</mo><msup><mi>Ψ</mi><mo>*</mo></msup><mo>+</mo><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup></mrow></math> to first order gives:</p>
 
@@ -228,7 +228,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>4. Adding both complex conjugates on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> gives <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><mi>G</mi><mo>=</mo><mi>K</mi></mrow></math></h2>
+  <h2>4. Adding Both Complex Conjugates on <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> Gives <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> And <math><mrow><mi>G</mi><mo>=</mo><mi>K</mi></mrow></math></h2>
   <p>Once <math><mi>Ψ</mi></math> solves Schrödinger's equation, the volume bracket vanishes inside <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, leaving <b>only the interatomic surface integral over <math><mrow><mi>d</mi><mi>S</mi></mrow></math></b>. Watch what happens to complex conjugates if you integrate only one side: for a complex orbital <math><mrow><mi>ψ</mi><mo>=</mo><mo>|</mo><mi>ψ</mi><mo>|</mo><msup><mi>e</mi><mrow><mi>i</mi><mi>χ</mi></mrow></msup></mrow></math>,
     <math><mrow><msup><mi>ψ</mi><mo>*</mo></msup><mo>∇</mo><mi>ψ</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>)</mo><mo>∇</mo><mi>ρ</mi><mo>+</mo><mi>i</mi><mi>𝐣</mi></mrow></math> is <b>complex</b>.
     Now scale both <math><mrow><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup><mo>=</mo><mo>(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo>)</mo><msup><mi>Ψ</mi><mo>*</mo></msup></mrow></math> and <math><mrow><mi>δ</mi><mi>Ψ</mi><mo>=</mo><mo>(</mo><mi>ε</mi><mo>/</mo><mn>2</mn><mo>)</mo><mi>Ψ</mi></mrow></math> (<math><mi>ε</mi></math> real) and add <math><mrow><msub><mi>δ</mi><mtext>scale</mtext></msub><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><msub><mi>δ</mi><msup><mi>Ψ</mi><mo>*</mo></msup></msub><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>+</mo><msub><mi>δ</mi><mi>Ψ</mi></msub><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>:</p>

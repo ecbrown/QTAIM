@@ -120,12 +120,12 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../ladder/">← The Ladder</a></div>
 <main>
 <header style="display:grid;gap:12px">
   <div class="eyebrow">ℒ<sub>BO</sub> plus a static field · clamped-nuclei Stark response</div>
-  <h1>H₂⁺ and HD⁺ in a field along the bond</h1>
+  <h1>H₂⁺ and HD⁺ in a Field Along the Bond</h1>
   <p class="lede">Bader 1990 (Born–Oppenheimer, nonrelativistic) is the reference, and one dimension of full
     ℒ<sub>chem</sub> is added: a static electric field along the bond. The system is the ion; the subsystems are its
     two atoms, with the field-free atoms as the reference. With one electron, every state is exact in its basis
@@ -135,24 +135,24 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </header>
 
 <section class="panel theory" aria-labelledby="theory-h">
-  <h2 id="theory-h">From ℒ<sub>BO</sub> to ℒ<sub>BO</sub> + F: the system and its subsystems</h2>
+  <h2 id="theory-h">From ℒ<sub>BO</sub> to ℒ<sub>BO</sub> + F: The System and Its Subsystems</h2>
   <p class="note">First ℒ<sub>chem</sub> itself, and the regimes it reduces to, with this page's regime highlighted.
     Then each tier follows one view, the system or its subsystems: first in Bader's theory, then in the field's
     regime, then what changes to first order in F, with the numbers computed here. Atomic units throughout
     (ħ = m<sub>e</sub> = e = 1). Equation and section numbers are Bader 1990's. (B1), (T1), (P1) and (P2) are rfwb's
     (<code>spec/zero-flux-response.md</code>), and (P1) and (P2) are Bader's basin and surface terms.</p>
   <div class="tier">
-    <h3>ℒ<sub>chem</sub>, written out<small>spec/chemical-lagrangian.md</small></h3>
+    <h3>ℒ<sub>chem</sub>, Written Out<small>Spec/chemical-lagrangian.md</small></h3>
     <div class="col" id="lchem"></div>
     <div class="tablewrap"><table id="regimes"></table></div>
   </div>
   <div class="tier">
-    <h3>The system<small>the whole ion</small></h3>
+    <h3>The System<small>the Whole Ion</small></h3>
     <div class="pair"><div class="col" id="sys-bo"></div><div class="col" id="sys-f"></div></div>
     <div class="col changes" id="sys-d"></div>
   </div>
   <div class="tier">
-    <h3>The subsystems<small>its atoms, Ω</small></h3>
+    <h3>The Subsystems<small>Its Atoms, Ω</small></h3>
     <div class="pair"><div class="col" id="sub-bo"></div><div class="col" id="sub-f"></div></div>
     <div class="col changes" id="sub-d"></div>
   </div>
@@ -173,7 +173,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 
 <section class="pair2">
   <div class="panel">
-    <h2><span class="dim">2D</span>Bader's picture</h2>
+    <h2><span class="dim">2D</span>Bader's Picture</h2>
     <div id="classic"></div>
     <div class="legend">
       <span><i style="border-color:var(--base)"></i>contours of ρ</span>
@@ -184,7 +184,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
     <p class="note" id="classic-note"></p>
   </div>
   <div class="panel">
-    <h2><span class="dim">3D</span>The same, revolved about the axis</h2>
+    <h2><span class="dim">3D</span>The Same, Revolved About the Axis</h2>
     <div class="space" id="space" role="img" aria-label="Three-dimensional view of the ion's density, revolved about the bond axis; drag to rotate"></div>
     <div class="toggles" id="space-toggles">
       <label><input type="checkbox" data-iso="0.001" checked><span class="swatch" style="background:var(--iso1)"></span>ρ = 0.001 (envelope)</label>
@@ -206,7 +206,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 
 <section class="pair2" aria-labelledby="graph-h">
   <div class="panel">
-    <h2 id="graph-h"><span class="dim">2D</span>The molecular graph</h2>
+    <h2 id="graph-h"><span class="dim">2D</span>The Molecular Graph</h2>
     <div id="graph2d"></div>
     <div class="legend">
       <span><b class="disc" style="background:var(--atom)"></b><b class="disc" style="background:var(--cm)"></b>nuclei, each its atom's (3,−3) attractor</span>
@@ -216,7 +216,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
     <p class="note" id="graph-note"></p>
   </div>
   <div class="panel">
-    <h2><span class="dim">3D</span>The molecular graph, with the interatomic surface</h2>
+    <h2><span class="dim">3D</span>The Molecular Graph, with the Interatomic Surface</h2>
     <div class="space" id="graph3d" role="img" aria-label="Three-dimensional molecular graph with the interatomic surface; drag to rotate"></div>
     <div class="toggles">
       <label><input type="checkbox" id="g-iso" checked><span class="swatch" style="background:var(--iso2)"></span>ρ = 0.02 isosurface</label>
@@ -230,7 +230,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </section>
 
 <section class="panel">
-  <h2><span class="dim">2D</span>The interatomic surface, face on: zero flux, and still busy</h2>
+  <h2><span class="dim">2D</span>The Interatomic Surface, Face on: Zero Flux, and Still Busy</h2>
   <p class="note">The surface seen along the bond and projected onto a square, at the slider's field. No flux of ∇ρ crosses it,
     but it is where the atoms meet. The density has a maximum on it at the bond point, and its gradient lies in the
     surface (arrows). The Laplacian concentrates charge near the bond point. The quantum stress is transmitted
@@ -244,7 +244,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 
 <section class="two">
   <div class="panel">
-    <h2><span class="dim">2D</span>The meridian half-plane</h2>
+    <h2><span class="dim">2D</span>The Meridian Half-Plane</h2>
     <div class="callout" id="hdnote" hidden>
       <div><b>Why HD⁺'s atoms look like H₂⁺'s.</b> Under Born–Oppenheimer the nuclei are clamped, and their masses
         never enter the electron's equation. So at the same R, HD⁺ has exactly H₂⁺'s density, surfaces and atoms: the
@@ -271,7 +271,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
       is the arrow from the centre of mass to it.</p>
   </div>
   <div class="panel">
-    <h2><span class="dim">0D</span>System and subsystems</h2>
+    <h2><span class="dim">0D</span>System and Subsystems</h2>
     <div class="tablewrap"><table id="atoms"></table></div>
     <div class="tablewrap"><table id="lagr"></table></div>
     <div class="tablewrap"><table id="change"></table></div>
@@ -281,7 +281,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </section>
 
 <section class="panel">
-  <h2><span class="dim">F axis</span>As the field changes: the atoms and their surface</h2>
+  <h2><span class="dim">F Axis</span>As the Field Changes: The Atoms and Their Surface</h2>
   <p class="note">Each plot runs over the field from −0.01 to +0.01 au, and the dashed line marks the slider's field.
     E(Ω) is an additive atomic energy in the style of interacting quantum atoms. With one electron there is no
     electron–electron term, so it is exact: kinetic energy, attraction to both nuclei, the field's energy of the
@@ -289,15 +289,15 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
     E(Ω) = −T(Ω) is not used: it needs the virial theorem, which a clamped ion in a field does not satisfy. The volume
     is the part of the atom inside the ρ = 0.001 au envelope, and the bonded radius is the distance from the nucleus
     to the bond point. For HD⁺ only the energies differ, by the origin of the field's potential.</p>
-  <h3 class="sub">The atoms</h3>
+  <h3 class="sub">The Atoms</h3>
   <div class="minis" id="minis-atoms"></div>
-  <h3 class="sub">The interatomic surface</h3>
+  <h3 class="sub">The Interatomic Surface</h3>
   <div class="minis" id="minis-surface"></div>
 </section>
 
 <section class="grid3">
   <div class="panel">
-    <h2><span class="dim">F axis</span>First-order laws against exact</h2>
+    <h2><span class="dim">F Axis</span>First-Order Laws Against Exact</h2>
     <div id="laws"></div>
     <p class="note">The exact change divided by F (from the odd part of +F and −F), minus the first-order law
       from ρ⁽¹⁾ = ∂ρ/∂F. The density change and the bond point fall as F², fourfold per halving. The boundary term
@@ -305,14 +305,14 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
       not shrink with F: <span id="residual"></span>.</p>
   </div>
   <div class="panel">
-    <h2><span class="dim">1D</span>How the surface moves</h2>
+    <h2><span class="dim">1D</span>How the Surface Moves</h2>
     <div id="surface"></div>
     <p class="note">The surface's normal displacement per unit field along the field-free surface (positive:
       toward the right atom). Line: the transport equation (T1), bounded at the bond point. Points: the traced
       surfaces' exact displacement, odd part over F.</p>
   </div>
   <div class="panel">
-    <h2><span class="dim">F axis</span>The ion's dipole</h2>
+    <h2><span class="dim">F Axis</span>The Ion's Dipole</h2>
     <div id="dipole"></div>
     <p class="note">Both ions have the same electrons under Born–Oppenheimer, so the same slope: α∥ =
       <span id="alpha"></span> au. HD⁺'s centre of mass sits 0.333 bohr toward D, so its dipole is offset by
@@ -321,7 +321,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </section>
 
 <section class="panel">
-  <h2>Gaps and caveats</h2>
+  <h2>Gaps and Caveats</h2>
   <ul class="caveats" id="caveats"></ul>
 </section>
 

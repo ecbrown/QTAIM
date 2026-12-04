@@ -90,12 +90,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../research/">← Research</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Cusp-Exact Numerical Methods</div>
-  <h1>Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate</h1>
+  <h1>Fast 3D/2D Prolate Neumann–Poisson Fields: Why They Were Developed, How They Work, and What They Accelerate</h1>
   <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, every nucleus carries Kato's true conical density cusp and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
 </header>
 
@@ -111,7 +111,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </nav>
 
 <section class="prose-sec" id="why">
-  <h2>1. Why it was developed: Kato cusps, punctured Maxwell fields, and the 6D bottleneck</h2>
+  <h2>1. Why It Was Developed: Kato Cusps, Punctured Maxwell Fields, and the 6D Bottleneck</h2>
   <p>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, each zero-flux basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> owns the local three-dimensional potential energy stored in the Maxwell electric field <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math> and the spectral fields <math><mrow><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>=</mo><mo>−</mo><mo>∇</mo><msub><mi>φ</mi><mi>ν</mi></msub></mrow></math> of the exchange–correlation cumulant <math><mrow><msub><mi>ρ</mi><mtext>xc</mtext></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msub><mi>g</mi><mi>ν</mi></msub><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></math>, avoiding six-dimensional pair-domain integration over <math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></math>:</p>
 
   <div class="eq-box">
@@ -161,7 +161,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="how">
-  <h2>2. How it works: azimuthal cumulant reduction and Neumann's prolate-spheroidal splitting</h2>
+  <h2>2. How It Works: Azimuthal Cumulant Reduction and Neumann's Prolate-Spheroidal Splitting</h2>
   <p>Rather than fighting the two nuclear cusps from single-center spheres or Cartesian boxes, the solver places both nuclei at the foci of prolate-spheroidal coordinates (<math><mrow><msub><mi>𝐑</mi><mi>A</mi></msub><mo>=</mo><mn>𝟎</mn></mrow></math>, <math><mrow><msub><mi>𝐑</mi><mi>B</mi></msub><mo>=</mo><mi>R</mi><mover accent="true"><mi>𝐳</mi><mo>^</mo></mover></mrow></math>):</p>
 
   <div class="eq-box">
@@ -267,7 +267,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="panels">
-  <h2>3. Focal square-root panels, Vandermonde sub-intervals, and multipole asymptotics</h2>
+  <h2>3. Focal Square-Root Panels, Vandermonde Sub-Intervals, and Multipole Asymptotics</h2>
   <p>A naive implementation of Neumann's radial integral loses accuracy in three places: near the internuclear line <math><mrow><mi>ξ</mi><mo>→</mo><msup><mn>1</mn><mo>+</mo></msup></mrow></math> where <math><mrow><msubsup><mi>Q</mi><mi>ℓ</mi><mi>m</mi></msubsup><mo stretchy="false">(</mo><mi>ξ</mi><mo stretchy="false">)</mo></mrow></math> has a logarithmic singularity, inside the panel containing <math><mrow><msup><mi>ξ</mi><mo>′</mo></msup><mo>=</mo><mi>ξ</mi></mrow></math> where <math><mrow><mo>min</mo><mo stretchy="false">(</mo><mi>ξ</mi><mo>,</mo><msup><mi>ξ</mi><mo>′</mo></msup><mo stretchy="false">)</mo></mrow></math> has a slope kink, and in the far field <math><mrow><mi>ξ</mi><mo>≫</mo><mn>1</mn></mrow></math> where high-degree <math><mrow><msubsup><mi>P</mi><mi>ℓ</mi><mi>m</mi></msubsup><mo stretchy="false">(</mo><mi>ξ</mi><mo stretchy="false">)</mo></mrow></math> overflows IEEE-754 double precision. Three matched techniques resolve all three:</p>
 
   <ol class="math-steps">
@@ -278,27 +278,27 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="applications">
-  <h2>4. For what it was developed: 3D IQA, ΔV<sub>surf</sub>, and punctured Green's-theorem verification</h2>
+  <h2>4. For What It Was Developed: 3D IQA, ΔV<sub>surf</sub>, and Punctured Green's-Theorem Verification</h2>
   <p>Within our codebase, <code>ProlateNeumannPoissonM0</code> (<a href="../h2p-bo/">H₂⁺</a>) and <code>ProlateNeumannPoissonMultiM</code> (<a href="../hehp-bo/">HeH⁺</a>) serve three concrete roles:</p>
 
   <div class="compare-grid">
     <div class="compare-card">
-      <h3>Local 3D IQA basin energies</h3>
+      <h3>Local 3D IQA Basin Energies</h3>
       <p>Evaluates <math><msub><mi>𝐄</mi><mrow><mtext>reg</mtext><mo>,</mo><mi>A</mi></mrow></msub></math> and all azimuthal cumulant fields <math><msub><mi>𝐄</mi><mi>ν</mi></msub></math> (<math><mrow><mi>m</mi><mo>=</mo><mn>0</mn><mo>…</mo><mn>6</mn></mrow></math>) on ray-traced polar zero-flux basin panels, yielding <math><mrow><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> directly from the 3D field density in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
     </div>
     <div class="compare-card">
-      <h3>Curved zero-flux surface flux ΔV<sub>surf</sub></h3>
+      <h3>Curved Zero-Flux Surface Flux ΔV<sub>surf</sub></h3>
       <p>Evaluates <math><mrow><mi>φ</mi><mi>𝐄</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> and <math><mrow><msub><mo>∑</mo><mi>ν</mi></msub><msub><mi>λ</mi><mi>ν</mi></msub><msubsup><mi>φ</mi><mi>ν</mi><mo lspace="0" rspace="0">*</mo></msubsup><msub><mi>𝐄</mi><mi>ν</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> along curved interatomic surfaces <math><msub><mi>S</mi><mtext>HeH</mtext></msub></math> and their asymptotic cones—including compressed geometries near <math><mrow><mi>R</mi><mo>≈</mo><mn>0.90</mn><mtext>–</mtext><mn>1.00</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>, where <math><msub><mi>z</mi><mi>b</mi></msub></math> passes within milli-bohrs of the proton.</p>
     </div>
     <div class="compare-card">
-      <h3>Unforced Green's-theorem &amp; molecular closure checks</h3>
+      <h3>Unforced Green's-Theorem &amp; Molecular Closure Checks</h3>
       <p>Independently checks both the punctured-basin Green's-theorem identity <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math> (<a href="../bg-punctured-greens/">derived step by step</a>) and unforced molecular energy additivity <math><mrow><mrow><mo stretchy="false">|</mo><msub><mo>∑</mo><mi>A</mi></msub><msub><mi>E</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><msub><mi>E</mi><mtext>BO</mtext></msub><mo stretchy="false">|</mo></mrow></mrow></math> at every <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> step.</p>
     </div>
   </div>
 </section>
 
 <section class="prose-sec" id="improvements">
-  <h2>5. How it improves speed and accuracy: measured results on H₂⁺ and Full-CI HeH⁺</h2>
+  <h2>5. How It Improves Speed and Accuracy: Measured Results on H₂⁺ and Full-CI HeH⁺</h2>
   <p>Every figure in the table below is measured directly from our validated <a href="../h2p-bo/">H₂⁺</a> (<code>h2p_bo_eto.py</code>, <math><mn>123</mn></math> geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) and <a href="../hehp-bo/">HeH⁺</a> (<code>hehp_bo_eto.py</code>, <math><mn>86</mn></math> geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) Exponential-Type Orbital benchmark runs:</p>
 
   <div class="tablewrap">

@@ -477,6 +477,44 @@ def typeset(doc):
     return "".join(part if i % 2 else script(part) for i, part in enumerate(parts))
 
 
+MINOR = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "per",
+         "than", "the", "to", "via", "vs", "with", "without", "across", "within"}
+KEEP = {"libqtaim", "ab", "initio", "ch", "chs", "eq", "ct", "dt", "osp", "rad", "bohr", "au", "fs"}
+
+
+def title_case(text):
+    """Title case for the visible words of one heading; tags, math, code, symbols and formulas are left alone."""
+    parts = re.split(r"(<(?:math|code|pre|sub|sup|script|style)\b.*?</(?:math|code|pre|sub|sup|script|style)>|<[^<>]*>|&[#\w]+;"
+                     r"|[\w\-]+\.(?:md|c|h|wl|py|json|wfn|wfx)\b)",
+                     text, flags=re.S)
+    words = []
+    for i in range(0, len(parts), 2):
+        tokens = re.split(r"([\s\-\u2013\u2014/()]+)", parts[i])
+        words.extend((i, j, tokens) for j in range(0, len(tokens), 2) if tokens[j])
+        parts[i] = tokens
+    for k, (i, j, tokens) in enumerate(words):
+        m = re.fullmatch(r"([\u201c\u2018\"']*)([a-z][a-z\u2019']+|a)([,:;.?\u201d\u2019\"']*)", tokens[j])
+        if not m or m.group(2) in KEEP:
+            continue
+        before = ""
+        if k:
+            pi, pj, pt = words[k - 1]
+            before = pt[pj] + (pt[pj + 1] if pj + 1 < len(pt) else "")
+        edge = k == 0 or k == len(words) - 1 or re.search(r"[:.?\u2014]\s*$", before)
+        if m.group(2) in MINOR and not edge:
+            continue
+        tokens[j] = m.group(1) + m.group(2)[0].upper() + m.group(2)[1:] + m.group(3)
+    return "".join("".join(p) if isinstance(p, list) else (p or "") for p in parts)
+
+
+def title_case_page(doc):
+    blocks = re.split(r"(<(?:script|style)\b.*?</(?:script|style)>)", doc, flags=re.S)
+    for i in range(0, len(blocks), 2):
+        blocks[i] = re.sub(r"(<(h[1-3]|title)\b[^>]*>)(.*?)(</\2>)",
+                           lambda m: m.group(1) + title_case(m.group(3)) + m.group(4), blocks[i], flags=re.S)
+    return "".join(blocks)
+
+
 def render_card_li(p, live, preview, prefix="../"):
     is_live = p["slug"] in live
     badge = "preview" if (preview and is_live and p["review"]["status"] != "passed") else ("live" if is_live else "in review")
@@ -498,7 +536,7 @@ def build_sections(site, out_dir, live, preview):
 
         if sid == "introduction":
             parts.append(
-                '<div class="callout"><b>Bader\'s atoms as quantum open systems from Schwinger, followed by the organized roadmap to ℒ<sub>chem</sub>.</b>'
+                '<div class="callout"><b>Bader\'s atoms as quantum open systems from Schwinger.</b>'
                 '<span>Bader saw real, transferable atoms inside molecules in the observable electron density ρ(<b>r</b>) and showed '
                 'that their zero-flux boundaries and physical properties follow from Schwinger\'s action principle for quantum open systems. '
                 'From there, we organize every electromagnetic, nuclear, and relativistic addition step by step to build Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>'
@@ -710,9 +748,9 @@ def landing(site, live, preview):
             li = []
             for fp in featured:
                 if fp["slug"] in live:
-                    li.append(f'<li>→ <a href="{fp["slug"]}/">{html.escape(fp["title"])}</a></li>')
+                    li.append(f'<li>→ <a href="{fp["slug"]}/">{title_case(html.escape(fp["title"], quote=False))}</a></li>')
                 else:
-                    li.append(f'<li class="pending-item">· {html.escape(fp["title"])} (in review)</li>')
+                    li.append(f'<li class="pending-item">· {title_case(html.escape(fp["title"], quote=False))} (in review)</li>')
             links_html = f'<ul class="sec-links">{"".join(li)}</ul>'
         elif sid == "library":
             links_html = ('<ul class="sec-links">'
@@ -810,6 +848,15 @@ def main():
             '<body><p>The Climb is now <a href="../ladder/">The Ladder</a>.</p></body></html>\n'
         )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(typeset(landing(site, live, args.preview)))
+
+    for folder, _, names in os.walk(out_dir):
+        for name in names:
+            if name.endswith(".html"):
+                path = os.path.join(folder, name)
+                text = open(path, encoding="utf-8").read()
+                fixed = title_case_page(text)
+                if fixed != text:
+                    open(path, "w", encoding="utf-8").write(fixed)
 
     manifest = {
         "site": site["url"],

@@ -112,7 +112,7 @@ In `.wfn`, `Wide-WFN`, and `.wfx` files, unnormalized primitives $\chi_p(𝐫) =
 ### 4.3 Classic `.wfn` and Arbitrary-Width Free-Form `Wide-WFN`
 
 `QTAIM` reads and writes both:
-1. **Classic AIMPACK / Gaussian `.wfn`:** Fixed-column records (`GAUSSIAN`, `CENTRE ASSIGNMENTS` `20I3`, `TYPE ASSIGNMENTS` `20I3`, `EXPONENTS` `5D14.7`, `MO` header + `5D15.8` coefficients, accepting `D`/`d`/`E`/`e` exponents).
+1. **Classic AIMPAC / Gaussian `.wfn`:** Fixed-column records (`GAUSSIAN`, `CENTRE ASSIGNMENTS` `20I3`, `TYPE ASSIGNMENTS` `20I3`, `EXPONENTS` `5D14.7`, `MO` header + `5D15.8` coefficients, accepting `D`/`d`/`E`/`e` exponents).
 2. **Free-Form `Wide-WFN` (`.wwfn` or `.wfn` beginning with `WIDE WFN` or whitespace-delimited counts):** Replaces fixed `I3`/`I5` Fortran columns (which overflow to `***` past `999` nuclei or `99999` primitives) with arbitrary-width whitespace-separated integers and full IEEE-754 `ES24.16` reals, supporting Keith types `1..84` and optional trailing `END DATA` extended blocks.
 
 ### 4.4 `QTAIM-WFX-3.0` Extended Tags Covering All of `ℒ_chem`

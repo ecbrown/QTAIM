@@ -93,12 +93,12 @@ code { font-family: var(--mono); font-size: 0.92em; }
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../ladder/">← The Ladder</a></div>
 <main>
 <header style="display:grid;gap:12px">
   <div class="eyebrow">ℒ<sub>BO</sub> · Exponential-Type vs Gaussian basis comparison across R</div>
-  <h1>H₂⁺ from two atoms to a molecule-ion</h1>
+  <h1>H₂⁺ from Two Atoms to a Molecule-Ion</h1>
   <p class="lede">What happens when two isolated atoms become atoms in a molecule? Bader's atoms of H₂⁺ as the protons come together from nearly separated
     (12 bohr) to compressed (1 bohr), without a field and in small fields along the bond. HD⁺ has the same atoms under
     Born–Oppenheimer. Every state is exact in its basis (one electron). The basis switch sets the Gaussian teaching case
@@ -117,7 +117,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 <section class="pair2">
   <div class="panel">
-    <h2><span class="dim">2D</span>Bader's picture</h2>
+    <h2><span class="dim">2D</span>Bader's Picture</h2>
     <div id="classic"></div>
     <div class="legend">
       <span><i style="border-color:var(--base)"></i>contours of ρ</span>
@@ -128,7 +128,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
     <p class="note" id="classic-note"></p>
   </div>
   <div class="panel">
-    <h2><span class="dim">3D</span>The same, revolved about the axis</h2>
+    <h2><span class="dim">3D</span>The Same, Revolved About the Axis</h2>
     <div class="space" id="space" role="img" aria-label="Three-dimensional view of the ion's density revolved about the bond axis; drag to rotate"></div>
     <div class="toggles" id="space-toggles">
       <label><input type="checkbox" data-iso="0.001" checked>ρ = 0.001 (envelope)</label>
@@ -144,7 +144,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
 
 <section class="pair2" aria-labelledby="graph-h">
   <div class="panel">
-    <h2 id="graph-h"><span class="dim">2D</span>The molecular graph</h2>
+    <h2 id="graph-h"><span class="dim">2D</span>The Molecular Graph</h2>
     <div id="graph2d"></div>
     <div class="legend">
       <span><b class="disc" style="background:var(--atom)"></b><b class="disc" style="background:var(--cm)"></b>nuclei, each its atom's (3,−3) attractor</span>
@@ -154,7 +154,7 @@ code { font-family: var(--mono); font-size: 0.92em; }
     <p class="note" id="graph-note"></p>
   </div>
   <div class="panel">
-    <h2><span class="dim">3D</span>The molecular graph, with the interatomic surface</h2>
+    <h2><span class="dim">3D</span>The Molecular Graph, with the Interatomic Surface</h2>
     <div class="space" id="graph3d" role="img" aria-label="Three-dimensional molecular graph with the interatomic surface; drag to rotate"></div>
     <div class="toggles">
       <label><input type="checkbox" id="g-iso" checked>ρ = 0.02 isosurface</label>
@@ -167,19 +167,19 @@ code { font-family: var(--mono); font-size: 0.92em; }
 </section>
 
 <section class="panel">
-  <h2><span class="dim">R axis</span>As the protons come together</h2>
+  <h2><span class="dim">R Axis</span>As the Protons Come Together</h2>
   <p class="note">Each plot runs over R; the dashed line marks the slider's R. The atom's population is drawn for each field,
     and the other properties for the field selected above. Gaps are points the topology code does not cover (listed below).</p>
-  <h3 class="sub">The system</h3>
+  <h3 class="sub">The System</h3>
   <div class="minis" id="m-system"></div>
-  <h3 class="sub">The atoms (left proton: violet; right: blue)</h3>
+  <h3 class="sub">The Atoms (Left Proton: Violet; Right: Blue)</h3>
   <div class="minis" id="m-atoms"></div>
-  <h3 class="sub">The bond point and the interatomic surface</h3>
+  <h3 class="sub">The Bond Point and the Interatomic Surface</h3>
   <div class="minis" id="m-surface"></div>
 </section>
 
 <section class="panel">
-  <h2>Points not covered, and the lesson of the two bases</h2>
+  <h2>Points Not Covered, and the Lesson of the Two Bases</h2>
   <div class="callout" id="lesson"></div>
   <div class="tablewrap"><table id="gaps"></table></div>
   <ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"></ul>

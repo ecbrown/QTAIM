@@ -88,7 +88,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/" aria-current="page">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/" aria-current="page">Library</a></div></nav>
 <main>
 <header class="sec-head">
   <div class="eyebrow">ISO C17 + Wolfram Language 15 · MIT license</div>
@@ -113,21 +113,21 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
 </section>
 
 <section class="group" aria-labelledby="lib-rules">
-  <h2 id="lib-rules">Triple-Stack architecture &amp; seven principles</h2>
+  <h2 id="lib-rules">Triple-Stack Architecture &amp; Seven Principles</h2>
   <ul class="cards">
     <li class="card live"><div class="card-top"><h3>Stack 1 · Portable ISO C17 + Amalgamation</h3><span class="badge">C17 / C++17</span></div>
       <p>Compiled strictly under <code>-std=c17 -Werror=vla</code> with zero VLAs, zero C99 <code>_Complex</code>, zero <code>&lt;threads.h&gt;</code>, and a 3-tier BLAS/LAPACK fallback (system BLAS/LAPACK, optional Reference-LAPACK, and built-in C17 mathlib), emitted both as <code>libqtaim</code> and as a single drop-in <code>QTAIM.c</code> + <code>QTAIM.h</code> pair across Windows, Linux, macOS, and the BSDs.</p></li>
     <li class="card live"><div class="card-top"><h3>Stack 2 &amp; 3 · Wolfram Language 15 Native &amp; FFI</h3><span class="badge">WL15</span></div>
       <p><code>QTAIM.wl</code> provides a pointer-free mathematical reference and 50-digit arbitrary-precision oracle, while <code>QTAIMC.wl</code> binds <code>libqtaim</code> directly via <code>ForeignFunctionLoad</code> and builds the out-of-source evaluated notebook <code>build/notebooks/QTAIM_TripleStack.nb</code>.</p></li>
-    <li class="card live"><div class="card-top"><h3>Maximal symmetry + explicit C₁ check</h3><span class="badge">OpenMP + OS threads</span></div>
+    <li class="card live"><div class="card-top"><h3>Maximal Symmetry + Explicit C₁ Check</h3><span class="badge">OpenMP + OS threads</span></div>
       <p>Projects symmetry-equivalent centers, shells, and crystal Wyckoff faces automatically while always supporting explicit <code>C1</code> verification, with bit-deterministic parallel reductions across serial, OpenMP, native OS threads, and host thread-pool callbacks.</p></li>
-    <li class="card live"><div class="card-top"><h3>Isomorphic Gibbs/dyadics &amp; G<sub>4+M<sub>F</sub>,4+M<sub>F</sub>,0|M<sub>B</sub>,M<sub>B</sub></sub> plugins</h3><span class="badge">MIT</span></div>
+    <li class="card live"><div class="card-top"><h3>Isomorphic Gibbs/Dyadics &amp; G<sub>4+M<sub>F</sub>,4+M<sub>F</sub>,0|M<sub>B</sub>,M<sub>B</sub></sub> Plugins</h3><span class="badge">MIT</span></div>
       <p>Unifies <code>DIRAC</code>, <code>Dalton</code>, <code>OpenMolcas</code>, <code>PySCF</code>, and <code>CP2K</code> in-memory alongside classic 3D Gibbs vectors/dyadics (<math><msubsup><mi>G</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> Witt bijection), West-Coast <math><msub><mi>G</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></math> spinor/Faraday/virial multivectors, <code>dlopen</code>/<code>LoadLibraryA</code> 3-tier sector plugins, and <code>QTAIM-WFX-3.0</code> (Keith <code>1..84</code>, <code>KS/KR-SA-GASSCF(8)</code> 2-RDMs, and automatic <math><mi>Γ</mi></math>-centered <math><mi>𝐤</mi></math>-mesh crystals) with raw unforced <math><mrow><mo>∑</mo><mi>N</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><mi>N</mi></mrow></math> and <math><mrow><mi>L</mi><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo></mrow></math>.</p></li>
   </ul>
 </section>
 
 
-<section class="group"><h2>Authoritative standards &amp; guides</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../conventions/">Authoritative conventions, seven principles &amp; triple-stack contract</a></h3><span class="badge">live</span></div><p>The single machine-verified specification (qtaim.conventions.v1) consulted by every C17 kernel, single-file amalgamation, 3-tier BLAS/LAPACK solver, Wolfram Language 15 package, out-of-source notebook, crystal solver, and HTML page.</p></li><li class="card live"><div class="card-top"><h3><a href="../wfx-standard/">QTAIM-WFX-3.0 &amp; Wide-WFN wavefunction standard</a></h3><span class="badge">live</span></div><p>Classic .wfn, arbitrary-width free-form Wide-WFN, Todd Keith 1..84 high-shell primitive types (s..i), automatic overlap permutation verification, and QTAIM-WFX-3.0 tags across KS/KR-SA-GASSCF(8), 4c Dirac quaternion spinors, fields, non-BO nuclei, EDF/ECPs, and Monkhorst–Pack crystals.</p></li></ul></section>
+<section class="group"><h2>Authoritative Standards &amp; Guides</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../conventions/">Authoritative Conventions, Seven Principles &amp; Triple-Stack Contract</a></h3><span class="badge">live</span></div><p>The single machine-verified specification (qtaim.conventions.v1) consulted by every C17 kernel, single-file amalgamation, 3-tier BLAS/LAPACK solver, Wolfram Language 15 package, out-of-source notebook, crystal solver, and HTML page.</p></li><li class="card live"><div class="card-top"><h3><a href="../wfx-standard/">QTAIM-WFX-3.0 &amp; Wide-WFN Wavefunction Standard</a></h3><span class="badge">live</span></div><p>Classic .wfn, arbitrary-width free-form Wide-WFN, Todd Keith 1..84 high-shell primitive types (s..i), automatic overlap permutation verification, and QTAIM-WFX-3.0 tags across KS/KR-SA-GASSCF(8), 4c Dirac quaternion spinors, fields, non-BO nuclei, EDF/ECPs, and Monkhorst–Pack crystals.</p></li></ul></section>
 
 <footer>
   <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>

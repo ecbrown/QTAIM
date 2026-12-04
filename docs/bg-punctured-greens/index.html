@@ -90,12 +90,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-crumb a:hover { text-decoration: underline; }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">IQA</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/" aria-current="page">Background</a><a href="../library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/" aria-current="page">Background</a><a href="../library/">Library</a></div></nav>
 <div class="site-crumb"><a href="../background/">← Background</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Punctured-Basin Green's Theorem</div>
-  <h1>How does Green's theorem work on a punctured atomic basin (<math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub></mrow></math>) in IQA?</h1>
+  <h1>How Does Green's Theorem Work on a Punctured Atomic Basin (<math><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub></mrow></math>) in IQA?</h1>
   <p class="lede">How does integrating the 3D electric field energy density <math><mrow><msub><mi>u</mi><mtext>IQA</mtext></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>
     over a single Bader basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> stay finite right down to a point nucleus, supply the exact factor of <math><mn>1</mn></math> on intra-atomic
     <math><msubsup><mi>V</mi><mrow><mi>n</mi><mi>e</mi></mrow><mrow><mi>A</mi><mi>A</mi></mrow></msubsup></math>, and sum over all basins to the exact molecular Coulomb potential energy?
@@ -103,7 +103,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </header>
 
 <section class="prose-sec">
-  <h2>1. Self-energy-subtracted 3D field energy density &amp; radial finiteness at <math><msub><mi>𝐑</mi><mi>A</mi></msub></math></h2>
+  <h2>1. Self-Energy-Subtracted 3D Field Energy Density &amp; Radial Finiteness At <math><msub><mi>𝐑</mi><mi>A</mi></msub></math></h2>
   <p>With nuclear potentials <math><mrow><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msub><mi>Z</mi><mi>C</mi></msub><mo>/</mo><msub><mi>r</mi><mi>C</mi></msub></mrow></math>
     (<math><mrow><msubsup><mi>𝐄</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><mo>−</mo><mo>∇</mo><msubsup><mi>φ</mi><mi>C</mi><mtext>nuc</mtext></msubsup><mo>=</mo><msub><mi>Z</mi><mi>C</mi></msub><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>C</mi></msub><mo>/</mo><msubsup><mi>r</mi><mi>C</mi><mn>2</mn></msubsup></mrow></math>),
     electronic potential <math><mrow><msub><mi>φ</mi><mi>e</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><mo>−</mo><mo>∫</mo><mo>(</mo><mi>ρ</mi><mo>(</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>)</mo><mo>/</mo><mo>|</mo><mi>𝐫</mi><mo>−</mo><msup><mi>𝐫</mi><mo>′</mo></msup><mo>|</mo><mo>)</mo><mspace width="0.1em"/><mi>d</mi><msup><mi>V</mi><mo>′</mo></msup></mrow></math>
@@ -142,7 +142,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>2. Puncturing <math><msub><mi>Ω</mi><mi>A</mi></msub></math> at radius <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math></h2>
+  <h2>2. Puncturing <math><msub><mi>Ω</mi><mi>A</mi></msub></math> at Radius <math><mrow><msub><mi>r</mi><mi>A</mi></msub><mo>=</mo><mi>ε</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow></math></h2>
   <p>To apply the divergence theorem safely inside a basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> enclosing nucleus <math><msub><mi>𝐑</mi><mi>A</mi></msub></math> without differentiating across the <math><mrow><mn>1</mn><mo>/</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></math> cusp (if multiple point nuclei ever lie inside one basin, puncture each in the same way),
     scoop out a tiny ball <math><mrow><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo><mo>=</mo><mo>{</mo><mi>𝐫</mi><mo>:</mo><msub><mi>r</mi><mi>A</mi></msub><mo>&lt;</mo><mi>ε</mi><mo>}</mo></mrow></math>
     and work on the punctured basin <math><mrow><msub><mi>Ω</mi><mrow><mi>A</mi><mo>,</mo><mi>ε</mi></mrow></msub><mo>=</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>∖</mo><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>)</mo></mrow></math>.
