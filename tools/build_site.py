@@ -858,6 +858,25 @@ def main():
         )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(typeset(landing(site, live, args.preview)))
 
+    notice_path = os.path.join(ROOT, "site", "audit-notices.json")
+    if os.path.exists(notice_path):
+        notices = json.load(open(notice_path, encoding="utf-8"))
+        for slug, items in notices["pages"].items():
+            page = os.path.join(out_dir, slug, "index.html")
+            if not os.path.exists(page):
+                continue
+            text = open(page, encoding="utf-8").read()
+            box = ('<div class="callout" style="border-left-color:#b8342a"><b>Under audit (' + html.escape(notices["date"]) + ').</b>'
+                   '<span>An internal audit by an AI agent reports the problems below on this page. They are not yet corrected or '
+                   'independently confirmed. Please do not rely on these statements meanwhile.</span><ul>'
+                   + "".join("<li>" + html.escape(item, quote=False) + "</li>" for item in items) + "</ul></div>\n")
+            start = text.find("<main")
+            end = text.find("</header>", start)
+            if start < 0 or end < 0:
+                sys.exit(f"{slug}: no place for the audit notice")
+            end += len("</header>")
+            open(page, "w", encoding="utf-8").write(text[:end] + "\n" + box + text[end:])
+
     for folder, _, names in os.walk(out_dir):
         for name in names:
             if name.endswith(".html"):

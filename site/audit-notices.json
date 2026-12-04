@@ -1,0 +1,101 @@
+{
+ "date": "4 December 2026",
+ "pages": {
+  "research-lchem-ga44-showcase": [
+   "The two crystals are model densities with hand-chosen Gaussian exponents and on-site energies, not ab initio solutions. Their charges, gaps and critical-point counts say nothing about LiH or lithium.",
+   "The CASSCF atomic populations, charges and the H/D isotope effect are withdrawn: the grid assignment used is in error by about 0.013 electron per hydrogen, and the isotope entry is a clamped-nucleus calculation, not a non-Born–Oppenheimer one.",
+   "The radical-cation energy is for a frozen-orbital one-hole density, not a relaxed open-shell Dirac–Hartree–Fock solution.",
+   "The (P)/(M) sign reversal and the equality of the two oxygen atoms follow from how the grids were built and verify nothing.",
+   "No cavity quantum electrodynamics problem is solved; the conformal ion norm equals minus the squared dipole and is not a new invariant; statements that dyadics cannot express these quantities are not supported.",
+   "The two-dimensional surface charge quoted for water is unsupported."
+  ],
+  "conventions": [
+   "libqtaim 1.5.0 does not compute localization or delocalization indices: lambda_loc returns the atomic population and delta_pair_out is zero.",
+   "libqtaim 1.5.0 per-atom IQA energies do not sum to the total energy (LiH is off by 0.2 to 0.4 hartree). Do not use them.",
+   "Residuals are not reported unforced everywhere: the H₂⁺/HD⁺ summit routine imposes closure.",
+   "QTAIM_HORIZON_AUTO records a Compton length; no basin, interaction-energy or field routine uses it.",
+   "Densities described as strictly positive are only non-negative.",
+   "The crystal statements refer to model densities, not ab initio lithium or LiH.",
+   "The critical-point certified flag in libqtaim is a local sampled test, not a proof, and the search can miss points."
+  ],
+  "wfx-standard": [
+   "libqtaim does not read most of the optional blocks listed here (state-ensemble, transition-density, coupling, relativistic, gauge, laser, cavity, pseudopotential and periodic blocks). It reads extended molecular orbitals, state one- and two-particle density matrices, core density primitives, angular exponents and static fields.",
+   "No periodic Ewald interaction-energy routine exists in libqtaim.",
+   "The B₂⁻ statement about the pair cumulant is unsupported by any saved computation."
+  ],
+  "qa-h2o-lcao-zero-ode": [
+   "The critical points are not certified in a rigorous sense: libqtaim's flag is a local sampled test. An independent search found no further points for this density, which is not a proof.",
+   "The ray-integrator oxygen population 9.166376 appears high by about 1.7 × 10⁻⁴ electron; two other determinations and the audit give 9.1662."
+  ],
+  "research-bader-keith": [
+   "In section 1 the field response of the H₂⁺ atomic population, 3.8729948, is low: the audit's converged value is 3.874155.",
+   "The numerical benchmarks claimed for the first three pillars have no saved computation.",
+   "The summit-routine values in section 5.6, including the HD⁺ charge asymmetry, come from a surface that is not the zero-flux surface.",
+   "The LiH densities used in section 5 also have a weak non-nuclear maximum and further critical points that the two-atom partition omits."
+  ],
+  "research-lchem-subsystem-horizons": [
+   "The scorecard numbers come from a research script outside this repository; the cited Wolfram file checks only four identities.",
+   "Densities described as strictly positive are only non-negative.",
+   "Claims that one surface law uniquely defines the universal atom are not established by comparing chosen candidates.",
+   "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
+   "The B₂⁻ per-spin statement is shown for one spin only."
+  ],
+  "research-horizon-ehrenfest-stress": [
+   "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
+   "The formula for the zero of the Ehrenfest force for any one-electron state is wrong, as is its independence of external laser fields.",
+   "No surface was computed for the exchange–correlation force proposal."
+  ],
+  "research-horizon-noether-spacetime": [
+   "The planar half-space transition numbers are wrong because of a quadrature flaw; the audit finds a charge-transfer moment of about 0.273 and a length–velocity difference of about 0.348.",
+   "No zero-flux surface of the transition current was computed, so the proposed cure of that difference is not demonstrated."
+  ],
+  "research-horizon-dirac-compton-surface": [
+   "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
+   "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
+   "Densities described as strictly positive are only non-negative, and survival of the construction under all listed extensions has not been computed."
+  ],
+  "research-horizon-elf-orbital-fock": [
+   "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",
+   "The Li₂ planar integrals have not been rechecked and use a quadrature style that failed elsewhere."
+  ],
+  "research-lagrangian-ga44": [
+   "Densities described as strictly positive are only non-negative.",
+   "No integrator uses the Compton-length horizon setting.",
+   "libqtaim's per-atom IQA energies do not close to the total energy.",
+   "That the split signature is uniquely selected is a choice, not a result."
+  ],
+  "research-beyond-dyadics-ga44": [
+   "The structural no-go statement concerns a single polar rank-2 tensor only; the listed observables are ordinary scalars, vectors or phases computable without geometric algebra.",
+   "The conformal squared norm equals minus the squared dipole and carries no new invariant content.",
+   "The vibronic pair of populations is typed into a test file; no vibronic state was computed."
+  ],
+  "qa-particles-in-g": [
+   "Statements about four-dimensional critical events, atomic diamagnetic rings and saddle surfaces inside the deuteron and triton have no computation behind them; the last is probably wrong.",
+   "The automatic Compton horizon is not implemented in any integrator."
+  ],
+  "bo-spine": [
+   "The finite Exponential-Type Orbital expansions used here do not reproduce Kato's cusp exactly: they agree to about 1 percent near equilibrium for H₂⁺ and less well for the HeH⁺ proton away from it.",
+   "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported."
+  ],
+  "iqa-model": [
+   "The definitions and derivations are not affected, but libqtaim 1.5.0's implementation of this atomic energy partition does not sum to the total energy."
+  ],
+  "research-certified-critical-points": [
+   "The certificates on this page come from separate research code for seven stored wavefunctions. libqtaim's certified flag is a local sampled test with no completeness guarantee; for LiH it passes a three-point graph that misses four points."
+  ],
+  "research-neumann-poisson": [
+   "The largest pair-repulsion difference over the 86 points is 3.1 × 10⁻⁵ hartree, not 2.5 × 10⁻⁵.",
+   "The nuclear cusps are not exact in these finite expansions, and retiring six-dimensional pair integration is not established for polyatomic molecules."
+  ],
+  "research-duffy-toroidal": [
+   "The ten-digit figure is a bridge residual, not the accuracy of the energies; HeH⁺ residuals reach 3.9 × 10⁻⁵ hartree and its energies differ from reference values by up to 4.7 × 10⁻⁴ hartree."
+  ],
+  "research-moving-surface-control": [
+   "The conclusion that optimal dissociative control acts specifically through passage between Bader atoms is not demonstrated; several of the quoted dynamical numbers have not been traced or rechecked."
+  ],
+  "research-jensen-gto-vs-eto": [
+   "Finite Exponential-Type Orbital expansions do not satisfy Kato's cusp identically, and the quoted H₂⁺ reference energy is not exact to the digits shown (exact −0.6026342145).",
+   "The statement that outer-cone closure eliminates the Gaussian tail error depends on a chosen threshold and is not established."
+  ]
+ }
+}
