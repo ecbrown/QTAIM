@@ -11,7 +11,9 @@ Two page origins are supported:
 Static diagrams redrawn with TikZ live in site/figures/ (see tools/build_figures.py). The build only copies their
 committed SVGs into the pages, so it needs no TeX.
 
-Static article assets under site/assets/ are copied into docs/assets/ and preview/assets/.
+Static article assets under site/assets/ are copied into docs/assets/ and preview/assets/. Fonts and third-party
+scripts are served from there (see the PROVENANCE.txt files); the build fails if a page loads anything from another
+host. The one exception is data fetched from data_host.base; hyperlinks are not loads.
 
 Every page (both "rfwb" and "qtaim") goes live in docs/ only after an independent review has passed ("review.status" ==
 "passed" with a corresponding record in reviews/<slug>.md). --preview builds every available page into preview/ for
@@ -22,6 +24,7 @@ Usage: tools/build_site.py [--rfwb ~/src/rfwb] [--preview]
 import argparse
 import hashlib
 import html
+import html.parser
 import json
 import os
 import re
@@ -33,6 +36,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 FONT_LINK = '<link rel="stylesheet" href="../assets/fonts/fonts.css">\n'
 FONT_SERVICE_LINK = re.compile(r'<link\b[^>]*\bhref="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?')
+
+# scripts that page sources name on another host, and the copy the site serves instead (under site/assets/)
+VENDORED = {
+    "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js": "vendor/katex-0.16.9/katex.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js": "vendor/three-0.128.0/three.min.js",
+}
+
+REMOTE = re.compile(r"\s*(?:(?:https?|wss?):)?//", re.I)
+CSS_LOAD = re.compile(r"""(?:url\(\s*["']?|@import\s+["'])\s*((?:https?:)?//[^"')\s]+)""", re.I)
+JS_LOAD = re.compile(r"""(\bfetch\s*\(|\bimportScripts\s*\(|\bimport\s*\(?|\bfrom\s|\bnew\s+(?:Shared)?Worker\s*\(|"""
+                     r"""\bnew\s+(?:WebSocket|EventSource)\s*\(|\bsendBeacon\s*\(|\.src\s*=|\bQTAIM_DATA\s*=)"""
+                     r"""\s*["'`]((?:(?:https?|wss?):)?//[^"'`\s]+)""")
 
 NAV_CSS = """
 .site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
@@ -112,6 +127,88 @@ def git_describe(path):
         return (r.stdout.strip() or "unknown") + ("-dirty" if changed else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def serve_vendored(src):
+    """Point <script> tags that name a vendored file on another host at the site's own copy. The integrity, crossorigin
+    and referrerpolicy attributes belonged to the remote load and are dropped. Any other URL is left for external_loads."""
+    def repl(m):
+        tag = m.group(0)
+        for url, local in VENDORED.items():
+            new, n = re.subn(r"""(\ssrc\s*=\s*["'])""" + re.escape(url) + r"""(?=["'])""", rf"\g<1>../assets/{local}", tag)
+            if n:
+                return re.sub(r"""\s(?:integrity|crossorigin|referrerpolicy)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s/>])""",
+                              "", new)
+        return tag
+    return re.sub(r"""<script\b(?:[^>"']|"[^"]*"|'[^']*')*>""", repl, src)
+
+
+def script_loads(text, data_base):
+    return [url for how, url in JS_LOAD.findall(text)
+            if not (data_base and url.startswith(data_base) and how.startswith(("fetch", "QTAIM_DATA")))]
+
+
+class LoadFinder(html.parser.HTMLParser):
+    """Collect what a browser would fetch from another host for this document. <a> and <area> are hyperlinks."""
+
+    def __init__(self, data_base):
+        super().__init__()
+        self.data_base, self.found, self.inside = data_base, [], None
+
+    def handle_starttag(self, tag, attrs):
+        a = {k: v or "" for k, v in attrs}
+        if tag in ("script", "style"):
+            self.inside = tag
+        names = ["src", "poster", "background"]
+        if tag == "link":
+            if not set(a.get("rel", "").lower().split()) & {"canonical", "alternate", "author", "license", "next", "prev"}:
+                names += ["href", "imagesrcset"]
+        elif tag not in ("a", "area"):
+            names += ["href", "xlink:href", "srcset"]
+        if tag == "object":
+            names.append("data")
+        for k in names:
+            values = a.get(k, "").split(",") if k.endswith("srcset") else [a.get(k, "")]
+            self.found += [v.split()[0] for v in values if REMOTE.match(v)]
+        if tag == "meta" and a.get("http-equiv", "").lower() == "refresh":
+            self.found += re.findall(r"""url\s*=\s*["']?((?:https?:)?//[^"'\s]+)""", a.get("content", ""), flags=re.I)
+        self.found += CSS_LOAD.findall(a.get("style", ""))
+
+    def handle_endtag(self, tag):
+        if tag == self.inside:
+            self.inside = None
+
+    def handle_data(self, data):
+        if self.inside == "style":
+            self.found += CSS_LOAD.findall(data)
+        elif self.inside == "script":
+            self.found += script_loads(data, self.data_base)
+            if re.match(r'\s*\{\s*"(?:imports|scopes)"', data):
+                self.found += re.findall(r'"((?:https?:)?//[^"]+)"', data)
+
+
+def external_loads(out_dir, data_base):
+    """(file, URL) for every load from another host in the built pages, style sheets, scripts and SVG files. Scripts
+    are searched for URLs written literally in a loading call; a URL assembled at run time is not seen."""
+    found = []
+    for folder, _, names in sorted(os.walk(out_dir)):
+        for name in sorted(names):
+            ext = os.path.splitext(name)[1].lower()
+            if ext not in (".html", ".svg", ".css", ".js", ".mjs"):
+                continue
+            path = os.path.join(folder, name)
+            text = open(path, encoding="utf-8").read()
+            if ext == ".css":
+                urls = CSS_LOAD.findall(text)
+            elif ext in (".js", ".mjs"):
+                urls = script_loads(text, data_base)
+            else:
+                finder = LoadFinder(data_base)
+                finder.feed(text)
+                finder.close()
+                urls = finder.found
+            found += [(os.path.relpath(path, out_dir), url) for url in urls]
+    return found
 
 
 def split_page(src):
@@ -431,7 +528,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
             else:
                 src = src.replace(f'fetch("{pub_name}")', f'fetch("{pub_name}?v={h8}")', 1)
 
-    head, body = split_page(upgrade_mathml_bold(src))
+    head, body = split_page(upgrade_mathml_bold(serve_vendored(src)))
     # fonts are served from site/assets/fonts: replace any link a page source carries to the font service
     head, n_font_links = FONT_SERVICE_LINK.subn("", head)
     if origin == "qtaim":
@@ -1004,6 +1101,11 @@ def main():
     }
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     bad = [(b["slug"], pr) for b in built for pr in b["problems"]]
+    data_base = (site.get("data_host") or {}).get("base")
+    bad += [(path, f"loads from another host: {url}") for path, url in external_loads(out_dir, data_base)]
+    hosted = [b["slug"] for b in built if any(f["hosted"] != "beside the page" for f in b["files"].values())]
+    if hosted:
+        print(f"data fetched from {data_base} (allowed, data only): {', '.join(hosted)}")
     for slug, pr in bad:
         print(f"PROBLEM {slug}: {pr}")
     print(f"{'preview' if args.preview else 'docs'}: {len(site['sections'])} section(s), {len(built)} page(s) built, "

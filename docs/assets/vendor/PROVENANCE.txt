@@ -1,0 +1,28 @@
+Third-party scripts served by the site. Both are under the MIT License; each directory's LICENSE is the package's own.
+
+Source: the release tarballs on the npm registry, retrieved 2026-12-04. No file is modified.
+
+served file                    package        tarball (https://registry.npmjs.org/)     replaces (https://cdnjs.cloudflare.com/ajax/libs/)
+katex-0.16.9/katex.min.js      katex 0.16.9   katex/-/katex-0.16.9.tgz  dist/           KaTeX/0.16.9/katex.min.js
+three-0.128.0/three.min.js     three 0.128.0  three/-/three-0.128.0.tgz build/          three.js/r128/three.min.js
+
+Checks made at retrieval:
+- each tarball's SHA-512 equals the registry's dist.integrity:
+    katex  sha512-fsSYjWS0EEOwvy81j3vRA8TEAhQhKiqO+FQaKWp0m39qwOzHVBgAUBIXWj1pB+O2W3fIpNa6Y9KSKCVbfPhyAQ==
+    three  sha512-i0ap/E+OaSfzw7bD1TtYnPo3VEplkl70WX5fZqZnfZsE3k3aSFudqrrC9ldFZfYFkn1zwDmBcdGfiIm/hnbyZA==
+- each served file's SHA-512 equals the one cdnjs publishes (api.cdnjs.com, ?fields=sri) for the URL it replaces,
+  and the file is byte for byte what that URL returned:
+    katex.min.js  sha512-LQNxIMR5rXv7o+b1l8+N1EZMfhG7iFZ9HhnbJkTp4zjNr5Wvst75AqUeFDxeRUa7l5vEDyUiAip//r+EFLLCyA==
+    three.min.js  sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==
+
+KaTeX's style sheet and fonts are not served: every page calls katex.renderToString with output "mathml", which
+the browser draws itself, and no page links katex.min.css. A page that needs KaTeX's HTML output must add them here.
+
+To add or update a script: put it in a directory named after its version, record it here, and map the URL that the
+page sources use in VENDORED in tools/build_site.py. The build fails on any other load from another host.
+
+SHA-256 of the files here:
+dc84b296ec3e884de093158f760fd9d45b6c7abe58b5381557f4e138f46a58ae  katex-0.16.9/katex.min.js
+766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3  katex-0.16.9/LICENSE
+9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2  three-0.128.0/three.min.js
+7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f  three-0.128.0/LICENSE
