@@ -1,6 +1,7 @@
 # Site and library backlog (maintainer request of 2026-12-04)
 
-Standing orders: commit and publish incrementally; no broken code; adaptive integration over fixed step; molecular
+Standing orders: static diagrams carrying mathematics are rendered with LuaLaTeX/TikZ (maintainer, 2026-12-04);
+commit and publish incrementally; no broken code; adaptive integration over fixed step; molecular
 graphs and diagrams on pages; show steps; connect every page to QTAIM and L_chem; comport with CONVENTIONS.md.
 A page is published only after independent review (AGENTS.md). Status: [ ] open, [~] in progress, [x] published.
 
@@ -40,6 +41,13 @@ Q&A: [ ] Which commonly used electronic-structure techniques violate QTAIM? (req
   (Au4), non-BO, 4c, currents. Rival atom partitions out of scope.
 Q&A: [ ] Electron Localization Function; [~] Why do bonds form (Feynman, Slater, Ruedenberg vs virial);
 [~] What is a functional group; [ ] HD+ equal atoms under BO, unequal without
+Essays: [ ] Approaches outside orthodox QTAIM: why attractive, and where they fall short (requested 2026-12-04; after the
+  audit). This project is orthodox QTAIM. Neutral question title; state each approach (other atom partitions, other
+  fields: ELF, electrostatic, virial/stress surfaces, fuzzy atoms, orbital-based bonding analyses, NCI) in its own best
+  form; judge against stated criteria (variational open-system principle, observables, basis dependence, additivity);
+  computed comparisons; no caricature, quote no one.
+Atlas: [~] annotated molecular graph of tetrahedrane; rotatable tetrahedrane and water graphs with gradient paths and
+  plane slices on the home page (requested 2026-12-04).
 Essays: [ ] QTAIM in time (requested 2026-12-04; after the audit): a simple system with temporal QTAIM behaviour,
   starting from H2+ in a g/u superposition (moving bond point and surface, atomic population, current through the moving
   wall), then driven, vibrating and bond-breaking cases; movies and animated GIFs. Draft animation build/handoff/anim-h2p/h2p-superposition.gif (render2.py): 3 -> 5 -> 3 axial critical
@@ -78,7 +86,7 @@ Goal (2026-12-04): take readers from Calc I to Dirac-Maxwell QTAIM. Route and ga
 
 Experiments: [ ] Au4 field-response benchmark, planar rhombus and tetrahedron (AU4_FIELD_BENCHMARK.md; after repairs)
 
-Figures: [ ] redraw figures whose labels show raw math in TikZ/LuaLaTeX -> committed SVG (126 labels, 22 pages of
+Figures: [~] (approved 2026-12-04, in progress) redraw figures whose labels show raw math in TikZ/LuaLaTeX -> committed SVG (126 labels, 22 pages of
   205 inline SVGs, plus 2 canvas labels; some in the research tree); pilot build/handoff/tikz-pilot/. Fix audited
   content at the same time, not before.
 

@@ -51,3 +51,7 @@ the build stages those files in `upload/` and uploads nothing itself.
 
 - Text and figures: [CC BY 4.0](LICENSE-CONTENT.md).
 - Code: [MIT](LICENSE).
+
+## Comments, questions and contributions
+
+Please [open an issue or a pull request](https://github.com/ecbrown/QTAIM/issues) on GitHub.

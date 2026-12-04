@@ -8,6 +8,9 @@ Two page origins are supported:
 - "rfwb" (default): interactive studies built in rfwb, carrying neutral scene JSON files verified by scene.py agree();
 - "qtaim": foundational math/prose articles authored in site/articles/<slug>.html using native MathML.
 
+Static diagrams redrawn with TikZ live in site/figures/ (see tools/build_figures.py). The build only copies their
+committed SVGs into the pages, so it needs no TeX.
+
 Static article assets under site/assets/ are copied into docs/assets/ and preview/assets/.
 
 Every page (both "rfwb" and "qtaim") goes live in docs/ only after an independent review has passed ("review.status" ==
@@ -303,6 +306,37 @@ def agreement_ok(scene_path):
     return ok, ("passed" if ok else "failed") + f" ({os.path.basename(rec)})"
 
 
+def replace_figures(slug, src, problems):
+    """Swap the static inline SVGs listed in site/figures/figures.json for their committed TikZ redrawings.
+
+    An entry identifies the original by the SHA-256 of its whole <svg> element in the page source, so a corrected
+    original stops the build instead of being hidden behind a stale redrawing. SVGs inside scripts are not considered."""
+    manifest_path = os.path.join(ROOT, "site", "figures", "figures.json")
+    if not os.path.exists(manifest_path):
+        return src
+    entries = [f for f in json.load(open(manifest_path, encoding="utf-8"))["figures"] if f["page"] == slug]
+    if not entries:
+        return src
+    parts = re.split(r"(<script\b.*?</script>)", src, flags=re.S)
+    found = [(i, m) for i in range(0, len(parts), 2) for m in re.finditer(r"<svg\b.*?</svg>", parts[i], flags=re.S)]
+    swaps = {}
+    for f in entries:
+        hits = [(i, m) for i, m in found if hashlib.sha256(m.group(0).encode("utf-8")).hexdigest() == f["sha256"]]
+        if len(hits) != 1:
+            sys.exit(f"{slug}: figure {f['name']} matches {len(hits)} SVGs ({f.get('original_aria') or 'no aria-label'}); "
+                     f"update {os.path.relpath(manifest_path, ROOT)}")
+        if hits[0] in swaps.values():
+            sys.exit(f"{slug}: two figure entries match the SVG of {f['name']}")
+        if sha(os.path.join(ROOT, f["tex"])) != f.get("tex_sha256"):
+            problems.append(f"figure {f['name']}: {f['tex']} changed; run tools/build_figures.py {f['name']}")
+        swaps[f["name"]] = hits[0]
+    for name, (i, m) in sorted(swaps.items(), key=lambda kv: (kv[1][0], kv[1][1].start()), reverse=True):
+        f = next(e for e in entries if e["name"] == name)
+        svg = open(os.path.join(ROOT, f["svg"]), encoding="utf-8").read().strip()
+        parts[i] = parts[i][:m.start()] + svg + parts[i][m.end():]
+    return "".join(parts)
+
+
 def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
     origin = p.get("origin", "rfwb")
     src_path = os.path.join(ROOT if origin == "qtaim" else rfwb, p["source"])
@@ -327,6 +361,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
         if src.count(old) != 1:
             problems.append(f"edit not found exactly once: {old[:50]!r}")
         src = src.replace(old, new)
+    src = replace_figures(p["slug"], src, problems)
 
     by_id = {q["artifact"]: q for q in site["pages"] if q.get("artifact")}
 
@@ -820,6 +855,12 @@ def main():
     for p in site["pages"]:
         p["artifact"] = ids.get(p["slug"])
 
+    manifest_path = os.path.join(ROOT, "site", "figures", "figures.json")
+    if os.path.exists(manifest_path):
+        unknown = {f["page"] for f in json.load(open(manifest_path, encoding="utf-8"))["figures"]} - {p["slug"] for p in site["pages"]}
+        if unknown:
+            sys.exit(f"site/figures/figures.json names pages that site.json lacks: {', '.join(sorted(unknown))}")
+
     passed = [p for p in site["pages"] if p["review"]["status"] == "passed"]
     for p in passed:
         if not os.path.exists(os.path.join(ROOT, p["review"]["record"])):
@@ -898,6 +939,19 @@ def main():
                 sys.exit(f"{slug}: no place for the audit notice")
             end += len("</header>")
             open(page, "w", encoding="utf-8").write(text[:end] + "\n" + box + text[end:])
+
+    invite = ('<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);'
+              'font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an '
+              '<a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a '
+              '<a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>')
+    for folder, _, names in os.walk(out_dir):
+        for name in names:
+            if name.endswith(".html"):
+                path = os.path.join(folder, name)
+                text = open(path, encoding="utf-8").read()
+                if "</main>" in text and 'class="contribute"' not in text:
+                    k = text.rfind("</main>") + len("</main>")
+                    open(path, "w", encoding="utf-8").write(text[:k] + "\n" + invite + text[k:])
 
     for folder, _, names in os.walk(out_dir):
         for name in names:
