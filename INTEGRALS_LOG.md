@@ -47,3 +47,29 @@ transformed to the contracted AO pair, own Boys function good to a few ulp, shel
 
 The AO map to libcint is analytic (identity for spherical; a per-component constant for Cartesians), not fitted.
 ERI data are samples (up to 120 elements per shell quartet, including the largest), not whole blocks.
+
+## Stage 2: shells, shared pair data, screening, deterministic threads — PASSED
+
+Primitive-pair Hermite data are built once per shell pair. `qtaim_ints_eri_dense(ctx, ints, tau, ...)`: shell quartets
+with Q_ab Q_cd < tau and primitive quartets (bounds summing to < tau per integral) are skipped; stated default
+`QTAIM_INTS_TAU_DEFAULT` = 1e-13. `qtaim_md_int2e_full` stays unscreened (tau = 0). The stage 1 gate still passes.
+
+Measured max |E(tau) - E(0)| (36 AOs, s..f, 5565 shell quartets):
+
+| tau | shell quartets skipped | primitive quartets skipped | max error |
+|---|---|---|---|
+| 1e-13 | 583 | 9514 | 6.3e-14 |
+| 1e-10 | 877 | 11618 | 6.8e-11 |
+| 1e-7 | 1476 | 13212 | 9.3e-8 |
+
+No integral exceeds its Cauchy-Schwarz bound beyond rounding (8.9e-16). Exact 8-fold symmetry; 6 OpenMP threads and
+6 OS threads are bitwise equal to serial (memcmp).
+
+Speed against the pre-change code (both -O3, wall seconds, loaded machine):
+
+| basis | old 1 / 6 threads | new tau = 0, 1 / 6 | new tau = 1e-13, 1 / 6 | max |new - old| |
+|---|---|---|---|---|
+| 28 AO spherical, s..f | 0.366 / 0.216 | 0.008 / 0.004 | 0.004 / 0.001 | 1.6e-15 |
+| 40 AO Cartesian, s..f | 0.442 / 0.246 | 0.043 / 0.016 | 0.026 / 0.008 | 1.1e-15 |
+
+(tau > 0 timings exclude handle creation; tau = 0 timings include it.)

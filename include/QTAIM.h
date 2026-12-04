@@ -364,6 +364,19 @@ QTAIM_API int32_t qtaim_md_int2e_full(
  * one handle may serve concurrent calls. Returns NULL for l > 8 or on allocation failure. */
 typedef struct qtaim_ints qtaim_ints;
 
+/* Screening threshold tau (hartree). A shell quartet is skipped when its Cauchy-Schwarz bound Q_ab Q_cd (J/K builds:
+ * times the largest density element it multiplies) is below tau, and primitive quartets are skipped whose bounds sum
+ * to less than tau per integral. For the dense integrals every element is therefore within about 2 tau of the
+ * unscreened one, up to rounding. tau = 0 skips nothing. */
+#define QTAIM_INTS_TAU_DEFAULT 1e-13
+
+typedef struct qtaim_ints_stats {
+    int64_t n_quartets;       /* unique shell quartets (J/K: summed over batches, same count) */
+    int64_t n_screened;       /* shell quartets skipped */
+    int64_t n_prim_screened;  /* primitive quartets skipped inside evaluated shell quartets */
+    double  screened_bound;   /* largest bound of any skipped shell quartet */
+} qtaim_ints_stats;
+
 QTAIM_API qtaim_ints *qtaim_ints_create(const qtaim_wfn *wfn);
 QTAIM_API void        qtaim_ints_destroy(qtaim_ints *ints);
 QTAIM_API int32_t     qtaim_ints_nao(const qtaim_ints *ints);
@@ -377,6 +390,17 @@ QTAIM_API int32_t qtaim_ints_shell(
     int32_t *nfunc_out,
     int32_t *nprim_out,
     int32_t *ao_out);
+
+/* Q_out[nshells * nshells]: |(ab|cd)| <= Q[a,b] Q[c,d] for all functions of the shells */
+QTAIM_API int32_t qtaim_ints_schwarz(const qtaim_ints *ints, double *Q_out);
+
+/* All integrals, eri_out[nao^4], threaded through ctx; results are bit-identical for any thread count */
+QTAIM_API int32_t qtaim_ints_eri_dense(
+    qtaim_ctx *ctx,
+    const qtaim_ints *ints,
+    double tau,
+    double *eri_out,
+    qtaim_ints_stats *stats_out /* nullable */);
 
 /* (ab|cd) of one shell quartet, row-major out[na * nb * nc * nd] in the AO order of qtaim_ints_shell */
 QTAIM_API int32_t qtaim_ints_eri_shells(
