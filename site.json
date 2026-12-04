@@ -452,6 +452,23 @@
       }
     },
     {
+      "slug": "qa-q021-boundary-laws",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "What Are All the Possible Boundary Laws Besides ∇ρ · n = 0, and Do Fuzzy Atoms Explain the Same Data More Simply?",
+      "source": "site/articles/qa-q021-boundary-laws.html",
+      "files": {},
+      "card": "Boundary rules for atoms arranged as selectors: what Schwinger's principle selects, a table of properties, computed regions for LiH, water and HeH⁺, exact Dirac states, and the strongest case for fuzzy weights.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-q021-boundary-laws.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,
