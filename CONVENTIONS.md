@@ -219,7 +219,7 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
   "schema": "qtaim.conventions.v1",
   "version": {
     "major": 1,
-    "minor": 5,
+    "minor": 6,
     "patch": 0
   },
   "wfx_standard_version": "QTAIM-WFX-3.0",
