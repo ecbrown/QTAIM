@@ -469,6 +469,23 @@
       }
     },
     {
+      "slug": "bg-completing-square",
+      "section": "background",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Completing the square: quadratic forms, Gaussian integrals, the product theorem, and the field-dressed oscillator",
+      "source": "site/articles/bg-completing-square.html",
+      "files": {},
+      "card": "From one variable to symmetric positive definite matrices, the Gaussian integral and product theorem, a harmonic oscillator and H₂ in a uniform field, and the elimination of the potential φ in ℒ_chem, step by step.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/bg-completing-square.md"
+      }
+    },
+    {
       "slug": "research-bader-keith",
       "section": "research",
       "group": "research_papers",
