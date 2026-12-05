@@ -19,4 +19,4 @@
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
 
-2026-12-05, text corrected after this verdict (draft): densities as non-negative, the multicomponent kinetic identity (a density fixed only up to the chosen weights, point and frame), and the atom as a choice with survival under the listed extensions not computed. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
+2026-12-05, text corrected after this verdict (draft): densities as non-negative, the multicomponent kinetic identity (derived species by species, with the common point and frame chosen), and the atom as a choice with survival under the listed extensions not computed. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
