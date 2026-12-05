@@ -18,3 +18,23 @@
    - `227/227` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, virial row corrected after the verdict above, on the independent check of its weight in `reviews/180-virial-weight-2026-12-05.md`: the row of the dilation is that of the norm-preserving weight w = 3/2 (−r·σ + ¼∇ρ for one non-relativistic particle in a real potential, without a vector potential, on a stationary state, with the displacement term, up to an identically divergence-free term); the former −¼ form is named as weight 1/2, which also rescales the amplitude; for Dirac matter no such gradient term arises from either. Nothing else on the page changed. The verdict above predates this change.
+
+The corrected virial row (commit 548888d) was re-derived independently and passed on 2026-12-05. That check covers the clause, the banner note and this entry, not the rest of the page.
+
+Banner item added 5 December 2026 at the maintainer's request: the amplitude row given as −¼∇Γchem does not follow for
+the Dirac densities (the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically: with δψ = εψ and
+δψ̄ = εψ̄ for real ε, (i/2)ψ̄γ^μ(εψ) − (i/2)(εψ̄)γ^μψ = 0).
+
+2026-12-05, text corrected after the verdict above (draft, apart from the published virial row): the wall speed (bond saddle and gradient-line formulas replace the level-set quotient), densities as non-negative, the momentum entry (translation row shown; chosen flux with the Maxwell stress sign set by momentum conservation), the amplitude row for Schrödinger and Dirac matter with a spin-corrected row beside the J⁰ default, basins of all the maxima, the atom as a choice with the page assumptions for the static wall, what the first-order Dirac action asks of a region, the moving-region balance written with the density of the phase current, and the figure. The virial row is the published one recorded above. The banner item on the amplitude row is removed in this draft, which corrects the row. The verdict above does not cover the corrected or new text, which awaits independent review; `review.status` was not changed.
+
+2026-12-05, independent review of the corrections of 5 December (`reviews/site-horizons-2026-12-05.md`), against
+`lean/JET_MAPPING.md` at 24cc8a7 and the reviewer's own derivations: amplitude, translation, phase and virial rows;
+momentum entry, Maxwell sign and the covariant-derivative condition; wall speeds and the translating counterexample;
+the basin statement; the Dirac amplitude and spin-corrected rows; the assumptions for the static wall; the two
+readings of the first-order Dirac action; the moving-region balance. Passed with the banner items of that review.
+Not covered: numbers against data, citations, and claims these corrections did not change. The verdict of
+2026-12-02 reviewed the page at 3c50e53; e42b91d changed it afterwards without a record, and the audit of 4 December
+does not bear out that all eleven scorecard values were verified. `review.status` `passed` keeps the page online
+under its audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.

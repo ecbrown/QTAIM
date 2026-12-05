@@ -16,3 +16,22 @@
    - `98/98` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+Banner item added 5 December 2026 at the maintainer's request: section 1's statement that amplitude rescaling enforces
+zero flux of Γchem (with K = G) does not hold. Zero flux is a choice that defines the atom; for the Dirac densities in
+Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically (with δψ = εψ and
+δψ̄ = εψ̄ for real ε, (i/2)ψ̄γ^μ(εψ) − (i/2)(εψ̄)γ^μψ = 0).
+
+Two banner items added 5 December 2026 at the maintainer's request, on section 2: the Belinfante total mass–energy
+density need not be strictly positive (midway between two clamped protons with no electron, E = B = 0 and there is no matter, so it vanishes);
+and zero pointwise flux of M·∇ρ is sufficient but not unique for GM(Ω) = KM(Ω), since GM(Ω) − KM(Ω) = ¼∮(M·∇ρ)·n dS.
+
+2026-12-05, text corrected after this verdict: the amplitude row and zero flux (Schrödinger, multicomponent and Dirac matter), the phase current and moving-region balance written with the density of the phase row (figure included), the atom as a choice, the metric flux (not the only wall with the equality), and the field energy as non-negative. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
+
+2026-12-05, independent review of the corrections of 5 December (`reviews/site-horizons-2026-12-05.md`): the
+amplitude row and zero flux, the phase current and moving-region balance with its figure, the contraction with the
+4-normal, the atom as a choice, the metric flux identity and the non-uniqueness of its wall, and the sign of the field
+energy. Passed. Not covered: numbers against data (the banner lists the planar transition numbers as wrong; 6.79e-11
+and 0.4134 were only matched to the moving-surface page) and citations. The verdict of 2026-12-02 reviewed the page
+at 3c50e53; e42b91d changed it afterwards without a record. `review.status` `passed` keeps the page online under its
+audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.

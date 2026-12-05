@@ -366,13 +366,13 @@
   {
    "name": "research-horizon-noether-spacetime-0",
    "page": "research-horizon-noether-spacetime",
-   "sha256": "709d930216eff10220b811895faab6ccfaa45a9b118d4bb360adc34bfb1a8ddd",
+   "sha256": "9739303c0d99c582581366f3e74be6c7fe4c8c065c0f687bc7b62ee3485d9e3d",
    "original_aria": null,
    "label": "Spacetime worldtube of an atomic basin on the left and the transition flux of a HeH plus excitation through its chromophore surface on the right",
    "style": "",
    "tex": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.tex",
    "svg": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.svg",
-   "tex_sha256": "d267642e2e0a102cab8b70c1d48dbb2e37377271b1461690c6d1f31b37e00c99"
+   "tex_sha256": "ba5c3b5709d8da31105839bfac0a7a4587c24d945bb8620e383725b3e58a98db"
   },
   {
    "name": "research-jensen-gto-vs-eto-0",
@@ -421,13 +421,13 @@
   {
    "name": "research-lchem-subsystem-horizons-0",
    "page": "research-lchem-subsystem-horizons",
-   "sha256": "297923f04b7738e4630b51a8bf6401bd80c628a4f192bf2b7b2166226fd08352",
+   "sha256": "5ee66fc1d46f49934533d53afc751fecd19ba0efafa206e02d4d0331c83a75d4",
    "original_aria": null,
-   "label": "Three-tier verdict on candidate zero-flux horizons: one universal Dirac-Maxwell chemical atom, five valid auxiliary special-purpose horizons, and five disqualified universal atom proposals",
+   "label": "Three tiers of candidate zero-flux horizons: the Dirac-Maxwell atom adopted here by choice, five auxiliary special-purpose horizons, and five candidates not adopted as the atom",
    "style": "",
    "tex": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.tex",
    "svg": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.svg",
-   "tex_sha256": "e176fb4ccde7eddb3cce263148f7988e4cfcc3ee650678c9faad090fbbfbe392"
+   "tex_sha256": "2c73ae8e1b78c55128b6d9759ee201cf9a1946443a20f6a9b3f751d9719056ea"
   },
   {
    "name": "research-neumann-poisson-0",

@@ -17,3 +17,7 @@
 
 - **Citations Checked Against `rfwb/spec/`:** Bader (1990) chs. 5 & 8 `[read]`; Bader, *Phys. Rev. B* **49**, 13348 (1994) `[abstract]`; Shahbazian, *Chem. Eur. J.* **24**, 5401 (2018) `[read]`.
 - **Findings & Resolution:** Placed explicit $N$ prefactor on Step 1 & Step 2 regional integrals (`-N/2` on surface) to match $\int\rho\,dV = N$; distinguished net vs. local zero-flux in the lede and closing paragraph; updated `Phys. Rev. B 49, 13348 (1994)` tag to `[abstract]`; upgraded MathML bold vectors to Unicode Mathematical Bold (`101` `<math>` blocks strict XML valid).
+
+Banner item added 5 December 2026 at the maintainer's request: section 4's statement that translations, dilations and
+other Noether generators explain patchwise ∇ρ·n = 0 (citing the subsystem page) has not been shown; zero flux on every
+patch is a condition that defines the atom.
