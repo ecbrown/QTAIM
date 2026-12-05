@@ -18,3 +18,5 @@
    - `106/106` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, text corrected after this verdict (draft): densities as non-negative, the multicomponent kinetic identity (a density fixed only up to the chosen weights, point and frame), and the atom as a choice with survival under the listed extensions not computed. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.

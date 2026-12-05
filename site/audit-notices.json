@@ -55,7 +55,8 @@
   "research-horizon-dirac-compton-surface": [
    "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
    "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "Densities described as strictly positive are only non-negative, and survival of the construction under all listed extensions has not been computed."
+   "Survival of the construction under all the listed extensions has not been computed.",
+   "The corrections of 5 December 2026 (non-negative densities, the multicomponent kinetic identity, and the atom as a choice) have not yet been independently reviewed."
   ],
   "research-horizon-elf-orbital-fock": [
    "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",
