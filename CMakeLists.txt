@@ -359,6 +359,12 @@ add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amal
 # both write the same scratch file in the build directory
 set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PROPERTIES RESOURCE_LOCK angular_bounds_wfx)
 
+# 13. No symmetry shortcut in 1.7.1: cases that the two-point symmetry test of 1.6.0 and 1.7.0 got wrong
+add_executable(test_symmetry_c tests/test_symmetry.c)
+target_link_libraries(test_symmetry_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_symmetry_c FALSE)
+add_test(NAME stack1_symmetry_off COMMAND test_symmetry_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

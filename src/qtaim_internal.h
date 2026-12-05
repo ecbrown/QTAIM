@@ -128,7 +128,7 @@ struct qtaim_wfn {
     qtaim_hermite_ctr *hcenters;
     double  *herm_coeffs;
 
-    /* Cached interatomic mirror zero-flux planes (CONVENTIONS.md Section 5.2): (r - mirror_cbar) . n_m = 0 */
+    /* Interatomic mirror planes (r - mirror_cbar) . n_m = 0; none are recorded in 1.7.1 (n_mirror_planes = 0) */
     int32_t  n_mirror_planes;
     double   mirror_cbar[3];
     double   mirror_normals[16][3];
@@ -279,7 +279,8 @@ QTAIM_INTERNAL void    qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
 QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out);
 
-/* Mirror-symmetrized (3,-3) attractors and their capture radii: att_xyz[3 nat], att_cap[nat] */
+/* (3,-3) attractors near the nuclei and their capture radii: att_xyz[3 nat], att_cap[nat]; symmetrised only over the
+ * mirror planes of the wavefunction, of which 1.7.1 records none */
 QTAIM_INTERNAL void    qtaim_find_basin_attractors(const qtaim_wfn *wfn, double *att_xyz, double *att_cap);
 /* ---- integration over one atomic basin (src/qtaim_basin.c) ----
  * The density enters only through the callbacks, so any real density with a gradient can use it. The callbacks run
@@ -364,7 +365,6 @@ QTAIM_INTERNAL int     qtaim_newton_step3(const double H[9], const double g[3], 
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);
 QTAIM_INTERNAL void    qtaim_hermite_coulomb_R0(int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out);
 QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn);
-QTAIM_INTERNAL int     qtaim_check_mol_op(const qtaim_wfn *wfn, const double cbar[3], const double R[9], int32_t *atom_perm_out);
 QTAIM_INTERNAL void    qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
     const qtaim_wfn *wfn,

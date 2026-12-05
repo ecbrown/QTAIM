@@ -3,9 +3,10 @@
  *
  * Implements CONVENTIONS.md Principle 1 ("Do not compute what you can project;
  * always support explicit C1 mode and full-orbit unfolding") and Section 5:
- *   1) qtaim_integrate_basins_sym: detects molecular mirror/inversion symmetry,
- *      integrates only symmetry-inequivalent atomic basins in QTAIM_SYM_MAXIMAL,
- *      and projects dipoles/properties onto partner atoms (verified vs QTAIM_SYM_C1).
+ *   1) qtaim_integrate_basins_sym. In 1.7.1 no molecular symmetry is used: every atom is integrated in both
+ *      modes and no mirror plane is recorded on a wavefunction. Up to 1.7.0 a symmetry was accepted after the
+ *      density agreed at two points near the centre of the nuclei, which could copy one atom onto an
+ *      inequivalent one; symmetry returns once it can be proven for the whole wavefunction.
  *   2) Periodic Monkhorst-Pack Bloch crystal solvers:
  *      - BCC Li (Im-3m, space group 229, 14-face Wigner-Seitz cell + <EDF> 1s^2 core):
  *        proves nabla(rho) . n == 0 identically across all 8 {111} hexagonal and
@@ -23,64 +24,13 @@
 #include "qtaim_internal.h"
 
 /* -------------------------------------------------------------------------
- * 1. Molecular Symmetry Detection & Orbit Projection (Principle 1)
+ * 1. Molecular symmetry: off in 1.7.1
  * ------------------------------------------------------------------------- */
 
-/* Test whether orthogonal reflection/inversion matrix R[9] about centroid cbar[3]
- * maps the nuclear framework and electron density onto itself within 1e-10. */
-QTAIM_INTERNAL int qtaim_check_mol_op(
-    const qtaim_wfn *wfn,
-    const double cbar[3],
-    const double R[9],
-    int32_t *atom_perm_out)
-{
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        double dx = wfn->atom_xyz[3 * a + 0] - cbar[0];
-        double dy = wfn->atom_xyz[3 * a + 1] - cbar[1];
-        double dz = wfn->atom_xyz[3 * a + 2] - cbar[2];
-        double tx = cbar[0] + R[0] * dx + R[1] * dy + R[2] * dz;
-        double ty = cbar[1] + R[3] * dx + R[4] * dy + R[5] * dz;
-        double tz = cbar[2] + R[6] * dx + R[7] * dy + R[8] * dz;
-
-        int32_t match = -1;
-        for (int32_t b = 0; b < wfn->n_atoms; ++b) {
-            if (fabs(wfn->atomic_Z[a] - wfn->atomic_Z[b]) > 1e-8) continue;
-            double ex = tx - wfn->atom_xyz[3 * b + 0];
-            double ey = ty - wfn->atom_xyz[3 * b + 1];
-            double ez = tz - wfn->atom_xyz[3 * b + 2];
-            if (ex * ex + ey * ey + ez * ez < 1e-14) {
-                match = b;
-                break;
-            }
-        }
-        if (match < 0) return 0;
-        atom_perm_out[a] = match;
-    }
-
-    /* Probe electron density invariance at two asymmetric off-axis points */
-    double *scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
-    if (!scratch) return 0;
-    static const double probes[2][3] = {{0.31, -0.47, 0.63}, {-0.59, 0.23, -0.41}};
-    int ok = 1;
-    for (int p = 0; p < 2; ++p) {
-        double x1[3] = {cbar[0] + probes[p][0], cbar[1] + probes[p][1], cbar[2] + probes[p][2]};
-        double x2[3] = {
-            cbar[0] + R[0] * probes[p][0] + R[1] * probes[p][1] + R[2] * probes[p][2],
-            cbar[1] + R[3] * probes[p][0] + R[4] * probes[p][1] + R[5] * probes[p][2],
-            cbar[2] + R[6] * probes[p][0] + R[7] * probes[p][1] + R[8] * probes[p][2]
-        };
-        double r1 = 0.0, r2 = 0.0;
-        qtaim_eval_density_point_buf(wfn, x1, 0, scratch, &r1, NULL, NULL, NULL, NULL, NULL);
-        qtaim_eval_density_point_buf(wfn, x2, 0, scratch, &r2, NULL, NULL, NULL, NULL, NULL);
-        if (fabs(r1 - r2) > 1e-10 * (1.0 + fabs(r1))) {
-            ok = 0;
-            break;
-        }
-    }
-    free(scratch);
-    return ok;
-}
-
+/* No mirror plane is recorded on a wavefunction, so the attractor symmetrisation, the ascent guard of the basin
+ * integration and the mirror seeds of the critical-point search do nothing. Up to 1.7.0 a plane was accepted when
+ * the density agreed at two points near the centre of the nuclei, which does not show that the wavefunction is
+ * symmetric. */
 QTAIM_INTERNAL void qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn)
 {
     if (!wfn) return;
@@ -88,69 +38,6 @@ QTAIM_INTERNAL void qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn)
     wfn->mirror_cbar[0] = 0.0;
     wfn->mirror_cbar[1] = 0.0;
     wfn->mirror_cbar[2] = 0.0;
-    if (wfn->n_atoms <= 1) return;
-
-    int32_t nat = wfn->n_atoms;
-    for (int32_t a = 0; a < nat; ++a) {
-        wfn->mirror_cbar[0] += wfn->atom_xyz[3 * a + 0] / (double)nat;
-        wfn->mirror_cbar[1] += wfn->atom_xyz[3 * a + 1] / (double)nat;
-        wfn->mirror_cbar[2] += wfn->atom_xyz[3 * a + 2] / (double)nat;
-    }
-
-    int32_t *perm = (int32_t *)malloc((size_t)nat * sizeof(int32_t));
-    if (!perm) return;
-
-    double cand_n[64][3];
-    int n_cand = 3;
-    cand_n[0][0] = 1.0; cand_n[0][1] = 0.0; cand_n[0][2] = 0.0;
-    cand_n[1][0] = 0.0; cand_n[1][1] = 1.0; cand_n[1][2] = 0.0;
-    cand_n[2][0] = 0.0; cand_n[2][1] = 0.0; cand_n[2][2] = 1.0;
-
-    for (int32_t a = 0; a < nat && n_cand < 64; ++a) {
-        for (int32_t b = a + 1; b < nat && n_cand < 64; ++b) {
-            if (fabs(wfn->atomic_Z[a] - wfn->atomic_Z[b]) > 1e-8) continue;
-            double dx = wfn->atom_xyz[3 * b + 0] - wfn->atom_xyz[3 * a + 0];
-            double dy = wfn->atom_xyz[3 * b + 1] - wfn->atom_xyz[3 * a + 1];
-            double dz = wfn->atom_xyz[3 * b + 2] - wfn->atom_xyz[3 * a + 2];
-            double dn = sqrt(dx * dx + dy * dy + dz * dz);
-            if (dn <= 1e-6) continue;
-            dx /= dn; dy /= dn; dz /= dn;
-            int dup = 0;
-            for (int k = 0; k < n_cand; ++k) {
-                double dot = fabs(dx * cand_n[k][0] + dy * cand_n[k][1] + dz * cand_n[k][2]);
-                if (dot > 1.0 - 1e-8) { dup = 1; break; }
-            }
-            if (!dup) {
-                cand_n[n_cand][0] = dx;
-                cand_n[n_cand][1] = dy;
-                cand_n[n_cand][2] = dz;
-                ++n_cand;
-            }
-        }
-    }
-
-    for (int k = 0; k < n_cand && wfn->n_mirror_planes < 16; ++k) {
-        double nx = cand_n[k][0], ny = cand_n[k][1], nz = cand_n[k][2];
-        double R[9] = {
-            1.0 - 2.0 * nx * nx,      -2.0 * nx * ny,      -2.0 * nx * nz,
-                 -2.0 * ny * nx, 1.0 - 2.0 * ny * ny,      -2.0 * ny * nz,
-                 -2.0 * nz * nx,      -2.0 * nz * ny, 1.0 - 2.0 * nz * nz
-        };
-        if (qtaim_check_mol_op(wfn, wfn->mirror_cbar, R, perm)) {
-            int swaps_atoms = 0;
-            for (int32_t a = 0; a < nat; ++a) {
-                if (perm[a] != a) { swaps_atoms = 1; break; }
-            }
-            if (swaps_atoms) {
-                int32_t id = wfn->n_mirror_planes++;
-                wfn->mirror_normals[id][0] = nx;
-                wfn->mirror_normals[id][1] = ny;
-                wfn->mirror_normals[id][2] = nz;
-            }
-        }
-    }
-
-    free(perm);
 }
 
 /* Internal single-atom ray integration helper exposed from QTAIM.c */
@@ -181,96 +68,29 @@ int32_t qtaim_integrate_basins_sym(
     if (!wfn || !atoms_out || n_theta < 2 || n_phi < 4 || n_rad < 4) {
         return QTAIM_ERR_ARG;
     }
+    /* 1.7.1: QTAIM_SYM_MAXIMAL is accepted and integrates every atom, as QTAIM_SYM_C1 does; no result is copied
+     * from one atom to another, so the full orbit is always present */
+    (void)sym_mode;
+    (void)unfold_full_orbit;
     int32_t nat = wfn->n_atoms;
-    int32_t *rep_of = (int32_t *)malloc((size_t)nat * sizeof(int32_t));
-    double  *op_R   = (double *)calloc((size_t)(nat * 9), sizeof(double));
-    int32_t *perm   = (int32_t *)malloc((size_t)nat * sizeof(int32_t));
-    if (!rep_of || !op_R || !perm) {
-        free(rep_of); free(op_R); free(perm);
-        return QTAIM_ERR_NOMEM;
-    }
-
-    for (int32_t a = 0; a < nat; ++a) {
-        rep_of[a] = a;
-        op_R[9 * a + 0] = 1.0;
-        op_R[9 * a + 4] = 1.0;
-        op_R[9 * a + 8] = 1.0;
-    }
-
-    if (sym_mode == QTAIM_SYM_MAXIMAL && nat > 1) {
-        double cbar[3] = {0.0, 0.0, 0.0};
-        for (int32_t a = 0; a < nat; ++a) {
-            cbar[0] += wfn->atom_xyz[3 * a + 0] / (double)nat;
-            cbar[1] += wfn->atom_xyz[3 * a + 1] / (double)nat;
-            cbar[2] += wfn->atom_xyz[3 * a + 2] / (double)nat;
-        }
-        /* Candidate orthogonal symmetry operations of D_{2h} + C_3 cyclic axis permutation */
-        static const double cand_ops[9][9] = {
-            {-1,0,0,  0,-1,0,  0,0,-1}, /* inversion i */
-            {-1,0,0,  0, 1,0,  0,0, 1}, /* sigma_yz */
-            { 1,0,0,  0,-1,0,  0,0, 1}, /* sigma_xz */
-            { 1,0,0,  0, 1,0,  0,0,-1}, /* sigma_xy */
-            {-1,0,0,  0,-1,0,  0,0, 1}, /* C_2z */
-            {-1,0,0,  0, 1,0,  0,0,-1}, /* C_2y */
-            { 1,0,0,  0,-1,0,  0,0,-1}, /* C_2x */
-            { 0,1,0,  0, 0,1,  1,0, 0}, /* C_3 (111) */
-            { 0,0,1,  1, 0,0,  0,1, 0}  /* C_3^2 (111) */
-        };
-        for (int ic = 0; ic < 9; ++ic) {
-            if (qtaim_check_mol_op(wfn, cbar, cand_ops[ic], perm)) {
-                for (int32_t src = 0; src < nat; ++src) {
-                    int32_t dst = perm[src];
-                    if (rep_of[src] == src && dst > src && rep_of[dst] == dst) {
-                        rep_of[dst] = src;
-                        memcpy(&op_R[9 * dst], cand_ops[ic], 9 * sizeof(double));
-                    }
-                }
-            }
-        }
-    }
-
     int32_t n_computed = 0, status = QTAIM_OK;
     memset(atoms_out, 0, (size_t)nat * sizeof(qtaim_atom_result));
     for (int32_t a = 0; a < nat; ++a) {
-        if (rep_of[a] == a) {
-            int32_t rc = qtaim_integrate_single_atom(
-                ctx, wfn, a, n_theta, n_phi, n_rad, compute_iqa, &atoms_out[a]);
-            if (rc == QTAIM_ERR_CONVERGE) {
-                status = rc; /* the result is written; the other atoms are still integrated */
-            } else if (rc != QTAIM_OK) {
-                free(rep_of); free(op_R); free(perm);
-                return rc;
-            }
-            ++n_computed;
+        int32_t rc = qtaim_integrate_single_atom(ctx, wfn, a, n_theta, n_phi, n_rad, compute_iqa, &atoms_out[a]);
+        if (rc == QTAIM_ERR_CONVERGE) {
+            status = rc; /* the result is written; the other atoms are still integrated */
+        } else if (rc != QTAIM_OK) {
+            return rc;
         }
-    }
-
-    if (unfold_full_orbit) {
-        for (int32_t a = 0; a < nat; ++a) {
-            int32_t r = rep_of[a];
-            if (r != a) {
-                const qtaim_atom_result *src = &atoms_out[r];
-                qtaim_atom_result *dst = &atoms_out[a];
-                *dst = *src;
-                dst->atom_index = a;
-                dst->center[0] = wfn->atom_xyz[3 * a + 0];
-                dst->center[1] = wfn->atom_xyz[3 * a + 1];
-                dst->center[2] = wfn->atom_xyz[3 * a + 2];
-                const double *R = &op_R[9 * a];
-                dst->dipole[0] = R[0] * src->dipole[0] + R[1] * src->dipole[1] + R[2] * src->dipole[2];
-                dst->dipole[1] = R[3] * src->dipole[0] + R[4] * src->dipole[1] + R[5] * src->dipole[2];
-                dst->dipole[2] = R[6] * src->dipole[0] + R[7] * src->dipole[1] + R[8] * src->dipole[2];
-            }
-        }
+        ++n_computed;
     }
 
     double sum_N = 0.0, sum_L = 0.0, sum_EIQA = 0.0, max_abs_L = 0.0;
     for (int32_t a = 0; a < nat; ++a) {
-        int32_t idx = unfold_full_orbit ? a : rep_of[a];
-        sum_N += atoms_out[idx].N;
-        sum_L += atoms_out[idx].L;
-        sum_EIQA += atoms_out[idx].E_IQA;
-        if (fabs(atoms_out[idx].L) > max_abs_L) max_abs_L = fabs(atoms_out[idx].L);
+        sum_N += atoms_out[a].N;
+        sum_L += atoms_out[a].L;
+        sum_EIQA += atoms_out[a].E_IQA;
+        if (fabs(atoms_out[a].L) > max_abs_L) max_abs_L = fabs(atoms_out[a].L);
     }
 
     if (n_unique_computed_out) *n_unique_computed_out = n_computed;
@@ -281,10 +101,6 @@ int32_t qtaim_integrate_basins_sym(
         summary_out[2] = sum_EIQA;
         summary_out[3] = max_abs_L;
     }
-
-    free(rep_of);
-    free(op_R);
-    free(perm);
     return status;
 }
 
@@ -1369,6 +1185,76 @@ static void qtaim_classify_cryst_wyckoff(
     else if (sig == 3)  nbrc[3] += mult;
 }
 
+/* Integer coordinates of v in the basis (rows) basis9 with the dual basis dual9 (basis_i . dual_j = 2 pi delta_ij) */
+static int qtaim_crystal_integral_coords(const double v[3], const double dual9[9])
+{
+    for (int j = 0; j < 3; ++j) {
+        double c = (v[0] * dual9[3 * j] + v[1] * dual9[3 * j + 1] + v[2] * dual9[3 * j + 2]) / QTAIM_TWO_PI;
+        if (!(fabs(c - round(c)) <= 1e-9)) return 0;
+    }
+    return 1;
+}
+
+/* 1 when the symmetry of the crystal density under the cubic point group O_h about each atom is guaranteed by
+ * construction: the two built-in models use a cubic lattice, a sphere of lattice vectors and s and p functions of one
+ * exponent per atom, so their Bloch states at the image of k are the images of those at k. That makes the density
+ * cubic when the lattice and every atom are mapped onto themselves (modulo the lattice) and the set of k points is
+ * mapped onto itself with equal weights and equal band occupations, which is checked here for the generators of O_h.
+ * A Monkhorst-Pack set of the rock-salt cell with an even number of points per axis is not mapped onto itself. */
+static int qtaim_crystal_keeps_cubic_group(const qtaim_crystal *cr)
+{
+    static const double gen[3][9] = {
+        {-1.0, 0.0, 0.0,  0.0, 1.0, 0.0,  0.0, 0.0, 1.0}, /* x -> -x */
+        { 0.0, 1.0, 0.0,  0.0, 0.0, 1.0,  1.0, 0.0, 0.0}, /* (x, y, z) -> (y, z, x) */
+        { 0.0, 1.0, 0.0,  1.0, 0.0, 0.0,  0.0, 0.0, 1.0}  /* x <-> y */
+    };
+    int32_t nk = cr->nk_mp, nb = cr->n_bands;
+    if (nk < 1 || (int64_t)nk * nk * nk != (int64_t)cr->n_kpts) return 0;
+    for (int i = 0; i < 3; ++i) { /* the reciprocal vectors are those of the lattice */
+        for (int j = 0; j < 3; ++j) {
+            double d = cr->lat_vec[3 * i] * cr->rec_vec[3 * j] + cr->lat_vec[3 * i + 1] * cr->rec_vec[3 * j + 1] +
+                       cr->lat_vec[3 * i + 2] * cr->rec_vec[3 * j + 2];
+            if (!(fabs(d - (i == j ? QTAIM_TWO_PI : 0.0)) <= 1e-9)) return 0;
+        }
+    }
+    for (int s = 0; s < 3; ++s) {
+        const double *R = gen[s];
+        for (int i = 0; i < 3; ++i) { /* the lattice onto itself */
+            const double *a = &cr->lat_vec[3 * i];
+            double v[3] = {R[0] * a[0] + R[1] * a[1] + R[2] * a[2], R[3] * a[0] + R[4] * a[1] + R[5] * a[2],
+                           R[6] * a[0] + R[7] * a[1] + R[8] * a[2]};
+            if (!qtaim_crystal_integral_coords(v, cr->rec_vec)) return 0;
+        }
+        for (int32_t ia = 0; ia < cr->n_basis_atoms; ++ia) { /* each atom onto itself, modulo the lattice */
+            const double *t = &cr->atom_pos[3 * ia];
+            double v[3] = {R[0] * t[0] + R[1] * t[1] + R[2] * t[2] - t[0], R[3] * t[0] + R[4] * t[1] + R[5] * t[2] - t[1],
+                           R[6] * t[0] + R[7] * t[1] + R[8] * t[2] - t[2]};
+            if (!qtaim_crystal_integral_coords(v, cr->rec_vec)) return 0;
+        }
+        for (int32_t ik = 0; ik < cr->n_kpts; ++ik) { /* the k set onto itself */
+            const double *k = &cr->kpts_xyz[3 * ik];
+            double kp[3] = {R[0] * k[0] + R[1] * k[1] + R[2] * k[2], R[3] * k[0] + R[4] * k[1] + R[5] * k[2],
+                            R[6] * k[0] + R[7] * k[1] + R[8] * k[2]};
+            int64_t idx = 0;
+            for (int i = 0; i < 3; ++i) {
+                /* the points have fractional coordinates (2 j + 1 - nk) / (2 nk), j = 0 .. nk - 1 */
+                const double *a = &cr->lat_vec[3 * i];
+                double m = (kp[0] * a[0] + kp[1] * a[1] + kp[2] * a[2]) / QTAIM_TWO_PI * 2.0 * nk + (nk - 1);
+                if (!(fabs(m - round(m)) <= 1e-6)) return 0;
+                int64_t t = (int64_t)llround(m) % (2 * (int64_t)nk);
+                if (t < 0) t += 2 * (int64_t)nk;
+                if (t % 2 != 0) return 0;
+                idx = idx * nk + t / 2;
+            }
+            if (!(fabs(cr->k_weights[ik] - cr->k_weights[idx]) <= 1e-12)) return 0;
+            for (int32_t b = 0; b < nb; ++b) {
+                if (!(fabs(cr->band_occ[(int64_t)ik * nb + b] - cr->band_occ[idx * nb + b]) <= 1e-9)) return 0;
+            }
+        }
+    }
+    return 1;
+}
+
 int32_t qtaim_crystal_torus_topology(
     const qtaim_crystal *cr,
     int32_t *counts_nbrc_out4,
@@ -1377,6 +1263,8 @@ int32_t qtaim_crystal_torus_topology(
     if (!cr || !counts_nbrc_out4 || !euler_torus_out) {
         return QTAIM_ERR_ARG;
     }
+    /* the Wyckoff sites and multiplicities below are those of a cubic density */
+    if (!qtaim_crystal_keeps_cubic_group(cr)) return QTAIM_ERR_UNSUPPORTED;
     int32_t nbrc[4] = {0, 0, 0, 0};
     double a = cr->a_bohr;
 
@@ -1593,13 +1481,17 @@ int32_t qtaim_crystal_integrate_cell_flat(
         }
         r_bcp = 0.5 * (lo + hi);
     }
+    /* the octants and the bond point on the axis rest on the cubic group; without it the cell is integrated over
+     * the full sphere (as QTAIM_SYM_C1) and no bond point is reported */
+    int cubic = qtaim_crystal_keeps_cubic_group(cr);
+    if (!cubic) r_bcp = NAN;
 
     double sum_N = 0.0, sum_L = 0.0, max_abs_L = 0.0;
     for (int32_t ia = 0; ia < cr->n_basis_atoms; ++ia) {
         const double *ctr = &cr->atom_pos[3 * ia];
         double acc_N = 0.0, acc_vol = 0.0, acc_G = 0.0, acc_K = 0.0;
 
-        if (sym_mode == QTAIM_SYM_MAXIMAL) {
+        if (sym_mode == QTAIM_SYM_MAXIMAL && cubic) {
             /* 8-octant O_h reflection symmetry (x >= 0, y >= 0, z >= 0 -> factor 8):
              * maps cos_th in [0, 1] and phi in [0, pi/2] with exact octant factor 8.0! */
             int32_t nt_oct = (n_theta + 1) / 2;

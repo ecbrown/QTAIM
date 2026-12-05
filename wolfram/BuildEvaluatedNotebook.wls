@@ -137,7 +137,7 @@ cell8 = evalPairCell[
   "iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnNative, 0, 1, 4.8, 8, 2];\n" <>
   "iasH2pC  = qtaimCIASGaussMaxwellZeroODE[h2pSpec, 0, 1, 4.8, 8, 2, 2, 4];\n" <>
   "dagH2pC  = qtaimCIntegrateBasinsZeroODE[h2pSpec, 10, 16, 20, 1, 2, 4];\n" <>
-  "<|\"MirrorExact_ZeroIters\" -> {iasH2pC[\"mirrorExact\"], iasH2pC[\"nIters\"]},\n" <>
+  "<|\"MirrorExact_Iters\" -> {iasH2pC[\"mirrorExact\"], iasH2pC[\"nIters\"]},\n" <>
   "  \"IAS_GaussMaxwell_QNet_CrossStackDiff\" -> Abs[iasH2pWL[\"QNet\"] - iasH2pC[\"QNet\"]],\n" <>
   "  \"CompatibilityEntry_TotalEIQA\" -> dagH2pC[\"totalEIQA\"],\n" <>
   "  \"DAG_ZeroODE_PopClosureResidual\" -> dagH2pC[\"populationClosureResidual\"]|>",

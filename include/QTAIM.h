@@ -63,10 +63,13 @@ enum qtaim_exec_backend {
     QTAIM_EXEC_CUSTOM   = 3
 };
 
-/* Symmetry modes (CONVENTIONS.md Principle 1: Do not compute what you can project) */
+/* Symmetry modes (CONVENTIONS.md Principle 1: Do not compute what you can project). Symmetry shortcuts are off in
+ * 1.7.1 until they can be proven: QTAIM_SYM_MAXIMAL is accepted and integrates every atom of a molecule, as
+ * QTAIM_SYM_C1 does, and no mirror plane is taken from a wavefunction (see qtaim_integrate_basins_sym). Crystals keep
+ * the octant rule only where the cubic group is guaranteed by construction (qtaim_crystal_integrate_cell_flat). */
 enum qtaim_sym_mode {
     QTAIM_SYM_C1      = 0, /* Explicit "dumb way" C1 reference evaluation */
-    QTAIM_SYM_MAXIMAL = 1  /* Maximal point/space-group projection */
+    QTAIM_SYM_MAXIMAL = 1  /* Maximal point/space-group projection; for molecules the same as QTAIM_SYM_C1 in 1.7.1 */
 };
 
 /* Three-tier linear algebra active backend (CONVENTIONS.md Section 1.5) */
@@ -690,7 +693,8 @@ typedef struct qtaim_density_source {
     qtaim_int       n_scratch;
     int32_t         n_centers;
     int32_t         n_extra_seeds;   /* optional further seeds */
-    int32_t         n_mirror_planes; /* optional symmetry planes (r - mirror_point) . n = 0, used only for seeding */
+    int32_t         n_mirror_planes; /* optional symmetry planes (r - mirror_point) . n = 0 of the caller, used only for
+                                      * seeding; qtaim_search_critical_points takes none from a wavefunction in 1.7.1 */
     int32_t         reserved;        /* set to 0 */
     const double   *center_xyz;      /* [3 * n_centers] */
     const double   *extra_seed_xyz;  /* [3 * n_extra_seeds] */
@@ -803,7 +807,14 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
  * on no topological ground), or the capture ball of some nucleus or ghost centre cannot be verified (as at a
  * counterpoise ghost atom without a density maximum; qtaim_integrate_atom_adaptive then reports converged = 0 on every
  * atom, also where its population is not affected). qtaim_integrate_density_basins gives each such non-nuclear maximum that the critical-point search lists
- * its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases. */
+ * its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases.
+ *
+ * Symmetry shortcuts are off in 1.7.1 until they can be proven. QTAIM_SYM_MAXIMAL integrates every atom, as
+ * QTAIM_SYM_C1 does, with the same numbers; n_unique_computed_out is the number of atoms, and unfold_full_orbit has
+ * no effect because nothing is copied. No basin call of any kind confines its ascents to mirror planes, and no
+ * attractor is symmetrised. In 1.6.0 and 1.7.0 a mirror plane, inversion or twofold or threefold axis of the nuclei
+ * was accepted once the density agreed at two points near their centre; the basins of one atom could then be copied
+ * onto an inequivalent one, and false mirror planes changed the basins in every mode, with QTAIM_OK. */
 QTAIM_API int32_t qtaim_integrate_basins_sym(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -811,8 +822,8 @@ QTAIM_API int32_t qtaim_integrate_basins_sym(
     int32_t n_phi,
     int32_t n_rad,
     int32_t compute_iqa,
-    int32_t sym_mode,          /* QTAIM_SYM_MAXIMAL or QTAIM_SYM_C1 */
-    int32_t unfold_full_orbit, /* 1 = populate all atoms by projection, 0 = unique reps only */
+    int32_t sym_mode,          /* QTAIM_SYM_MAXIMAL or QTAIM_SYM_C1; the same in 1.7.1 */
+    int32_t unfold_full_orbit, /* no effect in 1.7.1: every atom is integrated and written */
     qtaim_atom_result *atoms_out,
     int32_t *n_unique_computed_out,
     double *delta_pair_out,
@@ -1100,14 +1111,15 @@ typedef struct qtaim_zero_ode_ias_result {
     double  L_defect_2d;       /* -(1/4) oint_{partial(Omega_cup cap B_R)} grad(rho) . n_out dS */
     double  ias_area;          /* 2D area of IAS patch inside B_R (bohr^2) */
     int32_t n_iters;           /* Gauss-Newton / LM collocation iterations (0 if mirror_exact) */
-    int32_t mirror_exact;      /* 1 if closed-form mirror disk used, 0 otherwise */
+    int32_t mirror_exact;      /* 1 if closed-form mirror disk used, 0 otherwise; always 0 in 1.7.1 */
 } qtaim_zero_ode_ias_result;
 
 /* Zero-ODE 2D Chebyshev-Fourier IAS Collocation + Bounded-Ball Gauss-Maxwell Surface Flux:
  * Solves nabla(rho) . n_out == 0 algebraically on S_{cup|other} cap B_{R_ball}(R_cup) via
- * analytical-Hessian Gauss-Newton collocation (or 0-iteration exact mirror disk on symmetric
- * bonds), closes partial(Omega_cup cap B_{R_ball}) with the analytical spherical cap on S_{R_ball},
- * and computes Q(Omega_cup) & N(Omega_cup) from 2D Boys-Hermite electric flux (0 ODEs, 0 3D pts). */
+ * analytical-Hessian Gauss-Newton collocation, closes partial(Omega_cup cap B_{R_ball}) with the analytical
+ * spherical cap on S_{R_ball}, and computes Q(Omega_cup) & N(Omega_cup) from 2D Boys-Hermite electric flux
+ * (0 ODEs, 0 3D pts). Up to 1.7.0 a symmetric diatomic took the exact mirror disk in 0 iterations once the density
+ * agreed at two points; in 1.7.1 the disk is never taken, because that symmetry is not proven. */
 QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1212,16 +1224,21 @@ QTAIM_API int32_t qtaim_crystal_verify_ws_zero_flux(
     double *face_flux_out2);
 
 /* Classify torus critical points per primitive cell and verify chi(T^3) = n - b + r - c == 0:
- * writes counts_nbrc_out[4] = {n, b, r, c} and *euler_torus_out = n - b + r - c. */
+ * writes counts_nbrc_out[4] = {n, b, r, c} and *euler_torus_out = n - b + r - c. The sites and multiplicities are
+ * those of a cubic density: QTAIM_ERR_UNSUPPORTED, with nothing written, where the cubic group is not guaranteed by
+ * construction (its set of k points is not mapped onto itself, as for a rock-salt cell with an even number of grid
+ * points per axis). */
 QTAIM_API int32_t qtaim_crystal_torus_topology(
     const qtaim_crystal *cr,
     int32_t *counts_nbrc_out4,
     int32_t *euler_torus_out);
 
-/* Integrate primitive-cell atomic basins in either QTAIM_SYM_MAXIMAL (48-fold octahedral wedge)
+/* Integrate primitive-cell atomic basins in either QTAIM_SYM_MAXIMAL (one octant times eight)
  * or explicit QTAIM_SYM_C1 ("dumb way" full 4*pi rays), reporting honest N(Omega), q, G, K, L:
  * out_atoms_flat[n_basis_atoms * 8] = {Z, N, q, volume, G, K, L, r_bcp_along_bond}
- * summary_out[3] = {N_sum - N_cell_exact, sum_L, max_abs_L}. */
+ * summary_out[3] = {N_sum - N_cell_exact, sum_L, max_abs_L}. QTAIM_SYM_MAXIMAL uses the octants only where the
+ * cubic group is guaranteed by construction (see qtaim_crystal_torus_topology); otherwise it integrates as
+ * QTAIM_SYM_C1, and r_bcp_along_bond, which rests on that group, is NaN in both modes. */
 QTAIM_API int32_t qtaim_crystal_integrate_cell_flat(
     qtaim_ctx *ctx,
     const qtaim_crystal *cr,

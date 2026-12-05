@@ -5,8 +5,8 @@
  *   1. Version, physical constants, signs, Keith 1..84 table, and Spherical/Cartesian
  *      shell sizes (s..i, l = 0..6) in QTAIM.h match qtaim.conventions.v1;
  *   2. Zero Wolfram Notebook (.nb) files exist anywhere in source directories;
- *   3. Principle 1: QTAIM_SYM_MAXIMAL computes only 1 unique atom on homonuclear H2+
- *      and matches explicit QTAIM_SYM_C1 ("dumb way", 2 atoms);
+ *   3. Principle 1: QTAIM_SYM_MAXIMAL matches explicit QTAIM_SYM_C1 ("dumb way") on homonuclear H2+; in 1.7.1,
+ *      with symmetry shortcuts off until they can be proven, both integrate the 2 atoms;
  *   4. Principle 4: 1-thread serial, OpenMP, native OS threads (_WIN32/pthread), and
  *      reverse-order custom-executor runs agree BIT FOR BIT (memcmp == 0).
  */
@@ -194,8 +194,9 @@ int main(void)
     qtaim_integrate_basins_sym(ctx_cus, wfn, 10, 16, 18, 1, QTAIM_SYM_MAXIMAL, 1, r_cus, NULL, NULL, s_cus);
     qtaim_integrate_basins_sym(ctx_ser, wfn, 10, 16, 18, 1, QTAIM_SYM_C1,      1, r_c1,  &n_uniq_c1,  NULL, s_c1);
 
-    if (n_uniq_sym != 1 || n_uniq_c1 != 2 || custom_calls != 1) {
-        fprintf(stderr, "FAIL: Principle 1 symmetry projection expected n_uniq_sym=1 n_uniq_c1=2 calls=1, got %d %d %d\n",
+    /* 1.7.1: no symmetry shortcut, so QTAIM_SYM_MAXIMAL integrates both atoms (one parallel call each) */
+    if (n_uniq_sym != 2 || n_uniq_c1 != 2 || custom_calls != 2) {
+        fprintf(stderr, "FAIL: Principle 1 expected n_uniq_sym=2 n_uniq_c1=2 calls=2 in 1.7.1, got %d %d %d\n",
                 (int)n_uniq_sym, (int)n_uniq_c1, (int)custom_calls);
         return 1;
     }

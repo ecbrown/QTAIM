@@ -1710,61 +1710,10 @@ chebTauPair[nt_Integer, tau_] := Module[{x, tArr, dtArr, dPrev2, dPrev1, dCur, n
   {tArr, dtArr}
 ];
 
-detectMirrorPlanesWL[wfn_Association] := Module[
-  {atomXYZ, atomicZ, nat, cbar, cands, a, b, dVec, dn, normals, k, nv, rMat, ok, p, x1, x2, r1, r2, swaps, matchIdx, d2},
-  atomXYZ = N[wfn["atomXYZ"]];
-  atomicZ = N[wfn["atomicZ"]];
-  nat = Length[atomicZ];
-  cbar = Mean[atomXYZ];
-  If[nat <= 1, Return[<|"cbar" -> cbar, "normals" -> {}|>, Module]];
-  cands = {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
-  Do[
-    If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
-      dVec = atomXYZ[[b]] - atomXYZ[[a]];
-      dn = Norm[dVec];
-      If[dn > 10^-6,
-        dVec = dVec / dn;
-        If[NoneTrue[cands, Function[{u}, Abs[dVec . u] > 1.0 - 10^-8]],
-          AppendTo[cands, dVec]
-        ]
-      ]
-    ],
-    {a, 1, nat}, {b, a + 1, nat}
-  ];
-  normals = {};
-  Do[
-    nv = cands[[k]];
-    rMat = IdentityMatrix[3] - 2.0 * Outer[Times, nv, nv];
-    ok = True;
-    swaps = False;
-    Do[
-      matchIdx = 0;
-      Do[
-        If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
-          d2 = Total[((cbar + rMat . (atomXYZ[[a]] - cbar)) - atomXYZ[[b]])^2];
-          If[d2 < 10^-14, matchIdx = b; Break[]]
-        ],
-        {b, 1, nat}
-      ];
-      If[matchIdx == 0, ok = False; Break[]];
-      If[matchIdx != a, swaps = True],
-      {a, 1, nat}
-    ];
-    If[ok && swaps,
-      Do[
-        x1 = cbar + p;
-        x2 = cbar + rMat . p;
-        r1 = N[qtaimEvalDensityPoint[wfn, x1, 0, 0]["rho"]];
-        r2 = N[qtaimEvalDensityPoint[wfn, x2, 0, 0]["rho"]];
-        If[Abs[r1 - r2] > 10^-10 * (1.0 + Abs[r1]), ok = False; Break[]],
-        {p, {{0.31, -0.47, 0.63}, {-0.59, 0.23, -0.41}}}
-      ];
-      If[ok, AppendTo[normals, nv]]
-    ],
-    {k, 1, Length[cands]}
-  ];
-  <|"cbar" -> cbar, "normals" -> normals|>
-];
+(* 1.7.1: symmetry shortcuts are off until they can be proven, as in the C library. No mirror plane is taken from
+   a wavefunction, so the attractor symmetrisation and the ascent guard of the basin integration do nothing. Up to
+   1.7.0 a plane was accepted after the density agreed at two points near the centre of the nuclei. *)
+detectMirrorPlanesWL[wfn_Association] := <|"cbar" -> {0.0, 0.0, 0.0}, "normals" -> {}|>;
 
 qtaimIASGaussMaxwellZeroODE[
   wfn_Association,
@@ -1775,7 +1724,7 @@ qtaimIASGaussMaxwellZeroODE[
   mFourier_Integer: 2
 ] := Module[
   {atomXYZ, atomicZ, nat, nt, mp, rCup, rOth, vCO, dAB, segT, segPts, segRho, minIdx,
-   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact, uAB, midAB, rOp, r1p, r2p,
+   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact,
    modes, nPar, nqT, nqP, nqTot, xtq, wtq, wpq, logRat, cVec, nIters, rmsCos,
    ntC, npC, nCol, xtc, wtc, rCol, rpCol, erhoCol, ephiCol, bTh, bTht, bThp, regW,
    evalResJac, lam, fVec, jMat, cost, iter, aMat, rhs, dc, cTry, tryOut, fTry, costTry,
@@ -1814,23 +1763,9 @@ qtaimIASGaussMaxwellZeroODE[
   ey = Cross[ez, uRef]; ey = ey / Norm[ey];
   ex = Cross[ey, ez];   ex = ex / Norm[ex];
 
+  (* 1.7.1: the closed-form mirror disk of a symmetric diatomic is not taken, as in the C library, because the
+     mirror symmetry of the density is not proven; the surface is always found by the collocation below *)
   mirrorExact = 0;
-  If[nat == 2 && Abs[atomicZ[[1]] - atomicZ[[2]]] <= 10^-8,
-    uAB = vCO / dAB;
-    midAB = 0.5 * (rCup + rOth);
-    rOp = IdentityMatrix[3] - 2.0 * Outer[Times, uAB, uAB];
-    r1p = N[qtaimEvalDensityPoint[wfn, midAB + {0.31, -0.47, 0.63}, 0, 0]["rho"]];
-    r2p = N[qtaimEvalDensityPoint[wfn, midAB + rOp . {0.31, -0.47, 0.63}, 0, 0]["rho"]];
-    If[Abs[r1p - r2p] <= 10^-10 * (1.0 + Abs[r1p]),
-      mirrorExact = 1;
-      r0 = 0.5 * dAB;
-      bcp = midAB;
-      ez = uAB;
-      uRef = If[Abs[ez[[1]]] < 0.9, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}];
-      ey = Cross[ez, uRef]; ey = ey / Norm[ey];
-      ex = Cross[ey, ez];   ex = ex / Norm[ex]
-    ]
-  ];
 
   modes = Join[
     Table[{n, 0, 0}, {n, 0, nt - 1}],

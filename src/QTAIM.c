@@ -1790,7 +1790,7 @@ QTAIM_INTERNAL void qtaim_gauss_legendre(int n, double *x_out, double *w_out)
 }
 
 /* Locate true (3,-3) electron-density attractors (accounting for inward proton shifts in X-H bonds)
- * with mirror-plane bit-symmetrization and bond-adaptive capture radii. */
+ * with mirror-plane symmetrization (no planes are recorded in 1.7.1) and bond-adaptive capture radii. */
 QTAIM_INTERNAL void qtaim_find_basin_attractors(
     const qtaim_wfn *wfn,
     double *att_xyz,
@@ -1851,7 +1851,7 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
         att_xyz[3 * a + 2] = cur[2];
     }
 
-    /* Enforce exact mirror-plane symmetry on partner attractors (Principle 1: Sym == C1) */
+    /* Mirror-plane symmetry of partner attractors: no planes are recorded in 1.7.1, so this loop does not run */
     for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
         const double *nm = wfn->mirror_normals[im];
         const double *cb = wfn->mirror_cbar;
@@ -2652,7 +2652,7 @@ int32_t qtaim_integrate_basins(
     double *delta_pair_out,
     double *summary_out)
 {
-    /* Principle 1: default to maximal symmetry projection with full-orbit unfolding */
+    /* QTAIM_SYM_MAXIMAL: in 1.7.1 every atom is integrated, as in QTAIM_SYM_C1 */
     return qtaim_integrate_basins_sym(
         ctx, wfn, n_theta, n_phi, n_rad, compute_iqa,
         QTAIM_SYM_MAXIMAL, 1, atoms_out, NULL, delta_pair_out, summary_out);

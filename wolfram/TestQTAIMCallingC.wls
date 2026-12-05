@@ -304,12 +304,24 @@ assertTrue[Abs[erfWL["phi"] - erfC["phi"]] < 1.*^-14 && Abs[erfWL["eRad"] - erfC
   "WL15 <-> C17 Compton Erf-Maxwell parity"];
 
 (* 6. Cross-Stack WL15 <-> C17 v1.4.0 Zero-ODE IAS + Gauss-Maxwell & 3D Lyapunov DAG Parity *)
+(* 1.7.1 never takes the mirror disk: both stacks find the H2+ surface by collocation (counts bounded as below) *)
 iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
 iasH2pC  = qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 5.2, 8, 2, 2, 4];
+iasH2pDiff = {
+  Max[Abs[iasH2pWL["bcpXYZ"] - iasH2pC["bcpXYZ"]]],
+  Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]],
+  Abs[iasH2pWL["NElec"] - iasH2pC["NElec"]],
+  Abs[iasH2pWL["fluxIAS"] - iasH2pC["fluxIAS"]],
+  Abs[iasH2pWL["fluxCap"] - iasH2pC["fluxCap"]],
+  Abs[iasH2pWL["iasArea"] / iasH2pC["iasArea"] - 1],
+  Abs[iasH2pWL["rmsZeroFluxCos"] - iasH2pC["rmsZeroFluxCos"]]};
 assertTrue[
-  iasH2pWL["mirrorExact"] == 1 && iasH2pC["mirrorExact"] == 1 &&
-  Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]] < 1.*^-13,
-  "WL15 <-> C17 H2+ Zero-ODE mirror IAS parity"
+  iasH2pWL["mirrorExact"] == 0 && iasH2pC["mirrorExact"] == 0 &&
+  1 <= iasH2pWL["nIters"] <= 12 && 1 <= iasH2pC["nIters"] <= 12 &&
+  Abs[iasH2pWL["nIters"] - iasH2pC["nIters"]] <= 4 && Abs[iasH2pC["QNet"] - 0.5] < 2.*^-4 &&
+  And @@ Thread[iasH2pDiff < {1.*^-10, 1.*^-11, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
+  "WL15 <-> C17 H2+ Zero-ODE IAS parity, without the mirror disk: " <>
+    ToString[InputForm[{iasH2pWL["nIters"], iasH2pC["nIters"], iasH2pDiff}]]
 ];
 
 (* Heteronuclear curved Chebyshev-Fourier IAS cross-stack parity (1e polar HeH2+ model) *)
