@@ -41,6 +41,7 @@
    "Claims that one surface law uniquely defines the universal atom are not established by comparing chosen candidates.",
    "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
    "The B₂⁻ per-spin statement is shown for one spin only.",
+   "The amplitude row in section 1 is given as −¼∇Γchem. For the Dirac densities inside Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically, so the formula does not follow for them.",
    "Note of 5 December 2026, not an open problem: the virial row in section 1 has been replaced by that of the norm-preserving dilation of one non-relativistic particle, with +¼∇ρ; the earlier −¼ form is that of weight 1/2, which also rescales the amplitude."
   ],
   "research-horizon-ehrenfest-stress": [

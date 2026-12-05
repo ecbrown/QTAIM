@@ -22,3 +22,7 @@
 2026-12-05, virial row corrected after the verdict above, on the independent check of its weight in `reviews/180-virial-weight-2026-12-05.md`: the row of the dilation is that of the norm-preserving weight w = 3/2 (−r·σ + ¼∇ρ for one non-relativistic particle in a real potential, without a vector potential, on a stationary state, with the displacement term, up to an identically divergence-free term); the former −¼ form is named as weight 1/2, which also rescales the amplitude; for Dirac matter no such gradient term arises from either. Nothing else on the page changed. The verdict above predates this change.
 
 The corrected virial row (commit 548888d) was re-derived independently and passed on 2026-12-05. That check covers the clause, the banner note and this entry, not the rest of the page.
+
+Banner item added 5 December 2026 at the maintainer's request: the amplitude row given as −¼∇Γchem does not follow for
+the Dirac densities (the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically: with δψ = εψ and
+δψ̄ = εψ̄ for real ε, (i/2)ψ̄γ^μ(εψ) − (i/2)(εψ̄)γ^μψ = 0).
