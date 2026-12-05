@@ -77,6 +77,31 @@ QTAIM_INTERNAL int qtaim_check_mol_op(
             break;
         }
     }
+    /* The two points above can lie where there is no density (compact structures, or atoms far from the centroid), and
+     * every plane of the nuclei would then pass. So the density is also compared beside every atom, relative to its
+     * size there, at distances that shrink with the closest pair of nuclei. */
+    double unit = 1.0;
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = wfn->atom_xyz[3 * a] - wfn->atom_xyz[3 * b];
+            double dy = wfn->atom_xyz[3 * a + 1] - wfn->atom_xyz[3 * b + 1];
+            double dz = wfn->atom_xyz[3 * a + 2] - wfn->atom_xyz[3 * b + 2], d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d > 1e-4 && d < unit) unit = d;
+        }
+    }
+    for (int32_t a = 0; ok && a < wfn->n_atoms; ++a) {
+        for (int p = 0; ok && p < 2; ++p) {
+            double v[3], x1[3], x2[3], r1 = 0.0, r2 = 0.0;
+            for (int q = 0; q < 3; ++q) {
+                x1[q] = wfn->atom_xyz[3 * a + q] + unit * probes[p][q];
+                v[q] = x1[q] - cbar[q];
+            }
+            for (int q = 0; q < 3; ++q) x2[q] = cbar[q] + R[3 * q] * v[0] + R[3 * q + 1] * v[1] + R[3 * q + 2] * v[2];
+            qtaim_eval_density_point_buf(wfn, x1, 0, scratch, &r1, NULL, NULL, NULL, NULL, NULL);
+            qtaim_eval_density_point_buf(wfn, x2, 0, scratch, &r2, NULL, NULL, NULL, NULL, NULL);
+            if (fabs(r1 - r2) > 1e-6 * (fabs(r1) + fabs(r2))) ok = 0;
+        }
+    }
     free(scratch);
     return ok;
 }

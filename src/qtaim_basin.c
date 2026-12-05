@@ -15,6 +15,21 @@
 #define QTAIM_RAY_FEATURE  1e-3  /* rho r^2 below which a crossing does not shape the angular integrand */
 #define QTAIM_BOUNDARY_TOL 3e-7 /* lateral error of one ascent step that places a surface crossing, bohr */
 #define QTAIM_PROBE_TOL    1.2e-4 /* the same, for probes and brackets wider than 0.02 bohr */
+#define QTAIM_L_SLACK      20.0   /* converged holds int (K - G) to this many times the tolerance of its radial rule */
+#define QTAIM_ASCENT_STEPS 1200   /* unit-speed steps before an ascent is continued by qtaim_ascent_stiff */
+
+/* The unit of length of the field, bohr. The lengths in this file are in that unit; the thresholds on densities are
+ * tied back to atomic units here, so that a field in a smaller unit than the bohr never gets looser ones. */
+static double qtaim_unit(const qtaim_basin_field *fd)
+{
+    return fd->unit > 0.0 ? fd->unit : 1.0;
+}
+
+static double qtaim_unlisted_rho(const qtaim_basin_field *fd)
+{
+    double u = qtaim_unit(fd);
+    return u < 1.0 ? QTAIM_UNLISTED_RHO * u * u * u : QTAIM_UNLISTED_RHO;
+}
 
 static inline int qtaim_crossed_any_mirror(const qtaim_basin_field *fd, const double pt_in[3], const double cand[3])
 {
@@ -58,23 +73,170 @@ static double qtaim_basin_reach(const qtaim_basin_field *fd)
     return reach;
 }
 
-/* an ascent that stopped at cur, d from the nearest attractor: flags a maximum that the list lacks */
-static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double cur[3], int32_t nearest, double d,
-                                    double *scratch, int *unlisted_out)
+static int32_t qtaim_nearest_attractor(const qtaim_basin_field *fd, const double x[3], double *d_out)
 {
-    if (unlisted_out && d > QTAIM_UNLISTED) {
+    double best = 1e300;
+    int32_t a_best = 0;
+    for (int32_t a = 0; a < fd->n_attr; ++a) {
+        double dx = x[0] - fd->attr_xyz[3 * a], dy = x[1] - fd->attr_xyz[3 * a + 1];
+        double dz = x[2] - fd->attr_xyz[3 * a + 2], d = sqrt(dx * dx + dy * dy + dz * dz);
+        if (d < best) { best = d; a_best = a; }
+    }
+    if (d_out) *d_out = best;
+    return a_best;
+}
+
+/* the Hessian of ln rho by central differences of its gradient, decomposed */
+static void qtaim_log_hessian(const qtaim_basin_field *fd, const double x[3], double *scratch, double lam[3],
+                              double V[9])
+{
+    double H[9], e = 1e-6;
+    for (int k = 0; k < 3; ++k) {
+        double xp[3] = {x[0], x[1], x[2]}, xm[3] = {x[0], x[1], x[2]}, gp[3], gm[3], v;
+        xp[k] += e;
+        xm[k] -= e;
+        fd->log_density(fd->user, xp, scratch, &v, gp);
+        fd->log_density(fd->user, xm, scratch, &v, gm);
+        for (int q = 0; q < 3; ++q) H[3 * q + k] = (gp[q] - gm[q]) / (xp[k] - xm[k]);
+    }
+    qtaim_jacobi_sym(3, H, lam, V);
+}
+
+/* c[i]: the gradient along eigenvector i. e[i]: how far along it dx/ds = g + H (x - x0) has gone after the time tau.
+ * Returns the squared length. */
+static double qtaim_exponential_parts(const double c[3], const double lam[3], double tau, double e[3])
+{
+    double s = 0.0;
+    for (int i = 0; i < 3; ++i) {
+        double z = lam[i] * tau;
+        if (z > 500.0) z = 500.0;
+        e[i] = c[i] * (fabs(z) < 1e-12 ? tau : expm1(z) / lam[i]);
+        s += e[i] * e[i];
+    }
+    return s;
+}
+
+static void qtaim_eigen_parts(const double g[3], const double V[9], double c[3])
+{
+    for (int i = 0; i < 3; ++i) c[i] = V[i] * g[0] + V[3 + i] * g[1] + V[6 + i] * g[2];
+}
+
+static void qtaim_eigen_vector(const double V[9], const double e[3], double d[3])
+{
+    for (int q = 0; q < 3; ++q) d[q] = V[3 * q] * e[0] + V[3 * q + 1] * e[1] + V[3 * q + 2] * e[2];
+}
+
+/* the time at which the displacement reaches the length len, at most 1e30; e: the displacement at that time */
+static double qtaim_exponential_time(const double c[3], const double lam[3], double len, double e[3])
+{
+    if (qtaim_exponential_parts(c, lam, 1e30, e) <= len * len) return 1e30;
+    double lo = -92.0, hi = 69.0; /* ln tau */
+    for (int it = 0; it < 24; ++it) {
+        double mid = 0.5 * (lo + hi);
+        if (qtaim_exponential_parts(c, lam, exp(mid), e) > len * len) hi = mid; else lo = mid;
+    }
+    double tau = exp(lo);
+    qtaim_exponential_parts(c, lam, tau, e);
+    return tau;
+}
+
+#define QTAIM_STIFF_STEPS    3000
+#define QTAIM_RESUME_GRADIENT 0.02 /* |grad ln rho| from which a stiff path goes back to the unit-speed rule */
+#define QTAIM_ASCENT_LEGS    4
+
+/* Finishes an ascent that the unit-speed rule cannot: beside a nearly degenerate pair of critical points the density
+ * is flat along one axis by many orders of magnitude, ln rho no longer rises by more than its rounding in a step that
+ * the rule would accept, and the path creeps or stops. Here dx/ds = grad ln rho is advanced by exponential steps of
+ * the linearized field, which are exact in a stiff linear region, and checked against two half steps. unresolved_out
+ * is set when the ascent still ends nowhere that can be named: it converged on a maximum that is no listed attractor,
+ * or ran out of steps. A point of vanishing gradient that is not a maximum lies on an interatomic surface and has no
+ * owner; the nearest attractor is returned for it. With may_resume the path is handed back (-1) once it has left the
+ * flat region, where the unit-speed rule is much cheaper. */
+static int32_t qtaim_ascent_stiff(const qtaim_basin_field *fd, const double pt_in[3], double cur[3], double lat_tol,
+                                  int may_resume, double *scratch, double *gmin_out, int *unresolved_out)
+{
+    double ln = 0.0, g[3], len = 1e-3, g0 = -1.0;
+    fd->log_density(fd->user, cur, scratch, &ln, g);
+    for (int step = 0; step < QTAIM_STIFF_STEPS; ++step) {
+        double d1;
+        int32_t a = qtaim_nearest_attractor(fd, cur, &d1);
+        if (d1 < fd->attr_cap[a]) return a;
+        double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+        if (g0 < 0.0) g0 = gn;
+        if (may_resume && step >= 8 && gn > QTAIM_RESUME_GRADIENT && gn > 10.0 * g0) return -1;
+        double lam[3], V[9], full[3];
+        qtaim_log_hessian(fd, cur, scratch, lam, V);
+        int concave = lam[0] < 0.0 && lam[1] < 0.0 && lam[2] < 0.0;
+        double h_max = d1 > 4.0 ? 0.18 * d1 : (0.35 * d1 < 0.22 ? 0.35 * d1 : 0.22);
+        if (len > h_max) len = h_max;
+        double c[3], e[3];
+        qtaim_eigen_parts(g, V, c);
+        double tau = qtaim_exponential_time(c, lam, len, e);
+        qtaim_eigen_vector(V, e, full);
+        double moved = sqrt(full[0] * full[0] + full[1] * full[1] + full[2] * full[2]);
+        if (gn < 2e-15 || (concave && tau >= 1e30 && moved < 1e-11)) {
+            /* at a critical point */
+            if (concave && ln >= log(qtaim_unlisted_rho(fd)) && unresolved_out) *unresolved_out = 1;
+            return a;
+        }
+        /* two halves, the second with the gradient at the midpoint and the same Hessian */
+        double half[3], mid[3], gm[3], lnm, second[3];
+        double t2 = tau >= 1e30 ? tau : 0.5 * tau;
+        qtaim_exponential_parts(c, lam, t2, e);
+        qtaim_eigen_vector(V, e, half);
+        for (int q = 0; q < 3; ++q) mid[q] = cur[q] + half[q];
+        fd->log_density(fd->user, mid, scratch, &lnm, gm);
+        qtaim_eigen_parts(gm, V, c);
+        qtaim_exponential_parts(c, lam, t2, e);
+        qtaim_eigen_vector(V, e, second);
+        double cand[3], err = 0.0;
+        for (int q = 0; q < 3; ++q) {
+            cand[q] = mid[q] + second[q];
+            double e = cand[q] - (cur[q] + full[q]);
+            err += e * e;
+        }
+        err = sqrt(err);
+        double tol = 0.02 * moved < lat_tol ? 0.02 * moved : lat_tol;
+        if (tol < 1e-12) tol = 1e-12;
+        double lnc, gc[3];
+        fd->log_density(fd->user, cand, scratch, &lnc, gc);
+        if (err <= tol && lnc >= ln - 1e-14 * (1.0 + fabs(ln)) && !qtaim_crossed_any_mirror(fd, pt_in, cand)) {
+            for (int q = 0; q < 3; ++q) cur[q] = cand[q];
+            ln = lnc;
+            if (gmin_out) qtaim_gradient_minimum(g, gc, gmin_out);
+            for (int q = 0; q < 3; ++q) g[q] = gc[q];
+            len *= err < 0.1 * tol ? 3.0 : 1.3;
+        } else {
+            len = 0.4 * (moved < len ? moved : len);
+            if (len < 1e-13) break;
+        }
+    }
+    if (unresolved_out) *unresolved_out = 1;
+    return qtaim_nearest_attractor(fd, cur, NULL);
+}
+
+/* the owner of an ascent that the unit-speed rule left at cur, d from the nearest attractor: flags a maximum that the
+ * list lacks, and otherwise follows the path on */
+static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double pt_in[3], double cur[3], int32_t nearest,
+                                    double d, double lat_tol, int may_resume, double *scratch, double *gmin_out,
+                                    int *unlisted_out)
+{
+    if (d > QTAIM_UNLISTED) {
         double top, g[3];
         fd->log_density(fd->user, cur, scratch, &top, g);
-        int maximum = top >= log(QTAIM_UNLISTED_RHO);
+        int maximum = top >= log(qtaim_unlisted_rho(fd));
         for (int k = 0; k < 6 && maximum; ++k) {
             double x[3] = {cur[0], cur[1], cur[2]}, v;
             x[k / 2] += (k % 2) ? 0.05 : -0.05;
             fd->log_density(fd->user, x, scratch, &v, g);
             maximum = v < top;
         }
-        if (maximum) *unlisted_out = 1;
+        if (maximum) {
+            if (unlisted_out) *unlisted_out = 1;
+            return nearest;
+        }
     }
-    return nearest;
+    return qtaim_ascent_stiff(fd, pt_in, cur, lat_tol, may_resume, scratch, gmin_out, unlisted_out);
 }
 
 /* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner
@@ -95,145 +257,144 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
     double rho_cur = 0.0, g1[3] = {0.0}; /* ln(rho), grad(rho)/rho */
     fd->log_density(fd->user, cur, scratch, &rho_cur, g1);
 
-    /* Start cautiously near probed IAS points; grow smoothly in straight funnels */
-    double h = 0.035;
     if (gmin_out) *gmin_out = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
 
-    for (int step = 0; step < 6000; ++step) {
-        double d1 = 1e30;
-        int32_t min_a = 0;
-        for (int32_t a = 0; a < fd->n_attr; ++a) {
-            double dx = cur[0] - att_xyz[3 * a + 0];
-            double dy = cur[1] - att_xyz[3 * a + 1];
-            double dz = cur[2] - att_xyz[3 * a + 2];
-            double d = sqrt(dx * dx + dy * dy + dz * dz);
-            if (d < d1) { d1 = d; min_a = a; }
-        }
-        if (d1 < att_cap[min_a]) return min_a;
-
-        double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
-        if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
-        double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
-
-        double h_max = (d1 > 4.0)
-            ? 0.18 * d1
-            : ((0.35 * d1 < 0.22) ? (0.35 * d1) : 0.22);
-        double step_tol = (d1 > 4.0) ? (lat_tol * 0.25 * d1) : lat_tol;
-        double sl = (h < h_max) ? h : h_max;
-
-        int accepted = 0;
-        for (int bt = 0; bt < 24; ++bt) {
-            double p2[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
-            if (qtaim_crossed_any_mirror(fd, pt_in, p2) && sl > 1e-6) {
-                sl *= 0.45; h = sl; continue;
+    /* legs of the unit-speed rule, between which qtaim_ascent_stiff carries the path through flat regions */
+    for (int leg = 0;; ++leg) {
+        /* Start cautiously near probed IAS points; grow smoothly in straight funnels */
+        double h = 0.035;
+        for (int step = 0; step < QTAIM_ASCENT_STEPS; ++step) {
+            double d1 = 1e30;
+            int32_t min_a = 0;
+            for (int32_t a = 0; a < fd->n_attr; ++a) {
+                double dx = cur[0] - att_xyz[3 * a + 0];
+                double dy = cur[1] - att_xyz[3 * a + 1];
+                double dz = cur[2] - att_xyz[3 * a + 2];
+                double d = sqrt(dx * dx + dy * dy + dz * dz);
+                if (d < d1) { d1 = d; min_a = a; }
             }
-            double g2[3] = {0.0};
-            double ln_p2;
-            fd->log_density(fd->user, p2, scratch, &ln_p2, g2);
-            double gn2 = sqrt(g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]);
-            if ((gn2 < 1e-14 || (g2[0] * k1[0] + g2[1] * k1[1] + g2[2] * k1[2]) < 0.25 * gn2) && sl > 1e-4) {
-                sl *= 0.45; h = sl; continue;
-            }
-            double k2[3] = {
-                (gn2 > 1e-14) ? (g2[0] / gn2) : k1[0],
-                (gn2 > 1e-14) ? (g2[1] / gn2) : k1[1],
-                (gn2 > 1e-14) ? (g2[2] / gn2) : k1[2]
-            };
+            if (d1 < att_cap[min_a]) return min_a;
 
-            double p3[3] = {cur[0] + 0.75 * sl * k2[0], cur[1] + 0.75 * sl * k2[1], cur[2] + 0.75 * sl * k2[2]};
-            if (qtaim_crossed_any_mirror(fd, pt_in, p3) && sl > 1e-6) {
-                sl *= 0.45; h = sl; continue;
-            }
-            double g3[3] = {0.0};
-            double ln_p3;
-            fd->log_density(fd->user, p3, scratch, &ln_p3, g3);
-            double gn3 = sqrt(g3[0] * g3[0] + g3[1] * g3[1] + g3[2] * g3[2]);
-            double k3[3] = {
-                (gn3 > 1e-14) ? (g3[0] / gn3) : k2[0],
-                (gn3 > 1e-14) ? (g3[1] / gn3) : k2[1],
-                (gn3 > 1e-14) ? (g3[2] / gn3) : k2[2]
-            };
+            double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
+            if (gn1 < 1e-14) break;
+            double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
 
-            double dx = (2.0 * k1[0] + 3.0 * k2[0] + 4.0 * k3[0]) / 9.0;
-            double dy = (2.0 * k1[1] + 3.0 * k2[1] + 4.0 * k3[1]) / 9.0;
-            double dz = (2.0 * k1[2] + 3.0 * k2[2] + 4.0 * k3[2]) / 9.0;
-            double cand[3] = {cur[0] + sl * dx, cur[1] + sl * dy, cur[2] + sl * dz};
-            if (qtaim_crossed_any_mirror(fd, pt_in, cand)) {
-                sl *= 0.45; h = sl; continue;
-            }
+            double h_max = (d1 > 4.0)
+                ? 0.18 * d1
+                : ((0.35 * d1 < 0.22) ? (0.35 * d1) : 0.22);
+            double step_tol = (d1 > 4.0) ? (lat_tol * 0.25 * d1) : lat_tol;
+            double sl = (h < h_max) ? h : h_max;
 
-            double rho_cand = 0.0, g4[3] = {0.0};
-            fd->log_density(fd->user, cand, scratch, &rho_cand, g4);
-            double gn4 = sqrt(g4[0] * g4[0] + g4[1] * g4[1] + g4[2] * g4[2]);
-            double k4[3] = {
-                (gn4 > 1e-14) ? (g4[0] / gn4) : k3[0],
-                (gn4 > 1e-14) ? (g4[1] / gn4) : k3[1],
-                (gn4 > 1e-14) ? (g4[2] / gn4) : k3[2]
-            };
-
-            double ex = sl * (-5.0 * k1[0] + 6.0 * k2[0] + 8.0 * k3[0] - 9.0 * k4[0]) / 72.0;
-            double ey = sl * (-5.0 * k1[1] + 6.0 * k2[1] + 8.0 * k3[1] - 9.0 * k4[1]) / 72.0;
-            double ez = sl * (-5.0 * k1[2] + 6.0 * k2[2] + 8.0 * k3[2] - 9.0 * k4[2]) / 72.0;
-            double err = sqrt(ex * ex + ey * ey + ez * ez);
-
-            double g_proj = g4[0] * dx + g4[1] * dy + g4[2] * dz;
-            int mono_ok = rho_cand > rho_cur; /* rho_cur, rho_cand are ln(rho) */
-            if (mono_ok && g_proj >= 0.0 && (err <= step_tol || sl <= 1e-4)) {
-                cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
-                rho_cur = rho_cand;
-                if (gmin_out) qtaim_gradient_minimum(g1, g4, gmin_out);
-                g1[0] = g4[0]; g1[1] = g4[1]; g1[2] = g4[2];
-                if (err < 1e-12) {
-                    h = (sl * 2.2 < h_max) ? (sl * 2.2) : h_max;
-                } else {
-                    double fac = 0.88 * cbrt(step_tol / err);
-                    if (fac < 0.8) fac = 0.8;
-                    if (fac > 2.2) fac = 2.2;
-                    h = (sl * fac < h_max) ? (sl * fac) : h_max;
+            int accepted = 0;
+            for (int bt = 0; bt < 24; ++bt) {
+                double p2[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
+                if (qtaim_crossed_any_mirror(fd, pt_in, p2) && sl > 1e-6) {
+                    sl *= 0.45; h = sl; continue;
                 }
-                accepted = 1;
-                break;
-            }
-            if (err > step_tol && sl > 1e-4) {
-                double fac = 0.85 * cbrt(step_tol / err);
-                if (fac < 0.25) fac = 0.25;
-                if (fac > 0.70) fac = 0.70;
-                sl *= fac;
-                h = sl;
-                continue;
-            }
-            if (sl <= 2e-4) {
-                double ce[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
-                if (!qtaim_crossed_any_mirror(fd, pt_in, ce)) {
-                    double rce = 0.0, gce[3] = {0.0};
-                    fd->log_density(fd->user, ce, scratch, &rce, gce);
-                    if (rce > rho_cur) {
-                        cur[0] = ce[0]; cur[1] = ce[1]; cur[2] = ce[2];
-                        rho_cur = rce;
-                        if (gmin_out) qtaim_gradient_minimum(g1, gce, gmin_out);
-                        g1[0] = gce[0]; g1[1] = gce[1]; g1[2] = gce[2];
-                        h = 0.5 * sl;
-                        accepted = 1;
-                        break;
+                double g2[3] = {0.0};
+                double ln_p2;
+                fd->log_density(fd->user, p2, scratch, &ln_p2, g2);
+                double gn2 = sqrt(g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]);
+                if ((gn2 < 1e-14 || (g2[0] * k1[0] + g2[1] * k1[1] + g2[2] * k1[2]) < 0.25 * gn2) && sl > 1e-4) {
+                    sl *= 0.45; h = sl; continue;
+                }
+                double k2[3] = {
+                    (gn2 > 1e-14) ? (g2[0] / gn2) : k1[0],
+                    (gn2 > 1e-14) ? (g2[1] / gn2) : k1[1],
+                    (gn2 > 1e-14) ? (g2[2] / gn2) : k1[2]
+                };
+
+                double p3[3] = {cur[0] + 0.75 * sl * k2[0], cur[1] + 0.75 * sl * k2[1], cur[2] + 0.75 * sl * k2[2]};
+                if (qtaim_crossed_any_mirror(fd, pt_in, p3) && sl > 1e-6) {
+                    sl *= 0.45; h = sl; continue;
+                }
+                double g3[3] = {0.0};
+                double ln_p3;
+                fd->log_density(fd->user, p3, scratch, &ln_p3, g3);
+                double gn3 = sqrt(g3[0] * g3[0] + g3[1] * g3[1] + g3[2] * g3[2]);
+                double k3[3] = {
+                    (gn3 > 1e-14) ? (g3[0] / gn3) : k2[0],
+                    (gn3 > 1e-14) ? (g3[1] / gn3) : k2[1],
+                    (gn3 > 1e-14) ? (g3[2] / gn3) : k2[2]
+                };
+
+                double dx = (2.0 * k1[0] + 3.0 * k2[0] + 4.0 * k3[0]) / 9.0;
+                double dy = (2.0 * k1[1] + 3.0 * k2[1] + 4.0 * k3[1]) / 9.0;
+                double dz = (2.0 * k1[2] + 3.0 * k2[2] + 4.0 * k3[2]) / 9.0;
+                double cand[3] = {cur[0] + sl * dx, cur[1] + sl * dy, cur[2] + sl * dz};
+                if (qtaim_crossed_any_mirror(fd, pt_in, cand)) {
+                    sl *= 0.45; h = sl; continue;
+                }
+
+                double rho_cand = 0.0, g4[3] = {0.0};
+                fd->log_density(fd->user, cand, scratch, &rho_cand, g4);
+                double gn4 = sqrt(g4[0] * g4[0] + g4[1] * g4[1] + g4[2] * g4[2]);
+                double k4[3] = {
+                    (gn4 > 1e-14) ? (g4[0] / gn4) : k3[0],
+                    (gn4 > 1e-14) ? (g4[1] / gn4) : k3[1],
+                    (gn4 > 1e-14) ? (g4[2] / gn4) : k3[2]
+                };
+
+                double ex = sl * (-5.0 * k1[0] + 6.0 * k2[0] + 8.0 * k3[0] - 9.0 * k4[0]) / 72.0;
+                double ey = sl * (-5.0 * k1[1] + 6.0 * k2[1] + 8.0 * k3[1] - 9.0 * k4[1]) / 72.0;
+                double ez = sl * (-5.0 * k1[2] + 6.0 * k2[2] + 8.0 * k3[2] - 9.0 * k4[2]) / 72.0;
+                double err = sqrt(ex * ex + ey * ey + ez * ez);
+
+                double g_proj = g4[0] * dx + g4[1] * dy + g4[2] * dz;
+                int mono_ok = rho_cand > rho_cur; /* rho_cur, rho_cand are ln(rho) */
+                if (mono_ok && g_proj >= 0.0 && (err <= step_tol || sl <= 1e-4)) {
+                    cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
+                    rho_cur = rho_cand;
+                    if (gmin_out) qtaim_gradient_minimum(g1, g4, gmin_out);
+                    g1[0] = g4[0]; g1[1] = g4[1]; g1[2] = g4[2];
+                    if (err < 1e-12) {
+                        h = (sl * 2.2 < h_max) ? (sl * 2.2) : h_max;
+                    } else {
+                        double fac = 0.88 * cbrt(step_tol / err);
+                        if (fac < 0.8) fac = 0.8;
+                        if (fac > 2.2) fac = 2.2;
+                        h = (sl * fac < h_max) ? (sl * fac) : h_max;
+                    }
+                    accepted = 1;
+                    break;
+                }
+                if (err > step_tol && sl > 1e-4) {
+                    double fac = 0.85 * cbrt(step_tol / err);
+                    if (fac < 0.25) fac = 0.25;
+                    if (fac > 0.70) fac = 0.70;
+                    sl *= fac;
+                    h = sl;
+                    continue;
+                }
+                if (sl <= 2e-4) {
+                    double ce[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
+                    if (!qtaim_crossed_any_mirror(fd, pt_in, ce)) {
+                        double rce = 0.0, gce[3] = {0.0};
+                        fd->log_density(fd->user, ce, scratch, &rce, gce);
+                        if (rce > rho_cur) {
+                            cur[0] = ce[0]; cur[1] = ce[1]; cur[2] = ce[2];
+                            rho_cur = rce;
+                            if (gmin_out) qtaim_gradient_minimum(g1, gce, gmin_out);
+                            g1[0] = gce[0]; g1[1] = gce[1]; g1[2] = gce[2];
+                            h = 0.5 * sl;
+                            accepted = 1;
+                            break;
+                        }
                     }
                 }
+                sl *= 0.5;
+                h = sl;
             }
-            sl *= 0.5;
-            h = sl;
+            if (!accepted) break;
         }
-        if (!accepted) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
-    }
 
-    double min_d = 1e30;
-    int32_t min_a = 0;
-    for (int32_t a = 0; a < fd->n_attr; ++a) {
-        double dx = cur[0] - att_xyz[3 * a + 0];
-        double dy = cur[1] - att_xyz[3 * a + 1];
-        double dz = cur[2] - att_xyz[3 * a + 2];
-        double d = dx * dx + dy * dy + dz * dz;
-        if (d < min_d) { min_d = d; min_a = a; }
+        double d_last;
+        int32_t a_last = qtaim_nearest_attractor(fd, cur, &d_last);
+        int32_t owner = qtaim_ascent_stopped(fd, pt_in, cur, a_last, d_last, lat_tol, leg + 1 < QTAIM_ASCENT_LEGS,
+                                             scratch, gmin_out, unlisted_out);
+        if (owner >= 0) return owner;
+        fd->log_density(fd->user, cur, scratch, &rho_cur, g1);
     }
-    return qtaim_ascent_stopped(fd, cur, min_a, sqrt(min_d), scratch, unlisted_out);
 }
 
 /* ---- capture radii ---- */
@@ -252,8 +413,10 @@ static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, 
     return qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, NULL) == a;
 }
 
+/* axes: the eigenvectors of the Hessian of ln rho at the maximum. Critical points born from it lie along the softest
+ * of them. */
 static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,
-                              double *scratch)
+                              const double axes[9], double *scratch)
 {
     for (int i = -1; i <= 1; ++i) {
         for (int j = -1; j <= 1; ++j) {
@@ -263,6 +426,10 @@ static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, do
                 if (!qtaim_capture_sample(fd, cap, tmp, a, r, u, scratch)) return 0;
             }
         }
+    }
+    for (int k = 0; k < 6; ++k) {
+        double s = (k % 2) ? -1.0 : 1.0, v[3] = {s * axes[k / 2], s * axes[3 + k / 2], s * axes[6 + k / 2]};
+        if (!qtaim_capture_sample(fd, cap, tmp, a, r, v, scratch)) return 0;
     }
     for (int32_t b = 0; b < fd->n_attr; ++b) {
         if (b == a) continue;
@@ -280,31 +447,145 @@ static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, do
     return 1;
 }
 
+/* A listed attractor has to be a maximum: Newton iteration on grad ln rho from it must stay where the Hessian is
+ * negative definite and come to rest within half the capture radius. top receives the maximum (the listed point
+ * where there is none) and axes the eigenvectors of the Hessian there. */
+static int qtaim_listed_maximum(const qtaim_basin_field *fd, int32_t a, double radius, double *scratch, double top[3],
+                                double axes[9])
+{
+    const double *p = &fd->attr_xyz[3 * a];
+    double x[3] = {p[0], p[1], p[2]}, lam[3];
+    int found = 0;
+    for (int it = 0; it < 40 && !found; ++it) {
+        double ln, g[3], c[3], e[3], step[3];
+        fd->log_density(fd->user, x, scratch, &ln, g);
+        qtaim_log_hessian(fd, x, scratch, lam, axes);
+        if (!(lam[0] < 0.0 && lam[1] < 0.0 && lam[2] < 0.0)) break;
+        qtaim_eigen_parts(g, axes, c);
+        for (int i = 0; i < 3; ++i) e[i] = -c[i] / lam[i];
+        qtaim_eigen_vector(axes, e, step);
+        double len = sqrt(step[0] * step[0] + step[1] * step[1] + step[2] * step[2]), d2 = 0.0;
+        for (int q = 0; q < 3; ++q) {
+            x[q] += step[q];
+            d2 += (x[q] - p[q]) * (x[q] - p[q]);
+        }
+        if (!(d2 <= radius * radius)) break; /* leaves the ball (or is not a number) */
+        found = len <= 1e-6 * radius;
+    }
+    for (int q = 0; q < 3; ++q) top[q] = found ? x[q] : p[q];
+    if (!found) qtaim_log_hessian(fd, p, scratch, lam, axes);
+    return found;
+}
+
 QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, double *cap)
 {
-    if (fd->n_attr <= 1) return 0;
     double *scratch = (double *)malloc((size_t)fd->n_scratch * sizeof(double));
     double *tmp = (double *)malloc((size_t)fd->n_attr * sizeof(double));
-    if (!scratch || !tmp) {
+    double *top = (double *)malloc(3u * (size_t)fd->n_attr * sizeof(double));
+    if (!scratch || !tmp || !top) {
         free(scratch);
         free(tmp);
+        free(top);
         return QTAIM_ERR_NOMEM;
     }
     int32_t bad = 0;
     for (int32_t a = 0; a < fd->n_attr; ++a) {
-        double r = cap[a];
-        int ok = qtaim_capture_ball(fd, cap, tmp, a, r, scratch), reduced = 0;
+        double r = cap[a], axes[9];
+        int maximum = qtaim_listed_maximum(fd, a, 0.5 * r, scratch, &top[3 * a], axes);
+        for (int32_t b = 0; b < a && maximum; ++b) { /* two entries for one maximum would split its basin at random */
+            double d2 = 0.0;
+            for (int q = 0; q < 3; ++q) d2 += (top[3 * a + q] - top[3 * b + q]) * (top[3 * a + q] - top[3 * b + q]);
+            if (d2 < 1e-12) maximum = 0;
+        }
+        if (fd->n_attr <= 1) { /* nothing to separate it from */
+            if (!maximum) ++bad;
+            continue;
+        }
+        int ok = qtaim_capture_ball(fd, cap, tmp, a, r, axes, scratch), reduced = 0;
         while (!ok && 0.25 * r >= QTAIM_CAPTURE_MIN) {
             r *= 0.25;
             reduced = 1;
-            ok = qtaim_capture_ball(fd, cap, tmp, a, r, scratch);
+            ok = qtaim_capture_ball(fd, cap, tmp, a, r, axes, scratch);
         }
-        if (!ok) ++bad;
+        if (!ok || !maximum) ++bad;
         if (reduced) cap[a] = 0.25 * r;
     }
     free(scratch);
     free(tmp);
+    free(top);
     return bad;
+}
+
+/* ---- another unit of length ---- */
+struct qtaim_basin_view {
+    qtaim_basin_field        f;  /* what the integrator sees */
+    const qtaim_basin_field *in; /* the field in bohr */
+    double                   unit;
+    double                   mirror_point[3];
+    double                   data[]; /* attractors, radii, centres */
+};
+
+static void qtaim_view_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
+{
+    const qtaim_basin_view *v = (const qtaim_basin_view *)user;
+    double y[3] = {v->unit * x[0], v->unit * x[1], v->unit * x[2]};
+    v->in->log_density(v->in->user, y, scratch, ln_rho, g);
+    *ln_rho += 3.0 * log(v->unit);
+    for (int q = 0; q < 3; ++q) g[q] *= v->unit;
+}
+
+static double qtaim_view_density(const void *user, const double x[3], double *scratch)
+{
+    const qtaim_basin_view *v = (const qtaim_basin_view *)user;
+    double y[3] = {v->unit * x[0], v->unit * x[1], v->unit * x[2]};
+    return v->unit * v->unit * v->unit * v->in->density(v->in->user, y, scratch);
+}
+
+static void qtaim_view_sample(const void *user, const double x[3], double *scratch, double out4[4])
+{
+    const qtaim_basin_view *v = (const qtaim_basin_view *)user;
+    double y[3] = {v->unit * x[0], v->unit * x[1], v->unit * x[2]};
+    v->in->sample(v->in->user, y, scratch, out4);
+    for (int q = 0; q < 4; ++q) out4[q] *= v->unit * v->unit * v->unit;
+}
+
+QTAIM_INTERNAL qtaim_basin_view *qtaim_basin_view_create(const qtaim_basin_field *fd, double unit)
+{
+    size_t na = (size_t)fd->n_attr, nc = (size_t)fd->n_center;
+    qtaim_basin_view *v = (qtaim_basin_view *)malloc(sizeof(*v) + (4 * na + 3 * nc) * sizeof(double));
+    if (!v) return NULL;
+    v->in = fd;
+    v->unit = unit;
+    v->f = *fd;
+    double *attr = v->data, *cap = attr + 3 * na, *centre = cap + na;
+    for (size_t k = 0; k < 3 * na; ++k) attr[k] = fd->attr_xyz[k] / unit;
+    for (size_t k = 0; k < na; ++k) cap[k] = fd->attr_cap[k] / unit;
+    for (size_t k = 0; k < 3 * nc; ++k) centre[k] = fd->center_xyz[k] / unit;
+    v->f.user = v;
+    v->f.log_density = qtaim_view_log_density;
+    v->f.density = qtaim_view_density;
+    v->f.sample = qtaim_view_sample;
+    v->f.attr_xyz = attr;
+    v->f.attr_cap = cap;
+    v->f.center_xyz = nc ? centre : NULL;
+    v->f.origin_Z = fd->origin_Z * unit;
+    for (int q = 0; q < 3; ++q) v->f.origin[q] = fd->origin[q] / unit;
+    if (fd->n_mirror > 0) {
+        for (int q = 0; q < 3; ++q) v->mirror_point[q] = fd->mirror_point[q] / unit;
+        v->f.mirror_point = v->mirror_point;
+    }
+    v->f.unit = unit;
+    return v;
+}
+
+QTAIM_INTERNAL void qtaim_basin_view_destroy(qtaim_basin_view *v)
+{
+    free(v);
+}
+
+QTAIM_INTERNAL const qtaim_basin_field *qtaim_basin_view_field(const qtaim_basin_view *v)
+{
+    return &v->f;
 }
 
 /* ---- all segments of one ray that lie in the basin ----
@@ -428,8 +709,14 @@ static int qtaim_crossing_cmp(const void *a, const void *b)
 static double qtaim_ray_step(const qtaim_basin_field *fd, const double dir[3], double r)
 {
     if (r < 0.3) return 0.3 - r;
-    if (r < 8.0) return 0.3;
-    double h = 0.3 * r;
+    /* in a unit below the bohr the steps are also never longer than they would be in bohr */
+    double u = qtaim_unit(fd), coarsest = 1e300;
+    if (u < 1.0) {
+        double rb = r * u;
+        coarsest = (rb < 8.0 ? 0.3 : 0.3 * rb) / u;
+    }
+    if (r < 8.0) return 0.3 < coarsest ? 0.3 : coarsest;
+    double h = 0.3 * r < coarsest ? 0.3 * r : coarsest;
     for (int32_t k = 0; k < fd->n_attr + fd->n_center; ++k) {
         const double *c = k < fd->n_attr ? &fd->attr_xyz[3 * k] : &fd->center_xyz[3 * (k - fd->n_attr)];
         double far2 = 0.0, near2 = 0.0;
@@ -464,7 +751,10 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     qtaim_ray_scan s;
     s.fd = fd; s.dir = dir; s.scratch = scratch; s.n_cross = 0; s.overflow = 0; s.unlisted = 0;
     double cap = fd->attr_cap[fd->target];
-    double r_far = 100.0 * reach > QTAIM_RAY_FAR ? 100.0 * reach : QTAIM_RAY_FAR; /* "far" is a windows.h macro */
+    double u = qtaim_unit(fd);
+    double r_far = 100.0 * reach > QTAIM_RAY_FAR / (u < 1.0 ? u : 1.0) ? 100.0 * reach
+                                                              : QTAIM_RAY_FAR / (u < 1.0 ? u : 1.0); /* "far" is a windows.h macro */
+    double beyond = u < 1.0 ? 4.0 / u : 4.0, thin = u < 1.0 ? u * u * u : 1.0;
     qtaim_probe p[QTAIM_RAY_NPROBE];
     p[0].r = (0.5 * cap < 0.04) ? (0.5 * cap) : 0.04;
     p[0].owner = fd->target;
@@ -479,9 +769,9 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
         p[np++] = qtaim_ray_probe(&s, r, QTAIM_PROBE_TOL);
         /* without the field energy only the density matters: past every centre, where it only falls, an empty
          * tail ends the ray */
-        if (!to_infinity && r > 4.0 && r > reach + 4.0) {
+        if (!to_infinity && r > beyond && r > reach + beyond) {
             double f = qtaim_ray_density(&s, r);
-            if (f < QTAIM_RAY_EMPTY * r * r && f < QTAIM_RAY_EMPTY_R2) ended = 1;
+            if (f < QTAIM_RAY_EMPTY * thin * r * r && f < QTAIM_RAY_EMPTY_R2 * (u < 1.0 ? u : 1.0)) ended = 1;
         }
         r += qtaim_ray_step(fd, dir, r);
     }
@@ -549,6 +839,7 @@ static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, cons
     qtaim_ray_accum acc;
     memset(&acc, 0, sizeof(acc));
     double gN = 0.0, gL = 0.0, gE = 0.0, mid = 0.5 * (pn->a + pn->b), half = 0.5 * (pn->b - pn->a);
+    double u = qtaim_unit(fd), vol_floor = 0.001 * u * u * u;
     for (int i = 0; i < 15; ++i) {
         int m = i < 8 ? i : 14 - i;
         double v = mid + (i < 8 ? -half : half) * xk[m];
@@ -576,7 +867,7 @@ static void qtaim_ray_panel(const qtaim_basin_field *fd, const double *dir, cons
         acc.dip[0] -= w * (rv * dir[0]) * rho_v;
         acc.dip[1] -= w * (rv * dir[1]) * rho_v;
         acc.dip[2] -= w * (rv * dir[2]) * rho_v;
-        if (rho_v >= 0.001) acc.vol += w;
+        if (rho_v >= vol_floor) acc.vol += w;
         acc.G += w * g_v;
         acc.K += w * k_v;
         acc.V_IQA += w * u_iqa;
@@ -699,7 +990,9 @@ static void qtaim_ray_eval(const qtaim_basin_field *fd, const qtaim_ray_tol *tol
     for (int k = 0; k < n_cross; ++k) {
         double r = cross[k].r;
         double pt[3] = {fd->origin[0] + r * dir[0], fd->origin[1] + r * dir[1], fd->origin[2] + r * dir[2]};
-        if (fd->density(fd->user, pt, scratch) * r * r < QTAIM_RAY_FEATURE) continue;
+        if (fd->density(fd->user, pt, scratch) * r * r < QTAIM_RAY_FEATURE * (qtaim_unit(fd) < 1.0 ? qtaim_unit(fd) : 1.0)) {
+            continue;
+        }
         sig = sig * 1000003u + (uint64_t)(2 * cross[k].neighbor + (k & 1) + 1);
     }
     out->sig = sig;
@@ -756,7 +1049,7 @@ typedef struct qtaim_tpanel {
     double          a, b;
     int32_t         ba, bb; /* the end is a change of surfaces */
     qtaim_ray_accum val;    /* Kronrod value */
-    double          err_N, err_E;
+    double          err_N, err_L, err_E;
     int32_t         n_change;
     double          ch_t[2]; /* theta of the nodes around the first change inside */
     uint64_t        ch_sig;  /* signature at ch_t[0] */
@@ -765,7 +1058,7 @@ typedef struct qtaim_tpanel {
 typedef struct qtaim_line {
     double          phi;
     qtaim_ray_accum val;
-    double          err_N, err_E; /* of the rule along the meridian */
+    double          err_N, err_L, err_E; /* of the rule along the meridian */
     int64_t         n_rays;
     int64_t         n_unresolved; /* rays, placing rays included, whose segments cannot be vouched for */
     int32_t         status;
@@ -775,8 +1068,8 @@ typedef struct qtaim_cub {
     const qtaim_basin_field *fd;
     qtaim_ray_tol            ray_tol;
     double                   frame[3][3]; /* e1, e2, pole */
-    double                   line_N, line_E; /* tolerance of one meridian */
-    double                   tol_N, tol_E;
+    double                   line_N, line_L, line_E; /* tolerance of one meridian */
+    double                   tol_N, tol_L, tol_E;    /* tol_L: what int (K - G) is held to, QTAIM_L_SLACK t->L */
     int32_t                  n_scan;
 } qtaim_cub;
 
@@ -807,6 +1100,7 @@ static void qtaim_line_breaks(const qtaim_cub *c, qtaim_line *ln, double a, uint
         a = m;
         sa = o.sig;
     }
+    if (sa != sb && *n >= QTAIM_LINE_NBREAK) ln->n_unresolved += 1; /* changes left over: do not vouch for them */
 }
 
 /* t in [0, 1] to h in [0, 1], quadratically towards an end that is a change of surfaces: a square-root onset there
@@ -823,7 +1117,7 @@ static double qtaim_end_map(double t, int at0, int at1, double *dh)
 static void qtaim_line_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p, double *scratch)
 {
     qtaim_ray_accum k;
-    double gN = 0.0, gE = 0.0, prev_t = 0.0;
+    double gN = 0.0, gL = 0.0, gE = 0.0, prev_t = 0.0;
     uint64_t prev_sig = 0;
     memset(&k, 0, sizeof(k));
     p->n_change = 0;
@@ -838,6 +1132,7 @@ static void qtaim_line_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p
         o.a.n_points = 0;
         qtaim_ray_accum_add(&k, &o.a, wk * jac);
         gN += wg * jac * o.a.N;
+        gL += wg * jac * (o.a.K - o.a.G);
         gE += wg * jac * (o.a.G + o.a.V_IQA);
         if (i > 0 && o.sig != prev_sig && p->n_change++ == 0) {
             p->ch_t[0] = prev_t;
@@ -849,6 +1144,7 @@ static void qtaim_line_panel(const qtaim_cub *c, qtaim_line *ln, qtaim_tpanel *p
     }
     p->val = k;
     p->err_N = fabs(k.N - gN);
+    p->err_L = fabs((k.K - k.G) - gL);
     p->err_E = c->fd->compute_iqa ? fabs((k.G + k.V_IQA) - gE) : 0.0;
 }
 
@@ -890,15 +1186,22 @@ static void qtaim_line_integrate(const qtaim_cub *c, qtaim_line *ln, double *scr
         blo = isb[k];
     }
     for (;;) {
-        double eN = 0.0, eE = 0.0, worst = 0.0;
+        double eN = 0.0, eL = 0.0, eE = 0.0, worst = 0.0;
         int w = -1;
         for (int k = 0; k < np; ++k) {
             eN += pan[k].err_N;
+            eL += pan[k].err_L;
             eE += pan[k].err_E;
-            double sc = pan[k].err_N / c->line_N + (c->fd->compute_iqa ? pan[k].err_E / c->line_E : 0.0);
+        }
+        int over_L = eL > c->line_L; /* L joins the choice of panel only where it misses its own bound */
+        for (int k = 0; k < np; ++k) {
+            double sc = pan[k].err_N / c->line_N + (c->fd->compute_iqa ? pan[k].err_E / c->line_E : 0.0) +
+                        (over_L ? pan[k].err_L / c->line_L : 0.0);
             if (pan[k].b - pan[k].a > 4.0 * QTAIM_BREAK_TOL && sc > worst) { worst = sc; w = k; }
         }
-        if ((eN <= c->line_N && (!c->fd->compute_iqa || eE <= c->line_E)) || w < 0 || np >= QTAIM_LINE_NPANEL) break;
+        if ((eN <= c->line_N && !over_L && (!c->fd->compute_iqa || eE <= c->line_E)) || w < 0 || np >= QTAIM_LINE_NPANEL) {
+            break;
+        }
         qtaim_tpanel p = pan[w];
         double m = 0.5 * (p.a + p.b);
         int at_change = 0;
@@ -922,10 +1225,11 @@ static void qtaim_line_integrate(const qtaim_cub *c, qtaim_line *ln, double *scr
     }
     int64_t points = ln->val.n_points;
     memset(&ln->val, 0, sizeof(ln->val));
-    ln->err_N = ln->err_E = 0.0;
+    ln->err_N = ln->err_L = ln->err_E = 0.0;
     for (int k = 0; k < np; ++k) {
         qtaim_ray_accum_add(&ln->val, &pan[k].val, 1.0);
         ln->err_N += pan[k].err_N;
+        ln->err_L += pan[k].err_L;
         ln->err_E += pan[k].err_E;
     }
     ln->val.n_points = points;
@@ -966,8 +1270,8 @@ static int qtaim_rank_cmp(const void *a, const void *b)
 typedef struct qtaim_pcell {
     double          a, b; /* phi */
     qtaim_ray_accum val;
-    double          out_N, out_E; /* of the rule in phi */
-    double          in_N, in_E;   /* of the meridians */
+    double          out_N, out_L, out_E; /* of the rule in phi */
+    double          in_N, in_L, in_E;    /* of the meridians */
 } qtaim_pcell;
 
 static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_pcell *cells, const int32_t *idx,
@@ -993,9 +1297,9 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
     }
     for (int32_t k = 0; k < n && status == QTAIM_OK; ++k) {
         qtaim_pcell *q = &cells[idx[k]];
-        double gN = 0.0, gE = 0.0, half = 0.5 * (q->b - q->a);
+        double gN = 0.0, gL = 0.0, gE = 0.0, half = 0.5 * (q->b - q->a);
         memset(&q->val, 0, sizeof(q->val));
-        q->in_N = q->in_E = 0.0;
+        q->in_N = q->in_L = q->in_E = 0.0;
         for (int i = 0; i < 15; ++i) {
             const qtaim_line *ln = &lines[15 * k + i];
             double x, wk, wg;
@@ -1005,13 +1309,16 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             v.n_points = 0;
             qtaim_ray_accum_add(&q->val, &v, wk * half);
             gN += wg * half * ln->val.N;
+            gL += wg * half * (ln->val.K - ln->val.G);
             gE += wg * half * (ln->val.G + ln->val.V_IQA);
             q->in_N += wk * half * ln->err_N;
+            q->in_L += wk * half * ln->err_L;
             q->in_E += wk * half * ln->err_E;
             *n_rays += ln->n_rays;
             *n_unresolved += ln->n_unresolved;
         }
         q->out_N = fabs(q->val.N - gN);
+        q->out_L = fabs((q->val.K - q->val.G) - gL);
         q->out_E = c->fd->compute_iqa ? fabs((q->val.G + q->val.V_IQA) - gE) : 0.0;
     }
     free(lines);
@@ -1081,6 +1388,8 @@ int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const 
     c.tol_E = t->E;
     c.line_N = t->N / (4.0 * QTAIM_PI); /* the meridians together then use at most half of the tolerance */
     c.line_E = t->E / (4.0 * QTAIM_PI);
+    c.tol_L = QTAIM_L_SLACK * t->L;
+    c.line_L = c.tol_L / (4.0 * QTAIM_PI);
     c.n_scan = n_scan < 8 ? 8 : (n_scan > QTAIM_LINE_NSCAN ? QTAIM_LINE_NSCAN : n_scan);
     qtaim_basin_frame(fd, c.frame);
 
@@ -1100,21 +1409,27 @@ int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const 
     }
     int converged = 0;
     while (status == QTAIM_OK) {
-        double eN = 0.0, eE = 0.0, inN = 0.0, inE = 0.0;
+        double eN = 0.0, eL = 0.0, eE = 0.0, inN = 0.0, inL = 0.0, inE = 0.0;
         for (int32_t k = 0; k < n; ++k) {
             eN += cells[k].out_N;
+            eL += cells[k].out_L;
             eE += cells[k].out_E;
             inN += cells[k].in_N;
+            inL += cells[k].in_L;
             inE += cells[k].in_E;
         }
-        converged = eN + inN <= c.tol_N && (!fd->compute_iqa || eE + inE <= c.tol_E);
+        int over_L = eL + inL > c.tol_L;
+        converged = eN + inN <= c.tol_N && !over_L && (!fd->compute_iqa || eE + inE <= c.tol_E);
         if (converged) break;
         /* halving in phi cannot remove what the meridians leave */
-        if (eN <= 0.25 * c.tol_N && (!fd->compute_iqa || eE <= 0.25 * c.tol_E)) break;
+        if (eN <= 0.25 * c.tol_N && (!over_L || eL <= 0.25 * c.tol_L) && (!fd->compute_iqa || eE <= 0.25 * c.tol_E)) {
+            break;
+        }
         double total_score = 0.0;
         int32_t nr = 0;
         for (int32_t k = 0; k < n; ++k) {
-            double sc = cells[k].out_N / c.tol_N + (fd->compute_iqa ? cells[k].out_E / c.tol_E : 0.0);
+            double sc = cells[k].out_N / c.tol_N + (over_L ? cells[k].out_L / c.tol_L : 0.0) +
+                        (fd->compute_iqa ? cells[k].out_E / c.tol_E : 0.0);
             if (sc > 0.0 && cells[k].b - cells[k].a > 1e-6) {
                 rank[nr].score = sc;
                 rank[nr].idx = k;
@@ -1170,7 +1485,9 @@ int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const 
             rep->n_points = n_points;
             int64_t bad = total->n_unconverged + n_unresolved;
             rep->n_unconverged_panels = bad > INT32_MAX ? INT32_MAX : (int32_t)bad;
-            rep->converged = converged && n_unresolved == 0;
+            /* the radial rule has to have met its tolerances too, panels accepted at the bisection limit and all */
+            rep->converged = converged && n_unresolved == 0 && total->err_N <= t->N && total->err_L <= c.tol_L &&
+                             (!fd->compute_iqa || total->err_V <= t->E);
         }
     }
     free(cells);

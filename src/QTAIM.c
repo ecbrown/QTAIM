@@ -1791,6 +1791,31 @@ QTAIM_INTERNAL void qtaim_gauss_legendre(int n, double *x_out, double *w_out)
 
 /* Locate true (3,-3) electron-density attractors (accounting for inward proton shifts in X-H bonds)
  * with mirror-plane bit-symmetrization and bond-adaptive capture radii. */
+/* The unit of length of the basin integration, bohr: 1 for ordinary molecules. Where two nuclei, or two of the
+ * attractors (n_attr may be 0), are closer than 1 bohr it is their distance, so that the lengths built into the
+ * integrator shrink with the structure (muonic and other exotic cases, densities scaled down). */
+static double qtaim_basin_unit(const qtaim_wfn *wfn, int32_t n_attr, const double *attr_xyz)
+{
+    double d2_min = 1.0;
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        for (int32_t b = 0; b < a; ++b) {
+            if (!(wfn->atomic_Z[a] > 0.0 && wfn->atomic_Z[b] > 0.0)) continue;
+            double dx = wfn->atom_xyz[3 * a] - wfn->atom_xyz[3 * b];
+            double dy = wfn->atom_xyz[3 * a + 1] - wfn->atom_xyz[3 * b + 1];
+            double dz = wfn->atom_xyz[3 * a + 2] - wfn->atom_xyz[3 * b + 2], d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < d2_min && d2 > 1e-8) d2_min = d2;
+        }
+    }
+    for (int32_t a = 0; a < n_attr; ++a) {
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = attr_xyz[3 * a] - attr_xyz[3 * b], dy = attr_xyz[3 * a + 1] - attr_xyz[3 * b + 1];
+            double dz = attr_xyz[3 * a + 2] - attr_xyz[3 * b + 2], d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < d2_min && d2 > 1e-8) d2_min = d2;
+        }
+    }
+    return d2_min < 1.0 ? sqrt(d2_min) : 1.0;
+}
+
 QTAIM_INTERNAL void qtaim_find_basin_attractors(
     const qtaim_wfn *wfn,
     double *att_xyz,
@@ -1807,6 +1832,7 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
 
     double *scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
     if (!scratch) return;
+    double u = qtaim_basin_unit(wfn, 0, NULL);
 
     for (int32_t a = 0; a < nat; ++a) {
         const double *nuc = &wfn->atom_xyz[3 * a];
@@ -1820,16 +1846,16 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
             if (d < min_nn) min_nn = d;
         }
         double leash = 0.20 * min_nn;
-        if (leash > 0.25) leash = 0.25;
-        if (leash < 0.005) leash = 0.005;
+        if (leash > 0.25 * u) leash = 0.25 * u;
+        if (leash < 0.005 * u) leash = 0.005 * u;
 
         double cur[3] = {nuc[0], nuc[1], nuc[2]};
         double rho_c = 0.0, g[3] = {0.0};
         qtaim_eval_density_point_buf(wfn, cur, 1, scratch, &rho_c, g, NULL, NULL, NULL, NULL);
-        double h = (0.25 * leash < 0.015) ? (0.25 * leash) : 0.015;
+        double h = (0.25 * leash < 0.015 * u) ? (0.25 * leash) : 0.015 * u;
         for (int it = 0; it < 120; ++it) {
             double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-            if (gn < 1e-12 || h < 1e-6) break;
+            if (gn < 1e-12 || h < 1e-6 * u) break;
             double cand[3] = {cur[0] + h * (g[0] / gn), cur[1] + h * (g[1] / gn), cur[2] + h * (g[2] / gn)};
             double sx = cand[0] - nuc[0], sy = cand[1] - nuc[1], sz = cand[2] - nuc[2];
             if (sx * sx + sy * sy + sz * sz > leash * leash) {
@@ -1903,8 +1929,8 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
             if (d < min_nn) min_nn = d;
         }
         double r_cap = 0.12 * min_nn;
-        if (r_cap > 0.04) r_cap = 0.04;
-        if (r_cap < 0.008) r_cap = 0.008;
+        if (r_cap > 0.04 * u) r_cap = 0.04 * u;
+        if (r_cap < 0.008 * u) r_cap = 0.008 * u;
         att_cap[a] = r_cap;
     }
 
@@ -2109,6 +2135,53 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
     return QTAIM_OK;
 }
 
+/* Fits the capture radii of fd (fd->attr_cap == cap) and integrates its basin, or with dir3 one ray of it, in the unit
+ * of length of the case. nucleus, where not NULL, is where the rays of the target are to start: it is used only if it
+ * ascends to the target, else they start at fd->origin. fd->origin and fd->origin_Z are left as used. The report has
+ * converged = 0 where a capture ball or a listed attractor could not be verified. */
+static int32_t qtaim_basin_run(qtaim_ctx *ctx, const qtaim_wfn *wfn, qtaim_basin_field *fd, double *cap, const double *nucleus,
+                               double nucleus_Z, const qtaim_ray_tol *tol, int32_t n_scan, int32_t n_sectors,
+                               int64_t max_rays, const double *dir3, qtaim_ray_accum *tot, qtaim_basin_report *rep)
+{
+    double unit = qtaim_basin_unit(wfn, fd->n_attr, fd->attr_xyz);
+    qtaim_basin_view *view = NULL;
+    qtaim_basin_field in_unit = *fd;
+    if (unit < 1.0) {
+        view = qtaim_basin_view_create(fd, unit);
+        if (!view) return QTAIM_ERR_NOMEM;
+        in_unit = *qtaim_basin_view_field(view);
+        cap = (double *)in_unit.attr_cap;
+    }
+    int32_t bad_balls = qtaim_basin_fit_capture(&in_unit, cap);
+    int32_t status = bad_balls < 0 ? bad_balls : QTAIM_OK;
+    if (status == QTAIM_OK && nucleus) {
+        double x[3] = {nucleus[0] / unit, nucleus[1] / unit, nucleus[2] / unit};
+        double *scratch = (double *)malloc((size_t)fd->n_scratch * sizeof(double));
+        if (!scratch) {
+            status = QTAIM_ERR_NOMEM;
+        } else if (qtaim_basin_owner(&in_unit, x, 3e-7, scratch, NULL, NULL) == fd->target) {
+            for (int q = 0; q < 3; ++q) {
+                fd->origin[q] = nucleus[q];
+                in_unit.origin[q] = x[q];
+            }
+            fd->origin_Z = nucleus_Z;
+            in_unit.origin_Z = nucleus_Z * unit;
+        }
+        free(scratch);
+    }
+    if (status == QTAIM_OK) {
+        status = dir3 ? qtaim_basin_ray(&in_unit, tol, dir3, tot)
+                      : qtaim_basin_cubature(ctx, &in_unit, tol, n_scan, n_sectors, max_rays, tot, rep);
+    }
+    if (status == QTAIM_OK && bad_balls > 0 && rep) rep->converged = 0;
+    if (status == QTAIM_OK && unit < 1.0) {
+        for (int q = 0; q < 3; ++q) tot->dip[q] *= unit;
+        tot->vol *= unit * unit * unit;
+    }
+    qtaim_basin_view_destroy(view);
+    return status;
+}
+
 static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const double center[3], double Z,
                                   const qtaim_ray_accum *tot, int32_t compute_iqa, qtaim_atom_result *ar_out)
 {
@@ -2152,15 +2225,10 @@ static int32_t qtaim_integrate_atom_tol(
     int32_t status = qtaim_wfn_basin_field(wfn, a_idx, compute_iqa, att, u, &fd);
     qtaim_ray_tol tol = {tol_N, tol_L, tol_E};
     qtaim_ray_accum tot;
-    int32_t bad_balls = 0;
     if (status == QTAIM_OK) {
-        bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
-        if (bad_balls < 0) status = bad_balls;
+        status = qtaim_basin_run(ctx, wfn, &fd, att + 3 * wfn->n_atoms, NULL, 0.0, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32,
+                                 max_rays, NULL, &tot, rep_out);
     }
-    if (status == QTAIM_OK) {
-        status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot, rep_out);
-    }
-    if (status == QTAIM_OK && bad_balls > 0 && rep_out) rep_out->converged = 0;
     if (status == QTAIM_OK) {
         qtaim_atom_from_accum(wfn, a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa, ar_out);
     }
@@ -2291,6 +2359,7 @@ static int32_t qtaim_attractor_basin(
     /* the list of the caller replaces the one attractor per nucleus; a maximum within 0.3 bohr of a nucleus is
      * that atom's, and its rays start on the nucleus */
     int32_t nucleus = -1;
+    double unit = qtaim_basin_unit(wfn, n_attractors, attractor_xyz);
     for (int32_t a = 0; a < n_attractors; ++a) {
         const double *x = &attractor_xyz[3 * a];
         double nn = 1e30;
@@ -2301,7 +2370,7 @@ static int32_t qtaim_attractor_basin(
             if (d < nn) nn = d;
         }
         double r = 0.12 * nn;
-        cap[a] = r > 0.04 ? 0.04 : (r < 0.008 ? 0.008 : r);
+        cap[a] = r > 0.04 * unit ? 0.04 * unit : (r < 0.008 * unit ? 0.008 * unit : r);
         if (cap_limit && cap_limit[a] < cap[a]) cap[a] = cap_limit[a];
         weight[a] = 1.0;
         int32_t k = qtaim_nucleus_of_maximum(wfn, x);
@@ -2315,17 +2384,14 @@ static int32_t qtaim_attractor_basin(
     fd.attr_xyz = attractor_xyz;
     fd.attr_cap = cap;
     fd.attr_weight = weight;
-    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : &attractor_xyz[3 * target];
-    for (int q = 0; q < 3; ++q) fd.origin[q] = origin[q];
-    fd.origin_Z = nucleus >= 0 ? wfn->atomic_Z[nucleus] : 0.0;
+    for (int q = 0; q < 3; ++q) fd.origin[q] = attractor_xyz[3 * target + q];
+    fd.origin_Z = 0.0;
     qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, QTAIM_BASIN_TOL_E};
     qtaim_ray_accum tot;
-    int32_t bad_balls = qtaim_basin_fit_capture(&fd, cap);
-    int32_t status = bad_balls < 0 ? bad_balls
-                     : qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
-                                            report_out);
+    int32_t status = qtaim_basin_run(ctx, wfn, &fd, cap, nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : NULL,
+                                     nucleus >= 0 ? wfn->atomic_Z[nucleus] : 0.0, &tol, (n_theta + 3) / 4,
+                                     (n_phi + 31) / 32, max_rays, NULL, &tot, report_out);
     if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
-    if (status == QTAIM_OK && bad_balls > 0 && report_out) report_out->converged = 0;
     free(buf);
     qtaim_wfn_field_free(u);
     return status;
@@ -2569,10 +2635,8 @@ int32_t qtaim_ray_basin_integrals(
     qtaim_ray_accum a;
     memset(&a, 0, sizeof(a));
     if (rc == QTAIM_OK) {
-        int32_t bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
-        if (bad_balls < 0) rc = bad_balls;
+        rc = qtaim_basin_run(NULL, wfn, &fd, att + 3 * wfn->n_atoms, NULL, 0.0, &tol, 0, 0, 0, dir3, &a, NULL);
     }
-    if (rc == QTAIM_OK) rc = qtaim_basin_ray(&fd, &tol, dir3, &a);
     free(att);
     qtaim_wfn_field_free(u);
     if (rc != QTAIM_OK) return rc;

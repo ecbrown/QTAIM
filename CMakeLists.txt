@@ -359,6 +359,16 @@ add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amal
 # both write the same scratch file in the build directory
 set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PROPERTIES RESOURCE_LOCK angular_bounds_wfx)
 
+# 13. Basin integrals against exact and independently computed references; models that reported converged while wrong
+add_executable(test_basin_exact_c tests/test_basin_exact.c)
+target_link_libraries(test_basin_exact_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_basin_exact_c FALSE)
+if(UNIX)
+  target_link_libraries(test_basin_exact_c PRIVATE m)
+endif()
+add_test(NAME stack1_basin_exact COMMAND test_basin_exact_c)
+set_tests_properties(stack1_basin_exact PROPERTIES TIMEOUT 5400)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
@@ -368,7 +378,8 @@ endif()
 # 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
 # stack2_* and stack3_*; the long C tests are listed here; any other test is quick.
 set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib
-    stack1_density_basins stack1_density_basins_amalgamated)
+    stack1_density_basins stack1_density_basins_amalgamated
+    stack1_basin_exact)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   if(t MATCHES "^stack[23]_")
