@@ -1,9 +1,10 @@
 /*
  * test_symmetry.c -- 1.7.1 uses no molecular symmetry shortcut. QTAIM_SYM_MAXIMAL integrates every atom (and gives
  * the same numbers as QTAIM_SYM_C1), no mirror plane confines an ascent, the zero-ODE surface solver never takes
- * the mirror disk, and the crystal shortcuts need a k set that keeps the cubic group. The molecular cases are ones
- * that 1.6.0 and 1.7.0 got wrong: there a symmetry of the nuclei was accepted after the density agreed at two points
- * near their centre.
+ * the mirror disk, and the crystal shortcuts need the cubic group. Most of the molecular cases are ones that 1.6.0
+ * and 1.7.0 got wrong (the polarised bond is right in 1.7.0): there a symmetry of the nuclei was accepted after the
+ * density agreed at two points near their centre. Two refusals that came with it: the zero-ODE surface solver refuses a pair with a density
+ * maximum between its nuclei (Li2), and the crystal models refuse cells whose lattice sums would be cut short.
  * SPDX-License-Identifier: MIT
  */
 #include "QTAIM.h"
@@ -190,6 +191,57 @@ int main(void)
         qtaim_crystal_destroy(cr);
     }
     done("crystals");
+    { /* cells whose lattice sums would be cut short (a vector of the 22 bohr sphere outside the index box, or more
+       * than 512 in it) are refused at construction, in every k grid; 1.7.0 returned wrong numbers there with
+       * QTAIM_OK (BCC a = 3.0: octants 724 electrons per cell, full sphere 531). The edges are a = 5.728312 (BCC),
+       * 7.137743 (rock salt). */
+        static const double bcc_bad[2] = {3.0, 3.5}, lih_bad[2] = {3.5, 4.0};
+        for (int i = 0; i < 2; ++i) {
+            for (int32_t nk = 0; nk <= 3; nk += 3) {
+                qtaim_crystal *cr = qtaim_crystal_create_bcc_li(bcc_bad[i], nk);
+                CHECK(cr == NULL, "BCC a = %g, nk %d: built", bcc_bad[i], (int)nk);
+                cr = qtaim_crystal_create_rocksalt_lih(lih_bad[i], nk);
+                CHECK(cr == NULL, "rock salt a = %g, nk %d: built", lih_bad[i], (int)nk);
+            }
+        }
+        qtaim_crystal *cr = qtaim_crystal_create_bcc_li(5.728, 3);
+        CHECK(cr == NULL, "BCC a = 5.728: built");
+        cr = qtaim_crystal_create_bcc_li(5.729, 3);
+        CHECK(cr != NULL, "BCC a = 5.729: refused");
+        qtaim_crystal_destroy(cr);
+        cr = qtaim_crystal_create_rocksalt_lih(7.137, 3);
+        CHECK(cr == NULL, "rock salt a = 7.137: built");
+        cr = qtaim_crystal_create_rocksalt_lih(7.138, 3);
+        CHECK(cr != NULL, "rock salt a = 7.138: refused");
+        qtaim_crystal_destroy(cr);
+    }
+    done("crystal cells cut short");
+    { /* Li2: a density maximum midway between the nuclei, so no single surface between the two atoms; each meets it at
+       * a saddle of its own, and which one the smallest sample picked was decided by rounding (1.7.0 took the mirror
+       * disk). Refused in both orientations, for the def2-TZVP file and for a caveman Li2 with and without a 1e-3 bohr
+       * tilt of one nucleus. */
+        char path[1024];
+        int32_t fmt = 0, rep = 0, st = 0;
+        double oerr = 1.0, e = 0.0;
+        snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+        qtaim_wfn *w[3];
+        w[0] = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+        const double Z[2] = {3.0, 3.0}, x0[6] = {0.0, 0.0, -2.525, 0.0, 0.0, 2.525}, x1[6] = {0.0, 0.0, -2.525, 1e-3, 0.0, 2.525};
+        w[1] = qtaim_wfn_from_caveman(ctx, 2, Z, x0, 0, 1, &e);
+        w[2] = qtaim_wfn_from_caveman(ctx, 2, Z, x1, 0, 1, &e);
+        static const char *name[3] = {"Li2 def2-TZVP", "Li2 caveman", "Li2 caveman, tilted"};
+        for (int k = 0; k < 3; ++k) {
+            CHECK(w[k] != NULL, "%s", name[k]);
+            for (int a = 0; a < 2; ++a) {
+                qtaim_zero_ode_ias_result ias;
+                int32_t rc = qtaim_ias_gauss_maxwell_zero_ode(ctx, w[k], a, 1 - a, 8.0, 8, 2, &ias);
+                CHECK(rc == QTAIM_ERR_UNSUPPORTED && ias.N_elec == 0.0, "%s, cup %d: zero-ODE rc %d, N %.6f", name[k], a,
+                      (int)rc, ias.N_elec);
+            }
+            qtaim_wfn_destroy(w[k]);
+        }
+    }
+    done("Li2 zero-ODE refused");
     qtaim_ctx_destroy(ctx);
     printf("PASS: no symmetry shortcut\n");
     return 0;

@@ -362,6 +362,7 @@ set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PRO
 # 13. No symmetry shortcut in 1.7.1: cases that the two-point symmetry test of 1.6.0 and 1.7.0 got wrong
 add_executable(test_symmetry_c tests/test_symmetry.c)
 target_link_libraries(test_symmetry_c PRIVATE qtaim)
+target_compile_definitions(test_symmetry_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 qtaim_apply_c_flags(test_symmetry_c FALSE)
 add_test(NAME stack1_symmetry_off COMMAND test_symmetry_c)
 

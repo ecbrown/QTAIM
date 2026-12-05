@@ -33,7 +33,7 @@ qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim; despite the name it uses steepest-ascent ray bisection and a steepest-ascent Becke-grid V_IQA and is not trajectory-free.";
-qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology (Indeterminate where libqtaim refuses it because the k set does not keep the cubic group), and Symmetry == C1 cell populations.";
+qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology (Indeterminate where libqtaim refuses it: the cubic group must map the lattice, the atoms and the k set with its weights and band occupations onto themselves), and Symmetry == C1 cell populations; a Failure tagged CCrystalRefused where libqtaim refuses the cell because its lattice sums would be cut short.";
 qtaimCDyadicWittRoundTrip::usage = "qtaimCDyadicWittRoundTrip[mat3x3] embeds a 3x3 dyadic into G_{4,4,0} Witt bivectors and recovers it via libqtaim.";
 qtaimCMaxwellFaradayStress44::usage = "qtaimCMaxwellFaradayStress44[eVec3, bVec3, cAU] calls qtaim_maxwell_faraday_stress44 in libqtaim.";
 qtaimCCovariantDipole44::usage = "qtaimCCovariantDipole44[dRaw3, qNet, shiftY3] calls qtaim_covariant_dipole44 in libqtaim.";
@@ -663,6 +663,8 @@ qtaimCCrystalAudit[kind_String, aBohr_: 6.597, nkMP_Integer: 0] := Module[
     nBasis = 1; ffi["crystBccLi"][N[aBohr], nkMP],
     nBasis = 2; ffi["crystRockLiH"][N[aBohr], nkMP]
   ];
+  (* libqtaim 1.7.1 refuses a cell whose lattice sums would be cut short: the constructor returns NULL *)
+  If[NullRawPointerQ[crPtr], Return[Failure["CCrystalRefused", <|"Crystal" -> kind, "aBohr" -> N[aBohr]|>], Module]];
   ctx = ffi["ctxCreate"][2, 4];
   pFlux  = allocZeroDouble[2];
   pNBRC  = allocZeroInt32[4];

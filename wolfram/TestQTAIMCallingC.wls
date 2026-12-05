@@ -183,6 +183,24 @@ nnaRays = Table[{qtaimRayBasinIntegrals[wfnNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]],
 assertTrue[Max[Abs[nnaRays[[All, 1]] - nnaRays[[All, 2]]]] < 2.*^-9 && nnaRays[[1, 2]] < 2.*^-8,
   "WL15 <-> C17 rays of the basin between two close saddles: " <> ToString[InputForm[nnaRays]]];
 
+(* A pair with a maximum between its nuclei has no single surface between them. A third centre midway with a broad
+   maximum: the samples on the segment show two minima, and both stacks refuse before any saddle is chosen *)
+specTri = <|"atomicZ" -> {1.0, 1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, -1.5}, {0.0, 0.0, 1.5}, {0.0, 0.0, 0.0}},
+  "shells" -> Table[<|"atom" -> k, "l" -> 0, "exponents" -> {1.0}, "coeffs" -> {1.0}|>, {k, 3}], "cart" -> 1,
+  "coeffsAreNorm" -> 1, "noOcc" -> {1.0, 1.0, 1.0}, "noC" -> IdentityMatrix[3] * 1.0|>;
+iasTriWL = qtaimIASGaussMaxwellZeroODE[qtaimCreateGTOWfn[specTri], 0, 1, 4.8, 8, 2];
+iasTriC = qtaimCIASGaussMaxwellZeroODE[specTri, 0, 1, 4.8, 8, 2, 2, 4];
+assertTrue[FailureQ[iasTriWL] && First[iasTriWL] === "MaximumBetweenPair" && FailureQ[iasTriC] &&
+    iasTriC[[2]]["Code"] == -8,
+  "WL15 <-> C17 zero-ODE surface refused with a maximum between the pair: " <> ToString[InputForm[{iasTriWL, iasTriC}]]];
+(* The outer centres of the pitchfork model: its two saddles lie closer together than the samples. C17 finds one from
+   its further seeds and refuses because its bond path ends at the central maximum; the native solver has no further
+   seeds and stops at the maximum the smallest sample leads to. Both fail; neither returns a surface *)
+iasNNAWL = qtaimIASGaussMaxwellZeroODE[wfnNNA, 0, 1, 4.8, 8, 2];
+iasNNAC = qtaimCIASGaussMaxwellZeroODE[specNNA, 0, 1, 4.8, 8, 2, 2, 4];
+assertTrue[FailureQ[iasNNAWL] && FailureQ[iasNNAC] && iasNNAC[[2]]["Code"] == -8,
+  "WL15 / C17 zero-ODE surface refused between close saddles: " <> ToString[InputForm[{iasNNAWL[[1]], iasNNAC}]]];
+
 (* The same pair 34 bohr apart, where probing must go past the far nucleus and a ray ends at its last probed radius *)
 specFar = <|specH2p, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 34.0}}, "noC" -> {{1.0, 1.0} / Sqrt[2.0]}|>;
 wfnFar = qtaimCreateGTOWfn[specFar];
@@ -267,6 +285,9 @@ assertTrue[crLiH["maxMirrorNormalFlux"] < 1.*^-14 && crLiH["torusEulerChi"] == 0
 assertTrue[crLiH["SymVsC1_MaxPopDiff"] < 1.5*^-2 && crLiH["q_SymMaximal"][[1]] > 0.5 &&
   Abs[Total[crLiH["N_SymMaximal"]] - 4.0] < 4.*^-2,
   "Rock-Salt LiH Fm-3m == C1 ionic charge transfer & neutral cell closure"];
+(* A compressed cell whose lattice sums would be cut short is refused: a failure, not zeros *)
+crLiBad = qtaimCCrystalAudit["BCC_Li", 3.0, 3];
+assertTrue[FailureQ[crLiBad] && First[crLiBad] === "CCrystalRefused", "BCC Li a = 3.0 refused: " <> ToString[InputForm[crLiBad]]];
 
 (* 5. Cross-Stack WL15 <-> C17 G_{4,4,0}, Dyadic <-> Witt, Faraday Stress, Covariant Dipole, & MTH Parity *)
 mTest = {{1.25, -0.40, 0.15}, {-0.40, -2.10, 0.33}, {0.15, 0.33, 0.55}};

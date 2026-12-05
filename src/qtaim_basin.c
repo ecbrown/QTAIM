@@ -504,7 +504,7 @@ static double qtaim_ray_step(const qtaim_basin_field *fd, const double dir[3], d
 /* seg[2 k], seg[2 k + 1]: start and end of segment k; an end < 0 means infinity. cross receives the crossings in
  * order of increasing radius. unresolved is set when the segments cannot be vouched for: an ascent ended on a
  * maximum missing from the list, or the probes ran out before the ray had left every centre behind. Returns the
- * number of segments. */
+ * number of segments, or -1 when the probe list cannot be allocated (the ray is then not traced at all). */
 static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], int32_t to_infinity, double *scratch,
                               double *seg, qtaim_crossing *cross, int *n_cross, int *overflow, int *unresolved)
 {
@@ -516,10 +516,7 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     double reach = qtaim_basin_reach(fd);
     if (fd->n_attr <= 1 && reach == 0.0) return 1; /* one centre: all of space */
     qtaim_ray_scan *s = (qtaim_ray_scan *)malloc(sizeof(qtaim_ray_scan));
-    if (!s) {
-        *overflow = 1;
-        return 0;
-    }
+    if (!s) return -1;
     s->fd = fd; s->dir = dir; s->scratch = scratch; s->overflow = 0; s->unlisted = 0;
     double cap = fd->attr_cap[fd->target];
     double r_far = 100.0 * reach > QTAIM_RAY_FAR ? 100.0 * reach : QTAIM_RAY_FAR; /* "far" is a windows.h macro */
@@ -550,8 +547,7 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     qtaim_probe *scan = (qtaim_probe *)malloc((size_t)n_scan * sizeof(qtaim_probe));
     if (!scan) {
         free(s);
-        *overflow = 1;
-        return 0;
+        return -1;
     }
     memcpy(scan, s->p, (size_t)n_scan * sizeof(qtaim_probe));
     for (int i = 1; i + 1 < n_scan && !s->overflow; ++i) {
@@ -757,6 +753,7 @@ static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *t
 typedef struct qtaim_ray_out {
     qtaim_ray_accum a;   /* per steradian, in-basin segments only */
     int             unresolved;
+    int             nomem; /* the ray could not be traced: an allocation failed */
     uint64_t        sig; /* which interatomic surfaces the ray meets, and in what order */
 } qtaim_ray_out;
 
@@ -769,6 +766,11 @@ static void qtaim_ray_eval(const qtaim_basin_field *fd, const qtaim_ray_tol *tol
     int n_cross = 0, overflow = 0, unresolved = 0;
     int ns = qtaim_ray_segments(fd, dir, fd->compute_iqa, scratch, seg, cross, &n_cross, &overflow, &unresolved);
     memset(out, 0, sizeof(*out));
+    if (ns < 0) { /* no ray at all: the caller returns QTAIM_ERR_NOMEM */
+        out->nomem = 1;
+        out->unresolved = 1;
+        return;
+    }
     out->unresolved = unresolved || overflow;
     for (int k = 0; integrate && k < ns; ++k) {
         qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], scratch, &out->a);
@@ -794,7 +796,7 @@ int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *t, con
     qtaim_ray_eval(fd, &tol, dir, 1, scratch, &o);
     *out = o.a;
     free(scratch);
-    return QTAIM_OK;
+    return o.nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
 }
 
 /* ---- adaptive iterated cubature over the directions ----
@@ -848,6 +850,7 @@ typedef struct qtaim_line {
     double          err_N, err_E; /* of the rule along the meridian */
     int64_t         n_rays;
     int64_t         n_unresolved; /* rays, placing rays included, whose segments cannot be vouched for */
+    int32_t         nomem;        /* some ray of the meridian could not be traced */
     int32_t         status;
 } qtaim_line;
 
@@ -868,6 +871,7 @@ static void qtaim_line_ray(const qtaim_cub *c, qtaim_line *ln, double theta, int
     qtaim_ray_eval(c->fd, &c->ray_tol, d, integrate, scratch, out);
     ln->n_rays += 1;
     ln->n_unresolved += out->unresolved;
+    ln->nomem |= out->nomem;
     ln->val.n_points += out->a.n_points;
 }
 
@@ -1025,7 +1029,7 @@ static void qtaim_line_worker(qtaim_int begin, qtaim_int end, int32_t tid, void 
     for (qtaim_int i = begin; i < end; ++i) {
         if (!scratch || !pan) continue;
         qtaim_line_integrate(lj->c, &lj->lines[i], scratch, pan);
-        lj->lines[i].status = QTAIM_OK;
+        lj->lines[i].status = lj->lines[i].nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
     }
     free(scratch);
     free(pan);

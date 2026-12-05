@@ -297,6 +297,14 @@ int32_t qtaim_crystal_kgrid_info(
 }
 
 
+/* The most lattice images (copies of the cell's functions) that the density keeps at one point */
+#define QTAIM_CRYSTAL_MAX_IMAGES 512
+
+/* The lattice sums of the two models run over the vectors R = i a1 + j a2 + k a3 with |R| <= r_cut and |i|, |j|,
+ * |k| <= max_shell, and the density at a point keeps at most QTAIM_CRYSTAL_MAX_IMAGES of them, in that order. Where the
+ * box misses a vector of the sphere, or the sphere holds more vectors than that cap, the sums are cut short and the
+ * cell loses the symmetry of its lattice (1.6.0 and 1.7.0 then returned wrong numbers with QTAIM_OK). Such a cell is
+ * refused with QTAIM_ERR_UNSUPPORTED; both tests count lattice vectors, so every platform decides alike. */
 static int32_t qtaim_crystal_build_lattice_shells(qtaim_crystal *cr, int32_t max_shell, double r_cut)
 {
     int32_t cap = (2 * max_shell + 1) * (2 * max_shell + 1) * (2 * max_shell + 1);
@@ -317,6 +325,35 @@ static int32_t qtaim_crystal_build_lattice_shells(qtaim_crystal *cr, int32_t max
                     R[3 * cnt + 1] = ry;
                     R[3 * cnt + 2] = rz;
                     ++cnt;
+                }
+            }
+        }
+    }
+    if (cnt > QTAIM_CRYSTAL_MAX_IMAGES) {
+        free(R);
+        return QTAIM_ERR_UNSUPPORTED;
+    }
+    /* |n_q| <= r_cut |b_q| / (2 pi) for every vector of the sphere: search past the box up to that bound */
+    int32_t reach[3];
+    for (int q = 0; q < 3; ++q) {
+        const double *b = &cr->rec_vec[3 * q];
+        double n = floor(r_cut * sqrt(b[0] * b[0] + b[1] * b[1] + b[2] * b[2]) / QTAIM_TWO_PI) + 1.0;
+        if (!(n <= 1000.0)) {
+            free(R);
+            return QTAIM_ERR_UNSUPPORTED; /* a cell this small cannot keep its sums within the box */
+        }
+        reach[q] = (int32_t)n;
+    }
+    for (int32_t i = -reach[0]; i <= reach[0]; ++i) {
+        for (int32_t j = -reach[1]; j <= reach[1]; ++j) {
+            for (int32_t k = -reach[2]; k <= reach[2]; ++k) {
+                if (abs(i) <= max_shell && abs(j) <= max_shell && abs(k) <= max_shell) continue;
+                double rx = i * a1[0] + j * a2[0] + k * a3[0];
+                double ry = i * a1[1] + j * a2[1] + k * a3[1];
+                double rz = i * a1[2] + j * a2[2] + k * a3[2];
+                if (rx * rx + ry * ry + rz * rz <= r_cut * r_cut) {
+                    free(R);
+                    return QTAIM_ERR_UNSUPPORTED;
                 }
             }
         }
@@ -850,15 +887,15 @@ static void qtaim_crystal_eval_point(
     /* 2. Hoist active lattice-image AO jets ONCE per xyz (zero exp/cos/sin inside k-loop!) */
     int32_t nb = cr->n_bands;
     int n_jet = (req_order == 0) ? 1 : ((req_order == 1) ? 4 : 10);
-    int32_t act_ir[512];
-    double  act_jet[512][4][10];
+    int32_t act_ir[QTAIM_CRYSTAL_MAX_IMAGES];
+    double  act_jet[QTAIM_CRYSTAL_MAX_IMAGES][4][10];
     int32_t n_act = 0;
 
     if (cr->kind == QTAIM_CRYST_BCC_LI) {
         double al = cr->alpha_val_li;
         double ns = pow(2.0 * al / QTAIM_PI, 0.75);
         double np = ns * 2.0 * sqrt(al);
-        for (int32_t ir = 0; ir < cr->n_lat_vecs && n_act < 512; ++ir) {
+        for (int32_t ir = 0; ir < cr->n_lat_vecs && n_act < QTAIM_CRYSTAL_MAX_IMAGES; ++ir) {
             const double *Rv = &cr->lat_R[3 * ir];
             double dx = xyz[0] - Rv[0], dy = xyz[1] - Rv[1], dz = xyz[2] - Rv[2];
             double r2 = dx * dx + dy * dy + dz * dz;
@@ -909,7 +946,7 @@ static void qtaim_crystal_eval_point(
     } else {
         double al_pair[2] = {cr->alpha_val_li, cr->alpha_val_h};
         double n_pair[2] = {pow(2.0 * al_pair[0] / QTAIM_PI, 0.75), pow(2.0 * al_pair[1] / QTAIM_PI, 0.75)};
-        for (int32_t ir = 0; ir < cr->n_lat_vecs && n_act < 512; ++ir) {
+        for (int32_t ir = 0; ir < cr->n_lat_vecs && n_act < QTAIM_CRYSTAL_MAX_IMAGES; ++ir) {
             const double *Rv = &cr->lat_R[3 * ir];
             int any_hit = 0;
             double (*aj)[10] = act_jet[n_act];
@@ -1195,12 +1232,12 @@ static int qtaim_crystal_integral_coords(const double v[3], const double dual9[9
     return 1;
 }
 
-/* 1 when the symmetry of the crystal density under the cubic point group O_h about each atom is guaranteed by
- * construction: the two built-in models use a cubic lattice, a sphere of lattice vectors and s and p functions of one
- * exponent per atom, so their Bloch states at the image of k are the images of those at k. That makes the density
- * cubic when the lattice and every atom are mapped onto themselves (modulo the lattice) and the set of k points is
- * mapped onto itself with equal weights and equal band occupations, which is checked here for the generators of O_h.
- * A Monkhorst-Pack set of the rock-salt cell with an even number of points per axis is not mapped onto itself. */
+/* 1 when the cubic point group O_h about each atom passes the tests the octants and the torus sites rest on: the
+ * lattice and every atom are mapped onto themselves (modulo the lattice), and the set of k points onto itself with
+ * equal weights and equal band occupations, checked here for the generators of O_h. The two built-in models use a
+ * cubic lattice, a sphere of lattice vectors and s and p functions of one exponent per atom, and the constructors
+ * refuse a cell whose lattice sums would be cut short. A Monkhorst-Pack set of the rock-salt cell with an even number
+ * of points per axis is not mapped onto itself. */
 static int qtaim_crystal_keeps_cubic_group(const qtaim_crystal *cr)
 {
     static const double gen[3][9] = {

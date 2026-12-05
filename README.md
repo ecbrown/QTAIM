@@ -95,14 +95,20 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 
 ## Changes in 1.7.1
 
-**Symmetry shortcuts are off in 1.7.1; the warning for 1.6.0 and 1.7.0 stands.** Those versions accepted a mirror
-plane, inversion centre or twofold or threefold axis of the nuclei once the density agreed at two points near the
-centre of the nuclei. Where the nuclei are more symmetric than the density (fields, core holes, charge-localised or
-broken-symmetry states, unequal basis sets on equivalent atoms), `qtaim_integrate_basins`, `_sym`, `_flat` and
-`_zero_ode` could copy one atom's results onto an inequivalent atom, and false mirror planes changed the basins of
-every basin call, `QTAIM_SYM_C1` and the single-atom calls included, all with `QTAIM_OK`: two protons 20 bohr apart
-with the electron on one gave one electron on each. Do not rely on basin results of 1.6.0 or 1.7.0 where the density
-may be less symmetric than the nuclei.
+**Symmetry shortcuts are off in 1.7.1; the warning for 1.6.0 and 1.7.0 stands.** Those versions accepted a mirror plane,
+inversion centre or twofold or threefold axis of the nuclei once the density agreed at two points near the centre of the
+nuclei. Where the nuclei are more symmetric than the density (fields, core holes, charge-localised or broken-symmetry
+states, unequal basis sets on equivalent atoms), `qtaim_integrate_basins`, `_sym`, `_flat` and `_zero_ode` could copy
+one atom's results onto an inequivalent atom, and false mirror planes changed the basins of every basin call,
+`QTAIM_SYM_C1` and the single-atom calls included, often with `QTAIM_OK`. Two protons 20 bohr apart with the electron on
+the first gave one electron on each, with `QTAIM_OK` in 1.6.0, and in 1.7.0 once the second proton carries a trace of
+the orbital (without it 1.7.0 returns -6). In 1.7.0, an unequally occupied pair facing a third atom also came out wrong
+beyond the requested tolerance from `QTAIM_SYM_C1` and from the single-atom calls, reported converged. Do not rely on
+basin results of 1.6.0 or 1.7.0 where the density may be less symmetric than the nuclei. Their built-in crystal models
+also cut the lattice sums short below a = 5.185450 bohr (BCC Li) and 6.350853 bohr (rock-salt LiH), with `QTAIM_OK`. The
+effect grows with compression: near those constants it is not visible (BCC a = 5.0: the density departs from cubic by
+7e-11 relative), at BCC a = 4.0 by 1e-5, and below that the numbers are wrong (BCC a = 3.5: the octants give 4.44
+electrons per cell and the full sphere 4.11, and the torus Euler characteristic is -24 instead of 0).
 
 Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
 
@@ -113,34 +119,44 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   the critical-point search seeds no mirror images (planes given to `qtaim_search_critical_points_source` still only
   add seeds).
 - `qtaim_ias_gauss_maxwell_zero_ode` never takes the mirror disk (`mirror_exact` is 0); symmetric diatomics are
-  solved by collocation like any other pair.
+  solved by collocation like any other pair. A pair whose bond path does not join its two atoms, such as Li₂ with
+  its non-nuclear maximum midway, has no single surface between them and is refused with `QTAIM_ERR_UNSUPPORTED`
+  (-8): the bond path of the saddle found must end at both atoms, and two minima of the density at the 25 sample
+  points of the segment refuse such a pair before any saddle is chosen. 1.7.0 gave Li₂ the mirror disk with
+  `QTAIM_OK`.
 - Crystals: `qtaim_crystal_integrate_cell_flat` uses the octant rule, and `qtaim_crystal_torus_topology` its cubic
-  sites, only where the set of k points maps onto itself under the cubic group. Otherwise the cell is integrated over
+  sites, only where the cubic group maps the lattice, the atoms and the set of k points (with its weights and band
+  occupations) onto themselves. Otherwise the cell is integrated over
   the full sphere with `r_bcp_along_bond` NaN, and the topology call returns `QTAIM_ERR_UNSUPPORTED` (a rock-salt
-  cell with an even number of k points per axis). The automatic k grids are odd and keep the group.
+  cell with an even number of k points per axis, or a metal whose band occupations at a k point and at its images
+  differ by more than 1e-9, which an odd automatic grid does not rule out).
+- The crystal constructors return NULL where the lattice sums of the model would be cut short (a lattice vector
+  within 22 bohr outside the index box, or more than the 512 the density keeps at a point): BCC Li at a ≤ 5.728312
+  bohr and rock-salt LiH at a ≤ 7.137743 bohr. That also refuses a band that 1.7.0 computed with complete sums,
+  5.185450 < a ≤ 5.728312 (BCC) and 6.350853 < a ≤ 7.137743 (rock salt).
 - The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
 
 Two faults that the mirror planes had hidden are fixed as well:
 
 - **The basin of a density maximum that the attractor list lacks** (a non-nuclear maximum, or one in the tail of a
-  Gaussian basis) is shared among the listed attractors by distance: a point whose ascent ends there goes to the
-  attractor nearest to that point, on every call path. 1.7.0 gave it to the attractor nearest to the maximum, which
-  rounding decides when the maximum lies midway between two of them, as in Li₂; there the mirror plane of 1.7.0 split
-  it evenly. Li₂ (RHF/def2-TZVP) keeps the numbers of 1.7.0, N = 3.000000 per atom and status -6, in about the
-  time per atom of 1.7.0. By itself the rule leaves LiH and LiF unchanged: their tail maxima lie behind Li.
+  Gaussian basis, of density 1e-8 or more) is shared among the listed attractors by distance: a point whose ascent ends
+  there goes to the attractor nearest to that point, on every call path. 1.7.0 gave it to the attractor nearest to the
+  maximum, which rounding decides when the maximum lies midway between two of them, as in Li₂; there the mirror plane of
+  1.7.0 split it evenly. Li₂ (RHF/def2-TZVP) keeps the numbers of 1.7.0, N = 3.000000 per atom and status -6, in about
+  the time per atom of 1.7.0. By itself the rule leaves LiH and LiF unchanged: their tail maxima lie behind Li.
 - **Ray crossings are placed only between owners confirmed at the fine ascent tolerance.** The points along a ray are
-  ascended with a lateral error of 1.2e-4 bohr per step, and 1.7.0 placed crossings between the owners of such points.
-  A wrong owner moved a crossing: on one ray of ethane by 4.4e-4 bohr in 1.7.0, and by 2.2e-3 bohr without the mirror
-  planes. The points on either side of every change of owner are now ascended again at 3e-7 bohr per step, and
-  bisection uses 3e-7 from the start. Results move by up to a few 1e-6 electron per atom (water: N(O) -5.9e-7, L(H)
-  from 2.5e-7 to -5.4e-9 hartree; LiH and LiF up to 2.5e-6; Li₂ with its midpoint maximum listed, 5.3e-6 on the
-  midpoint basin, and the sum of N minus 6 goes from 1.1e-7 to 2.8e-6), and integration takes 7 per cent longer on
-  water and 30 per cent longer on ethane.
+  ascended with a lateral error of 1.2e-4 bohr per step, and 1.7.0 placed crossings between the owners of such points. A
+  wrong owner moved a crossing: on one ray of ethane by 4.4e-4 bohr in 1.7.0, and by 2.2e-3 bohr without the mirror
+  planes. The points on either side of every change of owner are now ascended again at 3e-7 bohr per step, and bisection
+  uses 3e-7 from the start. Results move by up to a few 1e-6 electron per atom (water: N(O) -5.9e-7, L(H) from 2.5e-7 to
+  -5.4e-9 hartree; LiH and LiF up to 2.5e-6; Li₂ with its midpoint maximum listed, at 48 by 48 directions, 5.3e-6 on the
+  midpoint basin, and the sum of N minus 6 goes from 1.1e-7 to 2.8e-6), and integration takes about a quarter longer on
+  water (19 to 28 per cent in repeated runs of `qtaim_integrate_basins` and `qtaim_integrate_atom_adaptive`).
 - **What that fix does not catch:** only changes of owner that the points show are ascended again, so a wrong point
   that hides a change stays. Against a run with every point at the fine tolerance, the hydrogen of LiH
   (RHF/def2-TZVP) differs by 2e-6 electron (N = 1.897467494 against 1.897465480; L = -2.0e-6 against -1.5e-6
   hartree), LiH in 6-31G* by 4.1e-7 and the central maximum of a three-Gaussian model by 2.2e-7. Water and Li₂ do
-  not differ and ethane differs by 6e-9. Every point at the fine tolerance would cost 30 to 60 per cent more time.
+  not differ and ethane differs by 6e-9. Every point at the fine tolerance would cost 30 to 65 per cent more time.
 
 With every atom integrated, tetrahedrane (RHF/def2-TZVP) now returns `QTAIM_OK` from `qtaim_integrate_basins`, where
 1.7.0 returned -6.

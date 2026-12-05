@@ -1762,7 +1762,7 @@ qtaimIASGaussMaxwellZeroODE[
   mFourier_Integer: 2
 ] := Module[
   {atomXYZ, atomicZ, nat, nt, mp, rCup, rOth, vCO, dAB, segT, segPts, segRho, minIdx,
-   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact,
+   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact, maxSteps, pathEnds,
    modes, nPar, nqT, nqP, nqTot, xtq, wtq, wpq, logRat, cVec, nIters, rmsCos,
    ntC, npC, nCol, xtc, wtc, rCol, rpCol, erhoCol, ephiCol, bTh, bTht, bThp, regW,
    evalResJac, lam, fVec, jMat, cost, iter, aMat, rhs, dc, cTry, tryOut, fTry, costTry,
@@ -1785,6 +1785,12 @@ qtaimIASGaussMaxwellZeroODE[
   segT = Table[0.08 + 0.84 * (i / 24.0), {i, 0, 24}];
   segPts = Map[Function[{tv}, rCup + tv * vCO], segT];
   segRho = Map[Function[{pt}, N[qtaimEvalDensityPoint[wfn, pt, 0, 0]["rho"]]], segPts];
+  (* 1.7.1, as in C: a density maximum between the pair (a non-nuclear maximum, as midway in Li2, or a third atom on
+     the segment) leaves no single surface between the two atoms; refused before any saddle is chosen when the samples
+     have two minima or more, and below when the bond path of the saddle found does not join the two atoms *)
+  If[Count[Range[2, 24], i_ /; segRho[[i]] < segRho[[i - 1]] && segRho[[i]] <= segRho[[i + 1]]] >= 2,
+    Return[Failure["MaximumBetweenPair", <|"AtomCup" -> atomCup, "AtomOther" -> atomOther|>], Module]
+  ];
   minIdx = First[Ordering[segRho, 1]];
   cp = qtaimCertifyCriticalPoint[wfn, segPts[[minIdx]], 1.*^-4];
   If[cp["status"] != 0 || cp["type"] != 2,
@@ -1793,6 +1799,13 @@ qtaimIASGaussMaxwellZeroODE[
   bcp = N[cp["xyz"]];
   r0Vec = bcp - rCup;
   r0 = Norm[r0Vec];
+  maxSteps = IntegerPart[4.0 * dAB / 0.02] + 50;
+  pathEnds = {qtaimTraceBondPath[wfn, bcp, 1, 0.02, maxSteps]["terminusAtom0Based"],
+    qtaimTraceBondPath[wfn, bcp, -1, 0.02, maxSteps]["terminusAtom0Based"]};
+  If[Sort[pathEnds] =!= Sort[{atomCup, atomOther}],
+    Return[Failure["MaximumBetweenPair", <|"AtomCup" -> atomCup, "AtomOther" -> atomOther, "BondPathEnds" -> pathEnds|>],
+      Module]
+  ];
   rBall = If[N[rBallBohr] > 0.0, N[rBallBohr], 4.8];
   If[rBall < 1.25 * r0, rBall = 1.25 * r0];
 
