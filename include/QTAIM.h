@@ -864,10 +864,11 @@ typedef struct qtaim_basin_error {
 /* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
  * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-7 bohr per
  * step). The segments of a ray are sampled every 0.3 bohr to 8 bohr, then every 30 percent of r (finer near atoms
- * more than 6 bohr from the origin); between samples
- * they are found where two other basins meet and where |grad ln rho| on the ascent has a minimum along the ray. A
- * segment or gap that neither shows can be missed, and so can a change of surfaces narrower than the meridian scan
- * and the quadrature nodes. Further limits:
+ * more than 6 bohr from the origin); between samples they are found where two other basins meet and where
+ * |grad ln rho| on the ascent has a minimum along the ray. Since 1.7.1 the points on either side of every change of
+ * owner are ascended at 3e-7 bohr per step before a crossing is placed between them (1.7.0 kept the owners of its
+ * coarser samples there). A segment or gap that neither shows can be missed, and so can a change of surfaces
+ * narrower than the meridian scan and the quadrature nodes. Further limits:
  *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
  *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
  *  - L = K - G and the volume have no angular error estimate. On H2O the angular error of L(O) at tol_N 5e-5 was

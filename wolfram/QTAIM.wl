@@ -1141,7 +1141,8 @@ attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
 (* All segments of one ray that lie in the basin; mirrors qtaim_ray_segments. Ownership is probed outwards and every
    change bisected; between two foreign owners the interval is bisected until a hidden sheet could hold no more than
    $raySheet electrons per steradian; a local minimum along the ray of the smallest |grad ln rho| met on the ascent is
-   followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner}. *)
+   followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner, fine}, and the
+   probes on either side of a change are confirmed at $boundaryTol. *)
 (* Capture radii checked by ascents from sample points on each ball, run with that ball shrunk eightfold; a failing
    ball is reduced until it passes and by four more. Gives {field with its radii, number of balls still failing at
    1*^-5 bohr}; mirrors qtaim_basin_fit_capture. *)
@@ -1180,6 +1181,7 @@ $probeTol = 1.2*^-4;
 $rayNSeg = 16;
 $rayNCross = 32;
 $rayNProbe = 512;
+$rayNList = 2048; (* the probes of the scan and those placed between them *)
 $rayEmpty = 1.*^-10; (* beyond every centre, a ray without IQA ends once rho and rho r^2 are below *)
 $rayEmptyR2 = 1.*^-9;
 $rayDip = 0.7;
@@ -1197,10 +1199,12 @@ rayStepWL[fld_, dir_, r_] := Which[
     Join[N[fld["attXYZ"]], N[fld["centers"]]]]]
 ];
 
-(* {segments, crossings {r, neighbour} in order of r, overflow, unresolved} *)
+(* {segments, crossings {r, neighbour} in order of r, overflow, unresolved}; mirrors qtaim_ray_segments. A probe is
+   {r, g, owner, fine}: the samples are ascended at $probeTol, and every probe on either side of a change of owner is
+   confirmed at $boundaryTol before the change is bisected (at $boundaryTol) or recorded. *)
 raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, resolve, dip, cross = {}, overflow = False, p, r, i, segs = {}, k, nc, start, reach, far,
-   ended = False, unlisted = False, f, toInfinity},
+  {target, probe, insert, settle, dip, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
+   start, reach, far, ended = False, unlisted = False, f, toInfinity},
   reach = basinReachWL[fld];
   If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
   toInfinity = fld["computeIQA"] != 0;
@@ -1209,26 +1213,40 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   probe[rv_, tol_] := Module[{o},
     o = basinOwnerGminWL[wfn, fld["origin"] + rv dir, fld, fld["mir"], tol];
     If[o[[3]], unlisted = True];
-    {rv, o[[2]], o[[1]]}];
-  resolve[lo0_, hi_, depth0_] := Module[{lo = lo0, depth = depth0, w, mid, own, done, m},
-    While[lo[[3]] != hi[[3]] && !overflow,
-      w = hi[[1]] - lo[[1]];
-      mid = 0.5 (lo[[1]] + hi[[1]]);
-      own = lo[[3]] == target || hi[[3]] == target;
-      done = depth >= 48 || w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0);
-      If[!own && !done, done = rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet];
-      If[done,
-        If[Xor[lo[[3]] == target, hi[[3]] == target],
-          If[Length[cross] < $rayNCross,
-            AppendTo[cross, {mid, If[lo[[3]] == target, hi[[3]], lo[[3]]]}],
-            overflow = True]];
-        Return[Null, Module]];
-      m = probe[mid, If[w > 0.02, $probeTol, $boundaryTol]];
-      depth++;
-      resolve[lo, m, depth];
-      lo = m
-    ]
-  ];
+    {rv, o[[2]], o[[1]], tol <= $boundaryTol}];
+  (* puts q into the list in order of r; False when the list is full; mirrors qtaim_ray_insert *)
+  insert[q_] := Module[{i},
+    If[Length[list] >= $rayNList, overflow = True; Return[False, Module]];
+    i = Length[list];
+    While[i > 0 && list[[i, 1]] > q[[1]], i--];
+    list = Insert[list, q, i + 1];
+    True];
+  (* confirm both probes of every change, then bisect every change once; repeat; mirrors qtaim_ray_settle *)
+  settle[] := Module[{changed, i, lo, hi, w, mid},
+    While[!overflow,
+      changed = False;
+      Do[
+        If[list[[i, 3]] != list[[i + 1, 3]],
+          Do[If[!list[[j, 4]], list[[j]] = probe[list[[j, 1]], $boundaryTol]; changed = True], {j, i, i + 1}]],
+        {i, 1, Length[list] - 1}];
+      If[changed, Continue[]];
+      i = 1;
+      While[i + 1 <= Length[list] && !overflow,
+        lo = list[[i]];
+        hi = list[[i + 1]];
+        If[lo[[3]] != hi[[3]],
+          w = hi[[1]] - lo[[1]];
+          mid = 0.5 (lo[[1]] + hi[[1]]);
+          If[!(w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0)) &&
+             !(lo[[3]] != target && hi[[3]] != target &&
+               rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet),
+            If[!insert[probe[mid, $boundaryTol]], Break[]];
+            changed = True;
+            i++]];
+        i++];
+      If[!changed, Break[]]
+    ]];
+  (* follows a minimum of g down; every probe joins the list; mirrors qtaim_ray_dip *)
   dip[a0_, m0_, b0_] := Module[{a = a0, m = m0, b = b0, it = 0, fall, right, rv, x},
     While[it < 40 && !overflow,
       it++;
@@ -1238,34 +1256,44 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
       right = b[[1]] - m[[1]] > m[[1]] - a[[1]];
       rv = If[right, m[[1]] + 0.381966011250105 (b[[1]] - m[[1]]), m[[1]] - 0.381966011250105 (m[[1]] - a[[1]])];
       x = probe[rv, If[b[[1]] - a[[1]] > 0.02, $probeTol, $boundaryTol]];
-      If[x[[3]] != m[[3]],
-        resolve[If[right, m, a], x, 0];
-        resolve[x, If[right, b, m], 0];
-        Return[Null, Module]];
+      If[x[[3]] != m[[3]] && !x[[4]], x = probe[rv, $boundaryTol]];
+      If[!insert[x], Return[Null, Module]];
+      If[x[[3]] != m[[3]], Return[Null, Module]];
       If[x[[2]] < m[[2]],
         If[right, a = m, b = m]; m = x,
         If[right, b = x, a = x]]
     ]
   ];
-  p = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target}};
+  list = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target, True}};
   r = 0.12;
-  While[!ended && Length[p] < $rayNProbe,
+  While[!ended && Length[list] < $rayNProbe,
     If[r >= far, r = far; ended = True];
-    AppendTo[p, probe[r, $probeTol]];
+    AppendTo[list, probe[r, $probeTol]];
     (* without the field energy only the density matters: past every centre an empty tail ends the ray *)
     If[!toInfinity && r > 4.0 && r > reach + 4.0,
       f = rayDensityWL[wfn, fld, dir, r];
       If[f < $rayEmpty r r && f < $rayEmptyR2, ended = True]];
     r += rayStepWL[fld, dir, r]
   ];
+  scan = list;
+  nScan = Length[scan];
+  rLast = scan[[nScan, 1]];
   Do[
-    resolve[p[[i - 1]], p[[i]], 0];
-    If[i < Length[p] && p[[i - 1, 3]] == p[[i, 3]] && p[[i + 1, 3]] == p[[i, 3]] && p[[i, 2]] < $rayDip &&
-       p[[i, 2]] <= p[[i - 1, 2]] && p[[i, 2]] < p[[i + 1, 2]],
-      dip[p[[i - 1]], p[[i]], p[[i + 1]]]],
-    {i, 2, Length[p]}
+    If[overflow, Break[]];
+    If[scan[[i - 1, 3]] == scan[[i, 3]] && scan[[i + 1, 3]] == scan[[i, 3]] && scan[[i, 2]] < $rayDip &&
+       scan[[i, 2]] <= scan[[i - 1, 2]] && scan[[i, 2]] < scan[[i + 1, 2]],
+      dip[scan[[i - 1]], scan[[i]], scan[[i + 1]]]],
+    {i, 2, nScan - 1}
   ];
-  cross = SortBy[cross, First];
+  settle[];
+  Do[
+    If[Xor[list[[i, 3]] == target, list[[i + 1, 3]] == target],
+      If[Length[cross] < $rayNCross,
+        AppendTo[cross, {0.5 (list[[i, 1]] + list[[i + 1, 1]]),
+          If[list[[i, 3]] == target, list[[i + 1, 3]], list[[i, 3]]]}],
+        overflow = True]],
+    {i, 1, Length[list] - 1}
+  ];
   nc = Length[cross];
   Do[
     start = If[k > 1, cross[[k - 1, 1]], 0.0];
@@ -1275,7 +1303,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   (* an even number of crossings leaves the ray inside beyond the last one *)
   If[EvenQ[nc],
     If[Length[segs] < $rayNSeg,
-      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], If[toInfinity && ended, Infinity, Last[p][[1]]]}],
+      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], If[toInfinity && ended, Infinity, rLast]}],
       overflow = True]];
   {segs, cross, overflow, unlisted || !ended}
 ];
