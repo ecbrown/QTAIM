@@ -43,14 +43,12 @@
    "The scorecard's electrostatic-cut value L = −0.2316 hartree for HeH⁺ is wrong; the audit finds −0.2189 hartree.",
    "The Compton-collar value 5.7 × 10⁻⁷ hartree and its quadratic scaling in the Compton length (section 3, scorecard, Figure 1) come from a one-dimensional line integral, not from the atomic surface.",
    "No zero-flux surface of the transition current was computed, so the transition chromophore of the scorecard and Figure 1 is not demonstrated; the planar-cut gap quoted as 0.3427 a.u. should read about 0.348.",
-   "Figure 1 and the scorecard call the five auxiliary rules valid and exact; for the transition current and the exchange–correlation force no surface was computed. The statement of section 3 that an open atom survives every added term is not established.",
-   "The corrections of 5 December 2026 to the zero-traction statements (the suite list, section 2, Figure 1 and scorecard row 7) have not yet been independently reviewed."
+   "Figure 1 and the scorecard call the five auxiliary rules valid and exact; for the transition current and the exchange–correlation force no surface was computed. The statement of section 3 that an open atom survives every added term is not established."
   ],
   "research-horizon-ehrenfest-stress": [
    "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
    "The formula for the zero of the Ehrenfest force for any one-electron state is wrong, as is its independence of external laser fields.",
-   "No surface was computed for the exchange–correlation force proposal.",
-   "The corrections of 5 December 2026 (the stress as a chosen momentum entry rather than the translation row, the stress-traction obstruction at the points tested, and the atom as a choice) have not yet been independently reviewed."
+   "No surface was computed for the exchange–correlation force proposal."
   ],
   "research-horizon-noether-spacetime": [
    "The planar half-space transition numbers are wrong because of a quadrature flaw; the audit finds a charge-transfer moment of about 0.273 and a length–velocity difference of about 0.348.",
@@ -59,8 +57,7 @@
   "research-horizon-dirac-compton-surface": [
    "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
    "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "Survival of the construction under all the listed extensions has not been computed.",
-   "The corrections of 5 December 2026 (non-negative densities, the multicomponent kinetic identity, and the atom as a choice) have not yet been independently reviewed."
+   "Survival of the construction under all the listed extensions has not been computed."
   ],
   "research-horizon-elf-orbital-fock": [
    "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",
@@ -69,8 +66,7 @@
   "research-lagrangian-ga44": [
    "No integrator uses the Compton-length horizon setting.",
    "libqtaim's per-atom IQA energies do not close to the total energy.",
-   "That the split signature is uniquely selected is a choice, not a result.",
-   "The corrections of 5 December 2026 (densities as non-negative, and zero flux as a chosen wall condition) have not yet been independently reviewed."
+   "That the split signature is uniquely selected is a choice, not a result."
   ],
   "research-beyond-dyadics-ga44": [
    "The structural no-go statement concerns a single polar rank-2 tensor only; the listed observables are ordinary scalars, vectors or phases computable without geometric algebra.",
