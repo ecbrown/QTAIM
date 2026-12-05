@@ -49,7 +49,7 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
      finite numbers, with no default cell in their place. In 1.6.0 and 1.7.0 a symmetry was accepted after the density agreed at two
      points near the centre of the nuclei, which can copy one atom onto an inequivalent one.
 2. **Principle 2 — Analytic Derivatives and Analytic Integrals Over Finite Differences and Quadrature:**
-   - All AO/spinor/Bloch spatial derivatives (orders `0..3`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
+   - Spatial derivatives of the basis functions (orders `0..6`, `qtaim_eval_ao_jet`, Section 4.5) and of the densities of molecular, two-component and periodic handles (orders `0..2`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
 3. **Principle 3 — Pure Functions With Zero Side Effects:**
    - Wavefunction, crystal, and symmetry handles are immutable after construction (`const qtaim_wfn *`, `const qtaim_crystal *`). Kernels perform zero hidden I/O, mutate zero global state, and write strictly into caller-supplied output structs/arrays.
 4. **Principle 4 — Bit-Deterministic Parallelism:**
@@ -73,7 +73,7 @@ $$
 $$
 
 - Length is in **bohr** ($a_0$), energy in **hartree** ($\mathrm{Ha}$), charge in elementary charges ($|e|$), electric potential $\varphi$ in $\mathrm{Ha}/|e|$, electric field $𝐄$ in $\mathrm{Ha}/(|e|\,a_0)$, magnetic induction $𝐁$ in atomic magnetic-flux units ($\hbar/(|e|\,a_0^2) \approx 2.35051756758\times 10^5\;\mathrm{T}$), and speed of light $c = 1/\alpha = 137.035999084$ (CODATA 2018; configurable per relativistic wavefunction when stored in `<Relativistic Hamiltonian>`).
-- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀/c$.
+- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀$, with $𝐁 = \nabla\times𝐀$ in the units above and $𝐀$ in $\hbar/(|e|\,a_0)$ (the Gaussian-unit potential and induction are $c$ times these, so that there $\boldsymbol{\pi} = -i\nabla + 𝐀_{\mathrm{G}}/c$).
 - **Poisson & Electric-Field Sign Convention:** For total charge density $\rho_{\mathrm{tot}}(𝐫) = \sum_C Z_C \delta(𝐫 - 𝐑_C) - \rho(𝐫)$,
 
 $$
