@@ -21,3 +21,10 @@ Two banner items added 5 December 2026 at the maintainer's request, on section 6
 −σij + TijEM has the Maxwell term with the wrong sign relative to σij (momentum conservation requires the same sign); and
 the amplitude row −¼∇jΓchem does not follow for the Dirac densities (the amplitude row of the symmetrized first-order
 Dirac Lagrangian density vanishes identically).
+
+5 December 2026, at the maintainer's request: the banner item on the geometry-only solver (wrong open-shell energies,
+stack overflow for very high angular momenta, fixes not yet merged) is removed. Both fixes are in the released library
+(48d0498 in 1.6.0, 3e67c78 in 1.7.0). Re-run on the 1.7.1 sources: stack1_integrals passes (geometry-only O₂ triplet
+against PySCF in the same basis: 1.9e-12 Eh, gate 1e-9); stack1_angular_bounds and its amalgamated build pass.
+Also CONVENTIONS.md: q(Li) ≈ +0.99 (section 5, as on this page); derivative orders 0..2 (Principle 2; the library
+refuses higher); minimal coupling π = −i∇ + A for B in ħ/(|e| a0²) (section 3; the code uses E_dia = B²⟨r⊥²⟩/8).

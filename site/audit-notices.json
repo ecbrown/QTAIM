@@ -20,7 +20,6 @@
    "Densities described as strictly positive are only non-negative.",
    "The crystal statements refer to model densities, not ab initio lithium or LiH.",
    "The critical-point certified flag in libqtaim is a local sampled test, not a proof, and the search can miss points.",
-   "In the published library the built-in geometry-only solver (qtaim_wfn_from_caveman) gives wrong open-shell energies (O₂ by about 3 hartree), and the native integrals can overflow the stack for very high angular momenta. Fixes are written and not yet merged.",
    "Section 6 gives the momentum entry as −σij + TijEM. Momentum conservation requires the quantum stress σij and the Maxwell stress TijEM to enter with the same sign.",
    "Section 6 gives the amplitude row as −¼∇jΓchem. For the Dirac densities inside Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically, so the formula does not follow for them."
   ],
