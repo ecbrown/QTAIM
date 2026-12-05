@@ -21,3 +21,9 @@
 Banner item added 5 December 2026 at the maintainer's request: section 4's statement that translations, dilations and
 other Noether generators explain patchwise ∇ρ·n = 0 (citing the subsystem page) has not been shown; zero flux on every
 patch is a condition that defines the atom.
+
+2026-12-05, text corrected after the verdicts above (draft), section 4: the title and the page description say that the
+variation gives a surface term in the net flux of ∇ρ, with G = K where it vanishes; the passage that drew patchwise zero
+flux from translations, dilations and other generators is replaced by the statement that zero flux on every patch is a
+condition that defines the atom, with links to the boundary-law and subsystem pages. Nothing else on the page derives
+the pointwise condition. Not independently reviewed; `review.status` was not changed.

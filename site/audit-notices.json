@@ -9,9 +9,6 @@
    "No cavity quantum electrodynamics problem is solved; the conformal ion norm equals minus the squared dipole and is not a new invariant; statements that dyadics cannot express these quantities are not supported.",
    "The two-dimensional surface charge quoted for water is unsupported."
   ],
-  "qa-zero-flux": [
-   "Noted 5 December 2026: section 4 says that translations, dilations and other Noether generators, tested with boundary deformations, explain why ∇ρ·n = 0 holds on every patch of the wall, and cites the Dirac–Maxwell subsystem page for it. That has not been shown: zero flux on every patch is a condition that defines the atom."
-  ],
   "conventions": [
    "libqtaim 1.5.0 does not compute localization or delocalization indices: lambda_loc returns the atomic population and delta_pair_out is zero.",
    "libqtaim 1.5.0 per-atom IQA energies do not sum to the total energy (LiH is off by 0.2 to 0.4 hartree). Do not use them.",
