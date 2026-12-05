@@ -16,3 +16,5 @@
    - `98/98` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, text corrected after this verdict: the amplitude row and zero flux (Schrödinger, multicomponent and Dirac matter), the atom as a choice, the metric flux (not the only wall with the equality), and the field energy as non-negative. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.

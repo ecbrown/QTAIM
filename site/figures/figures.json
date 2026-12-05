@@ -421,13 +421,13 @@
   {
    "name": "research-lchem-subsystem-horizons-0",
    "page": "research-lchem-subsystem-horizons",
-   "sha256": "297923f04b7738e4630b51a8bf6401bd80c628a4f192bf2b7b2166226fd08352",
+   "sha256": "5ee66fc1d46f49934533d53afc751fecd19ba0efafa206e02d4d0331c83a75d4",
    "original_aria": null,
-   "label": "Three-tier verdict on candidate zero-flux horizons: one universal Dirac-Maxwell chemical atom, five valid auxiliary special-purpose horizons, and five disqualified universal atom proposals",
+   "label": "Three tiers of candidate zero-flux horizons: the Dirac-Maxwell atom adopted here by choice, five auxiliary special-purpose horizons, and five candidates not adopted as the atom",
    "style": "",
    "tex": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.tex",
    "svg": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.svg",
-   "tex_sha256": "e176fb4ccde7eddb3cce263148f7988e4cfcc3ee650678c9faad090fbbfbe392"
+   "tex_sha256": "2c73ae8e1b78c55128b6d9759ee201cf9a1946443a20f6a9b3f751d9719056ea"
   },
   {
    "name": "research-neumann-poisson-0",
