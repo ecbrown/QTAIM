@@ -15,3 +15,10 @@ Two banner items added 5 December 2026 at the maintainer's request, on section 6
 −σij + TijEM has the Maxwell term with the wrong sign relative to σij (momentum conservation requires the same sign); and
 the amplitude row −¼∇jΓchem does not follow for the Dirac densities (the amplitude row of the symmetrized first-order
 Dirac Lagrangian density vanishes identically).
+
+2026-12-05, text corrected after the verdicts above (draft), section 6: the momentum entry is written as chosen,
+−σij − TijEM, with the Maxwell stress given, since momentum conservation requires the two stresses to enter with the same
+sign (the sign of the library's Maxwell stress dyadic was checked against that formula); the scale row is stated case
+by case (−¼∇jρ, −¼∇jΓMC, identically zero for the first-order Dirac density), zero flux of the whole of Γchem being a
+proposed rule; and Γchem is called non-negative in that item. The other positivity statement of section 6 is unchanged
+and stays under the banner. Not independently reviewed; `review.status` was not changed.
