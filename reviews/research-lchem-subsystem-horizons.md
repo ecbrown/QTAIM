@@ -45,4 +45,5 @@ under its audit banner by the maintainer's decision; it does not record a comple
 A nonzero det σ excludes a zero-traction wall through the O–O midpoint of H₂O₂ only; the Frobenius value bears on the
 rule obtained by lowering the rank by hand; and the condition can be met, since for the hydrogen ground state every
 sphere about the nucleus has zero traction (derived). The text therefore no longer makes the inference named in the
-first banner item of the review of 5 December. Not independently reviewed; `review.status` was not changed.
+first banner item of the review of 5 December. The suite list above section 1, figure 1 and scorecard row 7 say the
+same. Not independently reviewed; `review.status` was not changed.

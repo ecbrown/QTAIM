@@ -29,4 +29,5 @@ show. The published clause that vanishing occurs only for the vector sum over th
 nuclear geometry, removed in the earlier draft of this day, is wrong: for one atom that sum is minus the Ehrenfest force
 on the atom, which need not vanish at a stationary geometry (a check outside the repository on a near-exact H₂⁺ ground
 state at its equilibrium separation gives a nonzero value), and for a boundary around the whole molecule it vanishes at
-every geometry in a stationary state. Not independently reviewed; `review.status` was not changed.
+every geometry in a stationary state. The table, the formula lines of section 1 and the figure say that the Frobenius
+value belongs to the rule with one eigenvalue removed. Not independently reviewed; `review.status` was not changed.

@@ -904,15 +904,6 @@
 <g id="fig-research-lchem-subsystem-horizons-0-glyph-15-4">
 <path d="M 2.84375 0 L 2.84375 -0.78125 C 2.71875 -0.75 2.578125 -0.734375 2.390625 -0.734375 C 2 -0.734375 1.875 -0.84375 1.875 -1.265625 L 1.875 -5.109375 L 2.84375 -5.109375 L 2.84375 -5.875 L 1.875 -5.875 L 1.875 -7.484375 L 0.953125 -7.484375 L 0.953125 -5.875 L 0.15625 -5.875 L 0.15625 -5.109375 L 0.953125 -5.109375 L 0.953125 -0.84375 C 0.953125 -0.25 1.359375 0.078125 2.078125 0.078125 C 2.3125 0.078125 2.53125 0.0625 2.84375 0 Z M 2.84375 0 "/>
 </g>
-<g id="fig-research-lchem-subsystem-horizons-0-glyph-15-5">
-<path d="M 5.34375 -2.015625 L 4.40625 -2.015625 C 4.25 -1.078125 3.765625 -0.6875 2.96875 -0.6875 C 1.9375 -0.6875 1.328125 -1.484375 1.328125 -2.875 C 1.328125 -4.34375 1.921875 -5.171875 2.953125 -5.171875 C 3.734375 -5.171875 4.21875 -4.71875 4.328125 -3.90625 L 5.28125 -3.90625 C 5.171875 -5.328125 4.265625 -6.03125 2.953125 -6.03125 C 1.375 -6.03125 0.34375 -4.828125 0.34375 -2.875 C 0.34375 -0.984375 1.359375 0.171875 2.953125 0.171875 C 4.34375 0.171875 5.234375 -0.671875 5.34375 -2.015625 Z M 5.34375 -2.015625 "/>
-</g>
-<g id="fig-research-lchem-subsystem-horizons-0-glyph-15-6">
-<path d="M 5.40625 0 L 5.40625 -5.875 L 4.46875 -5.875 L 4.46875 -2.625 C 4.46875 -1.4375 3.84375 -0.65625 2.875 -0.65625 C 2.125 -0.65625 1.65625 -1.09375 1.65625 -1.796875 L 1.65625 -5.875 L 0.734375 -5.875 L 0.734375 -1.4375 C 0.734375 -0.453125 1.453125 0.171875 2.59375 0.171875 C 3.46875 0.171875 4.015625 -0.140625 4.5625 -0.90625 L 4.5625 0 Z M 5.40625 0 "/>
-</g>
-<g id="fig-research-lchem-subsystem-horizons-0-glyph-15-7">
-<path d="M 1.6875 0 L 1.6875 -8.171875 L 0.765625 -8.171875 L 0.765625 0 Z M 1.6875 0 "/>
-</g>
 <g id="fig-research-lchem-subsystem-horizons-0-glyph-16-0">
 <path d="M 5.78125 0 L 0.890625 0 L 0.890625 -7.875 L 5.78125 -7.875 L 5.78125 -6.5 L 2.4375 -6.5 L 2.4375 -4.796875 L 5.46875 -4.796875 L 5.46875 -3.4375 L 2.4375 -3.4375 L 2.4375 -1.375 L 5.78125 -1.375 Z M 5.78125 0 "/>
 </g>
@@ -2220,55 +2211,37 @@
 <use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-4" x="642.172679" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-10" x="647.781625" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-19" x="650.89459" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="657.121713" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-2" x="654.008554" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="663.348836" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-1" x="663.214841" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-3" x="666.406399" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-8" x="672.633522" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-15-5" x="668.819385" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-15-6" x="674.419316" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-15-1" x="680.646439" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-15-7" x="684.375993" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-7" x="681.974207" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-5" x="688.20133" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-17" x="694.428453" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-12" x="696.914823" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="703.141946" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-2" x="688.729157" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="709.369069" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-25" x="698.551436" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-8" x="712.314633" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-36" x="718.541756" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-12-4" x="710.378491" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="724.085688" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-19" x="719.09781" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="725.324933" y="189.995829"/>
-</g>
-<g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-7" x="731.552057" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-5" x="737.77918" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-17" x="744.006303" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-12" x="746.492673" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="752.719796" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-36" x="755.833358" y="189.995829"/>
-</g>
-<g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="764.54685" y="189.995829"/>
-</g>
-<g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-8" x="767.492414" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-36" x="773.719537" y="189.995829"/>
-</g>
-<g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-14" x="779.263469" y="189.995829"/>
-</g>
-<g fill="#2c2a35" fill-opacity="1">
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-8" x="782.209033" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-45" x="788.436156" y="189.995829"/>
-<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-21" x="794.663279" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-8" x="727.031252" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-45" x="733.258375" y="189.995829"/>
+<use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-21" x="739.485498" y="189.995829"/>
 </g>
 <g fill="#2c2a35" fill-opacity="1">
 <use xlink:href="#fig-research-lchem-subsystem-horizons-0-glyph-11-22" x="465.989703" y="212.995566"/>
