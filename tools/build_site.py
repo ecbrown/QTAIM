@@ -1002,6 +1002,9 @@ def main():
         chosen = passed
 
     live = {p["slug"] for p in chosen}
+    # read the versions before anything is written: the build deletes and rewrites the tracked docs/ folder, so a
+    # description taken afterwards marks a clean tree "-dirty"
+    versions = {"rfwb": git_describe(args.rfwb), "qtaim": git_describe(ROOT)}
     out_dir = os.path.join(ROOT, "preview" if args.preview else "docs")
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
@@ -1091,8 +1094,8 @@ def main():
 
     manifest = {
         "site": site["url"],
-        "rfwb": git_describe(args.rfwb),
-        "qtaim": git_describe(ROOT),
+        "rfwb": versions["rfwb"],
+        "qtaim": versions["qtaim"],
         "conventions_sha256": conv_sha,
         "preview": args.preview,
         "sections": [s["slug"] for s in site["sections"]],

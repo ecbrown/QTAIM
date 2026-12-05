@@ -397,3 +397,9 @@ New:
     `if c['kind'] == 'bond': t += ...`, add `        t = t.replace('-', '−')` and regenerate (not tried).
 11. At 390 px the new home section runs from about 830 to 2470 px, all of it ahead of "Start here". Consider placing it
     after `{{START_HERE}}`, or showing only one model on phones.
+
+---
+
+## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
+
+Section 6 now says that the symmetry-projected mode and the first-exit rule belong to libqtaim 1.5.0. No number on the page changed. This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes. The review covers the edited statements, not the page's numbers or citations.
