@@ -10,3 +10,8 @@
 3. **Crystallographic & MathML Fixes:** Aligned rock-salt `LiH` charge-transfer prose (`+0.8–0.9 |e|`) with `CONVENTIONS.md` and benchmark outputs, closed the `<mrow>` tag on line 152, and verified strict `xml.etree.ElementTree` compliance across all `<math>` and `<svg>` blocks (`0` errors).
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+Two banner items added 5 December 2026 at the maintainer's request, on section 6: the momentum entry
+−σij + TijEM has the Maxwell term with the wrong sign relative to σij (momentum conservation requires the same sign); and
+the amplitude row −¼∇jΓchem does not follow for the Dirac densities (the amplitude row of the symmetrized first-order
+Dirac Lagrangian density vanishes identically).
