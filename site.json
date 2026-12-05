@@ -503,6 +503,23 @@
       }
     },
     {
+      "slug": "qa-heating-molecules",
+      "section": "questions",
+      "group": null,
+      "origin": "qtaim",
+      "title": "What Happens to a Molecule’s Atoms When You Heat It?",
+      "source": "site/articles/qa-heating-molecules.html",
+      "files": {},
+      "card": "H₂⁺ at temperatures from 0 to 10000 K: vibration, rotation and dissociation, which averaged density has a molecular graph, why atomic properties of the average differ from average atomic properties, why no temperature is assigned to a single atom, and which atoms take part in a jump between electronic states in H₂⁺, HeH⁺ and LiH.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/qa-heating-molecules.md"
+      }
+    },
+    {
       "slug": "bg-rdm-cumulant",
       "section": "background",
       "group": null,

@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.6.0-22-g972ea7c-dirty",
+ "qtaim": "v1.6.0-23-g7d0f99f-dirty",
  "conventions_sha256": "ba223c0aaba617e478b74791c2c5d5b019e3959204371ac32344442dc75c29fd",
  "preview": false,
  "sections": [
@@ -309,6 +309,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-coverage-lchem.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-heating-molecules",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What Happens to a Molecule’s Atoms When You Heat It?",
+   "source": "site/articles/qa-heating-molecules.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-heating-molecules.md"
    },
    "problems": []
   },
