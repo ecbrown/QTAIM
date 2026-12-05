@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.7.1-34-g0b2410e",
- "conventions_sha256": "9336c28cf6d3e35fea86208d57456d6de1e5002a433ead694d2bd95f6d211dc5",
+ "qtaim": "v1.7.1-37-g6984184",
+ "conventions_sha256": "8c7366535c059fb5cb01b78433a166af65d00d7466bdf92017b5f35b6d7f32fa",
  "preview": false,
  "sections": [
   "introduction",
