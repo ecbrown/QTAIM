@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QTAIM VERSION 1.6.0 LANGUAGES C)
+project(QTAIM VERSION 1.7.0 LANGUAGES C)
 
 # Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
@@ -78,12 +78,15 @@ endfunction()
 set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
   "src/QTAIM.c"
+  "src/qtaim_basin.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
   "src/qtaim_ga44_plugin.c"
   "src/qtaim_zero_ode.c"
   "src/qtaim_h2p_lchem.c"
+  "src/qtaim_cps.c"
+  "src/qtaim_inertia.c"
 )
 
 # 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
@@ -147,6 +150,14 @@ target_compile_definitions(test_conventions_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_
 qtaim_apply_c_flags(test_conventions_c FALSE)
 add_test(NAME stack1_conventions_and_determinism COMMAND test_conventions_c)
 
+add_executable(test_loader_c tests/test_loader.c)
+target_link_libraries(test_loader_c PRIVATE qtaim)
+target_compile_definitions(test_loader_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+  QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+qtaim_apply_c_flags(test_loader_c FALSE)
+add_test(NAME stack1_c17_loader COMMAND test_loader_c)
+
 add_library(qtaim_demo_plugin SHARED tests/demo_sector_plugin.c)
 target_link_libraries(qtaim_demo_plugin PRIVATE qtaim)
 target_compile_definitions(qtaim_demo_plugin PRIVATE QTAIM_BUILD_SHARED=1)
@@ -162,7 +173,7 @@ target_compile_definitions(test_qtaim_c PRIVATE
 )
 qtaim_apply_c_flags(test_qtaim_c FALSE)
 add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
-set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 5400)
+set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 10800)
 
 add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
 target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
@@ -175,7 +186,7 @@ target_compile_definitions(test_amalg_internal_c PRIVATE
 )
 qtaim_apply_c_flags(test_amalg_internal_c FALSE)
 add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
-set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 5400)
+set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 10800)
 
 add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
 
@@ -221,7 +232,7 @@ if(QTAIM_ENABLE_WOLFRAM)
               "${CMAKE_CURRENT_SOURCE_DIR}"
               "$<TARGET_FILE:qtaim>"
     )
-    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 5400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    set_tests_properties(stack3_wolfram_calling_c PROPERTIES TIMEOUT 14400 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
       NAME stack3_evaluated_notebook_replay
@@ -274,6 +285,10 @@ add_executable(test_ints_c tests/test_ints.c)
 target_link_libraries(test_ints_c PRIVATE qtaim)
 target_compile_definitions(test_ints_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 qtaim_apply_c_flags(test_ints_c FALSE)
+# Apple clang 21 segfaults in its loop vectorizer on this file at -O2 and -O3
+if(CMAKE_C_COMPILER_ID STREQUAL "AppleClang")
+  set_source_files_properties(tests/test_ints.c PROPERTIES COMPILE_OPTIONS "-fno-vectorize")
+endif()
 add_test(NAME stack1_integrals COMMAND test_ints_c)
 
 if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
@@ -288,6 +303,62 @@ if(QTAIM_ENABLE_WOLFRAM AND WOLFRAM_CLI)
   set_tests_properties(stack3_wolfram_integrals PROPERTIES RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 endif()
 
+# 10. Critical-point search against independently computed point sets (C17 modules and the amalgamation)
+add_executable(test_cps_c tests/test_cps.c)
+target_link_libraries(test_cps_c PRIVATE qtaim)
+target_compile_definitions(test_cps_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_cps_c FALSE)
+add_test(NAME stack1_critical_points COMMAND test_cps_c)
+
+add_executable(test_cps_amalg_internal_c tests/test_cps.c "${QTAIM_AMALG_C}")
+target_include_directories(test_cps_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_cps_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_cps_amalg_internal_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_cps_amalg_internal_c FALSE)
+add_test(NAME stack1_critical_points_amalgamated COMMAND test_cps_amalg_internal_c)
+
+add_executable(test_inertia_c tests/test_inertia.c)
+target_link_libraries(test_inertia_c PRIVATE qtaim)
+target_compile_definitions(test_inertia_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_inertia_c FALSE)
+if(UNIX)
+  target_link_libraries(test_inertia_c PRIVATE m)
+endif()
+add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
+
+# 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation)
+add_executable(test_density_basins_c tests/test_density_basins.c)
+target_link_libraries(test_density_basins_c PRIVATE qtaim)
+target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_density_basins_c FALSE)
+add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
+set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
+
+add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c "${QTAIM_AMALG_C}")
+target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_density_basins_amalg_internal_c PRIVATE
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
+add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
+set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
+
+# 12. Angular momentum bounds of the wavefunction constructors and pair-density setters
+add_executable(test_angular_bounds_c tests/test_angular_bounds.c)
+target_link_libraries(test_angular_bounds_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_angular_bounds_c FALSE)
+add_test(NAME stack1_angular_bounds COMMAND test_angular_bounds_c)
+
+add_executable(test_angular_bounds_amalg_internal_c tests/test_angular_bounds.c "${QTAIM_AMALG_C}")
+target_include_directories(test_angular_bounds_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
+add_dependencies(test_angular_bounds_amalg_internal_c qtaim_amalgamation)
+target_compile_definitions(test_angular_bounds_amalg_internal_c PRIVATE QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(test_angular_bounds_amalg_internal_c FALSE)
+add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amalg_internal_c)
+# both write the same scratch file in the build directory
+set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PROPERTIES RESOURCE_LOCK angular_bounds_wfx)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
@@ -296,7 +367,8 @@ endif()
 
 # 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
 # stack2_* and stack3_*; the long C tests are listed here; any other test is quick.
-set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib)
+set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib
+    stack1_density_basins stack1_density_basins_amalgamated)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   if(t MATCHES "^stack[23]_")

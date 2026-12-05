@@ -293,10 +293,12 @@ static int qtaim_solve_prolate_channel(
 
     /* Each matrix row is independent. Every element sums quadrature points in the
      * same fixed order, so OpenMP and serial builds produce bit-identical matrices. */
+    int row; /* declared here: OpenMP 2.0 (MSVC) allows no declaration in the loop it divides */
 #ifdef _OPENMP
 #pragma omp parallel for schedule(static)
 #endif
-    for (int i = 0; i < nb; ++i) {
+    for (row = 0; row < nb; ++row) {
+        const int i = row;
         for (int j = i; j < nb; ++j) {
             double s = 0.0, t = 0.0, v = 0.0;
             for (size_t pt = 0; pt < n_pts; ++pt) {

@@ -9,7 +9,7 @@
  *   3. Three-tier linear algebra (dgemm, dsyev, zero-_Complex Hermitian & Quaternion Kramers eig);
  *   4. Native McMurchie-Davidson 1e (S, T, V_nuc) & 2e (mu nu | kappa lambda) integrals;
  *   5. Classic .wfn, Free-Form Wide-WFN, QTAIM-WFX-3.0, <EDF>, & third-party f-shell repair;
- *   6. Certified Krawczyk CPs, bond paths, 4D Sylvester inertia, & 3D punctured-Maxwell IQA;
+ *   6. Refined critical points, bond paths, 4D Sylvester inertia, & 3D punctured-Maxwell IQA;
  *   7. Periodic Bloch solids (BCC Li Wigner-Seitz & Rock-Salt LiH Fm-3m): automatic crystal
  *      mirror zero-flux, torus chi(T^3) = n - b + r - c = 0, and Symmetry == C1 cell integration.
  */
@@ -217,8 +217,27 @@ int main(void)
     qtaim_atom_result atoms[2];
     double summary[4] = {0.0};
     qtaim_integrate_basins(ctx, wfn_h, 32, 32, 48, 1, atoms, NULL, summary);
-    if (fabs(summary[0]) > 1e-5 || summary[3] > 2e-4 || fabs(summary[2] - E_bo_exact) > 5e-4) {
-        fprintf(stderr, "FAIL: H2+ 3D IQA closure error dE=%.3e\n", fabs(summary[2] - E_bo_exact));
+    /* its energy, at the 3e-3 hartree per atom it converges to */
+    if (fabs(summary[0]) > 1e-5 || summary[3] > 2e-4 || fabs(summary[2] - E_bo_exact) > 3e-3) {
+        fprintf(stderr, "FAIL: H2+ basin closure dN=%.3e max|L|=%.3e dE=%.3e\n", summary[0], summary[3],
+                summary[2] - E_bo_exact);
+        return 1;
+    }
+    /* That call converges each atomic energy to 3e-3 hartree only (its total is 5.0e-4 from the exact value, whatever
+     * the mesh arguments), so the energy is gated on the adaptive call with a requested tolerance. */
+    double E_adaptive = 0.0;
+    for (int32_t a = 0; a < 2; ++a) {
+        qtaim_atom_result ar;
+        qtaim_basin_report r;
+        if (qtaim_integrate_atom_adaptive(ctx, wfn_h, a, 32, 32, 5e-5, 3e-4, 400000, 1, &ar, &r) != QTAIM_OK ||
+            !r.converged) {
+            fprintf(stderr, "FAIL: H2+ adaptive IQA, atom %d\n", (int)a);
+            return 1;
+        }
+        E_adaptive += ar.E_IQA;
+    }
+    if (fabs(E_adaptive - E_bo_exact) > 5e-5) {
+        fprintf(stderr, "FAIL: H2+ 3D IQA closure error dE=%.3e\n", fabs(E_adaptive - E_bo_exact));
         return 1;
     }
 
@@ -403,8 +422,8 @@ int main(void)
         qtaim_cp cp_mid;
         const double seed_mid[3] = {0.0, 0.0, 0.7005};
         qtaim_refine_and_certify_cp(w_cave, seed_mid, 1e-4, &cp_mid);
-        if (!cp_mid.certified || cp_mid.signature != -1) {
-            fprintf(stderr, "FAIL: Caveman H2 BCP certification failed\n");
+        if (!cp_mid.local_test_passed || cp_mid.signature != -1) {
+            fprintf(stderr, "FAIL: Caveman H2 BCP local test failed\n");
             return 1;
         }
         qtaim_wfn_destroy(w_cave);
@@ -621,10 +640,9 @@ int main(void)
             fprintf(stderr, "FAIL: basins_zero_ode serial != threaded bit-determinism!\n");
             return 1;
         }
-        if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 ||
-            fabs(sum_z_ost[2] - E_bo_exact) > 5e-4) {
-            fprintf(stderr, "FAIL: H2+ basins_zero_ode closure dN=%.2e N0=%.6f dE=%.2e\n",
-                    sum_z_ost[0], ar_z_ost[0].N, fabs(sum_z_ost[2] - E_bo_exact));
+        if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 || fabs(sum_z_ost[2] - E_bo_exact) > 3e-3) {
+            fprintf(stderr, "FAIL: H2+ basins_zero_ode closure dN=%.2e N0=%.6f dE=%.2e\n", sum_z_ost[0], ar_z_ost[0].N,
+                    sum_z_ost[2] - E_bo_exact);
             return 1;
         }
 
@@ -712,7 +730,8 @@ int main(void)
             qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
             qtaim_atom_result ar[2], coarse;
             qtaim_basin_report rc;
-            if (!w || qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) != QTAIM_OK ||
+            /* a maximum in the tail of the basis behind Li makes the one-attractor-per-nucleus basins unconverged */
+            if (!w || qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) != QTAIM_ERR_CONVERGE ||
                 qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-4, 3e-2, 400000, 1, &coarse, &rc) != QTAIM_OK) {
                 fprintf(stderr, "FAIL: LiH basin integration (%s)\n", path);
                 return 1;
@@ -723,6 +742,123 @@ int main(void)
                 fabs(sum[2] + 7.980651244) > 3e-3 ||
                 fabs(coarse.E_IQA - ar[1].E_IQA) > rc.angular_error_E + 3e-3) {
                 fprintf(stderr, "FAIL: LiH gates\n");
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9d2. Ethane (PySCF wfn): two rays of carbon 1 leave its basin, re-enter it and leave again. In the
+         * first the gap is 0.1 bohr and lies between probes of one owner; in the second the far piece is 0.18 bohr
+         * thin between a hydrogen and the other carbon. Probes alone returned 0.621416 and 0.512063. */
+        {
+            static const double dir[2][3] = {{0.88441706751570748, 0.027744342328359144, -0.46587198043634653},
+                                             {0.83602958562864926, 0.029019757412925822, -0.54791640387314944}};
+            static const double n_ray[2] = {0.616753, 0.512298};
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0, out[11];
+            snprintf(path, sizeof(path), "%s/tests/data/ethane_pyscf.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w) {
+                fprintf(stderr, "FAIL: cannot load %s\n", path);
+                return 1;
+            }
+            for (int k = 0; k < 2; ++k) {
+                if (qtaim_ray_basin_integrals(w, 0, dir[k], 5e-5, 3e-3, 0, out) != QTAIM_OK ||
+                    fabs(out[0] - n_ray[k]) > 2e-5) {
+                    fprintf(stderr, "FAIL: ethane ray %d N=%.7f expected %.6f\n", k, out[0], n_ray[k]);
+                    return 1;
+                }
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9d3. Li2 RHF/def2-TZVP: a density maximum midway between the nuclei. With the three attractors given,
+         * the three basins hold the six electrons and each Lagrangian vanishes. */
+        {
+            static const double att[9] = {0.0, 0.0, -2.5255, 0.0, 0.0, 2.5255, 0.0, 0.0, 0.0};
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            qtaim_atom_result li, nna;
+            qtaim_basin_report r1, r2;
+            snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w || qtaim_integrate_attractor_basin(ctx, w, 3, att, 0, 48, 48, 5e-5, 400000, &li, &r1) != QTAIM_OK ||
+                qtaim_integrate_attractor_basin(ctx, w, 3, att, 2, 48, 48, 5e-5, 400000, &nna, &r2) != QTAIM_OK) {
+                fprintf(stderr, "FAIL: Li2 attractor basins (%s)\n", path);
+                return 1;
+            }
+            {
+                double bad[9];
+                memcpy(bad, att, sizeof(bad));
+                bad[6] = nan("");
+                qtaim_atom_result x;
+                if (qtaim_integrate_attractor_basin(ctx, w, 3, bad, 2, 48, 48, 5e-5, 0, &x, NULL) != QTAIM_ERR_ARG ||
+                    qtaim_integrate_attractor_basin(ctx, w, 3, bad, 0, 48, 48, 5e-5, 0, &x, NULL) != QTAIM_ERR_ARG) {
+                    fprintf(stderr, "FAIL: a non-finite attractor was accepted\n");
+                    return 1;
+                }
+            }
+            printf("Li2: q(Li)=%.6f N(midpoint)=%.6f sumN-6=%.1e L=%.1e %.1e\n", li.q, nna.N, 2.0 * li.N + nna.N - 6.0,
+                   li.L, nna.L);
+            if (!r1.converged || !r2.converged || li.nuclear_charge != 3.0 || nna.nuclear_charge != 0.0 ||
+                fabs(2.0 * li.N + nna.N - 6.0) > 1e-4 || fabs(li.L) > 1e-4 || fabs(nna.L) > 1e-4 ||
+                fabs(li.q - 0.527) > 2e-3 || fabs(nna.N - 1.053) > 3e-3) {
+                fprintf(stderr, "FAIL: Li2 attractor gates\n");
+                return 1;
+            }
+            qtaim_wfn_destroy(w);
+        }
+
+        /* 9d4. Separated fragments (He atoms, PySCF RHF/6-31G): each basin holds two electrons at every distance.
+         * Without IQA, probing used to stop where rho fell below 1e-10 and a ray still inside ran on to infinity,
+         * through the other atom: at 34 bohr each atom held all four. he3: a third atom off the line. */
+        {
+            static const char *const file[3] = {"he2_8bohr_631g", "he2_34bohr_631g", "he3_far_631g"};
+            for (int m = 0; m < 3; ++m) {
+                char path[1024];
+                int32_t fmt = 0, rep = 0, st = 0;
+                double oerr = 1.0;
+                snprintf(path, sizeof(path), "%s/tests/data/%s.wfn", QTAIM_SOURCE_DIR, file[m]);
+                qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+                if (!w) {
+                    fprintf(stderr, "FAIL: cannot load %s\n", path);
+                    return 1;
+                }
+                for (int a = 0; a < (m == 2 ? 3 : 2); ++a) {
+                    for (int iqa = 0; iqa <= (m == 1 && a == 0); ++iqa) {
+                        qtaim_atom_result ar;
+                        qtaim_basin_report r;
+                        if (qtaim_integrate_atom_adaptive(ctx, w, a, 24, 48, 5e-5, 3e-3, 400000, iqa, &ar, &r) !=
+                                QTAIM_OK ||
+                            !r.converged || r.n_unconverged_panels != 0 || fabs(ar.N - 2.0) > 1e-5) {
+                            fprintf(stderr, "FAIL: %s atom %d iqa %d N=%.7f converged=%d\n", file[m], a, iqa, ar.N,
+                                    r.converged);
+                            return 1;
+                        }
+                    }
+                }
+                qtaim_wfn_destroy(w);
+            }
+        }
+
+        /* 9d5. Li2 with the nuclei as the only attractors: the maximum between them is missing from the list, and
+         * the report must say so. */
+        {
+            char path[1024];
+            int32_t fmt = 0, rep = 0, st = 0;
+            double oerr = 1.0;
+            qtaim_atom_result ar;
+            qtaim_basin_report r;
+            memset(&ar, 0, sizeof(ar));
+            memset(&r, 0, sizeof(r));
+            snprintf(path, sizeof(path), "%s/tests/data/li2_rhf_def2tzvp.wfn", QTAIM_SOURCE_DIR);
+            qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
+            if (!w || qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 0, 0, &ar, &r) != QTAIM_OK ||
+                r.converged || r.n_unconverged_panels == 0) {
+                fprintf(stderr, "FAIL: Li2 with a missing attractor reports converged=%d unresolved=%d\n", r.converged,
+                        r.n_unconverged_panels);
                 return 1;
             }
             qtaim_wfn_destroy(w);

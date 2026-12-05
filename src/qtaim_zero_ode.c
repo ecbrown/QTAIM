@@ -249,7 +249,7 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
     double d_ab = sqrt(qtaim_v3_dot(v_co, v_co));
     if (d_ab < 1e-6) return QTAIM_ERR_ARG;
 
-    /* 1. Locate Krawczyk-certified (3,-1) BCP along the interatomic segment (zero ODEs) */
+    /* 1. Refine the (3,-1) BCP along the interatomic segment (zero ODEs) */
     double seg_pts[25 * 3];
     double seg_rho[25];
     for (int i = 0; i < 25; ++i) {
@@ -266,12 +266,13 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         if (seg_rho[i] < seg_rho[min_i]) min_i = i;
     }
     qtaim_cp cp;
-    qtaim_refine_and_certify_cp(wfn, &seg_pts[3 * min_i], 1e-4, &cp);
+    int32_t rc_cp = qtaim_refine_and_certify_cp(wfn, &seg_pts[3 * min_i], 1e-4, &cp);
+    if (rc_cp != QTAIM_OK && rc_cp != QTAIM_ERR_CONVERGE) return rc_cp;
     double bcp[3] = {cp.xyz[0], cp.xyz[1], cp.xyz[2]};
     double r0_vec[3] = {bcp[0] - R_c[0], bcp[1] - R_c[1], bcp[2] - R_c[2]};
     double r0 = sqrt(qtaim_v3_dot(r0_vec, r0_vec));
 
-    if (cp.type != QTAIM_CP_BOND || r0 <= 1e-4 || r0 >= 1.2 * d_ab) {
+    if (rc_cp != QTAIM_OK || cp.type != QTAIM_CP_BOND || r0 <= 1e-4 || r0 >= 1.2 * d_ab) {
         static const double t_try[5] = {0.50, 0.35, 0.65, 0.25, 0.75};
         int found_bcp = 0;
         for (int k = 0; k < 5; ++k) {
@@ -290,7 +291,7 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
                 }
             }
         }
-        if (!found_bcp && (r0 <= 1e-4 || r0 >= 1.5 * d_ab)) {
+        if (!found_bcp && (rc_cp != QTAIM_OK || r0 <= 1e-4 || r0 >= 1.5 * d_ab)) {
             return QTAIM_ERR_CONVERGE;
         }
     }
@@ -800,7 +801,7 @@ int32_t qtaim_integrate_basins_zero_ode_flat(
     qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)wfn->n_atoms, sizeof(qtaim_atom_result));
     if (!ar) return QTAIM_ERR_NOMEM;
     int32_t rc = qtaim_integrate_basins_zero_ode(ctx, wfn, n_theta, n_phi, n_rad, compute_iqa, ar, summary_out4);
-    if (rc == QTAIM_OK) {
+    if (rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) {
         for (int32_t a = 0; a < wfn->n_atoms; ++a) {
             double *row = atoms_flat_out + 14 * a;
             row[0]  = ar[a].N;

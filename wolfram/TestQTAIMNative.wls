@@ -72,6 +72,17 @@ Do[
   {l, 0, 6}
 ];
 
+specL[l_] := <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> l, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 1,
+  "coeffsAreNorm" -> 1, "noOcc" -> {1.0}, "noC" -> {UnitVector[Max[1, (l + 1) (l + 2)/2], 1]}|>;
+assertTrue[AssociationQ[qtaimCreateGTOWfn[specL[6]]] && FailureQ[qtaimCreateGTOWfn[specL[7]]] &&
+  FailureQ[qtaimCreateGTOWfn[specL[-1]]], "Angular momentum 6 accepted, 7 and -1 refused"];
+specN[a_, c_] := <|specL[0], "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {a}, "coeffs" -> {c}|>}|>;
+assertTrue[AssociationQ[qtaimCreateGTOWfn[specN[1/2, 1]]] &&
+  AllTrue[{specN[-1.0, 1.0], specN[0.0, 1.0], specN[1.*^31, 1.0], specN[Indeterminate, 1.0], specN[Infinity, 1.0],
+    specN[1.0, Indeterminate]}, FailureQ[qtaimCreateGTOWfn[#]] &],
+  "Gaussian exponents and coefficients are validated"];
+
 (* 4. Analytic density/Hessian/kinetic & Maxwell field checks across s..g *)
 al = 0.65; rDist = 2.0;
 s12 = Exp[-0.5 * al * rDist^2];
@@ -94,7 +105,13 @@ dEv = First[qtaimEvalDensityBatch[wfnH2p, {pt}, 2, 1]];
 assertTrue[Abs[dEv["L"] - (-0.25 * dEv["lap"])] < 10^-14, "Bader L = -lap/4 identity"];
 
 cpBond = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 1.*^-4];
-assertTrue[cpBond["certified"] == 1 && cpBond["signature"] == -1, "H2+ BCP Krawczyk certification"];
+assertTrue[cpBond["localTestPassed"] == 1 && cpBond["status"] == 0 && cpBond["signature"] == -1, "H2+ BCP local test"];
+cpFar = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+assertTrue[cpFar["status"] == -6 && cpFar["localTestPassed"] == 0 && cpFar["krawczykRadius"] == -1.0,
+  "Newton without convergence is not reported as success"];
+cpWide = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 2.0];
+assertTrue[cpWide["status"] == 0 && cpWide["localTestPassed"] == 0 && cpWide["krawczykRadius"] == -1.0,
+  "no radius without a passed local test"];
 
 (* Basin rays. A full native H2+ basin costs hours, so the native stack checks the ray rule against NIntegrate and
    the angular cubature on a one-atom density; Stack 3 holds both to C17. Along the axis away from the other proton
@@ -111,9 +128,14 @@ wfnP = qtaimCreateGTOWfn[<|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>];
 basP = qtaimIntegrateAtomAdaptive[wfnP, 0, 24, 48, 2.*^-2, 1.*^-3, 0, 0];
-assertTrue[basP["report"]["converged"] == 1 && basP["report"]["nRays"] == 2560 &&
-  Abs[basP["N"] - 2.0] <= basP["report"]["angularErrorN"] < 2.*^-2,
+WriteString["stdout", "one-atom basin: " <> ToString[InputForm[{basP["N"], basP["report"]}]] <> "\n"];
+(* 2 phi sectors of 15 meridians, each a scan of 9 rays and 3 panels of 15 *)
+assertTrue[basP["report"]["converged"] == 1 && basP["report"]["nRays"] == 1620 &&
+  Abs[basP["N"] - 2.0] < 1.*^-3 && basP["report"]["angularErrorN"] < 2.*^-2,
   "WL native adaptive angular cubature on one atom, N = " <> ToString[InputForm[basP["N"]]]];
+basPa = qtaimIntegrateAttractorBasin[wfnP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
+assertTrue[basPa["N"] === basP["N"] && basPa["nuclearCharge"] == 1.0,
+  "WL native basin of a one-maximum list is the whole space"];
 
 (* Published fixed-nucleus H2+ Bethe-log values: Korobov, Hilico & Karr, Table I. *)
 betheLogReferences = {
@@ -160,7 +182,7 @@ assertTrue[
 ];
 
 (* 6. v1.4.0/v1.5.0 Zero-ODE Variational IAS, 3D Lyapunov DAG, & H2+/HD+ L_chem Summit *)
-assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 6, "patch" -> 0|>, "WL native version 1.6.0"];
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 7, "patch" -> 0|>, "WL native version 1.7.0"];
 
 iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
 assertTrue[

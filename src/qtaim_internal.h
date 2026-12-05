@@ -40,7 +40,7 @@
 
 #ifdef QTAIM_AMALGAMATED_TU
 #  define QTAIM_INTERNAL static
-#elif defined(__GNUC__) || defined(__clang__)
+#elif (defined(__GNUC__) || defined(__clang__)) && !defined(_WIN32) && !defined(__CYGWIN__) /* PE has no visibility */
 #  define QTAIM_INTERNAL __attribute__((visibility("hidden")))
 #else
 #  define QTAIM_INTERNAL
@@ -81,6 +81,15 @@ typedef struct qtaim_hermite_ctr {
     qtaim_int coeff_off;
 } qtaim_hermite_ctr;
 
+#define QTAIM_NELEC_TOL      1e-3 /* electrons: two statements of one electron count */
+#define QTAIM_INACTIVE_TOL   1e-5 /* occupation of an orbital outside the active space against 0 or 2 */
+#define QTAIM_RDM2_TRACE_TOL 1e-6 /* relative; exported 2-RDMs meet N (N - 1) to 1e-10 or better */
+#define QTAIM_SPIN_ANY    0 /* no spin label: both spins when doubly occupied */
+#define QTAIM_SPIN_ALPHA  1
+#define QTAIM_SPIN_BETA   2
+#define QTAIM_OCC_TOL     1e-6 /* occupations this close to 0, 1 or 2 are integers (.wfn prints 7 decimals; DIRAC
+                                  * natural orbitals carry 3e-7 of projection noise) */
+
 struct qtaim_wfn {
     int32_t  n_atoms;
     double  *atomic_Z;
@@ -106,6 +115,9 @@ struct qtaim_wfn {
     int32_t  xc_tier;
     double   xc_trunc_residual;
     double   horizon_lambda_c;
+    int32_t  pair_unavailable; /* 1: the data do not determine the pair density (QTAIM_XC_UNAVAILABLE) */
+    uint8_t *no_spin;          /* nullable [n_no]: QTAIM_SPIN_ANY, _ALPHA or _BETA */
+    int32_t  no_exchange;      /* 1: the occupations do not describe a determinant here, whatever they are */
 
     /* Cumulant modes & precompressed Hermite-Maxwell buffers (mode 0 = dm1_ao, 1..n_xc = cumulant) */
     int32_t  n_xc_modes;
@@ -121,6 +133,80 @@ struct qtaim_wfn {
     double   mirror_cbar[3];
     double   mirror_normals[16][3];
 };
+
+/* Angular momentum bounds of a primitive, lx + ly + lz. The density code (Hermite expansion of qtaim_md_1d_gen,
+ * the R^0_{tuv} tables and the fields built on them) holds pairs up to total 12, so a primitive that carries density
+ * is limited to QTAIM_MAX_ANGULAR_MOMENTUM in total, not merely in each of lx, ly, lz. The integral engine goes to
+ * QTAIM_MAX_PRIM_L; raw primitives above the first bound may exist for it as long as no orbital or matrix of the
+ * density touches them. */
+#define QTAIM_MAX_PRIM_L 8
+
+/* Gaussian exponents that the constructors accept: finite, positive and within a range that keeps pair sums, products
+ * and the prefactors built from them finite. A NaN or negative exponent led out of bounds in the integral tables. */
+#define QTAIM_MAX_SQUARE 46340 /* largest count whose square is a 32-bit integer */
+
+#define QTAIM_ALPHA_MIN 1e-30
+#define QTAIM_ALPHA_MAX 1e30
+
+static inline int qtaim_alpha_ok(double alpha) { return alpha >= QTAIM_ALPHA_MIN && alpha <= QTAIM_ALPHA_MAX; }
+
+static inline int qtaim_alphas_ok(const double *alpha, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!qtaim_alpha_ok(alpha[k])) return 0;
+    }
+    return 1;
+}
+
+/* nuclear coordinates: finite and within this many bohr of the origin; the searches and rays do not return far beyond */
+#define QTAIM_COORD_MAX 1e6
+
+static inline int qtaim_coords_ok(const double *x, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!(fabs(x[k]) <= QTAIM_COORD_MAX)) return 0;
+    }
+    return 1;
+}
+
+static inline int qtaim_all_finite(const double *v, size_t n)
+{
+    for (size_t k = 0; k < n; ++k) {
+        if (!isfinite(v[k])) return 0;
+    }
+    return 1;
+}
+
+static inline int qtaim_ao_above_density_l(const qtaim_wfn *wfn, int32_t mu)
+{
+    for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+        const int32_t *l = wfn->terms[it].exp_xyz;
+        if (l[0] + l[1] + l[2] > QTAIM_MAX_ANGULAR_MOMENTUM) return 1;
+    }
+    return 0;
+}
+
+/* an AO coefficient vector with weight on such a function */
+static inline int qtaim_vector_above_density_l(const qtaim_wfn *wfn, const double *c)
+{
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        if (c[mu] != 0.0 && qtaim_ao_above_density_l(wfn, mu)) return 1;
+    }
+    return 0;
+}
+
+/* an AO matrix [nao * nao] with an element in the row or column of such a function */
+static inline int qtaim_matrix_above_density_l(const qtaim_wfn *wfn, const double *m)
+{
+    size_t n = (size_t)wfn->nao;
+    for (size_t mu = 0; mu < n; ++mu) {
+        if (!qtaim_ao_above_density_l(wfn, (int32_t)mu)) continue;
+        for (size_t nu = 0; nu < n; ++nu) {
+            if (m[mu * n + nu] != 0.0 || m[nu * n + mu] != 0.0) return 1;
+        }
+    }
+    return 0;
+}
 
 /* Inline combinatorics & Boys function shared across modules */
 static inline double qtaim_dfact_odd(int n)
@@ -189,16 +275,92 @@ static inline void qtaim_boys_vec(int m_max, double T, double *F)
 }
 
 /* Cross-module internal functions */
+QTAIM_INTERNAL void    qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg);
 QTAIM_INTERNAL void    qtaim_gauss_legendre(int n, double *x_out, double *w_out);
 
 /* Mirror-symmetrized (3,-3) attractors and their capture radii: att_xyz[3 nat], att_cap[nat] */
 QTAIM_INTERNAL void    qtaim_find_basin_attractors(const qtaim_wfn *wfn, double *att_xyz, double *att_cap);
-/* Atom reached by adaptive steepest ascent from pt; ao_scratch[10 nao] */
-QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap,
-                                         const double pt[3], double lat_tol, double *ao_scratch);
+/* ---- integration over one atomic basin (src/qtaim_basin.c) ----
+ * The density enters only through the callbacks, so any real density with a gradient can use it. The callbacks run
+ * concurrently, each caller with its own scratch of n_scratch doubles, and must be deterministic. The attractors are
+ * a list of its own, of any length: the maxima of the density, nuclear or not. An ascent that reaches none of them
+ * is assigned to the nearest. */
+typedef struct qtaim_basin_field {
+    const void    *user;
+    qtaim_int      n_scratch;
+    /* ln(rho) and grad(rho)/rho */
+    void         (*log_density)(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3]);
+    double       (*density)(const void *user, const double x[3], double *scratch);
+    /* out4 = {rho, G, K, V_IQA (0 without compute_iqa)} */
+    void         (*sample)(const void *user, const double x[3], double *scratch, double out4[4]);
+    int32_t        n_attr;
+    int32_t        target;        /* the attractor whose basin is integrated */
+    const double  *attr_xyz;      /* [3 * n_attr] */
+    const double  *attr_cap;      /* [n_attr]: capture radius, bohr */
+    const double  *attr_weight;   /* [n_attr] or NULL: preference in the choice of the polar axis */
+    double         origin[3];     /* the rays start here, inside the target basin: its nucleus or attractor */
+    double         origin_Z;      /* nuclear charge there, for the radial break points; 0 where there is none */
+    int32_t        compute_iqa;
+    int32_t        n_center;      /* further centres of the density (nuclei, basis centres); may be 0 */
+    const double  *center_xyz;    /* [3 * n_center] */
+    int32_t        n_mirror;      /* symmetry planes (r - mirror_point) . n = 0 that no ascent crosses */
+    const double  *mirror_normals; /* [3 * n_mirror] */
+    const double  *mirror_point;   /* [3] */
+} qtaim_basin_field;
+
+typedef struct qtaim_ray_tol {
+    double N; /* electrons per basin */
+    double L; /* hartree, for int (K - G) */
+    double E; /* hartree, for G + V_IQA */
+} qtaim_ray_tol;
+
+typedef struct qtaim_ray_accum {
+    double N;
+    double dip[3]; /* - int (r - origin) rho */
+    double vol;    /* where rho >= 0.001 */
+    double G;
+    double K;
+    double V_IQA;
+    double err_N;      /* radial error estimates: sum of |Kronrod - Gauss| over accepted panels */
+    double err_L;
+    double err_V;
+    int64_t n_points;
+    int32_t n_unconverged;
+} qtaim_ray_accum; /* sums over rays */
+
+typedef struct qtaim_crossing {
+    double  r;
+    int32_t neighbor; /* the other basin */
+} qtaim_crossing;
+
+#define QTAIM_RAY_NSEG 16
+
+/* attractor reached by adaptive steepest ascent from pt. gmin_out (may be NULL) receives the smallest
+ * |grad ln rho| met on the way, which vanishes on an interatomic surface. unlisted_out (may be NULL) is set to 1,
+ * and left alone otherwise, when the ascent ends on a maximum of density 1e-8 or more further than 0.5 bohr from
+ * every listed attractor; the nearest one is still returned. */
+QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
+                                         double *scratch, double *gmin_out, int *unlisted_out);
+/* An ascent that comes within its capture radius of an attractor is taken to be in that basin. This checks the balls:
+ * from sample points on each sphere (26 fixed directions and towards and away from the attractors within 6 bohr) the
+ * ascent, run with that ball shrunk eightfold, must still end on the attractor. A ball that fails is reduced until it
+ * passes and then by four more; cap is updated in place (fd->attr_cap must be cap). Balls that pass keep their
+ * radius, so results change only where a ball held part of another basin. A sampled test, not a proof. Returns the
+ * number of balls that still fail at 1e-5 bohr, or a negative status. */
+QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, double *cap);
+/* one direction (unit vector) from the origin, over all of its in-basin segments, per steradian */
+QTAIM_INTERNAL int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *tol, const double dir[3],
+                                       qtaim_ray_accum *out);
+/* the whole basin: n_scan intervals of each meridian scan, n_sectors initial intervals in phi */
+QTAIM_INTERNAL int32_t qtaim_basin_cubature(qtaim_ctx *ctx, const qtaim_basin_field *fd, const qtaim_ray_tol *tol,
+                                            int32_t n_scan, int32_t n_sectors, int64_t max_rays,
+                                            qtaim_ray_accum *total, qtaim_basin_report *report /* may be NULL */);
+
 QTAIM_INTERNAL void    qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs);
 QTAIM_INTERNAL int     qtaim_inv3x3(const double M[9], double inv[9]);
+/* Newton step -H^{-1} g in the eigenbasis of H, with no absolute threshold on H: returns 0 if H vanishes */
+QTAIM_INTERNAL int     qtaim_newton_step3(const double H[9], const double g[3], double step[3]);
 QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14]);
 QTAIM_INTERNAL void    qtaim_hermite_coulomb_R0(int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out);
 QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn);

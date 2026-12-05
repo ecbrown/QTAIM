@@ -1,6 +1,6 @@
 /*
  * QTAIM.c — Stack 1 Core: Contexts, Parallel Pool, Solid Harmonics (s..i),
- *           Analytic Density/Kinetic Jets, Certified Critical Points,
+ *           Analytic Density/Kinetic Jets, Critical Points,
  *           4D Spacetime Sylvester Inertia, Punctured-Maxwell Fields, & Basins
  *
  * Consults CONVENTIONS.md (qtaim.conventions.v1) and implements include/QTAIM.h.
@@ -290,6 +290,7 @@ QTAIM_INTERNAL void qtaim_md_1d_gen(
     int la, int lb, double p, double PA, double PB, double kab, double E[7][7][14])
 {
     memset(E, 0, sizeof(double) * 7 * 7 * 14);
+    if (la < 0 || lb < 0 || la > 6 || lb > 6) return; /* the table's extent; the constructors keep inside it */
     E[0][0][0] = kab;
     double inv_2p = 0.5 / p;
     for (int i = 0; i < la; ++i) {
@@ -458,6 +459,13 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
 
     int32_t n_tot_modes = 1 + wfn->n_xc_modes;
     int32_t nao = wfn->nao;
+    /* the constructors and setters refuse density on functions above the bound; this keeps the tables in range */
+    if (wfn->dm1_ao && qtaim_matrix_above_density_l(wfn, wfn->dm1_ao)) return QTAIM_ERR_UNSUPPORTED;
+    for (int32_t im = 0; im < wfn->n_xc_modes; ++im) {
+        if (qtaim_matrix_above_density_l(wfn, wfn->xc_ao_mats + (size_t)im * (size_t)nao * (size_t)nao)) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+    }
     int32_t cap = 64;
     qtaim_hermite_ctr *ctrs = (qtaim_hermite_ctr *)calloc((size_t)cap, sizeof(qtaim_hermite_ctr));
     if (!ctrs) return QTAIM_ERR_NOMEM;
@@ -467,8 +475,10 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
     for (int32_t ia = 0; ia < n_terms_all; ++ia) {
         const qtaim_prim_term *ta = &wfn->terms[ia];
         int la_tot = ta->exp_xyz[0] + ta->exp_xyz[1] + ta->exp_xyz[2];
+        if (la_tot > QTAIM_MAX_ANGULAR_MOMENTUM) continue; /* carries no density: only the integral engine sees it */
         for (int32_t ib = ia; ib < n_terms_all; ++ib) {
             const qtaim_prim_term *tb = &wfn->terms[ib];
+            if (tb->exp_xyz[0] + tb->exp_xyz[1] + tb->exp_xyz[2] > QTAIM_MAX_ANGULAR_MOMENTUM) continue;
             double p = ta->alpha + tb->alpha;
             double mu = (ta->alpha * tb->alpha) / p;
             double dx = ta->center[0] - tb->center[0];
@@ -567,6 +577,9 @@ QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn)
 
                     int lxa = ta->exp_xyz[0], lya = ta->exp_xyz[1], lza = ta->exp_xyz[2];
                     int lxb = tb->exp_xyz[0], lyb = tb->exp_xyz[1], lzb = tb->exp_xyz[2];
+                    if (lxa + lya + lza > QTAIM_MAX_ANGULAR_MOMENTUM || lxb + lyb + lzb > QTAIM_MAX_ANGULAR_MOMENTUM) {
+                        continue;
+                    }
                     qtaim_md_1d_gen(lxa, lxb, p, Px - ta->center[0], Px - tb->center[0], 1.0, Ex);
                     qtaim_md_1d_gen(lya, lyb, p, Py - ta->center[1], Py - tb->center[1], 1.0, Ey);
                     qtaim_md_1d_gen(lza, lzb, p, Pz - ta->center[2], Pz - tb->center[2], kab, Ez);
@@ -625,9 +638,15 @@ qtaim_wfn *qtaim_wfn_create_gto(
         (cart != 0 && cart != 1) || n_no <= 0 || !no_occ || !no_C) {
         return NULL;
     }
+    if (n_no > QTAIM_MAX_SQUARE) return NULL; /* the matrices over orbitals and AOs are indexed in 32 bits */
+    if (!qtaim_all_finite(atomic_Z, (size_t)n_atoms) || !qtaim_coords_ok(atom_xyz, 3 * (size_t)n_atoms) ||
+        !qtaim_all_finite(no_occ, (size_t)n_no)) {
+        return NULL;
+    }
 
     int32_t nao = 0;
     int32_t total_terms = 0;
+    size_t n_prim_all = 0;
     qtaim_sh_poly polys[28];
     for (int32_t is = 0; is < n_shells; ++is) {
         int32_t l = shell_l[is];
@@ -638,10 +657,20 @@ qtaim_wfn *qtaim_wfn_create_gto(
         }
         int nc = qtaim_build_shell_polys(l, cart, polys);
         nao += nc;
+        if (nao > QTAIM_MAX_SQUARE) return NULL;
+        int64_t shell_terms = 0;
         for (int k = 0; k < nc; ++k) {
-            total_terms += np * polys[k].n_terms;
+            shell_terms += (int64_t)np * polys[k].n_terms;
         }
+        if (shell_terms > INT32_MAX - (int64_t)total_terms) return NULL;
+        total_terms += (int32_t)shell_terms;
+        if (!qtaim_alphas_ok(prim_exponents + n_prim_all, (size_t)np) ||
+            !qtaim_all_finite(prim_coeffs + n_prim_all, (size_t)np)) {
+            return NULL;
+        }
+        n_prim_all += (size_t)np;
     }
+    if (!qtaim_all_finite(no_C, (size_t)n_no * (size_t)nao)) return NULL;
 
     qtaim_wfn *wfn = (qtaim_wfn *)calloc(1, sizeof(qtaim_wfn));
     if (!wfn) return NULL;
@@ -731,6 +760,15 @@ int32_t qtaim_wfn_set_cumulant_modes(
     if (!wfn || n_modes < 0 || (n_modes > 0 && (!mode_lambdas || !mode_ao_mats))) {
         return QTAIM_ERR_ARG;
     }
+    if (n_modes > 0 && (!qtaim_all_finite(mode_lambdas, (size_t)n_modes) ||
+                        !qtaim_all_finite(mode_ao_mats, (size_t)n_modes * (size_t)wfn->nao * (size_t)wfn->nao))) {
+        return QTAIM_ERR_ARG;
+    }
+    for (int32_t im = 0; im < n_modes; ++im) { /* refused before anything changes */
+        if (qtaim_matrix_above_density_l(wfn, mode_ao_mats + (size_t)im * (size_t)wfn->nao * (size_t)wfn->nao)) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+    }
     free(wfn->xc_lambdas);
     free(wfn->xc_ao_mats);
     wfn->xc_lambdas = NULL;
@@ -742,17 +780,61 @@ int32_t qtaim_wfn_set_cumulant_modes(
         wfn->xc_ao_mats = (double *)malloc((size_t)n_modes * n2 * sizeof(double));
         if (!wfn->xc_lambdas || !wfn->xc_ao_mats) {
             wfn->n_xc_modes = 0;
+            qtaim_wfn_mark_pair_unavailable(wfn);
             return QTAIM_ERR_NOMEM;
         }
         memcpy(wfn->xc_lambdas, mode_lambdas, (size_t)n_modes * sizeof(double));
         memcpy(wfn->xc_ao_mats, mode_ao_mats, (size_t)n_modes * n2 * sizeof(double));
     }
-    return qtaim_wfn_rebuild_hermite(wfn);
+    int32_t rc = qtaim_wfn_rebuild_hermite(wfn);
+    wfn->pair_unavailable = (rc != QTAIM_OK);
+    return rc;
+}
+
+QTAIM_INTERNAL void qtaim_wfn_mark_pair_unavailable(qtaim_wfn *wfn)
+{
+    free(wfn->xc_lambdas);
+    free(wfn->xc_ao_mats);
+    wfn->xc_lambdas = NULL;
+    wfn->xc_ao_mats = NULL;
+    wfn->n_xc_modes = 0;
+    wfn->xc_tier = QTAIM_XC_NONE;
+    wfn->xc_trunc_residual = 0.0;
+    (void)qtaim_wfn_rebuild_hermite(wfn);
+    wfn->pair_unavailable = 1;
+}
+
+/* A setter that cannot deliver leaves a handle with an exact 2-RDM as it was, and any other one unavailable */
+static int32_t qtaim_setter_failed(qtaim_wfn *wfn, int32_t rc)
+{
+    if (!(wfn->xc_tier == QTAIM_XC_EXACT_2RDM && !wfn->pair_unavailable)) qtaim_wfn_mark_pair_unavailable(wfn);
+    return rc;
+}
+
+/* Alpha and beta occupations of orbital i in the determinant: returns 0 if the occupation is not that of one */
+static int qtaim_det_spin_occ(const qtaim_wfn *wfn, int32_t i, int *na, int *nb)
+{
+    double occ = wfn->no_occ[i];
+    int spin = wfn->no_spin ? wfn->no_spin[i] : QTAIM_SPIN_ANY;
+    *na = 0;
+    *nb = 0;
+    if (fabs(occ) <= QTAIM_OCC_TOL) return 1;
+    if (fabs(occ - 2.0) <= QTAIM_OCC_TOL && spin == QTAIM_SPIN_ANY) {
+        *na = *nb = 1;
+        return 1;
+    }
+    if (fabs(occ - 1.0) <= QTAIM_OCC_TOL) {
+        if (spin == QTAIM_SPIN_BETA) *nb = 1;
+        else *na = 1;
+        return 1;
+    }
+    return 0;
 }
 
 int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
 {
     if (!wfn) return QTAIM_ERR_ARG;
+    if (!(wfn->nelec <= 1.0 + 1e-6)) return QTAIM_ERR_UNSUPPORTED; /* it would cancel all electron repulsion */
     wfn->xc_tier = QTAIM_XC_NONE;
     wfn->xc_trunc_residual = 0.0;
     double lam = -1.0;
@@ -762,34 +844,54 @@ int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn)
 int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
 {
     if (!wfn) return QTAIM_ERR_ARG;
-    wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
-    wfn->xc_trunc_residual = 0.0;
-    int32_t n_occ = 0;
+    if (wfn->no_exchange) return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
+    /* a determinant needs integer occupations and known relative spins of its singly occupied orbitals */
+    int32_t n_occ = 0, n_single_any = 0, n_labelled = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
-        if (wfn->no_occ[i] > 1e-10) ++n_occ;
+        int na, nb;
+        if (!qtaim_det_spin_occ(wfn, i, &na, &nb)) {
+            return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
+        }
+        if (na + nb == 0) continue;
+        ++n_occ;
+        if (wfn->no_spin && wfn->no_spin[i] != QTAIM_SPIN_ANY) ++n_labelled;
+        else if (na + nb == 1) ++n_single_any;
+    }
+    if (n_single_any > 1 || (n_single_any == 1 && n_labelled > 0)) {
+        return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
     }
     if (n_occ <= 0) {
+        wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
+        wfn->xc_trunc_residual = 0.0;
         return qtaim_wfn_set_cumulant_modes(wfn, 0, NULL, NULL);
     }
-    int32_t n_modes = (n_occ * (n_occ + 1)) / 2;
+    size_t max_modes = (size_t)n_occ * ((size_t)n_occ + 1) / 2;
     size_t nao = (size_t)wfn->nao;
-    double *lams = (double *)calloc((size_t)n_modes, sizeof(double));
-    double *mats = (double *)calloc((size_t)n_modes * nao * nao, sizeof(double));
+    double *lams = (double *)calloc(max_modes, sizeof(double));
+    double *mats = (double *)calloc(max_modes * nao * nao, sizeof(double));
     int32_t *occ_ids = (int32_t *)malloc((size_t)n_occ * sizeof(int32_t));
     if (!lams || !mats || !occ_ids) {
         free(lams); free(mats); free(occ_ids);
-        return QTAIM_ERR_NOMEM;
+        return qtaim_setter_failed(wfn, QTAIM_ERR_NOMEM);
     }
     int32_t k = 0, m_idx = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
-        if (wfn->no_occ[i] > 1e-10) occ_ids[k++] = i;
+        int na, nb;
+        qtaim_det_spin_occ(wfn, i, &na, &nb);
+        if (na + nb > 0) occ_ids[k++] = i;
     }
     for (int32_t a = 0; a < n_occ; ++a) {
         int32_t ia = occ_ids[a];
+        int na_a, nb_a;
+        qtaim_det_spin_occ(wfn, ia, &na_a, &nb_a);
         for (int32_t b = a; b < n_occ; ++b) {
             int32_t ib = occ_ids[b];
+            int na_b, nb_b;
+            qtaim_det_spin_occ(wfn, ib, &na_b, &nb_b);
+            int shared = na_a * na_b + nb_a * nb_b; /* spin channels holding both orbitals */
+            if (shared == 0) continue;
             double fac = (a == b) ? 1.0 : sqrt(2.0);
-            lams[m_idx] = -0.5 * wfn->no_occ[ia] * wfn->no_occ[ib];
+            lams[m_idx] = -(double)shared;
             double *M = mats + (size_t)m_idx * nao * nao;
             for (size_t mu = 0; mu < nao; ++mu) {
                 for (size_t nu = 0; nu < nao; ++nu) {
@@ -802,10 +904,43 @@ int32_t qtaim_wfn_set_rhf_exchange_cumulant(qtaim_wfn *wfn)
         }
     }
     free(occ_ids);
-    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, n_modes, lams, mats);
+    wfn->xc_tier = QTAIM_XC_HF_EXCHANGE;
+    wfn->xc_trunc_residual = 0.0;
+    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, m_idx, lams, mats);
+    if (rc != QTAIM_OK) qtaim_wfn_mark_pair_unavailable(wfn);
     free(lams);
     free(mats);
     return rc;
+}
+
+/* Finite matrices, usable indices, a 2-RDM trace of N_act (N_act - 1) (or half) and the electron count of the handle */
+static int32_t qtaim_check_active_2rdm(const qtaim_wfn *wfn, int32_t n_inact, const int32_t *inact_mo_idx,
+                                       int32_t n_act, const int32_t *act_mo_idx, int has_ref,
+                                       const double *rdm1_act, const double *rdm2_act_chem)
+{
+    for (int32_t k = 0; k < n_inact + n_act; ++k) {
+        int32_t p = k < n_inact ? (inact_mo_idx ? inact_mo_idx[k] : k)
+                                : (act_mo_idx ? act_mo_idx[k - n_inact] : k);
+        if (p < 0 || (!has_ref && p >= wfn->n_no)) return QTAIM_ERR_RANGE;
+    }
+    size_t na = (size_t)n_act, n4 = na * na * na * na;
+    double n_e = 0.0, tr2 = 0.0;
+    for (size_t k = 0; k < na * na; ++k) {
+        if (!isfinite(rdm1_act[k])) return QTAIM_ERR_UNSUPPORTED;
+    }
+    for (size_t k = 0; k < n4; ++k) {
+        if (!isfinite(rdm2_act_chem[k])) return QTAIM_ERR_UNSUPPORTED;
+    }
+    for (size_t u = 0; u < na; ++u) {
+        n_e += rdm1_act[u * na + u];
+        for (size_t x = 0; x < na; ++x) tr2 += rdm2_act_chem[((u * na + u) * na + x) * na + x];
+    }
+    if (n_act > 0) {
+        double target = n_e * (n_e - 1.0), tol = QTAIM_RDM2_TRACE_TOL * fmax(1.0, fabs(target));
+        if (!(fabs(tr2 - target) <= tol || fabs(2.0 * tr2 - target) <= tol)) return QTAIM_ERR_UNSUPPORTED;
+    }
+    if (!(fabs(2.0 * (double)n_inact + n_e - wfn->nelec) <= QTAIM_NELEC_TOL)) return QTAIM_ERR_UNSUPPORTED;
+    return QTAIM_OK;
 }
 
 int32_t qtaim_wfn_set_active_2rdm(
@@ -821,10 +956,20 @@ int32_t qtaim_wfn_set_active_2rdm(
     if (!wfn || n_inact < 0 || n_act < 0 || (n_act > 0 && (!rdm1_act || !rdm2_act_chem))) {
         return QTAIM_ERR_ARG;
     }
-    wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
-    wfn->xc_trunc_residual = 0.0;
+    int32_t bad = qtaim_check_active_2rdm(wfn, n_inact, inact_mo_idx, n_act, act_mo_idx, ref_mo_C != NULL,
+                                          rdm1_act, rdm2_act_chem);
+    if (bad != QTAIM_OK) return qtaim_setter_failed(wfn, bad);
     const double *C_mo = ref_mo_C ? ref_mo_C : wfn->no_C;
     size_t nao = (size_t)wfn->nao;
+    for (int32_t k = 0; k < n_inact + n_act; ++k) {
+        int32_t p = k < n_inact ? (inact_mo_idx ? inact_mo_idx[k] : k)
+                                : (act_mo_idx ? act_mo_idx[k - n_inact] : k);
+        if (!qtaim_all_finite(C_mo + (size_t)p * nao, nao) || qtaim_vector_above_density_l(wfn, C_mo + (size_t)p * nao)) {
+            return qtaim_setter_failed(wfn, QTAIM_ERR_UNSUPPORTED);
+        }
+    }
+    wfn->xc_tier = QTAIM_XC_EXACT_2RDM;
+    wfn->xc_trunc_residual = 0.0;
 
     /* Also refresh wfn->dm1_ao from inactive (occ = 2) + rdm1_act so 1-RDM & 2-RDM use identical orbitals */
     memset(wfn->dm1_ao, 0, nao * nao * sizeof(double));
@@ -857,20 +1002,17 @@ int32_t qtaim_wfn_set_active_2rdm(
     }
     wfn->nelec = ne_tot + n_act_e;
 
-    /* Check chemist 2-RDM normalization: sum_{u,x} P2[u,u,x,x] == N_act * (N_act - 1) */
+    /* chemist 2-RDM normalization: sum_{u,x} P2[u,u,x,x] is N_act (N_act - 1), or half of it (PV scaling) */
     double p2_scale = 1.0;
-    if (n_act > 0 && n_act_e > 1.05) {
-        double tr2 = 0.0;
+    if (n_act > 0) {
+        double tr2 = 0.0, target = n_act_e * (n_act_e - 1.0);
         size_t na = (size_t)n_act;
         for (size_t u = 0; u < na; ++u) {
             for (size_t x = 0; x < na; ++x) {
                 tr2 += rdm2_act_chem[((u * na + u) * na + x) * na + x];
             }
         }
-        double target = n_act_e * (n_act_e - 1.0);
-        if (fabs(tr2 - 0.5 * target) < 0.08 * target && fabs(tr2 - target) > 0.20 * target) {
-            p2_scale = 2.0;
-        }
+        if (fabs(tr2 - target) > fabs(2.0 * tr2 - target)) p2_scale = 2.0;
     }
 
     int32_t n_ii = (n_inact * (n_inact + 1)) / 2;
@@ -885,9 +1027,11 @@ int32_t qtaim_wfn_set_active_2rdm(
     double *mats = (double *)calloc((size_t)max_modes * nao * nao, sizeof(double));
     if (!lams || !mats) {
         free(lams); free(mats);
+        qtaim_wfn_mark_pair_unavailable(wfn);
         return QTAIM_ERR_NOMEM;
     }
     int32_t m_cur = 0;
+    int32_t part_rc = QTAIM_OK; /* a missing block of modes is a failure, not a smaller cumulant */
 
     /* 1. Closed-shell inactive-inactive exchange modes: lambda = -2.0 */
     for (int32_t a = 0; a < n_inact; ++a) {
@@ -937,6 +1081,8 @@ int32_t qtaim_wfn_set_active_2rdm(
                     ++m_cur;
                 }
             }
+        } else {
+            part_rc = (ev1 && U1 && c_no) ? QTAIM_ERR_CONVERGE : QTAIM_ERR_NOMEM;
         }
         free(ev1); free(U1); free(c_no);
     }
@@ -999,12 +1145,17 @@ int32_t qtaim_wfn_set_active_2rdm(
                     }
                     ++m_cur;
                 }
+            } else {
+                part_rc = QTAIM_ERR_CONVERGE;
             }
+        } else {
+            part_rc = QTAIM_ERR_NOMEM;
         }
         free(Kxc); free(ev2); free(U2); free(pu_arr); free(pv_arr);
     }
 
-    int32_t rc = qtaim_wfn_set_cumulant_modes(wfn, m_cur, lams, mats);
+    int32_t rc = part_rc == QTAIM_OK ? qtaim_wfn_set_cumulant_modes(wfn, m_cur, lams, mats) : part_rc;
+    if (rc != QTAIM_OK) qtaim_wfn_mark_pair_unavailable(wfn);
     free(lams);
     free(mats);
     return rc;
@@ -1027,6 +1178,7 @@ void qtaim_wfn_destroy(qtaim_wfn *wfn)
     free(wfn->edf_terms);
     free(wfn->xc_lambdas);
     free(wfn->xc_ao_mats);
+    free(wfn->no_spin);
     free(wfn->hcenters);
     free(wfn->herm_coeffs);
     free(wfn);
@@ -1252,19 +1404,26 @@ int32_t qtaim_eval_density_batch(
 }
 
 /* -------------------------------------------------------------------------
- * 5. Small Jacobi Helper, Certified Critical Points, & 4D Sylvester Inertia
+ * 5. Small Jacobi Helper & Critical-Point Refinement
  * ------------------------------------------------------------------------- */
 
 QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, double *evecs)
 {
     double A[16] = {0.0};
     double V[16] = {0.0};
+    double big = 0.0;
     for (int i = 0; i < n; ++i) {
         for (int j = 0; j < n; ++j) {
-            A[i * n + j] = 0.5 * (A_in[i * n + j] + A_in[j * n + i]);
+            A[i * n + j] = 0.5 * A_in[i * n + j] + 0.5 * A_in[j * n + i];
             V[i * n + j] = (i == j) ? 1.0 : 0.0;
+            if (fabs(A[i * n + j]) > big) big = fabs(A[i * n + j]);
         }
     }
+    /* work on the matrix scaled exactly (by a power of two) to unit magnitude, so that the stopping test below does
+     * not depend on the units of A */
+    int scale = 0;
+    if (big > 0.0 && isfinite(big)) (void)frexp(big, &scale);
+    for (int i = 0; i < n * n; ++i) A[i] = ldexp(A[i], -scale);
     for (int sweep = 0; sweep < 60; ++sweep) {
         double max_off = 0.0;
         int p = 0, q = 1;
@@ -1295,7 +1454,7 @@ QTAIM_INTERNAL void qtaim_jacobi_sym(int n, const double *A_in, double *evals, d
             V[r * n + q] = s * vrp + c * vrq;
         }
     }
-    for (int i = 0; i < n; ++i) evals[i] = A[i * n + i];
+    for (int i = 0; i < n; ++i) evals[i] = ldexp(A[i * n + i], scale);
     for (int i = 0; i < n - 1; ++i) {
         int m = i;
         for (int j = i + 1; j < n; ++j) if (evals[j] < evals[m]) m = j;
@@ -1327,193 +1486,6 @@ QTAIM_INTERNAL int qtaim_inv3x3(const double M[9], double inv[9])
     inv[7] = (M[1] * M[6] - M[0] * M[7]) * id;
     inv[8] = (M[0] * M[4] - M[1] * M[3]) * id;
     return 0;
-}
-
-int32_t qtaim_refine_and_certify_cp(
-    const qtaim_wfn *wfn, const double *seed_xyz, double krawczyk_box_halfwidth, qtaim_cp *cp_out)
-{
-    if (!wfn || !seed_xyz || !cp_out) return QTAIM_ERR_ARG;
-    double *scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
-    if (!scratch) return QTAIM_ERR_NOMEM;
-
-    double x[3] = {seed_xyz[0], seed_xyz[1], seed_xyz[2]};
-    double rho = 0.0, g[3] = {0.0}, H[9] = {0.0}, invH[9] = {0.0};
-    for (int it = 0; it < 35; ++it) {
-        qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-        double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-        if (gn < 1e-13) break;
-        if (qtaim_inv3x3(H, invH) != 0) break;
-        double sx = invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2];
-        double sy = invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2];
-        double sz = invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2];
-        double sn = sqrt(sx * sx + sy * sy + sz * sz);
-        if (sn > 0.25) { double sc = 0.25 / sn; sx *= sc; sy *= sc; sz *= sc; }
-        x[0] -= sx; x[1] -= sy; x[2] -= sz;
-    }
-
-    qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-    double eigs[3];
-    qtaim_jacobi_sym(3, H, eigs, NULL);
-
-    double max_eig = fabs(eigs[0]);
-    if (fabs(eigs[1]) > max_eig) max_eig = fabs(eigs[1]);
-    if (fabs(eigs[2]) > max_eig) max_eig = fabs(eigs[2]);
-    double eig_cut = 1e-10 * ((max_eig > 0.0) ? max_eig : 1.0);
-
-    int32_t rank = 0, sig = 0;
-    for (int k = 0; k < 3; ++k) {
-        if (fabs(eigs[k]) > eig_cut && max_eig > 1e-12) {
-            ++rank;
-            sig += (eigs[k] > 0.0) ? 1 : -1;
-        }
-    }
-    int32_t ctype = QTAIM_CP_DEGENERATE;
-    if (rank == 3) {
-        if (sig == -3) ctype = QTAIM_CP_ATTRACTOR;
-        else if (sig == -1) ctype = QTAIM_CP_BOND;
-        else if (sig == 1)  ctype = QTAIM_CP_RING;
-        else if (sig == 3)  ctype = QTAIM_CP_CAGE;
-    }
-
-    int32_t certified = 0;
-    double k_rad = -1.0;
-    double rad = (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4;
-    if (rank == 3 && qtaim_inv3x3(H, invH) == 0) {
-        double y0 = fabs(invH[0] * g[0] + invH[1] * g[1] + invH[2] * g[2]);
-        double y1 = fabs(invH[3] * g[0] + invH[4] * g[1] + invH[5] * g[2]);
-        double y2 = fabs(invH[6] * g[0] + invH[7] * g[1] + invH[8] * g[2]);
-        double y_inf = (y0 > y1) ? ((y0 > y2) ? y0 : y2) : ((y1 > y2) ? y1 : y2);
-
-        double max_norm = 0.0;
-        double Hc[9];
-        for (int ix = -1; ix <= 1; ++ix) {
-            for (int iy = -1; iy <= 1; ++iy) {
-                for (int iz = -1; iz <= 1; ++iz) {
-                    double pt[3] = {x[0] + ix * rad, x[1] + iy * rad, x[2] + iz * rad};
-                    qtaim_eval_density_point_buf(wfn, pt, 2, scratch, NULL, NULL, Hc, NULL, NULL, NULL);
-                    double dH[9];
-                    for (int m = 0; m < 9; ++m) dH[m] = Hc[m] - H[m];
-                    for (int r = 0; r < 3; ++r) {
-                        double rsum = 0.0;
-                        for (int c = 0; c < 3; ++c) {
-                            double entry = 0.0;
-                            for (int q = 0; q < 3; ++q) entry += invH[3 * r + q] * dH[3 * q + c];
-                            rsum += fabs(entry);
-                        }
-                        if (rsum > max_norm) max_norm = rsum;
-                    }
-                }
-            }
-        }
-        k_rad = y_inf + 1.25 * max_norm * rad;
-        if (k_rad < rad && 1.25 * max_norm < 1.0 && rho > 1e-12) certified = 1;
-    }
-
-    free(scratch);
-    cp_out->xyz[0] = x[0]; cp_out->xyz[1] = x[1]; cp_out->xyz[2] = x[2];
-    cp_out->rho = rho;
-    cp_out->grad_norm = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
-    cp_out->hess_eig[0] = eigs[0]; cp_out->hess_eig[1] = eigs[1]; cp_out->hess_eig[2] = eigs[2];
-    cp_out->laplacian = eigs[0] + eigs[1] + eigs[2];
-    cp_out->krawczyk_radius = k_rad;
-    cp_out->rank = rank;
-    cp_out->signature = sig;
-    cp_out->type = ctype;
-    cp_out->certified = certified;
-    return QTAIM_OK;
-}
-
-int32_t qtaim_certify_cp_flat(
-    const qtaim_wfn *wfn, const double *seed_xyz, double krawczyk_box_halfwidth, double *out_buf14)
-{
-    if (!out_buf14) return QTAIM_ERR_ARG;
-    qtaim_cp cp;
-    int32_t rc = qtaim_refine_and_certify_cp(wfn, seed_xyz, krawczyk_box_halfwidth, &cp);
-    if (rc != QTAIM_OK) return rc;
-    out_buf14[0]  = cp.xyz[0];
-    out_buf14[1]  = cp.xyz[1];
-    out_buf14[2]  = cp.xyz[2];
-    out_buf14[3]  = cp.rho;
-    out_buf14[4]  = cp.grad_norm;
-    out_buf14[5]  = cp.hess_eig[0];
-    out_buf14[6]  = cp.hess_eig[1];
-    out_buf14[7]  = cp.hess_eig[2];
-    out_buf14[8]  = cp.laplacian;
-    out_buf14[9]  = cp.krawczyk_radius;
-    out_buf14[10] = (double)cp.rank;
-    out_buf14[11] = (double)cp.signature;
-    out_buf14[12] = (double)cp.type;
-    out_buf14[13] = (double)cp.certified;
-    return QTAIM_OK;
-}
-
-int32_t qtaim_find_critical_points(
-    qtaim_ctx *ctx,
-    const qtaim_wfn *wfn,
-    int32_t max_cps,
-    qtaim_cp *cps_out,
-    int32_t *counts_nbrc_out,
-    int32_t *euler_out)
-{
-    (void)ctx;
-    if (!wfn || max_cps <= 0 || !cps_out) return QTAIM_ERR_ARG;
-    int32_t n_found = 0;
-    int32_t n_seeds = wfn->n_atoms + (wfn->n_atoms * (wfn->n_atoms - 1)) / 2 * 5 + 1;
-    double *seeds = (double *)calloc((size_t)(n_seeds * 3), sizeof(double));
-    if (!seeds) return QTAIM_ERR_NOMEM;
-
-    int32_t ns = 0;
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        seeds[3 * ns + 0] = wfn->atom_xyz[3 * a + 0];
-        seeds[3 * ns + 1] = wfn->atom_xyz[3 * a + 1];
-        seeds[3 * ns + 2] = wfn->atom_xyz[3 * a + 2];
-        ++ns;
-    }
-    static const double fracs[5] = {0.25, 0.38, 0.50, 0.62, 0.75};
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        for (int32_t b = a + 1; b < wfn->n_atoms; ++b) {
-            for (int f = 0; f < 5; ++f) {
-                double t = fracs[f];
-                seeds[3 * ns + 0] = (1.0 - t) * wfn->atom_xyz[3 * a + 0] + t * wfn->atom_xyz[3 * b + 0];
-                seeds[3 * ns + 1] = (1.0 - t) * wfn->atom_xyz[3 * a + 1] + t * wfn->atom_xyz[3 * b + 1];
-                seeds[3 * ns + 2] = (1.0 - t) * wfn->atom_xyz[3 * a + 2] + t * wfn->atom_xyz[3 * b + 2];
-                ++ns;
-            }
-        }
-    }
-    if (wfn->n_atoms >= 3) {
-        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-            seeds[3 * ns + 0] += wfn->atom_xyz[3 * a + 0] / (double)wfn->n_atoms;
-            seeds[3 * ns + 1] += wfn->atom_xyz[3 * a + 1] / (double)wfn->n_atoms;
-            seeds[3 * ns + 2] += wfn->atom_xyz[3 * a + 2] / (double)wfn->n_atoms;
-        }
-        ++ns;
-    }
-
-    for (int32_t is = 0; is < ns && n_found < max_cps; ++is) {
-        qtaim_cp cand;
-        if (qtaim_refine_and_certify_cp(wfn, &seeds[3 * is], 1e-4, &cand) != QTAIM_OK) continue;
-        if (cand.grad_norm > 1e-9 || cand.rho < 1e-10 || cand.rank < 3) continue;
-        int dup = 0;
-        for (int32_t j = 0; j < n_found; ++j) {
-            double dx = cand.xyz[0] - cps_out[j].xyz[0];
-            double dy = cand.xyz[1] - cps_out[j].xyz[1];
-            double dz = cand.xyz[2] - cps_out[j].xyz[2];
-            if (dx * dx + dy * dy + dz * dz < 1e-6) { dup = 1; break; }
-        }
-        if (!dup) cps_out[n_found++] = cand;
-    }
-    free(seeds);
-
-    int32_t nbrc[4] = {0, 0, 0, 0};
-    for (int32_t j = 0; j < n_found; ++j) {
-        if (cps_out[j].type >= QTAIM_CP_ATTRACTOR && cps_out[j].type <= QTAIM_CP_CAGE) {
-            nbrc[cps_out[j].type - 1] += 1;
-        }
-    }
-    if (counts_nbrc_out) memcpy(counts_nbrc_out, nbrc, 4 * sizeof(int32_t));
-    if (euler_out) *euler_out = nbrc[0] - nbrc[1] + nbrc[2] - nbrc[3];
-    return n_found;
 }
 
 int32_t qtaim_trace_bond_path(
@@ -1600,27 +1572,6 @@ int32_t qtaim_trace_bond_path(
     free(scratch); free(att_xyz); free(att_cap);
     if (termi_atom_out) *termi_atom_out = term_atom;
     return n_pts;
-}
-
-int32_t qtaim_spacetime_sylvester_4d(
-    const double *hess4x4_rowmajor, double eig_tol, int32_t *rank_sig_out)
-{
-    if (!hess4x4_rowmajor || !rank_sig_out) return QTAIM_ERR_ARG;
-    double eigs[4];
-    qtaim_jacobi_sym(4, hess4x4_rowmajor, eigs, NULL);
-    double s_max = 0.0;
-    for (int k = 0; k < 4; ++k) if (fabs(eigs[k]) > s_max) s_max = fabs(eigs[k]);
-    double tol = ((eig_tol > 0.0) ? eig_tol : 1e-10) * ((s_max > 0.0) ? s_max : 1.0);
-    int32_t n_pos = 0, n_neg = 0;
-    if (s_max > 0.0) {
-        for (int k = 0; k < 4; ++k) {
-            if (eigs[k] > tol) ++n_pos;
-            else if (eigs[k] < -tol) ++n_neg;
-        }
-    }
-    rank_sig_out[0] = n_pos + n_neg;
-    rank_sig_out[1] = n_pos - n_neg;
-    return QTAIM_OK;
 }
 
 /* -------------------------------------------------------------------------
@@ -1782,6 +1733,9 @@ int32_t qtaim_eval_maxwell_fields_batch(
     double *u_iqa_A_out)
 {
     if (!wfn || n_pts < 0 || (n_pts > 0 && !xyz_pts)) return QTAIM_ERR_ARG;
+    if (u_iqa_A_out && punctured_atom_A >= 0 && punctured_atom_A < wfn->n_atoms && wfn->pair_unavailable) {
+        return QTAIM_ERR_UNSUPPORTED;
+    }
     if (n_pts == 0) return QTAIM_OK;
     qtaim_maxwell_job jb;
     memset(&jb, 0, sizeof(jb));
@@ -1957,44 +1911,34 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
     free(scratch);
 }
 
-static inline int qtaim_crossed_any_mirror(const qtaim_wfn *wfn, const double pt_in[3], const double cand[3])
-{
-    for (int32_t im = 0; im < wfn->n_mirror_planes; ++im) {
-        const double *nm = wfn->mirror_normals[im];
-        double s0 = (pt_in[0] - wfn->mirror_cbar[0]) * nm[0]
-                  + (pt_in[1] - wfn->mirror_cbar[1]) * nm[1]
-                  + (pt_in[2] - wfn->mirror_cbar[2]) * nm[2];
-        if (fabs(s0) > 1e-13) {
-            double sc = (cand[0] - wfn->mirror_cbar[0]) * nm[0]
-                      + (cand[1] - wfn->mirror_cbar[1]) * nm[1]
-                      + (cand[2] - wfn->mirror_cbar[2]) * nm[2];
-            if (s0 * sc <= 0.0) return 1;
-        }
-    }
-    return 0;
-}
-
 /* ln(rho) and grad(rho)/rho, finite far into the vacuum where rho itself underflows: every Gaussian is
  * evaluated with the factor exp(+shift), shift = the smallest alpha |r - A|^2 of any primitive, which cancels in
  * the ratio and is subtracted from the logarithm. Returns 0 where the density vanishes (a node). */
-static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const double *x, double *scratch, double *ln_rho, double g[3])
+static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead, int32_t n_group,
+                                 const double *x, double *scratch, double *ln_rho, double g[3])
 {
     int32_t nao = wfn->nao;
     double shift = 1e300;
-    for (int32_t it = 0; it < wfn->ao_term_off[nao]; ++it) {
-        const qtaim_prim_term *t = &wfn->terms[it];
+    double *gauss = scratch + 4 * (size_t)nao; /* one exponential per distinct (centre, exponent) */
+    for (int32_t k = 0; k < n_group; ++k) {
+        const qtaim_prim_term *t = &wfn->terms[lead[k]];
         double dx = x[0] - t->center[0], dy = x[1] - t->center[1], dz = x[2] - t->center[2];
         double e = t->alpha * (dx * dx + dy * dy + dz * dz);
         if (e < shift) shift = e;
+        gauss[k] = e;
+    }
+    for (int32_t k = 0; k < n_group; ++k) {
+        double ex = gauss[k] - shift;
+        gauss[k] = ex > 700.0 ? 0.0 : exp(-ex);
     }
     memset(scratch, 0, (size_t)(4 * nao) * sizeof(double));
     for (int32_t mu = 0; mu < nao; ++mu) {
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *t = &wfn->terms[it];
             double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
-            double ex = t->alpha * (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]) - shift;
-            if (ex > 700.0) continue;
-            double v[3], dv[3], e = t->weight * exp(-ex);
+            double decay = gauss[group[it]];
+            if (decay == 0.0) continue;
+            double v[3], dv[3], e = t->weight * decay;
             for (int k = 0; k < 3; ++k) {
                 int n = t->exp_xyz[k];
                 double pm = 1.0;
@@ -2053,600 +1997,137 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const double *x, double *
     return 1;
 }
 
-/* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner
- * with embedded 2nd-order curvature/lateral error control, Pin(4,4) mirror guards,
- * and scale-proportional vacuum tail acceleration. */
-QTAIM_INTERNAL int32_t qtaim_basin_owner(
-    const qtaim_wfn *wfn,
-    const double *att_xyz,
-    const double *att_cap,
-    const double pt_in[3],
-    double lat_tol,
-    double *ao_scratch)
-{
-    if (wfn->n_atoms <= 1) return 0;
-    double cur[3] = {pt_in[0], pt_in[1], pt_in[2]};
-    double rho_cur = 0.0, g1[3] = {0.0}; /* ln(rho), grad(rho)/rho */
-    qtaim_eval_logdensity(wfn, cur, ao_scratch, &rho_cur, g1);
-
-    /* Start cautiously near probed IAS points; grow smoothly in straight funnels */
-    double h = 0.035;
-
-    for (int step = 0; step < 6000; ++step) {
-        double d1 = 1e30;
-        int32_t min_a = 0;
-        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-            double dx = cur[0] - att_xyz[3 * a + 0];
-            double dy = cur[1] - att_xyz[3 * a + 1];
-            double dz = cur[2] - att_xyz[3 * a + 2];
-            double d = sqrt(dx * dx + dy * dy + dz * dz);
-            if (d < d1) { d1 = d; min_a = a; }
-        }
-        if (d1 < att_cap[min_a]) return min_a;
-
-        double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
-        if (gn1 < 1e-14) return min_a;
-        double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
-
-        double h_max = (d1 > 4.0)
-            ? 0.18 * d1
-            : ((0.35 * d1 < 0.22) ? (0.35 * d1) : 0.22);
-        double step_tol = (d1 > 4.0) ? (lat_tol * 0.25 * d1) : lat_tol;
-        double sl = (h < h_max) ? h : h_max;
-
-        int accepted = 0;
-        for (int bt = 0; bt < 24; ++bt) {
-            double p2[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
-            if (qtaim_crossed_any_mirror(wfn, pt_in, p2) && sl > 1e-6) {
-                sl *= 0.45; h = sl; continue;
-            }
-            double g2[3] = {0.0};
-            double ln_p2;
-            qtaim_eval_logdensity(wfn, p2, ao_scratch, &ln_p2, g2);
-            double gn2 = sqrt(g2[0] * g2[0] + g2[1] * g2[1] + g2[2] * g2[2]);
-            if ((gn2 < 1e-14 || (g2[0] * k1[0] + g2[1] * k1[1] + g2[2] * k1[2]) < 0.25 * gn2) && sl > 1e-4) {
-                sl *= 0.45; h = sl; continue;
-            }
-            double k2[3] = {
-                (gn2 > 1e-14) ? (g2[0] / gn2) : k1[0],
-                (gn2 > 1e-14) ? (g2[1] / gn2) : k1[1],
-                (gn2 > 1e-14) ? (g2[2] / gn2) : k1[2]
-            };
-
-            double p3[3] = {cur[0] + 0.75 * sl * k2[0], cur[1] + 0.75 * sl * k2[1], cur[2] + 0.75 * sl * k2[2]};
-            if (qtaim_crossed_any_mirror(wfn, pt_in, p3) && sl > 1e-6) {
-                sl *= 0.45; h = sl; continue;
-            }
-            double g3[3] = {0.0};
-            double ln_p3;
-            qtaim_eval_logdensity(wfn, p3, ao_scratch, &ln_p3, g3);
-            double gn3 = sqrt(g3[0] * g3[0] + g3[1] * g3[1] + g3[2] * g3[2]);
-            double k3[3] = {
-                (gn3 > 1e-14) ? (g3[0] / gn3) : k2[0],
-                (gn3 > 1e-14) ? (g3[1] / gn3) : k2[1],
-                (gn3 > 1e-14) ? (g3[2] / gn3) : k2[2]
-            };
-
-            double dx = (2.0 * k1[0] + 3.0 * k2[0] + 4.0 * k3[0]) / 9.0;
-            double dy = (2.0 * k1[1] + 3.0 * k2[1] + 4.0 * k3[1]) / 9.0;
-            double dz = (2.0 * k1[2] + 3.0 * k2[2] + 4.0 * k3[2]) / 9.0;
-            double cand[3] = {cur[0] + sl * dx, cur[1] + sl * dy, cur[2] + sl * dz};
-            if (qtaim_crossed_any_mirror(wfn, pt_in, cand)) {
-                sl *= 0.45; h = sl; continue;
-            }
-
-            double rho_cand = 0.0, g4[3] = {0.0};
-            qtaim_eval_logdensity(wfn, cand, ao_scratch, &rho_cand, g4);
-            double gn4 = sqrt(g4[0] * g4[0] + g4[1] * g4[1] + g4[2] * g4[2]);
-            double k4[3] = {
-                (gn4 > 1e-14) ? (g4[0] / gn4) : k3[0],
-                (gn4 > 1e-14) ? (g4[1] / gn4) : k3[1],
-                (gn4 > 1e-14) ? (g4[2] / gn4) : k3[2]
-            };
-
-            double ex = sl * (-5.0 * k1[0] + 6.0 * k2[0] + 8.0 * k3[0] - 9.0 * k4[0]) / 72.0;
-            double ey = sl * (-5.0 * k1[1] + 6.0 * k2[1] + 8.0 * k3[1] - 9.0 * k4[1]) / 72.0;
-            double ez = sl * (-5.0 * k1[2] + 6.0 * k2[2] + 8.0 * k3[2] - 9.0 * k4[2]) / 72.0;
-            double err = sqrt(ex * ex + ey * ey + ez * ez);
-
-            double g_proj = g4[0] * dx + g4[1] * dy + g4[2] * dz;
-            int mono_ok = rho_cand > rho_cur; /* rho_cur, rho_cand are ln(rho) */
-            if (mono_ok && g_proj >= 0.0 && (err <= step_tol || sl <= 1e-4)) {
-                cur[0] = cand[0]; cur[1] = cand[1]; cur[2] = cand[2];
-                rho_cur = rho_cand;
-                g1[0] = g4[0]; g1[1] = g4[1]; g1[2] = g4[2];
-                if (err < 1e-12) {
-                    h = (sl * 2.2 < h_max) ? (sl * 2.2) : h_max;
-                } else {
-                    double fac = 0.88 * cbrt(step_tol / err);
-                    if (fac < 0.8) fac = 0.8;
-                    if (fac > 2.2) fac = 2.2;
-                    h = (sl * fac < h_max) ? (sl * fac) : h_max;
-                }
-                accepted = 1;
-                break;
-            }
-            if (err > step_tol && sl > 1e-4) {
-                double fac = 0.85 * cbrt(step_tol / err);
-                if (fac < 0.25) fac = 0.25;
-                if (fac > 0.70) fac = 0.70;
-                sl *= fac;
-                h = sl;
-                continue;
-            }
-            if (sl <= 2e-4) {
-                double ce[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
-                if (!qtaim_crossed_any_mirror(wfn, pt_in, ce)) {
-                    double rce = 0.0, gce[3] = {0.0};
-                    qtaim_eval_logdensity(wfn, ce, ao_scratch, &rce, gce);
-                    if (rce > rho_cur) {
-                        cur[0] = ce[0]; cur[1] = ce[1]; cur[2] = ce[2];
-                        rho_cur = rce;
-                        g1[0] = gce[0]; g1[1] = gce[1]; g1[2] = gce[2];
-                        h = 0.5 * sl;
-                        accepted = 1;
-                        break;
-                    }
-                }
-            }
-            sl *= 0.5;
-            h = sl;
-        }
-        if (!accepted) return min_a;
-    }
-
-    double min_d = 1e30;
-    int32_t min_a = 0;
-    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
-        double dx = cur[0] - att_xyz[3 * a + 0];
-        double dy = cur[1] - att_xyz[3 * a + 1];
-        double dz = cur[2] - att_xyz[3 * a + 2];
-        double d = dx * dx + dy * dy + dz * dz;
-        if (d < min_d) { min_d = d; min_a = a; }
-    }
-    return min_a;
-}
-
-/* ---- all segments of one ray that lie in the basin of its nucleus ----
- * Ownership is probed outwards (0.3 bohr steps to 8 bohr, then geometric with ratio 1.3 up to QTAIM_RAY_FAR) and
- * every change is bisected. A ray that is still inside at the last probe is inside to infinity: that far out the
- * steepest-ascent partition depends on the direction only. Without IQA, probing stops beyond 4 bohr once the density
- * falls below QTAIM_RAY_EMPTY. A segment shorter than the probe spacing can be missed. */
-#define QTAIM_RAY_FAR      1e4
-#define QTAIM_RAY_NSEG     16
-#define QTAIM_RAY_EMPTY    1e-10
-#define QTAIM_BOUNDARY_TOL 3e-7 /* lateral error of one ascent step that places a surface crossing, bohr */
-#define QTAIM_PROBE_TOL    1.2e-4 /* the same, for probes and brackets wider than 0.02 bohr */
-
-static int qtaim_ray_inside(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap, int32_t a_idx,
-                            const double dir[3], double r, double lat_tol, double *ao_scratch)
-{
-    const double *ctr = &wfn->atom_xyz[3 * a_idx];
-    double pt[3] = {ctr[0] + r * dir[0], ctr[1] + r * dir[1], ctr[2] + r * dir[2]};
-    return qtaim_basin_owner(wfn, att_xyz, att_cap, pt, lat_tol, ao_scratch) == a_idx;
-}
-
-/* seg[2 k], seg[2 k + 1]: start and end of segment k; an end < 0 means infinity. Returns the number of segments. */
-static int qtaim_ray_segments(const qtaim_wfn *wfn, const double *att_xyz, const double *att_cap, int32_t a_idx,
-                              const double dir[3], int32_t compute_iqa, double *ao_scratch, double *seg, int *overflow)
-{
-    seg[0] = 0.0;
-    seg[1] = -1.0;
-    *overflow = 0;
-    if (wfn->n_atoms <= 1) return 1;
-    double prev = (0.5 * att_cap[a_idx] < 0.04) ? (0.5 * att_cap[a_idx]) : 0.04;
-    int inside = 1, n = 0;
-    double r = 0.12;
-    while (prev < QTAIM_RAY_FAR) {
-        if (r > QTAIM_RAY_FAR) r = QTAIM_RAY_FAR;
-        if (!compute_iqa && r > 4.0) {
-            /* without the field energy only the density matters: ownership of the empty tail is not probed */
-            const double *ctr = &wfn->atom_xyz[3 * a_idx];
-            double pt[3] = {ctr[0] + r * dir[0], ctr[1] + r * dir[1], ctr[2] + r * dir[2]}, rho = 0.0;
-            qtaim_eval_density_point_buf(wfn, pt, 0, ao_scratch, &rho, NULL, NULL, NULL, NULL, NULL);
-            if (rho < QTAIM_RAY_EMPTY) break;
-        }
-        int now = qtaim_ray_inside(wfn, att_xyz, att_cap, a_idx, dir, r, QTAIM_PROBE_TOL, ao_scratch);
-        if (now != inside) {
-            double lo = prev, hi = r;
-            for (int it = 0; it < 40 && hi - lo > 2e-6 * (1.0 + lo * lo / 16.0); ++it) {
-                double mid = 0.5 * (lo + hi);
-                double tol = (hi - lo > 0.02) ? QTAIM_PROBE_TOL : QTAIM_BOUNDARY_TOL;
-                if (qtaim_ray_inside(wfn, att_xyz, att_cap, a_idx, dir, mid, tol, ao_scratch) == inside) lo = mid;
-                else hi = mid;
-            }
-            double edge = 0.5 * (lo + hi);
-            if (inside) {
-                seg[2 * n + 1] = edge;
-                ++n;
-            } else if (n < QTAIM_RAY_NSEG) {
-                seg[2 * n] = edge;
-                seg[2 * n + 1] = -1.0;
-            } else {
-                *overflow = 1;
-                return n;
-            }
-            inside = now;
-        }
-        prev = r;
-        r = (r < 0.3) ? 0.3 : ((r < 8.0) ? r + 0.3 : r * 1.3);
-    }
-    return inside ? n + 1 : n;
-}
-
-typedef struct qtaim_ray_accum {
-    double N;
-    double dip[3];
-    double vol;
-    double G;
-    double K;
-    double V_IQA;
-    double err_N;      /* radial error estimates: sum of |Kronrod - Gauss| over accepted panels */
-    double err_L;
-    double err_V;
-    int64_t n_points;
-    int32_t n_unconverged;
-} qtaim_ray_accum;
-
-typedef struct qtaim_basin_job {
-    const qtaim_wfn *wfn;
-    int32_t          a_idx;
-    int32_t          n_theta;
-    int32_t          n_phi;
-    int32_t          compute_iqa;
-    const double    *att_xyz;
-    const double    *att_cap;
-    const double    *x_th;
-    const double    *w_th;
-    double           tol_N;  /* requested radial tolerance of one atom: electrons */
-    double           tol_L;  /* and hartree for the Lagrangian int (K - G) */
-    double           tol_E;  /* and hartree for G + V_IQA */
-    int              idx_xp1[560];
-    int              idx_yp1[560];
-    int              idx_zp1[560];
-    qtaim_ray_accum *ray_out;
-} qtaim_basin_job;
-
-/* ---- composite adaptive radial quadrature of one ray (Gauss-Kronrod 7/15) ----
- * Panels: logarithmic in r from QTAIM_RAY_RMIN to 2/Z (the nuclear core, break points scaled by 1/Z), linear
- * above (logarithmic again beyond 7 bohr), and for an unbounded segment a last panel r = r0 + s v/(1 - v) with
- * s = max(2, r0), which maps the algebraic r^-4 tail of the IQA field energy onto a smooth integrand. A panel is
- * bisected until the Kronrod and Gauss values of the population, of the Lagrangian int (K - G) and, with IQA, of
- * G + V_IQA agree to its share of the tolerance. */
-#define QTAIM_RAY_RMIN  1e-8
-#define QTAIM_RAY_DEPTH 14
-
 /* default tolerances per atom of the entry points that take none */
 #define QTAIM_BASIN_TOL_N 5e-5
 #define QTAIM_BASIN_TOL_L 1e-5
 #define QTAIM_BASIN_TOL_E 3e-3
 #define QTAIM_BASIN_MAX_RAYS 400000
 
-typedef struct qtaim_rpanel {
-    double  a, b;
-    double  r0;       /* offset of the unbounded map */
-    int32_t kind;     /* 0: variable ln r, 1: r, 2: unbounded */
-    int32_t depth;
-} qtaim_rpanel;
+/* the density of a wavefunction as the basin integration sees it */
+typedef struct qtaim_wfn_field {
+    const qtaim_wfn *wfn;
+    int32_t          a_idx; /* nucleus of the basin, for the IQA field */
+    int32_t          compute_iqa;
+    int32_t         *group; /* [n_terms]: the distinct (centre, exponent) of each term */
+    int32_t         *lead;  /* [n_group]: one term of each */
+    int32_t          n_group;
+    int              idx_xp1[560];
+    int              idx_yp1[560];
+    int              idx_zp1[560];
+} qtaim_wfn_field;
 
-static void qtaim_ray_panel(const qtaim_basin_job *jb, const double *ctr, const double *dir, const qtaim_rpanel *pn,
-                            double *ao_scratch, double *m_scratch, qtaim_ray_accum *k_out, double *dN, double *dL,
-                            double *dV)
+static void qtaim_wfn_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
 {
-    static const double xk[8] = {0.991455371120812639206854697526329, 0.949107912342758524526189684047851,
-                                 0.864864423359769072789712788640926, 0.741531185599394439863864773280788,
-                                 0.586087235467691130294144845693013, 0.405845151377397166906606412076961,
-                                 0.207784955007898467600689403773245, 0.000000000000000000000000000000000};
-    static const double wk[8] = {0.022935322010529224963732008058970, 0.063092092629978553290700663189204,
-                                 0.104790010322250183839876322541518, 0.140653259715525918745189590510238,
-                                 0.169004726639267902826583426598550, 0.190350578064785409913256402421014,
-                                 0.204432940075298892414161999234649, 0.209482141084727828012999174891714};
-    static const double wg[4] = {0.129484966168869693270611432679082, 0.279705391489276667901467771423780,
-                                 0.381830050505118944950369775488975, 0.417959183673469387755102040816327};
-    qtaim_ray_accum acc;
-    memset(&acc, 0, sizeof(acc));
-    double gN = 0.0, gL = 0.0, gE = 0.0, mid = 0.5 * (pn->a + pn->b), half = 0.5 * (pn->b - pn->a);
-    for (int i = 0; i < 15; ++i) {
-        int m = i < 8 ? i : 14 - i;
-        double v = mid + (i < 8 ? -half : half) * xk[m];
-        double rv, drdv;
-        if (pn->kind == 0) {
-            rv = exp(v);
-            drdv = rv;
-        } else if (pn->kind == 1) {
-            rv = v;
-            drdv = 1.0;
-        } else {
-            double om = 1.0 - v;
-            double sc = pn->r0 > 2.0 ? pn->r0 : 2.0;
-            rv = pn->r0 + sc * v / om;
-            drdv = sc / (om * om);
-        }
-        if (!(rv < 1e12)) continue;
-        double pt[3] = {ctr[0] + rv * dir[0], ctr[1] + rv * dir[1], ctr[2] + rv * dir[2]};
-        double jac = half * drdv * rv * rv;
-        double w = wk[m] * jac;
-        double rho_v = 0.0, g_v = 0.0, k_v = 0.0;
-        qtaim_eval_density_point_buf(jb->wfn, pt, 2, ao_scratch, &rho_v, NULL, NULL, NULL, &g_v, &k_v);
-        acc.N += w * rho_v;
-        acc.dip[0] -= w * (rv * dir[0]) * rho_v;
-        acc.dip[1] -= w * (rv * dir[1]) * rho_v;
-        acc.dip[2] -= w * (rv * dir[2]) * rho_v;
-        if (rho_v >= 0.001) acc.vol += w;
-        acc.G += w * g_v;
-        acc.K += w * k_v;
-        double u_iqa = 0.0;
-        if (jb->compute_iqa) {
-            qtaim_eval_maxwell_point(
-                jb->wfn, pt, jb->a_idx, jb->idx_xp1, jb->idx_yp1, jb->idx_zp1,
-                m_scratch, NULL, NULL, NULL, NULL, &u_iqa);
-            acc.V_IQA += w * u_iqa;
-        }
-        if (m % 2 == 1) { /* the embedded 7-point Gauss rule */
-            double q = wg[m / 2] * jac;
-            gN += q * rho_v;
-            gL += q * (k_v - g_v);
-            if (jb->compute_iqa) gE += q * (g_v + u_iqa);
-        }
-    }
-    acc.n_points = 15;
-    *dN = fabs(acc.N - gN);
-    *dL = fabs((acc.K - acc.G) - gL);
-    *dV = jb->compute_iqa ? fabs((acc.G + acc.V_IQA) - gE) : 0.0;
-    *k_out = acc;
+    const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
+    qtaim_eval_logdensity(u->wfn, u->group, u->lead, u->n_group, x, scratch, ln_rho, g);
 }
 
-static void qtaim_ray_accum_add(qtaim_ray_accum *t, const qtaim_ray_accum *k, double w)
+static double qtaim_wfn_density(const void *user, const double x[3], double *scratch)
 {
-    t->N += w * k->N;
-    for (int q = 0; q < 3; ++q) t->dip[q] += w * k->dip[q];
-    t->vol += w * k->vol;
-    t->G += w * k->G;
-    t->K += w * k->K;
-    t->V_IQA += w * k->V_IQA;
-    t->err_N += fabs(w) * k->err_N;
-    t->err_L += fabs(w) * k->err_L;
-    t->err_V += fabs(w) * k->err_V;
-    t->n_points += k->n_points;
-    t->n_unconverged += k->n_unconverged;
+    const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
+    double rho = 0.0;
+    qtaim_eval_density_point_buf(u->wfn, x, 0, scratch, &rho, NULL, NULL, NULL, NULL, NULL);
+    return rho;
 }
 
-/* adds the integrals over [r0, r1] of one ray to tot (r1 < 0: to infinity) */
-static void qtaim_ray_radial(const qtaim_basin_job *jb, const double *ctr, const double *dir, double r0, double r1,
-                             double *ao_scratch, double *m_scratch, qtaim_ray_accum *tot)
+static void qtaim_wfn_sample(const void *user, const double x[3], double *scratch, double out4[4])
 {
-    double Z = jb->wfn->atomic_Z[jb->a_idx];
-    if (!(Z > 1.0)) Z = 1.0;
-    double r_end = r1 < 0.0 ? 1e300 : r1;
-    qtaim_rpanel stack[16];
-    int n0 = 0;
-    const double brk[9] = {1e-3 / Z, 1e-2 / Z, 0.1 / Z, 0.5 / Z, 2.0 / Z, 8.0 / Z < 1.5 ? 8.0 / Z : 1.5, 1.5, 3.5, 7.0};
-    double lo = r0 > QTAIM_RAY_RMIN ? r0 : QTAIM_RAY_RMIN;
-    for (int i = 0; i < 9 && lo < r_end; ++i) {
-        double hi = brk[i] > r_end ? r_end : brk[i];
-        if (hi > lo) {
-            qtaim_rpanel p = {lo, hi, 0.0, 1, 0};
-            if (i < 5) { p.a = log(lo); p.b = log(hi); p.kind = 0; }
-            stack[n0++] = p;
-            lo = hi;
-        }
-    }
-    if (lo < r_end) {
-        if (r1 < 0.0) {
-            qtaim_rpanel p = {0.0, 1.0, lo, 2, 0};
-            stack[n0++] = p;
-        } else {
-            qtaim_rpanel p = {log(lo), log(r_end), 0.0, 0, 0};
-            stack[n0++] = p;
-        }
-    }
-    /* each initial panel gets an equal share of the per-steradian tolerance */
-    double per = 1.0 / (4.0 * QTAIM_PI) / 8.0;
-    double share_N = jb->tol_N * per, share_L = jb->tol_L * per, share_E = jb->tol_E * per;
-    for (int ip = 0; ip < n0; ++ip) {
-        qtaim_rpanel work[QTAIM_RAY_DEPTH + 2];
-        int sp = 0;
-        work[sp++] = stack[ip];
-        while (sp > 0) {
-            qtaim_rpanel p = work[--sp];
-            qtaim_ray_accum k;
-            double dN, dL, dV;
-            qtaim_ray_panel(jb, ctr, dir, &p, ao_scratch, m_scratch, &k, &dN, &dL, &dV);
-            double scale = ldexp(1.0, -p.depth);
-            int good = dN <= share_N * scale && dL <= share_L * scale && dV <= share_E * scale;
-            if (!good && p.depth < QTAIM_RAY_DEPTH) {
-                tot->n_points += k.n_points;
-                double c = 0.5 * (p.a + p.b);
-                qtaim_rpanel right = p, left = p;
-                right.a = c; left.b = c;
-                right.depth = left.depth = p.depth + 1;
-                work[sp++] = right;
-                work[sp++] = left;
-                continue;
-            }
-            k.err_N = dN;
-            k.err_L = dL;
-            k.err_V = dV;
-            k.n_unconverged = good ? 0 : 1;
-            qtaim_ray_accum_add(tot, &k, 1.0);
-        }
+    const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
+    out4[0] = out4[1] = out4[2] = out4[3] = 0.0;
+    qtaim_eval_density_point_buf(u->wfn, x, 2, scratch, &out4[0], NULL, NULL, NULL, &out4[1], &out4[2]);
+    if (u->compute_iqa) {
+        qtaim_eval_maxwell_point(u->wfn, x, u->a_idx, u->idx_xp1, u->idx_yp1, u->idx_zp1, scratch + 10 * u->wfn->nao,
+                                 NULL, NULL, NULL, NULL, &out4[3]);
     }
 }
 
-/* ---- adaptive cubature over the directions from one nucleus ----
- * The direction sphere is the rectangle (u = cos theta, phi). A cell is integrated with the 4 x 4 Gauss-Lobatto rule. Every
- * leaf also holds the two halvings of itself, in u and in phi; |cell - sum of halves| in the two directions is its
- * error estimate, and the halving that differs more supplies its value. Leaves are halved along that direction,
- * largest errors first, until the summed estimates meet the tolerances or the ray budget is spent. Rays of one round
- * run in parallel; every decision and sum follows the fixed leaf order, so the result is schedule independent. */
-#define QTAIM_NQ_CELL 16
-
-typedef struct qtaim_acell {
-    double u0, u1, p0, p1;
-    qtaim_ray_accum self;
-    qtaim_ray_accum half[2][2]; /* [direction: 0 u, 1 phi][child] */
-    double err_N, err_E;
-    int32_t split;              /* direction of the halving that supplies the value */
-    int32_t level_u, level_p;
-} qtaim_acell;
-
-typedef struct qtaim_ray_job {
-    const qtaim_basin_job *jb;
-    const double          *dirw; /* [n * 4]: unit vector and weight */
-    qtaim_ray_accum       *out;
-} qtaim_ray_job;
-
-static void qtaim_basin_ray_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+static void qtaim_wfn_field_free(qtaim_wfn_field *u)
 {
-    (void)tid;
-    qtaim_ray_job *rj = (qtaim_ray_job *)arg;
-    const qtaim_basin_job *jb = rj->jb;
-    const qtaim_wfn *wfn = jb->wfn;
-    double *ao_scratch = (double *)malloc((size_t)(10 * wfn->nao) * sizeof(double));
-    double *m_scratch  = (double *)malloc((size_t)(4 * (1 + wfn->n_xc_modes)) * sizeof(double));
-    if (!ao_scratch || !m_scratch) { free(ao_scratch); free(m_scratch); return; }
-    const double *ctr = &wfn->atom_xyz[3 * jb->a_idx];
-
-    for (qtaim_int r = begin; r < end; ++r) {
-        const double *d = &rj->dirw[4 * r];
-        double seg[2 * QTAIM_RAY_NSEG + 2];
-        int overflow = 0;
-        int ns = qtaim_ray_segments(wfn, jb->att_xyz, jb->att_cap, jb->a_idx, d, jb->compute_iqa, ao_scratch, seg,
-                                    &overflow);
-        qtaim_ray_accum acc;
-        memset(&acc, 0, sizeof(acc));
-        for (int k = 0; k < ns; ++k) {
-            qtaim_ray_radial(jb, ctr, d, seg[2 * k], seg[2 * k + 1], ao_scratch, m_scratch, &acc);
-        }
-        acc.n_unconverged += overflow;
-        qtaim_ray_accum *o = &rj->out[r];
-        memset(o, 0, sizeof(*o));
-        qtaim_ray_accum_add(o, &acc, d[3]);
-        o->n_unconverged = acc.n_unconverged;
-    }
-
-    free(ao_scratch);
-    free(m_scratch);
+    if (u) free(u->group);
+    free(u);
 }
 
-/* the 16 directions of the cell [u0, u1] x [p0, p1]: 4 x 4 Gauss-Lobatto. The nodes include the cell edges: an open
- * rule and its halvings can both step over a kink of the integrand that lies just inside an edge, and then agree.
- * The end nodes sit 2e-8 of the half width inside: the ray exactly along a bond axis or in a symmetry plane can run
- * into a saddle of the density and then differs from all its neighbours. */
-static void qtaim_cell_rays(double u0, double u1, double p0, double p1, double *dirw)
+/* the field of nucleus a_idx with one attractor per nucleus; att[4 nat] holds their positions and capture radii */
+static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_t compute_iqa, double *att,
+                                     qtaim_wfn_field *u, qtaim_basin_field *fd)
 {
-    static const double x[4] = {-0.99999998, -0.447213595499957939281834733746, 0.447213595499957939281834733746, 0.99999998};
-    static const double w[4] = {1.0 / 6.0, 5.0 / 6.0, 5.0 / 6.0, 1.0 / 6.0};
-    for (int i = 0; i < 4; ++i) {
-        double u = 0.5 * (u0 + u1) + 0.5 * (u1 - u0) * x[i];
-        double st = sqrt(1.0 - u * u > 0.0 ? 1.0 - u * u : 0.0);
-        for (int j = 0; j < 4; ++j) {
-            double phi = 0.5 * (p0 + p1) + 0.5 * (p1 - p0) * x[j];
-            double *d = &dirw[4 * (4 * i + j)];
-            d[0] = st * cos(phi);
-            d[1] = st * sin(phi);
-            d[2] = u;
-            d[3] = 0.25 * (u1 - u0) * (p1 - p0) * w[i] * w[j];
-        }
-    }
-}
-
-/* bounds of child c of the halving of cell q in direction s */
-static void qtaim_cell_half(const qtaim_acell *q, int s, int c, double b[4])
-{
-    b[0] = q->u0; b[1] = q->u1; b[2] = q->p0; b[3] = q->p1;
-    int lo = s ? 2 : 0;
-    double mid = 0.5 * (b[lo] + b[lo + 1]);
-    if (c) b[lo] = mid; else b[lo + 1] = mid;
-}
-
-/* evaluates the halves (and, for the cells of the first mesh, the cell itself) of cells[idx[0..n-1]] */
-static int32_t qtaim_cells_evaluate(qtaim_ctx *ctx, const qtaim_basin_job *jb, qtaim_acell *cells, const int32_t *idx,
-                                    int32_t n, int with_self, int64_t *n_rays)
-{
-    int nc = with_self ? 5 : 4;
-    qtaim_int stride = (qtaim_int)nc * QTAIM_NQ_CELL;
-    qtaim_int nr = (qtaim_int)n * stride;
-    double *dirw = (double *)malloc((size_t)nr * 4u * sizeof(double));
-    qtaim_ray_accum *out = (qtaim_ray_accum *)calloc((size_t)nr, sizeof(qtaim_ray_accum));
-    if (!dirw || !out) { free(dirw); free(out); return QTAIM_ERR_NOMEM; }
-    for (int32_t k = 0; k < n; ++k) {
-        const qtaim_acell *q = &cells[idx[k]];
-        for (int c = 0; c < nc; ++c) {
-            double b[4] = {q->u0, q->u1, q->p0, q->p1};
-            if (c < 4) qtaim_cell_half(q, c / 2, c % 2, b);
-            qtaim_cell_rays(b[0], b[1], b[2], b[3], &dirw[4 * (stride * k + QTAIM_NQ_CELL * c)]);
-        }
-    }
-    qtaim_ray_job rj = {jb, dirw, out};
-    for (qtaim_int r = 0; r < nr; ++r) out[r].n_points = -1;
-    qtaim_parallel_for(ctx, nr, qtaim_basin_ray_worker, &rj);
-    int32_t status = QTAIM_OK;
-    for (qtaim_int r = 0; r < nr; ++r) {
-        if (out[r].n_points < 0) status = QTAIM_ERR_NOMEM;
-    }
-    for (int32_t k = 0; k < n && status == QTAIM_OK; ++k) {
-        qtaim_acell *q = &cells[idx[k]];
-        for (int c = 0; c < nc; ++c) {
-            qtaim_ray_accum *t = c < 4 ? &q->half[c / 2][c % 2] : &q->self;
-            memset(t, 0, sizeof(*t));
-            for (int m = 0; m < QTAIM_NQ_CELL; ++m) {
-                qtaim_ray_accum_add(t, &out[stride * k + QTAIM_NQ_CELL * c + m], 1.0);
+    int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    u->group = (int32_t *)malloc(2u * (size_t)(n_terms > 0 ? n_terms : 1) * sizeof(int32_t));
+    if (!u->group) return QTAIM_ERR_NOMEM;
+    u->lead = u->group + (n_terms > 0 ? n_terms : 1);
+    u->n_group = 0;
+    for (int32_t i = 0; i < n_terms; ++i) {
+        const qtaim_prim_term *t = &wfn->terms[i];
+        int32_t k = 0;
+        for (; k < u->n_group; ++k) {
+            const qtaim_prim_term *s = &wfn->terms[u->lead[k]];
+            if (s->alpha == t->alpha && s->center[0] == t->center[0] && s->center[1] == t->center[1] &&
+                s->center[2] == t->center[2]) {
+                break;
             }
         }
-        double eN[2], eE[2];
-        for (int d = 0; d < 2; ++d) {
-            const qtaim_ray_accum *a = &q->half[d][0], *b = &q->half[d][1];
-            eN[d] = fabs(q->self.N - a->N - b->N);
-            eE[d] = jb->compute_iqa ? fabs((q->self.G + q->self.V_IQA) - (a->G + a->V_IQA) - (b->G + b->V_IQA)) : 0.0;
-        }
-        q->err_N = eN[0] + eN[1];
-        q->err_E = eE[0] + eE[1];
-        double s0 = eN[0] / jb->tol_N + (jb->compute_iqa ? eE[0] / jb->tol_E : 0.0);
-        double s1 = eN[1] / jb->tol_N + (jb->compute_iqa ? eE[1] / jb->tol_E : 0.0);
-        q->split = (s1 > s0 || (s1 == s0 && q->level_p < q->level_u)) ? 1 : 0;
+        if (k == u->n_group) u->lead[u->n_group++] = i;
+        u->group[i] = k;
     }
-    if (status == QTAIM_OK) *n_rays += nr;
-    free(dirw);
-    free(out);
-    return status;
-}
-
-typedef struct qtaim_rank {
-    double  score;
-    int32_t idx;
-} qtaim_rank;
-
-static int qtaim_rank_cmp(const void *a, const void *b)
-{
-    const qtaim_rank *x = (const qtaim_rank *)a, *y = (const qtaim_rank *)b;
-    if (x->score != y->score) return x->score > y->score ? -1 : 1;
-    return x->idx - y->idx;
-}
-
-static void qtaim_basin_job_init(qtaim_basin_job *jb, const qtaim_wfn *wfn, int32_t a_idx, double tol_N,
-                                 double tol_L, double tol_E, int32_t compute_iqa, const double *att_xyz,
-                                 const double *att_cap)
-{
-    jb->wfn = wfn;
-    jb->a_idx = a_idx;
-    jb->tol_N = tol_N;
-    jb->tol_L = tol_L;
-    jb->tol_E = tol_E;
-    jb->compute_iqa = compute_iqa;
-    jb->att_xyz = att_xyz;
-    jb->att_cap = att_cap;
+    u->wfn = wfn;
+    u->a_idx = a_idx;
+    u->compute_iqa = compute_iqa;
     for (int s = 0; s <= 12; ++s) {
         for (int t = s; t >= 0; --t) {
-            for (int u = s - t; u >= 0; --u) {
-                int v = s - t - u;
-                int id0 = qtaim_tuv_idx(t, u, v);
-                jb->idx_xp1[id0] = qtaim_tuv_idx(t + 1, u, v);
-                jb->idx_yp1[id0] = qtaim_tuv_idx(t, u + 1, v);
-                jb->idx_zp1[id0] = qtaim_tuv_idx(t, u, v + 1);
+            for (int w = s - t; w >= 0; --w) {
+                int v = s - t - w;
+                int id0 = qtaim_tuv_idx(t, w, v);
+                u->idx_xp1[id0] = qtaim_tuv_idx(t + 1, w, v);
+                u->idx_yp1[id0] = qtaim_tuv_idx(t, w + 1, v);
+                u->idx_zp1[id0] = qtaim_tuv_idx(t, w, v + 1);
             }
         }
     }
+    double *att_cap = att + 3 * wfn->n_atoms;
+    qtaim_find_basin_attractors(wfn, att, att_cap);
+    memset(fd, 0, sizeof(*fd));
+    fd->user = u;
+    qtaim_int jet = (qtaim_int)10 * wfn->nao + 4 * (1 + wfn->n_xc_modes);
+    qtaim_int lnr = (qtaim_int)4 * wfn->nao + u->n_group;
+    fd->n_scratch = jet > lnr ? jet : lnr;
+    fd->log_density = qtaim_wfn_log_density;
+    fd->density = qtaim_wfn_density;
+    fd->sample = qtaim_wfn_sample;
+    fd->n_attr = wfn->n_atoms;
+    fd->target = a_idx;
+    fd->attr_xyz = att;
+    fd->attr_cap = att_cap;
+    fd->attr_weight = wfn->atomic_Z;
+    for (int q = 0; q < 3; ++q) fd->origin[q] = wfn->atom_xyz[3 * a_idx + q];
+    fd->origin_Z = wfn->atomic_Z[a_idx];
+    fd->compute_iqa = compute_iqa;
+    fd->n_center = wfn->n_atoms;
+    fd->center_xyz = wfn->atom_xyz;
+    fd->n_mirror = wfn->n_mirror_planes;
+    fd->mirror_normals = &wfn->mirror_normals[0][0];
+    fd->mirror_point = wfn->mirror_cbar;
+    return QTAIM_OK;
+}
+
+static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const double center[3], double Z,
+                                  const qtaim_ray_accum *tot, int32_t compute_iqa, qtaim_atom_result *ar_out)
+{
+    memset(ar_out, 0, sizeof(*ar_out));
+    ar_out->atom_index = index;
+    ar_out->nuclear_charge = Z;
+    for (int q = 0; q < 3; ++q) ar_out->center[q] = center[q];
+    ar_out->N = tot->N;
+    ar_out->q = Z - tot->N;
+    for (int q = 0; q < 3; ++q) ar_out->dipole[q] = tot->dip[q];
+    ar_out->volume = tot->vol;
+    ar_out->G = tot->G;
+    ar_out->K = tot->K;
+    ar_out->L = tot->K - tot->G;
+    ar_out->E_virial = -tot->G;
+    ar_out->V_IQA = tot->V_IQA;
+    ar_out->E_IQA = compute_iqa ? tot->G + tot->V_IQA : tot->G;
+    ar_out->dV_surf = 0.0;
+    ar_out->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : tot->N;
 }
 
 static int32_t qtaim_integrate_atom_tol(
@@ -2663,154 +2144,28 @@ static int32_t qtaim_integrate_atom_tol(
     qtaim_atom_result *ar_out,
     qtaim_basin_report *rep_out)
 {
-    size_t  nat_sz  = (wfn->n_atoms > 0) ? (size_t)wfn->n_atoms : 1u;
-    double *att_xyz = (double *)malloc(3u * nat_sz * sizeof(double));
-    double *att_cap = (double *)malloc(nat_sz * sizeof(double));
-    /* first mesh: one cell per 12 points of the requested resolution in each angle */
-    int32_t nu = (n_theta + 11) / 12, np = (n_phi + 11) / 12;
-    int32_t nu_min = compute_iqa ? 8 : 4; /* coarser meshes can fool the nested estimate */
-    if (nu < nu_min) nu = nu_min;
-    if (nu % 2) ++nu;
-    if (np < 2 * nu_min) np = 2 * nu_min;
-    int32_t n_cells = nu * np, cap = 4 * n_cells;
-    qtaim_acell *cells = (qtaim_acell *)calloc((size_t)cap, sizeof(qtaim_acell));
-    int32_t *idx = (int32_t *)malloc((size_t)cap * sizeof(int32_t));
-    qtaim_rank *rank = (qtaim_rank *)malloc((size_t)cap * sizeof(qtaim_rank));
-    int32_t status = QTAIM_OK;
-    if (!att_xyz || !att_cap || !cells || !idx || !rank) {
-        status = QTAIM_ERR_NOMEM;
-        goto done;
-    }
-
-    qtaim_find_basin_attractors(wfn, att_xyz, att_cap);
-
-    qtaim_basin_job jb;
-    memset(&jb, 0, sizeof(jb));
-    qtaim_basin_job_init(&jb, wfn, a_idx, tol_N, tol_L, tol_E, compute_iqa, att_xyz, att_cap);
-
-    for (int32_t i = 0; i < nu; ++i) {
-        for (int32_t j = 0; j < np; ++j) {
-            qtaim_acell *q = &cells[i * np + j];
-            q->u0 = -1.0 + 2.0 * i / nu;
-            q->u1 = -1.0 + 2.0 * (i + 1) / nu;
-            q->p0 = QTAIM_TWO_PI * j / np;
-            q->p1 = QTAIM_TWO_PI * (j + 1) / np;
-            idx[i * np + j] = i * np + j;
-        }
-    }
-    int64_t n_rays = 0;
-    status = qtaim_cells_evaluate(ctx, &jb, cells, idx, n_cells, 1, &n_rays);
-
-    int converged = 0;
-    while (status == QTAIM_OK) {
-        double eN = 0.0, eE = 0.0;
-        for (int32_t c = 0; c < n_cells; ++c) {
-            eN += cells[c].err_N;
-            eE += cells[c].err_E;
-        }
-        converged = eN <= tol_N && (!compute_iqa || eE <= tol_E);
-        if (converged) break;
-        int32_t nr = 0;
-        double total = 0.0;
-        for (int32_t c = 0; c < n_cells; ++c) {
-            const qtaim_acell *q = &cells[c];
-            if (q->level_u + q->level_p >= 40) continue;
-            double sc = q->err_N / tol_N + (compute_iqa ? q->err_E / tol_E : 0.0);
-            if (sc > 0.0) {
-                rank[nr].score = sc;
-                rank[nr].idx = c;
-                total += sc;
-                ++nr;
-            }
-        }
-        qsort(rank, (size_t)nr, sizeof(qtaim_rank), qtaim_rank_cmp);
-        /* halve the worst leaves that together carry 70 percent of the estimate */
-        int32_t take = 0;
-        double acc = 0.0;
-        while (take < nr && acc < 0.7 * total) acc += rank[take++].score;
-        int64_t room = (max_rays - n_rays) / (2 * 4 * QTAIM_NQ_CELL);
-        if (take > room) take = room > 0 ? (int32_t)room : 0;
-        if (take == 0) break;
-        if (n_cells + take > cap) {
-            cap = 2 * (n_cells + take);
-            qtaim_acell *c2 = (qtaim_acell *)realloc(cells, (size_t)cap * sizeof(qtaim_acell));
-            if (c2) cells = c2;
-            int32_t *i2 = (int32_t *)realloc(idx, 2u * (size_t)cap * sizeof(int32_t));
-            if (i2) idx = i2;
-            qtaim_rank *r2 = (qtaim_rank *)realloc(rank, (size_t)cap * sizeof(qtaim_rank));
-            if (r2) rank = r2;
-            if (!c2 || !i2 || !r2) { status = QTAIM_ERR_NOMEM; break; }
-        }
-        int32_t *i3 = (int32_t *)realloc(idx, 2u * (size_t)cap * sizeof(int32_t));
-        if (!i3) { status = QTAIM_ERR_NOMEM; break; }
-        idx = i3;
-        for (int32_t k = 0; k < take; ++k) {
-            int32_t c = rank[k].idx;
-            qtaim_acell parent = cells[c];
-            for (int h = 0; h < 2; ++h) {
-                int32_t at = h ? n_cells + k : c;
-                qtaim_acell *q = &cells[at];
-                double b[4];
-                qtaim_cell_half(&parent, parent.split, h, b);
-                memset(q, 0, sizeof(*q));
-                q->u0 = b[0]; q->u1 = b[1]; q->p0 = b[2]; q->p1 = b[3];
-                q->self = parent.half[parent.split][h];
-                q->level_u = parent.level_u + (parent.split == 0);
-                q->level_p = parent.level_p + (parent.split == 1);
-                idx[2 * k + h] = at;
-            }
-        }
-        n_cells += take;
-        status = qtaim_cells_evaluate(ctx, &jb, cells, idx, 2 * take, 0, &n_rays);
-    }
-    if (status != QTAIM_OK) goto done;
-
-    /* Strictly deterministic sequential reduction over the leaves in their fixed order */
+    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
+    double *att = (double *)malloc(4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1) * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
+    if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }
+    qtaim_basin_field fd;
+    int32_t status = qtaim_wfn_basin_field(wfn, a_idx, compute_iqa, att, u, &fd);
+    qtaim_ray_tol tol = {tol_N, tol_L, tol_E};
     qtaim_ray_accum tot;
-    memset(&tot, 0, sizeof(tot));
-    double ang_N = 0.0, ang_E = 0.0;
-    for (int32_t c = 0; c < n_cells; ++c) {
-        const qtaim_acell *q = &cells[c];
-        qtaim_ray_accum_add(&tot, &q->half[q->split][0], 1.0);
-        qtaim_ray_accum_add(&tot, &q->half[q->split][1], 1.0);
-        ang_N += q->err_N;
-        ang_E += q->err_E;
+    int32_t bad_balls = 0;
+    if (status == QTAIM_OK) {
+        bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
+        if (bad_balls < 0) status = bad_balls;
     }
-
-    memset(ar_out, 0, sizeof(*ar_out));
-    ar_out->atom_index = a_idx;
-    ar_out->nuclear_charge = wfn->atomic_Z[a_idx];
-    ar_out->center[0] = wfn->atom_xyz[3 * a_idx + 0];
-    ar_out->center[1] = wfn->atom_xyz[3 * a_idx + 1];
-    ar_out->center[2] = wfn->atom_xyz[3 * a_idx + 2];
-    ar_out->N = tot.N;
-    ar_out->q = wfn->atomic_Z[a_idx] - tot.N;
-    ar_out->dipole[0] = tot.dip[0];
-    ar_out->dipole[1] = tot.dip[1];
-    ar_out->dipole[2] = tot.dip[2];
-    ar_out->volume = tot.vol;
-    ar_out->G = tot.G;
-    ar_out->K = tot.K;
-    ar_out->L = tot.K - tot.G;
-    ar_out->E_virial = -tot.G;
-    ar_out->V_IQA = tot.V_IQA;
-    ar_out->E_IQA = compute_iqa ? tot.G + tot.V_IQA : tot.G;
-    ar_out->dV_surf = 0.0;
-    ar_out->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : tot.N;
-    if (rep_out) {
-        rep_out->radial_error_N = tot.err_N;
-        rep_out->radial_error_L = tot.err_L;
-        rep_out->radial_error_E = tot.err_V;
-        rep_out->angular_error_N = ang_N;
-        rep_out->angular_error_E = ang_E;
-        rep_out->n_rays = n_rays;
-        rep_out->n_points = tot.n_points;
-        rep_out->n_unconverged_panels = tot.n_unconverged;
-        rep_out->converged = converged;
+    if (status == QTAIM_OK) {
+        status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot, rep_out);
     }
-
-done:
-    free(att_xyz); free(att_cap); free(cells); free(idx); free(rank);
+    if (status == QTAIM_OK && bad_balls > 0 && rep_out) rep_out->converged = 0;
+    if (status == QTAIM_OK) {
+        qtaim_atom_from_accum(wfn, a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa, ar_out);
+    }
+    free(att);
+    qtaim_wfn_field_free(u);
     return status;
 }
 
@@ -2843,8 +2198,11 @@ QTAIM_INTERNAL int32_t qtaim_integrate_single_atom(
     qtaim_atom_result *ar_out)
 {
     (void)n_rad; /* the radial rule is adaptive */
-    return qtaim_integrate_atom_tol(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
-                                    QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa, ar_out, NULL);
+    qtaim_basin_report rep;
+    int32_t rc = qtaim_integrate_atom_tol(ctx, wfn, a_idx, n_theta, n_phi, QTAIM_BASIN_TOL_N, QTAIM_BASIN_TOL_L,
+                                          QTAIM_BASIN_TOL_E, QTAIM_BASIN_MAX_RAYS, compute_iqa, ar_out, &rep);
+    if (rc == QTAIM_OK && !rep.converged) rc = QTAIM_ERR_CONVERGE;
+    return rc;
 }
 
 int32_t qtaim_integrate_atom_adaptive(
@@ -2869,6 +2227,324 @@ int32_t qtaim_integrate_atom_adaptive(
                                     atom_out, report_out);
 }
 
+#define QTAIM_NUCLEAR_MAXIMUM_RADIUS 0.3 /* bohr */
+#define QTAIM_CAPTURE_OF_SADDLE      0.1 /* capture radius over the distance to the nearest non-maximum */
+
+/* the nucleus that a density maximum at x belongs to: the nearest one within the radius, else -1 */
+static int32_t qtaim_nucleus_of_maximum(const qtaim_wfn *wfn, const double x[3])
+{
+    int32_t best = -1;
+    double d2_best = QTAIM_NUCLEAR_MAXIMUM_RADIUS * QTAIM_NUCLEAR_MAXIMUM_RADIUS;
+    for (int32_t k = 0; k < wfn->n_atoms; ++k) {
+        double dx = x[0] - wfn->atom_xyz[3 * k], dy = x[1] - wfn->atom_xyz[3 * k + 1];
+        double dz = x[2] - wfn->atom_xyz[3 * k + 2], d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < d2_best) {
+            d2_best = d2;
+            best = k;
+        }
+    }
+    return best;
+}
+
+/* cap_limit, nullable [n_attractors]: an upper bound on each capture radius from knowledge the list does not carry */
+static int32_t qtaim_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    const double *cap_limit,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out)
+{
+    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
+        n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) {
+        return QTAIM_ERR_ARG;
+    }
+    /* a non-finite or repeated attractor would stall the ascents or take the whole of space */
+    for (int32_t a = 0; a < n_attractors; ++a) {
+        for (int q = 0; q < 3; ++q) {
+            if (!(fabs(attractor_xyz[3 * a + q]) <= 1e6)) return QTAIM_ERR_ARG;
+        }
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = attractor_xyz[3 * a] - attractor_xyz[3 * b];
+            double dy = attractor_xyz[3 * a + 1] - attractor_xyz[3 * b + 1];
+            double dz = attractor_xyz[3 * a + 2] - attractor_xyz[3 * b + 2];
+            if (!(dx * dx + dy * dy + dz * dz > 1e-8)) return QTAIM_ERR_ARG;
+        }
+    }
+    size_t n = (size_t)n_attractors;
+    double *buf = (double *)malloc((2u * n + 4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1)) * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
+    if (!buf || !u) { free(buf); free(u); return QTAIM_ERR_NOMEM; }
+    double *cap = buf, *weight = buf + n;
+    qtaim_basin_field fd;
+    if (qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd) != QTAIM_OK) {
+        free(buf);
+        qtaim_wfn_field_free(u);
+        return QTAIM_ERR_NOMEM;
+    }
+    /* the list of the caller replaces the one attractor per nucleus; a maximum within 0.3 bohr of a nucleus is
+     * that atom's, and its rays start on the nucleus */
+    int32_t nucleus = -1;
+    for (int32_t a = 0; a < n_attractors; ++a) {
+        const double *x = &attractor_xyz[3 * a];
+        double nn = 1e30;
+        for (int32_t b = 0; b < n_attractors; ++b) {
+            if (b == a) continue;
+            double dx = x[0] - attractor_xyz[3 * b], dy = x[1] - attractor_xyz[3 * b + 1];
+            double dz = x[2] - attractor_xyz[3 * b + 2], d = sqrt(dx * dx + dy * dy + dz * dz);
+            if (d < nn) nn = d;
+        }
+        double r = 0.12 * nn;
+        cap[a] = r > 0.04 ? 0.04 : (r < 0.008 ? 0.008 : r);
+        if (cap_limit && cap_limit[a] < cap[a]) cap[a] = cap_limit[a];
+        weight[a] = 1.0;
+        int32_t k = qtaim_nucleus_of_maximum(wfn, x);
+        if (k >= 0) {
+            weight[a] = wfn->atomic_Z[k];
+            if (a == target) nucleus = k;
+        }
+    }
+    fd.n_attr = n_attractors;
+    fd.target = target;
+    fd.attr_xyz = attractor_xyz;
+    fd.attr_cap = cap;
+    fd.attr_weight = weight;
+    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : &attractor_xyz[3 * target];
+    for (int q = 0; q < 3; ++q) fd.origin[q] = origin[q];
+    fd.origin_Z = nucleus >= 0 ? wfn->atomic_Z[nucleus] : 0.0;
+    qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, QTAIM_BASIN_TOL_E};
+    qtaim_ray_accum tot;
+    int32_t bad_balls = qtaim_basin_fit_capture(&fd, cap);
+    int32_t status = bad_balls < 0 ? bad_balls
+                     : qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
+                                            report_out);
+    if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
+    if (status == QTAIM_OK && bad_balls > 0 && report_out) report_out->converged = 0;
+    free(buf);
+    qtaim_wfn_field_free(u);
+    return status;
+}
+
+int32_t qtaim_integrate_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out)
+{
+    return qtaim_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, NULL, target, n_theta, n_phi, tol_N, max_rays,
+                                 atom_out, report_out);
+}
+
+/* Puts the maxima among the n_cp points in the order of the basins: those of the nuclei in atom order, then the others
+ * in the order of the search. Fills the counts of the report; xyz receives 3 coordinates per maximum. Returns the
+ * status flags of the nuclear assignment. */
+static int32_t qtaim_order_attractors(const qtaim_wfn *wfn, const qtaim_cp *cps, int32_t n_cp, double *xyz,
+                                      qtaim_density_basins_report *rep)
+{
+    int32_t n = 0, flags = 0;
+    for (int32_t k = 0; k < wfn->n_atoms; ++k) {
+        int32_t here = 0;
+        for (int32_t j = 0; j < n_cp; ++j) {
+            if (cps[j].type != QTAIM_CP_ATTRACTOR || qtaim_nucleus_of_maximum(wfn, cps[j].xyz) != k) continue;
+            memcpy(&xyz[3 * n], cps[j].xyz, 3 * sizeof(double));
+            ++n;
+            ++here;
+        }
+        if (here == 0 && wfn->atomic_Z[k] > 0.0) {
+            ++rep->n_nuclei_without_attractor;
+            flags |= QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR;
+        }
+        if (here > 1) {
+            ++rep->n_nuclei_with_several;
+            flags |= QTAIM_DBAS_NUCLEUS_WITH_SEVERAL;
+        }
+    }
+    rep->n_nuclear = n;
+    for (int32_t j = 0; j < n_cp; ++j) {
+        if (cps[j].type != QTAIM_CP_ATTRACTOR || qtaim_nucleus_of_maximum(wfn, cps[j].xyz) >= 0) continue;
+        memcpy(&xyz[3 * n], cps[j].xyz, 3 * sizeof(double));
+        ++n;
+    }
+    rep->n_attractors = n;
+    rep->n_non_nuclear = n - rep->n_nuclear;
+    return flags;
+}
+
+int32_t qtaim_integrate_density_basins(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    qtaim_basin_report *reports_out,
+    qtaim_density_basins_report *report)
+{
+    if (!wfn || wfn->n_atoms < 1 || !basins_out || !report || max_basins < 1 || n_theta < 2 || n_phi < 4 ||
+        !(tol_N > 0.0) || max_rays < 0) {
+        return QTAIM_ERR_ARG;
+    }
+    memset(report, 0, sizeof(*report));
+    report->n_electrons = wfn->nelec;
+    int32_t max_cps = 4096 + 64 * wfn->n_atoms;
+    qtaim_cp *cps = (qtaim_cp *)calloc((size_t)max_cps, sizeof(qtaim_cp));
+    double *xyz = (double *)malloc(4u * (size_t)max_cps * sizeof(double));
+    if (!cps || !xyz) {
+        free(cps);
+        free(xyz);
+        return QTAIM_ERR_NOMEM;
+    }
+    double *limit = xyz + 3 * (size_t)max_cps;
+    int32_t search_rc = qtaim_search_critical_points(ctx, wfn, options, max_cps, cps, &report->search);
+    int32_t rc = QTAIM_OK;
+    if (search_rc != QTAIM_OK && search_rc != QTAIM_ERR_CONVERGE) {
+        rc = search_rc; /* includes QTAIM_ERR_RANGE: a truncated list is not integrated */
+    } else {
+        report->status_flags = qtaim_order_attractors(wfn, cps, report->search.n_written, xyz, report);
+        if (report->search.euler != 1) report->status_flags |= QTAIM_DBAS_PH_MISMATCH;
+        if (report->status_flags & (QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR | QTAIM_DBAS_NUCLEUS_WITH_SEVERAL)) {
+            rc = QTAIM_ERR_CONVERGE;
+        } else if (report->n_attractors < 1) {
+            rc = QTAIM_ERR_CONVERGE;
+        } else if (report->n_attractors > max_basins) {
+            report->status_flags |= QTAIM_DBAS_NO_ROOM;
+            rc = QTAIM_ERR_RANGE;
+        }
+    }
+    /* a capture ball stays well inside the distance from its maximum to the nearest listed saddle or minimum */
+    for (int32_t a = 0; rc == QTAIM_OK && a < report->n_attractors; ++a) {
+        double d2_min = 1e30;
+        for (int32_t j = 0; j < report->search.n_written; ++j) {
+            if (cps[j].type == QTAIM_CP_ATTRACTOR) continue;
+            double dx = cps[j].xyz[0] - xyz[3 * a], dy = cps[j].xyz[1] - xyz[3 * a + 1];
+            double dz = cps[j].xyz[2] - xyz[3 * a + 2], d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 < d2_min) d2_min = d2;
+        }
+        limit[a] = QTAIM_CAPTURE_OF_SADDLE * sqrt(d2_min);
+    }
+    free(cps);
+    double sum_N = 0.0, sum_L = 0.0, max_L = 0.0;
+    for (int32_t a = 0; rc == QTAIM_OK && a < report->n_attractors; ++a) {
+        qtaim_basin_report r;
+        rc = qtaim_attractor_basin(ctx, wfn, report->n_attractors, xyz, limit, a, n_theta, n_phi, tol_N, max_rays,
+                                   &basins_out[a], &r);
+        if (rc != QTAIM_OK) break;
+        if (reports_out) reports_out[a] = r;
+        if (!r.converged || r.n_unconverged_panels > 0) ++report->n_unconverged_basins;
+        sum_N += basins_out[a].N;
+        sum_L += basins_out[a].L;
+        if (fabs(basins_out[a].L) > max_L) max_L = fabs(basins_out[a].L);
+        ++report->n_basins;
+    }
+    free(xyz);
+    if (rc != QTAIM_OK) {
+        report->n_basins = 0;
+        report->n_unconverged_basins = 0;
+        return rc;
+    }
+    report->sum_N = sum_N;
+    report->closure_residual = sum_N - wfn->nelec;
+    report->sum_L = sum_L;
+    report->max_abs_L = max_L;
+    if (report->n_unconverged_basins > 0) report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
+    return (report->status_flags & (QTAIM_DBAS_PH_MISMATCH | QTAIM_DBAS_UNCONVERGED_BASIN)) ? QTAIM_ERR_CONVERGE
+                                                                                             : QTAIM_OK;
+}
+
+static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
+{
+    out9[0] = r->radial_error_N;
+    out9[1] = r->radial_error_L;
+    out9[2] = r->radial_error_E;
+    out9[3] = r->angular_error_N;
+    out9[4] = r->angular_error_E;
+    out9[5] = (double)r->n_rays;
+    out9[6] = (double)r->n_points;
+    out9[7] = (double)r->n_unconverged_panels;
+    out9[8] = (double)r->converged;
+}
+
+int32_t qtaim_integrate_attractor_basin_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9)
+{
+    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
+    qtaim_atom_result ar;
+    qtaim_basin_report r;
+    int32_t rc = qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi, tol_N,
+                                                 max_rays, &ar, &r);
+    if (rc != QTAIM_OK) return rc;
+    qtaim_atom_flat(&ar, atom_out14);
+    qtaim_report_flat(&r, report_out9);
+    return QTAIM_OK;
+}
+
+int32_t qtaim_integrate_density_basins_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    double *basins_out14,
+    double *centers_out3,
+    double *reports_out9,
+    double *summary_out14)
+{
+    if (max_basins < 1 || !basins_out14 || !centers_out3 || !reports_out9 || !summary_out14) return QTAIM_ERR_ARG;
+    qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)max_basins, sizeof(qtaim_atom_result));
+    qtaim_basin_report *r = (qtaim_basin_report *)calloc((size_t)max_basins, sizeof(qtaim_basin_report));
+    if (!ar || !r) {
+        free(ar);
+        free(r);
+        return QTAIM_ERR_NOMEM;
+    }
+    qtaim_density_basins_report s;
+    memset(&s, 0, sizeof(s));
+    int32_t rc = qtaim_integrate_density_basins(ctx, wfn, NULL, n_theta, n_phi, tol_N, max_rays, max_basins, ar, r, &s);
+    if (rc != QTAIM_ERR_ARG) {
+        for (int32_t a = 0; a < s.n_basins; ++a) {
+            qtaim_atom_flat(&ar[a], &basins_out14[14 * a]);
+            memcpy(&centers_out3[3 * a], ar[a].center, 3 * sizeof(double));
+            qtaim_report_flat(&r[a], &reports_out9[9 * a]);
+        }
+        double v[14] = {(double)s.status_flags, (double)s.n_attractors, (double)s.n_nuclear, (double)s.n_non_nuclear,
+                        (double)s.n_basins, (double)s.n_nuclei_without_attractor, (double)s.n_nuclei_with_several,
+                        (double)s.n_unconverged_basins, s.sum_N, s.n_electrons, s.closure_residual, s.sum_L,
+                        s.max_abs_L, (double)s.search.status_flags};
+        memcpy(summary_out14, v, sizeof(v));
+    }
+    free(ar);
+    free(r);
+    return rc;
+}
+
 int32_t qtaim_ray_basin_integrals(
     const qtaim_wfn *wfn,
     int32_t atom,
@@ -2881,21 +2557,25 @@ int32_t qtaim_ray_basin_integrals(
     if (!wfn || !dir3 || !out11 || atom < 0 || atom >= wfn->n_atoms || !(tol_N > 0.0) || !(tol_E > 0.0)) {
         return QTAIM_ERR_ARG;
     }
-    double *att_xyz = (double *)malloc(3u * (size_t)wfn->n_atoms * sizeof(double));
-    double *att_cap = (double *)malloc((size_t)wfn->n_atoms * sizeof(double));
-    if (!att_xyz || !att_cap) { free(att_xyz); free(att_cap); return QTAIM_ERR_NOMEM; }
-    qtaim_find_basin_attractors(wfn, att_xyz, att_cap);
-    qtaim_basin_job jb;
-    memset(&jb, 0, sizeof(jb));
-    qtaim_basin_job_init(&jb, wfn, atom, tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, tol_E,
-                         compute_iqa, att_xyz, att_cap);
-    double dirw[4] = {dir3[0], dir3[1], dir3[2], 1.0};
+    if (compute_iqa && wfn->pair_unavailable) return QTAIM_ERR_UNSUPPORTED;
+    double len = dir3[0] * dir3[0] + dir3[1] * dir3[1] + dir3[2] * dir3[2];
+    if (!(len > 0.0 && len < 1e12)) return QTAIM_ERR_ARG;
+    double *att = (double *)malloc(4u * (size_t)wfn->n_atoms * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
+    if (!att || !u) { free(att); free(u); return QTAIM_ERR_NOMEM; }
+    qtaim_basin_field fd;
+    int32_t rc = qtaim_wfn_basin_field(wfn, atom, compute_iqa, att, u, &fd);
+    qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, tol_E};
     qtaim_ray_accum a;
-    a.n_points = -1;
-    qtaim_ray_job rj = {&jb, dirw, &a};
-    qtaim_basin_ray_worker(0, 1, 0, &rj);
-    free(att_xyz); free(att_cap);
-    if (a.n_points < 0) return QTAIM_ERR_NOMEM;
+    memset(&a, 0, sizeof(a));
+    if (rc == QTAIM_OK) {
+        int32_t bad_balls = qtaim_basin_fit_capture(&fd, att + 3 * wfn->n_atoms);
+        if (bad_balls < 0) rc = bad_balls;
+    }
+    if (rc == QTAIM_OK) rc = qtaim_basin_ray(&fd, &tol, dir3, &a);
+    free(att);
+    qtaim_wfn_field_free(u);
+    if (rc != QTAIM_OK) return rc;
     out11[0] = a.N;
     out11[1] = a.dip[0]; out11[2] = a.dip[1]; out11[3] = a.dip[2];
     out11[4] = a.vol;
@@ -2928,15 +2608,7 @@ int32_t qtaim_integrate_atom_adaptive_flat(
                                                &ar, &r);
     if (rc != QTAIM_OK) return rc;
     qtaim_atom_flat(&ar, atom_out14);
-    report_out9[0] = r.radial_error_N;
-    report_out9[1] = r.radial_error_L;
-    report_out9[2] = r.radial_error_E;
-    report_out9[3] = r.angular_error_N;
-    report_out9[4] = r.angular_error_E;
-    report_out9[5] = (double)r.n_rays;
-    report_out9[6] = (double)r.n_points;
-    report_out9[7] = (double)r.n_unconverged_panels;
-    report_out9[8] = (double)r.converged;
+    qtaim_report_flat(&r, report_out9);
     return QTAIM_OK;
 }
 
@@ -2952,6 +2624,7 @@ int32_t qtaim_integrate_basins_tol(
     qtaim_basin_error *errors_out)
 {
     if (!wfn || !atoms_out || n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || !(tol_L > 0.0)) return QTAIM_ERR_ARG;
+    int32_t status = QTAIM_OK;
     for (int32_t a = 0; a < wfn->n_atoms; ++a) {
         qtaim_basin_report r;
         int32_t rc = qtaim_integrate_atom_tol(ctx, wfn, a, n_theta, n_phi, tol_N, tol_L, QTAIM_BASIN_TOL_E,
@@ -2963,8 +2636,9 @@ int32_t qtaim_integrate_basins_tol(
             errors_out[a].n_points = r.n_points;
             errors_out[a].n_unconverged_panels = r.n_unconverged_panels;
         }
+        if (!r.converged) status = QTAIM_ERR_CONVERGE;
     }
-    return QTAIM_OK;
+    return status;
 }
 
 int32_t qtaim_integrate_basins(
@@ -2998,7 +2672,7 @@ int32_t qtaim_integrate_basins_flat(
     qtaim_atom_result *ar = (qtaim_atom_result *)calloc((size_t)wfn->n_atoms, sizeof(qtaim_atom_result));
     if (!ar) return QTAIM_ERR_NOMEM;
     int32_t rc = qtaim_integrate_basins(ctx, wfn, n_theta, n_phi, n_rad, compute_iqa, ar, NULL, summary_out4);
-    if (rc == QTAIM_OK) {
+    if (rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) {
         for (int32_t a = 0; a < wfn->n_atoms; ++a) qtaim_atom_flat(&ar[a], atoms_flat_out + 14 * a);
     }
     free(ar);

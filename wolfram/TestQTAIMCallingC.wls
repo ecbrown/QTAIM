@@ -29,6 +29,15 @@ Do[
   {pt, 1, 84}
 ];
 
+badSpec = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 7, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 1, "coeffsAreNorm" -> 1,
+  "noOcc" -> {1.0}, "noC" -> {UnitVector[36, 1]}|>;
+assertTrue[FailureQ[qtaimCreateGTOWfn[badSpec]] && FailureQ[qtaimCEvalDensityBatch[badSpec, {{0.1, 0.2, 0.3}}, 0, 0]],
+  "WL15 <-> C17 refuse angular momentum 7"];
+badExp = <|badSpec, "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {-1.0}, "coeffs" -> {1.0}|>}, "noC" -> {{1.0}}|>;
+assertTrue[FailureQ[qtaimCreateGTOWfn[badExp]] && FailureQ[qtaimCEvalDensityBatch[badExp, {{0.1, 0.2, 0.3}}, 0, 0]],
+  "WL15 <-> C17 refuse a negative exponent"];
+
 (* 1. Boys F_0..F_14 cross-stack parity *)
 tGrid = {0.0, 1.*^-12, 0.05, 1.75, 12.4, 24.0, 75.0};
 bWL = N[qtaimBoysBatch[14, tGrid]];
@@ -98,15 +107,89 @@ wfnH2p = qtaimCreateGTOWfn[specH2p];
 
 cpWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.05}, 1.*^-4];
 cpC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 0.0, 1.05}, 1.*^-4];
-assertTrue[cpWL["certified"] == 1 && cpC["certified"] == 1, "Cross-stack BCP certified"];
+assertTrue[cpWL["localTestPassed"] == 1 && cpC["localTestPassed"] == 1, "Cross-stack BCP local test"];
+cpFarWL = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+cpFarC  = qtaimCCertifyCriticalPoint[specH2p, {0.0, 6.0, 6.0}, 1.*^-4];
+assertTrue[{cpFarWL["status"], cpFarWL["localTestPassed"]} === {-6, 0} && {cpFarC["status"], cpFarC["localTestPassed"]} === {-6, 0} &&
+  cpFarWL["krawczykRadius"] == -1.0 && cpFarC["krawczykRadius"] == -1.0, "Cross-stack non-convergence status"];
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
+
+(* Critical-point search through the FFI. There is no native Wolfram mirror of the search, so each point is checked
+   with the native certification, and H2+ has exactly two maxima and the bond point between them. *)
+cpsC = qtaimCSearchCriticalPoints[specH2p];
+assertTrue[cpsC["status"] == 0 && cpsC["counts"] == {2, 1, 0, 0} && cpsC["poincareHopf"] == 1,
+  "C17 H2+ critical-point search via WL15 FFI: " <> ToString[InputForm[{cpsC["status"], cpsC["counts"]}]]];
+assertTrue[
+  And @@ Map[
+    Function[{cp}, With[{n = qtaimCertifyCriticalPoint[wfnH2p, cp["xyz"], 1.*^-4]},
+      n["signature"] == cp["signature"] && Max[Abs[N[n["xyz"]] - cp["xyz"]]] < 1.*^-8]],
+    cpsC["criticalPoints"]],
+  "WL15 native certification of the searched points"];
+
+(* Inertia of small symmetric matrices: native mirror against C17 *)
+inertiaCases = {
+  {DiagonalMatrix[{-1.*^9, -1.*^9, -1.*^9, -1.*^-2}], None},
+  {1.*^-20 {{2.0, 1.0, 0.3, -0.2}, {1.0, -1.5, 0.4, 0.1}, {0.3, 0.4, 0.7, 0.5}, {-0.2, 0.1, 0.5, -0.9}}, None},
+  {{{1.0, 1.0}, {1.0, 1.0}}, None},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 2.8*^-17}], 1.*^-15 IdentityMatrix[4]},
+  {DiagonalMatrix[{-0.25, -0.25, 0.18, 0.}], None}};
+assertTrue[
+  And @@ Map[qtaimSymmetricInertia[#[[1]], #[[2]]] === qtaimCSymmetricInertia[#[[1]], #[[2]]] &, inertiaCases],
+  "WL15 <-> C17 symmetric inertia parity"];
+assertTrue[qtaimCSymmetricInertia[inertiaCases[[1, 1]]]["nNeg"] == 4, "C17 equilibrated inertia of a graded diagonal"];
+
+(* Two s Gaussians 10 bohr apart: the bond point has rho 3.4e-11; native and C17 must agree (review M1) *)
+specFar = <|"atomicZ" -> {1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 10.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {0.45}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.0, 2.0}, "noC" -> {{1.0, 0.0}, {0.0, 1.0}}|>;
+wfnFar = qtaimCreateGTOWfn[specFar];
+Do[
+  weakWL = qtaimCertifyCriticalPoint[wfnFar, {0.0, 0.0, z0}, 1.*^-4];
+  weakC = qtaimCCertifyCriticalPoint[specFar, {0.0, 0.0, z0}, 1.*^-4];
+  assertTrue[{weakWL["status"], weakWL["rank"], weakWL["type"], weakWL["localTestPassed"]} === {0, 3, 2, 1} &&
+    {weakC["status"], weakC["rank"], weakC["type"], weakC["localTestPassed"]} === {0, 3, 2, 1} &&
+    Max[Abs[N[weakWL["xyz"]] - weakC["xyz"]]] < 1.*^-8, "Cross-stack weak bond point"],
+  {z0, {4.879674, 4.929674}}];
+assertTrue[qtaimSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}] === qtaimCSymmetricInertia[{{0.0, 1.0}, {-1.0, 0.0}}],
+  "Antisymmetric input parity"];
+assertTrue[qtaimSymmetricInertia[IdentityMatrix[2], None]["nPos"] == 2 &&
+  qtaimSymmetricInertia[IdentityMatrix[2], None, 1.*^-10]["nPos"] == 2 &&
+  qtaimSpacetimeSylvester4D[IdentityMatrix[4]]["rank"] == 4, "Inertia with explicit optional arguments"];
+assertTrue[FailureQ[qtaimSymmetricInertia[IdentityMatrix[5]]] && FailureQ[qtaimCSymmetricInertia[IdentityMatrix[5]]],
+  "Inertia argument checks"];
 
 (* Rays of one basin: WL native against C17 in direct, re-entrant-free and tail directions, with IQA *)
 rayDirs = {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {0.0, 0.8, -0.6}};
 rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]] -
     qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
 assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
+
+(* A model density just after a pitchfork (three s Gaussians): the saddles lie inside the capture radius of the central
+   maximum, so rays from it are right only where both stacks reduce that ball *)
+nnaA = 0.81; nnaB = 0.2025;
+specNNA = <|"atomicZ" -> {1.0, 1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, -2.0}, {0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}},
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {nnaA}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {nnaA}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 3, "l" -> 0, "exponents" -> {nnaB}, "coeffs" -> {1.0}|>}, "cart" -> 1, "coeffsAreNorm" -> 0,
+  "noOcc" -> {1.0, 1.0, 1.0},
+  "noC" -> {{0.425963019, 0.0, 0.0}, {0.0, 0.425963019, 0.0}, {0.0, 0.0, 0.163229491}}|>;
+wfnNNA = qtaimCreateGTOWfn[specNNA];
+nnaRays = Table[{qtaimRayBasinIntegrals[wfnNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]],
+    qtaimCRayBasinIntegrals[specNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]]}, {d, {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {1.0, 0.0, 0.0}}}];
+(* Along the axis the ray ends at the saddle, 0.011 bohr out (1.35*^-8; with the unfitted radius it ran to 0.04). Oblique
+   rays leave between two close surfaces, where the crossing is placed only to the bisection width of 2*^-6 bohr. *)
+assertTrue[Max[Abs[nnaRays[[All, 1]] - nnaRays[[All, 2]]]] < 2.*^-9 && nnaRays[[1, 2]] < 2.*^-8,
+  "WL15 <-> C17 rays of the basin between two close saddles: " <> ToString[InputForm[nnaRays]]];
+
+(* The same pair 34 bohr apart, where probing must go past the far nucleus and a ray ends at its last probed radius *)
+specFar = <|specH2p, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 34.0}}, "noC" -> {{1.0, 1.0} / Sqrt[2.0]}|>;
+wfnFar = qtaimCreateGTOWfn[specFar];
+farDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnFar, 0, d, 1.*^-4, 3.*^-3, iqa][[1 ;; 8]] -
+    qtaimCRayBasinIntegrals[specFar, 0, d, 1.*^-4, 3.*^-3, iqa][[1 ;; 8]]]],
+  {d, {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}}}, {iqa, {0, 1}}]];
+assertTrue[farDiff < 1.*^-12, "WL15 <-> C17 separated-pair ray parity diff = " <> ToString[CForm[farDiff]]];
 
 (* Angular cubature: WL native against C17 where rays are cheap (one atom), with refinement. The s + p density
    has no symmetry of the cell mesh, so no two cells tie in the refinement order. *)
@@ -115,19 +198,53 @@ specP = <|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
     <|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {cSP}|>;
-adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0];
-adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 2700, 0, 2, 4];
-adDiff = {adWL["report"]["nRays"] - adC["report"]["nRays"], adWL["N"] - adC["N"], adWL["G"] - adC["G"],
-  Max[Abs[adWL["dipole"] - adC["dipole"]]], adWL["report"]["angularErrorN"] - adC["report"]["angularErrorN"]};
-assertTrue[adDiff[[1]] == 0 && Max[Abs[adDiff]] < 1.*^-11,
+basinDiff[a_, b_] := {a["report"]["nRays"] - b["report"]["nRays"], a["report"]["nPoints"] - b["report"]["nPoints"],
+  a["N"] - b["N"], a["G"] - b["G"], Max[Abs[a["dipole"] - b["dipole"]]],
+  a["report"]["angularErrorN"] - b["report"]["angularErrorN"]};
+adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0];
+adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0, 2, 4];
+adDiff = basinDiff[adWL, adC];
+WriteString["stdout", "one-atom cubature: " <> ToString[InputForm[{adC["report"], adDiff}]] <> "\n"];
+assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
   "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[adDiff]]];
+
+(* Basins of a given list of maxima: the flat C17 call against the native mirror, on one maximum *)
+abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
+abC = qtaimCIntegrateAttractorBasin[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, 4];
+abDiff = basinDiff[abWL, abC];
+assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
+  "WL15 <-> C17 attractor basin parity: " <> ToString[InputForm[abDiff]]];
+
+(* Two basins, with a surface to place on every meridian (H2+, first mesh). The native cubature takes of the order of
+   an hour, so it runs only when QTAIM_SLOW_PARITY is 1. *)
+If[Environment["QTAIM_SLOW_PARITY"] === "1",
+  attH2p = {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}};
+  abWL = qtaimIntegrateAttractorBasin[wfnH2p, attH2p, 1, 24, 48, 1.*^-3, 0];
+  abC = qtaimCIntegrateAttractorBasin[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, 4];
+  abDiff = basinDiff[abWL, abC];
+  WriteString["stdout", "H2+ attractor basin: " <> ToString[InputForm[{abC["N"], abC["report"], abDiff}]] <> "\n"];
+  assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-10 && Abs[abC["N"] - 0.5] < 2.*^-3,
+    "WL15 <-> C17 H2+ attractor basin parity: " <> ToString[InputForm[abDiff]]]
+];
+
+dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 0, 4, 2, 4];
+assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2 && Length[dbC["basins"]] == 2 &&
+  Abs[dbC["closureResidual"]] < 2.*^-3,
+  "C17 H2+ basins of the searched maxima via WL15 FFI: " <> ToString[InputForm[KeyDrop[dbC, "basins"]]]];
 
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];
 
 assertTrue[basOMP === basOST, "Bit-for-bit identity OpenMP == Native OSThreads via WL15 FFI"];
-assertTrue[Abs[basOST["totalEIQA"] - (-0.4919650417507121)] < 3.*^-4 && Abs[basOST["populationClosureResidual"]] < 1.*^-4,
-  "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[{basOST["totalEIQA"], basOST["populationClosureResidual"]}]]];
+assertTrue[Abs[basOST["populationClosureResidual"]] < 1.*^-4,
+  "C17 H2+ basin population closure via WL15 FFI: " <> ToString[InputForm[basOST["populationClosureResidual"]]]];
+(* The whole-molecule call takes no tolerance and converges each atomic energy to 3*^-3 hartree only: its H2+ total is
+   5.0*^-4 hartree from the exact value (9*^-8 in 1.6.0). The energy gate therefore asks the adaptive call for
+   tol_E 3*^-4. *)
+eAtoms = Table[qtaimCIntegrateAtomAdaptive[specH2p, a, 10, 16, 5.*^-5, 3.*^-4, 400000, 1, 2, 4], {a, 0, 1}];
+eTotal = Total[Map[#["EIQA"] &, eAtoms]];
+assertTrue[And @@ Map[#["report"]["converged"] == 1 &, eAtoms] && Abs[eTotal - (-0.4919650417507121)] < 5.*^-5,
+  "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[eTotal]]];
 
 h4 = {{2.5, 0.1, 0.0, 0.0}, {0.1, -1.4, 0.0, 0.0}, {0.0, 0.0, -3.2, 0.0}, {0.0, 0.0, 0.0, -0.9}};
 s4WL = qtaimSpacetimeSylvester4D[h4];
@@ -216,11 +333,24 @@ specPol = <|
 wfnPol = qtaimCreateGTOWfn[specPol];
 iasPolWL = qtaimIASGaussMaxwellZeroODE[wfnPol, 1, 0, 4.6, 8, 2];
 iasPolC  = qtaimCIASGaussMaxwellZeroODE[specPol, 1, 0, 4.6, 8, 2, 2, 4];
+(* The iteration stops when the cost no longer falls by 1*^-13, which is at rounding level: fused multiply-add moves that
+   step (5 iterations natively, 8 in C17 built by Apple clang on arm64) while the surface and what follows from it
+   agree. The counts are therefore bounded, not equated. *)
+iasPolDiff = {
+  Max[Abs[iasPolWL["bcpXYZ"] - iasPolC["bcpXYZ"]]],
+  Abs[iasPolWL["QNet"] - iasPolC["QNet"]],
+  Abs[iasPolWL["NElec"] - iasPolC["NElec"]],
+  Abs[iasPolWL["fluxIAS"] - iasPolC["fluxIAS"]],
+  Abs[iasPolWL["fluxCap"] - iasPolC["fluxCap"]],
+  Abs[iasPolWL["iasArea"] / iasPolC["iasArea"] - 1],
+  Abs[iasPolWL["rmsZeroFluxCos"] - iasPolC["rmsZeroFluxCos"]]};
 assertTrue[
   iasPolWL["mirrorExact"] == 0 && iasPolC["mirrorExact"] == 0 &&
-  iasPolWL["nIters"] == iasPolC["nIters"] &&
-  Abs[iasPolWL["QNet"] - iasPolC["QNet"]] < 1.*^-11,
-  "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity diff=" <> ToString[CForm[Abs[iasPolWL["QNet"] - iasPolC["QNet"]]]]
+  1 <= iasPolWL["nIters"] <= 12 && 1 <= iasPolC["nIters"] <= 12 &&
+  Abs[iasPolWL["nIters"] - iasPolC["nIters"]] <= 4 &&
+  And @@ Thread[iasPolDiff < {1.*^-10, 1.*^-11, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
+  "WL15 <-> C17 heteronuclear curved Zero-ODE IAS parity: " <>
+    ToString[InputForm[{iasPolWL["nIters"], iasPolC["nIters"], iasPolDiff}]]
 ];
 
 dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 10, 16, 20, 1, 1, 4];

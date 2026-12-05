@@ -229,13 +229,15 @@ int32_t qtaim_integrate_basins_sym(
         }
     }
 
-    int32_t n_computed = 0;
+    int32_t n_computed = 0, status = QTAIM_OK;
     memset(atoms_out, 0, (size_t)nat * sizeof(qtaim_atom_result));
     for (int32_t a = 0; a < nat; ++a) {
         if (rep_of[a] == a) {
             int32_t rc = qtaim_integrate_single_atom(
                 ctx, wfn, a, n_theta, n_phi, n_rad, compute_iqa, &atoms_out[a]);
-            if (rc != QTAIM_OK) {
+            if (rc == QTAIM_ERR_CONVERGE) {
+                status = rc; /* the result is written; the other atoms are still integrated */
+            } else if (rc != QTAIM_OK) {
                 free(rep_of); free(op_R); free(perm);
                 return rc;
             }
@@ -283,7 +285,7 @@ int32_t qtaim_integrate_basins_sym(
     free(rep_of);
     free(op_R);
     free(perm);
-    return QTAIM_OK;
+    return status;
 }
 
 

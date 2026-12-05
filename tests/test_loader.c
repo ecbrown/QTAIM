@@ -1,0 +1,595 @@
+/*
+ * test_loader.c — what the wavefunction loader may and may not turn into numbers: four-component files are refused,
+ * and IQA exchange is computed only where the data determine the pair density.
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include "QTAIM.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int n_fail = 0;
+
+#define CHECK(cond, ...)                                  \
+    do {                                                  \
+        if (!(cond)) {                                    \
+            ++n_fail;                                     \
+            fprintf(stderr, "FAIL (line %d): ", __LINE__); \
+            fprintf(stderr, __VA_ARGS__);                 \
+            fprintf(stderr, "\n");                        \
+        }                                                 \
+    } while (0)
+
+static char *read_all(const char *path)
+{
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return NULL;
+    fseek(fp, 0, SEEK_END);
+    long n = ftell(fp);
+    fseek(fp, 0, SEEK_SET);
+    char *s = (char *)calloc((size_t)n + 1, 1);
+    if (s && fread(s, 1, (size_t)n, fp) != (size_t)n) { free(s); s = NULL; }
+    fclose(fp);
+    return s;
+}
+
+/* Copy of the file text with [from, to] replaced (to == NULL: only from) and tail appended; loads the copy */
+static qtaim_wfn *load_edit(const char *text, const char *from, const char *to, const char *repl, const char *tail,
+                            int32_t *status)
+{
+    const char *path = QTAIM_BINARY_DIR "/test_loader_edit.wfx";
+    FILE *fp = fopen(path, "wb");
+    if (!fp) return NULL;
+    const char *a = from ? strstr(text, from) : NULL;
+    if (from && !a) {
+        fclose(fp);
+        CHECK(0, "marker %s not in file", from);
+        return NULL;
+    }
+    if (a) {
+        const char *b = to ? strstr(a, to) : a;
+        b += strlen(to ? to : from);
+        fwrite(text, 1, (size_t)(a - text), fp);
+        fputs(repl, fp);
+        fputs(b, fp);
+    } else {
+        fputs(text, fp);
+    }
+    if (tail) fputs(tail, fp);
+    fclose(fp);
+    return qtaim_wfn_load_wfx(path, status);
+}
+
+static int32_t tier_of(const qtaim_wfn *w)
+{
+    int32_t t = -1;
+    if (w) qtaim_wfn_xc_info(w, &t, NULL, NULL);
+    return t;
+}
+
+#define NPT 4
+static const double PTS[3 * NPT] = {0.13, 0.02, -0.07, 0.4, -0.3, 0.2, -0.9, 0.1, 0.5, 1.1, 1.2, -0.8};
+
+static int32_t u_iqa(qtaim_ctx *ctx, const qtaim_wfn *w, double *u)
+{
+    return qtaim_eval_maxwell_fields_batch(ctx, w, NPT, PTS, 0, NULL, NULL, NULL, NULL, u);
+}
+
+static void check_same_u(qtaim_ctx *ctx, const qtaim_wfn *w, const double *ref, const char *tag)
+{
+    double u[NPT] = {0};
+    int32_t rc = w ? u_iqa(ctx, w, u) : QTAIM_ERR_ARG;
+    CHECK(rc == QTAIM_OK, "%s: IQA integrand status %d", tag, (int)rc);
+    for (int i = 0; rc == QTAIM_OK && i < NPT; ++i) {
+        CHECK(fabs(u[i] - ref[i]) <= 1e-9 * (fabs(ref[i]) + 1e-3), "%s: u[%d] = %.15e, expected %.15e", tag, i, u[i],
+              ref[i]);
+    }
+}
+
+static void check_unavailable(qtaim_ctx *ctx, qtaim_wfn *w, const char *tag)
+{
+    CHECK(w != NULL, "%s: not loaded", tag);
+    if (!w) return;
+    double u[NPT], rho[NPT];
+    qtaim_atom_result ar[4];
+    CHECK(tier_of(w) == QTAIM_XC_UNAVAILABLE, "%s: tier %d", tag, (int)tier_of(w));
+    CHECK(u_iqa(ctx, w, u) == QTAIM_ERR_UNSUPPORTED, "%s: IQA integrand not refused", tag);
+    CHECK(qtaim_integrate_basins(ctx, w, 12, 24, 24, 1, ar, NULL, NULL) == QTAIM_ERR_UNSUPPORTED,
+          "%s: IQA basins not refused", tag);
+    CHECK(qtaim_integrate_atom_adaptive(ctx, w, 0, 12, 24, 1e-3, 1e-2, 0, 1, ar, NULL) == QTAIM_ERR_UNSUPPORTED,
+          "%s: IQA atom not refused", tag);
+    double dir[3] = {0.0, 0.0, 1.0}, out[11];
+    CHECK(qtaim_ray_basin_integrals(w, 0, dir, 1e-6, 1e-4, 1, out) == QTAIM_ERR_UNSUPPORTED, "%s: IQA ray not refused",
+          tag);
+    /* everything of the one-particle density stays available */
+    CHECK(qtaim_ray_basin_integrals(w, 0, dir, 1e-6, 1e-4, 0, out) == QTAIM_OK, "%s: density ray refused", tag);
+    CHECK(qtaim_eval_density_batch(ctx, w, NPT, PTS, 0, 0, rho, NULL, NULL, NULL, NULL, NULL) == QTAIM_OK && rho[0] > 0,
+          "%s: density", tag);
+}
+
+/* Exchange modes written out by hand for two orbitals of the handle: lambda11, lambda22, lambda12 */
+static void reference_u(qtaim_ctx *ctx, qtaim_wfn *w, const double *c1, const double *c2, double l11, double l22,
+                        double l12, double *u)
+{
+    int nao = qtaim_wfn_nao(w);
+    double *m = (double *)calloc((size_t)(3 * nao * nao), sizeof(double));
+    double lam[3] = {l11, l22, l12};
+    for (int i = 0; i < nao; ++i) {
+        for (int j = 0; j < nao; ++j) {
+            m[i * nao + j] = c1[i] * c1[j];
+            m[nao * nao + i * nao + j] = c2[i] * c2[j];
+            m[2 * nao * nao + i * nao + j] = sqrt(0.5) * (c1[i] * c2[j] + c2[i] * c1[j]);
+        }
+    }
+    CHECK(qtaim_wfn_set_cumulant_modes(w, 3, lam, m) == QTAIM_OK, "reference modes");
+    CHECK(u_iqa(ctx, w, u) == QTAIM_OK, "reference integrand");
+    free(m);
+}
+
+/* MO coefficients of orbital im (0-based) from the text of a .wfx written by this library */
+static void mo_from_wfx(const char *text, int im, int n, double *c)
+{
+    const char *s = strstr(text, "<Molecular Orbital Primitive Coefficients>");
+    for (int k = 0; s && k <= im; ++k) s = strstr(s, "</MO Number>") + 12;
+    char *e = (char *)s;
+    for (int i = 0; s && i < n; ++i) c[i] = strtod(e, &e);
+}
+
+static void check_total_energy(qtaim_ctx *ctx, const qtaim_wfn *w, double e_ref, const char *tag)
+{
+    qtaim_atom_result ar;
+    qtaim_basin_report rep;
+    memset(&ar, 0, sizeof(ar));
+    int32_t rc = qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-4, 400000, 1, &ar, &rep);
+    printf("%s: N = %.6f  E_IQA = %.7f  E_SCF = %.7f  diff = %.2e\n", tag, ar.N, ar.E_IQA, e_ref, ar.E_IQA - e_ref);
+    CHECK(rc == QTAIM_OK && fabs(ar.E_IQA - e_ref) < 1e-3, "%s: E_IQA %.7f vs SCF %.7f (rc %d)", tag, ar.E_IQA, e_ref,
+          (int)rc);
+}
+
+static void test_open_shells(qtaim_ctx *ctx)
+{
+    const char *path = QTAIM_BINARY_DIR "/test_loader_he.wfx";
+    double Z[1] = {2.0}, X[3] = {0.0, 0.0, 0.0}, e = 0.0;
+    int32_t st = 0;
+
+    /* He triplet: two parallel spins, so E_IQA of the one atom is the Hartree-Fock energy */
+    qtaim_wfn *he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 3, &e);
+    CHECK(he != NULL, "He triplet SCF");
+    if (!he) return;
+    CHECK(tier_of(he) == QTAIM_XC_HF_EXCHANGE, "He triplet tier %d", (int)tier_of(he));
+    check_total_energy(ctx, he, e, "He triplet (caveman)");
+    CHECK(qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
+    char *text = read_all(path);
+    qtaim_wfn *w = qtaim_wfn_load_wfx(path, &st);
+    CHECK(w && text, "He triplet reload %d", (int)st);
+    if (!w || !text) return;
+    check_total_energy(ctx, w, e, "He triplet (reloaded .wfx)");
+
+    int nao = qtaim_wfn_nao(w);
+    double *c1 = (double *)calloc((size_t)nao, sizeof(double)), *c2 = (double *)calloc((size_t)nao, sizeof(double));
+    mo_from_wfx(text, 0, nao, c1);
+    mo_from_wfx(text, 1, nao, c2);
+    double parallel[NPT], antiparallel[NPT];
+    reference_u(ctx, w, c1, c2, -1.0, -1.0, -1.0, parallel);
+    reference_u(ctx, w, c1, c2, -1.0, -1.0, 0.0, antiparallel);
+    qtaim_wfn_destroy(w);
+
+    const char *t0 = "<Number of Alpha Electrons>", *t1 = "</Molecular Orbital Spin Types>";
+#define SPINS(na, nb, a, b)                                                                                     \
+    "<Number of Alpha Electrons>\n " na "\n</Number of Alpha Electrons>\n<Number of Beta Electrons>\n " nb      \
+    "\n</Number of Beta Electrons>\n<Molecular Orbital Spin Types>\n " a "\n " b "\n</Molecular Orbital Spin Types>"
+    w = load_edit(text, t0, t1, SPINS("2", "0", "Alpha", "Alpha"), NULL, &st);
+    check_same_u(ctx, w, parallel, "UHF labels, parallel");
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, SPINS("2", "0", "Alpha and Beta", "Alpha and Beta"), NULL, &st);
+    check_same_u(ctx, w, parallel, "restricted open shell, counts force parallel spins");
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, SPINS("0", "2", "Alpha and Beta", "Alpha and Beta"), NULL, &st);
+    check_same_u(ctx, w, parallel, "restricted open shell, beta");
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, SPINS("1", "1", "Alpha", "Beta"), NULL, &st);
+    check_same_u(ctx, w, antiparallel, "UHF labels, antiparallel");
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, SPINS("1", "1", "Alpha and Beta", "Alpha and Beta"), NULL, &st);
+    check_unavailable(ctx, w, "two unlabelled singles, Ms = 0");
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, "", NULL, &st);
+    check_unavailable(ctx, w, "two singles, no spin data");
+    /* only a cumulant supplies a pair density; metadata does not */
+    if (w) {
+        CHECK(qtaim_wfn_set_xc_metadata(w, QTAIM_XC_HF_EXCHANGE, 0.0, 0.0) == QTAIM_OK, "metadata");
+        check_unavailable(ctx, w, "after set_xc_metadata");
+        CHECK(qtaim_wfn_set_rhf_exchange_cumulant(w) == QTAIM_ERR_UNSUPPORTED, "set_rhf accepted two singles");
+        double u[NPT];
+        reference_u(ctx, w, c1, c2, -1.0, -1.0, -1.0, u);
+        check_same_u(ctx, w, parallel, "caller-supplied modes");
+    }
+    qtaim_wfn_destroy(w);
+    w = load_edit(text, t0, t1, SPINS("2", "0", "Alpha", "Gamma"), NULL, &st);
+    check_unavailable(ctx, w, "unreadable spin type");
+    qtaim_wfn_destroy(w);
+
+    /* DIRAC layout: spin types for the occupied orbitals only, more orbitals under <Extended MO Count> */
+    {
+        const char *m0 = strstr(text, "<Molecular Orbital Primitive Coefficients>");
+        const char *m1 = strstr(text, "</Molecular Orbital Primitive Coefficients>");
+        const char *n0 = strstr(text, "<Nuclear Charges>");
+        CHECK(m0 && m1 && n0, "sections");
+        size_t cap = 3 * strlen(text) + 4096;
+        char *ext = (char *)calloc(cap, 1);
+        m0 += strlen("<Molecular Orbital Primitive Coefficients>");
+        snprintf(ext, cap,
+                 "<Number of Nuclei>\n 1\n</Number of Nuclei>\n<Number of Primitives>\n %d\n</Number of Primitives>\n"
+                 "<Number of Occupied Molecular Orbitals>\n 1\n</Number of Occupied Molecular Orbitals>\n"
+                 "<Molecular Orbital Spin Types>\n Alpha and Beta\n</Molecular Orbital Spin Types>\n"
+                 "<Molecular Orbital Occupation Numbers>\n 2.0\n</Molecular Orbital Occupation Numbers>\n"
+                 "%.*s<Molecular Orbital Primitive Coefficients>%.*s</Molecular Orbital Primitive Coefficients>\n"
+                 "<Extended MO Count>\n 2\n</Extended MO Count>\n"
+                 "<Extended MO Primitive Coefficients>%.*s</Extended MO Primitive Coefficients>\n"
+                 "<State Specific 1-RDMs>\n<RDM Block>\n 1  CI_UNRELAXED\n 2.0 0.0 0.0 0.0\n</RDM Block>\n"
+                 "</State Specific 1-RDMs>\n"
+                 "<Relativistic 4c and X2C Spinor Blocks>\n<Relativistic Hamiltonian>\n LEVY-LEBLOND 137.0\n"
+                 "</Relativistic Hamiltonian>\n</Relativistic 4c and X2C Spinor Blocks>\n",
+                 (int)strtol(strstr(text, "<Number of Primitives>") + strlen("<Number of Primitives>"), NULL, 10),
+                 (int)(strstr(text, "<Molecular Orbital Occupation Numbers>") - n0), n0,
+                 (int)(m1 - m0), m0, (int)(m1 - m0), m0);
+        w = load_edit(ext, NULL, NULL, NULL, NULL, &st);
+        CHECK(w && tier_of(w) == QTAIM_XC_HF_EXCHANGE, "extended-orbital spin-free file: status %d tier %d", (int)st,
+              (int)tier_of(w));
+        qtaim_wfn_destroy(w);
+        free(ext);
+    }
+
+    /* classic and wide .wfn carry no spins */
+    const char *wpath = QTAIM_BINARY_DIR "/test_loader_he.wfn";
+    CHECK(qtaim_wfn_write_wide_wfn(he, wpath) == QTAIM_OK, "write wide");
+    w = qtaim_wfn_load_file(wpath, NULL, NULL, NULL, &st);
+    check_unavailable(ctx, w, ".wfn with two singles");
+    qtaim_wfn_destroy(w);
+
+    /* fractional occupations without a 2-RDM */
+    w = load_edit(text, "<Molecular Orbital Occupation Numbers>", "</Molecular Orbital Occupation Numbers>",
+                  "<Molecular Orbital Occupation Numbers>\n 1.9\n 0.1\n</Molecular Orbital Occupation Numbers>", NULL,
+                  &st);
+    check_unavailable(ctx, w, "fractional occupations");
+    qtaim_wfn_destroy(w);
+    /* a closed shell, and the same with a correlated pair density that cannot be read */
+    char *closed = NULL;
+    w = load_edit(text, "<Molecular Orbital Occupation Numbers>", "</Molecular Orbital Occupation Numbers>",
+                  "<Molecular Orbital Occupation Numbers>\n 2.0\n 0.0\n</Molecular Orbital Occupation Numbers>", NULL,
+                  &st);
+    check_unavailable(ctx, w, "occupation 2 labelled alpha");
+    qtaim_wfn_destroy(w);
+    qtaim_wfn_destroy(he);
+    free(text);
+    free(c1);
+    free(c2);
+
+    he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 1, &e);
+    CHECK(he && tier_of(he) == QTAIM_XC_HF_EXCHANGE, "He singlet");
+    if (!he) return;
+    CHECK(qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
+    closed = read_all(path);
+    /* writers that find no active orbitals still write the section (DALTON): the occupations decide */
+    w = load_edit(closed, NULL, NULL, NULL, "<Active 2-RDMs>\n 0\n</Active 2-RDMs>\n", &st);
+    CHECK(w && tier_of(w) == QTAIM_XC_HF_EXCHANGE, "empty active space on a closed shell: status %d", (int)st);
+    qtaim_wfn_destroy(w);
+    w = load_edit(closed, NULL, NULL, NULL, "<Active 2-RDMs>\n -1\n</Active 2-RDMs>\n", &st);
+    check_unavailable(ctx, w, "unreadable <Active 2-RDMs>");
+    qtaim_wfn_destroy(w);
+
+    /* spinor files: four-component refused in both tag families */
+    static const char *four[6] = {
+        "<Relativistic 4c and X2C Spinor Blocks>\n<Relativistic Hamiltonian>\n 4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n 0\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n",
+        "<Relativistic Hamiltonian>\n SF-DYALL 137.0\n</Relativistic Hamiltonian>\n",
+        "<Relativistic4cSpinorBlocks>\n</Relativistic4cSpinorBlocks>\n",
+        "<Relativistic 4c and X2C Spinor Blocks>\n<Relativistic Hamiltonian>\n 4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+        "<Small Component Primitive Count>\n 7\n</Small Component Primitive Count>\n"
+        "</Relativistic 4c and X2C Spinor Blocks>\n",
+        "<Relativistic4cSpinorBlocks>\n<Spinor4c>\n 1\n<SmallQuaternionQ0QiQjQk>\n 0.0\n</SmallQuaternionQ0QiQjQk>\n"
+        "</Spinor4c>\n</Relativistic4cSpinorBlocks>\n",
+        "<Quaternion Kramers Spinor Basis>\n<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n 0 0 0 0\n"
+        "</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n</Quaternion Kramers Spinor Basis>\n"};
+    for (int k = 0; k < 6; ++k) {
+        st = 0;
+        w = load_edit(closed, NULL, NULL, NULL, four[k], &st);
+        CHECK(!w && st == QTAIM_ERR_UNSUPPORTED, "four-component file %d: handle %p status %d", k, (void *)w, (int)st);
+        qtaim_wfn_destroy(w);
+    }
+#define TWOC(ham)                                                                                           \
+    "<Relativistic 4c and X2C Spinor Blocks>\n<Relativistic Hamiltonian>\n " ham                            \
+    " 137.0\n</Relativistic Hamiltonian>\n<Small Component Primitive Count>\n 0\n"                          \
+    "</Small Component Primitive Count>\n</Relativistic 4c and X2C Spinor Blocks>\n"
+    w = load_edit(closed, NULL, NULL, NULL, TWOC("2C-X2C"), &st);
+    check_unavailable(ctx, w, "two-component with spin-orbit coupling");
+    if (w) {
+        /* the reason is not in the occupations: neither the setter nor a round trip may bring exchange back */
+        CHECK(qtaim_wfn_set_rhf_exchange_cumulant(w) == QTAIM_ERR_UNSUPPORTED, "set_rhf on a spin-orbit handle");
+        CHECK(qtaim_wfn_set_1e_exact_cumulant(w) == QTAIM_ERR_UNSUPPORTED, "one-electron cumulant on two electrons");
+        check_unavailable(ctx, w, "after refused setters");
+        const char *back = QTAIM_BINARY_DIR "/test_loader_back";
+        CHECK(qtaim_wfn_write_wfx3(w, back) == QTAIM_OK, "write");
+        qtaim_wfn *r = qtaim_wfn_load_file(back, NULL, NULL, NULL, &st);
+        check_unavailable(ctx, r, "unavailable handle through .wfx");
+        qtaim_wfn_destroy(r);
+        CHECK(qtaim_wfn_write_wide_wfn(w, back) == QTAIM_OK, "write");
+        r = qtaim_wfn_load_file(back, NULL, NULL, NULL, &st);
+        check_unavailable(ctx, r, "unavailable handle through .wfn");
+        qtaim_wfn_destroy(r);
+    }
+    qtaim_wfn_destroy(w);
+    w = load_edit(closed, NULL, NULL, NULL, TWOC("LEVY-LEBLOND"), &st);
+    CHECK(w && tier_of(w) == QTAIM_XC_HF_EXCHANGE, "spin-free closed-shell spinor file: status %d tier %d", (int)st,
+          (int)tier_of(w));
+    qtaim_wfn_destroy(w);
+
+    /* a closed shell written as a one-orbital active space (P2 = 2) is the same pair density */
+    double u_hf[NPT];
+    CHECK(u_iqa(ctx, he, u_hf) == QTAIM_OK, "He singlet integrand");
+    w = load_edit(closed, NULL, NULL, NULL, "<Active 2-RDMs>\n 1\n 1\n<2RDM Block>\n 1\n 2.0\n</2RDM Block>\n</Active 2-RDMs>\n",
+                  &st);
+    CHECK(w && tier_of(w) == QTAIM_XC_EXACT_2RDM, "one-orbital 2-RDM: tier %d", (int)tier_of(w));
+    check_same_u(ctx, w, u_hf, "one-orbital 2-RDM");
+    qtaim_wfn_destroy(w);
+    free(closed);
+    qtaim_wfn_destroy(he);
+
+    /* Li doublet: one singly occupied orbital needs no spin label */
+    double Zli[1] = {3.0};
+    qtaim_wfn *li = qtaim_wfn_from_caveman(ctx, 1, Zli, X, 0, 2, &e);
+    CHECK(li != NULL, "Li SCF");
+    if (!li) return;
+    CHECK(qtaim_wfn_write_wide_wfn(li, wpath) == QTAIM_OK, "write wide");
+    w = qtaim_wfn_load_file(wpath, NULL, NULL, NULL, &st);
+    CHECK(w && tier_of(w) == QTAIM_XC_HF_EXCHANGE, "Li .wfn tier %d", (int)tier_of(w));
+    if (w) check_total_energy(ctx, w, e, "Li doublet (.wfn)");
+    qtaim_wfn_destroy(w);
+    qtaim_wfn_destroy(li);
+}
+
+/* The file with extra text put before its end marker */
+static char *with_section(const char *text, const char *section)
+{
+    const char *end = strstr(text, "<End of WFX File>");
+    size_t cap = strlen(text) + strlen(section) + 1;
+    char *s = (char *)calloc(cap, 1);
+    if (s && end) snprintf(s, cap, "%.*s%s%s", (int)(end - text), text, section, end);
+    return s;
+}
+
+static void check_refused(const char *text, const char *from, const char *to, const char *repl, const char *tag)
+{
+    int32_t st = 0;
+    qtaim_wfn *w = load_edit(text, from, to, repl, NULL, &st);
+    CHECK(!w && st == QTAIM_ERR_PARSE, "%s: handle %p status %d", tag, (void *)w, (int)st);
+    qtaim_wfn_destroy(w);
+}
+
+/* Cut the text after every line and in the middle of every line: refused, withheld, or the same numbers */
+static void sweep_truncations(qtaim_ctx *ctx, const char *text, const char *path)
+{
+    int32_t st = 0;
+    double ref[NPT], u[NPT];
+    FILE *fp = fopen(path, "wb");
+    fputs(text, fp);
+    fclose(fp);
+    qtaim_wfn *w = qtaim_wfn_load_file(path, NULL, NULL, NULL, &st);
+    CHECK(w && u_iqa(ctx, w, ref) == QTAIM_OK, "sweep reference %s: status %d", path, (int)st);
+    if (!w) return;
+    double ne = qtaim_wfn_nelec(w);
+    qtaim_wfn_destroy(w);
+    size_t len = strlen(text), prev = 0;
+    int n_cut = 0, n_loaded = 0;
+    for (size_t i = 0; i < len; ++i) {
+        if (text[i] != '\n') continue;
+        size_t cut[2] = {i + 1, prev + (i - prev) / 2};
+        prev = i + 1;
+        for (int k = 0; k < 2; ++k) {
+            if (cut[k] >= len) continue;
+            fp = fopen(path, "wb");
+            fwrite(text, 1, cut[k], fp);
+            fclose(fp);
+            ++n_cut;
+            w = qtaim_wfn_load_file(path, NULL, NULL, NULL, &st);
+            if (!w) continue;
+            ++n_loaded;
+            CHECK(fabs(qtaim_wfn_nelec(w) - ne) < 1e-6, "cut at %zu: %.8f electrons of %.8f", cut[k],
+                  qtaim_wfn_nelec(w), ne);
+            if (tier_of(w) != QTAIM_XC_UNAVAILABLE) {
+                CHECK(u_iqa(ctx, w, u) == QTAIM_OK, "cut at %zu: integrand", cut[k]);
+                for (int p = 0; p < NPT; ++p) {
+                    CHECK(fabs(u[p] - ref[p]) <= 1e-9 * (fabs(ref[p]) + 1e-3), "cut at %zu: u %.12e not %.12e",
+                          cut[k], u[p], ref[p]);
+                }
+            }
+            qtaim_wfn_destroy(w);
+        }
+    }
+    printf("sweep %s: %d cuts, %d loaded\n", strrchr(path, '/') + 1, n_cut, n_loaded);
+}
+
+/* <Active 2-RDMs> and missing data */
+static void test_incomplete(qtaim_ctx *ctx)
+{
+    const char *path = QTAIM_BINARY_DIR "/test_loader_cas.wfx";
+    double Z[1] = {2.0}, X[3] = {0.0, 0.0, 0.0}, e = 0.0;
+    int32_t st = 0;
+    qtaim_wfn *he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 3, &e);
+    CHECK(he && qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
+    char *trip = read_all(path);
+    if (!he || !trip) return;
+    qtaim_wfn_destroy(he);
+
+    /* two electrons in c1 |1 1| - c2 |2 2| with natural occupations 1.9 and 0.1: P2[1111] = 1.9, P2[2222] = 0.1,
+     * P2[1212] = P2[2121] = -sqrt(0.19) in chemists' order, and trace 2 */
+    char *occ = NULL;
+    {
+        const char *a = strstr(trip, "<Number of Alpha Electrons>");
+        const char *b = strstr(trip, "</Molecular Orbital Spin Types>") + strlen("</Molecular Orbital Spin Types>");
+        const char *c = strstr(trip, "<Molecular Orbital Occupation Numbers>");
+        const char *d = strstr(trip, "</Molecular Orbital Occupation Numbers>");
+        size_t cap = strlen(trip) + 256;
+        occ = (char *)calloc(cap, 1);
+        snprintf(occ, cap, "%.*s%.*s<Molecular Orbital Occupation Numbers>\n 1.9\n 0.1\n%s", (int)(a - trip), trip,
+                 (int)(c - b), b, d);
+    }
+#define A2(body) "<Active 2-RDMs>\n 2\n 1 2\n" body "</Active 2-RDMs>\n"
+#define P2_HEAD "<2RDM Block>\n 1\n"
+#define P2_L1 " 1.9 0 0 0\n"
+#define P2_REST " 0 -0.43588989435406735 0 0\n 0 0 -0.43588989435406735 0\n 0 0 0 0.1\n"
+    char *cas = with_section(occ, A2(P2_HEAD P2_L1 P2_REST "</2RDM Block>\n"));
+    qtaim_wfn *w = load_edit(cas, NULL, NULL, NULL, NULL, &st);
+    CHECK(w && tier_of(w) == QTAIM_XC_EXACT_2RDM, "complete 2-RDM: status %d tier %d", (int)st, (int)tier_of(w));
+    double ref[NPT] = {0};
+    if (w) {
+        CHECK(u_iqa(ctx, w, ref) == QTAIM_OK, "2-RDM integrand");
+        /* a refused setter leaves the exact 2-RDM in place */
+        CHECK(qtaim_wfn_set_rhf_exchange_cumulant(w) == QTAIM_ERR_UNSUPPORTED, "set_rhf on fractional occupations");
+        CHECK(tier_of(w) == QTAIM_XC_EXACT_2RDM, "tier after refused set_rhf");
+        check_same_u(ctx, w, ref, "after refused set_rhf");
+        /* it cannot be stored in the file: the reader of the written file must not guess it */
+        const char *back = QTAIM_BINARY_DIR "/test_loader_back";
+        CHECK(qtaim_wfn_write_wfx3(w, back) == QTAIM_OK, "write");
+        qtaim_wfn *r = qtaim_wfn_load_file(back, NULL, NULL, NULL, &st);
+        check_unavailable(ctx, r, "2-RDM handle through .wfx");
+        qtaim_wfn_destroy(r);
+    }
+    qtaim_wfn_destroy(w);
+
+    static const struct { const char *tag, *section; } bad[] = {
+        {"empty 2-RDM block", A2(P2_HEAD "</2RDM Block>\n")},
+        {"2-RDM block cut after its first line", A2(P2_HEAD P2_L1 "</2RDM Block>\n")},
+        {"garbage in the 2-RDM block", A2(P2_HEAD " no data here\n</2RDM Block>\n")},
+        {"NaN in the 2-RDM block", A2(P2_HEAD " NaN 0 0 0\n" P2_REST "</2RDM Block>\n")},
+        {"2-RDM with the wrong trace", A2(P2_HEAD " 0.7 0 0 0\n" P2_REST "</2RDM Block>\n")},
+        {"2-RDM with a value too many", A2(P2_HEAD P2_L1 P2_REST " 0.5\n</2RDM Block>\n")},
+        {"no 2-RDM block", A2("")},
+        {"active orbital listed twice", "<Active 2-RDMs>\n 2\n 1 1\n" P2_HEAD P2_L1 P2_REST "</2RDM Block>\n</Active 2-RDMs>\n"},
+        {"active space leaving an occupied orbital out",
+         "<Active 2-RDMs>\n 1\n 1\n" P2_HEAD " 1.71\n</2RDM Block>\n</Active 2-RDMs>\n"},
+    };
+    for (size_t k = 0; k < sizeof(bad) / sizeof(bad[0]); ++k) {
+        char *s = with_section(occ, bad[k].section);
+        w = load_edit(s, NULL, NULL, NULL, NULL, &st);
+        check_unavailable(ctx, w, bad[k].tag);
+        CHECK(!w || fabs(qtaim_wfn_nelec(w) - 2.0) < 1e-9, "%s: %.6f electrons", bad[k].tag, qtaim_wfn_nelec(w));
+        if (w) CHECK(qtaim_wfn_set_rhf_exchange_cumulant(w) == QTAIM_ERR_UNSUPPORTED, "%s: set_rhf", bad[k].tag);
+        qtaim_wfn_destroy(w);
+        free(s);
+    }
+    /* the He triplet with one of its two occupied orbitals as the whole active space */
+    char *s = with_section(trip, "<Active 2-RDMs>\n 1\n 1\n" P2_HEAD " 0.0\n</2RDM Block>\n</Active 2-RDMs>\n");
+    w = load_edit(s, NULL, NULL, NULL, NULL, &st);
+    check_unavailable(ctx, w, "triplet with a one-orbital active space");
+    CHECK(w && fabs(qtaim_wfn_nelec(w) - 2.0) < 1e-9, "both electrons kept");
+    qtaim_wfn_destroy(w);
+    free(s);
+
+    /* one-particle data */
+    check_refused(cas, "</2RDM Block>", "<End of WFX File>", "", "file ending inside the 2-RDM");
+    check_refused(cas, "<Molecular Orbital Occupation Numbers>", "</Molecular Orbital Occupation Numbers>",
+                  "<Molecular Orbital Occupation Numbers>\n</Molecular Orbital Occupation Numbers>", "no occupations");
+    check_refused(cas, "<Molecular Orbital Occupation Numbers>", "</Molecular Orbital Occupation Numbers>",
+                  "<Molecular Orbital Occupation Numbers>\n 1.9 NaN\n</Molecular Orbital Occupation Numbers>",
+                  "NaN occupation");
+    check_refused(cas, "<Molecular Orbital Occupation Numbers>", "</Molecular Orbital Occupation Numbers>",
+                  "<Molecular Orbital Occupation Numbers>\n 0.9 0.1\n</Molecular Orbital Occupation Numbers>",
+                  "electron count against the header");
+    check_refused(cas, "<Nuclear Charges>", "</Nuclear Charges>", "<Nuclear Charges>\n</Nuclear Charges>",
+                  "no nuclear charge");
+    check_refused(cas, "<Primitive Exponents Lx Ly Lz>", "</Primitive Exponents Lx Ly Lz>",
+                  "<Primitive Exponents Lx Ly Lz>\n 0 0 0\n</Primitive Exponents Lx Ly Lz>", "short Lx Ly Lz");
+    {
+        const char *l = strstr(cas, "<Primitive Exponents Lx Ly Lz>") + strlen("<Primitive Exponents Lx Ly Lz>");
+        char *bad_l = (char *)calloc(strlen(cas) + 1, 1);
+        strcpy(bad_l, cas);
+        memcpy(bad_l + (l - cas), "\n 9 ", 4);
+        check_refused(bad_l, NULL, NULL, NULL, "angular momentum out of range");
+        free(bad_l);
+    }
+    check_refused(cas, "<MO Number>\n 2\n</MO Number>", "</Molecular Orbital Primitive Coefficients>",
+                  "</Molecular Orbital Primitive Coefficients>", "a missing orbital");
+    check_refused(cas, "<End of WFX File>", NULL, "", "no end marker");
+    /* a state-specific 1-RDM section cut short */
+    s = with_section(occ, "<Extended MO Count>\n 2\n</Extended MO Count>\n<State Specific 1-RDMs>\n<RDM Block>\n"
+                          " 1  CI_UNRELAXED\n 1.9 0\n</RDM Block>\n</State Specific 1-RDMs>\n");
+    if (s) {
+        const char *m0 = strstr(occ, "<Molecular Orbital Primitive Coefficients>") +
+                         strlen("<Molecular Orbital Primitive Coefficients>");
+        const char *m1 = strstr(occ, "</Molecular Orbital Primitive Coefficients>");
+        size_t cap = strlen(s) + (size_t)(m1 - m0) + 256;
+        char *x = (char *)calloc(cap, 1), *y;
+        snprintf(x, cap, "<Extended MO Primitive Coefficients>%.*s</Extended MO Primitive Coefficients>\n",
+                 (int)(m1 - m0), m0);
+        y = with_section(s, x);
+        check_refused(y, NULL, NULL, NULL, "short 1-RDM block");
+        free(x);
+        free(y);
+        free(s);
+    }
+    sweep_truncations(ctx, cas, path);
+    char *classic = read_all(QTAIM_SOURCE_DIR "/tests/data/lih_rhf_631gs.wfn"); /* fixed columns */
+    CHECK(classic != NULL, "test data");
+    if (classic) sweep_truncations(ctx, classic, path);
+    free(classic);
+    qtaim_wfn *h = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 1, &e);
+    CHECK(h && qtaim_wfn_write_wide_wfn(h, path) == QTAIM_OK, "write wide");
+    char *wide = read_all(path);
+    if (wide) sweep_truncations(ctx, wide, path);
+    qtaim_wfn_destroy(h);
+    free(wide);
+    free(cas);
+    free(occ);
+
+    /* labels that contradict the electron counts */
+    const char *t0 = "<Number of Alpha Electrons>", *t1 = "</Molecular Orbital Spin Types>";
+    w = load_edit(trip, t0, t1, SPINS("2", "0", "Alpha", "Beta"), NULL, &st);
+    check_unavailable(ctx, w, "spin labels against the counts");
+    qtaim_wfn_destroy(w);
+    free(trip);
+}
+
+/* Triplet H2: two atoms, parallel spins, E_IQA summed over the basins against the Hartree-Fock energy */
+static void test_open_shell_molecule(qtaim_ctx *ctx)
+{
+    double Z[2] = {1.0, 1.0}, X[6] = {0.0, 0.0, -1.25, 0.0, 0.0, 1.25}, e = 0.0, sum[4] = {0.0};
+    qtaim_wfn *w = qtaim_wfn_from_caveman(ctx, 2, Z, X, 0, 3, &e);
+    qtaim_atom_result ar[2];
+    CHECK(w && qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) == QTAIM_OK, "H2 triplet");
+    printf("H2 triplet: sum E_IQA = %.6f  E_SCF = %.6f  diff = %.1e  sum N - 2 = %.1e\n", sum[2], e, sum[2] - e, sum[0]);
+    CHECK(fabs(sum[2] - e) < 3e-3, "H2 triplet E_IQA %.6f vs %.6f", sum[2], e);
+    qtaim_wfn_destroy(w);
+}
+
+/* Rows that are channels of spinors, not orbitals (check_unit_mos = 0) */
+static void test_raw_channels(qtaim_ctx *ctx)
+{
+    const double Z[1] = {2.0}, X[3] = {0.0, 0.0, 0.0}, ex[2] = {1.5, 0.4}, occ[2] = {2.0, 2.0};
+    const double C[4] = {0.7, 0.2, 0.1, 0.6};
+    const int32_t cen[2] = {0, 0}, type[2] = {1, 1};
+    int32_t st = 0;
+    qtaim_wfn *w = qtaim_wfn_create_raw_prims(1, Z, X, 2, cen, type, NULL, ex, 2, occ, C, NULL, 0, NULL, NULL, &st);
+    check_unavailable(ctx, w, "raw channel rows");
+    qtaim_wfn_destroy(w);
+    w = qtaim_wfn_create_raw_prims(1, Z, X, 2, cen, type, NULL, ex, 2, occ, C, NULL, 1, NULL, NULL, &st);
+    check_unavailable(ctx, w, "non-orthonormal rows");
+    qtaim_wfn_destroy(w);
+}
+
+int main(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
+    test_open_shells(ctx);
+    test_raw_channels(ctx);
+    test_incomplete(ctx);
+    test_open_shell_molecule(ctx);
+    qtaim_ctx_destroy(ctx);
+    printf("test_loader: %d failure(s)\n", n_fail);
+    return n_fail ? 1 : 0;
+}

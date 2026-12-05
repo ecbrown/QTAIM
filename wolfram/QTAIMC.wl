@@ -21,11 +21,15 @@ qtaimCLXYZToKeithType::usage = "qtaimCLXYZToKeithType[{lx, ly, lz}] calls qtaim_
 qtaimCBoysBatch::usage = "qtaimCBoysBatch[mMax, tList] calls qtaim_boys_batch in libqtaim.";
 qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-Davidson S, T, and V_nuc matrices via libqtaim.";
 qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
+qtaimCSearchCriticalPoints::usage = "qtaimCSearchCriticalPoints[spec, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_flat in libqtaim: a sampled critical-point search with its Poincare-Hopf sum as computed (no Wolfram-native mirror).";
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
+qtaimCSymmetricInertia::usage = "qtaimCSymmetricInertia[a, err, tol] calls qtaim_symmetric_inertia in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
 qtaimCIntegrateAtomAdaptive::usage = "qtaimCIntegrateAtomAdaptive[spec, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA, backend, nThreads] calls qtaim_integrate_atom_adaptive_flat.";
+qtaimCIntegrateAttractorBasin::usage = "qtaimCIntegrateAttractorBasin[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls qtaim_integrate_attractor_basin_flat.";
+qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta, nPhi, tolN, maxRays, maxBasins, backend, nThreads] calls qtaim_integrate_density_basins_flat: one basin per maximum listed by the sampled critical-point search, with no completeness guarantee (no Wolfram-native mirror).";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim; despite the name it uses steepest-ascent ray bisection and a steepest-ascent Becke-grid V_IQA and is not trajectory-free.";
@@ -71,6 +75,10 @@ $ffiSigs = <|
       "Integer64", ptrDoubleType, "CInt", "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "certifyCPFlat" -> {"qtaim_certify_cp_flat", {"OpaqueRawPointer", ptrDoubleType, "CDouble", ptrDoubleType} -> "CInt"},
+  "searchCPFlat"  -> {"qtaim_search_critical_points_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CDouble", "CDouble", "CInt", "CInt", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "symInertia"    -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
+  "symInertiaNoErr" -> {"qtaim_symmetric_inertia", {"CInt", ptrDoubleType, "OpaqueRawPointer", "CDouble", ptrInt32Type} -> "CInt"},
   "sylvester4D"   -> {"qtaim_spacetime_sylvester_4d", {ptrDoubleType, "CDouble", ptrInt32Type} -> "CInt"},
   "evalMaxwellBatch" -> {"qtaim_eval_maxwell_fields_batch", {
       "OpaqueRawPointer", "OpaqueRawPointer",
@@ -81,6 +89,12 @@ $ffiSigs = <|
   "integrateAtomAdaptiveFlat" -> {"qtaim_integrate_atom_adaptive_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CDouble", "CDouble", "Integer64", "CInt",
       ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "attractorBasinFlat" -> {"qtaim_integrate_attractor_basin_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", ptrDoubleType, "CInt", "CInt", "CInt", "CDouble", "Integer64",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "densityBasinsFlat" -> {"qtaim_integrate_density_basins_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CDouble", "Integer64", "CInt",
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer",
       "CInt", "CInt", "CInt", "CInt",
@@ -165,6 +179,17 @@ qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
 ];
 
 (* Helper: build C qtaim_wfn* handle from the exact same Association spec used by QTAIM`qtaimCreateGTOWfn *)
+(* qtaim_wfn_create_gto returns no handle for angular momentum outside 0..6 *)
+withCWfn[spec_Association, bodyFn_] /; !AllTrue[Lookup[spec["shells"], "l"], IntegerQ[#] && 0 <= # <= 6 &] :=
+  Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
+
+(* nor for an exponent outside [1*^-30, 1*^30] or any number that is not real and finite *)
+specNumbersQ[spec_Association] := AllTrue[Flatten[{spec["atomicZ"], spec["atomXYZ"], spec["noOcc"], spec["noC"],
+      Lookup[spec["shells"], "exponents"], Lookup[spec["shells"], "coeffs"]}], NumericQ[#] && Element[N[#], Reals] &] &&
+  AllTrue[Flatten[Lookup[spec["shells"], "exponents"]], 1.*^-30 <= N[#] <= 1.*^30 &];
+
+withCWfn[spec_Association, bodyFn_] /; !specNumbersQ[spec] := Failure["InvalidNumber", <||>];
+
 withCWfn[spec_Association, bodyFn_] := Module[
   {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, nAtoms, nShells,
    shAtom0, shL, shNP, expsFlat, cfsFlat, pZ, pXYZ, pShA, pShL, pShN, pExp, pCf, pOcc, pC,
@@ -206,7 +231,10 @@ withCWfn[spec_Association, bodyFn_] := Module[
     nModes = Length[modes];
     pLams = allocDouble[Map[Function[{m}, m["lambda"]], modes]];
     pMats = allocDouble[Map[Function[{m}, m["aoMat"]], modes]];
-    ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]
+    With[{rc = ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]},
+      If[rc != 0,
+        ffi["wfnDestroy"][wfnPtr];
+        Return[Failure["CCumulantError", <|"Code" -> rc|>], Module]]]
   ];
 
   res = bodyFn[wfnPtr];
@@ -267,7 +295,8 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
       pBuf  = allocZeroDouble[14];
       rc = ffi["certifyCPFlat"][wfnPtr, pSeed, N[halfWidth], pBuf];
       b = RawMemoryImport[pBuf, {"List", 14}];
-      If[rc != 0, Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
+      (* -6: Newton did not converge; the outputs hold the last iterate *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CCPError", <|"Code" -> rc|>], Module]];
       <|
         "xyz"            -> b[[1 ;; 3]],
         "rho"            -> b[[4]],
@@ -278,8 +307,37 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
         "rank"           -> Round[b[[11]]],
         "signature"      -> Round[b[[12]]],
         "type"           -> Round[b[[13]]],
-        "certified"      -> Round[b[[14]]]
+        "localTestPassed" -> Round[b[[14]]],
+        "certified"      -> Round[b[[14]]], (* deprecated key *)
+        "status"         -> rc
       |>
+    ]
+  ]
+];
+
+qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pCPs, pRep, rc, r, flat, cps},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pCPs = allocZeroDouble[14 * maxCPs];
+      pRep = allocZeroDouble[20];
+      rc = ffi["searchCPFlat"][ctx, wfnPtr, N[rhoFloor], N[boxMargin], maxRounds, maxCPs, pCPs, pRep];
+      r = RawMemoryImport[pRep, {"List", 20}];
+      flat = RawMemoryImport[pCPs, {"List", 14 * maxCPs}];
+      ffi["ctxDestroy"][ctx];
+      (* -3 truncated and -6 Poincare-Hopf mismatch still fill the outputs *)
+      If[! MemberQ[{0, -3, -6}, rc], Return[Failure["CCPSearchError", <|"Code" -> rc|>], Module]];
+      cps = Map[
+        Function[{b}, <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]],
+          "laplacian" -> b[[9]], "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]],
+          "type" -> Round[b[[13]]], "localTestPassed" -> Round[b[[14]]], "certified" -> Round[b[[14]]]|>],
+        Take[Partition[flat, 14], Round[r[[3]]]]
+      ];
+      <|"status" -> rc, "flags" -> Round[r[[1]]], "nFound" -> Round[r[[2]]], "counts" -> Round[r[[4 ;; 7]]],
+        "poincareHopf" -> Round[r[[8]]], "nDegenerate" -> Round[r[[9]]], "rounds" -> Round[r[[11]]],
+        "criticalPoints" -> cps|>
     ]
   ]
 ];
@@ -289,8 +347,21 @@ qtaimCSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{pH, pOut, 
   pOut = allocZeroInt32[2];
   rc = ffi["sylvester4D"][pH, N[eigTol], pOut];
   out = RawMemoryImport[pOut, {"List", 2}];
-  If[rc != 0, Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
-  <|"rank" -> out[[1]], "signature" -> out[[2]]|>
+  (* -6: some eigenvalue is undetermined; the outputs hold the decided ones *)
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CSylvesterError", <|"Code" -> rc|>], Module]];
+  <|"rank" -> out[[1]], "signature" -> out[[2]], "status" -> rc|>
+];
+
+qtaimCSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[{pA, pE, pOut, rc, out},
+  pA = allocDouble[a];
+  pOut = allocZeroInt32[4];
+  rc = If[err === None,
+    ffi["symInertiaNoErr"][Length[a], pA, OpaqueRawPointer[0], N[tol], pOut],
+    pE = allocDouble[err];
+    ffi["symInertia"][Length[a], pA, pE, N[tol], pOut]];
+  out = RawMemoryImport[pOut, {"List", 4}];
+  If[! MemberQ[{0, -6}, rc], Return[Failure["CInertiaError", <|"Code" -> rc|>], Module]];
+  <|"nPos" -> out[[1]], "nNeg" -> out[[2]], "nZero" -> out[[3]], "nUndetermined" -> out[[4]], "status" -> rc|>
 ];
 
 qtaimCEvalMaxwellFieldsBatch[
@@ -360,10 +431,62 @@ qtaimCIntegrateAtomAdaptive[spec_Association, atom_Integer, nTheta_Integer: 24, 
       r = RawMemoryImport[pRep, {"List", 9}];
       ffi["ctxDestroy"][ctx];
       If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
-      <|"atomIndex" -> atom, "N" -> b[[1]], "q" -> b[[2]], "dipole" -> b[[3 ;; 5]], "volume" -> b[[6]], "G" -> b[[7]],
-        "K" -> b[[8]], "L" -> b[[9]], "EVirial" -> b[[10]], "VIQA" -> b[[11]], "EIQA" -> b[[12]],
-        "report" -> <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radialErrorE" -> r[[3]],
-          "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "converged" -> Round[r[[9]]]|>|>
+      <|"atomIndex" -> atom, atomRowC[b], "report" -> basinReportC[r]|>
+    ]
+  ]
+];
+
+atomRowC[b_] := <|"N" -> b[[1]], "q" -> b[[2]], "dipole" -> b[[3 ;; 5]], "volume" -> b[[6]], "G" -> b[[7]],
+  "K" -> b[[8]], "L" -> b[[9]], "EVirial" -> b[[10]], "VIQA" -> b[[11]], "EIQA" -> b[[12]]|>;
+
+basinReportC[r_] := <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radialErrorE" -> r[[3]],
+  "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "nPoints" -> Round[r[[7]]],
+  "nUnconvergedPanels" -> Round[r[[8]]], "converged" -> Round[r[[9]]]|>;
+
+qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pX, pAt, pRep, rc, b, r},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pX = allocDouble[attractors];
+      pAt = allocZeroDouble[14];
+      pRep = allocZeroDouble[9];
+      rc = ffi["attractorBasinFlat"][ctx, wfnPtr, Length[attractors], pX, target, nTheta, nPhi, N[tolN], maxRays,
+        pAt, pRep];
+      b = RawMemoryImport[pAt, {"List", 14}];
+      r = RawMemoryImport[pRep, {"List", 9}];
+      ffi["ctxDestroy"][ctx];
+      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      <|"atomIndex" -> target, atomRowC[b], "report" -> basinReportC[r]|>
+    ]
+  ]
+];
+
+qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
+  maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  spec,
+  Function[{wfnPtr},
+    Module[{ctx, pAt, pCen, pRep, pSum, rc, rows, centers, reps, s, n},
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pAt = allocZeroDouble[14 * maxBasins];
+      pCen = allocZeroDouble[3 * maxBasins];
+      pRep = allocZeroDouble[9 * maxBasins];
+      pSum = allocZeroDouble[14];
+      rc = ffi["densityBasinsFlat"][ctx, wfnPtr, nTheta, nPhi, N[tolN], maxRays, maxBasins, pAt, pCen, pRep, pSum];
+      rows = Partition[RawMemoryImport[pAt, {"List", 14 * maxBasins}], 14];
+      centers = Partition[RawMemoryImport[pCen, {"List", 3 * maxBasins}], 3];
+      reps = Partition[RawMemoryImport[pRep, {"List", 9 * maxBasins}], 9];
+      s = RawMemoryImport[pSum, {"List", 14}];
+      ffi["ctxDestroy"][ctx];
+      (* -3 and -6 come with a summary; other codes carry no result *)
+      If[! MemberQ[{0, -3, -6}, rc], Return[Failure["CDensityBasinsError", <|"Code" -> rc|>], Module]];
+      n = Round[s[[5]]];
+      <|"status" -> rc, "flags" -> Round[s[[1]]], "nAttractors" -> Round[s[[2]]], "nNuclear" -> Round[s[[3]]],
+        "nNonNuclear" -> Round[s[[4]]], "sumN" -> s[[9]], "nElectrons" -> s[[10]], "closureResidual" -> s[[11]],
+        "sumL" -> s[[12]], "maxAbsL" -> s[[13]], "searchFlags" -> Round[s[[14]]],
+        "basins" -> Table[<|"atomIndex" -> i - 1, "center" -> centers[[i]], atomRowC[rows[[i]]],
+          "report" -> basinReportC[reps[[i]]]|>, {i, n}]|>
     ]
   ]
 ];
@@ -390,7 +513,8 @@ qtaimCIntegrateBasins[
       rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
       sum4 = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
-      If[rc != 0, Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
+      (* -6: some basin is not converged; every result is present *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinError", <|"Code" -> rc|>], Module]];
       atomsOut = Table[
         <|
           "atomIndex"     -> a - 1,
@@ -410,6 +534,7 @@ qtaimCIntegrateBasins[
         {a, 1, nAtoms}
       ];
       <|
+        "status"                    -> rc,
         "atoms"                     -> atomsOut,
         "populationClosureResidual" -> sum4[[1]],
         "lagrangianSum"             -> sum4[[2]],
@@ -480,7 +605,8 @@ qtaimCIntegrateBasinsZeroODE[
       rows = Partition[RawMemoryImport[pAtoms, {"List", 14 * nAtoms}], 14];
       sum4 = RawMemoryImport[pSum, {"List", 4}];
       ffi["ctxDestroy"][ctx];
-      If[rc != 0, Return[Failure["CBasinZeroODEError", <|"Code" -> rc|>], Module]];
+      (* -6: some basin is not converged; every result is present *)
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinZeroODEError", <|"Code" -> rc|>], Module]];
       atomsOut = Table[
         <|
           "atomIndex"     -> a - 1,
@@ -500,6 +626,7 @@ qtaimCIntegrateBasinsZeroODE[
         {a, 1, nAtoms}
       ];
       <|
+        "status"                    -> rc,
         "atoms"                     -> atomsOut,
         "populationClosureResidual" -> sum4[[1]],
         "lagrangianSum"             -> sum4[[2]],

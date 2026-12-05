@@ -246,7 +246,7 @@ static void test_jk_dense(void)
 
 static void test_scf_reference(const char *ladder_path, const char *path)
 {
-    FILE *fh = fopen(path, "r");
+    FILE *fh = fopen(path, "rb"); /* ftell and fseek below: unreliable in the text mode of MSVC on LF files */
     if (!fh) { fprintf(stderr, "FAIL: cannot open %s\n", path); exit(2); }
     char word[64], name[64];
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
