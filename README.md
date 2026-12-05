@@ -102,6 +102,11 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   bases (LiH and LiF in 6-31G*, LiH in def2-TZVP), whose density has a small maximum in the tail of the basis behind
   Li, and molecules with a non-nuclear attractor. `qtaim_integrate_density_basins` gives such a maximum its own basin.
   A caller that takes any non-zero status as no result must change (`examples/example_h2_iqa.c` ignores the status).
+- **The same -6 now comes from any listed centre at which the density has no maximum,** such as a counterpoise ghost
+  atom, or a proton inside the density of a heavy neighbour. `qtaim_integrate_atom_adaptive` then reports
+  `converged = 0` on every atom, also where its population is not affected, and a list given to
+  `qtaim_integrate_attractor_basin` with a point that is no maximum does the same for every basin: one capture ball
+  that cannot be verified clears `converged` for the whole call.
 - `qtaim_integrate_atom_adaptive` and `qtaim_integrate_attractor_basin` return `QTAIM_OK` with
   `report.converged = 0`: read the report.
 - **Atomic interaction energies from `qtaim_integrate_basins*` are less accurate than in 1.6.0 where 1.6.0 was right:**
@@ -113,8 +118,9 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   (fractional occupations, open-shell `.wfn` files, spin-orbit files). Four-component files are refused with -8,
   incomplete or inconsistent files with -5. Programs with their own list of status values, among them the PySCF
   bridge, do not yet name -8.
-- The constructors refuse Gaussian exponents outside [1e-30, 1e30], non-finite numbers and primitives above the
-  angular momentum bounds stated in `include/QTAIM.h`.
+- The constructors refuse Gaussian exponents outside [1e-30, 1e30], non-finite numbers, nuclear coordinates beyond
+  1e6 bohr and primitives above the angular momentum bounds stated in `include/QTAIM.h`. The Wolfram mirror and bridge
+  do not apply the coordinate bound.
 - The critical-point search costs much more CPU time than in 1.6.0, one to two orders of magnitude in some systems
   (one review measured cubane 6-31G* at 17 s against 2.3 s, and Li8 PBE/6-31G* at 23 s against 0.09 s, where 1.6.0
   missed four points). `qtaim_refine_and_certify_cp` returns -6 when Newton does not converge.
@@ -125,10 +131,10 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 - Interaction energies of open-shell wavefunctions, from reloaded files and from `qtaim_wfn_from_caveman`, use
   exchange per spin or are refused; those of `.wfn` files with fractional occupations are refused.
 - Basin populations of well-separated fragments are no longer counted twice.
-- A small basin between saddles closer to its maximum than the capture radius (a non-nuclear maximum just after it
-  splits off) is no longer swallowed and reported converged: the capture balls are checked by sample ascents and, with
-  the critical points at hand (`qtaim_integrate_density_basins`), kept below a tenth of the distance to the nearest
-  saddle. The check is sampled, not a proof.
+- A small basin between saddles close to its maximum (a non-nuclear maximum just after it splits off) is much less
+  often swallowed and reported converged: the capture balls are checked by sample ascents and, with the critical points
+  at hand (`qtaim_integrate_density_basins`), kept below a tenth of the distance to the nearest saddle. The fault is
+  reduced, not removed (see "Still open").
 - Truncated or incomplete `.wfx` and `.wfn` files are refused or withheld, and truncated `.wfn` files are no longer
   read out of bounds.
 - `qtaim_wfn_create_raw_prims` no longer goes out of bounds on high angular momentum or on invalid Gaussian
@@ -139,8 +145,10 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   eigenvalue it cannot tell from zero is reported (-6). Without error bounds that decision is a heuristic.
 - The critical-point search finds points that 1.6.0 missed, among them maxima away from the nuclei. It is still not
   complete (below).
-- Changes were made so that the C library and its tests build with MSVC (1.6.0 does not compile with MSVC 19.50) and
-  with MinGW gcc; whether they do on the release commit is recorded separately before the release.
+- The C library and its tests build on Windows with MSVC 19.50 (1.6.0 does not compile with it) and with MinGW
+  gcc 15.2 (MSYS2 ucrt64): on commit ee3c990, whose library code this release has, both built without warnings and
+  passed the quick C tests (9 of 9). The slow C tests and the Wolfram tests are not recorded on Windows for that
+  commit.
 - With Apple clang, a Release build no longer stops in `tests/test_ints.c`, and the Wolfram seat guard works with BSD
   `pgrep`.
 
@@ -157,6 +165,17 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   `tol_N`. `max_rays` does not limit the first mesh; L(Ω) and volumes have no error control; a single ray near
   tangency can be wrong by up to 4e-4 electron per steradian; `converged` does not cover radial panels accepted at the
   bisection limit. See `include/QTAIM.h`.
+- **A small basin of a non-nuclear maximum can still be too large and reported converged** (variants of a
+  three-Gaussian model; the reference is an independent integration):
+  - the capture check is sampled and can miss a saddle in `qtaim_integrate_atom_adaptive` (whose check the
+    whole-molecule calls share) and `qtaim_integrate_attractor_basin`: saddles 0.036 bohr from the maximum, off every
+    sample direction: 0.010067 against 0.009175 electron (estimate 5.6e-6); `qtaim_integrate_density_basins` gave
+    0.009188;
+  - very near a bifurcation, saddles 0.0036 bohr from the maximum: `qtaim_integrate_attractor_basin` gave 0.003389
+    against 0.003178 (7 percent);
+  - saddles 0.0011 bohr from the maximum: `qtaim_integrate_attractor_basin` and `qtaim_integrate_density_basins` gave
+    0.002296 against 0.001005 (2.3 times), and about the same at ten times the length scale. The cause of the last two
+    is not established.
 - Found with model densities:
   - nuclei closer than 0.3 bohr (muonic or other exotic cases) give wrong basins reported as converged, with closure
     errors up to 0.89 electron;
