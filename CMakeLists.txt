@@ -386,6 +386,17 @@ if(UNIX)
 endif()
 add_test(NAME stack1_ao_jets COMMAND test_ao_jets_c)
 
+# 16. Judged density derivatives (qtaim_eval_density_jet): the batch's bits, the criterion of CONVENTIONS.md 4.6,
+#     cancellation in the orbital coefficients, and derivatives that vanish
+add_executable(test_density_jet_c tests/test_density_jet.c)
+target_link_libraries(test_density_jet_c PRIVATE qtaim)
+target_compile_definitions(test_density_jet_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_density_jet_c FALSE)
+if(UNIX)
+  target_link_libraries(test_density_jet_c PRIVATE m)
+endif()
+add_test(NAME stack1_density_jet COMMAND test_density_jet_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

@@ -1449,6 +1449,265 @@ int32_t qtaim_eval_density_batch(
 }
 
 /* -------------------------------------------------------------------------
+ * 4b. Density derivatives to sixth order, judged by a bound of their rounding error (CONVENTIONS.md Section 4.6)
+ * ------------------------------------------------------------------------- */
+
+#define QTAIM_JET_UNIT_ROUNDOFF   (0.5 * DBL_EPSILON)
+#define QTAIM_JET_EXPONENT_CUT    2000.0 /* a |r - centre|^2 beyond which a term is below the double range */
+#define QTAIM_JET_NCOMP_MAX       QTAIM_AO_JET_NCOMP(QTAIM_AO_JET_MAX_ORDER)
+
+/* the sums of qtaim_monom_jetn with the exponential set aside and every term taken in absolute value */
+static void qtaim_monom_absn(int k, double a, double x, int order, double *out)
+{
+    double g[QTAIM_AO_JET_MAX_ORDER + 1], ax = fabs(x);
+    g[0] = 1.0;
+    g[1] = 2.0 * a * ax;
+    for (int m = 1; m < order; ++m) g[m + 1] = 2.0 * a * (ax * g[m] + (double)m * g[m - 1]);
+    for (int n = 0; n <= order; ++n) {
+        double s = 0.0, binom = 1.0, falling = 1.0;
+        for (int j = 0; j <= n && j <= k; ++j) {
+            double xp = 1.0;
+            for (int i = 0; i < k - j; ++i) xp *= ax;
+            s += binom * falling * xp * g[n - j];
+            binom = binom * (double)(n - j) / (double)(j + 1);
+            falling *= (double)(k - j);
+        }
+        out[n] = s;
+    }
+}
+
+/* One term at xyz: its 1D factors f to order, the same in absolute value b, and a |r - centre|^2. Returns 0, setting
+ * only ar2, where the term is below the double range and so adds nothing. */
+static int qtaim_jet_term(const double *center, const int32_t *k, double a, const double *xyz, int order,
+                          double f[3][QTAIM_AO_JET_MAX_ORDER + 1], double b[3][QTAIM_AO_JET_MAX_ORDER + 1], double *ar2)
+{
+    double d[3] = {xyz[0] - center[0], xyz[1] - center[1], xyz[2] - center[2]};
+    *ar2 = a * (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    if (*ar2 > QTAIM_JET_EXPONENT_CUT) return 0;
+    for (int i = 0; i < 3; ++i) {
+        qtaim_monom_jetn(k[i], a, d[i], order, f[i]);
+        qtaim_monom_absn(k[i], a, d[i], order, b[i]);
+        double e = exp(-a * d[i] * d[i]);
+        for (int n = 0; n <= order; ++n) b[i][n] *= e;
+    }
+    return 1;
+}
+
+/*
+ * A bound of the rounding error of every basis function's derivatives to order, and a sharper estimate, laid out as
+ * qtaim_eval_ao_jet's output. A term of weight w, exponent a, powers of sum l and distance d is charged, in units of
+ * DBL_EPSILON / 2, |w| b (4 a |d|^2 + 5 n + 2 l + 40) at total order n, b the product of its 1D factors in absolute
+ * value, and each addition |partial sum|. The estimate charges a |d|^2 + 2 in place of that factor and is not a bound.
+ */
+static void qtaim_ao_jet_rounding(const qtaim_wfn *wfn, const double *xyz, int order, double *bound, double *estimate)
+{
+    int32_t nao = wfn->nao;
+    int nc = QTAIM_AO_JET_NCOMP(order);
+    double f[3][QTAIM_AO_JET_MAX_ORDER + 1], b[3][QTAIM_AO_JET_MAX_ORDER + 1], ar2;
+    for (int32_t mu = 0; mu < nao; ++mu) {
+        double acc[QTAIM_JET_NCOMP_MAX] = {0.0}, bnd[QTAIM_JET_NCOMP_MAX] = {0.0}, est[QTAIM_JET_NCOMP_MAX] = {0.0};
+        for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+            const qtaim_prim_term *t = &wfn->terms[it];
+            if (!qtaim_jet_term(t->center, t->exp_xyz, t->alpha, xyz, order, f, b, &ar2)) continue;
+            int l = t->exp_xyz[0] + t->exp_xyz[1] + t->exp_xyz[2], c = 0;
+            for (int n = 0; n <= order; ++n)
+                for (int lx = n; lx >= 0; --lx)
+                    for (int ly = n - lx; ly >= 0; --ly, ++c) {
+                        int lz = n - lx - ly;
+                        double tb = fabs(t->weight) * b[0][lx] * b[1][ly] * b[2][lz];
+                        acc[c] += t->weight * f[0][lx] * f[1][ly] * f[2][lz];
+                        bnd[c] += (4.0 * ar2 + 5.0 * n + 2.0 * l + 40.0) * tb + fabs(acc[c]);
+                        est[c] += (ar2 + 2.0) * tb + fabs(acc[c]);
+                    }
+        }
+        for (int c = 0; c < nc; ++c) {
+            bound[(size_t)c * (size_t)nao + (size_t)mu] = QTAIM_JET_UNIT_ROUNDOFF * bnd[c];
+            estimate[(size_t)c * (size_t)nao + (size_t)mu] = QTAIM_JET_UNIT_ROUNDOFF * est[c];
+        }
+    }
+}
+
+/* The density's derivatives to order, with their bound E and estimate S (QTAIM_AO_JET_NCOMP(order) each). work holds
+ * 3 * QTAIM_AO_JET_NCOMP(order) * nao doubles. */
+static void qtaim_density_jet_eval(const qtaim_wfn *wfn, const double *xyz, int order, double *work, double *D,
+                                   double *E, double *S)
+{
+    static const double binom[QTAIM_AO_JET_MAX_ORDER + 1][QTAIM_AO_JET_MAX_ORDER + 1] = {
+        {1}, {1, 1}, {1, 2, 1}, {1, 3, 3, 1}, {1, 4, 6, 4, 1}, {1, 5, 10, 10, 5, 1}, {1, 6, 15, 20, 15, 6, 1}};
+    int32_t nao = wfn->nao;
+    int nc = QTAIM_AO_JET_NCOMP(order);
+    size_t m = (size_t)nc * (size_t)nao;
+    double *v = work, *bv = work + m, *ev = work + 2 * m;
+    qtaim_eval_ao_jet(wfn, xyz, order, v);
+    qtaim_ao_jet_rounding(wfn, xyz, order, bv, ev);
+
+    int ax[QTAIM_JET_NCOMP_MAX], ay[QTAIM_JET_NCOMP_MAX], az[QTAIM_JET_NCOMP_MAX];
+    for (int n = 0, c = 0; n <= order; ++n)
+        for (int lx = n; lx >= 0; --lx)
+            for (int ly = n - lx; ly >= 0; --ly, ++c) {
+                ax[c] = lx;
+                ay[c] = ly;
+                az[c] = n - lx - ly;
+            }
+    double R[QTAIM_JET_NCOMP_MAX] = {0.0}; /* the rounding of the product rule and of its sums, in units */
+    for (int c = 0; c < nc; ++c) D[c] = E[c] = S[c] = 0.0;
+
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        double occ = wfn->no_occ[i];
+        if (fabs(occ) < 1e-16) continue; /* as the density batch skips them */
+        const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
+        /* the orbital's derivatives, and the errors of each from the basis functions and from the contraction */
+        double psi[QTAIM_JET_NCOMP_MAX], del[QTAIM_JET_NCOMP_MAX], eta[QTAIM_JET_NCOMP_MAX];
+        for (int k = 0; k < nc; ++k) {
+            double p = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                size_t j = (size_t)k * (size_t)nao + (size_t)mu;
+                double t = ci[mu] * v[j];
+                p += t;
+                rnd += fabs(t) + fabs(p);
+                eb += fabs(ci[mu]) * bv[j];
+                es += fabs(ci[mu]) * ev[j];
+            }
+            psi[k] = p;
+            del[k] = eb + QTAIM_JET_UNIT_ROUNDOFF * rnd;
+            eta[k] = es + QTAIM_JET_UNIT_ROUNDOFF * rnd;
+        }
+        /* the product rule: d^a rho = sum_i occ_i sum_(b <= a) C(a, b) d^b psi_i d^(a - b) psi_i */
+        for (int k = 0; k < nc; ++k) {
+            double s = 0.0, rnd = 0.0, eb = 0.0, es = 0.0;
+            for (int x = 0; x <= ax[k]; ++x)
+                for (int y = 0; y <= ay[k]; ++y)
+                    for (int z = 0; z <= az[k]; ++z) {
+                        int p = QTAIM_AO_JET_INDEX(x, y, z);
+                        int q = QTAIM_AO_JET_INDEX(ax[k] - x, ay[k] - y, az[k] - z);
+                        double cm = binom[ax[k]][x] * binom[ay[k]][y] * binom[az[k]][z];
+                        double t = cm * psi[p] * psi[q];
+                        s += t;
+                        rnd += 2.0 * fabs(t) + fabs(s);
+                        eb += cm * (del[p] * (fabs(psi[q]) + del[q]) + fabs(psi[p]) * del[q]);
+                        es += cm * (eta[p] * fabs(psi[q]) + fabs(psi[p]) * eta[q]);
+                    }
+            D[k] += occ * s;
+            E[k] += fabs(occ) * eb;
+            S[k] += fabs(occ) * es;
+            R[k] += fabs(occ) * rnd + fabs(occ * s) + fabs(D[k]);
+        }
+    }
+    /* <EDF> core densities enter as densities, their terms charged as those of basis functions */
+    if (wfn->n_edf > 0 && wfn->edf_terms) {
+        double f[3][QTAIM_AO_JET_MAX_ORDER + 1], b[3][QTAIM_AO_JET_MAX_ORDER + 1], ar2;
+        for (int32_t j = 0; j < wfn->n_edf; ++j) {
+            const qtaim_edf_term *et = &wfn->edf_terms[j];
+            if (!qtaim_jet_term(et->center, et->exp_xyz, et->alpha, xyz, order, f, b, &ar2)) continue;
+            int l = et->exp_xyz[0] + et->exp_xyz[1] + et->exp_xyz[2];
+            for (int k = 0; k < nc; ++k) {
+                int n = ax[k] + ay[k] + az[k];
+                double tb = fabs(et->coeff) * b[0][ax[k]] * b[1][ay[k]] * b[2][az[k]];
+                D[k] += et->coeff * f[0][ax[k]] * f[1][ay[k]] * f[2][az[k]];
+                E[k] += QTAIM_JET_UNIT_ROUNDOFF * (4.0 * ar2 + 5.0 * n + 2.0 * l + 40.0) * tb;
+                S[k] += QTAIM_JET_UNIT_ROUNDOFF * (ar2 + 2.0) * tb;
+                R[k] += fabs(D[k]);
+            }
+        }
+    }
+    for (int k = 0; k < nc; ++k) {
+        E[k] += QTAIM_JET_UNIT_ROUNDOFF * R[k];
+        S[k] += QTAIM_JET_UNIT_ROUNDOFF * R[k];
+    }
+    /* orders 0 to 2 as qtaim_eval_density_batch forms them, bit for bit; the bound covers those expressions too */
+    double rho, g[3], H[9];
+    qtaim_eval_density_point_buf(wfn, xyz, order < 2 ? order : 2, v, &rho, g, H, NULL, NULL, NULL);
+    D[0] = rho;
+    if (order >= 1) { D[1] = g[0]; D[2] = g[1]; D[3] = g[2]; }
+    if (order >= 2) { D[4] = H[0]; D[5] = H[1]; D[6] = H[2]; D[7] = H[4]; D[8] = H[5]; D[9] = H[8]; }
+}
+
+/* the Frobenius norm of the tensor of all derivatives of order n */
+static double qtaim_jet_norm(const double *D, int n)
+{
+    static const double fact[QTAIM_AO_JET_MAX_ORDER + 1] = {1, 1, 2, 6, 24, 120, 720};
+    int first = n ? QTAIM_AO_JET_NCOMP(n - 1) : 0;
+    double big = 0.0;
+    for (int c = first; c < QTAIM_AO_JET_NCOMP(n); ++c) big = fmax(big, fabs(D[c]));
+    if (!(big > 0.0) || !isfinite(big)) return big;
+    double s = 0.0;
+    int c = first;
+    for (int lx = n; lx >= 0; --lx)
+        for (int ly = n - lx; ly >= 0; --ly, ++c) {
+            double q = D[c] / big;
+            s += fact[n] / (fact[lx] * fact[ly] * fact[n - lx - ly]) * q * q;
+        }
+    return big * sqrt(s);
+}
+
+/* order n judged against a size: some derivative or its bound is not finite, or the bound exceeds both
+ * sqrt(DBL_EPSILON) size and the floor */
+static int qtaim_jet_imprecise(const double *D, const double *E, int n, double size)
+{
+    double tol = sqrt(DBL_EPSILON) * size;
+    for (int c = n ? QTAIM_AO_JET_NCOMP(n - 1) : 0; c < QTAIM_AO_JET_NCOMP(n); ++c)
+        if (!isfinite(D[c]) || !isfinite(E[c]) || (!(E[c] <= tol) && E[c] > QTAIM_DENSITY_JET_FLOOR)) return 1;
+    return 0;
+}
+
+/* The mask of imprecise orders up to deriv_order, from derivatives computed to order computed. An order that vanishes
+ * as a whole, its size not above the size of its bound (any order that is exactly zero), is judged also against T_m QTAIM_DENSITY_JET_LENGTH^(m - n) of the higher orders m, T_m their sizes,
+ * that are precise on their own. *vanishing: some order that failed on its own size vanishes as a whole. */
+static int32_t qtaim_jet_mask(const double *D, const double *E, int deriv_order, int computed, int *vanishing)
+{
+    double T[QTAIM_AO_JET_MAX_ORDER + 1];
+    int own[QTAIM_AO_JET_MAX_ORDER + 1];
+    for (int m = 0; m <= computed; ++m) {
+        T[m] = qtaim_jet_norm(D, m);
+        own[m] = qtaim_jet_imprecise(D, E, m, T[m]);
+    }
+    int32_t mask = 0;
+    *vanishing = 0;
+    for (int n = 0; n <= deriv_order; ++n) {
+        if (!own[n]) continue;
+        if (T[n] <= qtaim_jet_norm(E, n)) { /* the order vanishes as a whole: within its bound of zero */
+            *vanishing = 1;
+            double size = T[n], len = 1.0;
+            for (int m = n + 1; m <= computed; ++m) {
+                len *= QTAIM_DENSITY_JET_LENGTH;
+                if (!own[m]) size = fmax(size, T[m] * len);
+            }
+            if (!qtaim_jet_imprecise(D, E, n, size)) continue;
+        }
+        mask |= (int32_t)1 << n;
+    }
+    return mask;
+}
+
+int32_t qtaim_eval_density_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *rho_out,
+                               double *bound_out, double *estimate_out, int32_t *imprecise_out)
+{
+    if (!wfn || !xyz || !rho_out || deriv_order < 0 || deriv_order > QTAIM_AO_JET_MAX_ORDER ||
+        !qtaim_all_finite(xyz, 3)) {
+        return QTAIM_ERR_ARG;
+    }
+    double D[QTAIM_JET_NCOMP_MAX], E[QTAIM_JET_NCOMP_MAX], S[QTAIM_JET_NCOMP_MAX];
+    int computed = deriv_order, vanishing = 0;
+    int32_t mask = 0;
+    for (;;) {
+        size_t m = 3u * (size_t)QTAIM_AO_JET_NCOMP(computed) * (size_t)wfn->nao;
+        double *work = (double *)malloc((m ? m : 1) * sizeof(double));
+        if (!work) return QTAIM_ERR_NOMEM;
+        qtaim_density_jet_eval(wfn, xyz, computed, work, D, E, S);
+        free(work);
+        mask = qtaim_jet_mask(D, E, deriv_order, computed, &vanishing);
+        if (!vanishing || computed == QTAIM_AO_JET_MAX_ORDER) break;
+        computed = QTAIM_AO_JET_MAX_ORDER; /* an order vanishes as a whole: all the higher ones judge it */
+    }
+    size_t nc = (size_t)QTAIM_AO_JET_NCOMP(deriv_order);
+    memcpy(rho_out, D, nc * sizeof(double));
+    if (bound_out) memcpy(bound_out, E, nc * sizeof(double));
+    if (estimate_out) memcpy(estimate_out, S, nc * sizeof(double));
+    if (imprecise_out) *imprecise_out = mask;
+    return mask ? QTAIM_ERR_PRECISION : QTAIM_OK;
+}
+
+/* -------------------------------------------------------------------------
  * 5. Small Jacobi Helper & Critical-Point Refinement
  * ------------------------------------------------------------------------- */
 

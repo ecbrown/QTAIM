@@ -64,6 +64,11 @@ extern "C" {
     (((lx) + (ly) + (lz)) * ((lx) + (ly) + (lz) + 1) * ((lx) + (ly) + (lz) + 2) / 6 +                   \
      ((ly) + (lz)) * ((ly) + (lz) + 1) / 2 + (lz))
 
+/* The precision judgement of qtaim_eval_density_jet (CONVENTIONS.md Section 4.6): the length an order that vanishes as a
+ * whole is judged over, and the bound below which no derivative is imprecise */
+#define QTAIM_DENSITY_JET_LENGTH    1e-3                    /* bohr */
+#define QTAIM_DENSITY_JET_FLOOR     1e-250
+
 /* Execution backends (CONVENTIONS.md Section 1) */
 enum qtaim_exec_backend {
     QTAIM_EXEC_SERIAL   = 0,
@@ -107,7 +112,9 @@ enum qtaim_status {
     QTAIM_ERR_IO        = -4,
     QTAIM_ERR_PARSE     = -5,
     QTAIM_ERR_CONVERGE  = -6,
-    QTAIM_ERR_UNSUPPORTED = -8  /* the data cannot be represented, or do not determine the requested quantity */
+    QTAIM_ERR_UNSUPPORTED = -8, /* the data cannot be represented, or do not determine the requested quantity */
+    QTAIM_ERR_PRECISION = -9    /* a derivative may have lost more than half its digits, by its rounding bound
+                                   (qtaim_eval_density_jet); every output is written */
 };
 
 /* Critical-point signatures (3, s) */
@@ -605,13 +612,17 @@ QTAIM_API int32_t qtaim_ints_eri_shells(
  * zz; xxx, xxy, xxz, ...): component (lx, ly, lz) is QTAIM_AO_JET_INDEX(lx, ly, lz) (CONVENTIONS.md Section 4.5).
  * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for. Orders 3 to 6 are
  * new in 1.8.0. This function makes no precision judgement: QTAIM_OK says nothing about how many digits survive where
- * terms cancel. QTAIM_ERR_ARG, with nothing written, for a NULL pointer or deriv_order outside the range. */
+ * terms cancel (qtaim_eval_density_jet judges the density's derivatives). QTAIM_ERR_ARG, with nothing written, for a
+ * NULL pointer or deriv_order outside the range. */
 QTAIM_API int32_t qtaim_eval_ao_jet(
     const qtaim_wfn *wfn,
     const double *xyz,
     int32_t deriv_order,
     double *ao_out);
 
+/* The density and its derivatives of order 0 to 2, and G and K, at many points (K - G = -lap rho / 4). It makes no
+ * precision judgement and cannot see cancellation across orbital coefficients: a density from a .wfn or .wfx file can
+ * lose every digit there with QTAIM_OK. qtaim_eval_density_jet judges the density's derivatives. */
 QTAIM_API int32_t qtaim_eval_density_batch(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -625,6 +636,31 @@ QTAIM_API int32_t qtaim_eval_density_batch(
     double *lap_out,
     double *G_out,
     double *K_out);
+
+/* The density rho = sum_i n_i |psi_i|^2, with <EDF> core densities, and its derivatives at one point, to order
+ * deriv_order = 0 .. QTAIM_AO_JET_MAX_ORDER, judged by a bound of their rounding error (CONVENTIONS.md Section 4.6):
+ * rho_out[comp] for comp < QTAIM_AO_JET_NCOMP(deriv_order), in the order of QTAIM_AO_JET_INDEX. Orders 0 to 2 are the
+ * bits of qtaim_eval_density_batch.
+ *   bound_out (nullable, same size) bounds each |computed - exact|, to first order in DBL_EPSILON / 2, from the basis
+ *     functions through the orbital contraction and the product rule. The stored weights, exponents and coefficients are
+ *     taken as exact; underflow is not included (Section 4.6 gives the condition under which it stays below the floor).
+ *   estimate_out (nullable, same size) is the same with less charged to each term. It is NOT a bound: errors exceed it.
+ *   imprecise_out (nullable) has bit n set when order n is imprecise: some derivative of order n or its bound is not
+ *     finite, or some bound is above both sqrt(DBL_EPSILON) times the size of order n and QTAIM_DENSITY_JET_FLOOR. The
+ *     size of an order is the Frobenius norm of all its derivatives at the point. An order that vanishes as a whole, its
+ *     size not above the same norm of its bounds (as at a critical point, an inversion centre or a node), is judged also
+ *     against T_m QTAIM_DENSITY_JET_LENGTH^(m - n) for the higher orders m that keep their digits, T_m their sizes.
+ * Returns QTAIM_OK, or QTAIM_ERR_PRECISION with every output written when some order up to deriv_order is imprecise;
+ * QTAIM_ERR_ARG, with nothing written, for a NULL wfn, xyz or rho_out, deriv_order outside the range or a coordinate
+ * that is not finite; QTAIM_ERR_NOMEM. */
+QTAIM_API int32_t qtaim_eval_density_jet(
+    const qtaim_wfn *wfn,
+    const double *xyz,
+    int32_t deriv_order,
+    double *rho_out,
+    double *bound_out,
+    double *estimate_out,
+    int32_t *imprecise_out);
 
 /* -------------------------------------------------------------------------
  * 6. Critical Points, Bond Paths, & 4D Sylvester Inertia
