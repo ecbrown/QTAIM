@@ -235,7 +235,7 @@ All automated verifiers (`tests/test_conventions.c`, `wolfram/QTAIM.wl`, and `to
   "version": {
     "major": 1,
     "minor": 7,
-    "patch": 0
+    "patch": 1
   },
   "wfx_standard_version": "QTAIM-WFX-3.0",
   "super_clifford_algebra": {
