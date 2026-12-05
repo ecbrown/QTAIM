@@ -18,3 +18,5 @@
    - `227/227` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, virial row corrected after the verdict above, on the independent check of its weight in `reviews/180-virial-weight-2026-12-05.md`: the row of the dilation is that of the norm-preserving weight w = 3/2 (−r·σ + ¼∇ρ for one non-relativistic particle on a stationary state, with the displacement term, up to an identically divergence-free term); the former −¼ form is named as weight 1/2, which also rescales the amplitude; for Dirac matter no such gradient term arises from either. Nothing else on the page changed. The verdict above predates this change.
