@@ -10,3 +10,5 @@
 3. **Citations, CSS, & XML Audit:** Verified primary Witt/GA citations (`Doran, Hestenes, Sommen, and Van Acker 1993`; `Lasenby, Lasenby, and Doran 2000`; `Doran and Lasenby 2003, §11.3`; `Cioslowski and Karwowski 2001, pp. 101–112 [secondhand]`), provenance tags, `site/article.css` compliance, `14×24×28` `dlopen` `libqtaim_demo_plugin.so` parity (`-0.48911904 Ha`, residual `0.00e+00`), and `0` XML or guardrail errors across all 185 `<math>` blocks and `<svg>`.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, text corrected after this verdict (draft): the electron density Γ_e as non-negative (zero exactly where the spinor vanishes), and the Klein-horizon statement limited to points with ρ₀ > 0, without the claim that the zero-flux surface never degenerates. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
