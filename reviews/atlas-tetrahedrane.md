@@ -400,6 +400,6 @@ New:
 
 ---
 
-## Edit for libqtaim 1.7.1, 2026-12-05 (not reviewed)
+## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
 
-Section 6 now says that the symmetry-projected mode and the first-exit rule belong to libqtaim 1.5.0. No number on the page changed. This edit was made after the verdicts above and has not been reviewed: it needs a delta review before the page is published again.
+Section 6 now says that the symmetry-projected mode and the first-exit rule belong to libqtaim 1.5.0. No number on the page changed. This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes. The review covers the edited statements, not the page's numbers or citations.

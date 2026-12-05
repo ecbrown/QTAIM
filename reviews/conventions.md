@@ -13,6 +13,6 @@
 
 ---
 
-## Edit for libqtaim 1.7.1, 2026-12-05 (not reviewed)
+## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
 
-Principle 1, the crystal items, the caveman crystal constructor and the surface solver (§6.5) now state the 1.7.1 behaviour (CONVENTIONS.md, include/QTAIM.h and README at v1.7.1). This edit was made after the verdicts above and has not been reviewed: it needs a delta review before the page is published again.
+Principle 1, the crystal items, the caveman crystal constructor and the surface solver (§6.5) now state the 1.7.1 behaviour (CONVENTIONS.md, include/QTAIM.h and README at v1.7.1). This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes; q(Li) ≈ +0.99 is libqtaim 1.7.1 built from 41c3852, rock-salt LiH at a = 7.716 bohr on the automatic k grid, both symmetry modes, 16 and 32 polar nodes. The review covers the edited statements, not the page's other numbers or citations.

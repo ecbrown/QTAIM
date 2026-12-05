@@ -473,7 +473,7 @@
 
 <section class="prose-sec" id="zero-ode-solvers">
   <h2>3. Which of Oxygen’s properties can be computed without trajectory tracing (<code>libqtaim</code> <code>v1.5.0</code>)</h2>
-  <p>One solver in <code>libqtaim</code> is trajectory-free: the interatomic-surface patch with Gauss–Maxwell flux, <code>qtaim_ias_gauss_maxwell_zero_ode</code> (<a href="../conventions/">Conventions §6.5</a>). In <code>libqtaim</code> <code>1.5.0</code>, which computed the numbers below, an exact mirror plane exchanging the two atoms was a special case solved without iterations; since <code>1.7.1</code> the library takes no mirror plane from a wavefunction and solves every pair, symmetric diatomics included, by collocation. The entry point <code>qtaim_integrate_basins_zero_ode</code> keeps its historical name but traces trajectories.</p>
+  <p>One solver in <code>libqtaim</code> is trajectory-free: the interatomic-surface patch with Gauss–Maxwell flux, <code>qtaim_ias_gauss_maxwell_zero_ode</code> (<a href="../conventions/">Conventions §6.5</a>). In <code>libqtaim</code> <code>1.5.0</code>, which computed the numbers below, an exact mirror plane exchanging the two atoms was a special case solved without iterations; since <code>1.7.1</code> the library takes no mirror plane from a wavefunction and solves every pair it accepts, symmetric diatomics included, by collocation. The entry point <code>qtaim_integrate_basins_zero_ode</code> keeps its historical name but traces trajectories.</p>
 
   <figure class="diagram-box">
     <svg viewBox="0 0 880 310" width="100%" role="img" aria-label="Mirror planes and the surface-flux solver are trajectory-free; the general basin integrator traces trajectories" style="width:100%;height:auto;display:block;">

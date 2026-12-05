@@ -78,6 +78,6 @@ The text above, including its `PASS` verdict, certified an older page. These cer
 
 ---
 
-## Edit for libqtaim 1.7.1, 2026-12-05 (not reviewed)
+## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
 
-The surface-solver text and table caption now say that the exact mirror disk and the recorded mirror planes belong to libqtaim 1.5.0 and are off since 1.7.1; the site.json card no longer names mirror planes. No number on the page changed. This edit was made after the verdicts above and has not been reviewed: it needs a delta review before the page is published again.
+The surface-solver text and table caption now say that the exact mirror disk and the recorded mirror planes belong to libqtaim 1.5.0 and are off since 1.7.1; the site.json card no longer names mirror planes. No number on the page changed. This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes. The review covers the edited statements, not the page's numbers or citations.
