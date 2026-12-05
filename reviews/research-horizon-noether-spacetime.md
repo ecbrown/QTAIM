@@ -21,3 +21,7 @@ Banner item added 5 December 2026 at the maintainer's request: section 1's state
 zero flux of Γchem (with K = G) does not hold. Zero flux is a choice that defines the atom; for the Dirac densities in
 Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically (with δψ = εψ and
 δψ̄ = εψ̄ for real ε, (i/2)ψ̄γ^μ(εψ) − (i/2)(εψ̄)γ^μψ = 0).
+
+Two banner items added 5 December 2026 at the maintainer's request, on section 2: the Belinfante total mass–energy
+density need not be strictly positive (midway between two clamped protons with no electron, E = B = 0 and there is no matter, so it vanishes);
+and zero pointwise flux of M·∇ρ is sufficient but not unique for GM(Ω) = KM(Ω), since GM(Ω) − KM(Ω) = ¼∮(M·∇ρ)·n dS.

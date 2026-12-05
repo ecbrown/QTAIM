@@ -52,7 +52,9 @@
   "research-horizon-noether-spacetime": [
    "The planar half-space transition numbers are wrong because of a quadrature flaw; the audit finds a charge-transfer moment of about 0.273 and a length–velocity difference of about 0.348.",
    "No zero-flux surface of the transition current was computed, so the proposed cure of that difference is not demonstrated.",
-   "Section 1 says amplitude rescaling enforces zero flux of Γchem, and with it K = G. The variation does not enforce it: zero flux is a choice that defines the atom, and for the Dirac densities in Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically."
+   "Section 1 says amplitude rescaling enforces zero flux of Γchem, and with it K = G. The variation does not enforce it: zero flux is a choice that defines the atom, and for the Dirac densities in Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically.",
+   "Section 2 calls the Belinfante total mass–energy density strictly positive even where no electron density is present. It need not be positive there: midway between two clamped protons with no electron the electric and magnetic fields vanish, and the sum with them.",
+   "Section 2 says (M·∇ρ)·n = 0 uniquely restores GM(ΩA) = KM(ΩA). The identity GM − KM = ¼∂a(Mab∂bρ) gives that equality for every region with zero net flux of M·∇ρ through its boundary; pointwise zero flux is one such choice, not the only one."
   ],
   "research-horizon-dirac-compton-surface": [
    "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
