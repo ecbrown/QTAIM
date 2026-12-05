@@ -28,3 +28,13 @@ the Dirac densities (the amplitude row of the symmetrized first-order Dirac Lagr
 δψ̄ = εψ̄ for real ε, (i/2)ψ̄γ^μ(εψ) − (i/2)(εψ̄)γ^μψ = 0).
 
 2026-12-05, text corrected after the verdict above (draft, apart from the published virial row): the wall speed (bond saddle and gradient-line formulas replace the level-set quotient), densities as non-negative, the momentum entry (translation row shown; chosen flux with the Maxwell stress sign set by momentum conservation), the amplitude row for Schrödinger and Dirac matter with a spin-corrected row beside the J⁰ default, basins of all the maxima, the atom as a choice with the page assumptions for the static wall, what the first-order Dirac action asks of a region, the moving-region balance written with the density of the phase current, and the figure. The virial row is the published one recorded above. The banner item on the amplitude row is removed in this draft, which corrects the row. The verdict above does not cover the corrected or new text, which awaits independent review; `review.status` was not changed.
+
+2026-12-05, independent review of the corrections of 5 December (`reviews/site-horizons-2026-12-05.md`), against
+`lean/JET_MAPPING.md` at 24cc8a7 and the reviewer's own derivations: amplitude, translation, phase and virial rows;
+momentum entry, Maxwell sign and the covariant-derivative condition; wall speeds and the translating counterexample;
+the basin statement; the Dirac amplitude and spin-corrected rows; the assumptions for the static wall; the two
+readings of the first-order Dirac action; the moving-region balance. Passed with the banner items of that review.
+Not covered: numbers against data, citations, and claims these corrections did not change. The verdict of
+2026-12-02 reviewed the page at 3c50e53; e42b91d changed it afterwards without a record, and the audit of 4 December
+does not bear out that all eleven scorecard values were verified. `review.status` `passed` keeps the page online
+under its audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.
