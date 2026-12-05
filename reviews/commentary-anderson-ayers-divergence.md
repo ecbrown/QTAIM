@@ -27,6 +27,9 @@ exactly on surfaces with ∇ρ·n = 0, so its minimum restates the condition; an
 single out one surface: a mirror plane is tangent to ∇ρ at every point, and in water the molecular plane passes through
 both bond saddles.
 
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft); this changes the page's headline conclusion. The lede, the takeaway, section 2 with
 its figure, the conclusion and the summary card no longer say that symmetry and a least-flux functional fix Bader's atoms
 uniquely or that atoms are physically determined: pointwise zero flux of ∇ρ on whole basins is stated as a chosen

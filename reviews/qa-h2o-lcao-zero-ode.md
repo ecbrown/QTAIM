@@ -87,6 +87,9 @@ selects an oxygen subsystem bounded by zero-flux walls, and the heading of secti
 Schwinger boundary-variation equivalence, have not been shown. The equation ⟨∇ρ ∇Θ⟩₀ = 0 with ∇Θ = −n δ is the zero-flux
 condition itself.
 
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft): section 1 no longer says that the regional action principle selects the oxygen
 subsystem; its walls satisfy ∇ρ·n = 0, stated as a condition that defines the atom, under which L(Ω) = K(Ω) − G(Ω)
 vanishes. The heading of the Liouville equation in section 2 drops the Schwinger equivalence, and the opening of that
