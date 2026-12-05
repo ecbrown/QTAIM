@@ -154,6 +154,11 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 
 ### Still open
 
+- **Symmetry reuse can copy one atom onto another and report success** (found after the release; also in 1.6.0).
+  `qtaim_integrate_basins` and `_flat`, where maximal symmetry is the default, test the density for symmetry at only two
+  points near the centre of the nuclei. A symmetric nuclear frame with an asymmetric density is then wrong: two protons
+  20 bohr apart with the electron on one give 1 electron on each. Use `qtaim_integrate_basins_sym` with
+  `QTAIM_SYM_C1`.
 - **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model
   and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population
