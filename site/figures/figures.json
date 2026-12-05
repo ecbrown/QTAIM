@@ -157,13 +157,13 @@
   {
    "name": "commentary-anderson-ayers-divergence-0",
    "page": "commentary-anderson-ayers-divergence",
-   "sha256": "1678ffb7c26d17c7bff0acc2e251ea0b78a850222462a9360acfb7b20883f209",
-   "original_aria": "Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and Bader's unique J[S] = 0 zero-flux stable manifold through the bond saddle",
-   "label": "Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and Bader's unique J[S] = 0 zero-flux stable manifold through the bond saddle",
+   "sha256": "cba24126c46be0d384d34897e0329d717945b4d012d42dd05f008a86e89c9287",
+   "original_aria": "Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and the zero-flux stable manifold of the bond saddle, a surface with J[S] = 0",
+   "label": "Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and the zero-flux stable manifold of the bond saddle, a surface with J[S] = 0",
    "style": "",
    "tex": "site/figures/commentary-anderson-ayers-divergence/commentary-anderson-ayers-divergence-0.tex",
    "svg": "site/figures/commentary-anderson-ayers-divergence/commentary-anderson-ayers-divergence-0.svg",
-   "tex_sha256": "f0ae1c0959b708d9b24940c75eefd048d6bd689bfeec28385b50d2e977b1bbca"
+   "tex_sha256": "c2a701b0a1626625109c2eabb835363b38f4cdf7eb0082ea98985f42f430ff23"
   },
   {
    "name": "commentary-cioslowski-dirac-0",

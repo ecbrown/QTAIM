@@ -26,3 +26,11 @@ Lagrangian by a multiple of ¼∮∇ρ·n dS and does not require that integral 
 exactly on surfaces with ∇ρ·n = 0, so its minimum restates the condition; and passing through a bond saddle does not
 single out one surface: a mirror plane is tangent to ∇ρ at every point, and in water the molecular plane passes through
 both bond saddles.
+
+2026-12-05, text corrected (draft); this changes the page's headline conclusion. The lede, the takeaway, section 2 with
+its figure, the conclusion and the summary card no longer say that symmetry and a least-flux functional fix Bader's atoms
+uniquely or that atoms are physically determined: pointwise zero flux of ∇ρ on whole basins is stated as a chosen
+condition, given which the density fixes the partition; J[S] = 0 restates it; passing through a bond saddle does not
+single out a surface (the molecular plane of water); and uniform amplitude variation gives a boundary term in the net
+flux, not the net condition. The Pontryagin uniqueness sentence is removed. Section 1 is unchanged and was not
+re-derived. The two banner items go. Not independently reviewed; `review.status` was not changed.
