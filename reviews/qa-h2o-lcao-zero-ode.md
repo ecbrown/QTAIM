@@ -75,3 +75,9 @@ The text above, including its `PASS` verdict, certified an older page. These cer
 - **Verdict: passed**, subject to edit 5.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+---
+
+## Edit for libqtaim 1.7.1, 2026-12-05 (not reviewed)
+
+The surface-solver text and table caption now say that the exact mirror disk and the recorded mirror planes belong to libqtaim 1.5.0 and are off since 1.7.1; the site.json card no longer names mirror planes. No number on the page changed. This edit was made after the verdicts above and has not been reviewed: it needs a delta review before the page is published again.

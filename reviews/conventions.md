@@ -10,3 +10,9 @@
 3. **Crystallographic & MathML Fixes:** Aligned rock-salt `LiH` charge-transfer prose (`+0.8–0.9 |e|`) with `CONVENTIONS.md` and benchmark outputs, closed the `<mrow>` tag on line 152, and verified strict `xml.etree.ElementTree` compliance across all `<math>` and `<svg>` blocks (`0` errors).
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+---
+
+## Edit for libqtaim 1.7.1, 2026-12-05 (not reviewed)
+
+Principle 1, the crystal items, the caveman crystal constructor and the surface solver (§6.5) now state the 1.7.1 behaviour (CONVENTIONS.md, include/QTAIM.h and README at v1.7.1). This edit was made after the verdicts above and has not been reviewed: it needs a delta review before the page is published again.
