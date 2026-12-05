@@ -33,6 +33,6 @@ The change of 5 December (banner item removed; CONVENTIONS.md q(Li), derivative 
 reviewed independently the same day (reviews/site-doc171-2026-12-05.md) and passed. The review covers these changes,
 not the page's other numbers or citations.
 
-5 December 2026, at the maintainer's request: section 3's minimal coupling now reads π = −i∇ + A with B = ∇×A in
-ħ/(|e| a0²), the unit of the library's magnetic input, applying the replacement given in reviews/site-doc171-2026-12-05.md
-(passes when applied exactly).
+5 December 2026, at the maintainer's request: section 3 of the page now says that the library's magnetic inputs
+(B_z_au, BzAU) are the Gaussian B divided by c, in ħ/(|e| a0²), at that review's recommendation
+(reviews/site-doc171-2026-12-05.md; applied exactly). The page's own equations keep the Gaussian π = −i∇ + A/c.
