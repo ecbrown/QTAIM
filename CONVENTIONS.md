@@ -73,7 +73,7 @@ $$
 $$
 
 - Length is in **bohr** ($a_0$), energy in **hartree** ($\mathrm{Ha}$), charge in elementary charges ($|e|$), electric potential $\varphi$ in $\mathrm{Ha}/|e|$, electric field $𝐄$ in $\mathrm{Ha}/(|e|\,a_0)$, magnetic induction $𝐁$ in atomic magnetic-flux units ($\hbar/(|e|\,a_0^2) \approx 2.35051756758\times 10^5\;\mathrm{T}$), and speed of light $c = 1/\alpha = 137.035999084$ (CODATA 2018; configurable per relativistic wavefunction when stored in `<Relativistic Hamiltonian>`).
-- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀$, with $𝐀$ in $\hbar/(|e|\,a_0)$ and $𝐁 = \nabla\times𝐀$ in the unit above.
+- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀$, with $𝐀$ in $\hbar/(|e|\,a_0)$ and $𝐁 = \nabla\times𝐀$ in the unit above. Equations written with $\boldsymbol{\pi} = -i\nabla + 𝐀/c$ use the Gaussian $𝐀$ and $𝐁$, which are $c$ times these.
 - **Poisson & Electric-Field Sign Convention:** For total charge density $\rho_{\mathrm{tot}}(𝐫) = \sum_C Z_C \delta(𝐫 - 𝐑_C) - \rho(𝐫)$,
 
 $$
