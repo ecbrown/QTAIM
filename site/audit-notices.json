@@ -40,7 +40,8 @@
    "Densities described as strictly positive are only non-negative.",
    "Claims that one surface law uniquely defines the universal atom are not established by comparing chosen candidates.",
    "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "The B₂⁻ per-spin statement is shown for one spin only."
+   "The B₂⁻ per-spin statement is shown for one spin only.",
+   "Note of 5 December 2026, not an open problem: the virial row in section 1 has been replaced by that of the norm-preserving dilation of one non-relativistic particle, with +¼∇ρ; the earlier −¼ form is that of weight 1/2, which also rescales the amplitude."
   ],
   "research-horizon-ehrenfest-stress": [
    "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
