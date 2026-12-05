@@ -120,6 +120,37 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   cell with an even number of k points per axis). The automatic k grids are odd and keep the group.
 - The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
 
+Two faults that the mirror planes had hidden are fixed as well:
+
+- **The basin of a density maximum that the attractor list lacks** (a non-nuclear maximum, or one in the tail of a
+  Gaussian basis) is shared among the listed attractors by distance: a point whose ascent ends there goes to the
+  attractor nearest to that point, on every call path. 1.7.0 gave it to the attractor nearest to the maximum, which
+  rounding decides when the maximum lies midway between two of them, as in Li₂; there the mirror plane of 1.7.0 split
+  it evenly. Li₂ (RHF/def2-TZVP) keeps the numbers of 1.7.0, N = 3.000000 per atom and status -6, in about the
+  time per atom of 1.7.0. By itself the rule leaves LiH and LiF unchanged: their tail maxima lie behind Li.
+- **Ray crossings are placed only between owners confirmed at the fine ascent tolerance.** The points along a ray are
+  ascended with a lateral error of 1.2e-4 bohr per step, and 1.7.0 placed crossings between the owners of such points.
+  A wrong owner moved a crossing: on one ray of ethane by 4.4e-4 bohr in 1.7.0, and by 2.2e-3 bohr without the mirror
+  planes. The points on either side of every change of owner are now ascended again at 3e-7 bohr per step, and
+  bisection uses 3e-7 from the start. Results move by up to a few 1e-6 electron per atom (water: N(O) -5.9e-7, L(H)
+  from 2.5e-7 to -5.4e-9 hartree; LiH and LiF up to 2.5e-6), and integration takes 7 per cent longer on water and
+  30 per cent longer on ethane.
+
+With every atom integrated, tetrahedrane (RHF/def2-TZVP) now returns `QTAIM_OK` from `qtaim_integrate_basins`, where
+1.7.0 returned -6.
+
+Time of `qtaim_integrate_basins` (`QTAIM_SYM_MAXIMAL`; n_theta 12, n_phi 32, n_rad 16, no IQA, 8 threads, one run at
+a time on one machine):
+
+| Molecule | Atoms integrated, 1.7.0 → 1.7.1 | Time, 1.7.0 → 1.7.1 |
+| :--- | :---: | :---: |
+| Water, RHF/6-31G* | 2 → 3 | 17 s → 21 s |
+| Li₂, RHF/def2-TZVP | 1 → 2 | 7 s → 15 s |
+| H₂CO, PBE0/def2-TZVP | 3 → 4 | 75 s → 100 s |
+| Ethane, PySCF (`tests/data/ethane_pyscf.wfn`) | 3 → 8 | 213 s → 569 s |
+| Tetrahedrane, RHF/def2-TZVP | 2 → 8 | 922 s → 1364 s |
+| Benzene, `qtaim_wfn_from_caveman` RHF | 6 → 12 | 1024 s → 2531 s |
+
 No function, structure or status code changed.
 
 ## Changes and known issues in 1.7.0
