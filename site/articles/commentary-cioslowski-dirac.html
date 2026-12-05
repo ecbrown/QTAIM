@@ -29,11 +29,12 @@
 
 <section class="prose-sec" id="intro">
   <h2>Introduction: Cioslowski and Karwowski's theorem and no-pair nonlocality</h2>
-  <p>In <a href="../bo-spine/">Bader's atoms from Schwinger's action principle</a>, the zero-flux boundary condition
-    <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
-    arises because Schrödinger's kinetic energy density <math><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math>
+  <p>In <a href="../bo-spine/">Bader's atoms from Schwinger's action principle</a>, Schrödinger's kinetic energy density <math><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math>
     and Laplacian kinetic density <math><mrow><mi>K</mi><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><msup><mo>∇</mo><mn>2</mn></msup><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></math>
     differ by a real second-order divergence, <math><mrow><mi>K</mi><mo>−</mo><mi>G</mi><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>.
+    Over a region its integral is a boundary term in the flux of <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>; the zero-flux condition
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
+    on every patch of the wall, which defines the atom, makes it vanish.
     Now compare the symmetrized four-component Dirac Lagrangian density for an electron spinor <math><mi>ψ</mi></math> in electromagnetic potentials <math><mrow><mo stretchy="false">(</mo><mi>φ</mi><mo>,</mo><mi>𝐀</mi><mo stretchy="false">)</mo></mrow></math> with <math><mrow><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>+</mo><mi>𝐀</mi><mo>/</mo><mi>c</mi></mrow></math>:</p>
 
   <div class="eq-box">
@@ -78,7 +79,7 @@
   </ol>
 
   <figure class="diagram-box">
-    <svg viewBox="0 0 680 220" role="img" aria-label="Comparison between second-order nonrelativistic density-gradient flux selecting zero-flux walls and first-order Dirac current conservation alongside the Compton boundary collar">
+    <svg viewBox="0 0 680 220" role="img" aria-label="Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux wall, and first-order Dirac current conservation alongside the Compton boundary collar">
       <rect x="8" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
       <rect x="350" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
       <!-- Left panel: 2nd order -->
@@ -87,8 +88,8 @@
       <circle cx="245" cy="115" r="5.5" fill="var(--cm)"/>
       <line x1="95" y1="115" x2="245" y2="115" stroke="var(--fg)" stroke-width="1.8"/>
       <path d="M 170 46 L 170 184" stroke="var(--atom)" stroke-width="2.8"/>
-      <text x="169" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">G − K = ¼∇²ρ ⇒ selects ∇ρ · n_A = 0</text>
-      <text x="169" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">osmotic gradient flux vanishes only on S_AB</text>
+      <text x="169" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">G − K = ¼∇²ρ; chosen ∇ρ · n_A = 0 ⇒ G(Ω) = K(Ω)</text>
+      <text x="169" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">S_AB: a wall chosen with ∇ρ · n = 0</text>
       <!-- Right panel: 1st order Dirac -->
       <text x="511" y="32" text-anchor="middle" fill="var(--charge)" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">First-order 4c Dirac (Cioslowski–Karwowski)</text>
       <circle cx="437" cy="115" r="5.5" fill="var(--cm)"/>
@@ -99,7 +100,7 @@
       <text x="511" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">∇·j = 0 ⇒ ∮ j·n dS = 0 on every closed surface</text>
       <text x="511" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">ℒ_D = 0 on shell + λ_C collar 2‖P₋ Θ_Ω ψ‖</text>
     </svg>
-    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> (left), two spatial derivatives create a real Laplacian difference <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> that selects <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>. In standard four-component Dirac theory (right), <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> leaves only divergenceless current <math><mi>𝐣</mi></math> and a narrow Compton collar of width <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math> under sharp truncation.</figcaption>
+    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> (left), two spatial derivatives create a real Laplacian difference <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>, whose integral over a region vanishes when the chosen wall condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> holds. In standard four-component Dirac theory (right), <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> leaves only divergenceless current <math><mi>𝐣</mi></math> and a narrow Compton collar of width <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math> under sharp truncation.</figcaption>
   </figure>
 
   <p>Rather than ignoring Cioslowski and Karwowski's result or asserting an unproven four-component surface law, it is much more illuminating to examine the four complementary ways relativistic quantum chemistry and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> recover well-posed atomic structure and energetics.</p>
@@ -212,7 +213,7 @@
 
 <section class="prose-sec" id="conc">
   <h2>Conclusion: How the four perspectives fit together across <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></h2>
-  <p>Cioslowski and Karwowski did quantum chemical topology a lasting service by proving that Bader's nonrelativistic kinetic derivation cannot simply be copied verbatim onto the first-order Dirac Lagrangian. Taken together, the four perspectives above turn their theorem from a roadblock into a clear map: in two-component relativistic chemistry, second-order kinematics and zero-flux surfaces re-emerge with explicit picture-change tracking; in four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock/Maxwell subsystem observables show cleanly what carries over unchanged, where <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> differ, and how small the Compton boundary collar <math><mrow><mn>2</mn><mo stretchy="false">‖</mo><msub><mi>P</mi><mo lspace="0" rspace="0">−</mo></msub><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ψ</mi><mo stretchy="false">‖</mo></mrow></math> really is across the periodic table.</p>
+  <p>Cioslowski and Karwowski did quantum chemical topology a lasting service by proving that Bader's nonrelativistic kinetic derivation cannot simply be copied verbatim onto the first-order Dirac Lagrangian. Taken together, the four perspectives above turn their theorem from a roadblock into a clear map: in two-component relativistic chemistry, second-order kinematics re-emerges, and chosen zero-flux walls again remove the regional boundary term, with explicit picture-change tracking; in four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock/Maxwell subsystem observables show cleanly what carries over unchanged, where <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> differ, and how small the Compton boundary collar <math><mrow><mn>2</mn><mo stretchy="false">‖</mo><msub><mi>P</mi><mo lspace="0" rspace="0">−</mo></msub><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ψ</mi><mo stretchy="false">‖</mo></mrow></math> really is across the periodic table.</p>
 
   <div class="callout bridge">
     <b>Companion research paper:</b>

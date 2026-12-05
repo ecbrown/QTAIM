@@ -106,3 +106,9 @@ Suggested entry for `site/audit-notices.json` under `commentary-cioslowski-dirac
 Banner item added 5 December 2026 at the maintainer's request: the statements that ∇ρ·n = 0 arises from and is selected
 by K − G = −¼∇²ρ (introduction, figure and its caption) have not been shown. The identity integrates to
 K(Ω) − G(Ω) = −¼∮∇ρ·n dS, which vanishes for zero net flux through the boundary.
+
+2026-12-05, text corrected (draft): ∇ρ·n = 0 is no longer said to arise from or to be selected by K − G = −¼∇²ρ.
+The introduction, the figure, its caption and the conclusion state it as the wall condition that defines the atom, under
+which the regional boundary term vanishes; the figure label that the gradient flux vanishes only on the interatomic
+surface, which is false as stated, is replaced. The banner item goes. Not independently reviewed; `review.status` was
+not changed.

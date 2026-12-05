@@ -168,13 +168,13 @@
   {
    "name": "commentary-cioslowski-dirac-0",
    "page": "commentary-cioslowski-dirac",
-   "sha256": "c383f9097f8480a3ac30d5ac52918ac77c3e0daa65b058f01dee3eea23125909",
-   "original_aria": "Comparison between second-order nonrelativistic density-gradient flux selecting zero-flux walls and first-order Dirac current conservation alongside the Compton boundary collar",
-   "label": "Comparison between second-order nonrelativistic density-gradient flux selecting zero-flux walls and first-order Dirac current conservation alongside the Compton boundary collar",
+   "sha256": "dd84eb89df6b4877a7f16bb1d03c2bb2def545d1706295e8fd1cb3f8ab94036f",
+   "original_aria": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux wall, and first-order Dirac current conservation alongside the Compton boundary collar",
+   "label": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux wall, and first-order Dirac current conservation alongside the Compton boundary collar",
    "style": "",
    "tex": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.tex",
    "svg": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.svg",
-   "tex_sha256": "6887b0ea2f4fd2865b7f68fe1886db88469d895dfd3af90e94df59e99c5d62af"
+   "tex_sha256": "922ee7829ce0e509155ea1577e3a1e4109a04bb6774069adc070afca3babd465"
   },
   {
    "name": "essay-variations-first-1",
