@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "6af3420",
- "qtaim": "v1.7.1-12-gb09ca23-dirty",
+ "qtaim": "v1.7.1-24-gef9a73f-dirty",
  "conventions_sha256": "fa6976d8ff7ec94811d6a3bbaf92f9e69e3ca6b1d87aafa99fd4fdf1fea20aaf",
  "preview": false,
  "sections": [
@@ -602,7 +602,7 @@
    "slug": "research-lchem-subsystem-horizons",
    "section": "research",
    "origin": "qtaim",
-   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra 𝒢 form—and why does Schwinger–Bader osmotic zero-flux inevitably prevail?",
+   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra 𝒢 form—and which choices lead to Schwinger–Bader osmotic zero flux?",
    "source": "site/articles/research-lchem-subsystem-horizons.html",
    "files": {},
    "review": {
