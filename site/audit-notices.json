@@ -45,7 +45,8 @@
   "research-horizon-ehrenfest-stress": [
    "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
    "The formula for the zero of the Ehrenfest force for any one-electron state is wrong, as is its independence of external laser fields.",
-   "No surface was computed for the exchange–correlation force proposal."
+   "No surface was computed for the exchange–correlation force proposal.",
+   "The corrections of 5 December 2026 (the stress as a chosen momentum entry rather than the translation row, and the atom as a choice) have not yet been independently reviewed."
   ],
   "research-horizon-noether-spacetime": [
    "The planar half-space transition numbers are wrong because of a quadrature flaw; the audit finds a charge-transfer moment of about 0.273 and a length–velocity difference of about 0.348.",
