@@ -30,7 +30,8 @@
   ],
   "qa-h2o-lcao-zero-ode": [
    "The critical points are not certified in a rigorous sense: libqtaim's flag is a local sampled test. An independent search found no further points for this density, which is not a proof.",
-   "The ray-integrator oxygen population 9.166376 appears high by about 1.7 × 10⁻⁴ electron; two other determinations and the audit give 9.1662."
+   "The ray-integrator oxygen population 9.166376 appears high by about 1.7 × 10⁻⁴ electron; two other determinations and the audit give 9.1662.",
+   "Noted 5 December 2026: the page says that Schwinger's regional action principle selects an oxygen subsystem bounded by walls with ∇ρ·n = 0, and heads the Liouville equation of section 2 as a Schwinger boundary-variation equivalence. Neither has been shown: zero flux on every patch is a condition that defines the atom, and that equation restates it."
   ],
   "research-bader-keith": [
    "In section 1 the field response of the H₂⁺ atomic population, 3.8729948, is low: the audit's converged value is 3.874155.",
@@ -107,6 +108,13 @@
   "research-jensen-gto-vs-eto": [
    "Finite Exponential-Type Orbital expansions do not satisfy Kato's cusp identically, and the quoted H₂⁺ reference energy is not exact to the digits shown (exact −0.6026342145).",
    "The statement that outer-cone closure eliminates the Gaussian tail error depends on a chosen threshold and is not established."
+  ],
+  "commentary-cioslowski-dirac": [
+   "Noted 5 December 2026: the page says that ∇ρ·n = 0 arises from the difference K − G = −¼∇²ρ and is selected by it. That difference gives K(Ω) = G(Ω) when the net flux of ∇ρ through the boundary of Ω vanishes; it does not select zero flux on every patch, which is a condition that defines the atom."
+  ],
+  "commentary-anderson-ayers-divergence": [
+   "Noted 5 December 2026: the page says that uniform amplitude variation gives the net condition ∮∇ρ·n dS = 0. It gives a boundary term in that net flux, not the condition that it vanishes.",
+   "Noted 5 December 2026: the page says that minimising ∫(∇ρ·n)² dS through the bond saddle selects the interatomic surface uniquely and so fixes Bader's atoms. The integral vanishes only where ∇ρ·n = 0, so minimising it restates that condition. Other surfaces through the saddle make it vanish too, for example every plane containing the axis of an axially symmetric diatomic; the surface is unique only among surfaces of revolution about that axis. Zero flux on every patch is a condition that defines the atom."
   ]
  }
 }

@@ -102,3 +102,7 @@ Suggested entry for `site/audit-notices.json` under `commentary-cioslowski-dirac
 
 - **Tone & Style:** Reserved, collegial, generous to colleagues (`0` exclamation marks, `0` first names in prose, plain `calculus`, downstairs `BO`).
 - **Markup Audit:** Strict `ElementTree` XML validation passed on all `<math>` and `<svg>` blocks (`0` errors).
+
+Banner item added 5 December 2026 at the maintainer's request: the statements that ∇ρ·n = 0 arises from and is selected
+by K − G = −¼∇²ρ (introduction, figure and its caption) have not been shown. The identity integrates to
+K(Ω) − G(Ω) = −¼∮∇ρ·n dS, which vanishes for zero net flux through the boundary.

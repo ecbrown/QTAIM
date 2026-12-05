@@ -20,3 +20,9 @@
 
 - **Tone & Style:** Reserved, collegial, generous to colleagues (`0` exclamation marks, `0` first names in prose, plain `calculus`, downstairs `BO`).
 - **Markup Audit:** Strict `ElementTree` XML validation passed on all `<math>` and `<svg>` blocks (`0` errors).
+
+Two banner items added 5 December 2026 at the maintainer's request. Uniform amplitude variation changes the regional
+Lagrangian by a multiple of ¼∮∇ρ·n dS and does not require that integral to vanish. The functional ∫(∇ρ·n)² dS is zero
+exactly on surfaces with ∇ρ·n = 0, so its minimum restates the condition; and passing through the bond saddle does not
+single out one surface: in an axially symmetric diatomic every plane containing the axis passes through it with
+∇ρ·n = 0, while among surfaces of revolution about the axis the surface is unique.
