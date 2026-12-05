@@ -102,11 +102,11 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
   bases (LiH and LiF in 6-31G*, LiH in def2-TZVP), whose density has a small maximum in the tail of the basis behind
   Li, and molecules with a non-nuclear attractor. `qtaim_integrate_density_basins` gives such a maximum its own basin.
   A caller that takes any non-zero status as no result must change (`examples/example_h2_iqa.c` ignores the status).
-- **The same -6 now comes from any listed centre at which the density has no maximum,** such as a counterpoise ghost
-  atom, or a proton inside the density of a heavy neighbour. `qtaim_integrate_atom_adaptive` then reports
-  `converged = 0` on every atom, also where its population is not affected, and a list given to
-  `qtaim_integrate_attractor_basin` with a point that is no maximum does the same for every basin: one capture ball
-  that cannot be verified clears `converged` for the whole call.
+- **The same -6 now comes from a listed centre without a density maximum whose neighbourhood ascends to another
+  centre,** such as a counterpoise ghost atom, or a proton inside the density of a heavy neighbour.
+  `qtaim_integrate_atom_adaptive` then reports `converged = 0` on every atom, also where its population is not
+  affected, and for `qtaim_integrate_attractor_basin` a list with such a point does the same for every basin: one
+  capture ball that cannot be verified clears `converged` for the whole call.
 - `qtaim_integrate_atom_adaptive` and `qtaim_integrate_attractor_basin` return `QTAIM_OK` with
   `report.converged = 0`: read the report.
 - **Atomic interaction energies from `qtaim_integrate_basins*` are less accurate than in 1.6.0 where 1.6.0 was right:**

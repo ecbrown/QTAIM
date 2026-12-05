@@ -800,9 +800,9 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
  * written as for QTAIM_OK, when some basin is not converged (qtaim_basin_report.converged = 0): its angular tolerance
  * was not met, or some ascent ended on a density maximum of 1e-8 or more that belongs to no nucleus (a non-nuclear
  * attractor, or a maximum in the tail of a Gaussian basis; the electrons of its basin are then shared among the nuclei
- * on no topological ground), or some nucleus or ghost centre of the list has no density maximum (a counterpoise ghost
- * atom; qtaim_integrate_atom_adaptive then reports converged = 0 on every atom, also where its population is not
- * affected). qtaim_integrate_density_basins gives each such non-nuclear maximum that the critical-point search lists
+ * on no topological ground), or the capture ball of some nucleus or ghost centre cannot be verified (as at a
+ * counterpoise ghost atom without a density maximum; qtaim_integrate_atom_adaptive then reports converged = 0 on every
+ * atom, also where its population is not affected). qtaim_integrate_density_basins gives each such non-nuclear maximum that the critical-point search lists
  * its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases. */
 QTAIM_API int32_t qtaim_integrate_basins_sym(
     qtaim_ctx *ctx,
@@ -861,8 +861,10 @@ typedef struct qtaim_basin_error {
  *    fifteen times the radial estimate, and volumes converge more slowly than populations.
  *  - A single ray near tangency to an interatomic surface has been seen wrong by up to 4e-4 electron per steradian.
  *  - A missing attractor is detected only where a sampled ascent ends on it, on a maximum of density 1e-8 or more
- *    over 0.5 bohr from every listed one. A listed point that is no maximum leaves every basin of the call with
- *    converged = 0 (a point in the vacuum gets no electrons).
+ *    over 0.5 bohr from every listed one. A listed point that is no maximum is not reliably detected. Where ascents
+ *    from its capture ball go to another listed point, every basin of the call gets converged = 0; a point that only
+ *    misses its maximum (0.3 bohr in a test) is accepted with converged = 1. Listed beside the maxima, a point in the
+ *    vacuum gets no electrons.
  *  - An incomplete attractor list can cost about ten times the complete one before it reports converged = 0, and a
  *    very extended system (a chain of 290 bohr) can run out of ray probes and report converged = 0. */
 typedef struct qtaim_basin_report {
@@ -883,9 +885,9 @@ typedef struct qtaim_basin_report {
 /* An ascent that comes within a capture radius of a maximum, 0.12 of the distance to the nearest other one within
  * 0.008 to 0.04 bohr, is taken to be in its basin. Each such ball is checked by ascents from sample points on its
  * sphere and reduced where one of them belongs elsewhere (a saddle inside the ball, as just after a pitchfork);
- * report.converged is 0 for every basin of the call when any ball cannot be verified, which includes every listed
- * centre at which the density has no maximum (a counterpoise ghost atom, a proton inside the density of a heavy
- * neighbour). qtaim_integrate_density_basins also keeps each radius below a tenth of the distance to the nearest
+ * report.converged is 0 for every basin of the call when any ball cannot be verified, as happens at a counterpoise
+ * ghost atom or a proton inside the density of a heavy neighbour; the check does not establish that every listed point
+ * is a maximum. qtaim_integrate_density_basins also keeps each radius below a tenth of the distance to the nearest
  * listed saddle or minimum.
  *
  * This much reduces, and does not remove, a basin reported converged while too large. Measured on variants of a
