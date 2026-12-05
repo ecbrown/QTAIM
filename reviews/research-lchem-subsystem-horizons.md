@@ -40,3 +40,9 @@ does not bear out that all eleven scorecard values were verified. `review.status
 under its audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.
 
 2026-12-05, further correction (draft): the full stress-traction obstruction is stated at the points tested (the suite list above section 1, section 2, figure 1 and scorecard row 7): a zero-traction wall needs det σ = 0 on it, and whether such walls exist elsewhere is not shown. Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further correction (draft): section 2 states each traction test as local and says which rule it bears on.
+A nonzero det σ excludes a zero-traction wall through the O–O midpoint of H₂O₂ only; the Frobenius value bears on the
+rule obtained by lowering the rank by hand; and the condition can be met, since for the hydrogen ground state every
+sphere about the nucleus has zero traction (derived). The text therefore no longer makes the inference named in the
+first banner item of the review of 5 December. Not independently reviewed; `review.status` was not changed.

@@ -20,3 +20,13 @@
 2026-12-05, text corrected after this verdict (draft): the quantum stress as the matter part of a chosen momentum entry rather than the translation row (the row and its displacement-term identity stated for one non-relativistic particle), and the atom as a choice. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
 
 2026-12-05, further correction (draft): the stress-traction obstruction is stated at the points tested (section 1, its table and the summary card): a zero-traction wall needs det σ = 0 on it, no surface orthogonal to the tensile eigenvector passes through the second point, and whether walls of zero traction exist elsewhere is not shown. Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further correction (draft): section 1 says which rule each test bears on (the second concerns walls of zero
+traction after the rank is lowered by hand), states det σ ≠ 0 as the condition of the geometric algebra line, and adds
+that for the hydrogen ground state every sphere about the nucleus has zero traction (derived). Removed: the sentence
+that a bonded atom is expected to experience nonzero traction across its interatomic wall, which the page does not
+show. The published clause that vanishing occurs only for the vector sum over the closed boundary at a stationary
+nuclear geometry, removed in the earlier draft of this day, is wrong: for one atom that sum is minus the Ehrenfest force
+on the atom, which need not vanish at a stationary geometry (a check outside the repository on a near-exact H₂⁺ ground
+state at its equilibrium separation gives a nonzero value), and for a boundary around the whole molecule it vanishes at
+every geometry in a stationary state. Not independently reviewed; `review.status` was not changed.
