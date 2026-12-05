@@ -39,7 +39,7 @@
    "The scorecard numbers come from a research script outside this repository; the cited Wolfram file checks only four identities.",
    "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
    "The B₂⁻ per-spin statement is shown for one spin only.",
-   "The weight of the dilation behind the virial row is under check: the expression shown matches weight 1/2, and for the norm-preserving weight 3/2 its density-gradient term has the opposite sign.",
+   "Note of 5 December 2026, not an open problem: the virial row in section 1 has been replaced by that of the norm-preserving dilation of one non-relativistic particle, with +¼∇ρ; the earlier −¼ form is that of weight 1/2, which also rescales the amplitude.",
    "The corrections of 5 December 2026 (wall speed, non-negative densities, momentum entry, amplitude rows for Schrödinger and Dirac matter, basins of all the maxima, and the atom as a choice) have not yet been independently reviewed."
   ],
   "research-horizon-ehrenfest-stress": [
