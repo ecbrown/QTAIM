@@ -123,8 +123,9 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   solved by collocation like any other pair. A pair whose bond path does not join its two atoms, such as Li₂ with
   its non-nuclear maximum midway, has no single surface between them and is refused with `QTAIM_ERR_UNSUPPORTED`
   (-8): the bond path of the saddle found must end at both atoms, and two minima of the density at the 25 sample
-  points of the segment refuse such a pair before any saddle is chosen. Where the solver finds no bond saddle at all
-  it returns -6, as in 1.7.0. 1.7.0 gave Li₂ the mirror disk with `QTAIM_OK`.
+  points of the segment refuse such a pair before any saddle is chosen. Where the search for a bond saddle runs and
+  finds none, as for the para carbons of benzene, the status is -6 instead (1.7.0 answered those from the ring point).
+  1.7.0 gave Li₂ the mirror disk with `QTAIM_OK`.
 - Crystals: `qtaim_crystal_integrate_cell_flat` uses the octant rule, and `qtaim_crystal_torus_topology` its cubic
   sites, only where the cubic group maps the lattice, the atoms and the set of k points (with its weights and band
   occupations) onto themselves. Otherwise the cell is integrated over

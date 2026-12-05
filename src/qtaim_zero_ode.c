@@ -302,7 +302,8 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
                 }
             }
         }
-        if (!found_bcp && (rc_cp != QTAIM_OK || r0 <= 1e-4 || r0 >= 1.5 * d_ab)) {
+        /* no bond saddle between the atoms (across a ring the first point refined is the ring point): no surface */
+        if (!found_bcp && (rc_cp != QTAIM_OK || cp.type != QTAIM_CP_BOND || r0 <= 1e-4 || r0 >= 1.5 * d_ab)) {
             return QTAIM_ERR_CONVERGE;
         }
     }

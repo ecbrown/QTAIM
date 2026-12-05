@@ -1138,8 +1138,8 @@ typedef struct qtaim_zero_ode_ias_result {
  * QTAIM_ERR_UNSUPPORTED and res_out zeroed: the bond path of the saddle found must end at both atoms; and when the
  * density at the 25 points of the segment that the bond point is sought on has two minima or more, the pair is
  * refused before any saddle is chosen (25 points can miss a narrow maximum; the bond path then decides). Where the
- * solver finds no bond saddle at all it returns QTAIM_ERR_CONVERGE (-6), as in 1.7.0. 1.7.0 gave Li2 the mirror disk
- * with QTAIM_OK. */
+ * search for a bond saddle runs and finds none, as for the para carbons of benzene, the status is QTAIM_ERR_CONVERGE
+ * (-6) instead (1.7.0 answered those from the ring point). 1.7.0 gave Li2 the mirror disk with QTAIM_OK. */
 QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

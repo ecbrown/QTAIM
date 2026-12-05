@@ -270,6 +270,35 @@ int main(void)
         }
     }
     done("Li2 zero-ODE refused");
+    { /* across a ring there is no bond saddle between the two atoms: four s centres on a square (2 bohr from its
+       * centre, exponent 0.8). The first point refined on a diagonal is the ring point; 1.7.0 and earlier 1.7.1
+       * candidates kept it, and the bond-path test from a ring point could pass (QTAIM_OK). Every diagonal pair
+       * returns QTAIM_ERR_CONVERGE; every side pair is a bond and returns QTAIM_OK. */
+        const double Zs[4] = {1.0, 1.0, 1.0, 1.0}, Rs[12] = {2, 0, 0, 0, 2, 0, -2, 0, 0, 0, -2, 0};
+        const double occs[4] = {1.0, 1.0, 1.0, 1.0}, als[4] = {0.8, 0.8, 0.8, 0.8};
+        const int32_t cens[4] = {0, 1, 2, 3}, lxyzs[12] = {0};
+        double Cs[16] = {0.0};
+        for (int i = 0; i < 4; ++i) Cs[i * 4 + i] = pow(1.6 / 3.14159265358979323846, 0.75);
+        int32_t prs = 0, sts = 0;
+        double oes = 0.0;
+        qtaim_wfn *ws =
+            qtaim_wfn_create_raw_prims(4, Zs, Rs, 4, cens, NULL, lxyzs, als, 4, occs, Cs, NULL, 0, &oes, &prs, &sts);
+        CHECK(ws != NULL, "square: wavefunction");
+        for (int a = 0; a < 4 && ws; ++a) {
+            for (int b = 0; b < 4; ++b) {
+                if (a == b) continue;
+                qtaim_zero_ode_ias_result ias;
+                int32_t rc = qtaim_ias_gauss_maxwell_zero_ode(ctx, ws, a, b, 0.0, 8, 2, &ias);
+                if ((a + b) % 2 == 0) {
+                    CHECK(rc == QTAIM_ERR_CONVERGE, "square, diagonal %d-%d: zero-ODE rc %d", a, b, (int)rc);
+                } else {
+                    CHECK(rc == QTAIM_OK, "square, side %d-%d: zero-ODE rc %d", a, b, (int)rc);
+                }
+            }
+        }
+        qtaim_wfn_destroy(ws);
+    }
+    done("zero-ODE across a ring");
     qtaim_ctx_destroy(ctx);
     printf("PASS: no symmetry shortcut\n");
     return 0;
