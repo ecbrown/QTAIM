@@ -70,7 +70,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 7, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 7, "patch" -> 1|>;
 
 $keithTab35 = {
   {0, 0, 0},
@@ -981,6 +981,15 @@ unlistedMaximumWL[tab_, cur_, d_] := TrueQ[d > $unlisted] && Module[{top = logDe
     AllTrue[Flatten[Table[cur + sg 0.05 UnitVector[3, k], {k, 3}, {sg, {1, -1}}], 1], logDensityWL[tab, #][[1]] < top &]
 ];
 
+(* the listed attractor (0-based) nearest to x; of equal distances the first; mirrors qtaim_nearest_attractor *)
+nearestAttractorWL[attXYZ_, x_] := First[Ordering[Map[Total[(x - #)^2] &, attXYZ], 1]] - 1;
+
+(* {owner, gMin, unlisted} of an ascent from pt that stopped at cur, d from the nearest attractor (minA, 1-based): on a
+   maximum the list lacks, pt goes to the listed attractor nearest to pt, so that the basin of such a maximum is
+   shared among the listed attractors by distance; mirrors qtaim_ascent_stopped *)
+stoppedOwnerWL[attXYZ_, pt_, cur_, tab_, d_, minA_, gMin_] := Module[{u = unlistedMaximumWL[tab, cur, d]},
+  {If[u, nearestAttractorWL[attXYZ, N[pt]], minA - 1], gMin, u}];
+
 (* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest
    |grad ln rho| met on the way, whether the ascent ended on a maximum missing from the list}; mirrors
    qtaim_basin_owner. *)
@@ -1010,7 +1019,7 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
     If[d1 < attCap[[minA]], Return[{minA - 1, gMin, False}, Module]];
 
     gn1 = Norm[g1];
-    If[gn1 < 10^-14, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]];
+    If[gn1 < 10^-14, Return[stoppedOwnerWL[attXYZ, pt, cur, tab, d1, minA, gMin], Module]];
     k1 = g1 / gn1;
 
     hMax = If[d1 > 4.0, 0.18 * d1, Min[0.22, 0.35 * d1]];
@@ -1089,11 +1098,11 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
       h = sl,
       {bt, 1, 24}
     ];
-    If[!accepted, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]],
+    If[!accepted, Return[stoppedOwnerWL[attXYZ, pt, cur, tab, d1, minA, gMin], Module]],
     {step, 1, 6000}
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
-  {First[Ordering[dists, 1]] - 1, gMin, unlistedMaximumWL[tab, cur, Min[dists]]}
+  stoppedOwnerWL[attXYZ, pt, cur, tab, Min[dists], First[Ordering[dists, 1]], gMin]
 ];
 
 (* The density as the basin integration sees it; mirrors qtaim_basin_field. The attractors are a list of their own,
@@ -1132,7 +1141,8 @@ attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
 (* All segments of one ray that lie in the basin; mirrors qtaim_ray_segments. Ownership is probed outwards and every
    change bisected; between two foreign owners the interval is bisected until a hidden sheet could hold no more than
    $raySheet electrons per steradian; a local minimum along the ray of the smallest |grad ln rho| met on the ascent is
-   followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner}. *)
+   followed down until the owner changes or it is seen to stay away from zero. A probe is {r, g, owner, fine}, and the
+   probes on either side of a change are confirmed at $boundaryTol. *)
 (* Capture radii checked by ascents from sample points on each ball, run with that ball shrunk eightfold; a failing
    ball is reduced until it passes and by four more. Gives {field with its radii, number of balls still failing at
    1*^-5 bohr}; mirrors qtaim_basin_fit_capture. *)
@@ -1145,7 +1155,8 @@ captureDirectionsWL[fld_, a_] := Module[{att = fld["attXYZ"], to},
 ];
 captureBallWL[wfn_, fld_, cap_, a_, r_] := Module[{f = Join[fld, <|"attCap" -> ReplacePart[cap, a -> r/8]|>]},
   AllTrue[captureDirectionsWL[fld, a],
-    First[basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] == a - 1 &]
+    (* an ascent that ends on a maximum the list lacks does not end on the ball's attractor *)
+    Function[{o}, o[[1]] == a - 1 && !o[[3]]][basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] &]
 ];
 fitCaptureWL[wfn_, fld_] := Module[{cap = N[fld["attCap"]], bad = 0, r, ok, reduced},
   If[Length[fld["attXYZ"]] <= 1, Return[{fld, 0}, Module]];
@@ -1170,6 +1181,7 @@ $probeTol = 1.2*^-4;
 $rayNSeg = 16;
 $rayNCross = 32;
 $rayNProbe = 512;
+$rayNList = 2048; (* the probes of the scan and those placed between them *)
 $rayEmpty = 1.*^-10; (* beyond every centre, a ray without IQA ends once rho and rho r^2 are below *)
 $rayEmptyR2 = 1.*^-9;
 $rayDip = 0.7;
@@ -1187,10 +1199,12 @@ rayStepWL[fld_, dir_, r_] := Which[
     Join[N[fld["attXYZ"]], N[fld["centers"]]]]]
 ];
 
-(* {segments, crossings {r, neighbour} in order of r, overflow, unresolved} *)
+(* {segments, crossings {r, neighbour} in order of r, overflow, unresolved}; mirrors qtaim_ray_segments. A probe is
+   {r, g, owner, fine}: the samples are ascended at $probeTol, and every probe on either side of a change of owner is
+   confirmed at $boundaryTol before the change is bisected (at $boundaryTol) or recorded. *)
 raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, resolve, dip, cross = {}, overflow = False, p, r, i, segs = {}, k, nc, start, reach, far,
-   ended = False, unlisted = False, f, toInfinity},
+  {target, probe, insert, settle, dip, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
+   start, reach, far, ended = False, unlisted = False, f, toInfinity},
   reach = basinReachWL[fld];
   If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
   toInfinity = fld["computeIQA"] != 0;
@@ -1199,26 +1213,40 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   probe[rv_, tol_] := Module[{o},
     o = basinOwnerGminWL[wfn, fld["origin"] + rv dir, fld, fld["mir"], tol];
     If[o[[3]], unlisted = True];
-    {rv, o[[2]], o[[1]]}];
-  resolve[lo0_, hi_, depth0_] := Module[{lo = lo0, depth = depth0, w, mid, own, done, m},
-    While[lo[[3]] != hi[[3]] && !overflow,
-      w = hi[[1]] - lo[[1]];
-      mid = 0.5 (lo[[1]] + hi[[1]]);
-      own = lo[[3]] == target || hi[[3]] == target;
-      done = depth >= 48 || w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0);
-      If[!own && !done, done = rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet];
-      If[done,
-        If[Xor[lo[[3]] == target, hi[[3]] == target],
-          If[Length[cross] < $rayNCross,
-            AppendTo[cross, {mid, If[lo[[3]] == target, hi[[3]], lo[[3]]]}],
-            overflow = True]];
-        Return[Null, Module]];
-      m = probe[mid, If[w > 0.02, $probeTol, $boundaryTol]];
-      depth++;
-      resolve[lo, m, depth];
-      lo = m
-    ]
-  ];
+    {rv, o[[2]], o[[1]], tol <= $boundaryTol}];
+  (* puts q into the list in order of r; False when the list is full; mirrors qtaim_ray_insert *)
+  insert[q_] := Module[{i},
+    If[Length[list] >= $rayNList, overflow = True; Return[False, Module]];
+    i = Length[list];
+    While[i > 0 && list[[i, 1]] > q[[1]], i--];
+    list = Insert[list, q, i + 1];
+    True];
+  (* confirm both probes of every change, then bisect every change once; repeat; mirrors qtaim_ray_settle *)
+  settle[] := Module[{changed, i, lo, hi, w, mid},
+    While[!overflow,
+      changed = False;
+      Do[
+        If[list[[i, 3]] != list[[i + 1, 3]],
+          Do[If[!list[[j, 4]], list[[j]] = probe[list[[j, 1]], $boundaryTol]; changed = True], {j, i, i + 1}]],
+        {i, 1, Length[list] - 1}];
+      If[changed, Continue[]];
+      i = 1;
+      While[i + 1 <= Length[list] && !overflow,
+        lo = list[[i]];
+        hi = list[[i + 1]];
+        If[lo[[3]] != hi[[3]],
+          w = hi[[1]] - lo[[1]];
+          mid = 0.5 (lo[[1]] + hi[[1]]);
+          If[!(w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0)) &&
+             !(lo[[3]] != target && hi[[3]] != target &&
+               rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet),
+            If[!insert[probe[mid, $boundaryTol]], Break[]];
+            changed = True;
+            i++]];
+        i++];
+      If[!changed, Break[]]
+    ]];
+  (* follows a minimum of g down; every probe joins the list; mirrors qtaim_ray_dip *)
   dip[a0_, m0_, b0_] := Module[{a = a0, m = m0, b = b0, it = 0, fall, right, rv, x},
     While[it < 40 && !overflow,
       it++;
@@ -1228,34 +1256,44 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
       right = b[[1]] - m[[1]] > m[[1]] - a[[1]];
       rv = If[right, m[[1]] + 0.381966011250105 (b[[1]] - m[[1]]), m[[1]] - 0.381966011250105 (m[[1]] - a[[1]])];
       x = probe[rv, If[b[[1]] - a[[1]] > 0.02, $probeTol, $boundaryTol]];
-      If[x[[3]] != m[[3]],
-        resolve[If[right, m, a], x, 0];
-        resolve[x, If[right, b, m], 0];
-        Return[Null, Module]];
+      If[x[[3]] != m[[3]] && !x[[4]], x = probe[rv, $boundaryTol]];
+      If[!insert[x], Return[Null, Module]];
+      If[x[[3]] != m[[3]], Return[Null, Module]];
       If[x[[2]] < m[[2]],
         If[right, a = m, b = m]; m = x,
         If[right, b = x, a = x]]
     ]
   ];
-  p = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target}};
+  list = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target, True}};
   r = 0.12;
-  While[!ended && Length[p] < $rayNProbe,
+  While[!ended && Length[list] < $rayNProbe,
     If[r >= far, r = far; ended = True];
-    AppendTo[p, probe[r, $probeTol]];
+    AppendTo[list, probe[r, $probeTol]];
     (* without the field energy only the density matters: past every centre an empty tail ends the ray *)
     If[!toInfinity && r > 4.0 && r > reach + 4.0,
       f = rayDensityWL[wfn, fld, dir, r];
       If[f < $rayEmpty r r && f < $rayEmptyR2, ended = True]];
     r += rayStepWL[fld, dir, r]
   ];
+  scan = list;
+  nScan = Length[scan];
+  rLast = scan[[nScan, 1]];
   Do[
-    resolve[p[[i - 1]], p[[i]], 0];
-    If[i < Length[p] && p[[i - 1, 3]] == p[[i, 3]] && p[[i + 1, 3]] == p[[i, 3]] && p[[i, 2]] < $rayDip &&
-       p[[i, 2]] <= p[[i - 1, 2]] && p[[i, 2]] < p[[i + 1, 2]],
-      dip[p[[i - 1]], p[[i]], p[[i + 1]]]],
-    {i, 2, Length[p]}
+    If[overflow, Break[]];
+    If[scan[[i - 1, 3]] == scan[[i, 3]] && scan[[i + 1, 3]] == scan[[i, 3]] && scan[[i, 2]] < $rayDip &&
+       scan[[i, 2]] <= scan[[i - 1, 2]] && scan[[i, 2]] < scan[[i + 1, 2]],
+      dip[scan[[i - 1]], scan[[i]], scan[[i + 1]]]],
+    {i, 2, nScan - 1}
   ];
-  cross = SortBy[cross, First];
+  settle[];
+  Do[
+    If[Xor[list[[i, 3]] == target, list[[i + 1, 3]] == target],
+      If[Length[cross] < $rayNCross,
+        AppendTo[cross, {0.5 (list[[i, 1]] + list[[i + 1, 1]]),
+          If[list[[i, 3]] == target, list[[i + 1, 3]], list[[i, 3]]]}],
+        overflow = True]],
+    {i, 1, Length[list] - 1}
+  ];
   nc = Length[cross];
   Do[
     start = If[k > 1, cross[[k - 1, 1]], 0.0];
@@ -1265,7 +1303,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   (* an even number of crossings leaves the ray inside beyond the last one *)
   If[EvenQ[nc],
     If[Length[segs] < $rayNSeg,
-      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], If[toInfinity && ended, Infinity, Last[p][[1]]]}],
+      AppendTo[segs, {If[nc > 0, cross[[nc, 1]], 0.0], If[toInfinity && ended, Infinity, rLast]}],
       overflow = True]];
   {segs, cross, overflow, unlisted || !ended}
 ];
@@ -1710,61 +1748,10 @@ chebTauPair[nt_Integer, tau_] := Module[{x, tArr, dtArr, dPrev2, dPrev1, dCur, n
   {tArr, dtArr}
 ];
 
-detectMirrorPlanesWL[wfn_Association] := Module[
-  {atomXYZ, atomicZ, nat, cbar, cands, a, b, dVec, dn, normals, k, nv, rMat, ok, p, x1, x2, r1, r2, swaps, matchIdx, d2},
-  atomXYZ = N[wfn["atomXYZ"]];
-  atomicZ = N[wfn["atomicZ"]];
-  nat = Length[atomicZ];
-  cbar = Mean[atomXYZ];
-  If[nat <= 1, Return[<|"cbar" -> cbar, "normals" -> {}|>, Module]];
-  cands = {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}};
-  Do[
-    If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
-      dVec = atomXYZ[[b]] - atomXYZ[[a]];
-      dn = Norm[dVec];
-      If[dn > 10^-6,
-        dVec = dVec / dn;
-        If[NoneTrue[cands, Function[{u}, Abs[dVec . u] > 1.0 - 10^-8]],
-          AppendTo[cands, dVec]
-        ]
-      ]
-    ],
-    {a, 1, nat}, {b, a + 1, nat}
-  ];
-  normals = {};
-  Do[
-    nv = cands[[k]];
-    rMat = IdentityMatrix[3] - 2.0 * Outer[Times, nv, nv];
-    ok = True;
-    swaps = False;
-    Do[
-      matchIdx = 0;
-      Do[
-        If[Abs[atomicZ[[a]] - atomicZ[[b]]] <= 10^-8,
-          d2 = Total[((cbar + rMat . (atomXYZ[[a]] - cbar)) - atomXYZ[[b]])^2];
-          If[d2 < 10^-14, matchIdx = b; Break[]]
-        ],
-        {b, 1, nat}
-      ];
-      If[matchIdx == 0, ok = False; Break[]];
-      If[matchIdx != a, swaps = True],
-      {a, 1, nat}
-    ];
-    If[ok && swaps,
-      Do[
-        x1 = cbar + p;
-        x2 = cbar + rMat . p;
-        r1 = N[qtaimEvalDensityPoint[wfn, x1, 0, 0]["rho"]];
-        r2 = N[qtaimEvalDensityPoint[wfn, x2, 0, 0]["rho"]];
-        If[Abs[r1 - r2] > 10^-10 * (1.0 + Abs[r1]), ok = False; Break[]],
-        {p, {{0.31, -0.47, 0.63}, {-0.59, 0.23, -0.41}}}
-      ];
-      If[ok, AppendTo[normals, nv]]
-    ],
-    {k, 1, Length[cands]}
-  ];
-  <|"cbar" -> cbar, "normals" -> normals|>
-];
+(* 1.7.1: symmetry shortcuts are off until they can be proven, as in the C library. No mirror plane is taken from
+   a wavefunction, so the attractor symmetrisation and the ascent guard of the basin integration do nothing. Up to
+   1.7.0 a plane was accepted after the density agreed at two points near the centre of the nuclei. *)
+detectMirrorPlanesWL[wfn_Association] := <|"cbar" -> {0.0, 0.0, 0.0}, "normals" -> {}|>;
 
 qtaimIASGaussMaxwellZeroODE[
   wfn_Association,
@@ -1775,7 +1762,7 @@ qtaimIASGaussMaxwellZeroODE[
   mFourier_Integer: 2
 ] := Module[
   {atomXYZ, atomicZ, nat, nt, mp, rCup, rOth, vCO, dAB, segT, segPts, segRho, minIdx,
-   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact, uAB, midAB, rOp, r1p, r2p,
+   cp, bcp, r0Vec, r0, rBall, ez, uRef, ey, ex, mirrorExact, maxSteps, pathEnds,
    modes, nPar, nqT, nqP, nqTot, xtq, wtq, wpq, logRat, cVec, nIters, rmsCos,
    ntC, npC, nCol, xtc, wtc, rCol, rpCol, erhoCol, ephiCol, bTh, bTht, bThp, regW,
    evalResJac, lam, fVec, jMat, cost, iter, aMat, rhs, dc, cTry, tryOut, fTry, costTry,
@@ -1798,6 +1785,12 @@ qtaimIASGaussMaxwellZeroODE[
   segT = Table[0.08 + 0.84 * (i / 24.0), {i, 0, 24}];
   segPts = Map[Function[{tv}, rCup + tv * vCO], segT];
   segRho = Map[Function[{pt}, N[qtaimEvalDensityPoint[wfn, pt, 0, 0]["rho"]]], segPts];
+  (* 1.7.1, as in C: a density maximum between the pair (a non-nuclear maximum, as midway in Li2, or a third atom on
+     the segment) leaves no single surface between the two atoms; refused before any saddle is chosen when the samples
+     have two minima or more, and below when the bond path of the saddle found does not join the two atoms *)
+  If[Count[Range[2, 24], i_ /; segRho[[i]] < segRho[[i - 1]] && segRho[[i]] <= segRho[[i + 1]]] >= 2,
+    Return[Failure["MaximumBetweenPair", <|"AtomCup" -> atomCup, "AtomOther" -> atomOther|>], Module]
+  ];
   minIdx = First[Ordering[segRho, 1]];
   cp = qtaimCertifyCriticalPoint[wfn, segPts[[minIdx]], 1.*^-4];
   If[cp["status"] != 0 || cp["type"] != 2,
@@ -1806,6 +1799,13 @@ qtaimIASGaussMaxwellZeroODE[
   bcp = N[cp["xyz"]];
   r0Vec = bcp - rCup;
   r0 = Norm[r0Vec];
+  maxSteps = IntegerPart[4.0 * dAB / 0.02] + 50;
+  pathEnds = {qtaimTraceBondPath[wfn, bcp, 1, 0.02, maxSteps]["terminusAtom0Based"],
+    qtaimTraceBondPath[wfn, bcp, -1, 0.02, maxSteps]["terminusAtom0Based"]};
+  If[Sort[pathEnds] =!= Sort[{atomCup, atomOther}],
+    Return[Failure["MaximumBetweenPair", <|"AtomCup" -> atomCup, "AtomOther" -> atomOther, "BondPathEnds" -> pathEnds|>],
+      Module]
+  ];
   rBall = If[N[rBallBohr] > 0.0, N[rBallBohr], 4.8];
   If[rBall < 1.25 * r0, rBall = 1.25 * r0];
 
@@ -1814,23 +1814,9 @@ qtaimIASGaussMaxwellZeroODE[
   ey = Cross[ez, uRef]; ey = ey / Norm[ey];
   ex = Cross[ey, ez];   ex = ex / Norm[ex];
 
+  (* 1.7.1: the closed-form mirror disk of a symmetric diatomic is not taken, as in the C library, because the
+     mirror symmetry of the density is not proven; the surface is always found by the collocation below *)
   mirrorExact = 0;
-  If[nat == 2 && Abs[atomicZ[[1]] - atomicZ[[2]]] <= 10^-8,
-    uAB = vCO / dAB;
-    midAB = 0.5 * (rCup + rOth);
-    rOp = IdentityMatrix[3] - 2.0 * Outer[Times, uAB, uAB];
-    r1p = N[qtaimEvalDensityPoint[wfn, midAB + {0.31, -0.47, 0.63}, 0, 0]["rho"]];
-    r2p = N[qtaimEvalDensityPoint[wfn, midAB + rOp . {0.31, -0.47, 0.63}, 0, 0]["rho"]];
-    If[Abs[r1p - r2p] <= 10^-10 * (1.0 + Abs[r1p]),
-      mirrorExact = 1;
-      r0 = 0.5 * dAB;
-      bcp = midAB;
-      ez = uAB;
-      uRef = If[Abs[ez[[1]]] < 0.9, {1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}];
-      ey = Cross[ez, uRef]; ey = ey / Norm[ey];
-      ex = Cross[ey, ez];   ex = ex / Norm[ex]
-    ]
-  ];
 
   modes = Join[
     Table[{n, 0, 0}, {n, 0, nt - 1}],

@@ -93,6 +93,121 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
+## Changes in 1.7.1
+
+**Symmetry shortcuts are off in 1.7.1; the warning for 1.6.0 and 1.7.0 stands.** Those versions accepted a mirror plane,
+inversion centre or twofold or threefold axis of the nuclei once the density agreed at two points near the centre of the
+nuclei. Where the nuclei are more symmetric than the density (fields, core holes, charge-localised or broken-symmetry
+states, unequal basis sets on equivalent atoms), `qtaim_integrate_basins`, `_sym`, `_flat` and `_zero_ode` could copy
+one atom's results onto an inequivalent atom, and false mirror planes changed the basins of every basin call,
+`QTAIM_SYM_C1` and the single-atom calls included, often with `QTAIM_OK`. Two protons 20 bohr apart with the electron on
+the first gave one electron on each, with `QTAIM_OK` in 1.6.0, and in 1.7.0 once the second proton carries a trace of
+the orbital (without it 1.7.0 returns -6). In 1.7.0, an unequally occupied pair facing a third atom also came out wrong
+beyond the requested tolerance from `QTAIM_SYM_C1` and from the single-atom calls, reported converged. Do not rely on
+basin results of 1.6.0 or 1.7.0 where the density may be less symmetric than the nuclei. Their built-in crystal models
+also built the default cell (a = 6.597 or 7.716 bohr) in place of a ≤ 2 bohr (BCC Li) or a ≤ 3 bohr (rock-salt LiH),
+and above that cut the lattice sums short up to a = 5.185449 and 6.350852 bohr, with `QTAIM_OK`. The effect grows with
+compression: near those constants it is not visible (BCC a = 5.0: the density departs from cubic by 7e-11 relative), at
+BCC a = 4.0 by 1e-5, and below that the numbers are wrong (BCC a = 3.5: the octants give 4.44 electrons per cell and
+the full sphere 4.11, and the torus Euler characteristic is -24 instead of 0).
+
+Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
+
+- `QTAIM_SYM_MAXIMAL` integrates every atom, as `QTAIM_SYM_C1` does, with the same numbers; `n_unique_computed_out`
+  is the number of atoms and `unfold_full_orbit` has no effect. Symmetric molecules therefore take longer than in
+  1.7.0.
+- No mirror plane is taken from a wavefunction: no ascent is confined to a plane, no attractor is symmetrised, and
+  the critical-point search seeds no mirror images (planes given to `qtaim_search_critical_points_source` still only
+  add seeds).
+- `qtaim_ias_gauss_maxwell_zero_ode` never takes the mirror disk (`mirror_exact` is 0); symmetric diatomics are
+  solved by collocation like any other pair. A pair whose bond path does not join its two atoms, such as Li₂ with
+  its non-nuclear maximum midway, has no single surface between them and is refused with `QTAIM_ERR_UNSUPPORTED`
+  (-8): the bond path of the saddle found must end at both atoms, and two minima of the density at the 25 sample
+  points of the segment refuse such a pair before any saddle is chosen. 1.7.0 gave Li₂ the mirror disk with
+  `QTAIM_OK`.
+- Crystals: `qtaim_crystal_integrate_cell_flat` uses the octant rule, and `qtaim_crystal_torus_topology` its cubic
+  sites, only where the cubic group maps the lattice, the atoms and the set of k points (with its weights and band
+  occupations) onto themselves. Otherwise the cell is integrated over
+  the full sphere with `r_bcp_along_bond` NaN, and the topology call returns `QTAIM_ERR_UNSUPPORTED` (a rock-salt
+  cell with an even number of k points per axis, or a metal whose band occupations at a k point and at its images
+  differ by more than 1e-9, which an odd automatic grid does not rule out).
+- The crystal constructors return NULL where the lattice sums of the model would be cut short (a lattice vector
+  within 22 bohr outside the index box, or more than the 512 the density keeps at a point): BCC Li at a ≤ 5.728312
+  bohr and rock-salt LiH at a ≤ 7.137742 bohr. That also refuses a band that 1.7.0 computed with complete sums,
+  5.185450 < a ≤ 5.728312 (BCC) and 6.350853 < a ≤ 7.137742 (rock salt). They also refuse a constant that is not a
+  positive finite number and put no default in place of a refused one; `qtaim_crystal_from_caveman` passes the
+  constant from the cell volume as it is, so a cell too small for its model, or a lattice of zero volume (a slab or a
+  wire), is refused too, where 1.7.0 built the default cell for volumes up to 1 bohr³.
+- The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
+
+Two faults that the mirror planes had hidden are fixed as well:
+
+- **The basin of a density maximum that the attractor list lacks** (a non-nuclear maximum, or one in the tail of a
+  Gaussian basis, of density 1e-8 or more) is shared among the listed attractors by distance: a point whose ascent ends
+  there goes to the attractor nearest to that point, on every call path. 1.7.0 gave it to the attractor nearest to the
+  maximum, which rounding decides when the maximum lies midway between two of them, as in Li₂; there the mirror plane of
+  1.7.0 split it evenly. Li₂ (RHF/def2-TZVP) keeps the numbers of 1.7.0, N = 3.000000 per atom and status -6, in about
+  the time per atom of 1.7.0. By itself the rule leaves LiH and LiF unchanged: their tail maxima lie behind Li.
+- **Ray crossings are placed only between owners confirmed at the fine ascent tolerance.** The points along a ray are
+  ascended with a lateral error of 1.2e-4 bohr per step, and 1.7.0 placed crossings between the owners of such points. A
+  wrong owner moved a crossing: on one ray of ethane by 4.4e-4 bohr in 1.7.0, and by 2.2e-3 bohr without the mirror
+  planes. The points on either side of every change of owner are now ascended again at 3e-7 bohr per step (unless the
+  ray's list of points fills first: see Still open below), and bisection uses 3e-7 from the start. Results move by up to
+  a few 1e-6 electron per atom (water: N(O) -5.9e-7, L(H) from 2.5e-7 to -5.4e-9 hartree; LiH and LiF up to 2.5e-6; Li₂
+  with its midpoint maximum listed, at 48 by 48 directions, 5.3e-6 on the midpoint basin, and the sum of N minus 6 goes
+  from 1.1e-7 to 2.8e-6), and integration takes about a quarter longer on water (19 to 28 per cent in repeated runs of
+  `qtaim_integrate_basins` and `qtaim_integrate_atom_adaptive`).
+- **What that fix does not catch:** only changes of owner that the points show are ascended again, so a wrong point
+  that hides a change stays. Against a run with every point at the fine tolerance, the hydrogen of LiH
+  (RHF/def2-TZVP) differs by 2e-6 electron (N = 1.897467494 against 1.897465480; L = -2.0e-6 against -1.5e-6
+  hartree), LiH in 6-31G* by 4.1e-7 and the central maximum of a three-Gaussian model by 2.2e-7. Water and Li₂ do
+  not differ and ethane differs by 6e-9. Every point at the fine tolerance would cost 30 to 65 per cent more time.
+
+Also fixed:
+
+- **`qtaim_hermitian_eig` and `qtaim_quat_eig` could return a wrong decomposition with `QTAIM_OK`** (also in 1.6.0).
+  Both take the eigenvectors of a real symmetric embedding one column at a time and took every column whose residual,
+  after projecting out the earlier picks, exceeded 1e-7. For a repeated eigenvalue a column that the picks already
+  spanned could pass on rounding errors alone; it was taken as a further eigenvector, and an eigenvalue was lost. In the
+  crystal models this struck BCC Li at single k points (the overlap matrix, where traced). Of 2260 accepted cells (341
+  lattice constants of both models from the refusal edge to 40 bohr, grids of 2 to 7 points per axis and, for 214 of
+  them, the automatic grid), an eigenvalue was lost in 12 to 21 and some decomposition was off by more than 1e-9 in 58
+  to 70 (those included), depending on compiler and flags (gcc and clang, with and without fused multiply-add). BCC a =
+  5.74 bohr at nk 7 gave 3.337 electrons per cell instead of 2.997 (1.7.0, gcc). A column is now taken only if its
+  residual is at least 1/√(n+1) (√(2/(3n+1)) for the quaternion solver), which by a count of the residuals still yields
+  n eigenvectors; in the same cells no decomposition is now off by more than 5e-15. The default cells keep their numbers
+  to rounding: rock salt (a = 7.716) to the bit, BCC (a = 6.597) within 3.5e-15 relative in the density (gcc, automatic
+  grid: reconstruction error 2.0e-13 before, 2.2e-15 now).
+
+With every atom integrated, tetrahedrane (RHF/def2-TZVP) now returns `QTAIM_OK` from `qtaim_integrate_basins`, where
+1.7.0 returned -6.
+
+Time of `qtaim_integrate_basins` (`QTAIM_SYM_MAXIMAL`; n_theta 12, n_phi 32, n_rad 16, no IQA, 8 threads, one run at
+a time on one machine):
+
+| Molecule | Atoms integrated, 1.7.0 → 1.7.1 | Time, 1.7.0 → 1.7.1 |
+| :--- | :---: | :---: |
+| Water, RHF/6-31G* | 2 → 3 | 17 s → 21 s |
+| Li₂, RHF/def2-TZVP | 1 → 2 | 7 s → 15 s |
+| H₂CO, PBE0/def2-TZVP | 3 → 4 | 75 s → 100 s |
+| Ethane, PySCF (`tests/data/ethane_pyscf.wfn`) | 3 → 8 | 213 s → 569 s |
+| Tetrahedrane, RHF/def2-TZVP | 2 → 8 | 922 s → 1364 s |
+| Benzene, `qtaim_wfn_from_caveman` RHF | 6 → 12 | 1024 s → 2531 s |
+
+Still open in 1.7.1, besides the list for 1.7.0 below:
+
+- **A ray that changes owner on the order of a hundred times** fills its list of 2048 points before the changes are
+  ascended again, and its crossings stay between owners of the coarser points. Along a chain of 150 helium-like atoms
+  (one s Gaussian of exponent 6 each) 1 bohr apart, `qtaim_ray_basin_integrals` from the first atom returns `QTAIM_OK`
+  with N = 0.1343 per steradian along the axis, against 0.1519 at 0.01 rad from it (1.7.0: 0.1519 along the axis). The
+  adaptive integrators count such a ray in `n_unconverged_panels` and report `converged` = 0. New in 1.7.1.
+- **`qtaim_crystal_torus_topology` on large cells** returns `QTAIM_OK` with counts whose Euler characteristic
+  n − b + r − c is not the 0 of a periodic density: BCC Li at every constant tried from 25.5 bohr (25.5 to 30, 40 and
+  50 bohr: −24 to 26) and rock-salt LiH at 18 to 25, 30 and 40 bohr (−2 to 28), on the 3 × 3 × 3 and the automatic
+  grids. 1.7.0 gives the same counts.
+
+No function, structure or status code changed.
+
 ## Changes and known issues in 1.7.0
 
 ### Behaviour changes from 1.6.0
@@ -156,11 +271,13 @@ installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the p
 
 - **A symmetry check that samples only two points can give wrong atoms and report success** (found after the release;
   also in 1.6.0). The density is tested for symmetry at two points near the centre of the nuclei. For a symmetric
-  nuclear frame with a less symmetric density, `qtaim_integrate_basins` and `_flat` can copy one atom onto another (two
-  protons 20 bohr apart with the electron on one: 1 electron on each). The same check also sets mirror planes that the
-  basin calls use, so **`QTAIM_SYM_C1` and the single-atom calls do not fully avoid the fault** (correction of the
-  workaround given earlier). There is no reliable workaround in the released library: do not rely on basin results when
-  the density may be less symmetric than the nuclei (fields, core holes, broken-symmetry or charge-localised states).
+  nuclear frame with a less symmetric density, `qtaim_integrate_basins` and `_flat` can copy one atom onto another: two
+  protons 20 bohr apart with the electron on the first get one electron each, with `QTAIM_OK` in 1.6.0 and in 1.7.0
+  once the second proton carries a trace of the orbital (without it 1.7.0 returns -6). The same check also sets mirror
+  planes that the basin calls use, so **`QTAIM_SYM_C1` and the single-atom calls do not fully avoid the fault**
+  (correction of the workaround given earlier). There is no reliable workaround in 1.7.0 or 1.6.0 (1.7.1 turns the
+  shortcuts off): do not rely on basin results when the density may be less symmetric than the nuclei (fields, core
+  holes, broken-symmetry or charge-localised states).
 - **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model
   and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population

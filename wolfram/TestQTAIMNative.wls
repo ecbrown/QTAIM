@@ -182,13 +182,14 @@ assertTrue[
 ];
 
 (* 6. v1.4.0/v1.5.0 Zero-ODE Variational IAS, 3D Lyapunov DAG, & H2+/HD+ L_chem Summit *)
-assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 7, "patch" -> 0|>, "WL native version 1.7.0"];
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 7, "patch" -> 1|>, "WL native version 1.7.1"];
 
+(* 1.7.1 never takes the mirror disk (its symmetry is not proven): the collocation must still find the midplane *)
 iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
 assertTrue[
-  iasH2p["mirrorExact"] == 1 && iasH2p["nIters"] == 0 &&
-  iasH2p["rmsZeroFluxCos"] < 10^-14 && Abs[iasH2p["QNet"] - 0.5] < 2.*^-4,
-  "WL native H2+ Zero-ODE mirror-exact Gauss-Maxwell flux"
+  iasH2p["mirrorExact"] == 0 && 1 <= iasH2p["nIters"] <= 12 &&
+  iasH2p["rmsZeroFluxCos"] < 10^-4 && Abs[iasH2p["QNet"] - 0.5] < 2.*^-4,
+  "WL native H2+ Zero-ODE Gauss-Maxwell flux by collocation, without the mirror disk"
 ];
 
 lcH2 = qtaimH2pLChemMax[<|"isHDPlus" -> 0, "rungFlags" -> 0, "RBohr" -> 2.0|>];

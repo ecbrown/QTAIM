@@ -14,7 +14,7 @@
 #define QTAIM_RAY_SHEET    4e-7  /* electrons per steradian that a sheet left unresolved may hold */
 #define QTAIM_RAY_FEATURE  1e-3  /* rho r^2 below which a crossing does not shape the angular integrand */
 #define QTAIM_BOUNDARY_TOL 3e-7 /* lateral error of one ascent step that places a surface crossing, bohr */
-#define QTAIM_PROBE_TOL    1.2e-4 /* the same, for probes and brackets wider than 0.02 bohr */
+#define QTAIM_PROBE_TOL    1.2e-4 /* the same, for the samples along a ray (owners at a change are confirmed) */
 
 static inline int qtaim_crossed_any_mirror(const qtaim_basin_field *fd, const double pt_in[3], const double cand[3])
 {
@@ -58,11 +58,31 @@ static double qtaim_basin_reach(const qtaim_basin_field *fd)
     return reach;
 }
 
-/* an ascent that stopped at cur, d from the nearest attractor: flags a maximum that the list lacks */
-static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double cur[3], int32_t nearest, double d,
-                                    double *scratch, int *unlisted_out)
+/* the listed attractor nearest to x; of equal distances the first */
+static int32_t qtaim_nearest_attractor(const qtaim_basin_field *fd, const double x[3])
 {
-    if (unlisted_out && d > QTAIM_UNLISTED) {
+    int32_t best = 0;
+    double d_best = 1e300;
+    for (int32_t a = 0; a < fd->n_attr; ++a) {
+        double dx = x[0] - fd->attr_xyz[3 * a + 0];
+        double dy = x[1] - fd->attr_xyz[3 * a + 1];
+        double dz = x[2] - fd->attr_xyz[3 * a + 2];
+        double d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < d_best) { d_best = d2; best = a; }
+    }
+    return best;
+}
+
+/* An ascent from start that stopped at cur, d from the nearest attractor. If it stopped on a maximum of density 1e-8
+ * or more that the list lacks (further than QTAIM_UNLISTED from every attractor), start goes to the listed attractor
+ * nearest to start: the basin of such a maximum is shared among the listed attractors by distance from them, on
+ * every call path. The attractor nearest to the stopping point would be decided by rounding where that maximum is
+ * equally far from two of them, as midway between the nuclei of Li2. *unlisted_out, when given, is then set. Any
+ * other stop goes to the attractor nearest to cur. */
+static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double start[3], const double cur[3],
+                                    int32_t nearest, double d, double *scratch, int *unlisted_out)
+{
+    if (d > QTAIM_UNLISTED) {
         double top, g[3];
         fd->log_density(fd->user, cur, scratch, &top, g);
         int maximum = top >= log(QTAIM_UNLISTED_RHO);
@@ -72,7 +92,10 @@ static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double cu
             fd->log_density(fd->user, x, scratch, &v, g);
             maximum = v < top;
         }
-        if (maximum) *unlisted_out = 1;
+        if (maximum) {
+            if (unlisted_out) *unlisted_out = 1;
+            return qtaim_nearest_attractor(fd, start);
+        }
     }
     return nearest;
 }
@@ -112,7 +135,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
         if (d1 < att_cap[min_a]) return min_a;
 
         double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
-        if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
+        if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, pt_in, cur, min_a, d1, scratch, unlisted_out);
         double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
 
         double h_max = (d1 > 4.0)
@@ -221,7 +244,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
             sl *= 0.5;
             h = sl;
         }
-        if (!accepted) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
+        if (!accepted) return qtaim_ascent_stopped(fd, pt_in, cur, min_a, d1, scratch, unlisted_out);
     }
 
     double min_d = 1e30;
@@ -233,7 +256,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
         double d = dx * dx + dy * dy + dz * dz;
         if (d < min_d) { min_d = d; min_a = a; }
     }
-    return qtaim_ascent_stopped(fd, cur, min_a, sqrt(min_d), scratch, unlisted_out);
+    return qtaim_ascent_stopped(fd, pt_in, cur, min_a, sqrt(min_d), scratch, unlisted_out);
 }
 
 /* ---- capture radii ---- */
@@ -249,7 +272,10 @@ static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, 
     f.attr_cap = tmp;
     const double *c = &fd->attr_xyz[3 * a];
     double x[3] = {c[0] + r * u[0], c[1] + r * u[1], c[2] + r * u[2]};
-    return qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, NULL) == a;
+    /* an ascent that ends on a maximum the list lacks does not end on the ball's attractor, whoever it is given to */
+    int unlisted = 0;
+    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, &unlisted);
+    return owner == a && !unlisted;
 }
 
 static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,
@@ -321,8 +347,15 @@ QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, doub
  * more than QTAIM_RAY_SHEET electrons per steradian. And a ray can dip through a surface and back between two
  * samples with one owner: each ascent reports the smallest |grad ln rho| it met, which falls to zero on an
  * interatomic surface (its ascent ends at a critical point), so a local minimum of it along the ray is followed
- * down until the owner changes or the minimum is seen to stay away from zero. */
+ * down until the owner changes or the minimum is seen to stay away from zero.
+ *
+ * Samples are ascended at QTAIM_PROBE_TOL, which can put a point close to a surface into the wrong basin. Every
+ * sample on either side of a change of owner is therefore ascended again at QTAIM_BOUNDARY_TOL, and so is every
+ * point placed by bisection; an owner that changes on confirmation reopens the intervals on both of its sides. A
+ * crossing is recorded only between two such confirmed points (a coarse owner kept as the end of a bracket once moved
+ * a crossing of a ray of ethane by 2.2e-3 bohr). */
 #define QTAIM_RAY_NPROBE 512
+#define QTAIM_RAY_NLIST  (4 * QTAIM_RAY_NPROBE) /* the probes of the scan and those placed between them */
 #define QTAIM_RAY_NCROSS (2 * QTAIM_RAY_NSEG)
 #define QTAIM_RAY_DIP    0.7 /* minima of |grad ln rho| below this are followed */
 
@@ -330,16 +363,17 @@ typedef struct qtaim_probe {
     double  r;
     double  g;     /* smallest |grad ln rho| on the ascent from r */
     int32_t owner;
+    int32_t fine;  /* the ascent ran at QTAIM_BOUNDARY_TOL */
 } qtaim_probe;
 
 typedef struct qtaim_ray_scan {
     const qtaim_basin_field *fd;
     const double    *dir;
     double          *scratch;
-    int              n_cross;
     int              overflow;
     int              unlisted; /* some ascent ended on a maximum that is not in the list */
-    qtaim_crossing   cross[QTAIM_RAY_NCROSS]; /* where the ray enters or leaves our basin, unordered */
+    int              n;        /* probes in p, in order of r */
+    qtaim_probe      p[QTAIM_RAY_NLIST];
 } qtaim_ray_scan;
 
 static qtaim_probe qtaim_ray_probe(qtaim_ray_scan *s, double r, double lat_tol)
@@ -349,7 +383,25 @@ static qtaim_probe qtaim_ray_probe(qtaim_ray_scan *s, double r, double lat_tol)
     qtaim_probe p;
     p.r = r;
     p.owner = qtaim_basin_owner(s->fd, pt, lat_tol, s->scratch, &p.g, &s->unlisted);
+    p.fine = lat_tol <= QTAIM_BOUNDARY_TOL;
     return p;
+}
+
+/* puts q into the list in order of r; 0 when the list is full */
+static int qtaim_ray_insert(qtaim_ray_scan *s, qtaim_probe q)
+{
+    if (s->n >= QTAIM_RAY_NLIST) {
+        s->overflow = 1;
+        return 0;
+    }
+    int i = s->n;
+    while (i > 0 && s->p[i - 1].r > q.r) {
+        s->p[i] = s->p[i - 1];
+        --i;
+    }
+    s->p[i] = q;
+    ++s->n;
+    return 1;
 }
 
 /* rho r^2: electrons per steradian and bohr */
@@ -367,34 +419,44 @@ static double qtaim_ray_density_max(const qtaim_ray_scan *s, double a, double m,
     return f > fb ? f : fb;
 }
 
-/* all crossings between two probes with different owners; a third owner found in between splits the interval */
-static void qtaim_ray_resolve(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi, int depth)
+/* Every change of owner between neighbouring probes of the list is bisected, at QTAIM_BOUNDARY_TOL, down to the
+ * width at which a crossing is placed (between two foreign owners only until a hidden sheet of our basin could hold
+ * no more than QTAIM_RAY_SHEET). A coarse ascent close to a surface can end in the wrong basin, so both probes of a
+ * change are first confirmed at QTAIM_BOUNDARY_TOL. A probe whose owner changes on confirmation makes both of its
+ * intervals candidates again; the passes repeat until every change is bracketed by confirmed probes at its width. */
+static void qtaim_ray_settle(qtaim_ray_scan *s)
 {
-    while (lo.owner != hi.owner && !s->overflow) {
-        double w = hi.r - lo.r, mid = 0.5 * (lo.r + hi.r);
-        int own = lo.owner == s->fd->target || hi.owner == s->fd->target;
-        int done = depth >= 48 || w <= 2e-6 * (1.0 + lo.r * lo.r / 16.0);
-        if (!own && !done) done = qtaim_ray_density_max(s, lo.r, mid, hi.r) * w <= QTAIM_RAY_SHEET;
-        if (done) {
-            if ((lo.owner == s->fd->target) != (hi.owner == s->fd->target)) {
-                if (s->n_cross < QTAIM_RAY_NCROSS) {
-                    s->cross[s->n_cross].r = mid;
-                    s->cross[s->n_cross].neighbor = lo.owner == s->fd->target ? hi.owner : lo.owner;
-                    ++s->n_cross;
-                } else {
-                    s->overflow = 1;
-                }
+    int32_t target = s->fd->target;
+    while (!s->overflow) {
+        int changed = 0;
+        for (int i = 0; i + 1 < s->n; ++i) {
+            if (s->p[i].owner == s->p[i + 1].owner) continue;
+            for (int k = i; k <= i + 1; ++k) {
+                if (s->p[k].fine) continue;
+                s->p[k] = qtaim_ray_probe(s, s->p[k].r, QTAIM_BOUNDARY_TOL);
+                changed = 1;
             }
-            return;
         }
-        qtaim_probe m = qtaim_ray_probe(s, mid, w > 0.02 ? QTAIM_PROBE_TOL : QTAIM_BOUNDARY_TOL);
-        ++depth;
-        qtaim_ray_resolve(s, lo, m, depth);
-        lo = m;
+        if (changed) continue;
+        for (int i = 0; i + 1 < s->n && !s->overflow; ++i) {
+            qtaim_probe lo = s->p[i], hi = s->p[i + 1];
+            if (lo.owner == hi.owner) continue;
+            double w = hi.r - lo.r, mid = 0.5 * (lo.r + hi.r);
+            if (w <= 2e-6 * (1.0 + lo.r * lo.r / 16.0)) continue;
+            if (lo.owner != target && hi.owner != target &&
+                qtaim_ray_density_max(s, lo.r, mid, hi.r) * w <= QTAIM_RAY_SHEET) {
+                continue;
+            }
+            if (!qtaim_ray_insert(s, qtaim_ray_probe(s, mid, QTAIM_BOUNDARY_TOL))) break;
+            changed = 1;
+            ++i; /* the new probe's own intervals wait for the next pass */
+        }
+        if (!changed) break;
     }
 }
 
-/* a, m, b share one owner and m has the smallest g: closes in on the minimum until the owner changes */
+/* a, m, b share one owner and m has the smallest g: closes in on the minimum until the owner changes. Every probe
+ * joins the list; an apparent change is confirmed at QTAIM_BOUNDARY_TOL before the search stops on it. */
 static void qtaim_ray_dip(qtaim_ray_scan *s, qtaim_probe a, qtaim_probe m, qtaim_probe b)
 {
     for (int it = 0; it < 40 && !s->overflow; ++it) {
@@ -404,11 +466,9 @@ static void qtaim_ray_dip(qtaim_ray_scan *s, qtaim_probe a, qtaim_probe m, qtaim
         int right = b.r - m.r > m.r - a.r;
         double r = right ? m.r + 0.381966011250105 * (b.r - m.r) : m.r - 0.381966011250105 * (m.r - a.r);
         qtaim_probe x = qtaim_ray_probe(s, r, b.r - a.r > 0.02 ? QTAIM_PROBE_TOL : QTAIM_BOUNDARY_TOL);
-        if (x.owner != m.owner) {
-            qtaim_ray_resolve(s, right ? m : a, x, 0);
-            qtaim_ray_resolve(s, x, right ? b : m, 0);
-            return;
-        }
+        if (x.owner != m.owner && !x.fine) x = qtaim_ray_probe(s, r, QTAIM_BOUNDARY_TOL);
+        if (!qtaim_ray_insert(s, x)) return;
+        if (x.owner != m.owner) return; /* the change is settled with the others */
         if (x.g < m.g) {
             if (right) a = m; else b = m;
             m = x;
@@ -416,12 +476,6 @@ static void qtaim_ray_dip(qtaim_ray_scan *s, qtaim_probe a, qtaim_probe m, qtaim
             if (right) b = x; else a = x;
         }
     }
-}
-
-static int qtaim_crossing_cmp(const void *a, const void *b)
-{
-    double x = ((const qtaim_crossing *)a)->r, y = ((const qtaim_crossing *)b)->r;
-    return x < y ? -1 : (x > y ? 1 : 0);
 }
 
 /* the step to the probe after the one at r */
@@ -450,7 +504,7 @@ static double qtaim_ray_step(const qtaim_basin_field *fd, const double dir[3], d
 /* seg[2 k], seg[2 k + 1]: start and end of segment k; an end < 0 means infinity. cross receives the crossings in
  * order of increasing radius. unresolved is set when the segments cannot be vouched for: an ascent ended on a
  * maximum missing from the list, or the probes ran out before the ray had left every centre behind. Returns the
- * number of segments. */
+ * number of segments, or -1 when the probe list cannot be allocated (the ray is then not traced at all). */
 static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], int32_t to_infinity, double *scratch,
                               double *seg, qtaim_crossing *cross, int *n_cross, int *overflow, int *unresolved)
 {
@@ -461,59 +515,81 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     *n_cross = 0;
     double reach = qtaim_basin_reach(fd);
     if (fd->n_attr <= 1 && reach == 0.0) return 1; /* one centre: all of space */
-    qtaim_ray_scan s;
-    s.fd = fd; s.dir = dir; s.scratch = scratch; s.n_cross = 0; s.overflow = 0; s.unlisted = 0;
+    qtaim_ray_scan *s = (qtaim_ray_scan *)malloc(sizeof(qtaim_ray_scan));
+    if (!s) return -1;
+    s->fd = fd; s->dir = dir; s->scratch = scratch; s->overflow = 0; s->unlisted = 0;
     double cap = fd->attr_cap[fd->target];
     double r_far = 100.0 * reach > QTAIM_RAY_FAR ? 100.0 * reach : QTAIM_RAY_FAR; /* "far" is a windows.h macro */
-    qtaim_probe p[QTAIM_RAY_NPROBE];
-    p[0].r = (0.5 * cap < 0.04) ? (0.5 * cap) : 0.04;
-    p[0].owner = fd->target;
-    p[0].g = 1e30;
-    int np = 1, ended = 0;
+    s->p[0].r = (0.5 * cap < 0.04) ? (0.5 * cap) : 0.04;
+    s->p[0].owner = fd->target;
+    s->p[0].g = 1e30;
+    s->p[0].fine = 1;
+    s->n = 1;
+    int ended = 0;
     double r = 0.12;
-    while (!ended && np < QTAIM_RAY_NPROBE) {
+    while (!ended && s->n < QTAIM_RAY_NPROBE) {
         if (r >= r_far) {
             r = r_far;
             ended = 1;
         }
-        p[np++] = qtaim_ray_probe(&s, r, QTAIM_PROBE_TOL);
+        s->p[s->n++] = qtaim_ray_probe(s, r, QTAIM_PROBE_TOL);
         /* without the field energy only the density matters: past every centre, where it only falls, an empty
          * tail ends the ray */
         if (!to_infinity && r > 4.0 && r > reach + 4.0) {
-            double f = qtaim_ray_density(&s, r);
+            double f = qtaim_ray_density(s, r);
             if (f < QTAIM_RAY_EMPTY * r * r && f < QTAIM_RAY_EMPTY_R2) ended = 1;
         }
         r += qtaim_ray_step(fd, dir, r);
     }
-    double r_last = p[np - 1].r;
-    for (int i = 1; i < np; ++i) {
-        qtaim_ray_resolve(&s, p[i - 1], p[i], 0);
-        if (i + 1 < np && p[i - 1].owner == p[i].owner && p[i + 1].owner == p[i].owner && p[i].g < QTAIM_RAY_DIP &&
-            p[i].g <= p[i - 1].g && p[i].g < p[i + 1].g) {
-            qtaim_ray_dip(&s, p[i - 1], p[i], p[i + 1]);
+    int n_scan = s->n;
+    double r_last = s->p[n_scan - 1].r;
+    /* the scan as it was probed: dips are looked for in it while probes join the list */
+    qtaim_probe *scan = (qtaim_probe *)malloc((size_t)n_scan * sizeof(qtaim_probe));
+    if (!scan) {
+        free(s);
+        return -1;
+    }
+    memcpy(scan, s->p, (size_t)n_scan * sizeof(qtaim_probe));
+    for (int i = 1; i + 1 < n_scan && !s->overflow; ++i) {
+        const qtaim_probe *a = &scan[i - 1], *m = &scan[i], *b = &scan[i + 1];
+        if (a->owner == m->owner && b->owner == m->owner && m->g < QTAIM_RAY_DIP && m->g <= a->g && m->g < b->g) {
+            qtaim_ray_dip(s, *a, *m, *b);
         }
     }
-    qsort(s.cross, (size_t)s.n_cross, sizeof(qtaim_crossing), qtaim_crossing_cmp);
-    *overflow = s.overflow;
-    *unresolved = s.unlisted || !ended;
-    memcpy(cross, s.cross, (size_t)s.n_cross * sizeof(qtaim_crossing));
-    *n_cross = s.n_cross;
+    free(scan);
+    qtaim_ray_settle(s);
+    int nc = 0, ov = s->overflow;
+    for (int i = 0; i + 1 < s->n; ++i) {
+        const qtaim_probe *a = &s->p[i], *b = &s->p[i + 1];
+        if ((a->owner == fd->target) == (b->owner == fd->target)) continue;
+        if (nc < QTAIM_RAY_NCROSS) {
+            cross[nc].r = 0.5 * (a->r + b->r);
+            cross[nc].neighbor = a->owner == fd->target ? b->owner : a->owner;
+            ++nc;
+        } else {
+            ov = 1;
+        }
+    }
+    *unresolved = s->unlisted || !ended;
+    free(s);
+    *n_cross = nc;
     int n = 0;
-    for (int k = 0; k < s.n_cross; k += 2) {
-        seg[2 * n] = k ? s.cross[k - 1].r : 0.0;
-        seg[2 * n + 1] = s.cross[k].r;
+    for (int k = 0; k < nc; k += 2) {
+        seg[2 * n] = k ? cross[k - 1].r : 0.0;
+        seg[2 * n + 1] = cross[k].r;
         ++n;
     }
     /* an even number of crossings leaves the ray inside beyond the last one */
-    if (s.n_cross % 2 == 0) {
+    if (nc % 2 == 0) {
         if (n < QTAIM_RAY_NSEG) {
-            seg[2 * n] = s.n_cross ? s.cross[s.n_cross - 1].r : 0.0;
+            seg[2 * n] = nc ? cross[nc - 1].r : 0.0;
             seg[2 * n + 1] = (to_infinity && ended) ? -1.0 : r_last;
             ++n;
         } else {
-            *overflow = 1;
+            ov = 1;
         }
     }
+    *overflow = ov;
     return n;
 }
 
@@ -677,6 +753,7 @@ static void qtaim_ray_radial(const qtaim_basin_field *fd, const qtaim_ray_tol *t
 typedef struct qtaim_ray_out {
     qtaim_ray_accum a;   /* per steradian, in-basin segments only */
     int             unresolved;
+    int             nomem; /* the ray could not be traced: an allocation failed */
     uint64_t        sig; /* which interatomic surfaces the ray meets, and in what order */
 } qtaim_ray_out;
 
@@ -689,6 +766,11 @@ static void qtaim_ray_eval(const qtaim_basin_field *fd, const qtaim_ray_tol *tol
     int n_cross = 0, overflow = 0, unresolved = 0;
     int ns = qtaim_ray_segments(fd, dir, fd->compute_iqa, scratch, seg, cross, &n_cross, &overflow, &unresolved);
     memset(out, 0, sizeof(*out));
+    if (ns < 0) { /* no ray at all: the caller returns QTAIM_ERR_NOMEM */
+        out->nomem = 1;
+        out->unresolved = 1;
+        return;
+    }
     out->unresolved = unresolved || overflow;
     for (int k = 0; integrate && k < ns; ++k) {
         qtaim_ray_radial(fd, tol, dir, seg[2 * k], seg[2 * k + 1], scratch, &out->a);
@@ -714,7 +796,7 @@ int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *t, con
     qtaim_ray_eval(fd, &tol, dir, 1, scratch, &o);
     *out = o.a;
     free(scratch);
-    return QTAIM_OK;
+    return o.nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
 }
 
 /* ---- adaptive iterated cubature over the directions ----
@@ -768,6 +850,7 @@ typedef struct qtaim_line {
     double          err_N, err_E; /* of the rule along the meridian */
     int64_t         n_rays;
     int64_t         n_unresolved; /* rays, placing rays included, whose segments cannot be vouched for */
+    int32_t         nomem;        /* some ray of the meridian could not be traced */
     int32_t         status;
 } qtaim_line;
 
@@ -788,6 +871,7 @@ static void qtaim_line_ray(const qtaim_cub *c, qtaim_line *ln, double theta, int
     qtaim_ray_eval(c->fd, &c->ray_tol, d, integrate, scratch, out);
     ln->n_rays += 1;
     ln->n_unresolved += out->unresolved;
+    ln->nomem |= out->nomem;
     ln->val.n_points += out->a.n_points;
 }
 
@@ -945,7 +1029,7 @@ static void qtaim_line_worker(qtaim_int begin, qtaim_int end, int32_t tid, void 
     for (qtaim_int i = begin; i < end; ++i) {
         if (!scratch || !pan) continue;
         qtaim_line_integrate(lj->c, &lj->lines[i], scratch, pan);
-        lj->lines[i].status = QTAIM_OK;
+        lj->lines[i].status = lj->lines[i].nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
     }
     free(scratch);
     free(pan);

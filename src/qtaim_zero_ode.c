@@ -5,7 +5,7 @@
  *   1) qtaim_ias_gauss_maxwell_zero_ode:
  *      Determines the 2D zero-flux interatomic surface patch S_{cup|other} cap B_{R_ball}
  *      via 100% analytical-Hessian damped Gauss-Newton Chebyshev-Fourier collocation
- *      (with 0-iteration exact circular mirror-disk short-circuit on symmetric diatomics),
+ *      (the 0-iteration circular mirror-disk short-circuit on symmetric diatomics is off in 1.7.1),
  *      closes partial(Omega_cup cap B_{R_ball}) with the analytical spherical cap on S_{R_ball}
  *      to cancel all 1/r^{l+2} multipole tails identically, and computes Q(Omega_cup) and
  *      N(Omega_cup) purely from 2D Boys-Hermite electric-field surface flux (zero ODE path
@@ -261,6 +261,17 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
     if (qtaim_eval_density_batch(ctx, wfn, 25, seg_pts, 0, 0, seg_rho, NULL, NULL, NULL, NULL, NULL) != QTAIM_OK) {
         return QTAIM_ERR_CONVERGE;
     }
+    /* A density maximum between the pair, such as the non-nuclear maximum midway in Li2 or a third atom on the
+     * segment, leaves no single surface between the two atoms: each of them meets that maximum instead, at a saddle
+     * of its own, and which of those saddles the smallest sample below would pick can be decided by rounding. The
+     * rule is that the bond path of the saddle found must join the two atoms (below). Two minima of the density
+     * along the segment refuse the pair already, before any saddle is chosen (the maximum of each atom may lie on the
+     * segment, as for hydrogen, but only one minimum lies between them); 25 samples can miss a narrow maximum. */
+    int n_min = 0;
+    for (int i = 1; i + 1 < 25; ++i) {
+        if (seg_rho[i] < seg_rho[i - 1] && seg_rho[i] <= seg_rho[i + 1]) ++n_min;
+    }
+    if (n_min >= 2) return QTAIM_ERR_UNSUPPORTED;
     int min_i = 0;
     for (int i = 1; i < 25; ++i) {
         if (seg_rho[i] < seg_rho[min_i]) min_i = i;
@@ -296,6 +307,22 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         }
     }
 
+    {
+        /* the saddle must join the two atoms: its bond path ends at both of them */
+        const double step = 0.02;
+        int32_t max_steps = (int32_t)(4.0 * d_ab / step) + 50;
+        double *path = (double *)malloc((size_t)(3 * max_steps) * sizeof(double));
+        if (!path) return QTAIM_ERR_NOMEM;
+        int32_t end_plus = -1, end_minus = -1;
+        int32_t n_plus = qtaim_trace_bond_path(wfn, bcp, 1, step, max_steps, path, &end_plus);
+        int32_t n_minus = qtaim_trace_bond_path(wfn, bcp, -1, step, max_steps, path, &end_minus);
+        free(path);
+        if (n_plus < 0 || n_minus < 0) return n_plus < 0 ? n_plus : n_minus;
+        if (!((end_plus == atom_cup && end_minus == atom_other) || (end_plus == atom_other && end_minus == atom_cup))) {
+            return QTAIM_ERR_UNSUPPORTED;
+        }
+    }
+
     double r_ball = (r_ball_bohr > 0.0) ? r_ball_bohr : 4.8;
     if (r_ball < 1.25 * r0) r_ball = 1.25 * r0;
 
@@ -309,31 +336,10 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
     double exn = sqrt(qtaim_v3_dot(ex, ex));
     ex[0] /= exn; ex[1] /= exn; ex[2] /= exn;
 
-    /* 2. Check exact Pin(4,4) mirror-disk short-circuit on symmetric diatomics */
-    int32_t mirror_exact = 0;
-    if (wfn->n_atoms == 2) {
-        double u_ab[3] = {v_co[0] / d_ab, v_co[1] / d_ab, v_co[2] / d_ab};
-        double mid[3]  = {0.5 * (R_c[0] + R_o[0]), 0.5 * (R_c[1] + R_o[1]), 0.5 * (R_c[2] + R_o[2])};
-        double R_op[9] = {
-            1.0 - 2.0 * u_ab[0] * u_ab[0],      -2.0 * u_ab[0] * u_ab[1],      -2.0 * u_ab[0] * u_ab[2],
-                 -2.0 * u_ab[1] * u_ab[0], 1.0 - 2.0 * u_ab[1] * u_ab[1],      -2.0 * u_ab[1] * u_ab[2],
-                 -2.0 * u_ab[2] * u_ab[0],      -2.0 * u_ab[2] * u_ab[1], 1.0 - 2.0 * u_ab[2] * u_ab[2]
-        };
-        int32_t perm2[2] = {-1, -1};
-        if (qtaim_check_mol_op(wfn, mid, R_op, perm2) && perm2[atom_cup] == atom_other) {
-            mirror_exact = 1;
-            r0 = 0.5 * d_ab;
-            bcp[0] = mid[0]; bcp[1] = mid[1]; bcp[2] = mid[2];
-            ez[0] = u_ab[0]; ez[1] = u_ab[1]; ez[2] = u_ab[2];
-            double ur2[3] = {fabs(ez[0]) < 0.9 ? 1.0 : 0.0, fabs(ez[0]) < 0.9 ? 0.0 : 1.0, 0.0};
-            qtaim_v3_cross(ez, ur2, ey);
-            eyn = sqrt(qtaim_v3_dot(ey, ey));
-            ey[0] /= eyn; ey[1] /= eyn; ey[2] /= eyn;
-            qtaim_v3_cross(ey, ez, ex);
-            exn = sqrt(qtaim_v3_dot(ex, ex));
-            ex[0] /= exn; ex[1] /= exn; ex[2] /= exn;
-        }
-    }
+    /* 2. 1.7.1: the closed-form mirror disk of symmetric diatomics is not taken, because the mirror symmetry of the
+     *    density is not proven (up to 1.7.0 two sample points decided it); the surface is always found by the
+     *    collocation below, and mirror_exact is 0 */
+    const int32_t mirror_exact = 0;
 
     const int32_t nq_t = 24;
     const int32_t nq_p = 32;

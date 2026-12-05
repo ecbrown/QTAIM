@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QTAIM VERSION 1.7.0 LANGUAGES C)
+project(QTAIM VERSION 1.7.1 LANGUAGES C)
 
 # Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
@@ -358,6 +358,23 @@ qtaim_apply_c_flags(test_angular_bounds_amalg_internal_c FALSE)
 add_test(NAME stack1_angular_bounds_amalgamated COMMAND test_angular_bounds_amalg_internal_c)
 # both write the same scratch file in the build directory
 set_tests_properties(stack1_angular_bounds stack1_angular_bounds_amalgamated PROPERTIES RESOURCE_LOCK angular_bounds_wfx)
+
+# 13. No symmetry shortcut in 1.7.1: cases that the two-point symmetry test of 1.6.0 and 1.7.0 got wrong
+add_executable(test_symmetry_c tests/test_symmetry.c)
+target_link_libraries(test_symmetry_c PRIVATE qtaim)
+target_compile_definitions(test_symmetry_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_symmetry_c FALSE)
+add_test(NAME stack1_symmetry_off COMMAND test_symmetry_c)
+
+# 14. Hermitian and quaternion eigensolvers on matrices with repeated eigenvalues (three of them crystal overlap
+#     matrices that the selection of 1.7.0 decomposed wrongly with QTAIM_OK)
+add_executable(test_eigensolvers_c tests/test_eigensolvers.c)
+target_link_libraries(test_eigensolvers_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_eigensolvers_c FALSE)
+if(UNIX)
+  target_link_libraries(test_eigensolvers_c PRIVATE m)
+endif()
+add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
 
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)

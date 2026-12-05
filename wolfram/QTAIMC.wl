@@ -33,7 +33,7 @@ qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat in libqtaim; despite the name it uses steepest-ascent ray bisection and a steepest-ascent Becke-grid V_IQA and is not trajectory-free.";
-qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology, and Symmetry == C1 cell populations.";
+qtaimCCrystalAudit::usage = "qtaimCCrystalAudit[kind, aBohr, nkMP] solves BCC Li or Rock-Salt LiH via libqtaim and returns zero-flux, torus topology (Indeterminate where libqtaim refuses it: the cubic group must map the lattice, the atoms and the k set with its weights and band occupations onto themselves), and Symmetry == C1 cell populations; a Failure tagged CCrystalRefused where libqtaim refuses the cell: an aBohr that is not positive, or one whose lattice sums would be cut short (no default cell replaces it).";
 qtaimCDyadicWittRoundTrip::usage = "qtaimCDyadicWittRoundTrip[mat3x3] embeds a 3x3 dyadic into G_{4,4,0} Witt bivectors and recovers it via libqtaim.";
 qtaimCMaxwellFaradayStress44::usage = "qtaimCMaxwellFaradayStress44[eVec3, bVec3, cAU] calls qtaim_maxwell_faraday_stress44 in libqtaim.";
 qtaimCCovariantDipole44::usage = "qtaimCCovariantDipole44[dRaw3, qNet, shiftY3] calls qtaim_covariant_dipole44 in libqtaim.";
@@ -658,11 +658,14 @@ qtaimCMDInt1e[spec_Association] := withCWfn[
 
 qtaimCCrystalAudit[kind_String, aBohr_: 6.597, nkMP_Integer: 0] := Module[
   {crPtr, nBasis, ctx, pFlux, pNBRC, pEuler, pDim, pNK3, pNKTot, pGap, pMet,
-   pSym, pSumS, pC1, pSumC, flux, nbrc, euler, nk3, isMet, gap, symRows, c1Rows},
+   pSym, pSumS, pC1, pSumC, flux, torusRC, nbrc, euler, nk3, isMet, gap, symRows, c1Rows},
   crPtr = If[kind === "BCC_Li",
     nBasis = 1; ffi["crystBccLi"][N[aBohr], nkMP],
     nBasis = 2; ffi["crystRockLiH"][N[aBohr], nkMP]
   ];
+  (* libqtaim 1.7.1 refuses a constant that is not a positive finite number and a cell whose lattice sums would be cut
+     short: the constructor returns NULL (1.7.0 built the default cell for BCC aBohr <= 2 and rock-salt aBohr <= 3) *)
+  If[NullRawPointerQ[crPtr], Return[Failure["CCrystalRefused", <|"Crystal" -> kind, "aBohr" -> N[aBohr]|>], Module]];
   ctx = ffi["ctxCreate"][2, 4];
   pFlux  = allocZeroDouble[2];
   pNBRC  = allocZeroInt32[4];
@@ -678,14 +681,15 @@ qtaimCCrystalAudit[kind_String, aBohr_: 6.597, nkMP_Integer: 0] := Module[
   pSumC  = allocZeroDouble[3];
 
   ffi["crystWSFlux"][crPtr, 4, pFlux];
-  ffi["crystTorus"][crPtr, pNBRC, pEuler];
+  (* the torus topology needs the cubic group; libqtaim 1.7.1 refuses it otherwise (-8) and writes nothing *)
+  torusRC = ffi["crystTorus"][crPtr, pNBRC, pEuler];
   ffi["crystKInfo"][crPtr, pDim, pNK3, pNKTot, pGap, pMet];
   ffi["crystIntCell"][ctx, crPtr, 12, 20, 20, 1, pSym, pSumS];
   ffi["crystIntCell"][ctx, crPtr, 12, 20, 20, 0, pC1,  pSumC];
 
   flux    = RawMemoryImport[pFlux,  {"List", 2}];
-  nbrc    = RawMemoryImport[pNBRC,  {"List", 4}];
-  euler   = First[RawMemoryImport[pEuler, {"List", 1}]];
+  nbrc    = If[torusRC == 0, RawMemoryImport[pNBRC,  {"List", 4}], ConstantArray[Indeterminate, 4]];
+  euler   = If[torusRC == 0, First[RawMemoryImport[pEuler, {"List", 1}]], Indeterminate];
   nk3     = RawMemoryImport[pNK3,   {"List", 3}];
   gap     = First[RawMemoryImport[pGap,   {"List", 1}]];
   isMet   = First[RawMemoryImport[pMet,   {"List", 1}]];

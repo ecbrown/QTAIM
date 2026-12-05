@@ -183,6 +183,24 @@ nnaRays = Table[{qtaimRayBasinIntegrals[wfnNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]],
 assertTrue[Max[Abs[nnaRays[[All, 1]] - nnaRays[[All, 2]]]] < 2.*^-9 && nnaRays[[1, 2]] < 2.*^-8,
   "WL15 <-> C17 rays of the basin between two close saddles: " <> ToString[InputForm[nnaRays]]];
 
+(* A pair with a maximum between its nuclei has no single surface between them. A third centre midway with a broad
+   maximum: the samples on the segment show two minima, and both stacks refuse before any saddle is chosen *)
+specTri = <|"atomicZ" -> {1.0, 1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, -1.5}, {0.0, 0.0, 1.5}, {0.0, 0.0, 0.0}},
+  "shells" -> Table[<|"atom" -> k, "l" -> 0, "exponents" -> {1.0}, "coeffs" -> {1.0}|>, {k, 3}], "cart" -> 1,
+  "coeffsAreNorm" -> 1, "noOcc" -> {1.0, 1.0, 1.0}, "noC" -> IdentityMatrix[3] * 1.0|>;
+iasTriWL = qtaimIASGaussMaxwellZeroODE[qtaimCreateGTOWfn[specTri], 0, 1, 4.8, 8, 2];
+iasTriC = qtaimCIASGaussMaxwellZeroODE[specTri, 0, 1, 4.8, 8, 2, 2, 4];
+assertTrue[FailureQ[iasTriWL] && First[iasTriWL] === "MaximumBetweenPair" && FailureQ[iasTriC] &&
+    iasTriC[[2]]["Code"] == -8,
+  "WL15 <-> C17 zero-ODE surface refused with a maximum between the pair: " <> ToString[InputForm[{iasTriWL, iasTriC}]]];
+(* The outer centres of the pitchfork model: its two saddles lie closer together than the samples. C17 finds one from
+   its further seeds and refuses because its bond path ends at the central maximum; the native solver has no further
+   seeds and stops at the maximum the smallest sample leads to. Both fail; neither returns a surface *)
+iasNNAWL = qtaimIASGaussMaxwellZeroODE[wfnNNA, 0, 1, 4.8, 8, 2];
+iasNNAC = qtaimCIASGaussMaxwellZeroODE[specNNA, 0, 1, 4.8, 8, 2, 2, 4];
+assertTrue[FailureQ[iasNNAWL] && FailureQ[iasNNAC] && iasNNAC[[2]]["Code"] == -8,
+  "WL15 / C17 zero-ODE surface refused between close saddles: " <> ToString[InputForm[{iasNNAWL[[1]], iasNNAC}]]];
+
 (* The same pair 34 bohr apart, where probing must go past the far nucleus and a ray ends at its last probed radius *)
 specFar = <|specH2p, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 34.0}}, "noC" -> {{1.0, 1.0} / Sqrt[2.0]}|>;
 wfnFar = qtaimCreateGTOWfn[specFar];
@@ -267,6 +285,15 @@ assertTrue[crLiH["maxMirrorNormalFlux"] < 1.*^-14 && crLiH["torusEulerChi"] == 0
 assertTrue[crLiH["SymVsC1_MaxPopDiff"] < 1.5*^-2 && crLiH["q_SymMaximal"][[1]] > 0.5 &&
   Abs[Total[crLiH["N_SymMaximal"]] - 4.0] < 4.*^-2,
   "Rock-Salt LiH Fm-3m == C1 ionic charge transfer & neutral cell closure"];
+(* A compressed cell whose lattice sums would be cut short is refused: a failure, not zeros *)
+crLiBad = qtaimCCrystalAudit["BCC_Li", 3.0, 3];
+assertTrue[FailureQ[crLiBad] && First[crLiBad] === "CCrystalRefused", "BCC Li a = 3.0 refused: " <> ToString[InputForm[crLiBad]]];
+(* No default cell in place of a small constant (1.7.0 built a = 6.597 for BCC a <= 2 and 7.716 for rock salt a <= 3) *)
+crLiSmall = qtaimCCrystalAudit["BCC_Li", 1.5, 3];
+crLiHSmall = qtaimCCrystalAudit["RockSalt_LiH", 3.0, 3];
+assertTrue[FailureQ[crLiSmall] && First[crLiSmall] === "CCrystalRefused" &&
+  FailureQ[crLiHSmall] && First[crLiHSmall] === "CCrystalRefused",
+  "small constants refused: " <> ToString[InputForm[{crLiSmall, crLiHSmall}]]];
 
 (* 5. Cross-Stack WL15 <-> C17 G_{4,4,0}, Dyadic <-> Witt, Faraday Stress, Covariant Dipole, & MTH Parity *)
 mTest = {{1.25, -0.40, 0.15}, {-0.40, -2.10, 0.33}, {0.15, 0.33, 0.55}};
@@ -304,12 +331,24 @@ assertTrue[Abs[erfWL["phi"] - erfC["phi"]] < 1.*^-14 && Abs[erfWL["eRad"] - erfC
   "WL15 <-> C17 Compton Erf-Maxwell parity"];
 
 (* 6. Cross-Stack WL15 <-> C17 v1.4.0 Zero-ODE IAS + Gauss-Maxwell & 3D Lyapunov DAG Parity *)
+(* 1.7.1 never takes the mirror disk: both stacks find the H2+ surface by collocation (counts bounded as below) *)
 iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
 iasH2pC  = qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 5.2, 8, 2, 2, 4];
+iasH2pDiff = {
+  Max[Abs[iasH2pWL["bcpXYZ"] - iasH2pC["bcpXYZ"]]],
+  Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]],
+  Abs[iasH2pWL["NElec"] - iasH2pC["NElec"]],
+  Abs[iasH2pWL["fluxIAS"] - iasH2pC["fluxIAS"]],
+  Abs[iasH2pWL["fluxCap"] - iasH2pC["fluxCap"]],
+  Abs[iasH2pWL["iasArea"] / iasH2pC["iasArea"] - 1],
+  Abs[iasH2pWL["rmsZeroFluxCos"] - iasH2pC["rmsZeroFluxCos"]]};
 assertTrue[
-  iasH2pWL["mirrorExact"] == 1 && iasH2pC["mirrorExact"] == 1 &&
-  Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]] < 1.*^-13,
-  "WL15 <-> C17 H2+ Zero-ODE mirror IAS parity"
+  iasH2pWL["mirrorExact"] == 0 && iasH2pC["mirrorExact"] == 0 &&
+  1 <= iasH2pWL["nIters"] <= 12 && 1 <= iasH2pC["nIters"] <= 12 &&
+  Abs[iasH2pWL["nIters"] - iasH2pC["nIters"]] <= 4 && Abs[iasH2pC["QNet"] - 0.5] < 2.*^-4 &&
+  And @@ Thread[iasH2pDiff < {1.*^-10, 1.*^-13, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
+  "WL15 <-> C17 H2+ Zero-ODE IAS parity, without the mirror disk: " <>
+    ToString[InputForm[{iasH2pWL["nIters"], iasH2pC["nIters"], iasH2pDiff}]]
 ];
 
 (* Heteronuclear curved Chebyshev-Fourier IAS cross-stack parity (1e polar HeH2+ model) *)

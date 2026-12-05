@@ -589,13 +589,14 @@ int main(void)
 
     /* 9. Zero-ODE Variational IAS + Gauss-Maxwell Flux & the compatibility basin entry point */
     {
-        /* 9a. Homonuclear H2+ exact mirror-disk short-circuit (0 iterations, 0 ODEs, 0 3D pts) */
+        /* 9a. Homonuclear H2+: 1.7.1 never takes the mirror disk (its symmetry is not proven); the collocation must
+         *     still find the midplane (1.7.0 took the disk in 0 iterations here) */
         qtaim_zero_ode_ias_result ias_h;
         if (qtaim_ias_gauss_maxwell_zero_ode(ctx, wfn_h, 0, 1, 5.2, 8, 2, &ias_h) != QTAIM_OK) {
             fprintf(stderr, "FAIL: H2+ qtaim_ias_gauss_maxwell_zero_ode failed\n");
             return 1;
         }
-        if (ias_h.mirror_exact != 1 || ias_h.n_iters != 0 || ias_h.rms_zero_flux_cos > 1e-14 ||
+        if (ias_h.mirror_exact != 0 || ias_h.n_iters < 1 || ias_h.n_iters > 12 || ias_h.rms_zero_flux_cos > 1e-4 ||
             fabs(ias_h.Q_net - 0.5) > 2e-4 || fabs(ias_h.N_elec - 0.5) > 2e-4) {
             fprintf(stderr, "FAIL: H2+ Zero-ODE IAS mirror=%d it=%d cos=%.2e Q=%.6f N=%.6f\n",
                     (int)ias_h.mirror_exact, (int)ias_h.n_iters, ias_h.rms_zero_flux_cos, ias_h.Q_net, ias_h.N_elec);

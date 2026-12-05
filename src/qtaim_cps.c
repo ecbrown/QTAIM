@@ -382,7 +382,8 @@ static void qtaim_cps_geometry_seeds(const qtaim_density_source *src, qtaim_cps_
 }
 
 /* Seeds from the points found so far: along the Hessian eigenvectors of each new point, between it and its
- * neighbours, and at its images in the density's mirror planes */
+ * neighbours, and at its images in mirror planes the caller of qtaim_search_critical_points_source gives (seeds only;
+ * qtaim_search_critical_points passes none in 1.7.1) */
 static int32_t qtaim_cps_graph_seeds(const qtaim_density_source *src, const qtaim_cps_list *list, int32_t first_new,
                                      double *scratch, qtaim_cps_seeds *s)
 {
