@@ -366,13 +366,13 @@
   {
    "name": "research-horizon-noether-spacetime-0",
    "page": "research-horizon-noether-spacetime",
-   "sha256": "a21d052f1b6b66933e6d9070f95e8fbe73054801bee438aad33aee7526581375",
+   "sha256": "9739303c0d99c582581366f3e74be6c7fe4c8c065c0f687bc7b62ee3485d9e3d",
    "original_aria": null,
    "label": "Spacetime worldtube of an atomic basin on the left and the transition flux of a HeH plus excitation through its chromophore surface on the right",
    "style": "",
    "tex": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.tex",
    "svg": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.svg",
-   "tex_sha256": "a5e4f0536f2fa32b38c47ec018baca91ee57389ede1f582e5f5dc8ed8a22f77e"
+   "tex_sha256": "ba5c3b5709d8da31105839bfac0a7a4587c24d945bb8620e383725b3e58a98db"
   },
   {
    "name": "research-jensen-gto-vs-eto-0",
