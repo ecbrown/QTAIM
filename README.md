@@ -93,6 +93,35 @@ Anyone redistributing the plugin with libcint must meet libcint's licence terms.
 installed library, a local tree, or, only with `-DQTAIM_FETCH_LIBCINT=ON`, the pinned release 6.1.3 checked by SHA-256
 (`cmake/qtaim_libcint_provider.cmake`).
 
+## Changes in 1.7.1
+
+**Symmetry shortcuts are off in 1.7.1; the warning for 1.6.0 and 1.7.0 stands.** Those versions accepted a mirror
+plane, inversion centre or twofold or threefold axis of the nuclei once the density agreed at two points near the
+centre of the nuclei. Where the nuclei are more symmetric than the density (fields, core holes, charge-localised or
+broken-symmetry states, unequal basis sets on equivalent atoms), `qtaim_integrate_basins`, `_sym`, `_flat` and
+`_zero_ode` could copy one atom's results onto an inequivalent atom, and false mirror planes changed the basins of
+every basin call, `QTAIM_SYM_C1` and the single-atom calls included, all with `QTAIM_OK`: two protons 20 bohr apart
+with the electron on one gave one electron on each. Do not rely on basin results of 1.6.0 or 1.7.0 where the density
+may be less symmetric than the nuclei.
+
+Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
+
+- `QTAIM_SYM_MAXIMAL` integrates every atom, as `QTAIM_SYM_C1` does, with the same numbers; `n_unique_computed_out`
+  is the number of atoms and `unfold_full_orbit` has no effect. Symmetric molecules therefore take longer than in
+  1.7.0.
+- No mirror plane is taken from a wavefunction: no ascent is confined to a plane, no attractor is symmetrised, and
+  the critical-point search seeds no mirror images (planes given to `qtaim_search_critical_points_source` still only
+  add seeds).
+- `qtaim_ias_gauss_maxwell_zero_ode` never takes the mirror disk (`mirror_exact` is 0); symmetric diatomics are
+  solved by collocation like any other pair.
+- Crystals: `qtaim_crystal_integrate_cell_flat` uses the octant rule, and `qtaim_crystal_torus_topology` its cubic
+  sites, only where the set of k points maps onto itself under the cubic group. Otherwise the cell is integrated over
+  the full sphere with `r_bcp_along_bond` NaN, and the topology call returns `QTAIM_ERR_UNSUPPORTED` (a rock-salt
+  cell with an even number of k points per axis). The automatic k grids are odd and keep the group.
+- The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
+
+No function, structure or status code changed.
+
 ## Changes and known issues in 1.7.0
 
 ### Behaviour changes from 1.6.0
