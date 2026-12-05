@@ -399,13 +399,13 @@
   {
    "name": "research-lagrangian-ga44-0",
    "page": "research-lagrangian-ga44",
-   "sha256": "e0ac13fab58a42b436b4d9c27500ac7f50d6e8599a4ccce0e0870387380aa015",
+   "sha256": "01180bb5997b507f8abccdeb80a317b4100ab0a5ae6869755e14172b979b082e",
    "original_aria": null,
-   "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, closed by one geometric calculus identity for the open atom",
+   "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, with one geometric calculus identity for the open atom and a chosen closure condition",
    "style": "",
    "tex": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.tex",
    "svg": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.svg",
-   "tex_sha256": "0428e5c4ac998084d8edf8fc3720c859efba1d6f7f499970cd13f9cc9fec16a8"
+   "tex_sha256": "29bc54b5fb86ce7701a51d4cc60f0ea59c7d124d81bc76715f645cc83bf72118"
   },
   {
    "name": "research-lchem-ga44-showcase-0",

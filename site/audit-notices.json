@@ -67,7 +67,7 @@
    "No integrator uses the Compton-length horizon setting.",
    "libqtaim's per-atom IQA energies do not close to the total energy.",
    "That the split signature is uniquely selected is a choice, not a result.",
-   "The correction of 5 December 2026 (densities as non-negative) has not yet been independently reviewed."
+   "The corrections of 5 December 2026 (densities as non-negative, and zero flux as a chosen wall condition) have not yet been independently reviewed."
   ],
   "research-beyond-dyadics-ga44": [
    "The structural no-go statement concerns a single polar rank-2 tensor only; the listed observables are ordinary scalars, vectors or phases computable without geometric algebra.",
