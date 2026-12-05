@@ -123,8 +123,8 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   solved by collocation like any other pair. A pair whose bond path does not join its two atoms, such as Li₂ with
   its non-nuclear maximum midway, has no single surface between them and is refused with `QTAIM_ERR_UNSUPPORTED`
   (-8): the bond path of the saddle found must end at both atoms, and two minima of the density at the 25 sample
-  points of the segment refuse such a pair before any saddle is chosen. 1.7.0 gave Li₂ the mirror disk with
-  `QTAIM_OK`.
+  points of the segment refuse such a pair before any saddle is chosen. Where the solver finds no bond saddle at all
+  it returns -6, as in 1.7.0. 1.7.0 gave Li₂ the mirror disk with `QTAIM_OK`.
 - Crystals: `qtaim_crystal_integrate_cell_flat` uses the octant rule, and `qtaim_crystal_torus_topology` its cubic
   sites, only where the cubic group maps the lattice, the atoms and the set of k points (with its weights and band
   occupations) onto themselves. Otherwise the cell is integrated over
@@ -137,7 +137,7 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   5.185450 < a ≤ 5.728312 (BCC) and 6.350853 < a ≤ 7.137742 (rock salt). They also refuse a constant that is not a
   positive finite number and put no default in place of a refused one; `qtaim_crystal_from_caveman` passes the
   constant from the cell volume as it is, so a cell too small for its model, or a lattice of zero volume (a slab or a
-  wire), is refused too, where 1.7.0 built the default cell for volumes up to 1 bohr³.
+  wire), is refused too, where 1.7.0 built the default cell for volumes up to 4 bohr³ (one atom) or 6.75 bohr³.
 - The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
 
 Two faults that the mirror planes had hidden are fixed as well:
@@ -167,17 +167,18 @@ Also fixed:
 
 - **`qtaim_hermitian_eig` and `qtaim_quat_eig` could return a wrong decomposition with `QTAIM_OK`** (also in 1.6.0).
   Both take the eigenvectors of a real symmetric embedding one column at a time and took every column whose residual,
-  after projecting out the earlier picks, exceeded 1e-7. For a repeated eigenvalue a column that the picks already
-  spanned could pass on rounding errors alone; it was taken as a further eigenvector, and an eigenvalue was lost. In the
-  crystal models this struck BCC Li at single k points (the overlap matrix, where traced). Of 2260 accepted cells (341
-  lattice constants of both models from the refusal edge to 40 bohr, grids of 2 to 7 points per axis and, for 214 of
-  them, the automatic grid), an eigenvalue was lost in 12 to 21 and some decomposition was off by more than 1e-9 in 58
-  to 70 (those included), depending on compiler and flags (gcc and clang, with and without fused multiply-add). BCC a =
-  5.74 bohr at nk 7 gave 3.337 electrons per cell instead of 2.997 (1.7.0, gcc). A column is now taken only if its
-  residual is at least 1/√(n+1) (√(2/(3n+1)) for the quaternion solver), which by a count of the residuals still yields
-  n eigenvectors; in the same cells no decomposition is now off by more than 5e-15. The default cells keep their numbers
-  to rounding: rock salt (a = 7.716) to the bit, BCC (a = 6.597) within 3.5e-15 relative in the density (gcc, automatic
-  grid: reconstruction error 2.0e-13 before, 2.2e-15 now).
+  after projecting out the earlier picks, exceeded 1e-7. For a repeated or nearly repeated eigenvalue a column that the
+  picks already spanned could pass on rounding errors alone; it was taken as a further eigenvector, and an eigenvalue
+  was lost. In the crystal models this struck BCC Li at single k points (the overlap matrix, where traced). Of 2260
+  accepted cells (341 lattice constants of both models from the refusal edge to 40 bohr, grids of 2 to 7 points per axis
+  and, for 214 of them, the automatic grid), an eigenvalue was lost in 12 to 21 and some decomposition was off by more
+  than 1e-9 in 58 to 70 (those included), depending on compiler and flags (gcc and clang, with and without fused
+  multiply-add). BCC a = 5.74 bohr at nk 7 gave 3.337 electrons per cell instead of 2.997 (1.7.0, gcc). A column is now
+  taken only if its residual is at least 1/√(n+1) (√(2/(3n+1)) for the quaternion solver), which by a count of the
+  residuals still yields n eigenvectors; in the same cells no decomposition is now off by more than 5e-15. The default
+  cells keep their numbers to rounding: against 1.7.0 the density of the default cells changes by less than 1e-14
+  relative (rock salt, a = 7.716, not at all without fused multiply-add), and for BCC (a = 6.597) the reconstruction
+  error of the decompositions falls from 2.0e-13 to 2.2e-15 (gcc, automatic grid).
 
 With every atom integrated, tetrahedrane (RHF/def2-TZVP) now returns `QTAIM_OK` from `qtaim_integrate_basins`, where
 1.7.0 returned -6.
@@ -201,10 +202,16 @@ Still open in 1.7.1, besides the list for 1.7.0 below:
   (one s Gaussian of exponent 6 each) 1 bohr apart, `qtaim_ray_basin_integrals` from the first atom returns `QTAIM_OK`
   with N = 0.1343 per steradian along the axis, against 0.1519 at 0.01 rad from it (1.7.0: 0.1519 along the axis). The
   adaptive integrators count such a ray in `n_unconverged_panels` and report `converged` = 0. New in 1.7.1.
+- **Rock-salt LiH above a = 22/√3 = 12.70 bohr:** the lattice sums keep the vectors within 22 bohr of the origin once
+  the point is folded into the primitive cell, which drops hydrogen images that the density needs at the far corner of
+  the cell, and basin populations are wrong with `QTAIM_OK` (a = 13, automatic grid: N(H) 1.23 with
+  `QTAIM_SYM_MAXIMAL` and 1.91 with `QTAIM_SYM_C1`, against 1.998 with the sums taken to 36 bohr), as in 1.6.0 and
+  1.7.0.
 - **`qtaim_crystal_torus_topology` on large cells** returns `QTAIM_OK` with counts whose Euler characteristic
   n − b + r − c is not the 0 of a periodic density: BCC Li at every constant tried from 25.5 bohr (25.5 to 30, 40 and
   50 bohr: −24 to 26) and rock-salt LiH at 18 to 25, 30 and 40 bohr (−2 to 28), on the 3 × 3 × 3 and the automatic
-  grids. 1.7.0 gives the same counts.
+  grids. 1.7.0 gives the same counts. With the sums taken to 36 bohr, rock salt at 18 to 25 bohr and BCC at 25.5 to 28
+  bohr give 0, and BCC from 28.5 bohr does not.
 
 No function, structure or status code changed.
 

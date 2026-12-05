@@ -204,8 +204,8 @@ QTAIM_API int32_t qtaim_dsyev(
     double *evecs_out);
 
 /* Zero-_Complex Hermitian eigensolver (H = A_re + i A_im, evals[n] ascending, U_re[n*n], U_im[n*n]). Up to 1.7.0
- * this and qtaim_quat_eig could lose an eigenvalue of a matrix with a repeated eigenvalue and return QTAIM_OK (see
- * README, Changes in 1.7.1). */
+ * this and qtaim_quat_eig could lose an eigenvalue of a matrix with a repeated or nearly repeated eigenvalue and
+ * return QTAIM_OK (see README, Changes in 1.7.1). */
 QTAIM_API int32_t qtaim_hermitian_eig(
     int32_t n,
     const double *A_re,
@@ -1137,8 +1137,9 @@ typedef struct qtaim_zero_ode_ias_result {
  * midway in Li2, or a third atom on the segment) has no single surface between them. Since 1.7.1 it is refused with
  * QTAIM_ERR_UNSUPPORTED and res_out zeroed: the bond path of the saddle found must end at both atoms; and when the
  * density at the 25 points of the segment that the bond point is sought on has two minima or more, the pair is
- * refused before any saddle is chosen (25 points can miss a narrow maximum; the bond path then decides). 1.7.0 gave
- * Li2 the mirror disk with QTAIM_OK. */
+ * refused before any saddle is chosen (25 points can miss a narrow maximum; the bond path then decides). Where the
+ * solver finds no bond saddle at all it returns QTAIM_ERR_CONVERGE (-6), as in 1.7.0. 1.7.0 gave Li2 the mirror disk
+ * with QTAIM_OK. */
 QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1215,7 +1216,7 @@ QTAIM_API qtaim_crystal *qtaim_crystal_create_rocksalt_lih(double a_bohr, int32_
  * returns one of the two models above, BCC Li for one atom and rock-salt LiH otherwise (the atoms and the shape of the
  * cell are not used), on the automatic k grid, with a_bohr = cbrt(2 V) or cbrt(4 V) from the cell volume V, and NULL
  * where that model refuses it. A lattice of zero volume (a slab or a wire) is refused; 1.6.0 and 1.7.0 built the
- * default cell for it and for any volume up to 1 bohr^3. */
+ * default cell for it and for volumes up to 4 bohr^3 (one atom) or 6.75 bohr^3 (more atoms). */
 QTAIM_API qtaim_crystal *qtaim_crystal_from_caveman(
     int32_t n_atoms,
     const double *atomic_Z,
