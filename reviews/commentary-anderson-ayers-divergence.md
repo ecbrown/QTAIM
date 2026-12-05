@@ -26,3 +26,6 @@ Lagrangian by a multiple of ¼∮∇ρ·n dS and does not require that integral 
 exactly on surfaces with ∇ρ·n = 0, so its minimum restates the condition; and passing through a bond saddle does not
 single out one surface: a mirror plane is tangent to ∇ρ at every point, and in water the molecular plane passes through
 both bond saddles.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.

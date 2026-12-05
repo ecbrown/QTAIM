@@ -106,3 +106,6 @@ Suggested entry for `site/audit-notices.json` under `commentary-cioslowski-dirac
 Banner item added 5 December 2026 at the maintainer's request: the statements that ∇ρ·n = 0 arises from and is selected
 by K − G = −¼∇²ρ (introduction, figure and its caption) have not been shown. The identity integrates to
 K(Ω) − G(Ω) = −¼∮∇ρ·n dS, which vanishes for zero net flux through the boundary.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.

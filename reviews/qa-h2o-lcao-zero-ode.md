@@ -86,3 +86,6 @@ Banner item added 5 December 2026 at the maintainer's request: the statement tha
 selects an oxygen subsystem bounded by zero-flux walls, and the heading of section 2 that calls the Liouville equation a
 Schwinger boundary-variation equivalence, have not been shown. The equation ⟨∇ρ ∇Θ⟩₀ = 0 with ∇Θ = −n δ is the zero-flux
 condition itself.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.
