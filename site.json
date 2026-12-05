@@ -1047,6 +1047,23 @@
       }
     },
     {
+      "slug": "research-toy-spacetime",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "A Few-Parameter Model That Shows The Critical Points Of A Moving Density",
+      "source": "site/articles/research-toy-spacetime.html",
+      "files": {},
+      "card": "A closed-form model density with a few continuous parameters: spatial and spacetime critical points, catastrophes and basins in an interactive explorer, what cannot occur and why, and a test bed for basin integrators. A model, not a molecular calculation.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-toy-spacetime.md"
+      }
+    },
+    {
       "slug": "essay-simplest-first",
       "section": "essays",
       "group": null,
