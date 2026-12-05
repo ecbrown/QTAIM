@@ -55,6 +55,15 @@ extern "C" {
 #define QTAIM_MAX_ANGULAR_MOMENTUM  6                       /* s, p, d, f, g, h, i */
 #define QTAIM_KEITH_MAX_WFX_TYPE    84
 
+/* Jets of the basis functions (qtaim_eval_ao_jet, Section 5): the highest derivative order, the number of components
+ * of a jet to order d, and the component of d^lx/dx^lx d^ly/dy^ly d^lz/dz^lz. Arguments are evaluated more than
+ * once. */
+#define QTAIM_AO_JET_MAX_ORDER      6
+#define QTAIM_AO_JET_NCOMP(d)       (((d) + 1) * ((d) + 2) * ((d) + 3) / 6)
+#define QTAIM_AO_JET_INDEX(lx, ly, lz)                                                                   \
+    (((lx) + (ly) + (lz)) * ((lx) + (ly) + (lz) + 1) * ((lx) + (ly) + (lz) + 2) / 6 +                   \
+     ((ly) + (lz)) * ((ly) + (lz) + 1) / 2 + (lz))
+
 /* Execution backends (CONVENTIONS.md Section 1) */
 enum qtaim_exec_backend {
     QTAIM_EXEC_SERIAL   = 0,
@@ -590,6 +599,13 @@ QTAIM_API int32_t qtaim_ints_eri_shells(
 /* -------------------------------------------------------------------------
  * 5. Analytic Density, Gradient, Hessian, Kinetic (G, K), & Lagrangian Jets
  * ------------------------------------------------------------------------- */
+/* Every basis function and its derivatives at one point, to order deriv_order = 0 .. QTAIM_AO_JET_MAX_ORDER:
+ * ao_out[comp * nao + mu] for comp < QTAIM_AO_JET_NCOMP(deriv_order), nao = qtaim_wfn_nao(wfn). Components are ordered
+ * by total order, then by the power of d/dx descending, then of d/dy descending (value; x, y, z; xx, xy, xz, yy, yz,
+ * zz; xxx, xxy, xxz, ...): component (lx, ly, lz) is QTAIM_AO_JET_INDEX(lx, ly, lz) (CONVENTIONS.md Section 4.5).
+ * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for. Orders 3 to 6 are
+ * new in 1.8.0. This function makes no precision judgement: QTAIM_OK says nothing about how many digits survive where
+ * terms cancel. QTAIM_ERR_ARG, with nothing written, for a NULL pointer or deriv_order outside the range. */
 QTAIM_API int32_t qtaim_eval_ao_jet(
     const qtaim_wfn *wfn,
     const double *xyz,

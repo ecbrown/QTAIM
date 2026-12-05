@@ -1199,9 +1199,53 @@ static inline void qtaim_monom_jet1d(int k, double a, double x, double out[3])
     out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
 }
 
+/* d^n/dx^n [x^k exp(-a x^2)], n = 0 .. order, for 3 <= order <= QTAIM_AO_JET_MAX_ORDER: Leibniz over x^k and the
+ * derivatives of the exponential, g_0 = exp(-a x^2), g_1 = -2 a x g_0, g_(m+1) = -2 a (x g_m + m g_(m-1)) */
+static void qtaim_monom_jetn(int k, double a, double x, int order, double *out)
+{
+    double g[QTAIM_AO_JET_MAX_ORDER + 1];
+    g[0] = exp(-a * x * x);
+    g[1] = -2.0 * a * x * g[0];
+    for (int m = 1; m < order; ++m) g[m + 1] = -2.0 * a * (x * g[m] + (double)m * g[m - 1]);
+    for (int n = 0; n <= order; ++n) {
+        double s = 0.0, binom = 1.0, falling = 1.0; /* C(n, j) and k (k - 1) .. (k - j + 1) */
+        for (int j = 0; j <= n && j <= k; ++j) {
+            double xp = 1.0;
+            for (int i = 0; i < k - j; ++i) xp *= x;
+            s += binom * falling * xp * g[n - j];
+            binom = binom * (double)(n - j) / (double)(j + 1);
+            falling *= (double)(k - j);
+        }
+        out[n] = s;
+    }
+}
+
+/* the components of orders 3 to order, in the order of QTAIM_AO_JET_INDEX */
+static void qtaim_ao_jet_higher(const qtaim_wfn *wfn, const double *xyz, int order, double *ao_out)
+{
+    int32_t nao = wfn->nao;
+    int n_comp = QTAIM_AO_JET_NCOMP(order);
+    double fx[QTAIM_AO_JET_MAX_ORDER + 1], fy[QTAIM_AO_JET_MAX_ORDER + 1], fz[QTAIM_AO_JET_MAX_ORDER + 1];
+    for (int32_t mu = 0; mu < nao; ++mu) {
+        double acc[QTAIM_AO_JET_NCOMP(QTAIM_AO_JET_MAX_ORDER)] = {0.0};
+        for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
+            const qtaim_prim_term *trm = &wfn->terms[it];
+            qtaim_monom_jetn(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], order, fx);
+            qtaim_monom_jetn(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], order, fy);
+            qtaim_monom_jetn(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], order, fz);
+            double wt = trm->weight;
+            int c = QTAIM_AO_JET_NCOMP(2);
+            for (int n = 3; n <= order; ++n)
+                for (int lx = n; lx >= 0; --lx)
+                    for (int ly = n - lx; ly >= 0; --ly) acc[c++] += wt * fx[lx] * fy[ly] * fz[n - lx - ly];
+        }
+        for (int c = QTAIM_AO_JET_NCOMP(2); c < n_comp; ++c) ao_out[(size_t)c * (size_t)nao + (size_t)mu] = acc[c];
+    }
+}
+
 int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
 {
-    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > 2) {
+    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > QTAIM_AO_JET_MAX_ORDER) {
         return QTAIM_ERR_ARG;
     }
     int32_t nao = wfn->nao;
@@ -1236,6 +1280,7 @@ int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv
             ao_out[c * nao + mu] = acc[c];
         }
     }
+    if (deriv_order > 2) qtaim_ao_jet_higher(wfn, xyz, deriv_order, ao_out);
     return QTAIM_OK;
 }
 

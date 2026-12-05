@@ -157,6 +157,14 @@ The last row above describes the file format only: the density code is limited t
 9. **Periodic Solids, Surfaces, & Monkhorst–Pack / Plane-Wave Wavefunctions:**
    - `<Periodic Lattice and Reciprocal Grid>`: periodicity dimension $d \in \{0,1,2,3\}$ (`0` molecule, `1` polymer/wire, `2` slab/interface, `3` bulk crystal), Bravais lattice code (`cP, cI, cF, hP, hR, tP, tI, oP, oC, oI, oF, mP, mC, aP`), space group `1..230`, primitive lattice vectors $𝐚_1, 𝐚_2, 𝐚_3$ in bohr, Monkhorst–Pack mesh $(N_1, N_2, N_3)$ and shift $(s_1, s_2, s_3)$, irreducible $𝐤$-points $(𝐤_j, w_j)$, Bloch crystal-orbital coefficients (or plane-wave cutoff $E_{\mathrm{cut}}$ + reciprocal $𝐆$-vectors), and Ewald convergence parameter $\eta_{\mathrm{Ewald}}$ for conditional neutral-cell Coulomb sums.
 
+### 4.5 Jets of the Basis Functions (`qtaim_eval_ao_jet`)
+
+`ao_out[comp * nao + mu]` for `comp < QTAIM_AO_JET_NCOMP(d)` at derivative order $d = 0 \dots 6$ (`QTAIM_AO_JET_MAX_ORDER`). Components are ordered by total order, then by the power of $\partial/\partial x$ descending, then of $\partial/\partial y$ descending:
+
+`value; x, y, z; xx, xy, xz, yy, yz, zz; xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz; ...`
+
+so that $\partial_x^{l_x} \partial_y^{l_y} \partial_z^{l_z}$ is component `QTAIM_AO_JET_INDEX(lx, ly, lz)` $= n(n+1)(n+2)/6 + (l_y+l_z)(l_y+l_z+1)/2 + l_z$ with $n = l_x+l_y+l_z$. Orders 0 to 2 are computed by the same expressions whatever order is asked for. Orders 3 to 6 (new in 1.8.0) take, per axis, Leibniz's rule over $x^k$ and the derivatives of the Gaussian, $g_0 = e^{-\alpha x^2}$, $g_1 = -2\alpha x\, g_0$, $g_{m+1} = -2\alpha\,(x\, g_m + m\, g_{m-1})$. The function makes no precision judgement.
+
 ---
 
 ## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Walls

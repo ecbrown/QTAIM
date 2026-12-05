@@ -376,6 +376,16 @@ if(UNIX)
 endif()
 add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
 
+# 15. Basis-function jets to sixth order (qtaim_eval_ao_jet): against differences and a polynomial recursion
+add_executable(test_ao_jets_c tests/test_ao_jets.c)
+target_link_libraries(test_ao_jets_c PRIVATE qtaim)
+target_compile_definitions(test_ao_jets_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+qtaim_apply_c_flags(test_ao_jets_c FALSE)
+if(UNIX)
+  target_link_libraries(test_ao_jets_c PRIVATE m)
+endif()
+add_test(NAME stack1_ao_jets COMMAND test_ao_jets_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
