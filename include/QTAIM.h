@@ -804,7 +804,9 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
  * written as for QTAIM_OK, when some basin is not converged (qtaim_basin_report.converged = 0): its angular tolerance
  * was not met, or some ascent ended on a density maximum of 1e-8 or more that belongs to no nucleus (a non-nuclear
  * attractor, or a maximum in the tail of a Gaussian basis; the electrons of its basin are then shared among the nuclei
- * on no topological ground), or the capture ball of some nucleus or ghost centre cannot be verified (as at a
+ * on no topological ground: since 1.7.1 a point whose ascent ends there goes to the nucleus nearest to that point,
+ * on every call path, where 1.7.0 took the nucleus nearest to the maximum, which rounding decides when the maximum
+ * lies midway between two, as in Li2), or the capture ball of some nucleus or ghost centre cannot be verified (as at a
  * counterpoise ghost atom without a density maximum; qtaim_integrate_atom_adaptive then reports converged = 0 on every
  * atom, also where its population is not affected). qtaim_integrate_density_basins gives each such non-nuclear maximum that the critical-point search lists
  * its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases.
@@ -948,9 +950,10 @@ QTAIM_API int32_t qtaim_integrate_atom_adaptive(
 /* As qtaim_integrate_atom_adaptive without IQA, for the basin of attractor target in a list of the maxima of the
  * density given by the caller (from a critical-point search): attractor_xyz[3 n_attractors]. The maxima need not
  * belong to nuclei. The list must hold them all: an ascent that reaches none is assigned to the nearest one; when
- * it ends on a maximum of density 1e-8 or more that lies over 0.5 bohr from every listed one, the report has
- * converged = 0. This includes maxima in the tail of a Gaussian basis, which the one-attractor-per-nucleus entry
- * points give to the nearest atom. Maxima of lower density are not reported. The attractors must be finite,
+ * it ends on a maximum of density 1e-8 or more that lies over 0.5 bohr from every listed one, the point goes to the
+ * listed attractor nearest to the point itself and the report has converged = 0. This includes maxima in the tail of
+ * a Gaussian basis, whose basin the one-attractor-per-nucleus entry points thus share among the atoms by distance.
+ * Maxima of lower density are not reported. The attractors must be finite,
  * within 1e6 bohr of the origin and 1e-4 bohr apart. An attractor within 0.3 bohr of a nucleus counts as that atom's (its
  * rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0.
  * atom_out->atom_index is target. */
@@ -985,7 +988,8 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
  * Basins of all density maxima that the critical-point search lists, nuclear or not
  *
  * qtaim_integrate_basins and the other entry points above partition space among one attractor per nucleus: where the
- * density has a non-nuclear maximum, its electrons are shared among the nuclei there. This call searches for the
+ * density has a non-nuclear maximum, its electrons are shared among the nuclei there, each point of its basin going
+ * to the nucleus nearest to that point (status -6, every output written). This call searches for the
  * critical points first and integrates one basin per (3,-3) point. The search is sampled and carries no completeness
  * guarantee: a maximum that it misses gets no basin, and its electrons go to others. closure_residual is reported as
  * computed and does not show that; the basins are left unconverged when an ascent ends on such a maximum of density

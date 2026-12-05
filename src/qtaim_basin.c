@@ -58,11 +58,31 @@ static double qtaim_basin_reach(const qtaim_basin_field *fd)
     return reach;
 }
 
-/* an ascent that stopped at cur, d from the nearest attractor: flags a maximum that the list lacks */
-static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double cur[3], int32_t nearest, double d,
-                                    double *scratch, int *unlisted_out)
+/* the listed attractor nearest to x; of equal distances the first */
+static int32_t qtaim_nearest_attractor(const qtaim_basin_field *fd, const double x[3])
 {
-    if (unlisted_out && d > QTAIM_UNLISTED) {
+    int32_t best = 0;
+    double d_best = 1e300;
+    for (int32_t a = 0; a < fd->n_attr; ++a) {
+        double dx = x[0] - fd->attr_xyz[3 * a + 0];
+        double dy = x[1] - fd->attr_xyz[3 * a + 1];
+        double dz = x[2] - fd->attr_xyz[3 * a + 2];
+        double d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 < d_best) { d_best = d2; best = a; }
+    }
+    return best;
+}
+
+/* An ascent from start that stopped at cur, d from the nearest attractor. If it stopped on a maximum of density 1e-8
+ * or more that the list lacks (further than QTAIM_UNLISTED from every attractor), start goes to the listed attractor
+ * nearest to start: the basin of such a maximum is shared among the listed attractors by distance from them, on
+ * every call path. The attractor nearest to the stopping point would be decided by rounding where that maximum is
+ * equally far from two of them, as midway between the nuclei of Li2. *unlisted_out, when given, is then set. Any
+ * other stop goes to the attractor nearest to cur. */
+static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double start[3], const double cur[3],
+                                    int32_t nearest, double d, double *scratch, int *unlisted_out)
+{
+    if (d > QTAIM_UNLISTED) {
         double top, g[3];
         fd->log_density(fd->user, cur, scratch, &top, g);
         int maximum = top >= log(QTAIM_UNLISTED_RHO);
@@ -72,7 +92,10 @@ static int32_t qtaim_ascent_stopped(const qtaim_basin_field *fd, const double cu
             fd->log_density(fd->user, x, scratch, &v, g);
             maximum = v < top;
         }
-        if (maximum) *unlisted_out = 1;
+        if (maximum) {
+            if (unlisted_out) *unlisted_out = 1;
+            return qtaim_nearest_attractor(fd, start);
+        }
     }
     return nearest;
 }
@@ -112,7 +135,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
         if (d1 < att_cap[min_a]) return min_a;
 
         double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
-        if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
+        if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, pt_in, cur, min_a, d1, scratch, unlisted_out);
         double k1[3] = {g1[0] / gn1, g1[1] / gn1, g1[2] / gn1};
 
         double h_max = (d1 > 4.0)
@@ -221,7 +244,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
             sl *= 0.5;
             h = sl;
         }
-        if (!accepted) return qtaim_ascent_stopped(fd, cur, min_a, d1, scratch, unlisted_out);
+        if (!accepted) return qtaim_ascent_stopped(fd, pt_in, cur, min_a, d1, scratch, unlisted_out);
     }
 
     double min_d = 1e30;
@@ -233,7 +256,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
         double d = dx * dx + dy * dy + dz * dz;
         if (d < min_d) { min_d = d; min_a = a; }
     }
-    return qtaim_ascent_stopped(fd, cur, min_a, sqrt(min_d), scratch, unlisted_out);
+    return qtaim_ascent_stopped(fd, pt_in, cur, min_a, sqrt(min_d), scratch, unlisted_out);
 }
 
 /* ---- capture radii ---- */
@@ -249,7 +272,10 @@ static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, 
     f.attr_cap = tmp;
     const double *c = &fd->attr_xyz[3 * a];
     double x[3] = {c[0] + r * u[0], c[1] + r * u[1], c[2] + r * u[2]};
-    return qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, NULL) == a;
+    /* an ascent that ends on a maximum the list lacks does not end on the ball's attractor, whoever it is given to */
+    int unlisted = 0;
+    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, &unlisted);
+    return owner == a && !unlisted;
 }
 
 static int qtaim_capture_ball(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,

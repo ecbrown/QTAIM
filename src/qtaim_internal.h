@@ -338,9 +338,9 @@ typedef struct qtaim_crossing {
 #define QTAIM_RAY_NSEG 16
 
 /* attractor reached by adaptive steepest ascent from pt. gmin_out (may be NULL) receives the smallest
- * |grad ln rho| met on the way, which vanishes on an interatomic surface. unlisted_out (may be NULL) is set to 1,
- * and left alone otherwise, when the ascent ends on a maximum of density 1e-8 or more further than 0.5 bohr from
- * every listed attractor; the nearest one is still returned. */
+ * |grad ln rho| met on the way, which vanishes on an interatomic surface. An ascent that ends on a maximum of
+ * density 1e-8 or more further than 0.5 bohr from every listed attractor gives pt to the listed attractor nearest to
+ * pt, whether or not unlisted_out is given; unlisted_out (may be NULL) is then set to 1, and left alone otherwise. */
 QTAIM_INTERNAL int32_t qtaim_basin_owner(const qtaim_basin_field *fd, const double pt[3], double lat_tol,
                                          double *scratch, double *gmin_out, int *unlisted_out);
 /* An ascent that comes within its capture radius of an attractor is taken to be in that basin. This checks the balls:

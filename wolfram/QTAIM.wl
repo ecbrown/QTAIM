@@ -981,6 +981,15 @@ unlistedMaximumWL[tab_, cur_, d_] := TrueQ[d > $unlisted] && Module[{top = logDe
     AllTrue[Flatten[Table[cur + sg 0.05 UnitVector[3, k], {k, 3}, {sg, {1, -1}}], 1], logDensityWL[tab, #][[1]] < top &]
 ];
 
+(* the listed attractor (0-based) nearest to x; of equal distances the first; mirrors qtaim_nearest_attractor *)
+nearestAttractorWL[attXYZ_, x_] := First[Ordering[Map[Total[(x - #)^2] &, attXYZ], 1]] - 1;
+
+(* {owner, gMin, unlisted} of an ascent from pt that stopped at cur, d from the nearest attractor (minA, 1-based): on a
+   maximum the list lacks, pt goes to the listed attractor nearest to pt, so that the basin of such a maximum is
+   shared among the listed attractors by distance; mirrors qtaim_ascent_stopped *)
+stoppedOwnerWL[attXYZ_, pt_, cur_, tab_, d_, minA_, gMin_] := Module[{u = unlistedMaximumWL[tab, cur, d]},
+  {If[u, nearestAttractorWL[attXYZ, N[pt]], minA - 1], gMin, u}];
+
 (* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest
    |grad ln rho| met on the way, whether the ascent ended on a maximum missing from the list}; mirrors
    qtaim_basin_owner. *)
@@ -1010,7 +1019,7 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
     If[d1 < attCap[[minA]], Return[{minA - 1, gMin, False}, Module]];
 
     gn1 = Norm[g1];
-    If[gn1 < 10^-14, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]];
+    If[gn1 < 10^-14, Return[stoppedOwnerWL[attXYZ, pt, cur, tab, d1, minA, gMin], Module]];
     k1 = g1 / gn1;
 
     hMax = If[d1 > 4.0, 0.18 * d1, Min[0.22, 0.35 * d1]];
@@ -1089,11 +1098,11 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
       h = sl,
       {bt, 1, 24}
     ];
-    If[!accepted, Return[{minA - 1, gMin, unlistedMaximumWL[tab, cur, d1]}, Module]],
+    If[!accepted, Return[stoppedOwnerWL[attXYZ, pt, cur, tab, d1, minA, gMin], Module]],
     {step, 1, 6000}
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
-  {First[Ordering[dists, 1]] - 1, gMin, unlistedMaximumWL[tab, cur, Min[dists]]}
+  stoppedOwnerWL[attXYZ, pt, cur, tab, Min[dists], First[Ordering[dists, 1]], gMin]
 ];
 
 (* The density as the basin integration sees it; mirrors qtaim_basin_field. The attractors are a list of their own,
@@ -1145,7 +1154,8 @@ captureDirectionsWL[fld_, a_] := Module[{att = fld["attXYZ"], to},
 ];
 captureBallWL[wfn_, fld_, cap_, a_, r_] := Module[{f = Join[fld, <|"attCap" -> ReplacePart[cap, a -> r/8]|>]},
   AllTrue[captureDirectionsWL[fld, a],
-    First[basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] == a - 1 &]
+    (* an ascent that ends on a maximum the list lacks does not end on the ball's attractor *)
+    Function[{o}, o[[1]] == a - 1 && !o[[3]]][basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] &]
 ];
 fitCaptureWL[wfn_, fld_] := Module[{cap = N[fld["attCap"]], bad = 0, r, ok, reduced},
   If[Length[fld["attXYZ"]] <= 1, Return[{fld, 0}, Module]];
