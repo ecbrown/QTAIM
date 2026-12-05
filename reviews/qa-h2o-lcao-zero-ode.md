@@ -86,3 +86,9 @@ Banner item added 5 December 2026 at the maintainer's request: the statement tha
 selects an oxygen subsystem bounded by zero-flux walls, and the heading of section 2 that calls the Liouville equation a
 Schwinger boundary-variation equivalence, have not been shown. The equation ⟨∇ρ ∇Θ⟩₀ = 0 with ∇Θ = −n δ is the zero-flux
 condition itself.
+
+2026-12-05, text corrected (draft): section 1 no longer says that the regional action principle selects the oxygen
+subsystem; its walls satisfy ∇ρ·n = 0, stated as a condition that defines the atom, under which L(Ω) = K(Ω) − G(Ω)
+vanishes. The heading of the Liouville equation in section 2 drops the Schwinger equivalence, and the opening of that
+section calls the Γchem scalar non-negative. The banner item on the action principle goes. No number changed. Not
+independently reviewed; `review.status` was not changed.

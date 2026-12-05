@@ -30,8 +30,7 @@
   ],
   "qa-h2o-lcao-zero-ode": [
    "The critical points are not certified in a rigorous sense: libqtaim's flag is a local sampled test. An independent search found no further points for this density, which is not a proof.",
-   "The ray-integrator oxygen population 9.166376 appears high by about 1.7 × 10⁻⁴ electron; two other determinations and the audit give 9.1662.",
-   "Noted 5 December 2026: the page says that Schwinger's regional action principle selects an oxygen subsystem bounded by walls with ∇ρ·n = 0, and heads the Liouville equation of section 2 as a Schwinger boundary-variation equivalence. Neither has been shown: zero flux on every patch is a condition that defines the atom, and that equation restates it."
+   "The ray-integrator oxygen population 9.166376 appears high by about 1.7 × 10⁻⁴ electron; two other determinations and the audit give 9.1662."
   ],
   "research-bader-keith": [
    "In section 1 the field response of the H₂⁺ atomic population, 3.8729948, is low: the audit's converged value is 3.874155.",
