@@ -28,3 +28,7 @@ stack overflow for very high angular momenta, fixes not yet merged) is removed. 
 against PySCF in the same basis: 1.9e-12 Eh, gate 1e-9); stack1_angular_bounds and its amalgamated build pass.
 Also CONVENTIONS.md: q(Li) ≈ +0.99 (section 5, as on this page); derivative orders 0..2 (Principle 2; the library
 refuses higher); minimal coupling π = −i∇ + A for B in ħ/(|e| a0²) (section 3; the code uses E_dia = B²⟨r⊥²⟩/8).
+
+The change of 5 December (banner item removed; CONVENTIONS.md q(Li), derivative orders, minimal coupling) was
+reviewed independently the same day (reviews/site-doc171-2026-12-05.md) and passed. The review covers these changes,
+not the page's other numbers or citations.
