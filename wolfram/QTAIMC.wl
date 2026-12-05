@@ -42,6 +42,24 @@ qtaimCComptonErfCoulomb::usage = "qtaimCComptonErfCoulomb[r, lambdaC] calls qtai
 qtaimCH2pLChemMaxDiag::usage = "qtaimCH2pLChemMaxDiag[paramsAssoc] calls qtaim_h2p_lchem_max_diag_flat in libqtaim.";
 qtaimCH2pLChemMax::usage = "qtaimCH2pLChemMax[paramsAssoc] calls qtaim_h2p_lchem_max_flat in libqtaim.";
 
+qtaimCWfnHandle::usage = "qtaimCWfnHandle[id] is a live libqtaim wavefunction handle made by qtaimCLoadWfn or qtaimCCreateWfn. Every qtaimC* call that takes a spec Association also takes a handle. Release it with qtaimCDestroyWfn.";
+qtaimCLoadWfn::usage = "qtaimCLoadWfn[path] loads a classic .wfn, Wide-WFN or .wfx / QTAIM-WFX-3.0 file with qtaim_wfn_load_file and gives a handle, or Failure with the C status in \"Code\".";
+qtaimCCreateWfn::usage = "qtaimCCreateWfn[spec] makes a persistent handle from a spec Association with qtaim_wfn_create_gto.";
+qtaimCDestroyWfn::usage = "qtaimCDestroyWfn[handle] releases the handle; later use of it gives Failure.";
+qtaimCWithWfn::usage = "qtaimCWithWfn[pathOrSpec, f] applies f to a handle and releases the handle afterwards, also on abort.";
+qtaimCWfnInfo::usage = "qtaimCWfnInfo[source] gives atom, AO and electron counts, nuclear charges and coordinates, the pair-density (XC) tier and, for a loaded file, the format, orthonormality error and permutation repair flag.";
+qtaimCXCInfo::usage = "qtaimCXCInfo[source] calls qtaim_wfn_xc_info.";
+qtaimCSetRHFExchangeCumulant::usage = "qtaimCSetRHFExchangeCumulant[handle] calls qtaim_wfn_set_rhf_exchange_cumulant and gives its status.";
+qtaimCSet1eExactCumulant::usage = "qtaimCSet1eExactCumulant[handle] calls qtaim_wfn_set_1e_exact_cumulant and gives its status.";
+qtaimCSetCumulantModes::usage = "qtaimCSetCumulantModes[handle, {<|\"lambda\" -> l, \"aoMat\" -> m|>, ...}] calls qtaim_wfn_set_cumulant_modes and gives its status; {} asks for Hartree only.";
+qtaimCSetActive2RDM::usage = "qtaimCSetActive2RDM[handle, <|\"nInact\", \"inactIdx\" (0-based, Automatic), \"nAct\", \"actIdx\", \"refMOs\" (None), \"rdm1\" (nAct x nAct), \"rdm2\" (nAct^4, chemist order)|>] calls qtaim_wfn_set_active_2rdm and gives its status.";
+qtaimCSetXCMetadata::usage = "qtaimCSetXCMetadata[handle, tier, truncResidual, lambdaC] calls qtaim_wfn_set_xc_metadata and gives its status.";
+qtaimCWriteWideWfn::usage = "qtaimCWriteWideWfn[source, path] calls qtaim_wfn_write_wide_wfn and gives its status.";
+qtaimCWriteWFX3::usage = "qtaimCWriteWFX3[source, path] calls qtaim_wfn_write_wfx3 and gives its status.";
+qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path.";
+qtaimCIntegrateBasinsSym::usage = "qtaimCIntegrateBasinsSym[source, nTheta, nPhi, nRad, computeIQA, symMode, unfold, backend, nThreads] calls qtaim_integrate_basins_sym (symMode 1 maximal, 0 C1).";
+qtaimCIntegrateBasinsTol::usage = "qtaimCIntegrateBasinsTol[source, nTheta, nPhi, tolN, tolL, computeIQA, backend, nThreads] calls qtaim_integrate_basins_tol and gives the atoms and their radial error reports.";
+
 Begin["`Private`"];
 
 If[!AssociationQ[$ffi], $ffi = <||>];
@@ -61,6 +79,22 @@ $ffiSigs = <|
   "ctxCreate"     -> {"qtaim_ctx_create", {"CInt", "CInt"} -> "OpaqueRawPointer"},
   "ctxDestroy"    -> {"qtaim_ctx_destroy", {"OpaqueRawPointer"} -> "Void"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnLoadFile" -> {"qtaim_wfn_load_file", {"RawPointer"::["UnsignedInteger8"], ptrInt32Type, ptrDoubleType, ptrInt32Type, ptrInt32Type} -> "OpaqueRawPointer"},
+  "wfnNAtoms"    -> {"qtaim_wfn_natoms", {"OpaqueRawPointer"} -> "CInt"},
+  "wfnNElec"     -> {"qtaim_wfn_nelec", {"OpaqueRawPointer"} -> "CDouble"},
+  "wfnXCInfo"    -> {"qtaim_wfn_xc_info", {"OpaqueRawPointer", ptrInt32Type, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnSetXCMeta" -> {"qtaim_wfn_set_xc_metadata", {"OpaqueRawPointer", "CInt", "CDouble", "CDouble"} -> "CInt"},
+  "wfnSetRHF"    -> {"qtaim_wfn_set_rhf_exchange_cumulant", {"OpaqueRawPointer"} -> "CInt"},
+  "wfnSet1e"     -> {"qtaim_wfn_set_1e_exact_cumulant", {"OpaqueRawPointer"} -> "CInt"},
+  "wfnSetAct"    -> {"qtaim_wfn_set_active_2rdm", {"OpaqueRawPointer", "CInt", ptrInt32Type, "CInt", ptrInt32Type, "OpaqueRawPointer", ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnSetActRef" -> {"qtaim_wfn_set_active_2rdm", {"OpaqueRawPointer", "CInt", ptrInt32Type, "CInt", ptrInt32Type, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "wfnWriteWide" -> {"qtaim_wfn_write_wide_wfn", {"OpaqueRawPointer", "RawPointer"::["UnsignedInteger8"]} -> "CInt"},
+  "wfnWriteWFX3" -> {"qtaim_wfn_write_wfx3", {"OpaqueRawPointer", "RawPointer"::["UnsignedInteger8"]} -> "CInt"},
+  "traceBondPath" -> {"qtaim_trace_bond_path", {"OpaqueRawPointer", ptrDoubleType, "CInt", "CDouble", "CInt", ptrDoubleType, ptrInt32Type} -> "CInt"},
+  "basinsSym"    -> {"qtaim_integrate_basins_sym", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CInt", "CInt", "CInt",
+      "RawPointer"::["Integer64"], ptrInt32Type, "OpaqueRawPointer", ptrDoubleType} -> "CInt"},
+  "basinsTol"    -> {"qtaim_integrate_basins_tol", {"OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CDouble", "CDouble", "CInt",
+      "RawPointer"::["Integer64"], "RawPointer"::["Integer64"]} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
       "CInt", ptrDoubleType, ptrDoubleType,
       "CInt", ptrInt32Type, ptrInt32Type, ptrInt32Type,
@@ -178,22 +212,59 @@ qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
   Partition[flat, mMax + 1]
 ];
 
-(* Helper: build C qtaim_wfn* handle from the exact same Association spec used by QTAIM`qtaimCreateGTOWfn *)
-(* qtaim_wfn_create_gto returns no handle for angular momentum outside 0..6 *)
-withCWfn[spec_Association, bodyFn_] /; !AllTrue[Lookup[spec["shells"], "l"], IntegerQ[#] && 0 <= # <= 6 &] :=
-  Failure["UnsupportedAngularMomentum", <|"l" -> Lookup[spec["shells"], "l"], "Maximum" -> 6|>];
+(* Wavefunction sources. Every call takes either a spec Association (the one of QTAIM`qtaimCreateGTOWfn; a handle is
+   made and released inside the call) or a persistent handle qtaimCWfnHandle[id] from qtaimCLoadWfn / qtaimCCreateWfn.
+   C trusts the array sizes it is given, so the shapes are checked here. *)
+If[!AssociationQ[$handles], $handles = <||>];
+If[!IntegerQ[$handleCount], $handleCount = 0];
 
-(* nor for an exponent outside [1*^-30, 1*^30] or any number that is not real and finite *)
-specNumbersQ[spec_Association] := AllTrue[Flatten[{spec["atomicZ"], spec["atomXYZ"], spec["noOcc"], spec["noC"],
-      Lookup[spec["shells"], "exponents"], Lookup[spec["shells"], "coeffs"]}], NumericQ[#] && Element[N[#], Reals] &] &&
+nullPtrQ[p_] := MatchQ[p, OpaqueRawPointer[0]];
+realsQ[x_] := AllTrue[Flatten[{x}], NumericQ[#] && Element[N[#], Reals] &];
+pointsQ[x_] := MatrixQ[x, NumericQ] && Dimensions[x][[2]] === 3 && realsQ[x];
+vec3Q[x_] := VectorQ[x, NumericQ] && Length[x] === 3;
+
+(* shape faults of a spec; {} if none. Values (finiteness, exponent range, 1*^6 bohr) are judged by C or below *)
+specFault[spec_Association] := Module[{z, xyz, sh, cart, occ, c, nao, modes},
+  If[!AllTrue[{"atomicZ", "atomXYZ", "shells", "noOcc", "noC"}, KeyExistsQ[spec, #] &], Return["MissingKey", Module]];
+  {z, xyz, sh, occ, c} = Lookup[spec, {"atomicZ", "atomXYZ", "shells", "noOcc", "noC"}];
+  cart = Lookup[spec, "cart", 0];
+  Which[
+    !(VectorQ[z] && Length[z] >= 1), "atomicZ",
+    !(MatrixQ[xyz] && Dimensions[xyz] === {Length[z], 3}), "atomXYZ",
+    !MemberQ[{0, 1}, cart], "cart",
+    !(ListQ[sh] && Length[sh] >= 1 && AllTrue[sh, AssociationQ]), "shells",
+    !AllTrue[sh, IntegerQ[#["atom"]] && 1 <= #["atom"] <= Length[z] &], "shellAtom",
+    !AllTrue[sh, VectorQ[#["exponents"]] && Length[#["exponents"]] >= 1 && VectorQ[#["coeffs"]] &&
+        Length[#["coeffs"]] === Length[#["exponents"]] &], "shellPrimitives",
+    !(VectorQ[occ] && Length[occ] >= 1), "noOcc",
+    True,
+      nao = Total[Map[qtaimCShellNComp[#["l"], cart] &, sh]];
+      modes = Lookup[spec, "cumulantModes", Automatic];
+      Which[
+        !(MatrixQ[c] && Dimensions[c] === {Length[occ], nao}), "noC",
+        ListQ[modes] && !modesShapeQ[modes, nao], "cumulantModes",
+        True, None]
+  ]
+];
+
+modesShapeQ[modes_List, nao_] := AllTrue[modes, AssociationQ[#] && NumericQ[#["lambda"]] &&
+    MatrixQ[#["aoMat"]] && Dimensions[#["aoMat"]] === {nao, nao} &];
+
+specNumbersQ[spec_Association] := realsQ[{spec["atomicZ"], spec["atomXYZ"], spec["noOcc"], spec["noC"],
+      Lookup[spec["shells"], "exponents"], Lookup[spec["shells"], "coeffs"]}] &&
   AllTrue[Flatten[Lookup[spec["shells"], "exponents"]], 1.*^-30 <= N[#] <= 1.*^30 &];
 
-withCWfn[spec_Association, bodyFn_] /; !specNumbersQ[spec] := Failure["InvalidNumber", <||>];
-
-withCWfn[spec_Association, bodyFn_] := Module[
-  {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, nAtoms, nShells,
-   shAtom0, shL, shNP, expsFlat, cfsFlat, pZ, pXYZ, pShA, pShL, pShN, pExp, pCf, pOcc, pC,
-   wfnPtr, modes, nModes, pLams, pMats, res},
+(* a new C handle from a spec, or Failure; the caller releases it *)
+newCWfn[spec_Association] := Module[
+  {atomicZ, atomXYZ, shells, cart, coeffsNorm, noOcc, noC, ls, fault, wfnPtr, modes, rc},
+  ls = If[ListQ[Lookup[spec, "shells"]], Quiet[Lookup[spec["shells"], "l"]], {}];
+  (* qtaim_wfn_create_gto returns no handle for angular momentum outside 0..6 *)
+  If[!AllTrue[ls, IntegerQ[#] && 0 <= # <= 6 &],
+    Return[Failure["UnsupportedAngularMomentum", <|"l" -> ls, "Maximum" -> 6|>], Module]];
+  fault = specFault[spec];
+  If[fault =!= None, Return[Failure["InvalidSpec", <|"Fault" -> fault|>], Module]];
+  (* nor for an exponent outside [1*^-30, 1*^30] or any number that is not real and finite *)
+  If[!specNumbersQ[spec], Return[Failure["InvalidNumber", <||>], Module]];
   atomicZ = N[spec["atomicZ"]];
   atomXYZ = N[spec["atomXYZ"]];
   shells = spec["shells"];
@@ -201,49 +272,249 @@ withCWfn[spec_Association, bodyFn_] := Module[
   coeffsNorm = Lookup[spec, "coeffsAreNorm", 1];
   noOcc = N[spec["noOcc"]];
   noC = N[spec["noC"]];
-  nAtoms = Length[atomicZ];
-  nShells = Length[shells];
-  shAtom0 = Map[Function[{s}, s["atom"] - 1], shells];
-  shL = Map[Function[{s}, s["l"]], shells];
-  shNP = Map[Function[{s}, Length[s["exponents"]]], shells];
-  expsFlat = Flatten[Map[Function[{s}, N[s["exponents"]]], shells]];
-  cfsFlat  = Flatten[Map[Function[{s}, N[s["coeffs"]]], shells]];
-
-  pZ   = allocDouble[atomicZ];
-  pXYZ = allocDouble[atomXYZ];
-  pShA = allocInt32[shAtom0];
-  pShL = allocInt32[shL];
-  pShN = allocInt32[shNP];
-  pExp = allocDouble[expsFlat];
-  pCf  = allocDouble[cfsFlat];
-  pOcc = allocDouble[noOcc];
-  pC   = allocDouble[noC];
-
   wfnPtr = ffi["wfnCreate"][
-    nAtoms, pZ, pXYZ,
-    nShells, pShA, pShL, pShN, pExp, pCf,
+    Length[atomicZ], allocDouble[atomicZ], allocDouble[atomXYZ],
+    Length[shells], allocInt32[Map[#["atom"] - 1 &, shells]], allocInt32[Map[#["l"] &, shells]],
+    allocInt32[Map[Length[#["exponents"]] &, shells]],
+    allocDouble[Map[#["exponents"] &, shells]], allocDouble[Map[#["coeffs"] &, shells]],
     cart, coeffsNorm,
-    Length[noOcc], pOcc, pC
+    Length[noOcc], allocDouble[noOcc], allocDouble[noC]
   ];
-
+  (* C refuses here, among others, a coordinate beyond 1*^6 bohr *)
+  If[nullPtrQ[wfnPtr], Return[Failure["CWfnCreateRefused", <||>], Module]];
   modes = Lookup[spec, "cumulantModes", Automatic];
   If[ListQ[modes] && Length[modes] > 0,
-    nModes = Length[modes];
-    pLams = allocDouble[Map[Function[{m}, m["lambda"]], modes]];
-    pMats = allocDouble[Map[Function[{m}, m["aoMat"]], modes]];
-    With[{rc = ffi["wfnSetCumulant"][wfnPtr, nModes, pLams, pMats]},
-      If[rc != 0,
-        ffi["wfnDestroy"][wfnPtr];
-        Return[Failure["CCumulantError", <|"Code" -> rc|>], Module]]]
+    rc = setModesPtr[wfnPtr, modes];
+    If[rc != 0,
+      ffi["wfnDestroy"][wfnPtr];
+      Return[Failure["CCumulantError", <|"Code" -> rc|>], Module]]
   ];
+  wfnPtr
+];
 
-  res = bodyFn[wfnPtr];
-  ffi["wfnDestroy"][wfnPtr];
-  res
+setModesPtr[wfnPtr_, modes_List] := If[modes === {},
+  ffi["wfnSetCumulant"][wfnPtr, 0, allocZeroDouble[1], allocZeroDouble[1]],
+  ffi["wfnSetCumulant"][wfnPtr, Length[modes], allocDouble[Map[#["lambda"] &, modes]],
+    allocDouble[Map[#["aoMat"] &, modes]]]
+];
+
+registerHandle[ptr_, extra_Association] := (
+  $handleCount++;
+  $handles[$handleCount] = Join[<|"ptr" -> ptr|>, extra];
+  qtaimCWfnHandle[$handleCount]
+);
+
+withCWfn[qtaimCWfnHandle[id_], bodyFn_] := If[KeyExistsQ[$handles, id],
+  bodyFn[$handles[id]["ptr"]],
+  Failure["CWfnDestroyed", <|"Handle" -> id|>]
+];
+
+withCWfn[spec_Association, bodyFn_] := Module[{ptr = newCWfn[spec]},
+  If[FailureQ[ptr], Return[ptr, Module]];
+  WithCleanup[bodyFn[ptr], ffi["wfnDestroy"][ptr]]
+];
+
+qtaimCCreateWfn[spec_Association] := Module[{ptr = newCWfn[spec]},
+  If[FailureQ[ptr], ptr, registerHandle[ptr, <||>]]
+];
+
+$formatNames = {"Unknown", "WFNClassic", "WideWFN", "WFX10", "PGAWFX20", "QTAIMWFX3"};
+
+qtaimCLoadWfn[path_String] := Module[{pFmt, pErr, pPerm, pSt, ptr, st, fmt},
+  pFmt = allocZeroInt32[1];
+  pErr = allocZeroDouble[1];
+  pPerm = allocZeroInt32[1];
+  pSt = allocZeroInt32[1];
+  ptr = ffi["wfnLoadFile"][RawMemoryExport[ExpandFileName[path]], pFmt, pErr, pPerm, pSt];
+  st = First[RawMemoryImport[pSt, {"List", 1}]];
+  If[nullPtrQ[ptr], Return[Failure["CWfnLoadError", <|"Code" -> st, "Path" -> path|>], Module]];
+  fmt = First[RawMemoryImport[pFmt, {"List", 1}]];
+  registerHandle[ptr, <|"load" -> <|"path" -> path, "format" -> fmt, "formatName" -> $formatNames[[fmt + 1]],
+    "orthoError" -> First[RawMemoryImport[pErr, {"List", 1}]],
+    "permRepaired" -> First[RawMemoryImport[pPerm, {"List", 1}]], "status" -> st|>|>]
+];
+
+qtaimCDestroyWfn[qtaimCWfnHandle[id_]] := If[KeyExistsQ[$handles, id],
+  ffi["wfnDestroy"][$handles[id]["ptr"]];
+  KeyDropFrom[$handles, id];
+  Null,
+  Failure["CWfnDestroyed", <|"Handle" -> id|>]
+];
+
+SetAttributes[qtaimCWithWfn, HoldRest];
+qtaimCWithWfn[source_, f_] := Module[{h},
+  h = Switch[source, _String, qtaimCLoadWfn[source], _Association, qtaimCCreateWfn[source], _, source];
+  If[FailureQ[h], Return[h, Module]];
+  WithCleanup[f[h], qtaimCDestroyWfn[h]]
+];
+
+xcTierNames = {"NONE", "EXACT_2RDM", "LOWRANK_MODES", "KS_DFT", "HF_EXCHANGE", "UNAVAILABLE"};
+
+xcInfoPtr[ptr_] := Module[{pT = allocZeroInt32[1], pR = allocZeroDouble[1], pL = allocZeroDouble[1], rc, t},
+  rc = ffi["wfnXCInfo"][ptr, pT, pR, pL];
+  If[rc != 0, Return[Failure["CXCInfoError", <|"Code" -> rc|>], Module]];
+  t = First[RawMemoryImport[pT, {"List", 1}]];
+  <|"xcTier" -> t, "xcTierName" -> If[0 <= t <= 5, xcTierNames[[t + 1]], "?"],
+    "truncResidual" -> First[RawMemoryImport[pR, {"List", 1}]], "lambdaC" -> First[RawMemoryImport[pL, {"List", 1}]]|>
+];
+
+qtaimCXCInfo[source_] := withCWfn[source, Function[{ptr}, xcInfoPtr[ptr]]];
+
+(* a number as printf writes it, read as a machine number *)
+cNumber[s_String] := Module[{p = StringSplit[s, "e"]},
+  N[ToExpression[First[p] <> "`30"] 10^If[Length[p] == 2, ToExpression[StringDelete[p[[2]], "+"]], 0]]];
+
+(* C has no accessor for the nuclei of a handle: they are read back from a Wide-WFN written to a temporary file, which
+   holds coordinates with 17 digits and charges with 10 decimals *)
+geometryPtr[ptr_] := Module[{file, rc, lines, rows},
+  file = CreateFile[];
+  rc = ffi["wfnWriteWide"][ptr, RawMemoryExport[file]];
+  If[rc != 0, DeleteFile[file]; Return[Failure["CGeometryError", <|"Code" -> rc|>], Module]];
+  lines = Take[StringSplit[ReadString[file], "\n"], 2 + ffi["wfnNAtoms"][ptr]];
+  DeleteFile[file];
+  rows = Map[StringSplit, Drop[lines, 2]];
+  <|"atomicZ" -> Map[cNumber[#[[-1]]] &, rows],
+    "atomXYZ" -> Map[Map[cNumber, #[[5 ;; 7]]] &, rows]|>
+];
+
+geometryFor[spec_Association, ptr_] := <|"atomicZ" -> N[spec["atomicZ"]], "atomXYZ" -> N[spec["atomXYZ"]]|>;
+geometryFor[_qtaimCWfnHandle, ptr_] := geometryPtr[ptr];
+
+qtaimCWfnInfo[source_] := withCWfn[
+  source,
+  Function[{ptr},
+    Join[
+      <|"nAtoms" -> ffi["wfnNAtoms"][ptr], "nAO" -> ffi["wfnNAO"][ptr], "nElectrons" -> ffi["wfnNElec"][ptr]|>,
+      geometryPtr[ptr],
+      xcInfoPtr[ptr],
+      If[MatchQ[source, _qtaimCWfnHandle], Lookup[$handles[First[source]], "load", <||>], <||>]
+    ]
+  ]
+];
+
+(* the setters change a handle, so they take handles only *)
+qtaimCSetRHFExchangeCumulant[h_qtaimCWfnHandle] := withCWfn[h, Function[{p}, ffi["wfnSetRHF"][p]]];
+qtaimCSet1eExactCumulant[h_qtaimCWfnHandle] := withCWfn[h, Function[{p}, ffi["wfnSet1e"][p]]];
+qtaimCSetXCMetadata[h_qtaimCWfnHandle, tier_Integer, resid_, lambdaC_] :=
+  withCWfn[h, Function[{p}, ffi["wfnSetXCMeta"][p, tier, N[resid], N[lambdaC]]]];
+qtaimCSetCumulantModes[h_qtaimCWfnHandle, modes_List] := withCWfn[h,
+  Function[{p},
+    If[!modesShapeQ[modes, ffi["wfnNAO"][p]], Failure["InvalidSpec", <|"Fault" -> "cumulantModes"|>],
+      setModesPtr[p, modes]]]];
+
+qtaimCSetActive2RDM[h_qtaimCWfnHandle, a_Association] := withCWfn[h,
+  Function[{p},
+    Module[{nao, nIn, nAct, inIdx, actIdx, ref, d1, d2, pIn, pAct, p1, p2},
+      nao = ffi["wfnNAO"][p];
+      nIn = Lookup[a, "nInact", 0];
+      nAct = Lookup[a, "nAct", 0];
+      If[!(IntegerQ[nIn] && IntegerQ[nAct]), Return[Failure["InvalidSpec", <|"Fault" -> "counts"|>], Module]];
+      (* negative counts go to C, which refuses them *)
+      inIdx = Replace[Lookup[a, "inactIdx", Automatic], Automatic :> Range[0, nIn - 1]];
+      actIdx = Replace[Lookup[a, "actIdx", Automatic], Automatic :> Range[nIn, nIn + nAct - 1]];
+      ref = Lookup[a, "refMOs", None];
+      d1 = Flatten[{Lookup[a, "rdm1", {}]}];
+      d2 = Flatten[{Lookup[a, "rdm2", {}]}];
+      If[nIn >= 0 && nAct >= 0 && !(VectorQ[inIdx, IntegerQ] && Length[inIdx] === nIn && VectorQ[actIdx, IntegerQ] &&
+            Length[actIdx] === nAct && Length[d1] === nAct^2 && Length[d2] === nAct^4),
+        Return[Failure["InvalidSpec", <|"Fault" -> "sizes"|>], Module]];
+      (* C cannot know the number of rows of the reference orbitals *)
+      If[ref =!= None && !(MatrixQ[ref] && Dimensions[ref][[2]] === nao && AllTrue[Join[inIdx, actIdx], # < Length[ref] &]),
+        Return[Failure["InvalidSpec", <|"Fault" -> "refMOs"|>], Module]];
+      pIn = allocInt32Pad[inIdx];
+      pAct = allocInt32Pad[actIdx];
+      (* a non-finite value must reach C, which refuses it and withholds the pair density *)
+      p1 = allocDoublePad[d1];
+      p2 = allocDoublePad[d2];
+      If[ref === None,
+        ffi["wfnSetAct"][p, nIn, pIn, nAct, pAct, OpaqueRawPointer[0], p1, p2],
+        ffi["wfnSetActRef"][p, nIn, pIn, nAct, pAct, allocDouble[ref], p1, p2]
+      ]
+    ]
+  ]
+];
+
+allocInt32Pad[l_List] := If[l === {}, allocZeroInt32[1], allocInt32[l]];
+allocDoublePad[l_List] := If[l === {}, allocZeroDouble[1], allocDouble[l]];
+
+writeWfn[key_String, source_, path_String] :=
+  withCWfn[source, Function[{p}, ffi[key][p, RawMemoryExport[ExpandFileName[path]]]]];
+qtaimCWriteWideWfn[source_, path_String] := writeWfn["wfnWriteWide", source, path];
+qtaimCWriteWFX3[source_, path_String] := writeWfn["wfnWriteWFX3", source, path];
+
+qtaimCTraceBondPath[source_, bcpXYZ_?vec3Q, dirSign_Integer, stepBohr_: 0.02, maxSteps_Integer: 400] := withCWfn[
+  source,
+  Function[{ptr},
+    Module[{pPath, pTerm, n},
+      pPath = allocZeroDouble[3 * Max[2, maxSteps]];
+      pTerm = allocZeroInt32[1];
+      n = ffi["traceBondPath"][ptr, allocDouble[bcpXYZ], dirSign, N[stepBohr], maxSteps, pPath, pTerm];
+      If[n < 0, Return[Failure["CBondPathError", <|"Code" -> n|>], Module]];
+      <|"path" -> Partition[RawMemoryImport[pPath, {"List", 3 n}], 3],
+        "terminusAtom0Based" -> First[RawMemoryImport[pTerm, {"List", 1}]]|>
+    ]
+  ]
+];
+
+(* qtaim_atom_result is read as 19 eight-byte slots: {atom_index and padding, nuclear_charge, center[3], N, q,
+   dipole[3], volume, G, K, L, E_virial, V_IQA, E_IQA, dV_surf, lambda_loc}; there is no flat form of the calls that
+   fill it. dV_surf and lambda_loc are not computed by libqtaim and are not returned here. *)
+$atomSlots = 19;
+bitsToReals[ints_List] := ImportByteArray[ExportByteArray[ints, "Integer64"], "Real64"];
+atomStructC[slots_List, i_] := Module[{d = bitsToReals[Rest[slots]]},
+  <|"atomIndex" -> i - 1, "nuclearCharge" -> d[[1]], "center" -> d[[2 ;; 4]], atomRowC[d[[5 ;; 16]]]|>
+];
+
+qtaimCIntegrateBasinsSym[source_, nTheta_Integer: 14, nPhi_Integer: 28, nRad_Integer: 32, computeIQA_Integer: 1,
+  symMode_Integer: 1, unfold_Integer: 1, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  source,
+  Function[{wfnPtr},
+    Module[{ctx, n, pAt, pU, pSum, rc, slots, s},
+      n = ffi["wfnNAtoms"][wfnPtr];
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pAt = RawMemoryExport[ConstantArray[0, $atomSlots n], "Integer64"];
+      pU = allocZeroInt32[1];
+      pSum = allocZeroDouble[4];
+      rc = ffi["basinsSym"][ctx, wfnPtr, nTheta, nPhi, nRad, computeIQA, symMode, unfold, pAt, pU, OpaqueRawPointer[0], pSum];
+      slots = Partition[RawMemoryImport[pAt, {"List", $atomSlots n}], $atomSlots];
+      s = RawMemoryImport[pSum, {"List", 4}];
+      ffi["ctxDestroy"][ctx];
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinSymError", <|"Code" -> rc|>], Module]];
+      <|"status" -> rc,
+        (* without unfolding the rows of the atoms obtained by symmetry stay zero *)
+        "atoms" -> Table[atomStructC[slots[[a]], a], {a, n}],
+        "nUniqueComputed" -> First[RawMemoryImport[pU, {"List", 1}]],
+        "populationClosureResidual" -> s[[1]], "lagrangianSum" -> s[[2]], "totalEIQA" -> s[[3]], "maxAbsL" -> s[[4]]|>
+    ]
+  ]
+];
+
+qtaimCIntegrateBasinsTol[source_, nTheta_Integer: 14, nPhi_Integer: 28, tolN_: 5.*^-5, tolL_: 1.*^-5,
+  computeIQA_Integer: 1, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+  source,
+  Function[{wfnPtr},
+    Module[{ctx, n, pAt, pErr, rc, slots, errs},
+      n = ffi["wfnNAtoms"][wfnPtr];
+      ctx = ffi["ctxCreate"][backend, nThreads];
+      pAt = RawMemoryExport[ConstantArray[0, $atomSlots n], "Integer64"];
+      (* qtaim_basin_error: {radial_error_N, radial_error_L, n_points, n_unconverged_panels and padding} *)
+      pErr = RawMemoryExport[ConstantArray[0, 4 n], "Integer64"];
+      rc = ffi["basinsTol"][ctx, wfnPtr, nTheta, nPhi, N[tolN], N[tolL], computeIQA, pAt, pErr];
+      slots = Partition[RawMemoryImport[pAt, {"List", $atomSlots n}], $atomSlots];
+      errs = Partition[RawMemoryImport[pErr, {"List", 4 n}], 4];
+      ffi["ctxDestroy"][ctx];
+      If[! MemberQ[{0, -6}, rc], Return[Failure["CBasinTolError", <|"Code" -> rc|>], Module]];
+      <|"status" -> rc,
+        "atoms" -> Table[atomStructC[slots[[a]], a], {a, n}],
+        "errors" -> Table[With[{d = bitsToReals[errs[[a, 1 ;; 2]]]},
+          <|"radialErrorN" -> d[[1]], "radialErrorL" -> d[[2]], "nPoints" -> errs[[a, 3]],
+            "nUnconvergedPanels" -> BitAnd[errs[[a, 4]], 16^^FFFFFFFF]|>], {a, n}]|>
+    ]
+  ]
 ];
 
 qtaimCEvalDensityBatch[
-  spec_Association,
+  spec : _Association | _qtaimCWfnHandle,
   pts_List,
   derivOrder_Integer: 0,
   needKin_Integer: 0,
@@ -254,6 +525,7 @@ qtaimCEvalDensityBatch[
   Function[{wfnPtr},
     Module[{ctx, nPts, pPts, pRho, pGrad, pHess, pLap, pG, pK, rc, rhoL, gradL, hessL, lapL, gL, kL},
       ctx = ffi["ctxCreate"][backend, nThreads];
+      If[!pointsQ[pts], ffi["ctxDestroy"][ctx]; Return[Failure["InvalidPoints", <||>], Module]];
       nPts = Length[pts];
       pPts  = allocDouble[pts];
       pRho  = allocZeroDouble[nPts];
@@ -287,10 +559,11 @@ qtaimCEvalDensityBatch[
   ]
 ];
 
-qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] := withCWfn[
+qtaimCCertifyCriticalPoint[spec : _Association | _qtaimCWfnHandle, seedXYZ_List, halfWidth_: 1.*^-4] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{pSeed, pBuf, rc, b},
+      If[!(vec3Q[seedXYZ] && NumericQ[halfWidth]), Return[Failure["CCPError", <|"Code" -> -1|>], Module]];
       pSeed = allocDouble[seedXYZ];
       pBuf  = allocZeroDouble[14];
       rc = ffi["certifyCPFlat"][wfnPtr, pSeed, N[halfWidth], pBuf];
@@ -315,7 +588,7 @@ qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] :
   ]
 ];
 
-qtaimCSearchCriticalPoints[spec_Association, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
+qtaimCSearchCriticalPoints[spec : _Association | _qtaimCWfnHandle, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
   maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := withCWfn[
   spec,
   Function[{wfnPtr},
@@ -365,7 +638,7 @@ qtaimCSymmetricInertia[a_List, err_: None, tol_: 0.] := Module[{pA, pE, pOut, rc
 ];
 
 qtaimCEvalMaxwellFieldsBatch[
-  spec_Association,
+  spec : _Association | _qtaimCWfnHandle,
   pts_List,
   puncturedAtomA_Integer: -1,
   backend_Integer: 2,
@@ -375,6 +648,7 @@ qtaimCEvalMaxwellFieldsBatch[
   Function[{wfnPtr},
     Module[{ctx, nPts, pPts, pPT, pET, pPE, pEE, pU, rc, ptL, etL, peL, eeL, uL},
       ctx = ffi["ctxCreate"][backend, nThreads];
+      If[!pointsQ[pts], ffi["ctxDestroy"][ctx]; Return[Failure["InvalidPoints", <||>], Module]];
       nPts = Length[pts];
       pPts = allocDouble[pts];
       pPT  = allocZeroDouble[nPts];
@@ -404,10 +678,11 @@ qtaimCEvalMaxwellFieldsBatch[
   ]
 ];
 
-qtaimCRayBasinIntegrals[spec_Association, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] := withCWfn[
+qtaimCRayBasinIntegrals[spec : _Association | _qtaimCWfnHandle, atom_Integer, dir_List, tolN_, tolE_, computeIQA_Integer] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{pDir, pOut, rc},
+      If[!vec3Q[dir], Return[Failure["CRayError", <|"Code" -> -1|>], Module]];
       pDir = allocDouble[N[dir]];
       pOut = allocZeroDouble[11];
       rc = ffi["rayBasinIntegrals"][wfnPtr, atom, pDir, N[tolN], N[tolE], computeIQA, pOut];
@@ -417,7 +692,7 @@ qtaimCRayBasinIntegrals[spec_Association, atom_Integer, dir_List, tolN_, tolE_, 
   ]
 ];
 
-qtaimCIntegrateAtomAdaptive[spec_Association, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
+qtaimCIntegrateAtomAdaptive[spec : _Association | _qtaimCWfnHandle, atom_Integer, nTheta_Integer: 24, nPhi_Integer: 48,
   tolN_: 5.*^-5, tolE_: 3.*^-3, maxRays_Integer: 400000, computeIQA_Integer: 1, backend_Integer: 2,
   nThreads_Integer: 4] := withCWfn[
   spec,
@@ -443,11 +718,13 @@ basinReportC[r_] := <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radia
   "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "nPoints" -> Round[r[[7]]],
   "nUnconvergedPanels" -> Round[r[[8]]], "converged" -> Round[r[[9]]]|>;
 
-qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+qtaimCIntegrateAttractorBasin[spec : _Association | _qtaimCWfnHandle, attractors_List, target_Integer, nTheta_Integer: 24,
   nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pX, pAt, pRep, rc, b, r},
+      If[!pointsQ[attractors] && !(MatrixQ[attractors] && Dimensions[attractors][[2]] === 3),
+        Return[Failure["CBasinError", <|"Code" -> -1|>], Module]];
       ctx = ffi["ctxCreate"][backend, nThreads];
       pX = allocDouble[attractors];
       pAt = allocZeroDouble[14];
@@ -463,7 +740,7 @@ qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer,
   ]
 ];
 
-qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
+qtaimCIntegrateDensityBasins[spec : _Association | _qtaimCWfnHandle, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
   maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
   spec,
   Function[{wfnPtr},
@@ -492,7 +769,7 @@ qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer:
 ];
 
 qtaimCIntegrateBasins[
-  spec_Association,
+  spec : _Association | _qtaimCWfnHandle,
   nTheta_Integer: 14,
   nPhi_Integer: 28,
   nRad_Integer: 32,
@@ -502,10 +779,12 @@ qtaimCIntegrateBasins[
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
-    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut},
+    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut, geom},
+      geom = geometryFor[spec, wfnPtr];
+      If[FailureQ[geom], Return[geom, Module]];
       ctx = ffi["ctxCreate"][backend, nThreads];
-      atomicZ = N[spec["atomicZ"]];
-      atomXYZ = N[spec["atomXYZ"]];
+      atomicZ = geom["atomicZ"];
+      atomXYZ = geom["atomXYZ"];
       nAtoms = Length[atomicZ];
       pAtoms = allocZeroDouble[14 * nAtoms];
       pSum   = allocZeroDouble[4];
@@ -546,7 +825,7 @@ qtaimCIntegrateBasins[
 ];
 
 qtaimCIASGaussMaxwellZeroODE[
-  spec_Association,
+  spec : _Association | _qtaimCWfnHandle,
   atomCup_Integer,
   atomOther_Integer,
   rBallBohr_: 4.8,
@@ -584,7 +863,7 @@ qtaimCIASGaussMaxwellZeroODE[
 ];
 
 qtaimCIntegrateBasinsZeroODE[
-  spec_Association,
+  spec : _Association | _qtaimCWfnHandle,
   nTheta_Integer: 14,
   nPhi_Integer: 28,
   nRad_Integer: 32,
@@ -594,10 +873,12 @@ qtaimCIntegrateBasinsZeroODE[
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
-    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut},
+    Module[{ctx, nAtoms, pAtoms, pSum, rc, rows, sum4, atomicZ, atomXYZ, atomsOut, geom},
+      geom = geometryFor[spec, wfnPtr];
+      If[FailureQ[geom], Return[geom, Module]];
       ctx = ffi["ctxCreate"][backend, nThreads];
-      atomicZ = N[spec["atomicZ"]];
-      atomXYZ = N[spec["atomXYZ"]];
+      atomicZ = geom["atomicZ"];
+      atomXYZ = geom["atomXYZ"];
       nAtoms = Length[atomicZ];
       pAtoms = allocZeroDouble[14 * nAtoms];
       pSum   = allocZeroDouble[4];
@@ -637,7 +918,7 @@ qtaimCIntegrateBasinsZeroODE[
   ]
 ];
 
-qtaimCMDInt1e[spec_Association] := withCWfn[
+qtaimCMDInt1e[spec : _Association | _qtaimCWfnHandle] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{nao, pS, pT, pV, rc},

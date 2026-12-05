@@ -115,6 +115,9 @@ assertTrue[{cpFarWL["status"], cpFarWL["localTestPassed"]} === {-6, 0} && {cpFar
 assertTrue[Max[Abs[N[cpWL["xyz"]] - cpC["xyz"]]] < 1.*^-13, "Cross-stack BCP xyz parity"];
 assertTrue[Abs[N[cpWL["rho"]] - cpC["rho"]] < 1.*^-14, "Cross-stack BCP rho parity"];
 
+(* Files, handles, pair density, bond paths, symmetry-projected and tolerance basins *)
+Get[FileNameJoin[{srcDir, "wolfram", "TestQTAIMCallingCFiles.wl"}]];
+
 (* Critical-point search through the FFI. There is no native Wolfram mirror of the search, so each point is checked
    with the native certification, and H2+ has exactly two maxima and the bond point between them. *)
 cpsC = qtaimCSearchCriticalPoints[specH2p];
