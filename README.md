@@ -133,8 +133,14 @@ Two faults that the mirror planes had hidden are fixed as well:
   A wrong owner moved a crossing: on one ray of ethane by 4.4e-4 bohr in 1.7.0, and by 2.2e-3 bohr without the mirror
   planes. The points on either side of every change of owner are now ascended again at 3e-7 bohr per step, and
   bisection uses 3e-7 from the start. Results move by up to a few 1e-6 electron per atom (water: N(O) -5.9e-7, L(H)
-  from 2.5e-7 to -5.4e-9 hartree; LiH and LiF up to 2.5e-6), and integration takes 7 per cent longer on water and
-  30 per cent longer on ethane.
+  from 2.5e-7 to -5.4e-9 hartree; LiH and LiF up to 2.5e-6; Li₂ with its midpoint maximum listed, 5.3e-6 on the
+  midpoint basin, and the sum of N minus 6 goes from 1.1e-7 to 2.8e-6), and integration takes 7 per cent longer on
+  water and 30 per cent longer on ethane.
+- **What that fix does not catch:** only changes of owner that the points show are ascended again, so a wrong point
+  that hides a change stays. Against a run with every point at the fine tolerance, the hydrogen of LiH
+  (RHF/def2-TZVP) differs by 2e-6 electron (N = 1.897467494 against 1.897465480; L = -2.0e-6 against -1.5e-6
+  hartree), LiH in 6-31G* by 4.1e-7 and the central maximum of a three-Gaussian model by 2.2e-7. Water and Li₂ do
+  not differ and ethane differs by 6e-9. Every point at the fine tolerance would cost 30 to 60 per cent more time.
 
 With every atom integrated, tetrahedrane (RHF/def2-TZVP) now returns `QTAIM_OK` from `qtaim_integrate_basins`, where
 1.7.0 returned -6.
