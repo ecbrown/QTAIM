@@ -901,7 +901,7 @@
       "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra 𝒢 form",
       "source": "site/articles/research-horizon-ehrenfest-stress.html",
       "files": {},
-      "card": "Why full 3×3 stress traction σ · n = 0 has zero 2D surface by Rank–Nullity (det σ ≠ 0) and Frobenius helicity v₃ · (∇ × v₃) ≠ 0 on chiral H₂O₂, why Ehrenfest and E_tot · n = 0 break kinetic Hermiticity on H₂⁺ and Full-CI HeH⁺, and how the 2-RDM cumulant F_xc · n = 0 isolates the exchange–correlation hole.",
+      "card": "Why a wall of zero 3×3 stress traction σ · n = 0 needs det σ = 0, which fails at the tested point of chiral H₂O₂, why principal-stress planes are not integrable at a second point (v₃ · (∇ × v₃) ≠ 0), why Ehrenfest and E_tot · n = 0 break kinetic Hermiticity on H₂⁺ and Full-CI HeH⁺, and how the 2-RDM cumulant F_xc · n = 0 isolates the exchange–correlation hole.",
       "question": null,
       "edits": [],
       "extra_js": [],

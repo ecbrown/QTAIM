@@ -18,3 +18,5 @@
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
 
 2026-12-05, text corrected after this verdict (draft): the quantum stress as the matter part of a chosen momentum entry rather than the translation row (the row and its displacement-term identity stated for one non-relativistic particle), and the atom as a choice. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
+
+2026-12-05, further correction (draft): the stress-traction obstruction is stated at the points tested (section 1, its table and the summary card): a zero-traction wall needs det σ = 0 on it, no surface orthogonal to the tensile eigenvector passes through the second point, and whether walls of zero traction exist elsewhere is not shown. Not independently reviewed; `review.status` was not changed.
