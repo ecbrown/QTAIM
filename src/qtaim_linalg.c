@@ -401,7 +401,25 @@ int32_t qtaim_hermitian_eig(
         return rc;
     }
 
-    /* Select n symplectic-orthogonal representatives (projecting out both w_m and J w_m) */
+    /* Select n symplectic-orthogonal representatives (projecting out both w_m and J w_m), scanning the columns in
+     * order and taking each column whose residual after the projection is at least t_sel.
+     *
+     * Why the scan cannot end short. The 2n columns of V2 are orthonormal. After k representatives the picked
+     * vectors w_m, J w_m span a space P of dimension 2k (J maps P onto itself and is antisymmetric, so J w is
+     * orthogonal to P when w is), and the squared residuals |(I - P) c|^2 of the 2n columns sum to exactly 2n - 2k.
+     * A skipped column stays below t_sel (P only grows), a picked one is 0. A scan that ended with k < n
+     * representatives would have examined all 2n columns, so 2(n - k) < (2n - k) t_sel^2, which for k = n - 1 needs
+     * (n + 1) t_sel^2 > 2. Hence any t_sel with (n + 1) t_sel^2 < 2 completes the scan; t_sel^2 = 1/(n + 1) is half
+     * that bound.
+     *
+     * Why the threshold is not small. Normalising a residual r divides its error, that of the projection and that of
+     * the eigenvectors, by r. The eigenvectors of a cluster of close eigenvalues carry errors far above machine
+     * precision. With the earlier threshold r >= 1e-7, a column of a repeated eigenvalue that the picks already
+     * spanned, kept above 1e-7 only by such errors, could be taken as a further representative, and the eigenvalue of
+     * a later column was then lost with QTAIM_OK (BCC Li, a = 5.7751 bohr, nk 7, gcc: an overlap matrix came back
+     * without its largest eigenvalue; tests/test_eigensolvers.c). With t_sel^2 = 1/(n + 1) the errors grow by at most
+     * sqrt(n + 1), and a spanned column, whose residual is only such errors, cannot pass. */
+    const double t_sel = 1.0 / sqrt((double)n + 1.0);
     int32_t n_sel = 0;
     double *cand = (double *)malloc((size_t)n2 * sizeof(double));
     for (int32_t col = 0; col < n2 && n_sel < n; ++col) {
@@ -417,7 +435,7 @@ int32_t qtaim_hermitian_eig(
         double nrm = 0.0;
         for (int32_t r = 0; r < n2; ++r) nrm += cand[r] * cand[r];
         nrm = sqrt(nrm);
-        if (nrm < 1e-7) continue;
+        if (nrm < t_sel) continue;
         for (int32_t r = 0; r < n2; ++r) cand[r] /= nrm;
 
         evals_out[n_sel] = ev2[col];
@@ -505,6 +523,13 @@ int32_t qtaim_quat_eig(
         return rc;
     }
 
+    /* The count of qtaim_hermitian_eig with four vectors per representative: after k of them the picked vectors span
+     * a space of dimension 4k (closed under the three right multiplications, which are antisymmetric), and the
+     * squared residuals of the 4n columns sum to 4n - 4k. A scan that ended short would need
+     * 4(n - k) < (4n - k) t_sel^2, for k = n - 1 (3n + 1) t_sel^2 > 4. Hence any t_sel with (3n + 1) t_sel^2 < 4
+     * completes the scan; t_sel^2 = 2/(3n + 1) is half that bound, and a column that the picks already span cannot
+     * pass (see there). */
+    const double t_sel = sqrt(2.0 / (3.0 * (double)n + 1.0));
     int32_t n_sel = 0;
     double *cand = (double *)malloc((size_t)n4 * sizeof(double));
     for (int32_t col = 0; col < n4 && n_sel < n; ++col) {
@@ -520,7 +545,7 @@ int32_t qtaim_quat_eig(
         double nrm = 0.0;
         for (int32_t r = 0; r < n4; ++r) nrm += cand[r] * cand[r];
         nrm = sqrt(nrm);
-        if (nrm < 1e-7) continue;
+        if (nrm < t_sel) continue;
         for (int32_t r = 0; r < n4; ++r) cand[r] /= nrm;
 
         evals_out[n_sel] = ev4[col];

@@ -203,7 +203,9 @@ QTAIM_API int32_t qtaim_dsyev(
     double *evals_out,
     double *evecs_out);
 
-/* Zero-_Complex Hermitian eigensolver (H = A_re + i A_im, evals[n] ascending, U_re[n*n], U_im[n*n]) */
+/* Zero-_Complex Hermitian eigensolver (H = A_re + i A_im, evals[n] ascending, U_re[n*n], U_im[n*n]). Up to 1.7.0
+ * this and qtaim_quat_eig could lose an eigenvalue of a matrix with a repeated eigenvalue and return QTAIM_OK (see
+ * README, Changes in 1.7.1). */
 QTAIM_API int32_t qtaim_hermitian_eig(
     int32_t n,
     const double *A_re,
@@ -868,8 +870,10 @@ typedef struct qtaim_basin_error {
  * more than 6 bohr from the origin); between samples they are found where two other basins meet and where
  * |grad ln rho| on the ascent has a minimum along the ray. Since 1.7.1 the points on either side of every change of
  * owner are ascended at 3e-7 bohr per step before a crossing is placed between them (1.7.0 kept the owners of its
- * coarser samples there). A segment or gap that neither shows can be missed, and so can a change of surfaces
- * narrower than the meridian scan and the quadrature nodes. Further limits:
+ * coarser samples there), unless the ray's list of 2048 points fills first, which takes on the order of a hundred
+ * changes of owner along one ray: its crossings then stay between owners of the coarser points, and the ray is
+ * counted in n_unconverged_panels with converged 0. A segment or gap that neither shows can be missed, and so can a
+ * change of surfaces narrower than the meridian scan and the quadrature nodes. Further limits:
  *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
  *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
  *  - L = K - G and the volume have no angular error estimate. On H2O the angular error of L(O) at tol_N 5e-5 was
@@ -990,9 +994,11 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
  * Basins of all density maxima that the critical-point search lists, nuclear or not
  *
  * qtaim_integrate_basins and the other entry points above partition space among one attractor per nucleus: where the
- * density has a non-nuclear maximum, its electrons are shared among the atoms there, each point of its basin going
- * to the atom whose attractor is nearest to that point (the whole-molecule calls of section 8 then return -6 with
- * every output written; qtaim_integrate_atom_adaptive returns QTAIM_OK with converged = 0). This call searches for the
+ * density has a non-nuclear maximum of 1e-8 or more (over 0.5 bohr from every attractor), its electrons are shared
+ * among the atoms there, each point of its basin going to the atom whose attractor is nearest to that point (the
+ * whole-molecule calls of section 8 then return -6 with every output written; qtaim_integrate_atom_adaptive returns
+ * QTAIM_OK with converged = 0). The basin of a smaller maximum goes to the attractor nearest to that maximum, and no
+ * status shows it. This call searches for the
  * critical points first and integrates one basin per (3,-3) point. The search is sampled and carries no completeness
  * guarantee: a maximum that it misses gets no basin, and its electrons go to others. closure_residual is reported as
  * computed and does not show that; the basins are left unconverged when an ascent ends on such a maximum of density
@@ -1195,19 +1201,21 @@ QTAIM_API int32_t qtaim_select_kgrid_auto(
  * for automatic symmetry-preserving Gamma-centered R_k + gap-adaptive metallic refinement!):
  *   - BCC Li (Im-3m, space group 229, a_bohr ~ 6.597): 14-face Wigner-Seitz cell with <EDF> 1s^2 core;
  *   - Rock-Salt LiH (Fm-3m, space group 225, a_bohr ~ 7.716): Li(4a) + H(4b) ionic crystal.
- * Since 1.7.1 they return NULL where the lattice sums of the model would be cut short: when a lattice vector within
- * 22 bohr lies outside the index box |i|, |j|, |k| <= 5 of the primitive vectors, or when more than 512 lie within
- * 22 bohr (the most images the density keeps at a point). That is a_bohr <= 5.728312 for BCC Li and a_bohr <=
- * 7.137743 for rock-salt LiH. 1.6.0 and 1.7.0 cut these sums short below 5.185450 and 6.350853 bohr and could return
- * wrong numbers there with QTAIM_OK. */
+ * a_bohr is used as given. Since 1.7.1 they return NULL for an a_bohr that is not a positive finite number, and where
+ * the lattice sums of the model would be cut short: when a lattice vector within 22 bohr lies outside the index box
+ * |i|, |j|, |k| <= 5 of the primitive vectors, or when more than 512 lie within 22 bohr (the most images the density
+ * keeps at a point). That is a_bohr <= 5.728312 for BCC Li and a_bohr <= 7.137742 for rock-salt LiH. 1.6.0 and 1.7.0
+ * built the default cell (6.597 or 7.716 bohr) in place of an a_bohr of at most 2 (BCC) or 3 (rock salt), cut these
+ * sums short above that up to 5.185449 (BCC) and 6.350852 bohr (rock salt), and could return wrong numbers there with
+ * QTAIM_OK. */
 QTAIM_API qtaim_crystal *qtaim_crystal_create_bcc_li(double a_bohr, int32_t nk_mp);
 QTAIM_API qtaim_crystal *qtaim_crystal_create_rocksalt_lih(double a_bohr, int32_t nk_mp);
 
-/* "Caveman" periodic crystal/slab/wire constructor:
- * Given ONLY n_atoms, atomic_Z, atom_xyz, and primitive lattice vectors lat_vec9[9],
- * automatically detects periodicity, runs Gamma-centered R_k + gap-adaptive metal refinement,
- * and constructs a self-consistent Bloch + core-<EDF> periodic crystal handle. It returns one of the two models above,
- * with a_bohr from the cell volume, and NULL where that model is refused. */
+/* "Caveman" crystal constructor: given n_atoms, atomic_Z, atom_xyz and primitive lattice vectors lat_vec9[9], it
+ * returns one of the two models above, BCC Li for one atom and rock-salt LiH otherwise (the atoms and the shape of the
+ * cell are not used), on the automatic k grid, with a_bohr = cbrt(2 V) or cbrt(4 V) from the cell volume V, and NULL
+ * where that model refuses it. A lattice of zero volume (a slab or a wire) is refused; 1.6.0 and 1.7.0 built the
+ * default cell for it and for any volume up to 1 bohr^3. */
 QTAIM_API qtaim_crystal *qtaim_crystal_from_caveman(
     int32_t n_atoms,
     const double *atomic_Z,

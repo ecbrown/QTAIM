@@ -193,8 +193,10 @@ int main(void)
     done("crystals");
     { /* cells whose lattice sums would be cut short (a vector of the 22 bohr sphere outside the index box, or more
        * than 512 in it) are refused at construction, in every k grid; 1.7.0 returned wrong numbers there with
-       * QTAIM_OK (BCC a = 3.0: octants 724 electrons per cell, full sphere 531). The edges are a = 5.728312 (BCC),
-       * 7.137743 (rock salt). */
+       * QTAIM_OK (BCC a = 3.0: octants 724 electrons per cell, full sphere 531). The edges are 44/sqrt(59) =
+       * 5.7283120832 (BCC) and 44/sqrt(38) = 7.1377425298 (rock salt); the header and README print 5.728312 and
+       * 7.137742, which are refused. A constant that is not a positive finite number is refused too, and no default
+       * replaces a small one (1.7.0 built the default cell for a <= 2 (BCC) or <= 3 (rock salt)). */
         static const double bcc_bad[2] = {3.0, 3.5}, lih_bad[2] = {3.5, 4.0};
         for (int i = 0; i < 2; ++i) {
             for (int32_t nk = 0; nk <= 3; nk += 3) {
@@ -204,15 +206,41 @@ int main(void)
                 CHECK(cr == NULL, "rock salt a = %g, nk %d: built", lih_bad[i], (int)nk);
             }
         }
-        qtaim_crystal *cr = qtaim_crystal_create_bcc_li(5.728, 3);
-        CHECK(cr == NULL, "BCC a = 5.728: built");
-        cr = qtaim_crystal_create_bcc_li(5.729, 3);
-        CHECK(cr != NULL, "BCC a = 5.729: refused");
+        const double small[8] = {-1.0, 0.0, 1e-300, 0.5, 1.5, 2.0, 2.5, 3.0};
+        const double odd[3] = {NAN, INFINITY, -INFINITY};
+        for (int32_t nk = 0; nk <= 3; nk += 3) {
+            for (int i = 0; i < 11; ++i) {
+                double a = i < 8 ? small[i] : odd[i - 8];
+                qtaim_crystal *cr = qtaim_crystal_create_bcc_li(a, nk);
+                CHECK(cr == NULL, "BCC a = %g, nk %d: built", a, (int)nk);
+                cr = qtaim_crystal_create_rocksalt_lih(a, nk);
+                CHECK(cr == NULL, "rock salt a = %g, nk %d: built", a, (int)nk);
+            }
+        }
+        qtaim_crystal *cr = qtaim_crystal_create_bcc_li(5.728312, 3);
+        CHECK(cr == NULL, "BCC a = 5.728312: built");
+        cr = qtaim_crystal_create_bcc_li(5.728313, 3);
+        CHECK(cr != NULL, "BCC a = 5.728313: refused");
         qtaim_crystal_destroy(cr);
-        cr = qtaim_crystal_create_rocksalt_lih(7.137, 3);
-        CHECK(cr == NULL, "rock salt a = 7.137: built");
-        cr = qtaim_crystal_create_rocksalt_lih(7.138, 3);
-        CHECK(cr != NULL, "rock salt a = 7.138: refused");
+        cr = qtaim_crystal_create_rocksalt_lih(7.137742, 3);
+        CHECK(cr == NULL, "rock salt a = 7.137742: built");
+        cr = qtaim_crystal_create_rocksalt_lih(7.137743, 3);
+        CHECK(cr != NULL, "rock salt a = 7.137743: refused");
+        qtaim_crystal_destroy(cr);
+        /* the caveman constructor takes a_bohr from the cell volume: cells too small for either model, a lattice of
+         * zero volume included, are refused (1.7.0 built the default cell for volumes up to 1 bohr^3) */
+        const double vols[4] = {0.0, 0.5, 1.5, 3.0};
+        const double Zc[2] = {3.0, 1.0}, xc[6] = {0.0, 0.0, 0.0, 0.5, 0.5, 0.5};
+        for (int i = 0; i < 4; ++i) {
+            double s = cbrt(vols[i]), lat[9] = {s, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, s};
+            for (int32_t na = 1; na <= 2; ++na) {
+                cr = qtaim_crystal_from_caveman(na, Zc, xc, lat);
+                CHECK(cr == NULL, "caveman, %d atoms, volume %g: built", (int)na, vols[i]);
+            }
+        }
+        double s = cbrt(0.5 * 6.597 * 6.597 * 6.597), lat[9] = {s, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, s};
+        cr = qtaim_crystal_from_caveman(1, Zc, xc, lat);
+        CHECK(cr != NULL, "caveman, 1 atom, volume of the BCC cell a = 6.597: refused");
         qtaim_crystal_destroy(cr);
     }
     done("crystal cells cut short");

@@ -288,6 +288,12 @@ assertTrue[crLiH["SymVsC1_MaxPopDiff"] < 1.5*^-2 && crLiH["q_SymMaximal"][[1]] >
 (* A compressed cell whose lattice sums would be cut short is refused: a failure, not zeros *)
 crLiBad = qtaimCCrystalAudit["BCC_Li", 3.0, 3];
 assertTrue[FailureQ[crLiBad] && First[crLiBad] === "CCrystalRefused", "BCC Li a = 3.0 refused: " <> ToString[InputForm[crLiBad]]];
+(* No default cell in place of a small constant (1.7.0 built a = 6.597 for BCC a <= 2 and 7.716 for rock salt a <= 3) *)
+crLiSmall = qtaimCCrystalAudit["BCC_Li", 1.5, 3];
+crLiHSmall = qtaimCCrystalAudit["RockSalt_LiH", 3.0, 3];
+assertTrue[FailureQ[crLiSmall] && First[crLiSmall] === "CCrystalRefused" &&
+  FailureQ[crLiHSmall] && First[crLiHSmall] === "CCrystalRefused",
+  "small constants refused: " <> ToString[InputForm[{crLiSmall, crLiHSmall}]]];
 
 (* 5. Cross-Stack WL15 <-> C17 G_{4,4,0}, Dyadic <-> Witt, Faraday Stress, Covariant Dipole, & MTH Parity *)
 mTest = {{1.25, -0.40, 0.15}, {-0.40, -2.10, 0.33}, {0.15, 0.33, 0.55}};
@@ -340,7 +346,7 @@ assertTrue[
   iasH2pWL["mirrorExact"] == 0 && iasH2pC["mirrorExact"] == 0 &&
   1 <= iasH2pWL["nIters"] <= 12 && 1 <= iasH2pC["nIters"] <= 12 &&
   Abs[iasH2pWL["nIters"] - iasH2pC["nIters"]] <= 4 && Abs[iasH2pC["QNet"] - 0.5] < 2.*^-4 &&
-  And @@ Thread[iasH2pDiff < {1.*^-10, 1.*^-11, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
+  And @@ Thread[iasH2pDiff < {1.*^-10, 1.*^-13, 1.*^-11, 1.*^-8, 1.*^-8, 1.*^-7, 1.*^-6}],
   "WL15 <-> C17 H2+ Zero-ODE IAS parity, without the mirror disk: " <>
     ToString[InputForm[{iasH2pWL["nIters"], iasH2pC["nIters"], iasH2pDiff}]]
 ];

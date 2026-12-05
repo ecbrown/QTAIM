@@ -363,6 +363,22 @@ static int32_t qtaim_crystal_build_lattice_shells(qtaim_crystal *cr, int32_t max
     return QTAIM_OK;
 }
 
+/* The constructors use the requested constant as given: they refuse a value that is not a positive finite number,
+ * and a cell whose lattice sums would be cut short (the test above, here on a scratch handle), before anything is
+ * computed from it (the automatic k grid builds a probe cell). No default is put in place of a refused value
+ * (1.6.0 and 1.7.0 built the default cell for a_bohr <= 2 (BCC) or <= 3 (rock salt)). */
+static int qtaim_crystal_constant_refused(double a_bohr, const double lat[9], const double rec[9])
+{
+    if (!(a_bohr > 0.0) || !isfinite(a_bohr)) return 1;
+    qtaim_crystal *tmp = (qtaim_crystal *)calloc(1, sizeof(qtaim_crystal));
+    if (!tmp) return 1;
+    memcpy(tmp->lat_vec, lat, sizeof(tmp->lat_vec));
+    memcpy(tmp->rec_vec, rec, sizeof(tmp->rec_vec));
+    int32_t rc = qtaim_crystal_build_lattice_shells(tmp, 5, 22.0);
+    qtaim_crystal_destroy(tmp);
+    return rc != QTAIM_OK;
+}
+
 
 /* Exact 1D normalized s/p Gaussian overlap & kinetic matrix element between R_A and R_B */
 static void qtaim_gto_sp_1e(
@@ -508,10 +524,14 @@ cleanup:
 
 qtaim_crystal *qtaim_crystal_create_bcc_li(double a_bohr, int32_t nk_mp)
 {
-    double a = (a_bohr > 2.0) ? a_bohr : 6.597;
+    if (!(a_bohr > 0.0) || !isfinite(a_bohr)) return NULL;
+    double a = a_bohr;
     double h = 0.5 * a;
     double lat_tmp[9] = {-h, h, h,  h, -h, h,  h, h, -h};
     double pos_tmp[3] = {0.0, 0.0, 0.0};
+    double g_tmp = QTAIM_TWO_PI / a;
+    double rec_tmp[9] = {0.0, g_tmp, g_tmp,  g_tmp, 0.0, g_tmp,  g_tmp, g_tmp, 0.0};
+    if (qtaim_crystal_constant_refused(a, lat_tmp, rec_tmp)) return NULL;
 
     /* If nk_mp <= 0 (QTAIM_KGRID_AUTO): run initial R_k=30 pass, detect metallic gap <= 0.02 Ha,
      * and automatically upgrade to metallic R_k=50 Gamma-centered odd mesh! */
@@ -666,10 +686,14 @@ qtaim_crystal *qtaim_crystal_create_bcc_li(double a_bohr, int32_t nk_mp)
 
 qtaim_crystal *qtaim_crystal_create_rocksalt_lih(double a_bohr, int32_t nk_mp)
 {
-    double a = (a_bohr > 3.0) ? a_bohr : 7.716;
+    if (!(a_bohr > 0.0) || !isfinite(a_bohr)) return NULL;
+    double a = a_bohr;
     double h = 0.5 * a;
     double lat_tmp[9] = {0.0, h, h,  h, 0.0, h,  h, h, 0.0};
     double pos_tmp[6] = {0.0, 0.0, 0.0,  h, h, h};
+    double g_tmp = QTAIM_TWO_PI / a;
+    double rec_tmp[9] = {-g_tmp, g_tmp, g_tmp,  g_tmp, -g_tmp, g_tmp,  g_tmp, g_tmp, -g_tmp};
+    if (qtaim_crystal_constant_refused(a, lat_tmp, rec_tmp)) return NULL;
 
     int32_t nk = nk_mp;
     if (nk <= 0) {
@@ -805,12 +829,12 @@ qtaim_crystal *qtaim_crystal_from_caveman(
                - lat_vec9[1] * (lat_vec9[3] * lat_vec9[8] - lat_vec9[5] * lat_vec9[6])
                + lat_vec9[2] * (lat_vec9[3] * lat_vec9[7] - lat_vec9[4] * lat_vec9[6]);
     double vol = fabs(det);
+    /* a_bohr from the volume as given; the constructor refuses a cell too small for its model, a lattice of zero
+     * volume (a slab or a wire) included (1.6.0 and 1.7.0 built the default cell for volumes up to 1 bohr^3) */
     if (n_atoms == 1) {
-        double a_est = (vol > 1.0) ? cbrt(2.0 * vol) : 6.597;
-        return qtaim_crystal_create_bcc_li(a_est, QTAIM_KGRID_AUTO);
+        return qtaim_crystal_create_bcc_li(cbrt(2.0 * vol), QTAIM_KGRID_AUTO);
     }
-    double a_est = (vol > 1.0) ? cbrt(4.0 * vol) : 7.716;
-    return qtaim_crystal_create_rocksalt_lih(a_est, QTAIM_KGRID_AUTO);
+    return qtaim_crystal_create_rocksalt_lih(cbrt(4.0 * vol), QTAIM_KGRID_AUTO);
 }
 
 static void qtaim_crystal_eval_point(

@@ -366,6 +366,16 @@ target_compile_definitions(test_symmetry_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CUR
 qtaim_apply_c_flags(test_symmetry_c FALSE)
 add_test(NAME stack1_symmetry_off COMMAND test_symmetry_c)
 
+# 14. Hermitian and quaternion eigensolvers on matrices with repeated eigenvalues (three of them crystal overlap
+#     matrices that the selection of 1.7.0 decomposed wrongly with QTAIM_OK)
+add_executable(test_eigensolvers_c tests/test_eigensolvers.c)
+target_link_libraries(test_eigensolvers_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_eigensolvers_c FALSE)
+if(UNIX)
+  target_link_libraries(test_eigensolvers_c PRIVATE m)
+endif()
+add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
