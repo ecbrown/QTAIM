@@ -9,6 +9,9 @@
    "No cavity quantum electrodynamics problem is solved; the conformal ion norm equals minus the squared dipole and is not a new invariant; statements that dyadics cannot express these quantities are not supported.",
    "The two-dimensional surface charge quoted for water is unsupported."
   ],
+  "qa-zero-flux": [
+   "Noted 5 December 2026: section 4 says that translations, dilations and other Noether generators, tested with boundary deformations, explain why ∇ρ·n = 0 holds on every patch of the wall, and cites the Dirac–Maxwell subsystem page for it. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
   "conventions": [
    "libqtaim 1.5.0 does not compute localization or delocalization indices: lambda_loc returns the atomic population and delta_pair_out is zero.",
    "libqtaim 1.5.0 per-atom IQA energies do not sum to the total energy (LiH is off by 0.2 to 0.4 hartree). Do not use them.",
@@ -17,7 +20,9 @@
    "Densities described as strictly positive are only non-negative.",
    "The crystal statements refer to model densities, not ab initio lithium or LiH.",
    "The critical-point certified flag in libqtaim is a local sampled test, not a proof, and the search can miss points.",
-   "In the published library the built-in geometry-only solver (qtaim_wfn_from_caveman) gives wrong open-shell energies (O₂ by about 3 hartree), and the native integrals can overflow the stack for very high angular momenta. Fixes are written and not yet merged."
+   "In the published library the built-in geometry-only solver (qtaim_wfn_from_caveman) gives wrong open-shell energies (O₂ by about 3 hartree), and the native integrals can overflow the stack for very high angular momenta. Fixes are written and not yet merged.",
+   "Section 6 gives the momentum entry as −σij + TijEM. Momentum conservation requires the quantum stress σij and the Maxwell stress TijEM to enter with the same sign.",
+   "Section 6 gives the amplitude row as −¼∇jΓchem. For the Dirac densities inside Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically, so the formula does not follow for them."
   ],
   "wfx-standard": [
    "libqtaim does not read most of the optional blocks listed here (state-ensemble, transition-density, coupling, relativistic, gauge, laser, cavity, pseudopotential and periodic blocks). It reads extended molecular orbitals, state one- and two-particle density matrices, core density primitives, angular exponents and static fields.",
