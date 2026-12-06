@@ -326,3 +326,30 @@ Not yet warned:
 
 Reported by other reviews and not rerun here: spinor files; truncated or incomplete files; open shells reloaded from
 files; basins of unlisted or non-nuclear maxima.
+
+## Edition for libqtaim 1.7.1, 2026-12-05: reviewed
+
+Drafted by an AI agent (Claude, Anthropic). `review.status` in `site.json` was not changed. Reviewed the same day; see below. The card in `site.json` now names 1.7.1 and 5 December.
+
+- Built with an adapted copy of `build/handoff/qa-coverage/page.py` and its `data.json` (the originals were not changed;
+  the copies are kept outside the repository). With the 1.6.0 data the adapted generator reproduces the reviewed page
+  except for the new dating sentences and column heading and two audit marks added by notices since (the zero-flux page
+  and the Dirac boundary page).
+- Dating: the library column, known issues and audit marks are as of 5 December; the list of pages, their notes and the
+  Lean column are kept as written on 4 December, and the page says so. The Lean column was not re-derived from the Lean
+  files, and the published pages since 4 December were not added.
+- Library column checked against tag `v1.7.1` (ba9399b): `README.md`, `include/QTAIM.h`, `tests/test_qtaim_c.c`,
+  `tests/test_loader.c`. Known issues: the open items of the README at the tag, copied (sub-lists run together, one
+  ratio left out, and the symmetry fault that 1.7.1 removes omitted), and summaries of the further limits in the 1.7.1
+  release notes on GitHub (read 5 December; four of them were added there that day).
+- Runs: `tests/data/lih_rhf_631gs.wfn` gives critical points (2,1,0,0) with 1.6.0 and (3,3,1,0) with 1.7.1;
+  `tests/data/he2_34bohr_631g.wfn` integrates to 4.000001 per atom with 1.6.0 and 2.000000 with 1.7.1. Full-CI LiH,
+  6-31G at 3.015 bohr, natural orbitals written with PySCF (E = -7.9982841181): 1.7.1 refuses interaction energies
+  (-8) without the pair density; with it, `qtaim_integrate_basins` 24 x 48 x 40 returns 0, sum E_IQA - E = -6.4e-4
+  hartree and sum N - 4 = +1.0e-5; the single-atom call at tol_N 5e-6 converges with sum N - 4 = +8.4e-7. The 1.6.0
+  figure quoted on the page (4.7e-4 short with convergence reported) is that of section 3c above, not rerun.
+- Marks regenerated after rebasing onto master cc3ed3b: the L_chem step-by-step page now carries a mark, the
+  zero-flux page no longer does.
+- Marks regenerated again on master 1099399, after further notices on listed pages.
+
+2026-12-05, independent review of the edition for libqtaim 1.7.1 (reviews/site-171-summit-2026-12-05.md): passed for the library column, its run statements and the known issues, with the page regenerated at publication for current audit marks. Re-run on builds of the two tags: the lithium hydride critical points, the helium pair and the full-CI lithium hydride sums. Known issues 1 to 15 match the README at the tag except one omitted ratio; 16 to 21 match the author's saved copy of the release notes (the live notes were not read). Not covered: the page list, its notes and the Lean column, kept as written on 4 December; the single-atom run of the record above and the adapted generator's reproduction of the 1.6.0 page.
