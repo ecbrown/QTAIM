@@ -90,8 +90,9 @@ condition itself.
 Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
 item(s) of that date, not the page's other statements, numbers or citations.
 
-2026-12-05, text corrected (draft): section 1 no longer says that the regional action principle selects the oxygen
+2026-12-05, text corrected (reviewed the same day, below): section 1 no longer says that the regional action principle selects the oxygen
 subsystem; its walls satisfy ∇ρ·n = 0, stated as a condition that defines the atom, under which L(Ω) = K(Ω) − G(Ω)
 vanishes. The heading of the Liouville equation in section 2 drops the Schwinger equivalence, and the opening of that
-section calls the Γchem scalar non-negative. The banner item on the action principle goes. No number changed. Not
-independently reviewed; `review.status` was not changed.
+section calls the Γchem scalar non-negative. The banner item on the action principle goes. No number changed. `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-zeroflux-2026-12-05.md) of the corrected oxygen paragraph of section 1, the opening of section 2 and the heading of the Liouville equation: passed, and the banner item on the action principle is removed. Not covered: the other statements, numbers and citations; the page's note that sections 1 to 3 were re-reviewed on 4 December predates these edits.
