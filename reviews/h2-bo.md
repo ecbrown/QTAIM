@@ -27,6 +27,9 @@ Banner item added 5 December 2026 at the maintainer's request: section 1's state
 identifies the midplane zero-flux surface has not been shown; the midplane has zero flux by mirror symmetry, and zero
 flux on every patch is a condition that defines the atom.
 
+Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
+of that date, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft) in the research source (rfwb d80b14d, branch work/zero-flux-wording): section 1
 says that the surface term of an amplitude variation is a net flux, that zero flux on every patch is the condition
 that defines the atom, and that the midplane satisfies it by mirror symmetry. The banner item goes, and this change is
