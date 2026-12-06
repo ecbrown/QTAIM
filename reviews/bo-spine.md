@@ -31,3 +31,11 @@ The identity of section 2 holds for any region; zero flux on every patch is a co
 
 Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
 of that date, not the page's other statements, numbers or citations.
+
+Banner item added 5 December 2026 at the maintainer's request, on the equation box of section 2: the kinetic energy is
+unique only among densities such as G and K. For a spinor ½|σ·∇ψ|² − ½|∇ψ|² = ½∇·s with s the spin vector Σ ε_ijk
+Re(iψ†σ_k∂_jψ) (checked exactly on polynomial spinors); for the hydrogen 2p state with m = 1 and spin up, ∇ρ·n = 0 on
+the whole sphere of radius 2 while the flux of s through it is not zero.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
+exactly. The review covers this banner item, not the page's other statements, numbers or citations.
