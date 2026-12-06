@@ -146,9 +146,9 @@
   {
    "name": "bo-spine-0",
    "page": "bo-spine",
-   "sha256": "9f3eaae54d52a97ff8c20fecec77410e78ad4e1d1cb0c5ca34512dc713b35c3b",
-   "original_aria": "Geometric diagram of two atomic basins separated by a zero-flux interatomic surface where steepest-ascent density-gradient trajectories run tangent to the surface and perpendicular to the outward normal",
-   "label": "Two atomic basins separated by a zero-flux interatomic surface, where steepest-ascent paths of the density gradient run tangent to the surface and perpendicular to the outward normal",
+   "sha256": "04ed3d1868ccb7216da585f6d9bd6c2f611990ed071178e25b6994fc7fa93a6d",
+   "original_aria": "Two atomic basins separated by a zero-flux interatomic surface where steepest-ascent paths of the density gradient inside each basin end at its (3, -3) nuclear maximum without crossing the surface, while on the surface the gradient is tangent to the surface toward the (3, -1) bond critical point and perpendicular to the outward normal",
+   "label": "Two atomic basins separated by a zero-flux interatomic surface where steepest-ascent paths of the density gradient inside each basin end at its (3, -3) nuclear maximum without crossing the surface, while on the surface the gradient is tangent to the surface toward the (3, -1) bond critical point and perpendicular to the outward normal",
    "style": "",
    "tex": "site/figures/bo-spine/bo-spine-0.tex",
    "svg": "site/figures/bo-spine/bo-spine-0.svg",
@@ -157,24 +157,24 @@
   {
    "name": "bo-spine-h2-2d",
    "page": "bo-spine",
-   "sha256": "0796988fab104f1624fbc1d9d498dff17c16d2e689b1450cb47ccadf19adba98",
+   "sha256": "7c3cf46d807e48389fa920fadff6d62ea94afdcd5542c845a2a771cf318f50b2",
    "original_aria": null,
-   "label": "Two-dimensional slice through the hydrogen molecule bond axis showing density contours down to 0.001 per cubic bohr, steepest-ascent density-gradient paths in basins A and B, the bond path through the central bond critical point, and the zero-flux interatomic line perpendicular to the outward normal",
+   "label": "Two-dimensional slice through the hydrogen molecule bond axis showing density contours down to 0.001 per cubic bohr, steepest-ascent density-gradient paths inside basins A and B ending at the (3, -3) maxima without crossing the zero-flux interatomic line, the bond path through the central (3, -1) bond critical point, and the zero-flux line along which the gradient leads to the bond critical point perpendicular to the outward normal",
    "style": "",
    "tex": "site/figures/bo-spine/bo-spine-h2-2d.tex",
    "svg": "site/figures/bo-spine/bo-spine-h2-2d.svg",
-   "tex_sha256": "7062118cc1e046552335dda8786feeb5bbd990d0bd68fb3f99016bda1b16dbce"
+   "tex_sha256": "432aa475bf0c4f24dba351c8e3867d324a94f6184ad4866a59bd8b3f10769c3d"
   },
   {
    "name": "bo-spine-h2-3d",
    "page": "bo-spine",
-   "sha256": "7c4d17fae968de48eb7605754d45a01f703de7a78532fafd3078e16a0aa90b92",
+   "sha256": "5fc73097208158acf3d89646c588413c99a6109a983aea9be0b23dadf2999eb1",
    "original_aria": null,
-   "label": "Three-dimensional perspective view of the hydrogen molecule showing two bundles of steepest-ascent density-gradient trajectories separated by the circular zero-flux interatomic disk of radius 2.944 bohr on the symmetry midplane",
+   "label": "Three-dimensional perspective view of the hydrogen molecule showing steepest-ascent density-gradient trajectories inside basins A and B ending at the (3, -3) maxima without crossing the circular zero-flux interatomic disk of radius 2.944 bohr on the symmetry midplane, while on that disk the gradient leads to the central (3, -1) bond critical point perpendicular to the outward normal",
    "style": "",
    "tex": "site/figures/bo-spine/bo-spine-h2-3d.tex",
    "svg": "site/figures/bo-spine/bo-spine-h2-3d.svg",
-   "tex_sha256": "a8abe480daf833f984c99e95bd9087344557173594914d1d0c1e39924a43c2c5"
+   "tex_sha256": "0e9dbd0cc30c7e93ee4cfac32e8459bfd123886e07b24403170816f1c6585524"
   },
   {
    "name": "commentary-anderson-ayers-divergence-0",
