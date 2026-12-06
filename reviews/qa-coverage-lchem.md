@@ -349,3 +349,5 @@ changed and its `passed` refers to the 1.6.0 page. The card in `site.json` now n
   (-8) without the pair density; with it, `qtaim_integrate_basins` 24 x 48 x 40 returns 0, sum E_IQA - E = -6.4e-4
   hartree and sum N - 4 = +1.0e-5; the single-atom call at tol_N 5e-6 converges with sum N - 4 = +8.4e-7. The 1.6.0
   figure quoted on the page (4.7e-4 short with convergence reported) is that of section 3c above, not rerun.
+- Marks regenerated after rebasing onto master cc3ed3b: the L_chem step-by-step page now carries a mark, the
+  zero-flux page no longer does.
