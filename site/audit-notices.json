@@ -12,7 +12,7 @@
   "conventions": [
    "libqtaim 1.5.0 does not compute localization or delocalization indices: lambda_loc returns the atomic population and delta_pair_out is zero.",
    "libqtaim 1.5.0 per-atom IQA energies do not sum to the total energy (LiH is off by 0.2 to 0.4 hartree). Do not use them.",
-   "Residuals are not reported unforced everywhere: the H₂⁺/HD⁺ summit routine imposes closure.",
+   "Not every reported value is computed: the atom results return dV_surf, the interatomic Maxwell surface flux, as zero without computing it.",
    "QTAIM_HORIZON_AUTO records a Compton length; no basin, interaction-energy or field routine uses it.",
    "Densities described as strictly positive are only non-negative.",
    "The crystal statements refer to model densities, not ab initio lithium or LiH.",
