@@ -465,13 +465,13 @@
   {
    "name": "research-second-variation-layer",
    "page": "research-second-variation",
-   "sha256": "b674a3cf96a273397a6964af9566736a97efd8f81ceea5a3d754639874fbf123",
-   "original_aria": "Second variation against the layer parameter M for the zero-flux wall, which grows with both signs, and for the wall held fixed, which stays negative and small",
-   "label": "Second variation against the layer parameter M for the zero-flux wall, which grows with both signs, and for the wall held fixed, which stays negative and small",
+   "sha256": "a120d617e1f24b9c1864821ce3f25af05a96c7ebb830f92c4840eb1321881e55",
+   "original_aria": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
+   "label": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
    "style": "",
    "tex": "site/figures/research-second-variation/research-second-variation-layer.tex",
    "svg": "site/figures/research-second-variation/research-second-variation-layer.svg",
-   "tex_sha256": "84a0bfdd150563a4627acb8c1e0a20db8fafb39fca08c421027e8f4d437bce1a"
+   "tex_sha256": "901f05f6d214b231ce05a953b980609ee4a710712a36f27755112f33a7af92ca"
   },
   {
    "name": "research-second-variation-fold",
