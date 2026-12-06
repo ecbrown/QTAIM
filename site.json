@@ -1047,6 +1047,23 @@
       }
     },
     {
+      "slug": "research-second-variation",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "Is the zero-flux surface of an atom a stable stationary choice?",
+      "source": "site/articles/research-second-variation.html",
+      "files": {},
+      "card": "With the table method carried to second variations: in what senses, if any, is the zero-flux surface of an atom a stationary and stable choice, how can second-order responses test it, and do the variations ever end?",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-second-variation.md"
+      }
+    },
+    {
       "slug": "research-lih-rocksalt",
       "section": "research",
       "group": "research_papers",

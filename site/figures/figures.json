@@ -450,6 +450,50 @@
    "tex": "site/figures/research-toy-lchem/research-toy-lchem-0.tex",
    "svg": "site/figures/research-toy-lchem/research-toy-lchem-0.svg",
    "tex_sha256": "35cd7dbead4d38f1eb1ecebc9b5f14002a772a2dda7cbe7bbaa9d47a6a963dc2"
+  },
+  {
+   "name": "research-second-variation-table",
+   "page": "research-second-variation",
+   "sha256": "4a58ccde2f1b09ae663cce6c0eeac1b29011b7ba6a55df795436b6be8e772432",
+   "original_aria": "The table for two integrations by parts, with diagonal end terms and the last row under the integral",
+   "label": "The table for two integrations by parts, with diagonal end terms and the last row under the integral",
+   "style": "",
+   "tex": "site/figures/research-second-variation/research-second-variation-table.tex",
+   "svg": "site/figures/research-second-variation/research-second-variation-table.svg",
+   "tex_sha256": "6eac4b0dde5eb9d8648d65c75f48da40fc66cbb25310953b6bcff1f82e7b300a"
+  },
+  {
+   "name": "research-second-variation-wall",
+   "page": "research-second-variation",
+   "sha256": "a399ff7458500fa8b7f3242acc500c2a68555b1ad2fec7efeca4b36d8cfb095d",
+   "original_aria": "A wall and two families of moved walls with the same first-order displacement but different second-order parts",
+   "label": "A wall and two families of moved walls with the same first-order displacement but different second-order parts",
+   "style": "",
+   "tex": "site/figures/research-second-variation/research-second-variation-wall.tex",
+   "svg": "site/figures/research-second-variation/research-second-variation-wall.svg",
+   "tex_sha256": "cdd5a0392a78266c88495fdfb51e7dc9b6de01b4fb8a654ca7f054fc4624626d"
+  },
+  {
+   "name": "research-second-variation-layer",
+   "page": "research-second-variation",
+   "sha256": "a120d617e1f24b9c1864821ce3f25af05a96c7ebb830f92c4840eb1321881e55",
+   "original_aria": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
+   "label": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
+   "style": "",
+   "tex": "site/figures/research-second-variation/research-second-variation-layer.tex",
+   "svg": "site/figures/research-second-variation/research-second-variation-layer.svg",
+   "tex_sha256": "901f05f6d214b231ce05a953b980609ee4a710712a36f27755112f33a7af92ca"
+  },
+  {
+   "name": "research-second-variation-fold",
+   "page": "research-second-variation",
+   "sha256": "2d5f257772cf71118d499ed8bc08001a0d73379bd5664ed5f724c41637dc8678",
+   "original_aria": "Stationary points of the Gaussian pair along the axis against the coupling: the wall merges with the maximum near B at the fold",
+   "label": "Stationary points of the Gaussian pair along the axis against the coupling: the wall merges with the maximum near B at the fold",
+   "style": "",
+   "tex": "site/figures/research-second-variation/research-second-variation-fold.tex",
+   "svg": "site/figures/research-second-variation/research-second-variation-fold.svg",
+   "tex_sha256": "4985e23193f22e517073a5bf69c9126be6428311b8d89981d0ecb5f8a1f9adb9"
   }
  ]
 }
