@@ -26,3 +26,6 @@ Banner items added 5 December 2026 at the maintainer's request: section 3's stat
 quantum nuclei produce the zero-flux law ∇Γ·n = 0, and that four-component boundary selection is derived, have not been
 shown. The nuclear terms give a net flux, zero flux on every patch being a chosen condition on a chosen common region and
 frame; a surface for Dirac matter rests on a further choice.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
+of that date, not the page's other statements, numbers or citations.

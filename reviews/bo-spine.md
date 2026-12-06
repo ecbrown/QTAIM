@@ -28,3 +28,6 @@ Banner items added 5 December 2026 at the maintainer's request: the introduction
 found directly from Schwinger's principle and that atoms in molecules are dictated by it, and section 3's statement that
 translations, dilations and other Noether generators make following ∇ρ partition space canonically, have not been shown.
 The identity of section 2 holds for any region; zero flux on every patch is a condition that defines the atom.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
+of that date, not the page's other statements, numbers or citations.
