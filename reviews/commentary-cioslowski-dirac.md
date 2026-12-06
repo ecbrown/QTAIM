@@ -109,3 +109,11 @@ K(Ω) − G(Ω) = −¼∮∇ρ·n dS, which vanishes for zero net flux through 
 
 Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
 item(s) of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (reviewed the same day, below): ∇ρ·n = 0 is no longer said to arise from or to be selected by K − G = −¼∇²ρ.
+The introduction, the figure, its caption and the conclusion state it as the wall condition that defines the atom, under
+which the regional boundary term vanishes; the figure label that the gradient flux vanishes only on the interatomic
+surface, which is false as stated, is replaced. The banner item goes. `review.status` was
+not changed.
+
+2026-12-05, independent review (reviews/site-zeroflux-2026-12-05.md) of the corrected introduction, figure (recompiled from its source), caption and conclusion: passed, and the banner item is removed. Not covered: the other statements, numbers and citations.

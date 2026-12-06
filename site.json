@@ -1003,7 +1003,7 @@
       "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
       "source": "site/articles/commentary-anderson-ayers-divergence.html",
       "files": {},
-      "card": "Why adding ∇·Q does not make atoms in molecules arbitrary: gauge covariance, Ehrenfest/Noether stress balance, least-flux geometry 𝒥[S] = 0, explicit u_λ bridges, and Fock partial-trace invariance fix Bader's atoms uniquely.",
+      "card": "What an added ∇·Q leaves open for atoms in molecules: gauge covariance and Ehrenfest/Noether stress balance as narrowing assumptions, the least-flux form 𝒥[S] = 0 of the chosen wall condition, explicit u_λ bridges, and Fock partial-trace invariance.",
       "question": null,
       "edits": [],
       "extra_js": [],
