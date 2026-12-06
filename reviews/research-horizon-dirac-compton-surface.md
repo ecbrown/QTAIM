@@ -22,3 +22,6 @@
 2026-12-05, text corrected after this verdict (reviewed the same day, below): densities as non-negative, the multicomponent kinetic identity (derived species by species, with the common point and frame chosen), and the atom as a choice with survival under the listed extensions not computed. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the corrections of 5 December, with that review's banner item on the field response in the surface figure: densities non-negative; the multicomponent kinetic identity; the atom as a choice (title, description, lede, section 2 and the closing section). Passed. Not covered: numbers against data and citations. The verdict above reviewed the page at 3c50e53; e42b91d changed it afterwards without a record. `review.status` was not changed and does not record a completed review of the current numbers and citations.
+
+5 December 2026, at the maintainer's request: `review.status` stays `passed`. This page was changed after its last review
+without a record (e42b91d); the numbers and citations of the current text have not been re-reviewed, and a re-check is queued.

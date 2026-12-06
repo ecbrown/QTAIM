@@ -33,3 +33,6 @@ every geometry in a stationary state. The table, the formula lines of section 1 
 value belongs to the rule with one eigenvalue removed. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the corrections of 5 December, with that review's changes (conditions on the rule with one eigenvalue removed; the summary card and the description): the stress as the matter part of a chosen momentum entry and the translation-row identities; the atom as a choice; the zero-traction obstruction at the points tested, the hydrogen example (re-derived), and the removal of the sentence on traction across an interatomic wall. Passed. Not covered: numbers against data (the hydrogen peroxide values were not recomputed; the banner lists wrong HeH⁺ numbers and the Ehrenfest-zero formula) and citations. The verdict above reviewed the page at 3c50e53; e42b91d changed it afterwards without a record. `review.status` was not changed and does not record a completed review of the current numbers and citations.
+
+5 December 2026, at the maintainer's request: `review.status` stays `passed`. This page was changed after its last review
+without a record (e42b91d); the numbers and citations of the current text have not been re-reviewed, and a re-check is queued.
