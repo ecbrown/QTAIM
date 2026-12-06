@@ -104,9 +104,6 @@
   "h2p-sta": [
    "Noted 5 December 2026: the introduction says that in Schrödinger mechanics Schwinger's regional variation singles out Bader's zero-flux surface ∇ρ·n = 0. The variation leaves a boundary term in the net flux of ∇ρ; zero flux on every patch is a condition that defines the atom."
   ],
-  "bg-rdm-cumulant": [
-   "Noted 5 December 2026: the introduction says that ℒchem governs the action and selects proper open subsystems. That has not been shown: zero flux on every patch is a condition that defines the atom."
-  ],
   "research-neumann-poisson": [
    "The largest pair-repulsion difference over the 86 points is 3.1 × 10⁻⁵ hartree, not 2.5 × 10⁻⁵.",
    "The nuclear cusps are not exact in these finite expansions, and retiring six-dimensional pair integration is not established for polyatomic molecules."
