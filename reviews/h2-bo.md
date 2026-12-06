@@ -34,3 +34,7 @@ of that date, not the page's other statements, numbers or citations.
 says that the surface term of an amplitude variation is a net flux, that zero flux on every patch is the condition
 that defines the atom, and that the midplane satisfies it by mirror symmetry. The banner item goes, and this change is
 to be published only together with that source. Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft) in the research source (rfwb fd8a707): the surface-term sentence is limited to a
+uniform change of amplitude and a constant factor (the factor is stated on the spacetime-algebra page). Publish with
+that source. Not independently reviewed.

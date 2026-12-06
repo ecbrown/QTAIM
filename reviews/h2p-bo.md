@@ -34,3 +34,7 @@ section no longer says that the regional action principle identifies the zero-fl
 terms leaves a net flux, and zero flux on every patch is the condition that defines the atom, for which the principle
 then holds. The banner item goes, and this change is to be published only together with that source. Not independently
 reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft) in the research source (rfwb fd8a707): the surface-term sentence is limited to a
+uniform change of amplitude and a constant factor (the factor is stated on the spacetime-algebra page). Publish with
+that source. Not independently reviewed.

@@ -53,3 +53,7 @@ publish with that source. Not independently reviewed.
 
 2026-12-05: the research source of these drafts is rfwb da24086 (branch work/zero-flux-wording), which separates the
 consequence about the boundary term from the attribution; publish with it. Not independently reviewed.
+
+2026-12-05, further change (draft) in the research source (rfwb fd8a707): the surface-term sentence is limited to a
+uniform change of amplitude and a constant factor (the factor is stated on the spacetime-algebra page). Publish with
+that source. Not independently reviewed.

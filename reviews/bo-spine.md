@@ -40,3 +40,7 @@ article. The callout keeps its account of Bader's view and changes only the clau
 principle. Two
 exclamation marks become full stops. The title is unchanged. The two banner items of this day go. Not independently
 reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft): section 3 names the amplitude rescaling, whose surface term is the net flux up to
+a constant factor, and adds that even the pointwise rule yields atoms only when whole basins of attraction are chosen,
+as the page on other boundary laws says. Not independently reviewed.
