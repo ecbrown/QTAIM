@@ -22,3 +22,10 @@
 
 - **Legendre Transform & Explicit Both-Conjugate Integration by Parts:** Remediated Reviewer Finding #2 in `h2-bo.html:109-145` by writing out $\Pi = \tfrac{i}{2}\Psi^*$, $\Pi^* = -\tfrac{i}{2}\Psi$, $H_{\mathrm{BO}} = \int d^3\mathbf{r}_1 d^3\mathbf{r}_2\,(\Pi\partial_t\Psi + \Pi^*\partial_t\Psi^*) - L_{\mathrm{BO}}$, $-\Psi^*\hat{V}_{\mathrm{BO}}\Psi$ inside $L_{\mathrm{BO}}$, and explicit $(u, dv, du, v)$ and $\nabla_k\cdot\mathbf{u}$ expressions for both $\delta\Psi^*$ and $\delta\Psi$.
 - **Terminology, Citations, XML, & Isotopologue UI:** Verified `0` occurrences of `Oviedo`/`Pendás`/`Blanco`/`Proper IQA`/`QTAIM IQA` or banned tokens, downstairs `BO` throughout, `87/87` valid `<math>` XML blocks, aligned static default `rIdx = 17` (`R = 1.4013 bohr (R_e)`), dynamic `H`/`D` SVG nuclear relabelling in `#classic2d` and `#graph2d`, and clean `f13da47` provenance (`0` `-dirty`).
+
+Banner item added 5 December 2026 at the maintainer's request: section 1's statement that the variation of Ψ* and Ψ
+identifies the midplane zero-flux surface has not been shown; the midplane has zero flux by mirror symmetry, and zero
+flux on every patch is a condition that defines the atom.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
+of that date, not the page's other statements, numbers or citations.

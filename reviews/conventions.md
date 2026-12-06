@@ -36,3 +36,12 @@ not the page's other numbers or citations.
 5 December 2026, at the maintainer's request: section 3 of the page now says that the library's magnetic inputs
 (B_z_au, BzAU) are the Gaussian B divided by c, in ħ/(|e| a0²), at that review's recommendation
 (reviews/site-doc171-2026-12-05.md; applied exactly). The page's own equations keep the Gaussian π = −i∇ + A/c.
+
+2026-12-05, text corrected after the verdicts above (reviewed the same day, below), section 6: the momentum entry is written as chosen,
+−σij − TijEM, with the Maxwell stress given, since momentum conservation requires the two stresses to enter with the same
+sign (the sign of the library's Maxwell stress dyadic was checked against that formula); the scale row is stated case
+by case (−¼∇jρ, −¼∇jΓMC, identically zero for the first-order Dirac density), zero flux of the whole of Γchem being a
+proposed rule; and Γchem is called non-negative in that item. The other positivity statement of section 6 is unchanged
+and stays under the banner. `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the section 6 correction of the polymomentum item: the momentum entry and the sign of the Maxwell stress, the covariant-derivative condition, the scale row case by case, and Γchem non-negative. Passed. Not covered: numbers, citations, the page's other statements, and the check of the sign against the linked library reported above (the sign was checked with the reviewer's own matrices, reviews/site-horizons-2026-12-05.md).

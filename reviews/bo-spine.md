@@ -23,3 +23,11 @@
 
 - **Citations Checked:** Schwinger (1951) `[record]`; Srebrenik & Bader (1975) `[record]`; Bader, Nguyen-Dang & Tal (1981) `[record]`; Bader (1990, 1994) `[read]`/`[abstract]`; Bader & Beddall (1972) `[record]`; Slater (1933) `[record]`; Kato (1957) `[record]`; Martín Pendás & Francisco (2019) `[abstract]`; Tokuyama & Mori (1976) `[abstract]`; Shibata, Takahashi & Hashitsume (1977) `[record]`; Shahbazian (2018) `[read]`.
 - **Markup & Style Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` scientist first names in prose; plain `calculus` throughout; friendly language (`eliminates`/`vanishes`).
+
+Banner items added 5 December 2026 at the maintainer's request: the introduction's statements that an atom's boundary is
+found directly from Schwinger's principle and that atoms in molecules are dictated by it, and section 3's statement that
+translations, dilations and other Noether generators make following ∇ρ partition space canonically, have not been shown.
+The identity of section 2 holds for any region; zero flux on every patch is a condition that defines the atom.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
+of that date, not the page's other statements, numbers or citations.

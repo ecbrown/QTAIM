@@ -9,9 +9,6 @@
    "No cavity quantum electrodynamics problem is solved; the conformal ion norm equals minus the squared dipole and is not a new invariant; statements that dyadics cannot express these quantities are not supported.",
    "The two-dimensional surface charge quoted for water is unsupported."
   ],
-  "qa-zero-flux": [
-   "Noted 5 December 2026: section 4 says that translations, dilations and other Noether generators, tested with boundary deformations, explain why ∇ρ·n = 0 holds on every patch of the wall, and cites the Dirac–Maxwell subsystem page for it. That has not been shown: zero flux on every patch is a condition that defines the atom."
-  ],
   "conventions": [
    "libqtaim 1.5.0 does not compute localization or delocalization indices: lambda_loc returns the atomic population and delta_pair_out is zero.",
    "libqtaim 1.5.0 per-atom IQA energies do not sum to the total energy (LiH is off by 0.2 to 0.4 hartree). Do not use them.",
@@ -19,9 +16,7 @@
    "QTAIM_HORIZON_AUTO records a Compton length; no basin, interaction-energy or field routine uses it.",
    "Densities described as strictly positive are only non-negative.",
    "The crystal statements refer to model densities, not ab initio lithium or LiH.",
-   "The critical-point certified flag in libqtaim is a local sampled test, not a proof, and the search can miss points.",
-   "Section 6 gives the momentum entry as −σij + TijEM. Momentum conservation requires the quantum stress σij and the Maxwell stress TijEM to enter with the same sign.",
-   "Section 6 gives the amplitude row as −¼∇jΓchem. For the Dirac densities inside Γchem the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically, so the formula does not follow for them."
+   "The critical-point certified flag in libqtaim is a local sampled test, not a proof, and the search can miss points."
   ],
   "wfx-standard": [
    "libqtaim does not read most of the optional blocks listed here (state-ensemble, transition-density, coupling, relativistic, gauge, laser, cavity, pseudopotential and periodic blocks). It reads extended molecular orbitals, state one- and two-particle density matrices, core density primitives, angular exponents and static fields.",
@@ -44,7 +39,6 @@
    "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
    "The B₂⁻ per-spin statement is shown for one spin only.",
    "Note of 5 December 2026, not an open problem: the virial row in section 1 has been replaced by that of the norm-preserving dilation of one non-relativistic particle, with +¼∇ρ; the earlier −¼ form is that of weight 1/2, which also rescales the amplitude.",
-   "Section 2, scorecard row 7 and Figure 1 infer from a nonzero det σ at one point of H₂O₂ that no zero-traction surface exists. That excludes one only through that point; for the hydrogen ground state, for example, every sphere about the nucleus has zero traction.",
    "The scorecard's electrostatic-cut value L = −0.2316 hartree for HeH⁺ is wrong; the audit finds −0.2189 hartree.",
    "The Compton-collar value 5.7 × 10⁻⁷ hartree and its quadratic scaling in the Compton length (section 3, scorecard, Figure 1) come from a one-dimensional line integral, not from the atomic surface.",
    "No zero-flux surface of the transition current was computed, so the transition chromophore of the scorecard and Figure 1 is not demonstrated; the planar-cut gap quoted as 0.3427 a.u. should read about 0.348.",
@@ -52,7 +46,7 @@
   ],
   "research-horizon-ehrenfest-stress": [
    "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
-   "The formula for the zero of the Ehrenfest force for any one-electron state is wrong, as is its independence of external laser fields.",
+   "The statement that the zero of the Ehrenfest force of a one-electron state is independent of external laser fields is wrong: an external field enters the force.",
    "No surface was computed for the exchange–correlation force proposal."
   ],
   "research-horizon-noether-spacetime": [
@@ -62,14 +56,14 @@
   "research-horizon-dirac-compton-surface": [
    "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
    "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "Densities described as strictly positive are only non-negative, and survival of the construction under all listed extensions has not been computed."
+   "Survival of the construction under all the listed extensions has not been computed.",
+   "The surface-perturbation figure gives the H₂⁺ field response of the bond point as +3.66025 bohr per atomic unit of field; it should read 3.6619 (3.66025 is a finite difference at E = 0.01)."
   ],
   "research-horizon-elf-orbital-fock": [
    "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",
    "The Li₂ planar integrals have not been rechecked and use a quadrature style that failed elsewhere."
   ],
   "research-lagrangian-ga44": [
-   "Densities described as strictly positive are only non-negative.",
    "No integrator uses the Compton-length horizon setting.",
    "libqtaim's per-atom IQA energies do not close to the total energy.",
    "That the split signature is uniquely selected is a choice, not a result."
@@ -85,7 +79,13 @@
   ],
   "bo-spine": [
    "The finite Exponential-Type Orbital expansions used here do not reproduce Kato's cusp exactly: they agree to about 1 percent near equilibrium for H₂⁺ and less well for the HeH⁺ proton away from it.",
-   "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported."
+   "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported.",
+   "Noted 5 December 2026: the introduction says that the boundary of an atom can be found directly from Schwinger's principle of stationary action, and that atoms in molecules are open subsystems dictated by it. The identity of section 2 holds for any region and selects no boundary: zero flux on every patch is a condition that defines the atom.",
+   "Noted 5 December 2026: section 3 says that translations, dilations and other Noether generators, tested with boundary deformations, make following ∇ρ, with ∇ρ·n = 0, partition space canonically without cancelling flux patches, and defers the discussion to other pages. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
+  "lchem": [
+   "Noted 5 December 2026: section 3 says that the boundary terms of the quantum nuclei in Schwinger's regional variation produce the mass-weighted zero-flux law ∇Γ·n = 0. Summed over species on a common region those terms give a net flux through the whole boundary; zero flux on every patch is a condition that defines the atom, and the common region and frame are choices.",
+   "Noted 5 December 2026: section 3 says that four-component boundary selection, through modified-Dirac Lagrangians and Hestenes's spacetime-algebra decomposition, is derived. No derivation is shown: the page it cites calls the selection by a four-component second-order action a live research question, and a surface for Dirac matter rests on a further choice."
   ],
   "iqa-model": [
    "The definitions and derivations are not affected, but libqtaim 1.5.0's implementation of this atomic energy partition does not sum to the total energy.",
@@ -94,12 +94,33 @@
   "research-certified-critical-points": [
    "The certificates on this page come from separate research code for seven stored wavefunctions. libqtaim's certified flag is a local sampled test with no completeness guarantee; for LiH it passes a three-point graph that misses four points."
   ],
+  "h2p-bo": [
+   "Noted 5 December 2026: the theory section says that Schwinger's regional action principle, with translations, dilations and Noether symmetries tested alongside boundary deformations, identifies Bader's pointwise zero-flux surface ∇ρ·n = 0. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
+  "hehp-bo": [
+   "Noted 5 December 2026: the theory section says that Schwinger's regional generators of translations, dilations and Noether symmetries, with boundary deformations, single out Bader's curved zero-flux surface ∇ρ·n = 0. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
+  "h2p-sta": [
+   "Noted 5 December 2026: the introduction says that in Schrödinger mechanics Schwinger's regional variation singles out Bader's zero-flux surface ∇ρ·n = 0. The variation leaves a boundary term in the net flux of ∇ρ; zero flux on every patch is a condition that defines the atom."
+  ],
+  "bg-rdm-cumulant": [
+   "Noted 5 December 2026: the introduction says that ℒchem governs the action and selects proper open subsystems. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
   "research-neumann-poisson": [
    "The largest pair-repulsion difference over the 86 points is 3.1 × 10⁻⁵ hartree, not 2.5 × 10⁻⁵.",
    "The nuclear cusps are not exact in these finite expansions, and retiring six-dimensional pair integration is not established for polyatomic molecules."
   ],
   "research-duffy-toroidal": [
    "The ten-digit figure is a bridge residual, not the accuracy of the energies; HeH⁺ residuals reach 3.9 × 10⁻⁵ hartree and its energies differ from reference values by up to 4.7 × 10⁻⁴ hartree."
+  ],
+  "h2-bo": [
+   "Noted 5 December 2026: section 1 says that varying Ψ* and Ψ and integrating by parts identifies Bader's midplane zero-flux surface ∇ρ·n = 0. That has not been shown: the midplane has zero flux by mirror symmetry, and zero flux on every patch is a condition that defines the atom."
+  ],
+  "bg-schrodinger-dirac": [
+   "Noted 5 December 2026: section 11 says that Bader's atom comes from the surface term of the variation, and the table of section 13 gives the Schrödinger atomic surface ∇ρ·n = 0 as coming from the action. For a uniform change of amplitude that surface term is, up to a constant factor, the flux of ∇ρ through the whole wall; zero flux on every patch is a condition that defines the atom."
+  ],
+  "introduction": [
+   "Noted 5 December 2026: the heading and the callout of this page say that Bader's zero-flux boundaries come from, or follow from, Schwinger's action principle. Zero flux on every patch is a condition that defines the atom; Schwinger's principle then holds for atoms so defined."
   ],
   "research-moving-surface-control": [
    "The conclusion that optimal dissociative control acts specifically through passage between Bader atoms is not demonstrated; several of the quoted dynamical numbers have not been traced or rechecked."

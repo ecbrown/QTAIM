@@ -344,13 +344,13 @@
   {
    "name": "research-horizon-ehrenfest-stress-0",
    "page": "research-horizon-ehrenfest-stress",
-   "sha256": "e4de044ab5884afda6e9cea3c73289bfb225eedc4253765eb3cc47dd1359cb97",
+   "sha256": "91d6d5392243c8397fc38d18b79f06c77d69d0ae73b74abe890ba2ecffd284c5",
    "original_aria": null,
    "label": "Mechanical zero-flux cuts compared with the Bader surface along the HeH plus axis, and stress-tensor obstructions in chiral hydrogen peroxide",
    "style": "",
    "tex": "site/figures/research-horizon-ehrenfest-stress/research-horizon-ehrenfest-stress-0.tex",
    "svg": "site/figures/research-horizon-ehrenfest-stress/research-horizon-ehrenfest-stress-0.svg",
-   "tex_sha256": "952cbd0ade846a4cb2d0ded2f9662c018171db60e2eb70eb96c0163b4fe3acbb"
+   "tex_sha256": "924b0a12bca80c3bb7cc4007301a3e73efac2406c15276f2b149bc5b1f84363d"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
@@ -399,13 +399,13 @@
   {
    "name": "research-lagrangian-ga44-0",
    "page": "research-lagrangian-ga44",
-   "sha256": "e0ac13fab58a42b436b4d9c27500ac7f50d6e8599a4ccce0e0870387380aa015",
+   "sha256": "01180bb5997b507f8abccdeb80a317b4100ab0a5ae6869755e14172b979b082e",
    "original_aria": null,
-   "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, closed by one geometric calculus identity for the open atom",
+   "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, with one geometric calculus identity for the open atom and a chosen closure condition",
    "style": "",
    "tex": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.tex",
    "svg": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.svg",
-   "tex_sha256": "0428e5c4ac998084d8edf8fc3720c859efba1d6f7f499970cd13f9cc9fec16a8"
+   "tex_sha256": "29bc54b5fb86ce7701a51d4cc60f0ea59c7d124d81bc76715f645cc83bf72118"
   },
   {
    "name": "research-lchem-ga44-showcase-0",
@@ -421,13 +421,13 @@
   {
    "name": "research-lchem-subsystem-horizons-0",
    "page": "research-lchem-subsystem-horizons",
-   "sha256": "5ee66fc1d46f49934533d53afc751fecd19ba0efafa206e02d4d0331c83a75d4",
+   "sha256": "3a6a78d0638ad7c4386ee7b39843339bf69b56e0a00619d74976c010d7421624",
    "original_aria": null,
    "label": "Three tiers of candidate zero-flux horizons: the Dirac-Maxwell atom adopted here by choice, five auxiliary special-purpose horizons, and five candidates not adopted as the atom",
    "style": "",
    "tex": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.tex",
    "svg": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.svg",
-   "tex_sha256": "2c73ae8e1b78c55128b6d9759ee201cf9a1946443a20f6a9b3f751d9719056ea"
+   "tex_sha256": "491afcd34e0bbc894dd8e46e52eeb882ae284cc0492c48ba92d43126006da3f6"
   },
   {
    "name": "research-neumann-poisson-0",
