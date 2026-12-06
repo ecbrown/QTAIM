@@ -49,3 +49,8 @@ first banner item of the review of 5 December. The suite list above section 1, f
 same. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the zero-traction text (suite list, section 2, figure 1, scorecard row 7), with that review's conditions on the rule with one eigenvalue removed; the hydrogen stress formula re-derived. Passed; the banner item on that inference is removed. Not covered: numbers against data (hydrogen peroxide not recomputed) and citations. `review.status` stays as the record above says.
+
+Banner item added 5 December 2026 at the maintainer's request, on section 3: the static wall condition derived from an
+added current that depends on ψ alone and is invariant under the global phase and rotations holds for a one-component
+wave function only. For a two-component particle K = λψ†σψ meets both assumptions and the condition becomes n·(∇ρ −
+4λψ†σψ) = 0.
