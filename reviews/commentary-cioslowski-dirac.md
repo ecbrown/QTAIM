@@ -120,3 +120,8 @@ not changed.
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+2026-12-05: authors of J. Chem. Theory Comput. 10, 4830 (2014) corrected, and the parenthesis citing that paper narrowed as
+the check suggested. Checked independently (reviews/site-pilme-2026-12-05.md) against the Crossref and Europe PMC records
+and the public abstract, which says that QTAIM was implemented for two-component calculations with spin-orbit coupling,
+not how its surfaces or boundary terms are treated.
