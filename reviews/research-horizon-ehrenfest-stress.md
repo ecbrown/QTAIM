@@ -16,3 +16,27 @@
    - `118/118` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, text corrected after this verdict (reviewed the same day, below): the quantum stress as the matter part of a chosen momentum entry rather than the translation row (the row and its displacement-term identity stated for one non-relativistic particle), and the atom as a choice. `review.status` was not changed.
+
+2026-12-05, further correction (reviewed the same day, below): the stress-traction obstruction is stated at the points tested (section 1, its table and the summary card): a zero-traction wall needs det σ = 0 on it, no surface orthogonal to the tensile eigenvector passes through the second point, and whether walls of zero traction exist elsewhere is not shown. `review.status` was not changed.
+
+2026-12-05, further correction (reviewed the same day, below): section 1 says which rule each test bears on (the second concerns walls of zero
+traction after the rank is lowered by hand), states det σ ≠ 0 as the condition of the geometric algebra line, and adds
+that for the hydrogen ground state every sphere about the nucleus has zero traction (derived). Removed: the sentence
+that a bonded atom is expected to experience nonzero traction across its interatomic wall, which the page does not
+show. The published clause that vanishing occurs only for the vector sum over the closed boundary at a stationary
+nuclear geometry, removed in the earlier draft of this day, is wrong: for one atom that sum is minus the Ehrenfest force
+on the atom, which need not vanish at a stationary geometry (a check outside the repository on a near-exact H₂⁺ ground
+state at its equilibrium separation gives a nonzero value), and for a boundary around the whole molecule it vanishes at
+every geometry in a stationary state. The table, the formula lines of section 1 and the figure say that the Frobenius
+value belongs to the rule with one eigenvalue removed. `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the corrections of 5 December, with that review's changes (conditions on the rule with one eigenvalue removed; the summary card and the description): the stress as the matter part of a chosen momentum entry and the translation-row identities; the atom as a choice; the zero-traction obstruction at the points tested, the hydrogen example (re-derived), and the removal of the sentence on traction across an interatomic wall. Passed. Not covered: numbers against data (the hydrogen peroxide values, and the near-exact H₂⁺ value cited in the record above, were not recomputed; the banner lists wrong HeH⁺ numbers) and citations. The verdict above reviewed the page at 3c50e53; e42b91d changed it afterwards without a record. `review.status` was not changed and does not record a completed review of the current numbers and citations.
+
+5 December 2026, at the maintainer's request: `review.status` stays `passed`. This page was changed after its last review
+without a record (e42b91d); the numbers and citations of the current text have not been re-reviewed, and a re-check is queued.
+
+2026-12-05: the banner item calling the formula for the zero of the Ehrenfest force wrong is corrected. The page's formula,
+z = R√Z_A/(√Z_A + √Z_B) from nucleus A, is right and has stood since 3c50e53; the audit of 4 December quoted it without the
+square roots. The independence of that zero from external laser fields is wrong, as the banner still says.

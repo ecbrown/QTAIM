@@ -53,3 +53,7 @@ Numerical and symbolic checks:
   2. Section 7: replace `The bare many-electron Dirac–Coulomb operator has no normalisable bound eigenstates` with `The bare many-electron Dirac–Coulomb operator is not expected to have normalisable bound eigenstates` (the cited argument is not a general theorem).
 - The quoted literature numbers enter `page.tpl` through `literature.json`; none is typed into the text. The 0.0001 bohr in the density caption is a chosen radius. The figures are generated TikZ SVGs inlined by `page.py`; `figures.json` has no entry for this page, which that route does not need.
 - At publication: add the entry to `site.json` and set `review.status`. Correct the commentary page first or at the same time, since sections 4 and 11 sit beside it.
+
+Banner item added 5 December 2026 at the maintainer's request: section 11's statement that Bader's atom comes from the
+surface term of the variation, and the entry of the table in section 13 that gives the Schrödinger atomic surface as
+coming from the action, have not been shown; zero flux on every patch is a condition that defines the atom.
