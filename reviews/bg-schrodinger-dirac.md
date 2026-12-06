@@ -69,3 +69,6 @@ action. The sentence on the derivation of the surface is unchanged. The banner i
 2026-12-05, further change (draft): the Schrödinger line under the heading on what zero flux means for each takes the
 wording suggested in the independent check of 5 December (reviews/site-banner8-2026-12-05.md). Not independently
 reviewed.
+
+2026-12-05, further change (draft): section 11 now says, as the published warning of that day does, that for a uniform
+change of amplitude the surface term is up to a constant factor the flux of ∇ρ. Not independently reviewed.

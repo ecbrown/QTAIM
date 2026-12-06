@@ -36,6 +36,7 @@ of that date, not the page's other statements, numbers or citations.
 the page description say that zero flux on every patch is the condition that defines the atom and that Schwinger's
 principle then holds for atoms so defined. The statements that the boundary is found from or dictated by the principle,
 and that further generators make following ∇ρ partition space canonically, are removed, with the pointer to an upcoming
-article. The callout no longer reports what Bader disliked or insisted on, which no checked text supports. Two
+article. The callout keeps its account of Bader's view and changes only the clause that these atoms are dictated by the
+principle. Two
 exclamation marks become full stops. The title is unchanged. The two banner items of this day go. Not independently
 reviewed; `review.status` was not changed.
