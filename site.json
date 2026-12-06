@@ -17,8 +17,8 @@
       "nav": "Introduction",
       "eyebrow": "Quantum open systems & chemical Lagrangian roadmap",
       "title": "Introduction",
-      "lede": "Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
-      "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle."
+      "lede": "Zero flux of the density gradient is the condition that defines Bader's atoms, and Schwinger's action principle then holds for atoms so defined: first with calculus and diagrams, then with every electromagnetic, nuclear, and relativistic term organized and added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
+      "card": "Bader's atoms as quantum open systems: zero flux defines them, and Schwinger's action principle then holds for them."
     },
     {
       "id": "iqa",

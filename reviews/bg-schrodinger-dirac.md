@@ -57,3 +57,8 @@ Numerical and symbolic checks:
 Banner item added 5 December 2026 at the maintainer's request: section 11's statement that Bader's atom comes from the
 surface term of the variation, and the entry of the table in section 13 that gives the Schrödinger atomic surface as
 coming from the action, have not been shown; zero flux on every patch is a condition that defines the atom.
+
+2026-12-05, text corrected (draft): section 11 says that Bader's atom is defined by a condition on the surface term,
+zero flux on every patch, and the table of section 13 calls it the defining condition rather than a result of the
+action. The sentence on the derivation of the surface is unchanged. The banner item goes. Not independently reviewed;
+`review.status` was not changed.
