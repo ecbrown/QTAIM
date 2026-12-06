@@ -29,3 +29,7 @@ condition that defines the atom, with links to the boundary-law and subsystem pa
 the pointwise condition. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the corrected section 4, title and description: the surface term of the scaling variation is the net flux, L(Ω) = K(Ω) − G(Ω) on solutions, and zero flux on every patch is a condition that defines the atom. Passed; the banner item of 5 December is removed. Not covered: numbers, citations and the other sections.
+
+2026-12-05, text corrected (draft), index card: it says that zero flux gives one value for G(Ω_A) and K(Ω_A) instead
+of making the kinetic energy unambiguous (related wording named in reviews/site-banner9-2026-12-05.md). The page
+itself is not changed here. Not independently reviewed; `review.status` was not changed.

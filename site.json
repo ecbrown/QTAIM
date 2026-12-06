@@ -306,7 +306,7 @@
       "title": "Why does Bader's zero-flux condition define an open quantum atom?",
       "source": "site/articles/qa-zero-flux.html",
       "files": {},
-      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and makes T^A = G(Ω_A) = K(Ω_A) unambiguous.",
+      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and gives one value for G(Ω_A) and K(Ω_A).",
       "question": null,
       "edits": [],
       "extra_js": [],

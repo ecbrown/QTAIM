@@ -72,3 +72,7 @@ reviewed.
 
 2026-12-05, further change (draft): section 11 now says, as the published warning of that day does, that for a uniform
 change of amplitude the surface term is up to a constant factor the flux of ∇ρ. Not independently reviewed.
+
+2026-12-05, further change (draft), section 11: zero flux gives the basin one value for G and K, in place of one
+well-defined kinetic energy (related wording named in reviews/site-banner9-2026-12-05.md). Not independently reviewed;
+`review.status` was not changed.
