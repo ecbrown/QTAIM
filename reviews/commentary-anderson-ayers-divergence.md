@@ -43,3 +43,6 @@ Banner item added 5 December 2026 at the maintainer's request, on section 1: for
 quantum stress is unique up to a multiple of (δ∇² − ∂∂)ρ needs the momentum density to be fixed. With H = −∇²/2 + V, j
 + c∇×(ψ†σψ) is conserved for every c and balances momentum with the stress plus c times the symmetrised curl of the
 spin current, a symmetric term not of that form (checked exactly on polynomial spinors).
+
+Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
+exactly. The review covers this banner item, not the page's other statements, numbers or citations.

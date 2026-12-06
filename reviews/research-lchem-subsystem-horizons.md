@@ -54,3 +54,6 @@ Banner item added 5 December 2026 at the maintainer's request, on section 3: the
 added current that depends on ψ alone and is invariant under the global phase and rotations holds for a one-component
 wave function only. For a two-component particle K = λψ†σψ meets both assumptions and the condition becomes n·(∇ρ −
 4λψ†σψ) = 0.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
+exactly. The review covers this banner item, not the page's other statements, numbers or citations.
