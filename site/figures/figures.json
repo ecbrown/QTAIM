@@ -439,6 +439,17 @@
    "tex": "site/figures/research-neumann-poisson/research-neumann-poisson-0.tex",
    "svg": "site/figures/research-neumann-poisson/research-neumann-poisson-0.svg",
    "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
+  },
+  {
+   "name": "research-dirac-walls-pi",
+   "page": "research-dirac-walls",
+   "sha256": "c8b3d4b71db17104ff0a68105dbbf34557e066cd3432c651b034c9614852d7c6",
+   "original_aria": "Meridian half-plane of the H2+ pi state in a field: the density wall through its ring saddle and the polarisation wall through its axial saddle, between nuclei at z = -4 and 4",
+   "label": "Meridian half-plane of the H2+ pi state in a field: the density wall through its ring saddle and the polarisation wall through its axial saddle, between nuclei at z = -4 and 4",
+   "style": "",
+   "tex": "site/figures/research-dirac-walls/research-dirac-walls-pi.tex",
+   "svg": "site/figures/research-dirac-walls/research-dirac-walls-pi.svg",
+   "tex_sha256": "f04ad36039eae9c0e6f76abe865ab1e412d4a9776113143509da42caa3f8059a"
   }
  ]
 }
