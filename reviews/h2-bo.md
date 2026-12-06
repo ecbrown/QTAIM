@@ -26,3 +26,6 @@
 Banner item added 5 December 2026 at the maintainer's request: section 1's statement that the variation of Ψ* and Ψ
 identifies the midplane zero-flux surface has not been shown; the midplane has zero flux by mirror symmetry, and zero
 flux on every patch is a condition that defines the atom.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
+of that date, not the page's other statements, numbers or citations.

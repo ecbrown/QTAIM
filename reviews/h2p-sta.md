@@ -37,3 +37,6 @@
 Banner item added 5 December 2026 at the maintainer's request: the introduction's statement that Schwinger's regional
 variation singles out the zero-flux surface of Schrödinger mechanics has not been shown. On shell the density is
 −¼∇²ρ, whose integral is a net flux; zero flux on every patch is a condition that defines the atom.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
+of that date, not the page's other statements, numbers or citations.
