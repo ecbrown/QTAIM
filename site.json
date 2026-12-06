@@ -1124,6 +1124,23 @@
       }
     },
     {
+      "slug": "research-oneelec-surfaces",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "Which zero-flux surface defines a relativistic atom in a one-electron heavy diatomic?",
+      "source": "site/articles/research-oneelec-surfaces.html",
+      "files": {},
+      "card": "Complete Fierz–Clifford action-divergence classification in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, 138-of-138 30-digit C1–C7 imperative-characteristics scorecard, and a preregistered 27-case four-component Dirac heavy-diatomic experiment testing six candidate atomic boundary surfaces.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-oneelec-surfaces.md"
+      }
+    },
+    {
       "slug": "research-lih-rocksalt",
       "section": "research",
       "group": "research_papers",
