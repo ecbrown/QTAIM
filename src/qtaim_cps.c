@@ -2,10 +2,10 @@
  * qtaim_cps.c — Critical-Point Search for the Molecular Electron Density
  *
  * A sampled multistart Newton search for the zeros of grad rho. It is not an exhaustive or interval method: it
- * reports the points it reached, and the Poincare-Hopf sum of those points as computed. The sum of a complete set of
- * non-degenerate points at or above the floor is the Euler characteristic of the region rho >= floor, 1 when that
- * region is a ball; a sum of 1 never shows completeness (missed points can cancel). The regions the listed bond points
- * join are found by rising paths from each (qtaim_cp_regions).
+ * reports the points it reached, and the Poincare-Hopf sum of those points as computed. When the superlevel set
+ * rho >= floor is compact, the sum of a complete set of non-degenerate points in it is its Euler characteristic, 1 when
+ * that region is a ball; a sum of 1 never shows completeness (missed points can cancel). The regions the listed bond
+ * points join are found by rising paths from each (qtaim_cp_regions).
  *
  * The search sees the density only through a qtaim_density_source (rho, gradient and Hessian by callback, plus the
  * centres it seeds from), so any real density can use it; the qtaim_wfn entry points are one such source.
@@ -423,10 +423,15 @@ static int32_t qtaim_cps_graph_seeds(const qtaim_density_source *src, const qtai
     return QTAIM_OK;
 }
 
+static double qtaim_cps_norm3(const double v[3])
+{
+    return hypot(v[0], hypot(v[1], v[2]));
+}
+
 static double qtaim_cps_distance(const double a[3], const double b[3])
 {
     double d[3] = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
-    return sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+    return qtaim_cps_norm3(d);
 }
 
 /* distance from listed point a to the nearest other one */
@@ -444,15 +449,106 @@ static int qtaim_cps_inside(const double x[3], const double lo[3], const double 
     return x[0] >= lo[0] && x[0] <= hi[0] && x[1] >= lo[1] && x[1] <= hi[1] && x[2] >= lo[2] && x[2] <= hi[2];
 }
 
+/* 1 when r1 > r0, or when r1 does not fall below r0 by more than 4 DBL_EPSILON |r0|, the first-order rise dr is at
+ * most 8 DBL_EPSILON |r0|, and up != 0 confirms the gradient at the new point still points along the step. */
+static int qtaim_cps_step_up(double r0, double r1, double dr, int up)
+{
+    if (r1 > r0) return 1;
+    double tol = 4.0 * DBL_EPSILON * fabs(r0);
+    return up && r1 >= r0 - tol && dr <= 2.0 * tol;
+}
+
+/* Shrinks *r_io around maximum x_a so that all in-box sample points at 0.5 r and r along the 26 cube directions stay
+ * at or above floor, with inward gradient on the sphere. Sets *r_io = 0 when x_a itself is below floor or no radius
+ * down to 1e-9 bohr passes. */
+static int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const double x_a[3], double floor,
+                                  const double lo[3], const double hi[3], double *r_io, double *scratch)
+{
+    double rho = 0.0, g[3], H[9];
+    if (!qtaim_cps_inside(x_a, lo, hi)) {
+        *r_io = 0.0;
+        return QTAIM_OK;
+    }
+    int32_t rc = qtaim_cps_jet(src, x_a, 0, scratch, &rho, NULL, NULL);
+    if (rc != QTAIM_OK) return rc;
+    if (!(rho >= floor)) {
+        *r_io = 0.0;
+        return QTAIM_OK;
+    }
+    for (double r = *r_io; r >= 1e-9; r *= 0.5) {
+        int ok = 1;
+        for (int m = 0; m < 27 && ok; ++m) {
+            int ix = m / 9 - 1, iy = m / 3 % 3 - 1, iz = m % 3 - 1;
+            if (!ix && !iy && !iz) continue;
+            double inv = 1.0 / sqrt((double)(ix * ix + iy * iy + iz * iz));
+            double u[3] = {(double)ix * inv, (double)iy * inv, (double)iz * inv};
+            double yh[3] = {x_a[0] + 0.5 * r * u[0], x_a[1] + 0.5 * r * u[1], x_a[2] + 0.5 * r * u[2]};
+            double y[3] = {x_a[0] + r * u[0], x_a[1] + r * u[1], x_a[2] + r * u[2]};
+            double rh = 0.0, ry = 0.0;
+            if (qtaim_cps_inside(yh, lo, hi)) {
+                rc = qtaim_cps_jet(src, yh, 0, scratch, &rh, NULL, NULL);
+                if (rc != QTAIM_OK) return rc;
+                if (!(rh >= floor)) { ok = 0; break; }
+            }
+            if (qtaim_cps_inside(y, lo, hi)) {
+                rc = qtaim_cps_jet(src, y, 2, scratch, &ry, g, H);
+                if (rc != QTAIM_OK) return rc;
+                if (!(ry >= floor) || !(g[0] * u[0] + g[1] * u[1] + g[2] * u[2] < 0.0)) { ok = 0; break; }
+            }
+        }
+        if (ok) {
+            *r_io = r;
+            return QTAIM_OK;
+        }
+    }
+    *r_io = 0.0;
+    return QTAIM_OK;
+}
+
+/* Steps from critical point x (density rho >= floor) along unit eigenvector v of eigenvalue e2 > 0, halving step d
+ * from step0 down to 1e-9 until both midpoint and endpoint lie inside [lo, hi] with density >= floor and rise from
+ * rho. Sets *ok = 1 and writes y, *ry_out and gy on success, else *ok = 0. Returns QTAIM_OK or the source error. */
+static int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const double x[3], double rho, const double v[3],
+                                  double e2, double step0, double floor, const double lo[3], const double hi[3],
+                                  double *scratch, double y[3], double *ry_out, double gy[3], int *ok)
+{
+    double H[9];
+    *ok = 0;
+    if (!(e2 > 0.0) || !(rho >= floor) || !qtaim_cps_inside(x, lo, hi)) return QTAIM_OK;
+    for (double d = step0; d >= 1e-9; d *= 0.5) {
+        double ym[3] = {x[0] + 0.5 * d * v[0], x[1] + 0.5 * d * v[1], x[2] + 0.5 * d * v[2]};
+        y[0] = x[0] + d * v[0];
+        y[1] = x[1] + d * v[1];
+        y[2] = x[2] + d * v[2];
+        if (!qtaim_cps_inside(ym, lo, hi) || !qtaim_cps_inside(y, lo, hi)) continue;
+        double rm = 0.0, ry = 0.0;
+        int32_t rc = qtaim_cps_jet(src, ym, 0, scratch, &rm, NULL, NULL);
+        if (rc != QTAIM_OK) return rc;
+        if (!(rm >= floor)) continue;
+        rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
+        if (rc != QTAIM_OK) return rc;
+        if (!(ry >= floor)) continue;
+        int up = gy[0] * v[0] + gy[1] * v[1] + gy[2] * v[2] > 0.0;
+        if (qtaim_cps_step_up(rho, rm, 0.125 * e2 * d * d, 1) &&
+            qtaim_cps_step_up(rm, ry, 0.375 * e2 * d * d, up) &&
+            qtaim_cps_step_up(rho, ry, 0.5 * e2 * d * d, up)) {
+            *ry_out = ry;
+            *ok = 1;
+            return QTAIM_OK;
+        }
+    }
+    return QTAIM_OK;
+}
+
 /* A rising path from x0 to a listed maximum: *end receives the point whose ball (ball[a] > 0, the maxima at or above
- * the floor) it comes into, or -1 when it leaves the box, stalls where rho has no way up, or runs out of steps.
- * Midpoint steps along grad rho / |grad rho|, halved until rho rises and the direction turns little over the step. A
- * path that stalls on a saddle, as along a symmetry axis from a bond point into a ring point, leaves it along an
- * ascending eigenvector: rho never falls along the way, so the start and the maximum are joined above the start's
- * density. Returns QTAIM_OK or the density's error. */
-static int32_t qtaim_cps_ascend(const qtaim_density_source *src, int32_t n, const qtaim_cp *cp, const double *ball,
-                                const double lo[3], const double hi[3], const double x0[3], double *scratch,
-                                int32_t *end)
+ * the floor) it comes into without crossing below floor, or -1 when x0 is below floor, leaves the box, stalls where
+ * rho has no way up above floor, or runs out of steps. Midpoint steps along grad rho / |grad rho|, halved until
+ * midpoint and endpoint stay at or above floor, rho rises (or does not fall beyond a few ulp at rounding level) and
+ * the direction turns little over the step. A path that stalls on a saddle, as along a symmetry axis from a bond point
+ * into a ring point, leaves it along an ascending eigenvector. Returns QTAIM_OK or the density's error. */
+static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, int32_t n, const qtaim_cp *cp,
+                                const double *ball, const double lo[3], const double hi[3], const double x0[3],
+                                double *scratch, int32_t *end)
 {
     double x[3] = {x0[0], x0[1], x0[2]}, rho = 0.0, g[3] = {0.0}, H[9], h = 0.02;
     int kicks = 0;
@@ -460,40 +556,49 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, int32_t n, cons
     if (!qtaim_cps_inside(x, lo, hi)) return QTAIM_OK;
     int32_t rc = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
     if (rc != QTAIM_OK) return rc;
+    if (!(rho >= floor)) return QTAIM_OK;
     for (int it = 0; it < QTAIM_CPS_ASCENT_STEPS; ++it) {
-        double near = 1e300, near_ball = 0.0;
+        double near = 1e300;
         for (int32_t a = 0; a < n; ++a) {
             if (!(ball[a] > 0.0)) continue;
             double d = qtaim_cps_distance(x, cp[a].xyz);
             if (d <= ball[a]) {
-                *end = a;
-                return QTAIM_OK;
+                int joined = 1;
+                for (int k = 1; k <= 3 && joined; ++k) {
+                    double t = 0.25 * (double)k, rm = 0.0;
+                    double p[3] = {x[0] + t * (cp[a].xyz[0] - x[0]), x[1] + t * (cp[a].xyz[1] - x[1]),
+                                   x[2] + t * (cp[a].xyz[2] - x[2])};
+                    rc = qtaim_cps_jet(src, p, 0, scratch, &rm, NULL, NULL);
+                    if (rc != QTAIM_OK) return rc;
+                    joined = rm >= floor;
+                }
+                if (joined) {
+                    *end = a;
+                    return QTAIM_OK;
+                }
             }
-            if (d < near) {
-                near = d;
-                near_ball = ball[a];
-            }
+            if (d < near) near = d;
         }
-        double gn = sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]);
+        double gn = qtaim_cps_norm3(g);
         if (!(gn > 0.0) || h < 1e-9) {
-            /* stalled: leave along the eigenvector of the largest eigenvalue, if rho rises that way */
-            double rk = 0.0, gk[3], e[3], V[9], y[3];
+            /* stalled: leave along the eigenvector of the largest eigenvalue, if rho rises above floor that way */
+            double rk = 0.0, ry = 0.0, gk[3], e[3], V[9], y[3];
             int up = 0;
             rc = qtaim_cps_jet(src, x, 2, scratch, &rk, g, H);
             if (rc != QTAIM_OK) return rc;
+            if (!(rk >= floor)) return QTAIM_OK;
             qtaim_jacobi_sym(3, H, e, V);
+            double step0 = (near < 1e300) ? fmin(1e-3, fmax(1e-8, 0.5 * near)) : 1e-3;
             for (int s = -1; s <= 1 && !up && e[2] > 0.0 && kicks < QTAIM_CPS_ASCENT_KICKS; s += 2) {
-                for (int i = 0; i < 3; ++i) y[i] = x[i] + 1e-3 * s * V[3 * i + 2];
-                if (!qtaim_cps_inside(y, lo, hi)) continue;
-                rc = qtaim_cps_jet(src, y, 2, scratch, &rk, gk, H);
+                double v[3] = {(double)s * V[2], (double)s * V[5], (double)s * V[8]};
+                rc = qtaim_cps_eig_step(src, x, rk, v, e[2], step0, floor, lo, hi, scratch, y, &ry, gk, &up);
                 if (rc != QTAIM_OK) return rc;
-                up = rk > rho;
             }
             if (!up) return QTAIM_OK;
             ++kicks;
             memcpy(x, y, sizeof(x));
             memcpy(g, gk, sizeof(g));
-            rho = rk;
+            rho = ry;
             h = 0.02;
             continue;
         }
@@ -501,15 +606,25 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, int32_t n, cons
         double dc = 1e30;
         for (int32_t a = 0; a < src->n_centers; ++a) dc = fmin(dc, qtaim_cps_distance(x, &src->center_xyz[3 * a]));
         double l = fmin(h, fmin(0.3, fmax(0.01, 0.4 * dc)));
-        l = fmin(l, fmax(near_ball, 0.5 * near));
+        if (near < 1e300) l = fmin(l, 0.5 * near);
         double m[3], y[3], gm[3], gy[3], rm = 0.0, ry = 0.0;
         for (int i = 0; i < 3; ++i) m[i] = x[i] + 0.5 * l * g[i] / gn;
         if (!qtaim_cps_inside(m, lo, hi)) return QTAIM_OK;
         rc = qtaim_cps_jet(src, m, 2, scratch, &rm, gm, H);
         if (rc != QTAIM_OK) return rc;
-        double gmn = sqrt(gm[0] * gm[0] + gm[1] * gm[1] + gm[2] * gm[2]);
+        if (!(rm >= floor)) {
+            h = 0.5 * l;
+            continue;
+        }
+        double gmn = qtaim_cps_norm3(gm);
         if (!(gmn > 0.0)) {
-            h = 0.0;
+            if (qtaim_cps_step_up(rho, rm, 0.25 * l * gn, 1)) {
+                memcpy(x, m, sizeof(x));
+                memcpy(g, gm, sizeof(g));
+                rho = rm;
+            } else {
+                h = 0.5 * l;
+            }
             continue;
         }
         for (int i = 0; i < 3; ++i) y[i] = x[i] + l * gm[i] / gmn;
@@ -518,7 +633,8 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, int32_t n, cons
         if (rc != QTAIM_OK) return rc;
         double turn2 = 0.0;
         for (int i = 0; i < 3; ++i) turn2 += (gm[i] / gmn - g[i] / gn) * (gm[i] / gmn - g[i] / gn);
-        if (!(ry > rho) || turn2 > 0.04) {
+        int up = gy[0] * gm[0] + gy[1] * gm[1] + gy[2] * gm[2] > 0.0;
+        if (!(ry >= floor) || !qtaim_cps_step_up(rho, ry, l * gmn, up) || turn2 > 0.04) {
             h = 0.5 * l;
             continue;
         }
@@ -549,11 +665,20 @@ static int32_t qtaim_cps_regions(const qtaim_density_source *src, double floor, 
     for (int32_t a = 0; a < n; ++a) {
         parent[a] = a;
         id[a] = bond_end[a] = region[a] = -1;
-        int top = cp[a].type == QTAIM_CP_ATTRACTOR && cp[a].rho >= floor;
-        ball[a] = top ? fmin(QTAIM_CPS_ASCENT_BALL, 0.25 * qtaim_cps_gap(cp, n, a)) : 0.0;
+        ball[a] = 0.0;
+        if (cp[a].type == QTAIM_CP_ATTRACTOR && cp[a].rho >= floor) {
+            double r = fmin(QTAIM_CPS_ASCENT_BALL, 0.25 * qtaim_cps_gap(cp, n, a));
+            int32_t rc = qtaim_cps_fit_ball(src, cp[a].xyz, floor, lo, hi, &r, scratch);
+            if (rc != QTAIM_OK) return rc;
+            ball[a] = r;
+        }
     }
     for (int32_t b = 0; b < n; ++b) {
         if (cp[b].type != QTAIM_CP_BOND || !(cp[b].rho >= floor)) continue;
+        if (!qtaim_cps_inside(cp[b].xyz, lo, hi)) {
+            *n_open += 2;
+            continue;
+        }
         double rho = 0.0, g[3], H[9], e[3], V[9];
         int32_t rc = qtaim_cps_jet(src, cp[b].xyz, 2, scratch, &rho, g, H);
         if (rc != QTAIM_OK) return rc;
@@ -562,10 +687,15 @@ static int32_t qtaim_cps_regions(const qtaim_density_source *src, double floor, 
         double step = fmin(1e-3, 0.1 * qtaim_cps_gap(cp, n, b));
         int32_t ends[2] = {-1, -1};
         for (int s = 0; s < 2; ++s) {
-            double sg = s ? -step : step, x0[3];
-            for (int i = 0; i < 3; ++i) x0[i] = cp[b].xyz[i] + sg * V[3 * i + 2];
-            rc = qtaim_cps_ascend(src, n, cp, ball, lo, hi, x0, scratch, &ends[s]);
+            double sg = s ? -1.0 : 1.0, v[3] = {sg * V[2], sg * V[5], sg * V[8]};
+            double x0[3], r0 = 0.0, g0[3];
+            int ok = 0;
+            rc = qtaim_cps_eig_step(src, cp[b].xyz, rho, v, e[2], step, floor, lo, hi, scratch, x0, &r0, g0, &ok);
             if (rc != QTAIM_OK) return rc;
+            if (ok) {
+                rc = qtaim_cps_ascend(src, floor, n, cp, ball, lo, hi, x0, scratch, &ends[s]);
+                if (rc != QTAIM_OK) return rc;
+            }
             if (ends[s] < 0) ++*n_open;
         }
         if (ends[0] >= 0 && ends[1] >= 0) {
@@ -574,7 +704,7 @@ static int32_t qtaim_cps_regions(const qtaim_density_source *src, double floor, 
         }
     }
     for (int32_t a = 0; a < n; ++a) {
-        if (!(ball[a] > 0.0)) continue;
+        if (cp[a].type != QTAIM_CP_ATTRACTOR || !(cp[a].rho >= floor)) continue;
         int32_t r = qtaim_cps_root(parent, a);
         if (id[r] < 0) id[r] = (*n_regions)++;
         region[a] = id[r];
@@ -891,8 +1021,16 @@ int32_t qtaim_cp_regions(
         return QTAIM_ERR_ARG;
     }
     for (int32_t a = 0; a < n_cps; ++a) {
-        if (!isfinite(cps[a].xyz[0]) || !isfinite(cps[a].xyz[1]) || !isfinite(cps[a].xyz[2]) || !isfinite(cps[a].rho)) {
+        if (!qtaim_coords_ok(cps[a].xyz, 3) || !isfinite(cps[a].rho)) {
             return QTAIM_ERR_ARG;
+        }
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = cps[a].xyz[0] - cps[b].xyz[0];
+            double dy = cps[a].xyz[1] - cps[b].xyz[1];
+            double dz = cps[a].xyz[2] - cps[b].xyz[2];
+            if (!(dx * dx + dy * dy + dz * dz >= QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST)) {
+                return QTAIM_ERR_ARG;
+            }
         }
     }
     if (n_cps == 0) {

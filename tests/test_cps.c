@@ -479,13 +479,43 @@ static void nodal_checks(qtaim_ctx *ctx)
         }
         rc = qtaim_cp_regions(w, 0.0, m, fewer, region, &n_regions);
         check(rc == QTAIM_ERR_CONVERGE && n_regions == 3, "a missing maximum", name);
+
+        /* below-floor points in cps get -1 and are not counted as regions */
+        rc = qtaim_cp_regions(w, 1e-9, rep.n_written, cps, region, &n_regions);
+        check(rc == QTAIM_OK && n_regions == 1 && region[a] == 0 && region[b] == 0 && region[bond] == 0 &&
+                  region[up] == -1 && region[down] == -1,
+              "below-floor maxima in cps", name);
     }
     qtaim_cp_search_options opt = {1e-9, 0.0, 0, 0};
     rc = qtaim_search_critical_points(ctx, w, &opt, MAXCP, cps, &rep);
     check(rc == QTAIM_OK && rep.status_flags == 0 && rep.n_written == 3 && rep.euler == 1, "floor above the caps", name);
     rc = qtaim_cp_regions(w, 1e-9, rep.n_written, cps, region, &n_regions);
     check(rc == QTAIM_OK && n_regions == 1, "one region above the caps", name);
+
+    qtaim_cp bad, dup[2];
+    int32_t untouched_reg[2] = {-7, -7}, untouched_n = -7;
+    bad = cps[0];
+    bad.xyz[0] = NAN;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "NaN xyz", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.xyz[1] = INFINITY;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "Inf xyz", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.rho = NAN;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "NaN rho", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.xyz[0] = 1e62;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "1e62 xyz", "qtaim_cp_regions");
+    dup[0] = cps[0];
+    dup[1] = cps[0];
+    check(qtaim_cp_regions(w, 0.0, 2, dup, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "duplicate cps",
+          "qtaim_cp_regions");
+    dup[1].xyz[2] += 5e-5;
+    check(qtaim_cp_regions(w, 0.0, 2, dup, untouched_reg, &untouched_n) == QTAIM_ERR_ARG &&
+              untouched_reg[0] == -7 && untouched_n == -7,
+          "near-duplicate cps", "qtaim_cp_regions");
     check(qtaim_cp_regions(w, 0.0, 0, NULL, NULL, &n_regions) == QTAIM_OK && n_regions == 0 &&
+              qtaim_cp_regions(w, 0.0, -1, cps, region, &n_regions) == QTAIM_ERR_ARG &&
               qtaim_cp_regions(NULL, 0.0, 3, cps, region, &n_regions) == QTAIM_ERR_ARG &&
               qtaim_cp_regions(w, 0.0, 3, NULL, region, &n_regions) == QTAIM_ERR_ARG &&
               qtaim_cp_regions(w, 0.0, 3, cps, NULL, &n_regions) == QTAIM_ERR_ARG &&
@@ -579,6 +609,14 @@ int main(void)
     rc = qtaim_search_critical_points(ctx, lih, &opt, MAXCP, cps, &rep);
     check(rc == QTAIM_OK && rep.n_found == 3 && rep.euler == 1 && (rep.status_flags & QTAIM_CPS_BELOW_FLOOR_ZEROS),
           "floor flag", "LiH floor 1e-5");
+    rc = qtaim_search_critical_points(ctx, lih, NULL, MAXCP, cps, &rep);
+    int lih_sub = rc == QTAIM_OK && rep.n_written == 7 &&
+                  qtaim_cp_regions(lih, 1e-5, rep.n_written, cps, region, &n_regions) == QTAIM_OK && n_regions == 1;
+    for (int32_t j = 0; j < rep.n_written; ++j) {
+        int want = (cps[j].rho >= 1e-5 && (cps[j].type == QTAIM_CP_ATTRACTOR || cps[j].type == QTAIM_CP_BOND)) ? 0 : -1;
+        lih_sub = lih_sub && region[j] == want;
+    }
+    check(lih_sub, "below-floor attractors and bond points in cps", "LiH floor 1e-5");
 
     /* a p_x^2 + p_y^2 shell has a circle of maxima: degenerate zeros are flagged, not listed */
     const double Z1[1] = {1.0}, origin[3] = {0.0, 0.0, 0.0}, al1[1] = {0.8}, c1[1] = {1.0};
