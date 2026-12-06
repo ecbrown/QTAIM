@@ -62,3 +62,7 @@ coming from the action, have not been shown; zero flux on every patch is a condi
 zero flux on every patch, and the table of section 13 calls it the defining condition rather than a result of the
 action. The sentence on the derivation of the surface is unchanged. The banner item goes. Not independently reviewed;
 `review.status` was not changed.
+
+2026-12-05, further change (draft): the Schrödinger line under the heading on what zero flux means for each takes the
+wording suggested in the independent check of 5 December (reviews/site-banner8-2026-12-05.md). Not independently
+reviewed.

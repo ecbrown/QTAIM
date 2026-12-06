@@ -43,3 +43,7 @@ introduction no longer says that the regional variation singles out the zero-flu
 leaves a net flux, and zero flux on every patch is the condition that defines the atom, for which the principle then
 holds. The banner item goes, and this change is to be published only together with that source. Not independently
 reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft): the two sentences outside the introduction named in the independent check of 5
+December (reviews/site-banner8-2026-12-05.md) are corrected in rfwb 2ff5554, which holds the earlier changes too;
+publish with that source. Not independently reviewed.
