@@ -12,6 +12,15 @@
   ],
   "sections": [
     {
+      "id": "new",
+      "slug": "new",
+      "nav": "New",
+      "eyebrow": "Straight from Bader (1990) to relativistic Dirac–Maxwell atoms",
+      "title": "New: Relativistic Dirac–Maxwell Atoms",
+      "lede": "Why Bader’s zero-flux condition ∇ρ · n = 0 generalizes straight to the molecular rest-frame probability density ∇J⁰ · n = 0 (Surface A) in four-component Dirac–Maxwell theory: conserved charge continuity, Maxwell’s Gauss law closing atomic energy E(Ω) = G(Ω) + V(Ω), multivector traction and spin–orbit torque in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, curved spiral surface transport under magnetic fields, and four-component heavy-diatomic benchmarks.",
+      "card": "Straight from Bader (1990) to relativistic Surface A (∇J⁰ · n = 0): conserved probability continuity, Maxwell Gauss closure, multivector 𝒢_chem traction and spin–orbit torque, curved magnetic surface transport, and four-component heavy-diatomic benchmarks."
+    },
+    {
       "id": "introduction",
       "slug": "introduction",
       "nav": "Introduction",
@@ -154,6 +163,74 @@
     }
   ],
   "pages": [
+    {
+      "slug": "research-oneelec-surfaces",
+      "section": "new",
+      "group": "new_studies",
+      "origin": "qtaim",
+      "title": "Which zero-flux surface defines a relativistic atom in a one-electron heavy diatomic?",
+      "source": "site/articles/research-oneelec-surfaces.html",
+      "files": {},
+      "card": "Complete Fierz–Clifford action-divergence classification in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, 138-of-138 30-digit C1–C7 imperative-characteristics scorecard, and a preregistered 27-case four-component Dirac heavy-diatomic experiment testing six candidate atomic boundary surfaces.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-oneelec-surfaces.md"
+      }
+    },
+    {
+      "slug": "research-ga-multivector-stress",
+      "section": "new",
+      "group": "new_studies",
+      "origin": "qtaim",
+      "title": "What does full multivector 𝒢_chem resolve beyond 3×3 dyadics on relativistic open atoms, and what remains a surface selector choice?",
+      "source": "site/articles/research-ga-multivector-stress.html",
+      "files": {},
+      "card": "Hestenes–Doran–Lasenby multivector analysis in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM (62 of 62 Wolfram Language 15 checks passed): asymmetric canonical traction T_HDL(n) and spin bivector flux S_HDL(n) vs symmetrized 3×3 Belinfante dyadics on non-planar surface patches and open-atom spin–orbit torque loops, Grade 0 ⊕ Grade 4 polar modulus and 𝒢_{2,2,0} Kramers null-ring lifting, and why scalar action isomorphism and n² = −1 invertibility leave the dividing surface a selector choice.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-ga-multivector-stress.md"
+      }
+    },
+    {
+      "slug": "research-dirac-transport",
+      "section": "new",
+      "group": "new_studies",
+      "origin": "qtaim",
+      "title": "How does a relativistic zero-flux surface move, twist, and respond to a magnetic field?",
+      "source": "site/articles/research-dirac-transport.html",
+      "files": {},
+      "card": "Second-order vector-field zero-flux surface transport coupling curl vorticity and shape curvature (49 of 49 checks to 1.67 × 10⁻²⁰), minimal-coupling Gordon and Lichnerowicz–Pauli gauge invariance (51 of 51), three-level tied-surface second-variation hierarchy (73 of 73), and eight B-spline Dirac H₂⁺ / heavy-ion magnetic susceptibility benchmarks (92 of 92; 265 of 265 total).",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-dirac-transport.md"
+      }
+    },
+    {
+      "slug": "research-heavy-hydride-surfaces",
+      "section": "new",
+      "group": "new_studies",
+      "origin": "qtaim",
+      "title": "Does the choice of a Dirac atom’s surface change the charges of heavy hydrides?",
+      "source": "site/articles/research-heavy-hydride-surfaces.html",
+      "files": {},
+      "card": "When LiH, AuH, TlH, TlH⁺ and PbH are partitioned into atoms by candidate four-component Dirac interatomic surfaces—including J₀, ρ_L, the Lorentz-scalar density ψ̄ψ, and the spin-corrected Gordon field—how much electron charge moves between atoms, do the critical-point networks agree, how do the shifts scale with the speed of light, and which predictions or checks failed?",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-heavy-hydride-surfaces.md"
+      }
+    },
     {
       "slug": "bo-spine",
       "section": "introduction",
@@ -1087,57 +1164,6 @@
       "review": {
         "status": "passed",
         "record": "reviews/research-second-variation.md"
-      }
-    },
-    {
-      "slug": "research-heavy-hydride-surfaces",
-      "section": "research",
-      "group": "research_papers",
-      "origin": "qtaim",
-      "title": "Does the choice of a Dirac atom’s surface change the charges of heavy hydrides?",
-      "source": "site/articles/research-heavy-hydride-surfaces.html",
-      "files": {},
-      "card": "When LiH, AuH, TlH, TlH⁺ and PbH are partitioned into atoms by candidate four-component Dirac interatomic surfaces—including J₀, ρ_L, the Lorentz-scalar density ψ̄ψ, and the spin-corrected Gordon field—how much electron charge moves between atoms, do the critical-point networks agree, how do the shifts scale with the speed of light, and which predictions or checks failed?",
-      "question": null,
-      "edits": [],
-      "extra_js": [],
-      "review": {
-        "status": "passed",
-        "record": "reviews/research-heavy-hydride-surfaces.md"
-      }
-    },
-    {
-      "slug": "research-ga-multivector-stress",
-      "section": "research",
-      "group": "research_papers",
-      "origin": "qtaim",
-      "title": "What does full multivector 𝒢_chem resolve beyond 3×3 dyadics on relativistic open atoms, and what remains a surface selector choice?",
-      "source": "site/articles/research-ga-multivector-stress.html",
-      "files": {},
-      "card": "Hestenes–Doran–Lasenby multivector analysis in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM (62 of 62 Wolfram Language 15 checks passed): asymmetric canonical traction T_HDL(n) and spin bivector flux S_HDL(n) vs symmetrized 3×3 Belinfante dyadics on non-planar surface patches and open-atom spin–orbit torque loops, Grade 0 ⊕ Grade 4 polar modulus and 𝒢_{2,2,0} Kramers null-ring lifting, and why scalar action isomorphism and n² = −1 invertibility leave the dividing surface a selector choice.",
-      "question": null,
-      "edits": [],
-      "extra_js": [],
-      "review": {
-        "status": "passed",
-        "record": "reviews/research-ga-multivector-stress.md"
-      }
-    },
-    {
-      "slug": "research-oneelec-surfaces",
-      "section": "research",
-      "group": "research_papers",
-      "origin": "qtaim",
-      "title": "Which zero-flux surface defines a relativistic atom in a one-electron heavy diatomic?",
-      "source": "site/articles/research-oneelec-surfaces.html",
-      "files": {},
-      "card": "Complete Fierz–Clifford action-divergence classification in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, 138-of-138 30-digit C1–C7 imperative-characteristics scorecard, and a preregistered 27-case four-component Dirac heavy-diatomic experiment testing six candidate atomic boundary surfaces.",
-      "question": null,
-      "edits": [],
-      "extra_js": [],
-      "review": {
-        "status": "passed",
-        "record": "reviews/research-oneelec-surfaces.md"
       }
     },
     {

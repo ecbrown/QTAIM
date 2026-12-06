@@ -723,7 +723,54 @@ def build_sections(site, out_dir, live, preview):
         sec_coming = [c for c in site.get("coming", []) if c.get("section") == sid]
         parts = []
 
-        if sid == "introduction":
+        if sid == "new":
+            parts.append(
+                '<div class="callout"><b>Straight from Bader (1990) to Surface A (∇J<sup>0</sup> · n = 0).</b>'
+                '<span>In non-relativistic quantum mechanics, Bader defined an atom Ω inside a molecule by zero flux of the gradient of the '
+                'electron probability density, ∇ρ(<b>r</b>) · <b>n</b>(<b>r</b>) = 0 on ∂Ω. In four-component relativistic Dirac–Maxwell theory, '
+                'the conserved four-current J<sup>μ</sup> = (c J<sup>0</sup>, <b>J</b>) projected onto the molecular rest-frame four-velocity '
+                'u<sub>mol</sub><sup>μ</sup> = (c, <b>0</b>) gives the positive-definite probability density J<sup>0</sup>(<b>r</b>) = ψ<sup>†</sup>(<b>r</b>)ψ(<b>r</b>) ≥ 0, '
+                'carrying Bader\'s surface condition directly to <b>Surface A</b>: ∇J<sup>0</sup>(<b>r</b>) · <b>n</b>(<b>r</b>) = 0.</span></div>'
+            )
+            parts.append(
+                '<section class="group"><h2>Three direct bridges from Bader\'s atom to Surface A</h2>'
+                '<ol class="ladder">'
+                '<li><b>Same conserved field draws ∂Ω and counts N(Ω)</b><span>Noether charge conservation ∂<sub>μ</sub>J<sup>μ</sup> = 0 makes '
+                'J<sup>0</sup> = ψ<sup>†</sup>ψ ≥ 0 the conserved probability density at every nuclear charge Z ≤ 137: the very field whose gradient '
+                'defines ∂Ω also integrates over Ω to give the strictly non-negative electron population N(Ω) = ∫<sub>Ω</sub> J<sup>0</sup> dτ with ∑<sub>Ω</sub> N(Ω) = N.</span></li>'
+                '<li><b>Maxwell\'s Gauss law closes atomic potential energy across ∂Ω</b><span>Because Maxwell\'s electric field satisfies '
+                '∇ · <b>E</b> = 4π(ρ<sub>nuc</sub> − J<sup>0</sup>) in atomic units (coupling to J<sup>0</sup> rather than to ψ̄ψ or ρ<sub>L</sub>), '
+                'punctured-basin Green\'s theorem joins the 3D electrostatic and cumulant fields cleanly across Surface A to yield exact atomic energies '
+                'E(Ω) = G(Ω) + V(Ω) at every geometry.</span></li>'
+                '<li><b>Zero diffusive flux while magnetic currents circulate</b><span>Under the Hestenes–Gordon decomposition of J<sup>μ</sup>, '
+                '∇J<sup>0</sup> · <b>n</b> = 0 sets the normal osmotic density-gradient flux across ∂Ω to zero while allowing divergence-free '
+                'relativistic magnetization currents ∇ × <b>M</b> to circulate unimpeded across the interatomic surface in an external magnetic field <b>B</b>.</span></li>'
+                '</ol></section>'
+            )
+            items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
+            parts.append(f'<section class="group"><h2>Featured relativistic Dirac–Maxwell studies</h2><ul class="cards">{items}</ul></section>')
+            parts.append(
+                '<section class="group"><h2>Why action variations leave a selector choice — and how C1–C7 settle it</h2>'
+                '<ol class="ladder">'
+                '<li><b><a href="../research-second-variation/">Moving-surface second variations are indefinite</a></b><span>Even in non-relativistic '
+                'ℒ<sub>BO</sub>, varying the regional action simultaneously with respect to both Ψ and a moving surface ∂Ω leaves δ<sup>2</sup>S indefinite '
+                'under localized boundary ripples, establishing that zero flux is an open-system boundary selector rather than an unconstrained action minimum.</span></li>'
+                '<li><b><a href="../research-ga-multivector-stress/">Full multivector 𝒢<sub>chem</sub> resolves traction and spin–orbit torque</a></b><span>Working '
+                'in 𝒢<sub>chem</sub> = 𝒢<sub>0</sub> ⊞ 𝒢<sub>AIM</sub> preserves asymmetric canonical traction T<sub>HDL</sub>(n) and spin bivector flux S<sub>HDL</sub>(n) '
+                'that symmetrized 3×3 dyadics erase on curved patches, while scalar-part isomorphism ⟨ℒ<sub>HDL</sub>⟩<sub>0</sub> = Re ℒ<sub>D</sub> and spacelike normal '
+                'invertibility n<sup>2</sup> = −1 show why multivector grading alone cannot force ∂Ω without a physical selector.</span></li>'
+                '<li><b><a href="../research-oneelec-surfaces/">Sixteen Dirac bilinears and heavy-core sign reversals</a></b><span>Adding exact total divergences '
+                'shifts boundary terms by Stokes cohomology while leaving bulk Dirac equations unchanged, and testing six candidate surfaces across 27 four-component '
+                'heavy diatomics up to Z = 92 eliminates the Lorentz scalar ψ̄ψ (Surface S) when relativistic 2p<sub>1/2</sub> lower-spinor contraction flips '
+                'ψ̄ψ &lt; 0 inside heavy cores.</span></li>'
+                '<li><b><a href="../research-dirac-transport/">Curved magnetic surface transport and Frobenius twist</a></b><span>Under a tilted 3D magnetic field, '
+                'convective Gordon flow P develops nonzero helicity P · (∇ × P) ≠ 0 (violating Frobenius integrability for global orthogonal surfaces and turning '
+                'axial bond critical points into spiral saddle-foci), whereas Surface A remains an exact, smooth, integrable scalar level-set gradient flow '
+                'whose O(B<sup>2</sup>) curved-surface response matches direct B-spline susceptibilities across every regime.</span></li>'
+                '</ol></section>'
+            )
+
+        elif sid == "introduction":
             parts.append(
                 '<div class="callout"><b>Bader\'s atoms as quantum open systems.</b>'
                 '<span>Bader saw real, transferable atoms inside molecules in the observable electron density ρ(<b>r</b>). Zero flux of its gradient '
@@ -845,6 +892,10 @@ def build_sections(site, out_dir, live, preview):
                 'of foundational questions in quantum chemical topology. Each paper below derives its identities step by step '
                 'and reports verified numerical benchmarks across ℒ<sub>BO</sub> and ℒ<sub>chem</sub>.</span></div>'
             )
+            new_studies = [q for q in site["pages"] if q.get("section") == "new"]
+            if new_studies:
+                n_items = "".join(render_card_li(q, live, preview, prefix="../") for q in new_studies)
+                parts.append(f'<section class="group"><h2>New: Relativistic Dirac–Maxwell surfaces, multivector stress &amp; magnetic transport</h2><ul class="cards">{n_items}</ul></section>')
             r_groups = [grp for grp in site.get("groups", []) if grp.get("section") == "research"]
             if r_groups:
                 for g in r_groups:
