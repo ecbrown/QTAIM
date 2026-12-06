@@ -81,3 +81,11 @@ The text above, including its `PASS` verdict, certified an older page. These cer
 ## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
 
 The surface-solver text and table caption now say that the exact mirror disk and the recorded mirror planes belong to libqtaim 1.5.0 and are off since 1.7.1; the site.json card no longer names mirror planes. No number on the page changed. This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes. The review covers the edited statements, not the page's numbers or citations.
+
+Banner item added 5 December 2026 at the maintainer's request: the statement that Schwinger's regional action principle
+selects an oxygen subsystem bounded by zero-flux walls, and the heading of section 2 that calls the Liouville equation a
+Schwinger boundary-variation equivalence, have not been shown. The equation ⟨∇ρ ∇Θ⟩₀ = 0 with ∇Θ = −n δ is the zero-flux
+condition itself.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.

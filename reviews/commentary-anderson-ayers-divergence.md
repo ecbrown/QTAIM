@@ -20,3 +20,12 @@
 
 - **Tone & Style:** Reserved, collegial, generous to colleagues (`0` exclamation marks, `0` first names in prose, plain `calculus`, downstairs `BO`).
 - **Markup Audit:** Strict `ElementTree` XML validation passed on all `<math>` and `<svg>` blocks (`0` errors).
+
+Two banner items added 5 December 2026 at the maintainer's request. Uniform amplitude variation changes the regional
+Lagrangian by a multiple of ¼∮∇ρ·n dS and does not require that integral to vanish. The functional ∫(∇ρ·n)² dS is zero
+exactly on surfaces with ∇ρ·n = 0, so its minimum restates the condition; and passing through a bond saddle does not
+single out one surface: a mirror plane is tangent to ∇ρ at every point, and in water the molecular plane passes through
+both bond saddles.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner6-2026-12-05.md): passed. The review covers the banner
+item(s) of that date, not the page's other statements, numbers or citations.

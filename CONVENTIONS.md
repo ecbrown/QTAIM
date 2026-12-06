@@ -49,7 +49,7 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
      finite numbers, with no default cell in their place. In 1.6.0 and 1.7.0 a symmetry was accepted after the density agreed at two
      points near the centre of the nuclei, which can copy one atom onto an inequivalent one.
 2. **Principle 2 — Analytic Derivatives and Analytic Integrals Over Finite Differences and Quadrature:**
-   - All AO/spinor/Bloch spatial derivatives (orders `0..3`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
+   - All AO/spinor/Bloch spatial derivatives (orders `0..2`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
 3. **Principle 3 — Pure Functions With Zero Side Effects:**
    - Wavefunction, crystal, and symmetry handles are immutable after construction (`const qtaim_wfn *`, `const qtaim_crystal *`). Kernels perform zero hidden I/O, mutate zero global state, and write strictly into caller-supplied output structs/arrays.
 4. **Principle 4 — Bit-Deterministic Parallelism:**
@@ -73,7 +73,7 @@ $$
 $$
 
 - Length is in **bohr** ($a_0$), energy in **hartree** ($\mathrm{Ha}$), charge in elementary charges ($|e|$), electric potential $\varphi$ in $\mathrm{Ha}/|e|$, electric field $𝐄$ in $\mathrm{Ha}/(|e|\,a_0)$, magnetic induction $𝐁$ in atomic magnetic-flux units ($\hbar/(|e|\,a_0^2) \approx 2.35051756758\times 10^5\;\mathrm{T}$), and speed of light $c = 1/\alpha = 137.035999084$ (CODATA 2018; configurable per relativistic wavefunction when stored in `<Relativistic Hamiltonian>`).
-- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀/c$.
+- Minimal coupling for an electron of charge $q_e = -1$: $\boldsymbol{\pi} = -i\nabla + 𝐀$, with $𝐀$ in $\hbar/(|e|\,a_0)$ and $𝐁 = \nabla\times𝐀$ in the unit above. Equations written with $\boldsymbol{\pi} = -i\nabla + 𝐀/c$ use the Gaussian $𝐀$ and $𝐁$, which are $c$ times these.
 - **Poisson & Electric-Field Sign Convention:** For total charge density $\rho_{\mathrm{tot}}(𝐫) = \sum_C Z_C \delta(𝐫 - 𝐑_C) - \rho(𝐫)$,
 
 $$
@@ -176,7 +176,7 @@ $$
 
    identically at every point of $\Sigma$ prior to any numerical ODE surface tracing.
    - **Monoatomic Bravais Crystal (`BCC Li`, $Im\bar{3}m$, #229):** The $6$ square $\{100\}$ Wigner–Seitz faces (Wyckoff `6b`, $D_{4h}$) and diagonal $\{110\}$ $\sigma_d$ planes lie on perpendicular mirror planes satisfying pointwise $\nabla\rho\cdot 𝐧 = 0$ (`~10^{-18}`), whereas at the $8$ hexagonal $\{111\}$ bond midpoints (Wyckoff `8c`, site symmetry $\bar{3}m = D_{3d}$ lacking $\sigma_h$), the three in-plane $C_2'$ dyads and the inversion-antisymmetric net face integral vanish to $10^{-18}$ while off-dyad points capture genuine $\sim 4.7\times 10^{-5}\;\mathrm{a.u.}$ $D_{3d}$ trigonal zero-flux surface puckering (`L(Ω_Li) = 0`, `N(Ω_Li) = Z = 3`).
-   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux wall to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.8\text{--}0.9$, verified identically in `Fm-3m` wedge mode and explicit `C1` mode.
+   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux wall to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.99$, checked in the `Fm-3m` wedge mode and in explicit `C1` mode, which agree to within the quadrature error.
 3. **Automatic Symmetry-Preserving $\Gamma$-Centered $k$-Point Selector & "Caveman" Geometry-Only Mode (`QTAIM_KGRID_AUTO = 0`):**
    - When a caller specifies only atomic charges/coordinates and optional lattice vectors (`nk_mp = 0 / QTAIM_KGRID_AUTO` or `qtaim_wfn_from_caveman` / `qtaim_crystal_from_caveman`), `QTAIM` automates basis, electronic-structure, and Brillouin-zone selection without breaking crystal symmetry:
      1. **Periodicity Detection ($d \in \{0, 1, 2, 3\}$):** Lattice axes with $|\mathbf{a}_j| = 0$ or inter-image vacuum gap $> 12.0\;\mathrm{bohr}$ are assigned $N_j = 1$ (handling isolated molecules $d = 0$, 1D wires/polymers $d = 1$, 2D slabs/interfaces $d = 2$, and 3D bulk crystals $d = 3$ uniformly).
