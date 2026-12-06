@@ -54,3 +54,7 @@ Banner item added 5 December 2026 at the maintainer's request, on section 3: the
 added current that depends on ψ alone and is invariant under the global phase and rotations holds for a one-component
 wave function only. For a two-component particle K = λψ†σψ meets both assumptions and the condition becomes n·(∇ρ −
 4λψ†σψ) = 0.
+
+2026-12-05, text corrected (draft), section 3: the static-condition derivation is stated for a one-component wave
+function; for a two-component particle K = λψ†σψ meets the two assumptions and gives n·(∇ρ − 4λψ†σψ) = 0, which parity
+would exclude. The banner item goes. Not independently reviewed; `review.status` was not changed.
