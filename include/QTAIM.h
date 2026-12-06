@@ -751,7 +751,9 @@ QTAIM_API int32_t qtaim_search_critical_points_flat(
 
 /* The regions of rho >= rho_floor as the listed bond points show them: two maxima at or above the floor share a region
  * when both rising paths from a listed bond point at or above the floor end on them, directly or through other maxima,
- * without falling below rho_floor. A path follows steepest ascent for at most 4000 steps of at most 0.3 bohr and, where
+ * without falling below rho_floor at the points where it is tested: the density is sampled at the start, the middle and
+ * the end of each step, so a zero of the density that lies between two samples is not detected. A path follows steepest
+ * ascent for at most 4000 steps of at most 0.3 bohr and, where
  * that stalls on a saddle (as along a symmetry axis into a ring point), goes on along an ascending eigenvector; a
  * maximum more than about 1200 bohr along a path is therefore not joined (in the search QTAIM_CPS_SEPARATE_REGIONS is
  * set, and qtaim_cp_regions returns QTAIM_ERR_CONVERGE). Each maximum's capture ball (at most 0.01 bohr) is shrunk on
