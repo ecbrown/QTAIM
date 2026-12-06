@@ -37,6 +37,9 @@ unique only among densities such as G and K. For a spinor ½|σ·∇ψ|² − ½
 Re(iψ†σ_k∂_jψ) (checked exactly on polynomial spinors); for the hydrogen 2p state with m = 1 and spin up, ∇ρ·n = 0 on
 the whole sphere of radius 2 while the flux of s through it is not zero.
 
+Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
+exactly. The review covers this banner item, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft): the introduction, the callout, the figure caption, section 3, the summary card and
 the page description say that zero flux on every patch is the condition that defines the atom and that Schwinger's
 principle then holds for atoms so defined. The statements that the boundary is found from or dictated by the principle,

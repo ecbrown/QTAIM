@@ -44,6 +44,9 @@ quantum stress is unique up to a multiple of (δ∇² − ∂∂)ρ needs the mo
 + c∇×(ψ†σψ) is conserved for every c and balances momentum with the stress plus c times the symmetrised curl of the
 spin current, a symmetric term not of that form (checked exactly on polynomial spinors).
 
+Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
+exactly. The review covers this banner item, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft), section 1: the stress uniqueness is stated for a fixed momentum density, and the
 freedom of a spinor's conserved current, with the stress change it brings, is given. The banner item goes. Not
 independently reviewed; `review.status` was not changed.
