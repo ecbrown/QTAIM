@@ -439,6 +439,17 @@
    "tex": "site/figures/research-neumann-poisson/research-neumann-poisson-0.tex",
    "svg": "site/figures/research-neumann-poisson/research-neumann-poisson-0.svg",
    "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
+  },
+  {
+   "name": "research-toy-lchem-0",
+   "page": "research-toy-lchem",
+   "sha256": "5976e0ae503247ff8d4b284f0da811d13db7b44d311bb10a75bcdeddd064b588",
+   "original_aria": "Coordinates of the two-centre states: the axis from nucleus A to nucleus B with coordinate u from the midpoint, distance v from the axis, the dividing surface crossing the axis between them, and the basins of the two nuclei on either side",
+   "label": "Coordinates of the two-centre states: the axis from nucleus A to nucleus B with coordinate u from the midpoint, distance v from the axis, the dividing surface crossing the axis between them, and the basins of the two nuclei on either side",
+   "style": "",
+   "tex": "site/figures/research-toy-lchem/research-toy-lchem-0.tex",
+   "svg": "site/figures/research-toy-lchem/research-toy-lchem-0.svg",
+   "tex_sha256": "35cd7dbead4d38f1eb1ecebc9b5f14002a772a2dda7cbe7bbaa9d47a6a963dc2"
   }
  ]
 }

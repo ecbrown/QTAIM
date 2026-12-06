@@ -1,0 +1,61 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\definecolor{ink}{HTML}{18202A}
+\definecolor{muted}{HTML}{56626E}
+\definecolor{blue}{HTML}{2459A6}
+\definecolor{orange}{HTML}{B3680D}
+\definecolor{violet}{HTML}{6A3FB0}
+\definecolor{white}{HTML}{FFFFFF}
+\definecolor{tinta}{HTML}{E6EEF8}
+\definecolor{tintb}{HTML}{FAF0E0}
+\begin{document}
+% Coordinates of the two test states. The surface drawn is the Slater pair's sheet r_A - r_B = ln(w_A / w_B) / zeta for
+% weights 1 and 3/5, zeta = 1 and R = 2, computed here from that equation: in the plane through the axis,
+% u(v) = (k/2) sqrt(1 + v^2 / (d^2 - k^2/4)) with k the right-hand side and d = R/2.
+\begin{tikzpicture}[figure, line cap=round, line join=round]
+\useasboundingbox (0,0) rectangle (640,300);
+\clip (0,0) rectangle (640,300);
+\path[fill=white, rounded corners=8bp] (0,0) rectangle (640,300);
+\pgfmathsetmacro{\bohr}{120}
+\pgfmathsetmacro{\k}{ln(5/3)}
+\pgfmathsetmacro{\q}{1 - \k*\k/4}
+\pgfmathsetmacro{\um}{320}
+\pgfmathsetmacro{\vm}{160}
+\pgfmathsetmacro{\top}{1.06}
+\path[fill=tinta] (40,34) -- plot[variable=\v, domain=\top:-\top, samples=81]
+  ({\um + \bohr*(\k/2)*sqrt(1 + \v*\v/\q)}, {\vm - \bohr*\v}) -- (40,287) -- cycle;
+\path[fill=tintb] (600,34) -- plot[variable=\v, domain=\top:-\top, samples=81]
+  ({\um + \bohr*(\k/2)*sqrt(1 + \v*\v/\q)}, {\vm - \bohr*\v}) -- (600,287) -- cycle;
+\draw[muted, line width=0.9bp, -latex] (46,\vm) -- (594,\vm);
+\draw[muted, line width=0.9bp, -latex] (\um,\vm) -- (\um,44);
+\draw[violet, line width=2.4bp] plot[variable=\v, domain=-\top:\top, samples=81]
+  ({\um + \bohr*(\k/2)*sqrt(1 + \v*\v/\q)}, {\vm - \bohr*\v});
+\fill[ink] (\um - \bohr,\vm) circle[radius=5.5bp];
+\fill[ink] (\um + \bohr,\vm) circle[radius=5.5bp];
+\pgfmathsetmacro{\xb}{\um + \bohr*\k/2}
+\fill[white] (\xb - 4.5,\vm - 4.5) rectangle (\xb + 4.5,\vm + 4.5);
+\fill[muted] (\xb - 3.2,\vm - 3.2) rectangle (\xb + 3.2,\vm + 3.2);
+% a point of the surface with its normal and the gradient of J0, which lies in the surface
+\pgfmathsetmacro{\vp}{0.62}
+\pgfmathsetmacro{\root}{sqrt(1 + \vp*\vp/\q)}
+\pgfmathsetmacro{\xp}{\um + \bohr*(\k/2)*\root}
+\pgfmathsetmacro{\yp}{\vm - \bohr*\vp}
+\pgfmathsetmacro{\slope}{(\k/2)*\vp/(\q*\root)}
+\pgfmathsetmacro{\len}{sqrt(1 + \slope*\slope)}
+\draw[ink, line width=1.4bp, -latex] (\xp,\yp) -- ++({52/\len},{52*\slope/\len});
+\draw[ink, line width=1.4bp, -latex] (\xp,\yp) -- ++({-44*\slope/\len},{44/\len});
+\fill[ink] (\xp,\yp) circle[radius=2.6bp];
+\figlabel{0}{north}{\um - \bohr,170}{ink}{15}{}{0}{A}
+\figlabel{1}{north}{\um + \bohr,170}{ink}{15}{}{0}{B}
+\figlabel{2}{base}{600,154}{muted}{15}{}{0}{$u$}
+\figlabel{3}{base east}{\um - 7,48}{muted}{15}{}{0}{$v$}
+\figlabel{4}{north}{\um,166}{muted}{12.5}{}{0}{midpoint}
+\figlabel{5}{base}{110,70}{blue}{16}{}{0}{$\Omega_A$}
+\figlabel{6}{base}{540,70}{orange}{16}{}{0}{$\Omega_B$}
+\figlabel{7}{base west}{\xp + 56,\yp + 14}{ink}{15}{}{0}{$\mathbf{n}$}
+\figlabel{8}{base east}{\xp - 14,\yp + 40}{ink}{15}{}{0}{$\nabla J_0$}
+\figlabel{9}{base west}{420,250}{ink}{15}{}{0}{$\mathbf{n}\cdot\nabla J_0 = 0$ on the surface}
+\figlabel{10}{base west}{420,276}{violet}{15}{}{0}{$r_A - r_B = \ln(w_A/w_B)/\zeta$}
+\figlabel{11}{north west}{\xb + 4,164}{muted}{12.5}{}{0}{bond point}
+\end{tikzpicture}
+\end{document}

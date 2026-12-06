@@ -1,0 +1,27 @@
+The module in toylc-wasm.js contains compiled code of the toy and of its page interface (under the MIT license of the
+libqtaim project; their source is not yet public) and code linked from wasi-libc and from LLVM's compiler-rt, whose
+licenses are in the files beside this one.
+
+wasi-libc's math functions come from musl. The file musl-COPYRIGHT.txt is musl's COPYRIGHT file, byte for byte as the
+wasi-libc linked here carries it:
+  https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/libc-top-half/musl/COPYRIGHT
+  sha256 b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b
+
+That file names math code of Sun Microsystems, whose notice asks to be preserved. It follows as the first 13 lines of
+src/math/cbrt.c in the same copy of musl have it:
+  https://raw.githubusercontent.com/WebAssembly/wasi-libc/2e6fb9d8ee0cdf9e431fbcabe8af3115de000a13/libc-top-half/musl/src/math/cbrt.c
+  sha256 of the whole file af442893d4048c0eb485b93b5628792fb796d45ffc0f88c682041366c7da611d
+
+/* origin: FreeBSD /usr/src/lib/msun/src/s_cbrt.c */
+/*
+ * ====================================================
+ * Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+ *
+ * Developed at SunPro, a Sun Microsystems, Inc. business.
+ * Permission to use, copy, modify, and distribute this
+ * software is freely granted, provided that this notice
+ * is preserved.
+ * ====================================================
+ *
+ * Optimized by Bruce D. Evans.
+ */

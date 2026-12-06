@@ -1081,6 +1081,23 @@
       }
     },
     {
+      "slug": "research-toy-lchem",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "A toy electron density with exact atomic surfaces, for testing QTAIM integration",
+      "source": "site/articles/research-toy-lchem.html",
+      "files": {},
+      "card": "An interactive test density for QTAIM integration, run in the browser from its C code: critical points found numerically; zero-flux surfaces, basins and populations with exact answers for two test states; a very small change known exactly; and every setting live. A test bed, not a solution of any molecule.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-toy-lchem.md"
+      }
+    },
+    {
       "slug": "essay-simplest-first",
       "section": "essays",
       "group": null,

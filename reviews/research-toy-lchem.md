@@ -1,0 +1,38 @@
+# Review: research-toy-lchem (a toy electron density with exact atomic surfaces)
+
+**Verdict: passed** (2026-12-05), by an independent AI reviewer agent, for `dev-site-toy-page` `cff1f07` with the
+changes of that review applied (reviews/site-toy-2026-12-05.md).
+
+## Checked
+
+- Mathematics re-derived: the model's J0 and current; the Gaussian pair's J0, its derivatives and the argument that
+  every critical point lies on the axis; the Slater pair's zero-flux sheet and its critical points; the population
+  integrals; the Slater J0 next to a point nucleus at finite c; the Gaussian pair in a field; the current of a common
+  spinor in a magnetic field and the statements about the two magnetic settings; the transport formulas, continuity and
+  the carried surface of the moving density; the quantum-nuclei widths and the mass-weighted field; what the sum over
+  critical points above the floor means; the contact energy (epsilon is the 1s contact energy with moments aligned,
+  minus that with spins aligned).
+- Text computed by the page, read in a headless Chrome dump of the whole page against its prose.
+- Numbers recomputed independently: the exact population and bond point at field 0.03; the carried surface's crossing,
+  the nearest bond point and the largest relative normal gradient at t = 0.4; the contact energy against the hydrogen
+  hyperfine splitting; the toy's magnetic current against the derived formula.
+- Numbers reproduced from the toy's source (commit `5004a72`, not yet public; checksums as in PROVENANCE.txt): the
+  page's module byte for byte and the native values. Against the page's earlier build from toy `b30cb62`, no recorded
+  native value moved outside the six critical-point cases (the toy's later changes were not reviewed here).
+- An automated run in headless Chrome moves every control, and the agreement check passes (11365 values in 46 cases).
+- Statements about earlier reviews against their records. That those reviews were by AI reviewer agents, as the
+  opening box now says, was stated to the reviewer by the coordinating session; the records do not say.
+- Licences: the wasi-libc and compiler-rt licence files equal the installed packages byte for byte; musl's
+  COPYRIGHT has the checksum NOTICE.txt states.
+- Citations: both are tagged [record] or [secondhand]; the multicomponent reference agrees with the research code's
+  source list. No full text was read.
+- Mechanics: the page parses; no exclamation mark, bold variant or stray backtick; the figure recompiles from its
+  `.tex` byte for byte.
+
+## Not checked
+
+The interface code line by line; the critical-point search as an algorithm; the basin maps and isosurfaces, and the
+page's other computed figures, by an independent method; the CODATA constants against their publication (compared
+from memory only); the timing tables; the toy's changes after `b30cb62` as code;
+whether musl's COPYRIGHT is the copy carried by the linked wasi-libc (not verifiable without a download; the version
+number the notice gave has been removed); Firefox, Safari, macOS, Windows, touch.
