@@ -355,3 +355,6 @@ Drafted by an AI agent (Claude, Anthropic). `review.status` in `site.json` was n
 2026-12-05, independent review of the edition for libqtaim 1.7.1 (reviews/site-171-summit-2026-12-05.md): passed for the library column, its run statements and the known issues, with the page regenerated at publication for current audit marks. Re-run on builds of the two tags: the lithium hydride critical points, the helium pair and the full-CI lithium hydride sums. Known issues 1 to 15 match the README at the tag except one omitted ratio; 16 to 21 match the author's saved copy of the release notes (the live notes were not read). Not covered: the page list, its notes and the Lean column, kept as written on 4 December; the single-atom run of the record above and the adapted generator's reproduction of the 1.6.0 page.
 
 2026-12-05: audit marks regenerated after the text round removed banners (reviews/site-zeroflux2-2026-12-05.md).
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).

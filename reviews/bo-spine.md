@@ -62,3 +62,6 @@ independently reviewed; `review.status` was not changed.
 Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
 review covers the sentences this text round changed (the citations in them checked against the research code’s
 records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05: retitled "Bader's atoms and Schwinger's action principle" at the maintainer's request. Checked
+independently (reviews/site-retitle-2026-12-05.md): no reference to the old title remains.

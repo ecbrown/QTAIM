@@ -228,3 +228,6 @@ these "self-consistent" constructors, against the audit notice.
 - At a 500 px window (485 px client) the document does not overflow. Wide tables scroll inside their wrappers; their
   captions scroll with them and are cut off until scrolled. Figures scale to 335 px and their labels, Figure 3's
   especially, are very small. Both follow the site styles and do not block.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).
