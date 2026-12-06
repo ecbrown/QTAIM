@@ -81,3 +81,10 @@ Banner item added 5 December 2026 at the maintainer's request, on section 4: wit
 real up to a factor independent of position has j = 0, so on a wall where it is not zero the natural condition is zero
 flux of ρ. A node or a current through the wall breaks the equivalence: ψ = z e^(−r/2) has ∂_zρ = 0 and ∂_zψ ≠ 0 on
 the plane z = 0, and ψ = (x + iy)e^(−r/2) has ∂_yρ = 0 and ∂_yψ = i e^(−r/2) ≠ 0 on the plane y = 0.
+
+2026-12-05, text corrected (draft), section 4: in place of saying that the natural condition ∇ψ·n = 0 is not the
+zero-flux condition of an atom, the page states, from ψ*∇ψ = ½∇ρ + i j, that it implies ∇ρ·n = 0 and j·n = 0; that for
+a ψ real up to a factor independent of position it is the zero-flux condition on a wall where ψ ≠ 0; that it is a
+condition on a region given in advance, met by every surface made of paths of ∇ρ for such a ψ; and that a wall of free
+position asks also for ℒ = 0. The banner item goes. Section 5's sentence that zero flux is not a natural boundary
+condition produced by free variations is unchanged. Not independently reviewed; `review.status` was not changed.
