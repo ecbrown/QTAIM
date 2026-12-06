@@ -26,3 +26,10 @@ Banner items added 5 December 2026 at the maintainer's request: section 3's stat
 quantum nuclei produce the zero-flux law ∇Γ·n = 0, and that four-component boundary selection is derived, have not been
 shown. The nuclear terms give a net flux, zero flux on every patch being a chosen condition on a chosen common region and
 frame; a surface for Dirac matter rests on a further choice.
+
+2026-12-05, text corrected (draft), section 3: the nuclear boundary terms, summed with the electronic one over a common
+region, give a net flux of the mass-weighted gradient, and its zero flux on every patch is stated as a condition that
+defines the atoms (the page's Γ is now written Γ_MC with the electrons included, in the text and the figure); the
+first-order Dirac Lagrangian density is said not to derive a surface, which is a further choice; the two-component
+statement is limited to the scalar zero-order regular approximation. An exclamation mark goes. The two banner items go.
+Not independently reviewed; `review.status` was not changed.

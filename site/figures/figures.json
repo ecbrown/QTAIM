@@ -245,13 +245,13 @@
   {
    "name": "lchem-0",
    "page": "lchem",
-   "sha256": "e4c5a3f0f506001e26bec44b736ac104023907a89049bd24712bc901ef21b454",
+   "sha256": "da3f2ba2c7dc923441e45a2cb3062cc629078a48fc09b5454f05dc22278c25fa",
    "original_aria": "Two-dimensional regime grid with matter terms of L_chem along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "label": "Two-dimensional regime grid with the matter terms of the chemical Lagrangian along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "style": "",
    "tex": "site/figures/lchem/lchem-0.tex",
    "svg": "site/figures/lchem/lchem-0.svg",
-   "tex_sha256": "6aa0e5d775c058617542ee40804caf4d1ca57974359554661b6254e7feca6b8d"
+   "tex_sha256": "833c66cea9e28b8b4fe6326be8fc4ff7e18b9cf51dfd566b7897218a32412fc1"
   },
   {
    "name": "qa-alkane-methyls-0",
