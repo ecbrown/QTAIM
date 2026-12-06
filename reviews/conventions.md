@@ -50,3 +50,6 @@ and stays under the banner. `review.status` was not changed.
 1.7.1. The H₂⁺/HD⁺ summit computes both populations independently (true zero-flux surface since 1.6.0, 0f66d01):
 N1 + N2 − 1 = −1.6e-13 to −1.7e-13 on the H₂⁺ wavefunctions, with and without an axial field. The atom results still
 return dV_surf as zero (src/QTAIM.c; README 1.7.1 says it is not a result).
+
+Reviewed independently on 2026-12-05 (reviews/site-closure-2026-12-05.md) and passed with that review's wording. The
+review covers this item only.
