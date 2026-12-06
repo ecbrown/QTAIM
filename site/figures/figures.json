@@ -14,13 +14,13 @@
   {
    "name": "bg-calculus-of-variations-1",
    "page": "bg-calculus-of-variations",
-   "sha256": "30f0d19b025bd0b848c9607b8f7cc9d3f511e792457fdb20d00c2ff0b96f42e0",
+   "sha256": "daf6e73beebf69310516103dd61bf762e90b1d6016ce417c0b4693f8d60cf850",
    "original_aria": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "label": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "style": "",
    "tex": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.tex",
    "svg": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.svg",
-   "tex_sha256": "ceb1068ff4ea18c06c2e9ebb1b1379ce0ce0bbbebe5153cbfd825ce67771f2cf"
+   "tex_sha256": "da19b2415048b4d825a322ae077b9d61d68a1bc2f2537494ddabb730bd2faadf"
   },
   {
    "name": "bg-calculus-of-variations-3",
@@ -146,13 +146,13 @@
   {
    "name": "bo-spine-0",
    "page": "bo-spine",
-   "sha256": "04ed3d1868ccb7216da585f6d9bd6c2f611990ed071178e25b6994fc7fa93a6d",
+   "sha256": "8619ae460bed6549ed45e70341bf277b8e9de10416953f35820b7adb962ba5df",
    "original_aria": "Two atomic basins separated by a zero-flux interatomic surface where steepest-ascent paths of the density gradient inside each basin end at its (3, -3) nuclear maximum without crossing the surface, while on the surface the gradient is tangent to the surface toward the (3, -1) bond critical point and perpendicular to the outward normal",
    "label": "Two atomic basins separated by a zero-flux interatomic surface where steepest-ascent paths of the density gradient inside each basin end at its (3, -3) nuclear maximum without crossing the surface, while on the surface the gradient is tangent to the surface toward the (3, -1) bond critical point and perpendicular to the outward normal",
    "style": "",
    "tex": "site/figures/bo-spine/bo-spine-0.tex",
    "svg": "site/figures/bo-spine/bo-spine-0.svg",
-   "tex_sha256": "b445b7dd87fd2173ec1a33fe52146a265696314d9efa7bd43d376e9eef162a44"
+   "tex_sha256": "8663bb26853281c601056acbf6254d112ac9d3c9104b1da014540b6dd3a409da"
   },
   {
    "name": "bo-spine-h2-2d",
@@ -190,13 +190,13 @@
   {
    "name": "commentary-cioslowski-dirac-0",
    "page": "commentary-cioslowski-dirac",
-   "sha256": "dd84eb89df6b4877a7f16bb1d03c2bb2def545d1706295e8fd1cb3f8ab94036f",
-   "original_aria": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux wall, and first-order Dirac current conservation alongside the Compton boundary collar",
-   "label": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux wall, and first-order Dirac current conservation alongside the Compton boundary collar",
+   "sha256": "c901d23027a47f591ad9fb3f4dfd1bfae61534e4be2d55d83b4a064cb6d77da7",
+   "original_aria": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux surface, and first-order Dirac current conservation alongside the Compton boundary collar",
+   "label": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux surface, and first-order Dirac current conservation alongside the Compton boundary collar",
    "style": "",
    "tex": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.tex",
    "svg": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.svg",
-   "tex_sha256": "922ee7829ce0e509155ea1577e3a1e4109a04bb6774069adc070afca3babd465"
+   "tex_sha256": "21551b9aa2ab5eb658e5ad6be7659524c1bb8fb8fba094d619f1d2b7b30e7e3b"
   },
   {
    "name": "essay-variations-first-1",
@@ -256,13 +256,13 @@
   {
    "name": "iqa-model-0",
    "page": "iqa-model",
-   "sha256": "84599cb7caaa5b0e5bc9fd4fe866d5948d508b84ed591a4cdf3aa06c89162f46",
-   "original_aria": "Punctured atomic basin Omega_A minus tiny ball B_epsilon around nucleus R_A, showing inward normal on inner sphere S_epsilon and electric field crossing polar zero-flux wall S_AB",
-   "label": "Punctured atomic basin, the basin minus a tiny ball around its nucleus, showing the inward normal on the inner sphere and an electric field crossing the polar zero-flux wall",
+   "sha256": "344d8080fc4c4748e15ff225d84fd4095446db9150fbc819753d03af4efddf0f",
+   "original_aria": "Punctured atomic basin Omega_A minus tiny ball B_epsilon around nucleus R_A, showing inward normal on inner sphere S_epsilon and electric field crossing polar zero-flux surface S_AB",
+   "label": "Punctured atomic basin, the basin minus a tiny ball around its nucleus, showing the inward normal on the inner sphere and an electric field crossing the polar zero-flux surface",
    "style": "",
    "tex": "site/figures/iqa-model/iqa-model-0.tex",
    "svg": "site/figures/iqa-model/iqa-model-0.svg",
-   "tex_sha256": "d74f68875f3b07c6638dc8cdcd0fa8278b4aff282af47ef7dd324a9854969e53"
+   "tex_sha256": "65c72972f053ec963c782d94e09fca5cc01397a772fc64aea46df9c67c3d4d24"
   },
   {
    "name": "lchem-0",
@@ -355,13 +355,13 @@
   {
    "name": "research-horizon-dirac-compton-surface-0",
    "page": "research-horizon-dirac-compton-surface",
-   "sha256": "a1a88ac1d96af190b35e2634a7210dc4f631c8ecc5fdf5a763fd04a25af55ede",
+   "sha256": "04973b988f45feaf8dae3465e8817fddfb6f8863bbde11673fe6136d73d52f6f",
    "original_aria": null,
    "label": "Two-layer Dirac-Maxwell horizon on the left and analytical surface perturbation laws on the right",
    "style": "",
    "tex": "site/figures/research-horizon-dirac-compton-surface/research-horizon-dirac-compton-surface-0.tex",
    "svg": "site/figures/research-horizon-dirac-compton-surface/research-horizon-dirac-compton-surface-0.svg",
-   "tex_sha256": "dfc2e427105b155cbd5a0246a5a337feffdce7a495a35ca3dadb107ca9bfb30e"
+   "tex_sha256": "441f6395e7ab2aa3ef0f8ca430ee896d156f3f16752f3a39f2ba7ae2fc01ff98"
   },
   {
    "name": "research-horizon-ehrenfest-stress-0",
@@ -421,13 +421,13 @@
   {
    "name": "research-lagrangian-ga44-0",
    "page": "research-lagrangian-ga44",
-   "sha256": "01180bb5997b507f8abccdeb80a317b4100ab0a5ae6869755e14172b979b082e",
+   "sha256": "5371ad65abd219c772cb2517db70d1910461fc703d6ce24d9e702e9d4808f34d",
    "original_aria": null,
    "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, with one geometric calculus identity for the open atom and a chosen closure condition",
    "style": "",
    "tex": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.tex",
    "svg": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.svg",
-   "tex_sha256": "29bc54b5fb86ce7701a51d4cc60f0ea59c7d124d81bc76715f645cc83bf72118"
+   "tex_sha256": "ea2aac9720a8a7ee701ef33758c2dcd11eeb93dd833fe4473899f7a299cafbb2"
   },
   {
    "name": "research-lchem-ga44-showcase-0",
@@ -463,14 +463,14 @@
    "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
   },
   {
-   "name": "research-dirac-walls-pi",
-   "page": "research-dirac-walls",
-   "sha256": "c8b3d4b71db17104ff0a68105dbbf34557e066cd3432c651b034c9614852d7c6",
-   "original_aria": "Meridian half-plane of the H2+ pi state in a field: the density wall through its ring saddle and the polarisation wall through its axial saddle, between nuclei at z = -4 and 4",
-   "label": "Meridian half-plane of the H2+ pi state in a field: the density wall through its ring saddle and the polarisation wall through the axial saddle of P/ρ², between nuclei at z = -4 and 4",
+   "name": "research-dirac-surfaces-pi",
+   "page": "research-dirac-surfaces",
+   "sha256": "0343c7dd9a47af69fdce52a2ee902604a3a6577bf0fbbfe046bb321be76c141f",
+   "original_aria": "Meridian half-plane of the H2+ pi state in a field: the density surface through its ring saddle and the polarisation surface through its axial saddle, between nuclei at z = -4 and 4",
+   "label": "Meridian half-plane of the H2+ pi state in a field: the density surface through its ring saddle and the polarisation surface through the axial saddle of P/ρ², between nuclei at z = -4 and 4",
    "style": "",
-   "tex": "site/figures/research-dirac-walls/research-dirac-walls-pi.tex",
-   "svg": "site/figures/research-dirac-walls/research-dirac-walls-pi.svg",
+   "tex": "site/figures/research-dirac-surfaces/research-dirac-surfaces-pi.tex",
+   "svg": "site/figures/research-dirac-surfaces/research-dirac-surfaces-pi.svg",
    "tex_sha256": "f04ad36039eae9c0e6f76abe865ab1e412d4a9776113143509da42caa3f8059a"
   },
   {
@@ -496,37 +496,37 @@
    "tex_sha256": "6eac4b0dde5eb9d8648d65c75f48da40fc66cbb25310953b6bcff1f82e7b300a"
   },
   {
-   "name": "research-second-variation-wall",
+   "name": "research-second-variation-surface",
    "page": "research-second-variation",
-   "sha256": "a399ff7458500fa8b7f3242acc500c2a68555b1ad2fec7efeca4b36d8cfb095d",
-   "original_aria": "A wall and two families of moved walls with the same first-order displacement but different second-order parts",
-   "label": "A wall and two families of moved walls with the same first-order displacement but different second-order parts",
+   "sha256": "f17b1200380aa0e249c3c81acb3673a537768e456c57858df8088b366f0e5a09",
+   "original_aria": "A surface and two families of moved surfaces with the same first-order displacement but different second-order parts",
+   "label": "A surface and two families of moved surfaces with the same first-order displacement but different second-order parts",
    "style": "",
-   "tex": "site/figures/research-second-variation/research-second-variation-wall.tex",
-   "svg": "site/figures/research-second-variation/research-second-variation-wall.svg",
+   "tex": "site/figures/research-second-variation/research-second-variation-surface.tex",
+   "svg": "site/figures/research-second-variation/research-second-variation-surface.svg",
    "tex_sha256": "cdd5a0392a78266c88495fdfb51e7dc9b6de01b4fb8a654ca7f054fc4624626d"
   },
   {
    "name": "research-second-variation-layer",
    "page": "research-second-variation",
-   "sha256": "a120d617e1f24b9c1864821ce3f25af05a96c7ebb830f92c4840eb1321881e55",
-   "original_aria": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
-   "label": "Second variation against the layer parameter M for zero-flux walls, which grows with both signs, with and without a vanishing first variation, and for the wall held fixed, which stays negative and small",
+   "sha256": "c935cb7af381c99f6830981a4f71da6b47b4363f5f7f413f2a1ab94444888a9b",
+   "original_aria": "Second variation against the layer parameter M for zero-flux surfaces, which grows with both signs, with and without a vanishing first variation, and for the surface held fixed, which stays negative and small",
+   "label": "Second variation against the layer parameter M for zero-flux surfaces, which grows with both signs, with and without a vanishing first variation, and for the surface held fixed, which stays negative and small",
    "style": "",
    "tex": "site/figures/research-second-variation/research-second-variation-layer.tex",
    "svg": "site/figures/research-second-variation/research-second-variation-layer.svg",
-   "tex_sha256": "901f05f6d214b231ce05a953b980609ee4a710712a36f27755112f33a7af92ca"
+   "tex_sha256": "188affe70df1701646bf6de1c19a3428f76860c47fcc5a7c133f1b9fe9cbbd58"
   },
   {
    "name": "research-second-variation-fold",
    "page": "research-second-variation",
-   "sha256": "2d5f257772cf71118d499ed8bc08001a0d73379bd5664ed5f724c41637dc8678",
-   "original_aria": "Stationary points of the Gaussian pair along the axis against the coupling: the wall merges with the maximum near B at the fold",
-   "label": "Stationary points of the Gaussian pair along the axis against the coupling: the wall merges with the maximum near B at the fold",
+   "sha256": "32564536993b056706e4441b861358b2c6534d6a71e7496b2697a93b51a3b040",
+   "original_aria": "Stationary points of the Gaussian pair along the axis against the coupling: the interatomic surface merges with the maximum near B at the fold",
+   "label": "Stationary points of the Gaussian pair along the axis against the coupling: the interatomic surface merges with the maximum near B at the fold",
    "style": "",
    "tex": "site/figures/research-second-variation/research-second-variation-fold.tex",
    "svg": "site/figures/research-second-variation/research-second-variation-fold.svg",
-   "tex_sha256": "4985e23193f22e517073a5bf69c9126be6428311b8d89981d0ecb5f8a1f9adb9"
+   "tex_sha256": "14a9aa598d6a3251e18ec05f8a426bb50ca47d790ad18d3d4711d921e132251e"
   },
   {
    "name": "essay-table-method-table",

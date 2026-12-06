@@ -272,9 +272,18 @@
       "files": {
         "scene-h3p.json": "build/papers/h3p-ecg-2026-12-01/scene-h3p.json"
       },
-      "card": "Two correlated electrons on three protons in symmetry-projected Explicitly Correlated Gaussians: Thom's D₃h elliptic-umbilic and C₂v ring-opening fold catastrophes, 2c and 3c delocalization indices, and local 3D IQA across curved zero-flux walls.",
+      "card": "Two correlated electrons on three protons in symmetry-projected Explicitly Correlated Gaussians: Thom's D₃h elliptic-umbilic and C₂v ring-opening fold catastrophes, 2c and 3c delocalization indices, and local 3D IQA across curved zero-flux surfaces.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "Three-dimensional polyatomic graph &amp; zero-flux walls",
+          "Three-dimensional polyatomic graph &amp; zero-flux surfaces"
+        ],
+        [
+          "across curved polyatomic interatomic walls.",
+          "across curved polyatomic interatomic surfaces."
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -561,7 +570,7 @@
       "title": "Green's theorem on a punctured atomic basin (Ω_A \\ B_ε)",
       "source": "site/articles/bg-punctured-greens.html",
       "files": {},
-      "card": "Every line of calculus showing why the local 3D IQA field energy V_IQA(Ω_A) is finite at point nuclei and how interatomic Maxwell surface fluxes ΔV_surf(Ω_A) cancel across shared walls.",
+      "card": "Every line of calculus showing why the local 3D IQA field energy V_IQA(Ω_A) is finite at point nuclei and how interatomic Maxwell surface fluxes ΔV_surf(Ω_A) cancel across shared interatomic surfaces.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -714,7 +723,7 @@
       "title": "Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory",
       "source": "site/articles/research-bader-keith.html",
       "files": {},
-      "card": "Completing four pillars of Bader and Keith's electromagnetic response program: non-singular Melnikov transport ODEs for perturbed zero-flux walls, asymptotic solid-angle outer-cone closure for open basins, minimal-coupling gauge invariance with Aharonov–Bohm holonomy, and connecting CSGT shielding to 4c Dirac negative-energy diamagnetism.",
+      "card": "Completing four pillars of Bader and Keith's electromagnetic response program: non-singular Melnikov transport ODEs for perturbed zero-flux surfaces, asymptotic solid-angle outer-cone closure for open basins, minimal-coupling gauge invariance with Aharonov–Bohm holonomy, and connecting CSGT shielding to 4c Dirac negative-energy diamagnetism.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -833,7 +842,7 @@
       "title": "The multivector chemical Lagrangian in 𝒢_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA",
       "source": "site/articles/research-lagrangian-ga44.html",
       "files": {},
-      "card": "How the chemical Lagrangian lives natively inside 𝒢_{4+M_F,4+M_F,0|M_B,M_B} as one Grade-0 vacuum expectation, resolving the relativistic vanishing-Dirac-Lagrangian paradox across Klein horizons and generating regional virials, Ehrenfest forces, quantum stress dyadics, and punctured-Maxwell 3D IQA as 𝒢_{4,4,0}^+ bivector variations, with zero flux chosen at the wall.",
+      "card": "How the chemical Lagrangian lives natively inside 𝒢_{4+M_F,4+M_F,0|M_B,M_B} as one Grade-0 vacuum expectation, resolving the relativistic vanishing-Dirac-Lagrangian paradox across Klein horizons and generating regional virials, Ehrenfest forces, quantum stress dyadics, and punctured-Maxwell 3D IQA as 𝒢_{4,4,0}^+ bivector variations, with zero flux chosen on the boundary surface.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -901,7 +910,7 @@
       "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra 𝒢 form",
       "source": "site/articles/research-horizon-ehrenfest-stress.html",
       "files": {},
-      "card": "Why a wall of zero 3×3 stress traction σ · n = 0 needs det σ = 0, which fails at the tested point of chiral H₂O₂, why principal-stress planes are not integrable at a second point (v₃ · (∇ × v₃) ≠ 0), why E_tot · n = 0, and the plane through the Ehrenfest zero, break kinetic Hermiticity on Full-CI HeH⁺, and why the 2-RDM cumulant F_xc · n = 0 is proposed as an exchange–correlation diagnostic.",
+      "card": "Why a surface of zero 3×3 stress traction σ · n = 0 needs det σ = 0, which fails at the tested point of chiral H₂O₂, why principal-stress planes are not integrable at a second point (v₃ · (∇ × v₃) ≠ 0), why E_tot · n = 0, and the plane through the Ehrenfest zero, break kinetic Hermiticity on Full-CI HeH⁺, and why the 2-RDM cumulant F_xc · n = 0 is proposed as an exchange–correlation diagnostic.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -935,7 +944,7 @@
       "title": "Deep-Dive III: Noether currents, 4D spacetime worldtubes (⟨N_A Γ_i⟩_0 = 0), the time coordinate x⁰ = ct, and exotic horizons",
       "source": "site/articles/research-horizon-noether-spacetime.html",
       "files": {},
-      "card": "How the temporal slot μ = 0 supplies moving-wall Reynolds advection −(u_n/c) Γ_i^0, why stationary j · n = 0 is underdetermined, and how three exotic horizons—off-diagonal transition chromophores j_{IJ} · n = 0 (q^tr = 0, regional length ≡ velocity gauge), Belinfante mass–energy across ρ_e = 0 cavities, and Sturm–Liouville metric fluxes—are proposed to work.",
+      "card": "How the temporal slot μ = 0 supplies moving-surface Reynolds advection −(u_n/c) Γ_i^0, why stationary j · n = 0 is underdetermined, and how three exotic horizons—off-diagonal transition chromophores j_{IJ} · n = 0 (q^tr = 0, regional length ≡ velocity gauge), Belinfante mass–energy across ρ_e = 0 cavities, and Sturm–Liouville metric fluxes—are proposed to work.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -1003,7 +1012,7 @@
       "title": "The Anderson–Ayers ∇·Q ambiguity and four structural resolutions",
       "source": "site/articles/commentary-anderson-ayers-divergence.html",
       "files": {},
-      "card": "What an added ∇·Q leaves open for atoms in molecules: gauge covariance and Ehrenfest/Noether stress balance as narrowing assumptions, the least-flux form 𝒥[S] = 0 of the chosen wall condition, explicit u_λ bridges, and Fock partial-trace invariance.",
+      "card": "What an added ∇·Q leaves open for atoms in molecules: gauge covariance and Ehrenfest/Noether stress balance as narrowing assumptions, the least-flux form 𝒥[S] = 0 of the chosen surface condition, explicit u_λ bridges, and Fock partial-trace invariance.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -1047,20 +1056,20 @@
       }
     },
     {
-      "slug": "research-dirac-walls",
+      "slug": "research-dirac-surfaces",
       "section": "research",
       "group": "research_papers",
       "origin": "qtaim",
       "title": "Does a Dirac action principle fix the zero-flux surface of an atom?",
-      "source": "site/articles/research-dirac-walls.html",
+      "source": "site/articles/research-dirac-surfaces.html",
       "files": {},
-      "card": "For one Dirac electron, which variations of which action put the wall of an atom on zero flux of the density, which put it elsewhere, do the candidates meet as the speed of light grows, and what does the second variation say about them?",
+      "card": "For one Dirac electron, which variations of which action put the surface of an atom on zero flux of the density, which put it elsewhere, do the candidates meet as the speed of light grows, and what does the second variation say about them?",
       "question": null,
       "edits": [],
       "extra_js": [],
       "review": {
         "status": "passed",
-        "record": "reviews/research-dirac-walls.md"
+        "record": "reviews/research-dirac-surfaces.md"
       }
     },
     {
@@ -1422,7 +1431,40 @@
       },
       "card": "A resonant π-pulse drives H₂⁺ from σ_g toward σ_u: the bond point fades across orders of magnitude to the pure-σ_u nodal limit, and the flux through the moving zero-flux surface matches dN_A/dt.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "sweeping wall term",
+          "sweeping surface term"
+        ],
+        [
+          "omitting the wall-motion term",
+          "omitting the surface-motion term"
+        ],
+        [
+          "∫F<sub>wall</sub> = ${ssurf3(wf.int_F_wall_sweeping)}",
+          "∫F<sub>surf</sub> = ${ssurf3(wf.int_F_wall_sweeping)}"
+        ],
+        [
+          "name: \"F_wall (+∮ρu)\"",
+          "name: \"F_surf (+∮ρu)\""
+        ],
+        [
+          "F<sub>wall</sub> (${ssurf3(sp.F_wall)})",
+          "F<sub>surf</sub> (${ssurf3(sp.F_wall)})"
+        ],
+        [
+          "sweeping wall contribution ∫F_wall",
+          "sweeping surface contribution ∫F_surf"
+        ],
+        [
+          "<th>∫F<sub>wall</sub> (+ρ u<sub>n</sub>)</th>",
+          "<th>∫F<sub>surf</sub> (+ρ u<sub>n</sub>)</th>"
+        ],
+        [
+          "sweeping wall flux",
+          "sweeping surface flux"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",

@@ -1,6 +1,6 @@
-# Review record: "Does a Dirac action principle fix the zero-flux surface of an atom?" (research-dirac-walls)
+# Review record: "Does a Dirac action principle fix the zero-flux surface of an atom?" (research-dirac-surfaces)
 
-Date: 5 December 2026. Page: site/articles/research-dirac-walls.html at the commit that carries this record; generator
+Date: 5 December 2026. Page: site/articles/research-dirac-surfaces.html at the commit that carries this record; generator
 rfwb tools/research/dirac_second/page.py (the page is reproduced byte for byte by it). Status set to passed on this record.
 
 ## Reviewers

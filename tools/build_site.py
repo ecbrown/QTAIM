@@ -543,7 +543,10 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
     doc = SKELETON.format(head=head, nav_css=NAV_CSS, site_nav=site_nav, body=body)
 
     bad_terms = tuple(conventions.get("honesty_and_site", {}).get("site_forbidden_substrings", ["claude.ai", "Eric", "DMN"])) + (
-        "Claude", "Anthropic", "OpenAI", "ChatGPT", "Codex", "Gemini", "LLM", "AI reviewer", "AI agent", "AI assistance"
+        "Claude", "Anthropic", "OpenAI", "ChatGPT", "Codex", "Gemini", "LLM", "AI reviewer", "AI agent", "AI assistance",
+        "zero-flux wall", "Zero-flux wall", "Zero-Flux Wall", "interatomic wall", "Interatomic wall",
+        "held wall", "moving wall", "moving-wall", "tied wall", "wall-tied", "displaced wall",
+        "wall term", "wall integral", "Wall A", "Wall B", "Wall S", "Wall M", "Wall C",
     )
     for bad in bad_terms:
         if bad in doc:
@@ -1051,6 +1054,14 @@ def main():
             '<link rel="canonical" href="../ladder/"><title>Moved to The Ladder · QTAIM</title></head>'
             '<body><p>The Climb is now <a href="../ladder/">The Ladder</a>.</p></body></html>\n'
         )
+    if "research-dirac-walls" not in live:
+        os.makedirs(os.path.join(out_dir, "research-dirac-walls"), exist_ok=True)
+        open(os.path.join(out_dir, "research-dirac-walls", "index.html"), "w", encoding="utf-8").write(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<meta http-equiv="refresh" content="0; url=../research-dirac-surfaces/">'
+            '<link rel="canonical" href="../research-dirac-surfaces/"><title>Moved · QTAIM</title></head>'
+            '<body><p>This page has moved to <a href="../research-dirac-surfaces/">research-dirac-surfaces</a>.</p></body></html>\n'
+        )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(typeset(landing(site, live, args.preview)))
 
     notice_path = os.path.join(ROOT, "site", "audit-notices.json")
@@ -1106,6 +1117,19 @@ def main():
     }
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     bad = [(b["slug"], pr) for b in built for pr in b["problems"]]
+    bad_wall_re = re.compile(
+        r"(?i:\b(?:zero-flux wall|interatomic wall|held wall|moving[- ]wall|tied wall|wall-tied|displaced wall|wall term|wall integral)s?\b)"
+        r"|\bWall [ABSMC]\b"
+    )
+    for folder, _, names in sorted(os.walk(out_dir)):
+        for name in sorted(names):
+            if name.endswith(".html"):
+                path = os.path.join(folder, name)
+                text = open(path, encoding="utf-8").read()
+                m_wall = bad_wall_re.search(text)
+                if m_wall:
+                    ctx = text[max(0, m_wall.start() - 50): m_wall.end() + 50].replace("\n", " ")
+                    bad.append((os.path.relpath(path, out_dir), f"forbidden atomic-wall phrase {m_wall.group(0)!r}: …{ctx}…"))
     data_base = (site.get("data_host") or {}).get("base")
     bad += [(path, f"loads from another host: {url}") for path, url in external_loads(out_dir, data_base)]
     hosted = [b["slug"] for b in built if any(f["hosted"] != "beside the page" for f in b["files"].values())]
