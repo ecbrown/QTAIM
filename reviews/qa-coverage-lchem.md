@@ -327,10 +327,9 @@ Not yet warned:
 Reported by other reviews and not rerun here: spinor files; truncated or incomplete files; open shells reloaded from
 files; basins of unlisted or non-nuclear maxima.
 
-## Edition for libqtaim 1.7.1, 2026-12-05: not yet reviewed
+## Edition for libqtaim 1.7.1, 2026-12-05: reviewed
 
-Drafted by an AI agent (Claude, Anthropic). No reviewer has checked this edition; `review.status` in `site.json` was not
-changed and its `passed` refers to the 1.6.0 page. The card in `site.json` now names 1.7.1 and 5 December.
+Drafted by an AI agent (Claude, Anthropic). `review.status` in `site.json` was not changed. Reviewed the same day; see below. The card in `site.json` now names 1.7.1 and 5 December.
 
 - Built with an adapted copy of `build/handoff/qa-coverage/page.py` and its `data.json` (the originals were not changed;
   the copies are kept outside the repository). With the 1.6.0 data the adapted generator reproduces the reviewed page
@@ -352,3 +351,5 @@ changed and its `passed` refers to the 1.6.0 page. The card in `site.json` now n
 - Marks regenerated after rebasing onto master cc3ed3b: the L_chem step-by-step page now carries a mark, the
   zero-flux page no longer does.
 - Marks regenerated again on master 1099399, after further notices on listed pages.
+
+2026-12-05, independent review of the edition for libqtaim 1.7.1 (reviews/site-171-summit-2026-12-05.md): passed for the library column, its run statements and the known issues, with the page regenerated at publication for current audit marks. Re-run on builds of the two tags: the lithium hydride critical points, the helium pair and the full-CI lithium hydride sums. Known issues 1 to 15 match the README at the tag except one omitted ratio; 16 to 21 match the author's saved copy of the release notes (the live notes were not read). Not covered: the page list, its notes and the Lean column, kept as written on 4 December; the single-atom run of the record above and the adapted generator's reproduction of the 1.6.0 page.

@@ -30,7 +30,7 @@
   "research-bader-keith": [
    "In section 1 the field response of the H₂⁺ atomic population, 3.8729948, is low: the audit's converged value is 3.874155.",
    "The numerical benchmarks claimed for the first three pillars have no saved computation.",
-   "The summit-routine values that sections 5.4 and 5.6 quote from libqtaim 1.5.0, including the HD⁺ charge asymmetry, come from a surface that is not the zero-flux surface. The 1.7.1 values given there since 5 December 2026 have not been reviewed.",
+   "The summit-routine values that sections 5.4 and 5.6 quote from libqtaim 1.5.0, including the HD⁺ charge asymmetry, come from a surface that is not the zero-flux surface.",
    "The LiH densities used in section 5 also have a weak non-nuclear maximum and further critical points that the two-atom partition omits.",
    "The HeH⁺ atomic charges differ from an independent check by about 3 × 10⁻⁴, and the LiH hydrogen dipole term is not converged."
   ],
