@@ -432,24 +432,24 @@
   {
    "name": "research-lchem-ga44-showcase-0",
    "page": "research-lchem-ga44-showcase",
-   "sha256": "575d81fa5c1000e61ea80b5c854ddacf762d1e70707c9599a0a9842d216e7995",
+   "sha256": "5e5dfba2e205af57b3e5beb58ef5d783164568db953d057ae6a3eb3171f8b3d7",
    "original_aria": null,
    "label": "Six panels of one universal multivector atomic state across the chemical Lagrangian: Dirac spinors, Maxwell chirality, conical-intersection holonomy, conformal multipoles, nuclear spin and non-Born-Oppenheimer terms, and cavity QED with Bloch crystals",
    "style": "",
    "tex": "site/figures/research-lchem-ga44-showcase/research-lchem-ga44-showcase-0.tex",
    "svg": "site/figures/research-lchem-ga44-showcase/research-lchem-ga44-showcase-0.svg",
-   "tex_sha256": "7debdf47dfe50e2e5dbf0e65d4b606386216a52575a0c9c34ca22b910f253f93"
+   "tex_sha256": "38a7daacdccb318ff8e91e4bf475751ff3f63f29e986625f98a5449a4b82a79c"
   },
   {
    "name": "research-lchem-subsystem-horizons-0",
    "page": "research-lchem-subsystem-horizons",
-   "sha256": "291dcba4d404d686d7640757e7a657486f0759f04893e528139a97f6e7b83935",
+   "sha256": "d4479d821350ac0c2ea4355356bbaaa5a11f7ae08193ce81ad494ab4c4779d0a",
    "original_aria": null,
    "label": "Three tiers of candidate zero-flux horizons: the Dirac-Maxwell atom adopted here by choice, five auxiliary special-purpose horizons, and five candidates not adopted as the atom",
    "style": "",
    "tex": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.tex",
    "svg": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.svg",
-   "tex_sha256": "252ea8a1b66058c22199e35f8cff0d2ed81152bd19ad37368e3ce272727341f9"
+   "tex_sha256": "b92f118ad05050a84c21b7490ff63cd65d5665860d0e927d147c6c3e2cf6746f"
   },
   {
    "name": "research-neumann-poisson-0",
