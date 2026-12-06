@@ -1,0 +1,37 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}
+\definecolor{muted}{HTML}{56626E}
+\definecolor{rule}{HTML}{D5DCE3}
+\definecolor{blue}{HTML}{2459A6}
+\definecolor{red}{HTML}{B8342A}
+\definecolor{pale}{HTML}{DCE6F4}
+\begin{document}
+\begin{tikzpicture}[figure, line join=round]
+\useasboundingbox (0,0) rectangle (600,300);
+\clip (0,0) rectangle (600,300);
+\fill[white] (0,0) rectangle (600,300);
+% the region: a wedge of 60 degrees between face 1 (to the right) and face 2 (up and to the right)
+\fill[pale] (260,200) -- (540,200) -- (540,30) -- (358.15,30) -- cycle;
+\draw[ink, line width=2.2bp] (540,200) -- (260,200) -- (358.15,30);
+\node[inner sep=0pt, anchor=center, text=ink] at (455,115) {\fontsize{22}{26}\selectfont $\Omega$};
+\node[inner sep=0pt, anchor=east, text=ink] at (535,186) {\fontsize{15}{18}\selectfont face 1};
+\node[inner sep=0pt, anchor=west, text=ink] at (372,44) {\fontsize{15}{18}\selectfont face 2};
+% outward normals
+\draw[blue, line width=2bp, -{Stealth[length=10bp,width=8bp]}] (420,200) -- (420,262);
+\node[inner sep=0pt, anchor=west, text=blue] at (430,252) {\fontsize{21}{25}\selectfont $\symbf{n}_1$};
+\draw[blue, line width=2bp, -{Stealth[length=10bp,width=8bp]}] (320,96.08) -- (266.31,65.08);
+\node[inner sep=0pt, anchor=east, text=blue] at (260,60) {\fontsize{21}{25}\selectfont $\symbf{n}_2$};
+% outward conormals at the edge
+\draw[muted, line width=1bp, dash pattern=on 4bp off 3bp] (260,200) -- (150,200);
+\draw[muted, line width=1bp, dash pattern=on 4bp off 3bp] (260,200) -- (211,284.87);
+\draw[red, line width=2.4bp, -{Stealth[length=10bp,width=8bp]}] (260,200) -- (186,200);
+\node[inner sep=0pt, anchor=south, text=red] at (190,190) {\fontsize{21}{25}\selectfont $\symbf{m}_1$};
+\draw[red, line width=2.4bp, -{Stealth[length=10bp,width=8bp]}] (260,200) -- (223,264.09);
+\node[inner sep=0pt, anchor=east, text=red] at (214,258) {\fontsize{21}{25}\selectfont $\symbf{m}_2$};
+\fill[ink] (260,200) circle (5);
+\node[inner sep=0pt, anchor=north west, text=ink] at (270,209) {\fontsize{15}{18}\selectfont edge};
+\node[inner sep=0pt, anchor=west, text=muted] at (24,28) {\fontsize{14}{17}\selectfont cross-section, edge normal to the page};
+\end{tikzpicture}
+\end{document}

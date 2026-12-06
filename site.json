@@ -1200,6 +1200,23 @@
       }
     },
     {
+      "slug": "essay-table-method",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Does the Table Method Help With the Integrals of QTAIM?",
+      "source": "site/articles/essay-table-method.html",
+      "files": {},
+      "card": "Repeated integration by parts written as a table: the Euler–Lagrange expression for a density with second derivatives, the boundary terms an atom keeps, the extra step on a surface, and radial integrals.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-table-method.md"
+      }
+    },
+    {
       "slug": "h2p-r",
       "section": "climb",
       "group": "h2p",

@@ -494,6 +494,28 @@
    "tex": "site/figures/research-second-variation/research-second-variation-fold.tex",
    "svg": "site/figures/research-second-variation/research-second-variation-fold.svg",
    "tex_sha256": "4985e23193f22e517073a5bf69c9126be6428311b8d89981d0ecb5f8a1f9adb9"
+  },
+  {
+   "name": "essay-table-method-table",
+   "page": "essay-table-method",
+   "sha256": "cb7876934403fe1e175902577d265d7ce1aec56e7287bde06ad0aeee89e3b9a3",
+   "original_aria": "The table for three integrations by parts: a sign column, a column differentiated row by row and a column integrated row by row, with diagonal products giving terms at the ends and the last row giving the remaining integral",
+   "label": "The table for three integrations by parts: a sign column, a column differentiated row by row and a column integrated row by row, with diagonal products giving terms at the ends and the last row giving the remaining integral",
+   "style": "max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;",
+   "tex": "site/figures/essay-table-method/essay-table-method-table.tex",
+   "svg": "site/figures/essay-table-method/essay-table-method-table.svg",
+   "tex_sha256": "0ab4b767bbf94895dca5389a8e88162ff0d8c199f4f2392bd6a41a726126585b"
+  },
+  {
+   "name": "essay-table-method-edge",
+   "page": "essay-table-method",
+   "sha256": "6c7f15ed22e7acdf72507d4a60782af01278cf944460ced4c9092234a16b17fe",
+   "original_aria": "Cross-section of two faces of a surface meeting along an edge, each with its own outward normal and outward conormal",
+   "label": "Cross-section of two faces of a surface meeting along an edge, each with its own outward normal and outward conormal",
+   "style": "max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;",
+   "tex": "site/figures/essay-table-method/essay-table-method-edge.tex",
+   "svg": "site/figures/essay-table-method/essay-table-method-edge.svg",
+   "tex_sha256": "1567d9cc9e067aa15660e47193c380e55725526cac1434a266a8e94d9d229f57"
   }
  ]
 }
