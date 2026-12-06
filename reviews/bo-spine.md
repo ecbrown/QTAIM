@@ -28,3 +28,11 @@ Banner items added 5 December 2026 at the maintainer's request: the introduction
 found directly from Schwinger's principle and that atoms in molecules are dictated by it, and section 3's statement that
 translations, dilations and other Noether generators make following ∇ρ partition space canonically, have not been shown.
 The identity of section 2 holds for any region; zero flux on every patch is a condition that defines the atom.
+
+2026-12-05, text corrected (draft): the introduction, the callout, the figure caption, section 3, the summary card and
+the page description say that zero flux on every patch is the condition that defines the atom and that Schwinger's
+principle then holds for atoms so defined. The statements that the boundary is found from or dictated by the principle,
+and that further generators make following ∇ρ partition space canonically, are removed, with the pointer to an upcoming
+article. The callout no longer reports what Bader disliked or insisted on, which no checked text supports. Two
+exclamation marks become full stops. The title is unchanged. The two banner items of this day go. Not independently
+reviewed; `review.status` was not changed.
