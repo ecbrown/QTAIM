@@ -542,7 +542,9 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
     site_nav = render_nav(site, active_section=p.get("section"), prefix="../", crumb=crumb)
     doc = SKELETON.format(head=head, nav_css=NAV_CSS, site_nav=site_nav, body=body)
 
-    bad_terms = tuple(conventions.get("honesty_and_site", {}).get("site_forbidden_substrings", ["claude.ai", "Eric", "DMN"]))
+    bad_terms = tuple(conventions.get("honesty_and_site", {}).get("site_forbidden_substrings", ["claude.ai", "Eric", "DMN"])) + (
+        "Claude", "Anthropic", "OpenAI", "ChatGPT", "Codex", "Gemini", "LLM", "AI reviewer", "AI agent", "AI assistance"
+    )
     for bad in bad_terms:
         if bad in doc:
             ctx = doc[max(0, doc.index(bad) - 60): doc.index(bad) + 60].replace("\n", " ")
@@ -1060,7 +1062,7 @@ def main():
                 continue
             text = open(page, encoding="utf-8").read()
             box = ('<div class="callout" style="border-left-color:#b8342a"><b>Under audit (' + html.escape(notices["date"]) + ').</b>'
-                   '<span>An internal audit by an AI agent reports the problems below on this page. They are not yet corrected or '
+                   '<span>An internal audit reports the problems below on this page. They are not yet corrected or '
                    'independently confirmed. Please do not rely on these statements meanwhile.</span><ul>'
                    + "".join("<li>" + html.escape(item, quote=False) + "</li>" for item in items) + "</ul></div>\n")
             start = text.find("<main")

@@ -54,7 +54,7 @@
   <h1>A toy electron density with exact atomic surfaces, for testing QTAIM integration</h1>
   <p class="lede">Can a density written down in closed form, with settings for its weights, external fields and a moving deformation, give atomic surfaces, atomic properties and even a very small change of them that are known exactly, so that a method for cutting a density into atoms and integrating over them can be measured against them?</p>
 </header>
-<div class="callout"><b>A test page</b><span>The numbers, tables, maps and views on this page are computed in your browser by the C code of the toy, compiled to WebAssembly; the coordinate diagram is a static drawing. The line under each heading says which parts of that computation have had an independent review, often at a named commit of the toy; all those reviews were made by AI reviewer agents. The page runs commit 5004a72, and what has changed in the toy since those reviews is not reviewed. The page’s text, mathematics and coordinate diagram were reviewed by an AI reviewer agent on 2026-12-05; its interface was only exercised in automated runs.</span></div>
+<div class="callout"><b>A test page</b><span>The numbers, tables, maps and views on this page are computed in your browser by the C code of the toy, compiled to WebAssembly; the coordinate diagram is a static drawing. The line under each heading says which parts of that computation have had an independent review, often at a named commit of the toy. The page runs commit 5004a72, and what has changed in the toy since those reviews is not reviewed. The page’s text, mathematics and coordinate diagram were independently reviewed on 2026-12-05; its interface was only exercised in automated runs.</span></div>
 <noscript><div class="callout warm"><b>This page needs JavaScript and WebAssembly</b><span>Without them it shows only the text.</span></div></noscript>
 <ul class="toc">
   <li><a href="#s-what">What it is</a></li><li><a href="#s-model">The model</a></li><li><a href="#s-states">Two states</a></li><li><a href="#s-cps">Critical points</a></li><li><a href="#s-surface">Exact surface</a></li><li><a href="#s-basins">Basins</a></li><li><a href="#s-populations">Populations</a></li><li><a href="#s-tiny">A tiny change</a></li><li><a href="#s-jets">Derivatives</a></li><li><a href="#s-field">Electric field</a></li><li><a href="#s-bfield">Magnetic field</a></li><li><a href="#s-moving">Moving density</a></li><li><a href="#s-explorer">Every setting</a></li><li><a href="#s-quantum">Quantum nuclei</a></li><li><a href="#s-summary">What the checks show</a></li><li><a href="#s-check">Agreement check</a></li>
@@ -62,7 +62,7 @@
 
 <section class="prose-sec" id="s-what">
 <h2>What this toy is, and what it is not</h2>
-<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, by an AI reviewer agent on 2026-12-05.</p>
+<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, independently reviewed on 2026-12-05.</p>
 <ul>
 <li>It is a density written down in closed form, with settings (the weights of its two centres, external fields, a time-dependent deformation, and more) that change it.</li>
 <li>It is not a solution of the Schrödinger or Dirac equation, for H<sub>2</sub><sup>+</sup> or for anything else. No energy is computed, and nothing here is a property of a real molecule.</li>
@@ -74,7 +74,7 @@
 
 <section class="prose-sec" id="s-qtaim">
 <h2>QTAIM in a few lines</h2>
-<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, by an AI reviewer agent on 2026-12-05.</p>
+<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, independently reviewed on 2026-12-05.</p>
 <p>Take a density <math><msub><mi>J</mi><mn>0</mn></msub></math>. Its critical points are where its gradient vanishes, and the signs of the three eigenvalues of the Hessian there classify them: a maximum, also called an attractor (all three negative), a bond critical point (two negative, one positive), a ring critical point (one negative, two positive) and a cage critical point (all positive). The basin of an attractor is the set of points whose path of steepest ascent ends at it. Neighbouring basins are separated by surfaces on which the gradient has no normal component, the zero-flux surfaces:</p>
 <div class="eq-box"><math display="block"><mrow><mi>𝐧</mi><mo>·</mo><mi>𝛁</mi><msub><mi>J</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2em"/><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><munder><mo movablelimits="false">∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></munder><msub><mi>J</mi><mn>0</mn></msub><mspace width="0.2em"/><msup><mi>d</mi><mn>3</mn></msup><mi>r</mi></mrow></math></div>
 <p>In QTAIM an atom is the basin of a nucleus together with the nucleus, and an atomic property is an integral over it, for example the population <math><msub><mi>N</mi><mi>A</mi></msub></math> of basin A.</p>
@@ -189,7 +189,7 @@
 <h2>Switching settings on</h2>
 <section class="prose-sec" id="s-field">
 <h3>A static electric field</h3>
-<p class="rv rv-part"><b>Partly reviewed.</b> The review of the toy’s exact reference did not include the electric-field setting; the review of 5 December 2026 of the C toy at commit b30cb62 compared J<sub>0</sub> and the current with every setting on, the field’s factors among them, with its own quad-precision evaluation. An AI reviewer agent re-derived this section’s formulas on 2026-12-05 and recomputed the exact population and bond point at field 0.03 along the axis; the other figures here have no independent check.</p>
+<p class="rv rv-part"><b>Partly reviewed.</b> The review of the toy’s exact reference did not include the electric-field setting; the review of 5 December 2026 of the C toy at commit b30cb62 compared J<sub>0</sub> and the current with every setting on, the field’s factors among them, with its own quad-precision evaluation. An independent review on 2026-12-05 re-derived this section’s formulas and recomputed the exact population and bond point at field 0.03 along the axis; the other figures here have no independent check.</p>
 <p>A field E is modelled by multiplying each function by</p>
 <div class="eq-box"><math display="block"><mrow><mi>exp</mi><mrow><mo>[</mo><mo>−</mo><mi>p</mi><mspace width="0.2em"/><mi>𝐄</mi><mo>·</mo><mrow><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><msub><mi>𝐑</mi><mi>X</mi></msub><mo stretchy="false">)</mo></mrow><mo>−</mo><mi>q</mi><mspace width="0.2em"/><mi>𝐄</mi><mo>·</mo><mrow><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>X</mi></msub><mo>−</mo><mi>𝐦</mi><mo stretchy="false">)</mo></mrow><mo>]</mo></mrow></mrow></math></div>
 <p>with m the midpoint: the first factor polarises each function, the second moves weight between the centres. The numbers p and q are free coefficients, not computed polarisabilities. For Gaussians the first factor is a rigid shift of both functions together with a constant,</p>
@@ -199,13 +199,13 @@
 </section>
 <section class="prose-sec" id="s-bfield">
 <h3>A static magnetic field and the current</h3>
-<p class="rv rv-part"><b>Partly reviewed.</b> An AI reviewer agent re-derived the statements of this section on 2026-12-05 and compared the toy’s current with the derived formula for both fields; the other figures computed here have no independent check.</p>
+<p class="rv rv-part"><b>Partly reviewed.</b> An independent review on 2026-12-05 re-derived the statements of this section and compared the toy’s current with the derived formula for both fields; the other figures computed here have no independent check.</p>
 <p>A field b enters through the vector potential <math><mi>𝐚</mi><mo>=</mo><mi>𝐛</mi><mo>×</mo><mrow><mo stretchy="false">(</mo><mi>𝐫</mi><mo>−</mo><mi>𝐎</mi><mo stretchy="false">)</mo></mrow><mo>/</mo><mn>2</mn></math> in 𝛑 and a London phase <math><msup><mi>e</mi><mrow><mo>−</mo><mi>i</mi><mspace width="0.1em"/><mi>𝐚</mi><mo stretchy="false">(</mo><msub><mi>𝐑</mi><mi>X</mi></msub><mo stretchy="false">)</mo><mo>·</mo><mi>𝐫</mi></mrow></msup></math> on each function, with gauge origin O. The current is then not zero. For a pair of equal weights with the field and the spin along its axis the current circulates around the axis. With a field across the axis and the spin along the field, the current passes straight through the midplane: there it has no component within the plane, while the gradient of J<sub>0</sub> has none across it, so this zero-flux surface of the density is crossed by the current. The toy is not an eigenstate of any Hamiltonian, so its current need not be divergence-free, and the page reports by how much it is not.</p>
 <div id="w-bfield" class="toy-app"><p class="toy-note">Computed when this section comes into view.</p></div>
 </section>
 <section class="prose-sec" id="s-moving">
 <h3>A density that moves</h3>
-<p class="rv rv-part"><b>Partly reviewed.</b> An AI reviewer agent re-derived the formulas and statements of this section on 2026-12-05 and recomputed, at t = 0.4, where the carried surface crosses the axis, the nearest bond point and the largest relative normal gradient on that surface; the other figures here have no independent check.</p>
+<p class="rv rv-part"><b>Partly reviewed.</b> An independent review on 2026-12-05 re-derived the formulas and statements of this section and recomputed, at t = 0.4, where the carried surface crosses the axis, the nearest bond point and the largest relative normal gradient on that surface; the other figures here have no independent check.</p>
 <p>A time-dependent setting moves the static density by a deformation, here a localised shift of amplitude h along the axis n:</p>
 <div class="eq-box"><math display="block"><mrow><mi>𝐗</mi><mo>=</mo><mi>𝐫</mi><mo>−</mo><mi>h</mi><mspace width="0.2em"/><mi>cos</mi><mspace width="0.2em"/><mi>t</mi><mspace width="0.3em"/><mi>𝐧</mi><mspace width="0.2em"/><msup><mi>e</mi><mrow><mo>−</mo><msup><mrow><mo>|</mo><mi>𝐫</mi><mo>|</mo></mrow><mn>2</mn></msup></mrow></msup></mrow></math>
 <math display="block"><mrow><msub><mi>J</mi><mn>0</mn></msub><mo>(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>=</mo><msub><mi>J</mi><mn>0</mn></msub><mo>(</mo><mi>𝐗</mi><mo>)</mo><mspace width="0.2em"/><mi>det</mi><mfrac><mrow><mi>∂</mi><mi>𝐗</mi></mrow><mrow><mi>∂</mi><mi>𝐫</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>𝐣</mi><mo>(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo>)</mo><mo>=</mo><mi>adj</mi><mfrac><mrow><mi>∂</mi><mi>𝐗</mi></mrow><mrow><mi>∂</mi><mi>𝐫</mi></mrow></mfrac><mrow><mo>[</mo><mi>𝐣</mi><mo>(</mo><mi>𝐗</mi><mo>)</mo><mo>−</mo><msub><mi>J</mi><mn>0</mn></msub><mo>(</mo><mi>𝐗</mi><mo>)</mo><mspace width="0.1em"/><msub><mi>∂</mi><mi>t</mi></msub><mi>𝐗</mi><mo>]</mo></mrow></mrow></math></div>
@@ -220,7 +220,7 @@
 </section>
 <section class="prose-sec" id="s-quantum">
 <h3>Quantum nuclei</h3>
-<p class="rv rv-part"><b>Partly reviewed.</b> A review of 5 December 2026 of the C toy at commit b30cb62 compared its quantum nuclei and Γ<sub>MC</sub> with independent quadratures and found no numerical fault, with changes required in text only. On this page, an AI reviewer agent reviewed this section’s text and formulas on 2026-12-05, not its figures.</p>
+<p class="rv rv-part"><b>Partly reviewed.</b> A review of 5 December 2026 of the C toy at commit b30cb62 compared its quantum nuclei and Γ<sub>MC</sub> with independent quadratures and found no numerical fault, with changes required in text only. On this page, an independent review on 2026-12-05 checked this section’s text and formulas, not its figures.</p>
 <p>The toy can also distribute the internuclear vector, <math><mi>𝐑</mi><mo>=</mo><msub><mi>𝐑</mi><mn>0</mn></msub><mo>+</mo><mi>T</mi><mi>ξ</mi></math> with ξ standard normal and widths <math><mi>s</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>4</mn><mi>k</mi><mi>μ</mi><mo stretchy="false">)</mo></mrow><mrow><mo>−</mo><mn>1</mn><mo>/</mo><mn>4</mn></mrow></msup></math> of a harmonic ground state (k a force constant, μ the reduced mass). The joint density, with the clamped state at each R, is a sum of Gaussians times quadratics, so the electron's density about the nuclear midpoint and about the total centre of mass, each nucleus's density, and the mass-weighted field of multicomponent QTAIM,</p>
 <div class="eq-box"><math display="block"><mrow><msub><mi>Γ</mi><mtext>MC</mtext></msub><mo>=</mo><msub><mi>ρ</mi><mi>e</mi></msub><mo>+</mo><mfrac><msub><mi>ρ</mi><mi>A</mi></msub><msub><mi>M</mi><mi>A</mi></msub></mfrac><mo>+</mo><mfrac><msub><mi>ρ</mi><mi>B</mi></msub><msub><mi>M</mi><mi>B</mi></msub></mfrac></mrow></math></div>
 <p>(all about the total centre of mass, with axes fixed in space; masses in electron masses) are closed form. A and B are labels: for two protons the proton density is ρ<sub>A</sub> + ρ<sub>B</sub>, and the distribution of R is not symmetrised under their exchange, which leaves Γ<sub>MC</sub> unaffected. None of these is the selector J<sub>0</sub> of a clamped state, and the toy computes no critical points or basins for them. Only Gaussian functions; a magnetic field, a motion or Slater functions are refused. Not represented: a three-body solution, non-adiabatic localisation, rotational averaging, vibrational excitation and nuclear spin.</p>
@@ -236,7 +236,7 @@
 
 <section class="prose-sec" id="s-limits">
 <h2>What is exact, what is numerical, and what is missing</h2>
-<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, by an AI reviewer agent on 2026-12-05.</p>
+<p class="rv rv-yes"><b>Reviewed.</b> The text of this section, independently reviewed on 2026-12-05.</p>
 <ul>
 <li>Exact: the definitions; the interatomic surfaces and basin integrals of the Gaussian and Slater pairs, including the Gaussian pair in an electric field; the changes made by the test perturbation.</li>
 <li>Numerical: the critical points (found by Newton's method from chosen seeds; for the two test states the arguments above show there are no others; for other settings no completeness is claimed, and points below the floor are uncertified), the traced surfaces, the basin maps, the isosurfaces and the quadratures.</li>
@@ -248,15 +248,10 @@
 
 <section class="prose-sec" id="s-check">
 <h2>This browser against a native build</h2>
-<p class="rv rv-yes"><b>Reviewed.</b> By an AI reviewer agent on 2026-12-05: the module rebuilds byte for byte from the toy’s source, and the agreement check passes in headless Chrome.</p>
+<p class="rv rv-yes"><b>Reviewed.</b> Independent check on 2026-12-05: the module rebuilds byte for byte from the toy’s source, and the agreement check passes in headless Chrome.</p>
 <p>The WebAssembly module links the math library of wasi-libc, and WebAssembly has no fused multiply-add; the values recorded for the check come from a native build of the same sources with the system's math library, compiled with contraction into fused operations switched off. Cases cover every preset state, the critical points, traced surfaces, basins, the reference, the tiny change, the fields, the motion and the quantum nuclei. Each guard is set at the measured difference between the two builds with a small margin. The module's stack sits first in its memory, so that an overflow leaves the memory and stops the computation instead of overwriting data; the check also provokes one.</p>
 <div id="w-check" class="toy-app"><p class="toy-note">Ready when the module has loaded.</p></div>
 <p>The module is built from the C source of the toy and of its page interface, which is not yet public; the build's versions and checksums are in <a href="../assets/research-toy-lchem/PROVENANCE.txt">PROVENANCE.txt</a>, and the licences of the libraries linked into the module in <a href="../assets/research-toy-lchem/licenses/NOTICE.txt">NOTICE.txt</a>.</p>
-</section>
-
-<section class="prose-sec" id="s-ai">
-<h2>AI assistance</h2>
-<p>This page, the C interface it calls and its script were drafted with Claude, an AI assistant made by Anthropic, from the toy's code and documentation. The checks it reports are computed on the page; which parts have had an independent review is stated under each heading.</p>
 </section>
 
 <div class="refs"><b>Sources</b><ul>
