@@ -25,3 +25,9 @@
 Banner item added 5 December 2026 at the maintainer's request: the statement that Schwinger's regional generators,
 with boundary deformations, single out the curved zero-flux surface has not been shown; zero flux on every patch is a
 condition that defines the atom.
+
+2026-12-05, text corrected (draft) in the research source (rfwb 3f61033, branch work/zero-flux-wording): the theory
+section no longer says that the regional generators single out the curved zero-flux surface; pairing the conjugate
+terms leaves a net flux, and zero flux on every patch is the condition that defines the atom, for which the principle
+then holds. The banner item goes, and this change is to be published only together with that source. Not independently
+reviewed; `review.status` was not changed.
