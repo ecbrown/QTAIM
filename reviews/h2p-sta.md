@@ -40,3 +40,24 @@ variation singles out the zero-flux surface of Schrödinger mechanics has not be
 
 Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft) in the research source (rfwb 3f61033, branch work/zero-flux-wording): the
+introduction no longer says that the regional variation singles out the zero-flux surface; pairing the conjugate terms
+leaves a net flux, and zero flux on every patch is the condition that defines the atom, for which the principle then
+holds. The banner item goes, and this change is to be published only together with that source. Not independently
+reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft): the two sentences outside the introduction named in the independent check of 5
+December (reviews/site-banner8-2026-12-05.md) are corrected in rfwb 2ff5554, which holds the earlier changes too;
+publish with that source. Not independently reviewed.
+
+2026-12-05: the research source of these drafts is rfwb da24086 (branch work/zero-flux-wording), which separates the
+consequence about the boundary term from the attribution; publish with it. Not independently reviewed.
+
+2026-12-05, further change (draft) in the research source (rfwb fd8a707): the surface-term sentence is limited to a
+uniform change of amplitude and a constant factor (the factor is stated on the spacetime-algebra page). Publish with
+that source. Not independently reviewed.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.

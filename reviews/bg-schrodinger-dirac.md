@@ -60,3 +60,26 @@ coming from the action, have not been shown; zero flux on every patch is a condi
 
 Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft): section 11 says that Bader's atom is defined by a condition on the surface term,
+zero flux on every patch, and the table of section 13 calls it the defining condition rather than a result of the
+action. The sentence on the derivation of the surface is unchanged. The banner item goes. Not independently reviewed;
+`review.status` was not changed.
+
+2026-12-05, further change (draft): the Schrödinger line under the heading on what zero flux means for each takes the
+wording suggested in the independent check of 5 December (reviews/site-banner8-2026-12-05.md). Not independently
+reviewed.
+
+2026-12-05, further change (draft): section 11 now says, as the published warning of that day does, that for a uniform
+change of amplitude the surface term is up to a constant factor the flux of ∇ρ. Not independently reviewed.
+
+2026-12-05, further change (draft), section 11: zero flux gives the basin one value for G and K, in place of one
+well-defined kinetic energy (related wording named in reviews/site-banner9-2026-12-05.md). Not independently reviewed;
+`review.status` was not changed.
+
+2026-12-05, further change on the independent check of that day: the lede and the sentence on the derivation of the
+surface no longer imply that the Schrödinger surface is derived.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.

@@ -22,3 +22,11 @@ open subsystems has not been shown; zero flux on every patch is a condition that
 
 Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft): the introduction no longer says that ℒchem selects proper open subsystems; zero flux is
+stated as the condition that defines an atom as an open subsystem. The banner item goes. Not independently reviewed;
+`review.status` was not changed.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.

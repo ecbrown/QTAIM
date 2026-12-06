@@ -6,3 +6,14 @@ flux on every patch is a condition that defines the atom.
 
 Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft): the section lede, its card and the callout say that zero flux is the condition
+that defines the atoms, for which Schwinger's principle then holds. The banner item goes. Not independently reviewed.
+
+2026-12-05, further change on the independent check of that day: the second clause of the section lede is reworded,
+and the lede and description of the front page no longer say that zero-flux atoms come from Schwinger’s action
+principle.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.

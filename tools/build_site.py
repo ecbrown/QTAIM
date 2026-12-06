@@ -720,9 +720,9 @@ def build_sections(site, out_dir, live, preview):
 
         if sid == "introduction":
             parts.append(
-                '<div class="callout"><b>Bader\'s atoms as quantum open systems from Schwinger.</b>'
-                '<span>Bader saw real, transferable atoms inside molecules in the observable electron density ρ(<b>r</b>) and showed '
-                'that their zero-flux boundaries and physical properties follow from Schwinger\'s action principle for quantum open systems. '
+                '<div class="callout"><b>Bader\'s atoms as quantum open systems.</b>'
+                '<span>Bader saw real, transferable atoms inside molecules in the observable electron density ρ(<b>r</b>). Zero flux of its gradient '
+                'is the condition that defines such an atom, and Schwinger\'s action principle for quantum open systems then holds for atoms so defined. '
                 'From there, we organize every electromagnetic, nuclear, and relativistic addition step by step to build Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</span></div>'
             )
             items = "".join(render_card_li(p, live, preview, prefix="../") for p in sec_pages)
@@ -897,9 +897,9 @@ def landing(site, live, preview):
         f'<section class="start-card" aria-labelledby="start-h">'
         f'<div class="start-top"><span class="eyebrow">Start here · Quantum open systems &amp; Schwinger\'s action principle</span>{bo_badge}</div>'
         f'<h2 id="start-h"><a href="{bo_href}">Bader\'s Atoms from Schwinger\'s Action Principle</a></h2>'
-        f'<p>Bader recognized real, transferable atoms inside molecules as quantum open systems whose zero-flux boundaries and observable '
-        f'properties follow directly from Schwinger\'s principle of stationary action—derived step by step with calculus and diagrams, '
-        f'carried across every bond length via local 3D IQA, and extended term by term toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</p>'
+        f'<p>Bader recognized real, transferable atoms inside molecules as quantum open systems. Zero flux of the density gradient is the '
+        f'condition that defines such an atom, and Schwinger\'s principle of stationary action then holds for atoms so defined. Their properties '
+        f'are derived step by step with calculus and diagrams, carried across every bond length via local 3D IQA, and extended term by term toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</p>'
         f'<ol class="start-steps">'
         f'<li><a href="{bo_href}"><b>Bader\'s atoms from Schwinger\'s action principle</b></a>: quantum open systems, step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li>'
         f'<li><a href="{lchem_href}"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li>'

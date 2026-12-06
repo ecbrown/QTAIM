@@ -450,7 +450,7 @@ function drawTheory() {
     M(T`\mathcal{L}_{\mathrm{BO}}(\mathbf r) = E\rho - \tfrac{1}{2}|\nabla\psi|^{2} - V\rho = -\tfrac{1}{4}\,\nabla^{2}\rho(\mathbf r)\quad\text{on shell}`),
     "This is G − K = ¼∇²ρ (eq. 5.46), read as a Lagrangian. So a region's Lagrangian is a flux:",
     M(T`L(\Omega) = \int_{\Omega}\mathcal{L}_{\mathrm{BO}}\,d\tau = -\tfrac{1}{4}\int_{\Omega}\nabla^{2}\rho\,d\tau = -\tfrac{1}{4}\oint_{\partial\Omega}\nabla\rho\cdot\mathbf n\,dS`),
-    "An atom Ω is a region bounded by zero flux in ∇ρ. Its Lagrangian vanishes, its kinetic energy is well defined, G(Ω) = K(Ω), and it obeys the atomic virial and force theorems:",
+    "An atom Ω is a region bounded by zero flux in ∇ρ. Its Lagrangian vanishes, so G(Ω) = K(Ω), and it obeys the atomic virial and force theorems:",
     M(T`\nabla\rho\cdot\mathbf n = 0\ \ \text{on}\ \partial\Omega \;\Longrightarrow\; L(\Omega) = 0`),
     "Bader's atomic action principle: for such a region, Schwinger's principle holds for the atom alone, with the generator averaged over the atom (Bader 1990 §8.3 [read]; Phys. Rev. B 49, 13348, 1994 [abstract]). The variational derivation gives the net condition ∮∇ρ·n dS = 0; zero flux at every point is Bader's further requirement:",
     M(T`\delta W_{12}(\Omega) = \tfrac{\varepsilon}{2}\Big[\langle\hat G\rangle_{\Omega} + {\rm c.c.}\Big]_{t_{1}}^{t_{2}},\qquad \langle\hat G\rangle_{\Omega} = \int_{\Omega} d\tau\,\Psi^{*}\hat G\,\Psi`),
@@ -460,7 +460,7 @@ function drawTheory() {
     "In Lengyel's projective algebra each atom is a weighted point. The atoms sum to a point of weight Q: for this ion (Q = 1), its centre of charge; for a neutral molecule (Q = 0), a point at infinity, the direction of its dipole.",
     M(T`P(\Omega) = \big(q(\Omega)\,z_{\Omega} + \mu(\Omega),\ q(\Omega)\big),\qquad \sum_{\Omega}P(\Omega) = \Big(\sum_{\Omega}\big[q\,z_{\Omega} + \mu(\Omega)\big],\ Q\Big)`)]);
   fill("sub-f", PF, [
-    "On shell, ℒ<sub>BO,F</sub>'s density is still −¼∇²ρ: the field's potential cancels against the energy, and a vector potential would cancel between G and K. So the atomic action principle still selects zero-flux atoms, now of ρ(F), and gauge-invariantly (§8.5, eqs. 8.214, 8.217, 8.220). These are this regime's own atoms:",
+    "On shell, ℒ<sub>BO,F</sub>'s density is still −¼∇²ρ: the field's potential cancels against the energy, and a vector potential would cancel between G and K. So a region's Lagrangian is still −¼ times the net flux of ∇ρ through its surface, now with ρ(F). Zero flux on every patch is the condition that defines the atoms, and the atomic action principle then holds for atoms so defined, gauge-invariantly (§8.5, eqs. 8.214, 8.217, 8.220). These are this regime's own atoms:",
     M(T`\nabla\rho(F)\cdot\mathbf n = 0\ \ \text{on}\ \partial\Omega(F),\qquad L(\Omega;F) = 0`),
     "The field enters the atomic theorems instead: the force on an atom's electrons gains the field's force on them, −N(Ω) F for this uniform field, and the virial gains field terms (§8.5.3, eqs. 8.238–8.248). Those are not computed here.",
     "With the field-free atoms Ω(0) as the reference, every change splits into a density change inside Ω(0) and a boundary shift:",

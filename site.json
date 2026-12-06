@@ -17,8 +17,8 @@
       "nav": "Introduction",
       "eyebrow": "Quantum open systems & chemical Lagrangian roadmap",
       "title": "Introduction",
-      "lede": "Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
-      "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle."
+      "lede": "Zero flux of the density gradient is the condition that defines Bader's atoms, and Schwinger's action principle then holds for atoms so defined. This section takes it first with calculus and diagrams, then organizes every electromagnetic, nuclear, and relativistic term, added stepwise, to build Dirac–Maxwell QTAIM in ℒ_chem.",
+      "card": "Bader's atoms as quantum open systems: zero flux defines them, and Schwinger's action principle then holds for them."
     },
     {
       "id": "iqa",
@@ -162,7 +162,7 @@
       "title": "Bader's atoms from Schwinger's action principle",
       "source": "site/articles/bo-spine.html",
       "files": {},
-      "card": "Bader's recognition that real, transferable atoms exist inside molecules as quantum open systems whose zero-flux boundaries ∇ρ · n_A = 0 and atomic properties follow step by step from Schwinger's action principle.",
+      "card": "Bader's recognition that real, transferable atoms exist inside molecules as quantum open systems: zero flux ∇ρ · n_A = 0 is the condition that defines them, and Schwinger's action principle then holds for atoms so defined; their atomic properties follow step by step.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -306,7 +306,7 @@
       "title": "Why does Bader's zero-flux condition define an open quantum atom?",
       "source": "site/articles/qa-zero-flux.html",
       "files": {},
-      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and makes T^A = G(Ω_A) = K(Ω_A) unambiguous.",
+      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and gives one value for G(Ω_A) and K(Ω_A).",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -612,7 +612,7 @@
       "title": "Calculus of variations: Euler–Lagrange, the action, and the open region",
       "source": "site/articles/bg-calculus-of-variations.html",
       "files": {},
-      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and how the variation of an open region leads to Bader's zero-flux atom, with LiH from libqtaim.",
+      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and the variation of an open region, applied to Bader's atom, which zero flux of the density gradient defines, with LiH from libqtaim.",
       "question": null,
       "edits": [],
       "extra_js": [],
