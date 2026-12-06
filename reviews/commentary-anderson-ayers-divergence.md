@@ -38,3 +38,8 @@ single out a surface (the molecular plane of water); and uniform amplitude varia
 flux, not the net condition. The Pontryagin uniqueness sentence is removed. Section 1 was not re-derived; at review, its uniqueness statements were restricted to one-component wave functions. The two banner items go. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-zeroflux-2026-12-05.md) of the corrected lede, takeaway, section 2 with its figure, conclusion and summary card, with that review's changes (section 1's uniqueness statements restricted to one-component wave functions and, on a further check after publication, to time-reversal-even vectors bilinear in Ψ and its first covariant derivatives alone, since a spinor has further gauge-invariant, time-reversal-even vectors and no symmetry forbids one that uses the external potential; the takeaway): passed, and the two banner items are removed. Not covered: sections 1, 3 and 4 otherwise, numbers and citations.
+
+Banner item added 5 December 2026 at the maintainer's request, on section 1: for a spinor the statement that the
+quantum stress is unique up to a multiple of (δ∇² − ∂∂)ρ needs the momentum density to be fixed. With H = −∇²/2 + V, j
++ c∇×(ψ†σψ) is conserved for every c and balances momentum with the stress plus c times the symmetrised curl of the
+spin current, a symmetric term not of that form (checked exactly on polynomial spinors).

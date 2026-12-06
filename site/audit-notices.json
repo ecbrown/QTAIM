@@ -34,7 +34,11 @@
    "The LiH densities used in section 5 also have a weak non-nuclear maximum and further critical points that the two-atom partition omits.",
    "The HeH⁺ atomic charges differ from an independent check by about 3 × 10⁻⁴, and the LiH hydrogen dipole term is not converged."
   ],
+  "commentary-anderson-ayers-divergence": [
+   "Noted 5 December 2026: section 1 says that the quantum stress is unique, under locality, symmetry and gauge invariance, up to one multiple of (δ∇² − ∂∂)ρ. For a spinor this needs the momentum density in the balance to be fixed: the conserved current may take a multiple of the curl of the spin density, and the stress that balances it then changes by a further term that is not of that form."
+  ],
   "research-lchem-subsystem-horizons": [
+   "Noted 5 December 2026: section 3 says that for one non-relativistic particle an added current that depends on ψ alone and is invariant under the global phase and rotations leaves ∇ρ·n = 0 as the static wall condition. That needs a one-component wave function: for a two-component particle, adding ∇·(λψ†σψ) meets both assumptions and changes the condition to n·(∇ρ − 4λψ†σψ) = 0.",
    "The scorecard numbers come from a research script outside this repository; the cited Wolfram file checks only four identities.",
    "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
    "The B₂⁻ per-spin statement is shown for one spin only.",
@@ -78,6 +82,7 @@
    "The automatic Compton horizon is not implemented in any integrator."
   ],
   "bo-spine": [
+   "Noted 5 December 2026: the equation box of section 2 calls the kinetic energy of a zero-flux atom unique. G(Ω) and K(Ω) agree there, but other kinetic densities of a spinor need not: ½|σ·∇ψ|² differs from ½|∇ψ|² by half the divergence of the spin vector s with components Σ ε_ijk Re(iψ†σ_k∂_jψ), whose flux zero flux of ∇ρ does not set to zero.",
    "The finite Exponential-Type Orbital expansions used here do not reproduce Kato's cusp exactly: they agree to about 1 percent near equilibrium for H₂⁺ and less well for the HeH⁺ proton away from it.",
    "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported."
   ],
