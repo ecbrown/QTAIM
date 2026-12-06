@@ -75,3 +75,9 @@ Scope: only the differences between `build/handoff/bg3/bg-calculus-of-variations
 - **Bader 1990, chapter 5:** left as it was. Acceptable with the `[record]` tag, read (from site usage) as a bibliographic record whose content was not consulted. It is a pointer for further reading and no equation or number on the page rests on it alone. The chapter 5 attribution remains unverified (rfwb `spec/` support was found for chapter 8 only); check it against the book before the tag is ever raised to `[read]`.
 
 **Verdict: passed.**
+
+Banner item added 5 December 2026 at the maintainer's request, on section 4: with ρ = ψ*ψ and j = Im(ψ*∇ψ) one has
+ψ*∇ψ = ½∇ρ + i j, so ∇ψ·n = 0 implies ∇ρ·n = 0 and j·n = 0, and where ψ ≠ 0 the two together imply it. A ψ that is
+real up to a factor independent of position has j = 0, so on a wall where it is not zero the natural condition is zero
+flux of ρ. A node or a current through the wall breaks the equivalence: ψ = z e^(−r/2) has ∂_zρ = 0 and ∂_zψ ≠ 0 on
+the plane z = 0, and ψ = (x + iy)e^(−r/2) has ∂_yρ = 0 and ∂_yψ = i e^(−r/2) ≠ 0 on the plane y = 0.
