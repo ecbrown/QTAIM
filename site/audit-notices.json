@@ -35,33 +35,23 @@
    "The HeH⁺ atomic charges differ from an independent check by about 3 × 10⁻⁴, and the LiH hydrogen dipole term is not converged."
   ],
   "research-lchem-subsystem-horizons": [
-   "The scorecard numbers come from a research script outside this repository; the cited Wolfram file checks only four identities.",
-   "The H₂⁺ field response of the bond point should read 3.6619, and the HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "The B₂⁻ per-spin statement is shown for one spin only.",
    "Note of 5 December 2026, not an open problem: the virial row in section 1 has been replaced by that of the norm-preserving dilation of one non-relativistic particle, with +¼∇ρ; the earlier −¼ form is that of weight 1/2, which also rescales the amplitude.",
-   "The scorecard's electrostatic-cut value L = −0.2316 hartree for HeH⁺ is wrong; the audit finds −0.2189 hartree.",
-   "The Compton-collar value 5.7 × 10⁻⁷ hartree and its quadratic scaling in the Compton length (section 3, scorecard, Figure 1) come from a one-dimensional line integral, not from the atomic surface.",
-   "No zero-flux surface of the transition current was computed, so the transition chromophore of the scorecard and Figure 1 is not demonstrated; the planar-cut gap quoted as 0.3427 a.u. should read about 0.348.",
-   "Figure 1 and the scorecard call the five auxiliary rules valid and exact; for the transition current and the exchange–correlation force no surface was computed. The statement of section 3 that an open atom survives every added term is not established."
+   "Re-check of 5 December 2026: the attributions to Goli and Shahbazian 2013 (section 1) and to Furry 1951 and Foldy and Wouthuysen 1950 (section 3) are not yet verified against the full texts, and the smooth Compton skin is stated as this page's proposal. The values corrected in this re-check come from scripts that are not yet in a repository."
   ],
   "research-horizon-ehrenfest-stress": [
-   "The HeH⁺ hydrogen charge on Bader's surface and the numbers for the electrostatic cut are wrong: the audit finds q(H) = +0.934, and for the cut q(H) = +0.6025 with L = −0.2189 hartree.",
-   "The statement that the zero of the Ehrenfest force of a one-electron state is independent of external laser fields is wrong: an external field enters the force.",
-   "No surface was computed for the exchange–correlation force proposal."
+   "Re-check of 5 December 2026: the attributions to Ayers 2000, Popelier 2001 and Cancès et al. 2004, marked in the text, are not yet verified against the full texts. The values corrected in this re-check come from scripts that are not yet in a repository."
   ],
   "research-horizon-noether-spacetime": [
-   "The planar half-space transition numbers are wrong because of a quadrature flaw; the audit finds a charge-transfer moment of about 0.273 and a length–velocity difference of about 0.348.",
-   "No zero-flux surface of the transition current was computed, so the proposed cure of that difference is not demonstrated."
+   "Re-check of 5 December 2026: the attributions to Cioslowski and Karwowski 2001, Belinfante 1940 and Anderson and Ayers 2011, marked in the text, are not yet verified against the full texts. The values corrected in this re-check come from scripts that are not yet in a repository."
   ],
   "research-horizon-dirac-compton-surface": [
-   "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
-   "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "Survival of the construction under all the listed extensions has not been computed.",
-   "The surface-perturbation figure gives the H₂⁺ field response of the bond point as +3.66025 bohr per atomic unit of field; it should read 3.6619 (3.66025 is a finite difference at E = 0.01)."
+   "Re-check of 5 December 2026: the attributions to Moss 1993, Goli and Shahbazian 2013, Keith and Bader 1993, Furry 1951 and Foldy and Wouthuysen 1950, marked in the text, are not yet verified against the full texts, and the smooth Compton skin is stated as this page's proposal. The values corrected in this re-check come from scripts that are not yet in a repository."
   ],
   "research-horizon-elf-orbital-fock": [
    "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",
-   "The Li₂ planar integrals have not been rechecked and use a quadrature style that failed elsewhere."
+   "The Li₂ planar integrals have not been rechecked and use a quadrature style that failed elsewhere.",
+   "The Li₂ slab values are wrong: the integral was cut off 5 bohr from the axis; over the whole slab |z| < 1.144 bohr it holds 0.752 electrons with L = +0.0061 hartree.",
+   "The B₂⁻ values refer to an internally unstable self-consistent solution; at the quoted points the densities are maxima along the axis, so the surfaces through them contain the axis and do not separate the two boron atoms."
   ],
   "research-lagrangian-ga44": [
    "No integrator uses the Compton-length horizon setting.",

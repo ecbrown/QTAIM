@@ -15,3 +15,5 @@
    - `80/80` `<math>` blocks, `1/1` `<svg>` diagram, and the full HTML fragment parse cleanly under `xml.etree.ElementTree`; `0` `mathvariant="bold"`, `0` `var(--` inside `<svg>`, `0` upstairs `BO`, `0` `!`, `0` raw backticks, `0` broken links, and `0` forbidden terms.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+2026-12-05, notices only: two items were added to the page's audit notices after the horizon re-check (reviews/site-horizons-recheck-2026-12-05.md): the Li2 slab values and the B2- values are wrong or refer to an unstable solution. The page text, numbers and citations were not changed and are not re-reviewed here.

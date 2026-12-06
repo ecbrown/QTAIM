@@ -66,3 +66,34 @@ independently reviewed; `review.status` was not changed.
 Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
 review covers the sentences this text round changed (the citations in them checked against the research code’s
 records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05, independent re-check of the numbers and citations (reviews/site-horizons-recheck-2026-12-05.md), by an AI
+reviewer agent, with the changes of that review. Numbers re-computed with the reviewer's own code. Verified: the O–O
+midpoint stress eigenvalues and determinant of H₂O₂ and the Frobenius value at the second point (RHF/6-31G*, spherical
+d, the research script's geometry; cartesian d functions give det 9.65e−3 and −5.99e−3); λ_C; the values of the
+constructed Klein spinors; the negative-energy collar norm O(√λ_C) (one-dimensional free-particle test). Traced to saved
+data, not verified to four digits: the moving-wall error 0.4134 e (exact H₂⁺ states give 0.41328 e between 8 and 92 % of
+a half period at R = 2). Changed: du_n/dℰ_z is 3.66190 (3.66025 is a finite difference at 0.01); HD⁺ N(D) is 0.500340
+from the fixed-R study, for the basin of the conditional electron density and not of Γ_chem (the former 0.500058 was a
+one-term mixing estimate across the midplane; a first-order calculation with all coupling terms gives N_D − N_H =
+6.84e−4, the study 6.81e−4); the HeH⁺ planar-cut transition gap is 0.3477 a.u., origin at He; L on the E_tot surface is
+−0.2479 Ha (−0.2189 on the plane); L on the Ehrenfest plane is −0.1947 Ha; L of the Li₂ slab is +0.0061 Ha (+0.0177 came
+from a slab cut off at 5 bohr from the axis); the B₂⁻ values are withdrawn (the self-consistent solution is internally
+unstable, and at the quoted point the total density is a maximum along the axis, so the surface through it runs along
+the axis and not across the bond), and the section 4 heading no longer names B₂⁻; the Compton-collar value and its λ_C²
+statement are removed (a line integral whose size and sign depend on the line); the five 'Valid' verdicts read
+'Proposed'; the survival statement of section 3 and the verification sentence of section 4 are corrected; figure 1
+follows. Citations: Bader 1990 (eq. 5.103) and Doran and Lasenby 2003 (§11.5) read in the local copies; the other
+references checked only as bibliographic records, or per the research code's records, and not read; Marked not yet
+verified: Goli and Shahbazian 2013, and Furry 1951 and Foldy and Wouthuysen 1950 (the research record,
+spec/action-principle.md I4, says that a smoothing at the Compton length is not a consequence of Furry or Schwinger;
+section 3 now calls the skin this page's proposal, and figure 1 and the block heading no longer name Furry); row 4 says
+that no cumulant-force surface was computed. The corrected values come from the reviewer's scripts outside this
+repository (listed with hashes in the review). The mathematics was not re-reviewed beyond the statements named. The
+banner items resolved by these changes are removed; the one that remains says that the corrected values come from
+scripts not yet in a repository. `review.status` was not changed.
+
+Beyond numbers and citations, in the same change: 'Masterpiece' is removed from the description; the lede says the laws
+are tested algebraically and several numerically; ELF = 1 is restricted to clamped nuclei (suite list, row 10, figure
+1); the magnetic and Coriolis statement is scoped to a non-degenerate real ground state; figure 1's stationary-current
+line reads 'no net flux on closed surfaces'.

@@ -25,3 +25,27 @@
 
 5 December 2026, at the maintainer's request: `review.status` stays `passed`. This page was changed after its last review
 without a record (e42b91d); the numbers and citations of the current text have not been re-reviewed, and a re-check is queued.
+
+2026-12-05, independent re-check of the numbers and citations (reviews/site-horizons-recheck-2026-12-05.md), by an AI
+reviewer agent, with the changes of that review. Verified: the nuclear masses (CODATA 2018 as in the library); the
+hydrogenic 1s and constructed-spinor values (algebra and libqtaim 1.4.0); λ_C; the model widths σ_D and σ_H. Changed:
+c_u = 6.887e−5 and N(D) = 0.500058 were a one-term estimate (reproduced) that omits most of the coupling; replaced by
+the fixed-R finite-mass values 0.500340 and 0.499658, for basins of the conditional electron density at that R and not
+of Γ_chem (raw closure −2.0e−6; a first-order calculation with all coupling terms gives N_D − N_H = 6.84e−4 against
+6.81e−4); the zeros of the model charge density are at −1.273, −0.734, +0.546 and +1.487 bohr (±0.5455 held on one side
+only), and 'destroying Morse topology' is removed (not computed); du_n/dℰ_z is 3.66190; the figure's population shift is
+6.81e−4, '(all orders)' reads '(first order)' and the energy-drift line is replaced; the Compton-collar rows are removed
+(a line integral 0.25 bohr off the axis; with the quadrature split at the wall it gives 5.70e−7, and other lines give
+other sizes and signs); statements of a computed O(λ_C²) collar are removed from the card, description, lede, heading
+and caption, and "Furry's" skin is no longer written. Citations: Bader 1990 (§8.5.4) read; Bär and Strohmaier as the
+research code's records report it (read on arXiv there); the others checked only as bibliographic records and not read.
+Marked not yet verified: Moss 1993, Goli and Shahbazian 2013, Keith and Bader 1993 (record, from the abstract: magnetic
+response properties), Furry 1951 and Foldy and Wouthuysen 1950 (the research record, spec/action-principle.md I4, says
+that a smoothing at the Compton length is not a consequence of Furry or Schwinger; the skin is now called this page's
+proposal, built on Furry's projection). The corrected values come from the reviewer's scripts outside this repository
+and from the hdp-mass-ramp data. The mathematics was not re-reviewed beyond the statements named. The four earlier
+banner items are removed; one on the unverified attributions and on the corrected values coming from scripts not yet in
+a repository is added. `review.status` was not changed.
+
+Beyond numbers and citations, in the same change: ELF = 1 is restricted to clamped nuclei, and the magnetic and Coriolis
+statement is scoped to a non-degenerate real ground state.
