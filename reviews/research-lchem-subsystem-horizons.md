@@ -39,11 +39,13 @@ Not covered: numbers against data, citations, and claims these corrections did n
 does not bear out that all eleven scorecard values were verified. `review.status` `passed` keeps the page online
 under its audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.
 
-2026-12-05, further correction (draft): the full stress-traction obstruction is stated at the points tested (the suite list above section 1, section 2, figure 1 and scorecard row 7): a zero-traction wall needs det σ = 0 on it, and whether such walls exist elsewhere is not shown. Not independently reviewed; `review.status` was not changed.
+2026-12-05, further correction (reviewed the same day, below): the full stress-traction obstruction is stated at the points tested (the suite list above section 1, section 2, figure 1 and scorecard row 7): a zero-traction wall needs det σ = 0 on it, and whether such walls exist elsewhere is not shown. `review.status` was not changed.
 
-2026-12-05, further correction (draft): section 2 states each traction test as local and says which rule it bears on.
+2026-12-05, further correction (reviewed the same day, below): section 2 states each traction test as local and says which rule it bears on.
 A nonzero det σ excludes a zero-traction wall through the O–O midpoint of H₂O₂ only; the Frobenius value bears on the
 rule obtained by lowering the rank by hand; and the condition can be met, since for the hydrogen ground state every
 sphere about the nucleus has zero traction (derived). The text therefore no longer makes the inference named in the
 first banner item of the review of 5 December. The suite list above section 1, figure 1 and scorecard row 7 say the
-same. Not independently reviewed; `review.status` was not changed.
+same. `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the zero-traction text (suite list, section 2, figure 1, scorecard row 7), with that review's conditions on the rule with one eigenvalue removed; the hydrogen stress formula re-derived. Passed; the banner item on that inference is removed. Not covered: numbers against data (hydrogen peroxide not recomputed) and citations. `review.status` stays as the record above says.

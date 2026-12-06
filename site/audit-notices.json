@@ -57,7 +57,8 @@
   "research-horizon-dirac-compton-surface": [
    "The HeH⁺ Compton-collar numbers come from a one-dimensional axial integral, not the three-dimensional curved surface.",
    "The HD⁺ population 0.500058 conflicts with the finite-mass study (0.500341).",
-   "Survival of the construction under all the listed extensions has not been computed."
+   "Survival of the construction under all the listed extensions has not been computed.",
+   "The surface-perturbation figure gives the H₂⁺ field response of the bond point as +3.66025 bohr per atomic unit of field; it should read 3.6619 (3.66025 is a finite difference at E = 0.01)."
   ],
   "research-horizon-elf-orbital-fock": [
    "The B₂⁻ statement that per-spin Hermiticity is restored is not shown for the alpha spin, whose surface point was not found.",

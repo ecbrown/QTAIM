@@ -11,6 +11,8 @@
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
 
-2026-12-05, text corrected after this verdict (draft): the electron density Γ_e as non-negative (zero exactly where the spinor vanishes), and the Klein-horizon statement limited to points with ρ₀ > 0, without the claim that the zero-flux surface never degenerates. The verdict above does not cover the corrected text, which awaits independent review; `review.status` was not changed.
+2026-12-05, text corrected after this verdict (reviewed the same day, below): the electron density Γ_e as non-negative (zero exactly where the spinor vanishes), and the Klein-horizon statement limited to points with ρ₀ > 0, without the claim that the zero-flux surface never degenerates. `review.status` was not changed.
 
-2026-12-05, further correction (draft): zero flux is stated as a chosen wall condition rather than generated or selected by the action or the geometric calculus identity (title, description, summary card, section 4 and figure 1). Not independently reviewed; `review.status` was not changed.
+2026-12-05, further correction (reviewed the same day, below): zero flux is stated as a chosen wall condition rather than generated or selected by the action or the geometric calculus identity (title, description, summary card, section 4 and figure 1). `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md): Γe non-negative, the Klein-horizon statement, and zero flux as a chosen wall condition (title, description, summary card, section 4 and figure 1, recompiled from its source). Passed; the banner item on strict positivity is removed. Not covered: numbers against data, citations and the page's other statements.

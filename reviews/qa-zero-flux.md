@@ -22,8 +22,10 @@ Banner item added 5 December 2026 at the maintainer's request: section 4's state
 other Noether generators explain patchwise ∇ρ·n = 0 (citing the subsystem page) has not been shown; zero flux on every
 patch is a condition that defines the atom.
 
-2026-12-05, text corrected after the verdicts above (draft), section 4: the title and the page description say that the
+2026-12-05, text corrected after the verdicts above (reviewed the same day, below), section 4: the title and the page description say that the
 variation gives a surface term in the net flux of ∇ρ, with G = K where it vanishes; the passage that drew patchwise zero
 flux from translations, dilations and other generators is replaced by the statement that zero flux on every patch is a
 condition that defines the atom, with links to the boundary-law and subsystem pages. Nothing else on the page derives
-the pointwise condition. Not independently reviewed; `review.status` was not changed.
+the pointwise condition. `review.status` was not changed.
+
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the corrected section 4, title and description: the surface term of the scaling variation is the net flux, L(Ω) = K(Ω) − G(Ω) on solutions, and zero flux on every patch is a condition that defines the atom. Passed; the banner item of 5 December is removed. Not covered: numbers, citations and the other sections.
