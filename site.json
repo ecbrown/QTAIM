@@ -1090,6 +1090,23 @@
       }
     },
     {
+      "slug": "research-heavy-hydride-surfaces",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "Does the choice of a Dirac atom’s surface change the charges of heavy hydrides?",
+      "source": "site/articles/research-heavy-hydride-surfaces.html",
+      "files": {},
+      "card": "When LiH, AuH, TlH, TlH⁺ and PbH are partitioned into atoms by candidate four-component Dirac interatomic surfaces—including J₀, ρ_L, the Lorentz-scalar density ψ̄ψ, and the spin-corrected Gordon field—how much electron charge moves between atoms, do the critical-point networks agree, how do the shifts scale with the speed of light, and which predictions or checks failed?",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-heavy-hydride-surfaces.md"
+      }
+    },
+    {
       "slug": "research-lih-rocksalt",
       "section": "research",
       "group": "research_papers",
@@ -1352,7 +1369,16 @@
       },
       "card": "Tunnelling ascribed to subsystems: the electron crosses between Bader's atoms through their interatomic surface.",
       "question": "Can tunnelling, so common in quantum systems, be ascribed to subsystems?",
-      "edits": [["ctx.fillText(`N_L ${p.N_L.toFixed(4)}`, X(r.R / 2) - 112, 18);", "ctx.fillText(\"N\", X(r.R / 2) - 112, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"L\", X(r.R / 2) - 105, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText(p.N_L.toFixed(4), X(r.R / 2) - 94, 18);"], ["ctx.fillText(`N_R ${(1 - p.N_L).toFixed(4)}`, X(r.R / 2) + 10, 18);", "ctx.fillText(\"N\", X(r.R / 2) + 10, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"R\", X(r.R / 2) + 17, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText((1 - p.N_L).toFixed(4), X(r.R / 2) + 28, 18);"]],
+      "edits": [
+        [
+          "ctx.fillText(`N_L ${p.N_L.toFixed(4)}`, X(r.R / 2) - 112, 18);",
+          "ctx.fillText(\"N\", X(r.R / 2) - 112, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"L\", X(r.R / 2) - 105, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText(p.N_L.toFixed(4), X(r.R / 2) - 94, 18);"
+        ],
+        [
+          "ctx.fillText(`N_R ${(1 - p.N_L).toFixed(4)}`, X(r.R / 2) + 10, 18);",
+          "ctx.fillText(\"N\", X(r.R / 2) + 10, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"R\", X(r.R / 2) + 17, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText((1 - p.N_L).toFixed(4), X(r.R / 2) + 28, 18);"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",

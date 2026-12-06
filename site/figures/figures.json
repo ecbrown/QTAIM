@@ -549,6 +549,17 @@
    "tex": "site/figures/essay-table-method/essay-table-method-edge.tex",
    "svg": "site/figures/essay-table-method/essay-table-method-edge.svg",
    "tex_sha256": "1567d9cc9e067aa15660e47193c380e55725526cac1434a266a8e94d9d229f57"
+  },
+  {
+   "name": "research-heavy-hydride-surfaces-cseries",
+   "page": "research-heavy-hydride-surfaces",
+   "sha256": "cb9cee06dbdd7e2568bbd1a201fcd75cabf60c0cba1ef180c68519917f012f21",
+   "original_aria": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "label": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "style": "",
+   "tex": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.tex",
+   "svg": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.svg",
+   "tex_sha256": "dcf914f90ac698ea83ed779fad34730cc0ff7eb7c3c050ecc1a6dd5f07534cc6"
   }
  ]
 }
