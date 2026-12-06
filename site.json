@@ -1107,6 +1107,23 @@
       }
     },
     {
+      "slug": "research-ga-multivector-stress",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "What does full multivector 𝒢_chem resolve beyond 3×3 dyadics on relativistic open atoms, and what remains a surface selector choice?",
+      "source": "site/articles/research-ga-multivector-stress.html",
+      "files": {},
+      "card": "Hestenes–Doran–Lasenby multivector analysis in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM (62 of 62 Wolfram Language 15 checks passed): asymmetric canonical traction T_HDL(n) and spin bivector flux S_HDL(n) vs symmetrized 3×3 Belinfante dyadics on non-planar surface patches and open-atom spin–orbit torque loops, Grade 0 ⊕ Grade 4 polar modulus and 𝒢_{2,2,0} Kramers null-ring lifting, and why scalar action isomorphism and n² = −1 invertibility leave the dividing surface a selector choice.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-ga-multivector-stress.md"
+      }
+    },
+    {
       "slug": "research-lih-rocksalt",
       "section": "research",
       "group": "research_papers",
