@@ -1,10 +1,11 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-173-g58348e0",
+ "qtaim": "v1.7.1-175-g9d4a029",
  "conventions_sha256": "8c7366535c059fb5cb01b78433a166af65d00d7466bdf92017b5f35b6d7f32fa",
  "preview": false,
  "sections": [
+  "new",
   "introduction",
   "iqa",
   "ladder",
@@ -20,6 +21,58 @@
   "toy-views.js": "fd059654ca8b28b551c37855b03aa3b3816e5946da5c5d298f3531b4edd6fe3c"
  },
  "pages": [
+  {
+   "slug": "research-oneelec-surfaces",
+   "section": "new",
+   "origin": "qtaim",
+   "title": "Which zero-flux surface defines a relativistic atom in a one-electron heavy diatomic?",
+   "source": "site/articles/research-oneelec-surfaces.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-oneelec-surfaces.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-ga-multivector-stress",
+   "section": "new",
+   "origin": "qtaim",
+   "title": "What does full multivector 𝒢_chem resolve beyond 3×3 dyadics on relativistic open atoms, and what remains a surface selector choice?",
+   "source": "site/articles/research-ga-multivector-stress.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-ga-multivector-stress.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-dirac-transport",
+   "section": "new",
+   "origin": "qtaim",
+   "title": "How does a relativistic zero-flux surface move, twist, and respond to a magnetic field?",
+   "source": "site/articles/research-dirac-transport.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-dirac-transport.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-heavy-hydride-surfaces",
+   "section": "new",
+   "origin": "qtaim",
+   "title": "Does the choice of a Dirac atom’s surface change the charges of heavy hydrides?",
+   "source": "site/articles/research-heavy-hydride-surfaces.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-heavy-hydride-surfaces.md"
+   },
+   "problems": []
+  },
   {
    "slug": "bo-spine",
    "section": "introduction",
@@ -751,45 +804,6 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-second-variation.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-heavy-hydride-surfaces",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Does the choice of a Dirac atom’s surface change the charges of heavy hydrides?",
-   "source": "site/articles/research-heavy-hydride-surfaces.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-heavy-hydride-surfaces.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-ga-multivector-stress",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "What does full multivector 𝒢_chem resolve beyond 3×3 dyadics on relativistic open atoms, and what remains a surface selector choice?",
-   "source": "site/articles/research-ga-multivector-stress.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-ga-multivector-stress.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-oneelec-surfaces",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Which zero-flux surface defines a relativistic atom in a one-electron heavy diatomic?",
-   "source": "site/articles/research-oneelec-surfaces.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-oneelec-surfaces.md"
    },
    "problems": []
   },
