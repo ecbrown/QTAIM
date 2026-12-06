@@ -108,6 +108,15 @@
   "research-duffy-toroidal": [
    "The ten-digit figure is a bridge residual, not the accuracy of the energies; HeH⁺ residuals reach 3.9 × 10⁻⁵ hartree and its energies differ from reference values by up to 4.7 × 10⁻⁴ hartree."
   ],
+  "h2-bo": [
+   "Noted 5 December 2026: section 1 says that varying Ψ* and Ψ and integrating by parts identifies Bader's midplane zero-flux surface ∇ρ·n = 0. That has not been shown: the midplane has zero flux by mirror symmetry, and zero flux on every patch is a condition that defines the atom."
+  ],
+  "bg-schrodinger-dirac": [
+   "Noted 5 December 2026: section 11 says that Bader's atom comes from the surface term of the variation, and the table of section 13 gives the Schrödinger atomic surface ∇ρ·n = 0 as coming from the action. That surface term is the flux of ∇ρ through the whole wall; zero flux on every patch is a condition that defines the atom."
+  ],
+  "introduction": [
+   "Noted 5 December 2026: the heading and the callout of this page say that Bader's zero-flux boundaries come from, or follow from, Schwinger's action principle. Zero flux on every patch is a condition that defines the atom; Schwinger's principle then holds for atoms so defined."
+  ],
   "research-moving-surface-control": [
    "The conclusion that optimal dissociative control acts specifically through passage between Bader atoms is not demonstrated; several of the quoted dynamical numbers have not been traced or rechecked."
   ],
