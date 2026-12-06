@@ -341,8 +341,8 @@ changed and its `passed` refers to the 1.6.0 page. The card in `site.json` now n
   files, and the published pages since 4 December were not added.
 - Library column checked against tag `v1.7.1` (ba9399b): `README.md`, `include/QTAIM.h`, `tests/test_qtaim_c.c`,
   `tests/test_loader.c`. Known issues: the open items of the README at the tag, copied (sub-lists run together, one
-  ratio left out, and the symmetry fault that 1.7.1 removes omitted), and summaries of limits added to the 1.7.1 release
-  notes on GitHub, read 5 December.
+  ratio left out, and the symmetry fault that 1.7.1 removes omitted), and summaries of the further limits in the 1.7.1
+  release notes on GitHub (read 5 December; four of them were added there that day).
 - Runs: `tests/data/lih_rhf_631gs.wfn` gives critical points (2,1,0,0) with 1.6.0 and (3,3,1,0) with 1.7.1;
   `tests/data/he2_34bohr_631g.wfn` integrates to 4.000001 per atom with 1.6.0 and 2.000000 with 1.7.1. Full-CI LiH,
   6-31G at 3.015 bohr, natural orbitals written with PySCF (E = -7.9982841181): 1.7.1 refuses interaction energies
