@@ -81,3 +81,6 @@ Banner item added 5 December 2026 at the maintainer's request, on section 4: wit
 real up to a factor independent of position has j = 0, so on a wall where it is not zero the natural condition is zero
 flux of ρ. A node or a current through the wall breaks the equivalence: ψ = z e^(−r/2) has ∂_zρ = 0 and ∂_zψ ≠ 0 on
 the plane z = 0, and ψ = (x + iy)e^(−r/2) has ∂_yρ = 0 and ∂_yψ = i e^(−r/2) ≠ 0 on the plane y = 0.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner10-2026-12-05.md): passed, the mathematics re-derived. The
+review covers this banner item, not the page's other statements, numbers or citations.
