@@ -54,6 +54,7 @@ a constant factor, and adds that even the pointwise rule yields atoms only when 
 as the page on other boundary laws says. Not independently reviewed.
 
 2026-12-05, text corrected (draft): the equation box says that G and K give one value, a note says that other kinetic
-densities of a spinor need not (they differ by half the divergence of the spin vector, which vanishes for a spin
-singlet), and the introduction says the integrals agree rather than that the kinetic energy is unambiguous. The banner
-item goes. Not independently reviewed; `review.status` was not changed.
+densities of a spinor need not (they differ by half the divergence of the spin vector, which vanishes for
+spin-restricted closed shells without spin-orbit coupling and for real collinear orbitals), and the introduction says
+the integrals agree rather than that the kinetic energy is unambiguous. The banner item goes. The new text is not
+independently reviewed; `review.status` was not changed.

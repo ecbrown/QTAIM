@@ -58,6 +58,7 @@ wave function only. For a two-component particle K = λψ†σψ meets both assu
 Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
 exactly. The review covers this banner item, not the page's other statements, numbers or citations.
 
-2026-12-05, text corrected (draft), section 3: the static-condition derivation is stated for a one-component wave
-function; for a two-component particle K = λψ†σψ meets the two assumptions and gives n·(∇ρ − 4λψ†σψ) = 0, which parity
-would exclude. The banner item goes. Not independently reviewed; `review.status` was not changed.
+2026-12-05, text corrected (draft), section 3: both sentences on the static condition are scoped to a one-component
+wave function, and for a two-component one the page gives K = λψ†σψ, which meets the two assumptions, with n·(∇ρ −
+4λψ†σψ) = 0 (the wording asked for in reviews/site-banner9-2026-12-05.md). The banner item goes. The new text is not
+independently reviewed; `review.status` was not changed.

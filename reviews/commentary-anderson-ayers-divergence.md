@@ -47,6 +47,9 @@ spin current, a symmetric term not of that form (checked exactly on polynomial s
 Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
 exactly. The review covers this banner item, not the page's other statements, numbers or citations.
 
-2026-12-05, text corrected (draft), section 1: the stress uniqueness is stated for a fixed momentum density, and the
-freedom of a spinor's conserved current, with the stress change it brings, is given. The banner item goes. Not
-independently reviewed; `review.status` was not changed.
+2026-12-05, text corrected (draft), section 1: the stress uniqueness is stated with the momentum density fixed as the
+current j (the wording asked for in reviews/site-banner9-2026-12-05.md) and, beyond that wording, among stresses
+bilinear in Ψ with two derivatives in all and no other field (checked exactly: of the real, rotation-covariant,
+symmetric stresses of that kind on a two-component spinor, the identically divergence-free ones are the multiples of
+(δ∇² − ∂∂)ρ). The freedom of a spinor's conserved current and the stress change it brings are given. The banner item
+goes. The new text is not independently reviewed; `review.status` was not changed.
