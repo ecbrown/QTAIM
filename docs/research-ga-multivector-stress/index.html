@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<title>What Does Full Multivector 𝒢_chem Resolve Beyond 3×3 Dyadics on Relativistic Open Atoms, and What Remains a Surface Selector Choice? · QTAIM</title>
+<meta name="description" content="Hestenes–Doran–Lasenby multivector analysis in 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM showing where 3×3 dyadics and single-grade projections lose boundary grades, Kramers null-ring positivity, and open-atom spin–orbit torque, and what remains an unforced surface selector choice."/>
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Research</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Hestenes–Doran–Lasenby Multivector Mechanics in 𝒢<sub>chem</sub></div>
+  <h1>What Does Full Multivector 𝒢<sub>chem</sub> Resolve Beyond <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Dyadics on Relativistic Open Atoms, and What Remains a Surface Selector Choice?</h1>
+  <p class="lede">Where do classical <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> spatial dyadics and single-grade scalar projections lose boundary grades, core positivity, and internal spin–orbit torque on relativistic open atoms, what does the Hestenes–Doran–Lasenby (HDL) formulation inside 𝒢<sub>chem</sub> resolve, and where do algebraic isomorphism and boundary invertibility forbid 𝒢<sub>chem</sub> from rescuing an indefinite action or an overdetermined surface?</p>
+</header>
+
+<section class="prose-sec" id="in-short">
+  <h2>In Short: The Split Verdict in 𝒢<sub>chem</sub></h2>
+  <p>Throughout <code>QTAIM</code> (<a href="../conventions/">Authoritative conventions §6</a>), relativistic spinors, electromagnetic fields, affine strain dyadics, and many-body fermion–boson modes live inside the neutral split super-Clifford algebra</p>
+  <div class="eq-box">
+    <span class="eq-label">Canonical 𝒢<sub>chem</sub> graded Witt-pair architecture (AIM = atoms in molecules)</span>
+    <math display="block"><msub><mi>𝒢</mi><mtext>chem</mtext></msub><mo>=</mo><msub><mi>𝒢</mi><mn>0</mn></msub><mo>⊞</mo><msub><mi>𝒢</mi><mtext>AIM</mtext></msub><mo>=</mo><msub><mi>𝒢</mi><mrow><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>4</mn><mo>+</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn><mo>|</mo><msub><mi>M</mi><mi>B</mi></msub><mo>,</mo><msub><mi>M</mi><mi>B</mi></msub></mrow></msub></math>
+  </div>
+  <p>where <code>AIM</code> denotes <i>atoms in molecules</i>, <math><mrow><msub><mi>𝒢</mi><mn>0</mn></msub></mrow></math> is the West-Coast <math><mrow><mo>(</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math> spacetime base algebra (<math><mrow><msub><mi>𝒢</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math>), and <math><mrow><mo>⊞</mo></mrow></math> is the graded Witt-pair extension coupling single-particle geometry to subsystem strain and many-body Fock sectors within the side-by-side <code>{dyadic, 𝒢_chem}</code> architecture (Hestenes 1966, 1967, 1973; Doran and Lasenby 2003, chs. 8–9). Evaluating every identity symbolically and to at least 33 digits in Wolfram Language 15.0 (62 of 62 checks passed, 0 kernel messages) yields a sharp two-part verdict:</p>
+
+  <div class="callout">
+    <b>Three verified wins where HDL 𝒢<sub>chem</sub> succeeds and Gibbs 3×3 dyadics or single-grade projections fail</b>
+    <ul>
+      <li><b>Win 1 — Asymmetric canonical traction and open-atom spin–orbit torque:</b> Classical Gibbs continuum mechanics forces a symmetric <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Belinfante stress dyadic <math><mrow><msub><mi>𝐓</mi><mtext>Bel</mtext></msub></mrow></math>, which collapses orbital and spin angular momentum together (<math><mrow><msub><mi>τ</mi><mrow><mtext>Bel</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow></math>) on axisymmetric open domains and alters bounded interatomic patch tractions by a non-zero rim spin current. HDL 𝒢<sub>chem</sub> retains the asymmetric canonical energy-momentum map <math><mrow><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo></mrow></math> alongside the spin bivector flux <math><mrow><msub><mi>𝐒</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo></mrow></math>, resolving exact internal orbital-to-spin conversion <math><mrow><msub><mi>τ</mi><mrow><mtext>orb</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>=</mo><mo>−</mo><msub><mi>τ</mi><mrow><mtext>spin</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>≠</mo><mn>0</mn></mrow></math> (for example +176.35972 a.u. across the <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math> Surface A half-basin). <span class="tag">derived, checked</span></li>
+      <li><b>Win 2 — Polar rotor modulus (Grade 0 ⊕ Grade 4) and many-body Kramers null-ring lifting:</b> Projecting <math><mrow><mi>ψ</mi><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>=</mo><msub><mi>Ω</mi><mi>S</mi></msub><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><msub><mi>Ω</mi><mi>P</mi></msub><mo>=</mo><mi>ρ</mi><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi></mrow></msup></mrow></math> onto Grade 0 alone (<math><mrow><msub><mi>Ω</mi><mi>S</mi></msub><mo>=</mo><mover accent='true'><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi><mo>=</mo><mi>ρ</mi><mo>cos</mo><mi>β</mi></mrow></math>, Surface S) turns negative (−1492 a.u. at <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math>) inside relativistic <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> Klein horizons where <math><mrow><mo>|</mo><mi>β</mi><mo>|</mo><mo>&gt;</mo><mi>π</mi><mo>/</mo><mn>2</mn></mrow></math>; keeping Grade 0 ⊕ Grade 4 restores <math><mrow><mi>ρ</mi><mo>=</mo><mo>|</mo><mi>ψ</mi><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>|</mo><mo>=</mo><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi><mo>≥</mo><mn>0</mn></mrow></math> (Surface M). While a single <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> electron (<math><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>=</mo><mn>1</mn></mrow></math>) retains an equatorial lightlike null ring <math><mrow><mo>|</mo><msub><mi>J</mi><mo>+</mo></msub><mo>|</mo><mo>/</mo><mi>c</mi><mo>=</mo><mn>0</mn></mrow></math> at <math><mrow><mi>r</mi><mo>=</mo><msub><mi>r</mi><mtext>inv</mtext></msub></mrow></math>, contracting a closed <math><mrow><mn>2</mn><msubsup><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow><mn>2</mn></msubsup></mrow></math> Kramers state in the 16-blade Witt-pair Fock subalgebra <math><mrow><msub><mi>𝒢</mi><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mtext>AIM</mtext></msub></mrow></math> lifts that ring completely via reversed Minkowski Cauchy–Schwarz (<math><mrow><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi><mo>=</mo><msup><mi>J</mi><mn>0</mn></msup><mo>&gt;</mo><mn>0</mn></mrow></math>: 5525.90 a.u.), whereas summed <math><msqrt><mrow><msubsup><mi>Ω</mi><mi>S</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>Ω</mi><mi>P</mi><mn>2</mn></msubsup></mrow></msqrt></math> vanishes identically across the entire <math><mrow><mi>r</mi><mo>=</mo><msub><mi>r</mi><mtext>inv</mtext></msub></mrow></math> sphere for all <math><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>ϕ</mi><mo>)</mo></mrow></math>. <span class="tag">derived, checked</span></li>
+      <li><b>Win 3 — Relational 𝒢<sub>0</sub> current projection (Surface A):</b> Contracting <math><mrow><mi>J</mi><mo>=</mo><mi>c</mi><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover></mrow></math> with the nuclear-frame unit 4-velocity <math><mrow><msub><mi>u</mi><mtext>mol</mtext></msub><mo>∈</mo><msup><mi>Λ</mi><mn>1</mn></msup><mo>(</mo><msub><mi>𝒢</mi><mn>0</mn></msub><mo>)</mo></mrow></math> defines <math><mrow><msub><mi>ρ</mi><mtext>mol</mtext></msub><mo>=</mo><mo>(</mo><msub><mi>u</mi><mtext>mol</mtext></msub><mo>⋅</mo><mi>J</mi><mo>)</mo><mo>/</mo><mi>c</mi></mrow></math> (<span class="unlinked" title="in review">One-electron Dirac surfaces</span>), making Surface A boost-invariant (error 0) and free of single-electron null rings. <span class="tag">derived, checked</span></li>
+    </ul>
+  </div>
+
+  <div class="callout warm">
+    <b>Two blunt no-go theorems where HDL 𝒢<sub>chem</sub> cannot rescue an action or surface</b>
+    <ul>
+      <li><b>Scalar action isomorphism and 3-level second-variation reality:</b> Because <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>ℒ</mi><mtext>HDL</mtext></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>≡</mo><mtext>Re</mtext><mspace width='0.12em'/><msub><mi>ℒ</mi><mi>D</mi></msub></mrow></math> is 1-to-1 isomorphic to <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> matrix Dirac theory, rewriting Dirac's action in 𝒢<sub>chem</sub> cannot turn Dirac's held-surface saddle (+119.2 vs −0.4999 a.u. inside <math><mrow><mi>r</mi><mo>≤</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></math>) into nodeless ground-state Schrödinger's held-surface extremum (<math><mrow><msup><mi>δ</mi><mn>2</mn></msup><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><msub><mi>L</mi><mi>G</mi></msub><mo>≥</mo><mn>0</mn></mrow></math>), cannot remove moving-surface indefiniteness (present in <i>both</i> Schrödinger's action and Dirac's action; <a href="../research-second-variation/">Second variation</a>), and cannot cure Surface C's (<math><mrow><mi>𝐏</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>) Frobenius twist <math><mrow><mi>𝐏</mi><mo>⋅</mo><mo>(</mo><mo>∇</mo><mo>×</mo><mi>𝐏</mi><mo>)</mo><mo>≠</mo><mn>0</mn></mrow></math> (0.3550 normalized). <span class="tag">derived, checked</span></li>
+      <li><b>Invertibility overdetermination (<math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>):</b> Demanding full multivector boundary vanishing <math><mrow><mi>n</mi><mi>M</mi><mo>=</mo><mn>0</mn></mrow></math> implies <math><mrow><mo>(</mo><mo>−</mo><mi>n</mi><mo>)</mo><mo>(</mo><mi>n</mi><mi>M</mi><mo>)</mo><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow></math>, forcing incompatible zero-flux surfaces (<math><mrow><mi>Z</mi><msub><mi>r</mi><mi>S</mi></msub><mo>=</mo></mrow></math> 1.5456 vs <math><mrow><mi>Z</mi><msub><mi>r</mi><mi>C</mi></msub><mo>=</mo></mrow></math> 5.2611 bohr at <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math>; <math><mrow><msub><mi>z</mi><mi>C</mi></msub><mo>=</mo></mrow></math> 0.115254 vs <math><mrow><msub><mi>z</mi><mi>S</mi></msub><mo>=</mo></mrow></math> 0.123442 bohr on the two-centre benchmark) onto one 2D sheet (<a href="../research-dirac-surfaces/">Dirac surfaces</a>). <span class="tag">derived, checked</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec-gft">
+  <h2>1. Exact 16-Blade 𝒢<sub>0</sub> Isomorphism, Unprojected Dirac Grades, and the Geometric Fundamental Theorem</h2>
+  <p>Under the authoritative 8-blade even-subalgebra embedding <math><mrow><mi>ψ</mi><mo>∈</mo><msubsup><mi>𝒢</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msub><mi>𝒢</mi><mtext>chem</mtext></msub></mrow></math> (<a href="../conventions/">Conventions §6.1</a>; Hestenes 1966, 1967; Doran and Lasenby 2003, ch. 8), complex scalar multiplication maps to right multiplication by the spin plane <math><mrow><msub><mi>I</mi><mi>s</mi></msub><mo>=</mo><msub><mi>γ</mi><mn>2</mn></msub><msub><mi>γ</mi><mn>1</mn></msub></mrow></math> (<math><mrow><mi>i</mi><mi>Ψ</mi><mo>↔</mo><mi>ψ</mi><msub><mi>I</mi><mi>s</mi></msub></mrow></math>) and Dirac matrix action maps to <math><mrow><msup><mi>γ</mi><mi>μ</mi></msup><mi>Ψ</mi><mo>↔</mo><msup><mi>γ</mi><mi>μ</mi></msup><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub></mrow></math>. Without taking a matrix trace or introducing <math><msqrt><mrow><mo>−</mo><mn>1</mn></mrow></msqrt></math>, the 16 Fierz bilinears of a four-component spinor assemble into one multivector observable complex across Grades 0 through 4 of <math><mrow><msub><mi>𝒢</mi><mn>0</mn></msub></mrow></math> (with Grade 2 carrying the <math><mrow><mi>c</mi><mo>/</mo><mn>2</mn></mrow></math> Gordon–Hestenes prefactor so its boost blades match <math><mrow><msub><mi>P</mi><mi>k</mi></msub><mo>=</mo><mo>(</mo><mi>c</mi><mo>/</mo><mn>2</mn><mo>)</mo><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><msup><mi>Σ</mi><mrow><mn>0</mn><mi>k</mi></mrow></msup><mi>ψ</mi></mrow></math> and its spatial blades equal the <math><mrow><mi>c</mi><mo>/</mo><mn>2</mn></mrow></math>-scaled spin-density bivector <math><mrow><msub><mi>𝐒</mi><mtext>biv</mtext></msub><mo>:</mo><mspace width="0.15em"/><mo>(</mo><mi>c</mi><mo>/</mo><mn>2</mn><mo>)</mo><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><msup><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msup><mi>ψ</mi></mrow></math>):</p>
+
+  <div class="dual-eq">
+    <div class="dual-col dyad">
+      <span class="eq-label">Gibbs / 4-Spinor Projection · Gauss Divergence Only</span>
+      <math display="block"><mrow><msub><mi>ℒ</mi><mi>D</mi></msub><mo>=</mo><mtext>Re</mtext><mrow><mo>[</mo><msup><mi>ψ</mi><mo>†</mo></msup><mo>(</mo><mi>E</mi><mo>−</mo><msub><mi>H</mi><mi>D</mi></msub><mo>)</mo><mi>ψ</mi><mo>]</mo></mrow><mo>≡</mo><mn>0</mn><mspace width='0.6em'/><mtext>(on eigenstates)</mtext></mrow></math>
+      <math display="block"><mrow><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo>(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐕</mi><mo>)</mo><mspace width='0.12em'/><msup><mi>d</mi><mn>3</mn></msup><mi>x</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>(</mo><mi>𝐧</mi><mo>⋅</mo><mi>𝐕</mi><mo>)</mo><mspace width='0.12em'/><mi>d</mi><mi>S</mi></mrow></math>
+    </div>
+    <div class="dual-col ga">
+      <span class="eq-label">HDL 𝒢<sub>chem</sub> Multivector Complex · Full Geometric Product</span>
+      <math display="block"><mrow><msub><mi>M</mi><mtext>HDL</mtext></msub><mo>=</mo><munder><munder><mrow><mi>ψ</mi><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover></mrow><mo stretchy='true'>⏟</mo></munder><mrow><mn>0</mn><mo>⊕</mo><mn>4</mn><mo>:</mo><mspace width='0.15em'/><msub><mi>Ω</mi><mi>S</mi></msub><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><msub><mi>Ω</mi><mi>P</mi></msub></mrow></munder><mo>+</mo><munder><munder><mrow><mfrac><mn>1</mn><mi>c</mi></mfrac><mi>J</mi></mrow><mo stretchy='true'>⏟</mo></munder><mrow><mn>1</mn><mo>:</mo><mspace width='0.15em'/><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover></mrow></munder><mo>+</mo><munder><munder><mrow><mfrac><mi>c</mi><mn>2</mn></mfrac><mi>ψ</mi><msub><mi>I</mi><mi>s</mi></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover></mrow><mo stretchy='true'>⏟</mo></munder><mrow><mn>2</mn><mo>:</mo><mspace width='0.15em'/><mi>𝐏</mi><mo>+</mo><msub><mi>𝐒</mi><mtext>biv</mtext></msub></mrow></munder><mo>+</mo><munder><munder><mrow><mo>(</mo><mi>ψ</mi><msub><mi>γ</mi><mn>3</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>)</mo><msub><mi>I</mi><mn>4</mn></msub></mrow><mo stretchy='true'>⏟</mo></munder><mrow><mn>3</mn><mo>:</mo><mspace width='0.15em'/><msub><mi>s</mi><mtext>ax</mtext></msub><msub><mi>I</mi><mn>4</mn></msub></mrow></munder></mrow></math>
+      <math display="block"><mrow><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mo>∇</mo><mn>3</mn></msub><mi>M</mi><mspace width='0.12em'/><msup><mi>d</mi><mn>3</mn></msup><mi>x</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>n</mi><mi>M</mi><mspace width='0.12em'/><mi>d</mi><mi>S</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>(</mo><mi>n</mi><mo>⋅</mo><mi>M</mi><mo>+</mo><mi>n</mi><mo>∧</mo><mi>M</mi><mo>)</mo><mspace width='0.12em'/><mi>d</mi><mi>S</mi></mrow></math>
+    </div>
+  </div>
+
+  <p>We evaluate <math><msub><mi>M</mi><mtext>HDL</mtext></msub></math> on normalizable Dirac–Coulomb eigenstates (<math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>40</mn><mo>,</mo><mn>80</mn></mrow></math>) and, to test curved heteronuclear interatomic geometry analytically without basis-set error, on an exact two-centre punctured-domain modified-Helmholtz free-Dirac spinor (<math><mrow><mn>1</mn><msub><mi>σ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mfrac><mn>3</mn><mn>5</mn></mfrac><mn>1</mn><msub><mi>π</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, solving <math><mrow><mo>(</mo><mo>−</mo><mi>i</mi><mi>c</mi><mi>𝛂</mi><mo>⋅</mo><mo>∇</mo><mo>+</mo><mo>(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo>)</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mi>E</mi><mo>)</mo><mi>ψ</mi><mo>=</mo><mn>0</mn></mrow></math> identically on <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>∖</mo><mo>{</mo><msub><mi>𝐑</mi><mi>A</mi></msub><mo>,</mo><msub><mi>𝐑</mi><mi>B</mi></msub><mo>}</mo></mrow></math> with unequal source weights <math><mrow><mn>7</mn><mo>/</mo><mn>5</mn></mrow></math> and <math><mrow><mn>4</mn><mo>/</mo><mn>5</mn></mrow></math> at <math><mrow><msub><mi>𝐑</mi><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow></msub><mo>=</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>±</mo><mn>1</mn><mo>)</mo></mrow></math> bohr; singular and non-square-integrable at the point sources <math><msub><mi>𝐑</mi><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow></msub></math> themselves, and real-analytic across the interatomic surface <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math> and every valence cap <math><msub><mi>Ω</mi><mtext>cap</mtext></msub></math>). On every solution (<a href="../research-lagrangian-ga44/">Multivector Lagrangian</a>; Cioslowski and Karwowski 2001), scalar Grade-0 <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>ℒ</mi><mtext>HDL</mtext></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow></math> vanishes identically (0 on <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math> <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> and 0 on the two-centre spinor), while Grade 2 and Grade 4 remain non-zero, and the 16-blade Geometric Fundamental Theorem holds to 38 digits across both closed domains (with zero-ODE Chebyshev residual 2.96 × 10<sup>−39</sup> on <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math>):</p>
+
+  <figure class="diagram-box" aria-label="16-blade Geometric Fundamental Theorem and boundary overdetermination vs Kramers lifting">
+    <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gft-svg-title gft-svg-desc">
+  <title id="gft-svg-title">16-Blade Geometric Fundamental Theorem n M = n . M + n ^ M and Overdetermination vs Kramers Lifting in 𝒢_chem</title>
+  <desc id="gft-svg-desc">Left panel shows curved interatomic surface S_AB splitting n M into normal contraction n . M and tangential wedge n ^ M across all 16 blades (15 nonzero + Grade-0 continuity). Right panel shows distinct zero-flux surfaces z_C, z_A, z_S and many-body Kramers null-ring lifting in 𝒢_chem.</desc>
+  <rect x="0" y="0" width="880" height="318" rx="10" fill="#f7f9fb" stroke="#d5dce3" stroke-width="1.2"/>
+
+  <rect x="18" y="18" width="416" height="282" rx="8" fill="#ffffff" stroke="#2459a6" stroke-width="1.4"/>
+  <text x="226" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#18202a">Geometric Calculus Boundary Split on Curved S_AB</text>
+  <text x="226" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#56626e">n M = n . M (grade k−1) + n ^ M (grade k+1) in 𝒢_chem</text>
+
+  <path d="M 74 228 Q 216 146 368 224" fill="none" stroke="#6a3fb0" stroke-width="3"/>
+  <text x="358" y="244" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#6a3fb0">Curved zero-flux surface S_AB</text>
+  <circle cx="218" cy="186" r="4.5" fill="#18202a"/>
+
+  <line x1="218" y1="186" x2="218" y2="96" stroke="#2459a6" stroke-width="2.6"/>
+  <polygon points="218,86 212,99 224,99" fill="#2459a6"/>
+  <text x="228" y="102" font-family="ui-monospace, monospace" font-size="11.2" font-weight="700" fill="#2459a6">n . M (Gauss normal)</text>
+  <text x="228" y="118" font-family="ui-monospace, monospace" font-size="10.6" fill="#2459a6">||int_SAB n.M|| = 1.2985</text>
+
+  <line x1="218" y1="186" x2="336" y2="184" stroke="#b8342a" stroke-width="2.6"/>
+  <polygon points="348,184 334,178 334,190" fill="#b8342a"/>
+  <text x="236" y="150" font-family="ui-monospace, monospace" font-size="11.2" font-weight="700" fill="#b8342a">n ^ M (discarded by 3×3)</text>
+  <text x="236" y="166" font-family="ui-monospace, monospace" font-size="10.6" fill="#b8342a">||int_SAB n^M|| = 4.6596</text>
+
+  <rect x="36" y="254" width="380" height="34" rx="6" fill="#eef4fb" stroke="#c5d6ec" stroke-width="1"/>
+  <text x="226" y="275" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.6" fill="#18202a">16/16 blades verified (15 nonzero + div j=0): max |Δ| = 2.05×10^(−39)</text>
+
+  <rect x="448" y="18" width="414" height="282" rx="8" fill="#ffffff" stroke="#6a3fb0" stroke-width="1.4"/>
+  <text x="655" y="42" text-anchor="middle" font-family="system-ui, 'STIX Two Math', 'DejaVu Sans', sans-serif" font-size="13.2" font-weight="700" fill="#18202a">Why n M = 0 Overdetermines vs 𝒢_0 ⊞ 𝒢_AIM Lifting</text>
+  <text x="655" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#56626e">(−n)(n M) = (−n^2) M = M = 0 forces distinct surfaces together</text>
+
+  <line x1="482" y1="118" x2="828" y2="118" stroke="#56626e" stroke-width="1.8"/>
+  <circle cx="496" cy="118" r="9" fill="#6a3fb0"/>
+  <text x="496" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#18202a">Centre A</text>
+  <circle cx="814" cy="118" r="7" fill="#2459a6"/>
+  <text x="814" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="600" fill="#18202a">Centre B</text>
+
+  <line x1="612" y1="86" x2="612" y2="150" stroke="#b3680d" stroke-width="2.2" stroke-dasharray="4,3"/>
+  <text x="606" y="81" text-anchor="end" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="#b3680d">Surface C (0.115254)</text>
+
+  <line x1="668" y1="86" x2="668" y2="150" stroke="#2459a6" stroke-width="2.4"/>
+  <text x="674" y="81" text-anchor="start" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="#2459a6">A (0.123441) / S (0.123442)</text>
+
+  <text x="655" y="175" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.7" fill="#56626e">Z = 80 2p_(1/2): Zr_S = 1.5456 vs Zr_C = 5.2611 bohr</text>
+
+  <rect x="468" y="192" width="374" height="94" rx="6" fill="#f5f0fb" stroke="#d4c4ec" stroke-width="1.1"/>
+  <text x="655" y="213" text-anchor="middle" font-family="system-ui, 'STIX Two Math', 'DejaVu Sans', sans-serif" font-size="11.6" font-weight="700" fill="#6a3fb0">Many-Body 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM Fock Pair (Z = 80)</text>
+  <text x="655" y="234" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.6" fill="#18202a">1e^- 2p_(1/2) equatorial ring: |J_+|/c = 0 (null)</text>
+  <text x="655" y="253" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.6" fill="#0d7a83">Closed 2p_(1/2)^2 in 𝒢_chem: |J|/c = J^0 = 5525.90 a.u. &gt; 0</text>
+  <text x="655" y="272" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#b8342a">Summed sqrt(Omega_S^2 + Omega_P^2) = 0 for all (theta, phi) at r_inv</text>
+</svg>
+    <figcaption>Figure 1. Left: 16-blade Geometric Fundamental Theorem across the curved zero-flux interatomic surface <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math>, isolating the tangential exterior wedge flux <math><mrow><mi>n</mi><mo>∧</mo><mi>M</mi></mrow></math> discarded by classical Gauss divergence. Right: invertibility <math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math> forbids <math><mrow><mi>n</mi><mi>M</mi><mo>=</mo><mn>0</mn></mrow></math> on one surface, whereas 𝒢<sub>chem</sub> lifts both the <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> core sign-inversion and the <math><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>≥</mo><mn>2</mn></mrow></math> Kramers null ring.</figcaption>
+  </figure>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Verification of unprojected 𝒢<sub>0</sub> grade norms and closed-domain 16-blade Geometric Fundamental Theorem</caption>
+      <thead>
+        <tr>
+          <th>State / Closed Integration Domain</th>
+          <th class="num">Grade-2 Norm</th>
+          <th class="num">Grade-4 Norm</th>
+          <th class="num"><math><mrow><mo>‖</mo><mo>∮</mo><mo>(</mo><mi>n</mi><mo>⋅</mo><mi>M</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>‖</mo></mrow></math></th>
+          <th class="num"><math><mrow><mo>‖</mo><mo>∮</mo><mo>(</mo><mi>n</mi><mo>∧</mo><mi>M</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>‖</mo></mrow></math></th>
+          <th class="num">Max 16-Blade Residual</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn></mrow></math> (valence point)</td>
+          <td class="num">0.11627</td>
+          <td class="num">1.3512 × 10<sup>−5</sup></td>
+          <td class="num">—</td>
+          <td class="num">—</td>
+          <td class="num"><math><mrow><msub><mrow><mo>⟨</mo><msub><mi>ℒ</mi><mtext>HDL</mtext></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo></mrow></math> 0</td>
+        </tr>
+        <tr>
+          <td><math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math>, off-centre spherical shell (16/16 blades; 15 nonzero + <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>)</td>
+          <td class="num">1.3677 × 10<sup>5</sup></td>
+          <td class="num">830.51</td>
+          <td class="num">0.046506</td>
+          <td class="num">0.015952</td>
+          <td class="num">2.88 × 10<sup>−43</sup></td>
+        </tr>
+        <tr>
+          <td>Two-centre <math><mrow><mn>1</mn><msub><mi>σ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mfrac><mn>3</mn><mn>5</mn></mfrac><mn>1</mn><msub><mi>π</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> off-axis valence cap <math><msub><mi>Ω</mi><mtext>cap</mtext></msub></math> bounded by <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math> (16/16 blades; 15 nonzero + <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>)</td>
+          <td class="num">29.635</td>
+          <td class="num">1.2394 × 10<sup>−4</sup></td>
+          <td class="num">5.5400</td>
+          <td class="num">3.1313</td>
+          <td class="num">2.05 × 10<sup>−39</sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec-surfaces">
+  <h2>2. Boundary Overdetermination (<math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>), Polar Modulus Surface M, Kramers Lifting, and 3-Level Stability</h2>
+  <p>Because every unit spatial normal in <math><mrow><msub><mi>𝒢</mi><mtext>chem</mtext></msub></mrow></math> satisfies <math><mrow><msup><mi>n</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>, left multiplication by <math><mi>n</mi></math> is invertible: demanding unprojected multivector vanishing <math><mrow><mi>n</mi><mi>M</mi><mo>=</mo><mn>0</mn></mrow></math> on an interatomic surface forces <math><mrow><mo>(</mo><mo>−</mo><mi>n</mi><mo>)</mo><mo>(</mo><mi>n</mi><mi>M</mi><mo>)</mo><mo>=</mo><mi>M</mi><mo>=</mo><mn>0</mn></mrow></math> across every grade simultaneously. Even restricting to normal contractions of distinct grades—Grade-0 scalar slope <math><mrow><mo>∇</mo><msub><mi>Ω</mi><mi>S</mi></msub><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> (Surface S), Grade-1 nuclear-frame density slope <math><mrow><mo>∇</mo><msup><mi>J</mi><mn>0</mn></msup><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> (Surface A), Grade-0⊕4 invariant slope <math><mrow><mo>∇</mo><mo>|</mo><mi>ψ</mi><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>|</mo><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> (Surface M), and Grade-2 Gordon flux <math><mrow><mi>𝐏</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> (Surface C)—produces strictly distinct 2D surfaces (<a href="../research-dirac-surfaces/">Dirac surfaces</a>; <span class="unlinked" title="in review">One-electron surfaces</span>):</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Incompatible zero-flux surface positions, <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> core Klein-horizon sign inversion, and <math><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>≥</mo><mn>2</mn></mrow></math> Kramers null-ring lifting</caption>
+      <thead>
+        <tr>
+          <th>System</th>
+          <th class="num">Klein <math><mrow><mi>Z</mi><msub><mi>r</mi><mtext>inv</mtext></msub></mrow></math></th>
+          <th class="num">Surface S (<math><msub><mi>Ω</mi><mi>S</mi></msub></math>)</th>
+          <th class="num">Surface M (<math><mrow><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi></mrow></math>)</th>
+          <th class="num">Surface C (<math><mi>𝐏</mi></math>)</th>
+          <th class="num">Core <math><msub><mi>Ω</mi><mi>S</mi></msub></math> vs <math><mrow><mo>|</mo><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>|</mo></mrow></math></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn></mrow></math> (<math><mrow><mi>Z</mi><mi>r</mi></mrow></math>, bohr)</td>
+          <td class="num">0.01089</td>
+          <td class="num">1.999933</td>
+          <td class="num">1.999933 (eq.)</td>
+          <td class="num">5.999893</td>
+          <td class="num">−2.954 × 10<sup>−7</sup> vs 4.068 × 10<sup>−7</sup></td>
+        </tr>
+        <tr>
+          <td><math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>40</mn></mrow></math> (<math><mrow><mi>Z</mi><mi>r</mi></mrow></math>, bohr)</td>
+          <td class="num">0.342364</td>
+          <td class="num">1.891960</td>
+          <td class="num">1.891960 (eq.)</td>
+          <td class="num">5.826516</td>
+          <td class="num">−29.01 vs 44.45</td>
+        </tr>
+        <tr>
+          <td><math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math> (<math><mrow><mi>Z</mi><mi>r</mi></mrow></math>, bohr)</td>
+          <td class="num">0.484213</td>
+          <td class="num">1.545570</td>
+          <td class="num">1.545570 (eq.)</td>
+          <td class="num">5.261107</td>
+          <td class="num">−1492 vs 2764</td>
+        </tr>
+        <tr>
+          <td>Punctured two-centre <math><mrow><mn>1</mn><msub><mi>σ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mfrac><mn>3</mn><mn>5</mn></mfrac><mn>1</mn><msub><mi>π</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> (<math><mi>z</mi></math>, bohr)</td>
+          <td class="num">Surface A: 0.123441</td>
+          <td class="num">0.123442</td>
+          <td class="num">0.123442</td>
+          <td class="num">0.115254</td>
+          <td class="num"><math><mrow><msub><mi>z</mi><mi>A</mi></msub><mo>−</mo><msub><mi>z</mi><mi>C</mi></msub><mo>=</mo></mrow></math> 0.008187</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <ol class="math-steps">
+    <li><b>Polar rotor modulus and explicit 𝒢<sub>2,2,0</sub> Fock Kramers lifting (Win 2):</b> Under HDL polar factorization <math><mrow><mi>ψ</mi><mo>=</mo><msup><mi>ρ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msup><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi><mo>/</mo><mn>2</mn></mrow></msup><mi>R</mi></mrow></math> (Takabayasi 1957; Hestenes 1966, 1973), combining Grade 0 and Grade 4 into <math><mrow><mi>ρ</mi><mo>=</mo><mo>|</mo><mi>ψ</mi><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>|</mo><mo>=</mo><msqrt><mrow><msubsup><mi>Ω</mi><mi>S</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>Ω</mi><mi>P</mi><mn>2</mn></msubsup></mrow></msqrt><mo>=</mo><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi></mrow></math> cures Surface S's <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> core sign-inversion while keeping one integrable scalar field. On a single <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> electron (<math><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>=</mo><mn>1</mn></mrow></math> in <math><mrow><msub><mi>𝒢</mi><mn>0</mn></msub></mrow></math>), <math><mrow><mo>|</mo><msub><mi>J</mi><mo>+</mo></msub><mo>|</mo><mo>/</mo><mi>c</mi></mrow></math> still vanishes (0) along the equatorial null ring <math><mrow><mo>(</mo><mi>r</mi><mo>=</mo><msub><mi>r</mi><mtext>inv</mtext></msub><mo>,</mo><mi>θ</mi><mo>=</mo><mi>π</mi><mo>/</mo><mn>2</mn><mo>)</mo></mrow></math>. Constructing the two-fermion Kramers state <math><mrow><msub><mi>Ψ</mi><mn>2</mn></msub><mo>=</mo><msubsup><mi>a</mi><mn>1</mn><mo>†</mo></msubsup><msubsup><mi>a</mi><mn>2</mn><mo>†</mo></msubsup><msub><mi>Ω</mi><mtext>vac</mtext></msub></mrow></math> inside the 16-blade Witt-pair Fock algebra <math><mrow><msub><mi>𝒢</mi><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mrow><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><msub><mi>M</mi><mi>F</mi></msub><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mtext>AIM</mtext></msub></mrow></math> yields the vacuum Grade-0 expectation <math><mrow><mi>J</mi><mo>=</mo><msub><mi>J</mi><mo>+</mo></msub><mo>+</mo><msub><mi>J</mi><mo>−</mo></msub></mrow></math>: for closed <math><mrow><mn>2</mn><msubsup><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow><mn>2</mn></msubsup></mrow></math> (<math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math>), opposite azimuthal currents cancel (<math><mrow><msub><mi>𝐣</mi><mo>+</mo></msub><mo>+</mo><msub><mi>𝐣</mi><mo>−</mo></msub><mo>=</mo><mn>𝟎</mn></mrow></math>) so <math><mrow><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi><mo>=</mo><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo></mrow></math> 5525.90 a.u. is strictly positive everywhere (and on open <math><mrow><mn>1</mn><msub><mi>s</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math>, <math><mrow><mo>|</mo><mi>J</mi><mo>|</mo><mo>/</mo><mi>c</mi><mo>=</mo></mrow></math> 71268.83 exceeds <math><mrow><mo>∑</mo><mo>|</mo><msub><mi>J</mi><mi>p</mi></msub><mo>|</mo><mo>/</mo><mi>c</mi><mo>=</mo></mrow></math> 69866.51 a.u.), whereas symbolic spherical reduction proves <math><mrow><msub><mi>Ω</mi><mrow><mi>S</mi><mo>,</mo><mo>+</mo></mrow></msub><mo>+</mo><msub><mi>Ω</mi><mrow><mi>S</mi><mo>,</mo><mo>−</mo></mrow></msub><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><msub><mi>Ω</mi><mrow><mi>P</mi><mo>,</mo><mo>+</mo></mrow></msub><mo>+</mo><msub><mi>Ω</mi><mrow><mi>P</mi><mo>,</mo><mo>−</mo></mrow></msub><mo>=</mo><mn>0</mn></mrow></math> across the entire <math><mrow><mi>r</mi><mo>=</mo><msub><mi>r</mi><mtext>inv</mtext></msub></mrow></math> sphere for all <math><mrow><mo>(</mo><mi>θ</mi><mo>,</mo><mi>ϕ</mi><mo>)</mo></mrow></math> (off-equator check 0).</li>
+    <li><b>Relational 𝒢<sub>0</sub> current projection (Win 3) vs Frobenius twist on Surface C:</b> Contracting <math><mrow><mi>J</mi><mo>=</mo><mi>c</mi><mi>ψ</mi><msub><mi>γ</mi><mn>0</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover></mrow></math> with the nuclear-frame timelike unit vector <math><mrow><msub><mi>u</mi><mtext>mol</mtext></msub></mrow></math> gives Surface A (<math><mrow><msub><mi>ρ</mi><mtext>mol</mtext></msub><mo>=</mo><mo>(</mo><msub><mi>u</mi><mtext>mol</mtext></msub><mo>⋅</mo><mi>J</mi><mo>)</mo><mo>/</mo><mi>c</mi></mrow></math>, where <code>qtaim_dirac_polar_mth</code> stores <math><mi>c</mi></math>-free number-density components <math><mrow><mi>J</mi><mo>/</mo><mi>c</mi><mo>=</mo><mo>(</mo><msup><mi>J</mi><mn>0</mn></msup><mo>,</mo><mi>𝐣</mi><mo>/</mo><mi>c</mi><mo>)</mo></mrow></math> in <math><msup><mtext>bohr</mtext><mrow><mo>−</mo><mn>3</mn></mrow></msup></math>), verified under boost <math><mrow><mi>𝛃</mi><mo>=</mo><mo>(</mo><mfrac><mn>3</mn><mn>10</mn></mfrac><mo>,</mo><mo>−</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>,</mo><mfrac><mn>2</mn><mn>5</mn></mfrac><mo>)</mo></mrow></math> to 0 (vs unboosted coordinate <math><msup><mi>J</mi><mn>0</mn></msup></math> shift 0.0813). Conversely, Surface C (<math><mrow><mi>𝐏</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>) fails Frobenius's integrability theorem (Frobenius 1877; <a href="../research-horizon-ehrenfest-stress/">Ehrenfest and stress partitions</a>) with <math><mrow><mo>|</mo><mi>𝐏</mi><mo>⋅</mo><mo>(</mo><mo>∇</mo><mo>×</mo><mi>𝐏</mi><mo>)</mo><mo>|</mo><mo>/</mo><mo>(</mo><mi>Z</mi><mo>|</mo><mi>𝐏</mi><msup><mo>|</mo><mn>2</mn></msup><mo>)</mo><mo>=</mo></mrow></math> 0.3550.</li>
+    <li><b>Three-level second-variation comparison (<a href="../research-second-variation/">Second variation</a>):</b> (i) On <i>moving surfaces</i> where each trial state carries its own zero-flux boundary, <math><msup><mi>δ</mi><mn>2</mn></msup></math> is indefinite in <b>both</b> non-relativistic Schrödinger's energy-sign functional <math><mrow><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><mo>−</mo><msub><mi>L</mi><mi>G</mi></msub></mrow></math> (−4.973 vs +4.426 Ha for <math><mrow><mi>m</mi><mo>=</mo><mo>±</mo><mn>8</mn></mrow></math> on H <math><mrow><mn>2</mn><mi>s</mi></mrow></math> at <math><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><mn>4</mn></mrow></math> bohr) and Dirac's component-gradient least-squares action <math><msub><mi>A</mi><mi>g</mi></msub></math> (−1.218 × 10<sup>5</sup> vs +9.554 × 10<sup>4</sup> a.u. on H <math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> at <math><msub><mi>r</mi><mi>A</mi></msub></math>), cross-checked against direct moving-boundary root tracking. (ii) On <i>held surfaces</i> at fixed <math><mrow><mo>∂</mo><mi>Ω</mi></mrow></math>, nodeless 1-orbital ground-state Schrödinger's action has definite amplitude sign (<math><mrow><msup><mi>δ</mi><mn>2</mn></msup><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><mo>−</mo><msup><mi>δ</mi><mn>2</mn></msup><msub><mi>L</mi><mi>G</mi></msub><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>ρ</mi><mo>|</mo><mo>∇</mo><mi>χ</mi><msup><mo>|</mo><mn>2</mn></msup><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>≥</mo><mn>0</mn></mrow></math>, a minimum of <math><msub><mi>J</mi><mi>G</mi></msub></math> and maximum of <math><msub><mi>L</mi><mi>G</mi></msub></math>), whereas first-order Dirac's action loses even held-surface definiteness inside <math><mrow><mi>r</mi><mo>≤</mo><msub><mi>r</mi><mi>A</mi></msub></mrow></math> (+119.2 a.u. on a compactly supported lower-component radial perturbation vs −0.4999 a.u. on a high-wavenumber coupled radial perturbation in <math><mrow><mo>[</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>/</mo><mn>2</mn><mo>]</mo></mrow></math> bohr), which <math><mrow><msub><mrow><mo>⟨</mo><msub><mi>ℒ</mi><mtext>HDL</mtext></msub><mo>⟩</mo></mrow><mn>0</mn></msub><mo>≡</mo><mtext>Re</mtext><mspace width='0.1em'/><msub><mi>ℒ</mi><mi>D</mi></msub></mrow></math> cannot alter. (iii) Actual QTAIM stability is invertible <math><mrow><mo>(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math> saddle surface transport <math><mrow><msub><mi>T</mi><mi>F</mi></msub><mo>=</mo><msub><mo>∂</mo><mi>n</mi></msub><msub><mi>F</mi><mi>n</mi></msub></mrow></math> (<i>solution stability</i>), verified both by hyperbolic Hessian eigenvalues (−1.6881, 11.3499 a.u. on Surface A; −1.6883, 11.3501 a.u. on Surface M) and by matching the analytical transport response <math><mrow><mi>d</mi><msub><mi>z</mi><mtext>sad</mtext></msub><mo>/</mo><mi>d</mi><mi>λ</mi><mo>=</mo><mo>−</mo><msubsup><mi>T</mi><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup><mo>(</mo><msub><mo>∂</mo><mi>λ</mi></msub><msub><mi>F</mi><mi>z</mi></msub><mo>)</mo></mrow></math> (−0.115676 on Surface A, relative error 1.06 × 10<sup>−34</sup>; −0.115675 on Surface M, relative error 7.85 × 10<sup>−35</sup>) against direct saddle tracking.</li>
+  </ol>
+</section>
+<section class="prose-sec" id="sec-belinfante">
+  <h2>3. Asymmetric HDL Canonical Stress <math><mrow><mo>(</mo><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo><mo>,</mo><msub><mi>𝐒</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo><mo>)</mo></mrow></math> Versus Symmetrized <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Belinfante Dyadics</h2>
+  <p>From the stationary minimally coupled Dirac equation <math><mrow><mo>(</mo><mi>c</mi><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo>+</mo><mo>(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo>)</mo><msup><mi>c</mi><mn>2</mn></msup><mo>+</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo><mi>ψ</mi><mo>=</mo><mn>0</mn></mrow></math> with <math><mrow><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>+</mo><mi>𝐀</mi></mrow></math> (<math><mrow><msub><mi>q</mi><mi>e</mi></msub><mo>=</mo><mo>−</mo><mn>1</mn></mrow></math>, number current <math><mrow><mi>𝐣</mi><mo>=</mo><mi>c</mi><msup><mi>ψ</mi><mo>†</mo></msup><mi>𝛂</mi><mi>ψ</mi></mrow></math>, electric current <math><mrow><msub><mi>𝐣</mi><mtext>elec</mtext></msub><mo>=</mo><mo>−</mo><mi>𝐣</mi></mrow></math>, and <math><mrow><mi>𝐁</mi><mo>=</mo><mo>∇</mo><mo>×</mo><mi>𝐀</mi></mrow></math>), Schwinger's spatial translation generator (Schwinger 1951; Bader 1980, 1990) produces the asymmetric canonical momentum-flux tensor of Tetrode (Tetrode 1928), which coincides identically with the spatial HDL energy-momentum multivector traction <math><mrow><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>n</mi><mo>)</mo></mrow></math> in <math><mrow><msub><mi>𝒢</mi><mtext>chem</mtext></msub></mrow></math> (Hestenes 1973; Doran and Lasenby 2003, ch. 8):</p>
+
+  <div class="dual-eq">
+    <div class="dual-col dyad">
+      <span class="eq-label">Gibbs Symmetrized 3×3 Belinfante Dyadic (<math><mrow><msubsup><mi>𝒢</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math>)</span>
+      <math display="block"><mrow><msubsup><mi>T</mi><mtext>Bel</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mrow><mo>(</mo><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><mo>+</mo><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>j</mi><mi>i</mi></mrow></msubsup><mo>)</mo></mrow><mo>=</mo><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><mo>+</mo><msub><mo>∂</mo><mi>k</mi></msub><msup><mi>K</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup></mrow></math>
+      <math display="block"><mrow><msup><mi>K</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup><mo>=</mo><mo>−</mo><msup><mi>K</mi><mrow><mi>i</mi><mi>k</mi><mi>j</mi></mrow></msup><mo>=</mo><mo>−</mo><mfrac><mi>c</mi><mn>4</mn></mfrac><msup><mi>ε</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup><msup><mi>ψ</mi><mo>†</mo></msup><msup><mi>γ</mi><mn>5</mn></msup><mi>ψ</mi></mrow></math>
+    </div>
+    <div class="dual-col ga">
+      <span class="eq-label">HDL 𝒢<sub>chem</sub> Canonical Traction &amp; Spin Flux</span>
+      <math display="block"><mrow><msub><mi>T</mi><mrow><mtext>HDL</mtext><mo>,</mo><mi>i</mi></mrow></msub><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><msub><mrow><mo>⟨</mo><mi>n</mi><mspace width='0.1em'/><mi>c</mi><mrow><mo>(</mo><mo>(</mo><msub><mo>∂</mo><mi>i</mi></msub><mi>ψ</mi><mo>)</mo><msub><mi>I</mi><mi>s</mi></msub><mo>−</mo><msub><mi>A</mi><mi>i</mi></msub><mi>ψ</mi><mo>)</mo></mrow><msub><mi>γ</mi><mn>0</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><msub><mi>n</mi><mi>j</mi></msub></mrow></math>
+      <math display="block"><mrow><msubsup><mi>S</mi><mtext>HDL</mtext><mrow><mi>i</mi><mi>l</mi></mrow></msubsup><mo>=</mo><mfrac><mi>c</mi><mn>2</mn></mfrac><msup><mi>δ</mi><mrow><mi>i</mi><mi>l</mi></mrow></msup><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>,</mo><mspace width='0.7em'/><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>=</mo><msub><mrow><mo>⟨</mo><msub><mi>γ</mi><mn>0</mn></msub><mi>ψ</mi><msub><mi>γ</mi><mn>3</mn></msub><mover accent='true'><mi>ψ</mi><mo>˜</mo></mover><mo>⟩</mo></mrow><mn>0</mn></msub><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><msup><mi>γ</mi><mn>5</mn></msup><mi>ψ</mi></mrow></math>
+    </div>
+  </div>
+
+  <p>In the Belinfante–Rosenfeld symmetrization (Belinfante 1939, 1940; Rosenfeld 1940), the spin anticommutator <math><mrow><mo>{</mo><msup><mi>α</mi><mi>k</mi></msup><mo>,</mo><msup><mi>Σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msup><mo>}</mo><mo>=</mo><mn>2</mn><msup><mi>ε</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup><msup><mi>γ</mi><mn>5</mn></msup></mrow></math> fixes the exact prefactor <math><mrow><mo>−</mo><mi>c</mi><mo>/</mo><mn>4</mn></mrow></math> inside <math><mrow><msup><mi>K</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup></mrow></math>. Because <math><mrow><msub><mo>∂</mo><mi>j</mi></msub><msub><mo>∂</mo><mi>k</mi></msub><msup><mi>K</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup><mo>≡</mo><mn>0</mn></mrow></math>, both stress tensors obey the exact same bulk Ehrenfest–Lorentz force balance on eigenstates,</p>
+  <div class="eq-box">
+    <span class="eq-label">Bulk Ehrenfest–Lorentz force divergence &amp; total angular-momentum conservation (derived, checked symbolically)</span>
+    <math display="block"><mrow><msub><mo>∂</mo><mi>j</mi></msub><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><mo>=</mo><msub><mo>∂</mo><mi>j</mi></msub><msubsup><mi>T</mi><mtext>Bel</mtext><mrow><mi>i</mi><mi>j</mi></mrow></msubsup><mo>=</mo><mo>−</mo><msup><mi>J</mi><mn>0</mn></msup><msub><mo>∂</mo><mi>i</mi></msub><mi>V</mi><mo>−</mo><msub><mrow><mo>(</mo><mi>𝐣</mi><mo>×</mo><mi>𝐁</mi><mo>)</mo></mrow><mi>i</mi></msub><mo>=</mo><mo>−</mo><msup><mi>J</mi><mn>0</mn></msup><msub><mo>∂</mo><mi>i</mi></msub><mi>V</mi><mo>+</mo><msub><mrow><mo>(</mo><msub><mi>𝐣</mi><mtext>elec</mtext></msub><mo>×</mo><mi>𝐁</mi><mo>)</mo></mrow><mi>i</mi></msub></mrow></math>
+    <math display="block"><mrow><msub><mo>∂</mo><mi>l</mi></msub><mrow><mo>[</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><msubsup><mi>T</mi><mtext>Tet</mtext><mrow><mi>k</mi><mi>l</mi></mrow></msubsup><mo>+</mo><msubsup><mi>S</mi><mtext>HDL</mtext><mrow><mi>i</mi><mi>l</mi></mrow></msubsup><mo>]</mo></mrow><mo>=</mo><msub><mrow><mo>(</mo><mi>𝐱</mi><mo>×</mo><msub><mi>𝐅</mi><mtext>ext</mtext></msub><mo>)</mo></mrow><mi>i</mi></msub><mo>=</mo><msub><mo>∂</mo><mi>l</mi></msub><mrow><mo>[</mo><msub><mi>ε</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>x</mi><mi>j</mi></msub><msubsup><mi>T</mi><mtext>Bel</mtext><mrow><mi>k</mi><mi>l</mi></mrow></msubsup><mo>]</mo></mrow></mrow></math>
+  </div>
+
+  <p>Although any <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> matrix embeds algebraically into <math><mrow><msubsup><mi>𝒢</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup><mo>⊂</mo><msubsup><mi>𝒢</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> (<a href="../research-beyond-dyadics-ga44/">Beyond-dyadic observables</a>), classical Gibbs stress mechanics discards the antisymmetric part via Belinfante symmetrization because classical continuum elements carry no independent Grade-2 spin bivector channel. On open QTAIM domains and interatomic surfaces, that symmetrization has two immediate physical consequences:</p>
+
+  <figure class="diagram-box" aria-label="Non-planar interatomic patch rim spin current and open-domain spin-orbit torque loop">
+    <svg viewBox="0 0 880 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="trq-svg-title trq-svg-desc">
+  <title id="trq-svg-title">Non-Planar Interatomic Patch Rim Spin Current and Open-Domain Spin-Orbit Torque Loop in 𝒢_chem</title>
+  <desc id="trq-svg-desc">Left panel shows non-planar curved interatomic surface cut D_off with 3D rim dD_off carrying spin-current circulation (c/4) oint s_ax^0 dr. Right panel shows spin-orbit conversion loop tau_orb = −tau_spin on Z=80 Surface A half-basin and two-centre valence cap while symmetrized 3x3 Belinfante torque vanishes.</desc>
+  <rect x="0" y="0" width="880" height="318" rx="10" fill="#f7f9fb" stroke="#d5dce3" stroke-width="1.2"/>
+
+  <rect x="18" y="18" width="416" height="282" rx="8" fill="#ffffff" stroke="#0d7a83" stroke-width="1.4"/>
+  <text x="226" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#18202a">Consequence 1 · Non-Planar Patch Rim Spin Current</text>
+  <text x="226" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#56626e">int_D (T_HDL(n) − T_Bel.n) dS = (c/4) oint_dD s_ax^0 dr</text>
+
+  <ellipse cx="226" cy="152" rx="122" ry="42" fill="#e8f5f6" stroke="#0d7a83" stroke-width="2.6"/>
+  <text x="226" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.4" font-weight="700" fill="#0d7a83">Non-planar curved cut D_off (z = z_IAS)</text>
+  <polygon points="348,152 341,139 353,141" fill="#b8342a"/>
+  <polygon points="104,152 99,165 111,163" fill="#b8342a"/>
+  <text x="226" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#b8342a">3D rim dD_off: (dx, dy, dz)</text>
+
+  <rect x="36" y="208" width="380" height="78" rx="6" fill="#f7f9fb" stroke="#d5dce3" stroke-width="1"/>
+  <text x="226" y="228" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#18202a">Closed dOmega_cap (d^2 = 0): ||oint ΔT(n)|| = 5.24×10^(−38)</text>
+  <text x="226" y="248" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.0" fill="#0d7a83">ΔF = (+0.00467, −0.00289, +0.00006) a.u.</text>
+  <text x="226" y="268" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#6a3fb0">3D surface vs rim Stokes error: 2.13×10^(−51) a.u.</text>
+
+  <rect x="448" y="18" width="414" height="282" rx="8" fill="#ffffff" stroke="#b8342a" stroke-width="1.4"/>
+  <text x="655" y="42" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13.2" font-weight="700" fill="#18202a">Consequence 2 · Spin–Orbit Torque Conversion Loop</text>
+  <text x="655" y="60" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.8" fill="#56626e">3×3 T_Bel: tau_Bel,z = 0 vs 𝒢_chem: tau_orb,z = −tau_spin,z</text>
+
+  <rect x="478" y="84" width="158" height="96" rx="8" fill="#eef4fb" stroke="#2459a6" stroke-width="1.6"/>
+  <text x="557" y="110" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#2459a6">Orbital Torque tau_orb</text>
+  <text x="557" y="131" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#18202a">−oint (x × T_HDL(n))_z dS</text>
+  <text x="557" y="151" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#2459a6">Z=80: +176.35972</text>
+  <text x="557" y="168" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#2459a6">Cap: +0.13273</text>
+
+  <rect x="674" y="84" width="158" height="96" rx="8" fill="#fdf2f1" stroke="#b8342a" stroke-width="1.6"/>
+  <text x="753" y="110" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#b8342a">Spin Flux tau_spin</text>
+  <text x="753" y="131" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#18202a">−oint S_HDL(n)_z dS</text>
+  <text x="753" y="151" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#b8342a">Z=80: −176.35972</text>
+  <text x="753" y="168" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#b8342a">Cap: −0.13273</text>
+
+  <path d="M 636 116 L 670 116" fill="none" stroke="#6a3fb0" stroke-width="2.4"/>
+  <polygon points="674,116 664,111 664,121" fill="#6a3fb0"/>
+  <path d="M 674 148 L 640 148" fill="none" stroke="#6a3fb0" stroke-width="2.4"/>
+  <polygon points="636,148 646,143 646,153" fill="#6a3fb0"/>
+
+  <rect x="478" y="200" width="354" height="86" rx="6" fill="#f5f0fb" stroke="#d4c4ec" stroke-width="1.1"/>
+  <text x="655" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11.3" font-weight="700" fill="#6a3fb0">Regional Spin–Orbit Balance (Half-Basin &amp; Valence Cap)</text>
+  <text x="655" y="244" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" fill="#18202a">tau_orb,z + tau_spin,z = 0 (verified to 41 digits)</text>
+  <text x="655" y="266" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.4" fill="#56626e">Gibbs 3×3 Belinfante dyadic collapses L_z + S_z -&gt; 0 identically</text>
+</svg>
+    <figcaption>Figure 2. Left (Consequence 1): on any bounded non-planar interatomic surface patch <math><msub><mi>D</mi><mtext>off</mtext></msub></math>, <math><mrow><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo></mrow></math> and <math><mrow><msub><mi>𝐓</mi><mtext>Bel</mtext></msub><mo>⋅</mo><mi>𝐧</mi></mrow></math> differ in all three spatial components by the Stokes rim integral of the chiral spin-helicity density <math><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup></math>. Right (Consequence 2): on an axisymmetric open atomic half-basin or valence cap, <math><msub><mi>𝐓</mi><mtext>Bel</mtext></msub></math> forces <math><mrow><msub><mi>τ</mi><mrow><mtext>Bel</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow></math>, whereas 𝒢<sub>chem</sub> resolves <math><mrow><msub><mi>τ</mi><mrow><mtext>orb</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>=</mo><mo>−</mo><msub><mi>τ</mi><mrow><mtext>spin</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>≠</mo><mn>0</mn></mrow></math>.</figcaption>
+  </figure>
+
+  <ol class="math-steps">
+    <li><b>Consequence 1 — Closed boundary force agreement versus 3D rim spin current on bounded interatomic patches:</b> Writing <math><mrow><mo>(</mo><msub><mo>∂</mo><mi>k</mi></msub><msup><mi>K</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msup><mo>)</mo><msub><mi>n</mi><mi>j</mi></msub><mo>=</mo><mo>−</mo><mo>(</mo><mi>c</mi><mo>/</mo><mn>4</mn><mo>)</mo><mo>[</mo><mo>∇</mo><mo>×</mo><mo>(</mo><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><msub><mi>𝐞</mi><mi>i</mi></msub><mo>)</mo><mo>]</mo><mo>⋅</mo><mi>𝐧</mi></mrow></math> shows by Stokes's theorem that over any smooth closed boundary <math><mrow><mo>∂</mo><mi>Ω</mi></mrow></math> (<math><mrow><mo>∂</mo><mo>(</mo><mo>∂</mo><mi>Ω</mi><mo>)</mo><mo>=</mo><mi>∅</mi></mrow></math>), total integrated tractions coincide (5.24 × 10<sup>−38</sup> a.u. on the closed two-centre cap). Across any bounded interatomic surface patch <math><mrow><msub><mi>D</mi><mi>R</mi></msub><mo>⊂</mo><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mrow></math> with rim <math><mrow><mo>∂</mo><msub><mi>D</mi><mi>R</mi></msub></mrow></math>, however, pointwise tractions differ (0.12485 a.u.) and integrate to an exact non-zero rim spin current:
+      <math display="block"><mrow><msub><mo>∫</mo><msub><mi>D</mi><mi>R</mi></msub></msub><mrow><mo>(</mo><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>(</mo><mi>𝐧</mi><mo>)</mo><mo>−</mo><msub><mi>𝐓</mi><mtext>Bel</mtext></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo></mrow><mspace width='0.12em'/><mi>d</mi><mi>S</mi><mo>=</mo><mfrac><mi>c</mi><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>D</mi><mi>R</mi></msub></mrow></msub><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>(</mo><mi>𝐫</mi><mo>)</mo><mspace width='0.12em'/><mi>d</mi><mi>𝐫</mi><mo>≠</mo><mn>𝟎</mn></mrow></math>
+      On the non-planar off-axis curved surface cut <math><msub><mi>D</mi><mtext>off</mtext></msub></math> (<math><mrow><mi>z</mi><mo>=</mo><msub><mi>z</mi><mtext>IAS</mtext></msub><mo>(</mo><mi>ρ</mi><mo>)</mo></mrow></math>) of the tilted-spin two-centre state (<math><mrow><msub><mo>∂</mo><mi>ϕ</mi></msub><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>≠</mo><mn>0</mn></mrow></math> and <math><mrow><mi>d</mi><mi>z</mi><mo>≠</mo><mn>0</mn></mrow></math> along <math><mrow><mo>∂</mo><msub><mi>D</mi><mtext>off</mtext></msub></mrow></math>), all three spatial components are non-zero, <math><mrow><mi>Δ</mi><mi>𝐅</mi><mo>=</mo></mrow></math> (+0.004668, −0.002892, +0.000060) a.u., matching the 3D rim integral to 2.13 × 10<sup>−51</sup> a.u.; on the axisymmetric zero-flux patch <math><mrow><msub><mi>D</mi><mtext>off</mtext></msub><mo>⊂</mo><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></mrow></math> (<math><mrow><msub><mo>∂</mo><mi>ϕ</mi></msub><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>=</mo><mn>0</mn></mrow></math>), <math><mrow><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>(</mo><mi>ρ</mi><mo>)</mo><msubsup><mi>z</mi><mtext>IAS</mtext><mo>′</mo></msubsup><mo>(</mo><mi>ρ</mi><mo>)</mo><mspace width="0.1em"/><mi>d</mi><mi>ρ</mi></mrow></math> is exact (<math><mrow><mi>Δ</mi><msub><mi>F</mi><mi>z</mi></msub><mo>=</mo><mn>0</mn></mrow></math>) while the transverse force shift remains non-zero at (+0.006580, −0.009870, +0.000000) a.u. (rim residual 2.01 × 10<sup>−51</sup> a.u.).</li>
+    <li><b>Consequence 2 — Open-domain spin–orbit torque partitioning (<math><msub><mi>L</mi><mtext>orb</mtext></msub></math> vs <math><msub><mi>S</mi><mtext>spin</mtext></msub></math>):</b> Because <math><mrow><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><msup><mi>γ</mi><mn>5</mn></msup><mi>ψ</mi><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msup><mi>ψ</mi><mo>†</mo></msup><mo>(</mo><mi>𝛂</mi><mo>⋅</mo><mi>𝚺</mi><mo>)</mo><mi>ψ</mi></mrow></math> is parity-odd, an isolated single-parity central state (<math><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> alone) satisfies <math><mrow><msubsup><mi>s</mi><mtext>ax</mtext><mn>0</mn></msubsup><mo>≡</mo><mn>0</mn></mrow></math> and <math><mrow><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>=</mo><msub><mi>𝐓</mi><mtext>Bel</mtext></msub></mrow></math>. Whenever parity is mixed—as on the exact normalizable Dirac–Coulomb chiral-current eigenstate <math><mrow><mi>ψ</mi><mo>=</mo><mo>(</mo><msub><mi>ψ</mi><mrow><mn>2</mn><msub><mi>s</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></msub><mo>+</mo><mi>i</mi><msub><mi>ψ</mi><mrow><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></msub><mo>)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math> across its exact Surface A equatorial plane <math><mrow><mi>z</mi><mo>=</mo><mn>0</mn></mrow></math> (<math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>40</mn><mo>,</mo><mn>80</mn></mrow></math>) and on the bounded axisymmetric valence cap <math><msub><mi>Ω</mi><mtext>cap</mtext></msub></math> of the two-centre <math><mrow><mn>1</mn><msub><mi>σ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mfrac><mn>3</mn><mn>5</mn></mfrac><mn>1</mn><msub><mi>π</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> Helmholtz–Dirac spinor—axisymmetry (<math><mrow><msub><mo>∂</mo><mi>ϕ</mi></msub><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math>) forces the Belinfante torque <math><mrow><msub><mi>τ</mi><mrow><mtext>Bel</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi></mrow></msub><msub><mrow><mo>(</mo><mi>𝐱</mi><mo>×</mo><msub><mi>𝐓</mi><mtext>Bel</mtext></msub><mo>⋅</mo><mi>𝐧</mi><mo>)</mo></mrow><mi>z</mi></msub><mspace width='0.1em'/><mi>d</mi><mi>S</mi><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><msup><mi>J</mi><mn>0</mn></msup><msub><mrow><mo>(</mo><mi>𝐱</mi><mo>×</mo><mo>∇</mo><mi>V</mi><mo>)</mo></mrow><mi>z</mi></msub><mspace width='0.1em'/><msup><mi>d</mi><mn>3</mn></msup><mi>x</mi><mo>=</mo><mn>0</mn></mrow></math>, erasing internal spin–orbit coupling, whereas <math><mrow><msub><mi>𝒢</mi><mtext>chem</mtext></msub></mrow></math> measures the exact internal orbital-to-spin conversion rate to 41 digits:</li>
+  </ol>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Verification of spin–orbit torque partitioning: symmetrized <math><msub><mi>𝐓</mi><mtext>Bel</mtext></msub></math> vs canonical HDL 𝒢<sub>chem</sub> pair <math><mrow><mo>(</mo><msub><mi>𝐓</mi><mtext>HDL</mtext></msub><mo>,</mo><msub><mi>𝐒</mi><mtext>HDL</mtext></msub><mo>)</mo></mrow></math></caption>
+      <thead>
+        <tr>
+          <th>Open Atomic Half-Basin / Bounded Valence Cap</th>
+          <th class="num">Gibbs <math><msub><mi>τ</mi><mrow><mtext>Bel</mtext><mo>,</mo><mi>z</mi></mrow></msub></math> (a.u.)</th>
+          <th class="num">HDL <math><msub><mi>τ</mi><mrow><mtext>orb</mtext><mo>,</mo><mi>z</mi></mrow></msub></math> (a.u.)</th>
+          <th class="num">HDL <math><msub><mi>τ</mi><mrow><mtext>spin</mtext><mo>,</mo><mi>z</mi></mrow></msub></math> (a.u.)</th>
+          <th class="num"><math><mrow><msub><mi>τ</mi><mrow><mtext>orb</mtext><mo>,</mo><mi>z</mi></mrow></msub><mo>+</mo><msub><mi>τ</mi><mrow><mtext>spin</mtext><mo>,</mo><mi>z</mi></mrow></msub></mrow></math></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Dirac–Coulomb <math><mrow><mo>(</mo><mn>2</mn><msub><mi>s</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn></mrow></math> (<math><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow></math> Surface A half-basin)</td>
+          <td class="num">0</td>
+          <td class="num">+0.0180432</td>
+          <td class="num">−0.0180432</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>Dirac–Coulomb <math><mrow><mo>(</mo><mn>2</mn><msub><mi>s</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>40</mn></mrow></math> (<math><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow></math> Surface A half-basin)</td>
+          <td class="num">0</td>
+          <td class="num">+31.658199</td>
+          <td class="num">−31.658199</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>Dirac–Coulomb <math><mrow><mo>(</mo><mn>2</mn><msub><mi>s</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mn>2</mn><msub><mi>p</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>)</mo><mo>/</mo><msqrt><mn>2</mn></msqrt></mrow></math>, <math><mrow><mi>Z</mi><mo>=</mo><mn>80</mn></mrow></math> (<math><mrow><mi>z</mi><mo>≤</mo><mn>0</mn></mrow></math> Surface A half-basin)</td>
+          <td class="num">0</td>
+          <td class="num">+176.359720</td>
+          <td class="num">−176.359720</td>
+          <td class="num">0</td>
+        </tr>
+        <tr>
+          <td>Punctured two-centre <math><mrow><mn>1</mn><msub><mi>σ</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub><mo>+</mo><mi>i</mi><mfrac><mn>3</mn><mn>5</mn></mfrac><mn>1</mn><msub><mi>π</mi><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msub></mrow></math> axisymmetric valence cap <math><msub><mi>Ω</mi><mtext>cap</mtext></msub></math> on <math><msub><mi>S</mi><mrow><mi>A</mi><mi>B</mi></mrow></msub></math></td>
+          <td class="num">2.58 × 10<sup>−42</sup></td>
+          <td class="num">+0.132728</td>
+          <td class="num">−0.132728</td>
+          <td class="num">1.67 × 10<sup>−42</sup></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec-provenance">
+  <h2>4. Verification Summary and Reproducibility Provenance</h2>
+  <p>All symbolic operator/bilinear identities, 16-blade <math><mrow><msub><mi>𝒢</mi><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mtext>AIM</mtext></msub></mrow></math> Witt-pair Fock contractions, 16-blade Geometric Fundamental Theorem quadratures, Chebyshev zero-ODE curved interatomic surfaces, 3D Belinfante–Rosenfeld rim spin-current integrals, open-basin spin–orbit torques, and three-level second-variation and <math><msubsup><mi>T</mi><mi>F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msubsup></math> surface-transport witnesses were evaluated in standalone Wolfram Language 15.0 using CODATA 2018 speed of light <math><mrow><mi>c</mi><mo>=</mo></mrow></math> 137.035999084 a.u. (<a href="../conventions/">Conventions §3</a>), completing with <b>62 of 62 checks passed</b>, <b>0 failed</b>, and <b>0 kernel messages</b> in <code>results/multivector_stress.json</code>.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text on disk (<code>[read]</code>), DOI bibliographic record (<code>[record]</code>), or secondary chapter citation (<code>[secondhand]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span class="tag">[record]</span>; D. Hestenes, "Real Spinor Fields," <i>J. Math. Phys.</i> <b>8</b>, 798–808 (1967) <span class="tag">[record]</span>; D. Hestenes, "Local observables in the Dirac theory," <i>J. Math. Phys.</i> <b>14</b>, 893–905 (1973) <span class="tag">[record]</span>.</li>
+    <li>C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003), chs. 8–9 <span class="tag">[read]</span>; T. Takabayasi, "Relativistic Hydrodynamics of the Dirac Matter. Part I. General Theory," <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span class="tag">[record]</span>.</li>
+    <li>H. Tetrode, "Der Impuls-Energiesatz in der Diracschen Quantentheorie des Elektrons," <i>Z. Phys.</i> <b>49</b>, 858–864 (1928) <span class="tag">[record]</span>; F. J. Belinfante, "On the spin angular momentum of mesons," <i>Physica</i> <b>6</b>, 887–898 (1939) <span class="tag">[record]</span>; F. J. Belinfante, "On the current and the density of the electric charge, the energy, the linear momentum and the angular momentum of arbitrary fields," <i>Physica</i> <b>7</b>, 449–474 (1940) <span class="tag">[record]</span>; L. Rosenfeld, "Sur le tenseur d'impulsion-énergie," <i>Mém. Acad. Roy. Belg. Sci.</i> <b>18</b>, 1–30 (1940) <span class="tag">[record]</span>.</li>
+    <li>J. Schwinger, "The Theory of Quantized Fields. I," <i>Phys. Rev.</i> <b>82</b>, 914–927 (1951) <span class="tag">[record]</span>; R. F. W. Bader, "Quantum Topology of Molecular Charge Distributions. III. The Mechanics of an Atom in a Molecule," <i>J. Chem. Phys.</i> <b>73</b>, 2871–2883 (1980) <span class="tag">[record]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span class="tag">[read]</span>.</li>
+    <li>J. Cioslowski and J. Karwowski, "Quantum-Mechanical Theory of Atoms in Molecules: A Relativistic Formulation," in <i>Fundamentals of Molecular Similarity</i>, edited by R. Carbó-Dorca, X. Gironés, and P. G. Mezey (Kluwer Academic / Plenum, New York, 2001), pp. 101–112 <span class="tag">[secondhand]</span>; G. Frobenius, "Über das Pfaffsche Problem," <i>J. Reine Angew. Math.</i> <b>82</b>, 230–315 (1877) <span class="tag">[record]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Research · 𝒢<sub>chem</sub> Multivector Mechanics</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-dirac-surfaces/">← Dirac Surfaces</a> · <span class="unlinked" title="in review">One-Electron Surfaces →</span></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>
