@@ -16,3 +16,6 @@
 
 - **Citations Checked Against `rfwb/spec/`:** McWeeny, *Rev. Mod. Phys.* **32**, 335 (1960) `[record]`; Bader & Stephens, *J. Am. Chem. Soc.* **97**, 7391 (1975) `[record]`; Bader (1990) ch. 5 `[read]`; Francisco, Martín Pendás & Blanco, *J. Chem. Phys.* **126**, 094102 (2007) `[abstract]`.
 - **Findings & Resolution:** Added explicit $\int d\tau$ in Legendre transformation; added `(A ≠ B)` beside $\delta_{\mathrm{cum}}(A,B) = -2\,\mathrm{Cov}(\hat{N}_A,\hat{N}_B)$; split `Bader & Stephens (1975) [record]` from `Bader (1990) [read]`; framed `<h1>` and lede as neutral questions; upgraded MathML bold vectors to Unicode Mathematical Bold (`47` `<math>` blocks strict XML valid).
+
+Banner item added 5 December 2026 at the maintainer's request: the introduction's statement that ℒchem selects proper
+open subsystems has not been shown; zero flux on every patch is a condition that defines the atom.
