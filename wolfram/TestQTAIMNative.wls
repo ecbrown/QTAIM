@@ -105,6 +105,8 @@ dEv = First[qtaimEvalDensityBatch[wfnH2p, {pt}, 2, 1]];
 assertTrue[Abs[dEv["L"] - (-0.25 * dEv["lap"])] < 10^-14, "Bader L = -lap/4 identity"];
 assertTrue[FailureQ[qtaimEvalAOJet[wfnH2p, pt, 3]] && FailureQ[qtaimEvalDensityBatch[wfnH2p, {pt}, 3, 0]] &&
   Length[qtaimEvalAOJet[wfnH2p, pt, 2]] == 10, "derivative orders above 2 refused"];
+assertTrue[FailureQ[qtaimEvalAOJet[wfnH2p, pt, -1]] && FailureQ[qtaimEvalDensityPoint[wfnH2p, pt, -1, 0]] &&
+  FailureQ[qtaimEvalDensityBatch[wfnH2p, {pt}, -1, 0]], "negative derivative orders refused"];
 
 cpBond = qtaimCertifyCriticalPoint[wfnH2p, {0.0, 0.0, 1.0}, 1.*^-4];
 assertTrue[cpBond["localTestPassed"] == 1 && cpBond["status"] == 0 && cpBond["signature"] == -1, "H2+ BCP local test"];

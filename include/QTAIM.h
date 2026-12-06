@@ -610,10 +610,10 @@ QTAIM_API int32_t qtaim_ints_eri_shells(
  * ao_out[comp * nao + mu] for comp < QTAIM_AO_JET_NCOMP(deriv_order), nao = qtaim_wfn_nao(wfn). Components are ordered
  * by total order, then by the power of d/dx descending, then of d/dy descending (value; x, y, z; xx, xy, xz, yy, yz,
  * zz; xxx, xxy, xxz, ...): component (lx, ly, lz) is QTAIM_AO_JET_INDEX(lx, ly, lz) (CONVENTIONS.md Section 4.5).
- * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for. Orders 3 to 6 are
- * new in 1.8.0. This function makes no precision judgement: QTAIM_OK says nothing about how many digits survive where
- * terms cancel (qtaim_eval_density_jet judges the density's derivatives). QTAIM_ERR_ARG, with nothing written, for a
- * NULL pointer or deriv_order outside the range. */
+ * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for (the same bits under
+ * the floating-point model of Section 4.6). Orders 3 to 6 are new in 1.8.0. This function makes no precision
+ * judgement: QTAIM_OK says nothing about how many digits survive where terms cancel (qtaim_eval_density_jet judges the
+ * density's derivatives). QTAIM_ERR_ARG, with nothing written, for a NULL pointer or deriv_order outside the range. */
 QTAIM_API int32_t qtaim_eval_ao_jet(
     const qtaim_wfn *wfn,
     const double *xyz,
@@ -640,10 +640,15 @@ QTAIM_API int32_t qtaim_eval_density_batch(
 /* The density rho = sum_i n_i |psi_i|^2, with <EDF> core densities, and its derivatives at one point, to order
  * deriv_order = 0 .. QTAIM_AO_JET_MAX_ORDER, judged by a bound of their rounding error (CONVENTIONS.md Section 4.6):
  * rho_out[comp] for comp < QTAIM_AO_JET_NCOMP(deriv_order), in the order of QTAIM_AO_JET_INDEX. Orders 0 to 2 are the
- * bits of qtaim_eval_density_batch.
+ * bits of qtaim_eval_density_batch; as there, orbitals with |occupation| < 1e-16 are left out, of rho_out and of
+ * bound_out alike. The identity of bits, with the batch and between the orders asked, needs floating point evaluated
+ * expression by expression (CONVENTIONS.md Section 4.6): compile the library or its amalgamation with
+ * -ffp-contract=off, not as gnu17 with -march=native, which contracts across statements. Under icx the sources set
+ * precise floating point themselves.
  *   bound_out (nullable, same size) bounds each |computed - exact|, to first order in DBL_EPSILON / 2, from the basis
  *     functions through the orbital contraction and the product rule. The stored weights, exponents and coefficients are
- *     taken as exact; underflow is not included (Section 4.6 gives the condition under which it stays below the floor).
+ *     taken as exact; underflow is not included. Section 4.6 gives the condition under which the underflow of one
+ *     basis-function term stays below the floor; the contraction and the product rule can magnify it beyond.
  *   estimate_out (nullable, same size) is the same with less charged to each term. It is NOT a bound: errors exceed it.
  *   imprecise_out (nullable) has bit n set when order n is imprecise: some derivative of order n or its bound is not
  *     finite, or some bound is above both sqrt(DBL_EPSILON) times the size of order n and QTAIM_DENSITY_JET_FLOOR. The
