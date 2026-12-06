@@ -65,3 +65,9 @@ records, not the primary texts), not the page’s other statements, numbers or c
 
 2026-12-05: retitled "Bader's atoms and Schwinger's action principle" at the maintainer's request. Checked
 independently (reviews/site-retitle-2026-12-05.md): no reference to the old title remains.
+
+2026-12-06, H₂ 2D and 3D views added (draft): section 2 adds a provenanced RHF/def2-TZVP (spherical) H₂ paragraph,
+side-by-side 2D plane (`bo-spine-h2-2d`) and 3D perspective (`bo-spine-h2-3d`) TikZ diagrams, and an interactive
+rotatable 3D molecular graph and midplane zero-flux disk (`site/assets/home-graphs/{h2.js,h2.svg}`), with bibliographic
+records for def2-TZVP and PySCF. Not yet independently reviewed; `review.status` in `site.json` was not changed and
+requires an independent review pass before merging to `master` and rebuilding `docs/`.

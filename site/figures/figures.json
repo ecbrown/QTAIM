@@ -155,6 +155,28 @@
    "tex_sha256": "b445b7dd87fd2173ec1a33fe52146a265696314d9efa7bd43d376e9eef162a44"
   },
   {
+   "name": "bo-spine-h2-2d",
+   "page": "bo-spine",
+   "sha256": "0796988fab104f1624fbc1d9d498dff17c16d2e689b1450cb47ccadf19adba98",
+   "original_aria": null,
+   "label": "Two-dimensional slice through the hydrogen molecule bond axis showing density contours down to 0.001 per cubic bohr, steepest-ascent density-gradient paths in basins A and B, the bond path through the central bond critical point, and the zero-flux interatomic line perpendicular to the outward normal",
+   "style": "",
+   "tex": "site/figures/bo-spine/bo-spine-h2-2d.tex",
+   "svg": "site/figures/bo-spine/bo-spine-h2-2d.svg",
+   "tex_sha256": "7062118cc1e046552335dda8786feeb5bbd990d0bd68fb3f99016bda1b16dbce"
+  },
+  {
+   "name": "bo-spine-h2-3d",
+   "page": "bo-spine",
+   "sha256": "7c4d17fae968de48eb7605754d45a01f703de7a78532fafd3078e16a0aa90b92",
+   "original_aria": null,
+   "label": "Three-dimensional perspective view of the hydrogen molecule showing two bundles of steepest-ascent density-gradient trajectories separated by the circular zero-flux interatomic disk of radius 2.944 bohr on the symmetry midplane",
+   "style": "",
+   "tex": "site/figures/bo-spine/bo-spine-h2-3d.tex",
+   "svg": "site/figures/bo-spine/bo-spine-h2-3d.svg",
+   "tex_sha256": "a8abe480daf833f984c99e95bd9087344557173594914d1d0c1e39924a43c2c5"
+  },
+  {
    "name": "commentary-anderson-ayers-divergence-0",
    "page": "commentary-anderson-ayers-divergence",
    "sha256": "cba24126c46be0d384d34897e0329d717945b4d012d42dd05f008a86e89c9287",
