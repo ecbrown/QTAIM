@@ -18,3 +18,8 @@
 2026-12-05, text corrected (draft) in the research source (rfwb fa0640c, branch work/zero-flux-wording): on the
 zero-flux atom the page says that the Lagrangian vanishes, so G(Ω) = K(Ω), in place of calling the kinetic energy well
 defined. Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft) in the research source (rfwb 664abe9, branch work/zero-flux-wording): the section
+on the field says that zero flux on every patch is the condition that defines the atoms, now of ρ(F), and that the
+atomic action principle then holds for atoms so defined, in place of saying that the principle still selects zero-flux
+atoms. Not independently reviewed; `review.status` was not changed.
