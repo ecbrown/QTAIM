@@ -612,7 +612,7 @@
       "title": "Calculus of variations: Euler–Lagrange, the action, and the open region",
       "source": "site/articles/bg-calculus-of-variations.html",
       "files": {},
-      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and how the variation of an open region leads to Bader's zero-flux atom, with LiH from libqtaim.",
+      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and the variation of an open region, applied to Bader's atom, which zero flux of the density gradient defines, with LiH from libqtaim.",
       "question": null,
       "edits": [],
       "extra_js": [],

@@ -86,5 +86,7 @@ the plane z = 0, and ψ = (x + iy)e^(−r/2) has ∂_yρ = 0 and ∂_yψ = i e^(
 zero-flux condition of an atom, the page states, from ψ*∇ψ = ½∇ρ + i j, that it implies ∇ρ·n = 0 and j·n = 0; that for
 a ψ real up to a factor independent of position it is the zero-flux condition on a wall where ψ ≠ 0; that it is a
 condition on a region given in advance, met by every surface made of paths of ∇ρ for such a ψ; and that a wall of free
-position asks also for ℒ = 0. The banner item goes. Section 5's sentence that zero flux is not a natural boundary
-condition produced by free variations is unchanged. Not independently reviewed; `review.status` was not changed.
+position asks also for ℒ = 0. The banner item goes. Section 5 now says that zero flux is not a natural boundary
+condition of its own variation, in which the wall moves with the trial function, and the index card says that zero
+flux defines Bader's atom, in place of the variation of an open region leading to it. Not independently reviewed;
+`review.status` was not changed.
