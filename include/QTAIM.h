@@ -641,7 +641,8 @@ QTAIM_API int32_t qtaim_certify_cp_flat(
  * region rho >= rho_floor, which is 1 when that region is a ball, as for most molecules. A density with zero surfaces,
  * as one orbital that a diffuse basis makes change sign far out (H2+ in aug-cc-pVQZ: two maxima of 5.5e-10 beyond a
  * closed zero surface), splits the region, and the sum is then that of its parts: QTAIM_CPS_SEPARATE_REGIONS says that
- * no listed bond point joins all the listed maxima, and qtaim_cp_regions numbers the regions. So a sum other than 1
+ * no listed bond point joins all the listed maxima (a path from a bond point that leaves the search box or reaches no
+ * listed maximum joins nothing), and qtaim_cp_regions numbers the regions. So a sum other than 1
  * means points are missing (or lie outside the box or are degenerate) or rho >= rho_floor is not a ball; a sum of 1
  * does not show that none are missing. The local_test_passed member of qtaim_cp is a contraction test sampled at
  * 27 points of a small box, not an interval proof. The result is the same for every backend and thread count.
@@ -655,7 +656,8 @@ enum qtaim_cp_search_flag {
     QTAIM_CPS_BELOW_FLOOR_ZEROS  = 32, /* zeros of grad rho below rho_floor were reached and discarded */
     QTAIM_CPS_DENSITY_AT_BOX     = 64, /* rho >= rho_floor on a face of the box: points may lie outside it */
     QTAIM_CPS_SOURCE_FAILED      = 128, /* the density callback failed: nothing else in the report is a result */
-    QTAIM_CPS_SEPARATE_REGIONS   = 256  /* no listed bond point joins all the listed maxima into one region */
+    QTAIM_CPS_SEPARATE_REGIONS   = 256  /* no listed bond point joins all the listed maxima into one region, as far as
+                                         * the paths from them reach listed maxima inside the box */
 };
 
 typedef struct qtaim_cp_search_options {
