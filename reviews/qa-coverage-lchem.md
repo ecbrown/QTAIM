@@ -351,3 +351,4 @@ changed and its `passed` refers to the 1.6.0 page. The card in `site.json` now n
   figure quoted on the page (4.7e-4 short with convergence reported) is that of section 3c above, not rerun.
 - Marks regenerated after rebasing onto master cc3ed3b: the L_chem step-by-step page now carries a mark, the
   zero-flux page no longer does.
+- Marks regenerated again on master 1099399, after further notices on listed pages.
