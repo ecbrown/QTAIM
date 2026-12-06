@@ -33,3 +33,6 @@ the pointwise condition. `review.status` was not changed.
 2026-12-05, text corrected (draft), index card: it says that zero flux gives one value for G(Ω_A) and K(Ω_A) instead
 of making the kinetic energy unambiguous (related wording named in reviews/site-banner9-2026-12-05.md). The page
 itself is not changed here. Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft), introduction: vanishing net flux makes G(Ω_A) = K(Ω_A), in place of making the
+atom's kinetic energy well defined. Not independently reviewed; `review.status` was not changed.
