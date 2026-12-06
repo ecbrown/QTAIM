@@ -1059,7 +1059,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "awaiting_review",
+        "status": "passed",
         "record": "reviews/research-dirac-walls.md"
       }
     },
