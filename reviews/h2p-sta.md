@@ -50,3 +50,6 @@ reviewed; `review.status` was not changed.
 2026-12-05, further change (draft): the two sentences outside the introduction named in the independent check of 5
 December (reviews/site-banner8-2026-12-05.md) are corrected in rfwb 2ff5554, which holds the earlier changes too;
 publish with that source. Not independently reviewed.
+
+2026-12-05: the research source of these drafts is rfwb da24086 (branch work/zero-flux-wording), which separates the
+consequence about the boundary term from the attribution; publish with it. Not independently reviewed.
