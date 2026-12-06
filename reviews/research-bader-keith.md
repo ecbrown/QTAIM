@@ -51,3 +51,30 @@
 
 - Edits 1 to 3 are applied: review sentence replaced, description meta self-closed, SVG colours now hex; `math`, `svg` and meta blocks parse. SHA-256 of the page `533f5d218d4a10d3...`. No recomputation.
 - **Verdict: passed.**
+
+## Update of sections 5.4 and 5.6 for libqtaim 1.7.1, 2026-12-05: not yet reviewed
+
+Drafted by an AI agent (Claude, Anthropic). No reviewer has checked these changes; `review.status` was not changed and
+its `passed` refers to the earlier text.
+
+- Changed: the version and review sentences of section 5; section 5.4 (caption, ray, traced-surface and summit rows,
+  text below the table); section 5.6 (first paragraph, table, the two paragraphs below it); the third audit notice of
+  this page in `site/audit-notices.json`.
+- Library: tag `v1.7.1` (ba9399b), clean export, Release build.
+- Inputs: the page's own wavefunctions, `build/handoff/pages-2026-12-04/w2/`, byte-identical copies (sha256 prefixes:
+  `H2+_2_+0.0020` 41e783d99afde5ad, `H2+_2_-0.0020` 9ae3d61fc95ef743, `H2+5Z_2_+0.0020` ad4a8f7d7d97c3e0,
+  `H2+5Z_2_-0.0020` 5a1ea099dab0123a).
+- Ray rows: `qtaim_integrate_basins_sym` (every atom integrated), no IQA, grid (96, 8) with 180 radial points:
+  |dN/dF| 3.744153 (aug-cc-pVQZ) and 3.862254 (uncontracted aug-cc-pV5Z) at F = 0.002; |dz/dF| 3.28477 and 3.58515. The
+  (72, 8) grid gives 3.744152 on aug-cc-pVQZ. Polarizabilities are PySCF dipoles of the same files, not recomputed.
+- Traced-surface rows: a port of the page's `ias.py` run on 1.7.1: 3.74402 and 3.86219, |dz/dF| 3.28477 and 3.58515,
+  equal to the saved values.
+- Summit: `qtaim_h2p_lchem_max_diag` at R = 2.00. Axial rung at F = 0.001, 0.002, 0.004: |dN/dF| 3.8741096, 3.8739763,
+  3.8734433 (Richardson 3.874154 from either pair), |dz/dF| 3.6619048, 3.6619437, 3.6620991, alpha 5.0776490,
+  N1 + N2 - 1 = -1.7e-13. Zero-field ladder without the diagonal-correction and three-body flags, moments, and atomic
+  energies with the finite-size and radiative flags as printed in section 5.6 (E_IQA sum minus total 5.2e-13). With
+  `MASS_DBOC` or `NUCLEI_3B` the total is NaN; HD+ with `NUCLEI_3B` returns NaN populations and bond point.
+- Statements about the code were checked against `src/qtaim_h2p_lchem.c` and `include/QTAIM.h` at the tag and the
+  message of commit 0f66d01. The scripts are kept outside the repository.
+- Not recomputed: sections 1 to 4, 5.1 to 5.3, 5.5 and 5.7 (still libqtaim 1.5.0 where they say ours). Section 5.1's
+  sentence on the ray rule describes 1.5.0.
