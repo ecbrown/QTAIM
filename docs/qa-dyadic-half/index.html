@@ -103,12 +103,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 <header class="art-head">
   <div class="eyebrow">Questions and Answers · Geometric Algebra</div>
   <h1>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</h1>
-  <p class="lede">Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢 with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
+  <p class="lede">Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
 </header>
 
 <section class="prose-sec">
   <h2>1. The Setting</h2>
-  <p>A <b>dyadic</b> here is a 3 × 3 array of numbers M, such as a stress or a matrix of second derivatives. In the geometric algebra 𝒢 vectors can be multiplied, the product is associative, and the square of a vector is a number. The antisymmetric half (ab − ba)/2 of a product of two vectors, or a sum of such halves, is called a bivector; the anticommutator of a and b is ab + ba. We use three pairs of vectors, with lower and upper index. Their products obey</p>
+  <p>A <b>dyadic</b> here is a 3 × 3 array of numbers M, such as a stress or a matrix of second derivatives. In the geometric algebra 𝒢<sub>chem</sub> vectors can be multiplied, the product is associative, and the square of a vector is a number. The antisymmetric half (ab − ba)/2 of a product of two vectors, or a sum of such halves, is called a bivector; the anticommutator of a and b is ab + ba. We use three pairs of vectors, with lower and upper index. Their products obey</p>
   <div class="eq-box"><span class="eq-label">Rules for the three pairs</span><math display="block"><mrow><mrow><msub><mi>w</mi><mi>i</mi></msub><msup><mi>w</mi><mi>j</mi></msup><mo>+</mo><msup><mi>w</mi><mi>j</mi></msup><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>2</mn><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mrow></math><math display="block"><mrow><mrow><msub><mi>w</mi><mi>i</mi></msub><msub><mi>w</mi><mi>k</mi></msub><mo>+</mo><msub><mi>w</mi><mi>k</mi></msub><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="1em"/><msup><mi>w</mi><mi>j</mi></msup><msup><mi>w</mi><mi>l</mi></msup><mo>+</mo><msup><mi>w</mi><mi>l</mi></msup><msup><mi>w</mi><mi>j</mi></msup><mo>=</mo><mn>0</mn></mrow></mrow></math></div>
   <p>Here δ is 1 when the two indices are equal and 0 otherwise. In particular each w squares to zero. In the library each pair is built from two unit vectors, p with p² = +1 and m with m² = −1, as w = (p + m)/√2 for the lower index and (p − m)/√2 for the upper one. The six unit vectors all anticommute with one another. The anticommutator of a matching pair is then p² − m² = 2, which is the first rule.</p>
   <p>The <b>commutator</b> of two elements is [a, b] = ab − ba, with no factor in front. The <b>wedge</b> of a pair is the antisymmetric half of the product:</p>
@@ -188,7 +188,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
 <footer class="art-foot">
   <span>QTAIM · Questions and Answers</span>
-  <span><a href="../qa-particles-in-g/">Particles in 𝒢</a> · <a href="../research-beyond-dyadics-ga44/">Beyond Dyadics</a></span>
+  <span><a href="../qa-particles-in-g/">Particles in 𝒢<sub>chem</sub></a> · <a href="../research-beyond-dyadics-ga44/">Beyond Dyadics</a></span>
 </footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
