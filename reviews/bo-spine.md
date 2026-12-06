@@ -29,6 +29,9 @@ found directly from Schwinger's principle and that atoms in molecules are dictat
 translations, dilations and other Noether generators make following ∇ρ partition space canonically, have not been shown.
 The identity of section 2 holds for any region; zero flux on every patch is a condition that defines the atom.
 
+Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
+of that date, not the page's other statements, numbers or citations.
+
 2026-12-05, text corrected (draft): the introduction, the callout, the figure caption, section 3, the summary card and
 the page description say that zero flux on every patch is the condition that defines the atom and that Schwinger's
 principle then holds for atoms so defined. The statements that the boundary is found from or dictated by the principle,
