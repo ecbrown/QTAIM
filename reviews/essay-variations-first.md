@@ -219,3 +219,6 @@ Also `with an orbital gradient of about 7×10<sup>−8</sup>` → `with a final 
 - If the three drafted background pages are published, section 6 of the essay needs updating and a further check.
 
 Recheck 2026-12-04 (AI reviewer agent), section 6 route update only: **passed**; the three background pages are `passed` and built, links, table rows and ladder colours agree, `page.py` reproduces the HTML (sha256 `d7f7053a55fe3c07a8b6d5a1be39730ce705516ce2d7e9bc4266213ddbe0a1d0`; `page.py` `3a743cf5ed5d8093246eb228c3a40c628470d6aaf2f44b5dc00b8004fc9f6c4b`), XML and MathML checks pass; non-blocking: the amber legend entry now matches no step.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).

@@ -17,3 +17,6 @@
 
 - **Citations Checked:** Blanco, Martín Pendás & Francisco (2005) `[abstract]`; Francisco, Martín Pendás & Blanco (2006, 2007) `[abstract]`; Bader (1990) `[read]`; Bader & Beddall (1972) `[record]`; Kato (1957) `[record]`; Kołos & Wolniewicz (1965) `[record]`; in het Panhuis et al. (2001) `[read]`.
 - **Markup & Style Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` scientist first names in prose; plain `calculus` and friendly wording throughout.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).

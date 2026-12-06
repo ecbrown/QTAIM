@@ -17,8 +17,8 @@
       "nav": "Introduction",
       "eyebrow": "Quantum open systems & chemical Lagrangian roadmap",
       "title": "Introduction",
-      "lede": "Bader's zero-flux atoms from Schwinger's action principle with calculus and diagrams, then organize and sort every electromagnetic, nuclear, and relativistic term added stepwise to build Dirac–Maxwell QTAIM in ℒ_chem.",
-      "card": "Bader's zero-flux atoms as quantum open systems from Schwinger's action principle."
+      "lede": "Zero flux of the density gradient is the condition that defines Bader's atoms, and Schwinger's action principle then holds for atoms so defined. This section takes it first with calculus and diagrams, then organizes every electromagnetic, nuclear, and relativistic term, added stepwise, to build Dirac–Maxwell QTAIM in ℒ_chem.",
+      "card": "Bader's atoms as quantum open systems: zero flux defines them, and Schwinger's action principle then holds for them."
     },
     {
       "id": "iqa",
@@ -159,10 +159,10 @@
       "section": "introduction",
       "group": null,
       "origin": "qtaim",
-      "title": "Bader's atoms from Schwinger's action principle",
+      "title": "Bader's atoms and Schwinger's action principle",
       "source": "site/articles/bo-spine.html",
       "files": {},
-      "card": "Bader's recognition that real, transferable atoms exist inside molecules as quantum open systems whose zero-flux boundaries ∇ρ · n_A = 0 and atomic properties follow step by step from Schwinger's action principle.",
+      "card": "Bader's recognition that real, transferable atoms exist inside molecules as quantum open systems: zero flux ∇ρ · n_A = 0 is the condition that defines them, and Schwinger's action principle then holds for atoms so defined; their atomic properties follow step by step.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -306,7 +306,7 @@
       "title": "Why does Bader's zero-flux condition define an open quantum atom?",
       "source": "site/articles/qa-zero-flux.html",
       "files": {},
-      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and makes T^A = G(Ω_A) = K(Ω_A) unambiguous.",
+      "card": "Literal variation with respect to Ψ* and Ψ over Ω_A: how ∇ρ · n = 0 cancels surface flux and gives one value for G(Ω_A) and K(Ω_A).",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -612,7 +612,7 @@
       "title": "Calculus of variations: Euler–Lagrange, the action, and the open region",
       "source": "site/articles/bg-calculus-of-variations.html",
       "files": {},
-      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and how the variation of an open region leads to Bader's zero-flux atom, with LiH from libqtaim.",
+      "card": "Functionals, the first variation and every integration by parts, the action and Lagrangian density, Schrödinger's equation from ℒ, natural boundary conditions, and the variation of an open region, applied to Bader's atom, which zero flux of the density gradient defines, with LiH from libqtaim.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -901,7 +901,7 @@
       "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra 𝒢 form",
       "source": "site/articles/research-horizon-ehrenfest-stress.html",
       "files": {},
-      "card": "Why a wall of zero 3×3 stress traction σ · n = 0 needs det σ = 0, which fails at the tested point of chiral H₂O₂, why principal-stress planes are not integrable at a second point (v₃ · (∇ × v₃) ≠ 0), why Ehrenfest and E_tot · n = 0 break kinetic Hermiticity on Full-CI HeH⁺, and why the 2-RDM cumulant F_xc · n = 0 is proposed as an exchange–correlation diagnostic.",
+      "card": "Why a wall of zero 3×3 stress traction σ · n = 0 needs det σ = 0, which fails at the tested point of chiral H₂O₂, why principal-stress planes are not integrable at a second point (v₃ · (∇ × v₃) ≠ 0), why E_tot · n = 0, and the plane through the Ehrenfest zero, break kinetic Hermiticity on Full-CI HeH⁺, and why the 2-RDM cumulant F_xc · n = 0 is proposed as an exchange–correlation diagnostic.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -952,7 +952,7 @@
       "title": "Deep-Dive IV: Surviving ℒ_BO → ℒ_chem — non-BO HD⁺, relativistic MTH osmotic Γ_chem, Compton POVM skins, and surface perturbations",
       "source": "site/articles/research-horizon-dirac-compton-surface.html",
       "files": {},
-      "card": "Testing survival across finite nuclear masses (H₂⁺ vs HD⁺), 4c Dirac Klein horizons (ψ̄ψ ≤ 0 vs Γ_e = |ψ_L|² + |ψ_S|² ≥ 0), O(λ_C²) Furry Compton POVM boundary skins, and analytical Melnikov surface response u_n under electric, magnetic, isotopic, and Coriolis perturbations.",
+      "card": "Testing survival across finite nuclear masses (H₂⁺ vs HD⁺), 4c Dirac Klein horizons (ψ̄ψ ≤ 0 vs Γ_e = |ψ_L|² + |ψ_S|² ≥ 0), proposed Compton POVM boundary skins, and analytical Melnikov surface response u_n under electric, magnetic, isotopic, and Coriolis perturbations.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -1064,6 +1064,23 @@
       }
     },
     {
+      "slug": "research-second-variation",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "Is the zero-flux surface of an atom a stable stationary choice?",
+      "source": "site/articles/research-second-variation.html",
+      "files": {},
+      "card": "With the table method carried to second variations: in what senses, if any, is the zero-flux surface of an atom a stationary and stable choice, how can second-order responses test it, and do the variations ever end?",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-second-variation.md"
+      }
+    },
+    {
       "slug": "research-lih-rocksalt",
       "section": "research",
       "group": "research_papers",
@@ -1095,6 +1112,23 @@
       "review": {
         "status": "passed",
         "record": "reviews/research-toy-spacetime.md"
+      }
+    },
+    {
+      "slug": "research-toy-lchem",
+      "section": "research",
+      "group": "research_papers",
+      "origin": "qtaim",
+      "title": "A toy electron density with exact atomic surfaces, for testing QTAIM integration",
+      "source": "site/articles/research-toy-lchem.html",
+      "files": {},
+      "card": "An interactive test density for QTAIM integration, run in the browser from its C code: critical points found numerically; zero-flux surfaces, basins and populations with exact answers for two test states; a very small change known exactly; and every setting live. A test bed, not a solution of any molecule.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/research-toy-lchem.md"
       }
     },
     {
@@ -1180,6 +1214,23 @@
       "review": {
         "status": "passed",
         "record": "reviews/essay-critical-points-particles.md"
+      }
+    },
+    {
+      "slug": "essay-table-method",
+      "section": "essays",
+      "group": null,
+      "origin": "qtaim",
+      "title": "Does the Table Method Help With the Integrals of QTAIM?",
+      "source": "site/articles/essay-table-method.html",
+      "files": {},
+      "card": "Repeated integration by parts written as a table: the Euler–Lagrange expression for a density with second derivatives, the boundary terms an atom keeps, the extra step on a surface, and radial integrals.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/essay-table-method.md"
       }
     },
     {

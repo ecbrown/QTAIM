@@ -28,3 +28,20 @@ been shown; zero flux on every patch is a condition that defines the atom.
 
 Reviewed independently on 2026-12-05 (reviews/site-banner8-2026-12-05.md): passed. The review covers the banner item
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft) in the research source (rfwb 3f61033, branch work/zero-flux-wording): the theory
+section no longer says that the regional action principle identifies the zero-flux surface; pairing the conjugate
+terms leaves a net flux, and zero flux on every patch is the condition that defines the atom, for which the principle
+then holds. The banner item goes, and this change is to be published only together with that source. Not independently
+reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft) in the research source (rfwb fd8a707): the surface-term sentence is limited to a
+uniform change of amplitude and a constant factor (the factor is stated on the spacetime-algebra page). Publish with
+that source. Not independently reviewed.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle", in the research source (rfwb cf789ad).
+Checked independently (reviews/site-retitle-2026-12-05.md).

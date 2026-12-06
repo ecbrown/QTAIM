@@ -1,0 +1,38 @@
+\documentclass[tikz,border=0pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}
+\definecolor{muted}{HTML}{56626E}
+\definecolor{rule}{HTML}{D5DCE3}
+\definecolor{blue}{HTML}{2459A6}
+\definecolor{red}{HTML}{B8342A}
+\definecolor{pale}{HTML}{F2F5F7}
+% primes set as ordinary symbols: the math font already raises the glyph
+\newcommand{\pr}{\mathord{\prime}}
+\begin{document}
+\begin{tikzpicture}[figure, line join=round]
+\useasboundingbox (0,0) rectangle (600,296);
+\clip (0,0) rectangle (600,296);
+\fill[white] (0,0) rectangle (600,296);
+\fill[pale] (40,206) rectangle (410,244);
+\node[inner sep=0pt, anchor=center, text=muted] at (75,26) {\fontsize{15}{18}\selectfont sign};
+\node[inner sep=0pt, anchor=center, text=muted] at (185,26) {\fontsize{15}{18}\selectfont differentiate};
+\node[inner sep=0pt, anchor=center, text=muted] at (355,26) {\fontsize{15}{18}\selectfont integrate};
+\node[inner sep=0pt, anchor=west, text=muted] at (430,26) {\fontsize{15}{18}\selectfont read off};
+\draw[rule, line width=1.2bp] (40,44) -- (560,44);
+\foreach \y/\s/\d/\i in {75/{+}/{u}/{v\pr\pr\pr}, 125/{-}/{u\pr}/{v\pr\pr}, 175/{+}/{u\pr\pr}/{v\pr}, 225/{-}/{u\pr\pr\pr}/{v}} {
+  \node[inner sep=0pt, anchor=center, text=ink] at (75,\y) {\fontsize{20}{24}\selectfont $\s$};
+  \node[inner sep=0pt, anchor=center, text=ink] at (185,\y) {\fontsize{21}{25}\selectfont $\d$};
+  \node[inner sep=0pt, anchor=center, text=ink] at (355,\y) {\fontsize{21}{25}\selectfont $\i$};
+}
+\draw[blue, line width=1.8bp, -{Stealth[length=9bp,width=7bp]}] (210,84) -- (326,117);
+\draw[blue, line width=1.8bp, -{Stealth[length=9bp,width=7bp]}] (210,134) -- (326,167);
+\draw[blue, line width=1.8bp, -{Stealth[length=9bp,width=7bp]}] (210,184) -- (326,217);
+\draw[red, line width=1.8bp, -{Stealth[length=9bp,width=7bp]}] (212,225) -- (326,225);
+\node[inner sep=0pt, anchor=west, text=blue] at (430,75) {\fontsize{14}{17}\selectfont at the ends:};
+\node[inner sep=0pt, anchor=west, text=blue] at (430,125) {\fontsize{20}{24}\selectfont $+\,u\,v\pr\pr$};
+\node[inner sep=0pt, anchor=west, text=blue] at (430,175) {\fontsize{20}{24}\selectfont $-\,u\pr v\pr$};
+\node[inner sep=0pt, anchor=west, text=blue] at (430,225) {\fontsize{20}{24}\selectfont $+\,u\pr\pr v$};
+\node[inner sep=0pt, anchor=center, text=red] at (270,268) {\fontsize{15}{18}\selectfont last row, still under the integral:\ \ $-\int u\pr\pr\pr\,v\,dx$};
+\end{tikzpicture}
+\end{document}

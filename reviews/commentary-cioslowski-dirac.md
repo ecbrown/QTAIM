@@ -117,3 +117,11 @@ surface, which is false as stated, is replaced. The banner item goes. `review.st
 not changed.
 
 2026-12-05, independent review (reviews/site-zeroflux-2026-12-05.md) of the corrected introduction, figure (recompiled from its source), caption and conclusion: passed, and the banner item is removed. Not covered: the other statements, numbers and citations.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).
+
+2026-12-05: authors of J. Chem. Theory Comput. 10, 4830 (2014) corrected, and the parenthesis citing that paper narrowed as
+the check suggested. Checked independently (reviews/site-pilme-2026-12-05.md) against the Crossref and Europe PMC records
+and the public abstract, which says that QTAIM was implemented for two-component calculations with spin-orbit coupling,
+not how its surfaces or boundary terms are treated.

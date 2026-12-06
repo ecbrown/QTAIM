@@ -39,3 +39,29 @@ the whole sphere of radius 2 while the flux of s through it is not zero.
 
 Reviewed independently on 2026-12-05 (reviews/site-banner9-2026-12-05.md): passed, the identities re-checked
 exactly. The review covers this banner item, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft): the introduction, the callout, the figure caption, section 3, the summary card and
+the page description say that zero flux on every patch is the condition that defines the atom and that Schwinger's
+principle then holds for atoms so defined. The statements that the boundary is found from or dictated by the principle,
+and that further generators make following ∇ρ partition space canonically, are removed, with the pointer to an upcoming
+article. The callout keeps its account of Bader's view and changes only the clause that these atoms are dictated by the
+principle. Two
+exclamation marks become full stops. The title is unchanged. The two banner items of this day go. Not independently
+reviewed; `review.status` was not changed.
+
+2026-12-05, further change (draft): section 3 names the amplitude rescaling, whose surface term is the net flux up to
+a constant factor, and adds that even the pointwise rule yields atoms only when whole basins of attraction are chosen,
+as the page on other boundary laws says. Not independently reviewed.
+
+2026-12-05, text corrected (draft): the equation box says that G and K give one value, a note says that other kinetic
+densities of a spinor need not (they differ by half the divergence of the spin vector, which vanishes for
+spin-restricted closed shells without spin-orbit coupling and for real collinear orbitals), and the introduction says
+the integrals agree rather than that the kinetic energy is unambiguous. The banner item goes. The new text is not
+independently reviewed; `review.status` was not changed.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05: retitled "Bader's atoms and Schwinger's action principle" at the maintainer's request. Checked
+independently (reviews/site-retitle-2026-12-05.md): no reference to the old title remains.

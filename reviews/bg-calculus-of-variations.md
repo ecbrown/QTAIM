@@ -75,3 +75,28 @@ Scope: only the differences between `build/handoff/bg3/bg-calculus-of-variations
 - **Bader 1990, chapter 5:** left as it was. Acceptable with the `[record]` tag, read (from site usage) as a bibliographic record whose content was not consulted. It is a pointer for further reading and no equation or number on the page rests on it alone. The chapter 5 attribution remains unverified (rfwb `spec/` support was found for chapter 8 only); check it against the book before the tag is ever raised to `[read]`.
 
 **Verdict: passed.**
+
+Banner item added 5 December 2026 at the maintainer's request, on section 4: with ρ = ψ*ψ and j = Im(ψ*∇ψ) one has
+ψ*∇ψ = ½∇ρ + i j, so ∇ψ·n = 0 implies ∇ρ·n = 0 and j·n = 0, and where ψ ≠ 0 the two together imply it. A ψ that is
+real up to a factor independent of position has j = 0, so on a wall where it is not zero the natural condition is zero
+flux of ρ. A node or a current through the wall breaks the equivalence: ψ = z e^(−r/2) has ∂_zρ = 0 and ∂_zψ ≠ 0 on
+the plane z = 0, and ψ = (x + iy)e^(−r/2) has ∂_yρ = 0 and ∂_yψ = i e^(−r/2) ≠ 0 on the plane y = 0.
+
+Reviewed independently on 2026-12-05 (reviews/site-banner10-2026-12-05.md): passed, the mathematics re-derived. The
+review covers this banner item, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft), section 4: in place of saying that the natural condition ∇ψ·n = 0 is not the
+zero-flux condition of an atom, the page states, from ψ*∇ψ = ½∇ρ + i j, that it implies ∇ρ·n = 0 and j·n = 0; that for
+a ψ real up to a factor independent of position it is the zero-flux condition on a wall where ψ ≠ 0; that it is a
+condition on a region given in advance, met by every surface made of paths of ∇ρ for such a ψ; and that a wall of free
+position asks also for ℒ = 0. The banner item goes. Section 5 now says that zero flux is not a natural boundary
+condition of its own variation, in which the wall moves with the trial function, and the index card says that zero
+flux defines Bader's atom, in place of the variation of an open region leading to it. Not independently reviewed;
+`review.status` was not changed.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).

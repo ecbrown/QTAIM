@@ -35,3 +35,20 @@ energy. Passed. Not covered: numbers against data (the banner lists the planar t
 and 0.4134 were only matched to the moving-surface page) and citations. The verdict of 2026-12-02 reviewed the page
 at 3c50e53; e42b91d changed it afterwards without a record. `review.status` `passed` keeps the page online under its
 audit banner by the maintainer's decision; it does not record a completed review of numbers and citations.
+
+2026-12-05, independent re-check of the numbers and citations (reviews/site-horizons-recheck-2026-12-05.md), by an AI
+reviewer agent, with the changes of that review. Verified: ω10 = 0.967533, z_BCP = 1.272867, the sign conventions of the
+regional identities. Traced to saved data, not verified to four digits: 0.4134 e, the moving-surface value (exact H₂⁺
+states give 0.41328 e over 8–92 % of a half period at R = 2). Changed: on the planar cut q = 0.27304, length moment
+0.51144 (origin at He, now stated), velocity moment 0.16378, difference 0.34766, surface term 0.34535, residual 2.3e−3
+(whole molecule 1.2e−3; the former values came from a quadrature that dropped nodes at the cut); the chromophore surface
+is stated conditionally, none having been computed; 6.79e−11 is stated as the closure with the finite-basis residual
+2.1e−6; the population error carries its time window; the figure and description follow. Citations: Bader 1990 (§8.3,
+eq. 8.100) and Doran and Lasenby 2003 (eqs. 5.4–5.5) read; the others checked only as bibliographic records, or per the
+research code's records, and not read. Marked not yet verified: Cioslowski and Karwowski 2001, Belinfante 1940, Anderson
+and Ayers 2011. The moving-surface page, which owns the 0.4134 and 6.79e−11 values, was not changed. The corrected
+values come from the reviewer's scripts outside this repository. The mathematics was not re-reviewed beyond the
+statements named. The two earlier banner items are removed; one on the unverified attributions and on the corrected
+values coming from scripts not yet in a repository is added. `review.status` was not changed.
+
+Beyond numbers and citations, in the same change: the section 2 heading calls the three horizons proposed.

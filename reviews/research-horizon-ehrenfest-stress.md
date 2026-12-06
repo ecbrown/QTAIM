@@ -40,3 +40,26 @@ without a record (e42b91d); the numbers and citations of the current text have n
 2026-12-05: the banner item calling the formula for the zero of the Ehrenfest force wrong is corrected. The page's formula,
 z = R√Z_A/(√Z_A + √Z_B) from nucleus A, is right and has stood since 3c50e53; the audit of 4 December quoted it without the
 square roots. The independence of that zero from external laser fields is wrong, as the banner still says.
+
+2026-12-05, independent re-check of the numbers and citations (reviews/site-horizons-recheck-2026-12-05.md), by an AI
+reviewer agent, with the changes of that review. Verified: the H₂O₂ midpoint eigenvalues and determinant (spherical d),
+z_BCP = 1.272867, z_Ehr = 0.832836, the shift −0.4400. Changed: the Frobenius value is −3.889e−3; the value of ĝ·(∇×ĝ)
+was finite-difference round-off and is stated as the identity it is; the H₂O₂ geometry and the spherical d functions are
+stated (cartesian d give −5.99e−3); z_ES = 0.765584; on Bader's surface Q(H) = +0.9340 (|L| < 2e−13 Ha on the traced
+surface); on the surface of E_tot through its axial zero Q(H) = +0.5837 and L = −0.2479 Ha (volume integral and surface
+flux agree, and the flux through a far cap reproduces Q to 1e−10), on the plane there +0.6025 and −0.2189; on the
+Ehrenfest plane L = −0.1947 Ha, the surface through that zero not being computed (the traced line of the force ends at a
+further zero off the axis); F_xc points along the axis toward He for z > 0.03 bohr, not monotonically in size; z_Ehr and
+the plane value belong to −∇·σ of the cc-pVTZ wave function; the zero of −ρE_tot + F_xc, by the other route, is 0.8112,
+so only the first digit of z_Ehr is independent of the route; the proton-side density maximum lies at z = 1.368, 0.095
+bohr from the nucleus (no cusp in this basis), and the small N(H) depends on it; the card follows. Citations: Bader 1990
+(§6.1, eqs. 6.11–6.16) and Doran and Lasenby 2003 (§11.5) read; the others checked only as bibliographic records, or per
+the research code's records, and not read. Marked not yet verified: Ayers 2000, Popelier 2001 (the research record, from
+the abstract, gives atomic charges as field flux through zero-flux surfaces of ρ) and Cancès et al. 2004 (record:
+electron-number probabilities). The corrected values come from the reviewer's scripts outside this repository. The
+mathematics was not re-reviewed beyond the statements named. The three earlier banner items are removed; one on the
+unverified attributions and on the corrected values coming from scripts not yet in a repository is added.
+`review.status` was not changed.
+
+Beyond numbers and citations, in the same change: the description, opening and section 2 heading no longer claim a
+computation on H₂⁺ or that both surfaces fail there.

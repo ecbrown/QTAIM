@@ -1,0 +1,921 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<title>Does the Table Method Help With the Integrals of QTAIM? · QTAIM</title>
+<meta name="description" content="Repeated integration by parts written as a table: the Euler–Lagrange expression of a density with second derivatives, the boundary terms an atom keeps, the extra step on a surface, and radial integrals."/>
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/" aria-current="page">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
+<div class="site-crumb"><a href="../essays/">← Essays</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Essays · Integration by Parts</div>
+  <h1>Does the Table Method Help With the Integrals of QTAIM?</h1>
+  <p class="lede">Several integrations by parts in a row can be laid out as a small table. Does that table help with the mathematics of the quantum theory of atoms in molecules: the equation that follows from a Lagrangian density with second derivatives, the terms such a derivation leaves on the boundary of an atom, and the radial integrals of atomic densities?</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. The Question and a Short Answer</h2>
+  <p>Integration by parts moves a derivative from one factor of an integrand to the other and leaves a term on the boundary. The quantum theory of atoms in molecules (QTAIM) rests on it: it turns an energy into the Schrödinger equation, and it shows what is left on the surface of an atom. When two or more derivatives have to be moved, signs and boundary terms are easy to get wrong. The table method is a way of writing that bookkeeping down.</p>
+  <p>The short answer, derived below: yes, as bookkeeping. For a Lagrangian density with second derivatives, one small table for each term gives the Euler–Lagrange expression from the last rows and the boundary terms from the diagonals, with alternating signs. Adding a total derivative to a density changes the boundary terms and leaves the equation alone. In three dimensions a general second derivative needs one more integration by parts on the surface, under conditions; the Laplacian that separates the two kinetic energy densities of QTAIM does not. For a radial integral of a power times an exponential the table ends after finitely many rows. The table creates no information: it chooses no boundary condition, finds no atomic surface and does not integrate over the curved region of an atom.</p>
+  <div class="callout bridge"><b>What to bring</b><span>The product rule, integrals, partial derivatives and Gauss’s theorem, which is restated where it is used. Section 6 also uses complex numbers and their conjugates; the wave function, the density, atomic units and the surface of an atom are introduced there.</span></div>
+</section>
+
+<section class="prose-sec">
+  <h2>2. The Table, Built From the Product Rule</h2>
+  <p>The product rule says <math><mrow><mrow><mrow><mo>(</mo><mi>u</mi><mi>v</mi><mo>)</mo></mrow><mo lspace="0" rspace="0">′</mo></mrow><mo>=</mo><mrow><mi>u</mi><mo lspace="0" rspace="0">′</mo></mrow><mi>v</mi><mo>+</mo><mi>u</mi><mrow><mi>v</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></math>. Integrating it from a to b and moving one term across gives integration by parts:</p>
+<div class="eq-box"><span class="eq-label">One integration by parts</span><math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>u</mi><mrow><mi>v</mi><mo lspace="0" rspace="0">′</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>=</mo><msubsup><mrow><mo>[</mo><mi>u</mi><mi>v</mi><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup><mo>−</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mrow><mi>u</mi><mo lspace="0" rspace="0">′</mo></mrow><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow></math></div>
+  <p>Here <math><mrow><msubsup><mrow><mo>[</mo><mi>f</mi><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math> means <math><mrow><mi>f</mi><mrow><mo>(</mo><mi>b</mi><mo>)</mo></mrow><mo>−</mo><mi>f</mi><mrow><mo>(</mo><mi>a</mi><mo>)</mo></mrow></mrow></math>. The derivative has moved from v to u, the sign of the integral has changed, and a term at the two ends has appeared. Apply the same step to the new integral again and again, starting from the n-th derivative <math><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup></math> of v. After n steps,</p>
+<div class="eq-box"><span class="eq-label">n integrations by parts</span><math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>u</mi><mspace width="0.17em" /><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>=</mo><msubsup><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>k</mi></msup><msup><mi>u</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup><mo>+</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>n</mi></msup><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><msup><mi>u</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow></math></div>
+  <p>This holds when u and v have n continuous derivatives on the interval. One line proves it: differentiate the sum, and neighbouring terms cancel in pairs, leaving only the first and the last.</p>
+<div class="eq-box"><span class="eq-label">The telescoping identity</span><math display="block"><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>k</mi></msup><msup><mi>u</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>=</mo><mi>u</mi><mspace width="0.17em" /><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mo>−</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>n</mi></msup><msup><mi>u</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mi>v</mi></mrow></math></div>
+  <p>The table method writes the terms in two columns. One factor is differentiated row by row; the other, which starts with n derivatives, loses one in each row. The signs alternate.</p>
+<div class="diagram-box"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 599.993 295.997" role="img" aria-label="The table for three integrations by parts: a sign column, a column differentiated row by row and a column integrated row by row, with diagonal products giving terms at the ends and the last row giving the remaining integral" style="width:100%;height:auto;display:block;max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;">
+<defs>
+<g>
+<g id="fig-essay-table-method-table-glyph-0-0">
+<path d="M 6.859375 -2.203125 C 6.859375 -3.359375 6.203125 -3.9375 4.640625 -4.3125 L 3.453125 -4.59375 C 2.4375 -4.84375 2 -5.171875 2 -5.71875 C 2 -6.4375 2.640625 -6.90625 3.65625 -6.90625 C 4.65625 -6.90625 5.203125 -6.46875 5.234375 -5.640625 L 6.546875 -5.640625 C 6.53125 -7.1875 5.515625 -8.046875 3.703125 -8.046875 C 1.875 -8.046875 0.703125 -7.109375 0.703125 -5.65625 C 0.703125 -4.4375 1.328125 -3.859375 3.1875 -3.40625 L 4.34375 -3.125 C 5.21875 -2.90625 5.5625 -2.65625 5.5625 -2.09375 C 5.5625 -1.359375 4.828125 -0.921875 3.734375 -0.921875 C 2.609375 -0.921875 1.984375 -1.1875 1.828125 -2.390625 L 0.515625 -2.390625 C 0.5625 -0.578125 1.578125 0.21875 3.625 0.21875 C 5.59375 0.21875 6.859375 -0.6875 6.859375 -2.203125 Z M 6.859375 -2.203125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-1">
+<path d="M 2.28125 0 L 2.28125 -7.828125 L 1.046875 -7.828125 L 1.046875 0 Z M 2.453125 -9 L 2.453125 -10.5625 L 0.890625 -10.5625 L 0.890625 -9 Z M 2.453125 -9 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-2">
+<path d="M 7.296875 -1.28125 L 7.296875 -7.828125 L 6.15625 -7.828125 L 6.15625 -6.6875 C 5.53125 -7.625 4.765625 -8.046875 3.765625 -8.046875 C 1.78125 -8.046875 0.4375 -6.375 0.4375 -3.84375 C 0.4375 -1.375 1.828125 0.21875 3.65625 0.21875 C 4.640625 0.21875 5.328125 -0.1875 6.15625 -1.1875 L 6.15625 -0.65625 C 6.15625 1.421875 5.296875 2.203125 3.859375 2.203125 C 2.875 2.203125 2.109375 1.859375 1.953125 0.890625 L 0.6875 0.890625 C 0.828125 2.375 1.96875 3.25 3.8125 3.25 C 6.265625 3.25 7.296875 2.171875 7.296875 -1.28125 Z M 6.03125 -3.875 C 6.03125 -2 5.234375 -0.921875 3.90625 -0.921875 C 2.546875 -0.921875 1.734375 -2.015625 1.734375 -3.90625 C 1.734375 -5.796875 2.5625 -6.90625 3.90625 -6.90625 C 5.25 -6.90625 6.03125 -5.765625 6.03125 -3.875 Z M 6.03125 -3.875 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-3">
+<path d="M 7.28125 0 L 7.28125 -5.921875 C 7.28125 -7.21875 6.296875 -8.046875 4.796875 -8.046875 C 3.625 -8.046875 2.890625 -7.609375 2.203125 -6.515625 L 2.203125 -7.828125 L 1.046875 -7.828125 L 1.046875 0 L 2.28125 0 L 2.28125 -4.3125 C 2.28125 -5.921875 3.15625 -6.953125 4.421875 -6.953125 C 5.40625 -6.953125 6.03125 -6.359375 6.03125 -5.421875 L 6.03125 0 Z M 7.28125 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-4">
+<path d="M 7.390625 0 L 7.390625 -10.890625 L 6.15625 -10.890625 L 6.15625 -6.84375 C 5.625 -7.640625 4.796875 -8.046875 3.75 -8.046875 C 1.71875 -8.046875 0.390625 -6.484375 0.390625 -3.984375 C 0.390625 -1.34375 1.6875 0.21875 3.796875 0.21875 C 4.875 0.21875 5.609375 -0.171875 6.28125 -1.15625 L 6.28125 0 Z M 6.15625 -3.890625 C 6.15625 -2.078125 5.28125 -0.9375 3.96875 -0.9375 C 2.59375 -0.9375 1.6875 -2.09375 1.6875 -3.90625 C 1.6875 -5.734375 2.59375 -6.890625 3.953125 -6.890625 C 5.296875 -6.890625 6.15625 -5.6875 6.15625 -3.890625 Z M 6.15625 -3.890625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-5">
+<path d="M 7.703125 -6.8125 L 7.703125 -7.828125 L 6.40625 -7.828125 L 6.40625 -9.046875 C 6.40625 -9.578125 6.703125 -9.84375 7.28125 -9.84375 C 7.375 -9.84375 7.421875 -9.84375 7.703125 -9.828125 L 7.703125 -10.859375 C 7.421875 -10.921875 7.265625 -10.9375 7 -10.9375 C 5.859375 -10.9375 5.171875 -10.28125 5.171875 -9.15625 L 5.171875 -7.828125 L 2.546875 -7.828125 L 2.546875 -9.046875 C 2.546875 -9.578125 2.859375 -9.84375 3.421875 -9.84375 C 3.53125 -9.84375 3.5625 -9.84375 3.859375 -9.828125 L 3.859375 -10.859375 C 3.5625 -10.921875 3.40625 -10.9375 3.15625 -10.9375 C 2 -10.9375 1.3125 -10.28125 1.3125 -9.15625 L 1.3125 -7.828125 L 0.265625 -7.828125 L 0.265625 -6.8125 L 1.3125 -6.8125 L 1.3125 0 L 2.546875 0 L 2.546875 -6.8125 L 5.171875 -6.8125 L 5.171875 0 L 6.40625 0 L 6.40625 -6.8125 Z M 7.703125 -6.8125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-6">
+<path d="M 7.65625 -3.5625 C 7.65625 -4.6875 7.578125 -5.40625 7.34375 -5.984375 C 6.84375 -7.28125 5.640625 -8.046875 4.1875 -8.046875 C 2 -8.046875 0.59375 -6.4375 0.59375 -3.875 C 0.59375 -1.296875 1.953125 0.21875 4.15625 0.21875 C 5.9375 0.21875 7.1875 -0.796875 7.5 -2.375 L 6.25 -2.375 C 5.90625 -1.34375 5.203125 -0.921875 4.203125 -0.921875 C 2.890625 -0.921875 1.921875 -1.765625 1.890625 -3.5625 Z M 6.328125 -4.65625 C 6.328125 -4.65625 6.328125 -4.59375 6.3125 -4.578125 L 1.921875 -4.578125 C 2.03125 -5.953125 2.90625 -6.90625 4.171875 -6.90625 C 5.390625 -6.90625 6.328125 -5.890625 6.328125 -4.65625 Z M 6.328125 -4.65625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-7">
+<path d="M 4.796875 -6.734375 L 4.796875 -8 C 4.578125 -8.03125 4.484375 -8.046875 4.3125 -8.046875 C 3.515625 -8.046875 2.890625 -7.578125 2.1875 -6.40625 L 2.1875 -7.828125 L 1.046875 -7.828125 L 1.046875 0 L 2.28125 0 L 2.28125 -4.0625 C 2.28125 -5.828125 2.875 -6.703125 4.796875 -6.734375 Z M 4.796875 -6.734375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-8">
+<path d="M 3.796875 0 L 3.796875 -1.046875 C 3.625 -1 3.4375 -0.984375 3.203125 -0.984375 C 2.65625 -0.984375 2.515625 -1.140625 2.515625 -1.6875 L 2.515625 -6.8125 L 3.796875 -6.8125 L 3.796875 -7.828125 L 2.515625 -7.828125 L 2.515625 -9.984375 L 1.265625 -9.984375 L 1.265625 -7.828125 L 0.203125 -7.828125 L 0.203125 -6.8125 L 1.265625 -6.8125 L 1.265625 -1.140625 C 1.265625 -0.34375 1.8125 0.109375 2.78125 0.109375 C 3.078125 0.109375 3.375 0.078125 3.796875 0 Z M 3.796875 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-9">
+<path d="M 7.984375 -0.03125 L 7.984375 -0.96875 C 7.859375 -0.9375 7.796875 -0.9375 7.71875 -0.9375 C 7.296875 -0.9375 7.046875 -1.171875 7.046875 -1.546875 L 7.046875 -5.921875 C 7.046875 -7.296875 6.03125 -8.046875 4.109375 -8.046875 C 2.203125 -8.046875 1.046875 -7.3125 0.96875 -5.515625 L 2.21875 -5.515625 C 2.328125 -6.46875 2.890625 -6.90625 4.0625 -6.90625 C 5.1875 -6.90625 5.8125 -6.484375 5.8125 -5.734375 L 5.8125 -5.40625 C 5.8125 -4.890625 5.5 -4.65625 4.515625 -4.546875 C 2.75 -4.3125 2.484375 -4.25 2 -4.0625 C 1.09375 -3.6875 0.625 -2.984375 0.625 -2.03125 C 0.625 -0.609375 1.609375 0.21875 3.203125 0.21875 C 4.203125 0.21875 5.171875 -0.1875 5.859375 -0.921875 C 5.984375 -0.328125 6.53125 0.109375 7.140625 0.109375 C 7.390625 0.109375 7.59375 0.078125 7.984375 -0.03125 Z M 5.8125 -2.703125 C 5.8125 -1.578125 4.671875 -0.859375 3.46875 -0.859375 C 2.5 -0.859375 1.921875 -1.203125 1.921875 -2.0625 C 1.921875 -2.890625 2.484375 -3.234375 3.8125 -3.4375 C 5.125 -3.609375 5.390625 -3.671875 5.8125 -3.875 Z M 5.8125 -2.703125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-10">
+<path d="M 7.625 -3.859375 C 7.625 -6.5625 6.3125 -8.046875 4.0625 -8.046875 C 1.859375 -8.046875 0.53125 -6.546875 0.53125 -3.90625 C 0.53125 -1.28125 1.859375 0.21875 4.078125 0.21875 C 6.28125 0.21875 7.625 -1.28125 7.625 -3.859375 Z M 6.3125 -3.875 C 6.3125 -2.03125 5.453125 -0.921875 4.078125 -0.921875 C 2.6875 -0.921875 1.84375 -2.015625 1.84375 -3.90625 C 1.84375 -5.796875 2.6875 -6.90625 4.078125 -6.90625 C 5.484375 -6.90625 6.3125 -5.8125 6.3125 -3.875 Z M 6.3125 -3.875 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-11">
+<path d="M 2.25 0 L 2.25 -10.890625 L 1.015625 -10.890625 L 1.015625 0 Z M 2.25 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-12">
+<path d="M 10.578125 -7.828125 L 9.171875 -7.828125 L 7.625 -1.734375 L 6.078125 -7.828125 L 4.5625 -7.828125 L 3.0625 -1.734375 L 1.46875 -7.828125 L 0.09375 -7.828125 L 2.359375 0 L 3.765625 0 L 5.265625 -6.140625 L 6.859375 0 L 8.28125 0 Z M 10.578125 -7.828125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-13">
+<path d="M 2.875 0.234375 L 2.875 -1.546875 L 1.296875 -1.546875 L 1.296875 0 L 2.203125 0 L 2.203125 0.265625 C 2.203125 1.296875 2 1.59375 1.296875 1.625 L 1.296875 2.203125 C 2.34375 2.203125 2.875 1.53125 2.875 0.234375 Z M 2.875 0.234375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-14">
+<path d="M 7.203125 0 L 7.203125 -7.828125 L 5.953125 -7.828125 L 5.953125 -3.515625 C 5.953125 -1.90625 5.125 -0.859375 3.828125 -0.859375 C 2.84375 -0.859375 2.203125 -1.46875 2.203125 -2.40625 L 2.203125 -7.828125 L 0.96875 -7.828125 L 0.96875 -1.90625 C 0.96875 -0.609375 1.9375 0.21875 3.46875 0.21875 C 4.609375 0.21875 5.34375 -0.171875 6.078125 -1.203125 L 6.078125 0 Z M 7.203125 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-15">
+<path d="M 7.265625 0 L 7.265625 -5.921875 C 7.265625 -7.234375 6.3125 -8.046875 4.796875 -8.046875 C 3.6875 -8.046875 3.015625 -7.703125 2.28125 -6.75 L 2.28125 -10.890625 L 1.046875 -10.890625 L 1.046875 0 L 2.28125 0 L 2.28125 -4.3125 C 2.28125 -5.921875 3.125 -6.953125 4.40625 -6.953125 C 5.28125 -6.953125 6.015625 -6.453125 6.015625 -5.421875 L 6.015625 0 Z M 7.265625 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-0-16">
+<path d="M 2.859375 0 L 2.859375 -1.546875 L 1.296875 -1.546875 L 1.296875 0 Z M 2.859375 -6.28125 L 2.859375 -7.828125 L 1.296875 -7.828125 L 1.296875 -6.28125 Z M 2.859375 -6.28125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-1-0">
+<path d="M 14.390625 -4.984375 C 14.390625 -5.203125 14.203125 -5.375 13.984375 -5.375 L 8.140625 -5.375 L 8.140625 -11.21875 C 8.140625 -11.4375 7.96875 -11.609375 7.75 -11.609375 C 7.53125 -11.609375 7.34375 -11.4375 7.34375 -11.21875 L 7.34375 -5.375 L 1.515625 -5.375 C 1.296875 -5.375 1.109375 -5.203125 1.109375 -4.984375 C 1.109375 -4.765625 1.296875 -4.578125 1.515625 -4.578125 L 7.34375 -4.578125 L 7.34375 1.25 C 7.34375 1.46875 7.53125 1.65625 7.75 1.65625 C 7.96875 1.65625 8.140625 1.46875 8.140625 1.25 L 8.140625 -4.578125 L 13.984375 -4.578125 C 14.203125 -4.578125 14.390625 -4.765625 14.390625 -4.984375 Z M 14.390625 -4.984375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-1-1">
+<path d="M 14.390625 -4.984375 C 14.390625 -5.203125 14.203125 -5.375 13.984375 -5.375 L 1.515625 -5.375 C 1.296875 -5.375 1.109375 -5.203125 1.109375 -4.984375 C 1.109375 -4.765625 1.296875 -4.578125 1.515625 -4.578125 L 13.984375 -4.578125 C 14.203125 -4.578125 14.390625 -4.765625 14.390625 -4.984375 Z M 14.390625 -4.984375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-1-2">
+<path d="M 10.8125 -2.84375 C 10.8125 -3.046875 10.640625 -3.046875 10.578125 -3.046875 C 10.375 -3.046875 10.359375 -2.96875 10.296875 -2.6875 C 10.015625 -1.578125 9.640625 -0.21875 8.8125 -0.21875 C 8.390625 -0.21875 8.1875 -0.484375 8.1875 -1.140625 C 8.1875 -1.578125 8.421875 -2.515625 8.59375 -3.203125 L 9.140625 -5.359375 C 9.203125 -5.65625 9.40625 -6.421875 9.484375 -6.71875 C 9.578125 -7.171875 9.78125 -7.921875 9.78125 -8.046875 C 9.78125 -8.40625 9.5 -8.59375 9.203125 -8.59375 C 9.109375 -8.59375 8.59375 -8.5625 8.421875 -7.890625 L 6.9375 -1.890625 C 6.90625 -1.8125 6.109375 -0.21875 4.65625 -0.21875 C 3.625 -0.21875 3.421875 -1.109375 3.421875 -1.859375 C 3.421875 -2.96875 3.984375 -4.546875 4.5 -5.921875 C 4.734375 -6.515625 4.84375 -6.796875 4.84375 -7.171875 C 4.84375 -8.0625 4.203125 -8.8125 3.203125 -8.8125 C 1.3125 -8.8125 0.578125 -5.921875 0.578125 -5.734375 C 0.578125 -5.53125 0.8125 -5.53125 0.8125 -5.53125 C 1.015625 -5.53125 1.03125 -5.578125 1.140625 -5.890625 C 1.640625 -7.625 2.390625 -8.359375 3.140625 -8.359375 C 3.328125 -8.359375 3.640625 -8.34375 3.640625 -7.703125 C 3.640625 -7.234375 3.421875 -6.65625 3.3125 -6.359375 C 2.5625 -4.375 2.15625 -3.140625 2.15625 -2.171875 C 2.15625 -0.28125 3.53125 0.21875 4.609375 0.21875 C 5.921875 0.21875 6.640625 -0.671875 6.96875 -1.109375 C 7.1875 -0.296875 7.890625 0.21875 8.75 0.21875 C 9.4375 0.21875 9.90625 -0.234375 10.21875 -0.875 C 10.5625 -1.59375 10.8125 -2.84375 10.8125 -2.84375 Z M 10.8125 -2.84375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-1-3">
+<path d="M 9.328125 -7.40625 C 9.328125 -8.484375 8.8125 -8.8125 8.453125 -8.8125 C 7.953125 -8.8125 7.46875 -8.28125 7.46875 -7.84375 C 7.46875 -7.59375 7.5625 -7.46875 7.796875 -7.25 C 8.203125 -6.859375 8.46875 -6.328125 8.46875 -5.625 C 8.46875 -4.78125 7.25 -0.21875 4.921875 -0.21875 C 3.90625 -0.21875 3.453125 -0.921875 3.453125 -1.953125 C 3.453125 -3.0625 3.984375 -4.515625 4.609375 -6.171875 C 4.734375 -6.515625 4.84375 -6.796875 4.84375 -7.171875 C 4.84375 -8.0625 4.203125 -8.8125 3.203125 -8.8125 C 1.328125 -8.8125 0.578125 -5.921875 0.578125 -5.734375 C 0.578125 -5.53125 0.8125 -5.53125 0.8125 -5.53125 C 1.015625 -5.53125 1.03125 -5.578125 1.140625 -5.890625 C 1.71875 -7.90625 2.5625 -8.359375 3.140625 -8.359375 C 3.3125 -8.359375 3.640625 -8.359375 3.640625 -7.734375 C 3.640625 -7.234375 3.453125 -6.6875 3.3125 -6.328125 C 2.4375 -4.03125 2.171875 -3.109375 2.171875 -2.25 C 2.171875 -0.09375 3.921875 0.21875 4.84375 0.21875 C 8.1875 0.21875 9.328125 -6.375 9.328125 -7.40625 Z M 9.328125 -7.40625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-1-4">
+<path d="M 5 -14.140625 C 5 -14.5625 4.65625 -14.90625 4.25 -14.90625 C 3.9375 -14.90625 3.671875 -14.703125 3.578125 -14.484375 L 1.1875 -8.5625 L 1.734375 -8.5625 L 4.875 -13.765625 C 4.953125 -13.859375 5 -14 5 -14.140625 Z M 5 -14.140625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-2-0">
+<path d="M 11.359375 -2.984375 C 11.359375 -3.203125 11.171875 -3.203125 11.109375 -3.203125 C 10.90625 -3.203125 10.875 -3.125 10.8125 -2.828125 C 10.53125 -1.65625 10.125 -0.234375 9.25 -0.234375 C 8.8125 -0.234375 8.59375 -0.5 8.59375 -1.1875 C 8.59375 -1.65625 8.84375 -2.640625 9.015625 -3.375 L 9.609375 -5.625 C 9.671875 -5.9375 9.875 -6.734375 9.953125 -7.046875 C 10.0625 -7.53125 10.265625 -8.328125 10.265625 -8.453125 C 10.265625 -8.828125 9.984375 -9.015625 9.671875 -9.015625 C 9.5625 -9.015625 9.015625 -9 8.84375 -8.28125 L 7.28125 -1.984375 C 7.265625 -1.90625 6.421875 -0.234375 4.890625 -0.234375 C 3.8125 -0.234375 3.59375 -1.171875 3.59375 -1.953125 C 3.59375 -3.125 4.1875 -4.765625 4.734375 -6.21875 C 4.984375 -6.84375 5.078125 -7.140625 5.078125 -7.53125 C 5.078125 -8.46875 4.421875 -9.25 3.375 -9.25 C 1.375 -9.25 0.609375 -6.21875 0.609375 -6.03125 C 0.609375 -5.8125 0.859375 -5.8125 0.859375 -5.8125 C 1.0625 -5.8125 1.09375 -5.859375 1.1875 -6.1875 C 1.71875 -8.015625 2.515625 -8.78125 3.3125 -8.78125 C 3.5 -8.78125 3.828125 -8.765625 3.828125 -8.09375 C 3.828125 -7.59375 3.59375 -6.984375 3.46875 -6.671875 C 2.703125 -4.609375 2.265625 -3.3125 2.265625 -2.28125 C 2.265625 -0.296875 3.703125 0.234375 4.828125 0.234375 C 6.21875 0.234375 6.96875 -0.71875 7.328125 -1.171875 C 7.546875 -0.3125 8.28125 0.234375 9.1875 0.234375 C 9.921875 0.234375 10.390625 -0.25 10.734375 -0.921875 C 11.09375 -1.671875 11.359375 -2.984375 11.359375 -2.984375 Z M 11.359375 -2.984375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-2-1">
+<path d="M 9.796875 -7.78125 C 9.796875 -8.90625 9.25 -9.25 8.875 -9.25 C 8.34375 -9.25 7.84375 -8.703125 7.84375 -8.25 C 7.84375 -7.96875 7.953125 -7.84375 8.1875 -7.609375 C 8.625 -7.203125 8.890625 -6.65625 8.890625 -5.90625 C 8.890625 -5.015625 7.609375 -0.234375 5.171875 -0.234375 C 4.09375 -0.234375 3.625 -0.96875 3.625 -2.046875 C 3.625 -3.21875 4.1875 -4.75 4.828125 -6.484375 C 4.984375 -6.84375 5.078125 -7.140625 5.078125 -7.53125 C 5.078125 -8.46875 4.421875 -9.25 3.375 -9.25 C 1.40625 -9.25 0.609375 -6.21875 0.609375 -6.03125 C 0.609375 -5.8125 0.859375 -5.8125 0.859375 -5.8125 C 1.0625 -5.8125 1.09375 -5.859375 1.1875 -6.1875 C 1.796875 -8.3125 2.703125 -8.78125 3.3125 -8.78125 C 3.46875 -8.78125 3.828125 -8.78125 3.828125 -8.125 C 3.828125 -7.59375 3.625 -7.03125 3.46875 -6.65625 C 2.546875 -4.21875 2.28125 -3.265625 2.28125 -2.359375 C 2.28125 -0.109375 4.125 0.234375 5.078125 0.234375 C 8.59375 0.234375 9.796875 -6.6875 9.796875 -7.78125 Z M 9.796875 -7.78125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-2-2">
+<path d="M 5.25 -14.859375 C 5.25 -15.296875 4.890625 -15.65625 4.453125 -15.65625 C 4.140625 -15.65625 3.84375 -15.4375 3.765625 -15.203125 L 1.25 -9 L 1.8125 -9 L 5.125 -14.453125 C 5.203125 -14.5625 5.25 -14.703125 5.25 -14.859375 Z M 5.25 -14.859375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-0">
+<path d="M 7.46875 -0.03125 L 7.46875 -0.90625 C 7.34375 -0.875 7.28125 -0.875 7.21875 -0.875 C 6.8125 -0.875 6.578125 -1.09375 6.578125 -1.453125 L 6.578125 -5.53125 C 6.578125 -6.828125 5.640625 -7.515625 3.84375 -7.515625 C 2.0625 -7.515625 0.984375 -6.84375 0.90625 -5.15625 L 2.078125 -5.15625 C 2.171875 -6.046875 2.703125 -6.453125 3.796875 -6.453125 C 4.84375 -6.453125 5.421875 -6.0625 5.421875 -5.359375 L 5.421875 -5.046875 C 5.421875 -4.5625 5.140625 -4.359375 4.21875 -4.234375 C 2.5625 -4.03125 2.3125 -3.984375 1.875 -3.796875 C 1.015625 -3.453125 0.59375 -2.796875 0.59375 -1.890625 C 0.59375 -0.578125 1.5 0.203125 2.984375 0.203125 C 3.921875 0.203125 4.828125 -0.1875 5.46875 -0.859375 C 5.59375 -0.3125 6.09375 0.09375 6.671875 0.09375 C 6.90625 0.09375 7.09375 0.0625 7.46875 -0.03125 Z M 5.421875 -2.53125 C 5.421875 -1.484375 4.375 -0.8125 3.234375 -0.8125 C 2.328125 -0.8125 1.796875 -1.125 1.796875 -1.921875 C 1.796875 -2.6875 2.3125 -3.03125 3.5625 -3.203125 C 4.78125 -3.375 5.03125 -3.4375 5.421875 -3.609375 Z M 5.421875 -2.53125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-1">
+<path d="M 3.546875 0 L 3.546875 -0.984375 C 3.390625 -0.9375 3.203125 -0.921875 2.984375 -0.921875 C 2.484375 -0.921875 2.34375 -1.0625 2.34375 -1.578125 L 2.34375 -6.359375 L 3.546875 -6.359375 L 3.546875 -7.3125 L 2.34375 -7.3125 L 2.34375 -9.328125 L 1.1875 -9.328125 L 1.1875 -7.3125 L 0.203125 -7.3125 L 0.203125 -6.359375 L 1.1875 -6.359375 L 1.1875 -1.0625 C 1.1875 -0.328125 1.6875 0.09375 2.59375 0.09375 C 2.875 0.09375 3.15625 0.0625 3.546875 0 Z M 3.546875 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-2">
+<path d="M 6.78125 0 L 6.78125 -5.53125 C 6.78125 -6.75 5.90625 -7.515625 4.484375 -7.515625 C 3.453125 -7.515625 2.8125 -7.203125 2.140625 -6.3125 L 2.140625 -10.171875 L 0.984375 -10.171875 L 0.984375 0 L 2.140625 0 L 2.140625 -4.03125 C 2.140625 -5.53125 2.921875 -6.5 4.109375 -6.5 C 4.9375 -6.5 5.625 -6.03125 5.625 -5.0625 L 5.625 0 Z M 6.78125 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-3">
+<path d="M 7.15625 -3.328125 C 7.15625 -4.375 7.078125 -5.046875 6.859375 -5.59375 C 6.390625 -6.796875 5.28125 -7.515625 3.90625 -7.515625 C 1.875 -7.515625 0.5625 -6.015625 0.5625 -3.609375 C 0.5625 -1.21875 1.828125 0.203125 3.875 0.203125 C 5.546875 0.203125 6.71875 -0.734375 7 -2.21875 L 5.828125 -2.21875 C 5.515625 -1.25 4.859375 -0.859375 3.921875 -0.859375 C 2.703125 -0.859375 1.796875 -1.640625 1.765625 -3.328125 Z M 5.921875 -4.359375 C 5.921875 -4.359375 5.921875 -4.296875 5.90625 -4.265625 L 1.796875 -4.265625 C 1.890625 -5.5625 2.71875 -6.453125 3.890625 -6.453125 C 5.03125 -6.453125 5.921875 -5.5 5.921875 -4.359375 Z M 5.921875 -4.359375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-4">
+<path d="M 6.796875 0 L 6.796875 -5.53125 C 6.796875 -6.734375 5.890625 -7.515625 4.484375 -7.515625 C 3.390625 -7.515625 2.6875 -7.109375 2.046875 -6.078125 L 2.046875 -7.3125 L 0.984375 -7.3125 L 0.984375 0 L 2.140625 0 L 2.140625 -4.03125 C 2.140625 -5.53125 2.9375 -6.5 4.125 -6.5 C 5.046875 -6.5 5.640625 -5.9375 5.640625 -5.0625 L 5.640625 0 Z M 6.796875 0 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-5">
+<path d="M 6.90625 0 L 6.90625 -10.171875 L 5.75 -10.171875 L 5.75 -6.390625 C 5.265625 -7.125 4.484375 -7.515625 3.5 -7.515625 C 1.609375 -7.515625 0.359375 -6.0625 0.359375 -3.71875 C 0.359375 -1.25 1.578125 0.203125 3.546875 0.203125 C 4.546875 0.203125 5.25 -0.171875 5.875 -1.078125 L 5.875 0 Z M 5.75 -3.625 C 5.75 -1.9375 4.9375 -0.875 3.71875 -0.875 C 2.421875 -0.875 1.578125 -1.953125 1.578125 -3.65625 C 1.578125 -5.359375 2.421875 -6.4375 3.703125 -6.4375 C 4.953125 -6.4375 5.75 -5.3125 5.75 -3.625 Z M 5.75 -3.625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-6">
+<path d="M 6.40625 -2.046875 C 6.40625 -3.140625 5.796875 -3.6875 4.34375 -4.03125 L 3.21875 -4.296875 C 2.28125 -4.515625 1.875 -4.828125 1.875 -5.34375 C 1.875 -6.015625 2.46875 -6.453125 3.421875 -6.453125 C 4.359375 -6.453125 4.859375 -6.046875 4.890625 -5.28125 L 6.109375 -5.28125 C 6.09375 -6.71875 5.15625 -7.515625 3.453125 -7.515625 C 1.765625 -7.515625 0.65625 -6.640625 0.65625 -5.28125 C 0.65625 -4.140625 1.234375 -3.59375 2.96875 -3.1875 L 4.0625 -2.921875 C 4.875 -2.71875 5.1875 -2.484375 5.1875 -1.953125 C 5.1875 -1.265625 4.5 -0.859375 3.484375 -0.859375 C 2.4375 -0.859375 1.859375 -1.109375 1.703125 -2.234375 L 0.46875 -2.234375 C 0.53125 -0.546875 1.484375 0.203125 3.390625 0.203125 C 5.234375 0.203125 6.40625 -0.640625 6.40625 -2.046875 Z M 6.40625 -2.046875 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-3-7">
+<path d="M 2.671875 0 L 2.671875 -1.453125 L 1.21875 -1.453125 L 1.21875 0 Z M 2.671875 -5.859375 L 2.671875 -7.3125 L 1.21875 -7.3125 L 1.21875 -5.859375 Z M 2.671875 -5.859375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-0">
+<path d="M 10.78125 -3.734375 C 10.78125 -3.90625 10.65625 -4.03125 10.484375 -4.03125 L 1.140625 -4.03125 C 0.96875 -4.03125 0.84375 -3.90625 0.84375 -3.734375 C 0.84375 -3.5625 0.96875 -3.4375 1.140625 -3.4375 L 10.484375 -3.4375 C 10.65625 -3.4375 10.78125 -3.5625 10.78125 -3.734375 Z M 10.78125 -3.734375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-1">
+<path d="M 9.09375 -10.78125 C 9.09375 -11.5 8.34375 -12.03125 7.453125 -12.03125 C 6.03125 -12.03125 5.453125 -10.578125 5.203125 -9.4375 C 5.015625 -8.625 4.484375 -4.40625 4.34375 -2.59375 L 4.0625 1.125 C 3.875 3.5625 3.328125 4.25 2.484375 4.25 C 2.28125 4.25 1.84375 4.203125 1.53125 3.921875 C 1.953125 3.875 2.078125 3.53125 2.078125 3.3125 C 2.078125 2.890625 1.75 2.6875 1.46875 2.6875 C 1.171875 2.6875 0.84375 2.890625 0.84375 3.328125 C 0.84375 4.046875 1.578125 4.578125 2.484375 4.578125 C 3.90625 4.578125 4.609375 3.265625 4.9375 1.921875 C 5.140625 1.15625 5.671875 -3.203125 5.796875 -4.859375 L 6.078125 -8.578125 C 6.28125 -11.328125 6.796875 -11.703125 7.46875 -11.703125 C 7.625 -11.703125 8.078125 -11.671875 8.40625 -11.375 C 7.984375 -11.328125 7.859375 -10.984375 7.859375 -10.765625 C 7.859375 -10.34375 8.1875 -10.140625 8.46875 -10.140625 C 8.765625 -10.140625 9.09375 -10.34375 9.09375 -10.78125 Z M 9.09375 -10.78125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-2">
+<path d="M 8.109375 -2.140625 C 8.109375 -2.28125 7.984375 -2.28125 7.9375 -2.28125 C 7.78125 -2.28125 7.765625 -2.21875 7.71875 -2.015625 C 7.515625 -1.1875 7.234375 -0.171875 6.609375 -0.171875 C 6.28125 -0.171875 6.140625 -0.359375 6.140625 -0.84375 C 6.140625 -1.1875 6.3125 -1.875 6.4375 -2.40625 L 6.859375 -4.015625 C 6.90625 -4.25 7.046875 -4.8125 7.109375 -5.03125 C 7.1875 -5.375 7.328125 -5.9375 7.328125 -6.03125 C 7.328125 -6.296875 7.125 -6.4375 6.90625 -6.4375 C 6.828125 -6.4375 6.4375 -6.421875 6.3125 -5.921875 L 5.203125 -1.421875 C 5.1875 -1.359375 4.578125 -0.171875 3.5 -0.171875 C 2.71875 -0.171875 2.5625 -0.84375 2.5625 -1.390625 C 2.5625 -2.21875 2.984375 -3.40625 3.375 -4.4375 C 3.5625 -4.890625 3.625 -5.09375 3.625 -5.375 C 3.625 -6.046875 3.15625 -6.609375 2.40625 -6.609375 C 0.984375 -6.609375 0.4375 -4.4375 0.4375 -4.296875 C 0.4375 -4.15625 0.609375 -4.15625 0.609375 -4.15625 C 0.765625 -4.15625 0.78125 -4.1875 0.84375 -4.421875 C 1.21875 -5.71875 1.796875 -6.28125 2.359375 -6.28125 C 2.5 -6.28125 2.734375 -6.265625 2.734375 -5.78125 C 2.734375 -5.421875 2.5625 -4.984375 2.484375 -4.765625 C 1.921875 -3.28125 1.609375 -2.359375 1.609375 -1.625 C 1.609375 -0.203125 2.640625 0.171875 3.453125 0.171875 C 4.4375 0.171875 4.96875 -0.515625 5.234375 -0.84375 C 5.390625 -0.21875 5.921875 0.171875 6.5625 0.171875 C 7.078125 0.171875 7.421875 -0.171875 7.65625 -0.65625 C 7.921875 -1.1875 8.109375 -2.140625 8.109375 -2.140625 Z M 8.109375 -2.140625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-3">
+<path d="M 3.75 -10.609375 C 3.75 -10.921875 3.5 -11.171875 3.1875 -11.171875 C 2.953125 -11.171875 2.75 -11.03125 2.6875 -10.859375 L 0.890625 -6.421875 L 1.296875 -6.421875 L 3.65625 -10.328125 C 3.71875 -10.390625 3.75 -10.5 3.75 -10.609375 Z M 3.75 -10.609375 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-4">
+<path d="M 6.984375 -5.5625 C 6.984375 -6.359375 6.609375 -6.609375 6.328125 -6.609375 C 5.953125 -6.609375 5.59375 -6.21875 5.59375 -5.890625 C 5.59375 -5.6875 5.671875 -5.59375 5.84375 -5.4375 C 6.15625 -5.140625 6.34375 -4.75 6.34375 -4.21875 C 6.34375 -3.578125 5.4375 -0.171875 3.6875 -0.171875 C 2.921875 -0.171875 2.578125 -0.6875 2.578125 -1.46875 C 2.578125 -2.296875 2.984375 -3.390625 3.453125 -4.625 C 3.5625 -4.890625 3.625 -5.09375 3.625 -5.375 C 3.625 -6.046875 3.15625 -6.609375 2.40625 -6.609375 C 1 -6.609375 0.4375 -4.4375 0.4375 -4.296875 C 0.4375 -4.15625 0.609375 -4.15625 0.609375 -4.15625 C 0.765625 -4.15625 0.78125 -4.1875 0.84375 -4.421875 C 1.28125 -5.9375 1.921875 -6.28125 2.359375 -6.28125 C 2.484375 -6.28125 2.734375 -6.28125 2.734375 -5.796875 C 2.734375 -5.421875 2.578125 -5.015625 2.484375 -4.75 C 1.828125 -3.015625 1.625 -2.328125 1.625 -1.6875 C 1.625 -0.078125 2.9375 0.171875 3.625 0.171875 C 6.140625 0.171875 6.984375 -4.78125 6.984375 -5.5625 Z M 6.984375 -5.5625 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-5">
+<path d="M 7.703125 -10.203125 C 7.703125 -10.203125 7.703125 -10.359375 7.515625 -10.359375 C 7.296875 -10.359375 5.875 -10.234375 5.609375 -10.203125 C 5.5 -10.1875 5.40625 -10.109375 5.40625 -9.921875 C 5.40625 -9.734375 5.546875 -9.734375 5.765625 -9.734375 C 6.484375 -9.734375 6.515625 -9.640625 6.515625 -9.484375 L 6.46875 -9.1875 L 5.578125 -5.640625 C 5.296875 -6.203125 4.875 -6.609375 4.203125 -6.609375 C 2.453125 -6.609375 0.59375 -4.40625 0.59375 -2.21875 C 0.59375 -0.828125 1.421875 0.171875 2.578125 0.171875 C 2.890625 0.171875 3.625 0.109375 4.53125 -0.953125 C 4.640625 -0.328125 5.171875 0.171875 5.890625 0.171875 C 6.40625 0.171875 6.75 -0.171875 6.984375 -0.65625 C 7.25 -1.1875 7.4375 -2.140625 7.4375 -2.140625 C 7.4375 -2.28125 7.296875 -2.28125 7.265625 -2.28125 C 7.109375 -2.28125 7.09375 -2.21875 7.046875 -2.015625 C 6.796875 -1.046875 6.53125 -0.171875 5.921875 -0.171875 C 5.515625 -0.171875 5.46875 -0.546875 5.46875 -0.84375 C 5.46875 -1.203125 5.5 -1.3125 5.5625 -1.5625 Z M 5.390625 -4.953125 C 5.390625 -4.875 5.359375 -4.78125 5.34375 -4.703125 L 4.59375 -1.78125 C 4.53125 -1.515625 4.53125 -1.484375 4.296875 -1.21875 C 3.640625 -0.40625 3.03125 -0.171875 2.609375 -0.171875 C 1.859375 -0.171875 1.65625 -0.984375 1.65625 -1.5625 C 1.65625 -2.3125 2.140625 -4.15625 2.484375 -4.84375 C 2.9375 -5.71875 3.609375 -6.28125 4.21875 -6.28125 C 5.1875 -6.28125 5.390625 -5.046875 5.390625 -4.953125 Z M 5.390625 -4.953125 "/>
+</g>
+<g id="fig-essay-table-method-table-glyph-4-6">
+<path d="M 7.875 -5.609375 C 7.875 -6.390625 6.984375 -6.609375 6.484375 -6.609375 C 5.609375 -6.609375 5.09375 -5.8125 4.921875 -5.46875 C 4.546875 -6.453125 3.734375 -6.609375 3.296875 -6.609375 C 1.75 -6.609375 0.890625 -4.671875 0.890625 -4.296875 C 0.890625 -4.15625 1.078125 -4.15625 1.078125 -4.15625 C 1.1875 -4.15625 1.234375 -4.1875 1.265625 -4.3125 C 1.78125 -5.90625 2.765625 -6.28125 3.265625 -6.28125 C 3.5625 -6.28125 4.078125 -6.140625 4.078125 -5.265625 C 4.078125 -4.8125 3.828125 -3.8125 3.265625 -1.71875 C 3.03125 -0.796875 2.515625 -0.171875 1.859375 -0.171875 C 1.765625 -0.171875 1.421875 -0.171875 1.109375 -0.359375 C 1.484375 -0.4375 1.8125 -0.75 1.8125 -1.171875 C 1.8125 -1.5625 1.484375 -1.6875 1.25 -1.6875 C 0.8125 -1.6875 0.4375 -1.296875 0.4375 -0.828125 C 0.4375 -0.140625 1.1875 0.171875 1.84375 0.171875 C 2.828125 0.171875 3.359375 -0.875 3.40625 -0.96875 C 3.578125 -0.421875 4.125 0.171875 5.015625 0.171875 C 6.5625 0.171875 7.40625 -1.765625 7.40625 -2.140625 C 7.40625 -2.28125 7.28125 -2.28125 7.234375 -2.28125 C 7.09375 -2.28125 7.0625 -2.21875 7.03125 -2.125 C 6.546875 -0.515625 5.53125 -0.171875 5.046875 -0.171875 C 4.46875 -0.171875 4.234375 -0.640625 4.234375 -1.15625 C 4.234375 -1.484375 4.3125 -1.8125 4.484375 -2.46875 L 4.984375 -4.515625 C 5.078125 -4.90625 5.421875 -6.28125 6.46875 -6.28125 C 6.546875 -6.28125 6.90625 -6.28125 7.21875 -6.078125 C 6.796875 -6 6.5 -5.625 6.5 -5.265625 C 6.5 -5.03125 6.65625 -4.75 7.0625 -4.75 C 7.390625 -4.75 7.875 -5.015625 7.875 -5.609375 Z M 7.875 -5.609375 "/>
+</g>
+</g>
+<clipPath id="fig-essay-table-method-table-clip-0">
+<path clip-rule="nonzero" d="M 0 0 L 599.984375 0 L 599.984375 295.992188 L 0 295.992188 Z M 0 0 "/>
+</clipPath>
+</defs>
+<g clip-path="url(#fig-essay-table-method-table-clip-0)">
+<path fill-rule="nonzero" fill="#ffffff" fill-opacity="1" d="M 0 0 L 0 295.996094 L 599.992188 295.996094 L 599.992188 0 Z M 0 0 "/>
+</g>
+<path fill-rule="nonzero" fill="#f2f5f7" fill-opacity="1" d="M 40 206 L 40 243.996094 L 409.996094 243.996094 L 409.996094 206 Z M 40 206 "/>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-0" x="61.295285" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="68.767178" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-2" x="72.084698" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-3" x="80.393443" y="29.653881"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-4" x="146.306293" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="154.615038" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-5" x="157.932558" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="165.91254" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="174.221285" y="31.357861"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="179.048127" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-3" x="187.356872" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="195.665617" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="199.819989" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-9" x="203.13751" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="211.446255" y="31.357861"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="215.37647" y="31.357861"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="326.180195" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-3" x="329.497715" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="337.80646" y="29.653881"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="341.736675" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-2" x="350.04542" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="358.354165" y="29.653881"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-9" x="363.255727" y="29.653881"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="371.564472" y="29.653881"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="375.494687" y="29.653881"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="430.188981" y="31.357861"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="435.015824" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-9" x="443.324569" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-4" x="451.633313" y="31.357861"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-10" x="464.096431" y="31.357861"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-5" x="472.405176" y="31.357861"/>
+</g>
+<path fill="none" stroke-width="1.2" stroke-linecap="butt" stroke-linejoin="round" stroke="#d5dce3" stroke-opacity="1" stroke-miterlimit="4" d="M 40.000467 -44.000287 L 560.002627 -44.000287 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.000226667)"/>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-0" x="67.247215" y="79.980294"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-0" x="179.011912" y="79.507299"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-1" x="340.043033" y="82.708262"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="350.419996" y="82.708262"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="356.926519" y="82.708262"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="363.433042" y="82.708262"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-1" x="67.247215" y="127.687737"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-0" x="175.758949" y="132.707678"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="187.725931" y="132.707678"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-1" x="343.296995" y="132.707678"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="353.673958" y="132.707678"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="360.180481" y="132.707678"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-0" x="67.247215" y="179.978127"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-0" x="172.505987" y="182.706095"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="184.472969" y="182.706095"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="190.979492" y="182.706095"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-1" x="346.549957" y="182.706095"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="356.92692" y="182.706095"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-1" x="67.247215" y="227.68557"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-0" x="169.252025" y="232.704512"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="181.219007" y="232.704512"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="187.72553" y="232.704512"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-2-2" x="194.232053" y="232.704512"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-2-1" x="349.802919" y="229.503549"/>
+</g>
+<path fill="none" stroke-width="1.80002" stroke-linecap="butt" stroke-linejoin="round" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 209.998544 -84.000753 L 320.74593 -115.505027 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.000226667)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" stroke-width="1.51877" stroke-linecap="butt" stroke-linejoin="miter" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 6.903906 -0.000252916 L 2.396919 1.780053 L 3.91504 -0.00161296 L 2.397619 -1.777609 Z M 6.903906 -0.000252916 " transform="matrix(0.961779, 0.273587, 0.273587, -0.961779, 317.340508, 114.53672)"/>
+<path fill="none" stroke-width="1.80002" stroke-linecap="butt" stroke-linejoin="round" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 209.998544 -134.001337 L 320.74593 -165.50561 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.000226667)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" stroke-width="1.51877" stroke-linecap="butt" stroke-linejoin="miter" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 6.904049 -0.000756314 L 2.397062 1.779549 L 3.914114 0.00164108 L 2.397762 -1.778112 Z M 6.904049 -0.000756314 " transform="matrix(0.961779, 0.273587, 0.273587, -0.961779, 317.340508, 164.536197)"/>
+<path fill="none" stroke-width="1.80002" stroke-linecap="butt" stroke-linejoin="round" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 209.998544 -184.00192 L 320.74593 -215.506194 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.000226667)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" stroke-width="1.51877" stroke-linecap="butt" stroke-linejoin="miter" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 6.90419 -0.00125009 L 2.397203 1.779056 L 3.914255 0.0011473 L 2.397903 -1.778606 Z M 6.90419 -0.00125009 " transform="matrix(0.961779, 0.273587, 0.273587, -0.961779, 317.340508, 214.535684)"/>
+<path fill="none" stroke-width="1.80002" stroke-linecap="butt" stroke-linejoin="round" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 211.998567 -224.998492 L 320.53499 -224.998492 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.000226667)"/>
+<path fill-rule="nonzero" fill="#b8342a" fill-opacity="1" stroke-width="1.51877" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 6.905803 0.00179793 L 2.397938 1.779162 L 3.91358 0.00179793 L 2.397938 -1.779473 Z M 6.905803 0.00179793 " transform="matrix(0.999988, 0, 0, -0.999988, 316.996622, 224.997892)"/>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-3-0" x="430.188981" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-1" x="437.943812" y="79.978294"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-3-1" x="445.698643" y="79.978294"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-3-2" x="449.50632" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-3" x="457.261151" y="79.978294"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-3-3" x="468.893397" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-4" x="476.648228" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-5" x="484.403058" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-6" x="492.157889" y="79.978294"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-3-7" x="499.131658" y="79.978294"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-0" x="430.188981" y="131.622691"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-2" x="448.998226" y="131.622691"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-3" x="463.722836" y="131.622691"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="473.60566" y="131.622691"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="479.802349" y="131.622691"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-1" x="430.188981" y="182.339099"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-2" x="448.998226" y="182.339099"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="460.395353" y="182.339099"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-3" x="466.592043" y="182.339099"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="476.474867" y="182.339099"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-0" x="430.188981" y="231.620524"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-1-2" x="448.998226" y="231.620524"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="460.395353" y="231.620524"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-4" x="466.592043" y="231.620524"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-1-3" x="472.788733" y="231.620524"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-11" x="124.548547" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-9" x="127.866067" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-0" x="136.174812" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="143.571986" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="151.880731" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-10" x="156.782293" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-12" x="164.9416" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-13" x="174.983823" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-0" x="183.292568" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="190.689742" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="194.844115" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-11" x="198.161635" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-11" x="201.479155" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-14" x="208.951048" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-3" x="217.259793" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-4" x="225.568538" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="233.877283" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="242.186028" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="251.316681" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-15" x="255.396334" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="263.705079" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-1" x="276.168196" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-3" x="279.485717" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-8" x="287.794461" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-6" x="291.724677" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-2" x="300.033422" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-7" x="308.342167" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-0-9" x="313.243728" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-11" x="321.552473" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-0-16" x="324.869994" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-0" x="337.333064" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-1" x="351.4499" y="271.723057"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-2" x="363.877755" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-4-3" x="372.4256" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-4-3" x="377.073117" y="271.730056"/>
+<use xlink:href="#fig-essay-table-method-table-glyph-4-3" x="381.720635" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-4" x="388.848821" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-5" x="398.75655" y="271.730056"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-table-glyph-4-6" x="406.88597" y="271.730056"/>
+</g>
+</svg><figcaption>Figure 1. The table for three integrations by parts. Each diagonal, with the sign of the row it starts in, is a term at the two ends. The last row, read straight across with its sign, is the integral that remains.</figcaption></div>
+  <p>Read from the figure, the table says</p>
+<div class="eq-box"><span class="eq-label">Three steps</span><math display="block"><mrow><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>u</mi><mspace width="0.17em" /><mrow><mi>v</mi><mo lspace="0" rspace="0">‴</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>=</mo><msubsup><mrow><mo>[</mo><mi>u</mi><mrow><mi>v</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>−</mo><mrow><mi>u</mi><mo lspace="0" rspace="0">′</mo></mrow><mrow><mi>v</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mrow><mi>u</mi><mo lspace="0" rspace="0">″</mo></mrow><mi>v</mi><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup><mo>−</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mrow><mi>u</mi><mo lspace="0" rspace="0">‴</mo></mrow><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow></math></div>
+  <p>A table can be ended in three ways. The derivative column may reach zero, as it does for a polynomial, and then no integral remains. A row may bring back a multiple of the starting integrand, which can then be solved for: with sin x differentiated and <math><msup><mi>e</mi><mi>x</mi></msup></math> integrated, two rows give <math><mrow><mo>∫</mo><msup><mi>e</mi><mi>x</mi></msup><mi>sin</mi><mspace width="0.17em" /><mi>x</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mi>x</mi></msup><mrow><mo>(</mo><mi>sin</mi><mspace width="0.17em" /><mi>x</mi><mo>−</mo><mi>cos</mi><mspace width="0.17em" /><mi>x</mi><mo>)</mo></mrow></mrow></math> plus a constant. Or one stops at a chosen row and keeps the integral as it stands. A variation uses the third way, since its purpose is to take every derivative off one factor.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>3. A Variation With Second Derivatives, One Table for Each Term</h2>
+  <p>A functional assigns a number to a whole function. Let J be the integral of a Lagrangian density ℒ that depends on a function y(x) and on its first two derivatives.</p>
+<div class="eq-box"><span class="eq-label">A functional with second derivatives</span><math display="block"><mrow><mi>J</mi><mrow><mo>[</mo><mi>y</mi><mo>]</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>ℒ</mi><mrow><mo>(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>,</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow></math></div>
+  <p>Change y to <math><mrow><mi>y</mi><mo>+</mo><mi>ε</mi><mi>η</mi></mrow></math>, where η is any smooth function and ε a small number, and keep the first order in ε. That first order is the first variation δJ. With <math><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mi>y</mi></mrow></math>, <math><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mrow><mi>y</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></math> and <math><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow></mrow></math>, each evaluated on y, the chain rule gives</p>
+<div class="eq-box"><span class="eq-label">Before any integration by parts</span><math display="block"><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mi>ε</mi><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mrow><mo>(</mo><msub><mi>p</mi><mn>0</mn></msub><mi>η</mi><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>x</mi></mrow></math></div>
+  <p>The aim is to free η of its derivatives. The first term needs nothing. Each of the others gets a table of its own, with the coefficient in the column that is differentiated and the derivative of η in the other.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th><th>what the row contributes</th></tr></thead>
+<tbody>
+<tr><th colspan="4">Table for <math><mrow><msub><mi>p</mi><mn>1</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></math></th></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><msub><mi>p</mi><mn>1</mn></msub></math></td><td><math><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow></math></td><td>diagonal, at the ends: <math><mrow><mo>+</mo><msub><mi>p</mi><mn>1</mn></msub><mi>η</mi></mrow></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mrow><msub><mi>p</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow></math></td><td><math><mi>η</mi></math></td><td>last row, under the integral: <math><mrow><mo>−</mo><mrow><msub><mi>p</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mi>η</mi></mrow></math></td></tr>
+<tr><th colspan="4">Table for <math><mrow><msub><mi>p</mi><mn>2</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">″</mo></mrow></mrow></math></th></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><msub><mi>p</mi><mn>2</mn></msub></math></td><td><math><mrow><mi>η</mi><mo lspace="0" rspace="0">″</mo></mrow></math></td><td>diagonal, at the ends: <math><mrow><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">′</mo></mrow></math></td><td><math><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow></math></td><td>diagonal, at the ends: <math><mrow><mo>−</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mi>η</mi></mrow></math></td></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">″</mo></mrow></math></td><td><math><mi>η</mi></math></td><td>last row, under the integral: <math><mrow><mo>+</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">″</mo></mrow><mi>η</mi></mrow></math></td></tr>
+</tbody></table></div>
+  <p>Add the last rows to <math><mrow><msub><mi>p</mi><mn>0</mn></msub><mi>η</mi></mrow></math>, and collect the diagonals:</p>
+<div class="eq-box"><span class="eq-label">The first variation</span><math display="block"><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mi>ε</mi><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mrow><mo>(</mo><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mrow><msub><mi>p</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">″</mo></mrow><mo>)</mo></mrow><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>+</mo><mi>ε</mi><msubsup><mrow><mo>[</mo><mrow><mo>(</mo><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>)</mo></mrow><mi>η</mi><mo>+</mo><msub><mi>p</mi><mn>2</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math></div>
+  <p>The last rows add up to the Euler–Lagrange expression. The diagonals, sorted by the derivative of η that they multiply, give the boundary terms.</p>
+  <p>Now require <math><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mn>0</mn></mrow></math> for every allowed η. Take first an η with η and η′ zero at both ends, so that the boundary term drops out. If the bracket under the integral, supposed continuous, were positive at some point between the ends, a positive bump η near that point would make the integral positive; the same argument excludes negative values. So the bracket vanishes:</p>
+<div class="eq-box"><span class="eq-label">Euler–Lagrange equation</span><math display="block"><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mrow><msub><mi>p</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">″</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
+  <p>What is left of δJ is the boundary term. At an end where y and y′ are both free, η and η′ can take any values there, so each coefficient vanishes by itself: <math><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><mrow><msub><mi>p</mi><mn>2</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>=</mo><mn>0</mn></mrow></math>. These are the natural boundary conditions. Where y or y′ is prescribed at an end, the corresponding η or η′ is zero there, and its coefficient is not constrained.</p>
+  <h3>Any Order</h3>
+  <p>With derivatives up to order m, each coefficient <math><mrow><msub><mi>p</mi><mi>n</mi></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><msup><mi>y</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup></mrow></math> gets a table of n + 1 rows. The last rows give the Euler–Lagrange expression, called <math><mrow><mi>Λ</mi><mrow><mo>[</mo><mi>ℒ</mi><mo>]</mo></mrow></mrow></math> here, and the diagonals that end on <math><msup><mi>η</mi><mrow><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msup></math> add up to one coefficient <math><msub><mi>C</mi><mi>j</mi></msub></math>:</p>
+<div class="eq-box"><span class="eq-label">Order m</span><math display="block"><mrow><mi>Λ</mi><mrow><mo>[</mo><mi>ℒ</mi><mo>]</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mi>m</mi></munderover><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>n</mi></msup><msubsup><mi>p</mi><mi>n</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msubsup><mo>,</mo><mspace width="1.2em" /><msub><mi>C</mi><mi>j</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mi>j</mi><mo>+</mo><mn>1</mn></mrow><mi>m</mi></munderover><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>j</mi></mrow></msup><msubsup><mi>p</mi><mi>n</mi><mrow><mo>(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>j</mi><mo>)</mo></mrow></msubsup></mrow></math><math display="block"><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mi>ε</mi><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mi>Λ</mi><mrow><mo>[</mo><mi>ℒ</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>+</mo><mi>ε</mi><msubsup><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></munderover><msub><mi>C</mi><mi>j</mi></msub><msup><mi>η</mi><mrow><mo>(</mo><mi>j</mi><mo>)</mo></mrow></msup><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math></div>
+  <p>The highest coefficient is <math><mrow><msub><mi>C</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>p</mi><mi>m</mi></msub></mrow></math>, and each lower one follows from the one above it, <math><mrow><msub><mi>C</mi><mi>j</mi></msub><mo>=</mo><msub><mi>p</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mrow><msub><mi>C</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo lspace="0" rspace="0">′</mo></mrow></mrow></math>. The <a href="../research-second-variation/">second-variation page</a> uses other letters: it writes <math><mi>F</mi></math> for the density, <math><msub><mi>F</mi><mi>j</mi></msub></math> for the derivatives written <math><msub><mi>p</mi><mi>j</mi></msub></math> here, and <math><msub><mi>p</mi><mn>1</mn></msub></math>, <math><msub><mi>p</mi><mn>2</mn></msub></math> for its end coefficients, which are <math><msub><mi>C</mi><mn>0</mn></msub></math>, <math><msub><mi>C</mi><mn>1</mn></msub></math> here. The derivation needs enough smoothness for each <math><msub><mi>p</mi><mi>n</mi></msub></math> to be differentiated n times. Where that fails at a point, the interval is split there and each side keeps its own boundary terms.</p>
+  <h3>An Example: A Bent Beam</h3>
+  <p>For small deflections y of a thin elastic beam of unit stiffness under a load q(x) per unit length, the usual model takes <math><mrow><mi>ℒ</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mi>q</mi><mi>y</mi></mrow></math>. Here <math><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mo>−</mo><mi>q</mi></mrow></math>, <math><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow></mrow></math>, and the tables give</p>
+<div class="eq-box"><span class="eq-label">The beam</span><math display="block"><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mi>ε</mi><msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup><mrow><mo>(</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">⁗</mo></mrow><mo>−</mo><mi>q</mi><mo>)</mo></mrow><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>x</mi><mo>+</mo><mi>ε</mi><msubsup><mrow><mo>[</mo><mo>−</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">‴</mo></mrow><mi>η</mi><mo>+</mo><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math></div>
+  <p>The equation is <math><mrow><mrow><mi>y</mi><mo lspace="0" rspace="0">⁗</mo></mrow><mo>=</mo><mi>q</mi></mrow></math>. At a clamped end y and y′ are prescribed, so η and η′ vanish there and nothing more follows. At a free end <math><mrow><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>=</mo><mn>0</mn></mrow></math> and <math><mrow><mrow><mi>y</mi><mo lspace="0" rspace="0">‴</mo></mrow><mo>=</mo><mn>0</mn></mrow></math>. At a simply supported end y is prescribed but y′ is not, and the table leaves <math><mrow><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow><mo>=</mo><mn>0</mn></mrow></math>.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>4. Adding a Total Derivative Adds Boundary Rows</h2>
+  <p>Let F(x, y, y′) be a smooth function, and add its total derivative to the density.</p>
+<div class="eq-box"><span class="eq-label">A density plus a total derivative</span><math display="block"><mrow><mover accent="true"><mi>ℒ</mi><mo>~</mo></mover><mo>=</mo><mi>ℒ</mi><mo>+</mo><mfrac><mrow><mi>d</mi><mi>F</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>ℒ</mi><mo>+</mo><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mi>x</mi></mrow></mfrac><mo>+</mo><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mi>y</mi></mrow></mfrac><mrow><mi>y</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mfrac><mrow><mi>∂</mi><mi>F</mi></mrow><mrow><mi>∂</mi><mrow><mi>y</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></mfrac><mrow><mi>y</mi><mo lspace="0" rspace="0">″</mo></mrow></mrow></math></div>
+  <p>By the fundamental theorem the functional changes only by end values, <math><mrow><mover accent="true"><mi>J</mi><mo>~</mo></mover><mo>=</mo><mi>J</mi><mo>+</mo><msubsup><mrow><mo>[</mo><mi>F</mi><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math>. Its variation therefore changes by the variation of those end values and by no integral. With <math><mrow><msub><mi>F</mi><mn>0</mn></msub><mo>=</mo><mi>∂</mi><mi>F</mi><mo>/</mo><mi>∂</mi><mi>y</mi></mrow></math> and <math><mrow><msub><mi>F</mi><mn>1</mn></msub><mo>=</mo><mi>∂</mi><mi>F</mi><mo>/</mo><mi>∂</mi><mrow><mi>y</mi><mo lspace="0" rspace="0">′</mo></mrow></mrow></math>,</p>
+<div class="eq-box"><span class="eq-label">Added boundary terms</span><math display="block"><mrow><mi>δ</mi><mover accent="true"><mi>J</mi><mo>~</mo></mover><mo>=</mo><mi>δ</mi><mi>J</mi><mo>+</mo><mi>ε</mi><msubsup><mrow><mo>[</mo><msub><mi>F</mi><mn>0</mn></msub><mi>η</mi><mo>+</mo><msub><mi>F</mi><mn>1</mn></msub><mrow><mi>η</mi><mo lspace="0" rspace="0">′</mo></mrow><mo>]</mo></mrow><mi>a</mi><mi>b</mi></msubsup></mrow></math></div>
+  <p>The tables show the same thing row by row. The added coefficients are <math><mrow><mi>Δ</mi><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mrow><msub><mi>F</mi><mn>0</mn></msub><mo lspace="0" rspace="0">′</mo></mrow></mrow></math>, <math><mrow><mi>Δ</mi><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>F</mi><mn>0</mn></msub><mo>+</mo><mrow><msub><mi>F</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow></mrow></math> and <math><mrow><mi>Δ</mi><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><msub><mi>F</mi><mn>1</mn></msub></mrow></math>, where a prime means the derivative with respect to x along y. In the last rows they cancel,</p>
+<div class="eq-box"><span class="eq-label">Nothing is added to the equation</span><math display="block"><mrow><mi>Δ</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><mrow><mrow><mo>(</mo><mi>Δ</mi><msub><mi>p</mi><mn>1</mn></msub><mo>)</mo></mrow><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mrow><mrow><mo>(</mo><mi>Δ</mi><msub><mi>p</mi><mn>2</mn></msub><mo>)</mo></mrow><mo lspace="0" rspace="0">″</mo></mrow><mo>=</mo><mrow><msub><mi>F</mi><mn>0</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>−</mo><mrow><mrow><mo>(</mo><msub><mi>F</mi><mn>0</mn></msub><mo>+</mo><mrow><msub><mi>F</mi><mn>1</mn></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>)</mo></mrow><mo lspace="0" rspace="0">′</mo></mrow><mo>+</mo><mrow><msub><mi>F</mi><mn>1</mn></msub><mo lspace="0" rspace="0">″</mo></mrow><mo>=</mo><mn>0</mn></mrow></math></div>
+  <p>while the diagonals put <math><mrow><mi>Δ</mi><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><mrow><mrow><mo>(</mo><mi>Δ</mi><msub><mi>p</mi><mn>2</mn></msub><mo>)</mo></mrow><mo lspace="0" rspace="0">′</mo></mrow><mo>=</mo><msub><mi>F</mi><mn>0</mn></msub></mrow></math> in front of η and <math><mrow><mi>Δ</mi><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><msub><mi>F</mi><mn>1</mn></msub></mrow></math> in front of η′. So two densities that differ by a total derivative have the same Euler–Lagrange equation. Their boundary terms differ in general: different natural boundary conditions at a free end and, on a part of the interval, different values and different variations. The equation does not record which density was chosen. The boundary does.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>5. In Three Dimensions</h2>
+  <p>In space, Gauss’s theorem takes the place of the fundamental theorem. Let Ω be a bounded region whose boundary ∂Ω is made of finitely many smooth pieces, <math><mi>𝐯</mi></math> a vector field with continuous first derivatives up to the boundary, and <math><mi>𝐧</mi></math> the outward unit normal. Then <math><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mo>∇</mo><mo>·</mo><mi>𝐯</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mi>𝐯</mi><mo>·</mo><mi>𝐧</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math>. Applied to a product, it is integration by parts: each step takes one derivative <math><msub><mi>∂</mi><mi>i</mi></msub></math> off one factor and puts the component <math><msub><mi>n</mi><mi>i</mi></msub></math> of the normal on the boundary,</p>
+<div class="eq-box"><span class="eq-label">One step in space</span><math display="block"><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>u</mi><mspace width="0.17em" /><msub><mi>∂</mi><mi>i</mi></msub><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><msub><mi>n</mi><mi>i</mi></msub><mi>u</mi><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><mi>u</mi><mo>)</mo></mrow><mi>v</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math></div>
+  <p>Take a density <math><mrow><mi>ℒ</mi><mrow><mo>(</mo><mi>𝐫</mi><mo>,</mo><mi>φ</mi><mo>,</mo><msub><mi>∂</mi><mi>i</mi></msub><mi>φ</mi><mo>,</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>φ</mi><mo>)</mo></mrow></mrow></math> and write <math><mrow><mi>p</mi><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mi>φ</mi></mrow></math>, <math><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><mi>φ</mi><mo>)</mo></mrow></mrow></math> and <math><mrow><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>∂</mi><mi>ℒ</mi><mo>/</mo><mi>∂</mi><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>φ</mi><mo>)</mo></mrow></mrow></math>, with <math><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> taken symmetric in i and j. A repeated index is summed. Under <math><mrow><mi>φ</mi><mo>→</mo><mi>φ</mi><mo>+</mo><mi>ε</mi><mi>η</mi></mrow></math> the first variation of <math><mrow><mi>J</mi><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>ℒ</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math> is <math><mrow><mi>ε</mi><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>(</mo><mi>p</mi><mi>η</mi><mo>+</mo><msub><mi>P</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>i</mi></msub><mi>η</mi><mo>+</mo><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math>. The tables are those of the line, with a component of the normal attached to each diagonal.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th><th>what the row contributes</th></tr></thead>
+<tbody>
+<tr><th colspan="4">Table for <math><mrow><msub><mi>P</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>i</mi></msub><mi>η</mi></mrow></math></th></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><msub><mi>P</mi><mi>i</mi></msub></math></td><td><math><mrow><msub><mi>∂</mi><mi>i</mi></msub><mi>η</mi></mrow></math></td><td>diagonal, on the boundary: <math><mrow><mo>+</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mi>η</mi></mrow></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mrow><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub></mrow></math></td><td><math><mi>η</mi></math></td><td>last row, in the volume: <math><mrow><mo>−</mo><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mo>)</mo></mrow><mi>η</mi></mrow></math></td></tr>
+<tr><th colspan="4">Table for <math><mrow><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi></mrow></math></th></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math></td><td><math><mrow><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi></mrow></math></td><td>diagonal, on the boundary: <math><mrow><mo>+</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi></mrow></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mrow><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></td><td><math><mrow><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi></mrow></math></td><td>diagonal, on the boundary: <math><mrow><mo>−</mo><msub><mi>n</mi><mi>j</mi></msub><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mi>η</mi></mrow></math></td></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><mrow><msub><mi>∂</mi><mi>j</mi></msub><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></td><td><math><mi>η</mi></math></td><td>last row, in the volume: <math><mrow><mo>+</mo><mrow><mo>(</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mi>η</mi></mrow></math></td></tr>
+</tbody></table></div>
+<div class="eq-box"><span class="eq-label">Volume terms and boundary terms</span><math display="block"><mrow><mi>δ</mi><mi>J</mi><mo>=</mo><mi>ε</mi><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>(</mo><mi>p</mi><mo>−</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mo>+</mo><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>∂</mi><mi>j</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math><math display="block"><mrow><mo>+</mo><mi>ε</mi><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mrow><mo>[</mo><mrow><mo>(</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><msub><mi>n</mi><mi>j</mi></msub><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>)</mo></mrow><mi>η</mi><mo>+</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>This is justified when <math><msub><mi>P</mi><mi>i</mi></msub></math> has continuous first derivatives, and <math><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> and η have continuous second derivatives, up to the boundary.</p>
+  <h3>The Tangential Part Needs One More Step</h3>
+  <p>On the line the boundary terms were finished, because η and η′ at an end can be chosen independently. On a surface the corresponding quantities are not independent: <math><mrow><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi></mrow></math> contains derivatives along the surface, and these are fixed once η is known on the surface. Split the gradient into a normal and a tangential part, <math><mrow><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi><mo>=</mo><msub><mi>n</mi><mi>j</mi></msub><msub><mi>∂</mi><mi>n</mi></msub><mi>η</mi><mo>+</mo><msub><mrow><mo>(</mo><msub><mo>∇</mo><mi>S</mi></msub><mi>η</mi><mo>)</mo></mrow><mi>j</mi></msub></mrow></math>, and set <math><mrow><msub><mi>w</mi><mi>i</mi></msub><mo>=</mo><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>n</mi><mi>j</mi></msub></mrow></math>, a vector <math><mrow><mi>𝐰</mi><mo>=</mo><mi>Q</mi><mi>𝐧</mi></mrow></math> with tangential part <math><mrow><msub><mi>𝐰</mi><mi>t</mi></msub><mo>=</mo><mi>𝐰</mi><mo>−</mo><mrow><mo>(</mo><mi>𝐧</mi><mo>·</mo><mi>𝐰</mi><mo>)</mo></mrow><mi>𝐧</mi></mrow></math>. Then</p>
+<div class="eq-box"><span class="eq-label">Normal and tangential parts</span><math display="block"><mrow><msub><mi>n</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>∂</mi><mi>j</mi></msub><mi>η</mi><mo>=</mo><mrow><mo>(</mo><mi>𝐧</mi><mo>·</mo><mi>𝐰</mi><mo>)</mo></mrow><mspace width="0.17em" /><msub><mi>∂</mi><mi>n</mi></msub><mi>η</mi><mo>+</mo><msub><mi>𝐰</mi><mi>t</mi></msub><mo>·</mo><msub><mo>∇</mo><mi>S</mi></msub><mi>η</mi></mrow></math></div>
+  <p>The last term calls for an integration by parts on the surface itself. On a closed surface S that is twice continuously differentiable, Gauss’s theorem on the surface, for a field tangent to it, gives</p>
+<div class="eq-box"><span class="eq-label">On a closed smooth surface</span><math display="block"><mrow><msub><mo>∮</mo><mi>S</mi></msub><msub><mi>𝐰</mi><mi>t</mi></msub><mo>·</mo><msub><mo>∇</mo><mi>S</mi></msub><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mi>S</mi></msub><mi>η</mi><mspace width="0.17em" /><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><msub><mi>𝐰</mi><mi>t</mi></msub><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>where <math><mrow><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo></mrow></math> is the divergence taken along the surface. Now the two boundary quantities, η and its normal derivative, can be chosen independently:</p>
+<div class="eq-box"><span class="eq-label">Boundary terms on a closed smooth surface</span><math display="block"><mrow><mi>ε</mi><msub><mo>∮</mo><mi>S</mi></msub><mrow><mo>[</mo><mrow><mo>(</mo><msub><mi>n</mi><mi>i</mi></msub><msub><mi>P</mi><mi>i</mi></msub><mo>−</mo><msub><mi>n</mi><mi>j</mi></msub><msub><mi>∂</mi><mi>i</mi></msub><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><msub><mi>𝐰</mi><mi>t</mi></msub><mo>)</mo></mrow><mspace width="0.17em" /><mi>η</mi><mo>+</mo><mrow><mo>(</mo><mi>𝐧</mi><mo>·</mo><mi>𝐰</mi><mo>)</mo></mrow><mspace width="0.17em" /><msub><mi>∂</mi><mi>n</mi></msub><mi>η</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>In terms of the whole vector <math><mi>𝐰</mi></math>, <math><mrow><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><msub><mi>𝐰</mi><mi>t</mi></msub><mo>=</mo><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><mi>𝐰</mi><mo>−</mo><mi>κ</mi><mspace width="0.17em" /><mrow><mo>(</mo><mi>𝐧</mi><mo>·</mo><mi>𝐰</mi><mo>)</mo></mrow></mrow></math>, where <math><mrow><mi>κ</mi><mo>=</mo><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><mi>𝐧</mi></mrow></math> is the sum of the two principal curvatures, equal to 2/R on a sphere of radius R. The curvature of the surface enters the boundary terms.</p>
+  <h3>Edges Leave Line Terms</h3>
+  <p>If the surface consists of smooth faces that meet along edges, take the step face by face. A face Σ has a rim, and the theorem on the surface then leaves a line integral,</p>
+<div class="eq-box"><span class="eq-label">A face with a rim</span><math display="block"><mrow><msub><mo>∫</mo><mi>Σ</mi></msub><msub><mi>𝐰</mi><mi>t</mi></msub><mo>·</mo><msub><mo>∇</mo><mi>S</mi></msub><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>=</mo><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Σ</mi></mrow></msub><mi>η</mi><mspace width="0.17em" /><mrow><mo>(</mo><mi>𝐦</mi><mo>·</mo><mi>𝐰</mi><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>s</mi><mo>−</mo><msub><mo>∫</mo><mi>Σ</mi></msub><mi>η</mi><mspace width="0.17em" /><msub><mo>∇</mo><mi>S</mi></msub><mo>·</mo><msub><mi>𝐰</mi><mi>t</mi></msub><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>where <math><mi>𝐦</mi></math>, the outward conormal, is the unit vector that is tangent to the face, normal to its rim and points out of the face. Where faces 1 and 2 share an edge, the two line integrals add up to</p>
+<div class="eq-box"><span class="eq-label">What an edge keeps</span><math display="block"><mrow><msub><mo>∫</mo><mtext>edge</mtext></msub><mi>η</mi><mspace width="0.17em" /><mrow><mo>(</mo><msub><mi>𝐦</mi><mn>1</mn></msub><mo>·</mo><mi>Q</mi><msub><mi>𝐧</mi><mn>1</mn></msub><mo>+</mo><msub><mi>𝐦</mi><mn>2</mn></msub><mo>·</mo><mi>Q</mi><msub><mi>𝐧</mi><mn>2</mn></msub><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>s</mi></mrow></math></div>
+  <p>Where the surface is in fact smooth, <math><mrow><msub><mi>𝐧</mi><mn>2</mn></msub><mo>=</mo><msub><mi>𝐧</mi><mn>1</mn></msub></mrow></math> and <math><mrow><msub><mi>𝐦</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><msub><mi>𝐦</mi><mn>1</mn></msub></mrow></math>, so the two terms cancel. At a true edge they do not cancel in general. A surface with edges therefore carries a third kind of boundary term, in η on the edges.</p>
+<div class="diagram-box"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 599.993 299.997" role="img" aria-label="Cross-section of two faces of a surface meeting along an edge, each with its own outward normal and outward conormal" style="width:100%;height:auto;display:block;max-width:600px;margin:0 auto;background:#ffffff;border-radius:8px;">
+<defs>
+<g>
+<g id="fig-essay-table-method-edge-glyph-0-0">
+<path d="M 14.84375 -3.546875 L 14.296875 -3.546875 C 14.1875 -2.984375 14.09375 -2.484375 13.90625 -1.953125 C 13.78125 -1.59375 13.71875 -1.421875 12.453125 -1.421875 L 10.703125 -1.421875 C 10.984375 -2.65625 11.65625 -3.703125 12.65625 -5.15625 C 13.671875 -6.703125 14.578125 -8.21875 14.578125 -9.953125 C 14.578125 -13 11.625 -15.453125 7.90625 -15.453125 C 4.140625 -15.453125 1.234375 -12.953125 1.234375 -9.953125 C 1.234375 -8.21875 2.125 -6.703125 3.15625 -5.15625 C 4.125 -3.703125 4.828125 -2.65625 5.109375 -1.421875 L 3.359375 -1.421875 C 2.078125 -1.421875 2.015625 -1.59375 1.90625 -1.921875 C 1.734375 -2.4375 1.625 -3 1.515625 -3.546875 L 0.96875 -3.546875 L 1.6875 0 L 5.203125 0 C 5.671875 0 5.75 0 5.75 -0.453125 C 5.75 -2 5.0625 -3.921875 4.5625 -5.328125 C 4.09375 -6.59375 3.484375 -8.328125 3.484375 -9.96875 C 3.484375 -13.484375 5.890625 -14.96875 7.890625 -14.96875 C 10 -14.96875 12.3125 -13.390625 12.3125 -9.96875 C 12.3125 -8.328125 11.734375 -6.671875 11.09375 -4.859375 C 10.765625 -3.953125 10.0625 -1.96875 10.0625 -0.453125 C 10.0625 0 10.125 0 10.625 0 L 14.125 0 Z M 14.84375 -3.546875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-0">
+<path d="M 3.859375 -6.8125 L 3.859375 -7.828125 L 2.546875 -7.828125 L 2.546875 -9.046875 C 2.546875 -9.578125 2.859375 -9.84375 3.421875 -9.84375 C 3.53125 -9.84375 3.5625 -9.84375 3.859375 -9.828125 L 3.859375 -10.859375 C 3.5625 -10.921875 3.40625 -10.9375 3.15625 -10.9375 C 2 -10.9375 1.3125 -10.28125 1.3125 -9.15625 L 1.3125 -7.828125 L 0.265625 -7.828125 L 0.265625 -6.8125 L 1.3125 -6.8125 L 1.3125 0 L 2.546875 0 L 2.546875 -6.8125 Z M 3.859375 -6.8125 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-1">
+<path d="M 7.984375 -0.03125 L 7.984375 -0.96875 C 7.859375 -0.9375 7.796875 -0.9375 7.71875 -0.9375 C 7.296875 -0.9375 7.046875 -1.171875 7.046875 -1.546875 L 7.046875 -5.921875 C 7.046875 -7.296875 6.03125 -8.046875 4.109375 -8.046875 C 2.203125 -8.046875 1.046875 -7.3125 0.96875 -5.515625 L 2.21875 -5.515625 C 2.328125 -6.46875 2.890625 -6.90625 4.0625 -6.90625 C 5.1875 -6.90625 5.8125 -6.484375 5.8125 -5.734375 L 5.8125 -5.40625 C 5.8125 -4.890625 5.5 -4.65625 4.515625 -4.546875 C 2.75 -4.3125 2.484375 -4.25 2 -4.0625 C 1.09375 -3.6875 0.625 -2.984375 0.625 -2.03125 C 0.625 -0.609375 1.609375 0.21875 3.203125 0.21875 C 4.203125 0.21875 5.171875 -0.1875 5.859375 -0.921875 C 5.984375 -0.328125 6.53125 0.109375 7.140625 0.109375 C 7.390625 0.109375 7.59375 0.078125 7.984375 -0.03125 Z M 5.8125 -2.703125 C 5.8125 -1.578125 4.671875 -0.859375 3.46875 -0.859375 C 2.5 -0.859375 1.921875 -1.203125 1.921875 -2.0625 C 1.921875 -2.890625 2.484375 -3.234375 3.8125 -3.4375 C 5.125 -3.609375 5.390625 -3.671875 5.8125 -3.875 Z M 5.8125 -2.703125 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-2">
+<path d="M 7.125 -2.6875 L 5.875 -2.6875 C 5.65625 -1.4375 5.015625 -0.921875 3.953125 -0.921875 C 2.578125 -0.921875 1.765625 -1.984375 1.765625 -3.84375 C 1.765625 -5.796875 2.5625 -6.90625 3.921875 -6.90625 C 4.96875 -6.90625 5.625 -6.28125 5.78125 -5.203125 L 7.03125 -5.203125 C 6.890625 -7.109375 5.6875 -8.046875 3.9375 -8.046875 C 1.84375 -8.046875 0.46875 -6.4375 0.46875 -3.84375 C 0.46875 -1.3125 1.8125 0.21875 3.921875 0.21875 C 5.796875 0.21875 6.96875 -0.890625 7.125 -2.6875 Z M 7.125 -2.6875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-3">
+<path d="M 7.65625 -3.5625 C 7.65625 -4.6875 7.578125 -5.40625 7.34375 -5.984375 C 6.84375 -7.28125 5.640625 -8.046875 4.1875 -8.046875 C 2 -8.046875 0.59375 -6.4375 0.59375 -3.875 C 0.59375 -1.296875 1.953125 0.21875 4.15625 0.21875 C 5.9375 0.21875 7.1875 -0.796875 7.5 -2.375 L 6.25 -2.375 C 5.90625 -1.34375 5.203125 -0.921875 4.203125 -0.921875 C 2.890625 -0.921875 1.921875 -1.765625 1.890625 -3.5625 Z M 6.328125 -4.65625 C 6.328125 -4.65625 6.328125 -4.59375 6.3125 -4.578125 L 1.921875 -4.578125 C 2.03125 -5.953125 2.90625 -6.90625 4.171875 -6.90625 C 5.390625 -6.90625 6.328125 -5.890625 6.328125 -4.65625 Z M 6.328125 -4.65625 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-4">
+<path d="M 5.1875 0 L 5.1875 -10.59375 L 4.3125 -10.59375 C 3.859375 -8.96875 3.5625 -8.734375 1.53125 -8.484375 L 1.53125 -7.546875 L 3.875 -7.546875 L 3.875 0 Z M 5.1875 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-5">
+<path d="M 7.640625 -7.484375 C 7.640625 -9.28125 6.25 -10.59375 4.25 -10.59375 C 2.078125 -10.59375 0.828125 -9.484375 0.75 -6.921875 L 2.0625 -6.921875 C 2.171875 -8.6875 2.890625 -9.4375 4.203125 -9.4375 C 5.390625 -9.4375 6.28125 -8.59375 6.28125 -7.453125 C 6.28125 -6.625 5.796875 -5.90625 4.859375 -5.359375 L 3.484375 -4.578125 C 1.265625 -3.328125 0.625 -2.328125 0.515625 0 L 7.5625 0 L 7.5625 -1.296875 L 1.984375 -1.296875 C 2.125 -2.171875 2.59375 -2.71875 3.90625 -3.484375 L 5.390625 -4.28125 C 6.875 -5.078125 7.640625 -6.1875 7.640625 -7.484375 Z M 7.640625 -7.484375 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-6">
+<path d="M 7.390625 0 L 7.390625 -10.890625 L 6.15625 -10.890625 L 6.15625 -6.84375 C 5.625 -7.640625 4.796875 -8.046875 3.75 -8.046875 C 1.71875 -8.046875 0.390625 -6.484375 0.390625 -3.984375 C 0.390625 -1.34375 1.6875 0.21875 3.796875 0.21875 C 4.875 0.21875 5.609375 -0.171875 6.28125 -1.15625 L 6.28125 0 Z M 6.15625 -3.890625 C 6.15625 -2.078125 5.28125 -0.9375 3.96875 -0.9375 C 2.59375 -0.9375 1.6875 -2.09375 1.6875 -3.90625 C 1.6875 -5.734375 2.59375 -6.890625 3.953125 -6.890625 C 5.296875 -6.890625 6.15625 -5.6875 6.15625 -3.890625 Z M 6.15625 -3.890625 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-1-7">
+<path d="M 7.296875 -1.28125 L 7.296875 -7.828125 L 6.15625 -7.828125 L 6.15625 -6.6875 C 5.53125 -7.625 4.765625 -8.046875 3.765625 -8.046875 C 1.78125 -8.046875 0.4375 -6.375 0.4375 -3.84375 C 0.4375 -1.375 1.828125 0.21875 3.65625 0.21875 C 4.640625 0.21875 5.328125 -0.1875 6.15625 -1.1875 L 6.15625 -0.65625 C 6.15625 1.421875 5.296875 2.203125 3.859375 2.203125 C 2.875 2.203125 2.109375 1.859375 1.953125 0.890625 L 0.6875 0.890625 C 0.828125 2.375 1.96875 3.25 3.8125 3.25 C 6.265625 3.25 7.296875 2.171875 7.296875 -1.28125 Z M 6.03125 -3.875 C 6.03125 -2 5.234375 -0.921875 3.90625 -0.921875 C 2.546875 -0.921875 1.734375 -2.015625 1.734375 -3.90625 C 1.734375 -5.796875 2.5625 -6.90625 3.90625 -6.90625 C 5.25 -6.90625 6.03125 -5.765625 6.03125 -3.875 Z M 6.03125 -3.875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-2-0">
+<path d="M 12.859375 0 L 12.859375 -0.984375 L 11.421875 -0.984375 L 11.421875 -6.40625 C 11.421875 -8.59375 10.296875 -9.421875 8.203125 -9.421875 C 6.1875 -9.421875 5.078125 -8.21875 4.546875 -7.15625 L 4.546875 -9.421875 L 0.9375 -9.25 L 0.9375 -8.265625 C 2.234375 -8.265625 2.390625 -8.265625 2.390625 -7.453125 L 2.390625 -0.984375 L 0.9375 -0.984375 L 0.9375 0 L 3.578125 -0.0625 L 6.21875 0 L 6.21875 -0.984375 L 4.765625 -0.984375 L 4.765625 -5.359375 C 4.765625 -7.640625 6.5625 -8.65625 7.890625 -8.65625 C 8.59375 -8.65625 9.03125 -8.21875 9.03125 -6.625 L 9.03125 -0.984375 L 7.59375 -0.984375 L 7.59375 0 L 10.234375 -0.0625 Z M 12.859375 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-2-1">
+<path d="M 19.5625 0 L 19.5625 -0.984375 L 18.125 -0.984375 L 18.125 -6.40625 C 18.125 -8.5625 17.046875 -9.421875 14.890625 -9.421875 C 13 -9.421875 11.90625 -8.375 11.359375 -7.40625 C 10.9375 -9.359375 9.015625 -9.421875 8.21875 -9.421875 C 6.40625 -9.421875 5.203125 -8.46875 4.546875 -7.15625 L 4.546875 -9.421875 L 0.9375 -9.25 L 0.9375 -8.265625 C 2.234375 -8.265625 2.390625 -8.265625 2.390625 -7.453125 L 2.390625 -0.984375 L 0.9375 -0.984375 L 0.9375 0 L 3.578125 -0.0625 L 6.21875 0 L 6.21875 -0.984375 L 4.765625 -0.984375 L 4.765625 -5.359375 C 4.765625 -7.640625 6.59375 -8.65625 7.890625 -8.65625 C 8.59375 -8.65625 9.0625 -8.25 9.0625 -6.625 L 9.0625 -0.984375 L 7.609375 -0.984375 L 7.609375 0 L 10.25 -0.0625 L 12.890625 0 L 12.890625 -0.984375 L 11.4375 -0.984375 L 11.4375 -5.359375 C 11.4375 -7.640625 13.265625 -8.65625 14.5625 -8.65625 C 15.265625 -8.65625 15.734375 -8.25 15.734375 -6.625 L 15.734375 -0.984375 L 14.296875 -0.984375 L 14.296875 0 L 16.921875 -0.0625 Z M 19.5625 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-3-0">
+<path d="M 6.140625 0 L 6.140625 -0.453125 L 5.671875 -0.453125 C 4.34375 -0.453125 4.296875 -0.609375 4.296875 -1.15625 L 4.296875 -9.375 C 4.296875 -9.71875 4.296875 -9.75 3.96875 -9.75 C 3.0625 -8.8125 1.765625 -8.8125 1.296875 -8.8125 L 1.296875 -8.359375 C 1.59375 -8.359375 2.453125 -8.359375 3.21875 -8.734375 L 3.21875 -1.15625 C 3.21875 -0.625 3.171875 -0.453125 1.859375 -0.453125 L 1.390625 -0.453125 L 1.390625 0 C 1.90625 -0.046875 3.171875 -0.046875 3.765625 -0.046875 C 4.34375 -0.046875 5.625 -0.046875 6.140625 0 Z M 6.140625 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-3-1">
+<path d="M 6.578125 -2.546875 L 6.203125 -2.546875 C 6.140625 -2.109375 6.03125 -1.46875 5.890625 -1.25 C 5.78125 -1.125 4.8125 -1.125 4.5 -1.125 L 1.859375 -1.125 L 3.40625 -2.640625 C 5.6875 -4.65625 6.578125 -5.453125 6.578125 -6.90625 C 6.578125 -8.578125 5.25 -9.75 3.46875 -9.75 C 1.8125 -9.75 0.734375 -8.40625 0.734375 -7.09375 C 0.734375 -6.28125 1.46875 -6.28125 1.515625 -6.28125 C 1.75 -6.28125 2.265625 -6.453125 2.265625 -7.0625 C 2.265625 -7.4375 2 -7.8125 1.5 -7.8125 C 1.375 -7.8125 1.34375 -7.8125 1.296875 -7.796875 C 1.640625 -8.75 2.4375 -9.296875 3.28125 -9.296875 C 4.609375 -9.296875 5.234375 -8.109375 5.234375 -6.90625 C 5.234375 -5.734375 4.515625 -4.578125 3.703125 -3.671875 L 0.890625 -0.546875 C 0.734375 -0.375 0.734375 -0.34375 0.734375 0 L 6.15625 0 Z M 6.578125 -2.546875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-0">
+<path d="M 6.65625 -2.515625 L 5.484375 -2.515625 C 5.28125 -1.34375 4.6875 -0.859375 3.703125 -0.859375 C 2.40625 -0.859375 1.640625 -1.859375 1.640625 -3.59375 C 1.640625 -5.40625 2.40625 -6.453125 3.671875 -6.453125 C 4.640625 -6.453125 5.265625 -5.875 5.40625 -4.859375 L 6.578125 -4.859375 C 6.4375 -6.640625 5.3125 -7.515625 3.6875 -7.515625 C 1.71875 -7.515625 0.4375 -6.015625 0.4375 -3.59375 C 0.4375 -1.234375 1.6875 0.203125 3.671875 0.203125 C 5.40625 0.203125 6.515625 -0.84375 6.65625 -2.515625 Z M 6.65625 -2.515625 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-1">
+<path d="M 4.484375 -6.296875 L 4.484375 -7.484375 C 4.28125 -7.5 4.1875 -7.515625 4.03125 -7.515625 C 3.28125 -7.515625 2.703125 -7.078125 2.03125 -5.984375 L 2.03125 -7.3125 L 0.984375 -7.3125 L 0.984375 0 L 2.140625 0 L 2.140625 -3.796875 C 2.140625 -5.4375 2.671875 -6.265625 4.484375 -6.296875 Z M 4.484375 -6.296875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-2">
+<path d="M 7.109375 -3.59375 C 7.109375 -6.125 5.90625 -7.515625 3.796875 -7.515625 C 1.75 -7.515625 0.5 -6.109375 0.5 -3.65625 C 0.5 -1.203125 1.734375 0.203125 3.8125 0.203125 C 5.859375 0.203125 7.109375 -1.203125 7.109375 -3.59375 Z M 5.90625 -3.609375 C 5.90625 -1.890625 5.09375 -0.859375 3.8125 -0.859375 C 2.515625 -0.859375 1.71875 -1.890625 1.71875 -3.65625 C 1.71875 -5.40625 2.515625 -6.453125 3.8125 -6.453125 C 5.125 -6.453125 5.90625 -5.421875 5.90625 -3.609375 Z M 5.90625 -3.609375 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-3">
+<path d="M 6.40625 -2.046875 C 6.40625 -3.140625 5.796875 -3.6875 4.34375 -4.03125 L 3.21875 -4.296875 C 2.28125 -4.515625 1.875 -4.828125 1.875 -5.34375 C 1.875 -6.015625 2.46875 -6.453125 3.421875 -6.453125 C 4.359375 -6.453125 4.859375 -6.046875 4.890625 -5.28125 L 6.109375 -5.28125 C 6.09375 -6.71875 5.15625 -7.515625 3.453125 -7.515625 C 1.765625 -7.515625 0.65625 -6.640625 0.65625 -5.28125 C 0.65625 -4.140625 1.234375 -3.59375 2.96875 -3.1875 L 4.0625 -2.921875 C 4.875 -2.71875 5.1875 -2.484375 5.1875 -1.953125 C 5.1875 -1.265625 4.5 -0.859375 3.484375 -0.859375 C 2.4375 -0.859375 1.859375 -1.109375 1.703125 -2.234375 L 0.46875 -2.234375 C 0.53125 -0.546875 1.484375 0.203125 3.390625 0.203125 C 5.234375 0.203125 6.40625 -0.640625 6.40625 -2.046875 Z M 6.40625 -2.046875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-4">
+<path d="M 3.96875 -3.34375 L 3.96875 -4.359375 L 0.640625 -4.359375 L 0.640625 -3.34375 Z M 3.96875 -3.34375 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-5">
+<path d="M 7.15625 -3.328125 C 7.15625 -4.375 7.078125 -5.046875 6.859375 -5.59375 C 6.390625 -6.796875 5.28125 -7.515625 3.90625 -7.515625 C 1.875 -7.515625 0.5625 -6.015625 0.5625 -3.609375 C 0.5625 -1.21875 1.828125 0.203125 3.875 0.203125 C 5.546875 0.203125 6.71875 -0.734375 7 -2.21875 L 5.828125 -2.21875 C 5.515625 -1.25 4.859375 -0.859375 3.921875 -0.859375 C 2.703125 -0.859375 1.796875 -1.640625 1.765625 -3.328125 Z M 5.921875 -4.359375 C 5.921875 -4.359375 5.921875 -4.296875 5.90625 -4.265625 L 1.796875 -4.265625 C 1.890625 -5.5625 2.71875 -6.453125 3.890625 -6.453125 C 5.03125 -6.453125 5.921875 -5.5 5.921875 -4.359375 Z M 5.921875 -4.359375 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-6">
+<path d="M 3.546875 0 L 3.546875 -0.984375 C 3.390625 -0.9375 3.203125 -0.921875 2.984375 -0.921875 C 2.484375 -0.921875 2.34375 -1.0625 2.34375 -1.578125 L 2.34375 -6.359375 L 3.546875 -6.359375 L 3.546875 -7.3125 L 2.34375 -7.3125 L 2.34375 -9.328125 L 1.1875 -9.328125 L 1.1875 -7.3125 L 0.203125 -7.3125 L 0.203125 -6.359375 L 1.1875 -6.359375 L 1.1875 -1.0625 C 1.1875 -0.328125 1.6875 0.09375 2.59375 0.09375 C 2.875 0.09375 3.15625 0.0625 3.546875 0 Z M 3.546875 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-7">
+<path d="M 2.140625 0 L 2.140625 -7.3125 L 0.984375 -7.3125 L 0.984375 0 Z M 2.28125 -8.40625 L 2.28125 -9.859375 L 0.84375 -9.859375 L 0.84375 -8.40625 Z M 2.28125 -8.40625 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-8">
+<path d="M 6.796875 0 L 6.796875 -5.53125 C 6.796875 -6.734375 5.890625 -7.515625 4.484375 -7.515625 C 3.390625 -7.515625 2.6875 -7.109375 2.046875 -6.078125 L 2.046875 -7.3125 L 0.984375 -7.3125 L 0.984375 0 L 2.140625 0 L 2.140625 -4.03125 C 2.140625 -5.53125 2.9375 -6.5 4.125 -6.5 C 5.046875 -6.5 5.640625 -5.9375 5.640625 -5.0625 L 5.640625 0 Z M 6.796875 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-9">
+<path d="M 2.671875 0.21875 L 2.671875 -1.453125 L 1.21875 -1.453125 L 1.21875 0 L 2.046875 0 L 2.046875 0.25 C 2.046875 1.21875 1.875 1.5 1.21875 1.515625 L 1.21875 2.046875 C 2.1875 2.046875 2.671875 1.421875 2.671875 0.21875 Z M 2.671875 0.21875 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-10">
+<path d="M 6.90625 0 L 6.90625 -10.171875 L 5.75 -10.171875 L 5.75 -6.390625 C 5.265625 -7.125 4.484375 -7.515625 3.5 -7.515625 C 1.609375 -7.515625 0.359375 -6.0625 0.359375 -3.71875 C 0.359375 -1.25 1.578125 0.203125 3.546875 0.203125 C 4.546875 0.203125 5.25 -0.171875 5.875 -1.078125 L 5.875 0 Z M 5.75 -3.625 C 5.75 -1.9375 4.9375 -0.875 3.71875 -0.875 C 2.421875 -0.875 1.578125 -1.953125 1.578125 -3.65625 C 1.578125 -5.359375 2.421875 -6.4375 3.703125 -6.4375 C 4.953125 -6.4375 5.75 -5.3125 5.75 -3.625 Z M 5.75 -3.625 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-11">
+<path d="M 6.828125 -1.203125 L 6.828125 -7.3125 L 5.75 -7.3125 L 5.75 -6.25 C 5.15625 -7.109375 4.453125 -7.515625 3.515625 -7.515625 C 1.65625 -7.515625 0.40625 -5.953125 0.40625 -3.59375 C 0.40625 -1.28125 1.703125 0.203125 3.421875 0.203125 C 4.34375 0.203125 4.984375 -0.1875 5.75 -1.109375 L 5.75 -0.609375 C 5.75 1.328125 4.953125 2.0625 3.59375 2.0625 C 2.671875 2.0625 1.96875 1.734375 1.828125 0.84375 L 0.640625 0.84375 C 0.765625 2.21875 1.84375 3.046875 3.5625 3.046875 C 5.84375 3.046875 6.828125 2.015625 6.828125 -1.203125 Z M 5.640625 -3.609375 C 5.640625 -1.875 4.890625 -0.859375 3.65625 -0.859375 C 2.390625 -0.859375 1.625 -1.890625 1.625 -3.65625 C 1.625 -5.40625 2.40625 -6.453125 3.640625 -6.453125 C 4.890625 -6.453125 5.640625 -5.390625 5.640625 -3.609375 Z M 5.640625 -3.609375 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-12">
+<path d="M 10.609375 0 L 10.609375 -5.484375 C 10.609375 -6.796875 9.875 -7.515625 8.515625 -7.515625 C 7.53125 -7.515625 6.953125 -7.234375 6.265625 -6.40625 C 5.828125 -7.1875 5.25 -7.515625 4.296875 -7.515625 C 3.328125 -7.515625 2.671875 -7.15625 2.046875 -6.28125 L 2.046875 -7.3125 L 0.984375 -7.3125 L 0.984375 0 L 2.15625 0 L 2.15625 -4.59375 C 2.15625 -5.65625 2.921875 -6.5 3.859375 -6.5 C 4.734375 -6.5 5.21875 -5.96875 5.21875 -5.03125 L 5.21875 0 L 6.375 0 L 6.375 -4.59375 C 6.375 -5.65625 7.15625 -6.5 8.109375 -6.5 C 8.953125 -6.5 9.453125 -5.953125 9.453125 -5.03125 L 9.453125 0 Z M 10.609375 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-13">
+<path d="M 7.46875 -0.03125 L 7.46875 -0.90625 C 7.34375 -0.875 7.28125 -0.875 7.21875 -0.875 C 6.8125 -0.875 6.578125 -1.09375 6.578125 -1.453125 L 6.578125 -5.53125 C 6.578125 -6.828125 5.640625 -7.515625 3.84375 -7.515625 C 2.0625 -7.515625 0.984375 -6.84375 0.90625 -5.15625 L 2.078125 -5.15625 C 2.171875 -6.046875 2.703125 -6.453125 3.796875 -6.453125 C 4.84375 -6.453125 5.421875 -6.0625 5.421875 -5.359375 L 5.421875 -5.046875 C 5.421875 -4.5625 5.140625 -4.359375 4.21875 -4.234375 C 2.5625 -4.03125 2.3125 -3.984375 1.875 -3.796875 C 1.015625 -3.453125 0.59375 -2.796875 0.59375 -1.890625 C 0.59375 -0.578125 1.5 0.203125 2.984375 0.203125 C 3.921875 0.203125 4.828125 -0.1875 5.46875 -0.859375 C 5.59375 -0.3125 6.09375 0.09375 6.671875 0.09375 C 6.90625 0.09375 7.09375 0.0625 7.46875 -0.03125 Z M 5.421875 -2.53125 C 5.421875 -1.484375 4.375 -0.8125 3.234375 -0.8125 C 2.328125 -0.8125 1.796875 -1.125 1.796875 -1.921875 C 1.796875 -2.6875 2.3125 -3.03125 3.5625 -3.203125 C 4.78125 -3.375 5.03125 -3.4375 5.421875 -3.609375 Z M 5.421875 -2.53125 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-14">
+<path d="M 2.109375 0 L 2.109375 -10.171875 L 0.953125 -10.171875 L 0.953125 0 Z M 2.109375 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-15">
+<path d="M 6.78125 0 L 6.78125 -5.53125 C 6.78125 -6.75 5.90625 -7.515625 4.484375 -7.515625 C 3.453125 -7.515625 2.8125 -7.203125 2.140625 -6.3125 L 2.140625 -10.171875 L 0.984375 -10.171875 L 0.984375 0 L 2.140625 0 L 2.140625 -4.03125 C 2.140625 -5.53125 2.921875 -6.5 4.109375 -6.5 C 4.9375 -6.5 5.625 -6.03125 5.625 -5.0625 L 5.625 0 Z M 6.78125 0 "/>
+</g>
+<g id="fig-essay-table-method-edge-glyph-4-16">
+<path d="M 7.296875 -3.59375 C 7.296875 -6.046875 6.09375 -7.515625 4.15625 -7.515625 C 3.171875 -7.515625 2.375 -7.078125 1.828125 -6.203125 L 1.828125 -7.3125 L 0.765625 -7.3125 L 0.765625 3.046875 L 1.921875 3.046875 L 1.921875 -0.875 C 2.546875 -0.125 3.21875 0.203125 4.171875 0.203125 C 6.0625 0.203125 7.296875 -1.25 7.296875 -3.59375 Z M 6.078125 -3.609375 C 6.078125 -1.953125 5.234375 -0.875 3.96875 -0.875 C 2.734375 -0.875 1.921875 -1.890625 1.921875 -3.59375 C 1.921875 -5.3125 2.734375 -6.4375 3.96875 -6.4375 C 5.25 -6.4375 6.078125 -5.359375 6.078125 -3.609375 Z M 6.078125 -3.609375 "/>
+</g>
+</g>
+<clipPath id="fig-essay-table-method-edge-clip-0">
+<path clip-rule="nonzero" d="M 0 0 L 599.984375 0 L 599.984375 299.992188 L 0 299.992188 Z M 0 0 "/>
+</clipPath>
+</defs>
+<g clip-path="url(#fig-essay-table-method-edge-clip-0)">
+<path fill-rule="nonzero" fill="#ffffff" fill-opacity="1" d="M 0 0 L 0 299.996094 L 599.992188 299.996094 L 599.992188 0 Z M 0 0 "/>
+</g>
+<path fill-rule="nonzero" fill="#dce6f4" fill-opacity="1" d="M 259.996094 200 L 539.996094 200 L 539.996094 30 L 358.144531 30 Z M 259.996094 200 "/>
+<path fill="none" stroke-width="2.20001" stroke-linecap="butt" stroke-linejoin="round" stroke="#18202a" stroke-opacity="1" stroke-miterlimit="4" d="M 540.002394 -200.002083 L 259.999127 -200.002083 L 358.14871 -30.0001 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-0-0" x="447.076784" y="122.723818"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-0" x="494.231234" y="191.354018"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-1" x="498.236168" y="191.354018"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-2" x="506.544913" y="191.354018"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-3" x="514.016806" y="191.354018"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-4" x="526.479923" y="191.354018"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-0" x="372.190658" y="49.356674"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-1" x="376.195592" y="49.356674"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-2" x="384.504337" y="49.356674"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-3" x="391.97623" y="49.356674"/>
+</g>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-5" x="404.439347" y="49.356674"/>
+</g>
+<path fill="none" stroke-width="2.00002" stroke-linecap="butt" stroke-linejoin="round" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 420.000994 -200.002083 L 420.000994 -255.916798 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" stroke-width="1.68752" stroke-linecap="butt" stroke-linejoin="miter" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 7.729113 0.000443762 L 2.619678 2.074687 L 4.338448 0.000443762 L 2.619678 -2.073799 Z M 7.729113 0.000443762 " transform="matrix(0, 0.999988, 0.999988, 0, 419.99565, 251.99754)"/>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-2-0" x="430.188981" y="254.118285"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-3-0" x="443.557825" y="259.286225"/>
+</g>
+<path fill="none" stroke-width="2.00002" stroke-linecap="butt" stroke-linejoin="round" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 319.999827 -96.078996 L 271.581293 -68.121639 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" stroke-width="1.68752" stroke-linecap="butt" stroke-linejoin="miter" stroke="#2459a6" stroke-opacity="1" stroke-miterlimit="4" d="M 7.729579 0.0000348843 L 2.617247 2.073182 L 4.337893 -0.000633265 L 2.615967 -2.072922 Z M 7.729579 0.0000348843 " transform="matrix(-0.86599, -0.500014, -0.500014, 0.86599, 274.967192, 70.079712)"/>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-2-0" x="237.932224" y="62.122525"/>
+</g>
+<g fill="#2459a6" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-3-1" x="251.301068" y="67.290465"/>
+</g>
+<path fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round" stroke="#56626e" stroke-opacity="1" stroke-dasharray="4.00005 3.00003" stroke-miterlimit="4" d="M 259.999127 -200.002083 L 150.00175 -200.002083 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill="none" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round" stroke="#56626e" stroke-opacity="1" stroke-dasharray="4.00005 3.00003" stroke-miterlimit="4" d="M 259.999127 -200.002083 L 210.998555 -284.870261 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill="none" stroke-width="2.40001" stroke-linecap="butt" stroke-linejoin="round" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 259.999127 -200.002083 L 192.084272 -200.002083 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill-rule="nonzero" fill="#b8342a" fill-opacity="1" stroke-width="1.68752" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 7.728642 0.00182336 L 2.619208 2.07216 L 4.337978 0.00182336 L 2.619208 -2.07242 Z M 7.728642 0.00182336 " transform="matrix(-0.999988, 0, 0, 0.999988, 195.998083, 199.998177)"/>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-2-1" x="175.72695" y="184.629096"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-3-0" x="195.769716" y="189.797036"/>
+</g>
+<path fill="none" stroke-width="2.40001" stroke-linecap="butt" stroke-linejoin="round" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 259.999127 -200.002083 L 226.0417 -258.819176 " transform="matrix(0.999988, 0, 0, -0.999988, 0, 0.00025)"/>
+<path fill-rule="nonzero" fill="#b8342a" fill-opacity="1" stroke-width="1.68752" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-miterlimit="4" d="M 7.729503 -0.000118988 L 2.617297 2.073324 L 4.33782 -0.000589394 L 2.615775 -2.072775 Z M 7.729503 -0.000118988 " transform="matrix(-0.499964, 0.86602, 0.86602, 0.499964, 227.99739, 255.42725)"/>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-2-1" x="185.258839" y="260.118215"/>
+</g>
+<g fill="#b8342a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-3-1" x="205.301605" y="265.286155"/>
+</g>
+<path fill-rule="nonzero" fill="#18202a" fill-opacity="1" d="M 264.996094 200 C 264.996094 202.757812 262.757812 205 259.996094 205 C 257.234375 205 254.996094 202.757812 254.996094 200 C 254.996094 197.238281 257.234375 195 259.996094 195 C 262.757812 195 264.996094 197.238281 264.996094 200 Z M 264.996094 200 "/>
+<g fill="#18202a" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-3" x="270.192848" y="220.088682"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-6" x="278.501593" y="220.088682"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-7" x="286.810337" y="220.088682"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-1-3" x="295.119082" y="220.088682"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-0" x="24.198718" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-1" x="31.172486" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-2" x="35.747279" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-3" x="43.502109" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-3" x="50.475878" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-4" x="57.449647" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-3" x="62.094176" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-5" x="69.067945" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-0" x="76.822776" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-6" x="83.796544" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-7" x="87.67396" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-2" x="90.770313" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-8" x="98.525144" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-9" x="106.279975" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-5" x="114.034805" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-10" x="121.789636" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-11" x="129.544467" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-5" x="137.299297" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-8" x="148.931544" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-2" x="156.686374" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-1" x="164.441205" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-12" x="169.085735" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-13" x="180.704033" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-14" x="188.458864" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-6" x="195.432633" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-2" x="199.170573" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-6" x="210.802819" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-15" x="214.610497" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-5" x="222.365327" y="31.563882"/>
+</g>
+<g fill="#56626e" fill-opacity="1">
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-16" x="233.997573" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-13" x="241.752404" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-11" x="249.507235" y="31.563882"/>
+<use xlink:href="#fig-essay-table-method-edge-glyph-4-5" x="257.262066" y="31.563882"/>
+</g>
+</svg><figcaption>Figure 2. A cross-section through an edge, which runs perpendicular to the page. Each of the two faces has its own outward normal <math><mi>𝐧</mi></math> and its own outward conormal <math><mi>𝐦</mi></math>.</figcaption></div>
+  <p>For an isotropic second derivative all of this falls away. If <math><mrow><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>g</mi><mspace width="0.17em" /><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math>, as for a term <math><mrow><mi>g</mi><msup><mo>∇</mo><mn>2</mn></msup><mi>φ</mi></mrow></math> with any function g, which may depend on the fields, then <math><mrow><mi>𝐰</mi><mo>=</mo><mi>g</mi><mi>𝐧</mi></mrow></math> has no tangential part: no step on the surface, no curvature term and no line term. The two integrations by parts in the volume are then Green’s second identity, valid wherever Gauss’s theorem applies:</p>
+<div class="eq-box"><span class="eq-label">Green’s second identity</span><math display="block"><mrow><msub><mo>∫</mo><mi>Ω</mi></msub><mi>g</mi><mspace width="0.17em" /><msup><mo>∇</mo><mn>2</mn></msup><mi>η</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mrow><mo>(</mo><mi>g</mi><msub><mi>∂</mi><mi>n</mi></msub><mi>η</mi><mo>−</mo><mi>η</mi><msub><mi>∂</mi><mi>n</mi></msub><mi>g</mi><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mi>η</mi><mspace width="0.17em" /><msup><mo>∇</mo><mn>2</mn></msup><mi>g</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math></div>
+</section>
+
+<section class="prose-sec">
+  <h2>6. Two Kinetic Energies and the Boundary of an Atom</h2>
+  <p>QTAIM meets exactly this case. Take one electron in atomic units, in which ħ, the electron mass and the elementary charge are all 1, with a wave function <math><mrow><mi>ψ</mi><mrow><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></mrow></math>, the density <math><mrow><mi>ρ</mi><mo>=</mo><msup><mi>ψ</mi><mo>*</mo></msup><mi>ψ</mi></mrow></math> and a real potential energy <math><mrow><mi>V</mi><mrow><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></mrow></math>. The kinetic energy density can be written in two ways:</p>
+<div class="eq-box"><span class="eq-label">Two kinetic energy densities</span><math display="block"><mrow><mi>G</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>∇</mo><msup><mi>ψ</mi><mo>*</mo></msup><mo>·</mo><mo>∇</mo><mi>ψ</mi><mo>,</mo><mspace width="1.2em" /><mi>K</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mrow><mo>(</mo><msup><mi>ψ</mi><mo>*</mo></msup><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi><mo>+</mo><mi>ψ</mi><msup><mo>∇</mo><mn>2</mn></msup><msup><mi>ψ</mi><mo>*</mo></msup><mo>)</mo></mrow></mrow></math></div>
+  <p>The product rule gives <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo>=</mo><msup><mi>ψ</mi><mo>*</mo></msup><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi><mo>+</mo><mi>ψ</mi><msup><mo>∇</mo><mn>2</mn></msup><msup><mi>ψ</mi><mo>*</mo></msup><mo>+</mo><mn>2</mn><mo>∇</mo><msup><mi>ψ</mi><mo>*</mo></msup><mo>·</mo><mo>∇</mo><mi>ψ</mi></mrow></math>, and therefore</p>
+<div class="eq-box"><span class="eq-label">The two differ by a Laplacian</span><math display="block"><mrow><mi>K</mi><mo>=</mo><mi>G</mi><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math></div>
+  <p>Bader states this identity for any number of electrons, with the coordinates of all electrons but one integrated out (Bader [read], eqs. 5.45–5.49).</p>
+  <h3>The Same Equation, Different Boundary Rows</h3>
+  <p>Let E be a real number, and define on a region Ω two functionals, one with each density:</p>
+<div class="eq-box"><span class="eq-label">Two functionals</span><math display="block"><mrow><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>[</mo><mi>G</mi><mo>+</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ρ</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>,</mo><mspace width="1.2em" /><msub><mi>J</mi><mi>K</mi></msub><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>[</mo><mi>K</mi><mo>+</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ρ</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>V</mi></mrow></math></div>
+  <p>Their densities differ by a divergence, the counterpart in space of the total derivative of section 4, so by Gauss’s theorem</p>
+<div class="eq-box"><span class="eq-label">An added divergence</span><math display="block"><mrow><msub><mi>J</mi><mi>G</mi></msub><mo>−</mo><msub><mi>J</mi><mi>K</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∫</mo><mi>Ω</mi></msub><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>·</mo><mi>𝐧</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>Vary <math><msup><mi>ψ</mi><mo>*</mo></msup></math> by <math><mrow><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo>=</mo><mi>ε</mi><mi>η</mi></mrow></math>, holding ψ fixed; the variation of ψ gives the complex conjugate terms, written cc. In <math><msub><mi>J</mi><mi>G</mi></msub></math> only first derivatives occur: <math><mrow><mi>p</mi><mo>=</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ψ</mi></mrow></math> and <math><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>∂</mi><mi>i</mi></msub><mi>ψ</mi></mrow></math>. In <math><msub><mi>J</mi><mi>K</mi></msub></math> second derivatives occur: <math><mrow><mi>p</mi><mo>=</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ψ</mi><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi></mrow></math>, no <math><msub><mi>P</mi><mi>i</mi></msub></math>, and <math><mrow><msub><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mi>ψ</mi><mspace width="0.17em" /><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math>, the isotropic case. The tables of section 5 give</p>
+<div class="eq-box"><span class="eq-label">With the density G</span><math display="block"><mrow><mi>δ</mi><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>[</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ψ</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><msub><mi>∂</mi><mi>n</mi></msub><mi>ψ</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><mtext>cc</mtext></mrow></math></div>
+<div class="eq-box"><span class="eq-label">With the density K</span><math display="block"><mrow><mi>δ</mi><msub><mi>J</mi><mi>K</mi></msub><mo>=</mo><msub><mo>∫</mo><mi>Ω</mi></msub><mrow><mo>[</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ψ</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi><mo>]</mo></mrow><mspace width="0.17em" /><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mspace width="0.17em" /><mi>d</mi><mi>V</mi><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mrow><mo>(</mo><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><msub><mi>∂</mi><mi>n</mi></msub><mi>ψ</mi><mo>−</mo><mi>ψ</mi><msub><mi>∂</mi><mi>n</mi></msub><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><mtext>cc</mtext></mrow></math></div>
+  <p>The volume terms agree. Setting them to zero for arbitrary <math><mrow><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup></mrow></math> inside Ω gives the Schrödinger equation <math><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ψ</mi><mo>+</mo><mi>V</mi><mi>ψ</mi><mo>=</mo><mi>E</mi><mi>ψ</mi></mrow></math> from either density. The boundary terms differ, by exactly the variation of the added divergence:</p>
+<div class="eq-box"><span class="eq-label">The extra boundary rows</span><math display="block"><mrow><mi>δ</mi><msub><mi>J</mi><mi>G</mi></msub><mo>−</mo><mi>δ</mi><msub><mi>J</mi><mi>K</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><msub><mi>∂</mi><mi>n</mi></msub><mi>δ</mi><mi>ρ</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>,</mo><mspace width="1.2em" /><mi>δ</mi><mi>ρ</mi><mo>=</mo><msup><mi>ψ</mi><mo>*</mo></msup><mi>δ</mi><mi>ψ</mi><mo>+</mo><mi>ψ</mi><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup></mrow></math></div>
+  <p>When the wave function also depends on time, and the quantity varied is integrated over time as well, the same step in time adds terms at the two end times (Bader [read], eq. 8.102).</p>
+  <h3>What Zero Flux Settles, and What It Does Not</h3>
+  <p>An atom in QTAIM is bounded by a surface on which <math><mrow><mo>∇</mo><mi>ρ</mi><mo>·</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> at every point, a zero-flux surface. It is made up of interatomic surfaces, each separating two neighbouring atoms, and may include portions infinitely far from the nucleus (Bader [read], pp. 28–31).</p>
+  <p><b>The value.</b> On such a region the surface integral in the added divergence vanishes, so <math><mrow><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><msub><mi>J</mi><mi>K</mi></msub></mrow></math>, and the two kinetic energies of the atom are equal, <math><mrow><mi>K</mi><mrow><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow><mo>=</mo><mi>G</mi><mrow><mo>(</mo><mi>Ω</mi><mo>)</mo></mrow></mrow></math> (Bader [read], pp. 147–148). The converse does not follow: the net flux can vanish through a surface on which the flux is not zero point by point (Bader [read], p. 148).</p>
+  <p><b>The variation on a fixed surface.</b> Hold the surface fixed and let δψ be arbitrary, with no values prescribed on the surface. The condition <math><mrow><msub><mi>∂</mi><mi>n</mi></msub><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math> there says nothing about <math><mrow><msub><mi>∂</mi><mi>n</mi></msub><mi>δ</mi><mi>ρ</mi></mrow></math>, so the extra boundary rows do not vanish in general. On a fixed zero-flux surface the two functionals have equal values and, in general, unequal variations.</p>
+  <p><b>The variation with a surface that follows the state.</b> Bader’s variation goes a step further: the region is allowed to depend on the trial function, and is required to stay bounded by a zero-flux surface of the trial density (Bader [read], pp. 155–159). Assume that such a family of regions exists near the atom and depends smoothly on ε, and let δs be the displacement of its surface along the outward normal. Every member has a vanishing integral of the Laplacian of its own density, and the steps below use nothing more than that; zero flux at every point, which defines an atom, is the stronger condition. Differentiating that integral at ε = 0, with the change of the region counted, gives</p>
+<div class="eq-box"><span class="eq-label">The constraint, differentiated</span><math display="block"><mrow><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><msub><mi>∂</mi><mi>n</mi></msub><mi>δ</mi><mi>ρ</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mspace width="0.17em" /><mi>δ</mi><mi>s</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math></div>
+  <p>A moving surface adds to the variation of a functional the integral of its density times δs over the surface. At a solution of the Schrödinger equation <math><mrow><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ρ</mi><mo>=</mo><mo>−</mo><mi>K</mi></mrow></math>, so the density of <math><msub><mi>J</mi><mi>G</mi></msub></math> there is <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>. With the volume terms gone and the constraint used,</p>
+<div class="eq-box"><span class="eq-label">With the density G, on a region that stays an atom</span><math display="block"><mrow><mi>δ</mi><msub><mi>J</mi><mi>G</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><msub><mi>∂</mi><mi>n</mi></msub><mi>ψ</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><mtext>cc</mtext><mo>+</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mspace width="0.17em" /><mi>δ</mi><mi>s</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math><math display="block"><mrow><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi>Ω</mi></mrow></msub><mrow><mo>(</mo><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><msub><mi>∂</mi><mi>n</mi></msub><mi>ψ</mi><mo>−</mo><mi>ψ</mi><msub><mi>∂</mi><mi>n</mi></msub><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>S</mi><mo>+</mo><mtext>cc</mtext></mrow></math></div>
+  <p>This is <math><mrow><mi>δ</mi><msub><mi>J</mi><mi>K</mi></msub></mrow></math>. The density of <math><msub><mi>J</mi><mi>K</mi></msub></math>, namely <math><mrow><mi>K</mi><mo>+</mo><mrow><mo>(</mo><mi>V</mi><mo>−</mo><mi>E</mi><mo>)</mo></mrow><mi>ρ</mi></mrow></math>, vanishes at a solution, so moving its surface adds nothing. Hence at a solution, on a region kept zero-flux, the two densities give the same value and the same first variation, which is the equivalence between the two forms of functional (Bader [read], eqs. 5.93, E5.6 and E5.9–E5.10). What remains on the surface is not zero in general. Bader builds the mechanics of an atom on this surface term (Bader [read], pp. 159–161).</p>
+  <h3>Conditions</h3>
+  <ul>
+    <li>At a nucleus the density has a cusp: ∇ρ has no value there but stays bounded, while <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> grows like 1/r, which can still be integrated over a volume. Cut out a ball of radius a around the nucleus. The terms on its surface are at most a constant times <math><msup><mi>a</mi><mn>2</mn></msup></math>, and vanish as a shrinks to zero, provided δψ and its first derivatives stay bounded.</li>
+    <li>An atomic region may reach to infinity. Then the contributions of a large sphere must vanish, as they do when ψ, δψ and their derivatives fall off fast enough.</li>
+    <li>The step with a moving surface assumes a smooth family of zero-flux regions. That is an assumption about how the density behaves, which the table does not supply.</li>
+    <li>Because <math><msub><mi>J</mi><mi>K</mi></msub></math> contains second derivatives only through the Laplacian, no step on the surface is needed, and an atomic surface with edges leaves no line terms. For a density with a general second derivative, the closed-surface formula of section 5 cannot simply be applied to an atom, whose surface is in general made of several pieces and may be unbounded.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>7. A Second Use: Radial Integrals</h2>
+  <p>About a nucleus, densities made of exponential functions lead to integrals of a power times an exponential. Here one factor can be integrated again and again in closed form, so the table is written with its antiderivatives <math><msub><mi>v</mi><mi>k</mi></msub></math>, where <math><mrow><mrow><msub><mi>v</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo lspace="0" rspace="0">′</mo></mrow><mo>=</mo><msub><mi>v</mi><mi>k</mi></msub></mrow></math>:</p>
+<div class="eq-box"><span class="eq-label">The table with antiderivatives</span><math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><mi>u</mi><mspace width="0.17em" /><msub><mi>v</mi><mn>0</mn></msub><mspace width="0.17em" /><mi>d</mi><mi>r</mi><mo>=</mo><msubsup><mrow><mo>[</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>k</mi></msup><msup><mi>u</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><msub><mi>v</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>]</mo></mrow><mn>0</mn><mi>R</mi></msubsup><mo>+</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>n</mi></msup><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><msup><mi>u</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><msub><mi>v</mi><mi>n</mi></msub><mspace width="0.17em" /><mi>d</mi><mi>r</mi></mrow></math></div>
+  <p>This is the formula of section 2 with <math><mrow><msup><mi>v</mi><mrow><mo>(</mo><mi>n</mi><mo>)</mo></mrow></msup><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub></mrow></math>. Take <math><mrow><msub><mi>I</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mspace width="0.17em" /><mi>d</mi><mi>r</mi></mrow></math>, differentiate <math><msup><mi>r</mi><mn>2</mn></msup></math> and integrate <math><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></math>:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th></tr></thead>
+<tbody>
+<tr><td><math><mo>+</mo></math></td><td><math><msup><mi>r</mi><mn>2</mn></msup></math></td><td><math><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mrow><mn>2</mn><mi>r</mi></mrow></math></td><td><math><mrow><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></mrow></math></td></tr>
+<tr><td><math><mo>+</mo></math></td><td><math><mn>2</mn></math></td><td><math><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></math></td></tr>
+<tr><td><math><mo>−</mo></math></td><td><math><mn>0</mn></math></td><td><math><mrow><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></mrow></math></td></tr>
+</tbody></table></div>
+  <p>The diagonals give <math><mrow><msup><mi>r</mi><mn>2</mn></msup><mrow><mo>(</mo><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mo>)</mo></mrow><mo>−</mo><mn>2</mn><mi>r</mi><mrow><mo>(</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mo>)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mo>(</mo><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mo>)</mo></mrow></mrow></math>, and the last row is zero. Between the limits,</p>
+<div class="eq-box"><span class="eq-label">The finished table</span><math display="block"><mrow><msub><mi>I</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow><mo>=</mo><mn>2</mn><mo>−</mo><mrow><mo>(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>R</mi><mo>+</mo><mn>2</mn><mo>)</mo></mrow><mspace width="0.17em" /><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup></mrow></math></div>
+  <p>The derivative column ends because <math><msup><mi>r</mi><mn>2</mn></msup></math> is a polynomial; for <math><msup><mi>r</mi><mi>n</mi></msup></math> it reaches zero after n + 1 differentiations. Stopping after one row instead links neighbouring powers, with <math><mrow><msub><mi>I</mi><mi>n</mi></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><msup><mi>r</mi><mi>n</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mspace width="0.17em" /><mi>d</mi><mi>r</mi></mrow></math>:</p>
+<div class="eq-box"><span class="eq-label">One row gives a recursion</span><math display="block"><mrow><msub><mi>I</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mspace width="0.17em" /><msub><mi>I</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>−</mo><msup><mi>R</mi><mi>n</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup><mo>,</mo><mspace width="1.2em" /><msub><mi>I</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup></mrow></math></div>
+  <h3>Hydrogen: The Two Kinetic Energies of a Ball</h3>
+  <p>The ground state of the hydrogen atom, <math><mrow><mi>ψ</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mo>/</mo><msqrt><mi>π</mi></msqrt></mrow></math> with <math><mrow><mi>V</mi><mo>=</mo><mo>−</mo><mn>1</mn><mo>/</mo><mi>r</mi></mrow></math> and <math><mrow><mi>E</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math>, tests section 6 in closed form. Here <math><mrow><mi>ρ</mi><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>r</mi></mrow></msup><mo>/</mo><mi>π</mi></mrow></math>, <math><mrow><mi>G</mi><mo>=</mo><mi>ρ</mi><mo>/</mo><mn>2</mn></mrow></math> and <math><mrow><mi>K</mi><mo>=</mo><mi>ρ</mi><mrow><mo>(</mo><mn>1</mn><mo>/</mo><mi>r</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow></mrow></math>. For the ball <math><msub><mi>Ω</mi><mi>R</mi></msub></math> of radius R about the proton, the table, now with <math><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>r</mi></mrow></msup></math> in the integral column, gives the population of the ball (the number of electrons in it) and its two kinetic energies:</p>
+<div class="eq-box"><span class="eq-label">A ball about the proton</span><math display="block"><mrow><mi>N</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>=</mo><mn>4</mn><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>r</mi></mrow></msup><mspace width="0.17em" /><mi>d</mi><mi>r</mi><mo>=</mo><mn>1</mn><mo>−</mo><mrow><mo>(</mo><mn>2</mn><msup><mi>R</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>R</mi><mo>+</mo><mn>1</mn><mo>)</mo></mrow><mspace width="0.17em" /><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>R</mi></mrow></msup></mrow></math><math display="block"><mrow><mi>G</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>N</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow></mrow><mn>2</mn></mfrac><mo>,</mo><mspace width="1.2em" /><mi>K</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mrow><mo>(</mo><msup><mi>R</mi><mn>2</mn></msup><mo>−</mo><mi>R</mi><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>)</mo></mrow><mspace width="0.17em" /><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>R</mi></mrow></msup></mrow></math><math display="block"><mrow><mi>K</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>−</mo><mi>G</mi><mrow><mo>(</mo><msub><mi>Ω</mi><mi>R</mi></msub><mo>)</mo></mrow><mo>=</mo><mn>2</mn><msup><mi>R</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><mi>R</mi></mrow></msup><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msub><mo>∮</mo><mrow><mi>r</mi><mo>=</mo><mi>R</mi></mrow></msub><msub><mi>∂</mi><mi>r</mi></msub><mi>ρ</mi><mspace width="0.17em" /><mi>d</mi><mi>S</mi></mrow></math></div>
+  <p>The two kinetic energies differ on every ball of finite radius. A sphere about the proton is crossed by ∇ρ, so it is not a zero-flux surface, and the difference is exactly its flux term. The difference tends to zero as R tends to zero and as R grows without bound: for an isolated atom the atomic region is all of space.</p>
+  <h3>Running the Table the Other Way</h3>
+  <p>Nothing forces the polynomial into the derivative column. Differentiate <math><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></math> instead, and integrate <math><msup><mi>r</mi><mn>2</mn></msup></math>, so that <math><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>=</mo><msup><mi>r</mi><mn>2</mn></msup></mrow></math>, <math><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><msup><mi>r</mi><mn>3</mn></msup><mo>/</mo><mn>3</mn></mrow></math>, <math><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>=</mo><msup><mi>r</mi><mn>4</mn></msup><mo>/</mo><mrow><mo>(</mo><mn>3</mn><mo>·</mo><mn>4</mn><mo>)</mo></mrow></mrow></math> and so on. Now <math><mrow><msup><mi>u</mi><mrow><mo>(</mo><mi>k</mi><mo>)</mo></mrow></msup><mo>=</mo><msup><mrow><mo>(</mo><mo>−</mo><mn>1</mn><mo>)</mo></mrow><mi>k</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup></mrow></math>, so every diagonal is positive, and every diagonal vanishes at r = 0:</p>
+<div class="eq-box"><span class="eq-label">A series with its remainder</span><math display="block"><mrow><msub><mi>I</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><msup><mi>R</mi><mrow><mi>k</mi><mo>+</mo><mn>3</mn></mrow></msup><mrow><mn>3</mn><mo>·</mo><mn>4</mn><mo>⋯</mo><mrow><mo>(</mo><mi>k</mi><mo>+</mo><mn>3</mn><mo>)</mo></mrow></mrow></mfrac><mo>+</mo><msubsup><mo>∫</mo><mn>0</mn><mi>R</mi></msubsup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><msub><mi>v</mi><mi>n</mi></msub><mrow><mo>(</mo><mi>r</mi><mo>)</mo></mrow><mspace width="0.17em" /><mi>d</mi><mi>r</mi></mrow></math></div>
+  <p>The last row is now the exact truncation error of a series. It is positive and no larger than <math><mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow><mo>=</mo><msup><mi>R</mi><mrow><mi>n</mi><mo>+</mo><mn>3</mn></mrow></msup><mo>/</mo><mrow><mo>(</mo><mn>3</mn><mo>·</mo><mn>4</mn><mo>⋯</mo><mrow><mo>(</mo><mi>n</mi><mo>+</mo><mn>3</mn><mo>)</mo></mrow><mo>)</mo></mrow></mrow></math>, which tends to zero. The same table, with its columns exchanged, has replaced a difference by a sum of positive terms.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>8. A Remark on Arithmetic</h2>
+  <p>The finished table for <math><mrow><msub><mi>I</mi><mn>2</mn></msub></mrow></math> is exact, but evaluating it in finite precision is another matter. For small R the integral is close to <math><mrow><msup><mi>R</mi><mn>3</mn></msup><mo>/</mo><mn>3</mn></mrow></math> and is computed as the difference of two numbers close to 2, so their leading digits cancel. The upward recursion also subtracts nearly equal numbers, even when its starting value is computed accurately. Run downward, <math><mrow><msub><mi>I</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo>(</mo><msub><mi>I</mi><mi>n</mi></msub><mo>+</mo><msup><mi>R</mi><mi>n</mi></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup><mo>)</mo></mrow><mo>/</mo><mi>n</mi></mrow></math>, the recursion only adds positive numbers and divides the error of its starting value by n at every step; the series of section 7 also adds only positive terms.</p>
+<div class="tablewrap"><table>
+<caption>Relative error of <math><mrow><msub><mi>I</mi><mn>2</mn></msub><mrow><mo>(</mo><mi>R</mi><mo>)</mo></mrow></mrow></math> in double precision</caption>
+<thead><tr><th><math><mi>R</mi></math></th><th class="num">closed form</th><th class="num">upward recursion</th><th class="num">downward recursion</th><th class="num">series</th></tr></thead>
+<tbody data-gen="arith-rows"><tr><td><math><mn>1</mn></math></td><td class="num"><math><mrow><mn>3.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>3.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>1.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>4.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></td></tr><tr><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></math></td><td class="num"><math><mrow><mn>3.8</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>7.0</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>11</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>2.7</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>16</mn></mrow></msup></mrow></math></td></tr><tr><td><math><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup></math></td><td class="num"><math><mrow><mn>3.3</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>1</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>4.1</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>6.8</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></td><td class="num"><math><mrow><mn>7.9</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math></td></tr></tbody>
+</table></div>
+  <p><span data-gen="arith-platform">Computed in IEEE binary64 (Linux-x86-64), compiled with gcc 16.2.1 using <code>-std=c17 -O2 -ffp-contract=off</code> and the glibc 2.44 mathematics library; the reference is Wolfram Language 15.0.1 at 60 digits for the same binary64 radius. The upward recursion starts from <math><msub><mi>I</mi><mn>0</mn></msub></math> computed as <code>-expm1(-R)</code>, which avoids the cancellation in <math><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>R</mi></mrow></msup></mrow></math>, and the downward recursion from <math><mrow><msub><mi>I</mi><mn>30</mn></msub><mo>=</mo><mn>0</mn></mrow></math>.</span> The last digits of such errors depend on the platform and its mathematics library.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>9. What the Table Does Not Do</h2>
+  <ul>
+    <li>It adds nothing to the product rule and Gauss’s theorem. It is a layout that keeps signs and orders straight.</li>
+    <li>It chooses no boundary condition. Which boundary values are free is part of the problem; the table only shows what multiplies each of them.</li>
+    <li>In three dimensions it does not finish on its own. A general second derivative needs the step on the surface, with its conditions, and edges keep line terms.</li>
+    <li>It does not pass through a singularity or a kink. The region has to be split or cut there, and the new boundary terms kept.</li>
+    <li>As used here it stops at the first variation, which says nothing about whether a stationary function gives a minimum, a maximum or neither.</li>
+    <li>It does not find the zero-flux surface of an atom or integrate over the curved region it bounds. The surface comes from the gradient field of the density, and such integrals are in general done numerically.</li>
+    <li>When neither column simplifies, it does not finish an integral; stopping early only exchanges one integral for another.</li>
+    <li>It does not protect a finished formula from cancellation in finite precision.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>10. How the Identities and Numbers Were Checked</h2>
+  <ul>
+    <li>The identities were checked symbolically in Wolfram Language 15, with <code>tools/research/essay_table/check_identities.wls</code> in the research code: the table formula up to eighth order; the first variation of a general density with derivatives up to fourth order; the added total derivative; the two integrations by parts in space; the surface formula, for polynomial test fields, on a ball and on a half ball with its circular edge, where it fails without the line integral; the variations of the two kinetic energy functionals; the hydrogen formulas; and the radial table in both directions. The differentiated constraint of section 6 was checked by numerical quadrature on a curved zero-flux curve in the plane that moves with a parameter. These checks test the algebra; they are not independent evidence for the physics.</li>
+    <li>The errors in section 8 come from a C17 program, <code>table_digits.c</code>, and a Wolfram Language reference, <code>arithmetic.wls</code>, in the same directory. The script writes the rows into this page; no value is typed by hand.</li>
+    <li>The figures are schematic drawings.</li>
+    <li>This is an essay answering a question. It claims no new theorem.</li>
+  </ul>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <ul><li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon Press, Oxford, 1990): section 2.4.1, pp. 28–31 (atoms, interatomic surfaces and the zero-flux condition); eqs. 5.45–5.53, pp. 147–148 (the two kinetic energies); section 5.3.2 and essay E5.1, pp. 154–164 (the variation of an atom, and the double integration by parts for the functional written with ∇²); eq. 8.102, p. 377 (the time-dependent action) <span class="tag">[read]</span>.</li></ul>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Essays</span>
+  <span><a href="../essays/">All Essays</a> · <a href="../bg-calc-fundamental/">The Fundamental Theorem, With Integration by Parts</a> · <a href="../essay-variations-first/">In Praise of the Calculus of Variations</a> · <a href="../qa-zero-flux/">Why Zero Flux Defines an Atom</a> · <a href="../bg-calculus-of-variations/">Variations and the Open Region</a></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

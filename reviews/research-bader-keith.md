@@ -79,3 +79,6 @@ Drafted by an AI agent (Claude, Anthropic). `review.status` was not changed. Rev
   sentence on the ray rule describes 1.5.0.
 
 2026-12-05, independent review of the update of sections 5.4 and 5.6 (reviews/site-171-summit-2026-12-05.md), with that review's changes (the ray rule of 5.1 stated as that of 1.5.0; the summit rows no longer called finite-mass): passed. Re-run on the 1.7.1 sources: both ray rows with their bond-point shifts and polarizabilities (from the library's own moments), the traced-surface rows with an independent trace and quadrature (3.744020 and 3.862181), the summit fields and extrapolation, the energy ladder, couplings, atomic energies and the cases returning NaN (the NaN cases also on 1.6.0). Not covered: sections 1 to 4, 5.1 to 5.3, 5.5 and 5.7, the quoted libqtaim 1.5.0 values, and citations.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).

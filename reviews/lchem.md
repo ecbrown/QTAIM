@@ -29,3 +29,20 @@ frame; a surface for Dirac matter rests on a further choice.
 
 Reviewed independently on 2026-12-05 (reviews/site-banner7-2026-12-05.md): passed. The review covers the banner items
 of that date, not the page's other statements, numbers or citations.
+
+2026-12-05, text corrected (draft), section 3: the nuclear boundary terms, summed with the electronic one over a common
+region, give a net flux of the mass-weighted gradient, and its zero flux on every patch is stated as a condition that
+defines the atoms (the page's Γ is now written Γ_MC with the electrons included, in the text and the figure); the
+first-order Dirac Lagrangian density is said not to derive a surface, which is a further choice; the two-component
+statement is limited to the scalar zero-order regular approximation. An exclamation mark goes. The two banner items go.
+Not independently reviewed; `review.status` was not changed.
+
+2026-12-05, further change on the independent check of that day: the clause that these reductions retain a second-order
+kinetic operator is limited to the zero-order regular approximation.
+
+Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
+review covers the sentences this text round changed (the citations in them checked against the research code’s
+records, not the primary texts), not the page’s other statements, numbers or citations.
+
+2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
+Checked independently (reviews/site-retitle-2026-12-05.md).
