@@ -21,3 +21,8 @@
 
 - **Citations Checked:** Dirac (1929) `[record]`; Schwinger (1951) `[record]`; Bader (1990, 1994) `[read]`/`[abstract]`; in het Panhuis, Popelier, Munn & Ángyán (2001) `[read]`; Goli & Shahbazian (2011) `[secondhand]`; Shahbazian (2018) `[read]`; Cioslowski & Karwowski (2001) `[secondhand]`; Anderson & Ayers (2011) `[abstract]`; Hestenes (1967) `[record]`; Dyall & Fægri (2007) `[record]`.
 - **Markup & Style Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` scientist first names in prose; plain `calculus` and friendly wording throughout.
+
+Banner items added 5 December 2026 at the maintainer's request: section 3's statements that the boundary terms of the
+quantum nuclei produce the zero-flux law ∇Γ·n = 0, and that four-component boundary selection is derived, have not been
+shown. The nuclear terms give a net flux, zero flux on every patch being a chosen condition on a chosen common region and
+frame; a surface for Dirac matter rests on a further choice.
