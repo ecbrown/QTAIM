@@ -44,4 +44,4 @@ by case (−¼∇jρ, −¼∇jΓMC, identically zero for the first-order Dirac 
 proposed rule; and Γchem is called non-negative in that item. The other positivity statement of section 6 is unchanged
 and stays under the banner. `review.status` was not changed.
 
-2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the section 6 correction of the polymomentum item: the momentum entry and the sign of the Maxwell stress, the covariant-derivative condition, the scale row case by case, and Γchem non-negative. Passed. Not covered: numbers, citations and the page's other statements.
+2026-12-05, independent review (reviews/site-suite-2026-12-05.md) of the section 6 correction of the polymomentum item: the momentum entry and the sign of the Maxwell stress, the covariant-derivative condition, the scale row case by case, and Γchem non-negative. Passed. Not covered: numbers, citations, the page's other statements, and the check of the sign against the linked library reported above (the sign was checked with the reviewer's own matrices, reviews/site-horizons-2026-12-05.md).
