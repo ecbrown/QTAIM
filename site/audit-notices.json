@@ -80,7 +80,13 @@
   ],
   "bo-spine": [
    "The finite Exponential-Type Orbital expansions used here do not reproduce Kato's cusp exactly: they agree to about 1 percent near equilibrium for H₂⁺ and less well for the HeH⁺ proton away from it.",
-   "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported."
+   "The suggested link between basis artefacts disappearing in heavier molecules and Born–Oppenheimer accuracy is unsupported.",
+   "Noted 5 December 2026: the introduction says that the boundary of an atom can be found directly from Schwinger's principle of stationary action, and that atoms in molecules are open subsystems dictated by it. The identity of section 2 holds for any region and selects no boundary: zero flux on every patch is a condition that defines the atom.",
+   "Noted 5 December 2026: section 3 says that translations, dilations and other Noether generators, tested with boundary deformations, make following ∇ρ, with ∇ρ·n = 0, partition space canonically without cancelling flux patches, and defers the discussion to other pages. That has not been shown: zero flux on every patch is a condition that defines the atom."
+  ],
+  "lchem": [
+   "Noted 5 December 2026: section 3 says that the boundary terms of the quantum nuclei in Schwinger's regional variation produce the mass-weighted zero-flux law ∇Γ·n = 0. Summed over species on a common region those terms give a net flux through the whole boundary; zero flux on every patch is a condition that defines the atom, and the common region and frame are choices.",
+   "Noted 5 December 2026: section 3 says that four-component boundary selection, through modified-Dirac Lagrangians and Hestenes's spacetime-algebra decomposition, is derived. No derivation is shown: the page it cites calls the selection by a four-component second-order action a live research question, and a surface for Dirac matter rests on a further choice."
   ],
   "iqa-model": [
    "The definitions and derivations are not affected, but libqtaim 1.5.0's implementation of this atomic energy partition does not sum to the total energy.",
