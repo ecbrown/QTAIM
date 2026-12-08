@@ -188,17 +188,6 @@
    "tex_sha256": "c2a701b0a1626625109c2eabb835363b38f4cdf7eb0082ea98985f42f430ff23"
   },
   {
-   "name": "commentary-cioslowski-dirac-0",
-   "page": "commentary-cioslowski-dirac",
-   "sha256": "c901d23027a47f591ad9fb3f4dfd1bfae61534e4be2d55d83b4a064cb6d77da7",
-   "original_aria": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux surface, and first-order Dirac current conservation alongside the Compton boundary collar",
-   "label": "Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux surface, and first-order Dirac current conservation alongside the Compton boundary collar",
-   "style": "",
-   "tex": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.tex",
-   "svg": "site/figures/commentary-cioslowski-dirac/commentary-cioslowski-dirac-0.svg",
-   "tex_sha256": "21551b9aa2ab5eb658e5ad6be7659524c1bb8fb8fba094d619f1d2b7b30e7e3b"
-  },
-  {
    "name": "essay-variations-first-1",
    "page": "essay-variations-first",
    "sha256": "4a77079f921fe9aacb9c2cf822d3b5427d10a214510c568c3785cb97153cdfa7",
@@ -353,59 +342,26 @@
    "tex_sha256": "734471b489c318f8c5963cf09c65ff3111d36f15be4e8eaeac3a6c5a18f6ff85"
   },
   {
-   "name": "research-horizon-dirac-compton-surface-0",
-   "page": "research-horizon-dirac-compton-surface",
-   "sha256": "04973b988f45feaf8dae3465e8817fddfb6f8863bbde11673fe6136d73d52f6f",
-   "original_aria": null,
-   "label": "Two-layer Dirac-Maxwell horizon on the left and analytical surface perturbation laws on the right",
-   "style": "",
-   "tex": "site/figures/research-horizon-dirac-compton-surface/research-horizon-dirac-compton-surface-0.tex",
-   "svg": "site/figures/research-horizon-dirac-compton-surface/research-horizon-dirac-compton-surface-0.svg",
-   "tex_sha256": "441f6395e7ab2aa3ef0f8ca430ee896d156f3f16752f3a39f2ba7ae2fc01ff98"
-  },
-  {
-   "name": "research-horizon-ehrenfest-stress-0",
-   "page": "research-horizon-ehrenfest-stress",
-   "sha256": "f970d93d8d6015e4305c544011a2ad4fbe20aae96fdd280db6209164c3563cda",
-   "original_aria": null,
-   "label": "Mechanical zero-flux cuts compared with the Bader surface along the HeH plus axis, and stress-tensor obstructions in chiral hydrogen peroxide",
-   "style": "",
-   "tex": "site/figures/research-horizon-ehrenfest-stress/research-horizon-ehrenfest-stress-0.tex",
-   "svg": "site/figures/research-horizon-ehrenfest-stress/research-horizon-ehrenfest-stress-0.svg",
-   "tex_sha256": "e6392ec28ddc088c24c08b32dd3f164b876cce986934b3d3d5491ca7935bc387"
-  },
-  {
    "name": "research-horizon-elf-orbital-fock-0",
    "page": "research-horizon-elf-orbital-fock",
-   "sha256": "1ca7c92fc165aa4f016b7a4e14408c59e04bca73eeef28db5b84326975be8e19",
+   "sha256": "f1df92fb059b9aab953732d0f32e1d2ec8e1a09b975a8cf96557e546748077ed",
    "original_aria": null,
-   "label": "Heuristic electron localization function indicators compared with exact positive-semidefinite Witt subspace horizons",
+   "label": "Single-orbital ELF identity and the kinetic relation for a positive-semidefinite one-body channel",
    "style": "",
    "tex": "site/figures/research-horizon-elf-orbital-fock/research-horizon-elf-orbital-fock-0.tex",
    "svg": "site/figures/research-horizon-elf-orbital-fock/research-horizon-elf-orbital-fock-0.svg",
-   "tex_sha256": "c968f0ded2c7dd75378d4bb7f21ee1ea84ad0d5e3917c8cf07a0476c6291be62"
-  },
-  {
-   "name": "research-horizon-noether-spacetime-0",
-   "page": "research-horizon-noether-spacetime",
-   "sha256": "9a4cc8a18aa2fbd902bcfac8af78d8e568f0c3cfba3e7080825903bf0a578d57",
-   "original_aria": null,
-   "label": "Spacetime worldtube of an atomic basin on the left and the transition flux of a HeH plus excitation through its chromophore surface on the right",
-   "style": "",
-   "tex": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.tex",
-   "svg": "site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.svg",
-   "tex_sha256": "a86c1b7ca1109df43cbff10cfd1e43020364200c6c37ca517b1ebe454e4f30f0"
+   "tex_sha256": "163d5088a30526f721cd11da62e06ec4f99c07798dce7eab147f169baed99664"
   },
   {
    "name": "research-jensen-gto-vs-eto-0",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "2e668be5f9fa010ddb5e3e31d207b9dd2683f7667e5624b1f2a5b52e8a773769",
+   "sha256": "0841f7fb00644cec7b967feb54099e6e6f736460d80e3492bc6433e05949561c",
    "original_aria": "Radial logarithmic derivative of electron density near H nucleus in H2 across log10 r from 10^-4 to 0.12 bohr",
    "label": "Radial logarithmic derivative of the electron density near a hydrogen nucleus in the hydrogen molecule, against distance on a logarithmic axis from one ten-thousandth to 0.12 bohr",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.svg",
-   "tex_sha256": "d53dfef8b31d9fd8edb0af2b43e736c995087c6e43f1d084a34901519868dc0e"
+   "tex_sha256": "a68dad4785f5867eb423b89cdf421d5b4052242dc29f840807ef1302d5e21f2b"
   },
   {
    "name": "research-jensen-gto-vs-eto-1",
@@ -417,39 +373,6 @@
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.svg",
    "tex_sha256": "6626ea4fa299b923b55fb296ce955a6bdd910070d71b504b847d7671320bbf61"
-  },
-  {
-   "name": "research-lagrangian-ga44-0",
-   "page": "research-lagrangian-ga44",
-   "sha256": "5371ad65abd219c772cb2517db70d1910461fc703d6ce24d9e702e9d4808f34d",
-   "original_aria": null,
-   "label": "Many-body Fock-Maxwell complex in a geometric algebra: its grade-zero vacuum contraction splits into grade 0, 1, 2 and 4 sectors, with one geometric calculus identity for the open atom and a chosen closure condition",
-   "style": "",
-   "tex": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.tex",
-   "svg": "site/figures/research-lagrangian-ga44/research-lagrangian-ga44-0.svg",
-   "tex_sha256": "ea2aac9720a8a7ee701ef33758c2dcd11eeb93dd833fe4473899f7a299cafbb2"
-  },
-  {
-   "name": "research-lchem-ga44-showcase-0",
-   "page": "research-lchem-ga44-showcase",
-   "sha256": "5e5dfba2e205af57b3e5beb58ef5d783164568db953d057ae6a3eb3171f8b3d7",
-   "original_aria": null,
-   "label": "Six panels of one universal multivector atomic state across the chemical Lagrangian: Dirac spinors, Maxwell chirality, conical-intersection holonomy, conformal multipoles, nuclear spin and non-Born-Oppenheimer terms, and cavity QED with Bloch crystals",
-   "style": "",
-   "tex": "site/figures/research-lchem-ga44-showcase/research-lchem-ga44-showcase-0.tex",
-   "svg": "site/figures/research-lchem-ga44-showcase/research-lchem-ga44-showcase-0.svg",
-   "tex_sha256": "38a7daacdccb318ff8e91e4bf475751ff3f63f29e986625f98a5449a4b82a79c"
-  },
-  {
-   "name": "research-lchem-subsystem-horizons-0",
-   "page": "research-lchem-subsystem-horizons",
-   "sha256": "d4479d821350ac0c2ea4355356bbaaa5a11f7ae08193ce81ad494ab4c4779d0a",
-   "original_aria": null,
-   "label": "Three tiers of candidate zero-flux horizons: the Dirac-Maxwell atom adopted here by choice, five auxiliary special-purpose horizons, and five candidates not adopted as the atom",
-   "style": "",
-   "tex": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.tex",
-   "svg": "site/figures/research-lchem-subsystem-horizons/research-lchem-subsystem-horizons-0.svg",
-   "tex_sha256": "b92f118ad05050a84c21b7490ff63cd65d5665860d0e927d147c6c3e2cf6746f"
   },
   {
    "name": "research-neumann-poisson-0",

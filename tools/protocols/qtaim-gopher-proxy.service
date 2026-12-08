@@ -1,0 +1,14 @@
+[Unit]
+Description=Forward the Gopher socket to the unprivileged QTAIM service
+Requires=qtaim-gopher-proxy.socket
+After=qtaim-gopher-proxy.socket
+
+[Service]
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd --connections-max=32 --exit-idle-time=5min 127.0.0.1:7070
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_UNIX AF_INET

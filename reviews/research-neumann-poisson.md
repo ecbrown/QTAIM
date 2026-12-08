@@ -19,3 +19,8 @@
 
 - **Citations Checked:** Neumann (1848) `[record]`; Hobson (1931) `[record]`; Rüdenberg (1951) `[record]`; Kato (1957) `[record]`; Löwdin & Shull (1956) `[record]`; Berrut & Trefethen (2004) `[read]`; Blanco, Martín Pendás & Francisco (2005) `[record]`; Bader (1990) `[read]`; Pachucki (2012) `[read]`.
 - **Markup & Hygiene Audit:** Strict `ElementTree` XML check passed on all `<math>` and `<svg>` blocks (`0` errors); `0` exclamation marks, `0` scientist first names in prose, downstairs `BO` subscripts, and `Oviedo IQA` / `QTAIM IQA` naming verified.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+Finite ETO expansions are described as approximating the nuclear cusp; the HeH⁺ pair-repulsion difference is withdrawn pending reproducible recheck, and the diatomic examples are not used to claim that 6D pair integration can be retired for polyatomics. This source correction is not a new independent pass; the page remains in review.

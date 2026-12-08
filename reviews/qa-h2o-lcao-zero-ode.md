@@ -96,3 +96,8 @@ vanishes. The heading of the Liouville equation in section 2 drops the Schwinger
 section calls the Γchem scalar non-negative. The banner item on the action principle goes. No number changed. `review.status` was not changed.
 
 2026-12-05, independent review (reviews/site-zeroflux-2026-12-05.md) of the corrected oxygen paragraph of section 1, the opening of section 2 and the heading of the Liouville equation: passed, and the banner item on the action principle is removed. Not covered: the other statements, numbers and citations; the page's note that sections 1 to 3 were re-reviewed on 4 December predates these edits.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The O population 9.166376 is explicitly labeled raw ray-integrator output and discrepant, with no claim that it is a converged estimate; the sampled critical-point flag is scoped as non-rigorous, and atomic energies remain marked unconverged. This source correction is not a new independent pass; the page remains in review.

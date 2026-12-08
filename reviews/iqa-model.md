@@ -20,3 +20,16 @@
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The text now distinguishes the exact IQA definitions from libqtaim 1.5.0 implementation results, records the energy-closure failure, and describes the finite ETO cusps as approximate. This is a source correction, not a new independent review; the page remains in review.
+
+
+The 2026-12-07 re-review additionally narrows the article's extension claim: the demonstrated field-energy partition is the nonrelativistic Born–Oppenheimer construction. External-field, time-dependent, quantum-nuclear, and relativistic versions require their own energy-density and boundary derivations. The previous wording that they follow without modification is removed. This is a scope correction; no new numerical results are added.
+
+
+## 2026-12-07 independent re-review — passed
+
+The corrected prose now limits the derived field-energy partition to the stated nonrelativistic Born–Oppenheimer model. The extension to external fields, time dependence, quantum nuclei, and relativity is explicitly left to separate derivations. The implementation callout limits the library claim to its actual 1.5.0 status, and the finite ETO description no longer asserts exact cusps. I rechecked these scope changes against the earlier derivation review and the implementation limitations in `SCIENCE_HANDOFF.md`; no new computed values were added. **The narrowed article passes review.**

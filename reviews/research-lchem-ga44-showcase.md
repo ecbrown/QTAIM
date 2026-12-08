@@ -10,3 +10,8 @@
 3. **Citations, XML, SVG, & Guardrails:** Verified all 14 bibliographic references with `[read]`/`[abstract]`/`[record]` tags, `334/334` `<math>` blocks + `1/1` `<svg>` block (`0` XML errors, explicit hex colors), and `0` guardrail violations.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The H₂O₂, CASSCF/isotope, frozen-cation, cavity, water-surface, and periodic material claims are withdrawn or scoped as model-density examples; the conformal norm is identified with minus the squared dipole, and the remaining H₃ loop is labeled as one fixed-basis calculation. This correction does not independently validate the retained calculation; the page remains in review.

@@ -10,3 +10,8 @@
 3. **Citations, XML, & Guardrails:** Verified all 8 DOI/book citations with provenance tags, `135/135` `<math>` blocks with `0` XML or MathML Core errors, and `0` guardrail violations.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The representation claim is limited to what one polar rank-2 tensor alone encodes; the conformal norm is identified as minus the squared dipole, and the vibronic populations are labeled typed-in test-fixture values rather than a computed state. This is a source correction, not a new independent review; the page remains in review.

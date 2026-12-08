@@ -409,24 +409,24 @@ int main(void)
         qtaim_crystal_destroy(lih);
     }
 
-    /* 7. Caveman geometry-only molecular SCF + QTAIM & in-memory raw-prim == WFX-3.0 parity */
+    /* 7. Auto mode geometry-only molecular SCF + QTAIM & in-memory raw-prim == WFX-3.0 parity */
     {
         const double z_h2[2] = {1.0, 1.0};
         const double xyz_h2[6] = {0.0, 0.0, 0.0,  0.0, 0.0, 1.401};
-        double e_cave = 0.0;
-        qtaim_wfn *w_cave = qtaim_wfn_from_caveman(ctx, 2, z_h2, xyz_h2, 0, 0, &e_cave);
-        if (!w_cave || !(e_cave < -1.12 && e_cave > -1.15)) {
-            fprintf(stderr, "FAIL: Caveman H2 RHF expected E in (-1.15,-1.12), got %.6f\n", e_cave);
+        double e_auto = 0.0;
+        qtaim_wfn *w_auto = qtaim_wfn_from_geometry(ctx, 2, z_h2, xyz_h2, 0, 0, &e_auto);
+        if (!w_auto || !(e_auto < -1.12 && e_auto > -1.15)) {
+            fprintf(stderr, "FAIL: Auto mode H2 RHF expected E in (-1.15,-1.12), got %.6f\n", e_auto);
             return 1;
         }
         qtaim_cp cp_mid;
         const double seed_mid[3] = {0.0, 0.0, 0.7005};
-        qtaim_refine_and_certify_cp(w_cave, seed_mid, 1e-4, &cp_mid);
+        qtaim_refine_and_certify_cp(w_auto, seed_mid, 1e-4, &cp_mid);
         if (!cp_mid.local_test_passed || cp_mid.signature != -1) {
-            fprintf(stderr, "FAIL: Caveman H2 BCP local test failed\n");
+            fprintf(stderr, "FAIL: Auto mode H2 BCP local test failed\n");
             return 1;
         }
-        qtaim_wfn_destroy(w_cave);
+        qtaim_wfn_destroy(w_auto);
 
         /* In-memory qtaim_wfn_create_raw_prims == WFX-3.0 exact parity */
         const int32_t p_ctr0[2] = {0, 1};
@@ -607,9 +607,9 @@ int main(void)
         const double z_hehp[2] = {2.0, 1.0};
         const double xyz_hehp[6] = {0.0, 0.0, 0.0,  0.0, 0.0, 1.4632};
         double e_hehp = 0.0;
-        qtaim_wfn *w_hehp = qtaim_wfn_from_caveman(ctx, 2, z_hehp, xyz_hehp, 1, 1, &e_hehp);
+        qtaim_wfn *w_hehp = qtaim_wfn_from_geometry(ctx, 2, z_hehp, xyz_hehp, 1, 1, &e_hehp);
         if (!w_hehp) {
-            fprintf(stderr, "FAIL: Caveman HeH+ construction failed\n");
+            fprintf(stderr, "FAIL: Auto mode HeH+ construction failed\n");
             return 1;
         }
         qtaim_atom_result ar_hehp_ref[2];

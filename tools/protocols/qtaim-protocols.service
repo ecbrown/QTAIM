@@ -1,0 +1,27 @@
+[Unit]
+Description=QTAIM Gemini capsule and Gopher text edition
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/qtaim-protocols
+ExecStart=/usr/bin/python -I %h/.local/share/qtaim-protocols/qtaim_static_protocols.py \
+    --gemini-root %h/.local/share/qtaim-protocols/current/gemini \
+    --gopher-root %h/.local/share/qtaim-protocols/current/gopher \
+    --tls-cert %h/.local/share/qtaim-protocols/tls/cert.pem \
+    --tls-key %h/.local/share/qtaim-protocols/tls/key.pem \
+    --gemini-host gemini.ericcbrown.com --gemini-bind-address 0.0.0.0 --gemini-port 1965 \
+    --gopher-bind-address 127.0.0.1 --gopher-port 7070 \
+    --gopher-advertised-host gopher.ericcbrown.com --gopher-advertised-port 70
+Restart=on-failure
+RestartSec=4s
+TimeoutStopSec=10s
+NoNewPrivileges=yes
+UMask=0077
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+TasksMax=100
+MemoryMax=256M
+LimitNOFILE=512
+
+[Install]
+WantedBy=default.target

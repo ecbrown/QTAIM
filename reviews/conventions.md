@@ -53,3 +53,13 @@ return dV_surf as zero (src/QTAIM.c; README 1.7.1 says it is not a result).
 
 Reviewed independently on 2026-12-05 (reviews/site-closure-2026-12-05.md) and passed with that review's wording. The
 review covers this item only.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+An implementation-limits callout now identifies the unsupported localization indices, IQA closure discrepancy, uncomputed dV_surf, metadata-only Compton setting, non-negative density convention, model crystals, and local sampled critical-point flag. This records the scope correction only; the broader specification and its citations have not been independently re-reviewed here. The page remains in review.
+
+
+## 2026-12-07 independent re-review — passed
+
+I checked the new implementation-limits callout against the current C source and public header. `lambda_loc` is filled from basin population (or zero for one electron), `delta_pair_out` is zeroed, and `dV_surf` is initialized to zero; the public header labels the critical-point field a deprecated local sampled test, not a proof. `QTAIM_HORIZON_AUTO` resolves to a stored scalar and no basin or energy integration consumes it. The crystal constructors use fixed model orbitals/densities, so the callout now distinguishes these examples from ab initio crystals. The historical 1.5.0 IQA-closure caveat is kept version-labeled. This correction matches the code and avoids presenting the listed placeholders as physical outputs. **The corrected conventions page passes review.**

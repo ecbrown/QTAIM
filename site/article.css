@@ -1,8 +1,6 @@
 :root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -24,13 +22,14 @@ ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch
 li { line-height: 1.6; }
 a { color: var(--cm); }
 code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-math { font-family: "Noto Sans Math", "STIX Two Math", math; }
 math [mathvariant="bold"] { font-weight: 700; }
 math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
 header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -38,7 +37,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
 .dual-col.dyad { border-top: 2.5px solid var(--cm); }
 .dual-col.ga { border-top: 2.5px solid var(--atom); }
@@ -48,7 +47,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .callout.warm { border-left-color: var(--atom); }
 .callout.bridge { border-left-color: var(--diff); }
 .callout b { font-family: var(--display); font-weight: 600; }
-.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .compare-card h3 { color: var(--fg); }
 .compare-card p { font-size: 14.5px; color: var(--muted); }

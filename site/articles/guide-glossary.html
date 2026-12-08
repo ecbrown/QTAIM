@@ -1,0 +1,69 @@
+<title>How Do the AIM Terms Fit Together? · AIM</title>
+<meta name="description" content="A short route from the chosen density field to its basins, regional balances, and the larger chemical-Lagrangian research program." />
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Guide · Shared vocabulary</div>
+  <h1>How do the AIM terms fit together?</h1>
+  <p class="lede">Start with a field and a state, find the regions it selects, then keep the regional integral, moving-surface balance, and larger research program distinct. Each entry names its scope and links to a fuller treatment.</p>
+</header>
+
+<section class="prose-sec" aria-labelledby="choose-region">
+  <h2 id="choose-region">Choose a field and define regions</h2>
+  <dl class="glossary">
+    <dt id="aim"><dfn>Atoms in Molecules (AIM)</dfn></dt>
+    <dd>Bader’s Quantum Theory of Atoms in Molecules, widely known as QTAIM, defines atomic regions through the topology of the electron density. AIM here also covers relativistic density and current, electromagnetic stress, and the balances of regions whose boundaries move in spacetime.</dd>
+
+    <dt id="bo-reference"><dfn>Born–Oppenheimer reference</dfn></dt>
+    <dd>A BO calculation holds nuclear positions fixed while solving the electronic problem. Use the downstairs label in ℒ<sub>BO</sub> and E<sub>BO</sub>. This is the usual starting point for electron-density AIM; a fixed-R mass correction still does not supply quantum nuclear coordinates. Read <a href="../lchem/">The chemical Lagrangian</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+
+    <dt id="selector-field"><dfn>Selector field</dfn></dt>
+    <dd>A selector is the scalar field whose topology defines candidate regions. In ordinary BO AIM it is the electronic density ρ(r), and a regular basin boundary obeys ∇ρ · n = 0. That is a stated partition rule; it does not mean every field or variational principle selects the same surface. See <a href="../qa-zero-flux/">the zero-flux condition</a>.</dd>
+
+    <dt id="critical-point"><dfn>Spatial critical point</dfn></dt>
+    <dd>A point where the spatial gradient of the named scalar field vanishes. The Hessian rank and signature describe its local quadratic form when the point is nondegenerate; critical points connect to form the molecular graph. The search result is about the selected field, not a particle location. See <a href="../bg-critical-points/">critical points and the molecular graph</a>.</dd>
+
+    <dt id="ias-boundary"><dfn>Interatomic surface and IAS</dfn></dt>
+    <dd>An interatomic surface is the shared boundary of neighboring basins. For the ordinary density selector it is a zero-flux surface of ∇ρ. When a state and its boundary vary in time, call it a moving IAS and include its normal speed in the population balance. A spatial boundary condition alone does not imply zero particle transport relative to a moving surface. See <a href="../essay-qtaim-in-time/">AIM in time</a> and <a href="../research-dirac-transport/">the reviewed study of geometric surface motion</a>.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="integrate-region">
+  <h2 id="integrate-region">Integrate over a region</h2>
+  <dl class="glossary">
+    <dt id="punctured-basin"><dfn>Punctured basin</dfn></dt>
+    <dd>For a point nucleus at R<sub>A</sub>, remove a small ball before applying a divergence or Green identity: Ω<sub>A</sub> \ B<sub>ε</sub>(R<sub>A</sub>). The punctured region has an inner spherical boundary whose outward normal points into the hole; keep that flux until the ε → 0 limit is justified. See <a href="../tutorial-punctured-basin/">the punctured-basin guide</a> and <a href="../bg-punctured-greens/">Green's theorem on the punctured basin</a>.</dd>
+
+    <dt id="iqa"><dfn>IQA</dfn></dt>
+    <dd>Interacting Quantum Atoms assigns integrated energy contributions to AIM basins and, in the full model, to pairs of basins. Correlated pair terms require pair-density information; the available outputs depend on the input state and the requested tier. A sum over atoms is reported as computed, not forced to the molecular energy. See <a href="../iqa-model/">the IQA model</a> and <a href="../qa-coverage-lchem/">its implementation limits</a>.</dd>
+
+    <dt id="current-balance"><dfn>Current and moving-surface balance</dfn></dt>
+    <dd>For a number density q and current j with ∂<sub>t</sub>q + ∇ · j = s, a region moving with outward normal speed u<sub>n</sub> obeys dN/dt = ∫<sub>Ω</sub>s − ∮<sub>∂Ω</sub>(j − q u<sub>n</sub>) · n dS. The relative flux contains both current through the wall and motion of the wall. The formula is a balance law; choosing q and constructing a basin are separate tasks. See <a href="../essay-qtaim-in-time/">the derivation of the moving population balance</a>.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="extend-model">
+  <h2 id="extend-model">Extend the field and the model</h2>
+  <dl class="glossary">
+    <dt id="spacetime-critical"><dfn>Spacetime critical point</dfn></dt>
+    <dd>For a named field q(r,t), a spacetime critical point has all four derivatives with respect to (ct,r) equal to zero. A point moving along a curve of spatial critical points is not automatically an isolated four-dimensional critical point, and neither one by itself proves a change in slice topology. The reviewed examples are controls and prepared states, not an exhaustive molecular locator. See <a href="../research-spacetime-cp-tests/">the spacetime critical-point tests</a> and <a href="../research-toy-spacetime/">the few-parameter model</a>.</dd>
+
+    <dt id="conormal"><dfn>Directed conormal</dfn></dt>
+    <dd>A conormal is a covector normal to a spacetime boundary. With x<sup>0</sup> = ct and the project's West-Coast metric convention, the proposed directed conormal of a moving surface is ν<sub>A,μ</sub> = −η<sub>μν</sub>N<sub>A</sub><sup>ν</sup> = γ<sub>S</sub>(−u<sub>n</sub>/c, n<sub>A</sub>), where γ<sub>S</sub> = (1 − u<sub>n</sub><sup>2</sup>/c<sup>2</sup>)<sup>−1/2</sup>. It records wall sweep and spatial orientation together. The associated Γ<sub>i,j</sub> flux-traction notation is a research proposal, not a production basin API. See <a href="../conventions/">the notation conventions</a> and <a href="../research-dirac-surfaces/">the reviewed surface-variation study</a>.</dd>
+
+    <dt id="sector-fields"><dfn>BO density, Γ<sub>MC</sub>, and J<sub>e</sub><sup>0</sup></dfn></dt>
+    <dd>These name different selector candidates. The usual BO density ρ(r) is the electronic one-particle density at fixed nuclear geometry. The nonrelativistic multicomponent field is Γ<sub>MC</sub>(r) = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub><sup>(1)</sup>(r), built from species one-body number densities in a common body frame. The relativistic electron-sector field is Γ<sub>e</sub>(r) = J<sub>e</sub><sup>0</sup>(r) = ψ<sup>†</sup>ψ; it is not Γ<sub>MC</sub>. Both Γ fields are nonnegative but may vanish. The production basin path is still electron-density based. The stationary Dirac derivation of ∂<sub>n</sub>J<sub>e</sub><sup>0</sup> = 0 is restricted to the component-gradient least-squares representative, a smooth eigenstate in a static scalar potential, a held regular surface, and real-amplitude variations. See <a href="../bg-integrating-out/">marginals and density</a> and <a href="../research-dirac-surfaces/">the J<sup>0</sup> surface derivation</a>.</dd>
+
+    <dt id="rdm-cumulant"><dfn>Reduced density matrices and cumulants</dfn></dt>
+    <dd>A species- and order-labeled RDM records one-particle marginals or higher-particle correlations: for example γ<sub>s</sub><sup>(1)</sup>, Γ<sub>st</sub><sup>(2)</sup>, Γ<sub>epp</sub><sup>(3)</sup> for H<sub>2</sub><sup>+</sup>, and Γ<sub>eHD</sub><sup>(3)</sup> for HD<sup>+</sup>. A cumulant is the correlated remainder relative to a declared one-body product and exchange convention. Pair and three-particle RDMs enrich correlation information; they are not extra terms added to Γ<sub>MC</sub>. State the trace normalization: for ordered particle counting the H<sub>2</sub><sup>+</sup> epp trace is 2 while the unit-normalized joint probability integrates to 1; the eHD trace is 1. See <a href="../bg-rdm-cumulant/">RDMs and cumulants</a> and <a href="../bg-integrating-out/">marginals</a>.</dd>
+
+    <dt id="lchem"><dfn>ℒ<sub>chem</sub></dfn></dt>
+    <dd>Calligraphic ℒ denotes a Lagrangian density; ℒ<sub>chem</sub> is the density for a specified chemical model and its included sectors. Its clamped-nucleus baseline is ℒ<sub>BO</sub>. The full relativistic, field, and quantum-nuclear balance remains a research target with open derivation and validation steps. See <a href="../lchem/">the chemical-Lagrangian overview</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+
+    <dt id="subsystem-l"><dfn>L(Ω)</dfn></dt>
+    <dd>Upright L is the integrated subsystem Lagrangian. In ordinary AIM, L(Ω) = ∫<sub>Ω</sub>[K(r) − G(r)] dV. The local densities K(r) and G(r) use the Laplacian and gradient forms of the kinetic energy, respectively. Their integrals give K(Ω) and G(Ω). See <a href="../qa-virial/">the regional virial discussion</a>.</dd>
+
+    <dt id="g-chem"><dfn>𝒢<sub>chem</sub></dfn></dt>
+    <dd>Script 𝒢 denotes the project's geometric algebra; plain G remains the kinetic-energy density or its integral when used in AIM. The 𝒢<sub>chem</sub> label names a research program for representing chemical sectors and subsystem observables in that algebra. It does not mean that the full molecular ℒ<sub>chem</sub> calculation or every proposed horizon is implemented in the library. See <a href="../conventions/">the notation contract</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+  </dl>
+</section>
+</main>

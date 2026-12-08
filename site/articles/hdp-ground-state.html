@@ -1,0 +1,32 @@
+<title>Can two all-particle methods agree on HD⁺? · AIM</title>
+<meta name="description" content="An independent perimetric and explicitly correlated Gaussian comparison for the ground-state energy and pair distances of HD⁺." />
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Benchmarks · Quantum nuclei</div>
+  <h1>Can two all-particle methods agree on HD⁺?</h1>
+  <p class="lede">A perimetric calculation and a published explicitly correlated Gaussian calculation give the same ground-state pair moments at the printed precision. The comparison tests a nonrelativistic Coulomb model with both nuclei and the electron treated quantum mechanically.</p>
+</header>
+
+<section class="prose-sec" id="same-hamiltonian">
+  <h2>Match the Hamiltonian and masses</h2>
+  <p>Remove the free center-of-mass motion and take the rotationless vibrational ground state. With particles H, D, and e, the potential in atomic units is <math><mfrac><mn>1</mn><msub><mi>r</mi><mtext>HD</mtext></msub></mfrac><mo>−</mo><mfrac><mn>1</mn><msub><mi>r</mi><mtext>eH</mtext></msub></mfrac><mo>−</mo><mfrac><mn>1</mn><msub><mi>r</mi><mtext>eD</mtext></msub></mfrac></math>. The perimetric calculation expands the internal state in functions of the three pair distances through linear combinations constrained to be nonnegative. The ECG calculation uses Gaussian functions of the internal particle coordinates, with powers of the internuclear distance.</p>
+  <p>For a direct comparison, re-solve the perimetric eigenproblem with the nuclear masses used in Table I, 1836.15267261 electron masses for H and 3670.4829652 for D. The perimetric energy is −0.5978979686053 hartree. The published ECG energy is −0.5978979685 hartree. The absolute difference is about 1.05 × 10<sup>−10</sup> hartree, using the printed ECG value. Both energies come from finite variational bases. <a href="https://doi.org/10.1063/1.1850905">Bubin, Bednarz, and Adamowicz, Table I</a></p>
+</section>
+
+<section class="prose-sec" id="pair-moments">
+  <h2>Check all three pairs</h2>
+  <p>Integrate each pair distance and its square against the stored three-body state with its overlap norm. The perimetric numbers are displayed with extra digits to show the comparison. The columns headed ECG retain the published precision.</p>
+  <div class="tablewrap"><table>
+    <caption>Ground-state pair moments of HD⁺ at matched masses</caption>
+    <thead><tr><th scope="col">Pair</th><th scope="col">Mean distance (bohr), perimetric</th><th scope="col">Mean distance (bohr), ECG</th><th scope="col">Mean square (bohr²), perimetric</th><th scope="col">Mean square (bohr²), ECG</th></tr></thead>
+    <tbody><tr><th scope="row">H–D</th><td>2.054803239</td><td>2.055</td><td>4.268337216</td><td>4.268</td></tr><tr><th scope="row">e–D</th><td>1.687732430</td><td>1.688</td><td>3.533836629</td><td>3.534</td></tr><tr><th scope="row">e–H</th><td>1.688442007</td><td>1.688</td><td>3.536556960</td><td>3.537</td></tr></tbody>
+  </table></div>
+  <p>The perimetric electron–H mean-square distance exceeds the electron–D value by 0.00272033059 bohr². The calculation also saves the inverse-distance moments and the quadrature refinement comparison. <a href="../assets/hdp-ground-state/hdp-perimetric-ecg.json">Download the computed comparison and provenance (JSON)</a></p>
+</section>
+
+<section class="prose-sec" id="next-observables">
+  <h2>From pair moments to an AIM boundary</h2>
+  <p>The energy and pair moments check the internal ground state. A body-relative AIM basin also needs pointwise density derivatives, a resolved interatomic surface, and independent current and stress balances. The mass-weighted all-particle density requires a declared spatial frame. The fixed-distance study instead asks how the conditional electron density changes at one internuclear separation. <a href="../hdp-mass-ramp/">Read the fixed-distance HD⁺ study</a></p>
+  <p>All-particle ECG basis functions extend to more internal coordinates and can incorporate the required permutation symmetry. This gives a route to constructing larger-system states and checking their marginal densities. The moving-boundary calculation also needs converged local observables from those states. <a href="https://doi.org/10.1016/j.cplett.2016.01.056">All-particle ECG methods for rotationless states</a></p>
+</section>
+</main>

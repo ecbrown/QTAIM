@@ -17,3 +17,12 @@
 
 - **Citations Checked Against `rfwb/spec/`:** Bader (1990) `[read]`; Blanco, Martín Pendás & Francisco, *J. Chem. Theory Comput.* **1**, 1096 (2005) `[abstract]`; Popelier, *Theor. Chem. Acc.* **105**, 393 (2001) `[abstract]`; in het Panhuis, Popelier, Munn & Ángyán, *J. Chem. Phys.* **114**, 7951 (2001) `[read]`.
 - **Findings & Resolution:** Corrected `in het Panhuis et al. (2001)` page number (`9951` $\to$ `7951`) and added Bader (1990) and Popelier (2001); added explicit definitions of $V_{en}^{AB}, V_{ne}^{AB}, V_{ee}^{AA}, V_{ee}^{AB}$; framed `<h1>` as a neutral question; upgraded MathML bold vectors to Unicode Mathematical Bold (`74` `<math>` blocks strict XML valid).
+
+## Clarification on pointwise behavior (2026-12-07)
+
+An independent re-derivation confirmed that the nuclear self-square cancels and that the
+remaining cross field can scale as the inverse square of distance from a point nucleus.
+Multiplying by the radial volume measure gives a finite puncture-ball integral. The opening
+description now says that the basin integral converges, and the derivation calls the field
+density locally integrable. The finite inner Green term and the signed interatomic correction
+are unchanged.

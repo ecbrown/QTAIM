@@ -227,26 +227,29 @@ int main(void)
         cr = qtaim_crystal_create_rocksalt_lih(7.137743, 3);
         CHECK(cr != NULL, "rock salt a = 7.137743: refused");
         qtaim_crystal_destroy(cr);
-        /* the caveman constructor takes a_bohr from the cell volume: cells too small for either model, a lattice of
+        /* the built-in crystal constructor takes a_bohr from the cell volume: cells too small for either model, a lattice of
          * zero volume included, are refused (1.7.0 built the default cell for volumes up to 1 bohr^3) */
         const double vols[4] = {0.0, 0.5, 1.5, 3.0};
         const double Zc[2] = {3.0, 1.0}, xc[6] = {0.0, 0.0, 0.0, 0.5, 0.5, 0.5};
         for (int i = 0; i < 4; ++i) {
             double s = cbrt(vols[i]), lat[9] = {s, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, s};
             for (int32_t na = 1; na <= 2; ++na) {
-                cr = qtaim_crystal_from_caveman(na, Zc, xc, lat);
-                CHECK(cr == NULL, "caveman, %d atoms, volume %g: built", (int)na, vols[i]);
+                cr = qtaim_crystal_model_from_geometry(na, Zc, xc, lat);
+                CHECK(cr == NULL, "built-in crystal, %d atoms, volume %g: built", (int)na, vols[i]);
             }
         }
         double s = cbrt(0.5 * 6.597 * 6.597 * 6.597), lat[9] = {s, 0.0, 0.0, 0.0, s, 0.0, 0.0, 0.0, s};
+        cr = qtaim_crystal_model_from_geometry(1, Zc, xc, lat);
+        CHECK(cr != NULL, "built-in crystal, 1 atom, volume of the BCC cell a = 6.597: refused");
+        qtaim_crystal_destroy(cr);
         cr = qtaim_crystal_from_caveman(1, Zc, xc, lat);
-        CHECK(cr != NULL, "caveman, 1 atom, volume of the BCC cell a = 6.597: refused");
+        CHECK(cr != NULL, "legacy crystal constructor refused the BCC cell");
         qtaim_crystal_destroy(cr);
     }
     done("crystal cells cut short");
     { /* Li2: a density maximum midway between the nuclei, so no single surface between the two atoms; each meets it at
        * a saddle of its own, and which one the smallest sample picked was decided by rounding (1.7.0 took the mirror
-       * disk). Refused in both orientations, for the def2-TZVP file and for a caveman Li2 with and without a 1e-3 bohr
+       * disk). Refused in both orientations, for the def2-TZVP file and for an Auto mode Li2 with and without a 1e-3 bohr
        * tilt of one nucleus. */
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
@@ -255,9 +258,9 @@ int main(void)
         qtaim_wfn *w[3];
         w[0] = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
         const double Z[2] = {3.0, 3.0}, x0[6] = {0.0, 0.0, -2.525, 0.0, 0.0, 2.525}, x1[6] = {0.0, 0.0, -2.525, 1e-3, 0.0, 2.525};
-        w[1] = qtaim_wfn_from_caveman(ctx, 2, Z, x0, 0, 1, &e);
-        w[2] = qtaim_wfn_from_caveman(ctx, 2, Z, x1, 0, 1, &e);
-        static const char *name[3] = {"Li2 def2-TZVP", "Li2 caveman", "Li2 caveman, tilted"};
+        w[1] = qtaim_wfn_from_geometry(ctx, 2, Z, x0, 0, 1, &e);
+        w[2] = qtaim_wfn_from_geometry(ctx, 2, Z, x1, 0, 1, &e);
+        static const char *name[3] = {"Li2 def2-TZVP", "Li2 Auto mode", "Li2 Auto mode, tilted"};
         for (int k = 0; k < 3; ++k) {
             CHECK(w[k] != NULL, "%s", name[k]);
             for (int a = 0; a < 2; ++a) {

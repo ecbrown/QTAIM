@@ -86,9 +86,11 @@ nativeErr = Max[Table[
   {t, {36, 61, 62, 63, 70, 119, 121}}]];
 check["native qtaimBoysBatch, m <= 24 around the former seam at 62", nativeErr, 1.*^-13];
 
-Print["Geometry-only SCF through C (not mirrored natively); PySCF values in the same basis"];
-check["H2 RHF", Abs[qtaimCIntsCaveman[{1., 1.}, {{0, 0, -0.7}, {0, 0, 0.7}}, 0, 1] - (-1.1323637030582923)], 1.*^-9];
-check["Li ROHF", Abs[qtaimCIntsCaveman[{3.}, {{0, 0, 0}}, 0, 2] - (-7.190799611564307)], 1.*^-9];
+Print["Geometry-only HF SCF Auto mode through C (not mirrored natively); PySCF values in the same basis"];
+h2AutoEnergy = qtaimCIntsFromGeometry[{1., 1.}, {{0, 0, -0.7}, {0, 0, 0.7}}];
+check["H2 RHF Auto", Abs[h2AutoEnergy - (-1.1323637030582923)], 1.*^-9];
+check["Li ROHF Auto", Abs[qtaimCIntsFromGeometry[{3.}, {{0, 0, 0}}] - (-7.190799611564307)], 1.*^-9];
+check["qtaimCIntsCaveman compatibility alias", Abs[qtaimCIntsCaveman[{1., 1.}, {{0, 0, -0.7}, {0, 0, 0.7}}, 0, 1] - h2AutoEnergy], 0.];
 
 (* optional third argument: an external provider library, held to the native results *)
 If[Length[args] >= 3,

@@ -63,3 +63,22 @@ unverified attributions and on the corrected values coming from scripts not yet 
 
 Beyond numbers and citations, in the same change: the description, opening and section 2 heading no longer claim a
 computation on H₂⁺ or that both surfaces fail there.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The article now scopes the corrected numerical comparisons as exploratory and not reproducible from this repository, and marks the specified Ayers, Popelier, and Cancès attributions as unchecked against full texts. Those exact gates remain active; this note is not a pass.
+
+## 2026-12-07 evidence follow-up (scope correction; not a pass)
+
+The preceding note accurately said the artifacts were absent from the QTAIM repository, but it left the impression that no versioned recheck was available. The scripts and JSON outputs are tracked in the separate RFwB repository at commit `5b9c3c4aa65b95c10817b593ed6702d2dc7bb8d3`, under `tools/horizon-recheck-2026-12-05/`. The committed files include `work/mol_checks.py` and `mol_checks.json` for the H₂O₂ stress and principal-direction values, and `work/heh.py`, `heh_planes.json`, `heh_bader.py/.json`, `heh_esurf.py/.json`, `heh_zehr2.py/.json`, and `heh_fxc.py/.json` for the HeH⁺ cuts, basin integrations, and alternate force route. Running `sha256sum -c SHA256SUMS` from that directory verified every listed script hash. The outputs are tracked in the commit, though the checksum manifest covers scripts rather than JSON outputs.
+
+I inspected those scripts and stored outputs; I did not rerun the PySCF calculations. The scripts specify molecular geometries and basis choices, but the archive has no dependency lockfile and omits large intermediate arrays and logs. Its outputs are computational rechecks, not comparison to an independent external quantum-chemistry reference. The article's numbers therefore remain exploratory and scoped to the particular cuts, points, and traced surface.
+
+The HeH⁺ stress-divergence root is `z = 0.8328360547` bohr, while `heh_zehr2.py` reports `z = 0.8111985216` bohr for `−ρE_tot + F_xc`; the same archive preserves both results but does not resolve the discrepancy. The table identifies its root as the stress-divergence route. The H₂O₂ `v₃·(∇×v₃)` value is `−0.0038886982 bohr⁻¹` for spherical d functions; the same script gives `−0.0059878984 bohr⁻¹` for Cartesian d functions. The page now states that the pointwise rank/eigenvector results depend on the displayed stress representative. No scan of other stress gauges or proof about global zero-traction walls is available.
+
+The unverified Ayers, Popelier, and Cancès claims have been removed. Record-only source attributions to Schwinger, Bader 1980, Frobenius, Nielsen–Martin, Godfrey, and McWeeny have also been removed from this page. The one-electron stress-divergence identity, the divergence-free stress-gauge shift, the local principal-direction obstruction, and the pair-density force split are stated as direct derivations from their definitions and Schrödinger/Coulomb assumptions. Bader 1990 and Doran–Lasenby 2003 remain, scoped to the reviewed passages and to the geometric-algebra background; the latter is not cited as validation of the project-specific dyadic embedding.
+
+The text now distinguishes local traction from integrated electronic force and both from nuclear force. A divergence-free gauge shift preserves the closed-surface flux while changing local traction and potentially changing the pointwise rank and principal directions. The one-electron force identity is qualified at density nodes, where the force density also vanishes. The canonical row is denoted `Π_i^j`, keeping the project's `Γ_{i,j}` notation for the proposed flux-traction matrix. These corrections do not complete a review of all article claims or change `review.status`.
+
+Remaining proof/data gaps: the finite-basis force-route residual is unresolved; the PySCF environment is not pinned; no independent reference comparison was made for the molecular numbers; no alternative stress-gauge calculation or global surface search was performed; and the candidate `F_xc·n = 0` surface has not been computed. `review.status` remains unchanged.

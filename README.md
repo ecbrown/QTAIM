@@ -50,11 +50,28 @@ ctest --test-dir build-c -C Release -L quick --output-on-failure
 Every test carries one CTest label: `quick`, `slow` (the long C tests) or `wolfram`. `quick` is a smoke set and does
 not replace `slow` before a release. Use a fresh build directory with `-C`: it does not override options already cached.
 
+## Geometry Auto mode
+
+For molecules, `qtaim_wfn_from_geometry` builds the library's compact spherical-harmonic Gaussian basis from atomic
+numbers and coordinates, then runs its own RHF/ROHF SCF. The caller supplies charge and multiplicity; setting both to
+zero requests a neutral system and a parity-based default multiplicity (singlet for an even electron count, doublet
+for an odd one). This is a convenience Hartree–Fock path with a built-in basis recipe, not a search over basis sets or
+a guarantee that the global electronic minimum was found. It returns `NULL` when the input is rejected or none of its
+SCF attempts converges.
+
+For crystals, `qtaim_crystal_model_from_geometry` is a built-in test-model constructor, not a calculation on the supplied
+structure. It selects BCC Li for one atom and rock-salt LiH for two or more, derives the model's cubic lattice constant
+from the supplied cell volume, and ignores the supplied elements, atomic coordinates and cell shape. Use those results
+only as the named model densities; they do not describe arbitrary materials. The constructor returns `NULL` for a
+zero-volume cell or a model cell too small for its lattice sums, and does not replace a refused cell with a default.
+Known large-cell LiH population and crystal-topology limitations are listed below.
+
 ## The site
 
-The site is the public home of a project that carries Bader's quantum theory of atoms in molecules (QTAIM) term by term through
-the chemical Lagrangian: fields, light, nuclear motion, relativity and the quantized field. It starts with the
-simplest molecules, where everything can be computed exactly.
+AIM follows Bader’s atomic basins from static density topology to moving regions in space and time.
+The site presents the stationary Dirac boundary proof, controlled studies of spacetime critical points,
+and molecular benchmarks with their assumptions and evidence. A common relativistic calculation with
+quantum nuclei and electromagnetic fields remains a research target.
 
 The site is at **https://ecbrown.github.io/QTAIM/**, served by GitHub Pages from `master`'s `docs/` folder.
 
@@ -66,18 +83,35 @@ goes in `reviews/<page>.md`. `site.json` lists every page, its data files and it
 
 ## Building
 
-```
-tools/build_site.py --rfwb ~/src/rfwb            # the published site: docs/ (reviewed pages only)
-tools/build_site.py --rfwb ~/src/rfwb --preview  # every page, into preview/, for local viewing only
+```sh
+python -m pip install -r requirements.txt
+python tools/build_site.py
+python tools/build_site.py --preview
 ```
 
-`site.local.json`, which is not tracked, holds one machine's values: the link ids the source pages use for each
-other, and the folder the data host serves. Start from `site.local.example.json`.
+The build uses Python 3.10 or later and the standard library. It produces the reviewed site in `docs/`
+and a text edition in `docs/text/`. The local preview includes drafts in `preview/`. The reviewed
+browser studies and scene data are included in the checkout as public snapshots.
 
-The build wraps each page in a full HTML document, replaces its opening with a neutral question, points shared
-scripts at `docs/assets/`, rewrites links between pages, checks each scene's agreement test, and records every file's
-SHA-256 in `docs/manifest.json`. Pages with large data fetch it from `https://ftp.ericcbrown.com/pub/QTAIM/<page>/`;
-the build stages those files in `upload/` and uploads nothing itself.
+For refreshing the original study snapshots, pass `--rfwb /path/to/research-checkout` and see
+`tools/import_reviewed_site.py --help`. The Gemini and Gopher exports, local service setup, and
+personal landing pages are described in [the protocol documentation](tools/protocols/README.md).
+
+## Saving computed results
+
+Use the [version 1 result schema](schemas/qtaim-result-v1.schema.json) to save a
+computed result with its input hash, units, field, selector, and frame. JSON stores
+scalar results and small arrays directly. An optional HDF5 sidecar stores larger
+float64 arrays, with shape, order, units and checksums carried by the JSON manifest.
+Keep a packed manifest and its sidecar together. WFN and WFX remain the wavefunction
+formats.
+
+~~~sh
+python tools/qtaim_result_io.py validate result.json
+python -m pip install -r requirements-hdf5.txt
+python tools/qtaim_result_io.py pack result.json packed.json --hdf5 arrays.h5
+python tools/qtaim_result_io.py unpack packed.json restored.json
+~~~
 
 ## Licences
 
@@ -136,7 +170,7 @@ Until a symmetry can be proven for the whole wavefunction, 1.7.1 uses none:
   within 22 bohr outside the index box, or more than the 512 the density keeps at a point): BCC Li at a ≤ 5.728312
   bohr and rock-salt LiH at a ≤ 7.137742 bohr. That also refuses a band that 1.7.0 computed with complete sums,
   5.185450 < a ≤ 5.728312 (BCC) and 6.350853 < a ≤ 7.137742 (rock salt). They also refuse a constant that is not a
-  positive finite number and put no default in place of a refused one; `qtaim_crystal_from_caveman` passes the
+  positive finite number and put no default in place of a refused one; `qtaim_crystal_model_from_geometry` passes the
   constant from the cell volume as it is, so a cell too small for its model, or a lattice of zero volume (a slab or a
   wire), is refused too, where 1.7.0 built the default cell for volumes up to 4 bohr³ (one atom) or 6.75 bohr³.
 - The native Wolfram mirror does the same, and the bridge reports a refused torus topology as `Indeterminate`.
@@ -194,7 +228,7 @@ a time on one machine):
 | H₂CO, PBE0/def2-TZVP | 3 → 4 | 75 s → 100 s |
 | Ethane, PySCF (`tests/data/ethane_pyscf.wfn`) | 3 → 8 | 213 s → 569 s |
 | Tetrahedrane, RHF/def2-TZVP | 2 → 8 | 922 s → 1364 s |
-| Benzene, `qtaim_wfn_from_caveman` RHF | 6 → 12 | 1024 s → 2531 s |
+| Benzene, Auto mode (`qtaim_wfn_from_geometry`) RHF | 6 → 12 | 1024 s → 2531 s |
 
 Still open in 1.7.1, besides the list for 1.7.0 below:
 
@@ -251,7 +285,7 @@ No function, structure or status code changed.
 ### Fixed since 1.6.0
 
 - Four-component files are no longer read as their large component.
-- Interaction energies of open-shell wavefunctions, from reloaded files and from `qtaim_wfn_from_caveman`, use
+- Interaction energies of open-shell wavefunctions, from reloaded files and from `qtaim_wfn_from_geometry`, use
   exchange per spin or are refused; those of `.wfn` files with fractional occupations are refused.
 - Basin populations of well-separated fragments are no longer counted twice.
 - A small basin between saddles close to its maximum (a non-nuclear maximum just after it splits off) is much less
@@ -286,8 +320,9 @@ No function, structure or status code changed.
   (correction of the workaround given earlier). There is no reliable workaround in 1.7.0 or 1.6.0 (1.7.1 turns the
   shortcuts off): do not rely on basin results when the density may be less symmetric than the nuclei (fields, core
   holes, broken-symmetry or charge-localised states).
-- **`qtaim_crystal_from_caveman` ignores the atoms you give it:** with one atom it returns the built-in lithium model
-  and otherwise the built-in lithium hydride model, using only the cell volume. Do not use it for any other crystal.
+- **`qtaim_crystal_model_from_geometry` returns a built-in test model:** with one atom it returns the BCC lithium model
+  and otherwise the rock-salt lithium hydride model, using the atom count and cell volume while ignoring the supplied
+  elements, coordinates and cell shape. Do not use its results for any other crystal or material claim.
 - **Localization and delocalization indices are not computed:** `lambda_loc` returns the atom's electron population
   (zero for a one-electron system) and `delta_pair_out` is returned as all zeros. Do not read either as a result.
 - **`dV_surf` is returned as zero** and is not a result.

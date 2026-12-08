@@ -1547,7 +1547,7 @@ static void qcave_triple(int m, int ta, const double *A, const double *B, int tc
 /* RHF / ROHF (Roothaan effective Fock operator) with direct J and K and DIIS. ints may be NULL for one electron.
  * C_out[nao * nao]: orbitals in columns, occupied first. e_out: electronic energy. Returns 1 only if the orbital
  * gradient fell below 1e-7 and the energy change below 1e-10. */
-static int qtaim_caveman_scf(
+static int qtaim_geometry_scf(
     qtaim_ctx *ctx,
     const qtaim_ints *ints,
     int32_t nao,
@@ -1710,7 +1710,7 @@ out:
     return done;
 }
 
-qtaim_wfn *qtaim_wfn_from_caveman(
+qtaim_wfn *qtaim_wfn_from_geometry(
     qtaim_ctx *ctx,
     int32_t n_atoms,
     const double *atomic_Z,
@@ -1841,7 +1841,7 @@ qtaim_wfn *qtaim_wfn_from_caveman(
             double *C_try = (double *)malloc(nn * sizeof(double));
             for (int attempt = 0; C_try && attempt < 4 && !(converged && (attempt >= 2 || !ints)); ++attempt) {
                 double e_try = 0.0;
-                if (!qtaim_caveman_scf(ctx, ints, nao, n_closed, n_open, S, H, shift[attempt], damped[attempt],
+                if (!qtaim_geometry_scf(ctx, ints, nao, n_closed, n_open, S, H, shift[attempt], damped[attempt],
                                        max_iter[attempt], C_try, &e_try)) {
                     continue;
                 }
@@ -1889,4 +1889,16 @@ qtaim_wfn *qtaim_wfn_from_caveman(
     free(occ_out); free(no_C); free(C_orb);
     free(sh_a); free(sh_l); free(sh_n); free(exps); free(cfs);
     return res;
+}
+
+qtaim_wfn *qtaim_wfn_from_caveman(
+    qtaim_ctx *ctx,
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    int32_t net_charge,
+    int32_t multiplicity,
+    double *scf_energy_out)
+{
+    return qtaim_wfn_from_geometry(ctx, n_atoms, atomic_Z, atom_xyz, net_charge, multiplicity, scf_energy_out);
 }
