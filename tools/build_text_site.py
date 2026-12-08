@@ -444,6 +444,7 @@ def _write(path, content):
 
 
 def _document(title, body):
+    body = re.sub(r"[ \t]+(?=\n)", "", body)
     return ("<!doctype html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
             f"<title>{escape(title)}</title></head><body>{body}</body></html>\n")
