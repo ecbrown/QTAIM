@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17</title></head><body><main>
+<header>
+  <div>Research · Singular Quadrature &amp; C17 Kernels</div>
+  <h1>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17</h1>
+  <p>Comparing local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux with six-dimensional Coulomb and cumulant pair integrals for <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> motivated a separate axisymmetric reference kernel in portable C17. The reported bridge residuals are internal consistency checks; they do not measure total-energy accuracy or establish error bounds for polyatomic systems. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <code>τ^(3)</code> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
+</header>
+
+<nav>
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Azimuthal ring Green&#x27;s kernels G<sub>m</sub>(s<sub>1</sub>, z<sub>1</sub>; s<sub>2</sub>, z<sub>2</sub>) and toroidal Legendre recurrences</a></li>
+    <li><a href="#sec2">Mode-independent four-triangle τ³ Duffy diagonal cell operator D<sub>m</sub></a></li>
+    <li><a href="#sec3">Runge-free Jacobian–density product upsampling across compactified near-cells</a></li>
+    <li><a href="#sec4">Reported Green&#x27;s-theorem bridge residuals and energy accuracy</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section id="sec1">
+  <h2>1. Azimuthal Ring Green&#x27;s Kernels <code>G_(m) (s_(1), z_(1); s_(2), z_(2))</code> and Toroidal Legendre Recurrences</h2>
+  <p>Integrating <code>cos (m (ϕ_(1) − ϕ_(2))) / | 𝐫_(1) − 𝐫_(2) |</code> over both azimuthal angles reduces six-dimensional Coulomb and <code>m ≥ 0</code> cumulant integrals on axisymmetric domains to four-dimensional meridian integrals weighted by toroidal ring kernels. Arithmetic–geometric mean iteration evaluates <code>K (k^(2))</code> and <code>E (k^(2))</code> in fewer than six iterations to 16 digits with <code>k^(2) = 4 s_(1) s_(2) / [(s_(1) + s_(2))^(2) + (z_(1) − z_(2))^(2)]</code>. In <code>_bo_eto_iqa_fast.c</code>, higher azimuthal channels <code>m &gt; 0</code> are evaluated in batch via exact half-integer toroidal Legendre functions <code>Q_(m − 1 / 2) (χ)</code> using forward recurrence near coalescence (<code>χ &lt; 1.5</code>) and Miller&#x27;s backward recurrence away from the ring (<code>χ ≥ 1.5</code>), cross-checked against <code>rfwb_iqa.c</code>&#x27;s Lipschitz-regularized 24-node Gauss–Legendre subtracted kernel <code>(cos (2 m t) − 1) / sqrt(1 − k^(2) cos^(2) t)</code>.</p>
+</section>
+
+<section id="sec2">
+  <h2>2. Mode-Independent Four-Triangle <code>τ^(3)</code> Duffy Diagonal Cell Operator <code>D_(m)</code></h2>
+  <p>As two meridian rings coalesce (<code>(s_(2), z_(2)) → (s_(1), z_(1))</code>, <code>k^(2) → 1</code>), <code>G_(m)</code> diverges logarithmically as <code>− ln [(s_(1) − s_(2))^(2) + (z_(1) − z_(2))^(2)]</code>. On each diagonal reference cell <code>c_(1) = c_(2)</code> around node <code>(u_(0), v_(0)) ∈ [− 1, 1]^(2)</code>, splitting the square into four triangles of altitude <code>L</code> and base <code>2</code> and introducing the cubic simplicial Duffy map <code>(u_(2) − u_(0), v_(2) − v_(0)) = (± L τ^(3), (η − v_(0)) τ^(3))</code> multiplies the integrand by Jacobian <code>3 L τ^(5)</code> (for <code>(τ, η) ∈ [0, 1] × [− 1, 1]</code>), turning <code>τ^(5) ln τ</code> into a <code>C^(4)</code>-smooth function at <code>τ = 0</code>:</p>
+
+  <div>
+    <span>Mode-independent intra-cell Duffy operator D<sub>m</sub>[p<sub>1</sub>, p<sub>2</sub>] contracted across all M modes</span>
+    <pre>I_(diag)^((c)) [f_(ν)] = ∑_(p_(1) = 1)^(n_(per)) ∑_(p_(2) = 1)^(n_(per))
+f_(ν) (p_(1))   D_(m_(ν))^((c)) [p_(1), p_(2)]   f_(ν) (p_(2))</pre>
+  </div>
+
+  <p>Crucially, <code>D_(m)^((c))</code> depends only on cell geometry and <code>m ∈ { 0, …, 6 }</code>, never on the <code>M = 71</code> Full-CI modes <code>f_(ν)</code>: assembling <code>D_(m)^((c))</code> once per OpenMP thread and contracting all <code>M</code> modes by dense matrix–vector products cuts diagonal singular quadrature cost by over <code>10 ×</code>.</p>
+</section>
+
+<section id="sec3">
+  <h2>3. Runge-Free Jacobian–Density Product Upsampling across Compactified Near-Cells</h2>
+  <p>Adjacent cells sharing an edge or corner still experience near-singular <code>ln d</code> gradients and are upsampled onto composite <code>3 × 12</code> Gauss–Legendre subgrids. On compactified outer radial cells (<code>r = L W / (1 − W)</code>), however, the coordinate Jacobian <code>J (u, v) ∝ r^(2) (1 − W)^(− 2)</code> grows by six orders of magnitude across a single angular panel near <code>θ → π / 2</code> while the exponential density <code>f_(ν) (u, v) ∼ e^(− 2 ζ r)</code> drops to <code>10^(− 24)</code>. Interpolating <code>J</code> and <code>f_(ν)</code> separately and multiplying them afterwards triggers severe Runge overshoot (<code>1.20 × 10^(− 2)   Ha</code> on <code>H_(2)^(+)</code> at compressed <code>R = 1.00   bohr</code>). Interpolating the smooth, exponentially decaying <i>product</i> <code>h_(ν) (u, v) = J (u, v) f_(ν) (u, v)</code> directly (for panel node counts <code>k_(u), k_(v) ≤ 24</code>):</p>
+
+  <div>
+    <span>Charge-conserving Jacobian–mode product upsampling (exact polynomial moment conservation)</span>
+    <pre>f_(ν, up)^(w) (q_(u), q_(v)) = w_(q_(u))^(up) w_(q_(v))^(up) ∑_(a, b)
+L_(a) (u_(q_(u))) L_(b) (v_(q_(v))) [J (u_(a), v_(b))   f_(ν) (u_(a),
+v_(b))]   ⟹   ∑_(q_(u), q_(v)) f_(ν, up)^(w) = ∑_(a, b) w_(a) w_(b) J
+f_(ν)</pre>
+  </div>
+
+  <p>preserves cell charge to machine precision (<code>10^(− 16)</code>) and reduces compressed <code>R = 1.00   bohr</code> <code>H_(2)^(+)</code> Hartree error by <code>4,700 ×</code> down to <code>2.56 × 10^(− 6)   Ha</code>.</p>
+</section>
+
+<section id="sec4">
+  <h2>4. Reported Green&#x27;s-Theorem Bridge Residuals and Energy Accuracy</h2>
+  <p>The cited Born–Oppenheimer ETO scans report punctured-basin bridge residuals of at most <code>7.65 × 10^(− 10)   Ha</code> for <code>H_(2)^(+)</code> and <code>3.88 × 10^(− 5)   Ha</code> across the 86-geometry Full-CI <code>HeH^(+)</code> scan. These values compare the 3D basin result with the 6D pair-integral expression including the interatomic surface term; they are bridge residuals, not errors in the total energies. The separate <a href="../hehp-bo/">HeH⁺ energy benchmark</a> reports a maximum difference of <code>4.68 × 10^(− 4)   Ha</code> against the cited reference data. The bridge comparison supports this diatomic implementation check; it does not establish microhartree energy accuracy or justify retiring six-dimensional pair-basin integration for polyatomic systems.</p>
+</section>
+
+<section id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>M. G. Duffy, <i>SIAM J. Numer. Anal.</i> <b>19</b>, 1260 (1982) <span>[record]</span>.</li>
+    <li>J.-P. Berrut and L. N. Trefethen, <i>SIAM Rev.</i> <b>46</b>, 501 (2004) <span>[read]</span>.</li>
+    <li>M. A. Blanco, Á. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span>[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Research</span>
+  <span><a href="../#section-research">All Research</a> · ← Prolate Neumann–Poisson Fields <span>(page currently in review)</span> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+</footer>
+<footer><hr><p><a href="../../research-duffy-toroidal/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

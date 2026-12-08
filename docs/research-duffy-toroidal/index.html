@@ -8,12 +8,10 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <title>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17 · QTAIM</title>
-<meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Runge-free Jacobian–density product upsampling developed to benchmark 3D punctured-Maxwell IQA to 10–11 digits.">
+<meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Jacobian–density product upsampling for selected diatomic IQA bridge checks." />
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -42,6 +40,8 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -83,7 +83,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .article { grid-template-columns: minmax(0, 1fr); }
 .diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -94,19 +95,24 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../research/">← Research</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/" aria-current="page">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/research-duffy-toroidal/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Spacetime</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Singular Quadrature &amp; C17 Kernels</div>
   <h1>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17</h1>
-  <p class="lede">Proving numerically—rather than assuming algebraically—that local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux reproduce six-dimensional Coulomb and cumulant pair integrals to microhartree precision on <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> required an independent, high-precision six-dimensional axisymmetric reference kernel in portable C17. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
+  <p class="lede">Comparing local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux with six-dimensional Coulomb and cumulant pair integrals for <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> motivated a separate axisymmetric reference kernel in portable C17. The reported bridge residuals are internal consistency checks; they do not measure total-energy accuracy or establish error bounds for polyatomic systems. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
 </header>
-<div class="callout" style="border-left-color:#b8342a"><b>Under audit (4 December 2026).</b><span>An internal audit reports the problems below on this page. They are not yet corrected or independently confirmed. Please do not rely on these statements meanwhile.</span><ul><li>The ten-digit figure is a bridge residual, not the accuracy of the energies; HeH⁺ residuals reach 3.9 × 10⁻⁵ hartree and its energies differ from reference values by up to 4.7 × 10⁻⁴ hartree.</li></ul></div>
-
 
 <nav class="callout" aria-label="Sections in this research paper">
   <b>Overview of this research paper</b>
@@ -114,7 +120,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
     <li><a href="#sec1">Azimuthal ring Green's kernels G<sub>m</sub>(s<sub>1</sub>, z<sub>1</sub>; s<sub>2</sub>, z<sub>2</sub>) and toroidal Legendre recurrences</a></li>
     <li><a href="#sec2">Mode-independent four-triangle τ³ Duffy diagonal cell operator D<sub>m</sub></a></li>
     <li><a href="#sec3">Runge-free Jacobian–density product upsampling across compactified near-cells</a></li>
-    <li><a href="#sec4">Verified 10–11-digit H₂⁺ and microhartree Full-CI HeH⁺ Green's-theorem closure</a></li>
+    <li><a href="#sec4">Reported Green's-theorem bridge residuals and energy accuracy</a></li>
     <li><a href="#refs">References</a></li>
   </ol>
 </nav>
@@ -178,8 +184,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec" id="sec4">
-  <h2>4. Verified 10–11-Digit <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and Microhartree Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> Green's-Theorem Closure</h2>
-  <p>With this independent C17 toroidal benchmark in place, both Born–Oppenheimer Exponential-Type Orbital foundation scans (<a href="../h2p-bo/">H₂⁺</a> across 123 geometries and <a href="../hehp-bo/">HeH⁺</a> across 86 geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) verify the punctured-basin Green's-theorem bridge <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mo>≤</mo><mn>7.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>, and <math><mrow><mn>1.90</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> at <math><msub><mi>R</mi><mi>e</mi></msub></math> (<math><mrow><mo>≤</mo><mn>6.99</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on bounded <math><msub><mi>Ω</mi><mtext>H</mtext></msub></math>, <math><mrow><mo>≤</mo><mn>2.74</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across <math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1.20</mn><mo>,</mo><mn>3.00</mn><mo stretchy="false">]</mo></mrow></math>, and <math><mrow><mo>≤</mo><mn>3.88</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across all 86 geometries) on Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math>—retiring six-dimensional pair-basin integration permanently for all subsequent polyatomic rungs of <a href="../ladder/">The Ladder</a>.</p>
+  <h2>4. Reported Green's-Theorem Bridge Residuals and Energy Accuracy</h2>
+  <p>The cited Born–Oppenheimer ETO scans report punctured-basin bridge residuals of at most <math><mrow><mn>7.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> for <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and <math><mrow><mn>3.88</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across the 86-geometry Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> scan. These values compare the 3D basin result with the 6D pair-integral expression including the interatomic surface term; they are bridge residuals, not errors in the total energies. The separate <a href="../hehp-bo/">HeH⁺ energy benchmark</a> reports a maximum difference of <math><mrow><mn>4.68</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> against the cited reference data. The bridge comparison supports this diatomic implementation check; it does not establish microhartree energy accuracy or justify retiring six-dimensional pair-basin integration for polyatomic systems.</p>
 </section>
 
 <section class="refs" id="refs">
@@ -194,7 +200,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
 <footer class="art-foot">
   <span>QTAIM · Research</span>
-  <span><a href="../research/">All Research</a> · <a href="../research-neumann-poisson/">← Prolate Neumann–Poisson Fields</a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+  <span><a href="../research/">All Research</a> · ← Prolate Neumann–Poisson Fields <span>(page currently in review)</span> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
 </footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>

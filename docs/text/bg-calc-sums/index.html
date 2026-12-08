@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Adding Up Slices: Counting One Electron</title></head><body><main>
+<header>
+  <div>Background · Calculus I, Part 1 of 3</div>
+  <h1>Adding Up Slices: Counting One Electron</h1>
+  <p>How can an electron that is spread through space be counted by adding up thin slices?</p>
+  <p>This series is for a chemistry student who may have passed a calculus course without ever feeling what it does. It starts from adding numbers. All you need is algebra, powers, and the idea of the graph of a function.</p>
+  <nav><ol><li><b>Part 1 (this page)</b><br>Adding Up Slices: Counting One Electron</li><li><a href="../bg-calc-derivatives/"><b>Part 2</b></a><br>Running Totals and Rates: The Derivative</li><li><a href="../bg-calc-fundamental/"><b>Part 3</b></a><br>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
+</header>
+
+<section>
+  <h2>1. What We Are Counting</h2>
+  <p>A hydrogen atom is one proton and one electron. Quantum mechanics, in the one sentence we need, says that for hydrogen in its lowest energy state the electron has no single distance from the proton; instead, the chance of finding it at a distance between <code>r</code> and <code>r + Δ r</code> is very nearly <code>P (r)   Δ r</code> when <code>Δ r</code> is small, with</p>
+  <div><pre>P (r) = 4 r^(2) e^(− 2 r).</pre></div>
+  <p>Read the symbols one at a time.</p>
+  <ul>
+    <li><code>r</code> is the distance from the proton, measured in <b>bohr</b>. One bohr is about 52.9 pm. It is the natural ruler of atoms, the unit of length in what are called <b>atomic units</b>, and using it keeps stray constants out of the formulas.</li>
+    <li><code>e ≈ 2.71828</code> is a fixed number, and <code>e^(− 2 r)</code> means <code>1 / e^(2 r)</code>. It starts at 1 when <code>r = 0</code> and fades quickly as <code>r</code> grows.</li>
+    <li><code>Δ r</code> (“delta r”) is a small step in distance, one symbol, not a product.</li>
+    <li><code>P (r)</code> is called the <b>radial density</b>. Its unit is “electrons per bohr”. It is a rate: multiply it by a length in bohr to get a number of electrons. (A fraction of one electron means a probability.)</li>
+  </ul>
+  <p>Why the shape? A thin spherical shell of radius <code>r</code> and thickness <code>Δ r</code> has a volume of about area times thickness, <code>4 π r^(2)   Δ r</code>. The electron’s density per unit volume at distance <code>r</code> is <code>e^(− 2 r) / π</code>. Multiply the two and the factors of <code>π</code> cancel: <code>4 r^(2) e^(− 2 r)   Δ r</code>. Near the proton the shells are tiny; far away the density has faded. In between, <code>P</code> has a hump.</p>
+  <div><table><thead><tr><th><code>r</code> (bohr)</th><th><code>P (r)</code> (electrons per bohr)</th></tr></thead><tbody><tr><td>0</td><td>0.000000</td></tr><tr><td>0.25</td><td>0.151633</td></tr><tr><td>0.5</td><td>0.367879</td></tr><tr><td>1</td><td>0.541341</td></tr><tr><td>1.5</td><td>0.448084</td></tr><tr><td>2</td><td>0.293050</td></tr><tr><td>3</td><td>0.089235</td></tr><tr><td>4</td><td>0.021470</td></tr><tr><td>6</td><td>0.000885</td></tr><tr><td>10</td><td>0.000001</td></tr></tbody></table></div>
+  <p>Our question for this page: if we add up the electron over <em>all</em> distances, do we get exactly one electron?</p>
+</section>
+
+<section>
+  <h2>2. One Slice, Then Many</h2>
+  <p>If <code>P</code> were constant, say 0.5 electrons per bohr over a stretch 2 bohr long, the stretch would hold <code>0.5 × 2 = 1</code> electron. On a graph that is the area of a rectangle: height times width.</p>
+  <p>Our <code>P</code> is not constant. But over a <em>short</em> stretch it does not change much. So cut the distance axis into slices, pretend <code>P</code> is constant on each slice, and add the rectangles. Let us do it by hand from 0 to 10 bohr with five slices of width <code>Δ r = 2</code>, taking each height at the middle of its slice.</p>
+  <div><table><thead><tr><th>slice (bohr)</th><th>midpoint</th><th>height <code>P</code></th><th>height × 2</th></tr></thead><tbody><tr><td>0 to 2</td><td>1</td><td>0.541341</td><td>1.082682</td></tr><tr><td>2 to 4</td><td>3</td><td>0.089235</td><td>0.178470</td></tr><tr><td>4 to 6</td><td>5</td><td>0.004540</td><td>0.009080</td></tr><tr><td>6 to 8</td><td>7</td><td>0.000163</td><td>0.000326</td></tr><tr><td>8 to 10</td><td>9</td><td>0.000005</td><td>0.000010</td></tr></tbody></table></div>
+  <p>The five heights add to 0.635284, and twice that is <b>1.270568</b> electrons. More than one electron: the pretence of constant height was too crude. We need thinner slices, and a short way to write long sums.</p>
+  <p><b>The summation sign.</b> <code>∑_(i = 1)^(n) a_(i)</code> means: let <code>i</code> run through <code>1, 2, …, n</code> and add the numbers <code>a_(i)</code>. For example <code>∑_(i = 1)^(4) i = 1 + 2 + 3 + 4 = 10</code>.</p>
+  <p>Cut the interval from <code>a</code> to <code>b</code> into <code>n</code> equal slices of width <code>Δ r = (b − a) / n</code>. Slice number <code>i</code> runs from <code>a + (i − 1) Δ r</code> to <code>a + i Δ r</code>. Three natural choices of height give three sums:</p>
+  <div><span>Left, midpoint and right rectangle sums</span>
+  <pre>L_(n) = ∑_(i = 1)^(n) P (a + (i − 1) Δ r)   Δ r</pre>
+  <pre>M_(n) = ∑_(i = 1)^(n) P (a + (i − (1)/(2)) Δ r)   Δ r</pre>
+  <pre>R_(n) = ∑_(i = 1)^(n) P (a + i   Δ r)   Δ r</pre></div>
+  <figure>
+[Diagram: The radial density of hydrogen from 0 to 10 bohr with ten rectangles whose heights are taken at the midpoints]
+  <figcaption>Ten midpoint rectangles from 0 to 10 bohr. Each black dot is the point where the curve fixes a rectangle’s height.</figcaption></figure>
+</section>
+
+<section>
+  <h2>3. Try It: Slide the Number of Slices</h2>
+  <p>Choose where each height is taken, how many slices to use (the slider stops at 200 slices), and a <b>cutoff</b> <code>b</code>, the distance where you stop adding. The sliders work with a mouse, a finger or the arrow keys; while the axis is not stretched, you can also press or drag on the plot to move the cutoff. “Area from 0 to b” is the number the sums settle to as the slices get thinner, which the rest of this page explains.</p>
+  <div><p>The sliders need JavaScript. The figure above and the tables below show the same sums.</p></div>
+  <p>Things to try: with <code>b = 10</code>, go from 5 slices to 10, 20, 40. With <code>b = 1</code>, switch between left and right. With 200 slices, pull the cutoff down from 10 and watch how little changes until about 6.</p>
+</section>
+
+<section>
+  <h2>4. Refining the Slices</h2>
+  <p>Here are all three sums from 0 to 10 bohr.</p>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>n: 5</strong></p><p><strong>width:</strong> 2</p><p><strong>left Ln:</strong> 0.630867</p><p><strong>midpoint Mn:</strong> 1.270568</p><p><strong>right Rn:</strong> 0.630868</p></td></tr><tr><td><p><strong>n: 10</strong></p><p><strong>width:</strong> 1</p><p><strong>left Ln:</strong> 0.950718</p><p><strong>midpoint Mn:</strong> 1.041576</p><p><strong>right Rn:</strong> 0.950718</p></td></tr><tr><td><p><strong>n: 20</strong></p><p><strong>width:</strong> 0.5</p><p><strong>left Ln:</strong> 0.996147</p><p><strong>midpoint Mn:</strong> 1.003342</p><p><strong>right Rn:</strong> 0.996147</p></td></tr><tr><td><p><strong>n: 40</strong></p><p><strong>width:</strong> 0.25</p><p><strong>left Ln:</strong> 0.999744</p><p><strong>midpoint Mn:</strong> 1.000222</p><p><strong>right Rn:</strong> 0.999744</p></td></tr><tr><td><p><strong>n: 80</strong></p><p><strong>width:</strong> 0.125</p><p><strong>left Ln:</strong> 0.999983</p><p><strong>midpoint Mn:</strong> 1.000014</p><p><strong>right Rn:</strong> 0.999983</p></td></tr><tr><td><p><strong>n: 160</strong></p><p><strong>width:</strong> 0.0625</p><p><strong>left Ln:</strong> 0.999999</p><p><strong>midpoint Mn:</strong> 1.000000</p><p><strong>right Rn:</strong> 0.999999</p></td></tr></tbody></table></div>
+  <p>All three columns head for a number very close to 1. The midpoint sums come down from above; the left and right sums come up from below.</p>
+  <p>Left and right agree almost perfectly here, and there is a simple reason. Both add the heights at the interior cut points. The left sum also has the height at the start, the right sum the height at the end, and nothing else differs:</p>
+  <div><pre>R_(n) − L_(n) = (P (b) − P (a))   Δ r.</pre></div>
+  <p>Between 0 and 10 we have <code>P (0) = 0</code> and <code>P (10)</code> is less than 0.000001, so the two sums nearly coincide. Do not expect that in general.</p>
+</section>
+
+<section>
+  <h2>5. Trapping the Area</h2>
+  <p>Look only at 0 to 1 bohr, where the curve rises all the way (the table in section 1 suggests it, and <a href="../bg-calc-derivatives/">part 2</a> proves it). On a rising slice the left height is the smallest height and the right height is the largest. So the left rectangle lies under the curve and the right rectangle covers it:</p>
+  <div><pre>L_(n)   ≤   area under the curve   ≤   R_(n).</pre></div>
+  <figure>
+[Diagram: The radial density from 0 to 1 bohr with five rectangles using left edge heights, which stay below the curve, and right edge heights, which stay above it]
+  <figcaption>Five slices from 0 to 1 bohr. The left rectangles stay below the curve, the right rectangles reach above it.</figcaption></figure>
+  <p>The gap between the two bounds is, by section 4,</p>
+  <div><pre>R_(n) − L_(n) = (P (1) − P (0)) (1)/(n) = (0.541341)/(n).</pre></div>
+  <p>We can make this gap as small as we like by taking <code>n</code> large. The area has nowhere to hide.</p>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>n: 5</strong></p><p><strong>Ln (too small):</strong> 0.269079</p><p><strong>Rn (too large):</strong> 0.377348</p><p><strong>gap:</strong> 0.108268</p><p><strong>Mn:</strong> 0.323420</p></td></tr><tr><td><p><strong>n: 10</strong></p><p><strong>Ln (too small):</strong> 0.296250</p><p><strong>Rn (too large):</strong> 0.350384</p><p><strong>gap:</strong> 0.054134</p><p><strong>Mn:</strong> 0.323330</p></td></tr><tr><td><p><strong>n: 20</strong></p><p><strong>Ln (too small):</strong> 0.309790</p><p><strong>Rn (too large):</strong> 0.336857</p><p><strong>gap:</strong> 0.027067</p><p><strong>Mn:</strong> 0.323324</p></td></tr><tr><td><p><strong>n: 100</strong></p><p><strong>Ln (too small):</strong> 0.320617</p><p><strong>Rn (too large):</strong> 0.326030</p><p><strong>gap:</strong> 0.005413</p><p><strong>Mn:</strong> 0.323324</p></td></tr><tr><td><p><strong>n: 1000</strong></p><p><strong>Ln (too small):</strong> 0.323053</p><p><strong>Rn (too large):</strong> 0.323594</p><p><strong>gap:</strong> 0.000541</p><p><strong>Mn:</strong> 0.323324</p></td></tr><tr><td><p><strong>n: 10000</strong></p><p><strong>Ln (too small):</strong> 0.323297</p><p><strong>Rn (too large):</strong> 0.323351</p><p><strong>gap:</strong> 0.000054</p><p><strong>Mn:</strong> 0.323324</p></td></tr></tbody></table></div>
+  <p>With 10 000 slices the area is certainly between 0.323297 and 0.323351. The midpoint column settles much sooner, on 0.323324. A curve that falls all the way works the same, with left and right swapping roles. A curve with a hump can be cut at the top into a rising piece and a falling piece.</p>
+</section>
+
+<section>
+  <h2>6. Limits and the Integral</h2>
+  <p>A <b>limit</b> is the number a process closes in on. Writing <code>lim_(n → ∞) a_(n) = A</code> means: name any tolerance, however small, and from some <code>n</code> onward every <code>a_(n)</code> is within that tolerance of <code>A</code>. For example <code>lim_(n → ∞) 1 / n = 0</code>: to get within 0.001 of zero, take any <code>n</code> larger than 1000.</p>
+  <p>The area under the curve from <code>a</code> to <code>b</code> is <em>defined</em> as the limit of rectangle sums, and it gets its own symbol:</p>
+  <div><span>The definite integral</span><pre>∫_(a)^(b) P (r)   d r = lim_(n → ∞) ∑_(i = 1)^(n) P (r_(i))   Δ r</pre><p>with <code>Δ r = (b − a) / n</code>, where <code>r_(i)</code> is any point you like in slice <code>i</code>.</p></div>
+  <p>Read it as a sentence. The sign <code>∫</code> is a stretched S for “sum”. <code>P (r)   d r</code> is one rectangle, height times a very thin width. The numbers <code>a</code> and <code>b</code> say where the adding starts and stops. A theorem, used here without proof, says that for a function whose graph has no breaks (a <b>continuous</b> function) this limit exists and is the same wherever in each slice you take the height. Where a function is negative its rectangles count as negative.</p>
+  <p>Three rules follow directly from the sums, and we will use them in the next two parts.</p>
+  <ol>
+    <li><div><b>Sums split.</b> Rectangles of height <code>f + g</code> are a rectangle of height <code>f</code> plus one of height <code>g</code>, so <code>∫_(a)^(b) (f + g)   d r = ∫_(a)^(b) f   d r + ∫_(a)^(b) g   d r</code>.</div></li>
+    <li><div><b>Constants come out.</b> Making every height <code>c</code> times taller makes the total <code>c</code> times larger: <code>∫_(a)^(b) c   f   d r = c ∫_(a)^(b) f   d r</code>.</div></li>
+    <li><div><b>Neighbouring intervals add.</b> For <code>a ≤ m ≤ b</code>, <code>∫_(a)^(b) f   d r = ∫_(a)^(m) f   d r + ∫_(m)^(b) f   d r</code>.</div></li>
+  </ol>
+  <p>The letter inside is a label only: <code>∫_(0)^(1) P (r)   d r</code> and <code>∫_(0)^(1) P (s)   d s</code> are the same number.</p>
+</section>
+
+<section>
+  <h2>7. How Good Is a Sum?</h2>
+  <p>The <b>error</b> of a sum is the sum minus the limit. Here are the errors from 0 to 2 bohr, where the limit is 0.761897.</p>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>n: 10</strong></p><p><strong>width:</strong> 0.2</p><p><strong>error of Ln:</strong> −0.030388</p><p><strong>error of Rn:</strong> 0.028222</p><p><strong>error of Mn:</strong> 0.000581</p></td></tr><tr><td><p><strong>n: 20</strong></p><p><strong>width:</strong> 0.1</p><p><strong>error of Ln:</strong> −0.014903</p><p><strong>error of Rn:</strong> 0.014402</p><p><strong>error of Mn:</strong> 0.000128</p></td></tr><tr><td><p><strong>n: 40</strong></p><p><strong>width:</strong> 0.05</p><p><strong>error of Ln:</strong> −0.007388</p><p><strong>error of Rn:</strong> 0.007265</p><p><strong>error of Mn:</strong> 0.000031</p></td></tr><tr><td><p><strong>n: 80</strong></p><p><strong>width:</strong> 0.025</p><p><strong>error of Ln:</strong> −0.003678</p><p><strong>error of Rn:</strong> 0.003648</p><p><strong>error of Mn:</strong> 0.000008</p></td></tr><tr><td><p><strong>n: 160</strong></p><p><strong>width:</strong> 0.0125</p><p><strong>error of Ln:</strong> −0.001835</p><p><strong>error of Rn:</strong> 0.001828</p><p><strong>error of Mn:</strong> 0.000002</p></td></tr></tbody></table></div>
+  <p>Read down the columns. Each time the width is halved, the left and right errors are roughly halved, but the midpoint error is divided by about four.</p>
+  <p>Picture one narrow slice, where the curve is nearly a slanted straight line. The left rectangle misses a whole thin triangle between its flat top and the slant. Its area is about (slope × width) × width / 2. There are <code>n</code> slices and <code>n</code> is proportional to 1/width, so the total error is proportional to the width. The midpoint rectangle crosses the slant in the middle: it has a little triangle too much on one side and an equal one too little on the other. They cancel, and only the bending of the curve is left over. That is why the midpoint rule is so much better for the same work.</p>
+  <p>You may notice that the sums from 0 to 10 in section 4 improve even faster than this: for the thinner slices in that table, halving the width divides all three errors by roughly sixteen. That is a special gift of this interval. The curve has very nearly the same height, zero, at 0 and at 10, and it is level at 0 and very nearly level at 10. The errors that would come from a difference between the two ends therefore almost cancel.</p>
+</section>
+
+<section>
+  <h2>8. The Tail Beyond a Cutoff</h2>
+  <p>A computer cannot add slices forever. Stopping at <code>b</code> throws away the <b>tail</b>, the area to the right of <code>b</code>. Here is what is kept.</p>
+  <div><table><thead><tr><th>cutoff <code>b</code> (bohr)</th><th>area from 0 to <code>b</code></th></tr></thead><tbody><tr><td>1</td><td>0.3233236</td></tr><tr><td>2</td><td>0.7618967</td></tr><tr><td>3</td><td>0.9380312</td></tr><tr><td>4</td><td>0.9862460</td></tr><tr><td>6</td><td>0.9994777</td></tr><tr><td>8</td><td>0.9999837</td></tr><tr><td>10</td><td>0.9999995</td></tr></tbody></table></div>
+  <p>The numbers crowd up toward 1. But a table cannot show that nothing large hides far out. We can prove how small the tail beyond 10 bohr is, using only the formula. We use one fact proved in part 2: beyond <code>r = 1</code> the curve only falls.</p>
+  <ol>
+    <li><div>Move out by one bohr and compare: <code>(P (r + 1))/(P (r)) = ((r + 1)/(r))^(2) e^(− 2)</code>.</div></li>
+    <li><div>For <code>r ≥ 10</code> the bracket is at most <code>1.1</code>, so the ratio is at most <code>q = 1.21   e^(− 2) = 0.163756</code>.</div></li>
+    <li><div>The curve falls, so on the one-bohr slice from <code>10 + k</code> to <code>11 + k</code> it is nowhere higher than <code>P (10 + k)</code>, which is at most <code>P (10)   q^(k)</code>. (Apply step 2 once for each of the k moves.) The slice is one bohr wide, so its area is at most the same number.</div></li>
+    <li><div>Call <code>S = 1 + q + q^(2) + … + q^(K)</code>. Then <code>q S = q + q^(2) + … + q^(K + 1)</code>. Subtracting, <code>(1 − q) S = 1 − q^(K + 1) ≤ 1</code>, so <code>S ≤ 1 / (1 − q)</code> however large <code>K</code> is.</div></li>
+    <li><div>Hence the whole tail is at most <code>(P (10))/(1 − q) = 9.86 × 10^(− 7)</code>, less than one millionth of an electron.</div></li>
+  </ol>
+  <p>The integral all the way out is written <code>∫_(0)^(∞) P   d r</code> and means <code>lim_(b → ∞) ∫_(0)^(b) P   d r</code>. The symbol <code>∞</code> is not a number; it says that the cutoff is pushed out without end.</p>
+  <div><span>Two separate errors</span>
+  <p>With <code>b = 10</code> and <code>n = 40</code> the midpoint sum is 1.000222. The area from 0 to 10 is 0.9999995 (part 3 derives it exactly). So the <b>slice error</b> is 0.000223, curable by thinner slices, while the <b>cutoff error</b> is only <code>4.56 × 10^(− 7)</code>, curable only by moving <code>b</code> outward. Thinner slices never repair a short cutoff.</p></div>
+  <p>The evidence says <code>∫_(0)^(∞) 4 r^(2) e^(− 2 r)   d r = 1</code>: one electron. In <a href="../bg-calc-fundamental/">part 3</a> we prove it with no slices at all.</p>
+</section>
+
+<section>
+  <h2>9. Exercises</h2>
+  <p><b>Exercise 1.</b> Compute the midpoint sum for <code>P</code> from 0 to 2 bohr with two slices.</p>
+  <details><summary>Answer to exercise 1</summary><div><p>The width is 1 and the midpoints are 0.5 and 1.5. <code>P (0.5) = e^(− 1) = 0.367879</code> and <code>P (1.5) = 9 e^(− 3) = 0.448084</code>. The sum is 0.815963. The limit is 0.761897, so two slices are already within about 0.05.</p></div></details>
+  <p><b>Exercise 2.</b> Find <code>∫_(0)^(1) x   d x</code> from right sums, using <code>1 + 2 + … + n = n (n + 1) / 2</code>.</p>
+  <details><summary>Answer to exercise 2</summary><div><p>The width is <code>1 / n</code> and the right end of slice <code>i</code> is <code>i / n</code>. So <code>R_(n) = ∑_(i = 1)^(n) (i)/(n) ⋅ (1)/(n) = (n (n + 1))/(2 n^(2)) = (1)/(2) + (1)/(2 n)</code>. As <code>n → ∞</code> this tends to <code>(1)/(2)</code>, the area of the triangle.</p></div></details>
+  <p><b>Exercise 3.</b> How many slices from 0 to 1 bohr make sure that the gap <code>R_(n) − L_(n)</code> is below 0.001?</p>
+  <details><summary>Answer to exercise 3</summary><div><p>We need <code>0.541341 / n &lt; 0.001</code>, so <code>n &gt; 541.341</code>. Take <code>n = 542</code> or more.</p></div></details>
+  <p><b>Exercise 4.</b> About how many electrons lie between 0.99 and 1.01 bohr? Divide by the volume of that shell, about <code>4 π r^(2) Δ r</code>, and compare with <code>e^(− 2 r) / π</code> at <code>r = 1</code>.</p>
+  <details><summary>Answer to exercise 4</summary><div><p>One slice: <code>P (1) × 0.02 = 0.010827</code> electrons. The shell volume is <code>4 π × 0.02 = 0.25133</code> cubic bohr. The quotient is 0.04308 electrons per cubic bohr, which is <code>e^(− 2) / π = 0.04308</code>.</p></div></details>
+  <p><b>Exercise 5.</b> Using the table of section 8, how many electrons (what fraction of one) lie between 1 and 3 bohr?</p>
+  <details><summary>Answer to exercise 5</summary><div><p>Neighbouring intervals add, so <code>∫_(1)^(3) = ∫_(0)^(3) − ∫_(0)^(1)</code>. That is <code>0.9380312 − 0.3233236</code>, or 0.6147076.</p></div></details>
+</section>
+
+<section>
+  <h2>10. What Comes Next</h2>
+  <p>We can now total a density. <a href="../bg-calc-derivatives/">Part 2</a> asks how fast that running total grows, and finds the distance where the radial density is largest.</p>
+</section>
+
+<section>
+  <b>Further Reading</b>
+  <ul>
+    <li>G. Strang and E. Herman, <i>Calculus</i>, Volume 1, OpenStax, free online: <a href="https://openstax.org/books/calculus-volume-1/pages/5-1-approximating-areas">section 5.1, Approximating Areas</a> <span>[record]</span>.</li>
+    <li>M. Boelkins and others, <a href="https://activecalculus.org/single2e/"><i>Active Calculus</i>, single variable</a>, free online, built around activities <span>[record]</span>.</li>
+    <li>G. Strang, <a href="https://ocw.mit.edu/courses/res-18-001-calculus-fall-2023/"><i>Calculus</i>, MIT OpenCourseWare RES.18-001</a>, free textbook <span>[record]</span>.</li>
+    <li>The length of the bohr is from the 2022 CODATA adjustment of the constants: <a href="https://physics.nist.gov/cuu/pdf/wall_2022.pdf">NIST table</a> <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Background · Calculus I, Part 1 of 3</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../bg-calc-derivatives/">Next: Running Totals and Rates</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-calc-sums/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

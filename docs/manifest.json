@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-175-g9d4a029",
+ "qtaim": "v1.7.1-176-g52ab39c-dirty",
  "conventions_sha256": "8c7366535c059fb5cb01b78433a166af65d00d7466bdf92017b5f35b6d7f32fa",
  "preview": false,
  "sections": [
@@ -131,7 +131,13 @@
     "status": "passed",
     "record": "reviews/h2p-bo.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "db067f923e5694138f81c2340fc98a6b55cca9d88c9046b6a535e6505f31a79d",
+   "archive_files": {
+    "index.html": "581a6f8d7837e251dbbc388106467e53de7b195749aadd045af76bfeeeb1ba86",
+    "scene-h2p-bo.js": "e31a3b80b3a48bf451bf645ed8b4957da38586e18d3017d88ad7f3200c9ae6e6",
+    "scene-h2p-bo.json": "b995717c3f0d1081ffa30e016be6c22e4e751edd9b5d0c786c786b93ce81abe6"
+   }
   },
   {
    "slug": "hehp-bo",
@@ -152,7 +158,13 @@
     "status": "passed",
     "record": "reviews/hehp-bo.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "e271c5745fa4044892d89ed031d79584c50165dc9a3660eb48bcb5683bad5ac7",
+   "archive_files": {
+    "index.html": "a14b73b6ecf278fc42344dfaaf08d5b67132de1330174a84609bd35b53182098",
+    "scene-hehp-bo.js": "f9c21c8462cb32b713f5977a69902c95542238342318eb286932d1e9a2d8e9d5",
+    "scene-hehp-bo.json": "e64b8d24a18ed4a0a2e17660f9a3f3e935e2024fb97a0ed891b3aef684a6ed6c"
+   }
   },
   {
    "slug": "h2-bo",
@@ -173,7 +185,13 @@
     "status": "passed",
     "record": "reviews/h2-bo.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "31cc44190bd1efdaecb71666d95f79777e504e728cdd062c96108af34caefd30",
+   "archive_files": {
+    "index.html": "38bc1ba5e48d71d0e71aad10f666b5c36229ddec8e6fda88dc8c2fcfb15912ba",
+    "scene-h2-bo.js": "49a9a7fdefc4d2474c0b92ef431c05fd5813e32341fee1f8400edb0187e64240",
+    "scene-h2-bo.json": "d36e24026280e1a7031788450231fcc227b02cd5883e193679ffa31eeed879fc"
+   }
   },
   {
    "slug": "h3p-bo",
@@ -194,7 +212,13 @@
     "status": "passed",
     "record": "reviews/h3p-bo.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "af003e495aed13fb83ab9db320560010aec389c32a72b8d45368c84a97d1a09b",
+   "archive_files": {
+    "index.html": "b03595bdb03434b38754b4af6dbd13daf2fa50ed606e030edde0950d1c0f51f7",
+    "scene-h3p.js": "4d745430f97406a50316500917185b284ac988caa57a7d37a1c475374c2cdd0a",
+    "scene-h3p.json": "a849b18b838b8ecb5b9c59a1d432ed6b0da4d05b9a01225a5e2a89c100300859"
+   }
   },
   {
    "slug": "qa-where-is-potential",
@@ -249,32 +273,6 @@
    "problems": []
   },
   {
-   "slug": "qa-particles-in-g",
-   "section": "questions",
-   "origin": "qtaim",
-   "title": "How are quantum particles represented in 𝒢_chem — and does QTAIM really only begin at H₂⁺?",
-   "source": "site/articles/qa-particles-in-g.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/qa-particles-in-g.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "qa-h2o-lcao-zero-ode",
-   "section": "questions",
-   "origin": "qtaim",
-   "title": "How does an LCAO-MO GTO wavefunction of H₂O define the Oxygen atom—side by side in dyadic and Geometric Algebra 𝒢_chem form—and which of its QTAIM properties can be computed without ODE path tracing?",
-   "source": "site/articles/qa-h2o-lcao-zero-ode.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/qa-h2o-lcao-zero-ode.md"
-   },
-   "problems": []
-  },
-  {
    "slug": "qa-alkane-methyls",
    "section": "questions",
    "origin": "qtaim",
@@ -310,6 +308,84 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-dyadic-half.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "guide-glossary",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Glossary of QTAIM in space and time",
+   "source": "site/articles/guide-glossary.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/guide-glossary.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q044-three-basin-statistics",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Q44 · Do one- and two-body data fix three-basin statistics?",
+   "source": "site/articles/qa-q044-three-basin-statistics.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q044-three-basin-statistics.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q048-certifying-critical-points",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Q48 · Can a critical-point search certify completeness?",
+   "source": "site/articles/qa-q048-certifying-critical-points.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q048-certifying-critical-points.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q071-q088-moving-zero-flux",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Q71 and Q88 · Can current cross a moving zero-flux surface?",
+   "source": "site/articles/qa-q071-q088-moving-zero-flux.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q071-q088-moving-zero-flux.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q020-what-is-new",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Q20 · What is new in the formulation?",
+   "source": "site/articles/qa-q020-what-is-new.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q020-what-is-new.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-q041-higher-variations",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Q41 · What do the second and higher variations decide?",
+   "source": "site/articles/qa-q041-higher-variations.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q041-higher-variations.md"
    },
    "problems": []
   },
@@ -401,6 +477,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/bg-critical-points.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "tutorial-punctured-basin",
+   "section": "iqa",
+   "origin": "qtaim",
+   "title": "The punctured atomic basin",
+   "source": "site/articles/tutorial-punctured-basin.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/tutorial-punctured-basin.md"
    },
    "problems": []
   },
@@ -522,45 +611,6 @@
    "problems": []
   },
   {
-   "slug": "research-bader-keith",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory",
-   "source": "site/articles/research-bader-keith.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-bader-keith.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-certified-critical-points",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Certified critical-point theorems in 3D space and 4D spacetime: whole-space Krawczyk completeness and invariant (4, σ) catastrophes",
-   "source": "site/articles/research-certified-critical-points.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-certified-critical-points.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-moving-surface-control",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Moving zero-flux surface Reynolds continuity and subsystem-steered laser optimal control",
-   "source": "site/articles/research-moving-surface-control.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-moving-surface-control.md"
-   },
-   "problems": []
-  },
-  {
    "slug": "research-ga-graphics-reconstruction",
    "section": "research",
    "origin": "qtaim",
@@ -574,19 +624,6 @@
    "problems": []
   },
   {
-   "slug": "research-neumann-poisson",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate",
-   "source": "site/articles/research-neumann-poisson.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-neumann-poisson.md"
-   },
-   "problems": []
-  },
-  {
    "slug": "research-duffy-toroidal",
    "section": "research",
    "origin": "qtaim",
@@ -596,123 +633,6 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-duffy-toroidal.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-jensen-gto-vs-eto",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Exponential-type orbitals versus Jensen tight-nucleus Gaussian basis sets for QTAIM and 3D punctured-Maxwell IQA",
-   "source": "site/articles/research-jensen-gto-vs-eto.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-jensen-gto-vs-eto.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-lagrangian-ga44",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "The multivector chemical Lagrangian in 𝒢_{4+M_F,4+M_F,0|M_B,M_B}: Schwinger–Bader open atoms, Witt bivector virials, and punctured-Maxwell IQA",
-   "source": "site/articles/research-lagrangian-ga44.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-lagrangian-ga44.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-beyond-dyadics-ga44",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Five atomic observables that 3×3 dyadics cannot represent: chirality, Klein angles, spinor holonomy, conformal ion bundles, and vibronic cumulants in 𝒢_chem",
-   "source": "site/articles/research-beyond-dyadics-ga44.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-beyond-dyadics-ga44.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-lchem-ga44-showcase",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Ab initio QTAIM across all of ℒ_chem in 𝒢_{4+M_F,4+M_F,0|M_B,M_B}: chiral Dirac–Coulomb (P)/(M)-H₂O₂•+, H₃ conical holonomy, HOOD non-BO & ²D Witt NQR, and Pauli–Fierz cavity atoms",
-   "source": "site/articles/research-lchem-ga44-showcase.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-lchem-ga44-showcase.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-lchem-subsystem-horizons",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "What defines a Dirac–Maxwell quantum subsystem across ℒ_chem—side by side in dyadic and Geometric Algebra 𝒢_chem form—and which choices lead to Schwinger–Bader osmotic zero flux?",
-   "source": "site/articles/research-lchem-subsystem-horizons.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-lchem-subsystem-horizons.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-horizon-ehrenfest-stress",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Deep-Dive I: Interrogating Ehrenfest force, electrostatic, and quantum stress-tensor partitions side by side in dyadic and Geometric Algebra 𝒢_chem form",
-   "source": "site/articles/research-horizon-ehrenfest-stress.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-horizon-ehrenfest-stress.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-horizon-elf-orbital-fock",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Deep-Dive II: Heuristic orbital indicators (ELF, LOL, ∇²ρ = 0) versus exact osp(2M_F | 2M_B) Witt subspace horizons",
-   "source": "site/articles/research-horizon-elf-orbital-fock.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-horizon-elf-orbital-fock.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-horizon-noether-spacetime",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Deep-Dive III: Noether currents, 4D spacetime worldtubes (⟨N_A Γ_i⟩_0 = 0), the time coordinate x⁰ = ct, and exotic horizons",
-   "source": "site/articles/research-horizon-noether-spacetime.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-horizon-noether-spacetime.md"
-   },
-   "problems": []
-  },
-  {
-   "slug": "research-horizon-dirac-compton-surface",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "Deep-Dive IV: Surviving ℒ_BO → ℒ_chem — non-BO HD⁺, relativistic MTH osmotic Γ_chem, Compton POVM skins, and surface perturbations",
-   "source": "site/articles/research-horizon-dirac-compton-surface.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-horizon-dirac-compton-surface.md"
    },
    "problems": []
   },
@@ -950,7 +870,13 @@
     "status": "passed",
     "record": "reviews/h2p-r.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "af945622bb22df1ecdea4ce726fea9296986f7bc207d83b38ae3df15b3d4aef4",
+   "archive_files": {
+    "index.html": "41d008e25883c5adf318d7f7fbc18f9de1acd2a1c1f1d443e961a4539cc980f4",
+    "scene-r-gauss.json": "f06b3d9688c5d77e1aeb83aed7de2f4fdd760a61796c4f714e6939a3e123b388",
+    "scene-r-sto.json": "67b9cf6632e9bf50914325fc7344a1373a6943f930e06126a0e8b7ef96b8488a"
+   }
   },
   {
    "slug": "h2p-field",
@@ -978,7 +904,13 @@
     "status": "passed",
     "record": "reviews/h2p-field.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "e3acc400e13a1238d57eb6dbdfe6e72cddbc6515e8adb361dc4dd916637c3707",
+   "archive_files": {
+    "index.html": "6975b0ef8f2775352ca7c906cc847af0543e3555b94162289408f39e5381fbef",
+    "scene-sto.json": "9a4d0c630d6f3ac129c110803988cc4662b3a6a48760a388978188491af35d1c",
+    "scene.json": "3114d97113623729b0666268581a9044c6e460a330c0aa6e35ca471ecc5b78a8"
+   }
   },
   {
    "slug": "h2p-omega",
@@ -1006,7 +938,13 @@
     "status": "passed",
     "record": "reviews/h2p-omega.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "b7cbe057278caa32b7b9380505c67a0a860bca69298a4e193b6dcd920d34a6d1",
+   "archive_files": {
+    "index.html": "8bd7062c9171ea6ec97ac3020fa2c176a4b0008e3a62d0d3014a6082e033ad5a",
+    "scene-omega-gauss.json": "8f8f5502f00c95b27ed9751d27a07d241ae16bce879e81ec7818ecc71005e69f",
+    "scene-omega-sto.json": "7a8c354f6b677cab9ab6529f9ed8718c398d8375738a60496ec90f572902c544"
+   }
   },
   {
    "slug": "h2p-ab",
@@ -1027,7 +965,12 @@
     "status": "passed",
     "record": "reviews/h2p-ab.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "42e1afaabe0a6a7546d2eafff12d3f27f21e06ef161d699bb004d01c5f578dee",
+   "archive_files": {
+    "index.html": "102b3d3bdec631f1540b9b2ce6102d460629e5ca81290848757e6e24ecf3a9eb",
+    "scene-ab.json": "8a8d9db91cfa5b44ee468cdc5bdaba69712329f4a512065d172f85bb6eed9539"
+   }
   },
   {
    "slug": "h2p-transition",
@@ -1048,7 +991,13 @@
     "status": "passed",
     "record": "reviews/h2p-transition.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "ecf7bd41c59a132f882dbe1265f620899d8fcf577c29e48dc6b81baf8ec95a25",
+   "archive_files": {
+    "index.html": "9f1282f125e56c26c459c090f4c1695089c0fa85532efea258d11e0c840c72dc",
+    "scene-transition.js": "0aa212b2d3e92774932515ec86f4768fc2c1486d68b18dda6cbf94a68f96dce0",
+    "scene-transition.json": "1e6c3b875d7e7523302fe29def4a8888a913b0bca7036783ffc45b5babab308e"
+   }
   },
   {
    "slug": "h2p-tunnelling",
@@ -1069,7 +1018,13 @@
     "status": "passed",
     "record": "reviews/h2p-tunnelling.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "b54c2b8354f78d884e4ece0f383686a4c975d4e1ab5fda4f5af397c249599bdd",
+   "archive_files": {
+    "index.html": "e0aacc11ebc52e14c1b7482492d8ffc101643ec6582ebb3536991553c08c1dfc",
+    "scene-tunnel.js": "37d3d2cf5e1dc3944f7b9177047c2d5a3aca7f20e4850347994f547b2df14da5",
+    "scene-tunnel.json": "be3f028112c8eabeda57fe69425ea0b1ab2789a7d39dc97183903523a9429789"
+   }
   },
   {
    "slug": "h2p-vibration",
@@ -1090,7 +1045,13 @@
     "status": "passed",
     "record": "reviews/h2p-vibration.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "4f637470006ca50f723edf868b2acdc86d606c677e40dbf0efc37132724a5a2a",
+   "archive_files": {
+    "index.html": "12f52bb0b25d99711f211ce89c7378ea51835120140ef8e5ee66e231bf5daaa4",
+    "scene-vib.js": "85f985c08ed1de2960d1062044c95f71c7e44d1d730e796f6974c264aecbc34d",
+    "scene-vib.json": "da70f63501b3dcdd6f1bdb26a6f30800810b49de8805625d65d4e0bdf88ca78f"
+   }
   },
   {
    "slug": "h2p-nonbo",
@@ -1111,7 +1072,13 @@
     "status": "passed",
     "record": "reviews/h2p-nonbo.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "2fe56d005d51f7a03e9733ccdfda247c9830d001c99502c7a9d86429d5e4a4c0",
+   "archive_files": {
+    "index.html": "a4546581d401a132a3c72d73751b8220197d3abc43b1669228b8487370ac7892",
+    "scene-nonbo.js": "95cea1b0f418eba645dee21277bef99ec1f2ca607e20955a97f6fffaa26fab0c",
+    "scene-nonbo.json": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31"
+   }
   },
   {
    "slug": "hdp-mass-ramp",
@@ -1145,7 +1112,12 @@
     "status": "passed",
     "record": "reviews/h2p-driven.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "eb3e63db00ae9dd23447902c79044210a662a5a1fdf645558196e0aff61566b9",
+   "archive_files": {
+    "index.html": "5ce906b13fa9772f154c34520a6f195c161527dacd977c26d2a02315bc9691bc",
+    "scene-driven.json": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c"
+   }
   },
   {
    "slug": "h2p-laser",
@@ -1166,7 +1138,13 @@
     "status": "passed",
     "record": "reviews/h2p-laser.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "49af31914816ba66812e48d25c53c44c736560628ae34b6a4130c62293d42a4f",
+   "archive_files": {
+    "index.html": "3d0bd7b327cc5708494a6f3d942fc6b883df759acc254877f625d06837e04c87",
+    "scene-localize.js": "ca90c36c1c10d49ef680ea0e263aea6b005cd951e4f86044638f920f62622765",
+    "scene-localize.json": "e47778748e964db654fcffffcc447760afac39bbcf1f0e245cd01ffd2b22d485"
+   }
   },
   {
    "slug": "h2p-sta",
@@ -1187,7 +1165,12 @@
     "status": "passed",
     "record": "reviews/h2p-sta.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "3e2748f16bb8ab44e653451393dd755da60bf711c601f9378010dc79d68bf65b",
+   "archive_files": {
+    "index.html": "a29687987f0b974608972ac0a0178edcda63800ee8e98624878d823f70adca5f",
+    "scene-sta.json": "8743ffd9f052c64c274a7dadee1f9b6638c5321bcf158ee21c5ee28dc7b9f729"
+   }
   },
   {
    "slug": "h4-explode",
@@ -1208,7 +1191,13 @@
     "status": "passed",
     "record": "reviews/h4-explode.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "ad4784fbd4af5223fb15db5475eb68206790afcf018127ed54711159beb28bb7",
+   "archive_files": {
+    "index.html": "26abb7e5fc37631033a86f36d221efa2c69f41bb472249a6da6494eaf11f3ba3",
+    "scene-tetra.js": "9b8680bc5e3a76c1048a2f9566d89bc2c7734538804e4a5831750704b24d9789",
+    "scene-tetra.json": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20"
+   }
   },
   {
    "slug": "toy-barrier-box",
@@ -1229,7 +1218,13 @@
     "status": "passed",
     "record": "reviews/toy-barrier-box.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "1a6dc14830135044b250f1fc67144cfe6a5af79454834daebf4bddb820af6c36",
+   "archive_files": {
+    "index.html": "aa1c9e1597e6e209e6f26dfa589e954de21d2f9adee5a52afbe11a7e1fc0c6db",
+    "scene-barrier-box.js": "152d6beb4f1cc82c750c80299577045c9a910c0e4575bee254ead3f9bb583b19",
+    "scene-barrier-box.json": "8b14583c47741097bd5f486ece310b14095bd258388807e7e64b42c052abda49"
+   }
   },
   {
    "slug": "toy-harmonic",
@@ -1250,7 +1245,13 @@
     "status": "passed",
     "record": "reviews/toy-harmonic.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "611c1dd9466a5e2c91ace46fe951fe899acafc86f1d3e8b5af912f756c310db7",
+   "archive_files": {
+    "index.html": "593d3210434ccc32870b4685c311b45f78fd46884a10c2879b2fa9e38f1002ca",
+    "scene-harmonic.js": "1224b6dde47c0b58431b471595d277121d08e6cdce23ac3634e8b29888b31fdf",
+    "scene-harmonic.json": "1318c979fe57cf2af46cdf9aaecddcd8b37a79317275adbfed2e072bfceda715"
+   }
   },
   {
    "slug": "toy-double-delta",
@@ -1271,7 +1272,13 @@
     "status": "passed",
     "record": "reviews/toy-double-delta.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "5545cbab62eec31b5403ba08ebb104c90f730463797f6c098c2c554276784f5c",
+   "archive_files": {
+    "index.html": "75244ae95958ef151009764a9ee7da46efa933175e395d8b63e01ac78d2e7544",
+    "scene-double-delta.js": "cba62d1cf583dafa432b845b5c5b98b57c397aafb7fc6f935e45ea54a7f6cad0",
+    "scene-double-delta.json": "fb15c335a5dbaa09c5a20fdf0d71423aef956121d4e9c8c50296b5f24b8dbcde"
+   }
   },
   {
    "slug": "toy-morse",
@@ -1292,7 +1299,13 @@
     "status": "passed",
     "record": "reviews/toy-morse.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "8ca67a0499a89e16e08ecdca17eccf27b7bf8eaa5947494e83d799185529c30e",
+   "archive_files": {
+    "index.html": "75ba21d819fa4438d9f751b289a2a6fde819989ce9d9562a20b1846f2536a9e1",
+    "scene-morse.js": "0b92a3f12a8887dbc36ad026b9a5b5fa3482262d55a00a18c82ef463985b71d3",
+    "scene-morse.json": "c580ca5864dccea472311c26458661ca1d4eb88e10218e51d81fb4d671482366"
+   }
   },
   {
    "slug": "toy-free-electron",
@@ -1313,7 +1326,13 @@
     "status": "passed",
     "record": "reviews/toy-free-electron.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "2deaad0906693c00215b70a000da4f1e56ca53fca4f884858ff63f562a221820",
+   "archive_files": {
+    "index.html": "e0206d85de42a687ebf19bf195f4877f6454fc5d5ff5b8ab858ec00fbdd22f3e",
+    "scene-free-electron.js": "768506025fc44446cfc30c2dbd90b391295d3afdc2d41c10f69c5b5f85ad8165",
+    "scene-free-electron.json": "a201af9528040cb0df6da7f1e95235a296cadcdcca10385bd56a26e6c45a0250"
+   }
   },
   {
    "slug": "toy-ab-ring",
@@ -1334,7 +1353,14 @@
     "status": "passed",
     "record": "reviews/toy-ab-ring.md"
    },
-   "problems": []
+   "problems": [],
+   "review_record_sha256": "81ffd018a07912c4d51e00c963d3d82ed4dd317b807dd8ebb9a20cc9b2748f9e",
+   "archive_files": {
+    "index.html": "f9345e1bdc44c90ca213204df5d1c14f3a691faaacc0f41ad51e1481251bdfd2",
+    "scene-ab-ring.js": "1dbccc27cf56f0bd0fbc182d15530ec8c1b2ba1441740825b7a4cf6382e87f98",
+    "scene-ab-ring.json": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049"
+   }
   }
- ]
+ ],
+ "text_pages": 78
 }

@@ -7,71 +7,90 @@
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 <title>Essays · QTAIM</title>
-<meta name="description" content="Conceptual essays on exact benchmark ladders, the boundaries of ℒchem, and open quantum subsystems in chemistry.">
+<meta name="description" content="Additional perspectives on density topology and quantum subsystems.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
 :root {
-  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
-  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --bg: #f3f2ed; --surface: #fffefa; --fg: #18232a; --muted: #59666d; --rule: #d8d9d4; --chip: #ecece6; --inset: #f8f8f4;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #9a5b12; --diff: #0d7a83; --accent: #9f4f37;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
-  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+  --bg: #10161b; --surface: #171f25; --fg: #e5ebed; --muted: #9aa7ad; --rule: #2b363c; --chip: #202a30; --inset: #131a20;
+  --atom: #b291ef; --cm: #80aef0; --charge: #ef7a6e; --target: #e8ad62; --diff: #57c0c4; --accent: #e29a7d; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
-  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+  --bg: #10161b; --surface: #171f25; --fg: #e5ebed; --muted: #9aa7ad; --rule: #2b363c; --chip: #202a30; --inset: #131a20;
+  --atom: #b291ef; --cm: #80aef0; --charge: #ef7a6e; --target: #e8ad62; --diff: #57c0c4; --accent: #e29a7d; color-scheme: dark }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
-  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
-main { max-width: 1060px; margin: 0 auto; display: grid; gap: 36px; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.12; }
-h2 { font-size: 21px; } h3 { font-size: 17px; line-height: 1.3; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 18px max(18px, env(safe-area-inset-left, 0px)) 68px max(18px, env(safe-area-inset-right, 0px)); }
+main { width: 100%; max-width: 1120px; min-width: 0; margin: 0 auto; display: grid; gap: clamp(28px, 5vw, 52px); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6.3vw, 66px); line-height: 0.99; letter-spacing: -0.055em; }
+h2 { font-size: clamp(21px, 2.2vw, 25px); line-height: 1.18; }
+h3 { font-size: clamp(17px, 1.8vw, 19px); line-height: 1.3; }
 p { margin: 0; max-width: 72ch; }
-a { color: var(--cm); }
+a { color: var(--cm); text-underline-offset: 0.16em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--target); outline-offset: 4px; border-radius: 3px; }
 math { font-family: "Noto Sans Math", math; }
-.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.lede { font-size: 18px; color: var(--muted); max-width: 68ch; }
-header.sec-head { display: grid; gap: 12px; padding-top: 4px; }
-.ladder { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: rung; }
-.ladder li { border-top: 1px solid var(--rule); padding: 14px 0 0; display: grid; gap: 4px; counter-increment: rung; }
-.ladder li::before { content: counter(rung); font: 600 13px var(--mono); color: var(--atom); }
-.ladder b { font-family: var(--display); font-weight: 600; }
-.ladder span { font-size: 14px; color: var(--muted); }
-.group { display: grid; gap: 14px; }
-.cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
-.card { border-top: 1px solid var(--rule); padding: 18px 0 0; display: grid; gap: 8px; }
+.eyebrow { font: 600 11px/1.3 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 72ch; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: var(--muted); }
+header.sec-head { display: grid; gap: 15px; padding: clamp(20px, 4vw, 38px) 0 26px; border-bottom: 1px solid var(--rule); }
+.section-body { display: grid; gap: clamp(28px, 4.5vw, 48px); min-width: 0; }
+.section-body > * { min-width: 0; }
+.group { display: grid; grid-template-columns: minmax(180px, 0.72fr) minmax(0, 1.55fr);
+  column-gap: clamp(24px, 5vw, 68px); row-gap: 14px; align-items: start; min-width: 0; padding-top: 22px; border-top: 1px solid var(--rule); }
+.group > h2, .group > summary { grid-column: 1; color: var(--fg); }
+.group > p { grid-column: 1; color: var(--muted); font-size: 14.5px; line-height: 1.62; }
+.cards { grid-column: 2; grid-row: 1 / span 2; min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.card { min-width: 0; display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.card:first-child { padding-top: 0; border-top: 0; }
+.card-top { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 14px; }
+.card h3 { min-width: 0; flex: 1 1 28ch; }
+.card h3 a { color: var(--fg); text-decoration: none; }
+.card h3 a:hover { color: var(--cm); text-decoration: underline; }
+.card p { max-width: 76ch; color: var(--muted); font-size: 14px; line-height: 1.58; }
 .card.pending h3 { color: var(--muted); }
-.card-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
-.card h3 { font-size: 19px; } .card h3 a { color: var(--cm); text-decoration: none; } .card h3 a:hover { text-decoration: underline; }
-.card p { font-size: 14.5px; color: var(--muted); }
-.badge { font: 500 11.5px var(--mono); letter-spacing: 0.04em; padding: 1px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
-.card.live .badge { background: var(--diff); color: var(--surface); }
-.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
-.callout b { font-family: var(--display); font-weight: 600; }
-.summit-hero { background: var(--surface); border: 1.5px solid #16a34a; border-radius: 14px; padding: 18px 20px; display: grid; gap: 14px; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.10); }
-.summit-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-.siren-pill { display: inline-flex; align-items: center; gap: 7px; font: 600 11.5px var(--mono); letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 11px; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.38); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .siren-pill { color: #4ade80; background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.42); } }
-:root[data-theme="dark"] .siren-pill { color: #4ade80; background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.42); }
-.siren-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 8px #22c55e; display: inline-block; }
-.summit-hero h2 { font-size: clamp(19px, 2.5vw, 24px); }
-.summit-hero h2 a { color: var(--fg); text-decoration: none; }
-.summit-hero h2 a:hover { text-decoration: underline; }
-.summit-hero p { max-width: 82ch; color: var(--muted); font-size: 15px; }
-.rung-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--inset); }
-.rung-board { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-.rung-board th, .rung-board td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: middle; }
-.rung-board th { font: 600 11.5px var(--mono); text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface); }
-.rung-board tr:last-child td { border-bottom: none; }
-.rung-num { font: 600 12px var(--mono); color: var(--atom); white-space: nowrap; }
-.rung-dial { font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; }
-.lamp-on { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--mono); padding: 2px 8px; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; white-space: nowrap; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .lamp-on { color: #4ade80; background: rgba(34, 197, 94, 0.18); } }
-:root[data-theme="dark"] .lamp-on { color: #4ade80; background: rgba(34, 197, 94, 0.18); }
-footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.badge { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 22px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--chip); color: var(--muted); font: 500 10px/1.3 var(--mono); letter-spacing: 0.04em; white-space: nowrap; }
+.card.live .badge { color: var(--diff); border-color: color-mix(in srgb, var(--diff) 42%, var(--rule)); background: color-mix(in srgb, var(--diff) 9%, var(--surface)); }
+.card.pending .badge { color: var(--target); border-color: color-mix(in srgb, var(--target) 42%, var(--rule)); background: color-mix(in srgb, var(--target) 9%, var(--surface)); }
+.badge.preview, .badge[data-status="preview"] { color: var(--target); border-color: color-mix(in srgb, var(--target) 52%, var(--rule)); background: color-mix(in srgb, var(--target) 12%, var(--surface)); }
+.related-links { grid-column: 2; list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.related-links li { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.related-links a { font-weight: 550; }
+details.group > summary { position: relative; display: block; cursor: pointer; list-style: none; font: 600 clamp(19px, 2vw, 23px)/1.22 var(--display); letter-spacing: -0.025em; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary::after { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 12px 0 0; border: 1px solid var(--rule); border-radius: 50%; color: var(--muted); font: 400 18px/1 var(--body); }
+details.group[open] > summary::after { content: "−"; }
+details.group > .cards { grid-column: 2; }
+.section-body > .group:first-child:not(#in-review) { padding: clamp(20px, 3vw, 32px); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 14px; background: var(--surface); }
+.section-body > .group:first-child:not(#in-review) > .cards .card:first-child h3 { font-size: clamp(19px, 2.2vw, 23px); }
+.section-body > #in-review { padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--target) 38%, var(--rule)); border-left: 4px solid var(--target); border-radius: 12px; background: color-mix(in srgb, var(--target) 5%, var(--surface)); }
+.section-body svg, .section-body img, .section-body video, .section-body canvas { display: block; width: auto; max-width: 100%; height: auto; }
+.section-body figure { min-width: 0; max-width: 100%; margin: 0; }
+.section-body figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.section-body table { max-width: 100%; border-collapse: collapse; }
+.section-body .table-wrap, .section-body .graph-wrap, .section-body .map-wrap, .section-body pre { max-width: 100%; overflow-x: auto; }
+.section-body th, .section-body td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.section-body th { color: var(--muted); font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.section-body pre, .section-body code { font-family: var(--mono); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 15px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  body { padding-top: 10px; }
+  main { gap: 30px; }
+  header.sec-head { gap: 12px; padding: 22px 0 20px; }
+  .section-body { gap: 26px; }
+  .group { grid-template-columns: minmax(0, 1fr); column-gap: 0; row-gap: 12px; padding-top: 18px; }
+  .group > h2, .group > summary, .group > p, .group > .cards, .group > .related-links { grid-column: 1; }
+  .cards { grid-row: auto; }
+  .section-body > .group:first-child:not(#in-review) { padding: 20px 16px; }
+  .section-body > #in-review { padding: 18px 16px; }
+  .card-top { align-items: flex-start; }
+  .card h3 { flex-basis: 20ch; }
+  .section-body th, .section-body td { padding: 7px 8px; }
+}
+:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
 .site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
@@ -84,20 +103,29 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
 .site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/" aria-current="page">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<main>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/">Text edition</a></div></nav>
+<main class="section-page">
 <header class="sec-head">
-  <div class="eyebrow">Architecture &amp; perspective</div>
+  <div class="eyebrow">Perspectives on density topology</div>
   <h1>Essays</h1>
-  <p class="lede">Programmatic essays on why exact small molecules in exponential bases anchor subsystem quantum mechanics, and what physics sits inside and outside ℒ<sub>chem</sub>.</p>
+  <p class="lede">Worked arguments and perspectives on subsystem variational principles, time-dependent density, and model choice.</p>
 </header>
 
-<section class="group"><h2>Articles</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../essay-simplest-first/">Why Start with the Simplest Molecules Before Heavy Chemistry?</a></h3><span class="badge">live</span></div><p>Why variational Exponential-Type Orbitals for H₂⁺ and HeH⁺ provide useful benchmarks for the climb through molecular model terms.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-outside-lchem/">What Lies Outside the Chemical Lagrangian — And the Path Back</a></h3><span class="badge">live</span></div><p>Where ℒ<sub>chem</sub> draws its boundary—radiative QED, pair creation, internal nuclear excitations, parity-violating weak interactions—and how each reconnects.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-variations-first/">In Praise of the Calculus of Variations: One Move, Many Equations</a></h3><span class="badge">live</span></div><p>A tribute and tutorial: Euler–Lagrange, the brachistochrone, mechanics, Noether, Pontryagin, Bellman, fields and open atoms, step by step, with exercises.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-qtaim-in-time/">What Does QTAIM Look Like When the Electron Density Moves?</a></h3><span class="badge">live</span></div><p>An animation of H₂⁺ in a superposition: a moving zero-flux surface, population flowing through it, and critical points born and destroyed.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-critical-points-particles/">Are Critical Points Particles?</a></h3><span class="badge">live</span></div><p>Are critical points particles, and do they have mass? Computed molecular graphs, births and deaths, a critical point whose speed briefly exceeds that of light, and why none of this makes it a particle.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-table-method/">Does the Table Method Help With the Integrals of QTAIM?</a></h3><span class="badge">live</span></div><p>Repeated integration by parts written as a table: the Euler–Lagrange expression for a density with second derivatives, the boundary terms an atom keeps, the extra step on a surface, and radial integrals.</p></li></ul></section>
+<div class="section-body">
+<section class="group"><h2>Articles</h2><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../essay-simplest-first/">Why Start with the Simplest Molecules Before Heavy Chemistry?</a></h3></div><p>Why variational Exponential-Type Orbitals for H₂⁺ and HeH⁺ provide useful benchmarks for the climb through molecular model terms.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-outside-lchem/">What Lies Outside the Chemical Lagrangian — And the Path Back</a></h3></div><p>Where ℒ<sub>chem</sub> draws its boundary—radiative QED, pair creation, internal nuclear excitations, parity-violating weak interactions—and how each reconnects.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-variations-first/">In Praise of the Calculus of Variations: One Move, Many Equations</a></h3></div><p>A tribute and tutorial: Euler–Lagrange, the brachistochrone, mechanics, Noether, Pontryagin, Bellman, fields and open atoms, step by step, with exercises.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-qtaim-in-time/">Critical-Point Trajectories in H₂⁺</a></h3></div><p>Follow the density of a two-state superposition. Distinguish the spatial fold and point-nucleus cusp event from spacetime critical points.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-critical-points-particles/">Are Critical Points Particles?</a></h3></div><p>Are critical points particles, and do they have mass? Computed molecular graphs, births and deaths, a critical point whose speed briefly exceeds that of light, and why none of this makes it a particle.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-table-method/">Does the Table Method Help With the Integrals of QTAIM?</a></h3></div><p>Repeated integration by parts written as a table: the Euler–Lagrange expression for a density with second derivatives, the boundary terms an atom keeps, the extra step on a surface, and radial integrals.</p></li></ul></section>
 
-<section class="group"><h2>Coming Next</h2><ul class="cards"><li class="card pending"><div class="card-top"><h3>Open Quantum Atoms and Transferable Force Fields</h3><span class="badge">coming</span></div><p>Exploratory fixed-basin scalar and q–dipole Mori kernels, active-space sensitivity, a weak-field response check, the open moving-basin derivation, and tests for comparison with learned IQA force fields such as FFLUX.</p></li></ul></section>
+<section class="group"><h2>Related Reading</h2><ul class="related-links"><li><a href="../introduction/">Foundations</a></li><li><a href="../research/">Spacetime</a></li></ul></section>
+</div>
 
 <footer>
   <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>

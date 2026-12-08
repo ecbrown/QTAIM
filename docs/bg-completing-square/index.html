@@ -12,8 +12,6 @@
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -42,6 +40,8 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -83,7 +83,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .article { grid-template-columns: minmax(0, 1fr); }
 .diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -94,11 +95,18 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/" aria-current="page">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../background/">← Background</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/bg-completing-square/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../background/">← Mathematical reference</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Quadratic Forms and Gaussians</div>
@@ -681,7 +689,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </svg>
     <figcaption>One dimension, <math display="inline"><mrow><mi>α</mi><mo>=</mo><mn>1</mn></mrow></math> at <math display="inline"><mrow><mi>A</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow></math> and <math display="inline"><mrow><mi>β</mi><mo>=</mo><mn>0.5</mn></mrow></math> at <math display="inline"><mrow><mi>B</mi><mo>=</mo><mn>1.5</mn></mrow></math>. The product is centred at <math display="inline"><mrow><mi>P</mi><mo>=</mo></mrow></math> −0.1667 with prefactor 0.1245. Pointwise difference between the two sides: at most 5.6 × 10<sup>−17</sup>. One-dimensional overlap by grid sum 0.1801976555, by formula 0.1801976555.</figcaption>
   </figure>
-  <p>This is why Gaussian basis functions are used (Boys 1950): a product on two centres becomes a function on one centre, so overlap, kinetic and Coulomb integrals reduce to closed forms and the one-variable Boys function. The price is the shape at a point nucleus, where a finite sum of Gaussians has no cusp; see <a href="../research-jensen-gto-vs-eto/">Gaussian and exponential bases</a>.</p>
+  <p>This is why Gaussian basis functions are used (Boys 1950): a product on two centres becomes a function on one centre, so overlap, kinetic and Coulomb integrals reduce to closed forms and the one-variable Boys function. The price is the shape at a point nucleus, where a finite sum of Gaussians has no cusp; see Gaussian and exponential bases <span>(page currently in review)</span>.</p>
 </section>
 
 <section class="prose-sec">

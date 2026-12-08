@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QTAIM-WFX-3.0 &amp; Wide-WFN wavefunction standard</title></head><body><main>
+<header>
+  <div>Library Standard · Wavefunction Interchange Across ℒ<sub>chem</sub></div>
+  <h1>QTAIM-WFX-3.0 and Wide-WFN: Implemented Subset and Schema Proposals</h1>
+  <p>Standard <code>.wfn</code> and <code>.wfx</code> files were designed for single-reference clamped-nucleus Born–Oppenheimer molecules (<code>ℒ_(BO)</code>) of modest size: fixed <code>I3</code>/<code>I5</code> Fortran columns in <code>.wfn</code> overflow past 999 nuclei or 99,999 primitives, third-party codes disagree on high-angular-momentum shell orderings, and neither format carries state-averaged multireference 1-/2-RDMs, Z-vector relaxed response densities, four-component Dirac quaternion spinors, external electromagnetic fields, quantum nuclei, pseudopotential core reconstructions, or periodic Brillouin-zone Bloch states. This page proposes <b><code>Wide-WFN</code></b> and <b><code>QTAIM-WFX-3.0</code></b> schemas and describes the subset currently read by the library, plus the in-memory C-ABI constructors (<code>qtaim_wfn_create_raw_prims</code>, <code>qtaim_wfn_set_active_2rdm</code>). It does not document existing host-code adapters.</p>
+</header>
+
+<p><b>Implementation scope:</b> the C library reads extended molecular orbitals, state one- and two-particle density matrices, core density primitives, angular exponents, and static fields. The other optional blocks described here are format proposals, not claims of reader support. No periodic Ewald IQA calculation or B₂⁻ cumulant calculation is supplied.</p>
+
+<nav>
+  <b>Sections in this standard</b>
+  <ol>
+    <li><a href="#wide-wfn">Classic .wfn and arbitrary-width free-form Wide-WFN</a></li>
+    <li><a href="#keith-84">Canonical Keith 1..84 primitive types (s..i), native Spherical shells, &amp; C S C† = I guard</a></li>
+    <li><a href="#gasscf">Multireference KS/KR-SA-GASSCF(8), Z-vector relaxed RDMs, &amp; transition couplings</a></li>
+    <li><a href="#dirac-fields">Relativistic 4c/X2C quaternion spinors, external E/B/A fields, &amp; non-BO species</a></li>
+    <li><a href="#cores-solids">EDF/ECP/PAW/Muffin-Tin core restoration &amp; 14-Bravais Monkhorst–Pack solids</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section id="wide-wfn">
+  <h2>1. Classic <code>.wfn</code> and Arbitrary-Width Free-Form <code>Wide-WFN</code></h2>
+  <p><code>qtaim_wfn_load_file</code> autodetects and parses three ASCII wavefunction families without external libraries:</p>
+  <ul>
+    <li><b>Classic AIMPAC / Gaussian <code>.wfn</code>:</b> fixed-width records (<code>GAUSSIAN</code> header, <code>CENTRE ASSIGNMENTS</code> and <code>TYPE ASSIGNMENTS</code> in <code>20I3</code>, <code>EXPONENTS</code> in <code>5D14.7</code>, and per-orbital <code>MO</code> blocks in <code>5D15.8</code>, accepting both <code>E</code> and Fortran <code>D</code> exponents).</li>
+    <li><b>Arbitrary-width <code>Wide-WFN</code> (<code>.wwfn</code> or header <code>WIDE WFN</code>):</b> replaces fixed <code>I3</code>/<code>I5</code> integer columns—which print <code>***</code> once <code>N_(nuc) &gt; 999</code> or <code>N_(prim) &gt; 99999</code>—with free-form whitespace-delimited 64-bit counts, full 17-digit IEEE-754 <code>ES24.16</code> coordinates, exponents, and coefficients (<code>qtaim_wfn_write_wide_wfn</code>), and Keith primitive types through <code>i</code> shells (<code>1..84</code>).</li>
+    <li><b>Proposed <code>QTAIM-WFX-3.0</code> extensions:</b> this page describes candidate XML tags beyond the subset the current reader recognizes; compatibility with other readers and exporters is not established for those extensions.</li>
+  </ul>
+</section>
+
+<section id="keith-84">
+  <h2>2. Canonical Keith <code>1..84</code> Primitive Types (<code>s … i</code>), Native Spherical Shells, &amp; <code>C   S^(prim) C^(†) = I</code> Guard</h2>
+  <p>In <code>.wfn</code>, <code>Wide-WFN</code>, and <code>.wfx</code> files, unnormalized Cartesian primitives <code>χ_(p) (𝐫) = (x − X_(A))^(ℓ_(x)) (y − Y_(A))^(ℓ_(y)) (z − Z_(A))^(ℓ_(z)) exp (− α_(p) | 𝐫 − 𝐑_(A) |^(2))</code> absorb primitive normalization factors directly into <code>&lt;Molecular Orbital Primitive Coefficients&gt;</code>. Notice the critical convention change at <code>ℓ = 5</code> (<code>h</code> shells): types <code>1..35</code> (<code>s, p, d, f, g</code>) place pure axial powers <code>(ℓ, 0, 0), (0, ℓ, 0), (0, 0, ℓ)</code> first, whereas Todd Keith&#x27;s AIMAll specification switches at <code>h = 36..56</code> to <b>reverse-lexicographic</b> order:</p>
+
+  <div>
+    <table><caption>Canonical Keith &lt;Primitive Types&gt; bijection (1..84) enforced in CONVENTIONS.md, libqtaim, QTAIM.wl, and DIRAC</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Shell: <code>s</code></strong></p><p><strong>ℓ:</strong> 0</p><p><strong>Count:</strong> 1</p><p><strong>Type IDs:</strong> <code>1</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> <code>(0,0,0)</code></p></td></tr><tr><td><p><strong>Shell: <code>p</code></strong></p><p><strong>ℓ:</strong> 1</p><p><strong>Count:</strong> 3</p><p><strong>Type IDs:</strong> <code>2..4</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> <code>(1,0,0), (0,1,0), (0,0,1)</code></p></td></tr><tr><td><p><strong>Shell: <code>d</code></strong></p><p><strong>ℓ:</strong> 2</p><p><strong>Count:</strong> 6</p><p><strong>Type IDs:</strong> <code>5..10</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> Axis-first: <code>(2,0,0), (0,2,0), (0,0,2), (1,1,0), (1,0,1), (0,1,1)</code></p></td></tr><tr><td><p><strong>Shell: <code>f</code></strong></p><p><strong>ℓ:</strong> 3</p><p><strong>Count:</strong> 10</p><p><strong>Type IDs:</strong> <code>11..20</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> Axis-first: <code>(3,0,0), (0,3,0), (0,0,3), (2,1,0), (2,0,1), (0,2,1), (1,2,0), (1,0,2), (0,1,2), (1,1,1)</code></p></td></tr><tr><td><p><strong>Shell: <code>g</code></strong></p><p><strong>ℓ:</strong> 4</p><p><strong>Count:</strong> 15</p><p><strong>Type IDs:</strong> <code>21..35</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> Axis-first: <code>(4,0,0)..(0,0,4)</code>, <code>(3,1,0)..(0,1,3)</code>, <code>(2,2,0)..(0,2,2)</code>, <code>(2,1,1), (1,2,1), (1,1,2)</code></p></td></tr><tr><td><p><strong>Shell: <b><code>h</code></b></strong></p><p><strong>ℓ:</strong> <b>5</b></p><p><strong>Count:</strong> <b>21</b></p><p><strong>Type IDs:</strong> <b><code>36..56</code></b></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> <b>Reverse-lex switch:</b> <code>ℓ<sub>x</sub> = 0..5, ℓ<sub>y</sub> = 0..(5−ℓ<sub>x</sub>), ℓ<sub>z</sub> = 5−ℓ<sub>x</sub>−ℓ<sub>y</sub></code>, i.e. <code>(0,0,5), (0,1,4), …, (5,0,0)</code></p></td></tr><tr><td><p><strong>Shell: <b><code>i</code></b></strong></p><p><strong>ℓ:</strong> <b>6</b></p><p><strong>Count:</strong> <b>28</b></p><p><strong>Type IDs:</strong> <b><code>57..84</code></b></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> <b>Reverse-lex continuation:</b> <code>ℓ<sub>x</sub> = 0..6, ℓ<sub>y</sub> = 0..(6−ℓ<sub>x</sub>), ℓ<sub>z</sub> = 6−ℓ<sub>x</sub>−ℓ<sub>y</sub></code>, i.e. <code>(0,0,6), (0,1,5), …, (6,0,0)</code></p></td></tr><tr><td><p><strong>Shell: <code>ℓ ≥ 7</code></strong></p><p><strong>ℓ:</strong> ≥ 7</p><p><strong>Count:</strong> (ℓ+1)(ℓ+2)/2</p><p><strong>Type IDs:</strong> <code>&gt; 84</code></p><p><strong>Canonical (ℓx, ℓy, ℓz) ordering rule:</strong> Explicit <code>&lt;Primitive Exponents Lx Ly Lz&gt;</code> <code>3 × N_(prim)</code> integer block</p></td></tr></tbody></table>
+  </div>
+
+  <p>When a quantum-chemistry calculation uses contracted Spherical Harmonics (<code>5d, 7f, 9g, 11h, 13i</code>), <code>QTAIM-WFX-3.0</code> preserves the exact contracted spherical basis in <code>&lt;Native Spherical Shells&gt;</code> alongside the unfolded Cartesian primitive representation. Upon loading any <code>.wfn</code> or <code>.wfx</code> file, <code>qtaim_wfn_load_file</code> evaluates the analytic primitive overlap matrix <code>S^(prim)</code> and verifies orbital orthonormality <code>ε_(ovlp) = max_(p, q) | (C S^(prim) C^(†))_(p q) − δ_(p q) |</code>; if a third-party exporter wrote lexicographic Cartesian <code>d/f</code> coefficients against Keith type labels (<code>ε_(ovlp) &gt; 10^(− 6)</code>), the loader tests known third-party shell permutations and repairs the coefficient ordering automatically when <code>ε_(ovlp) &lt; 10^(− 8)</code>.</p>
+</section>
+
+<section id="gasscf">
+  <h2>3. Multireference <code>KS/KR-SA-GASSCF(8)</code>, Z-Vector Relaxed RDMs, &amp; Transition Couplings</h2>
+  <p>Single-determinant natural occupations do not encode every state-averaged or orbital-response quantity. The fields below are proposals unless explicitly marked as part of the reader subset; this page does not establish that <code>DIRAC</code> emits or consumes the proposed schema:</p>
+  <ul>
+    <li><b>Reader-supported <code>&lt;Extended MO Count&gt;</code> &amp; <code>&lt;Extended MO Primitive Coefficients&gt;</code>:</b> extended molecular orbitals are loaded when accompanied by a supported state-specific 1-RDM block. This does not provide response or derivative-coupling calculations.</li>
+    <li><b>Proposed <code>&lt;GAS Subspace Specification&gt;</code> &amp; <code>&lt;State Ensemble Metadata&gt;</code>:</b> up to <code>N_(GAS) ≤ 8</code> generalized active subspaces with cumulative min/max electron occupation bounds, root count <code>N_(roots)</code>, symmetry irreps, ensemble weights <code>w_(I)</code>, and state energies <code>E_(I)</code>.</li>
+    <li><b>Reader-supported <code>&lt;State Specific 1-RDMs&gt;</code>:</b> the loader chooses one <code>ZVEC_RELAXED</code> block when present, otherwise a <code>CI_UNRELAXED</code> block, as a density-matrix override. It does not compute relaxed response densities. The proposal to store both an unrelaxed CI expectation 1-RDM <code>D^((I, CI))</code> and the Lagrange-multiplier orbital-response Z-vector relaxed 1-RDM <code>D^((I, rel))</code> needed for analytic energy gradients and relaxed atomic dipoles.</li>
+    <li><b>Supported <code>&lt;Active 2-RDMs&gt;</code> input and proposed transition blocks:</b> the loader accepts active 2-RDM data through <code>qtaim_wfn_set_active_2rdm</code>. Transition 1-RDMs, nonadiabatic derivative couplings, and cumulant-mode interchange remain proposals. State-interaction transition densities <code>γ^(I ← J)</code> (<a href="../h2p-transition/">Excitation Atom by Atom</a>), nonadiabatic couplings <code>⟨ Ψ_(I) | ∂_(𝐑_(A)) | Ψ_(J) ⟩</code>, and correlated chemist active 2-RDMs <code>P_(u v, x y)</code> decomposed via <code>qtaim_wfn_set_active_2rdm</code> into spectral cumulant modes <code>(λ_(ν), M_(ν))</code> for 3D punctured-Maxwell <code>IQA</code>. The proposed tag layout can represent state-interaction transition densities, nonadiabatic couplings, and active 2-RDM cumulant modes. The B₂⁻/GASSCF dissociation example previously attached to this schema is withdrawn: no saved calculation supports its symmetry, charge-sharing, or cumulant-cancellation claims.</li>
+    <li><b>Potential host-code integration:</b> external programs can in principle call the documented in-memory C ABI. This repository does not supply or validate the named <code>DIRAC</code>, <code>Dalton</code>, <code>OpenMolcas</code>, <code>PySCF</code>, or <code>CP2K</code> adapters, nor identical disk exports from those programs.</li>
+  </ul>
+</section>
+
+<section id="dirac-fields">
+  <h2>4. Relativistic 4c/<code>X2C</code> Quaternion Spinors, External <code>𝐄 / 𝐁 / 𝐀</code> Fields, &amp; Non-BO Species</h2>
+  <div>
+    <div>
+      <h3>4c Dirac &amp; X2C Quaternion Blocks</h3>
+      <p><b>Schema proposal only:</b> <code>&lt;Relativistic Hamiltonian&gt;</code>, Visscher–Dyall exponents, small-component kinetic-balance primitives, quaternion spinors, and <code>&lt;KRDM Block&gt;</code> / <code>&lt;KTDM Block&gt;</code> / <code>&lt;K2RDM Block&gt;</code> are not read by the current library loader.</p>
+    </div>
+    <div>
+      <h3>Electromagnetic &amp; Cavity Fields</h3>
+      <p>The reader currently consumes six static electric and magnetic field components from <code>&lt;External Electromagnetic Fields&gt;</code>. London GIAO data, laser pulses, excluded flux-line metadata, and quantized cavity modes are schema proposals and are not loaded by <code>libqtaim</code>.</p>
+    </div>
+    <div>
+      <h3>Non-BO Rovibronic Quantum Matter</h3>
+      <p><b>Schema proposal only:</b> species masses, quantum-nuclear basis primitives, statistics, and species-resolved 1-/2-RDM blocks are not loaded by the current library.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cores-solids">
+  <h2>5. Gaussian <code>&lt;EDF&gt;</code> Support and Proposed ECP, PAW, Muffin-Tin, and Periodic Fields</h2>
+  <p>The reader supports AIMAll-style Gaussian <code>&lt;EDF&gt;</code> core-density primitives and evaluates them in the density and derivative kernels. The separate <code>&lt;Pseudopotential and Core Reconstruction&gt;</code>, <code>ECP</code>, <code>PAW_AUGMENTATION</code>, and <code>MUFFIN_TIN_SPHERE</code> blocks are proposals and are not implemented.</p>
+  <p>Finally, the proposed <code>&lt;Periodic Lattice and Reciprocal Grid&gt;</code> schema records lattice and reciprocal-space inputs for possible periodic workflows across polymers (<code>d = 1</code>), surfaces/interfaces (<code>d = 2</code>), and bulk crystals (<code>d = 3</code>) across all 14 Bravais lattices (<code>cP, cI, cF, hP, hR, tP, tI, oP, oC, oI, oF, mP, mC, aP</code>) and 230 space groups, storing primitive lattice vectors <code>𝐚_(1), 𝐚_(2), 𝐚_(3)</code>, Monkhorst–Pack meshes and irreducible <code>𝐤</code>-weights, Bloch crystal-orbital coefficients or plane-wave reciprocal <code>𝐆</code>-vectors, and Ewald splitting parameters <code>η_(Ewald)</code>. <code>libqtaim</code> currently has no periodic Ewald interaction-energy routine; these fields describe a proposed format, not an implemented calculation.</p>
+</section>
+
+<section id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>) or bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[read]</span>; T. A. Keith and R. F. W. Bader, <i>J. Chem. Phys.</i> <b>99</b>, 3669 (1993) <span>[record]</span>.</li>
+    <li>T. Saue <i>et al.</i>, <i>J. Chem. Phys.</i> <b>152</b>, 204104 (2020) <span>[read]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span>[record]</span>.</li>
+    <li>H. B. Schlegel and M. J. Frisch, <i>Int. J. Quantum Chem.</i> <b>54</b>, 83 (1995) <span>[record]</span>; H. J. Monkhorst and J. D. Pack, <i>Phys. Rev. B</i> <b>13</b>, 5188 (1976) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Wavefunction Standard</span>
+  <span><a href="../#section-library">← The C17 &amp; WL15 Library</a> · <a href="../conventions/">← Authoritative Conventions</a> · Jensen GTO vs ETO Benchmark → <span>(page currently in review)</span></span>
+</footer>
+<footer><hr><p><a href="../../wfx-standard/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

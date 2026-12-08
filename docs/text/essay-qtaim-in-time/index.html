@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What does QTAIM look like when the electron density moves?</title></head><body><main>
+<header>
+  <div>Essays · QTAIM in Time</div>
+  <h1>What Does QTAIM Look Like When the Electron Density Moves?</h1>
+  <p>QTAIM is usually run once, on one wavefunction at one geometry. The smallest molecule already gives it a film: put the electron of H₂⁺ in an equal mixture of its two lowest states and the density swings from proton to proton. The surface moves, population flows through it, and near the ends of each swing critical points are born and die.</p>
+</header>
+
+<section>
+  <h2>1. Watch It</h2>
+  <div></div>
+  <p>Left: the density in a plane containing the nuclei, with proton positions (rings), density maxima (white), saddle points (green), the zero-flux surface of the inner saddle (cyan) and any other saddle’s surface (orange). Right: the population above the inner surface and the heights of all critical points on the axis. One period is 14.44 atomic units, 0.349 fs. The film and the figures are computed in the aug-cc-pVQZ basis; section 6 says where this differs from the exact solution. The same film as an <a href="../../assets/essay-qtaim-in-time/h2p-superposition.gif">animated GIF</a>.</p>
+</section>
+
+<section>
+  <h2>2. The State, Step by Step</h2>
+  <p>The protons are clamped 2 bohr apart. With g and u the real 1σ<sub>g</sub> and 1σ<sub>u</sub> orbitals and their energies, the state is an equal superposition.</p>
+  <div><span>Step 1: the superposition</span><pre>ψ = (1)/(sqrt(2)) [g e^(− i E_(g) t) + u e^(− i E_(u) t)]</pre></div>
+  <div><span>Step 2: square it</span><pre>ρ (𝐫, t) = (1)/(2) (g^(2) + u^(2)) + g u cos (ω t),   ω = E_(u) − E_(g)</pre></div>
+  <div><span>Step 3: the current</span><pre>𝐣 = Im (ψ^(*) ∇ ψ) = (1)/(2) sin (ω t) (u ∇ g − g ∇ u)</pre></div>
+  <p>Both orbitals satisfy the same one-electron Schrödinger equation with their own energies, so u∇²g − g∇²u = 2ω gu and therefore ∂ρ/∂t + ∇·𝐣 = 0. In a finite basis this holds only approximately, which gives a check below. At the instants cos ωt = ±1 the wavefunction is real and has a whole surface on which it vanishes; the frames avoid those two instants.</p>
+</section>
+
+<section>
+  <h2>3. An Atom with a Moving Surface</h2>
+  <p>At every instant the zero-flux condition ∇ρ·𝐧 = 0 is imposed on the instantaneous density. Take Ω(t) as the region on the upper side (the side the density moves to when cos ωt &gt; 0) of the surface of the saddle nearest the midplane. Its population changes for two reasons.</p>
+  <div><span>Reynolds transport for the region</span><pre>(d N)/(d t) = ∫_(Ω) (∂ ρ)/(∂ t) d V + ∮_(∂ Ω) ρ v_(n) d S</pre></div>
+  <p>The first term is, by continuity, minus the current flux through the surface; the second is the sweep of the surface itself, at normal speed v<sub>n</sub> outward. The volume term is computed from ∂ρ/∂t and, as a second route, from the flux of the current; the sweep is obtained by subtracting the volume term from a numerical dN/dt.</p>
+  <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>t (au): 0.527</strong></p><p><strong>cos ωt:</strong> +0.974</p><p><strong>dN/dt:</strong> −0.025899</p><p><strong>∫∂ρ/∂t:</strong> −0.024941</p><p><strong>surface sweep:</strong> −0.000957</p><p><strong>−flux of 𝐣:</strong> −0.024873</p><p><strong>difference:</strong> 7 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>t (au): 1.880</strong></p><p><strong>cos ωt:</strong> +0.684</p><p><strong>dN/dt:</strong> −0.147008</p><p><strong>∫∂ρ/∂t:</strong> −0.114831</p><p><strong>surface sweep:</strong> −0.032177</p><p><strong>−flux of 𝐣:</strong> −0.114828</p><p><strong>difference:</strong> 3 × 10<sup>−6</sup></p></td></tr><tr><td><p><strong>t (au): 3.686</strong></p><p><strong>cos ωt:</strong> −0.033</p><p><strong>dN/dt:</strong> −0.231699</p><p><strong>∫∂ρ/∂t:</strong> −0.182632</p><p><strong>surface sweep:</strong> −0.049067</p><p><strong>−flux of 𝐣:</strong> −0.182329</p><p><strong>difference:</strong> 3 × 10<sup>−4</sup></p></td></tr><tr><td><p><strong>t (au): 6.092</strong></p><p><strong>cos ωt:</strong> −0.882</p><p><strong>dN/dt:</strong> −0.073143</p><p><strong>∫∂ρ/∂t:</strong> −0.060813</p><p><strong>surface sweep:</strong> −0.012330</p><p><strong>−flux of 𝐣:</strong> −0.060997</p><p><strong>difference:</strong> 2 × 10<sup>−4</sup></p></td></tr><tr><td><p><strong>t (au): 7.747</strong></p><p><strong>cos ωt:</strong> −0.974</p><p><strong>dN/dt:</strong> +0.025904</p><p><strong>∫∂ρ/∂t:</strong> +0.024941</p><p><strong>surface sweep:</strong> +0.000963</p><p><strong>−flux of 𝐣:</strong> +0.024873</p><p><strong>difference:</strong> 7 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>t (au): 10.906</strong></p><p><strong>cos ωt:</strong> +0.033</p><p><strong>dN/dt:</strong> +0.231699</p><p><strong>∫∂ρ/∂t:</strong> +0.182632</p><p><strong>surface sweep:</strong> +0.049067</p><p><strong>−flux of 𝐣:</strong> +0.182329</p><p><strong>difference:</strong> 3 × 10<sup>−4</sup></p></td></tr></tbody></table>
+  <p>The sweep column is dN/dt minus the volume term, so it is not an independent measurement. The last column compares the volume term with the current flux through the same surface. The table is in the aug-cc-pVQZ basis; its last column tests continuity within that basis only. The exact solution at t = 1.880 gives dN/dt = −0.1462 and a surface sweep of −0.0313. Over the 96 frame times the population runs from 0.0310 to 0.9690, and values half a period apart add to one electron within 5 × 10<sup>−7</sup>.</p>
+</section>
+
+<section>
+  <h2>4. Critical Points Born and Destroyed</h2>
+  <div>[Diagram: Population beyond the inner saddle surface and positions of the axial critical points against time]
+</div>
+  <p>For most of the cycle the graph is the familiar one: two maxima and a saddle between them, 2 − 1 = 1. As the electron nearly leaves one proton, a second pair appears, three maxima and two saddles, 3 − 2 = 1, and then a different pair disappears. At full swing the maximum at the almost empty proton is gone and the remaining one on that side sits well beyond it, a maximum that belongs to no nucleus. The Poincaré–Hopf sum is 1 throughout, so it cannot signal any of this.</p>
+  <table><thead><tr><th>cos ωt</th><th>axial critical points: height in bohr and type (aug-cc-pVQZ)</th></tr></thead><tbody><tr><td>0.0000</td><td>−0.999 (3,−3); −0.000 (3,−1); 0.999 (3,−3)</td></tr><tr><td>0.9000</td><td>−0.998 (3,−3); −0.696 (3,−1); 0.999 (3,−3)</td></tr><tr><td>0.9800</td><td>−1.676 (3,−3); −1.200 (3,−1); −0.991 (3,−3); −0.899 (3,−1); 0.999 (3,−3)</td></tr><tr><td>0.9995</td><td>−1.855 (3,−3); −1.012 (3,−1); 0.999 (3,−3)</td></tr></tbody></table>
+  <div>[Image: A frame with five critical points]</div>
+  <p>In the five-point frames the nearly empty proton’s own basin holds very little. Most of what lies on that side belongs to the non-nuclear maximum.</p>
+  <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>cos ωt: +0.9866</strong></p><p><strong>non-nuclear basin (e):</strong> 0.0341</p><p><strong>weak proton’s basin (e):</strong> 0.00007</p><p><strong>together (e):</strong> 0.0342</p></td></tr><tr><td><p><strong>cos ωt: +0.9739</strong></p><p><strong>non-nuclear basin (e):</strong> 0.0368</p><p><strong>weak proton’s basin (e):</strong> 0.00068</p><p><strong>together (e):</strong> 0.0374</p></td></tr></tbody></table>
+  <p>These are aug-cc-pVQZ values. The exact solution gives 0.0341, 0.00005 and 0.0342 at +0.9866, and 0.0368, 0.00066 and 0.0374 at +0.9739. In the exact solution the maxima at the protons are cusps at ±1 bohr.</p>
+</section>
+
+<section>
+  <h2>5. Critical Points in Space and Time</h2>
+  <p>So far time has only moved the spatial graph. One can also ask where the density is stationary in all four directions at once. A <b>spacetime critical point</b> satisfies ∇ρ = 0 and ∂ρ/∂t = 0 together. At such a point the rank and signature of the 4 × 4 matrix of second derivatives do not change under any smooth change of coordinates with a smooth inverse, including one that mixes space and time (Sylvester’s law of inertia), although the eigenvalues themselves depend on the units. See also certified critical points in space and spacetime <span>(page currently in review)</span>.</p>
+  <p><b>Step 1: differentiate in time.</b></p>
+  <div><span>Time derivative</span><pre>(∂ ρ)/(∂ t) = − ω g u sin ω t</pre></div>
+  <p>It vanishes where sin ωt = 0, or where gu = 0.</p>
+  <p><b>Step 2: sin ωt = 0.</b> At t = 0 and t = T/2 every spatial critical point is automatically a spacetime critical point.</p>
+  <p><b>Step 3: gu = 0 at other times.</b> The orbital u vanishes on the midplane, where ∇ρ = g(∇g + cos ωt ∇u). The component along the axis is g cos ωt ∂u/∂z, which vanishes only if cos ωt = 0. The component in the plane then reduces to g ∇g, which vanishes only on the axis. So the midpoint at t = T/4 and 3T/4 is the only further case.</p>
+  <p><b>Step 4: the 4 × 4 matrix.</b></p>
+  <div><span>Time and mixed second derivatives</span><pre>(∂^(2) ρ)/(∂ t^(2)) = − ω^(2) g u cos ω t,   ∇ (∂ ρ)/(∂ t) = − ω sin ω t
+∇ (g u)</pre></div>
+  <p>When sin ωt = 0 the mixed terms vanish and the matrix splits into the spatial Hessian and one number for time. At the midpoint at t = T/4 the opposite happens: the pure time term vanishes, the mixed term along z does not, and the two-by-two block in z and t has negative determinant, so it contributes one positive and one negative direction.</p>
+  <div>[Diagram: Spatial critical point positions through one period with the spacetime critical points marked]
+</div>
+  <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>spacetime critical point: saddle between the protons, t = T/4 (and 3T/4)</strong></p><p><strong>z (bohr):</strong> 0.000</p><p><strong>ρ:</strong> 0.0493</p><p><strong>eigenvalues (atomic units):</strong> −0.1282, −0.1282, −0.01138, +0.2579</p><p><strong>(rank, signature):</strong> (4, −2)</p></td></tr><tr><td><p><strong>spacetime critical point: maximum at the occupied proton, t = 0</strong></p><p><strong>z (bohr):</strong> 0.999</p><p><strong>ρ:</strong> 0.3891</p><p><strong>eigenvalues (atomic units):</strong> −13.25, −13.25, −13.24, −0.03683</p><p><strong>(rank, signature):</strong> (4, −4)</p></td></tr><tr><td><p><strong>spacetime critical point: non-nuclear maximum, t = 0</strong></p><p><strong>z (bohr):</strong> −1.859</p><p><strong>ρ:</strong> 0.0032</p><p><strong>eigenvalues (atomic units):</strong> −0.009457, −0.005855, −0.005855, +0.006185</p><p><strong>(rank, signature):</strong> (4, −2)</p></td></tr></tbody></table>
+  <p>The maximum at the occupied proton at t = 0 is a maximum in time as well. The non-nuclear maximum is a maximum in space and a minimum in time: the density there is at its lowest over the cycle. The bond point at the quarter period is a saddle that couples position and time. At t = T/2 the two maxima reappear mirrored.</p>
+  <p><b>A fourth kind: the node.</b> At t = 0 the wavefunction is real and vanishes on a surface that crosses the axis at z = −1.011. Every point of it has ρ = 0, so it is stationary in space and time, but the matrix has rank 2: it curves upward only across the surface and in time. These points are not isolated. In spacetime the zeros of a complex wavefunction generically form two-dimensional sets, and here one is a surface at a single instant.</p>
+  <p><b>How a spatial point moves.</b> Following a critical point r<sub>c</sub>(t) keeps ∇ρ equal to zero, so its total time derivative vanishes.</p>
+  <div><span>Velocity of a spatial critical point</span><pre>H 𝐯 = − ∇ (∂ ρ)/(∂ t),   𝐯 = (d 𝐫_(c))/(d t)</pre></div>
+  <p>Here H is the spatial Hessian. For the bond point at t = T/4 this gives v = +0.219802 bohr per atomic unit of time; tracking the point numerically gives +0.219802.</p>
+  <p><b>Births and deaths are something else.</b> In this basis the instants of section 4, where a pair of spatial critical points appears or vanishes, are those where the spatial Hessian H becomes singular; in the exact solution the destruction takes place at a proton’s cusp, where H does not exist. The velocity formula then breaks down. At those instants ∂ρ/∂t is not zero in general, so they are not spacetime critical points. Two different events deserve two names: a stationary point of the density in spacetime, and a change in the spatial graph.</p>
+  <ul>
+    <li>These are aug-cc-pVQZ values. In the exact solution the maxima at the protons are cusps, where no matrix of second derivatives exists.</li>
+    <li>The list in steps 2 and 3 assumes that u vanishes only on the midplane with ∂u/∂z not zero there, and that g does not vanish and falls steadily away from the axis; step 2 also rests on the search for spatial critical points. In the aug-cc-pVQZ basis g changes sign in the far tail, beyond about 7 bohr from the centre (at 9.5 bohr in the midplane), where |g| is of order 10<sup>−5</sup> or less. On the midplane circle where this happens g = u = 0, so ρ = 0 at all times: an artefact set of spacetime critical points that the list leaves out.</li>
+    <li>The invariance is a statement about relabelling coordinates for this one function. The probability density is not a Lorentz scalar, so it is not a statement that every moving observer finds the same points.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. How Far to Trust It</h2>
+  <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>basis: aug-cc-pvtz</strong></p><p><strong>Eg total:</strong> −0.602302</p><p><strong>Eu total:</strong> −0.167206</p><p><strong>inner pair destroyed at |cos ωt|:</strong> 0.9828</p><p><strong>outer pair born at |cos ωt|:</strong> 0.9691</p><p><strong>points at cos ωt = 0.98 (bohr):</strong> −1.69, −1.23, −0.98, −0.92, 1.00</p></td></tr><tr><td><p><strong>basis: aug-cc-pvqz</strong></p><p><strong>Eg total:</strong> −0.602535</p><p><strong>Eu total:</strong> −0.167455</p><p><strong>inner pair destroyed at |cos ωt|:</strong> 0.9875</p><p><strong>outer pair born at |cos ωt|:</strong> 0.9692</p><p><strong>points at cos ωt = 0.98 (bohr):</strong> −1.68, −1.20, −0.99, −0.90, 1.00</p></td></tr><tr><td><p><strong>basis: aug-cc-pv5z</strong></p><p><strong>Eg total:</strong> −0.602622</p><p><strong>Eu total:</strong> −0.167524</p><p><strong>inner pair destroyed at |cos ωt|:</strong> 0.9926</p><p><strong>outer pair born at |cos ωt|:</strong> 0.9705</p><p><strong>points at cos ωt = 0.98 (bohr):</strong> −1.65, −1.19, −1.00, −0.91, 1.00</p></td></tr><tr><td><p><strong>basis: exact (prolate spheroidal)</strong></p><p><strong>Eg total:</strong> −0.602634</p><p><strong>Eu total:</strong> −0.167534</p><p><strong>inner pair destroyed at |cos ωt|:</strong> 0.9972</p><p><strong>outer pair born at |cos ωt|:</strong> 0.9712</p><p><strong>points at cos ωt = 0.98 (bohr):</strong> −1.66, −1.19, −1.00, −0.91, 1.00</p></td></tr></tbody></table>
+  <ul>
+    <li>All three bases and an exact prolate spheroidal solution of the two orbitals give the same sequence of three, five and three critical points toward full swing. The birth of the outer pair is nearly converged (0.969 to 0.971 in |cos ωt|; exact 0.9712). The destruction of the weak proton’s maximum with the inner saddle is not: Gaussian bases, which have no nuclear cusp, give 0.983 to 0.993, and the exact value is 0.9972. The film therefore shows three points at |cos ωt| = 0.9952, where the exact solution still has five.</li>
+    <li>A search of a meridian plane at four instants found no critical points off the axis. A search is not a proof.</li>
+    <li>Clamped protons, no field, no decay: a prepared superposition, not a measurement. Proton motion is far slower than this swing but is not included.</li>
+    <li>Surfaces are traced from each saddle in the meridian plane; populations are line integrals over the traced surface, and remain valid where a surface folds.</li>
+    <li>Computed with PySCF and a research script, not with the QTAIM C library.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. What It Says About QTAIM, and What Comes Next</h2>
+  <p>Nothing new is needed to apply the zero-flux condition at each instant. What time adds is bookkeeping: an atom is a region whose boundary surface moves, its population changes through current and through that motion, and its identity can pass through events in which maxima that belong to no nucleus appear. Related studies on this site treat the same molecule <a href="../h2p-driven/">driven in time</a>, <a href="../h2p-tunnelling/">tunnelling</a>, <a href="../h2p-vibration/">vibrating</a> and <a href="../h2p-laser/">steered by a laser</a>.</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Essays</span>
+  <span><a href="../#section-essays">All Essays</a> · <a href="../#section-ladder">The Ladder</a></span>
+</footer>
+<footer><hr><p><a href="../../essay-qtaim-in-time/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

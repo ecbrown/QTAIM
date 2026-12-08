@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>In Praise of the Calculus of Variations: One Move, Many Equations</title></head><body><main>
+<header>
+  <div>Essays · Learning the Subject</div>
+  <h1>In Praise of the Calculus of Variations: One Move, Many Equations</h1>
+  <p>What can a student learn once and then use again and again, from a sliding bead to an atom in a molecule? The calculus of variations is one of the best answers there is: for the effort it asks, it returns the Euler–Lagrange equation, mechanics, Noether’s theorem, a way into optimal control and the field equations. This page is a tribute to it and a short tutorial.</p>
+</header>
+
+<section>
+  <h2>1. One Move Worth Owning</h2>
+  <p>Ordinary calculus asks at which number a function stops changing to first order. The calculus of variations asks the same of a quantity that depends on a whole curve, motion or field. The move is always the same: change the unknown a little, keep the first order, integrate by parts, and read what multiplies the change and what is left on the boundary. When the unknown is limited, say a force that cannot exceed a maximum, it cannot always be changed in both directions; sections 7 and 8 show what to do then.</p>
+  <p>That is a small thing to practise, and the return is large. The same few lines give the shape of the fastest slide, Newton’s second law, the reason energy and momentum are conserved, and the Schrödinger equation. Someone who can carry them out, and is given the right functional, can rebuild many central equations of physics instead of memorizing them.</p>
+  <div><b>What to bring, and what to expect</b><span>Bring partial derivatives, the chain rule and integration by parts; for fields, add Gauss’s theorem, complex numbers and the idea of a wave function. Expect equations that a solution must satisfy. Solving them is further work, often linear algebra and computation, and a stationary solution still has to be examined (section 13).</span></div>
+</section>
+
+<section>
+  <h2>2. Where It Came From</h2>
+  <p>Euler–Lagrange, analytical mechanics and Noether’s theorems all grow from this one stem.</p>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>year: 1696–1697</strong></p><p><strong>who:</strong> Johann Bernoulli and others</p><p><strong>what was added:</strong> In the June 1696 <i>Acta Eruditorum</i> Johann Bernoulli asks for the curve of fastest descent, the brachistochrone. Solutions by him, Jakob Bernoulli, Leibniz, Newton and de l’Hôpital followed; the May 1697 issue printed several of them.</p></td></tr><tr><td><p><strong>year: 1744</strong></p><p><strong>who:</strong> Euler</p><p><strong>what was added:</strong> <i>Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes</i> turns a collection of clever problems into a general method.</p></td></tr><tr><td><p><strong>year: 1755–1762</strong></p><p><strong>who:</strong> Lagrange</p><p><strong>what was added:</strong> In a letter to Euler of 12 August 1755 the nineteen-year-old Lagrange proposes the δ method; it appears in print in volume 2 of the <i>Miscellanea Taurinensia</i> (1762). Euler takes it up, and his <i>Elementa calculi variationum</i> (printed 1766) carries the name of the subject.</p></td></tr><tr><td><p><strong>year: 1788</strong></p><p><strong>who:</strong> Lagrange</p><p><strong>what was added:</strong> <i>Méchanique analitique</i> organizes mechanics around general coordinates and one scheme of equations.</p></td></tr><tr><td><p><strong>year: 1834–1835</strong></p><p><strong>who:</strong> Hamilton</p><p><strong>what was added:</strong> Two essays <i>On a General Method in Dynamics</i>; the stationary action of L = T − V is now called Hamilton’s principle.</p></td></tr><tr><td><p><strong>year: 1918</strong></p><p><strong>who:</strong> Noether</p><p><strong>what was added:</strong> <i>Invariante Variationsprobleme</i>: two theorems tying the symmetries of a variational problem to conservation laws and to identities.</p></td></tr><tr><td><p><strong>year: 1926</strong></p><p><strong>who:</strong> Schrödinger</p><p><strong>what was added:</strong> The first paper of <i>Quantisierung als Eigenwertproblem</i> reaches the wave equation of the hydrogen atom through a variational problem.</p></td></tr><tr><td><p><strong>year: 1951</strong></p><p><strong>who:</strong> Schwinger</p><p><strong>what was added:</strong> <i>The Theory of Quantized Fields. I</i> states a quantum action principle. Bader’s theory of atoms in molecules, which divides a molecule into regions of real space, later applies it to one such region.</p></td></tr><tr><td><p><strong>year: 1954–1957</strong></p><p><strong>who:</strong> Bellman</p><p><strong>what was added:</strong> <i>The theory of dynamic programming</i> (1954) and the book <i>Dynamic Programming</i> (1957): optimization over time, solved through the principle of optimality.</p></td></tr><tr><td><p><strong>year: 1956–1961</strong></p><p><strong>who:</strong> Pontryagin and colleagues</p><p><strong>what was added:</strong> Boltyanskii, Gamkrelidze and Pontryagin announce a theory of optimal processes (1956); with Mishchenko they set out the maximum principle in a book (1961; English translation 1962).</p></td></tr><tr><td><p><strong>year: 1983</strong></p><p><strong>who:</strong> Crandall and Lions</p><p><strong>what was added:</strong> <i>Viscosity solutions of Hamilton-Jacobi equations</i> gives a meaning to solutions that are not differentiable everywhere.</p></td></tr><tr><td><p><strong>year: 1988–1989</strong></p><p><strong>who:</strong> Peirce, Dahleh, Rabitz; Kosloff, Rice and colleagues</p><p><strong>what was added:</strong> Optimal control theory is applied to shaping the fields that drive quantum systems and chemical reactions.</p></td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>3. The Move: Deriving the Euler–Lagrange Equation</h2>
+  <p>Let a number J depend on a curve y(x) between two fixed end points.</p>
+  <div><span>A functional</span><pre>J [y] = ∫_(x_(0))^(x_(1)) F (x, y, y^(′)) d x</pre></div>
+  <p><b>Step 1: nudge the curve.</b> Replace y by y + ϵη, where η is any smooth function that vanishes at both ends, and ϵ is a number. Now J is an ordinary function of ϵ.</p>
+  <p><b>Step 2: differentiate at ϵ = 0.</b> The chain rule gives</p>
+  <div><span>First variation</span><pre>δ J = ϵ ∫_(x_(0))^(x_(1)) [(∂ F)/(∂ y) η + (∂ F)/(∂ y^(′)) η^(′)] d x</pre></div>
+  <p><b>Step 3: move the derivative off η.</b> By the product rule,</p>
+  <div><span>Integration by parts</span><pre>(∂ F)/(∂ y^(′)) η^(′) = (d)/(d x) ((∂ F)/(∂ y^(′)) η) − η (d)/(d x) ((∂
+F)/(∂ y^(′)))</pre></div>
+  <div><span>Bulk and boundary</span><pre>δ J = ϵ ∫_(x_(0))^(x_(1)) [(∂ F)/(∂ y) − (d)/(d x) ((∂ F)/(∂ y^(′)))] η
+d x + ϵ [(∂ F)/(∂ y^(′)) η]_(x_(0))^(x_(1))</pre></div>
+  <p><b>Step 4: read it.</b> The boundary term vanishes because η does at the ends. The integral must vanish for every such η. If the bracket (continuous, say) were positive somewhere, an η that is a small positive bump there would give a nonzero integral; the same holds for negative values. So the bracket is zero everywhere.</p>
+  <div><span>Euler–Lagrange equation</span><pre>(d)/(d x) ((∂ F)/(∂ y^(′))) − (∂ F)/(∂ y) = 0</pre></div>
+  <p>If an end is left free, η need not vanish there and the boundary term itself must be zero: the condition ∂F/∂y′ = 0 comes out of the same line. The <a href="../bg-calculus-of-variations/">background page on the calculus of variations</a> treats boundaries at length.</p>
+</section>
+
+<section>
+  <h2>4. Two Classics: The Straight Line and the Brachistochrone</h2>
+  <h3>The Shortest Path in a Plane</h3>
+  <p>Arc length has F = √(1 + y′²). It does not contain y, so the Euler–Lagrange equation says that ∂F/∂y′ is constant.</p>
+  <div><span>Shortest path</span><pre>(d)/(d x) ((y^(′))/(sqrt(1))) = 0</pre></div>
+  <p>The fraction increases steadily with y′, so a constant fraction means a constant slope: a straight line.</p>
+  <h3>A Shortcut When F Has No Explicit x</h3>
+  <p>Differentiate F − y′ ∂F/∂y′ along the curve. The two terms containing y″ cancel, and what remains is</p>
+  <div><span>The identity behind the shortcut</span><pre>(d)/(d x) (F − y^(′) (∂ F)/(∂ y^(′))) = (∂ F)/(∂ x) + y^(′) [(∂ F)/(∂ y)
+− (d)/(d x) ((∂ F)/(∂ y^(′)))]</pre></div>
+  <p>On a solution the bracket is zero. If ∂F/∂x = 0 as well, we have a first integral, the <b>Beltrami identity</b>: one derivative fewer to deal with.</p>
+  <div><span>Beltrami identity</span><pre>F − y^(′) (∂ F)/(∂ y^(′)) = C</pre></div>
+  <h3>The Brachistochrone</h3>
+  <p>A bead starts at rest at the origin and slides without friction, with y measured downward. Energy gives its speed, √(2gy), so the time of descent is</p>
+  <div><span>Time of descent</span><pre>τ [y] = ∫_(x_(0))^(x_(1)) sqrt((1 + y^(′)^(2))/(2 g y)) d x</pre></div>
+  <p>F has no explicit x. In the Beltrami identity the left side reduces to</p>
+  <div><span>First integral</span><pre>sqrt((1 + y^(′)^(2))/(2 g y)) − (y^(′)^(2))/(sqrt(2)) = (1)/(sqrt(2)) =
+C</pre></div>
+  <p>Square it. The combination y(1 + y′²) is a positive constant; call it 2R.</p>
+  <div><span>The curve</span><pre>y (1 + y^(′)^(2)) = 2 R</pre><pre>x = R (θ − sin   θ),   y = R (1 − cos   θ)</pre></div>
+  <p>The second line solves the first (exercise 1): it is a cycloid, the curve traced by a point on a rolling circle of radius R. The size R and the final angle are fixed by the end point. The figure takes the end point at θ = π. There the descent takes π√(R/g) on the cycloid and √(π² + 4)·√(R/g) on the straight chute, which is 1.185 times as long in time although it is shorter in length. The derivation shows that the cycloid is stationary; that it is the fastest curve takes a further argument, given in the books.</p>
+  <div>[Diagram: A bead released from rest at the upper left reaches the lower right point sooner on the cycloid than on the shorter straight chute]</div>
+</section>
+
+<section>
+  <h2>5. Mechanics from One Function</h2>
+  <p>Rename x as time t and y as a coordinate q(t). Take F to be the Lagrangian L = T − V, kinetic energy minus potential energy, and require the action to be stationary with the end points fixed.</p>
+  <div><span>Action and equations of motion</span><pre>S [q] = ∫_(t_(0))^(t_(1)) L (q, dot(q), t) d t</pre><pre>(d)/(d t) ((∂ L)/(∂ dot(q))) − (∂ L)/(∂ q) = 0</pre></div>
+  <p>For one particle on a line, L = ½mẋ² − V(x). Then ∂L/∂ẋ = mẋ and ∂L/∂x = −dV/dx, so</p>
+  <div><span>Newton’s second law</span><pre>m ddot(x) = − (d V)/(d x)</pre></div>
+  <p>The gain is that q may be any coordinate that describes the allowed motions. For a pendulum use the angle φ. The bob moves with speed <code>l dot(φ)</code> and sits a height l cos φ below the pivot.</p>
+  <div>[Diagram: A pendulum of length l and mass m at angle phi from the vertical, described by the single coordinate phi]</div>
+  <div><span>Pendulum</span><pre>L = (1)/(2) m l^(2) dot(φ)^(2) + m g l   cos   φ</pre></div>
+  <div><span>Its equation of motion</span><pre>m l^(2) ddot(φ) + m g l   sin   φ = 0   ⇒   ddot(φ) = − (g)/(l)   sin
+φ</pre></div>
+  <p>The tension in the rod never had to be found. This works for forces that come from a potential and for constraints, such as a rigid rod, that do no work and that the coordinates already obey; friction needs more than this.</p>
+</section>
+
+<section>
+  <h2>6. Noether: What a Symmetry Gives Back</h2>
+  <p>Shift every path by a small amount, q → q + ϵη, where now η may depend on q, q̇ and t and need not vanish at the ends. Call this a <b>symmetry</b> if, for every path, whether or not it obeys the equations of motion, the Lagrangian changes only by a total time derivative:</p>
+  <div><span>Definition of the symmetry, to first order</span><pre>δ L = ϵ (d K)/(d t)</pre></div>
+  <p><b>Step 1: compute the same change by the chain rule.</b></p>
+  <div><span>Chain rule</span><pre>δ L = ϵ [(∂ L)/(∂ q) η + (∂ L)/(∂ dot(q)) dot(η)]</pre></div>
+  <p><b>Step 2: integrate by parts</b>, in its differential form.</p>
+  <div><span>Bulk term and boundary term</span><pre>δ L = ϵ [((∂ L)/(∂ q) − (d)/(d t) ((∂ L)/(∂ dot(q)))) η + (d)/(d t) ((∂
+L)/(∂ dot(q)) η)]</pre></div>
+  <p><b>Step 3: set the two expressions equal.</b></p>
+  <div><span>The identity</span><pre>(d)/(d t) ((∂ L)/(∂ dot(q)) η − K) = ((d)/(d t) ((∂ L)/(∂ dot(q))) − (∂
+L)/(∂ q)) η</pre></div>
+  <p><b>Step 4: use the equations of motion.</b> On a solution the right side vanishes. So the quantity below keeps its value (with several coordinates, sum over them).</p>
+  <div><span>Noether’s theorem, one parameter</span><pre>Q = (∂ L)/(∂ dot(q)) η − K = constant</pre></div>
+  <p>The two pieces are the boundary term of the variation and the boundary term the symmetry is allowed to leave behind. Three familiar laws follow.</p>
+  <ul>
+    <li><b>Momentum.</b> Particles whose potential depends only on their separations can all be shifted along x: η = 1 for each x coordinate, K = 0. Then Q = Σ mẋ, summed over the particles.</li>
+    <li><b>Energy.</b> If L has no explicit time, shift the path in time, q(t) → q(t + ϵ), so η = q̇. Then δL = ϵ dL/dt, so K = L and Q = q̇ ∂L/∂q̇ − L. For L = T − V with T quadratic in the velocities, Q = T + V. This is the Beltrami identity again.</li>
+    <li><b>Angular momentum.</b> In a central potential, rotate about z: x and y have η equal to −y and x, with K = 0. Then Q = m(xẏ − yẋ).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. Pontryagin: Steering Under Limits</h2>
+  <p>Now suppose we do not choose the motion directly. A state x(t) obeys an equation of motion, and we choose a <b>control</b> u(t), a throttle or a field, from an allowed set. The task is to make a cost as small as possible, with x given at the start and a final time t<sub>f</sub>. Here x, u and p below may each stand for several numbers; sum over them.</p>
+  <div><span>The control problem</span><pre>dot(x) = f (x, u, t)</pre><pre>J = Φ (x (t_(f))) + ∫_(0)^(t_(f)) ℓ (x, u, t) d t</pre></div>
+  <p>Φ charges for where we end, and ℓ for what happens on the way.</p>
+  <p><b>Step 1: carry the equation of motion along.</b> Introduce a second function p(t), the <b>costate</b>, and define a Hamiltonian H = p·f − ℓ. On any motion that obeys the equation, pẋ − H = ℓ, so the cost can be written</p>
+  <div><span>Cost with the constraint built in</span><pre>H = p f − ℓ</pre><pre>J = Φ + ∫_(0)^(t_(f)) [p dot(x) − H] d t</pre></div>
+  <p><b>Step 2: vary x, u and p, and integrate p δẋ by parts.</b> The start is fixed, so δx(0) = 0. Take first a smooth control with no limits.</p>
+  <div><span>First variation</span><pre>δ J = ((∂ Φ)/(∂ x) + p) δ x (t_(f))</pre><pre>+ ∫_(0)^(t_(f)) [δ p (dot(x) − (∂ H)/(∂ p)) − δ x (dot(p) + (∂ H)/(∂ x))
+− δ u (∂ H)/(∂ u)] d t</pre></div>
+  <p><b>Step 3: read it.</b> The variations are arbitrary, so</p>
+  <div><span>Necessary conditions</span><pre>dot(x) = (∂ H)/(∂ p)   dot(p) = − (∂ H)/(∂ x)</pre><pre>(∂ H)/(∂ u) = 0</pre></div>
+  <p><b>Step 4: the ends.</b> Where the final value of x is free, the boundary term gives the <b>transversality condition</b> p(t<sub>f</sub>) = −∂Φ/∂x. Where it is prescribed, δx vanishes there and p is not restricted. If the final time is also free, take Φ = 0 with a prescribed end point: ending δt later while still arriving at the same point changes J by (pẋ − H)δt from the longer integral and by −pẋ δt from the shifted path, in total −H δt. So H = 0 at the end. If f and ℓ do not depend on t, H keeps one value along a solution, and is then zero throughout.</p>
+  <p>These steps assume that the constraint can be carried by such a p in the form above. Special problems need an extra constant multiplying ℓ that can be zero; they are not treated here.</p>
+  <h3>Euler–Lagrange Is Inside</h3>
+  <p>Let the control be the velocity itself, q̇ = u, and let the running cost be a Lagrangian, ℓ = L(q, u, t). Then H = pu − L, and the conditions read</p>
+  <div><span>The control is the velocity</span><pre>p = (∂ L)/(∂ u)   dot(p) = (∂ L)/(∂ q)</pre><pre>(d)/(d t) ((∂ L)/(∂ dot(q))) − (∂ L)/(∂ q) = 0</pre></div>
+  <p>The costate is the momentum, H = pq̇ − L is the energy of section 6, and a free end with Φ = 0 gives p(t<sub>f</sub>) = ∂L/∂q̇ = 0, the free-end condition of section 3.</p>
+  <h3>What Is New: The Maximum, and Limits</h3>
+  <p><b>Pontryagin’s maximum principle</b> says that along an optimal motion the control maximizes H, over the whole allowed set, at almost every time, while x and p obey the two equations above. The end conditions of step 4 go with it unchanged, including H = 0 for a free final time, and H still keeps one value when f and ℓ do not depend on t. All of this is stated here, not proved; the proof replaces the small variation of u by brief changes of any allowed size. It covers controls that sit at a limit, where ∂H/∂u need not vanish. For unlimited smooth controls it gives ∂H/∂u = 0 and also asks that this point be a maximum, which in the velocity case means ∂²L/∂q̇² ≥ 0. It is a necessary condition: it picks out candidates. (Some books write the same thing as a minimum, with the opposite sign of p.)</p>
+  <p>If H depends on u only through a term σu, and |u| ≤ 1, the maximum is at u = +1 when σ &gt; 0 and u = −1 when σ &lt; 0. If σ is zero only at isolated moments, the control jumps between its limits: <b>bang-bang</b> control. Where σ stays zero for a while, this condition does not fix u.</p>
+  <h3>Worked by Hand: Stop a Cart in Least Time</h3>
+  <p>A cart has position x and velocity v, and we choose its acceleration u with |u| ≤ 1. Bring it to rest at the origin as soon as possible. The cost is the time, so ℓ = 1.</p>
+  <div><span>Cart</span><pre>dot(x) = v   dot(v) = u</pre><pre>H = p_(1) v + p_(2) u − 1</pre></div>
+  <p><b>Step 1.</b> Maximizing H gives u = sign p<sub>2</sub>.</p>
+  <p><b>Step 2.</b> The costate equations are ṗ<sub>1</sub> = 0 and ṗ<sub>2</sub> = −p<sub>1</sub>. So p<sub>2</sub> is a straight line in time: it changes sign at most once, and there is at most one switch. (It cannot vanish for a whole interval, since then p<sub>1</sub> = 0 and H = −1, not 0.)</p>
+  <p><b>Step 3.</b> With u = ±1 held fixed, d(v²/2)/dt = uv = u ẋ, so the motion follows parabolas x = ±v²/2 + constant. Only two arcs run into the origin. Together they form the <b>switching curve</b> x = −v|v|/2.</p>
+  <p><b>Step 4.</b> Start at rest at x = 1. First u = −1: v = −t and x = 1 − t²/2. This meets x = v²/2 when t = 1, at x = ½, v = −1. Then u = +1: v = t − 2 and x = (t − 2)²/2, which reaches rest at the origin at t<sub>f</sub> = 2. The figure also shows, in teal, the mirror case that starts at rest at x = −1, with all signs reversed.</p>
+  <p><b>Step 5: the costate.</b> The switch needs p<sub>2</sub>(1) = 0, so p<sub>2</sub> = c(t − 1) with c &gt; 0. At the start v = 0 and u = −1, so H = 0 reads c − 1 = 0. Hence p<sub>2</sub> = t − 1 and p<sub>1</sub> = −1.</p>
+  <p><b>Step 6: is it really the fastest?</b> Here a direct argument settles it. The cart must travel a distance 1, starting and ending at rest with |u| ≤ 1, so its speed at time t is at most the smaller of t and t<sub>f</sub> − t. The area under that bound is t<sub>f</sub>²/4. It must be at least 1, so t<sub>f</sub> ≥ 2.</p>
+  <div>[Diagram: Left, the position and velocity plane with the switching curve and two fastest paths to rest at the origin. Right, the control jumping from minus one to plus one where the second costate crosses zero]</div>
+</section>
+
+<section>
+  <h2>8. Bellman: Optimality One Step at a Time</h2>
+  <p>Bellman’s starting point can be put this way: if a whole plan is the best one, then what remains of it at any later moment must be the best plan from the state reached by then. Otherwise one could keep the beginning, replace the remainder by a better one, and improve the whole.</p>
+  <p>Define the <b>value function</b> W(x, t) as the least cost still to be paid when the state is x at time t. At the final time W(x, t<sub>f</sub>) = Φ(x).</p>
+  <p><b>Step 1: split off a short first stretch.</b> By the principle above, up to terms smaller than Δt,</p>
+  <div><span>One short step</span><pre>W (x, t) = min_(u) [ℓ Δ t + W (x + f Δ t, t + Δ t)]</pre></div>
+  <p><b>Step 2: expand.</b> Suppose W is differentiable here. Then the last term is W + (∂<sub>t</sub>W + ∂<sub>x</sub>W f)Δt. <b>Step 3:</b> cancel W, divide by Δt, and let Δt shrink. This is the <b>Hamilton–Jacobi–Bellman equation</b>.</p>
+  <div><span>Hamilton–Jacobi–Bellman</span><pre>∂_(t) W + min_(u) [ℓ + ∂_(x) W f] = 0</pre><pre>∂_(t) W = max_(u)   H (x, − ∂_(x) W, u, t)</pre></div>
+  <h3>The Costate Is the Slope of the Value</h3>
+  <p>Assume now that W has continuous second derivatives and that the minimizing u is smooth and unrestricted near the optimal path (or stays at a fixed limit). Differentiate the first form with respect to x; the terms from the change of u cancel at the minimum:</p>
+  <div><span>Differentiate in x</span><pre>∂_(x) ∂_(t) W + ∂_(x) ℓ + (∂_(x)^(2) W) f + ∂_(x) W ∂_(x) f = 0</pre></div>
+  <p>The first and third terms are the rate of change of ∂<sub>x</sub>W along the path. So with p = −∂<sub>x</sub>W,</p>
+  <div><span>Pontryagin’s costate equation again</span><pre>dot(p) = ∂_(x) ℓ − p ∂_(x) f = − ∂_(x) H</pre></div>
+  <p>and at the end p = −∂Φ/∂x. The costate says how much the best remaining cost would fall per unit shift of the state. Where W is not smooth this reading needs care.</p>
+  <h3>The Cart Again</h3>
+  <p>Let W(x, v) be the least time to rest at the origin. It has no explicit time, so</p>
+  <div><span>Cart</span><pre>1 + v ∂_(x) W − | ∂_(v) W | = 0</pre></div>
+  <p>Start above the switching curve, x &gt; −v|v|/2, so that u = −1 comes first, for a time t<sub>1</sub>. The switch is where x + vt<sub>1</sub> − t<sub>1</sub>²/2 = (v − t<sub>1</sub>)²/2. The root that lands on the lower branch, where v − t<sub>1</sub> is negative, is t<sub>1</sub> = v + s, with s = √(x + v²/2). The velocity there is −s, and the second arc takes a time s. We take this one-switch path to be the fastest from every start above the curve; section 7 shows that only for the start at x = 1, and the general proof is not given here.</p>
+  <div><span>Value function above the switching curve</span><pre>W = v + 2 s   s = sqrt(x)</pre><pre>∂_(x) W = (1)/(s)   ∂_(v) W = 1 + (v)/(s)</pre></div>
+  <p>Here ∂<sub>v</sub>W ≥ 0, and 1 + v/s − (1 + v/s) = 0: the equation holds. Below the curve, symmetry gives W = −v + 2√(v²/2 − x). On the first arc from x = 1, s stays equal to 1 and v = −t, so −∂<sub>x</sub>W = −1 = p<sub>1</sub> and −∂<sub>v</sub>W = t − 1 = p<sub>2</sub>: the costate of section 7.</p>
+  <p><b>The smoothness condition matters.</b> On the lower branch of the switching curve, x = v²/2 with v &lt; 0, both formulas give W = −v, so W is continuous. Its slope in v tends to zero as the curve is approached from the side x &gt; v²/2, but grows without bound from the other side. W has no gradient there, and the whole second arc of our path runs along that curve. Pontryagin’s p<sub>2</sub> = t − 1 carries on smoothly; it just cannot be read there as a gradient of W. The theory of <b>viscosity solutions</b> (Crandall and Lions, 1983) gives a precise sense in which functions with kinks or steep edges solve such equations.</p>
+  <h3>The Same Equation in Mechanics</h3>
+  <p>Let S(q, t) be Hamilton’s action along the actual motion that leaves a fixed start and arrives at q at time t. Moving the arrival point, the boundary term of section 3 gives ∂S/∂q = ∂L/∂q̇ = p. Along one motion dS/dt = L = ∂<sub>t</sub>S + pq̇. Hence ∂<sub>t</sub>S = −H:</p>
+  <div><span>Hamilton–Jacobi equation</span><pre>∂_(t) S + H (q, ∂_(q) S, t) = 0</pre></div>
+  <p>Here H is written with the velocity eliminated in favour of p. Bellman’s W looks the other way, from the present to the end: for the velocity problem, −W obeys this same equation. Hamilton’s essays led Jacobi to develop the theory of this equation.</p>
+  <h3>The Price</h3>
+  <p>W answers the question from every starting state at once, which gives a feedback rule: measure the state, then act. But tabulating it with N points along each of n state variables takes N<sup>n</sup> points; 100 points and 6 variables already make 10<sup>12</sup>. Bellman called this the curse of dimensionality. Pontryagin’s equations involve only 2n ordinary differential equations, but they describe one path at a time, with conditions at both ends, and are only necessary.</p>
+</section>
+
+<section>
+  <h2>9. Fields, the Surface Term and Open Atoms</h2>
+  <p>Nothing new is needed for a field: there are more independent variables, and Gauss’s theorem does the integration by parts. Take one electron in a potential V, in atomic units (ħ and the electron mass set to 1), with the functional below over a region Ω. The wave function ψ is complex, so it and its conjugate ψ* can be varied independently; E is a constant, which turns out to be the energy.</p>
+  <div><span>A functional of a field</span><pre>S [ψ, ψ^(*)] = ∫_(Ω) [(1)/(2) ∇ ψ^(*) ⋅ ∇ ψ + (V − E) ψ^(*) ψ] d V</pre></div>
+  <p><b>Step 1: vary the field.</b> Change ψ* by a small δψ* and keep the first order.</p>
+  <div><span>First variation with respect to the conjugate field</span><pre>δ S = ∫_(Ω) [(1)/(2) ∇ δ ψ^(*) ⋅ ∇ ψ + (V − E) δ ψ^(*) ψ] d V</pre></div>
+  <p><b>Step 2: integrate by parts.</b> The product rule gives ∇δψ*·∇ψ = ∇·(δψ*∇ψ) − δψ*∇²ψ, and Gauss’s theorem turns the divergence into a surface integral.</p>
+  <div><span>Bulk term and surface term</span><pre>δ S = ∫_(Ω) δ ψ^(*) [− (1)/(2) ∇^(2) ψ + (V − E) ψ] d V</pre><pre>+ (1)/(2) ∮_(∂ Ω) δ ψ^(*) (𝐧 ⋅ ∇ ψ) d S</pre></div>
+  <p><b>Step 3: read both terms.</b> Arbitrary variations inside Ω give the Schrödinger equation. The surface term remains. For a closed system it vanishes with the boundary conditions. For a piece of a molecule it does not. A region that can exchange electrons and momentum with the rest of a molecule is called an <b>open</b> system, and what becomes of this term is central to the theory of such atoms.</p>
+  <p>In Bader’s quantum theory of atoms in molecules (QTAIM) an atom is a region of space bounded by a surface that the gradient of the electron density ρ never crosses: n·∇ρ = 0 at every point of it, where n is the unit normal and, for our one electron, ρ = ψ*ψ. Such a surface is called a <b>zero-flux surface</b>.</p>
+  <p>A caution about step 3. Leaving δψ* free on a fixed boundary would force n·∇ψ = 0 there. Bader’s condition is different: it is placed on the density, with a surface that moves with the state. It is a condition on which regions are admitted as atoms. Further reading: <a href="../bo-spine/">Bader’s atoms and Schwinger’s action principle</a> and <a href="../qa-zero-flux/">Why does zero flux define an open atom?</a></p>
+</section>
+
+<section>
+  <h2>10. Noether for Fields: Phase and Probability</h2>
+  <p>To follow time, use a Lagrangian density ℒ, whose integral over space is the Lagrangian L. For the same electron,</p>
+  <div><span>Schrödinger Lagrangian density</span><pre>ℒ = (i)/(2) (ψ^(*) ∂_(t) ψ − ψ ∂_(t) ψ^(*)) − (1)/(2) ∇ ψ^(*) ⋅ ∇ ψ − V
+ψ^(*) ψ</pre></div>
+  <p>The field form of Euler–Lagrange, for the variation of ψ*, is</p>
+  <div><span>Euler–Lagrange equation for a field</span><pre>∂_(t) (∂ ℒ)/(∂ (∂_(t) ψ^(*))) + ∇ ⋅ (∂ ℒ)/(∂ (∇ ψ^(*))) − (∂ ℒ)/(∂
+ψ^(*)) = 0</pre><pre>i ∂_(t) ψ = (− (1)/(2) ∇^(2) + V) ψ</pre></div>
+  <p>Noether’s steps carry over with one change: the boundary term has a component in time and components in space, and the conserved quantity becomes a density with a current. Multiply the whole field by the same phase, ψ → e<sup>−iϵ</sup>ψ and ψ* → e<sup>iϵ</sup>ψ*. The density ℒ does not change at all, so K = 0, and η is −iψ for ψ and iψ* for ψ*. Adding ∂ℒ/∂(∂<sub>t</sub>ζ) times η over the two fields ζ = ψ, ψ* gives ρ = ψ*ψ; the same with ∇ζ gives the current.</p>
+  <div><span>Continuity from the global phase</span><pre>∂_(t) ρ + ∇ ⋅ 𝐣 = 0   𝐣 = (1)/(2 i) (ψ^(*) ∇ ψ − ψ ∇ ψ^(*))</pre></div>
+  <p><b>A word on gauge symmetry</b>, going beyond what is derived here. If the phase is allowed to vary from point to point and from instant to instant, the electromagnetic potentials must change with it. A symmetry that contains arbitrary functions falls under Noether’s <i>second</i> theorem, which gives identities among the Euler–Lagrange expressions themselves, valid whether or not the equations hold. In electrodynamics one such identity is that the divergence of the field side of Maxwell’s equations with sources vanishes identically, so those equations can only have a conserved source. The continuity law above came from the first theorem and the constant phase.</p>
+</section>
+
+<section>
+  <h2>11. Chemistry: A Field That Steers a Molecule</h2>
+  <p>A molecule in a time-dependent electric field offers a control problem in which the state is the wave function. Here H is the energy operator in the Schrödinger equation i∂<sub>t</sub>ψ = Hψ, no longer the control Hamiltonian of section 7. Take H(t) = H<sub>0</sub> − μ𝓔(t): H<sub>0</sub> is the energy operator of the molecule without the field, 𝓔(t) the field, and μ, the <b>dipole operator</b>, measures the displacement of charge along the field. We want ψ(t<sub>f</sub>) close to a chosen normalized state ψ<sub>goal</sub> without too strong a field. Write ⟨a|b⟩ for ∫a*b over the coordinates of ψ, and make the following as large as possible, with α &gt; 0:</p>
+  <div><span>Objective</span><pre>J = | ⟨ ψ_(goal) | ψ (t_(f)) ⟩ |^(2) − α ∫_(0)^(t_(f)) 𝓔^(2) d t</pre></div>
+  <p><b>Step 1: add the Schrödinger equation as a constraint</b>, with a costate that is now a second wave function χ(t):</p>
+  <div><span>Constraint term, added to J</span><pre>− 2 Re ∫_(0)^(t_(f)) ⟨ χ | (∂_(t) + i H) ψ ⟩ d t</pre></div>
+  <p><b>Step 2: vary ψ</b>, keeping ψ(0) fixed, and integrate by parts in t. Energy and dipole operators are <b>Hermitian</b>, meaning ⟨a|Hb⟩ = ⟨Ha|b⟩. The terms inside the integral and at the final time must each vanish:</p>
+  <div><span>The costate wave function</span><pre>i ∂_(t) χ = H χ</pre><pre>χ (t_(f)) = ⟨ ψ_(goal) | ψ (t_(f)) ⟩ ψ_(goal)</pre></div>
+  <p><b>Step 3: vary the field.</b></p>
+  <div><span>Variation in the field</span><pre>δ J = − 2 ∫_(0)^(t_(f)) δ 𝓔 [α 𝓔 + Im ⟨ χ | μ | ψ ⟩] d t</pre></div>
+  <div><span>Stationary field</span><pre>𝓔 (t) = − (1)/(α) Im ⟨ χ (t) | μ | ψ (t) ⟩</pre></div>
+  <p>ψ runs forward from its start, χ runs backward from the goal, and the field depends on both, so the three are usually solved together by repeated sweeps; a stationary field found this way need not be the best one. With a hard limit on the field and α = 0, the same variation says to push the field to its limit with the sign opposite to Im⟨χ|μ|ψ⟩ wherever that is not zero: bang-bang again. This is the textbook setting of quantum optimal control of molecules; the references give the original treatments. No result for a particular molecule is reported here.</p>
+</section>
+
+<section>
+  <h2>12. What One Move Buys</h2>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>make stationary or optimal: length of a curve</strong></p><p><strong>by varying:</strong> the curve</p><p><strong>and you get:</strong> the straight line</p><p><strong>on this page:</strong> section 4</p></td></tr><tr><td><p><strong>make stationary or optimal: time of descent</strong></p><p><strong>by varying:</strong> the curve</p><p><strong>and you get:</strong> the cycloid</p><p><strong>on this page:</strong> section 4</p></td></tr><tr><td><p><strong>make stationary or optimal: action ∫ (T − V) dt</strong></p><p><strong>by varying:</strong> the coordinates q(t)</p><p><strong>and you get:</strong> the equations of motion</p><p><strong>on this page:</strong> section 5</p></td></tr><tr><td><p><strong>make stationary or optimal: (an action unchanged by a continuous symmetry)</strong></p><p><strong>by varying:</strong> a one-parameter family</p><p><strong>and you get:</strong> a conserved quantity</p><p><strong>on this page:</strong> section 6</p></td></tr><tr><td><p><strong>make stationary or optimal: a cost, with the equations of motion as a constraint</strong></p><p><strong>by varying:</strong> state, costate and control</p><p><strong>and you get:</strong> Hamilton-like equations and the maximum condition</p><p><strong>on this page:</strong> section 7</p></td></tr><tr><td><p><strong>make stationary or optimal: the best cost still to come</strong></p><p><strong>by varying:</strong> the first short stretch of the control</p><p><strong>and you get:</strong> the Hamilton–Jacobi–Bellman equation</p><p><strong>on this page:</strong> section 8</p></td></tr><tr><td><p><strong>make stationary or optimal: the one-electron functional</strong></p><p><strong>by varying:</strong> ψ*</p><p><strong>and you get:</strong> the stationary Schrödinger equation, and a surface term</p><p><strong>on this page:</strong> section 9</p></td></tr><tr><td><p><strong>make stationary or optimal: the time-dependent Schrödinger action</strong></p><p><strong>by varying:</strong> ψ*</p><p><strong>and you get:</strong> the time-dependent equation; its constant phase gives continuity</p><p><strong>on this page:</strong> section 10</p></td></tr><tr><td><p><strong>make stationary or optimal: nearness to a target state, less the cost of the field</strong></p><p><strong>by varying:</strong> wave function, costate wave function and field</p><p><strong>and you get:</strong> two Schrödinger equations and a formula for the field</p><p><strong>on this page:</strong> section 11</p></td></tr><tr><td><p><strong>make stationary or optimal: the action of the electromagnetic field with a source</strong></p><p><strong>by varying:</strong> the potentials</p><p><strong>and you get:</strong> the two Maxwell equations that contain the sources</p><p><strong>on this page:</strong> not derived here</p></td></tr><tr><td><p><strong>make stationary or optimal: the action of the relativistic electron</strong></p><p><strong>by varying:</strong> its wave function</p><p><strong>and you get:</strong> the Dirac equation</p><p><strong>on this page:</strong> not derived here</p></td></tr><tr><td><p><strong>make stationary or optimal: approximate many-electron energies of quantum chemistry (Hartree–Fock, multiconfigurational, Kohn–Sham)</strong></p><p><strong>by varying:</strong> one-electron wave functions, and in some methods mixing coefficients</p><p><strong>and you get:</strong> the working equations of those methods</p><p><strong>on this page:</strong> not derived here</p></td></tr><tr><td><p><strong>make stationary or optimal: Schwinger’s action principle on a region of space</strong></p><p><strong>by varying:</strong> fields and region</p><p><strong>and you get:</strong> the equations of an atom in a molecule in Bader’s theory</p><p><strong>on this page:</strong> not derived here</p></td></tr></tbody></table></div>
+  <p>The chemical Lagrangian density, written ℒ<sub>chem</sub>, collects the terms for electrons, nuclei and the electromagnetic field, from which the equations of motion used in chemistry follow; varying it, and using its symmetries, is how equations of motion and conserved currents are read from it. Having the equations is the start of a chemical calculation, and some choices, such as how to draw the boundary of an atom when electrons are treated relativistically, remain conventions. Further reading: <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a>.</p>
+</section>
+
+<section>
+  <h2>13. After the Gradient Vanishes</h2>
+  <p>Setting a first derivative or first variation to zero finds minima, maxima and saddle points alike. One more step tells them apart. Two examples, worked by hand, show why it is worth taking.</p>
+  <h3>A Symmetric Point That Is Not a Minimum</h3>
+  <p>Take a model energy that depends on one number θ and does not change when θ is replaced by −θ.</p>
+  <div><span>Model energy and its derivatives</span><pre>E (θ) = − (θ^(2))/(2) + (θ^(4))/(4)</pre><pre>E^(′) = − θ + θ^(3) = θ (θ^(2) − 1)</pre><pre>E^(″) = − 1 + 3 θ^(2)</pre></div>
+  <p><b>Stationary points:</b> E′ = 0 at θ = 0 and θ = ±1. <b>Second derivative:</b> E″(0) = −1, a maximum; E″(±1) = 2, two minima. <b>Values:</b> E(0) = 0 and E(±1) = −¼.</p>
+  <p>The symmetry alone forces a stationary point at θ = 0: differentiating E(−θ) = E(θ) gives −E′(−θ) = E′(θ), so E′(0) = 0. A search that moves downhill along −E′ and starts exactly at θ = 0 therefore never moves, and reports a vanishing gradient. Started at θ = 0.01 it slides to θ = 1; started at −0.01, to θ = −1. Each minimum lacks the symmetry, although the symmetry turns one into the other: they are <b>broken-symmetry</b> solutions, here lower in energy than the symmetric point, and θ measures how far the symmetry is broken.</p>
+  <div>[Diagram: A symmetric stationary point that is not a minimum, between two symmetry-broken minima]</div>
+  <h3>A True Motion That Does Not Minimize the Action</h3>
+  <p>Take an oscillator with unit mass and spring constant, with x = 0 at times 0 and t<sub>f</sub>.</p>
+  <div><span>Oscillator action</span><pre>S [x] = ∫_(0)^(t_(f)) (dot(x)^(2) − x^(2))/(2) d t</pre></div>
+  <p>The motion x = 0 obeys ẍ = −x, so it is stationary. To see what kind of stationary point it is, put in a variation η that vanishes at both ends. The action is quadratic and S[0] = 0, so S[η] is exactly the second-order change. Try η = a sin(nπt/t<sub>f</sub>). Both sin² and cos² of this angle average to ½, so</p>
+  <div><span>Change of the action</span><pre>S [η] = (a^(2) t_(f))/(4) [(n^(2) π^(2))/(t_(f)^(2)) − 1]</pre></div>
+  <p>If t<sub>f</sub> &gt; π, the choice n = 1 makes this negative, while a large n makes it positive. The motion is stationary, yet neither a minimum nor a maximum of the action: nearby paths lie on both sides. For t<sub>f</sub> &lt; π every one of these sine variations raises the action; showing that every variation does takes a further argument. This is why the principle is one of stationary action, not always least action.</p>
+  <div><b>Habit worth learning early</b><span>After the gradient vanishes, ask three things: is it a minimum, does it have the symmetry it should, and does it still do so when you start somewhere else?</span></div>
+</section>
+
+<section>
+  <h2>14. From Calc I to Dirac–Maxwell QTAIM</h2>
+  <p>This section is a map for further study toward QTAIM, the quantum theory of atoms in molecules; nothing above depends on it. Here is a route for a reader who starts with a first calculus course and wants to end able to read an atom out of the Dirac–Maxwell Lagrangian, which describes relativistic electrons together with the electromagnetic field. Variations of fields sit at step 4, early enough to pay off in everything above them. Step 0 needs no page here; every later step builds only on the ones below it.</p>
+  <div>[Diagram: Steps from Calc I up to Dirac-Maxwell QTAIM]</div>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>step: 0</strong></p><p><strong>what to be able to do:</strong> <b>Calc I</b><br>derivatives, integrals, the fundamental theorem; then integration by parts, often taught next</p><p><strong>published here:</strong> —</p><p><strong>still needed:</strong> —</p></td></tr><tr><td><p><strong>step: 1</strong></p><p><strong>what to be able to do:</strong> <b>Fields in space</b><br>partial derivatives, gradient, divergence, Gauss, Green and Stokes</p><p><strong>published here:</strong> <a href="../bg-punctured-greens/">Green’s theorem on a punctured atom</a></p><p><strong>still needed:</strong> a first page on div, grad, curl and the integral theorems</p></td></tr><tr><td><p><strong>step: 2</strong></p><p><strong>what to be able to do:</strong> <b>Linear algebra</b><br>matrices, eigenvalues, quadratic forms</p><p><strong>published here:</strong> <a href="../bg-completing-square/">Completing the square</a></p><p><strong>still needed:</strong> a page on eigenvalue problems</p></td></tr><tr><td><p><strong>step: 3</strong></p><p><strong>what to be able to do:</strong> <b>Many variables</b><br>integrating variables away to reach the electron density</p><p><strong>published here:</strong> <a href="../bg-integrating-out/">Integrating out a variable</a>; <a href="../bg-rdm-cumulant/">Units and reduced density matrices</a></p><p><strong>still needed:</strong> —</p></td></tr><tr><td><p><strong>step: 4</strong></p><p><strong>what to be able to do:</strong> <b>Variations of fields</b><br>functionals, Euler–Lagrange, the action, boundary terms</p><p><strong>published here:</strong> <a href="../bg-calculus-of-variations/">The calculus of variations</a></p><p><strong>still needed:</strong> —</p></td></tr><tr><td><p><strong>step: 5</strong></p><p><strong>what to be able to do:</strong> <b>The shape of ρ</b><br>critical points and the molecular graph</p><p><strong>published here:</strong> <a href="../bg-critical-points/">Critical points and the molecular graph</a></p><p><strong>still needed:</strong> —</p></td></tr><tr><td><p><strong>step: 6</strong></p><p><strong>what to be able to do:</strong> <b>Open atoms</b><br>Schwinger’s principle on a region, zero flux, virial and interaction energies</p><p><strong>published here:</strong> <a href="../bo-spine/">Bader’s atoms and Schwinger</a>; <a href="../qa-zero-flux/">Why zero flux</a>; <a href="../qa-virial/">The virial theorem</a>; <a href="../iqa-model/">Interacting Quantum Atoms</a></p><p><strong>still needed:</strong> —</p></td></tr><tr><td><p><strong>step: 7</strong></p><p><strong>what to be able to do:</strong> <b>Spacetime and fields</b><br>spacetime algebra, Maxwell’s equations from an action</p><p><strong>published here:</strong> <a href="../h2p-sta/">The Dirac electron in spacetime algebra</a></p><p><strong>still needed:</strong> a geometric algebra primer; Maxwell from the action</p></td></tr><tr><td><p><strong>step: 8</strong></p><p><strong>what to be able to do:</strong> <b>Dirac</b><br>the Dirac equation, spin, relativity in heavy atoms</p><p><strong>published here:</strong> <a href="../commentary-cioslowski-dirac/">The Dirac boundary problem</a></p><p><strong>still needed:</strong> the Dirac equation from its Lagrangian</p></td></tr><tr><td><p><strong>step: 9</strong></p><p><strong>what to be able to do:</strong> <b>Dirac–Maxwell QTAIM</b><br>atoms in the chemical Lagrangian, including what is still a convention</p><p><strong>published here:</strong> <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a>; What survives the passage <span>(page currently in review)</span></p><p><strong>still needed:</strong> —</p></td></tr></tbody></table></div>
+  <p>Two honest limits. The published pages listed above were not written as a course, so a newcomer will meet jumps between them. And the last step is not finished physics: for a four-component Dirac electron the choice of atomic surface is still a convention.</p>
+</section>
+
+<section>
+  <h2>15. Exercises</h2>
+  <p><b>Exercise 1.</b> Show that the cycloid of section 4 obeys y(1 + y′²) = 2R.</p>
+  <p><b>Answer.</b> dy/dθ = R sin θ and dx/dθ = R(1 − cos θ), so y′ = sin θ/(1 − cos θ). Then 1 + y′² = 2/(1 − cos θ), using sin²θ + cos²θ = 1. Multiplying by y = R(1 − cos θ) gives 2R.</p>
+  <p><b>Exercise 2.</b> A curve y(x) &gt; 0 is turned about the x axis. Which curves make the area, 2π ∫ y √(1 + y′²) dx, stationary?</p>
+  <p><b>Answer.</b> There is no explicit x, so the Beltrami identity applies: y/√(1 + y′²) = a. Hence y′² = y²/a² − 1, solved by the catenary y = a cosh((x − b)/a). Whether such a curve passes through two given end points depends on where they are.</p>
+  <p><b>Exercise 3.</b> A particle moves in a plane in a potential V(r). Write L in polar coordinates and find the quantity conserved because φ is absent.</p>
+  <p><b>Answer.</b> L = ½m(ṙ² + r²φ̇²) − V(r). The Euler–Lagrange equation for φ says d(mr²φ̇)/dt = 0: the angular momentum.</p>
+  <p><b>Exercise 4.</b> For a free particle, L = ½mẋ², apply the change x → x + ϵt. Find K and the conserved quantity.</p>
+  <p><b>Answer.</b> δL = ϵmẋ = ϵ d(mx)/dt, so K = mx and, with η = t, Q = mẋt − mx. It is constant because the motion is uniform: x(t) = x(0) + ẋt. Dropping K would give a quantity that is not conserved.</p>
+  <p><b>Exercise 5.</b> Repeat step 2 of section 9 with ψ varied instead of ψ*. Then add the two surface terms and compare the result with ∮ n·∇ρ dS, where ρ = ψ*ψ, taking δψ = ψ δλ and δψ* = ψ* δλ for a real constant δλ.</p>
+  <p><b>Answer.</b> The two surface terms are ½∮ δψ* n·∇ψ dS and ½∮ δψ n·∇ψ* dS. With the stated variations their sum is (δλ/2) ∮ n·(ψ*∇ψ + ψ∇ψ*) dS = (δλ/2) ∮ n·∇ρ dS. It vanishes when the flux of ∇ρ through the boundary does, which holds on every zero-flux surface.</p>
+  <p><b>Exercise 6.</b> For the cart of section 7, with u unrestricted, go from rest at x = 1 to rest at the origin in a given time t<sub>f</sub> with the least ∫u²/2 dt. Find u(t).</p>
+  <p><b>Answer.</b> H = p<sub>1</sub>v + p<sub>2</sub>u − u²/2, so u = p<sub>2</sub>, a straight line a + bt. Integrating twice, v = at + bt²/2 and x = 1 + at²/2 + bt³/6. Rest at the origin at t<sub>f</sub> gives a = −6/t<sub>f</sub>² and b = 12/t<sub>f</sub>³. The control is now smooth, with no jump. The path is a cubic in time.</p>
+  <p><b>Exercise 7.</b> With ẋ = u and cost ∫(x² + u²)/2 dt from now to infinity, solve the Hamilton–Jacobi–Bellman equation and check the costate equation.</p>
+  <p><b>Answer.</b> W does not depend on t, and 0 = min<sub>u</sub>[(x² + u²)/2 + W′u]. The minimum is at u = −W′, giving W′² = x². With W ≥ 0 and W(0) = 0, W = x²/2 and u = −x. Then p = −W′ = −x, and ṗ = −ẋ = x, which equals −∂H/∂x for H = pu − (x² + u²)/2.</p>
+  <p><b>Exercise 8.</b> The cart is at the origin but moving with v = 1. What is the least time to bring it to rest there, and when is the switch?</p>
+  <p><b>Answer.</b> The state is above the switching curve and s = √½, so W = v + 2s = 1 + √2. The first arc, u = −1, lasts v + s = 1 + √½; then u = +1 for a time √½.</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>J. Bernoulli, the brachistochrone challenge, <i>Acta Eruditorum</i> (June 1696), and the solutions in the issue of May 1697 <span>[record]</span>.</li>
+    <li>L. Euler, <i>Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes</i> (1744) <span>[record]</span>.</li>
+    <li>J.-L. Lagrange, Essai d’une nouvelle méthode pour déterminer les maxima et les minima des formules intégrales indéfinies, <i>Miscellanea Taurinensia</i> 2 (1760–1761, printed 1762) <span>[record]</span>.</li>
+    <li>L. Euler, Elementa calculi variationum, <i>Novi Commentarii Academiae Scientiarum Petropolitanae</i> 10, 51 (printed 1766) <span>[record]</span>.</li>
+    <li>J.-L. Lagrange, <i>Méchanique analitique</i> (Paris, 1788) <span>[record]</span>.</li>
+    <li>W. R. Hamilton, On a general method in dynamics, <i>Philosophical Transactions of the Royal Society</i> (1834), 247; Second essay, <i>ibid.</i> (1835), 95 <span>[record]</span>.</li>
+    <li>E. Noether, Invariante Variationsprobleme, <i>Nachr. Ges. Wiss. Göttingen, Math.-phys. Kl.</i>, 235 (1918) <span>[record]</span>.</li>
+    <li>E. Schrödinger, Quantisierung als Eigenwertproblem (Erste Mitteilung), <i>Ann. Phys.</i> 79, 361 (1926) <span>[record]</span>.</li>
+    <li>J. Schwinger, The theory of quantized fields. I, <i>Phys. Rev.</i> 82, 914 (1951) <span>[record]</span>.</li>
+    <li>R. Bellman, The theory of dynamic programming, <i>Bull. Amer. Math. Soc.</i> 60, 503 (1954) <span>[record]</span>.</li>
+    <li>R. Bellman, <i>Dynamic Programming</i> (Princeton University Press, 1957) <span>[record]</span>.</li>
+    <li>V. G. Boltyanskii, R. V. Gamkrelidze and L. S. Pontryagin, On the theory of optimal processes (in Russian), <i>Dokl. Akad. Nauk SSSR</i> 110, 7 (1956) <span>[record]</span>.</li>
+    <li>L. S. Pontryagin, V. G. Boltyanskii, R. V. Gamkrelidze and E. F. Mishchenko, <i>The Mathematical Theory of Optimal Processes</i> (Interscience, 1962; Russian original 1961) <span>[record]</span>.</li>
+    <li>M. G. Crandall and P.-L. Lions, Viscosity solutions of Hamilton-Jacobi equations, <i>Trans. Amer. Math. Soc.</i> 277, 1 (1983) <span>[record]</span>.</li>
+    <li>A. P. Peirce, M. A. Dahleh and H. Rabitz, Optimal control of quantum-mechanical systems: existence, numerical approximation, and applications, <i>Phys. Rev. A</i> 37, 4950 (1988) <span>[record]</span>.</li>
+    <li>R. Kosloff, S. A. Rice, P. Gaspard, S. Tersigni and D. J. Tannor, Wavepacket dancing: achieving chemical selectivity by shaping light pulses, <i>Chem. Phys.</i> 139, 201 (1989) <span>[record]</span>.</li>
+    <li>I. M. Gelfand and S. V. Fomin, <i>Calculus of Variations</i> (Prentice-Hall, 1963) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Essays</span>
+  <span><a href="../#section-essays">All Essays</a> · <a href="../bg-calculus-of-variations/">The Calculus of Variations</a> · <a href="../qa-zero-flux/">Zero Flux and Open Atoms</a></span>
+</footer>
+<footer><hr><p><a href="../../essay-variations-first/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<title>How Do the QTAIM Terms Fit Together? · QTAIM</title>
+<meta name="description" content="A short route from the chosen density field to its basins, regional balances, and the larger chemical-Lagrangian research program." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/guide-glossary/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../background/">← Mathematical reference</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Guide · Shared vocabulary</div>
+  <h1>How Do the QTAIM Terms Fit Together?</h1>
+  <p class="lede">Start with a field and a state, find the regions it selects, then keep the regional integral, moving-surface balance, and larger research program distinct. Each entry names its scope and links to a fuller treatment.</p>
+</header>
+
+<section class="prose-sec" aria-labelledby="choose-region">
+  <h2 id="choose-region">Choose a Field and Define Regions</h2>
+  <dl class="glossary">
+    <dt id="bo-reference"><dfn>Born–Oppenheimer reference</dfn></dt>
+    <dd>A BO calculation holds nuclear positions fixed while solving the electronic problem. Use the downstairs label in ℒ<sub>BO</sub> and E<sub>BO</sub>. This is the usual starting point for electron-density QTAIM; a fixed-R mass correction still does not supply quantum nuclear coordinates. Read <a href="../lchem/">The chemical Lagrangian</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+
+    <dt id="selector-field"><dfn>Selector field</dfn></dt>
+    <dd>A selector is the scalar field whose topology defines candidate regions. In ordinary BO QTAIM it is the electronic density ρ(r), and a regular basin boundary obeys ∇ρ · n = 0. That is a stated partition rule; it does not mean every field or variational principle selects the same surface. See <a href="../qa-zero-flux/">the zero-flux condition</a>.</dd>
+
+    <dt id="critical-point"><dfn>Spatial critical point</dfn></dt>
+    <dd>A point where the spatial gradient of the named scalar field vanishes. The Hessian rank and signature describe its local quadratic form when the point is nondegenerate; critical points connect to form the molecular graph. The search result is about the selected field, not a particle location. See <a href="../bg-critical-points/">critical points and the molecular graph</a>.</dd>
+
+    <dt id="ias-boundary"><dfn>Interatomic surface and IAS</dfn></dt>
+    <dd>An interatomic surface is the shared boundary of neighboring basins. For the ordinary density selector it is a zero-flux surface of ∇ρ. When a state and its boundary vary in time, call it a moving IAS and include its normal speed in the population balance. A spatial boundary condition alone does not imply zero particle transport relative to a moving surface. See <a href="../essay-qtaim-in-time/">QTAIM in time</a> and <a href="../research-dirac-transport/">the reviewed study of geometric surface motion</a>.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="integrate-region">
+  <h2 id="integrate-region">Integrate Over a Region</h2>
+  <dl class="glossary">
+    <dt id="punctured-basin"><dfn>Punctured basin</dfn></dt>
+    <dd>For a point nucleus at R<sub>A</sub>, remove a small ball before applying a divergence or Green identity: Ω<sub>A</sub> \ B<sub>ε</sub>(R<sub>A</sub>). The punctured region has an inner spherical boundary whose outward normal points into the hole; keep that flux until the ε → 0 limit is justified. See <a href="../tutorial-punctured-basin/">the punctured-basin guide</a> and <a href="../bg-punctured-greens/">Green's theorem on the punctured basin</a>.</dd>
+
+    <dt id="iqa"><dfn>IQA</dfn></dt>
+    <dd>Interacting Quantum Atoms assigns integrated energy contributions to QTAIM basins and, in the full model, to pairs of basins. Correlated pair terms require pair-density information; the available outputs depend on the input state and the requested tier. A sum over atoms is reported as computed, not forced to the molecular energy. See <a href="../iqa-model/">the IQA model</a> and <a href="../qa-coverage-lchem/">its implementation limits</a>.</dd>
+
+    <dt id="current-balance"><dfn>Current and moving-surface balance</dfn></dt>
+    <dd>For a number density q and current j with ∂<sub>t</sub>q + ∇ · j = s, a region moving with outward normal speed u<sub>n</sub> obeys dN/dt = ∫<sub>Ω</sub>s − ∮<sub>∂Ω</sub>(j − q u<sub>n</sub>) · n dS. The relative flux contains both current through the wall and motion of the wall. The formula is a balance law; choosing q and constructing a basin are separate tasks. See <a href="../essay-qtaim-in-time/">the derivation of the moving population balance</a>.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="extend-model">
+  <h2 id="extend-model">Extend the Field and the Model</h2>
+  <dl class="glossary">
+    <dt id="spacetime-critical"><dfn>Spacetime critical point</dfn></dt>
+    <dd>For a named field q(r,t), a spacetime critical point has all four derivatives with respect to (ct,r) equal to zero. A point moving along a curve of spatial critical points is not automatically an isolated four-dimensional critical point, and neither one by itself proves a change in slice topology. The reviewed examples are controls and prepared states, not an exhaustive molecular locator. See <a href="../research-spacetime-cp-tests/">the spacetime critical-point tests</a> and <a href="../research-toy-spacetime/">the few-parameter model</a>.</dd>
+
+    <dt id="conormal"><dfn>Directed conormal</dfn></dt>
+    <dd>A conormal is a covector normal to a spacetime boundary. With x<sup>0</sup> = ct and the project's West-Coast metric convention, the proposed directed conormal of a moving surface is ν<sub>A,μ</sub> = −η<sub>μν</sub>N<sub>A</sub><sup>ν</sup> = γ<sub>S</sub>(−u<sub>n</sub>/c, n<sub>A</sub>), where γ<sub>S</sub> = (1 − u<sub>n</sub><sup>2</sup>/c<sup>2</sup>)<sup>−1/2</sup>. It records wall sweep and spatial orientation together. The associated Γ<sub>i,j</sub> flux-traction notation is a research proposal, not a production basin API. See <a href="../conventions/">the notation conventions</a> and <a href="../research-dirac-surfaces/">the reviewed surface-variation study</a>.</dd>
+
+    <dt id="sector-fields"><dfn>BO density, Γ<sub>MC</sub>, and J<sub>e</sub><sup>0</sup></dfn></dt>
+    <dd>These name different selector candidates. The usual BO density ρ(r) is the electronic one-particle density at fixed nuclear geometry. The nonrelativistic multicomponent field is Γ<sub>MC</sub>(r) = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub><sup>(1)</sup>(r), built from species one-body number densities in a common body frame. The relativistic electron-sector field is Γ<sub>e</sub>(r) = J<sub>e</sub><sup>0</sup>(r) = ψ<sup>†</sup>ψ; it is not Γ<sub>MC</sub>. Both Γ fields are nonnegative but may vanish. The production basin path is still electron-density based. The stationary Dirac derivation of ∂<sub>n</sub>J<sub>e</sub><sup>0</sup> = 0 is restricted to the component-gradient least-squares representative, a smooth eigenstate in a static scalar potential, a held regular surface, and real-amplitude variations. See <a href="../bg-integrating-out/">marginals and density</a> and <a href="../research-dirac-surfaces/">the J<sup>0</sup> surface derivation</a>.</dd>
+
+    <dt id="rdm-cumulant"><dfn>Reduced density matrices and cumulants</dfn></dt>
+    <dd>A species- and order-labeled RDM records one-particle marginals or higher-particle correlations: for example γ<sub>s</sub><sup>(1)</sup>, Γ<sub>st</sub><sup>(2)</sup>, Γ<sub>epp</sub><sup>(3)</sup> for H<sub>2</sub><sup>+</sup>, and Γ<sub>eHD</sub><sup>(3)</sup> for HD<sup>+</sup>. A cumulant is the correlated remainder relative to a declared one-body product and exchange convention. Pair and three-particle RDMs enrich correlation information; they are not extra terms added to Γ<sub>MC</sub>. State the trace normalization: for ordered particle counting the H<sub>2</sub><sup>+</sup> epp trace is 2 while the unit-normalized joint probability integrates to 1; the eHD trace is 1. See <a href="../bg-rdm-cumulant/">RDMs and cumulants</a> and <a href="../bg-integrating-out/">marginals</a>.</dd>
+
+    <dt id="lchem"><dfn>ℒ<sub>chem</sub></dfn></dt>
+    <dd>Calligraphic ℒ denotes a Lagrangian density; ℒ<sub>chem</sub> is the density for a specified chemical model and its included sectors. Its clamped-nucleus baseline is ℒ<sub>BO</sub>. The full relativistic, field, and quantum-nuclear balance remains a research target with open derivation and validation steps. See <a href="../lchem/">the chemical-Lagrangian overview</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+
+    <dt id="subsystem-l"><dfn>L(Ω)</dfn></dt>
+    <dd>Upright L is the integrated subsystem Lagrangian. In ordinary QTAIM, L(Ω) = ∫<sub>Ω</sub>[K(r) − G(r)] dV. The local densities K(r) and G(r) use the Laplacian and gradient forms of the kinetic energy, respectively. Their integrals give K(Ω) and G(Ω). See <a href="../qa-virial/">the regional virial discussion</a>.</dd>
+
+    <dt id="g-chem"><dfn>𝒢<sub>chem</sub></dfn></dt>
+    <dd>Script 𝒢 denotes the project's geometric algebra; plain G remains the kinetic-energy density or its integral when used in QTAIM. The 𝒢<sub>chem</sub> label names a research program for representing chemical sectors and subsystem observables in that algebra. It does not mean that the full molecular ℒ<sub>chem</sub> calculation or every proposed horizon is implemented in the library. See <a href="../conventions/">the notation contract</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+  </dl>
+</section>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

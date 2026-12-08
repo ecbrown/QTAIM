@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<title>What Does a Zero-Flux Surface Say About Particle Transport? · QTAIM</title>
+<meta name="description" content="A density-gradient condition does not set particle current to zero. An exact hydrogenic 2p example and the signed moving-boundary balance distinguish spatial basin surfaces from particle transport and causal horizons."/>
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/" aria-current="page">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/qa-q071-q088-moving-zero-flux/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Quaestiones</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Zero-Flux Surfaces</div>
+  <h1>What Does a Zero-Flux Surface Say About Particle Transport?</h1>
+  <p class="lede">In QTAIM, zero flux means that the density gradient is tangent to a spatial surface:
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>.
+    It does not mean that the particle current is tangent to that surface. In the exact hydrogenic
+    <math><mrow><mn>2</mn><mi>p</mi></mrow></math>, <math><mrow><msub><mi>m</mi><mi>ℓ</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>
+    state, the azimuthal current crosses every meridional half-plane, although each is a zero-gradient-flux surface.
+    When a boundary moves, its population changes according to current relative to the boundary's own motion.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Which Flux Does QTAIM Set to Zero?</h2>
+  <p>Let <math><mi>ρ</mi></math> be a one-electron number density and <math><mi>𝐣</mi></math> its number current.
+    On a chosen spatial slice, a QTAIM interatomic surface satisfies
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>.
+    This says that the density gradient has no normal component. The current condition
+    <math><mrow><mi>𝐣</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> is a different condition.
+    Neither one implies the other in general.</p>
+  <p>For a stationary state, continuity gives <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>.
+    The signed current through a closed surface then sums to zero, but open patches of that surface can carry
+    nonzero, compensating currents. The example below makes that distinction explicit.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. An Exact 2p Example</h2>
+  <p>In atomic units, a normalized hydrogenic orbital with magnetic quantum number
+    <math><mrow><msub><mi>m</mi><mi>ℓ</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math> is</p>
+  <math display="block"><mrow>
+    <msub><mi>ψ</mi><mrow><mn>2</mn><mi>p</mi><mo>,</mo><msub><mi>m</mi><mi>ℓ</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn></mrow></msub>
+    <mo>(</mo><mi>r</mi><mo>,</mo><mi>θ</mi><mo>,</mo><mi>φ</mi><mo>)</mo><mo>=</mo>
+    <mfrac>
+      <mrow><mi>r</mi><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi><mo>/</mo><mn>2</mn></mrow></msup><mi>sin</mi><mi>θ</mi></mrow>
+      <mrow><mn>8</mn><msqrt><mi>π</mi></msqrt></mrow>
+    </mfrac><msup><mi>e</mi><mrow><mi>i</mi><mi>φ</mi></mrow></msup>
+  </mrow></math>
+  <p>Its density has no azimuthal dependence, while its probability current is azimuthal:
+    <math><mrow><mi>ρ</mi><mo>=</mo><msup><mrow><mo>|</mo><mi>ψ</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>=</mo>
+      <mfrac><mrow><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><msup><mrow><mi>sin</mi><mi>θ</mi></mrow><mn>2</mn></msup></mrow><mrow><mn>64</mn><mi>π</mi></mrow></mfrac></mrow></math>,
+    <math><mrow><mi>𝐣</mi><mo>=</mo><mi>Im</mi><mo>(</mo><msup><mi>ψ</mi><mo>*</mo></msup><mo>∇</mo><mi>ψ</mi><mo>)</mo><mo>=</mo>
+      <mfrac><mi>ρ</mi><mrow><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow></mfrac><msub><mi>𝐞</mi><mi>φ</mi></msub></mrow></math>.</p>
+  <p>A meridional half-plane <math><mrow><mi>φ</mi><mo>=</mo><msub><mi>φ</mi><mn>0</mn></msub></mrow></math> has oriented normal
+    <math><msub><mi>𝐞</mi><mi>φ</mi></msub></math>. Since <math><mi>ρ</mi></math> is independent of
+    <math><mi>φ</mi></math>, its density-gradient flux vanishes at every regular point on that half-plane:
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐞</mi><mi>φ</mi></msub><mo>=</mo>
+      <mfrac><mn>1</mn><mrow><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow></mfrac><mfrac><mrow><mo>∂</mo><mi>ρ</mi></mrow><mrow><mo>∂</mo><mi>φ</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mrow></math>.
+    The signed current through the same half-plane is not zero. With
+    <math><mrow><mi>d</mi><mi>S</mi><mo>=</mo><mi>r</mi><mi>d</mi><mi>r</mi><mi>d</mi><mi>θ</mi></mrow></math>,
+    <math display="block"><mrow>
+      <msub><mi>I</mi><mrow><mi>φ</mi><mn>0</mn></mrow></msub><mo>=</mo>
+      <msubsup><mo>∫</mo><mn>0</mn><mo>∞</mo></msubsup><mi>d</mi><mi>r</mi>
+      <msubsup><mo>∫</mo><mn>0</mn><mi>π</mi></msubsup><mi>d</mi><mi>θ</mi><mi>r</mi><mi>𝐣</mi><mo>⋅</mo><msub><mi>𝐞</mi><mi>φ</mi></msub>
+      <mo>=</mo><mfrac><mn>1</mn><mrow><mn>64</mn><mi>π</mi></mrow></mfrac>
+      <msubsup><mo>∫</mo><mn>0</mn><mo>∞</mo></msubsup><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>−</mo><mi>r</mi></mrow></msup><mi>d</mi><mi>r</mi>
+      <msubsup><mo>∫</mo><mn>0</mn><mi>π</mi></msubsup><mi>sin</mi><mi>θ</mi><mi>d</mi><mi>θ</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>16</mn><mi>π</mi></mrow></mfrac>
+    </mrow></math></p>
+  <p>The result is <math><mrow><mfrac><mn>1</mn><mrow><mn>16</mn><mi>π</mi></mrow></mfrac></mrow></math> electrons per atomic unit of time, for the chosen normal orientation.
+    The flow circulates around the nodal axis. A wedge between two meridional half-planes receives this current through one
+    face and loses the same amount through the other, so its closed-boundary net remains zero. The plane is an exact test
+    of the local condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math>; it is not claimed to be
+    an atomic partition.</p>
+  <p>For this one-electron state, the Bohmian velocity is
+    <math><mrow><msub><mi>𝐯</mi><mi>B</mi></msub><mo>=</mo><mi>𝐣</mi><mo>/</mo><mi>ρ</mi><mo>=</mo>
+      <mfrac><mn>1</mn><mrow><mi>r</mi><mi>sin</mi><mi>θ</mi></mrow></mfrac><msub><mi>𝐞</mi><mi>φ</mi></msub></mrow></math>.
+    Away from the nodal axis, its trajectories circle the nucleus and cross each fixed meridional half-plane once per turn.
+    For many-electron states, the one-electron current is a marginal and does not by itself specify a configuration-space
+    Bohmian trajectory.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>3. When the Surface Moves</h2>
+  <p>Let <math><mrow><mi>Ω</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></math> be a moving region, let
+    <math><mi>𝐧</mi></math> point outward, and let <math><msub><mi>𝐯</mi><mi>S</mi></msub></math> denote the boundary velocity.
+    Write <math><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>=</mo><msub><mi>𝐯</mi><mi>S</mi></msub><mo>⋅</mo><mi>𝐧</mi></mrow></math> for its outward normal speed.
+    Define the enclosed population by <math><mrow><msub><mi>N</mi><mi>Ω</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo>
+      <msub><mo>∫</mo><mrow><mi>Ω</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msub><mi>ρ</mi><mi>d</mi><mi>V</mi></mrow></math>.
+    Continuity, <math><mrow><mo>∂</mo><mi>ρ</mi><mo>/</mo><mo>∂</mo><mi>t</mi><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>,
+    and Reynolds transport give the signed balance</p>
+  <math display="block"><mrow>
+    <mfrac><mrow><mi>d</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+    <msub><mo>∫</mo><mrow><mi>Ω</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msub><mi>ρ</mi><mi>d</mi><mi>V</mi>
+    <mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>Ω</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow></msub>
+    <mo>(</mo><mi>𝐣</mi><mo>−</mo><mi>ρ</mi><msub><mi>𝐯</mi><mi>S</mi></msub><mo>)</mo><mo>⋅</mo><mi>𝐧</mi><mi>d</mi><mi>S</mi>
+  </mrow></math>
+  <p>With the outward-normal convention, positive relative outward flux decreases the population inside.
+    For a fixed region <math><mrow><msub><mi>𝐯</mi><mi>S</mi></msub><mo>=</mo><mn>0</mn></mrow></math> and the balance reduces to
+    <math><mrow><mfrac><mrow><mi>d</mi><msub><mi>N</mi><mi>Ω</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mo>∮</mo><mi>𝐣</mi><mo>⋅</mo><mi>𝐧</mi><mi>d</mi><mi>S</mi></mrow></math>.
+    For a moving density-selected surface, the relative normal flux is
+    <math><mrow><mi>𝐣</mi><mo>⋅</mo><mi>𝐧</mi><mo>−</mo><mi>ρ</mi><msub><mi>v</mi><mi>n</mi></msub></mrow></math>.
+    The condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> selects the surface orientation on each time slice;
+    it does not require <math><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>=</mo><msub><mi>𝐯</mi><mi>B</mi></msub><mo>⋅</mo><mi>𝐧</mi></mrow></math> or make the relative flux vanish.</p>
+  <p>Where <math><mi>ρ</mi><mo>&gt;</mo><mn>0</mn></math>, a one-electron trajectory crosses the moving surface when
+    <math><mrow><msub><mi>𝐯</mi><mi>B</mi></msub><mo>⋅</mo><mi>𝐧</mi><mo>−</mo><msub><mi>v</mi><mi>n</mi></msub><mo>≠</mo><mn>0</mn></mrow></math>.
+    Coincidence of trajectory and surface normal speeds is an additional condition, not a consequence of the QTAIM selector.
+    Away from nodes, trajectories are flow lines of the velocity field; one may cross a separate moving surface without
+    two trajectories crossing each other.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>4. Spatial Selectors and Causal Horizons</h2>
+  <p>A reviewed relativistic result makes the action dependence explicit. For a smooth Dirac eigenstate of the static scalar-potential Hamiltonian in the nuclear frame,
+    the component-gradient ordering of the Dirac least-squares action selects the pointwise condition
+    <math><mrow><msub><mi>∂</mi><mi>n</mi></msub><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
+    on a held regular surface under arbitrary real-amplitude boundary traces. This is a result for that action representative and
+    variation class; it does not set the physical number-current flux to zero. Here <math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msubsup><mi>J</mi><mi>e</mi><mn>0</mn></msubsup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></mrow></math> is the electron-sector density. The reviewed derivation treats phase variation separately
+    in <a href="../research-dirac-surfaces/#component-gradient">the Dirac surface study</a>.</p>
+  <p>A spatial zero-flux surface is also distinct from a spacetime critical point. The latter requires both
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math> and
+    <math><mrow><mo>∂</mo><mi>ρ</mi><mo>/</mo><mo>∂</mo><mi>t</mi><mo>=</mo><mn>0</mn></mrow></math>.
+    Reviewed molecular examples are collected in the <a href="../research-spacetime-cp-tests/">spacetime critical-point study</a>.</p>
+  <p>An event horizon is a null causal boundary fixed by global spacetime structure; in an asymptotically flat spacetime it is the
+    boundary of the causal past of future null infinity. A QTAIM interatomic surface is a spatial density-gradient surface on a
+    chosen time slice. Its time history is not a causal horizon, and its defining condition does not imply one-way transport.</p>
+</section>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

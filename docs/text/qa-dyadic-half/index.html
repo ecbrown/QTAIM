@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</title></head><body><main>
+<header>
+  <div>Questions and Answers · Geometric Algebra</div>
+  <h1>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</h1>
+  <p>Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
+</header>
+
+<section>
+  <h2>1. The Setting</h2>
+  <p>A <b>dyadic</b> here is a 3 × 3 array of numbers M, such as a stress or a matrix of second derivatives. In the geometric algebra 𝒢<sub>chem</sub> vectors can be multiplied, the product is associative, and the square of a vector is a number. The antisymmetric half (ab − ba)/2 of a product of two vectors, or a sum of such halves, is called a bivector; the anticommutator of a and b is ab + ba. We use three pairs of vectors, with lower and upper index. Their products obey</p>
+  <div><span>Rules for the three pairs</span><pre>w_(i) w^(j) + w^(j) w_(i) = 2 δ_(i j)</pre><pre>w_(i) w_(k) + w_(k) w_(i) = 0,   w^(j) w^(l) + w^(l) w^(j) = 0</pre></div>
+  <p>Here δ is 1 when the two indices are equal and 0 otherwise. In particular each w squares to zero. In the library each pair is built from two unit vectors, p with p² = +1 and m with m² = −1, as w = (p + m)/√2 for the lower index and (p − m)/√2 for the upper one. The six unit vectors all anticommute with one another. The anticommutator of a matching pair is then p² − m² = 2, which is the first rule.</p>
+  <p>The <b>commutator</b> of two elements is [a, b] = ab − ba, with no factor in front. The <b>wedge</b> of a pair is the antisymmetric half of the product:</p>
+  <div><span>Wedge of a pair</span><pre>w_(i) ∧ w^(j) = (1)/(2) (w_(i) w^(j) − w^(j) w_(i)) = w_(i) w^(j) − δ_(i
+j)</pre></div>
+  <p>The map to be explained is the following, with a number λ that we leave open.</p>
+  <div><span>The map</span><pre>B_(M) = λ ∑_(i j) M_(i j) w_(i) ∧ w^(j)</pre></div>
+</section>
+
+<section>
+  <h2>2. One Commutator Fixes the Factor</h2>
+  <p><b>Step 1.</b> A number commutes with everything, so the δ in the wedge drops out of any commutator. Add and subtract the middle term w<sub>i</sub>w<sub>k</sub>w<sup>j</sup>:</p>
+  <div><span>A pair acting on a lower vector</span><pre>[w_(i) w^(j), w_(k)] = w_(i) (w^(j) w_(k) + w_(k) w^(j)) − (w_(i) w_(k)
++ w_(k) w_(i)) w^(j)</pre><pre>= 2 δ_(j k) w_(i)</pre></div>
+  <p><b>Step 2.</b> Sum with the coefficients of M.</p>
+  <div><span>The map acting on a vector</span><pre>[B_(M), w_(k)] = 2 λ ∑_(i) M_(i k) w_(i)</pre></div>
+  <p><b>Step 3.</b> We want the bivector to act on vectors exactly as the matrix acts on components, namely to send w<sub>k</sub> to the sum of M<sub>ik</sub>w<sub>i</sub>. That requires 2λ = 1.</p>
+  <div><span>The factor</span><pre>λ = (1)/(2)</pre></div>
+  <p><b>The upper vectors</b> then carry minus the transpose. The same two steps give</p>
+  <div><span>Action on an upper vector</span><pre>[B_(M), w^(l)] = − ∑_(j) M_(l j) w^(j)</pre></div>
+</section>
+
+<section>
+  <h2>3. The Commutators Then Match With No Further Factor</h2>
+  <p><b>Step 1.</b> The commutator with a product follows the product rule, so the results of section 2 give</p>
+  <div><span>Two pairs</span><pre>[w_(i) w^(j), w_(k) w^(l)] = 2 δ_(j k) w_(i) w^(l) − 2 δ_(i l) w_(k)
+w^(j)</pre></div>
+  <p><b>Step 2.</b> Multiply by A<sub>ij</sub>C<sub>kl</sub> and by λ² = 1/4, and sum. With K = AC − CA,</p>
+  <div><span>Sum</span><pre>[B_(A), B_(C)] = (1)/(2) ∑_(i l) K_(i l) w_(i) w^(l)</pre></div>
+  <p><b>Step 3.</b> Replace w<sub>i</sub>w<sup>l</sup> by the wedge plus δ<sub>il</sub>. The extra term is half the trace of K, and the trace of any commutator of matrices is zero.</p>
+  <div><span>Result</span><pre>[B_(A), B_(C)] = B_(K),   K = A C − C A</pre></div>
+</section>
+
+<section>
+  <h2>4. Getting the Matrix Back</h2>
+  <p>Take x = [B<sub>M</sub>, w<sub>k</sub>], which by section 2 is the sum of M<sub>lk</sub>w<sub>l</sub>. Half the anticommutator with an upper vector picks out one entry:</p>
+  <div><span>Recovery</span><pre>(1)/(2) (w^(i) x + x w^(i)) = (1)/(2) ∑_(l) M_(l k) · 2 δ_(i l) = M_(i
+k)</pre></div>
+  <p>This second one half belongs to the first rule of section 1, where the anticommutator of a matching pair is 2.</p>
+</section>
+
+<section>
+  <h2>5. Other Conventions Give Other Factors</h2>
+  <p>Keep the wedge as the antisymmetric half of the product, suppose a matching pair anticommutes to 2κ, and write the commutator as s(ab − ba). Repeating section 2 gives 2κsλ = 1.</p>
+  <table><thead><tr><th>matching pair anticommutes to</th><th>commutator</th><th>factor λ</th></tr></thead><tbody>
+  <tr><td>2 (this project)</td><td>ab − ba</td><td>1/2</td></tr>
+  <tr><td>2</td><td>(ab − ba)/2, often used in geometric algebra</td><td>1</td></tr>
+  <tr><td>1, as for fermion operators</td><td>ab − ba</td><td>1</td></tr>
+  <tr><td>1</td><td>(ab − ba)/2</td><td>2</td></tr>
+  </tbody></table>
+  <p>So the half is not a property of dyadics. Quoting it without both conventions says nothing. With the library’s pairs, using the halved commutator together with λ = 1/2 would be wrong by a factor of two.</p>
+</section>
+
+<section>
+  <h2>6. What No Factor Can Repair</h2>
+  <p>The match holds for sums, commutators and the action on vectors. It does <b>not</b> hold for the ordinary product. Take the matrix E with a single 1 in the first diagonal place, so that EE = E. Then B<sub>E</sub> = λ(x − 1) with x = w<sub>1</sub>w<sup>1</sup>. Since w<sub>1</sub> squares to zero, x² = w<sub>1</sub>(2 − w<sub>1</sub>w<sup>1</sup>)w<sup>1</sup> = 2x, and</p>
+  <div><span>A square that is a number</span><pre>B_(E)^(2) = λ^(2) (x^(2) − 2 x + 1) = λ^(2)</pre></div>
+  <p>It is a pure number, 1/4 for λ = 1/2, and a number is never equal to B<sub>E</sub> for any λ other than zero. Likewise, take the two matrices with a single 1 in the first and in the second diagonal place. Their matrix product is zero, but the product of their bivectors is not: it is a product of four vectors.</p>
+  <p><b>The matrix product does fit another way.</b> Let P be the product, over the three pairs n, of the factors w<sup>n</sup>w<sub>n</sub>/2. Each factor equals its own square, because (w<sup>n</sup>w<sub>n</sub>)² = 2w<sup>n</sup>w<sub>n</sub>, and the factors commute, so P² = P. Moreover w<sup>j</sup>P = 0 and Pw<sub>j</sub> = 0. Putting w<sup>j</sup>w<sub>k</sub> = 2δ<sub>jk</sub> − w<sub>k</sub>w<sup>j</sup> between two copies of P leaves</p>
+  <div><span>Matrix units</span><pre>(e_(i j)) (e_(k l)) = δ_(j k) e_(i l),   e_(i j) = (1)/(2) w_(i) P w^(j)</pre></div>
+  <p>These objects multiply exactly like matrix units, the matrices with a single 1 and zeros elsewhere. None of them is zero: each factor of P is (1 + pm)/2 with the p and m of its pair, so the number part of P is 1/8, and w<sup>i</sup>e<sub>ij</sub>w<sub>j</sub> = 2P for every i and j. They are not bivectors, and here too a one half is required, again because matching pairs anticommute to 2. This construction does not send the unit matrix to the number 1.</p>
+  <p><b>The recovery of section 4 has a blind spot.</b> A product w<sub>1</sub>w<sub>2</sub> of two lower vectors commutes with every lower vector, so the formula returns nothing from it. The map and its recovery are inverse to each other only on the bivectors made of one lower and one upper vector.</p>
+</section>
+
+<section>
+  <h2>7. A Numerical Check With the Library</h2>
+  <p>Part of this was evaluated with the C routines of libqtaim 1.5.0, in double precision: the first rule of section 1, the commutator of section 3 for two arbitrary 3 × 3 matrices A and C, the action and recovery of sections 2 and 4 for A, and the two products of section 6. The first five rows are largest absolute differences; the last four are sizes of coefficients. The other two rules, the action on upper vectors, P, the matrix units and the blind spot were not part of this run.</p>
+  <table><thead><tr><th>quantity</th><th>value</th></tr></thead><tbody>
+  <tr><td>first rule of section 1</td><td>4.4 × 10<sup>−16</sup></td></tr>
+  <tr><td>[B<sub>A</sub>, B<sub>C</sub>] − B<sub>K</sub>, commutator ab − ba</td><td>3.3 × 10<sup>−16</sup></td></tr>
+  <tr><td>the same with the commutator halved, for contrast</td><td>0.485</td></tr>
+  <tr><td>action on the lower vectors</td><td>4.4 × 10<sup>−16</sup></td></tr>
+  <tr><td>recovered matrix − original</td><td>8.9 × 10<sup>−16</sup></td></tr>
+  <tr><td>square of B<sub>E</sub>: its number part</td><td>0.25</td></tr>
+  <tr><td>square of B<sub>E</sub>: everything else</td><td>0</td></tr>
+  <tr><td>product of the two bivectors of section 6: largest coefficient of a product of four unit vectors</td><td>0.25</td></tr>
+  <tr><td>the same product: largest of all other coefficients</td><td>0</td></tr>
+  </tbody></table>
+  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. Machine-checked versions in Lean are being written under the project’s proof standard and have not been approved, so they are not cited here as proof.</p>
+</section>
+
+<footer>
+  <span>QTAIM · Questions and Answers</span>
+  <span>Particles in 𝒢<sub>chem</sub> <span>(page currently in review)</span> · Beyond Dyadics <span>(page currently in review)</span></span>
+</footer>
+<footer><hr><p><a href="../../qa-dyadic-half/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

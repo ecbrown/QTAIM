@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Critical points (3, σ), Poincaré–Hopf, and Bader&#x27;s molecular graph</title></head><body><main>
+<header>
+  <div>Background · Real-Space Density Topology</div>
+  <h1>How Do Critical Points <code>(3, σ)</code> and Poincaré–Hopf Build Bader&#x27;s Molecular Graph?</h1>
+  <p>How do atoms, bonds, rings, and cages emerge from a smooth scalar density in three dimensions?
+    Bader showed that chemical structure is encoded directly in the
+    gradient vector field <code>∇ ρ (𝐫)</code>
+    and the <code>3 × 3</code> second-derivative Hessian matrix of the observable electron density <code>ρ (𝐫)</code>.</p>
+</header>
+
+<section>
+  <h2>1. The Second-Derivative Test in Three Dimensions</h2>
+  <p>Away from point nuclei, <code>ρ (𝐫)</code> is smooth, and a critical point <code>𝐫_(c)</code> is a point where all three first partial derivatives vanish,
+    <code>∇ ρ (𝐫_(c)) = (∂_(x) ρ, ∂_(y) ρ, ∂_(z) ρ) = 𝟎</code>.
+    Expanding <code>ρ (𝐫_(c) + δ 𝐫)</code> to second order by Taylor&#x27;s theorem gives the real symmetric <code>3 × 3</code> Hessian matrix <code>H_(a b) = ∂^(2) ρ / (∂ x_(a) ∂ x_(b))</code> with real eigenvalues <code>λ_(1) ≤ λ_(2) ≤ λ_(3)</code> whose sum is the Laplacian <code>∇^(2) ρ = λ_(1) + λ_(2) + λ_(3)</code>.</p>
+
+  <p>When all three eigenvalues are nonzero (rank <code>ω = 3</code>), the algebraic sum of their signs <code>σ = sgn (λ_(1)) + sgn (λ_(2)) + sgn (λ_(3))</code> yields four non-degenerate <code>(ω, σ)</code> types:</p>
+
+  <div>
+    <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Label (ω,σ): <code>(3, −3)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, −, −)</code></p><p><strong>Local 3D geometry:</strong> Local maximum in all 3 directions</p><p><strong>Chemical role in QTAIM:</strong> Nuclear attractor (or non-nuclear attractor); its basin of attraction is <code>Ω_(A)</code></p></td></tr><tr><td><p><strong>Label (ω,σ): <code>(3, −1)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, −, +)</code></p><p><strong>Local 3D geometry:</strong> Maximum in 2D interatomic plane, minimum along 1D axis</p><p><strong>Chemical role in QTAIM:</strong> Bond critical point (BCP); its two ascending <code>+ λ_(3)</code> trajectories form the bond path, while descending <code>λ_(1), λ_(2)</code> rays sweep out <code>S_(A B)</code></p></td></tr><tr><td><p><strong>Label (ω,σ): <code>(3, +1)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(−, +, +)</code></p><p><strong>Local 3D geometry:</strong> Minimum in a 2D ring surface, maximum perpendicular to ring</p><p><strong>Chemical role in QTAIM:</strong> Ring critical point (RCP), e.g., inside stretched equilateral <code>H_(3)^(+)</code> (<code>R &gt; 1.81   bohr</code>) or cyclopropane</p></td></tr><tr><td><p><strong>Label (ω,σ): <code>(3, +3)</code></strong></p><p><strong>Eigenvalue signs:</strong> <code>(+, +, +)</code></p><p><strong>Local 3D geometry:</strong> Local minimum in all 3 directions</p><p><strong>Chemical role in QTAIM:</strong> Cage critical point (CCP), e.g., inside expanded tetrahedral <code>H_(4)^(3 +)</code> (<code>a &gt; 6.64   bohr</code>) or cubane</p></td></tr></tbody></table>
+  </div>
+
+  <div>
+    <b>Point nuclei vs. finite nuclei:</b>
+    <span>For nonrelativistic wavefunctions at clamped point nuclei in isolated atoms and ordinary molecules, Kato&#x27;s cusp theorem gives <code>(∂ overline(ρ) / ∂ r_(A))_(r_(A) = 0) = − 2 Z_(A) ρ (𝐑_(A))</code>, a conical peak rather than <code>∇ ρ = 𝟎</code>; topologically it acts identically to a <code>(3, − 3)</code> attractor (sink) of <code>+ ∇ ρ</code>, and when finite Gaussian nuclear charge distributions or quantum nuclei are switched on in ℒ<sub>chem</sub>, each nuclear cusp rounds smoothly into a differentiable <code>(3, − 3)</code> maximum.</span>
+  </div>
+</section>
+
+<section>
+  <h2>2. The Poincaré–Hopf Alternating Sum</h2>
+  <p>For any localized molecule in <code>ℝ^(3)</code> whose density decays outward across a large enclosing sphere, the counts of attractors <code>n</code>, bond critical points <code>b</code>, ring critical points <code>r</code>, and cage critical points <code>c</code> obey the exact topological invariant</p>
+
+  <div>
+    <span>Poincaré–Hopf Euler relation on ℝ³</span>
+    <pre>n − b + r − c = 1</pre>
+  </div>
+
+  <p>When nuclear positions or external parameters cross a catastrophe boundary (where one eigenvalue <code>λ_(k) = 0</code>, so <code>ω &lt; 3</code>), critical points appear or annihilate in adjacent pairs—for instance, a <code>(3, − 1)</code> bond saddle meeting a <code>(3, + 1)</code> ring saddle when a three-membered ring opens (<code>Δ b = Δ r = − 1</code>)—preserving <code>n − b + r − c = 1</code> identically.</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2 &amp; 3 <span>[read]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Background</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../#section-ladder">The Ladder</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-critical-points/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

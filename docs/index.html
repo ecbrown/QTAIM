@@ -1,20 +1,19 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="darkreader-lock">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<title>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</title>
-<meta name="description" content="Bader's quantum theory of atoms in molecules, carried term by term through the chemical Lagrangian: Bader's zero-flux atoms as quantum open systems for which Schwinger's action principle holds, local 3D Interacting Quantum Atoms (IQA) across every bond length, and Dirac–Maxwell QTAIM in ℒchem.">
-<link rel="stylesheet" href="assets/home-graphs/viewer.css">
-<link rel="stylesheet" href="assets/fonts/fonts.css">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="darkreader-lock" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E" />
+<title>QTAIM | Atoms in Molecules, in Space and Time</title>
+<meta name="description" content="A guide to Bader's density topology, zero-flux atomic basins, and carefully scoped research on relativistic and time-dependent QTAIM." />
+<link rel="stylesheet" href="assets/home-graphs/viewer.css" />
+<link rel="stylesheet" href="assets/fonts/fonts.css" />
 <style>
 :root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -26,47 +25,67 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body);
   padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
-main { max-width: 1060px; margin: 0 auto; display: grid; gap: 38px; }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
-h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.1; }
-h2 { font-size: 22px; } h3 { font-size: 17.5px; line-height: 1.3; }
-p { margin: 0; max-width: 70ch; }
+main { max-width: 1080px; margin: 0 auto; display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: clamp(32px, 5.4vw, 58px); line-height: 1.04; max-width: 17ch; }
+h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.15; }
+h3 { font-size: 19px; line-height: 1.25; }
+p { margin: 0; max-width: 74ch; }
 a { color: var(--cm); }
 math { font-family: "Noto Sans Math", math; }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.lede { font-size: 18.5px; color: var(--muted); max-width: 66ch; }
-header.hero { display: grid; gap: 14px; padding-top: 6px; }
-.start-card { border-top: 1px solid var(--rule); padding: 24px 0 0; display: grid; gap: 12px; }
-.start-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-.start-card h2 { font-size: clamp(20px, 2.6vw, 25px); }
-.start-card h2 a { color: var(--fg); text-decoration: none; }
-.start-card h2 a:hover { text-decoration: underline; }
-.start-card p { color: var(--muted); font-size: 15.5px; max-width: 76ch; }
-.start-steps { margin: 2px 0 0 0; padding-left: 22px; display: grid; gap: 5px; font-size: 14.5px; color: var(--fg); }
-.start-steps li { line-height: 1.45; }
-.cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding-top: 2px; }
-.btn-primary { display: inline-block; font: 600 14px var(--display); background: var(--cm); color: #ffffff; text-decoration: none; padding: 7px 15px; border-radius: 8px; }
-.btn-primary:hover { opacity: 0.92; }
-.btn-secondary { display: inline-block; font: 600 14px var(--display); background: var(--chip); color: var(--fg); text-decoration: none; padding: 7px 14px; border-radius: 8px; }
-.btn-secondary:hover { text-decoration: underline; }
-.sec-grid { display: grid; gap: 28px; list-style: none; margin: 0; padding: 0; }
-.sec-card { border-top: 1px solid var(--rule); padding: 22px 0 0; display: grid; gap: 10px; }
-.sec-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
-.sec-card h3 { font-size: 20px; } .sec-card h3 a { color: var(--cm); text-decoration: none; }
+.lede { color: var(--muted); font-size: clamp(18px, 2.2vw, 21px); line-height: 1.5; max-width: 68ch; }
+.hero { display: grid; gap: 17px; padding: 28px 0 2px; }
+.hero .eyebrow { color: var(--atom); }
+.hero-note { color: var(--muted); max-width: 72ch; }
+.start-card { border-top: 1px solid var(--rule); padding-top: 23px; display: grid; gap: 13px; }
+.start-card h2 { font-size: 22px; }
+.start-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.start-steps li { display: grid; grid-template-columns: minmax(190px, 0.8fr) 1.7fr; align-items: baseline; gap: 14px; padding: 11px 14px; border-radius: 8px; background: var(--surface); }
+.start-steps a { font-family: var(--display); font-weight: 600; text-decoration: none; }
+.start-steps a:hover { text-decoration: underline; }
+.start-steps span { color: var(--muted); font-size: 14px; }
+.group { display: grid; gap: 17px; }
+.group-intro { color: var(--muted); max-width: 72ch; }
+.spacetime { padding: 27px; border: 1px solid var(--rule); border-radius: 15px; background: var(--surface); }
+.spacetime-head { display: grid; gap: 10px; margin-bottom: 23px; }
+.spacetime-head .eyebrow { color: var(--diff); }
+.research-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.research-card { min-width: 0; padding: 19px; border: 1px solid var(--rule); border-radius: 10px; background: var(--bg); display: grid; align-content: start; gap: 12px; }
+.research-card h3 { max-width: 24ch; }
+.research-card p { font-size: 14.5px; color: var(--muted); }
+.research-card .card-link { font-size: 14px; font-weight: 600; text-decoration: none; }
+.research-card .card-link:hover { text-decoration: underline; }
+.card-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.card-links a { font-size: 13.5px; font-weight: 600; text-decoration: none; }
+.card-links a:hover { text-decoration: underline; }
+.demo { display: grid; grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr); gap: 28px; align-items: start; }
+.demo-copy { display: grid; gap: 12px; }
+.demo-copy p { color: var(--muted); font-size: 14.5px; }
+.qg-pair { min-width: 0; }
+.qg { margin: 0; }
+.qg figcaption { color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.qg figcaption b { color: var(--fg); }
+.sec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 24px; list-style: none; margin: 0; padding: 0; }
+.sec-card { min-width: 0; border-top: 1px solid var(--rule); padding: 17px 2px 3px; display: grid; gap: 7px; }
+.sec-card h3 { font-size: 20px; }
+.sec-card h3 a { text-decoration: none; }
 .sec-card h3 a:hover { text-decoration: underline; }
-.sec-card p { font-size: 14.5px; color: var(--muted); }
-.sec-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 14.5px; }
-.sec-links a { text-decoration: none; }
-.sec-links a:hover { text-decoration: underline; }
-.sec-links .pending-item { color: var(--muted); }
-.badge { font: 500 11.5px var(--mono); letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
-.badge.live { background: var(--diff); color: var(--surface); }
-.group { display: grid; gap: 14px; }
-.how { display: grid; gap: 18px; }
-.how div { display: grid; gap: 4px; }
-.how b { font-family: var(--display); font-weight: 600; }
-.how p { font-size: 14.5px; color: var(--muted); }
-footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 6px; }
+.sec-card p { color: var(--muted); font-size: 14.5px; }
+footer { border-top: 1px solid var(--rule); padding-top: 16px; color: var(--muted); font-size: 13.5px; display: grid; gap: 6px; }
+@media (max-width: 760px) {
+  main { gap: 38px; }
+  .research-grid { grid-template-columns: 1fr; }
+  .demo { grid-template-columns: 1fr; }
+  .spacetime { padding: 20px; }
+}
+@media (max-width: 540px) {
+  body { padding-top: 10px; }
+  .hero { padding-top: 20px; }
+  .start-steps li { grid-template-columns: 1fr; gap: 2px; }
+  .sec-grid { grid-template-columns: 1fr; }
+}
+:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
 .site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
@@ -79,61 +98,80 @@ footer { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
 .site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="./" aria-current="page">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="new/">New</a><a href="introduction/">Introduction</a><a href="iqa/">Atoms</a><a href="ladder/">The Ladder</a><a href="research/">Research</a><a href="essays/">Essays</a><a href="questions/">Q&amp;A</a><a href="background/">Background</a><a href="library/">Library</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="./" aria-current="page">QTAIM</a><div class="nav-links"><a href="introduction/">Foundations</a><a href="research/">Spacetime</a><a href="questions/">Quaestiones</a><a href="ladder/">Benchmarks</a><a href="library/">Library</a><a href="guide-glossary/">Glossary</a><a href="text/">Text edition</a></div></nav>
 <main>
 <header class="hero">
-  <div class="eyebrow">QTAIM · atoms in the chemical Lagrangian</div>
-  <h1>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</h1>
-  <p class="lede">Bader's quantum theory of atoms in molecules, carried through every term of the chemical
-    Lagrangian: real, transferable zero-flux atoms as quantum open systems for which Schwinger's action principle holds,
-    local three-dimensional Interacting Quantum Atoms (IQA) across every bond length, and every electromagnetic,
-    nuclear, and relativistic piece added stepwise to build Dirac–Maxwell QTAIM in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>.</p>
-  <p class="lede"><math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> is the chemical Lagrangian: the equations that govern how chemistry works.</p>
+  <div class="eyebrow">Quantum Theory of Atoms in Molecules</div>
+  <h1>How Do Atoms in Molecules Change in Space and Time?</h1>
+  <p class="lede">Start with the surfaces that define an atom in Bader’s theory. Work out what those surfaces contribute to a regional integral, then follow the atom as its density and boundary move.</p>
 </header>
 
-<section class="group" aria-labelledby="graphs-h">
-  <h2 id="graphs-h">What a Molecule Looks Like in QTAIM</h2>
-  <p class="qg-note">The electron density of a molecule has points where its gradient vanishes, lines of steepest ascent, and surfaces that no such line crosses. Together they give the molecular graph and the atoms. Turn these two to see them; add a plane slice to see the density contours. Drag sideways or use the arrow keys to turn, and point at or tap a critical point to read its values. The thin curves around the atoms are gradient paths, blue from carbon, red from oxygen, teal from hydrogen. In the slices, grey lines are contours of the density at 0.001, 0.002, 0.004, 0.008, 0.02, 0.04, 0.08, 0.14, 0.2, 0.26, 0.32, 0.4, 0.8, 2 and 8 atomic units (as far as each plane reaches them); in mirror planes, blue lines are gradient paths and red lines are traces of surfaces through saddle points. Gaussian functions place the maxima near the nuclei, not exactly on them.</p>
-  <div class="qg-pair">
-    <figure class="qg" data-qgraph="tetrahedrane" data-label="Rotatable molecular graph of tetrahedrane" data-view="14,17" data-layers="points,surfCC">
-      <img class="qg-fallback" src="assets/home-graphs/tetrahedrane.svg" alt="Molecular graph of tetrahedrane with bent carbon-carbon bond paths"/>
-      <figcaption><b>Tetrahedrane, C<sub>4</sub>H<sub>4</sub>.</b> Computed from a restricted Hartree–Fock wavefunction, def2-TZVP basis, geometry optimised at that level. Bond paths, gradient curves, interatomic surfaces (drawn to ρ = 0.001 atomic units or to a saddle point) and contours in three planes; the mirror plane x = y also carries gradient paths.</figcaption>
-    </figure>
-    <figure class="qg" data-qgraph="water" data-label="Rotatable molecular graph of water" data-view="28,16" data-layers="points,curves,surfXH">
-      <img class="qg-fallback" src="assets/home-graphs/water.svg" alt="Molecular graph of water"/>
-      <figcaption><b>Water, H<sub>2</sub>O.</b> Computed from a restricted Hartree–Fock wavefunction, def2-TZVP basis, geometry optimised at that level. The two surfaces cut space into the oxygen atom and two hydrogen atoms; the two slices are the mirror planes of the molecule.</figcaption>
-    </figure>
+<section class="start-card" aria-labelledby="start-h"><h2 id="start-h">From Density to a Regional Action</h2><ol class="start-steps"><li><a href="bo-spine/">Bader’s atoms</a><span>Derive the spatial zero-flux partition and the regional identities for a fixed molecule.</span></li><li><a href="tutorial-punctured-basin/">What does the boundary contribute?</a><span>Remove a sphere around a point nucleus, orient the inner normal, and recover the finite Green term. Check it against an exact cloud model and hydrogen.</span></li><li><a href="research-dirac-surfaces/">The stationary Dirac surface proof</a><span>A fixed regular surface satisfies ∇J⁰ · n = 0 precisely when the component-gradient action is stationary under arbitrary real-amplitude traces in the stated model.</span></li></ol></section>
+
+<section class="spacetime" aria-labelledby="spacetime-h">
+  <div class="spacetime-head">
+    <h2 id="spacetime-h">From a Stationary Basin to Spacetime</h2>
   </div>
-  <div class="qg-key"><span><i class="k-path"></i>bond path</span><span><i class="k-bond"></i>bond critical point</span><span><i class="k-ring"></i>ring critical point</span><span><i class="k-cage"></i>cage critical point</span><span><i class="k-cc"></i>surface between carbons</span><span><i class="k-xh"></i>surface bounding a hydrogen</span></div>
+  <div class="research-grid">
+    <article class="research-card">
+      <div class="eyebrow">Four coordinates</div>
+      <h3>When Is a Density Stationary in Space and Time?</h3>
+      <p>Prepared four-component H₂⁺ states exhibit isolated rank-four critical points. Model densities display all five full-rank signatures and higher-order events in the spatial critical curves.</p>
+      <div class="card-links"><a href="research-spacetime-cp-tests/">Molecular test cases</a><a href="research-toy-spacetime/">Model signatures and degeneracies</a></div>
+    </article>
+    <article class="research-card">
+      <div class="eyebrow">Moving boundaries</div>
+      <h3>What Changes as a Basin Moves?</h3>
+      <p>The relative current through a moving surface determines how the basin population changes, together with any volume source. The research program extends this accounting to Dirac matter, quantum nuclei, and the electromagnetic field.</p>
+      <a class="card-link" href="research/#moving-basins">Read the moving-basin program</a>
+    </article>
+    <article class="research-card">
+      <div class="eyebrow">Coupled matter and fields</div>
+      <h3>What Belongs in the Regional Action?</h3>
+      <p>Compare the fixed-nucleus calculation with the target in which Dirac matter, quantum nuclei, and the electromagnetic field contribute on the same state and basin.</p>
+      <div class="card-links"><a href="lchem/">Follow the terms</a><a href="qa-coverage-lchem/">Check what has been computed</a></div>
+    </article>
+  </div>
 </section>
 
-<section class="start-card" aria-labelledby="start-h"><div class="start-top"><span class="eyebrow">Start here · Quantum open systems &amp; Schwinger's action principle</span><span class="badge live">live</span></div><h2 id="start-h"><a href="bo-spine/">Bader's Atoms and Schwinger's Action Principle</a></h2><p>Bader recognized real, transferable atoms inside molecules as quantum open systems. Zero flux of the density gradient is the condition that defines such an atom, and Schwinger's principle of stationary action then holds for atoms so defined. Their properties are derived step by step with calculus and diagrams, carried across every bond length via local 3D IQA, and extended term by term toward Dirac–Maxwell QTAIM in ℒ<sub>chem</sub>.</p><ol class="start-steps"><li><a href="bo-spine/"><b>Bader's atoms and Schwinger's action principle</b></a>: quantum open systems, step-by-step integration by parts, ∇ρ · n<sub>A</sub> = 0, G = K, and equilibrium virial</li><li><a href="lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> (Dirac–Maxwell QTAIM)</b></a>: organizing every relativistic quantum-mechanical, nuclear, and electromagnetic term added step by step</li><li><a href="iqa-model/"><b>Interacting Quantum Atoms (IQA)</b></a>: local 3D punctured-Maxwell potential energy inside Ω<sub>A</sub> across every geometry, joined across ∂Ω<sub>A</sub> by Green's theorem</li><li><a href="ladder/"><b>The Ladder</b></a>: H₂⁺, HeH⁺, H₂/HD, and H₃⁺ on the Born–Oppenheimer spine, exploring the model terms in ℒ<sub>chem</sub> and the fixed-nucleus electronic leading α³ Bethe-log contact term</li></ol><div class="cta-row"><a class="btn-primary" href="bo-spine/">1. Bader's Atoms →</a><a class="btn-secondary" href="lchem/">2. ℒ<sub>BO</sub> → ℒ<sub>chem</sub> →</a><a class="btn-secondary" href="iqa-model/">3. IQA Model →</a><a class="btn-secondary" href="ladder/">4. The Ladder →</a></div></section>
+<section class="group" aria-labelledby="spatial-h">
+  <div class="demo">
+    <div class="demo-copy">
+      <div class="eyebrow">Spatial QTAIM</div>
+      <h2 id="spatial-h">A Molecular Graph, Built from Density</h2>
+      <p>Critical points organize the gradient paths and zero-flux surfaces that define the atoms. Rotate the water graph, toggle its layers, or select a critical point to inspect its values.</p>
+      <p>The displayed scene comes from a restricted Hartree–Fock wavefunction with a def2-TZVP basis at a geometry optimized at that level.</p>
+    </div>
+    <div class="qg-pair">
+      <figure class="qg" data-qgraph="water" data-label="Rotatable molecular graph of water" data-view="28,16" data-layers="points,curves,surfXH">
+        <img class="qg-fallback" src="assets/home-graphs/water.svg" alt="Molecular graph of water with critical points, bond paths, and surfaces bounding its atoms" />
+        <figcaption><b>Water, H<sub>2</sub>O.</b> The zero-flux surfaces and mirror-plane slices show one spatial partition and its molecular graph.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
 
 <section class="group" aria-labelledby="sections-h">
   <h2 id="sections-h">Explore the Site</h2>
-  <ul class="sec-grid"><li class="sec-card"><div class="sec-top"><h3><a href="new/">New: Relativistic Dirac–Maxwell Atoms</a></h3><span class="badge live">4 live</span></div><p>Straight from Bader (1990) to relativistic Surface A (∇J⁰ · n = 0): conserved probability continuity, Maxwell Gauss closure, multivector 𝒢<sub>chem</sub> traction and spin–orbit torque, curved magnetic surface transport, and four-component heavy-diatomic benchmarks.</p><ul class="sec-links"><li>→ <a href="research-oneelec-surfaces/">Which Zero-Flux Surface Defines a Relativistic Atom in a One-Electron Heavy Diatomic?</a></li><li>→ <a href="research-ga-multivector-stress/">What Does Full Multivector 𝒢<sub>chem</sub> Resolve Beyond 3×3 Dyadics on Relativistic Open Atoms, and What Remains a Surface Selector Choice?</a></li><li>→ <a href="research-dirac-transport/">How Does a Relativistic Zero-Flux Surface Move, Twist, and Respond to a Magnetic Field?</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="introduction/">Introduction</a></h3><span class="badge live">2 live</span></div><p>Bader&#x27;s atoms as quantum open systems: zero flux defines them, and Schwinger&#x27;s action principle then holds for them.</p><ul class="sec-links"><li>→ <a href="bo-spine/">Bader's Atoms and Schwinger's Action Principle</a></li><li>→ <a href="lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub>: Organizing What Gets Added Step by Step</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="iqa/">Interacting Quantum Atoms</a></h3><span class="badge live">1 live</span></div><p>Partitioning potential energy across Bader&#x27;s basins at every bond length from the local 3D electric field inside Ω<sub>A</sub>, joined across ∂Ω<sub>A</sub> by Green&#x27;s theorem on a punctured atom.</p><ul class="sec-links"><li>→ <a href="iqa-model/">The Interacting Quantum Atoms Model</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="ladder/">The Ladder</a></h3><span class="badge live">23 live</span></div><p>Interactive molecule studies span H₂⁺ and HD⁺ model terms, HeH⁺ and H₂/HD in Exponential-Type Orbitals, polyatomic H₃⁺ in Explicitly Correlated Gaussians, exploding H₄³⁺, and six exact toys. The current H₂⁺/HD⁺ radiative output is the fixed-nucleus leading electronic α³ Bethe-log term only.</p><ul class="sec-links"><li>→ <a href="h2p-bo/">H₂⁺ within Born–Oppenheimer, in Exponential-Type Orbitals</a></li><li>→ <a href="hehp-bo/">HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals</a></li><li>→ <a href="h2-bo/">H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="research/">Research</a></h3><span class="badge live">23 live</span></div><p>Original theorems, cusp-exact solvers, analytical zero-flux surface transport and relativistic magnetic response, certified critical points in ℝ³ and 4D spacetime, and foundational literature dialogues.</p><ul class="sec-links"><li>→ <a href="research-bader-keith/">Analytical Zero-Flux Surface Transport, Asymptotic Outer-Cone Closure, and Magnetic Response: From CSGT to Four-Component Dirac–Maxwell Theory</a></li><li>→ <a href="research-certified-critical-points/">Certified Critical-Point Theorems in 3D Space and 4D Spacetime: Whole-Space Krawczyk Completeness and Invariant (4, σ) Catastrophes</a></li><li>→ <a href="research-moving-surface-control/">Moving Zero-Flux Surface Reynolds Continuity and Subsystem-Steered Laser Optimal Control</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="essays/">Essays</a></h3><span class="badge live">6 live</span></div><p>Conceptual essays on exact benchmark ladders, the boundaries of ℒ<sub>chem</sub>, and open quantum subsystems in chemistry.</p><ul class="sec-links"><li>→ <a href="essay-simplest-first/">Why Start with the Simplest Molecules Before Heavy Chemistry?</a></li><li>→ <a href="essay-outside-lchem/">What Lies Outside the Chemical Lagrangian — And the Path Back</a></li><li>→ <a href="essay-variations-first/">In Praise of the Calculus of Variations: One Move, Many Equations</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="questions/">Questions and Answers</a></h3><span class="badge live">14 live</span></div><p>Step-by-step calculus answers on zero-flux surfaces, Bader&#x27;s equilibrium virial, stretched-bond correlation, and where 1/r₁₂ lives in ℒ<sub>chem</sub>.</p><ul class="sec-links"><li>→ <a href="qa-where-is-potential/">Where Do Coulomb Attraction and Repulsion Live Inside ℒ<sub>chem</sub>?</a></li><li>→ <a href="qa-zero-flux/">Why Does Bader's Zero-Flux Condition Define an Open Quantum Atom?</a></li><li>→ <a href="qa-virial/">When Does Bader's Virial Theorem E(Ω<sub>A</sub>) = −T(Ω<sub>A</sub>) Hold, and How Does IQA Extend It?</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="background/">Background</a></h3><span class="badge live">11 live</span></div><p>Self-contained reference derivations on units, reduced density matrices, density critical points, and punctured-basin vector calculus.</p><ul class="sec-links"><li>→ <a href="bg-rdm-cumulant/">Units, Reduced Density Matrices (ρ, ρ₂, ρ<sub>xc</sub>), and Cumulant Modes</a></li><li>→ <a href="bg-critical-points/">Critical Points (3, σ), Poincaré–Hopf, and Bader's Molecular Graph</a></li><li>→ <a href="bg-punctured-greens/">Green's Theorem on a Punctured Atomic Basin (Ω<sub>A</sub> \ B<sub>ε</sub>)</a></li></ul></li><li class="sec-card"><div class="sec-top"><h3><a href="library/">The C17 &amp; WL15 Library</a></h3><span class="badge live">C17 + WL15 · MIT</span></div><p>Triple-Stack QTAIM and 3D IQA in portable ISO C17 (OpenMP + native OS threads + single-file amalgamation) and Wolfram Language 15, governed by CONVENTIONS.md and the QTAIM-WFX-3.0 wavefunction standard. Lean proofs of its mathematics are being added.</p><ul class="sec-links"><li>→ <a href="conventions/">Authoritative Conventions, Seven Principles &amp; Triple-Stack Contract</a></li><li>→ <a href="wfx-standard/">QTAIM-WFX-3.0 &amp; Wide-WFN Wavefunction Standard</a></li></ul></li></ul>
-</section>
-
-<section class="group" aria-labelledby="how-h">
-  <h2 id="how-h">How Each Page Is Made</h2>
-  <div class="how">
-    <div><b>The Lagrangian first</b><p>Each study starts from the chemical Lagrangian of its regime, then derives the molecule and its open quantum atoms step by step.</p></div>
-    <div><b>The molecular graph, always</b><p>Interactive pages draw Bader's molecular graph in two and three dimensions from one neutral scene verified across Python and JavaScript.</p></div>
-    <div><b>Numbers only from computations</b><p>Every reported value comes from a provenanced calculation, checked against an exact limit or an independent second route.</p></div>
-    <div><b>Reviewed before it appears</b><p>Every article and interactive page goes live only after an independent re-derivation of its mathematics, numbers, and citations.</p></div>
-  </div>
+  <ul class="sec-grid"><li class="sec-card"><h3><a href="introduction/">Foundations</a></h3><p>Start with Bader’s density topology, zero-flux surfaces, and properties of a spatial basin.</p></li><li class="sec-card"><h3><a href="research/">Spacetime</a></h3><p>Read the stationary Dirac surface proof, the rank-four density critical points, and the balance for a moving atom.</p></li><li class="sec-card"><h3><a href="questions/">Quaestiones</a></h3><p>Worked questions on what defines an atom, what crosses its boundary, and what the available data can establish.</p></li><li class="sec-card"><h3><a href="ladder/">Benchmarks</a></h3><p>Use reproducible examples to compare topology, basin integrals, field response, and the effects of quantum nuclei.</p></li><li class="sec-card"><h3><a href="library/">Library</a></h3><p>Find the API, the three implementation paths, and the conventions for reproducing numerical results.</p></li></ul>
 </section>
 
 <footer>
-  <div>The book in preparation: <i>Atoms in the Chemical Lagrangian</i>, by Eric Brown. This site will be its interactive edition.</div>
+  <div>The book in preparation: <i>Atoms in the Chemical Lagrangian</i>, by Eric Brown.</div>
   <div>Text and figures: CC BY 4.0. Code: MIT.</div>
 </footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
-<script src="assets/home-graphs/tetrahedrane.js"></script>
 <script src="assets/home-graphs/water.js"></script>
 <script src="assets/home-graphs/viewer.js"></script>
 </body>

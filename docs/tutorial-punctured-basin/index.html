@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<title>The Punctured Atomic Basin · QTAIM</title>
+<meta name="description" content="A worked tutorial on excising a point nucleus, orienting the inner normal, recovering the finite Green boundary term, and testing a basin integral." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math { font-family: "Noto Sans Math", "STIX Two Math", math; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/tutorial-punctured-basin/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../iqa/">← Interacting Quantum Atoms</a></div>
+<main class="article punctured-tutorial">
+<header class="art-head">
+  <div class="eyebrow">Foundations · Regional potential energy</div>
+  <h1>What Does a Puncture Contribute to an Atomic Basin?</h1>
+  <p class="lede">Cut a small sphere around a point nucleus and apply Green’s identity to the region outside it. As that sphere shrinks, its contribution to the surface integral approaches a finite energy. Follow the normal, derive the term, then check the calculation against a charge cloud with an exact answer.</p>
+</header>
+<nav class="prose-sec" aria-label="Tutorial contents">
+  <h2>On This Page</h2>
+  <ul>
+    <li><a href="#geometry">Orient the surfaces</a></li>
+    <li><a href="#subtraction">Remove the nuclear self-field</a></li>
+    <li><a href="#green">Integrate by parts</a></li>
+    <li><a href="#pair">Relate the field integral to IQA</a></li>
+    <li><a href="#cloud">Work a complete charge-cloud example</a></li>
+    <li><a href="#hydrogen">Check the one-electron case</a></li>
+    <li><a href="#numerics">Test a numerical calculation</a></li>
+  </ul>
+</nav>
+<section class="prose-sec" id="geometry">
+  <h2>1. Orient the Surfaces</h2>
+  <p>Take a spatial basin Ω<sub>A</sub> with a piecewise smooth boundary and fixed point nuclei strictly inside their respective basins. Use atomic units with Coulomb potential Z<sub>C</sub>/r<sub>C</sub>. Clip the basin at a large sphere B<sub>R</sub> and remove disjoint balls of radius ε about the nuclei inside it. Choose ε small enough that the balls miss the basin boundary and the clipping sphere.</p>
+  <div class="eq-box">
+    <math display="block" aria-label="D epsilon R equals basin Omega A intersect ball B R, minus the union of the small balls. On each inner sphere the outward normal equals minus r hat.">
+      <mrow><msub><mi>D</mi><mrow><mi>ε</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>=</mo><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>∩</mo><msub><mi>B</mi><mi>R</mi></msub><mo>)</mo><mo>∖</mo><munder><mo>⋃</mo><mi>C</mi></munder><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>C</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>𝐧</mi><mtext>inner</mtext></msub><mo>=</mo><mo>−</mo><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>C</mi></msub></mrow>
+    </math>
+  </div>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/geometry/punctured-basin-normals.png" width="950" alt="Cross-section of two basins. The normal on the puncture points from the integration domain into the hole toward its nuclear center. The radial vector points oppositely, from the nucleus into the domain." loading="lazy" />
+    <figcaption>The outward normal leaves the integration domain. On the wall of the hole that direction is toward the nucleus. On the interatomic surface it is toward the neighboring basin.</figcaption>
+  </figure>
+  <p>The boundary has three pieces. The interatomic surface is selected by the density-gradient condition ∇ρ · n = 0. The cut at R bounds the numerical domain. The artificial inner sphere at ε makes the classical divergence theorem applicable off the nuclear point. Each surface has its own normal and must appear in the integration by parts.</p>
+</section>
+<section class="prose-sec" id="subtraction">
+  <h2>2. Remove the Nuclear Self-Field Before Integrating</h2>
+  <p>For a point nucleus at <strong>R</strong><sub>C</sub>, set r<sub>C</sub> = |<strong>r</strong> − <strong>R</strong><sub>C</sub>| and <strong>E</strong><sub>C</sub> = Z<sub>C</sub> r̂<sub>C</sub>/r<sub>C</sub><sup>2</sup>. Its squared field behaves as r<sub>C</sub><sup>−4</sup>. The radial measure contributes r<sub>C</sub><sup>2</sup>, leaving a divergent integral proportional to 1/ε. The field expression for Coulomb energy subtracts each such bare self-field.</p>
+  <pre>8π u_F = |E_tot|² − Σ_C |E_C|² + Σ_ν λ_ν |E_ν|²
+
+Near nucleus C, E_tot = E_C + E_reg:
+
+|E_tot|² − |E_C|² = 2 E_C · E_reg + |E_reg|².</pre>
+  <p>Here <strong>E</strong><sub>reg</sub> includes the electronic field and all other nuclear fields. The last sum in u<sub>F</sub> represents the pair-density correction described below. With bounded regular and mode fields near the nucleus, the remaining singularity is at worst O(r<sub>C</sub><sup>−2</sup>). Its absolute integral within radius ε is O(ε), since dV = r<sub>C</sub><sup>2</sup> dr<sub>C</sub> dω. Extra symmetry can improve that order. Evaluate the expanded expression directly so the numerical result never subtracts two nearly equal terms of order r<sub>C</sub><sup>−4</sup>.</p>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/benchmarks/01-point-self-vs-finite-cross.png" width="950" alt="On a log-log plot of radial shell energy, the point self-field rises as the inverse square of radius. The absolute cross-field integral and its upper bound are constant for a uniform regular field." loading="lazy" />
+    <figcaption>For a locally uniform regular field the signed cross term cancels over the full sphere. Its absolute shell integral is constant, so the integral over a short radial interval remains finite even without cancellation.</figcaption>
+  </figure>
+</section>
+<section class="prose-sec" id="green">
+  <h2>3. Integrate by Parts and Take the Inner Limit</h2>
+  <p>Let u = φ and <strong>v</strong> = <strong>E</strong> = −∇φ, with source q and ∇ · <strong>E</strong> = 4πq. Use the product rule before rearranging. Everywhere in the punctured domain, a bare nuclear field has q = 0.</p>
+  <pre>∇ · (u v) = v · ∇u + u (∇ · v).
+Integrate over D. The divergence theorem gives
+
+∫_D v · ∇u dV = ∮_(∂D) u v · n dS − ∫_D u (∇ · v) dV.
+
+Substitute v · ∇u = −|E|² and ∇ · v = 4πq.
+Divide by −8π and rearrange:
+
+∫_D |E|²/(8π) dV = (1/2) ∫_D q φ dV − (1/(8π)) ∮_(∂D) φ E · n dS.</pre>
+  <p>Apply the identity to the total field, the subtracted bare fields, and the pair modes. With electron number density ρ, the smooth signed source of the total field away from nuclei is −ρ. The complete finite-domain identity is</p>
+  <pre>S_F = φ_tot E_tot − Σ_C φ_C E_C + Σ_ν λ_ν φ_ν E_ν.
+
+∫_D u_F dV = (1/2) ∫_D [−ρ φ_tot + Σ_ν λ_ν g_ν φ_ν] dV
+              − (1/(8π)) ∮_(∂D) S_F · n dS.</pre>
+  <p>The leading part of <strong>S</strong><sub>F</sub> on the inner sphere is φ<sub>reg</sub><strong>E</strong><sub>C</sub>. Indeed, the expansion cancels φ<sub>C</sub><strong>E</strong><sub>C</sub> and leaves φ<sub>reg</sub><strong>E</strong><sub>C</sub> + φ<sub>C</sub><strong>E</strong><sub>reg</sub> + O(1). The second term is O(ε<sup>−1</sup>), so its surface integral tends to zero. In the leading term, use φ<sub>reg</sub>(<strong>R</strong><sub>C</sub>) + O(ε), substitute the inward radial normal, and multiply by dS = ε<sup>2</sup> dω.</p>
+  <pre>−(1/(8π)) ∮_inner φ_reg E_C · n_inner dS
+ = −(1/(8π)) ∫ φ_reg (−Z_C/ε²) ε² dω
+ → +(1/(8π)) φ_reg(R_C) Z_C (4π)
+ = +(1/2) Z_C φ_reg(R_C).</pre>
+  <p>The electronic part of φ<sub>reg</sub> is negative. The plus sign in the formula therefore gives a negative electron–nucleus contribution. The other half of the within-basin electron–nucleus energy comes from the volume term. This is the sign to check first in a new implementation.</p>
+</section>
+<section class="prose-sec" id="pair">
+  <h2>4. Relate the Field Integral to the Pairwise IQA Energy</h2>
+  <p>Use an ordered pair density ρ<sub>2</sub> with integral N(N − 1). For a real symmetric factorization, write ρ<sub>2</sub>(r,r′) = ρ(r)ρ(r′) + Σ<sub>ν</sub> λ<sub>ν</sub> g<sub>ν</sub>(r)g<sub>ν</sub>(r′). Each mode potential φ<sub>ν</sub>(r) is the Coulomb potential of g<sub>ν</sub>. Then −ρφ<sub>e</sub> + Σ<sub>ν</sub> λ<sub>ν</sub>g<sub>ν</sub>φ<sub>ν</sub> is the Coulomb integral of ρ<sub>2</sub>(r,r′) over r′. The prefactor 1/2 removes double counting. A finite or approximate mode representation inherits the accuracy of that pair model.</p>
+  <p>After the cutoff is removed in an isolated molecule, the smooth-source integral plus the inner-sphere terms gives V<sub>pot</sub>, the IQA assignment of intra-atomic and half interatomic pair energies. Define the interatomic flux correction using the outward normal of basin A. Green’s identity gives</p>
+  <pre>ΔV_surf(Ω_A) = (1/(8π)) ∫_(interatomic surface) S_F · n_A dS,
+V_field(Ω_A) = V_pot(Ω_A) − ΔV_surf(Ω_A).</pre>
+  <p>Two adjacent basins share the same field and surface, with opposite normals. Their interatomic contributions sum to zero even when each is nonzero.</p>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/geometry/shared-ias-opposite-flux.png" width="950" alt="Two adjacent basins share a surface. Their outward normals are opposite at the same point. The same boundary vector therefore has equal and opposite projections." loading="lazy" />
+    <figcaption>Density-gradient zero flux selects the interatomic surface. Cancellation of the Green boundary term follows from the shared geometry and its opposite orientations.</figcaption>
+  </figure>
+</section>
+<section class="prose-sec" id="cloud">
+  <h2>5. Work a Complete Charge-Cloud Example</h2>
+  <p>Put a unit point charge at the center of a classical sphere of radius 1 carrying uniform charge −1. The enclosed cloud charge is −r<sup>3</sup> for r ≤ 1, so Gauss’s law gives its signed radial field −r inside and −1/r<sup>2</sup> outside. With φ<sub>cloud</sub>(∞) = 0, integrate dφ/dr = −E<sub>r</sub> inward and match at 1 to obtain φ<sub>cloud</sub> = −(3 − r<sup>2</sup>)/2 inside. Keep its classical field self-energy for this check.</p>
+  <pre>With 0 &lt; ε &lt; 1 &lt; R, the radial field-energy integrand is
+  4πr²u_F = −r + r⁴/2    for ε &lt; r &lt; 1,
+  4πr²u_F = −1/(2r²)    for 1 &lt; r &lt; R.
+
+∫_ε^1 (−r + r⁴/2) dr = [−r²/2 + r⁵/10]_ε^1
+                      = −2/5 + ε²/2 − ε⁵/10.
+∫_1^R −1/(2r²) dr    = [1/(2r)]_1^R = −1/2 + 1/(2R).
+
+U(ε,R) = −9/10 + ε²/2 − ε⁵/10 + 1/(2R).</pre>
+  <p>Green’s identity gives a second route. The smooth charge density is −3/(4π) inside. For its energy integrate <code>−(3/2) r² [1/r − (3 − r²)/2]</code> between ε and 1. On the inner sphere evaluate the subtracted product <code>φ_tot E_tot − 1/ε³</code> in the radial direction and multiply by <code>+ε²/2</code>. At R the total field is zero and the remaining subtraction gives <code>+1/(2R)</code>.</p>
+  <table>
+    <caption>Signed terms of the exact finite-domain Green ledger</caption>
+    <thead><tr><th scope="col">Term</th><th scope="col">Finite-domain value</th><th scope="col">Limit</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Smooth-source volume</th><td>−3/20 + 3ε²/4 − 3ε³/4 + 3ε⁵/20</td><td>−3/20</td></tr>
+      <tr><th scope="row">Inner sphere</th><td>−3/4 − ε²/4 + 3ε³/4 − ε⁵/4</td><td>−3/4</td></tr>
+      <tr><th scope="row">Exterior sphere</th><td>+1/(2R)</td><td>0</td></tr>
+      <tr><th scope="row">Sum</th><td>−9/10 + ε²/2 − ε⁵/10 + 1/(2R)</td><td>−9/10</td></tr>
+    </tbody>
+  </table>
+  <p>Check the inner limit using the short formula from step 3. With φ<sub>cloud</sub>(0) = −3/2 and Z = 1 it gives −3/4, exactly the inner entry. The finite value −9/10 is also the direct sum of the cloud–nucleus interaction −3/2 and the cloud self-energy 3/5.</p>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/benchmarks/02-uniform-cloud-punctured-energy.png" width="950" alt="With a fixed puncture, the radial field integral approaches the exact full energy as the outer radius grows, up to the small missing inner volume. Adding the two omitted volume terms recovers minus nine tenths of a hartree." loading="lazy" />
+    <figcaption>Compare the missing inner volume against ε², and the missing outer tail against 1/R. The example gives an exact rate and coefficient for each cutoff.</figcaption>
+  </figure>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/benchmarks/03-green-boundary-sphere-terms.png" width="950" alt="The plotted inner Green flux with radial normal plus r hat tends to minus three quarters of a hartree. The corresponding outer radial flux tends to zero." loading="lazy" />
+    <figcaption>The plot uses the radial normal +r̂ and divides the surface flux by 8π. For the hole, switching to the outward normal of the punctured domain and inserting the minus sign in Green’s identity leaves the plotted contribution unchanged.</figcaption>
+  </figure>
+</section>
+<section class="prose-sec" id="hydrogen">
+  <h2>6. Check That a One-Electron Atom Has No Pair Repulsion</h2>
+  <p>For H 1s, ρ = exp(−2r)/π and ρ<sub>2</sub> = 0. The choice g = ρ, λ = −1 cancels the electronic field square exactly. With Q(r) = ∫<sub>0</sub><sup>r</sup> 4πs²ρ(s) ds, the signed electron field is −Q(r)/r² and the remaining radial energy integrand is −Q(r)/r².</p>
+  <pre>d(Q/r)/dr = Q′/r − Q/r².
+
+−∫_0^∞ Q/r² dr = [Q/r]_0^∞ − ∫_0^∞ Q′/r dr
+                = −4 ∫_0^∞ r exp(−2r) dr
+                = −1 hartree.</pre>
+  <p>The boundary evaluation vanishes since Q = O(r³) at small r and Q approaches 1 at infinity. For the last integral, use u = r and dv = exp(−2r) dr. Then v = −exp(−2r)/2, and the integral is <code>[−r exp(−2r)/2]_0^∞ + (1/2)∫_0^∞ exp(−2r) dr = 1/4</code>. In the Green ledger, the volume and inner sphere each supply −1/2 hartree. This checks the pair-mode sign and the inner normal using a quantum density.</p>
+</section>
+<section class="prose-sec" id="numerics">
+  <h2>7. Test a Numerical Calculation</h2>
+  <ol>
+    <li>Choose a clipping radius R and disjoint inner balls. Keep the basin wall fixed while you refine ε and R separately.</li>
+    <li>Evaluate the expanded field expression with analytic Coulomb fields. Integrate the punctured volume and track its quadrature error.</li>
+    <li>Independently integrate the smooth-source term and the inner, interatomic, and exterior surface terms. Compare the signed, finite-domain sum against the direct field result before taking limits.</li>
+    <li>Integrate each shared patch once with both orientations, or compare the two independently generated patches. Report the raw signed mismatch and the aggregate closure residual.</li>
+    <li>Compare smaller ε at fixed R, larger R at fixed ε, and finer quadrature at fixed geometry. Record the pair approximation and field conventions with the results.</li>
+  </ol>
+  <figure class="diagram-box">
+    <img src="../assets/bg-punctured-greens/geometry/truncation-cap-vs-ias.png" width="950" alt="The finite outer clipping cap, shared interatomic boundary and inner puncture are three distinct pieces of the basin boundary." loading="lazy" />
+    <figcaption>The outer cap has no neighboring atom to cancel it. For an isolated Coulomb problem its flux vanishes at infinity. Retain it at finite R and recheck the limit for an applied field.</figcaption>
+  </figure>
+  <p>The C function <code>qtaim_eval_maxwell_fields_batch</code> evaluates the local field expression. The basin routine integrates that field by ray cubature. Its current <code>dV_surf</code> field is initialized to zero, so an independent interatomic surface calculation is required for a measured field-to-IQA correction.</p>
+  <h3>From a Fixed Volume to a Moving Basin</h3>
+  <p>A moving-basin calculation tracks the current and the motion of each boundary piece. For a conserved density, the outward transport across a moving surface is the normal current minus the density times the outward normal speed. The static QTAIM selector ∇ρ · n = 0 supplies a geometric boundary condition. Extending the static calculation above to a spacetime balance would require independent calculations of the physical current and boundary velocity.</p>
+</section>
+<section class="prose-sec">
+  <h2>Further Reading</h2>
+  <ul>
+    <li><a href="../bg-punctured-greens/">Green’s theorem on a punctured atomic basin</a> derives the basin-indexed electron and nuclear terms.</li>
+    <li><a href="../iqa-model/">The local field formulation</a> explains the potential-energy partition and its pair-density assumptions.</li>
+    <li>Blanco, Martín Pendás and Francisco, <cite>Interacting Quantum Atoms: A Correlated Energy Decomposition Scheme Based on the Quantum Theory of Atoms in Molecules</cite>, <i>J. Chem. Theory Comput.</i> 1, 1096–1109 (2005). <a href="https://doi.org/10.1021/ct0501093">doi:10.1021/ct0501093</a>.</li>
+  </ul>
+</section>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

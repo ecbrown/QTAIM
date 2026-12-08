@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Anderson–Ayers ∇·Q ambiguity and four structural resolutions</title></head><body><main>
+<header>
+  <div>Research · Variational Foundations of ℒ<sub>chem</sub></div>
+  <h1>The Anderson–Ayers <code>∇ ⋅ 𝐐</code> Ambiguity and Four Structural Resolutions</h1>
+  <p>In whole-space field theory, adding a spatial divergence <code>∇ ⋅ 𝐐 (𝐫, t)</code>
+    to a Lagrangian density leaves the bulk equations of motion unchanged because the integral of <code>∇ ⋅ 𝐐</code>
+    over all <code>ℝ^(3)</code> vanishes at infinity. Over a finite open subsystem <code>Ω_(A)</code>,
+    however, that same divergence deposits a boundary flux <code>∮_(∂ Ω_(A)) 𝐐 ⋅ 𝐧_(A)   d S</code>.
+    Building on Cohen&#x27;s (1979) phase-space classification of local kinetic energies, Anderson, Ayers, and Rodríguez Hernández (2010),
+    Shahbazian (2018), and Anderson and Ayers (2018) showed clearly that <code>L (Ω_(A)) = 0</code>
+    eliminates only the <code>𝐐 = c   ∇ ρ</code> (<code>∇^(2) ρ</code>) subfamily—and that if unrestricted
+    divergences <code>∇ ⋅ 𝐐</code> are admitted without physical constraints, a Lagrangian can be engineered to vanish on almost any trial surface.
+    That mathematical result raises the question whether atoms in molecules are arbitrary.
+    Here we examine their theorem with the care it deserves and separate what stated assumptions narrow from what is chosen: given pointwise zero flux of <code>∇ ρ</code> on whole basins of the gradient flow, chosen to define the atom, the electron density fixes the partition without adjustable parameters; that choice itself is not derived.</p>
+</header>
+
+<div>
+  <b>Central takeaway: with a chosen surface condition on whole basins, the density fixes the atoms.</b>
+  <span>Showing that an unconstrained mathematical class of Lagrangians <code>ℒ + ∇ ⋅ 𝐐</code> could match an arbitrary surface is parallel to noting that classical electrodynamics would look ambiguous if gauge invariance and Lorentz covariance were omitted. A physical theory does not permit tailoring <code>𝐐 (𝐫)</code> after the fact to fit a chosen boundary, and section 1 argues that universal state-independence, <code>U (1)</code> electromagnetic gauge invariance and Ehrenfest/Noether momentum balance narrow that freedom. They do not select a surface. Pointwise zero flux of <code>∇ ρ</code> on whole basins is a condition chosen to define the atom, and given it, Bader&#x27;s basins follow from the electron density with no adjustable atomic radii, basis-projection choices or partitioning weights.</span>
+</div>
+
+<nav>
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#intro">Introduction: Why ∇·Q drops out on ℝ³ yet survives on ∂Ω<sub>A</sub></a></li>
+    <li><a href="#sec1">Resolution 1: Physical admissibility filter (gauge covariance, universality, and Ehrenfest/Noether balance)</a></li>
+    <li><a href="#sec2">Resolution 2: Osmotic Madelung connection and the local condition ∇ρ · n<sub>A</sub> = 0 in least-flux form</a></li>
+    <li><a href="#sec3">Resolution 3: Explicit divergence-family bookkeeping and exact Green/Stokes bridge theorems</a></li>
+    <li><a href="#sec4">Resolution 4: Fock-space and partial-trace observables immune to kinetic ∇·Q choices</a></li>
+    <li><a href="#conc">Conclusion: What is narrowed and what is chosen</a></li>
+  </ol>
+</nav>
+
+<section id="intro">
+  <h2>Introduction: Why <code>∇ ⋅ 𝐐</code> Drops Out on <code>ℝ^(3)</code> Yet Survives on <code>∂ Ω_(A)</code></h2>
+  <p>Apply the three-dimensional integration-by-parts model form <code>∫_(Ω) 𝐮 ⋅ (∇ v)   d V = ∮_(∂ Ω) v (𝐮 ⋅ 𝐧)   d S − ∫_(Ω) v (∇ ⋅ 𝐮)   d V</code> step by step with <code>𝐮 = 𝐐 (𝐫)</code> and constant <code>v = 1</code> (<code>∇ v = 𝟎</code>), shifting <code>ℒ_(BO) ↦ ℒ_(BO) + ∇ ⋅ 𝐐</code> and local kinetic density <code>G (𝐫) ↦ t_(𝐐) (𝐫) = G (𝐫) + ∇ ⋅ 𝐐 (𝐫)</code>:</p>
+
+  <div>
+    <span>The divergence shift ∇·<b>Q</b>: silent on ℝ³, active across ∂Ω<sub>A</sub></span>
+    <pre>∫_(ℝ^(3)) ∇ ⋅ 𝐐 (𝐫)   d V_(⏟)_(decays at ∞ ⇒ 0 on whole molecule) = 0,
+L_(𝐐) (Ω_(A)) = ∮_(∂ Ω_(A)) [− (1)/(4) ∇ ρ (𝐫)_(⏟)_(standard Schrödinger
+term) + 𝐐 (𝐫)_(⏟)_(added vector field)] ⋅ 𝐧_(A)   d S</pre>
+  </div>
+
+  <p>Two distinct questions sit inside this equation, as Anderson, Ayers, Rodríguez Hernández, and Shahbazian rightly emphasized:</p>
+  <ol>
+    <li><b>Which vector fields <code>𝐐</code> are physically admissible?</b> When <code>𝐐 = c   ∇ ρ</code> (generating the <code>∇^(2) ρ</code> kinetic family joining <code>G (𝐫)</code>, <code>K (𝐫)</code>, and Wigner phase-space kinetic densities; Cohen 1979; Bader 1990, ch. 5), Bader&#x27;s zero-flux condition <code>∇ ρ ⋅ 𝐧_(A) = 0</code> eliminates the entire family at once. For more general <code>𝐐 (𝐫)</code> not parallel to <code>∇ ρ</code> (Anderson, Ayers, and Rodríguez Hernández 2010; Anderson and Ayers 2018), <code>𝐐 ⋅ 𝐧_(A)</code> need not vanish on <code>∂ Ω_(A)</code>.</li>
+    <li><b>Even at <code>𝐐 = 𝟎</code>, net vs. pointwise zero flux:</b> uniform amplitude variation gives a boundary term in the <i>net</i> flux, and asking it to vanish is the net surface condition <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code> (satisfied also by non-Bader &quot;quantum divided basins&quot; with cancelling inward and outward flux patches; Heidarzadeh and Shahbazian 2011; Shahbazian 2018), whereas Bader&#x27;s proper open system imposes <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> at every surface point (adding <code>∇ ⋅ ∇ hat(ρ)</code> in Bader 1994; Cassam-Chenaï and Jayatilaka 2001).</li>
+  </ol>
+</section>
+
+<section id="sec1">
+  <h2>1. Physical Admissibility Filter: Gauge Covariance, Universality, and Ehrenfest/Noether Balance</h2>
+  <p>Why cannot <code>𝐐</code> in <code>ℒ_(chem)</code> be chosen as an arbitrary state-tailored vector field designed to manufacture a pre-selected surface? Because <code>ℒ_(chem)</code> is fixed <i>once</i> for all molecules, geometries, and external electromagnetic fields before any state <code>Ψ</code> is solved, and must obey four structural conditions simultaneously:</p>
+
+  <ol>
+    <li><b>State-independent local bilinearity &amp; derivative order:</b> in a local second-order theory, the Lagrangian density is a universal Hermitian bilinear form in <code>Ψ^(*)</code>, <code>Ψ</code>, and their first covariant derivatives <code>𝐃 Ψ = (∇ + i 𝐀 / c) Ψ</code>—ruling out ad-hoc coordinate masks or state-dependent denominators tailored to a chosen surface.</li>
+    <li><b>Electromagnetic <code>U (1)</code> gauge invariance:</b> under <code>Ψ ↦ e^(− i χ / c) Ψ</code> and <code>𝐀 ↦ 𝐀 + ∇ χ</code>, <code>𝐐</code> must be strictly gauge-invariant. For a one-component wave function, the only real gauge-invariant vector linear in first covariant derivatives of <code>(Ψ^(*), Ψ)</code> that is time-reversal even is <code>Re (Ψ^(*) 𝐃 Ψ) = (1 / 2) ∇ ρ</code>, while the imaginary time-reversal-odd counterpart is the conserved probability current <code>𝐣</code>. A spinor has further ones, for example <code>s_(i) = ∑_(j k) ε_(i j k) Re (i ψ^(†) σ_(k) D_(j) ψ)</code>, with <code>ψ</code> a two-component spinor, <code>σ_(k)</code> the Pauli matrices and <code>D_(j)</code> the components of <code>𝐃</code>.</li>
+    <li><b>Euclidean covariance &amp; additive separability:</b> <code>𝐐</code> must transform as a polar vector under rigid translations and rotations without reference to external origin points, and must sum additively over non-interacting separated subsystems.</li>
+    <li><b>Noether &amp; Ehrenfest stress-tensor compatibility:</b> spatial translation invariance generates the momentum balance law <code>∂_(t) j_(i) + ∑_(k) ∂_(k) Γ_(i k) = − ρ ∂_(i) V</code>, where, with the momentum density fixed as the current <code>𝐣</code>, the quantum stress tensor <code>Γ_(i k)</code> (Bader 1980; Nielsen and Martin 1985; Godfrey 1988; Rogers and Rappe 2002) is unique under locality, symmetry, and gauge invariance, among stresses bilinear in <code>Ψ</code> with two derivatives in all and no other field, up to a single scalar parameter multiplying <code>(δ_(i k) ∇^(2) − ∂_(i) ∂_(k)) ρ</code>—whose trace is again the <code>∇^(2) ρ</code> family (promoting smoothly to <code>∇^(2) Γ</code> when nuclear kinetic terms <code>1 / (2 M_(s))</code> are active; Goli and Shahbazian 2013). For a spinor the conserved current itself is not unique: with <code>H = − ∇^(2) / 2 + V</code> and <code>σ</code> the vector of the Pauli matrices <code>σ_(k)</code>, <code>𝐣 + β ∇ × (ψ^(†) σ ψ)</code> is conserved for every constant <code>β</code>, and the stress that balances it differs by <code>β ∑_(a b) (ε_(i a b) ∂_(a) J_(k b) + ε_(k a b) ∂_(a) J_(i b))</code>, with <code>J_(k b) = Im (ψ^(†) σ_(b) ∂_(k) ψ)</code> the spin current.</li>
+  </ol>
+  <p>Together, these four symmetry conditions rule out every artificial <code>𝐐 (𝐫)</code> constructed to move atomic boundaries by hand: for a one-component wave function, a time-reversal-even boundary vector bilinear in <code>Ψ</code> and its first covariant derivatives, with no other field, cannot point in an arbitrary direction, because gauge covariance and local symmetry lock it to <code>∇ ρ</code>; for spinors they leave more than one vector, and one that also uses the external potential, such as <code>ρ ∇ V</code>, is excluded only by assumption (Summary Hub §3 <span>(page currently in review)</span>).</p>
+</section>
+
+<section id="sec2">
+  <h2>2. Osmotic Madelung Connection and the Local Condition <code>∇ ρ ⋅ 𝐧_(A) = 0</code> in Least-Flux Form</h2>
+  <p>With the kinetic boundary vector taken along <code>∇ ρ</code>, why require <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> <i>locally</i> at each point of <code>∂ Ω_(A)</code> rather than settle for a net cancellation <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code>? Neither uniform rescaling nor the net condition asks for it: it is chosen to define the atom. It can be written in least-flux form:</p>
+
+  <div>
+    <span>Least-flux form of the local condition, 𝒥[S] ≥ 0</span>
+    <pre>𝒥 [S] = ∫_(S) (∇ ρ (𝐫) ⋅ 𝐧 (𝐫))^(2)_(⏟)_(nonnegative pointwise squared
+flux)   d S ≥ 0,   𝒥 [S] = 0_(⏟)_(global minimum)   ⟺   ∇ ρ (𝐫) ⋅ 𝐧 (𝐫)
+= 0 everywhere on S</pre>
+  </div>
+
+  <figure>
+    [Diagram: Three surface classes compared: an arbitrary Q-engineered surface, a wavy net-zero-flux surface with cancelling inward and outward patches, and the zero-flux stable manifold of the bond saddle, a surface with J[S] = 0]
+    <figcaption><b>Separating the three levels cleanly:</b> universality and gauge covariance rule out state-tailored <code>𝐐 (𝐫)</code> (left); net <code>∮ ∇ ρ ⋅ 𝐧   d S = 0</code> still admits infinitely many wavy surfaces with cancelling flux lobes (center, Shahbazian 2018); the stable manifold of the <code>(3, − 1)</code> saddle, taken as the interatomic surface, has <code>∇ ρ ⋅ 𝐧 = 0</code> and so <code>𝒥 [S] = ∫_(S) (∇ ρ ⋅ 𝐧)^(2) d S = 0</code> (right).</figcaption>
+  </figure>
+
+  <p><code>𝒥 [S]</code> attains <code>0</code> only on surfaces made of <code>∇ ρ</code> trajectories, so minimizing it restates the local condition and does not derive it. Passing through the <code>(3, − 1)</code> bond saddle does not single out one such surface: a mirror plane is tangent to <code>∇ ρ</code> at every point, and in water the molecular plane passes through both bond saddles (the water page <span>(page currently in review)</span>). The interatomic surface taken here is the saddle&#x27;s 2D stable manifold, made of the gradient paths that end at the saddle, on which the osmotic velocity <code>𝐮_(osm) = − (1 / 2) ∇ ln ρ</code> has zero normal component across every patch <code>d S</code>; that is a choice. Writing <code>𝒥 [S] = 0</code> keeps Shahbazian&#x27;s distinction between net and local conditions in view.</p>
+</section>
+
+<section id="sec3">
+  <h2>3. Explicit Divergence-Family Bookkeeping and Exact Green/Stokes Bridge Theorems</h2>
+  <p>Whenever two physically meaningful local densities <i>do</i> differ by a non-vanishing divergence across <code>∂ Ω_(A)</code>, the right response is not to hide one of them—it is to display the parameter family openly, prove the exact surface-flux bridge between its members, and check which member generalizes across <code>ℒ_(chem)</code>. We already saw this exact pattern in <a href="../iqa-model/">The Interacting Quantum Atoms model</a>:</p>
+
+  <div>
+    <span>Kinetic α-family (eliminated on ∂Ω<sub>A</sub>) vs. electrostatic λ-family (bridged by ΔV<sub>surf</sub>)</span>
+    <pre>t_(α) (𝐫) = G (𝐫) − (α)/(4) ∇ ⋅ (∇ ρ)_(⏟)_(vanishes on ∇ρ · n_(A) = 0
+for all α),   u_(λ) (𝐫) = (1)/(8 π) | 𝐄 |^(2) + (λ)/(4 π) ∇ ⋅ (φ
+𝐄)_(⏟)_(λ = 0 local Maxwell density (IQA) vs. λ ≠ 0 surface-shifted
+density)</pre>
+  </div>
+
+  <p>Notice the contrast: <code>∇ ρ ⋅ 𝐧_(A) = 0</code> collapses every <code>α</code> in <code>t_(α)</code> to the single kinetic energy <code>T^(A) = G (Ω_(A)) = K (Ω_(A))</code>. By contrast, in a heteronuclear bond such as <a href="../hehp-bo/"><code>HeH^(+)</code></a>, <code>φ 𝐄 ⋅ 𝐧_(A) ≠ 0</code>, so <code>λ = 1 / 2</code> (after integrating out <code>φ</code> globally) and <code>λ = 0</code> (<a href="../iqa-model/">IQA</a>&#x27;s local Maxwell field energy) differ by the exact surface integral <code>Δ V_(surf) (Ω_(A))</code>—and <code>λ = 0</code> is singled out physically as soon as external fields and propagating radiation enter <code>ℒ_(chem)</code>.</p>
+</section>
+
+<section id="sec4">
+  <h2>4. Fock-Space and Partial-Trace Observables Immune to Kinetic <code>∇ ⋅ 𝐐</code> Choices</h2>
+  <p>A final structural fact clarifies how much of open-subsystem quantum chemistry is untouched by local kinetic-density ambiguities altogether. Once a real-space partition <code>ℝ^(3) = ⋃_(A) Ω_(A)</code> is specified through its bounded domain indicator <code>hat(Θ)_(Ω_(A))</code>, the one-electron Hilbert space splits orthogonally as <code>L^(2) (ℝ^(3)) = ⨁_(A) L^(2) (Ω_(A))</code>, inducing the exact graded Fock factorization <code>ℱ (ℝ^(3)) ≅ hat(⨂)_(A) ℱ (Ω_(A))</code>. Every observable built directly from <code>hat(Θ)_(Ω_(A))</code> and the electromagnetic field is <b>strictly invariant</b> under <code>t ↦ t + ∇ ⋅ 𝐐</code>:</p>
+
+  <ol>
+    <li><b>Populations, moments, and electron-number distributions <code>P_(n) (Ω_(A))</code>:</b> the generating function <code>⟨ z^(hat(N)_(Ω_(A))) ⟩</code>, mean population <code>N (Ω_(A))</code>, localization/delocalization indices <code>λ (A), δ (A, B)</code>, and full sector probabilities <code>P_(n) (Ω_(A))</code> (Cancès, Keriven, Lodier, and Savin 2004; Francisco, Martín Pendás, and Blanco 2007) depend solely on domain overlap matrices <code>S_(p q) (Ω_(A)) = ∫_(Ω_(A)) ϕ_(p)^(*) ϕ_(q)   d V</code>.</li>
+    <li><b>Reduced atomic density operator <code>hat(ρ)_(Ω_(A))</code> &amp; entanglement entropy:</b> tracing out <code>Ω_(A)^(c)</code> yields each atom&#x27;s exact open-system mixed state <code>hat(ρ)_(Ω_(A)) = Tr_(Ω_(A)^(c)) hat(ρ)</code>, its von Neumann entanglement entropy, and Ponec&#x27;s domain natural orbitals (Martín Pendás and Francisco 2019), with zero dependence on <code>𝐐</code>. (By contrast, higher-moment kinetic fluctuations such as <code>Var   hat(L) (Ω_(A))</code> involve the singular surface double layer <code>∇^(2) Θ_(Ω_(A))</code> and diverge as the basis approaches completeness unless the boundary indicator is smoothed.)</li>
+  </ol>
+</section>
+
+<section id="conc">
+  <h2>Conclusion: What Is Narrowed and What Is Chosen</h2>
+  <p>Anderson, Ayers, Rodríguez Hernández, Shahbazian, and Cohen did quantum chemical topology a genuine service by separating pure calculus identities from physical hypotheses. Section 1 argues that universality, locality, electromagnetic <code>U (1)</code> gauge invariance and Ehrenfest/Noether momentum balance narrow the added vector, for a one-component wave function and when it is time-reversal even and bilinear in that function and its first covariant derivatives alone, to the <code>∇ ρ</code> direction. The surface condition is then a choice: <code>∇ ρ ⋅ 𝐧 = 0</code> at every point, with <code>𝒥 [S] = 0</code> as its least-flux form, on whole basins of the gradient flow. Given that choice, the density fixes the atoms with no adjustable parameter; electrostatic divergence families like <code>u_(λ)</code> in IQA are joined by exact Green&#x27;s-theorem surface bridges; and, once the partition is specified, each atom&#x27;s open-system Fock state <code>hat(ρ)_(Ω_(A))</code> is invariant under kinetic <code>∇ ⋅ 𝐐</code> choices.</p>
+
+  <div>
+    <b>Related reading:</b>
+    <span>Compare the relativistic counterpart of this discussion in <a href="../commentary-cioslowski-dirac/"><b>The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions →</b></a>, and see the electrostatic <code>u_(λ)</code> bridge at work in <a href="../iqa-model/"><b>The Interacting Quantum Atoms model →</b></a>.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>L. Cohen, <i>J. Chem. Phys.</i> <b>70</b>, 788 (1979) <span>[record]</span>; <i>J. Chem. Phys.</i> <b>80</b>, 4277 (1984) <span>[record]</span>; J. S. M. Anderson, P. W. Ayers, and J. I. Rodríguez Hernández, <i>J. Phys. Chem. A</i> <b>114</b>, 8884 (2010) <span>[abstract]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Comput. Chem.</i> <b>39</b>, 1051 (2018) <span>[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>J. Chem. Phys.</i> <b>73</b>, 2871 (1980) <span>[record]</span>; <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 5 &amp; 8 <span>[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>; P. Cassam-Chenaï and D. Jayatilaka, <i>Theor. Chem. Acc.</i> <b>105</b>, 213 (2001) <span>[record]</span>; R. F. W. Bader, <i>Theor. Chem. Acc.</i> <b>105</b>, 276 (2001) <span>[record]</span>.</li>
+    <li>P. Nasertayoob and Sh. Shahbazian, <i>Int. J. Quantum Chem.</i> <b>108</b>, 1477 (2008) <span>[record]</span>; <i>Int. J. Quantum Chem.</i> <b>110</b>, 1188 (2010) <span>[record]</span>; F. Heidarzadeh and Sh. Shahbazian, <i>Int. J. Quantum Chem.</i> <b>111</b>, 2788 (2011) <span>[abstract]</span>; M. Goli and Sh. Shahbazian, <i>Theor. Chem. Acc.</i> <b>132</b>, 1365 (2013) <span>[record]</span>; Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span>[read]</span>; <i>Int. J. Quantum Chem.</i> <b>118</b>, e25637 (2018) <span>[abstract]</span>.</li>
+    <li>O. H. Nielsen and R. M. Martin, <i>Phys. Rev. B</i> <b>32</b>, 3780 (1985) <span>[record]</span>; M. J. Godfrey, <i>Phys. Rev. B</i> <b>37</b>, 10176 (1988) <span>[record]</span>; C. L. Rogers and A. M. Rappe, <i>Phys. Rev. B</i> <b>65</b>, 224117 (2002) <span>[record]</span>.</li>
+    <li>E. Cancès, R. Keriven, F. Lodier, and A. Savin, <i>Theor. Chem. Acc.</i> <b>111</b>, 373 (2004) <span>[record]</span>; E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span>[abstract]</span>; A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span>[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>QTAIM · Research</span>
+  <span><a href="../#section-research">All Research</a> · <a href="../commentary-cioslowski-dirac/">← Cioslowski–Karwowski Dirac Problem</a> · <a href="../iqa-model/">Interacting Quantum Atoms →</a></span>
+</footer>
+<footer><hr><p><a href="../../commentary-anderson-ayers-divergence/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

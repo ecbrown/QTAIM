@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The excitation, atom by atom</title></head><body><main>
+<header>
+  <div>ℒ<sub>BO</sub> · the first excitation, σ<sub>g</sub> → σ<sub>u</sub></div>
+  <h1>H₂⁺&#x27;s First Excitation, Atom by Atom</h1>
+  <p>Which atoms carry the transition moment, and how can one see it? Light drives H₂⁺ from
+    its ground state σ<sub>g</sub> to σ<sub>u</sub> through one number, the transition moment. That number is the first moment of the
+    transition density ψ<sub>g</sub>ψ<sub>u</sub>, and Bader&#x27;s atoms split it exactly: part of it is charge passed between the atoms, part
+    is each atom&#x27;s own transition dipole. Exact one-electron states in a union Slater basis (the R scan&#x27;s exponents plus σ<sub>u</sub>&#x27;s own), clamped nuclei.</p>
+  <div id="result"><p>At R = 2 bohr the transition moment is <b>1.0499</b> au: <b>0.8401</b> from charge passed between the atoms, and <b>0.2098</b> from the atoms&#x27; own transition dipoles, which add to it. The two atoms carry equal shares, by symmetry.</p><p>The atoms&#x27; own dipoles change sign between R = 3.5 and 4 bohr. At short range they add to the charge transfer (half the moment at R = 1); beyond the crossover they oppose it, as atomic polarization opposes charge transfer in the polarizability. At R = 12 bohr the transition charge is 0.49996, and charge transfer is 100.5% of the moment: Mulliken&#x27;s charge resonance.</p></div>
+</header>
+
+<section>
+  <h2 id="theory-h">From the Field&#x27;s Coupling to the Atoms&#x27; Shares</h2>
+  <p>Lagrangian first, then the transition, then its atoms. The numbers are at the R selected below. Atomic
+    units (ħ = mₑ = e = 1).</p>
+  <div>
+    <h3>What the Field Couples to<small>chemical-lagrangian.md §2.2, §2.5</small></h3>
+    <div><div id="t-a"><div>The field&#x27;s handle on the transition</div><p>Lagrangian first: the field enters ℒ as the electron&#x27;s potential energy in it. Between σ<sub>g</sub> and σ<sub>u</sub> that term has one matrix element, F times the transition moment. That is all the light sees:</p><div>\mathcal{L}\ \ni\ -F\cos\omega t\,(z-z_0)\,|\psi|^2\quad\Longrightarrow\quad \langle u|\,F(z-z_0)\,|g\rangle=-F\,\mu_{gu}</div><div>\mu_{gu}=-\int z\,\psi_g\psi_u\,d^3r=-1.0499\ \text{au},\qquad \Delta E=0.435100\ \text{hartree}</div><p>At resonance the populations swing between the two states at the Rabi frequency F|μ<sub>gu</sub>| (1.05e−3 hartree for F = 0.001 au). The transition&#x27;s share of the one-electron oscillator strength is f∥ = 2ΔE μ² = 0.9593.</p></div><div id="t-b"><div>The excited state has no bond path</div><p>σ<sub>u</sub> changes sign across the midplane, so its density vanishes there:</p><div>\rho_u(\text{midpoint})=−5.5e−18\ \ (\text{zero to round-off})</div><p>Where ρ = 0, ∇ρ = 0 as well, so the midplane bounds two atoms with zero flux trivially. But there is no (3,−1) bond critical point and no bond path. Its molecular graph is two atoms without a bond: what antibonding looks like in Bader&#x27;s terms. The barrier-free box&#x27;s second state, with its node, is the one-dimensional version.</p></div></div>
+  </div>
+  <div>
+    <h3>The Subsystems<small>the Ground State&#x27;s Atoms, Ω</small></h3>
+    <div><div id="t-c"><div>Bader&#x27;s atoms split the transition moment</div><p>Integrate the transition density over each atom Ω<sub>A</sub> of the ground state. The zeroth moment is an atomic transition charge, and the first moment about the atom&#x27;s nucleus is an atomic transition dipole:</p><div>q_A^{\rm tr}=-\int_{\Omega_A}\psi_g\psi_u,\qquad \mu_A^{\rm tr}=-\int_{\Omega_A}(z-Z_A)\,\psi_g\psi_u</div><div>q^{\rm tr}_{\rm left}=0.4201,\quad q^{\rm tr}_{\rm right}=-0.4201,\quad \mu^{\rm tr}_{\rm left}=-0.1049,\quad \mu^{\rm tr}_{\rm right}=-0.1049</div><p>The two transition charges are equal and opposite because the states are orthogonal: ∫ψ<sub>g</sub>ψ<sub>u</sub> = −1.2e−15 over all space.</p></div><div id="t-d"><div>Charge transfer and the atoms&#x27; own dipoles</div><p>So the transition moment is the transition charges at the nuclei plus the atoms&#x27; transition dipoles. It is exact, with nothing left over:</p><div>\mu_{gu}=\underbrace{R\,q^{\rm tr}_{\rm right}}_{\text{charge transfer}}+\underbrace{\mu^{\rm tr}_{\rm left}+\mu^{\rm tr}_{\rm right}}_{\text{intra-atomic}}=-0.8401-0.2098=-1.0499</div><p>Here 80% of the moment is charge passed between the atoms. The atoms&#x27; own transition dipoles add to it. As the atoms separate, q<sup>tr</sup> → ½, so the charge-transfer part → R/2: the electron&#x27;s whole charge resonates between two hydrogen atoms (Mulliken&#x27;s charge resonance).</p></div></div>
+  </div>
+</section>
+
+<div>
+  R (bohr) 2.00
+</div>
+
+<section>
+  <div>
+    <h2><span>2D</span>The Transition Density ψ<sub>g</sub>ψ<sub>u</sub></h2>
+    [Interactive graphic omitted: Map of the transition density in a plane through the bond, with the interatomic surface]
+    <div><span>■ positive</span><span>■ negative</span><span>│ the ground state&#x27;s interatomic surface</span></div>
+    <p>ψ<sub>g</sub>ψ<sub>u</sub> in a plane through the bond, on a square-root colour scale (largest |value| 1.99e−1). It is positive in one atom and negative in the other, so the light moves charge across the interatomic surface. The atomic transition charges are its integrals over the two atoms. Electron charge −1: positive ψ<sub>g</sub>ψ<sub>u</sub> means a negative transition charge.</p>
+  </div>
+  <div>
+    <h2><span>1D</span>Along the Bond</h2>
+    <div id="axisplot"><div>[Diagram: along the axis]</div></div>
+    <p>σ<sub>u</sub>&#x27;s density (orange) falls to zero at the midpoint (dashed line), where σ<sub>g</sub>&#x27;s keeps its bond-point minimum. Their product, the transition density, changes sign there.</p>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2><span>2D</span>Two Molecular Graphs</h2>
+    <div><div><div>ground state σ<sub>g</sub></div><div id="g-ground">[Diagram: Molecular graph: the nuclei, the bond path coloured by basin, and the bond critical point, with their properties]</div></div><div><div>excited state σ<sub>u</sub></div><div id="g-excited">[Diagram: The excited state&#x27;s molecular graph: two nuclei, no bond path, a nodal plane between them]</div></div></div>
+    <p>Left: the ground state&#x27;s graph, with its bond path and bond critical point (from the R scan&#x27;s scene). Right: σ<sub>u</sub>. Its density is zero on the whole midplane, −5.5e−18 at the midpoint, so no bond path links its atoms.</p>
+  </div>
+  <div>
+    <h2><span>0D</span>Each Atom&#x27;s Share of the Transition Moment</h2>
+    <div id="bars">[Diagram: Each atom&#x27;s charge-transfer and intra-atomic share of the transition moment]</div>
+    <p>Measured from the midpoint, the charge-transfer part is shared between the atoms with no choice of origin: each atom carries (R/2)|q<sup>tr</sup>|. Bars are drawn so that the total moment is positive: a bar below the line opposes it. Each atom&#x27;s total is 0.5250 and 0.5250, equal by the ion&#x27;s symmetry. In H₂⁺ both atoms carry the same share, so the question becomes which kind of share: here the charge transfer is 80% of each atom&#x27;s. HD⁺ beyond Born–Oppenheimer breaks the symmetry, and there the atoms will differ.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span>R Axis</span>From Compressed to Separated Atoms</h2>
+  <p>The dashed line is the selected R. The transition moment&#x27;s sign is a convention (see the caveats), so it is drawn as
+    the magnitude, with the two parts on the same footing.</p>
+  <div id="minis"><div>[Diagram: |μ_gu| and its two parts]</div><div>[Diagram: the intra-atomic part alone]</div><div>[Diagram: |q^{tr}|, the atomic transition charge]</div><div>[Diagram: ΔE, the excitation]</div><div>[Diagram: f∥, the oscillator strength]</div></div>
+</section>
+
+<section><h2>Checks</h2><div><table><tbody><tr><th>check</th><th>largest over 19 distances</th></tr><tr><td>the partition&#x27;s sum against the basis&#x27;s transition dipole −⟨u|z|g⟩</td><td>3.0e−10</td></tr><tr><td>∫ψ<sub>g</sub>ψ<sub>u</sub> over all space (orthogonality, so the transition charges cancel)</td><td>1.2e−11</td></tr><tr><td>ρ<sub>u</sub> at the midpoint (the node)</td><td>1.4e−17</td></tr></tbody></table></div></section>
+<section><h2>Where QTAIM Specialists Have Worked on This</h2><div id="prior"><div><b>QTAIM partitions of oscillator strengths and transition densities.</b> Bader, Bayles &amp; Heard (<i>J. Chem. Phys.</i> 112, 10095, 2000 [abstract]) partitioned electronic transition moments and oscillator strengths across zero-flux atomic basins, and Vargas-Rodríguez et al. (<i>J. Phys. Chem. A</i> 130, 5367, 2026 [abstract]) partitioned the one-particle transition density matrix over QTAIM basins to define real-space charge-transfer numbers. These splits underlie the sum-over-states decomposition of static and dynamic polarizabilities into charge transfer and intra-atomic polarization (Laidig &amp; Bader, <i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]; see the <a href="../h2p-omega/">frequency-dependent response page</a>).</div><div><b>Charge-resonance limit.</b> The asymptotic dominance R q<sup>tr</sup> → R/2 as R grows is Mulliken&#x27;s diatomic charge-resonance transition (Mulliken, <i>J. Chem. Phys.</i> 7, 20, 1939 [record]), resolved here across every internuclear distance from R = 1.0 to 12.0 bohr.</div></div></section>
+<section><h2>Caveats</h2><ul><li>The partition uses the ground state&#x27;s atoms, the atoms of the molecule that absorbs. The excited state σu has no bond critical point of its own: its density vanishes on the midplane.</li><li>Clamped nuclei. σu is repulsive, so real H₂⁺ dissociates after this excitation; that needs quantum nuclei (approach.md §2.1, milestones 2 and 4).</li><li>σu&#x27;s overall sign is a convention, fixed here so that the left atom&#x27;s transition charge is positive; every observable goes as the square of the transition moment.</li><li>Electric-dipole transition, polarized along the bond. Its strength is f∥ = 2 ΔE μ², the share of the one-electron oscillator-strength sum that it carries.</li></ul></section>
+<footer><div>Scene: <code>scene-transition.json</code> from <code>tools/research/transition_h2p.py</code> (rfwb 6ad372d), in a union basis built on <code>build/papers/rscan-h2p-sto-2026-11-30/h2p_rscan.json</code>; drawn by <code>rfwb-views.js</code> and the page. Level: exact one-electron states in a union Slater basis (the R scan&#x27;s exponents plus sigma_u&#x27;s own), clamped nuclei.</div></footer>
+<footer><hr><p><a href="../../h2p-transition/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>
