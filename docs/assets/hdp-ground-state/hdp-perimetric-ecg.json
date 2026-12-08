@@ -1,0 +1,138 @@
+{
+  "scope": "Nonrelativistic nonadiabatic HD+ J=0 v=0. Published ECG control uses different masses and table rounding.",
+  "perimetric_state": {
+    "id": "HDplus_J0_v0",
+    "manifest": "build/spacetime_basin_balance/nonbo-vectors-hdp-host/manifest.json",
+    "archive_sha256": "f22b6a1e6022a4f71fd52e55b8008d240b747ad844c2713054cb9540ccd9408a",
+    "mass_convention": "nonbo3.py CODATA 2018 production constants",
+    "masses_electron_masses": {
+      "M_H": 1836.15267343,
+      "M_D": 3670.48296788,
+      "m_e": 1.0
+    },
+    "energy_Ha": -0.5978979686066384,
+    "B_norm_archive": 0.9999999999999992
+  },
+  "published_ecg": {
+    "source": "https://sergiybubin.org/docs/publications/bubin_jcp_122_041102_2005.pdf#page=3",
+    "doi": "10.1063/1.1850905",
+    "table": "I, v=0",
+    "mass_convention": "CODATA 2002",
+    "masses_electron_masses": {
+      "M_H": 1836.15267261,
+      "M_D": 3670.4829652,
+      "m_e": 1.0
+    },
+    "energy_Ha": -0.5978979685,
+    "pairs": {
+      "HD": {
+        "mean_r_bohr": 2.055,
+        "mean_r2_bohr2": 4.268
+      },
+      "eD": {
+        "mean_r_bohr": 1.688,
+        "mean_r2_bohr2": 3.534
+      },
+      "eH": {
+        "mean_r_bohr": 1.688,
+        "mean_r2_bohr2": 3.537
+      }
+    }
+  },
+  "perimetric_quadrature": [
+    {
+      "gauss_laguerre_order": 44,
+      "raw_norm": 1.0000000000000095,
+      "pairs": {
+        "HD": {
+          "mean_r_bohr": 2.054803238941467,
+          "mean_r2_bohr2": 4.268337215548101,
+          "mean_inverse_r_bohr_minus_1": 0.4920571929079603
+        },
+        "eD": {
+          "mean_r_bohr": 1.6877324297823375,
+          "mean_r2_bohr2": 3.533836628903954,
+          "mean_inverse_r_bohr_minus_1": 0.8441386763947358
+        },
+        "eH": {
+          "mean_r_bohr": 1.6884420070193107,
+          "mean_r2_bohr2": 3.536556959492147,
+          "mean_inverse_r_bohr_minus_1": 0.843714453644203
+        }
+      }
+    },
+    {
+      "gauss_laguerre_order": 56,
+      "raw_norm": 0.9999999999999979,
+      "pairs": {
+        "HD": {
+          "mean_r_bohr": 2.054803238941467,
+          "mean_r2_bohr2": 4.2683372155481,
+          "mean_inverse_r_bohr_minus_1": 0.49205719290796035
+        },
+        "eD": {
+          "mean_r_bohr": 1.6877324297823366,
+          "mean_r2_bohr2": 3.5338366289039493,
+          "mean_inverse_r_bohr_minus_1": 0.8441386763947366
+        },
+        "eH": {
+          "mean_r_bohr": 1.6884420070193096,
+          "mean_r2_bohr2": 3.5365569594921427,
+          "mean_inverse_r_bohr_minus_1": 0.8437144536442038
+        }
+      }
+    }
+  ],
+  "max_abs_moment_change_between_orders_au": 4.440892098500626e-15,
+  "perimetric_minus_published_ecg": {
+    "energy_Ha": -1.066383648051783e-10,
+    "pairs": {
+      "HD": {
+        "mean_r_bohr": -0.000196761058532946,
+        "mean_r2_bohr2": 0.0003372155481002892
+      },
+      "eD": {
+        "mean_r_bohr": -0.00026757021766332656,
+        "mean_r2_bohr2": -0.00016337109605046862
+      },
+      "eH": {
+        "mean_r_bohr": 0.0004420070193096315,
+        "mean_r2_bohr2": -0.0004430405078572619
+      }
+    }
+  },
+  "perimetric_eH_minus_eD_mean_r2_bohr2": 0.0027203305881933204,
+  "all_moments_round_to_published_table": true,
+  "perimetric_at_published_ecg_masses": {
+    "masses_electron_masses": {
+      "M_H": 1836.15267261,
+      "M_D": 3670.4829652,
+      "m_e": 1.0
+    },
+    "energy_Ha": -0.5978979686053171,
+    "energy_change_from_archive_Ha": 1.3212764216063988e-12,
+    "eigenpair_relative_residual": 5.530074688403292e-15,
+    "moments": {
+      "gauss_laguerre_order": 56,
+      "raw_norm": 0.9999999999999982,
+      "pairs": {
+        "HD": {
+          "mean_r_bohr": 2.054803238957358,
+          "mean_r2_bohr2": 4.268337215626334,
+          "mean_inverse_r_bohr_minus_1": 0.4920571929056034
+        },
+        "eD": {
+          "mean_r_bohr": 1.687732429790777,
+          "mean_r2_bohr2": 3.5338366289447674,
+          "mean_inverse_r_bohr_minus_1": 0.8441386763922731
+        },
+        "eH": {
+          "mean_r_bohr": 1.6884420070278807,
+          "mean_r2_bohr2": 3.5365569595334816,
+          "mean_inverse_r_bohr_minus_1": 0.8437144536416669
+        }
+      }
+    },
+    "energy_minus_published_ecg_Ha": -1.053170883835719e-10
+  }
+}

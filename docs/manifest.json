@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-176-g52ab39c-dirty",
+ "qtaim": "v1.7.1-183-gb476786",
  "conventions_sha256": "b27599c48a0402a98846fb1d7ce98fd0a0c37738e1cc957300bfbcc4fe6e587e",
  "preview": false,
  "sections": [
@@ -1068,6 +1068,19 @@
    }
   },
   {
+   "slug": "hdp-ground-state",
+   "section": "climb",
+   "origin": "qtaim",
+   "title": "Can two all-particle methods agree on HD⁺?",
+   "source": "site/articles/hdp-ground-state.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/hdp-ground-state.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "hdp-mass-ramp",
    "section": "climb",
    "origin": "qtaim",
@@ -1349,5 +1362,5 @@
    }
   }
  ],
- "text_pages": 77
+ "text_pages": 78
 }
