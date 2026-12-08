@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HeH⁺ within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals</title></head><body><main>
 <header>
   <div>ℒ<sub>BO</sub> · Pure Exponential-Type Orbitals · Two-Electron Full-CI Benchmark</div>
-  <h1>HeH⁺ in Exponential-Type Orbitals: Full CI, Oviedo IQA, and QTAIM IQA</h1>
+  <h1>HeH⁺ in Exponential-Type Orbitals: Full CI, Oviedo IQA, and AIM IQA</h1>
   <p>Neither calculation on these companion pages uses Gaussian-type orbitals.
     The two-electron helium hydride ion HeH⁺ (<code>Z_(He) = 2</code> at <code>z = 0</code>,
     <code>Z_(H) = 1</code> at <code>z = R</code>) is solved step by step across
@@ -101,14 +101,14 @@
     <p>Populations <span>N(He) = 1.949538 e</span> (<span>q = +0.050462</span>) and <span>N(H) = 0.050462 e</span> (<span>q = +0.949538</span>); raw closure <span>|N<sub>He</sub> + N<sub>H</sub> − 2| = −1.98e-12</span> and regional Hermiticity <span>|L(Ω<sub>A</sub>)| = 5.39e−12 Ha</span>.</p>
   </div>
   <div>
-    <h2><span>He &amp; H Basins</span>Side-by-Side QTAIM IQA, Oviedo IQA, and Bader Virial Energies</h2>
+    <h2><span>He &amp; H Basins</span>Side-by-Side AIM IQA, Oviedo IQA, and Bader Virial Energies</h2>
     <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>quantity: Electron population N(Ω_A)</strong></p><p><strong>He (Z=2):</strong> 1.949538</p><p><strong>H (Z=1):</strong> 0.050462</p><p><strong>He + H / pair:</strong> 2.000000 e</p></td></tr><tr><td><p><strong>quantity: Net atomic charge q(Ω_A) = Z_A − N(Ω_A)</strong></p><p><strong>He (Z=2):</strong> +0.050462</p><p><strong>H (Z=1):</strong> +0.949538</p><p><strong>He + H / pair:</strong> +1.000000 e</p></td></tr><tr><td><p><strong>quantity: Kinetic energy T(Ω_A) = G(Ω_A) = K(Ω_A)</strong></p><p><strong>He (Z=2):</strong> 2.910174</p><p><strong>H (Z=1):</strong> 0.068120</p><p><strong>He + H / pair:</strong> 2.978293 Ha</p></td></tr><tr><td><p><strong>quantity: QTAIM IQA potential V_QTAIM(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −5.754102</p><p><strong>H (Z=1):</strong> −0.202466</p><p><strong>He + H / pair:</strong> −5.956568 Ha</p></td></tr><tr><td><p><strong>quantity: Oviedo IQA potential V_Oviedo(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −5.754573</p><p><strong>H (Z=1):</strong> −0.201993</p><p><strong>He + H / pair:</strong> −5.956566 Ha</p></td></tr><tr><td><p><strong>quantity: Surface flux ΔV_surf(Ω_A) = V_Oviedo − V_QTAIM</strong></p><p><strong>He (Z=2):</strong> −0.000473</p><p><strong>H (Z=1):</strong> +0.000473</p><p><strong>He + H / pair:</strong> +0.000000 Ha</p></td></tr><tr><td><p><strong>quantity: Bader virial potential V_vir(Ω_A) = −2 T(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −5.820347</p><p><strong>H (Z=1):</strong> −0.136239</p><p><strong>He + H / pair:</strong> −5.956586 Ha</p></td></tr><tr><td><p><strong>quantity: QTAIM IQA atomic energy E_QTAIM(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −2.843929</p><p><strong>H (Z=1):</strong> −0.134347</p><p><strong>He + H / pair:</strong> −2.978275 Ha</p></td></tr><tr><td><p><strong>quantity: Oviedo IQA atomic energy E_Oviedo(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −2.844399</p><p><strong>H (Z=1):</strong> −0.133874</p><p><strong>He + H / pair:</strong> −2.978273 Ha</p></td></tr><tr><td><p><strong>quantity: Bader virial atomic energy E_vir(Ω_A) = −T(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −2.910174</p><p><strong>H (Z=1):</strong> −0.068120</p><p><strong>He + H / pair:</strong> −2.978293 Ha</p></td></tr><tr><td><p><strong>quantity: Oviedo net intra-basin energy E_net(Ω_A)</strong></p><p><strong>He (Z=2):</strong> −2.767719</p><p><strong>H (Z=1):</strong> −0.057193</p><p><strong>He + H / pair:</strong> E_int = −0.153361 Ha</p></td></tr></tbody></table></div>
     <p>At the Full-CI variational equilibrium <span>R<sub>e</sub> = 1.463354</span> bohr, <span>dE<sub>BO</sub>/dR = 0</span>, so Bader and Beddall&#x27;s virial sum <span>E<sub>vir</sub>(He) + E<sub>vir</sub>(H) = −T</span> matches <span>E<sub>BO</sub></span> to <span>6.12e−8 Ha</span>, while QTAIM IQA and Oviedo IQA still differ on individual basins by <span>ΔV<sub>surf</sub> = −0.000473 Ha</span>.</p>
   </div>
 </section>
 
 <section>
-  <h2><span>R Scan</span>QTAIM IQA, Oviedo IQA, Nonzero Surface Flux ΔV<sub>surf</sub>, and Pair Interactions across R</h2>
+  <h2><span>R Scan</span>AIM IQA, Oviedo IQA, Nonzero Surface Flux ΔV<sub>surf</sub>, and Pair Interactions across R</h2>
   <p>Vertical reference marker indicates the Full-CI variational equilibrium <code>R_(e)</code>
     where <code>d E_(BO) / d R = 0</code> and Bader and Beddall&#x27;s virial sum
     <code>(− T^(He)) + (− T^(H))</code> equals <code>E_(BO) (R_(e))</code>.

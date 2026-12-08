@@ -1,25 +1,28 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Glossary of QTAIM in space and time</title></head><body><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Glossary of AIM in space and time</title></head><body><main>
 <header>
   <div>Guide · Shared vocabulary</div>
-  <h1>How Do the QTAIM Terms Fit Together?</h1>
+  <h1>How Do the AIM Terms Fit Together?</h1>
   <p>Start with a field and a state, find the regions it selects, then keep the regional integral, moving-surface balance, and larger research program distinct. Each entry names its scope and links to a fuller treatment.</p>
 </header><nav aria-label="Table of contents"><h2>On this page</h2><ol><li><a href="#choose-region">Choose a Field and Define Regions</a></li><li><a href="#integrate-region">Integrate Over a Region</a></li><li><a href="#extend-model">Extend the Field and the Model</a></li></ol></nav>
 
 <section>
   <h2 id="choose-region">Choose a Field and Define Regions</h2>
   <dl>
+    <dt>Atoms in Molecules (AIM)</dt>
+    <dd>Bader’s Quantum Theory of Atoms in Molecules, widely known as QTAIM, uses the topology of the electron density to define atoms and their boundaries. This site uses AIM as its short name.</dd>
+
     <dt>Born–Oppenheimer reference</dt>
-    <dd>A BO calculation holds nuclear positions fixed while solving the electronic problem. Use the downstairs label in ℒ<sub>BO</sub> and E<sub>BO</sub>. This is the usual starting point for electron-density QTAIM; a fixed-R mass correction still does not supply quantum nuclear coordinates. Read <a href="../lchem/">The chemical Lagrangian</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+    <dd>A BO calculation holds nuclear positions fixed while solving the electronic problem. Use the downstairs label in ℒ<sub>BO</sub> and E<sub>BO</sub>. This is the usual starting point for electron-density AIM; a fixed-R mass correction still does not supply quantum nuclear coordinates. Read <a href="../lchem/">The chemical Lagrangian</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
 
     <dt>Selector field</dt>
-    <dd>A selector is the scalar field whose topology defines candidate regions. In ordinary BO QTAIM it is the electronic density ρ(r), and a regular basin boundary obeys ∇ρ · n = 0. That is a stated partition rule; it does not mean every field or variational principle selects the same surface. See <a href="../qa-zero-flux/">the zero-flux condition</a>.</dd>
+    <dd>A selector is the scalar field whose topology defines candidate regions. In ordinary BO AIM it is the electronic density ρ(r), and a regular basin boundary obeys ∇ρ · n = 0. That is a stated partition rule; it does not mean every field or variational principle selects the same surface. See <a href="../qa-zero-flux/">the zero-flux condition</a>.</dd>
 
     <dt>Spatial critical point</dt>
     <dd>A point where the spatial gradient of the named scalar field vanishes. The Hessian rank and signature describe its local quadratic form when the point is nondegenerate; critical points connect to form the molecular graph. The search result is about the selected field, not a particle location. See <a href="../bg-critical-points/">critical points and the molecular graph</a>.</dd>
 
     <dt>Interatomic surface and IAS</dt>
-    <dd>An interatomic surface is the shared boundary of neighboring basins. For the ordinary density selector it is a zero-flux surface of ∇ρ. When a state and its boundary vary in time, call it a moving IAS and include its normal speed in the population balance. A spatial boundary condition alone does not imply zero particle transport relative to a moving surface. See <a href="../essay-qtaim-in-time/">QTAIM in time</a> and <a href="../research-dirac-transport/">the reviewed study of geometric surface motion</a>.</dd>
+    <dd>An interatomic surface is the shared boundary of neighboring basins. For the ordinary density selector it is a zero-flux surface of ∇ρ. When a state and its boundary vary in time, call it a moving IAS and include its normal speed in the population balance. A spatial boundary condition alone does not imply zero particle transport relative to a moving surface. See <a href="../essay-qtaim-in-time/">AIM in time</a> and <a href="../research-dirac-transport/">the reviewed study of geometric surface motion</a>.</dd>
   </dl>
 </section>
 
@@ -30,7 +33,7 @@
     <dd>For a point nucleus at R<sub>A</sub>, remove a small ball before applying a divergence or Green identity: Ω<sub>A</sub> \ B<sub>ε</sub>(R<sub>A</sub>). The punctured region has an inner spherical boundary whose outward normal points into the hole; keep that flux until the ε → 0 limit is justified. See <a href="../tutorial-punctured-basin/">the punctured-basin guide</a> and <a href="../bg-punctured-greens/">Green&#x27;s theorem on the punctured basin</a>.</dd>
 
     <dt>IQA</dt>
-    <dd>Interacting Quantum Atoms assigns integrated energy contributions to QTAIM basins and, in the full model, to pairs of basins. Correlated pair terms require pair-density information; the available outputs depend on the input state and the requested tier. A sum over atoms is reported as computed, not forced to the molecular energy. See <a href="../iqa-model/">the IQA model</a> and <a href="../qa-coverage-lchem/">its implementation limits</a>.</dd>
+    <dd>Interacting Quantum Atoms assigns integrated energy contributions to AIM basins and, in the full model, to pairs of basins. Correlated pair terms require pair-density information; the available outputs depend on the input state and the requested tier. A sum over atoms is reported as computed, not forced to the molecular energy. See <a href="../iqa-model/">the IQA model</a> and <a href="../qa-coverage-lchem/">its implementation limits</a>.</dd>
 
     <dt>Current and moving-surface balance</dt>
     <dd>For a number density q and current j with ∂<sub>t</sub>q + ∇ · j = s, a region moving with outward normal speed u<sub>n</sub> obeys dN/dt = ∫<sub>Ω</sub>s − ∮<sub>∂Ω</sub>(j − q u<sub>n</sub>) · n dS. The relative flux contains both current through the wall and motion of the wall. The formula is a balance law; choosing q and constructing a basin are separate tasks. See <a href="../essay-qtaim-in-time/">the derivation of the moving population balance</a>.</dd>
@@ -56,10 +59,10 @@
     <dd>Calligraphic ℒ denotes a Lagrangian density; ℒ<sub>chem</sub> is the density for a specified chemical model and its included sectors. Its clamped-nucleus baseline is ℒ<sub>BO</sub>. The full relativistic, field, and quantum-nuclear balance remains a research target with open derivation and validation steps. See <a href="../lchem/">the chemical-Lagrangian overview</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
 
     <dt>L(Ω)</dt>
-    <dd>Upright L is the integrated subsystem Lagrangian. In ordinary QTAIM, L(Ω) = ∫<sub>Ω</sub>[K(r) − G(r)] dV. The local densities K(r) and G(r) use the Laplacian and gradient forms of the kinetic energy, respectively. Their integrals give K(Ω) and G(Ω). See <a href="../qa-virial/">the regional virial discussion</a>.</dd>
+    <dd>Upright L is the integrated subsystem Lagrangian. In ordinary AIM, L(Ω) = ∫<sub>Ω</sub>[K(r) − G(r)] dV. The local densities K(r) and G(r) use the Laplacian and gradient forms of the kinetic energy, respectively. Their integrals give K(Ω) and G(Ω). See <a href="../qa-virial/">the regional virial discussion</a>.</dd>
 
     <dt>𝒢<sub>chem</sub></dt>
-    <dd>Script 𝒢 denotes the project&#x27;s geometric algebra; plain G remains the kinetic-energy density or its integral when used in QTAIM. The 𝒢<sub>chem</sub> label names a research program for representing chemical sectors and subsystem observables in that algebra. It does not mean that the full molecular ℒ<sub>chem</sub> calculation or every proposed horizon is implemented in the library. See <a href="../conventions/">the notation contract</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
+    <dd>Script 𝒢 denotes the project&#x27;s geometric algebra; plain G remains the kinetic-energy density or its integral when used in AIM. The 𝒢<sub>chem</sub> label names a research program for representing chemical sectors and subsystem observables in that algebra. It does not mean that the full molecular ℒ<sub>chem</sub> calculation or every proposed horizon is implemented in the library. See <a href="../conventions/">the notation contract</a> and <a href="../qa-coverage-lchem/">the coverage map</a>.</dd>
   </dl>
 </section>
 <footer><hr><p><a href="../../guide-glossary/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

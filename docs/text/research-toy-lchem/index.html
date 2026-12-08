@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A toy electron density with exact atomic surfaces, for testing QTAIM integration</title></head><body><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A toy electron density with exact atomic surfaces, for testing AIM integration</title></head><body><main>
 <header>
   <div>Research · A test density for QTAIM integration</div>
-  <h1>A Toy Electron Density with Exact Atomic Surfaces, for Testing QTAIM Integration</h1>
+  <h1>A Toy Electron Density with Exact Atomic Surfaces, for Testing AIM Integration</h1>
   <p>Can a density written down in closed form, with settings for its weights, external fields and a moving deformation, give atomic surfaces, atomic properties and even a very small change of them that are known exactly, so that a method for cutting a density into atoms and integrating over them can be measured against them?</p>
 </header>
 <div><b>A test page</b><span>The numbers, tables, maps and views on this page are computed in your browser by the C code of the toy, compiled to WebAssembly; the coordinate diagram is a static drawing. The line under each heading says which parts of that computation have had an independent review, often at a named commit of the toy. The page runs commit 5004a72, and what has changed in the toy since those reviews is not reviewed. The page’s text, mathematics and coordinate diagram were independently reviewed on 2026-12-05; its interface was only exercised in automated runs.</span></div>
@@ -24,7 +24,7 @@
 </section>
 
 <section id="s-qtaim">
-<h2>QTAIM in a Few Lines</h2>
+<h2>AIM in a Few Lines</h2>
 <p><b>Reviewed.</b> The text of this section, independently reviewed on 2026-12-05.</p>
 <p>Take a density <code>J_(0)</code>. Its critical points are where its gradient vanishes, and the signs of the three eigenvalues of the Hessian there classify them: a maximum, also called an attractor (all three negative), a bond critical point (two negative, one positive), a ring critical point (one negative, two positive) and a cage critical point (all positive). The basin of an attractor is the set of points whose path of steepest ascent ends at it. Neighbouring basins are separated by surfaces on which the gradient has no normal component, the zero-flux surfaces:</p>
 <div><pre>𝐧 · 𝛁 J_(0) = 0,   N_(A) = ∫_(Ω_(A)) J_(0)   d^(3) r</pre></div>
@@ -208,5 +208,5 @@ g^(′)^(2)])/(4 α^(2) 𝒩)</pre></div>
 <li>M. Goli and Sh. Shahbazian, <i>Theor. Chem. Acc.</i> <b>129</b>, 235 (2011), for multicomponent QTAIM <span>[secondhand]</span>.</li>
 <li><a href="../research-toy-spacetime/">A few-parameter model that shows the critical points of a moving density</a>, an earlier test bed on this site.</li>
 </ul></div>
-<footer><span>QTAIM · Research</span><span><a href="../#section-research">All Research</a> · <a href="../#section-ladder">The Ladder</a></span></footer>
+<footer><span>AIM · Research</span><span><a href="../#section-research">All Research</a> · <a href="../#section-ladder">The Ladder</a></span></footer>
 <footer><hr><p><a href="../../research-toy-lchem/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

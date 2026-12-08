@@ -276,7 +276,7 @@
    "slug": "qa-alkane-methyls",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How long must a straight-chain alkane be before its terminal methyl groups stop interacting appreciably, according to QTAIM?",
+   "title": "How long must a straight-chain alkane be before its terminal methyl groups stop interacting appreciably, according to AIM?",
    "source": "site/articles/qa-alkane-methyls.html",
    "files": {},
    "review": {
@@ -315,7 +315,7 @@
    "slug": "guide-glossary",
    "section": "background",
    "origin": "qtaim",
-   "title": "Glossary of QTAIM in space and time",
+   "title": "Glossary of AIM in space and time",
    "source": "site/articles/guide-glossary.html",
    "files": {},
    "review": {
@@ -432,7 +432,7 @@
    "slug": "qa-coverage-lchem",
    "section": "questions",
    "origin": "qtaim",
-   "title": "How Much of the Chemical Lagrangian Does QTAIM Here Cover?",
+   "title": "How Much of the Chemical Lagrangian Does the Library Cover?",
    "source": "site/articles/qa-coverage-lchem.html",
    "files": {},
    "review": {
@@ -614,7 +614,7 @@
    "slug": "research-ga-graphics-reconstruction",
    "section": "research",
    "origin": "qtaim",
-   "title": "Geometric-algebra graphics, relativistic QTAIM questions, a proposed open-atom Mori–Zwanzig model, and inverse QTAIM reconstruction",
+   "title": "Geometric-algebra graphics, relativistic AIM questions, a proposed open-atom Mori–Zwanzig model, and inverse AIM reconstruction",
    "source": "site/articles/research-ga-graphics-reconstruction.html",
    "files": {},
    "review": {
@@ -731,7 +731,7 @@
    "slug": "research-lih-rocksalt",
    "section": "research",
    "origin": "qtaim",
-   "title": "How does QTAIM partition crystalline lithium hydride?",
+   "title": "How does AIM partition crystalline lithium hydride?",
    "source": "site/articles/research-lih-rocksalt.html",
    "files": {},
    "review": {
@@ -757,7 +757,7 @@
    "slug": "research-toy-lchem",
    "section": "research",
    "origin": "qtaim",
-   "title": "A toy electron density with exact atomic surfaces, for testing QTAIM integration",
+   "title": "A toy electron density with exact atomic surfaces, for testing AIM integration",
    "source": "site/articles/research-toy-lchem.html",
    "files": {},
    "review": {
@@ -809,7 +809,7 @@
    "slug": "essay-qtaim-in-time",
    "section": "essays",
    "origin": "qtaim",
-   "title": "What does QTAIM look like when the electron density moves?",
+   "title": "What does AIM look like when the electron density moves?",
    "source": "site/articles/essay-qtaim-in-time.html",
    "files": {},
    "review": {
@@ -835,7 +835,7 @@
    "slug": "essay-table-method",
    "section": "essays",
    "origin": "qtaim",
-   "title": "Does the Table Method Help With the Integrals of QTAIM?",
+   "title": "Does the Table Method Help With the Integrals of AIM?",
    "source": "site/articles/essay-table-method.html",
    "files": {},
    "review": {
@@ -1084,7 +1084,7 @@
    "slug": "hdp-mass-ramp",
    "section": "climb",
    "origin": "qtaim",
-   "title": "Mass changes the HD⁺ QTAIM basin without changing the clamped electronic Hamiltonian",
+   "title": "Mass changes the HD⁺ AIM basin without changing the clamped electronic Hamiltonian",
    "source": "site/articles/hdp-mass-ramp.html",
    "files": {},
    "review": {
