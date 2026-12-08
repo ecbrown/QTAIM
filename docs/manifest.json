@@ -754,19 +754,6 @@
    "problems": []
   },
   {
-   "slug": "research-toy-lchem",
-   "section": "research",
-   "origin": "qtaim",
-   "title": "A toy electron density with exact atomic surfaces, for testing AIM integration",
-   "source": "site/articles/research-toy-lchem.html",
-   "files": {},
-   "review": {
-    "status": "passed",
-    "record": "reviews/research-toy-lchem.md"
-   },
-   "problems": []
-  },
-  {
    "slug": "essay-simplest-first",
    "section": "essays",
    "origin": "qtaim",
@@ -1362,5 +1349,5 @@
    }
   }
  ],
- "text_pages": 78
+ "text_pages": 77
 }
