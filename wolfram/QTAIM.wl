@@ -33,7 +33,7 @@ qtaimRayBasinIntegrals::usage = "qtaimRayBasinIntegrals[wfn, atom, dir, tolN, to
 qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of the maxima of the density given by the caller; mirrors qtaim_integrate_attractor_basin.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
 qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
-qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] returns the properties of qtaimIntegrateBasins with V_IQA from a multi-center Becke grid assigned by steepest ascent; despite the name it is not trajectory-free.";
+qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] is a compatibility name for qtaimIntegrateBasins, including its steepest-ascent ray integration.";
 qtaimGA44MetricSig::usage = "qtaimGA44MetricSig[] returns the 8-generator West-Coast G_{4,4,0} signature {+1,-1,-1,-1,+1,-1,+1,+1}.";
 qtaimMV44Blade::usage = "qtaimMV44Blade[mask, coeff] constructs a 256-component G_{4,4,0} multivector with coeff at bitmask 0..255.";
 qtaimMV44GP::usage = "qtaimMV44GP[a, b] evaluates the exact geometric product in West-Coast G_{4,4,0}.";
@@ -43,7 +43,7 @@ qtaimMV44Reverse::usage = "qtaimMV44Reverse[a] evaluates reversion ~A in G_{4,4,
 qtaimMV44NullConformal::usage = "qtaimMV44NullConformal[] returns <|eo, einf, dvir|> for G_{1,1,0} subset G_{4,4,0}.";
 qtaimDyadic3x3ToWitt44::usage = "qtaimDyadic3x3ToWitt44[mat3x3] embeds a 3x3 Gibbs dyadic into G_{3,3,0}^+ Grade-2 Witt bivectors B_M = (1/2) sum M_{ij} (w_i ^ w^j).";
 qtaimWitt44ToDyadic3x3::usage = "qtaimWitt44ToDyadic3x3[mvB] recovers the 3x3 Gibbs dyadic and trace from a G_{3,3,0}^+ Witt bivector.";
-qtaimMaxwellFaradayStress44::usage = "qtaimMaxwellFaradayStress44[eVec3, bVec3, cAU] builds F = E + c I_4 B and evaluates Maxwell Lagrangian, energy density, Poynting vector, and 3x3 stress dyadic via -F v F / (8 Pi).";
+qtaimMaxwellFaradayStress44::usage = "qtaimMaxwellFaradayStress44[eVec3, bVec3, cAU] builds F = E + c I_4 B and evaluates Maxwell Lagrangian, energy density, Poynting vector, and traction stress. The stressDyadic result is sigma_ij, with outward field momentum flux T_EM^ij = -sigma_ij.";
 qtaimCovariantDipole44::usage = "qtaimCovariantDipole44[dRaw3, qNet, shiftY3] shifts D_A = d_raw + Q_A e_o via rotor T_{-Y0} = 1 + (1/2) Y_0 ^ e_inf.";
 qtaimDiracPolarMTH::usage = "qtaimDiracPolarMTH[spinorEven8] computes the Madelung-Takabayasi-Hestenes 4c polar decomposition and electron-sector density Gamma_e = J^0 = |psi_L|^2 + |psi_S|^2 >= 0; this is not the all-particle MC-QTAIM Gamma.";
 qtaimComptonErfCoulomb::usage = "qtaimComptonErfCoulomb[r, lambdaC] evaluates the auto-telescoping Compton Erf-Coulomb potential and radial field (exact 1/r when lambdaC <= 0).";
@@ -676,6 +676,31 @@ qtaimTraceBondPath[wfn_Association, bcpXYZ_List, dirSign_Integer, stepBohr_: 0.0
 (* Half the binary exponent of r > 0, toward zero *)
 qtaimHalfExp[r_] := IntegerPart[MantissaExponent[r, 2][[2]] / 2];
 
+(* Scale by an exact power of two in extended precision, then round once to machine precision. *)
+qtaimScaleByTwo[x_, e_Integer] := Quiet[N[SetPrecision[x, 80] 2^e, MachinePrecision], General::munfl];
+
+(* Match the C midpoint: keep equal entries exact and normalize subnormals before averaging. *)
+qtaimInertiaSymmetricAverage[a_, b_] := Module[{x = N[a], y = N[b], big, e},
+  If[TrueQ[x == y], Return[x]];
+  big = Max[Abs[x], Abs[y]];
+  If[big > 0. && big < 2. $MinMachineNumber,
+    e = Last[MantissaExponent[big, 2]];
+    qtaimScaleByTwo[0.5 qtaimScaleByTwo[x, -e] + 0.5 qtaimScaleByTwo[y, -e], e],
+    0.5 x + 0.5 y
+  ]
+];
+
+qtaimInertiaAverageRoundBound[a_, b_] := Module[{x = N[a], y = N[b], big, bound},
+  If[TrueQ[x == y], Return[0.]];
+  big = Max[Abs[x], Abs[y]];
+  If[!(big > 0.), Return[0.]];
+  bound = $MachineEpsilon big;
+  If[bound == 0., bound = N[1/2^1074]];
+  bound
+];
+
+qtaimInertiaAddBound[a_, b_] := If[b > $MaxMachineNumber - a, $MaxMachineNumber, a + b];
+
 (* Inertia after an equilibrating diagonal congruence by powers of two; mirrors qtaim_symmetric_inertia *)
 (* one definition: a conditional second rule would let the optional arguments rematch (None taken as tol) *)
 qtaimSymmetricInertia[a_List, err_: None, tol_: 0.] :=
@@ -686,31 +711,53 @@ qtaimInertiaArgumentsQ[a_, err_, tol_] := MatrixQ[a, NumericQ] && 1 <= Length[a]
   (err === None || (MatrixQ[err, NumericQ] && Dimensions[err] === Dimensions[a] && Min[err] >= 0));
 
 qtaimInertiaDecide[a_, err_, tol_] := Module[
-  {n, aS, eS, idx, m, big, sub, s, fixed, k, it, r, step, b, f, e, cut, nPos, nNeg, nUnd},
+  {n, aN, aS, eS, idx, m, big, sub, s, scale, fixed, k, it, r, step, b, f, e, cut, bMax, matrixScale, eScale,
+   nPos, nNeg, nUnd, i, j},
   n = Length[a];
-  aS = N[(a + Transpose[a]) / 2];
+  aN = N[a];
+  aS = Table[qtaimInertiaSymmetricAverage[aN[[i, j]], aN[[j, i]]], {i, n}, {j, n}];
   eS = If[err === None, ConstantArray[0., {n, n}], N[MapThread[Max, {err, Transpose[err]}, 2]]];
   (* a row is dropped as exactly zero only if neither it nor its column holds anything, as in C *)
-  idx = Select[Range[n], Max[Abs[N[a[[#]]]], Abs[N[a[[All, #]]]], eS[[#]]] > 0 &];
+  idx = Select[Range[n], Max[Abs[aN[[#]]], Abs[aN[[All, #]]], eS[[#]], eS[[All, #]]] > 0 &];
   m = Length[idx];
   {nPos, nNeg, nUnd} = {0, 0, 0};
   If[m > 0,
-    big = Max[Abs[N[a]], eS];
+    big = Max[Abs[aN], eS];
     sub = aS[[idx, idx]];
-    s = If[err === None, Abs[sub], MapThread[Max, {eS[[idx, idx]], $MachineEpsilon Abs[sub]}, 2]];
+    If[err === None,
+      s = Abs[sub];
+      scale = s,
+      s = Table[
+        Max[
+          qtaimInertiaAddBound[eS[[idx[[i]], idx[[j]]]],
+            qtaimInertiaAverageRoundBound[aN[[idx[[i]], idx[[j]]]], aN[[idx[[j]], idx[[i]]]]]],
+          $MachineEpsilon Abs[sub[[i, j]]]
+        ],
+        {i, m}, {j, m}
+      ];
+      scale = MapThread[If[#1 > 0., #1, Abs[#2]] &, {s, Abs[sub]}, 2]
+    ];
     fixed = If[err === None, Map[Max[Abs[#]] <= 64 $MachineEpsilon big &, sub], ConstantArray[False, m]];
     k = Map[If[#, -qtaimHalfExp[big], 0] &, fixed];
     Do[
       step = Table[
         If[fixed[[i]], 0,
-          r = Max[Table[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}]];
+          r = Max[Table[qtaimScaleByTwo[scale[[i, j]], k[[i]] + k[[j]]], {j, m}]];
           If[r > 0, -qtaimHalfExp[r], 0]],
         {i, m}];
       k += step;
       If[Max[Abs[step]] == 0, Break[]],
       {it, 64}];
-    b = Table[sub[[i, j]] 2.^(k[[i]] + k[[j]]), {i, m}, {j, m}];
-    f = Max[Table[Sum[s[[i, j]] 2.^(k[[i]] + k[[j]]), {j, m}], {i, m}]];
+    b = Table[qtaimScaleByTwo[sub[[i, j]], k[[i]] + k[[j]]], {i, m}, {j, m}];
+    f = Max[Table[Total[Table[qtaimScaleByTwo[s[[i, j]], k[[i]] + k[[j]]], {j, m}]], {i, m}]];
+    bMax = Max[Abs[Flatten[b]]];
+    matrixScale = Max[bMax, f];
+    If[matrixScale > 0.,
+      eScale = Last[MantissaExponent[matrixScale, 2]];
+      b = Map[qtaimScaleByTwo[#, -eScale] &, b, {2}];
+      bMax = qtaimScaleByTwo[bMax, -eScale];
+      f = qtaimScaleByTwo[f, -eScale]
+    ];
     e = Eigenvalues[b];
     cut = If[err === None, If[tol > 0, tol, 1.*^-10] Max[Abs[e]], f + 8 m $MachineEpsilon Max[Abs[b]]];
     nPos = Count[e, _?(# > cut &)];
@@ -720,10 +767,22 @@ qtaimInertiaDecide[a_, err_, tol_] := Module[
   <|"nPos" -> nPos, "nNeg" -> nNeg, "nZero" -> n - m, "nUndetermined" -> nUnd, "status" -> If[nUnd == 0, 0, -6]|>
 ];
 
+qtaimInertiaEigenvalues[a_] := Module[{n = Length[a], h, big, eScale, vals},
+  h = Table[qtaimInertiaSymmetricAverage[a[[i, j]], a[[j, i]]], {i, n}, {j, n}];
+  big = Max[Abs[Flatten[h]]];
+  If[!(big > 0.), Return[ConstantArray[0., n]]];
+  If[big < 2. $MinMachineNumber || big > $MaxMachineNumber / 4.,
+    eScale = Last[MantissaExponent[big, 2]];
+    vals = Eigenvalues[Map[qtaimScaleByTwo[#, -eScale] &, h, {2}]];
+    Sort[Map[qtaimScaleByTwo[#, eScale] &, vals]],
+    Sort[Eigenvalues[h]]
+  ]
+];
+
 qtaimSpacetimeSylvester4D[hess4x4_List, eigTol_: 1.*^-10] := Module[{in},
   in = qtaimSymmetricInertia[hess4x4, None, eigTol];
   <|"rank" -> in["nPos"] + in["nNeg"], "signature" -> in["nPos"] - in["nNeg"], "status" -> in["status"],
-    "eigenvalues" -> Sort[Eigenvalues[N[(hess4x4 + Transpose[hess4x4]) / 2]]]|>
+    "eigenvalues" -> qtaimInertiaEigenvalues[hess4x4]|>
 ];
 
 (* Exact potential & electric field of an AO symmetric mode matrix M at target points *)
@@ -1148,6 +1207,7 @@ attractorFieldWL[wfn_Association, attractors_List, target0_Integer] := Module[
    1*^-5 bohr}; mirrors qtaim_basin_fit_capture. *)
 $captureMin = 1.*^-5;
 $captureReach = 6.0;
+$captureTol = 3.*^-7;
 captureDirectionsWL[fld_, a_] := Module[{att = fld["attXYZ"], to},
   to = Select[Table[If[b == a, Nothing, att[[b]] - att[[a]]], {b, Length[att]}], 0 < Total[#^2] <= $captureReach^2 &];
   Join[Normalize /@ N[DeleteCases[Tuples[{-1, 0, 1}, 3], {0, 0, 0}]],
@@ -1156,7 +1216,7 @@ captureDirectionsWL[fld_, a_] := Module[{att = fld["attXYZ"], to},
 captureBallWL[wfn_, fld_, cap_, a_, r_] := Module[{f = Join[fld, <|"attCap" -> ReplacePart[cap, a -> r/8]|>]},
   AllTrue[captureDirectionsWL[fld, a],
     (* an ascent that ends on a maximum the list lacks does not end on the ball's attractor *)
-    Function[{o}, o[[1]] == a - 1 && !o[[3]]][basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $boundaryTol]] &]
+    Function[{o}, o[[1]] == a - 1 && !o[[3]]][basinOwnerGminWL[wfn, fld["attXYZ"][[a]] + r #, f, fld["mir"], $captureTol]] &]
 ];
 fitCaptureWL[wfn_, fld_] := Module[{cap = N[fld["attCap"]], bad = 0, r, ok, reduced},
   If[Length[fld["attXYZ"]] <= 1, Return[{fld, 0}, Module]];
@@ -1176,7 +1236,7 @@ fitCaptureWL[wfn_, fld_] := Module[{cap = N[fld["attCap"]], bad = 0, r, ok, redu
 $rayFar = 1.*^4;
 $raySheet = 4.*^-7;
 $rayFeature = 1.*^-3;
-$boundaryTol = 3.*^-7;
+$boundaryTol = 3.*^-9;
 $probeTol = 1.2*^-4;
 $rayNSeg = 16;
 $rayNCross = 32;
@@ -1189,6 +1249,40 @@ $rayDip = 0.7;
 rayDensityWL[wfn_, fld_, dir_, r_] := N[qtaimEvalDensityPoint[wfn, fld["origin"] + r dir, 0, 0]["rho"]] r r;
 
 rayDensityMaxWL[wfn_, fld_, dir_, rs__] := Max[Map[rayDensityWL[wfn, fld, dir, #] &, {rs}]];
+
+(* Match the radial surface-bracket tolerance used by qtaim_ray_bracket_width. *)
+rayBracketWidthWL[r_] := 2.*^-8 (1.0 + r^2 / 16.0);
+
+(* The scaled log-density evaluator returns grad ln rho as the C ray callback does. *)
+rayTurnDataWL[fld_, dir_, r_] := Module[{lnRho, g, transverse, norm2, transverse2},
+  {lnRho, g} = logDensityWL[fld["logTables"], fld["origin"] + r dir];
+  transverse = g - (g . dir) dir;
+  norm2 = g . g;
+  transverse2 = transverse . transverse;
+  If[transverse2 <= 64. $MachineEpsilon^2 norm2, transverse = {0.0, 0.0, 0.0}];
+  {transverse, Quiet[Exp[lnRho], General::munfl] r r}
+];
+
+(* Transverse projection toward the nearest competing attractor by centre distance. *)
+rayMeridianWL[fld_, dir_] := Module[{nearest2 = Infinity, axis = {0.0, 0.0, 0.0}, v, distance2, along, length2, j},
+  Do[
+    If[j != fld["target"] + 1,
+      v = fld["attXYZ"][[j]] - fld["origin"];
+      distance2 = v . v;
+      If[distance2 < nearest2,
+        along = v . dir;
+        v = v - along dir;
+        length2 = v . v;
+        If[length2 > 64. $MachineEpsilon^2 distance2,
+          nearest2 = distance2;
+          axis = v / Sqrt[length2]
+        ]
+      ]
+    ],
+    {j, Length[fld["attXYZ"]]}
+  ];
+  axis
+];
 
 (* the step to the probe after the one at r; mirrors qtaim_ray_step *)
 rayStepWL[fld_, dir_, r_] := Which[
@@ -1203,8 +1297,8 @@ rayStepWL[fld_, dir_, r_] := Which[
    {r, g, owner, fine}: the samples are ascended at $probeTol, and every probe on either side of a change of owner is
    confirmed at $boundaryTol before the change is bisected (at $boundaryTol) or recorded. *)
 raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, insert, settle, dip, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
-   start, reach, far, ended = False, unlisted = False, f, toInfinity},
+  {target, probe, insert, settle, dip, turnProbe, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
+   start, reach, far, ended = False, unlisted = False, f, toInfinity, meridian, ga, gm, gb, fa, fm, fb, a, b, m},
   reach = basinReachWL[fld];
   If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
   toInfinity = fld["computeIQA"] != 0;
@@ -1237,7 +1331,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
         If[lo[[3]] != hi[[3]],
           w = hi[[1]] - lo[[1]];
           mid = 0.5 (lo[[1]] + hi[[1]]);
-          If[!(w <= 2.*^-6 (1.0 + lo[[1]]^2 / 16.0)) &&
+          If[!(w <= rayBracketWidthWL[lo[[1]]]) &&
              !(lo[[3]] != target && hi[[3]] != target &&
                rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet),
             If[!insert[probe[mid, $boundaryTol]], Break[]];
@@ -1264,6 +1358,25 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
         If[right, b = x, a = x]]
     ]
   ];
+  (* Locate a transverse-gradient sign change. A failed meridian bracket falls back to the starting
+     transverse gradient, as in qtaim_ray_turn_probe; ownership is confirmed by a fine ascent probe. *)
+  turnProbe[a0_, b0_, ga0_, gb0_] := Module[{lo = a0, hi = b0, gLo = ga0, gHi = gb0, gMid, axis, va, vb, mid},
+    If[overflow, Return[Null, Module]];
+    axis = meridian;
+    va = gLo . axis;
+    vb = gHi . axis;
+    If[va vb >= 0.0,
+      axis = gLo;
+      va = gLo . gLo;
+      If[gHi . gLo >= 0.0, Return[Null, Module]]
+    ];
+    While[hi - lo > rayBracketWidthWL[lo],
+      mid = 0.5 (lo + hi);
+      gMid = rayTurnDataWL[fld, dir, mid][[1]];
+      If[va (axis . gMid) > 0.0, lo = mid, hi = mid]
+    ];
+    insert[probe[0.5 (lo + hi), $boundaryTol]]
+  ];
   list = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target, True}};
   r = 0.12;
   While[!ended && Length[list] < $rayNProbe,
@@ -1278,6 +1391,25 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   scan = list;
   nScan = Length[scan];
   rLast = scan[[nScan, 1]];
+  If[Length[fld["attXYZ"]] >= 2,
+    meridian = rayMeridianWL[fld, dir];
+    {ga, fa} = rayTurnDataWL[fld, dir, scan[[1, 1]]];
+    Do[
+      a = scan[[i - 1, 1]];
+      b = scan[[i, 1]];
+      m = 0.5 (a + b);
+      {gm, fm} = rayTurnDataWL[fld, dir, m];
+      {gb, fb} = rayTurnDataWL[fld, dir, b];
+      If[Max[fa, fm, fb] (b - a) > $raySheet,
+        turnProbe[a, m, ga, gm];
+        turnProbe[m, b, gm, gb]
+      ];
+      fa = fb;
+      ga = gb;
+      If[overflow, Break[]],
+      {i, 2, nScan}
+    ]
+  ];
   Do[
     If[overflow, Break[]];
     If[scan[[i - 1, 3]] == scan[[i, 3]] && scan[[i + 1, 3]] == scan[[i, 3]] && scan[[i, 2]] < $rayDip &&
@@ -1430,7 +1562,7 @@ qtaimRayBasinIntegrals[wfn_Association, atom_Integer, dir_List, tolN_, tolE_, co
 $lineNScan = 64;
 $lineNBreak = 24;
 $lineNPanel = 64;
-$breakTol = 2.*^-4;
+$breakTol = 1.*^-6;
 $thetaEnd = 1.*^-6;
 
 (* node i = 0..14 of the Kronrod rule on [-1, 1]: {x, Kronrod weight, Gauss weight or 0} *)

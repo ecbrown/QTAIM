@@ -13,6 +13,31 @@ assertTrue[cond_, msg_String] := If[!TrueQ[cond],
   Exit[1]
 ];
 
+wfnNumbers[s_String] := (ToExpression[StringReplace[#, RegularExpression["[EeDd]"] :> "*^"]] &) /@
+  StringCases[s, RegularExpression["[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[EeDd][+-]?[0-9]+)?"]];
+
+wfnSectionValues[lines_List, label_String, n_Integer] := Take[Flatten[
+  wfnNumbers[StringDrop[#, StringLength[label]]] & /@ Select[lines, StringStartsQ[#, label] &]], n];
+
+wfnMOData[lines_List, nMO_Integer, nPrim_Integer] := Module[{occ = {}, coeffs = {}, i = 1, head, row},
+  While[i <= Length[lines] && Length[occ] < nMO,
+    If[StringStartsQ[StringTrim[lines[[i]]], "MO "],
+      head = wfnNumbers[lines[[i]]];
+      AppendTo[occ, head[[2]]];
+      i++;
+      row = {};
+      While[i <= Length[lines] && !StringStartsQ[StringTrim[lines[[i]]], "MO "] &&
+          !StringStartsQ[StringTrim[lines[[i]]], "END DATA"],
+        row = Join[row, wfnNumbers[lines[[i]]]];
+        i++
+      ];
+      AppendTo[coeffs, Take[row, nPrim]],
+      i++
+    ]
+  ];
+  {occ, coeffs}
+];
+
 loadInfo = qtaimCLoadLibrary[libPath];
 assertTrue[AssociationQ[loadInfo] && loadInfo["status"] === "loaded", "ForeignFunctionLoad libqtaim"];
 assertTrue[qtaimVersion[] === qtaimCVersion[], "Version parity WL vs C17"];
@@ -139,6 +164,45 @@ assertTrue[
   "WL15 <-> C17 symmetric inertia parity"];
 assertTrue[qtaimCSymmetricInertia[inertiaCases[[1, 1]]]["nNeg"] == 4, "C17 equilibrated inertia of a graded diagonal"];
 
+(* Machine extremes: subnormal averaging, error bounds and finite near-overflow inputs. *)
+tiny = Quiet[N[1/2^1074], General::munfl];
+subnormalShape = tiny {{1.0, 2.0}, {2.0, 5.0}};
+subnormalZeroErr = ConstantArray[0.0, {2, 2}];
+subnormalErr = ConstantArray[2.0 tiny, {2, 2}];
+assertTrue[
+  And @@ Map[qtaimSymmetricInertia[#[[1]], #[[2]]] === qtaimCSymmetricInertia[#[[1]], #[[2]]] &,
+    {{subnormalShape, None}, {subnormalShape, subnormalZeroErr}, {subnormalShape, subnormalErr}}],
+  "WL15 <-> C17 subnormal inertia and error-bound parity"];
+assertTrue[qtaimSymmetricInertia[subnormalShape, None]["nPos"] == 2 &&
+  qtaimSymmetricInertia[subnormalShape, subnormalZeroErr]["nPos"] == 2 &&
+  qtaimSymmetricInertia[subnormalShape, subnormalErr]["nUndetermined"] == 1,
+  "Subnormal positive definite matrix and bounded uncertainty"];
+large = $MaxMachineNumber;
+largeShape = DiagonalMatrix[{large, large}];
+largeErr = DiagonalMatrix[{large, large}];
+largeAsymmetric = {{0.0, large}, {0.9 large, 0.0}};
+assertTrue[
+  And @@ Map[qtaimSymmetricInertia[#[[1]], #[[2]]] === qtaimCSymmetricInertia[#[[1]], #[[2]]] &,
+    {{largeShape, None}, {largeShape, largeErr}, {largeAsymmetric, None}}],
+  "WL15 <-> C17 near-maximum inertia and error-bound parity"];
+assertTrue[qtaimSymmetricInertia[largeShape, None]["nPos"] == 2 &&
+  qtaimSymmetricInertia[largeShape, largeErr]["nUndetermined"] == 2 &&
+  qtaimSymmetricInertia[largeAsymmetric, None]["nNeg"] == 1,
+  "Near-maximum finite matrix and error bounds"];
+smallSpacetime = DiagonalMatrix[tiny {1.0, 2.0, 3.0, 4.0}];
+largeSpacetime = DiagonalMatrix[{large, -large, large, -large}];
+smallSpacetimeWL = qtaimSpacetimeSylvester4D[smallSpacetime];
+smallSpacetimeC = qtaimCSpacetimeSylvester4D[smallSpacetime];
+largeSpacetimeWL = qtaimSpacetimeSylvester4D[largeSpacetime];
+largeSpacetimeC = qtaimCSpacetimeSylvester4D[largeSpacetime];
+assertTrue[{smallSpacetimeWL["rank"], smallSpacetimeWL["signature"], smallSpacetimeWL["status"]} ===
+    {smallSpacetimeC["rank"], smallSpacetimeC["signature"], smallSpacetimeC["status"]} &&
+  {largeSpacetimeWL["rank"], largeSpacetimeWL["signature"], largeSpacetimeWL["status"]} ===
+    {largeSpacetimeC["rank"], largeSpacetimeC["signature"], largeSpacetimeC["status"]} &&
+  AllTrue[Join[smallSpacetimeWL["eigenvalues"], largeSpacetimeWL["eigenvalues"]],
+    NumericQ[#] && Abs[#] <= large &],
+  "4D spacetime inertia parity and finite eigenvalues at machine extremes"];
+
 (* Two s Gaussians 10 bohr apart: the bond point has rho 3.4e-11; native and C17 must agree (review M1) *)
 specFar = <|"atomicZ" -> {1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}, {0.0, 0.0, 10.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.5}, "coeffs" -> {1.0}|>,
@@ -166,6 +230,65 @@ rayDiff = Max[Table[Max[Abs[qtaimRayBasinIntegrals[wfnH2p, 0, d, 1.*^-4, 3.*^-3,
     qtaimCRayBasinIntegrals[specH2p, 0, d, 1.*^-4, 3.*^-3, 1][[1 ;; 8]]]], {d, rayDirs}]];
 assertTrue[rayDiff < 1.*^-12, "WL15 <-> C17 H2+ basin ray parity diff = " <> ToString[CForm[rayDiff]]];
 
+(* The LiH WFN lists Cartesian p_x/p_y/p_z as separate primitive records. Reassemble each
+   same-centre, same-exponent triplet as one Cartesian p shell and map its MO coefficients. *)
+lihWFNPath = FileNameJoin[{srcDir, "tests", "data", "lih_rhf_def2tzvp.wfn"}];
+lihWFNLines = Import[lihWFNPath, "Lines"];
+lihHeader = Round[wfnNumbers[lihWFNLines[[2]]]];
+{lihNMO, lihNPrim, lihNAtom} = lihHeader;
+lihAtomRows = wfnNumbers /@ lihWFNLines[[3 ;; 2 + lihNAtom]];
+lihAtomicZ = Last /@ lihAtomRows;
+lihAtomXYZ = #[[3 ;; 5]] & /@ lihAtomRows;
+lihCenters = Round[wfnSectionValues[lihWFNLines, "CENTRE ASSIGNMENTS", lihNPrim]];
+lihTypes = Round[wfnSectionValues[lihWFNLines, "TYPE ASSIGNMENTS", lihNPrim]];
+lihExponents = wfnSectionValues[lihWFNLines, "EXPONENTS", lihNPrim];
+{lihOcc, lihMO} = wfnMOData[lihWFNLines, lihNMO, lihNPrim];
+lihGroups = GatherBy[Range[lihNPrim],
+  Function[ip, {lihCenters[[ip]], lihExponents[[ip]], Total[qtaimKeithTypeToLXYZ[lihTypes[[ip]]]]}]];
+lihAoMap = Flatten[Map[Function[group,
+  If[Total[qtaimKeithTypeToLXYZ[lihTypes[[First[group]]]]] == 0, group, SortBy[group, lihTypes[[#]] &]]], lihGroups]];
+lihShells = Map[Function[group,
+  <|"atom" -> lihCenters[[First[group]]],
+    "l" -> Total[qtaimKeithTypeToLXYZ[lihTypes[[First[group]]]]],
+    "exponents" -> {lihExponents[[First[group]]]}, "coeffs" -> {1.0}|>], lihGroups];
+lihGroupedMO = Table[lihMO[[im, lihAoMap]], {im, 1, lihNMO}];
+lihSpec = <|"atomicZ" -> lihAtomicZ, "atomXYZ" -> lihAtomXYZ, "shells" -> lihShells,
+  "cart" -> 1, "coeffsAreNorm" -> 0, "noOcc" -> lihOcc, "noC" -> lihGroupedMO|>;
+lihNative = qtaimCreateGTOWfn[lihSpec];
+assertTrue[AssociationQ[lihNative] && lihNative["nao"] == lihNPrim &&
+  Dimensions[lihNative["noC"]] === {lihNMO, lihNPrim}, "LiH raw WFN primitive mapping into native WL"];
+lihCheckPoint = {0.37, -0.29, 1.17};
+lihNativeDensity = First[qtaimEvalDensityBatch[lihNative, {lihCheckPoint}, 0, 0]]["rho"];
+lihBridgeDensity = First[qtaimCEvalDensityBatch[lihSpec, {lihCheckPoint}, 0, 0]]["rho"];
+assertTrue[Abs[lihNativeDensity - lihBridgeDensity] < 1.*^-12,
+  "LiH grouped Cartesian shell density parity at an off-axis point"];
+
+lihTheta = 0.69975;
+lihPhi = 0.35;
+lihDir = {Sin[lihTheta] Cos[lihPhi], Sin[lihTheta] Sin[lihPhi], -Cos[lihTheta]};
+lihNativeRay = qtaimRayBasinIntegrals[lihNative, 1, lihDir, 1.*^-9, 1.*^-8, 0];
+lihBridgeRay = qtaimCRayBasinIntegrals[lihSpec, 1, lihDir, 1.*^-9, 1.*^-8, 0];
+lihField = First[QTAIM`Private`fitCaptureWL[lihNative,
+  QTAIM`Private`basinFieldWL[lihNative, 1, 0]]];
+lihSegmentResult = QTAIM`Private`raySegmentsWL[lihNative, lihDir, lihField];
+lihCrossings = lihSegmentResult[[2]];
+lihRayDensity[r_?NumericQ] := First[qtaimEvalDensityBatch[lihNative,
+  {lihAtomXYZ[[2]] + r lihDir}, 0, 0]]["rho"];
+lihRayReference = NIntegrate[lihRayDensity[r] r^2, {r, 0.0, 3.63970820},
+    PrecisionGoal -> 9, AccuracyGoal -> 12, MaxRecursion -> 20,
+    Method -> {"GlobalAdaptive", "SymbolicProcessing" -> 0}] +
+  NIntegrate[lihRayDensity[r] r^2, {r, 3.76979665, Infinity},
+    PrecisionGoal -> 9, AccuracyGoal -> 12, MaxRecursion -> 20,
+    Method -> {"GlobalAdaptive", "SymbolicProcessing" -> 0}];
+lihRayDiff = Abs[lihNativeRay[[1]] - lihBridgeRay[[1]]];
+WriteString["stdout", "LiH grazing ray: " <> ToString[InputForm[{lihCrossings, lihNativeRay[[1]],
+    lihBridgeRay[[1]], lihRayReference, lihRayDiff}]] <> "\n"];
+assertTrue[Length[lihCrossings] == 2 &&
+    Max[Abs[lihCrossings[[All, 1]] - {3.63970820, 3.76979665}]] < 2.*^-5 &&
+    Abs[lihNativeRay[[1]] - lihRayReference] < 5.*^-7 &&
+    Abs[lihBridgeRay[[1]] - lihRayReference] < 5.*^-7 && lihRayDiff < 5.*^-7,
+  "WL native and unchanged C17 bridge resolve both LiH grazing-ray crossings against the split WFN integral"];
+
 (* A model density just after a pitchfork (three s Gaussians): the saddles lie inside the capture radius of the central
    maximum, so rays from it are right only where both stacks reduce that ball *)
 nnaA = 0.81; nnaB = 0.2025;
@@ -179,7 +302,7 @@ wfnNNA = qtaimCreateGTOWfn[specNNA];
 nnaRays = Table[{qtaimRayBasinIntegrals[wfnNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]],
     qtaimCRayBasinIntegrals[specNNA, 2, d, 1.*^-6, 3.*^-3, 0][[1]]}, {d, {{0.0, 0.0, 1.0}, {0.6, 0.0, 0.8}, {1.0, 0.0, 0.0}}}];
 (* Along the axis the ray ends at the saddle, 0.011 bohr out (1.35*^-8; with the unfitted radius it ran to 0.04). Oblique
-   rays leave between two close surfaces, where the crossing is placed only to the bisection width of 2*^-6 bohr. *)
+   rays leave between close surfaces; the radial bracket is 2*^-8 (1 + r^2/16) bohr. *)
 assertTrue[Max[Abs[nnaRays[[All, 1]] - nnaRays[[All, 2]]]] < 2.*^-9 && nnaRays[[1, 2]] < 2.*^-8,
   "WL15 <-> C17 rays of the basin between two close saddles: " <> ToString[InputForm[nnaRays]]];
 

@@ -25,6 +25,30 @@ static int qtaim_half_exp(double r)
     return e / 2;
 }
 
+/* Symmetric average without losing low subnormals; for ordinary magnitudes retain the original expression. */
+static double qtaim_symmetric_average(double a, double b)
+{
+    if (a == b) return a;
+    double big = fmax(fabs(a), fabs(b));
+    if (big < 2.0 * DBL_MIN && big > 0.0) {
+        int e = 0;
+        (void)frexp(big, &e);
+        return ldexp(0.5 * ldexp(a, -e) + 0.5 * ldexp(b, -e), e);
+    }
+    return 0.5 * a + 0.5 * b;
+}
+
+/* Bound rounding in the symmetric average, including its final subnormal rounding. */
+static double qtaim_average_round_bound(double a, double b)
+{
+    if (a == b) return 0.0;
+    double big = fmax(fabs(a), fabs(b));
+    if (!(big > 0.0)) return 0.0;
+    double bound = DBL_EPSILON * big;
+    if (bound == 0.0) bound = nextafter(0.0, 1.0);
+    return bound;
+}
+
 /* Integer exponents k with max_j |S_ij| 2^(k_i + k_j) near 1; rows marked fixed keep their k */
 static void qtaim_equilibrate(int n, const double S[16], const int fixed[4], int k[4])
 {
@@ -68,16 +92,25 @@ int32_t qtaim_symmetric_inertia(
     }
     int32_t n_pos = 0, n_neg = 0, n_und = 0;
     if (m > 0) {
-        double A[16] = {0.0}, S[16] = {0.0}, B[16] = {0.0}, e[4] = {0.0};
+        double A[16] = {0.0}, S[16] = {0.0}, scale[16] = {0.0}, B[16] = {0.0}, e[4] = {0.0};
         int fixed[4] = {0, 0, 0, 0}, k[4] = {0, 0, 0, 0};
         for (int i = 0; i < m; ++i) {
             double row = 0.0;
             for (int j = 0; j < m; ++j) {
                 int p = n * idx[i] + idx[j], q = n * idx[j] + idx[i];
-                A[m * i + j] = 0.5 * a_rowmajor[p] + 0.5 * a_rowmajor[q];
+                A[m * i + j] = qtaim_symmetric_average(a_rowmajor[p], a_rowmajor[q]);
                 /* with error bounds, the bounds (and at least the rounding of each entry) set the scale */
-                S[m * i + j] = err_rowmajor ? fmax(fmax(err_rowmajor[p], err_rowmajor[q]), DBL_EPSILON * fabs(A[m * i + j]))
-                                            : fabs(A[m * i + j]);
+                if (err_rowmajor) {
+                    double entry_error = fmax(err_rowmajor[p], err_rowmajor[q]);
+                    double average_error = qtaim_average_round_bound(a_rowmajor[p], a_rowmajor[q]);
+                    entry_error = (average_error > DBL_MAX - entry_error) ? DBL_MAX : entry_error + average_error;
+                    S[m * i + j] = fmax(entry_error, DBL_EPSILON * fabs(A[m * i + j]));
+                    /* If the uncertainty underflows to zero, use the entry only to choose a safe coordinate scale. */
+                    scale[m * i + j] = (S[m * i + j] > 0.0) ? S[m * i + j] : fabs(A[m * i + j]);
+                } else {
+                    S[m * i + j] = fabs(A[m * i + j]);
+                    scale[m * i + j] = S[m * i + j];
+                }
                 row = fmax(row, fabs(A[m * i + j]));
             }
             if (!err_rowmajor && row <= QTAIM_INERTIA_FLOOR * big) {
@@ -85,7 +118,7 @@ int32_t qtaim_symmetric_inertia(
                 k[i] = -qtaim_half_exp(big);
             }
         }
-        qtaim_equilibrate(m, S, fixed, k);
+        qtaim_equilibrate(m, scale, fixed, k);
         double b_max = 0.0, f_norm = 0.0;
         for (int i = 0; i < m; ++i) {
             double f = 0.0;
@@ -95,6 +128,15 @@ int32_t qtaim_symmetric_inertia(
                 b_max = fmax(b_max, fabs(B[m * i + j]));
             }
             f_norm = fmax(f_norm, f);
+        }
+        /* Keep Jacobi eigenvalues and the error norm in the same O(1) scale, even for subnormal inputs. */
+        double matrix_scale = fmax(b_max, f_norm);
+        if (matrix_scale > 0.0 && isfinite(matrix_scale)) {
+            int e_scale = 0;
+            (void)frexp(matrix_scale, &e_scale);
+            for (int i = 0; i < m * m; ++i) B[i] = ldexp(B[i], -e_scale);
+            b_max = ldexp(b_max, -e_scale);
+            f_norm = ldexp(f_norm, -e_scale);
         }
         if (!isfinite(b_max) || !isfinite(f_norm)) {
             n_und = m;
