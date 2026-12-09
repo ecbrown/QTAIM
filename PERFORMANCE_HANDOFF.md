@@ -913,6 +913,22 @@ prompt-aware driver preserves the extra basin for inspection and
 exits after the population table. See
 `fresh-calibration/external-openmolcas-2f852/`.
 
+The separate full-volume calculation also evaluates the two kinetic
+forms and the dipole on the same points as the charge. For an
+integrand \(f\), add the integral of \(f\) over the launch ball
+to the sampled integral of \(f(\mathbf{1}_{\Omega}-\mathbf{1}_{\rm ball})\).
+Every sample is traced even when it lies in the ball. A different
+owner therefore contributes a signed correction. In four independent
+131,072-point scrambles, all points reached a tested capture ball.
+The first-carbon \(G\) ranges from 37.14698 to 37.16193 hartree with
+the sphere control, against outward 37.00394. Without the control
+the sampled range was 37.15293–37.24224. The first-carbon raw
+\(K-G\) ranges from \(-0.00573\) to \(+0.00251\) hartree with
+the control. The sampled spread remains too large for a precise
+kinetic or Lagrangian claim. Sphere orders 36 and 48 differ by at
+most \(7.7\times10^{-8}\) hartree in either kinetic form. See
+`fresh-calibration/openmolcas-importance-audit/core-control-17.json`.
+
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
 exactly zero gradient and Hessian at the centre at the transition.
