@@ -484,6 +484,10 @@ these points in the exported density. The original warning stays
 in the default-floor record. The topology-only replay exposes this
 check through `--rho-floor`. Reports are in
 `fresh-calibration/topology-low-floor/`.
+Using that topology and a separate \(10^{-14}\) integration cutoff,
+the outward run completed all three basins with zero failed streams
+and a raw charge residual of \(+1.07\times10^{-8}\) electrons.
+The recorded basin integrations took 24.1 seconds in total.
 
 ### The DIRAC X₂ archived topology controls
 
