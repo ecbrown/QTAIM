@@ -1,5 +1,32 @@
 # QTAIM code audit and performance handoff
 
+## Molecular density baseline for 1.10.0
+
+The [1.10.0 development plan](V110_PLAN.md) targets WFN/WFX density,
+topology, and basin analysis. The current Gaussian AO evaluator walks the
+full list of primitives at each point. Basin log-density rescaling avoids
+tail underflow, and its relative exponent cutoff serves that numerical
+purpose. Geometry SCF already uses the screened direct J/K API. Its
+integral screening operates on a different workload from evaluating a
+loaded wavefunction.
+
+[Benchmark the native density batch API](tools/bench_density_batch.py)
+with a reference and a candidate Release library and the same WFN/WFX
+fixtures. The harness compares density-only, gradient, and second-order
+outputs on the same point lists, records individual timing samples, and
+reports absolute errors and bitwise agreement. The first change limits
+construction of the 1D Gaussian jets to the derivative order requested by
+the evaluator. Spatial-error budgeting for distant shells is specified
+in the development plan.
+
+On the local 32-thread OpenMP Release build, a 262,148-point run on
+LiH WFN, tetrahedrane WFX, and separated He₂ WFN returned bit-identical
+density, gradient, Hessian, Laplacian, G and K values against 1.9.0.
+For tetrahedrane the nine-sample medians went from 169 to 157 ms for
+density and from 245 to 224 ms for density and gradient. Second-order
+timing was 364 versus 362 ms. The light He₂ cases were mixed.
+[Recorded point-batch timings](build/density-baseline/comparison-final.json)
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across

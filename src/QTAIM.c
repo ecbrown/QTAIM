@@ -1188,42 +1188,44 @@ void qtaim_wfn_destroy(qtaim_wfn *wfn)
  * 4. Analytic Density, Gradient, Hessian, Kinetic (G, K), & <EDF> Jets
  * ------------------------------------------------------------------------- */
 
-static inline void qtaim_monom_jet1d(int k, double a, double x, double out[3])
+static inline void qtaim_monom_jet1d(int k, double a, double x, int32_t order, double out[3])
 {
     double e = exp(-a * x * x);
     double xk = (k == 0) ? 1.0 : pow(x, (double)k);
-    double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pow(x, (double)(k - 1)));
-    double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pow(x, (double)(k - 2)));
     out[0] = xk * e;
-    out[1] = (km1 - 2.0 * a * x * xk) * e;
-    out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
+    if (order >= 1) {
+        double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pow(x, (double)(k - 1)));
+        out[1] = (km1 - 2.0 * a * x * xk) * e;
+    }
+    if (order >= 2) {
+        double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pow(x, (double)(k - 2)));
+        out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
+    }
 }
 
-int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
+static inline void qtaim_eval_ao_jet_order(
+    const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
 {
-    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > 2) {
-        return QTAIM_ERR_ARG;
-    }
     int32_t nao = wfn->nao;
     int n_comp = (deriv_order == 0) ? 1 : ((deriv_order == 1) ? 4 : 10);
     memset(ao_out, 0, (size_t)(n_comp * nao) * sizeof(double));
 
-    double jx[3], jy[3], jz[3];
+    double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
     for (int32_t mu = 0; mu < nao; ++mu) {
         double acc[10] = {0.0};
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *trm = &wfn->terms[it];
-            qtaim_monom_jet1d(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], jx);
-            qtaim_monom_jet1d(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], jy);
-            qtaim_monom_jet1d(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], jz);
+            qtaim_monom_jet1d(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], deriv_order, jx);
+            qtaim_monom_jet1d(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], deriv_order, jy);
+            qtaim_monom_jet1d(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], deriv_order, jz);
             double wt = trm->weight;
             acc[0] += wt * jx[0] * jy[0] * jz[0];
-            if (n_comp >= 4) {
+            if (deriv_order >= 1) {
                 acc[1] += wt * jx[1] * jy[0] * jz[0];
                 acc[2] += wt * jx[0] * jy[1] * jz[0];
                 acc[3] += wt * jx[0] * jy[0] * jz[1];
             }
-            if (n_comp >= 10) {
+            if (deriv_order >= 2) {
                 acc[4] += wt * jx[2] * jy[0] * jz[0];
                 acc[5] += wt * jx[1] * jy[1] * jz[0];
                 acc[6] += wt * jx[1] * jy[0] * jz[1];
@@ -1235,6 +1237,19 @@ int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv
         for (int c = 0; c < n_comp; ++c) {
             ao_out[c * nao + mu] = acc[c];
         }
+    }
+}
+
+int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
+{
+    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > 2) {
+        return QTAIM_ERR_ARG;
+    }
+    /* Dispatch once so the compiler can specialize the inner loops by order. */
+    switch (deriv_order) {
+    case 0: qtaim_eval_ao_jet_order(wfn, xyz, 0, ao_out); break;
+    case 1: qtaim_eval_ao_jet_order(wfn, xyz, 1, ao_out); break;
+    case 2: qtaim_eval_ao_jet_order(wfn, xyz, 2, ao_out); break;
     }
     return QTAIM_OK;
 }
@@ -1302,12 +1317,12 @@ QTAIM_INTERNAL void qtaim_eval_density_point_buf(
 
     /* Add <EDF> inner-shell core electron density terms when present (ECP core restoration) */
     if (wfn->n_edf > 0 && wfn->edf_terms) {
-        double jx[3], jy[3], jz[3];
+        double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
         for (int32_t k = 0; k < wfn->n_edf; ++k) {
             const qtaim_edf_term *et = &wfn->edf_terms[k];
-            qtaim_monom_jet1d(et->exp_xyz[0], et->alpha, xyz[0] - et->center[0], jx);
-            qtaim_monom_jet1d(et->exp_xyz[1], et->alpha, xyz[1] - et->center[1], jy);
-            qtaim_monom_jet1d(et->exp_xyz[2], et->alpha, xyz[2] - et->center[2], jz);
+            qtaim_monom_jet1d(et->exp_xyz[0], et->alpha, xyz[0] - et->center[0], req_order, jx);
+            qtaim_monom_jet1d(et->exp_xyz[1], et->alpha, xyz[1] - et->center[1], req_order, jy);
+            qtaim_monom_jet1d(et->exp_xyz[2], et->alpha, xyz[2] - et->center[2], req_order, jz);
             double cf = et->coeff;
             rho += cf * jx[0] * jy[0] * jz[0];
             if (req_order >= 1) {
