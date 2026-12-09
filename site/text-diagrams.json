@@ -1,4 +1,42 @@
 {
+  "flagship-h2p-hdp": [
+    {
+      "title": "Follow the same wall from an axial point to a moving region",
+      "lines": [
+        "Axial intersection at r = 0, each initial z subtracted",
+        "",
+        "atomic time           45.0 ------------------- 45.5",
+        "H2+ shift, bohr       0        ----->       -0.04127",
+        "HD+ shift, bohr       0        ----->       -0.04103",
+        "",
+        "Meridional section at one time, r increases to the right",
+        "",
+        "              n ^          moving top, grad(rho).n = 0",
+        "     axis  o----|---------..__",
+        "           |                  |  fixed cylinder",
+        "           |    AIM patch     |",
+        "           +------------------+  fixed floor",
+        "",
+        "Rotate the meridional section about r = 0 for the 3D patch.",
+        "Use the same patch at two times for the two time caps."
+      ],
+      "caption": "The first view is the bond-axis intersection through time. The second is a schematic, unscaled meridional cut of the bounded integration region. The outward normal is distinct from the direction of the wall velocity. The three-dimensional patch rotates the same surface about its axis."
+    },
+    {
+      "title": "Read the contributions to the moving-domain balance",
+      "lines": [
+        "initial cap ---- current + wall sweep ----> final cap",
+        "                           |",
+        "                 relative outward flux",
+        "",
+        "N(final) - N(initial)  +  top ordinary current",
+        "                       -  density x outward wall speed",
+        "                       +  fixed floor and cylinder flux",
+        "                     =    local source integrated in time"
+      ],
+      "caption": "Compare the contribution of each face and the cap change before accounting for the projected equation source. The same cuts and orientation define the charge, energy, and axial-momentum panels."
+    }
+  ],
   "tutorial-punctured-basin": [
     {
       "title": "The inner normal points into the hole",

@@ -7,6 +7,9 @@ the Dirac equation and the nuclear separation is a quantum coordinate? We replay
 the same driven experiment for H₂⁺ and HD⁺. Each ion supplies its own state,
 electron density, and moving surface. The comparison connects cap changes,
 currents, wall sweep, and local equation sources on the same trajectory.
+In this experiment the sweep of the top boundary accounts for about 35%
+of its relative outward electron transport in both ions. Omitting the
+sweep leaves a discrepancy near \(4\times10^{-3}\) electron per ion.
 
 The state is multicomponent. The partition uses the relativistic one-electron
 marginal, while the standard MC-QTAIM construction weights and sums the
@@ -66,6 +69,8 @@ before any source correction.
 | Observable on the driven moving patch | H₂⁺ | HD⁺ |
 | --- | ---: | ---: |
 | Axial displacement of the zero-flux surface, bohr | −0.0412733 | −0.0410270 |
+| Ordinary outward top current, electron | +0.00750988 | +0.00741726 |
+| Outward top sweep, electron | +0.00398019 | +0.00395060 |
 | Raw charge balance, electron | −7.81192e−5 | −7.89218e−5 |
 | Charge remainder including the separately evaluated spectral source, electron | −6.10e−10 | −5.74e−10 |
 | Raw clamped electronic energy balance, hartree | +1.52483e−4 | +1.51916e−4 |
@@ -75,6 +80,15 @@ before any source correction.
 The table uses eight radial panels. The displacement is measured in the nuclear
 center-of-mass frame of each ion. Reflection fixes the undriven H₂⁺ symmetry
 plane. The drive moves the electron surface in this replay.
+
+The measured top sweep contributes 34.64% and 34.75% of the relative
+outward charge through that face. A replay that keeps the same current,
+caps, and source while omitting the moving-wall term gives remainders
+\(-0.00398019\) and \(-0.00395060\) electron. This compares two balances
+on exactly the same trajectories. It demonstrates how much transport
+the static-surface form would miss in this driven multicomponent
+relativistic-electron calculation. The sweep follows from moving-domain
+kinematics. The paired measurement and executable balance are the result.
 
 The distinctly larger raw balances show the effect of the projected
 equation source. The reported electronic energy includes the static

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>A Moving AIM Surface in H₂⁺ and HD⁺ · AIM</title>
+<meta name="description" content="A reproducibility-first paired H₂⁺/HD⁺ Dirac–radial pilot reports charge, clamped electronic energy, and canonical axial-momentum balances on a moving electron-marginal patch." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../new/" aria-current="page">What’s New</a><a href="../questions/">Quaestiones</a><a href="../guide-glossary/">Glossary</a><a href="../text/flagship-h2p-hdp/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../new/">← What’s New in AIM</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Flagship pilot · AIM studies 1.9.0 · December 2026</div>
+  <h1>What Does a Moving AIM Surface Record in H₂⁺ and HD⁺?</h1>
+  <p class="lede">How do charge, clamped electronic energy, and canonical axial momentum balance on a driven moving patch when the electron is four-component Dirac and the nuclear separation is a quantum coordinate?</p>
+</header>
+
+<section class="callout" id="paired-result">
+  <h2>The Boundary Sweep Supplies About 35% of the Relative Top Flux</h2>
+  <p>Download the <a href="../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">frozen 1.9.0 pair archive</a> to replay the states and inspect the signed reports. On the matched H₂⁺ and HD⁺ trajectories, the boundary sweep is a resolved term in the same electron-marginal patch ledger.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Signed top-face terms and the spectral-source charge remainder for the eight-panel rule.</caption>
+      <thead><tr><th scope="col">Archived top-face quantity</th><th scope="col">H₂⁺</th><th scope="col">HD⁺</th></tr></thead>
+      <tbody>
+        <tr><td>Ordinary outward top current, e</td><td class="num">+0.00750987981</td><td class="num">+0.00741725650</td></tr>
+        <tr><td>Signed boundary sweep, e</td><td class="num">+0.00398019099</td><td class="num">+0.00395060206</td></tr>
+        <tr><td>Sweep divided by ordinary current plus sweep</td><td class="num">34.6%</td><td class="num">34.8%</td></tr>
+        <tr><td>Charge remainder with spectral source, e</td><td class="num">−6.10 × 10<sup>−10</sup></td><td class="num">−5.74 × 10<sup>−10</sup></td></tr>
+        <tr><td>Same source-inclusive ledger with sweep omitted, e</td><td class="num">−0.00398019160</td><td class="num">−0.00395060263</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The final row removes only the archived sweep while keeping the other ledger terms and spectral source fixed. It shows what the moving boundary contributes in this run. The measurements quantify the sweep on these two finite trajectories.</p>
+</section>
+
+<nav class="callout" aria-label="Sections">
+  <b>In this result</b>
+  <ol>
+    <li><a href="#paired-result">The measured wall-sweep comparison</a></li>
+    <li><a href="#reproduce">Reproduce the frozen pilot</a></li>
+    <li><a href="#model">Two ions, one matched protocol</a></li>
+    <li><a href="#surface">From an axial point to a moving region</a></li>
+    <li><a href="#results">Paired charge and energy ledgers</a></li>
+    <li><a href="#momentum">Canonical axial momentum and operator check</a></li>
+    <li><a href="#scope">What this pilot establishes</a></li>
+    <li><a href="#flagship-followup">flagship-followup</a></li>
+    <li><a href="#refs">Prior art and sources</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="reproduce">
+  <h2>Reproduce the Frozen Pilot</h2>
+  <p>The release-labeled cut is <b>AIM studies 1.9.0</b>. Download the <a href="../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz" download="aim-flagship-pilot-h2plus-hdplus.tar.gz">standalone H₂⁺/HD⁺ pilot archive</a> and its <a href="../assets/flagship-h2p-hdp/findings.pdf">series findings report</a>. The archive contains both frozen projected operators, the paired sampled states and radial links, moving-surface records, signed patch ledgers, and a manifest with file hashes.</p>
+  <p>From the extracted archive directory, the independent sparse replayer can be run with Python 3.11 or later and the archived NumPy and SciPy requirements:</p>
+  <pre><code>python -m pip install -r requirements.txt
+python replay_flagship_cut.py</code></pre>
+  <p>For both ions the replayer takes 4,000 steps and matches 26 archived checkpoints. The largest sampled complex spinor-coefficient difference across the pair is 1.60 × 10<sup>−13</sup>. The maximum norm remainder is below 2.0 × 10<sup>−13</sup>. The script replays the frozen finite model and reassembles the archived regional ledgers from their cap and face terms. The archive includes the signed reports from the native spinor and spatial quadratures.</p>
+  <p>The ledger values below come from that frozen archive. All raw remainders are retained as computed. The archive records the separately evaluated equation sources.</p>
+</section>
+
+<section class="prose-sec" id="model">
+  <h2>Two Ions, One Matched Protocol</h2>
+  <p>H₂⁺ and HD⁺ are propagated as separate isotopologue calculations. Each has its own quantum state and moving surface, evaluated with the same finite-model protocol. The state includes one four-component Dirac electron, nonrelativistic directed motion in the internuclear separation, and one reciprocal transverse quantized mode.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Frozen model and propagation choices in the paired release cut.</caption>
+      <thead><tr><th scope="col">Part of the model</th><th scope="col">Recorded choice</th></tr></thead>
+      <tbody>
+        <tr><td>Nuclear coordinate</td><td>Seven radial sites, R = 1.8 to 2.4 bohr, in the directed molecular frame, with nonrelativistic nuclear kinetic energy.</td></tr>
+        <tr><td>Electron</td><td>Four-component Dirac spinor expanded in six bound and six positive-energy standing-wave box spinors per radial site.</td></tr>
+        <tr><td>Transverse field</td><td>One reciprocal TM<sub>E10</sub> mode, with three retained occupation levels.</td></tr>
+        <tr><td>Drive</td><td>Two frequency components at 0.435 and 0.798 atomic units, and amplitude 0.025 per component. The pulse runs to time 100 at a step of 0.025 atomic time units.</td></tr>
+        <tr><td>Moving-patch window</td><td>Time 45 to 45.5 atomic units. Charge and clamped electronic-energy reports use the eight-panel surface rule. The momentum checks give their panel counts below.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The positive-energy standing-wave box occupation is an internal finite-basis diagnostic. The regional energy is the clamped electronic contribution and includes the static nuclear Coulomb potential.</p>
+  <p>The spatial partition uses the relativistic electron marginal <math display="inline"><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></math>. The standard MC-QTAIM field <math display="inline"><msub><mi>Γ</mi><mtext>MC</mtext></msub></math> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
+</section>
+
+<section class="prose-sec" id="surface">
+  <h2>From an Axial Point to a Moving Region</h2>
+  <p>At each time, the pilot selects the instantaneous top surface from the electron-marginal zero-flux condition <math display="inline"><mo>∇</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>·</mo><mi>n</mi><mo>=</mo><mn>0</mn></math>. For each ion, the axial intersection is one point at a given time. Following that point through time gives the zero-dimensional trace shown in the comparison view. In a meridional plane, the surface is a two-dimensional curve. Rotating that axisymmetric curve about the internuclear axis gives the corresponding three-dimensional surface interpretation.</p>
+  <figure class="diagram-box">
+    <a href="../assets/flagship-h2p-hdp/isotope-comparison.pdf"><img src="../assets/flagship-h2p-hdp/isotope-comparison.png" alt="Axial and off-axis displacement on the seven-site moving surfaces, then positive-energy box occupation in a five-site basis comparison" /></a>
+    <figcaption><b>Surface displacement and basis sensitivity.</b> The upper panels follow the axial intersection and three off-axis points from time 45 to 45.5 on the seven-site moving surfaces. The lower panel compares two and six positive-energy box states at fixed four bound spinors and five nuclear sites.</figcaption>
+  </figure>
+  <figure class="diagram-box">
+    <a href="../assets/flagship-h2p-hdp/surface-motion-views.pdf"><img src="../assets/flagship-h2p-hdp/surface-motion-views.png" alt="Three views of the archived moving patch: its axial intersection through time, its two-dimensional meridional slice, and its three-dimensional axisymmetric interpretation" /></a>
+    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the wall position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed wall speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived wall at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
+  </figure>
+  <p>For a density <math display="inline"><mi>f</mi></math>, current <math display="inline"><mi>F</mi></math>, and local source <math display="inline"><mi>s</mi></math>, the signed moving-domain ledger is</p>
+  <div class="eq-box">
+    <math display="block"><mrow>
+      <mo>Δ</mo><msub><mo>∫</mo><mrow><mi>Ω</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mi>f</mi><mi>d</mi><mi>V</mi>
+      <mo>+</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>0</mn></msub><msub><mi>t</mi><mn>1</mn></msub></msubsup>
+      <msub><mo>∫</mo><mrow><mo>∂</mo><mi>Ω</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub>
+      <mo stretchy="false">(</mo><mi>F</mi><mo>·</mo><mi>n</mi><mo>−</mo><mi>f</mi><msub><mi>v</mi><mi>n</mi></msub><mo stretchy="false">)</mo>
+      <mi>d</mi><mi>S</mi><mi>d</mi><mi>t</mi>
+      <mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>0</mn></msub><msub><mi>t</mi><mn>1</mn></msub></msubsup>
+      <msub><mo>∫</mo><mrow><mi>Ω</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mi>s</mi><mi>d</mi><mi>V</mi><mi>d</mi><mi>t</mi>
+    </mrow></math>
+  </div>
+  <p>Here <math display="inline"><mi>n</mi></math> is the outward normal and <math display="inline"><msub><mi>v</mi><mi>n</mi></msub></math> is the signed outward normal speed of the top. The boundary sweep is therefore subtracted from outward current in the relative flux, <math display="inline"><mi>F</mi><mo>·</mo><mi>n</mi><mo>−</mo><mi>f</mi><msub><mi>v</mi><mi>n</mi></msub></math>. The archive preserves both caps, ordinary top flux, signed top sweep, fixed floor flux, and fixed cylinder flux before a local equation source is included.</p>
+</section>
+
+<section class="prose-sec" id="results">
+  <h2>Paired Charge and Clamped-Energy Ledgers</h2>
+  <p>For the eight-panel patch rule, the raw charge remainder is about 8 × 10<sup>−5</sup> electron in magnitude for both ions. Including the separately evaluated spectral equation source reduces it to about 6 × 10<sup>−10</sup> electron. The independently assembled continuity source leaves a smaller, distinct residual near 10<sup>−12</sup> electron. Keeping these source checks separate matters because they come from different evaluations.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Signed charge and clamped electronic-energy balances for the matched moving-patch window. The two rows report separate evaluations of the source.</caption>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">H₂⁺</th><th scope="col">HD⁺</th></tr></thead>
+      <tbody>
+        <tr><td>Raw charge-ledger remainder, e</td><td class="num">−7.81192 × 10<sup>−5</sup></td><td class="num">−7.89218 × 10<sup>−5</sup></td></tr>
+        <tr><td>Remainder with separately evaluated spectral equation source, e</td><td class="num">−6.10 × 10<sup>−10</sup></td><td class="num">−5.74 × 10<sup>−10</sup></td></tr>
+        <tr><td>Remainder with direct continuity source, e</td><td class="num">+1.64 × 10<sup>−12</sup></td><td class="num">−3.12 × 10<sup>−12</sup></td></tr>
+        <tr><td>Raw clamped electronic-energy remainder, hartree</td><td class="num">+1.52483 × 10<sup>−4</sup></td><td class="num">+1.51916 × 10<sup>−4</sup></td></tr>
+        <tr><td>Remainder with spectral energy source, hartree</td><td class="num">−3.23 × 10<sup>−11</sup></td><td class="num">−1.53 × 10<sup>−11</sup></td></tr>
+        <tr><td>Terminal positive-energy box occupation</td><td class="num">3.04197 × 10<sup>−4</sup></td><td class="num">3.07410 × 10<sup>−4</sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The charge rows are electron-number/charge ledgers on the projected electron marginal. A small source-corrected residual demonstrates agreement of these finite calculations within the archived quadratures. The terminal box occupation measures population in the retained standing-wave basis.</p>
+</section>
+
+<section class="prose-sec" id="momentum">
+  <h2>Canonical Axial Momentum and the Spatial-Operator Check</h2>
+  <p>The momentum observable is the clamped canonical electron component <math display="inline"><msub><mi>p</mi><mi>z</mi></msub></math>. On the paired eight-panel reports, its raw remainder is about 4 × 10<sup>−2</sup> atomic units. The spectral-source residual is at the 10<sup>−8</sup> scale.</p>
+  <div class="tablewrap">
+    <table>
+      <caption>Paired canonical axial-momentum ledger on the same moving-patch window, before and after the spectral equation source.</caption>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">H₂⁺</th><th scope="col">HD⁺</th></tr></thead>
+      <tbody>
+        <tr><td>Raw canonical-p<sub>z</sub> remainder, atomic units</td><td class="num">−4.26128021 × 10<sup>−2</sup></td><td class="num">−4.37234499 × 10<sup>−2</sup></td></tr>
+        <tr><td>Remainder with spectral equation source, atomic units</td><td class="num">−4.85312 × 10<sup>−8</sup></td><td class="num">+6.18454 × 10<sup>−8</sup></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A direct spatial-operator check refines the quadrature separately from the paired eight-panel table. For HD⁺ on sixteen panels, using the directly evaluated spatial Dirac operator changes the integrated source by −4.69846 × 10<sup>−8</sup> atomic units and leaves a +2.81 × 10<sup>−10</sup> remainder. The H₂⁺ twelve-panel spatial-operator remainder is −1.99 × 10<sup>−10</sup> atomic units. Each reported remainder uses its stated panel count.</p>
+  <div class="eq-box">
+    <span class="eq-label">Why the momentum source shifts</span>
+    <math display="block"><mrow>
+      <mi>D</mi><mo>=</mo><msub><mi>H</mi><mtext>spatial</mtext></msub><mi>ψ</mi><mo>−</mo><msub><mi>H</mi><mtext>spectral</mtext></msub><mi>ψ</mi>
+      <mo>,</mo><mspace width="1em" />
+      <mi>q</mi><mo>=</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo>−</mo><mi>H</mi><mi>ψ</mi>
+      <mo>,</mo><mspace width="1em" />
+      <msub><mi>p</mi><mi>z</mi></msub><mo>=</mo><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>z</mi></msub>
+    </mrow></math>
+    <math display="block"><mrow>
+      <mo>[</mo><msub><mi>p</mi><mi>z</mi></msub><mo>,</mo><msub><mi>H</mi><mtext>spatial</mtext></msub><mo>]</mo><mi>ψ</mi>
+      <mo>=</mo><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>z</mi></msub><mo stretchy="false">(</mo><mi>V</mi><mi>ψ</mi><mo stretchy="false">)</mo>
+      <mo>+</mo><mi>i</mi><mi>V</mi><msub><mo>∂</mo><mi>z</mi></msub><mi>ψ</mi>
+      <mo>=</mo><mo>−</mo><mi>i</mi><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>z</mi></msub><mi>V</mi><mo stretchy="false">)</mo><mi>ψ</mi>
+    </mrow></math>
+  </div>
+  <p>The commutator contributes the force density <math display="inline"><mo>−</mo><msub><mi>Γ</mi><mi>e</mi></msub><msub><mo>∂</mo><mi>z</mi></msub><mi>V</mi></math>. The remaining source difference is</p>
+  <div class="eq-box">
+    <math display="block"><mrow>
+      <mo>−</mo><mtext>Im</mtext><mo>[</mo>
+      <msup><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mi>z</mi></msub><mi>ψ</mi><mo stretchy="false">)</mo></mrow><mo>†</mo></msup><mi>D</mi>
+      <mo>+</mo><msup><mi>ψ</mi><mo>†</mo></msup><msub><mi>p</mi><mi>z</mi></msub><mi>D</mi><mo>]</mo>
+    </mrow></math>
+  </div>
+  <p>The HD⁺ magnitude bound is a quadrature-sampled Cauchy–Schwarz bound of 5.55 × 10<sup>−7</sup> atomic units. Its signed correction is smaller because the contributions cancel across the region.</p>
+</section>
+
+<section class="prose-sec" id="scope">
+  <h2>What the Pair Adds</h2>
+  <p>MC-QTAIM provides the mass-weighted multicomponent partition. Relativistic AIM already studies basin definitions for Dirac electrons. This calculation brings a Dirac electron, quantum nuclear separation and one quantized transverse mode into a driven isotope comparison, with charge, clamped electronic energy and canonical axial momentum reported on the changing electron-marginal patch.</p>
+  <p>The bounded replay resolves the signed boundary sweep and preserves its contribution in the accessible archive. A separate archived calculation checks the vacuum-subtracted Maxwell energy of the retained mode.</p>
+</section>
+
+<section class="prose-sec" id="flagship-followup">
+  <h2>Flagship-Followup</h2>
+  <p>The follow-up will extend the nuclear domain toward asymptotic separations, add rotations and recoil, resolve outgoing continuum and surviving fragment channels, and compare those channels with independent yield estimators. It must also extend the transverse-mode model to converged modes and longitudinal fields, evaluate the full moving action and stress on the same state and patch, and report convergence bounds for the electronic basis, spatial operator, surface quadrature, and time propagation.</p>
+  <p>The planned scope is recorded in the <a href="../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">archive’s flagship-followup note</a>.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>Prior art and provenance</b>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2204.09604">The conceptual and mathematical foundations of the MC-QTAIM</a> describes the mass-weighted species density.</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/40626476/">Relativistic definitions of atoms in molecules with the modified Dirac equation</a> develops a relativistic basin definition.</li>
+    <li><a href="../hdp-mass-ramp/">The fixed-R H₂⁺/HD⁺ finite-mass comparison</a> supplies related isotope context for a conditional electron-density study. It is a different model and observable.</li>
+    <li><a href="../research-dirac-surfaces/">The stationary Dirac surface derivation</a> covers a separate fixed-surface variation and its stated domain.</li>
+  </ul>
+  <p>The local archive is the numerical source for this page: the paired states, operator and link records, moving-surface reports, signed balance terms, replay verification, and per-file hashes are packaged together. The archive report and independent review record document the frozen quantities and their limits.</p>
+</section>
+
+<footer class="art-foot"><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <a href="../research-dirac-surfaces/">Stationary Dirac surfaces</a></span></footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

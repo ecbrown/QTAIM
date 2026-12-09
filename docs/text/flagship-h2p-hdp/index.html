@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What does a moving AIM surface record in H₂⁺ and HD⁺?</title></head><body><main>
+<header>
+  <div>Flagship pilot · AIM studies 1.9.0 · December 2026</div>
+  <h1>What Does a Moving AIM Surface Record in H₂⁺ and HD⁺?</h1>
+  <p>How do charge, clamped electronic energy, and canonical axial momentum balance on a driven moving patch when the electron is four-component Dirac and the nuclear separation is a quantum coordinate?</p>
+</header><p><a href="#text-diagrams">Jump to the text diagrams</a></p>
+
+<section id="paired-result">
+  <h2>The Boundary Sweep Supplies About 35% of the Relative Top Flux</h2>
+  <p>Download the <a href="../../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">frozen 1.9.0 pair archive</a> to replay the states and inspect the signed reports. On the matched H₂⁺ and HD⁺ trajectories, the boundary sweep is a resolved term in the same electron-marginal patch ledger.</p>
+  <div>
+    <table>
+      <caption>Signed top-face terms and the spectral-source charge remainder for the eight-panel rule.</caption>
+      <thead><tr><th scope="col">Archived top-face quantity</th><th scope="col">H₂⁺</th><th scope="col">HD⁺</th></tr></thead>
+      <tbody>
+        <tr><td>Ordinary outward top current, e</td><td>+0.00750987981</td><td>+0.00741725650</td></tr>
+        <tr><td>Signed boundary sweep, e</td><td>+0.00398019099</td><td>+0.00395060206</td></tr>
+        <tr><td>Sweep divided by ordinary current plus sweep</td><td>34.6%</td><td>34.8%</td></tr>
+        <tr><td>Charge remainder with spectral source, e</td><td>−6.10 × 10<sup>−10</sup></td><td>−5.74 × 10<sup>−10</sup></td></tr>
+        <tr><td>Same source-inclusive ledger with sweep omitted, e</td><td>−0.00398019160</td><td>−0.00395060263</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The final row removes only the archived sweep while keeping the other ledger terms and spectral source fixed. It shows what the moving boundary contributes in this run. The measurements quantify the sweep on these two finite trajectories.</p>
+</section>
+
+<nav>
+  <b>In this result</b>
+  <ol>
+    <li><a href="#paired-result">The measured wall-sweep comparison</a></li>
+    <li><a href="#reproduce">Reproduce the frozen pilot</a></li>
+    <li><a href="#model">Two ions, one matched protocol</a></li>
+    <li><a href="#surface">From an axial point to a moving region</a></li>
+    <li><a href="#results">Paired charge and energy ledgers</a></li>
+    <li><a href="#momentum">Canonical axial momentum and operator check</a></li>
+    <li><a href="#scope">What this pilot establishes</a></li>
+    <li><a href="#flagship-followup">flagship-followup</a></li>
+    <li><a href="#refs">Prior art and sources</a></li>
+  </ol>
+</nav>
+
+<section id="reproduce">
+  <h2>Reproduce the Frozen Pilot</h2>
+  <p>The release-labeled cut is <b>AIM studies 1.9.0</b>. Download the <a href="../../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">standalone H₂⁺/HD⁺ pilot archive</a> and its <a href="../../assets/flagship-h2p-hdp/findings.pdf">series findings report</a>. The archive contains both frozen projected operators, the paired sampled states and radial links, moving-surface records, signed patch ledgers, and a manifest with file hashes.</p>
+  <p>From the extracted archive directory, the independent sparse replayer can be run with Python 3.11 or later and the archived NumPy and SciPy requirements:</p>
+  <pre><code>python -m pip install -r requirements.txt
+python replay_flagship_cut.py</code></pre>
+  <p>For both ions the replayer takes 4,000 steps and matches 26 archived checkpoints. The largest sampled complex spinor-coefficient difference across the pair is 1.60 × 10<sup>−13</sup>. The maximum norm remainder is below 2.0 × 10<sup>−13</sup>. The script replays the frozen finite model and reassembles the archived regional ledgers from their cap and face terms. The archive includes the signed reports from the native spinor and spatial quadratures.</p>
+  <p>The ledger values below come from that frozen archive. All raw remainders are retained as computed. The archive records the separately evaluated equation sources.</p>
+</section>
+
+<section id="model">
+  <h2>Two Ions, One Matched Protocol</h2>
+  <p>H₂⁺ and HD⁺ are propagated as separate isotopologue calculations. Each has its own quantum state and moving surface, evaluated with the same finite-model protocol. The state includes one four-component Dirac electron, nonrelativistic directed motion in the internuclear separation, and one reciprocal transverse quantized mode.</p>
+  <div>
+    <table>
+      <caption>Frozen model and propagation choices in the paired release cut.</caption>
+      <thead><tr><th scope="col">Part of the model</th><th scope="col">Recorded choice</th></tr></thead>
+      <tbody>
+        <tr><td>Nuclear coordinate</td><td>Seven radial sites, R = 1.8 to 2.4 bohr, in the directed molecular frame, with nonrelativistic nuclear kinetic energy.</td></tr>
+        <tr><td>Electron</td><td>Four-component Dirac spinor expanded in six bound and six positive-energy standing-wave box spinors per radial site.</td></tr>
+        <tr><td>Transverse field</td><td>One reciprocal TM<sub>E10</sub> mode, with three retained occupation levels.</td></tr>
+        <tr><td>Drive</td><td>Two frequency components at 0.435 and 0.798 atomic units, and amplitude 0.025 per component. The pulse runs to time 100 at a step of 0.025 atomic time units.</td></tr>
+        <tr><td>Moving-patch window</td><td>Time 45 to 45.5 atomic units. Charge and clamped electronic-energy reports use the eight-panel surface rule. The momentum checks give their panel counts below.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The positive-energy standing-wave box occupation is an internal finite-basis diagnostic. The regional energy is the clamped electronic contribution and includes the static nuclear Coulomb potential.</p>
+  <p>The spatial partition uses the relativistic electron marginal <code>Γ_(e) = ψ^(†) ψ</code>. The standard MC-QTAIM field <code>Γ_(MC)</code> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
+</section>
+
+<section id="surface">
+  <h2>From an Axial Point to a Moving Region</h2>
+  <p>At each time, the pilot selects the instantaneous top surface from the electron-marginal zero-flux condition <code>∇ Γ_(e) · n = 0</code>. For each ion, the axial intersection is one point at a given time. Following that point through time gives the zero-dimensional trace shown in the comparison view. In a meridional plane, the surface is a two-dimensional curve. Rotating that axisymmetric curve about the internuclear axis gives the corresponding three-dimensional surface interpretation.</p>
+  <figure>
+    <a href="../../assets/flagship-h2p-hdp/isotope-comparison.pdf">[Image: Axial and off-axis displacement on the seven-site moving surfaces, then positive-energy box occupation in a five-site basis comparison]</a>
+    <figcaption><b>Surface displacement and basis sensitivity.</b> The upper panels follow the axial intersection and three off-axis points from time 45 to 45.5 on the seven-site moving surfaces. The lower panel compares two and six positive-energy box states at fixed four bound spinors and five nuclear sites.</figcaption>
+  </figure>
+  <figure>
+    <a href="../../assets/flagship-h2p-hdp/surface-motion-views.pdf">[Image: Three views of the archived moving patch: its axial intersection through time, its two-dimensional meridional slice, and its three-dimensional axisymmetric interpretation]</a>
+    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the wall position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed wall speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived wall at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
+  </figure>
+  <p>For a density <code>f</code>, current <code>F</code>, and local source <code>s</code>, the signed moving-domain ledger is</p>
+  <div>
+    <pre>Δ ∫_(Ω (t)) f d V + ∫_(t_(0))^(t_(1)) ∫_(∂ Ω (t)) (F · n − f v_(n)) d S
+d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
+  </div>
+  <p>Here <code>n</code> is the outward normal and <code>v_(n)</code> is the signed outward normal speed of the top. The boundary sweep is therefore subtracted from outward current in the relative flux, <code>F · n − f v_(n)</code>. The archive preserves both caps, ordinary top flux, signed top sweep, fixed floor flux, and fixed cylinder flux before a local equation source is included.</p>
+</section>
+
+<section id="results">
+  <h2>Paired Charge and Clamped-Energy Ledgers</h2>
+  <p>For the eight-panel patch rule, the raw charge remainder is about 8 × 10<sup>−5</sup> electron in magnitude for both ions. Including the separately evaluated spectral equation source reduces it to about 6 × 10<sup>−10</sup> electron. The independently assembled continuity source leaves a smaller, distinct residual near 10<sup>−12</sup> electron. Keeping these source checks separate matters because they come from different evaluations.</p>
+  <div>
+    <table><caption>Signed charge and clamped electronic-energy balances for the matched moving-patch window. The two rows report separate evaluations of the source.</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Quantity: Raw charge-ledger remainder, e</strong></p><p><strong>H₂⁺:</strong> −7.81192 × 10<sup>−5</sup></p><p><strong>HD⁺:</strong> −7.89218 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>Quantity: Remainder with separately evaluated spectral equation source, e</strong></p><p><strong>H₂⁺:</strong> −6.10 × 10<sup>−10</sup></p><p><strong>HD⁺:</strong> −5.74 × 10<sup>−10</sup></p></td></tr><tr><td><p><strong>Quantity: Remainder with direct continuity source, e</strong></p><p><strong>H₂⁺:</strong> +1.64 × 10<sup>−12</sup></p><p><strong>HD⁺:</strong> −3.12 × 10<sup>−12</sup></p></td></tr><tr><td><p><strong>Quantity: Raw clamped electronic-energy remainder, hartree</strong></p><p><strong>H₂⁺:</strong> +1.52483 × 10<sup>−4</sup></p><p><strong>HD⁺:</strong> +1.51916 × 10<sup>−4</sup></p></td></tr><tr><td><p><strong>Quantity: Remainder with spectral energy source, hartree</strong></p><p><strong>H₂⁺:</strong> −3.23 × 10<sup>−11</sup></p><p><strong>HD⁺:</strong> −1.53 × 10<sup>−11</sup></p></td></tr><tr><td><p><strong>Quantity: Terminal positive-energy box occupation</strong></p><p><strong>H₂⁺:</strong> 3.04197 × 10<sup>−4</sup></p><p><strong>HD⁺:</strong> 3.07410 × 10<sup>−4</sup></p></td></tr></tbody></table>
+  </div>
+  <p>The charge rows are electron-number/charge ledgers on the projected electron marginal. A small source-corrected residual demonstrates agreement of these finite calculations within the archived quadratures. The terminal box occupation measures population in the retained standing-wave basis.</p>
+</section>
+
+<section id="momentum">
+  <h2>Canonical Axial Momentum and the Spatial-Operator Check</h2>
+  <p>The momentum observable is the clamped canonical electron component <code>p_(z)</code>. On the paired eight-panel reports, its raw remainder is about 4 × 10<sup>−2</sup> atomic units. The spectral-source residual is at the 10<sup>−8</sup> scale.</p>
+  <div>
+    <table><caption>Paired canonical axial-momentum ledger on the same moving-patch window, before and after the spectral equation source.</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Quantity: Raw canonical-p<sub>z</sub> remainder, atomic units</strong></p><p><strong>H₂⁺:</strong> −4.26128021 × 10<sup>−2</sup></p><p><strong>HD⁺:</strong> −4.37234499 × 10<sup>−2</sup></p></td></tr><tr><td><p><strong>Quantity: Remainder with spectral equation source, atomic units</strong></p><p><strong>H₂⁺:</strong> −4.85312 × 10<sup>−8</sup></p><p><strong>HD⁺:</strong> +6.18454 × 10<sup>−8</sup></p></td></tr></tbody></table>
+  </div>
+  <p>A direct spatial-operator check refines the quadrature separately from the paired eight-panel table. For HD⁺ on sixteen panels, using the directly evaluated spatial Dirac operator changes the integrated source by −4.69846 × 10<sup>−8</sup> atomic units and leaves a +2.81 × 10<sup>−10</sup> remainder. The H₂⁺ twelve-panel spatial-operator remainder is −1.99 × 10<sup>−10</sup> atomic units. Each reported remainder uses its stated panel count.</p>
+  <div>
+    <span>Why the momentum source shifts</span>
+    <pre>D = H_(spatial) ψ − H_(spectral) ψ,   q = i ∂_(t) ψ − H ψ,   p_(z) = − i
+∂_(z)</pre>
+    <pre>[p_(z), H_(spatial)] ψ = − i ∂_(z) (V ψ) + i V ∂_(z) ψ = − i (∂_(z) V) ψ</pre>
+  </div>
+  <p>The commutator contributes the force density <code>− Γ_(e) ∂_(z) V</code>. The remaining source difference is</p>
+  <div>
+    <pre>− Im [(p_(z) ψ)^(†) D + ψ^(†) p_(z) D]</pre>
+  </div>
+  <p>The HD⁺ magnitude bound is a quadrature-sampled Cauchy–Schwarz bound of 5.55 × 10<sup>−7</sup> atomic units. Its signed correction is smaller because the contributions cancel across the region.</p>
+</section>
+
+<section id="scope">
+  <h2>What the Pair Adds</h2>
+  <p>MC-QTAIM provides the mass-weighted multicomponent partition. Relativistic AIM already studies basin definitions for Dirac electrons. This calculation brings a Dirac electron, quantum nuclear separation and one quantized transverse mode into a driven isotope comparison, with charge, clamped electronic energy and canonical axial momentum reported on the changing electron-marginal patch.</p>
+  <p>The bounded replay resolves the signed boundary sweep and preserves its contribution in the accessible archive. A separate archived calculation checks the vacuum-subtracted Maxwell energy of the retained mode.</p>
+</section>
+
+<section id="flagship-followup">
+  <h2>Flagship-Followup</h2>
+  <p>The follow-up will extend the nuclear domain toward asymptotic separations, add rotations and recoil, resolve outgoing continuum and surviving fragment channels, and compare those channels with independent yield estimators. It must also extend the transverse-mode model to converged modes and longitudinal fields, evaluate the full moving action and stress on the same state and patch, and report convergence bounds for the electronic basis, spatial operator, surface quadrature, and time propagation.</p>
+  <p>The planned scope is recorded in the <a href="../../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">archive’s flagship-followup note</a>.</p>
+</section>
+
+<section id="refs">
+  <b>Prior art and provenance</b>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2204.09604">The conceptual and mathematical foundations of the MC-QTAIM</a> describes the mass-weighted species density.</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/40626476/">Relativistic definitions of atoms in molecules with the modified Dirac equation</a> develops a relativistic basin definition.</li>
+    <li><a href="../hdp-mass-ramp/">The fixed-R H₂⁺/HD⁺ finite-mass comparison</a> supplies related isotope context for a conditional electron-density study. It is a different model and observable.</li>
+    <li><a href="../research-dirac-surfaces/">The stationary Dirac surface derivation</a> covers a separate fixed-surface variation and its stated domain.</li>
+  </ul>
+  <p>The local archive is the numerical source for this page: the paired states, operator and link records, moving-surface reports, signed balance terms, replay verification, and per-file hashes are packaged together. The archive report and independent review record document the frozen quantities and their limits.</p>
+</section>
+
+<footer><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <a href="../research-dirac-surfaces/">Stationary Dirac surfaces</a></span></footer>
+<section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Follow the same wall from an axial point to a moving region</h3><pre>Axial intersection at r = 0, each initial z subtracted
+
+atomic time           45.0 ------------------- 45.5
+H2+ shift, bohr       0        -----&gt;       -0.04127
+HD+ shift, bohr       0        -----&gt;       -0.04103
+
+Meridional section at one time, r increases to the right
+
+              n ^          moving top, grad(rho).n = 0
+     axis  o----|---------..__
+           |                  |  fixed cylinder
+           |    AIM patch     |
+           +------------------+  fixed floor
+
+Rotate the meridional section about r = 0 for the 3D patch.
+Use the same patch at two times for the two time caps.</pre><figcaption>The first view is the bond-axis intersection through time. The second is a schematic, unscaled meridional cut of the bounded integration region. The outward normal is distinct from the direction of the wall velocity. The three-dimensional patch rotates the same surface about its axis.</figcaption></figure><figure><h3>Read the contributions to the moving-domain balance</h3><pre>initial cap ---- current + wall sweep ----&gt; final cap
+                           |
+                 relative outward flux
+
+N(final) - N(initial)  +  top ordinary current
+                       -  density x outward wall speed
+                       +  fixed floor and cylinder flux
+                     =    local source integrated in time</pre><figcaption>Compare the contribution of each face and the cap change before accounting for the projected equation source. The same cuts and orientation define the charge, energy, and axial-momentum panels.</figcaption></figure></section><footer><hr><p><a href="../../flagship-h2p-hdp/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-183-gb476786",
+ "qtaim": "v1.7.1-185-g0889e76-dirty",
  "conventions_sha256": "b27599c48a0402a98846fb1d7ce98fd0a0c37738e1cc957300bfbcc4fe6e587e",
  "preview": false,
  "sections": [
@@ -70,6 +70,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-heavy-hydride-surfaces.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "flagship-h2p-hdp",
+   "section": "new",
+   "origin": "qtaim",
+   "title": "What does a moving AIM surface record in H₂⁺ and HD⁺?",
+   "source": "site/articles/flagship-h2p-hdp.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/flagship-h2p-hdp.md"
    },
    "problems": []
   },
@@ -1362,5 +1375,5 @@
    }
   }
  ],
- "text_pages": 78
+ "text_pages": 79
 }

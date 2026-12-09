@@ -20,6 +20,7 @@
     "questions"
   ],
   "start": [
+    "flagship-h2p-hdp",
     "bo-spine",
     "tutorial-punctured-basin",
     "research-dirac-surfaces"
@@ -30,16 +31,22 @@
       "id": "new",
       "slug": "new",
       "nav": "What’s New",
-      "eyebrow": "From a stationary wall to a moving atom",
+      "eyebrow": "The 1.9.0 molecular-ion cut",
       "title": "What’s New in AIM",
-      "lede": "The stationary Dirac surface proof fixes the starting point. Spacetime critical events, currents through a moving boundary, and molecules with quantum nuclei show what we can now test.",
-      "card": "The stationary boundary proof, spacetime topology, and the bridge from clamped H₂⁺ to HD⁺ with quantum nuclei.",
+      "lede": "The H₂⁺ and HD⁺ flagship pilot follows a moving AIM surface from a coupled Dirac-electron and quantum-nuclear state. Read the paired findings or reproduce the frozen calculation.",
+      "card": "The 1.9.0 comparison of moving AIM surfaces in H₂⁺ and HD⁺, with figures, signed balances, and a runnable archive.",
       "related": [
         "research",
         "climb",
         "library"
       ],
       "reading": [
+        {
+          "id": "flagship-pilot",
+          "title": "What does the moving surface contribute?",
+          "text": "On the matched molecular-ion trajectories the boundary sweep contributes a resolved share of the outward electron transport. The pilot records the same patch's caps, signed fluxes, and local equation sources.",
+          "pages": ["flagship-h2p-hdp"]
+        },
         {
           "id": "stationary-wall",
           "title": "Why choose this wall?",
@@ -55,7 +62,7 @@
         {
           "id": "moving-boundary",
           "title": "What crosses a moving boundary?",
-          "text": "Count current relative to the moving surface and include any volume sources. The clamped H₂⁺ research benchmark evaluates Dirac matter and retained Maxwell field terms on the same moving patch. The calculation with all field terms and quantum nuclei remains a research target.",
+          "text": "Count current relative to the moving surface and include local equation sources. A paired H₂⁺/HD⁺ pilot combines a four-component Dirac electron, directed quantum radial motion, and one transverse mode on a moving patch. The complete three-sector action and independent asymptotic yield comparison remain open.",
           "pages": ["qa-q071-q088-moving-zero-flux", "research-spacetime-basin-balances", "lchem"]
         },
         {
@@ -387,6 +394,23 @@
         "record": "reviews/research-heavy-hydride-surfaces.md"
       },
       "label": "Four-component hydride examples"
+    },
+    {
+      "slug": "flagship-h2p-hdp",
+      "section": "new",
+      "origin": "qtaim",
+      "title": "What does a moving AIM surface record in H₂⁺ and HD⁺?",
+      "source": "site/articles/flagship-h2p-hdp.html",
+      "files": {},
+      "card": "A reproducibility-first paired pilot compares charge, clamped electronic energy, and canonical axial-momentum balances on each ion’s driven moving electron-marginal patch.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/flagship-h2p-hdp.md"
+      },
+      "label": "H₂⁺/HD⁺ moving-surface pilot"
     },
     {
       "slug": "bo-spine",
