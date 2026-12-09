@@ -735,6 +735,16 @@ which the nucleus-only terminus interface cannot report. See
 `fresh-calibration/x2-midpoint-field.json` for the brackets, the two
 direct density evaluations and the baseline and experimental paths.
 
+Both X₂ exports also pass exact coefficient-level reflection through
+the midpoint plane in the normalized real spinor reconstruction.
+This reflection exchanges the two nuclear positions, gives zero
+normal density gradient on the plane and gives equal integrals of
+the 16-electron density on either side. The resulting eight electrons
+per half-space include every basin in that half-space. Separate
+nuclear and nonnuclear basin populations, and the full
+three-dimensional critical set, still require verification. See
+`fresh-calibration/x2-spinor-reflection-audit.json`.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
