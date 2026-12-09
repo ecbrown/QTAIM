@@ -65,7 +65,7 @@ The [1.9.0 pilot report](FLAGSHIP_CUT.md) gives the frozen baseline.
   Label separation \(R\) as a geometry coordinate. Time-dependent transfer
   and flux require a propagated state and the moving-boundary balance above.
 
-## Synthetic X₂–X₇ controls for terms added to the BO model
+## Synthetic geometry controls for terms added to the BO model
 
 Use fixed geometries and one adjustable term at a time to teach and test
 \(G(\lambda)=G_{\rm BO}+\lambda G_2\). Solve the same model at each
@@ -83,6 +83,9 @@ frames from a propagated state.
 | X₅ | Merge two cage critical points and their intervening ring critical point at fixed trigonal-bipyramidal geometry. |
 | X₆ | Use an octahedron to make all three central curvatures vanish together. Track the six attractors, twelve bond-type saddles, eight ring-type saddles and central cage that resolve beyond that threshold. |
 | X₇ | Use a pentagonal bipyramid to get a fifth-order equatorial saddle. Follow its five ring-type saddles as their orientation changes by 36 degrees across the threshold. |
+| X₈ | Separate the three symmetry-breaking directions in a Gaussian cube. Split one direction at a time to obtain 1, 3, 9 and 27 stationary points. |
+| X₁₂ and X₂₀ | Compare dual icosahedral and dodecahedral shells. The sampled class counts are \((12,30,20,1)\) and \((20,30,12,1)\). |
+| X₁₃ | Insert a central attractor in the icosahedral shell. Twelve radial bond paths connect it to the outer attractors, and the single cage resolves into 20 cage critical points. |
 
 In the X₅ teaching density, put three unit-weight isotropic Gaussians
 on an equilateral triangle of circumradius 1 bohr in \(z=0\). Put
@@ -146,6 +149,27 @@ At \(w=2.501\) the centre is bond-type and the five ring-type
 saddles lie toward the vertices, \(0.09012\) bohr from the axis.
 The angular change is 36 degrees. The counts here describe the
 verified neighbourhood of the central point.
+
+The X₈ Gaussian model at \((\pm R,\pm R,\pm R)\) factors into
+three independent one-dimensional sums. With independent
+Cartesian exponents \(\alpha_i\), each derivative vanishes at
+\(x_i=R\tanh(2\alpha_iR x_i)\). Each factor goes from one to
+three stationary points as \(\alpha_iR^2\) passes \(1/2\). The
+three-dimensional counts multiply. Once all three have split,
+the class counts are \((8,12,6,1)\).
+
+For X₁₃, put twelve unit-weight Gaussians on the vertices of a
+regular icosahedron with circumradius 1 bohr. Add a weight-\(w\)
+Gaussian at the origin. Set the common exponent to 5 bohr⁻².
+The central Hessian changes sign at
+\(w_*=12e^{-5}(10/3-1)=0.18866252\). At \(0.96w_*\) the
+sampled counts are \((12,30,20,1)\), and at \(1.04w_*\) they
+are \((13,42,50,20)\). The central attractor connects to the
+twelve outer attractors along symmetry axes. Gradient signs
+were checked on both halves of each path. The 20 cage points
+were matched to the 20 triangular face directions. The
+additional connectivity is a property of this synthetic
+density family.
 
 - [ ] Reproduce a published relativistic topology change at matched
   geometry and converged density resolution. Then test whether an
