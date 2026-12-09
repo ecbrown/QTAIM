@@ -425,7 +425,12 @@ by about \(1.32\times10^{-4}\) electrons. The summed angular error
 estimates are about \(1.45\times10^{-5}\), and the omitted-cutoff
 charge bound for the first export is \(5.24\times10^{-9}\) electrons
 at the \(10^{-12}\) cutoff. Translation agreement alone therefore
-leaves the charge residual unexplained. See
+leaves the charge residual unexplained. An independent analytic
+Gaussian-overlap calculation on the archived orbital coefficients
+and selected 1-RDM gives the nominal total charges of both waters,
+the relaxed water control and the HNO control to
+\(3.6\times10^{-15}\) electrons. See
+`fresh-calibration/archived-wfx-analytic-norm.json`,
 `fresh-calibration/translated-water-jet-comparison.json`,
 `outward-refinement/` and `outward-refinement-matched/`.
 
