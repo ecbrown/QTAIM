@@ -155,6 +155,29 @@ The sampled launches and finite density cutoff characterize this
 research run. Check coverage and convergence on other WFX inputs
 before using the method for the full corpus.
 
+A sufficient covering condition for the outward coordinates is a ball
+strictly inside the basin, with strictly inward gradient ascent on its
+boundary and with that boundary above the density cutoff. Every point in
+the basin outside the ball eventually enters it under ascent, since its
+ascent trajectory converges to the attractor in the ball. An ascent
+trajectory can enter only once, by the strict inward condition. Reversing
+the trajectory then gives exactly one launch point on the sphere. Along
+normalized descent \(d\rho/ds=-|\nabla\rho|\), so a stream meets the
+cutoff at most once. One way to certify a launch ball is to enclose a
+unique stationary maximum and prove the Hessian of \(\rho\) is negative
+definite throughout the ball. For a sphere centered at a computed center
+\(c\), a uniform \(D^2\rho\preceq-\lambda I\) gives
+\[
+\mathbf n\cdot\nabla\rho(c+\beta\mathbf n)
+=\mathbf n\cdot\nabla\rho(c)+\int_0^\beta
+  \mathbf n^T D^2\rho(c+s\mathbf n)\mathbf n\,ds
+\leq |\nabla\rho(c)|-\beta\lambda .
+\]
+If this is negative, ascent remains in the ball. Bounded gradient ascent
+accumulates only at stationary points, so uniqueness makes the ball lie
+inside the stated basin. The current pilot checks transversality by
+sampling and omits a uniform Hessian bound.
+
 Recalibration starts from the archived wavefunctions. The staged inputs
 contain 47 distinct DIRAC densities from 48 exports, 28 Dalton WFX
 files, and four distinct OpenMolcas WFX files. The two NF₃ DIRAC exports
@@ -162,6 +185,28 @@ have identical spinor reconstruction arrays. Check fresh results by
 matching basins to attractors and refining the requested observables
 per basin. Compare independent methods on the same density and report
 raw residuals and all coverage flags.
+
+For the pyrimidine radical-cation WFX from the Dalton vibrational
+example, the primitive basis is closed under reflection in the molecular
+plane and a perpendicular plane. For each of the 104 canonical orbitals,
+the signed permutation of the primitive basis gives
+\(\phi_i(Qx)=p_i\phi_i(x)\) with \(p_i=\pm1\). The archived state 1-RDM
+has zero entries between opposite parities. Substitution into
+\(\rho(x)=\sum_{ij}\gamma_{ij}\phi_i(x)\phi_j(x)\) therefore gives
+\(\rho(Qx)=\rho(x)\) for either reflection. The gradient flow carries
+each basin into the corresponding reflected basin. The experimental
+quadrature uses half of the launch sphere for the molecular plane
+reflection and seven representatives for the ten basins. Scalar
+integrals carry across the reflection and dipoles transform as
+vectors. Keep the wavefunction digest, primitive and orbital checks,
+and state 1-RDM check with every projected result. The first nitrogen
+basin gave 8.337841290899 electrons on the hemisphere and 8.337841561626
+on the full sphere. The difference was \(2.71\times10^{-7}\) electrons.
+The runs took 75.17 and 160.72 wall seconds on a shared host. The two
+kinetic integrals changed by at most \(4.11\times10^{-7}\) hartree, and
+the omitted normal dipole component was \(-5.31\times10^{-7}\) electron
+bohr in the full-sphere calculation. Each angular charge estimate was
+below \(5\times10^{-5}\) electrons.
 
 ## Summit OpenMP update (2026-12-03)
 
