@@ -64,3 +64,48 @@ The [1.9.0 pilot report](FLAGSHIP_CUT.md) gives the frozen baseline.
   identity, basin populations, and IAS snapshots at the same geometries.
   Label separation \(R\) as a geometry coordinate. Time-dependent transfer
   and flux require a propagated state and the moving-boundary balance above.
+
+## Synthetic X₂–X₅ controls for terms added to the BO model
+
+Use fixed geometries and one adjustable term at a time to teach and test
+\(G(\lambda)=G_{\rm BO}+\lambda G_2\). Solve the same model at each
+\(\lambda\). Record the state, density, critical points, basin surfaces and
+populations. For a force supplied by the model, carry its source in the
+momentum balance. In the Lengyel graphics, align the critical-point and
+surface views at common values of \(\lambda\). Use physical time for
+frames from a propagated state.
+
+| Model | Change to isolate |
+| --- | --- |
+| X₂ | Move one zero-flux plane. For the solved one-electron double well, a force of 0.04 a.u. along \(+z\) moves the plane from 0 to \(-0.335\) bohr and changes the right-basin population from 0.500 to 0.776 electrons. |
+| X₃ | Break equivalence of two bonds and follow the central basin. |
+| X₄ | Compare a planar ring with a distorted geometry, or use a tetrahedral cage as the one-cage control. |
+| X₅ | Merge two cage critical points and their intervening ring critical point at fixed trigonal-bipyramidal geometry. |
+
+In the X₅ teaching density, put three unit-weight isotropic Gaussians
+on an equilateral triangle of circumradius 1 bohr in \(z=0\). Put
+two Gaussians of common weight \(w\) at \(z=\pm h\), where \(h=1.15\)
+bohr. Set all exponents to \(\alpha=8\) bohr⁻² and normalize the sum
+to one electron. On the symmetry axis, \(w=0.70\) gives two cage
+critical points at \(z=\pm0.08438\) bohr and a ring critical point
+at the origin. At \(w=1.30\) the origin is a single cage critical
+point. The axial Hessian eigenvalue vanishes at
+\[
+w_* = \frac{3e^{\alpha(h^2-R^2)}}{2(2\alpha h^2-1)}
+      = 0.98192992,\qquad R=1\ \mathrm{bohr}.
+\]
+Both transverse curvatures and the axial quartic coefficient are
+positive there. This result follows from the analytic Gaussian
+density and its Hessian along the axis. A global three-dimensional
+critical-point inventory and a physical perturbation producing the
+same transition remain open.
+
+- [ ] Reproduce a published relativistic topology change at matched
+  geometry and converged density resolution. Then test whether an
+  independently specified term in the moving-subsystem model predicts
+  a transition and a measurable change in subsystem transfer, with
+  uncertainty and separate nuclear and relativistic controls.
+  Bader and coauthors established molecular topology bifurcations.
+  Anderson and coauthors found relativistically induced bond paths in a
+  gold–benzenedithiol complex. [Bader et al.](https://doi.org/10.1002/ijch.198000003)
+  · [Anderson et al.](https://doi.org/10.1002/chem.201804464)
