@@ -405,8 +405,29 @@ with step doubling advanced both directions into the certified
 ball, giving 96 completed streams. The 94 directions completed by
 both solvers kept the same endpoint classes and charge integrands
 bit for bit. A later full-basin mesh still found failed directions,
-so the pilot needs a broader check of the fallback. The explicit
-and implicit probe outputs are in the angular audit directory.
+all of which bypassed the spatial trigger for the implicit phase.
+In the first four such records, the endpoint was 0.24–1.74 bohr
+from the closest minimum and the density remained within 0.63%
+of that minimum. These streams had log-Jacobians below \(-30000\).
+The trace supports following the flat trough before using the
+certified cage, with geometry advancement and omitted quantities
+judged separately. Probe outputs are in the angular audit directory.
+
+### Translation check and closure on two Dalton water states
+
+The two CI-unrelaxed exports `4256670c2dba` and `fe66c86b1e7e`
+have the same molecular geometry after translation. The C density
+agrees to \(1.03\times10^{-10}\) on 259 translated test points.
+Under the same dual-pole chart and tolerances the largest per-basin
+charge difference between the two exports is
+\(6.28\times10^{-7}\) electrons. Each integrated charge sum is low
+by about \(1.32\times10^{-4}\) electrons. The summed angular error
+estimates are about \(1.45\times10^{-5}\), and the omitted-cutoff
+charge bound for the first export is \(5.24\times10^{-9}\) electrons
+at the \(10^{-12}\) cutoff. Translation agreement alone therefore
+leaves the charge residual unexplained. See
+`fresh-calibration/translated-water-jet-comparison.json`,
+`outward-refinement/` and `outward-refinement-matched/`.
 
 ### The DIRAC X₂ archived topology controls
 
