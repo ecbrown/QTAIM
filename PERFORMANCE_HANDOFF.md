@@ -369,6 +369,20 @@ destination from the density cutoff to a cage. This is angular
 structure in the sampled flow across an endpoint transition.
 The results are in `natural-pilot/flow-probe/angular-audit/`.
 
+At the same meridian, bisection brackets the change of destination
+within \(1.53\times10^{-11}\) in the polar chart coordinate. On a
+local window of half-width \(2\times10^{-6}\), segmented Gauss
+quadrature gives \(5.0010\times10^{-8}\) electrons per unit azimuth
+for the sampled part outside the inner strip. Four- and eight-point
+rules on the same panels differ by \(6.1\times10^{-14}\) there.
+The 128-point uniform midpoint rule gives \(3.6716\times10^{-8}\)
+on the same window and misses part of the peak. Two nearby meridians
+reproduce the segmented estimate within \(9\times10^{-11}\).
+These are local slice integrals. The excluded strip of half-width
+\(9.77\times10^{-10}\), the rest of the sphere and the density cutoff
+still require separate treatment. The sampled trajectories do not
+isolate an asymptotic exponent from a particular stationary point.
+
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
 all 3920 streams in its active first-basin mesh. The cage-aware replay
@@ -379,6 +393,20 @@ without closure adjustment, a residual of \(-3.40\times10^{-4}\)
 electrons. Its magnitude exceeds the summed embedded angular errors
 of \(1.57\times10^{-4}\) electrons. The calculation is archived under
 `fresh-calibration/outward-cage-retry/`.
+
+For the related HNO state `da6d1e02cfde`, the explicit cage-aware
+pilot still exhausted its step budget on two of 96 probe directions.
+Both ended about \(0.017\)–\(0.019\) bohr from the same certified
+minimum, whose smallest Hessian eigenvalue is
+\(5.54\times10^{-11}\) and whose largest is
+\(3.54\times10^{-7}\). The transported log-Jacobians were already
+below \(-31000\). An experimental backward-Euler position solver
+with step doubling advanced both directions into the certified
+ball, giving 96 completed streams. The 94 directions completed by
+both solvers kept the same endpoint classes and charge integrands
+bit for bit. A later full-basin mesh still found failed directions,
+so the pilot needs a broader check of the fallback. The explicit
+and implicit probe outputs are in the angular audit directory.
 
 ### The DIRAC X₂ archived topology controls
 
