@@ -82,6 +82,21 @@ bit-identical on twelve H₂O₂ test rays. A three-repeat ray run took about
 This measures a small ray sample. Completed molecular wall times remain
 to be measured.
 
+Packing each sparse coefficient next to its AO index keeps the existing
+order of the contracted sums. The production C17 A/B replay returned
+bit-identical log densities and gradients across 163,456 sampled points
+in four archived inputs. On four public-entry-point rays per input,
+three alternating repeats gave identical status codes and all eleven
+reported values. The sums of per-ray median CPU times fell from
+9.02 to 7.82 seconds for H₂O₂, 6.20 to 5.71 for NF₃, and 13.14 to
+10.38 for UF₆. The very short water sample took 0.163 and 0.167 seconds.
+These are sampled ray timings. The original full native and
+amalgamated density-basin suites both reached their 5400-second
+limits under the active host load. The angular-bound test passed in
+the packed build. A/B digests and times are in
+`logdensity-packed-benchmark/production-result.json` and
+`logdensity-packed-benchmark/production-ray-repeat-result.json`.
+
 ### Fine ascent on archived WFX inputs
 
 The early DIRAC replays spent nearly all their wall time in basin

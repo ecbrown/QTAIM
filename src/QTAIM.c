@@ -1926,11 +1926,16 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
     free(scratch);
 }
 
+typedef struct qtaim_logdensity_term {
+    double  coefficient;
+    int32_t ao_index;
+} qtaim_logdensity_term;
+
 /* ln(rho) and grad(rho)/rho, finite far into the vacuum where rho itself underflows: every Gaussian is
  * evaluated with the factor exp(+shift), shift = the smallest alpha |r - A|^2 of any primitive, which cancels in
  * the ratio and is subtracted from the logarithm. Returns 0 where the density vanishes (a node). */
 static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead, int32_t n_group,
-                                 const int32_t *orbital_offsets, const int32_t *orbital_indices,
+                                 const int32_t *orbital_offsets, const qtaim_logdensity_term *orbital_terms,
                                  const double *x, double *scratch, double *ln_rho, double g[3])
 {
     int32_t nao = wfn->nao;
@@ -1978,9 +1983,10 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
         double p[4] = {0.0};
         if (orbital_offsets) {
             for (int32_t k = orbital_offsets[i]; k < orbital_offsets[i + 1]; ++k) {
-                int32_t mu = orbital_indices[k];
-                const double *ao = scratch + 4 * (size_t)mu;
-                for (int q = 0; q < 4; ++q) p[q] += ci[mu] * ao[q];
+                const qtaim_logdensity_term *term = &orbital_terms[k];
+                const double *ao = scratch + 4 * (size_t)term->ao_index;
+                const double coefficient = term->coefficient;
+                for (int q = 0; q < 4; ++q) p[q] += coefficient * ao[q];
             }
         } else {
             for (int32_t mu = 0; mu < nao; ++mu) {
@@ -2036,7 +2042,7 @@ typedef struct qtaim_wfn_field {
     int32_t         *lead;  /* [n_group]: one term of each */
     int32_t          n_group;
     int32_t         *orbital_offsets;
-    int32_t         *orbital_indices;
+    qtaim_logdensity_term *orbital_terms;
     int              idx_xp1[560];
     int              idx_yp1[560];
     int              idx_zp1[560];
@@ -2045,7 +2051,7 @@ typedef struct qtaim_wfn_field {
 static void qtaim_wfn_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
 {
     const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
-    qtaim_eval_logdensity(u->wfn, u->group, u->lead, u->n_group, u->orbital_offsets, u->orbital_indices,
+    qtaim_eval_logdensity(u->wfn, u->group, u->lead, u->n_group, u->orbital_offsets, u->orbital_terms,
                           x, scratch, ln_rho, g);
 }
 
@@ -2073,32 +2079,41 @@ static void qtaim_wfn_field_free(qtaim_wfn_field *u)
     if (u) {
         free(u->group);
         free(u->orbital_offsets);
+        free(u->orbital_terms);
     }
     free(u);
 }
 
-/* Real spinor channels and symmetry blocks can hold many exact zeros. Keep the order
- * of all nonzero products and use the dense contraction for nearly full matrices. */
-static void qtaim_wfn_field_index_orbitals(qtaim_wfn_field *u)
+/* Real spinor channels and symmetry blocks can hold many exact zeros. Pack
+ * each retained coefficient with its AO index, keeping its position in the
+ * sum. Use the dense contraction for nearly full matrices. */
+static void qtaim_wfn_field_pack_orbitals(qtaim_wfn_field *u)
 {
     const qtaim_wfn *wfn = u->wfn;
     size_t total = (size_t)wfn->n_no * (size_t)wfn->nao, count = 0;
     for (size_t k = 0; k < total; ++k) count += wfn->no_C[k] != 0.0;
     if (count > total / 2) return;
-    size_t offsets = (size_t)wfn->n_no + 1u;
-    if (count > INT32_MAX || count + offsets > SIZE_MAX / sizeof(int32_t)) return;
-    u->orbital_offsets = (int32_t *)malloc((count + offsets) * sizeof(int32_t));
-    if (!u->orbital_offsets) return;
-    u->orbital_indices = u->orbital_offsets + offsets;
+    size_t offset_count = (size_t)wfn->n_no + 1u;
+    if (count > INT32_MAX || count > SIZE_MAX / sizeof(qtaim_logdensity_term) ||
+        offset_count > SIZE_MAX / sizeof(int32_t)) return;
+    int32_t *offsets = malloc(offset_count * sizeof(*offsets));
+    qtaim_logdensity_term *terms = malloc((count ? count : 1u) * sizeof(*terms));
+    if (!offsets || !terms) {
+        free(offsets);
+        free(terms);
+        return;
+    }
     int32_t used = 0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
-        u->orbital_offsets[i] = used;
+        offsets[i] = used;
         const double *ci = wfn->no_C + (size_t)i * (size_t)wfn->nao;
         for (int32_t mu = 0; mu < wfn->nao; ++mu) {
-            if (ci[mu] != 0.0) u->orbital_indices[used++] = mu;
+            if (ci[mu] != 0.0) terms[used++] = (qtaim_logdensity_term){ci[mu], mu};
         }
     }
-    u->orbital_offsets[wfn->n_no] = used;
+    offsets[wfn->n_no] = used;
+    u->orbital_offsets = offsets;
+    u->orbital_terms = terms;
 }
 
 /* the field of nucleus a_idx with one attractor per nucleus; att[4 nat] holds their positions and capture radii */
@@ -2124,7 +2139,7 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
         u->group[i] = k;
     }
     u->wfn = wfn;
-    qtaim_wfn_field_index_orbitals(u);
+    qtaim_wfn_field_pack_orbitals(u);
     u->a_idx = a_idx;
     u->compute_iqa = compute_iqa;
     for (int s = 0; s <= 12; ++s) {
