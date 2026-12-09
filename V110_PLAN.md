@@ -60,5 +60,39 @@ The knob is available in the research driver. Extend the study to
 derivatives before setting a cutoff for topology or basin integration.
 [Tetrahedrane cutoff sweep](../rfwb-spacetime-basin-balance/build/qtaim-density-screen/tetrahedrane_rhf_def2tzvp-sweep.jsonl)
 
+### Multiwfn and critic2 screening controls
+
+| Program | Molecular WFN/WFX screening | Benchmark settings |
+| --- | --- | --- |
+| AIM | The research prototype bounds the absolute omission error in each contracted AO and propagates it to density. | Budget zero for the full expansion, then sweep the budget. |
+| Multiwfn 3.8 | `expcutoff` in `settings.ini` screens the Gaussian exponent argument, \(-\alpha r^2\). The shipped molecular setting is \(-40\). | Pass each settings file with `-set`. Use `expcutoff=1` to disable orbital exponent screening, \(-40\) for stock, and \(\ln(10^{-12})\) for the nominal critic2 threshold. Check that each selected analysis route honors the setting. |
+| critic2 1.2.1005 | The source constant `rprim_thres=1d-12` sets each Gaussian's maximum radius \(\sqrt{-\ln(10^{-12})/\alpha}\). It also sets ranges for effective-core density functions. | Pin the stock revision and record its threshold. A cutoff sweep requires separately labeled reference builds. |
+
+[Multiwfn real-space functions](https://web.mit.edu/multiwfn_v3.3.8/Manual_3.3.8.pdf#page=24) ·
+[critic2 cutoff constant](https://github.com/aoterodelaroza/critic2/blob/21e0d4451d5db4518b83eb65c75c61c0cf64b076/src/wfn_private%40proc.F90#L170) ·
+[critic2 Gaussian ranges](https://github.com/aoterodelaroza/critic2/blob/21e0d4451d5db4518b83eb65c75c61c0cf64b076/src/wfn_private%40proc.F90#L3718-L3756)
+
+A bare exponent cutoff controls only the exponential factor. Match runs
+by observed absolute and relative errors in density, gradient and Hessian
+on the same Cartesian points. Include bond regions and diffuse tails,
+where small absolute errors can have large relative effects. Record which
+density components are loaded, including any effective-core density.
+Converge the critical-point search and basin quadrature separately with
+their controls fixed during each evaluator cutoff sweep.
+
+On the [tetrahedrane WFX fixture](tests/data/tetrahedrane_rhf_def2tzvp.wfx),
+Multiwfn 3.8 (2026-01-07) at `expcutoff=-27.63102111592855` and stock
+critic2 at `21e0d445` printed identical density and Laplacian at
+\((0.72,0.31,0.45)\), \((12,0,0)\), and \((19,0,0)\) bohr. The run
+used Multiwfn's main menu option 1 with bohr input and critic2's
+`MOLECULE` with a 25 Å border, `LOAD` on the same WFX, and
+`UNITS BOHR` with `POINT`. At 12 bohr, the matched density was
+\(2.095998831\times10^{-12}\) electrons per bohr³, versus
+\(2.095998909\times10^{-12}\) with Multiwfn screening disabled. At
+19 bohr, both matched settings gave zero. Multiwfn's stock \(-40\)
+gave \(1.098749916\times10^{-29}\), and its disabled setting gave
+\(1.097815682\times10^{-29}\). These are point checks on one
+all-electron fixture. The topology and basin cutoff sweeps remain open.
+
 The H₂⁺/HD⁺ moving-action study continues in
 [flagship-followup](FLAGSHIP_FOLLOWUP.md).
