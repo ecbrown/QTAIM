@@ -96,6 +96,14 @@ limits under the active host load. The angular-bound test passed in
 the packed build. A/B digests and times are in
 `logdensity-packed-benchmark/production-result.json` and
 `logdensity-packed-benchmark/production-ray-repeat-result.json`.
+An end-to-end A/B of the translated water state `4256670c2dba`
+returned identical complete integration records, including every
+per-basin value, reported error and ray count. Raw charge closure was
+\(+1.73\times10^{-7}\) electrons in both builds. Sequential wall times
+on the shared host were 381 seconds for the reference and 467 for the
+packed build. The point and ray speedups for sparse spinors do not
+establish a speedup for this scalar water case. Both reports are in
+`fresh-calibration/production-packed-water-ab/`.
 
 ### Fine ascent on archived WFX inputs
 
@@ -397,6 +405,45 @@ These are local slice integrals. The excluded strip of half-width
 \(9.77\times10^{-10}\), the rest of the sphere and the density cutoff
 still require separate treatment. The sampled trajectories do not
 isolate an asymptotic exponent from a particular stationary point.
+Across the sampled 0.08-radian azimuth window, six- and twelve-point
+rules integrate the same truncated part to \(4.01789\times10^{-9}\)
+and \(4.01487\times10^{-9}\) electrons. The omitted inner strip and
+the remaining azimuths still require separate treatment. See
+`natural-pilot/flow-probe/angular-audit/uf6-rank2-sampled-band.json`.
+
+The reconstructed UF₆ spinor expansion has 424 occupied-basis
+primitives and 166 nonzero weighted real channels. Under each of the
+eight coordinate sign operations, its weighted channels match the
+original channels up to permutation and individual channel signs,
+before and after overlap normalization. For such an operation \(Q\),
+the contraction
+\(\rho(x)=\sum_j w_j u_j(x)^2\) and the scalar contractions
+\(\sum_j w_j|\nabla u_j|^2\) and \(\sum_j w_j u_j\Delta u_j\)
+are invariant. This proof applies to those scalar fields and their
+basin integrals. The three axes retain distinct results. General
+Cartesian axis permutations failed the exact channel test.
+
+The spinor replay's \(10^{-7}\)-bohr matching tolerance gives a
+unique action of those eight operations on all 21 searched UF₆
+attractors and their moment origins. There are eight basin orbits.
+Seven representatives lie in at least one fixed plane. The eighth
+represents all eight exterior attractors and uses the full launch
+sphere. All 21 launch spheres passed the sampled transversality and
+density-floor checks. The group checks are in
+`uf6-reconstructed-reflection-audit.json` and the replay records
+are under `fresh-calibration/outward-spinor-orbits/`.
+
+For the archived four-component O₂ state `f3902e30b1ed`, computing
+one representative and reflecting its partner used 3920 streams
+versus 7840 for the two full spheres. The largest population change
+was \(2.63\times10^{-10}\) electrons per basin, the largest change
+in either kinetic integral \(8.86\times10^{-10}\) hartree, and the
+largest change in longitudinal dipole \(1.18\times10^{-9}\)
+electron bohr. The raw charge residual was \(-4.06\times10^{-8}\)
+electrons. Basin integration took 19.6 seconds on the shared host
+versus 54.7 seconds for the earlier full-sphere calculation. These
+timings are for the archived O₂ replay and include the difference
+in numerical stream evolution between the two drivers.
 
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
@@ -467,6 +514,19 @@ nuclear geometry. Their two shallow cage points differ by up to
 0.00841 bohr after alignment. The matched fields therefore merit
 separate integration records. See
 `fresh-calibration/rotated-hno-jet-comparison.json`.
+
+The four-attractor full-sphere replay of `da9834bfe17f` completed
+without failed streams and gave raw charge residual
+\(-1.69837\times10^{-3}\) electrons. The archived 55 orbitals and
+selected 1-RDM preserve reflection in its \(x=0\) plane. The first
+hemisphere basin differed by \(8.74\times10^{-6}\) electrons from
+its full-sphere counterpart, inside both embedded charge estimates.
+It reported zero normal dipole by symmetry and zero failed streams.
+The corresponding orbital parity check for the rotated
+`da6d1e02cfde` state rejects reflection in \(y=0\) on the exported
+coefficients. The hemisphere report and the tighter whole-state
+replay are under `fresh-calibration/outward-plane-test/` and
+`fresh-calibration/outward-plane-refinement/`.
 
 ### Translation check and closure on two Dalton water states
 
