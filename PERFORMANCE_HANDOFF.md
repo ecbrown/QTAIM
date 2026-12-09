@@ -491,6 +491,36 @@ target for an axial symmetry proof and classification of the
 normal Hessian. The original warnings are retained. See
 `fresh-calibration/degenerate-topology-audit/`.
 
+Exact rational Gaussian-product coefficients verify continuous axial
+rotation for the two LiH exports `0ba821146d82` and `a4c1357088f4`.
+The generator \(x\partial_y-y\partial_x\) vanishes termwise after
+grouping equal Gaussian factors in both the density and \(G\).
+The Laplacian identity then gives the same invariance for \(K\).
+The corresponding test left nonzero polynomial coefficients for the
+other Dalton and DIRAC cases, so the reduction was applied only to
+these LiH exports.
+
+The meridional interval check encloses a strictly convex disc of
+radius \(10^{-4}\) bohr at the LiH circle. The outward derivative of
+the density on its boundary is at least \(8.14\times10^{-12}\)
+in atomic units. Rotating the disc yields a trapped torus with a
+charge bound of \(1.81\times10^{-14}\) electrons. The axial outward
+driver completed both basins of both exports with zero failed streams.
+At the tighter tolerance it used 672 streams per export, with
+125 trapped endings in the Li basin. The whole-space population
+calculated analytically from the Gaussian expansion is 4 to within
+\(4\times10^{-15}\) electrons. The tight replay's raw population
+residual of \(-3.80\times10^{-5}\) electrons exceeds the summed
+angular estimates of \(3.04\times10^{-6}\). Lowering the density
+cutoff to \(10^{-14}\) and reversing the polar charts gives the same
+residual to \(1.3\times10^{-9}\) electrons. Halving the launch radii
+changes the residual to \(-2.95\times10^{-5}\) electrons. The
+verified torus resolves trajectory termination. Angular and launch
+dependence remain open, and these results are outside the accepted
+archive recalibration count. See `fresh-calibration/outward-axial-torus/`,
+`outward-axial-radius-control/`, and `outward-axial-tail-control/`
+within the calibration directory.
+
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
 all 3920 streams in its active first-basin mesh. The cage-aware replay
