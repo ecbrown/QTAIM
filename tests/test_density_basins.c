@@ -146,12 +146,16 @@ static int test_h2o(qtaim_ctx *threaded)
     CHECK(rc == QTAIM_OK && s.n_basins == 3 && s.n_nuclear == 3 && s.n_non_nuclear == 0,
           "H2O density basins rc=%d flags=%d n=%d", rc, s.status_flags, s.n_attractors);
     CHECK(fabs(s.closure_residual) < 2e-4, "H2O closure %.2e", s.closure_residual);
+    /* critic2 GAULEG 40 40 on the same WFN. Whole-space closure alone
+     * would also pass if narrowing a bracket moved charge between basins. */
+    const double ref_N[3] = {9.16582179, 0.417124423, 0.417125463};
     for (int k = 0; k < 3; ++k) {
         CHECK(qtaim_integrate_atom_adaptive(threaded, w, k, 24, 48, 5e-5, 3e-3, 400000, 0, &a, &ra) == QTAIM_OK,
               "H2O atom %d", k);
         printf("H2O atom %d: N=%.7f adaptive %.7f\n", k, b[k].N, a.N);
         CHECK(b[k].nuclear_charge == a.nuclear_charge && fabs(b[k].N - a.N) < 1e-4 && fabs(b[k].L - a.L) < 1e-4,
               "H2O atom %d differs", k);
+        CHECK(fabs(a.N - ref_N[k]) < 1e-4, "H2O atom %d N=%.9f critic2=%.9f", k, a.N, ref_N[k]);
     }
     qtaim_wfn_destroy(w);
     return 0;

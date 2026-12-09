@@ -1296,8 +1296,8 @@ rayStepWL[fld_, dir_, r_] := Which[
 (* {segments, crossings {r, neighbour} in order of r, overflow, unresolved}; mirrors qtaim_ray_segments. A probe is
    {r, g, owner, fine}: the samples are ascended at $probeTol, and every probe on either side of a change of owner is
    confirmed at $boundaryTol before the change is bisected (at $boundaryTol) or recorded. *)
-raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, insert, settle, dip, turnProbe, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
+raySegmentsWL[wfn_Association, dir_List, fld_Association, theta_:0.0, hints_:None] := Module[
+  {target, probe, insert, narrow, settle, dip, turnProbe, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
    start, reach, far, ended = False, unlisted = False, f, toInfinity, meridian, ga, gm, gb, fa, fm, fb, a, b, m},
   reach = basinReachWL[fld];
   If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
@@ -1315,8 +1315,55 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
     While[i > 0 && list[[i, 1]] > q[[1]], i--];
     list = Insert[list, q, i + 1];
     True];
+  (* Trial radii from two recent crossings on the meridian or the
+     attractor bisector. The current ray's fine ascents decide ownership. *)
+  narrow[] := Module[{change, lo, hi, neighbor, pad, dt, span, invR, radius, d, projected, check, a, b, scoutWidth, mid, p},
+    change = Select[Range[Length[list] - 1], list[[#, 3]] != list[[# + 1, 3]] &];
+    If[Length[change] != 1 || Length[list] > $rayNList - 2 || unlisted, Return[Null, Module]];
+    lo = list[[First[change]]];
+    hi = list[[First[change] + 1]];
+    neighbor = hi[[3]];
+    If[lo[[3]] != target || neighbor < 0 || neighbor >= Length[fld["attXYZ"]], Return[Null, Module]];
+    pad = 0.04 (hi[[1]] - lo[[1]]);
+    dt = theta - hints[[1, 1]];
+    span = hints[[1, 1]] - hints[[2, 1]];
+    If[hints[[1, 2]] > 0.0 && hints[[2, 2]] > 0.0 && hints[[1, 3]] == neighbor && hints[[2, 3]] == neighbor &&
+       Abs[dt] < 0.15 && 1.*^-6 < Abs[span] < 0.15,
+      invR = (Sin[span + dt]/hints[[1, 2]] - Sin[dt]/hints[[2, 2]])/Sin[span];
+      radius = If[invR > 0.0, 1.0/invR, 0.0];
+      If[radius > 0.0, pad = Min[pad, Max[8.0 rayBracketWidthWL[radius], 0.5 radius Abs[dt (dt + span)]]]],
+      d = fld["attXYZ"][[neighbor + 1]] - fld["origin"];
+      projected = d . dir;
+      radius = If[projected > 0.0, 0.5 (d . d)/projected, 0.0]
+    ];
+    check[aa_, bb_] := Module[{left, right},
+      left = If[aa == lo[[1]], lo, probe[aa, $boundaryTol]];
+      right = If[bb == hi[[1]], hi, probe[bb, $boundaryTol]];
+      If[left[[3]] == right[[3]] && MemberQ[{lo[[3]], hi[[3]]}, left[[3]]], Return[False, Module]];
+      If[aa > lo[[1]], insert[left]];
+      If[bb < hi[[1]], insert[right]];
+      True];
+    If[pad > rayBracketWidthWL[lo[[1]]] && lo[[1]] < radius - pad && radius + pad < hi[[1]] &&
+       check[radius - pad, radius + pad], Return[Null, Module]];
+    {a, b} = {lo[[1]], hi[[1]]};
+    scoutWidth = 1000.0 rayBracketWidthWL[a];
+    If[b - a <= 16.0 scoutWidth || unlisted, Return[Null, Module]];
+    While[b - a > scoutWidth,
+      mid = 0.5 (a + b);
+      p = probe[mid, 3.*^-7];
+      Which[
+        p[[3]] == lo[[3]], a = mid,
+        p[[3]] == hi[[3]], b = mid,
+        True,
+          p = probe[mid, $boundaryTol];
+          If[p[[3]] != lo[[3]] && p[[3]] != hi[[3]], insert[p]];
+          Return[Null, Module]
+      ]
+    ];
+    check[Max[lo[[1]], a - scoutWidth], Min[hi[[1]], b + scoutWidth]]
+  ];
   (* confirm both probes of every change, then bisect every change once; repeat; mirrors qtaim_ray_settle *)
-  settle[] := Module[{changed, i, lo, hi, w, mid},
+  settle[] := Module[{changed, i, lo, hi, w, mid, bisected = False, narrowed = False},
     While[!overflow,
       changed = False;
       Do[
@@ -1324,6 +1371,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
           Do[If[!list[[j, 4]], list[[j]] = probe[list[[j, 1]], $boundaryTol]; changed = True], {j, i, i + 1}]],
         {i, 1, Length[list] - 1}];
       If[changed, Continue[]];
+      If[hints =!= None && bisected && !narrowed, narrow[]; narrowed = True];
       i = 1;
       While[i + 1 <= Length[list] && !overflow,
         lo = list[[i]];
@@ -1336,6 +1384,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
                rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet),
             If[!insert[probe[mid, $boundaryTol]], Break[]];
             changed = True;
+            bisected = True;
             i++]];
         i++];
       If[!changed, Break[]]
@@ -1533,10 +1582,11 @@ rayRadialWL[wfn_, fld_, dir_, {r0_, r1_}, tols_] := Module[
   tot
 ];
 
-(* One direction: {13 numbers as rayRadialWL, signature of the surfaces the ray meets, unresolved (0 or 1)};
+(* One direction: {13 numbers as rayRadialWL, surface signature, unresolved (0 or 1), single crossing or {0,0}};
    integrate False places a change of surfaces only. Mirrors qtaim_ray_eval. *)
-rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow, unresolved, tot, sig},
-  {segs, cross, overflow, unresolved} = raySegmentsWL[wfn, dir, fld];
+rayEvalWL[wfn_, fld_, dir_, tols_, integrate_, theta_:0.0, hints_:None] := Module[
+  {segs, cross, overflow, unresolved, tot, sig},
+  {segs, cross, overflow, unresolved} = raySegmentsWL[wfn, dir, fld, theta, hints];
   tot = ConstantArray[0.0, 13];
   If[integrate, Do[tot = tot + rayRadialWL[wfn, fld, dir, s, tols], {s, segs}]];
   If[overflow, tot[[13]] += 1];
@@ -1546,7 +1596,7 @@ rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow,
       If[rayDensityWL[wfn, fld, dir, cross[[k, 1]]] >= $rayFeature, Sow[{cross[[k, 2]], Mod[k - 1, 2]}]],
       {k, Length[cross]}
     ]][[2]];
-  {tot, sig, Boole[unresolved || overflow]}
+  {tot, sig, Boole[unresolved || overflow], If[!unresolved && !overflow && Length[cross] == 1, First[cross], {0, 0}]}
 ];
 
 (* The integrals of one direction from the nucleus over every in-basin segment, per steradian *)
@@ -1614,11 +1664,13 @@ basinFrameWL[fld_Association] := Module[
 (* one meridian: <|"val" -> 13-vector, "errN", "errE", "nRays", "points", "unresolved"|> *)
 lineIntegrateWL[wfn_, fld_, cub_, phi_] := Module[
   {frame = cub["frame"], iqa = fld["computeIQA"] != 0, nRays = 0, points = 0.0, unresolved = 0, ray, breaks, panel, brk, found = {},
+   hints = {{0.0, 0.0, 0}, {0.0, 0.0, 0}},
    ns = cub["nScan"], prev, now, tp, t, cut = {}, isb = {}, j, u, nb, pan, lo, blo, p, eN, eE, worst, w, sc, m,
    atChange, inner, hi, val},
   ray[theta_, integrate_] := Module[{d, o},
     d = Sin[theta] (Cos[phi] frame[[1]] + Sin[phi] frame[[2]]) + Cos[theta] frame[[3]];
-    o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate];
+    o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate, theta, hints];
+    hints = {Prepend[o[[4]], theta], First[hints]};
     nRays++;
     unresolved += o[[3]];
     points += o[[1, 12]];

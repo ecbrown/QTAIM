@@ -27,6 +27,28 @@ density and from 245 to 224 ms for density and gradient. Second-order
 timing was 364 versus 362 ms. The light He₂ cases were mixed.
 [Recorded point-batch timings](build/density-baseline/comparison-final.json)
 
+### Steepest-ascent basin bracketing
+
+For a ray with one observed exit, predict a tighter crossing bracket from
+two completed rays on the same meridian or the attractor bisector. If the
+prediction fails, try early bisections with a looser ascent tolerance.
+Confirm proposed endpoints with the existing fine ascent tolerance before
+using them. Keep the coarse probes, transverse-gradient and dip searches,
+and first fine midpoint. A ray with multiple observed owner changes uses
+the general crossing search. Bracket history is private to each meridian
+in C17 and native Wolfram Language.
+
+On the same water WFN, using the 32-thread Release build and requested
+population tolerance of \(5\times10^{-5}\) electron, wall times were
+43.76 and 43.84 s before and 35.45 and 34.20 s after. Both versions used
+28,676 rays. The largest observed change was \(3.0\times10^{-10}\)
+electron per basin. For LiH/def2-TZVP at \(10^{-6}\), all three basins
+converged, including the rear nonnuclear basin, with a maximum population
+difference of \(1.5\times10^{-8}\) electron from the independently
+traced meridian. These checks cover the sampled geometries. The angular
+quadrature and the Gaussian evaluator each retain their own controls.
+[Benchmark outputs](build/basin-brackets/)
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
