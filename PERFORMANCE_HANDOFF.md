@@ -51,6 +51,14 @@ quadrature and the Gaussian evaluator each retain their own controls.
 
 ### OpenMP basin load balancing
 
+Integration entry points should let a single calculation use the full CPU
+allocation available to the caller. Schedule independent basins, cells, or
+rays against that allocation and keep their reductions in a fixed order.
+For adaptive methods, measure utilization through the last refinement
+batch as well as total throughput. The density-basin API currently advances
+one basin at a time. A shared work queue across basins is the next place to
+look when one basin has too few independent meridians to fill the team.
+
 Meridians vary widely in the amount of adaptive refinement they require.
 OpenMP workers take the next available meridian and reuse their scratch
 space. The integration still adds completed meridians in the original
