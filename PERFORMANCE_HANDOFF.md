@@ -247,7 +247,12 @@ carbon by \(2.17\times10^{-3}\) and \(1.60\times10^{-3}\) electrons.
 Across all matched basins the largest differences were
 \(2.35\times10^{-3}\) and \(2.63\times10^{-3}\) electrons. These
 comparisons use raw populations matched by the positions of the
-attractors. The run data and the external transcript digests are in
+attractors. Critic2 at 100 radial by 150 angular Gauss–Legendre points
+matched all ten basin populations within \(6.76\times10^{-4}\)
+electrons in 2207 wall seconds on the same archived state. Its raw
+population residual was \(-2.30\times10^{-4}\) electrons. Its largest
+magnitude of a basin Laplacian integral was \(3.43\times10^{-2}\).
+The run data and the external transcript digests are in
 `natural-pilot/pyrimidine-fresh-comparison.json`.
 
 The OpenMolcas archived one-electron WFX at an internuclear distance of
@@ -275,6 +280,80 @@ The point benchmark was single-process CPU time. It omits adaptive
 angular decisions and thread scheduling. Data are in
 `natural-pilot/ao-jet-reuse-verification.json` and
 `natural-pilot/ao-projection-reuse-verification.json`.
+
+The packed projection preserved all values, angular errors, and stream
+counts on the full NF₃ nitrogen basin. CPU time fell from 6714 to 2159
+seconds and wall time from 1058 to 632 seconds on the shared host.
+The four-basin descent completed at a raw population residual of
+\(-3.58\times10^{-6}\) electrons. The Multiwfn 0.04-bohr grid still
+differs from the descent nitrogen population by \(1.28\times10^{-3}\)
+electrons. The same-state comparison therefore separates convergence
+of the integrators from throughput.
+
+### Positive-density cage endpoints in outward descent
+
+The old UF₆ exterior calculation required every stream to cross the
+density cutoff of \(10^{-10}\). Direct traces showed that some streams
+end within \(1.5\times10^{-9}\) bohr of a cage minimum at density
+\(5.42\times10^{-8}\). In one direction sample, 12 of 18 exterior
+streams reached the 12,000-step attempt limit. This termination rule
+also failed on sampled fluorine directions. A smoother positive
+normalization of the descent field reduced work per failed stream, and
+still required a second endpoint condition.
+
+In a ball with a uniform Hessian bound \(H_\rho\succeq\lambda I\)
+and centre \(c\), write \(x=c+rn\) on the sphere. Then
+\[
+ n\cdot\nabla\rho(x)
+ =n\cdot\nabla\rho(c)+\int_0^r n^T H_\rho(c+sn)n\,ds
+ \ge -\lVert\nabla\rho(c)\rVert+\lambda r.
+\]
+If the last expression is positive, downhill trajectories entering the
+ball stay inside it. In the unnormalized descent parameter,
+\(\dot x=-\nabla\rho\) and \(\dot J=-(\Delta\rho)J\).
+A uniform \(\Delta\rho\ge\kappa>0\) therefore gives
+\(J(s)\le J(0)e^{-\kappa s}\). Integrating the exponential gives a
+remaining tube volume of at most \(J(0)/\kappa\). To use that bound
+from the normalized field \(-\nabla\rho/(|\nabla\rho|+\varepsilon\rho)\),
+first multiply its transported Jacobian by
+\(|\nabla\rho|+\varepsilon\rho\). Multiply the resulting volume bound
+by the supremum of the absolute value of each integrand in the ball.
+
+The UF₆ research prototype encloses each finite-Gaussian orbital and
+its derivatives by interval arithmetic. It verified the inward
+condition and positive Hessian on balls around all 16 cage points.
+For the exterior basin, all 1568 streams completed in the initial
+angular mesh, including 1344 streams that reached a cage. After
+setup, integration took 10.65 seconds on the shared host. The first
+fluorine basin finished in 90.7 seconds with 3136 streams and zero
+failures. Its embedded angular charge error was
+\(1.97\times10^{-5}\) electrons.
+
+The whole certified union contains at most
+\(1.86\times10^{-18}\) electrons for the MPFR prototype's chosen
+radii, using the ball volumes and enclosed densities. A trajectory
+that enters a certified ball can omit at most the part of that
+union it subsequently crosses. This geometric bound avoids using
+the numerically transported Jacobian. The portable C17 research
+runner uses circumscribed cube volumes and a bounded exponential
+evaluation. Its own UF₆ exterior replay certified 16 balls, reported
+a union bound of \(3.55\times10^{-18}\) electrons, and reproduced the
+1568-stream pass in 12.0 seconds after setup. Its Gaussian controls
+distinguish a minimum from a saddle. An MPFR cross-check on 7509
+arguments tested the portable exponential enclosure. Entry uses
+the numerical trajectory; its state error is estimated separately.
+
+The first exterior mesh estimated a population of
+\(3.43\times10^{-7}\) electrons with embedded angular error
+\(3.54\times10^{-9}\) electrons. At 256 patches, the same chart
+gave \(6.57\times10^{-7}\) electrons with estimated error
+\(8.97\times10^{-8}\) electrons and still zero stream failures.
+The preliminary embedded estimate missed angular structure. The
+global omitted-cutoff bound at \(10^{-10}\) also exceeds the
+exterior population. Treat cross-chart agreement and the cutoff
+as separate checks before using that population. Certificates,
+traces, and experimental drivers are under
+`natural-pilot/flow-probe/` in the run directory.
 
 ## Summit OpenMP update (2026-12-03)
 
