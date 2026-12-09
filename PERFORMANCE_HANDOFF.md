@@ -995,6 +995,72 @@ the second carbon. These are sub-box results. See
 `fresh-calibration/openmolcas-importance-audit/cartesian-local-x2.json`
 and `cartesian-local-sobol-comparison.json` in that directory.
 
+The isolated Multiwfn build with the two trust-radius initializations
+reproduced the 30.00018608-electron total and the zero radius for the
+extra basin. Its two carbon populations were 6.09557937 and 5.82601855
+electrons, with 0.00068794 in the separate grid basin. Critic2's
+refined Yu–Trinkle grid of 386 × 360 × 246 points returned
+30.0002486 electrons and carbon populations of 5.92519470 and
+5.96431290. Charge closure agrees at this scale. The carbon split
+does not. The Critic2 transcript records nine warnings about missing
+atomic reference density data. This run integrates the explicit WFX
+density grid. Keep both populations and the program-specific diagnostics
+in the comparison. See `fresh-calibration/external-openmolcas-2f852/`.
+
+#### Direct growth of the C–C interatomic surface
+
+The local chart starts in the negative Hessian eigenspace of the C–C
+saddle. Ascent supplies the independent test of which carbon owns either
+side. Descent along the surface gives it as a graph \(x(r,\theta)\)
+over the transverse plane. Use \(\log r\) as the integration variable
+while the inward radial component of \(\nabla\rho\) stays negative.
+Resample the angular coordinates after each radial step because the
+original equally spaced launches bunch as they move away from the
+saddle. On both OpenMolcas states all 1,024 initial trajectories
+reached projected radius 3.5 bohr. Independent ascents at
+\(\pm10^{-6}\) bohr identified the two carbons on all 294 sampled
+pairs per state for the smaller launch ring. For the remeshed chart,
+the larger resolution reduced the maximum sampled normalized
+\(\lvert\nabla\rho\cdot n\rvert/\lvert\nabla\rho\rvert\)
+from \(1.14\times10^{-4}\) to \(1.06\times10^{-5}\).
+
+On the same Cartesian sub-box at transverse orders two, four and
+six, splitting each column at the chart reproduces the separate
+ownership-trace integral to within \(1.5\times10^{-7}\) electrons per
+carbon and \(1.1\times10^{-7}\) hartree in either kinetic form.
+The trace assigns about \(3\times10^{-7}\) electrons to unresolved
+bracket intervals. At order six the chart gives 1.74615717 and
+1.56558451 electrons, respectively. For the finer chart at that
+order, construction and integration took 33.8 seconds, compared with
+1,224 seconds for repeating the ownership trace along every column.
+These shared-host times apply to the same sub-box and quadrature
+order. The two chart resolutions differ by less than
+\(1.1\times10^{-9}\) electrons at fixed transverse order. The
+tracked kernel reproduced its earlier build bit for bit with one
+and 32 OpenMP workers and returned the exact plane in a Gaussian
+test. Extending the method requires locating and intersecting the
+other interatomic surfaces and covering chart boundaries. See
+`fresh-calibration/openmolcas-importance-audit/2f852-ias-chart-integral-512-513-5e-05.json`
+and `cartesian-local-x6.json` in the same directory.
+
+#### Whole-space Gaussian controls
+
+Independent Gaussian moment recurrences give 30.00000000000023
+and 30.00000000000034 electrons for the two scalar OpenMolcas
+states. Gradient and Laplacian kinetic forms give the same total
+on each state, 186.88414914553 and 186.87698317817 hartree.
+For the 4C uranium export with a ghost centre, two wide searches
+report the same single attractor. The Gaussian integral is
+91.99999999999152 electrons against 91.99999999971598 from
+explicit-attractor rays. The native contraction of the two
+nonrelativistic kinetic forms on the spinor channels agrees with
+the ray calculation within \(7\times10^{-10}\) hartree. This is
+a whole-space control, with the one-basin interpretation conditional
+on the reported topology. The analytic contraction took 0.041 s
+after 405.3 s of spinor reconstruction. The recorded ray calculation
+took 2,744 s including its setup. See
+`fresh-calibration/whole-space-oracles/`.
+
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
 exactly zero gradient and Hessian at the centre at the transition.
