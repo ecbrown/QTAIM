@@ -413,6 +413,29 @@ The trace supports following the flat trough before using the
 certified cage, with geometry advancement and omitted quantities
 judged separately. Probe outputs are in the angular audit directory.
 
+The second-order TR-BDF2 prototype uses the density trigger, accepts
+only decreasing transported log-Jacobians in that phase, and keeps
+the certified endpoint requirement. On all 13 recorded trouble
+directions, it reached a cage at both \(2\times10^{-8}\) and
+\(2\times10^{-10}\) ODE tolerances. The maximum step counts were
+1426 and 3062. The 26 targeted runs took 7.1 CPU seconds in aggregate
+on the shared host. The earlier first-order candidate had used over
+1246 CPU seconds with that set still unfinished when it was retired.
+These times are for the targeted directions. Whole-state angular
+convergence is a separate test.
+
+The fixed density window also excluded streams close to a ring
+critical point at density \(8.15\times10^{-9}\), about 2.2% above
+the cage density. The research option `--stiff-cage-flow` instead
+switches when the transported Jacobian is numerically zero and still
+shrinking. It resumes the explicit method from the last accepted
+state if the implicit phase stalls or a cutoff crossing needs to
+be located. This option completed 86 targeted integrations across
+43 directions and two step tolerances, including those that the
+density window excluded. All four exact Gaussian controls reproduced
+their previous values with the new library when using the existing
+explicit entry point.
+
 ### Translation check and closure on two Dalton water states
 
 The two CI-unrelaxed exports `4256670c2dba` and `fe66c86b1e7e`
@@ -433,6 +456,22 @@ the relaxed water control and the HNO control to
 `fresh-calibration/archived-wfx-analytic-norm.json`,
 `fresh-calibration/translated-water-jet-comparison.json`,
 `outward-refinement/` and `outward-refinement-matched/`.
+
+On `4256670c2dba`, lowering the ODE tolerance from
+\(5\times10^{-9}\) to \(5\times10^{-11}\) with the same angular target
+left the raw charge residual at \(-1.32\times10^{-4}\) electrons.
+Changing only the azimuth offset at the original ODE and angular
+tolerances reduced its magnitude to \(2.60\times10^{-5}\). Tightening
+only the angular target from \(5\times10^{-6}\) to \(5\times10^{-8}\)
+gave a residual of \(-5.03\times10^{-8}\), with a summed embedded
+error of \(1.50\times10^{-7}\). These controls isolate the dominant
+error in the coarse angular integration. The tighter outward
+integration took 59.2 seconds over the three basins on the shared host.
+The independent ray integration used 210.3 seconds end to end and
+gave raw closure \(+1.73\times10^{-7}\). Matched basin populations
+agree within \(1.11\times10^{-7}\) electrons and the largest difference
+in either kinetic form was \(1.78\times10^{-7}\) hartree. Compare
+`outward-refinement-isolated/` with `translated-water-ray-reference/`.
 
 ### The DIRAC X₂ archived topology controls
 
