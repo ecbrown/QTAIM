@@ -32,3 +32,35 @@ balance, and numerical checks are preserved with the replay.
   public editions.
 
 The [1.9.0 pilot report](FLAGSHIP_CUT.md) gives the frozen baseline.
+
+## Follow electronic states through relativistic dissociation
+
+- [ ] Use the fixed-nucleus H₂⁺ and HD⁺ electronic results as one-electron
+  controls. Establish a multiroot benchmark on LiH by stretching through the
+  published ionic–covalent avoided crossing to the separated fragments.
+  Reproduce its nonrelativistic state character and energy ordering before
+  comparing matched spin-free, X2C with spin–orbit, and four-component
+  Dirac–Coulomb calculations. [LiH benchmark](https://doi.org/10.1038/s41467-026-73527-w)
+- [ ] Select the relevant states and follow their identities by wavefunction
+  overlaps and fragment character, with a subspace comparison near
+  degeneracies. Export an explicitly labeled state-specific electronic
+  1-RDM and evaluate \(J_I^0=J_{I,L}^0+J_{I,S}^0\) for every four-component
+  root \(I\). Preserve the ensemble as a separate control. Keep
+  expectation-value densities and response-relaxed densities distinct.
+- [ ] Report each root's energy, critical points and Hessian signatures,
+  interatomic surface and zero-flux residual, atomic electron populations,
+  and the character of the separated fragments. Refine geometry sampling,
+  active space, basis, and basin accuracy around the crossing. Record the
+  X2C density operator and use its picture-change correction where available.
+- [ ] Extend the same protocol to a heavy diatomic whose separated-atom
+  multiplets provide a documented spin–orbit benchmark. Screen AuH first
+  for a tractable manifold and relevant competing channels. Compare fragment
+  splittings and thresholds with independent references before claiming
+  a relativistic change in channel assignment. Existing work supplies
+  relativistic basin and heavy-atom comparison points.
+  [Relativistic basin definition](https://doi.org/10.1063/5.0268552) ·
+  [Heavy-atom AIM benchmarks](https://doi.org/10.1002/jcc.70538)
+- [ ] Archive one replayable gallery that aligns the potential curves, root
+  identity, basin populations, and IAS snapshots at the same geometries.
+  Label separation \(R\) as a geometry coordinate. Time-dependent transfer
+  and flux require a propagated state and the moving-boundary balance above.
