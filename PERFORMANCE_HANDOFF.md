@@ -446,6 +446,13 @@ completion and the accuracy of the angular integration remain
 separate. Its angular refinement is under
 `fresh-calibration/outward-hno-angular-refinement/`.
 
+The HNO exports `da6d1e02cfde` and `da9834bfe17f` align under a
+rotation and translation to within \(6.7\times10^{-16}\) bohr in
+nuclear geometry. Their two shallow cage points differ by up to
+0.00841 bohr after alignment. The matched fields therefore merit
+separate integration records. See
+`fresh-calibration/rotated-hno-jet-comparison.json`.
+
 ### Translation check and closure on two Dalton water states
 
 The two CI-unrelaxed exports `4256670c2dba` and `fe66c86b1e7e`
@@ -503,6 +510,15 @@ ten-electron norm and the Critic2 oxygen result imply
 comparison retains the direct integrated values. See
 `external-critic2-translated-water/translated-water-external-comparison.json`
 and `fresh-calibration/water-hydrogen-exact-exchange.json`.
+
+At the same positive-y H maximum used by Critic2, the AIM diagnostic
+found multiple resolved radial intervals in 10 of 1856 directions.
+The equal-area subset has a later-segment contribution estimate of
+\(6.48\times10^{-6}\) electrons. The sample demonstrates why one
+radial exit per direction is insufficient for this basin. The
+sample's estimated contribution is far smaller than the observed
+Critic2 hydrogen discrepancy. The full list of sampled re-entries is
+in `logdensity-packed-benchmark/translated-water-reentry.json`.
 
 For the distinct STO-3G water export `0e5740dd6909`, the default
 topology floor leaves a below-floor warning. At
