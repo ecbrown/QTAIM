@@ -885,6 +885,33 @@ population of 6.10702 electrons. Focusing the azimuth mesh
 without replacing a sector gave 5.87569 electrons, agreeing
 with the ordinary outward result. See
 `fresh-calibration/openmolcas-importance-audit/hybrid-coarse-sector-comparison.json`.
+For the second carbon, the same fixed 8 × 16 sector grid and
+first-scramble selection found a separate discrepancy. The outward
+sector gave 0.23217 electrons and the held-out volume estimate gave
+0.26121. Its hybrid population is 5.81294 electrons against 5.78390
+from outward quadrature. Retaining the other six basins and using
+both carbon replacements gives raw totals of 29.99508 and 29.99911
+electrons on the selection and held-out samples, respectively. The
+raw outward total was 29.73876. The held-out residual is still
+larger than the original requested charge tolerance. This combined
+check does not establish the accuracy of each basin or the kinetic
+integrals. See
+`fresh-calibration/openmolcas-importance-audit/two-carbon-sector-replay.json`.
+
+Multiwfn mixed-grid integration with exact boundary refinement at
+0.065 bohr completed in 171 seconds on the shared host. Its raw
+total, before Multiwfn's atomic-charge normalization, is 30.00018608
+electrons. The two carbon populations are 6.09557926 and 5.82601851.
+The grid also assigns 0.00068798 electrons to an extra attractor.
+Using its reported location as a seed in the analytic WFX density
+recovers the existing C–C saddle with two negative and one positive
+Hessian eigenvalues and a \(3.3\times10^{-16}\) gradient norm. The
+extra grid basin is not confirmed as a density attractor. The first
+0.025-bohr run crashed after the scripted exit code was consumed as
+an atom index at the unexpected unattributed-attractor prompt. The
+prompt-aware driver preserves the extra basin for inspection and
+exits after the population table. See
+`fresh-calibration/external-openmolcas-2f852/`.
 
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
