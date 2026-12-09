@@ -66,6 +66,22 @@ index order. The separated He₂ fixture returned bit-identical complete
 basin and diagnostic arrays with the serial executor and with 4 and 24
 OpenMP workers. This check used the same input and convergence settings.
 
+### Spinor density evaluation in basin tracing
+
+A native stack sample on the archived four-component H₂O₂ case repeatedly
+landed in the log-density evaluation during basin ownership tracing. Its
+242 primitives and 72 real spinor channels contain 50 percent exact zero
+coefficients. The NF₃ case has 512 primitives and 136 channels with 62.5
+percent exact zeros. The basin field indexes sparse orbital coefficients
+once and skips the exact zero products in each log-density evaluation.
+It retains the original order of every nonzero product. Fifty thousand
+log densities and gradients were bit-identical before and after the
+change on each input. All eleven reported quantities were also
+bit-identical on twelve H₂O₂ test rays. A three-repeat ray run took about
+70 seconds before and 60 seconds after under concurrent machine load.
+This measures a small ray sample. Completed molecular wall times remain
+to be measured.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
