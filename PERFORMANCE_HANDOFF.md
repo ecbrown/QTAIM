@@ -82,6 +82,74 @@ bit-identical on twelve H₂O₂ test rays. A three-repeat ray run took about
 This measures a small ray sample. Completed molecular wall times remain
 to be measured.
 
+### Fine ascent on archived WFX inputs
+
+The early DIRAC replays spent nearly all their wall time in basin
+integration. The completed four-component H₂O₂ result used 43,696 rays
+and took 32,716 seconds on the earlier four-thread run. Its raw
+population residual was \(-2.34\times10^{-8}\) electron. A comparison
+with Multiwfn and critic2 must match individual basin properties as well
+as total population. Multiwfn at 0.04 bohr took 44.7 seconds on 32
+threads for the reconstructed scalar density, but individual H₂O₂
+populations differed by about \(1.56\times10^{-3}\) electron.
+
+For a ray with one observed owner change, Dormand–Prince 5(4) can
+propose a tighter bracket after the independent first fine midpoint.
+The original fine ascent must enter a capture ball at both endpoints
+before the proposed bracket is accepted. A strictly captured third
+owner provides another sample for the general crossing search. An
+unresolved confirmation or insufficient tightening leaves the general
+search in control. The scan, path-minimum diagnostic, and re-entry search retain
+their original ascent. C17 and native Wolfram Language use the same
+checks. The C evaluator also keeps the four AO value and gradient
+components adjacent without changing the order of accumulation for any
+component. Whole-molecule calls prepare the density evaluator and the
+capture balls once for the full critical-point list and reuse them at
+each basin origin. [Dormand–Prince method](https://doi.org/10.1016/0771-050X(80)90013-3)
+
+In a sampled benchmark with 20 rays per system, the guarded calculation
+kept the original crossing signatures and convergence diagnostics on
+all 80 rays. Every reported value matched exactly on 77 rays. The
+largest population difference on the other three NF₃ rays was
+\(4.6\times10^{-11}\) electron per steradian. Summed worker CPU time
+fell by factors of 1.70 for H₂O₂, 1.60 for NF₃, 1.58 for UF₆, and
+1.28 for pyrimidine. These times measure the ray kernel under concurrent
+load. An earlier guarded UF₆ sample with the full critical-point list
+matched all quantities on 12 rays. A complete guarded water test also
+matched all three basin populations, \(G\), \(K\), \(L\), ray counts, and
+the raw closure exactly at the same \(5\times10^{-5}\)-electron tolerance.
+Its two wall times were taken under different machine loads.
+
+Two sampled H₂O₂ oxygen meridians with production predictor history
+used 88 rays each and resolved all sampled crossings. Their rays took
+2.38 million and 2.30 million log-density gradient calls. Strict
+ownership checks accounted for 57–59% of those evaluations. Proposals
+and the looser bracket searches accounted for most of the remainder.
+
+Time both the ray sample and the full calculation. For the latter,
+archive the library hash, worker allocation, critical-point list, raw
+populations, dipoles, kinetic and Lagrangian terms, and convergence
+reports. The retired legacy DIRAC processes lacked per-batch
+integration telemetry. Fresh replays report CPU time and work in
+flight even while the completed-item count is stationary.
+
+A separate experimental build used adaptive Dormand–Prince steps for
+fine owner checks while retaining the historical path-minimum scan and
+fallback. It completed all four H₂O₂ basins in 2736.6 seconds at the
+requested \(5\times10^{-5}\)-electron tolerance. All four basin reports
+converged. The raw residual was \(-2.15\times10^{-8}\) electron. That
+run had up to 32 workers sharing the machine with other jobs. The
+timing describes the complete replay on that allocation. The
+experimental build and the guarded library are distinct.
+
+Recalibration starts from the archived wavefunctions. The staged inputs
+contain 47 distinct DIRAC densities from 48 exports, 28 Dalton WFX
+files, and four distinct OpenMolcas WFX files. The two NF₃ DIRAC exports
+have identical spinor reconstruction arrays. Check fresh results by
+matching basins to attractors and refining the requested observables
+per basin. Compare independent methods on the same density and report
+raw residuals and all coverage flags.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across

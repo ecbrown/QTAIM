@@ -110,11 +110,16 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
     double lat_tol,
     double *scratch,
     double *gmin_out, /* may be NULL: the smallest |grad ln rho| met on the way */
-    int *unlisted_out)
+    int *unlisted_out,
+    int *captured_out)
 {
     const double *att_xyz = fd->attr_xyz, *att_cap = fd->attr_cap;
     if (gmin_out) *gmin_out = 1e30;
-    if (fd->n_attr <= 1 && qtaim_basin_reach(fd) == 0.0) return 0;
+    if (captured_out) *captured_out = 0;
+    if (fd->n_attr <= 1 && qtaim_basin_reach(fd) == 0.0) {
+        if (captured_out) *captured_out = 1;
+        return 0;
+    }
     double cur[3] = {pt_in[0], pt_in[1], pt_in[2]};
     double rho_cur = 0.0, g1[3] = {0.0}; /* ln(rho), grad(rho)/rho */
     fd->log_density(fd->user, cur, scratch, &rho_cur, g1);
@@ -133,7 +138,10 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
             double d = sqrt(dx * dx + dy * dy + dz * dz);
             if (d < d1) { d1 = d; min_a = a; }
         }
-        if (d1 < att_cap[min_a]) return min_a;
+        if (d1 < att_cap[min_a]) {
+            if (captured_out) *captured_out = 1;
+            return min_a;
+        }
 
         double gn1 = sqrt(g1[0] * g1[0] + g1[1] * g1[1] + g1[2] * g1[2]);
         if (gn1 < 1e-14) return qtaim_ascent_stopped(fd, pt_in, cur, min_a, d1, scratch, unlisted_out);
@@ -226,21 +234,15 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
                 h = sl;
                 continue;
             }
-            if (sl <= 2e-4) {
-                double ce[3] = {cur[0] + 0.5 * sl * k1[0], cur[1] + 0.5 * sl * k1[1], cur[2] + 0.5 * sl * k1[2]};
-                if (!qtaim_crossed_any_mirror(fd, pt_in, ce)) {
-                    double rce = 0.0, gce[3] = {0.0};
-                    fd->log_density(fd->user, ce, scratch, &rce, gce);
-                    if (rce > rho_cur) {
-                        cur[0] = ce[0]; cur[1] = ce[1]; cur[2] = ce[2];
-                        rho_cur = rce;
-                        if (gmin_out) qtaim_gradient_minimum(g1, gce, gmin_out);
-                        g1[0] = gce[0]; g1[1] = gce[1]; g1[2] = gce[2];
-                        h = 0.5 * sl;
-                        accepted = 1;
-                        break;
-                    }
-                }
+            /* The fallback Euler half-step is the already evaluated second stage. */
+            if (sl <= 2e-4 && ln_p2 > rho_cur && !qtaim_crossed_any_mirror(fd, pt_in, p2)) {
+                memcpy(cur, p2, sizeof(cur));
+                rho_cur = ln_p2;
+                if (gmin_out) qtaim_gradient_minimum(g1, g2, gmin_out);
+                memcpy(g1, g2, sizeof(g1));
+                h = 0.5 * sl;
+                accepted = 1;
+                break;
             }
             sl *= 0.5;
             h = sl;
@@ -276,7 +278,7 @@ static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, 
     double x[3] = {c[0] + r * u[0], c[1] + r * u[1], c[2] + r * u[2]};
     /* an ascent that ends on a maximum the list lacks does not end on the ball's attractor, whoever it is given to */
     int unlisted = 0;
-    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_CAPTURE_TOL, scratch, NULL, &unlisted);
+    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_CAPTURE_TOL, scratch, NULL, &unlisted, NULL);
     return owner == a && !unlisted;
 }
 
@@ -335,6 +337,83 @@ QTAIM_INTERNAL int32_t qtaim_basin_fit_capture(const qtaim_basin_field *fd, doub
     return bad;
 }
 
+/* Dormand-Prince 5(4) proposes a basin owner when only the endpoint is used.
+ * The final derivative becomes the first derivative of the next accepted step.
+ * Return -1 if the trace never reaches a capture ball. */
+static int32_t qtaim_basin_owner_dp(const qtaim_basin_field *fd, const double start[3], double lat_tol,
+                                    double *scratch)
+{
+    static const double stages[6][6] = {
+        {1.0 / 5.0},
+        {3.0 / 40.0, 9.0 / 40.0},
+        {44.0 / 45.0, -56.0 / 15.0, 32.0 / 9.0},
+        {19372.0 / 6561.0, -25360.0 / 2187.0, 64448.0 / 6561.0, -212.0 / 729.0},
+        {9017.0 / 3168.0, -355.0 / 33.0, 46732.0 / 5247.0, 49.0 / 176.0, -5103.0 / 18656.0},
+        {35.0 / 384.0, 0.0, 500.0 / 1113.0, 125.0 / 192.0, -2187.0 / 6784.0, 11.0 / 84.0}
+    };
+    static const double difference[7] = {
+        71.0 / 57600.0, 0.0, -71.0 / 16695.0, 71.0 / 1920.0, -17253.0 / 339200.0, 22.0 / 525.0, -1.0 / 40.0
+    };
+    double cur[3] = {start[0], start[1], start[2]};
+    double h = 0.035, rho, grad[3];
+    fd->log_density(fd->user, cur, scratch, &rho, grad);
+    double grad_norm = sqrt(grad[0] * grad[0] + grad[1] * grad[1] + grad[2] * grad[2]);
+    if (!(grad_norm > 1e-14) || !isfinite(grad_norm) || !isfinite(rho)) return -1;
+    double k[7][3];
+    for (int q = 0; q < 3; ++q) k[0][q] = grad[q] / grad_norm;
+
+    for (int step = 0; step < 1000; ++step) {
+        int32_t nearest = qtaim_nearest_attractor(fd, cur);
+        const double *center = &fd->attr_xyz[3 * nearest];
+        double dx = cur[0] - center[0], dy = cur[1] - center[1], dz = cur[2] - center[2];
+        double distance = sqrt(dx * dx + dy * dy + dz * dz);
+        if (distance < fd->attr_cap[nearest]) return nearest;
+        double step_maximum = distance > 4.0 ? 0.18 * distance : fmin(0.35 * distance, 0.22);
+        double tolerance = distance > 4.0 ? lat_tol * 0.25 * distance : lat_tol;
+        h = fmin(h, step_maximum);
+        int accepted = 0;
+        for (int retry = 0; retry < 24 && h > 1e-7; ++retry) {
+            double point[3], trial_rho = rho;
+            int invalid = 0;
+            for (int j = 1; j < 7; ++j) {
+                for (int q = 0; q < 3; ++q) {
+                    double direction = 0.0;
+                    for (int i = 0; i < j; ++i) direction += stages[j - 1][i] * k[i][q];
+                    point[q] = cur[q] + h * direction;
+                }
+                if (qtaim_crossed_any_mirror(fd, start, point)) { invalid = 1; break; }
+                fd->log_density(fd->user, point, scratch, &trial_rho, grad);
+                grad_norm = sqrt(grad[0] * grad[0] + grad[1] * grad[1] + grad[2] * grad[2]);
+                if (!(grad_norm > 1e-14) || !isfinite(grad_norm) || !isfinite(trial_rho)) { invalid = 1; break; }
+                for (int q = 0; q < 3; ++q) k[j][q] = grad[q] / grad_norm;
+                double alignment = k[j][0] * k[0][0] + k[j][1] * k[0][1] + k[j][2] * k[0][2];
+                if (alignment < 0.25) { invalid = 1; break; }
+            }
+            if (invalid || !(trial_rho > rho)) { h *= 0.45; continue; }
+
+            double error_squared = 0.0;
+            for (int q = 0; q < 3; ++q) {
+                double error = 0.0;
+                for (int i = 0; i < 7; ++i) error += difference[i] * k[i][q];
+                error_squared += error * error;
+            }
+            double error = h * sqrt(error_squared);
+            double factor = error > 0.0 ? 0.88 * pow(tolerance / error, 0.2) : 2.2;
+            if (error > tolerance) { h *= fmax(0.25, fmin(0.70, factor)); continue; }
+            for (int q = 0; q < 3; ++q) {
+                cur[q] = point[q];
+                k[0][q] = k[6][q];
+            }
+            rho = trial_rho;
+            h *= fmax(0.8, fmin(2.2, factor));
+            accepted = 1;
+            break;
+        }
+        if (!accepted) return -1;
+    }
+    return -1;
+}
+
 /* ---- all segments of one ray that lie in the basin ----
  * Ownership is probed outwards: 0.3 bohr steps to 8 bohr, then steps of 30 percent of r, shortened to 30 percent
  * of the distance to any centre more than 6 bohr from the origin (at least 0.3 bohr). With IQA probing goes on to
@@ -366,6 +445,7 @@ typedef struct qtaim_probe {
     double  g;     /* smallest |grad ln rho| on the ascent from r */
     int32_t owner;
     int32_t fine;  /* the ascent ran at QTAIM_BOUNDARY_TOL */
+    int     captured; /* terminal capture, rather than the fallback owner */
 } qtaim_probe;
 
 typedef struct qtaim_ray_hint {
@@ -389,7 +469,7 @@ static qtaim_probe qtaim_ray_probe(qtaim_ray_scan *s, double r, double lat_tol)
     double pt[3] = {ctr[0] + r * s->dir[0], ctr[1] + r * s->dir[1], ctr[2] + r * s->dir[2]};
     qtaim_probe p;
     p.r = r;
-    p.owner = qtaim_basin_owner(s->fd, pt, lat_tol, s->scratch, &p.g, &s->unlisted);
+    p.owner = qtaim_basin_owner(s->fd, pt, lat_tol, s->scratch, &p.g, &s->unlisted, &p.captured);
     p.fine = lat_tol <= QTAIM_BOUNDARY_TOL;
     return p;
 }
@@ -458,14 +538,27 @@ static double qtaim_ray_predict(const qtaim_ray_scan *s, double theta, const qta
 
 /* A change in either direction or a third owner contributes evidence to
  * the general crossing search. Same-owner endpoints leave it as it was. */
-static int qtaim_ray_check_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi, double a, double b)
+static int qtaim_ray_check_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi, double a, double b,
+                                  int require_capture)
 {
     qtaim_probe left = a == lo.r ? lo : qtaim_ray_probe(s, a, QTAIM_BOUNDARY_TOL);
     qtaim_probe right = b == hi.r ? hi : qtaim_ray_probe(s, b, QTAIM_BOUNDARY_TOL);
+    if (require_capture && (!left.captured || !right.captured)) return 0;
     if (left.owner == right.owner && (left.owner == lo.owner || left.owner == hi.owner)) return 0;
     if (a > lo.r) qtaim_ray_insert(s, left);
     if (b < hi.r) qtaim_ray_insert(s, right);
     return 1;
+}
+
+static int qtaim_ray_only_change(const qtaim_ray_scan *s)
+{
+    int change = -1;
+    for (int i = 0; i + 1 < s->n; ++i) {
+        if (s->p[i].owner == s->p[i + 1].owner) continue;
+        if (change >= 0) return -1;
+        change = i;
+    }
+    return change;
 }
 
 /* Try a tighter bracket on a ray with one observed exit. Keep all existing
@@ -473,12 +566,7 @@ static int qtaim_ray_check_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_prob
  * searches. The prediction and the looser ascents only propose radii. */
 static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hint hint[2])
 {
-    int change = -1;
-    for (int i = 0; i + 1 < s->n; ++i) {
-        if (s->p[i].owner == s->p[i + 1].owner) continue;
-        if (change >= 0) return;
-        change = i;
-    }
+    int change = qtaim_ray_only_change(s);
     if (change < 0 || s->n > QTAIM_RAY_NLIST - 2 || s->unlisted) return;
     qtaim_probe lo = s->p[change], hi = s->p[change + 1];
     int32_t neighbor = hi.owner;
@@ -487,7 +575,7 @@ static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
     double width = hi.r - lo.r, pad = 0.04 * width;
     double radius = qtaim_ray_predict(s, theta, hint, neighbor, &pad);
     if (pad > qtaim_ray_bracket_width(lo.r) && lo.r < radius - pad && radius + pad < hi.r &&
-        qtaim_ray_check_bracket(s, lo, hi, radius - pad, radius + pad)) return;
+        qtaim_ray_check_bracket(s, lo, hi, radius - pad, radius + pad, 0)) return;
 
     double a = lo.r, b = hi.r, scout_width = 1000.0 * qtaim_ray_bracket_width(lo.r);
     if (width <= 16.0 * scout_width || s->unlisted) return;
@@ -504,7 +592,31 @@ static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
             return;
         }
     }
-    qtaim_ray_check_bracket(s, lo, hi, fmax(lo.r, a - scout_width), fmin(hi.r, b + scout_width));
+    qtaim_ray_check_bracket(s, lo, hi, fmax(lo.r, a - scout_width), fmin(hi.r, b + scout_width), 0);
+}
+
+/* Use the higher-order trace only to propose a bracket. Verify the endpoints
+ * with the original fine ascent before changing the ray's probe list. */
+static int qtaim_ray_dp_bracket(qtaim_ray_scan *s, qtaim_probe lo, qtaim_probe hi)
+{
+    if (s->n > QTAIM_RAY_NLIST - 2 || hi.r - lo.r < 8.0 * qtaim_ray_bracket_width(lo.r)) return 0;
+    double a = lo.r, b = hi.r;
+    for (int step = 0; step < 32 && b - a > qtaim_ray_bracket_width(a); ++step) {
+        double mid = 0.5 * (a + b), x[3];
+        for (int q = 0; q < 3; ++q) x[q] = s->fd->origin[q] + mid * s->dir[q];
+        int32_t owner = qtaim_basin_owner_dp(s->fd, x, QTAIM_BOUNDARY_TOL, s->scratch);
+        if (owner == lo.owner) a = mid;
+        else if (owner == hi.owner) b = mid;
+        else if (owner < 0) break;
+        else {
+            qtaim_probe third = qtaim_ray_probe(s, mid, QTAIM_BOUNDARY_TOL);
+            if (third.captured && third.owner != lo.owner && third.owner != hi.owner) return qtaim_ray_insert(s, third);
+            return 0;
+        }
+    }
+    /* Avoid repeating expensive checks for an unhelpful proposal. */
+    if (8.0 * (b - a) > hi.r - lo.r) return 0;
+    return qtaim_ray_check_bracket(s, lo, hi, a, b, 1);
 }
 
 /* Every change of owner between neighbouring probes of the list is bisected, at QTAIM_BOUNDARY_TOL, down to the
@@ -515,7 +627,7 @@ static void qtaim_ray_narrow(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
 static void qtaim_ray_settle(qtaim_ray_scan *s, double theta, const qtaim_ray_hint hint[2])
 {
     int32_t target = s->fd->target;
-    int narrowed = 0, bisected = 0;
+    int narrowed = 0, bisected = 0, trial_done = 0;
     while (!s->overflow) {
         int changed = 0;
         for (int i = 0; i + 1 < s->n; ++i) {
@@ -540,6 +652,13 @@ static void qtaim_ray_settle(qtaim_ray_scan *s, double theta, const qtaim_ray_hi
             if (lo.owner != target && hi.owner != target &&
                 qtaim_ray_density_max(s, lo.r, mid, hi.r) * w <= QTAIM_RAY_SHEET) {
                 continue;
+            }
+            if (bisected && !trial_done && !s->unlisted && (lo.owner == target || hi.owner == target)) {
+                trial_done = 1;
+                if (qtaim_ray_only_change(s) == i && qtaim_ray_dp_bracket(s, lo, hi)) {
+                    changed = 1;
+                    break;
+                }
             }
             if (!qtaim_ray_insert(s, qtaim_ray_probe(s, mid, QTAIM_BOUNDARY_TOL))) break;
             changed = 1;
@@ -710,6 +829,7 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
     s->p[0].owner = fd->target;
     s->p[0].g = 1e30;
     s->p[0].fine = 1;
+    s->p[0].captured = 0;
     s->n = 1;
     int ended = 0;
     double r = 0.12;

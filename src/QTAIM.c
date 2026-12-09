@@ -1951,9 +1951,9 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
     for (int32_t mu = 0; mu < nao; ++mu) {
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *t = &wfn->terms[it];
-            double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
             double decay = gauss[group[it]];
             if (decay == 0.0) continue;
+            double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
             double v[3], dv[3], e = t->weight * decay;
             for (int k = 0; k < 3; ++k) {
                 int n = t->exp_xyz[k];
@@ -1962,10 +1962,11 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
                 v[k] = n ? pm * d[k] : 1.0;
                 dv[k] = (n ? (double)n * pm : 0.0) - 2.0 * t->alpha * d[k] * v[k];
             }
-            scratch[mu] += e * v[0] * v[1] * v[2];
-            scratch[nao + mu] += e * dv[0] * v[1] * v[2];
-            scratch[2 * nao + mu] += e * v[0] * dv[1] * v[2];
-            scratch[3 * nao + mu] += e * v[0] * v[1] * dv[2];
+            double *ao = scratch + 4 * (size_t)mu;
+            ao[0] += e * v[0] * v[1] * v[2];
+            ao[1] += e * dv[0] * v[1] * v[2];
+            ao[2] += e * v[0] * dv[1] * v[2];
+            ao[3] += e * v[0] * v[1] * dv[2];
         }
     }
     double rho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
@@ -1973,27 +1974,24 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
         double occ = wfn->no_occ[i];
         if (fabs(occ) < 1e-16) continue;
         const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
-        double p0 = 0.0, px = 0.0, py = 0.0, pz = 0.0;
+        /* Keep each quantity's AO order while contracting adjacent components. */
+        double p[4] = {0.0};
         if (orbital_offsets) {
             for (int32_t k = orbital_offsets[i]; k < orbital_offsets[i + 1]; ++k) {
                 int32_t mu = orbital_indices[k];
-                p0 += ci[mu] * scratch[mu];
-                px += ci[mu] * scratch[nao + mu];
-                py += ci[mu] * scratch[2 * nao + mu];
-                pz += ci[mu] * scratch[3 * nao + mu];
+                const double *ao = scratch + 4 * (size_t)mu;
+                for (int q = 0; q < 4; ++q) p[q] += ci[mu] * ao[q];
             }
         } else {
             for (int32_t mu = 0; mu < nao; ++mu) {
-                p0 += ci[mu] * scratch[mu];
-                px += ci[mu] * scratch[nao + mu];
-                py += ci[mu] * scratch[2 * nao + mu];
-                pz += ci[mu] * scratch[3 * nao + mu];
+                const double *ao = scratch + 4 * (size_t)mu;
+                for (int q = 0; q < 4; ++q) p[q] += ci[mu] * ao[q];
             }
         }
-        rho += occ * p0 * p0;
-        gx += 2.0 * occ * p0 * px;
-        gy += 2.0 * occ * p0 * py;
-        gz += 2.0 * occ * p0 * pz;
+        rho += occ * p[0] * p[0];
+        gx += 2.0 * occ * p[0] * p[1];
+        gy += 2.0 * occ * p[0] * p[2];
+        gz += 2.0 * occ * p[0] * p[3];
     }
     for (int32_t k = 0; k < wfn->n_edf; ++k) {
         const qtaim_edf_term *et = &wfn->edf_terms[k];
@@ -2303,25 +2301,28 @@ static int32_t qtaim_nucleus_of_maximum(const qtaim_wfn *wfn, const double x[3])
     return best;
 }
 
-/* cap_limit, nullable [n_attractors]: an upper bound on each capture radius from knowledge the list does not carry */
-static int32_t qtaim_attractor_basin(
-    qtaim_ctx *ctx,
+typedef struct qtaim_attractor_partition {
+    qtaim_basin_field field;
+    qtaim_wfn_field *wavefunction;
+    double *storage;
+    int32_t unverified_balls;
+} qtaim_attractor_partition;
+
+static void qtaim_attractor_partition_free(qtaim_attractor_partition *p)
+{
+    free(p->storage);
+    qtaim_wfn_field_free(p->wavefunction);
+}
+
+/* The density evaluator and capture balls are shared by all target basins.
+ * cap_limit optionally bounds each ball using the critical-point search. */
+static int32_t qtaim_attractor_partition_prepare(
     const qtaim_wfn *wfn,
     int32_t n_attractors,
     const double *attractor_xyz,
     const double *cap_limit,
-    int32_t target,
-    int32_t n_theta,
-    int32_t n_phi,
-    double tol_N,
-    int64_t max_rays,
-    qtaim_atom_result *atom_out,
-    qtaim_basin_report *report_out)
+    qtaim_attractor_partition *partition)
 {
-    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
-        n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) {
-        return QTAIM_ERR_ARG;
-    }
     /* a non-finite or repeated attractor would stall the ascents or take the whole of space */
     for (int32_t a = 0; a < n_attractors; ++a) {
         for (int q = 0; q < 3; ++q) {
@@ -2335,19 +2336,20 @@ static int32_t qtaim_attractor_basin(
         }
     }
     size_t n = (size_t)n_attractors;
-    double *buf = (double *)malloc((2u * n + 4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1)) * sizeof(double));
-    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
-    if (!buf || !u) { free(buf); free(u); return QTAIM_ERR_NOMEM; }
+    size_t atoms = (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1);
+    if (atoms > SIZE_MAX / sizeof(double) / 4u || n > (SIZE_MAX / sizeof(double) - 4u * atoms) / 2u)
+        return QTAIM_ERR_NOMEM;
+    double *buf = (double *)malloc((2u * n + 4u * atoms) * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(*u));
+    partition->storage = buf;
+    partition->wavefunction = u;
+    if (!buf || !u) return QTAIM_ERR_NOMEM;
     double *cap = buf, *weight = buf + n;
     qtaim_basin_field fd;
-    if (qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd) != QTAIM_OK) {
-        free(buf);
-        qtaim_wfn_field_free(u);
-        return QTAIM_ERR_NOMEM;
-    }
+    int32_t status = qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd);
+    if (status != QTAIM_OK) return status;
     /* the list of the caller replaces the one attractor per nucleus; a maximum within 0.3 bohr of a nucleus is
      * that atom's, and its rays start on the nucleus */
-    int32_t nucleus = -1;
     for (int32_t a = 0; a < n_attractors; ++a) {
         const double *x = &attractor_xyz[3 * a];
         double nn = 1e30;
@@ -2360,31 +2362,36 @@ static int32_t qtaim_attractor_basin(
         double r = 0.12 * nn;
         cap[a] = r > 0.04 ? 0.04 : (r < 0.008 ? 0.008 : r);
         if (cap_limit && cap_limit[a] < cap[a]) cap[a] = cap_limit[a];
-        weight[a] = 1.0;
         int32_t k = qtaim_nucleus_of_maximum(wfn, x);
-        if (k >= 0) {
-            weight[a] = wfn->atomic_Z[k];
-            if (a == target) nucleus = k;
-        }
+        weight[a] = k >= 0 ? wfn->atomic_Z[k] : 1.0;
     }
     fd.n_attr = n_attractors;
-    fd.target = target;
     fd.attr_xyz = attractor_xyz;
     fd.attr_cap = cap;
     fd.attr_weight = weight;
-    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : &attractor_xyz[3 * target];
+    partition->unverified_balls = qtaim_basin_fit_capture(&fd, cap);
+    partition->field = fd;
+    return partition->unverified_balls < 0 ? partition->unverified_balls : QTAIM_OK;
+}
+
+static int32_t qtaim_integrate_prepared_attractor(
+    qtaim_ctx *ctx, const qtaim_attractor_partition *partition, int32_t target, int32_t n_theta, int32_t n_phi,
+    double tol_N, int64_t max_rays, qtaim_atom_result *atom_out, qtaim_basin_report *report_out)
+{
+    const qtaim_wfn *wfn = partition->wavefunction->wfn;
+    qtaim_basin_field fd = partition->field;
+    fd.target = target;
+    const double *maximum = &fd.attr_xyz[3 * target];
+    int32_t nucleus = qtaim_nucleus_of_maximum(wfn, maximum);
+    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : maximum;
     for (int q = 0; q < 3; ++q) fd.origin[q] = origin[q];
     fd.origin_Z = nucleus >= 0 ? wfn->atomic_Z[nucleus] : 0.0;
     qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, QTAIM_BASIN_TOL_E};
     qtaim_ray_accum tot;
-    int32_t bad_balls = qtaim_basin_fit_capture(&fd, cap);
-    int32_t status = bad_balls < 0 ? bad_balls
-                     : qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
-                                            report_out);
+    int32_t status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
+                                         report_out);
     if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
-    if (status == QTAIM_OK && bad_balls > 0 && report_out) report_out->converged = 0;
-    free(buf);
-    qtaim_wfn_field_free(u);
+    if (status == QTAIM_OK && partition->unverified_balls > 0 && report_out) report_out->converged = 0;
     return status;
 }
 
@@ -2401,8 +2408,16 @@ int32_t qtaim_integrate_attractor_basin(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out)
 {
-    return qtaim_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, NULL, target, n_theta, n_phi, tol_N, max_rays,
-                                 atom_out, report_out);
+    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
+        n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) return QTAIM_ERR_ARG;
+    qtaim_attractor_partition partition = {0};
+    int32_t status = qtaim_attractor_partition_prepare(wfn, n_attractors, attractor_xyz, NULL, &partition);
+    if (status == QTAIM_OK) {
+        status = qtaim_integrate_prepared_attractor(ctx, &partition, target, n_theta, n_phi, tol_N, max_rays,
+                                                    atom_out, report_out);
+    }
+    qtaim_attractor_partition_free(&partition);
+    return status;
 }
 
 /* Puts the maxima among the n_cp points in the order of the basins: those of the nuclei in atom order, then the others
@@ -2496,11 +2511,14 @@ int32_t qtaim_integrate_density_basins(
         limit[a] = QTAIM_CAPTURE_OF_SADDLE * sqrt(d2_min);
     }
     free(cps);
+    qtaim_attractor_partition partition = {0};
+    if (rc == QTAIM_OK) {
+        rc = qtaim_attractor_partition_prepare(wfn, report->n_attractors, xyz, limit, &partition);
+    }
     double sum_N = 0.0, sum_L = 0.0, max_L = 0.0;
     for (int32_t a = 0; rc == QTAIM_OK && a < report->n_attractors; ++a) {
         qtaim_basin_report r;
-        rc = qtaim_attractor_basin(ctx, wfn, report->n_attractors, xyz, limit, a, n_theta, n_phi, tol_N, max_rays,
-                                   &basins_out[a], &r);
+        rc = qtaim_integrate_prepared_attractor(ctx, &partition, a, n_theta, n_phi, tol_N, max_rays, &basins_out[a], &r);
         if (rc != QTAIM_OK) break;
         if (reports_out) reports_out[a] = r;
         if (!r.converged || r.n_unconverged_panels > 0) ++report->n_unconverged_basins;
@@ -2509,6 +2527,7 @@ int32_t qtaim_integrate_density_basins(
         if (fabs(basins_out[a].L) > max_L) max_L = fabs(basins_out[a].L);
         ++report->n_basins;
     }
+    qtaim_attractor_partition_free(&partition);
     free(xyz);
     if (rc != QTAIM_OK) {
         report->n_basins = 0;
