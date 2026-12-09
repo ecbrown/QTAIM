@@ -235,6 +235,32 @@ the omitted normal dipole component was \(-5.31\times10^{-7}\) electron
 bohr in the full-sphere calculation. Each angular charge estimate was
 below \(5\times10^{-5}\) electrons.
 
+The projected pyrimidine run finished all ten basins in 1458 wall
+seconds, with a raw population residual of \(-4.50\times10^{-4}\)
+electrons. The sum of the angular charge estimates was
+\(4.12\times10^{-4}\) electrons. For a carbon basin, rotating the polar
+chart by 117.51 degrees and tightening its charge target from
+\(5\times10^{-5}\) to \(2.5\times10^{-5}\) changed the integrated
+population by \(-2.09\times10^{-6}\) electrons. Matched Multiwfn grids
+at 0.04 and 0.025 bohr differed from the first descent result on that
+carbon by \(2.17\times10^{-3}\) and \(1.60\times10^{-3}\) electrons.
+Across all matched basins the largest differences were
+\(2.35\times10^{-3}\) and \(2.63\times10^{-3}\) electrons. These
+comparisons use raw populations matched by the positions of the
+attractors. The run data and the external transcript digests are in
+`natural-pilot/pyrimidine-fresh-comparison.json`.
+
+The OpenMolcas archived one-electron WFX at an internuclear distance of
+37.79 bohr has density 0.297902 at one nucleus and
+\(1.48\times10^{-104}\) at the other. The search found one maximum at
+its default floor and at floors of \(10^{-14}\) and \(10^{-20}\), with
+zero flags. The whole-basin API reported the missing nuclear attractor.
+Calling the explicit-attractor API on the listed maximum integrated
+one electron with a raw residual of \(-6.74\times10^{-14}\) electron.
+Keep the missing-nucleus flag as a statement of the resolved topology.
+The narrower result and floor sweep are in
+`fresh-calibration/openmolcas-localized-one-attractor.json`.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
