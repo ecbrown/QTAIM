@@ -359,9 +359,15 @@ Two 320-patch exterior charts gave \(6.06\times10^{-7}\) and
 \(4.86\times10^{-7}\) electrons. Both exhausted the angular budget
 with zero failed streams. The directional audit locates a dominant
 sampled peak in a panel whose streams split between a cage and the
-cutoff. The audit gives launch directions to retrace at tighter ODE
-tolerances and with a smaller cutoff. It does not establish a
-converged angular integral.
+cutoff. Retracing at ODE tolerances \(5\times10^{-11}\) and
+\(5\times10^{-13}\) preserves the peak, and lowering the density
+cutoff from \(10^{-10}\) to \(10^{-12}\) changes its directional
+contribution by about 0.14%. At the tightest ODE tolerance, a
+\(10^{-6}\) shift in the polar chart parameter lowers the contribution
+from \(3.01\times10^{-2}\) to \(7.77\times10^{-4}\) and changes the
+destination from the density cutoff to a cage. This is angular
+structure in the sampled flow across an endpoint transition.
+The results are in `natural-pilot/flow-probe/angular-audit/`.
 
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
