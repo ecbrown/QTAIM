@@ -142,6 +142,19 @@ run had up to 32 workers sharing the machine with other jobs. The
 timing describes the complete replay on that allocation. The
 experimental build and the guarded library are distinct.
 
+The research outward-descent pilot determined the same four H₂O₂ basin
+populations to within \(3.79\times10^{-5}\) electron per basin of that
+fresh ray replay. The four descent integrations took 513.5 seconds
+with concurrent jobs on the same machine. The raw population residual
+was \(-9.32\times10^{-5}\) electron. Launch spheres and their orientation
+were chosen near the bond critical points, and the angular cubature
+resolved directions toward the saddle. The target here was the charge
+estimate only. The output keeps the dipole and kinetic-form estimates,
+including raw \(L=K-G\) on the reconstructed real spinor channels.
+The sampled launches and finite density cutoff characterize this
+research run. Check coverage and convergence on other WFX inputs
+before using the method for the full corpus.
+
 Recalibration starts from the archived wavefunctions. The staged inputs
 contain 47 distinct DIRAC densities from 48 exports, 28 Dalton WFX
 files, and four distinct OpenMolcas WFX files. The two NF₃ DIRAC exports
