@@ -182,7 +182,7 @@ assertTrue[
 ];
 
 (* 6. v1.4.0/v1.5.0 Zero-ODE Variational IAS, 3D Lyapunov DAG, & H2+/HD+ L_chem Summit *)
-assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 7, "patch" -> 1|>, "WL native version 1.7.1"];
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 9, "patch" -> 0|>, "WL native version 1.9.0"];
 
 (* 1.7.1 never takes the mirror disk (its symmetry is not proven): the collocation must still find the midplane *)
 iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];

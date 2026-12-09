@@ -20,6 +20,16 @@ final, checked against independent programs and reviewed. In version 1.6.0 the t
 populations of formaldehyde against critic2, and none against Multiwfn; 1.7.0 adds none against either. The pages
 below are its showcase.
 
+## 1.9.0 flagship cut
+
+The [H₂⁺ and HD⁺ series findings](FLAGSHIP_CUT.md) compare a moving AIM
+surface for a Dirac electron, quantum radial nuclear motion, and one
+reciprocal quantized transverse mode. Download the [frozen pilot and its
+replay](https://ericcbrown.com/QTAIM/assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz)
+for both trajectories and their signed regional balance reports.
+[flagship-followup](FLAGSHIP_FOLLOWUP.md) carries the full moving action
+and the independent asymptotic channel comparison.
+
 ## What is required, what is optional
 
 Required to build and use `libqtaim`:
