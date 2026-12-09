@@ -436,6 +436,16 @@ density window excluded. All four exact Gaussian controls reproduced
 their previous values with the new library when using the existing
 explicit entry point.
 
+The first whole state, `da6d1e02cfde`, subsequently completed all
+four basins with zero failed streams in 963.5 seconds over the basin
+integrations on the shared host. The raw charge residual was
+\(-1.70\times10^{-3}\) electrons, compared with
+\(1.55\times10^{-4}\) summed embedded angular estimates and an
+omitted-cutoff bound of \(3.27\times10^{-6}\) electrons. Endpoint
+completion and the accuracy of the angular integration remain
+separate. Its angular refinement is under
+`fresh-calibration/outward-hno-angular-refinement/`.
+
 ### Translation check and closure on two Dalton water states
 
 The two CI-unrelaxed exports `4256670c2dba` and `fe66c86b1e7e`
@@ -472,6 +482,27 @@ gave raw closure \(+1.73\times10^{-7}\). Matched basin populations
 agree within \(1.11\times10^{-7}\) electrons and the largest difference
 in either kinetic form was \(1.78\times10^{-7}\) hartree. Compare
 `outward-refinement-isolated/` with `translated-water-ray-reference/`.
+
+Increasing only the initial dual-pole chart from 128 patches to
+512 and 2048 at the coarse tolerance left the raw residual near
+\(-1.32\times10^{-4}\) in both trials. The wider starting grid
+alone leaves this angular feature unresolved.
+
+On the same scalar density, Multiwfn at 0.04 and 0.02 bohr reported
+oxygen populations of 8.8256260 and 8.8256698 electrons. Critic2
+Yu–Trinkle on a 260 × 300 × 270 grid reported 8.8250901. Critic2 ray
+integration at the located density maxima gave 8.8207687 for
+oxygen, within \(1.3\times10^{-6}\) electrons of the refined AIM
+result. Its individual hydrogen results at the same radial and
+angular order were 0.5822002 and 0.5805797 electrons, with a raw
+three-basin residual of \(-1.65\times10^{-2}\) electrons. The
+exported density has exact reflection exchanging the two H
+attractors. If the three basins exhaust the density, the analytic
+ten-electron norm and the Critic2 oxygen result imply
+0.5896157 electrons per H. This is a separate symmetry check. The
+comparison retains the direct integrated values. See
+`external-critic2-translated-water/translated-water-external-comparison.json`
+and `fresh-calibration/water-hydrogen-exact-exchange.json`.
 
 For the distinct STO-3G water export `0e5740dd6909`, the default
 topology floor leaves a below-floor warning. At
