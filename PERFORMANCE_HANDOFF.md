@@ -261,6 +261,21 @@ Keep the missing-nucleus flag as a statement of the resolved topology.
 The narrower result and floor sweep are in
 `fresh-calibration/openmolcas-localized-one-attractor.json`.
 
+An exact-kernel experiment reused one-dimensional Gaussian jets with
+identical centers, exponents, axis and powers. Every tested AO jet
+matched bit for bit. Reuse accelerated AO construction, and its estimated
+effect on the full density Hessian for NF₃ and UF₆ was only about 3%.
+Packing the nonzero orbital coefficients, then vectorizing across the
+AO derivative components while retaining each sum's coefficient order,
+gave full density, gradient, Hessian, and kinetic evaluations 2.78 times
+as fast for H₂O₂, 3.28 for NF₃, 4.83 for UF₆, and 1.69 for pyrimidine
+on the host CPU. The 16,409 sampled points agreed bit for bit with the
+original evaluator built with the same CPU and contraction flags.
+The point benchmark was single-process CPU time. It omits adaptive
+angular decisions and thread scheduling. Data are in
+`natural-pilot/ao-jet-reuse-verification.json` and
+`natural-pilot/ao-projection-reuse-verification.json`.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
