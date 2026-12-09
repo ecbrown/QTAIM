@@ -355,6 +355,42 @@ as separate checks before using that population. Certificates,
 traces, and experimental drivers are under
 `natural-pilot/flow-probe/` in the run directory.
 
+Two 320-patch exterior charts gave \(6.06\times10^{-7}\) and
+\(4.86\times10^{-7}\) electrons. Both exhausted the angular budget
+with zero failed streams. The directional audit locates a dominant
+sampled peak in a panel whose streams split between a cage and the
+cutoff. The audit gives launch directions to retrace at tighter ODE
+tolerances and with a smaller cutoff. It does not establish a
+converged angular integral.
+
+The same endpoint failure reproduced on the Dalton HNO state whose
+WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
+all 3920 streams in its active first-basin mesh. The cage-aware replay
+completed all four basins with zero failures after independently
+verifying three cage neighborhoods. The first basin took 68.7 seconds
+after setup. The four populations sum to 13.999659718 electrons
+without closure adjustment, a residual of \(-3.40\times10^{-4}\)
+electrons. Its magnitude exceeds the summed embedded angular errors
+of \(1.57\times10^{-4}\) electrons. The calculation is archived under
+`fresh-calibration/outward-cage-retry/`.
+
+### The DIRAC X₂ archived topology controls
+
+The synthetic 16-electron, \(Z=77\) per centre 4C-DC export pair gives
+the same axial structure at the precision of the archive. Independent
+direct-spinor density evaluation agrees with the C evaluator at the
+midpoint density of \(4.90\times10^{-287}\). The midpoint has
+vanishing computed gradient and signature \((3,-1)\); its density is
+below the default CP-search floor. An axial scan followed by local
+refinement finds six maxima and five saddles in each export, including
+the midpoint and four near-nuclear maxima. Each point passes the
+sampled local test. The scan does not search the whole three-dimensional
+domain. A trace using a density-relative gradient threshold advances
+out of the midpoint but reaches the near-nuclear off-centre maxima,
+which the nucleus-only terminus interface cannot report. See
+`fresh-calibration/x2-midpoint-field.json` for the brackets, the two
+direct density evaluations and the baseline and experimental paths.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
