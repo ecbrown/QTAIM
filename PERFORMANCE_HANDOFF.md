@@ -1006,6 +1006,13 @@ does not. The Critic2 transcript records nine warnings about missing
 atomic reference density data. This run integrates the explicit WFX
 density grid. Keep both populations and the program-specific diagnostics
 in the comparison. See `fresh-calibration/external-openmolcas-2f852/`.
+The 0.025-bohr Multiwfn replay finished after 2,925 seconds with
+30.00022442 raw electrons. Its extra grid basin grew to 0.04478624
+electrons as the first carbon basin decreased to 6.05113164. The
+first-carbon-plus-extra sum is 6.09591789 electrons. All 125 analytic
+refinements near the finer grid candidate again locate the existing
+C–C saddle. Preserve the separate populations in the comparison.
+See `fine-grid-candidate-check.json` in the same directory.
 
 #### Direct growth of the C–C interatomic surface
 
