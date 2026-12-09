@@ -473,6 +473,18 @@ agree within \(1.11\times10^{-7}\) electrons and the largest difference
 in either kinetic form was \(1.78\times10^{-7}\) hartree. Compare
 `outward-refinement-isolated/` with `translated-water-ray-reference/`.
 
+For the distinct STO-3G water export `0e5740dd6909`, the default
+topology floor leaves a below-floor warning. At
+\(10^{-12}\) electrons/bohr³, both 24- and 32-bohr search margins
+give the same \((n,b,r,c)=(3,2,1,1)\), with no search flags. The
+off-centre ring and cage have densities
+\(3.92\times10^{-12}\) and \(3.15\times10^{-12}\), respectively.
+The local classification and the two-width agreement describe
+these points in the exported density. The original warning stays
+in the default-floor record. The topology-only replay exposes this
+check through `--rho-floor`. Reports are in
+`fresh-calibration/topology-low-floor/`.
+
 ### The DIRAC X₂ archived topology controls
 
 The synthetic 16-electron, \(Z=77\) per centre 4C-DC export pair gives
