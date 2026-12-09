@@ -445,6 +445,52 @@ versus 54.7 seconds for the earlier full-sphere calculation. These
 timings are for the archived O₂ replay and include the difference
 in numerical stream evolution between the two drivers.
 
+Using all individual coordinate mirrors that fix a representative
+narrows the UF₆ plan to one octant, six quarter spheres, and one
+full exterior launch sphere. Twelve spherical Gaussian controls
+cover the three quarter-sphere orientations and both signs of all
+octant poles. Their maximum scalar integral error was
+\(8.46\times10^{-12}\) in atomic units. All four earlier full- and
+half-sphere controls reproduced bit for bit. The archived O₂
+quarter-sphere replay used 2352 streams, compared with 3920 for the
+hemisphere runner and 7840 across the two full spheres. Every
+population agreed with the full-sphere result within
+\(4.3\times10^{-10}\) electrons. The UF₆ central octant completed
+with zero failed streams and population \(1.8553966178\times10^{-4}\)
+electrons, within \(7.2\times10^{-12}\) electrons of the earlier
+full sphere. The remaining UF₆ orbits and their independent
+angular checks are still open. See
+`natural-pilot/outward-reflection-sector-verification.json` and
+`fresh-calibration/outward-spinor-sectors/`.
+
+### Difficult OpenMolcas and low-rank topology examples
+
+For the OpenMolcas state `87f675aec9e3`, the first carbon basin
+exhausted the old angular mesh with zero failed streams, population
+5.71493620 electrons, and estimated angular charge error
+\(6.04\times10^{-3}\) electrons. Rotating its chart, changing the
+chart saddle, and refining the two polar caps gave population
+5.70785334 electrons with estimated angular charge error
+\(4.97\times10^{-5}\) and zero failed streams. The earlier population
+moved by \(7.08\times10^{-3}\) electrons, so the old mesh is unsuitable
+for a population claim on this basin. The second carbon basin and
+an independent whole-state result remain open. See
+`fresh-calibration/outward-refinement-isolated/`.
+
+An instrumented topology replay recorded the rank-two candidates
+behind the warnings on the Dalton exports `0ba821146d82`,
+`a4c1357088f4`, and `333754ae9f84`, and the DIRAC export
+`7f9d3a33438c`. In each run, candidates at many azimuths have
+the same cylindrical radius and axial coordinate to the shown
+precision. The first two states give radius 1.15787030 bohr and
+\(z=-6.01971110\) bohr. The other two give
+\((r,z)=(3.22488769,3.92045674)\) and
+\((4.87981366,5.87205388)\) bohr. These observations are consistent
+with a stationary circle in each state. They provide a concrete
+target for an axial symmetry proof and classification of the
+normal Hessian. The original warnings are retained. See
+`fresh-calibration/degenerate-topology-audit/`.
+
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
 all 3920 streams in its active first-basin mesh. The cage-aware replay
