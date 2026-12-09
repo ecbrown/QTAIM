@@ -779,6 +779,28 @@ because either alone recovered only 25 of 27 for `602e1bf04017`.
 All extra seeds were refined against the supplied density. The
 probe is `fresh-calibration/water-cation-frame-seed-probe.json`.
 
+The C search now tries those seeds when its refinements are still
+finding points or the Euler sum differs from 1. It derives the
+frame from the longest nuclear pair and the largest transverse
+centre displacement. The directions guide seed placement and
+each image is independently refined. The recovery round leaves
+time for the remaining refinement rounds to check for more points.
+With a \(10^{-12}\) density floor and 24- and 32-bohr margins, all
+four normal-entry-point replays returned 27 locally checked points,
+zero flags and Euler sum 1. The points match the cross-seeded
+reference within \(2.5\times 10^{-13}\) bohr. The results are in
+`fresh-calibration/topology-frame-benchmark/frame-early/`.
+
+For the OpenMolcas export `2f85208e90b6`, both rotated carbon
+charts completed with no failed streams and embedded errors below
+\(5\times10^{-5}\) electrons. The eight matched basin reports
+sum to 29.73875855 electrons against 30. The residual
+\(-0.26124145\) electrons is roughly 880 times the summed
+embedded charge estimates. Each basin record includes its source,
+build digest and chart. A zero stream-failure count and small
+embedded errors do not establish volume coverage on this state.
+See `fresh-calibration/outward-openmolcas-assembled/`.
+
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
 exactly zero gradient and Hessian at the centre at the transition.
