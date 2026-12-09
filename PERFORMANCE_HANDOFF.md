@@ -913,6 +913,20 @@ prompt-aware driver preserves the extra basin for inspection and
 exits after the population table. See
 `fresh-calibration/external-openmolcas-2f852/`.
 
+A repeat with the same input and executable digests, grid spacing,
+mixed mode and thread count reported 64.98075242 raw electrons.
+The extra grid attractor's sphere radius was 6.859 bohr in this
+repeat and zero in the first. The underlying code reads a different
+radial threshold variable from the one it sets for unmatched
+attractors. It also reads the trust radius before assigning it when
+the first eligible shell fails. An isolated reference build fixes
+both initializations. The replay records trust radii and checks raw
+closure when the caller specifies a tolerance. The unstable upstream
+mixed-grid results are retained as diagnostics. See
+`fresh-calibration/external-openmolcas-2f852/multiwfn-0.065-driver-check/run.json`
+and `multiwfn-trust-radius-control/trust-radius-initialization.patch`
+within the same directory.
+
 The separate full-volume calculation also evaluates the two kinetic
 forms and the dipole on the same points as the charge. For an
 integrand \(f\), add the integral of \(f\) over the launch ball
@@ -928,6 +942,58 @@ the control. The sampled spread remains too large for a precise
 kinetic or Lagrangian claim. Sphere orders 36 and 48 differ by at
 most \(7.7\times10^{-8}\) hartree in either kinetic form. See
 `fresh-calibration/openmolcas-importance-audit/core-control-17.json`.
+
+On the separate OpenMolcas export `87f675aec9e3`, Multiwfn's
+0.065-bohr mixed grid gave a raw 30.00014414 electrons. Its extra
+grid attractor was assigned 0.29358870 electrons. All 125 point
+refinements from a 0.20-bohr cube centered on the reported cluster
+position led to the existing C–C critical point, with Hessian
+eigenvalues \((-0.56735,-0.35816,+0.009352)\). The raw grid charge
+remains in a separate row of the comparison. See
+`fresh-calibration/external-openmolcas-87f675/coarse-grid-candidate-check.json`.
+
+#### Cartesian volume control
+
+The pilot integrates along Cartesian columns. It classifies finite
+line probes by ascent to the listed capture balls, refines observed
+ownership changes, and leaves the final crossing brackets out of
+the assigned sum. Tensor quadrature in the transverse directions
+integrates the resulting line values. Dipoles and both kinetic
+forms are integrated on the same line intervals as charge. A
+two-centre fixture of equal s Gaussians splits at the perpendicular
+bisector. Both the crossing and parallel-column orientations
+agreed with its exact per-basin charge and kinetic integrals to
+within \(2.6\times10^{-8}\) in atomic units. The largest
+unassigned charge was \(8.2\times10^{-10}\) electrons. See
+`fresh-calibration/openmolcas-importance-audit/cartesian-gaussian-check.json`.
+
+The exterior Gaussian moments bound the charge beyond the 7-bohr
+padded box for `2f85208e90b6` by \(7.73\times10^{-8}\) electrons.
+The corresponding bounds on absolute omitted \(G\) and \(K\) are
+\(2.70\times10^{-7}\) and \(4.95\times10^{-7}\) hartree. These
+estimates use triangle bounds on each orbital and its derivatives,
+with ordinary double-precision Gaussian moments. A whole-box
+separable contraction of the same tensor quadrature gives a charge
+residual of \(+0.0248730\) electrons at transverse order two,
+\(+1.82\times10^{-6}\) at order six, and \(-6.75\times10^{-9}\)
+at order ten, for columns along \(x\). Those residuals measure the
+smooth quadrature over the box. They do not test each basin or
+exclude unseen crossings between line probes. Both half spaces are
+integrated because the exact orbital-parity check failed on the
+two OpenMolcas exports. See
+`fresh-calibration/openmolcas-importance-audit/2f852-cartesian-mesh-calibration.json`.
+
+In the physical sub-box spanning the previously compressed part of
+the C–C region, the first Cartesian replay assigns 1.75332 and
+1.57142 electrons to the two carbon basins. A further
+\(2.91\times10^{-7}\) electrons fell in unresolved intervals,
+and the raw sub-box quadrature is 3.32473 electrons. The two
+independent volume samples gave 1.75590–1.75643 and
+1.55130–1.56354 electrons in the same box. The initial Cartesian
+comparison is sensitive to the transverse mesh, especially for
+the second carbon. These are sub-box results. See
+`fresh-calibration/openmolcas-importance-audit/cartesian-local-x2.json`
+and `cartesian-local-sobol-comparison.json` in that directory.
 
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
