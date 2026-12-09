@@ -592,7 +592,9 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
   g = ptData["grad"];
   h = (1/2) * (ptData["hess"] + Transpose[ptData["hess"]]);
   left = qtaimNewtonStep3[h, g];
-  converged = left =!= None && TrueQ[Norm[left] < 10^-8];
+  converged = If[left === None,
+    TrueQ[ptData["rho"] > 0] && AllTrue[Join[g, Flatten[h]], (# === 0 || # === 0.) &],
+    TrueQ[Norm[left] < 10^-8]];
   {evals, evecs} = Eigensystem[N[h]];
   evecs = Map[Normalize, evecs];
   eigs = Sort[evals];

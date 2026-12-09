@@ -771,6 +771,26 @@ Global completeness and basin convergence still need verification.
 See `fresh-calibration/water-cation-cross-seeded-cps.json` and
 `fresh-calibration/outward-water-cation-seeded/`.
 
+In a separate per-export seeding experiment, six geometry-frame
+half-axes from the centroid combined with reflections of each
+export's own search candidates recovered all 27 locally checked
+reference points for both orientations. The methods were combined
+because either alone recovered only 25 of 27 for `602e1bf04017`.
+All extra seeds were refined against the supplied density. The
+probe is `fresh-calibration/water-cation-frame-seed-probe.json`.
+
+The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
+provides an analytic rank-zero control. The point evaluator returned
+exactly zero gradient and Hessian at the centre at the transition.
+The search previously discarded this result when the Newton system
+had no step. It now reports one degenerate stationary point, and
+point refinement returns rank zero with the local test unset. The
+automated search still produces eight surrounding candidates that
+fail their local tests at the threshold. On either side it matches
+all analytic critical points in the tested cases, including all 27
+at \(a=1.5001\). See
+`fresh-calibration/x6-octahedral-control/verification-rank-zero.json`.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across

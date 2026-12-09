@@ -624,7 +624,8 @@ QTAIM_API int32_t qtaim_eval_density_batch(
  * 6. Critical Points, Bond Paths, & 4D Sylvester Inertia
  * ------------------------------------------------------------------------- */
 /* Newton refinement of one critical point from seed_xyz, followed by the sampled local test (the "certify" in these
- * two names is historical). Returns QTAIM_OK when the iteration converged (Newton step below 1e-8 bohr). Returns
+ * two names is historical). Returns QTAIM_OK for a Newton step below 1e-8 bohr or an exact zero gradient and Hessian
+ * at positive density (rank zero, which does not pass the local test). Returns
  * QTAIM_ERR_CONVERGE when it did not; cp_out then holds the last iterate, with local_test_passed = 0 and
  * krawczyk_radius = -1, and its type does not describe a critical point. Other negative values leave cp_out
  * untouched. krawczyk_box_halfwidth <= 0 selects 1e-4 bohr. No threshold is absolute in the density: convergence is

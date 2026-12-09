@@ -268,6 +268,44 @@ static int32_t failing_eval(void *user, const double xyz[3], int32_t deriv_order
     return QTAIM_ERR_RANGE;
 }
 
+/* rho = 1 / (1 + |x|^4) has a single, rank-zero stationary point. */
+static int32_t flat_maximum_eval(void *user, const double xyz[3], int32_t deriv_order, double *scratch, double *rho,
+                                 double grad[3], double hess[9])
+{
+    (void)user;
+    (void)scratch;
+    double r2 = xyz[0] * xyz[0] + xyz[1] * xyz[1] + xyz[2] * xyz[2];
+    double value = 1.0 / (1.0 + r2 * r2);
+    *rho = value;
+    if (deriv_order >= 2) {
+        double first = -2.0 * r2 * value * value;
+        double second = (-2.0 + 8.0 * r2 * r2 * value) * value * value;
+        for (int i = 0; i < 3; ++i) {
+            grad[i] = 2.0 * first * xyz[i];
+            for (int j = 0; j < 3; ++j) {
+                hess[3 * i + j] = 4.0 * second * xyz[i] * xyz[j] + (i == j ? 2.0 * first : 0.0);
+            }
+        }
+    }
+    return QTAIM_OK;
+}
+
+static void flat_maximum_checks(qtaim_ctx *ctx)
+{
+    const double center[3] = {0.0, 0.0, 0.0};
+    qtaim_density_source src = {0};
+    src.eval = flat_maximum_eval;
+    src.n_centers = 1;
+    src.center_xyz = center;
+    qtaim_cp_search_options opt = {0.02, 3.0, 1, 0};
+    qtaim_cp cps[4];
+    qtaim_cp_search_report rep;
+    int32_t rc = qtaim_search_critical_points_source(ctx, &src, &opt, 4, cps, &rep);
+    check(rc == QTAIM_ERR_CONVERGE && rep.n_degenerate == 1 && rep.n_found == 0 &&
+              (rep.status_flags & QTAIM_CPS_DEGENERATE_POINTS),
+          "positive-density stationary point has rank zero", "flat maximum");
+}
+
 /* A copy of the cluster density scaled by 2^-60, floor and all, has the same points: neither the search nor the
  * eigensolver under it may depend on the magnitude of the density */
 static void scaled_checks(qtaim_ctx *ctx, const double *xyz, const double *alpha, const double *occ)
@@ -461,6 +499,7 @@ int main(void)
     refine_checks(h2o);
     weak_bond_checks(ctx);
     nan_checks(ctx);
+    flat_maximum_checks(ctx);
 
     determinism(tet, "tetrahedrane");
     determinism(lih, "LiH");

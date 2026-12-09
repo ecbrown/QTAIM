@@ -33,6 +33,7 @@
 enum qtaim_cps_state {
     QTAIM_CPS_SKIPPED = 0,     /* seed below the density floor */
     QTAIM_CPS_CONVERGED,
+    QTAIM_CPS_FLAT_ROOT,       /* zero gradient and Hessian at positive density */
     QTAIM_CPS_UNCONVERGED,
     QTAIM_CPS_LEFT,            /* left the box or the density region */
     QTAIM_CPS_BELOW_FLOOR,     /* converged to a point below the density floor */
@@ -120,6 +121,13 @@ static double *qtaim_cps_scratch(const qtaim_density_source *src)
     return (double *)malloc((size_t)(src->n_scratch > 0 ? src->n_scratch : 1) * sizeof(double));
 }
 
+static int qtaim_cps_exact_flat_root(double rho, const double g[3], const double H[9])
+{
+    if (!(rho > 0.0) || g[0] != 0.0 || g[1] != 0.0 || g[2] != 0.0) return 0;
+    for (int i = 0; i < 9; ++i) if (H[i] != 0.0) return 0;
+    return 1;
+}
+
 static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], double *scratch, qtaim_cps_hit *hit)
 {
     const qtaim_density_source *src = jb->src;
@@ -131,7 +139,16 @@ static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], doub
         hit->code = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
         if (hit->code != QTAIM_OK) { hit->state = QTAIM_CPS_FAILED; hit->from_source = 1; return; }
         if (it == 0 && !(rho >= jb->rho_floor)) { hit->state = QTAIM_CPS_SKIPPED; return; }
-        if (!(rho >= 1e-2 * jb->rho_floor) || !qtaim_newton_step3(H, g, s)) { hit->state = QTAIM_CPS_LEFT; return; }
+        if (!(rho >= 1e-2 * jb->rho_floor)) { hit->state = QTAIM_CPS_LEFT; return; }
+        if (!qtaim_newton_step3(H, g, s)) {
+            if (qtaim_cps_exact_flat_root(rho, g, H)) {
+                memcpy(hit->xyz, x, sizeof(x));
+                hit->state = (rho >= jb->rho_floor) ? QTAIM_CPS_FLAT_ROOT : QTAIM_CPS_BELOW_FLOOR;
+            } else {
+                hit->state = QTAIM_CPS_LEFT;
+            }
+            return;
+        }
         double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
         if (!isfinite(len)) return;
         if (len < QTAIM_CPS_STEP_TOL) {
@@ -292,14 +309,21 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
         if (h->state == QTAIM_CPS_UNCONVERGED) ++rep->n_unconverged;
         if (h->state == QTAIM_CPS_LEFT) ++rep->n_left_region;
         if (h->state == QTAIM_CPS_BELOW_FLOOR) ++rep->n_below_floor;
-        if (h->state != QTAIM_CPS_CONVERGED) continue;
-        int dup = 0;
+        if (h->state != QTAIM_CPS_CONVERGED && h->state != QTAIM_CPS_FLAT_ROOT) continue;
+        int32_t dup = -1;
         for (int32_t j = 0; j < list->n; ++j) {
             double dx = h->xyz[0] - list->cp[j].xyz[0], dy = h->xyz[1] - list->cp[j].xyz[1];
             double dz = h->xyz[2] - list->cp[j].xyz[2];
-            if (dx * dx + dy * dy + dz * dz < QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST) { dup = 1; break; }
+            if (dx * dx + dy * dy + dz * dz < QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST) { dup = j; break; }
         }
-        if (dup) continue;
+        if (dup >= 0) {
+            /* Prefer an exact flat root to an unresolved iterate in the same merge neighbourhood. */
+            if (h->state == QTAIM_CPS_FLAT_ROOT && !list->cp[dup].local_test_passed && list->cp[dup].rank > 0) {
+                rc = qtaim_cps_describe(jb->src, h->xyz, 0.0, scratch, &list->cp[dup]);
+                if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(rep, rc);
+            }
+            continue;
+        }
         if (list->n == list->cap) {
             int32_t cap = list->cap ? 2 * list->cap : 64;
             qtaim_cp *p = (qtaim_cp *)realloc(list->cp, (size_t)cap * sizeof(qtaim_cp));
@@ -594,7 +618,9 @@ int32_t qtaim_refine_and_certify_cp(
     }
     /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
     qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-    int converged = qtaim_newton_step3(H, g, s) && sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL;
+    int converged = qtaim_cps_exact_flat_root(rho, g, H) ||
+                    (qtaim_newton_step3(H, g, s) &&
+                     sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL);
     qtaim_cp cp;
     memset(&cp, 0, sizeof(cp));
     int32_t rc = qtaim_cps_describe(&src, x, (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4, scratch, &cp);
