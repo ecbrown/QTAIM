@@ -551,6 +551,14 @@ earlier discrepancy was predominantly angular, concentrated in
 the Li basin. Experiment reports are under
 `fresh-calibration/outward-axial-{angular,step,resolution}-control/`
 and `fresh-calibration/outward-axial-resolution-small-sphere/`.
+The other LiH export, `a4c1357088f4`, gives the same populations at
+both tested launch radii to the precision recorded in the JSON.
+Both inputs have completed replays, with raw residuals larger than
+the embedded estimates. The archive index also records five new
+explicit-attractor controls, two with a missing positive-nucleus
+attractor and three with only one positive nucleus. Whole-density
+integration under the one-attractor assumption checks normalization
+and leaves the topology question open.
 
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
@@ -744,6 +752,24 @@ per half-space include every basin in that half-space. Separate
 nuclear and nonnuclear basin populations, and the full
 three-dimensional critical set, still require verification. See
 `fresh-calibration/x2-spinor-reflection-audit.json`.
+
+### Cross-seeded water-cation topology controls
+
+The rotated and translated nine-electron DIRAC water-cation exports
+`602e1bf04017` and `95ea96151061` gave different incomplete automated
+critical-point lists. With a density floor of \(10^{-12}\) and box
+margins of 24 and 32 bohr, the Euler sums ranged from \(-3\) to 0.
+Taking both automated lists as seed sources, mapping seeds between
+coordinate frames, and reflecting about both coordinate planes gave
+27 inputs per state. Refinement against each state's own density
+passed all sampled local checks and found six maxima, ten bond-type
+saddles, eight ring-type saddles and three minima in each state, for
+Euler sum 1. Each of the three additional maxima has density below
+\(4.4\times10^{-10}\) electrons/bohr³. The original search warnings
+are preserved. Seed coverage changes the result on these exports.
+Global completeness and basin convergence still need verification.
+See `fresh-calibration/water-cation-cross-seeded-cps.json` and
+`fresh-calibration/outward-water-cation-seeded/`.
 
 ## Summit OpenMP update (2026-12-03)
 
