@@ -123,6 +123,10 @@ python tools/qtaim_result_io.py pack result.json packed.json --hdf5 arrays.h5
 python tools/qtaim_result_io.py unpack packed.json restored.json
 ~~~
 
+[Natural atom and IAS charts](schemas/natural-geometry-v1.md) use the same
+envelope. Keep positions, one shared time, connectivity, chart measures,
+frame orientation, and sampled quantities together when saving a chart.
+
 ## Licences
 
 - Text and figures: [CC BY 4.0](LICENSE-CONTENT.md).
