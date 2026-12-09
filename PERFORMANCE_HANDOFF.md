@@ -463,6 +463,21 @@ angular checks are still open. See
 `natural-pilot/outward-reflection-sector-verification.json` and
 `fresh-calibration/outward-spinor-sectors/`.
 
+The archived neutral UF₆ export `9eb4d8eb417e` has 86 explicit
+electrons. Its input uses the ECP60MDF uranium potential and the WFX
+carries no restored core density. The six axial nonnuclear maxima
+lie 0.58589851 bohr from U, with density about 6.40966 electrons/bohr³.
+Eight exterior maxima, near the cube corners with coordinate
+magnitudes 6.26045 bohr, have densities near
+\(6.12\times10^{-8}\) electrons/bohr³. Independent Multiwfn grid
+analysis of the same density resolves these groups. These are
+observations about the explicit-electron density of that model.
+A matched-geometry 146-electron X2C SCF comparison using the
+DIRAC tutorial's all-electron Dyall v2z basis is under
+`fresh-calibration/uf6-all-electron-control/`. This is a test of
+survival across the ECP and all-electron models. The model change
+also changes the basis.
+
 ### Difficult OpenMolcas and low-rank topology examples
 
 For the OpenMolcas state `87f675aec9e3`, the first carbon basin
@@ -520,6 +535,22 @@ dependence remain open, and these results are outside the accepted
 archive recalibration count. See `fresh-calibration/outward-axial-torus/`,
 `outward-axial-radius-control/`, and `outward-axial-tail-control/`
 within the calibration directory.
+
+For `0ba821146d82`, tightening only the angular target from
+\(5\times10^{-6}\) to \(10^{-9}\) electrons reduced the raw
+closure residual to \(-3.44\times10^{-8}\) electrons at the same
+\(2\times10^{-9}\) trajectory tolerance and \(10^{-14}\) density
+cutoff. Tightening only the trajectory tolerance to
+\(2\times10^{-11}\) left the coarse-angular residual at
+\(-3.80\times10^{-5}\) electrons. With both refinements, the two
+launch radii agree within \(9.92\times10^{-8}\) electrons per
+basin and give raw residuals \(-7.58\times10^{-8}\) and
+\(+2.34\times10^{-8}\) electrons. The residuals exceed the
+embedded estimates and the cutoff and torus bounds. The large
+earlier discrepancy was predominantly angular, concentrated in
+the Li basin. Experiment reports are under
+`fresh-calibration/outward-axial-{angular,step,resolution}-control/`
+and `fresh-calibration/outward-axial-resolution-small-sphere/`.
 
 The same endpoint failure reproduced on the Dalton HNO state whose
 WFX digest starts with `27f4507e1fd6`. The cutoff-only replay failed
