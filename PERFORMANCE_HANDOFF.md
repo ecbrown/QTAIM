@@ -478,6 +478,22 @@ DIRAC tutorial's all-electron Dyall v2z basis is under
 survival across the ECP and all-electron models. The model change
 also changes the basis.
 
+The independent atomic-start SCF for that comparison converged
+to \(-28636.591729930500\) hartree and exported an all-electron
+146-electron WFX. Its nuclei match the archived geometry within
+\(2.7\times10^{-9}\) bohr. On the six axial windows from
+0.40 to 0.75 bohr and eight diagonal windows from 9.8 to
+12.0 bohr the sampled radial gradient is strictly negative.
+None of the 14 original ECP maxima persists at its location in
+this control. Starting Newton at the six inner ECP maxima leads
+to bond-type saddles about 1.57 bohr away. Refinement from each
+exterior seed fails to converge. The independently reconstructed
+DIRAC density agrees with the C density at all 14 seed positions
+within \(7.3\times10^{-16}\) relative. This is a matched-model
+comparison at the specified geometry and basis. The full
+all-electron critical-point search is a separate calculation.
+See `fresh-calibration/uf6-all-electron-atomic-start/archive-maxima-control.json`.
+
 ### Difficult OpenMolcas and low-rank topology examples
 
 For the OpenMolcas state `87f675aec9e3`, the first carbon basin
@@ -800,6 +816,61 @@ embedded charge estimates. Each basin record includes its source,
 build digest and chart. A zero stream-failure count and small
 embedded errors do not establish volume coverage on this state.
 See `fresh-calibration/outward-openmolcas-assembled/`.
+
+An independent volume integral on `2f85208e90b6` used three
+scrambled Sobol samples of 65,536 points in a normalized
+atom-centred Gaussian mixture. Each point was classified by
+ascent to a tested capture ball with mirror guards disabled.
+The raw total ranged from 29.97945317 to 29.99953409
+electrons and no sample was assigned a fallback owner. The
+first carbon had 6.09601–6.10057 electrons, compared with
+5.87570 in the outward run. The second carbon had
+5.80635–5.80797 electrons, compared with 5.78391. The
+scramble range measures repeatability at this sample size.
+
+Critic2's Yu–Trinkle grid, at 258 × 240 × 164 points, gave
+30.02163745 electrons, with 11.88267892 in the two carbon
+basins combined. The outward sum for that pair is
+11.65960897 electrons. The coarse grid and ascent volume
+estimator assign different portions to the two carbons. Both
+show a much larger combined population than the outward
+calculation. Critic2's bisection path encountered unbracketed
+ray limits on this WFX; the Yu–Trinkle grid is the successful
+independent control.
+
+Projecting 131,072 weight-bearing volume points back by ascent
+found about 0.315 electrons of exterior first-carbon charge
+within \(10^{-6}\) radian of azimuth \(\pi\) in the original
+launch chart. For the points in that strip the central 99.8%
+weighted range of the polar cosine was 0.5236969335–0.5236969518.
+The numerical projection does not resolve angular widths below
+its trajectory and crossing tolerances. It shows how very
+narrow launch regions can be missed by both embedded quadrature
+rules even when all sampled streams finish and raw integrated
+\(L(\Omega)\) is near zero. See
+`fresh-calibration/openmolcas-importance-audit/coverage-comparison.json`
+and `fresh-calibration/external-openmolcas-2f852/critic2-yt.out`.
+
+The volume points compressed into the narrow first-carbon
+strip are physically spread out. Their central 80% spans
+about 2.27 bohr perpendicular to the molecular plane.
+In the ordinary outward mesh, 79 final panels had fewer
+than seven distinct polar nodes at machine precision.
+A hybrid calculation retained the outward result away from
+229 panels selected around the strip. It integrated the
+disjoint volumes of those panels directly, using the radial
+direction inside the launch sphere and the ascent crossing
+direction outside it. The outward estimate in the selected
+panels was 0.09696036 electrons. Two independent samples of
+131,072 points gave 0.32971565 and 0.33562656 electrons in
+the same panels. Substituting the measured charge in those
+panels alone gives first-carbon populations of 6.10843 and
+6.11434 electrons, against 6.11300 and 6.11175 for the two
+direct whole-basin controls. No electron-count rescaling is
+used. Closure and population tolerances on the full archive,
+and convergence of the other observables in the hybrid
+scheme, remain open. See
+`fresh-calibration/openmolcas-importance-audit/hybrid-panel-comparison.json`.
 
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
