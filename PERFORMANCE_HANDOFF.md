@@ -1043,6 +1043,57 @@ other interatomic surfaces and covering chart boundaries. See
 `fresh-calibration/openmolcas-importance-audit/2f852-ias-chart-integral-512-513-5e-05.json`
 and `cartesian-local-x6.json` in the same directory.
 
+The Cartesian runner can also use a chart only to propose a shorter
+crossing bracket. It independently traces the two new endpoints
+before accepting them. Competing or rejected predictions use the
+ordinary bracket. On the fourth-order sub-box replay it accepted
+all 10,080 proposed brackets, reduced ownership probes from
+360,737 to 209,456, and reduced wall time from 620.1 to 188.8
+seconds, including 5.1 seconds to build the charts. Both carbon
+populations changed by less than \(6\times10^{-9}\) electrons.
+The kernel returns the exact Gaussian plane along any of the three
+coordinate axes. A deliberately displaced proposed plane was
+rejected on every test column and returned the same integrals
+as the direct fallback. See
+`fresh-calibration/openmolcas-importance-audit/cartesian-local-x4-atlas.json`
+and `cartesian-graph-bracket-validation.json` in that directory.
+
+The two completed whole-box Cartesian baselines give raw assigned
+totals of 30.02487242 and 30.01664562 electrons at transverse order
+two. The separate smooth-field tensor calculation explains those
+total errors to within the measured unassigned intervals, about
+\(6\times10^{-7}\) electrons. A smooth partition of unity reduces the
+cross-axis primary-carbon difference only to 0.01536 electrons.
+Whole-molecule accuracy still needs angular and ownership
+refinement even after accounting for smooth-field quadrature error.
+
+#### Weak water-cation attractors
+
+The spherical launches on the three exterior maxima of each cation
+failed the runner's 0.15 minimum sampled transverse cosine. An
+ellipsoid with semiaxes proportional to the inverse square roots of
+the eigenvalues of \(-H_\rho\) raises the minimum sampled cosine to
+0.70–0.91. The core uses the determinant of the launch map for its
+volume element. For the exterior streams, the initial flux is the
+descent velocity dotted into the corresponding cofactor-transformed
+area vector. Five independent representative integrations used
+6,272 streams apiece with zero stream failures. The second lateral
+basin on `95ea96151061` is related by exact coefficient-level
+reflection. The individual exterior estimates are still sensitive
+to the launch radius and the shape of the chart.
+
+Along exact ascent the density increases toward the attractor.
+Every point in these three basins therefore has density at most
+the largest of their maxima, \(4.39\times10^{-10}\) electrons per
+cubic bohr. For their union, multiply that density by the
+7.5-bohr padded box volume and add the analytic exterior tail
+bound. The resulting upper estimate is \(2.04\times10^{-6}\)
+electrons for either state. The three primary basins are short
+of the total by \(7.78\times10^{-5}\) and \(8.11\times10^{-5}\)
+electrons. The omitted exterior basins cannot account for that
+deficit. Both upper estimates and the raw ellipsoid replays are in
+`fresh-calibration/openmolcas-importance-audit/ellipsoid-*.json`.
+
 #### Whole-space Gaussian controls
 
 Independent Gaussian moment recurrences give 30.00000000000023
@@ -1060,6 +1111,10 @@ on the reported topology. The analytic contraction took 0.041 s
 after 405.3 s of spinor reconstruction. The recorded ray calculation
 took 2,744 s including its setup. See
 `fresh-calibration/whole-space-oracles/`.
+Contracting the original large- and small-component WFX arrays
+separately reproduced those charge and kinetic values exactly at
+the displayed precision. That replay took 205 seconds including
+parsing, with 0.13 seconds in the contraction.
 
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
