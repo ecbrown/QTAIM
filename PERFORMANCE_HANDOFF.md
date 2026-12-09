@@ -178,6 +178,33 @@ accumulates only at stationary points, so uniqueness makes the ball lie
 inside the stated basin. The current pilot checks transversality by
 sampling and omits a uniform Hessian bound.
 
+For nonnegative density, bound the charge in the cutoff sublevel set by
+\(\rho_c\operatorname{vol}(B)+\int_{B^c}\rho\), with \(B\) a box that
+contains all primitive centers. For each orbital, the triangle
+inequality in \(L^2(B^c)\) gives
+\(\|\psi_i\|\le\sum_\mu |c_{i\mu}|\|g_\mu\|\) after expanding the
+contractions. Bound each exterior primitive integral by the sum of its
+three separable slab integrals. After scaling to unit exponent, write
+\(M_k(s)=\int_s^\infty t^k e^{-t^2}\,dt\). For \(k\ge2\), integrating
+by parts with \(u=t^{k-1}\), \(dv=t e^{-t^2}\,dt\),
+\(du=(k-1)t^{k-2}\,dt\), and \(v=-e^{-t^2}/2\) gives
+\[
+M_k(s)=\left[-\frac12t^{k-1}e^{-t^2}\right]_s^\infty
+       +\frac{k-1}{2}M_{k-2}(s).
+\]
+The two starting moments are \(\sqrt{\pi}\operatorname{erfc}(s)/2\)
+and \(e^{-s^2}/2\). Summing the orbital bounds with their occupations
+and bounding separate core terms in absolute value gives the second
+term. At \(\rho_c=10^{-10}\), numerical evaluations of these analytic
+bounds give omitted charges of at most \(5.38\times10^{-7}\) for H₂O₂,
+\(1.50\times10^{-6}\) for NF₃, \(6.37\times10^{-6}\) for UF₆, and
+\(1.10\times10^{-6}\) electrons for pyrimidine after rounding up.
+These are bounds on charge missed by the density cutoff.
+The full-basin error also depends on angular quadrature and launch
+coverage. The WFX digests and separate box terms are in the calibration
+artifact `natural-pilot/wfx-cutoff-mass-bound.json`. The reproducible
+research driver is in `rfwb` commit `8b10e31`.
+
 Recalibration starts from the archived wavefunctions. The staged inputs
 contain 47 distinct DIRAC densities from 48 exports, 28 Dalton WFX
 files, and four distinct OpenMolcas WFX files. The two NF₃ DIRAC exports
