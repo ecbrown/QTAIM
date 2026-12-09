@@ -491,8 +491,12 @@ exterior seed fails to converge. The independently reconstructed
 DIRAC density agrees with the C density at all 14 seed positions
 within \(7.3\times10^{-16}\) relative. This is a matched-model
 comparison at the specified geometry and basis. The full
-all-electron critical-point search is a separate calculation.
-See `fresh-calibration/uf6-all-electron-atomic-start/archive-maxima-control.json`.
+all-electron critical-point search used a 24-bohr box margin and a
+density floor of \(10^{-12}\) electrons per cubic bohr. It returned
+seven nuclear attractors and six U–F bond critical points, with no
+additional critical points, Euler sum 1 and zero failed local tests.
+See `fresh-calibration/uf6-all-electron-atomic-start/archive-maxima-control.json`
+and `fresh-calibration/uf6-all-electron-atomic-start/topology-24/topology.json`.
 
 ### Difficult OpenMolcas and low-rank topology examples
 
@@ -871,6 +875,16 @@ used. Closure and population tolerances on the full archive,
 and convergence of the other observables in the hybrid
 scheme, remain open. See
 `fresh-calibration/openmolcas-importance-audit/hybrid-panel-comparison.json`.
+Selecting the coarsest angular sector with the largest
+volume–outward disagreement also recovers the channel.
+Selection used the first scramble and verification used the
+second. The outward sector contains 0.34559 electrons by
+ordinary quadrature and 0.57694 electrons by the independent
+volume replay. Replacing this single sector gives a first-carbon
+population of 6.10702 electrons. Focusing the azimuth mesh
+without replacing a sector gave 5.87569 electrons, agreeing
+with the ordinary outward result. See
+`fresh-calibration/openmolcas-importance-audit/hybrid-coarse-sector-comparison.json`.
 
 The octahedral X₆ teaching density in [flagship-followup](FLAGSHIP_FOLLOWUP.md)
 provides an analytic rank-zero control. The point evaluator returned
