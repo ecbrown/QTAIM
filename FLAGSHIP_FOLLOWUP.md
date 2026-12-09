@@ -65,7 +65,7 @@ The [1.9.0 pilot report](FLAGSHIP_CUT.md) gives the frozen baseline.
   Label separation \(R\) as a geometry coordinate. Time-dependent transfer
   and flux require a propagated state and the moving-boundary balance above.
 
-## Synthetic X₂–X₅ controls for terms added to the BO model
+## Synthetic X₂–X₇ controls for terms added to the BO model
 
 Use fixed geometries and one adjustable term at a time to teach and test
 \(G(\lambda)=G_{\rm BO}+\lambda G_2\). Solve the same model at each
@@ -81,6 +81,8 @@ frames from a propagated state.
 | X₃ | Break equivalence of two bonds and follow the central basin. |
 | X₄ | Compare a planar ring with a distorted geometry, or use a tetrahedral cage as the one-cage control. |
 | X₅ | Merge two cage critical points and their intervening ring critical point at fixed trigonal-bipyramidal geometry. |
+| X₆ | Use an octahedron to make all three central curvatures vanish together. Track the six attractors, twelve bond-type saddles, eight ring-type saddles and central cage that resolve beyond that threshold. |
+| X₇ | Use a pentagonal bipyramid to get a fifth-order equatorial saddle. Follow its five ring-type saddles as their orientation changes by 36 degrees across the threshold. |
 
 In the X₅ teaching density, put three unit-weight isotropic Gaussians
 on an equilateral triangle of circumradius 1 bohr in \(z=0\). Put
@@ -99,6 +101,51 @@ positive there. This result follows from the analytic Gaussian
 density and its Hessian along the axis. A global three-dimensional
 critical-point inventory and a physical perturbation producing the
 same transition remain open.
+
+In the X₆ control, place six equal Gaussians at the octahedral vertices
+\(\pm R\hat{\mathbf e}_i\) and vary \(a=\alpha R^2\) at fixed \(R\).
+The central Hessian divided by the central density is
+\(2\alpha(2a/3-1)I\), so it vanishes at \(a=3/2\).
+Writing \(x_i\) for spatial coordinates, the first nonzero correction
+to \(\rho/\rho(0)\) at the threshold is
+\(-\alpha^2\sum_{i<j}x_i^2x_j^2\). This quartic vanishes on the
+coordinate axes, where the leading correction is
+\(-\alpha^3 x_i^6/15\). This is a different degeneracy from the
+one with a single soft direction in the X₅ model.
+
+At a critical point all nonzero coordinates have equal absolute
+value because \(\sinh(y)/y\) strictly increases with positive \(y\).
+For \(m\) nonzero coordinates, put \(s=2a|x_i|/R\). The stationary
+equation is
+\[
+(3-m)+m\cosh s-2a\frac{\sinh s}{s}=0.
+\]
+Its constant term is \(3-2a\), and its coefficient of \(s^{2k}\)
+is \((m-2a/(2k+1))/(2k)!\) for \(k\ge1\). For \(0<a\le3/2\)
+there are no positive roots. For \(3/2<a<5/2\), each \(m=1,2,3\)
+gives exactly one positive root. The positive-power part increases
+strictly when all nonconstant coefficients are positive. For \(m=1\),
+divide by \(s^2\) to get a negative inverse-square term, a constant,
+and positive increasing powers. The sign patterns of the Hessian
+give the three off-centre classes in the table, with multiplicities
+\(6,12,8\). The central point becomes a cage after the threshold.
+These are critical points of a synthetic density at fixed centres.
+
+For X₇, place five equal Gaussians at the vertices of a regular pentagon
+of circumradius 1 bohr and a Gaussian of weight \(w\) at each of
+\(z=\pm1\) bohr. Set the common exponent to 2 bohr⁻². At \(w=5/2\)
+the normalized central Hessian has eigenvalues \((0,0,4)\) in
+bohr⁻². In the equatorial plane both the quadratic and quartic
+terms vanish. The leading change in \(\rho/\rho(0)\) there is
+\((4/15)r^5\cos(5\theta)\) in atomic units. It has five uphill
+and five downhill sectors. The gradient winds four times clockwise
+on a positive loop, giving local degree \(-4\). At \(w=2.499\)
+the centre is a cage and the five nearby ring-type saddles lie
+between the pentagon vertices, \(0.08023\) bohr from the axis.
+At \(w=2.501\) the centre is bond-type and the five ring-type
+saddles lie toward the vertices, \(0.09012\) bohr from the axis.
+The angular change is 36 degrees. The counts here describe the
+verified neighbourhood of the central point.
 
 - [ ] Reproduce a published relativistic topology change at matched
   geometry and converged density resolution. Then test whether an
