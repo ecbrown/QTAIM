@@ -18,6 +18,27 @@ Start a calculation from the attractors and the verified edges between them. Bui
 
 On a regular time slice the volume chart uses descent from a launch surface with \(d-1\) labels and one trajectory parameter. At a nondegenerate density saddle with one positive and \(d-1\) negative curvatures, ascent has a \((d-1)\)-dimensional stable manifold. Reversing the trajectories gives the IAS chart from the saddle. A small launch sphere on that manifold supplies \(d-2\) angular labels, and descent supplies one trajectory parameter. In 3D this is radiation from the bond critical point with a circle of initial directions. In 9D the launch sphere is \(S^7\). The negative Hessian eigenspace gives the tangent plane at the saddle. At finite radius on a curved IAS, the launch must follow the stable manifold. Use several charts where faces meet, a chart loses transversality, or symmetry creates critical sets. [Bader's gradient-trajectory construction](https://www.chemistry.mcmaster.ca/aim/aim_2.html)
 
+### Finding bond-saddle directions from an attractor
+
+For a smooth density, write \(f(r,n)=\rho(a+rn)\) for attractor \(a\), radius \(r>0\), and direction \(n\) on the unit sphere. A spherical-harmonic expansion of \(f(r,\cdot)\) can seed angular stationary branches. For any tangent variation \(\delta n\) with \(n\cdot\delta n=0\), the chain rule gives \(\delta_n f=r\,\nabla\rho\cdot\delta n\). The radial derivative is \(f_r=n\cdot\nabla\rho\). Thus
+
+\[
+ \nabla_{S^2}f=r(I-nn^{\mathsf T})\nabla\rho,\qquad
+ \nabla\rho=n f_r+\frac1r\nabla_{S^2}f .
+\]
+
+An angular stationary point is a full density critical point precisely where its radial derivative also vanishes. Along a smooth angular ridge, let \(\theta(r)\) be local angular coordinates with \(f_\theta=0\) and angular Hessian \(B=f_{\theta\theta}\prec0\). Then
+
+\[
+ \theta'(r)=-B^{-1}f_{\theta r},\qquad
+ \frac{d}{dr}f(r,\theta(r))=f_r,\qquad
+ \frac{d^2}{dr^2}f(r,\theta(r))=f_{rr}-f_{r\theta} B^{-1} f_{\theta r}.
+\]
+
+At a radial zero, positive reduced curvature gives one positive and two negative curvatures in the full Hessian. The two bond-path directions are the signs of its unique positive-curvature eigenvector. Trace both branches uphill to identify their attractors. A local multipole truncation proposes directions. A complete count needs coverage of all relevant angular branches and their bifurcations or a separate domain-wide root count. On a site with threefold symmetry, \(\lvert m\rvert=3\) is the first allowed nonzero azimuthal harmonic. It can seed a triplet of directions related by rotation. Pair searches can run without a distance cutoff, while a separate density search covers hollow regions and off-nuclear attractors. Verified field symmetry allows projection of equivalent results.
+
+The same derivative split holds on \(S^{d-1}\) with the declared spatial metric in orthonormal linear coordinates. The ridge Hessian then has \(d-1\) angular directions. In three dimensions the Cerjan–Miller and Baker saddle searches are useful refinement alternatives when applied to \(-\rho\). Their index-one energy saddle corresponds to one positive density curvature. The two uphill density traces still give the graph endpoints. [Cerjan–Miller](https://doi.org/10.1063/1.442352) · [Baker](https://doi.org/10.1002/jcc.540070402)
+
 ### The spacetime Jacobian and moving flux
 
 Write a time-preserving volume chart as \(\Phi(t,\xi)=(t,X(t,\xi))\), using the same time units in the domain and image. Its differential is
@@ -58,7 +79,7 @@ Include each side patch and every finite-domain boundary in the surface integral
 
 Use \(\tau=ct\) for space and time in the same units. A physical-space critical event in \((\tau,\mathbf x)\) uses a \(4\times4\) Hessian. In a declared frame or foliation, \(J^0\) or the normal component of the physical current can supply the topology scalar. A joint field uses all time–particle and interparticle blocks of its \(7\times7\) or \(10\times10\) Hessian.
 
-The existing C and Wolfram \(4\times4\) inertia routines classify a supplied matrix, with an undetermined sign where the numerical test cannot resolve curvature. A spacetime search still needs time and mixed derivatives from the evolving state and a search or continuation step to locate the events.
+The existing C and Wolfram \(4\times4\) inertia routines classify a supplied matrix, with an undetermined sign where the numerical test cannot resolve curvature. A spacetime search still needs time and mixed derivatives from the evolving state and a search or continuation step to locate the events. There are five nondegenerate Hessian types. Including every Hessian rank gives \(\sum_{r=0}^{4}(r+1)=15\) inertia classes, since for each rank \(r\) the positive count can be any of \(0,\ldots,r\). Degenerate critical geometry depends on more than the inertia.
 
 Let \(X_\star(\tau)\) be a branch with \(\partial_X f_k=0\) and invertible spatial Hessian \(A=\partial_X^2 f_k\). Differentiating the slice critical-point equation and the critical value yields
 
@@ -78,6 +99,12 @@ The branch reaches a spacetime critical event when \(\partial_\tau f_k=0\). At t
 The sign of \(f_{\tau\tau}-b^\mathsf{T}A^{-1}b\), the second derivative of the critical value along the branch, adds the time direction to the inertia of the spatial block. Report the inertia of the real quadratic form and the coordinate and frame conventions. A zero Schur complement calls for higher variation along the branch. A singular spatial block calls for a local degeneracy or bifurcation analysis. In a stationary field, a nondegenerate slice critical point persists as a critical line with a time null direction. [Haynsworth's inertia formula](https://doi.org/10.1016/0024-3795(68)90050-5)
 
 For example, take a translating Gaussian with a varying peak \(f=\exp[a\tau^2/2-(X-V\tau)^\mathsf{T}K(X-V\tau)/2]\) and \(K\) positive definite. At \((0,0)\), \(A=-K\), \(b=KV\), and \(f_{\tau\tau}=a-V^\mathsf{T}KV\). Completing the square cancels the translation term and leaves time curvature \(a\). When \(a=0\), the translating peak is a critical line, despite the negative time diagonal at a fixed \(X\) for \(V\ne0\).
+
+### Frame orientation, quantities, and geometric export
+
+Store a reference point, oriented frame, and time continuation for each volume or IAS patch. At a regular IAS the outward normal selects the side. A 3D IAS still has an in-plane angle, the yaw of the frame. In higher dimensions keep the rotation of the whole tangent frame. When curvature is repeated, carry the eigenspace and a frame transport rule. Changing the frame rotates vector and tensor components and leaves scalar integrals unchanged. Pull back density, current, kinetic densities, stress, traction, and volume or area form to the same chart. Across states, a chart correspondence is valid on the common patches with the declared alignment and measure.
+
+In Lengyel's physical-spacetime PGA, a critical event is a homogeneous point \(P\). For independent ideal directions \(u_1,\ldots,u_k\), the blade \(P\wedge u_1\wedge\cdots\wedge u_k\) gives the affine tangent \(k\)-flat through that event. This encodes the tangent geometry of every Hessian signature. Store the Hessian or its curvature data with the blades. A straight connection uses \(P_1\wedge P_2\), and a curved path uses an oriented parametric curve or an ordered set of segments. Record whether the curve traces the slice critical set or follows a specified gradient or current field, and evaluate its causal character from its tangent and the spacetime metric. The joint \(9+1\) geometry requires a higher-dimensional exterior representation or a declared projection to physical spacetime. [Lengyel's projective spacetime algebra](https://terathon.com/blog/relativistic-inertia.html)
 
 Use this convention for new derivations, solvers, and graphics. The implementation status below identifies the paths available today.
 
