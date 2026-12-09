@@ -203,12 +203,25 @@ static int test_separated(qtaim_ctx *threaded, const char *name, int natom, int3
     qtaim_wfn *w = load(name);
     CHECK(w, "cannot load %s", name);
     qtaim_atom_result b[3];
+    memset(b, 0, sizeof(b));
     qtaim_density_basins_report s;
     int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, NULL, &s);
     CHECK(rc == expected && s.n_basins == natom && s.n_nuclear == natom && s.n_unconverged_basins == 0 &&
               ((s.status_flags & QTAIM_DBAS_PH_MISMATCH) != 0) == (expected == QTAIM_ERR_CONVERGE),
           "%s rc=%d flags=%d n=%d euler=%d", name, rc, s.status_flags, s.n_basins, s.search.euler);
     for (int a = 0; a < natom; ++a) CHECK(fabs(b[a].N - 2.0) < 1e-5, "%s basin %d N=%.7f", name, a, b[a].N);
+    if (expected == QTAIM_OK && qtaim_has_openmp()) {
+        qtaim_ctx *omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 24);
+        CHECK(omp, "OpenMP basin context");
+        qtaim_atom_result omp_basins[3];
+        qtaim_density_basins_report omp_report;
+        memset(omp_basins, 0, sizeof(omp_basins));
+        int32_t omp_rc = qtaim_integrate_density_basins(omp, w, NULL, 24, 48, 5e-5, 400000, 3,
+                                                       omp_basins, NULL, &omp_report);
+        qtaim_ctx_destroy(omp);
+        CHECK(omp_rc == expected && memcmp(omp_basins, b, sizeof(b)) == 0 && omp_report.sum_N == s.sum_N,
+              "%s OpenMP basin queue changed the results", name);
+    }
     qtaim_wfn_destroy(w);
     return 0;
 }

@@ -1211,6 +1211,11 @@ static void qtaim_line_integrate(const qtaim_cub *c, qtaim_line *ln, double *scr
 typedef struct qtaim_line_job {
     const qtaim_cub *c;
     qtaim_line      *lines;
+#ifdef _OPENMP
+    qtaim_int       n_lines;
+    qtaim_int       next_line;
+    int             use_work_queue;
+#endif
 } qtaim_line_job;
 
 static void qtaim_line_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
@@ -1219,10 +1224,22 @@ static void qtaim_line_worker(qtaim_int begin, qtaim_int end, int32_t tid, void 
     qtaim_line_job *lj = (qtaim_line_job *)arg;
     double *scratch = (double *)malloc((size_t)lj->c->fd->n_scratch * sizeof(double));
     qtaim_tpanel *pan = (qtaim_tpanel *)malloc(QTAIM_LINE_NPANEL * sizeof(qtaim_tpanel));
-    for (qtaim_int i = begin; i < end; ++i) {
-        if (!scratch || !pan) continue;
-        qtaim_line_integrate(lj->c, &lj->lines[i], scratch, pan);
-        lj->lines[i].status = lj->lines[i].nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
+    if (scratch && pan) {
+#ifdef _OPENMP
+        if (lj->use_work_queue) end = lj->n_lines;
+#endif
+        for (qtaim_int i = begin; ; ++i) {
+#ifdef _OPENMP
+            /* Meridians refine independently and can have very different costs. */
+            if (lj->use_work_queue) {
+#pragma omp atomic capture
+                { i = lj->next_line; ++lj->next_line; }
+            }
+#endif
+            if (i >= end) break;
+            qtaim_line_integrate(lj->c, &lj->lines[i], scratch, pan);
+            lj->lines[i].status = lj->lines[i].nomem ? QTAIM_ERR_NOMEM : QTAIM_OK;
+        }
     }
     free(scratch);
     free(pan);
@@ -1262,8 +1279,16 @@ static int32_t qtaim_pcells_evaluate(qtaim_ctx *ctx, const qtaim_cub *c, qtaim_p
             lines[15 * k + i].status = QTAIM_ERR_NOMEM;
         }
     }
-    qtaim_line_job lj = {c, lines};
-    qtaim_parallel_for(ctx, nl, qtaim_line_worker, &lj);
+    qtaim_line_job lj = {.c = c, .lines = lines};
+    qtaim_int ranges = nl;
+#ifdef _OPENMP
+    lj.n_lines = nl;
+    lj.use_work_queue = qtaim_ctx_backend(ctx) == QTAIM_EXEC_OPENMP;
+    if (lj.use_work_queue && ranges > qtaim_ctx_num_threads(ctx)) {
+        ranges = qtaim_ctx_num_threads(ctx);
+    }
+#endif
+    qtaim_parallel_for(ctx, ranges, qtaim_line_worker, &lj);
     int32_t status = QTAIM_OK;
     for (qtaim_int i = 0; i < nl; ++i) {
         if (lines[i].status != QTAIM_OK) status = lines[i].status;

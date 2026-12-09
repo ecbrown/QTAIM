@@ -49,6 +49,15 @@ traced meridian. These checks cover the sampled geometries. The angular
 quadrature and the Gaussian evaluator each retain their own controls.
 [Benchmark outputs](build/basin-brackets/)
 
+### OpenMP basin load balancing
+
+Meridians vary widely in the amount of adaptive refinement they require.
+OpenMP workers take the next available meridian and reuse their scratch
+space. The integration still adds completed meridians in the original
+index order. The separated He₂ fixture returned bit-identical complete
+basin and diagnostic arrays with the serial executor and with 4 and 24
+OpenMP workers. This check used the same input and convergence settings.
+
 ## Summit OpenMP update (2026-12-03)
 
 `qtaim_solve_prolate_channel` now precomputes basis values at the 48×48 quadrature nodes and uses OpenMP across
