@@ -107,6 +107,11 @@ For refreshing the original study snapshots, pass `--rfwb /path/to/research-chec
 `tools/import_reviewed_site.py --help`. The Gemini and Gopher exports, local service setup, and
 personal landing pages are described in [the protocol documentation](tools/protocols/README.md).
 
+## Connecting quantum chemistry programs
+
+The [integration roadmap](QC_INTEGRATION_ROADMAP.md) describes how to export a verified native state for
+standalone AIM analysis or link libqtaim directly into a solver.
+
 ## Saving computed results
 
 Use the [version 1 result schema](schemas/qtaim-result-v1.schema.json) to save a
