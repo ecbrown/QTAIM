@@ -8,7 +8,12 @@ the WFX, and archiving the verified AIM result in HDF5.
 
 ## DIRAC campaign
 
-- Continue the current exact-state captures and basin replays, preserving
+The DIRAC campaign was stopped for the 1.10.0 cut on 2026-12-10. The stopped
+runs include the X₂ case 003 BK probe, the magnetic FDE replay, the older
+configured-test queue, and the two UF₆ replays. The campaign workspace retains
+the saved inputs, logs, and completed archives for 1.11 development.
+
+- Resume exact-state captures and basin replays, preserving
   source hashes, selected root, symmetry, Hamiltonian, and checkpoint
   lineage. Track the 210 configured tests and 254 numbered examples
   independently.
