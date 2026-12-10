@@ -12,6 +12,58 @@ explicitly flagged fallback when a topologically complete BK run fails.
 Singular near-saddle charts, launch coverage, and independent per-basin
 validation remain active 1.10.0 work.
 
+## Release scope checkpoint
+
+The DIRAC cut adds a verified route from a saved expanded spinor WFX
+to an AIM archive with critical points, bond paths, basin properties
+and the raw population residual. Captures preserve the solver and
+selected-state identity where verified. The visualization repair also
+corrects the mixed density Hessian entries, Laplacian and signed-density
+diagnostic. Both corrected electron-density CTest fixtures passed.
+[DIRAC patch and regression evidence](../rfwb-dirac-examples/build/dirac-ctest-repairs/exact-pending-replay-scan-20261210/visual-fix/release-candidate-20261210/receipt.json)
+
+At the 2026-12-10 checkpoint, 58 of 210 configured DIRAC tests and 22
+of 254 numbered examples have verified AIM results. The configured
+ledger has 70 tests with analysis pending, 74 with unresolved export
+and eight with verified absence of a molecular state. Exact exports
+for additional correlated states and integration of the remaining
+archives continue in the DIRAC campaign.
+[DIRAC release evidence](../rfwb-dirac-examples/build/dirac-ctest-repairs/release-1.10-dirac-scope-58-20261210.json) ·
+[Configured tests](../rfwb-dirac-examples/build/dirac-ctest-repairs/coverage-dirac-58-with-primary-visual-grid-aim.json) ·
+[Numbered examples](../rfwb-dirac-examples/build/dirac-ctest-repairs/coverage-numbered-22-with-pu025-local-cp-and-cube-face-bounds.json)
+
+### Remaining 1.10 validation
+
+- Qualify the default BK flow integrator and its flagged ray fallback on
+  matched per-basin references from Multiwfn and critic2. Include
+  asymmetric basins, diffuse tails and nonnuclear attractors. Report
+  accuracy and wall time at matched tolerances.
+- Exercise the final WFN/WFX loader on high angular momentum, fractional
+  occupations and effective-core densities. Keep density-only screening
+  opt-in until derivative, topology and basin results pass independent
+  error checks.
+- Run the C modular and amalgamated suites, the Wolfram native and C bridge
+  checks, and a WFN/WFX-to-viewer replay against the same release build.
+  Verify the JSON and optional HDF5 round trips and review the public
+  examples and release notes against those outputs.
+
+### Related tracks
+
+The other host integrations need native solver-state qualification and
+regression runs against the final AIM library. OpenMolcas has verified
+restricted SCF export. Dalton needs response-density coverage beyond
+its existing controls. PySCF has verified molecular WFX round trips.
+COLUMBUS has root-specific water controls. The CP2K trajectory and
+periodic density route and the Elk all-electron crystal replay still
+need dedicated evidence. These efforts retain their own run records.
+[Host acceptance and coverage](../QTAIM/HOST_SYNC_SPEC.md)
+
+The isotope transferability study, full spacetime action, and GPU
+acceleration have separate evidence and milestones. A GPU timing claim
+requires an end-to-end comparison at matched accuracy.
+
+## Molecular WFN and WFX work
+
 1. **Read the wavefunction faithfully.** Exercise both formats with
    diffuse functions, high angular momentum, fractional occupations, and
    WFX effective-core density. Record what each file supplies before

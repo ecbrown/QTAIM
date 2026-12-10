@@ -1066,8 +1066,10 @@ typedef struct qtaim_density_basins_report {
  * basins start with a finer polar partition. The reported error components
  * are embedded estimates over completed streams, not certified bounds on
  * missed launch regions, angular destination changes, trajectory error, or
- * density-cutoff tails. When streams fail, estimates omit those streams and
- * `n_failed_streams` must be checked. */
+ * density-cutoff tails. A one-centre s-only density may use its exact spherical
+ * symmetry to evaluate one streamline; its angular estimate is then zero by
+ * symmetry, and its dipole about the nuclear centre is zero. When streams fail,
+ * estimates omit those streams and `n_failed_streams` must be checked. */
 typedef struct qtaim_basin_flow_result {
     int32_t attractor_index;
     int32_t atom_index;                  /* -1 for a non-nuclear attractor */
@@ -1092,7 +1094,7 @@ typedef struct qtaim_basin_flow_result {
     double  maximum_flow_parameter;
     int64_t n_streams;
     int64_t n_flow_steps;
-    int32_t n_angular_patches;
+    int32_t n_angular_patches;         /* one reduced patch for an exact spherical-density calculation */
 } qtaim_basin_flow_result;
 
 typedef struct qtaim_basin_flow_options {

@@ -343,6 +343,11 @@ qtaim_apply_c_flags(test_density_basins_c FALSE)
 add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
 set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
 
+add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
+target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)
+qtaim_apply_c_flags(test_basin_flow_symmetry_c FALSE)
+add_test(NAME stack1_basin_flow_symmetry COMMAND test_basin_flow_symmetry_c)
+
 add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c "${QTAIM_AMALG_C}")
 target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
 add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)

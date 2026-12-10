@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 from typing import Any, Sequence
 
@@ -16,6 +17,42 @@ import qtaim_result_io as rio
 
 
 ROOT = Path(__file__).resolve().parents[1]
+LUCIAREL_KIND = "KRCI_LUCIAREL_UNRELAXED"
+LUCIAREL_RDM_CONVENTION = (
+    "D[p,q] = <Psi|a_p^+ a_q|Psi>; rho_L/S(r) = Re sum_pq "
+    "D[p,q] psi_p,L/S(r)^+ psi_q,L/S(r)"
+)
+LUCIAREL_BASIS_ORDER = (
+    "WFX spinor index order: canonical Kramers pair order from kp_to_iorb; pair k uses the "
+    "1-based original DIRAC MO column kp_to_iorb[k], with unbarred then barred member. The "
+    "full C1 coefficient array is reshaped in Fortran order as "
+    "(n_ao_c1,n_mo_c1,nzc1), so AO is fastest, original DIRAC MO is next, and C1 quaternion "
+    "component is outermost. molfdir_to_spinor maps the active DENS1 order into this full "
+    "canonical spinor order."
+)
+LUCIAREL_ENERGY_CONVENTION = (
+    "native selected-root LUCIAREL KRCI FINEIG: active Davidson root eigenvalue "
+    "plus EIGSHF, in hartree; read from result/krci_luciarel/state_energy"
+)
+LUCIAREL_ROOT_TABLE_ENERGY_CONVENTION = (
+    "native selected-root LUCIAREL KRCI FINEIG: active Davidson root eigenvalue "
+    "plus EIGSHF, in hartree; read from the selected "
+    "result/krci_luciarel/root_records/<record_index>/state_energy"
+)
+LUCIAREL_NATIVE_DENSITY_CONVENTION = (
+    "D(p,q)=<a_p^+ a_q>; DENS1 creator then annihilator; NZ=1 stores one real block, "
+    "NZ=2 stores real and imaginary blocks unchanged; row-major, q fastest"
+)
+LUCIAREL_SPIN_MULTIPLICITY_STATUS = "unknown_for_relativistic_spinor_state"
+LUCIAREL_REFERENCE_SPIN_SOURCE_PREFIX = "/result/wavefunctions/scf/mobasis/occupations: "
+LUCIAREL_DENSITY_SOURCE = (
+    "LUCIAREL DENS1 recomputed from the selected current LUC root vector with "
+    "IDENSLR_STATE set explicitly"
+)
+LUCIAREL_RESTART_PROVENANCE = (
+    "RDM is recomputed after the current native KRCI solve; no SCF, MCDENS, "
+    "GASCIP, or prior-checkpoint density is used"
+)
 
 
 def file_sha256(path: Path) -> str:
@@ -44,6 +81,34 @@ def rows(values: Any, width: int, where: str) -> list[list[float]]:
     return [vector(row, width, f"{where}[{index}]") for index, row in enumerate(values)]
 
 
+def topology_search_metadata(topology: dict[str, Any]) -> dict[str, Any]:
+    """Preserve the search decision while keeping the selected points in HDF5."""
+    if "search_attempts" not in topology:
+        return {}
+    attempts = topology["search_attempts"]
+    selected_index = topology.get("selected_search_attempt_index")
+    if not isinstance(attempts, list) or type(selected_index) is not int or not 0 <= selected_index < len(attempts):
+        raise ValueError("invalid selected topology search attempt")
+    summaries = []
+    for index, attempt in enumerate(attempts):
+        if (not isinstance(attempt, dict) or attempt.get("attempt_index") != index
+                or not isinstance(attempt.get("critical_points_flat14"), list)
+                or attempt.get("n_written") != len(attempt["critical_points_flat14"])):
+            raise ValueError("invalid critical-point search attempt record")
+        summaries.append({key: value for key, value in attempt.items() if key != "critical_points_flat14"})
+    selected = attempts[selected_index]
+    for key in ("status", "search_flags", "counts_nbrc", "euler", "failed_local_tests", "density_floor",
+                "sampled_box_face_density_max", "critical_points_flat14", "cp_description_projection"):
+        if selected.get(key) != topology.get(key):
+            raise ValueError(f"selected topology search attempt disagrees with {key}")
+    return {
+        "selected_search_attempt_index": selected_index,
+        "automatic_box_expansion": topology.get("automatic_box_expansion"),
+        "bond_path_tracing": topology.get("bond_path_tracing"),
+        "search_attempts": summaries,
+    }
+
+
 def flattened(matrix: Sequence[Sequence[float]]) -> list[float]:
     return [float(value) for row in matrix for value in row]
 
@@ -63,27 +128,448 @@ def not_computed(unit: str, reason: str) -> dict[str, Any]:
     return {"unit": unit, "status": "not_computed", "value": None, "reason": reason}
 
 
-def make_result(replay_path: Path) -> dict[str, Any]:
+def selected_state(value: Any) -> dict[str, Any] | None:
+    if value is None:
+        return None
+    if isinstance(value, list) and len(value) == 2:
+        value = {"root": value[0], "kind": value[1]}
+    if not isinstance(value, dict):
+        raise ValueError("state_1rdm must identify a root and density kind")
+    if value.get("kind") == "MP2_UNRELAXED":
+        if type(value.get("wfx_state")) is not int or value["wfx_state"] != 1 or "root" in value:
+            raise ValueError("MP2 state_1rdm must identify the sole WFX ordinal")
+        return value
+    if value.get("kind") == LUCIAREL_KIND:
+        expected = {
+            "wfx_state", "root", "input_symmetry_index", "standard_symmetry_index",
+            "solver_symmetry_index", "n_representation_shift", "kind",
+        }
+        if "density_nz" in value:
+            expected.add("density_nz")
+            if type(value["density_nz"]) is not int or value["density_nz"] not in (1, 2):
+                raise ValueError("LUCIAREL state_1rdm requires a supported native DENS1 layout")
+        spin_fields = {
+            "spin_multiplicity", "spin_multiplicity_status", "reference_alpha_electrons",
+            "reference_beta_electrons", "reference_spin_projection_status",
+            "reference_spin_projection_source",
+        }
+        present_spin_fields = spin_fields & set(value)
+        if present_spin_fields:
+            if present_spin_fields != spin_fields:
+                raise ValueError("LUCIAREL state_1rdm requires the complete typed spin-reference record")
+            expected |= spin_fields
+            if (value["spin_multiplicity"] is not None
+                    or value["spin_multiplicity_status"] != LUCIAREL_SPIN_MULTIPLICITY_STATUS
+                    or value["reference_spin_projection_status"] != "reference_only"):
+                raise ValueError("LUCIAREL selected relativistic spin multiplicity must be explicitly unknown")
+            alpha = value["reference_alpha_electrons"]
+            beta = value["reference_beta_electrons"]
+            source = (LUCIAREL_REFERENCE_SPIN_SOURCE_PREFIX
+                      + f"{alpha} doubly occupied Kramers pairs in the native closed-shell SCF reference")
+            if (type(alpha) is not int or type(beta) is not int or alpha < 0 or beta < 0
+                    or alpha != beta or value["reference_spin_projection_source"] != source):
+                raise ValueError("LUCIAREL state_1rdm reference spin counts lack exact native SCF provenance")
+        if set(value) != expected:
+            raise ValueError("LUCIAREL state_1rdm must carry the exact root and three symmetry indices")
+        positive = (
+            "wfx_state", "root", "input_symmetry_index",
+            "standard_symmetry_index", "solver_symmetry_index",
+        )
+        if any(type(value.get(key)) is not int or value[key] < 1 for key in positive):
+            raise ValueError("LUCIAREL state_1rdm indices must be positive JSON integers")
+        shift = value.get("n_representation_shift")
+        if type(shift) is not int or shift < 0:
+            raise ValueError("LUCIAREL state_1rdm representation shift must be a nonnegative integer")
+        if (value["wfx_state"] != 1
+                or value["standard_symmetry_index"] != value["input_symmetry_index"] + shift):
+            raise ValueError("LUCIAREL state_1rdm has inconsistent WFX or shifted symmetry indices")
+        return value
+    root, kind = value.get("root"), value.get("kind")
+    if isinstance(root, str) and root.isdecimal():
+        root = int(root)
+    if type(root) is not int or root < 1 or kind not in (
+            "CI_UNRELAXED", "ZVEC_RELAXED", "CCSDG_LAMBDA_UNRELAXED", "KRMC_NATURAL_UNRELAXED",
+            "KRCI_GASCIP_UNRELAXED", "COSCI_GOSCIP_UNRELAXED"):
+        raise ValueError("state_1rdm must identify a positive root and a recognized density kind")
+    if kind == "COSCI_GOSCIP_UNRELAXED":
+        symmetry = value.get("symmetry")
+        if (type(value.get("wfx_state")) is not int or value["wfx_state"] != 1
+                or type(symmetry) is not int or symmetry < 1):
+            raise ValueError("COSCI state_1rdm must identify WFX ordinal 1 and a positive root/symmetry")
+    return {**value, "root": root, "kind": kind}
+
+
+def _validate_luciarel_density(metadata: dict[str, Any], state: dict[str, Any], actual_wfx_sha: str) -> None:
+    """Check the selected native DENS1 provenance before it enters a packed result."""
+    record = metadata.get("krci_luciarel_density")
+    j0 = metadata.get("j0_evidence")
+    if not isinstance(record, dict):
+        raise ValueError("LUCIAREL result lacks raw native checkpoint-density provenance")
+
+    native_layout_fields = {"density_nz", "density_convention"}
+    if "density_nz" in state:
+        if (type(record.get("density_nz")) is not int or record["density_nz"] != state["density_nz"]
+                or record.get("density_convention") != LUCIAREL_NATIVE_DENSITY_CONVENTION):
+            raise ValueError("LUCIAREL native DENS1 layout differs from the selected WFX identity")
+    elif record.keys() & native_layout_fields:
+        raise ValueError("LUCIAREL result has native DENS1 layout fields absent from the selected WFX identity")
+
+    spin_fields = {
+        "spin_multiplicity", "spin_multiplicity_status", "reference_alpha_electrons",
+        "reference_beta_electrons", "reference_spin_projection_status",
+        "reference_spin_projection_source",
+    }
+    state_spin_fields = spin_fields & set(state)
+    record_spin_fields = spin_fields & set(record)
+    if state_spin_fields:
+        if state_spin_fields != spin_fields or record_spin_fields != spin_fields:
+            raise ValueError("LUCIAREL spin provenance must be complete in both native and selected-state records")
+        for key in spin_fields:
+            if record.get(key) != state.get(key) or type(record.get(key)) is not type(state.get(key)):
+                raise ValueError(f"LUCIAREL spin provenance {key} differs from the selected WFX state")
+        alpha = record["reference_alpha_electrons"]
+        beta = record["reference_beta_electrons"]
+        if (type(alpha) is not int or type(beta) is not int
+                or alpha + beta != record.get("electron_count")):
+            raise ValueError("LUCIAREL reference-only spin counts do not close to the native electron count")
+    elif record_spin_fields:
+        raise ValueError("LUCIAREL result has spin provenance absent from the selected WFX identity")
+
+    paired_integer_fields = {
+        "wfx_state": state["wfx_state"],
+        "state_root": state["root"],
+        "input_symmetry_index": state["input_symmetry_index"],
+        "standard_symmetry_index": state["standard_symmetry_index"],
+        "solver_symmetry_index": state["solver_symmetry_index"],
+        "n_representation_shift": state["n_representation_shift"],
+    }
+    for key, expected in paired_integer_fields.items():
+        if type(record.get(key)) is not int or record[key] != expected:
+            raise ValueError(f"LUCIAREL provenance {key} differs from the selected WFX state")
+
+    for key in ("native_result_valid", "state_converged", "solver_converged", "nooccn_density_run"):
+        if type(record.get(key)) is not int or record[key] != 1:
+            raise ValueError(f"LUCIAREL native provenance requires {key}=1")
+    solver_roots = record.get("solver_n_roots")
+    if type(solver_roots) is not int or solver_roots < state["root"]:
+        raise ValueError("LUCIAREL selected root is outside the converged native solver roots")
+    if type(record.get("idenslr_state")) is not int or record["idenslr_state"] != state["root"]:
+        raise ValueError("LUCIAREL DENS1 root differs from the selected solver root")
+    if type(record.get("state_symmetry")) is not int or record["state_symmetry"] != state["input_symmetry_index"]:
+        raise ValueError("LUCIAREL source symmetry alias differs from the .CIROOTS input index")
+
+    energy_convention = record.get("energy_convention")
+    if (energy_convention != LUCIAREL_ROOT_TABLE_ENERGY_CONVENTION
+            and (energy_convention != LUCIAREL_ENERGY_CONVENTION or state["root"] != 1 or solver_roots != 1)):
+        raise ValueError("LUCIAREL energy convention does not match the selected root layout")
+    if (record.get("rdm_kind") != LUCIAREL_KIND
+            or record.get("rdm_convention") != LUCIAREL_RDM_CONVENTION
+            or record.get("basis_order") != LUCIAREL_BASIS_ORDER
+            or record.get("density_source") != LUCIAREL_DENSITY_SOURCE
+            or record.get("restart_provenance") != LUCIAREL_RESTART_PROVENANCE
+            or record.get("rdm_used_unmodified") is not True
+            or record.get("density_was_renormalized") is not False):
+        raise ValueError("LUCIAREL raw density/operator/restart provenance is unsupported or contradictory")
+    if not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S":
+        raise ValueError("LUCIAREL result lacks full-spinor J0 evidence")
+    if metadata.get("density_representation") != "selected_spinor_1rdm":
+        raise ValueError("LUCIAREL result does not identify its selected full-spinor 1-RDM")
+
+    electron_count = record.get("electron_count")
+    active_electrons = record.get("n_active_electrons")
+    active_spinors = record.get("n_active_spinors")
+    inactive_pairs = record.get("n_inactive_kramers_pairs")
+    wfx_electrons = metadata.get("wfx_electrons")
+    if (type(electron_count) is not int or type(wfx_electrons) is not int
+            or electron_count != wfx_electrons
+            or type(active_electrons) is not int or active_electrons < 0
+            or type(active_spinors) is not int or active_spinors < 1
+            or type(inactive_pairs) is not int or inactive_pairs < 0
+            or active_electrons + 2 * inactive_pairs != electron_count
+            or active_electrons > active_spinors):
+        raise ValueError("LUCIAREL active and inactive populations do not close to the WFX electron count")
+
+    kp_to_iorb = record.get("kp_to_iorb")
+    active_map = record.get("molfdir_to_spinor")
+    dimension = record.get("rdm_dimension_spinors")
+    if (type(dimension) is not int or dimension < 1
+            or not isinstance(kp_to_iorb, list) or len(kp_to_iorb) * 2 != dimension
+            or any(type(index) is not int or index < 1 for index in kp_to_iorb)
+            or len(set(kp_to_iorb)) != len(kp_to_iorb)
+            or not isinstance(active_map, list) or len(active_map) != active_spinors
+            or any(type(index) is not int or index < 1 or index > dimension for index in active_map)
+            or len(set(active_map)) != len(active_map)):
+        raise ValueError("LUCIAREL canonical Kramers-pair or active-to-spinor maps are invalid")
+
+    checkpoint_hash = record.get("checkpoint_sha256")
+    checkpoint_name = record.get("checkpoint_basename")
+    if not isinstance(checkpoint_hash, str) or re.fullmatch(r"[0-9a-f]{64}", checkpoint_hash) is None:
+        raise ValueError("LUCIAREL provenance has no valid native checkpoint SHA-256")
+    if (not isinstance(checkpoint_name, str) or not checkpoint_name
+            or Path(checkpoint_name).name != checkpoint_name):
+        raise ValueError("LUCIAREL checkpoint basename is invalid")
+
+    energy = finite(record.get("energy_hartree"), "LUCIAREL selected-root energy")
+    trace = finite(record.get("trace_from_rdm"), "LUCIAREL 1-RDM trace")
+    trace_error = finite(record.get("trace_error"), "LUCIAREL native trace error")
+    hermiticity = finite(record.get("hermiticity_residual"), "LUCIAREL Hermiticity residual")
+    occupation_min = finite(record.get("natural_occupation_min"), "LUCIAREL minimum occupation")
+    occupation_max = finite(record.get("natural_occupation_max"), "LUCIAREL maximum occupation")
+    tolerance = 1.0e-9 * max(1.0, float(electron_count))
+    if (abs(trace - electron_count) > tolerance or abs(trace_error) > tolerance
+            or hermiticity < 0.0 or occupation_min < -1.0e-12
+            or occupation_max > 1.0 + 1.0e-12 or occupation_min > occupation_max):
+        raise ValueError("LUCIAREL trace, Hermiticity or natural-occupation provenance is inconsistent")
+    source_wfx_sha = record.get("source_wfx_sha256")
+    if source_wfx_sha is not None and source_wfx_sha != actual_wfx_sha:
+        raise ValueError("LUCIAREL density provenance refers to a different WFX digest")
+
+
+def _validate_cosci_signed_channels(metadata: dict[str, Any], cosci: dict[str, Any]) -> dict[str, Any]:
+    """Validate the signed COSCI AIM channels and return scalar HDF provenance."""
+    import numpy as np
+
+    evidence = metadata.get("cosci_signed_channel_evidence")
+    if (not isinstance(evidence, dict)
+            or evidence.get("schema") != "cosci_signed_channel_replay.v1"
+            or evidence.get("qtaim_signed_weight_mode") is not True
+            or evidence.get("channel_weights_were_clipped") is not False
+            or evidence.get("source_matrix_was_modified") is not False
+            or evidence.get("density_was_renormalized") is not False):
+        raise ValueError("COSCI signed AIM replay lacks its no-clipping preservation evidence")
+    if (cosci.get("signed_roundoff_admissible") is not True
+            or cosci.get("rdm_used_unmodified") is not True
+            or cosci.get("density_was_renormalized") is not False):
+        raise ValueError("COSCI signed AIM spectrum does not carry the selected roundoff-only proof")
+    probe = evidence.get("native_behavior_probe")
+    if not isinstance(probe, dict) or probe.get("passed") is not True:
+        raise ValueError("COSCI signed AIM replay lacks a passing native negative-weight behavior probe")
+    probe_error = finite(probe.get("max_relative_error"), "native signed behavior-probe error")
+    if probe_error > 2.0e-12:
+        raise ValueError("native signed behavior probe exceeds its analytic comparison tolerance")
+
+    def matrix(name, shape):
+        values = np.asarray(evidence.get(name), dtype=np.float64)
+        if values.shape != shape or not np.all(np.isfinite(values)):
+            raise ValueError(f"COSCI signed evidence {name} has invalid shape or non-finite values")
+        return values
+
+    dimension = cosci.get("rdm_dimension_spinors")
+    support = cosci.get("rdm_eigensolver_support_spinors")
+    if type(dimension) is not int or dimension < 1 or type(support) is not int or not 1 <= support <= dimension:
+        raise ValueError("COSCI signed density has invalid WFX or eigensolver dimensions")
+    rdm_re = matrix("full_source_rdm_real", (dimension, dimension))
+    rdm_im = matrix("full_source_rdm_imag", (dimension, dimension))
+    occupations = matrix("natural_occupations_e", (support,))
+    vectors_re = matrix("natural_vectors_real", (dimension, support))
+    vectors_im = matrix("natural_vectors_imag", (dimension, support))
+    coefficients = np.asarray(evidence.get("normalized_scalar_channel_coefficients"), dtype=np.float64)
+    weights = matrix("effective_signed_channel_weights_e", (len(coefficients),))
+    primitive_centers = evidence.get("primitive_centers_zero_based")
+    primitive_angular = evidence.get("primitive_angular_momenta_xyz")
+    primitive_exponents = evidence.get("primitive_exponents_bohr_minus2")
+    channel_labels = evidence.get("channel_labels")
+    if (coefficients.ndim != 2 or coefficients.shape[0] < 1 or coefficients.shape[1] < 1
+            or not np.all(np.isfinite(coefficients))
+            or not isinstance(channel_labels, list) or len(channel_labels) != coefficients.shape[0]
+            or not isinstance(primitive_centers, list) or len(primitive_centers) != coefficients.shape[1]
+            or any(type(center) is not int or center < 0 for center in primitive_centers)
+            or not isinstance(primitive_angular, list) or len(primitive_angular) != coefficients.shape[1]
+            or any(not isinstance(item, list) or len(item) != 3
+                   or any(type(momentum) is not int or momentum < 0 for momentum in item)
+                   for item in primitive_angular)
+            or not isinstance(primitive_exponents, list) or len(primitive_exponents) != coefficients.shape[1]
+            or not np.all(np.isfinite(np.asarray(primitive_exponents, dtype=np.float64)))
+            or np.any(np.asarray(primitive_exponents, dtype=np.float64) <= 0.0)):
+        raise ValueError("COSCI signed scalar channels do not match their stored primitive basis")
+    if (not np.allclose(occupations, np.asarray(cosci.get("natural_occupations_e", occupations)), rtol=0.0, atol=0.0)
+            or int(np.count_nonzero(occupations < 0.0)) != cosci.get("negative_occupation_count")
+            or float(np.min(occupations)) != float(cosci.get("natural_occupation_min"))
+            or float(np.max(occupations)) != float(cosci.get("natural_occupation_max"))
+            or not math.isclose(float(-occupations[occupations < 0.0].sum()),
+                                float(cosci.get("negative_occupation_l1", 0.0)), rel_tol=1e-8, abs_tol=1e-30)):
+        raise ValueError("COSCI signed HDF channels disagree with the recorded occupation proof")
+    bound = float(cosci.get("occupation_bound_tolerance", math.nan))
+    negative_l1 = float(-occupations[occupations < 0.0].sum())
+    if (not math.isfinite(bound) or bound <= 0.0 or negative_l1 > bound
+            or float(np.min(occupations)) < -bound):
+        raise ValueError("COSCI signed HDF occupations exceed their roundoff-only admissibility bound")
+    source_rdm = rdm_re + 1j * rdm_im
+    eigenvectors = vectors_re + 1j * vectors_im
+    reconstructed = (eigenvectors * occupations[None, :]) @ eigenvectors.conj().T
+    residual = reconstructed - source_rdm
+    residual_max = float(np.max(np.abs(residual)))
+    residual_frobenius = float(np.linalg.norm(residual))
+    recorded_max = finite(cosci.get("rdm_spectral_reconstruction_max_abs"),
+                          "COSCI spectral reconstruction maximum residual")
+    recorded_frobenius = finite(cosci.get("rdm_spectral_reconstruction_frobenius"),
+                                 "COSCI spectral reconstruction Frobenius residual")
+    reconstruction_bound = 100.0 * np.finfo(np.float64).eps * dimension * max(
+        1.0, float(np.max(np.abs(source_rdm)))
+    )
+    if (recorded_max < 0.0 or recorded_frobenius < 0.0
+            or not math.isfinite(residual_max) or not math.isfinite(residual_frobenius)
+            or recorded_max > reconstruction_bound or recorded_frobenius > reconstruction_bound
+            or residual_max > reconstruction_bound or residual_frobenius > reconstruction_bound):
+        raise ValueError("COSCI signed HDF eigensystem exceeds its scale-based spectral residual bound")
+    if int(np.count_nonzero(weights < 0.0)) != evidence.get("negative_channel_count"):
+        raise ValueError("COSCI signed channel count disagrees with its HDF evidence")
+    recorded_negative_weight = finite(evidence.get("negative_channel_weight_sum_e"),
+                                      "COSCI negative channel-weight sum")
+    actual_negative_weight = float(np.sum(weights[weights < 0.0]))
+    if not math.isclose(recorded_negative_weight, actual_negative_weight, rel_tol=1.0e-12, abs_tol=1.0e-30):
+        raise ValueError("COSCI negative channel weights disagree with their scalar proof")
+
+    return {
+        key: value for key, value in evidence.items()
+        if key not in {
+            "full_source_rdm_real", "full_source_rdm_imag", "natural_occupations_e",
+            "natural_vectors_real", "natural_vectors_imag", "normalized_scalar_channel_coefficients",
+            "effective_signed_channel_weights_e", "primitive_centers_zero_based",
+            "primitive_angular_momenta_xyz", "primitive_exponents_bohr_minus2",
+        }
+    }
+
+
+def make_result(replay_path: Path, wfx_override: Path | None = None) -> dict[str, Any]:
     replay_bytes = replay_path.read_bytes()
     replay = json.loads(replay_bytes)
-    wfx_path = Path(replay["wfx"]).resolve(strict=True)
+    wfx_path = (wfx_override or Path(replay["wfx"])).resolve(strict=True)
     actual_wfx_sha = file_sha256(wfx_path)
     if actual_wfx_sha != replay.get("wfx_sha256"):
         raise ValueError("WFX digest does not match the replay record")
 
     metadata = replay
+    state = selected_state(metadata.get("state_1rdm"))
+    cosci_signed_evidence = None
+    if state is not None and state["kind"] == "CCSDG_LAMBDA_UNRELAXED":
+        ccsdg = metadata.get("ccsdg_density")
+        j0 = metadata.get("j0_evidence")
+        if (not isinstance(ccsdg, dict) or ccsdg.get("kind") != state["kind"]
+                or ccsdg.get("selected_root") != state["root"]
+                or ccsdg.get("rdm_used_unmodified") is not True
+                or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
+            raise ValueError("CCSDG result lacks matching selected-root density and J0 evidence")
+    if state is not None and state["kind"] == "KRMC_NATURAL_UNRELAXED":
+        krmc = metadata.get("krmc_natural_density")
+        j0 = metadata.get("j0_evidence")
+        if (not isinstance(krmc, dict) or krmc.get("kind") != state["kind"]
+                or krmc.get("state_root") != state["root"] or krmc.get("selected_root") != state["root"]
+                or krmc.get("electron_count") != metadata.get("wfx_electrons")
+                or krmc.get("rdm_used_unmodified") is not True or krmc.get("density_was_renormalized") is not False
+                or metadata.get("density_representation") != "selected_spinor_1rdm"
+                or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
+            raise ValueError("KR-MCSCF result lacks matching selected natural spinor density evidence")
+    if state is not None and state["kind"] == "KRCI_GASCIP_UNRELAXED":
+        krci = metadata.get("krci_gascip_density")
+        j0 = metadata.get("j0_evidence")
+        symmetry = state.get("symmetry")
+        if (type(symmetry) is not int or symmetry < 1 or state.get("wfx_state") != 1
+                or not isinstance(krci, dict) or krci.get("wfx_state") != state["wfx_state"]
+                or krci.get("state_root") != state["root"] or krci.get("selected_root") != state["root"]
+                or krci.get("state_symmetry") != symmetry
+                or krci.get("electron_count") != metadata.get("wfx_electrons")
+                or krci.get("rdm_used_unmodified") is not True or krci.get("density_was_renormalized") is not False
+                or metadata.get("density_representation") != "selected_spinor_1rdm"
+                or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
+            raise ValueError("KRCI GASCIP result lacks matching selected-root spinor density and J0 evidence")
+    if state is not None and state["kind"] == LUCIAREL_KIND:
+        _validate_luciarel_density(metadata, state, actual_wfx_sha)
+    if state is not None and state["kind"] == "COSCI_GOSCIP_UNRELAXED":
+        cosci = metadata.get("cosci_trdm_density")
+        j0 = metadata.get("j0_evidence")
+        symmetry = state["symmetry"]
+        if (not isinstance(cosci, dict) or cosci.get("kind") != state["kind"]
+                or cosci.get("density_kind") != state["kind"]
+                or cosci.get("density_type") != "CI_UNRELAXED_DIAGONAL_STANDALONE_COSCI_GOSCIP_1RDM"
+                or cosci.get("source_program") != "SY_PAMGOS"
+                or cosci.get("wfx_state") != 1 or cosci.get("selected_wfx_state") != 1
+                or cosci.get("state_root") != state["root"]
+                or cosci.get("selected_state_root") != state["root"]
+                or cosci.get("state_symmetry") != symmetry
+                or cosci.get("selected_state_symmetry") != symmetry
+                or cosci.get("source_wfx_sha256") != actual_wfx_sha
+                or cosci.get("electron_count") != metadata.get("wfx_electrons")
+                or cosci.get("rdm_used_unmodified") is not True
+                or cosci.get("density_was_renormalized") is not False
+                or cosci.get("exact_zero_support_restriction") is not True
+                or metadata.get("density_representation") != "selected_spinor_1rdm"
+                or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
+            raise ValueError("COSCI result lacks matching root/symmetry, WFX digest or selected-spinor evidence")
+        if cosci.get("negative_occupation_count", 0) > 0:
+            cosci_signed_evidence = _validate_cosci_signed_channels(metadata, cosci)
+    if state is not None and state["kind"] == "MP2_UNRELAXED":
+        mp2 = metadata.get("mp2_unrelaxed_density")
+        j0 = metadata.get("j0_evidence")
+        if (not isinstance(mp2, dict) or mp2.get("wfx_state") != state["wfx_state"]
+                or mp2.get("reference_density_added") != 1
+                or mp2.get("reference_electrons") != metadata.get("wfx_electrons")
+                or abs(finite(mp2.get("density_trace"), "MP2 density trace") -
+                       finite(metadata.get("wfx_electrons"), "WFX electron count")) > 1e-8
+                or mp2.get("rdm_used_unmodified") is not True or mp2.get("density_was_renormalized") is not False
+                or metadata.get("density_representation") != "selected_spinor_1rdm"
+                or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
+            raise ValueError("MP2 result lacks matching total spinor density and J0 evidence")
+    selector = "Density-gradient critical points and basins from the archived DIRAC WFX state."
+    if state is not None:
+        if state["kind"] == "MP2_UNRELAXED":
+            selector = "Density-gradient critical points and basins from the unrelaxed MP2 ground-state density."
+        elif state["kind"] == "KRCI_GASCIP_UNRELAXED":
+            selector = (f"Density-gradient critical points and basins from KRCI GASCIP root {state['root']}"
+                        f" in symmetry sector {state['symmetry']}.")
+        elif state["kind"] == LUCIAREL_KIND:
+            selector = (
+                f"Density-gradient critical points and basins from LUCIAREL KRCI root {state['root']}: "
+                f".CIROOTS input symmetry {state['input_symmetry_index']}, standard root-table symmetry "
+                f"{state['standard_symmetry_index']}, LUCIAREL solver symmetry {state['solver_symmetry_index']} "
+                f"(representation shift {state['n_representation_shift']})."
+            )
+        elif state["kind"] == "COSCI_GOSCIP_UNRELAXED":
+            selector = (f"Density-gradient critical points and basins from standalone COSCI/GOSCIP root "
+                        f"{state['root']} in symmetry sector {state['symmetry']}.")
+        else:
+            selector = f"Density-gradient critical points and basins from root {state['root']} ({state['kind']})."
     topology = metadata["topology"]
     basin_result = metadata.get("basin_integration")
     if basin_result is not None and not isinstance(basin_result, dict):
         raise ValueError("basin_integration must be an object when present")
+    basin_reuse = metadata.get("basin_integration_reuse")
+    if basin_reuse is not None:
+        if not isinstance(basin_reuse, dict) or basin_reuse.get("reused") is not True or basin_result is None:
+            raise ValueError("basin_integration_reuse must identify a reused basin integration")
+        for key in ("source_wfx_sha256", "source_result_sha256", "source_manifest_sha256", "source_hdf5_sha256",
+                    "field_sha256", "topology_sha256"):
+            digest = basin_reuse.get(key)
+            if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+                raise ValueError(f"basin_integration_reuse has no valid {key}")
+        if (basin_reuse.get("qtaim_library_sha256") != metadata.get("library_sha256")
+                or basin_reuse.get("qtaim_worker_ceiling") != metadata.get("qtaim_worker_ceiling")
+                or basin_reuse.get("basin_symmetry_mode") != metadata.get("basin_symmetry_mode")):
+            raise ValueError("reused basin integration has different library, worker or symmetry provenance")
 
     nuclei = rows(metadata["coordinates_bohr"], 3, "coordinates_bohr")
     charges = [finite(value, f"nuclear_charges[{index}]")
                for index, value in enumerate(metadata["nuclear_charges"])]
     if len(nuclei) != len(charges):
         raise ValueError("nuclear coordinate and charge counts differ")
+    with wfx_path.open(encoding="utf-8", errors="replace") as stream:
+        wfx_header = stream.read(65536)
+    names = re.search(r"<Nuclear Names>\s*(.*?)\s*</Nuclear Names>", wfx_header, flags=re.S)
+    nuclear_labels = [line.strip() for line in names[1].splitlines() if line.strip()] if names else []
+    if len(nuclear_labels) != len(nuclei):
+        nuclear_labels = []
 
     critical_points = rows(topology["critical_points_flat14"], 14, "critical_points_flat14")
+    cp_projection = topology.get("cp_description_projection")
+    if cp_projection is not None:
+        if not isinstance(cp_projection, dict):
+            raise ValueError("CP description projection must be an object")
+        requested, active, count = (cp_projection.get(key) for key in
+                                    ("requested", "exact_operation_path", "descriptions_projected"))
+        if (type(requested) is not bool or type(active) is not bool or type(count) is not int or count < 0
+                or (active and not requested) or (count and not active)
+                or cp_projection.get("seed_schedule") != "full"):
+            raise ValueError("invalid CP description projection report")
     basins = basin_result["basins"] if basin_result is not None else []
 
     arrays: dict[str, Any] = {}
@@ -97,7 +583,53 @@ def make_result(replay_path: Path) -> dict[str, Any]:
     store("nuclear_coordinates", flattened(nuclei), [len(nuclei), 3], "bohr",
           "Nuclear coordinates in the Cartesian molecular frame.")
     store("nuclear_charges", charges, [len(charges)], "elementary_charge",
-          "Nuclear charges associated with the WFX centers.")
+          "Charges recorded by the WFX, including effective charges in pseudopotential calculations.")
+
+    cosci_signed_array_refs = None
+    if cosci_signed_evidence is not None:
+        evidence = metadata["cosci_signed_channel_evidence"]
+        dimension = len(evidence["full_source_rdm_real"])
+        support = len(evidence["natural_occupations_e"])
+        channel_count = len(evidence["effective_signed_channel_weights_e"])
+        primitive_count = len(evidence["primitive_centers_zero_based"])
+        channel_coefficients = evidence["normalized_scalar_channel_coefficients"]
+        if len(channel_coefficients) != channel_count or any(len(row) != primitive_count for row in channel_coefficients):
+            raise ValueError("COSCI signed channel coefficient array has inconsistent dimensions")
+        cosci_signed_array_refs = {
+            "source_rdm_real": "cosci_source_rdm_real",
+            "source_rdm_imag": "cosci_source_rdm_imag",
+            "natural_occupations": "cosci_natural_occupations",
+            "natural_vectors_real": "cosci_natural_vectors_real",
+            "natural_vectors_imag": "cosci_natural_vectors_imag",
+            "normalized_channel_coefficients": "cosci_normalized_channel_coefficients",
+            "effective_signed_channel_weights": "cosci_effective_signed_channel_weights",
+            "primitive_centers": "cosci_primitive_centers",
+            "primitive_angular_momenta": "cosci_primitive_angular_momenta",
+            "primitive_exponents": "cosci_primitive_exponents",
+        }
+        store(cosci_signed_array_refs["source_rdm_real"], flattened(evidence["full_source_rdm_real"]),
+              [dimension, dimension], "electron", "Real part of the complete source COSCI spinor 1-RDM.")
+        store(cosci_signed_array_refs["source_rdm_imag"], flattened(evidence["full_source_rdm_imag"]),
+              [dimension, dimension], "electron", "Imaginary part of the complete source COSCI spinor 1-RDM.")
+        store(cosci_signed_array_refs["natural_occupations"], evidence["natural_occupations_e"],
+              [support], "electron", "Unclipped signed eigenvalues of the exact-support COSCI 1-RDM.")
+        store(cosci_signed_array_refs["natural_vectors_real"], flattened(evidence["natural_vectors_real"]),
+              [dimension, support], "1", "Real part of the retained complex natural-spinor eigenvectors.")
+        store(cosci_signed_array_refs["natural_vectors_imag"], flattened(evidence["natural_vectors_imag"]),
+              [dimension, support], "1", "Imaginary part of the retained complex natural-spinor eigenvectors.")
+        store(cosci_signed_array_refs["normalized_channel_coefficients"], flattened(channel_coefficients),
+              [channel_count, primitive_count], "basis_coefficient",
+              "Overlap-normalized real scalar channels used by the native signed-weight AIM kernel.")
+        store(cosci_signed_array_refs["effective_signed_channel_weights"], evidence["effective_signed_channel_weights_e"],
+              [channel_count], "electron", "Signed channel weights after overlap normalization; no clipping.")
+        store(cosci_signed_array_refs["primitive_centers"], evidence["primitive_centers_zero_based"],
+              [primitive_count], "index", "Zero-based nuclear center indices for the stored scalar channels.")
+        store(cosci_signed_array_refs["primitive_angular_momenta"],
+              flattened(evidence["primitive_angular_momenta_xyz"]), [primitive_count, 3], "1",
+              "Cartesian primitive angular momenta for the stored scalar channels.")
+        store(cosci_signed_array_refs["primitive_exponents"], evidence["primitive_exponents_bohr_minus2"],
+              [primitive_count], "bohr^-2", "Gaussian exponents for the stored scalar channels.")
+        cosci_signed_evidence["hdf5_arrays"] = cosci_signed_array_refs
 
     cp_coordinates = [point[:3] for point in critical_points]
     store("critical_point_coordinates", flattened(cp_coordinates), [len(critical_points), 3], "bohr")
@@ -200,6 +732,13 @@ def make_result(replay_path: Path) -> dict[str, Any]:
         raise ValueError("counts_nbrc must have four entries")
     geometry = {"nuclear_attractors": int(counts[0]), "bond_critical_points": int(counts[1]),
                 "ring_critical_points": int(counts[2]), "cage_critical_points": int(counts[3])}
+    basin_projection = basin_result.get("symmetry_projection") if basin_result is not None else None
+    if basin_projection is not None:
+        if (not isinstance(basin_projection, dict)
+                or basin_projection.get("requested_mode") != metadata.get("basin_symmetry_mode")
+                or not isinstance(basin_projection.get("basins"), list)
+                or len(basin_projection["basins"]) != len(basins)):
+            raise ValueError("native symmetry report disagrees with replay mode or basin rows")
     basin_audit = [{
         "center_bohr": basin["center_bohr"], "converged": bool(basin["converged"]),
         "rays": int(basin["rays"]), "unconverged_panels": int(basin["unconverged_panels"]),
@@ -217,6 +756,9 @@ def make_result(replay_path: Path) -> dict[str, Any]:
         "n_non_nuclear": int(basin_result["n_non_nuclear"]),
         "n_unconverged": int(basin_result["n_unconverged"]),
         "basin_audit": basin_audit,
+        **({"symmetry_mode": metadata["basin_symmetry_mode"]} if "basin_symmetry_mode" in metadata else {}),
+        **({"symmetry_projection": basin_projection} if basin_projection is not None else {}),
+        **({"reuse": basin_reuse} if basin_reuse is not None else {}),
     } if basin_result is not None else {
         "status": "not_computed",
         "reason": "This replay was requested in topology-only mode.",
@@ -242,7 +784,7 @@ def make_result(replay_path: Path) -> dict[str, Any]:
         },
         "selection": {
             "field": metadata["density"],
-            "selector": "Density-gradient critical points and basins from the archived DIRAC WFX state.",
+            "selector": selector,
             "frame": {"id": "molecular_cartesian_bohr",
                       "description": "Cartesian frame and coordinates as recorded in the DIRAC WFX."},
             "units": {"coordinate": "bohr", "density": "electron/bohr^3", "population": "electron",
@@ -251,7 +793,15 @@ def make_result(replay_path: Path) -> dict[str, Any]:
         "quantities": quantities,
         "arrays": arrays,
         "metadata": {
+            **({"state_1rdm": state} if state is not None else {}),
+            **{key: metadata[key] for key in ("density_representation", "ccsdg_density", "krmc_natural_density",
+                                              "krci_gascip_density", "krci_luciarel_density", "cosci_trdm_density",
+                                              "mp2_unrelaxed_density", "j0_evidence")
+               if key in metadata},
+            **({"cosci_signed_channel_evidence": cosci_signed_evidence}
+               if cosci_signed_evidence is not None else {}),
             "hamiltonian": metadata.get("hamiltonian"),
+            **({"nuclear_labels": nuclear_labels} if nuclear_labels else {}),
             "wfx_title": metadata.get("input_title"),
             "wfx_electrons": metadata.get("wfx_electrons"),
             "n_raw_primitives": metadata.get("n_raw_primitives"),
@@ -259,6 +809,10 @@ def make_result(replay_path: Path) -> dict[str, Any]:
             "qtaim_library_sha256": metadata.get("library_sha256"),
             "qtaim_worker_ceiling": metadata.get("qtaim_worker_ceiling"),
             "probe_max_abs_delta": metadata.get("probe_max_abs_delta"),
+            **({"verified_coordinate_symmetries": metadata["verified_coordinate_symmetries"]}
+               if "verified_coordinate_symmetries" in metadata else {}),
+            **({"coordinate_symmetry_unavailable": metadata["coordinate_symmetry_unavailable"]}
+               if "coordinate_symmetry_unavailable" in metadata else {}),
             "qtaim_commit": commit,
             "replay_result_uri": str(replay_path.resolve()),
             "replay_result_sha256": hashlib.sha256(replay_bytes).hexdigest(),
@@ -271,8 +825,12 @@ def make_result(replay_path: Path) -> dict[str, Any]:
                 "density_floor": topology["density_floor"],
                 "requested_box_margin_bohr": topology.get("requested_box_margin_bohr"),
                 "sampled_box_face_density_max": topology.get("sampled_box_face_density_max"),
+                **topology_search_metadata(topology),
                 "critical_points": cp_records,
                 "bond_paths": bond_paths,
+                **({"cp_description_projection": cp_projection} if cp_projection is not None else {}),
+                **({"projected_bond_halves": topology["projected_bond_halves"]}
+                   if "projected_bond_halves" in topology else {}),
             },
             "basin_integration": basin_metadata,
         },
@@ -283,9 +841,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay_result", type=Path, help="complete result.json from replay_wfx.py")
     parser.add_argument("output", type=Path, help="packed qtaim.result.v1 JSON manifest")
+    parser.add_argument("--wfx", type=Path, help="copy of the replay's WFX with the same SHA-256")
     parser.add_argument("--hdf5", help="sibling HDF5 filename; defaults to OUTPUT stem plus .h5")
     args = parser.parse_args()
-    document = make_result(args.replay_result.resolve(strict=True))
+    document = make_result(args.replay_result.resolve(strict=True), args.wfx)
     hdf5_name = args.hdf5 or f"{args.output.stem}.h5"
     packed = rio.pack_hdf5(document, args.output, hdf5_name)
     rio.validate_hdf5(packed, args.output)

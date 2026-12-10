@@ -334,6 +334,116 @@ static int qtaim_flow_trace(const qtaim_flow_state *state, double y[QTAIM_FLOW_D
     return 7;
 }
 
+/* This deliberately recognizes only a one-centre spherical density. Every
+ * AO primitive is then radial about the nucleus, so every orbital and the
+ * scalar density (including EDF restoration) are exactly rotation invariant,
+ * independent of the MO coefficients. Geometry alone is not a certificate. */
+static int qtaim_flow_has_spherical_density(const qtaim_wfn *wfn, const double center[3])
+{
+    if (!wfn || !center || wfn->n_atoms != 1 || wfn->nao <= 0 || !wfn->atom_xyz ||
+        !wfn->ao_term_off || !wfn->terms) return 0;
+    for (int32_t axis = 0; axis < 3; ++axis) {
+        if (center[axis] != wfn->atom_xyz[axis]) return 0;
+    }
+    const int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    if (n_terms <= 0) return 0;
+    for (int32_t i = 0; i < n_terms; ++i) {
+        const qtaim_prim_term *term = &wfn->terms[i];
+        if (term->exp_xyz[0] != 0 || term->exp_xyz[1] != 0 || term->exp_xyz[2] != 0) return 0;
+        for (int32_t axis = 0; axis < 3; ++axis) {
+            if (term->center[axis] != center[axis]) return 0;
+        }
+    }
+    if (wfn->n_edf < 0 || (wfn->n_edf > 0 && !wfn->edf_terms)) return 0;
+    for (int32_t i = 0; i < wfn->n_edf; ++i) {
+        const qtaim_edf_term *term = &wfn->edf_terms[i];
+        if (term->exp_xyz[0] != 0 || term->exp_xyz[1] != 0 || term->exp_xyz[2] != 0) return 0;
+        for (int32_t axis = 0; axis < 3; ++axis) {
+            if (term->center[axis] != center[axis]) return 0;
+        }
+    }
+    return 1;
+}
+
+static int qtaim_flow_integrate_spherical(const qtaim_wfn *wfn, const double center[3], const double origin[3],
+                                          double beta, double cutoff, double step_tolerance,
+                                          double population_tolerance, int32_t max_radial_panels,
+                                          qtaim_basin_flow_result *result)
+{
+    const size_t nao = (size_t)wfn->nao;
+    if (nao == 0 || nao > SIZE_MAX / (10u * sizeof(double)) ||
+        (size_t)max_radial_panels > SIZE_MAX / sizeof(qtaim_flow_radial_panel)) return QTAIM_ERR_RANGE;
+    double *scratch = (double *)malloc(10u * nao * sizeof(double));
+    qtaim_flow_radial_panel *panels = (qtaim_flow_radial_panel *)malloc(
+        (size_t)max_radial_panels * sizeof(*panels));
+    if (!scratch || !panels) {
+        free(scratch);
+        free(panels);
+        return QTAIM_ERR_NOMEM;
+    }
+
+    qtaim_flow_state state = {wfn, origin, scratch};
+    qtaim_flow_stream stream = {0};
+    const double normal[3] = {0.0, 0.0, 1.0};
+    double y[QTAIM_FLOW_DIM] = {center[0], center[1], center[2] + beta};
+    double derivative[QTAIM_FLOW_DIM];
+    int status = 0;
+    if (!qtaim_flow_rhs(&state, y, derivative)) {
+        status = 2;
+    } else {
+        stream.launch_outward = derivative[0] * normal[0] + derivative[1] * normal[1] + derivative[2] * normal[2];
+        if (!(stream.launch_outward > 0.0)) {
+            status = 2;
+        } else {
+            y[3] = log(beta * beta * stream.launch_outward);
+            status = qtaim_flow_trace(&state, y, cutoff, step_tolerance, &stream);
+            if (!status) {
+                const double radial_tolerance = population_tolerance / (16.0 * QTAIM_PI);
+                status = qtaim_flow_integrate_core(&state, center, normal, beta, radial_tolerance,
+                                                    max_radial_panels, panels, &stream);
+            }
+        }
+    }
+
+    memset(result->estimated_error, 0, sizeof(result->estimated_error));
+    memset(result->estimated_angular_error, 0, sizeof(result->estimated_angular_error));
+    memset(result->estimated_radial_error, 0, sizeof(result->estimated_radial_error));
+    result->N = 0.0;
+    result->G = 0.0;
+    result->K = 0.0;
+    result->dipole[0] = result->dipole[1] = result->dipole[2] = 0.0;
+    if (!status) {
+        const double sphere = 4.0 * QTAIM_PI;
+        result->N = sphere * stream.value[0];
+        result->G = sphere * stream.value[4];
+        result->K = sphere * stream.value[5];
+        result->estimated_radial_error[0] = sphere * stream.radial_error[0];
+        result->estimated_radial_error[4] = sphere * stream.radial_error[4];
+        result->estimated_radial_error[5] = sphere * stream.radial_error[5];
+        memcpy(result->estimated_error, result->estimated_radial_error, sizeof(result->estimated_error));
+    }
+    result->L = result->K - result->G;
+    result->q = result->nuclear_charge - result->N;
+    result->minimum_launch_outward = stream.launch_outward;
+    result->maximum_flow_parameter = stream.parameter;
+    result->n_streams = 1;
+    result->n_flow_steps = stream.steps;
+    result->n_failed_streams = status ? 1 : 0;
+    result->n_angular_patches = 1;
+    double max_scaled_error = 0.0;
+    for (int32_t i = 0; i < QTAIM_FLOW_PROPERTIES; ++i) {
+        const double value = i == 0 ? result->N : i == 4 ? result->G : i == 5 ? result->K : 0.0;
+        const double error = result->estimated_error[i];
+        const double scale = i == 0 ? 1.0 : fmax(1.0, fabs(value));
+        max_scaled_error = fmax(max_scaled_error, error / scale);
+    }
+    result->converged = status == 0 && max_scaled_error <= population_tolerance;
+    result->status = result->converged ? QTAIM_OK : QTAIM_ERR_CONVERGE;
+    free(panels);
+    free(scratch);
+    return result->status;
+}
+
 static double qtaim_flow_angular_coordinate(double lo, double hi, int32_t node)
 {
     return 0.5 * (lo + hi + (hi - lo) * qtaim_flow_angular_node[node]);
@@ -523,6 +633,11 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     if (max_patches > 4096 || !(beta > 0.0) || !(cutoff > 0.0) ||
         !(step_tolerance > 0.0) || !(population_tolerance > 0.0)) return QTAIM_ERR_ARG;
     if (max_patches < initial_count) return QTAIM_ERR_CONVERGE;
+    if (result->atom_index == 0 && qtaim_flow_has_spherical_density(wfn, center) &&
+        origin[0] == center[0] && origin[1] == center[1] && origin[2] == center[2]) {
+        return qtaim_flow_integrate_spherical(wfn, center, origin, beta, cutoff, step_tolerance,
+                                               population_tolerance, max_radial_panels, result);
+    }
     qtaim_flow_patch *patches = (qtaim_flow_patch *)calloc((size_t)max_patches, sizeof(*patches));
     qtaim_flow_patch_rank *rank = (qtaim_flow_patch_rank *)calloc((size_t)max_patches, sizeof(*rank));
     if (!patches || !rank) { free(patches); free(rank); return QTAIM_ERR_NOMEM; }
@@ -740,15 +855,22 @@ static int qtaim_flow_check_launch_sphere(const qtaim_wfn *wfn, const double cen
     if (!scratch) return 0;
     qtaim_flow_state state = {wfn, center, scratch};
     const double golden_angle = QTAIM_PI * (3.0 - sqrt(5.0));
+    const int spherical = qtaim_flow_has_spherical_density(wfn, center);
+    const int32_t n_sample = spherical ? 1 : N_SAMPLE;
     int passed = 0;
     for (int32_t shrink = 0; shrink < MAX_SHRINK && !passed; ++shrink) {
         passed = 1;
         double min_out = DBL_MAX;
-        for (int32_t i = 0; i < N_SAMPLE; ++i) {
-            const double z = 1.0 - 2.0 * ((double)i + 0.5) / (double)N_SAMPLE;
-            const double r = sqrt(fmax(0.0, 1.0 - z * z));
-            const double phi = golden_angle * (double)i;
-            const double normal[3] = {r * cos(phi), r * sin(phi), z};
+        for (int32_t i = 0; i < n_sample; ++i) {
+            double normal[3];
+            if (spherical) {
+                normal[0] = 0.0; normal[1] = 0.0; normal[2] = 1.0;
+            } else {
+                const double z = 1.0 - 2.0 * ((double)i + 0.5) / (double)N_SAMPLE;
+                const double r = sqrt(fmax(0.0, 1.0 - z * z));
+                const double phi = golden_angle * (double)i;
+                normal[0] = r * cos(phi); normal[1] = r * sin(phi); normal[2] = z;
+            }
             double xyz[3], rho = 0.0, grad[3], hess[9], lap = 0.0, G = 0.0, K = 0.0;
             for (int32_t k = 0; k < 3; ++k) xyz[k] = center[k] + *beta * normal[k];
             qtaim_flow_fields(&state, xyz, &rho, grad, hess, &lap, &G, &K);

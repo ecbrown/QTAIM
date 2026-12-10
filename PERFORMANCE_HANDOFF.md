@@ -1333,6 +1333,8 @@ unresolved same-owner intervals and incomplete saddle charts.
   residual and basin error estimates.
 - [x] Preserve unconverged BK-only data through the explicit `_flow` API; do
   not normalize atomic populations or force closure.
+- [x] Contract BK launch and angular work for the exactly certified one-centre
+  s-only spherical-density case.
 
 **Next scientific and performance work**
 
@@ -1363,6 +1365,31 @@ unresolved same-owner intervals and incomplete saddle charts.
 The BK default is implemented and callable now. Independent per-basin
 validation, difficult-saddle native charts, and external code comparisons
 remain open before a release or a passed site review.
+
+#### Exact one-centre spherical BK reduction (2026-12-10)
+
+The native BK path now certifies a deliberately narrow spherical case: one
+nucleus, every Gaussian basis term s-type and exactly co-centred there, and
+every EDF term (if present) also s-type and co-centred. The nuclear attractor
+and moment origin must equal that centre. This proves the scalar density and
+its gradient-flow integrand are rotation invariant independent of the MO
+coefficients; nuclear geometry alone is not used as evidence. The launch
+preflight uses one representative direction, and the basin quadrature uses
+one streamline multiplied by 4π. The dipole about the centre and the angular
+estimate are zero by this exact symmetry. The branch retains the radial error
+and stream failure state; it does not force charge closure.
+
+The focused four-native-thread regression constructs a normalized one-Gaussian
+He-like density (\(\alpha=0.8\), occupation 2) and checks N, G, and K against
+analytic integrals truncated at the requested density cutoff. At the same
+compiler settings, thread count, WFN, and tolerances, the pre-change full
+angular path at `4c4f966` used 4,704 streams, 89,376 flow steps, and 64 patches;
+the spherical path used 1 stream, 19 steps, and 1 reduced patch. N/G/K changed
+by at most 1.8×10⁻¹⁵ in their reported units. Adding unused p basis functions
+to the same density deliberately fails the conservative certificate and
+retains the angular path. This is a synthetic one-centre work-count
+comparison, not a molecular timing result or a certificate of topology
+completeness or cutoff-tail error.
 
 #### Whole-space Gaussian controls
 
