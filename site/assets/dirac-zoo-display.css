@@ -403,7 +403,11 @@ main.article:has(#case-list) #dirac-zoo-contours .dzc-details {
   line-height: 1.4;
 }
 
-main.article:has(#case-list) #dirac-zoo-contours .dzc-details li { line-height: 1.4; }
+main.article:has(#case-list) #dirac-zoo-contours .dzc-details li {
+  min-width: 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 
 main.article:has(#case-list) #dirac-zoo-contours .dzc-readout {
   min-height: 0;
@@ -700,6 +704,8 @@ main.article:has(#case-list) #field-plane-controls label {
   white-space: normal;
 }
 
+main.article:has(#case-list) #field-plane-controls label { flex-basis: 100%; }
+
 main.article:has(#case-list) #symmetry-plane-controls input[type="checkbox"],
 main.article:has(#case-list) #ias-controls input[type="checkbox"],
 main.article:has(#case-list) #field-plane-controls input[type="checkbox"] {
@@ -749,7 +755,7 @@ main.article:has(#case-list) #case-provenance dt {
 }
 
 main.article:has(#case-list) #case-provenance dd { color: var(--fg); }
-main.article:has(#case-list) #case-files { grid-area: files; max-width: 85ch; color: var(--muted); font-size: 13px; line-height: 1.55; }
+main.article:has(#case-list) #case-files { grid-area: files; max-width: 85ch; color: var(--muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
 main.article:has(#case-list) > #case-detail > p:has(#download-data) { grid-area: download; max-width: none; margin: 0; }
 
 main.article:has(#case-list) #download-data {
@@ -815,8 +821,24 @@ main.article:has(#case-list) :is(a, button, input, select, canvas):focus-visible
   main.article:has(#case-list) .case-list { max-height: 22rem; padding-left: 28px; }
   main.article:has(#case-list) #molecular-graph { height: clamp(320px, 92vw, 440px); }
   main.article:has(#case-list) #dirac-zoo-contours { min-height: 0; padding: 10px; }
-  main.article:has(#case-list) #dirac-zoo-contours .dzc-head { align-items: stretch; }
-  main.article:has(#case-list) #dirac-zoo-contours .dzc-plane-select { width: 100%; min-width: 0; }
+  main.article:has(#case-list) #dirac-zoo-contours .dzc-root {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main.article:has(#case-list) #dirac-zoo-contours .dzc-root > * { min-width: 0; }
+  main.article:has(#case-list) #dirac-zoo-contours .dzc-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  main.article:has(#case-list) #dirac-zoo-contours .dzc-plane-select {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  main.article:has(#case-list) #dirac-zoo-contours .dzc-svg { box-sizing: border-box; max-width: 100%; }
   main.article:has(#case-list) #dirac-zoo-contours .dzc-legend { grid-template-columns: minmax(0, 1fr); }
   main.article:has(#case-list) .scene-controls { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   main.article:has(#case-list) .scene-control-row { gap: 8px 11px; }
