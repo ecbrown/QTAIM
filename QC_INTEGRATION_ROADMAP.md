@@ -10,7 +10,7 @@ Keep the official Git history so later upstream changes can be merged and checke
 | [ChronusQ](https://github.com/xsligroup/chronusq_public) | Compare a matched four-component molecular state with DIRAC. | Export the native spinor 1-RDM or equivalent natural spinors. Check component order, large and small components, normalized trace, picture change where applicable, and pointwise \(J_e^0\). |
 | [CNEO PySCF](https://github.com/theorychemyang/pyscf) | A shared-proton control with independently checked electronic and proton densities. | Export a WFX for the electronic sector and bind it to the native, separately normalized nuclear density matrices and their bases. Preserve species and isotope labels, masses, and the precise weighting used to construct the AIM field. |
 | [Quantum ESPRESSO](https://gitlab.com/QEF/q-e) | fcc Au compared with an all-electron Elk calculation at matched lattice and functional settings. | Preserve the native plane-wave or reconstructed PAW density with the cell, k-point weights, occupations, cutoffs, density convention and core treatment. Report grid refinement and each field's normalization. |
-| [Psi4](https://github.com/psi4/psi4) | A molecular coupled-cluster state with an independently evaluated native density. | Export WFX from the chosen native 1-RDM or its natural orbitals and occupations. Preserve its relaxation convention, orbital ordering and metric. Check it against the solver's pointwise density. |
+| [Psi4](https://github.com/psi4/psi4) | Start with an H₂ FCI root in a small basis, then qualify a coupled-cluster density. | Export WFX from the chosen native 1-RDM or its natural orbitals and occupations. Preserve its relaxation convention, orbital ordering and metric. Check it against the solver's pointwise density. |
 
 ## Two ways to run AIM
 
@@ -41,3 +41,47 @@ Keep the official Git history so later upstream changes can be merged and checke
 
 These are qualification targets. Each solver and state class earns coverage when its native-state and AIM evidence
 passes these checks.
+
+## From molecular density to the chemical action
+
+Use the fixed-nucleus Born–Oppenheimer problem as a reference. Track the electronic state and correlation model,
+the treatment of each nucleus, relativistic terms, and time evolution independently. Then record which observables
+the supplied data determine. A matched 1-RDM supports one-particle properties. Pair observables require the
+appropriate pair density. A moving-basin balance also needs currents, the motion of the interatomic surface,
+and any caps and sources used in the balance.
+
+H₂⁺ → HD⁺ is the first comparison. Use the H₂⁺ symmetry plane as a control for the quantum-nuclear stress and
+test the change on the HD⁺ interatomic surface with different nuclear masses. Keep the fixed-nucleus reference,
+finite-mass model and field conventions explicit. Reuse the same checks as the work advances toward
+\(\mathcal L_{\rm chem}\) and \(\mathcal G_{\rm chem}\), where the action and geometric representation need
+evidence for the additional particle and field sectors. See the [flagship baseline](FLAGSHIP_CUT.md) and
+[follow-up](FLAGSHIP_FOLLOWUP.md).
+
+For molecular dynamics, save positions, Cartesian velocities, the masses used in the run, and derived mechanical
+momenta for each atom or ion. Match those arrays to the electronic field and AIM result at the same step and
+time. Record the propagation method and the active electronic state or ensemble. Keep the electronic current
+and the normal velocity of the interatomic surface as separate fields when evaluating a moving balance.
+
+CP2K can print co-sampled [positions](https://manual.cp2k.org/trunk/CP2K_INPUT/MOTION/PRINT/TRAJECTORY.html)
+and [velocities](https://manual.cp2k.org/trunk/CP2K_INPUT/MOTION/PRINT/VELOCITIES.html) using the same MD cadence.
+Under `MOTION / PRINT`, enable both print sections, use `FORMAT XYZ`, and give both the same `EACH / MD`
+interval. These files record the completed step, including the final velocity update. Use the same label mode
+for both streams and the mass source. Quickstep's output mass table uses element labels. For a FIST run with
+custom kinds, enable `PRINT_ATOM_KIND T` to retain the names used in its table.
+
+```sh
+python tools/cp2k_xyz_trajectory.py run-pos-1.xyz run-vel-1.xyz motion.json \
+  --cp2k-input run.inp --mass-map masses.json --hdf5 motion.h5
+python tools/qtaim_result_io.py validate motion.json
+```
+
+The [trajectory packer](tools/cp2k_xyz_trajectory.py) accepts an atom-ordered mass map checked against explicit
+`&KIND MASS` values. For masses resolved by CP2K, use `--cp2k-output run.out` in place of the input and map.
+The output table reports masses to four decimal places in unified atomic mass units. The packer checks step,
+time and atom order before calculating mechanical momentum. Use
+`--aim-result STEP=PATH` to associate an AIM result with a frame and preserve its digest. Keep the input,
+matching electronic checkpoint and result together for independent state and geometry validation.
+
+To estimate a trajectory average of a basin observable, track that basin, compute the observable for each
+frame, then average the resulting time series. An AIM calculation on the averaged density has its own basin
+boundaries and its own observables.
