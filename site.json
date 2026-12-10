@@ -32,16 +32,22 @@
       "id": "new",
       "slug": "new",
       "nav": "What’s New",
-      "eyebrow": "The 1.9.0 molecular-ion cut",
+      "eyebrow": "AIM 1.10.0",
       "title": "What’s New in AIM",
-      "lede": "The H₂⁺ and HD⁺ flagship pilot follows a moving AIM surface from a coupled Dirac-electron and quantum-nuclear state. Read the paired findings or reproduce the frozen calculation.",
-      "card": "The 1.9.0 comparison of moving AIM surfaces in H₂⁺ and HD⁺, with figures, signed balances, and a runnable archive.",
+      "lede": "The 1.10.0 library makes Biegler–König natural-flow integration the default for molecular basins in C. The DIRAC Zoo shows reviewed molecular graphs and density contours.",
+      "card": "Natural-flow basin integration, recorded convergence diagnostics, and rotatable molecular graphs in the DIRAC Zoo.",
       "related": [
         "research",
         "climb",
         "library"
       ],
       "reading": [
+        {
+          "id": "density-integration",
+          "title": "Basin integration in 1.10.0",
+          "text": "The integrator traces reverse-gradient flow from an inner core and evolves the volume Jacobian along each streamline. The result retains the population residual and records when the default call uses ray cubature.",
+          "pages": ["zoo/dirac"]
+        },
         {
           "id": "flagship-pilot",
           "title": "What does the moving surface contribute?",
@@ -50,8 +56,8 @@
         },
         {
           "id": "stationary-wall",
-          "title": "Why choose this wall?",
-          "text": "For a stationary four-component Dirac state in a static scalar potential, a fixed regular wall makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.",
+          "title": "Why choose this surface?",
+          "text": "For a stationary four-component Dirac state in a static scalar potential, a fixed regular surface makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.",
           "pages": ["research-dirac-surfaces", "qa-q041-higher-variations"]
         },
         {

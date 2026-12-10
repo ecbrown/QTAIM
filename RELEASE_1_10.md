@@ -27,6 +27,11 @@ spinor WFX. The packer writes the result manifest and optional HDF5
 arrays, including available molecular graph, basin, and state provenance.
 The [DIRAC Zoo](https://ecbrown.github.io/QTAIM/zoo/dirac/) illustrates
 the reviewed cases with interactive molecular graphs and density contours.
+The oxygen example brings together its archived bond path, six sampled
+off-axis steepest-ascent curves, a finite interatomic-surface patch, and
+signed Laplacian contours on a sampled density plane.
+Individual wavefunctions are available from the
+[Linden WFX collection](https://ftp.lindenscientific.com/pub/wfx/).
 
 ## Limits and development
 
