@@ -5,6 +5,13 @@ Its first release target is reliable analysis of ordinary molecular WFN
 and WFX files, with the same numerical contract for the library, the
 Wolfram stacks, and the viewer.
 
+The whole-molecule basin APIs now use Biegler–König natural-flow coordinates
+by default. The explicit `_flow` entry point exposes BK-only raw results; the
+default wrapper uses the legacy saddle-limited ray cubature only as an
+explicitly flagged fallback when a topologically complete BK run fails.
+Singular near-saddle charts, launch coverage, and independent per-basin
+validation remain active 1.10.0 work.
+
 1. **Read the wavefunction faithfully.** Exercise both formats with
    diffuse functions, high angular momentum, fractional occupations, and
    WFX effective-core density. Record what each file supplies before

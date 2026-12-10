@@ -2410,7 +2410,21 @@ static int32_t qtaim_integrate_prepared_attractor(
     return status;
 }
 
-int32_t qtaim_integrate_attractor_basin(
+static int32_t qtaim_flow_options_from_legacy(int32_t n_theta, int32_t n_phi, double tol_N, int64_t max_rays,
+                                               qtaim_basin_flow_options *flow_options)
+{
+    if (!flow_options || n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || !isfinite(tol_N) || max_rays < 0)
+        return QTAIM_ERR_ARG;
+    int32_t max_patches = 32;
+    if (max_rays > 32 * 49) {
+        const int64_t refined = 32 + (max_rays - 32 * 49) / (2 * 49);
+        max_patches = refined > 4096 ? 4096 : (int32_t)refined;
+    }
+    *flow_options = (qtaim_basin_flow_options){1e-12, 2e-8, tol_N, max_patches, 1024};
+    return QTAIM_OK;
+}
+
+int32_t qtaim_integrate_attractor_basin_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t n_attractors,
@@ -2470,7 +2484,7 @@ static int32_t qtaim_order_attractors(const qtaim_wfn *wfn, const qtaim_cp *cps,
     return flags;
 }
 
-int32_t qtaim_integrate_density_basins(
+int32_t qtaim_integrate_density_basins_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     const qtaim_cp_search_options *options,
@@ -2556,6 +2570,159 @@ int32_t qtaim_integrate_density_basins(
     if (report->n_unconverged_basins > 0) report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
     return (report->status_flags & (QTAIM_DBAS_PH_MISMATCH | QTAIM_DBAS_UNCONVERGED_BASIN)) ? QTAIM_ERR_CONVERGE
                                                                                              : QTAIM_OK;
+}
+
+static void qtaim_flow_result_to_atom(const qtaim_basin_flow_result *flow, qtaim_atom_result *atom)
+{
+    memset(atom, 0, sizeof(*atom));
+    atom->atom_index = flow->attractor_index;
+    atom->nuclear_charge = flow->nuclear_charge;
+    memcpy(atom->center, flow->moment_origin_xyz, sizeof(atom->center));
+    atom->N = flow->N;
+    atom->q = flow->q;
+    memcpy(atom->dipole, flow->dipole, sizeof(atom->dipole));
+    atom->G = flow->G;
+    atom->K = flow->K;
+    atom->L = flow->L;
+    atom->volume = NAN;
+    atom->E_virial = NAN;
+    atom->V_IQA = NAN;
+    atom->E_IQA = NAN;
+    atom->dV_surf = NAN;
+    atom->lambda_loc = NAN;
+}
+
+static void qtaim_flow_result_to_legacy_report(const qtaim_basin_flow_result *flow, qtaim_basin_report *report)
+{
+    memset(report, 0, sizeof(*report));
+    report->radial_error_N = flow->estimated_radial_error[0];
+    report->radial_error_L = flow->estimated_radial_error[4] + flow->estimated_radial_error[5];
+    report->radial_error_E = NAN;
+    report->angular_error_N = flow->estimated_angular_error[0];
+    report->angular_error_E = NAN;
+    report->n_rays = flow->n_streams;
+    report->n_points = 0;
+    report->n_unconverged_panels = flow->converged ? 0 : (flow->n_failed_streams > 0 ? flow->n_failed_streams : 1);
+    report->converged = flow->converged;
+}
+
+int32_t qtaim_integrate_density_basins(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    qtaim_basin_report *reports_out,
+    qtaim_density_basins_report *report)
+{
+    if (!wfn || wfn->n_atoms < 1 || !basins_out || !report || max_basins < 1 || n_theta < 2 || n_phi < 4 ||
+        !(tol_N > 0.0) || max_rays < 0) return QTAIM_ERR_ARG;
+    qtaim_basin_flow_result *flow = (qtaim_basin_flow_result *)calloc((size_t)max_basins, sizeof(*flow));
+    if (!flow) return QTAIM_ERR_NOMEM;
+
+    qtaim_basin_flow_options flow_options;
+    const int32_t option_status = qtaim_flow_options_from_legacy(n_theta, n_phi, tol_N, max_rays, &flow_options);
+    if (option_status != QTAIM_OK) { free(flow); return option_status; }
+    int32_t status = qtaim_integrate_density_basins_flow(ctx, wfn, options, &flow_options, max_basins, flow, report);
+    const qtaim_density_basins_report flow_report = *report;
+    const int32_t fatal_search_flags = QTAIM_CPS_PH_MISMATCH | QTAIM_CPS_TRUNCATED | QTAIM_CPS_SOURCE_FAILED;
+    const int may_fallback = status == QTAIM_ERR_CONVERGE && report->search.euler == 1 &&
+                             (report->search.status_flags & fatal_search_flags) == 0 &&
+                             report->status_flags == QTAIM_DBAS_UNCONVERGED_BASIN && report->n_basins > 0;
+    if (may_fallback) {
+        const int32_t ray_status = qtaim_integrate_density_basins_ray(ctx, wfn, options, n_theta, n_phi, tol_N,
+                                                                      max_rays, max_basins, basins_out, reports_out,
+                                                                      report);
+        if (ray_status == QTAIM_OK) {
+            report->search = flow_report.search;
+            report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
+            status = QTAIM_OK;
+        } else {
+            *report = flow_report;
+            report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
+            for (int32_t a = 0; a < report->n_basins; ++a) {
+                qtaim_flow_result_to_atom(&flow[a], &basins_out[a]);
+                if (reports_out) qtaim_flow_result_to_legacy_report(&flow[a], &reports_out[a]);
+            }
+            status = ray_status;
+        }
+    } else {
+        for (int32_t a = 0; a < report->n_basins; ++a) {
+            qtaim_flow_result_to_atom(&flow[a], &basins_out[a]);
+            if (reports_out) qtaim_flow_result_to_legacy_report(&flow[a], &reports_out[a]);
+        }
+    }
+    free(flow);
+    return status;
+}
+
+int32_t qtaim_integrate_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out)
+{
+    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
+        wfn->n_atoms < 1) return QTAIM_ERR_ARG;
+    qtaim_basin_flow_options flow_options;
+    const int32_t option_status = qtaim_flow_options_from_legacy(n_theta, n_phi, tol_N, max_rays, &flow_options);
+    if (option_status != QTAIM_OK) return option_status;
+    for (int32_t i = 0; i < n_attractors; ++i) {
+        for (int32_t k = 0; k < 3; ++k) {
+            const double x = attractor_xyz[3 * (size_t)i + (size_t)k];
+            if (!isfinite(x) || fabs(x) > 1e6) return QTAIM_ERR_ARG;
+        }
+        for (int32_t j = 0; j < i; ++j) {
+            const double dx = attractor_xyz[3 * (size_t)i] - attractor_xyz[3 * (size_t)j];
+            const double dy = attractor_xyz[3 * (size_t)i + 1] - attractor_xyz[3 * (size_t)j + 1];
+            const double dz = attractor_xyz[3 * (size_t)i + 2] - attractor_xyz[3 * (size_t)j + 2];
+            if (hypot(hypot(dx, dy), dz) < 1e-4) return QTAIM_ERR_ARG;
+        }
+    }
+    qtaim_atom_result *basins = (qtaim_atom_result *)calloc((size_t)n_attractors, sizeof(*basins));
+    qtaim_basin_report *reports = (qtaim_basin_report *)calloc((size_t)n_attractors, sizeof(*reports));
+    if (!basins || !reports) { free(basins); free(reports); return QTAIM_ERR_NOMEM; }
+    qtaim_density_basins_report summary;
+    const int32_t status = qtaim_integrate_density_basins(ctx, wfn, NULL, n_theta, n_phi, tol_N, max_rays,
+                                                          n_attractors, basins, reports, &summary);
+    if (summary.n_attractors != n_attractors || summary.n_basins == 0) {
+        free(basins); free(reports);
+        return status == QTAIM_ERR_RANGE ? QTAIM_ERR_ARG : status;
+    }
+    const double *requested = &attractor_xyz[3 * (size_t)target];
+    int32_t selected = -1;
+    double closest = DBL_MAX;
+    for (int32_t a = 0; a < summary.n_basins; ++a) {
+        const int32_t nucleus = qtaim_nucleus_of_maximum(wfn, requested);
+        if (nucleus >= 0 && basins[a].atom_index == nucleus) {
+            selected = a;
+            closest = 0.0;
+            break;
+        }
+        const double d = hypot(hypot(basins[a].center[0] - requested[0], basins[a].center[1] - requested[1]),
+                               basins[a].center[2] - requested[2]);
+        if (d < closest) { closest = d; selected = a; }
+    }
+    if (selected < 0 || closest > 5e-3) {
+        free(basins); free(reports);
+        return QTAIM_ERR_ARG;
+    }
+    *atom_out = basins[selected];
+    atom_out->atom_index = target;
+    if (report_out) *report_out = reports[selected];
+    free(basins); free(reports);
+    return status;
 }
 
 static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)

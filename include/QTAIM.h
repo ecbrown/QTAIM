@@ -916,24 +916,24 @@ typedef struct qtaim_basin_report {
  * sphere and reduced where one of them belongs elsewhere (a saddle inside the ball, as just after a pitchfork);
  * report.converged is 0 for every basin of the call when any ball cannot be verified, as happens at a counterpoise
  * ghost atom or a proton inside the density of a heavy neighbour; the check does not establish that every listed point
- * is a maximum. qtaim_integrate_density_basins also keeps each radius below a tenth of the distance to the nearest
+ * is a maximum. qtaim_integrate_density_basins_ray also keeps each radius below a tenth of the distance to the nearest
  * listed saddle or minimum.
  *
  * This much reduces, and does not remove, a basin reported converged while too large. Measured on variants of a
  * three-Gaussian model with a small central basin:
  *  - the check is sampled and can miss a saddle where it knows none: saddles 0.036 bohr from the maximum, off every
- *    sample direction and with the other maxima beyond 6 bohr: qtaim_integrate_atom_adaptive (whose check the
- *    whole-molecule calls share) and qtaim_integrate_attractor_basin gave 0.010067 against 0.009175 electron,
- *    converged, estimate 5.6e-6; qtaim_integrate_density_basins gave 0.009188;
- *  - very near a bifurcation, saddles 0.0036 bohr from the maximum: qtaim_integrate_attractor_basin gave 0.003389
+ *    sample direction and with the other maxima beyond 6 bohr: qtaim_integrate_atom_adaptive and the explicit ray
+ *    entry points gave 0.010067 against 0.009175 electron, converged, estimate 5.6e-6; the ray all-basin call gave
+ *    0.009188;
+ *  - very near a bifurcation, saddles 0.0036 bohr from the maximum: the ray single-basin entry gave 0.003389
  *    against 0.003178 (7 percent), converged;
- *  - saddles 0.0011 bohr from the maximum: qtaim_integrate_attractor_basin and qtaim_integrate_density_basins gave
+ *  - saddles 0.0011 bohr from the maximum: the ray single- and all-basin entries gave
  *    0.002296 against 0.001005 (2.3 times), converged, and the same at ten times the length scale (saddles 0.011 bohr,
  *    0.002323, attractor basin). The cause of the last two is not established; the capture radius is inside the saddle
  *    distance there.
  * Maxima that are not in the list, and nuclei closer than 0.3 bohr, are not helped by the check.
  *
- * One basin: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
+ * Legacy ray cubature: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
  * to 1e4 bohr and a ray still inside there runs to infinity; without it a ray still inside ends once it has left
  * every nucleus by 4 bohr and the density is negligible. The directions are
  * (theta, phi) about a pole towards a neighbouring atom. Each meridian is split at the polar angles where the set of
@@ -943,12 +943,12 @@ typedef struct qtaim_basin_report {
  * mesh only). The angular estimate is the difference |Kronrod - Gauss| in phi plus that of the meridians. n_theta
  * sizes the meridian scan (one interval per 4 points, 8 to 64) and n_phi the first mesh in phi (one sector per 32
  * points, at least 2). Atomic IQA energies cover all of space exactly once: the ascent follows grad ln(rho), which
- * remains defined where rho underflows. qtaim_integrate_basins* use the same rule with tol_N = 5e-5, tol_E = 3e-3
+ * remains defined where rho underflows. qtaim_integrate_basins and the explicit *_ray entries use the same rule with tol_N = 5e-5, tol_E = 3e-3
  * and max_rays = 400000 per atom.
  *
  * max_rays limits refinement only: the first mesh is always evaluated in full, and it grows as tol_N falls (a call
  * with max_rays = 1 can take thousands of rays). n_theta and n_phi must be moderate; values near INT32_MAX overflow.
- * QTAIM_OK does not mean converged: this call and qtaim_integrate_attractor_basin return QTAIM_OK with
+ * QTAIM_OK does not mean converged: this call and qtaim_integrate_attractor_basin_ray return QTAIM_OK with
  * report_out->converged = 0, and say nothing when report_out is NULL. */
 QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     qtaim_ctx *ctx,
@@ -963,17 +963,25 @@ QTAIM_API int32_t qtaim_integrate_atom_adaptive(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out /* may be NULL */);
 
-/* As qtaim_integrate_atom_adaptive without IQA, for the basin of attractor target in a list of the maxima of the
- * density given by the caller (from a critical-point search): attractor_xyz[3 n_attractors]. The maxima need not
- * belong to nuclei. The list must hold them all: an ascent that reaches none is assigned to the nearest one; when
- * it ends on a maximum of density 1e-8 or more that lies over 0.5 bohr from every listed one, the point goes to the
- * listed attractor nearest to the point itself and the report has converged = 0. This includes maxima in the tail of
- * a Gaussian basis, whose basin the one-attractor-per-nucleus entry points thus share among the atoms by distance.
- * Maxima of lower density are not reported. The attractors must be finite,
- * within 1e6 bohr of the origin and 1e-4 bohr apart. An attractor within 0.3 bohr of a nucleus counts as that atom's (its
- * rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0.
- * atom_out->atom_index is target. */
+/* BK single-basin convenience call. attractor_xyz must list every density maximum and target selects one by its
+ * coordinate, including non-nuclear maxima. The implementation searches the complete critical-point list and
+ * integrates all listed basins before returning the requested result. Legacy angular-grid arguments remain for source
+ * compatibility; see qtaim_integrate_density_basins. Unavailable fields in atom_out and report_out are NaN. */
 QTAIM_API int32_t qtaim_integrate_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out /* may be NULL */);
+
+/* Compatibility entry point for the previous steepest-ascent ray cubature on one listed maximum. */
+QTAIM_API int32_t qtaim_integrate_attractor_basin_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t n_attractors,
@@ -1001,25 +1009,37 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
     double *report_out9);
 
 /* -------------------------------------------------------------------------
- * Basins of all density maxima that the critical-point search lists, nuclear or not
+ * Default whole-molecule integration of all listed density basins
  *
- * qtaim_integrate_basins and the other entry points above partition space among one attractor per nucleus: where the
- * density has a non-nuclear maximum of 1e-8 or more (over 0.5 bohr from every attractor), its electrons are shared
- * among the atoms there, each point of its basin going to the atom whose attractor is nearest to that point (the
- * whole-molecule calls of section 8 then return -6 with every output written; qtaim_integrate_atom_adaptive returns
- * QTAIM_OK with converged = 0). The basin of a smaller maximum goes to the attractor nearest to that maximum, and no
- * status shows it. This call searches for the
- * critical points first and integrates one basin per (3,-3) point. The search is sampled and carries no completeness
- * guarantee: a maximum that it misses gets no basin, and its electrons go to others. closure_residual is reported as
- * computed and does not show that; the basins are left unconverged when an ascent ends on such a maximum of density
- * 1e-8 or more over 0.5 bohr from every listed one, which a sampled set of rays need not do. No IQA energies.
+ * qtaim_integrate_density_basins now uses the Biegler–König natural-flow
+ * coordinates: each listed (3,-3) maximum has an inner beta sphere, a radial
+ * core integral, and outward reverse-gradient trajectories with an evolved
+ * flow Jacobian. It returns one result per listed maximum, including
+ * non-nuclear attractors. The critical-point search and launch-sphere checks
+ * remain sampled diagnostics, and the embedded angular errors are estimates,
+ * not certificates of coverage or basin ownership. No closure correction is
+ * applied. If a basin flow fails while the critical-point search has a valid
+ * Euler count, the default wrapper retries the molecule with the compatibility
+ * ray cubature and sets QTAIM_DBAS_FLOW_FALLBACK; the explicit _flow API never
+ * falls back. Fields not computed by the selected path in qtaim_atom_result
+ * and qtaim_basin_report are NaN.
+ *
+ * The previous steepest-ascent ray cubature remains available explicitly as
+ * qtaim_integrate_density_basins_ray. n_theta and n_phi are retained in the
+ * default function signature for source compatibility. tol_N is the absolute
+ * population tolerance and also controls the scaled errors of the other five
+ * integrals. max_rays sets an approximate flow-ray refinement budget; zero
+ * selects the initial angular mesh only. Use the _flow entry point below for
+ * direct control of the cutoff, trajectory tolerance, radial/angular error
+ * budget, and patch count.
  * ------------------------------------------------------------------------- */
 enum qtaim_density_basins_flag {
     QTAIM_DBAS_PH_MISMATCH               = 1,  /* the search's n - b + r - c != 1: points are missing */
     QTAIM_DBAS_NUCLEUS_WITHOUT_ATTRACTOR = 2,  /* a nucleus of positive charge has no listed maximum within 0.3 bohr */
     QTAIM_DBAS_NUCLEUS_WITH_SEVERAL      = 4,  /* a nucleus has more than one listed maximum within 0.3 bohr */
     QTAIM_DBAS_NO_ROOM                   = 8,  /* more maxima than max_basins */
-    QTAIM_DBAS_UNCONVERGED_BASIN         = 16  /* some basin misses its angular tolerance or has unconverged panels */
+    QTAIM_DBAS_UNCONVERGED_BASIN         = 16, /* some basin misses its requested numerical tolerance */
+    QTAIM_DBAS_FLOW_FALLBACK              = 32  /* BK did not converge; ray fallback supplied output; informational on success */
 };
 
 typedef struct qtaim_density_basins_report {
@@ -1027,7 +1047,7 @@ typedef struct qtaim_density_basins_report {
     int32_t n_attractors;               /* maxima listed by the search */
     int32_t n_nuclear;                  /* of those, within 0.3 bohr of a nucleus */
     int32_t n_non_nuclear;
-    int32_t n_basins;                   /* basins written to basins_out: n_attractors, or 0 on refusal */
+    int32_t n_basins;                   /* results written to basins_out: n_attractors, or 0 on refusal */
     int32_t n_nuclei_without_attractor;
     int32_t n_nuclei_with_several;
     int32_t n_unconverged_basins;
@@ -1039,17 +1059,53 @@ typedef struct qtaim_density_basins_report {
     qtaim_cp_search_report search;      /* of the critical-point search */
 } qtaim_density_basins_report;
 
-/* The basins are ordered with the nuclear ones first, in atom order, then the non-nuclear ones in the order the search
- * found them; basins_out[i].atom_index is i, center is the nucleus or the maximum, and nuclear_charge is 0 for a
- * non-nuclear basin. Nuclear and non-nuclear are told apart by the 0.3 bohr rule of qtaim_integrate_attractor_basin.
- * options may be NULL; n_theta, n_phi, tol_N and max_rays apply to every basin.
- *
- * Returns QTAIM_OK; QTAIM_ERR_CONVERGE with the basins written when the Poincare-Hopf sum is not 1 or some basin is
- * not converged (status_flags tells which);
- * QTAIM_ERR_CONVERGE with n_basins = 0 when a nucleus cannot be assigned exactly one maximum or no maximum is listed;
- * QTAIM_ERR_RANGE with n_basins = 0 when max_basins is too small (QTAIM_DBAS_NO_ROOM; n_attractors gives the size)
- * or the search list was truncated; else the status of the search or of the integration, with n_basins = 0.
- * Past the argument checks report is always written (zeroed first). */
+/* Per-basin Biegler–König natural-flow result. The natural atom is the same
+ * density-gradient basin used by the other QTAIM integrators; beta_radius is
+ * the inner sphere from which the flow coordinates cover its exterior. Radial
+ * beta-core quadrature and angular patches adapt independently; non-nuclear
+ * basins start with a finer polar partition. The reported error components
+ * are embedded estimates over completed streams, not certified bounds on
+ * missed launch regions, angular destination changes, trajectory error, or
+ * density-cutoff tails. When streams fail, estimates omit those streams and
+ * `n_failed_streams` must be checked. */
+typedef struct qtaim_basin_flow_result {
+    int32_t attractor_index;
+    int32_t atom_index;                  /* -1 for a non-nuclear attractor */
+    int32_t status;                      /* QTAIM_OK or a basin integration status */
+    int32_t converged;                   /* all streams complete and combined scaled radial/angular estimates <= tolerance */
+    int32_t launch_samples_passed;       /* sampled outward-gradient and density checks on the beta sphere */
+    int32_t n_failed_streams;
+    double  nuclear_charge;              /* 0 for a non-nuclear basin */
+    double  attractor_xyz[3];
+    double  moment_origin_xyz[3];
+    double  beta_radius;
+    double  N;
+    double  q;                            /* nuclear_charge - N */
+    double  dipole[3];                    /* -int (r - moment_origin) rho dV */
+    double  G;
+    double  K;
+    double  L;                            /* raw K - G */
+    double  estimated_error[6];          /* combined absolute radial-plus-angular estimates: N, dipole x/y/z, G, K */
+    double  estimated_angular_error[6];  /* sum of absolute embedded angular-rule differences */
+    double  estimated_radial_error[6];   /* angularly integrated absolute GK15/G7 radial differences */
+    double  minimum_launch_outward;       /* minimum sampled v.n at the launch sphere */
+    double  maximum_flow_parameter;
+    int64_t n_streams;
+    int64_t n_flow_steps;
+    int32_t n_angular_patches;
+} qtaim_basin_flow_result;
+
+typedef struct qtaim_basin_flow_options {
+    double  density_cutoff;               /* <= 0 selects 1e-12 a.u. */
+    double  flow_step_tolerance;           /* <= 0 selects 2e-8 */
+    double  population_tolerance;          /* <= 0 selects 5e-5; combined radial/angular target, absolute for N and scaled otherwise */
+    int32_t max_angular_patches;           /* <= 0 selects 1024; range 32..4096; a non-nuclear basin needs at least 256 */
+    int32_t max_radial_panels;             /* <= 0 selects 1024; range 7..8192; exhausting this budget reports unconverged */
+} qtaim_basin_flow_options;
+
+/* Results are ordered nuclear basins first in atom order, followed by non-nuclear maxima in search order. The legacy
+ * angular-grid arguments are ignored by the BK path; the remaining budget and tolerance semantics are documented
+ * above. The flow calculation writes raw results even on QTAIM_ERR_CONVERGE. */
 QTAIM_API int32_t qtaim_integrate_density_basins(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1061,6 +1117,40 @@ QTAIM_API int32_t qtaim_integrate_density_basins(
     int32_t max_basins,
     qtaim_atom_result *basins_out,       /* [max_basins] */
     qtaim_basin_report *reports_out,     /* [max_basins], may be NULL */
+    qtaim_density_basins_report *report);
+
+/* Compatibility entry point for the previous steepest-ascent ray cubature. New whole-molecule calculations should
+ * use qtaim_integrate_density_basins or qtaim_integrate_density_basins_flow. Its angular-grid and ray-budget controls
+ * retain their historical meanings. */
+QTAIM_API int32_t qtaim_integrate_density_basins_ray(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    qtaim_basin_report *reports_out,
+    qtaim_density_basins_report *report);
+
+/* Integrate every listed (3,-3) maximum with Biegler–König natural-flow
+ * coordinates. Critical points are searched internally, ordered nuclear
+ * basins first and non-nuclear basins second, and beta launch spheres are
+ * chosen from the nearest listed stationary points and other attractors.
+ * Output arrays contain raw, unforced values even when the function returns
+ * QTAIM_ERR_CONVERGE. The launch check and angular error estimate are sampled
+ * numerical diagnostics; neither certifies topology completeness or absence
+ * of unresolved angular destination changes. No population closure correction
+ * is applied. */
+QTAIM_API int32_t qtaim_integrate_density_basins_flow(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t max_basins,
+    qtaim_basin_flow_result *basins_out,   /* [max_basins] */
     qtaim_density_basins_report *report);
 
 /* Flat form with default search options: basins_out14[14 * max_basins] as rows of qtaim_integrate_basins_flat,

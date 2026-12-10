@@ -1074,6 +1074,23 @@ cross-axis primary-carbon difference only to 0.01536 electrons.
 Whole-molecule accuracy still needs angular and ownership
 refinement even after accounting for smooth-field quadrature error.
 
+The chart-assisted whole-box replays preserve the order-two results
+while shortening the ownership pass. Along x, 6,960 columns and
+1,578,985 probes took 1,049.9 s, versus 1,996.6 s for the direct
+pass, a 1.90-fold speedup. Along y, 7,760 columns and 1,555,612
+probes took 1,072.3 s, versus 1,866.8 s, a 1.74-fold speedup.
+Across the seven per-basin channels the largest absolute change was
+below 1.72e-8 in the reported atomic units. The assigned totals
+changed by 5.57e-8 electrons. The smooth whole-box quadrature
+defects remained +0.0248730 and +0.0166462 electrons, so this chart
+shortens surface bracketing but does not repair the under-resolved
+transverse quadrature. The
+x atlas completed all four saddle charts; only three of seven
+y charts reached the six-bohr radius. These runs do not establish
+that same-owner intervals hide no unprobed crossings. See
+`fresh-calibration/openmolcas-importance-audit/cartesian-x2-atlas.json`
+and `cartesian-y2-atlas.json` in that directory.
+
 #### Weak water-cation attractors
 
 The spherical launches on the three exterior maxima of each cation
@@ -1100,6 +1117,252 @@ of the total by \(7.78\times10^{-5}\) and \(8.11\times10^{-5}\)
 electrons. The omitted exterior basins cannot account for that
 deficit. Both upper estimates and the raw ellipsoid replays are in
 `fresh-calibration/openmolcas-importance-audit/ellipsoid-*.json`.
+
+The independent Cartesian replay of DIRAC cation `95ea96151061`
+along y gives 8.98750384 assigned electrons in the 7.5-bohr padded
+box, with 3.24e-8 electrons unassigned and a whole-box quadrature
+total of 8.98750387 against 9 electrons. The charge deficit therefore
+comes from the coarse order-two transverse quadrature at this
+resolution, not from the unresolved intervals or the bounded weak
+basins. The two IAS charts stop at radius 0.987 bohr and cover 684 of
+2,640 columns; their per-basin values are not yet converged. See
+`fresh-calibration/openmolcas-importance-audit/water-95ea96-cartesian-y2-atlas.json`.
+
+A smooth tensor sweep on the same DIRAC cation box reduces the total
+charge residual from -0.0124961 electrons at transverse order two to
+1.22e-5 at order four, 6.02e-8 at order six, and -4.21e-8 at orders
+20–24. The analytic whole-box exterior bound is 1.32e-7 electrons.
+This confirms that the order-two total deficit is a quadrature error.
+At outer order 24 with inner order eight, the integrated G and K
+values are 56.4231968 and 56.4162872 hartree, respectively. Their
+0.00691-hartree mismatch is far above the exterior bounds, so the
+kinetic integrals are not yet validated. Raising the inner order on
+the y columns to 12, 16, 20, and 24 reduces G-K to 1.86e-4,
+4.73e-6, 2.85e-7, and 1.84e-7 hartree. The order-24 charge
+residual remains -3.51e-8 electrons, within the tail bound. This
+whole-space result identifies a cusp-sensitive inner quadrature
+requirement; it does not establish per-basin convergence. See
+`fresh-calibration/openmolcas-importance-audit/water-95ea96-tensor-order-sweep.json`
+and `water-95ea96-tensor-order-sweep-high.json`, plus
+`water-95ea96-inner-order-sweep.json`.
+
+The full per-basin Cartesian y replay completed with 23,760 columns,
+93 candidate marks per column, transverse order six, and inner order
+20. It took 1,931.6 seconds wall time. The raw assigned total was
+9.000000037684 electrons, with an unassigned in-box population of
+3.23e-8 electrons; the smooth whole-box quadrature gave
+9.000000069970 electrons. The nuclear basin populations were
+8.745724487 for O and 0.127137740 for each H. The three listed outer
+maxima together contribute only about 7.0e-8 electrons. Relative to
+the outward-flow result, each H basin is higher by 3.856e-5 electrons
+and O by 3.95e-6; this accounts for the outward result's 8.1e-5
+electron deficit. The discrepancy is in the primary basin estimates,
+not the omitted outer maxima.
+
+This is a strong charge and population cross-check, not a certified
+atomic split: the replay recorded 11,310 unresolved same-owner
+intervals, and each of its two saddle charts covered 6,110 of 23,760
+columns before stopping at radius 0.987 bohr. Its oxygen K-G is still
+0.0407 hartree, so the kinetic and Lagrangian results are not
+converged. The raw result is in
+`fresh-calibration/openmolcas-importance-audit/water-95ea96-cartesian-y2-order6-inner20.json`.
+
+#### BK natural-flow default and explicit ray fallback (2026-12-09)
+
+Biegler–König natural-flow coordinates are now the official whole-molecule
+basin integrator on `dev-1.10.0`. The basin remains the density-gradient
+basin; the beta sphere and reverse-gradient trajectories parameterize its
+exterior, and the flow Jacobian supplies the volume element. The public
+default entry points are `qtaim_integrate_density_basins()` and
+`qtaim_integrate_attractor_basin()`. Their flat forms use the same path.
+`src/qtaim_basin_flow.c` is linked into shared, static, and amalgamated
+builds, and its `_flow` API exposes raw BK results directly.
+
+The default wrapper retries a molecule with the former saddle-limited ray
+cubature when BK reports an unconverged basin and the critical-point search
+has Euler count 1 without a Poincaré–Hopf mismatch, truncation, or source
+failure. It preserves other search diagnostics, including degenerate zeros
+and density at the search-box face. A successful retry carries
+`QTAIM_DBAS_FLOW_FALLBACK`; the explicit `_flow` API never falls back. The
+compatibility methods are named `_ray`. BK-only results retain raw
+populations, moments, G, K, and L; fields that path does not compute are NaN.
+Neither path forces electron-count closure.
+
+The first built-in H2+ calculation used the 32-thread OpenMP context at R = 2
+bohr. It found two nuclear maxima, Euler count 1, and two converged BK basins:
+N = 0.500010417415 electrons each, raw total 1.000020834831 electrons, and
+closure residual +2.083e-5 electrons. The initial direct `_flow` run took
+0.196 seconds. The embedded
+N error estimate was 9.541e-5 electrons per basin at requested tolerance
+2e-4; this is an angular estimate, not an independent accuracy certificate.
+Using the same default call and tolerance, OpenMP configured for all 32 local
+workers took 0.197145 seconds wall and 3.772096 seconds aggregate CPU; the
+serial backend took 1.467413 seconds wall and 1.465110 seconds CPU. The raw
+basin populations, sum, closure residual, and embedded errors were identical
+between the two calls. This is a controlled first timing pair, not a broad
+scaling benchmark.
+On the existing Li2 and H2O tests, BK returned the established populations
+within their current tolerances.
+
+The near-pitchfork three-Gaussian controls expose a singular angular chart
+near a highly anisotropic bond saddle. Astra's independent review measured a
+transverse-to-axial curvature ratio of about 903 and traced the divergence of
+the angular-weighted flow integrand toward the axis. Increasing patch count
+does not resolve that chart economically. The default now detects a broad
+population of failed streams and falls back explicitly. For
+`toy_nna_0.0003.wfn`, the fallback returned (0.772780863601, 0.772780863601,
+0.0100627599064) electrons, matching the independent cylindrical Gaussian
+reference (0.772786743037, 0.772786743037, 0.010051354188) within test
+tolerances. `toy_nna_0.002.wfn` also took the flagged fallback and returned
+the central population 0.0259758723526 electrons. These model densities have
+occupation sum 3 but integrate to about 1.55562484 electrons; their raw
+closure residual is therefore retained and is not a basin-integration defect.
+
+For LiF RHF/6-31G**, the search returns three attractors with Euler count 1
+and warning flags 68 (`DEGENERATE_POINTS | DENSITY_AT_BOX`). The BK beta-sphere
+launch checks pass, but some outward streams approach a degenerate ring of
+density minima near R = 2.06687, z = -2.33912 bohr, and others approach the
+small tail attractor's stationary cage. Both densities remain above the
+1e-12 cutoff, so the streams cannot complete the flow chart. The integrator
+now marks a trajectory unresolved once its flow speed becomes negligible
+above cutoff, allowing the default wrapper to retry with the ray method while
+preserving the search warnings. The flagged retry returned N = 2.05271374441,
+9.94673608053, and 0.000549831897 electrons, with raw closure residual
+-3.43e-7 electrons. This is the archived ray result, not a claim that the
+native BK chart resolves the degenerate stationary set.
+
+For LiF, the three reported basins are two nuclear basins and one basin
+centered at a separately listed non-nuclear rank-three maximum. It is a
+non-nuclear AIM atom for this supplied WFN. Search flags 68 record other
+rank-deficient stationary points and density on the sampled search-box face;
+they do not demote this maximum. Independent searches at box margins/floors
+12 bohr/1e-10, 20/1e-12, and 30/1e-14 remove the density-at-box flag (68 to 4)
+without changing the NNA coordinates, Hessian, critical-point counts, or
+Euler count. Its maximum Hessian eigenvalue in the local check is
+-1.59649e-7; it passes the sampled contraction check. The residual flag 4 is
+for other rank-deficient zeros that are excluded from the list. This supports
+the NNA as a basin of the supplied density; exhaustive topology and basis or
+physical robustness remain separate questions. The BK failure is separate:
+reverse-flow streams approach stationary sets above the density cutoff, so
+the flow chart remains incomplete and the default uses the explicitly flagged
+ray result.
+
+The terminal sets are now identified. In LiF, status-8 streams reach an
+inner stationary ring at cylindrical (R,z) = (2.0668737,-2.33911865) bohr,
+an outer ring at (8.4103609,-1.90776032) bohr, or an axial cage at z =
+-5.21722651 bohr. Their densities are 1.2405973e-5, 6.80828e-9, and
+2.08654e-7, all above the 1e-12 cutoff. The rings have positive normal
+curvatures and numerically zero azimuthal curvature. Ordinary step-size
+adaptation cannot carry these trajectories through an attracting stationary
+set; the flow chart needs a trapping-tube treatment there.
+
+The beta-core radial integral now uses embedded GK15/G7 quadrature. It starts
+with seven geometric panels, bisects the panel with the largest scaled error,
+and repeats until the radial target is met or the exposed panel budget is
+exhausted. `max_radial_panels` defaults to 1024 and can be set from 7 to 8192;
+exhaustion returns unconverged. The public BK result carries separate radial,
+angular, and combined embedded estimates. The aggregate radial estimate is
+checked against one quarter of the requested tolerance; if needed, the radial
+target is tightened and the current angular mesh is reevaluated. Non-nuclear
+basins start with 32 polar by 8 azimuthal patches, after which both angular
+directions refine from their embedded estimates.
+
+This fixed LiH RHF/6-31G* tail case now converges natively at the regression's
+requested 0.000005-electron tolerance, without ray fallback. The
+rear non-nuclear basin is 8.84090754561e-5 electrons; its estimated radial
+and angular errors are 5.44e-21 and 7.86e-7 electrons. The whole-molecule
+closure residual is -2.94076619e-5 electrons. The result agrees with the
+independent ray reference near 8.841e-5 electrons and with Astra's separate
+polar-grid and reversed-chart checks. The LiF run still takes the flagged
+fallback, with the same archived three-basin populations and raw closure.
+These cases validate this update on the sampled densities; they do not certify
+all NNA angular charts, beta-sphere coverage, trajectory error, or cutoff
+tails. The complete `test_density_basins_c` regression passed on the configured
+32-worker context. LiH/def2-TZVP, with its smaller 1.712e-5-electron NNA,
+passed through the explicitly flagged ray fallback; native BK convergence for
+that diffuse case remains open.
+
+A direct LiH/def2-TZVP `_flow` diagnostic at tolerance 2e-6, 4096 angular
+patches, and 1024 radial panels passed all sampled launch checks but returned
+`QTAIM_ERR_CONVERGE`. It had 5,600 failed streams out of 10,976 for each
+nuclear basin and 5,207 out of 12,544 for the non-nuclear basin. The radial
+error estimates were tiny; the angular estimates and failed trajectories
+dominated. The early stop at 128 or 256 patches is the broad-failure guard,
+not radial-panel exhaustion. Astra's 24-direction meridional check traced
+all 16 tested directions from each attractor into the same isolated axial
+cage at z = -8.152694 bohr and cylindrical radius 1.0154065e-9 bohr. Its
+density is 1.015 times the cutoff; its Hessian eigenvalues are about
+(4.18e-11, 4.18e-11, 1.71e-7), a stiffness ratio near 4,100. Those streams
+exhausted the trace limit with log-Jacobians from -20,000 to -26,000. The
+fallback remains necessary for this density with the present chart. The NNA
+is still a basin of the supplied WFN; BK has not integrated its full region.
+
+Historical research runs remain useful as timing and failure records, not as
+validation of the new library path. On H2O2, the outward pilot took 513.5
+seconds and had raw charge residual -9.32e-5 electrons; the earlier ray replay
+took 2,736.6 seconds and had residual -2.15e-8 electrons. On DIRAC water
+cation `95ea96151061`, the three primary basins sum to about 8.9999189
+electrons, a deficit of about 8.1e-5 electrons. Three weak outer maxima have
+launch spheres that fail the sampled outward-gradient check. The recorded
+density-tail bound does not bound angular or launch-coverage error.
+
+The independent runs do not yet certify the basin split. Critic2's
+Yu–Trinkle grid gave total populations 9.00876698 and 8.99973353 electrons
+on the 386 × 360 × 246 and 473 × 546 × 501 grids, respectively. Its
+oxygen population moved from 8.79366672 to 8.75397810; each hydrogen
+moved from 0.10755013 to 0.12287771. Multiwfn's 0.025-bohr grid gave a
+total of 8.99998168, with oxygen 8.76258066 and hydrogens 0.11871920 and
+0.11868183. These are not matched, converged basin references. The
+high-order Cartesian replay closes the whole-box charge to 9.00000004
+electrons and assigns only about 7.0e-8 electrons to the three outer
+maxima, but its per-basin split is not certified: it retains 11,310
+unresolved same-owner intervals and incomplete saddle charts.
+
+#### Biegler–König natural-coordinate delivery checklist
+
+**Implemented as the 1.10.0 development default**
+
+- [x] Add the context-based C17 flow integrator, analytic density derivatives,
+  adaptive angular patches, adaptive embedded GK15/G7 beta-core panels,
+  radial/angular error estimates, and evolved flow Jacobian.
+- [x] Route default whole-molecule and single-basin basin APIs through BK.
+- [x] Keep the previous ray cubature under explicit `_ray` entry points and
+  flag any default fallback in the basin report.
+- [x] Build shared, static, and amalgamated targets with the new module.
+- [x] Run H2+ at R = 2 bohr with all 32 local CPUs and retain the raw closure
+  residual and basin error estimates.
+- [x] Preserve unconverged BK-only data through the explicit `_flow` API; do
+  not normalize atomic populations or force closure.
+
+**Next scientific and performance work**
+
+- [ ] Replace the near-saddle polar chart with a singularity-resolving local
+  transverse chart. Keep the explicit fallback until the native chart passes
+  the independent three-Gaussian reference without it.
+- [ ] Replace sampled beta-sphere preflight with a coverage certificate, or
+  report a defensible upper bound for every unlaunched region. The DIRAC water
+  cation has three weak outer maxima whose launch spheres fail the sample test.
+- [ ] Resolve angular destination changes directly. Astra's UF6 basin-10
+  review showed that an embedded angular estimate can miss substantial
+  structure; bracket stream transitions and inspect the opposite polar cap
+  with a tilted chart.
+- [ ] Independently converge beta-core radial quadrature, flow-step tolerance,
+  density cutoff, and tail contribution across difficult WFN/WFX cases; the
+  API reports separate embedded radial/angular estimates and exposes finite
+  budgets, but these tests do not bound trajectory and cutoff errors.
+- [ ] Obtain matched per-basin references on identical WFN/WFX inputs,
+  topology, symmetry, and density cutoffs. Refine Multiwfn and Critic2 until
+  each population stabilizes; whole-molecule closure alone is not validation.
+- [ ] Compare curved asymmetric basins, weak non-nuclear attractors, and a
+  relativistic WFX for N, moments, G, K, and raw L.
+- [ ] Benchmark BK and fallback paths at matched per-basin accuracy, recording
+  wall and CPU time, memory, compiler, and OpenMP thread count.
+- [ ] Bring JSON/HDF5 serialization, Wolfram parity, and user-facing examples
+  into the 1.10.0 development stack.
+
+The BK default is implemented and callable now. Independent per-basin
+validation, difficult-saddle native charts, and external code comparisons
+remain open before a release or a passed site review.
 
 #### Whole-space Gaussian controls
 
