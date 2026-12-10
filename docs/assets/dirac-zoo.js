@@ -15,6 +15,7 @@
   const sceneCtx = graph.getContext("2d");
   const atomsToggle = document.getElementById("scene-atoms");
   const bondsToggle = document.getElementById("scene-bonds");
+  const ascentTracesToggle = document.getElementById("scene-ascent-traces");
   const cpsToggle = document.getElementById("scene-cps");
   const planeToggle = document.getElementById("scene-plane-visible");
   const planeAxis = document.getElementById("scene-plane-axis");
@@ -24,30 +25,39 @@
   const symmetryPlaneControls = document.getElementById("symmetry-plane-controls");
   const fieldPlaneControls = document.getElementById("field-plane-controls");
   const fieldPlaneReadout = document.getElementById("field-plane-readout");
+  const panModeButton = document.getElementById("scene-pan-mode");
+  const featuredO2Link = document.getElementById("featured-o2-link");
   let cases = [];
   let activeCase = null;
   let scene = null;
   let sceneDataNotice = "The optional scene-record sidecar has not been checked.";
-  let view = { azimuth: 34, elevation: 18, zoom: 1 };
+  let view = { azimuth: 34, elevation: 18, zoom: 1, panX: 0, panY: 0 };
   let sceneExtent = 2;
   let screenCriticalPoints = [];
   let screenCenters = [];
   let selectedCriticalPoint = null;
   let drag = null;
+  const activePointers = new Map();
+  let pinch = null;
+  let panMode = false;
   let hoveredCriticalPoint = null;
   let screenFieldBuckets = Object.create(null);
   let contoursMounted = false;
   let sceneResizeObserver = null;
   let sceneCatalogueSha = null;
   let sceneIndexVerified = false;
+  let supplementIssue = "";
   let sceneSelectionRevision = 0;
   const sceneDetailCache = new Map();
   const sceneDetailRequests = new Map();
   const sceneDetailMessages = new Map();
+  let oxygenSupplementPromise = null;
+  let oxygenSupplementIssue = "";
   const criticalPointTbody = document.getElementById("critical-point-properties");
   const criticalPointCaption = document.getElementById("critical-point-caption");
 
   const symbols = ["", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn", "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr", "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn", "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg", "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th", "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm", "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds", "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"];
+  const OXYGEN_SUPPLEMENT_SHA256 = "c5bdde3c51b606c83654d24d1fff350558afdbbaebaa58e5fe32bec4b02633df";
 
   function text(value) {
     if (value === null || value === undefined || value === "") return "not recorded";
@@ -68,6 +78,7 @@
 
   function statusText(record) {
     let aim = record.analysis ? record.analysis.status : "not analysed with this library";
+    if (record.analysis && record.analysis.supplement) aim = `archived ${record.analysis.supplement.method} replay supplement · not recomputed with QTAIM 1.10.0`;
     if (!record.analysis && record.topology_status) {
       const summary = [record.topology_status.status, record.topology_status.search_flags !== undefined ? "flags " + record.topology_status.search_flags : "", record.topology_status.euler !== undefined ? "Euler " + record.topology_status.euler : ""].filter((part) => part !== undefined && part !== null && String(part).trim()).join(" · ");
       aim = "topology-only record" + (summary ? " · " + summary : "");
@@ -296,17 +307,34 @@
     const cps = (Array.isArray(topology.critical_points) ? topology.critical_points : []).filter((cp) => cp && point3(cp.xyz_bohr));
     const paths = [];
     for (const bond of Array.isArray(topology.bond_paths) ? topology.bond_paths : []) {
+      const saddle = point3(bond && bond.saddle_xyz_bohr) ? bond.saddle_xyz_bohr : null;
       for (const half of Array.isArray(bond.halves) ? bond.halves : []) {
-        if (Array.isArray(half.xyz_bohr) && half.xyz_bohr.length > 1 && half.xyz_bohr.every(point3)) paths.push(half.xyz_bohr);
+        if (Array.isArray(half.xyz_bohr) && half.xyz_bohr.length > 1 && half.xyz_bohr.every(point3)) {
+          const startMatchesSaddle = saddle && Math.hypot(...subtract(half.xyz_bohr[0], saddle)) <= 1e-6;
+          paths.push({ points: half.xyz_bohr, directionVerified: Boolean(startMatchesSaddle) });
+        }
       }
+    }
+    const ascentTraces = [];
+    const traceRecords = record.ascent_traces && Array.isArray(record.ascent_traces.traces) ? record.ascent_traces.traces : [];
+    for (const trace of traceRecords) {
+      const rawPoints = trace && Array.isArray(trace.vertices_xyz_bohr) ? trace.vertices_xyz_bohr : [];
+      if (rawPoints.length < 3 || !rawPoints.every(point3) || !point3(trace.seed_xyz_bohr) || !point3(trace.target_xyz_bohr)) continue;
+      const startsAtSeed = Math.hypot(...subtract(rawPoints[0], trace.seed_xyz_bohr)) <= 1e-6;
+      const endsAtTarget = Math.hypot(...subtract(rawPoints[rawPoints.length - 1], trace.target_xyz_bohr)) <= 1e-6;
+      const trajectoryPoints = rawPoints.slice(0, -1);
+      ascentTraces.push({ label: trace.id || "supplemental ascent trace", points: trajectoryPoints, directionVerified: startsAtSeed && endsAtTarget, orientation: trace.orientation || "", visible: startsAtSeed && endsAtTarget });
     }
     const iasRecord = record.ias && typeof record.ias === "object" ? record.ias : null;
     const ias = [];
+    const iasWfxMatches = Boolean(iasRecord && record.wfx && iasRecord.wfx_sha256 && iasRecord.wfx_sha256 === record.wfx.sha256);
     for (const patch of iasRecord && Array.isArray(iasRecord.patches) ? iasRecord.patches : []) {
       if (!patch || !Array.isArray(patch.vertices_bohr) || !patch.vertices_bohr.every(point3)) continue;
       const triangles = (Array.isArray(patch.triangles) ? patch.triangles : []).filter((triangle) => Array.isArray(triangle) && triangle.length === 3 && triangle.every((i) => Number.isInteger(i) && i >= 0 && i < patch.vertices_bohr.length));
       if (!triangles.length) continue;
-      ias.push({ label: patch.label || "IAS patch", vertices: patch.vertices_bohr, triangles, diagnostics: patch.diagnostics, values: patch.values, visible: false, colorIndex: ias.length });
+      const patchWfxMatches = Boolean(iasWfxMatches && patch.diagnostics && patch.diagnostics.wfx_sha256 === record.wfx.sha256);
+      const defaultVisible = patchWfxMatches && iasRecord.status === "patch_available";
+      ias.push({ label: patch.label || "IAS patch", vertices: patch.vertices_bohr, triangles, diagnostics: patch.diagnostics, values: patch.values, visible: defaultVisible, colorIndex: ias.length, provenanceMatchesWfx: patchWfxMatches });
     }
     const symmetryPlanes = [];
     for (const plane of Array.isArray(record.symmetry_planes) ? record.symmetry_planes : []) {
@@ -341,14 +369,16 @@
         }
         grid.push(row);
       }
-      fieldPlanes.push({ label: plane.label || "Sampled plane", center: plane.center_bohr, axes: plane.axes, uRange: plane.u_range_bohr, vRange: plane.v_range_bohr, shape: [nv, nu], field: plane.field || "recorded field", unit: plane.unit || "", wfxSha: plane.wfx_sha256 || "", grid, min, max, visible: false });
+      const signed = plane.signed === true;
+      fieldPlanes.push({ label: plane.label || "Sampled plane", center: plane.center_bohr, axes: plane.axes, uRange: plane.u_range_bohr, vRange: plane.v_range_bohr, shape: [nv, nu], field: plane.field || "recorded field", unit: plane.unit || "", wfxSha: plane.wfx_sha256 || "", signed, grid, min, max, visible: false });
     }
     const allPoints = [];
     const geometryPoints = [];
     const auxiliaryPoints = [];
     atoms.forEach((atom) => { allPoints.push(atom.xyz); geometryPoints.push(atom.xyz); });
     cps.forEach((cp) => { allPoints.push(cp.xyz_bohr); geometryPoints.push(cp.xyz_bohr); });
-    paths.forEach((path) => path.forEach((point) => { allPoints.push(point); geometryPoints.push(point); }));
+    paths.forEach((path) => path.points.forEach((point) => { allPoints.push(point); geometryPoints.push(point); }));
+    ascentTraces.forEach((trace) => trace.points.forEach((point) => { allPoints.push(point); geometryPoints.push(point); }));
     ias.forEach((patch) => patch.vertices.forEach((point) => { allPoints.push(point); auxiliaryPoints.push(point); }));
     symmetryPlanes.forEach((plane) => {
       allPoints.push(plane.center); auxiliaryPoints.push(plane.center);
@@ -366,7 +396,7 @@
     framePoints.forEach((point) => { extent = Math.max(extent, Math.hypot(point[0] - center[0], point[1] - center[1], point[2] - center[2])); });
     sceneExtent = Math.max(1.5, extent * 1.12);
     return {
-      atoms, cps, paths, ias, fieldPlanes, symmetryPlanes, symmetryPlaneFamilies, center, extent: sceneExtent, geometrySource,
+      atoms, cps, paths, ascentTraces, ias, fieldPlanes, symmetryPlanes, symmetryPlaneFamilies, center, extent: sceneExtent, geometrySource,
       geometrySourceDetails,
       geometryNote: geometryStatusText(record.geometry_status),
       iasRecord, iasStatus: geometryStatusText(iasRecord && { status: iasRecord.status, detail: iasRecord.detail }),
@@ -380,12 +410,37 @@
     const depth = projected.reduce((sum, point) => sum + point[2], 0) / projected.length;
     primitives.push({ kind, points: projected, depth, options });
   }
-  function fieldColor(value, min, max) {
+  function fieldColor(value, min, max, signed = false) {
+    if (signed && min < 0 && max > 0) {
+      const neutral = [246, 246, 242];
+      const endpoint = value < 0 ? [39, 104, 180] : [184, 48, 52];
+      const bound = value < 0 ? min : max;
+      const fraction = Math.max(0, Math.min(1, Math.abs(value / bound)));
+      const rgb = endpoint.map((channel, i) => Math.round(channel + (neutral[i] - channel) * (value < 0 ? 1 - fraction : fraction)));
+      return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    }
     const t = max > min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0.5;
     const red = Math.round(30 + 210 * t);
     const green = Math.round(132 + 38 * (1 - Math.abs(2 * t - 1)));
     const blue = Math.round(232 - 204 * t);
     return "rgb(" + red + "," + green + "," + blue + ")";
+  }
+  function addDirectionalArrow(primitives, pathPoints, project, lineColor, haloColor, fraction = 0.62) {
+    if (!Array.isArray(pathPoints) || pathPoints.length < 4) return;
+    const tipIndex = Math.max(2, Math.min(pathPoints.length - 1, Math.floor(pathPoints.length * fraction)));
+    const back = project(pathPoints[tipIndex - 1]);
+    const tip = project(pathPoints[tipIndex]);
+    const dx = tip[0] - back[0], dy = tip[1] - back[1];
+    const length = Math.hypot(dx, dy);
+    if (length <= 1.5) return;
+    const ux = dx / length, uy = dy / length, px = -uy, py = ux;
+    const makeArrow = (arrowLength, halfWidth) => [
+      [tip[0], tip[1], tip[2]],
+      [tip[0] - ux * arrowLength + px * halfWidth, tip[1] - uy * arrowLength + py * halfWidth, tip[2]],
+      [tip[0] - ux * arrowLength - px * halfWidth, tip[1] - uy * arrowLength - py * halfWidth, tip[2]]
+    ];
+    primitives.push({ kind: "arrow", points: makeArrow(10, 5.2), depth: tip[2], options: { fill: haloColor, alpha: 1 } });
+    primitives.push({ kind: "arrow", points: makeArrow(7, 3.2), depth: tip[2], options: { fill: lineColor, alpha: 1 } });
   }
   function makeProjector(scene, width, height, scaleFactor) {
     const az = view.azimuth * Math.PI / 180, el = view.elevation * Math.PI / 180;
@@ -395,7 +450,7 @@
       const sx = -dx * sa + dy * ca;
       const depth = dx * ca + dy * sa;
       const up = dz * ce - depth * se;
-      return [width / 2 + sx * scaleFactor, height / 2 - up * scaleFactor, depth * ce + dz * se];
+      return [width / 2 + view.panX + sx * scaleFactor, height / 2 - 27 + view.panY - up * scaleFactor, depth * ce + dz * se];
     };
   }
   function registerFieldSample(sample, projected) {
@@ -423,7 +478,7 @@
     screenFieldBuckets = Object.create(null);
     const foreground = getComputedStyle(document.body).color || "#18232a";
     if (!scene) return;
-    const scaleFactor = view.zoom * Math.min(width, height) * 0.42 / sceneExtent;
+    const scaleFactor = view.zoom * Math.min(width, Math.max(120, height - 64)) * 0.42 / sceneExtent;
     const project = makeProjector(scene, width, height, scaleFactor);
     const primitives = [];
     if (planeToggle.checked) {
@@ -490,16 +545,33 @@
         const j1 = Math.min(nv - 1, j + drawStep), i1 = Math.min(nu - 1, i + drawStep);
         const a = plane.grid[j][i], b = plane.grid[j][i1], c = plane.grid[j1][i1], d = plane.grid[j1][i];
         const avg = (a.value + b.value + c.value + d.value) / 4;
-        addPrimitive(primitives, "face", [a.xyz, b.xyz, c.xyz, d.xyz], { fill: fieldColor(avg, plane.min, plane.max), alpha: 0.66 }, project);
+        addPrimitive(primitives, "face", [a.xyz, b.xyz, c.xyz, d.xyz], { fill: fieldColor(avg, plane.min, plane.max, plane.signed), alpha: plane.signed ? 0.48 : 0.66 }, project);
       }
     }
-    const iasColors = ["#d8574b", "#a351c3", "#df8c24", "#2b8f82", "#456ec0"];
+    const iasColors = ["#866ee8", "#a351c3", "#df8c24", "#2b8f82", "#456ec0"];
     for (const patch of scene.ias) {
       if (!patch.visible) continue;
       for (const triangle of patch.triangles) addPrimitive(primitives, "face", triangle.map((i) => patch.vertices[i]), { fill: iasColors[patch.colorIndex % iasColors.length], alpha: 0.27 }, project);
     }
     if (bondsToggle.checked) {
-      for (const path of scene.paths) for (let i = 1; i < path.length; i += 1) addPrimitive(primitives, "line", [path[i - 1], path[i]], { stroke: foreground, width: 2.2, alpha: 0.92 }, project);
+      const pathHalo = styles.backgroundColor || "#ffffff";
+      for (const path of scene.paths) {
+        for (let i = 1; i < path.points.length; i += 1) {
+          addPrimitive(primitives, "line", [path.points[i - 1], path.points[i]], { stroke: pathHalo, width: 5.6, alpha: 1 }, project);
+          addPrimitive(primitives, "line", [path.points[i - 1], path.points[i]], { stroke: foreground, width: 2.5, alpha: 1 }, project);
+        }
+        if (path.directionVerified) addDirectionalArrow(primitives, path.points, project, foreground, pathHalo);
+      }
+    }
+    if (ascentTracesToggle.checked) {
+      const pathHalo = styles.backgroundColor || "#ffffff";
+      const ascentColor = getComputedStyle(document.documentElement).getPropertyValue("--target").trim() || "#b3680d";
+      for (const trace of scene.ascentTraces) {
+        if (!trace.visible || !trace.directionVerified) continue;
+        addPrimitive(primitives, "line", trace.points, { stroke: pathHalo, width: 5.8, alpha: 1, dash: [6, 4] }, project);
+        addPrimitive(primitives, "line", trace.points, { stroke: ascentColor, width: 2.7, alpha: 1, dash: [6, 4] }, project);
+        addDirectionalArrow(primitives, trace.points, project, ascentColor, pathHalo, 0.62);
+      }
     }
     primitives.sort((a, b) => a.depth - b.depth);
     sceneCtx.lineJoin = "round";
@@ -510,23 +582,24 @@
       sceneCtx.beginPath();
       sceneCtx.moveTo(points[0][0], points[0][1]);
       for (let i = 1; i < points.length; i += 1) sceneCtx.lineTo(points[i][0], points[i][1]);
-      if (primitive.kind === "face") {
+      if (primitive.kind === "face" || primitive.kind === "arrow") {
         sceneCtx.closePath();
         sceneCtx.fillStyle = options.fill;
         sceneCtx.fill();
       } else {
         sceneCtx.strokeStyle = options.stroke;
         sceneCtx.lineWidth = options.width;
+        sceneCtx.setLineDash(Array.isArray(options.dash) ? options.dash : []);
         sceneCtx.stroke();
       }
     }
+    sceneCtx.setLineDash([]);
     sceneCtx.globalAlpha = 1;
     const atomPoints = scene.atoms.map((atom) => ({ atom, point: project(atom.xyz) }));
     atomPoints.sort((a, b) => a.point[2] - b.point[2]);
     if (atomsToggle.checked) for (const entry of atomPoints) {
       const color = pointColor(entry.atom.symbol), p = entry.point;
-      const chargeMagnitude = Number.isFinite(entry.atom.charge) ? Math.abs(entry.atom.charge) : 1;
-      const radius = Math.max(5.5, Math.min(13, 4.8 + Math.sqrt(chargeMagnitude) * 1.15)) * Math.max(0.82, Math.min(1.24, scaleFactor / 65));
+      const radius = 8.5 * Math.max(0.82, Math.min(1.24, scaleFactor / 65));
       const gradient = sceneCtx.createRadialGradient(p[0] - radius * 0.32, p[1] - radius * 0.34, radius * 0.08, p[0], p[1], radius);
       gradient.addColorStop(0, color[0]);
       gradient.addColorStop(1, color[1]);
@@ -563,6 +636,7 @@
       }
       screenCriticalPoints.push({ x: p[0], y: p[1], radius: radius + 5, cp });
     }
+    drawOrientation(width, height, scaleFactor, foreground, styles.backgroundColor || "#ffffff");
   }
   function closestCriticalPoint(x, y) {
     let closest = null, best = 18 * 18;
@@ -591,6 +665,76 @@
       }
     }
     return closest;
+  }
+  function drawOrientation(width, height, scaleFactor, foreground, background) {
+    const azimuth = view.azimuth * Math.PI / 180;
+    const elevation = view.elevation * Math.PI / 180;
+    const ca = Math.cos(azimuth), sa = Math.sin(azimuth);
+    const ce = Math.cos(elevation), se = Math.sin(elevation);
+    const ox = 40, oy = height - 24, length = 25;
+    const panelX = 11, panelY = height - 72;
+    sceneCtx.globalAlpha = 0.88;
+    sceneCtx.fillStyle = background;
+    sceneCtx.fillRect(panelX, panelY, 94, 60);
+    sceneCtx.globalAlpha = 1;
+    sceneCtx.strokeStyle = "rgba(110,125,140,0.38)";
+    sceneCtx.lineWidth = 1;
+    sceneCtx.strokeRect(panelX + 0.5, panelY + 0.5, 93, 59);
+
+    const axes = [
+      { vector: [1, 0, 0], label: "x", color: "#c7473f" },
+      { vector: [0, 1, 0], label: "y", color: "#238448" },
+      { vector: [0, 0, 1], label: "z", color: "#3265b4" }
+    ];
+    for (const axis of axes) {
+      const [x, y, z] = axis.vector;
+      const sx = -x * sa + y * ca;
+      const depth = x * ca + y * sa;
+      const up = z * ce - depth * se;
+      const ex = ox + sx * length, ey = oy - up * length;
+      const angle = Math.atan2(ey - oy, ex - ox);
+      sceneCtx.beginPath();
+      sceneCtx.moveTo(ox, oy);
+      sceneCtx.lineTo(ex, ey);
+      sceneCtx.strokeStyle = axis.color;
+      sceneCtx.lineWidth = 2.2;
+      sceneCtx.stroke();
+      sceneCtx.beginPath();
+      sceneCtx.moveTo(ex, ey);
+      sceneCtx.lineTo(ex - 5 * Math.cos(angle - 0.48), ey - 5 * Math.sin(angle - 0.48));
+      sceneCtx.lineTo(ex - 5 * Math.cos(angle + 0.48), ey - 5 * Math.sin(angle + 0.48));
+      sceneCtx.closePath();
+      sceneCtx.fillStyle = axis.color;
+      sceneCtx.fill();
+      sceneCtx.fillStyle = foreground;
+      sceneCtx.font = "600 11px Inter, system-ui, sans-serif";
+      sceneCtx.textAlign = "center";
+      sceneCtx.textBaseline = "middle";
+      sceneCtx.fillText(axis.label, ex + (sx >= 0 ? 6 : -6), ey + (up >= 0 ? -5 : 6));
+    }
+
+    const maxBarPixels = Math.max(36, Math.min(72, width - 138));
+    const rawBohr = maxBarPixels / scaleFactor;
+    const exponent = Math.floor(Math.log10(rawBohr));
+    const mantissa = rawBohr / Math.pow(10, exponent);
+    const niceMantissa = mantissa >= 5 ? 5 : mantissa >= 2 ? 2 : 1;
+    const bohr = niceMantissa * Math.pow(10, exponent);
+    const barPixels = Math.min(maxBarPixels, bohr * scaleFactor);
+    const barX = width - barPixels - 17, barY = height - 25;
+    sceneCtx.strokeStyle = foreground;
+    sceneCtx.lineWidth = 2;
+    sceneCtx.beginPath();
+    sceneCtx.moveTo(barX, barY);
+    sceneCtx.lineTo(barX + barPixels, barY);
+    sceneCtx.moveTo(barX, barY - 4);
+    sceneCtx.lineTo(barX, barY + 4);
+    sceneCtx.moveTo(barX + barPixels, barY - 4);
+    sceneCtx.lineTo(barX + barPixels, barY + 4);
+    sceneCtx.stroke();
+    sceneCtx.font = "500 11px Inter, system-ui, sans-serif";
+    sceneCtx.textAlign = "center";
+    sceneCtx.textBaseline = "bottom";
+    sceneCtx.fillText(Number(bohr.toPrecision(2)) + " bohr", barX + barPixels / 2, barY - 6);
   }
   function criticalPointText(cp) {
     const xyz = cp.xyz_bohr || [];
@@ -655,7 +799,10 @@
       box.addEventListener("change", () => { patch.visible = box.checked; drawScene(); });
       const values = valueSummary(patch.values);
       label.appendChild(box);
-      label.appendChild(document.createTextNode(patch.label + " · " + patch.triangles.length + " triangles" + (values ? " · " + values : "")));
+      const diagnostics = patch.diagnostics || {};
+      const radius = Number.isFinite(diagnostics.radius_bohr) ? ` · radius ${number(diagnostics.radius_bohr, 4)} bohr` : "";
+      const provenance = patch.provenanceMatchesWfx ? " · WFX-matched recorded patch" : " · WFX provenance mismatch; not enabled by default";
+      label.appendChild(document.createTextNode(patch.label + " · " + patch.triangles.length + " triangles" + radius + " · finite sampled patch, not a full closed IAS" + provenance + (values ? " · " + values : "")));
       iasControls.appendChild(label);
     }
   }
@@ -699,7 +846,7 @@
       const label = document.createElement("label"), box = document.createElement("input");
       box.type = "checkbox"; box.checked = plane.visible;
       box.addEventListener("change", () => { plane.visible = box.checked; drawScene(); });
-      const valueText = number(plane.min, 7) + " to " + number(plane.max, 7) + (plane.unit ? " " + plane.unit : "");
+      const valueText = number(plane.min, 7) + " to " + number(plane.max, 7) + (plane.unit ? " " + plane.unit : "") + (plane.signed ? " · signed: blue < 0, light = 0, red > 0" : "");
       label.appendChild(box);
       label.appendChild(document.createTextNode(plane.label + " · " + plane.field + " · " + valueText));
       fieldPlaneControls.appendChild(label);
@@ -709,10 +856,17 @@
   }
   function renderScene(record, graphSource) {
     scene = makeScene(record, graphSource);
-    view = { azimuth: 34, elevation: 18, zoom: 1 };
+    view = { azimuth: 34, elevation: 18, zoom: 1, panX: 0, panY: 0 };
+    drag = null;
+    pinch = null;
+    activePointers.clear();
     selectedCriticalPoint = null;
     hoveredCriticalPoint = null;
-    graph.setAttribute("aria-label", "Rotatable three-dimensional molecular scene for case " + record.case + ", " + record.label + ". Drag to rotate, use arrow keys to rotate, plus and minus to zoom, and 0 to reset.");
+    ascentTracesToggle.disabled = scene.ascentTraces.length === 0;
+    ascentTracesToggle.checked = scene.ascentTraces.some((trace) => trace.visible && trace.directionVerified);
+    const pathDescription = scene.paths.length ? scene.paths.length + " archived bond-path halves with arrows from each bond critical point outward. " : "";
+    const traceDescription = scene.ascentTraces.length ? scene.ascentTraces.length + " supplemental dashed density-ascent traces with arrows from seed to attractor. " : "";
+    graph.setAttribute("aria-label", "Rotatable three-dimensional molecular scene for case " + record.case + ", " + record.label + ". " + pathDescription + traceDescription + "Drag to rotate, Shift-drag to pan, use arrow keys to rotate, Shift+arrow or W A S D to pan, plus and minus to zoom, and 0 to reset.");
     renderPatchControls();
     renderSymmetryControls();
     renderFieldPlaneControls();
@@ -720,7 +874,10 @@
     const pieces = ["Case " + record.case + " · " + record.label, "geometry: " + scene.geometrySource];
     if (scene.geometryNote) pieces.push("geometry status: " + scene.geometryNote);
     if (scene.atoms.length) pieces.push(scene.atoms.length + " recorded molecular centers");
-    if (scene.paths.length) pieces.push(scene.paths.length + " archived bond-path branches");
+    if (scene.paths.length) pieces.push(scene.paths.length + " archived bond-path halves; arrows follow stored BCP-outward steepest-ascent order where verified");
+    if (scene.ascentTraces.length) pieces.push(scene.ascentTraces.length + " supplemental sampled off-axis density-ascent trajectories; dashed arrows run from verified seeds to attractors");
+    else if (oxygenSupplementIssue && record.case === "001") pieces.push(oxygenSupplementIssue);
+    pieces.push("geometry-only connectivity: none inferred");
     if (scene.cps.length) pieces.push(scene.cps.length + " recorded critical points");
     if (scene.ias.length) pieces.push(scene.ias.length + " drawable computed IAS mesh patches");
     else pieces.push("IAS: " + (scene.iasStatus || "no computed mesh recorded"));
@@ -733,7 +890,7 @@
     if (sceneDetailMessages.has(record.case)) pieces.push(sceneDetailMessages.get(record.case));
     sceneStatus.textContent = pieces.join(" · ");
     if (scene.atoms.length || scene.cps.length || scene.paths.length || scene.ias.length || scene.fieldPlanes.length) {
-      graph.closest("figure").querySelector("figcaption").textContent = "" + scene.atoms.length + " recorded molecular centers, " + scene.paths.length + " archived bond-path branches, and " + scene.cps.length + " critical points · " + graphSource.label + ". Only recorded coordinates and mesh samples are drawn.";
+      graph.closest("figure").querySelector("figcaption").textContent = "" + scene.atoms.length + " recorded molecular centers, " + scene.paths.length + " archived bond-path halves, " + scene.ascentTraces.length + " supplemental sampled ascent trajectories, and " + scene.cps.length + " critical points · " + graphSource.label + ". Bond-path arrows follow stored order outward from each bond critical point; dashed supplemental arrows run from recorded off-axis seeds to density attractors. No geometry-only connectivity is inferred.";
     } else {
       graph.closest("figure").querySelector("figcaption").textContent = "This case has no exact spatial coordinates in the available record. Its inventory, provenance, and archived analysis status remain available below.";
     }
@@ -741,62 +898,128 @@
     drawScene();
   }
   function resetView() {
-    view = { azimuth: 34, elevation: 18, zoom: 1 };
+    view = { azimuth: 34, elevation: 18, zoom: 1, panX: 0, panY: 0 };
     selectedCriticalPoint = null;
     hoveredCriticalPoint = null;
     drawScene();
   }
+  function setPanMode(enabled) {
+    panMode = enabled;
+    panModeButton.setAttribute("aria-pressed", panMode ? "true" : "false");
+    panModeButton.textContent = "Pan mode: " + (panMode ? "on" : "off");
+    graph.classList.toggle("pan-mode", panMode);
+  }
+  function clampZoom(value) {
+    return Math.max(0.55, Math.min(4, value));
+  }
   function attachSceneControls() {
-    [atomsToggle, bondsToggle, cpsToggle].forEach((control) => control.addEventListener("change", drawScene));
+    [atomsToggle, bondsToggle, ascentTracesToggle, cpsToggle].forEach((control) => control.addEventListener("change", drawScene));
     planeToggle.addEventListener("change", drawScene);
     planeAxis.addEventListener("change", updatePlanePosition);
     planeOffset.addEventListener("input", updatePlanePosition);
+    panModeButton.addEventListener("click", () => setPanMode(!panMode));
+    featuredO2Link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const record = cases.find((item) => item.case === "001");
+      if (record) selectCase(record, true);
+    });
     document.getElementById("scene-tilt-up").addEventListener("click", () => { view.elevation = Math.min(88, view.elevation + 10); drawScene(); });
     document.getElementById("scene-tilt-down").addEventListener("click", () => { view.elevation = Math.max(-88, view.elevation - 10); drawScene(); });
-    document.getElementById("scene-zoom-in").addEventListener("click", () => { view.zoom = Math.min(4, view.zoom * 1.2); drawScene(); });
-    document.getElementById("scene-zoom-out").addEventListener("click", () => { view.zoom = Math.max(0.55, view.zoom / 1.2); drawScene(); });
+    document.getElementById("scene-zoom-in").addEventListener("click", () => { view.zoom = clampZoom(view.zoom * 1.2); drawScene(); });
+    document.getElementById("scene-zoom-out").addEventListener("click", () => { view.zoom = clampZoom(view.zoom / 1.2); drawScene(); });
     document.getElementById("scene-reset").addEventListener("click", resetView);
+    function beginDrag(pointerId, point, mode) {
+      drag = {
+        pointerId, x: point.x, y: point.y,
+        azimuth: view.azimuth, elevation: view.elevation,
+        panX: view.panX, panY: view.panY, moved: false, mode
+      };
+    }
+    function beginPinch() {
+      const ids = Array.from(activePointers.keys()).slice(0, 2);
+      if (ids.length < 2) { pinch = null; return; }
+      const a = activePointers.get(ids[0]), b = activePointers.get(ids[1]);
+      pinch = {
+        ids,
+        midX: (a.x + b.x) / 2,
+        midY: (a.y + b.y) / 2,
+        distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        zoom: view.zoom, panX: view.panX, panY: view.panY
+      };
+      drag = null;
+    }
     graph.addEventListener("pointerdown", (event) => {
-      drag = { x: event.clientX, y: event.clientY, azimuth: view.azimuth, elevation: view.elevation, moved: false };
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      event.preventDefault();
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       graph.focus();
       if (graph.setPointerCapture) graph.setPointerCapture(event.pointerId);
+      if (activePointers.size > 1) { beginPinch(); return; }
+      beginDrag(event.pointerId, activePointers.get(event.pointerId), panMode || event.shiftKey ? "pan" : "rotate");
     });
     graph.addEventListener("pointermove", (event) => {
-      if (drag) {
+      if (activePointers.has(event.pointerId)) activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinch && pinch.ids.every((id) => activePointers.has(id))) {
+        const a = activePointers.get(pinch.ids[0]), b = activePointers.get(pinch.ids[1]);
+        const midpointX = (a.x + b.x) / 2, midpointY = (a.y + b.y) / 2;
+        const distance = Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        view.panX = pinch.panX + midpointX - pinch.midX;
+        view.panY = pinch.panY + midpointY - pinch.midY;
+        view.zoom = clampZoom(pinch.zoom * distance / pinch.distance);
+        drawScene();
+      } else if (drag && drag.pointerId === event.pointerId) {
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-        if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
-        view.azimuth = drag.azimuth - dx * 0.5;
-        view.elevation = Math.max(-88, Math.min(88, drag.elevation + dy * 0.5));
+        if (Math.hypot(dx, dy) > 3) drag.moved = true;
+        if (drag.mode === "pan") {
+          view.panX = drag.panX + dx;
+          view.panY = drag.panY + dy;
+        } else {
+          view.azimuth = drag.azimuth - dx * 0.5;
+          view.elevation = Math.max(-88, Math.min(88, drag.elevation + dy * 0.5));
+        }
         drawScene();
       } else {
         const rect = graph.getBoundingClientRect();
         updatePointerReadouts(event.clientX - rect.left, event.clientY - rect.top);
       }
     });
-    graph.addEventListener("pointerup", (event) => {
-      if (!drag) return;
-      const wasClick = !drag.moved;
+    function finishPointer(event, cancelled) {
+      const wasClick = !cancelled && drag && drag.pointerId === event.pointerId && drag.mode === "rotate" && !drag.moved;
+      activePointers.delete(event.pointerId);
       drag = null;
+      pinch = null;
       if (wasClick) {
         const rect = graph.getBoundingClientRect();
         const cp = closestCriticalPoint(event.clientX - rect.left, event.clientY - rect.top);
         if (cp) { selectedCriticalPoint = cp; sceneReadout.textContent = criticalPointText(cp); drawScene(); }
       }
-    });
-    graph.addEventListener("pointercancel", () => { drag = null; });
+      if (activePointers.size > 1) beginPinch();
+      else if (activePointers.size === 1) {
+        const [pointerId, point] = activePointers.entries().next().value;
+        beginDrag(pointerId, point, panMode ? "pan" : "rotate");
+      }
+    }
+    graph.addEventListener("pointerup", (event) => finishPointer(event, false));
+    graph.addEventListener("pointercancel", (event) => finishPointer(event, true));
     graph.addEventListener("wheel", (event) => {
       event.preventDefault();
-      view.zoom = Math.max(0.55, Math.min(4, view.zoom * Math.exp(-event.deltaY * 0.001)));
+      view.zoom = clampZoom(view.zoom * Math.exp(-event.deltaY * 0.001));
       drawScene();
     }, { passive: false });
     graph.addEventListener("keydown", (event) => {
       const rotation = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[event.key];
       if (rotation) {
-        event.preventDefault(); view.azimuth += rotation[0]; view.elevation = Math.max(-88, Math.min(88, view.elevation + rotation[1])); drawScene();
+        event.preventDefault();
+        if (event.shiftKey) { view.panX += rotation[0] * 3.5; view.panY += rotation[1] * 3.5; }
+        else { view.azimuth += rotation[0]; view.elevation = Math.max(-88, Math.min(88, view.elevation + rotation[1])); }
+        drawScene();
+      } else if (["w", "a", "s", "d"].includes(event.key.toLowerCase())) {
+        const pan = { w: [0, -28], a: [-28, 0], s: [0, 28], d: [28, 0] }[event.key.toLowerCase()];
+        event.preventDefault(); view.panX += pan[0]; view.panY += pan[1]; drawScene();
       } else if (event.key === "+" || event.key === "=") {
-        event.preventDefault(); view.zoom = Math.min(4, view.zoom * 1.2); drawScene();
+        event.preventDefault(); view.zoom = clampZoom(view.zoom * 1.2); drawScene();
       } else if (event.key === "-") {
-        event.preventDefault(); view.zoom = Math.max(0.55, view.zoom / 1.2); drawScene();
+        event.preventDefault(); view.zoom = clampZoom(view.zoom / 1.2); drawScene();
       } else if (event.key === "0" || event.key === "Home") {
         event.preventDefault(); resetView();
       }
@@ -809,11 +1032,38 @@
   }
   attachSceneControls();
 
+  const preferredColorScheme = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  if (preferredColorScheme) {
+    if (preferredColorScheme.addEventListener) preferredColorScheme.addEventListener("change", drawScene);
+    else if (preferredColorScheme.addListener) preferredColorScheme.addListener(drawScene);
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(drawScene).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class", "style"] });
+  }
+
   function renderFiles(record) {
     const box = document.getElementById("case-files");
     box.replaceChildren();
     const analysis = record.analysis;
     const archiveMembers = analysis && analysis.archive_members ? analysis.archive_members : {};
+    if (record.oxygenSupplement) {
+      box.appendChild(make("p", `Verified same-origin O₂ supplement asset: site/assets/dirac-zoo-oxygen.json · SHA-256 ${OXYGEN_SUPPLEMENT_SHA256}`));
+      box.appendChild(make("p", "The supplement adds one signed full-spatial-density-Laplacian plane and six separately styled sampled off-axis density-gradient traces, all bound to the case WFX SHA-256."));
+      const linkLine = document.createElement("p");
+      const link = document.createElement("a");
+      link.href = "../../assets/dirac-zoo-oxygen.json";
+      link.textContent = "Download the raw O₂ Laplacian plane and ascent-trace JSON";
+      linkLine.appendChild(link);
+      box.appendChild(linkLine);
+    }
+    if (analysis && analysis.supplement) {
+      const supplement = analysis.supplement;
+      box.appendChild(make("p", `Archived analysis supplement; these source replay files are not members of the frozen 1.10.0 ZIP.`));
+      box.appendChild(make("p", `Source replay WFX SHA-256: ${text(supplement.wfx_sha256)}`));
+      box.appendChild(make("p", `Source result.json SHA-256: ${text(supplement.result_sha256)}`));
+      box.appendChild(make("p", `Source aim.json SHA-256: ${text(supplement.aim_json_sha256)}`));
+      box.appendChild(make("p", `Source aim.h5 SHA-256: ${text(supplement.aim_hdf5_sha256)}`));
+    }
     const wfxMember = record.wfx.archive_member;
     if (wfxMember) box.appendChild(make("p", `WFX archive member: ${wfxMember}`));
     const executedInput = record.wfx.executed_input
@@ -855,6 +1105,18 @@
     addDefinition("Scene coordinate source", scene ? scene.geometrySource : "not available");
     if (scene && scene.geometrySourceDetails) addDefinition("Geometry source provenance", scene.geometrySourceDetails);
     if (scene && scene.geometryNote) addDefinition("Geometry status", scene.geometryNote);
+    if (record.oxygenSupplement) {
+      const supplement = record.oxygenSupplement;
+      const source = supplement.property_provenance || {};
+      const field = source.field || {};
+      const method = source.method || {};
+      const traceProvenance = supplement.ascent_traces && supplement.ascent_traces.provenance ? supplement.ascent_traces.provenance : {};
+      addDefinition("Verified oxygen supplement asset", `site/assets/dirac-zoo-oxygen.json · SHA-256 ${OXYGEN_SUPPLEMENT_SHA256}`);
+      addDefinition("Laplacian field and scope", `${supplement.property_plane.field} · ${supplement.property_plane.unit} · ${source.quantity && source.quantity.display_interpretation ? source.quantity.display_interpretation : "sampled scalar field"}`);
+      addDefinition("Laplacian source method", `${text(field.hamiltonian)} · ${text(method.api)} · ${text(method.derivative)}`);
+      addDefinition("Ascent-trace field and method", `${text(supplement.ascent_traces.field)} · ${text(supplement.ascent_traces.provenance && supplement.ascent_traces.provenance.trajectory_method)}`);
+      addDefinition("O₂ supplement WFX binding", `${text(supplement.wfx_sha256)} · QTAIM source ${text(traceProvenance.qtaim_source_commit)} · library SHA-256 ${text(traceProvenance.qtaim_library_sha256)}`);
+    }
     if (scene && scene.iasStatus) addDefinition("IAS mesh status", scene.iasStatus);
     if (record.planes_status) addDefinition("Sampled scalar-plane status", geometryStatusText(record.planes_status));
     if (Array.isArray(record.planes)) record.planes.forEach((plane, i) => {
@@ -882,6 +1144,15 @@
     addDefinition("WFX", `${text(record.wfx.status)}${record.wfx.sha256 ? ` · SHA-256 ${record.wfx.sha256}` : ""}`);
     const analysis = record.analysis;
     if (analysis) {
+      if (analysis.supplement) {
+        const supplement = analysis.supplement;
+        addDefinition("AIM record", "independently verified archived supplement; not recomputed with the 1.10.0 release library");
+        addDefinition("Electronic method", text(supplement.method));
+        addDefinition("Archived source", `${text(supplement.source)} · ${text(supplement.input)} · ${text(supplement.geometry)}`);
+        addDefinition("Archived QTAIM library revision", `${text(supplement.library_commit)} · SHA-256 ${text(supplement.library_sha256)}`);
+        addDefinition("Archived replay artifact hashes", `result.json ${text(supplement.result_sha256)} · aim.json ${text(supplement.aim_json_sha256)} · aim.h5 ${text(supplement.aim_hdf5_sha256)}`);
+        addDefinition("Archive status", "supplement is displayed from a separately audited replay object; its JSON/HDF5 artifacts are not in the frozen release ZIP");
+      }
       addDefinition("Density", text(analysis.density));
       addDefinition("Hamiltonian", text(analysis.hamiltonian));
       addDefinition("Electron count", number(analysis.electron_count));
@@ -911,7 +1182,12 @@
 
   function warningsFor(record, graphSource) {
     const notes = [];
-    if (record.analysis === null) {
+    if (record.case === "001" && oxygenSupplementIssue) notes.push(oxygenSupplementIssue);
+    if (record.case === "001" && record.oxygenSupplement) notes.push("The additional signed scalar layer is the full three-dimensional Laplacian of J_e^0 sampled on u1-u2; it is not the two-dimensional Laplacian of the plotted plane. The six dashed off-axis trajectories are sampled density-gradient ascents bound to this case's WFX; they are distinct from the archived BCP bond paths and do not assign basin boundaries.");
+    if (record.case === "012" && supplementIssue) notes.push(supplementIssue);
+    if (record.analysis && record.analysis.supplement) {
+      notes.push("This is a separately audited archived PBE 4C-DC replay of the full J0 = rho_L + rho_S density; it is not a QTAIM 1.10.0 rerun. The recorded search found 5 attractors and 4 bond critical points with flags 0 and Euler 1; this is a search outcome, not an exhaustive topology certificate. Basin values and the raw electron closure are shown as computed. No IAS patch is available for methane.");
+    } else if (record.analysis === null) {
       notes.push("No AIM basin replay is present for this case and the selected library build.");
       if (record.topology_status && !record.topology_only) {
         const status = record.topology_status;
@@ -965,6 +1241,7 @@
         loadCaseDetail(record, revision);
       }
     }
+    if (record.case === "001" && !record.oxygenSupplement && !oxygenSupplementIssue) loadOxygenSupplement(record, revision);
   }
 
   function renderContours(record, graphSource) {
@@ -993,6 +1270,16 @@
     try {
       if (contoursMounted) api.update(container, record, options);
       else { api.mount(container, record, options); contoursMounted = true; }
+      if (record.case === "001") {
+        const selector = container.querySelector(".dzc-plane-select");
+        const preferredPlane = record.oxygenSupplement && record.oxygenSupplement.property_plane
+          ? record.oxygenSupplement.property_plane.label
+          : "u2-u3";
+        if (selector && Array.from(selector.options).some((option) => option.value === preferredPlane) && selector.value !== preferredPlane) {
+          selector.value = preferredPlane;
+          selector.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
     } catch (error) {
       container.textContent = "The archived 2D contour view could not render this case: " + error.message + ". The 3D scene and recorded values remain available.";
     }
@@ -1006,6 +1293,71 @@
     const digest = await window.crypto.subtle.digest("SHA-256", new window.TextEncoder().encode(raw));
     return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
   }
+  function appendOxygenSupplementPlane(record) {
+    const plane = record && record.oxygenSupplement && record.oxygenSupplement.property_plane;
+    if (!plane) return;
+    const planes = Array.isArray(record.planes) ? record.planes : [];
+    if (planes.some((item) => item && item.label === plane.label && item.wfx_sha256 === plane.wfx_sha256)) return;
+    record.planes = planes.concat([plane]);
+  }
+  async function fetchOxygenSupplement(record) {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) throw new Error("this browser cannot verify the supplement SHA-256");
+    const response = await fetch("../../assets/dirac-zoo-oxygen.json");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const raw = await response.text();
+    if (await catalogueSha256(raw) !== OXYGEN_SUPPLEMENT_SHA256) throw new Error("asset SHA-256 mismatch");
+    const payload = JSON.parse(raw);
+    const plane = payload.property_plane;
+    const traces = payload.ascent_traces;
+    const rows = plane && Array.isArray(plane.shape) ? Math.round(plane.shape[0]) : 0;
+    const columns = plane && Array.isArray(plane.shape) ? Math.round(plane.shape[1]) : 0;
+    if (payload.schema !== "qtaim.dirac-zoo-oxygen-supplement.v1" || payload.case !== "001") throw new Error("supplement schema or case ID mismatch");
+    if (!record.wfx || payload.wfx_sha256 !== record.wfx.sha256) throw new Error("supplement WFX does not match the catalogue record");
+    if (!plane || plane.wfx_sha256 !== record.wfx.sha256 || plane.signed !== true) throw new Error("property-plane WFX or signed-field binding mismatch");
+    if (rows < 2 || columns < 2 || !Array.isArray(plane.values) || plane.values.length !== rows * columns || !plane.values.every((value) => typeof value === "number" && Number.isFinite(value))) throw new Error("property-plane dimensions or scalar values are invalid");
+    if (!Array.isArray(plane.axes) || plane.axes.length !== 2 || !plane.axes.every(point3) || !point3(plane.center_bohr)) throw new Error("property-plane axes or center are invalid");
+    if (!Array.isArray(plane.u_range_bohr) || plane.u_range_bohr.length !== 2 || !plane.u_range_bohr.every(Number.isFinite) || !(plane.u_range_bohr[1] > plane.u_range_bohr[0])) throw new Error("property-plane u range is invalid");
+    if (!Array.isArray(plane.v_range_bohr) || plane.v_range_bohr.length !== 2 || !plane.v_range_bohr.every(Number.isFinite) || !(plane.v_range_bohr[1] > plane.v_range_bohr[0])) throw new Error("property-plane v range is invalid");
+    if (!traces || traces.schema !== "qtaim.dirac-zoo.off-axis-ascent-sample.v1" || traces.case !== "001" || !Array.isArray(traces.traces) || traces.traces.length !== 6 || !traces.provenance || traces.provenance.wfx_sha256 !== record.wfx.sha256) throw new Error("ascent-trace schema or WFX binding mismatch");
+    for (const trace of traces.traces) {
+      const points = trace && trace.vertices_xyz_bohr;
+      if (!Array.isArray(points) || points.length < 3 || !points.every(point3) || !point3(trace.seed_xyz_bohr) || !point3(trace.target_xyz_bohr)) throw new Error("trace coordinates failed validation");
+      if (Math.hypot(...subtract(points[0], trace.seed_xyz_bohr)) > 1e-6 || Math.hypot(...subtract(points[points.length - 1], trace.target_xyz_bohr)) > 1e-6) throw new Error("trace direction endpoints failed validation");
+    }
+    return payload;
+  }
+  async function loadOxygenSupplement(record, revision) {
+    if (!oxygenSupplementPromise) oxygenSupplementPromise = fetchOxygenSupplement(record);
+    try {
+      const payload = await oxygenSupplementPromise;
+      record.oxygenSupplement = payload;
+      record.ascent_traces = payload.ascent_traces;
+      appendOxygenSupplementPlane(record);
+      oxygenSupplementIssue = "";
+      if (activeCase && activeCase.case === "001" && revision === sceneSelectionRevision) renderSelectedCase(record);
+    } catch (error) {
+      oxygenSupplementIssue = "The optional oxygen property-plane and ascent-trace asset is not displayed because verification failed: " + error.message + ". The original density planes, paths, and IAS remain available.";
+      if (activeCase && activeCase.case === "001" && revision === sceneSelectionRevision) renderSelectedCase(record);
+    }
+  }
+  async function applyEmbeddedSupplement() {
+    const element = document.getElementById("dirac-zoo-aim-supplement-012");
+    if (!element) return;
+    try {
+      const expected = element.getAttribute("data-sha256");
+      if (!/^[0-9a-f]{64}$/.test(expected || "")) throw new Error("no valid pinned digest");
+      const raw = element.textContent.trim();
+      if (await catalogueSha256(raw) !== expected) throw new Error("pinned digest mismatch");
+      const supplement = JSON.parse(raw);
+      const record = cases.find((item) => item.case === "012");
+      const analysis = supplement.analysis;
+      const metadata = analysis && analysis.supplement;
+      if (supplement.schema !== "aim.dirac-zoo.archived-supplement.v1" || supplement.case !== "012" || !record || record.analysis !== null || !record.wfx || record.wfx.sha256 !== supplement.wfx_sha256 || !analysis || !metadata || metadata.wfx_sha256 !== supplement.wfx_sha256 || !/^[0-9a-f]{64}$/.test(metadata.result_sha256 || "") || !/^[0-9a-f]{64}$/.test(metadata.aim_json_sha256 || "") || !/^[0-9a-f]{64}$/.test(metadata.aim_hdf5_sha256 || "")) throw new Error("schema, case ID, artifact hash, or WFX binding mismatch");
+      record.analysis = analysis;
+    } catch (error) {
+      supplementIssue = "The optional case 012 archived analysis supplement failed its integrity check and is not displayed: " + error.message + ". The published catalogue and matching scalar planes remain available.";
+    }
+  }
   function mergeSceneRecords(documentData) {
     const records = new Map(cases.map((record) => [record.case, record]));
     const allowed = ["geometry", "geometry_status", "ias", "planes_status", "detail_file", "detail_sha256", "planes", "sample_provenance", "symmetry_planes", "symmetry_planes_status", "symmetry_plane_families", "plane_symmetry_annotations", "topology_only", "topology_status"];
@@ -1018,6 +1370,7 @@
   function mergeCaseDetail(record, detailData) {
     const allowed = ["ias", "planes", "planes_status", "sample_provenance", "topology_only", "symmetry_planes", "symmetry_planes_status", "symmetry_plane_families", "plane_symmetry_annotations"];
     for (const key of allowed) if (Object.prototype.hasOwnProperty.call(detailData, key)) record[key] = detailData[key];
+    appendOxygenSupplementPlane(record);
   }
   async function fetchCaseDetail(record) {
     if (typeof record.detail_file !== "string" || !/^scenes\/[A-Za-z0-9._/-]+\.json$/.test(record.detail_file) || record.detail_file.split("/").some((part) => part === ".." || part === "." || part === "")) throw new Error("invalid detail filename");
@@ -1058,6 +1411,7 @@
     const raw = await response.text();
     const documentData = JSON.parse(raw);
     cases = Array.isArray(documentData.cases) ? documentData.cases : [];
+    await applyEmbeddedSupplement();
     const sidecarResponse = await fetch("data/scenes.json").catch(() => null);
     if (!sidecarResponse || sidecarResponse.ok === false) {
       sceneDataNotice = "Optional geometry, IAS, scalar-plane, symmetry-plane, and topology-only records are unavailable; archived analysis data are shown.";
