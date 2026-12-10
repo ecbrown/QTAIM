@@ -349,29 +349,49 @@ WriteString["stdout", "one-atom cubature: " <> ToString[InputForm[{adC["report"]
 assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
   "WL15 <-> C17 adaptive cubature parity: " <> ToString[InputForm[adDiff]]];
 
-(* Basins of a given list of maxima: the flat C17 call against the native mirror, on one maximum *)
+(* The native basin routine remains legacy ray cubature. Compare it with the explicit C17 ray entry point;
+   the C17 default now uses Biegler–König and is tested independently below. *)
 abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
-abC = qtaimCIntegrateAttractorBasin[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, 4];
+abC = qtaimCIntegrateAttractorBasinRay[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, 4];
 abDiff = basinDiff[abWL, abC];
 assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
-  "WL15 <-> C17 attractor basin parity: " <> ToString[InputForm[abDiff]]];
+  "WL15 native <-> C17 explicit-ray attractor basin parity: " <> ToString[InputForm[abDiff]]];
 
 (* Two basins, with a surface to place on every meridian (H2+, first mesh). The native cubature takes of the order of
    an hour, so it runs only when QTAIM_SLOW_PARITY is 1. *)
 If[Environment["QTAIM_SLOW_PARITY"] === "1",
   attH2p = {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}};
   abWL = qtaimIntegrateAttractorBasin[wfnH2p, attH2p, 1, 24, 48, 1.*^-3, 0];
-  abC = qtaimCIntegrateAttractorBasin[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, 4];
+  abC = qtaimCIntegrateAttractorBasinRay[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, 4];
   abDiff = basinDiff[abWL, abC];
   WriteString["stdout", "H2+ attractor basin: " <> ToString[InputForm[{abC["N"], abC["report"], abDiff}]] <> "\n"];
   assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-10 && Abs[abC["N"] - 0.5] < 2.*^-3,
-    "WL15 <-> C17 H2+ attractor basin parity: " <> ToString[InputForm[abDiff]]]
+    "WL15 native <-> C17 explicit-ray H2+ attractor basin parity: " <> ToString[InputForm[abDiff]]]
 ];
 
 dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 0, 4, 2, 4];
 assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2 && Length[dbC["basins"]] == 2 &&
-  Abs[dbC["closureResidual"]] < 2.*^-3,
-  "C17 H2+ basins of the searched maxima via WL15 FFI: " <> ToString[InputForm[KeyDrop[dbC, "basins"]]]];
+  BitAnd[dbC["flags"], 32] == 0 && Abs[dbC["closureResidual"]] < 2.*^-3 &&
+  And @@ (Function[{b}, b["report"]["converged"] == 1 && b["report"]["nRays"] > 0 &&
+        b["report"]["nPoints"] == 0 && b["report"]["radialErrorN"] >= 0 && b["report"]["angularErrorN"] >= 0] /@
+      dbC["basins"]),
+  "C17 H2+ Biegler–König default populations and flow diagnostics via WL15 FFI: " <>
+    ToString[InputForm[KeyDrop[dbC, "basins"]]]];
+
+abBK = qtaimCIntegrateAttractorBasin[specH2p, {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}}, 1,
+  24, 48, 1.*^-3, 0, 2, 4];
+assertTrue[!FailureQ[abBK] && Abs[abBK["N"] - 0.5] < 2.*^-3 && abBK["report"]["converged"] == 1 &&
+  abBK["report"]["nRays"] > 0 && abBK["report"]["nPoints"] == 0 &&
+  abBK["report"]["radialErrorN"] >= 0 && abBK["report"]["angularErrorN"] >= 0,
+  "C17 single-basin default exposes Biegler–König population and estimates: " <> ToString[InputForm[abBK]]];
+
+dbNNA = qtaimCIntegrateDensityBasins[specNNA, 24, 48, 5.*^-5, 400000, 4, 2, 4];
+assertTrue[dbNNA["status"] == 0 && dbNNA["nAttractors"] == 3 && Length[dbNNA["basins"]] == 3 &&
+  BitAnd[dbNNA["flags"], 32] != 0 && Abs[dbNNA["basins"][[3]]["N"] - 0.010062] < 5.*^-5 &&
+  Abs[dbNNA["sumN"] - 1.55562484] < 1.*^-4 &&
+  And @@ (Function[{b}, b["report"]["converged"] == 1] /@ dbNNA["basins"]),
+  "C17 Biegler–König default reports its successful legacy ray fallback: " <>
+    ToString[InputForm[KeyDrop[dbNNA, "basins"]]]];
 
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
 basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];

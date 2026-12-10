@@ -30,7 +30,7 @@ qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
 qtaimRayBasinIntegrals::usage = "qtaimRayBasinIntegrals[wfn, atom, dir, tolN, tolE, computeIQA] gives {N, dx, dy, dz, volume, G, K, VIQA, errN, errL, errE} per steradian of one direction.";
-qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of the maxima of the density given by the caller; mirrors qtaim_integrate_attractor_basin.";
+qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of density maxima using the native steepest-ascent ray cubature; compare with qtaimCIntegrateAttractorBasinRay for C17 parity. The C17 qtaim_integrate_attractor_basin default uses Biegler–König natural flow.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
 qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
 qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] is a compatibility name for qtaimIntegrateBasins, including its steepest-ascent ray integration.";
@@ -70,7 +70,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 9, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 10, "patch" -> 0|>;
 
 $keithTab35 = {
   {0, 0, 0},
@@ -592,7 +592,9 @@ qtaimCertifyCriticalPoint[wfn_Association, seedXYZ_List, halfWidth_: 1.*^-4] := 
   g = ptData["grad"];
   h = (1/2) * (ptData["hess"] + Transpose[ptData["hess"]]);
   left = qtaimNewtonStep3[h, g];
-  converged = left =!= None && TrueQ[Norm[left] < 10^-8];
+  converged = If[left === None,
+    TrueQ[ptData["rho"] > 0] && AllTrue[Join[g, Flatten[h]], (# === 0 || # === 0.) &],
+    TrueQ[Norm[left] < 10^-8]];
   {evals, evecs} = Eigensystem[N[h]];
   evecs = Map[Normalize, evecs];
   eigs = Sort[evals];
@@ -1047,16 +1049,16 @@ nearestAttractorWL[attXYZ_, x_] := First[Ordering[Map[Total[(x - #)^2] &, attXYZ
    maximum the list lacks, pt goes to the listed attractor nearest to pt, so that the basin of such a maximum is
    shared among the listed attractors by distance; mirrors qtaim_ascent_stopped *)
 stoppedOwnerWL[attXYZ_, pt_, cur_, tab_, d_, minA_, gMin_] := Module[{u = unlistedMaximumWL[tab, cur, d]},
-  {If[u, nearestAttractorWL[attXYZ, N[pt]], minA - 1], gMin, u}];
+  {If[u, nearestAttractorWL[attXYZ, N[pt]], minA - 1], gMin, u, False}];
 
 (* Adaptive 3rd-order Bogacki-Shampine RK23 (FSAL) steepest-ascent basin owner. Returns {attractor (0-based), smallest
-   |grad ln rho| met on the way, whether the ascent ended on a maximum missing from the list}; mirrors
+   |grad ln rho| met on the way, whether the ascent ended on a missing maximum, terminal capture}; mirrors
    qtaim_basin_owner. *)
 basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, latTol_?NumericQ] := Module[
   {tab, attXYZ, attCap, cur, rhoCur, g1, gMin = 1.*^30, lower, h, step, dists, d1, minA, gn1, k1,
-   hMax, stepTol, sl, accepted, bt, p2, g2, gn2, k2, p3, g3, gn3, k3, dDir, cand,
-   d4, rhoCand, g4, gn4, k4, eVec, err, gProj, monoOK, fac, ce, dCe},
-  If[Length[att["attXYZ"]] <= 1 && basinReachWL[att] == 0.0, Return[{0, 1.*^30, False}, Module]];
+   hMax, stepTol, sl, accepted, bt, p2, rhoP2, g2, gn2, k2, p3, g3, gn3, k3, dDir, cand,
+   d4, rhoCand, g4, gn4, k4, eVec, err, gProj, monoOK, fac},
+  If[Length[att["attXYZ"]] <= 1 && basinReachWL[att] == 0.0, Return[{0, 1.*^30, False, True}, Module]];
   attXYZ = att["attXYZ"];
   attCap = att["attCap"];
 
@@ -1075,7 +1077,7 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
     dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
     minA = First[Ordering[dists, 1]];
     d1 = dists[[minA]];
-    If[d1 < attCap[[minA]], Return[{minA - 1, gMin, False}, Module]];
+    If[d1 < attCap[[minA]], Return[{minA - 1, gMin, False, True}, Module]];
 
     gn1 = Norm[g1];
     If[gn1 < 10^-14, Return[stoppedOwnerWL[attXYZ, pt, cur, tab, d1, minA, gMin], Module]];
@@ -1091,7 +1093,7 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
       If[crossedAnyMirrorWL[mir, N[pt], p2] && sl > 10^-6,
         sl = 0.45 * sl; h = sl; Continue[]
       ];
-      g2 = logDensityWL[tab, p2][[2]];
+      {rhoP2, g2} = logDensityWL[tab, p2];
       gn2 = Norm[g2];
       If[(gn2 < 10^-14 || (g2 . k1) < 0.25 * gn2) && sl > 10^-4,
         sl = 0.45 * sl; h = sl; Continue[]
@@ -1139,19 +1141,13 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
         h = sl;
         Continue[]
       ];
-      If[sl <= 2.0*^-4,
-        ce = cur + 0.5 * sl * k1;
-        If[!crossedAnyMirrorWL[mir, N[pt], ce],
-          dCe = logDensityWL[tab, ce];
-          If[dCe[[1]] > rhoCur,
-            cur = ce;
-            lower[g1, dCe[[2]]];
-            {rhoCur, g1} = dCe;
-            h = 0.5 * sl;
-            accepted = True;
-            Break[]
-          ]
-        ]
+      If[sl <= 2.0*^-4 && rhoP2 > rhoCur && !crossedAnyMirrorWL[mir, N[pt], p2],
+        cur = p2;
+        lower[g1, g2];
+        {rhoCur, g1} = {rhoP2, g2};
+        h = 0.5 * sl;
+        accepted = True;
+        Break[]
       ];
       sl = 0.5 * sl;
       h = sl,
@@ -1162,6 +1158,67 @@ basinOwnerGminWL[wfn_Association, pt_List, att_Association, mir_Association, lat
   ];
   dists = Map[Function[{a}, Norm[cur - a]], attXYZ];
   stoppedOwnerWL[attXYZ, pt, cur, tab, Min[dists], First[Ordering[dists, 1]], gMin]
+];
+
+(* Dormand-Prince 5(4) coefficients. The final stage supplies the first
+   derivative of the next accepted step. *)
+$basinDPStages = N[{
+  {1/5, 0, 0, 0, 0, 0},
+  {3/40, 9/40, 0, 0, 0, 0},
+  {44/45, -56/15, 32/9, 0, 0, 0},
+  {19372/6561, -25360/2187, 64448/6561, -212/729, 0, 0},
+  {9017/3168, -355/33, 46732/5247, 49/176, -5103/18656, 0},
+  {35/384, 0, 500/1113, 125/192, -2187/6784, 11/84}
+}];
+$basinDPDifference = N[{71/57600, 0, -71/16695, 71/1920, -17253/339200, 22/525, -1/40}];
+
+(* Owner proposal only. The ordinary fine ascent confirms the bracket. *)
+basinOwnerProposalWL[wfn_Association, start_List, fld_Association, latTol_?NumericQ] := Module[
+  {tab, cur = start, rho, grad, gradNorm, stages, h = 0.035, distance, nearest, tol, accepted,
+   point, trialRho, invalid, direction, err, fac},
+  tab = If[KeyExistsQ[fld, "logTables"], fld["logTables"], logDensityTables[wfn]];
+  {rho, grad} = logDensityWL[tab, cur];
+  gradNorm = Norm[grad];
+  If[!MachineNumberQ[rho] || !MachineNumberQ[gradNorm] || !(gradNorm > 10^-14), Return[-1, Module]];
+  stages = ConstantArray[0.0, {7, 3}];
+  stages[[1]] = grad/gradNorm;
+  Do[
+    nearest = nearestAttractorWL[fld["attXYZ"], cur] + 1;
+    distance = Norm[cur - fld["attXYZ"][[nearest]]];
+    If[distance < fld["attCap"][[nearest]], Return[nearest - 1, Module]];
+    h = Min[h, If[distance > 4.0, 0.18 distance, Min[0.35 distance, 0.22]]];
+    tol = If[distance > 4.0, latTol 0.25 distance, latTol];
+    accepted = False;
+    Do[
+      If[h <= 10^-7, Break[]];
+      invalid = False;
+      Do[
+        direction = $basinDPStages[[j - 1, 1 ;; j - 1]] . stages[[1 ;; j - 1]];
+        point = cur + h direction;
+        If[crossedAnyMirrorWL[fld["mir"], start, point], invalid = True; Break[]];
+        {trialRho, grad} = logDensityWL[tab, point];
+        gradNorm = Norm[grad];
+        If[!MachineNumberQ[trialRho] || !MachineNumberQ[gradNorm] || !(gradNorm > 10^-14), invalid = True; Break[]];
+        stages[[j]] = grad/gradNorm;
+        If[stages[[j]] . stages[[1]] < 0.25, invalid = True; Break[]],
+        {j, 2, 7}
+      ];
+      If[invalid || !(trialRho > rho), h *= 0.45; Continue[]];
+      err = h Norm[$basinDPDifference . stages];
+      fac = If[err > 0.0, 0.88 (tol/err)^0.2, 2.2];
+      If[err > tol, h *= Clip[fac, {0.25, 0.70}]; Continue[]];
+      cur = point;
+      rho = trialRho;
+      stages[[1]] = stages[[7]];
+      h *= Clip[fac, {0.8, 2.2}];
+      accepted = True;
+      Break[],
+      {24}
+    ];
+    If[!accepted, Return[-1, Module]],
+    {1000}
+  ];
+  -1
 ];
 
 (* The density as the basin integration sees it; mirrors qtaim_basin_field. The attractors are a list of their own,
@@ -1294,10 +1351,12 @@ rayStepWL[fld_, dir_, r_] := Which[
 ];
 
 (* {segments, crossings {r, neighbour} in order of r, overflow, unresolved}; mirrors qtaim_ray_segments. A probe is
-   {r, g, owner, fine}: the samples are ascended at $probeTol, and every probe on either side of a change of owner is
+   {r, g, owner, fine, captured}: samples are ascended at $probeTol, and every probe on either side of a change of owner is
    confirmed at $boundaryTol before the change is bisected (at $boundaryTol) or recorded. *)
-raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
-  {target, probe, insert, settle, dip, turnProbe, list, scan, nScan, rLast, cross = {}, overflow = False, r, segs = {}, k, nc,
+raySegmentsWL[wfn_Association, dir_List, fld_Association, theta_:0.0, hints_:None] := Module[
+  {target, probe, insert, changes, checkBracket, narrow, proposeBracket, settle, dip, turnProbe, list, scan, nScan,
+   rLast, cross = {},
+   overflow = False, r, segs = {}, k, nc,
    start, reach, far, ended = False, unlisted = False, f, toInfinity, meridian, ga, gm, gb, fa, fm, fb, a, b, m},
   reach = basinReachWL[fld];
   If[Length[fld["attXYZ"]] <= 1 && reach == 0.0, Return[{{{0.0, Infinity}}, {}, False, False}, Module]];
@@ -1307,7 +1366,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
   probe[rv_, tol_] := Module[{o},
     o = basinOwnerGminWL[wfn, fld["origin"] + rv dir, fld, fld["mir"], tol];
     If[o[[3]], unlisted = True];
-    {rv, o[[2]], o[[1]], tol <= $boundaryTol}];
+    {rv, o[[2]], o[[1]], tol <= $boundaryTol, o[[4]]}];
   (* puts q into the list in order of r; False when the list is full; mirrors qtaim_ray_insert *)
   insert[q_] := Module[{i},
     If[Length[list] >= $rayNList, overflow = True; Return[False, Module]];
@@ -1315,8 +1374,73 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
     While[i > 0 && list[[i, 1]] > q[[1]], i--];
     list = Insert[list, q, i + 1];
     True];
+  (* Trial radii from two recent crossings on the meridian or the
+     attractor bisector. The current ray's fine ascents decide ownership. *)
+  changes[] := Select[Range[Length[list] - 1], list[[#, 3]] != list[[# + 1, 3]] &];
+  checkBracket[lo_, hi_, aa_, bb_, requireCapture_:False] := Module[{left, right},
+    left = If[aa == lo[[1]], lo, probe[aa, $boundaryTol]];
+    right = If[bb == hi[[1]], hi, probe[bb, $boundaryTol]];
+    If[requireCapture && !(left[[5]] && right[[5]]), Return[False, Module]];
+    If[left[[3]] == right[[3]] && MemberQ[{lo[[3]], hi[[3]]}, left[[3]]], Return[False, Module]];
+    If[aa > lo[[1]], insert[left]];
+    If[bb < hi[[1]], insert[right]];
+    True];
+  narrow[] := Module[{change, lo, hi, neighbor, pad, dt, span, invR, radius, d, projected, a, b, scoutWidth, mid, p},
+    change = changes[];
+    If[Length[change] != 1 || Length[list] > $rayNList - 2 || unlisted, Return[Null, Module]];
+    lo = list[[First[change]]];
+    hi = list[[First[change] + 1]];
+    neighbor = hi[[3]];
+    If[lo[[3]] != target || neighbor < 0 || neighbor >= Length[fld["attXYZ"]], Return[Null, Module]];
+    pad = 0.04 (hi[[1]] - lo[[1]]);
+    dt = theta - hints[[1, 1]];
+    span = hints[[1, 1]] - hints[[2, 1]];
+    If[hints[[1, 2]] > 0.0 && hints[[2, 2]] > 0.0 && hints[[1, 3]] == neighbor && hints[[2, 3]] == neighbor &&
+       Abs[dt] < 0.15 && 1.*^-6 < Abs[span] < 0.15,
+      invR = (Sin[span + dt]/hints[[1, 2]] - Sin[dt]/hints[[2, 2]])/Sin[span];
+      radius = If[invR > 0.0, 1.0/invR, 0.0];
+      If[radius > 0.0, pad = Min[pad, Max[8.0 rayBracketWidthWL[radius], 0.5 radius Abs[dt (dt + span)]]]],
+      d = fld["attXYZ"][[neighbor + 1]] - fld["origin"];
+      projected = d . dir;
+      radius = If[projected > 0.0, 0.5 (d . d)/projected, 0.0]
+    ];
+    If[pad > rayBracketWidthWL[lo[[1]]] && lo[[1]] < radius - pad && radius + pad < hi[[1]] &&
+       checkBracket[lo, hi, radius - pad, radius + pad], Return[Null, Module]];
+    {a, b} = {lo[[1]], hi[[1]]};
+    scoutWidth = 1000.0 rayBracketWidthWL[a];
+    If[b - a <= 16.0 scoutWidth || unlisted, Return[Null, Module]];
+    While[b - a > scoutWidth,
+      mid = 0.5 (a + b);
+      p = probe[mid, 3.*^-7];
+      Which[
+        p[[3]] == lo[[3]], a = mid,
+        p[[3]] == hi[[3]], b = mid,
+        True,
+          p = probe[mid, $boundaryTol];
+          If[p[[3]] != lo[[3]] && p[[3]] != hi[[3]], insert[p]];
+          Return[Null, Module]
+      ]
+    ];
+    checkBracket[lo, hi, Max[lo[[1]], a - scoutWidth], Min[hi[[1]], b + scoutWidth]]
+  ];
+  (* A proposal changes the list only after the fine ascent checks both endpoints. *)
+  proposeBracket[lo_, hi_] := Module[{a = lo[[1]], b = hi[[1]], mid, owner, third},
+    If[Length[list] > $rayNList - 2 || b - a < 8.0 rayBracketWidthWL[a], Return[False, Module]];
+    Do[
+      If[b - a <= rayBracketWidthWL[a], Break[]];
+      mid = 0.5 (a + b);
+      owner = basinOwnerProposalWL[wfn, fld["origin"] + mid dir, fld, $boundaryTol];
+      Which[owner == lo[[3]], a = mid, owner == hi[[3]], b = mid, owner < 0, Break[],
+        True,
+          third = probe[mid, $boundaryTol];
+          Return[third[[5]] && third[[3]] != lo[[3]] && third[[3]] != hi[[3]] && insert[third], Module]],
+      {32}
+    ];
+    If[8.0 (b - a) > hi[[1]] - lo[[1]], Return[False, Module]];
+    checkBracket[lo, hi, a, b, True]
+  ];
   (* confirm both probes of every change, then bisect every change once; repeat; mirrors qtaim_ray_settle *)
-  settle[] := Module[{changed, i, lo, hi, w, mid},
+  settle[] := Module[{changed, i, lo, hi, w, mid, bisected = False, narrowed = False, trialDone = False},
     While[!overflow,
       changed = False;
       Do[
@@ -1324,6 +1448,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
           Do[If[!list[[j, 4]], list[[j]] = probe[list[[j, 1]], $boundaryTol]; changed = True], {j, i, i + 1}]],
         {i, 1, Length[list] - 1}];
       If[changed, Continue[]];
+      If[hints =!= None && bisected && !narrowed, narrow[]; narrowed = True];
       i = 1;
       While[i + 1 <= Length[list] && !overflow,
         lo = list[[i]];
@@ -1334,8 +1459,12 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
           If[!(w <= rayBracketWidthWL[lo[[1]]]) &&
              !(lo[[3]] != target && hi[[3]] != target &&
                rayDensityMaxWL[wfn, fld, dir, lo[[1]], mid, hi[[1]]] w <= $raySheet),
+            If[bisected && !trialDone && !unlisted && (lo[[3]] == target || hi[[3]] == target),
+              trialDone = True;
+              If[changes[] === {i} && proposeBracket[lo, hi], changed = True; Break[]]];
             If[!insert[probe[mid, $boundaryTol]], Break[]];
             changed = True;
+            bisected = True;
             i++]];
         i++];
       If[!changed, Break[]]
@@ -1377,7 +1506,7 @@ raySegmentsWL[wfn_Association, dir_List, fld_Association] := Module[
     ];
     insert[probe[0.5 (lo + hi), $boundaryTol]]
   ];
-  list = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target, True}};
+  list = {{Min[0.5 fld["attCap"][[target + 1]], 0.04], 1.*^30, target, True, False}};
   r = 0.12;
   While[!ended && Length[list] < $rayNProbe,
     If[r >= far, r = far; ended = True];
@@ -1533,10 +1662,11 @@ rayRadialWL[wfn_, fld_, dir_, {r0_, r1_}, tols_] := Module[
   tot
 ];
 
-(* One direction: {13 numbers as rayRadialWL, signature of the surfaces the ray meets, unresolved (0 or 1)};
+(* One direction: {13 numbers as rayRadialWL, surface signature, unresolved (0 or 1), single crossing or {0,0}};
    integrate False places a change of surfaces only. Mirrors qtaim_ray_eval. *)
-rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow, unresolved, tot, sig},
-  {segs, cross, overflow, unresolved} = raySegmentsWL[wfn, dir, fld];
+rayEvalWL[wfn_, fld_, dir_, tols_, integrate_, theta_:0.0, hints_:None] := Module[
+  {segs, cross, overflow, unresolved, tot, sig},
+  {segs, cross, overflow, unresolved} = raySegmentsWL[wfn, dir, fld, theta, hints];
   tot = ConstantArray[0.0, 13];
   If[integrate, Do[tot = tot + rayRadialWL[wfn, fld, dir, s, tols], {s, segs}]];
   If[overflow, tot[[13]] += 1];
@@ -1546,7 +1676,7 @@ rayEvalWL[wfn_, fld_, dir_, tols_, integrate_] := Module[{segs, cross, overflow,
       If[rayDensityWL[wfn, fld, dir, cross[[k, 1]]] >= $rayFeature, Sow[{cross[[k, 2]], Mod[k - 1, 2]}]],
       {k, Length[cross]}
     ]][[2]];
-  {tot, sig, Boole[unresolved || overflow]}
+  {tot, sig, Boole[unresolved || overflow], If[!unresolved && !overflow && Length[cross] == 1, First[cross], {0, 0}]}
 ];
 
 (* The integrals of one direction from the nucleus over every in-basin segment, per steradian *)
@@ -1614,11 +1744,13 @@ basinFrameWL[fld_Association] := Module[
 (* one meridian: <|"val" -> 13-vector, "errN", "errE", "nRays", "points", "unresolved"|> *)
 lineIntegrateWL[wfn_, fld_, cub_, phi_] := Module[
   {frame = cub["frame"], iqa = fld["computeIQA"] != 0, nRays = 0, points = 0.0, unresolved = 0, ray, breaks, panel, brk, found = {},
+   hints = {{0.0, 0.0, 0}, {0.0, 0.0, 0}},
    ns = cub["nScan"], prev, now, tp, t, cut = {}, isb = {}, j, u, nb, pan, lo, blo, p, eN, eE, worst, w, sc, m,
    atChange, inner, hi, val},
   ray[theta_, integrate_] := Module[{d, o},
     d = Sin[theta] (Cos[phi] frame[[1]] + Sin[phi] frame[[2]]) + Cos[theta] frame[[3]];
-    o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate];
+    o = rayEvalWL[wfn, fld, d, cub["rayTols"], integrate, theta, hints];
+    hints = {Prepend[o[[4]], theta], First[hints]};
     nRays++;
     unresolved += o[[3]];
     points += o[[1, 12]];

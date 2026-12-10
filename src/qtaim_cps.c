@@ -29,10 +29,12 @@
 #define QTAIM_CPS_PAIR_CUT      12.0
 #define QTAIM_CPS_CLUSTER_CUT   9.0
 #define QTAIM_CPS_NEIGHBOURS    8
+#define QTAIM_CPS_FRAME_RADIUS  12     /* extent of the extra centroid rays, bohr */
 
 enum qtaim_cps_state {
     QTAIM_CPS_SKIPPED = 0,     /* seed below the density floor */
     QTAIM_CPS_CONVERGED,
+    QTAIM_CPS_FLAT_ROOT,       /* zero gradient and Hessian at positive density */
     QTAIM_CPS_UNCONVERGED,
     QTAIM_CPS_LEFT,            /* left the box or the density region */
     QTAIM_CPS_BELOW_FLOOR,     /* converged to a point below the density floor */
@@ -120,6 +122,13 @@ static double *qtaim_cps_scratch(const qtaim_density_source *src)
     return (double *)malloc((size_t)(src->n_scratch > 0 ? src->n_scratch : 1) * sizeof(double));
 }
 
+static int qtaim_cps_exact_flat_root(double rho, const double g[3], const double H[9])
+{
+    if (!(rho > 0.0) || g[0] != 0.0 || g[1] != 0.0 || g[2] != 0.0) return 0;
+    for (int i = 0; i < 9; ++i) if (H[i] != 0.0) return 0;
+    return 1;
+}
+
 static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], double *scratch, qtaim_cps_hit *hit)
 {
     const qtaim_density_source *src = jb->src;
@@ -131,7 +140,16 @@ static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], doub
         hit->code = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
         if (hit->code != QTAIM_OK) { hit->state = QTAIM_CPS_FAILED; hit->from_source = 1; return; }
         if (it == 0 && !(rho >= jb->rho_floor)) { hit->state = QTAIM_CPS_SKIPPED; return; }
-        if (!(rho >= 1e-2 * jb->rho_floor) || !qtaim_newton_step3(H, g, s)) { hit->state = QTAIM_CPS_LEFT; return; }
+        if (!(rho >= 1e-2 * jb->rho_floor)) { hit->state = QTAIM_CPS_LEFT; return; }
+        if (!qtaim_newton_step3(H, g, s)) {
+            if (qtaim_cps_exact_flat_root(rho, g, H)) {
+                memcpy(hit->xyz, x, sizeof(x));
+                hit->state = (rho >= jb->rho_floor) ? QTAIM_CPS_FLAT_ROOT : QTAIM_CPS_BELOW_FLOOR;
+            } else {
+                hit->state = QTAIM_CPS_LEFT;
+            }
+            return;
+        }
         double len = sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]);
         if (!isfinite(len)) return;
         if (len < QTAIM_CPS_STEP_TOL) {
@@ -292,14 +310,21 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
         if (h->state == QTAIM_CPS_UNCONVERGED) ++rep->n_unconverged;
         if (h->state == QTAIM_CPS_LEFT) ++rep->n_left_region;
         if (h->state == QTAIM_CPS_BELOW_FLOOR) ++rep->n_below_floor;
-        if (h->state != QTAIM_CPS_CONVERGED) continue;
-        int dup = 0;
+        if (h->state != QTAIM_CPS_CONVERGED && h->state != QTAIM_CPS_FLAT_ROOT) continue;
+        int32_t dup = -1;
         for (int32_t j = 0; j < list->n; ++j) {
             double dx = h->xyz[0] - list->cp[j].xyz[0], dy = h->xyz[1] - list->cp[j].xyz[1];
             double dz = h->xyz[2] - list->cp[j].xyz[2];
-            if (dx * dx + dy * dy + dz * dz < QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST) { dup = 1; break; }
+            if (dx * dx + dy * dy + dz * dz < QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST) { dup = j; break; }
         }
-        if (dup) continue;
+        if (dup >= 0) {
+            /* Prefer an exact flat root to an unresolved iterate in the same merge neighbourhood. */
+            if (h->state == QTAIM_CPS_FLAT_ROOT && !list->cp[dup].local_test_passed && list->cp[dup].rank > 0) {
+                rc = qtaim_cps_describe(jb->src, h->xyz, 0.0, scratch, &list->cp[dup]);
+                if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(rep, rc);
+            }
+            continue;
+        }
         if (list->n == list->cap) {
             int32_t cap = list->cap ? 2 * list->cap : 64;
             qtaim_cp *p = (qtaim_cp *)realloc(list->cp, (size_t)cap * sizeof(qtaim_cp));
@@ -312,6 +337,14 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
     }
     free(hits);
     return rc;
+}
+
+static void qtaim_cps_centroid(const qtaim_density_source *src, double c[3])
+{
+    memset(c, 0, 3 * sizeof(double));
+    for (int32_t a = 0; a < src->n_centers; ++a) {
+        for (int i = 0; i < 3; ++i) c[i] += src->center_xyz[3 * a + i] / (double)src->n_centers;
+    }
 }
 
 /* Seeds from the geometry: nuclei, density maxima near them, points on pair lines, centroids of near triples and
@@ -361,10 +394,8 @@ static void qtaim_cps_geometry_seeds(const qtaim_density_source *src, qtaim_cps_
         }
     }
 
-    double c[3] = {0.0, 0.0, 0.0};
-    for (int32_t a = 0; a < nat; ++a) {
-        for (int i = 0; i < 3; ++i) c[i] += R[3 * a + i] / (double)nat;
-    }
+    double c[3];
+    qtaim_cps_centroid(src, c);
     qtaim_cps_push(s, c[0], c[1], c[2]);
 
     static const double radii[9] = {0.15, 0.5, 1.2, 2.2, 3.5, 5.0, 6.5, 8.0, 10.0};
@@ -377,6 +408,96 @@ static void qtaim_cps_geometry_seeds(const qtaim_density_source *src, qtaim_cps_
                 qtaim_cps_push(s, R[3 * a] + radii[k] * ur * cos(ph), R[3 * a + 1] + radii[k] * ur * sin(ph),
                                R[3 * a + 2] + radii[k] * uz);
             }
+        }
+    }
+}
+
+/* Longest centre pair and most distant centre from its line define a geometry frame. Keep the first pair or
+ * centre on a near tie to avoid swapping symmetric axes solely because a rotation changed rounding. */
+static int qtaim_cps_geometry_frame(const qtaim_density_source *src, double frame[3][3])
+{
+    if (src->n_centers < 3) return 0;
+    const double *R = src->center_xyz;
+    int32_t origin = 0;
+    double length2 = 0.0;
+    for (int32_t a = 0; a < src->n_centers; ++a) {
+        for (int32_t b = a + 1; b < src->n_centers; ++b) {
+            const double d[3] = {R[3 * b] - R[3 * a], R[3 * b + 1] - R[3 * a + 1], R[3 * b + 2] - R[3 * a + 2]};
+            double norm2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+            if (norm2 <= length2 * (1.0 + 1e-12)) continue;
+            length2 = norm2;
+            origin = a;
+            memcpy(frame[0], d, sizeof(d));
+        }
+    }
+    if (!(length2 > 0.0) || !isfinite(length2)) return 0;
+    double length = sqrt(length2);
+    for (int i = 0; i < 3; ++i) frame[0][i] /= length;
+    double height2 = 0.0;
+    for (int32_t a = 0; a < src->n_centers; ++a) {
+        double d[3], dot = 0.0, norm2 = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d[i] = R[3 * a + i] - R[3 * origin + i];
+            dot += d[i] * frame[0][i];
+        }
+        for (int i = 0; i < 3; ++i) {
+            d[i] -= dot * frame[0][i];
+            norm2 += d[i] * d[i];
+        }
+        if (norm2 <= height2 * (1.0 + 1e-12)) continue;
+        height2 = norm2;
+        memcpy(frame[1], d, sizeof(d));
+    }
+    if (!(height2 > 1e-20 * length2)) return 0;
+    double height = sqrt(height2);
+    for (int i = 0; i < 3; ++i) frame[1][i] /= height;
+    for (int i = 0; i < 3; ++i) {
+        int j = (i + 1) % 3, k = (i + 2) % 3;
+        frame[2][i] = frame[0][j] * frame[1][k] - frame[0][k] * frame[1][j];
+    }
+    return 1;
+}
+
+static void qtaim_cps_push_in_box(const qtaim_cps_job *jb, qtaim_cps_seeds *s, const double p[3])
+{
+    for (int i = 0; i < 3; ++i) if (!(p[i] >= jb->lo[i] && p[i] <= jb->hi[i])) return;
+    qtaim_cps_push(s, p[0], p[1], p[2]);
+}
+
+/* A geometry frame provides new seeds even when the density breaks all its apparent symmetries.
+ * Reflect the seed coordinates only. Every image is refined against the original density. */
+static void qtaim_cps_frame_seeds(const qtaim_cps_job *jb, const qtaim_cps_list *list, qtaim_cps_seeds *s)
+{
+    double frame[3][3], c[3];
+    if (!qtaim_cps_geometry_frame(jb->src, frame)) return;
+    qtaim_cps_centroid(jb->src, c);
+    for (int axis = 0; axis < 3; ++axis) {
+        for (int sign = -1; sign <= 1; sign += 2) {
+            for (int r = 1; r <= QTAIM_CPS_FRAME_RADIUS; ++r) {
+                double p[3];
+                for (int i = 0; i < 3; ++i) p[i] = c[i] + sign * r * frame[axis][i];
+                qtaim_cps_push_in_box(jb, s, p);
+            }
+        }
+    }
+    for (int32_t j = 0; j < list->n; ++j) {
+        const qtaim_cp *cp = &list->cp[j];
+        if (cp->rank < 3) continue;
+        double d[3] = {0.0, 0.0, 0.0};
+        int axes = 0;
+        for (int axis = 0; axis < 3; ++axis) {
+            for (int i = 0; i < 3; ++i) d[axis] += (cp->xyz[i] - c[i]) * frame[axis][i];
+            if (2.0 * fabs(d[axis]) >= QTAIM_CPS_MERGE_DIST) axes |= 1 << axis;
+        }
+        for (int mask = axes; mask; mask = (mask - 1) & axes) {
+            double p[3];
+            memcpy(p, cp->xyz, sizeof(p));
+            for (int axis = 0; axis < 3; ++axis) {
+                if (mask & (1 << axis)) {
+                    for (int i = 0; i < 3; ++i) p[i] -= 2.0 * d[axis] * frame[axis][i];
+                }
+            }
+            qtaim_cps_push_in_box(jb, s, p);
         }
     }
 }
@@ -494,6 +615,9 @@ int32_t qtaim_search_critical_points_source(
     int32_t rc = qtaim_cps_run(ctx, &jb, &s, &list, scratch, &rep);
 
     int32_t first_new = 0, quiet = 0, n_deg = 0, n_failed = 0, counts[4];
+    /* Reserve the last rounds for checking new points found from the geometry frame. */
+    int32_t frame_round = max_rounds > QTAIM_CPS_MIN_ROUNDS + QTAIM_CPS_QUIET_ROUNDS
+                        ? max_rounds - QTAIM_CPS_QUIET_ROUNDS : QTAIM_CPS_MIN_ROUNDS;
     qtaim_int h_index = 1;
     qtaim_int batch = 1000 * (qtaim_int)((src->n_centers + 3) / 4);
     for (int32_t round = 1; rc == QTAIM_OK && round <= max_rounds; ++round) {
@@ -511,13 +635,22 @@ int32_t qtaim_search_critical_points_source(
         batch *= 2;
         first_new = list.n;
         rc = qtaim_cps_run(ctx, &jb, &s, &list, scratch, &rep);
+        if (rc != QTAIM_OK) break;
         rep.rounds = round;
+        qtaim_cps_count(&list, counts, &n_deg, &n_failed);
+        if (round == frame_round && n_deg == 0 &&
+            (list.n > first_new || counts[0] - counts[1] + counts[2] - counts[3] != 1)) {
+            s.n = 0;
+            qtaim_cps_frame_seeds(&jb, &list, &s);
+            rc = qtaim_cps_run(ctx, &jb, &s, &list, scratch, &rep);
+            if (rc != QTAIM_OK) break;
+            qtaim_cps_count(&list, counts, &n_deg, &n_failed);
+        }
         rep.n_new_last_round = 0;
         for (int32_t j = first_new; j < list.n; ++j) {
             if (list.cp[j].type != QTAIM_CP_DEGENERATE) ++rep.n_new_last_round;
         }
         quiet = (rep.n_new_last_round == 0) ? quiet + 1 : 0;
-        qtaim_cps_count(&list, counts, &n_deg, &n_failed);
         /* The sum only decides how long to keep looking; it never adds, drops or reclassifies a point */
         if (round >= QTAIM_CPS_MIN_ROUNDS && quiet >= QTAIM_CPS_QUIET_ROUNDS &&
             counts[0] - counts[1] + counts[2] - counts[3] == 1) {
@@ -594,7 +727,9 @@ int32_t qtaim_refine_and_certify_cp(
     }
     /* converged: the Newton step left at the final point is small, a test independent of the density's magnitude */
     qtaim_eval_density_point_buf(wfn, x, 2, scratch, &rho, g, H, NULL, NULL, NULL);
-    int converged = qtaim_newton_step3(H, g, s) && sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL;
+    int converged = qtaim_cps_exact_flat_root(rho, g, H) ||
+                    (qtaim_newton_step3(H, g, s) &&
+                     sqrt(s[0] * s[0] + s[1] * s[1] + s[2] * s[2]) < QTAIM_CPS_STEP_TOL);
     qtaim_cp cp;
     memset(&cp, 0, sizeof(cp));
     int32_t rc = qtaim_cps_describe(&src, x, (krawczyk_box_halfwidth > 0.0) ? krawczyk_box_halfwidth : 1e-4, scratch, &cp);

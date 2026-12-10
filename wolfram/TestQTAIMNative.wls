@@ -124,6 +124,20 @@ rayToward = qtaimRayBasinIntegrals[wfnH2p, 0, {0.0, 0.0, 1.0}, 1.*^-8, 1.*^-6, 0
 assertTrue[Abs[rayAway[[1]] - rayRef[-1, 0, 1, 12]] < 1.*^-8, "WL native H2+ ray to infinity against NIntegrate"];
 assertTrue[Abs[rayToward[[1]] - rayRef[1, 0, 1]] < 2.*^-5, "WL native H2+ ray leaves at the midplane"];
 
+(* The ray meets the symmetry plane at Sec[theta]. A displaced prediction
+   places both trial endpoints on one side, so final ascents must reject it. *)
+bracketField = First[QTAIM`Private`fitCaptureWL[wfnH2p, QTAIM`Private`basinFieldWL[wfnH2p, 0, 0]]];
+bracketTheta = 0.20;
+bracketDir = {Sin[bracketTheta], 0.0, Cos[bracketTheta]};
+Do[
+  hints = {{0.18, shift Sec[0.18], 1}, {0.16, shift Sec[0.16], 1}};
+  bracket = QTAIM`Private`raySegmentsWL[wfnH2p, bracketDir, bracketField, bracketTheta, hints];
+  assertTrue[Length[bracket[[2]]] == 1 && bracket[[2, 1, 2]] == 1 &&
+    Abs[bracket[[2, 1, 1]] - Sec[bracketTheta]] < 5.*^-7 && !bracket[[3]] && !bracket[[4]],
+    "H2+ bracket at the symmetry plane with prediction scale " <> ToString[shift]],
+  {shift, {1.0, 0.975}}
+];
+
 wfnP = qtaimCreateGTOWfn[<|"atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
   "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {0.8}, "coeffs" -> {1.0}|>}, "cart" -> 0, "coeffsAreNorm" -> 1,
   "noOcc" -> {2.0}, "noC" -> {{0.6, 0.0, 0.8}}|>];
@@ -182,7 +196,7 @@ assertTrue[
 ];
 
 (* 6. v1.4.0/v1.5.0 Zero-ODE Variational IAS, 3D Lyapunov DAG, & H2+/HD+ L_chem Summit *)
-assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 9, "patch" -> 0|>, "WL native version 1.9.0"];
+assertTrue[qtaimVersion[] === <|"major" -> 1, "minor" -> 10, "patch" -> 0|>, "WL native version 1.10.0"];
 
 (* 1.7.1 never takes the mirror disk (its symmetry is not proven): the collocation must still find the midplane *)
 iasH2p = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];

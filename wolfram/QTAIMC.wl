@@ -28,8 +28,9 @@ qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol]
 qtaimCEvalMaxwellFieldsBatch::usage = "qtaimCEvalMaxwellFieldsBatch[spec, pts, puncturedAtomA, backend, nThreads] calls qtaim_eval_maxwell_fields_batch in libqtaim.";
 qtaimCRayBasinIntegrals::usage = "qtaimCRayBasinIntegrals[spec, atom, dir, tolN, tolE, computeIQA] calls qtaim_ray_basin_integrals.";
 qtaimCIntegrateAtomAdaptive::usage = "qtaimCIntegrateAtomAdaptive[spec, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA, backend, nThreads] calls qtaim_integrate_atom_adaptive_flat.";
-qtaimCIntegrateAttractorBasin::usage = "qtaimCIntegrateAttractorBasin[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls qtaim_integrate_attractor_basin_flat.";
-qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta, nPhi, tolN, maxRays, maxBasins, backend, nThreads] calls qtaim_integrate_density_basins_flat: one basin per maximum listed by the sampled critical-point search, with no completeness guarantee (no Wolfram-native mirror).";
+qtaimCIntegrateAttractorBasin::usage = "qtaimCIntegrateAttractorBasin[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls the C17 Biegler–König default qtaim_integrate_attractor_basin_flat; an eligible whole-molecule failure may use the flagged legacy ray fallback.";
+qtaimCIntegrateAttractorBasinRay::usage = "qtaimCIntegrateAttractorBasinRay[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls qtaim_integrate_attractor_basin_ray_flat for parity with the native Wolfram legacy ray integrator.";
+qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta, nPhi, tolN, maxRays, maxBasins, backend, nThreads] calls the C17 Biegler–König default qtaim_integrate_density_basins_flat, which may use its flagged legacy ray fallback: one basin per maximum listed by the sampled critical-point search, with no completeness guarantee (no Wolfram-native mirror).";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat, the compatibility entry point for ordinary steepest-ascent basin integration in libqtaim.";
@@ -90,6 +91,9 @@ $ffiSigs = <|
       "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CInt", "CDouble", "CDouble", "Integer64", "CInt",
       ptrDoubleType, ptrDoubleType} -> "CInt"},
   "attractorBasinFlat" -> {"qtaim_integrate_attractor_basin_flat", {
+      "OpaqueRawPointer", "OpaqueRawPointer", "CInt", ptrDoubleType, "CInt", "CInt", "CInt", "CDouble", "Integer64",
+      ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "attractorBasinRayFlat" -> {"qtaim_integrate_attractor_basin_ray_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer", "CInt", ptrDoubleType, "CInt", "CInt", "CInt", "CDouble", "Integer64",
       ptrDoubleType, ptrDoubleType} -> "CInt"},
   "densityBasinsFlat" -> {"qtaim_integrate_density_basins_flat", {
@@ -443,8 +447,8 @@ basinReportC[r_] := <|"radialErrorN" -> r[[1]], "radialErrorL" -> r[[2]], "radia
   "angularErrorN" -> r[[4]], "angularErrorE" -> r[[5]], "nRays" -> Round[r[[6]]], "nPoints" -> Round[r[[7]]],
   "nUnconvergedPanels" -> Round[r[[8]]], "converged" -> Round[r[[9]]]|>;
 
-qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
-  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[
+qtaimCIntegrateAttractorBasinImpl[ffiKey_String, spec_Association, attractors_List, target_Integer,
+  nTheta_Integer, nPhi_Integer, tolN_, maxRays_Integer, backend_Integer, nThreads_Integer] := withCWfn[
   spec,
   Function[{wfnPtr},
     Module[{ctx, pX, pAt, pRep, rc, b, r},
@@ -452,8 +456,7 @@ qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer,
       pX = allocDouble[attractors];
       pAt = allocZeroDouble[14];
       pRep = allocZeroDouble[9];
-      rc = ffi["attractorBasinFlat"][ctx, wfnPtr, Length[attractors], pX, target, nTheta, nPhi, N[tolN], maxRays,
-        pAt, pRep];
+      rc = ffi[ffiKey][ctx, wfnPtr, Length[attractors], pX, target, nTheta, nPhi, N[tolN], maxRays, pAt, pRep];
       b = RawMemoryImport[pAt, {"List", 14}];
       r = RawMemoryImport[pRep, {"List", 9}];
       ffi["ctxDestroy"][ctx];
@@ -462,6 +465,16 @@ qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer,
     ]
   ]
 ];
+
+qtaimCIntegrateAttractorBasin[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] :=
+  qtaimCIntegrateAttractorBasinImpl["attractorBasinFlat", spec, attractors, target, nTheta, nPhi, tolN, maxRays,
+    backend, nThreads];
+
+qtaimCIntegrateAttractorBasinRay[spec_Association, attractors_List, target_Integer, nTheta_Integer: 24,
+  nPhi_Integer: 48, tolN_: 5.*^-5, maxRays_Integer: 400000, backend_Integer: 2, nThreads_Integer: 4] :=
+  qtaimCIntegrateAttractorBasinImpl["attractorBasinRayFlat", spec, attractors, target, nTheta, nPhi, tolN, maxRays,
+    backend, nThreads];
 
 qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer: 48, tolN_: 5.*^-5,
   maxRays_Integer: 400000, maxBasins_Integer: 64, backend_Integer: 2, nThreads_Integer: 4] := withCWfn[

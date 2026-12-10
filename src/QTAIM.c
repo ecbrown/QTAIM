@@ -1188,42 +1188,44 @@ void qtaim_wfn_destroy(qtaim_wfn *wfn)
  * 4. Analytic Density, Gradient, Hessian, Kinetic (G, K), & <EDF> Jets
  * ------------------------------------------------------------------------- */
 
-static inline void qtaim_monom_jet1d(int k, double a, double x, double out[3])
+static inline void qtaim_monom_jet1d(int k, double a, double x, int32_t order, double out[3])
 {
     double e = exp(-a * x * x);
     double xk = (k == 0) ? 1.0 : pow(x, (double)k);
-    double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pow(x, (double)(k - 1)));
-    double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pow(x, (double)(k - 2)));
     out[0] = xk * e;
-    out[1] = (km1 - 2.0 * a * x * xk) * e;
-    out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
+    if (order >= 1) {
+        double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pow(x, (double)(k - 1)));
+        out[1] = (km1 - 2.0 * a * x * xk) * e;
+    }
+    if (order >= 2) {
+        double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pow(x, (double)(k - 2)));
+        out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
+    }
 }
 
-int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
+static inline void qtaim_eval_ao_jet_order(
+    const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
 {
-    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > 2) {
-        return QTAIM_ERR_ARG;
-    }
     int32_t nao = wfn->nao;
     int n_comp = (deriv_order == 0) ? 1 : ((deriv_order == 1) ? 4 : 10);
     memset(ao_out, 0, (size_t)(n_comp * nao) * sizeof(double));
 
-    double jx[3], jy[3], jz[3];
+    double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
     for (int32_t mu = 0; mu < nao; ++mu) {
         double acc[10] = {0.0};
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *trm = &wfn->terms[it];
-            qtaim_monom_jet1d(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], jx);
-            qtaim_monom_jet1d(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], jy);
-            qtaim_monom_jet1d(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], jz);
+            qtaim_monom_jet1d(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], deriv_order, jx);
+            qtaim_monom_jet1d(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], deriv_order, jy);
+            qtaim_monom_jet1d(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], deriv_order, jz);
             double wt = trm->weight;
             acc[0] += wt * jx[0] * jy[0] * jz[0];
-            if (n_comp >= 4) {
+            if (deriv_order >= 1) {
                 acc[1] += wt * jx[1] * jy[0] * jz[0];
                 acc[2] += wt * jx[0] * jy[1] * jz[0];
                 acc[3] += wt * jx[0] * jy[0] * jz[1];
             }
-            if (n_comp >= 10) {
+            if (deriv_order >= 2) {
                 acc[4] += wt * jx[2] * jy[0] * jz[0];
                 acc[5] += wt * jx[1] * jy[1] * jz[0];
                 acc[6] += wt * jx[1] * jy[0] * jz[1];
@@ -1235,6 +1237,19 @@ int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv
         for (int c = 0; c < n_comp; ++c) {
             ao_out[c * nao + mu] = acc[c];
         }
+    }
+}
+
+int32_t qtaim_eval_ao_jet(const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
+{
+    if (!wfn || !xyz || !ao_out || deriv_order < 0 || deriv_order > 2) {
+        return QTAIM_ERR_ARG;
+    }
+    /* Dispatch once so the compiler can specialize the inner loops by order. */
+    switch (deriv_order) {
+    case 0: qtaim_eval_ao_jet_order(wfn, xyz, 0, ao_out); break;
+    case 1: qtaim_eval_ao_jet_order(wfn, xyz, 1, ao_out); break;
+    case 2: qtaim_eval_ao_jet_order(wfn, xyz, 2, ao_out); break;
     }
     return QTAIM_OK;
 }
@@ -1302,12 +1317,12 @@ QTAIM_INTERNAL void qtaim_eval_density_point_buf(
 
     /* Add <EDF> inner-shell core electron density terms when present (ECP core restoration) */
     if (wfn->n_edf > 0 && wfn->edf_terms) {
-        double jx[3], jy[3], jz[3];
+        double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
         for (int32_t k = 0; k < wfn->n_edf; ++k) {
             const qtaim_edf_term *et = &wfn->edf_terms[k];
-            qtaim_monom_jet1d(et->exp_xyz[0], et->alpha, xyz[0] - et->center[0], jx);
-            qtaim_monom_jet1d(et->exp_xyz[1], et->alpha, xyz[1] - et->center[1], jy);
-            qtaim_monom_jet1d(et->exp_xyz[2], et->alpha, xyz[2] - et->center[2], jz);
+            qtaim_monom_jet1d(et->exp_xyz[0], et->alpha, xyz[0] - et->center[0], req_order, jx);
+            qtaim_monom_jet1d(et->exp_xyz[1], et->alpha, xyz[1] - et->center[1], req_order, jy);
+            qtaim_monom_jet1d(et->exp_xyz[2], et->alpha, xyz[2] - et->center[2], req_order, jz);
             double cf = et->coeff;
             rho += cf * jx[0] * jy[0] * jz[0];
             if (req_order >= 1) {
@@ -1911,10 +1926,16 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
     free(scratch);
 }
 
+typedef struct qtaim_logdensity_term {
+    double  coefficient;
+    int32_t ao_index;
+} qtaim_logdensity_term;
+
 /* ln(rho) and grad(rho)/rho, finite far into the vacuum where rho itself underflows: every Gaussian is
  * evaluated with the factor exp(+shift), shift = the smallest alpha |r - A|^2 of any primitive, which cancels in
  * the ratio and is subtracted from the logarithm. Returns 0 where the density vanishes (a node). */
 static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead, int32_t n_group,
+                                 const int32_t *orbital_offsets, const qtaim_logdensity_term *orbital_terms,
                                  const double *x, double *scratch, double *ln_rho, double g[3])
 {
     int32_t nao = wfn->nao;
@@ -1935,9 +1956,9 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
     for (int32_t mu = 0; mu < nao; ++mu) {
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *t = &wfn->terms[it];
-            double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
             double decay = gauss[group[it]];
             if (decay == 0.0) continue;
+            double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
             double v[3], dv[3], e = t->weight * decay;
             for (int k = 0; k < 3; ++k) {
                 int n = t->exp_xyz[k];
@@ -1946,10 +1967,11 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
                 v[k] = n ? pm * d[k] : 1.0;
                 dv[k] = (n ? (double)n * pm : 0.0) - 2.0 * t->alpha * d[k] * v[k];
             }
-            scratch[mu] += e * v[0] * v[1] * v[2];
-            scratch[nao + mu] += e * dv[0] * v[1] * v[2];
-            scratch[2 * nao + mu] += e * v[0] * dv[1] * v[2];
-            scratch[3 * nao + mu] += e * v[0] * v[1] * dv[2];
+            double *ao = scratch + 4 * (size_t)mu;
+            ao[0] += e * v[0] * v[1] * v[2];
+            ao[1] += e * dv[0] * v[1] * v[2];
+            ao[2] += e * v[0] * dv[1] * v[2];
+            ao[3] += e * v[0] * v[1] * dv[2];
         }
     }
     double rho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
@@ -1957,17 +1979,25 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
         double occ = wfn->no_occ[i];
         if (fabs(occ) < 1e-16) continue;
         const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
-        double p0 = 0.0, px = 0.0, py = 0.0, pz = 0.0;
-        for (int32_t mu = 0; mu < nao; ++mu) {
-            p0 += ci[mu] * scratch[mu];
-            px += ci[mu] * scratch[nao + mu];
-            py += ci[mu] * scratch[2 * nao + mu];
-            pz += ci[mu] * scratch[3 * nao + mu];
+        /* Keep each quantity's AO order while contracting adjacent components. */
+        double p[4] = {0.0};
+        if (orbital_offsets) {
+            for (int32_t k = orbital_offsets[i]; k < orbital_offsets[i + 1]; ++k) {
+                const qtaim_logdensity_term *term = &orbital_terms[k];
+                const double *ao = scratch + 4 * (size_t)term->ao_index;
+                const double coefficient = term->coefficient;
+                for (int q = 0; q < 4; ++q) p[q] += coefficient * ao[q];
+            }
+        } else {
+            for (int32_t mu = 0; mu < nao; ++mu) {
+                const double *ao = scratch + 4 * (size_t)mu;
+                for (int q = 0; q < 4; ++q) p[q] += ci[mu] * ao[q];
+            }
         }
-        rho += occ * p0 * p0;
-        gx += 2.0 * occ * p0 * px;
-        gy += 2.0 * occ * p0 * py;
-        gz += 2.0 * occ * p0 * pz;
+        rho += occ * p[0] * p[0];
+        gx += 2.0 * occ * p[0] * p[1];
+        gy += 2.0 * occ * p[0] * p[2];
+        gz += 2.0 * occ * p[0] * p[3];
     }
     for (int32_t k = 0; k < wfn->n_edf; ++k) {
         const qtaim_edf_term *et = &wfn->edf_terms[k];
@@ -2011,6 +2041,8 @@ typedef struct qtaim_wfn_field {
     int32_t         *group; /* [n_terms]: the distinct (centre, exponent) of each term */
     int32_t         *lead;  /* [n_group]: one term of each */
     int32_t          n_group;
+    int32_t         *orbital_offsets;
+    qtaim_logdensity_term *orbital_terms;
     int              idx_xp1[560];
     int              idx_yp1[560];
     int              idx_zp1[560];
@@ -2019,7 +2051,8 @@ typedef struct qtaim_wfn_field {
 static void qtaim_wfn_log_density(const void *user, const double x[3], double *scratch, double *ln_rho, double g[3])
 {
     const qtaim_wfn_field *u = (const qtaim_wfn_field *)user;
-    qtaim_eval_logdensity(u->wfn, u->group, u->lead, u->n_group, x, scratch, ln_rho, g);
+    qtaim_eval_logdensity(u->wfn, u->group, u->lead, u->n_group, u->orbital_offsets, u->orbital_terms,
+                          x, scratch, ln_rho, g);
 }
 
 static double qtaim_wfn_density(const void *user, const double x[3], double *scratch)
@@ -2043,8 +2076,44 @@ static void qtaim_wfn_sample(const void *user, const double x[3], double *scratc
 
 static void qtaim_wfn_field_free(qtaim_wfn_field *u)
 {
-    if (u) free(u->group);
+    if (u) {
+        free(u->group);
+        free(u->orbital_offsets);
+        free(u->orbital_terms);
+    }
     free(u);
+}
+
+/* Real spinor channels and symmetry blocks can hold many exact zeros. Pack
+ * each retained coefficient with its AO index, keeping its position in the
+ * sum. Use the dense contraction for nearly full matrices. */
+static void qtaim_wfn_field_pack_orbitals(qtaim_wfn_field *u)
+{
+    const qtaim_wfn *wfn = u->wfn;
+    size_t total = (size_t)wfn->n_no * (size_t)wfn->nao, count = 0;
+    for (size_t k = 0; k < total; ++k) count += wfn->no_C[k] != 0.0;
+    if (count > total / 2) return;
+    size_t offset_count = (size_t)wfn->n_no + 1u;
+    if (count > INT32_MAX || count > SIZE_MAX / sizeof(qtaim_logdensity_term) ||
+        offset_count > SIZE_MAX / sizeof(int32_t)) return;
+    int32_t *offsets = malloc(offset_count * sizeof(*offsets));
+    qtaim_logdensity_term *terms = malloc((count ? count : 1u) * sizeof(*terms));
+    if (!offsets || !terms) {
+        free(offsets);
+        free(terms);
+        return;
+    }
+    int32_t used = 0;
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        offsets[i] = used;
+        const double *ci = wfn->no_C + (size_t)i * (size_t)wfn->nao;
+        for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+            if (ci[mu] != 0.0) terms[used++] = (qtaim_logdensity_term){ci[mu], mu};
+        }
+    }
+    offsets[wfn->n_no] = used;
+    u->orbital_offsets = offsets;
+    u->orbital_terms = terms;
 }
 
 /* the field of nucleus a_idx with one attractor per nucleus; att[4 nat] holds their positions and capture radii */
@@ -2070,6 +2139,7 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
         u->group[i] = k;
     }
     u->wfn = wfn;
+    qtaim_wfn_field_pack_orbitals(u);
     u->a_idx = a_idx;
     u->compute_iqa = compute_iqa;
     for (int s = 0; s <= 12; ++s) {
@@ -2246,25 +2316,28 @@ static int32_t qtaim_nucleus_of_maximum(const qtaim_wfn *wfn, const double x[3])
     return best;
 }
 
-/* cap_limit, nullable [n_attractors]: an upper bound on each capture radius from knowledge the list does not carry */
-static int32_t qtaim_attractor_basin(
-    qtaim_ctx *ctx,
+typedef struct qtaim_attractor_partition {
+    qtaim_basin_field field;
+    qtaim_wfn_field *wavefunction;
+    double *storage;
+    int32_t unverified_balls;
+} qtaim_attractor_partition;
+
+static void qtaim_attractor_partition_free(qtaim_attractor_partition *p)
+{
+    free(p->storage);
+    qtaim_wfn_field_free(p->wavefunction);
+}
+
+/* The density evaluator and capture balls are shared by all target basins.
+ * cap_limit optionally bounds each ball using the critical-point search. */
+static int32_t qtaim_attractor_partition_prepare(
     const qtaim_wfn *wfn,
     int32_t n_attractors,
     const double *attractor_xyz,
     const double *cap_limit,
-    int32_t target,
-    int32_t n_theta,
-    int32_t n_phi,
-    double tol_N,
-    int64_t max_rays,
-    qtaim_atom_result *atom_out,
-    qtaim_basin_report *report_out)
+    qtaim_attractor_partition *partition)
 {
-    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
-        n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) {
-        return QTAIM_ERR_ARG;
-    }
     /* a non-finite or repeated attractor would stall the ascents or take the whole of space */
     for (int32_t a = 0; a < n_attractors; ++a) {
         for (int q = 0; q < 3; ++q) {
@@ -2278,19 +2351,20 @@ static int32_t qtaim_attractor_basin(
         }
     }
     size_t n = (size_t)n_attractors;
-    double *buf = (double *)malloc((2u * n + 4u * (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1)) * sizeof(double));
-    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(qtaim_wfn_field));
-    if (!buf || !u) { free(buf); free(u); return QTAIM_ERR_NOMEM; }
+    size_t atoms = (size_t)(wfn->n_atoms > 0 ? wfn->n_atoms : 1);
+    if (atoms > SIZE_MAX / sizeof(double) / 4u || n > (SIZE_MAX / sizeof(double) - 4u * atoms) / 2u)
+        return QTAIM_ERR_NOMEM;
+    double *buf = (double *)malloc((2u * n + 4u * atoms) * sizeof(double));
+    qtaim_wfn_field *u = (qtaim_wfn_field *)calloc(1, sizeof(*u));
+    partition->storage = buf;
+    partition->wavefunction = u;
+    if (!buf || !u) return QTAIM_ERR_NOMEM;
     double *cap = buf, *weight = buf + n;
     qtaim_basin_field fd;
-    if (qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd) != QTAIM_OK) {
-        free(buf);
-        qtaim_wfn_field_free(u);
-        return QTAIM_ERR_NOMEM;
-    }
+    int32_t status = qtaim_wfn_basin_field(wfn, 0, 0, buf + 2u * n, u, &fd);
+    if (status != QTAIM_OK) return status;
     /* the list of the caller replaces the one attractor per nucleus; a maximum within 0.3 bohr of a nucleus is
      * that atom's, and its rays start on the nucleus */
-    int32_t nucleus = -1;
     for (int32_t a = 0; a < n_attractors; ++a) {
         const double *x = &attractor_xyz[3 * a];
         double nn = 1e30;
@@ -2303,35 +2377,54 @@ static int32_t qtaim_attractor_basin(
         double r = 0.12 * nn;
         cap[a] = r > 0.04 ? 0.04 : (r < 0.008 ? 0.008 : r);
         if (cap_limit && cap_limit[a] < cap[a]) cap[a] = cap_limit[a];
-        weight[a] = 1.0;
         int32_t k = qtaim_nucleus_of_maximum(wfn, x);
-        if (k >= 0) {
-            weight[a] = wfn->atomic_Z[k];
-            if (a == target) nucleus = k;
-        }
+        weight[a] = k >= 0 ? wfn->atomic_Z[k] : 1.0;
     }
     fd.n_attr = n_attractors;
-    fd.target = target;
     fd.attr_xyz = attractor_xyz;
     fd.attr_cap = cap;
     fd.attr_weight = weight;
-    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : &attractor_xyz[3 * target];
+    partition->unverified_balls = qtaim_basin_fit_capture(&fd, cap);
+    partition->field = fd;
+    return partition->unverified_balls < 0 ? partition->unverified_balls : QTAIM_OK;
+}
+
+static int32_t qtaim_integrate_prepared_attractor(
+    qtaim_ctx *ctx, const qtaim_attractor_partition *partition, int32_t target, int32_t n_theta, int32_t n_phi,
+    double tol_N, int64_t max_rays, qtaim_atom_result *atom_out, qtaim_basin_report *report_out)
+{
+    const qtaim_wfn *wfn = partition->wavefunction->wfn;
+    qtaim_basin_field fd = partition->field;
+    fd.target = target;
+    const double *maximum = &fd.attr_xyz[3 * target];
+    int32_t nucleus = qtaim_nucleus_of_maximum(wfn, maximum);
+    const double *origin = nucleus >= 0 ? &wfn->atom_xyz[3 * nucleus] : maximum;
     for (int q = 0; q < 3; ++q) fd.origin[q] = origin[q];
     fd.origin_Z = nucleus >= 0 ? wfn->atomic_Z[nucleus] : 0.0;
     qtaim_ray_tol tol = {tol_N, tol_N < QTAIM_BASIN_TOL_L ? tol_N : QTAIM_BASIN_TOL_L, QTAIM_BASIN_TOL_E};
     qtaim_ray_accum tot;
-    int32_t bad_balls = qtaim_basin_fit_capture(&fd, cap);
-    int32_t status = bad_balls < 0 ? bad_balls
-                     : qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
-                                            report_out);
+    int32_t status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
+                                         report_out);
     if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
-    if (status == QTAIM_OK && bad_balls > 0 && report_out) report_out->converged = 0;
-    free(buf);
-    qtaim_wfn_field_free(u);
+    if (status == QTAIM_OK && partition->unverified_balls > 0 && report_out) report_out->converged = 0;
     return status;
 }
 
-int32_t qtaim_integrate_attractor_basin(
+static int32_t qtaim_flow_options_from_legacy(int32_t n_theta, int32_t n_phi, double tol_N, int64_t max_rays,
+                                               qtaim_basin_flow_options *flow_options)
+{
+    if (!flow_options || n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || !isfinite(tol_N) || max_rays < 0)
+        return QTAIM_ERR_ARG;
+    int32_t max_patches = 32;
+    if (max_rays > 32 * 49) {
+        const int64_t refined = 32 + (max_rays - 32 * 49) / (2 * 49);
+        max_patches = refined > 4096 ? 4096 : (int32_t)refined;
+    }
+    *flow_options = (qtaim_basin_flow_options){1e-12, 2e-8, tol_N, max_patches, 1024};
+    return QTAIM_OK;
+}
+
+int32_t qtaim_integrate_attractor_basin_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t n_attractors,
@@ -2344,8 +2437,16 @@ int32_t qtaim_integrate_attractor_basin(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out)
 {
-    return qtaim_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, NULL, target, n_theta, n_phi, tol_N, max_rays,
-                                 atom_out, report_out);
+    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
+        n_theta < 2 || n_phi < 4 || !(tol_N > 0.0) || max_rays < 0) return QTAIM_ERR_ARG;
+    qtaim_attractor_partition partition = {0};
+    int32_t status = qtaim_attractor_partition_prepare(wfn, n_attractors, attractor_xyz, NULL, &partition);
+    if (status == QTAIM_OK) {
+        status = qtaim_integrate_prepared_attractor(ctx, &partition, target, n_theta, n_phi, tol_N, max_rays,
+                                                    atom_out, report_out);
+    }
+    qtaim_attractor_partition_free(&partition);
+    return status;
 }
 
 /* Puts the maxima among the n_cp points in the order of the basins: those of the nuclei in atom order, then the others
@@ -2383,7 +2484,7 @@ static int32_t qtaim_order_attractors(const qtaim_wfn *wfn, const qtaim_cp *cps,
     return flags;
 }
 
-int32_t qtaim_integrate_density_basins(
+int32_t qtaim_integrate_density_basins_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     const qtaim_cp_search_options *options,
@@ -2439,11 +2540,14 @@ int32_t qtaim_integrate_density_basins(
         limit[a] = QTAIM_CAPTURE_OF_SADDLE * sqrt(d2_min);
     }
     free(cps);
+    qtaim_attractor_partition partition = {0};
+    if (rc == QTAIM_OK) {
+        rc = qtaim_attractor_partition_prepare(wfn, report->n_attractors, xyz, limit, &partition);
+    }
     double sum_N = 0.0, sum_L = 0.0, max_L = 0.0;
     for (int32_t a = 0; rc == QTAIM_OK && a < report->n_attractors; ++a) {
         qtaim_basin_report r;
-        rc = qtaim_attractor_basin(ctx, wfn, report->n_attractors, xyz, limit, a, n_theta, n_phi, tol_N, max_rays,
-                                   &basins_out[a], &r);
+        rc = qtaim_integrate_prepared_attractor(ctx, &partition, a, n_theta, n_phi, tol_N, max_rays, &basins_out[a], &r);
         if (rc != QTAIM_OK) break;
         if (reports_out) reports_out[a] = r;
         if (!r.converged || r.n_unconverged_panels > 0) ++report->n_unconverged_basins;
@@ -2452,6 +2556,7 @@ int32_t qtaim_integrate_density_basins(
         if (fabs(basins_out[a].L) > max_L) max_L = fabs(basins_out[a].L);
         ++report->n_basins;
     }
+    qtaim_attractor_partition_free(&partition);
     free(xyz);
     if (rc != QTAIM_OK) {
         report->n_basins = 0;
@@ -2467,6 +2572,159 @@ int32_t qtaim_integrate_density_basins(
                                                                                              : QTAIM_OK;
 }
 
+static void qtaim_flow_result_to_atom(const qtaim_basin_flow_result *flow, qtaim_atom_result *atom)
+{
+    memset(atom, 0, sizeof(*atom));
+    atom->atom_index = flow->attractor_index;
+    atom->nuclear_charge = flow->nuclear_charge;
+    memcpy(atom->center, flow->moment_origin_xyz, sizeof(atom->center));
+    atom->N = flow->N;
+    atom->q = flow->q;
+    memcpy(atom->dipole, flow->dipole, sizeof(atom->dipole));
+    atom->G = flow->G;
+    atom->K = flow->K;
+    atom->L = flow->L;
+    atom->volume = NAN;
+    atom->E_virial = NAN;
+    atom->V_IQA = NAN;
+    atom->E_IQA = NAN;
+    atom->dV_surf = NAN;
+    atom->lambda_loc = NAN;
+}
+
+static void qtaim_flow_result_to_legacy_report(const qtaim_basin_flow_result *flow, qtaim_basin_report *report)
+{
+    memset(report, 0, sizeof(*report));
+    report->radial_error_N = flow->estimated_radial_error[0];
+    report->radial_error_L = flow->estimated_radial_error[4] + flow->estimated_radial_error[5];
+    report->radial_error_E = NAN;
+    report->angular_error_N = flow->estimated_angular_error[0];
+    report->angular_error_E = NAN;
+    report->n_rays = flow->n_streams;
+    report->n_points = 0;
+    report->n_unconverged_panels = flow->converged ? 0 : (flow->n_failed_streams > 0 ? flow->n_failed_streams : 1);
+    report->converged = flow->converged;
+}
+
+int32_t qtaim_integrate_density_basins(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    int32_t max_basins,
+    qtaim_atom_result *basins_out,
+    qtaim_basin_report *reports_out,
+    qtaim_density_basins_report *report)
+{
+    if (!wfn || wfn->n_atoms < 1 || !basins_out || !report || max_basins < 1 || n_theta < 2 || n_phi < 4 ||
+        !(tol_N > 0.0) || max_rays < 0) return QTAIM_ERR_ARG;
+    qtaim_basin_flow_result *flow = (qtaim_basin_flow_result *)calloc((size_t)max_basins, sizeof(*flow));
+    if (!flow) return QTAIM_ERR_NOMEM;
+
+    qtaim_basin_flow_options flow_options;
+    const int32_t option_status = qtaim_flow_options_from_legacy(n_theta, n_phi, tol_N, max_rays, &flow_options);
+    if (option_status != QTAIM_OK) { free(flow); return option_status; }
+    int32_t status = qtaim_integrate_density_basins_flow(ctx, wfn, options, &flow_options, max_basins, flow, report);
+    const qtaim_density_basins_report flow_report = *report;
+    const int32_t fatal_search_flags = QTAIM_CPS_PH_MISMATCH | QTAIM_CPS_TRUNCATED | QTAIM_CPS_SOURCE_FAILED;
+    const int may_fallback = status == QTAIM_ERR_CONVERGE && report->search.euler == 1 &&
+                             (report->search.status_flags & fatal_search_flags) == 0 &&
+                             report->status_flags == QTAIM_DBAS_UNCONVERGED_BASIN && report->n_basins > 0;
+    if (may_fallback) {
+        const int32_t ray_status = qtaim_integrate_density_basins_ray(ctx, wfn, options, n_theta, n_phi, tol_N,
+                                                                      max_rays, max_basins, basins_out, reports_out,
+                                                                      report);
+        if (ray_status == QTAIM_OK) {
+            report->search = flow_report.search;
+            report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
+            status = QTAIM_OK;
+        } else {
+            *report = flow_report;
+            report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
+            for (int32_t a = 0; a < report->n_basins; ++a) {
+                qtaim_flow_result_to_atom(&flow[a], &basins_out[a]);
+                if (reports_out) qtaim_flow_result_to_legacy_report(&flow[a], &reports_out[a]);
+            }
+            status = ray_status;
+        }
+    } else {
+        for (int32_t a = 0; a < report->n_basins; ++a) {
+            qtaim_flow_result_to_atom(&flow[a], &basins_out[a]);
+            if (reports_out) qtaim_flow_result_to_legacy_report(&flow[a], &reports_out[a]);
+        }
+    }
+    free(flow);
+    return status;
+}
+
+int32_t qtaim_integrate_attractor_basin(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    qtaim_atom_result *atom_out,
+    qtaim_basin_report *report_out)
+{
+    if (!wfn || !attractor_xyz || !atom_out || n_attractors < 1 || target < 0 || target >= n_attractors ||
+        wfn->n_atoms < 1) return QTAIM_ERR_ARG;
+    qtaim_basin_flow_options flow_options;
+    const int32_t option_status = qtaim_flow_options_from_legacy(n_theta, n_phi, tol_N, max_rays, &flow_options);
+    if (option_status != QTAIM_OK) return option_status;
+    for (int32_t i = 0; i < n_attractors; ++i) {
+        for (int32_t k = 0; k < 3; ++k) {
+            const double x = attractor_xyz[3 * (size_t)i + (size_t)k];
+            if (!isfinite(x) || fabs(x) > 1e6) return QTAIM_ERR_ARG;
+        }
+        for (int32_t j = 0; j < i; ++j) {
+            const double dx = attractor_xyz[3 * (size_t)i] - attractor_xyz[3 * (size_t)j];
+            const double dy = attractor_xyz[3 * (size_t)i + 1] - attractor_xyz[3 * (size_t)j + 1];
+            const double dz = attractor_xyz[3 * (size_t)i + 2] - attractor_xyz[3 * (size_t)j + 2];
+            if (hypot(hypot(dx, dy), dz) < 1e-4) return QTAIM_ERR_ARG;
+        }
+    }
+    qtaim_atom_result *basins = (qtaim_atom_result *)calloc((size_t)n_attractors, sizeof(*basins));
+    qtaim_basin_report *reports = (qtaim_basin_report *)calloc((size_t)n_attractors, sizeof(*reports));
+    if (!basins || !reports) { free(basins); free(reports); return QTAIM_ERR_NOMEM; }
+    qtaim_density_basins_report summary;
+    const int32_t status = qtaim_integrate_density_basins(ctx, wfn, NULL, n_theta, n_phi, tol_N, max_rays,
+                                                          n_attractors, basins, reports, &summary);
+    if (summary.n_attractors != n_attractors || summary.n_basins == 0) {
+        free(basins); free(reports);
+        return status == QTAIM_ERR_RANGE ? QTAIM_ERR_ARG : status;
+    }
+    const double *requested = &attractor_xyz[3 * (size_t)target];
+    int32_t selected = -1;
+    double closest = DBL_MAX;
+    for (int32_t a = 0; a < summary.n_basins; ++a) {
+        const int32_t nucleus = qtaim_nucleus_of_maximum(wfn, requested);
+        if (nucleus >= 0 && basins[a].atom_index == nucleus) {
+            selected = a;
+            closest = 0.0;
+            break;
+        }
+        const double d = hypot(hypot(basins[a].center[0] - requested[0], basins[a].center[1] - requested[1]),
+                               basins[a].center[2] - requested[2]);
+        if (d < closest) { closest = d; selected = a; }
+    }
+    if (selected < 0 || closest > 5e-3) {
+        free(basins); free(reports);
+        return QTAIM_ERR_ARG;
+    }
+    *atom_out = basins[selected];
+    atom_out->atom_index = target;
+    if (report_out) *report_out = reports[selected];
+    free(basins); free(reports);
+    return status;
+}
+
 static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
 {
     out9[0] = r->radial_error_N;
@@ -2478,6 +2736,34 @@ static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
     out9[6] = (double)r->n_points;
     out9[7] = (double)r->n_unconverged_panels;
     out9[8] = (double)r->converged;
+}
+
+static int32_t qtaim_integrate_attractor_basin_flat_impl(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9,
+    int32_t use_ray)
+{
+    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
+    qtaim_atom_result ar;
+    qtaim_basin_report r;
+    const int32_t rc = use_ray
+                           ? qtaim_integrate_attractor_basin_ray(ctx, wfn, n_attractors, attractor_xyz, target, n_theta,
+                                                                 n_phi, tol_N, max_rays, &ar, &r)
+                           : qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta,
+                                                             n_phi, tol_N, max_rays, &ar, &r);
+    if (rc != QTAIM_OK) return rc;
+    qtaim_atom_flat(&ar, atom_out14);
+    qtaim_report_flat(&r, report_out9);
+    return QTAIM_OK;
 }
 
 int32_t qtaim_integrate_attractor_basin_flat(
@@ -2493,15 +2779,25 @@ int32_t qtaim_integrate_attractor_basin_flat(
     double *atom_out14,
     double *report_out9)
 {
-    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
-    qtaim_atom_result ar;
-    qtaim_basin_report r;
-    int32_t rc = qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi, tol_N,
-                                                 max_rays, &ar, &r);
-    if (rc != QTAIM_OK) return rc;
-    qtaim_atom_flat(&ar, atom_out14);
-    qtaim_report_flat(&r, report_out9);
-    return QTAIM_OK;
+    return qtaim_integrate_attractor_basin_flat_impl(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi,
+                                                     tol_N, max_rays, atom_out14, report_out9, 0);
+}
+
+int32_t qtaim_integrate_attractor_basin_ray_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9)
+{
+    return qtaim_integrate_attractor_basin_flat_impl(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi,
+                                                     tol_N, max_rays, atom_out14, report_out9, 1);
 }
 
 int32_t qtaim_integrate_density_basins_flat(

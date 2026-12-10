@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(QTAIM VERSION 1.9.0 LANGUAGES C)
+project(QTAIM VERSION 1.10.0 LANGUAGES C)
 
 # Strictly out-of-source build guard (CONVENTIONS.md Section 1: build products & .nb never in source)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
@@ -79,6 +79,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_linalg.c"
   "src/QTAIM.c"
   "src/qtaim_basin.c"
+  "src/qtaim_basin_flow.c"
   "src/qtaim_ints_md.c"
   "src/qtaim_wfx.c"
   "src/qtaim_sym_crystal.c"
@@ -328,9 +329,16 @@ endif()
 add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
 # 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation)
+include(ProcessorCount)
+ProcessorCount(QTAIM_TEST_THREAD_COUNT)
+if(NOT QTAIM_TEST_THREAD_COUNT OR QTAIM_TEST_THREAD_COUNT LESS 1)
+  set(QTAIM_TEST_THREAD_COUNT 1)
+endif()
+
 add_executable(test_density_basins_c tests/test_density_basins.c)
 target_link_libraries(test_density_basins_c PRIVATE qtaim)
-target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+  QTAIM_TEST_THREAD_COUNT=${QTAIM_TEST_THREAD_COUNT})
 qtaim_apply_c_flags(test_density_basins_c FALSE)
 add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
 set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
@@ -339,7 +347,8 @@ add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c 
 target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
 add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
 target_compile_definitions(test_density_basins_amalg_internal_c PRIVATE
-  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1
+  QTAIM_TEST_THREAD_COUNT=${QTAIM_TEST_THREAD_COUNT})
 qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
 add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
 set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
