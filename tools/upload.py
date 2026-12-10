@@ -62,6 +62,16 @@ def sync_tree(src_dir, dst_dir):
     return copied, unchanged
 
 
+def staged_files(root):
+    """Yield regular files below a page folder with slash-separated relative paths."""
+    for folder, directories, names in os.walk(root):
+        directories.sort()
+        for name in sorted(names):
+            path = os.path.join(folder, name)
+            if os.path.isfile(path):
+                yield path, os.path.relpath(path, root).replace(os.sep, "/")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--go", action="store_true", help="required: the maintainer's go to publish staged data and site")
@@ -82,18 +92,32 @@ def main():
     if not (dst and os.path.isdir(dst)):
         sys.exit(f"the served data folder {dst!r} is missing")
 
+    zoo_page = next((page for page in site.get("pages", []) if page.get("slug") == "zoo/dirac"), None)
+    zoo_bundle = ((zoo_page or {}).get("data_cache") or {}).get("bundle")
+    staged_zoo_bundle = os.path.join(src, "zoo", "dirac", "dirac-zoo-data.zip")
+    if os.path.isfile(staged_zoo_bundle):
+        if not zoo_bundle:
+            sys.exit("upload/zoo/dirac contains a DIRAC Zoo ZIP but site.json has no frozen bundle descriptor")
+        if (os.path.getsize(staged_zoo_bundle) != zoo_bundle.get("bytes")
+                or sha(staged_zoo_bundle) != zoo_bundle.get("sha256")):
+            sys.exit("upload/zoo/dirac/dirac-zoo-data.zip does not match the frozen site.json SHA-256 and byte count")
+
     os.makedirs(src, exist_ok=True)
     record, problems = [], []
     for slug in sorted(d for d in os.listdir(src) if os.path.isdir(os.path.join(src, d))):
-        os.makedirs(os.path.join(dst, slug), exist_ok=True)
-        staged = sorted(os.listdir(os.path.join(src, slug)))
-        for name in staged:
-            a, b = os.path.join(src, slug, name), os.path.join(dst, slug, name)
+        page_src = os.path.join(src, slug)
+        page_dst = os.path.join(dst, slug)
+        os.makedirs(page_dst, exist_ok=True)
+        staged = set()
+        for a, relative_path in staged_files(page_src):
+            staged.add(relative_path)
+            b = os.path.join(page_dst, *relative_path.split("/"))
+            os.makedirs(os.path.dirname(b), exist_ok=True)
             h = sha(a)
             action = "unchanged" if os.path.exists(b) and sha(b) == h else "copied"
             if action == "copied":
                 shutil.copy2(a, b)
-            url = base + slug + "/" + name
+            url = base + slug + "/" + relative_path
             cors_map = {}
             status_ok = True
             for orig in ORIGINS:
@@ -112,10 +136,19 @@ def main():
             record.append({"url": url, "sha256": h, "bytes": os.path.getsize(a), "action": action,
                            "ok": status_ok, "cors": cors_map})
         if args.prune:
-            for name in os.listdir(os.path.join(dst, slug)):
-                if name not in staged:
-                    os.remove(os.path.join(dst, slug, name))
-                    record.append({"url": base + slug + "/" + name, "action": "removed"})
+            for folder, directories, names in os.walk(page_dst, topdown=False):
+                for name in names:
+                    path = os.path.join(folder, name)
+                    relative_path = os.path.relpath(path, page_dst).replace(os.sep, "/")
+                    if relative_path not in staged:
+                        os.remove(path)
+                        record.append({"url": base + slug + "/" + relative_path, "action": "removed"})
+                for name in directories:
+                    path = os.path.join(folder, name)
+                    if os.path.islink(path):
+                        os.remove(path)
+                    elif os.path.isdir(path) and not os.listdir(path):
+                        os.rmdir(path)
 
     site_cfg = local.get("site_host") or {}
     site_checks = []

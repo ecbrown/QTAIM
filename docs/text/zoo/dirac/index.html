@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What do DIRAC examples show about AIM topology and basin properties?</title></head><body><main>
+<header>
+  <div>AIM Zoo · DIRAC</div>
+  <h1>What Do DIRAC Examples Show About AIM Topology and Basin Properties?</h1>
+  <p>Follow the <a href="https://doi.org/10.1063/5.0004844">DIRAC program</a> examples in case order. Each record keeps the input source, molecule, exported WFX, density choice, critical-point search status, raw basin values, and links to the stored analysis.</p>
+</header><nav aria-label="Table of contents"><h2>On this page</h2><ol><li><a href="#zoo-index-heading">Case Index</a></li><li><a href="#case-title">Select a Case</a></li></ol></nav>
+
+<section>
+  <h2 id="zoo-index-heading">Case Index</h2>
+  <p>Cases without a local deck, exported wavefunction, or completed AIM replay stay in the list with their recorded status. A search warning remains visible beside the result it qualifies.</p>
+  <div>
+    Find a case or molecule
+
+    Show
+
+  </div>
+  <p>Loading case inventory.</p>
+  <ol></ol>
+  <p>For text browsers, open the <a href="../../../zoo/dirac/data/cases.txt">plain-text case index</a>.</p>
+</section>
+
+<section id="case-detail">
+  <h2 id="case-title">Select a Case</h2>
+  <p>The selected calculation and its current evidence will appear here.</p>
+  <p>Candidate critical-point searches and raw integrals are reported as computed. The catalogue does not impose population closure or turn a search warning into a complete graph.</p>
+  <figure>
+    [Diagram: Molecular graph with nuclei, bond paths, and density critical points]
+    <figcaption>The graph uses the coordinates and bond paths recorded by the selected AIM replay.</figcaption>
+  </figure>
+  <div>
+    <table><caption>Raw basin values</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Atom: Select a case with AIM results.</strong></p></td></tr></tbody></table>
+  </div>
+  <dl></dl>
+  <p>The archive link provides the WFX files and stored JSON/HDF5 AIM records for cases that have them.</p>
+  <p><a href="https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip">Download the DIRAC WFX and AIM data bundle</a></p>
+</section>
+
+<section>
+  <h2>What the Numbers Mean</h2>
+  <p>The density selector, Hamiltonian, electron count, integration flags, and raw closure accompany each result. For four-component DIRAC records, the molecular-frame electron-number density is Γ<sub>e</sub> = J<sub>e</sub><sup>0</sup> = ρ<sub>L</sub> + ρ<sub>S</sub>. Topology and basin integration are separate steps, so a successful basin integral does not certify that every critical point was found.</p>
+  <p>In atomic units, the spinor-derived basin forms are <code>G (Ω) = (1)/(2) ∑_(i)^(occ) n_(i) ∫_(Ω) | ∇ ψ_(i) |^(2) d r</code> and <code>K (Ω) = − (1)/(2) ∑_(i)^(occ) n_(i) Re ∫_(Ω) ψ_(i)^(†) ∇^(2) ψ_(i) d r</code>, where <code>n_(i)</code> is the occupation of the four-component spinor <code>ψ_(i)</code>. The derivatives and Laplacian act on all large and small components. The scalar density alone does not determine G or K. The regional L value is density-derived and equals K − G. These are not the Dirac kinetic-energy operator or a Dirac energy density.</p>
+  <p>The archive preserves exported spinor WFX files and stored JSON/HDF5 results so readers can inspect the archived spinor density and reported outputs. When recorded, <code>aim.inp</code> is the effective DIRAC WFX-export deck; source templates and molecular geometries are listed separately. This release does not include the extended-WFX-to-AIM adapter or identify a publicly available version of the compatible library. Stock QTAIM cannot load these extended four-component WFX files directly.</p>
+  <p>Return to the <a href="../../#section-zoo">Zoo index</a> or continue to the <a href="../../#section-ladder">worked molecular examples</a>.</p>
+</section>
+<footer><hr><p><a href="../../../zoo/dirac/">Visual original</a> · <a href="../../">Text directory</a></p></footer></main></body></html>

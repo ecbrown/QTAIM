@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-185-g0889e76-dirty",
+ "qtaim": "v1.9.0-dirty",
  "conventions_sha256": "b27599c48a0402a98846fb1d7ce98fd0a0c37738e1cc957300bfbcc4fe6e587e",
  "preview": false,
  "sections": [
@@ -13,7 +13,8 @@
   "essays",
   "questions",
   "background",
-  "library"
+  "library",
+  "zoo"
  ],
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
@@ -1373,7 +1374,39 @@
     "scene-ab-ring.js": "1dbccc27cf56f0bd0fbc182d15530ec8c1b2ba1441740825b7a4cf6382e87f98",
     "scene-ab-ring.json": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049"
    }
+  },
+  {
+   "slug": "zoo/dirac",
+   "section": "zoo",
+   "origin": "qtaim",
+   "title": "What do DIRAC examples show about AIM topology and basin properties?",
+   "source": "site/articles/zoo-dirac.html",
+   "files": {
+    "data/cases.json": {
+     "from": "site/data/zoo/dirac/cases.json",
+     "sha256": "4f5ee0ad9b1c714a59dd9bdb86e394880c96fb81c9290775994d8c5c4fba6ae5",
+     "bytes": 341955,
+     "hosted": "beside the page"
+    },
+    "data/cases.txt": {
+     "from": "site/data/zoo/dirac/cases.txt",
+     "sha256": "74a379de39e034a5c830f88e8ed38687f35e721a6f645da9220f8a1532c2d9a2",
+     "bytes": 69224,
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/zoo-dirac.md"
+   },
+   "problems": [],
+   "dirac_zoo_bundle": {
+    "sha256": "7800218a4e5191ddeefd85cff0b5dcfa43f7b0c6bc9af5d9699fbbfb08da002e",
+    "bytes": 90674359,
+    "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip",
+    "staged": "upload/zoo/dirac/dirac-zoo-data.zip"
+   }
   }
  ],
- "text_pages": 79
+ "text_pages": 80
 }
