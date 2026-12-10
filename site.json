@@ -2059,6 +2059,7 @@
       "assets": [
         "dirac-zoo-contours.js",
         "dirac-zoo-display.css",
+        "dirac-zoo-oxygen.json",
         "dirac-zoo.js"
       ],
       "data_cache": {

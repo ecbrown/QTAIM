@@ -102,3 +102,86 @@ All 164 data files listed in the release preview manifest matched their digests,
 ## Narrow-view layout review, 2026-12-10
 
 **PASS.** Chromium independently checked O₂ case 001 and X2C water case 149 at 320, 360, 375, 390, and 414 CSS pixels. Page content stayed within the viewport. At 320, 375, and 390 CSS pixels, changing the contour plane, enabling a scalar plane, and using the readout also passed. Wide tables scroll within their own containers. The reviewed CSS SHA-256 is `c5cde0eb533fe4f0b3cc9f5ad7c418aa3472adac9ba3e0555a60b3716a3bccff`. The viewer scripts, the two page editions, and the reviewed case and scene data match the existing release.
+
+## Case 012 archived methane replay supplement, 2026-12-10
+
+**GO after separate artifact review.** Case 012 displays one archived PBE,
+four-component Dirac–Coulomb analysis for the full density
+`J0 = rho_L + rho_S`. The source is DIRAC's
+`test/tutorial_projection_analysis/PBE.inp` and
+`test/tutorial_projection_analysis/CH4.xyz`, cited at
+`doc/tutorials/analysis/projection_analysis.rst:65`. Its WFX SHA-256
+`5f46d1154ee1d68c25e0d8a424625db4edbc9400a050bcf06b41f5b0de772865`
+matches the already published case-012 WFX and all three existing scalar
+plane records. The planes are unchanged.
+
+The separately audited replay uses QTAIM commit
+`4c4f9666db6a08f724eaad8082577e28f31d08f1` and library SHA-256
+`739cfb448cde68b419405bec29c877e871ba2e8230f86906ca525d5666214308`.
+Its `result.json`, `aim.json`, and `aim.h5` SHA-256 values are respectively
+`73c9a9426b08d64ec03db98f268074b2c50198483beb29569077f4e3dd4da990`,
+`519e40edf9f98fbae648c5450685ff3f05ec5956987dd8634c78c2d28441a87a`, and
+`f60933ba779a214f49795ea0713d103ce47e643bf2974656997f673c95a7fb25`.
+The audit checked the WFX and replay links and all 25 HDF5 arrays. The
+displayed supplemental JSON is pinned by SHA-256
+`362185eba738ee62d950619b04c51be7f0eca3073fc4477bf11b730ab7226b97`.
+
+The archived topology search returned five attractors and four bond critical
+points, flags 0, Euler sum 1, and zero failed local tests. These are the
+recorded search results, not an exhaustive topology certificate. Each of five
+basin integrations has status 0, flags 0, and converged panels; there are no
+non-nuclear or unconverged basins. The uncorrected population sum is
+10.000005496762777 e against the recorded 10.000000000000005 e, giving raw
+closure `+5.49676277117328e-6 e`; the raw sum of basin `L` is
+`-8.511214799611366e-8 Ha`. The browser identifies this as an archived
+supplement, not a recomputation with QTAIM 1.10.0. The source replay JSON,
+manifest, and HDF5 file are not members of the frozen 1.10.0 ZIP. The case
+has `pending_chart` IAS status and no IAS mesh is displayed.
+
+Archived bond-path arrays begin at their recorded bond critical point. The
+scene places direction arrows only when each stored half begins within
+`1e-6 bohr` of that saddle; arrows follow the archived sample order outward.
+The scene distinguishes these solid QTAIM path trajectories from dashed
+source-listed geometry connectivity.
+
+The O₂ case 001 view starts with its WFX-matched finite IAS mesh enabled and
+selects the signed full-spatial-Laplacian map on `u1-u2` in the contour panel.
+The `u2-u3` selector remains available for the matching sampled density
+plane, IAS trace, and on-plane bond critical point. The mesh remains a finite
+radius-3.5-bohr disk (673 vertices, 1,296 faces), not a complete closed
+interatomic surface.
+
+## Case 001 oxygen trajectories and Laplacian, 2026-12-10
+
+**PASS.** The independent reviewer verified the frozen O₂ WFX, its scene
+sidecar, and the C evaluator used for both supplemental calculations. The
+WFX SHA-256 is `f3902e30b1ed79d87f4ef0302a173c1800e96c38b0cf2732b0fea9ccdfbefc5f`.
+The C evaluator SHA-256 is `dbc0d34164e21c5b27890d8f64e4d7a7f47eb34746b3f505095442f9ce764f2e`
+from QTAIM commit `275b589ff7a48deae17f99db9aee199f9345da85`. The public
+JSON SHA-256 is `c5bdde3c51b606c83654d24d1fff350558afdbbaebaa58e5fe32bec4b02633df`.
+
+The off-axis paths use the normalized spatial gradient of the full
+four-component Dirac–Coulomb electron density. Three fixed-step RK4
+curves start from explicit seeds, and their three partners follow by
+midplane reflection. The path parameter is spatial arclength. The sampled
+density increases along each curve. The independent expanded-WFX reader
+agrees with the C density at the stored vertices within
+`2.84e-13 e bohr^-3`. Independent gradient directions at sampled vertices
+agree to a cosine above `0.9999999987`. Across the reflected pairs the
+reviewer found a maximum direct-reader density difference of
+`1.14e-13 e bohr^-3`. The curves illustrate the field along the selected
+seeds. Their fixed step and finite endpoints delimit the plotted paths.
+The atom-to-atom bond path and earlier IAS mesh retain their archived
+provenance. The trajectory input JSON SHA-256 is
+`fff0bb53b5df514f93972005db607a031a7abbb852f185deaaa5722e65066641`.
+
+The `u1-u2` property map evaluates the full three-dimensional spatial
+Laplacian of the same electron density, including the plane-normal
+derivative, at all 6,561 nodes of the archived 81×81 plane. Units are
+`e bohr^-5`. The C density agrees with the archived grid within
+`8.53e-14 e bohr^-3`. The independent reviewer reproduced the direct-reader
+central-difference checks at three grid nodes. Halving the step reduced
+the errors by a factor of four at those nodes. The producer's finest
+step was `0.000625 bohr` with maximum relative error `1.39e-6` at the
+sampled checkpoints. The property input JSON SHA-256 is
+`ae7ab00f4124d00b736ee3d4237fb7ff1a24630a607bfff65c7b44190344ee7c`.

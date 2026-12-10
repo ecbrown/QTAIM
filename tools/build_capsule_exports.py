@@ -70,6 +70,12 @@ TOPIC_SPECS = [
         "prefixes": ["research-dirac-", "research-ga-", "research-heavy-", "research-oneelec-", "research-spacetime-"],
     },
     {
+        "id": "zoo",
+        "title": "DIRAC Zoo",
+        "intro": "Browse the reviewed DIRAC examples, their molecular graphs, and the recorded basin analysis.",
+        "slugs": ["zoo/dirac"],
+    },
+    {
         "id": "questions",
         "title": "Questions and answers",
         "intro": "Short, focused answers about AIM definitions, boundary laws, molecular examples, and scope.",
@@ -96,6 +102,15 @@ TOPIC_SPECS = [
         "prefixes": ["toy-"],
     },
 ]
+
+# These reviewed static text inventories are published beside the Zoo article
+# and useful from clients that cannot render the interactive catalogue.
+TEXT_DOWNLOAD_SPECS = {
+    "zoo/dirac": (
+        ("cases.txt", "Plain-text case index"),
+        ("scenes.txt", "Plain-text scene availability"),
+    ),
+}
 
 
 class Node:
@@ -199,7 +214,7 @@ def select_article_content(root: Node) -> Node:
 
 
 def page_canonical(base: str, slug: str) -> str:
-    return base.rstrip("/") + "/" + quote(slug, safe="-") + "/"
+    return base.rstrip("/") + "/" + quote(slug, safe="/-") + "/"
 
 
 def mounted_path(mount_prefix: str, local_path: str) -> str:
@@ -208,7 +223,8 @@ def mounted_path(mount_prefix: str, local_path: str) -> str:
     return mount_prefix.rstrip("/") + local_path
 
 
-def resolve_href(href: str, current: str, included: set[str], base: str, protocol: str, mount_prefix: str = "") -> str | None:
+def resolve_href(href: str, current: str, included: set[str], base: str, protocol: str,
+                 mount_prefix: str = "", local_downloads: dict[str, str] | None = None) -> str | None:
     href = (href or "").strip()
     if not href or href.lower().startswith("javascript:"):
         return None
@@ -219,57 +235,67 @@ def resolve_href(href: str, current: str, included: set[str], base: str, protoco
         return href
     if href.startswith("#"):
         if protocol == "gemini":
-            return mounted_path(mount_prefix, f"/articles/{quote(current, safe='-')}.gmi") + href
+            return mounted_path(mount_prefix, f"/articles/{quote(current, safe='/-')}.gmi") + href
         return page_canonical(base, current) + href
 
     normalized = posixpath.normpath(posixpath.join("text", current, parsed.path)).lstrip("./")
-    parts = PurePosixPath(normalized).parts
+    if protocol == "gemini" and local_downloads and normalized in local_downloads:
+        target = mounted_path(mount_prefix, local_downloads[normalized])
+        suffix = (("?" + parsed.query) if parsed.query else "") + (("#" + parsed.fragment) if parsed.fragment else "")
+        return target + suffix
     suffix = ("?" + parsed.query if parsed.query else "") + ("#" + parsed.fragment if parsed.fragment else "")
-    if not parts or normalized in {"text", "text/index.html"}:
+    all_parts = PurePosixPath(normalized).parts
+    if not all_parts or normalized in {"text", "text/index.html"}:
         return mounted_path(mount_prefix, "/") + suffix if protocol == "gemini" else base + suffix
-    first = parts[0]
-    if first == "text":
-        if len(parts) > 1 and parts[1] in included:
-            first = parts[1]
-            tail = parts[2:]
-        else:
-            return mounted_path(mount_prefix, "/") + suffix if protocol == "gemini" else base + suffix
-    else:
-        tail = parts[1:]
-    if first in included:
+    parts = all_parts[1:] if all_parts[0] == "text" else all_parts
+    route_matches = sorted(
+        ((slug, PurePosixPath(slug).parts) for slug in included),
+        key=lambda item: len(item[1]),
+        reverse=True,
+    )
+    route = next(((slug, route_parts) for slug, route_parts in route_matches
+                  if tuple(parts[:len(route_parts)]) == route_parts), None)
+    if all_parts[0] == "text" and route is None:
+        return mounted_path(mount_prefix, "/") + suffix if protocol == "gemini" else base + suffix
+    if route is not None:
+        first, route_parts = route
+        tail = parts[len(route_parts):]
         if protocol == "gemini" and not tail:
-            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='-')}.gmi") + suffix
+            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='/-')}.gmi") + suffix
         if protocol == "gemini" and tail == ("index.html",):
-            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='-')}.gmi") + suffix
+            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='/-')}.gmi") + suffix
         target = page_canonical(base, first)
         if tail:
             target += "/".join(quote(part, safe="-._~") for part in tail)
         if protocol == "gemini" and not tail:
-            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='-')}.gmi") + suffix
+            return mounted_path(mount_prefix, f"/articles/{quote(first, safe='/-')}.gmi") + suffix
         return target + suffix
-    if first == "assets":
-        return base.rstrip("/") + "/" + "/".join(quote(part, safe="-._~") for part in parts) + suffix
-    if first in {"", "."}:
+    if all_parts[0] == "assets":
+        return base.rstrip("/") + "/" + "/".join(quote(part, safe="-._~") for part in all_parts) + suffix
+    if all_parts[0] in {"", "."}:
         return None
     # A local page/data path that is not a mirrored article remains available
     # from the canonical HTTPS site. This also covers page-specific downloads.
-    return base.rstrip("/") + "/" + "/".join(quote(part, safe="-._~") for part in parts) + suffix
+    return base.rstrip("/") + "/" + "/".join(quote(part, safe="-._~") for part in all_parts) + suffix
 
 
 class ArticleRenderer:
-    def __init__(self, protocol: str, current: str, included: set[str], base: str, mount_prefix: str = ""):
+    def __init__(self, protocol: str, current: str, included: set[str], base: str,
+                 mount_prefix: str = "", local_downloads: dict[str, str] | None = None):
         self.protocol = protocol
         self.current = current
         self.included = included
         self.base = base
         self.mount_prefix = mount_prefix
+        self.local_downloads = local_downloads or {}
         self.links: list[tuple[str, str]] = []
         self.link_ids: dict[tuple[str, str], int] = {}
         self.pre_blocks: dict[str, str] = {}
 
     def register_link(self, node: Node) -> str:
         label = clean_text("".join(self.inline(child) for child in node.children))
-        href = resolve_href(node.attrs.get("href", ""), self.current, self.included, self.base, self.protocol, self.mount_prefix)
+        href = resolve_href(node.attrs.get("href", ""), self.current, self.included, self.base,
+                            self.protocol, self.mount_prefix, self.local_downloads)
         if not href:
             return label
         if not label:
@@ -474,6 +500,11 @@ def safe_slug(slug: str) -> bool:
     return bool(SLUG_RE.fullmatch(slug))
 
 
+def safe_article_slug(slug: str) -> bool:
+    """Accept slash-separated site routes whose individual segments are safe slugs."""
+    return isinstance(slug, str) and bool(slug) and all(safe_slug(part) for part in slug.split("/"))
+
+
 def make_topics(pages: list[dict], sections: list[dict]) -> tuple[list[dict], dict[str, str]]:
     by_slug = {page["slug"]: page for page in pages}
     topics: list[dict] = []
@@ -551,7 +582,9 @@ def gemini_topic(topic: dict, pages: dict[str, dict], mount_prefix: str) -> str:
             lines.append(group["intro"])
         for slug in group["slugs"]:
             page = pages[slug]
-            lines.append(gemtext_link(mounted_path(mount_prefix, f"/articles/{quote(slug, safe='-')}.gmi"), page.get("title", slug)))
+            lines.append(gemtext_link(mounted_path(mount_prefix, f"/articles/{quote(slug, safe='/-')}.gmi"), page.get("title", slug)))
+            for download in page.get("text_downloads", []):
+                lines.append(gemtext_link(mounted_path(mount_prefix, download["route"]), download["label"]))
     return "\n".join(lines) + "\n"
 
 
@@ -566,7 +599,10 @@ def gopher_topic(topic: dict, pages: dict[str, dict], mount_prefix: str) -> str:
         for slug in group["slugs"]:
             page = pages[slug]
             lines.append(gopher_item("0", page.get("label") or page.get("title", slug),
-                                     mounted_path(mount_prefix, f"/articles/{quote(slug, safe='-')}.txt")))
+                                     mounted_path(mount_prefix, f"/articles/{quote(slug, safe='/-')}.txt")))
+            for download in page.get("text_downloads", []):
+                lines.append(gopher_item("0", download["label"],
+                                         mounted_path(mount_prefix, download["route"])))
     return "\n".join(lines) + "\n"
 
 
@@ -580,10 +616,10 @@ def alphabetical_topic(pages: list[dict]) -> dict:
 
 
 def article_text(page: dict, source: Path, base: str, topic_id: str, included: set[str], protocol: str,
-                 mount_prefix: str) -> tuple[str, bool]:
+                 mount_prefix: str, local_downloads: dict[str, str] | None = None) -> tuple[str, bool]:
     tree = parse_html(source.read_text(encoding="utf-8"))
     content = select_article_content(tree)
-    renderer = ArticleRenderer(protocol, page["slug"], included, base, mount_prefix)
+    renderer = ArticleRenderer(protocol, page["slug"], included, base, mount_prefix, local_downloads)
     body = renderer._children(content)
     title = clean_text(page.get("title", page["slug"]))
     canonical = page_canonical(base, page["slug"])
@@ -764,7 +800,7 @@ def validate_site(site: dict, manifest_path: Path) -> tuple[list[dict], list[dic
         if not isinstance(page, dict):
             continue
         slug = page.get("slug")
-        if not isinstance(slug, str) or not safe_slug(slug):
+        if not isinstance(slug, str) or not safe_article_slug(slug):
             raise ValueError(f"invalid article slug in site manifest: {slug!r}")
         if slug in seen:
             raise ValueError(f"duplicate article slug in site manifest: {slug}")
@@ -824,12 +860,28 @@ def build_exports(text_root: Path, site_path: Path, gemini_root: Path, gopher_ro
         raise ValueError("no reviewed normalized article pages were found under --text-root")
 
     topics, topic_for_slug = make_topics(pages, sections)
-    pages_by_slug = {page["slug"]: page for page in pages}
+    pages_by_slug: dict[str, dict] = {}
+    local_downloads: dict[str, str] = {}
+    gemini_files: dict[str, str] = {}
+    gopher_files: dict[str, str] = {}
+    for page in pages:
+        slug = page["slug"]
+        page_with_downloads = {**page, "text_downloads": []}
+        for filename, label in TEXT_DOWNLOAD_SPECS.get(slug, ()):
+            source = article_source(text_root, slug).parent / "data" / filename
+            if not source.is_file():
+                continue
+            route = f"/{slug}/data/{filename}"
+            relative_path = f"{slug}/data/{filename}"
+            content = source.read_text(encoding="utf-8")
+            gemini_files[relative_path] = content
+            gopher_files[relative_path] = content
+            page_with_downloads["text_downloads"].append({"label": label, "route": route})
+            local_downloads[relative_path] = route
+        pages_by_slug[slug] = page_with_downloads
     included = set(pages_by_slug)
     az = alphabetical_topic(pages)
 
-    gemini_files: dict[str, str] = {}
-    gopher_files: dict[str, str] = {}
     gemini_files["index.gmi"] = landing_gemini(site, topics, pages, missing, canonical_base, mount_prefix)
     gopher_files["gophermap"] = landing_gopher(site, topics, pages, missing, canonical_base, mount_prefix)
 
@@ -844,8 +896,11 @@ def build_exports(text_root: Path, site_path: Path, gemini_root: Path, gopher_ro
         slug = page["slug"]
         topic_id = topic_for_slug[slug]
         source = article_source(text_root, slug)
-        gemini_article, has_figures = article_text(page, source, canonical_base, topic_id, included, "gemini", mount_prefix)
-        gopher_article, _ = article_text(page, source, canonical_base, topic_id, included, "gopher", mount_prefix)
+        export_page = pages_by_slug[slug]
+        gemini_article, has_figures = article_text(export_page, source, canonical_base, topic_id,
+                                                   included, "gemini", mount_prefix, local_downloads)
+        gopher_article, _ = article_text(export_page, source, canonical_base, topic_id,
+                                         included, "gopher", mount_prefix, local_downloads)
         gemini_files[f"articles/{slug}.gmi"] = gemini_article
         gopher_files[f"articles/{slug}.txt"] = gopher_article
         figure_count += int(has_figures)

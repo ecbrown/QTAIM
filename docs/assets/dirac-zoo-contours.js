@@ -132,7 +132,29 @@
     const extent = valueExtent(plane.values);
     const min = extent.min;
     const max = extent.max;
-    if (!(max > min) || !(max > 0)) return [];
+    if (!(max > min)) return [];
+    if (plane.signed === true) {
+      const levels = [];
+      for (const sign of [-1, 1]) {
+        const magnitude = sign < 0 ? -min : max;
+        if (!(magnitude > 0)) continue;
+        const smallest = plane.values.reduce((lowest, value) => {
+          const absolute = value * sign;
+          return absolute > 0 ? Math.min(lowest, absolute) : lowest;
+        }, Infinity);
+        const edge = Math.max(0, sign < 0 ? -max : min);
+        const high = edge + (magnitude - edge) * 0.5;
+        const low = Math.max(smallest, magnitude * 1e-6);
+        const count = high > low ? 6 : 1;
+        for (let i = 0; i < count; i += 1) {
+          const fraction = count === 1 ? 0 : i / (count - 1);
+          levels.push(sign * high * Math.pow(low / high, fraction));
+        }
+      }
+      if (min < 0 && max > 0) levels.push(0);
+      return levels.filter((level) => level > min && level < max).sort((a, b) => a - b);
+    }
+    if (!(max > 0)) return [];
     const positiveMin = plane.values.reduce((lowest, value) => value > 0 && value < lowest ? value : lowest, Infinity);
     const low = Math.max(Number.isFinite(positiveMin) ? positiveMin : max * 1e-6, max * 1e-6);
     const high = max * 0.5;
@@ -532,11 +554,13 @@
     levels.forEach((level, index) => {
       const segments = marchingSquares(plane, level);
       if (!segments.length) return;
+      const style = contourStyle(plane, level, index);
       const path = svgElement("path", {
         d: pathForSegments(plane, segments),
         fill: "none",
-        stroke: COLORS[index % COLORS.length],
-        "stroke-width": index % 3 === 0 ? 1.8 : 1.25,
+        stroke: style.color,
+        "stroke-dasharray": style.dashed ? "5 3" : "none",
+        "stroke-width": plane.signed === true && level === 0 ? 2.3 : (index % 3 === 0 ? 1.8 : 1.25),
         "stroke-linecap": "round",
         "stroke-linejoin": "round",
         "vector-effect": "non-scaling-stroke",
@@ -546,6 +570,13 @@
       path.appendChild(svgElement("title")).textContent = `${label} = ${formatNumber(level)} ${plane.unit || ""}`;
       svg.appendChild(path);
     });
+  }
+
+  function contourStyle(plane, level, index) {
+    if (plane.signed !== true) return { color: COLORS[index % COLORS.length], dashed: false };
+    if (level < 0) return { color: "#245ca6", dashed: true };
+    if (level > 0) return { color: "#ad441b", dashed: false };
+    return { color: "#18202a", dashed: false };
   }
 
   function appendIas(svg, plane, iasTraces, legend, details) {
@@ -607,7 +638,8 @@
       const [x, y] = plotCoordinates(plane, uv.u, uv.v);
       const type = cpType(cp);
       const color = markerColor(type);
-      const group = svgElement("g", { "aria-label": `${type}, density ${formatNumber(cp.density)} ${plane.unit || ""}${basin ? `, basin ${basin.index}` : ""}` });
+      const density = `${formatNumber(cp.density)} e bohr⁻³`;
+      const group = svgElement("g", { "aria-label": `${type}, density ${density}${basin ? `, basin ${basin.index}` : ""}` });
       group.appendChild(svgElement("circle", { cx: x, cy: y, r: 5.4, fill: "#fff", stroke: color, "stroke-width": 2.4 }));
       group.appendChild(svgElement("circle", { cx: x, cy: y, r: 1.8, fill: color }));
       const labelParts = [type, `ρ ${formatNumber(cp.density)}`];
@@ -617,9 +649,9 @@
       const labelNode = svgElement("text", { x: x + 7, y: y + offsetY, "font-size": 11, "font-weight": 600, fill: color, "paint-order": "stroke", stroke: "#fff", "stroke-width": 3, "stroke-linejoin": "round" });
       labelNode.textContent = label;
       group.appendChild(labelNode);
-      group.appendChild(svgElement("title")).textContent = `${type}; archived density ${formatNumber(cp.density)} ${plane.unit || ""}${basin ? `; basin ${basin.index}` : ""}`;
+      group.appendChild(svgElement("title")).textContent = `${type}; archived density ${density}${basin ? `; basin ${basin.index}` : ""}`;
       svg.appendChild(group);
-      details.push(`${type}: archived density ${formatNumber(cp.density)} ${plane.unit || ""} at u=${formatNumber(uv.u, 5)}, v=${formatNumber(uv.v, 5)} bohr${basin ? `; Basin ${basin.index} is matched to this attractor by its archived center` : ""}.`);
+      details.push(`${type}: archived density ${density} at u=${formatNumber(uv.u, 5)}, v=${formatNumber(uv.v, 5)} bohr${basin ? `; Basin ${basin.index} is matched to this attractor by its archived center` : ""}.`);
     });
     return result;
   }
@@ -643,7 +675,10 @@
     legend.setAttribute("aria-label", `Contour levels for ${label}; every numeric level uses ${plane.unit || "the recorded unit"}.`);
     const levels = makeLevels(plane);
     appendContourPaths(svg, plane, levels);
-    levels.forEach((level, index) => addLegendEntry(legend, COLORS[index % COLORS.length], formatNumber(level), false));
+    levels.forEach((level, index) => {
+      const style = contourStyle(plane, level, index);
+      addLegendEntry(legend, style.color, formatNumber(level), style.dashed);
+    });
 
     const details = [
       `Slice label: ${plane.label || `plane ${planeIndex + 1}`} (sampled reference slice).`,
