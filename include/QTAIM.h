@@ -40,7 +40,7 @@ extern "C" {
 
 /* Semantic version (mirrors CONVENTIONS.md qtaim.conventions.v1) */
 #define QTAIM_VERSION_MAJOR 1
-#define QTAIM_VERSION_MINOR 9
+#define QTAIM_VERSION_MINOR 11
 #define QTAIM_VERSION_PATCH 0
 
 /* Automatic symmetry-preserving Gamma-centered k-point selector sentinel */
@@ -996,6 +996,21 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_ray(
 
 /* Flat form of qtaim_integrate_attractor_basin; atom_out14 and report_out9 as qtaim_integrate_atom_adaptive_flat */
 QTAIM_API int32_t qtaim_integrate_attractor_basin_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9);
+
+/* Flat form of the explicit legacy ray entry point. The default
+ * qtaim_integrate_attractor_basin_flat uses Biegler–König natural flow. */
+QTAIM_API int32_t qtaim_integrate_attractor_basin_ray_flat(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     int32_t n_attractors,

@@ -2738,6 +2738,34 @@ static void qtaim_report_flat(const qtaim_basin_report *r, double *out9)
     out9[8] = (double)r->converged;
 }
 
+static int32_t qtaim_integrate_attractor_basin_flat_impl(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9,
+    int32_t use_ray)
+{
+    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
+    qtaim_atom_result ar;
+    qtaim_basin_report r;
+    const int32_t rc = use_ray
+                           ? qtaim_integrate_attractor_basin_ray(ctx, wfn, n_attractors, attractor_xyz, target, n_theta,
+                                                                 n_phi, tol_N, max_rays, &ar, &r)
+                           : qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta,
+                                                             n_phi, tol_N, max_rays, &ar, &r);
+    if (rc != QTAIM_OK) return rc;
+    qtaim_atom_flat(&ar, atom_out14);
+    qtaim_report_flat(&r, report_out9);
+    return QTAIM_OK;
+}
+
 int32_t qtaim_integrate_attractor_basin_flat(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -2751,15 +2779,25 @@ int32_t qtaim_integrate_attractor_basin_flat(
     double *atom_out14,
     double *report_out9)
 {
-    if (!atom_out14 || !report_out9) return QTAIM_ERR_ARG;
-    qtaim_atom_result ar;
-    qtaim_basin_report r;
-    int32_t rc = qtaim_integrate_attractor_basin(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi, tol_N,
-                                                 max_rays, &ar, &r);
-    if (rc != QTAIM_OK) return rc;
-    qtaim_atom_flat(&ar, atom_out14);
-    qtaim_report_flat(&r, report_out9);
-    return QTAIM_OK;
+    return qtaim_integrate_attractor_basin_flat_impl(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi,
+                                                     tol_N, max_rays, atom_out14, report_out9, 0);
+}
+
+int32_t qtaim_integrate_attractor_basin_ray_flat(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    int32_t n_attractors,
+    const double *attractor_xyz,
+    int32_t target,
+    int32_t n_theta,
+    int32_t n_phi,
+    double tol_N,
+    int64_t max_rays,
+    double *atom_out14,
+    double *report_out9)
+{
+    return qtaim_integrate_attractor_basin_flat_impl(ctx, wfn, n_attractors, attractor_xyz, target, n_theta, n_phi,
+                                                     tol_N, max_rays, atom_out14, report_out9, 1);
 }
 
 int32_t qtaim_integrate_density_basins_flat(

@@ -5,6 +5,10 @@ Its first release target is reliable analysis of ordinary molecular WFN
 and WFX files, with the same numerical contract for the library, the
 Wolfram stacks, and the viewer.
 
+The [1.10.0 release notes](RELEASE_1_10.md) record the released scope.
+The remaining work below is tracked in
+[1.11 development](https://github.com/ecbrown/QTAIM/tree/dev-1.11.0).
+
 The whole-molecule basin APIs now use Biegler–König natural-flow coordinates
 by default. The explicit `_flow` entry point exposes BK-only raw results; the
 default wrapper uses the legacy saddle-limited ray cubature only as an

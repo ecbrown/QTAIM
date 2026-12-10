@@ -28,6 +28,7 @@ import html
 import html.parser
 import json
 import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -102,6 +103,161 @@ def sha(path):
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def zoo_scene_inventory(catalogue, scenes, details, data_url):
+    """Summarize scene availability from validated records for text browsers."""
+    by_id = {row["case"]: row for row in scenes}
+    lines = [f"DIRAC Zoo scene availability ({len(scenes)} cases)",
+             "Case inputs, archive locations, and raw basin values are in cases.txt.",
+             "Reflection counts use the recorded geometry centers, including embedding centers where present.",
+             "Sampled density reflection is listed separately.", ""]
+    for case in catalogue:
+        case_id = case["case"]
+        row = by_id[case_id]
+        detail = details.get(case_id, {})
+        analysis = case.get("analysis") or {}
+        if analysis:
+            topology = f"basin replay ({analysis['status'].replace('_', ' ')})"
+        elif graph := row.get("topology_status"):
+            flags = graph["search_flags"]
+            status = " with search warning" if graph["status"] == "topology_with_warning" else ""
+            topology = f"topology-only replay{status}, flags {flags}, Euler {graph['euler']}"
+        else:
+            topology = "unavailable"
+        geometry = row["geometry_status"]["status"].replace("_", " ")
+        ias = row["ias"]["status"].replace("_", " ")
+        planes = detail.get("planes", [])
+        contours = str(len(planes)) if planes else row["planes_status"]["status"].replace("_", " ")
+        lines.extend([f"{case_id} {case['label']}", f"  Geometry: {geometry} | Graph: {topology}",
+                      f"  IAS: {ias} | Density slices: {contours}"])
+        if planes:
+            lines.append(f"  Density field: {planes[0]['field']} ({planes[0]['unit']})")
+        mirrors = len(detail.get("symmetry_planes", []))
+        families = len(detail.get("symmetry_plane_families", []))
+        reflected_slices = [item["plane"] for item in detail.get("plane_symmetry_annotations", [])
+                            if item["density"]["status"] == "sampled_agreement_within_tolerance"]
+        if mirrors or families:
+            lines.append(f"  Geometry mirror planes: {mirrors} | Continuous mirror families: {families}")
+        if reflected_slices:
+            lines.append("  Sampled density reflection: " + ", ".join(reflected_slices))
+        if "detail_file" in row:
+            lines.append("  Scene data: " + data_url + row["detail_file"])
+        lines.append("")
+    return "\n".join(lines)
+
+
+def load_zoo_cache(page, data_host, slug, site_url):
+    """Validate the small frozen catalogue and immutable hosted ZIP descriptor."""
+    cache = page.get("data_cache") or {}
+    required = ("cases_json", "cases_json_sha256", "cases_txt", "cases_txt_sha256", "bundle")
+    missing = [name for name in required if name not in cache]
+    if missing:
+        sys.exit(f"{slug}: site.json data_cache is missing {', '.join(missing)}")
+    files = {}
+    descriptors = ["cases_json", "cases_txt"]
+    if "scenes_json" in cache or "scenes_json_sha256" in cache:
+        if not all(key in cache for key in ("scenes_json", "scenes_json_sha256")):
+            sys.exit(f"{slug}: the 3D scene cache requires its filename and SHA-256")
+        descriptors.append("scenes_json")
+    for name in descriptors:
+        digest_name = name + "_sha256"
+        path = os.path.join(ROOT, cache[name])
+        if not os.path.isfile(path):
+            sys.exit(f"{slug}: frozen cache file is missing: {cache[name]}")
+        actual = sha(path)
+        if actual != cache[digest_name]:
+            sys.exit(f"{slug}: frozen cache hash mismatch for {cache[name]}: {actual}")
+        files[name] = path
+    bundle = cache["bundle"]
+    filename = bundle.get("filename")
+    bundle_sha = bundle.get("sha256")
+    bundle_bytes = bundle.get("bytes")
+    bundle_url = bundle.get("url")
+    if not filename or os.path.basename(filename) != filename:
+        sys.exit(f"{slug}: invalid frozen ZIP filename")
+    if not isinstance(bundle_bytes, int) or bundle_bytes < 1:
+        sys.exit(f"{slug}: invalid frozen ZIP byte count")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(bundle_sha or "")):
+        sys.exit(f"{slug}: invalid frozen ZIP SHA-256")
+    host_base = (data_host or {}).get("base")
+    expected_url = (host_base.rstrip("/") + "/" + slug.strip("/") + "/" + filename) if host_base else None
+    if not expected_url or bundle_url != expected_url:
+        sys.exit(f"{slug}: frozen ZIP URL must match data_host.base and page slug ({expected_url})")
+    try:
+        catalogue = json.load(open(files["cases_json"], encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        sys.exit(f"{slug}: frozen case catalogue is invalid: {exc}")
+    if catalogue.get("data_bundle") != filename:
+        sys.exit(f"{slug}: catalogue names {catalogue.get('data_bundle')!r}, expected {filename!r}")
+    scene_details = {}
+    scenes_txt = None
+    if "scenes_json" in files:
+        try:
+            with open(files["scenes_json"], encoding="utf-8") as source:
+                scenes = json.load(source)
+            if scenes["schema"] != "aim.dirac-zoo.scenes.v1":
+                raise ValueError("unexpected 3D scene schema")
+            if scenes["catalogue_sha256"] != cache["cases_json_sha256"]:
+                raise ValueError("3D scenes target a different catalogue")
+            scene_ids = [row["case"] for row in scenes["cases"]]
+            case_ids = [row["case"] for row in catalogue["cases"]]
+            if len(scene_ids) != len(set(scene_ids)) or set(scene_ids) != set(case_ids):
+                raise ValueError("the scene cache must account for every catalogue case exactly once")
+            details = {}
+            for row in scenes["cases"]:
+                if "detail_file" not in row and "detail_sha256" not in row:
+                    continue
+                case_id = row["case"]
+                relative = row["detail_file"]
+                if not re.fullmatch(r"[0-9]+", case_id) or relative != f"scenes/{case_id}.json":
+                    raise ValueError(f"{case_id}: invalid scene detail path")
+                detail_source = os.path.join(os.path.dirname(files["scenes_json"]), *relative.split("/"))
+                if sha(detail_source) != row["detail_sha256"]:
+                    raise ValueError(f"{case_id}: scene detail hash mismatch")
+                with open(detail_source, encoding="utf-8") as source:
+                    detail = json.load(source)
+                if (detail["schema"] != "aim.dirac-zoo.scene.v1" or detail["case"] != case_id
+                        or detail["catalogue_sha256"] != cache["cases_json_sha256"]):
+                    raise ValueError(f"{case_id}: scene detail points to a different case or catalogue")
+                scene_details[relative] = detail_source
+                details[case_id] = detail
+            scene_data_url = site_url.rstrip("/") + "/" + slug.strip("/") + "/data/"
+            scenes_txt = zoo_scene_inventory(catalogue["cases"], scenes["cases"], details, scene_data_url)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            sys.exit(f"{slug}: frozen 3D scene cache is invalid: {exc}")
+    return {
+        **files,
+        "cases_json_sha256": cache["cases_json_sha256"],
+        "cases_txt_sha256": cache["cases_txt_sha256"],
+        "scene_details": scene_details,
+        "scenes_txt": scenes_txt,
+        "bundle": {"filename": filename, "url": bundle_url, "sha256": bundle_sha, "bytes": bundle_bytes},
+    }
+
+
+def set_zoo_bundle_url(html_path, bundle):
+    """Point the download link and viewer at the configured immutable ZIP URL."""
+    with open(html_path, encoding="utf-8") as source:
+        article = source.read()
+    download_url = bundle["url"]
+    article, n_links = re.subn(
+        r'(<a\b(?=[^>]*\sid=["\']download-data["\'])[^>]*\shref=["\'])[^"\']*(["\'])',
+        lambda match: match.group(1) + html.escape(download_url, quote=True) + match.group(2),
+        article,
+        count=1,
+        flags=re.I | re.S,
+    )
+    if n_links != 1:
+        sys.exit("zoo/dirac is missing its static #download-data link")
+    data_base = download_url.rsplit("/", 1)[0] + "/"
+    inject = f"<script>window.QTAIM_DIRAC_DATA = {json.dumps(data_base)};</script>\n"
+    marker = '<script src="../../assets/dirac-zoo.js"></script>'
+    if article.count(marker) != 1:
+        sys.exit("zoo/dirac is missing its static viewer script")
+    article = article.replace(marker, inject + marker, 1)
+    with open(html_path, "w", encoding="utf-8") as output:
+        output.write(article)
 
 
 def load_conventions():
@@ -262,6 +418,10 @@ def upgrade_mathml_bold(src):
     return re.sub(r'<(mi|mn)\s+mathvariant="bold">([^<]+)</\1>', repl, src)
 
 
+def route_prefix(slug):
+    return "../" * len([part for part in slug.strip("/").split("/") if part])
+
+
 def render_nav(site, active_section=None, prefix="", crumb=None, text_slug=None, glossary=None):
     links = []
     sections = {sec["id"]: sec for sec in site["sections"]}
@@ -289,7 +449,7 @@ def edition_nav(site, page, live):
     sec = next((section for section in site["sections"] if section["id"] == page.get("section")), None)
     crumb = (sec["slug"], sec["title"]) if sec else None
     glossary = site.get("glossary")
-    return render_nav(site, active_section=page.get("section"), prefix="../", crumb=crumb,
+    return render_nav(site, active_section=page.get("section"), prefix=route_prefix(page["slug"]), crumb=crumb,
                       text_slug=page["slug"], glossary=glossary if glossary in live else None)
 
 
@@ -559,10 +719,11 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
         return f'<span class="unlinked" title="in review">{m.group(2)}</span>'
     src = re.sub(r'<a href="\.\./([a-z0-9-]+)/(?:[?#][^"]*)?"[^>]*>(.*?)</a>', check_rel_page, src, flags=re.S)
 
+    page_prefix = route_prefix(p["slug"])
     for js in site["shared_js"]:
         js_path = os.path.join(out_dir, "assets", js)
         js_ver = f"?v={sha(js_path)[:8]}" if os.path.exists(js_path) else ""
-        src = src.replace(f'src="{js}"', f'src="../assets/{js}{js_ver}"')
+        src = src.replace(f'src="{js}"', f'src="{page_prefix}assets/{js}{js_ver}"')
 
     host = site.get("data_host") or {}
     p_files = p.get("files") or {}
@@ -604,9 +765,10 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
     # fonts are served from site/assets/fonts: replace any link a page source carries to the font service
     head, n_font_links = FONT_SERVICE_LINK.subn("", head)
     if origin == "qtaim":
-        head = FONT_LINK + head + f"\n<style>{article_css}</style>"
+        font_link = FONT_LINK.replace("../assets/", f"{page_prefix}assets/")
+        head = font_link + head + f"\n<style>{article_css}</style>"
     elif n_font_links:
-        head = FONT_LINK + head
+        head = FONT_LINK.replace("../assets/", f"{page_prefix}assets/") + head
 
     doc = SKELETON.format(head=head, site_css=SITE_CSS, site_nav=edition_nav(site, p, live), body=body)
 
@@ -667,7 +829,7 @@ def build_page(p, site, rfwb, out_dir, live, preview, article_css, conventions):
                         os.remove(stale_js)
         if prerender_scene_src is not None and not preview:
             prerender_scene_page(os.path.join(page_dir, "index.html"), out_dir, prerender_scene_src)
-    for m in re.finditer(r'src="\.\./assets/([^"?]+)', doc):
+    for m in re.finditer(r'src="(?:\.\./)+assets/([^"?]+)', doc):
         if not os.path.exists(os.path.join(out_dir, "assets", m.group(1))):
             problems.append(f"missing asset {m.group(1)}")
     return {"slug": p["slug"], "section": p.get("section"), "origin": origin, "title": p["title"],
@@ -774,13 +936,14 @@ def mtext_scripts(doc):
     return re.sub(r"<mtext([^>]*)>([^<]*)</mtext>", one, doc)
 
 
-def render_card_li(page, pending=False):
+def render_card_li(page, pending=False, from_slug=""):
     slug = page["slug"]
     label = page.get("label", page["title"])
     badge = '<span class="badge preview">In review</span>' if pending else ""
     cls = "pending" if pending else "live"
+    href = posixpath.relpath(slug, start=from_slug or ".") + "/"
     return (f'<li class="card {cls}"><div class="card-top">'
-            f'<h3><a href="../{slug}/">{html.escape(label)}</a></h3>{badge}</div>'
+            f'<h3><a href="{html.escape(href, quote=True)}">{html.escape(label)}</a></h3>{badge}</div>'
             f'<p>{html.escape(page["card"])}</p></li>')
 
 
@@ -799,7 +962,8 @@ def build_sections(site, out_dir, live, preview):
         featured = set()
         for group in sec.get("reading", []):
             featured.update(group["pages"])
-            cards = "".join(render_card_li(pages[slug], pending=slug not in reviewed)
+            cards = "".join(render_card_li(pages[slug], pending=slug not in reviewed,
+                                            from_slug=sec["slug"])
                             for slug in group["pages"] if slug in reviewed or (preview and slug in live))
             if not cards:
                 continue
@@ -811,7 +975,7 @@ def build_sections(site, out_dir, live, preview):
         remaining = [page for slug, page in pages.items()
                      if slug in reviewed and page["section"] == sid and slug not in featured]
         if remaining:
-            cards = "".join(render_card_li(page) for page in remaining)
+            cards = "".join(render_card_li(page, from_slug=sec["slug"]) for page in remaining)
             if featured:
                 parts.append(f'<details class="group"><summary>More reviewed articles</summary>'
                              f'<ul class="cards">{cards}</ul></details>')
@@ -826,7 +990,7 @@ def build_sections(site, out_dir, live, preview):
         pending = [page for slug, page in pages.items()
                    if preview and slug in live and slug not in reviewed and slug not in featured and page["section"] == sid]
         if pending:
-            cards = "".join(render_card_li(page, pending=True) for page in pending)
+            cards = "".join(render_card_li(page, pending=True, from_slug=sec["slug"]) for page in pending)
             parts.append(f'<details class="group" id="in-review"><summary>Working papers in review</summary>'
                          f'<ul class="cards">{cards}</ul></details>')
         elif sid == "climb":
@@ -889,6 +1053,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--rfwb", help="build study pages from external research sources instead of the local reviewed bundle")
     ap.add_argument("--preview", action="store_true", help="build every available page into preview/ (local viewing only)")
+    ap.add_argument("--output-dir", help="with --preview, replace a subdirectory of preview/ instead of preview/")
+    ap.add_argument("--dirac-campaign", help="campaign root used to build the DIRAC Zoo data bundle")
+    ap.add_argument("--dirac-source", help="DIRAC checkout used to include source decks and geometries in the Zoo bundle")
+    ap.add_argument("--dirac-library-hash", help="QTAIM library SHA-256 selecting the DIRAC Zoo analyses")
+    ap.add_argument("--dirac-zip-source", help="stage the already-reviewed DIRAC Zoo ZIP byte-for-byte during a non-preview build")
     args = ap.parse_args()
 
     conventions, conv_sha = load_conventions()
@@ -952,17 +1121,53 @@ def main():
         chosen = passed
 
     live = {p["slug"] for p in chosen}
+    zoo_slug = "zoo/dirac"
+    zoo_page = next((page for page in site["pages"] if page["slug"] == zoo_slug), None)
+    zoo_cache = None
+    zoo_zip_source = None
+    if (args.dirac_source or args.dirac_library_hash) and not args.dirac_campaign:
+        sys.exit("--dirac-source and --dirac-library-hash require --dirac-campaign")
+    if args.dirac_campaign:
+        if not args.preview:
+            sys.exit("--dirac-campaign is preview-only; ordinary builds use the frozen Zoo cache")
+        if zoo_page is None or zoo_slug not in live:
+            sys.exit("--dirac-campaign requires the Zoo DIRAC page in the selected build")
+        if not args.dirac_library_hash:
+            sys.exit("--dirac-campaign requires --dirac-library-hash")
+    elif zoo_page is not None and zoo_slug in live:
+        zoo_cache = load_zoo_cache(zoo_page, site.get("data_host"), zoo_slug, site["url"])
+    if args.dirac_zip_source:
+        if args.preview or args.dirac_campaign:
+            sys.exit("--dirac-zip-source is for ordinary builds and cannot be combined with --preview or --dirac-campaign")
+        if zoo_page is None or zoo_slug not in live or zoo_cache is None:
+            sys.exit("--dirac-zip-source requires the Zoo DIRAC page in the selected ordinary build")
+        zoo_zip_source = os.path.abspath(args.dirac_zip_source)
+        if os.path.basename(zoo_zip_source) != zoo_cache["bundle"]["filename"]:
+            sys.exit("--dirac-zip-source must have the frozen bundle filename")
+        if not os.path.isfile(zoo_zip_source):
+            sys.exit(f"--dirac-zip-source is missing: {zoo_zip_source}")
+        if os.path.getsize(zoo_zip_source) != zoo_cache["bundle"]["bytes"] or sha(zoo_zip_source) != zoo_cache["bundle"]["sha256"]:
+            sys.exit("--dirac-zip-source does not match the frozen Zoo ZIP SHA-256 and byte count")
     # read the versions before anything is written: the build deletes and rewrites the tracked docs/ folder, so a
     # description taken afterwards marks a clean tree "-dirty"
     versions = {"rfwb": study_revision, "qtaim": git_describe(ROOT)}
-    out_dir = os.path.join(ROOT, "preview" if args.preview else "docs")
+    if args.output_dir and not args.preview:
+        sys.exit("--output-dir is available only with --preview")
+    if args.output_dir:
+        out_dir = os.path.abspath(os.path.join(ROOT, args.output_dir))
+        preview_root = os.path.abspath(os.path.join(ROOT, "preview"))
+        if os.path.commonpath((out_dir, preview_root)) != preview_root or out_dir == preview_root:
+            sys.exit("--output-dir must be a subdirectory of preview/")
+    else:
+        out_dir = os.path.join(ROOT, "preview" if args.preview else "docs")
     if os.path.isdir(out_dir):
         shutil.rmtree(out_dir)
     os.makedirs(os.path.join(out_dir, "assets"))
     open(os.path.join(out_dir, ".nojekyll"), "w").close()
     static_assets = os.path.join(ROOT, "site", "assets")
     if os.path.isdir(static_assets):
-        public_assets = live | set(site["shared_assets"])
+        page_assets = {asset for page in chosen for asset in page.get("assets", [])}
+        public_assets = live | set(site["shared_assets"]) | page_assets
 
         def skip_draft_assets(path, names):
             return set(names) - public_assets if not args.preview and path == static_assets else ()
@@ -1019,6 +1224,84 @@ def main():
         )
     open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8").write(typeset(landing(site, live)))
 
+    zoo_entry = next((record for record in built if record["slug"] == zoo_slug), None)
+    if args.dirac_campaign:
+        zoo_dir = os.path.join(out_dir, *zoo_slug.split("/"))
+        zoo_command = [
+            sys.executable,
+            os.path.join(ROOT, "tools", "build_dirac_zoo.py"),
+            args.dirac_campaign,
+            "--library-hash", args.dirac_library_hash,
+            "--output", os.path.join(zoo_dir, "data"),
+        ]
+        if args.dirac_source:
+            zoo_command.extend(("--dirac-source", args.dirac_source))
+        subprocess.run(zoo_command, check=True)
+        bundle_path = os.path.join(zoo_dir, "dirac-zoo-data.zip")
+        bundle_sha256 = sha(bundle_path)
+        bundle_bytes = os.path.getsize(bundle_path)
+        hosted = "beside the page"
+        if not args.preview and bundle_bytes > (site.get("data_host") or {}).get("threshold_bytes", 1 << 62):
+            host = site.get("data_host") or {}
+            if not host.get("base"):
+                sys.exit("the DIRAC Zoo bundle exceeds the page limit but data_host.base is unset")
+            upload_dir = os.path.join(ROOT, "upload", *zoo_slug.split("/"))
+            os.makedirs(upload_dir, exist_ok=True)
+            upload_path = os.path.join(upload_dir, os.path.basename(bundle_path))
+            shutil.move(bundle_path, upload_path)
+            data_base = host["base"].rstrip("/") + "/" + zoo_slug.strip("/") + "/"
+            hosted = data_base + os.path.basename(upload_path)
+            set_zoo_bundle_url(os.path.join(zoo_dir, "index.html"),
+                               {"url": hosted})
+        if zoo_entry is None:
+            sys.exit("zoo/dirac data bundle was built without a page manifest entry")
+        zoo_entry["dirac_zoo_bundle"] = {
+            "sha256": bundle_sha256,
+            "bytes": bundle_bytes,
+            "hosted": hosted,
+        }
+    elif zoo_cache is not None and zoo_entry is not None:
+        zoo_dir = os.path.join(out_dir, *zoo_slug.split("/"))
+        data_dir = os.path.join(zoo_dir, "data")
+        os.makedirs(data_dir, exist_ok=True)
+        data_files = {"cases.json": zoo_cache["cases_json"], "cases.txt": zoo_cache["cases_txt"],
+                      **zoo_cache["scene_details"]}
+        if "scenes_json" in zoo_cache:
+            data_files["scenes.json"] = zoo_cache["scenes_json"]
+        for filename, source in data_files.items():
+            target = os.path.join(data_dir, *filename.split("/"))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+            zoo_entry["files"]["data/" + filename] = {
+                "from": os.path.relpath(source, ROOT).replace(os.sep, "/"),
+                "sha256": sha(source),
+                "bytes": os.path.getsize(source),
+                "hosted": "beside the page",
+            }
+        if zoo_cache["scenes_txt"] is not None:
+            target = os.path.join(data_dir, "scenes.txt")
+            with open(target, "w", encoding="utf-8") as destination:
+                destination.write(zoo_cache["scenes_txt"])
+            zoo_entry["files"]["data/scenes.txt"] = {
+                "from": os.path.relpath(zoo_cache["scenes_json"], ROOT).replace(os.sep, "/"),
+                "sha256": sha(target), "bytes": os.path.getsize(target), "hosted": "beside the page",
+            }
+        set_zoo_bundle_url(os.path.join(zoo_dir, "index.html"), zoo_cache["bundle"])
+        zoo_entry["dirac_zoo_bundle"] = {
+            "sha256": zoo_cache["bundle"]["sha256"],
+            "bytes": zoo_cache["bundle"]["bytes"],
+            "hosted": zoo_cache["bundle"]["url"],
+        }
+        if zoo_zip_source:
+            upload_dir = os.path.join(ROOT, "upload", *zoo_slug.split("/"))
+            os.makedirs(upload_dir, exist_ok=True)
+            staged_zip = os.path.join(upload_dir, zoo_cache["bundle"]["filename"])
+            shutil.copy2(zoo_zip_source, staged_zip)
+            if (os.path.getsize(staged_zip) != zoo_cache["bundle"]["bytes"]
+                    or sha(staged_zip) != zoo_cache["bundle"]["sha256"]):
+                sys.exit("staged DIRAC Zoo ZIP changed while copying; remove the staged file and retry")
+            zoo_entry["dirac_zoo_bundle"]["staged"] = os.path.relpath(staged_zip, ROOT).replace(os.sep, "/")
+
     if active_notices:
         for slug, items in active_notices.items():
             page = os.path.join(out_dir, slug, "index.html")
@@ -1066,6 +1349,13 @@ def main():
         with open(diagram_path, encoding="utf-8") as source:
             diagrams = json.load(source)
     text_pages = build_text_site(out_dir, site, {page["slug"] for page in built}, args.preview, diagrams)
+    if zoo_slug in live:
+        for basename in ("cases.txt", "scenes.txt"):
+            visual_text_data = os.path.join(out_dir, *zoo_slug.split("/"), "data", basename)
+            if os.path.isfile(visual_text_data):
+                mirror_text_data = os.path.join(out_dir, "text", *zoo_slug.split("/"), "data", basename)
+                os.makedirs(os.path.dirname(mirror_text_data), exist_ok=True)
+                shutil.copy2(visual_text_data, mirror_text_data)
 
     manifest = {
         "site": site["url"],

@@ -20,6 +20,16 @@ final, checked against independent programs and reviewed. In version 1.6.0 the t
 populations of formaldehyde against critic2, and none against Multiwfn; 1.7.0 adds none against either. The pages
 below are its showcase.
 
+## 1.10.0 density and basin integration
+
+Biegler–König natural-flow integration is the default for C molecular
+basins. The release adds explicit flow and ray entry points, adaptive
+beta-core quadrature, and a diagnostic flag when the default uses the
+ray fallback. Earlier ray calculations also benefit from confirmed
+crossing brackets and sparse spinor-density evaluation. The
+[1.10.0 release notes](RELEASE_1_10.md) describe the API, numerical
+limits, and the work continuing in 1.11.
+
 ## 1.9.0 flagship cut
 
 The [H₂⁺ and HD⁺ series findings](FLAGSHIP_CUT.md) compare a moving AIM

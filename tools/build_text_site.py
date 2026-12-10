@@ -8,6 +8,7 @@ All links are relative so the site can be mounted at any URL prefix.
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+import posixpath
 import re
 import shutil
 import textwrap
@@ -18,7 +19,6 @@ _VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "me
 _DROP = {"script", "style", "noscript", "template", "button", "input", "select", "textarea", "iframe", "object", "embed", "video", "audio"}
 _BLOCK = {"address", "article", "blockquote", "caption", "dd", "details", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul"}
 _ALLOWED = _BLOCK | {"a", "abbr", "b", "br", "cite", "code", "del", "em", "i", "ins", "mark", "q", "s", "small", "span", "strong", "sub", "sup", "time", "u"}
-_PAGE_HREF = re.compile(r"^\.\./([a-z0-9-]+)/(.*)$", re.I)
 
 
 class _Node:
@@ -201,38 +201,52 @@ def _href_for_text(href, current, pages, section_ids, site_url):
         if not same_host or not (path == mount or path.startswith(mount + "/")):
             return href
         path = path[len(mount):] or "/"
-    # Root-relative article links may include the configured site mount prefix.
-    if path.startswith("/"):
-        clean = path
-        mount = site_url.path.rstrip("/")
-        if mount and clean.startswith(mount + "/"):
-            clean = clean[len(mount):]
-        path = clean.lstrip("/")
-        parts = path.split("/", 1)
-        if parts and parts[0] in pages:
-            tail = parts[1] if len(parts) > 1 else ""
-            return f"../{parts[0]}/{suffix}" if not tail else f"../../{parts[0]}/{tail}{suffix}"
-        if parts and parts[0] in section_ids:
-            return f"../#{section_ids[parts[0]]}{suffix}"
-        if path.startswith("assets/"):
-            return f"../../{path}{suffix}"
-        return href
+    mount = site_url.path.strip("/")
+    rooted = path.startswith("/")
+    if rooted:
+        clean = path.lstrip("/")
+        if mount and (clean == mount or clean.startswith(mount + "/")):
+            clean = clean[len(mount):].lstrip("/")
+    else:
+        clean = posixpath.normpath(posixpath.join(current, path))
+        clean = "" if clean == "." else clean.lstrip("/")
 
-    if path.startswith("../assets/"):
-        return "../../" + path[3:] + suffix
-    match = _PAGE_HREF.match(path)
-    if match:
-        target, tail = match.groups()
-        if target in pages:
-            return f"../{target}/{suffix}" if not tail else f"../../{target}/{tail}{suffix}"
-        if target in section_ids:
-            return f"../#{section_ids[target]}{suffix}"
+    def route_match(value, routes):
+        value = value.strip("/")
+        for route in sorted(routes, key=len, reverse=True):
+            route = route.strip("/")
+            if value == route:
+                return route, ""
+            if value.startswith(route + "/"):
+                return route, value[len(route) + 1:]
+        return None, None
+
+    def relative(target, directory=False):
+        start = posixpath.join("text", current.strip("/"))
+        result = posixpath.relpath(target, start=start)
+        if directory and not result.endswith("/"):
+            result += "/"
+        return result + suffix
+
+    target, tail = route_match(clean, pages)
+    if target is not None:
+        if not tail:
+            return relative("text/" + target, directory=True)
+        return relative(clean, directory=path.endswith("/"))
+
+    target, tail = route_match(clean, section_ids)
+    if target is not None and not tail:
+        return relative("text", directory=True) + f"#{section_ids[target]}" + suffix
+
+    if clean.startswith("text/"):
+        return relative(clean, directory=path.endswith("/"))
+    if clean.startswith("assets/"):
+        return relative(clean, directory=path.endswith("/"))
+    if not rooted and path.startswith("../") and re.fullmatch(r"\.\./[^/]+/?", path):
         return None
-    if path.startswith("./"):
-        path = path[2:]
-    if path and not path.startswith(("../", "/")):
-        # Relative files (scene JSON, CSV, etc.) live beside the visual article.
-        return f"../../{current}/{path}{suffix}"
+    if clean and clean != ".." and not clean.startswith("../"):
+        # Relative files such as a text fallback index remain beside their visual page.
+        return relative(clean, directory=path.endswith("/"))
     return href
 
 
@@ -332,7 +346,14 @@ def _render(node, current, pages, section_ids, site_url):
     if tag not in _ALLOWED:
         return children
     if tag == "a":
-        href = _href_for_text(node.attrs.get("href"), current, pages, section_ids, site_url)
+        raw_href = (node.attrs.get("href") or "").strip()
+        hosted = urlsplit(raw_href)
+        if (node.attrs.get("id") == "download-data"
+                and hosted.scheme.lower() in {"http", "https"} and hosted.netloc):
+            # The large DIRAC bundle is hosted outside the page tree; retain its static URL.
+            href = raw_href
+        else:
+            href = _href_for_text(raw_href, current, pages, section_ids, site_url)
         href_attr = f' href="{escape(href, quote=True)}"' if href else ""
         return f"<a{href_attr}>{children}</a>"
     if tag == "img":
@@ -511,8 +532,11 @@ def build_text_site(out_dir, site, live, preview, diagrams=None):
         toc_html = "" if _has_contents_nav(main) else _toc(main)
         diagram_section = _text_diagram_section((diagrams or {}).get(slug, []))
         diagram_link = '<p><a href="#text-diagrams">Jump to the text diagrams</a></p>' if diagram_section else ""
-        footer = (f'<footer><hr><p><a href="../../{escape(slug, quote=True)}/">Visual original</a> · '
-                  '<a href="../">Text directory</a></p></footer>')
+        text_location = posixpath.join("text", slug)
+        visual_href = posixpath.relpath(slug, start=text_location) + "/"
+        text_directory_href = posixpath.relpath("text", start=text_location) + "/"
+        footer = (f'<footer><hr><p><a href="{escape(visual_href, quote=True)}">Visual original</a> · '
+                  f'<a href="{escape(text_directory_href, quote=True)}">Text directory</a></p></footer>')
         additions = question_html + diagram_link + toc_html
         if has_h1:
             rendered = []

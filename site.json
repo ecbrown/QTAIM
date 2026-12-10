@@ -15,6 +15,7 @@
     "introduction",
     "research",
     "climb",
+    "zoo",
     "library",
     "new",
     "questions"
@@ -31,16 +32,22 @@
       "id": "new",
       "slug": "new",
       "nav": "What’s New",
-      "eyebrow": "The 1.9.0 molecular-ion cut",
+      "eyebrow": "AIM 1.10.0",
       "title": "What’s New in AIM",
-      "lede": "The H₂⁺ and HD⁺ flagship pilot follows a moving AIM surface from a coupled Dirac-electron and quantum-nuclear state. Read the paired findings or reproduce the frozen calculation.",
-      "card": "The 1.9.0 comparison of moving AIM surfaces in H₂⁺ and HD⁺, with figures, signed balances, and a runnable archive.",
+      "lede": "The 1.10.0 library makes Biegler–König natural-flow integration the default for molecular basins in C. The DIRAC Zoo shows reviewed molecular graphs and density contours.",
+      "card": "Natural-flow basin integration, recorded convergence diagnostics, and rotatable molecular graphs in the DIRAC Zoo.",
       "related": [
         "research",
         "climb",
         "library"
       ],
       "reading": [
+        {
+          "id": "density-integration",
+          "title": "Basin integration in 1.10.0",
+          "text": "The integrator traces reverse-gradient flow from an inner core and evolves the volume Jacobian along each streamline. The result retains the population residual and records when the default call uses ray cubature.",
+          "pages": ["zoo/dirac"]
+        },
         {
           "id": "flagship-pilot",
           "title": "What does the moving surface contribute?",
@@ -49,8 +56,8 @@
         },
         {
           "id": "stationary-wall",
-          "title": "Why choose this wall?",
-          "text": "For a stationary four-component Dirac state in a static scalar potential, a fixed regular wall makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.",
+          "title": "Why choose this surface?",
+          "text": "For a stationary four-component Dirac state in a static scalar potential, a fixed regular surface makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.",
           "pages": ["research-dirac-surfaces", "qa-q041-higher-variations"]
         },
         {
@@ -321,6 +328,30 @@
             "conventions",
             "wfx-standard",
             "qa-coverage-lchem"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zoo",
+      "slug": "zoo",
+      "nav": "Zoo",
+      "eyebrow": "Computational examples, one case at a time",
+      "title": "Zoo",
+      "lede": "Browse named program examples with their input provenance, exported wavefunctions, density topology, basin properties, and numerical status.",
+      "card": "A reproducible case catalogue linking each calculation to its molecular graph and AIM analysis.",
+      "related": [
+        "climb",
+        "research",
+        "library"
+      ],
+      "reading": [
+        {
+          "id": "dirac-examples",
+          "title": "DIRAC examples",
+          "text": "Cases follow the documented DIRAC tutorial and test inventory. Open a case to inspect its available wavefunction, critical points, basin values, and stored result files.",
+          "pages": [
+            "zoo/dirac"
           ]
         }
       ]
@@ -2013,6 +2044,43 @@
       "review": {
         "status": "in-review",
         "record": "reviews/research-spacetime-basin-balances.md"
+      }
+    },
+    {
+      "slug": "zoo/dirac",
+      "section": "zoo",
+      "origin": "qtaim",
+      "title": "What do DIRAC examples show about AIM topology and basin properties?",
+      "label": "DIRAC program examples",
+      "source": "site/articles/zoo-dirac.html",
+      "files": {},
+      "card": "Inspect each numbered example alongside its archived WFX, molecular graph, basin integrals, warnings, and HDF5 record.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/zoo-dirac.md"
+      },
+      "assets": [
+        "dirac-zoo-contours.js",
+        "dirac-zoo-display.css",
+        "dirac-zoo-oxygen.json",
+        "dirac-zoo.js"
+      ],
+      "data_cache": {
+        "cases_json": "site/data/zoo/dirac/cases.json",
+        "cases_json_sha256": "4f5ee0ad9b1c714a59dd9bdb86e394880c96fb81c9290775994d8c5c4fba6ae5",
+        "cases_txt": "site/data/zoo/dirac/cases.txt",
+        "cases_txt_sha256": "74a379de39e034a5c830f88e8ed38687f35e721a6f645da9220f8a1532c2d9a2",
+        "scenes_json": "site/data/zoo/dirac/scenes.json",
+        "scenes_json_sha256": "ed95a47841b3482fc738044636cbd44f6fc42a13fb5d30dc2c1ad2bfd5873e5d",
+        "bundle": {
+          "filename": "dirac-zoo-data.zip",
+          "url": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip",
+          "sha256": "7800218a4e5191ddeefd85cff0b5dcfa43f7b0c6bc9af5d9699fbbfb08da002e",
+          "bytes": 90674359
+        }
       }
     }
   ],

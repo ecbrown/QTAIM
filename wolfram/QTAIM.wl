@@ -30,7 +30,7 @@ qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
 qtaimRayBasinIntegrals::usage = "qtaimRayBasinIntegrals[wfn, atom, dir, tolN, tolE, computeIQA] gives {N, dx, dy, dz, volume, G, K, VIQA, errN, errL, errE} per steradian of one direction.";
-qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of the maxima of the density given by the caller; mirrors qtaim_integrate_attractor_basin.";
+qtaimIntegrateAttractorBasin::usage = "qtaimIntegrateAttractorBasin[wfn, attractorXYZ, target, nTheta, nPhi, tolN, maxRays] integrates, without IQA, the basin of attractor target (0-based) in a list of density maxima using the native steepest-ascent ray cubature; compare with qtaimCIntegrateAttractorBasinRay for C17 parity. The C17 qtaim_integrate_attractor_basin default uses Biegler–König natural flow.";
 qtaimIntegrateBasins::usage = "qtaimIntegrateBasins[wfn, nTheta, nPhi, nRad, computeIQA] integrates honest unforced atomic basin properties (N, q, dipole, G, K, L, E_virial, V_IQA, E_IQA).";
 qtaimIASGaussMaxwellZeroODE::usage = "qtaimIASGaussMaxwellZeroODE[wfn, atomCup, atomOther, rBallBohr, nCheb, mFourier] solves nabla(rho).n == 0 on the 2D IAS patch inside B_{R_ball} via analytical-Hessian Chebyshev-Fourier collocation and evaluates Q(Omega_cup) & N(Omega_cup) from 2D Gauss-Maxwell Boys electric flux with zero ODEs.";
 qtaimIntegrateBasinsZeroODE::usage = "qtaimIntegrateBasinsZeroODE[wfn, nTheta, nPhi, nRad, computeIQA] is a compatibility name for qtaimIntegrateBasins, including its steepest-ascent ray integration.";
@@ -70,7 +70,7 @@ liftPrecisionQTAIM[x_, prec_] :=
 doubleFactorialOdd[n_Integer] :=
   If[n <= 1, 1, Product[k, {k, 1, n, 2}]];
 
-qtaimVersion[] := <|"major" -> 1, "minor" -> 9, "patch" -> 0|>;
+qtaimVersion[] := <|"major" -> 1, "minor" -> 11, "patch" -> 0|>;
 
 $keithTab35 = {
   {0, 0, 0},

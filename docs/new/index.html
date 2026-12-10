@@ -7,7 +7,7 @@
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 <title>What’s New in AIM · AIM</title>
-<meta name="description" content="The 1.9.0 comparison of moving AIM surfaces in H₂⁺ and HD⁺, with figures, signed balances, and a runnable archive.">
+<meta name="description" content="Natural-flow basin integration, recorded convergence diagnostics, and rotatable molecular graphs in the DIRAC Zoo.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
 <style>
 :root {
@@ -111,18 +111,20 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8p
 </style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../new/" aria-current="page">What’s New</a><a href="../questions/">Quaestiones</a><a href="../guide-glossary/">Glossary</a><a href="../text/">Text edition</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/" aria-current="page">What’s New</a><a href="../questions/">Quaestiones</a><a href="../guide-glossary/">Glossary</a><a href="../text/">Text edition</a></div></nav>
 <main class="section-page">
 <header class="sec-head">
-  <div class="eyebrow">The 1.9.0 molecular-ion cut</div>
+  <div class="eyebrow">AIM 1.10.0</div>
   <h1>What’s New in AIM</h1>
-  <p class="lede">The H₂⁺ and HD⁺ flagship pilot follows a moving AIM surface from a coupled Dirac-electron and quantum-nuclear state. Read the paired findings or reproduce the frozen calculation.</p>
+  <p class="lede">The 1.10.0 library makes Biegler–König natural-flow integration the default for molecular basins in C. The DIRAC Zoo shows reviewed molecular graphs and density contours.</p>
 </header>
 
 <div class="section-body">
+<section class="group" id="density-integration"><h2>Basin Integration in 1.10.0</h2><p>The integrator traces reverse-gradient flow from an inner core and evolves the volume Jacobian along each streamline. The result retains the population residual and records when the default call uses ray cubature.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../zoo/dirac/">DIRAC Program Examples</a></h3></div><p>Inspect each numbered example alongside its archived WFX, molecular graph, basin integrals, warnings, and HDF5 record.</p></li></ul></section>
+
 <section class="group" id="flagship-pilot"><h2>What Does the Moving Surface Contribute?</h2><p>On the matched molecular-ion trajectories the boundary sweep contributes a resolved share of the outward electron transport. The pilot records the same patch&#x27;s caps, signed fluxes, and local equation sources.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../flagship-h2p-hdp/">H₂⁺/HD⁺ Moving-Surface Pilot</a></h3></div><p>A reproducibility-first paired pilot compares charge, clamped electronic energy, and canonical axial-momentum balances on each ion’s driven moving electron-marginal patch.</p></li></ul></section>
 
-<section class="group" id="stationary-wall"><h2>Why Choose This Wall?</h2><p>For a stationary four-component Dirac state in a static scalar potential, a fixed regular wall makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../research-dirac-surfaces/">The Stationary Dirac Surface Proof</a></h3></div><p>A fixed regular surface satisfies ∇J⁰ · n = 0 precisely when the component-gradient action is stationary under arbitrary real-amplitude traces in the stated model.</p></li><li class="card live"><div class="card-top"><h3><a href="../qa-q041-higher-variations/">Q41 · What Do the Second and Higher Variations Decide?</a></h3></div><p>Derive the fixed-surface quadratic and compare it with stationary examples that require third or fourth order.</p></li></ul></section>
+<section class="group" id="stationary-wall"><h2>Why Choose This Surface?</h2><p>For a stationary four-component Dirac state in a static scalar potential, a fixed regular surface makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../research-dirac-surfaces/">The Stationary Dirac Surface Proof</a></h3></div><p>A fixed regular surface satisfies ∇J⁰ · n = 0 precisely when the component-gradient action is stationary under arbitrary real-amplitude traces in the stated model.</p></li><li class="card live"><div class="card-top"><h3><a href="../qa-q041-higher-variations/">Q41 · What Do the Second and Higher Variations Decide?</a></h3></div><p>Derive the fixed-surface quadratic and compare it with stationary examples that require third or fourth order.</p></li></ul></section>
 
 <section class="group" id="spacetime-events"><h2>When Does the Density Have a Spacetime Critical Point?</h2><p>An isolated spacetime critical event requires all four derivatives to vanish in the chosen observer’s density. Prepared H₂⁺ states give molecular examples. Model densities give all five full-rank Hessian signatures and higher-order spatial degeneracies.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../research-spacetime-cp-tests/">Spacetime Critical Points</a></h3></div><p>Classify stationary and rotating controls and isolated rank-four points in four-component H₂⁺. Changing observer can change which density is being differentiated.</p></li><li class="card live"><div class="card-top"><h3><a href="../research-toy-spacetime/">All Five Rank-Four Signatures in Model Densities</a></h3></div><p>Explore explicit examples of the five 4D Morse signatures, a spatial fold, an elliptic umbilic, and a swallowtail.</p></li></ul></section>
 

@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.7.1-185-g0889e76-dirty",
- "conventions_sha256": "b27599c48a0402a98846fb1d7ce98fd0a0c37738e1cc957300bfbcc4fe6e587e",
+ "qtaim": "v1.9.0-57-g43d6d63",
+ "conventions_sha256": "7f2345cf91d5922c718eddcc3ac316588fcec0335fd9feb7c42dc436aed71428",
  "preview": false,
  "sections": [
   "new",
@@ -13,7 +13,8 @@
   "essays",
   "questions",
   "background",
-  "library"
+  "library",
+  "zoo"
  ],
  "assets": {
   "scene-render.js": "9b55de0b4643badc92fc28f660401c96dda7d40c3aa9a5554a655a4a1d925bb8",
@@ -1373,7 +1374,1011 @@
     "scene-ab-ring.js": "1dbccc27cf56f0bd0fbc182d15530ec8c1b2ba1441740825b7a4cf6382e87f98",
     "scene-ab-ring.json": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049"
    }
+  },
+  {
+   "slug": "zoo/dirac",
+   "section": "zoo",
+   "origin": "qtaim",
+   "title": "What do DIRAC examples show about AIM topology and basin properties?",
+   "source": "site/articles/zoo-dirac.html",
+   "files": {
+    "data/cases.json": {
+     "from": "site/data/zoo/dirac/cases.json",
+     "sha256": "4f5ee0ad9b1c714a59dd9bdb86e394880c96fb81c9290775994d8c5c4fba6ae5",
+     "bytes": 341955,
+     "hosted": "beside the page"
+    },
+    "data/cases.txt": {
+     "from": "site/data/zoo/dirac/cases.txt",
+     "sha256": "74a379de39e034a5c830f88e8ed38687f35e721a6f645da9220f8a1532c2d9a2",
+     "bytes": 69224,
+     "hosted": "beside the page"
+    },
+    "data/scenes/001.json": {
+     "from": "site/data/zoo/dirac/scenes/001.json",
+     "sha256": "8cb20bc47168fe12a66a8faf02db88e1b4e66c36230c5dfe7d501d9e606c3a9d",
+     "bytes": 485792,
+     "hosted": "beside the page"
+    },
+    "data/scenes/002.json": {
+     "from": "site/data/zoo/dirac/scenes/002.json",
+     "sha256": "7d763ff062d83837d471085fdef1f626c0f00a9e43112dd0e20bbee1d2b9ecce",
+     "bytes": 132531,
+     "hosted": "beside the page"
+    },
+    "data/scenes/003.json": {
+     "from": "site/data/zoo/dirac/scenes/003.json",
+     "sha256": "7988445e85d37ff128fac5cf1483d42343426133f278d49b95046a3714ce7e8c",
+     "bytes": 29818,
+     "hosted": "beside the page"
+    },
+    "data/scenes/004.json": {
+     "from": "site/data/zoo/dirac/scenes/004.json",
+     "sha256": "69f0d7f2482270ed04534de6f4e2e431b0698e1f083d1ae6543890152c03f0f6",
+     "bytes": 76670,
+     "hosted": "beside the page"
+    },
+    "data/scenes/005.json": {
+     "from": "site/data/zoo/dirac/scenes/005.json",
+     "sha256": "72e9391478c29a9b118b8fd03eb81e09e9be2b5af8a4bdc5faa45c889eab5b7a",
+     "bytes": 79452,
+     "hosted": "beside the page"
+    },
+    "data/scenes/006.json": {
+     "from": "site/data/zoo/dirac/scenes/006.json",
+     "sha256": "c907097387843d7743ab40927e484dc925fefc95cc31d58996fbdeb84b162950",
+     "bytes": 79452,
+     "hosted": "beside the page"
+    },
+    "data/scenes/007.json": {
+     "from": "site/data/zoo/dirac/scenes/007.json",
+     "sha256": "7ddcc87dfe696d2a5de0a919bf17f225e01dcc762872a4a7ee3501e4ebe7a237",
+     "bytes": 78987,
+     "hosted": "beside the page"
+    },
+    "data/scenes/012.json": {
+     "from": "site/data/zoo/dirac/scenes/012.json",
+     "sha256": "b8a9e5b6ad7cd3cc142d60f276b609788708ea8c6dfe232f7517627df7c984d5",
+     "bytes": 113804,
+     "hosted": "beside the page"
+    },
+    "data/scenes/013.json": {
+     "from": "site/data/zoo/dirac/scenes/013.json",
+     "sha256": "9a0bd845286cbddb894fbac671d496bbbfce062f4dcdf02d637ddd25e9fc601f",
+     "bytes": 80876,
+     "hosted": "beside the page"
+    },
+    "data/scenes/014.json": {
+     "from": "site/data/zoo/dirac/scenes/014.json",
+     "sha256": "11c42d140431fa8d9fac4299479e263c8a9a0f4c1daa156109dd3915137fc7a3",
+     "bytes": 79885,
+     "hosted": "beside the page"
+    },
+    "data/scenes/015.json": {
+     "from": "site/data/zoo/dirac/scenes/015.json",
+     "sha256": "c7c342976963f625573020124466e9a66eeaae7999bf5c7ce34279e30e16665e",
+     "bytes": 6568,
+     "hosted": "beside the page"
+    },
+    "data/scenes/016.json": {
+     "from": "site/data/zoo/dirac/scenes/016.json",
+     "sha256": "6f09a5f5ab239fd96ca9058ddd5b624dbcf8b89276485d54c3068a8b34135326",
+     "bytes": 1540,
+     "hosted": "beside the page"
+    },
+    "data/scenes/017.json": {
+     "from": "site/data/zoo/dirac/scenes/017.json",
+     "sha256": "019910f01aa14b2ee42522b697f98431236bbefbd6a18bdc53d5dd6906349cab",
+     "bytes": 82022,
+     "hosted": "beside the page"
+    },
+    "data/scenes/018.json": {
+     "from": "site/data/zoo/dirac/scenes/018.json",
+     "sha256": "25c28a9cd74eb5e3d341bce037e2784a2c97c572e413f3676544b9f17b430723",
+     "bytes": 1538,
+     "hosted": "beside the page"
+    },
+    "data/scenes/019.json": {
+     "from": "site/data/zoo/dirac/scenes/019.json",
+     "sha256": "2f5af7dcb76a156a1269f781d85fe0c3f3c059d5b0695ea61cf4b02d28725f34",
+     "bytes": 1540,
+     "hosted": "beside the page"
+    },
+    "data/scenes/020.json": {
+     "from": "site/data/zoo/dirac/scenes/020.json",
+     "sha256": "59730c015bbd5b46f6d105581cf1938cb531c2aae89762e0e6e72372c395cc42",
+     "bytes": 83657,
+     "hosted": "beside the page"
+    },
+    "data/scenes/021.json": {
+     "from": "site/data/zoo/dirac/scenes/021.json",
+     "sha256": "03f43d0f2fbd5ffdae05f852fff02a7422d61b348b00283a200ac9bdc8093ac1",
+     "bytes": 79590,
+     "hosted": "beside the page"
+    },
+    "data/scenes/022.json": {
+     "from": "site/data/zoo/dirac/scenes/022.json",
+     "sha256": "5c6b0a94e0815392bf72af48c01c22a8099151f12aee9241b45a920575d63cfe",
+     "bytes": 1363,
+     "hosted": "beside the page"
+    },
+    "data/scenes/027.json": {
+     "from": "site/data/zoo/dirac/scenes/027.json",
+     "sha256": "c71e0ff6b7eaf1fe3c384ae8dda0d974d074a23493dda5e498f0f20dc044f1d4",
+     "bytes": 1398,
+     "hosted": "beside the page"
+    },
+    "data/scenes/028.json": {
+     "from": "site/data/zoo/dirac/scenes/028.json",
+     "sha256": "c497de224d272b33af8a3afd8be7c21d622d583d5734ab9ffc3aaa3b188cb83b",
+     "bytes": 1472,
+     "hosted": "beside the page"
+    },
+    "data/scenes/029.json": {
+     "from": "site/data/zoo/dirac/scenes/029.json",
+     "sha256": "cc6b6c17b215f54f091df1e5de1621468725b60409cb3a303ec44192b372fb8e",
+     "bytes": 1474,
+     "hosted": "beside the page"
+    },
+    "data/scenes/030.json": {
+     "from": "site/data/zoo/dirac/scenes/030.json",
+     "sha256": "3920cd60256591e78273206e1924966d203205d59d5d2afa40c831b9beadc4a2",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/031.json": {
+     "from": "site/data/zoo/dirac/scenes/031.json",
+     "sha256": "ebc0767fdda815f3e4da631e1ef8f3369ae8a42a172d29f6192fbbfceaf2e901",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/032.json": {
+     "from": "site/data/zoo/dirac/scenes/032.json",
+     "sha256": "0a0df744dc37f3fb60c4860d378888e7a07cbee890d645434f30ec7b01d3b669",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/033.json": {
+     "from": "site/data/zoo/dirac/scenes/033.json",
+     "sha256": "a2a0ce22ef9bfa4bdc8f780ae8038854ebc3a3a2ed6733ea7719022dc09a55a2",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/034.json": {
+     "from": "site/data/zoo/dirac/scenes/034.json",
+     "sha256": "76bc64cfa8f74b0ccaf870855271be0b6721b3d6d1644fba0846eb1939295691",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/035.json": {
+     "from": "site/data/zoo/dirac/scenes/035.json",
+     "sha256": "45facb2a764355d8b6b35c8fc6b899e37d2ea3f2ad3aae68733faf073913c451",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/036.json": {
+     "from": "site/data/zoo/dirac/scenes/036.json",
+     "sha256": "ecfe8b9659a697de86c474d86a015eb0eadd47d725d1a7e1b5d379406ddce4a1",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/037.json": {
+     "from": "site/data/zoo/dirac/scenes/037.json",
+     "sha256": "0220920f7fd32a71b27e4e7c4c33f3c1093be2211567e632022c2ba5db75309c",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/038.json": {
+     "from": "site/data/zoo/dirac/scenes/038.json",
+     "sha256": "e15c14f9aad1a4d352bd6798c2d4f9c6d0592d969630b9e57f30406ea9a21425",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/039.json": {
+     "from": "site/data/zoo/dirac/scenes/039.json",
+     "sha256": "62c74331b3374e33a4f94fd2190b0a464f54c1663c6f8a7754630c860ae84b81",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/040.json": {
+     "from": "site/data/zoo/dirac/scenes/040.json",
+     "sha256": "416a58b12fc2a62ea34c98cea309bd0588f014e1ec1a147c45b68c057059f2ed",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/041.json": {
+     "from": "site/data/zoo/dirac/scenes/041.json",
+     "sha256": "48a14c1d213a296bce352ec99c88af62c2421b078fcd305f3759c57fe4b024fc",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/042.json": {
+     "from": "site/data/zoo/dirac/scenes/042.json",
+     "sha256": "80a4110b99e1cd88cd3ce0f90afeb1bf3f8cec7b0e338a39e12292f2b6ba8f22",
+     "bytes": 1326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/043.json": {
+     "from": "site/data/zoo/dirac/scenes/043.json",
+     "sha256": "f219f04724d6367708d503aaf5eccc1abde379978f0239c0db3001533122d1f5",
+     "bytes": 4090,
+     "hosted": "beside the page"
+    },
+    "data/scenes/044.json": {
+     "from": "site/data/zoo/dirac/scenes/044.json",
+     "sha256": "ef2581ea0c4f0971cc1ecad3431cfeba0e2b9de19624a54e0a4d7e4d3f25c222",
+     "bytes": 4090,
+     "hosted": "beside the page"
+    },
+    "data/scenes/045.json": {
+     "from": "site/data/zoo/dirac/scenes/045.json",
+     "sha256": "c6a20d325cae6eff6d10310e65fd4750cc90293366abdde7103fc2850f8cc869",
+     "bytes": 4090,
+     "hosted": "beside the page"
+    },
+    "data/scenes/046.json": {
+     "from": "site/data/zoo/dirac/scenes/046.json",
+     "sha256": "aaf7d39a23fe51b2ef63c10d7c867a1f1f867383b78673f224bdbf1efb5ffc2e",
+     "bytes": 10311,
+     "hosted": "beside the page"
+    },
+    "data/scenes/047.json": {
+     "from": "site/data/zoo/dirac/scenes/047.json",
+     "sha256": "9741476e39c1dfee4f5e4742fc4c660e51125b06fe6577436ac91fc4a462959e",
+     "bytes": 80628,
+     "hosted": "beside the page"
+    },
+    "data/scenes/048.json": {
+     "from": "site/data/zoo/dirac/scenes/048.json",
+     "sha256": "dfc124721eb64e44fd84b57a00687a106108a61e13809fa32257fe6335a07fec",
+     "bytes": 1310,
+     "hosted": "beside the page"
+    },
+    "data/scenes/049.json": {
+     "from": "site/data/zoo/dirac/scenes/049.json",
+     "sha256": "d57fed62529983196fa5292e0687f32f28e5875234f8190a03b9e3cd314454be",
+     "bytes": 9509,
+     "hosted": "beside the page"
+    },
+    "data/scenes/050.json": {
+     "from": "site/data/zoo/dirac/scenes/050.json",
+     "sha256": "ac0bbac07efd1feab3561e0fa6c5aefd779c3166b31aa030460c8944b8cfcea0",
+     "bytes": 10311,
+     "hosted": "beside the page"
+    },
+    "data/scenes/051.json": {
+     "from": "site/data/zoo/dirac/scenes/051.json",
+     "sha256": "a272b7eaf1499622f305a91c8c8a3c41bc9a6bdd0e6c492fd89f07d2a52cabbf",
+     "bytes": 16362754,
+     "hosted": "beside the page"
+    },
+    "data/scenes/052.json": {
+     "from": "site/data/zoo/dirac/scenes/052.json",
+     "sha256": "9348ae1061c7c4a41599e80d8558135b61118b813e1e2824d9f55e79ab86ead5",
+     "bytes": 9618,
+     "hosted": "beside the page"
+    },
+    "data/scenes/053.json": {
+     "from": "site/data/zoo/dirac/scenes/053.json",
+     "sha256": "119dde0d5082a85f0c9ad37f206209673e9ebe478ac889aae606d9fbcf5a4148",
+     "bytes": 9618,
+     "hosted": "beside the page"
+    },
+    "data/scenes/054.json": {
+     "from": "site/data/zoo/dirac/scenes/054.json",
+     "sha256": "bc99d21feaf0a5490d95974ffb24699e5e5cab27aa62abc1f9de0666eab289a4",
+     "bytes": 9618,
+     "hosted": "beside the page"
+    },
+    "data/scenes/055.json": {
+     "from": "site/data/zoo/dirac/scenes/055.json",
+     "sha256": "f76d2b829e0c8437498289fd26c6002bff0e80ffb09d43757d270bf5f9d42099",
+     "bytes": 9618,
+     "hosted": "beside the page"
+    },
+    "data/scenes/056.json": {
+     "from": "site/data/zoo/dirac/scenes/056.json",
+     "sha256": "04e643556f065e5583064ae800fa8861bf646a76c9a81bd4601a928559d4629f",
+     "bytes": 9618,
+     "hosted": "beside the page"
+    },
+    "data/scenes/057.json": {
+     "from": "site/data/zoo/dirac/scenes/057.json",
+     "sha256": "d82b6486c580006cb5bb078d745a5c757150231eb86874ee93b6c9c2e084ecfa",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/058.json": {
+     "from": "site/data/zoo/dirac/scenes/058.json",
+     "sha256": "5949d34b0bf4326ff60b5cf123a6508fde2b031400107b85f9fa16688266aeba",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/059.json": {
+     "from": "site/data/zoo/dirac/scenes/059.json",
+     "sha256": "7a0977ca341a482de9630970704b2c8d8f7846ce0fe1ab4a483c3f3db0fb5a13",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/060.json": {
+     "from": "site/data/zoo/dirac/scenes/060.json",
+     "sha256": "865ffd148c24b2178a33ee8a077da8e9447b075c911cea34358848016ad1e8df",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/061.json": {
+     "from": "site/data/zoo/dirac/scenes/061.json",
+     "sha256": "9d41951b31a904cebf096e6e28ab3dfda9460b4e1d14b864a466b59a91b6cac8",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/062.json": {
+     "from": "site/data/zoo/dirac/scenes/062.json",
+     "sha256": "f8e4d7301cd78124cecf57156c9a3274692939b521e13a849e52ac10b194bdaa",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/063.json": {
+     "from": "site/data/zoo/dirac/scenes/063.json",
+     "sha256": "4e3fbf71e080898a40b79f6aac0520ec4f995a4c31e866b09bd198e89971a232",
+     "bytes": 3937,
+     "hosted": "beside the page"
+    },
+    "data/scenes/064.json": {
+     "from": "site/data/zoo/dirac/scenes/064.json",
+     "sha256": "9f62977af7c8a662d677bd578d93abf1c9ab066a3f9228336965106a8a70eab2",
+     "bytes": 2439,
+     "hosted": "beside the page"
+    },
+    "data/scenes/065.json": {
+     "from": "site/data/zoo/dirac/scenes/065.json",
+     "sha256": "fdc18c548d0cf900f99c2d468269a81e56fd13e9e5300bece2a5c3489b9ea95e",
+     "bytes": 2439,
+     "hosted": "beside the page"
+    },
+    "data/scenes/066.json": {
+     "from": "site/data/zoo/dirac/scenes/066.json",
+     "sha256": "bcd73f594e1555dd513b2f0b9579088c3f8b97e72daf21a580fc76f542034354",
+     "bytes": 1418,
+     "hosted": "beside the page"
+    },
+    "data/scenes/067.json": {
+     "from": "site/data/zoo/dirac/scenes/067.json",
+     "sha256": "729ee5e20ed37f9620a07f64be2a8da120af0fcf82151dbda4439aed513fc5da",
+     "bytes": 1419,
+     "hosted": "beside the page"
+    },
+    "data/scenes/076.json": {
+     "from": "site/data/zoo/dirac/scenes/076.json",
+     "sha256": "114ea53cdb243688e82fa0d33515212e7c73e9be0324d8da0762dc6755a84448",
+     "bytes": 79969,
+     "hosted": "beside the page"
+    },
+    "data/scenes/077.json": {
+     "from": "site/data/zoo/dirac/scenes/077.json",
+     "sha256": "c52c594942f785ab542992fe643362f2803f090ff34074617a03ddb15072751e",
+     "bytes": 2530,
+     "hosted": "beside the page"
+    },
+    "data/scenes/078.json": {
+     "from": "site/data/zoo/dirac/scenes/078.json",
+     "sha256": "f77340d898a2c5ad1f1b74b2fbcc2342763cd0d32e6d34991a8e93325200f82e",
+     "bytes": 1599,
+     "hosted": "beside the page"
+    },
+    "data/scenes/079.json": {
+     "from": "site/data/zoo/dirac/scenes/079.json",
+     "sha256": "7dee2fecf553c7b8bea2cb0584bc8fc66da8747395b85a4c8ddc49e62c3838a7",
+     "bytes": 1435,
+     "hosted": "beside the page"
+    },
+    "data/scenes/080.json": {
+     "from": "site/data/zoo/dirac/scenes/080.json",
+     "sha256": "0f1a79b9810ca811f179d2fbc2e4ce6b716299d42aecd2898a9f5fb0f73c0398",
+     "bytes": 91303,
+     "hosted": "beside the page"
+    },
+    "data/scenes/081.json": {
+     "from": "site/data/zoo/dirac/scenes/081.json",
+     "sha256": "ae3d07aad29aaba7bb10b37fd5feb289a200f132aedcb4d12deb0073175ac3a8",
+     "bytes": 106886,
+     "hosted": "beside the page"
+    },
+    "data/scenes/082.json": {
+     "from": "site/data/zoo/dirac/scenes/082.json",
+     "sha256": "a0ae975449cb2fc87fee5d8efc4c160f7f6b18c38385d633b301fde853087c7a",
+     "bytes": 106886,
+     "hosted": "beside the page"
+    },
+    "data/scenes/083.json": {
+     "from": "site/data/zoo/dirac/scenes/083.json",
+     "sha256": "5320218a748d155455698ddcf123b5c52f39fa97cd26f77a167403ea2ddd3693",
+     "bytes": 89892,
+     "hosted": "beside the page"
+    },
+    "data/scenes/084.json": {
+     "from": "site/data/zoo/dirac/scenes/084.json",
+     "sha256": "c104b2de5f9748245bb14f59c94682d9ce8a2032c5a6d9d373b43157f962a524",
+     "bytes": 2394,
+     "hosted": "beside the page"
+    },
+    "data/scenes/085.json": {
+     "from": "site/data/zoo/dirac/scenes/085.json",
+     "sha256": "0980f3611e6a9909163f451045c64d785587828966b70fc0747fe53fc700594c",
+     "bytes": 2394,
+     "hosted": "beside the page"
+    },
+    "data/scenes/086.json": {
+     "from": "site/data/zoo/dirac/scenes/086.json",
+     "sha256": "cc11eaeb8028918ec138896b590b31b9b8edee3d673660191d97a627535451c2",
+     "bytes": 2394,
+     "hosted": "beside the page"
+    },
+    "data/scenes/087.json": {
+     "from": "site/data/zoo/dirac/scenes/087.json",
+     "sha256": "98c8db98acd28d3adaf96eb34aba6b1960f2723df709e1a7e5f207dca1ee14c6",
+     "bytes": 2394,
+     "hosted": "beside the page"
+    },
+    "data/scenes/088.json": {
+     "from": "site/data/zoo/dirac/scenes/088.json",
+     "sha256": "8eefd989614ade92b404ece29bbf02b747976e4fabb2455ac33e7847233cd350",
+     "bytes": 2394,
+     "hosted": "beside the page"
+    },
+    "data/scenes/089.json": {
+     "from": "site/data/zoo/dirac/scenes/089.json",
+     "sha256": "cff5ff0d97a5e411df5ca084a073fae20f08be5b31b955b92d73ea31dca44cb9",
+     "bytes": 1314,
+     "hosted": "beside the page"
+    },
+    "data/scenes/090.json": {
+     "from": "site/data/zoo/dirac/scenes/090.json",
+     "sha256": "ce122d1f28dfd9260a0f0c0fca1723aebbb3a04c521e3b9d4d51d1f7be3ba094",
+     "bytes": 1314,
+     "hosted": "beside the page"
+    },
+    "data/scenes/091.json": {
+     "from": "site/data/zoo/dirac/scenes/091.json",
+     "sha256": "8518c3605ff1bc9b404b0d4cb6cd99af9a20be2bf43df8117889adc12bccc192",
+     "bytes": 1315,
+     "hosted": "beside the page"
+    },
+    "data/scenes/092.json": {
+     "from": "site/data/zoo/dirac/scenes/092.json",
+     "sha256": "b1e1264cfa5511c1a8ec143c7dfd55eefd5864e4f49ee2303ae0c71d16199421",
+     "bytes": 2495,
+     "hosted": "beside the page"
+    },
+    "data/scenes/093.json": {
+     "from": "site/data/zoo/dirac/scenes/093.json",
+     "sha256": "a3043023826c51050d3c4625ada5d9428af93dfb9f9f0e3f6148cc8c4b50f9ac",
+     "bytes": 2495,
+     "hosted": "beside the page"
+    },
+    "data/scenes/100.json": {
+     "from": "site/data/zoo/dirac/scenes/100.json",
+     "sha256": "0fbd66ef416804820c2feae0a1236aad9660c10868589c392eefbbb814849666",
+     "bytes": 1381,
+     "hosted": "beside the page"
+    },
+    "data/scenes/101.json": {
+     "from": "site/data/zoo/dirac/scenes/101.json",
+     "sha256": "fbb4ca7c4d0ead3d6915d46e759eeb1399a57dbbd648978250c885c2b2a2f7f4",
+     "bytes": 78654,
+     "hosted": "beside the page"
+    },
+    "data/scenes/102.json": {
+     "from": "site/data/zoo/dirac/scenes/102.json",
+     "sha256": "e02a6a77d86cb77243d6c94347e806e36ccae9bbf78be765ee856213a8de498f",
+     "bytes": 1298,
+     "hosted": "beside the page"
+    },
+    "data/scenes/103.json": {
+     "from": "site/data/zoo/dirac/scenes/103.json",
+     "sha256": "727ec160115225f526d593ddac73e2ef9a4ef098d41a16900c6b25ef9a5f2992",
+     "bytes": 101516,
+     "hosted": "beside the page"
+    },
+    "data/scenes/104.json": {
+     "from": "site/data/zoo/dirac/scenes/104.json",
+     "sha256": "63095e4f1aefc6d874baa8dc2fb4c2835c80e9b024aadde9573901d8eaa7d519",
+     "bytes": 101519,
+     "hosted": "beside the page"
+    },
+    "data/scenes/105.json": {
+     "from": "site/data/zoo/dirac/scenes/105.json",
+     "sha256": "0243230703fda1e372af4c987550bdc333cf6643f2cea5cb502cb87e106e7236",
+     "bytes": 2436,
+     "hosted": "beside the page"
+    },
+    "data/scenes/106.json": {
+     "from": "site/data/zoo/dirac/scenes/106.json",
+     "sha256": "dc613bdfdc546710c89c867841778daf8eaa72ee0cc463ea26368fe5569399bf",
+     "bytes": 2436,
+     "hosted": "beside the page"
+    },
+    "data/scenes/107.json": {
+     "from": "site/data/zoo/dirac/scenes/107.json",
+     "sha256": "99a667163d796d58e1ec85bbe57637aae9f70281af2ea0feae1872b4c8327d1f",
+     "bytes": 2444,
+     "hosted": "beside the page"
+    },
+    "data/scenes/108.json": {
+     "from": "site/data/zoo/dirac/scenes/108.json",
+     "sha256": "88c99d92ac3f374e30c0c913d8f6e773e801f720c5f7ccf613b11f1b7c14ff70",
+     "bytes": 2444,
+     "hosted": "beside the page"
+    },
+    "data/scenes/109.json": {
+     "from": "site/data/zoo/dirac/scenes/109.json",
+     "sha256": "2c3b51d5d8a513ff9052c4ee0d9cd927ed856cb0d832926df755413d0dc450c7",
+     "bytes": 84326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/110.json": {
+     "from": "site/data/zoo/dirac/scenes/110.json",
+     "sha256": "efd4037f603173b085558f35f2b5fa1099cd467f143a2fbdd71dc9b4d8553b3d",
+     "bytes": 84326,
+     "hosted": "beside the page"
+    },
+    "data/scenes/115.json": {
+     "from": "site/data/zoo/dirac/scenes/115.json",
+     "sha256": "2e7349f3cb8238331e8fe2cfbc16a1dbabb7761cb9e548c3bdba95418e71a495",
+     "bytes": 5828,
+     "hosted": "beside the page"
+    },
+    "data/scenes/116.json": {
+     "from": "site/data/zoo/dirac/scenes/116.json",
+     "sha256": "963a18d0d64e51903c48678e5db72c4016e0171dd2fbe2c239a7f7d82780792c",
+     "bytes": 78823,
+     "hosted": "beside the page"
+    },
+    "data/scenes/117.json": {
+     "from": "site/data/zoo/dirac/scenes/117.json",
+     "sha256": "e1ee39f77a0ebf92333a59656f7066c3c5637966b7eb61015847736bad1ee8d2",
+     "bytes": 79520,
+     "hosted": "beside the page"
+    },
+    "data/scenes/118.json": {
+     "from": "site/data/zoo/dirac/scenes/118.json",
+     "sha256": "a128df3203c5068e030892b8e1ffd8d8a5d799fba5e6f012b7fae8b3375b5d5d",
+     "bytes": 5423,
+     "hosted": "beside the page"
+    },
+    "data/scenes/119.json": {
+     "from": "site/data/zoo/dirac/scenes/119.json",
+     "sha256": "3e4db84a115a83755c4da8ee8cd903490fcee7d8ef4bf6fb30c0b1b447816aa3",
+     "bytes": 5423,
+     "hosted": "beside the page"
+    },
+    "data/scenes/120.json": {
+     "from": "site/data/zoo/dirac/scenes/120.json",
+     "sha256": "8eaffc0d21dffd25b7f26737955ee30df497246196185c59fdc2a8370f2bd4a0",
+     "bytes": 1392,
+     "hosted": "beside the page"
+    },
+    "data/scenes/121.json": {
+     "from": "site/data/zoo/dirac/scenes/121.json",
+     "sha256": "62ecc2cc9e276b149e843f99318f9b7c384791cd88c4d5e730d2f0e03a5b9909",
+     "bytes": 1392,
+     "hosted": "beside the page"
+    },
+    "data/scenes/122.json": {
+     "from": "site/data/zoo/dirac/scenes/122.json",
+     "sha256": "afdea5b948d33a9c41e1fe058360dcece3e2f0269596c75caad840e53ab1fb6c",
+     "bytes": 7126,
+     "hosted": "beside the page"
+    },
+    "data/scenes/123.json": {
+     "from": "site/data/zoo/dirac/scenes/123.json",
+     "sha256": "64cd78aebb00da1c81794ebc3be2a50ee3c2e6f3dbd76a1b730a88bf12ff7aba",
+     "bytes": 7126,
+     "hosted": "beside the page"
+    },
+    "data/scenes/124.json": {
+     "from": "site/data/zoo/dirac/scenes/124.json",
+     "sha256": "6a1d64876389105c043e4ba9c7e72c5c52da0f6479351e1a557e4b6b3935beaf",
+     "bytes": 7126,
+     "hosted": "beside the page"
+    },
+    "data/scenes/125.json": {
+     "from": "site/data/zoo/dirac/scenes/125.json",
+     "sha256": "f0638432505829edabea507e98d887cb5285e55329215df13da6d3abb2ca1f64",
+     "bytes": 7126,
+     "hosted": "beside the page"
+    },
+    "data/scenes/126.json": {
+     "from": "site/data/zoo/dirac/scenes/126.json",
+     "sha256": "b11d6776146e9041a39c2d3dea048f0338ed66b3f9bcd8f0843f6eb7dbd96093",
+     "bytes": 7126,
+     "hosted": "beside the page"
+    },
+    "data/scenes/135.json": {
+     "from": "site/data/zoo/dirac/scenes/135.json",
+     "sha256": "b6cf207c01f239472d89671ed3043c85076eded0885d1560e93a6c0e8e5dfc98",
+     "bytes": 78835,
+     "hosted": "beside the page"
+    },
+    "data/scenes/136.json": {
+     "from": "site/data/zoo/dirac/scenes/136.json",
+     "sha256": "935c62e8bbaa02d7406514be569ba097f09684dfe4dfab27cc6882b43cee6c9e",
+     "bytes": 1298,
+     "hosted": "beside the page"
+    },
+    "data/scenes/137.json": {
+     "from": "site/data/zoo/dirac/scenes/137.json",
+     "sha256": "f499d83e6141ac3db2448365b957a1dc82042c5939c51353a444e8a0584fadd0",
+     "bytes": 1298,
+     "hosted": "beside the page"
+    },
+    "data/scenes/138.json": {
+     "from": "site/data/zoo/dirac/scenes/138.json",
+     "sha256": "e4d5375ae3b962b016ef4f4b2b2167b2052450a497df3804e389ea4d63626840",
+     "bytes": 1298,
+     "hosted": "beside the page"
+    },
+    "data/scenes/139.json": {
+     "from": "site/data/zoo/dirac/scenes/139.json",
+     "sha256": "3ca8e0234f30f5f38f97003c6fbd88c371bd2d0bbb19489d695554358ccf5c05",
+     "bytes": 77538,
+     "hosted": "beside the page"
+    },
+    "data/scenes/140.json": {
+     "from": "site/data/zoo/dirac/scenes/140.json",
+     "sha256": "8cc29821a2f2d6f988135e44a5c84f35475e61724a25323ee6c5443dd0e06b05",
+     "bytes": 77538,
+     "hosted": "beside the page"
+    },
+    "data/scenes/141.json": {
+     "from": "site/data/zoo/dirac/scenes/141.json",
+     "sha256": "e41f4cbf82b348284d9bd0cbc054c7e8fe4ba9c9faabacf5f5ee6a8db29dc651",
+     "bytes": 83658,
+     "hosted": "beside the page"
+    },
+    "data/scenes/142.json": {
+     "from": "site/data/zoo/dirac/scenes/142.json",
+     "sha256": "37be32ef8adae9a6da558af78652d6be3d1b473924f655da0cd08ce39d31b82a",
+     "bytes": 83955,
+     "hosted": "beside the page"
+    },
+    "data/scenes/143.json": {
+     "from": "site/data/zoo/dirac/scenes/143.json",
+     "sha256": "9b3c29c2ea5a8e94ea39e54738d6811d1930ca01252fde9b7c8493281c6fc031",
+     "bytes": 83747,
+     "hosted": "beside the page"
+    },
+    "data/scenes/144.json": {
+     "from": "site/data/zoo/dirac/scenes/144.json",
+     "sha256": "48f34d8ba4ef9bf73b79413d1f67c29784b942f6581a090197939675a927b118",
+     "bytes": 84819,
+     "hosted": "beside the page"
+    },
+    "data/scenes/145.json": {
+     "from": "site/data/zoo/dirac/scenes/145.json",
+     "sha256": "a3c4c67283d2bf0239a1574582b88eb5ac6828b06f36b05fb69d17bfb482aed5",
+     "bytes": 85086,
+     "hosted": "beside the page"
+    },
+    "data/scenes/146.json": {
+     "from": "site/data/zoo/dirac/scenes/146.json",
+     "sha256": "7c3338e1f582522ad5a1f56f1cce37c69667296e207921a0964dd8533cbe4038",
+     "bytes": 2371,
+     "hosted": "beside the page"
+    },
+    "data/scenes/147.json": {
+     "from": "site/data/zoo/dirac/scenes/147.json",
+     "sha256": "8c36ef307e1318f1f28508cc32e46794ff37da39a5c38b61a6bdfafa503661de",
+     "bytes": 2371,
+     "hosted": "beside the page"
+    },
+    "data/scenes/148.json": {
+     "from": "site/data/zoo/dirac/scenes/148.json",
+     "sha256": "6acd7f7815dc4dcccfb897f69a7e5188f6ecbd3d41843019f4dcbec4071d1be0",
+     "bytes": 2373,
+     "hosted": "beside the page"
+    },
+    "data/scenes/149.json": {
+     "from": "site/data/zoo/dirac/scenes/149.json",
+     "sha256": "ce402f630db3965bb3cc65fd43160a46f67eac5b15860635c4a3ef3fec74231d",
+     "bytes": 91931,
+     "hosted": "beside the page"
+    },
+    "data/scenes/150.json": {
+     "from": "site/data/zoo/dirac/scenes/150.json",
+     "sha256": "3bcb62a23045ee6f6ac30c1bb387c1292d7c944364054cbac454e02eb9b42a29",
+     "bytes": 91931,
+     "hosted": "beside the page"
+    },
+    "data/scenes/151.json": {
+     "from": "site/data/zoo/dirac/scenes/151.json",
+     "sha256": "7b99165a79cf08cc4576ac035f1a22ebb81fc086614279198acf9cbf00ad5824",
+     "bytes": 91931,
+     "hosted": "beside the page"
+    },
+    "data/scenes/152.json": {
+     "from": "site/data/zoo/dirac/scenes/152.json",
+     "sha256": "82d4cc8df6317296b2a6cd467dae51a77ef149f549066b2cdc3d5e2473e03b3b",
+     "bytes": 103278,
+     "hosted": "beside the page"
+    },
+    "data/scenes/153.json": {
+     "from": "site/data/zoo/dirac/scenes/153.json",
+     "sha256": "f0ac58b3104e3e756216901f06219f28bf053412d456fe5275a0a9969913f79a",
+     "bytes": 95719,
+     "hosted": "beside the page"
+    },
+    "data/scenes/154.json": {
+     "from": "site/data/zoo/dirac/scenes/154.json",
+     "sha256": "61ec9cd035535cc48cdec72c931e759349ada13dd90cd173c1074ea0210a2172",
+     "bytes": 107017,
+     "hosted": "beside the page"
+    },
+    "data/scenes/155.json": {
+     "from": "site/data/zoo/dirac/scenes/155.json",
+     "sha256": "1fd221bf4e96229f4901cac588539cafc09be065098593f0217c57b9827a8248",
+     "bytes": 2470,
+     "hosted": "beside the page"
+    },
+    "data/scenes/156.json": {
+     "from": "site/data/zoo/dirac/scenes/156.json",
+     "sha256": "04ef54a25e26ddc38d59b99dc87568ae261c4270b22991f0aa7280b68d770949",
+     "bytes": 84483,
+     "hosted": "beside the page"
+    },
+    "data/scenes/157.json": {
+     "from": "site/data/zoo/dirac/scenes/157.json",
+     "sha256": "6bfc1efbdb5f404ecec8d81ad8268cb318643468e7bb30a8960e6a5bdd10f779",
+     "bytes": 84972,
+     "hosted": "beside the page"
+    },
+    "data/scenes/158.json": {
+     "from": "site/data/zoo/dirac/scenes/158.json",
+     "sha256": "76011a3224c7fa444bc0adb56b69e92ac05868040497a835c9e962b0ece5d9ac",
+     "bytes": 84972,
+     "hosted": "beside the page"
+    },
+    "data/scenes/160.json": {
+     "from": "site/data/zoo/dirac/scenes/160.json",
+     "sha256": "f10d7ea41c5cbf5584aba88e23e538558cbde3121857e7ea002cb677e3180972",
+     "bytes": 87130,
+     "hosted": "beside the page"
+    },
+    "data/scenes/175.json": {
+     "from": "site/data/zoo/dirac/scenes/175.json",
+     "sha256": "481266094e996d993416df77954a8e1fa1ff88f2ab3731f592179a13d025ca09",
+     "bytes": 1589,
+     "hosted": "beside the page"
+    },
+    "data/scenes/176.json": {
+     "from": "site/data/zoo/dirac/scenes/176.json",
+     "sha256": "985ccf5587e46bec7fbe3aa631e561b8085f3877e1388c6c1689e7426b112b37",
+     "bytes": 1585,
+     "hosted": "beside the page"
+    },
+    "data/scenes/178.json": {
+     "from": "site/data/zoo/dirac/scenes/178.json",
+     "sha256": "4d1fd412c3b992a4e0afae951d332b3e109f0bd3427a8d18411b7a6d1ab5f977",
+     "bytes": 1589,
+     "hosted": "beside the page"
+    },
+    "data/scenes/182.json": {
+     "from": "site/data/zoo/dirac/scenes/182.json",
+     "sha256": "988d924a3610e2e3dc3b84e33113e98ab70e1b36a131ba250f149bc241bcaf39",
+     "bytes": 81734,
+     "hosted": "beside the page"
+    },
+    "data/scenes/184.json": {
+     "from": "site/data/zoo/dirac/scenes/184.json",
+     "sha256": "422be580954dbdb233c21406ed18369def7458b4f96fa75e699927f1b0e77046",
+     "bytes": 1498,
+     "hosted": "beside the page"
+    },
+    "data/scenes/185.json": {
+     "from": "site/data/zoo/dirac/scenes/185.json",
+     "sha256": "709206f459d6d53c0318b3f6bf39c4817a4086bfe9bdc4482719e5996f579dfa",
+     "bytes": 85208,
+     "hosted": "beside the page"
+    },
+    "data/scenes/186.json": {
+     "from": "site/data/zoo/dirac/scenes/186.json",
+     "sha256": "dab28973ea2d4b75c01fa3b6b6fc7417150786d84fae9e48e69e3ea9d6e50e34",
+     "bytes": 84265,
+     "hosted": "beside the page"
+    },
+    "data/scenes/187.json": {
+     "from": "site/data/zoo/dirac/scenes/187.json",
+     "sha256": "8d5747a6191a289b02e1559692e5de9719501e6990594b1c80d46b114c7baf77",
+     "bytes": 84347,
+     "hosted": "beside the page"
+    },
+    "data/scenes/188.json": {
+     "from": "site/data/zoo/dirac/scenes/188.json",
+     "sha256": "bf430e60d75e2edff2fb853a9cc215e79eae9107cb8f93a05d9d12e23ea43609",
+     "bytes": 6586,
+     "hosted": "beside the page"
+    },
+    "data/scenes/208.json": {
+     "from": "site/data/zoo/dirac/scenes/208.json",
+     "sha256": "2eb56a907dd0d9bb7d028435ba0a25832825dd2779474d622ab818d09f895157",
+     "bytes": 2338,
+     "hosted": "beside the page"
+    },
+    "data/scenes/209.json": {
+     "from": "site/data/zoo/dirac/scenes/209.json",
+     "sha256": "a05bccb9d7f184bb0b5d0810c8355464a6d7f378642e8796f6eb966bfad5400a",
+     "bytes": 2338,
+     "hosted": "beside the page"
+    },
+    "data/scenes/210.json": {
+     "from": "site/data/zoo/dirac/scenes/210.json",
+     "sha256": "4fd8deaad7bbbc0156366ae04a43e68c8394149a81eea500592c0da211f8b6a2",
+     "bytes": 485792,
+     "hosted": "beside the page"
+    },
+    "data/scenes/211.json": {
+     "from": "site/data/zoo/dirac/scenes/211.json",
+     "sha256": "7d8764c3e0b0344d0d3dfd1751b8cd46798d109965a5d04b5a3d56a8bdd7a3fe",
+     "bytes": 2338,
+     "hosted": "beside the page"
+    },
+    "data/scenes/212.json": {
+     "from": "site/data/zoo/dirac/scenes/212.json",
+     "sha256": "efe7bf0f3612c9fdd23c57aae4f291c96b5546e30b2cf4e085748c3ffe6d9761",
+     "bytes": 2338,
+     "hosted": "beside the page"
+    },
+    "data/scenes/215.json": {
+     "from": "site/data/zoo/dirac/scenes/215.json",
+     "sha256": "e104ced867638c5eb8dbd7f1d5791f5e0bc234cbc8001bca4576214d86847066",
+     "bytes": 2436,
+     "hosted": "beside the page"
+    },
+    "data/scenes/219.json": {
+     "from": "site/data/zoo/dirac/scenes/219.json",
+     "sha256": "81d66381eec942e4c379467157f2a6eee3038bbc0f3bb903bbaf0658eddb316f",
+     "bytes": 1318,
+     "hosted": "beside the page"
+    },
+    "data/scenes/220.json": {
+     "from": "site/data/zoo/dirac/scenes/220.json",
+     "sha256": "b16b6c41ecf42edd18a5c2b05d3b9e853ad9342ed2fa1e4b4c147108e4768e1f",
+     "bytes": 2515,
+     "hosted": "beside the page"
+    },
+    "data/scenes/227.json": {
+     "from": "site/data/zoo/dirac/scenes/227.json",
+     "sha256": "a87699a6a97e5d2f163f68b93be9c59afb819de0a61ab5c3de5218deb648253c",
+     "bytes": 3599,
+     "hosted": "beside the page"
+    },
+    "data/scenes/228.json": {
+     "from": "site/data/zoo/dirac/scenes/228.json",
+     "sha256": "cb08e9d4a837343c47f28deae65abda7495badb12a1064001077394c4e1f24be",
+     "bytes": 3599,
+     "hosted": "beside the page"
+    },
+    "data/scenes/233.json": {
+     "from": "site/data/zoo/dirac/scenes/233.json",
+     "sha256": "de92dd420e2364a0432c626a49798b8551be527f5588732e95caa8d61ca16955",
+     "bytes": 2731,
+     "hosted": "beside the page"
+    },
+    "data/scenes/234.json": {
+     "from": "site/data/zoo/dirac/scenes/234.json",
+     "sha256": "e730f542c54123114248a9beb409dcd8e4d55f7aa35bc0b354b000d57c1fce35",
+     "bytes": 1574,
+     "hosted": "beside the page"
+    },
+    "data/scenes/235.json": {
+     "from": "site/data/zoo/dirac/scenes/235.json",
+     "sha256": "c067b0cb13a7f11daa5a7738ac0799f862fd23a888b7c7953cc6a0c3d4755d7d",
+     "bytes": 1574,
+     "hosted": "beside the page"
+    },
+    "data/scenes/236.json": {
+     "from": "site/data/zoo/dirac/scenes/236.json",
+     "sha256": "fe1e70d032fede45a78321fe2a31fa1f6cb6ef87d62741a86ddb4d356f77a1af",
+     "bytes": 1581,
+     "hosted": "beside the page"
+    },
+    "data/scenes/237.json": {
+     "from": "site/data/zoo/dirac/scenes/237.json",
+     "sha256": "02b81703750e0414e3d1e78584aff52da4aad3a5d91b9cbd99690fe0de983475",
+     "bytes": 1581,
+     "hosted": "beside the page"
+    },
+    "data/scenes/238.json": {
+     "from": "site/data/zoo/dirac/scenes/238.json",
+     "sha256": "faf84f8d0e59826f7ccd3987955ddbaa29a5ce83bb412554035ad35a0bb5e4a1",
+     "bytes": 1581,
+     "hosted": "beside the page"
+    },
+    "data/scenes/239.json": {
+     "from": "site/data/zoo/dirac/scenes/239.json",
+     "sha256": "a6dbb100fb1217d6c3175358871b3e81ecd2d5643f802a90b8adce6c101d7309",
+     "bytes": 1581,
+     "hosted": "beside the page"
+    },
+    "data/scenes/240.json": {
+     "from": "site/data/zoo/dirac/scenes/240.json",
+     "sha256": "ce67a18df9fd520d1372cd03c97c9bb9d32a9c73ce911f56b21c362166ad6ad3",
+     "bytes": 1581,
+     "hosted": "beside the page"
+    },
+    "data/scenes/241.json": {
+     "from": "site/data/zoo/dirac/scenes/241.json",
+     "sha256": "2df4b9561baf1d12f0a805bb6ed24f3dfe54bc42e13698df725d4cf1dbd05136",
+     "bytes": 1412,
+     "hosted": "beside the page"
+    },
+    "data/scenes/242.json": {
+     "from": "site/data/zoo/dirac/scenes/242.json",
+     "sha256": "61afcd799432666b70f15d5815765d170ff6f53bc10657a269647c336a7c779d",
+     "bytes": 1412,
+     "hosted": "beside the page"
+    },
+    "data/scenes/243.json": {
+     "from": "site/data/zoo/dirac/scenes/243.json",
+     "sha256": "52cd6709f2d1d1148d10282df04de001e0535edb7b035baa3786f2893f6cb314",
+     "bytes": 1429,
+     "hosted": "beside the page"
+    },
+    "data/scenes/244.json": {
+     "from": "site/data/zoo/dirac/scenes/244.json",
+     "sha256": "bb6523a2c45dad57bbe0669e80f7eca52b814ae9cb02c7a74757fefa6ddf9e31",
+     "bytes": 83560,
+     "hosted": "beside the page"
+    },
+    "data/scenes/245.json": {
+     "from": "site/data/zoo/dirac/scenes/245.json",
+     "sha256": "10c70a1b31f306f081cc4f1194330c215ba6c3cabcf77539dbea55aa0bb0b3a7",
+     "bytes": 2461,
+     "hosted": "beside the page"
+    },
+    "data/scenes/246.json": {
+     "from": "site/data/zoo/dirac/scenes/246.json",
+     "sha256": "ff10fecdb1c427d362ab7dacd2969f51a4f7d0df9998816ab5e0f453e8c1814d",
+     "bytes": 94549,
+     "hosted": "beside the page"
+    },
+    "data/scenes/247.json": {
+     "from": "site/data/zoo/dirac/scenes/247.json",
+     "sha256": "32e690e7d2e7c1800c915b21bacb5e613b003962753952020ef36d1d113e6041",
+     "bytes": 2461,
+     "hosted": "beside the page"
+    },
+    "data/scenes/248.json": {
+     "from": "site/data/zoo/dirac/scenes/248.json",
+     "sha256": "797d8ce85934c79b64cccbd734663c5132327a50b1cf31adde2c88caf1fa9d11",
+     "bytes": 91080,
+     "hosted": "beside the page"
+    },
+    "data/scenes.json": {
+     "from": "site/data/zoo/dirac/scenes.json",
+     "sha256": "ed95a47841b3482fc738044636cbd44f6fc42a13fb5d30dc2c1ad2bfd5873e5d",
+     "bytes": 247673,
+     "hosted": "beside the page"
+    },
+    "data/scenes.txt": {
+     "from": "site/data/zoo/dirac/scenes.json",
+     "sha256": "85e7ba2eb90c5e95f5d4dedc397993887b843b48bba0d8c7e2e587cb3adcc26d",
+     "bytes": 54118,
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/zoo-dirac.md"
+   },
+   "problems": [],
+   "dirac_zoo_bundle": {
+    "sha256": "7800218a4e5191ddeefd85cff0b5dcfa43f7b0c6bc9af5d9699fbbfb08da002e",
+    "bytes": 90674359,
+    "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip",
+    "staged": "upload/zoo/dirac/dirac-zoo-data.zip"
+   }
   }
  ],
- "text_pages": 79
+ "text_pages": 80
 }

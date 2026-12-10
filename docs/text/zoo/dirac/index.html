@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What do DIRAC examples show about AIM topology and basin properties?</title></head><body><main>
+<header>
+  <div>AIM Zoo · DIRAC</div>
+  <h1>What Do DIRAC Examples Show About AIM Topology and Basin Properties?</h1>
+  <p>Follow the <a href="https://doi.org/10.1063/5.0004844">DIRAC program</a> examples in case order. Each record keeps the input source, molecule, exported WFX, density choice, critical-point search status, raw basin values, and links to the stored analysis.</p>
+</header><nav aria-label="Table of contents"><h2>On this page</h2><ol><li><a href="#zoo-index-heading">Case Index</a></li><li><a href="#case-title">Select a Case</a></li></ol></nav>
+
+<section>
+  <h2 id="zoo-index-heading">Case Index</h2>
+  <p>Cases without a local deck, exported wavefunction, or completed AIM replay stay in the list with their recorded status. A search warning remains visible beside the result it qualifies.</p>
+  <p><a href="#case-001">Open O₂ case 001 · bond paths, off-axis ascent traces, finite IAS, and property contours</a></p>
+  <div>
+    Find a case or molecule
+
+    Show
+
+  </div>
+  <p>Loading case inventory.</p>
+  <ol></ol>
+  <p>For text browsers, open the <a href="../../../zoo/dirac/data/cases.txt">plain-text case index</a> or the <a href="../../../zoo/dirac/data/scenes.txt">plain-text scene availability</a>.</p>
+</section>
+
+<section id="case-detail">
+  <h2 id="case-title">Select a Case</h2>
+  <p>The selected calculation and its current evidence will appear here.</p>
+  <p>Candidate critical-point searches and raw integrals are reported as computed. The catalogue does not impose population closure or turn a search warning into a complete graph.</p>
+  <div id="scene-stage">
+  <div id="scene-stack">
+  <figure>
+    [Interactive graphic omitted: Rotatable three-dimensional DIRAC Zoo molecular scene]
+    <figcaption>The scene draws recorded coordinates, archived QTAIM bond paths, separately sampled density-ascent traces, critical points, scalar samples, and computed IAS mesh patches. The coordinate triad and scale bar show orientation and length in bohr.</figcaption>
+    <p>Drag to rotate; Shift-drag or turn on Pan mode to move the view. On touch screens, one finger rotates and two fingers pan and zoom. Focus the scene and use arrow keys to rotate, Shift+arrow or W/A/S/D to pan, plus or minus to zoom, and 0 to reset.</p>
+  </figure>
+  <div>
+    <fieldset>
+      Scene layers
+      <div>
+         Recorded centers
+         Archived bond paths
+         Supplemental off-axis density-ascent traces
+         Critical points
+      </div>
+    </fieldset>
+    <fieldset>
+      Spatial reference plane · geometry only, separate from IAS
+      <div>
+         Show reference plane
+        Normal axis
+
+        Position
+
+        z = 0.00 bohr
+      </div>
+      <p>This adjustable plane marks a position in space; the catalogue has no density grid to slice or report here. It is not a zero-flux interatomic surface.</p>
+    </fieldset>
+    <fieldset>
+      Recorded geometry-reflection planes
+      <div id="symmetry-plane-controls"><span>No explicitly recorded symmetry plane is available for this case.</span></div>
+      <p>These evidence planes are independent of the movable reference plane. A displayed footprint uses the recorded sampling radius when available; otherwise its span only helps show orientation.</p>
+    </fieldset>
+    <fieldset>
+      Computed IAS meshes
+      <div id="ias-controls"><span>No computed IAS mesh is recorded for this case.</span></div>
+      <p>A displayed mesh is the recorded computed patch only. It does not imply a complete closed interatomic surface or show uncomputed basin ownership.</p>
+    </fieldset>
+    <fieldset>
+      Computed scalar planes
+      <div id="field-plane-controls"><span>No sampled scalar planes are recorded for this case.</span></div>
+      <p>Each plane lists its sampled range and unit. Signed fields use blue for negative values, a light zero, and red for positive values, with each sign using its recorded range. Fixed planes show recorded samples only at their stored orientation and position; the movable geometric reference plane above carries no field values. The 2D contour panel below uses the selected recorded hyperplane and annotates critical points that lie on it.</p>
+      <p>Hover over a sampled grid point to read its recorded value.</p>
+    </fieldset>
+    <div>
+
+
+
+
+    </div>
+  </div>
+  </div>
+  <div id="dirac-zoo-contours"></div>
+  </div>
+  <p>Select a catalogue case to inspect its available geometry.</p>
+  <p>Point at a critical point or select one in the scene to read archived values.</p>
+  <ul>
+    <li><span>H center</span></li>
+    <li><span>C center</span></li>
+    <li><span>N center</span></li>
+    <li><span>O center</span></li>
+    <li><span>F center</span></li>
+    <li><span>S center</span></li>
+    <li><span>Cl center</span></li>
+    <li><span>Other element or source-labelled center</span></li>
+    <li><span>Archived bond-path halves; arrows point from each BCP outward along the stored steepest-ascent trajectory</span></li>
+    <li><span>Supplemental sampled off-axis density-ascent traces; arrows run from seed to attractor</span></li>
+    <li><span>Geometry-only connectivity would be dashed; none is inferred or drawn</span></li>
+    <li><span>Bond critical point</span></li>
+    <li><span>Ring critical point</span></li>
+    <li><span>Cage critical point</span></li>
+    <li><span>Attractor or other critical point</span></li>
+    <li><span>Computed IAS mesh patch</span></li>
+    <li><span>Sampled scalar value: lower blue, higher orange</span></li>
+    <li><span>Movable geometry-only reference plane</span></li>
+    <li><span>Recorded geometry-reflection plane</span></li>
+    <li><span>Positive directions; scale in bohr. Marker size is display-only.</span></li>
+  </ul>
+  <div>
+    <table><caption>Critical-point values from the selected topology record</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Type: Select a case with AIM results.</strong></p></td></tr></tbody></table>
+  </div>
+  <div>
+    <table><caption>Raw basin values</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Atom: Select a case with AIM results.</strong></p></td></tr></tbody></table>
+  </div>
+  <dl></dl>
+  <p>The archive link provides the WFX files and stored JSON/HDF5 AIM records for cases that have them.</p>
+  <p><a href="https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip">Download the DIRAC WFX and AIM data bundle</a></p>
+</section>
+
+<section>
+  <h2>What the Numbers Mean</h2>
+  <p>The density selector, Hamiltonian, electron count, integration flags, and raw closure accompany each result. For four-component DIRAC records, the molecular-frame electron-number density is Γ<sub>e</sub> = J<sub>e</sub><sup>0</sup> = ρ<sub>L</sub> + ρ<sub>S</sub>. Topology and basin integration are separate steps, so a successful basin integral does not certify that every critical point was found.</p>
+  <p>In atomic units, the spinor-derived basin forms are <code>G (Ω) = (1)/(2) ∑_(i)^(occ) n_(i) ∫_(Ω) | ∇ ψ_(i) |^(2) d r</code> and <code>K (Ω) = − (1)/(2) ∑_(i)^(occ) n_(i) Re ∫_(Ω) ψ_(i)^(†) ∇^(2) ψ_(i) d r</code>, where <code>n_(i)</code> is the occupation of the four-component spinor <code>ψ_(i)</code>. The derivatives and Laplacian act on all large and small components. The scalar density alone does not determine G or K. The regional L value is density-derived and equals K − G. These are not the Dirac kinetic-energy operator or a Dirac energy density.</p>
+  <p>The archive preserves exported spinor WFX files and stored JSON/HDF5 results so readers can inspect the archived spinor density and reported outputs. When recorded, <code>aim.inp</code> is the effective DIRAC WFX-export deck; source templates and molecular geometries are listed separately. This release does not include the extended-WFX-to-AIM adapter or identify a publicly available version of the compatible library. Stock QTAIM cannot load these extended four-component WFX files directly.</p>
+  <p>Browse the <a href="https://ftp.lindenscientific.com/pub/wfx/">public WFX collection</a> for the previously published individual Zoo wavefunctions and the water and tetrahedrane examples. The archive below contains this Zoo snapshot’s WFX files together with its stored AIM records.</p>
+  <p>Return to the <a href="../../#section-zoo">Zoo index</a> or continue to the <a href="../../#section-ladder">worked molecular examples</a>.</p>
+</section>
+<footer><hr><p><a href="../../../zoo/dirac/">Visual original</a> · <a href="../../">Text directory</a></p></footer></main></body></html>
