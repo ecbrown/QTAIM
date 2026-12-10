@@ -1,0 +1,1305 @@
+DIRAC Zoo scene availability (232 cases)
+Case inputs, archive locations, and raw basin values are in cases.txt.
+Reflection counts use the recorded geometry centers, including embedding centers where present.
+Sampled density reflection is listed separately.
+
+001 O₂
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: patch available | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Sampled density reflection: u2-u3
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/001.json
+
+002 X₂ model, symmetry setting 1
+  Geometry: available | Graph: basin replay (integration warning)
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/002.json
+
+003 X₂ model, symmetry setting 2
+  Geometry: available | Graph: basin replay (integration warning)
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/003.json
+
+004 Pb
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/004.json
+
+005 Ne
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/005.json
+
+006 Ne
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/006.json
+
+007 CuH
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/007.json
+
+008 H2O
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+009 <molfile>
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+010 LiH
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+011 N2.ccpVDZ
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+012 CH4
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/012.json
+
+013 H
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/013.json
+
+014 C
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/014.json
+
+015 CH4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/015.json
+
+016 UO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/016.json
+
+017 O
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/017.json
+
+018 U
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/018.json
+
+019 UO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/019.json
+
+020 CO
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/020.json
+
+021 C
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/021.json
+
+022 CO
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/022.json
+
+023 H
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+024 O
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+025 Pu
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+026 PuO2
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+027 Cm
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/027.json
+
+028 CmF
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/028.json
+
+029 CmF
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/029.json
+
+030 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/030.json
+
+031 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/031.json
+
+032 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/032.json
+
+033 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/033.json
+
+034 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/034.json
+
+035 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/035.json
+
+036 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/036.json
+
+037 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/037.json
+
+038 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/038.json
+
+039 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/039.json
+
+040 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/040.json
+
+041 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/041.json
+
+042 Ir.dyall v2z.lsym
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/042.json
+
+043 MnO6.crystal
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/043.json
+
+044 MnO6.crystal
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/044.json
+
+045 MnO6.crystal
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/045.json
+
+046 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/046.json
+
+047 F
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/047.json
+
+048 U
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/048.json
+
+049 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/049.json
+
+050 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/050.json
+
+051 UF6
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/051.json
+
+052 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/052.json
+
+053 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/053.json
+
+054 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/054.json
+
+055 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/055.json
+
+056 UF6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 9 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/056.json
+
+057 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/057.json
+
+058 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/058.json
+
+059 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/059.json
+
+060 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/060.json
+
+061 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/061.json
+
+062 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/062.json
+
+063 UO6
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/063.json
+
+064 H2O
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/064.json
+
+065 H2O
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/065.json
+
+066 He2Gh
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/066.json
+
+067 HeGh
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/067.json
+
+068 B.sto-3g.D2h
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+069 B.sto-3g.C2v
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+070 B.sto-3g.D2h
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+071 B.sto-3g.C1
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+072 B.sto-3g.D2h
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+073 B.sto-3g.C1
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+074 B.sto-3g.lsym
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+075 B.sto-3g.lsym
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+076 O
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/076.json
+
+077 H2O
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/077.json
+
+078 methanol
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/078.json
+
+079 clf
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/079.json
+
+080 h2o
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/080.json
+
+081 NF3
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/081.json
+
+082 NF3
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/082.json
+
+083 CO2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: SF-DYALL spin-free represented density from stored RKB large + small components (not 4C-DC/SOC J_e^0) (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/083.json
+
+084 CO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/084.json
+
+085 CO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/085.json
+
+086 CO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/086.json
+
+087 CO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/087.json
+
+088 CO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/088.json
+
+089 U
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/089.json
+
+090 F
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/090.json
+
+091 Cl
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/091.json
+
+092 UF3Cl3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/092.json
+
+093 UF3Cl3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/093.json
+
+094 H2O
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+095 H2O
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+096 CH4
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+097 CH4
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+098 h2o
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+099 h2o
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+100 BeH.sto-2g.C2v
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/100.json
+
+101 Mg
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/101.json
+
+102 Mg
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/102.json
+
+103 H2O2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/103.json
+
+104 H2O2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/104.json
+
+105 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/105.json
+
+106 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/106.json
+
+107 br2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/107.json
+
+108 br2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/108.json
+
+109 HF cv3z
+  Geometry: available | Graph: topology-only replay with search warning, flags 4, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/109.json
+
+110 HF cv3z
+  Geometry: available | Graph: topology-only replay with search warning, flags 4, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/110.json
+
+111 N
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+112 ${atom}
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+113 hg-porphyrin
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+114 carbon
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+115 AuCl4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 5 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/115.json
+
+116 Au
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/116.json
+
+117 Cl
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: no ias | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/117.json
+
+118 AuCl4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 5 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/118.json
+
+119 AuCl4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 5 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/119.json
+
+120 h
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/120.json
+
+121 c
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/121.json
+
+122 ch4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/122.json
+
+123 ch4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/123.json
+
+124 ch4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/124.json
+
+125 ch4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/125.json
+
+126 ch4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/126.json
+
+127 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+128 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+129 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+130 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+131 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+132 benzene
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+133 benzaldehyde
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+134 benzaldehyde
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+135 Mg
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/135.json
+
+136 Mg
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/136.json
+
+137 Mg
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/137.json
+
+138 Mg
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/138.json
+
+139 Ba
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/139.json
+
+140 Ba
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/140.json
+
+141 CO
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/141.json
+
+142 CO
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/142.json
+
+143 CO
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/143.json
+
+144 N2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/144.json
+
+145 N2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/145.json
+
+146 N2 C1
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/146.json
+
+147 N2 C1
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/147.json
+
+148 N2 C2v
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/148.json
+
+149 H2O
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/149.json
+
+150 H2O
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/150.json
+
+151 H2O
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/151.json
+
+152 H2O
+  Geometry: available | Graph: topology-only replay with search warning, flags 49, Euler 2
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/152.json
+
+153 H2O C1
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/153.json
+
+154 H2O C1
+  Geometry: available | Graph: topology-only replay with search warning, flags 33, Euler 2
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/154.json
+
+155 H2O C1
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/155.json
+
+156 HI
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/156.json
+
+157 HI
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/157.json
+
+158 HI
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 2C-X2C X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/158.json
+
+160 Se2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/160.json
+
+161 grasp 113 j-dz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+162 grasp 113 l-dz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+163 grasp 1el atom
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+164 grasp Au
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+165 grasp Bi
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+166 grasp Bi dz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+167 grasp Bi qz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+168 grasp Bi tz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+169 grasp Cu
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+170 grasp Cu aver
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+171 grasp Si
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+172 grasp Tl dz nonrel
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+173 grasp Tl dz rel
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+174 UIII
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+175 UO2 HF
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/175.json
+
+176 U KPSELE
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/176.json
+
+177 convert
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+178 prj UO2
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/178.json
+
+179 PbQED
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+180 CmF 5f relax
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+181 CmIII
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+182 Cm
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/182.json
+
+183 UIII
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+184 U KPSELE
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/184.json
+
+185 N2
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: SF-DYALL spin-free represented density from stored RKB large + small components (not 4C-DC/SOC J_e^0) (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/185.json
+
+186 CO
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: SF-X2C spin-free X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/186.json
+
+187 CO
+  Geometry: available | Graph: topology-only replay with search warning, flags 64, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: SF-X2C spin-free X2C decoupled/effective-space represented density (stored WFX coefficients; no picture-change plane reconstruction) (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/187.json
+
+188 TiCl4
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 6 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/188.json
+
+189 TlCl4 PBE0
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+190 ghost
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+191 CC
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+192 COSCI
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+193 HF
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+194 geopt HF
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+195 x2c.scf prop
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+196 x2c.scf prop nopctr
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+197 x2c sf.scf prop
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+200 shield
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+206 geo ultra
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+207 dc.1el.2fs
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+208 O₂
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/208.json
+
+209 O₂
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/209.json
+
+210 O₂
+  Geometry: available | Graph: basin replay (integrated)
+  IAS: patch available | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Sampled density reflection: u2-u3
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/210.json
+
+211 O₂
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/211.json
+
+212 O₂
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/212.json
+
+213 NF3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+214 NF3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+215 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/215.json
+
+218 NMR
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+219 argon
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/219.json
+
+220 oscom
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/220.json
+
+221 ueh fg
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+222 ueh fg exp
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+223 ueh pz
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+224 ueh pz exp
+  Geometry: unavailable | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+
+227 LuF3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/227.json
+
+228 LuF3
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 3 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/228.json
+
+233 N2 Ku
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/233.json
+
+234 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/234.json
+
+235 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/235.json
+
+236 h2se
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/236.json
+
+237 h2se
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/237.json
+
+238 h2se
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/238.json
+
+239 h2se
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/239.json
+
+240 h2se
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 1 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/240.json
+
+241 hf
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/241.json
+
+242 hf
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/242.json
+
+243 hf
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/243.json
+
+244 hf
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 0 | Continuous mirror families: 1
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/244.json
+
+245 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/245.json
+
+246 h2o
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/246.json
+
+247 h2o
+  Geometry: available | Graph: unavailable
+  IAS: missing input | Density slices: no wavefunction
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/247.json
+
+248 h2o
+  Geometry: available | Graph: topology-only replay, flags 0, Euler 1
+  IAS: pending chart | Density slices: 3
+  Density field: 4C-DC four-component density J_e^0 = ψ†ψ = ρ_L + ρ_S (electron bohr^-3)
+  Geometry mirror planes: 2 | Continuous mirror families: 0
+  Scene data: https://ericcbrown.com/QTAIM/zoo/dirac/data/scenes/248.json

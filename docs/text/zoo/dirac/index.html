@@ -17,17 +17,73 @@
   </div>
   <p>Loading case inventory.</p>
   <ol></ol>
-  <p>For text browsers, open the <a href="../../../zoo/dirac/data/cases.txt">plain-text case index</a>.</p>
+  <p>For text browsers, open the <a href="../../../zoo/dirac/data/cases.txt">plain-text case index</a> or the <a href="../../../zoo/dirac/data/scenes.txt">plain-text scene availability</a>.</p>
 </section>
 
 <section id="case-detail">
   <h2 id="case-title">Select a Case</h2>
   <p>The selected calculation and its current evidence will appear here.</p>
   <p>Candidate critical-point searches and raw integrals are reported as computed. The catalogue does not impose population closure or turn a search warning into a complete graph.</p>
+  <div id="scene-stage">
+  <div id="scene-stack">
   <figure>
-    [Diagram: Molecular graph with nuclei, bond paths, and density critical points]
-    <figcaption>The graph uses the coordinates and bond paths recorded by the selected AIM replay.</figcaption>
+    [Interactive graphic omitted: Rotatable three-dimensional DIRAC Zoo molecular scene]
+    <figcaption>The scene uses coordinates, bond paths, critical points, and interatomic-surface meshes only when they are present in the selected record.</figcaption>
+    <p>Drag the scene to rotate, scroll to zoom, or focus it and use the arrow keys, plus, minus, and 0. Use the buttons below for keyboard-accessible tilt, zoom, and reset controls.</p>
   </figure>
+  <div>
+    <fieldset>
+      Scene layers
+      <div>
+         Recorded centers
+         Archived bond paths
+         Critical points
+      </div>
+    </fieldset>
+    <fieldset>
+      Spatial reference plane · geometry only, separate from IAS
+      <div>
+         Show reference plane
+        Normal axis
+
+        Position
+
+        z = 0.00 bohr
+      </div>
+      <p>This adjustable plane marks a position in space; the catalogue has no density grid to slice or report here. It is not a zero-flux interatomic surface.</p>
+    </fieldset>
+    <fieldset>
+      Recorded geometry-reflection planes
+      <div id="symmetry-plane-controls"><span>No explicitly recorded symmetry plane is available for this case.</span></div>
+      <p>These evidence planes are independent of the movable reference plane. A displayed footprint uses the recorded sampling radius when available; otherwise its span only helps show orientation.</p>
+    </fieldset>
+    <fieldset>
+      Computed IAS meshes
+      <div id="ias-controls"><span>No computed IAS mesh is recorded for this case.</span></div>
+    </fieldset>
+    <fieldset>
+      Computed scalar planes
+      <div id="field-plane-controls"><span>No sampled scalar planes are recorded for this case.</span></div>
+      <p>Blue-to-red colors span the displayed recorded-value range. These fixed planes show archived field samples only at their stored orientations and positions; the movable geometric reference plane above carries no field values.</p>
+      <p>Hover over a sampled grid point to read its recorded value.</p>
+    </fieldset>
+    <div>
+
+
+
+    </div>
+  </div>
+  </div>
+  <div id="dirac-zoo-contours"></div>
+  </div>
+  <p>Select a catalogue case to inspect its available geometry.</p>
+  <p>Point at a critical point or select one in the scene to read archived values.</p>
+  <ul>
+    <li>Symbol-colored markers: recorded molecular centers</li><li>Dark lines: archived bond paths</li><li>Colored markers: archived critical points</li><li>Translucent patches: computed IAS mesh records</li><li>Colored grids: sampled scalar planes</li><li>Blue grid: movable geometry-only reference plane</li><li>Gold planes: recorded geometry-reflection evidence</li>
+  </ul>
+  <div>
+    <table><caption>Critical-point values from the selected topology record</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Type: Select a case with AIM results.</strong></p></td></tr></tbody></table>
+  </div>
   <div>
     <table><caption>Raw basin values</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Atom: Select a case with AIM results.</strong></p></td></tr></tbody></table>
   </div>

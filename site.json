@@ -2057,6 +2057,8 @@
         "record": "reviews/zoo-dirac.md"
       },
       "assets": [
+        "dirac-zoo-contours.js",
+        "dirac-zoo-display.css",
         "dirac-zoo.js"
       ],
       "data_cache": {
@@ -2064,6 +2066,8 @@
         "cases_json_sha256": "4f5ee0ad9b1c714a59dd9bdb86e394880c96fb81c9290775994d8c5c4fba6ae5",
         "cases_txt": "site/data/zoo/dirac/cases.txt",
         "cases_txt_sha256": "74a379de39e034a5c830f88e8ed38687f35e721a6f645da9220f8a1532c2d9a2",
+        "scenes_json": "site/data/zoo/dirac/scenes.json",
+        "scenes_json_sha256": "ed95a47841b3482fc738044636cbd44f6fc42a13fb5d30dc2c1ad2bfd5873e5d",
         "bundle": {
           "filename": "dirac-zoo-data.zip",
           "url": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip",

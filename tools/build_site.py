@@ -105,7 +105,49 @@ def sha(path):
     return h.hexdigest()
 
 
-def load_zoo_cache(page, data_host, slug):
+def zoo_scene_inventory(catalogue, scenes, details, data_url):
+    """Summarize scene availability from validated records for text browsers."""
+    by_id = {row["case"]: row for row in scenes}
+    lines = [f"DIRAC Zoo scene availability ({len(scenes)} cases)",
+             "Case inputs, archive locations, and raw basin values are in cases.txt.",
+             "Reflection counts use the recorded geometry centers, including embedding centers where present.",
+             "Sampled density reflection is listed separately.", ""]
+    for case in catalogue:
+        case_id = case["case"]
+        row = by_id[case_id]
+        detail = details.get(case_id, {})
+        analysis = case.get("analysis") or {}
+        if analysis:
+            topology = f"basin replay ({analysis['status'].replace('_', ' ')})"
+        elif graph := row.get("topology_status"):
+            flags = graph["search_flags"]
+            status = " with search warning" if graph["status"] == "topology_with_warning" else ""
+            topology = f"topology-only replay{status}, flags {flags}, Euler {graph['euler']}"
+        else:
+            topology = "unavailable"
+        geometry = row["geometry_status"]["status"].replace("_", " ")
+        ias = row["ias"]["status"].replace("_", " ")
+        planes = detail.get("planes", [])
+        contours = str(len(planes)) if planes else row["planes_status"]["status"].replace("_", " ")
+        lines.extend([f"{case_id} {case['label']}", f"  Geometry: {geometry} | Graph: {topology}",
+                      f"  IAS: {ias} | Density slices: {contours}"])
+        if planes:
+            lines.append(f"  Density field: {planes[0]['field']} ({planes[0]['unit']})")
+        mirrors = len(detail.get("symmetry_planes", []))
+        families = len(detail.get("symmetry_plane_families", []))
+        reflected_slices = [item["plane"] for item in detail.get("plane_symmetry_annotations", [])
+                            if item["density"]["status"] == "sampled_agreement_within_tolerance"]
+        if mirrors or families:
+            lines.append(f"  Geometry mirror planes: {mirrors} | Continuous mirror families: {families}")
+        if reflected_slices:
+            lines.append("  Sampled density reflection: " + ", ".join(reflected_slices))
+        if "detail_file" in row:
+            lines.append("  Scene data: " + data_url + row["detail_file"])
+        lines.append("")
+    return "\n".join(lines)
+
+
+def load_zoo_cache(page, data_host, slug, site_url):
     """Validate the small frozen catalogue and immutable hosted ZIP descriptor."""
     cache = page.get("data_cache") or {}
     required = ("cases_json", "cases_json_sha256", "cases_txt", "cases_txt_sha256", "bundle")
@@ -113,7 +155,13 @@ def load_zoo_cache(page, data_host, slug):
     if missing:
         sys.exit(f"{slug}: site.json data_cache is missing {', '.join(missing)}")
     files = {}
-    for name, digest_name in (("cases_json", "cases_json_sha256"), ("cases_txt", "cases_txt_sha256")):
+    descriptors = ["cases_json", "cases_txt"]
+    if "scenes_json" in cache or "scenes_json_sha256" in cache:
+        if not all(key in cache for key in ("scenes_json", "scenes_json_sha256")):
+            sys.exit(f"{slug}: the 3D scene cache requires its filename and SHA-256")
+        descriptors.append("scenes_json")
+    for name in descriptors:
+        digest_name = name + "_sha256"
         path = os.path.join(ROOT, cache[name])
         if not os.path.isfile(path):
             sys.exit(f"{slug}: frozen cache file is missing: {cache[name]}")
@@ -142,10 +190,48 @@ def load_zoo_cache(page, data_host, slug):
         sys.exit(f"{slug}: frozen case catalogue is invalid: {exc}")
     if catalogue.get("data_bundle") != filename:
         sys.exit(f"{slug}: catalogue names {catalogue.get('data_bundle')!r}, expected {filename!r}")
+    scene_details = {}
+    scenes_txt = None
+    if "scenes_json" in files:
+        try:
+            with open(files["scenes_json"], encoding="utf-8") as source:
+                scenes = json.load(source)
+            if scenes["schema"] != "aim.dirac-zoo.scenes.v1":
+                raise ValueError("unexpected 3D scene schema")
+            if scenes["catalogue_sha256"] != cache["cases_json_sha256"]:
+                raise ValueError("3D scenes target a different catalogue")
+            scene_ids = [row["case"] for row in scenes["cases"]]
+            case_ids = [row["case"] for row in catalogue["cases"]]
+            if len(scene_ids) != len(set(scene_ids)) or set(scene_ids) != set(case_ids):
+                raise ValueError("the scene cache must account for every catalogue case exactly once")
+            details = {}
+            for row in scenes["cases"]:
+                if "detail_file" not in row and "detail_sha256" not in row:
+                    continue
+                case_id = row["case"]
+                relative = row["detail_file"]
+                if not re.fullmatch(r"[0-9]+", case_id) or relative != f"scenes/{case_id}.json":
+                    raise ValueError(f"{case_id}: invalid scene detail path")
+                detail_source = os.path.join(os.path.dirname(files["scenes_json"]), *relative.split("/"))
+                if sha(detail_source) != row["detail_sha256"]:
+                    raise ValueError(f"{case_id}: scene detail hash mismatch")
+                with open(detail_source, encoding="utf-8") as source:
+                    detail = json.load(source)
+                if (detail["schema"] != "aim.dirac-zoo.scene.v1" or detail["case"] != case_id
+                        or detail["catalogue_sha256"] != cache["cases_json_sha256"]):
+                    raise ValueError(f"{case_id}: scene detail points to a different case or catalogue")
+                scene_details[relative] = detail_source
+                details[case_id] = detail
+            scene_data_url = site_url.rstrip("/") + "/" + slug.strip("/") + "/data/"
+            scenes_txt = zoo_scene_inventory(catalogue["cases"], scenes["cases"], details, scene_data_url)
+        except (OSError, KeyError, TypeError, ValueError) as exc:
+            sys.exit(f"{slug}: frozen 3D scene cache is invalid: {exc}")
     return {
         **files,
         "cases_json_sha256": cache["cases_json_sha256"],
         "cases_txt_sha256": cache["cases_txt_sha256"],
+        "scene_details": scene_details,
+        "scenes_txt": scenes_txt,
         "bundle": {"filename": filename, "url": bundle_url, "sha256": bundle_sha, "bytes": bundle_bytes},
     }
 
@@ -1049,7 +1135,7 @@ def main():
         if not args.dirac_library_hash:
             sys.exit("--dirac-campaign requires --dirac-library-hash")
     elif zoo_page is not None and zoo_slug in live:
-        zoo_cache = load_zoo_cache(zoo_page, site.get("data_host"), zoo_slug)
+        zoo_cache = load_zoo_cache(zoo_page, site.get("data_host"), zoo_slug, site["url"])
     if args.dirac_zip_source:
         if args.preview or args.dirac_campaign:
             sys.exit("--dirac-zip-source is for ordinary builds and cannot be combined with --preview or --dirac-campaign")
@@ -1178,15 +1264,27 @@ def main():
         zoo_dir = os.path.join(out_dir, *zoo_slug.split("/"))
         data_dir = os.path.join(zoo_dir, "data")
         os.makedirs(data_dir, exist_ok=True)
-        for key, filename in (("cases_json", "cases.json"), ("cases_txt", "cases.txt")):
-            source = zoo_cache[key]
-            target = os.path.join(data_dir, filename)
+        data_files = {"cases.json": zoo_cache["cases_json"], "cases.txt": zoo_cache["cases_txt"],
+                      **zoo_cache["scene_details"]}
+        if "scenes_json" in zoo_cache:
+            data_files["scenes.json"] = zoo_cache["scenes_json"]
+        for filename, source in data_files.items():
+            target = os.path.join(data_dir, *filename.split("/"))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(source, target)
             zoo_entry["files"]["data/" + filename] = {
                 "from": os.path.relpath(source, ROOT).replace(os.sep, "/"),
                 "sha256": sha(source),
                 "bytes": os.path.getsize(source),
                 "hosted": "beside the page",
+            }
+        if zoo_cache["scenes_txt"] is not None:
+            target = os.path.join(data_dir, "scenes.txt")
+            with open(target, "w", encoding="utf-8") as destination:
+                destination.write(zoo_cache["scenes_txt"])
+            zoo_entry["files"]["data/scenes.txt"] = {
+                "from": os.path.relpath(zoo_cache["scenes_json"], ROOT).replace(os.sep, "/"),
+                "sha256": sha(target), "bytes": os.path.getsize(target), "hosted": "beside the page",
             }
         set_zoo_bundle_url(os.path.join(zoo_dir, "index.html"), zoo_cache["bundle"])
         zoo_entry["dirac_zoo_bundle"] = {
@@ -1252,11 +1350,12 @@ def main():
             diagrams = json.load(source)
     text_pages = build_text_site(out_dir, site, {page["slug"] for page in built}, args.preview, diagrams)
     if zoo_slug in live:
-        visual_text_data = os.path.join(out_dir, *zoo_slug.split("/"), "data", "cases.txt")
-        if os.path.isfile(visual_text_data):
-            mirror_text_data = os.path.join(out_dir, "text", *zoo_slug.split("/"), "data", "cases.txt")
-            os.makedirs(os.path.dirname(mirror_text_data), exist_ok=True)
-            shutil.copy2(visual_text_data, mirror_text_data)
+        for basename in ("cases.txt", "scenes.txt"):
+            visual_text_data = os.path.join(out_dir, *zoo_slug.split("/"), "data", basename)
+            if os.path.isfile(visual_text_data):
+                mirror_text_data = os.path.join(out_dir, "text", *zoo_slug.split("/"), "data", basename)
+                os.makedirs(os.path.dirname(mirror_text_data), exist_ok=True)
+                shutil.copy2(visual_text_data, mirror_text_data)
 
     manifest = {
         "site": site["url"],
