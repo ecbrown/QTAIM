@@ -887,6 +887,42 @@ static void test_wfx_state_identity(qtaim_ctx *ctx, const char *base_text)
         free(pair_fixture);
     }
 
+    /* A plain load uses a pair density only with the unrelaxed 1-RDM of the same state. With the relaxed block
+     * preferred, or with the pair block of another state, the pair density is not used and every IQA request is
+     * refused; the one-particle density stays available. */
+    static const char *pair_state1 = "<Active 2-RDMs>\n 1\n 1\n<2RDM Block>\n 1\n 2.0\n</2RDM Block>\n</Active 2-RDMs>\n";
+    static const char *pair_state2 = "<Active 2-RDMs>\n 1\n 1\n<2RDM Block>\n 2\n 2.0\n</2RDM Block>\n</Active 2-RDMs>\n";
+    char *relaxed_pair = with_section(fixture, pair_state1);
+    CHECK(relaxed_pair != NULL, "relaxed 1-RDM with a pair density fixture");
+    if (relaxed_pair) {
+        st = 0;
+        w = load_edit(relaxed_pair, NULL, NULL, NULL, NULL, &st);
+        CHECK(w && st == QTAIM_OK, "plain load, relaxed 1-RDM and a pair density: status %d", (int)st);
+        if (w) check_wfx_state(w, 1, QTAIM_WFX_ZVEC_RELAXED, "plain load prefers the relaxed 1-RDM");
+        check_unavailable(ctx, w, "plain load, relaxed 1-RDM and a pair density");
+        qtaim_wfn_destroy(w);
+        free(relaxed_pair);
+    }
+    char *ci_one = with_extended_state_blocks(base_text, STATE_RDM("1", "CI_UNRELAXED", "2", "0", "0", "0"));
+    CHECK(ci_one != NULL, "single unrelaxed 1-RDM fixture");
+    for (int pair_state = 1; ci_one && pair_state <= 2; ++pair_state) {
+        char *pair_fixture = with_section(ci_one, pair_state == 1 ? pair_state1 : pair_state2);
+        CHECK(pair_fixture != NULL, "plain load, pair density of state %d fixture", pair_state);
+        if (!pair_fixture) continue;
+        st = 0;
+        w = load_edit(pair_fixture, NULL, NULL, NULL, NULL, &st);
+        CHECK(w && st == QTAIM_OK, "plain load, pair density of state %d: status %d", pair_state, (int)st);
+        if (pair_state == 1) {
+            CHECK(w && tier_of(w) == QTAIM_XC_EXACT_2RDM, "plain load, matching pair density: tier %d",
+                  w ? (int)tier_of(w) : -1);
+        } else {
+            check_unavailable(ctx, w, "plain load, pair density of another state");
+        }
+        qtaim_wfn_destroy(w);
+        free(pair_fixture);
+    }
+    free(ci_one);
+
     /* Explicit API arguments are checked before file parsing. */
     CHECK(!qtaim_wfn_load_wfx_state(NULL, 1, QTAIM_WFX_CI_UNRELAXED, &st) && st == QTAIM_ERR_ARG,
           "NULL explicit WFX path status %d", (int)st);

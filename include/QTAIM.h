@@ -392,6 +392,10 @@ QTAIM_API int32_t qtaim_wfn_set_active_2rdm(
  * QTAIM_XC_UNAVAILABLE. So is any file whose occupations, <Molecular Orbital Spin Types>, alpha/beta electron
  * counts and <Active 2-RDMs> do not determine the pair density (see qtaim_wfn_set_rhf_exchange_cumulant); an
  * <Active 2-RDMs> section with values missing, non-finite or inconsistent is such a case.
+ * A <2RDM Block> is used only with the unrelaxed (CI_UNRELAXED) 1-RDM of the same state ordinal. When the selected
+ * 1-RDM is ZVEC_RELAXED (a plain load prefers it), or the ordinals differ, the file's pair density is not used: the
+ * load succeeds, the handle is QTAIM_XC_UNAVAILABLE (qtaim_wfn_xc_info), and IQA requests return
+ * QTAIM_ERR_UNSUPPORTED, while the density, its derivatives and the basins stay available.
  * Incomplete one-particle data are refused with QTAIM_ERR_PARSE: a block with too few or too many or non-finite
  * values, a block opened and not closed, a .wfn without END DATA, an extended .wfx without <End of WFX File>, or a
  * handle whose electron count differs from <Number of Electrons> by more than 1e-3. A file without the optional
