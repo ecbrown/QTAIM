@@ -586,7 +586,7 @@ static int qtaim_flow_evaluate_patches(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     job.max_radial_panels = max_radial_panels;
     job.patches = patches; job.indices = indices; job.patch_count = patch_count; job.streams = streams;
     const int32_t n_mirror = qtaim_flow_mirror_count(mirror_axes);
-    if (n_mirror > 2 || (mirror_axes & (uint8_t)~7u) != 0u) { free(streams); return QTAIM_ERR_ARG; }
+    if (n_mirror > 2 || (mirror_axes & ~7u) != 0u) { free(streams); return QTAIM_ERR_ARG; }
     for (int32_t k = 0; k < 3; ++k) job.pole[k] = -chart_direction[k] / norm;
     if (n_mirror == 1) {
         const int32_t normal_axis = (mirror_axes & 1u) ? 0 : (mirror_axes & 2u) ? 1 : 2;
@@ -686,7 +686,7 @@ static int qtaim_flow_integrate_one(qtaim_ctx *ctx, const qtaim_wfn *wfn,
     enum { NUCLEAR_POLAR_PATCHES = 4, NONNUCLEAR_POLAR_PATCHES = 32, INITIAL_AZIMUTH_PATCHES = 8 };
     const int32_t initial_polar_patches = result->atom_index < 0 ? NONNUCLEAR_POLAR_PATCHES : NUCLEAR_POLAR_PATCHES;
     const int32_t n_mirror = qtaim_flow_mirror_count(mirror_axes);
-    if (n_mirror > 2 || (mirror_axes & (uint8_t)~7u) != 0u) return QTAIM_ERR_ARG;
+    if (n_mirror > 2 || (mirror_axes & ~7u) != 0u) return QTAIM_ERR_ARG;
     const int32_t initial_azimuth_patches = INITIAL_AZIMUTH_PATCHES / (1 << n_mirror);
     const int32_t initial_count = initial_polar_patches * initial_azimuth_patches;
     if (max_patches > 4096 || !(beta > 0.0) || !(cutoff > 0.0) ||

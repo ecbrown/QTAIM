@@ -13,6 +13,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #define CHECK(cond, ...)                      \
     do {                                      \
@@ -54,17 +55,29 @@ static void gaussian_reference(double alpha, double cutoff, double *N, double *G
     *K = 3.0 * alpha * occupation * (p3 - 0.5 * p5);
 }
 
-static int check_case(qtaim_ctx *ctx, int add_unused_p, int expect_spherical_reduction,
+static int check_case(qtaim_ctx *ctx, qtaim_ctx *serial, int add_unused_p, int expect_spherical_reduction,
                       double expected_N, double expected_G, double expected_K)
 {
     const double alpha = 0.8;
     qtaim_wfn *wfn = make_atom(add_unused_p, alpha);
     CHECK(wfn, "construct atomic Gaussian, p-basis control=%d", add_unused_p);
     qtaim_basin_flow_options options = {1e-12, 2e-8, 2e-4, 1024, 1024};
-    qtaim_basin_flow_result basin[1];
-    qtaim_density_basins_report report;
+    qtaim_basin_flow_result basin[1], basin_ser[1];
+    qtaim_density_basins_report report, report_ser;
+    memset(basin, 0, sizeof(basin));
+    memset(&report, 0, sizeof(report));
     const int32_t rc = qtaim_integrate_density_basins_flow(ctx, wfn, NULL, &options, 1, basin, &report);
+    /* the serial backend gives the same bits as the threads */
+    int32_t rc_ser = rc;
+    if (serial) {
+        memset(basin_ser, 0, sizeof(basin_ser));
+        memset(&report_ser, 0, sizeof(report_ser));
+        rc_ser = qtaim_integrate_density_basins_flow(serial, wfn, NULL, &options, 1, basin_ser, &report_ser);
+    }
     qtaim_wfn_destroy(wfn);
+    CHECK(!serial || (rc_ser == rc && memcmp(basin_ser, basin, sizeof(basin)) == 0 &&
+                      memcmp(&report_ser, &report, sizeof(report)) == 0),
+          "atomic control=%d: serial and threaded flow basins differ", add_unused_p);
     CHECK(rc == QTAIM_OK && report.n_basins == 1 && basin[0].converged && basin[0].launch_samples_passed,
           "atomic flow rc=%d flags=%d basins=%d converged=%d launch=%d", rc, report.status_flags,
           report.n_basins, basin[0].converged, basin[0].launch_samples_passed);
@@ -102,8 +115,12 @@ int main(void)
     gaussian_reference(alpha, cutoff, &N, &G, &K);
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx, "four-worker native-thread context");
-    int rc = check_case(ctx, 0, 1, N, G, K);
-    if (rc == 0) rc = check_case(ctx, 1, 0, N, G, K);
+    qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    CHECK(serial, "serial context");
+    int rc = check_case(ctx, NULL, 0, 1, N, G, K);
+    /* the angular path spreads its streams over the threads: the cheap serial check of the flow kernel */
+    if (rc == 0) rc = check_case(ctx, serial, 1, 0, N, G, K);
+    qtaim_ctx_destroy(serial);
     qtaim_ctx_destroy(ctx);
     if (rc == 0) printf("PASS: certified spherical BK reduction\n");
     return rc;

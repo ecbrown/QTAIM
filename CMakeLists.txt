@@ -29,6 +29,17 @@ option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS t
 option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
 option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)
 option(QTAIM_ENABLE_WOLFRAM "Enable Wolfram Language 15 native, FFI, and out-of-source .nb targets" ON)
+option(QTAIM_ENABLE_COVERAGE "Instrument the library and the tests for Clang source-based coverage" OFF)
+
+# Coverage: every target is instrumented, and each test writes its own profile (see the CTest labels at the end);
+# tools/coverage_report.sh merges them into a report and into the lines each test runs.
+if(QTAIM_ENABLE_COVERAGE)
+  if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "QTAIM_ENABLE_COVERAGE needs Clang's source-based coverage: configure with CC=clang")
+  endif()
+  add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+  add_link_options(-fprofile-instr-generate)
+endif()
 
 find_package(Threads REQUIRED)
 if(QTAIM_ENABLE_OPENMP)
@@ -76,6 +87,18 @@ function(qtaim_apply_c_flags tgt use_ext_linalg)
     target_compile_definitions(${tgt} PRIVATE _CRT_SECURE_NO_WARNINGS)
   else()
     target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic -Werror=vla -Werror)
+    # no fused multiply-add contraction: on targets with FMA (arm64) it breaks exact symmetry cancellations
+    # (tests/test_basin_flow_signed_permutations.c), so every platform rounds the same way
+    target_compile_options(${tgt} PRIVATE -ffp-contract=off)
+  endif()
+  # icx defaults to a fast floating-point model that flushes subnormals to zero and reorders sums; the library needs
+  # IEEE semantics (tests/test_inertia.c fails without them).
+  if(CMAKE_C_COMPILER_ID STREQUAL "IntelLLVM")
+    if(MSVC)
+      target_compile_options(${tgt} PRIVATE /fp:precise)
+    else()
+      target_compile_options(${tgt} PRIVATE -fp-model=precise -ffp-contract=off)
+    endif()
   endif()
   target_link_libraries(${tgt} PRIVATE Threads::Threads)
   if(UNIX)
@@ -494,5 +517,8 @@ foreach(t IN LISTS QTAIM_ALL_TESTS)
   endif()
   if(t MATCHES "_amalgamated$")
     set_property(TEST ${t} APPEND PROPERTY LABELS amalgamated)
+  endif()
+  if(QTAIM_ENABLE_COVERAGE)
+    set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${CMAKE_CURRENT_BINARY_DIR}/coverage/${t}.%p.profraw")
   endif()
 endforeach()

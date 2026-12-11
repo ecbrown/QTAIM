@@ -1,73 +1,81 @@
 # State
 
-The one place for live status. Read it before you start and update it before you stop. Keep it under 100 lines.
-The earlier handoffs are collected in [HANDOFF.md](HANDOFF.md); the operating rules are in [AGENTS.md](AGENTS.md).
+Live status: read it first, update it last, keep it under 100 lines; earlier handoffs in [HANDOFF.md](HANDOFF.md).
 
 *Updated 2026-12-11.*
 
 ## Focus
 
-The 1.11.0 series reels in the exploratory work: one checkout (`~/src/QTAIM`) on `dev-1.11.0`, at most two open
-items, and this one live state file. The maintainer's order (2026-12-11): 0 finish the cleanup, 1 optimize the
-tests, 2 state identification for every QC program, 3 basin integration performance and correctness.
+The 1.11.0 reel-in (rules in AGENTS.md). Order (maintainer, 2026-12-11): 0 cleanup, 1 tests, 2 basin integration, 3
+state identification for every QC program, 4 Cholesky and basis reduction, 5 the 𝒢_chem pursuit.
 
 ## Open
 
-0. **Finish the cleanup.**
-   - Apply the reviewed `QTAIM-1100` patch (Wolfram wrapper, its test, a `V111_PLAN.md` edit) from
-     `~/src/.backup/QTAIM-worktrees-2026-12-11/QTAIM-1100/`, pointing its checkpoint link at HANDOFF.md Part 1.
-   - Merge `wip/main-checkout-2026-12-11` (`a168f1f`, the main checkout's former uncommitted work) into
-     `dev-1.11.0`. A trial merge gave 118 conflicts: 91 generated `docs/` pages and 27 in site tools, `site.json`,
-     site sources, `CMakeLists.txt`, `CONVENTIONS.md`, `README.md`, `FLAGSHIP_*` and the handoff files. Its library
-     sources, header, tests and Wolfram files are older copies of dev's: before taking dev's side of a code conflict,
-     confirm the snapshot's blob appears in `git log dev-1.11.0 -- <path>`. Name the branch that holds its 177 Lean
-     files. Exit: merged and signed; builds pass; `docs/` rebuilt; HANDOFF.md's links to
-     `manual/transferability.adoc`, `DIRAC_MAXWELL_ROADMAP.md`, `CAUSAL_QTAIM_BRIEF_AUDIT.md` and six files under
-     `lean/QtaimProofs/` resolve; the library manual is present; the conventions page no longer names the removed
-     `test_qtaim_c` and `test_amalg_internal_c`.
-   - The 48 worktrees still registered outside `~/src` and the 107 local branches: removing them needs a go.
+0. **Finish the cleanup.** Branch `merge-item0` (worktree `build/merge-item0`): the reviewed `QTAIM-1100` Wolfram
+   patch (`06888ed`) and the merge of `wip/main-checkout-2026-12-11` (`8aded03`, `95e0c29`; 121 conflicts, reviewed
+   by Codex), bringing the manual and 176 Lean files. Left: merge `dev-1.11.0` into it; build and test, with the new
+   Wolfram test; rebuild `docs/`; fast-forward `dev-1.11.0`; remove the worktree and branch. The snapshot's Zoo
+   rewording and front page stay on its branch for review. Removed 2026-12-11: 30 clean worktrees (25 were the
+   2026-12-07 archive; its ignored build caches went too; commits are on `master`) and 74 merged branches, refs in
+   `~/src/.backup/QTAIM-refs-2026-12-11/`. To decide: 20 worktrees with changes, 30 unmerged branches.
 1. **Optimize the tests** (in progress).
-   - Done: `RelWithDebInfo` by default (`9c83c50`); threaded tests use every processor (`f6e8235`), and so does a
-     context created with `n_threads <= 0` (`20ccf4f`, checked on macOS too); `test_qtaim_c.c` became 16 feature
-     tests (`fe0c5e1`) and `test_density_basins.c` 11 cases (`56fb89b`), each built against libqtaim and against the
-     amalgamation, now compiled once; crystal cells integrate on every thread (`b08142d`, 31.7 s to 7.7 s, bit for
-     bit). Labels: `quick`, `slow` (over 10 s on 32 threads), `wolfram`, and `amalgamated` on the twins.
-   - Measured (GCC 16, 32 threads, `build/test-profile-2026-12-11/`): the C suite took 45 min at 18 cores before
-     the splits; slowest now H2CO against critic2 271 s (21 cores) and H2O basins 230 s (9.8 cores).
-   - Next: the compiler comparison (maintainer, 2026-12-11): GCC 16, Clang 23 with libomp, icx 2026 (its fast
-     floating-point default may break the bitwise checks), then Apple clang and MSVC. Per test: time, cores used,
-     numeric agreement, hotspots, missed vectorization. With it: whether the many small matrices profit from BLAS
-     (OpenBLAS 0.3.34 is linked, but products up to m·n·k = 4096 and eigenproblems up to n = 128 stay in the
-     library's own code: measure both cutoffs against OpenBLAS and MKL), and the shared library against the
-     amalgamation, test by test. Then change-based selection by module labels, `compile_commands.json` for clangd,
-     and a review of each test's purpose; removing a test or a twin needs an OK.
+   - Done (`9c83c50`..`5b13106`): `RelWithDebInfo` by default; every processor; the omnibus and density tests split
+     into 16 feature tests and 11 cases, each also built from the amalgamation (compiled once); crystal cells
+     threaded; portability fixes; one cheap serial check per kernel, 31 against 32 threads in heavy tests.
+   - GCC, all 40 pass: 1359 s before, 1162 s now (`build/compiler-matrix-2026-12-11/final-gcc/`). The three largest
+     (LiH def2-TZVP 291 s, H2CO against critic2 270 s, LiF 195 s; 65% of the time) did not move: item 2. Next:
+     profile the conventions test (38 s, 2 cores; not its grid); build the coverage map from the whole suite (the
+     quick tests alone run 88% of the lines); review each test's purpose (removing a test or a twin needs an OK).
+   - Compilers (same directory): Clang 23 fastest (1201 s; GCC 1359, icx 1247); icx needs `-fp-model=precise`; MSVC
+     and MinGW 36 of 36; Mac GCC 15 40 of 40, Clang 22 and Apple clang 39 (the FMA case, fixed since by
+     `-ffp-contract=off`). Open: the new loop on Windows (running), Mac and icx; Accelerate; profiles.
 
 ## Queue (in order)
 
-2. **State identification for every QC program** (DIRAC first): each exported WFX file and archive must be exactly
-   the root, symmetry and density kind the program reports. Read-only baseline in
-   `build/state-baseline-2026-12-11/SUMMARY.md`: COSCI 73 of 73 pass (6 crossed-root controls are not rejected,
-   all for three degenerate H3 states); SCF 8 of 8; MP2 4 of 10; CCSDG 1 of 13; no verifier yet for LUCIAREL,
-   KR-MCSCF, KRCI-GASCIP, LUCITA or Z-vector (28 cases). Plan: three state checks in C17 with Wolfram reference
-   and bridge versions; verifiers in Wolfram Language, which reads DIRAC's HDF5; the KS-PBE logic of the unapplied
-   `QTAIM-1.11-ks-pbe-v3-stage` patch; receipts that record the libqtaim version and SHA-256. Findings 2, 3 and 5 of
-   [reviews/code-review-1.11-2026-12-11.md](reviews/code-review-1.11-2026-12-11.md) belong here. Inputs:
-   `V111_PLAN.md`, [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint), the seven validated replays in
-   `build/qtaim-1100/dirac-campaign-1.11/configured/wfx-aim/b6084f6d…/objects/`, and the pinned campaign library
-   in the backup's `QTAIM-1100-dirac-integration/preserved/`.
-3. **Basin integration performance and correctness.** Rebalance the work across threads (maintainer, 2026-12-11):
-   both backends give each thread one equal, fixed chunk, so on this hybrid i9-14900K (8 performance cores with two
-   threads each, 16 efficiency cores) and with rays of uneven cost the slowest chunk sets the pace; the H2O basins
-   average 9.8 of 32 cores. Hand out small chunks as threads free up, summed in a fixed order to stay bit for bit.
-   Also: the hot path (`qtaim_eval_logdensity` through `qtaim_basin_owner`); the OS-thread backend creates threads
-   for every call; review findings 1, 4 and 6.
+2. **Basin integration performance and correctness.** In: load balancing (`59ad3ba`; guided chunks, bit for bit) and
+   BLAS cutoffs (`fc28f7b`). Next, each needing an OK because last digits change: per-ray precomputation and
+   screening of primitives in `qtaim_eval_logdensity` (about 65% of the time); seeding each ray's surface search from
+   its neighbour to cut `qtaim_basin_owner` probes. Also review findings 1, 4 and 6.
+3. **State identification for every QC program**: DIRAC first, then OpenMolcas, Dalton, LSDalton, PySCF, CP2K,
+   COLUMBUS, Elk, Psi4, ORCA, NWChem, GAMESS (US), Quantum ESPRESSO, ABINIT, CRYSTAL, ADF/AMS, Q-Chem, Molpro,
+   ReSpect, BAGEL, FHI-aims, Octopus, GPAW and VASP (LSDalton onward added 2026-12-11; commercial licences to check).
+   Cross-checks: critic2, Multiwfn, TOPOND (CRYSTAL) and the Henkelman Bader code; not AIMAll (commercial, no
+   licence). Each exported WFX file and archive must be exactly the root, symmetry and density kind the program
+   reports. Baseline: `build/state-baseline-2026-12-11/SUMMARY.md`: COSCI 73 of 73 pass (6 crossed-root controls of
+   degenerate H3 states pass unrejected); SCF 8 of 8; MP2 4 of 10; CCSDG 1 of 13; no verifier yet for LUCIAREL,
+   KR-MCSCF, KRCI-GASCIP, LUCITA or Z-vector (28 cases). Plan: three state checks in C17 with Wolfram reference and
+   bridge versions; verifiers in C17 and Wolfram Language end to end (review finding 7; Wolfram Language reads
+   DIRAC's HDF5); the KS-PBE logic of the unapplied `QTAIM-1.11-ks-pbe-v3-stage` patch; receipts with the libqtaim
+   version and SHA-256. Findings 2, 3 and 5 of [the 1.11 code review](reviews/code-review-1.11-2026-12-11.md) belong
+   here. Inputs: `V111_PLAN.md`, [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint), the seven
+   validated replays in `build/qtaim-1100/dirac-campaign-1.11/configured/wfx-aim/b6084f6d…/objects/`, and the pinned
+   campaign library in the backup's `QTAIM-1100-dirac-integration/preserved/`.
+4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
+   the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: scale and pivot the
+   surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
+   serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads.
+5. **The 𝒢_chem pursuit** (maintainer, 2026-12-11): orthodox QTAIM as the maintainer defines it, the only way to
+   certain quantities (§6.4), everything expressed naturally in its Clifford algebra, not in disconnected dyadics.
+   𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, with 𝒢_chem = 𝒢_{4+M_F,4+M_F,0|M_B,M_B} holding every calculation of ℒ_chem (BO,
+   relativistic, quantum, fermion, boson). 𝒢_0 is the calculation: any QC program, which knows nothing of AIM. 𝒢_AIM
+   is AIM done on it (IAS and the like: open systems, subsystems, atoms in molecules). Hypothesis: one 𝒢_AIM, perhaps
+   a cohomology, applies to every 𝒢_0 regardless of its character. A many-body state is 𝒢_0; its AIM analysis is 𝒢_0
+   ⊞ 𝒢_AIM (the passed page `research-ga-multivector-stress` files the Fock sector under 𝒢_AIM). Ideas: A ∧ B ∧ C or
+   A ∨ B ∨ C leading straight to ρ or J0, perhaps replacing a sum of coefficients times basis functions; 𝒢_AIM as
+   operators rather than vectors.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
-- One exemplary AIM exposition of a molecule (molecular graph, contour plots of a plane and a hyperplane),
-  replicated for the other systems, with pages that read like a story.
-- Site caching: the pages are on GitHub Pages (a fixed 10-minute cache); the scene data comes from
-  `ftp.ericcbrown.com` through Caddy, whose caching another session changed on 2026-12-11 (keep its cross-origin
-  header). If reloads must show new content at once, give the site build cache-busting URLs.
-- CMake: track files more aggressively (meaning to be agreed).
+- One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
+- Better starting values, never final numbers (maintainer, 2026-12-11). First H, then other common atoms: a coarse
+  sampling (few rays, loose tolerance) gives the natural-atom description quickly (`schemas/natural-geometry-v1.md`),
+  and the fine integration starts from it. Also approximate densities (any basis) for critical-point seeds; later a
+  library of wisdom: atom descriptions in similar environments, transferability made operational
+  (`manual/transferability.adoc`; prior art: Popelier's FFLUX; claims need the review gate). First: log each H
+  basin's panels needed against those spent.
+- Site caching: pages on GitHub Pages (fixed 10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy
+  (caching changed by another session, 2026-12-11; keep CORS). For instant reloads, cache-busting URLs.
+- Harness readiness (maintainer, 2026-12-11): CMake presets, `compile_commands.json`, ASan/UBSan and TSan, clang-tidy
+  and `-fanalyzer`, WFN/WFX fuzzing, JUnit output, per-commit timings, CMake tracking files more aggressively
+  (meaning to be agreed); CI needs a go.
 - Port the other Python tools in `tools/` (37 files, about 15,500 lines) to C or Wolfram Language.
 - The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
 
@@ -75,25 +83,17 @@ tests, 2 state identification for every QC program, 3 basin integration performa
 
 - `~/src/QTAIM` is on `dev-1.11.0`, ahead of `origin/dev-1.11.0`. Pushing would publish notes not committed before;
   push nothing without the maintainer's go. Local `master` is at `52ab39c`; `origin/master` is v1.10.0 (`e7f7a18`).
-- `~/src` holds only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old` (cleanup of 2026-12-11; branches kept). Each removed
-  entry's saved work is in `~/src/.backup/QTAIM-worktrees-2026-12-11/<name>/`, and the main checkout's former
-  changes are byte-exact in `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
+- `~/src` holds only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old`; saved work in
+  `~/src/.backup/QTAIM-worktrees-2026-12-11/<name>/` and `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
 - `build/qtaim-1100/` is the former `QTAIM-1100/build/`; `MOVED-FROM.txt` there maps old paths and six ended runs.
 - `lean/.lake`, `lean/LEDGER.md` and `lean/ledger.json` show as untracked until the merge brings `lean/.gitignore`.
-- Discarded build output may still be in a btrfs snapshot of `/home` (`sudo snapper -c home list`).
-- Profiling is enabled until the next reboot (`perf_event_paranoid=1`, `ptrace_scope=0`).
+- Until reboot: profiling on (`perf_event_paranoid=1`, `ptrace_scope=0`); the NVIDIA driver is mismatched.
 
 ## Running processes
 
-- PID 2271480: the compiler comparison of 2026-12-11; results and progress in `build/compiler-matrix-2026-12-11/`.
+- NUC build and tests of `5b13106` (`qtaim-win\cmp-5b13106`), started 2026-12-11.
 
 ## Decisions (2026-12-11)
 
-- The 1.11.0 series reels in the exploratory work; rules for every agent live in `AGENTS.md`.
-- HANDOFF.md collects the earlier handoffs; live status lives only here.
-- General-purpose code is committed only as C17 and Wolfram Language; browser JavaScript and build scripts are
-  outside that rule. The state verifiers move to C17 and Wolfram Language end to end (review finding 7).
-- Use all processors; overload is tolerable, underuse is not. CMake defaults to `RelWithDebInfo`; `Debug` only to
-  debug. A context's automatic thread count is every processor.
 - Tests are surgical: one feature or case each, built against libqtaim and the amalgamation.
 - `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp` (private, NOCOW).

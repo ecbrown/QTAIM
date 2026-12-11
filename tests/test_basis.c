@@ -10,6 +10,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 int main(void)
 {
@@ -105,6 +106,30 @@ int main(void)
             qtaim_eval_maxwell_fields_batch(ctx, wfn, 1, pp, -1, &ptp, NULL, NULL, NULL, NULL);
             qtaim_eval_maxwell_fields_batch(ctx, wfn, 1, pm, -1, &ptm, NULL, NULL, NULL, NULL);
             if (fabs(E_t[ax] - (-(ptp - ptm) / (2.0 * h))) > 1e-7) return 1;
+        }
+        /* the cheap serial check of the density and field batches: the serial backend gives the same bits */
+        {
+            enum { NB = 256 };
+            static double pts[3 * NB], rho_t[NB], rho_s[NB], g_t[3 * NB], g_s[3 * NB], h_t[9 * NB], h_s[9 * NB];
+            static double lap_t[NB], lap_s[NB], G_t[NB], G_s[NB], K_t[NB], K_s[NB];
+            static double phi_ft[NB], phi_fs[NB], E_ft[3 * NB], E_fs[3 * NB];
+            for (int i = 0; i < NB; ++i) {
+                pts[3 * i + 0] = 0.9 * sin(0.37 * (double)i);
+                pts[3 * i + 1] = 0.9 * cos(0.53 * (double)i);
+                pts[3 * i + 2] = -0.6 + 2.7 * (double)i / (double)NB;
+            }
+            qtaim_ctx *ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+            qtaim_eval_density_batch(ctx, wfn, NB, pts, 2, 1, rho_t, g_t, h_t, lap_t, G_t, K_t);
+            qtaim_eval_density_batch(ser, wfn, NB, pts, 2, 1, rho_s, g_s, h_s, lap_s, G_s, K_s);
+            qtaim_eval_maxwell_fields_batch(ctx, wfn, NB, pts, -1, phi_ft, E_ft, NULL, NULL, NULL);
+            qtaim_eval_maxwell_fields_batch(ser, wfn, NB, pts, -1, phi_fs, E_fs, NULL, NULL, NULL);
+            qtaim_ctx_destroy(ser);
+            if (memcmp(rho_t, rho_s, sizeof(rho_t)) || memcmp(g_t, g_s, sizeof(g_t)) || memcmp(h_t, h_s, sizeof(h_t)) ||
+                memcmp(lap_t, lap_s, sizeof(lap_t)) || memcmp(G_t, G_s, sizeof(G_t)) || memcmp(K_t, K_s, sizeof(K_t)) ||
+                memcmp(phi_ft, phi_fs, sizeof(phi_ft)) || memcmp(E_ft, E_fs, sizeof(E_ft))) {
+                fprintf(stderr, "FAIL: density or field batch differs between serial and threads (cart=%d)\n", cart);
+                return 1;
+            }
         }
         qtaim_ctx_destroy(ctx);
         qtaim_wfn_destroy(wfn);

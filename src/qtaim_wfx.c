@@ -1898,7 +1898,11 @@ qtaim_wfx_4c_density *qtaim_wfx_4c_density_load_state(
         return NULL;
     }
     long file_size = ftell(fp);
-    if (file_size <= 0 || fseek(fp, 0, SEEK_SET) != 0 || (unsigned long)file_size > SIZE_MAX - 1) {
+    int too_large = 0; /* file_size + 1 must fit in size_t; where long is narrower (Windows) it always does */
+#if ULONG_MAX >= SIZE_MAX
+    too_large = (unsigned long)file_size > SIZE_MAX - 1;
+#endif
+    if (file_size <= 0 || fseek(fp, 0, SEEK_SET) != 0 || too_large) {
         fclose(fp);
         if (status_out) *status_out = QTAIM_ERR_PARSE;
         return NULL;

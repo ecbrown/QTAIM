@@ -116,30 +116,80 @@ void qtaim_ctx_destroy(qtaim_ctx *ctx)
     free(ctx);
 }
 
-typedef struct qtaim_ostask {
-    qtaim_int      begin;
-    qtaim_int      end;
-    int32_t        tid;
+/* The items of one parallel loop, claimed in order from a counter under a lock, in guided chunks: about half an equal
+ * share of what is left, never fewer than min_grain items. Early chunks are large, which keeps neighbouring items
+ * together and claims few; the last are small, so threads finish together on uneven work and on fast and slow cores.
+ * Which thread runs an item varies from run to run, but every worker writes its results per item, so they do not. */
+typedef struct qtaim_osqueue {
+    qtaim_int      next;
+    qtaim_int      n_items;
+    qtaim_int      min_grain;
+    int32_t        nt;
     qtaim_range_fn fn;
     void          *arg;
+#if defined(_WIN32)
+    CRITICAL_SECTION lock;
+#else
+    pthread_mutex_t  lock;
+#endif
+} qtaim_osqueue;
+
+typedef struct qtaim_ostask {
+    qtaim_osqueue *q;
+    int32_t        tid;
 } qtaim_ostask;
+
+/* The end of a guided chunk that starts at b: about half an equal share of the n_items - b left, at least min_grain. */
+static qtaim_int qtaim_guided_end(qtaim_int b, qtaim_int n_items, int32_t nt, qtaim_int min_grain)
+{
+    qtaim_int left = n_items - b;
+    qtaim_int c = left / (2 * (qtaim_int)nt);
+    if (c < min_grain) c = min_grain;
+    return (left > c) ? b + c : n_items;
+}
+
+/* The smallest chunk: one item, or more when the items are many and cheap. */
+static qtaim_int qtaim_min_grain(qtaim_int n_items, int32_t nt)
+{
+    qtaim_int g = n_items / ((qtaim_int)nt * 64);
+    return g > 0 ? g : 1;
+}
+
+static void qtaim_osqueue_run(qtaim_osqueue *q, int32_t tid)
+{
+    for (;;) {
+#if defined(_WIN32)
+        EnterCriticalSection(&q->lock);
+#else
+        pthread_mutex_lock(&q->lock);
+#endif
+        qtaim_int b = q->next, e = b;
+        if (b < q->n_items) {
+            e = qtaim_guided_end(b, q->n_items, q->nt, q->min_grain);
+            q->next = e;
+        }
+#if defined(_WIN32)
+        LeaveCriticalSection(&q->lock);
+#else
+        pthread_mutex_unlock(&q->lock);
+#endif
+        if (b >= q->n_items) return;
+        q->fn(b, e, tid, q->arg);
+    }
+}
 
 #if defined(_WIN32)
 static unsigned __stdcall qtaim_win32_worker(void *p)
 {
     qtaim_ostask *t = (qtaim_ostask *)p;
-    if (t->end > t->begin) {
-        t->fn(t->begin, t->end, t->tid, t->arg);
-    }
+    qtaim_osqueue_run(t->q, t->tid);
     return 0;
 }
 #else
 static void *qtaim_posix_worker(void *p)
 {
     qtaim_ostask *t = (qtaim_ostask *)p;
-    if (t->end > t->begin) {
-        t->fn(t->begin, t->end, t->tid, t->arg);
-    }
+    qtaim_osqueue_run(t->q, t->tid);
     return NULL;
 }
 #endif
@@ -166,72 +216,81 @@ QTAIM_INTERNAL void qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, 
 
 #ifdef _OPENMP
     if (backend == QTAIM_EXEC_OPENMP) {
+        /* the guided claims of the OS-thread queue, under a named critical section (OpenMP 2.0, so MSVC builds it) */
+        qtaim_int next = 0, min_grain = qtaim_min_grain(n_items, nt);
 #pragma omp parallel num_threads(nt)
         {
-            int tid = omp_get_thread_num();
-            int nteam = omp_get_num_threads();
-            qtaim_int chunk = (n_items + nteam - 1) / nteam;
-            qtaim_int b = (qtaim_int)tid * chunk;
-            qtaim_int e = b + chunk;
-            if (e > n_items) e = n_items;
-            if (b < e) fn(b, e, (int32_t)tid, arg);
+            int32_t tid = (int32_t)omp_get_thread_num();
+            for (;;) {
+                qtaim_int b, e;
+#pragma omp critical(qtaim_chunk_queue)
+                {
+                    b = next;
+                    e = (b < n_items) ? qtaim_guided_end(b, n_items, nt, min_grain) : b;
+                    next = e;
+                }
+                if (b >= n_items) break;
+                fn(b, e, tid, arg);
+            }
         }
         return;
     }
 #endif
 
     if (backend == QTAIM_EXEC_OSTHREAD) {
+        qtaim_osqueue q;
+        q.next = 0;
+        q.n_items = n_items;
+        q.min_grain = qtaim_min_grain(n_items, nt);
+        q.nt = nt;
+        q.fn = fn;
+        q.arg = arg;
         qtaim_ostask *tasks = (qtaim_ostask *)calloc((size_t)nt, sizeof(qtaim_ostask));
         if (!tasks) {
             fn(0, n_items, 0, arg);
             return;
         }
-        qtaim_int chunk = (n_items + nt - 1) / nt;
         for (int32_t t = 0; t < nt; ++t) {
-            qtaim_int b = (qtaim_int)t * chunk;
-            qtaim_int e = b + chunk;
-            if (e > n_items) e = n_items;
-            tasks[t].begin = b;
-            tasks[t].end = e;
+            tasks[t].q = &q;
             tasks[t].tid = t;
-            tasks[t].fn = fn;
-            tasks[t].arg = arg;
         }
 #if defined(_WIN32)
+        InitializeCriticalSection(&q.lock);
         HANDLE *handles = (HANDLE *)calloc((size_t)(nt - 1), sizeof(HANDLE));
         int32_t spawned = 0;
         if (handles) {
             for (int32_t t = 1; t < nt; ++t) {
                 uintptr_t h = _beginthreadex(NULL, 0, qtaim_win32_worker, &tasks[t], 0, NULL);
                 if (h != 0) handles[spawned++] = (HANDLE)h;
-                else qtaim_win32_worker(&tasks[t]);
             }
-            qtaim_win32_worker(&tasks[0]);
-            if (spawned > 0) {
-                WaitForMultipleObjects((DWORD)spawned, handles, TRUE, INFINITE);
-                for (int32_t j = 0; j < spawned; ++j) CloseHandle(handles[j]);
-            }
-            free(handles);
-        } else {
-            fn(0, n_items, 0, arg);
         }
+        qtaim_win32_worker(&tasks[0]); /* the calling thread works too, and finishes the queue if no thread started */
+        /* one handle at a time: WaitForMultipleObjects takes at most 64 */
+        for (int32_t j = 0; j < spawned; ++j) {
+            WaitForSingleObject(handles[j], INFINITE);
+            CloseHandle(handles[j]);
+        }
+        free(handles);
+        DeleteCriticalSection(&q.lock);
 #else
-        pthread_t *th = (pthread_t *)calloc((size_t)(nt - 1), sizeof(pthread_t));
-        int32_t *ok = (int32_t *)calloc((size_t)(nt - 1), sizeof(int32_t));
-        if (th && ok) {
-            for (int32_t t = 1; t < nt; ++t) {
-                if (pthread_create(&th[t - 1], NULL, qtaim_posix_worker, &tasks[t]) == 0) ok[t - 1] = 1;
-                else qtaim_posix_worker(&tasks[t]);
-            }
-            qtaim_posix_worker(&tasks[0]);
-            for (int32_t t = 1; t < nt; ++t) {
-                if (ok[t - 1]) pthread_join(th[t - 1], NULL);
-            }
-        } else {
+        if (pthread_mutex_init(&q.lock, NULL) != 0) {
+            free(tasks);
             fn(0, n_items, 0, arg);
+            return;
+        }
+        pthread_t *th = (pthread_t *)calloc((size_t)(nt - 1), sizeof(pthread_t));
+        int32_t spawned = 0;
+        if (th) {
+            for (int32_t t = 1; t < nt; ++t) {
+                if (pthread_create(&th[spawned], NULL, qtaim_posix_worker, &tasks[t]) == 0) ++spawned;
+            }
+        }
+        qtaim_posix_worker(&tasks[0]); /* the calling thread works too, and finishes the queue if no thread started */
+        for (int32_t j = 0; j < spawned; ++j) {
+            pthread_join(th[j], NULL);
         }
         free(th);
-        free(ok);
+        pthread_mutex_destroy(&q.lock);
 #endif
         free(tasks);
         return;

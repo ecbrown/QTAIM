@@ -64,7 +64,12 @@ static int check_no_nb_recursive(const char *dir_path)
     while ((ent = readdir(dp)) != NULL) {
         if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) continue;
         char sub[1024];
-        snprintf(sub, sizeof(sub), "%s/%s", dir_path, ent->d_name);
+        int len = snprintf(sub, sizeof(sub), "%s/%s", dir_path, ent->d_name);
+        if (len < 0 || (size_t)len >= sizeof(sub)) {
+            fprintf(stderr, "FAIL: path too long to check: %s/%s\n", dir_path, ent->d_name);
+            ++bad;
+            continue;
+        }
         struct stat st;
         if (stat(sub, &st) == 0 && S_ISDIR(st.st_mode)) {
             bad += check_no_nb_recursive(sub);
