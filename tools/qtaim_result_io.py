@@ -31,6 +31,7 @@ from typing import Any, Iterable, Sequence
 
 
 SCHEMA_ID = "qtaim.result.v1"
+STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 HDF5_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.h5$")
@@ -96,6 +97,174 @@ def _check_sha256(value: Any, where: str) -> str:
     if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
         raise ResultFormatError(f"{where} must be a lowercase SHA-256 hex digest")
     return value
+
+
+def _canonical_state_identity(identity: dict[str, Any]) -> str:
+    """Return the stable compact JSON representation stored in HDF5 attributes."""
+    return json.dumps(identity, ensure_ascii=True, allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+def _validate_state_identity(doc: dict[str, Any]) -> None:
+    """Validate optional producer-state identity without changing legacy records."""
+    metadata = doc.get("metadata")
+    if not isinstance(metadata, dict) or "state_identity" not in metadata:
+        return
+    identity = _require_object(metadata["state_identity"], "metadata.state_identity")
+    _require_keys(identity, {"schema", "native_state", "wfx", "source"},
+                  {"schema", "native_state", "wfx", "source"}, "metadata.state_identity")
+    if identity["schema"] != STATE_IDENTITY_SCHEMA:
+        raise ResultFormatError(f"metadata.state_identity.schema must be {STATE_IDENTITY_SCHEMA!r}")
+
+    native = _require_object(identity["native_state"], "metadata.state_identity.native_state")
+    _require_keys(native, {"root", "symmetry_index", "symmetry_index_role", "wfx_ordinal", "density_kind"},
+                  {"root", "symmetry_index", "symmetry_index_role", "wfx_ordinal", "density_kind"},
+                  "metadata.state_identity.native_state")
+    for key in ("root", "symmetry_index", "wfx_ordinal"):
+        if type(native[key]) is not int or native[key] < 1:
+            raise ResultFormatError(f"metadata.state_identity.native_state.{key} must be a positive integer")
+    if not isinstance(native["density_kind"], str) or not native["density_kind"]:
+        raise ResultFormatError("metadata.state_identity.native_state.density_kind must be a nonempty string")
+
+    state = metadata.get("state_1rdm")
+    if not isinstance(state, dict):
+        raise ResultFormatError("metadata.state_identity requires metadata.state_1rdm")
+    if (type(state.get("root")) is not int or type(state.get("wfx_state")) is not int
+            or state.get("root") < 1 or state.get("wfx_state") < 1):
+        raise ResultFormatError("identified state_1rdm root and WFX ordinal must be positive JSON integers")
+    if (state.get("kind") != native["density_kind"] or state.get("root") != native["root"]
+            or state.get("wfx_state") != native["wfx_ordinal"]):
+        raise ResultFormatError("metadata.state_identity native density/root/WFX ordinal differs from state_1rdm")
+
+    wfx = _require_object(identity["wfx"], "metadata.state_identity.wfx")
+    _require_keys(wfx, {"sha256", "container_1rdm_kind", "kramers_1rdm_kind", "ensemble_label"},
+                  {"sha256", "container_1rdm_kind", "kramers_1rdm_kind", "ensemble_label"},
+                  "metadata.state_identity.wfx")
+    _check_sha256(wfx["sha256"], "metadata.state_identity.wfx.sha256")
+    if wfx["sha256"] != doc["provenance"]["input_sha256"]:
+        raise ResultFormatError("metadata.state_identity WFX digest differs from provenance.input_sha256")
+    for key in ("container_1rdm_kind", "kramers_1rdm_kind", "ensemble_label"):
+        if not isinstance(wfx[key], str) or not wfx[key]:
+            raise ResultFormatError(f"metadata.state_identity.wfx.{key} must be a nonempty string")
+
+    source = _require_object(identity["source"], "metadata.state_identity.source")
+    common = {"program", "artifact_kind", "checkpoint_basename", "checkpoint_sha256",
+              "checkpoint_file_sha256_verified"}
+    if not common <= source.keys():
+        raise ResultFormatError("metadata.state_identity.source lacks checkpoint identity fields")
+    if not isinstance(source["program"], str) or not source["program"]:
+        raise ResultFormatError("metadata.state_identity.source.program must be nonempty")
+    if not isinstance(source["artifact_kind"], str) or not source["artifact_kind"]:
+        raise ResultFormatError("metadata.state_identity.source.artifact_kind must be nonempty")
+    basename = source["checkpoint_basename"]
+    if not isinstance(basename, str) or not basename or Path(basename).name != basename:
+        raise ResultFormatError("metadata.state_identity.source.checkpoint_basename must be a basename")
+    _check_sha256(source["checkpoint_sha256"], "metadata.state_identity.source.checkpoint_sha256")
+    if source["checkpoint_file_sha256_verified"] is not True:
+        raise ResultFormatError("metadata.state_identity source checkpoint must have a verified file hash")
+
+    if native["density_kind"] == "COSCI_GOSCIP_UNRELAXED":
+        cosci_source_keys = common | {"receipt", "native_1rdm_comparison"}
+        _require_keys(source, cosci_source_keys, cosci_source_keys, "metadata.state_identity.source")
+        if (native["symmetry_index_role"] != "source_symmetry_index"
+                or wfx["container_1rdm_kind"] != "CI_UNRELAXED"
+                or wfx["kramers_1rdm_kind"] != native["density_kind"]
+                or source["artifact_kind"] != "PAMGOS_COSCI_HDF5"
+                or source["program"] not in {"PAMGOS", "SY_PAMGOS"}):
+            raise ResultFormatError("COSCI state identity has inconsistent native/container/source labels")
+        cosci = metadata.get("cosci_trdm_density")
+        if not isinstance(cosci, dict):
+            raise ResultFormatError("COSCI state identity requires cosci_trdm_density provenance")
+        if (type(cosci.get("state_root")) is not int
+                or type(cosci.get("state_symmetry")) is not int
+                or type(cosci.get("wfx_state")) is not int
+                or cosci.get("source_program") != source["program"]
+                or cosci.get("density_kind") != native["density_kind"]
+                or cosci.get("state_root") != native["root"]
+                or cosci.get("state_symmetry") != native["symmetry_index"]
+                or cosci.get("wfx_state") != native["wfx_ordinal"]
+                or cosci.get("source_wfx_sha256") != wfx["sha256"]):
+            raise ResultFormatError("COSCI state identity differs from its selected native density provenance")
+        receipt = _require_object(source["receipt"], "metadata.state_identity.source.receipt")
+        _require_keys(receipt, {"kind", "sha256", "checkpoint_sha256", "selected_record"},
+                      {"kind", "sha256", "checkpoint_sha256", "selected_record"},
+                      "metadata.state_identity.source.receipt")
+        if receipt["kind"] != "PAMGOS_COSCI_ROOT_MANIFEST":
+            raise ResultFormatError("COSCI state identity has an unsupported native root receipt")
+        _check_sha256(receipt["sha256"], "metadata.state_identity.source.receipt.sha256")
+        _check_sha256(receipt["checkpoint_sha256"],
+                      "metadata.state_identity.source.receipt.checkpoint_sha256")
+        if receipt["checkpoint_sha256"] != source["checkpoint_sha256"]:
+            raise ResultFormatError("COSCI receipt checkpoint digest differs from the source identity")
+        record = _require_object(receipt["selected_record"],
+                                 "metadata.state_identity.source.receipt.selected_record")
+        record_keys = {"source_root", "source_symmetry_index", "source_symmetry_label", "wfx_sha256",
+                       "wfx_source_program",
+                       "ci_vector_record_sha256", "determinant_record_sha256",
+                       "hdf5_active_dm1_record_sha256", "mdtriv_file_sha256"}
+        _require_keys(record, record_keys, record_keys, "metadata.state_identity.source.receipt.selected_record")
+        if (type(record["source_root"]) is not int or record["source_root"] != native["root"]
+                or type(record["source_symmetry_index"]) is not int
+                or record["source_symmetry_index"] != native["symmetry_index"]
+                or not isinstance(record["source_symmetry_label"], str) or not record["source_symmetry_label"]
+                or record["wfx_source_program"] != source["program"]
+                or record["wfx_sha256"] != wfx["sha256"]
+                or cosci.get("symmetry_label") != record["source_symmetry_label"]):
+            raise ResultFormatError("COSCI native receipt row differs from the archived state identity")
+        if (not isinstance(record["wfx_source_program"], str)
+                or record["wfx_source_program"] not in {"PAMGOS", "SY_PAMGOS"}):
+            raise ResultFormatError("COSCI native receipt row has an unsupported source program")
+        for key in ("wfx_sha256", "ci_vector_record_sha256", "determinant_record_sha256",
+                    "hdf5_active_dm1_record_sha256", "mdtriv_file_sha256"):
+            _check_sha256(record[key], f"metadata.state_identity.source.receipt.selected_record.{key}")
+        comparison = _require_object(source["native_1rdm_comparison"],
+                                     "metadata.state_identity.source.native_1rdm_comparison")
+        comparison_keys = {"dimension", "max_abs_difference", "absolute_tolerance", "wfx_ordinal"}
+        _require_keys(comparison, comparison_keys, comparison_keys,
+                      "metadata.state_identity.source.native_1rdm_comparison")
+        if (type(comparison["dimension"]) is not int or comparison["dimension"] < 1
+                or type(comparison["wfx_ordinal"]) is not int
+                or comparison["wfx_ordinal"] != native["wfx_ordinal"]):
+            raise ResultFormatError("COSCI native 1-RDM comparison has invalid dimension or WFX ordinal")
+        difference = _finite_float(comparison["max_abs_difference"],
+                                   "metadata.state_identity.source.native_1rdm_comparison.max_abs_difference")
+        tolerance = _finite_float(comparison["absolute_tolerance"],
+                                  "metadata.state_identity.source.native_1rdm_comparison.absolute_tolerance")
+        if difference < 0.0 or tolerance < 0.0 or tolerance > 1.0e-12 or difference > tolerance:
+            raise ResultFormatError("COSCI native 1-RDM comparison exceeds its absolute tolerance")
+        expected_symmetry = state.get("symmetry")
+        if type(expected_symmetry) is not int or expected_symmetry != native["symmetry_index"]:
+            raise ResultFormatError("COSCI native symmetry differs from state_1rdm")
+    elif native["density_kind"] == "KRCI_LUCIAREL_UNRELAXED":
+        optional = {"density_source", "restart_provenance"}
+        _require_keys(source, common | optional, common | optional, "metadata.state_identity.source")
+        if (native["symmetry_index_role"] != "solver_symmetry_index"
+                or wfx["container_1rdm_kind"] != native["density_kind"]
+                or wfx["kramers_1rdm_kind"] != native["density_kind"]
+                or source["artifact_kind"] != "LUCIAREL_NATIVE_CHECKPOINT"
+                or source["program"] != "DIRAC LUCIAREL/KRCI"):
+            raise ResultFormatError("LUCIAREL state identity has inconsistent native/container/source labels")
+        luciarel = metadata.get("krci_luciarel_density")
+        if not isinstance(luciarel, dict):
+            raise ResultFormatError("LUCIAREL state identity requires native density provenance")
+        for source_key, record_key in (("checkpoint_sha256", "checkpoint_sha256"),
+                                       ("checkpoint_basename", "checkpoint_basename"),
+                                       ("density_source", "density_source"),
+                                       ("restart_provenance", "restart_provenance")):
+            if source[source_key] != luciarel.get(record_key):
+                raise ResultFormatError(f"LUCIAREL state identity {source_key} differs from native provenance")
+        if (type(state.get("solver_symmetry_index")) is not int
+                or type(luciarel.get("state_root")) is not int
+                or type(luciarel.get("solver_symmetry_index")) is not int
+                or type(luciarel.get("wfx_state")) is not int
+                or luciarel.get("state_root") != native["root"]
+                or luciarel.get("solver_symmetry_index") != native["symmetry_index"]
+                or luciarel.get("wfx_state") != native["wfx_ordinal"]
+                or luciarel.get("rdm_kind") != native["density_kind"]):
+            raise ResultFormatError("LUCIAREL native state differs from state_identity")
+        if state.get("solver_symmetry_index") != native["symmetry_index"]:
+            raise ResultFormatError("LUCIAREL native symmetry differs from state_1rdm")
+    else:
+        raise ResultFormatError("metadata.state_identity density kind is not supported by the strict state gate")
 
 
 def _shape_dims(shape: Any, where: str) -> tuple[int, ...]:
@@ -295,6 +464,7 @@ def validate_document(document: Any) -> dict[str, Any]:
 
     if "metadata" in doc and not isinstance(doc["metadata"], dict):
         raise ResultFormatError("metadata must be a JSON object")
+    _validate_state_identity(doc)
     return doc
 
 
@@ -353,6 +523,33 @@ def _manifest_h5_path(manifest_path: Path, filename: str) -> Path:
     return manifest_path.resolve().parent / filename
 
 
+def _validate_hdf5_state_identity(h5: Any, doc: dict[str, Any]) -> None:
+    metadata = doc.get("metadata")
+    identity = metadata.get("state_identity") if isinstance(metadata, dict) else None
+    attr_json = h5.attrs.get("qtaim_state_identity_json")
+    attr_digest = h5.attrs.get("qtaim_state_identity_sha256")
+    if identity is None:
+        if attr_json is not None or attr_digest is not None:
+            raise ResultFormatError("HDF5 sidecar has a state identity absent from its manifest")
+        return
+    if attr_json is None or attr_digest is None:
+        raise ResultFormatError("HDF5 sidecar lacks the state identity declared by its manifest")
+    if isinstance(attr_json, bytes):
+        try:
+            attr_json = attr_json.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ResultFormatError("HDF5 state identity attribute is not UTF-8") from exc
+    if isinstance(attr_digest, bytes):
+        try:
+            attr_digest = attr_digest.decode("ascii")
+        except UnicodeDecodeError as exc:
+            raise ResultFormatError("HDF5 state identity digest attribute is not ASCII") from exc
+    expected_json = _canonical_state_identity(identity)
+    expected_digest = hashlib.sha256(expected_json.encode("utf-8")).hexdigest()
+    if attr_json != expected_json or attr_digest != expected_digest:
+        raise ResultFormatError("HDF5 state identity attributes differ from the JSON manifest")
+
+
 def pack_hdf5(document: Any, manifest_path: str | os.PathLike[str], hdf5_filename: str,
               *, overwrite: bool = False) -> dict[str, Any]:
     """Move inline arrays to a new sibling HDF5 file and write the JSON manifest.
@@ -381,6 +578,13 @@ def pack_hdf5(document: Any, manifest_path: str | os.PathLike[str], hdf5_filenam
     try:
         with h5py.File(temp_path, "w") as h5:
             group = h5.create_group("arrays")
+            identity = doc.get("metadata", {}).get("state_identity")
+            if identity is not None:
+                identity_json = _canonical_state_identity(identity)
+                h5.attrs["qtaim_state_identity_json"] = identity_json
+                h5.attrs["qtaim_state_identity_sha256"] = hashlib.sha256(
+                    identity_json.encode("utf-8")
+                ).hexdigest()
             for name, descriptor in doc["arrays"].items():
                 values = _float64_values(descriptor["data"], descriptor["shape"], f"arrays.{name}")
                 dataset = group.create_dataset(name, data=np.asarray(values, dtype=np.dtype("<f8")).reshape(
@@ -429,6 +633,7 @@ def validate_hdf5(document: Any, manifest_path: str | os.PathLike[str]) -> dict[
                 if not h5_path.is_file():
                     raise ResultFormatError(f"HDF5 file for arrays.{name} does not exist: {h5_path}")
                 opened[h5_path] = h5py.File(h5_path, "r")
+                _validate_hdf5_state_identity(opened[h5_path], doc)
             h5 = opened[h5_path]
             dataset_path = storage["dataset"]
             current = ""

@@ -10,6 +10,8 @@
 
 #include "qtaim_internal.h"
 
+#include <errno.h>
+
 int32_t qtaim_keith_type_to_lxyz(int32_t ptype, int32_t *lxyz_out3)
 {
     static const int32_t tab35[35][3] = {
@@ -571,6 +573,72 @@ static int qtaim_wfx_is_spin_free(const char *buf)
     return strcmp(h, "LEVY-LEBLOND") == 0 || strcmp(h, "LEVY_LEBLOND") == 0 || strcmp(h, "SF-X2C") == 0;
 }
 
+static int32_t qtaim_wfx_select_rdm(const char *section, int32_t want_state, int32_t want_kind,
+                                    const char **data, int32_t *state, int32_t *kind)
+{
+    const char section_end[] = "</State Specific 1-RDMs>";
+    const char block_open[] = "<RDM Block>";
+    const char block_end[] = "</RDM Block>";
+    const char *end = strstr(section, section_end);
+    if (!end || (want_state && strstr(end + sizeof(section_end) - 1, "<State Specific 1-RDMs>"))) {
+        return QTAIM_ERR_PARSE;
+    }
+
+    const char *open = strstr(section, block_open);
+    while (open && open < end) {
+        const char *header = open + sizeof(block_open) - 1;
+        const char *close = strstr(header, block_end);
+        const char *next = strstr(header, block_open);
+        if (!close || close >= end || (next && next < close)) return QTAIM_ERR_PARSE;
+        while (header < close && isspace((unsigned char)*header)) ++header;
+        const char *line = strchr(header, '\n');
+        if (!line || line >= close) return QTAIM_ERR_PARSE;
+
+        char *number_end = NULL;
+        errno = 0;
+        long ordinal = strtol(header, &number_end, 10);
+        if (number_end == header || number_end >= line || !isspace((unsigned char)*number_end) ||
+            errno == ERANGE || ordinal < 1 || ordinal > INT32_MAX) return QTAIM_ERR_PARSE;
+        const char *word = number_end;
+        while (word < line && isspace((unsigned char)*word)) ++word;
+        const char *word_end = word;
+        while (word_end < line && !isspace((unsigned char)*word_end)) ++word_end;
+        if (word == word_end) return QTAIM_ERR_PARSE;
+        const char *rest = word_end;
+        while (rest < line && isspace((unsigned char)*rest)) ++rest;
+        if (rest != line) return QTAIM_ERR_PARSE;
+
+        size_t len = (size_t)(word_end - word);
+        int32_t found_kind = 0;
+        if (len == sizeof("CI_UNRELAXED") - 1 && memcmp(word, "CI_UNRELAXED", len) == 0) {
+            found_kind = QTAIM_WFX_CI_UNRELAXED;
+        } else if (len == sizeof("ZVEC_RELAXED") - 1 && memcmp(word, "ZVEC_RELAXED", len) == 0) {
+            found_kind = QTAIM_WFX_ZVEC_RELAXED;
+        }
+        if (want_state && !found_kind) return QTAIM_ERR_PARSE;
+
+        if (want_state ? ordinal == want_state && found_kind == want_kind : found_kind > *kind) {
+            if (want_state && *data) return QTAIM_ERR_PARSE;
+            *data = line + 1;
+            *state = (int32_t)ordinal;
+            *kind = found_kind;
+        }
+        open = next;
+    }
+    return want_state && !*data ? QTAIM_ERR_UNSUPPORTED : QTAIM_OK;
+}
+
+static int qtaim_wfx_symmetric_rdm(const double *rdm, int32_t n_mo)
+{
+    for (int32_t row = 1; row < n_mo; ++row) {
+        for (int32_t col = 0; col < row; ++col) {
+            double a = rdm[(size_t)row * n_mo + col], b = rdm[(size_t)col * n_mo + row];
+            if (fabs(a - b) > 1e-12 * fmax(1.0, fmax(fabs(a), fabs(b)))) return 0;
+        }
+    }
+    return 1;
+}
+
 /* <Molecular Orbital Spin Types>, one line per listed orbital: "Alpha", "Beta" or "Alpha and Beta". Singly occupied
  * orbitals labelled with both spins take one spin only if the alpha and beta electron counts force it (all of them
  * parallel). Returns NULL when the file labels nothing; *bad is set if the block cannot be read. */
@@ -634,7 +702,7 @@ static uint8_t *qtaim_wfx_orbital_spins(const char *buf, int32_t n_mo, int32_t n
 /* The <Active 2-RDMs> section: 1 if the handle now carries its pair density, or if it declares no active orbitals
  * (then the occupations speak for themselves); 0 if anything in it is missing, unreadable or inconsistent. */
 static int qtaim_wfx_apply_active_2rdm(qtaim_wfn *wfn, const char *buf, const double *mo_C_orig,
-                                       const double *rdm_override)
+                                       const double *rdm_override, int32_t wfx_state)
 {
     const char *p = qtaim_find_xml_tag(buf, "<Active 2-RDMs>");
     int32_t n_act = -1, n_mo = wfn->n_no;
@@ -656,6 +724,7 @@ static int qtaim_wfx_apply_active_2rdm(qtaim_wfn *wfn, const char *buf, const do
     }
     int32_t state = 0;
     ok = ok && qtaim_expect(&p, "<2RDM Block>") && qtaim_read_ints(&p, 1, &state) &&
+         (!wfx_state || state == wfx_state) &&
          qtaim_read_reals(&p, n4, p2_act) && qtaim_expect(&p, "</2RDM Block>");
     /* every other orbital is doubly occupied or empty */
     int32_t n_inact = 0;
@@ -884,11 +953,13 @@ static qtaim_wfn *qtaim_parse_wfn_or_wide(
     return wfn;
 }
 
-qtaim_wfn *qtaim_wfn_load_file(
+static qtaim_wfn *qtaim_wfn_load_file_selected(
     const char *path,
     int32_t *format_out,
     double *ortho_err_out,
     int32_t *perm_repaired_out,
+    int32_t want_state,
+    int32_t want_kind,
     int32_t *status_out)
 {
     if (status_out) *status_out = QTAIM_OK;
@@ -925,6 +996,11 @@ qtaim_wfn *qtaim_wfn_load_file(
 
     /* Dispatch between XML-like .wfx / QTAIM-WFX-3.0 and .wfn / Wide-WFN */
     if (!strstr(buf, "<Number of Nuclei>")) {
+        if (want_state) {
+            free(buf);
+            if (status_out) *status_out = QTAIM_ERR_UNSUPPORTED;
+            return NULL;
+        }
         qtaim_wfn *res = qtaim_parse_wfn_or_wide(buf, format_out, ortho_err_out, perm_repaired_out, status_out);
         free(buf);
         return res;
@@ -966,6 +1042,11 @@ qtaim_wfn *qtaim_wfn_load_file(
     const char *p_ext_mo = qtaim_find_xml_tag(buf, "<Extended MO Count>");
     const char *p_ext_cf = qtaim_find_xml_tag(buf, "<Extended MO Primitive Coefficients>");
     const char *p_ss_rdm = qtaim_find_xml_tag(buf, "<State Specific 1-RDMs>");
+    if (want_state && (!p_ss_rdm || !p_ext_mo || !p_ext_cf)) {
+        free(buf);
+        if (status_out) *status_out = p_ss_rdm ? QTAIM_ERR_PARSE : QTAIM_ERR_UNSUPPORTED;
+        return NULL;
+    }
     int32_t n_mo = (p_ext_mo && p_ext_cf && p_ss_rdm) ? (int32_t)strtol(p_ext_mo, NULL, 10) : n_mo_occ;
 
     if (!qtaim_counts_ok(n_atoms, n_prims, n_mo, strlen(buf)) || n_mo_occ <= 0 || n_mo_occ > n_mo) {
@@ -989,6 +1070,7 @@ qtaim_wfn *qtaim_wfn_load_file(
                                                              : "</Molecular Orbital Primitive Coefficients>";
     int32_t *p_lxyz = NULL;
     double *rdm_override = NULL;
+    int32_t wfx_state = 0, density_kind = 0;
     int32_t fail = QTAIM_OK;
 
     if (!Z || !xyz || !p_ctr || !p_typ || !p_exp || !occ || !mo_C) {
@@ -1039,17 +1121,20 @@ qtaim_wfn *qtaim_wfn_load_file(
         }
     }
 
-    /* Optional <State Specific 1-RDMs> (prefer ZVEC_RELAXED if present, else first <RDM Block>) */
     if (fail == QTAIM_OK && p_ss_rdm && p_ext_mo && p_ext_cf) {
-        const char *end = strstr(p_ss_rdm, "</State Specific 1-RDMs>");
-        const char *blk = strstr(p_ss_rdm, "ZVEC_RELAXED");
-        if (!blk || blk > end) blk = strstr(p_ss_rdm, "CI_UNRELAXED");
-        if (blk && blk < end) {
-            const char *p = strchr(blk, '\n');
+        const char *p = NULL;
+        fail = qtaim_wfx_select_rdm(p_ss_rdm, want_state, want_kind, &p, &wfx_state, &density_kind);
+        if (fail == QTAIM_OK && p) {
             size_t n2 = (size_t)n_mo * (size_t)n_mo;
-            rdm_override = n2 <= strlen(buf) ? (double *)calloc(n2, sizeof(double)) : NULL;
-            if (!p || !rdm_override || !qtaim_read_reals(&p, n2, rdm_override) || !qtaim_expect(&p, "</RDM Block>")) {
+            if (n2 > strlen(p)) {
                 fail = QTAIM_ERR_PARSE;
+            } else {
+                rdm_override = (double *)calloc(n2, sizeof(double));
+                if (!rdm_override) fail = QTAIM_ERR_NOMEM;
+                else if (!qtaim_read_reals(&p, n2, rdm_override) || !qtaim_expect(&p, "</RDM Block>") ||
+                         (want_state && !qtaim_wfx_symmetric_rdm(rdm_override, n_mo))) {
+                    fail = QTAIM_ERR_PARSE;
+                }
             }
         }
     }
@@ -1079,6 +1164,8 @@ qtaim_wfn *qtaim_wfn_load_file(
     free(p_ctr); free(p_typ); free(p_exp); free(p_lxyz);
 
     if (wfn) {
+        wfn->wfx_state = wfx_state;
+        wfn->wfx_density_kind = density_kind;
         if (bad_spin && wfn->nelec > 1.0 + 1e-10) {
             wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
@@ -1095,9 +1182,12 @@ qtaim_wfn *qtaim_wfn_load_file(
                 qtaim_wfn_mark_pair_unavailable(wfn);
             }
         }
-        /* Optional <Active 2-RDMs> / <2RDM Block> (QTAIM-WFX-3.0 correlated cumulant 3D IQA) */
-        if (strstr(buf, "<Active 2-RDMs>") && (!spinor || spin_free) &&
-            !qtaim_wfx_apply_active_2rdm(wfn, buf, mo_C_orig, rdm_override) && wfn->nelec > 1.0 + 1e-10) {
+        /* Active pair data belong to the expectation density and the same WFX state. */
+        int pair_unavailable = density_kind == QTAIM_WFX_ZVEC_RELAXED;
+        if (!pair_unavailable && strstr(buf, "<Active 2-RDMs>") && (!spinor || spin_free)) {
+            pair_unavailable = !qtaim_wfx_apply_active_2rdm(wfn, buf, mo_C_orig, rdm_override, wfx_state);
+        }
+        if (pair_unavailable && wfn->nelec > 1.0 + 1e-10) {
             /* a correlated pair density that could not be used is not replaced by an exchange formula */
             wfn->no_exchange = 1;
             qtaim_wfn_mark_pair_unavailable(wfn);
@@ -1162,9 +1252,33 @@ qtaim_wfn *qtaim_wfn_load_file(
     return wfn;
 }
 
+qtaim_wfn *qtaim_wfn_load_file(const char *path, int32_t *format_out, double *ortho_err_out,
+                               int32_t *perm_repaired_out, int32_t *status_out)
+{
+    return qtaim_wfn_load_file_selected(path, format_out, ortho_err_out, perm_repaired_out, 0, 0, status_out);
+}
+
 qtaim_wfn *qtaim_wfn_load_wfx(const char *wfx_path, int32_t *status_out)
 {
     return qtaim_wfn_load_file(wfx_path, NULL, NULL, NULL, status_out);
+}
+
+qtaim_wfn *qtaim_wfn_load_wfx_state(const char *path, int32_t wfx_state, int32_t density_kind,
+                                   int32_t *status_out)
+{
+    if (wfx_state <= 0 || (density_kind != QTAIM_WFX_CI_UNRELAXED && density_kind != QTAIM_WFX_ZVEC_RELAXED)) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    return qtaim_wfn_load_file_selected(path, NULL, NULL, NULL, wfx_state, density_kind, status_out);
+}
+
+int32_t qtaim_wfn_get_wfx_state(const qtaim_wfn *wfn, int32_t *wfx_state_out, int32_t *density_kind_out)
+{
+    if (!wfn || !wfx_state_out || !density_kind_out) return QTAIM_ERR_ARG;
+    *wfx_state_out = wfn->wfx_state;
+    *density_kind_out = wfn->wfx_density_kind;
+    return wfn->wfx_state ? QTAIM_OK : QTAIM_ERR_UNSUPPORTED;
 }
 
 /* Unfold contracted/spherical AOs into unnormalized Keith Cartesian primitives for Wide-WFN / WFX-3.0 export */

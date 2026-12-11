@@ -13,6 +13,7 @@
 BeginPackage["QTAIMC`"];
 
 qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public QTAIM.h C17 functions via ForeignFunctionLoad.";
+qtaimCEvalWFXDensityBatch::usage = "qtaimCEvalWFXDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder, needKin, backend, nThreads] loads, evaluates, and releases an explicitly selected WFX state. densityKind is 1 or \"CI_UNRELAXED\" (1), or 2 or \"ZVEC_RELAXED\" (2); the result reports the selected file-local state identity.";
 qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
 qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
 qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
@@ -50,6 +51,7 @@ If[!AssociationQ[$ffiSigs], $ffiSigs = <||>];
 
 ptrDoubleType = "RawPointer"::["CDouble"];
 ptrInt32Type  = "RawPointer"::["CInt"];
+ptrByteType   = "RawPointer"::["UnsignedInteger8"];
 
 $ffiSigs = <|
   "verMaj"        -> {"qtaim_version_major", {} -> "CInt"},
@@ -61,6 +63,8 @@ $ffiSigs = <|
   "lToKeith"      -> {"qtaim_lxyz_to_keith_type", {"CInt", "CInt", "CInt"} -> "CInt"},
   "ctxCreate"     -> {"qtaim_ctx_create", {"CInt", "CInt"} -> "OpaqueRawPointer"},
   "ctxDestroy"    -> {"qtaim_ctx_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "wfnLoadWFXState" -> {"qtaim_wfn_load_wfx_state", {ptrByteType, "CInt", "CInt", ptrInt32Type} -> "OpaqueRawPointer"},
+  "wfnGetWFXState"  -> {"qtaim_wfn_get_wfx_state", {"OpaqueRawPointer", ptrInt32Type, ptrInt32Type} -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
       "CInt", ptrDoubleType, ptrDoubleType,
@@ -161,6 +165,70 @@ qtaimCVersion[] := <|
 
 qtaimCLinalgTier[] := ffi["linalgTier"][];
 
+qtaimWFXDensityKindCode[kind_Integer] /; MemberQ[{1, 2}, kind] := kind;
+qtaimWFXDensityKindCode["CI_UNRELAXED"] := 1;
+qtaimWFXDensityKindCode["ZVEC_RELAXED"] := 2;
+qtaimWFXDensityKindCode[_] := Missing["InvalidDensityKind"];
+
+qtaimWFXDensityKindName[1] := "CI_UNRELAXED";
+qtaimWFXDensityKindName[2] := "ZVEC_RELAXED";
+qtaimWFXDensityKindName[0] := None;
+qtaimWFXDensityKindName[_] := "UNKNOWN";
+
+qtaimCWFXStatePath[path_String] := RawMemoryExport[Join[ToCharacterCode[path, "UTF-8"], {0}], "UnsignedInteger8"];
+
+getCWFXState[handle_] := Module[{pState, pKind, rc, state, kind},
+  pState = allocZeroInt32[1];
+  pKind = allocZeroInt32[1];
+  rc = ffi["wfnGetWFXState"][handle, pState, pKind];
+  state = First[RawMemoryImport[pState, {"List", 1}]];
+  kind = First[RawMemoryImport[pKind, {"List", 1}]];
+  If[rc != 0,
+    Return[Failure["CWFXStateInfoError", <|"Code" -> rc, "wfxStateOrdinal" -> state,
+      "densityKindCode" -> kind, "densityKind" -> qtaimWFXDensityKindName[kind]|>], Module]
+  ];
+  <|"status" -> rc, "wfxStateOrdinal" -> state, "densityKindCode" -> kind,
+    "densityKind" -> qtaimWFXDensityKindName[kind]|>
+];
+
+withCWFXState[path_String, stateOrdinal_Integer, densityKind_, bodyFn_] := Module[
+  {kindCode, pPath, pStatus, loadFn, getFn, destroyFn, handle, status, info, result},
+  kindCode = qtaimWFXDensityKindCode[densityKind];
+  If[stateOrdinal <= 0 || stateOrdinal > 2147483647 || !IntegerQ[kindCode] || StringContainsQ[path, FromCharacterCode[0]],
+    Return[Failure["InvalidCWFXStateRequest", <|"Path" -> path, "wfxStateOrdinal" -> stateOrdinal,
+      "densityKind" -> densityKind|>], Module]
+  ];
+  loadFn = Quiet@Check[ffi["wfnLoadWFXState"], $Failed];
+  getFn = Quiet@Check[ffi["wfnGetWFXState"], $Failed];
+  destroyFn = Quiet@Check[ffi["wfnDestroy"], $Failed];
+  If[loadFn === $Failed || FailureQ[loadFn] || getFn === $Failed || FailureQ[getFn] ||
+      destroyFn === $Failed || FailureQ[destroyFn],
+    Return[Failure["CWFXStateAPIUnavailable", <|"Path" -> path, "Version" -> qtaimCVersion[]|>], Module]
+  ];
+  pPath = qtaimCWFXStatePath[path];
+  pStatus = allocZeroInt32[1];
+  handle = Quiet@Check[loadFn[pPath, stateOrdinal, kindCode, pStatus], $Failed];
+  If[handle === $Failed || FailureQ[handle],
+    Return[Failure["CWFXLoadCallFailed", <|"Path" -> path, "wfxStateOrdinal" -> stateOrdinal,
+      "densityKindCode" -> kindCode|>], Module]
+  ];
+  status = First[RawMemoryImport[pStatus, {"List", 1}]];
+  If[NullRawPointerQ[handle],
+    Return[Failure["CWFXLoadError", <|"Code" -> status, "Path" -> path,
+      "wfxStateOrdinal" -> stateOrdinal, "densityKindCode" -> kindCode,
+      "densityKind" -> qtaimWFXDensityKindName[kindCode]|>], Module]
+  ];
+  info = getCWFXState[handle];
+  If[FailureQ[info] || status != 0 || info["wfxStateOrdinal"] =!= stateOrdinal || info["densityKindCode"] =!= kindCode,
+    destroyFn[handle];
+    Return[Failure["CWFXStateIdentityMismatch", <|"Code" -> If[FailureQ[info], info[[2]]["Code"], status],
+      "RequestedStateOrdinal" -> stateOrdinal, "RequestedDensityKindCode" -> kindCode,
+      "Selected" -> info|>], Module]
+  ];
+  Internal`WithLocalSettings[Null, result = bodyFn[handle, info], destroyFn[handle]];
+  result
+];
+
 qtaimCShellNComp[l_Integer, cart_Integer] := ffi["ncomp"][l, cart];
 
 qtaimCKeithTypeToLXYZ[ptype_Integer] := Module[{pOut, rc},
@@ -171,6 +239,14 @@ qtaimCKeithTypeToLXYZ[ptype_Integer] := Module[{pOut, rc},
 ];
 
 qtaimCLXYZToKeithType[{lx_Integer, ly_Integer, lz_Integer}] := ffi["lToKeith"][lx, ly, lz];
+
+qtaimCEvalWFXDensityBatch[path_String, stateOrdinal_Integer, densityKind_, pts_List,
+  derivOrder_Integer: 0, needKin_Integer: 0, backend_Integer: 2, nThreads_Integer: 2] :=
+  withCWFXState[path, stateOrdinal, densityKind, Function[{handle, info}, Module[{density},
+    density = cEvalDensityBatch[handle, pts, derivOrder, needKin, backend, nThreads];
+    If[FailureQ[density], Return[density, Module]];
+    Join[info, <|"path" -> path, "density" -> density|>]
+  ]]];
 
 qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
   nPts = Length[tList];
@@ -256,7 +332,12 @@ qtaimCEvalDensityBatch[
 ] := withCWfn[
   spec,
   Function[{wfnPtr},
-    Module[{ctx, nPts, pPts, pRho, pGrad, pHess, pLap, pG, pK, rc, rhoL, gradL, hessL, lapL, gL, kL},
+    cEvalDensityBatch[wfnPtr, pts, derivOrder, needKin, backend, nThreads]
+  ]
+];
+
+cEvalDensityBatch[wfnPtr_, pts_List, derivOrder_Integer, needKin_Integer, backend_Integer, nThreads_Integer] :=
+  Module[{ctx, nPts, pPts, pRho, pGrad, pHess, pLap, pG, pK, rc, rhoL, gradL, hessL, lapL, gL, kL},
       ctx = ffi["ctxCreate"][backend, nThreads];
       nPts = Length[pts];
       pPts  = allocDouble[pts];
@@ -287,9 +368,7 @@ qtaimCEvalDensityBatch[
         |>,
         {i, 1, nPts}
       ]
-    ]
-  ]
-];
+  ];
 
 qtaimCCertifyCriticalPoint[spec_Association, seedXYZ_List, halfWidth_: 1.*^-4] := withCWfn[
   spec,

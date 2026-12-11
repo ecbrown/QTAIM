@@ -240,5 +240,57 @@ class SelectedLuciarelPacker(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "spin provenance"):
             self.make_result(state=state, density=record)
 
+    def test_strict_selector_verifies_wfx_native_tags_and_checkpoint_digest(self):
+        native_dir = self.root / "native"
+        native_dir.mkdir()
+        checkpoint = native_dir / "native-selected.h5"
+        checkpoint.write_bytes(b"synthetic native LUCIAREL checkpoint")
+        density = luciarel_density()
+        density["checkpoint_basename"] = checkpoint.name
+        density["checkpoint_sha256"] = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+        self.wfx.write_text(
+            "<Nuclear Names>\nHe\n</Nuclear Names>\n"
+            "<State Ensemble Metadata>\n1\n"
+            " 1 8 1 1.0 -2.0 KRCI_LUCIAREL_ROOT_1_INPUT_SYM_1\n"
+            "</State Ensemble Metadata>\n"
+            "<State Specific 1-RDMs>\n<RDM Block>\n 1 KRCI_LUCIAREL_UNRELAXED\n</RDM Block>\n"
+            "</State Specific 1-RDMs>\n"
+            "<Kramers State Specific Spinor 1-RDMs>\n<KRDM Block>\n"
+            " 1 KRCI_LUCIAREL_UNRELAXED 2\n<Real Part>\n1 0 0 1\n</Real Part>\n"
+            "<Imag Part>\n0 0 0 0\n</Imag Part>\n</KRDM Block>\n"
+            "</Kramers State Specific Spinor 1-RDMs>\n"
+            "<KRCI LUCIAREL Density Provenance>\n"
+            + json.dumps(density, separators=(",", ":"))
+            + "\n</KRCI LUCIAREL Density Provenance>\n<End of WFX File>\n",
+            encoding="utf-8",
+        )
+        replay = replay_document(self.wfx, state=STATE, density=density)
+        self.replay.write_text(json.dumps(replay), encoding="utf-8")
+        document = packer.make_result(
+            self.replay, exact_state="KRCI_LUCIAREL_UNRELAXED:1:1:1", state_checkpoint=checkpoint
+        )
+        identity = document["metadata"]["state_identity"]
+        self.assertEqual(identity["native_state"]["root"], 1)
+        self.assertEqual(identity["native_state"]["symmetry_index_role"], "solver_symmetry_index")
+        self.assertEqual(identity["native_state"]["wfx_ordinal"], 1)
+        self.assertEqual(identity["wfx"]["container_1rdm_kind"], packer.LUCIAREL_KIND)
+        self.assertEqual(identity["source"]["checkpoint_sha256"], density["checkpoint_sha256"])
+
+        packed = rio.pack_hdf5(document, self.output, "strict.h5")
+        receipt = json.loads(self.output.read_text(encoding="utf-8"))
+        rio.validate_hdf5(receipt, self.output)
+        self.assertEqual(receipt["metadata"]["state_identity"], identity)
+
+        with self.assertRaisesRegex(ValueError, "selector root"):
+            packer.make_result(self.replay, exact_state="KRCI_LUCIAREL_UNRELAXED:2:1:1")
+
+        wrong_checkpoint = self.root / "wrong-checkpoint.h5"
+        wrong_checkpoint.write_bytes(b"different native checkpoint")
+        with self.assertRaisesRegex(ValueError, "checkpoint SHA-256"):
+            packer.make_result(
+                self.replay, exact_state="KRCI_LUCIAREL_UNRELAXED:1:1:1",
+                state_checkpoint=wrong_checkpoint,
+            )
+
 if __name__ == "__main__":
     unittest.main()

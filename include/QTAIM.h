@@ -409,6 +409,23 @@ QTAIM_API qtaim_wfn *qtaim_wfn_load_file(
 
 QTAIM_API qtaim_wfn *qtaim_wfn_load_wfx(const char *wfx_path, int32_t *status_out);
 
+typedef enum {
+    QTAIM_WFX_CI_UNRELAXED = 1,
+    QTAIM_WFX_ZVEC_RELAXED = 2
+} qtaim_wfx_density_kind;
+
+/* Select one <State Specific 1-RDMs> block of a scalar or supported two-component WFX.
+ * wfx_state is the positive file-local ordinal in the RDM block header. Solver root and symmetry belong to
+ * the producer's state metadata. QTAIM_ERR_UNSUPPORTED means the requested state/kind is absent or the file
+ * representation is unsupported. QTAIM_ERR_PARSE means the records are malformed or the selection is duplicated.
+ * The ordinary loader continues to prefer the first ZVEC_RELAXED block, followed by the first CI_UNRELAXED block. */
+QTAIM_API qtaim_wfn *qtaim_wfn_load_wfx_state(const char *path, int32_t wfx_state, int32_t density_kind,
+                                             int32_t *status_out);
+
+/* Report the 1-RDM source selected during loading. Both outputs are required. When the original file did not
+ * supply a selected 1-RDM, both outputs are zero and the function returns QTAIM_ERR_UNSUPPORTED. */
+QTAIM_API int32_t qtaim_wfn_get_wfx_state(const qtaim_wfn *wfn, int32_t *wfx_state_out, int32_t *density_kind_out);
+
 /* Export free-form Wide-WFN (no Fortran *** column overflow) and QTAIM-WFX-3.0 */
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);

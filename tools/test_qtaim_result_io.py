@@ -40,6 +40,71 @@ def sample_document() -> dict:
 
 
 class ResultIOTest(unittest.TestCase):
+    def test_state_identity_round_trips_through_json_and_hdf5_root_attributes(self) -> None:
+        try:
+            import h5py  # noqa: F401
+        except ImportError:
+            self.skipTest("optional h5py dependency is not installed")
+
+        document = sample_document()
+        document["metadata"].update({
+            "density_representation": "selected_spinor_1rdm",
+            "state_1rdm": {
+                "wfx_state": 1, "root": 1, "symmetry": 17,
+                "kind": "COSCI_GOSCIP_UNRELAXED",
+            },
+            "cosci_trdm_density": {
+                "source_program": "PAMGOS", "density_kind": "COSCI_GOSCIP_UNRELAXED",
+                "state_root": 1, "state_symmetry": 17, "wfx_state": 1,
+                "symmetry_label": "1u", "source_wfx_sha256": "a" * 64,
+            },
+            "state_identity": {
+                "schema": "qtaim.state_identity.v1",
+                "native_state": {
+                    "root": 1, "symmetry_index": 17, "symmetry_index_role": "source_symmetry_index",
+                    "wfx_ordinal": 1, "density_kind": "COSCI_GOSCIP_UNRELAXED",
+                },
+                "wfx": {
+                    "sha256": "a" * 64, "container_1rdm_kind": "CI_UNRELAXED",
+                    "kramers_1rdm_kind": "COSCI_GOSCIP_UNRELAXED", "ensemble_label": "COSCI_1u_R1",
+                },
+                "source": {
+                    "program": "PAMGOS", "artifact_kind": "PAMGOS_COSCI_HDF5",
+                    "checkpoint_basename": "F-cosci.h5", "checkpoint_sha256": "b" * 64,
+                    "checkpoint_file_sha256_verified": True,
+                    "receipt": {
+                        "kind": "PAMGOS_COSCI_ROOT_MANIFEST", "sha256": "c" * 64,
+                        "checkpoint_sha256": "b" * 64,
+                        "selected_record": {
+                            "source_root": 1, "source_symmetry_index": 17, "source_symmetry_label": "1u",
+                            "wfx_sha256": "a" * 64, "wfx_source_program": "PAMGOS",
+                            "ci_vector_record_sha256": "d" * 64,
+                            "determinant_record_sha256": "e" * 64,
+                            "hdf5_active_dm1_record_sha256": "f" * 64,
+                            "mdtriv_file_sha256": "0" * 64,
+                        },
+                    },
+                    "native_1rdm_comparison": {
+                        "dimension": 20, "max_abs_difference": 0.0,
+                        "absolute_tolerance": 1.0e-12, "wfx_ordinal": 1,
+                    },
+                },
+            },
+        })
+        rio.validate_document(document)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = root / "state.json"
+            packed = rio.pack_hdf5(document, manifest, "state.h5")
+            rio.validate_hdf5(packed, manifest)
+            with h5py.File(root / "state.h5", "r+") as h5:
+                self.assertEqual(h5.attrs["qtaim_state_identity_sha256"],
+                                 hashlib.sha256(h5.attrs["qtaim_state_identity_json"].encode("utf-8")).hexdigest())
+                h5.attrs["qtaim_state_identity_json"] = "{}"
+            with self.assertRaisesRegex(rio.ResultFormatError, "state identity attributes"):
+                rio.validate_hdf5(packed, manifest)
+
     def test_json_read_write_and_hdf5_round_trip(self) -> None:
         try:
             import h5py  # noqa: F401

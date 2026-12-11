@@ -53,11 +53,377 @@ LUCIAREL_RESTART_PROVENANCE = (
     "RDM is recomputed after the current native KRCI solve; no SCF, MCDENS, "
     "GASCIP, or prior-checkpoint density is used"
 )
+COSCI_KIND = "COSCI_GOSCIP_UNRELAXED"
+COSCI_SOURCE_PROGRAMS = {"PAMGOS", "SY_PAMGOS"}
+STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def file_sha256(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def exact_state_spec(value: str) -> dict[str, Any]:
+    """Parse KIND:ROOT:SYMMETRY:WFX_ORDINAL for the strict archive gate."""
+    parts = value.split(":")
+    if len(parts) != 4:
+        raise ValueError("exact state must be KIND:ROOT:SYMMETRY:WFX_ORDINAL")
+    kind, root_text, symmetry_text, wfx_text = parts
+    if kind not in {COSCI_KIND, LUCIAREL_KIND}:
+        raise ValueError("exact state kind must be COSCI_GOSCIP_UNRELAXED or KRCI_LUCIAREL_UNRELAXED")
+    if any(not part.isdecimal() for part in (root_text, symmetry_text, wfx_text)):
+        raise ValueError("exact state root, symmetry, and WFX ordinal must be positive decimal integers")
+    root, symmetry, wfx_state = map(int, (root_text, symmetry_text, wfx_text))
+    if min(root, symmetry, wfx_state) < 1:
+        raise ValueError("exact state root, symmetry, and WFX ordinal must be positive")
+    return {"kind": kind, "root": root, "symmetry_index": symmetry, "wfx_state": wfx_state}
+
+
+def _exact_state_object(value: Any) -> dict[str, Any]:
+    if isinstance(value, str):
+        return exact_state_spec(value)
+    if (not isinstance(value, dict)
+            or set(value) != {"kind", "root", "symmetry_index", "wfx_state"}
+            or value.get("kind") not in {COSCI_KIND, LUCIAREL_KIND}
+            or any(type(value.get(key)) is not int or value[key] < 1
+                   for key in ("root", "symmetry_index", "wfx_state"))):
+        raise ValueError("exact state selector must contain kind, native root, symmetry index, and WFX ordinal")
+    return value
+
+
+def _wfx_tag(text: str, name: str) -> str:
+    matches = re.findall(
+        rf"<{re.escape(name)}\s*>(.*?)</{re.escape(name)}\s*>", text, flags=re.S | re.I
+    )
+    if len(matches) != 1:
+        raise ValueError(f"strict state verification requires exactly one WFX <{name}> block")
+    return matches[0].strip()
+
+
+def _wfx_one_record(text: str, tag: str, record_tag: str) -> tuple[int, str, list[str]]:
+    block = _wfx_tag(text, tag)
+    records = re.findall(
+        rf"<{re.escape(record_tag)}\s*>(.*?)</{re.escape(record_tag)}\s*>", block,
+        flags=re.S | re.I,
+    )
+    if len(records) != 1:
+        raise ValueError(f"strict state verification requires one <{record_tag}> in <{tag}>")
+    lines = [line.strip() for line in records[0].splitlines() if line.strip()]
+    if not lines:
+        raise ValueError(f"WFX <{record_tag}> has no header")
+    fields = lines[0].split()
+    if len(fields) < 2 or not fields[0].isdecimal():
+        raise ValueError(f"WFX <{record_tag}> has an invalid ordinal/kind header")
+    return int(fields[0]), fields[1], fields
+
+
+def _wfx_state_ensemble(text: str) -> tuple[int, list[str]]:
+    block = _wfx_tag(text, "State Ensemble Metadata")
+    lines = [line.strip() for line in block.splitlines() if line.strip()]
+    if not lines or not lines[0].isdecimal():
+        raise ValueError("WFX State Ensemble Metadata has no valid record count")
+    count = int(lines[0])
+    if count != 1 or len(lines) != count + 1:
+        raise ValueError("strict state verification requires exactly one WFX ensemble-state row")
+    fields = lines[1].split()
+    if len(fields) < 6 or not fields[0].isdecimal() or not fields[2].isdecimal():
+        raise ValueError("WFX State Ensemble Metadata row has an invalid ordinal or symmetry")
+    return int(fields[0]), fields
+
+
+def _wfx_key_values(block: str) -> dict[str, str]:
+    fields: dict[str, str] = {}
+    for line in block.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2:
+            if parts[0] in fields:
+                raise ValueError(f"duplicate WFX provenance field {parts[0]!r}")
+            fields[parts[0]] = parts[1].strip()
+    return fields
+
+
+def _require_digest(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+        raise ValueError(f"{where} must be a lowercase SHA-256 digest")
+    return value
+
+
+def _wfx_state_identity(path: Path, state: dict[str, Any]) -> dict[str, Any]:
+    """Read the container and native state labels written into the selected WFX."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        raise ValueError(f"strict state verification could not read UTF-8 WFX: {path}") from exc
+
+    wfx_state, ensemble_row = _wfx_state_ensemble(text)
+    container_ordinal, container_kind, _ = _wfx_one_record(
+        text, "State Specific 1-RDMs", "RDM Block"
+    )
+    kramers_ordinal, native_kind, _ = _wfx_one_record(
+        text, "Kramers State Specific Spinor 1-RDMs", "KRDM Block"
+    )
+    if (wfx_state != state["wfx_state"] or container_ordinal != wfx_state
+            or kramers_ordinal != wfx_state):
+        raise ValueError("WFX ordinal differs between the state ensemble and 1-RDM blocks")
+
+    if state["kind"] == COSCI_KIND:
+        provenance = _wfx_key_values(_wfx_tag(text, "COSCI TRDM Density Provenance"))
+        required = {
+            "source_program", "density_kind", "density_type", "wfx_state", "state_root",
+            "state_symmetry", "symmetry_label",
+        }
+        if not required <= provenance.keys():
+            raise ValueError("COSCI WFX lacks complete producer-specific density provenance")
+        if (container_kind != "CI_UNRELAXED" or native_kind != COSCI_KIND
+                or provenance["source_program"] not in COSCI_SOURCE_PROGRAMS
+                or provenance["density_kind"] != COSCI_KIND
+                or provenance["density_type"] != "CI_UNRELAXED_DIAGONAL_STANDALONE_COSCI_GOSCIP_1RDM"
+                or provenance["wfx_state"] != str(state["wfx_state"])
+                or provenance["state_root"] != str(state["root"])
+                or provenance["state_symmetry"] != str(state["symmetry_index"])
+                or ensemble_row[2] != str(state["symmetry_index"])
+                or not ensemble_row[-1].endswith(f"_R{state['root']}")):
+            raise ValueError("COSCI WFX container tag, native density kind, root, or symmetry disagrees")
+        return {
+            "container_1rdm_kind": container_kind,
+            "native_kramers_1rdm_kind": native_kind,
+            "source_program": provenance["source_program"],
+            "native_density_kind": provenance["density_kind"],
+            "symmetry_label": provenance["symmetry_label"],
+            "ensemble_label": ensemble_row[-1],
+            "wfx_provenance": provenance,
+        }
+
+    try:
+        provenance = json.loads(_wfx_tag(text, "KRCI LUCIAREL Density Provenance"))
+    except json.JSONDecodeError as exc:
+        raise ValueError("LUCIAREL WFX native provenance is not valid JSON") from exc
+    if not isinstance(provenance, dict):
+        raise ValueError("LUCIAREL WFX native provenance must be an object")
+    if (container_kind != LUCIAREL_KIND or native_kind != LUCIAREL_KIND
+            or provenance.get("wfx_state") != state["wfx_state"]
+            or provenance.get("state_root") != state["root"]
+            or provenance.get("solver_symmetry_index") != state["symmetry_index"]
+            or provenance.get("rdm_kind") != LUCIAREL_KIND
+            or ensemble_row[2] != str(provenance.get("input_symmetry_index"))
+            or f"_ROOT_{state['root']}_INPUT_SYM_{provenance.get('input_symmetry_index')}"
+            not in ensemble_row[-1]):
+        raise ValueError("LUCIAREL WFX container tag, native density kind, root, or symmetry disagrees")
+    return {
+        "container_1rdm_kind": container_kind,
+        "native_kramers_1rdm_kind": native_kind,
+        "source_program": "DIRAC LUCIAREL/KRCI",
+        "native_density_kind": provenance["rdm_kind"],
+        "symmetry_label": None,
+        "ensemble_label": ensemble_row[-1],
+        "wfx_provenance": provenance,
+    }
+
+
+def _cosci_source_identity(receipt_path: Path, state: dict[str, Any], actual_wfx_sha: str,
+                           cosci: dict[str, Any], wfx_path: Path) -> dict[str, Any]:
+    try:
+        receipt_bytes = receipt_path.read_bytes()
+        receipt = json.loads(receipt_bytes)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read COSCI native root receipt: {receipt_path}") from exc
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("roots"), list):
+        raise ValueError("COSCI source receipt must contain the native roots table")
+    checkpoint_digest = _require_digest(receipt.get("checkpoint_hdf5_sha256"),
+                                        "COSCI checkpoint_hdf5_sha256")
+    checkpoint_value = receipt.get("checkpoint_hdf5_path")
+    if not isinstance(checkpoint_value, str) or not checkpoint_value:
+        raise ValueError("COSCI source receipt has no checkpoint_hdf5_path")
+    checkpoint_path = Path(checkpoint_value)
+    if not checkpoint_path.is_absolute():
+        checkpoint_path = receipt_path.parent / checkpoint_path
+    try:
+        checkpoint_path = checkpoint_path.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError("COSCI checkpoint named by the native receipt is not available for hash verification") from exc
+    if file_sha256(checkpoint_path) != checkpoint_digest:
+        raise ValueError("COSCI native checkpoint SHA-256 differs from its root receipt")
+
+    candidates = [row for row in receipt["roots"]
+                  if isinstance(row, dict)
+                  and row.get("source_root") == state["root"]
+                  and row.get("source_symmetry_index") == state["symmetry_index"]]
+    if len(candidates) != 1:
+        raise ValueError("COSCI native receipt does not uniquely identify the requested root and symmetry")
+    row = candidates[0]
+    row_wfx_sha = _require_digest(row.get("wfx_sha256"), "COSCI native root WFX SHA-256")
+    if row_wfx_sha != actual_wfx_sha:
+        raise ValueError("COSCI native root receipt selects a different WFX digest")
+    if row.get("selector_verified_by_high_index_group_and_paired_output") is not True:
+        raise ValueError("COSCI native root receipt lacks the selector verification flag")
+
+    for key in ("ci_vector_record_sha256", "determinant_record_sha256",
+                "hdf5_active_dm1_record_sha256", "mdtriv_file_sha256"):
+        _require_digest(row.get(key), f"COSCI native root {key}")
+    if row.get("wfx_source_program") != cosci.get("source_program"):
+        raise ValueError("COSCI native receipt and selected density name different producers")
+    if row.get("source_symmetry_label") != cosci.get("symmetry_label"):
+        raise ValueError("COSCI native receipt and selected density name different symmetry labels")
+    for record_key, receipt_key in (
+        ("checkpoint_energy_hartree", "hdf5_root_energy_hartree"),
+        ("paired_output_energy_hartree", "paired_dirac_output_energy_hartree"),
+    ):
+        if not math.isclose(finite(cosci.get(record_key), f"COSCI {record_key}"),
+                            finite(row.get(receipt_key), f"COSCI {receipt_key}"),
+                            rel_tol=1.0e-12, abs_tol=1.0e-12):
+            raise ValueError(f"COSCI native receipt {receipt_key} differs from the selected density")
+
+    try:
+        from dirac_cosci_state import verify_cosci_state_matrix
+    except ImportError as exc:
+        raise ValueError("strict COSCI state verification requires tools/dirac_cosci_state.py") from exc
+    comparison = verify_cosci_state_matrix(checkpoint_path, wfx_path, state["symmetry_index"], state["root"])
+    if (not isinstance(comparison, dict)
+            or type(comparison.get("dimension")) is not int or comparison["dimension"] < 1
+            or type(comparison.get("wfx_ordinal")) is not int
+            or comparison["wfx_ordinal"] != state["wfx_state"]):
+        raise ValueError("COSCI native-to-WFX matrix verifier returned an invalid identity record")
+    maximum_difference = finite(comparison.get("max_abs_difference"),
+                                "COSCI native-to-WFX matrix maximum difference")
+    absolute_tolerance = finite(comparison.get("absolute_tolerance"),
+                                "COSCI native-to-WFX matrix tolerance")
+    if maximum_difference < 0.0 or absolute_tolerance < 0.0 or maximum_difference > absolute_tolerance:
+        raise ValueError("COSCI native-to-WFX matrix comparison exceeds its absolute tolerance")
+    comparison = {
+        "dimension": comparison["dimension"],
+        "max_abs_difference": maximum_difference,
+        "absolute_tolerance": absolute_tolerance,
+        "wfx_ordinal": comparison["wfx_ordinal"],
+    }
+
+    selected_record = {
+        "source_root": state["root"],
+        "source_symmetry_index": state["symmetry_index"],
+        "source_symmetry_label": row["source_symmetry_label"],
+        "wfx_sha256": row_wfx_sha,
+        "wfx_source_program": row["wfx_source_program"],
+        "ci_vector_record_sha256": row["ci_vector_record_sha256"],
+        "determinant_record_sha256": row["determinant_record_sha256"],
+        "hdf5_active_dm1_record_sha256": row["hdf5_active_dm1_record_sha256"],
+        "mdtriv_file_sha256": row["mdtriv_file_sha256"],
+    }
+    return {
+        "program": cosci["source_program"],
+        "artifact_kind": "PAMGOS_COSCI_HDF5",
+        "checkpoint_basename": checkpoint_path.name,
+        "checkpoint_sha256": checkpoint_digest,
+        "checkpoint_file_sha256_verified": True,
+        "receipt": {
+            "kind": "PAMGOS_COSCI_ROOT_MANIFEST",
+            "sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+            "checkpoint_sha256": checkpoint_digest,
+            "selected_record": selected_record,
+        },
+        "native_1rdm_comparison": comparison,
+    }
+
+
+def _luciarel_source_identity(replay_path: Path, luciarel: dict[str, Any],
+                              checkpoint_override: Path | None = None) -> dict[str, Any]:
+    checkpoint_digest = _require_digest(luciarel.get("checkpoint_sha256"),
+                                        "LUCIAREL checkpoint_sha256")
+    basename = luciarel.get("checkpoint_basename")
+    if not isinstance(basename, str) or not basename or Path(basename).name != basename:
+        raise ValueError("LUCIAREL checkpoint_basename must name one local file")
+    checkpoint_path = checkpoint_override or (replay_path.parent / basename)
+    try:
+        checkpoint_path = checkpoint_path.resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError("LUCIAREL checkpoint named by the density record is not available for hash verification") from exc
+    if file_sha256(checkpoint_path) != checkpoint_digest:
+        raise ValueError("LUCIAREL checkpoint SHA-256 differs from its density record")
+    return {
+        "program": "DIRAC LUCIAREL/KRCI",
+        "artifact_kind": "LUCIAREL_NATIVE_CHECKPOINT",
+        "checkpoint_basename": basename,
+        "checkpoint_sha256": checkpoint_digest,
+        "checkpoint_file_sha256_verified": True,
+        "density_source": luciarel["density_source"],
+        "restart_provenance": luciarel["restart_provenance"],
+    }
+
+
+def _strict_state_identity(metadata: dict[str, Any], replay_path: Path, wfx_path: Path,
+                           actual_wfx_sha: str, exact_state: Any,
+                           source_receipt_path: Path | None,
+                           checkpoint_override: Path | None) -> dict[str, Any]:
+    requested = _exact_state_object(exact_state)
+    state = selected_state(metadata.get("state_1rdm"))
+    if state is None or state.get("kind") != requested["kind"]:
+        raise ValueError("exact state selector density kind differs from state_1rdm")
+    if state.get("root") != requested["root"] or state.get("wfx_state") != requested["wfx_state"]:
+        raise ValueError("exact state selector root or WFX ordinal differs from state_1rdm")
+
+    if state["kind"] == COSCI_KIND:
+        symmetry_index = state.get("symmetry")
+        if type(symmetry_index) is not int or symmetry_index != requested["symmetry_index"]:
+            raise ValueError("exact state selector native symmetry differs from state_1rdm")
+        cosci = metadata.get("cosci_trdm_density")
+        if not isinstance(cosci, dict):
+            raise ValueError("exact COSCI state requires its native density provenance")
+        if source_receipt_path is None:
+            raise ValueError("exact COSCI state requires --state-source-receipt")
+        wfx_info = _wfx_state_identity(wfx_path, requested)
+        for key in ("source_program", "density_kind", "density_type", "wfx_state", "state_root",
+                    "state_symmetry", "symmetry_label"):
+            raw = wfx_info["wfx_provenance"].get(key)
+            expected = cosci.get(key)
+            if isinstance(expected, int):
+                if raw != str(expected):
+                    raise ValueError(f"COSCI WFX provenance {key} differs from the replay result")
+            elif raw != expected:
+                raise ValueError(f"COSCI WFX provenance {key} differs from the replay result")
+        if (cosci.get("kind") != COSCI_KIND or cosci.get("density_kind") != COSCI_KIND
+                or cosci.get("wfx_state") != requested["wfx_state"]
+                or cosci.get("state_root") != requested["root"]
+                or cosci.get("state_symmetry") != requested["symmetry_index"]
+                or cosci.get("source_wfx_sha256") != actual_wfx_sha):
+            raise ValueError("COSCI replay provenance differs from the exact WFX state")
+        source = _cosci_source_identity(source_receipt_path.resolve(strict=True), requested,
+                                        actual_wfx_sha, cosci, wfx_path)
+        symmetry_role = "source_symmetry_index"
+    else:
+        symmetry_index = state.get("solver_symmetry_index")
+        if type(symmetry_index) is not int or symmetry_index != requested["symmetry_index"]:
+            raise ValueError("exact state selector solver symmetry differs from state_1rdm")
+        luciarel = metadata.get("krci_luciarel_density")
+        if not isinstance(luciarel, dict):
+            raise ValueError("exact LUCIAREL state requires its native DENS1 provenance")
+        wfx_info = _wfx_state_identity(wfx_path, requested)
+        wfx_provenance = wfx_info["wfx_provenance"]
+        for key in ("checkpoint_basename", "checkpoint_sha256", "density_source", "density_was_renormalized",
+                    "idenslr_state", "input_symmetry_index", "standard_symmetry_index",
+                    "solver_symmetry_index", "n_representation_shift", "state_root", "rdm_kind", "wfx_state"):
+            if wfx_provenance.get(key) != luciarel.get(key):
+                raise ValueError(f"LUCIAREL WFX provenance {key} differs from the replay result")
+        source = _luciarel_source_identity(replay_path, luciarel, checkpoint_override)
+        if source_receipt_path is not None:
+            raise ValueError("--state-source-receipt is only supported for COSCI root manifests")
+        symmetry_role = "solver_symmetry_index"
+
+    return {
+        "schema": STATE_IDENTITY_SCHEMA,
+        "native_state": {
+            "root": requested["root"],
+            "symmetry_index": requested["symmetry_index"],
+            "symmetry_index_role": symmetry_role,
+            "wfx_ordinal": requested["wfx_state"],
+            "density_kind": requested["kind"],
+        },
+        "wfx": {
+            "sha256": actual_wfx_sha,
+            "container_1rdm_kind": wfx_info["container_1rdm_kind"],
+            "kramers_1rdm_kind": wfx_info["native_kramers_1rdm_kind"],
+            "ensemble_label": wfx_info["ensemble_label"],
+        },
+        "source": source,
+    }
 
 
 def finite(value: Any, where: str) -> float:
@@ -431,7 +797,10 @@ def _validate_cosci_signed_channels(metadata: dict[str, Any], cosci: dict[str, A
     }
 
 
-def make_result(replay_path: Path, wfx_override: Path | None = None) -> dict[str, Any]:
+def make_result(replay_path: Path, wfx_override: Path | None = None, *,
+                exact_state: Any | None = None,
+                state_source_receipt: Path | None = None,
+                state_checkpoint: Path | None = None) -> dict[str, Any]:
     replay_bytes = replay_path.read_bytes()
     replay = json.loads(replay_bytes)
     wfx_path = (wfx_override or Path(replay["wfx"])).resolve(strict=True)
@@ -482,7 +851,7 @@ def make_result(replay_path: Path, wfx_override: Path | None = None) -> dict[str
         if (not isinstance(cosci, dict) or cosci.get("kind") != state["kind"]
                 or cosci.get("density_kind") != state["kind"]
                 or cosci.get("density_type") != "CI_UNRELAXED_DIAGONAL_STANDALONE_COSCI_GOSCIP_1RDM"
-                or cosci.get("source_program") != "SY_PAMGOS"
+                or cosci.get("source_program") not in COSCI_SOURCE_PROGRAMS
                 or cosci.get("wfx_state") != 1 or cosci.get("selected_wfx_state") != 1
                 or cosci.get("state_root") != state["root"]
                 or cosci.get("selected_state_root") != state["root"]
@@ -510,6 +879,19 @@ def make_result(replay_path: Path, wfx_override: Path | None = None) -> dict[str
                 or metadata.get("density_representation") != "selected_spinor_1rdm"
                 or not isinstance(j0, dict) or j0.get("definition") != "J0 = rho_L + rho_S"):
             raise ValueError("MP2 result lacks matching total spinor density and J0 evidence")
+    if state_source_receipt is not None and exact_state is None:
+        raise ValueError("--state-source-receipt requires --exact-state")
+    if state_checkpoint is not None and exact_state is None:
+        raise ValueError("--state-checkpoint requires --exact-state")
+    state_identity = None
+    if exact_state is not None:
+        requested_state = _exact_state_object(exact_state)
+        if state_checkpoint is not None and requested_state["kind"] != LUCIAREL_KIND:
+            raise ValueError("--state-checkpoint is only supported for exact LUCIAREL states")
+        state_identity = _strict_state_identity(
+            metadata, replay_path, wfx_path, actual_wfx_sha, exact_state, state_source_receipt,
+            state_checkpoint,
+        )
     selector = "Density-gradient critical points and basins from the archived DIRAC WFX state."
     if state is not None:
         if state["kind"] == "MP2_UNRELAXED":
@@ -794,6 +1176,7 @@ def make_result(replay_path: Path, wfx_override: Path | None = None) -> dict[str
         "arrays": arrays,
         "metadata": {
             **({"state_1rdm": state} if state is not None else {}),
+            **({"state_identity": state_identity} if state_identity is not None else {}),
             **{key: metadata[key] for key in ("density_representation", "ccsdg_density", "krmc_natural_density",
                                               "krci_gascip_density", "krci_luciarel_density", "cosci_trdm_density",
                                               "mp2_unrelaxed_density", "j0_evidence")
@@ -843,8 +1226,34 @@ def main() -> int:
     parser.add_argument("output", type=Path, help="packed qtaim.result.v1 JSON manifest")
     parser.add_argument("--wfx", type=Path, help="copy of the replay's WFX with the same SHA-256")
     parser.add_argument("--hdf5", help="sibling HDF5 filename; defaults to OUTPUT stem plus .h5")
+    parser.add_argument(
+        "--exact-state", type=exact_state_spec, metavar="KIND:ROOT:SYMMETRY:WFX_ORDINAL",
+        help="require an exact native COSCI or LUCIAREL state and persist its verified identity",
+    )
+    parser.add_argument(
+        "--state-source-receipt", type=Path,
+        help="native COSCI root manifest; required with --exact-state COSCI_GOSCIP_UNRELAXED:...",
+    )
+    parser.add_argument(
+        "--state-checkpoint", type=Path,
+        help="LUCIAREL native checkpoint; use when it is not beside the replay result",
+    )
     args = parser.parse_args()
-    document = make_result(args.replay_result.resolve(strict=True), args.wfx)
+    if args.state_source_receipt is not None and args.exact_state is None:
+        parser.error("--state-source-receipt requires --exact-state")
+    if args.state_checkpoint is not None and args.exact_state is None:
+        parser.error("--state-checkpoint requires --exact-state")
+    if args.exact_state is not None:
+        is_cosci = args.exact_state["kind"] == COSCI_KIND
+        if is_cosci != (args.state_source_receipt is not None):
+            parser.error("COSCI exact state requires --state-source-receipt; LUCIAREL exact state does not use it")
+        if args.state_checkpoint is not None and is_cosci:
+            parser.error("--state-checkpoint is only supported for exact LUCIAREL states")
+    document = make_result(
+        args.replay_result.resolve(strict=True), args.wfx,
+        exact_state=args.exact_state, state_source_receipt=args.state_source_receipt,
+        state_checkpoint=args.state_checkpoint,
+    )
     hdf5_name = args.hdf5 or f"{args.output.stem}.h5"
     packed = rio.pack_hdf5(document, args.output, hdf5_name)
     rio.validate_hdf5(packed, args.output)

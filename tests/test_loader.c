@@ -64,6 +64,8 @@ static qtaim_wfn *load_edit(const char *text, const char *from, const char *to, 
     return qtaim_wfn_load_wfx(path, status);
 }
 
+static void test_wfx_state_identity(qtaim_ctx *ctx, const char *base_text);
+
 static int32_t tier_of(const qtaim_wfn *w)
 {
     int32_t t = -1;
@@ -168,6 +170,7 @@ static void test_open_shells(qtaim_ctx *ctx)
     CHECK(w && text, "He triplet reload %d", (int)st);
     if (!w || !text) return;
     check_total_energy(ctx, w, e, "He triplet (reloaded .wfx)");
+    test_wfx_state_identity(ctx, text);
 
     int nao = qtaim_wfn_nao(w);
     double *c1 = (double *)calloc((size_t)nao, sizeof(double)), *c2 = (double *)calloc((size_t)nao, sizeof(double));
@@ -361,6 +364,208 @@ static char *with_section(const char *text, const char *section)
     char *s = (char *)calloc(cap, 1);
     if (s && end) snprintf(s, cap, "%.*s%s%s", (int)(end - text), text, section, end);
     return s;
+}
+
+#define STATE_RDM(state, kind, a, b, c, d) \
+    "<RDM Block>\n " state " " kind "\n " a " " b "\n " c " " d "\n</RDM Block>\n"
+
+static char *with_extended_state_blocks(const char *text, const char *blocks)
+{
+    static const char *mo_open = "<Molecular Orbital Primitive Coefficients>";
+    static const char *mo_close = "</Molecular Orbital Primitive Coefficients>";
+    const char *mo = strstr(text, mo_open);
+    if (!mo) return NULL;
+    mo += strlen(mo_open);
+    const char *end = strstr(mo, mo_close);
+    if (!end || !strstr(mo, "<MO Number>\n 2\n</MO Number>")) return NULL;
+
+    static const char prefix[] = "<Extended MO Count>\n 2\n</Extended MO Count>\n"
+                                 "<Extended MO Primitive Coefficients>";
+    static const char between[] = "</Extended MO Primitive Coefficients>\n<State Specific 1-RDMs>\n";
+    static const char suffix[] = "</State Specific 1-RDMs>\n";
+    size_t coeff_n = (size_t)(end - mo);
+    size_t extra_cap = sizeof(prefix) - 1 + coeff_n + sizeof(between) - 1 + strlen(blocks) + sizeof(suffix);
+    char *extra = (char *)calloc(extra_cap, 1);
+    if (!extra) return NULL;
+    snprintf(extra, extra_cap, "%s%.*s%s%s%s", prefix, (int)coeff_n, mo, between, blocks, suffix);
+    char *result = with_section(text, extra);
+    free(extra);
+    return result;
+}
+
+#define STATE_WFX_PATH QTAIM_BINARY_DIR "/test_loader_state.wfx"
+
+static qtaim_wfn *load_state_text(const char *text, int32_t state, int32_t kind, int32_t *status)
+{
+    FILE *fp = fopen(STATE_WFX_PATH, "wb");
+    if (!fp) {
+        if (status) *status = QTAIM_ERR_IO;
+        return NULL;
+    }
+    size_t len = strlen(text);
+    size_t written = fwrite(text, 1, len, fp);
+    int close_status = fclose(fp);
+    int ok = written == len && close_status == 0;
+    if (!ok) {
+        if (status) *status = QTAIM_ERR_IO;
+        return NULL;
+    }
+    return qtaim_wfn_load_wfx_state(STATE_WFX_PATH, state, kind, status);
+}
+
+static void check_wfx_state(const qtaim_wfn *w, int32_t expected_state, int32_t expected_kind, const char *tag)
+{
+    int32_t state = -1, kind = -1;
+    int32_t rc = qtaim_wfn_get_wfx_state(w, &state, &kind);
+    CHECK(rc == QTAIM_OK && state == expected_state && kind == expected_kind,
+          "%s: readback status %d state %d kind %d", tag, (int)rc, (int)state, (int)kind);
+}
+
+static void check_no_wfx_state(const qtaim_wfn *w, const char *tag)
+{
+    int32_t state = -1, kind = -1;
+    int32_t rc = qtaim_wfn_get_wfx_state(w, &state, &kind);
+    CHECK(rc == QTAIM_ERR_UNSUPPORTED && state == 0 && kind == 0,
+          "%s: absent-state readback status %d state %d kind %d", tag, (int)rc, (int)state, (int)kind);
+}
+
+static void test_wfx_state_identity(qtaim_ctx *ctx, const char *base_text)
+{
+    static const char *blocks = STATE_RDM("1", "CI_UNRELAXED", "2", "0", "0", "0")
+                                STATE_RDM("1", "ZVEC_RELAXED", "0", "0", "0", "2")
+                                STATE_RDM("2", "CI_UNRELAXED", "1", "1", "1", "1")
+                                STATE_RDM("2", "ZVEC_RELAXED", "1", "-1", "-1", "1");
+    char *fixture = with_extended_state_blocks(base_text, blocks);
+    CHECK(fixture != NULL, "construct extended state-specific WFX fixture");
+    if (!fixture) return;
+
+    /* Ordinary WFX data carry no state identity. */
+    int32_t st = 0;
+    qtaim_wfn *w = load_edit(base_text, NULL, NULL, NULL, NULL, &st);
+    CHECK(w && st == QTAIM_OK, "load anonymous WFX: status %d", (int)st);
+    if (w) {
+        check_no_wfx_state(w, "anonymous WFX");
+        double rho[NPT];
+        int32_t absent = qtaim_eval_density_batch(ctx, w, NPT, PTS, 0, 0, rho, NULL, NULL, NULL, NULL, NULL);
+        CHECK(absent == QTAIM_OK, "anonymous WFX density status %d", (int)absent);
+    }
+    qtaim_wfn_destroy(w);
+
+    /* All four blocks have trace two; state and kind select four different densities. */
+    const int32_t states[4] = {1, 1, 2, 2};
+    const int32_t kinds[4] = {QTAIM_WFX_CI_UNRELAXED, QTAIM_WFX_ZVEC_RELAXED,
+                              QTAIM_WFX_CI_UNRELAXED, QTAIM_WFX_ZVEC_RELAXED};
+    double rho[4][NPT] = {{0}};
+    for (int i = 0; i < 4; ++i) {
+        st = 0;
+        w = load_state_text(fixture, states[i], kinds[i], &st);
+        CHECK(w && st == QTAIM_OK, "explicit state %d kind %d: status %d", (int)states[i], (int)kinds[i], (int)st);
+        if (w) {
+            check_wfx_state(w, states[i], kinds[i], "explicit state selection");
+            CHECK(fabs(qtaim_wfn_nelec(w) - 2.0) < 1e-10, "state %d kind %d: nelec %.12f", (int)states[i],
+                  (int)kinds[i], qtaim_wfn_nelec(w));
+            int32_t rc = qtaim_eval_density_batch(ctx, w, NPT, PTS, 0, 0, rho[i], NULL, NULL, NULL, NULL, NULL);
+            CHECK(rc == QTAIM_OK, "state %d kind %d density status %d", (int)states[i], (int)kinds[i], (int)rc);
+        }
+        qtaim_wfn_destroy(w);
+    }
+    for (int i = 0; i < 4; ++i) {
+        for (int j = i + 1; j < 4; ++j) {
+            double delta = 0.0;
+            for (int p = 0; p < NPT; ++p) delta = fmax(delta, fabs(rho[i][p] - rho[j][p]));
+            CHECK(delta > 1e-7, "state blocks %d and %d have indistinguishable densities (max delta %.3e)", i, j,
+                  delta);
+        }
+    }
+
+    /* The legacy entry point prefers the first ZVEC block even though CI appears earlier. */
+    w = load_edit(fixture, NULL, NULL, NULL, NULL, &st);
+    CHECK(w && st == QTAIM_OK, "legacy load with state blocks: status %d", (int)st);
+    if (w) {
+        check_wfx_state(w, 1, QTAIM_WFX_ZVEC_RELAXED, "legacy ZVEC preference");
+        double legacy_rho[NPT];
+        int32_t rc = qtaim_eval_density_batch(ctx, w, NPT, PTS, 0, 0, legacy_rho, NULL, NULL, NULL, NULL, NULL);
+        CHECK(rc == QTAIM_OK, "legacy state density status %d", (int)rc);
+        for (int p = 0; p < NPT; ++p) {
+            CHECK(fabs(legacy_rho[p] - rho[1][p]) < 1e-10 * (fabs(rho[1][p]) + 1.0),
+                  "legacy ZVEC density[%d] %.12e differs from explicit %.12e", p, legacy_rho[p], rho[1][p]);
+        }
+    }
+    qtaim_wfn_destroy(w);
+
+    /* Without any ZVEC block, legacy loading reports the first CI block in file order. */
+    static const char *ci_only = STATE_RDM("2", "CI_UNRELAXED", "2", "0", "0", "0")
+                                 STATE_RDM("1", "CI_UNRELAXED", "0", "0", "0", "2");
+    char *ci_fixture = with_extended_state_blocks(base_text, ci_only);
+    CHECK(ci_fixture != NULL, "construct CI-only state fixture");
+    if (ci_fixture) {
+        w = load_edit(ci_fixture, NULL, NULL, NULL, NULL, &st);
+        CHECK(w && st == QTAIM_OK, "legacy CI-only load: status %d", (int)st);
+        if (w) check_wfx_state(w, 2, QTAIM_WFX_CI_UNRELAXED, "legacy first CI fallback");
+        qtaim_wfn_destroy(w);
+        st = 0;
+        w = load_state_text(ci_fixture, 1, QTAIM_WFX_ZVEC_RELAXED, &st);
+        CHECK(!w && st == QTAIM_ERR_UNSUPPORTED, "missing kind status %d", (int)st);
+        qtaim_wfn_destroy(w);
+        free(ci_fixture);
+    }
+    st = 0;
+    w = load_state_text(fixture, 9, QTAIM_WFX_CI_UNRELAXED, &st);
+    CHECK(!w && st == QTAIM_ERR_UNSUPPORTED, "missing state status %d", (int)st);
+    qtaim_wfn_destroy(w);
+    st = 0;
+    w = load_state_text(base_text, 1, QTAIM_WFX_CI_UNRELAXED, &st);
+    CHECK(!w && st == QTAIM_ERR_UNSUPPORTED, "explicit request from anonymous WFX status %d", (int)st);
+    qtaim_wfn_destroy(w);
+
+    /* Duplicate and malformed identities are parse errors, including ordinals too wide for int32_t. */
+    static const char *duplicate = STATE_RDM("1", "CI_UNRELAXED", "2", "0", "0", "0")
+                                   STATE_RDM("1", "CI_UNRELAXED", "0", "0", "0", "2");
+    static const char *zero_ordinal = STATE_RDM("0", "CI_UNRELAXED", "2", "0", "0", "0");
+    static const char *unknown_kind = STATE_RDM("1", "OTHER", "2", "0", "0", "0");
+    static const char *overlong_ordinal = STATE_RDM("999999999999999999999999999999999999999999999999999",
+                                                    "CI_UNRELAXED", "2", "0", "0", "0");
+    static const char *asymmetric = STATE_RDM("1", "CI_UNRELAXED", "1", "0.25", "0", "1");
+    const char *bad_blocks[] = {duplicate, zero_ordinal, unknown_kind, overlong_ordinal, asymmetric};
+    const char *bad_tags[] = {"duplicate state/kind", "zero state ordinal", "unknown density kind",
+                              "overlong state ordinal", "asymmetric selected 1-RDM"};
+    for (size_t i = 0; i < sizeof(bad_blocks) / sizeof(bad_blocks[0]); ++i) {
+        char *bad_fixture = with_extended_state_blocks(base_text, bad_blocks[i]);
+        CHECK(bad_fixture != NULL, "%s fixture", bad_tags[i]);
+        if (bad_fixture) {
+            st = 0;
+            w = load_state_text(bad_fixture, 1, QTAIM_WFX_CI_UNRELAXED, &st);
+            CHECK(!w && st == QTAIM_ERR_PARSE, "%s: handle %p status %d", bad_tags[i], (void *)w, (int)st);
+            qtaim_wfn_destroy(w);
+            free(bad_fixture);
+        }
+    }
+
+    for (int pair_state = 1; pair_state <= 2; ++pair_state) {
+        char pair_block[136];
+        snprintf(pair_block, sizeof(pair_block), "<Active 2-RDMs>\n 1\n 1\n<2RDM Block>\n %d\n"
+                 " 2.0\n</2RDM Block>\n</Active 2-RDMs>\n", pair_state);
+        char *pair_fixture = with_section(fixture, pair_block);
+        CHECK(pair_fixture != NULL, "state %d pair-density fixture", pair_state);
+        if (!pair_fixture) continue;
+        w = load_state_text(pair_fixture, 1, QTAIM_WFX_CI_UNRELAXED, &st);
+        int32_t expected = pair_state == 1 ? QTAIM_XC_EXACT_2RDM : QTAIM_XC_UNAVAILABLE;
+        CHECK(w && st == QTAIM_OK && tier_of(w) == expected,
+              "active 2-RDM state %d with 1-RDM state 1: status %d tier %d", pair_state, (int)st, (int)tier_of(w));
+        qtaim_wfn_destroy(w);
+        free(pair_fixture);
+    }
+
+    /* Explicit API arguments are checked before file parsing. */
+    CHECK(!qtaim_wfn_load_wfx_state(NULL, 1, QTAIM_WFX_CI_UNRELAXED, &st) && st == QTAIM_ERR_ARG,
+          "NULL explicit WFX path status %d", (int)st);
+    CHECK(!qtaim_wfn_load_wfx_state(STATE_WFX_PATH, 0, QTAIM_WFX_CI_UNRELAXED, &st) && st == QTAIM_ERR_ARG,
+          "zero explicit state ordinal status %d", (int)st);
+    CHECK(!qtaim_wfn_load_wfx_state(STATE_WFX_PATH, 1, 0, &st) && st == QTAIM_ERR_ARG,
+          "invalid explicit density kind status %d", (int)st);
+    CHECK(qtaim_wfn_get_wfx_state(NULL, &st, NULL) == QTAIM_ERR_ARG, "NULL WFX-state handle argument");
+
+    free(fixture);
 }
 
 static void check_refused(const char *text, const char *from, const char *to, const char *repl, const char *tag)

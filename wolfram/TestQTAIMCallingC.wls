@@ -42,6 +42,93 @@ loadInfo = qtaimCLoadLibrary[libPath];
 assertTrue[AssociationQ[loadInfo] && loadInfo["status"] === "loaded", "ForeignFunctionLoad libqtaim"];
 assertTrue[qtaimVersion[] === qtaimCVersion[], "Version parity WL vs C17"];
 
+(* Explicit WFX state selection: two orthogonal one-electron states share the same basis and geometry. *)
+cReal[x_?NumericQ] := StringReplace[ToString[InputForm[N[x]]], "*^" -> "e"];
+wfxRows[rows_List] := StringJoin@Table[
+  "<MO Number>\n " <> ToString[i] <> "\n</MO Number>\n " <>
+    StringRiffle[cReal /@ rows[[i]], " "] <> "\n",
+  {i, 1, Length[rows]}];
+wfxRDMBlock[state_Integer, kind_String, values_List] :=
+  "<RDM Block>\n " <> ToString[state] <> " " <> kind <> "\n " <>
+    StringRiffle[cReal /@ values, " "] <> "\n</RDM Block>\n";
+stateNormS = 1.0/Sqrt[(N[Pi]/2.0)^(3.0/2.0)];
+stateNormPz = 2.0*stateNormS;
+stateMOs = {{stateNormS, 0.0}, {0.0, stateNormPz}};
+wfxTempDir = Environment["TMPDIR"];
+If[!StringQ[wfxTempDir] || !DirectoryQ[wfxTempDir], wfxTempDir = $TemporaryDirectory];
+wfxStatePath = FileNameJoin[{wfxTempDir, "qtaim-wfx-state-" <> CreateUUID[] <> ".wfx"}];
+wfxStateText = StringJoin[
+  "<Title>\nExplicit state selector smoke input\n</Title>\n",
+  "<Keywords>\nGTO\n</Keywords>\n",
+  "<Number of Nuclei>\n1\n</Number of Nuclei>\n",
+  "<Number of Primitives>\n2\n</Number of Primitives>\n",
+  "<Number of Occupied Molecular Orbitals>\n2\n</Number of Occupied Molecular Orbitals>\n",
+  "<Number of Electrons>\n1\n</Number of Electrons>\n",
+  "<Nuclear Charges>\n1.0\n</Nuclear Charges>\n",
+  "<Nuclear Cartesian Coordinates>\n0.0 0.0 0.0\n</Nuclear Cartesian Coordinates>\n",
+  "<Primitive Centers>\n1 1\n</Primitive Centers>\n",
+  "<Primitive Types>\n1 4\n</Primitive Types>\n",
+  "<Primitive Exponents>\n1.0 1.0\n</Primitive Exponents>\n",
+  "<Molecular Orbital Occupation Numbers>\n1.0 0.0\n</Molecular Orbital Occupation Numbers>\n",
+  "<Molecular Orbital Primitive Coefficients>\n", wfxRows[stateMOs],
+  "</Molecular Orbital Primitive Coefficients>\n",
+  "<QTAIM Extended WFX Version>\nQTAIM-WFX-3.0 state smoke\n</QTAIM Extended WFX Version>\n",
+  "<Extended MO Count>\n2\n</Extended MO Count>\n",
+  "<Extended MO Primitive Coefficients>\n", wfxRows[stateMOs],
+  "</Extended MO Primitive Coefficients>\n",
+  "<State Specific 1-RDMs>\n",
+  wfxRDMBlock[1, "CI_UNRELAXED", {1.0, 0.0, 0.0, 0.0}],
+  wfxRDMBlock[2, "CI_UNRELAXED", {0.0, 0.0, 0.0, 1.0}],
+  wfxRDMBlock[1, "ZVEC_RELAXED", {0.0, 0.0, 0.0, 1.0}],
+  wfxRDMBlock[2, "ZVEC_RELAXED", {1.0, 0.0, 0.0, 0.0}],
+  "</State Specific 1-RDMs>\n",
+  "<End of WFX File>\n"
+];
+wfxStateStream = OpenWrite[wfxStatePath, CharacterEncoding -> "UTF-8"];
+WriteString[wfxStateStream, wfxStateText];
+Close[wfxStateStream];
+statePts = {{0.0, 0.0, 0.0}, {0.0, 0.0, 0.6}, {0.3, -0.2, 0.7}};
+stateNativeSpec[state_Integer] := <|
+  "atomicZ" -> {1.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {1.0}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 1, "l" -> 1, "exponents" -> {1.0}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 1, "coeffsAreNorm" -> 0, "noOcc" -> {1.0, 0.0},
+  "noC" -> If[state == 1,
+    {{stateNormS, 0.0, 0.0, 0.0}, {0.0, 0.0, 0.0, stateNormPz}},
+    {{0.0, 0.0, 0.0, stateNormPz}, {stateNormS, 0.0, 0.0, 0.0}}
+  ]
+|>;
+state1Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "CI_UNRELAXED", statePts, 0, 0, 0, 1];
+state2Result = qtaimCEvalWFXDensityBatch[wfxStatePath, 2, 1, statePts, 0, 0, 0, 1];
+state1RelaxedResult = qtaimCEvalWFXDensityBatch[wfxStatePath, 1, "ZVEC_RELAXED", statePts, 0, 0, 0, 1];
+nativeState1 = qtaimEvalDensityBatch[qtaimCreateGTOWfn[stateNativeSpec[1]], statePts, 0, 0];
+nativeState2 = qtaimEvalDensityBatch[qtaimCreateGTOWfn[stateNativeSpec[2]], statePts, 0, 0];
+missingWFXState = qtaimCEvalWFXDensityBatch[wfxStatePath, 3, "CI_UNRELAXED", statePts, 0, 0, 0, 1];
+badWFXPath = qtaimCEvalWFXDensityBatch[wfxStatePath <> FromCharacterCode[0], 1, 1, statePts, 0, 0, 0, 1];
+badWFXOrdinal = qtaimCEvalWFXDensityBatch[wfxStatePath, 2147483648, 1, statePts, 0, 0, 0, 1];
+DeleteFile[wfxStatePath];
+assertTrue[AssociationQ[state1Result] && AssociationQ[state2Result] && AssociationQ[state1RelaxedResult],
+  "Explicit WFX state load and evaluate"];
+assertTrue[state1Result["status"] === 0 && state1Result["wfxStateOrdinal"] === 1 &&
+    state1Result["densityKindCode"] === 1 && state1Result["densityKind"] === "CI_UNRELAXED" &&
+    state2Result["status"] === 0 && state2Result["wfxStateOrdinal"] === 2 &&
+    state2Result["densityKindCode"] === 1 && state1RelaxedResult["wfxStateOrdinal"] === 1 &&
+    state1RelaxedResult["densityKindCode"] === 2 && state1RelaxedResult["densityKind"] === "ZVEC_RELAXED",
+  "CInt state identity and density-kind values are preserved"];
+assertTrue[Max[Abs[Lookup[state1Result["density"], "rho"] - Lookup[nativeState1, "rho"]]] < 1.*^-13 &&
+    Max[Abs[Lookup[state2Result["density"], "rho"] - Lookup[nativeState2, "rho"]]] < 1.*^-13 &&
+    Max[Abs[Lookup[state1RelaxedResult["density"], "rho"] - Lookup[nativeState2, "rho"]]] < 1.*^-13,
+  "Explicit selected-state density matches independent native GTO constructions"];
+assertTrue[Abs[state1Result["density"][[1]]["rho"] - state2Result["density"][[1]]["rho"]] > 1.*^-3 &&
+    Abs[state1Result["density"][[1]]["rho"] - state1RelaxedResult["density"][[1]]["rho"]] > 1.*^-3,
+  "Explicit WFX roots and density kinds produce their distinct numeric densities"];
+assertTrue[FailureQ[missingWFXState] && IntegerQ[missingWFXState[[2]]["Code"]] && missingWFXState[[2]]["Code"] < 0,
+  "Unavailable WFX state returns a signed C status"];
+assertTrue[FailureQ[badWFXPath] && FailureQ[badWFXOrdinal],
+  "WFX selector rejects embedded NUL paths and ordinals outside CInt32 before FFI"];
+
 Do[
   assertTrue[qtaimShellNComp[l, c] === qtaimCShellNComp[l, c], "ShellNComp parity"],
   {l, 0, 6}, {c, 0, 1}

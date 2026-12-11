@@ -91,6 +91,8 @@ typedef struct qtaim_hermite_ctr {
                                   * natural orbitals carry 3e-7 of projection noise) */
 
 struct qtaim_wfn {
+    int32_t  wfx_state;
+    int32_t  wfx_density_kind;
     int32_t  n_atoms;
     double  *atomic_Z;
     double  *atom_xyz;     /* [n_atoms * 3] */
