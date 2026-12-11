@@ -155,10 +155,10 @@ typedef struct qtaim_atom_result {
     double  K;                /* Schrodinger Laplacian kinetic integral */
     double  L;                /* raw unforced Bader Lagrangian K(Omega_A) - G(Omega_A) */
     double  E_virial;         /* equilibrium regional virial estimate -G(Omega_A) */
-    double  V_IQA;            /* local 3D punctured-Maxwell potential energy */
-    double  E_IQA;            /* G(Omega_A) + V_IQA(Omega_A) */
+    double  V_IQA;            /* local 3D punctured-Maxwell potential energy; NaN unless IQA was requested */
+    double  E_IQA;            /* G(Omega_A) + V_IQA(Omega_A); NaN unless IQA was requested */
     double  dV_surf;          /* interatomic Maxwell surface flux across partial Omega_A */
-    double  lambda_loc;       /* 2-RDM localization index lambda(A) */
+    double  lambda_loc;       /* 2-RDM localization index lambda(A); NaN: no integrator of this version computes it */
 } qtaim_atom_result;
 
 /* -------------------------------------------------------------------------
@@ -1182,7 +1182,11 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin_ray_flat(
  * applied. If a basin flow fails while the critical-point search has a valid
  * Euler count, the default wrapper retries the molecule with the compatibility
  * ray cubature and sets QTAIM_DBAS_FLOW_FALLBACK; the explicit _flow API never
- * falls back. Fields not computed by the selected path in qtaim_atom_result
+ * falls back. After a fallback, each basin the flow integrated to convergence is compared with
+ * its ray result: populations more than 2 tol_N apart cannot both be right, so that basin is reported unconverged and
+ * the call returns QTAIM_ERR_CONVERGE, with the results written. Near saddles very close to a maximum, as just after
+ * a bifurcation, both methods have been seen to report converged populations wrong by more than 10%; the explicit
+ * _ray and _flow entry points and qtaim_integrate_atom_adaptive have no such cross-check. Fields not computed by the selected path in qtaim_atom_result
  * and qtaim_basin_report are NaN.
  *
  * The previous steepest-ascent ray cubature remains available explicitly as

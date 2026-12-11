@@ -2327,7 +2327,7 @@ static int32_t qtaim_wfn_basin_field(const qtaim_wfn *wfn, int32_t a_idx, int32_
     return QTAIM_OK;
 }
 
-static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const double center[3], double Z,
+static void qtaim_atom_from_accum(int32_t index, const double center[3], double Z,
                                   const qtaim_ray_accum *tot, int32_t compute_iqa, qtaim_atom_result *ar_out)
 {
     memset(ar_out, 0, sizeof(*ar_out));
@@ -2342,10 +2342,12 @@ static void qtaim_atom_from_accum(const qtaim_wfn *wfn, int32_t index, const dou
     ar_out->K = tot->K;
     ar_out->L = tot->K - tot->G;
     ar_out->E_virial = -tot->G;
-    ar_out->V_IQA = tot->V_IQA;
-    ar_out->E_IQA = compute_iqa ? tot->G + tot->V_IQA : tot->G;
+    /* values that were not computed are NaN, never a stand-in: the IQA energies need compute_iqa, and the
+     * localization index needs the pair density, which no integrator of this version contracts */
+    ar_out->V_IQA = compute_iqa ? tot->V_IQA : NAN;
+    ar_out->E_IQA = compute_iqa ? tot->G + tot->V_IQA : NAN;
     ar_out->dV_surf = 0.0;
-    ar_out->lambda_loc = (fabs(wfn->nelec - 1.0) < 1e-12) ? 0.0 : tot->N;
+    ar_out->lambda_loc = NAN;
 }
 
 static int32_t qtaim_integrate_atom_tol(
@@ -2380,7 +2382,7 @@ static int32_t qtaim_integrate_atom_tol(
     }
     if (status == QTAIM_OK && bad_balls > 0 && rep_out) rep_out->converged = 0;
     if (status == QTAIM_OK) {
-        qtaim_atom_from_accum(wfn, a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa, ar_out);
+        qtaim_atom_from_accum(a_idx, &wfn->atom_xyz[3 * a_idx], wfn->atomic_Z[a_idx], &tot, compute_iqa, ar_out);
     }
     free(att);
     qtaim_wfn_field_free(u);
@@ -2553,7 +2555,7 @@ static int32_t qtaim_integrate_prepared_attractor(
     qtaim_ray_accum tot;
     int32_t status = qtaim_basin_cubature(ctx, &fd, &tol, (n_theta + 3) / 4, (n_phi + 31) / 32, max_rays, &tot,
                                          report_out);
-    if (status == QTAIM_OK) qtaim_atom_from_accum(wfn, target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
+    if (status == QTAIM_OK) qtaim_atom_from_accum(target, fd.origin, fd.origin_Z, &tot, 0, atom_out);
     if (status == QTAIM_OK && partition->unverified_balls > 0 && report_out) report_out->converged = 0;
     return status;
 }
@@ -2789,6 +2791,30 @@ int32_t qtaim_integrate_density_basins(
             report->search = flow_report.search;
             report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
             status = QTAIM_OK;
+            /* Cross-check: a basin the flow integrated to convergence must agree with the ray result. Each claims tol_N,
+             * so populations further apart than 2 tol_N cannot both be right, and neither claim stands: the basin is
+             * reported unconverged. Near saddles very close to a maximum both methods have been seen to claim
+             * convergence for populations wrong by more than 10%, in opposite directions. */
+            int32_t n_disagree = 0;
+            for (int32_t a = 0; a < flow_report.n_basins; ++a) {
+                if (!flow[a].converged) continue;
+                int32_t match = -1;
+                double best = 1e-4;
+                for (int32_t b = 0; b < report->n_basins; ++b) {
+                    const double d = hypot(hypot(flow[a].attractor_xyz[0] - basins_out[b].center[0],
+                                                 flow[a].attractor_xyz[1] - basins_out[b].center[1]),
+                                           flow[a].attractor_xyz[2] - basins_out[b].center[2]);
+                    if (d < best) { best = d; match = b; }
+                }
+                if (match < 0 || !(fabs(flow[a].N - basins_out[match].N) > 2.0 * tol_N)) continue;
+                if (reports_out) reports_out[match].converged = 0;
+                ++n_disagree;
+            }
+            if (n_disagree > 0) {
+                report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
+                report->n_unconverged_basins += n_disagree;
+                status = QTAIM_ERR_CONVERGE;
+            }
         } else {
             *report = flow_report;
             report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;

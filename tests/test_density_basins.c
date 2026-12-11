@@ -234,31 +234,71 @@ static int test_separated(qtaim_ctx *threaded, const char *name, int natom, int3
     return 0;
 }
 
+/* After a pitchfork the default path's flow and its ray fallback have been seen to disagree on the small central basin,
+ * the flow claiming convergence for a population 10% or more too low. The default then reports that basin unconverged
+ * (QTAIM_ERR_CONVERGE) instead of choosing; the ray population it writes is correct for these files. Either outcome
+ * passes, provided success means a converged, correct central basin and a refusal flags it unconverged. */
 static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_central, double n_total)
 {
     qtaim_wfn *w = load(name);
     CHECK(w, "cannot load %s", name);
     qtaim_atom_result b[3], one, whole;
-    qtaim_basin_report r1, r2;
+    qtaim_basin_report rb[3], r1, r2;
     qtaim_density_basins_report s;
-    int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, NULL, &s);
-    CHECK(rc == QTAIM_OK && s.n_basins == 3 && (s.status_flags & QTAIM_DBAS_FLOW_FALLBACK),
+    int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 5e-5, 400000, 3, b, rb, &s);
+    CHECK((rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) && s.n_basins == 3 && (s.status_flags & QTAIM_DBAS_FLOW_FALLBACK),
           "%s density basins rc=%d flags=%d n=%d", name, rc, s.status_flags, s.n_basins);
-    /* These post-pitchfork charts have a near-singular saddle; the default tries BK, then flags its ray fallback. */
-    printf("%s: central N=%.7f total error=%.1e flags=%d\n", name, b[2].N, s.sum_N - n_total, s.status_flags);
+    printf("%s: rc=%d central N=%.7f converged=%d total error=%.1e flags=%d\n", name, rc, b[2].N, rb[2].converged,
+           s.sum_N - n_total, s.status_flags);
+    CHECK((rc == QTAIM_OK) == (rb[2].converged && !(s.status_flags & QTAIM_DBAS_UNCONVERGED_BASIN)),
+          "%s: rc=%d disagrees with the central basin's converged=%d and flags=%d", name, rc, rb[2].converged,
+          s.status_flags);
     /* The model orbitals are not normalized, so the occupations do not give the electron count: n_total is the exact
      * integral of the density of the file, sum of c^2 (pi / 2 alpha)^(3/2) over its one-primitive orbitals. */
     CHECK(fabs(b[2].N - n_central) < 5e-5 && fabs(s.sum_N - n_total) < 1e-4, "%s central basin N=%.7f sum=%.7f", name,
           b[2].N, s.sum_N);
-    /* the same maxima handed to the single-basin entry, which has no list of saddles, and the nuclear partition */
+    /* the same maxima handed to the single-basin entry, which uses the default path, and the nuclear partition */
     double att[9];
     for (int a = 0; a < 3; ++a) memcpy(&att[3 * a], b[a].center, sizeof(b[a].center));
-    CHECK(qtaim_integrate_attractor_basin(threaded, w, 3, att, 2, 24, 48, 5e-5, 400000, &one, &r1) == QTAIM_OK &&
-              r1.converged && fabs(one.N - n_central) < 5e-5,
-          "%s attractor basin N=%.7f converged=%d", name, one.N, r1.converged);
+    rc = qtaim_integrate_attractor_basin(threaded, w, 3, att, 2, 24, 48, 5e-5, 400000, &one, &r1);
+    CHECK((rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) && (rc == QTAIM_OK) == (r1.converged != 0) &&
+              fabs(one.N - n_central) < 5e-5,
+          "%s attractor basin rc=%d N=%.7f converged=%d", name, rc, one.N, r1.converged);
     CHECK(qtaim_integrate_atom_adaptive(threaded, w, 2, 24, 48, 5e-5, 3e-3, 400000, 0, &whole, &r2) == QTAIM_OK &&
               r2.converged && fabs(whole.N - n_central) < 5e-5,
           "%s atom basin N=%.7f converged=%d", name, whole.N, r2.converged);
+    qtaim_wfn_destroy(w);
+    return 0;
+}
+
+/* Nearer the pitchfork (the three-Gaussian model of the toy_nna files at 3e-5 from it, saddles 0.0036 bohr from the
+ * central maximum) the ray fallback's central population is 11% too high and the flow's 14% too low, each marked
+ * converged. The default path must not report a wrong population as converged; the reference, 0.003178, comes from an
+ * independent trace of the surface. The explicit ray and flow entry points have no such cross-check. */
+static int test_pitchfork_near(qtaim_ctx *threaded)
+{
+    const double delta = 3e-5, exact = 0.003178;
+    double Z[3] = {1.0, 1.0, 1.0}, X[9] = {0.0, 0.0, -2.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0}, occ[3] = {1.0, 1.0, 1.0};
+    double alpha[3] = {0.81, 0.81, 0.2025}, C[9] = {0.0}, ortho = 0.0;
+    C[0] = 0.425963019;
+    C[4] = 0.425963019;
+    C[8] = 0.163229491 + 0.163181 * (delta - 0.0003);
+    int32_t centre[3] = {0, 1, 2}, type[3] = {1, 1, 1}, repaired = 0, status = 0;
+    qtaim_wfn *w = qtaim_wfn_create_raw_prims(3, Z, X, 3, centre, type, NULL, alpha, 3, occ, C, NULL, 0, &ortho,
+                                              &repaired, &status);
+    CHECK(w, "near pitchfork: no wavefunction (status %d)", (int)status);
+    qtaim_atom_result b[3];
+    qtaim_basin_report rb[3];
+    qtaim_density_basins_report s;
+    int32_t rc = qtaim_integrate_density_basins(threaded, w, NULL, 24, 48, 1e-5, 400000, 3, b, rb, &s);
+    CHECK((rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE) && s.n_basins == 3, "near pitchfork: rc=%d n=%d", rc,
+          s.n_basins);
+    printf("near pitchfork: rc=%d central N=%.7f (reference %.6f) converged=%d flags=%d\n", rc, b[2].N, exact,
+           rb[2].converged, s.status_flags);
+    CHECK(!(rb[2].converged && fabs(b[2].N - exact) > 3e-5), "near pitchfork: wrong central N=%.7f reported converged",
+          b[2].N);
+    CHECK((rc == QTAIM_OK) == (rb[2].converged && !(s.status_flags & QTAIM_DBAS_UNCONVERGED_BASIN)),
+          "near pitchfork: rc=%d disagrees with converged=%d", rc, rb[2].converged);
     qtaim_wfn_destroy(w);
     return 0;
 }
@@ -285,6 +325,7 @@ int main(int argc, char **argv)
     CASE("h2o", test_h2o(threaded));
     CASE("pitchfork_0.0003", test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248));
     CASE("pitchfork_0.002", test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830));
+    CASE("pitchfork_near", test_pitchfork_near(threaded));
     CASE("tail_lif_631gd", test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5, 1));
     CASE("tail_lih_631gs", test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6, -1));
     CASE("tail_lih_def2tzvp", test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6, -1));
