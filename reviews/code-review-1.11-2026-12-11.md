@@ -39,6 +39,8 @@ afterwards; unchecked findings remain reviewer claims. `/ultrareview` could not 
    verifier rebuilds orbitals, 1-RDMs, density probes and phase-gauge checks in NumPy, and the packer re-diagonalises
    the COSCI spectrum. `AGENTS.md` says numerical analysis uses the C17 library and the Wolfram reference and bridge.
    This needs a maintainer decision: port the checks, or approve and record an exception in `CONVENTIONS.md`.
+   Spot check: the packer does not re-diagonalise; it rebuilds the matrix from a recorded eigensystem and checks the
+   residual. Decision (2026-12-11): port the checks to C and Wolfram.
 8. **`tools/verify_dirac_scf_reference.py:178` — the basis helper runs in-process.** `--basis-helper` executes an
    arbitrary file with `exec_module` and prepends its `utils` directory to `sys.path`, which can shadow later imports.
 9. **`tools/pack_dirac_wfx_aim.py:1144` — null or missing COSCI provenance fields raise `TypeError`.** Callers handle

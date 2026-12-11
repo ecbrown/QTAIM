@@ -20,9 +20,10 @@ items, and this one live state file.
      [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint);
    - the checkpoint's seven unvalidated replays, now in
      `build/qtaim-1100/dirac-campaign-1.11/configured/wfx-aim/b6084f6d…/objects/`;
-   - the saved changes of the staging worktrees in `~/src/.backup/QTAIM-worktrees-2026-12-11/`
-     (`QTAIM-1.11-*-stage`, `QTAIM-1100-dirac-integration`, `QTAIM-1100-wl-bk-sym-flow`, and `QTAIM-1100` for the
-     Wolfram wrapper);
+   - the saved changes in `~/src/.backup/QTAIM-worktrees-2026-12-11/`. Still pending, and applying cleanly to
+     `dev-1.11.0`: `QTAIM-1.11-ks-pbe-v3-stage` (newer SCF verifier and packer) and `QTAIM-1100` (Wolfram wrapper,
+     its test, a `V111_PLAN.md` edit). `QTAIM-1100-dirac-integration` conflicts; its packer is the one the campaign
+     receipts cite. The other staging changes are already committed or superseded;
    - the pinned campaign library, kept under
      `QTAIM-1100-dirac-integration/preserved/build/campaign-native/` there, with its SHA-256 in `preserved.tsv`;
    - the code review of the 1.11 code, [reviews/code-review-1.11-2026-12-11.md](reviews/code-review-1.11-2026-12-11.md):
@@ -48,6 +49,8 @@ The maintainer picks the next item. Add new ideas here instead of starting them.
 - One exemplary AIM exposition of a molecule (molecular graph, contour plots of a plane and a hyperplane),
   replicated for the other systems, with pages that read like a story.
 - CMake: track files more aggressively (meaning to be agreed).
+- NumPy numerics outside the state verifiers (`replay_flagship_cut.py`, `gen_ints_reference.py`,
+  `dirac_zoo_plane_values.py`, `dirac_zoo_ias.py`) against the C/Wolfram rule: needs a decision.
 - The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
 - The 48 worktrees still registered outside `~/src` (in `~/.claude/jobs`, `~/src/.backup/QTAIM-worktrees-2026-12-07`,
   `build/`, `~/tmp` and `/tmp`) and the 107 local branches. Removing or pruning them needs the maintainer's go.
@@ -82,3 +85,5 @@ maintainer's approval.
 - 2026-12-11: `~/src` keeps only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old`.
 - 2026-12-11: `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp` (private, NOCOW).
 - 2026-12-11: use all processors; overload is tolerable, underuse is not.
+- 2026-12-11: the state verifiers' numerical checks move to the C17 library with Wolfram reference and bridge
+  versions (code review finding 7); Python keeps only reading native files and calling the library.
