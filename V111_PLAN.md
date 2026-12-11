@@ -55,6 +55,38 @@ The existing captures, receipts, and process controls are in the
 changes remain in the `codex/dirac-aim-integration` worktree for
 reviewed integration.
 
+The resumed campaign keeps a fresh-run ledger and leaves the earlier
+coverage snapshot available for comparison. The first fresh numbered
+replay is case 001, O₂. The WFX and native checkpoint carry the 4C-DHF
+average-of-configuration reference used by `.RESOLVE`. The resolved
+COSCI states require their own selected spinor 1-RDM exports. The BK
+replay integrated one of the two symmetry-related basins, and the
+archive passed HDF5 validation with raw population residual
+\(+3.38\times10^{-9}\) electrons.
+
+Fresh native DFT-COSCI captures for C and N reproduce the official
+energy checks. The 15 C and 20 N selected WFX densities agree with
+their native spinor 1-RDMs within the matrix verifier's tolerance.
+The C runs produced 15 strict AIM archives, with two roots in the same
+symmetry sector demonstrating rejection of crossed root and checkpoint
+requests. These are state-identity and replay checks for the tested
+Hamiltonians and densities.
+
+The configured `dipole` test passed its native DIRAC reference checks
+for BrH on 32 MPI ranks. The capture ties the executed binary, deck,
+geometry, native checkpoint, and WFX to the archived AIM calculation.
+Recombining the two basin dipoles and their charge-position terms gives
+\(0.38930127\,e\,a_0\) along the bond, compared with the native DIRAC
+value of \(0.38930442\,e\,a_0\). The raw population residual was
+\(+1.58\times10^{-6}\) electrons.
+
+Cases 002 and 003 reproduce their original artificial X₂ WFX files
+byte for byte. Their indexed graph and local certificates are available
+for the unresolved topology search. A valid diagnostic HDF5 package,
+small global residual, and Euler sum of one can all coexist with missed
+critical points in this test. Keep these cases pending independent
+topology review before accepting their basin integrals.
+
 ## Integration and interoperability
 
 - Validate exact spherical, axial, reflection, and permutation
