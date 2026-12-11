@@ -4444,3 +4444,34 @@ show
 there how the surface it selects can differ from Bader's J0 zero-flux surface and from the other grade choices (S, A,
 M and C), and when they coincide. Derive it rather than assume it; prove the identities in Lean and check them in
 Wolfram Language and C before any claim reaches the site.
+
+
+### Is the action stationary under variations of the J0 surface? (2026-12-11)
+
+The maintainer asked whether the action is stationary when the surface defined by J0 is varied, and whether a "no"
+would contradict the use of the action principle. With the fields held at their solution, moving the boundary outward
+by a normal displacement dn changes the regional action by the surface integral of the Lagrangian density times dn
+(the shape derivative).
+
+For the Dirac matter action with minimal coupling the density vanishes pointwise on solutions, in the first-order and
+the symmetrized forms (Bridge.lagrangian_zero_of_diracAt). The shape derivative is zero for every surface: the action
+is stationary under variations of the J0 surface, and of any other, so it selects nothing.
+
+For the full Dirac-Maxwell action the matter part still vanishes, and the field term (E^2 - B^2)/8 pi remains on the
+surface. In a molecule E^2 > B^2 almost everywhere, so no closed surface around an atom is stationary, the J0 surface
+included. A criterion with no solutions selects nothing; this is not a contradiction specific to J0.
+
+Adding a divergence to the Lagrangian density changes the field equations not at all but changes the density on the
+surface, hence the shape derivative (proved for constants on a fixed region: exists_const_regional_value). Surface
+stationarity is therefore not a property of the physics until a representative is chosen; Bader's derivation of zero
+flux rests on his choice.
+
+If the surface is itself an unknown, varied with the fields (a free-boundary problem), its natural boundary condition
+is the vanishing of the normal energy-momentum flux, T^mu_nu n_mu = 0 on the surface: three or four equations on a
+two-dimensional surface, overdetermined, so in general no closed surface around an atom satisfies it.
+
+Conclusion: the action principle fixes the fields and gives balance laws for every region, the J0 basins included;
+asked to choose the region, it accepts all surfaces or none. The selector postulate fills that gap, and the surface
+law makes it precise. To prove in Lean, as part of the surface law: (a) with E^2 - B^2 > 0 on a surface, no variation
+of it leaves the full regional action stationary (shape derivative, first for star-shaped regions); (b) the
+free-boundary condition is overdetermined.
