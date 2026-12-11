@@ -35,7 +35,7 @@ items, and this one live state file.
    the tests a change affects (CTest labels per area, chosen from the changed files), with the full suite before a
    release. No test changes without the maintainer's OK. First data, from the baseline run in `build/dev-1.11.0` (24 tests, one at a time,
    32 OpenMP threads): `conventions_and_determinism` 75 s, `c17_loader` 28 s, and `c17_algorithms_and_crystals`
-   over 16 minutes while averaging under 2 of 32 cores (one thread busy, 31 idle).
+   ended at the maintainer's request after 20 min wall and 42 min CPU, about 2 of 32 cores (one thread busy).
 
 ## Queue
 
