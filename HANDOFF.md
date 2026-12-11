@@ -4265,17 +4265,19 @@ brings in 𝒢_AIM.
 
 **The boundary condition is not yet derived for Dirac–Maxwell.** Even Bader's case rests on a representative of ℒ.
 For a stationary state the gradient (G-type) form of the Schrödinger Lagrangian, Eρ − (ħ²/2m)|∇ψ|² − Vρ, equals
-−(ħ²/4m)∇²ρ on shell: a pure divergence, so L(Ω) is the surface term −(ħ²/4m)∮ ∇ρ·n dS, and asking the subsystem
-principle to hold for every variation gives n·∇ρ = 0. The Laplacian (K-type) form, which differs from it by a
-divergence, vanishes on shell and selects nothing. The first-order Dirac Lagrangian ψ̄(iħcγ^μ∂_μ − mc²)ψ also
-vanishes on shell, in its one-sided and its symmetrized forms alike, so L(Ω) = 0 holds for every region and the first
-variation selects no surface. A surface condition then comes from the representative of ℒ modulo divergences (for
-example a second-order Pauli or Gordon form, whose on-shell value is a divergence again) or from the second
-variation. That is the non-uniqueness the maintainer names, and it is where the grade choices S, A, M and C come
-from. Geometric algebra makes it explicit: adding ∇·B to ℒ adds the boundary term n·B on ∂Ω, and each grade of nM is
-a separate condition, so fixing the representative is fixing which grade must vanish. The task is to derive the
-representative from principles stated in advance (gauge invariance, Lorentz covariance in the nuclear rest frame, a
-Hermitian generator, and a nonrelativistic limit that returns n·∇ρ = 0), not to choose it.
+−(ħ²/4m)∇²ρ on shell: a pure divergence, so L(Ω) is the surface term −(ħ²/4m)∮ ∇ρ·n dS. The principle yields the
+net-flux condition L(Ω) = 0, which is what makes K(Ω) = G(Ω); the pointwise n·∇ρ = 0 is a strengthening, chosen
+(lean/POSTULATES.md, E1). The Laplacian (K-type) form, which differs from it by a divergence, vanishes on shell and
+selects nothing. The first-order Dirac Lagrangian ψ̄(iħcγ^μ∂_μ − mc²)ψ also vanishes on shell, in its one-sided and
+its symmetrized forms alike, so L(Ω) = 0 holds for every region and the first variation selects no surface. A surface
+condition then has to come from other variations or from stated principles: the passed page research-dirac-surfaces
+finds that β-weighted amplitude changes, and elimination of the small component, select P·n = 0. (A squared Dirac
+Lagrangian is not a representative of the same class: it is a different Lagrangian with extra solutions.) That is the
+non-uniqueness the maintainer names, and it is where the grade choices S, A, M and C come from. Geometric algebra
+makes it explicit: adding ∇·B to ℒ adds the boundary term n·B on ∂Ω, and each grade of nM is a separate condition, so
+fixing the representative is fixing which grade must vanish. The task is to derive the representative from principles
+stated in advance (gauge invariance, Lorentz covariance in the nuclear rest frame, a Hermitian generator, and a
+nonrelativistic limit that returns n·∇ρ = 0), not to choose it.
 
 **The spin–orbit torque is the same question in another place.** The Belinfante tensor is the canonical tensor plus a
 divergence, the spin superpotential: global charges agree, regional fluxes differ. The asymmetric canonical tensor
@@ -4328,6 +4330,53 @@ Asked to choose, the agent proposes this definition to work from; it is not esta
 
 References: Bott and Tu, *Differential Forms in Algebraic Topology* (1982), Chapter II, for the Čech–de Rham complex;
 Hestenes and Sobczyk, *Clifford Algebra to Geometric Calculus* (1984), for the fundamental theorem.
+
+### The boundary in four settings (agent's derivation, 2026-12-11, unreviewed)
+
+Asked for {Bader boundary, ℒ_chem boundary} × {dyadic, 𝒢_chem} and whether the basins are ever unique, the agent
+derived each case independently. Two questions per case: does the action force the selector (field and condition),
+and given the selector, is the partition unique?
+
+**Bader boundary, dyadic.** For a stationary state, ℒ_G = Eρ − (ħ²/2m)∇ψ*·∇ψ − Vρ and ℒ_K = Eρ + (ħ²/4m)(ψ*∇²ψ +
+ψ∇²ψ*) − Vρ differ by the divergence −(ħ²/4m)∇²ρ. On shell ℒ_K = 0 and ℒ_G = −(ħ²/4m)∇²ρ, so L_K(Ω) = 0 for every
+region and L_G(Ω) = −(ħ²/4m)∮ ∇ρ·n dS. The selector is not forced: the principle yields only L_G(Ω) = 0, the
+condition for K(Ω) = G(Ω), which many regions meet (bulge a surface outward in one place and inward in another until
+the fluxes cancel); the pointwise n·∇ρ = 0 still admits a cone of gradient lines from a nucleus. Three choices make
+the atom: the ℒ_G representative, the pointwise strengthening, and one attractor inside with none on the surface.
+Given them, the partition is unique for a Morse ρ: a surface with n·∇ρ = 0 is a union of gradient lines, which no
+trajectory crosses; every point of Ω ascends to a maximum in its closure, which can only be M, up to the measure-zero
+stable manifolds of saddles; and a point of M's basin outside Ω would have to cross ∂Ω to reach M.
+
+**Bader boundary, 𝒢_chem.** ∫_Ω d³x ∇(∇ρ) = ∮ d²x n∇ρ and ∇∇ρ = ∇²ρ + ∇∧∇ρ = ∇²ρ, so ∮ n∧∇ρ = 0 identically on every
+closed surface: grade 2 carries no condition, and n∇ρ = 0 in every grade would give ∇ρ = n(n∇ρ) = 0, true only at
+critical points. The selector is not forced (the same three choices, visible as grade 0); the partition is the same
+and unique given them, with balls excised at the nuclear cusps.
+
+**ℒ_chem boundary, dyadic.** The one-sided and symmetrized Dirac Lagrangians differ by (iħc/2)∂_μ(ψ̄γ^μψ), zero by
+continuity for any solution, and ℒ_D = 0 pointwise on shell, so L_D(Ω) = 0 for every region. On shell ℒ_EM =
+−F_μνF^μν/16π = (E² − B²)/8π, gauge invariant and a bulk density; Maxwell's equations rewrite it as
+−(1/8π)∂_μ(F^{μν}A_ν) + J·A/2c, gauge-dependent terms. With the field taken as given (as Bader takes V) L(Ω) vanishes
+for every region; with the field dynamical it is a volume integral that no region of an electrostatically dominated
+state makes zero. The Bader route yields no boundary condition: a scalar field (J0, ψ̄ψ, |J|) has to be chosen, and
+dyadic calculus has no criterion for the choice. Given a gradient selector, the partition is unique if the field is
+Morse, to be checked: ψ̄ψ changes sign and makes a nucleus a minimum in some states, and |J| vanishes on null rings.
+
+**ℒ_chem boundary, 𝒢_chem.** With ℒ = ⟨ħc∇ψIγ₃ψ̃ − qAψγ₀ψ̃ − mc²ψψ̃⟩, a real amplitude change ψ → e^ε ψ gives ℒ →
+e^(2ε)[ℒ + ħc⟨(∇ε) I ψγ₃ψ̃⟩]. ψγ₃ψ̃ = ρs is a vector, so I ρs is a trivector and its product with the vector ∇ε has
+no scalar part: ℒ → e^(2ε)ℒ, zero on shell at every order, and real-amplitude changes select no surface. Other
+variations do: the passed page research-dirac-surfaces finds P·n = 0 from β-weighted changes and from eliminating the
+small component (not re-derived here). In the field sector F² = E² − B² + 2I E·B: grade 0 is the bulk Lagrangian, and
+grade 4, the Pontryagin density, is a total divergence, a gauge-dependent surface term that dyadic AIM does not see.
+The selector is not forced; stated criteria single one out (C1–C7 give Surface A on the passed page
+research-oneelec-surfaces). The partition is unique for a Morse gradient selector (A, S or M); C is not a gradient
+flow, and research-dirac-transport shows where its surfaces stop being integrable.
+
+**Conclusion.** In no case does the action force the basins; they are unique only conditionally, for Bader given
+three stated choices and for ℒ_chem given a chosen selector and a Morse field. Geometric algebra creates no
+uniqueness, but it states each choice as a grade and brings out the grade-4 Maxwell term. This agrees with E1 and E2
+of lean/POSTULATES.md, reached independently.
+
+The books cited in this part are cited from memory; verify them before any site use.
 
 ### First task: the Schwinger–Dirac–Maxwell connection
 
