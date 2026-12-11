@@ -55,12 +55,12 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
    below a few-fold gain. The cartoon finds, seeds and brackets; reported numbers come from the full density.
 5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
-   register 1.4 are in. The selector postulate is E9 (maintainer, 2026-12-11), because the unmerged register 2.0 (Dec
-   6) uses E7 (atomic potential energy) and E8 (quantum metric); its E1, E2 and E6 also differ from this line's.
-   Check.lean fails on 163 earlier gaps (154 declarations without annotation in 14 modules from the snapshot; 9
-   missing from the ledger), so STATEMENTS.md is stale and no approval is recorded. Next: reconcile with register
-   2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details: [HANDOFF.md, Part
-   11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
+   register 1.4 are in; the selector is E9 (register 2.0, on an unmerged line, uses E7 and E8; its E1, E2, E6
+   differ). Check.lean fails on 163 earlier gaps (154 unannotated declarations in 14 snapshot modules, 9 missing from
+   the ledger). Next (maintainer): after the branch evaluation, close the gaps (reusing the 2.0 annotations), run
+   Check.lean, record the seven candidate headlines and their definitions under "approve all after proofs are in";
+   reconcile with register 2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details:
+   [HANDOFF.md, Part 11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
 6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
    Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
    figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; five
