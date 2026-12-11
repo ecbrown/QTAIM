@@ -32,6 +32,7 @@ from typing import Any, Iterable, Sequence
 
 SCHEMA_ID = "qtaim.result.v1"
 STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
+SCF_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v2"
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 HDF5_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.h5$")
@@ -110,6 +111,9 @@ def _validate_state_identity(doc: dict[str, Any]) -> None:
     if not isinstance(metadata, dict) or "state_identity" not in metadata:
         return
     identity = _require_object(metadata["state_identity"], "metadata.state_identity")
+    if identity.get("schema") == SCF_STATE_IDENTITY_SCHEMA:
+        _validate_scf_state_identity(doc, identity)
+        return
     _require_keys(identity, {"schema", "native_state", "wfx", "source"},
                   {"schema", "native_state", "wfx", "source"}, "metadata.state_identity")
     if identity["schema"] != STATE_IDENTITY_SCHEMA:
@@ -265,6 +269,130 @@ def _validate_state_identity(doc: dict[str, Any]) -> None:
             raise ResultFormatError("LUCIAREL native symmetry differs from state_1rdm")
     else:
         raise ResultFormatError("metadata.state_identity density kind is not supported by the strict state gate")
+
+
+def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) -> None:
+    """Validate the root-free identity of an ordinary native SCF reference."""
+    where = "metadata.state_identity"
+    _require_keys(identity, {"schema", "reference_kind", "wfx", "source"},
+                  {"schema", "reference_kind", "wfx", "source"}, where)
+    if identity["schema"] != SCF_STATE_IDENTITY_SCHEMA:
+        raise ResultFormatError(f"{where}.schema is unsupported")
+    reference_kind = identity["reference_kind"]
+    if (not isinstance(reference_kind, str)
+            or reference_kind not in {"SCF_REFERENCE", "SCF_AOC_REFERENCE"}):
+        raise ResultFormatError(f"{where}.reference_kind is unsupported")
+
+    metadata = doc.get("metadata")
+    if not isinstance(metadata, dict):
+        raise ResultFormatError(f"{where} requires metadata")
+    if any(key in metadata for key in ("state_1rdm", "cosci_trdm_density", "krci_luciarel_density")):
+        raise ResultFormatError(f"{where} cannot identify an SCF reference alongside a selected correlated state")
+
+    wfx = _require_object(identity["wfx"], f"{where}.wfx")
+    wfx_keys = {"sha256", "ordinal", "container_density_kind", "ensemble_label",
+                "hamiltonian", "kramers_mode"}
+    _require_keys(wfx, wfx_keys, wfx_keys, f"{where}.wfx")
+    _check_sha256(wfx["sha256"], f"{where}.wfx.sha256")
+    if wfx["sha256"] != doc["provenance"]["input_sha256"]:
+        raise ResultFormatError(f"{where}.wfx digest differs from provenance.input_sha256")
+    if type(wfx["ordinal"]) is not int or wfx["ordinal"] != 1:
+        raise ResultFormatError(f"{where}.wfx.ordinal must be the single SCF container ordinal 1")
+    if (wfx["container_density_kind"] != "CI_UNRELAXED"
+            or wfx["hamiltonian"] != "4C-DC" or wfx["kramers_mode"] != "KR"):
+        raise ResultFormatError(f"{where}.wfx has unsupported SCF density kind, Hamiltonian, or Kramers mode")
+    if not isinstance(wfx["ensemble_label"], str) or not wfx["ensemble_label"]:
+        raise ResultFormatError(f"{where}.wfx.ensemble_label must be a nonempty string")
+
+    source = _require_object(identity["source"], f"{where}.source")
+    source_keys = {
+        "program", "artifact_kind", "checkpoint_basename", "checkpoint_sha256",
+        "checkpoint_file_sha256_verified", "input_sha256", "molecule_sha256",
+        "capture_result_sha256", "verification_receipt_schema", "verification_receipt_sha256",
+        "basis_helper_basename", "basis_helper_sha256",
+        "native_scf", "comparison",
+    }
+    _require_keys(source, source_keys, source_keys, f"{where}.source")
+    if source["program"] != "DIRAC" or source["artifact_kind"] != "DIRAC_SCF_CHECKPOINT":
+        raise ResultFormatError(f"{where}.source is not a native DIRAC SCF checkpoint")
+    basename = source["checkpoint_basename"]
+    if not isinstance(basename, str) or not basename or Path(basename).name != basename:
+        raise ResultFormatError(f"{where}.source.checkpoint_basename must be a basename")
+    if source["checkpoint_file_sha256_verified"] is not True:
+        raise ResultFormatError(f"{where}.source checkpoint file hash was not verified")
+    for key in ("checkpoint_sha256", "input_sha256", "molecule_sha256",
+                "capture_result_sha256", "verification_receipt_sha256", "basis_helper_sha256"):
+        _check_sha256(source[key], f"{where}.source.{key}")
+    if source["verification_receipt_schema"] != "dirac.scf-native-wfx-verification.v1":
+        raise ResultFormatError(f"{where}.source.verification_receipt_schema is unsupported")
+    helper_basename = source["basis_helper_basename"]
+    if (not isinstance(helper_basename, str) or not helper_basename
+            or Path(helper_basename).name != helper_basename):
+        raise ResultFormatError(f"{where}.source.basis_helper_basename must be a basename")
+
+    native = _require_object(source["native_scf"], f"{where}.source.native_scf")
+    native_keys = {"energy_hartree", "electron_count", "electron_kramers_pairs",
+                   "positronic_kramers_pairs_excluded", "occupation_mode",
+                   "fractional_pair_occupations", "dataset_sha256"}
+    _require_keys(native, native_keys, native_keys, f"{where}.source.native_scf")
+    _finite_float(native["energy_hartree"], f"{where}.source.native_scf.energy_hartree")
+    for key in ("electron_count", "electron_kramers_pairs"):
+        if type(native[key]) is not int or native[key] < 1:
+            raise ResultFormatError(f"{where}.source.native_scf.{key} must be a positive integer")
+    if (type(native["positronic_kramers_pairs_excluded"]) is not int
+            or native["positronic_kramers_pairs_excluded"] < 0):
+        raise ResultFormatError(f"{where}.source.native_scf.positronic_kramers_pairs_excluded must be nonnegative")
+    if metadata.get("hamiltonian") != "4C-DC" or metadata.get("wfx_electrons") != native["electron_count"]:
+        raise ResultFormatError(f"{where} native Hamiltonian or electron count differs from archive metadata")
+    electron_quantity = doc["quantities"].get("electron_count")
+    if (not isinstance(electron_quantity, dict) or electron_quantity.get("status") != "available"
+            or abs(_finite_float(electron_quantity.get("value"), "quantities.electron_count.value")
+                   - native["electron_count"]) > 1.0e-8):
+        raise ResultFormatError(f"{where} native electron count differs from the archived quantity")
+    fractional = native["fractional_pair_occupations"]
+    if not isinstance(fractional, list):
+        raise ResultFormatError(f"{where}.source.native_scf.fractional_pair_occupations must be an array")
+    for index, value in enumerate(fractional):
+        number = _finite_float(value, f"{where}.source.native_scf.fractional_pair_occupations[{index}]")
+        if not 0.0 < number < 2.0:
+            raise ResultFormatError(f"{where}.source.native_scf fractional pair occupations must lie in (0, 2)")
+    if reference_kind == "SCF_AOC_REFERENCE":
+        if native["occupation_mode"] != "average_of_configuration" or not fractional:
+            raise ResultFormatError(f"{where} AOC identity lacks fractional average-of-configuration occupations")
+    elif native["occupation_mode"] != "closed_or_integer_occupation" or fractional:
+        raise ResultFormatError(f"{where} integer SCF identity has inconsistent occupations")
+    datasets = _require_object(native["dataset_sha256"], f"{where}.source.native_scf.dataset_sha256")
+    dataset_keys = {"orbitals_C1_sha256", "occupations_C1_sha256",
+                    "eigenvalues_C1_sha256", "mo_index_C1_sha256"}
+    _require_keys(datasets, dataset_keys, dataset_keys, f"{where}.source.native_scf.dataset_sha256")
+    for key in dataset_keys:
+        _check_sha256(datasets[key], f"{where}.source.native_scf.dataset_sha256.{key}")
+
+    comparison = _require_object(source["comparison"], f"{where}.source.comparison")
+    comparison_keys = {
+        "native_wfx_energy_abs_difference_hartree", "pair_occupations_max_scaled_difference",
+        "pair_eigenvalues_max_scaled_difference", "large_1rdm_relative_frobenius_difference",
+        "small_1rdm_relative_frobenius_difference", "phase_gauge_large_relative_frobenius_difference",
+        "phase_gauge_small_relative_frobenius_difference", "density_probe_max_scaled_difference",
+        "density_probe_count",
+    }
+    _require_keys(comparison, comparison_keys, comparison_keys, f"{where}.source.comparison")
+    limits = {
+        "native_wfx_energy_abs_difference_hartree": 1.0e-8,
+        "pair_occupations_max_scaled_difference": 1.0,
+        "pair_eigenvalues_max_scaled_difference": 1.0,
+        "large_1rdm_relative_frobenius_difference": 1.0e-12,
+        "small_1rdm_relative_frobenius_difference": 1.0e-12,
+        "phase_gauge_large_relative_frobenius_difference": 1.0e-12,
+        "phase_gauge_small_relative_frobenius_difference": 1.0e-12,
+        "density_probe_max_scaled_difference": 1.0,
+    }
+    for key, maximum in limits.items():
+        value = _finite_float(comparison[key], f"{where}.source.comparison.{key}")
+        if value < 0.0 or value > maximum:
+            raise ResultFormatError(f"{where}.source.comparison.{key} exceeds its verification limit")
+    if type(comparison["density_probe_count"]) is not int or comparison["density_probe_count"] < 1:
+        raise ResultFormatError(f"{where}.source.comparison.density_probe_count must be a positive integer")
 
 
 def _shape_dims(shape: Any, where: str) -> tuple[int, ...]:

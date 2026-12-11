@@ -56,6 +56,7 @@ LUCIAREL_RESTART_PROVENANCE = (
 COSCI_KIND = "COSCI_GOSCIP_UNRELAXED"
 COSCI_SOURCE_PROGRAMS = {"PAMGOS", "SY_PAMGOS"}
 STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
+SCF_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v2"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -428,6 +429,276 @@ def _strict_state_identity(metadata: dict[str, Any], replay_path: Path, wfx_path
         },
         "source": source,
     }
+
+
+def _receipt_file_hash(record: Any, where: str) -> tuple[Path, str]:
+    if not isinstance(record, dict) or not isinstance(record.get("path"), str) or not record["path"]:
+        raise ValueError(f"{where} must record a local source path")
+    expected = _require_digest(record.get("sha256"), f"{where}.sha256")
+    try:
+        path = Path(record["path"]).resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError(f"{where} source file is unavailable for hash verification") from exc
+    if file_sha256(path) != expected:
+        raise ValueError(f"{where} source file SHA-256 differs from the verification receipt")
+    return path, expected
+
+
+def _capture_digests(capture_path: Path) -> tuple[set[str], set[str]]:
+    try:
+        data = json.loads(capture_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("cannot read native SCF capture result") from exc
+    if not isinstance(data, dict):
+        raise ValueError("native SCF capture result must be a JSON object")
+    h5_hashes: set[str] = set()
+    wfx_hashes: set[str] = set()
+    outputs = data.get("output_artifacts_sha256")
+    if isinstance(outputs, dict):
+        for name, digest in outputs.items():
+            if not isinstance(digest, str):
+                continue
+            if name.lower().endswith(".h5"):
+                h5_hashes.add(digest)
+            if name.lower().endswith(".wfx"):
+                wfx_hashes.add(digest)
+    lineage = data.get("output_checkpoint_lineage")
+    after = lineage.get("after_invocation") if isinstance(lineage, dict) else None
+    if isinstance(after, dict) and isinstance(after.get("sha256"), str):
+        h5_hashes.add(after["sha256"])
+    records = data.get("wfx")
+    if isinstance(records, list):
+        wfx_hashes.update(row["sha256"] for row in records
+                          if isinstance(row, dict) and isinstance(row.get("sha256"), str))
+    for name in ("native_scf_checkpoint", "native_wfx", "expanded_wfx"):
+        row = data.get(name)
+        if isinstance(row, dict) and isinstance(row.get("sha256"), str):
+            if name == "native_scf_checkpoint":
+                h5_hashes.add(row["sha256"])
+            else:
+                wfx_hashes.add(row["sha256"])
+    return h5_hashes, wfx_hashes
+
+
+def _scf_wfx_headers(path: Path) -> dict[str, Any]:
+    """Check root-free SCF tags directly in the digest-matched WFX container."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ValueError(f"cannot read UTF-8 SCF WFX {path}") from exc
+    hamiltonian = _wfx_tag(text, "Relativistic Hamiltonian").split()
+    mode = _wfx_tag(text, "Kramers Symmetry Mode").upper()
+    if not hamiltonian or hamiltonian[0].upper() != "4C-DC" or mode != "KR":
+        raise ValueError("SCF WFX requires a native 4C-DC Hamiltonian and KR representation")
+    ordinal, ensemble = _wfx_state_ensemble(text)
+    container_ordinal, container_kind, _ = _wfx_one_record(text, "State Specific 1-RDMs", "RDM Block")
+    if (ordinal != 1 or container_ordinal != ordinal or container_kind != "CI_UNRELAXED"
+            or "<COSCI TRDM Density Provenance>" in text
+            or "<Kramers State Specific Spinor 1-RDMs>" in text
+            or "<KRCI LUCIAREL Density Provenance>" in text):
+        raise ValueError("SCF WFX must identify the ordinal-1 CI_UNRELAXED SCF container")
+    try:
+        weight, energy = float(ensemble[3].replace("D", "E").replace("d", "e")), float(
+            ensemble[4].replace("D", "E").replace("d", "e"))
+        electron_count = int(_wfx_tag(text, "Number of Electrons").split()[0])
+    except (ValueError, IndexError) as exc:
+        raise ValueError("SCF WFX ensemble row or electron count is invalid") from exc
+    if not math.isfinite(weight) or abs(weight - 1.0) > 1.0e-12 or not math.isfinite(energy):
+        raise ValueError("SCF WFX ensemble row must contain one finite unit-weight reference")
+    return {"ordinal": ordinal, "container_density_kind": container_kind,
+            "ensemble_label": ensemble[-1], "energy_hartree": energy,
+            "electron_count": electron_count}
+
+
+def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
+                                   wfx_path: Path, actual_wfx_sha: str) -> dict[str, Any]:
+    """Bind a previously verified native SCF comparison receipt to this WFX replay."""
+    try:
+        receipt_bytes = receipt_path.read_bytes()
+        receipt = json.loads(receipt_bytes)
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read native SCF verification receipt: {receipt_path}") from exc
+    if (not isinstance(receipt, dict)
+            or receipt.get("schema") != "dirac.scf-native-wfx-verification.v1"
+            or receipt.get("verified") is not True
+            or receipt.get("claim_scope") !=
+            "ordinary DIRAC SCF reference; no resolved COSCI root is asserted"):
+        raise ValueError("SCF verification receipt has an unsupported schema or claim scope")
+    verified = receipt.get("identity")
+    sources = receipt.get("sources")
+    checks = receipt.get("checks")
+    if not isinstance(verified, dict) or not isinstance(sources, dict) or not isinstance(checks, dict):
+        raise ValueError("SCF verification receipt lacks identity, sources, or checks")
+    if any(verified.get(key) is not None for key in ("root", "symmetry", "native_state")):
+        raise ValueError("SCF reference identity must not invent native root or symmetry fields")
+
+    reference_kind = verified.get("reference_kind")
+    if not isinstance(reference_kind, str) or reference_kind not in {"SCF_REFERENCE", "SCF_AOC_REFERENCE"}:
+        raise ValueError("SCF verification receipt has an unsupported reference kind")
+    if verified.get("source_program") != "DIRAC_SCF":
+        raise ValueError("SCF verification receipt names a different native source program")
+    if verified.get("hamiltonian") != "4C-DC" or verified.get("kramers_mode") != "KR":
+        raise ValueError("SCF verification receipt has an unsupported Hamiltonian or Kramers mode")
+    if metadata.get("hamiltonian") != "4C-DC":
+        raise ValueError("SCF AIM replay Hamiltonian differs from the verified native reference")
+    if (checks.get("embedded_input_and_molecule_match") is not True
+            or checks.get("hamiltonian_picture") != "4C-DC without picture change"):
+        raise ValueError("SCF verification receipt lacks matching embedded sources or the supported picture")
+
+    wfx = verified.get("wfx")
+    native = verified.get("native_scf")
+    if not isinstance(wfx, dict) or not isinstance(native, dict):
+        raise ValueError("SCF verification receipt lacks WFX or native SCF identity")
+    if any(native.get(key) is not None for key in ("root", "symmetry", "state_root", "state_symmetry")):
+        raise ValueError("native SCF reference must not contain a resolved root or symmetry")
+    if (wfx.get("sha256") != actual_wfx_sha
+            or wfx.get("ordinal") != 1
+            or wfx.get("container_density_kind") != "CI_UNRELAXED"
+            or wfx.get("hamiltonian") not in (None, "4C-DC")
+            or wfx.get("kramers_mode") not in (None, "KR")):
+        raise ValueError("SCF WFX digest, ordinal, container kind, or relativistic mode differs")
+    if not isinstance(wfx.get("ensemble_label"), str) or not wfx["ensemble_label"]:
+        raise ValueError("SCF WFX ensemble label is missing")
+    if (metadata.get("state_1rdm") is not None
+            or any(key in metadata for key in ("cosci_trdm_density", "krci_luciarel_density"))):
+        raise ValueError("SCF reference archive cannot carry selected correlated-state provenance")
+
+    wfx_source = wfx_path.resolve(strict=True)
+    if file_sha256(wfx_source) != actual_wfx_sha:
+        raise ValueError("SCF replay WFX changed after its digest was checked")
+    parsed_wfx = _scf_wfx_headers(wfx_source)
+    if (parsed_wfx["ordinal"] != wfx.get("ordinal")
+            or parsed_wfx["container_density_kind"] != wfx.get("container_density_kind")
+            or parsed_wfx["ensemble_label"] != wfx.get("ensemble_label")):
+        raise ValueError("SCF verification receipt WFX labels differ from the digest-matched file")
+    native_energy = finite(native.get("energy_hartree"), "native SCF energy")
+    native_electrons = _native_int(native.get("electron_count"), "native SCF electron count")
+    if (parsed_wfx["electron_count"] != native_electrons
+            or metadata.get("wfx_electrons") != native_electrons
+            or abs(parsed_wfx["energy_hartree"] - native_energy) > 1.0e-8):
+        raise ValueError("SCF WFX electron count or energy differs from the native checkpoint")
+    receipt_wfx_path_value = wfx.get("path")
+    if not isinstance(receipt_wfx_path_value, str) or not receipt_wfx_path_value:
+        raise ValueError("SCF verification receipt has no WFX source path")
+    try:
+        receipt_wfx_path = Path(receipt_wfx_path_value).resolve(strict=True)
+    except FileNotFoundError as exc:
+        raise ValueError("SCF verification receipt WFX source is unavailable") from exc
+    if file_sha256(receipt_wfx_path) != actual_wfx_sha:
+        raise ValueError("SCF verification receipt WFX source digest differs from the replay")
+
+    checkpoint_path, checkpoint_sha = _receipt_file_hash(sources.get("checkpoint"), "SCF checkpoint")
+    input_path, input_sha = _receipt_file_hash(sources.get("input"), "SCF input")
+    molecule_path, molecule_sha = _receipt_file_hash(sources.get("molecule"), "SCF molecule")
+    capture_path, capture_sha = _receipt_file_hash(sources.get("capture_result"), "SCF capture result")
+    capture = sources.get("capture_result")
+    if (not isinstance(capture, dict)
+            or capture.get("checkpoint_digest_bound") is not True
+            or capture.get("wfx_digest_bound") is not True):
+        raise ValueError("SCF capture result does not bind both the checkpoint and WFX")
+    captured_h5, captured_wfx = _capture_digests(capture_path)
+    if checkpoint_sha not in captured_h5 or actual_wfx_sha not in captured_wfx:
+        raise ValueError("SCF capture result artifacts differ from the selected native checkpoint/WFX")
+    basis_helper = sources.get("basis_helper")
+    if (not isinstance(basis_helper, dict) or not isinstance(basis_helper.get("path"), str)
+            or not basis_helper["path"]):
+        raise ValueError("SCF verification receipt omits its basis reconstruction helper")
+    basis_helper_sha = _require_digest(basis_helper.get("sha256"), "SCF basis helper SHA-256")
+    basis_helper_basename = Path(basis_helper["path"]).name
+    if not basis_helper_basename:
+        raise ValueError("SCF basis reconstruction helper path has no basename")
+
+    def check_record(name: str) -> dict[str, Any]:
+        record = checks.get(name)
+        if not isinstance(record, dict):
+            raise ValueError(f"SCF verification receipt lacks {name} comparison data")
+        return record
+
+    occupation_mode = native.get("occupation_mode")
+    fractional = native.get("fractional_pair_occupations")
+    if not isinstance(fractional, list):
+        raise ValueError("SCF verification receipt has malformed fractional occupations")
+    if reference_kind == "SCF_AOC_REFERENCE":
+        if occupation_mode != "average_of_configuration" or not fractional:
+            raise ValueError("AOC reference lacks its fractional native occupations")
+        try:
+            input_text = input_path.read_text(encoding="utf-8").upper()
+        except (OSError, UnicodeError) as exc:
+            raise ValueError("cannot read the source input for the AOC identity check") from exc
+        if ".OPEN SHELL" not in input_text:
+            raise ValueError("AOC reference input lacks the DIRAC .OPEN SHELL declaration")
+    elif occupation_mode != "closed_or_integer_occupation" or fractional:
+        raise ValueError("integer SCF reference has inconsistent native occupations")
+
+    comparison = {
+        "native_wfx_energy_abs_difference_hartree": finite(
+            checks.get("native_wfx_energy_abs_difference_hartree"), "native/WFX energy difference"),
+        "pair_occupations_max_scaled_difference": finite(
+            check_record("native_to_wfx_pair_occupations").get("max_scaled_difference"),
+            "pair-occupation comparison"),
+        "pair_eigenvalues_max_scaled_difference": finite(
+            check_record("native_to_wfx_pair_eigenvalues").get("max_scaled_difference"),
+            "pair-energy comparison"),
+        "large_1rdm_relative_frobenius_difference": finite(
+            check_record("native_to_wfx_large_primitive_1rdm").get("relative_frobenius_difference"),
+            "large-component native 1-RDM comparison"),
+        "small_1rdm_relative_frobenius_difference": finite(
+            check_record("native_to_wfx_small_primitive_1rdm").get("relative_frobenius_difference"),
+            "small-component native 1-RDM comparison"),
+        "phase_gauge_large_relative_frobenius_difference": finite(
+            check_record("kramers_phase_rdm_invariance_large").get("relative_frobenius_difference"),
+            "large-component phase-gauge comparison"),
+        "phase_gauge_small_relative_frobenius_difference": finite(
+            check_record("kramers_phase_rdm_invariance_small").get("relative_frobenius_difference"),
+            "small-component phase-gauge comparison"),
+        "density_probe_max_scaled_difference": finite(
+            check_record("native_to_wfx_total_density_probes").get("max_scaled_difference"),
+            "native/WFX density-probe comparison"),
+        "density_probe_count": _native_int(checks.get("density_probe_count"), "density probe count"),
+    }
+    # The general result validator applies the same published numerical bounds.
+    native_identity = {
+        "energy_hartree": finite(native.get("energy_hartree"), "native SCF energy"),
+        "electron_count": _native_int(native.get("electron_count"), "native SCF electron count"),
+        "electron_kramers_pairs": _native_int(
+            native.get("electron_kramers_pairs"), "native SCF Kramers-pair count"),
+        "positronic_kramers_pairs_excluded": _native_int(
+            native.get("positronic_kramers_pairs_excluded"), "excluded positronic pair count",
+            minimum=0),
+        "occupation_mode": occupation_mode,
+        "fractional_pair_occupations": fractional,
+        "dataset_sha256": native.get("dataset_sha256"),
+    }
+    if not isinstance(native_identity["dataset_sha256"], dict):
+        raise ValueError("SCF verification receipt lacks native dataset digests")
+
+    return {
+        "schema": SCF_STATE_IDENTITY_SCHEMA,
+        "reference_kind": reference_kind,
+        "wfx": {
+            "sha256": actual_wfx_sha, "ordinal": 1,
+            "container_density_kind": "CI_UNRELAXED",
+            "ensemble_label": wfx["ensemble_label"],
+            "hamiltonian": "4C-DC", "kramers_mode": "KR",
+        },
+        "source": {
+            "program": "DIRAC", "artifact_kind": "DIRAC_SCF_CHECKPOINT",
+            "checkpoint_basename": checkpoint_path.name, "checkpoint_sha256": checkpoint_sha,
+            "checkpoint_file_sha256_verified": True,
+            "input_sha256": input_sha, "molecule_sha256": molecule_sha,
+            "capture_result_sha256": capture_sha,
+            "verification_receipt_schema": receipt["schema"],
+            "verification_receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+            "basis_helper_basename": basis_helper_basename, "basis_helper_sha256": basis_helper_sha,
+            "native_scf": native_identity, "comparison": comparison,
+        },
+    }
+
+
+def _native_int(value: Any, where: str, *, minimum: int = 1) -> int:
+    if type(value) is not int or value < minimum:
+        raise ValueError(f"{where} must be an integer greater than or equal to {minimum}")
+    return value
 
 
 def finite(value: Any, where: str) -> float:
@@ -804,7 +1075,8 @@ def _validate_cosci_signed_channels(metadata: dict[str, Any], cosci: dict[str, A
 def make_result(replay_path: Path, wfx_override: Path | None = None, *,
                 exact_state: Any | None = None,
                 state_source_receipt: Path | None = None,
-                state_checkpoint: Path | None = None) -> dict[str, Any]:
+                state_checkpoint: Path | None = None,
+                scf_reference_receipt: Path | None = None) -> dict[str, Any]:
     replay_bytes = replay_path.read_bytes()
     replay = json.loads(replay_bytes)
     wfx_path = (wfx_override or Path(replay["wfx"])).resolve(strict=True)
@@ -887,6 +1159,9 @@ def make_result(replay_path: Path, wfx_override: Path | None = None, *,
         raise ValueError("--state-source-receipt requires --exact-state")
     if state_checkpoint is not None and exact_state is None:
         raise ValueError("--state-checkpoint requires --exact-state")
+    if scf_reference_receipt is not None and any(
+            value is not None for value in (exact_state, state_source_receipt, state_checkpoint)):
+        raise ValueError("--scf-reference-receipt is a separate root-free identity route")
     state_identity = None
     if exact_state is not None:
         requested_state = _exact_state_object(exact_state)
@@ -896,6 +1171,9 @@ def make_result(replay_path: Path, wfx_override: Path | None = None, *,
             metadata, replay_path, wfx_path, actual_wfx_sha, exact_state, state_source_receipt,
             state_checkpoint,
         )
+    elif scf_reference_receipt is not None:
+        state_identity = _strict_scf_reference_identity(
+            scf_reference_receipt.resolve(strict=True), metadata, wfx_path, actual_wfx_sha)
     selector = "Density-gradient critical points and basins from the archived DIRAC WFX state."
     if state is not None:
         if state["kind"] == "MP2_UNRELAXED":
@@ -915,6 +1193,11 @@ def make_result(replay_path: Path, wfx_override: Path | None = None, *,
                         f"{state['root']} in symmetry sector {state['symmetry']}.")
         else:
             selector = f"Density-gradient critical points and basins from root {state['root']} ({state['kind']})."
+    elif state_identity is not None and state_identity["schema"] == SCF_STATE_IDENTITY_SCHEMA:
+        if state_identity["reference_kind"] == "SCF_AOC_REFERENCE":
+            selector = "Density-gradient critical points and basins from the native DIRAC average-of-configuration SCF reference."
+        else:
+            selector = "Density-gradient critical points and basins from the native DIRAC SCF reference."
     topology = metadata["topology"]
     basin_result = metadata.get("basin_integration")
     if basin_result is not None and not isinstance(basin_result, dict):
@@ -1242,11 +1525,18 @@ def main() -> int:
         "--state-checkpoint", type=Path,
         help="LUCIAREL native checkpoint; use when it is not beside the replay result",
     )
+    parser.add_argument(
+        "--scf-reference-receipt", type=Path,
+        help="verified, root-free native DIRAC SCF/AOC-to-WFX comparison receipt",
+    )
     args = parser.parse_args()
     if args.state_source_receipt is not None and args.exact_state is None:
         parser.error("--state-source-receipt requires --exact-state")
     if args.state_checkpoint is not None and args.exact_state is None:
         parser.error("--state-checkpoint requires --exact-state")
+    if args.scf_reference_receipt is not None and any(
+            value is not None for value in (args.exact_state, args.state_source_receipt, args.state_checkpoint)):
+        parser.error("--scf-reference-receipt is exclusive with selected-root identity options")
     if args.exact_state is not None:
         is_cosci = args.exact_state["kind"] == COSCI_KIND
         if is_cosci != (args.state_source_receipt is not None):
@@ -1256,7 +1546,7 @@ def main() -> int:
     document = make_result(
         args.replay_result.resolve(strict=True), args.wfx,
         exact_state=args.exact_state, state_source_receipt=args.state_source_receipt,
-        state_checkpoint=args.state_checkpoint,
+        state_checkpoint=args.state_checkpoint, scf_reference_receipt=args.scf_reference_receipt,
     )
     hdf5_name = args.hdf5 or f"{args.output.stem}.h5"
     packed = rio.pack_hdf5(document, args.output, hdf5_name)

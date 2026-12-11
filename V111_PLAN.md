@@ -31,6 +31,19 @@ root manifest through `--state-source-receipt`. For LUCIAREL, use
 replay. The AIM manifest and its HDF5 sidecar store the same identity,
 including the native root, WFX ordinal, density kind, and source digests.
 
+For an ordinary four-component SCF density, use
+`tools/pack_dirac_wfx_aim.py --scf-reference-receipt` with the campaign
+verifier's receipt. The JSON/HDF5 identity records the occupation type
+(`SCF_REFERENCE` or `SCF_AOC_REFERENCE`), the WFX container, and the
+native checkpoint, input, geometry, and capture digests. The packer
+checks those joins and retains the receipt's numerical density comparison.
+
+For an unrelaxed DIRAC MP2 density, run
+`python tools/dirac_mp2_state.py CHECKPOINT WFX`. The verifier maps the
+native correlated 1-RDM into the WFX spinor basis and checks its matrix
+against the selected WFX block. The three fresh MP2 natural-orbital tests
+pass this comparison and have validated AIM HDF5 archives.
+
 ## DIRAC campaign
 
 The DIRAC campaign was stopped for the 1.10.0 cut on 2026-12-10. The stopped
