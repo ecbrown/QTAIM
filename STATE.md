@@ -24,7 +24,9 @@ items, and this one live state file.
    Lean files, 177 already exist on another branch; name it before merging. Exit: merged in a signed commit; C,
    Wolfram and site builds pass; `docs/` rebuilt; these link targets in HANDOFF.md resolve:
    `manual/transferability.adoc`, `DIRAC_MAXWELL_ROADMAP.md`, `CAUSAL_QTAIM_BRIEF_AUDIT.md` and six files under
-   `lean/QtaimProofs/`.
+   `lean/QtaimProofs/`. The library manual that AGENTS.md describes (`manual/index.adoc`,
+   `cmake/qtaim_manual*.cmake`, the `QTAIM_ENABLE_MANUAL` option and the `qtaim_manual_check` target) is also only on
+   the snapshot branch so far.
 
 ## Queue
 
@@ -34,7 +36,8 @@ The maintainer picks the next item. Add new ideas here instead of starting them.
   `~/src/.backup/`, then remove it. First check the build data of `QTAIM-1100`, `QTAIM-200-modular`,
   `QTAIM-zoo-3d`, `QTAIM-zoo-release` and `QTAIM-au4` for results. `QTAIM-1100/build/` holds `basin-brackets/` and
   `density-baseline/comparison-final.json`, which [HANDOFF.md, Part 2](HANDOFF.md#part-2-code-audit-and-performance)
-  cites.
+  cites. Hold back the six `QTAIM-1.11-*-stage` worktrees, `QTAIM-1100-dirac-integration` and
+  `QTAIM-1100-wl-bk-sym-flow` until the urgent item has accounted for their uncommitted work.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition of a molecule (molecular graph, contour plots of a plane and a hyperplane),
   replicated for the other systems, with pages that read like a story.
