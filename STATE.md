@@ -14,12 +14,13 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 0. **Close the cleanup.** Landed: the snapshot merge, the Wolfram patch, docs, three Wolfram faults fixed. Branch
    evaluation done: 11 branches with nothing to merge deleted, 18 worktrees removed (all in
    `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` and `.../QTAIM-worktrees-2026-12-11/`).
-   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; Python
-   tool to port); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc; publishing the dev/ sources is
-   the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13 bridge bindings); dev-1.8.0-lean,
-   then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation failures, toy sources, bg-* trio,
-   CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real lambda, delta); later the spinor
-   evaluators and two saved worktree patches. Then remove `build/merge-item0`.
+   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; its
+   Python tool to be ported, no exception); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc;
+   publishing the dev/ sources is the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13
+   bridge bindings); dev-1.8.0-lean, then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation
+   failures, toy sources, bg-* trio, CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real
+   lambda, delta); later the spinor evaluators and two saved worktree patches. Then remove `build/merge-item0`.
+   CITATION.cff in (`bbd173d`, name only). Push held until 1.11.0 is ready (maintainer).
 1. **Optimize the tests** (in progress). Done (`9c83c50`..`3b491ed`): RelWithDebInfo, every processor, surgical
    splits (each also from the amalgamation), one serial check per kernel, a coverage build and change-based
    selection. GCC, all pass: 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the
@@ -39,15 +40,14 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 
 ## Queue (in order)
 
-2. **Basin integration.** First: on fix171-basin's pitchfork model the default path returns success, converged = 1,
-   with the central basin wrong (+11%, 2.6x) when the ray fallback supplies it; `qtaim_integrate_attractor_basin`
-   drops the fallback flag. In: load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure
-   (`109a80a`, bit for bit). Next: screening at e^-60 with the Wolfram reference changed to match; a `perf annotate`
-   of both kernels (exp, pow, the orbital contraction); points in batches so the contraction is a BLAS product;
-   primitives as structure of arrays. Assembly only with a go. The lever: the surface bisection, 58% of the time;
-   loosening it needs an OK. The maintainer chose surface-model brackets (kind 5): first the bit-identical form (the
-   cartoon predicts the bisection path, the full density checks that interval's ends, exact bisection resumes).
-   Review findings 1, 4, 6.
+2. **Basin integration.** The default path refuses where its flow and ray fallback disagree (`df3d9dc`). Approved:
+   port fix171-basin's ray rewrite; screening at e^-60 with the Wolfram reference (bit-for-bit check running). In:
+   load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure (`109a80a`, bit for bit). Next:
+   screening at e^-60 with the Wolfram reference changed to match; a `perf annotate` of both kernels (exp, pow, the
+   orbital contraction); points in batches so the contraction is a BLAS product; primitives as structure of arrays.
+   The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose surface-model
+   brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full density checks
+   that interval's ends, exact bisection resumes). Review findings 1, 4, 6.
 4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
    the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: pivot the zero-ODE
    surface fit's Cholesky solve (or QR); `dpstrf` for density fitting. First experiment (maintainer: something for
@@ -69,8 +69,8 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    figures, registered in review; nine other snapshot articles are unregistered (compare site/articles with
    site.json). Next: terms from the 2.0 glossary (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet,
    shape operator, Dirac traction, cumulant modes, convective current, kinetic momentum), the full term audit, the
-   reviews; then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
-   files.
+   reviews (Codex reviews the glossary, maintainer's choice); then the site, the manual, README, CONVENTIONS §6, the
+   Lean headlines and the 30-odd top-level plan files.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer): coarse sampling seeds the fine integration
