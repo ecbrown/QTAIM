@@ -16,6 +16,7 @@ This file collects the project's earlier handoff notes as ten parts, merged on 2
 | [8. IAS optimal-control audit](#part-8-ias-optimal-control-audit) | `IAS_OPTIMAL_CONTROL_HANDOFF.md` | 2026-12-03, labelled unreviewed. |
 | [9. Open-atom Mori-Zwanzig](#part-9-open-atom-mori-zwanzig) | `OPEN_ATOM_MORI_ZWANZIG_HANDOFF.md` | Paused on 2026-12-03. |
 | [10. Architecture and earlier checkpoints](#part-10-architecture-and-earlier-checkpoints) | previous `HANDOFF.md` | v1.4.0 architecture and earlier checkpoints, marked historical. |
+| [11. Unified AIM in the chemical geometric algebra](#part-11-unified-aim-in-the-chemical-geometric-algebra) | this file, 2026-12-11 | Item 5 of 1.11.0: the maintainer's definitions; the agent's proposals, unreviewed. |
 
 ---
 
@@ -4136,3 +4137,124 @@ tree through GitHub Pages; both actions require the maintainer's explicit author
 An earlier session stopped with the v1.5.0 implementation, site review, push, and deployment still in progress. Its
 “uncommitted” and “not done” statements are obsolete after the 2026-12-03 update above. The old private session handoff
 is intentionally not required to resume this repository; use `SCIENCE_HANDOFF.md` and `PERFORMANCE_HANDOFF.md`.
+
+---
+
+## Part 11: Unified AIM in the chemical geometric algebra
+
+*Written 2026-12-11 for item 5 of [STATE.md](STATE.md). The aim and the definitions are the maintainer's; the
+interpretation and the formal proposals are the agent's and unreviewed. Nothing here enters `CONVENTIONS.md`, the ABI
+or the site before it is derived and reviewed. The work starts after the numerical items, 1 to 4.*
+
+### The aim
+
+QTAIM is to take over all AIM in electronic structure theory, in one computational and theoretical framework, and to
+give orthodox QTAIM as the maintainer defines it. Every object is expressed naturally in its Clifford algebra, not in
+disconnected dyadics; some quantities exist only in that language (`CONVENTIONS.md` §6.4).
+
+### 𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM
+
+- **𝒢_chem** = 𝒢_{4+M_F,4+M_F,0|M_B,M_B} is the algebra of ℒ_chem. Born–Oppenheimer, relativistic, quantum-field,
+  fermion and boson calculations all fit in it.
+- **𝒢_0** is the calculation: what a quantum chemistry program produces, its states, fields and densities. The
+  program knows nothing of AIM, and 𝒢_0 exists whether AIM is done or not. A many-body state (CI, Fock) is 𝒢_0.
+- **𝒢_AIM** is AIM done on that calculation: the selector, the interatomic surfaces and basins, the subsystem
+  observables and balance laws. It defines open systems, subsystems and atoms in molecules. The AIM analysis of a
+  state is 𝒢_0 ⊞ 𝒢_AIM.
+- **Hypothesis (maintainer):** one 𝒢_AIM, perhaps defined as a cohomology, applies to every 𝒢_0 in ℒ_chem regardless
+  of its character; perhaps its elements are operators rather than vectors.
+- **Idea (maintainer):** products such as A ∧ B ∧ C or A ∨ B ∨ C may lead straight to ρ or J0, replacing a sum of
+  coefficients times basis functions. A Slater determinant already is φ₁ ∧ φ₂ ∧ φ₃, and its ρ (or J0, for spinors)
+  depends only on that blade: Σ P_μν χ_μ χ_ν is the blade's projector written out in a basis.
+
+Open: the connective ⊞, and whether 𝒢_AIM is literally a cohomology.
+
+### Physical sense
+
+AIM takes three things from a calculation: a field that cuts space (ρ; J0 for Dirac electrons; Γ_MC for several kinds
+of particle), property densities, and local balance laws (continuity, and force as the divergence of stress). The
+balance laws come from the symmetries of ℒ_chem, not from the method: they hold exactly for exact states and are
+diagnostics for approximate ones (the virial ratio, L(Ω)). That is why one integrator already reads WFX files from
+any
+program. Schwinger's principle for an open system is likewise a statement about the Lagrangian, but its Dirac–Maxwell
+form has still to be derived (below).
+
+### Mathematical sense
+
+The calculation supplies the forms: fields and densities. 𝒢_AIM supplies the regions, the boundaries, the selector
+and
+the pairing ∫_Ω. So 𝒢_AIM is a construction applied to 𝒢_0, not an independent factor: one function, any calculation.
+Its engine is the fundamental theorem of geometric calculus, the "one geometric calculus identity and a chosen
+closure" of the `research-lagrangian-ga44` figure: ∫_Ω d³x ∇M = ∮_∂Ω d²x nM.
+
+**Why a cohomology fits.** The library already reports the example. K − G = −(ħ²/4m)∇²ρ is a pure divergence, and its
+integral over Ω is the boundary flux L(Ω) = −(ħ²/4m)∮ ∇ρ·n dS. On ℝ³ every density is a divergence, so an atomic
+value
+means something only relative to ∂Ω. The zero-flux surface removes that ∇ρ-type boundary term through one grade, the
+scalar part ⟨n∇ρ⟩₀ = n·∇ρ = 0. Demanding all of nM = 0 would force M = 0, since n is invertible (a finding of
+`research-ga-multivector-stress`). The selector is an input: other grades give that page's other surfaces, S, A, M
+and C.
+
+*Proposal (agent):* atomic properties are classes in the relative cohomology H³(Ω, ∂Ω), paired with the basins. The
+exact sequence of the pair (space, surfaces) then plays the role of the open-system balance law: what crosses S is
+what changes inside. The critical-point rule n − b + r − c = 1 (0 in a crystal cell) is already a homology statement.
+
+### Operators rather than vectors
+
+Everything AIM does to a calculation acts on it.
+
+- **Basins are projectors.** Multiplication by a basin's indicator θ_A gives θ_A θ_B = δ_AB θ_A and Σ_A θ_A = 1, a
+  resolution of the identity on the calculation's fields, and N(Ω_A) = Tr(γ θ_A). In the many-body sector N̂_A =
+  ∫_Ω_A ψ†ψ = Σ_pq S_pq(Ω_A) a_p† a_q is built from the Fock generators. Fuzzy partitions such as Hirshfeld's sum to
+  1 but are not idempotent; QTAIM's basins are.
+- **The selector is a grade projection** of nM.
+- **The boundary operator ∂ and the derivative ∇** are linked by the fundamental theorem. Cohomology is the kernel of
+  a square-zero operator modulo its image, so the operator reading and the cohomology reading are two sides of one
+  structure.
+
+In a Clifford algebra a state is an element of a minimal left ideal, a spinor, and an operator acts on it by
+multiplication; both live in one algebra and differ by role. That matches the maintainer's split: the many-body state
+is 𝒢_0, and the Fock generators and the N̂_A built from them, acting on it, are its AIM analysis.
+
+*Prior art:* algebraic quantum field theory (Haag and Kastler; Haag, *Local Quantum Physics*, 1992) attaches an
+algebra of operators to each region and treats states as separate functionals, so one net of algebras serves every
+state. QTAIM differs in one way: its regions are chosen by the state itself, through the zero flux of its own field,
+so 𝒢_AIM would be a net that depends on the state.
+
+### ⊞ or ⊠
+
+`CONVENTIONS.md` §6 writes 𝒢_chem ≅ 𝒢_{4,4,0} ⊗̂ 𝒢_{M_F,M_F,0} ⊗̂ W. The Clifford algebra of a direct sum of
+generating spaces is the graded tensor product of their algebras, so ⊞ on generators means ⊠ on algebras. In the
+maintainer's layered sense 𝒢_AIM depends on 𝒢_0, and neither symbol is literally right; the notation belongs to this
+item. ⊠ next to 𝒢_AIM appears nowhere in this repository's text, current or past.
+
+### Where the role split and the generator split differ
+
+`CONVENTIONS.md` §6.1 splits by generators; the maintainer splits by role. g₀–g₃ carry the calculation's ψ and F
+(𝒢_0). The Witt pair g₄, g₅ carries subsystem objects, the virial dilation D_vir and the basin dipoles D_A (𝒢_AIM).
+The 𝒢_{3,3} block mixes the two: it carries the calculation's Hessian and stress as well as atomic quadrupoles. The
+passed page `research-ga-multivector-stress` defines 𝒢_0 as the spacetime algebra 𝒢_{1,3,0} and files the Fock
+algebra 𝒢_{2,2,0} under 𝒢_AIM; under the maintainer's split the many-body state is 𝒢_0, and only its AIM analysis
+brings in 𝒢_AIM.
+
+### What geometric algebra adds
+
+- **Distinct square roots of −1.** In F = E + icB the i is the pseudoscalar I; in the Dirac equation it is the
+  bivector Iσ₃ = γ₂γ₁ (Hestenes). Complex arithmetic merges them; Clifford algebra keeps them apart.
+- **The boundary condition becomes a choice of grade** (Surfaces S, A, M and C); dyadic AIM can only pose n·∇ρ.
+- **Spin–orbit torque at the surface.** The antisymmetric surface stress survives as a spin flux, an open-atom
+  spin–orbit torque that a symmetric Belinfante dyadic sets to zero.
+- **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its grade-0 part goes negative.
+- **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M bijection is lossless. It adds what
+  dyadics cannot hold and makes hidden choices explicit. The same page's split verdict records what 𝒢_chem cannot
+  rescue: an indefinite action, or an overdetermined surface.
+
+### First task: the Schwinger–Dirac–Maxwell connection
+
+After the numerical items, start with the question the roadmap opens with
+([DIRAC_MAXWELL_ROADMAP.md](DIRAC_MAXWELL_ROADMAP.md#the-central-aim-question)): what Schwinger's action principle
+gives for the Dirac–Maxwell Lagrangian on a region whose lateral surface moves. Work it in geometric algebra, and
+show
+there how the surface it selects can differ from Bader's J0 zero-flux surface and from the other grade choices (S, A,
+M and C), and when they coincide. Derive it rather than assume it; prove the identities in Lean and check them in
+Wolfram Language and C before any claim reaches the site.

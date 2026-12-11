@@ -54,15 +54,13 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: scale and pivot the
    surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
    serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads.
-5. **The 𝒢_chem pursuit** (maintainer, 2026-12-11): orthodox QTAIM as the maintainer defines it, the only way to
-   certain quantities (§6.4), everything expressed naturally in its Clifford algebra, not in disconnected dyadics.
-   𝒢_chem = 𝒢_0 ⊞ 𝒢_AIM, with 𝒢_chem = 𝒢_{4+M_F,4+M_F,0|M_B,M_B} holding every calculation of ℒ_chem (BO,
-   relativistic, quantum, fermion, boson). 𝒢_0 is the calculation: any QC program, which knows nothing of AIM. 𝒢_AIM
-   is AIM done on it (IAS and the like: open systems, subsystems, atoms in molecules). Hypothesis: one 𝒢_AIM, perhaps
-   a cohomology, applies to every 𝒢_0 regardless of its character. A many-body state is 𝒢_0; its AIM analysis is 𝒢_0
-   ⊞ 𝒢_AIM (the passed page `research-ga-multivector-stress` files the Fock sector under 𝒢_AIM). Ideas: A ∧ B ∧ C or
-   A ∨ B ∨ C leading straight to ρ or J0, perhaps replacing a sum of coefficients times basis functions; 𝒢_AIM as
-   operators rather than vectors.
+5. **The 𝒢_chem pursuit** (maintainer, 2026-12-11), after the numerical items: orthodox QTAIM as the maintainer
+   defines it, everything expressed naturally in its Clifford algebra, not in disconnected dyadics. 𝒢_chem = 𝒢_0 ⊞
+   𝒢_AIM: 𝒢_0 the calculation (any QC program, many-body states included), 𝒢_AIM the AIM done on it (open systems,
+   subsystems, atoms in molecules), perhaps one cohomology or set of operators for every 𝒢_0. First: the
+   Schwinger–Dirac–Maxwell connection, worked in geometric algebra, showing how its surface can differ from Bader's
+   J0 zero-flux surface.
+   Details: [HANDOFF.md, Part 11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer, 2026-12-11). First H, then other common atoms: a coarse
