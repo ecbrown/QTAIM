@@ -37,17 +37,20 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
 ## 2. The Seven Enshrined Architectural Principles
 
 1. **Principle 1 — Do Not Compute What You Can Project (Maximal Symmetry + Explicit `C1` + Full-Orbit Unfolding):**
-   - By default (`QTAIM_SYM_MAXIMAL`), detect and exploit the maximal molecular point group ($C_s \dots I_h, C_{\infty v}, D_{\infty h}$), relativistic double/magnetic group + Kramers time-reversal ($\mathcal{T}^2 = -1$), or 3D crystallographic space group (`1..230`, Wyckoff site stabilizers, and irreducible Brillouin-zone wedge) so only symmetry-inequivalent centers, shell quartets, critical-point seeds, zero-flux wedges, and basin rays are evaluated; symmetry-equivalent atoms and surfaces are reconstructed algebraically by group projection.
-   - Always support explicit `C1` ("the dumb way", `QTAIM_SYM_C1`) bypassing all symmetry reductions, plus `unfold_full_orbit = 1` so human callers receive the complete projected molecular or unit-cell list when desired.
-   - Every symmetry-accelerated routine is verified in CTest against `QTAIM_SYM_C1` (`Symmetry == C1` gate).
-   - **Off in 1.7.1:** symmetry shortcuts are off until the symmetry can be proven for the whole wavefunction. For
-     molecules `QTAIM_SYM_MAXIMAL` integrates every atom, as `QTAIM_SYM_C1` does, no mirror plane is taken from a
-     wavefunction (no attractor symmetrisation, no ascent guard, no mirror seeds in the critical-point search) and the
-     zero-flux mirror disk of Section 6.5 is never taken; crystals keep the octant rule and the torus topology only where
-     the cubic group maps the lattice, the atoms and the k set (with its weights and occupations) onto themselves, and
-     the crystal constructors refuse cells whose lattice sums would be cut short, and constants that are not positive
-     finite numbers, with no default cell in their place. In 1.6.0 and 1.7.0 a symmetry was accepted after the density agreed at two
-     points near the centre of the nuclei, which can copy one atom onto an inequivalent one.
+   - For a supported `QTAIM_SYM_MAXIMAL` path, certify the operations that preserve the represented field and requested observable. Integrate one representative per certified orbit and reconstruct the full orbit algebraically.
+   - Provide `QTAIM_SYM_C1` as the independent calculation and test projected observables against it.
+   - **Molecular scope:** the legacy atom-grid API and the default BK API remain C1. The explicit
+     `qtaim_integrate_density_basins_flow_sym` path can project only the exactly certified subgroup of centered signed
+     coordinate permutations. Its certificate requires closure of the one-primitive-per-AO basis, active centers,
+     equal-occupation and equal-spin scalar/spinor channels, and EDF terms. It projects basin rows only after the
+     searched attractors form complete unique orbits; otherwise it computes all listed basins in C1. A representative
+     fixed by one or two coordinate mirrors may use a hemisphere or quarter-sphere angular sector. The projection
+     copies scalar basin integrals and transforms the Cartesian dipole as a vector. Currents and tensor fields require
+     their own invariance checks. Crystals keep the octant rule and torus topology only where the cubic group maps the lattice,
+     atoms, and k set (including weights and occupations) onto themselves, and constructors refuse cells whose lattice
+     sums would be cut short or whose constants are not positive finite numbers, without substituting a default cell.
+     In 1.6.0 and 1.7.0 a symmetry was accepted after the density agreed at two points near the nuclei, which could copy
+     one atom onto an inequivalent one.
 2. **Principle 2 — Analytic Derivatives and Analytic Integrals Over Finite Differences and Quadrature:**
    - All AO/spinor/Bloch spatial derivatives (orders `0..2`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
 3. **Principle 3 — Pure Functions With Zero Side Effects:**

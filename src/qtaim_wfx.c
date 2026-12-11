@@ -115,6 +115,7 @@ int32_t qtaim_wfn_set_edf_primitives(
     wfn->edf_terms = NULL;
     wfn->n_edf = 0;
     if (n_edf == 0) {
+        qtaim_wfn_detect_mirror_planes(wfn);
         return QTAIM_OK;
     }
     qtaim_edf_term *et = (qtaim_edf_term *)calloc((size_t)n_edf, sizeof(qtaim_edf_term));

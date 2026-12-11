@@ -17,6 +17,7 @@
 #include "QTAIM.h"
 
 #include <ctype.h>
+#include <fenv.h>
 #include <float.h>
 #include <math.h>
 #include <stdio.h>
@@ -86,6 +87,14 @@ typedef struct qtaim_hermite_ctr {
     qtaim_int coeff_off;
 } qtaim_hermite_ctr;
 
+/* A centered signed coordinate permutation maps source axis i to target_axis[i] with sign[i]. */
+typedef struct qtaim_bk_signed_permutation {
+    uint8_t target_axis[3];
+    int8_t sign[3];
+} qtaim_bk_signed_permutation;
+
+#define QTAIM_BK_MAX_SIGNED_PERMUTATIONS 48
+
 #define QTAIM_NELEC_TOL      1e-3 /* electrons: two statements of one electron count */
 #define QTAIM_INACTIVE_TOL   1e-5 /* occupation of an orbital outside the active space against 0 or 2 */
 #define QTAIM_RDM2_TRACE_TOL 1e-6 /* relative; exported 2-RDMs meet N (N - 1) to 1e-10 or better */
@@ -139,6 +148,14 @@ struct qtaim_wfn {
     int32_t  n_mirror_planes;
     double   mirror_cbar[3];
     double   mirror_normals[16][3];
+
+    /* BK-only exact scalar-field symmetry. These do not populate legacy ray/IAS mirror state. */
+    int32_t  n_bk_mirror_planes;
+    double   bk_mirror_cbar[3];
+    double   bk_mirror_normals[16][3];
+    int32_t  n_bk_signed_permutations;
+    double   bk_signed_permutation_center[3];
+    qtaim_bk_signed_permutation bk_signed_permutations[QTAIM_BK_MAX_SIGNED_PERMUTATIONS];
 };
 
 /* Angular momentum bounds of a primitive, lx + ly + lz. The density code (Hermite expansion of qtaim_md_1d_gen,
@@ -182,6 +199,35 @@ static inline int qtaim_all_finite(const double *v, size_t n)
         if (!isfinite(v[k])) return 0;
     }
     return 1;
+}
+
+/* Error-free sum of two finite binary64 values (Knuth TwoSum). */
+static inline void qtaim_two_sum(double a, double b, double *sum_out, double *error_out)
+{
+    const double sum = a + b;
+    const double b_virtual = sum - a;
+    const double a_virtual = sum - b_virtual;
+    const double b_roundoff = b - b_virtual;
+    const double a_roundoff = a - a_virtual;
+    *sum_out = sum;
+    *error_out = a_roundoff + b_roundoff;
+}
+
+static inline int qtaim_exact_pair_sum_equal(double a, double b, double c, double d)
+{
+    double sum_ab, error_ab, sum_cd, error_cd;
+    qtaim_two_sum(a, b, &sum_ab, &error_ab);
+    qtaim_two_sum(c, d, &sum_cd, &error_cd);
+    return sum_ab == sum_cd && error_ab == error_cd;
+}
+
+/* Exact real-coordinate check for y = c_target + sign * (x - c_source), without trusting a rounded affine result. */
+static inline int qtaim_exact_centered_coordinate_match(double x, double c_source, int sign,
+                                                         double c_target, double y)
+{
+    if (sign == 1) return qtaim_exact_pair_sum_equal(c_target, x, y, c_source);
+    if (sign == -1) return qtaim_exact_pair_sum_equal(c_target, c_source, y, x);
+    return 0;
 }
 
 static inline int qtaim_ao_above_density_l(const qtaim_wfn *wfn, int32_t mu)
@@ -374,6 +420,7 @@ QTAIM_INTERNAL void    qtaim_md_1d_gen(int la, int lb, double p, double PA, doub
 QTAIM_INTERNAL void    qtaim_hermite_coulomb_R0(int L_top, double p, double X_PC, double Y_PC, double Z_PC, double *R0_out);
 QTAIM_INTERNAL int32_t qtaim_wfn_rebuild_hermite(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn);
+QTAIM_INTERNAL void    qtaim_wfn_detect_bk_reflections(qtaim_wfn *wfn);
 QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
     const qtaim_wfn *wfn,
     const double *xyz,

@@ -3,10 +3,10 @@
  *
  * Implements CONVENTIONS.md Principle 1 ("Do not compute what you can project;
  * always support explicit C1 mode and full-orbit unfolding") and Section 5:
- *   1) qtaim_integrate_basins_sym. In 1.7.1 no molecular symmetry is used: every atom is integrated in both
- *      modes and no mirror plane is recorded on a wavefunction. Up to 1.7.0 a symmetry was accepted after the
- *      density agreed at two points near the centre of the nuclei, which could copy one atom onto an
- *      inequivalent one; symmetry returns once it can be proven for the whole wavefunction.
+ *   1) The legacy qtaim_integrate_basins_sym atom-grid path remains C1. The explicit BK flow symmetry path uses only
+ *      exact, coefficient-level signed-coordinate operations and verifies complete attractor orbits before projection.
+ *      Up to 1.7.0 a symmetry was accepted after the density agreed at two points near the nuclei, which could copy
+ *      one atom onto an inequivalent one.
  *   2) Periodic Monkhorst-Pack Bloch crystal solvers:
  *      - BCC Li (Im-3m, space group 229, 14-face Wigner-Seitz cell + <EDF> 1s^2 core):
  *        proves nabla(rho) . n == 0 identically across all 8 {111} hexagonal and
@@ -24,20 +24,703 @@
 #include "qtaim_internal.h"
 
 /* -------------------------------------------------------------------------
- * 1. Molecular symmetry: off in 1.7.1
+ * 1. Exact molecular coordinate reflections
  * ------------------------------------------------------------------------- */
 
-/* No mirror plane is recorded on a wavefunction, so the attractor symmetrisation, the ascent guard of the basin
- * integration and the mirror seeds of the critical-point search do nothing. Up to 1.7.0 a plane was accepted when
- * the density agreed at two points near the centre of the nuclei, which does not show that the wavefunction is
- * symmetric. */
+/* This detector is deliberately narrower than a point-group finder. It tests only the 48 centered signed-axis
+ * permutations of the represented real-channel scalar field. It never changes the source basis, orbitals, charges, or
+ * ghost centers. Only an exact one-primitive-per-AO signed permutation with matching weighted occupied channels and
+ * EDF terms is accepted; contracted/spherical AO representations fail closed. */
+typedef struct qtaim_sym_center_key {
+    double high[3];
+    double low[3];
+} qtaim_sym_center_key;
+
+typedef struct qtaim_sym_primitive_key {
+    qtaim_sym_center_key center;
+    double alpha;
+    double weight;
+    int32_t exp_xyz[3];
+    int32_t index;
+} qtaim_sym_primitive_key;
+
+typedef struct qtaim_sym_edf_key {
+    qtaim_sym_center_key center;
+    double alpha;
+    double coeff;
+    int32_t exp_xyz[3];
+} qtaim_sym_edf_key;
+
+typedef struct qtaim_sym_orbital_key {
+    uint64_t hash;
+    double occupation;
+    uint8_t spin;
+    int32_t row;
+} qtaim_sym_orbital_key;
+
+static int qtaim_sym_double_order(double a, double b)
+{
+    return a < b ? -1 : a > b ? 1 : 0;
+}
+
+static int qtaim_sym_center_order(const qtaim_sym_center_key *a, const qtaim_sym_center_key *b)
+{
+    for (int k = 0; k < 3; ++k) {
+        int order = qtaim_sym_double_order(a->high[k], b->high[k]);
+        if (order) return order;
+        order = qtaim_sym_double_order(a->low[k], b->low[k]);
+        if (order) return order;
+    }
+    return 0;
+}
+
+static int qtaim_sym_primitive_order(const void *left, const void *right)
+{
+    const qtaim_sym_primitive_key *a = (const qtaim_sym_primitive_key *)left;
+    const qtaim_sym_primitive_key *b = (const qtaim_sym_primitive_key *)right;
+    int c = qtaim_sym_center_order(&a->center, &b->center);
+    if (c) return c;
+    c = qtaim_sym_double_order(a->alpha, b->alpha);
+    if (c) return c;
+    c = qtaim_sym_double_order(a->weight, b->weight);
+    if (c) return c;
+    for (int k = 0; k < 3; ++k) {
+        if (a->exp_xyz[k] != b->exp_xyz[k]) return a->exp_xyz[k] < b->exp_xyz[k] ? -1 : 1;
+    }
+    return 0;
+}
+
+static int qtaim_sym_edf_order(const void *left, const void *right)
+{
+    const qtaim_sym_edf_key *a = (const qtaim_sym_edf_key *)left;
+    const qtaim_sym_edf_key *b = (const qtaim_sym_edf_key *)right;
+    int c = qtaim_sym_center_order(&a->center, &b->center);
+    if (c) return c;
+    c = qtaim_sym_double_order(a->alpha, b->alpha);
+    if (c) return c;
+    for (int k = 0; k < 3; ++k) {
+        if (a->exp_xyz[k] != b->exp_xyz[k]) return a->exp_xyz[k] < b->exp_xyz[k] ? -1 : 1;
+    }
+    return qtaim_sym_double_order(a->coeff, b->coeff);
+}
+
+static int qtaim_sym_orbital_order(const void *left, const void *right)
+{
+    const qtaim_sym_orbital_key *a = (const qtaim_sym_orbital_key *)left;
+    const qtaim_sym_orbital_key *b = (const qtaim_sym_orbital_key *)right;
+    int c = qtaim_sym_double_order(a->occupation, b->occupation);
+    if (c) return c;
+    if (a->spin != b->spin) return a->spin < b->spin ? -1 : 1;
+    if (a->hash != b->hash) return a->hash < b->hash ? -1 : 1;
+    return 0;
+}
+
+static int qtaim_sym_primitive_find(const qtaim_sym_primitive_key *keys, int32_t n,
+                                    const qtaim_sym_primitive_key *want)
+{
+    int32_t lo = 0, hi = n;
+    while (lo < hi) {
+        int32_t mid = lo + (hi - lo) / 2;
+        int cmp = qtaim_sym_primitive_order(&keys[mid], want);
+        if (cmp < 0) lo = mid + 1;
+        else hi = mid;
+    }
+    return lo < n && qtaim_sym_primitive_order(&keys[lo], want) == 0 ? lo : -1;
+}
+
+static int qtaim_sym_edf_multiset_closed(const qtaim_wfn *wfn, int axis, double coordinate_sum)
+{
+    if (wfn->n_edf == 0) return 1;
+    if (!wfn->edf_terms || (size_t)wfn->n_edf > SIZE_MAX / sizeof(qtaim_sym_edf_key)) return 0;
+    size_t n = (size_t)wfn->n_edf;
+    qtaim_sym_edf_key *original = (qtaim_sym_edf_key *)malloc(n * sizeof(*original));
+    qtaim_sym_edf_key *reflected = (qtaim_sym_edf_key *)malloc(n * sizeof(*reflected));
+    if (!original || !reflected) { free(original); free(reflected); return 0; }
+    for (size_t i = 0; i < n; ++i) {
+        const qtaim_edf_term *term = &wfn->edf_terms[i];
+        original[i].center = (qtaim_sym_center_key){{term->center[0], term->center[1], term->center[2]}, {0}};
+        original[i].alpha = term->alpha;
+        original[i].coeff = term->coeff;
+        memcpy(original[i].exp_xyz, term->exp_xyz, sizeof(original[i].exp_xyz));
+        reflected[i] = original[i];
+        reflected[i].center.high[axis] = coordinate_sum - term->center[axis];
+        if (term->exp_xyz[axis] & 1) reflected[i].coeff = -term->coeff;
+    }
+    qsort(original, n, sizeof(*original), qtaim_sym_edf_order);
+    qsort(reflected, n, sizeof(*reflected), qtaim_sym_edf_order);
+    int closed = 1;
+    for (size_t i = 0; i < n; ++i) {
+        if (qtaim_sym_edf_order(&original[i], &reflected[i]) != 0) { closed = 0; break; }
+    }
+    free(original);
+    free(reflected);
+    return closed;
+}
+
+static uint64_t qtaim_sym_orbital_hash(const double *row, int32_t n, int *negative_out)
+{
+    int negative = 0;
+    for (int32_t k = 0; k < n; ++k) {
+        if (row[k] != 0.0) { negative = row[k] < 0.0; break; }
+    }
+    uint64_t hash = UINT64_C(1469598103934665603);
+    for (int32_t k = 0; k < n; ++k) {
+        double value = negative ? -row[k] : row[k];
+        if (value == 0.0) value = 0.0; /* canonicalize the sign of zero */
+        uint64_t bits = 0;
+        memcpy(&bits, &value, sizeof(bits));
+        hash ^= bits;
+        hash *= UINT64_C(1099511628211);
+    }
+    if (negative_out) *negative_out = negative;
+    return hash;
+}
+
+static int qtaim_sym_orbital_equal_up_to_sign(const double *a, const double *b, int32_t n)
+{
+    int sign = 1;
+    for (int32_t k = 0; k < n; ++k) {
+        if (a[k] != 0.0 || b[k] != 0.0) {
+            sign = (a[k] < 0.0) != (b[k] < 0.0) ? -1 : 1;
+            break;
+        }
+    }
+    for (int32_t k = 0; k < n; ++k) if (a[k] != (sign < 0 ? -b[k] : b[k])) return 0;
+    return 1;
+}
+
+static int qtaim_sym_orbitals_closed(const qtaim_wfn *wfn, const int32_t *ao_map, const int8_t *ao_sign,
+                                     int require_involution)
+{
+    if (wfn->n_no < 1 || wfn->nao < 1 || !wfn->no_occ || !wfn->no_C) return 0;
+    if ((size_t)wfn->n_no > SIZE_MAX / sizeof(qtaim_sym_orbital_key) ||
+        (size_t)wfn->nao > SIZE_MAX / sizeof(double)) return 0;
+    qtaim_sym_orbital_key *keys = (qtaim_sym_orbital_key *)malloc((size_t)wfn->n_no * sizeof(*keys));
+    int32_t *row_map = (int32_t *)malloc((size_t)wfn->n_no * sizeof(*row_map));
+    uint8_t *used = (uint8_t *)calloc((size_t)wfn->n_no, sizeof(*used));
+    double *reflected = (double *)calloc((size_t)wfn->nao, sizeof(*reflected));
+    if (!keys || !row_map || !used || !reflected) {
+        free(keys); free(row_map); free(used); free(reflected); return 0;
+    }
+    int32_t n_active = 0;
+    for (int32_t i = 0; i < wfn->n_no; ++i) {
+        row_map[i] = -1;
+        const double occ = wfn->no_occ[i];
+        if (occ == 0.0) continue;
+        const double *row = wfn->no_C + (size_t)i * (size_t)wfn->nao;
+        keys[n_active++] = (qtaim_sym_orbital_key){
+            qtaim_sym_orbital_hash(row, wfn->nao, NULL), occ, wfn->no_spin ? wfn->no_spin[i] : 0, i};
+    }
+    qsort(keys, (size_t)n_active, sizeof(*keys), qtaim_sym_orbital_order);
+
+    int closed = 1;
+    for (int32_t i = 0; i < wfn->n_no && closed; ++i) {
+        if (wfn->no_occ[i] == 0.0) continue;
+        const double *row = wfn->no_C + (size_t)i * (size_t)wfn->nao;
+        memset(reflected, 0, (size_t)wfn->nao * sizeof(*reflected));
+        for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+            const int32_t target = ao_map[mu];
+            if (target < 0) { closed = 0; break; }
+            reflected[target] = (double)ao_sign[mu] * row[mu];
+        }
+        if (!closed) break;
+        int negative = 0;
+        const uint64_t hash = qtaim_sym_orbital_hash(reflected, wfn->nao, &negative);
+        (void)negative;
+        const double occ = wfn->no_occ[i];
+        const uint8_t spin = wfn->no_spin ? wfn->no_spin[i] : 0;
+        qtaim_sym_orbital_key query = {hash, occ, spin, -1};
+        int32_t lo = 0, hi = n_active;
+        while (lo < hi) {
+            int32_t mid = lo + (hi - lo) / 2;
+            if (qtaim_sym_orbital_order(&keys[mid], &query) < 0) lo = mid + 1;
+            else hi = mid;
+        }
+        int32_t match = -1;
+        for (int32_t k = lo; k < n_active && qtaim_sym_orbital_order(&keys[k], &query) == 0; ++k) {
+            int32_t j = keys[k].row;
+            if (used[j] || (match >= 0 && j >= match)) continue;
+            const double *candidate = wfn->no_C + (size_t)j * (size_t)wfn->nao;
+            if (!qtaim_sym_orbital_equal_up_to_sign(reflected, candidate, wfn->nao)) continue;
+            /* Match repeated weighted rows in index order, independent of the hash sort. */
+            match = j;
+        }
+        if (match < 0) { closed = 0; break; }
+        used[match] = 1;
+        row_map[i] = match;
+    }
+    if (require_involution) {
+        for (int32_t i = 0; i < wfn->n_no && closed; ++i) {
+            if (row_map[i] >= 0 && row_map[row_map[i]] != i) closed = 0;
+        }
+    }
+    free(keys);
+    free(row_map);
+    free(used);
+    free(reflected);
+    return closed;
+}
+
+static int qtaim_sym_active_atoms_closed(const qtaim_wfn *wfn, const uint8_t *active, int axis,
+                                         double coordinate_sum)
+{
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        if (!active[a]) continue; /* an unused, zero-charge ghost is not part of the represented scalar field */
+        double image[3] = {wfn->atom_xyz[3 * (size_t)a], wfn->atom_xyz[3 * (size_t)a + 1],
+                           wfn->atom_xyz[3 * (size_t)a + 2]};
+        image[axis] = coordinate_sum - image[axis];
+        int32_t matches = 0;
+        for (int32_t b = 0; b < wfn->n_atoms; ++b) {
+            if (!active[b] || wfn->atomic_Z[a] != wfn->atomic_Z[b]) continue;
+            if (image[0] == wfn->atom_xyz[3 * (size_t)b] && image[1] == wfn->atom_xyz[3 * (size_t)b + 1] &&
+                image[2] == wfn->atom_xyz[3 * (size_t)b + 2]) ++matches;
+        }
+        if (matches != 1) return 0;
+    }
+    return 1;
+}
+
+static int qtaim_sym_axis_reflection(const qtaim_wfn *wfn, uint8_t *active, double *coordinate_sum_out)
+{
+    if (!wfn || wfn->n_atoms < 1 || wfn->nao < 1 || !wfn->atomic_Z || !wfn->atom_xyz || !wfn->ao_term_off ||
+        !wfn->terms || !wfn->no_C || !wfn->no_occ || wfn->n_edf < 0 ||
+        (wfn->n_edf > 0 && !wfn->edf_terms)) return 0;
+    int32_t n_terms = wfn->ao_term_off[wfn->nao];
+    if (n_terms != wfn->nao) return 0; /* only an exact one-primitive-per-AO signed permutation is accepted */
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        if (wfn->ao_term_off[mu + 1] != wfn->ao_term_off[mu] + 1) return 0;
+    }
+    memset(active, 0, (size_t)wfn->n_atoms * sizeof(*active));
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) active[a] = wfn->atomic_Z[a] != 0.0;
+
+    double lo[3] = {DBL_MAX, DBL_MAX, DBL_MAX}, hi[3] = {-DBL_MAX, -DBL_MAX, -DBL_MAX};
+    int have_support = 0;
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        const qtaim_prim_term *term = &wfn->terms[wfn->ao_term_off[mu]];
+        int32_t atom = -1, matches = 0;
+        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+            const double *xyz = &wfn->atom_xyz[3 * (size_t)a];
+            if (xyz[0] == term->center[0] && xyz[1] == term->center[1] && xyz[2] == term->center[2]) {
+                atom = a;
+                ++matches;
+            }
+        }
+        if (matches != 1) return 0;
+        active[atom] = 1;
+        for (int k = 0; k < 3; ++k) {
+            lo[k] = fmin(lo[k], term->center[k]);
+            hi[k] = fmax(hi[k], term->center[k]);
+        }
+        have_support = 1;
+    }
+    for (int32_t i = 0; i < wfn->n_edf; ++i) {
+        const qtaim_edf_term *term = &wfn->edf_terms[i];
+        int32_t atom = -1, matches = 0;
+        for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+            const double *xyz = &wfn->atom_xyz[3 * (size_t)a];
+            if (xyz[0] == term->center[0] && xyz[1] == term->center[1] && xyz[2] == term->center[2]) {
+                atom = a;
+                ++matches;
+            }
+        }
+        if (matches != 1) return 0;
+        active[atom] = 1;
+        for (int k = 0; k < 3; ++k) {
+            lo[k] = fmin(lo[k], term->center[k]);
+            hi[k] = fmax(hi[k], term->center[k]);
+        }
+        have_support = 1;
+    }
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        if (!active[a]) continue;
+        for (int k = 0; k < 3; ++k) {
+            lo[k] = fmin(lo[k], wfn->atom_xyz[3 * (size_t)a + (size_t)k]);
+            hi[k] = fmax(hi[k], wfn->atom_xyz[3 * (size_t)a + (size_t)k]);
+        }
+        have_support = 1;
+    }
+    if (!have_support) return 0;
+
+    for (int axis = 0; axis < 3; ++axis) coordinate_sum_out[axis] = lo[axis] + hi[axis];
+    return 1;
+}
+
+static int qtaim_sym_prove_axis(const qtaim_wfn *wfn, const uint8_t *active, int axis, double coordinate_sum)
+{
+    qtaim_sym_primitive_key *sorted = NULL;
+    int32_t *ao_map = NULL;
+    int8_t *ao_sign = NULL;
+    int ok = 0;
+    if ((size_t)wfn->nao > SIZE_MAX / sizeof(*sorted) || (size_t)wfn->nao > SIZE_MAX / sizeof(*ao_map)) return 0;
+    sorted = (qtaim_sym_primitive_key *)malloc((size_t)wfn->nao * sizeof(*sorted));
+    ao_map = (int32_t *)malloc((size_t)wfn->nao * sizeof(*ao_map));
+    ao_sign = (int8_t *)malloc((size_t)wfn->nao * sizeof(*ao_sign));
+    if (!sorted || !ao_map || !ao_sign) goto done;
+    if (!qtaim_sym_active_atoms_closed(wfn, active, axis, coordinate_sum)) goto done;
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        const qtaim_prim_term *term = &wfn->terms[wfn->ao_term_off[mu]];
+        qtaim_sym_primitive_key key;
+        key.center = (qtaim_sym_center_key){{term->center[0], term->center[1], term->center[2]}, {0}};
+        key.alpha = term->alpha;
+        key.weight = term->weight;
+        memcpy(key.exp_xyz, term->exp_xyz, sizeof(key.exp_xyz));
+        key.index = mu;
+        sorted[mu] = key;
+    }
+    qsort(sorted, (size_t)wfn->nao, sizeof(*sorted), qtaim_sym_primitive_order);
+    for (int32_t mu = 1; mu < wfn->nao; ++mu) {
+        if (qtaim_sym_primitive_order(&sorted[mu - 1], &sorted[mu]) == 0) goto done;
+    }
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        const qtaim_prim_term *term = &wfn->terms[wfn->ao_term_off[mu]];
+        qtaim_sym_primitive_key want;
+        want.center = (qtaim_sym_center_key){{term->center[0], term->center[1], term->center[2]}, {0}};
+        want.center.high[axis] = coordinate_sum - term->center[axis];
+        want.alpha = term->alpha;
+        want.weight = term->weight;
+        memcpy(want.exp_xyz, term->exp_xyz, sizeof(want.exp_xyz));
+        want.index = -1;
+        int32_t sorted_at = qtaim_sym_primitive_find(sorted, wfn->nao, &want);
+        if (sorted_at < 0) goto done;
+        ao_map[mu] = sorted[sorted_at].index;
+        ao_sign[mu] = (int8_t)((term->exp_xyz[axis] & 1) ? -1 : 1);
+    }
+    /* Coefficients form an exact signed permutation of occupied scalar/spinor channels with equal weights.
+     * This certifies rho, grad rho, G and K only; it does not certify current or spin/tensor fields. */
+    if (!qtaim_sym_orbitals_closed(wfn, ao_map, ao_sign, 1)) goto done;
+    if (!qtaim_sym_edf_multiset_closed(wfn, axis, coordinate_sum)) goto done;
+    ok = 1;
+done:
+    free(sorted);
+    free(ao_map);
+    free(ao_sign);
+    return ok;
+}
+
+/* Store the exact centered coordinates. Reconstructing world coordinates via two rounded operations can miss
+ * a matching primitive even when the operation fixes that axis. */
+static void qtaim_sym_centered_keys(const double point[3], const double center[3],
+                                    const qtaim_bk_signed_permutation *operation,
+                                    qtaim_sym_center_key *original, qtaim_sym_center_key *transformed)
+{
+    for (int32_t source = 0; source < 3; ++source) {
+        const int32_t target = operation->target_axis[source];
+        const double sign = (double)operation->sign[source];
+        double high, low;
+        qtaim_two_sum(point[source], -center[source], &high, &low);
+        if (original) {
+            original->high[source] = high;
+            original->low[source] = low;
+        }
+        if (transformed) {
+            transformed->high[target] = sign * high;
+            transformed->low[target] = sign * low;
+        }
+    }
+}
+
+static int qtaim_sym_active_atoms_closed_signed(const qtaim_wfn *wfn, const uint8_t *active,
+                                                const double center[3],
+                                                const qtaim_bk_signed_permutation *operation)
+{
+    for (int32_t a = 0; a < wfn->n_atoms; ++a) {
+        if (!active[a]) continue;
+        int32_t matches = 0;
+        for (int32_t b = 0; b < wfn->n_atoms; ++b) {
+            if (!active[b] || wfn->atomic_Z[a] != wfn->atomic_Z[b]) continue;
+            int exact_match = 1;
+            for (int32_t source = 0; source < 3; ++source) {
+                const int32_t target = operation->target_axis[source];
+                if (!qtaim_exact_centered_coordinate_match(
+                        wfn->atom_xyz[3 * (size_t)a + (size_t)source], center[source], operation->sign[source],
+                        center[target], wfn->atom_xyz[3 * (size_t)b + (size_t)target])) {
+                    exact_match = 0;
+                    break;
+                }
+            }
+            if (exact_match) ++matches;
+        }
+        if (matches != 1) return 0;
+    }
+    return 1;
+}
+
+static int qtaim_sym_edf_multiset_closed_signed(const qtaim_wfn *wfn, const double center[3],
+                                                const qtaim_bk_signed_permutation *operation)
+{
+    if (wfn->n_edf == 0) return 1;
+    if (!wfn->edf_terms || wfn->n_edf < 0 ||
+        (size_t)wfn->n_edf > SIZE_MAX / sizeof(qtaim_sym_edf_key)) return 0;
+    const size_t n = (size_t)wfn->n_edf;
+    qtaim_sym_edf_key *original = (qtaim_sym_edf_key *)malloc(n * sizeof(*original));
+    qtaim_sym_edf_key *transformed = (qtaim_sym_edf_key *)malloc(n * sizeof(*transformed));
+    if (!original || !transformed) { free(original); free(transformed); return 0; }
+    for (size_t i = 0; i < n; ++i) {
+        const qtaim_edf_term *term = &wfn->edf_terms[i];
+        qtaim_sym_center_key mapped_center;
+        qtaim_sym_centered_keys(term->center, center, operation, &original[i].center, &mapped_center);
+        original[i].alpha = term->alpha;
+        original[i].coeff = term->coeff;
+        memcpy(original[i].exp_xyz, term->exp_xyz, sizeof(original[i].exp_xyz));
+        transformed[i] = original[i];
+        transformed[i].center = mapped_center;
+        for (int32_t source = 0; source < 3; ++source) {
+            const int32_t target = operation->target_axis[source];
+            transformed[i].exp_xyz[target] = term->exp_xyz[source];
+            if (operation->sign[source] < 0 && (term->exp_xyz[source] & 1)) {
+                transformed[i].coeff = -transformed[i].coeff;
+            }
+        }
+    }
+    qsort(original, n, sizeof(*original), qtaim_sym_edf_order);
+    qsort(transformed, n, sizeof(*transformed), qtaim_sym_edf_order);
+    int closed = 1;
+    for (size_t i = 0; i < n; ++i) {
+        if (qtaim_sym_edf_order(&original[i], &transformed[i]) != 0) { closed = 0; break; }
+    }
+    free(original);
+    free(transformed);
+    return closed;
+}
+
+static int qtaim_sym_prove_signed_permutation(const qtaim_wfn *wfn, const uint8_t *active,
+                                              const double center[3],
+                                              const qtaim_bk_signed_permutation *operation)
+{
+    qtaim_sym_primitive_key *sorted = NULL;
+    int32_t *ao_map = NULL;
+    int8_t *ao_sign = NULL;
+    uint8_t *used = NULL;
+    int ok = 0;
+    if (!wfn || !active || !center || !operation || wfn->nao < 1 || !wfn->terms || !wfn->ao_term_off ||
+        wfn->ao_term_off[wfn->nao] != wfn->nao ||
+        (size_t)wfn->nao > SIZE_MAX / sizeof(*sorted) || (size_t)wfn->nao > SIZE_MAX / sizeof(*ao_map)) return 0;
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        if (wfn->ao_term_off[mu + 1] != wfn->ao_term_off[mu] + 1) return 0;
+    }
+    uint8_t axes_seen = 0;
+    for (int32_t source = 0; source < 3; ++source) {
+        if (operation->target_axis[source] >= 3 ||
+            (operation->sign[source] != -1 && operation->sign[source] != 1) ||
+            (axes_seen & (uint8_t)(1u << operation->target_axis[source]))) return 0;
+        axes_seen |= (uint8_t)(1u << operation->target_axis[source]);
+    }
+    if (axes_seen != 7u || !qtaim_sym_active_atoms_closed_signed(wfn, active, center, operation)) return 0;
+    sorted = (qtaim_sym_primitive_key *)malloc((size_t)wfn->nao * sizeof(*sorted));
+    ao_map = (int32_t *)malloc((size_t)wfn->nao * sizeof(*ao_map));
+    ao_sign = (int8_t *)malloc((size_t)wfn->nao * sizeof(*ao_sign));
+    used = (uint8_t *)calloc((size_t)wfn->nao, sizeof(*used));
+    if (!sorted || !ao_map || !ao_sign || !used) goto done;
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        const qtaim_prim_term *term = &wfn->terms[wfn->ao_term_off[mu]];
+        qtaim_sym_primitive_key key;
+        qtaim_sym_centered_keys(term->center, center, operation, &key.center, NULL);
+        key.alpha = term->alpha;
+        key.weight = term->weight;
+        memcpy(key.exp_xyz, term->exp_xyz, sizeof(key.exp_xyz));
+        key.index = mu;
+        sorted[mu] = key;
+    }
+    qsort(sorted, (size_t)wfn->nao, sizeof(*sorted), qtaim_sym_primitive_order);
+    for (int32_t mu = 1; mu < wfn->nao; ++mu) {
+        if (qtaim_sym_primitive_order(&sorted[mu - 1], &sorted[mu]) == 0) goto done;
+    }
+    for (int32_t mu = 0; mu < wfn->nao; ++mu) {
+        const qtaim_prim_term *term = &wfn->terms[wfn->ao_term_off[mu]];
+        qtaim_sym_primitive_key want;
+        qtaim_sym_centered_keys(term->center, center, operation, NULL, &want.center);
+        want.alpha = term->alpha;
+        want.weight = term->weight;
+        for (int32_t source = 0; source < 3; ++source) {
+            want.exp_xyz[operation->target_axis[source]] = term->exp_xyz[source];
+        }
+        want.index = -1;
+        const int32_t sorted_at = qtaim_sym_primitive_find(sorted, wfn->nao, &want);
+        if (sorted_at < 0) goto done;
+        const int32_t target = sorted[sorted_at].index;
+        if (target < 0 || target >= wfn->nao || used[target]) goto done;
+        used[target] = 1;
+        ao_map[mu] = target;
+        int sign = 1;
+        for (int32_t source = 0; source < 3; ++source) {
+            if (operation->sign[source] < 0 && (term->exp_xyz[source] & 1)) sign = -sign;
+        }
+        ao_sign[mu] = (int8_t)sign;
+    }
+    /* Require an exact weighted signed permutation of occupied channels, including their spin labels. */
+    if (!qtaim_sym_orbitals_closed(wfn, ao_map, ao_sign, 0)) goto done;
+    if (!qtaim_sym_edf_multiset_closed_signed(wfn, center, operation)) goto done;
+    ok = 1;
+done:
+    free(sorted);
+    free(ao_map);
+    free(ao_sign);
+    free(used);
+    return ok;
+}
+
+static int qtaim_sym_signed_permutation_equal(const qtaim_bk_signed_permutation *a,
+                                              const qtaim_bk_signed_permutation *b)
+{
+    return memcmp(a->target_axis, b->target_axis, sizeof(a->target_axis)) == 0 &&
+           memcmp(a->sign, b->sign, sizeof(a->sign)) == 0;
+}
+
+static qtaim_bk_signed_permutation qtaim_sym_signed_permutation_compose(
+    const qtaim_bk_signed_permutation *left, const qtaim_bk_signed_permutation *right)
+{
+    qtaim_bk_signed_permutation product;
+    for (int32_t source = 0; source < 3; ++source) {
+        const int32_t middle = left->target_axis[source];
+        product.target_axis[source] = right->target_axis[middle];
+        product.sign[source] = (int8_t)(left->sign[source] * right->sign[middle]);
+    }
+    return product;
+}
+
+static void qtaim_sym_close_signed_permutation_group(qtaim_wfn *wfn)
+{
+    int changed = 1;
+    while (changed && wfn->n_bk_signed_permutations > 0 &&
+           wfn->n_bk_signed_permutations <= QTAIM_BK_MAX_SIGNED_PERMUTATIONS) {
+        changed = 0;
+        const int32_t count = wfn->n_bk_signed_permutations;
+        for (int32_t i = 0; i < count; ++i) {
+            for (int32_t j = 0; j < count; ++j) {
+                const qtaim_bk_signed_permutation product = qtaim_sym_signed_permutation_compose(
+                    &wfn->bk_signed_permutations[i], &wfn->bk_signed_permutations[j]);
+                int present = 0;
+                for (int32_t k = 0; k < wfn->n_bk_signed_permutations; ++k) {
+                    if (qtaim_sym_signed_permutation_equal(&product, &wfn->bk_signed_permutations[k])) {
+                        present = 1;
+                        break;
+                    }
+                }
+                if (!present) {
+                    if (wfn->n_bk_signed_permutations >= QTAIM_BK_MAX_SIGNED_PERMUTATIONS) {
+                        wfn->n_bk_signed_permutations = 0;
+                        return;
+                    }
+                    wfn->bk_signed_permutations[wfn->n_bk_signed_permutations++] = product;
+                    changed = 1;
+                }
+            }
+        }
+    }
+}
+
+static int qtaim_sym_signed_permutation_contains(const qtaim_wfn *wfn,
+                                                  const qtaim_bk_signed_permutation *operation)
+{
+    for (int32_t i = 0; i < wfn->n_bk_signed_permutations; ++i) {
+        if (qtaim_sym_signed_permutation_equal(operation, &wfn->bk_signed_permutations[i])) return 1;
+    }
+    return 0;
+}
+
+static int qtaim_sym_signed_permutations_canonical_order(qtaim_wfn *wfn, const uint8_t axis_orders[6][3])
+{
+    qtaim_bk_signed_permutation ordered[QTAIM_BK_MAX_SIGNED_PERMUTATIONS];
+    const int32_t previous_count = wfn->n_bk_signed_permutations;
+    int32_t ordered_count = 0;
+    for (int32_t p = 0; p < 6; ++p) {
+        for (int32_t signs = 0; signs < 8; ++signs) {
+            qtaim_bk_signed_permutation candidate;
+            for (int32_t source = 0; source < 3; ++source) {
+                candidate.target_axis[source] = axis_orders[p][source];
+                candidate.sign[source] = (signs & (1 << source)) ? -1 : 1;
+            }
+            if (!qtaim_sym_signed_permutation_contains(wfn, &candidate)) continue;
+            if (ordered_count >= QTAIM_BK_MAX_SIGNED_PERMUTATIONS) return 0;
+            ordered[ordered_count++] = candidate;
+        }
+    }
+    if (ordered_count != previous_count || ordered_count < 1) return 0;
+    memcpy(wfn->bk_signed_permutations, ordered, (size_t)ordered_count * sizeof(*ordered));
+    return 1;
+}
+
+static void qtaim_sym_store_signed_permutations(qtaim_wfn *wfn, const uint8_t *active, const double center[3])
+{
+    static const uint8_t axis_orders[6][3] = {
+        {0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+    qtaim_bk_signed_permutation identity = {{0, 1, 2}, {1, 1, 1}};
+    if (!qtaim_sym_prove_signed_permutation(wfn, active, center, &identity)) return;
+    memcpy(wfn->bk_signed_permutation_center, center, sizeof(wfn->bk_signed_permutation_center));
+    wfn->bk_signed_permutations[wfn->n_bk_signed_permutations++] = identity;
+    for (int32_t p = 0; p < 6; ++p) {
+        for (int32_t signs = 0; signs < 8; ++signs) {
+            if (p == 0 && signs == 0) continue;
+            qtaim_bk_signed_permutation operation;
+            for (int32_t source = 0; source < 3; ++source) {
+                operation.target_axis[source] = axis_orders[p][source];
+                operation.sign[source] = (signs & (1 << source)) ? -1 : 1;
+            }
+            /* A product of already proved operations is itself a certified operation. Skip a fresh, expensive AO,
+             * orbital, and EDF proof for group members; prove only candidates that can enlarge the subgroup. */
+            if (qtaim_sym_signed_permutation_contains(wfn, &operation)) continue;
+            if (!qtaim_sym_prove_signed_permutation(wfn, active, center, &operation)) continue;
+            if (wfn->n_bk_signed_permutations >= QTAIM_BK_MAX_SIGNED_PERMUTATIONS) return;
+            wfn->bk_signed_permutations[wfn->n_bk_signed_permutations++] = operation;
+            qtaim_sym_close_signed_permutation_group(wfn);
+            if (wfn->n_bk_signed_permutations == 0) return;
+        }
+    }
+    /* Keep identity first and preserve the established canonical axis/sign enumeration for operation indices. */
+    if (!qtaim_sym_signed_permutations_canonical_order(wfn, axis_orders)) {
+        wfn->n_bk_signed_permutations = 0;
+        memset(wfn->bk_signed_permutations, 0, sizeof(wfn->bk_signed_permutations));
+    }
+}
+
+QTAIM_INTERNAL void qtaim_wfn_detect_bk_reflections(qtaim_wfn *wfn)
+{
+    if (!wfn) return;
+    wfn->n_bk_mirror_planes = 0;
+    wfn->n_bk_signed_permutations = 0;
+    memset(wfn->bk_mirror_cbar, 0, sizeof(wfn->bk_mirror_cbar));
+    memset(wfn->bk_mirror_normals, 0, sizeof(wfn->bk_mirror_normals));
+    memset(wfn->bk_signed_permutation_center, 0, sizeof(wfn->bk_signed_permutation_center));
+    memset(wfn->bk_signed_permutations, 0, sizeof(wfn->bk_signed_permutations));
+    if (fegetround() != FE_TONEAREST) return;
+    if (wfn->n_atoms < 1 || (size_t)wfn->n_atoms > SIZE_MAX / sizeof(uint8_t) ||
+        (size_t)wfn->n_atoms > SIZE_MAX / sizeof(int32_t)) return;
+    uint8_t *active = (uint8_t *)calloc((size_t)wfn->n_atoms, sizeof(*active));
+    double coordinate_sum[3] = {0.0, 0.0, 0.0};
+    if (!active || !qtaim_sym_axis_reflection(wfn, active, coordinate_sum)) {
+        free(active);
+        return;
+    }
+    double center[3];
+    for (int32_t axis = 0; axis < 3; ++axis) center[axis] = 0.5 * coordinate_sum[axis];
+    qtaim_sym_store_signed_permutations(wfn, active, center);
+    for (int axis = 0; axis < 3; ++axis) {
+        if (!qtaim_sym_prove_axis(wfn, active, axis, coordinate_sum[axis])) continue;
+        int has_exact_operation = 0;
+        for (int32_t op = 0; op < wfn->n_bk_signed_permutations; ++op) {
+            const qtaim_bk_signed_permutation *candidate = &wfn->bk_signed_permutations[op];
+            if (candidate->target_axis[0] == 0 && candidate->target_axis[1] == 1 && candidate->target_axis[2] == 2 &&
+                candidate->sign[axis] == -1 && candidate->sign[(axis + 1) % 3] == 1 &&
+                candidate->sign[(axis + 2) % 3] == 1) {
+                has_exact_operation = 1;
+                break;
+            }
+        }
+        if (!has_exact_operation) continue;
+        const int32_t plane = wfn->n_bk_mirror_planes++;
+        wfn->bk_mirror_cbar[axis] = center[axis];
+        wfn->bk_mirror_normals[plane][axis] = 1.0;
+    }
+    free(active);
+}
+
 QTAIM_INTERNAL void qtaim_wfn_detect_mirror_planes(qtaim_wfn *wfn)
 {
     if (!wfn) return;
     wfn->n_mirror_planes = 0;
-    wfn->mirror_cbar[0] = 0.0;
-    wfn->mirror_cbar[1] = 0.0;
-    wfn->mirror_cbar[2] = 0.0;
+    memset(wfn->mirror_cbar, 0, sizeof(wfn->mirror_cbar));
+    memset(wfn->mirror_normals, 0, sizeof(wfn->mirror_normals));
+    qtaim_wfn_detect_bk_reflections(wfn);
 }
 
 /* Internal single-atom ray integration helper exposed from QTAIM.c */

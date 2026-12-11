@@ -63,13 +63,13 @@ enum qtaim_exec_backend {
     QTAIM_EXEC_CUSTOM   = 3
 };
 
-/* Symmetry modes (CONVENTIONS.md Principle 1: Do not compute what you can project). Symmetry shortcuts are off in
- * 1.7.1 until they can be proven: QTAIM_SYM_MAXIMAL is accepted and integrates every atom of a molecule, as
- * QTAIM_SYM_C1 does, and no mirror plane is taken from a wavefunction (see qtaim_integrate_basins_sym). Crystals keep
- * the octant rule only where the cubic group passes the tests of qtaim_crystal_integrate_cell_flat. */
+/* Symmetry modes (CONVENTIONS.md Principle 1: Do not compute what you can project). The legacy atom-grid
+ * qtaim_integrate_basins_sym path remains C1. qtaim_integrate_density_basins_flow_sym can use only exact supported
+ * signed-coordinate operations on the represented scalar field; all other molecular paths retain C1 behavior.
+ * Crystals keep the octant rule only where the cubic group passes the tests of qtaim_crystal_integrate_cell_flat. */
 enum qtaim_sym_mode {
     QTAIM_SYM_C1      = 0, /* Explicit "dumb way" C1 reference evaluation */
-    QTAIM_SYM_MAXIMAL = 1  /* Maximal point/space-group projection; for molecules the same as QTAIM_SYM_C1 in 1.7.1 */
+    QTAIM_SYM_MAXIMAL = 1  /* Exact supported projection for the selected calculation path */
 };
 
 /* Three-tier linear algebra active backend (CONVENTIONS.md Section 1.5) */
@@ -842,10 +842,10 @@ QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
  * atom, also where its population is not affected). qtaim_integrate_density_basins gives each such non-nuclear maximum that the critical-point search lists
  * its own basin. Before 1.7.0 these calls returned QTAIM_OK in all these cases.
  *
- * Symmetry shortcuts are off in 1.7.1 until they can be proven. QTAIM_SYM_MAXIMAL integrates every atom, as
- * QTAIM_SYM_C1 does, with the same numbers; n_unique_computed_out is the number of atoms, and unfold_full_orbit has
- * no effect because nothing is copied. No basin call of any kind confines its ascents to mirror planes, and no
- * attractor is symmetrised. In 1.6.0 and 1.7.0 a mirror plane, inversion or twofold or threefold axis of the nuclei
+ * The legacy atom-grid path remains C1. QTAIM_SYM_MAXIMAL integrates every atom there, as QTAIM_SYM_C1 does, with the
+ * same numbers; n_unique_computed_out is the number of atoms, and unfold_full_orbit has no effect because nothing is
+ * copied. The BK `_flow_sym` entry point has its own narrow exact coefficient-level certificate. In 1.6.0 and 1.7.0
+ * a mirror plane, inversion or twofold or threefold axis of the nuclei
  * was accepted once the density agreed at two points near their centre; the basins of one atom could then be copied
  * onto an inequivalent one, and false mirror planes changed the basins in every mode, with QTAIM_OK. */
 QTAIM_API int32_t qtaim_integrate_basins_sym(
@@ -1186,6 +1186,28 @@ QTAIM_API int32_t qtaim_integrate_density_basins_flow(
     int32_t max_basins,
     qtaim_basin_flow_result *basins_out,   /* [max_basins] */
     qtaim_density_basins_report *report);
+
+/* Explicit symmetry control for the BK path. C1 integrates every searched attractor with mirror sectors disabled.
+ * MAXIMAL projects only when exact signed-coordinate operations are certified from the represented primitive basis,
+ * occupied scalar/spinor channels, and EDF terms, and the complete attractor list forms matching orbits. Otherwise it
+ * falls back to the C1 calculation. A representative fixed by one or two certified coordinate mirrors uses a
+ * hemisphere or quarter-sphere sector. Scalar outputs, including the dipole vector, are unfolded to the full basin
+ * list; current and tensor fields are outside this certificate. The source basis and wavefunction are not modified.
+ * On projected partner rows, launch status, beta radius, maximum flow parameter, minimum launch value, and error
+ * estimates are inherited from the representative; stream, step, patch, and failure counts are zero. These partner
+ * diagnostics are not independent launch checks or integration estimates.
+ * `n_unique_computed_out` reports representative basin-flow integrations started; in C1 or symmetry fallback, each
+ * basin is its own representative. A representative that fails its sampled launch check is not counted. */
+QTAIM_API int32_t qtaim_integrate_density_basins_flow_sym(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *cp_options,
+    const qtaim_basin_flow_options *flow_options,
+    int32_t sym_mode,
+    int32_t max_basins,
+    qtaim_basin_flow_result *basins_out,   /* [max_basins] */
+    qtaim_density_basins_report *report,
+    int32_t *n_unique_computed_out);
 
 /* Flat form with default search options: basins_out14[14 * max_basins] as rows of qtaim_integrate_basins_flat,
  * centers_out3[3 * max_basins], reports_out9[9 * max_basins]; summary_out14 = {status_flags, n_attractors, n_nuclear,
