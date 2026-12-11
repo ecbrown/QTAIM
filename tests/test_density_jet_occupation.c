@@ -15,7 +15,7 @@
 
 #define NMAX QTAIM_AO_JET_NCOMP(QTAIM_AO_JET_MAX_ORDER)
 
-/* one centre, two s shells: a compact one (exponent 10) for the first orbital and a diffuse one (exponent 0.01) for the
+/* one center, two s shells: a compact one (exponent 10) for the first orbital and a diffuse one (exponent 0.01) for the
  * second, whose occupation is given */
 static qtaim_wfn *two_orbitals(double occ2)
 {
