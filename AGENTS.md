@@ -87,6 +87,8 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 - **Threads:** OpenMP over pure kernels. Reductions run in a fixed order, so serial and threaded builds agree bit for
   bit.
 - **Portable:** gcc, clang, icx and MSVC/clang-cl, on Linux, macOS, the BSDs and Windows.
+- **Warnings:** none, on GCC, Clang, icx, Apple clang, MSVC and MinGW, at the project's flags (`-Wall -Wextra
+  -Wpedantic -Werror`; `/W4 /WX`). Fix the code; a suppression needs the narrowest scope and a comment saying why.
 - **The public header is the contract:** it compiles as C17 and as C++17, and a breaking change bumps the major
   version.
 - **Numerics:** analytic derivatives, with finite differences only as checks; adaptive integration before fixed grids.
