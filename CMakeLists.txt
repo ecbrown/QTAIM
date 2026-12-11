@@ -486,6 +486,13 @@ if(UNIX)
 endif()
 add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
 
+# 15. The toy density model (TOY_MODEL.md), a few-parameter test density with its scan program and the test beds of the
+#     critical-point search and of the basin integrator. It is not part of libqtaim, its header or the amalgamation, and
+#     the test links no library of the project, so it has no amalgamated twin. The test is registered here, not in toy/,
+#     so that the label loop at the end sees it.
+add_subdirectory(toy)
+add_test(NAME stack1_toy_model COMMAND test_toy_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
