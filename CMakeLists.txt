@@ -426,7 +426,7 @@ add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
 # 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation), one test per case
 qtaim_add_c_test_pair(stack1_density_basins density_basins CASES
-  lih_grazing_ray li2 h2o pitchfork_0.0003 pitchfork_0.002 tail_lif_631gd tail_lih_631gs tail_lih_def2tzvp
+  lih_grazing_ray li2 h2o pitchfork_0.0003 pitchfork_0.002 pitchfork_near tail_lif_631gd tail_lih_631gs tail_lih_def2tzvp
   separated_he2_8bohr separated_he2_34bohr separated_he3_far)
 
 add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
@@ -511,7 +511,8 @@ endforeach()
 # test is quick.
 set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
     stack1_zero_ode_h2co_critic2 stack1_density_basins_li2 stack1_density_basins_h2o
-    stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_tail_lif_631gd
+    stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_pitchfork_near
+    stack1_density_basins_tail_lif_631gd
     stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)

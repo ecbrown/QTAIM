@@ -2791,6 +2791,30 @@ int32_t qtaim_integrate_density_basins(
             report->search = flow_report.search;
             report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
             status = QTAIM_OK;
+            /* Cross-check: a basin the flow integrated to convergence must agree with the ray result. Each claims tol_N,
+             * so populations further apart than 2 tol_N cannot both be right, and neither claim stands: the basin is
+             * reported unconverged. Near saddles very close to a maximum both methods have been seen to claim
+             * convergence for populations wrong by more than 10%, in opposite directions. */
+            int32_t n_disagree = 0;
+            for (int32_t a = 0; a < flow_report.n_basins; ++a) {
+                if (!flow[a].converged) continue;
+                int32_t match = -1;
+                double best = 1e-4;
+                for (int32_t b = 0; b < report->n_basins; ++b) {
+                    const double d = hypot(hypot(flow[a].attractor_xyz[0] - basins_out[b].center[0],
+                                                 flow[a].attractor_xyz[1] - basins_out[b].center[1]),
+                                           flow[a].attractor_xyz[2] - basins_out[b].center[2]);
+                    if (d < best) { best = d; match = b; }
+                }
+                if (match < 0 || !(fabs(flow[a].N - basins_out[match].N) > 2.0 * tol_N)) continue;
+                if (reports_out) reports_out[match].converged = 0;
+                ++n_disagree;
+            }
+            if (n_disagree > 0) {
+                report->status_flags |= QTAIM_DBAS_UNCONVERGED_BASIN;
+                report->n_unconverged_basins += n_disagree;
+                status = QTAIM_ERR_CONVERGE;
+            }
         } else {
             *report = flow_report;
             report->status_flags |= QTAIM_DBAS_FLOW_FALLBACK;
