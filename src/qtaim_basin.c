@@ -1352,7 +1352,8 @@ static void qtaim_line_worker(qtaim_int begin, qtaim_int end, int32_t tid, void 
 #ifdef _OPENMP
             /* Meridians refine independently and can have very different costs. */
             if (lj->use_work_queue) {
-#pragma omp atomic capture
+/* a named critical section, not atomic capture: the OpenMP 2.0 of MSVC has no atomic capture */
+#pragma omp critical(qtaim_line_queue)
                 { i = lj->next_line; ++lj->next_line; }
             }
 #endif

@@ -76,6 +76,18 @@ function(qtaim_apply_c_flags tgt use_ext_linalg)
     target_compile_definitions(${tgt} PRIVATE _CRT_SECURE_NO_WARNINGS)
   else()
     target_compile_options(${tgt} PRIVATE -Wall -Wextra -Wpedantic -Werror=vla -Werror)
+    # no fused multiply-add contraction: on targets with FMA (arm64) it breaks exact symmetry cancellations
+    # (tests/test_basin_flow_signed_permutations.c), so every platform rounds the same way
+    target_compile_options(${tgt} PRIVATE -ffp-contract=off)
+  endif()
+  # icx defaults to a fast floating-point model that flushes subnormals to zero and reorders sums; the library needs
+  # IEEE semantics (tests/test_inertia.c fails without them).
+  if(CMAKE_C_COMPILER_ID STREQUAL "IntelLLVM")
+    if(MSVC)
+      target_compile_options(${tgt} PRIVATE /fp:precise)
+    else()
+      target_compile_options(${tgt} PRIVATE -fp-model=precise -ffp-contract=off)
+    endif()
   endif()
   target_link_libraries(${tgt} PRIVATE Threads::Threads)
   if(UNIX)

@@ -268,7 +268,8 @@ static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_centra
 /* With no argument every case runs in turn; with the name of a case only that one runs, which is how CTest runs them. */
 int main(int argc, char **argv)
 {
-    (void)setvbuf(stdout, NULL, _IOLBF, 0);
+    /* a real size: the C runtime of MSVC stops the program (0xC0000409) for _IOLBF with size 0 */
+    (void)setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
     const char *only = argc > 1 ? argv[1] : NULL;
     qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
     qtaim_ctx *threaded = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
