@@ -186,11 +186,12 @@ target_include_directories(qtaim_amalg_internal PUBLIC "${QTAIM_AMALG_DIR}")
 target_compile_definitions(qtaim_amalg_internal PUBLIC QTAIM_FORCE_INTERNAL_MATHLIB=1)
 qtaim_apply_c_flags(qtaim_amalg_internal FALSE)
 
-# qtaim_add_c_test_pair(<test name> <stem> [PLUGIN] [LOCK <resource>]) builds tests/test_<stem>.c into
-# test_<stem>_c and test_<stem>_amalg_internal_c, run as <test name> and <test name>_amalgamated. PLUGIN passes the
-# demo plugin's path (the amalgamated build skips that check); LOCK names a resource both use, such as a scratch file.
+# qtaim_add_c_test_pair(<test name> <stem> [PLUGIN] [LOCK <resource>] [CASES <case>...]) builds tests/test_<stem>.c
+# into test_<stem>_c and test_<stem>_amalg_internal_c, run as <test name> and <test name>_amalgamated. PLUGIN passes
+# the demo plugin's path (the amalgamated build skips that check); LOCK names a resource both use, such as a scratch
+# file. With CASES, each case is a test of its own, <test name>_<case>, that passes the case's name to the program.
 function(qtaim_add_c_test_pair name stem)
-  cmake_parse_arguments(PARSE_ARGV 2 ARG "PLUGIN" "LOCK" "")
+  cmake_parse_arguments(PARSE_ARGV 2 ARG "PLUGIN" "LOCK" "CASES")
   add_executable(test_${stem}_c tests/test_${stem}.c)
   target_link_libraries(test_${stem}_c PRIVATE qtaim)
   add_executable(test_${stem}_amalg_internal_c tests/test_${stem}.c)
@@ -205,10 +206,20 @@ function(qtaim_add_c_test_pair name stem)
     endif()
     qtaim_apply_c_flags(${tgt} FALSE)
   endforeach()
-  add_test(NAME ${name} COMMAND test_${stem}_c)
-  add_test(NAME ${name}_amalgamated COMMAND test_${stem}_amalg_internal_c)
+  if(ARG_CASES)
+    set(tests)
+    foreach(c IN LISTS ARG_CASES)
+      add_test(NAME ${name}_${c} COMMAND test_${stem}_c ${c})
+      add_test(NAME ${name}_${c}_amalgamated COMMAND test_${stem}_amalg_internal_c ${c})
+      list(APPEND tests ${name}_${c} ${name}_${c}_amalgamated)
+    endforeach()
+  else()
+    add_test(NAME ${name} COMMAND test_${stem}_c)
+    add_test(NAME ${name}_amalgamated COMMAND test_${stem}_amalg_internal_c)
+    set(tests ${name} ${name}_amalgamated)
+  endif()
   if(ARG_LOCK)
-    set_tests_properties(${name} ${name}_amalgamated PROPERTIES RESOURCE_LOCK ${ARG_LOCK})
+    set_tests_properties(${tests} PROPERTIES RESOURCE_LOCK ${ARG_LOCK})
   endif()
 endfunction()
 
@@ -368,13 +379,10 @@ if(UNIX)
 endif()
 add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
-# 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation)
-add_executable(test_density_basins_c tests/test_density_basins.c)
-target_link_libraries(test_density_basins_c PRIVATE qtaim)
-target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
-qtaim_apply_c_flags(test_density_basins_c FALSE)
-add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
-set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
+# 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation), one test per case
+qtaim_add_c_test_pair(stack1_density_basins density_basins CASES
+  lih_grazing_ray li2 h2o pitchfork_0.0003 pitchfork_0.002 tail_lif_631gd tail_lih_631gs tail_lih_def2tzvp
+  separated_he2_8bohr separated_he2_34bohr separated_he3_far)
 
 add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
 target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)
@@ -400,15 +408,6 @@ target_include_directories(test_basin_flow_signed_permutations_c PRIVATE src)
 target_compile_definitions(test_basin_flow_signed_permutations_c PRIVATE QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
 qtaim_apply_c_flags(test_basin_flow_signed_permutations_c FALSE)
 add_test(NAME stack1_basin_flow_signed_permutations COMMAND test_basin_flow_signed_permutations_c)
-
-add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c "${QTAIM_AMALG_C}")
-target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
-add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
-target_compile_definitions(test_density_basins_amalg_internal_c PRIVATE
-  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
-qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
-add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
-set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
 
 # 12. Angular momentum bounds of the wavefunction constructors and pair-density setters
 add_executable(test_angular_bounds_c tests/test_angular_bounds.c)
@@ -461,7 +460,9 @@ endforeach()
 # they set a timeout; a test of the amalgamation follows its pair, and also gets the label amalgamated. Any other
 # test is quick.
 set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
-    stack1_zero_ode_h2co_critic2 stack1_density_basins)
+    stack1_zero_ode_h2co_critic2 stack1_density_basins_li2 stack1_density_basins_h2o
+    stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_tail_lif_631gd
+    stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   string(REGEX REPLACE "_amalgamated$" "" t_pair "${t}")

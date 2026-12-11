@@ -14,6 +14,8 @@
  * maxima alone suggests, which claimed 3.4 and 1.3 times the basin and reported it converged. Its population grows as
  * 0.581 sqrt(delta) with the distance delta from the pitchfork, which the two values obey.
  *
+ * Each case is its own CTest test, stack1_density_basins_<case>, with the case named on the command line.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -263,26 +265,38 @@ static int test_pitchfork(qtaim_ctx *threaded, const char *name, double n_centra
     return 0;
 }
 
-int main(void)
+/* With no argument every case runs in turn; with the name of a case only that one runs, which is how CTest runs them. */
+int main(int argc, char **argv)
 {
     (void)setvbuf(stdout, NULL, _IOLBF, 0);
+    const char *only = argc > 1 ? argv[1] : NULL;
     qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
     qtaim_ctx *threaded = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(serial && threaded, "context");
-    int rc = test_lih_grazing_ray();
-    if (rc == 0) rc = test_li2(serial, threaded);
-    if (rc == 0) rc = test_h2o(threaded);
-    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248);
-    if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830);
-    if (rc == 0) rc = test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5, 1);
-    if (rc == 0) rc = test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6, -1);
-    if (rc == 0) rc = test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6, -1);
-    if (rc == 0) rc = test_separated(threaded, "he2_8bohr_631g.wfn", 2, QTAIM_OK);
+    int rc = 0, ran = 0;
+#define CASE(label, call)                                                \
+    do {                                                                 \
+        if (rc == 0 && (only == NULL || strcmp(only, (label)) == 0)) {   \
+            ++ran;                                                       \
+            rc = (call);                                                 \
+        }                                                                \
+    } while (0)
+    CASE("lih_grazing_ray", test_lih_grazing_ray());
+    CASE("li2", test_li2(serial, threaded));
+    CASE("h2o", test_h2o(threaded));
+    CASE("pitchfork_0.0003", test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248));
+    CASE("pitchfork_0.002", test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830));
+    CASE("tail_lif_631gd", test_tail(threaded, "lif_rhf_631gd.wfn", 5.5e-4, 2e-5, 1));
+    CASE("tail_lih_631gs", test_tail(threaded, "lih_rhf_631gs.wfn", 8.84e-5, 5e-6, -1));
+    CASE("tail_lih_def2tzvp", test_tail(threaded, "lih_rhf_def2tzvp.wfn", 1.71e-5, 2e-6, -1));
+    CASE("separated_he2_8bohr", test_separated(threaded, "he2_8bohr_631g.wfn", 2, QTAIM_OK));
     /* far apart the search finds no bond point, and the status says so */
-    if (rc == 0) rc = test_separated(threaded, "he2_34bohr_631g.wfn", 2, QTAIM_ERR_CONVERGE);
-    if (rc == 0) rc = test_separated(threaded, "he3_far_631g.wfn", 3, QTAIM_ERR_CONVERGE);
+    CASE("separated_he2_34bohr", test_separated(threaded, "he2_34bohr_631g.wfn", 2, QTAIM_ERR_CONVERGE));
+    CASE("separated_he3_far", test_separated(threaded, "he3_far_631g.wfn", 3, QTAIM_ERR_CONVERGE));
+#undef CASE
     qtaim_ctx_destroy(serial);
     qtaim_ctx_destroy(threaded);
-    if (rc == 0) printf("PASS: density basins of the searched maxima\n");
+    CHECK(ran > 0, "no case named %s", only);
+    if (rc == 0) printf("PASS: density basins of the searched maxima (%s)\n", only ? only : "every case");
     return rc;
 }
