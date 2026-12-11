@@ -4402,6 +4402,28 @@ and its behavior at nuclear cusps, and whether Schwinger's action with a moving 
 partition or merely tolerates it. Adopting it would turn the J0 default (E2, approved 2026-12-04 as a default, not a
 law) into a postulate with a stated reason: the maintainer's decision.
 
+### The AIM story retold (maintainer and agent, 2026-12-11)
+
+After E7 and the Lean results in lean/QtaimProofs/SelectorDetermination.lean, the maintainer asked whether the AIM
+story is really about selectors, with the action not really, and AIM after the selector. The agent's outline, in the
+order of the layered design approved on 2026-12-04:
+
+1. The calculation (𝒢_0): any program's state and fields, with nothing yet about atoms.
+2. The action gives balance, not boundaries: field equations and, by Noether, balance laws for charge, momentum
+   (through the stress) and energy that hold for every region. They say what crosses a surface, not where it is
+   (proved: a divergence sets any region's L(Ω) at will; the first-order Dirac Lagrangian passes every region).
+3. The selector is where atoms come from: J0 = ψ†ψ, the Maxwell source, in the nuclear rest frame (E7); its gradient
+   flow cuts space into basins, unique under the stated regularity and coverage (proved). Bader's zero-flux atoms are
+   this partition for ρ: the idea was right, the action was not what fixed it.
+4. AIM is what is computed on the atoms: populations, energies, multipoles, L(Ω), the molecular graph (the
+   Morse–Smale complex of the selector field), and the layer-0 balance laws on the selected regions (fluxes and
+   tractions through interatomic surfaces, moving surfaces); 𝒢_AIM acting on 𝒢_0.
+
+This reframes the first task below: the Schwinger–Dirac–Maxwell connection supplies the balance laws and generators
+on a moving surface; it no longer has to pick the surface. Retelling order: this record; AGENTS.md "What QTAIM is"
+(wording proposed to the maintainer); the site story and the manual after the independent review and the maintainer's
+approval of the headline statements.
+
 ### First task: the Schwinger–Dirac–Maxwell connection
 
 After the numerical items, start with the question the roadmap opens with
