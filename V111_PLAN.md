@@ -125,6 +125,32 @@ small global residual, and Euler sum of one can all coexist with missed
 critical points in this test. Keep these cases pending independent
 topology review before accepting their basin integrals.
 
+Cases 012–014 have fresh WFX, native checkpoints, and verified AIM
+archives for four-component PBE methane, hydrogen, and carbon. The
+methane topology has five nuclear attractors and four bond paths, with
+raw population residual \(+5.50\times10^{-6}\) electrons. Numbered
+entries 008–010 remain unresolved because their documentation gives
+aliases, placeholders, or filenames without the corresponding input
+decks. Case 011 requires a selected RELCCSD density for N₂.
+
+Both native water `basis_contraction` variants have separate verified
+AIM archives. Their raw population residuals are each about
+\(+8.81\times10^{-6}\) electrons. The four-component water
+visualization test also passed with residual \(-1.57\times10^{-5}\)
+electrons. The native `geo_opt_symm_xyz` methane result remains pending
+because its final gradient exceeds its tolerance and its energy differs
+from the DIRAC test reference. A controlled rank comparison requires
+the same executable and input.
+
+The Minnesota-functional HF topology remains pending. Independent
+sampling of the saved M05 field gives a meridional saddle at cylindrical
+coordinates \((r,z)=(5.745708,-6.375912)\,a_0\), with relative azimuthal
+density variation below \(7\times10^{-13}\) across 32 sampled angles.
+This is evidence for an axial stationary ring. The campaign retains the
+isolated critical points and holds basin integration while the
+degenerate stationary set is unresolved, even when the Euler count is
+one.
+
 ## Integration and interoperability
 
 - Validate exact spherical, axial, reflection, and permutation
