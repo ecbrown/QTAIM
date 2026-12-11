@@ -69,8 +69,10 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
   - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian
     L(Ω), and the atomic energy by the virial theorem.
 - **Linkable from everything (Triple-Stack reference):** one stable ISO C17 ABI (`include/QTAIM.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{QTAIM.h,QTAIM.c}`), paired with the official Wolfram Language 15 native mathematical reference (`wolfram/QTAIM.wl`) and Wolfram Language 15 `ForeignFunctionLoad` C17 bridge (`wolfram/QTAIMC.wl`, evaluated out-of-source into `build/notebooks/QTAIM_TripleStack.nb`). Do not introduce other programming languages into library code, bindings, tests, or examples without explicit maintainer approval (`CONVENTIONS.md`). It is MIT-licensed, so any program, open or proprietary, can link `libqtaim`.
-- **Python tooling:** the site build, publication tools, and portable data adapters may use Python.
-  Numerical analysis uses the C17 library and the existing Wolfram reference and bridge.
+- **Languages:** commit only ISO C17 and Wolfram Language 15. Python may be used while developing, but it is not
+  committed: bring the most performant code forward and add no languages. The Python tools now under `tools/` (site
+  build, upload, packers, verifiers, reference generators) are ported to C or Wolfram Language over time; until then,
+  change them only to keep them working. Lean proofs in `lean/` remain an approved exception (`CONVENTIONS.md`).
 - **Only finished code:** a part comes here from the maintainer's research code once it is final, validated against
   Multiwfn and critic2, and reviewed. Experiments stay in the research code.
 - **The site** (`docs/`, served by GitHub Pages) is the showcase. It has one page per step of the climb, built from
