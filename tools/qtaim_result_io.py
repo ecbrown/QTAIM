@@ -33,6 +33,7 @@ from typing import Any, Iterable, Sequence
 SCHEMA_ID = "qtaim.result.v1"
 STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v1"
 SCF_STATE_IDENTITY_SCHEMA = "qtaim.state_identity.v2"
+SCF_VERIFIER_SCHEMA = "qtaim.dirac-scf-native-wfx-verifier.v1"
 NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
 SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
 HDF5_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.h5$")
@@ -312,7 +313,8 @@ def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) 
         "basis_helper_basename", "basis_helper_sha256",
         "native_scf", "comparison",
     }
-    _require_keys(source, source_keys, source_keys, f"{where}.source")
+    verifier_keys = {"verifier_schema", "verifier_basename", "verifier_sha256"}
+    _require_keys(source, source_keys, source_keys | verifier_keys, f"{where}.source")
     if source["program"] != "DIRAC" or source["artifact_kind"] != "DIRAC_SCF_CHECKPOINT":
         raise ResultFormatError(f"{where}.source is not a native DIRAC SCF checkpoint")
     basename = source["checkpoint_basename"]
@@ -323,8 +325,25 @@ def _validate_scf_state_identity(doc: dict[str, Any], identity: dict[str, Any]) 
     for key in ("checkpoint_sha256", "input_sha256", "molecule_sha256",
                 "capture_result_sha256", "verification_receipt_sha256", "basis_helper_sha256"):
         _check_sha256(source[key], f"{where}.source.{key}")
-    if source["verification_receipt_schema"] != "dirac.scf-native-wfx-verification.v1":
+    receipt_schema = source["verification_receipt_schema"]
+    if not isinstance(receipt_schema, str) or receipt_schema not in {
+            "dirac.scf-native-wfx-verification.v1",
+            "dirac.scf-native-wfx-verification.v2"}:
         raise ResultFormatError(f"{where}.source.verification_receipt_schema is unsupported")
+    present_verifier_keys = verifier_keys & source.keys()
+    if present_verifier_keys and present_verifier_keys != verifier_keys:
+        raise ResultFormatError(f"{where}.source verifier identity must be complete")
+    if (receipt_schema == "dirac.scf-native-wfx-verification.v2"
+            and present_verifier_keys != verifier_keys):
+        raise ResultFormatError(f"{where}.source must identify the verifier used for a v2 receipt")
+    if present_verifier_keys:
+        if source["verifier_schema"] != SCF_VERIFIER_SCHEMA:
+            raise ResultFormatError(f"{where}.source.verifier_schema is unsupported")
+        verifier_basename = source["verifier_basename"]
+        if (not isinstance(verifier_basename, str) or not verifier_basename
+                or Path(verifier_basename).name != verifier_basename):
+            raise ResultFormatError(f"{where}.source.verifier_basename must be a basename")
+        _check_sha256(source["verifier_sha256"], f"{where}.source.verifier_sha256")
     helper_basename = source["basis_helper_basename"]
     if (not isinstance(helper_basename, str) or not helper_basename
             or Path(helper_basename).name != helper_basename):

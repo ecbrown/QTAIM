@@ -202,6 +202,67 @@ class ScfReferenceIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "capture result artifacts differ"):
             self.pack()
 
+    def test_v2_receipt_transports_verifier_schema_name_and_digest(self) -> None:
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["schema"] = "dirac.scf-native-wfx-verification.v2"
+        receipt["verifier"] = {
+            "schema": "qtaim.dirac-scf-native-wfx-verifier.v1",
+            "basename": "verify_dirac_scf_reference.py",
+            "sha256": "f" * 64,
+        }
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+
+        document = self.pack()
+        source = document["metadata"]["state_identity"]["source"]
+        self.assertEqual(source["verification_receipt_schema"],
+                         "dirac.scf-native-wfx-verification.v2")
+        self.assertEqual(source["verifier_schema"], "qtaim.dirac-scf-native-wfx-verifier.v1")
+        self.assertEqual(source["verifier_basename"], "verify_dirac_scf_reference.py")
+        self.assertEqual(source["verifier_sha256"], "f" * 64)
+        rio.validate_document(document)
+
+    def test_v2_receipt_requires_verifier_identity(self) -> None:
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["schema"] = "dirac.scf-native-wfx-verification.v2"
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "invalid verifier identity"):
+            self.pack()
+
+    def test_legacy_receipt_can_carry_optional_verifier_identity(self) -> None:
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["verifier"] = {
+            "schema": "qtaim.dirac-scf-native-wfx-verifier.v1",
+            "basename": "verify_dirac_scf_reference.py",
+            "sha256": "e" * 64,
+        }
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        document = self.pack()
+        source = document["metadata"]["state_identity"]["source"]
+        self.assertEqual(source["verification_receipt_schema"],
+                         "dirac.scf-native-wfx-verification.v1")
+        self.assertEqual(source["verifier_sha256"], "e" * 64)
+        rio.validate_document(document)
+
+    def test_wfx_reserved_state_markers_are_case_insensitive(self) -> None:
+        with self.wfx.open("a", encoding="utf-8") as stream:
+            stream.write("\n<cOsCi TrDm DeNsItY PrOvEnAnCe>synthetic</cOsCi TrDm DeNsItY PrOvEnAnCe>\n")
+        with self.assertRaisesRegex(ValueError, "ordinal-1 CI_UNRELAXED SCF container"):
+            packer._scf_wfx_headers(self.wfx)
+
+    def test_state_validator_rejects_partial_verifier_identity(self) -> None:
+        receipt = json.loads(self.receipt.read_text(encoding="utf-8"))
+        receipt["schema"] = "dirac.scf-native-wfx-verification.v2"
+        receipt["verifier"] = {
+            "schema": "qtaim.dirac-scf-native-wfx-verifier.v1",
+            "basename": "verify_dirac_scf_reference.py",
+            "sha256": "f" * 64,
+        }
+        self.receipt.write_text(json.dumps(receipt), encoding="utf-8")
+        document = self.pack()
+        del document["metadata"]["state_identity"]["source"]["verifier_sha256"]
+        with self.assertRaisesRegex(rio.ResultFormatError, "verifier identity must be complete"):
+            rio.validate_document(document)
+
 
 if __name__ == "__main__":
     unittest.main()

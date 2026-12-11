@@ -32,11 +32,15 @@ replay. The AIM manifest and its HDF5 sidecar store the same identity,
 including the native root, WFX ordinal, density kind, and source digests.
 
 For an ordinary four-component SCF density, use
-`tools/pack_dirac_wfx_aim.py --scf-reference-receipt` with the campaign
-verifier's receipt. The JSON/HDF5 identity records the occupation type
-(`SCF_REFERENCE` or `SCF_AOC_REFERENCE`), the WFX container, and the
-native checkpoint, input, geometry, and capture digests. The packer
-checks those joins and retains the receipt's numerical density comparison.
+`tools/pack_dirac_wfx_aim.py --scf-reference-receipt` with a receipt from
+`tools/verify_dirac_scf_reference.py`. The verifier requires an explicit
+`--basis-helper` path to DIRAC's `dirac_to_expanded_wfx.py` and writes a v2
+receipt identifying its schema, basename, and SHA-256. The JSON/HDF5 identity
+records the occupation type (`SCF_REFERENCE` or `SCF_AOC_REFERENCE`), WFX
+container, and native checkpoint, input, geometry, and capture digests. The
+packer accepts legacy v1 receipts and transports optional verifier identity
+fields when present. Normal packing and generic validation do not import the
+optional verifier, basis helper, or solver.
 
 For an unrelaxed DIRAC MP2 density, run
 `python tools/dirac_mp2_state.py CHECKPOINT WFX`. The verifier maps the

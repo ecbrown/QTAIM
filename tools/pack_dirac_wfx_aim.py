@@ -492,10 +492,11 @@ def _scf_wfx_headers(path: Path) -> dict[str, Any]:
         raise ValueError("SCF WFX requires a native 4C-DC Hamiltonian and KR representation")
     ordinal, ensemble = _wfx_state_ensemble(text)
     container_ordinal, container_kind, _ = _wfx_one_record(text, "State Specific 1-RDMs", "RDM Block")
+    folded = text.casefold()
     if (ordinal != 1 or container_ordinal != ordinal or container_kind != "CI_UNRELAXED"
-            or "<COSCI TRDM Density Provenance>" in text
-            or "<Kramers State Specific Spinor 1-RDMs>" in text
-            or "<KRCI LUCIAREL Density Provenance>" in text):
+            or "<cosci trdm density provenance>" in folded
+            or "<kramers state specific spinor 1-rdms>" in folded
+            or "<krci luciarel density provenance>" in folded):
         raise ValueError("SCF WFX must identify the ordinal-1 CI_UNRELAXED SCF container")
     try:
         weight, energy = float(ensemble[3].replace("D", "E").replace("d", "e")), float(
@@ -518,12 +519,31 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
         receipt = json.loads(receipt_bytes)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read native SCF verification receipt: {receipt_path}") from exc
+    receipt_schema = receipt.get("schema") if isinstance(receipt, dict) else None
     if (not isinstance(receipt, dict)
-            or receipt.get("schema") != "dirac.scf-native-wfx-verification.v1"
+            or not isinstance(receipt_schema, str)
+            or receipt_schema not in {
+                "dirac.scf-native-wfx-verification.v1",
+                "dirac.scf-native-wfx-verification.v2",
+            }
             or receipt.get("verified") is not True
             or receipt.get("claim_scope") !=
             "ordinary DIRAC SCF reference; no resolved COSCI root is asserted"):
         raise ValueError("SCF verification receipt has an unsupported schema or claim scope")
+    verifier_record = receipt.get("verifier")
+    if verifier_record is None:
+        if receipt_schema == "dirac.scf-native-wfx-verification.v2":
+            raise ValueError("SCF verification receipt has an invalid verifier identity")
+        verifier_sha = None
+    else:
+        if (not isinstance(verifier_record, dict)
+                or set(verifier_record) != {"schema", "basename", "sha256"}
+                or verifier_record.get("schema") != "qtaim.dirac-scf-native-wfx-verifier.v1"
+                or not isinstance(verifier_record.get("basename"), str)
+                or not verifier_record["basename"]
+                or Path(verifier_record["basename"]).name != verifier_record["basename"]):
+            raise ValueError("SCF verification receipt has an invalid verifier identity")
+        verifier_sha = _require_digest(verifier_record.get("sha256"), "SCF verifier SHA-256")
     verified = receipt.get("identity")
     sources = receipt.get("sources")
     checks = receipt.get("checks")
@@ -672,7 +692,7 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
     if not isinstance(native_identity["dataset_sha256"], dict):
         raise ValueError("SCF verification receipt lacks native dataset digests")
 
-    return {
+    identity = {
         "schema": SCF_STATE_IDENTITY_SCHEMA,
         "reference_kind": reference_kind,
         "wfx": {
@@ -693,6 +713,13 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
             "native_scf": native_identity, "comparison": comparison,
         },
     }
+    if verifier_record is not None:
+        identity["source"].update({
+            "verifier_schema": verifier_record["schema"],
+            "verifier_basename": verifier_record["basename"],
+            "verifier_sha256": verifier_sha,
+        })
+    return identity
 
 
 def _native_int(value: Any, where: str, *, minimum: int = 1) -> int:
