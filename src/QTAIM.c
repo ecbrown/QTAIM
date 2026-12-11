@@ -1286,6 +1286,40 @@ static inline void qtaim_monom_jet1d(int k, double a, double x, int32_t order, d
     }
 }
 
+#define QTAIM_JET_SHARED_KMAX 15 /* highest Cartesian exponent whose powers a shell shares; higher ones are recomputed */
+
+/* qtaim_monom_jet1d from the shell's exponential e = exp(-a x x) and powers pw[j] = pow(x, j): the same arithmetic on
+ * the same values, so the same results bit for bit. */
+static inline void qtaim_monom_jet1d_shared(int k, double a, double x, double e, const double *pw, int32_t order,
+                                            double out[3])
+{
+    double xk = (k == 0) ? 1.0 : pw[k];
+    out[0] = xk * e;
+    if (order >= 1) {
+        double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pw[k - 1]);
+        out[1] = (km1 - 2.0 * a * x * xk) * e;
+    }
+    if (order >= 2) {
+        double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pw[k - 2]);
+        out[2] = (km2 - 2.0 * a * (double)(2 * k + 1) * xk + 4.0 * a * a * x * x * xk) * e;
+    }
+}
+
+/* The jet of one Cartesian factor, sharing the exponential and powers of the shell held in xs, ex, pw and npw. */
+static inline void qtaim_shell_factor_jet(int k, double a, int32_t order, double xs, double ex, double *pw, int *npw,
+                                          double out[3])
+{
+    if (k > QTAIM_JET_SHARED_KMAX) {
+        qtaim_monom_jet1d(k, a, xs, order, out);
+        return;
+    }
+    while (*npw < k) {
+        ++*npw;
+        pw[*npw] = pow(xs, (double)*npw);
+    }
+    qtaim_monom_jet1d_shared(k, a, xs, ex, pw, order, out);
+}
+
 static inline void qtaim_eval_ao_jet_order(
     const qtaim_wfn *wfn, const double *xyz, int32_t deriv_order, double *ao_out)
 {
@@ -1294,13 +1328,31 @@ static inline void qtaim_eval_ao_jet_order(
     memset(ao_out, 0, (size_t)(n_comp * nao) * sizeof(double));
 
     double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
+    /* Consecutive primitives with the bit-identical centre and exponent (the components of a shell) share the
+     * exponentials and powers that qtaim_monom_jet1d would compute for each of them. */
+    double key[4] = {0.0}, xs[3] = {0.0}, ex[3] = {0.0}, pw[3][QTAIM_JET_SHARED_KMAX + 1];
+    int npw[3] = {0, 0, 0}, have_key = 0;
     for (int32_t mu = 0; mu < nao; ++mu) {
         double acc[10] = {0.0};
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *trm = &wfn->terms[it];
-            qtaim_monom_jet1d(trm->exp_xyz[0], trm->alpha, xyz[0] - trm->center[0], deriv_order, jx);
-            qtaim_monom_jet1d(trm->exp_xyz[1], trm->alpha, xyz[1] - trm->center[1], deriv_order, jy);
-            qtaim_monom_jet1d(trm->exp_xyz[2], trm->alpha, xyz[2] - trm->center[2], deriv_order, jz);
+            if (!have_key || memcmp(key, trm->center, sizeof(trm->center)) != 0 ||
+                memcmp(&key[3], &trm->alpha, sizeof(trm->alpha)) != 0) {
+                memcpy(key, trm->center, sizeof(trm->center));
+                memcpy(&key[3], &trm->alpha, sizeof(trm->alpha));
+                for (int q = 0; q < 3; ++q) {
+                    xs[q] = xyz[q] - trm->center[q];
+                    ex[q] = exp(-trm->alpha * xs[q] * xs[q]);
+                    npw[q] = 0;
+                }
+                have_key = 1;
+            }
+            /* An exponential that underflowed makes every product below +-0, which leaves each sum as it was: the
+             * sums start at +0, and only -0 + -0 gives -0. */
+            if (ex[0] == 0.0 || ex[1] == 0.0 || ex[2] == 0.0) continue;
+            qtaim_shell_factor_jet(trm->exp_xyz[0], trm->alpha, deriv_order, xs[0], ex[0], pw[0], &npw[0], jx);
+            qtaim_shell_factor_jet(trm->exp_xyz[1], trm->alpha, deriv_order, xs[1], ex[1], pw[1], &npw[1], jy);
+            qtaim_shell_factor_jet(trm->exp_xyz[2], trm->alpha, deriv_order, xs[2], ex[2], pw[2], &npw[2], jz);
             double wt = trm->weight;
             acc[0] += wt * jx[0] * jy[0] * jz[0];
             if (deriv_order >= 1) {
@@ -2012,6 +2064,24 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
 /* ln(rho) and grad(rho)/rho, finite far into the vacuum where rho itself underflows: every Gaussian is
  * evaluated with the factor exp(+shift), shift = the smallest alpha |r - A|^2 of any primitive, which cancels in
  * the ratio and is subtracted from the logarithm. Returns 0 where the density vanishes (a node). */
+/* One Cartesian factor of a primitive Gaussian: v = d^n and dv = n d^(n-1) - 2 alpha d v. The powers are multiplied in
+ * the order of the loop "pm = 1; for (i = 1; i < n; ++i) pm *= d; v = pm * d", so the results are that loop's bit for
+ * bit, without its trip count that changes from one primitive to the next. */
+static inline void qtaim_cartesian_factor(int n, double alpha, double d, double *v, double *dv)
+{
+    if (n <= 3) {
+        const double p[4] = {1.0, d, d * d, d * d * d};
+        double pm = p[n > 0 ? n - 1 : 0];
+        *v = p[n];
+        *dv = (double)n * pm - 2.0 * alpha * d * *v;
+        return;
+    }
+    double pm = 1.0;
+    for (int i = 1; i < n; ++i) pm *= d;
+    *v = pm * d;
+    *dv = (double)n * pm - 2.0 * alpha * d * *v;
+}
+
 QTAIM_INTERNAL int32_t qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead,
                                              int32_t n_group, const int32_t *orbital_offsets,
                                              const qtaim_logdensity_term *orbital_terms, const double *x,
@@ -2031,27 +2101,26 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t
         double ex = gauss[k] - shift;
         gauss[k] = ex > 700.0 ? 0.0 : exp(-ex);
     }
-    memset(scratch, 0, (size_t)(4 * nao) * sizeof(double));
     for (int32_t mu = 0; mu < nao; ++mu) {
+        /* The sums stay in registers: stores to the AO block might alias gauss[], so the compiler would reload them. */
+        double a0 = 0.0, a1 = 0.0, a2 = 0.0, a3 = 0.0;
         for (int32_t it = wfn->ao_term_off[mu]; it < wfn->ao_term_off[mu + 1]; ++it) {
             const qtaim_prim_term *t = &wfn->terms[it];
             double decay = gauss[group[it]];
             if (decay == 0.0) continue;
             double d[3] = {x[0] - t->center[0], x[1] - t->center[1], x[2] - t->center[2]};
             double v[3], dv[3], e = t->weight * decay;
-            for (int k = 0; k < 3; ++k) {
-                int n = t->exp_xyz[k];
-                double pm = 1.0;
-                for (int i = 1; i < n; ++i) pm *= d[k];
-                v[k] = n ? pm * d[k] : 1.0;
-                dv[k] = (n ? (double)n * pm : 0.0) - 2.0 * t->alpha * d[k] * v[k];
-            }
-            double *ao = scratch + 4 * (size_t)mu;
-            ao[0] += e * v[0] * v[1] * v[2];
-            ao[1] += e * dv[0] * v[1] * v[2];
-            ao[2] += e * v[0] * dv[1] * v[2];
-            ao[3] += e * v[0] * v[1] * dv[2];
+            for (int k = 0; k < 3; ++k) qtaim_cartesian_factor(t->exp_xyz[k], t->alpha, d[k], &v[k], &dv[k]);
+            a0 += e * v[0] * v[1] * v[2];
+            a1 += e * dv[0] * v[1] * v[2];
+            a2 += e * v[0] * dv[1] * v[2];
+            a3 += e * v[0] * v[1] * dv[2];
         }
+        double *ao = scratch + 4 * (size_t)mu;
+        ao[0] = a0;
+        ao[1] = a1;
+        ao[2] = a2;
+        ao[3] = a3;
     }
     double rho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
