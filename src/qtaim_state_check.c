@@ -125,7 +125,8 @@ int32_t qtaim_state_check_spectral(int32_t n, int32_t n_support, const double *d
         return QTAIM_ERR_ARG;
     }
 
-    double occ_min = occupations[0], occ_max = occupations[0], negative_sum = 0.0;
+    /* the l1 norm of the negative occupations, accumulated as a positive number so that it is +0 when there are none */
+    double occ_min = occupations[0], occ_max = occupations[0], negative_l1 = 0.0;
     int32_t n_negative = 0;
     for (int32_t k = 0; k < n_support; ++k) {
         double w = occupations[k];
@@ -133,10 +134,11 @@ int32_t qtaim_state_check_spectral(int32_t n, int32_t n_support, const double *d
         if (w > occ_max) occ_max = w;
         if (w < 0.0) {
             ++n_negative;
-            negative_sum += w;
+            negative_l1 -= w;
         }
     }
-    double d_scale = 0.0, residual_max = 0.0, residual_sq = 0.0;
+    /* the Frobenius norm as scale * sqrt(ssq), as LAPACK's dnrm2 does, so that it cannot overflow before the norm does */
+    double d_scale = 0.0, residual_max = 0.0, fro_scale = 0.0, fro_ssq = 1.0;
     for (int32_t i = 0; i < n; ++i) {
         for (int32_t j = 0; j < n; ++j) {
             size_t ij = (size_t)i * (size_t)n + (size_t)j;
@@ -155,7 +157,16 @@ int32_t qtaim_state_check_spectral(int32_t n, int32_t n_support, const double *d
             double e_re = r_re - d_re[ij], e_im = r_im - d_im[ij];
             double e = hypot(e_re, e_im);
             if (e > residual_max) residual_max = e;
-            residual_sq += e_re * e_re + e_im * e_im;
+            const double parts[2] = {fabs(e_re), fabs(e_im)};
+            for (int q = 0; q < 2; ++q) {
+                if (parts[q] == 0.0) continue;
+                if (fro_scale < parts[q]) {
+                    fro_ssq = 1.0 + fro_ssq * (fro_scale / parts[q]) * (fro_scale / parts[q]);
+                    fro_scale = parts[q];
+                } else {
+                    fro_ssq += (parts[q] / fro_scale) * (parts[q] / fro_scale);
+                }
+            }
         }
     }
     double weight_sum = 0.0;
@@ -167,12 +178,12 @@ int32_t qtaim_state_check_spectral(int32_t n, int32_t n_support, const double *d
         }
     }
     double bound = 100.0 * DBL_EPSILON * (double)n * fmax(1.0, d_scale);
-    double residual_frobenius = sqrt(residual_sq);
+    double residual_frobenius = fro_scale * sqrt(fro_ssq);
     report_out->n_negative_occupations = n_negative;
     report_out->occupation_min = occ_min;
     report_out->occupation_max = occ_max;
-    report_out->negative_occupation_l1 = -negative_sum;
-    report_out->occupations_admissible = -negative_sum <= occupation_bound && occ_min >= -occupation_bound;
+    report_out->negative_occupation_l1 = negative_l1;
+    report_out->occupations_admissible = negative_l1 <= occupation_bound && occ_min >= -occupation_bound;
     report_out->residual_max = residual_max;
     report_out->residual_frobenius = residual_frobenius;
     report_out->residual_bound = bound;

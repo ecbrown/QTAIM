@@ -176,6 +176,16 @@ static int test_spectral(void)
               !r.occupations_admissible && r.n_negative_occupations == 1 && r.occupation_min == -0.1 &&
               r.negative_occupation_l1 == 0.1, "negative occupation");
 
+    /* no negative occupation gives +0, not -0 */
+    CHECK(qtaim_state_check_spectral(2, 2, d_re, d_im, v_re, v_im, occ, 1e-12, 0, NULL, &r) == QTAIM_OK &&
+              r.negative_occupation_l1 == 0.0 && !signbit(r.negative_occupation_l1), "sign of a zero l1 norm");
+
+    /* entries near 1e170: the Frobenius norm must not overflow before the norm itself does */
+    const double big_d[1] = {1e170}, big_zero[1] = {0.0}, big_v[1] = {1.0}, big_occ[1] = {1.000000000000001e170};
+    CHECK(qtaim_state_check_spectral(1, 1, big_d, big_zero, big_v, big_zero, big_occ, 1e-12, 0, NULL, &r) == QTAIM_OK &&
+              isfinite(r.residual_frobenius) && r.within_bound && r.residual_frobenius <= r.residual_bound,
+          "large entries: Frobenius %.3g, bound %.3g", r.residual_frobenius, r.residual_bound);
+
     /* invalid input */
     CHECK(qtaim_state_check_spectral(2, 3, d_re, d_im, v_re, v_im, occ, 1e-12, 0, NULL, &r) == QTAIM_ERR_ARG,
           "support larger than the dimension");
