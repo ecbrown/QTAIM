@@ -3,6 +3,7 @@
  * element-wise gate as the internal engine, which is the reference; threaded results bitwise equal to serial.
  */
 #include "ints_reference.h"
+#include "qtaim_test_threads.h"
 
 #define GATE 1e-11
 
@@ -117,12 +118,12 @@ static void compare_builds(qtaim_wfn *w, const qtaim_ints_provider *prov, const 
     qtaim_ints_jk(NULL, ex, 2, D, QTAIM_INTS_TAU_DEFAULT, J, K, NULL);
     const int backend[2] = {QTAIM_EXEC_OPENMP, QTAIM_EXEC_OSTHREAD};
     for (int b = 0; b < 2; ++b) {
-        qtaim_ctx *ctx = qtaim_ctx_create(backend[b], 6);
+        qtaim_ctx *ctx = qtaim_ctx_create(backend[b], QTAIM_TEST_THREAD_COUNT);
         qtaim_ints_eri_dense(ctx, ex, 0.0, E6, NULL);
         qtaim_ints_jk(ctx, ex, 2, D, QTAIM_INTS_TAU_DEFAULT, J6, K6, NULL);
         int diff = memcmp(E1, E6, n4 * sizeof(double)) || memcmp(J, J6, 2 * nn * sizeof(double)) ||
                    memcmp(K, K6, 2 * nn * sizeof(double));
-        check(b ? "6 OS threads, bitwise equal to serial" : "6 OpenMP threads, bitwise equal to serial", diff, 0);
+        check(b ? "all OS threads, bitwise equal to serial" : "all OpenMP threads, bitwise equal to serial", diff, 0);
         qtaim_ctx_destroy(ctx);
     }
     double *V = (double *)malloc(nn * sizeof(double));

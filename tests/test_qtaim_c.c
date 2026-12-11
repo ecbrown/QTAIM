@@ -15,6 +15,7 @@
  */
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -158,7 +159,7 @@ int main(void)
         }
         free(S);
 
-        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 2);
+        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
         const double pt[3] = {0.23, -0.31, 0.64};
         double rho = 0.0, grad[3] = {0.0}, hess[9] = {0.0}, lap = 0.0, G = 0.0, K = 0.0;
         qtaim_eval_density_batch(ctx, wfn, 1, pt, 2, 1, &rho, grad, hess, &lap, &G, &K);
@@ -195,7 +196,7 @@ int main(void)
     const double occ1[1] = {1.0}, C_h2p[2] = {c_mo, c_mo};
 
     qtaim_wfn *wfn_h = qtaim_wfn_create_gto(2, Z_h2p, xyz_h2p, 2, sh_a, sh_l, sh_n, exps_h, cfs_h, 0, 1, 1, occ1, C_h2p);
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
 
     /* Verify McMurchie-Davidson 1e & 2e integrals against closed-form analytical expressions */
     double S_md[4], T_md[4], V_md[4], eri_md[16];

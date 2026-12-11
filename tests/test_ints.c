@@ -3,6 +3,7 @@
  * Gate: |got - ref| <= 1e-11 max(1, |ref|).
  */
 #include "ints_reference.h"
+#include "qtaim_test_threads.h"
 
 #define GATE 1e-11
 
@@ -146,10 +147,10 @@ static void test_dense_screening_threads(void)
     check("Cauchy-Schwarz violation", over, 1e-13);
     const int backend[2] = {QTAIM_EXEC_OPENMP, QTAIM_EXEC_OSTHREAD};
     for (int b = 0; b < 2; ++b) {
-        qtaim_ctx *ctx = qtaim_ctx_create(backend[b], 6);
+        qtaim_ctx *ctx = qtaim_ctx_create(backend[b], QTAIM_TEST_THREAD_COUNT);
         memset(E1, 0xff, n4 * sizeof(double));
         qtaim_ints_eri_dense(ctx, in, 0.0, E1, NULL);
-        check(b ? "6 OS threads, bitwise" : "6 OpenMP threads, bitwise",
+        check(b ? "all OS threads, bitwise" : "all OpenMP threads, bitwise",
               memcmp(E0, E1, n4 * sizeof(double)) ? 1.0 : 0.0, 0.0);
         qtaim_ctx_destroy(ctx);
     }
@@ -203,7 +204,8 @@ static void test_jk_dense(void)
         qtaim_ints_jk(NULL, in, 2, D, QTAIM_INTS_TAU_DEFAULT, J, K, NULL);
         const int backend[2] = {QTAIM_EXEC_OPENMP, QTAIM_EXEC_OSTHREAD};
         for (int b = 0; b < 2; ++b) {
-            for (int nt = 4; nt <= 6; nt += 2) {
+            for (int q = 0; q < 2; ++q) {
+                const int nt = q ? QTAIM_TEST_THREAD_COUNT : QTAIM_TEST_THREAD_COUNT_ALT;
                 qtaim_ctx *ctx = qtaim_ctx_create(backend[b], nt);
                 qtaim_ints_jk(ctx, in, 2, D, QTAIM_INTS_TAU_DEFAULT, J6, K6, NULL);
                 char label[96];
@@ -233,9 +235,9 @@ static void test_jk_dense(void)
         qtaim_ints_jk(NULL, in, 2, D, 0.0, J, K, NULL);
         check("symmetric D: J - dense contraction", max_abs_diff(J, Jr, 2 * nn), 1e-11);
         check("symmetric D: K - dense contraction", max_abs_diff(K, Kr, 2 * nn), 1e-11);
-        qtaim_ctx *c6 = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 6);
+        qtaim_ctx *c6 = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
         qtaim_ints_jk(c6, in, 2, D, 0.0, J6, K6, NULL);
-        check("symmetric D: 6 threads, bitwise",
+        check("symmetric D: all threads, bitwise",
               (memcmp(J, J6, 2 * nn * sizeof(double)) || memcmp(K, K6, 2 * nn * sizeof(double))) ? 1 : 0, 0.0);
         qtaim_ctx_destroy(c6);
         free(E); free(D); free(M);
@@ -249,7 +251,7 @@ static void test_scf_reference(const char *ladder_path, const char *path)
     FILE *fh = fopen(path, "rb"); /* ftell and fseek below: unreliable in the text mode of MSVC on LF files */
     if (!fh) { fprintf(stderr, "FAIL: cannot open %s\n", path); exit(2); }
     char word[64], name[64];
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
     int n_scf = 0;
     printf("Auto mode RHF/ROHF against PySCF in the same basis\n");
     long mark;
@@ -336,7 +338,7 @@ static void test_df_reference(const char *ladder_path, const char *path)
     qtaim_ints *in = qtaim_ints_create(w), *aux = qtaim_ints_create(wa);
     size_t n = (size_t)c.nao, na = (size_t)x.nao;
     double *V = (double *)malloc(na * na * sizeof(double)), *T = (double *)malloc(n * n * na * sizeof(double));
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
     if (!aux || qtaim_ints_2c(aux, V) != QTAIM_OK || qtaim_ints_3c(ctx, in, aux, T) != QTAIM_OK) {
         fprintf(stderr, "FAIL: 2c/3c\n");
         exit(2);
@@ -436,10 +438,10 @@ static void test_density_fitting(void)
         check("residual not negative beyond rounding", -rep.min_residual, 1e-9);
         check("residual shrinks as the auxiliary basis grows", rep.max_residual - prev, 0.0);
         prev = rep.max_residual;
-        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 6);
+        qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
         qtaim_df *df6 = qtaim_df_create(ctx, in, aux, QTAIM_DF_LINDEP_DEFAULT, NULL);
         qtaim_df_jk(ctx, df6, 1, D, J6, K6);
-        check("6 threads, bitwise", (memcmp(J, J6, nn * sizeof(double)) || memcmp(K, K6, nn * sizeof(double))) ? 1 : 0,
+        check("all threads, bitwise", (memcmp(J, J6, nn * sizeof(double)) || memcmp(K, K6, nn * sizeof(double))) ? 1 : 0,
               0.0);
         qtaim_df_destroy(df6);
         qtaim_ctx_destroy(ctx);

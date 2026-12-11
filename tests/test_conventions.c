@@ -16,6 +16,7 @@
 #endif
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -178,9 +179,9 @@ int main(void)
     if (!wfn) return 1;
 
     qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
-    qtaim_ctx *ctx_omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
-    qtaim_ctx *ctx_ost = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
-    qtaim_ctx *ctx_cus = qtaim_ctx_create(QTAIM_EXEC_CUSTOM, 4);
+    qtaim_ctx *ctx_omp = qtaim_ctx_create(QTAIM_EXEC_OPENMP, QTAIM_TEST_THREAD_COUNT);
+    qtaim_ctx *ctx_ost = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
+    qtaim_ctx *ctx_cus = qtaim_ctx_create(QTAIM_EXEC_CUSTOM, QTAIM_TEST_THREAD_COUNT);
     int32_t custom_calls = 0;
     qtaim_ctx_set_custom_executor(ctx_cus, custom_test_executor, &custom_calls);
 

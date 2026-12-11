@@ -8,6 +8,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -49,7 +50,7 @@ static int both_modes(qtaim_ctx *ctx, const qtaim_wfn *w, int32_t iqa, qtaim_ato
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     qtaim_atom_result r[8];
     CHECK(ctx != NULL, "context");
     done("start");

@@ -6,6 +6,7 @@
  */
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1101,7 +1102,7 @@ static void test_raw_channels(qtaim_ctx *ctx)
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     test_open_shells(ctx);
     test_raw_channels(ctx);
     test_incomplete(ctx);

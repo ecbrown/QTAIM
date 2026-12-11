@@ -9,6 +9,7 @@
  */
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -99,7 +100,7 @@ int main(void)
     const double cutoff = 1e-12;
     double N = 0.0, G = 0.0, K = 0.0;
     gaussian_reference(alpha, cutoff, &N, &G, &K);
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 4);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx, "four-worker native-thread context");
     int rc = check_case(ctx, 0, 1, N, G, K);
     if (rc == 0) rc = check_case(ctx, 1, 0, N, G, K);

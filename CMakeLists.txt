@@ -18,6 +18,13 @@ if(NOT QTAIM_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE)
   set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
 endif()
 
+# Threaded tests use every processor (tests/qtaim_test_threads.h): overload is acceptable, idle cores are not.
+include(ProcessorCount)
+ProcessorCount(QTAIM_TEST_THREAD_COUNT)
+if(NOT QTAIM_TEST_THREAD_COUNT OR QTAIM_TEST_THREAD_COUNT LESS 1)
+  set(QTAIM_TEST_THREAD_COUNT 1)
+endif()
+
 option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS threads" ON)
 option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
 option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)
@@ -337,16 +344,9 @@ endif()
 add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 
 # 11. Basins of the maxima listed by the critical-point search (C17 modules and the amalgamation)
-include(ProcessorCount)
-ProcessorCount(QTAIM_TEST_THREAD_COUNT)
-if(NOT QTAIM_TEST_THREAD_COUNT OR QTAIM_TEST_THREAD_COUNT LESS 1)
-  set(QTAIM_TEST_THREAD_COUNT 1)
-endif()
-
 add_executable(test_density_basins_c tests/test_density_basins.c)
 target_link_libraries(test_density_basins_c PRIVATE qtaim)
-target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-  QTAIM_TEST_THREAD_COUNT=${QTAIM_TEST_THREAD_COUNT})
+target_compile_definitions(test_density_basins_c PRIVATE QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 qtaim_apply_c_flags(test_density_basins_c FALSE)
 add_test(NAME stack1_density_basins COMMAND test_density_basins_c)
 set_tests_properties(stack1_density_basins PROPERTIES TIMEOUT 5400)
@@ -380,8 +380,7 @@ add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c 
 target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
 add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
 target_compile_definitions(test_density_basins_amalg_internal_c PRIVATE
-  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1
-  QTAIM_TEST_THREAD_COUNT=${QTAIM_TEST_THREAD_COUNT})
+  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}" QTAIM_FORCE_INTERNAL_MATHLIB=1)
 qtaim_apply_c_flags(test_density_basins_amalg_internal_c FALSE)
 add_test(NAME stack1_density_basins_amalgamated COMMAND test_density_basins_amalg_internal_c)
 set_tests_properties(stack1_density_basins_amalgamated PROPERTIES TIMEOUT 5400)
@@ -423,6 +422,14 @@ option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
   include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_libcint_provider.cmake")
 endif()
+
+# Every test executable gets the processor count for its threaded contexts (tests/qtaim_test_threads.h).
+get_property(QTAIM_ALL_TARGETS DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+foreach(tgt IN LISTS QTAIM_ALL_TARGETS)
+  if(tgt MATCHES "^test_")
+    target_compile_definitions(${tgt} PRIVATE QTAIM_TEST_THREAD_COUNT=${QTAIM_TEST_THREAD_COUNT})
+  endif()
+endforeach()
 
 # 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
 # stack2_* and stack3_*; the long C tests are listed here; any other test is quick.

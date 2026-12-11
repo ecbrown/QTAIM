@@ -12,6 +12,7 @@
  */
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stddef.h>
@@ -211,7 +212,7 @@ static void compare(qtaim_ctx *ctx, const qtaim_wfn *w, const ref_cp *ref, int32
 static void determinism(const qtaim_wfn *w, const char *name)
 {
     static const int32_t backend[3] = {QTAIM_EXEC_SERIAL, QTAIM_EXEC_OSTHREAD, QTAIM_EXEC_OPENMP};
-    static const int32_t threads[3] = {1, 3, 2};
+    static const int32_t threads[3] = {1, QTAIM_TEST_THREAD_COUNT, QTAIM_TEST_THREAD_COUNT_ALT};
     static qtaim_cp cps[3][MAXCP];
     qtaim_cp_search_report rep[3];
     for (int k = 0; k < 3; ++k) {
@@ -464,7 +465,7 @@ static void nan_checks(qtaim_ctx *ctx)
 
 int main(void)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 3);
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     qtaim_wfn *tet = load("tetrahedrane_rhf_def2tzvp.wfx");
     qtaim_wfn *lih = load("lih_rhf_631gs.wfn");
     qtaim_wfn *h2o = load("h2o_rhf_631gs.wfn");
