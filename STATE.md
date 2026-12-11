@@ -83,8 +83,7 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 ## Checkouts and branches
 - `~/src/QTAIM` is on `dev-1.11.0`, ahead of `origin/dev-1.11.0`. Pushing would publish notes not committed before;
   push nothing without the maintainer's go. Local `master` is at `52ab39c`; `origin/master` is v1.10.0 (`e7f7a18`).
-- `~/src` holds only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old`; saved work in
-  `~/src/.backup/QTAIM-worktrees-2026-12-11/<name>/` and `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
+- Saved work: `~/src/.backup/QTAIM-worktrees-2026-12-11/` and `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
 - `build/qtaim-1100/` is the former `QTAIM-1100/build/`; `MOVED-FROM.txt` there maps old paths and six ended runs.
 - `lean/.lake`, `lean/LEDGER.md` and `lean/ledger.json` show as untracked until the merge brings `lean/.gitignore`.
 - Until reboot: profiling on (`perf_event_paranoid=1`, `ptrace_scope=0`); the NVIDIA driver is mismatched.
