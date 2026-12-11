@@ -9,10 +9,12 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
+    qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
 
     /* 6. Periodic Crystal QTAIM: Auto k-Selector, BCC Li (Im-3m), & Rock-Salt LiH (Fm-3m) */
     {
@@ -57,6 +59,13 @@ int main(void)
             fprintf(stderr, "FAIL: BCC Li cell integration N_sym=%.5f N_c1=%.5f L=%.2e\n", bcc_sym[1], bcc_c1[1], bcc_sym[6]);
             return 1;
         }
+        /* the threaded cell integration repeats the serial one bit for bit */
+        double bcc_ser[8], sum_ser[3];
+        if (qtaim_crystal_integrate_cell_flat(ctx_ser, bcc, 14, 24, 24, QTAIM_SYM_MAXIMAL, bcc_ser, sum_ser) != QTAIM_OK ||
+            memcmp(bcc_ser, bcc_sym, sizeof(bcc_sym)) != 0 || memcmp(sum_ser, sum_sym, sizeof(sum_sym)) != 0) {
+            fprintf(stderr, "FAIL: BCC Li cell integration, serial and threaded differ\n");
+            return 1;
+        }
         qtaim_crystal_destroy(bcc);
 
         qtaim_crystal *lih = qtaim_crystal_create_rocksalt_lih(7.716, QTAIM_KGRID_AUTO);
@@ -93,9 +102,16 @@ int main(void)
                     lih_sym[2], lih_sym[1] + lih_sym[9], fabs(lih_sym[1] - lih_c1[1]), fabs(lih_sym[9] - lih_c1[9]));
             return 1;
         }
+        double lih_ser[16], lsum_ser[3];
+        if (qtaim_crystal_integrate_cell_flat(ctx_ser, lih, 12, 20, 20, QTAIM_SYM_MAXIMAL, lih_ser, lsum_ser) != QTAIM_OK ||
+            memcmp(lih_ser, lih_sym, sizeof(lih_sym)) != 0 || memcmp(lsum_ser, lsum_sym, sizeof(lsum_sym)) != 0) {
+            fprintf(stderr, "FAIL: Rock-Salt LiH cell integration, serial and threaded differ\n");
+            return 1;
+        }
         qtaim_crystal_destroy(lih);
     }
 
+    qtaim_ctx_destroy(ctx_ser);
     qtaim_ctx_destroy(ctx);
     printf("PASS: periodic crystals\n");
     return 0;

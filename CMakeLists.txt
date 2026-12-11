@@ -460,7 +460,7 @@ endforeach()
 # stack2_* and stack3_*. The C tests that take more than 10 s on 32 threads are listed here, and get 3 hours unless
 # they set a timeout; a test of the amalgamation follows its pair, and also gets the label amalgamated. Any other
 # test is quick.
-set(QTAIM_SLOW_TESTS stack1_crystals stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
+set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
     stack1_zero_ode_h2co_critic2 stack1_density_basins)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)

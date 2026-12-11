@@ -2194,6 +2194,52 @@ static double qtaim_lih_ray_radius(const qtaim_crystal *cr, int32_t atom_id, con
     return 0.5 * (lo + hi);
 }
 
+/* One ray of the angular grid of a basin: its direction, its angular weight, and the radius of the basin along it */
+typedef struct qtaim_cell_ray {
+    double dir[3];
+    double w_ang;
+    double r_b;
+} qtaim_cell_ray;
+
+/* One basis atom's rays and radial points, shared by the workers. A worker writes only the radii of its own rays and
+ * the values at its own points; the sums run afterwards in one fixed order, so threads do not change the result. */
+typedef struct qtaim_cell_job {
+    const qtaim_crystal *cr;
+    int32_t ia;
+    int32_t n_rad;
+    const double *x_r;
+    qtaim_cell_ray *rays;
+    double *rho;
+    double *g;
+    double *k;
+} qtaim_cell_job;
+
+static void qtaim_cell_radius_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    (void)tid;
+    qtaim_cell_job *jb = (qtaim_cell_job *)arg;
+    for (qtaim_int i = begin; i < end; ++i) {
+        qtaim_cell_ray *ray = &jb->rays[i];
+        ray->r_b = (jb->cr->kind == QTAIM_CRYST_BCC_LI)
+            ? qtaim_bcc_ws_radius(jb->cr->a_bohr, ray->dir)
+            : qtaim_lih_ray_radius(jb->cr, jb->ia, ray->dir);
+    }
+}
+
+static void qtaim_cell_point_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    (void)tid;
+    qtaim_cell_job *jb = (qtaim_cell_job *)arg;
+    const double *ctr = &jb->cr->atom_pos[3 * jb->ia];
+    for (qtaim_int i = begin; i < end; ++i) {
+        const qtaim_cell_ray *ray = &jb->rays[i / jb->n_rad];
+        double u = 0.5 * (jb->x_r[i % jb->n_rad] + 1.0);
+        double rv = ray->r_b * u * u * (3.0 - 2.0 * u);
+        double pt[3] = {ctr[0] + rv * ray->dir[0], ctr[1] + rv * ray->dir[1], ctr[2] + rv * ray->dir[2]};
+        qtaim_crystal_eval_point(jb->cr, pt, 2, &jb->rho[i], NULL, NULL, NULL, &jb->g[i], &jb->k[i]);
+    }
+}
+
 int32_t qtaim_crystal_integrate_cell_flat(
     qtaim_ctx *ctx,
     const qtaim_crystal *cr,
@@ -2204,7 +2250,6 @@ int32_t qtaim_crystal_integrate_cell_flat(
     double *out_atoms_flat,
     double *summary_out3)
 {
-    (void)ctx;
     if (!cr || !out_atoms_flat || n_theta < 4 || n_phi < 8 || n_rad < 6) {
         return QTAIM_ERR_ARG;
     }
@@ -2239,76 +2284,86 @@ int32_t qtaim_crystal_integrate_cell_flat(
     int cubic = qtaim_crystal_keeps_cubic_group(cr);
     if (!cubic) r_bcp = NAN;
 
+    /* The angular grid, the same for every basis atom. With the cubic group: 8-octant O_h reflection symmetry
+     * (x >= 0, y >= 0, z >= 0 -> factor 8), which maps cos_th in [0, 1] and phi in [0, pi/2] with the exact octant
+     * factor 8.0. Otherwise explicit C1 ("dumb way"): the full 4*pi angular grid without octant symmetry. */
+    int octants = (sym_mode == QTAIM_SYM_MAXIMAL && cubic);
+    int32_t nt = octants ? (n_theta + 1) / 2 : n_theta;
+    int32_t np = octants ? (n_phi + 3) / 4 : n_phi;
+    qtaim_int n_rays = (qtaim_int)nt * np;
+    qtaim_int n_pts = n_rays * n_rad;
+    qtaim_cell_ray *rays = NULL;
+    double *rho = NULL, *g = NULL, *k = NULL, *xt_o = NULL, *wt_o = NULL;
+    if ((uint64_t)n_pts <= SIZE_MAX / sizeof(double)) {
+        rays = (qtaim_cell_ray *)malloc((size_t)n_rays * sizeof(qtaim_cell_ray));
+        rho = (double *)malloc((size_t)n_pts * sizeof(double));
+        g = (double *)malloc((size_t)n_pts * sizeof(double));
+        k = (double *)malloc((size_t)n_pts * sizeof(double));
+        xt_o = (double *)malloc((size_t)nt * sizeof(double));
+        wt_o = (double *)malloc((size_t)nt * sizeof(double));
+    }
+    if (!rays || !rho || !g || !k || !xt_o || !wt_o) {
+        free(rays); free(rho); free(g); free(k); free(xt_o); free(wt_o);
+        free(x_th); free(w_th); free(x_r); free(w_r);
+        return QTAIM_ERR_NOMEM;
+    }
+    if (octants) {
+        qtaim_gauss_legendre(nt, xt_o, wt_o);
+        double w_phi_oct = (0.5 * QTAIM_PI) / (double)np;
+        for (int32_t it = 0; it < nt; ++it) {
+            double cos_th = 0.5 * (xt_o[it] + 1.0);
+            double w_cth  = 0.5 * wt_o[it];
+            double sin_th = sqrt((1.0 - cos_th * cos_th > 0.0) ? (1.0 - cos_th * cos_th) : 0.0);
+            for (int32_t ip = 0; ip < np; ++ip) {
+                double phi = (0.5 * QTAIM_PI) * ((double)ip + 0.5) / (double)np;
+                qtaim_cell_ray *ray = &rays[(qtaim_int)it * np + ip];
+                ray->dir[0] = sin_th * cos(phi);
+                ray->dir[1] = sin_th * sin(phi);
+                ray->dir[2] = cos_th;
+                ray->w_ang = 8.0 * w_cth * w_phi_oct;
+            }
+        }
+    } else {
+        double w_phi = QTAIM_TWO_PI / (double)np;
+        for (int32_t it = 0; it < nt; ++it) {
+            double cos_th = x_th[it];
+            double sin_th = sqrt((1.0 - cos_th * cos_th > 0.0) ? (1.0 - cos_th * cos_th) : 0.0);
+            for (int32_t ip = 0; ip < np; ++ip) {
+                double phi = QTAIM_TWO_PI * ((double)ip + 0.5) / (double)np;
+                qtaim_cell_ray *ray = &rays[(qtaim_int)it * np + ip];
+                ray->dir[0] = sin_th * cos(phi);
+                ray->dir[1] = sin_th * sin(phi);
+                ray->dir[2] = cos_th;
+                ray->w_ang = w_th[it] * w_phi;
+            }
+        }
+    }
+
     double sum_N = 0.0, sum_L = 0.0, max_abs_L = 0.0;
     for (int32_t ia = 0; ia < cr->n_basis_atoms; ++ia) {
-        const double *ctr = &cr->atom_pos[3 * ia];
-        double acc_N = 0.0, acc_vol = 0.0, acc_G = 0.0, acc_K = 0.0;
+        /* the radius of the basin along each ray, then the density at each point, each item on its own thread */
+        qtaim_cell_job jb = {cr, ia, n_rad, x_r, rays, rho, g, k};
+        memset(rho, 0, (size_t)n_pts * sizeof(double));
+        memset(g, 0, (size_t)n_pts * sizeof(double));
+        memset(k, 0, (size_t)n_pts * sizeof(double));
+        qtaim_parallel_for(ctx, n_rays, qtaim_cell_radius_worker, &jb);
+        qtaim_parallel_for(ctx, n_pts, qtaim_cell_point_worker, &jb);
 
-        if (sym_mode == QTAIM_SYM_MAXIMAL && cubic) {
-            /* 8-octant O_h reflection symmetry (x >= 0, y >= 0, z >= 0 -> factor 8):
-             * maps cos_th in [0, 1] and phi in [0, pi/2] with exact octant factor 8.0! */
-            int32_t nt_oct = (n_theta + 1) / 2;
-            int32_t np_oct = (n_phi + 3) / 4;
-            double *xt_o = (double *)malloc((size_t)nt_oct * sizeof(double));
-            double *wt_o = (double *)malloc((size_t)nt_oct * sizeof(double));
-            qtaim_gauss_legendre(nt_oct, xt_o, wt_o);
-            double w_phi_oct = (0.5 * QTAIM_PI) / (double)np_oct;
-            for (int32_t it = 0; it < nt_oct; ++it) {
-                double cos_th = 0.5 * (xt_o[it] + 1.0);
-                double w_cth  = 0.5 * wt_o[it];
-                double sin_th = sqrt((1.0 - cos_th * cos_th > 0.0) ? (1.0 - cos_th * cos_th) : 0.0);
-                for (int32_t ip = 0; ip < np_oct; ++ip) {
-                    double phi = (0.5 * QTAIM_PI) * ((double)ip + 0.5) / (double)np_oct;
-                    double dir[3] = {sin_th * cos(phi), sin_th * sin(phi), cos_th};
-                    double r_b = (cr->kind == QTAIM_CRYST_BCC_LI)
-                        ? qtaim_bcc_ws_radius(cr->a_bohr, dir)
-                        : qtaim_lih_ray_radius(cr, ia, dir);
-                    double w_ang = 8.0 * w_cth * w_phi_oct;
-                    for (int32_t ir = 0; ir < n_rad; ++ir) {
-                        double u = 0.5 * (x_r[ir] + 1.0);
-                        double wu = 0.5 * w_r[ir];
-                        double rv = r_b * u * u * (3.0 - 2.0 * u);
-                        double drdu = 6.0 * r_b * u * (1.0 - u);
-                        double pt[3] = {ctr[0] + rv * dir[0], ctr[1] + rv * dir[1], ctr[2] + rv * dir[2]};
-                        double w3d = w_ang * wu * drdu * rv * rv;
-                        double rho_v = 0.0, g_v = 0.0, k_v = 0.0;
-                        qtaim_crystal_eval_point(cr, pt, 2, &rho_v, NULL, NULL, NULL, &g_v, &k_v);
-                        acc_N   += w3d * rho_v;
-                        acc_vol += w3d;
-                        acc_G   += w3d * g_v;
-                        acc_K   += w3d * k_v;
-                    }
-                }
-            }
-            free(xt_o); free(wt_o);
-        } else {
-            /* Explicit C1 ("dumb way"): full 4*pi angular grid without octant symmetry */
-            double w_phi = QTAIM_TWO_PI / (double)n_phi;
-            for (int32_t it = 0; it < n_theta; ++it) {
-                double cos_th = x_th[it];
-                double sin_th = sqrt((1.0 - cos_th * cos_th > 0.0) ? (1.0 - cos_th * cos_th) : 0.0);
-                for (int32_t ip = 0; ip < n_phi; ++ip) {
-                    double phi = QTAIM_TWO_PI * ((double)ip + 0.5) / (double)n_phi;
-                    double dir[3] = {sin_th * cos(phi), sin_th * sin(phi), cos_th};
-                    double r_b = (cr->kind == QTAIM_CRYST_BCC_LI)
-                        ? qtaim_bcc_ws_radius(cr->a_bohr, dir)
-                        : qtaim_lih_ray_radius(cr, ia, dir);
-                    double w_ang = w_th[it] * w_phi;
-                    for (int32_t ir = 0; ir < n_rad; ++ir) {
-                        double u = 0.5 * (x_r[ir] + 1.0);
-                        double wu = 0.5 * w_r[ir];
-                        double rv = r_b * u * u * (3.0 - 2.0 * u);
-                        double drdu = 6.0 * r_b * u * (1.0 - u);
-                        double pt[3] = {ctr[0] + rv * dir[0], ctr[1] + rv * dir[1], ctr[2] + rv * dir[2]};
-                        double w3d = w_ang * wu * drdu * rv * rv;
-                        double rho_v = 0.0, g_v = 0.0, k_v = 0.0;
-                        qtaim_crystal_eval_point(cr, pt, 2, &rho_v, NULL, NULL, NULL, &g_v, &k_v);
-                        acc_N   += w3d * rho_v;
-                        acc_vol += w3d;
-                        acc_G   += w3d * g_v;
-                        acc_K   += w3d * k_v;
-                    }
-                }
+        /* the sums, ray by ray and point by point in one fixed order */
+        double acc_N = 0.0, acc_vol = 0.0, acc_G = 0.0, acc_K = 0.0;
+        for (qtaim_int i = 0; i < n_rays; ++i) {
+            const qtaim_cell_ray *ray = &rays[i];
+            for (int32_t ir = 0; ir < n_rad; ++ir) {
+                double u = 0.5 * (x_r[ir] + 1.0);
+                double wu = 0.5 * w_r[ir];
+                double rv = ray->r_b * u * u * (3.0 - 2.0 * u);
+                double drdu = 6.0 * ray->r_b * u * (1.0 - u);
+                double w3d = ray->w_ang * wu * drdu * rv * rv;
+                qtaim_int p = i * n_rad + ir;
+                acc_N   += w3d * rho[p];
+                acc_vol += w3d;
+                acc_G   += w3d * g[p];
+                acc_K   += w3d * k[p];
             }
         }
 
@@ -2334,6 +2389,7 @@ int32_t qtaim_crystal_integrate_cell_flat(
         summary_out3[2] = max_abs_L;
     }
 
+    free(rays); free(rho); free(g); free(k); free(xt_o); free(wt_o);
     free(x_th); free(w_th); free(x_r); free(w_r);
     return QTAIM_OK;
 }
