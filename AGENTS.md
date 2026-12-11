@@ -61,8 +61,12 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 
 ## What QTAIM is
 
-- **A C library of orthodox QTAIM:** the quantum theory of atoms in molecules as Bader defined it (*Atoms in Molecules:
-  A Quantum Theory*, 1990). It covers:
+- **A C library of orthodox QTAIM:** atoms in molecules as the regions a selector determines. The default selector is
+  the electron number density J⁰ = ψ†ψ, whose charge sources Maxwell's equations, in the nuclear rest frame
+  (`lean/POSTULATES.md`, E7). Its gradient flow cuts space into basins, unique up to measure zero under stated
+  conditions (`lean/QtaimProofs/SelectorDetermination.lean`), and Bader's zero-flux atoms (*Atoms in Molecules: A
+  Quantum Theory*, 1990) are this partition for the nonrelativistic density. The action supplies the balance laws for
+  every region, not the regions. The library covers:
   - the critical points of the electron density, with sampled local tests and search diagnostics;
   - the bond paths and the molecular graph;
   - the zero-flux interatomic surfaces and the atomic basins;
@@ -78,6 +82,16 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
   Multiwfn and critic2, and reviewed. Experiments stay in the research code.
 - **The site** (`docs/`, served by GitHub Pages) is the showcase. It has one page per step of the climb, built from
   `site.json` by `tools/build_site.py`.
+
+## Writing
+
+- **One message:** the calculation gives the fields; the action gives balance laws for every region; the selector
+  determines the atoms (E7); AIM is what is computed on them. The site, the manual, the README and the other documents
+  tell this story the same way.
+- **Plain scientific prose:** easy to follow, never patronizing, never fashionable. Use short declarative sentences;
+  define each term once and use it as defined; avoid slogans, marketing words, rhetorical questions and clever
+  headings, and words such as "simply", "of course" and "as you can see". Give every equation and number its source.
+- **Spelling:** American English.
 
 ## The C library: rules for code as it arrives
 

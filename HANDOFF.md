@@ -4339,13 +4339,15 @@ and given the selector, is the partition unique?
 
 **Bader boundary, dyadic.** For a stationary state, ℒ_G = Eρ − (ħ²/2m)∇ψ*·∇ψ − Vρ and ℒ_K = Eρ + (ħ²/4m)(ψ*∇²ψ +
 ψ∇²ψ*) − Vρ differ by the divergence −(ħ²/4m)∇²ρ. On shell ℒ_K = 0 and ℒ_G = −(ħ²/4m)∇²ρ, so L_K(Ω) = 0 for every
-region and L_G(Ω) = −(ħ²/4m)∮ ∇ρ·n dS. The selector is not forced: the principle yields only L_G(Ω) = 0, the
-condition for K(Ω) = G(Ω), which many regions meet (bulge a surface outward in one place and inward in another until
-the fluxes cancel); the pointwise n·∇ρ = 0 still admits a cone of gradient lines from a nucleus. Three choices make
-the atom: the ℒ_G representative, the pointwise strengthening, and one attractor inside with none on the surface.
-Given them, the partition is unique for a Morse ρ: a surface with n·∇ρ = 0 is a union of gradient lines, which no
-trajectory crosses; every point of Ω ascends to a maximum in its closure, which can only be M, up to the measure-zero
-stable manifolds of saddles; and a point of M's basin outside Ω would have to cross ∂Ω to reach M.
+region and L_G(Ω) = −(ħ²/4m)∮ ∇ρ·n dS. The selector is not forced: the stated action identity requires only that the
+variation of the net flux vanish (zero net flux, which is the condition for K(Ω) = G(Ω), is an additional
+restriction; E1), and zero net flux is met by many regions (bulge a surface outward in one place and inward in
+another until the fluxes cancel); the pointwise n·∇ρ = 0 still admits a cone of gradient lines from a nucleus. Three
+choices make the atom: the ℒ_G representative, the pointwise strengthening, and one attractor inside with none on the
+surface. Given them, and with coverage and a complete flow, the partition is unique up to measure zero: a surface
+with n·∇ρ = 0 is a union of gradient lines, which no trajectory crosses; every point of Ω ascends to a maximum in its
+closure, which can only be M, up to the measure-zero stable manifolds of saddles; and a point of M's basin outside Ω
+would have to cross ∂Ω to reach M.
 
 **Bader boundary, 𝒢_chem.** ∫_Ω d³x ∇(∇ρ) = ∮ d²x n∇ρ and ∇∇ρ = ∇²ρ + ∇∧∇ρ = ∇²ρ, so ∮ n∧∇ρ = 0 identically on every
 closed surface: grade 2 carries no condition, and n∇ρ = 0 in every grade would give ∇ρ = n(n∇ρ) = 0, true only at
@@ -4355,11 +4357,12 @@ and unique given them, with balls excised at the nuclear cusps.
 **ℒ_chem boundary, dyadic.** The one-sided and symmetrized Dirac Lagrangians differ by (iħc/2)∂_μ(ψ̄γ^μψ), zero by
 continuity for any solution, and ℒ_D = 0 pointwise on shell, so L_D(Ω) = 0 for every region. On shell ℒ_EM =
 −F_μνF^μν/16π = (E² − B²)/8π, gauge invariant and a bulk density; Maxwell's equations rewrite it as
-−(1/8π)∂_μ(F^{μν}A_ν) + J·A/2c, gauge-dependent terms. With the field taken as given (as Bader takes V) L(Ω) vanishes
-for every region; with the field dynamical it is a volume integral that no region of an electrostatically dominated
-state makes zero. The Bader route yields no boundary condition: a scalar field (J0, ψ̄ψ, |J|) has to be chosen, and
-dyadic calculus has no criterion for the choice. Given a gradient selector, the partition is unique if the field is
-Morse, to be checked: ψ̄ψ changes sign and makes a nucleus a minimum in some states, and |J| vanishes on null rings.
+−(1/8π)∂_μ(F^{μν}A_ν) + J·A/2c, gauge-dependent terms. With the field taken as given, the matter action omits the
+Maxwell term and L(Ω) vanishes for every region; with the field dynamical, L(Ω) gains the volume integral of (E² −
+B²)/8π, which no region of positive volume makes zero where that integrand is positive and integrable. The Bader
+route yields no boundary condition: a scalar field (J0, ψ̄ψ, |J|) has to be chosen, and dyadic calculus has no
+criterion for the choice. Given a gradient selector, the partition is unique if the field is Morse, to be checked:
+ψ̄ψ changes sign and makes a nucleus a minimum in some states, and |J| vanishes on null rings.
 
 **ℒ_chem boundary, 𝒢_chem.** With ℒ = ⟨ħc∇ψIγ₃ψ̃ − qAψγ₀ψ̃ − mc²ψψ̃⟩, a real amplitude change ψ → e^ε ψ gives ℒ →
 e^(2ε)[ℒ + ħc⟨(∇ε) I ψγ₃ψ̃⟩]. ψγ₃ψ̃ = ρs is a vector, so I ρs is a trivector and its product with the vector ∇ε has
@@ -4371,10 +4374,13 @@ The selector is not forced; stated criteria single one out (C1–C7 give Surface
 research-oneelec-surfaces). The partition is unique for a Morse gradient selector (A, S or M); C is not a gradient
 flow, and research-dirac-transport shows where its surfaces stop being integrable.
 
-**Conclusion.** In no case does the action force the basins; they are unique only conditionally, for Bader given
-three stated choices and for ℒ_chem given a chosen selector and a Morse field. Geometric algebra creates no
-uniqueness, but it states each choice as a grade and brings out the grade-4 Maxwell term. This agrees with E1 and E2
-of lean/POSTULATES.md, reached independently.
+**Conclusion.** The regional-value and flux criteria tested here do not by themselves determine the basins: their
+values or conditions depend on the admitted representatives, and the first-order Dirac matter Lagrangian vanishes on
+its solutions. No general impossibility theorem for boundary selection from the full Dirac–Maxwell action is
+established. The basins are unique only conditionally, for Bader given three stated choices and for ℒ_chem given a
+chosen selector, coverage and a complete flow, up to measure zero. Geometric algebra creates no uniqueness, but it
+states each choice as a grade and brings out the grade-4 Maxwell term. This agrees with E1 and E2 of
+lean/POSTULATES.md, reached independently.
 
 The books cited in this part are cited from memory; verify them before any site use.
 
@@ -4391,16 +4397,19 @@ surface returns only after the small component is eliminated, which reintroduces
 every regional property to be independent of its representative overdetermines: populations with an ambiguous current
 pair need P·n = 0, kinetic-type terms need ∇J0·n = 0, and generically no surface meets both.
 
-One route succeeds: fix the selector by physics. J0 = ψ†ψ is the density that sources Maxwell's field (Gauss's law
-fixes it uniquely, with no ambiguity of the current pair, lean/POSTULATES.md E6); it is positive and conserved; and
-its gradient needs the spatial metric that the nuclear rest frame supplies. Candidate postulate: atoms are the
-Morse–Smale basins of the Maxwell-source electron density in the nuclear rest frame. Given the state, that partition
-is unique for a Morse density, and it reduces to Bader's atoms as c → ∞. Of the candidate surfaces only A uses the
-Maxwell source: ψ̄ψ (S) and |J| (M) source nothing, and P·n (C) is not the gradient of a density. To prove before
-adopting it: uniqueness of the frame (fixed nuclei; moving nuclei need the relational frame), Morse genericity of J0
-and its behavior at nuclear cusps, and whether Schwinger's action with a moving lateral surface reproduces this
-partition or merely tolerates it. Adopting it would turn the J0 default (E2, approved 2026-12-04 as a default, not a
-law) into a postulate with a stated reason: the maintainer's decision.
+One route succeeds: fix the selector by physics. J0 = ψ†ψ is the electron number density, whose charge −J0 is the
+electron source in Maxwell's equations (lean/POSTULATES.md E6); it is positive and conserved, and its gradient needs
+the spatial metric of a named nuclear-rest-frame slice. This identifies the field; it does not derive the
+gradient-basin rule or select the frame. Candidate postulate (now E7): atoms are the gradient-flow basins of that
+number density in the nuclear rest frame. Given the state, with coverage and a complete flow, that partition is
+unique up to measure zero; under the stated component-convergence assumptions the gradients converge and the
+zero-flux relations pass to the limit c → ∞, but convergence of the basin partitions is not proved. Of the candidate
+surfaces only A uses the electron number density that enters the Maxwell source: ψ̄ψ (S) and |J| (M) source nothing,
+and P·n (C) is not the gradient of a density. To prove before adopting it: uniqueness of the frame (fixed nuclei;
+moving nuclei need the relational frame), Morse genericity of J0 and its behavior at nuclear cusps, and whether
+Schwinger's action with a moving lateral surface reproduces this partition or merely tolerates it. Adopting it would
+turn the J0 default (E2, approved 2026-12-04 as a default, not a law) into a postulate with a stated reason: the
+maintainer's decision.
 
 ### The AIM story retold (maintainer and agent, 2026-12-11)
 
@@ -4411,12 +4420,14 @@ order of the layered design approved on 2026-12-04:
 1. The calculation (𝒢_0): any program's state and fields, with nothing yet about atoms.
 2. The action gives balance, not boundaries: field equations and, by Noether, balance laws for charge, momentum
    (through the stress) and energy that hold for every region. They say what crosses a surface, not where it is
-   (proved: a divergence sets any region's L(Ω) at will; the first-order Dirac Lagrangian passes every region).
-3. The selector is where atoms come from: J0 = ψ†ψ, the Maxwell source, in the nuclear rest frame (E7); its gradient
-   flow cuts space into basins, unique under the stated regularity and coverage (proved). Bader's zero-flux atoms are
-   this partition for ρ: the idea was right, the action was not what fixed it.
-4. AIM is what is computed on the atoms: populations, energies, multipoles, L(Ω), the molecular graph (the
-   Morse–Smale complex of the selector field), and the layer-0 balance laws on the selected regions (fluxes and
+   (proved for the criteria tested: on a fixed region an added constant density sets L(Ω) at will, and the
+   first-order Dirac matter Lagrangian passes every region).
+3. The selector is where atoms come from: the electron number density n = ψ†ψ, whose charge sources Maxwell's
+   equations, in the nuclear rest frame (E7); its gradient flow cuts space into basins, unique up to measure zero
+   under the stated hypotheses (proved). Bader's zero-flux atoms are this partition for ρ: the idea was right, the
+   action was not what fixed it.
+4. AIM is what is computed on the atoms: populations, energies, multipoles, L(Ω), the molecular graph (the critical
+   points and gradient paths of the selector field), and the layer-0 balance laws on the selected regions (fluxes and
    tractions through interatomic surfaces, moving surfaces); 𝒢_AIM acting on 𝒢_0.
 
 This reframes the first task below: the Schwinger–Dirac–Maxwell connection supplies the balance laws and generators

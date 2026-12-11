@@ -63,12 +63,10 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    Details: [HANDOFF.md, Part 11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
-- Better starting values, never final numbers (maintainer, 2026-12-11). First H, then other common atoms: a coarse
-  sampling (few rays, loose tolerance) gives the natural-atom description quickly (`schemas/natural-geometry-v1.md`),
-  and the fine integration starts from it. Also approximate densities (any basis) for critical-point seeds; later a
-  library of wisdom: atom descriptions in similar environments, transferability made operational
-  (`manual/transferability.adoc`; prior art: Popelier's FFLUX; claims need the review gate). First: log each H
-  basin's panels needed against those spent.
+- Better starting values, never final numbers (maintainer): first H, then common atoms; a coarse sampling gives the
+  natural-atom description (`schemas/natural-geometry-v1.md`) for the fine integration to start from; later a library
+  of wisdom, transferability made operational (`manual/transferability.adoc`; prior art: FFLUX; claims need the
+  review gate).
 - Site caching: pages on GitHub Pages (fixed 10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy
   (caching changed by another session, 2026-12-11; keep CORS). For instant reloads, cache-busting URLs.
 - Harness readiness (maintainer, 2026-12-11): CMake presets, `compile_commands.json`, ASan/UBSan and TSan, clang-tidy
