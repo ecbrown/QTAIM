@@ -58,11 +58,19 @@ reviewed integration.
 The resumed campaign keeps a fresh-run ledger and leaves the earlier
 coverage snapshot available for comparison. The first fresh numbered
 replay is case 001, O₂. The WFX and native checkpoint carry the 4C-DHF
-average-of-configuration reference used by `.RESOLVE`. The resolved
-COSCI states require their own selected spinor 1-RDM exports. The BK
-replay integrated one of the two symmetry-related basins, and the
-archive passed HDF5 validation with raw population residual
-\(+3.38\times10^{-9}\) electrons.
+average-of-configuration reference used by `.RESOLVE`. The BK replay
+integrated one of the two symmetry-related basins and passed HDF5
+validation with raw population residual \(+3.38\times10^{-9}\)
+electrons.
+
+A separate native run from the original case 001 deck produced the
+six resolved 4C-DC COSCI spinor 1-RDMs. All six selected WFX files
+match their native checkpoint matrices and have individually verified
+AIM archives. The two \(0_g\) roots differ by \(0.09447\,E_h\) in
+energy and by \(4.0\times10^{-8}\) electrons per bohr³ in \(J_e^0\)
+at their bond critical point. Both archives retain their explicit
+small-component contributions. These replays used the hash-pinned
+campaign library with full-spinor field construction and BK symmetry.
 
 Fresh native DFT-COSCI captures for C, N, and F reproduce the official
 energy checks. The 15 C, 20 N, and 6 F selected WFX densities agree
@@ -80,6 +88,12 @@ Recombining the two basin dipoles and their charge-position terms gives
 \(0.38930127\,e\,a_0\) along the bond, compared with the native DIRAC
 value of \(0.38930442\,e\,a_0\). The raw population residual was
 \(+1.58\times10^{-6}\) electrons.
+
+The configured water `nqcc` test passed its native energy and quadrupole
+checks. Its fresh BK replay archives three basins, with raw population
+residual \(-2.11\times10^{-5}\) electrons at a \(2.5\times10^{-5}\)
+electron tolerance. The campaign audit checks that residual in addition
+to HDF5 integrity, topology, and basin convergence.
 
 The Be KR-MCSCF retry recovered the selected 2C-X2C natural-spinor
 density for native root 1 in irrep 1. The energy passed the configured
