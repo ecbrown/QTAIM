@@ -1,6 +1,6 @@
 # Reading the flagship graphics
 
-For each ion, the moving AIM surface is traced from its electron
+For each ion, the moving axisymmetric AIM surface is traced from its electron
 number-density gradient. Coordinates and time come from the same trajectory
 as the charge, energy and momentum ledgers. A view may discard coordinates,
 so the caption identifies the slice or projection.
