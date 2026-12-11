@@ -12,11 +12,23 @@ items, and this one live state file.
 
 ## Open
 
-1. **Exact solver states in the QC programs (urgent).** Each program, DIRAC first, must export exactly the electronic
-   state it reports, and each archive must record that state. Starting points: the "Electronic state identity"
-   section of `V111_PLAN.md` and [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint). Exit criterion:
-   to be agreed with the maintainer.
-2. **Merge `wip/main-checkout-2026-12-11` into `dev-1.11.0`.** That branch (`a168f1f`) holds the main checkout's
+1. **Clean up `~/src/QTAIM*`** (approved 2026-12-11; in progress). Keep only `QTAIM`, `QTAIM.jl.old` and
+   `QTAIM.wl.old`. Save each entry's uncommitted changes and untracked files to `~/src/.backup/`, then remove it.
+   First check the build data of `QTAIM-1100`, `QTAIM-200-modular`, `QTAIM-zoo-3d`, `QTAIM-zoo-release` and
+   `QTAIM-au4` for results. `QTAIM-1100/build/` holds `basin-brackets/` and `density-baseline/comparison-final.json`,
+   which [HANDOFF.md, Part 2](HANDOFF.md#part-2-code-audit-and-performance) cites.
+
+## Queue
+
+The maintainer picks the next item. Add new ideas here instead of starting them.
+
+- **Exact solver states in the QC programs (urgent; first after the cleanup).** Each exported WFX file and each
+  archive must be exactly the root, symmetry and density kind that DIRAC or the other program reports (confirmed by
+  the maintainer on 2026-12-11). Starting points: the "Electronic state identity" section of `V111_PLAN.md`,
+  [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint), and the saved changes of the 1.11 staging
+  worktrees. First step: a read-only table, per program and state route, of whether a check against native data
+  exists and passes, including the checkpoint's seven unvalidated archives. Exit criterion: to be agreed.
+- **Merge `wip/main-checkout-2026-12-11` into `dev-1.11.0`.** That branch (`a168f1f`) holds the main checkout's
    former uncommitted work. A trial merge gave 118 conflicts: 91 generated `docs/` pages, and 27 in site tools,
    `site.json`, site sources, `CMakeLists.txt`, `CONVENTIONS.md`, `README.md`, the `FLAGSHIP_*` notes and the
    handoff files. Its library sources, header, tests and Wolfram files are older copies of dev's: before taking
@@ -27,17 +39,6 @@ items, and this one live state file.
    `lean/QtaimProofs/`. The library manual that AGENTS.md describes (`manual/index.adoc`,
    `cmake/qtaim_manual*.cmake`, the `QTAIM_ENABLE_MANUAL` option and the `qtaim_manual_check` target) is also only on
    the snapshot branch so far.
-
-## Queue
-
-The maintainer picks the next item. Add new ideas here instead of starting them.
-
-- Clean up `~/src/QTAIM*` (approved 2026-12-11). Save each entry's uncommitted changes and untracked files to
-  `~/src/.backup/`, then remove it. First check the build data of `QTAIM-1100`, `QTAIM-200-modular`,
-  `QTAIM-zoo-3d`, `QTAIM-zoo-release` and `QTAIM-au4` for results. `QTAIM-1100/build/` holds `basin-brackets/` and
-  `density-baseline/comparison-final.json`, which [HANDOFF.md, Part 2](HANDOFF.md#part-2-code-audit-and-performance)
-  cites. Hold back the six `QTAIM-1.11-*-stage` worktrees, `QTAIM-1100-dirac-integration` and
-  `QTAIM-1100-wl-bk-sym-flow` until the urgent item has accounted for their uncommitted work.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition of a molecule (molecular graph, contour plots of a plane and a hyperplane),
   replicated for the other systems, with pages that read like a story.
