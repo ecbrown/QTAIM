@@ -317,9 +317,11 @@ int32_t qtaim_dsyev(int32_t n, const double *A_sym, double *evals_out, double *e
         return QTAIM_ERR_ARG;
     }
 #ifdef QTAIM_USE_EXTERNAL_LINALG
-    /* Eigenproblems up to n = 32 stay here, where this solver matches or beats LAPACK with its copies and workspace
-     * query; at n = 128 OpenBLAS was 1.9 and MKL 6 times faster (i9-14900K, 2026-12-11). */
-    if (n <= 32) {
+    /* Eigenproblems up to n = 128 stay here. LAPACK is faster above n = 32 (at n = 128 OpenBLAS 1.9 and MKL 6 times,
+     * i9-14900K, 2026-12-11), but with OpenBLAS the H2+ L_chem total energy moved 1.3e-13 to 3.2e-13 hartree from the
+     * Wolfram Language reference, past the 1e-13 parity gate of TestQTAIMCallingC.wls; this solver keeps it below
+     * 3e-14. */
+    if (n <= 128) {
         return qtaim_internal_dsyev(n, A_sym, evals_out, evecs_out);
     }
     size_t nn = (size_t)n * (size_t)n;
