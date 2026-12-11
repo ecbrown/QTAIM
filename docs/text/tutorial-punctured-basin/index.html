@@ -26,7 +26,7 @@ hat(𝐫)_(C)</pre>
   </div>
   <figure>
     [Image: Cross-section of two basins. The normal on the puncture points from the integration domain into the hole toward its nuclear center. The radial vector points oppositely, from the nucleus into the domain.]
-    <figcaption>The outward normal leaves the integration domain. On the wall of the hole that direction is toward the nucleus. On the interatomic surface it is toward the neighboring basin.</figcaption>
+    <figcaption>The outward normal leaves the integration domain. On the inner spherical boundary that direction is toward the nucleus. On the interatomic surface it is toward the neighboring basin.</figcaption>
   </figure>
   <p>The boundary has three pieces. The interatomic surface is selected by the density-gradient condition ∇ρ · n = 0. The cut at R bounds the numerical domain. The artificial inner sphere at ε makes the classical divergence theorem applicable off the nuclear point. Each surface has its own normal and must appear in the integration by parts.</p>
 </section>
@@ -126,7 +126,7 @@ U(ε,R) = −9/10 + ε²/2 − ε⁵/10 + 1/(2R).</pre>
 <section id="numerics">
   <h2>7. Test a Numerical Calculation</h2>
   <ol>
-    <li>Choose a clipping radius R and disjoint inner balls. Keep the basin wall fixed while you refine ε and R separately.</li>
+    <li>Choose a clipping radius R and disjoint inner balls. Keep the interatomic surface fixed while you refine ε and R separately.</li>
     <li>Evaluate the expanded field expression with analytic Coulomb fields. Integrate the punctured volume and track its quadrature error.</li>
     <li>Independently integrate the smooth-source term and the inner, interatomic, and exterior surface terms. Compare the signed, finite-domain sum against the direct field result before taking limits.</li>
     <li>Integrate each shared patch once with both orientations, or compare the two independently generated patches. Report the raw signed mismatch and the aggregate closure residual.</li>

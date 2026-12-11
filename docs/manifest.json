@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.9.0-57-g43d6d63",
- "conventions_sha256": "7f2345cf91d5922c718eddcc3ac316588fcec0335fd9feb7c42dc436aed71428",
+ "qtaim": "v1.10.0-47-gc37346d-dirty",
+ "conventions_sha256": "4d9de801f45768e5b2b8a3bca2d872b59bba48be663c45b69ed82106ef25addd",
  "preview": false,
  "sections": [
   "new",
@@ -2375,8 +2375,7 @@
    "dirac_zoo_bundle": {
     "sha256": "7800218a4e5191ddeefd85cff0b5dcfa43f7b0c6bc9af5d9699fbbfb08da002e",
     "bytes": 90674359,
-    "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip",
-    "staged": "upload/zoo/dirac/dirac-zoo-data.zip"
+    "hosted": "https://ftp.ericcbrown.com/pub/QTAIM/zoo/dirac/dirac-zoo-data.zip"
    }
   }
  ],

@@ -28,7 +28,7 @@
 <nav>
   <b>In this result</b>
   <ol>
-    <li><a href="#paired-result">The measured wall-sweep comparison</a></li>
+    <li><a href="#paired-result">The measured boundary-sweep comparison</a></li>
     <li><a href="#reproduce">Reproduce the frozen pilot</a></li>
     <li><a href="#model">Two ions, one matched protocol</a></li>
     <li><a href="#surface">From an axial point to a moving region</a></li>
@@ -79,7 +79,7 @@ python replay_flagship_cut.py</code></pre>
   </figure>
   <figure>
     <a href="../../assets/flagship-h2p-hdp/surface-motion-views.pdf">[Image: Three views of the archived moving patch: its axial intersection through time, its two-dimensional meridional slice, and its three-dimensional axisymmetric interpretation]</a>
-    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the wall position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed wall speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived wall at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
+    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the surface position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed surface speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived surface at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
   </figure>
   <p>For a density <code>f</code>, current <code>F</code>, and local source <code>s</code>, the signed moving-domain ledger is</p>
   <div>
@@ -142,7 +142,7 @@ d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
 </section>
 
 <footer><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <a href="../research-dirac-surfaces/">Stationary Dirac surfaces</a></span></footer>
-<section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Follow the same wall from an axial point to a moving region</h3><pre>Axial intersection at r = 0, each initial z subtracted
+<section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Follow the same surface from an axial point to a moving region</h3><pre>Axial intersection at r = 0, each initial z subtracted
 
 atomic time           45.0 ------------------- 45.5
 H2+ shift, bohr       0        -----&gt;       -0.04127
@@ -157,11 +157,11 @@ Meridional section at one time, r increases to the right
            +------------------+  fixed floor
 
 Rotate the meridional section about r = 0 for the 3D patch.
-Use the same patch at two times for the two time caps.</pre><figcaption>The first view is the bond-axis intersection through time. The second is a schematic, unscaled meridional cut of the bounded integration region. The outward normal is distinct from the direction of the wall velocity. The three-dimensional patch rotates the same surface about its axis.</figcaption></figure><figure><h3>Read the contributions to the moving-domain balance</h3><pre>initial cap ---- current + wall sweep ----&gt; final cap
+Use the same patch at two times for the two time caps.</pre><figcaption>The first view is the bond-axis intersection through time. The second is a schematic, unscaled meridional cut of the bounded integration region. The outward normal is distinct from the direction of the boundary velocity. The three-dimensional patch rotates the same surface about its axis.</figcaption></figure><figure><h3>Read the contributions to the moving-domain balance</h3><pre>initial cap ---- current + boundary sweep ----&gt; final cap
                            |
                  relative outward flux
 
 N(final) - N(initial)  +  top ordinary current
-                       -  density x outward wall speed
+                       -  density x outward boundary speed
                        +  fixed floor and cylinder flux
                      =    local source integrated in time</pre><figcaption>Compare the contribution of each face and the cap change before accounting for the projected equation source. The same cuts and orientation define the charge, energy, and axial-momentum panels.</figcaption></figure></section><footer><hr><p><a href="../../flagship-h2p-hdp/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>
