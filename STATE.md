@@ -11,45 +11,46 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 
 ## Open
 
-0. **Close the cleanup.** Landed on `dev-1.11.0` (now `109a80a`): the reviewed `QTAIM-1100` Wolfram patch, the
-   snapshot merge, docs, the selector Lean commit (`1e35d84`), six empty stray files removed. The Wolfram test passes
-   again (994 s) after three faults hidden since 1.10.0 were fixed (`f66ba60`, `5dd60eb`, `1089bfa`). The snapshot's
-   Zoo rewording and front page stay on its branch. Maintainer's rule for the 30 unmerged branches and 19 worktrees
-   with changes: merge what has value, delete the rest. Backups first:
-   `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` (31 heads) and each worktree's patch and
-   untracked files in `~/src/.backup/QTAIM-worktrees-2026-12-11/`. Evaluation running; merges go through worktree
-   `build/merge-item0`, which is then removed.
+0. **Close the cleanup.** Landed: the snapshot merge, the Wolfram patch, docs, three Wolfram faults fixed. Branch
+   evaluation done: 11 branches with nothing to merge deleted, 18 worktrees removed (all in
+   `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` and `.../QTAIM-worktrees-2026-12-11/`).
+   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; Python
+   tool to port); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc; publishing the dev/ sources is
+   the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13 bridge bindings); dev-1.8.0-lean,
+   then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation failures, toy sources, bg-* trio,
+   CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real lambda, delta); later the spinor
+   evaluators and two saved worktree patches. Then remove `build/merge-item0`.
 1. **Optimize the tests** (in progress). Done (`9c83c50`..`3b491ed`): RelWithDebInfo, every processor, surgical
    splits (each also from the amalgamation), one serial check per kernel, a coverage build and change-based
    selection. GCC, all pass: 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the
    conventions test; a coverage map from the whole suite; review each test's purpose (removing one needs an OK).
    Compilers: Clang 23 1201 s, icx 1247 (needs `-fp-model=precise`); MSVC and MinGW pass; Mac GCC 15 passes, clang
    after `-ffp-contract=off`. Open: the new loop on Mac and icx; Accelerate.
-3. **State identification for every QC program** (started 2026-12-11; plan approved earlier that day): three named C
-   checks with a 1-RDM accessor, each with a native Wolfram version, a bridge wrapper and agreement tests; the
-   verifiers become Wolfram Language scripts that read DIRAC's HDF5, load the WFX through the C loader and write
-   receipts with the libqtaim version and SHA-256. First slice: MP2, CCSDG, COSCI; then SCF (the typed KS-PBE logic
-   of the unapplied staging patch goes there). Committed (`29fad09`, declarations approved by the maintainer):
-   `qtaim_wfx_4c_density_get_rdm`, `qtaim_state_check_rdm`, `qtaim_state_check_spectral` (`src/qtaim_state_check.c`,
-   `tests/test_state_checks.c`, a manual section); clean on GCC and clang, header fine as C++17, manual check passes.
-   Wolfram reference and bridge in progress. Done when every archived case gives today's verdict (baseline
-   `build/state-baseline-2026-12-11/SUMMARY.md`: 73 COSCI, 895 of 901 crossed controls rejected, the 6 degenerate H3
-   ones not) and none of the tools does numerics in NumPy. Findings 2, 3, 5 of the 1.11 code review each need an OK.
-   Then the other programs, in the order of the list.
+3. **State identification for every QC program** (plan approved 2026-12-11). Programs, in order: DIRAC, OpenMolcas,
+   Dalton, LSDalton, PySCF, CP2K, COLUMBUS, Elk, Psi4, ORCA, NWChem, GAMESS (US), Quantum ESPRESSO, ABINIT, CRYSTAL,
+   ADF/AMS, Q-Chem, Molpro, ReSpect, ChronusQ (from the roadmap), BAGEL, FHI-aims, Octopus, GPAW, VASP (commercial
+   licences to check); cross-checks critic2, Multiwfn, TOPOND, the Henkelman code; not AIMAll. Three named C checks
+   and a 1-RDM accessor, each with a Wolfram version, bridge wrapper and agreement test; verifiers are Wolfram
+   scripts that read the program's files and write receipts (libqtaim version, SHA-256). In: accessor, spinor 1-RDM
+   and spectral checks (`29fad09`, `00eea47`), Wolfram half (`fcc4e80`), roadmap (`b758778`), findings 3 and 2
+   (`8e3470d`, `60566ef`); finding 5 needs no change. Next: verifiers for COSCI, MP2, CCSDG on the archived cases
+   (baseline `build/state-baseline-2026-12-11/SUMMARY.md`: 895 of 901 crossed controls rejected, the 6 degenerate H3
+   ones not); the SCF check (typed KS-PBE logic); then the programs above.
 
 ## Queue (in order)
 
-2. **Basin integration.** In: load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure
+2. **Basin integration.** First: on fix171-basin's pitchfork model the default path returns success, converged = 1,
+   with the central basin wrong (+11%, 2.6x) when the ray fallback supplies it; `qtaim_integrate_attractor_basin`
+   drops the fallback flag. In: load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure
    (`109a80a`, bit for bit). Next: screening at e^-60 with the Wolfram reference changed to match; a `perf annotate`
    of both kernels (exp, pow, the orbital contraction); points in batches so the contraction is a BLAS product;
-   primitives as structure of arrays. Assembly only with a go (a third language; MSVC x64 has no inline assembly; ARM
-   Macs). The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose
-   surface-model brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full
-   density checks that interval's ends, exact bisection resumes). Review findings 1, 4, 6.
+   primitives as structure of arrays. Assembly only with a go. The lever: the surface bisection, 58% of the time;
+   loosening it needs an OK. The maintainer chose surface-model brackets (kind 5): first the bit-identical form (the
+   cartoon predicts the bisection path, the full density checks that interval's ends, exact bisection resumes).
+   Review findings 1, 4, 6.
 4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
-   the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: scale and pivot the
-   surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
-   serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads. First experiment (maintainer: something for
+   the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: pivot the zero-ODE
+   surface fit's Cholesky solve (or QR); `dpstrf` for density fitting. First experiment (maintainer: something for
    nothing, apples to apples): on the 13 test wavefunctions, fitted densities (pivoted Cholesky, nested ranks) and
    atom-centered expansions (kinds 2, 3: maintainer's choice); record the rank at which critical points and molecular
    graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
@@ -57,23 +58,23 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
    register 1.4 are in; the selector is E9 (register 2.0, on an unmerged line, uses E7 and E8; its E1, E2, E6
    differ). Check.lean fails on 163 earlier gaps (154 unannotated declarations in 14 snapshot modules, 9 missing from
-   the ledger). Next (maintainer): after the branch evaluation, close the gaps (reusing the 2.0 annotations), run
+   the ledger). Next (maintainer): merge dev-1.8.0-lean (hardened Check.lean, 14 modules), close the gaps, run
    Check.lean, record the seven candidate headlines and their definitions under "approve all after proofs are in";
-   reconcile with register 2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details:
-   [HANDOFF.md, Part 11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
+   reconcile with register 2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal.
+   (HANDOFF.md, Part 11.)
 6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
    Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
-   figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; five
+   figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; six
    computed figures; the old page stays live until it passes). Snapshot page `bg-gradient-flows`, source of three
    figures, registered in review; nine other snapshot articles are unregistered (compare site/articles with
-   site.json). Next: a computed Laplacian-shell figure, the full term audit, the reviews; then the site, the manual,
-   README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan files.
+   site.json). Next: terms from the 2.0 glossary (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet,
+   shape operator, Dirac traction, cumulant modes, convective current, kinetic momentum), the full term audit, the
+   reviews; then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
+   files.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
-- Better starting values, never final numbers (maintainer): first H, then common atoms; a coarse sampling gives the
-  natural-atom description (`schemas/natural-geometry-v1.md`) for the fine integration to start from; later a library
-  of wisdom, transferability made operational (`manual/transferability.adoc`; prior art: FFLUX; claims need the
-  review gate).
+- Better starting values, never final numbers (maintainer): coarse sampling seeds the fine integration
+  (`schemas/natural-geometry-v1.md`); later a library of transferable atoms (`manual/transferability.adoc`).
 - Site caching: pages on GitHub Pages (10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy (keep CORS).
 - Harness readiness (maintainer): CMake presets, compile_commands.json, sanitizers, clang-tidy, -fanalyzer, WFN/WFX
   fuzzing, JUnit output, per-commit timings; CI needs a go.
