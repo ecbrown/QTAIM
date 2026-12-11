@@ -4249,6 +4249,86 @@ brings in 𝒢_AIM.
   dyadics cannot hold and makes hidden choices explicit. The same page's split verdict records what 𝒢_chem cannot
   rescue: an indefinite action, or an overdetermined surface.
 
+### Maintainer feedback (2026-12-11)
+
+- On the distinct square roots of −1: yes, as in Hestenes.
+- On the boundary condition as a choice of grade: flex on this. We derive J0; go back to ℒ_chem and nail the boundary
+  condition down rather than choose a grade.
+- On the spin–orbit torque at the surface: precisely what is meant; it must be in the mix for this to work.
+- On positivity: explain it, keeping ψ̄ψ and ψ†ψ straight.
+- On the limit of what geometric algebra adds: correct.
+- First, second and higher variations of L are problematic: perhaps not unique, perhaps chosen; perhaps they must be
+  made explicit by geometric algebra.
+- After the numerical items, get the theory straight. The agent is to choose what 𝒢_AIM is and make it formal.
+
+### The agent's answers
+
+**The boundary condition is not yet derived for Dirac–Maxwell.** Even Bader's case rests on a representative of ℒ.
+For a stationary state the gradient (G-type) form of the Schrödinger Lagrangian, Eρ − (ħ²/2m)|∇ψ|² − Vρ, equals
+−(ħ²/4m)∇²ρ on shell: a pure divergence, so L(Ω) is the surface term −(ħ²/4m)∮ ∇ρ·n dS, and asking the subsystem
+principle to hold for every variation gives n·∇ρ = 0. The Laplacian (K-type) form, which differs from it by a
+divergence, vanishes on shell and selects nothing. The first-order Dirac Lagrangian ψ̄(iħcγ^μ∂_μ − mc²)ψ also
+vanishes on shell, in its one-sided and its symmetrized forms alike, so L(Ω) = 0 holds for every region and the first
+variation selects no surface. A surface condition then comes from the representative of ℒ modulo divergences (for
+example a second-order Pauli or Gordon form, whose on-shell value is a divergence again) or from the second
+variation. That is the non-uniqueness the maintainer names, and it is where the grade choices S, A, M and C come
+from. Geometric algebra makes it explicit: adding ∇·B to ℒ adds the boundary term n·B on ∂Ω, and each grade of nM is
+a separate condition, so fixing the representative is fixing which grade must vanish. The task is to derive the
+representative from principles stated in advance (gauge invariance, Lorentz covariance in the nuclear rest frame, a
+Hermitian generator, and a nonrelativistic limit that returns n·∇ρ = 0), not to choose it.
+
+**The spin–orbit torque is the same question in another place.** The Belinfante tensor is the canonical tensor plus a
+divergence, the spin superpotential: global charges agree, regional fluxes differ. The asymmetric canonical tensor
+with its spin flux is the representative that keeps orbital-to-spin conversion visible at a surface; a symmetrized
+one hides it. So the boundary condition and the torque ask one thing: which representative of ℒ modulo divergences
+governs open systems.
+
+**Positivity, ψ̄ψ against ψ†ψ.** In Hestenes's form ψ is an even multivector, ψ = ρ^(1/2) e^(Iβ/2) R:
+
+- ψψ̃ = ρ e^(Iβ) = ρ cos β + I ρ sin β. Its grade 0 is ψ̄ψ = ρ cos β, the Lorentz scalar, which is |ψ_L|² − |ψ_S|²
+  and turns negative where the small component dominates (|β| > π/2). Its grade 4 is the pseudoscalar ρ sin β.
+- J = ψγ₀ψ̃ = ρ Rγ₀R̃ is future-pointing, timelike or null. Its time component in the nuclear frame is J0 = γ₀·J =
+  ψ†ψ = |ψ_L|² + |ψ_S|² ≥ 0, the density the library uses.
+- |ψψ̃| = ρ = |J| is the invariant modulus, ≥ 0, and J0 = ρ cosh η ≥ ρ ≥ |ψ̄ψ|, with η the rapidity of the current in
+  the nuclear frame. Where J is null, ρ = 0 while J0 > 0: the null rings of a single 2p1/2 electron, which a closed
+  Kramers pair lifts.
+
+So the positive candidates are J0 (frame-dependent) and ρ (invariant, vanishing on null rings); ψ̄ψ is not a density.
+For several electrons the sums of these positive quantities stay positive.
+
+**Variations.** The first variation gives the equations of motion and the boundary flux; the second gives the
+stability of the surface, an operator on its normal displacements that involves normal derivatives of the selecting
+field and the curvature of the surface; higher variations continue the expansion. Geometric algebra keeps them
+explicit, because the boundary term at each order is a multivector n·(…) or n∧(…) of definite grade: which condition
+holds becomes which grade vanishes at which order, stated rather than chosen silently.
+
+### A proposed formal definition of 𝒢_AIM (agent, 2026-12-11)
+
+Asked to choose, the agent proposes this definition to work from; it is not established.
+
+- **From 𝒢_0:** the fields of the calculation on space M as 𝒢-valued forms Ω^•(M; 𝒢) (multivector fields contracted
+  with oriented volume elements), and a selector V: a scalar field φ_V built from them (by default J0 = ψ†ψ in the
+  nuclear frame), with its boundary condition derived from ℒ_chem as above.
+- **The cover:** the basins {Ω_A} of the gradient flow of φ_V cover M, and the nerve N_V of that cover records which
+  basins meet: pairs on interatomic surfaces, triples on lines, quadruples at points. It is the Morse–Smale complex
+  of φ_V, and it depends on the state.
+- **Definition:** 𝒢_AIM(V) is the Čech complex C^•(N_V) of the cover with its coboundary δ, acting on the
+  calculation's forms through the double complex K^(p,q) = C^p(N_V) ⊠ Ω^q(M; 𝒢), with total differential D = δ +
+  (−1)^p ∇. The AIM analysis of a state is the total complex Tot^n = ⊞_(p+q=n) K^(p,q), so 𝒢_0 ⊞ 𝒢_AIM reads
+  literally: ⊠ builds the double complex and ⊞ the total complex.
+- **What it gives:** p = 0 holds per-atom data (populations, energies); p = 1 per-surface data (fluxes, tractions,
+  the spin flux); p = 2 the lines and p = 3 the points. D² = 0 carries the open-system balance (what crosses a
+  surface is what changes inside, antisymmetric between neighbors). Atomic properties are D-cohomology classes paired
+  with the basins, and additivity over atoms is the augmentation map. The basin projectors θ_A are the p = 0
+  idempotents, so the operator reading holds. Any 𝒢_0 can be put in, so one 𝒢_AIM serves every calculation, and the
+  state enters only through its cover.
+- **To test:** that the boundary condition derived from ℒ_chem makes the p = 0 integrals independent of the
+  representative of ℒ modulo divergences (the cohomology statement); that the moving-surface balance, with the flux
+  j·n − J0 v_n, is time-dependent D-closedness; and that the nonrelativistic limit returns Bader's L(Ω) = 0.
+
+References: Bott and Tu, *Differential Forms in Algebraic Topology* (1982), Chapter II, for the Čech–de Rham complex;
+Hestenes and Sobczyk, *Clifford Algebra to Geometric Calculus* (1984), for the fundamental theorem.
+
 ### First task: the Schwinger–Dirac–Maxwell connection
 
 After the numerical items, start with the question the roadmap opens with
