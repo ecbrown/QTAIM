@@ -115,7 +115,9 @@ int32_t qtaim_dgemm(
         return QTAIM_OK;
     }
 #ifdef QTAIM_USE_EXTERNAL_LINALG
-    if ((int64_t)m * (int64_t)n * (int64_t)k <= 4096) {
+    /* Products up to 4 x 4 x 4 stay here: above that, OpenBLAS 0.3.34 and MKL are faster, 6 times at 16 x 16 x 16
+     * (i9-14900K, 2026-12-11; the call overhead of BLAS wins only for the smallest matrices). */
+    if ((int64_t)m * (int64_t)n * (int64_t)k <= 64) {
         qtaim_internal_dgemm(trans_a, trans_b, m, n, k, alpha, A, B, beta, C);
         return QTAIM_OK;
     }
@@ -315,7 +317,9 @@ int32_t qtaim_dsyev(int32_t n, const double *A_sym, double *evals_out, double *e
         return QTAIM_ERR_ARG;
     }
 #ifdef QTAIM_USE_EXTERNAL_LINALG
-    if (n <= 128) {
+    /* Eigenproblems up to n = 32 stay here, where this solver matches or beats LAPACK with its copies and workspace
+     * query; at n = 128 OpenBLAS was 1.9 and MKL 6 times faster (i9-14900K, 2026-12-11). */
+    if (n <= 32) {
         return qtaim_internal_dsyev(n, A_sym, evals_out, evecs_out);
     }
     size_t nn = (size_t)n * (size_t)n;
