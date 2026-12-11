@@ -60,7 +60,7 @@
 
     <dt id="j0"><dfn>Electron number density</dfn> J<sup>0</sup> = ψ<sup>†</sup>ψ</dt>
     <dd>The time component of the Dirac four-current: the number of electrons per unit volume, summed over all four components of the spinor. Its nonrelativistic limit is ρ. For electron charge −1 the electron charge density is −J<sup>0</sup>, so J<sup>0</sup> enters, with that sign, the source of Maxwell's equations. It is never negative and can vanish; it is not claimed to be strictly positive.
-      <div class="callout bridge"><b>In this project.</b> J<sup>0</sup>, taken in the rest frame of the nuclei, is the default selector field (register entry E9). It is a different field from the multicomponent Γ<sub>MC</sub> below.</div></dd>
+      <div class="callout bridge"><b>In this project.</b> J<sup>0</sup>, taken in the rest frame of the nuclei, is the default selector field, by the selector postulate of the register. It is a different field from the multicomponent Γ<sub>MC</sub> below.</div></dd>
 
     <dt id="gamma-fields"><dfn>Γ<sub>MC</sub></dfn> and <dfn>Γ<sub>e</sub></dfn></dt>
     <dd>Γ<sub>MC</sub>(<b>r</b>) = Σ<sub>s</sub> (m<sub>e</sub>/m<sub>s</sub>) ρ<sub>s</sub><sup>(1)</sup>(<b>r</b>) is the mass-weighted sum of the one-particle densities of all particle species in a nonrelativistic multicomponent calculation. Γ<sub>e</sub>(<b>r</b>) = J<sub>e</sub><sup>0</sup>(<b>r</b>) is the relativistic electron density. Both are never negative and may vanish, and the two are not the same field.</dd>
@@ -1070,7 +1070,7 @@
 
     <dt id="attractor"><dfn>Attractor</dfn>, nuclear and non-nuclear</dt>
     <dd>A (3, −3) critical point attracts the gradient paths of its neighborhood. In most molecules the maxima of ρ lie at the nuclei, where the density has a cusp. A maximum away from any nucleus is a non-nuclear attractor; the midpoint of Li<sub>2</sub> is an example (Bader 1990).
-      <div class="callout bridge"><b>In this project.</b> The proofs assume a continuously differentiable field, which a cusp is not. A point nucleus is therefore outside their hypotheses, and this limit is recorded as a regularity entry of the register.</div>
+      <div class="callout bridge"><b>In this project.</b> The proofs assume a continuously differentiable field, which a cusp is not. A point nucleus is therefore outside their hypotheses, and this limit is recorded in the register as a regularity assumption.</div>
       <figure class="diagram-box">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 341.078 167.058" role="img" aria-label="Density of the lithium dimer along the axis near the midpoint: a maximum at the center between two minima, beyond which it climbs toward the nuclei" style="width:100%;height:auto;display:block;background:#ffffff;border-radius:8px;">
 <defs>
@@ -1360,7 +1360,7 @@
 
     <dt id="atom"><dfn>Atom in a molecule</dfn></dt>
     <dd>An atom is an attractor together with its basin. Equivalently, it is a region of space that contains one nucleus and is bounded by zero-flux surfaces (Bader 1990).
-      <div class="callout bridge"><b>In this project.</b> The atom is the basin that the selector field determines (register entry E9). For the nonrelativistic electron density the selector gives Bader's atoms. The zero-flux condition holds on the basin boundary because gradient paths do not cross it: it is a property of the basins, not a separate rule.</div>
+      <div class="callout bridge"><b>In this project.</b> The atom is the basin that the selector field determines (the selector postulate). For the nonrelativistic electron density the selector gives Bader's atoms. The zero-flux condition holds on the basin boundary because gradient paths do not cross it: it is a property of the basins, not a separate rule.</div>
       <figure class="diagram-box">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 287.449 292.997" role="img" aria-label="Meridian plane of the lithium dimer density: gradient trajectories colored by the attractor they reach, two interatomic surfaces, and the molecular graph with a non-nuclear attractor between the lithium nuclei" style="width:100%;height:auto;display:block;background:#ffffff;border-radius:8px;">
 <defs>
@@ -2211,7 +2211,7 @@
       </figure></dd>
 
     <dt id="selector"><dfn>Selector</dfn>, selector field</dt>
-    <dd>The scalar field whose gradient flow defines the basins. The word names a role, not a particular field. The rule of this part, and what is proved about it, holds for any field that meets the stated hypotheses; a different field gives a different partition, so every result names its field. Register entry E9 states which partition this project calls the atoms of a Dirac–Maxwell system: the basins of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei, each labeled by its maximum, nuclear or not. The choice is motivated by the role of J<sup>0</sup> in Maxwell's equations; it is a postulate, not a derived result. Its nonrelativistic limit, the electron density ρ, gives Bader's atoms, and for a calculation with several kinds of particle Γ<sub>MC</sub> is a candidate. In the library, a critical-point search accepts any field supplied with its derivatives; basins are integrated for the density of a loaded wavefunction.</dd>
+    <dd>The scalar field whose gradient flow defines the basins. The word names a role, not a particular field. The rule of this part, and what is proved about it, holds for any field that meets the stated hypotheses; a different field gives a different partition, so every result names its field. The selector postulate states which partition this project calls the atoms of a Dirac–Maxwell system: the basins of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei, each labeled by its maximum, nuclear or not. The choice is motivated by the role of J<sup>0</sup> in Maxwell's equations; it is a postulate, not a derived result. Its nonrelativistic limit, the electron density ρ, gives Bader's atoms, and for a calculation with several kinds of particle Γ<sub>MC</sub> is a candidate. In the library, a critical-point search accepts any field supplied with its derivatives; basins are integrated for the density of a loaded wavefunction.</dd>
 
     <dt id="determination"><dfn>Determination of the atoms</dfn></dt>
     <dd>What the selector rule fixes, as proved in Lean (lean/QtaimProofs/SelectorDetermination.lean). Take a gradient field that is continuously differentiable, bounded and Lipschitz on all of space, and whose paths from almost every point end at a maximum. An open region that no gradient path enters or leaves, which contains a maximum a and no other maximum in its closure, then coincides with the basin of a except on a set of zero volume. The proofs label basins by peaks, critical points at positive density with no direction of positive curvature; a peak need not be a maximum. They also show that the tested criteria of regional value and net flux do not fix the atom: in a periodic model, regions with zero net flux exist both with and without a maximum.</dd>
@@ -2604,7 +2604,7 @@
   <p>The project records what it assumes, what it proves, and which state it analyzes. These terms are its own.</p>
   <dl class="glossary">
     <dt id="register"><dfn>Register of postulates</dfn></dt>
-    <dd>The list of the project's assumptions in lean/POSTULATES.md. Each entry has an identifier, such as E9 for the selector, a kind (law, input, choice, definition, open or regularity), and the maintainer's approval. A changed entry is approved again.</dd>
+    <dd>The list of the project's assumptions in lean/POSTULATES.md. Each entry has a name, such as the selector postulate, a short identifier for cross-reference, a kind (law, input, choice, definition, open or regularity), and the maintainer's approval. A changed entry is approved again.</dd>
 
     <dt id="lean"><dfn>Lean proof</dfn>, <dfn>headline statement</dfn></dt>
     <dd>A statement proved in the Lean proof assistant with the Mathlib library, under a standard that forbids unproved steps and added axioms. A headline statement is one whose wording the maintainer approves; the others support it.</dd>

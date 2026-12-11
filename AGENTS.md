@@ -63,7 +63,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 
 - **A C library of orthodox QTAIM:** atoms in molecules as the regions a selector determines. The default selector is
   the electron number density J⁰ = ψ†ψ, whose charge sources Maxwell's equations, in the nuclear rest frame
-  (`lean/POSTULATES.md`, E9). Its gradient flow cuts space into basins, unique up to measure zero under stated
+  (the selector postulate in `lean/POSTULATES.md`). Its gradient flow cuts space into basins, unique up to measure zero under stated
   conditions (`lean/QtaimProofs/SelectorDetermination.lean`), and Bader's zero-flux atoms (*Atoms in Molecules: A
   Quantum Theory*, 1990) are this partition for the nonrelativistic density. The action supplies the balance laws for
   every region, not the regions. The library covers:
@@ -86,11 +86,14 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 ## Writing
 
 - **One message:** the calculation gives the fields; the action gives balance laws for every region; the selector
-  determines the atoms (E9); AIM is what is computed on them. The site, the manual, the README and the other documents
+  determines the atoms (the selector postulate); AIM is what is computed on them. The site, the manual, the README and the other documents
   tell this story the same way.
 - **Plain scientific prose:** easy to follow, never patronizing, never fashionable. Use short declarative sentences;
   define each term once and use it as defined; avoid slogans, marketing words, rhetorical questions and clever
   headings, and words such as "simply", "of course" and "as you can see". Give every equation and number its source.
+- **Names, not codes:** refer to postulates, theorems and surface types by name (the selector postulate, the
+  determination theorem, the zero-flux surface of the density); a code such as E9 may follow in parentheses, never
+  stand alone. Lists of alternatives run best first, then in descending quality or capability.
 - **Spelling:** American English.
 
 ## The C library: rules for code as it arrives
