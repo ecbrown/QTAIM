@@ -255,7 +255,11 @@ def _cosci_source_identity(receipt_path: Path, state: dict[str, Any], actual_wfx
     row_wfx_sha = _require_digest(row.get("wfx_sha256"), "COSCI native root WFX SHA-256")
     if row_wfx_sha != actual_wfx_sha:
         raise ValueError("COSCI native root receipt selects a different WFX digest")
-    if row.get("selector_verified_by_high_index_group_and_paired_output") is not True:
+    selector_verified = row.get(
+        "selector_verified_by_native_symmetry_group_and_paired_output",
+        row.get("selector_verified_by_high_index_group_and_paired_output"),
+    )
+    if selector_verified is not True:
         raise ValueError("COSCI native root receipt lacks the selector verification flag")
 
     for key in ("ci_vector_record_sha256", "determinant_record_sha256",

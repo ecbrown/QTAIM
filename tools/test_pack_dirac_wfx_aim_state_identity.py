@@ -214,6 +214,22 @@ class StrictCosciStateIdentityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checkpoint SHA-256 differs"):
             self.pack(receipt_path=self.receipt_path)
 
+    def test_native_symmetry_selector_flag_in_fresh_receipts(self):
+        receipt = source_receipt(self.checkpoint, self.wfx, 1)
+        row = receipt["roots"][0]
+        legacy = "selector_verified_by_high_index_group_and_paired_output"
+        current = "selector_verified_by_native_symmetry_group_and_paired_output"
+        row[current] = row.pop(legacy)
+        self.receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        document = self.pack(receipt_path=self.receipt_path)
+        self.assertEqual(document["metadata"]["state_identity"]["native_state"]["root"], 1)
+
+        row[current] = False
+        row[legacy] = True
+        self.receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "selector verification flag"):
+            self.pack(receipt_path=self.receipt_path)
+
     def test_generic_archive_validation_keeps_identity_and_checks_its_cross_links(self):
         document = self.pack()
         rio.validate_document(document)
