@@ -179,30 +179,55 @@ target_link_libraries(qtaim_demo_plugin PRIVATE qtaim)
 target_compile_definitions(qtaim_demo_plugin PRIVATE QTAIM_BUILD_SHARED=1)
 qtaim_apply_c_flags(qtaim_demo_plugin FALSE)
 
-add_executable(test_qtaim_c tests/test_qtaim_c.c)
-target_link_libraries(test_qtaim_c PRIVATE qtaim)
-add_dependencies(test_qtaim_c qtaim_demo_plugin)
-target_compile_definitions(test_qtaim_c PRIVATE
-  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-  QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
-  QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
-)
-qtaim_apply_c_flags(test_qtaim_c FALSE)
-add_test(NAME stack1_c17_algorithms_and_crystals COMMAND test_qtaim_c)
-set_tests_properties(stack1_c17_algorithms_and_crystals PROPERTIES TIMEOUT 10800)
+# One test per feature, each built twice: against libqtaim (with the system linear algebra when CMake finds it) and
+# with the single-file amalgamation and its built-in mathlib, which is compiled once for all of them.
+add_library(qtaim_amalg_internal OBJECT "${QTAIM_AMALG_C}")
+target_include_directories(qtaim_amalg_internal PUBLIC "${QTAIM_AMALG_DIR}")
+target_compile_definitions(qtaim_amalg_internal PUBLIC QTAIM_FORCE_INTERNAL_MATHLIB=1)
+qtaim_apply_c_flags(qtaim_amalg_internal FALSE)
 
-add_executable(test_amalg_internal_c tests/test_qtaim_c.c "${QTAIM_AMALG_C}")
-target_include_directories(test_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
-add_dependencies(test_amalg_internal_c qtaim_demo_plugin)
-target_compile_definitions(test_amalg_internal_c PRIVATE
-  QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
-  QTAIM_FORCE_INTERNAL_MATHLIB=1
-  QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}"
-  QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>"
-)
-qtaim_apply_c_flags(test_amalg_internal_c FALSE)
-add_test(NAME stack1_amalgamated_internal_mathlib COMMAND test_amalg_internal_c)
-set_tests_properties(stack1_amalgamated_internal_mathlib PROPERTIES TIMEOUT 10800)
+# qtaim_add_c_test_pair(<test name> <stem> [PLUGIN] [LOCK <resource>]) builds tests/test_<stem>.c into
+# test_<stem>_c and test_<stem>_amalg_internal_c, run as <test name> and <test name>_amalgamated. PLUGIN passes the
+# demo plugin's path (the amalgamated build skips that check); LOCK names a resource both use, such as a scratch file.
+function(qtaim_add_c_test_pair name stem)
+  cmake_parse_arguments(PARSE_ARGV 2 ARG "PLUGIN" "LOCK" "")
+  add_executable(test_${stem}_c tests/test_${stem}.c)
+  target_link_libraries(test_${stem}_c PRIVATE qtaim)
+  add_executable(test_${stem}_amalg_internal_c tests/test_${stem}.c)
+  target_link_libraries(test_${stem}_amalg_internal_c PRIVATE qtaim_amalg_internal)
+  foreach(tgt test_${stem}_c test_${stem}_amalg_internal_c)
+    target_compile_definitions(${tgt} PRIVATE
+      QTAIM_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+      QTAIM_BINARY_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+    if(ARG_PLUGIN)
+      add_dependencies(${tgt} qtaim_demo_plugin)
+      target_compile_definitions(${tgt} PRIVATE QTAIM_DEMO_PLUGIN_PATH="$<TARGET_FILE:qtaim_demo_plugin>")
+    endif()
+    qtaim_apply_c_flags(${tgt} FALSE)
+  endforeach()
+  add_test(NAME ${name} COMMAND test_${stem}_c)
+  add_test(NAME ${name}_amalgamated COMMAND test_${stem}_amalg_internal_c)
+  if(ARG_LOCK)
+    set_tests_properties(${name} ${name}_amalgamated PROPERTIES RESOURCE_LOCK ${ARG_LOCK})
+  endif()
+endfunction()
+
+qtaim_add_c_test_pair(stack1_linalg linalg)
+qtaim_add_c_test_pair(stack1_basis basis)
+qtaim_add_c_test_pair(stack1_integrals_h2p integrals_h2p)
+qtaim_add_c_test_pair(stack1_wfn_formats wfn_formats LOCK wfn_formats_scratch)
+qtaim_add_c_test_pair(stack1_auto_scf auto_scf)
+qtaim_add_c_test_pair(stack1_crystals crystals)
+qtaim_add_c_test_pair(stack1_ga44 ga44 PLUGIN)
+qtaim_add_c_test_pair(stack1_h2p_lchem h2p_lchem)
+qtaim_add_c_test_pair(stack1_basins_h2p basins_h2p)
+qtaim_add_c_test_pair(stack1_basins_h2o basins_h2o)
+qtaim_add_c_test_pair(stack1_basins_lih basins_lih)
+qtaim_add_c_test_pair(stack1_basins_ethane basins_ethane)
+qtaim_add_c_test_pair(stack1_basins_li2 basins_li2)
+qtaim_add_c_test_pair(stack1_basins_he basins_he)
+qtaim_add_c_test_pair(stack1_zero_ode zero_ode)
+qtaim_add_c_test_pair(stack1_zero_ode_h2co_critic2 zero_ode_h2co_critic2)
 
 add_test(NAME stack1_c17_example COMMAND example_h2_iqa_c)
 
@@ -432,16 +457,26 @@ foreach(tgt IN LISTS QTAIM_ALL_TARGETS)
 endforeach()
 
 # 10. CTest labels (keep last): every test gets exactly one of quick, slow, wolfram. Wolfram tests are those named
-# stack2_* and stack3_*; the long C tests are listed here; any other test is quick.
-set(QTAIM_SLOW_TESTS stack1_c17_algorithms_and_crystals stack1_amalgamated_internal_mathlib
-    stack1_density_basins stack1_density_basins_amalgamated)
+# stack2_* and stack3_*. The C tests that take more than 10 s on 32 threads are listed here, and get 3 hours unless
+# they set a timeout; a test of the amalgamation follows its pair, and also gets the label amalgamated. Any other
+# test is quick.
+set(QTAIM_SLOW_TESTS stack1_crystals stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack1_zero_ode
+    stack1_zero_ode_h2co_critic2 stack1_density_basins)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
+  string(REGEX REPLACE "_amalgamated$" "" t_pair "${t}")
   if(t MATCHES "^stack[23]_")
     set_property(TEST ${t} APPEND PROPERTY LABELS wolfram)
-  elseif(t IN_LIST QTAIM_SLOW_TESTS)
+  elseif(t_pair IN_LIST QTAIM_SLOW_TESTS)
     set_property(TEST ${t} APPEND PROPERTY LABELS slow)
+    get_test_property(${t} TIMEOUT t_timeout)
+    if(NOT t_timeout)
+      set_tests_properties(${t} PROPERTIES TIMEOUT 10800)
+    endif()
   else()
     set_property(TEST ${t} APPEND PROPERTY LABELS quick)
+  endif()
+  if(t MATCHES "_amalgamated$")
+    set_property(TEST ${t} APPEND PROPERTY LABELS amalgamated)
   endif()
 endforeach()
