@@ -574,7 +574,9 @@ If[Environment["QTAIM_SLOW_PARITY"] === "1",
     "WL15 native <-> C17 explicit-ray H2+ attractor basin parity: " <> ToString[InputForm[abDiff]]]
 ];
 
-dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 0, 4, 2, 4];
+(* max_rays 0 asks for the initial angular mesh only (QTAIM.h), on which BK does not converge for this H2+ and the
+   default wrapper falls back; the BK populations need the refinement budget of the wrapper default. *)
+dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 400000, 4, 2, 4];
 assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2 && Length[dbC["basins"]] == 2 &&
   BitAnd[dbC["flags"], 32] == 0 && Abs[dbC["closureResidual"]] < 2.*^-3 &&
   And @@ (Function[{b}, b["report"]["converged"] == 1 && b["report"]["nRays"] > 0 &&
