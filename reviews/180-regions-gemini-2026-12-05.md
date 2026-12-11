@@ -89,3 +89,135 @@ of each step, so a zero between samples is not detected (its seed was a non-stat
 real maxima listed the result is correct); the header now says so. Also confirmed by it: quick tests 11/11, test_cps all
 checks, search results and report fields identical to v1.7.1 on 12 configurations, argument probes as specified (5e-5
 duplicates rejected, 2e-4 accepted, 1e6 accepted and 1e6 + 1e-4 rejected). Version number still 1.7.1 by design until release.
+
+## Codex re-review of the two fix commits (2026-12-11; dev-1.8.0-regions at b4a1c36, not merged)
+Reviewer: Codex (gpt-6-astra, effort ultra), run read-only in a scratch clone of the branch with a prebuilt tree
+(RelWithDebInfo, GCC 16.2.1, zero warnings; `test_cps_c` and its amalgamated twin both pass). It was given the seven
+findings and the triage above, the second-round finding below them, and the fix commits b298e44 and b4a1c36, and was
+asked for a verdict per finding, new findings, and one PASS or FAIL line. A read-only sandbox cannot compile, so its
+traces of the constructed inputs are analytic, not runs.
+
+Verdict: FAIL. Finding 1 partly fixed (the requested regression test is missing), finding 3 partly fixed (a MEDIUM
+residual: the gradient-alignment product underflows at a tiny density scale), finding 7 partly fixed (no C++17 header
+gate). Findings 4, 5 and 6 fixed; finding 2 and the second-round finding are documented limits that are true. The branch
+was therefore not merged into dev-1.11.0 (merge-item0, 2026-12-11). The merge itself had two hunks, `src/qtaim_cps.c`
+(a define) and `tests/test_cps.c` (one call), both keeping both sides, and with them the library built without warnings,
+`test_cps_c` and the quick tests passed.
+
+### Codex's report, as received (paths relative to the branch tip)
+Both existing test binaries passed. The fixes remain incomplete: the rounding-level ascent change still fails under density scaling, and requested regression coverage and the C++17 header gate are missing.
+
+The constructed-input traces below are static analysis, not newly executed reproductions.
+
+1. **Round 1, finding 1 — PARTIALLY FIXED.**
+
+   The implementation now checks the floor during initial steps and saddle kicks, during ordinary ascent, and during capture. Capture balls are sampled in 26 directions; capture segments get three interior checks. See [ball and eigenvector-step checks](src/qtaim_cps.c:464) and [ascent/capture checks](src/qtaim_cps.c:549).
+
+   For the proposed capture from `z=0.008` to the maximum at `z=0.001`, the new segment checks evaluate `z=0.00625, 0.0045, 0.00275`. None necessarily detects the node at `0.005`. The ball-fitting checks may reject that capture, but the review never specifies `φ`, so its sampled densities and gradients—and therefore the final result—cannot be determined.
+
+   The second proposed counterexample is incorrect as written: on its positive z-axis, the polynomial at `z=0.001` is `1.99e-5`, and it remains positive through `z=0.05`. It has no node near `5.8e-4`. Consequently, its initial step does not demonstrate the alleged crossing.
+
+   The remaining sampling limitation is now disclosed, as discussed under round 2 below. However, the specifically requested floor-crossing regression test is still absent. The H₂⁺ fixture tests separate lobes; its sole bond point connects the nuclear maxima without challenging a crossing guard.
+
+2. **Round 1, finding 2 — DOCUMENTED LIMIT.**
+
+   The 4,000-iteration and 0.3-bohr bounds remain in [the ascent loop](src/qtaim_cps.c:560). Rejected attempts also consume iterations, so practical reach can be shorter. The limit and other unsuccessful-path cases are described in [the header](include/QTAIM.h:752) and [CONVENTIONS.md:59](CONVENTIONS.md:59).
+
+   For the supplied 2,500-bohr two-Gaussian model, each maximum is approximately 1,250 bohr from the bond point. Neither ascent can reach its capture ball. Both endpoints remain `-1`; no union occurs; the two maxima receive separate region numbers. `qtaim_cp_regions` writes those results and returns `QTAIM_ERR_CONVERGE`.
+
+   The search sets `QTAIM_CPS_SEPARATE_REGIONS`, but retains `QTAIM_OK` when its Euler sum is 1 and output is untruncated. That is consistent with its [documented return contract](include/QTAIM.h:727). With default box margin, `QTAIM_CPS_DENSITY_AT_BOX` can additionally be set.
+
+   The flag reports computed graph separation, not every unsuccessful ascent independently.
+
+3. **Round 1, finding 3 — PARTIALLY FIXED.**
+
+   For case (a), assuming the stated midpoint is reached with acceptable density, [the zero-gradient branch](src/qtaim_cps.c:620) now copies `m`, its gradient, and its density into the current state. The next iteration attempts the kick at the ring saddle, rather than aborting at the previous negative-definite point. The incomplete density specification prevents determining its eventual endpoint.
+
+   For case (b), the original unscaled example now advances: a step of approximately `5e-5` has positive gradient alignment and predicted rise around `7.5e-18`, below the permitted rounding tolerance at density 10. Equal rounded densities therefore no longer force rejection. Eigenvector kicks also halve their step instead of always jumping `1e-3`.
+
+   However, [line 636](src/qtaim_cps.c:636) computes gradient alignment using an unscaled dot product. It can underflow to zero, restoring the same rounding-level stall. A complete constructed input appears below. Targeted midpoint, rounding-level, and adaptive-kick regression tests are also absent.
+
+4. **Round 1, finding 4 — FIXED.**
+
+   The supplied `xyz={1e62,0,0}` input now returns `QTAIM_ERR_ARG` during [validation](src/qtaim_cps.c:1019), before density evaluation or output writes.
+
+   Accepted coordinate components are bounded by `1e6`, making the duplicate-distance squares safe. Ascent distances and gradient norms now use nested `hypot`. Nonfinite density/derivative evaluations still return `QTAIM_ERR_RANGE`, now explicitly [documented](include/QTAIM.h:769). The separate gradient-product problem belongs to finding 3.
+
+5. **Round 1, finding 5 — FIXED.**
+
+   Both supplied duplicate cases—the repeated O maximum and its coincident below-floor/degenerate copy—now return `QTAIM_ERR_ARG`, with outputs untouched. Spacing validation applies regardless of density or type.
+
+   Independently, [region assignment](src/qtaim_cps.c:706) now uses the maximum’s type and density, rather than `ball[a] > 0`. An eligible maximum whose capture-ball fitting fails still receives a region; it is no longer silently omitted.
+
+   The function continues to require genuine critical points of the supplied density. It does not validate arbitrary forged type/density metadata.
+
+6. **Round 1, finding 6 — FIXED.**
+
+   Compactness is now explicit in [the public theorem statement](include/QTAIM.h:640) and [CONVENTIONS.md:59](CONVENTIONS.md:59).
+
+   For `ρ=1−0.5 exp(−r²)` and floor `0.1`, the unique minimum still contributes `−1`. The search reports that raw sum and returns `QTAIM_ERR_CONVERGE`; its box-face sampling also encounters density above the floor. Since this superlevel set is noncompact, the revised Euler-characteristic assertion does not apply. No numerical result is altered to force agreement.
+
+7. **Round 1, finding 7 — PARTIALLY FIXED.**
+
+   [The added tests](tests/test_cps.c:483) now exercise below-floor entries, negative counts, nonfinite coordinates/density, excessive coordinates, duplicates, and pointer errors. Removing below-floor filtering would fail their expected region assignments.
+
+   The hypothetical C++ keyword regression remains undetected: [CMakeLists.txt:2](CMakeLists.txt:2) enables only C, and neither the targets nor CI compile the header as C++17. The current added declarations appear valid in both languages by inspection; that does not supply the missing gate.
+
+   The version macros remain 1.7.1. The supplied review record explicitly says this is intentional until release, so I do not treat that alone as blocking.
+
+8. **Round 2, finding 1 — DOCUMENTED LIMIT.**
+
+   [Header lines 754–761](include/QTAIM.h:754) now disclose that below-floor features between samples can be missed. Here “middle” is the explicit-midpoint integration stage; it is not necessarily the geometric midpoint of the accepted segment.
+
+   A missed zero still permits acceptance when the sampled densities and other acceptance conditions pass. If both paths reach capture balls, their maxima are unioned; the API can return `QTAIM_OK`, and the separation flag can remain clear. That is consistent with the revised sampled guarantee, not a guarantee of actual superlevel connectivity.
+
+   The review file supplies only a summary of this reproduction, including that its bond-tagged seed was nonstationary. It does not contain the complete input needed to retrace that exact run. Such a seed also violates the documented critical-point precondition.
+
+**Newly identified residual: MEDIUM — gradient-product underflow defeats the rounding-level fix.**
+
+This is the reason finding 3 remains partial, rather than a separate regression from the previous strict-increase implementation.
+
+Use `qtaim_search_critical_points_source` with analytic derivatives of
+
+\[
+\rho=C e^{-F},\qquad
+F=A(x^2-b^2)^2+\frac{y^2}{2}+\varepsilon(z^2-a^2)^2,
+\]
+
+where
+
+\[
+C=10^{-159},\quad A=3.125\times10^6,\quad
+b=2\times10^{-4},\quad a=10^{-3},\quad
+\varepsilon=4\times10^{-5}.
+\]
+
+Set `rho_floor=C/2`, provide the nine points
+`x∈{−b,0,b}, y=0, z∈{−a,0,a}` as centers, and allow at least 64 output entries. The callback uses
+
+\[
+g=-\rho\nabla F,\qquad
+H=\rho\bigl(\nabla F\nabla F^T-\nabla^2F\bigr).
+\]
+
+These are four maxima, four bond points, and one ring point. Their smallest curvature ratios exceed the code’s rank threshold. The superlevel set is compact and connected.
+
+For either z-directed bond point at `x=±b`:
+
+- The initial displacement is `2e-5`; maximum capture radii are at most `5e-5`.
+- Throughout the intervening axial path, `ρ` rounds to `C`, while the analytic gradient remains nonzero.
+- The product in [line 636](src/qtaim_cps.c:636) is below the smallest subnormal double and becomes zero. Consequently, [the rounding acceptance helper](src/qtaim_cps.c:454) rejects every ordinary step.
+- Halving eventually triggers eigenvector kicks. One branch proceeds approximately `0.00002 → −0.00047 → −0.000735`. At the last position the Hessian is negative definite, but the maximum remains `0.000265` away—outside its capture ball. The path terminates unresolved.
+
+The x-directed bonds join maxima within each z pair; the z-directed bonds fail to connect those pairs. Thus the region calculation reports separation for this connected region. Scaling the same density to `C=1`, with its floor scaled accordingly, removes this particular underflow.
+
+This is an analytic binary64 trace, not an executed fixture. A scaled or normalized gradient-direction comparison is needed, together with a regression test.
+
+I found no additional independent HIGH or MEDIUM defect introduced by the fixes. On the inspected paths, temporary allocations are freed, region outputs are committed only after successful internal evaluation, and the region pass does not modify existing critical-point coordinates, ordering, counts, or Euler sums. Added declarations introduce no VLA, `_Complex`, `threads.h`, or mutable file-scope state. The added assertions can fail; the problem is missing coverage.
+
+**Checks and limits.** I read the contracts, complete prior review, branch diff, and both fix commits; inspected relevant callers and helpers; ran both supplied critical-point binaries successfully; and ran `git diff --check` successfully. I wrote and compiled nothing. I did not execute constructed callbacks, allocation-failure injection, sanitizers, C++17 compilation, other platform builds, the full suite, or independent scientific validation of the fixture’s global topology.
+
+VERDICT: FAIL
+Blocking R1-1: The requested floor-crossing regression test is missing.
+Blocking R1-3, MEDIUM: Gradient-product underflow leaves rounding-level ascent failures unresolved.
+Blocking R1-7, LOW: The C++17 header gate and targeted ascent regression coverage remain missing.
