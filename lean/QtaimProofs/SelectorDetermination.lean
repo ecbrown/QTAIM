@@ -1,18 +1,21 @@
 /-
-The selector determines the atoms; the action does not.
+A selector determines the atoms under stated hypotheses; the regional-value and flux criteria tested here do not.
 
-**Determination.** For a tame field, an open region that no solution enters or leaves, with one peak inside it and
-no other peak in its closure, is that peak's basin on the points that ascend to a peak; with coverage almost
-everywhere (register S3, as `j0_partition` gives it), the region and the basin agree almost everywhere. A selector
-thus fixes the atom from the state.
+**Determination.** For a tame field, let an open region that no solution enters or leaves contain a point `a`, and let
+every point of a set `P` (the peaks) that lies in its closure equal `a`. A point that ascends to a point of `P` lies in
+the region exactly when it lies in the basin of `a`; with coverage almost everywhere (register S3, which
+`ae_basin_peak` gives for J⁰) the region and the basin agree almost everywhere. The basin of an attracting peak meets
+these hypotheses itself.
 
-**No-go.** A criterion on the regional value of a Lagrangian is not fixed by the dynamics:
-1. a constant added to a Lagrangian density is a divergence and changes no first variation, yet it moves the
-   regional value of every region of finite positive volume to any number;
-2. for the density `2 + cos x` on the line, several intervals have zero net flux of `ρ'`, and an interval with zero
-   pointwise flux can carry a maximum on its boundary;
-3. where a Lagrangian vanishes, as the first-order Dirac Lagrangian does on its solutions, every region inside has
-   regional value zero.
+**Criteria that do not determine the atom.**
+1. For a fixed region of finite positive volume, a constant added to a Lagrangian density (in positive dimension the
+   divergence of `x ↦ c x₀ e₀`) changes no field variation on that region, yet sets its regional value to any number.
+   Variations that move the region are changed, by `c` times the change of volume.
+2. For the periodic density `2 + cos x` on the line, several intervals have zero net flux of `ρ'`, and an interval with
+   zero flux at both ends can hold a maximum on its boundary.
+3. Where a Lagrangian density vanishes, as the first-order Dirac matter Lagrangian does on its solutions
+   (`Bridge.lagrangian_zero_of_diracAt`), every region inside has regional value zero.
+No general impossibility theorem for boundary selection from the full Dirac-Maxwell action is established.
 -/
 import QtaimProofs.BasinBoundaryFlux
 import QtaimProofs.BasinsPartition
@@ -33,8 +36,8 @@ theorem traj_eq_flow (h : Tame V) {x : Fin n → ℝ} {γ : ℝ → (Fin n → �
   exact Traj.unique h.smooth hγ hf (mem_Ici.2 ht)
 
 /-- **Determination.** For a tame field, let `Ω` be an open region that no solution enters or leaves, `a` a point of
-`Ω`, and `P` a set of points (the peaks) of which `a` is the only one in the closure of `Ω`. A point that ascends to
-some point of `P` lies in `Ω` exactly when it lies in the basin of `a`. -/
+`Ω`, and `P` a set of points (the peaks) such that every point of `P` in the closure of `Ω` equals `a`. A point that
+ascends to some point of `P` lies in `Ω` exactly when it lies in the basin of `a`. -/
 theorem mem_iff_mem_basin (h : Tame V) {Ω : Set (Fin n → ℝ)} (inv : Invariant V Ω) (hΩ : IsOpen Ω)
     {P : Set (Fin n → ℝ)} {a : Fin n → ℝ} (ha : a ∈ Ω) (only : ∀ b ∈ P, b ∈ closure Ω → b = a)
     {x : Fin n → ℝ} (hx : ∃ b ∈ P, x ∈ basin V b) : x ∈ Ω ↔ x ∈ basin V a := by
@@ -101,11 +104,12 @@ theorem basin_meets_hypotheses (h : Tame V) {P : Set (Fin n → ℝ)}
 
 /-! ### The J⁰ selector -/
 
-/-- **The atom of the J⁰ selector is determined.** For a Dirac state whose `J⁰ = ψ†ψ` (`Select.j0`, the charge density
+/-- **The atom of the J⁰ selector is determined.** Take a Dirac state whose `J⁰ = ψ†ψ` (`Select.j0`, the number density
 of the spinor made of its two parts, `Bridge.j0_eq_density`) is positive almost everywhere, vanishes at infinity and has
-countably many critical points, with a tame gradient field: an open region that no ascent of `J⁰` enters or leaves,
-holding a peak `a` and no other peak of `J⁰` in its closure, agrees almost everywhere with the basin of `a`. Coverage
-comes from `ae_basin_peak`, the result under `j0_partition`. -/
+countably many critical points at positive density, with a tame gradient field. The peaks are the critical points at
+positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of
+`J⁰` enters or leaves, containing `a`, in whose closure every peak equals `a`, agrees almost everywhere with the basin of
+`a`. Coverage comes from `ae_basin_peak`, the result under `j0_partition`. -/
 theorem j0_atom_determined {m : ℕ} (s : Select.DiracState m) (pos : ∀ᵐ x : Select.Space, 0 < Select.j0 s x)
     (dec : Tendsto (Select.j0 s) (cocompact Select.Space) (𝓝 0)) (count : (criticalSet (Select.j0 s)).Countable)
     (tame : Tame (gradient (Select.j0 s))) {Ω : Set Select.Space} (inv : Invariant (gradient (Select.j0 s)) Ω)
@@ -113,9 +117,9 @@ theorem j0_atom_determined {m : ℕ} (s : Select.DiracState m) (pos : ∀ᵐ x :
     ∀ᵐ x : Select.Space, (x ∈ Ω ↔ x ∈ basin (gradient (Select.j0 s)) a) :=
   ae_mem_iff_mem_basin tame inv hΩ ha only (ae_basin_peak (Select.contDiff_j0 s) pos dec count)
 
-/-- **With the nuclei as labels.** Under the hypotheses of `j0_atom_determined`, a region around the nucleus `i` that
-holds no other peak of `J⁰` in its closure agrees almost everywhere with the atom that the J⁰ selector gives that
-nucleus. -/
+/-- **With the nuclei as labels.** Under the hypotheses of `j0_atom_determined`, a region containing nucleus `i`, in
+whose closure every peak of `J⁰` equals that nucleus, agrees almost everywhere with the atom that the J⁰ selector gives
+nucleus `i`. -/
 theorem j0_selector_atom_determined {m : ℕ} (s : Select.DiracState m)
     (pos : ∀ᵐ x : Select.Space, 0 < Select.j0 s x) (dec : Tendsto (Select.j0 s) (cocompact Select.Space) (𝓝 0))
     (count : (criticalSet (Select.j0 s)).Countable) (tame : Tame (gradient (Select.j0 s))) {Ω : Set Select.Space}
@@ -133,21 +137,22 @@ theorem j0_selector_atom_determined {m : ℕ} (s : Select.DiracState m)
 noncomputable def linearField (c : ℝ) : (Fin (n + 1) → ℝ) →L[ℝ] (Fin (n + 1) → ℝ) :=
   (ContinuousLinearMap.single ℝ (fun _ : Fin (n + 1) => ℝ) 0).comp (c • ContinuousLinearMap.proj 0)
 
-/-- A constant is a divergence: `div (x ↦ c x₀ e₀) = c`. -/
+/-- In positive dimension a constant is a divergence: `div (x ↦ c x₀ e₀) = c`. -/
 theorem divg_linearField (c : ℝ) (x : Fin (n + 1) → ℝ) : divg (linearField (n := n) c) x = c := by
   unfold divg
   rw [ContinuousLinearMap.fderiv]
   simp [linearField, Pi.single_apply, Finset.sum_ite_eq']
 
-/-- A constant added to the action changes no first variation: the stationarity conditions, and so the field
-equations, are those of the action without it. -/
+/-- A constant added to a function of a variation parameter changes no derivative. Applied to the action on a fixed
+region, the field equations are those of the action without the constant. -/
 theorem hasDerivAt_add_const_iff {A : ℝ → ℝ} {d C : ℝ} :
     HasDerivAt (fun ε => A ε + C) d 0 ↔ HasDerivAt A d 0 :=
   ⟨fun hd => by simpa using hd.add_const (-C), fun hd => hd.add_const C⟩
 
-/-- **The regional value is not fixed by the dynamics.** For a region of finite positive volume and a Lagrangian
-density integrable on it, adding a suitable constant, itself a divergence (`divg_linearField`) that changes no first
-variation (`hasDerivAt_add_const_iff`), gives the region any regional value `t`. -/
+/-- **The regional value of a fixed region is not fixed by the field equations.** For a region of finite positive
+volume and a Lagrangian density integrable on it, adding a suitable constant gives the region any regional value `t`.
+In positive dimension the constant is a divergence (`divg_linearField`), and on the fixed region it changes no field
+variation (`hasDerivAt_add_const_iff`); variations that move the region are changed. -/
 theorem exists_const_regional_value (L : (Fin n → ℝ) → ℝ) {Ω : Set (Fin n → ℝ)} (hΩ : volume Ω ≠ ⊤)
     (hpos : 0 < volume.real Ω) (hL : IntegrableOn L Ω) (t : ℝ) : ∃ c : ℝ, ∫ x in Ω, (L x + c) = t := by
   refine ⟨(t - ∫ x in Ω, L x) / volume.real Ω, ?_⟩
@@ -157,7 +162,8 @@ theorem exists_const_regional_value (L : (Fin n → ℝ) → ℝ) {Ω : Set (Fin
   field_simp
   ring
 
-/-- `ρ = 2 + cos x` on the line, with maxima at the multiples of `2π` and minima between them. -/
+/-- The periodic model density `ρ = 2 + cos x` on the line, with maxima at the multiples of `2π` and minima at the odd
+multiples of `π`. -/
 noncomputable def cosDensity (x : ℝ) : ℝ := 2 + cos x
 
 theorem hasDerivAt_cosDensity (x : ℝ) : HasDerivAt cosDensity (-sin x) x := by
@@ -171,15 +177,15 @@ theorem deriv_cosDensity : deriv cosDensity = fun x => -sin x := by
 /-- The net outward flux of `ρ'` through the ends of `[a, b]`. -/
 noncomputable def netFlux (a b : ℝ) : ℝ := deriv cosDensity b - deriv cosDensity a
 
-/-- **Zero net flux does not fix the region.** Both the basin `[-π, π]` of the maximum at `0` and the interval
-`[1/10, π - 1/10]`, which contains no maximum, have zero net flux. -/
+/-- **Zero net flux does not fix the region.** Both `[-π, π]`, the closure of the basin `(-π, π)` of the maximum at
+`0`, and the interval `[1/10, π - 1/10]`, which contains no maximum, have zero net flux. -/
 theorem netFlux_zero_not_unique : netFlux (-π) π = 0 ∧ netFlux (1 / 10) (π - 1 / 10) = 0 := by
   constructor
   · simp [netFlux, deriv_cosDensity]
   · simp [netFlux, deriv_cosDensity, sin_pi_sub]
 
-/-- **Zero pointwise flux needs an interior attractor.** `ρ'` vanishes at both ends of `[0, π]`, as at both ends of the
-basin `[-π, π]`, yet `[0, π]` holds the maximum `0` on its boundary and is not a basin. -/
+/-- **Zero flux at both ends needs an interior attractor.** `ρ'` vanishes at both ends of `[0, π]`, as at both ends of
+`[-π, π]`, the closure of the basin of `0`, yet `[0, π]` holds the maximum `0` on its boundary. -/
 theorem pointwise_flux_zero_boundary_peak :
     deriv cosDensity 0 = 0 ∧ deriv cosDensity π = 0 ∧ deriv cosDensity (-π) = 0 ∧
       ∀ x, cosDensity x ≤ cosDensity 0 := by
@@ -188,8 +194,9 @@ theorem pointwise_flux_zero_boundary_peak :
   linarith [cos_le_one x]
 
 /-- **Where the Lagrangian vanishes, every region passes.** If a Lagrangian density vanishes on `K`, as the
-first-order Dirac Lagrangian does wherever its field solves the Dirac equation, every region inside `K` has regional
-value zero, so a criterion on that value cannot tell one region from another. -/
+first-order Dirac matter Lagrangian does wherever its field solves the Dirac equation
+(`Bridge.lagrangian_zero_of_diracAt`), every region inside `K` has regional value zero, so a criterion on that value
+cannot tell one region from another. -/
 theorem regional_value_zero_of_vanishing {L : (Fin n → ℝ) → ℝ} {K Ω : Set (Fin n → ℝ)}
     (hK : ∀ x ∈ K, L x = 0) (hΩ : Ω ⊆ K) : ∫ x in Ω, L x = 0 :=
   setIntegral_eq_zero_of_forall_eq_zero fun x hx => hK x (hΩ hx)

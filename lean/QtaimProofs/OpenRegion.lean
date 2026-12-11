@@ -150,7 +150,7 @@ theorem balance_translating_box (ρ : ℝ × (Fin (n + 1) → ℝ) → ℝ) (j :
 
 variable {s : Type*} [Fintype s]
 
-/-- The charge-density component `J⁰ = ψ†ψ` (number density). -/
+/-- The time component `J⁰ = ψ†ψ`, the number density; for an electron the charge density is `-J⁰`. -/
 noncomputable def density (ψ : ℝ × (Fin (n + 1) → ℝ) → s → ℂ) (p : ℝ × (Fin (n + 1) → ℝ)) : ℝ :=
   (star (ψ p) ⬝ᵥ ψ p).re
 

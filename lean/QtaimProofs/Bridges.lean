@@ -78,7 +78,8 @@ theorem lagrangian_zero_of_diracAt (c : ℝ) (α : Fin (n + 1) → Matrix s s �
     diracLagrangian_eq_zero_of_dirac β (gammaOf α β) (gammaOf_condition α β hα hβ hβ2) _ _ _ _ _
       (diracOp_of_diracAt c α β hβ2 A φ ψ p (heq p hp))
 
-/-- The density of the J0 selector is the layer-0 charge density of the spinor made of the two parts. -/
+/-- The density of the J0 selector is the layer-0 number density of the spinor made of the two parts (the electron charge
+density is its negative). -/
 theorem j0_eq_density {m : ℕ} (st : Select.DiracState m) (t : ℝ) (x : Select.Space) :
     Select.j0 st x
       = Open.density (n := 2) (fun p => Sum.elim (st.large p.2) (st.small p.2)) (t, x) := by
