@@ -59,11 +59,14 @@ The maintainer picks the next item. Add new ideas here instead of starting them.
   `changes.patch` (checked to apply to its HEAD), `untracked.tar.gz`, referenced files in `preserved/` (SHA-256 in
   `preserved.tsv`) and moved result data in `moved/`.
 - `build/qtaim-1100/` is the former `QTAIM-1100/build/`. Receipts that cite `/home/ecbrown/src/QTAIM-1100/build/<path>`
-  refer to `build/qtaim-1100/<path>`; its `MOVED-FROM.txt` records the move.
+  refer to `build/qtaim-1100/<path>`; its `MOVED-FROM.txt` records the move. Output of the six runs ended on
+  2026-12-11 under `basin-trace-repair/` is partial; `MOVED-FROM.txt` lists it.
 - Local `master` is untouched at `52ab39c`; `origin/master` is the v1.10.0 release head `e7f7a18`.
 - `lean/.lake`, `lean/LEDGER.md` and `lean/ledger.json` show as untracked until the merge brings `lean/.gitignore`.
 - A byte-exact copy of the main checkout's former changes is in `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
-- `/home` keeps btrfs snapshots (snapper config `home`), so the removed data frees space only as they expire.
+- The cleanup discarded the removed entries' unreferenced build output and a Lean package cache. Free space did
+  not change afterwards, which suggests a btrfs snapshot of `/home` still holds them (the snapshot folder last
+  changed at 07:05, before the removals at 07:37–07:41). Listing it needs root: `sudo snapper -c home list`.
 
 ## Running processes
 
