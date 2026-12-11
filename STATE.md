@@ -12,58 +12,68 @@ items, and this one live state file.
 
 ## Open
 
-1. **Clean up `~/src/QTAIM*`** (approved 2026-12-11; in progress). Keep only `QTAIM`, `QTAIM.jl.old` and
-   `QTAIM.wl.old`. Save each entry's uncommitted changes and untracked files to `~/src/.backup/`, then remove it.
-   First check the build data of `QTAIM-1100`, `QTAIM-200-modular`, `QTAIM-zoo-3d`, `QTAIM-zoo-release` and
-   `QTAIM-au4` for results. `QTAIM-1100/build/` holds `basin-brackets/` and `density-baseline/comparison-final.json`,
-   which [HANDOFF.md, Part 2](HANDOFF.md#part-2-code-audit-and-performance) cites.
+1. **Exact solver states in the QC programs (urgent).** Each exported WFX file and each archive must be exactly the
+   root, symmetry and density kind that DIRAC or the other program reports (confirmed by the maintainer on
+   2026-12-11). First step: a read-only table, per program and state route, of whether a check against native data
+   exists and passes. Starting points:
+   - the "Electronic state identity" section of `V111_PLAN.md` and
+     [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint);
+   - the checkpoint's seven unvalidated replays, now in
+     `build/qtaim-1100/dirac-campaign-1.11/configured/wfx-aim/b6084f6d…/objects/`;
+   - the saved changes of the staging worktrees in `~/src/.backup/QTAIM-worktrees-2026-12-11/`
+     (`QTAIM-1.11-*-stage`, `QTAIM-1100-dirac-integration`, `QTAIM-1100-wl-bk-sym-flow`, and `QTAIM-1100` for the
+     Wolfram wrapper);
+   - the pinned campaign library, kept under
+     `QTAIM-1100-dirac-integration/preserved/build/campaign-native/` there, with its SHA-256 in `preserved.tsv`.
+
+   Exit criterion: to be agreed.
 
 ## Queue
 
 The maintainer picks the next item. Add new ideas here instead of starting them.
 
-- **Exact solver states in the QC programs (urgent; first after the cleanup).** Each exported WFX file and each
-  archive must be exactly the root, symmetry and density kind that DIRAC or the other program reports (confirmed by
-  the maintainer on 2026-12-11). Starting points: the "Electronic state identity" section of `V111_PLAN.md`,
-  [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint), and the saved changes of the 1.11 staging
-  worktrees. First step: a read-only table, per program and state route, of whether a check against native data
-  exists and passes, including the checkpoint's seven unvalidated archives. Exit criterion: to be agreed.
 - **Merge `wip/main-checkout-2026-12-11` into `dev-1.11.0`.** That branch (`a168f1f`) holds the main checkout's
-   former uncommitted work. A trial merge gave 118 conflicts: 91 generated `docs/` pages, and 27 in site tools,
-   `site.json`, site sources, `CMakeLists.txt`, `CONVENTIONS.md`, `README.md`, the `FLAGSHIP_*` notes and the
-   handoff files. Its library sources, header, tests and Wolfram files are older copies of dev's: before taking
-   dev's side of a code conflict, confirm the snapshot's blob appears in `git log dev-1.11.0 -- <path>`. Of its
-   Lean files, 177 already exist on another branch; name it before merging. Exit: merged in a signed commit; C,
-   Wolfram and site builds pass; `docs/` rebuilt; these link targets in HANDOFF.md resolve:
-   `manual/transferability.adoc`, `DIRAC_MAXWELL_ROADMAP.md`, `CAUSAL_QTAIM_BRIEF_AUDIT.md` and six files under
-   `lean/QtaimProofs/`. The library manual that AGENTS.md describes (`manual/index.adoc`,
-   `cmake/qtaim_manual*.cmake`, the `QTAIM_ENABLE_MANUAL` option and the `qtaim_manual_check` target) is also only on
-   the snapshot branch so far.
+  former uncommitted work. A trial merge gave 118 conflicts: 91 generated `docs/` pages, and 27 in site tools,
+  `site.json`, site sources, `CMakeLists.txt`, `CONVENTIONS.md`, `README.md`, the `FLAGSHIP_*` notes and the
+  handoff files. Its library sources, header, tests and Wolfram files are older copies of dev's: before taking dev's
+  side of a code conflict, confirm the snapshot's blob appears in `git log dev-1.11.0 -- <path>`. Of its Lean files,
+  177 already exist on another branch; name it before merging. Exit: merged in a signed commit; C, Wolfram and site
+  builds pass; `docs/` rebuilt; these link targets in HANDOFF.md resolve: `manual/transferability.adoc`,
+  `DIRAC_MAXWELL_ROADMAP.md`, `CAUSAL_QTAIM_BRIEF_AUDIT.md` and six files under `lean/QtaimProofs/`. The library
+  manual that AGENTS.md describes (`manual/index.adoc`, `cmake/qtaim_manual*.cmake`, the `QTAIM_ENABLE_MANUAL`
+  option and the `qtaim_manual_check` target) is also only on the snapshot branch so far.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition of a molecule (molecular graph, contour plots of a plane and a hyperplane),
   replicated for the other systems, with pages that read like a story.
 - CMake: track files more aggressively (meaning to be agreed).
 - The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
+- The 48 worktrees still registered outside `~/src` (in `~/.claude/jobs`, `~/src/.backup/QTAIM-worktrees-2026-12-07`,
+  `build/`, `~/tmp` and `/tmp`) and the 107 local branches. Removing or pruning them needs the maintainer's go.
 
 ## Checkouts and branches
 
 - `~/src/QTAIM` is on `dev-1.11.0`, ahead of `origin/dev-1.11.0`. Pushing would publish the merged HANDOFF.md,
   including notes not committed before. Push nothing without the maintainer's go.
-- `QTAIM-1100` is detached at `20c0302`. It holds the uncommitted Wolfram wrapper and its test, a `CMakeLists.txt`
-  change, a `V111_PLAN.md` edit, the original checkpoint and the 1.11 campaign data in `build/`.
+- Only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old` remain of `~/src/QTAIM*` (cleanup of 2026-12-11; branches kept).
+  For each removed entry, `~/src/.backup/QTAIM-worktrees-2026-12-11/<name>/` holds `info.txt`, the uncommitted
+  `changes.patch` (checked to apply to its HEAD), `untracked.tar.gz`, referenced files in `preserved/` (SHA-256 in
+  `preserved.tsv`) and moved result data in `moved/`.
+- `build/qtaim-1100/` is the former `QTAIM-1100/build/`. Receipts that cite `/home/ecbrown/src/QTAIM-1100/build/<path>`
+  refer to `build/qtaim-1100/<path>`; its `MOVED-FROM.txt` records the move.
 - Local `master` is untouched at `52ab39c`; `origin/master` is the v1.10.0 release head `e7f7a18`.
 - `lean/.lake`, `lean/LEDGER.md` and `lean/ledger.json` show as untracked until the merge brings `lean/.gitignore`.
 - A byte-exact copy of the main checkout's former changes is in `~/src/.backup/QTAIM-main-checkout-2026-12-11/`.
+- `/home` keeps btrfs snapshots (snapper config `home`), so the removed data frees space only as they expire.
 
 ## Running processes
 
-Six processes started on 2026-12-09 are suspended (state `T`) and use `QTAIM-1100/build/basin-trace-repair/`:
-OpenMolcas replays 2197871, 2197874 and 2197877; Dalton traces 2292085 and 2305373; `run_cage_basin.py` 2238183.
-The maintainer approved ending them as part of the cleanup.
+None started by agents. The six replay processes suspended since 2026-12-09 were ended on 2026-12-11 with the
+maintainer's approval.
 
 ## Decisions
 
 - 2026-12-11: the 1.11.0 series reels in the exploratory work; rules for every agent live in `AGENTS.md`.
 - 2026-12-11: HANDOFF.md collects the earlier handoffs; live status lives only here.
+- 2026-12-11: `~/src` keeps only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old`.
 - 2026-12-11: `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp` (private, NOCOW).
 - 2026-12-11: use all processors; overload is tolerable, underuse is not.
