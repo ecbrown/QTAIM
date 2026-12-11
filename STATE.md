@@ -24,7 +24,9 @@ items, and this one live state file.
      (`QTAIM-1.11-*-stage`, `QTAIM-1100-dirac-integration`, `QTAIM-1100-wl-bk-sym-flow`, and `QTAIM-1100` for the
      Wolfram wrapper);
    - the pinned campaign library, kept under
-     `QTAIM-1100-dirac-integration/preserved/build/campaign-native/` there, with its SHA-256 in `preserved.tsv`.
+     `QTAIM-1100-dirac-integration/preserved/build/campaign-native/` there, with its SHA-256 in `preserved.tsv`;
+   - the code review of the 1.11 code, [reviews/code-review-1.11-2026-12-11.md](reviews/code-review-1.11-2026-12-11.md):
+     ten findings, three of which change results relative to 1.10. Finding 7 needs a maintainer decision.
 
    Exit criterion: to be agreed.
 
