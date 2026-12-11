@@ -6,7 +6,7 @@ How does a moving interatomic surface record transport when the electron obeys
 the Dirac equation and the nuclear separation is a quantum coordinate? We replay
 the same driven experiment for H₂⁺ and HD⁺. Each ion supplies its own state,
 electron density, and moving surface. The comparison connects cap changes,
-currents, wall sweep, and local equation sources on the same trajectory.
+currents, surface sweep, and local equation sources on the same trajectory.
 In this experiment the sweep of the top boundary accounts for about 35%
 of its relative outward electron transport in both ions. Omitting the
 sweep leaves a discrepancy near \(4\times10^{-3}\) electron per ion.
@@ -32,7 +32,7 @@ time units. The step is 0.025. The local moving patch is replayed from time
 45 to 45.5.
 
 Writing \(\psi_{in}\) for the spinor at site \(i\) and field occupation \(n\),
-with the nuclear quadrature weight absorbed into its amplitude, the wall
+with the nuclear quadrature weight absorbed into its amplitude, the surface
 selector and electron number current are
 \[
  \rho(\mathbf r,t)=\sum_{i,n}\psi_{in}^{\dagger}\psi_{in},\qquad
@@ -83,7 +83,7 @@ plane. The drive moves the electron surface in this replay.
 
 The measured top sweep contributes 34.64% and 34.75% of the relative
 outward charge through that face. A replay that keeps the same current,
-caps, and source while omitting the moving-wall term gives remainders
+caps, and source while omitting the moving-surface term gives remainders
 \(-0.00398019\) and \(-0.00395060\) electron. This compares two balances
 on exactly the same trajectories. It demonstrates how much transport
 the static-surface form would miss in this driven multicomponent
@@ -149,7 +149,7 @@ remainder is about \(-3\times10^{-13}\) hartree for each ion on this pulse.
 ## Replay and flagship-followup
 
 The archive contains the frozen operators, sampled complex spinor
-coefficients and rates, radial links, moving wall and signed balance
+coefficients and rates, radial links, moving surface and signed balance
 reports. The public replayer starts from the frozen Hamiltonian's
 ground state and propagates both systems with a separate sparse direct
 Cayley solve. It checks the sampled states and terminal box occupation.

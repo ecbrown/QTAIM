@@ -1,0 +1,30 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink]
+\draw[mut, line width=0.8bp] (0,0) rectangle (2.4,2.4); \draw[mut, line width=0.8bp] (2.4,0) rectangle (4.8,2.4);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (0.000,1.200) -- (-0.450,1.200);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (1.200,2.400) -- (1.200,2.850);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (1.200,0.000) -- (1.200,-0.450);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (4.800,1.200) -- (5.250,1.200);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (3.600,2.400) -- (3.600,2.850);
+\draw[blu, line width=1.2bp, -{Stealth[length=5bp]}] (3.600,0.000) -- (3.600,-0.450);
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (2.400,1.550) -- (2.950,1.550);
+\draw[amb, line width=1.2bp, -{Stealth[length=5bp]}] (2.400,0.850) -- (1.850,0.850);
+\node[text=ink, anchor=center, inner sep=1.5bp] at (2.400,3.350) {shared face: fluxes cancel};
+\node[text=ink, anchor=center, inner sep=1.5bp] at (1.200,1.200) {box 1};
+\node[text=ink, anchor=center, inner sep=1.5bp] at (3.600,1.200) {box 2};
+\draw[mut, line width=0.8bp, fill=grid!25] (10.4,1.2) ellipse[x radius=2.1, y radius=1.45];
+\node[text=ink, anchor=center, inner sep=1.5bp] at (10.400,1.200) {region $\Omega$};
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (12.373,1.696) -- (12.860,1.952);
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (10.400,2.650) -- (10.400,3.200);
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (8.427,1.696) -- (7.940,1.952);
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (9.195,0.012) -- (8.956,-0.483);
+\draw[red, line width=1.2bp, -{Stealth[length=5bp]}] (11.605,0.012) -- (11.844,-0.483);
+\node[text=red, anchor=center, inner sep=1.5bp] at (12.300,3.000) {$\mathbf{n}$};
+\node[text=ink, anchor=center, inner sep=1.5bp] at (10.400,3.450) {outward unit normal};
+\end{tikzpicture}
+\end{document}

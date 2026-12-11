@@ -222,3 +222,17 @@ and DF inside the SCF; screening in the three-centre build; symmetry projection.
 - Before any change (master 1a5c065, Wolfram on): 8/8 ctests passed, 3776 s.
 - Final tree (909efc8, Wolfram on, libcint provider on with the fetched pin): 12/12 passed, 3597 s.
 - Trial merge of ints and fix2 7db1f3b (Wolfram off): 5/5 passed, 1639 s.
+
+## 2026-12-08 backend probes
+
+- The current tree passed `stack1_integrals_provider_libcint` against the local pinned v6.1.3 build.
+- A direct call to Dalton's Gen1Int `PotEnergyGetIntegral` returned the positive unit-charge Coulomb
+  kernel for two unnormalized, concentric primitives with exponents 1 and 2 bohr⁻². Its difference
+  from the radial value \(2\pi/3\) was \(-2.22\times10^{-15}\). The driver and ABI details are in
+  `build/integral-ladder-gen1int/report.txt`. This checks one operation.
+- The CP2K Libint2 package has the high-level C++ API disabled. Its low-level C interface dispatches
+  the normalized coincident-center `ssss` base case for exponent 0.8 bohr⁻² at
+  \(1.0092530088080642\), \(2.22\times10^{-16}\) above the closed-form value and the QTAIM result.
+  The same fixture's native overlap, kinetic and nuclear-attraction values agree with their
+  closed forms to \(2.22\times10^{-16}\). See `build/integral-ladder-libint/libint2_c_eri_ssss.md`.
+  Noncoincident centers and higher angular momentum remain open in this comparison.

@@ -190,7 +190,7 @@ nbExpr = Notebook[{
   cell4,
   Cell["5. Axial Electron Density Profile Across Stacks", "Section", CellTags -> "Sec_Plot"],
   cell5,
-  Cell["6. Periodic Crystals: Symmetry-Guaranteed Zero-Flux Walls, Torus Euler = 0, & Symmetry == C1", "Section", CellTags -> "Sec_Crystals"],
+  Cell["6. Periodic Crystals: Symmetry-Guaranteed Zero-Flux Surfaces, Torus Euler = 0, & Symmetry == C1", "Section", CellTags -> "Sec_Crystals"],
   cell6,
   Cell["7. G_{4+M_F,4+M_F,0|M_B,M_B} Schwinger-Bader Horizon, Isomorphic 3x3 Dyadics, & Covariant Dipoles", "Section", CellTags -> "Sec_GA44"],
   cell7,

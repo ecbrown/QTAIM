@@ -1,0 +1,46 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink, line cap=round]
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{12bp}{14.4bp}\selectfont] at (105.00bp,190.00bp) {disrotatory};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (105.00bp,175.00bp) {a mirror plane is kept};
+\draw[blu, line width=2.2bp] (30.00bp,25.00bp) -- (64.00bp,25.00bp);
+\node[text=blu, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (26.00bp,25.00bp) {$\sigma$(C2C3) S};
+\draw[blu, line width=2.2bp] (30.00bp,75.00bp) -- (64.00bp,75.00bp);
+\node[text=blu, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (26.00bp,75.00bp) {p(C1) S};
+\draw[amb, line width=2.2bp] (30.00bp,145.00bp) -- (64.00bp,145.00bp);
+\node[text=amb, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (26.00bp,145.00bp) {$\sigma^*$(C2C3) A};
+\draw[blu, line width=2.2bp] (146.00bp,40.00bp) -- (180.00bp,40.00bp);
+\node[text=blu, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (184.00bp,40.00bp) {$\pi_1$ S};
+\draw[amb, line width=2.2bp] (146.00bp,90.00bp) -- (180.00bp,90.00bp);
+\node[text=amb, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (184.00bp,90.00bp) {$\pi_2$ A};
+\draw[blu, line width=2.2bp] (146.00bp,135.00bp) -- (180.00bp,135.00bp);
+\node[text=blu, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (184.00bp,135.00bp) {$\pi_3$ S};
+\draw[blu, line width=1.1bp, dash pattern=on 4bp off 3bp] (66.00bp,25.00bp) -- (144.00bp,40.00bp);
+\draw[blu, line width=1.1bp, dash pattern=on 4bp off 3bp] (66.00bp,75.00bp) -- (144.00bp,135.00bp);
+\draw[amb, line width=1.1bp, dash pattern=on 4bp off 3bp] (66.00bp,145.00bp) -- (144.00bp,90.00bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{12bp}{14.4bp}\selectfont] at (435.00bp,190.00bp) {conrotatory};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (435.00bp,175.00bp) {a twofold axis is kept};
+\draw[blu, line width=2.2bp] (360.00bp,25.00bp) -- (394.00bp,25.00bp);
+\node[text=blu, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (356.00bp,25.00bp) {$\sigma$(C2C3) S};
+\draw[amb, line width=2.2bp] (360.00bp,75.00bp) -- (394.00bp,75.00bp);
+\node[text=amb, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (356.00bp,75.00bp) {p(C1) A};
+\draw[amb, line width=2.2bp] (360.00bp,145.00bp) -- (394.00bp,145.00bp);
+\node[text=amb, anchor=east, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (356.00bp,145.00bp) {$\sigma^*$(C2C3) A};
+\draw[amb, line width=2.2bp] (476.00bp,40.00bp) -- (510.00bp,40.00bp);
+\node[text=amb, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (514.00bp,40.00bp) {$\pi_1$ A};
+\draw[blu, line width=2.2bp] (476.00bp,90.00bp) -- (510.00bp,90.00bp);
+\node[text=blu, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (514.00bp,90.00bp) {$\pi_2$ S};
+\draw[amb, line width=2.2bp] (476.00bp,135.00bp) -- (510.00bp,135.00bp);
+\node[text=amb, anchor=west, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (514.00bp,135.00bp) {$\pi_3$ A};
+\draw[blu, line width=1.1bp, dash pattern=on 4bp off 3bp] (396.00bp,25.00bp) -- (474.00bp,90.00bp);
+\draw[amb, line width=1.1bp, dash pattern=on 4bp off 3bp] (396.00bp,75.00bp) -- (474.00bp,40.00bp);
+\draw[amb, line width=1.1bp, dash pattern=on 4bp off 3bp] (396.00bp,145.00bp) -- (474.00bp,135.00bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (270.00bp,-8.00bp) {cation: 2 electrons, $\sigma^2$. radical: 3, $\sigma^2$ p$^1$. anion: 4, $\sigma^2$ p$^2$. Allyl fills $\pi$ from below.};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (270.00bp,-24.00bp) {Blue: symmetric (S) under the kept element. Orange: antisymmetric (A). Levels are not to scale.};
+
+\end{tikzpicture}
+\end{document}

@@ -164,8 +164,8 @@ SCF_SYSTEMS = [  # name, charge, multiplicity, [(Z, x, y, z)]
 ]
 
 
-def caveman_basis(z):
-    """The shells of qtaim_wfn_from_caveman (src/qtaim_wfx.c)."""
+def geometry_auto_basis(z):
+    """The shells of qtaim_wfn_from_geometry (src/qtaim_wfx.c)."""
     z2 = float(z) ** 2
     if z <= 2:
         return [[0, [260.0 * z2, 0.0062], [39.0 * z2, 0.046], [8.8 * z2, 0.22]], [0, [2.10 * z2, 1.0]],
@@ -189,7 +189,7 @@ def emit_scf(path):
         for name, charge, mult, atoms in SCF_SYSTEMS:
             labels = ["%s%d" % (gto.mole.elements.ELEMENTS[a[0]], i + 1) for i, a in enumerate(atoms)]
             mol = gto.M(atom=[(labels[i], a[1:]) for i, a in enumerate(atoms)], unit="Bohr", charge=charge,
-                        spin=mult - 1, basis={labels[i]: caveman_basis(a[0]) for i, a in enumerate(atoms)}, verbose=0)
+                        spin=mult - 1, basis={labels[i]: geometry_auto_basis(a[0]) for i, a in enumerate(atoms)}, verbose=0)
             best = None
             for guess in ("minao", "1e", "atom"):
                 mf = scf.RHF(mol) if mult == 1 else scf.ROHF(mol)

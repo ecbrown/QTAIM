@@ -1,0 +1,131 @@
+{
+  "format": "approvals maps a statement hash (see STATEMENTS.md) to {\"theorem\": name, \"state\": \"reviewed\" | \"approved\" | \"disputed\", \"by\": who, \"date\": day, \"toolchain\": lean-toolchain, \"mathlib\": revision, \"note\": text}. Only the maintainer's decisions are recorded here; no tool writes this file.",
+  "approvals": {
+    "3d3fc49ec2e499ddbeb8653cadac5eb386806eace6b5eeee719547efd5d2924f": {
+      "theorem": "QtaimProofs.Open.dirac_charge_balance_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-04",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer chose \"C\": approve statement 8 now. Approved words: for a once continuously differentiable Dirac field obeying the equation in a box at time t, the integral of psi^dagger psi over the box changes at minus the outward flux of c psi^dagger alpha psi. Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "2ea85d295693c0f4ac38d9f5f34fa6fd61b2b5c229471cd3431d24e701e3b55b": {
+      "theorem": "QtaimProofs.Action.regional_action_derivative_of_vanishing",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "3e613f6e2e387e6cd67e04e2834641b6b25c4ace9377097ef96c44ecaffabe8a": {
+      "theorem": "QtaimProofs.Action.regional_action_identity_box_on_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "162797a4f10e80a3fabb45b51eb6f7724d32e4d784ae651ee75ccbe870a8cf52": {
+      "theorem": "QtaimProofs.Lorentz.covariant_divergence_and_free_component",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "06a05a844bf493b8c172174cf085ca3d6a5ba1712880fc4e8ce091b2903233ff": {
+      "theorem": "QtaimProofs.OpenAtom.variation_eq_current_add_net_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "87a247004ac22d9d953863faefb1b700cbc25df2b02befa85434cb49b923d8a5": {
+      "theorem": "QtaimProofs.OpenAtom.schroedinger_virial_net_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "6c116210fb68066262289dcc4330d2c25fbadc6fa79c4c908be30aeb7791d878": {
+      "theorem": "QtaimProofs.OpenAtom.Line.net_flux_does_not_select",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "3930b109e453d4064074c648e45edd15966281c551d0929f4b1370f44a38ff5b": {
+      "theorem": "QtaimProofs.Core.ckineticK_sub_ckineticG",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "f632b8b3a86cb4c31da061cf53a19717d72c2f9c5fba4386a9e426a96ab2713e": {
+      "theorem": "QtaimProofs.Basins.ae_basin_max_of_morse",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "d2bc0b09e0a85d84c9ca69f2ad26fe475d35be9ce1cb918690706b4a78263002": {
+      "theorem": "QtaimProofs.Basins.shell_not_covered",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "91e90e61db73d41489e732a9052132c5d6f16f16d91569004f52ee0e2f2e8c93": {
+      "theorem": "QtaimProofs.Topo.poincare_hopf_molecule",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "d1959d66b1cd363d900c1b0e72bec6b9781f87be3a5997967dfb4ba4a47731e8": {
+      "theorem": "QtaimProofs.Certify.Certificate.sound",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "cee6633b7d519b567ea9c4197e8ace714a4f94d2cea702326cc91f9c1baeabd0": {
+      "theorem": "QtaimProofs.Densities.H2.positive_inward_census_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    },
+    "9489fda1872cc62fc638a471e2d7bdda84e09aaf59167851ab76b0fa0b2bcbef": {
+      "theorem": "QtaimProofs.Basins.j0_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-05",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-05: \"all default\" to the recommendation \"I'd approve 2-12, fix one line in 13 and hold 14\", and then \"commit them, approve any outstanding.\" Recorded on those words for the wording in force, which matches reviews/lean-headline-proposal-2026-12-04.md (reviewed replacements applied) and passed Check.lean --verify on 2026-12-05. Whether each statement and definition was read is not recorded."
+    }
+  }
+}

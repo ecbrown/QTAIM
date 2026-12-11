@@ -457,6 +457,11 @@ if(QTAIM_ENABLE_LIBCINT_PROVIDER)
   include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_libcint_provider.cmake")
 endif()
 
+option(QTAIM_ENABLE_MANUAL "Enable the AsciiDoc library manual targets" OFF)
+if(QTAIM_ENABLE_MANUAL)
+  include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/qtaim_manual.cmake")
+endif()
+
 # Every test executable gets the processor count for its threaded contexts (tests/qtaim_test_threads.h).
 get_property(QTAIM_ALL_TARGETS DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
 foreach(tgt IN LISTS QTAIM_ALL_TARGETS)

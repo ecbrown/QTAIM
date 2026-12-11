@@ -7,11 +7,11 @@ balance, and numerical checks are preserved with the replay.
 
 ## Complete the action on the moving subsystem
 
-- [ ] Compare the electron-marginal wall with the mass-weighted MC-QTAIM
-  wall on matched multicomponent states. Pair that with a nonrelativistic
+- [ ] Compare the electron-marginal surface with the mass-weighted MC-QTAIM
+  surface on matched multicomponent states. Pair that with a nonrelativistic
   electronic control and a clamped-nucleus relativistic control under the
   same pulse. Report changes in the geometry, cap populations and each
-  signed flux so the relativistic, nuclear and wall-selector effects can
+  signed flux so the relativistic, nuclear and surface-selector effects can
   be compared separately.
 - [ ] Resolve nuclear separation over the dissociation range. Refine spatial
   spacing and extent independently, then add rotations, exchange sectors and

@@ -140,9 +140,12 @@ The last row above describes the file format only: the density code is limited t
 1. **Classic AIMPAC / Gaussian `.wfn`:** Fixed-column records (`GAUSSIAN`, `CENTRE ASSIGNMENTS` `20I3`, `TYPE ASSIGNMENTS` `20I3`, `EXPONENTS` `5D14.7`, `MO` header + `5D15.8` coefficients, accepting `D`/`d`/`E`/`e` exponents).
 2. **Free-Form `Wide-WFN` (`.wwfn` or `.wfn` beginning with `WIDE WFN` or whitespace-delimited counts):** Replaces fixed `I3`/`I5` Fortran columns (which overflow to `***` past `999` nuclei or `99999` primitives) with arbitrary-width whitespace-separated integers and full IEEE-754 `ES24.16` reals, supporting Keith types `1..84` and optional trailing `END DATA` extended blocks.
 
-### 4.4 `QTAIM-WFX-3.0` Extended Tags Covering All of `ℒ_chem`
+### 4.4 `QTAIM-WFX-3.0` Extended Tags
 
-`QTAIM-WFX-3.0` is a 100% backward-compatible superset of Todd Keith's AIMAll `.wfx` format and DIRAC's `PGA-WFX-2.0` format (standard AIMAll/Multiwfn/`critic2` parsers ignore unknown `<Tag>...</Tag>` blocks cleanly):
+`QTAIM-WFX-3.0` is the common molecular wavefunction interchange format for the project. It retains the ordinary
+WFX data described by Todd Keith and supports legacy `PGA-WFX-2.0` tags where the reader implements their
+representation. The extensions below include schema proposals. Reader support and coverage by host and state
+follow the evidence in [HOST_SYNC_SPEC.md](HOST_SYNC_SPEC.md).
 
 1. **Header & Contract:** `<QTAIM Extended WFX Version>` (`QTAIM-WFX-3.0 <Producer>`, backward-compatible with `<PGA Extended WFX Version> PGA-WFX-2.0`).
 2. **Contracted Spherical / High-Shell Basis:** `<Native Spherical Shells>` (contracted `cart=0` shells with exact `m = -l..+l` coefficients) and `<Primitive Exponents Lx Ly Lz>` (explicit $(\ell_x,\ell_y,\ell_z)$ triples for $\ell \ge 5$).
@@ -169,7 +172,29 @@ The last row above describes the file format only: the density code is limited t
 
 ---
 
-## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Walls
+### 4.5 Verifying the native state across producers
+
+An exporter uses the same primitive ordering, atomic units, normalization and field semantics for every supported
+state. Keep the version and producer in the extension header. Preserve the role of each field in the supported
+state records, including the native root or ensemble, spin and symmetry, orbital order, and relaxation convention.
+Keep richer solver-specific provenance with the native checkpoint and the digest-bound `qtaim.result.v1` JSON and
+HDF5. Conformance is checked on the exported density and the reader path used for the claimed observable.
+
+The legacy scalar block can carry a projected component of a spinor state. Full four-component $J_e^0$ requires
+the supported spinor representation of that same state, including both large and small components. Select and
+validate the state-specific 1-RDM when it defines the field. Keep a transition density or response derivative
+labeled with its perturbation and state indices, and keep the matching 2-RDM for correlated pair observables.
+If the requested state's representation is unavailable or fails verification, record that export as unresolved.
+
+For a shared WFX regression, retain the native state and compare the exported field to independently reconstructed
+native values with the electron count, density convention, and pointwise errors recorded. Use the linked evidence
+to prove exact occupied-density identity for any reused export. A periodic producer whose native density depends
+on Bloch orbitals, plane waves, or an augmented basis can keep the native field or a labeled grid and bind it to
+the same result provenance. Record sampling, k-point weights and core treatment for that field.
+
+---
+
+## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Surfaces
 
 1. **Torus Morse–Poincaré–Hopf Invariant:** On a smooth periodic density $\rho(𝐫 + 𝐑_{\mathbf{n}}) = \rho(𝐫)$ over the $d$-torus $\mathbb{T}^3 = \mathbb{R}^3 / \Lambda$, the alternating sum of non-degenerate critical points per primitive unit cell satisfies
 
@@ -186,7 +211,7 @@ $$
 
    identically at every point of $\Sigma$ prior to any numerical ODE surface tracing.
    - **Monoatomic Bravais Crystal (`BCC Li`, $Im\bar{3}m$, #229):** The $6$ square $\{100\}$ Wigner–Seitz faces (Wyckoff `6b`, $D_{4h}$) and diagonal $\{110\}$ $\sigma_d$ planes lie on perpendicular mirror planes satisfying pointwise $\nabla\rho\cdot 𝐧 = 0$ (`~10^{-18}`), whereas at the $8$ hexagonal $\{111\}$ bond midpoints (Wyckoff `8c`, site symmetry $\bar{3}m = D_{3d}$ lacking $\sigma_h$), the three in-plane $C_2'$ dyads and the inversion-antisymmetric net face integral vanish to $10^{-18}$ while off-dyad points capture genuine $\sim 4.7\times 10^{-5}\;\mathrm{a.u.}$ $D_{3d}$ trigonal zero-flux surface puckering (`L(Ω_Li) = 0`, `N(Ω_Li) = Z = 3`).
-   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux wall to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.99$, checked in the `Fm-3m` wedge mode and in explicit `C1` mode, which agree to within the quadrature error.
+   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux surface to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.99$, checked in the `Fm-3m` wedge mode and in explicit `C1` mode, which agree to within the quadrature error.
 3. **Automatic Symmetry-Preserving Γ-Centered k-Point Selector and Geometry Auto Mode (`QTAIM_KGRID_AUTO = 0`):**
    - Periodic k-point selection and molecular Auto mode are separate paths. `qtaim_select_kgrid_auto` infers periodic dimensionality from a lattice and atomic coordinates; periodic crystal constructors accept `nk_mp = QTAIM_KGRID_AUTO` to request their automatic mesh.
      1. **Periodicity Detection (`d ∈ {0, 1, 2, 3}`):** Zero-length lattice vectors are non-periodic. For a cell with atomic coordinates, a vector longer than 18 bohr is also treated as non-periodic when its length minus the atom-coordinate span along that vector exceeds 12 bohr. The remaining active directions define the k-grid dimensionality.

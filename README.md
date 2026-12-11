@@ -70,6 +70,21 @@ ctest --test-dir build-c -C Release -L quick --output-on-failure
 Every test carries one CTest label: `quick`, `slow` (the long C tests) or `wolfram`. `quick` is a smoke set and does
 not replace `slow` before a release. Use a fresh build directory with `-C`: it does not override options already cached.
 
+## Library manual
+
+The [AsciiDoc manual](manual/index.adoc) covers the C17 caller, state and field inputs, diagnostic results, and the
+derivation and geometry behind its figures. The same source produces standalone HTML, LaTeX, and ConTeXt editions.
+
+```sh
+cmake -S . -B build-manual -DQTAIM_ENABLE_MANUAL=ON
+cmake --build build-manual --target qtaim_manual_check --parallel
+```
+
+Read `build-manual/manual/index.html` or `build-manual/manual/qtaim-manual.pdf`. The build prefers LuaLaTeX with
+STIX Two. Set `QTAIM_MANUAL_TEX_ENGINE` to `xelatex` or `pdflatex` to choose an explicit fallback. Use
+`qtaim_manual_latex` or `qtaim_manual_context_source` for typesetting source and its vector assets. With ConTeXt
+available, `qtaim_manual_context` builds the PDF with its native MetaPost plate. The manual lists the toolchain.
+
 ## Geometry Auto mode
 
 For molecules, `qtaim_wfn_from_geometry` builds the library's compact spherical-harmonic Gaussian basis from atomic

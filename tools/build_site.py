@@ -1371,7 +1371,9 @@ def main():
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     bad = [(b["slug"], pr) for b in built for pr in b["problems"]]
     bad_wall_re = re.compile(
-        r"(?i:\b(?:zero-flux wall|interatomic wall|held wall|moving[- ]wall|tied wall|wall-tied|displaced wall|wall term|wall integral)s?\b)"
+        r"(?i:\b(?:zero-flux[- ]wall|interatomic[- ]wall|basin[- ]wall|held[- ,]+(?:regular[- ]+)?wall|"
+        r"fixed(?:-time)?[- ]wall|moving[- ]wall|static[- ]wall|tied[- ]wall|wall-tied|"
+        r"displaced[- ]wall|wall[- ](?:term|integral|integrand|velocity|sweep))s?\b)"
         r"|\bWall [ABSMC]\b"
     )
     for folder, _, names in sorted(os.walk(out_dir)):
@@ -1381,8 +1383,9 @@ def main():
                 text = open(path, encoding="utf-8").read()
                 m_wall = bad_wall_re.search(text)
                 if m_wall:
-                    ctx = text[max(0, m_wall.start() - 50): m_wall.end() + 50].replace("\n", " ")
-                    bad.append((os.path.relpath(path, out_dir), f"forbidden atomic-wall phrase {m_wall.group(0)!r}: …{ctx}…"))
+                    line = 1 + text.count("\n", 0, m_wall.start())
+                    bad.append((os.path.relpath(path, out_dir),
+                                f"line {line} uses legacy AIM-boundary wording. Use surface or boundary."))
     data_base = (site.get("data_host") or {}).get("base")
     bad += [(path, f"loads from another host: {url}") for path, url in external_loads(out_dir, data_base)]
     hosted = [b["slug"] for b in built if any(f["hosted"] != "beside the page" for f in b["files"].values())]

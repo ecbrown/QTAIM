@@ -162,7 +162,7 @@ density, gradient, Hessian, Laplacian, G and K values against 1.9.0.
 For tetrahedrane the nine-sample medians went from 169 to 157 ms for
 density and from 245 to 224 ms for density and gradient. Second-order
 timing was 364 versus 362 ms. The light He₂ cases were mixed.
-[Recorded point-batch timings](build/density-baseline/comparison-final.json)
+[Recorded point-batch timings](build/qtaim-1100/density-baseline/comparison-final.json)
 
 #### Steepest-ascent basin bracketing
 
@@ -184,7 +184,7 @@ converged, including the rear nonnuclear basin, with a maximum population
 difference of \(1.5\times10^{-8}\) electron from the independently
 traced meridian. These checks cover the sampled geometries. The angular
 quadrature and the Gaussian evaluator each retain their own controls.
-[Benchmark outputs](build/basin-brackets/)
+[Benchmark outputs](build/qtaim-1100/basin-brackets/)
 
 #### OpenMP basin load balancing
 
