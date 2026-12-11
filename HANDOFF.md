@@ -4378,6 +4378,30 @@ of lean/POSTULATES.md, reached independently.
 
 The books cited in this part are cited from memory; verify them before any site use.
 
+### Can the determination be unique? (agent, 2026-12-11, unreviewed)
+
+The maintainer asked whether THE unique determination can be found. The agent's answer: not from the action, but from
+one physical principle stated as a postulate.
+
+Three routes fail. The action alone fixes no boundary term, since the freedom is the divergences. Bader's reason does
+not carry over: his surface exists because the Schrödinger kinetic energy has two natural densities, K and G,
+differing by a divergence, whereas for a stationary Dirac state the one-sided and symmetrized kinetic densities
+differ by −(iħ/2)∇·j = 0, so every region already has a well-defined kinetic energy and no surface is needed (Bader's
+surface returns only after the small component is eliminated, which reintroduces second derivatives). And asking
+every regional property to be independent of its representative overdetermines: populations with an ambiguous current
+pair need P·n = 0, kinetic-type terms need ∇J0·n = 0, and generically no surface meets both.
+
+One route succeeds: fix the selector by physics. J0 = ψ†ψ is the density that sources Maxwell's field (Gauss's law
+fixes it uniquely, with no ambiguity of the current pair, lean/POSTULATES.md E6); it is positive and conserved; and
+its gradient needs the spatial metric that the nuclear rest frame supplies. Candidate postulate: atoms are the
+Morse–Smale basins of the Maxwell-source electron density in the nuclear rest frame. Given the state, that partition
+is unique for a Morse density, and it reduces to Bader's atoms as c → ∞. Of the candidate surfaces only A uses the
+Maxwell source: ψ̄ψ (S) and |J| (M) source nothing, and P·n (C) is not the gradient of a density. To prove before
+adopting it: uniqueness of the frame (fixed nuclei; moving nuclei need the relational frame), Morse genericity of J0
+and its behavior at nuclear cusps, and whether Schwinger's action with a moving lateral surface reproduces this
+partition or merely tolerates it. Adopting it would turn the J0 default (E2, approved 2026-12-04 as a default, not a
+law) into a postulate with a stated reason: the maintainer's decision.
+
 ### First task: the Schwinger–Dirac–Maxwell connection
 
 After the numerical items, start with the question the roadmap opens with
