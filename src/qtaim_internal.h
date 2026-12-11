@@ -13,6 +13,10 @@
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 #  define _POSIX_C_SOURCE 200809L
 #endif
+/* macOS hides sysconf(_SC_NPROCESSORS_ONLN) under _POSIX_C_SOURCE alone */
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#  define _DARWIN_C_SOURCE 1
+#endif
 
 #include "QTAIM.h"
 
@@ -34,6 +38,7 @@
 #  include <process.h>
 #else
 #  include <pthread.h>
+#  include <unistd.h>
 #  if !defined(QTAIM_DISABLE_DLOPEN)
 #    include <dlfcn.h>
 #  endif

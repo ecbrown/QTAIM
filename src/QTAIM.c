@@ -41,6 +41,30 @@ int32_t qtaim_shell_ncomp(int32_t l, int32_t cart)
     return -1;
 }
 
+/* The processor count the system reports, for a context that asks for n_threads <= 0; 4 where none is reported. */
+static int32_t qtaim_available_processors(void)
+{
+#ifdef _OPENMP
+    int n_omp = omp_get_num_procs();
+    if (n_omp > 0) {
+        return (int32_t)n_omp;
+    }
+#endif
+#if defined(_WIN32)
+    SYSTEM_INFO info;
+    GetSystemInfo(&info);
+    if (info.dwNumberOfProcessors > 0) {
+        return (int32_t)info.dwNumberOfProcessors;
+    }
+#elif defined(_SC_NPROCESSORS_ONLN)
+    long n_sys = sysconf(_SC_NPROCESSORS_ONLN);
+    if (n_sys > 0) {
+        return (int32_t)(n_sys > INT32_MAX ? INT32_MAX : n_sys);
+    }
+#endif
+    return 4;
+}
+
 qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads)
 {
     if (backend < QTAIM_EXEC_SERIAL || backend > QTAIM_EXEC_CUSTOM) {
@@ -50,7 +74,7 @@ qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads)
     if (!ctx) {
         return NULL;
     }
-    int32_t nt = (n_threads <= 0) ? 4 : n_threads;
+    int32_t nt = (n_threads <= 0) ? qtaim_available_processors() : n_threads;
 #ifndef _OPENMP
     if (backend == QTAIM_EXEC_OPENMP) {
         backend = QTAIM_EXEC_OSTHREAD;

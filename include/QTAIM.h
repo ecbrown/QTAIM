@@ -175,6 +175,7 @@ QTAIM_API int32_t qtaim_shell_ncomp(int32_t l, int32_t cart);
 QTAIM_API int32_t qtaim_keith_type_to_lxyz(int32_t ptype, int32_t *lxyz_out3);
 QTAIM_API int32_t qtaim_lxyz_to_keith_type(int32_t lx, int32_t ly, int32_t lz);
 
+/* n_threads <= 0 uses every processor the system reports (4 where it reports none); n_threads == 1 runs serially. */
 QTAIM_API qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads);
 QTAIM_API int32_t    qtaim_ctx_set_custom_executor(qtaim_ctx *ctx, qtaim_executor_fn exec_fn, void *user_pool);
 QTAIM_API int32_t    qtaim_ctx_backend(const qtaim_ctx *ctx);
