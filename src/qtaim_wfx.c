@@ -1951,6 +1951,19 @@ int32_t qtaim_wfx_4c_density_get_state(
     return QTAIM_OK;
 }
 
+int32_t qtaim_wfx_4c_density_get_rdm(const qtaim_wfx_4c_density *density, int32_t *n_spinors_out, int32_t capacity,
+                                     double *re_out, double *im_out)
+{
+    if (!density || !n_spinors_out || (!re_out != !im_out)) return QTAIM_ERR_ARG;
+    *n_spinors_out = density->n_spinors;
+    if (!re_out) return QTAIM_OK;
+    size_t nn = (size_t)density->n_spinors * (size_t)density->n_spinors;
+    if (capacity < 0 || (size_t)capacity < nn) return QTAIM_ERR_RANGE;
+    memcpy(re_out, density->d_re, nn * sizeof(double));
+    memcpy(im_out, density->d_im, nn * sizeof(double));
+    return QTAIM_OK;
+}
+
 static void qtaim_wfx_4c_monom_jet1d(int k, double alpha, double x, int32_t deriv_order, double out[3])
 {
     double e = exp(-alpha * x * x);

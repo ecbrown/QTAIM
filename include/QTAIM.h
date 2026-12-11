@@ -448,6 +448,91 @@ QTAIM_API int32_t qtaim_wfx_4c_density_get_state(
     double *electron_count_out,
     double *rdm_trace_out);
 
+/* Copy the selected state's spinor 1-RDM exactly as the loader read it: element (i, j) of the file's <Real Part> and
+ * <Imag Part> goes to re_out[i * n + j] and im_out[i * n + j], with spinors in the file's order. n_spinors_out is
+ * required and receives n. Pass both arrays NULL to query n; otherwise both are required, and capacity, the length of
+ * each, must be at least n * n (QTAIM_ERR_RANGE if not). */
+QTAIM_API int32_t qtaim_wfx_4c_density_get_rdm(
+    const qtaim_wfx_4c_density *density,
+    int32_t *n_spinors_out,
+    int32_t capacity,
+    double *re_out,  /* nullable together with im_out: [n * n] */
+    double *im_out); /* nullable together with re_out: [n * n] */
+
+/* -------------------------------------------------------------------------
+ * State checks: an exported state against the source program's own data
+ * ------------------------------------------------------------------------- */
+/* These functions compare arrays the caller supplies; reading the source program's files is the caller's task.
+ * Complex matrices are row-major, with real and imaginary parts in separate arrays, and a modulus is hypot(re, im).
+ * Each function returns QTAIM_OK whenever its inputs are valid, whatever the verdict, which is in the report; invalid
+ * or non-finite inputs give QTAIM_ERR_ARG. */
+
+/* The source matrix N is given in the WFX spinor order (n x n), */
+#define QTAIM_STATE_NATIVE_SPINOR 1
+/* or as a real (n/2) x (n/2) Kramers-pair matrix P, expanded to N(2p, 2q) = N(2p+1, 2q+1) = P(p, q)/2 and zero
+ * elsewhere: spinors 2p and 2p+1 form pair p (a spin-free density summed over spin, as for MP2 with nz = 1). */
+#define QTAIM_STATE_NATIVE_KRAMERS_PAIR 2
+
+typedef struct qtaim_state_rdm_report {
+    int32_t n_spinors;
+    int32_t matches;                    /* max_abs_difference <= tolerance */
+    int32_t control_supplied;
+    int32_t control_rejected;           /* a control was supplied and its difference exceeds the tolerance */
+    double  max_abs_difference;         /* max over i, j of |W(i,j) - N(i,j)| */
+    double  control_max_abs_difference; /* the same for the control; 0 when none was supplied */
+    double  wfx_hermiticity;            /* max over i, j of |W(i,j) - conj(W(j,i))| */
+    double  native_hermiticity;         /* the same for N */
+    double  wfx_trace_re, wfx_trace_im;
+    double  native_trace_re, native_trace_im;
+} qtaim_state_rdm_report;
+
+/* Spinor 1-RDM check, for any route that exports one selected state (MP2, CCSDG, COSCI, LUCIAREL): compares the WFX
+ * matrix W (n x n; from qtaim_wfx_4c_density_get_rdm, for instance) with the source program's matrix N, given in
+ * native_form. An optional control, a deliberately wrong matrix in the same form, must be rejected. native_im and
+ * control_im may be NULL for a real matrix and must be NULL in the Kramers-pair form; control_re NULL means no
+ * control. tolerance must be positive. */
+QTAIM_API int32_t qtaim_state_check_rdm(
+    int32_t n_spinors,
+    const double *wfx_re,
+    const double *wfx_im,
+    int32_t native_form,
+    const double *native_re,
+    const double *native_im,  /* nullable */
+    const double *control_re, /* nullable */
+    const double *control_im, /* nullable */
+    double tolerance,
+    qtaim_state_rdm_report *report_out);
+
+typedef struct qtaim_state_spectral_report {
+    int32_t n_negative_occupations;
+    int32_t occupations_admissible; /* negative_occupation_l1 and -occupation_min are <= occupation_bound */
+    int32_t within_bound;           /* residual_max and residual_frobenius <= residual_bound */
+    int32_t n_negative_weights;
+    double  occupation_min, occupation_max;
+    double  negative_occupation_l1; /* minus the sum of the negative occupations */
+    double  residual_max;           /* max over i, j of |R(i,j) - D(i,j)|, with R = V diag(occupations) V^H */
+    double  residual_frobenius;     /* Frobenius norm of R - D */
+    double  residual_bound;         /* 100 DBL_EPSILON n max(1, max over i, j of |D(i,j)|) */
+    double  negative_weight_sum;    /* sum of the negative channel weights */
+} qtaim_state_spectral_report;
+
+/* Spectral check (COSCI): the recorded natural occupations and natural spinors must rebuild the source 1-RDM D
+ * (n x n). V is n x n_support, row-major (V(i,k) at v[i * n_support + k]), with 1 <= n_support <= n. weights are the
+ * signed channel weights (n_weights >= 0, NULL when n_weights is 0); their negative entries are counted and summed.
+ * occupation_bound must be positive. */
+QTAIM_API int32_t qtaim_state_check_spectral(
+    int32_t n,
+    int32_t n_support,
+    const double *d_re,
+    const double *d_im,
+    const double *v_re,
+    const double *v_im,
+    const double *occupations,
+    double occupation_bound,
+    int32_t n_weights,
+    const double *weights, /* nullable when n_weights is 0 */
+    qtaim_state_spectral_report *report_out);
+
 /* Export free-form Wide-WFN (no Fortran *** column overflow) and QTAIM-WFX-3.0 */
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);

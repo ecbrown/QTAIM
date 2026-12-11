@@ -62,6 +62,10 @@ At this interface the scalar loader returns `QTAIM_ERR_UNSUPPORTED` for a WFX wi
 
 `qtaim_wfn_from_geometry` is an RHF/ROHF convenience method with a built-in basis recipe. Its outputs are identified by that model. `qtaim_density_source` accepts a caller's density and analytic Cartesian derivatives for critical-point search. The callback can run on concurrent workers. It must fill the requested jet consistently, and the caller supplies the center coordinates that define the search region. This callback is a topology entry point.
 
+=== Check the selected state
+
+A four-component WFX can carry several state-specific 1-RDMs. `qtaim_wfx_4c_density_load_state` loads one of them by its file-local ordinal and its exact density-kind token, and `qtaim_wfx_4c_density_get_rdm` returns that matrix as the loader read it, row-major in the file's spinor order. Two functions test the exported state against the source program's own data, which the caller reads. `qtaim_state_check_rdm` compares the matrix with the program's matrix, given in spinor order or as a real Kramers-pair matrix that it expands, and reports the largest elementwise difference, both Hermiticity errors and both traces; an optional control, a deliberately wrong matrix, must be rejected. `qtaim_state_check_spectral` tests that recorded natural occupations and natural spinors rebuild the source matrix within a bound of 100 machine epsilons times the dimension times the larger of 1 and the largest element modulus, and it counts the negative occupations and channel weights. Both functions return `QTAIM_OK` for valid input and put the verdict in their report, so a failed comparison is a result, not an error.
+
 [[sec-example]]
 == Worked C caller
 

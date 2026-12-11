@@ -126,6 +126,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_h2p_lchem.c"
   "src/qtaim_cps.c"
   "src/qtaim_inertia.c"
+  "src/qtaim_state_check.c"
 )
 
 # 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
@@ -251,6 +252,7 @@ qtaim_add_c_test_pair(stack1_basis basis)
 qtaim_add_c_test_pair(stack1_integrals_h2p integrals_h2p)
 qtaim_add_c_test_pair(stack1_wfn_formats wfn_formats LOCK wfn_formats_scratch)
 qtaim_add_c_test_pair(stack1_auto_scf auto_scf)
+qtaim_add_c_test_pair(stack1_state_checks state_checks LOCK state_checks_scratch CASES accessor rdm spectral)
 qtaim_add_c_test_pair(stack1_crystals crystals)
 qtaim_add_c_test_pair(stack1_ga44 ga44 PLUGIN)
 qtaim_add_c_test_pair(stack1_h2p_lchem h2p_lchem)
