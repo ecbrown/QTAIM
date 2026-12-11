@@ -35,7 +35,7 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 2. **Basin integration performance and correctness.** In: load balancing (`59ad3ba`; guided chunks, bit for bit) and
    BLAS cutoffs (`fc28f7b`). Next, each needing an OK because last digits change: per-ray precomputation and
    screening of primitives in `qtaim_eval_logdensity` (about 65% of the time); seeding each ray's surface search from
-   its neighbour to cut `qtaim_basin_owner` probes. Also review findings 1, 4 and 6.
+   its neighbor to cut `qtaim_basin_owner` probes. Also review findings 1, 4 and 6.
 3. **State identification for every QC program**: DIRAC first, then OpenMolcas, Dalton, LSDalton, PySCF, CP2K,
    COLUMBUS, Elk, Psi4, ORCA, NWChem, GAMESS (US), Quantum ESPRESSO, ABINIT, CRYSTAL, ADF/AMS, Q-Chem, Molpro,
    ReSpect, BAGEL, FHI-aims, Octopus, GPAW and VASP (LSDalton onward added 2026-12-11; commercial licences to check).
