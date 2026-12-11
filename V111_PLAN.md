@@ -1,8 +1,10 @@
 # AIM 1.11 development
 
-The 1.10 release concentrates on the validated integrator changes.
-The development branch carries the remaining numerical and software
-work. It retains the full DIRAC goal of rerunning configured tests and
+1.10.0 is the natural-atom and IAS release, including the validated
+integrator changes. See [RELEASE_1_10.md](RELEASE_1_10.md) for the shipped
+scope and [HANDOFF.md, Part 1](HANDOFF.md#part-1-1110-campaign-checkpoint)
+for the current resume point. The development branch carries the remaining numerical and
+software work. It retains the full DIRAC goal of rerunning configured tests and
 numbered examples, exporting the intended electronic state, analyzing
 the WFX, and archiving the verified AIM result in HDF5.
 

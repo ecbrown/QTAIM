@@ -33,6 +33,7 @@ qtaimCIntegrateAtomAdaptive::usage = "qtaimCIntegrateAtomAdaptive[spec, atom, nT
 qtaimCIntegrateAttractorBasin::usage = "qtaimCIntegrateAttractorBasin[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls the C17 Biegler–König default qtaim_integrate_attractor_basin_flat; an eligible whole-molecule failure may use the flagged legacy ray fallback.";
 qtaimCIntegrateAttractorBasinRay::usage = "qtaimCIntegrateAttractorBasinRay[spec, attractorXYZ, target, nTheta, nPhi, tolN, maxRays, backend, nThreads] calls qtaim_integrate_attractor_basin_ray_flat for parity with the native Wolfram legacy ray integrator.";
 qtaimCIntegrateDensityBasins::usage = "qtaimCIntegrateDensityBasins[spec, nTheta, nPhi, tolN, maxRays, maxBasins, backend, nThreads] calls the C17 Biegler–König default qtaim_integrate_density_basins_flat, which may use its flagged legacy ray fallback: one basin per maximum listed by the sampled critical-point search, with no completeness guarantee (no Wolfram-native mirror).";
+qtaimCIntegrateDensityBasinsFlowSym::usage = "qtaimCIntegrateDensityBasinsFlowSym[spec, symMode, maxBasins, backend, nThreads, cpOptions, flowOptions] calls qtaim_integrate_density_basins_flow_sym (C1 or MAXIMAL); returns the started-representative count and documents inherited diagnostics for projected partner rows. MAXIMAL requires the C exact signed-coordinate certificate and may fall back to C1. No Wolfram-native BK flow/symmetry implementation is provided.";
 qtaimCIntegrateBasins::usage = "qtaimCIntegrateBasins[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_flat in libqtaim.";
 qtaimCIASGaussMaxwellZeroODE::usage = "qtaimCIASGaussMaxwellZeroODE[spec, atomCup, atomOther, rBallBohr, nCheb, mFourier, backend, nThreads] calls qtaim_ias_gauss_maxwell_zero_ode_flat in libqtaim.";
 qtaimCIntegrateBasinsZeroODE::usage = "qtaimCIntegrateBasinsZeroODE[spec, nTheta, nPhi, nRad, computeIQA, backend, nThreads] calls qtaim_integrate_basins_zero_ode_flat, the compatibility entry point for ordinary steepest-ascent basin integration in libqtaim.";
@@ -53,6 +54,33 @@ If[!AssociationQ[$ffiSigs], $ffiSigs = <||>];
 ptrDoubleType = "RawPointer"::["CDouble"];
 ptrInt32Type  = "RawPointer"::["CInt"];
 ptrByteType   = "RawPointer"::["UnsignedInteger8"];
+
+(* Inline fixed-width C records used by qtaim_integrate_density_basins_flow_sym. Array members have the same
+   layout as nested homogeneous product types in the Wolfram FFI. *)
+cpSearchOptionsFFIType = {"CDouble", "CDouble", "CInt", "CInt"};
+flowOptionsFFIType = {"CDouble", "CDouble", "CDouble", "CInt", "CInt"};
+cpSearchReportFFIType = {
+  "CInt", "CInt", "CInt", {"CInt", "CInt", "CInt", "CInt"},
+  "CInt", "CInt", "CInt", "CInt", "CInt", "CInt",
+  "Integer64", "Integer64", "Integer64", "Integer64", "CDouble",
+  {"CDouble", "CDouble", "CDouble"}, {"CDouble", "CDouble", "CDouble"}, "CDouble"};
+densityBasinsReportFFIType = Join[ConstantArray["CInt", 8], ConstantArray["CDouble", 5], {cpSearchReportFFIType}];
+basinFlowResultFFIType = {
+  "CInt", "CInt", "CInt", "CInt", "CInt", "CInt", "CDouble",
+  {"CDouble", "CDouble", "CDouble"}, {"CDouble", "CDouble", "CDouble"},
+  "CDouble", "CDouble", "CDouble", {"CDouble", "CDouble", "CDouble"},
+  "CDouble", "CDouble", "CDouble",
+  ConstantArray["CDouble", 6], ConstantArray["CDouble", 6], ConstantArray["CDouble", 6],
+  "CDouble", "CDouble", "Integer64", "Integer64", "CInt"};
+ptrCPSearchOptionsType = "RawPointer"::[cpSearchOptionsFFIType];
+ptrFlowOptionsType = "RawPointer"::[flowOptionsFFIType];
+ptrDensityBasinsReportType = "RawPointer"::[densityBasinsReportFFIType];
+ptrBasinFlowResultType = "RawPointer"::[basinFlowResultFFIType];
+
+zeroFFIField["CDouble"] := 0.0;
+zeroFFIField[_String] := 0;
+zeroFFIField[t_List] := zeroFFIStruct[t];
+zeroFFIStruct[t_List] := zeroFFIField /@ t;
 
 $ffiSigs = <|
   "verMaj"        -> {"qtaim_version_major", {} -> "CInt"},
@@ -112,6 +140,9 @@ $ffiSigs = <|
   "densityBasinsFlat" -> {"qtaim_integrate_density_basins_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer", "CInt", "CInt", "CDouble", "Integer64", "CInt",
       ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
+  "densityBasinsFlowSym" -> {"qtaim_integrate_density_basins_flow_sym", {
+      "OpaqueRawPointer", "OpaqueRawPointer", ptrCPSearchOptionsType, ptrFlowOptionsType, "CInt", "CInt",
+      ptrBasinFlowResultType, ptrDensityBasinsReportType, ptrInt32Type} -> "CInt"},
   "integrateBasinsFlat" -> {"qtaim_integrate_basins_flat", {
       "OpaqueRawPointer", "OpaqueRawPointer",
       "CInt", "CInt", "CInt", "CInt",
@@ -696,6 +727,105 @@ qtaimCIntegrateDensityBasins[spec_Association, nTheta_Integer: 24, nPhi_Integer:
           "report" -> basinReportC[reps[[i]]]|>, {i, n}]|>
     ]
   ]
+];
+
+qtaimCFlowSymModeCode[0 | "C1"] := 0;
+qtaimCFlowSymModeCode[1 | "MAXIMAL"] := 1;
+qtaimCFlowSymModeCode[_] := Missing["InvalidFlowSymmetryMode"];
+qtaimCFlowSymModeName[0] := "C1";
+qtaimCFlowSymModeName[1] := "MAXIMAL";
+
+cpSearchReportFlowC[r_List] := <|
+  "flags" -> Round[r[[1]]], "nFound" -> Round[r[[2]]], "nWritten" -> Round[r[[3]]],
+  "countsNBRC" -> Round[r[[4 ;; 7]]], "euler" -> Round[r[[8]]],
+  "nDegenerate" -> Round[r[[9]]], "nLocalTestFailed" -> Round[r[[10]]],
+  "rounds" -> Round[r[[11]]], "nNewLastRound" -> Round[r[[12]]], "sourceStatus" -> Round[r[[13]]],
+  "nSeeds" -> Round[r[[14]]], "nUnconverged" -> Round[r[[15]]],
+  "nLeftRegion" -> Round[r[[16]]], "nBelowFloor" -> Round[r[[17]]], "rhoFloor" -> r[[18]],
+  "boxLo" -> r[[19 ;; 21]], "boxHi" -> r[[22 ;; 24]], "boxFaceRhoMax" -> r[[25]]|>;
+
+densityBasinsFlowReportC[r_List] := <|
+  "flags" -> Round[r[[1]]], "nAttractors" -> Round[r[[2]]], "nNuclear" -> Round[r[[3]]],
+  "nNonNuclear" -> Round[r[[4]]], "nBasins" -> Round[r[[5]]],
+  "nNucleiWithoutAttractor" -> Round[r[[6]]], "nNucleiWithSeveral" -> Round[r[[7]]],
+  "nUnconvergedBasins" -> Round[r[[8]]], "sumN" -> r[[9]], "nElectrons" -> r[[10]],
+  "closureResidual" -> r[[11]], "sumL" -> r[[12]], "maxAbsL" -> r[[13]],
+  "search" -> cpSearchReportFlowC[r[[14 ;; 38]]]|>;
+
+basinFlowResultC[r_List] := <|
+  "attractorIndex" -> Round[r[[1]]], "atomIndex" -> Round[r[[2]]], "status" -> Round[r[[3]]],
+  "converged" -> (Round[r[[4]]] != 0), "launchSamplesPassed" -> (Round[r[[5]]] != 0),
+  "nFailedStreams" -> Round[r[[6]]], "nuclearCharge" -> r[[7]],
+  "attractorXYZ" -> r[[8 ;; 10]], "momentOriginXYZ" -> r[[11 ;; 13]],
+  "betaRadius" -> r[[14]], "N" -> r[[15]], "q" -> r[[16]], "dipole" -> r[[17 ;; 19]],
+  "G" -> r[[20]], "K" -> r[[21]], "L" -> r[[22]],
+  "estimatedError" -> r[[23 ;; 28]], "estimatedAngularError" -> r[[29 ;; 34]],
+  "estimatedRadialError" -> r[[35 ;; 40]], "minimumLaunchOutward" -> r[[41]],
+  "maximumFlowParameter" -> r[[42]], "nStreams" -> Round[r[[43]]],
+  "nFlowSteps" -> Round[r[[44]]], "nAngularPatches" -> Round[r[[45]]]|>;
+
+qtaimCIntegrateDensityBasinsFlowSym[
+  spec_Association,
+  symMode_: "MAXIMAL",
+  maxBasins_Integer: 64,
+  backend_Integer: 2,
+  nThreads_Integer: 4,
+  cpOptions_Association: <||>,
+  flowOptions_Association: <||>
+] := Module[{mode, cpVals, flowVals, flowFn, result},
+  mode = qtaimCFlowSymModeCode[symMode];
+  If[!IntegerQ[mode], Return[Failure["InvalidFlowSymmetryMode", <|"Mode" -> symMode|>], Module]];
+  If[maxBasins < 1 || maxBasins > 2147483647,
+    Return[Failure["InvalidMaxBasins", <|"Value" -> maxBasins|>], Module]];
+  If[!StringQ[$ffiLibPath], Return[Failure["NoLibraryLoaded", <||>], Module]];
+
+  cpVals = {Lookup[cpOptions, "rhoFloor", 0.0], Lookup[cpOptions, "boxMargin", 0.0],
+    Lookup[cpOptions, "maxRounds", 0], 0};
+  flowVals = {Lookup[flowOptions, "densityCutoff", 0.0], Lookup[flowOptions, "flowStepTolerance", 0.0],
+    Lookup[flowOptions, "populationTolerance", 0.0], Lookup[flowOptions, "maxAngularPatches", 0],
+    Lookup[flowOptions, "maxRadialPanels", 0]};
+  If[!AllTrue[Take[cpVals, 2], NumericQ[#] && Element[N[#], Reals] &] || !IntegerQ[cpVals[[3]]] ||
+      !AllTrue[Take[flowVals, 3], NumericQ[#] && Element[N[#], Reals] &] ||
+      !AllTrue[flowVals[[4 ;; 5]], IntegerQ] ||
+      !AllTrue[{cpVals[[3]], flowVals[[4]], flowVals[[5]]}, -2147483648 <= # <= 2147483647 &],
+    Return[Failure["InvalidFlowOptions", <|"CriticalPointOptions" -> cpOptions, "FlowOptions" -> flowOptions|>], Module]];
+
+  (* Resolve this new symbol only when called so loading the bridge remains compatible with older libqtaim builds. *)
+  flowFn = Quiet@Check[ffi["densityBasinsFlowSym"], $Failed];
+  If[flowFn === $Failed || FailureQ[flowFn],
+    Return[Failure["DensityBasinsFlowSymUnavailable", <|"Library" -> $ffiLibPath|>], Module]];
+
+  result = withCWfn[spec, Function[{wfnPtr}, Module[
+    {ctx, pCP, pFlow, pBasins, pReport, pUnique, rc, reportRaw, report, nBasins, unique,
+     rows, basins, summary},
+    ctx = ffi["ctxCreate"][backend, nThreads];
+    If[NullRawPointerQ[ctx], Return[Failure["CContextCreationFailed", <||>], Module]];
+    pCP = RawMemoryExport[{cpVals}, cpSearchOptionsFFIType];
+    pFlow = RawMemoryExport[{flowVals}, flowOptionsFFIType];
+    pBasins = RawMemoryExport[ConstantArray[zeroFFIStruct[basinFlowResultFFIType], maxBasins], basinFlowResultFFIType];
+    pReport = RawMemoryExport[{zeroFFIStruct[densityBasinsReportFFIType]}, densityBasinsReportFFIType];
+    pUnique = allocZeroInt32[1];
+    Internal`WithLocalSettings[Null,
+      rc = flowFn[ctx, wfnPtr, pCP, pFlow, mode, maxBasins, pBasins, pReport, pUnique];
+      reportRaw = Flatten[RawMemoryRead[pReport]];
+      report = densityBasinsFlowReportC[reportRaw];
+      nBasins = report["nBasins"];
+      unique = First[RawMemoryImport[pUnique, {"List", 1}]];
+      If[!MemberQ[{0, -6}, rc],
+        Return[Failure["CDensityBasinsFlowSymError", <|"Code" -> rc, "nUniqueComputed" -> unique,
+          "report" -> report|>], Module]];
+      (* This pointer is typed as a C record array, so RawMemoryRead offsets count records. *)
+      rows = Table[Flatten[RawMemoryRead[pBasins, i - 1]], {i, nBasins}];
+      basins = basinFlowResultC /@ rows;
+      summary = <|"status" -> rc, "requestedSymmetryMode" -> qtaimCFlowSymModeName[mode],
+        "nUniqueComputed" -> unique, "report" -> report, "basins" -> basins,
+        "projectedPartnerDiagnosticsNote" ->
+          "On projected partner rows, launch status, beta radius, maximum flow parameter, minimum launch value, and error estimates are inherited from the representative; stream, step, patch, and failure counts are zero. These are not independent checks or estimates."|>;
+      summary,
+      ffi["ctxDestroy"][ctx]
+    ]
+  ]]];
+  result
 ];
 
 qtaimCIntegrateBasins[
