@@ -4520,3 +4520,40 @@ balance laws for every region.
 
 For the site: an essay may present this as a scientific assessment of the variational derivation in the literature,
 without the history of the field (see the orthodoxy-essay tone in the project notes).
+
+### Is integrating the Lagrangian density to obtain L(Omega) a problem? (2026-12-11)
+
+
+The maintainer asked whether the step from the Lagrangian density to the atomic Lagrangian, L(Omega) as the integral
+of the density over the region, is itself a flaw. It is not; the integral is well defined. What fails is what is
+integrated and what is concluded from it.
+
+For a stationary Schrodinger state the Lagrangian density in the form used by the variational derivation is, on
+solutions, a total divergence, -(hbar^2/4m) times the Laplacian of rho. Its integral over a region is a surface flux:
+L(Omega) = -(hbar^2/4m) times the integral of grad rho . n over the boundary. The technical points are sound: the
+cusp at a nucleus is integrable and the flux through a small sphere about it vanishes as the sphere shrinks (the
+punctured basin); the integral converges over outer basins of infinite volume because rho decays exponentially; the
+surface passes through bond critical points without harm.
+
+- **The integrand is a divergence, so L(Omega) depends only on the boundary.** That makes L(Omega) = 0 a clean
+  closure check, and it is why the value cannot select the boundary: zero net flux holds for many regions
+  (netFlux_zero_not_unique). The derivation therefore imposes the pointwise condition grad rho . n = 0, which does
+  not follow from the integral.
+
+- **The integrand depends on the representative.** Adding a divergence div K leaves the physics unchanged and adds
+  the flux of K to L(Omega), a different flux and a different zero set. The zero-flux condition comes from one
+  representative (exists_const_regional_value proves the constant case on a fixed region). The site's commentary on
+  Anderson and Ayers concerns the same divergence freedom.
+
+- **In the relativistic theory the integral carries no information.** The first-order Dirac Lagrangian vanishes
+  pointwise on solutions (Bridge.lagrangian_zero_of_diracAt), so L(Omega) = 0 for every region. A zero-flux condition
+  for J0 appears only with a particular second-order representative and under narrow conditions (a smooth eigenstate
+  in a static scalar potential, a held regular surface, real-amplitude variations).
+
+- **For time-dependent states the density on solutions is not a pure divergence,** the regional action has volume
+  terms, and the flux reading is lost.
+
+What survives: L(Omega) computed and reported for each atom is a sound numerical diagnostic, close to zero exactly
+when the computed surface is close to a zero-flux surface, and the library keeps it in that role (closure and
+L(Omega) reported as computed). What fails is reading the integrated value as the criterion that defines the atom; it
+checks a boundary chosen by other means, which the selector postulate and the determination theorem supply.
