@@ -221,3 +221,11 @@ VERDICT: FAIL
 Blocking R1-1: The requested floor-crossing regression test is missing.
 Blocking R1-3, MEDIUM: Gradient-product underflow leaves rounding-level ascent failures unresolved.
 Blocking R1-7, LOW: The C++17 header gate and targeted ascent regression coverage remain missing.
+
+### A check of the one MEDIUM finding, run the same day
+The constructed density of the finding, run on the branch's library by a scratch program that was not committed:
+rho = C exp(-F), F = A (x^2 - b^2)^2 + y^2/2 + eps (z^2 - a^2)^2, with A = 3.125e6, b = 2e-4, a = 1e-3, eps = 4e-5,
+nine centers at the critical points and a floor of C/2. At every scale the search lists 4 maxima, 4 bond points and
+1 ring point (sum 1). `QTAIM_CPS_SEPARATE_REGIONS` (256) is clear for C = 1, 1e-50 and 1e-100 and set for C = 1e-150 and
+1e-159, although the region is one ball: the finding is reproduced. The flags 4 and 8 are set at every scale, C = 1
+included.
