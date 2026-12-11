@@ -1,0 +1,235 @@
+<title>Glossary · AIM</title>
+<meta name="description" content="The terms of atoms in molecules in the order of the argument: the calculation, the action and its balance laws, the selector and the atoms, the molecular graph, and the atomic properties." />
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Guide · Glossary</div>
+  <h1>Glossary</h1>
+  <p class="lede">The terms used on this site, in the order of the argument. A quantum-chemistry calculation supplies the fields. The action gives balance laws that hold for every region. A selector field determines the atoms. The atomic properties are integrals over those atoms.</p>
+</header>
+
+<section class="prose-sec" aria-labelledby="reading">
+  <h2 id="reading">How to read the glossary</h2>
+  <p>The entries follow the argument in six parts, so the glossary can be read from beginning to end. Standard terms are given as Bader (1990) and McQuarrie (2008) define them. Where this project changes a term, a note headed <em>In this project</em> says what changes and why. The index at the end lists every term alphabetically. Atomic units are used throughout unless ħ and m are written out.</p>
+</section>
+
+<section class="prose-sec" aria-labelledby="calculation">
+  <h2 id="calculation">1. The calculation</h2>
+  <p>An analysis of atoms in molecules starts from a state computed by a quantum-chemistry program. The program knows nothing about atoms in molecules. It supplies a state and the fields derived from it, and the analysis takes those fields as given. The terms in this part name what the program provides, and how the analysis makes sure that it uses the state the program reports.</p>
+  <dl class="glossary">
+    <dt id="wavefunction"><dfn>Wavefunction</dfn>, state</dt>
+    <dd>The wavefunction Ψ of N electrons is a function of the space and spin coordinates of all the electrons, and |Ψ|² is the probability density for finding them at those coordinates. A stationary state is an eigenfunction of the Hamiltonian (McQuarrie 2008). A program that computes several states labels each by its energy order, the <em>root</em>, and by its symmetry.</dd>
+
+    <dt id="born-oppenheimer"><dfn>Born–Oppenheimer approximation</dfn></dt>
+    <dd>Nuclei are much heavier than electrons, so the electronic problem is solved with the nuclei held fixed. The electronic energy as a function of the nuclear positions is the potential energy surface on which the nuclei move (McQuarrie 2008).
+      <div class="callout bridge"><b>In this project.</b> The clamped-nucleus model is written ℒ<sub>BO</sub> and its energy E<sub>BO</sub>. A calculation that corrects the nuclear masses at a fixed geometry still has no quantum nuclear coordinates, and therefore no nuclear density matrix.</div></dd>
+
+    <dt id="basis-set"><dfn>Basis set</dfn>, Gaussian primitive</dt>
+    <dd>Molecular orbitals are expanded in a finite set of functions centered on the nuclei. A Cartesian Gaussian primitive about a center is x<sup>a</sup>y<sup>b</sup>z<sup>c</sup> e<sup>−αr²</sup>, and a contracted function is a fixed sum of primitives (McQuarrie 2008). The library evaluates the density and its derivatives analytically from the primitives.</dd>
+
+    <dt id="correlation"><dfn>Hartree–Fock theory</dfn> and <dfn>electron correlation</dfn></dt>
+    <dd>Hartree–Fock theory approximates the state by one Slater determinant whose orbitals are optimized self-consistently. The correlation energy is the difference between the exact nonrelativistic energy and the Hartree–Fock energy. Configuration interaction, many-body perturbation theory (MP2) and coupled-cluster theory recover part of it (McQuarrie 2008).</dd>
+
+    <dt id="density"><dfn>Electron density</dfn> ρ(<b>r</b>)</dt>
+    <dd>ρ(<b>r</b>) = N∫|Ψ|² dτ′, where the integral runs over the spins of all the electrons and the positions of all but one. It is the number of electrons per unit volume at <b>r</b>, and its integral over all space is N (Bader 1990). In a basis of functions χ<sub>μ</sub> it is ρ(<b>r</b>) = Σ<sub>μν</sub> D<sub>μν</sub> χ<sub>μ</sub>(<b>r</b>) χ<sub>ν</sub>(<b>r</b>), with D the one-particle density matrix.
+      <div class="callout bridge"><b>In this project.</b> The electron density is the nonrelativistic case of the selector field, the field whose gradient determines the atoms (see <a href="#selector">selector</a>).</div></dd>
+
+    <dt id="density-matrix"><dfn>One-particle density matrix</dfn>, natural orbitals</dt>
+    <dd>The first-order density matrix Γ<sup>(1)</sup>(<b>r</b>, <b>r</b>′) has the density as its diagonal (Bader 1990). Its eigenfunctions are the natural orbitals and its eigenvalues their occupation numbers, which lie between 0 and 1 for spin orbitals (Löwdin 1955).
+      <div class="callout bridge"><b>In this project.</b> Matrices for particles of different species and of different order are kept apart: γ<sub>s</sub><sup>(1)</sup> for species s, Γ<sub>st</sub><sup>(2)</sup> for a pair of species. The density matrix exported for a selected state is compared with the program's own matrix before any analysis (see <a href="#state-check">state check</a>).</div></dd>
+
+    <dt id="pair-density"><dfn>Pair density</dfn></dt>
+    <dd>The pair density ρ(<b>r</b><sub>1</sub>, <b>r</b><sub>2</sub>), the diagonal of the second-order density matrix Γ<sup>(2)</sup>, is the probability density for finding one electron at <b>r</b><sub>1</sub> and another at <b>r</b><sub>2</sub> (Bader 1990). Exchange and correlation make it differ from the product ρ(<b>r</b><sub>1</sub>)ρ(<b>r</b><sub>2</sub>).</dd>
+
+    <dt id="current"><dfn>Current density</dfn> <b>j</b>(<b>r</b>)</dt>
+    <dd><b>j</b>(<b>r</b>) = (ħ/2mi) N∫(Ψ*∇Ψ − Ψ∇Ψ*) dτ′. With the density it satisfies the continuity equation ∂ρ/∂t + ∇·<b>j</b> = 0 (Bader 1990). It vanishes for a real stationary state.</dd>
+
+    <dt id="selected-state"><dfn>Selected state</dfn>: root, symmetry and density kind</dt>
+    <dd>A program can compute several states, and for each several densities. The selected state is named by its root, its symmetry and its density kind, such as the unrelaxed or the relaxed density. The exported file records this identity, and the analysis rejects a file whose identity does not match the program's own record.</dd>
+
+    <dt id="relaxed-density"><dfn>Relaxed</dfn> and <dfn>unrelaxed density</dfn></dt>
+    <dd>The unrelaxed density is the expectation value of the density operator in the computed state. The relaxed density is the derivative of the energy with respect to a perturbation that couples to the density, and it includes the response of the orbitals; it is obtained, for example, from the Z-vector equations. For a fully variational method the two coincide.</dd>
+
+    <dt id="wfx"><dfn>WFX file</dfn></dt>
+    <dd>A text format for wavefunctions, introduced with the AIMAll program. It lists the nuclei, the Gaussian primitives, the orbitals and their occupations. The files used here also carry relativistic spinor blocks and the density matrices of selected states, with a record of how each was produced.</dd>
+
+    <dt id="dirac-spinor"><dfn>Dirac spinor</dfn>, four-component and two-component methods</dt>
+    <dd>Relativistic quantum chemistry describes an electron by a four-component Dirac spinor ψ, with two large and two small components. Two-component methods fold the small components into the large ones.</dd>
+
+    <dt id="kramers-pair"><dfn>Kramers pair</dfn></dt>
+    <dd>Two spinors related by time reversal. Without a magnetic field the two have the same energy, and in a closed-shell state they are occupied together. A Kramers-restricted density matrix can be written over pairs instead of spinors.</dd>
+
+    <dt id="j0"><dfn>Electron number density</dfn> J<sup>0</sup> = ψ<sup>†</sup>ψ</dt>
+    <dd>The time component of the Dirac four-current: the number of electrons per unit volume, summed over all four components of the spinor. Its nonrelativistic limit is ρ. For electron charge −1 the electron charge density is −J<sup>0</sup>, so J<sup>0</sup> enters, with that sign, the source of Maxwell's equations. It is never negative and can vanish; it is not claimed to be strictly positive.
+      <div class="callout bridge"><b>In this project.</b> J<sup>0</sup>, taken in the rest frame of the nuclei, is the default selector field (register entry E9). It is a different field from the multicomponent Γ<sub>MC</sub> below.</div></dd>
+
+    <dt id="gamma-fields"><dfn>Γ<sub>MC</sub></dfn> and <dfn>Γ<sub>e</sub></dfn></dt>
+    <dd>Γ<sub>MC</sub>(<b>r</b>) = Σ<sub>s</sub> (m<sub>e</sub>/m<sub>s</sub>) ρ<sub>s</sub><sup>(1)</sup>(<b>r</b>) is the mass-weighted sum of the one-particle densities of all particle species in a nonrelativistic multicomponent calculation. Γ<sub>e</sub>(<b>r</b>) = J<sub>e</sub><sup>0</sup>(<b>r</b>) is the relativistic electron density. Both are never negative and may vanish, and the two are not the same field.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="action">
+  <h2 id="action">2. The action and its balance laws</h2>
+  <p>The equations of quantum mechanics follow from a stationary action. Bader used Schwinger's form of this principle to characterize an atom as an open system. This project uses the action for what it supplies everywhere, balance laws for any region, and leaves the choice of the region to the selector of part 3.</p>
+  <dl class="glossary">
+    <dt id="lagrangian"><dfn>Lagrangian density</dfn> ℒ and <dfn>action</dfn></dt>
+    <dd>A Lagrangian density is a function of the fields and their derivatives, and the action is its integral over space and time. Requiring the action to be stationary under variations of the fields gives the field equations, Schrödinger's or Dirac's. On this site calligraphic ℒ denotes a density and upright L its integral over a region.</dd>
+
+    <dt id="stationary-action"><dfn>Principle of stationary action</dfn></dt>
+    <dd>Schwinger's form of the principle relates the variation of the action to generators that act on its boundaries in time (Schwinger 1951). Bader extended it to a region of space. For a region bounded by a zero-flux surface the principle gives the region's equation of motion and its virial and force theorems, which makes the region a proper open system (Bader 1990).
+      <div class="callout bridge"><b>In this project.</b> The value of the action over a region does not pick out the atoms. Proved: on a fixed region of finite volume, a constant added to the Lagrangian density sets the regional value to any number and changes no field equation, and in positive dimension that constant is a divergence; the first-order Dirac matter Lagrangian vanishes on its solutions, so every region gives zero. The action supplies balance laws for every region; the atoms come from the selector. No general impossibility theorem for the full Dirac–Maxwell action is claimed.</div></dd>
+
+    <dt id="kinetic-densities"><dfn>Kinetic energy densities</dfn> G(<b>r</b>) and K(<b>r</b>)</dt>
+    <dd>G(<b>r</b>) = (ħ²/2m) N∫∇Ψ*·∇Ψ dτ′ and K(<b>r</b>) = −(ħ²/4m) N∫(Ψ*∇²Ψ + Ψ∇²Ψ*) dτ′. Both integrate to the kinetic energy over all space, and they differ by a Laplacian: K(<b>r</b>) − G(<b>r</b>) = −(ħ²/4m)∇²ρ(<b>r</b>) (Bader 1990). G is never negative; K can be.</dd>
+
+    <dt id="laplacian"><dfn>Laplacian of the density</dfn> ∇²ρ</dt>
+    <dd>Where ∇²ρ &lt; 0 the density is locally concentrated, and where ∇²ρ &gt; 0 it is locally depleted (Bader 1990). In an atom the Laplacian shows alternating shells of concentration and depletion; in a molecule the outer shell of concentration, the valence shell charge concentration, has local maxima that correspond to bonded and nonbonded electron pairs. For heavy atoms the Laplacian does not resolve every outer shell (Shi and Boyd 1988), so the sign pattern of the valence region is read with care.</dd>
+
+    <dt id="atomic-lagrangian"><dfn>Atomic Lagrangian</dfn> L(Ω)</dt>
+    <dd>L(Ω) = −(ħ²/4m)∫<sub>Ω</sub>∇²ρ dτ = −(ħ²/4m)∮<sub>S(Ω)</sub>∇ρ·<b>n</b> dS, by the divergence theorem. It vanishes for a region bounded by a zero-flux surface, and then K(Ω) = G(Ω) = T(Ω), the kinetic energy of the atom (Bader 1990).
+      <div class="callout bridge"><b>In this project.</b> The library reports L(Ω) for each atom as computed. A value away from zero measures the error of the surface or of the integration; it is never set to zero.</div></dd>
+
+    <dt id="atomic-virial"><dfn>Atomic virial theorem</dfn>, atomic energy E(Ω)</dt>
+    <dd>For a stationary state and a region bounded by a zero-flux surface, 2T(Ω) = −𝒱(Ω), where the virial 𝒱(Ω) includes the contribution of the surface. At an equilibrium geometry, where no forces act on the nuclei, the atomic energy is E(Ω) = −T(Ω), and the atomic energies add up to the molecular energy (Bader 1990).</dd>
+
+    <dt id="force-stress"><dfn>Ehrenfest force</dfn> and <dfn>stress tensor</dfn></dt>
+    <dd>The force on the electrons of an atom is the flux of the quantum-mechanical stress tensor σ through its surface, F(Ω) = −∮<sub>S(Ω)</sub> σ·<b>n</b> dS, and the trace of σ gives the virial field (Bader 1990).</dd>
+
+    <dt id="balance-law"><dfn>Balance law</dfn> on a moving boundary</dt>
+    <dd>A density q with current <b>j</b> and source s obeys ∂<sub>t</sub>q + ∇·<b>j</b> = s. For a region whose boundary moves with outward normal speed u<sub>n</sub>, the number N = ∫<sub>Ω</sub> q changes as dN/dt = ∫<sub>Ω</sub> s − ∮<sub>∂Ω</sub>(<b>j</b>·<b>n</b> − q u<sub>n</sub>) dS (the Reynolds transport theorem). The surface term counts both the current across the boundary and the motion of the boundary.
+      <div class="callout bridge"><b>In this project.</b> When the state changes in time the interatomic surface moves, and the population of an atom follows this balance. A surface that is a zero-flux surface at each instant can still have a current across it.</div></dd>
+
+    <dt id="lchem"><dfn>ℒ<sub>chem</sub></dfn> and <dfn>ℒ<sub>BO</sub></dfn></dt>
+    <dd>ℒ<sub>chem</sub> is the Lagrangian density of a stated chemical model: relativistic electrons, the electromagnetic field and, where included, quantum nuclei. ℒ<sub>BO</sub> is its clamped-nucleus special case. The full model is a research target: parts of its derivation and validation are open.</dd>
+
+    <dt id="g-chem"><dfn>𝒢<sub>chem</sub></dfn></dt>
+    <dd>Script 𝒢 denotes a geometric (Clifford) algebra, in the sense of Hestenes; plain G remains the kinetic energy density. 𝒢<sub>chem</sub> = 𝒢<sub>0</sub> ⊞ 𝒢<sub>AIM</sub> is a research proposal: 𝒢<sub>0</sub> holds the calculation, whatever program produced it, and 𝒢<sub>AIM</sub> the analysis into open systems carried out on it. The proposal is not implemented in the library.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="atoms">
+  <h2 id="atoms">3. The selector and the atoms</h2>
+  <p>A partition of a molecule into atoms needs a rule. Bader's rule follows the gradient of the electron density: from almost every point a path of steepest ascent leads to a maximum, and the points whose paths reach the same maximum form an atom. This project states the rule as a postulate about a selector field, and proves what the rule determines.</p>
+  <dl class="glossary">
+    <dt id="gradient-path"><dfn>Gradient vector field</dfn>, <dfn>gradient path</dfn></dt>
+    <dd>The gradient ∇ρ(<b>r</b>) points in the direction of steepest increase of the density. A gradient path is a curve <b>r</b>(s) with d<b>r</b>/ds = ∇ρ(<b>r</b>(s)). Exactly one gradient path passes through each point that is not a critical point, and each path begins and ends at critical points or at infinity (Bader 1990).</dd>
+
+    <dt id="critical-point"><dfn>Critical point</dfn>, rank and signature</dt>
+    <dd>A point where ∇ρ = 0. The eigenvalues λ<sub>1</sub> ≤ λ<sub>2</sub> ≤ λ<sub>3</sub> of the Hessian matrix there classify it: the rank ω is the number of nonzero eigenvalues, the signature σ the sum of their signs, and the pair is written (ω, σ). In three dimensions there are four nondegenerate kinds: (3, −3), a local maximum; (3, −1), a bond critical point; (3, +1), a ring critical point; (3, +3), a cage critical point (Bader 1990).</dd>
+
+    <dt id="attractor"><dfn>Attractor</dfn>, nuclear and non-nuclear</dt>
+    <dd>A (3, −3) critical point attracts the gradient paths of its neighborhood. In most molecules the maxima of ρ lie at the nuclei, where the density has a cusp. A maximum away from any nucleus is a non-nuclear attractor; the midpoint of Li<sub>2</sub> is an example (Bader 1990).
+      <div class="callout bridge"><b>In this project.</b> The proofs assume a continuously differentiable field, which a cusp is not. A point nucleus is therefore outside their hypotheses, and this limit is recorded as a regularity entry of the register.</div></dd>
+
+    <dt id="basin"><dfn>Basin</dfn></dt>
+    <dd>The basin of an attractor is the set of points whose gradient paths end at it (Bader 1990).</dd>
+
+    <dt id="zero-flux-surface"><dfn>Zero-flux surface</dfn>, <dfn>interatomic surface</dfn></dt>
+    <dd>A surface S(Ω) with ∇ρ(<b>r</b>)·<b>n</b>(<b>r</b>) = 0 at each of its points <b>r</b>, <b>n</b> being the unit normal. An interatomic surface is formed by the gradient paths that end at a bond critical point, and it separates two neighboring basins (Bader 1990). On this site the boundary between atoms is called the interatomic surface, the zero-flux surface or the basin boundary.</dd>
+
+    <dt id="atom"><dfn>Atom in a molecule</dfn></dt>
+    <dd>An atom is an attractor together with its basin. Equivalently, it is a region of space that contains one nucleus and is bounded by zero-flux surfaces (Bader 1990).
+      <div class="callout bridge"><b>In this project.</b> The atom is the basin that the selector field determines (register entry E9). For the nonrelativistic electron density the selector gives Bader's atoms. The zero-flux condition holds on the basin boundary because gradient paths do not cross it: it is a property of the basins, not a separate rule.</div></dd>
+
+    <dt id="selector"><dfn>Selector</dfn>, selector field</dt>
+    <dd>The scalar field whose gradient flow defines the basins. Register entry E9 states the project's choice: the atoms of a Dirac–Maxwell system are the basins of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei, each labeled by its maximum, nuclear or not. The choice is motivated by the role of J<sup>0</sup> in Maxwell's equations; it is a postulate, not a derived result. The library treats the selector as a plug-in, with J<sup>0</sup> as the default.</dd>
+
+    <dt id="determination"><dfn>Determination of the atoms</dfn></dt>
+    <dd>What the selector rule fixes, as proved in Lean (lean/QtaimProofs/SelectorDetermination.lean). Take a gradient field that is continuously differentiable, bounded and Lipschitz on all of space, and whose paths from almost every point end at a maximum. An open region that no gradient path enters or leaves, which contains a maximum a and no other maximum in its closure, then coincides with the basin of a except on a set of zero volume. The proofs label basins by peaks, critical points at positive density with no direction of positive curvature; a peak need not be a maximum. They also show that the tested criteria of regional value and net flux do not fix the atom: in a periodic model, regions with zero net flux exist both with and without a maximum.</dd>
+
+    <dt id="rest-frame"><dfn>Rest frame of the nuclei</dfn></dt>
+    <dd>J<sup>0</sup> is the time component of a four-vector, so its value depends on the frame of reference. The selector takes it in the frame in which the nuclei are at rest, which supplies the spatial gradient. For moving nuclei the choice of frame is not settled.</dd>
+
+    <dt id="punctured-basin"><dfn>Punctured basin</dfn></dt>
+    <dd>For a point nucleus at <b>R</b><sub>A</sub>, the basin with a small ball removed, Ω<sub>A</sub> \ B<sub>ε</sub>(<b>R</b><sub>A</sub>). The divergence theorem and Green's identities are applied to the punctured region, whose inner spherical boundary contributes a flux until the limit ε → 0 is shown to remove it.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="graph">
+  <h2 id="graph">4. The molecular graph</h2>
+  <p>The critical points, and the gradient paths that join them, form a network. Bader called it the molecular graph and showed that at equilibrium geometries it recovers the bonds of the chemical structure. The graph changes only where a critical point becomes degenerate, which gives a precise meaning to a change of structure.</p>
+  <dl class="glossary">
+    <dt id="bond-path"><dfn>Bond critical point</dfn>, <dfn>bond path</dfn></dt>
+    <dd>From a (3, −1) critical point two gradient paths lead to two nuclei. Together they form a line along which the density is a maximum with respect to any lateral displacement: the bond path. At an equilibrium geometry a bond path links each pair of bonded atoms; away from equilibrium the same line is called an atomic interaction line (Bader 1990).</dd>
+
+    <dt id="molecular-graph"><dfn>Molecular graph</dfn></dt>
+    <dd>The bond paths of a molecule at a given nuclear geometry, together with the critical points they join (Bader 1990).</dd>
+
+    <dt id="ring-cage"><dfn>Ring</dfn> and <dfn>cage critical points</dfn></dt>
+    <dd>A (3, +1) critical point lies inside a ring of bonded atoms, and a (3, +3) critical point inside a cage of rings (Bader 1990).</dd>
+
+    <dt id="poincare-hopf"><dfn>Poincaré–Hopf relation</dfn></dt>
+    <dd>For an isolated molecule, the numbers n of maxima (nuclear and non-nuclear), b of bond points, r of ring points and c of cage points satisfy n − b + r − c = 1 (Bader 1990). In a periodic crystal the alternating sum is 0. A search whose counts violate the relation has missed critical points.</dd>
+
+    <dt id="ellipticity"><dfn>Ellipticity</dfn> ε</dt>
+    <dd>At a bond critical point, ε = λ<sub>1</sub>/λ<sub>2</sub> − 1, where λ<sub>1</sub> ≤ λ<sub>2</sub> &lt; 0 are the two negative eigenvalues of the Hessian. It measures how far the density around the bond path departs from cylindrical symmetry (Bader 1990).</dd>
+
+    <dt id="structural-stability"><dfn>Structural stability</dfn>, <dfn>catastrophe</dfn></dt>
+    <dd>A molecular graph is structurally stable when small changes of the nuclear geometry leave it unchanged. It can change only where a critical point becomes degenerate; when a ring opens, for example, a bond and a ring critical point merge and vanish (Bader 1990).</dd>
+
+    <dt id="degenerate"><dfn>Degenerate critical point</dfn></dt>
+    <dd>A critical point at which at least one Hessian eigenvalue is zero, so that its rank is less than 3. It marks a change of structure.</dd>
+
+    <dt id="spacetime-cp"><dfn>Spacetime critical point</dfn></dt>
+    <dd>For a field q(<b>r</b>, t), a point at which all four derivatives with respect to (ct, <b>r</b>) vanish. A point that moves along a curve of spatial critical points is not, by that fact alone, a critical point in spacetime. This is a research term of this project.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="properties">
+  <h2 id="properties">5. Atomic properties</h2>
+  <p>An atom's share of a property is the integral of the property's density over its basin. Because the basins fill space without overlapping, the shares add up to the value for the molecule. The library reports how closely they add up, as computed.</p>
+  <dl class="glossary">
+    <dt id="population"><dfn>Atomic population</dfn> N(Ω), <dfn>atomic charge</dfn> q(Ω)</dt>
+    <dd>N(Ω) = ∫<sub>Ω</sub> ρ dτ is the average number of electrons in the basin, and q(Ω) = Z<sub>Ω</sub> − N(Ω) is the net charge of the atom, Z<sub>Ω</sub> being its nuclear charge (Bader 1990).</dd>
+
+    <dt id="closure"><dfn>Closure</dfn></dt>
+    <dd>The sum of N(Ω) over the atoms minus the number of electrons, together with each atom's L(Ω). Exact basins give zero for both.
+      <div class="callout bridge"><b>In this project.</b> Both are reported as computed. They measure the numerical error of the partition and the integration, and they are never forced to zero, smoothed or filled in.</div></dd>
+
+    <dt id="atomic-volume"><dfn>Atomic volume</dfn></dt>
+    <dd>The part of a basin inside the envelope on which ρ = 0.001 atomic units (Bader 1990). An atom on the outside of a molecule extends to infinity, so its volume needs this cap.</dd>
+
+    <dt id="multipoles"><dfn>Atomic multipole moments</dfn></dt>
+    <dd>The moments of the basin's charge about its nucleus. The first moment M(Ω) = −∫<sub>Ω</sub> <b>r</b><sub>Ω</sub> ρ dτ, with <b>r</b><sub>Ω</sub> measured from the nucleus, describes the polarization of the atom, and the quadrupole tensor Q(Ω) the departure of its charge from spherical symmetry (Bader 1990).</dd>
+
+    <dt id="delocalization"><dfn>Localization</dfn> and <dfn>delocalization indices</dfn></dt>
+    <dd>λ(A), the average number of electrons localized in basin A, and δ(A, B), the average number shared between basins A and B, are integrals of the exchange-correlation density over the basins (Fradera, Austen and Bader 1999). Bader (1990) used the related pair count D<sub>2</sub>(Ω, Ω) and the fluctuation Λ(N̄, Ω) of the basin population.</dd>
+
+    <dt id="iqa"><dfn>Interacting Quantum Atoms</dfn> (IQA)</dt>
+    <dd>A division of the molecular energy into a self energy for each basin and an interaction energy for each pair of basins (Blanco, Martín Pendás and Francisco 2005). The pair terms need the pair density.
+      <div class="callout bridge"><b>In this project.</b> The terms available depend on the input state. Their sum is reported as computed and is not forced to equal the molecular energy.</div></dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="provenance">
+  <h2 id="provenance">6. Proof and provenance</h2>
+  <p>The project records what it assumes, what it proves, and which state it analyzes. These terms are its own.</p>
+  <dl class="glossary">
+    <dt id="register"><dfn>Register of postulates</dfn></dt>
+    <dd>The list of the project's assumptions in lean/POSTULATES.md. Each entry has an identifier, such as E9 for the selector, a kind (law, input, choice, definition, open or regularity), and the maintainer's approval. A changed entry is approved again.</dd>
+
+    <dt id="lean"><dfn>Lean proof</dfn>, <dfn>headline statement</dfn></dt>
+    <dd>A statement proved in the Lean proof assistant with the Mathlib library, under a standard that forbids unproved steps and added axioms. A headline statement is one whose wording the maintainer approves; the others support it.</dd>
+
+    <dt id="state-check"><dfn>State check</dfn>, <dfn>crossed-state control</dfn></dt>
+    <dd>A comparison of the density matrix exported for the selected state with the program's own matrix. A crossed-state control repeats the comparison with a deliberately wrong state, such as another root, and must be rejected. A receipt records the program, the digests of the files and the library version.</dd>
+  </dl>
+</section>
+
+<section class="prose-sec" aria-labelledby="index">
+  <h2 id="index">Index</h2>
+  <p><a href="#action">action</a> · <a href="#atomic-lagrangian">atomic Lagrangian</a> · <a href="#atomic-virial">atomic virial theorem</a> · <a href="#atomic-volume">atomic volume</a> · <a href="#atom">atom in a molecule</a> · <a href="#attractor">attractor</a> · <a href="#balance-law">balance law</a> · <a href="#basin">basin</a> · <a href="#basis-set">basis set</a> · <a href="#bond-path">bond critical point, bond path</a> · <a href="#born-oppenheimer">Born–Oppenheimer approximation</a> · <a href="#structural-stability">catastrophe</a> · <a href="#closure">closure</a> · <a href="#critical-point">critical point</a> · <a href="#state-check">crossed-state control</a> · <a href="#current">current density</a> · <a href="#degenerate">degenerate critical point</a> · <a href="#delocalization">delocalization index</a> · <a href="#determination">determination of the atoms</a> · <a href="#dirac-spinor">Dirac spinor</a> · <a href="#force-stress">Ehrenfest force</a> · <a href="#correlation">electron correlation</a> · <a href="#density">electron density</a> · <a href="#j0">electron number density J<sup>0</sup></a> · <a href="#ellipticity">ellipticity</a> · <a href="#gamma-fields">Γ<sub>MC</sub>, Γ<sub>e</sub></a> · <a href="#g-chem">𝒢<sub>chem</sub></a> · <a href="#gradient-path">gradient path</a> · <a href="#correlation">Hartree–Fock theory</a> · <a href="#lean">headline statement</a> · <a href="#iqa">Interacting Quantum Atoms</a> · <a href="#zero-flux-surface">interatomic surface</a> · <a href="#kinetic-densities">kinetic energy densities</a> · <a href="#kramers-pair">Kramers pair</a> · <a href="#lagrangian">Lagrangian density</a> · <a href="#laplacian">Laplacian of the density</a> · <a href="#lchem">ℒ<sub>chem</sub>, ℒ<sub>BO</sub></a> · <a href="#lean">Lean proof</a> · <a href="#delocalization">localization index</a> · <a href="#molecular-graph">molecular graph</a> · <a href="#multipoles">multipole moments</a> · <a href="#density-matrix">natural orbitals</a> · <a href="#attractor">non-nuclear attractor</a> · <a href="#density-matrix">one-particle density matrix</a> · <a href="#pair-density">pair density</a> · <a href="#poincare-hopf">Poincaré–Hopf relation</a> · <a href="#population">population, atomic charge</a> · <a href="#stationary-action">principle of stationary action</a> · <a href="#punctured-basin">punctured basin</a> · <a href="#register">register of postulates</a> · <a href="#relaxed-density">relaxed and unrelaxed density</a> · <a href="#rest-frame">rest frame of the nuclei</a> · <a href="#ring-cage">ring and cage critical points</a> · <a href="#selected-state">selected state</a> · <a href="#selector">selector</a> · <a href="#spacetime-cp">spacetime critical point</a> · <a href="#state-check">state check</a> · <a href="#force-stress">stress tensor</a> · <a href="#structural-stability">structural stability</a> · <a href="#wavefunction">wavefunction</a> · <a href="#wfx">WFX file</a> · <a href="#zero-flux-surface">zero-flux surface</a></p>
+</section>
+
+<section class="prose-sec" aria-labelledby="references">
+  <h2 id="references">References</h2>
+  <ul>
+    <li>R. F. W. Bader, <em>Atoms in Molecules: A Quantum Theory</em> (Oxford University Press, 1990).</li>
+    <li>M. A. Blanco, A. Martín Pendás and E. Francisco, Interacting quantum atoms, <em>J. Chem. Theory Comput.</em> <b>1</b>, 1096 (2005).</li>
+    <li>X. Fradera, M. A. Austen and R. F. W. Bader, The Lewis model and beyond, <em>J. Phys. Chem. A</em> <b>103</b>, 304 (1999).</li>
+    <li>P.-O. Löwdin, Quantum theory of many-particle systems. I, <em>Phys. Rev.</em> <b>97</b>, 1474 (1955).</li>
+    <li>D. A. McQuarrie, <em>Quantum Chemistry</em>, 2nd ed. (University Science Books, 2008).</li>
+    <li>J. Schwinger, The theory of quantized fields. I, <em>Phys. Rev.</em> <b>82</b>, 914 (1951).</li>
+    <li>Z. Shi and R. J. Boyd, The shell structure of atoms and the Laplacian of the charge density, <em>J. Chem. Phys.</em> <b>88</b>, 4375 (1988).</li>
+  </ul>
+</section>
+</main>

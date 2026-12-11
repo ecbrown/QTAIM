@@ -742,6 +742,22 @@
       }
     },
     {
+      "slug": "glossary",
+      "section": "background",
+      "origin": "qtaim",
+      "title": "Glossary",
+      "source": "site/articles/glossary.html",
+      "files": {},
+      "card": "The terms used on this site, from the calculation to the atomic properties, with the project's changes marked.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "in-review",
+        "record": "reviews/glossary.md"
+      }
+    },
+    {
       "slug": "qa-q044-three-basin-statistics",
       "section": "questions",
       "origin": "qtaim",

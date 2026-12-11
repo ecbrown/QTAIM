@@ -19,17 +19,12 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` (31 heads) and each worktree's patch and
    untracked files in `~/src/.backup/QTAIM-worktrees-2026-12-11/`. Evaluation running; merges go through worktree
    `build/merge-item0`, which is then removed.
-1. **Optimize the tests** (in progress).
-   - Done (`9c83c50`..`5b13106`): `RelWithDebInfo` by default; every processor; the omnibus and density tests split
-     into 16 feature tests and 11 cases, each also built from the amalgamation (compiled once); crystal cells
-     threaded; portability fixes; one cheap serial check per kernel, 31 against 32 threads in heavy tests.
-   - GCC, all 40 pass: 1359 s before, 1162 s now (`build/compiler-matrix-2026-12-11/final-gcc/`). The three largest
-     (LiH def2-TZVP 291 s, H2CO against critic2 270 s, LiF 195 s; 65% of the time) did not move: item 2. Next:
-     profile the conventions test (38 s, 2 cores; not its grid); build the coverage map from the whole suite (the
-     quick tests alone run 88% of the lines); review each test's purpose (removing a test or a twin needs an OK).
-   - Compilers (same directory): Clang 23 fastest (1201 s; GCC 1359, icx 1247); icx needs `-fp-model=precise`; MSVC
-     and MinGW 36 of 36; Mac GCC 15 40 of 40, Clang 22 and Apple clang 39 (the FMA case, fixed since by
-     `-ffp-contract=off`). Open: the new loop on Windows (running), Mac and icx; Accelerate; profiles.
+1. **Optimize the tests** (in progress). Done (`9c83c50`..`3b491ed`): RelWithDebInfo, every processor, surgical
+   splits (each also from the amalgamation), one serial check per kernel, a coverage build and change-based
+   selection. GCC, all pass: 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the
+   conventions test; a coverage map from the whole suite; review each test's purpose (removing one needs an OK).
+   Compilers: Clang 23 1201 s, icx 1247 (needs `-fp-model=precise`); MSVC and MinGW pass; Mac GCC 15 passes, clang
+   after `-ffp-contract=off`. Open: the new loop on Mac and icx; Accelerate.
 3. **State identification for every QC program** (started 2026-12-11; plan approved earlier that day): three named C
    checks with a 1-RDM accessor, each with a native Wolfram version, a bridge wrapper and agreement tests; the
    verifiers become Wolfram Language scripts that read DIRAC's HDF5, load the WFX through the C loader and write
@@ -48,11 +43,16 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    (`109a80a`, bit for bit). Next: screening at e^-60 with the Wolfram reference changed to match; a `perf annotate`
    of both kernels (exp, pow, the orbital contraction); points in batches so the contraction is a BLAS product;
    primitives as structure of arrays. Assembly only with a go (a third language; MSVC x64 has no inline assembly; ARM
-   Macs). The lever: the surface bisection, 58% of the time; loosening it needs an OK. Review findings 1, 4, 6.
+   Macs). The lever: the surface bisection, 58% of the time; loosening it, or bracketing rays from a surface model
+   fitted to coarse exact rays, moves digits within the tolerance: OK needed. Review findings 1, 4, 6.
 4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
    the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: scale and pivot the
    surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
-   serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads.
+   serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads. First experiment (maintainer: something for
+   nothing, apples to apples): on the 13 test wavefunctions, fitted densities (pivoted Cholesky, nested ranks) and
+   atom-centered expansions; record the rank at which critical points and molecular graph match, the persistence
+   margin (pairs above twice the sup error survive) and the cost per evaluation; drop it below a few-fold gain. The
+   cartoon finds, seeds and brackets; reported numbers come from the full density.
 5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
    register 1.4 are in. The selector postulate is E9 (maintainer, 2026-12-11), because the unmerged register 2.0 (Dec
    6) uses E7 (atomic potential energy) and E8 (quantum metric); its E1, E2 and E6 also differ from this line's.
@@ -64,18 +64,19 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    (AGENTS.md). Glossary first: every term not in McQuarrie or Bader; their terms as originally stated; where our
    work changes one, annotate it and show it with figures, molecular graphs and examples; a story, not endless. Then
    the site (97 pages, 80 passed), the manual, README, CONVENTIONS §6, the Lean headlines, and the 30-odd plan files
-   at the top level.
+   at the top level. Started at the maintainer's request: draft `site/articles/glossary.html` (in review, 52 entries,
+   six parts; the old page stays live until it passes). Next: TikZ figures from computed ones (critical points, Li2
+   paths, HCN graph, a surface, Laplacian shells); an audit for site terms in neither McQuarrie, Bader nor the
+   glossary; the review record.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer): first H, then common atoms; a coarse sampling gives the
   natural-atom description (`schemas/natural-geometry-v1.md`) for the fine integration to start from; later a library
   of wisdom, transferability made operational (`manual/transferability.adoc`; prior art: FFLUX; claims need the
   review gate).
-- Site caching: pages on GitHub Pages (fixed 10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy
-  (caching changed by another session, 2026-12-11; keep CORS). For instant reloads, cache-busting URLs.
-- Harness readiness (maintainer, 2026-12-11): CMake presets, `compile_commands.json`, ASan/UBSan and TSan, clang-tidy
-  and `-fanalyzer`, WFN/WFX fuzzing, JUnit output, per-commit timings, CMake tracking files more aggressively
-  (meaning to be agreed); CI needs a go.
+- Site caching: pages on GitHub Pages (10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy (keep CORS).
+- Harness readiness (maintainer): CMake presets, compile_commands.json, sanitizers, clang-tidy, -fanalyzer, WFN/WFX
+  fuzzing, JUnit output, per-commit timings; CI needs a go.
 - Port the other Python tools in `tools/` (37 files, about 15,500 lines) to C or Wolfram Language.
 - The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
 
