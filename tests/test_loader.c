@@ -854,6 +854,24 @@ static void test_wfx_state_identity(qtaim_ctx *ctx, const char *base_text)
         }
     }
 
+    /* A header may carry tokens after the kind, such as the dimension. Version 1.10 accepted such a header in a plain
+     * load, and a plain load still does; explicit selection requires exactly "<ordinal> <kind>". */
+    static const char *trailing = STATE_RDM("1", "CI_UNRELAXED 2", "2", "0", "0", "0");
+    char *trailing_fixture = with_extended_state_blocks(base_text, trailing);
+    CHECK(trailing_fixture != NULL, "construct trailing-token fixture");
+    if (trailing_fixture) {
+        st = 0;
+        w = load_edit(trailing_fixture, NULL, NULL, NULL, NULL, &st);
+        CHECK(w && st == QTAIM_OK, "plain load with a trailing header token: status %d", (int)st);
+        if (w) check_wfx_state(w, 1, QTAIM_WFX_CI_UNRELAXED, "plain load with a trailing header token");
+        qtaim_wfn_destroy(w);
+        st = 0;
+        w = load_state_text(trailing_fixture, 1, QTAIM_WFX_CI_UNRELAXED, &st);
+        CHECK(!w && st == QTAIM_ERR_PARSE, "explicit selection with a trailing header token: status %d", (int)st);
+        qtaim_wfn_destroy(w);
+        free(trailing_fixture);
+    }
+
     for (int pair_state = 1; pair_state <= 2; ++pair_state) {
         char pair_block[136];
         snprintf(pair_block, sizeof(pair_block), "<Active 2-RDMs>\n 1\n 1\n<2RDM Block>\n %d\n"

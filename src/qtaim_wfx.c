@@ -605,9 +605,11 @@ static int32_t qtaim_wfx_select_rdm(const char *section, int32_t want_state, int
         const char *word_end = word;
         while (word_end < line && !isspace((unsigned char)*word_end)) ++word_end;
         if (word == word_end) return QTAIM_ERR_PARSE;
+        /* Explicit selection requires exactly "<ordinal> <kind>"; a plain load accepts further tokens, such as the
+         * dimension, as version 1.10 did. */
         const char *rest = word_end;
         while (rest < line && isspace((unsigned char)*rest)) ++rest;
-        if (rest != line) return QTAIM_ERR_PARSE;
+        if (want_state && rest != line) return QTAIM_ERR_PARSE;
 
         size_t len = (size_t)(word_end - word);
         int32_t found_kind = 0;
