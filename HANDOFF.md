@@ -4475,3 +4475,48 @@ asked to choose the region, it accepts all surfaces or none. The selector postul
 law makes it precise. To prove in Lean, as part of the surface law: (a) with E^2 - B^2 > 0 on a surface, no variation
 of it leaves the full regional action stationary (shape derivative, first for star-shaped regions); (b) the
 free-boundary condition is overdetermined.
+
+### What the variational derivation of the atom gets right, and what the action cannot do (2026-12-11)
+
+
+The maintainer had attributed the difficulty with the variational derivation of the atomic boundary to its use of the
+clamped-nucleus Lagrangian, L_BO. The results of this part show that the difficulty is larger. In order of weight:
+
+- **The action was asked to select the region, and it cannot.** The principle of stationary action fixes the fields.
+  The value of the action over a region, and its change when the region is deformed, depend on the representative
+  Lagrangian density: adding a divergence leaves every field equation unchanged and changes both. Proved for
+  constants on a fixed region of finite positive volume (exists_const_regional_value): a suitable added constant sets
+  the regional value to any number without changing the field variations. The variational derivation obtains the
+  zero-flux condition from one representative, the form whose regional integral is -(1/4) times the flux of grad rho;
+  another valid representative gives another condition. The zero-flux condition is therefore an input of that choice,
+  not a consequence of the principle.
+
+- **Zero flux cannot serve as the definition.** A pointwise zero-flux condition is necessary on a basin boundary and
+  not sufficient: a region with zero flux at every boundary point can hold a maximum on its boundary
+  (pointwise_flux_zero_boundary_peak), and zero net flux allows many regions (netFlux_zero_not_unique), both in a
+  periodic one-dimensional model. What fixes the atom is the basin structure, invariance under the gradient flow with
+  an attractor and almost-everywhere coverage: the determination theorem (mem_iff_mem_basin, ae_unique).
+
+- **The clamped-nucleus setting hid the problem.** There the electromagnetic field is a given potential and the
+  Maxwell term never appears. With the field dynamical (L_chem) the matter part of the Lagrangian vanishes on
+  solutions (Bridge.lagrangian_zero_of_diracAt), so the matter action is stationary under every deformation of every
+  region, and the Maxwell term (E^2 - B^2)/8 pi makes the full regional action stationary under no deformation
+  wherever E^2 > B^2 on the surface (argued from the shape derivative; to be proved in Lean). Leaving the
+  clamped-nucleus setting does not repair the derivation; it shows that it never selected.
+
+- **The density was a choice that the nonrelativistic setting did not expose.** For Dirac-Maxwell one must say which
+  density defines the basins and in which frame. The selector postulate states it: the electron number density J0 in
+  the rest frame of the nuclei, a plug-in with that default, motivated by its role as the Maxwell source and not
+  derived from the action.
+
+What the derivation gets right stands. The partition itself is correct: atoms as attractors with their basins, which
+the selector framework gives exactly for the nonrelativistic density, and which the topological definition (attractor
+and basin) stated independently of the variational argument. The idea that atoms are open systems obeying balance
+laws is also correct: the regional virial and force theorems and L(Omega) as a closure check hold on the basins as
+consequences. What fails is the claim that the action principle picks the atoms. In short: the right idea, the wrong
+way. The selector postulate, with the determination theorem and the surface law (whose first part, covariance forcing
+the gradient, is proved), takes the place of the variational selection; the action keeps its role as the source of
+balance laws for every region.
+
+For the site: an essay may present this as a scientific assessment of the variational derivation in the literature,
+without the history of the field (see the orthodoxy-essay tone in the project notes).
