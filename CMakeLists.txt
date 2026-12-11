@@ -29,6 +29,17 @@ option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS t
 option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
 option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)
 option(QTAIM_ENABLE_WOLFRAM "Enable Wolfram Language 15 native, FFI, and out-of-source .nb targets" ON)
+option(QTAIM_ENABLE_COVERAGE "Instrument the library and the tests for Clang source-based coverage" OFF)
+
+# Coverage: every target is instrumented, and each test writes its own profile (see the CTest labels at the end);
+# tools/coverage_report.sh merges them into a report and into the lines each test runs.
+if(QTAIM_ENABLE_COVERAGE)
+  if(NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+    message(FATAL_ERROR "QTAIM_ENABLE_COVERAGE needs Clang's source-based coverage: configure with CC=clang")
+  endif()
+  add_compile_options(-fprofile-instr-generate -fcoverage-mapping)
+  add_link_options(-fprofile-instr-generate)
+endif()
 
 find_package(Threads REQUIRED)
 if(QTAIM_ENABLE_OPENMP)
@@ -491,5 +502,8 @@ foreach(t IN LISTS QTAIM_ALL_TESTS)
   endif()
   if(t MATCHES "_amalgamated$")
     set_property(TEST ${t} APPEND PROPERTY LABELS amalgamated)
+  endif()
+  if(QTAIM_ENABLE_COVERAGE)
+    set_property(TEST ${t} APPEND PROPERTY ENVIRONMENT "LLVM_PROFILE_FILE=${CMAKE_CURRENT_BINARY_DIR}/coverage/${t}.%p.profraw")
   endif()
 endforeach()
