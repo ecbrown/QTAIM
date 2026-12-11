@@ -26,7 +26,7 @@
     "tutorial-punctured-basin",
     "research-dirac-surfaces"
   ],
-  "glossary": "guide-glossary",
+  "glossary": "glossary",
   "sections": [
     {
       "id": "new",
@@ -725,23 +725,7 @@
         "record": "reviews/qa-dyadic-half.md"
       }
     },
-    {
-      "slug": "guide-glossary",
-      "section": "background",
-      "origin": "qtaim",
-      "title": "Glossary of AIM in space and time",
-      "source": "site/articles/guide-glossary.html",
-      "files": {},
-      "card": "Find the meanings of the field, basin, surface, current, and action symbols used throughout the site.",
-      "question": null,
-      "edits": [],
-      "extra_js": [],
-      "review": {
-        "status": "passed",
-        "record": "reviews/guide-glossary.md"
-      }
-    },
-    {
+{
       "slug": "glossary",
       "section": "background",
       "origin": "qtaim",
@@ -753,7 +737,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/glossary.md"
       }
     },
