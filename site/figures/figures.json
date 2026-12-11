@@ -483,6 +483,17 @@
    "tex": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.tex",
    "svg": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.svg",
    "tex_sha256": "dcf914f90ac698ea83ed779fad34730cc0ff7eb7c3c050ecc1a6dd5f07534cc6"
+  },
+  {
+   "name": "glossary-laplacian-shells",
+   "page": "glossary",
+   "sha256": "f549be1d7b9ffd8798cde222192cd460da3c6bcb8dd57dea56e27e5137e04f26",
+   "original_aria": "The density of the argon atom against the distance from the nucleus on logarithmic axes, with the three shells in which its Laplacian is negative, K, L and M, marked below",
+   "label": "The density of the argon atom against the distance from the nucleus on logarithmic axes, with the three shells in which its Laplacian is negative, K, L and M, marked below",
+   "style": "",
+   "tex": "site/figures/glossary/glossary-laplacian-shells.tex",
+   "svg": "site/figures/glossary/glossary-laplacian-shells.svg",
+   "tex_sha256": "665ebd8e03ec8c42718b7d33cede706f8073f06f86e84a57783b35a66a1f8758"
   }
  ]
 }

@@ -82,7 +82,11 @@
     <dd>G(<b>r</b>) = (ħ²/2m) N∫∇Ψ*·∇Ψ dτ′ and K(<b>r</b>) = −(ħ²/4m) N∫(Ψ*∇²Ψ + Ψ∇²Ψ*) dτ′. Both integrate to the kinetic energy over all space, and they differ by a Laplacian: K(<b>r</b>) − G(<b>r</b>) = −(ħ²/4m)∇²ρ(<b>r</b>) (Bader 1990). G is never negative; K can be.</dd>
 
     <dt id="laplacian"><dfn>Laplacian of the density</dfn> ∇²ρ</dt>
-    <dd>Where ∇²ρ &lt; 0 the density is locally concentrated, and where ∇²ρ &gt; 0 it is locally depleted (Bader 1990). In an atom the Laplacian shows alternating shells of concentration and depletion; in a molecule the outer shell of concentration, the valence shell charge concentration, has local maxima that correspond to bonded and nonbonded electron pairs. For heavy atoms the Laplacian does not resolve every outer shell (Shi and Boyd 1988), so the sign pattern of the valence region is read with care.</dd>
+    <dd>Where ∇²ρ &lt; 0 the density is locally concentrated, and where ∇²ρ &gt; 0 it is locally depleted (Bader 1990). In an atom the Laplacian shows alternating shells of concentration and depletion; in a molecule the outer shell of concentration, the valence shell charge concentration, has local maxima that correspond to bonded and nonbonded electron pairs. For heavy atoms the Laplacian does not resolve every outer shell (Shi and Boyd 1988), so the sign pattern of the valence region is read with care.
+      <figure class="diagram-box">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" role="img" aria-label="The density of the argon atom against the distance from the nucleus on logarithmic axes, with the three shells in which its Laplacian is negative, K, L and M, marked below"></svg>
+        <figcaption>The argon atom (restricted Hartree–Fock, def2-TZVP basis, PySCF 2.15.0), with ρ and ∇²ρ evaluated by this library along a line from the nucleus. On the logarithmic scale the shells show only as changes of slope in the density. Its Laplacian marks them sharply: it is negative, so the density is locally concentrated, in three shells: K (r &lt; 0.054 bohr), L (0.204 to 0.346 bohr) and M (0.951 to 1.453 bohr), separated by shells of depletion.</figcaption>
+      </figure></dd>
 
     <dt id="atomic-lagrangian"><dfn>Atomic Lagrangian</dfn> L(Ω)</dt>
     <dd>L(Ω) = −(ħ²/4m)∫<sub>Ω</sub>∇²ρ dτ = −(ħ²/4m)∮<sub>S(Ω)</sub>∇ρ·<b>n</b> dS, by the divergence theorem. It vanishes for a region bounded by a zero-flux surface, and then K(Ω) = G(Ω) = T(Ω), the kinetic energy of the atom (Bader 1990).

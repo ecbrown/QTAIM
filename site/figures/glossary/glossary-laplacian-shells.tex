@@ -1,0 +1,45 @@
+% Laplacian shells of argon. Data: restricted Hartree-Fock, def2-TZVP basis (spherical functions), PySCF 2.15.0,
+% E = -526.8027603 hartree; rho and the Laplacian evaluated by libqtaim (qtaim_eval_density_batch) along the z axis,
+% 800 points from 0.002 to 8 bohr, logarithmically spaced (z axis and the (1,1,1) direction agree to 8e-8).
+% Laplacian sign changes (bohr): 0.0544, 0.2043, 0.3460, 0.9511, 1.4533
+\documentclass[tikz,border=3pt]{standalone}
+\input{preamble}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{teal}{HTML}{0D7A83}\definecolor{grid}{HTML}{B8C2CC}
+\definecolor{tealbg}{HTML}{CFE8EA}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{10bp}{12bp}\selectfont, text=ink, line cap=round]
+\draw[grid, line width=0.4bp] (0bp,0.00bp) -- (400.00bp,0.00bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,0.00bp) {$10^{-4}$};
+\draw[grid, line width=0.4bp] (0bp,37.50bp) -- (400.00bp,37.50bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,37.50bp) {$10^{-2}$};
+\draw[grid, line width=0.4bp] (0bp,75.00bp) -- (400.00bp,75.00bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,75.00bp) {$1$};
+\draw[grid, line width=0.4bp] (0bp,112.50bp) -- (400.00bp,112.50bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,112.50bp) {$10^{2}$};
+\draw[grid, line width=0.4bp] (0bp,150.00bp) -- (400.00bp,150.00bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,150.00bp) {$10^{4}$};
+\draw[ink, line width=0.6bp] (0bp,0bp) rectangle (400.00bp,150.00bp);
+\draw[ink, line width=1.1bp] (0.00bp,141.62bp) -- (2.00bp,141.60bp) -- (4.01bp,141.58bp) -- (6.01bp,141.55bp) -- (8.01bp,141.53bp) -- (10.01bp,141.50bp) -- (12.02bp,141.47bp) -- (14.02bp,141.44bp) -- (16.02bp,141.40bp) -- (18.02bp,141.37bp) -- (20.03bp,141.33bp) -- (22.03bp,141.29bp) -- (24.03bp,141.25bp) -- (26.03bp,141.21bp) -- (28.04bp,141.16bp) -- (30.04bp,141.11bp) -- (32.04bp,141.07bp) -- (34.04bp,141.01bp) -- (36.05bp,140.96bp) -- (38.05bp,140.91bp) -- (40.05bp,140.85bp) -- (42.05bp,140.79bp) -- (44.06bp,140.73bp) -- (46.06bp,140.67bp) -- (48.06bp,140.60bp) -- (50.06bp,140.54bp) -- (52.07bp,140.47bp) -- (54.07bp,140.40bp) -- (56.07bp,140.32bp) -- (58.07bp,140.25bp) -- (60.08bp,140.17bp) -- (62.08bp,140.08bp) -- (64.08bp,140.00bp) -- (66.08bp,139.90bp) -- (68.09bp,139.81bp) -- (70.09bp,139.71bp) -- (72.09bp,139.60bp) -- (74.09bp,139.49bp) -- (76.10bp,139.38bp) -- (78.10bp,139.25bp) -- (80.10bp,139.13bp) -- (82.10bp,139.00bp) -- (84.11bp,138.86bp) -- (86.11bp,138.71bp) -- (88.11bp,138.56bp) -- (90.11bp,138.41bp) -- (92.12bp,138.25bp) -- (94.12bp,138.08bp) -- (96.12bp,137.91bp) -- (98.12bp,137.72bp) -- (100.13bp,137.54bp) -- (102.13bp,137.34bp) -- (104.13bp,137.14bp) -- (106.13bp,136.93bp) -- (108.14bp,136.70bp) -- (110.14bp,136.47bp) -- (112.14bp,136.23bp) -- (114.14bp,135.98bp) -- (116.15bp,135.72bp) -- (118.15bp,135.44bp) -- (120.15bp,135.16bp) -- (122.15bp,134.86bp) -- (124.16bp,134.55bp) -- (126.16bp,134.22bp) -- (128.16bp,133.89bp) -- (130.16bp,133.54bp) -- (132.17bp,133.17bp) -- (134.17bp,132.79bp) -- (136.17bp,132.40bp) -- (138.17bp,131.99bp) -- (140.18bp,131.56bp) -- (142.18bp,131.12bp) -- (144.18bp,130.66bp) -- (146.18bp,130.18bp) -- (148.19bp,129.68bp) -- (150.19bp,129.16bp) -- (152.19bp,128.61bp) -- (154.19bp,128.05bp) -- (156.20bp,127.46bp) -- (158.20bp,126.86bp) -- (160.20bp,126.22bp) -- (162.20bp,125.57bp) -- (164.21bp,124.89bp) -- (166.21bp,124.19bp) -- (168.21bp,123.47bp) -- (170.21bp,122.72bp) -- (172.22bp,121.95bp) -- (174.22bp,121.16bp) -- (176.22bp,120.35bp) -- (178.22bp,119.51bp) -- (180.23bp,118.66bp) -- (182.23bp,117.79bp) -- (184.23bp,116.90bp) -- (186.23bp,116.00bp) -- (188.24bp,115.09bp) -- (190.24bp,114.19bp) -- (192.24bp,113.29bp) -- (194.24bp,112.40bp) -- (196.25bp,111.53bp) -- (198.25bp,110.69bp) -- (200.25bp,109.88bp) -- (202.25bp,109.11bp) -- (204.26bp,108.39bp) -- (206.26bp,107.72bp) -- (208.26bp,107.09bp) -- (210.26bp,106.51bp) -- (212.27bp,105.98bp) -- (214.27bp,105.49bp) -- (216.27bp,105.03bp) -- (218.27bp,104.60bp) -- (220.28bp,104.19bp) -- (222.28bp,103.79bp) -- (224.28bp,103.38bp) -- (226.28bp,102.97bp) -- (228.29bp,102.54bp) -- (230.29bp,102.09bp) -- (232.29bp,101.62bp) -- (234.29bp,101.10bp) -- (236.30bp,100.55bp) -- (238.30bp,99.96bp) -- (240.30bp,99.31bp) -- (242.30bp,98.62bp) -- (244.31bp,97.86bp) -- (246.31bp,97.05bp) -- (248.31bp,96.18bp) -- (250.31bp,95.24bp) -- (252.32bp,94.23bp) -- (254.32bp,93.16bp) -- (256.32bp,92.02bp) -- (258.32bp,90.81bp) -- (260.33bp,89.54bp) -- (262.33bp,88.19bp) -- (264.33bp,86.79bp) -- (266.33bp,85.32bp) -- (268.34bp,83.79bp) -- (270.34bp,82.21bp) -- (272.34bp,80.60bp) -- (274.34bp,78.98bp) -- (276.35bp,77.38bp) -- (278.35bp,75.82bp) -- (280.35bp,74.37bp) -- (282.35bp,73.05bp) -- (284.36bp,71.90bp) -- (286.36bp,70.94bp) -- (288.36bp,70.16bp) -- (290.36bp,69.54bp) -- (292.37bp,69.05bp) -- (294.37bp,68.66bp) -- (296.37bp,68.31bp) -- (298.37bp,67.97bp) -- (300.38bp,67.62bp) -- (302.38bp,67.24bp) -- (304.38bp,66.80bp) -- (306.38bp,66.30bp) -- (308.39bp,65.72bp) -- (310.39bp,65.07bp) -- (312.39bp,64.34bp) -- (314.39bp,63.52bp) -- (316.40bp,62.62bp) -- (318.40bp,61.64bp) -- (320.40bp,60.58bp) -- (322.40bp,59.44bp) -- (324.41bp,58.23bp) -- (326.41bp,56.94bp) -- (328.41bp,55.57bp) -- (330.41bp,54.13bp) -- (332.42bp,52.61bp) -- (334.42bp,51.01bp) -- (336.42bp,49.33bp) -- (338.42bp,47.56bp) -- (340.43bp,45.71bp) -- (342.43bp,43.77bp) -- (344.43bp,41.73bp) -- (346.43bp,39.61bp) -- (348.44bp,37.41bp) -- (350.44bp,35.12bp) -- (352.44bp,32.75bp) -- (354.44bp,30.32bp) -- (356.45bp,27.81bp) -- (358.45bp,25.23bp) -- (360.45bp,22.58bp) -- (362.45bp,19.82bp) -- (364.46bp,16.95bp) -- (366.46bp,13.94bp) -- (368.46bp,10.74bp) -- (370.46bp,7.32bp) -- (372.47bp,3.63bp);
+\node[anchor=north east, inner sep=3bp] at (400.00bp,150.00bp) {$\rho(r)$, bohr$^{-3}$};
+\fill[tealbg] (0.00bp,-44.00bp) rectangle (159.28bp,-18.00bp);
+\fill[tealbg] (223.12bp,-44.00bp) rectangle (248.53bp,-18.00bp);
+\fill[tealbg] (297.29bp,-44.00bp) rectangle (317.74bp,-18.00bp);
+\draw[teal, line width=0.6bp] (159.28bp,-44.00bp) -- (159.28bp,-18.00bp);
+\draw[teal, line width=0.6bp] (223.12bp,-44.00bp) -- (223.12bp,-18.00bp);
+\draw[teal, line width=0.6bp] (248.53bp,-44.00bp) -- (248.53bp,-18.00bp);
+\draw[teal, line width=0.6bp] (297.29bp,-44.00bp) -- (297.29bp,-18.00bp);
+\draw[teal, line width=0.6bp] (317.74bp,-44.00bp) -- (317.74bp,-18.00bp);
+\node[text=teal, font=\fontsize{10bp}{12bp}\selectfont\bfseries] at (79.64bp,-31.00bp) {K};
+\node[text=teal, font=\fontsize{10bp}{12bp}\selectfont\bfseries] at (235.83bp,-31.00bp) {L};
+\node[text=teal, font=\fontsize{10bp}{12bp}\selectfont\bfseries] at (307.52bp,-31.00bp) {M};
+\draw[ink, line width=0.6bp] (0bp,-44.00bp) rectangle (400.00bp,-18.00bp);
+\node[text=mut, anchor=east, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (0bp,-31.00bp) {$\nabla^2\rho<0$};
+\draw[ink, line width=0.6bp] (77.62bp,-44.00bp) -- (77.62bp,-48.00bp);
+\node[text=mut, anchor=north, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (77.62bp,-48.00bp) {0.01};
+\draw[ink, line width=0.6bp] (188.67bp,-44.00bp) -- (188.67bp,-48.00bp);
+\node[text=mut, anchor=north, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (188.67bp,-48.00bp) {0.1};
+\draw[ink, line width=0.6bp] (299.71bp,-44.00bp) -- (299.71bp,-48.00bp);
+\node[text=mut, anchor=north, inner sep=2bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (299.71bp,-48.00bp) {1};
+\node[anchor=north, inner sep=2bp] at (200.00bp,-62.00bp) {$r$, bohr};
+\end{tikzpicture}
+\end{document}
