@@ -43,16 +43,17 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    (`109a80a`, bit for bit). Next: screening at e^-60 with the Wolfram reference changed to match; a `perf annotate`
    of both kernels (exp, pow, the orbital contraction); points in batches so the contraction is a BLAS product;
    primitives as structure of arrays. Assembly only with a go (a third language; MSVC x64 has no inline assembly; ARM
-   Macs). The lever: the surface bisection, 58% of the time; loosening it, or bracketing rays from a surface model
-   fitted to coarse exact rays, moves digits within the tolerance: OK needed. Review findings 1, 4, 6.
+   Macs). The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose
+   surface-model brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full
+   density checks that interval's ends, exact bisection resumes). Review findings 1, 4, 6.
 4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
    the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: scale and pivot the
    surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
    serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads. First experiment (maintainer: something for
    nothing, apples to apples): on the 13 test wavefunctions, fitted densities (pivoted Cholesky, nested ranks) and
-   atom-centered expansions; record the rank at which critical points and molecular graph match, the persistence
-   margin (pairs above twice the sup error survive) and the cost per evaluation; drop it below a few-fold gain. The
-   cartoon finds, seeds and brackets; reported numbers come from the full density.
+   atom-centered expansions (kinds 2, 3: maintainer's choice); record the rank at which critical points and molecular
+   graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
+   below a few-fold gain. The cartoon finds, seeds and brackets; reported numbers come from the full density.
 5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
    register 1.4 are in. The selector postulate is E9 (maintainer, 2026-12-11), because the unmerged register 2.0 (Dec
    6) uses E7 (atomic potential energy) and E8 (quantum metric); its E1, E2 and E6 also differ from this line's.
@@ -60,14 +61,13 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    missing from the ledger), so STATEMENTS.md is stale and no approval is recorded. Next: reconcile with register
    2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details: [HANDOFF.md, Part
    11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
-6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain scientific prose
-   (AGENTS.md). Glossary first: every term not in McQuarrie or Bader; their terms as originally stated; where our
-   work changes one, annotate it and show it with figures, molecular graphs and examples; a story, not endless. Then
-   the site (97 pages, 80 passed), the manual, README, CONVENTIONS §6, the Lean headlines, and the 30-odd plan files
-   at the top level. Started at the maintainer's request: draft `site/articles/glossary.html` (in review, 52 entries,
-   six parts; the old page stays live until it passes). Next: TikZ figures from computed ones (critical points, Li2
-   paths, HCN graph, a surface, Laplacian shells); an audit for site terms in neither McQuarrie, Bader nor the
-   glossary; the review record.
+6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
+   Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
+   figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; five
+   computed figures; the old page stays live until it passes). Snapshot page `bg-gradient-flows`, source of three
+   figures, registered in review; nine other snapshot articles are unregistered (compare site/articles with
+   site.json). Next: a computed Laplacian-shell figure, the full term audit, the reviews; then the site, the manual,
+   README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan files.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer): first H, then common atoms; a coarse sampling gives the

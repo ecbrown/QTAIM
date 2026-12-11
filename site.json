@@ -758,6 +758,22 @@
       }
     },
     {
+      "slug": "bg-gradient-flows",
+      "section": "background",
+      "origin": "qtaim",
+      "title": "Gradient Flows: Bond Paths, Interatomic Surfaces and Basins",
+      "source": "site/articles/bg-gradient-flows.html",
+      "files": {},
+      "card": "Gradient dynamical systems: attractors, separatrices, bond paths, interatomic surfaces and basins, with the lithium dimer as a computed example.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "in-review",
+        "record": "reviews/bg-gradient-flows.md"
+      }
+    },
+    {
       "slug": "qa-q044-three-basin-statistics",
       "section": "questions",
       "origin": "qtaim",
