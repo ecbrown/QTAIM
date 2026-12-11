@@ -20,8 +20,8 @@ qtaimSolidHarmonicTable::usage = "qtaimSolidHarmonicTable[l, cart] returns the l
 qtaimBoysF::usage = "qtaimBoysF[m, t] evaluates the Boys function F_m(t) = Integrate[u^(2m) Exp[-t u^2], {u, 0, 1}] cleanly at machine or arbitrary precision.";
 qtaimBoysBatch::usage = "qtaimBoysBatch[mMax, tList] evaluates F_0..F_mMax across a list of arguments tList.";
 qtaimCreateGTOWfn::usage = "qtaimCreateGTOWfn[assoc] constructs a pure mathematical GTO wavefunction Association with analytic AO, natural-orbital, and Hermite-Maxwell tables.";
-qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO values (0), gradients (1), and Hessians (2) at xyz.";
-qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts.";
+qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO values (0), gradients (1), and Hessians (2) at xyz; a derivOrder below 0 or above 2 returns a Failure (libqtaim goes to 6).";
+qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts; a derivOrder below 0 or above 2 returns a Failure.";
 qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point by Newton-Raphson and applies a contraction test sampled at 27 points of a box of half width halfWidth; \"localTestPassed\" is not a proof (\"certified\" is its deprecated key) and \"status\" is -6 without convergence.";
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
 qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
@@ -470,8 +470,12 @@ monomialGaussJet1D[k_Integer, a_, x_] := Module[{arg, e, xk, d1, d2},
   {xk * e, d1, d2}
 ];
 
+qtaimDerivOrderFailure[derivOrder_] := Failure["DerivativeOrder", <|"DerivOrder" -> derivOrder, "Maximum" -> 2, "Code" -> -1|>];
+
 qtaimEvalAOJet[wfn_Association, xyz_List, derivOrder_Integer: 0] := Module[
   {isMach, nao, aoTerms, nCompJet, out, mu, terms, acc, trm, dx, dy, dz, r2, al, wt, lx, ly, lz, jx, jy, jz},
+  (* orders above 2 are not mirrored here, and negative ones mean nothing: refuse rather than return another jet *)
+  If[derivOrder < 0 || derivOrder > 2, Return[qtaimDerivOrderFailure[derivOrder], Module]];
   isMach = AnyTrue[xyz, Developer`MachineRealQ];
   nao = wfn["nao"];
   aoTerms = wfn["aoTerms"];
@@ -515,6 +519,7 @@ qtaimEvalAOJet[wfn_Association, xyz_List, derivOrder_Integer: 0] := Module[
 
 qtaimEvalDensityPoint[wfn_Association, xyz_List, derivOrder_Integer, needKin_Integer] := Module[
   {isMach, chopFn, req, jet, noC, occ, p0, px, py, pz, pxx, pxy, pxz, pyy, pyz, pzz, plap, rho, gKin, kKin, lap, grad, hess},
+  If[derivOrder < 0 || derivOrder > 2, Return[qtaimDerivOrderFailure[derivOrder], Module]];
   isMach = AnyTrue[xyz, Developer`MachineRealQ];
   chopFn = If[isMach, Function[{v}, Chop[v, 10^-140]], Identity];
   req = Max[derivOrder, If[needKin != 0, 2, 0]];
@@ -554,7 +559,8 @@ qtaimEvalDensityPoint[wfn_Association, xyz_List, derivOrder_Integer, needKin_Int
 ];
 
 qtaimEvalDensityBatch[wfn_Association, pts_List, derivOrder_Integer: 0, needKin_Integer: 0] :=
-  Map[Function[{pt}, qtaimEvalDensityPoint[wfn, pt, derivOrder, needKin]], pts];
+  If[derivOrder < 0 || derivOrder > 2, qtaimDerivOrderFailure[derivOrder],
+    Map[Function[{pt}, qtaimEvalDensityPoint[wfn, pt, derivOrder, needKin]], pts]];
 
 (* Newton step H^-1 g in the eigenbasis of H, with no absolute threshold; None where H vanishes.
    Mirrors qtaim_newton_step3 with the sign of the correction to subtract *)

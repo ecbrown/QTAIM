@@ -56,7 +56,7 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
      In 1.6.0 and 1.7.0 a symmetry was accepted after the density agreed at two points near the nuclei, which could copy
      one atom onto an inequivalent one.
 2. **Principle 2 — Analytic Derivatives and Analytic Integrals Over Finite Differences and Quadrature:**
-   - All AO/spinor/Bloch spatial derivatives (orders `0..2`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
+   - Spatial derivatives of the basis functions (orders `0..6`, `qtaim_eval_ao_jet`, Section 4.5), of the densities of molecular and two-component handles (orders `0..2` in batches, `0..6` judged at one point, `qtaim_eval_density_jet`, Section 4.6) and of periodic densities (orders `0..2`), McMurchie–Davidson 1-electron ($S, T, V_{\mathrm{ne}}, V_{\mathrm{EDF}}$) and 2-electron ($(\mu\nu|\kappa\lambda)$, $\varphi_e$, $𝐄_e$, $𝐄_\nu$) Gaussian integrals, Melnikov zero-flux surface transport derivatives, and `KS/KR-SA-GASSCF` Z-vector orbital-response gradients are evaluated analytically. Finite differences are permitted solely inside validation tests.
 3. **Principle 3 — Pure Functions With Zero Side Effects:**
    - Wavefunction, crystal, and symmetry handles are immutable after construction (`const qtaim_wfn *`, `const qtaim_crystal *`). Kernels perform zero hidden I/O, mutate zero global state, and write strictly into caller-supplied output structs/arrays.
 4. **Principle 4 — Bit-Deterministic Parallelism:**
@@ -170,9 +170,39 @@ follow the evidence in [HOST_SYNC_SPEC.md](HOST_SYNC_SPEC.md).
 9. **Periodic Solids, Surfaces, & Monkhorst–Pack / Plane-Wave Wavefunctions:**
    - `<Periodic Lattice and Reciprocal Grid>`: periodicity dimension $d \in \{0,1,2,3\}$ (`0` molecule, `1` polymer/wire, `2` slab/interface, `3` bulk crystal), Bravais lattice code (`cP, cI, cF, hP, hR, tP, tI, oP, oC, oI, oF, mP, mC, aP`), space group `1..230`, primitive lattice vectors $𝐚_1, 𝐚_2, 𝐚_3$ in bohr, Monkhorst–Pack mesh $(N_1, N_2, N_3)$ and shift $(s_1, s_2, s_3)$, irreducible $𝐤$-points $(𝐤_j, w_j)$, Bloch crystal-orbital coefficients (or plane-wave cutoff $E_{\mathrm{cut}}$ + reciprocal $𝐆$-vectors), and Ewald convergence parameter $\eta_{\mathrm{Ewald}}$ for conditional neutral-cell Coulomb sums.
 
+### 4.5 Jets of the Basis Functions (`qtaim_eval_ao_jet`)
+
+`ao_out[comp * nao + mu]` for `comp < QTAIM_AO_JET_NCOMP(d)` at derivative order $d = 0 \dots 6$ (`QTAIM_AO_JET_MAX_ORDER`). Components are ordered by total order, then by the power of $\partial/\partial x$ descending, then of $\partial/\partial y$ descending:
+
+`value; x, y, z; xx, xy, xz, yy, yz, zz; xxx, xxy, xxz, xyy, xyz, xzz, yyy, yyz, yzz, zzz; ...`
+
+so that $\partial_x^{l_x} \partial_y^{l_y} \partial_z^{l_z}$ is component `QTAIM_AO_JET_INDEX(lx, ly, lz)` $= n(n+1)(n+2)/6 + (l_y+l_z)(l_y+l_z+1)/2 + l_z$ with $n = l_x+l_y+l_z$. Orders 0 to 2 are computed by the same expressions whatever order is asked for (the same bits under the floating-point model of Section 4.6). Orders 3 to 6 (new in 1.8.0) take, per axis, Leibniz's rule over $x^k$ and the derivatives of the Gaussian, $g_0 = e^{-\alpha x^2}$, $g_1 = -2\alpha x\, g_0$, $g_{m+1} = -2\alpha\,(x\, g_m + m\, g_{m-1})$. The function makes no precision judgement.
+
+### 4.6 Judged Density Derivatives (`qtaim_eval_density_jet`)
+
+At one point, for a molecular or two-component handle: the density $\rho = \sum_i n_i |\psi_i|^2$ with its `<EDF>` core densities, and its derivatives to order $d = 0 \dots 6$ in the component order of Section 4.5. Orders 0 to 2 are the bits of `qtaim_eval_density_batch`, which makes no judgement and cannot see cancellation across orbital coefficients (a `.wfn` or `.wfx` density can lose every digit there). Like that function, it leaves out orbitals whose occupation is exactly zero, which add nothing, from the value and from the bound alike. Periodic handles have no such function.
+
+**Floating-point model.** The identities of bits (orders 0 to 2 as the batch; every order, and its bit in `imprecise_out`, the same whatever order is asked) need floating point evaluated expression by expression: ISO mode (`-std=c17`) with contraction off or within expressions, as gcc `-std=c17` and clang do by default. A build that contracts across statements, such as gcc in gnu17 mode with `-march=native` (where `-ffp-contract=fast` is the default), can give values that depend on the order asked for: compile the library or its amalgamation with `-ffp-contract=off`. icx defaults to `-fp-model=fast`, which also reassociates; the library's sources set `#pragma float_control(precise, on)` under icx, so the single-file copy is precise at a host's default flags too, and the CMake build passes `-fp-model=precise` as well.
+
+**Bound.** With $u = $ `DBL_EPSILON`$/2$:
+
+1. A basis-function derivative of total order $n$: each term of weight $w$, exponent $\alpha$, powers of sum $l$ and distance $d$ from its centre is charged $u\,|w|\,b\,(4\alpha d^2 + 5n + 2l + 40)$, $b$ the product of its three one-dimensional factors with every term taken in absolute value, and each addition over terms $u\,|\text{partial sum}|$.
+2. An orbital derivative, from the basis-function bounds $\epsilon_\mu$ and values $v_\mu$: $\delta = \sum_\mu |C_\mu| \epsilon_\mu + u \sum_\mu (|C_\mu v_\mu| + |\text{partial sum}|)$.
+3. The product rule $D_a = \sum_i n_i s_{i,a}$, $s_{i,a} = \sum_{b \le a} \binom{a}{b} \psi_{i,b}\, \psi_{i,a-b}$:
+$$E_a = \sum_i |n_i| \sum_{b \le a} \binom{a}{b} \big[ \delta_b (|\psi_{a-b}| + \delta_{a-b}) + |\psi_b|\, \delta_{a-b} \big] + u \sum_i |n_i| \sum_{b \le a} \Big( 2 \binom{a}{b} |\psi_b \psi_{a-b}| + |\text{partial } s_{i,a}| \Big) + u \sum_i \big( |n_i s_{i,a}| + |\text{partial } D_a| \big)$$
+and each core-density term adds its charge of item 1 and $u\,|\text{partial } D_a|$.
+
+$E_a$ bounds $|D_a - \text{exact}|$ to first order in $u$, for IEEE double rounded to nearest, libm `exp` and `pow` within 1 ulp, and the stored weights, exponents, coefficients, occupations, centres and coordinates taken as exact; fused multiply-adds only remove roundings. It is conservative and can mark an order whose digits are kept. **Underflow is not in $E_a$.** A term whose exponential, or the product of the three, underflows is wrong by less than $10^{-250}$ while $|w|\,P < 2\times10^{57}$, $P$ its polynomial factors with the exponential set to 1 (the independent review found $|\text{error}| \le u B + 10^{-250}$ for normalised shells to $\alpha = 10^{10}$ and $l = 6$, weights to $2.8\times10^{38}$); through the contraction and the product rule it reaches the density multiplied by about $2 \sum_i |n_i \psi_i| \sum_\mu |C_{i\mu}|$. A term with $\alpha d^2 > 2000$ is below the double range and is left out.
+
+**Estimate.** `estimate_out` takes the same sums with $\alpha d^2 + 2$ in place of the factor of item 1 and without the $\delta\,\delta$ product. It is **not a bound**: basis-function errors exceed it by up to 3.30 times (the independent review; 3.29 in its re-check), and density errors by up to 2.28 (the review of this function, random shells to $l = 6$; 2.01 on its test files).
+
+**Criterion.** The size of order $n$ is the Frobenius norm of its derivative tensor, $T_n = \sqrt{\sum_{|a| = n} \frac{n!}{a_x!\,a_y!\,a_z!} D_a^2}$. Order $n$ is **imprecise** when some derivative of order $n$ or its bound is not finite, or some $E_a$ exceeds both $\sqrt{\text{DBL\_EPSILON}}\, J_n$ and $10^{-250}$ (`QTAIM_DENSITY_JET_FLOOR`). The size judged against is $J_n = T_n$, except for an order that **vanishes as a whole**, $T_n \le \lVert E_n \rVert$ (the same norm of its bounds, which every order that is exactly zero satisfies): then $J_n = \max(T_n,\, T_m \ell^{\,m-n})$ over the higher orders $m \le 6$ that are not imprecise against their own size, $\ell = 10^{-3}$ bohr (`QTAIM_DENSITY_JET_LENGTH`). So the exact zeros at a critical point, an inversion centre or a node pass, and so do components that symmetry zeroes while others of their order do not vanish; an order that is resolvably not zero is judged against itself, so beside a critical point, where the gradient is small but real, it can be imprecise. Order 6 has no higher order. The higher orders are evaluated whenever an order needs them, so a bit does not depend on the order asked for. In an order not marked, every error is at most $\max(\sqrt{\text{DBL\_EPSILON}}\, J_n,\, 10^{-250})$, underflow apart.
+
+**Status.** `QTAIM_OK`, or `QTAIM_ERR_PRECISION` ($-9$) with every output written when some order up to $d$ is imprecise; bit $n$ of `imprecise_out` names it.
+
 ---
 
-### 4.5 Verifying the native state across producers
+### 4.7 Verifying the native state across producers
 
 An exporter uses the same primitive ordering, atomic units, normalization and field semantics for every supported
 state. Keep the version and producer in the extension header. Preserve the role of each field in the supported

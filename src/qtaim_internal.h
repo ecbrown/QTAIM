@@ -10,6 +10,13 @@
 #ifndef QTAIM_INTERNAL_H
 #define QTAIM_INTERNAL_H
 
+/* icx compiles at -fp-model=fast by default, which reassociates and contracts across statements: values then depend,
+ * for one, on the derivative order asked for (CONVENTIONS.md Section 4.6). This makes the library's own code precise
+ * under icx, in the modules and in the single-file copy alike, whatever flags a host compiles it with. */
+#if defined(__INTEL_LLVM_COMPILER)
+#  pragma float_control(precise, on)
+#endif
+
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 #  define _POSIX_C_SOURCE 200809L
 #endif

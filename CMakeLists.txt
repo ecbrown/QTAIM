@@ -493,6 +493,16 @@ add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
 add_subdirectory(toy)
 add_test(NAME stack1_toy_model COMMAND test_toy_c)
 
+# 16. Basis-function jets to sixth order (qtaim_eval_ao_jet): against differences and a polynomial recursion
+qtaim_add_c_test_pair(stack1_ao_jets ao_jets)
+
+# 17. Judged density derivatives (qtaim_eval_density_jet): the batch's bits, the criterion of CONVENTIONS.md 4.6,
+#     cancellation in the orbital coefficients, and derivatives that vanish
+qtaim_add_c_test_pair(stack1_density_jet density_jet)
+
+# 18. The judged density leaves out an orbital only when its occupation is exactly zero, as the batch does
+qtaim_add_c_test_pair(stack1_density_jet_occupation density_jet_occupation)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
