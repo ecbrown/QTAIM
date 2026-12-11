@@ -31,8 +31,9 @@ items, and this one live state file.
 
    Exit criterion: to be agreed.
 2. **Test suite review** (opened 2026-12-11). The tests take too long and hold up development. Review each test for
-   appropriateness, run time and multicore use, then propose a fast default set and a fuller set. No test changes
-   without the maintainer's OK. First data, from the baseline run in `build/dev-1.11.0` (24 tests, one at a time,
+   appropriateness, run time and multicore use, then propose how to run less: a fast default set, and running only
+   the tests a change affects (CTest labels per area, chosen from the changed files), with the full suite before a
+   release. No test changes without the maintainer's OK. First data, from the baseline run in `build/dev-1.11.0` (24 tests, one at a time,
    32 OpenMP threads): `conventions_and_determinism` 75 s, `c17_loader` 28 s, and `c17_algorithms_and_crystals`
    over 16 minutes while averaging under 2 of 32 cores (one thread busy, 31 idle).
 
