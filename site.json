@@ -55,7 +55,7 @@
           "pages": ["flagship-h2p-hdp"]
         },
         {
-          "id": "stationary-wall",
+          "id": "stationary-surface",
           "title": "Why choose this surface?",
           "text": "For a stationary four-component Dirac state in a static scalar potential, a fixed regular surface makes the component-gradient action stationary under arbitrary real-amplitude traces precisely when ∇J⁰ · n = 0. The second variation gives the stability test for that same class of variations.",
           "pages": ["research-dirac-surfaces", "qa-q041-higher-variations"]
