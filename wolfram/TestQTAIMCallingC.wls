@@ -585,8 +585,9 @@ assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2
   "C17 H2+ Biegler–König default populations and flow diagnostics via WL15 FFI: " <>
     ToString[InputForm[KeyDrop[dbC, "basins"]]]];
 
+(* As for dbC: max_rays 0 is the initial mesh only, on which BK does not converge and the default falls back. *)
 abBK = qtaimCIntegrateAttractorBasin[specH2p, {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}}, 1,
-  24, 48, 1.*^-3, 0, 2, 4];
+  24, 48, 1.*^-3, 400000, 2, 4];
 assertTrue[!FailureQ[abBK] && Abs[abBK["N"] - 0.5] < 2.*^-3 && abBK["report"]["converged"] == 1 &&
   abBK["report"]["nRays"] > 0 && abBK["report"]["nPoints"] == 0 &&
   abBK["report"]["radialErrorN"] >= 0 && abBK["report"]["angularErrorN"] >= 0,
