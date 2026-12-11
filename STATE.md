@@ -6,8 +6,10 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 
 ## Focus
 
-The 1.11.0 reel-in (rules in AGENTS.md). Order (maintainer, 2026-12-11): 0 cleanup, 1 tests, 2 basin integration, 3
-state identification for every QC program, 4 Cholesky and basis reduction, 5 the 𝒢_chem pursuit.
+1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
+verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
+full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 library code, the
+indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law.
 
 ## Open
 
@@ -62,24 +64,22 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    stationarity of the full action where E^2 > B^2, the overdetermined free boundary (HANDOFF Part 11); then the
    combined statement for approval and a Codex review. Also: merge dev-1.8.0-lean, close the 163 checker gaps, record
    the seven headlines; reconcile with register 2.0; 𝒢_chem formal.
-6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
-   Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
-   figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; six
-   computed figures; the old page stays live until it passes). Snapshot page `bg-gradient-flows`, source of three
-   figures, registered in review; nine other snapshot articles are unregistered (compare site/articles with
-   site.json). Next: terms from the 2.0 glossary (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet,
-   shape operator, Dirac traction, cumulant modes, convective current, kinetic momentum), the full term audit, the
-   reviews (Codex reviews the glossary, maintainer's choice); then the site, the manual, README, CONVENTIONS §6, the
-   Lean headlines and the 30-odd top-level plan files.
+6. **Realign the site, manuals and documents** (maintainer, carte blanche; the whole site in 1.11.0; one exemplary
+   AIM exposition replicated): one message, plain prose (AGENTS.md). Glossary rules: every term in neither McQuarrie
+   nor Bader; theirs as originally stated; our changes annotated with figures, molecular graphs and examples; a
+   story. Draft `site/articles/glossary.html` (in review; 54 entries; six computed figures; the old page stays live
+   until it passes). Snapshot page `bg-gradient-flows`, source of three figures, registered in review; nine other
+   snapshot articles are unregistered (compare site/articles with site.json). Next: terms from the 2.0 glossary
+   (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet, shape operator, Dirac traction, cumulant modes,
+   convective current, kinetic momentum), the full term audit, the reviews (Codex reviews the glossary, maintainer's
+   choice); then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
+   files.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
-- One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer): coarse sampling seeds the fine integration
   (`schemas/natural-geometry-v1.md`); later a library of transferable atoms (`manual/transferability.adoc`).
 - Site caching: pages on GitHub Pages (10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy (keep CORS).
-- Harness readiness (maintainer): CMake presets, compile_commands.json, sanitizers, clang-tidy, -fanalyzer, WFN/WFX
-  fuzzing, JUnit output, per-commit timings; CI needs a go.
+- Harness readiness (maintainer): presets, sanitizers, clang-tidy, fuzzing, JUnit, timings; CI needs a go.
 - Port the other Python tools in `tools/` (37 files, about 15,500 lines) to C or Wolfram Language.
-- The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
 
 ## Checkouts and branches
 - `~/src/QTAIM` is on `dev-1.11.0`, ahead of `origin/dev-1.11.0`. Pushing would publish notes not committed before;
