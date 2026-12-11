@@ -26,6 +26,8 @@ qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, half
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
 qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
 qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
+qtaimStateCheckRDM::usage = "qtaimStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] mirrors qtaim_state_check_rdm. It compares the n x n spinor 1-RDM W = wfxRe + I wfxIm of an exported state with the source program's matrix N, given as nativeForm 1 (spinor order, n x n) or 2 (a real Kramers-pair matrix P of size n/2, expanded to N(2p, 2q) = N(2p+1, 2q+1) = P(p, q)/2 and zero elsewhere), and tests an optional control, a deliberately wrong matrix in the same form, that must be rejected. A matrix is a rank-2 array or the flat row-major list the C function takes. nativeIm, controlRe and controlIm may be None; nativeIm and controlIm must be None in the pair form, and controlIm needs controlRe. tolerance must be positive. The result is an Association with the keys of qtaim_state_rdm_report in the C order, computed in machine precision by whole-matrix operations and independently of libqtaim; invalid or non-finite input gives a Failure.";
+qtaimStateCheckSpectral::usage = "qtaimStateCheckSpectral[n, nSupport, dRe, dIm, vRe, vIm, occupations, occupationBound, nWeights, weights] mirrors qtaim_state_check_spectral. It rebuilds R = V diag(occupations) V^H from the natural spinors V (n x nSupport, 1 <= nSupport <= n) and compares it with the source 1-RDM D = dRe + I dIm (n x n): residual_max is the largest modulus of R - D, residual_frobenius its Frobenius norm, and both are tested against 100 $MachineEpsilon n max(1, max|D|). It also reports the occupation range, the negative occupations and their admissibility against occupationBound (positive), and the count and sum of the negative entries of the signed channel weights (a list of length nWeights, or None when nWeights is 0). The result is an Association with the keys of qtaim_state_spectral_report in the C order, computed in machine precision by whole-matrix operations and independently of libqtaim; invalid or non-finite input gives a Failure.";
 qtaimHermiteCoulombR0::usage = "qtaimHermiteCoulombR0[lTop, p, rpc] evaluates (2 Pi / p) R_{t,u,v}^{(0)}(p, P - r) for all t + u + v <= lTop.";
 qtaimEvalMaxwellFieldsBatch::usage = "qtaimEvalMaxwellFieldsBatch[wfn, pts, puncturedAtomA] evaluates exact Boys-Hermite potentials phi, electric fields E = -grad phi, and punctured 3D IQA integrand u_IQA.";
 qtaimIntegrateAtomAdaptive::usage = "qtaimIntegrateAtomAdaptive[wfn, atom, nTheta, nPhi, tolN, tolE, maxRays, computeIQA] integrates one basin (0-based atom) over every in-basin segment, adaptively in angle and radius, and reports the achieved error estimates.";
@@ -3413,6 +3415,149 @@ h2pLChemFull[paramsAssoc_Association] := Module[
     "empiricalFlags"  -> BitAnd[fl, BitOr[256, 1024, 2048]]
   |>;
   {Map[If[NumberQ[#], #, Indeterminate] &, res], Map[If[NumberQ[#], #, Indeterminate] &, diag]}
+];
+
+(* -------------------------------------------------------------------------
+   State checks: an exported state against the source program's own data
+   qtaimStateCheckRDM and qtaimStateCheckSpectral mirror qtaim_state_check_rdm and qtaim_state_check_spectral from
+   the definitions in include/QTAIM.h. They use whole-matrix operations in machine precision (Tr, ConjugateTranspose,
+   KroneckerProduct, Dot) and not the C loops, so that an index slip in one stack is not repeated in the other.
+   ------------------------------------------------------------------------- *)
+
+qtaimStateFailure[fn_String, reason_String] :=
+  Failure["InvalidStateCheckInput", <|"Function" -> fn, "Reason" -> reason|>];
+
+(* a finite machine real; NaN, the infinities, complex numbers and unevaluated symbols are not *)
+qtaimStateRealQ[x_] := Head[x] === Real && MachineNumberQ[x] && TrueQ[-$MaxMachineNumber <= x <= $MaxMachineNumber];
+
+(* An r x c matrix of machine reals from a rank-2 array or from its flat row-major list; $Failed if the shape is
+   wrong or an entry is not a finite real number (None included) *)
+qtaimStateMatrix[a_, r_Integer, c_Integer] := Module[{m},
+  m = Which[
+    ArrayQ[a, 2] && Dimensions[a] === {r, c}, a,
+    ArrayQ[a, 1] && Length[a] === r c, ArrayReshape[a, {r, c}],
+    True, $Failed
+  ];
+  If[m === $Failed, Return[$Failed, Module]];
+  m = N[m];
+  If[AllTrue[Flatten[m], qtaimStateRealQ], m, $Failed]
+];
+
+qtaimStateVector[a_, k_Integer] := Module[{v},
+  If[!(ArrayQ[a, 1] && Length[a] === k), Return[$Failed, Module]];
+  v = N[a];
+  If[AllTrue[v, qtaimStateRealQ], v, $Failed]
+];
+
+qtaimStateComplex[re_, im_] := re + I If[im === None, ConstantArray[0., Dimensions[re]], im];
+
+(* The source matrix in spinor order: form 1 as given, form 2 as N(2p, 2q) = N(2p+1, 2q+1) = P(p, q)/2, zero elsewhere *)
+qtaimStateExpand[1, re_, im_] := qtaimStateComplex[re, im];
+qtaimStateExpand[2, re_, _] := N[KroneckerProduct[re/2, IdentityMatrix[2]]];
+
+qtaimStateHermiticity[a_] := Max[Abs[a - ConjugateTranspose[a]]];
+
+(* a <= b on the doubles themselves. LessEqual, Greater and Equal let approximate numbers that differ in their last
+   binary digits count as equal; a verdict of the header is the IEEE comparison, and Sign[a - b] is exact for finite
+   doubles (the difference of two doubles is zero only when they are equal). *)
+qtaimStateAtMost[a_, b_] := Sign[a - b] <= 0;
+
+qtaimStateCheckRDM[nSpinors_, wfxRe_, wfxIm_, nativeForm_, nativeRe_, nativeIm_, controlRe_, controlIm_,
+    tolerance_] := Module[
+  {fn = "qtaimStateCheckRDM", n = nSpinors, tol, m, mats, wRe, wIm, nRe, nIm, cRe, cIm, w, nat, ctl, diff, ctlDiff,
+   trW, trN},
+  If[!(IntegerQ[n] && 1 <= n <= 46340),
+    Return[qtaimStateFailure[fn, "nSpinors must be an integer from 1 to 46340"], Module]];
+  tol = If[NumericQ[tolerance], N[tolerance], $Failed];
+  If[!(qtaimStateRealQ[tol] && tol > 0.),
+    Return[qtaimStateFailure[fn, "tolerance must be a positive finite real number"], Module]];
+  If[!MemberQ[{1, 2}, nativeForm],
+    Return[qtaimStateFailure[fn, "nativeForm must be 1 (spinor order) or 2 (Kramers pairs)"], Module]];
+  If[nativeForm === 2 && (OddQ[n] || nativeIm =!= None || controlIm =!= None),
+    Return[qtaimStateFailure[fn, "the Kramers-pair form needs an even nSpinors and no imaginary parts"], Module]];
+  If[controlRe === None && controlIm =!= None,
+    Return[qtaimStateFailure[fn, "controlIm needs controlRe"], Module]];
+  m = If[nativeForm === 2, n/2, n];
+  mats = {qtaimStateMatrix[wfxRe, n, n], qtaimStateMatrix[wfxIm, n, n], qtaimStateMatrix[nativeRe, m, m],
+    If[nativeIm === None, None, qtaimStateMatrix[nativeIm, m, m]],
+    If[controlRe === None, None, qtaimStateMatrix[controlRe, m, m]],
+    If[controlIm === None, None, qtaimStateMatrix[controlIm, m, m]]};
+  If[MemberQ[mats, $Failed],
+    Return[qtaimStateFailure[fn, "each matrix must be a real array of the size its argument implies, with finite entries"],
+      Module]];
+  {wRe, wIm, nRe, nIm, cRe, cIm} = mats;
+  w = qtaimStateComplex[wRe, wIm];
+  nat = qtaimStateExpand[nativeForm, nRe, nIm];
+  diff = Max[Abs[w - nat]];
+  If[cRe === None,
+    ctl = None; ctlDiff = 0.,
+    ctl = qtaimStateExpand[nativeForm, cRe, cIm];
+    ctlDiff = Max[Abs[w - ctl]]
+  ];
+  trW = Tr[w];
+  trN = Tr[nat];
+  <|
+    "n_spinors" -> n,
+    "matches" -> Boole[qtaimStateAtMost[diff, tol]],
+    "control_supplied" -> Boole[ctl =!= None],
+    "control_rejected" -> Boole[ctl =!= None && !qtaimStateAtMost[ctlDiff, tol]],
+    "max_abs_difference" -> N[diff],
+    "control_max_abs_difference" -> N[ctlDiff],
+    "wfx_hermiticity" -> N[qtaimStateHermiticity[w]],
+    "native_hermiticity" -> N[qtaimStateHermiticity[nat]],
+    "wfx_trace_re" -> N[Re[trW]], "wfx_trace_im" -> N[Im[trW]],
+    "native_trace_re" -> N[Re[trN]], "native_trace_im" -> N[Im[trN]]
+  |>
+];
+
+qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occupationBound_, nWeights_,
+    weights_] := Module[
+  {fn = "qtaimStateCheckSpectral", bound, mats, occ, wts, d, v, e, scale, residualBound, residualMax,
+   residualFrobenius, negativeOccupations, negativeL1, occMin, occMax, negativeWeights},
+  If[!(IntegerQ[n] && 1 <= n <= 46340),
+    Return[qtaimStateFailure[fn, "n must be an integer from 1 to 46340"], Module]];
+  If[!(IntegerQ[nSupport] && 1 <= nSupport <= n),
+    Return[qtaimStateFailure[fn, "nSupport must be an integer from 1 to n"], Module]];
+  bound = If[NumericQ[occupationBound], N[occupationBound], $Failed];
+  If[!(qtaimStateRealQ[bound] && bound > 0.),
+    Return[qtaimStateFailure[fn, "occupationBound must be a positive finite real number"], Module]];
+  If[!(IntegerQ[nWeights] && nWeights >= 0),
+    Return[qtaimStateFailure[fn, "nWeights must be a non-negative integer"], Module]];
+  If[weights === None && nWeights > 0,
+    Return[qtaimStateFailure[fn, "weights are missing although nWeights is positive"], Module]];
+  mats = {qtaimStateMatrix[dRe, n, n], qtaimStateMatrix[dIm, n, n], qtaimStateMatrix[vRe, n, nSupport],
+    qtaimStateMatrix[vIm, n, nSupport], qtaimStateVector[occupations, nSupport],
+    If[weights === None, {}, qtaimStateVector[weights, nWeights]]};
+  If[MemberQ[mats, $Failed],
+    Return[qtaimStateFailure[fn, "each array must have the size its arguments imply, with finite real entries"],
+      Module]];
+  occ = mats[[5]];
+  wts = mats[[6]];
+  d = qtaimStateComplex[mats[[1]], mats[[2]]];
+  v = qtaimStateComplex[mats[[3]], mats[[4]]];
+  (* R = V diag(occupations) V^H, and the residual R - D *)
+  e = v . N[DiagonalMatrix[occ]] . ConjugateTranspose[v] - d;
+  residualMax = Max[Abs[e]];
+  residualFrobenius = Norm[e, "Frobenius"];
+  scale = Max[Abs[d]];
+  residualBound = 100 $MachineEpsilon n Max[1., scale];
+  negativeOccupations = Select[occ, # < 0. &];
+  negativeL1 = N[-Total[negativeOccupations]];
+  occMin = Min[occ];
+  occMax = Max[occ];
+  negativeWeights = Select[wts, # < 0. &];
+  <|
+    "n_negative_occupations" -> Length[negativeOccupations],
+    "occupations_admissible" -> Boole[qtaimStateAtMost[negativeL1, bound] && qtaimStateAtMost[-bound, occMin]],
+    "within_bound" -> Boole[qtaimStateAtMost[residualMax, residualBound] &&
+      qtaimStateAtMost[residualFrobenius, residualBound]],
+    "n_negative_weights" -> Length[negativeWeights],
+    "occupation_min" -> N[occMin], "occupation_max" -> N[occMax],
+    "negative_occupation_l1" -> negativeL1,
+    "residual_max" -> N[residualMax], "residual_frobenius" -> N[residualFrobenius],
+    "residual_bound" -> N[residualBound],
+    "negative_weight_sum" -> N[Total[negativeWeights]]
+  |>
 ];
 
 End[];

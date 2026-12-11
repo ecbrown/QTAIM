@@ -15,6 +15,9 @@ BeginPackage["QTAIMC`"];
 qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public QTAIM.h C17 functions via ForeignFunctionLoad.";
 qtaimCEvalWFXDensityBatch::usage = "qtaimCEvalWFXDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder, needKin, backend, nThreads] loads, evaluates, and releases an explicitly selected WFX state. densityKind is 1 or \"CI_UNRELAXED\" (1), or 2 or \"ZVEC_RELAXED\" (2); the result reports the selected file-local state identity.";
 qtaimCEvalWFX4CDensityBatch::usage = "qtaimCEvalWFX4CDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder] loads the exact four-component WFX <KRDM Block> selected by its positive file-local ordinal and case-sensitive densityKind token, evaluates J^0 and requested analytic Cartesian jets at pts in bohr, and releases the handle. The result reports the selected identity and any matching native COSCI provenance.";
+qtaimCWFX4CDensityGetRDM::usage = "qtaimCWFX4CDensityGetRDM[path, stateOrdinal, densityKind] loads the four-component WFX state selected as in qtaimCEvalWFX4CDensityBatch, queries n and copies the state's spinor 1-RDM with qtaim_wfx_4c_density_get_rdm, and releases the handle. The result reports the selected identity and gives nSpinors and the matrices re and im (n x n, element (i, j) of the file's <Real Part> and <Imag Part> at row i, column j, spinors in the file's order).";
+qtaimCStateCheckRDM::usage = "qtaimCStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] calls qtaim_state_check_rdm in libqtaim with the arguments of qtaimStateCheckRDM (matrices as rank-2 arrays or flat row-major lists; None for a null pointer) and returns the fields of qtaim_state_rdm_report as an Association in the C order. The wrapper checks only what C cannot see, the sizes of the arrays; every other invalid input is passed on, and C refuses it with a Failure tagged CStateCheckRDMError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
+qtaimCStateCheckSpectral::usage = "qtaimCStateCheckSpectral[n, nSupport, dRe, dIm, vRe, vIm, occupations, occupationBound, nWeights, weights] calls qtaim_state_check_spectral in libqtaim with the arguments of qtaimStateCheckSpectral (weights may be None, which is a null pointer) and returns the fields of qtaim_state_spectral_report as an Association in the C order. The wrapper checks only the sizes of the arrays; C refuses every other invalid input, with a Failure tagged CStateCheckSpectralError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
 qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
 qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
 qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
@@ -77,6 +80,19 @@ ptrFlowOptionsType = "RawPointer"::[flowOptionsFFIType];
 ptrDensityBasinsReportType = "RawPointer"::[densityBasinsReportFFIType];
 ptrBasinFlowResultType = "RawPointer"::[basinFlowResultFFIType];
 
+(* qtaim_state_rdm_report and qtaim_state_spectral_report: four int32 fields, then doubles (8 and 7), so the C
+   compiler adds no padding; the FFI lays the records out by the platform ABI as well. *)
+stateRDMReportFFIType = Join[ConstantArray["CInt", 4], ConstantArray["CDouble", 8]];
+stateSpectralReportFFIType = Join[ConstantArray["CInt", 4], ConstantArray["CDouble", 7]];
+ptrStateRDMReportType = "RawPointer"::[stateRDMReportFFIType];
+ptrStateSpectralReportType = "RawPointer"::[stateSpectralReportFFIType];
+stateRDMReportKeys = {"n_spinors", "matches", "control_supplied", "control_rejected", "max_abs_difference",
+  "control_max_abs_difference", "wfx_hermiticity", "native_hermiticity", "wfx_trace_re", "wfx_trace_im",
+  "native_trace_re", "native_trace_im"};
+stateSpectralReportKeys = {"n_negative_occupations", "occupations_admissible", "within_bound", "n_negative_weights",
+  "occupation_min", "occupation_max", "negative_occupation_l1", "residual_max", "residual_frobenius",
+  "residual_bound", "negative_weight_sum"};
+
 zeroFFIField["CDouble"] := 0.0;
 zeroFFIField[_String] := 0;
 zeroFFIField[t_List] := zeroFFIStruct[t];
@@ -101,6 +117,18 @@ $ffiSigs = <|
     } -> "CInt"},
   "wfx4cEvalPoint"  -> {"qtaim_wfx_4c_density_eval_point", {
       "OpaqueRawPointer", ptrDoubleType, "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType
+    } -> "CInt"},
+  (* The slots that C allows to be null are OpaqueRawPointer: they take OpaqueRawPointer[0] or any typed pointer *)
+  "wfx4cGetRDM"     -> {"qtaim_wfx_4c_density_get_rdm", {
+      "OpaqueRawPointer", ptrInt32Type, "CInt", "OpaqueRawPointer", "OpaqueRawPointer"
+    } -> "CInt"},
+  "stateCheckRDM"   -> {"qtaim_state_check_rdm", {
+      "CInt", ptrDoubleType, ptrDoubleType, "CInt", ptrDoubleType, "OpaqueRawPointer", "OpaqueRawPointer",
+      "OpaqueRawPointer", "CDouble", ptrStateRDMReportType
+    } -> "CInt"},
+  "stateCheckSpectral" -> {"qtaim_state_check_spectral", {
+      "CInt", "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType, "CDouble", "CInt",
+      "OpaqueRawPointer", ptrStateSpectralReportType
     } -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
@@ -196,6 +224,49 @@ allocDouble[list_List] := RawMemoryExport[N[Flatten[list]], "CDouble"];
 allocInt32[list_List]  := RawMemoryExport[ Round[Flatten[list]], "CInt" ];
 allocZeroDouble[n_Integer] := RawMemoryExport[ConstantArray[0.0, Max[1, n]], "CDouble"];
 allocZeroInt32[n_Integer]  := RawMemoryExport[ConstantArray[0, Max[1, n]], "CInt"];
+
+(* Marshaling for the state checks. A real entry is a number that N turns into a machine real, or Indeterminate or
+   +-Infinity: those three are written as NaN and +-Inf bit patterns, so that the check in C and not the wrapper
+   refuses them. The wrappers test only what C cannot see, the sizes of the arrays. *)
+stateSpecialRealPattern = Indeterminate | DirectedInfinity[1] | DirectedInfinity[-1];
+stateSpecialBits[Indeterminate] = 16^^7FF8000000000000;
+stateSpecialBits[DirectedInfinity[1]] = 16^^7FF0000000000000;
+stateSpecialBits[DirectedInfinity[-1]] = 16^^FFF0000000000000;
+
+stateRealEntryQ[x_] := MatchQ[x, stateSpecialRealPattern] ||
+  (NumericQ[x] && Head[N[x]] === Real && MachineNumberQ[N[x]]);
+
+(* The entries of an r x c array, given as a rank-2 array or as its flat row-major list, in row-major order;
+   $Failed if the size is wrong or an entry is not real *)
+stateRealList[a_, r_Integer, c_Integer] := Module[{flat},
+  flat = Which[
+    ArrayQ[a, 2] && Dimensions[a] === {r, c}, Flatten[a],
+    ArrayQ[a, 1] && Length[a] === r c, a,
+    True, $Failed
+  ];
+  If[flat =!= $Failed && AllTrue[flat, stateRealEntryQ], flat, $Failed]
+];
+
+stateRealVector[a_, k_Integer] := If[ArrayQ[a, 1] && Length[a] === k && AllTrue[a, stateRealEntryQ], a, $Failed];
+
+(* A C double array from a flat list; an empty list becomes one zero, which C never reads *)
+allocDoubleIEEE[flat_List] := Module[{special, plain, p, q},
+  special = Position[flat, stateSpecialRealPattern, {1}, Heads -> False];
+  plain = If[special === {}, flat, ReplacePart[flat, Thread[special -> 0.]]];
+  p = RawMemoryExport[If[plain === {}, {0.}, N[plain]], "CDouble"];
+  If[special =!= {},
+    (* write the bit patterns through a UnsignedInteger64 view of the same memory *)
+    q = RawPointer[p["Value"]["Address"], "UnsignedInteger64"];
+    Scan[RawMemoryWrite[q, stateSpecialBits[flat[[First[#]]]], First[#] - 1] &, special]
+  ];
+  p
+];
+
+stateNullable[None] := OpaqueRawPointer[0];
+stateNullable[flat_List] := allocDoubleIEEE[flat];
+
+stateCheckBadInput[fn_String, reason_String] :=
+  Failure["InvalidCStateCheckInput", <|"Function" -> fn, "Reason" -> reason|>];
 
 qtaimCVersion[] := <|
   "major" -> ffi["verMaj"][],
@@ -392,6 +463,93 @@ qtaimCEvalWFX4CDensityBatch[path_String, stateOrdinal_Integer, densityKind_Strin
     Join[info, <|"path" -> path, "density" -> density|>]
   ]]];
   result
+];
+
+(* The selected state's spinor 1-RDM, copied as the loader read it: query n with null arrays, then copy *)
+qtaimCWFX4CDensityGetRDM[path_String, stateOrdinal_Integer, densityKind_String] :=
+  withCWFX4CDensityState[path, stateOrdinal, densityKind, Function[{handle, info, evalFn}, Module[
+    {getFn, pN, rc, n, pRe, pIm},
+    getFn = Quiet@Check[ffi["wfx4cGetRDM"], $Failed];
+    If[getFn === $Failed || FailureQ[getFn],
+      Return[Failure["CWFX4CGetRDMUnavailable", <|"Library" -> $ffiLibPath|>], Module]];
+    pN = allocZeroInt32[1];
+    rc = getFn[handle, pN, 0, OpaqueRawPointer[0], OpaqueRawPointer[0]];
+    n = First[RawMemoryImport[pN, {"List", 1}]];
+    If[rc != 0 || n < 1 || n n > 2147483647,
+      Return[Failure["CWFX4CGetRDMError", <|"Code" -> rc, "nSpinors" -> n, "Stage" -> "query"|>], Module]];
+    pRe = allocZeroDouble[n n];
+    pIm = allocZeroDouble[n n];
+    rc = getFn[handle, pN, n n, pRe, pIm];
+    If[rc != 0,
+      Return[Failure["CWFX4CGetRDMError", <|"Code" -> rc, "nSpinors" -> n, "Stage" -> "copy"|>], Module]];
+    Join[info, <|"path" -> path, "nSpinors" -> n,
+      "re" -> Partition[RawMemoryImport[pRe, {"List", n n}], n],
+      "im" -> Partition[RawMemoryImport[pIm, {"List", n n}], n]|>]
+  ]]];
+
+qtaimCStateCheckRDM[nSpinors_, wfxRe_, wfxIm_, nativeForm_, nativeRe_, nativeIm_, controlRe_, controlIm_,
+    tolerance_] := Module[
+  {fn = "qtaimCStateCheckRDM", n = nSpinors, tol, m, mats, stateFn, pWRe, pWIm, pNRe, pNIm, pCRe, pCIm, pReport, rc},
+  If[!StringQ[$ffiLibPath], Return[Failure["NoLibraryLoaded", <||>], Module]];
+  tol = If[NumericQ[tolerance], N[tolerance], $Failed];
+  If[!(IntegerQ[n] && 1 <= n <= 2147483647 && IntegerQ[nativeForm] && Abs[nativeForm] <= 2147483647 &&
+      Head[tol] === Real && MachineNumberQ[tol]),
+    Return[stateCheckBadInput[fn,
+      "nSpinors must be a positive integer, nativeForm an int32 integer, and tolerance a machine real"], Module]];
+  (* the size C reads of a native or control matrix: n x n in the spinor form, (n/2) x (n/2) in the pair form *)
+  m = If[nativeForm === 2, Quotient[n, 2], n];
+  mats = {stateRealList[wfxRe, n, n], stateRealList[wfxIm, n, n], stateRealList[nativeRe, m, m],
+    If[nativeIm === None, None, stateRealList[nativeIm, m, m]],
+    If[controlRe === None, None, stateRealList[controlRe, m, m]],
+    If[controlIm === None, None, stateRealList[controlIm, m, m]]};
+  If[MemberQ[mats, $Failed],
+    Return[stateCheckBadInput[fn,
+      "each array must have the size its arguments imply, with machine reals (or Indeterminate or +-Infinity) as entries"],
+      Module]];
+  stateFn = Quiet@Check[ffi["stateCheckRDM"], $Failed];
+  If[stateFn === $Failed || FailureQ[stateFn],
+    Return[Failure["CStateCheckUnavailable", <|"Library" -> $ffiLibPath|>], Module]];
+  pWRe = allocDoubleIEEE[mats[[1]]];
+  pWIm = allocDoubleIEEE[mats[[2]]];
+  pNRe = allocDoubleIEEE[mats[[3]]];
+  {pNIm, pCRe, pCIm} = stateNullable /@ mats[[4 ;; 6]];
+  pReport = RawMemoryExport[{zeroFFIStruct[stateRDMReportFFIType]}, stateRDMReportFFIType];
+  rc = stateFn[n, pWRe, pWIm, nativeForm, pNRe, pNIm, pCRe, pCIm, tol, pReport];
+  If[rc != 0, Return[Failure["CStateCheckRDMError", <|"Code" -> rc|>], Module]];
+  AssociationThread[stateRDMReportKeys, Flatten[RawMemoryRead[pReport]]]
+];
+
+qtaimCStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occupationBound_, nWeights_,
+    weights_] := Module[
+  {fn = "qtaimCStateCheckSpectral", bound, mats, stateFn, pDRe, pDIm, pVRe, pVIm, pOcc, pWeights, pReport, rc},
+  If[!StringQ[$ffiLibPath], Return[Failure["NoLibraryLoaded", <||>], Module]];
+  bound = If[NumericQ[occupationBound], N[occupationBound], $Failed];
+  If[!(IntegerQ[n] && 1 <= n <= 2147483647 && IntegerQ[nSupport] && 1 <= nSupport <= 2147483647 &&
+      IntegerQ[nWeights] && Abs[nWeights] <= 2147483647 && Head[bound] === Real && MachineNumberQ[bound]),
+    Return[stateCheckBadInput[fn,
+      "n and nSupport must be positive integers, nWeights an int32 integer, and occupationBound a machine real"],
+      Module]];
+  mats = {stateRealList[dRe, n, n], stateRealList[dIm, n, n], stateRealList[vRe, n, nSupport],
+    stateRealList[vIm, n, nSupport], stateRealVector[occupations, nSupport],
+    If[weights === None, None, stateRealVector[weights, nWeights]]};
+  If[MemberQ[mats, $Failed],
+    Return[stateCheckBadInput[fn,
+      "each array must have the size its arguments imply, with machine reals (or Indeterminate or +-Infinity) as entries"],
+      Module]];
+  stateFn = Quiet@Check[ffi["stateCheckSpectral"], $Failed];
+  If[stateFn === $Failed || FailureQ[stateFn],
+    Return[Failure["CStateCheckUnavailable", <|"Library" -> $ffiLibPath|>], Module]];
+  pDRe = allocDoubleIEEE[mats[[1]]];
+  pDIm = allocDoubleIEEE[mats[[2]]];
+  pVRe = allocDoubleIEEE[mats[[3]]];
+  pVIm = allocDoubleIEEE[mats[[4]]];
+  pOcc = allocDoubleIEEE[mats[[5]]];
+  (* no weights is a null pointer, not an exported empty list *)
+  pWeights = If[mats[[6]] === None || mats[[6]] === {}, OpaqueRawPointer[0], allocDoubleIEEE[mats[[6]]]];
+  pReport = RawMemoryExport[{zeroFFIStruct[stateSpectralReportFFIType]}, stateSpectralReportFFIType];
+  rc = stateFn[n, nSupport, pDRe, pDIm, pVRe, pVIm, pOcc, bound, nWeights, pWeights, pReport];
+  If[rc != 0, Return[Failure["CStateCheckSpectralError", <|"Code" -> rc|>], Module]];
+  AssociationThread[stateSpectralReportKeys, Flatten[RawMemoryRead[pReport]]]
 ];
 
 qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
