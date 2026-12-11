@@ -19,8 +19,9 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
    - Generates, evaluates, and verifies `${CMAKE_BINARY_DIR}/notebooks/QTAIM_TripleStack.nb` strictly in the out-of-source CMake build directory (**never** in git source folders).
 4. **Strict Language Gate & Approved Host Adapters:**
    - Official library code, bindings, tests, and examples inside `QTAIM` use **only** ISO C17 and Wolfram Language 15 (`C17`, `WL15 Native`, `WL15 Calling C`). No other programming languages may be introduced into `QTAIM` library implementations, bindings, tests, or examples without explicit maintainer approval.
-   - **All committed code (maintainer, 2026-12-11):** commit only C17 and WL15. Python may be used while developing,
-     but none is committed. The existing Python under `tools/` (site build, upload, packers, verifiers, reference
+   - **All committed general-purpose code (maintainer, 2026-12-11):** commit only C17 and WL15. Python may be used
+     while developing, but none is committed. The website's browser JavaScript and the build's shell scripts and CMake
+     files are outside this rule. The existing Python under `tools/` (site build, upload, packers, verifiers, reference
      generators) is ported to C17 or WL15 over time and, until then, changed only to keep it working.
    - **Approved exceptions (maintainer, 2026-12-04):** (a) Lean proofs, in `lean/` only, under `lean/STANDARD.md`; they
      are never part of the library, its bindings, examples or build. (b) Python scripts under `tools/` that generate

@@ -85,6 +85,7 @@ maintainer's approval.
 - 2026-12-11: `~/src` keeps only `QTAIM`, `QTAIM.jl.old` and `QTAIM.wl.old`.
 - 2026-12-11: `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp` (private, NOCOW).
 - 2026-12-11: use all processors; overload is tolerable, underuse is not.
-- 2026-12-11: commit only C17 and Wolfram Language; Python is for development only (`AGENTS.md`, `CONVENTIONS.md`).
+- 2026-12-11: general-purpose code is committed only as C17 and Wolfram Language; Python is for development only.
+  Browser JavaScript and build scripts are outside the rule (`AGENTS.md`, `CONVENTIONS.md`).
 - 2026-12-11: the state verifiers move to C17 and Wolfram Language end to end (code review finding 7): three state
   checks in C17 with Wolfram reference and bridge versions; DIRAC's HDF5 files are read in Wolfram Language.
