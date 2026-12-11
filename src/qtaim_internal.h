@@ -66,6 +66,11 @@ typedef struct qtaim_prim_term {
     int32_t exp_xyz[3];
 } qtaim_prim_term;
 
+typedef struct qtaim_logdensity_term {
+    double  coefficient;
+    int32_t ao_index;
+} qtaim_logdensity_term;
+
 typedef struct qtaim_edf_term {
     double  center[3];
     double  alpha;
@@ -380,5 +385,16 @@ QTAIM_INTERNAL void    qtaim_eval_density_point_buf(
     double *lap_p,
     double *G_p,
     double *K_p);
+QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
+    const qtaim_wfn *wfn,
+    const int32_t *group,
+    const int32_t *lead,
+    int32_t n_group,
+    const int32_t *orbital_offsets,
+    const qtaim_logdensity_term *orbital_terms,
+    const double *xyz,
+    double *scratch,
+    double *ln_rho,
+    double g[3]);
 
 #endif /* QTAIM_INTERNAL_H */

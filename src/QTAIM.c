@@ -1276,7 +1276,7 @@ QTAIM_INTERNAL void qtaim_eval_density_point_buf(
 
     for (int32_t i = 0; i < n_no; ++i) {
         double occ = wfn->no_occ[i];
-        if (fabs(occ) < 1e-16) continue;
+        if (occ == 0.0) continue;
         const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
         double p0 = 0.0;
         for (int32_t mu = 0; mu < nao; ++mu) p0 += ci[mu] * ao_scratch[mu];
@@ -1926,17 +1926,13 @@ QTAIM_INTERNAL void qtaim_find_basin_attractors(
     free(scratch);
 }
 
-typedef struct qtaim_logdensity_term {
-    double  coefficient;
-    int32_t ao_index;
-} qtaim_logdensity_term;
-
 /* ln(rho) and grad(rho)/rho, finite far into the vacuum where rho itself underflows: every Gaussian is
  * evaluated with the factor exp(+shift), shift = the smallest alpha |r - A|^2 of any primitive, which cancels in
  * the ratio and is subtracted from the logarithm. Returns 0 where the density vanishes (a node). */
-static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead, int32_t n_group,
-                                 const int32_t *orbital_offsets, const qtaim_logdensity_term *orbital_terms,
-                                 const double *x, double *scratch, double *ln_rho, double g[3])
+QTAIM_INTERNAL int32_t qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, const int32_t *lead,
+                                             int32_t n_group, const int32_t *orbital_offsets,
+                                             const qtaim_logdensity_term *orbital_terms, const double *x,
+                                             double *scratch, double *ln_rho, double g[3])
 {
     int32_t nao = wfn->nao;
     double shift = 1e300;
@@ -1977,7 +1973,7 @@ static int qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t *group, con
     double rho = 0.0, gx = 0.0, gy = 0.0, gz = 0.0;
     for (int32_t i = 0; i < wfn->n_no; ++i) {
         double occ = wfn->no_occ[i];
-        if (fabs(occ) < 1e-16) continue;
+        if (occ == 0.0) continue;
         const double *ci = wfn->no_C + (size_t)i * (size_t)nao;
         /* Keep each quantity's AO order while contracting adjacent components. */
         double p[4] = {0.0};

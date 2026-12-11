@@ -348,6 +348,12 @@ target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)
 qtaim_apply_c_flags(test_basin_flow_symmetry_c FALSE)
 add_test(NAME stack1_basin_flow_symmetry COMMAND test_basin_flow_symmetry_c)
 
+add_executable(test_signed_occupation_support_c tests/test_signed_occupation_support.c)
+target_link_libraries(test_signed_occupation_support_c PRIVATE qtaim_static)
+target_include_directories(test_signed_occupation_support_c PRIVATE src)
+qtaim_apply_c_flags(test_signed_occupation_support_c FALSE)
+add_test(NAME stack1_signed_occupation_support COMMAND test_signed_occupation_support_c)
+
 add_executable(test_density_basins_amalg_internal_c tests/test_density_basins.c "${QTAIM_AMALG_C}")
 target_include_directories(test_density_basins_amalg_internal_c PRIVATE "${QTAIM_AMALG_DIR}")
 add_dependencies(test_density_basins_amalg_internal_c qtaim_amalgamation)
