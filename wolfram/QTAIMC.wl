@@ -14,6 +14,7 @@ BeginPackage["QTAIMC`"];
 
 qtaimCLoadLibrary::usage = "qtaimCLoadLibrary[libPath] binds all public QTAIM.h C17 functions via ForeignFunctionLoad.";
 qtaimCEvalWFXDensityBatch::usage = "qtaimCEvalWFXDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder, needKin, backend, nThreads] loads, evaluates, and releases an explicitly selected WFX state. densityKind is 1 or \"CI_UNRELAXED\" (1), or 2 or \"ZVEC_RELAXED\" (2); the result reports the selected file-local state identity.";
+qtaimCEvalWFX4CDensityBatch::usage = "qtaimCEvalWFX4CDensityBatch[path, stateOrdinal, densityKind, pts, derivOrder] loads the exact four-component WFX <KRDM Block> selected by its positive file-local ordinal and case-sensitive densityKind token, evaluates J^0 and requested analytic Cartesian jets at pts in bohr, and releases the handle. The result reports the selected identity and any matching native COSCI provenance.";
 qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
 qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
 qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
@@ -65,6 +66,14 @@ $ffiSigs = <|
   "ctxDestroy"    -> {"qtaim_ctx_destroy", {"OpaqueRawPointer"} -> "Void"},
   "wfnLoadWFXState" -> {"qtaim_wfn_load_wfx_state", {ptrByteType, "CInt", "CInt", ptrInt32Type} -> "OpaqueRawPointer"},
   "wfnGetWFXState"  -> {"qtaim_wfn_get_wfx_state", {"OpaqueRawPointer", ptrInt32Type, ptrInt32Type} -> "CInt"},
+  "wfx4cLoadState"  -> {"qtaim_wfx_4c_density_load_state", {ptrByteType, "CInt", ptrByteType, ptrInt32Type} -> "OpaqueRawPointer"},
+  "wfx4cDestroy"    -> {"qtaim_wfx_4c_density_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "wfx4cGetState"   -> {"qtaim_wfx_4c_density_get_state", {
+      "OpaqueRawPointer", ptrInt32Type, ptrByteType, "CInt", ptrInt32Type, ptrInt32Type, ptrDoubleType, ptrDoubleType
+    } -> "CInt"},
+  "wfx4cEvalPoint"  -> {"qtaim_wfx_4c_density_eval_point", {
+      "OpaqueRawPointer", ptrDoubleType, "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType
+    } -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
       "CInt", ptrDoubleType, ptrDoubleType,
@@ -247,6 +256,112 @@ qtaimCEvalWFXDensityBatch[path_String, stateOrdinal_Integer, densityKind_, pts_L
     If[FailureQ[density], Return[density, Module]];
     Join[info, <|"path" -> path, "density" -> density|>]
   ]]];
+
+qtaimWFX4CDensityKindQ[kind_String] := Module[{bytes = ToCharacterCode[kind, "UTF-8"]},
+  0 < Length[bytes] < 64 && AllTrue[bytes, 33 <= # <= 126 && # != 60 && # != 62 &]
+];
+
+qtaimWFX4CPointsQ[pts_List] := AllTrue[pts,
+  ListQ[#] && Length[#] == 3 && AllTrue[#, NumericQ[#] && Element[N[#], Reals] &] &
+];
+
+qtaimCWFX4CKindPath[kind_String] :=
+  RawMemoryExport[Join[ToCharacterCode[kind, "UTF-8"], {0}], "UnsignedInteger8"];
+
+getCWFX4CState[handle_] := Module[
+  {pState, pKind, pRoot, pSymmetry, pElectrons, pTrace, rc, state, kindBytes, root, symmetry, electrons, trace},
+  pState = allocZeroInt32[1];
+  pKind = RawMemoryExport[ConstantArray[0, 64], "UnsignedInteger8"];
+  pRoot = allocZeroInt32[1];
+  pSymmetry = allocZeroInt32[1];
+  pElectrons = allocZeroDouble[1];
+  pTrace = allocZeroDouble[1];
+  rc = ffi["wfx4cGetState"][handle, pState, pKind, 64, pRoot, pSymmetry, pElectrons, pTrace];
+  state = First[RawMemoryImport[pState, {"List", 1}]];
+  kindBytes = RawMemoryImport[pKind, {"List", 64}];
+  root = First[RawMemoryImport[pRoot, {"List", 1}]];
+  symmetry = First[RawMemoryImport[pSymmetry, {"List", 1}]];
+  electrons = First[RawMemoryImport[pElectrons, {"List", 1}]];
+  trace = First[RawMemoryImport[pTrace, {"List", 1}]];
+  If[rc != 0,
+    Return[Failure["CWFX4CStateInfoError", <|"Code" -> rc, "wfxStateOrdinal" -> state|>], Module]
+  ];
+  <|"status" -> rc, "wfxStateOrdinal" -> state,
+    "densityKind" -> FromCharacterCode[TakeWhile[kindBytes, # != 0 &], "UTF-8"],
+    "sourceRoot" -> root, "sourceSymmetry" -> symmetry,
+    "electronCount" -> electrons, "rdmTrace" -> trace|>
+];
+
+withCWFX4CDensityState[path_String, stateOrdinal_Integer, densityKind_String, bodyFn_] := Module[
+  {loadFn, getFn, destroyFn, evalFn, pPath, pKind, pStatus, handle, status, info, result},
+  If[StringLength[path] == 0 || StringContainsQ[path, FromCharacterCode[0]] ||
+      stateOrdinal < 1 || stateOrdinal > 2147483647 || !qtaimWFX4CDensityKindQ[densityKind],
+    Return[Failure["InvalidCWFX4CStateRequest", <|"Path" -> path,
+      "wfxStateOrdinal" -> stateOrdinal, "densityKind" -> densityKind|>], Module]
+  ];
+  loadFn = Quiet@Check[ffi["wfx4cLoadState"], $Failed];
+  getFn = Quiet@Check[ffi["wfx4cGetState"], $Failed];
+  destroyFn = Quiet@Check[ffi["wfx4cDestroy"], $Failed];
+  evalFn = Quiet@Check[ffi["wfx4cEvalPoint"], $Failed];
+  If[loadFn === $Failed || FailureQ[loadFn] || getFn === $Failed || FailureQ[getFn] ||
+      destroyFn === $Failed || FailureQ[destroyFn] || evalFn === $Failed || FailureQ[evalFn],
+    Return[Failure["CWFX4CStateAPIUnavailable", <|"Path" -> path, "Version" -> qtaimCVersion[]|>], Module]
+  ];
+  pPath = qtaimCWFXStatePath[path];
+  pKind = qtaimCWFX4CKindPath[densityKind];
+  pStatus = allocZeroInt32[1];
+  handle = Quiet@Check[loadFn[pPath, stateOrdinal, pKind, pStatus], $Failed];
+  If[handle === $Failed || FailureQ[handle],
+    Return[Failure["CWFX4CLoadCallFailed", <|"Path" -> path,
+      "wfxStateOrdinal" -> stateOrdinal, "densityKind" -> densityKind|>], Module]
+  ];
+  status = First[RawMemoryImport[pStatus, {"List", 1}]];
+  If[NullRawPointerQ[handle],
+    Return[Failure["CWFX4CLoadError", <|"Code" -> status, "Path" -> path,
+      "wfxStateOrdinal" -> stateOrdinal, "densityKind" -> densityKind|>], Module]
+  ];
+  info = getCWFX4CState[handle];
+  If[FailureQ[info] || status != 0 || info["wfxStateOrdinal"] =!= stateOrdinal ||
+      info["densityKind"] =!= densityKind,
+    destroyFn[handle];
+    Return[Failure["CWFX4CStateIdentityMismatch", <|"Code" -> If[FailureQ[info], info[[2]]["Code"], status],
+      "RequestedStateOrdinal" -> stateOrdinal, "RequestedDensityKind" -> densityKind,
+      "Selected" -> info|>], Module]
+  ];
+  Internal`WithLocalSettings[Null, result = bodyFn[handle, info, evalFn], destroyFn[handle]];
+  result
+];
+
+qtaimCEvalWFX4CDensityBatch[path_String, stateOrdinal_Integer, densityKind_String, pts_List,
+  derivOrder_Integer: 0] := Module[{result},
+  If[derivOrder < 0 || derivOrder > 2 || !qtaimWFX4CPointsQ[pts],
+    Return[Failure["InvalidCWFX4CDensityRequest", <|"Path" -> path,
+      "wfxStateOrdinal" -> stateOrdinal, "derivOrder" -> derivOrder|>], Module]
+  ];
+  result = withCWFX4CDensityState[path, stateOrdinal, densityKind, Function[{handle, info, evalFn}, Module[
+    {density, pXYZ, pRho, pGrad, pHess, rc, rho, grad, hess, pointResult},
+    density = Table[
+      pXYZ = allocDouble[pts[[i]]];
+      pRho = allocZeroDouble[1];
+      pGrad = allocZeroDouble[3];
+      pHess = allocZeroDouble[9];
+      rc = evalFn[handle, pXYZ, derivOrder, pRho, pGrad, pHess];
+      If[rc != 0,
+        Return[Failure["CWFX4CDensityEvalError", <|"Code" -> rc, "PointIndex" -> i|>], Module]
+      ];
+      rho = First[RawMemoryImport[pRho, {"List", 1}]];
+      grad = RawMemoryImport[pGrad, {"List", 3}];
+      hess = Partition[RawMemoryImport[pHess, {"List", 9}], 3];
+      pointResult = <|"rho" -> rho|>;
+      If[derivOrder >= 1, AssociateTo[pointResult, "grad" -> grad]];
+      If[derivOrder >= 2, AssociateTo[pointResult, "hess" -> hess]];
+      pointResult,
+      {i, Length[pts]}
+    ];
+    Join[info, <|"path" -> path, "density" -> density|>]
+  ]]];
+  result
+];
 
 qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
   nPts = Length[tList];

@@ -120,6 +120,7 @@ typedef void (*qtaim_executor_fn)(qtaim_int n_items, int32_t n_threads, qtaim_ra
 typedef struct qtaim_ctx     qtaim_ctx;
 typedef struct qtaim_wfn     qtaim_wfn;
 typedef struct qtaim_crystal qtaim_crystal;
+typedef struct qtaim_wfx_4c_density qtaim_wfx_4c_density;
 
 /* Critical-point record. local_test_passed is a contraction test sampled at 27 points of a small box: it is not an
  * interval enclosure and not a proof of existence, uniqueness or completeness. `certified` is the former name of the
@@ -426,6 +427,26 @@ QTAIM_API qtaim_wfn *qtaim_wfn_load_wfx_state(const char *path, int32_t wfx_stat
  * supply a selected 1-RDM, both outputs are zero and the function returns QTAIM_ERR_UNSUPPORTED. */
 QTAIM_API int32_t qtaim_wfn_get_wfx_state(const qtaim_wfn *wfn, int32_t *wfx_state_out, int32_t *density_kind_out);
 
+/* Load one explicitly selected state-specific 1-RDM from a four-component WFX as a density-only J^0 field.
+ * This returns a distinct handle, never qtaim_wfn: its scalar output is J^0 = psi^dagger psi, formed from both
+ * large and small components. wfx_state is a positive file-local <KRDM Block> ordinal; density_kind is the exact,
+ * case-sensitive token in that block. There is no implicit first-block or occupation-only selection. The handle
+ * retains that identity; source root/symmetry are reported only when the WFX contains matching COSCI provenance.
+ * The direct field API provides rho and analytic Cartesian derivatives through order two. It does not supply the
+ * relativistic kinetic operator, G/K, exchange, IQA energy, or source-solver energy. */
+QTAIM_API qtaim_wfx_4c_density *qtaim_wfx_4c_density_load_state(
+    const char *wfx_path, int32_t wfx_state, const char *density_kind, int32_t *status_out);
+QTAIM_API void qtaim_wfx_4c_density_destroy(qtaim_wfx_4c_density *density);
+QTAIM_API int32_t qtaim_wfx_4c_density_get_state(
+    const qtaim_wfx_4c_density *density,
+    int32_t *wfx_state_out,
+    char *density_kind_out,
+    int32_t density_kind_capacity,
+    int32_t *source_root_out,
+    int32_t *source_symmetry_out,
+    double *electron_count_out,
+    double *rdm_trace_out);
+
 /* Export free-form Wide-WFN (no Fortran *** column overflow) and QTAIM-WFX-3.0 */
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);
@@ -731,6 +752,24 @@ typedef struct qtaim_density_source {
     const double   *mirror_point;    /* [3] */
     const double   *mirror_normals;  /* [3 * n_mirror_planes], unit vectors */
 } qtaim_density_source;
+
+/* Evaluate the selected four-component J^0 field at one Cartesian point in bohr. rho_out is required; grad_out
+ * and hess_out are optional, and are written when deriv_order is at least one or two. The density is the real-space
+ * contraction of the selected full-complex spinor 1-RDM with the explicit quaternion/Kramers spinor basis. */
+QTAIM_API int32_t qtaim_wfx_4c_density_eval_point(
+    const qtaim_wfx_4c_density *density,
+    const double xyz_bohr[3],
+    int32_t deriv_order,
+    double *rho_out,
+    double grad_out[3],
+    double hess_out[9]);
+
+/* Adapt a loaded 4C J^0 handle to the general density-source interface. source_out's pointers refer into density,
+ * so the handle must outlive every use of the source. Each concurrent callback requires n_scratch doubles, as set
+ * by this function. This enables density-only critical-point search through qtaim_search_critical_points_source. */
+QTAIM_API int32_t qtaim_wfx_4c_density_as_source(
+    const qtaim_wfx_4c_density *density,
+    qtaim_density_source *source_out);
 
 /* As qtaim_search_critical_points, for any density source */
 QTAIM_API int32_t qtaim_search_critical_points_source(

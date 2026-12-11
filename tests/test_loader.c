@@ -66,6 +66,318 @@ static qtaim_wfn *load_edit(const char *text, const char *from, const char *to, 
 
 static void test_wfx_state_identity(qtaim_ctx *ctx, const char *base_text);
 
+static int32_t write_text_file(const char *path, const char *text)
+{
+    FILE *fp = fopen(path, "wb");
+    if (!fp) return QTAIM_ERR_IO;
+    size_t len = strlen(text);
+    size_t written = fwrite(text, 1, len, fp);
+    int close_status = fclose(fp);
+    return (written == len && close_status == 0) ? QTAIM_OK : QTAIM_ERR_IO;
+}
+
+static char *replace_text_once(const char *text, const char *from, const char *to)
+{
+    if (!text || !from || !*from || !to) return NULL;
+    const char *where = strstr(text, from);
+    if (!where) return NULL;
+    size_t prefix = (size_t)(where - text), from_len = strlen(from), to_len = strlen(to);
+    size_t suffix = strlen(where + from_len);
+    if (prefix > SIZE_MAX - to_len || prefix + to_len > SIZE_MAX - suffix - 1) return NULL;
+    char *out = (char *)malloc(prefix + to_len + suffix + 1);
+    if (!out) return NULL;
+    memcpy(out, text, prefix);
+    memcpy(out + prefix, to, to_len);
+    memcpy(out + prefix + to_len, where + from_len, suffix + 1);
+    return out;
+}
+
+static const char IMAGINARY_D_WFX[] =
+    "<Number of Nuclei>\n1\n</Number of Nuclei>\n"
+    "<Number of Primitives>\n2\n</Number of Primitives>\n"
+    "<Number of Electrons>\n1\n</Number of Electrons>\n"
+    "<Nuclear Charges>\n1.0\n</Nuclear Charges>\n"
+    "<Nuclear Cartesian Coordinates>\n0 0 0\n</Nuclear Cartesian Coordinates>\n"
+    "<Primitive Centers>\n1 1\n</Primitive Centers>\n"
+    "<Primitive Types>\n1 2\n</Primitive Types>\n"
+    "<Primitive Exponents>\n1.0 1.0\n</Primitive Exponents>\n"
+    "<Relativistic 4c and X2C Spinor Blocks>\n"
+    "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n"
+    "<Small Component Primitive Count>\n1\n</Small Component Primitive Count>\n"
+    "</Relativistic 4c and X2C Spinor Blocks>\n"
+    "<Small Component Primitive Centers>\n1\n</Small Component Primitive Centers>\n"
+    "<Small Component Primitive Types>\n1\n</Small Component Primitive Types>\n"
+    "<Small Component Primitive Exponents>\n1.0\n</Small Component Primitive Exponents>\n"
+    "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+    "<Quaternion Kramers Spinor Basis>\n"
+    "<Spinor Number>\n1\n</Spinor Number>\n"
+    "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n1 0 0 0 0 0 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+    "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+    "<Spinor Number>\n2\n</Spinor Number>\n"
+    "<Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0 0 1 0 0\n</Large Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+    "<Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n0 0 0 0\n</Small Spinor AlphaRe AlphaIm BetaRe BetaIm>\n"
+    "</Quaternion Kramers Spinor Basis>\n"
+    "<Kramers State Specific Spinor 1-RDMs>\n"
+    "<KRDM Block>\n1 IMAG_TEST 2\n"
+    "<Real Part>\n0.5 0.3 0.3 0.5\n</Real Part>\n"
+    "<Imag Part>\n0 0.2 -0.2 0\n</Imag Part>\n"
+    "</KRDM Block>\n</Kramers State Specific Spinor 1-RDMs>\n"
+    "<COSCI TRDM Density Provenance>\n"
+    "density_kind IMAG_TEST\nwfx_state 1\nstate_root 1\nstate_symmetry 1\n"
+    "</COSCI TRDM Density Provenance>\n";
+
+static void test_4c_imaginary_density_oracle(void)
+{
+    const char *path = QTAIM_BINARY_DIR "/test_loader_4c_imaginary.wfx";
+    CHECK(write_text_file(path, IMAGINARY_D_WFX) == QTAIM_OK, "write synthetic complex 4C WFX fixture");
+    int32_t st = 0;
+    qtaim_wfn *scalar = qtaim_wfn_load_wfx(path, &st);
+    CHECK(!scalar && st == QTAIM_ERR_UNSUPPORTED,
+          "ordinary scalar loader retains explicit 4C unsupported guard (handle %p status %d)",
+          (void *)scalar, (int)st);
+    qtaim_wfn_destroy(scalar);
+
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_density_load_state(path, 2, "IMAG_TEST", &st);
+    CHECK(!density && st == QTAIM_ERR_UNSUPPORTED,
+          "synthetic missing ordinal is refused without selecting another state (status %d)", (int)st);
+    qtaim_wfx_4c_density_destroy(density);
+    density = qtaim_wfx_4c_density_load_state(path, 1, "OTHER_KIND", &st);
+    CHECK(!density && st == QTAIM_ERR_UNSUPPORTED,
+          "synthetic missing density kind is refused without scalar fallback (status %d)", (int)st);
+    qtaim_wfx_4c_density_destroy(density);
+    density = qtaim_wfx_4c_density_load_state(path, 1, "IMAG_TEST", &st);
+    CHECK(density && st == QTAIM_OK, "load synthetic complex 4C selected state (status %d)", (int)st);
+    if (density) {
+        int32_t ordinal = 0, root = 0, symmetry = 0;
+        double electrons = 0.0, trace = 0.0;
+        char kind[64] = {0};
+        st = qtaim_wfx_4c_density_get_state(density, &ordinal, kind, (int32_t)sizeof(kind),
+                                            &root, &symmetry, &electrons, &trace);
+        CHECK(st == QTAIM_OK && ordinal == 1 && strcmp(kind, "IMAG_TEST") == 0 && root == 1 && symmetry == 1 &&
+              fabs(electrons - 1.0) < 1e-14 && fabs(trace - 1.0) < 1e-14,
+              "synthetic selected-state identity includes ordinal/kind/root/symmetry/N/trace (status %d)", (int)st);
+
+        const double point[3] = {0.3, 0.2, 0.1};
+        double rho = 0.0, grad[3] = {0.0}, hess[9] = {0.0};
+        st = qtaim_wfx_4c_density_eval_point(density, point, 2, &rho, grad, hess);
+        double r2 = point[0] * point[0] + point[1] * point[1] + point[2] * point[2];
+        double gaussian2 = exp(-2.0 * r2);
+        double expected = gaussian2 * (0.5 * (1.0 + point[0] * point[0]) - 0.4 * point[0]);
+        double conjugated_D = gaussian2 * (0.5 * (1.0 + point[0] * point[0]) + 0.4 * point[0]);
+        CHECK(st == QTAIM_OK && fabs(rho - expected) < 2e-15,
+              "nonzero imaginary D off-diagonal contributes with direct complex convention: rho %.17g expected %.17g",
+              rho, expected);
+        CHECK(fabs(rho - conjugated_D) > 0.1,
+              "imaginary-D oracle materially distinguishes conjugated/transposed selected density: rho %.17g alternate %.17g",
+              rho, conjugated_D);
+        qtaim_wfx_4c_density_destroy(density);
+    }
+
+    char *pair_alias = replace_text_once(IMAGINARY_D_WFX,
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>",
+        "<Kramers Pair Spinor Count>\n1\n</Kramers Pair Spinor Count>");
+    CHECK(pair_alias != NULL, "construct historical Kramers-pair-count spelling fixture");
+    if (pair_alias) {
+        const char *alias_path = QTAIM_BINARY_DIR "/test_loader_4c_pair_count_alias.wfx";
+        CHECK(write_text_file(alias_path, pair_alias) == QTAIM_OK, "write Kramers-pair-count alias fixture");
+        density = qtaim_wfx_4c_density_load_state(alias_path, 1, "IMAG_TEST", &st);
+        CHECK(density && st == QTAIM_OK,
+              "historical Kramers Pair Spinor Count spelling remains supported (status %d)", (int)st);
+        qtaim_wfx_4c_density_destroy(density);
+        free(pair_alias);
+    }
+
+    char *consistent_counts = replace_text_once(IMAGINARY_D_WFX,
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>",
+        "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n"
+        "<Kramers Pair Spinor Count>\n1\n</Kramers Pair Spinor Count>");
+    CHECK(consistent_counts != NULL, "construct consistent dual Kramers spinor-count fixture");
+    if (consistent_counts) {
+        const char *consistent_path = QTAIM_BINARY_DIR "/test_loader_4c_consistent_count_aliases.wfx";
+        CHECK(write_text_file(consistent_path, consistent_counts) == QTAIM_OK,
+              "write consistent dual-count fixture");
+        density = qtaim_wfx_4c_density_load_state(consistent_path, 1, "IMAG_TEST", &st);
+        CHECK(density && st == QTAIM_OK,
+              "consistent simultaneous spinor and pair counts remain supported (status %d)", (int)st);
+        qtaim_wfx_4c_density_destroy(density);
+
+        char *conflict = replace_text_once(consistent_counts,
+            "<Kramers Pair Spinor Count>\n1\n</Kramers Pair Spinor Count>",
+            "<Kramers Pair Spinor Count>\n2\n</Kramers Pair Spinor Count>");
+        CHECK(conflict != NULL, "construct inconsistent dual Kramers spinor-count fixture");
+        if (conflict) {
+            const char *bad_path = QTAIM_BINARY_DIR "/test_loader_4c_conflicting_count_aliases.wfx";
+            CHECK(write_text_file(bad_path, conflict) == QTAIM_OK, "write conflicting spinor-count fixture");
+            density = qtaim_wfx_4c_density_load_state(bad_path, 1, "IMAG_TEST", &st);
+            CHECK(!density && st == QTAIM_ERR_PARSE,
+                  "inconsistent simultaneous Kramers counts are rejected (status %d)", (int)st);
+            qtaim_wfx_4c_density_destroy(density);
+            free(conflict);
+        }
+        free(consistent_counts);
+    }
+
+    char *duplicate_count = replace_text_once(IMAGINARY_D_WFX,
+        "</Kramers Spinor Count>",
+        "</Kramers Spinor Count>\n<Kramers Spinor Count>\n2\n</Kramers Spinor Count>");
+    CHECK(duplicate_count != NULL, "construct duplicated Kramers spinor-count fixture");
+    if (duplicate_count) {
+        const char *bad_path = QTAIM_BINARY_DIR "/test_loader_4c_duplicate_spinor_count.wfx";
+        CHECK(write_text_file(bad_path, duplicate_count) == QTAIM_OK, "write duplicate spinor-count fixture");
+        density = qtaim_wfx_4c_density_load_state(bad_path, 1, "IMAG_TEST", &st);
+        CHECK(!density && st == QTAIM_ERR_PARSE,
+              "duplicate direct Kramers spinor-count tags are rejected (status %d)", (int)st);
+        qtaim_wfx_4c_density_destroy(density);
+        free(duplicate_count);
+    }
+
+    char *duplicate = replace_text_once(IMAGINARY_D_WFX, "density_kind IMAG_TEST\n",
+                                        "density_kind IMAG_TEST\ndensity_kind OTHER_KIND\n");
+    CHECK(duplicate != NULL, "construct duplicate density_kind provenance regression");
+    if (duplicate) {
+        const char *bad_path = QTAIM_BINARY_DIR "/test_loader_4c_duplicate_kind.wfx";
+        CHECK(write_text_file(bad_path, duplicate) == QTAIM_OK, "write duplicate provenance fixture");
+        density = qtaim_wfx_4c_density_load_state(bad_path, 1, "IMAG_TEST", &st);
+        CHECK(!density && st == QTAIM_ERR_PARSE,
+              "duplicate density_kind metadata is a parse error, not a last-wins identity (status %d)", (int)st);
+        qtaim_wfx_4c_density_destroy(density);
+        free(duplicate);
+    }
+
+    char *large_count = replace_text_once(IMAGINARY_D_WFX,
+        "<Number of Primitives>\n2\n</Number of Primitives>",
+        "<Number of Primitives>\n23000\n</Number of Primitives>");
+    CHECK(large_count != NULL, "construct oversized claimed primitive-count regression");
+    if (large_count) {
+        size_t base_len = strlen(large_count), padding_len = 24000;
+        char *padded = (char *)malloc(base_len + padding_len + 1);
+        CHECK(padded != NULL, "allocate padded short-payload regression fixture");
+        if (padded) {
+            memcpy(padded, large_count, base_len);
+            memset(padded + base_len, 'x', padding_len);
+            padded[base_len + padding_len] = '\0';
+            const char *bad_path = QTAIM_BINARY_DIR "/test_loader_4c_short_count_payload.wfx";
+            CHECK(write_text_file(bad_path, padded) == QTAIM_OK, "write oversized-count short-payload fixture");
+            density = qtaim_wfx_4c_density_load_state(bad_path, 1, "IMAG_TEST", &st);
+            CHECK(!density && st == QTAIM_ERR_PARSE,
+                  "claimed 23000 basis functions with only two coefficients is rejected before count-sized allocation (status %d)",
+                  (int)st);
+            qtaim_wfx_4c_density_destroy(density);
+            free(padded);
+        }
+        free(large_count);
+    }
+}
+
+static void test_4c_selected_density(void)
+{
+    const char *path = getenv("QTAIM_TEST_4C_LI2_WFX");
+    if (!path || !*path) {
+        puts("test_loader: skip external selected 4C Li2 fixture (set QTAIM_TEST_4C_LI2_WFX)");
+        return;
+    }
+
+    int32_t st = 0;
+    qtaim_wfn *scalar = qtaim_wfn_load_wfx(path, &st);
+    CHECK(!scalar && st == QTAIM_ERR_UNSUPPORTED,
+          "ordinary scalar WFX load of 4C Li2 returns unsupported (handle %p status %d)", (void *)scalar, (int)st);
+    qtaim_wfn_destroy(scalar);
+
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_density_load_state(
+        path, 2, "COSCI_GOSCIP_UNRELAXED", &st);
+    CHECK(!density && st == QTAIM_ERR_UNSUPPORTED,
+          "missing 4C state ordinal has no fallback (handle %p status %d)", (void *)density, (int)st);
+    qtaim_wfx_4c_density_destroy(density);
+    density = qtaim_wfx_4c_density_load_state(path, 1, "CI_UNRELAXED", &st);
+    CHECK(!density && st == QTAIM_ERR_UNSUPPORTED,
+          "missing 4C density kind has no fallback (handle %p status %d)", (void *)density, (int)st);
+    qtaim_wfx_4c_density_destroy(density);
+
+    char *text = read_all(path);
+    CHECK(text != NULL, "read actual 4C Li2 WFX fixture");
+    if (text) {
+        const char *section = strstr(text, "<Kramers State Specific Spinor 1-RDMs>");
+        char *real_tag = section ? strstr((char *)section, "<Real Part>") : NULL;
+        CHECK(real_tag != NULL, "actual Li2 WFX has a selected Kramers RDM real block");
+        if (real_tag) {
+            * (real_tag + 1) = 'X';
+            const char *bad_path = QTAIM_BINARY_DIR "/test_loader_4c_malformed.wfx";
+            CHECK(write_text_file(bad_path, text) == QTAIM_OK, "write malformed selected 4C WFX fixture");
+            density = qtaim_wfx_4c_density_load_state(bad_path, 1, "COSCI_GOSCIP_UNRELAXED", &st);
+            CHECK(!density && st == QTAIM_ERR_PARSE,
+                  "malformed selected block is rejected without fallback (handle %p status %d)",
+                  (void *)density, (int)st);
+            qtaim_wfx_4c_density_destroy(density);
+        }
+        free(text);
+    }
+
+    density = qtaim_wfx_4c_density_load_state(path, 1, "COSCI_GOSCIP_UNRELAXED", &st);
+    CHECK(density && st == QTAIM_OK, "load selected Li2 COSCI 4C J0 field: status %d", (int)st);
+    if (!density) return;
+
+    int32_t ordinal = 0, root = 0, symmetry = 0;
+    double electrons = 0.0, trace = 0.0;
+    char kind[64] = {0};
+    st = qtaim_wfx_4c_density_get_state(density, &ordinal, kind, (int32_t)sizeof(kind),
+                                        &root, &symmetry, &electrons, &trace);
+    CHECK(st == QTAIM_OK && ordinal == 1 && strcmp(kind, "COSCI_GOSCIP_UNRELAXED") == 0 &&
+          root == 1 && symmetry == 3 && fabs(electrons - 6.0) < 1e-12 && fabs(trace - 6.0) < 1e-12,
+          "selected Li2 state identity: status %d ordinal %d kind %s root %d symmetry %d N %.12f trace %.12f",
+          (int)st, (int)ordinal, kind, (int)root, (int)symmetry, electrons, trace);
+
+    static const double points[3][3] = {
+        {0.13, 0.02, -0.07}, {0.4, -0.3, 0.2}, {0.0, 0.0, 0.0}
+    };
+    static const double reference[3][13] = {
+        {0.003344269031922754, -0.00010377499024318366, -1.5966273738996337e-05, 2.2938249634720735e-06,
+         -0.0007927228683010892, 8.533082454984473e-07, 1.6251416464022072e-05,
+         8.533082454984473e-07, -0.0007981824130689804, 2.5002399654467703e-06,
+         1.6251416464022072e-05, 2.5002399654467703e-06, 2.0160872064022093e-05},
+        {0.003251214154640469, -0.000314514103424054, 0.00023589858116936752, -1.1552363649857813e-05,
+         -0.000726377114917419, -4.493258426593117e-05, -0.00012307367812901525,
+         -4.493258426593118e-05, -0.0007526280576898654, 9.230612034063127e-05,
+         -0.00012307367812901525, 9.230612034063127e-05, 0.00028180873063331615},
+        {0.0033512613022182026, 0.0, 1.8903116120298486e-13, 3.306010650045367e-20,
+         -0.000796700303362888, 0.0, 0.0, 0.0, -0.0007967449160786222,
+         5.418833323250682e-31, 0.0, 5.418833323250682e-31, -4.4021896463521354e-05}
+    };
+    for (int32_t p = 0; p < 3; ++p) {
+        double rho = 0.0, grad[3] = {0.0}, hess[9] = {0.0};
+        st = qtaim_wfx_4c_density_eval_point(density, points[p], 2, &rho, grad, hess);
+        CHECK(st == QTAIM_OK, "analytic 4C J0 jet at probe %d status %d", (int)p, (int)st);
+        double actual[13] = {rho, grad[0], grad[1], grad[2],
+                             hess[0], hess[1], hess[2], hess[3], hess[4], hess[5],
+                             hess[6], hess[7], hess[8]};
+        for (int32_t k = 0; k < 13; ++k) {
+            double tolerance = 2.0e-11 * fabs(reference[p][k]) + 2.0e-16;
+            CHECK(fabs(actual[k] - reference[p][k]) <= tolerance,
+                  "direct-complex Li2 J0 jet probe %d component %d: %.17g vs %.17g (tol %.3g)",
+                  (int)p, (int)k, actual[k], reference[p][k], tolerance);
+        }
+    }
+
+    qtaim_density_source source;
+    st = qtaim_wfx_4c_density_as_source(density, &source);
+    CHECK(st == QTAIM_OK && source.eval && source.user == density && source.n_centers == 2 && source.n_scratch > 0,
+          "4C J0 adapts to generic density source: status %d centers %d scratch %lld",
+          (int)st, (int)source.n_centers, (long long)source.n_scratch);
+    if (st == QTAIM_OK) {
+        double *scratch = (double *)calloc((size_t)source.n_scratch, sizeof(double));
+        CHECK(scratch != NULL, "allocate generic density-source scratch");
+        if (scratch) {
+            double rho = 0.0, grad[3] = {0.0}, hess[9] = {0.0};
+            st = source.eval(source.user, points[0], 2, scratch, &rho, grad, hess);
+            CHECK(st == QTAIM_OK && fabs(rho - reference[0][0]) < 1e-13 &&
+                  fabs(grad[0] - reference[0][1]) < 1e-13 && fabs(hess[0] - reference[0][4]) < 1e-13,
+                  "generic density-source callback agrees with direct complex jets: status %d rho %.16g",
+                  (int)st, rho);
+            free(scratch);
+        }
+    }
+    qtaim_wfx_4c_density_destroy(density);
+}
+
 static int32_t tier_of(const qtaim_wfn *w)
 {
     int32_t t = -1;
@@ -794,6 +1106,8 @@ int main(void)
     test_raw_channels(ctx);
     test_incomplete(ctx);
     test_open_shell_molecule(ctx);
+    test_4c_imaginary_density_oracle();
+    test_4c_selected_density();
     qtaim_ctx_destroy(ctx);
     printf("test_loader: %d failure(s)\n", n_fail);
     return n_fail ? 1 : 0;

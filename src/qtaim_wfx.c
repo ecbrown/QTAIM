@@ -1282,6 +1282,868 @@ int32_t qtaim_wfn_get_wfx_state(const qtaim_wfn *wfn, int32_t *wfx_state_out, in
     return wfn->wfx_state ? QTAIM_OK : QTAIM_ERR_UNSUPPORTED;
 }
 
+/* A selected four-component WFX state is a J^0 density field, not a scalar qtaim_wfn. Keep the source-native
+ * spinor coefficients and selected complex 1-RDM; point evaluations contract them directly without a primitive-square
+ * density matrix. */
+struct qtaim_wfx_4c_density {
+    int32_t n_atoms;
+    int32_t n_prims;
+    int32_t n_prim_l;
+    int32_t n_prim_s;
+    int32_t n_spinors;
+    int32_t wfx_state;
+    int32_t source_root;
+    int32_t source_symmetry;
+    char density_kind[64];
+    double electron_count;
+    double rdm_trace;
+    double *atom_xyz;             /* [3 * n_atoms], bohr */
+    qtaim_prim_term *terms;       /* [n_prims], large then small Cartesian primitives */
+    double *l_re, *l_im;          /* [n_spinors * n_prim_l * 2], alpha/beta large spinor coefficients */
+    double *s_re, *s_im;          /* [n_spinors * n_prim_s * 2], alpha/beta small spinor coefficients */
+    double *d_re, *d_im;          /* [n_spinors * n_spinors], selected state 1-RDM */
+};
+
+static int qtaim_wfx_4c_mul_size(size_t a, size_t b, size_t *out)
+{
+    if (!out || (a != 0 && b > SIZE_MAX / a)) return 0;
+    *out = a * b;
+    return 1;
+}
+
+static void qtaim_wfx_4c_destroy_members(qtaim_wfx_4c_density *density)
+{
+    if (!density) return;
+    free(density->atom_xyz);
+    free(density->terms);
+    free(density->l_re); free(density->l_im); free(density->s_re); free(density->s_im);
+    free(density->d_re); free(density->d_im);
+    free(density);
+}
+
+static int qtaim_wfx_4c_read_int_tag(const char *buf, const char *open, const char *close, int32_t *value)
+{
+    const char *p = qtaim_find_xml_tag(buf, open);
+    if (!p || !value) return 0;
+    while (*p && isspace((unsigned char)*p)) ++p;
+    errno = 0;
+    char *end = NULL;
+    long n = strtol(p, &end, 10);
+    const char *cursor = end;
+    if (end == p || errno == ERANGE || n < INT32_MIN || n > INT32_MAX || !qtaim_expect(&cursor, close)) {
+        return 0;
+    }
+    const char *again = strstr(cursor, open);
+    if (again) return 0;
+    *value = (int32_t)n;
+    return 1;
+}
+
+static int qtaim_wfx_4c_skip_reals(const char **pp, size_t n)
+{
+    const char *p = pp ? *pp : NULL;
+    if (!p) return 0;
+    for (size_t i = 0; i < n; ++i) {
+        while (*p && isspace((unsigned char)*p)) ++p;
+        if (!*p || *p == '<') return 0;
+        char *e = NULL;
+        double v = qtaim_strtod_fortran(p, &e);
+        if (e == p || !isfinite(v) || (*e && !isspace((unsigned char)*e) && *e != '<' && *e != '+' && *e != '-')) {
+            return 0;
+        }
+        p = e;
+    }
+    *pp = p;
+    return 1;
+}
+
+static int qtaim_wfx_4c_skip_ints(const char **pp, size_t n)
+{
+    const char *p = pp ? *pp : NULL;
+    if (!p) return 0;
+    for (size_t i = 0; i < n; ++i) {
+        while (*p && isspace((unsigned char)*p)) ++p;
+        if (!*p || *p == '<') return 0;
+        errno = 0;
+        char *e = NULL;
+        long v = strtol(p, &e, 10);
+        if (e == p || errno == ERANGE || (*e && !isspace((unsigned char)*e) && *e != '<') ||
+            v < -2000000000L || v > 2000000000L) return 0;
+        p = e;
+    }
+    *pp = p;
+    return 1;
+}
+
+static int qtaim_wfx_4c_read_span_reals(const char *begin, const char *end, const char *tag, size_t n, double *out)
+{
+    char open[96], close[96];
+    if (!begin || !end || !tag || snprintf(open, sizeof(open), "<%s>", tag) >= (int)sizeof(open) ||
+        snprintf(close, sizeof(close), "</%s>", tag) >= (int)sizeof(close)) return 0;
+    const char *p = strstr(begin, open);
+    if (!p || p >= end) return 0;
+    p += strlen(open);
+    const char *stop = strstr(p, close);
+    if (!stop || stop >= end) return 0;
+    const char *duplicate = strstr(stop + strlen(close), open);
+    if (duplicate && duplicate < end) return 0;
+    int ok = out ? qtaim_read_reals(&p, n, out) : qtaim_wfx_4c_skip_reals(&p, n);
+    return ok && qtaim_expect(&p, close) && p <= end;
+}
+
+static int qtaim_wfx_4c_validate_block(const char *buf, const char *open, const char *close,
+                                       size_t n, int real_values)
+{
+    const char *p = qtaim_find_xml_tag(buf, open);
+    if (!p) return 0;
+    const char *end = strstr(p, close);
+    if (!end || strstr(end + strlen(close), open)) return 0;
+    int ok = real_values ? qtaim_wfx_4c_skip_reals(&p, n) : qtaim_wfx_4c_skip_ints(&p, n);
+    return ok && qtaim_expect(&p, close);
+}
+
+static int qtaim_wfx_4c_read_token(const char **pp, const char *end, char *out, size_t cap)
+{
+    if (!pp || !*pp || !end || !out || cap < 2) return 0;
+    const char *p = *pp;
+    while (p < end && isspace((unsigned char)*p)) ++p;
+    const char *first = p;
+    while (p < end && !isspace((unsigned char)*p)) ++p;
+    size_t n = (size_t)(p - first);
+    if (n == 0 || n >= cap) return 0;
+    memcpy(out, first, n);
+    out[n] = '\0';
+    *pp = p;
+    return 1;
+}
+
+static int qtaim_wfx_4c_parse_positive_token(const char *token, int32_t *out)
+{
+    if (!token || !*token || !out) return 0;
+    errno = 0;
+    char *end = NULL;
+    long value = strtol(token, &end, 10);
+    if (end == token || *end || errno == ERANGE || value < 1 || value > INT32_MAX) return 0;
+    *out = (int32_t)value;
+    return 1;
+}
+
+static int32_t qtaim_wfx_4c_find_selected_rdm(const char *buf, int32_t want_state, const char *want_kind,
+                                               int32_t n_spinors, const char **body_out, const char **close_out)
+{
+    const char section_open[] = "<Kramers State Specific Spinor 1-RDMs>";
+    const char section_close[] = "</Kramers State Specific Spinor 1-RDMs>";
+    const char block_open[] = "<KRDM Block>";
+    const char block_close[] = "</KRDM Block>";
+    const char *section = strstr(buf, section_open);
+    if (!section) return QTAIM_ERR_UNSUPPORTED;
+    const char *end = strstr(section + sizeof(section_open) - 1, section_close);
+    if (!end || strstr(end + sizeof(section_close) - 1, section_open)) return QTAIM_ERR_PARSE;
+
+    size_t n_matrix = 0;
+    if (!qtaim_wfx_4c_mul_size((size_t)n_spinors, (size_t)n_spinors, &n_matrix)) return QTAIM_ERR_RANGE;
+    size_t required_values = 0;
+    size_t text_len = strlen(buf);
+    if (!qtaim_wfx_4c_mul_size(n_matrix, 2, &required_values) || required_values > text_len) return QTAIM_ERR_PARSE;
+
+    int selected = 0;
+    const char *selected_body = NULL, *selected_close = NULL;
+    const char *open = strstr(section, block_open);
+    while (open && open < end) {
+        const char *header = open + sizeof(block_open) - 1;
+        const char *close = strstr(header, block_close);
+        const char *next = strstr(header, block_open);
+        if (!close || close >= end || (next && next < close)) return QTAIM_ERR_PARSE;
+        while (header < close && isspace((unsigned char)*header)) ++header;
+        const char *line_end = memchr(header, '\n', (size_t)(close - header));
+        if (!line_end) return QTAIM_ERR_PARSE;
+        char state_token[32], kind_token[64], dimension_token[32], extra[2];
+        const char *cursor = header;
+        if (!qtaim_wfx_4c_read_token(&cursor, line_end, state_token, sizeof(state_token)) ||
+            !qtaim_wfx_4c_read_token(&cursor, line_end, kind_token, sizeof(kind_token)) ||
+            !qtaim_wfx_4c_read_token(&cursor, line_end, dimension_token, sizeof(dimension_token))) return QTAIM_ERR_PARSE;
+        while (cursor < line_end && isspace((unsigned char)*cursor)) ++cursor;
+        if (cursor != line_end) {
+            (void)qtaim_wfx_4c_read_token(&cursor, line_end, extra, sizeof(extra));
+            return QTAIM_ERR_PARSE;
+        }
+        int32_t state = 0, dimension = 0;
+        if (!qtaim_wfx_4c_parse_positive_token(state_token, &state) ||
+            !qtaim_wfx_4c_parse_positive_token(dimension_token, &dimension)) return QTAIM_ERR_PARSE;
+        if (state == want_state && strcmp(kind_token, want_kind) == 0) {
+            if (selected || dimension != n_spinors) return QTAIM_ERR_PARSE;
+            const char *body = line_end + 1;
+            if (!qtaim_wfx_4c_read_span_reals(body, close, "Real Part", n_matrix, NULL) ||
+                !qtaim_wfx_4c_read_span_reals(body, close, "Imag Part", n_matrix, NULL)) return QTAIM_ERR_PARSE;
+            selected = 1;
+            selected_body = body;
+            selected_close = close;
+        }
+        open = next;
+    }
+    if (!selected) return QTAIM_ERR_UNSUPPORTED;
+    *body_out = selected_body;
+    *close_out = selected_close;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_4c_parse_selected_rdm(const char *buf, int32_t want_state, const char *want_kind,
+                                               int32_t n_spinors, double electron_count,
+                                               double **d_re_out, double **d_im_out, double *trace_out)
+{
+    const char *body = NULL, *close = NULL;
+    int32_t status = qtaim_wfx_4c_find_selected_rdm(buf, want_state, want_kind, n_spinors, &body, &close);
+    if (status != QTAIM_OK) return status;
+    size_t n_matrix = 0;
+    if (!qtaim_wfx_4c_mul_size((size_t)n_spinors, (size_t)n_spinors, &n_matrix) ||
+        n_matrix > SIZE_MAX / sizeof(double)) return QTAIM_ERR_RANGE;
+    double *d_re = (double *)calloc(n_matrix, sizeof(double));
+    double *d_im = (double *)calloc(n_matrix, sizeof(double));
+    if (!d_re || !d_im) { free(d_re); free(d_im); return QTAIM_ERR_NOMEM; }
+    if (!qtaim_wfx_4c_read_span_reals(body, close, "Real Part", n_matrix, d_re) ||
+        !qtaim_wfx_4c_read_span_reals(body, close, "Imag Part", n_matrix, d_im)) {
+        free(d_re); free(d_im);
+        return QTAIM_ERR_PARSE;
+    }
+
+    double scale = 1.0, hermiticity = 0.0, trace = 0.0, trace_im = 0.0;
+    for (int32_t i = 0; i < n_spinors; ++i) {
+        size_t ii = (size_t)i * (size_t)n_spinors + (size_t)i;
+        trace += d_re[ii];
+        trace_im += d_im[ii];
+        for (int32_t j = 0; j < n_spinors; ++j) {
+            size_t ij = (size_t)i * (size_t)n_spinors + (size_t)j;
+            size_t ji = (size_t)j * (size_t)n_spinors + (size_t)i;
+            double magnitude = hypot(d_re[ij], d_im[ij]);
+            if (magnitude > scale) scale = magnitude;
+            double delta = hypot(d_re[ij] - d_re[ji], d_im[ij] + d_im[ji]);
+            if (delta > hermiticity) hermiticity = delta;
+        }
+    }
+    if (hermiticity > 1.0e-12 * scale || fabs(trace_im) > 1.0e-12 * scale ||
+        fabs(trace - electron_count) > 1.0e-8 * fmax(1.0, electron_count)) {
+        free(d_re); free(d_im);
+        return QTAIM_ERR_PARSE;
+    }
+    *d_re_out = d_re;
+    *d_im_out = d_im;
+    *trace_out = trace;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_4c_parse_cosci_identity(const char *buf, int32_t wfx_state, const char *kind,
+                                                 int32_t *root_out, int32_t *symmetry_out)
+{
+    const char *open = "<COSCI TRDM Density Provenance>";
+    const char *close = "</COSCI TRDM Density Provenance>";
+    const char *section = strstr(buf, open);
+    *root_out = 0;
+    *symmetry_out = 0;
+    if (!section) return QTAIM_OK;
+    const char *end = strstr(section + strlen(open), close);
+    if (!end || strstr(end + strlen(close), open)) return QTAIM_ERR_PARSE;
+
+    int32_t stored_state = 0, root = 0, symmetry = 0;
+    int have_kind = 0, have_state = 0, have_root = 0, have_symmetry = 0, matched_kind = 0;
+    const char *p = section + strlen(open);
+    while (p < end) {
+        while (p < end && isspace((unsigned char)*p)) ++p;
+        if (p >= end) break;
+        const char *line_end = memchr(p, '\n', (size_t)(end - p));
+        if (!line_end) line_end = end;
+        char key[64], value[128];
+        const char *cursor = p;
+        if (!qtaim_wfx_4c_read_token(&cursor, line_end, key, sizeof(key))) return QTAIM_ERR_PARSE;
+        if (strcmp(key, "density_kind") == 0 || strcmp(key, "wfx_state") == 0 ||
+            strcmp(key, "state_root") == 0 || strcmp(key, "state_symmetry") == 0) {
+            if (!qtaim_wfx_4c_read_token(&cursor, line_end, value, sizeof(value))) return QTAIM_ERR_PARSE;
+        } else {
+            p = line_end < end ? line_end + 1 : end;
+            continue;
+        }
+        while (cursor < line_end && isspace((unsigned char)*cursor)) ++cursor;
+        if (cursor < line_end) return QTAIM_ERR_PARSE;
+        if (strcmp(key, "density_kind") == 0) {
+            if (have_kind++) return QTAIM_ERR_PARSE;
+            matched_kind = (strcmp(value, kind) == 0);
+        } else if (strcmp(key, "wfx_state") == 0) {
+            if (have_state++ || !qtaim_wfx_4c_parse_positive_token(value, &stored_state)) return QTAIM_ERR_PARSE;
+        } else if (strcmp(key, "state_root") == 0) {
+            if (have_root++ || !qtaim_wfx_4c_parse_positive_token(value, &root)) return QTAIM_ERR_PARSE;
+        } else if (strcmp(key, "state_symmetry") == 0) {
+            if (have_symmetry++ || !qtaim_wfx_4c_parse_positive_token(value, &symmetry)) return QTAIM_ERR_PARSE;
+        }
+        p = line_end < end ? line_end + 1 : end;
+    }
+    if (matched_kind) {
+        if (!have_state || !have_root || !have_symmetry || stored_state != wfx_state) return QTAIM_ERR_PARSE;
+        *root_out = root;
+        *symmetry_out = symmetry;
+    }
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_4c_parse_spinor_count(const char *buf, int32_t *n_spinors_out)
+{
+    int32_t n_spinors = 0;
+    int has_count = strstr(buf, "<Kramers Spinor Count>") != NULL;
+    int has_pair_count = strstr(buf, "<Kramers Pair Spinor Count>") != NULL;
+    if (has_count && has_pair_count) {
+        int32_t n_pairs = 0;
+        if (!qtaim_wfx_4c_read_int_tag(buf, "<Kramers Spinor Count>", "</Kramers Spinor Count>", &n_spinors) ||
+            !qtaim_wfx_4c_read_int_tag(buf, "<Kramers Pair Spinor Count>",
+                                       "</Kramers Pair Spinor Count>", &n_pairs) ||
+            n_spinors < 1 || n_pairs < 1 || n_pairs > INT32_MAX / 2 || n_spinors != 2 * n_pairs) {
+            return QTAIM_ERR_PARSE;
+        }
+        *n_spinors_out = n_spinors;
+        return QTAIM_OK;
+    }
+    if (has_count) {
+        if (!qtaim_wfx_4c_read_int_tag(buf, "<Kramers Spinor Count>", "</Kramers Spinor Count>", &n_spinors)) {
+            return QTAIM_ERR_PARSE;
+        }
+        if (n_spinors < 1) return QTAIM_ERR_PARSE;
+        *n_spinors_out = n_spinors;
+        return QTAIM_OK;
+    }
+    int32_t n_pairs = 0;
+    if (!qtaim_wfx_4c_read_int_tag(buf, "<Kramers Pair Spinor Count>", "</Kramers Pair Spinor Count>", &n_pairs) ||
+        n_pairs < 1 || n_pairs > INT32_MAX / 2) return QTAIM_ERR_PARSE;
+    *n_spinors_out = 2 * n_pairs;
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_wfx_4c_parse_spinor_basis(const char *buf, int32_t n_spinors, int32_t n_prim_l,
+                                               int32_t n_prim_s, double *l_re, double *l_im,
+                                               double *s_re, double *s_im)
+{
+    const char outer_open[] = "<Quaternion Kramers Spinor Basis>";
+    const char outer_close[] = "</Quaternion Kramers Spinor Basis>";
+    const char number_open[] = "<Spinor Number>";
+    const char number_close[] = "</Spinor Number>";
+    int collect = l_re || l_im || s_re || s_im;
+    if (collect && (!l_re || !l_im || !s_re || !s_im)) return QTAIM_ERR_ARG;
+    const char *outer = strstr(buf, outer_open);
+    if (!outer) return QTAIM_ERR_UNSUPPORTED;
+    const char *begin = outer + sizeof(outer_open) - 1;
+    const char *end = strstr(begin, outer_close);
+    if (!end || strstr(end + sizeof(outer_close) - 1, outer_open)) return QTAIM_ERR_PARSE;
+
+    int32_t n_max = (n_prim_l > n_prim_s) ? n_prim_l : n_prim_s;
+    size_t temp_n = 0;
+    if (!qtaim_wfx_4c_mul_size((size_t)n_max, 4, &temp_n) || temp_n > SIZE_MAX / sizeof(double)) {
+        return QTAIM_ERR_RANGE;
+    }
+    double *temp = collect ? (double *)calloc(temp_n, sizeof(double)) : NULL;
+    if (collect && !temp) return QTAIM_ERR_NOMEM;
+
+    const char *cursor = begin;
+    int32_t status = QTAIM_OK;
+    for (int32_t spinor = 0; spinor < n_spinors; ++spinor) {
+        const char *number = strstr(cursor, number_open);
+        if (!number || number >= end) { status = QTAIM_ERR_PARSE; break; }
+        const char *number_value = number + sizeof(number_open) - 1;
+        const char *number_end = strstr(number_value, number_close);
+        if (!number_end || number_end >= end) { status = QTAIM_ERR_PARSE; break; }
+        int32_t ordinal = 0;
+        if (!qtaim_read_ints(&number_value, 1, &ordinal) || !qtaim_expect(&number_value, number_close) ||
+            ordinal != spinor + 1) {
+            status = QTAIM_ERR_PARSE;
+            break;
+        }
+        const char *body = number_end + sizeof(number_close) - 1;
+        const char *next = strstr(body, number_open);
+        const char *block_end = (next && next < end) ? next : end;
+        if (!qtaim_wfx_4c_read_span_reals(body, block_end, "Large Spinor AlphaRe AlphaIm BetaRe BetaIm",
+                                         (size_t)4 * (size_t)n_prim_l, collect ? temp : NULL)) {
+            status = QTAIM_ERR_PARSE;
+            break;
+        }
+        if (collect) {
+            size_t l_base = (size_t)spinor * (size_t)n_prim_l * 2;
+            for (int32_t ip = 0; ip < n_prim_l; ++ip) {
+                for (int32_t component = 0; component < 2; ++component) {
+                    size_t src = (size_t)ip * 4 + (size_t)component * 2;
+                    size_t dst = l_base + (size_t)ip * 2 + (size_t)component;
+                    l_re[dst] = temp[src];
+                    l_im[dst] = temp[src + 1];
+                }
+            }
+        }
+        if (n_prim_s > 0) {
+            if (!qtaim_wfx_4c_read_span_reals(body, block_end, "Small Spinor AlphaRe AlphaIm BetaRe BetaIm",
+                                             (size_t)4 * (size_t)n_prim_s, collect ? temp : NULL)) {
+                status = QTAIM_ERR_PARSE;
+                break;
+            }
+            if (collect) {
+                size_t s_base = (size_t)spinor * (size_t)n_prim_s * 2;
+                for (int32_t ip = 0; ip < n_prim_s; ++ip) {
+                    for (int32_t component = 0; component < 2; ++component) {
+                        size_t src = (size_t)ip * 4 + (size_t)component * 2;
+                        size_t dst = s_base + (size_t)ip * 2 + (size_t)component;
+                        s_re[dst] = temp[src];
+                        s_im[dst] = temp[src + 1];
+                    }
+                }
+            }
+        }
+        cursor = block_end;
+    }
+    if (status == QTAIM_OK) {
+        const char *extra = strstr(cursor, number_open);
+        if (extra && extra < end) status = QTAIM_ERR_PARSE;
+    }
+    free(temp);
+    return status;
+}
+
+static qtaim_wfx_4c_density *qtaim_wfx_4c_parse_file(const char *buf, size_t len, int32_t wfx_state,
+                                                      const char *density_kind, int32_t *status_out)
+{
+    qtaim_wfx_4c_density *density = NULL;
+    double *charges = NULL, *l_exp = NULL, *s_exp = NULL;
+    int32_t *l_center = NULL, *s_center = NULL, *l_type = NULL, *s_type = NULL;
+    double *d_re = NULL, *d_im = NULL;
+    int32_t n_atoms = 0, n_prim_l = 0, n_prim_s = 0, n_spinors = 0, n_electrons = 0;
+    int32_t status = QTAIM_ERR_PARSE;
+    size_t n_basis = 0, n_lc = 0, n_sc = 0, n_lcoef = 0, n_scoef = 0, n_matrix = 0;
+    size_t n_xyz = 0, n_basis_values = 0, n_rdm_values = 0;
+    double trace = 0.0;
+    int32_t source_root = 0, source_symmetry = 0;
+
+    if (!qtaim_wfx_is_four_component(buf)) {
+        status = QTAIM_ERR_UNSUPPORTED;
+        goto cleanup;
+    }
+    if (!qtaim_wfx_is_complete(buf)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+    if (!qtaim_wfx_4c_read_int_tag(buf, "<Number of Nuclei>", "</Number of Nuclei>", &n_atoms) ||
+        !qtaim_wfx_4c_read_int_tag(buf, "<Number of Primitives>", "</Number of Primitives>", &n_prim_l) ||
+        !qtaim_wfx_4c_read_int_tag(buf, "<Number of Electrons>", "</Number of Electrons>", &n_electrons) ||
+        !qtaim_wfx_4c_read_int_tag(buf, "<Small Component Primitive Count>",
+                                   "</Small Component Primitive Count>", &n_prim_s) ||
+        n_atoms < 1 || n_prim_l < 1 || n_prim_s < 1 || n_electrons < 1 ||
+        (size_t)n_atoms > len || (size_t)n_prim_l > len || (size_t)n_prim_s > len ||
+        (int64_t)n_prim_l + (int64_t)n_prim_s > INT32_MAX) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+    n_basis = (size_t)n_prim_l + (size_t)n_prim_s;
+    if (!qtaim_wfx_4c_mul_size((size_t)n_atoms, 3, &n_xyz) ||
+        !qtaim_wfx_4c_mul_size((size_t)n_prim_l, 2, &n_lc) ||
+        !qtaim_wfx_4c_mul_size((size_t)n_prim_s, 2, &n_sc)) {
+        status = QTAIM_ERR_RANGE;
+        goto cleanup;
+    }
+    status = qtaim_wfx_4c_parse_spinor_count(buf, &n_spinors);
+    if (status != QTAIM_OK) goto cleanup;
+    if ((size_t)n_spinors > len || !qtaim_wfx_4c_mul_size(n_basis, (size_t)n_spinors, &n_basis_values) ||
+        !qtaim_wfx_4c_mul_size(n_basis_values, 4, &n_basis_values) || n_basis_values > len ||
+        !qtaim_wfx_4c_mul_size((size_t)n_spinors, (size_t)n_spinors, &n_matrix) ||
+        !qtaim_wfx_4c_mul_size(n_matrix, 2, &n_rdm_values) || n_rdm_values > len ||
+        !qtaim_wfx_4c_mul_size((size_t)n_spinors, n_lc, &n_lcoef) ||
+        !qtaim_wfx_4c_mul_size((size_t)n_spinors, n_sc, &n_scoef) ||
+        n_lcoef > SIZE_MAX / sizeof(double) || n_scoef > SIZE_MAX / sizeof(double) ||
+        n_matrix > SIZE_MAX / sizeof(double)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+
+    /* Validate every count-sized textual block and the selected state before any allocation driven by those counts. */
+    if (!qtaim_wfx_4c_validate_block(buf, "<Nuclear Charges>", "</Nuclear Charges>", (size_t)n_atoms, 1) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Nuclear Cartesian Coordinates>",
+                                     "</Nuclear Cartesian Coordinates>", n_xyz, 1) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Primitive Centers>", "</Primitive Centers>", (size_t)n_prim_l, 0) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Primitive Types>", "</Primitive Types>", (size_t)n_prim_l, 0) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prim_l, 1) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Centers>",
+                                     "</Small Component Primitive Centers>", (size_t)n_prim_s, 0) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Types>",
+                                     "</Small Component Primitive Types>", (size_t)n_prim_s, 0) ||
+        !qtaim_wfx_4c_validate_block(buf, "<Small Component Primitive Exponents>",
+                                     "</Small Component Primitive Exponents>", (size_t)n_prim_s, 1)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+    status = qtaim_wfx_4c_parse_spinor_basis(buf, n_spinors, n_prim_l, n_prim_s, NULL, NULL, NULL, NULL);
+    if (status != QTAIM_OK) goto cleanup;
+    status = qtaim_wfx_4c_parse_selected_rdm(buf, wfx_state, density_kind, n_spinors, (double)n_electrons,
+                                              &d_re, &d_im, &trace);
+    if (status != QTAIM_OK) goto cleanup;
+    status = qtaim_wfx_4c_parse_cosci_identity(buf, wfx_state, density_kind, &source_root, &source_symmetry);
+    if (status != QTAIM_OK) goto cleanup;
+
+    density = (qtaim_wfx_4c_density *)calloc(1, sizeof(*density));
+    if (!density) { status = QTAIM_ERR_NOMEM; goto cleanup; }
+    charges = (double *)calloc((size_t)n_atoms, sizeof(double));
+    density->atom_xyz = (double *)calloc(n_xyz, sizeof(double));
+    l_center = (int32_t *)calloc((size_t)n_prim_l, sizeof(int32_t));
+    l_type = (int32_t *)calloc((size_t)n_prim_l, sizeof(int32_t));
+    l_exp = (double *)calloc((size_t)n_prim_l, sizeof(double));
+    s_center = (int32_t *)calloc((size_t)n_prim_s, sizeof(int32_t));
+    s_type = (int32_t *)calloc((size_t)n_prim_s, sizeof(int32_t));
+    s_exp = (double *)calloc((size_t)n_prim_s, sizeof(double));
+    density->terms = (qtaim_prim_term *)calloc(n_basis, sizeof(qtaim_prim_term));
+    density->l_re = (double *)calloc(n_lcoef, sizeof(double));
+    density->l_im = (double *)calloc(n_lcoef, sizeof(double));
+    density->s_re = (double *)calloc(n_scoef, sizeof(double));
+    density->s_im = (double *)calloc(n_scoef, sizeof(double));
+    if (!charges || !density->atom_xyz || !l_center || !l_type || !l_exp || !s_center || !s_type || !s_exp ||
+        !density->terms || !density->l_re || !density->l_im || !density->s_re || !density->s_im) {
+        status = QTAIM_ERR_NOMEM;
+        goto cleanup;
+    }
+
+    if (!qtaim_block_reals(buf, "<Nuclear Charges>", "</Nuclear Charges>", (size_t)n_atoms, charges) ||
+        !qtaim_block_reals(buf, "<Nuclear Cartesian Coordinates>", "</Nuclear Cartesian Coordinates>",
+                           n_xyz, density->atom_xyz) ||
+        !qtaim_block_ints(buf, "<Primitive Centers>", "</Primitive Centers>", (size_t)n_prim_l, l_center) ||
+        !qtaim_block_ints(buf, "<Primitive Types>", "</Primitive Types>", (size_t)n_prim_l, l_type) ||
+        !qtaim_block_reals(buf, "<Primitive Exponents>", "</Primitive Exponents>", (size_t)n_prim_l, l_exp) ||
+        !qtaim_block_ints(buf, "<Small Component Primitive Centers>", "</Small Component Primitive Centers>",
+                          (size_t)n_prim_s, s_center) ||
+        !qtaim_block_ints(buf, "<Small Component Primitive Types>", "</Small Component Primitive Types>",
+                          (size_t)n_prim_s, s_type) ||
+        !qtaim_block_reals(buf, "<Small Component Primitive Exponents>", "</Small Component Primitive Exponents>",
+                           (size_t)n_prim_s, s_exp) ||
+        !qtaim_all_finite(charges, (size_t)n_atoms) || !qtaim_coords_ok(density->atom_xyz, n_xyz) ||
+        !qtaim_alphas_ok(l_exp, (size_t)n_prim_l) || !qtaim_alphas_ok(s_exp, (size_t)n_prim_s)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+
+    for (int32_t part = 0; part < 2; ++part) {
+        int32_t n_prim = (part == 0) ? n_prim_l : n_prim_s;
+        const int32_t *center = (part == 0) ? l_center : s_center;
+        const int32_t *type = (part == 0) ? l_type : s_type;
+        const double *exponent = (part == 0) ? l_exp : s_exp;
+        int32_t offset = (part == 0) ? 0 : n_prim_l;
+        for (int32_t ip = 0; ip < n_prim; ++ip) {
+            int32_t atom = center[ip] - 1;
+            qtaim_prim_term *term = &density->terms[offset + ip];
+            if (atom < 0 || atom >= n_atoms || qtaim_keith_type_to_lxyz(type[ip], term->exp_xyz) != QTAIM_OK ||
+                term->exp_xyz[0] + term->exp_xyz[1] + term->exp_xyz[2] > QTAIM_MAX_ANGULAR_MOMENTUM) {
+                status = QTAIM_ERR_PARSE;
+                goto cleanup;
+            }
+            term->center[0] = density->atom_xyz[3 * atom + 0];
+            term->center[1] = density->atom_xyz[3 * atom + 1];
+            term->center[2] = density->atom_xyz[3 * atom + 2];
+            term->alpha = exponent[ip];
+            term->weight = 1.0;
+        }
+    }
+
+    status = qtaim_wfx_4c_parse_spinor_basis(buf, n_spinors, n_prim_l, n_prim_s,
+                                              density->l_re, density->l_im, density->s_re, density->s_im);
+    if (status != QTAIM_OK) goto cleanup;
+    if (!qtaim_all_finite(density->l_re, n_lcoef) || !qtaim_all_finite(density->l_im, n_lcoef) ||
+        !qtaim_all_finite(density->s_re, n_scoef) || !qtaim_all_finite(density->s_im, n_scoef)) {
+        status = QTAIM_ERR_PARSE;
+        goto cleanup;
+    }
+
+    density->n_atoms = n_atoms;
+    density->n_prims = (int32_t)n_basis;
+    density->n_prim_l = n_prim_l;
+    density->n_prim_s = n_prim_s;
+    density->n_spinors = n_spinors;
+    density->wfx_state = wfx_state;
+    density->electron_count = (double)n_electrons;
+    density->rdm_trace = trace;
+    density->source_root = source_root;
+    density->source_symmetry = source_symmetry;
+    (void)snprintf(density->density_kind, sizeof(density->density_kind), "%s", density_kind);
+    density->d_re = d_re; d_re = NULL;
+    density->d_im = d_im; d_im = NULL;
+
+cleanup:
+    free(charges); free(l_exp); free(s_exp);
+    free(l_center); free(s_center); free(l_type); free(s_type);
+    free(d_re); free(d_im);
+    if (status != QTAIM_OK) {
+        qtaim_wfx_4c_destroy_members(density);
+        density = NULL;
+    }
+    if (status_out) *status_out = status;
+    return density;
+}
+
+qtaim_wfx_4c_density *qtaim_wfx_4c_density_load_state(
+    const char *wfx_path, int32_t wfx_state, const char *density_kind, int32_t *status_out)
+{
+    if (status_out) *status_out = QTAIM_OK;
+    if (!wfx_path || wfx_state < 1 || !density_kind || !*density_kind || strlen(density_kind) >= 64) {
+        if (status_out) *status_out = QTAIM_ERR_ARG;
+        return NULL;
+    }
+    for (const char *p = density_kind; *p; ++p) {
+        if (isspace((unsigned char)*p) || *p == '<' || *p == '>') {
+            if (status_out) *status_out = QTAIM_ERR_ARG;
+            return NULL;
+        }
+    }
+    FILE *fp = fopen(wfx_path, "rb");
+    if (!fp) {
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    if (fseek(fp, 0, SEEK_END) != 0) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    long file_size = ftell(fp);
+    if (file_size <= 0 || fseek(fp, 0, SEEK_SET) != 0 || (unsigned long)file_size > SIZE_MAX - 1) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_PARSE;
+        return NULL;
+    }
+    size_t capacity = (size_t)file_size;
+    char *buf = (char *)malloc(capacity + 1);
+    if (!buf) {
+        fclose(fp);
+        if (status_out) *status_out = QTAIM_ERR_NOMEM;
+        return NULL;
+    }
+    size_t nread = fread(buf, 1, capacity, fp);
+    int io_error = ferror(fp);
+    fclose(fp);
+    if (io_error || nread != capacity) {
+        free(buf);
+        if (status_out) *status_out = QTAIM_ERR_IO;
+        return NULL;
+    }
+    buf[nread] = '\0';
+    qtaim_wfx_4c_density *density = qtaim_wfx_4c_parse_file(buf, nread, wfx_state, density_kind, status_out);
+    free(buf);
+    return density;
+}
+
+void qtaim_wfx_4c_density_destroy(qtaim_wfx_4c_density *density)
+{
+    qtaim_wfx_4c_destroy_members(density);
+}
+
+int32_t qtaim_wfx_4c_density_get_state(
+    const qtaim_wfx_4c_density *density, int32_t *wfx_state_out, char *density_kind_out,
+    int32_t density_kind_capacity, int32_t *source_root_out, int32_t *source_symmetry_out,
+    double *electron_count_out, double *rdm_trace_out)
+{
+    if (!density || !wfx_state_out || !density_kind_out || density_kind_capacity < 1 || !source_root_out ||
+        !source_symmetry_out || !electron_count_out || !rdm_trace_out) return QTAIM_ERR_ARG;
+    size_t kind_len = strlen(density->density_kind) + 1;
+    if (kind_len > (size_t)density_kind_capacity) return QTAIM_ERR_RANGE;
+    *wfx_state_out = density->wfx_state;
+    memcpy(density_kind_out, density->density_kind, kind_len);
+    *source_root_out = density->source_root;
+    *source_symmetry_out = density->source_symmetry;
+    *electron_count_out = density->electron_count;
+    *rdm_trace_out = density->rdm_trace;
+    return QTAIM_OK;
+}
+
+static void qtaim_wfx_4c_monom_jet1d(int k, double alpha, double x, int32_t deriv_order, double out[3])
+{
+    double e = exp(-alpha * x * x);
+    double xk = (k == 0) ? 1.0 : pow(x, (double)k);
+    out[0] = xk * e;
+    if (deriv_order >= 1) {
+        double km1 = (k == 0) ? 0.0 : ((k == 1) ? 1.0 : (double)k * pow(x, (double)(k - 1)));
+        out[1] = (km1 - 2.0 * alpha * x * xk) * e;
+    }
+    if (deriv_order >= 2) {
+        double km2 = (k <= 1) ? 0.0 : ((k == 2) ? 2.0 : (double)(k * (k - 1)) * pow(x, (double)(k - 2)));
+        out[2] = (km2 - 2.0 * alpha * (double)(2 * k + 1) * xk + 4.0 * alpha * alpha * x * x * xk) * e;
+    }
+}
+
+static size_t qtaim_wfx_4c_spinor_jet_index(int32_t spinor, int32_t component, int32_t jet)
+{
+    return (((size_t)spinor * 4 + (size_t)component) * 10 + (size_t)jet);
+}
+
+/* Return Re[D * conjugate(A) * B] using paired real and imaginary components. */
+static double qtaim_wfx_4c_density_product(double d_re, double d_im,
+                                            double a_re, double a_im, double b_re, double b_im)
+{
+    double ab_re = a_re * b_re + a_im * b_im;
+    double ab_im = a_re * b_im - a_im * b_re;
+    return d_re * ab_re - d_im * ab_im;
+}
+
+static int qtaim_wfx_4c_scratch_doubles(const qtaim_wfx_4c_density *density, size_t *scratch_out)
+{
+    size_t primitive = 0, spinor = 0;
+    if (!density || !scratch_out ||
+        !qtaim_wfx_4c_mul_size((size_t)density->n_prims, 10, &primitive) ||
+        !qtaim_wfx_4c_mul_size((size_t)density->n_spinors, 80, &spinor) ||
+        spinor > SIZE_MAX - primitive) return 0;
+    *scratch_out = primitive + spinor;
+    return 1;
+}
+
+static int32_t qtaim_wfx_4c_density_eval_internal(
+    const qtaim_wfx_4c_density *density, const double xyz[3], int32_t deriv_order, double *scratch,
+    double *rho_out, double grad_out[3], double hess_out[9])
+{
+    if (!density || !xyz || !scratch || !rho_out || deriv_order < 0 || deriv_order > 2 ||
+        (deriv_order >= 1 && !grad_out) || (deriv_order >= 2 && !hess_out)) return QTAIM_ERR_ARG;
+    if (!qtaim_coords_ok(xyz, 3)) return QTAIM_ERR_RANGE;
+    int32_t n = density->n_prims;
+    size_t primitive_scratch = (size_t)n * 10;
+    double *psi_re = scratch + primitive_scratch;
+    double *psi_im = psi_re + (size_t)density->n_spinors * 40;
+    double jx[3] = {0.0}, jy[3] = {0.0}, jz[3] = {0.0};
+    for (int32_t mu = 0; mu < n; ++mu) {
+        const qtaim_prim_term *term = &density->terms[mu];
+        qtaim_wfx_4c_monom_jet1d(term->exp_xyz[0], term->alpha, xyz[0] - term->center[0], deriv_order, jx);
+        qtaim_wfx_4c_monom_jet1d(term->exp_xyz[1], term->alpha, xyz[1] - term->center[1], deriv_order, jy);
+        qtaim_wfx_4c_monom_jet1d(term->exp_xyz[2], term->alpha, xyz[2] - term->center[2], deriv_order, jz);
+        scratch[mu] = jx[0] * jy[0] * jz[0];
+        if (deriv_order >= 1) {
+            scratch[(size_t)n + (size_t)mu] = jx[1] * jy[0] * jz[0];
+            scratch[2 * (size_t)n + (size_t)mu] = jx[0] * jy[1] * jz[0];
+            scratch[3 * (size_t)n + (size_t)mu] = jx[0] * jy[0] * jz[1];
+        }
+        if (deriv_order >= 2) {
+            scratch[4 * (size_t)n + (size_t)mu] = jx[2] * jy[0] * jz[0];
+            scratch[5 * (size_t)n + (size_t)mu] = jx[1] * jy[1] * jz[0];
+            scratch[6 * (size_t)n + (size_t)mu] = jx[1] * jy[0] * jz[1];
+            scratch[7 * (size_t)n + (size_t)mu] = jx[0] * jy[2] * jz[0];
+            scratch[8 * (size_t)n + (size_t)mu] = jx[0] * jy[1] * jz[1];
+            scratch[9 * (size_t)n + (size_t)mu] = jx[0] * jy[0] * jz[2];
+        }
+    }
+
+    int32_t n_jets = deriv_order == 0 ? 1 : (deriv_order == 1 ? 4 : 10);
+    for (int32_t spinor = 0; spinor < density->n_spinors; ++spinor) {
+        for (int32_t component = 0; component < 4; ++component) {
+            int32_t small = component >= 2;
+            int32_t spin_component = component & 1;
+            int32_t n_component_prims = small ? density->n_prim_s : density->n_prim_l;
+            size_t basis_offset = small ? (size_t)density->n_prim_l : 0;
+            const double *c_re = small ? density->s_re : density->l_re;
+            const double *c_im = small ? density->s_im : density->l_im;
+            size_t coef_base = (size_t)spinor * (size_t)n_component_prims * 2;
+            for (int32_t jet = 0; jet < n_jets; ++jet) {
+                double re = 0.0, im = 0.0;
+                const double *primitive_jet = scratch + (size_t)jet * (size_t)n;
+                for (int32_t mu = 0; mu < n_component_prims; ++mu) {
+                    size_t ci = coef_base + (size_t)mu * 2 + (size_t)spin_component;
+                    double basis_value = primitive_jet[basis_offset + (size_t)mu];
+                    re += c_re[ci] * basis_value;
+                    im += c_im[ci] * basis_value;
+                }
+                size_t out = qtaim_wfx_4c_spinor_jet_index(spinor, component, jet);
+                psi_re[out] = re;
+                psi_im[out] = im;
+            }
+        }
+    }
+
+    static const int32_t second_comp[3][3] = {{4, 5, 6}, {5, 7, 8}, {6, 8, 9}};
+    double rho = 0.0, gradient[3] = {0.0, 0.0, 0.0}, hessian[9] = {0.0};
+    for (int32_t p = 0; p < density->n_spinors; ++p) {
+        for (int32_t q = 0; q < density->n_spinors; ++q) {
+            size_t d = (size_t)p * (size_t)density->n_spinors + (size_t)q;
+            for (int32_t component = 0; component < 4; ++component) {
+                size_t p0 = qtaim_wfx_4c_spinor_jet_index(p, component, 0);
+                size_t q0 = qtaim_wfx_4c_spinor_jet_index(q, component, 0);
+                rho += qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                     psi_re[p0], psi_im[p0], psi_re[q0], psi_im[q0]);
+                if (deriv_order >= 1) {
+                    for (int32_t axis = 0; axis < 3; ++axis) {
+                        size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, axis + 1);
+                        size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, axis + 1);
+                        gradient[axis] += qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                                       psi_re[pi], psi_im[pi], psi_re[q0], psi_im[q0]) +
+                                          qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                                       psi_re[p0], psi_im[p0], psi_re[qi], psi_im[qi]);
+                    }
+                }
+                if (deriv_order >= 2) {
+                    for (int32_t i = 0; i < 3; ++i) {
+                        for (int32_t j = i; j < 3; ++j) {
+                            size_t pij = qtaim_wfx_4c_spinor_jet_index(p, component, second_comp[i][j]);
+                            size_t qij = qtaim_wfx_4c_spinor_jet_index(q, component, second_comp[i][j]);
+                            size_t pi = qtaim_wfx_4c_spinor_jet_index(p, component, i + 1);
+                            size_t qi = qtaim_wfx_4c_spinor_jet_index(q, component, i + 1);
+                            size_t pj = qtaim_wfx_4c_spinor_jet_index(p, component, j + 1);
+                            size_t qj = qtaim_wfx_4c_spinor_jet_index(q, component, j + 1);
+                            double contribution =
+                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                              psi_re[pij], psi_im[pij], psi_re[q0], psi_im[q0]) +
+                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                              psi_re[pi], psi_im[pi], psi_re[qj], psi_im[qj]) +
+                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                              psi_re[pj], psi_im[pj], psi_re[qi], psi_im[qi]) +
+                                qtaim_wfx_4c_density_product(density->d_re[d], density->d_im[d],
+                                                              psi_re[p0], psi_im[p0], psi_re[qij], psi_im[qij]);
+                            hessian[3 * i + j] += contribution;
+                            if (i != j) hessian[3 * j + i] += contribution;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (!isfinite(rho) || (deriv_order >= 1 && !qtaim_all_finite(gradient, 3)) ||
+        (deriv_order >= 2 && !qtaim_all_finite(hessian, 9))) return QTAIM_ERR_RANGE;
+    *rho_out = rho;
+    if (grad_out && deriv_order >= 1) memcpy(grad_out, gradient, sizeof(gradient));
+    if (hess_out && deriv_order >= 2) memcpy(hess_out, hessian, sizeof(hessian));
+    return QTAIM_OK;
+}
+
+int32_t qtaim_wfx_4c_density_eval_point(
+    const qtaim_wfx_4c_density *density, const double xyz_bohr[3], int32_t deriv_order,
+    double *rho_out, double grad_out[3], double hess_out[9])
+{
+    if (!density || !xyz_bohr || !rho_out || deriv_order < 0 || deriv_order > 2) return QTAIM_ERR_ARG;
+    if (deriv_order >= 1 && !grad_out) return QTAIM_ERR_ARG;
+    if (deriv_order >= 2 && !hess_out) return QTAIM_ERR_ARG;
+    size_t n_scratch = 0;
+    if (!qtaim_wfx_4c_scratch_doubles(density, &n_scratch) || n_scratch > SIZE_MAX / sizeof(double)) {
+        return QTAIM_ERR_RANGE;
+    }
+    double *scratch = (double *)malloc(n_scratch * sizeof(double));
+    if (!scratch) return QTAIM_ERR_NOMEM;
+    int32_t status = qtaim_wfx_4c_density_eval_internal(
+        density, xyz_bohr, deriv_order, scratch, rho_out, grad_out, hess_out);
+    free(scratch);
+    return status;
+}
+
+static int32_t qtaim_wfx_4c_density_source_eval(
+    void *user, const double xyz[3], int32_t deriv_order, double *scratch,
+    double *rho_out, double grad_out[3], double hess_out[9])
+{
+    return qtaim_wfx_4c_density_eval_internal(
+        (const qtaim_wfx_4c_density *)user, xyz, deriv_order, scratch, rho_out, grad_out, hess_out);
+}
+
+int32_t qtaim_wfx_4c_density_as_source(
+    const qtaim_wfx_4c_density *density, qtaim_density_source *source_out)
+{
+    if (!density || !source_out) return QTAIM_ERR_ARG;
+    size_t scratch = 0;
+    if (!qtaim_wfx_4c_scratch_doubles(density, &scratch) || scratch > INT64_MAX) {
+        return QTAIM_ERR_RANGE;
+    }
+    memset(source_out, 0, sizeof(*source_out));
+    source_out->eval = qtaim_wfx_4c_density_source_eval;
+    source_out->user = (void *)density;
+    source_out->n_scratch = (qtaim_int)scratch;
+    source_out->n_centers = density->n_atoms;
+    source_out->center_xyz = density->atom_xyz;
+    return QTAIM_OK;
+}
+
 /* Unfold contracted/spherical AOs into unnormalized Keith Cartesian primitives for Wide-WFN / WFX-3.0 export */
 static int32_t qtaim_unfold_raw_primitives(
     const qtaim_wfn *wfn,

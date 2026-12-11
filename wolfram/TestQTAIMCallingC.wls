@@ -129,6 +129,124 @@ assertTrue[FailureQ[missingWFXState] && IntegerQ[missingWFXState[[2]]["Code"]] &
 assertTrue[FailureQ[badWFXPath] && FailureQ[badWFXOrdinal],
   "WFX selector rejects embedded NUL paths and ordinals outside CInt32 before FFI"];
 
+(* Selected four-component J^0: independently contract a nonzero-imaginary spinor 1-RDM, then represent its
+   positive real primitive density matrix as native Wolfram natural orbitals over the same large/small GTO basis. *)
+wfx4cD = {{1.0, 0.2 + 0.31 I}, {0.2 - 0.31 I, 1.0}};
+wfx4cLargeAlpha0 = {{0.72 + 0.11 I, 0.24 - 0.07 I}, {0.18 - 0.21 I, 0.61 + 0.09 I}};
+wfx4cLargeBeta0 = {{0.08 - 0.13 I, 0.17 + 0.04 I}, {0.21 + 0.06 I, 0.09 - 0.10 I}};
+wfx4cSmallAlpha0 = {{0.19 + 0.07 I}, {0.13 - 0.16 I}};
+wfx4cSmallBeta0 = {{0.05 - 0.02 I}, {0.11 + 0.03 I}};
+wfx4cPL0 = Re[ConjugateTranspose[wfx4cLargeAlpha0] . wfx4cD . wfx4cLargeAlpha0 +
+    ConjugateTranspose[wfx4cLargeBeta0] . wfx4cD . wfx4cLargeBeta0];
+wfx4cPS0 = Re[ConjugateTranspose[wfx4cSmallAlpha0] . wfx4cD . wfx4cSmallAlpha0 +
+    ConjugateTranspose[wfx4cSmallBeta0] . wfx4cD . wfx4cSmallBeta0];
+wfx4cP0 = ArrayFlatten[{{wfx4cPL0, ConstantArray[0.0, {2, 1}]},
+    {ConstantArray[0.0, {1, 2}], wfx4cPS0}}];
+wfx4cScale = Sqrt[2.0/Tr[wfx4cP0]];
+wfx4cLargeAlpha = wfx4cScale wfx4cLargeAlpha0;
+wfx4cLargeBeta = wfx4cScale wfx4cLargeBeta0;
+wfx4cSmallAlpha = wfx4cScale wfx4cSmallAlpha0;
+wfx4cSmallBeta = wfx4cScale wfx4cSmallBeta0;
+wfx4cPL = Re[ConjugateTranspose[wfx4cLargeAlpha] . wfx4cD . wfx4cLargeAlpha +
+    ConjugateTranspose[wfx4cLargeBeta] . wfx4cD . wfx4cLargeBeta];
+wfx4cPS = Re[ConjugateTranspose[wfx4cSmallAlpha] . wfx4cD . wfx4cSmallAlpha +
+    ConjugateTranspose[wfx4cSmallBeta] . wfx4cD . wfx4cSmallBeta];
+wfx4cP = ArrayFlatten[{{wfx4cPL, ConstantArray[0.0, {2, 1}]},
+    {ConstantArray[0.0, {1, 2}], wfx4cPS}}];
+wfx4cP = N[(wfx4cP + Transpose[wfx4cP])/2.0];
+{wfx4cNoOcc, wfx4cNoVecs} = Eigensystem[wfx4cP];
+wfx4cPts = {{0.13, 0.02, -0.07}, {0.4, -0.3, 0.2}, {0.0, 0.0, 0.0}};
+wfx4cQuaternionRow[alpha_, beta_, spinor_Integer] := Flatten[Table[
+  {Re[alpha[[spinor, p]]], Im[alpha[[spinor, p]]], Re[beta[[spinor, p]]], Im[beta[[spinor, p]]]},
+  {p, Length[alpha[[spinor]]]}]];
+wfx4cCoeffTag[tag_String, values_List] :=
+  "<" <> tag <> ">\n" <> StringRiffle[cReal /@ values, " "] <> "\n</" <> tag <> ">\n";
+wfx4cSpinorBlock[spinor_Integer] := StringJoin[
+  "<Spinor Number>\n" <> ToString[spinor] <> "\n</Spinor Number>\n",
+  wfx4cCoeffTag["Large Spinor AlphaRe AlphaIm BetaRe BetaIm",
+    wfx4cQuaternionRow[wfx4cLargeAlpha, wfx4cLargeBeta, spinor]],
+  wfx4cCoeffTag["Small Spinor AlphaRe AlphaIm BetaRe BetaIm",
+    wfx4cQuaternionRow[wfx4cSmallAlpha, wfx4cSmallBeta, spinor]]
+];
+wfx4cText = StringJoin[
+  "<Number of Nuclei>\n1\n</Number of Nuclei>\n",
+  "<Number of Primitives>\n2\n</Number of Primitives>\n",
+  "<Number of Electrons>\n2\n</Number of Electrons>\n",
+  "<Nuclear Charges>\n2.0\n</Nuclear Charges>\n",
+  "<Nuclear Cartesian Coordinates>\n0 0 0\n</Nuclear Cartesian Coordinates>\n",
+  "<Primitive Centers>\n1 1\n</Primitive Centers>\n",
+  "<Primitive Types>\n1 1\n</Primitive Types>\n",
+  "<Primitive Exponents>\n1.1 0.55\n</Primitive Exponents>\n",
+  "<Relativistic 4c and X2C Spinor Blocks>\n",
+  "<Relativistic Hamiltonian>\n4C-DC 137.0\n</Relativistic Hamiltonian>\n",
+  "<Small Component Primitive Count>\n1\n</Small Component Primitive Count>\n",
+  "</Relativistic 4c and X2C Spinor Blocks>\n",
+  "<Small Component Primitive Centers>\n1\n</Small Component Primitive Centers>\n",
+  "<Small Component Primitive Types>\n1\n</Small Component Primitive Types>\n",
+  "<Small Component Primitive Exponents>\n1.6\n</Small Component Primitive Exponents>\n",
+  "<Kramers Spinor Count>\n2\n</Kramers Spinor Count>\n",
+  "<Quaternion Kramers Spinor Basis>\n", wfx4cSpinorBlock[1], wfx4cSpinorBlock[2],
+  "</Quaternion Kramers Spinor Basis>\n",
+  "<Kramers State Specific Spinor 1-RDMs>\n",
+  "<KRDM Block>\n2 NONZERO_IMAGINARY_CI 2\n",
+  wfx4cCoeffTag["Real Part", Re[Flatten[wfx4cD]]],
+  wfx4cCoeffTag["Imag Part", Im[Flatten[wfx4cD]]],
+  "</KRDM Block>\n</Kramers State Specific Spinor 1-RDMs>\n",
+  "<COSCI TRDM Density Provenance>\n",
+  "density_kind NONZERO_IMAGINARY_CI\nwfx_state 2\nstate_root 7\nstate_symmetry 3\n",
+  "</COSCI TRDM Density Provenance>\n"
+];
+wfx4cTempDir = Environment["TMPDIR"];
+If[!StringQ[wfx4cTempDir] || !DirectoryQ[wfx4cTempDir], wfx4cTempDir = $TemporaryDirectory];
+wfx4cPath = FileNameJoin[{wfx4cTempDir, "qtaim-wfx4c-state-" <> CreateUUID[] <> ".wfx"}];
+wfx4cStream = Quiet@Check[OpenWrite[wfx4cPath, CharacterEncoding -> "UTF-8"], $Failed];
+If[wfx4cStream === $Failed && wfx4cTempDir =!= $TemporaryDirectory,
+  wfx4cTempDir = $TemporaryDirectory;
+  wfx4cPath = FileNameJoin[{wfx4cTempDir, "qtaim-wfx4c-state-" <> CreateUUID[] <> ".wfx"}];
+  wfx4cStream = Quiet@Check[OpenWrite[wfx4cPath, CharacterEncoding -> "UTF-8"], $Failed]
+];
+assertTrue[wfx4cStream =!= $Failed, "open temporary 4C WFX smoke fixture outside the library directory"];
+If[wfx4cStream =!= $Failed, WriteString[wfx4cStream, wfx4cText]; Close[wfx4cStream]];
+wfx4cSelected = qtaimCEvalWFX4CDensityBatch[wfx4cPath, 2, "NONZERO_IMAGINARY_CI", wfx4cPts, 2];
+wfx4cWrongOrdinal = qtaimCEvalWFX4CDensityBatch[wfx4cPath, 1, "NONZERO_IMAGINARY_CI", wfx4cPts, 2];
+wfx4cWrongKind = qtaimCEvalWFX4CDensityBatch[wfx4cPath, 2, "WRONG_KIND", wfx4cPts, 2];
+wfx4cBadPath = qtaimCEvalWFX4CDensityBatch[wfx4cPath <> FromCharacterCode[0], 2,
+  "NONZERO_IMAGINARY_CI", wfx4cPts, 2];
+wfx4cBadOrdinal = qtaimCEvalWFX4CDensityBatch[wfx4cPath, 2147483648,
+  "NONZERO_IMAGINARY_CI", wfx4cPts, 2];
+If[FileExistsQ[wfx4cPath], DeleteFile[wfx4cPath]];
+wfx4cNativeSpec = <|
+  "atomicZ" -> {2.0}, "atomXYZ" -> {{0.0, 0.0, 0.0}},
+  "shells" -> {
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {1.1}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {0.55}, "coeffs" -> {1.0}|>,
+    <|"atom" -> 1, "l" -> 0, "exponents" -> {1.6}, "coeffs" -> {1.0}|>
+  },
+  "cart" -> 1, "coeffsAreNorm" -> 0, "noOcc" -> N[wfx4cNoOcc], "noC" -> N[wfx4cNoVecs]
+|>;
+wfx4cNative = qtaimEvalDensityBatch[qtaimCreateGTOWfn[wfx4cNativeSpec], wfx4cPts, 2, 0];
+assertTrue[ListQ[wfx4cNative], "construct native GTO natural-orbital reference for the complex 4C density"];
+assertTrue[AssociationQ[wfx4cSelected] && wfx4cSelected["wfxStateOrdinal"] === 2 &&
+    wfx4cSelected["densityKind"] === "NONZERO_IMAGINARY_CI" && wfx4cSelected["sourceRoot"] === 7 &&
+    wfx4cSelected["sourceSymmetry"] === 3 && Abs[wfx4cSelected["electronCount"] - 2.0] < 1.*^-14 &&
+    Abs[wfx4cSelected["rdmTrace"] - 2.0] < 1.*^-14,
+  "selected 4C WFX exposes the exact file-local ordinal and native provenance"];
+If[AssociationQ[wfx4cSelected] && ListQ[wfx4cNative],
+  wfx4cJetDelta = Max[Abs[Flatten[Join[
+    Lookup[wfx4cSelected["density"], "rho"] - Lookup[wfx4cNative, "rho"],
+    MapThread[Subtract, {Lookup[wfx4cSelected["density"], "grad"], Lookup[wfx4cNative, "grad"]}],
+    MapThread[Subtract, {Lookup[wfx4cSelected["density"], "hess"], Lookup[wfx4cNative, "hess"]}]
+  ]]]],
+  assertTrue[wfx4cJetDelta < 2.*^-11 && Min[Lookup[wfx4cSelected["density"], "rho"]] > 0,
+    "selected complex 4C rho, gradient, and Hessian match independent native GTO natural orbitals"]
+];
+assertTrue[FailureQ[wfx4cWrongOrdinal] && IntegerQ[wfx4cWrongOrdinal[[2]]["Code"]] &&
+    wfx4cWrongOrdinal[[2]]["Code"] < 0 && FailureQ[wfx4cWrongKind] &&
+    IntegerQ[wfx4cWrongKind[[2]]["Code"]] && wfx4cWrongKind[[2]]["Code"] < 0,
+  "selected 4C density has no wrong-state or wrong-kind fallback"];
+assertTrue[FailureQ[wfx4cBadPath] && FailureQ[wfx4cBadOrdinal],
+  "4C selector rejects embedded NUL paths and state ordinals outside CInt32 before FFI"];
+
 Do[
   assertTrue[qtaimShellNComp[l, c] === qtaimCShellNComp[l, c], "ShellNComp parity"],
   {l, 0, 6}, {c, 0, 1}
