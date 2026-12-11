@@ -12,7 +12,7 @@ variable {n : ℕ}
 def signedCore (q : (Fin n → ℝ) → ℝ) : Set (Fin n → ℝ) := {x | q x ≤ 0}
 
 /-- A strictly inward Lie derivative at the boundary makes the signed core
-forward invariant. The strict post-zero result also rules out first exit and
+forward invariant. The strict post-zero result also rules out a first departure and
 every later recrossing. -/
 theorem signedCore_forward_invariant
     {V : (Fin n → ℝ) → (Fin n → ℝ)}

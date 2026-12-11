@@ -9436,3 +9436,106 @@ not: The exact molecule or the exact Hartree-Fock solution; how far the rounded 
 candidate: yes
 register: C6, E1, E3, F1, G1, G3, S3
 headline: 13
+
+@module QtaimProofs.SelectorDetermination
+register: none
+assumes: A field once continuously differentiable, bounded and Lipschitz on all of space (Tame), where a statement says so; the rest as each statement says.
+not: That any density meets the hypotheses; that a region bounded by a smooth surface of zero flux is invariant (the converse of Invariant.fderiv_boundary_eq_zero is not shown); any variation other than adding a constant or a divergence.
+upstream: Text search of Mathlib v4.36.0 for basins of flows and for invariance of regional integrals under added divergences; nothing used beyond Mathlib's analysis and this repository's definitions of trajectory, basin, flow and invariance.
+claim: A selector determines the atom from the state; the regional value of a Lagrangian does not.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Determination.traj_eq_flow
+plain: Supporting: a trajectory of a tame field follows its flow at every later time.
+
+## QtaimProofs.Determination.mem_iff_mem_basin
+plain: Let a field be tame (once continuously differentiable, bounded and Lipschitz on all of space), let Omega be an open region that no solution enters or leaves, a a point of Omega, and P a set of points of which a is the only one in the closure of Omega. Then a point whose trajectory tends to some point of P lies in Omega exactly when its trajectory tends to a.
+assumes: A tame field; an open region that no solution enters or leaves; a unique point of P in its closure, lying in the region.
+register: F1, F5
+candidate: yes
+not: That a region bounded by a surface of zero flux is invariant; that P contains the maxima of any density; anything about points whose trajectories tend to no point of P.
+
+## QtaimProofs.Determination.ae_mem_iff_mem_basin
+plain: With the hypotheses of mem_iff_mem_basin, if almost every point has a trajectory tending to some point of P, the region and the basin of a agree almost everywhere.
+assumes: As mem_iff_mem_basin, and coverage almost everywhere (register S3).
+register: F1, F5, S3
+candidate: yes
+not: That any density meets the coverage hypothesis (j0_partition gives it under its own hypotheses, and shell_not_partition shows a state where it fails).
+
+## QtaimProofs.Determination.ae_unique
+plain: Two regions of the kind in mem_iff_mem_basin around the same point a agree almost everywhere when almost every point has a trajectory tending to some point of P: the region is determined uniquely.
+assumes: As ae_mem_iff_mem_basin, for both regions.
+register: F1, F5, S3
+candidate: yes
+not: Which field is the right one to use; that is the selector, a choice of the register (E2).
+
+## QtaimProofs.Determination.linearField
+plain: Supporting: the field x -> c x_0 e_0.
+
+## QtaimProofs.Determination.divg_linearField
+plain: Supporting: the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
+
+## QtaimProofs.Determination.hasDerivAt_add_const_iff
+plain: Supporting: a constant added to a function of a variation parameter changes no derivative, so an action with a constant added has the same first variations and field equations.
+
+## QtaimProofs.Determination.exists_const_regional_value
+plain: For a region of finite positive volume and a Lagrangian density integrable on it, a constant can be added to the density so that its integral over the region takes any given value. The constant is a divergence (divg_linearField) and changes no first variation (hasDerivAt_add_const_iff).
+assumes: A measurable region of finite positive volume; a Lagrangian density integrable on it.
+register: B4
+candidate: yes
+not: That field-built divergences reach every value (for divergences of the form alpha grad rho the regional value is independent of alpha exactly when the net flux of grad rho vanishes); that the equations of motion are derived here beyond the derivative of a constant.
+
+## QtaimProofs.Determination.cosDensity
+plain: Supporting: the model density 2 + cos x on the line.
+
+## QtaimProofs.Determination.hasDerivAt_cosDensity
+plain: Supporting: the derivative of 2 + cos x is -sin x.
+
+## QtaimProofs.Determination.deriv_cosDensity
+plain: Supporting: the derivative of 2 + cos x is -sin x, as a function.
+
+## QtaimProofs.Determination.netFlux
+plain: Supporting: the net outward flux of rho' through the ends of an interval.
+
+## QtaimProofs.Determination.netFlux_zero_not_unique
+plain: For rho = 2 + cos x, both [-pi, pi] (the basin of the maximum at 0) and [1/10, pi - 1/10] (which contains no maximum) have zero net flux of rho'.
+assumes: The model density 2 + cos x on the line.
+register: E1
+not: Anything in three dimensions or about a molecular density; a one-dimensional model only.
+
+## QtaimProofs.Determination.pointwise_flux_zero_boundary_peak
+plain: For rho = 2 + cos x, rho' vanishes at 0, at pi and at -pi, and 0 is a maximum: [0, pi] has zero pointwise flux at both ends while holding a maximum on its boundary.
+assumes: The model density 2 + cos x on the line.
+register: E1
+not: Anything in three dimensions or about a molecular density; a one-dimensional model only.
+
+## QtaimProofs.Determination.regional_value_zero_of_vanishing
+plain: If a Lagrangian density vanishes on a set K, every region inside K has regional value zero.
+assumes: A density vanishing on K; a region inside K.
+register: B4, C1
+not: That the first-order Dirac Lagrangian vanishes on solutions (see the statements of QtaimProofs.Action); any variation of the region (see regional_action_derivative_of_vanishing).
+
+## QtaimProofs.Determination.j0_atom_determined
+plain: For a Dirac state whose J0 = psi^dagger psi is positive almost everywhere, vanishes at infinity and has countably many critical points, with a tame gradient field: an open region that no ascent of J0 enters or leaves, holding a peak a and no other peak of J0 in its closure, agrees almost everywhere with the basin of a.
+assumes: J0 of two twice continuously differentiable two-component fields, positive almost everywhere, vanishing at infinity, with countably many critical points; a tame gradient field (once continuously differentiable, bounded, Lipschitz on all of space); an open invariant region with one peak, inside it.
+register: B2, C1, C4, D1, E2, E6, E7, F1, F5, S1, S2, S3, S4, S5, S6
+candidate: yes
+not: That the fields solve the Dirac equation; that any molecular state meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that a region bounded by a surface of zero flux is invariant; the nuclear rest frame for moving nuclei.
+
+## QtaimProofs.Determination.j0_selector_atom_determined
+plain: Under the hypotheses of j0_atom_determined, a region around nucleus i that holds no other peak of J0 in its closure agrees almost everywhere with the atom that the J0 selector gives nucleus i.
+assumes: As j0_atom_determined, with the peak at nucleus i.
+register: B2, C1, C4, D1, E2, E6, E7, F1, F5, S1, S2, S3, S4, S5, S6
+candidate: yes
+not: As j0_atom_determined; that nucleus i is a maximum of J0 (j0_basin_empty_of_not_critical shows the atom is empty otherwise).
+
+## QtaimProofs.Determination.disjoint_basin
+plain: Supporting: two basins of a tame field with different limits are disjoint.
+
+## QtaimProofs.Determination.basin_meets_hypotheses
+plain: For a tame field whose points of P are attracting (each has an open neighbourhood inside its basin), the basin of a point a of P is open, no solution enters or leaves it, it contains a, and no other point of P lies in its closure: the basin itself meets the hypotheses of mem_iff_mem_basin, which are therefore not vacuous.
+assumes: A tame field; every point of P attracting.
+register: F1, F5, F6
+candidate: yes
+not: That a maximum of a density is attracting (true at a nondegenerate maximum, register F6, not shown here).

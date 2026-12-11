@@ -1,7 +1,7 @@
 # Register of postulates for Dirac-Maxwell QTAIM in L_chem
 
-**Version 1.1, 2026-12-04. All entries as worded in this version are approved by the maintainer** ("approve lines in
-POSTULATES"; then "approve E6" and "approve H1-H8"). Approval accepts an entry as the register states it, with its kind: it does not assert that an entry
+**Version 1.2, 2026-12-11. All entries as worded in this version are approved by the maintainer** ("approve lines in
+POSTULATES"; then "approve E6", "approve H1-H8" and "approve E7"). Approval accepts an entry as the register states it, with its kind: it does not assert that an entry
 marked *open*, *regularity* or *not provable here* has been shown. A changed or new entry is proposed again until
 approved. The goal is stated as: *Dirac-Maxwell QTAIM for L_chem,
 machine-checked from an explicit list of postulates.* This register is that list. It is not a claim that all of QTAIM
@@ -68,6 +68,7 @@ State of each entry: approved in version 1.0 unless marked otherwise. The mainta
 | E4 | Atomic observables are the stated regional integrals; for non-multiplicative operators the stated symmetrisation is used | choice | other symmetrisations differ on open regions |
 | E5 | The **stress tensor** is a plug-in: a parameter of every local stress, force-density or surface-traction statement, named in each result. The default is the symmetrised tensor | definition | **approved 2026-12-04.** Conservation does not choose between the canonical and symmetrised forms, and terms antisymmetric in the flux indices may be added |
 | E6 | The **current pair** (the density and current counted in a region) is a plug-in: a parameter of every balance, flux and atomic-population statement, named in each result. The default is the minimally coupled Dirac four-current, rho = psi^dagger psi and j = c psi^dagger alpha psi (for many electrons, from the stated one-particle density matrix), which is the source in Maxwell's equations (D1) | definition | **approved 2026-12-04.** Conservation does not fix the pair, since (div P, -dP/dt + curl M) may be added; M alone leaves the net flux through a closed surface unchanged, P changes regional populations. Couplings beyond minimal, or picture-changed densities, must state their pair and whether it is what sources the field. This choice is separate from the atom selector (E2) |
+| E7 | **The selector is fixed by the Maxwell source.** The atoms of a Dirac-Maxwell system are the basins of the gradient flow of J0 = psi^dagger psi in the nuclear rest frame, the time component of the current that sources Maxwell's equations (D1) as E6 fixes it, labelled by the maxima of J0. This gives the E2 default a reason: of the instances in section S only J0 is the Maxwell source | definition | **approved 2026-12-11** ("approve E7"). Determination: QtaimProofs.Determination.j0_atom_determined (unique up to measure zero, given coverage S3 and a tame gradient). The action does not determine a region: exists_const_regional_value, netFlux_zero_not_unique, pointwise_flux_zero_boundary_peak, Bridge.lagrangian_zero_of_diracAt. Moving nuclei need the relational frame |
 
 ## S. Open regions and selectors (design approved 2026-12-04)
 
@@ -159,6 +160,7 @@ A theorem that departs from a default must say so.
 
 ## History
 
+- 1.2 (2026-12-11): E7 (the selector fixed by the Maxwell source) added and approved; 50 entries. SHA-256 of the entry rows, in order: `58470ff35dbdd47125829200519f02ce800f243334d4ef5f159d5288fd14a4bf`.
 - 1.1 (2026-12-04): E6 (current pair plug-in) and H1-H8 added and approved; 49 entries. SHA-256 of the entry rows, in order: `8d77c95971f8cdf0c7801d09ffc20cb79061d93752f37707e62651a12db269f2`.
 - 1.0 (2026-12-04): all 40 entries approved. SHA-256 of the entry rows, in order: `46d6626cdddbaf20449ae543e67617bb9b94275dbe4b617481ce36fabb592a25`.
 - 0.5 (2026-12-04): F7 added and approved as an assumption.

@@ -125,13 +125,13 @@ theorem diracActionPath_higherVariations_zero (F1_A : ∀ ν, Continuous (A ν))
   | zero =>
       funext ε
       have h := diracActionPath_thirdVariation γ0 γ A q m F1_A a b hab ψ η F1_psi hη ε
-      have eval : iteratedDeriv 3 (diracActionPath γ0 γ A q m a b ψ η) ε
+      have hThird : iteratedDeriv 3 (diracActionPath γ0 γ A q m a b ψ η) ε
           = deriv (fun t : ℝ => deriv (fun r : ℝ => deriv (diracActionPath γ0 γ A q m a b ψ η) r) t) ε := by
         rw [show 3 = 2 + 1 by norm_num, iteratedDeriv_succ,
           show 2 = 1 + 1 by norm_num, iteratedDeriv_succ,
           show 1 = 0 + 1 by norm_num, iteratedDeriv_succ]
         rfl
-      rw [eval]
+      rw [hThird]
       exact h.deriv
   | succ j ih =>
       have hk' : 3 ≤ 3 + j := by omega

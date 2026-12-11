@@ -139,3 +139,4 @@ import QtaimProofs.HeadlineDensities
 import QtaimProofs.HeadlineLorentz
 import QtaimProofs.HeadlineMaxwell
 import QtaimProofs.HeadlineVirial
+import QtaimProofs.SelectorDetermination
