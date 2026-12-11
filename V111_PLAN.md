@@ -48,6 +48,14 @@ native correlated 1-RDM into the WFX spinor basis and checks its matrix
 against the selected WFX block. The three fresh MP2 natural-orbital tests
 pass this comparison and have validated AIM HDF5 archives.
 
+Use `python tools/dirac_ccsdg_lambda_state.py CHECKPOINT WFX` for the
+selected unrelaxed CCSDG Lambda root. For H₂O₂, the exported 76-by-76
+electron-sector matrix agrees with the native matrix within
+\(5.21\times10^{-18}\), with trace 18. Substituting the SCF reference
+matrix preserves the trace and fails the comparison by about 0.0344.
+The verifier records the input digests and the explicit native and
+exported matrix conventions.
+
 ## DIRAC campaign
 
 The DIRAC campaign was stopped for the 1.10.0 cut on 2026-12-10. The stopped
@@ -132,6 +140,9 @@ raw population residual \(+5.50\times10^{-6}\) electrons. Numbered
 entries 008–010 remain unresolved because their documentation gives
 aliases, placeholders, or filenames without the corresponding input
 decks. Case 011 requires a selected RELCCSD density for N₂.
+Case 015 reuses the verified basin quadrature from case 012 after an
+exact normalized-field match and a fresh topology check. Its archive
+retains the projection invocation's own WFX and checkpoint lineage.
 
 Both native water `basis_contraction` variants have separate verified
 AIM archives. Their raw population residuals are each about
@@ -139,17 +150,30 @@ AIM archives. Their raw population residuals are each about
 visualization test also passed with residual \(-1.57\times10^{-5}\)
 electrons. The native `geo_opt_symm_xyz` methane result remains pending
 because its final gradient exceeds its tolerance and its energy differs
-from the DIRAC test reference. A controlled rank comparison requires
-the same executable and input.
+from the DIRAC test reference. With the same executable, input, and
+recorded OpenMP and MKL settings, the one-rank run passes the native
+reference filter. Its final gradient norm is \(4.05\times10^{-6}\),
+below the \(10^{-4}\) convergence threshold. Its AIM topology is under
+review.
+
+The selected four-component H₂O₂ CCSDG Lambda replay recovered four
+nuclear attractors and three bond paths. BK integrated two symmetry
+representatives and reconstructed all four basins. The 32-worker replay
+took 274 seconds and passed with a raw population residual of
+\(-4.50\times10^{-5}\) electrons at a \(5\times10^{-5}\) tolerance. The
+HDF5 archive stores the unrelaxed Lambda density from the companion
+native run. An orbital-relaxed gradient density requires separate
+evidence.
 
 The Minnesota-functional HF topology remains pending. Independent
 sampling of the saved M05 field gives a meridional saddle at cylindrical
 coordinates \((r,z)=(5.745708,-6.375912)\,a_0\), with relative azimuthal
 density variation below \(7\times10^{-13}\) across 32 sampled angles.
-This is evidence for an axial stationary ring. The campaign retains the
-isolated critical points and holds basin integration while the
-degenerate stationary set is unresolved, even when the Euler count is
-one.
+This supports a near-axial stationary structure. Establishing a
+stationary ring requires an exact rotational-symmetry certificate. The
+campaign retains the isolated critical points and holds basin
+integration while the degenerate search results are unresolved, even
+when the Euler count is one.
 
 ## Integration and interoperability
 
