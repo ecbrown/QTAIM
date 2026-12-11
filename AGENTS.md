@@ -5,39 +5,72 @@ opencode, pi and the GitHub Copilot CLI read it directly. Claude Code reads it t
 reads `AGENTS.md` itself only where there is no `CLAUDE.md`. Edit this file, never `CLAUDE.md`. Do not add
 `AGENTS.override.md`: Codex and pi read that instead of this file.
 
+## Operating rules for the 1.11.0 series
+
+The 1.11.0 series reels in the exploratory work. Every agent follows these rules.
+
+- **One checkout:** work in `~/src/QTAIM`, on branch `dev-1.11.0`.
+- **At most two open items:** [STATE.md](STATE.md) lists them. Work only on an open item.
+- **New ideas go to the queue:** add them to the queue in `STATE.md` instead of starting them. The maintainer picks the
+  next item.
+- **End every session by updating `STATE.md`:** what changed, what is next, and any process you left running, with its
+  PID.
+- **Use all processors:** overload is tolerable; underuse is not. Run basin integration in parallel on every core, and
+  work through DIRAC tests one at a time so that each gets the whole machine.
+
+## Picking up work
+
+Start with [STATE.md](STATE.md): it gives the focus, the open items and the queue. [HANDOFF.md](HANDOFF.md) collects the
+earlier handoffs; the links below go to the relevant part.
+
 ## Picking up code work
 
 For numerical correctness or performance work, start with the relevant section of
-[PERFORMANCE_HANDOFF.md](PERFORMANCE_HANDOFF.md). Check Git status and changes to the cited files since the handoff's
-recorded commit. Start with those files and their direct callers, then widen the search as the task requires.
+[HANDOFF.md, Part 2](HANDOFF.md#part-2-code-audit-and-performance). Check Git status and changes to the cited files
+since the handoff's recorded commit. Start with those files and their direct callers, then widen the search as the task requires.
 
 ## Picking up science work
 
-For scientific claims or equation/code conformity, start with [SCIENCE_HANDOFF.md](SCIENCE_HANDOFF.md). Recheck its
-source locations against the current tree. Treat C/Wolfram parity and closure imposed by code as implementation checks,
+For scientific claims or equation/code conformity, start with
+[HANDOFF.md, Part 3](HANDOFF.md#part-3-science-and-code-conformity). Recheck its source locations against the current
+tree. Treat C/Wolfram parity and closure imposed by code as implementation checks,
 not independent scientific validation; use primary derivations and independent reference data before promoting claims
 or passing site reviews.
 
-For the first fixed-axis static electric-field rung, read [FIELD_RESPONSE_HANDOFF.md](FIELD_RESPONSE_HANDOFF.md). It
+For the first fixed-axis static electric-field rung, read [HANDOFF.md, Part 4](HANDOFF.md#part-4-field-response). It
 specifies the field-dressed QTAIM observables, state comparisons, spin/exchange scope, and the dyadic-to-`G` mapping.
 
 For the fixed-R H₂⁺/HD⁺ finite-mass result, its limits, and the `ρ`-to-`Γ` implementation sequence, read
-[MASS_RESPONSE_HANDOFF.md](MASS_RESPONSE_HANDOFF.md).
+[HANDOFF.md, Part 5](HANDOFF.md#part-5-h2-and-hd-finite-mass-response).
 
 For the H₂⁺/HD⁺ summit, `E_QED_tot` currently contains only the fixed-nucleus electronic leading O(α³) Bethe-log radiative contact term.
 Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled calls above 7 bohr are rejected. Finite-mass
 α³ recoil terms and higher radiative orders are omitted, so do not describe this output as complete radiative QED.
 
+For H₂⁺ dissociation control, claims linking an optimal field to the internuclear IAS, and the open next steps, read
+[HANDOFF.md, Part 7](HANDOFF.md#part-7-h2-dissociation-control-and-the-internuclear-plane).
+
+For the publication-level full-`L_chem` QTAIM dissociation target, prior-art boundary, and causal evidence bar, read
+[HANDOFF.md, Part 4](HANDOFF.md#part-4-field-response).
+
+For the claim-by-claim audit of the proposed causal-QTAIM/Mori–Zwanzig, microcausality, FCS, and stress-portal brief,
+read [CAUSAL_QTAIM_BRIEF_AUDIT.md](CAUSAL_QTAIM_BRIEF_AUDIT.md). It is an internal research audit, not a passed site review.
+
+For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered resume steps, read
+[HANDOFF.md, Part 9](HANDOFF.md#part-9-open-atom-mori-zwanzig).
+
 ## What QTAIM is
 
 - **A C library of orthodox QTAIM:** the quantum theory of atoms in molecules as Bader defined it (*Atoms in Molecules:
   A Quantum Theory*, 1990). It covers:
-  - the critical points of the electron density, each certified;
+  - the critical points of the electron density, with sampled local tests and search diagnostics;
   - the bond paths and the molecular graph;
   - the zero-flux interatomic surfaces and the atomic basins;
   - the atomic properties: populations, multipoles, volumes, the kinetic energies G and K, the atomic Lagrangian
     L(Ω), and the atomic energy by the virial theorem.
 - **Linkable from everything (Triple-Stack reference):** one stable ISO C17 ABI (`include/QTAIM.h`, modular `src/*.c`, and amalgamated `build/amalgamation/{QTAIM.h,QTAIM.c}`), paired with the official Wolfram Language 15 native mathematical reference (`wolfram/QTAIM.wl`) and Wolfram Language 15 `ForeignFunctionLoad` C17 bridge (`wolfram/QTAIMC.wl`, evaluated out-of-source into `build/notebooks/QTAIM_TripleStack.nb`). Do not introduce other programming languages into library code, bindings, tests, or examples without explicit maintainer approval (`CONVENTIONS.md`). It is MIT-licensed, so any program, open or proprietary, can link `libqtaim`.
+- **Python tooling:** the site build, publication tools, and portable data adapters may use Python.
+  Numerical analysis uses the C17 library and the existing Wolfram reference and bridge.
 - **Only finished code:** a part comes here from the maintainer's research code once it is final, validated against
   Multiwfn and critic2, and reviewed. Experiments stay in the research code.
 - **The site** (`docs/`, served by GitHub Pages) is the showcase. It has one page per step of the climb, built from
@@ -57,15 +90,28 @@ Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled cal
 - **Honest output:** report the sum of N(Ω) minus N, and each atom's L(Ω), as computed. Never force closure, smooth a
   result, or fill in a value.
 
+## The library manual
+
+- **Source:** `manual/index.adoc`, its included proof and C example, and the TikZ, PGFPlots and MetaPost sources.
+  The HTML, LaTeX and ConTeXt editions share the same AsciiDoc text, and the generated API excerpts come from
+  `include/QTAIM.h`.
+- **Maintenance:** update the affected manual text, example and figure with any public contract, input-state,
+  units, numerical diagnostics or archived result change described there. Identify the field, mathematical
+  object, frame and projection for each new figure.
+- **Check:** configure with `-DQTAIM_ENABLE_MANUAL=ON` and build `qtaim_manual_check`. Use the ConTeXt target
+  when checking changes to the MetaPost plate or ConTeXt setup.
+
 ## The site
 
-- **Building:** `tools/build_site.py --rfwb <research code>` builds `docs/` from the reviewed pages. `--preview` builds
-  every page into `preview/` (ignored). `site.local.json` (ignored; start from `site.local.example.json`) holds one
-  machine's values.
+- **Building:** `python tools/build_site.py` builds reviewed `docs/` and its `text/` edition from local sources
+  and the reviewed public study bundle. `--preview` builds available drafts into `preview/` (ignored).
+  `--rfwb <research code>` refreshes study pages from their originating source. For that mode, see
+  `site.local.example.json` for local settings and `tools/import_reviewed_site.py` for recording a new bundle.
 - **The review gate:** a page's `review.status` becomes `passed` only after an independent re-derivation of its
   mathematics, of its numbers against the data, and of its citations. The record goes in `reviews/<slug>.md`, and the
   build refuses `passed` without it.
 - **Openings** are neutral questions. Pages quote no one and link to no chat or private pages; the build checks both.
+- **AIM terminology:** use *interatomic surface*, *zero-flux surface*, or *basin boundary* for the IAS and its motion.
 - **Numbers** come only from computations, with their provenance; no value is typed in. Each page's scene has passed
   its agreement test in the research code.
 - **Large data** is served from `data_host.base`. The build stages it in `upload/` (ignored). `tools/upload.py --go`
@@ -81,9 +127,16 @@ Its piecewise-linear Bethe-log table is sourced over 0–7 bohr; QED-enabled cal
 
 ## Conventions, `{dyadic, G}` horizon notation, and host forks (`v1.4.0`)
 
-- **Canonical contracts:** read `CONVENTIONS.md` and `HANDOFF.md` before modifying public structs, `G_{4,4,0}` / `{dyadic, G}` algebra, or zero-flux horizon articles. Read `MULTICOMPONENT_HANDOFF.md` before changing non-BO multicomponent fields or particle-resolved RDMs, and `MASS_RESPONSE_HANDOFF.md` before changing the H₂⁺/HD⁺ finite-mass response study.
+- **Canonical contracts:** read `CONVENTIONS.md` and Part 10 of `HANDOFF.md` before modifying public structs, `G_{4,4,0}` / `{dyadic, G}` algebra, or zero-flux horizon articles. Read Part 6 of `HANDOFF.md` before changing non-BO multicomponent fields or particle-resolved RDMs, and Part 5 before changing the H₂⁺/HD⁺ finite-mass response study.
 - **Notation & HTML/MathML/SVG guardrails:** use calligraphic `ℒ` for Lagrangian densities and upright `L` for integrated subsystem Lagrangians, strictly downstairs `BO` (`ℒ_BO`, `E_BO`), `Γ_MC(r) = Σ_s (m_e/m_s) ρ_s^(1)(r) ≥ 0` for the nonrelativistic mass-weighted multicomponent field, and `Γ_e(r) = J_e^0(r) = ψ†ψ ≥ 0` for the relativistic electron-sector density. Do not claim either field is strictly positive; do not identify `Γ_e` with the all-particle `Γ_MC`. Keep species- and order-labeled RDMs distinct (`γ_s^(1)`, `Γ_st^(2)`, `Γ_epp^(3)` for H₂⁺, `Γ_eHD^(3)` for HD⁺), and distinguish 3D one-particle-field topology from topology in joint configuration space. A fixed-R mass-only model has no quantum nuclear coordinates and therefore no nuclear RDM. `Γ_{i,j}(r)` / `Γ_i^μ(x)` denotes the proposed Schwinger–Noether polymomentum flux-traction matrix (`ν_{A,μ} = -η_{μν} N_A^ν = γ_S(-u_n/c, n_A)` under West-Coast `(+1,-1,-1,-1)`); it is not a claim that the current library implements that horizon. Every HTML article must parse cleanly under `xml.etree.ElementTree` (including `<meta>`, `<math>`, and `#rrggbb`-only `<svg>` blocks, with zero `mathvariant="bold"`, zero `!`, zero raw backticks outside `<code>`, and `[read]` used only for locally verified primary texts).
-- **External quantum chemistry forks (`pyscf`, `cp2k`, `OpenMolcas`, `dalton`, `dirac`):** `origin` points to upstream while `github` (`https://github.com/ecbrown/<repo>.git`) and `gitlab` (`git@gitlab.com:ecbrown/dirac.git`) hold branch `ecbrown`. Never push to any remote unless explicitly asked; on `OpenMolcas`, keep `src/qtaim_util/QTAIM.{h,c}` 100% 7-bit ASCII with its 10-line LGPL v2.1 banner.
+- **Quantum chemistry and analysis forks:** Start AIM integration work on `qtaim` in DIRAC, OpenMolcas, Dalton,
+  PySCF, CP2K, critic2, Multiwfn, COLUMBUS, and Elk. Use `origin` for Git upstreams. Check for upstream updates
+  and validate merges in an isolated worktree before publishing. Multiwfn follows the code-bearing
+  `origin/source_dist` branch. For Elk, record the official SourceForge archive URL and checksum when importing
+  a release into `upstream-release`, then merge that branch into `qtaim`. Push to the configured personal mirrors
+  only when the maintainer asks.
+  In OpenMolcas, keep the amalgamated QTAIM C and header files under `src/qtaim_util/` 7-bit ASCII and retain
+  their 10-line LGPL v2.1 banner.
 
 ## Agent files
 
