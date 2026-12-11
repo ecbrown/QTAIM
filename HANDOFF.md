@@ -4400,7 +4400,7 @@ pair need P·n = 0, kinetic-type terms need ∇J0·n = 0, and generically no sur
 One route succeeds: fix the selector by physics. J0 = ψ†ψ is the electron number density, whose charge −J0 is the
 electron source in Maxwell's equations (lean/POSTULATES.md E6); it is positive and conserved, and its gradient needs
 the spatial metric of a named nuclear-rest-frame slice. This identifies the field; it does not derive the
-gradient-basin rule or select the frame. Candidate postulate (now E7): atoms are the gradient-flow basins of that
+gradient-basin rule or select the frame. Candidate postulate (now E9): atoms are the gradient-flow basins of that
 number density in the nuclear rest frame. Given the state, with coverage and a complete flow, that partition is
 unique up to measure zero; under the stated component-convergence assumptions the gradients converge and the
 zero-flux relations pass to the limit c → ∞, but convergence of the basin partitions is not proved. Of the candidate
@@ -4413,7 +4413,7 @@ maintainer's decision.
 
 ### The AIM story retold (maintainer and agent, 2026-12-11)
 
-After E7 and the Lean results in lean/QtaimProofs/SelectorDetermination.lean, the maintainer asked whether the AIM
+After E9 and the Lean results in lean/QtaimProofs/SelectorDetermination.lean, the maintainer asked whether the AIM
 story is really about selectors, with the action not really, and AIM after the selector. The agent's outline, in the
 order of the layered design approved on 2026-12-04:
 
@@ -4423,7 +4423,7 @@ order of the layered design approved on 2026-12-04:
    (proved for the criteria tested: on a fixed region an added constant density sets L(Ω) at will, and the
    first-order Dirac matter Lagrangian passes every region).
 3. The selector is where atoms come from: the electron number density n = ψ†ψ, whose charge sources Maxwell's
-   equations, in the nuclear rest frame (E7); its gradient flow cuts space into basins, unique up to measure zero
+   equations, in the nuclear rest frame (E9); its gradient flow cuts space into basins, unique up to measure zero
    under the stated hypotheses (proved). Bader's zero-flux atoms are this partition for ρ: the idea was right, the
    action was not what fixed it.
 4. AIM is what is computed on the atoms: populations, energies, multipoles, L(Ω), the molecular graph (the critical

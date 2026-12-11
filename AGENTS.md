@@ -63,7 +63,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 
 - **A C library of orthodox QTAIM:** atoms in molecules as the regions a selector determines. The default selector is
   the electron number density J⁰ = ψ†ψ, whose charge sources Maxwell's equations, in the nuclear rest frame
-  (`lean/POSTULATES.md`, E7). Its gradient flow cuts space into basins, unique up to measure zero under stated
+  (`lean/POSTULATES.md`, E9). Its gradient flow cuts space into basins, unique up to measure zero under stated
   conditions (`lean/QtaimProofs/SelectorDetermination.lean`), and Bader's zero-flux atoms (*Atoms in Molecules: A
   Quantum Theory*, 1990) are this partition for the nonrelativistic density. The action supplies the balance laws for
   every region, not the regions. The library covers:
@@ -86,7 +86,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 ## Writing
 
 - **One message:** the calculation gives the fields; the action gives balance laws for every region; the selector
-  determines the atoms (E7); AIM is what is computed on them. The site, the manual, the README and the other documents
+  determines the atoms (E9); AIM is what is computed on them. The site, the manual, the README and the other documents
   tell this story the same way.
 - **Plain scientific prose:** easy to follow, never patronizing, never fashionable. Use short declarative sentences;
   define each term once and use it as defined; avoid slogans, marketing words, rhetorical questions and clever

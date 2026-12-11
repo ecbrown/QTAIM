@@ -9468,7 +9468,7 @@ plain: Two regions of the kind in mem_iff_mem_basin around the same point a agre
 assumes: As ae_mem_iff_mem_basin, for both regions.
 register: F1, S3
 candidate: yes
-not: Which field is the right one to use: that is the selector (E2, E7). Equality holds only almost everywhere: two such regions can differ at saddle equilibria.
+not: Which field is the right one to use: that is the selector (E2, E9). Equality holds only almost everywhere: two such regions can differ at saddle equilibria.
 
 ## QtaimProofs.Determination.disjoint_basin
 plain: Supporting: two basins of a tame field with different limits are disjoint.
@@ -9481,7 +9481,7 @@ candidate: yes
 not: That a maximum of a density is attracting (true at a nondegenerate maximum, register F6, not shown here); that every peak in the sense of the peaks set is a maximum (an independent review gave a smooth decaying density whose peak at the origin is not a local maximum and has a basin that is not open).
 
 ## QtaimProofs.Determination.j0_atom_determined
-plain: Take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E7) enters no hypothesis.
+plain: Take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E9) enters no hypothesis.
 assumes: J0 of two twice continuously differentiable two-component fields, positive almost everywhere, vanishing at infinity, with countably many critical points at positive density; a tame gradient field; an open invariant region containing a, in whose closure every peak equals a.
 register: E2, F1, S2, S3
 candidate: yes

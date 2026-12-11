@@ -34,7 +34,7 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    checks with a 1-RDM accessor, each with a native Wolfram version, a bridge wrapper and agreement tests; the
    verifiers become Wolfram Language scripts that read DIRAC's HDF5, load the WFX through the C loader and write
    receipts with the libqtaim version and SHA-256. First slice: MP2, CCSDG, COSCI; then SCF (the typed KS-PBE logic
-   of the unapplied staging patch goes there). Written, uncommitted until the maintainer sees the declarations:
+   of the unapplied staging patch goes there). Committed (`29fad09`, declarations approved by the maintainer):
    `qtaim_wfx_4c_density_get_rdm`, `qtaim_state_check_rdm`, `qtaim_state_check_spectral` (`src/qtaim_state_check.c`,
    `tests/test_state_checks.c`, a manual section); clean on GCC and clang, header fine as C++17, manual check passes.
    Wolfram reference and bridge in progress. Done when every archived case gives today's verdict (baseline
@@ -54,11 +54,11 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    surface fit's `qtaim_cholesky_solve` (zero-ODE) with a relative threshold, or solve by QR; give density fitting's
    serial pivoted Cholesky of the ERI metric LAPACK `dpstrf` or threads.
 5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
-   register 1.3 are in (`1e35d84`). Check.lean fails on 163 earlier gaps (154 declarations without annotation in 14
-   modules from the snapshot; 9 missing from the ledger), so STATEMENTS.md is stale and no approval is recorded. The
-   unmerged 2.0 line has register 2.0 (Dec 6): E8 added, E1, E2, E6, E7 differ, and its E7 (atomic potential energy)
-   is not the 1.11 selector E7: renumber the selector to E9 when the lines are reconciled. Next: the
-   Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details: [HANDOFF.md, Part
+   register 1.4 are in. The selector postulate is E9 (maintainer, 2026-12-11), because the unmerged register 2.0 (Dec
+   6) uses E7 (atomic potential energy) and E8 (quantum metric); its E1, E2 and E6 also differ from this line's.
+   Check.lean fails on 163 earlier gaps (154 declarations without annotation in 14 modules from the snapshot; 9
+   missing from the ledger), so STATEMENTS.md is stale and no approval is recorded. Next: reconcile with register
+   2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal. Details: [HANDOFF.md, Part
    11](HANDOFF.md#part-11-unified-aim-in-the-chemical-geometric-algebra).
 6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain scientific prose
    (AGENTS.md). Glossary first: every term not in McQuarrie or Bader; their terms as originally stated; where our
