@@ -10,6 +10,14 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+# Build optimized with debug symbols unless a build type is given; use Debug only to debug.
+# Multi-config generators (e.g. Visual Studio) choose per build.
+get_property(QTAIM_MULTI_CONFIG GLOBAL PROPERTY GENERATOR_IS_MULTI_CONFIG)
+if(NOT QTAIM_MULTI_CONFIG AND NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type: Debug, Release, RelWithDebInfo or MinSizeRel" FORCE)
+  set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
+endif()
+
 option(QTAIM_ENABLE_OPENMP "Enable OpenMP parallel backend alongside native OS threads" ON)
 option(QTAIM_USE_SYSTEM_BLAS "Tier 1: Use system BLAS and LAPACK when available" ON)
 option(QTAIM_FETCH_LAPACK "Tier 2: Fetch Reference-LAPACK when system BLAS/LAPACK is absent" OFF)

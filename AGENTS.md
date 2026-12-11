@@ -90,6 +90,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
 - **The public header is the contract:** it compiles as C17 and as C++17, and a breaking change bumps the major
   version.
 - **Numerics:** analytic derivatives, with finite differences only as checks; adaptive integration before fixed grids.
+- **Builds:** CMake defaults to `RelWithDebInfo` (optimized, with debug symbols). Configure `Debug` only to debug.
 - **Honest output:** report the sum of N(Ω) minus N, and each atom's L(Ω), as computed. Never force closure, smooth a
   result, or fill in a value.
 
