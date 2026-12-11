@@ -237,3 +237,7 @@ conclusion that no spacelike patch was found in the exact samples stands.
 | exact saddle: tilt, mixing, sum | −7.77e-4, −3.42e-5, −8.11e-4 | −7.766e-4, −3.424e-5, −8.108e-4 |
 
 - **Verdict:** **passed** for `26ff0144...`. The two recommendations above still stand and do not block.
+
+## Correction after the review (2026-12-11)
+
+The accessibility description (aria-label) of Figure 7, the tube in spacetime, named the fourteen-molecule gallery instead. The figure and its visible caption were right; only the description changed, as the maintainer approved. No statement, number or citation of the page changed.
