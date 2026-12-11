@@ -6,20 +6,23 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 
 ## Focus
 
-The 1.11.0 reel-in (rules in AGENTS.md). Order (maintainer, 2026-12-11): 0 cleanup, 1 tests, 2 basin integration, 3
-state identification for every QC program, 4 Cholesky and basis reduction, 5 the 𝒢_chem pursuit.
+1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
+verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
+full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 library code, the
+indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law.
 
 ## Open
 
 0. **Close the cleanup.** Landed: the snapshot merge, the Wolfram patch, docs, three Wolfram faults fixed. Branch
    evaluation done: 11 branches with nothing to merge deleted, 18 worktrees removed (all in
    `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` and `.../QTAIM-worktrees-2026-12-11/`).
-   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; Python
-   tool to port); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc; publishing the dev/ sources is
-   the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13 bridge bindings); dev-1.8.0-lean,
-   then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation failures, toy sources, bg-* trio,
-   CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real lambda, delta); later the spinor
-   evaluators and two saved worktree patches. Then remove `build/merge-item0`.
+   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; its
+   Python tool to be ported, no exception); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc;
+   publishing the dev/ sources is the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13
+   bridge bindings); dev-1.8.0-lean, then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation
+   failures, toy sources, bg-* trio, CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real
+   lambda, delta); later the spinor evaluators and two saved worktree patches. Then remove `build/merge-item0`.
+   CITATION.cff in (`bbd173d`, name only). Push held until 1.11.0 is ready (maintainer).
 1. **Optimize the tests** (in progress). Done (`9c83c50`..`3b491ed`): RelWithDebInfo, every processor, surgical
    splits (each also from the amalgamation), one serial check per kernel, a coverage build and change-based
    selection. GCC, all pass: 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the
@@ -39,15 +42,14 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
 
 ## Queue (in order)
 
-2. **Basin integration.** First: on fix171-basin's pitchfork model the default path returns success, converged = 1,
-   with the central basin wrong (+11%, 2.6x) when the ray fallback supplies it; `qtaim_integrate_attractor_basin`
-   drops the fallback flag. In: load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure
-   (`109a80a`, bit for bit). Next: screening at e^-60 with the Wolfram reference changed to match; a `perf annotate`
-   of both kernels (exp, pow, the orbital contraction); points in batches so the contraction is a BLAS product;
-   primitives as structure of arrays. Assembly only with a go. The lever: the surface bisection, 58% of the time;
-   loosening it needs an OK. The maintainer chose surface-model brackets (kind 5): first the bit-identical form (the
-   cartoon predicts the bisection path, the full density checks that interval's ends, exact bisection resumes).
-   Review findings 1, 4, 6.
+2. **Basin integration.** The default path refuses where its flow and ray fallback disagree (`df3d9dc`). Approved:
+   port fix171-basin's ray rewrite; screening at e^-60 with the Wolfram reference (bit-for-bit check running). In:
+   load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure (`109a80a`, bit for bit). Next:
+   screening at e^-60 with the Wolfram reference changed to match; a `perf annotate` of both kernels (exp, pow, the
+   orbital contraction); points in batches so the contraction is a BLAS product; primitives as structure of arrays.
+   The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose surface-model
+   brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full density checks
+   that interval's ends, exact bisection resumes). Review findings 1, 4, 6.
 4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
    the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: pivot the zero-ODE
    surface fit's Cholesky solve (or QR); `dpstrf` for density fitting. First experiment (maintainer: something for
@@ -55,31 +57,29 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    atom-centered expansions (kinds 2, 3: maintainer's choice); record the rank at which critical points and molecular
    graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
    below a few-fold gain. The cartoon finds, seeds and brackets; reported numbers come from the full density.
-5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
-   register 1.4 are in; the selector is E9 (register 2.0, on an unmerged line, uses E7 and E8; its E1, E2, E6
-   differ). Check.lean fails on 163 earlier gaps (154 unannotated declarations in 14 snapshot modules, 9 missing from
-   the ledger). Next (maintainer): merge dev-1.8.0-lean (hardened Check.lean, 14 modules), close the gaps, run
-   Check.lean, record the seven candidate headlines and their definitions under "approve all after proofs are in";
-   reconcile with register 2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal.
-   (HANDOFF.md, Part 11.)
-6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
-   Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
-   figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; six
-   computed figures; the old page stays live until it passes). Snapshot page `bg-gradient-flows`, source of three
-   figures, registered in review; nine other snapshot articles are unregistered (compare site/articles with
-   site.json). Next: terms from the 2.0 glossary (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet,
-   shape operator, Dirac traction, cumulant modes, convective current, kinetic momentum), the full term audit, the
-   reviews; then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
+5. **Selector theory.** `SelectorDetermination.lean` (standard axioms, Codex review applied) and register 1.4 are in;
+   the selector postulate is E9 (unmerged register 2.0 uses E7, E8; its E1, E2, E6 differ). Surface law (target
+   approved): part 1 in (`1261814`, covariance forces the gradient); next angle reduction and rigidity, no basin of
+   positive volume for divergence-free flows (2.0's AimLiouvilleFlow), the Maxwell source forcing J0, no surface
+   stationarity of the full action where E^2 > B^2, the overdetermined free boundary (HANDOFF Part 11); then the
+   combined statement for approval and a Codex review. Also: merge dev-1.8.0-lean, close the 163 checker gaps, record
+   the seven headlines; reconcile with register 2.0; 𝒢_chem formal.
+6. **Realign the site, manuals and documents** (maintainer, carte blanche; the whole site in 1.11.0; one exemplary
+   AIM exposition replicated): one message, plain prose (AGENTS.md). Glossary rules: every term in neither McQuarrie
+   nor Bader; theirs as originally stated; our changes annotated with figures, molecular graphs and examples; a
+   story. Draft `site/articles/glossary.html` (in review; 54 entries; six computed figures; the old page stays live
+   until it passes). Snapshot page `bg-gradient-flows`, source of three figures, registered in review; nine other
+   snapshot articles are unregistered (compare site/articles with site.json). Next: terms from the 2.0 glossary
+   (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet, shape operator, Dirac traction, cumulant modes,
+   convective current, kinetic momentum), the full term audit, the reviews (Codex reviews the glossary, maintainer's
+   choice); then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
    files.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
-- One exemplary AIM exposition (molecular graph, plane and hyperplane contours), replicated; pages read like a story.
 - Better starting values, never final numbers (maintainer): coarse sampling seeds the fine integration
   (`schemas/natural-geometry-v1.md`); later a library of transferable atoms (`manual/transferability.adoc`).
 - Site caching: pages on GitHub Pages (10-minute cache); scene data from `ftp.ericcbrown.com` via Caddy (keep CORS).
-- Harness readiness (maintainer): CMake presets, compile_commands.json, sanitizers, clang-tidy, -fanalyzer, WFN/WFX
-  fuzzing, JUnit output, per-commit timings; CI needs a go.
+- Harness readiness (maintainer): presets, sanitizers, clang-tidy, fuzzing, JUnit, timings; CI needs a go.
 - Port the other Python tools in `tools/` (37 files, about 15,500 lines) to C or Wolfram Language.
-- The rest of the 1.11 DIRAC campaign, from Part 1 of HANDOFF.md.
 
 ## Checkouts and branches
 - `~/src/QTAIM` is on `dev-1.11.0`, ahead of `origin/dev-1.11.0`. Pushing would publish notes not committed before;

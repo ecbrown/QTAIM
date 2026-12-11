@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.10.0-47-gc37346d-dirty",
+ "qtaim": "v1.10.0-88-g70d7e77-dirty",
  "conventions_sha256": "4d9de801f45768e5b2b8a3bca2d872b59bba48be663c45b69ed82106ef25addd",
  "preview": false,
  "sections": [
@@ -326,15 +326,15 @@
    "problems": []
   },
   {
-   "slug": "guide-glossary",
+   "slug": "glossary",
    "section": "background",
    "origin": "qtaim",
-   "title": "Glossary of AIM in space and time",
-   "source": "site/articles/guide-glossary.html",
+   "title": "Glossary",
+   "source": "site/articles/glossary.html",
    "files": {},
    "review": {
     "status": "passed",
-    "record": "reviews/guide-glossary.md"
+    "record": "reviews/glossary.md"
    },
    "problems": []
   },
