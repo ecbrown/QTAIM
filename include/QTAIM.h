@@ -155,10 +155,10 @@ typedef struct qtaim_atom_result {
     double  K;                /* Schrodinger Laplacian kinetic integral */
     double  L;                /* raw unforced Bader Lagrangian K(Omega_A) - G(Omega_A) */
     double  E_virial;         /* equilibrium regional virial estimate -G(Omega_A) */
-    double  V_IQA;            /* local 3D punctured-Maxwell potential energy */
-    double  E_IQA;            /* G(Omega_A) + V_IQA(Omega_A) */
+    double  V_IQA;            /* local 3D punctured-Maxwell potential energy; NaN unless IQA was requested */
+    double  E_IQA;            /* G(Omega_A) + V_IQA(Omega_A); NaN unless IQA was requested */
     double  dV_surf;          /* interatomic Maxwell surface flux across partial Omega_A */
-    double  lambda_loc;       /* 2-RDM localization index lambda(A) */
+    double  lambda_loc;       /* 2-RDM localization index lambda(A); NaN: no integrator of this version computes it */
 } qtaim_atom_result;
 
 /* -------------------------------------------------------------------------
