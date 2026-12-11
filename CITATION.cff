@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use libqtaim, its Wolfram Language reference or its Lean proofs, please cite this release as below."
+title: "QTAIM: a C library, Wolfram Language reference and Lean proofs for atoms in molecules"
+version: 1.11.0
+license: MIT
+url: "https://ericcbrown.com/QTAIM/"
+repository-code: "https://github.com/ecbrown/QTAIM"
+authors:
+  - family-names: Brown
+    given-names: Eric C.
+keywords:
+  - QTAIM
+  - atoms in molecules
+  - quantum chemistry
+  - Dirac-Maxwell
+  - Lean 4
+  - Wolfram Language
+  - C17
