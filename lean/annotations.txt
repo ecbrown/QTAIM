@@ -9539,3 +9539,41 @@ plain: If a Lagrangian density vanishes on a set K, every region inside K has re
 assumes: A density vanishing on K; a region inside K.
 register: B4
 not: The full Maxwell-matter action, whose Maxwell term does not vanish on solutions; the vanishing of field variations (the linearised integral and a boundary-current flux remain, see QtaimProofs.Action); that the Dirac matter Lagrangian vanishes on solutions, which is Bridge.lagrangian_zero_of_diracAt; the Dirac reading (C1) enters no hypothesis here.
+
+@module QtaimProofs.SurfaceLaw
+register: none
+assumes: A real inner product space; a rule taking a field value and a gradient to a vector.
+not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements.
+upstream: Mathlib's reflections across subspaces (Submodule.reflection, reflection_sub) and orthogonal complements; nothing else.
+claim: A rule built at each point from one scalar field and its gradient, covariant under rotations and reflections, gives a multiple of the gradient; its flux condition is the zero-flux condition of the gradient.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.Covariant
+plain: Supporting: a rule V(s, g), from a field value s and a gradient g to a vector, is covariant when every linear isometry R (rotation or reflection) satisfies V(s, R g) = R V(s, g).
+
+## QtaimProofs.SurfaceLaw.covariant_at_zero
+plain: Supporting: at a zero gradient a covariant rule gives the zero vector.
+
+## QtaimProofs.SurfaceLaw.covariant_inner_eq_zero
+plain: Supporting: a covariant rule's vector is orthogonal to every vector orthogonal to the gradient.
+
+## QtaimProofs.SurfaceLaw.covariant_parallel
+plain: Covariance forces the gradient: a rule built at each point from a field value and its gradient alone, covariant under every rotation and reflection of a real inner product space, gives at every point a multiple of the gradient.
+assumes: A real inner product space; a covariant rule.
+register: none
+candidate: yes
+not: That a boundary condition must be built from one scalar field and its first derivatives, or must be covariant: those are the requirements of the surface law, stated there.
+
+## QtaimProofs.SurfaceLaw.covariant_factor_radial
+plain: The factor of a covariant rule depends only on the field value and the length of the gradient: two gradients of equal length, the first nonzero, get the same factor.
+assumes: A covariant rule; two gradients of equal length, the first nonzero.
+register: none
+candidate: yes
+not: Anything about the sign or the vanishing of the factor.
+
+## QtaimProofs.SurfaceLaw.flux_iff_of_parallel
+plain: A flux condition along a nonzero multiple of the gradient holds exactly where the gradient has zero flux: if v = h g with h nonzero, then v . n = 0 if and only if g . n = 0.
+assumes: A vector that is a nonzero multiple of the gradient.
+register: none
+not: The points where the factor vanishes; there the flux condition says nothing.
