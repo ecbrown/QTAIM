@@ -20,14 +20,11 @@
  */
 
 #include "QTAIM.h"
+#include "qtaim_test_threads.h"
 
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
-#ifndef QTAIM_TEST_THREAD_COUNT
-#define QTAIM_TEST_THREAD_COUNT 1
-#endif
 
 #define CHECK(cond, ...)                      \
     do {                                      \
@@ -66,7 +63,7 @@ static int test_lih_grazing_ray(void)
     return 0;
 }
 
-static int test_li2(qtaim_ctx *serial, qtaim_ctx *threaded)
+static int test_li2(qtaim_ctx *other, qtaim_ctx *threaded)
 {
     qtaim_wfn *w = load("li2_rhf_def2tzvp.wfn");
     CHECK(w, "cannot load Li2");
@@ -96,8 +93,9 @@ static int test_li2(qtaim_ctx *serial, qtaim_ctx *threaded)
               s.sum_N == b[0].N + b[1].N + b[2].N,
           "Li2 closure");
 
-    rc = qtaim_integrate_density_basins(serial, w, NULL, 48, 48, 5e-5, 400000, 3, b1, NULL, &s1);
-    CHECK(rc == QTAIM_OK && memcmp(b, b1, sizeof(b)) == 0 && s1.sum_N == s.sum_N, "Li2 serial and threaded differ");
+    rc = qtaim_integrate_density_basins(other, w, NULL, 48, 48, 5e-5, 400000, 3, b1, NULL, &s1);
+    CHECK(rc == QTAIM_OK && memcmp(b, b1, sizeof(b)) == 0 && s1.sum_N == s.sum_N,
+          "Li2 basins differ between %d and %d threads", QTAIM_TEST_THREAD_COUNT_ALT, QTAIM_TEST_THREAD_COUNT);
 
     double flat[42], cen[9], rep[27], sum[14];
     rc = qtaim_integrate_density_basins_flat(threaded, w, 48, 48, 5e-5, 400000, 3, flat, cen, rep, sum);
@@ -271,9 +269,9 @@ int main(int argc, char **argv)
     /* a real size: the C runtime of MSVC stops the program (0xC0000409) for _IOLBF with size 0 */
     (void)setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
     const char *only = argc > 1 ? argv[1] : NULL;
-    qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *other = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT_ALT);
     qtaim_ctx *threaded = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
-    CHECK(serial && threaded, "context");
+    CHECK(other && threaded, "context");
     int rc = 0, ran = 0;
 #define CASE(label, call)                                                \
     do {                                                                 \
@@ -283,7 +281,7 @@ int main(int argc, char **argv)
         }                                                                \
     } while (0)
     CASE("lih_grazing_ray", test_lih_grazing_ray());
-    CASE("li2", test_li2(serial, threaded));
+    CASE("li2", test_li2(other, threaded));
     CASE("h2o", test_h2o(threaded));
     CASE("pitchfork_0.0003", test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248));
     CASE("pitchfork_0.002", test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830));
@@ -295,7 +293,7 @@ int main(int argc, char **argv)
     CASE("separated_he2_34bohr", test_separated(threaded, "he2_34bohr_631g.wfn", 2, QTAIM_ERR_CONVERGE));
     CASE("separated_he3_far", test_separated(threaded, "he3_far_631g.wfn", 3, QTAIM_ERR_CONVERGE));
 #undef CASE
-    qtaim_ctx_destroy(serial);
+    qtaim_ctx_destroy(other);
     qtaim_ctx_destroy(threaded);
     CHECK(ran > 0, "no case named %s", only);
     if (rc == 0) printf("PASS: density basins of the searched maxima (%s)\n", only ? only : "every case");

@@ -1,7 +1,8 @@
 /*
  * test_zero_ode.c -- Zero-ODE interatomic surfaces with the Gauss-Maxwell flux: the H2+ midplane found by
  * collocation (never the mirror disk), the curved HeH+ surface against the ray reference, and
- * qtaim_integrate_basins_zero_ode, serial against threaded bit for bit, with the H2+ closure and the HeH+ charges.
+ * qtaim_integrate_basins_zero_ode, the same bit for bit on two thread counts, with the H2+ closure and the HeH+
+ * charges.
  * SPDX-License-Identifier: MIT
  */
 #include "QTAIM.h"
@@ -77,17 +78,18 @@ int main(void)
     }
 
     /* 9c. qtaim_integrate_basins_zero_ode: bit-for-bit parallel determinism & IQA energy closure */
-    qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
-    qtaim_atom_result ar_z_ser[2], ar_z_ost[2];
-    double sum_z_ser[4] = {0.0}, sum_z_ost[4] = {0.0};
-    if (qtaim_integrate_basins_zero_ode(ctx_ser, wfn_h, 16, 28, 36, 1, ar_z_ser, sum_z_ser) != QTAIM_OK ||
+    qtaim_ctx *ctx_alt = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT_ALT);
+    qtaim_atom_result ar_z_alt[2], ar_z_ost[2];
+    double sum_z_alt[4] = {0.0}, sum_z_ost[4] = {0.0};
+    if (qtaim_integrate_basins_zero_ode(ctx_alt, wfn_h, 16, 28, 36, 1, ar_z_alt, sum_z_alt) != QTAIM_OK ||
         qtaim_integrate_basins_zero_ode(ctx,     wfn_h, 16, 28, 36, 1, ar_z_ost, sum_z_ost) != QTAIM_OK) {
         fprintf(stderr, "FAIL: qtaim_integrate_basins_zero_ode failed on H2+\n");
         return 1;
     }
-    if (memcmp(ar_z_ser, ar_z_ost, sizeof(ar_z_ser)) != 0 ||
-        memcmp(sum_z_ser, sum_z_ost, sizeof(sum_z_ser)) != 0) {
-        fprintf(stderr, "FAIL: basins_zero_ode serial != threaded bit-determinism!\n");
+    if (memcmp(ar_z_alt, ar_z_ost, sizeof(ar_z_alt)) != 0 ||
+        memcmp(sum_z_alt, sum_z_ost, sizeof(sum_z_alt)) != 0) {
+        fprintf(stderr, "FAIL: basins_zero_ode differs between %d and %d threads\n", QTAIM_TEST_THREAD_COUNT_ALT,
+                QTAIM_TEST_THREAD_COUNT);
         return 1;
     }
     if (fabs(sum_z_ost[0]) > 2e-4 || fabs(ar_z_ost[0].N - 0.5) > 2e-4 || fabs(sum_z_ost[2] - E_bo_exact) > 3e-3) {
@@ -106,7 +108,7 @@ int main(void)
         return 1;
     }
 
-    qtaim_ctx_destroy(ctx_ser);
+    qtaim_ctx_destroy(ctx_alt);
     qtaim_wfn_destroy(w_hehp);
     qtaim_wfn_destroy(wfn_h);
     qtaim_ctx_destroy(ctx);

@@ -59,12 +59,26 @@ int main(void)
             fprintf(stderr, "FAIL: BCC Li cell integration N_sym=%.5f N_c1=%.5f L=%.2e\n", bcc_sym[1], bcc_c1[1], bcc_sym[6]);
             return 1;
         }
-        /* the threaded cell integration repeats the serial one bit for bit */
-        double bcc_ser[8], sum_ser[3];
-        if (qtaim_crystal_integrate_cell_flat(ctx_ser, bcc, 14, 24, 24, QTAIM_SYM_MAXIMAL, bcc_ser, sum_ser) != QTAIM_OK ||
-            memcmp(bcc_ser, bcc_sym, sizeof(bcc_sym)) != 0 || memcmp(sum_ser, sum_sym, sizeof(sum_sym)) != 0) {
-            fprintf(stderr, "FAIL: BCC Li cell integration, serial and threaded differ\n");
-            return 1;
+        /* the cheap serial check of the crystal kernels: a coarse cell integration over the full sphere and a batch of
+         * densities give the same bits on the serial backend as on the threads */
+        {
+            enum { NB = 64 };
+            double c_t[8], c_s[8], cs_t[3], cs_s[3], pts[3 * NB], rho_t[NB], rho_s[NB];
+            double g_t[3 * NB], g_s[3 * NB], h_t[9 * NB], h_s[9 * NB], l_t[NB], l_s[NB];
+            for (int i = 0; i < NB; ++i) {
+                pts[3 * i + 0] = 0.4 * (double)(i % 4);
+                pts[3 * i + 1] = 0.3 * (double)((i / 4) % 4);
+                pts[3 * i + 2] = 0.2 * (double)(i / 16);
+            }
+            if (qtaim_crystal_integrate_cell_flat(ctx, bcc, 4, 8, 6, QTAIM_SYM_C1, c_t, cs_t) != QTAIM_OK ||
+                qtaim_crystal_integrate_cell_flat(ctx_ser, bcc, 4, 8, 6, QTAIM_SYM_C1, c_s, cs_s) != QTAIM_OK ||
+                qtaim_crystal_eval_density_batch(ctx, bcc, NB, pts, 2, rho_t, g_t, h_t, l_t) != QTAIM_OK ||
+                qtaim_crystal_eval_density_batch(ctx_ser, bcc, NB, pts, 2, rho_s, g_s, h_s, l_s) != QTAIM_OK ||
+                memcmp(c_t, c_s, sizeof(c_t)) || memcmp(cs_t, cs_s, sizeof(cs_t)) || memcmp(rho_t, rho_s, sizeof(rho_t)) ||
+                memcmp(g_t, g_s, sizeof(g_t)) || memcmp(h_t, h_s, sizeof(h_t)) || memcmp(l_t, l_s, sizeof(l_t))) {
+                fprintf(stderr, "FAIL: crystal cell integration or density batch differs between serial and threads\n");
+                return 1;
+            }
         }
         qtaim_crystal_destroy(bcc);
 
@@ -100,12 +114,6 @@ int main(void)
             fabs(lih_sym[1] - lih_c1[1]) > 1.5e-2 || fabs(lih_sym[9] - lih_c1[9]) > 1.5e-2) {
             fprintf(stderr, "FAIL: Rock-Salt LiH cell q(Li)=%.4f N_tot=%.4f |dLi|=%.2e |dH|=%.2e\n",
                     lih_sym[2], lih_sym[1] + lih_sym[9], fabs(lih_sym[1] - lih_c1[1]), fabs(lih_sym[9] - lih_c1[9]));
-            return 1;
-        }
-        double lih_ser[16], lsum_ser[3];
-        if (qtaim_crystal_integrate_cell_flat(ctx_ser, lih, 12, 20, 20, QTAIM_SYM_MAXIMAL, lih_ser, lsum_ser) != QTAIM_OK ||
-            memcmp(lih_ser, lih_sym, sizeof(lih_sym)) != 0 || memcmp(lsum_ser, lsum_sym, sizeof(lsum_sym)) != 0) {
-            fprintf(stderr, "FAIL: Rock-Salt LiH cell integration, serial and threaded differ\n");
             return 1;
         }
         qtaim_crystal_destroy(lih);

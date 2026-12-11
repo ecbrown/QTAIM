@@ -1,6 +1,6 @@
 /*
  * test_basins_h2o.c -- Basin integration of H2O (RHF/6-31G*, PySCF): adaptive IQA atoms sum to the SCF energy
- * within their error estimates, the populations hold to 1e-4 e, serial and threaded agree bit for bit, and each O-H
+ * within their error estimates, the populations hold to 1e-4 e, two thread counts agree bit for bit, and each O-H
  * bond point has bond paths that end on O and on that H.
  * SPDX-License-Identifier: MIT
  */
@@ -14,31 +14,32 @@
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
-    qtaim_ctx *ctx_ser = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    qtaim_ctx *ctx_alt = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT_ALT);
 
     /* 9d. Polyatomic H2O RHF/6-31G* (PySCF wfn, E_SCF = -76.0091080): the atomic IQA energies cover all of
      * space once. Sum against the SCF energy and the summed error estimates, per atom between two angular
-     * levels, populations to 1e-4 e, and serial == threaded bit for bit on the first mesh. */
+     * levels, populations to 1e-4 e, and the first mesh bit for bit on two thread counts. */
     {
         char path[1024];
         int32_t fmt = 0, rep = 0, st = 0;
         double oerr = 1.0;
         snprintf(path, sizeof(path), "%s/tests/data/h2o_rhf_631gs.wfn", QTAIM_SOURCE_DIR);
         qtaim_wfn *w = qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
-        qtaim_atom_result a0_ser, a0, a1[2];
-        qtaim_basin_report r0_ser, r0, r1[2];
-        memset(&r0_ser, 0, sizeof(r0_ser));
+        qtaim_atom_result a0_alt, a0, a1[2];
+        qtaim_basin_report r0_alt, r0, r1[2];
+        memset(&r0_alt, 0, sizeof(r0_alt));
         memset(&r0, 0, sizeof(r0));
         if (!w ||
-            qtaim_integrate_atom_adaptive(ctx_ser, w, 1, 24, 48, 5e-5, 3e-3, 0, 1, &a0_ser, &r0_ser) != QTAIM_OK ||
+            qtaim_integrate_atom_adaptive(ctx_alt, w, 1, 24, 48, 5e-5, 3e-3, 0, 1, &a0_alt, &r0_alt) != QTAIM_OK ||
             qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-5, 3e-3, 0, 1, &a0, &r0) != QTAIM_OK ||
             qtaim_integrate_atom_adaptive(ctx, w, 0, 24, 48, 5e-5, 3e-3, 400000, 1, &a1[0], &r1[0]) != QTAIM_OK ||
             qtaim_integrate_atom_adaptive(ctx, w, 1, 24, 48, 5e-5, 3e-3, 400000, 1, &a1[1], &r1[1]) != QTAIM_OK) {
             fprintf(stderr, "FAIL: H2O basin integration (%s)\n", path);
             return 1;
         }
-        if (memcmp(&a0_ser, &a0, sizeof(a0)) != 0 || memcmp(&r0_ser, &r0, sizeof(r0)) != 0) {
-            fprintf(stderr, "FAIL: H2O adaptive basin serial != threaded\n");
+        if (memcmp(&a0_alt, &a0, sizeof(a0)) != 0 || memcmp(&r0_alt, &r0, sizeof(r0)) != 0) {
+            fprintf(stderr, "FAIL: H2O adaptive basin differs between %d and %d threads\n", QTAIM_TEST_THREAD_COUNT_ALT,
+                    QTAIM_TEST_THREAD_COUNT);
             return 1;
         }
         double sum_N = a1[0].N + 2.0 * a1[1].N, sum_E = a1[0].E_IQA + 2.0 * a1[1].E_IQA;
@@ -79,7 +80,7 @@ int main(void)
         qtaim_wfn_destroy(w);
     }
 
-    qtaim_ctx_destroy(ctx_ser);
+    qtaim_ctx_destroy(ctx_alt);
     qtaim_ctx_destroy(ctx);
     printf("PASS: H2O adaptive IQA and bond paths\n");
     return 0;
