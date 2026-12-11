@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Q44 · Do one- and two-body data fix three-basin statistics?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Reduced Density Matrices</div>
+  <h1>Can One- and Two-Particle Density Matrices Fix Three-Basin Statistics?</h1>
+  <p>No, in general. Two positive, normalized, fixed-number ensembles can have identical one- and two-particle density matrices and still give different probabilities for the joint electron counts in three disjoint regions. The example below is finite, exact, and deliberately limited to a mode model.</p>
+</header>
+
+<section>
+  <h2>1. Which Particle Order Measures a Basin Count?</h2>
+  <p>For disjoint regions <code>Ω_(A)</code>, <code>Ω_(B)</code>, and <code>Ω_(C)</code>, define the commuting number operators <code>hat(N)_(A) = ∑_(i) Θ_(A) (𝐫_(i))</code>, and likewise for <code>B</code> and <code>C</code>. Their joint probabilities are <code>P (a, b, c) = Tr (ρ̂ Π_(a b c))</code>, where <code>Π_(a b c)</code> projects onto those three counts.</p>
+
+  <p>Use the ordered spatial <code>k</code>-particle density, summed over spin:</p>
+  <div>
+    <span>Normalization and factorial moments</span>
+    <pre>ρ_(k) (𝐫_(1), …, 𝐫_(k)) = ⟨ ∑_(i_(1), …, i_(k) all distinct) ∏_(j =
+1)^(k) δ (𝐫_(j) − 𝐫_(i_(j))) ⟩,   ∫_(ℝ^(3 k)) ρ_(k)   d^(3) 𝐫_(1) ⋯
+d^(3) 𝐫_(k) = ∏_(j = 0)^(k − 1) (N − j).</pre>
+  </div>
+  <p>In an orthonormal spin-orbital basis, the corresponding matrices are <code>γ_(p q) = Tr (ρ̂ a_(q)^(†) a_(p))</code> and <code>Γ_(p q, r s) = Tr (ρ̂ a_(r)^(†) a_(s)^(†) a_(q) a_(p))</code>. With this ordered-pair convention, <code>∑_(p ≠ q) Γ_(p q, p q) = N (N − 1)</code>. Thus the integrated <code>ρ_(k)</code> and the traces of the matrices use the same particle-count convention.</p>
+  <p>Thus <code>ρ_(1)</code> fixes <code>⟨ hat(N)_(A) ⟩ = ∫_(Ω_(A)) ρ_(1) d 𝐫</code>. The pair density fixes <code>⟨ hat(N)_(A) (hat(N)_(A) − 1) ⟩ = ∫_(Ω_(A)) ∫_(Ω_(A)) ρ_(2) d 𝐫_(1) d 𝐫_(2)</code>, and hence the variance. Because the regions are disjoint, the joint third moment is <code>⟨ hat(N)_(A) hat(N)_(B) hat(N)_(C) ⟩ = ∫_(Ω_(A) × Ω_(B) × Ω_(C)) ρ_(3) d 𝐫_(1) d 𝐫_(2) d 𝐫_(3)</code>. These are different orders of information.</p>
+</section>
+
+<section>
+  <h2>2. Two Normalized Three-Electron Ensembles</h2>
+  <p>Take three orthogonal mode spaces <code>A</code>, <code>B</code>, and <code>C</code>, each with three orthonormal spin-orbitals. Restrict every electron to the same spin, so each three-electron determinant has <code>S = M_(S) = 3 / 2</code>. For counts <code>a + b + c = 3</code>, let <code>σ_(a b c)</code> be the equal mixture of every normalized determinant with those regional counts. If <code>𝒟_(a b c)</code> is that determinant set, then <code>σ_(a b c) = (1)/(D_(a b c)) ∑_(Φ ∈ 𝒟_(a b c)) | Φ ⟩⟨ Φ |</code>, where <code>D_(a b c) = C (3, a) C (3, b) C (3, c)</code>. Thus every sector state is positive with trace one.</p>
+
+  <div>
+    <span>Count mixtures defining X and Y</span>
+    <pre>ρ_(X) = (1)/(6) ∑_((a, b, c) ∈ perm (2, 1, 0)) σ_(a b c),   ρ_(Y) =
+(2)/(3) σ_(111) + (1)/(9) (σ_(300) + σ_(030) + σ_(003)).</pre>
+  </div>
+  <p><code>ρ_(X)</code> has six count sectors, each weighted <code>1 / 6</code>; each sector contains nine determinants. It is therefore an equal mixture of 54 orthogonal determinants. <code>ρ_(Y)</code> assigns total weight <code>2 / 3</code> uniformly to 27 determinants in sector <code>111</code>, and weight <code>1 / 9</code> to each of the three determinants in sectors <code>300</code>, <code>030</code>, and <code>003</code>. Thus <code>Tr ρ_(X) = Tr ρ_(Y) = 1</code>; both are positive, normalized, and have exactly three electrons.</p>
+</section>
+
+<section>
+  <h2>3. Their Complete One- and Two-Particle Density Matrices Agree</h2>
+  <p>Permutation symmetry makes the regional moments the same for every region pair. In <code>ρ_(X)</code>, the six permutations of <code>(2, 1, 0)</code> give</p>
+  <div>
+    <span>Lower moments in both ensembles</span>
+    <pre>⟨ N_(A) ⟩ = (2 + 1 + 0) (2)/(6) = 1,   ⟨ N_(A)^(2) ⟩ = (4 + 1 + 0)
+(2)/(6) = (5)/(3),   ⟨ N_(A) N_(B) ⟩ = (4)/(6) = (2)/(3).</pre>
+  </div>
+  <p>For <code>ρ_(Y)</code>, the <code>111</code> sector contributes weight <code>2 / 3</code> with each count equal to one, and the triple-occupation sectors contribute <code>1 / 9</code> each. Hence <code>⟨ N_(A) ⟩ = 2 / 3 + 3 / 9 = 1</code>, <code>⟨ N_(A)^(2) ⟩ = 2 / 3 + 9 / 9 = 5 / 3</code>, and <code>⟨ N_(A) N_(B) ⟩ = 2 / 3</code>. The regional factorial moment is therefore <code>⟨ N_(A) (N_(A) − 1) ⟩ = 2 / 3</code> in both ensembles.</p>
+
+  <p>Label the three orbitals in each region by <code>p = 1, 2, 3</code>, and write <code>n_(p)</code> for an orbital occupation. The one-particle matrix is <code>γ_(p q) = δ_(p q) / 3</code>. Uniform choice inside each count sector gives</p>
+  <div>
+    <span>All one-orbital and pair-occupation entries</span>
+    <pre>⟨ n_(p) ⟩ = (1)/(3),   ⟨ n_(p) n_(q) ⟩ = (1)/(9)   if p and q are
+distinct modes in one region,   ⟨ n_(p) n_(q) ⟩ = (2)/(27)   if p and q
+are in different regions.</pre>
+  </div>
+  <p>For example, the same-region value is <code>⟨ N_(A) (N_(A) − 1) ⟩ / (3 · 2) = 1 / 9</code>, while the cross-region value is <code>⟨ N_(A) N_(B) ⟩ / 9 = 2 / 27</code>. Each ensemble is diagonal in the determinant basis: a one-body matrix element between different orbitals vanishes, and a two-body matrix element vanishes unless its occupied orbital pair is the same, up to antisymmetric exchange. The displayed occupation probabilities therefore give the full one- and two-particle density matrices, not just their traces. In both cases <code>Tr γ = 3</code>; the ordered pair density integrates to <code>3 (3 − 1) = 6</code>.</p>
+</section>
+
+<section>
+  <h2>4. The Number Distributions and Third Moment Differ</h2>
+  <p>For region <code>A</code>, the count distribution in <code>ρ_(X)</code> is uniform over <code>N = 0, 1, 2</code>. In <code>ρ_(Y)</code>, two thirds of the weight has <code>N_(A) = 1</code>, one ninth has <code>N_(A) = 3</code>, and the remaining two ninths have zero:</p>
+  <div>
+    <span>Different distributions with matching first two moments</span>
+    <pre>n | 0 | 1 | 2 | 3
+P_(X) (N_(A) = n) | 1 / 3 | 1 / 3 | 1 / 3 | 0
+P_(Y) (N_(A) = n) | 2 / 9 | 2 / 3 | 0 | 1 / 9</pre>
+  </div>
+  <p>Both distributions have <code>⟨ N_(A) ⟩ = 1</code> and <code>⟨ N_(A)^(2) ⟩ = 5 / 3</code>, but their third moments are <code>⟨ N_(A)^(3) ⟩_(X) = 3</code> and <code>⟨ N_(A)^(3) ⟩_(Y) = 11 / 3</code>. Jointly, ensemble <code>X</code> always leaves one region empty, whereas <code>Y</code> has all three regions occupied in its <code>111</code> sector. Therefore</p>
+  <div>
+    <span>A third-order witness</span>
+    <pre>⟨ N_(A) N_(B) N_(C) ⟩_(X) = 0,   ⟨ N_(A) N_(B) N_(C) ⟩_(Y) = (2)/(3).</pre>
+  </div>
+  <p>Let <code>μ_(A)</code> denote <code>⟨ N_(A) ⟩</code>, and likewise for <code>B</code> and <code>C</code>. The connected third moment follows by expanding the centered product:</p>
+  <div>
+    <span>Third cumulant</span>
+    <pre>κ_(A B C) = ⟨ N_(A) N_(B) N_(C) ⟩ − μ_(A) ⟨ N_(B) N_(C) ⟩ − μ_(B) ⟨
+N_(A) N_(C) ⟩ − μ_(C) ⟨ N_(A) N_(B) ⟩ + 2 μ_(A) μ_(B) μ_(C),   κ_(A B C)
+(X) = 0,   κ_(A B C) (Y) = (2)/(3).</pre>
+  </div>
+  <p>The one- and two-particle density matrices match exactly; the third marginal and the count laws do not.</p>
+</section>
+
+<section>
+  <h2>5. What the Counterexample Establishes</h2>
+  <p>Every fraction above follows from finite sums over 54 determinants for <code>X</code> and 30 for <code>Y</code>; no fitted values or numerical solver are involved. The construction disproves a general rule that the first two density matrices determine <code>P (N_(A), N_(B), N_(C))</code> for every positive fixed-particle-number state. It does not claim that these mode spaces are zero-flux basins of a particular molecule, or that a specified molecular ground state has this ambiguity. For a single Slater determinant, the one-particle projector fixes a one-region count law through the eigenvalues of its restriction to that region. Its full joint law uses the multivariate counting function for all region projectors together. The present counterexample uses mixtures, not a single determinant.</p>
+  <p>For a fixed partition, <code>ρ_(k)</code> supplies the <code>k</code>-th factorial number moment. Recovering a full count distribution generally requires moments through the maximum particle number. A lower-order closure can select one distribution, but that selection is an additional assumption.</p>
+  <p>For a separate molecular calculation of basin pair probabilities from a computed two-particle density, see <a href="../h2-bo/">H₂ and HD within Born–Oppenheimer</a>. That example is not a test of this three-electron mode construction.</p>
+</section>
+
+<footer>
+  <span>AIM · Questions and Answers</span>
+  <span><a href="../#section-questions">All Q&amp;A</a> · <span>Particle-number moments</span></span>
+</footer>
+<footer><hr><p><a href="../../qa-q044-three-basin-statistics/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

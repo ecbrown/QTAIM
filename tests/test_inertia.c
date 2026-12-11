@@ -10,6 +10,7 @@
 
 #include "QTAIM.h"
 
+#include <float.h>
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,6 +100,26 @@ int main(void)
     expect(4, d, rel, 0, 4, 0, 0, "t with error bounds");
     d[15] = 0.0;
     expect(4, d, NULL, 0, 3, 1, 0, "exact zero row");
+
+    /* Symmetric averaging and eigensolving must retain a matrix at the subnormal boundary. */
+    const double tiny = nextafter(0.0, 1.0);
+    static const double subnormal_shape[4] = {1.0, 2.0, 2.0, 5.0};
+    double subnormal[4], subnormal_err[4], subnormal_exact_err[4] = {0.0};
+    for (int i = 0; i < 4; ++i) {
+        subnormal[i] = tiny * subnormal_shape[i];
+        subnormal_err[i] = 2.0 * tiny;
+    }
+    expect(2, subnormal, NULL, 2, 0, 0, 0, "subnormal positive definite matrix");
+    expect(2, subnormal, subnormal_exact_err, 2, 0, 0, 0, "subnormal positive definite matrix with zero error bounds");
+    expect(2, subnormal, subnormal_err, 1, 0, 0, 1, "subnormal matrix inside entry error bounds");
+
+    /* The averaging path must also remain finite near DBL_MAX; a large error bound is unresolved. */
+    double large_spd[4] = {DBL_MAX, 0.0, 0.0, DBL_MAX};
+    double large_err[4] = {DBL_MAX, 0.0, 0.0, DBL_MAX};
+    expect(2, large_spd, NULL, 2, 0, 0, 0, "large finite positive definite matrix");
+    expect(2, large_spd, large_err, 0, 0, 0, 2, "large finite matrix with unresolved error bounds");
+    double large_asymmetric[4] = {0.0, DBL_MAX, nextafter(DBL_MAX, 0.0), 0.0};
+    expect(2, large_asymmetric, NULL, 1, 1, 0, 0, "large finite asymmetric input average");
 
     /* a full-rank indefinite matrix and rescaled copies of it, uniformly and per coordinate */
     static const double base[16] = {2.0, 1.0,  0.3, -0.2, 1.0, -1.5, 0.4, 0.1,

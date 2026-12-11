@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Interacting Quantum Atoms model</title></head><body><main>
+<header>
+  <div>Interacting Quantum Atoms · Atomic Potential Energy</div>
+  <h1>The Interacting Quantum Atoms Model: Oviedo IQA and AIM IQA</h1>
+  <p>In <a href="../bo-spine/">Bader&#x27;s atoms and Schwinger&#x27;s action principle</a>, the zero-flux boundary
+    condition <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code>
+    carves space into open atomic basins <code>Ω_(A)</code>, fixes each atom&#x27;s kinetic energy
+    <code>T^(A) = G (Ω_(A)) = K (Ω_(A))</code>,
+    and gives exact equilibrium energies <code>− T^(A)</code> when
+    <code>d E / d R = 0</code>. Away from equilibrium,
+    how does the Coulomb potential energy <code>V = ⟨ hat(V)_(BO) ⟩</code>
+    partition across Bader&#x27;s basins at every bond length? Here we work step by step—with underbracketed terms, numbered
+    steps, and a punctured-basin diagram—through <b>Oviedo IQA</b> (Blanco, Martín Pendás, and Francisco) and
+    <b>QTAIM IQA</b>, prove the surface-flux bridge between them, and show why we present Oviedo IQA here and run with
+    QTAIM IQA as Schwinger&#x27;s action moves beyond Born–Oppenheimer into <code>ℒ_(chem)</code>.</p>
+</header>
+
+<nav>
+  <b>Four steps on the chalkboard</b>
+  <ol>
+    <li><a href="#ch1">Partitioning V<sub>BO</sub> on Bader&#x27;s basins: Oviedo IQA (Blanco, Martín Pendás, and Francisco)</a></li>
+    <li><a href="#ch2">Where do 1/r<sub>12</sub> and −Z<sub>A</sub>/r<sub>iA</sub> come from? Numbered steps eliminating φ</a></li>
+    <li><a href="#ch3">QTAIM IQA: partitioning the 3D electric field inside Ω<sub>A</sub> before crossing ∂Ω<sub>A</sub></a></li>
+    <li><a href="#ch4">Green&#x27;s theorem on a punctured atom &amp; ETO benchmarks (H₂⁺ and HeH⁺)</a></li>
+  </ol>
+</nav>
+
+<section id="ch1">
+  <h2>1. Partitioning <code>V_(BO)</code> on Bader&#x27;s Basins: Oviedo IQA (2005)</h2>
+  <p>At the University of Oviedo, Blanco, Martín Pendás, and Francisco partitioned <code>V = ⟨ Ψ | hat(V)_(BO) | Ψ ⟩</code> across all geometries in three clean moves:</p>
+
+  <ol>
+    <li><b>Insert basin indicator functions <code>1 = ∑_(A) Θ_(A) (𝐫)</code>:</b> every 3D integral splits over single basins <code>Ω_(A)</code>, and every 6D two-electron integral splits over basin pairs <code>Ω_(A) × Ω_(B)</code>.</li>
+    <li><b>Separate classical density from quantum exchange–correlation:</b> write the spinless pair density <code>ρ_(2) (𝐫_(1), 𝐫_(2)) = N (N − 1) ∑_(σ_(1), σ_(2)) ∫ | Ψ |^(2) d x_(3) ⋯ d x_(N)</code> as <code>ρ_(2) (𝐫_(1), 𝐫_(2)) = ρ (𝐫_(1)) ρ (𝐫_(2)) + ρ_(xc) (𝐫_(1), 𝐫_(2))</code> (with a plus sign here so <code>ρ_(xc)</code> is negative on average; several Oviedo papers write <code>ρ_(2) = ρ ρ − ρ_(X)</code>).</li>
+    <li><b>Group into intra-atomic self-energies and symmetric <code>1 / 2</code> pair shares:</b> gather each atom&#x27;s total charge density <code>ρ_(tot)^(A) = Z_(A) δ (𝐫 − 𝐑_(A)) − Θ_(A) ρ</code> so nuclear repulsion <code>V_(n n)^(A B)</code>, cross-attractions <code>V_(n e)^(A B) + V_(e n)^(A B)</code>, and Hartree repulsion combine into one classical electrostatic term <code>V_(cl)^(A B)</code>:</li>
+  </ol>
+
+  <div>
+    <span>Oviedo IQA (Blanco, Martín Pendás, and Francisco) — each piece named</span>
+    <pre>E = ∑_(A) E_(net)^(A)_(⏟)_(intra-atomic self-energies) + ∑_(A &lt; B)
+(V_(cl)^(A B)_(⏟)_(classical ionicity) + V_(xc)^(A B)_(⏟)_(quantum
+covalency)),   E_(Oviedo)^(A) = E_(net)^(A) + (1)/(2) ∑_(B ≠ A)
+(V_(cl)^(A B) + V_(xc)^(A B))_(⏟)_(symmetric 1/2 share of pair
+interactions)</pre>
+  </div>
+</section>
+
+<section id="ch2">
+  <h2>2. Where Do <code>1 / r_(12)</code> and <code>− Z_(A) / r_(i A)</code> Come from? Numbered Steps Eliminating <code>φ</code></h2>
+  <p>Where did the action-at-a-distance operator <code>V_(BO)</code> come from in the first place?
+    In electrostatics (<code>𝐄 = − ∇ φ</code>), attraction and repulsion sit locally inside the scalar potential <code>φ (𝐫)</code> coupled to the microscopic net charge density <code>ρ_(c) (𝐫) = ∑_(A) Z_(A) δ (𝐫 − 𝐑_(A)) − ∑_(i = 1)^(N) δ (𝐫 − 𝐫_(i))</code>:</p>
+
+  <div>
+    <span>Electrostatic integral L<sub>φ</sub>[φ; Ω] = ∫<sub>Ω</sub> ℒ<sub>φ</sub>(<b>r</b>) dV — and its calculus parabola warm-up</span>
+    <pre>L_(φ) [φ; Ω] = ∫_(Ω) ℒ_(φ) (𝐫)   d V = ∫_(Ω) [(1)/(8 π) | ∇ φ (𝐫)
+|^(2)_(⏟)_(quadratic field energy) − ρ_(c) (𝐫)   φ (𝐫)_(⏟)_(linear
+charge×potential coupling)]   d V,   (1)/(2) a x^(2) − b x = (1)/(2) a
+(x − x_(⋆))^(2)_(⏟)_(vanishes at x = x_⋆) − (1)/(2) b
+x_(⋆)_(⏟)_(surviving − V_(BO))</pre>
+  </div>
+
+  <p>Because <code>φ</code> has no time derivative in Coulomb gauge (<code>∇ ⋅ 𝐀 = 0</code>), eliminating <code>φ</code> over <code>ℝ^(3)</code> uses the 3D integration-by-parts model form <code>∫_(Ω) 𝐮 ⋅ (∇ v)   d V = ∮_(∂ Ω) v (𝐮 ⋅ 𝐧)   d S − ∫_(Ω) v (∇ ⋅ 𝐮)   d V</code> (the 3D counterpart of <code>∫ u   d v = [u v] − ∫ v   d u</code>) step by step in five numbered steps:</p>
+
+  <ol>
+    <li><b>Write the parabola dictionary (<code>φ → 0</code> at infinity):</b> <code>x ↔ φ (𝐫)</code>, <code>a ↔ − (4 π)^(− 1) ∇^(2)</code>, <code>b ↔ ρ_(c) (𝐫)</code>, and <code>a x_(⋆) = b ↔ − (4 π)^(− 1) ∇^(2) φ_(⋆) = ρ_(c)</code> (Poisson&#x27;s equation, solved by <code>φ_(⋆) (𝐫) = ∫_(ℝ^(3)) (ρ_(c) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |)   d V^(′)</code>).</li>
+    <li><b>Expand around <code>φ_(⋆)</code>:</b> set <code>φ = φ_(⋆) + δ φ</code> so <code>| ∇ φ |^(2) = | ∇ φ_(⋆) |^(2) + 2 (∇ φ_(⋆)) ⋅ (∇ δ φ) + | ∇ δ φ |^(2)</code>.</li>
+    <li><b>First integration by parts (cancel the linear <code>δ φ</code> cross-term) — match <code>𝐮, ∇ v, ∇ ⋅ 𝐮, v</code>:</b> set <code>𝐮 = ∇ φ_(⋆) ⟹ ∇ ⋅ 𝐮 = ∇^(2) φ_(⋆) = − 4 π ρ_(c)</code> and <code>∇ v = ∇ (δ φ) ⟹ v = δ φ</code>. Plugging into the model form on <code>B_(R)</code> gives <code>(4 π)^(− 1) ∫ (∇ φ_(⋆)) ⋅ (∇ δ φ)   d V = (4 π)^(− 1) ∮_(S_(R)) δ φ (∇ φ_(⋆) ⋅ 𝐧)   d S + ∫ ρ_(c) δ φ   d V</code>; as <code>R → ∞</code>, the sphere term vanishes as <code>R^(− 1) ⋅ R^(− 2) ⋅ 4 π R^(2) ∼ R^(− 1) → 0</code>, and <code>+ ∫ ρ_(c) δ φ   d V</code> cancels <code>− ∫ ρ_(c) δ φ   d V</code>.</li>
+    <li><b>Second integration by parts (evaluate <code>| ∇ φ_(⋆) |^(2)</code>) — match <code>𝐮, ∇ v, ∇ ⋅ 𝐮, v</code>:</b> set <code>𝐮 = ∇ φ_(⋆) ⟹ ∇ ⋅ 𝐮 = − 4 π ρ_(c)</code> and <code>∇ v = ∇ φ_(⋆) ⟹ v = φ_(⋆)</code>, giving <code>(8 π)^(− 1) ∫_(B_(R)) | ∇ φ_(⋆) |^(2) d V = (8 π)^(− 1) ∮_(S_(R)) φ_(⋆) (∇ φ_(⋆) ⋅ 𝐧)   d S + (1 / 2) ∫_(B_(R)) ρ_(c) φ_(⋆)   d V</code>.</li>
+    <li><b>Send <code>R → ∞</code> and subtract bare point-particle self-energies:</b> <code>(1 / 2) − 1 = − (1 / 2)</code> leaves <code>− (1 / 2) ∬ ρ_(c) (𝐫) ρ_(c) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V d V^(′)</code>; dropping <code>i = j</code> and <code>A = B</code> self-terms produces <code>− V_(BO)</code> in <code>L_(BO)</code> (and <code>+ V_(BO)</code> in <code>hat(H)_(BO)</code>). Over a <i>finite</i> basin <code>Ω_(A)</code>, however, the boundary integral <code>− (8 π)^(− 1) ∮_(∂ Ω_(A)) φ_(⋆) (𝐄_(⋆) ⋅ 𝐧_(A))   d S</code> sits right between bonded nuclei and does <i>not</i> vanish when the bond is polar!</li>
+  </ol>
+</section>
+
+<section id="ch3">
+  <h2>3. AIM IQA: Partitioning the 3D Electric Field Inside <code>Ω_(A)</code> Before Crossing <code>∂ Ω_(A)</code></h2>
+  <p>Partitioning space into Bader&#x27;s zero-flux basins <code>Ω_(A)</code> <i>before</i> integrating <code>| ∇ φ_(⋆) |^(2)</code> across interatomic surfaces defines <b>QTAIM IQA</b>.
+    With nuclear fields <code>𝐄_(C)^(nuc) = − ∇ (Z_(C) / r_(C))</code>, mean total field <code>𝐄_(tot) = ∑_(C) 𝐄_(C)^(nuc) − ∇ φ_(e)</code> (<code>φ_(e) (𝐫) = − ∫ ρ (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V^(′)</code>), and spectral cumulant modes <code>ρ_(xc) (𝐫_(1), 𝐫_(2)) = ∑_(ν) λ_(ν) g_(ν) (𝐫_(1)) g_(ν) (𝐫_(2))</code> carrying mode fields <code>𝐄_(ν) = − ∇ φ_(ν)</code> (<code>φ_(ν) (𝐫) = ∫ g_(ν) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V^(′)</code>):</p>
+
+  <div>
+    <span>QTAIM IQA: V<sub>QTAIM</sub>(Ω<sub>A</sub>) and E<sub>QTAIM</sub><sup>A</sup> = T<sup>A</sup> + V<sub>QTAIM</sub>(Ω<sub>A</sub>)</span>
+    <pre>V_(QTAIM) (Ω_(A)) = (1)/(8 π) ∫_(Ω_(A)) [| 𝐄_(tot) (𝐫) |^(2)_(⏟)_(mean
+molecular field) − ∑_(C) | 𝐄_(C)^(nuc) (𝐫) |^(2)_(⏟)_(bare nuclear
+self-fields) + ∑_(ν) λ_(ν) | 𝐄_(ν) (𝐫) |^(2)_(⏟)_(xc fluctuation modes)]
+d V,   E_(QTAIM)^(A) = T^(A) + V_(QTAIM) (Ω_(A))</pre>
+  </div>
+
+  <p>Near <code>𝐑_(A)</code>, <code>| 𝐄_(tot) |^(2) − | 𝐄_(A)^(nuc) |^(2)</code> cancels <code>1 / r_(A)^(4)</code> and leaves <code>O (1 / r_(A)^(2))</code>, which integrates finitely against spherical shell area <code>4 π r_(A)^(2)   d r_(A)</code>.
+    In the divergence-equivalent family <code>u_(λ) = (8 π)^(− 1) | 𝐄 |^(2) + (λ / 4 π) ∇ ⋅ (φ 𝐄)</code>, <code>λ = 1 / 2</code> is Oviedo IQA (resolving pairwise <code>V_(cl)^(A B)</code> and <code>V_(xc)^(A B)</code>) while <code>λ = 0</code> is QTAIM IQA. We place Oviedo IQA here so both decompositions stand side by side, and use <b>QTAIM IQA</b> for the stated nonrelativistic BO model. The basin-resolved field-energy strategy suggests possible extensions, but external fields, dynamics, quantum nuclei, and relativity require separate derivations of their energy densities and boundary terms.</p>
+</section>
+
+<section id="ch4">
+  <h2>4. Green&#x27;s Theorem on a Punctured Atom &amp; ETO Benchmarks (<code>H_(2)^(+)</code> and <code>HeH^(+)</code>)</h2>
+
+  <figure>
+    [Diagram: Punctured atomic basin, the basin minus a tiny ball around its nucleus, showing the inward normal on the inner sphere and an electric field crossing the polar zero-flux surface]
+    <figcaption><b>Graphical bookkeeping of the Punctured-Ball Bridge Theorem:</b> scooping out <code>B_(ε) (𝐑_(A))</code> gives two boundaries—the inner sphere <code>S_(ε)</code> (which supplies the missing half of nuclear Coulomb energy as <code>ε → 0^(+)</code>) and the outer zero-flux surface <code>∂ Ω_(A)</code> (where <code>∇ ρ ⋅ 𝐧_(A) = 0</code>, yet <code>𝐄 ⋅ 𝐧_(A) ≠ 0</code> in a polar bond).</figcaption>
+  </figure>
+
+  <ol>
+    <li><b>Product rule on <code>Ω_(A) ∖ B_(ε) (𝐑_(A))</code>:</b> for <code>𝐄 = − ∇ φ</code> with <code>∇ ⋅ 𝐄 = 4 π ρ_(src)</code>, <code>| 𝐄 |^(2) = − ∇ ⋅ (φ 𝐄) + 4 π ρ_(src) φ</code>.</li>
+    <li><b>Divergence theorem:</b> <code>(8 π)^(− 1) ∫ | 𝐄 |^(2) d V = (1 / 2) ∫ ρ_(src) φ   d V − (8 π)^(− 1) ∮_(∂ Ω_(A)) φ 𝐄 ⋅ 𝐧_(A)   d S − (8 π)^(− 1) ∮_(S_(ε)) φ 𝐄 ⋅ (− hat(𝐫)_(A))   d S</code>.</li>
+    <li><b>Improper limit on <code>S_(ε)</code>:</b> subtracting <code>φ_(A)^(nuc) 𝐄_(A)^(nuc)</code>, <code>(Z_(A) / ε^(2)) ⋅ 4 π ε^(2)</code> hands back <code>+ (1 / 2) V_(n e)^(A A) + (1 / 2) ∑_(B ≠ A) (V_(n n)^(A B) + V_(n e)^(A B))</code> (full details in <a href="../bg-punctured-greens/">Green&#x27;s theorem on a punctured atomic basin</a>).</li>
+    <li><b>Sum volume + <code>S_(ε)</code> + <code>∂ Ω_(A)</code>:</b> opposite normals <code>𝐧_(B) = − 𝐧_(A)</code> cancel shared interatomic surfaces in pairs (<code>∑_(A) Δ V_(surf) (Ω_(A)) = 0</code>):</li>
+  </ol>
+
+  <div>
+    <span>The Exact Bridge Theorem between Oviedo IQA and QTAIM IQA</span>
+    <pre>E_(QTAIM)^(A)_(⏟)_(3D field partition) = E_(Oviedo)^(A)_(⏟)_(6D pairwise
+partition) − (1)/(8 π) ∮_(∂ Ω_(A)) [φ_(tot) 𝐄_(tot) − ∑_(C) φ_(C)^(nuc)
+𝐄_(C)^(nuc) + ∑_(ν) λ_(ν) φ_(ν) 𝐄_(ν)] ⋅ 𝐧_(A)   d S_(⏟)_(interatomic
+Maxwell flux Δ V_(surf) (Ω_(A)))</pre>
+  </div>
+
+  <div>
+    <b>Why QTAIM IQA is better—and what &quot;IQA&quot; means beyond these benchmark comparisons:</b>
+    <span>Oviedo IQA must divide every interatomic pair interaction <code>V_(cl)^(A B) + V_(xc)^(A B)</code> by an arbitrary <code>1 / 2: 1 / 2</code> convention even when <code>A</code> and <code>B</code> are strongly unequal, requires six-dimensional integration over <code>Ω_(A) × Ω_(B)</code>, and rests on globally eliminating <code>φ</code> before partitioning. <b>QTAIM IQA</b> makes no pairwise splitting choice—within the stated nonrelativistic BO model, each zero-flux basin <code>Ω_(A)</code> receives its three-dimensional field-energy integral, which reduces the calculation to local basin integrals. Applying this partition to external fields, real-time dynamics, quantum nuclei, or a relativistic Maxwell density requires additional derivations and is not established here. We compare Oviedo IQA and QTAIM IQA side by side here and on the two foundational <code>Δ R = 0.05   bohr</code> ETO benchmarks (<a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a>) below; everywhere else on this site and on every subsequent molecule, <b>&quot;IQA&quot; refers directly to QTAIM IQA</b>.</span>
+  </div>
+
+  <p><b>Implementation scope:</b> the equations below define the IQA partition, but that identity alone does not validate a library implementation. The libqtaim 1.5.0 per-atom energy results failed total-energy closure; this page does not claim that a later implementation has passed an independent closure check.</p>
+  <p>Two companion benchmarks in Exponential-Type Orbitals (ETOs) at <code>Δ R = 0.05   bohr</code>—using finite ETO expansions, which approximate rather than impose Kato&#x27;s nuclear cusps—test every term side by side:</p>
+
+  <div>
+    <div>
+      <h3><a href="../h2p-bo/">H₂⁺ in ETOs (Homonuclear, 1 Electron)</a></h3>
+      <p>Variationally optimized Slater ETOs across <code>R ∈ [1.00, 7.00]   bohr</code>: pointwise one-electron self-interaction cancellation, mirror symmetry <code>Δ V_(surf) = 0 ⟹ E_(QTAIM)^(A) = E_(Oviedo)^(A)</code> at every <code>R</code>, and Bader&#x27;s virial <code>− T^(A)</code> meeting both curves at <code>R_(e) ≈ 1.9972   bohr</code>. <a href="../h2p-bo/">Open interactive study →</a></p>
+    </div>
+    <div>
+      <h3><a href="../hehp-bo/">HeH⁺ in Full-CI ETOs (Polar, 2 Electrons)</a></h3>
+      <p>Where low-level Gaussian approximations can lose the proton&#x27;s <code>(3, − 3)</code> peak altogether, finite-basis Singlet Full CI in Exponential-Type Orbitals represents the Kato cusps approximately; this calculation does not impose an exact cusp constraint across <code>R ∈ [0.80, 5.00]   bohr</code> and verifies <code>V_(QTAIM) = V_(Oviedo) − Δ V_(surf)</code> with nonzero <code>Δ V_(surf) (Ω_(A))</code>. <a href="../hehp-bo/">Open interactive study →</a></p>
+    </div>
+  </div>
+
+  <div>
+    <b>Connecting to the chemical Lagrangian and the interactive studies:</b>
+    <span>See <a href="../lchem/"><b>From ℒ<sub>BO</sub> to ℒ<sub>chem</sub> →</b></a> for the sorted roadmap of every field, nuclear, and relativistic term added step by step beyond Born–Oppenheimer, and explore the interactive studies in <a href="../#section-ladder"><b>The Ladder →</b></a>.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>M. A. Blanco, A. Martín Pendás, and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>1</b>, 1096 (2005) <span>[abstract]</span>; E. Francisco, A. Martín Pendás, and M. A. Blanco, <i>J. Chem. Theory Comput.</i> <b>2</b>, 90 (2006) <span>[abstract]</span>; <i>J. Chem. Phys.</i> <b>126</b>, 094102 (2007) <span>[abstract]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 6 &amp; 8 <span>[read]</span>; R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span>[record]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span>[record]</span>; W. Kołos and L. Wolniewicz, <i>J. Chem. Phys.</i> <b>43</b>, 2429 (1965) <span>[record]</span>.</li>
+    <li>M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Interacting Quantum Atoms</span>
+  <span><a href="../bo-spine/">← Bader&#x27;s Atoms and Schwinger</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../#section-ladder">The Ladder →</a></span>
+</footer>
+<footer><hr><p><a href="../../iqa-model/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

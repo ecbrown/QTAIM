@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Removing a variable by integration: marginals, the electron density, and the zero-flux atom</title></head><body><main>
+<header>
+  <div>Background · Integrals and Reduced Descriptions</div>
+  <h1>How Is a Variable Removed by Integration, and What Survives?</h1>
+  <p>An <code>N</code>-electron wavefunction depends on <code>3 N</code> positions and <code>N</code> spins. The electron density depends on three numbers. The route between them is one operation, repeated: integrate over what is not asked about.</p>
+</header>
+
+<section>
+  <h2>1. Two Variables, One at a Time</h2>
+  <p>For a function <code>f (x, y)</code> continuous on a closed bounded region, or absolutely integrable, Fubini&#x27;s theorem says that a double integral can be done as two single integrals, in either order. The inner integral removes one variable and returns a function of the other:</p>
+  <div><span>Fubini</span><pre>∬_(D) f   d A = ∫ [∫ f (x, y)   d y] d x = ∫ [∫ f (x, y)   d x] d y.</pre></div>
+  <p>Worked example: <code>f = x y</code> on the triangle <code>0 ≤ y ≤ x ≤ 1</code>. The limits of the inner integral depend on the outer variable, so they change with the order.</p>
+  <figure>
+[Diagram: The triangle of points with y between zero and x, and x up to one, swept first by vertical slices, then by horizontal slices]
+    <figcaption>Left: at fixed <code>x</code> the inner variable runs from <code>0</code> to <code>x</code>. Right: at fixed <code>y</code> it runs from <code>y</code> to <code>1</code>. The red arrow is one inner integral.</figcaption>
+  </figure>
+  <ol>
+    <li>Vertical slices, inner integral: <code>∫_(0)^(x) x y   d y = x   [y^(2) / 2]_(0)^(x) = x^(3) / 2</code>.</li>
+    <li>Outer integral: <code>∫_(0)^(1) x^(3) / 2   d x = 1 / 8</code>.</li>
+    <li>Horizontal slices, inner integral: <code>∫_(y)^(1) x y   d x = y   (1 − y^(2)) / 2</code>.</li>
+    <li>Outer integral: <code>∫_(0)^(1) (y − y^(3)) / 2   d y = 1 / 4 − 1 / 8 = 1 / 8</code>. The two orders agree.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>2. Marginals: What Is Kept and What Is Lost</h2>
+  <p>If <code>p (x, y) ≥ 0</code> integrates to one, the inner integral <code>p_(X) (x) = ∫ p (x, y)   d y</code> is the marginal density of <code>x</code>. Any average of a function of <code>x</code> alone needs only <code>p_(X)</code>:</p>
+  <div><pre>⟨ g (x) ⟩ = ∬ g (x)   p (x, y)   d x   d y = ∫ g (x) [∫ p (x, y)   d y]
+d x = ∫ g (x)   p_(X) (x)   d x.</pre></div>
+  <ol>
+    <li>Take <code>p = x + y</code> on the unit square. Check normalization: <code>∫_(0)^(1) ∫_(0)^(1) (x + y)   d y   d x = ∫_(0)^(1) (x + 1 / 2)   d x = 1</code>.</li>
+    <li>Marginal: <code>p_(X) (x) = x + 1 / 2</code>.</li>
+    <li>Average: <code>⟨ x ⟩ = ∫_(0)^(1) x   (x + 1 / 2)   d x = 1 / 3 + 1 / 4 = 7 / 12</code>.</li>
+    <li>Information lost: <code>p = 1</code> and <code>p = 1 + (2 x − 1) (2 y − 1)</code> both have <code>p_(X) = 1</code> and <code>p_(Y) = 1</code>, because <code>∫_(0)^(1) (2 y − 1)   d y = 0</code>. The correlation between <code>x</code> and <code>y</code> is not recoverable from the marginals.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>3. The Electron Density as a Marginal</h2>
+  <p>Write <code>x_(k) = (𝐫_(k), σ_(k))</code> for space and spin, and let <code>d x_(k)</code> mean <code>∑_(σ_(k)) ∫ d V_(k)</code>. The probability density for all electrons is <code>| Ψ (x_(1), …, x_(N)) |^(2)</code>, normalized to one.</p>
+  <ol>
+    <li>Probability of electron 1 near <code>𝐫</code>, whatever its spin and wherever the others are: <code>p_(1) (𝐫) = ∑_(σ_(1)) ∫ | Ψ (𝐫, σ_(1), x_(2), …, x_(N)) |^(2)   d x_(2) ⋯ d x_(N)</code>.</li>
+    <li>Antisymmetry gives <code>| Ψ |^(2)</code> unchanged when two labels are swapped, so <code>p_(k) = p_(1)</code> for every <code>k</code>.</li>
+    <li>The density of electrons of any label is the sum <code>∑_(k) p_(k) = N p_(1)</code>.</li>
+  </ol>
+  <div><span>Electron density: N times the integral over everything else</span><pre>ρ (𝐫) = N ∑_(σ_(1)) ∫ | Ψ (𝐫, σ_(1), x_(2), …, x_(N)) |^(2)   d x_(2) ⋯
+d x_(N),   ∫_(ℝ^(3)) ρ   d V = N.</pre></div>
+  <h3>Worked Example: A Closed-Shell Pair</h3>
+  <ol>
+    <li><code>Ψ = ϕ (𝐫_(1)) ϕ (𝐫_(2))   (α_(1) β_(2) − β_(1) α_(2)) / sqrt(2)</code>, with <code>∫ | ϕ |^(2) d V = 1</code>.</li>
+    <li>Sum over both spins: <code>∑_(σ_(1) σ_(2)) | α_(1) β_(2) − β_(1) α_(2) |^(2) / 2 = (1 + 1) / 2 = 1</code>.</li>
+    <li>Integrate over <code>𝐫_(2)</code>: <code>∫ | ϕ (𝐫_(2)) |^(2) d V_(2) = 1</code>.</li>
+    <li>Multiply by <code>N = 2</code>: <code>ρ (𝐫) = 2   | ϕ (𝐫) |^(2)</code>.</li>
+  </ol>
+  <h3>Worked Example: Two Electrons of the Same Spin</h3>
+  <ol>
+    <li><code>Ψ = [a (1)   b (2) − b (1)   a (2)] / sqrt(2)</code>, with <code>a, b</code> real and orthonormal, and both spins <code>α</code>.</li>
+    <li>Square: <code>| Ψ |^(2) = [a_(1)^(2) b_(2)^(2) + b_(1)^(2) a_(2)^(2) − 2   a_(1) b_(1)   a_(2) b_(2)] / 2</code>.</li>
+    <li>Integrate over <code>𝐫_(2)</code>: <code>∫ b^(2) = 1</code>, <code>∫ a^(2) = 1</code>, and <code>∫ a b = 0</code> removes the cross term. So <code>∫ | Ψ |^(2) d V_(2) = (a_(1)^(2) + b_(1)^(2)) / 2</code>.</li>
+    <li>Multiply by 2: <code>ρ = a^(2) + b^(2)</code>.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>4. Keep Two Coordinates: The Pair Density</h2>
+  <p>Stopping one integration earlier keeps the correlation, with the same normalization as in <a href="../bg-rdm-cumulant/">reduced density matrices and cumulants</a>:</p>
+  <div><span>Pair density and its sum rule</span><pre>ρ_(2) (𝐫_(1), 𝐫_(2)) = N (N − 1) ∑_(σ_(1) σ_(2)) ∫ | Ψ |^(2)   d x_(3) ⋯
+d x_(N),   ∫ ρ_(2) (𝐫_(1), 𝐫_(2))   d V_(2) = (N − 1)   ρ (𝐫_(1)).</pre></div>
+  <p>For the same-spin pair, <code>ρ_(2) = (a_(1) b_(2) − b_(1) a_(2))^(2)</code>, which vanishes at <code>𝐫_(1) = 𝐫_(2)</code>. Take the two lowest states of a box of unit length, <code>a = sqrt(2) sin π x</code> and <code>b = sqrt(2) sin 2 π x</code>.</p>
+  <figure>
+[Diagram: Pair density of two same-spin fermions in a box, zero on the diagonal, with its one-particle density and the left-half region]
+    <figcaption>Violet contours: the pair density. Red: the density obtained by integrating <code>x_(2)</code> out. The left half of the box holds exactly one electron on average.</figcaption>
+  </figure>
+  <ol>
+    <li>Mean number in the left half <code>Ω = [0, 1 / 2]</code>: <code>∫_(Ω) ρ   d x = ∫_(Ω) a^(2) + ∫_(Ω) b^(2) = 1 / 2 + 1 / 2 = 1</code>.</li>
+    <li>Overlaps restricted to <code>Ω</code>: <code>S_(a a) = S_(b b) = 1 / 2</code>, and <code>S_(a b) = ∫_(0)^(1 / 2) (cos π x − cos 3 π x)   d x = 1 / π + 1 / (3 π) = 4 / (3 π)</code>.</li>
+    <li>Probability that both are in <code>Ω</code>: <code>P_(2) = ∬_(Ω Ω) | Ψ |^(2) = S_(a a) S_(b b) − S_(a b)^(2) = 1 / 4 − 16 / (9 π^(2))</code>, equal to 0.069873 (midpoint quadrature: 0.069873).</li>
+    <li>By the left-right symmetry of <code>a^(2), b^(2)</code>, the probability of neither is also <code>P_(2)</code>. The number in <code>Ω</code> is 0, 1 or 2 with mean 1, so its variance is <code>2 P_(2)</code>, equal to 0.1397. The density gives the mean; the variance needs the pair density.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>5. Integrating Out a Direction of Space: Formaldehyde</h2>
+  <p>The same operation works on the three coordinates of <code>ρ</code> itself. Integrating the density perpendicular to a molecular plane gives a column density, <code>σ (y, z) = ∫ ρ (x, y, z)   d x</code>. It is a different function from the slice <code>ρ (0, y, z)</code> that the molecular graph is usually drawn on.</p>
+  <figure>
+[Diagram: Formaldehyde: density in the molecular plane with the libqtaim molecular graph, beside the same density integrated over the out-of-plane coordinate]
+    <figcaption>Formaldehyde, restricted Hartree–Fock, def2-TZVP basis (Cartesian), at a fixed input geometry in bohr: O (0, 0, 1.14), C (0, 0, −1.14), H (0, ±1.77, −2.25); the geometry was not optimized. Left: slice, with critical points and bond paths from libqtaim. Right: the marginal, by quadrature in <code>x</code> of the libqtaim density.</figcaption>
+  </figure>
+  <ol>
+    <li>libqtaim finds 4 attractors, 3 bond critical points, 0 ring and 0 cage points of the three-dimensional <code>ρ</code>; the alternating sum is 1.</li>
+    <li>Fubini checks the marginal: <code>∬ σ   d y   d z = ∫ ρ   d V = N = 16</code>. The two quadratures give 16.000008 and 16.000000.</li>
+    <li>Along the C–O axis the minimum of the marginal <code>σ (0, z)</code> lies at <code>z =</code> −0.481 bohr, while the minimum of <code>ρ (0, 0, z)</code>, the bond critical point, lies at <code>z =</code> −0.397 bohr (libqtaim: −0.3972). Integrating a direction away moves, and in general can create or destroy, critical points, so topology is analyzed on <code>ρ</code> itself.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>6. Gaussian Integrating-Out</h2>
+  <p>One family of integrals stays in its own family after a variable is removed. Take <code>f = exp [− (a x^(2) + 2 b x y + c y^(2))]</code> with <code>c &gt; 0</code> and <code>a c &gt; b^(2)</code>.</p>
+  <ol>
+    <li>Collect the terms containing <code>y</code> into a square: <code>c y^(2) + 2 b x y = c   (y + b x / c)^(2) − b^(2) x^(2) / c</code> (see <a href="../bg-completing-square/">completing the square</a>).</li>
+    <li>Substitute into the exponent: <code>f = exp [− (a − b^(2) / c) x^(2)]   exp [− c   (y + b x / c)^(2)]</code>.</li>
+    <li>Shift <code>u = y + b x / c</code>, <code>d u = d y</code>: <code>∫_(− ∞)^(∞) e^(− c u^(2)) d u = sqrt(π / c)</code>.</li>
+  </ol>
+  <div><span>The y variable integrated out</span><pre>∫_(− ∞)^(∞) f   d y = sqrt(π / c)   e^(− (a − b^(2) / c)   x^(2)).</pre></div>
+  <figure>
+[Diagram: Elliptical contours of a two-variable Gaussian, the ridge y = -b x / c, and below it the marginal obtained by integrating y out]
+    <figcaption><code>a = 1</code>, <code>b = 0.7</code>, <code>c = 0.9</code>. At <code>x = 0.8</code> a trapezoidal sum over <code>y</code> gives 1.3958305929 and the formula 1.3958305929. The marginal is wider than the slice because <code>a − b^(2) / c</code> is smaller than <code>a</code>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>7. Effective Potentials: What Is Left Behind</h2>
+  <p>Read the exponent as minus a quadratic energy <code>S (x, y) = a x^(2) + 2 b x y + c y^(2)</code>. Setting <code>∂ S / ∂ y = 2 b x + 2 c y = 0</code> gives <code>y_(*) = − b x / c</code> and <code>S (x, y_(*)) = (a − b^(2) / c) x^(2)</code>, the same exponent as the integral. For a quadratic dependence with a constant <code>c</code>, integrating a variable out and eliminating it at its stationary point give the same effective function of what remains.</p>
+  <h3>The Electrostatic Potential in ℒ<sub>BO</sub></h3>
+  <p>In <a href="../lchem/">the chemical Lagrangian density</a> the Coulomb field enters locally as <code>ℒ_(φ) = − ρ_(c)   φ + | ∇ φ |^(2) / (8 π)</code>, with <code>ρ_(c)</code> the microscopic net charge density (nuclei minus electrons, configuration by configuration).</p>
+  <ol>
+    <li>Vary <code>φ</code>: <code>δ ∫ ℒ_(φ)   d V = ∫ [− ρ_(c)   δ φ + ∇ φ ⋅ ∇ δ φ / (4 π)]   d V</code>.</li>
+    <li>Integrate by parts, with the surface term at infinity vanishing: <code>∫ [− ρ_(c) − ∇^(2) φ / (4 π)]   δ φ   d V = 0</code>, so <code>∇^(2) φ = − 4 π ρ_(c)</code>.</li>
+    <li>On the solution, <code>∫ | ∇ φ |^(2) / (8 π) = − ∫ φ ∇^(2) φ / (8 π) = ∫ ρ_(c) φ / 2</code>.</li>
+    <li>Add the source term: <code>L_(φ) = − (1)/(2) ∫ ρ_(c) φ   d V = − (1)/(2) ∬ ρ_(c) (𝐫)   ρ_(c) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V   d V^(′)</code>. This is minus the Coulomb energy. The infinite self-interaction of each point particle is dropped by convention.</li>
+  </ol>
+  <h3>Two Things That Are Different</h3>
+  <ul>
+    <li><b>Clamped nuclei</b> are not integrated out. Their positions are held as parameters. In the Born–Oppenheimer step it is the electronic problem that is solved at each fixed geometry, leaving a function <code>E (𝐑)</code> for the nuclei.</li>
+    <li><b>Transverse photons</b> can also be removed in principle, because the field is quadratic. The result couples currents at different times (Feynman 1950). It is mentioned here as an idea; no calculation on this page includes it.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>8. Why an Atom Integrates ρ Over Ω</h2>
+  <p>An atom in a molecule is a region <code>Ω</code> of ordinary space. Its population restricts one electron to <code>Ω</code> and leaves all the others unrestricted:</p>
+  <div><span>Atomic population</span><pre>N (Ω) = ∫_(Ω) ρ   d V = N ∫_(Ω) d V_(1) ∑_(σ_(1)) ∫ | Ψ |^(2)   d x_(2)
+⋯ d x_(N).</pre></div>
+  <p>Any partition of space makes the <code>N (Ω)</code> add to <code>N</code>. The zero-flux atom, <code>∇ ρ ⋅ 𝐧 = 0</code> on its surface, has a property that an arbitrary region lacks: its two kinetic energies agree. (This is necessary for such an atom but does not by itself identify one: other special surfaces can have zero net flux by cancellation.) The two kinetic densities differ by <code>− ∇^(2) ρ / 4</code>, so by Gauss&#x27;s theorem</p>
+  <div><pre>L (Ω) = ∫_(Ω) ℒ_(BO)   d V = K (Ω) − G (Ω) = − (1)/(4) ∫_(Ω) ∇^(2) ρ   d
+V = − (1)/(4) ∮_(∂ Ω) ∇ ρ ⋅ 𝐧   d S = 0.</pre></div>
+  <p>Here <code>ℒ_(BO)</code> denotes the on-shell electronic part, integrated over all other electrons. The variational argument for this surface is in <a href="../bg-calculus-of-variations/">calculus of variations</a>.</p>
+  <figure>
+[Diagram: Formaldehyde molecular graph with the traces of the three zero-flux interatomic surfaces dividing the plane into four atoms]
+    <figcaption>The molecular-plane traces of the interatomic surfaces, followed downhill from each bond critical point, with the populations from the finer quadrature below.</figcaption>
+  </figure>
+  <div><table><caption>libqtaim basin integrals, as computed, on two grids (grid sizes in the text below). No value is rescaled.</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Atom: O</strong></p><p><strong>N(Ω), coarse:</strong> 9.28208</p><p><strong>N(Ω), fine:</strong> 9.28207</p><p><strong>G(Ω), fine:</strong> 75.5502</p><p><strong>L(Ω), coarse:</strong> −5.0 × 10<sup>−5</sup></p><p><strong>L(Ω), fine:</strong> −4.9 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>Atom: C</strong></p><p><strong>N(Ω), coarse:</strong> 4.77921</p><p><strong>N(Ω), fine:</strong> 4.77935</p><p><strong>G(Ω), fine:</strong> 36.9673</p><p><strong>L(Ω), coarse:</strong> 1.3 × 10<sup>−4</sup></p><p><strong>L(Ω), fine:</strong> −8.9 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>Atom: H</strong></p><p><strong>N(Ω), coarse:</strong> 0.96933</p><p><strong>N(Ω), fine:</strong> 0.96933</p><p><strong>G(Ω), fine:</strong> 0.6030</p><p><strong>L(Ω), coarse:</strong> 4.7 × 10<sup>−6</sup></p><p><strong>L(Ω), fine:</strong> 5.0 × 10<sup>−6</sup></p></td></tr><tr><td><p><strong>Atom: H</strong></p><p><strong>N(Ω), coarse:</strong> 0.96933</p><p><strong>N(Ω), fine:</strong> 0.96933</p><p><strong>G(Ω), fine:</strong> 0.6030</p><p><strong>L(Ω), coarse:</strong> 4.7 × 10<sup>−6</sup></p><p><strong>L(Ω), fine:</strong> 5.0 × 10<sup>−6</sup></p></td></tr></tbody></table></div>
+  <p>The sum of <code>N (Ω)</code> minus <code>N</code> is −4.7 × 10<sup>−5</sup> on the coarse angular grid (48, 96) and 8.6 × 10<sup>−5</sup> on the fine grid (72, 144); the radial rule of the library&#x27;s basin integrator is adaptive. The nonzero <code>L (Ω)</code> values measure quadrature error. SCF energy: −113.916561 hartree; largest relative difference between the libqtaim and PySCF densities at 200 test points, each difference divided by the larger of the reference density and 10<sup>−3</sup>: 9.4 × 10<sup>−15</sup>.</p>
+</section>
+
+<section>
+  <h2>9. Exercises</h2>
+  <ol>
+    <li>Reverse the order of <code>∫_(0)^(1) ∫_(x)^(1) e^(− y^(2))   d y   d x</code> and evaluate it.
+      <details><summary>Answer</summary><p>The region is <code>0 ≤ x ≤ y ≤ 1</code>, so the integral is <code>∫_(0)^(1) y   e^(− y^(2)) d y = (1 − e^(− 1)) / 2</code>.</p></details></li>
+    <li>Show that <code>∫ ρ_(2)   d V_(1)   d V_(2) = N (N − 1)</code>.
+      <details><summary>Answer</summary><p>Integrate the sum rule: <code>∫ (N − 1) ρ   d V_(1) = (N − 1) N</code>.</p></details></li>
+    <li>For the box pair, evaluate <code>ρ_(2) (x, x)</code>.
+      <details><summary>Answer</summary><p><code>(a (x) b (x) − b (x) a (x))^(2) = 0</code> for every <code>x</code>.</p></details></li>
+    <li>Integrate <code>y</code> out of <code>e^(− (x^(2) + 2 x y + 2 y^(2)))</code>.
+      <details><summary>Answer</summary><p><code>a = 1, b = 1, c = 2</code>, giving <code>sqrt(π / 2)   e^(− x^(2) / 2)</code>.</p></details></li>
+  </ol>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[record]</span>.</li>
+    <li>R. McWeeny, <i>Rev. Mod. Phys.</i> <b>32</b>, 335 (1960) <span>[record]</span>.</li>
+    <li>R. P. Feynman, <i>Phys. Rev.</i> <b>80</b>, 440 (1950) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../bg-completing-square/">Completing the Square</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-integrating-out/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
 <title>H₂⁺ Excitation by Atoms</title>
 <style>
 /* Layout: one column. The math (Bader 1990 and the field, for the system and its atoms) comes first, then the
@@ -108,7 +108,8 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .graphs svg, #bars svg { width: 100%; height: auto; display: block; }
 .gl { font: 600 13px var(--display); color: var(--muted); }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -119,11 +120,18 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../ladder/">← The Ladder</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/" aria-current="page">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/h2p-transition/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← Benchmarks and worked examples</a></div>
 <main>
 <header>
   <div class="eyebrow">ℒ<sub>BO</sub> · the first excitation, σ<sub>g</sub> → σ<sub>u</sub></div>
@@ -188,7 +196,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </section>
 
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>largest over 19 distances</th></tr><tr><td>the partition's sum against the basis's transition dipole −⟨u|z|g⟩</td><td class="num">3.0e−10</td></tr><tr><td>∫ψ<sub>g</sub>ψ<sub>u</sub> over all space (orthogonality, so the transition charges cancel)</td><td class="num">1.2e−11</td></tr><tr><td>ρ<sub>u</sub> at the midpoint (the node)</td><td class="num">1.4e−17</td></tr></tbody></table></div></section>
-<section class="panel"><h2>Where QTAIM Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>QTAIM partitions of oscillator strengths and transition densities.</b> Bader, Bayles &amp; Heard (<i>J. Chem. Phys.</i> 112, 10095, 2000 [abstract]) partitioned electronic transition moments and oscillator strengths across zero-flux atomic basins, and Vargas-Rodríguez et al. (<i>J. Phys. Chem. A</i> 130, 5367, 2026 [abstract]) partitioned the one-particle transition density matrix over QTAIM basins to define real-space charge-transfer numbers. These splits underlie the sum-over-states decomposition of static and dynamic polarizabilities into charge transfer and intra-atomic polarization (Laidig &amp; Bader, <i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]; see the <a href="../h2p-omega/">frequency-dependent response page</a>).</div><div><b>Charge-resonance limit.</b> The asymptotic dominance R q<sup>tr</sup> → R/2 as R grows is Mulliken's diatomic charge-resonance transition (Mulliken, <i>J. Chem. Phys.</i> 7, 20, 1939 [record]), resolved here across every internuclear distance from R = 1.0 to 12.0 bohr.</div></div></section>
+<section class="panel"><h2>Where AIM Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>QTAIM partitions of oscillator strengths and transition densities.</b> Bader, Bayles &amp; Heard (<i>J. Chem. Phys.</i> 112, 10095, 2000 [abstract]) partitioned electronic transition moments and oscillator strengths across zero-flux atomic basins, and Vargas-Rodríguez et al. (<i>J. Phys. Chem. A</i> 130, 5367, 2026 [abstract]) partitioned the one-particle transition density matrix over QTAIM basins to define real-space charge-transfer numbers. These splits underlie the sum-over-states decomposition of static and dynamic polarizabilities into charge transfer and intra-atomic polarization (Laidig &amp; Bader, <i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]; see the <a href="../h2p-omega/">frequency-dependent response page</a>).</div><div><b>Charge-resonance limit.</b> The asymptotic dominance R q<sup>tr</sup> → R/2 as R grows is Mulliken's diatomic charge-resonance transition (Mulliken, <i>J. Chem. Phys.</i> 7, 20, 1939 [record]), resolved here across every internuclear distance from R = 1.0 to 12.0 bohr.</div></div></section>
 <section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>The partition uses the ground state's atoms, the atoms of the molecule that absorbs. The excited state σu has no bond critical point of its own: its density vanishes on the midplane.</li><li>Clamped nuclei. σu is repulsive, so real H₂⁺ dissociates after this excitation; that needs quantum nuclei (approach.md §2.1, milestones 2 and 4).</li><li>σu's overall sign is a convention, fixed here so that the left atom's transition charge is positive; every observable goes as the square of the transition moment.</li><li>Electric-dipole transition, polarized along the bond. Its strength is f∥ = 2 ΔE μ², the share of the one-electron oscillator-strength sum that it carries.</li></ul></section>
 <footer id="footer"><div>Scene: <code>scene-transition.json</code> from <code>tools/research/transition_h2p.py</code> (rfwb 6ad372d), in a union basis built on <code>build/papers/rscan-h2p-sto-2026-11-30/h2p_rscan.json</code>; drawn by <code>rfwb-views.js</code> and the page. Level: exact one-electron states in a union Slater basis (the R scan's exponents plus sigma_u's own), clamped nuclei.</div></footer>
 </main>

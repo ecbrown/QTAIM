@@ -1,0 +1,119 @@
+/-
+One command for the proof standard (`STANDARD.md`). In `lean/`:
+
+    lake env lean --run Check.lean            # check, and regenerate ledger, statements, headlines, axioms
+    lake env lean --run Check.lean --verify   # the same, but fail if the generated files are out of date
+
+It fails on: a build error; a forbidden word anywhere in a source, scanned before the build (list below); an added option in
+`lakefile.toml`; a Mathlib checkout that is not the pinned, unmodified revision; a module that the root file does
+not import; any message of kind `hasSorry` or any error when each source is elaborated again on its own; a module
+that `leanchecker` (kernel replay) rejects; an axiom beyond `propext`, `Classical.choice`, `Quot.sound`; a
+declaration without an annotation; a change of `approvals.json` during the run. It reports lapsed approvals and
+never writes `approvals.json`. It trusts the Lean toolchain, the downloaded Mathlib build, this file and
+`report/Report.lean`; whoever can edit those can defeat it.
+-/
+
+def command (cmd : String) (args : Array String) : IO Unit := do
+  let child ← IO.Process.spawn { cmd, args }
+  let code ← child.wait
+  unless code == 0 do throw (IO.userError s!"{cmd} {args} failed with code {code}")
+
+def capture (cmd : String) (args : Array String) : IO String := do
+  let out ← IO.Process.output { cmd, args }
+  unless out.exitCode == 0 do
+    throw (IO.userError s!"{cmd} {args} failed with code {out.exitCode}\n{out.stdout}\n{out.stderr}")
+  return out.stdout
+
+def has (text part : String) : Bool := (text.splitOn part).length > 1
+
+/-- Words that may not occur anywhere in a source of the library: ways to assume, to skip the kernel, to hide a
+warning, to run code while building, or to change how statements are printed. -/
+def forbiddenWords : List String :=
+  ["sorry", "admit", "axiom", "native_decide", "sorryAx", "ofReduceBool", "skipKernelTC", "debug", "set_option",
+   "run_tac", "run_cmd", "run_elab", "run_meta", "eval", "exit", "elab", "elab_rules", "macro", "macro_rules", "syntax",
+   "initialize", "builtin_initialize", "unsafe", "implemented_by", "extern", "opaque", "proof_wanted", "guard_msgs",
+   "by_elab", "stop", "csimp", "export", "command_elab", "term_elab", "builtin_command_elab", "builtin_term_elab", "simproc",
+   "dsimproc",
+   -- ways to make a printed statement look unlike the term that was proved
+   "notation", "notation3", "infix", "infixl", "infixr", "prefix", "postfix", "delab", "app_delab", "app_unexpander",
+   "declare_syntax_cat", "binder_predicate"]
+
+def words (s : String) : List String :=
+  (s.map fun c => if c.isAlphanum || c == '_' || c == '\'' || c.val > 127 then c else ' ').splitOn " " |>.filter (· != "")
+
+def main (argv : List String) : IO Unit := do
+  let verify := argv.contains "--verify"
+  let approvals ← IO.FS.readFile "approvals.json"
+  -- read before anything is built: elaborating a source runs code, which could rewrite files
+  let body ← IO.FS.readFile "report/Report.lean"
+  let entries ← System.FilePath.readDir "QtaimProofs"
+  for p in ← System.FilePath.walkDir "QtaimProofs" do
+    if p.extension == some "lean" && p.parent != some "QtaimProofs" then
+      throw (IO.userError s!"{p}: sources in subdirectories are not covered by this check")
+  let names := (entries.filterMap fun e =>
+      if e.path.extension == some "lean" then e.path.fileStem else none).qsort (· < ·)
+  let modules := names.map ("QtaimProofs." ++ ·)
+  -- the project file: one requirement, no compiler or elaborator options
+  let lakefile ← IO.FS.readFile "lakefile.toml"
+  for bad in ["debug", "leanOptions", "LeanArgs", "moreServerOptions", "srcDir", "-D"] do
+    if has lakefile bad then throw (IO.userError s!"lakefile.toml contains `{bad}`")
+  unless (lakefile.splitOn "[[require]]").length == 2 && (lakefile.splitOn "[[lean_lib]]").length == 2 do
+    throw (IO.userError "lakefile.toml: exactly one requirement and one library expected")
+  if ← System.FilePath.pathExists "lakefile.lean" then throw (IO.userError "lakefile.lean is not allowed")
+  let rootText ← IO.FS.readFile "QtaimProofs.lean"
+  for m in modules do
+    unless (rootText.splitOn "\n").contains s!"import {m}" do
+      throw (IO.userError s!"QtaimProofs.lean does not import {m}")
+  -- the sources are scanned before anything of theirs is elaborated: raw text, comments and literals included,
+  -- so there is nothing to parse and nothing to confuse
+  let mut found : Array String := #[]
+  for file in #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") do
+    for w in words (← IO.FS.readFile file) do
+      if forbiddenWords.contains w then found := found.push s!"{file}: forbidden word {w}"
+  unless found.isEmpty do throw (IO.userError ("\n".intercalate found.toList))
+  -- only Mathlib and our own modules may be imported
+  for file in #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") do
+    for line in (← IO.FS.readFile file).splitOn "\n" do
+      if line.startsWith "import " && !(line.startsWith "import Mathlib." || line.startsWith "import QtaimProofs.") then
+        throw (IO.userError s!"{file}: {line}")
+  -- Mathlib must come prebuilt; a failed download is tolerated only if compiled files are already there
+  try command "lake" #["exe", "cache", "get"]
+  catch e =>
+    unless ← System.FilePath.pathExists ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean" do throw e
+    IO.println "cache download failed; using the compiled Mathlib already present"
+  let manifest ← IO.FS.readFile "lake-manifest.json"
+  let rev := (← capture "git" #["-C", ".lake/packages/mathlib", "rev-parse", "HEAD"]).trimAscii.toString
+  unless has manifest rev do throw (IO.userError s!"Mathlib checkout {rev} is not the revision in lake-manifest.json")
+  let dirty ← capture "git" #["-C", ".lake/packages/mathlib", "status", "--porcelain", "--untracked-files=no"]
+  unless dirty.trimAscii.toString == "" do throw (IO.userError s!"the Mathlib checkout is modified:\n{dirty}")
+  -- the axiom listing is regenerated below; emptied first, so that a renamed theorem cannot block its own update
+  unless verify do
+    IO.FS.writeFile "QtaimProofs/AxiomsCheck.lean"
+      (String.join (modules.toList.filterMap fun m => if m == "QtaimProofs.AxiomsCheck" then none else some s!"import {m}\n"))
+  command "lake" (#["build", "QtaimProofs"] ++ modules)
+  -- elaborate every source again and read the messages, `example`s included
+  for file in #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") do
+    let out ← capture "lake" #["env", "lean", "--json", file]
+    for line in out.splitOn "\n" do
+      if has line "\"kind\":\"hasSorry\"" || has line "\"severity\":\"error\"" then
+        throw (IO.userError s!"{file}: {line}")
+  IO.println s!"elaborated {names.size} modules: no sorry, no errors"
+  -- kernel replay, one module at a time
+  for m in modules do
+    command "lake" #["env", "leanchecker", m]
+  IO.println s!"leanchecker accepted {modules.size} modules"
+  let imports := "import Mathlib\n" ++ String.join (modules.toList.map fun m => s!"import {m}\n")
+  let list := ", ".intercalate (modules.toList.map ("`" ++ ·))
+  let main := s!"\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\n#eval show Lean.Meta.MetaM Unit from QtaimReport.run [{list}] {verify}\n"
+  IO.FS.createDirAll ".lake/qtaim-report"
+  IO.FS.writeFile ".lake/qtaim-report/Run.lean" (imports ++ body ++ main)
+  command "lean" #[".lake/qtaim-report/Run.lean"]
+  -- the axiom listing for every theorem
+  command "lake" #["build", "QtaimProofs.AxiomsCheck"]
+  let axioms ← capture "lake" #["env", "lean", "QtaimProofs/AxiomsCheck.lean"]
+  if verify then
+    unless (← IO.FS.readFile "axioms.txt") == axioms do throw (IO.userError "axioms.txt is not up to date")
+  else IO.FS.writeFile "axioms.txt" axioms
+  unless (← IO.FS.readFile "approvals.json") == approvals do
+    throw (IO.userError "approvals.json changed during the run")
+  IO.println "check passed"

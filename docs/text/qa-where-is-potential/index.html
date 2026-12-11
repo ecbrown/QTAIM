@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Where do Coulomb attraction and repulsion live inside ℒ_chem?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Foundations of ℒ<sub>chem</sub></div>
+  <h1>Where Do Coulomb Attraction and Repulsion Live Inside ℒ<sub>chem</sub>?</h1>
+  <p>When you first inspect the chemical Lagrangian density ℒ<sub>chem</sub>, there is no
+    <code>1 / r_(12)</code> repulsion or
+    <code>− Z_(A) / r_(i A)</code>
+    attraction written down in it. Every electrostatic attraction and repulsion in chemistry sits inside the electric
+    scalar potential <code>φ</code>—and eliminating <code>φ</code> by completing the square
+    and integrating by parts with calculus reveals both the familiar potential energy <code>V_(BO)</code>
+    and the interatomic surface flux <code>Δ V_(surf) (Ω_(A))</code> of local 3D <a href="../iqa-model/">IQA</a>.</p>
+</header>
+
+<section>
+  <h2>1. Starting from the Local 3D Scalar Potential in Coulomb Gauge</h2>
+  <p>In Hartree atomic units (<code>ℏ = m_(e) = e = 4 π ε_(0) = 1</code>, Gaussian field factors),
+    impose Coulomb gauge <code>∇ ⋅ 𝐀 = 0</code> and switch off magnetic/transverse fields
+    (<code>𝐀 = 𝟎</code>) so the electric field is purely electrostatic,
+    <code>𝐄 (𝐫) = − ∇ φ (𝐫)</code>.
+    Notice a crucial fact: <code>φ</code> has <b>no time derivative</b> <code>∂_(t) φ</code> anywhere in
+    ℒ<sub>chem</sub>. All terms involving the real potential <code>φ (𝐫)</code> and the microscopic net charge density
+    <code>ρ_(c) (𝐫) = ∑_(A) Z_(A) δ (𝐫 − 𝐑_(A)) − hat(ρ)_(e) (𝐫)</code>
+    (where <code>hat(ρ)_(e) (𝐫) = hat(ψ)^(†) (𝐫) hat(ψ) (𝐫)</code> acts on <code>N</code> electrons at positions <code>𝐫_(1), …, 𝐫_(N)</code> as <code>∑_(i = 1)^(N) δ (𝐫 − 𝐫_(i))</code>) collect into one spatial integral over a 3D region <code>Ω</code> with volume element <code>d V = d x   d y   d z</code>:</p>
+
+  <div>
+    <span>Scalar-potential integral L<sub>φ</sub>[φ; Ω] = ∫<sub>Ω</sub> ℒ<sub>φ</sub>(<b>r</b>) dV</span>
+    <pre>L_(φ) [φ; Ω] = ∫_(Ω) ℒ_(φ) (𝐫)   d V = ∫_(Ω) [(1)/(8 π) | ∇ φ (𝐫) |^(2)
+− ρ_(c) (𝐫)   φ (𝐫)] d V</pre>
+  </div>
+
+  <p>Remember the sign rule of mechanics and field theory (with calligraphic <code>ℒ</code> for 3D densities and plain <code>L = ∫ ℒ   d V</code> for volume integrals): both in classical mechanics (<code>L_(mech) = T − V</code>)
+    and in the space-integrated Schrödinger Lagrangian (<code>L_(BO) = ∫ ℒ_(BO)   d V = ∫ d τ   (i / 2) (Ψ^(*) ∂_(t) Ψ − (∂_(t) Ψ^(*)) Ψ) − T − V_(BO)</code>),
+    potential energy enters the Lagrangian with a <b>minus sign</b> (<code>L_(pot) = − V_(BO)</code>),
+    whereas Legendre transformation flips it to a <b>plus sign</b> in the Hamiltonian <code>H = T + V_(BO)</code>.
+    Why does <code>L_(φ)</code> equal <code>− V_(BO)</code> once <code>φ</code> is eliminated?</p>
+</section>
+
+<section>
+  <h2>2. Calculus Warm-Up: Completing a Parabola&#x27;s Square to Eliminate a Variable</h2>
+  <p>Before touching 3D integrals, do the exact same algebra on a single real number <code>x</code> with constant <code>a &gt; 0</code>:</p>
+
+  <div>
+    <span>Calculus warm-up — completing the square</span>
+    <pre>f (x) = (1)/(2) a x^(2) − b x = (1)/(2) a (x − x_(⋆))^(2) − (1)/(2) b
+x_(⋆),   where a x_(⋆) = b</pre>
+  </div>
+
+  <p>Check it by plugging in <code>x = x_(⋆) + δ x</code>:
+    expanding <code>(1 / 2) a (x_(⋆) + δ x)^(2) − b (x_(⋆) + δ x)</code>
+    gives <code>(1 / 2) a x_(⋆)^(2) − b x_(⋆) + (a x_(⋆) − b) δ x + (1 / 2) a (δ x)^(2)</code>.
+    Because <code>a x_(⋆) = b</code>, the linear cross-term in <code>δ x</code> cancels out,
+    and <code>(1 / 2) b x_(⋆) − b x_(⋆) = − (1 / 2) b x_(⋆)</code>.
+    Setting the slope <code>d f / d x = 0</code> sets <code>δ x = 0</code> and eliminates <code>x</code> completely, leaving <code>− (1 / 2) b x_(⋆)</code>.</p>
+
+  <div>
+    <b>Care with complex conjugates when modes are complex:</b>
+    <span>If a mode <code>z</code> and source <code>b</code> are complex (for instance, Fourier modes <code>tilde(φ) (𝐤)</code> or complex spherical harmonics <code>Y_(ℓ m)</code>), never write <code>z^(2)</code>; keep conjugates explicit:
+    <code>a z^(*) z − b^(*) z − z^(*) b = a (z^(*) − b^(*) / a) (z − b / a) − (b^(*) b) / a</code>.
+    By Leibniz&#x27;s chain rule on <code>z = u + i v</code>, varying both <code>z</code> and <code>z^(*)</code> immediately gives <code>a z − b = 0</code> and <code>a z^(*) − b^(*) = 0</code>.</span>
+  </div>
+</section>
+
+<section>
+  <h2>3. Integration by Parts and Completing the Square for <code>φ (𝐫)</code></h2>
+  <p>Now apply Leibniz&#x27;s product rule in 3D,
+    <code>∇ ⋅ (f   ∇ g) = (∇ f) ⋅ (∇ g) + f   ∇^(2) g</code>.
+    Let <code>φ_(⋆) (𝐫)</code> be the Coulomb potential solving Poisson&#x27;s equation across all space <code>ℝ^(3)</code>:</p>
+
+  <div>
+    <span>Poisson&#x27;s equation (plays the role of a x_⋆ = b)</span>
+    <pre>− (1)/(4 π) ∇^(2) φ_(⋆) (𝐫) = ρ_(c) (𝐫)   ⟺   φ_(⋆) (𝐫) = ∫_(ℝ^(3))
+(ρ_(c) (𝐫^(′)))/(| 𝐫 − 𝐫^(′) |) d V^(′)</pre>
+  </div>
+
+  <p>Write any trial scalar potential as <code>φ (𝐫) = φ_(⋆) (𝐫) + δ φ (𝐫)</code>
+    and plug into <code>L_(φ) [φ; ℝ^(3)]</code>, expanding
+    <code>| ∇ (φ_(⋆) + δ φ) |^(2) = | ∇ φ_(⋆) |^(2) + 2 (∇ φ_(⋆)) ⋅ (∇ δ φ) + | ∇ δ φ |^(2)</code>:</p>
+
+  <div>
+    <span>Step 1 — Expand around φ_⋆</span>
+    <pre>L_(φ) [φ_(⋆) + δ φ; ℝ^(3)] = ∫_(ℝ^(3)) [(1)/(8 π) | ∇ φ_(⋆) |^(2) −
+ρ_(c) φ_(⋆)] d V + ∫_(ℝ^(3)) [(1)/(4 π) (∇ φ_(⋆)) ⋅ (∇ δ φ) − ρ_(c)   δ
+φ] d V + (1)/(8 π) ∫_(ℝ^(3)) | ∇ δ φ |^(2) d V</pre>
+  </div>
+
+  <p>Integrate the middle cross-term by parts over a large ball <code>B_(R)</code> of radius <code>R → ∞</code> using the 3D integration-by-parts model form <code>∫_(Ω) 𝐮 ⋅ (∇ v)   d V = ∮_(∂ Ω) v (𝐮 ⋅ 𝐧)   d S − ∫_(Ω) v (∇ ⋅ 𝐮)   d V</code> with <code>𝐮 = ∇ φ_(⋆) ⟹ ∇ ⋅ 𝐮 = ∇^(2) φ_(⋆)</code> and <code>∇ v = ∇ (δ φ) ⟹ v = δ φ</code>:</p>
+
+  <div>
+    <span>Step 2 — Integration by parts cancels the linear δφ cross-term</span>
+    <pre>(1)/(4 π) ∫_(ℝ^(3)) (∇ φ_(⋆)) ⋅ (∇ δ φ)   d V = (1)/(4 π) ∮_(S_(∞)) δ φ
+(∇ φ_(⋆) ⋅ 𝐧)   d S + ∫_(ℝ^(3)) δ φ (− (1)/(4 π) ∇^(2) φ_(⋆)) d V = +
+∫_(ℝ^(3)) ρ_(c)   δ φ   d V</pre>
+  </div>
+
+  <p>Because <code>δ φ = O (R^(− 1))</code>,
+    <code>| ∇ φ_(⋆) | = O (R^(− 2))</code>, and sphere area is <code>4 π R^(2)</code>, the sphere integral at infinity behaves as <code>O (R^(− 1)) → 0</code>, while <code>+ ∫ ρ_(c) δ φ   d V</code> cancels <code>− ∫ ρ_(c) δ φ   d V</code>.
+    Now integrate <code>| ∇ φ_(⋆) |^(2)</code> by parts one more time over <code>ℝ^(3)</code>:
+    <code>(1 / 8 π) ∫ | ∇ φ_(⋆) |^(2) d V = (1 / 8 π) ∫ φ_(⋆) (− ∇^(2) φ_(⋆)) d V = + (1 / 2) ∫ ρ_(c) φ_(⋆) d V</code>.
+    Combining <code>(1 / 2) − 1 = − (1 / 2)</code> gives the completed square:</p>
+
+  <div>
+    <span>Step 3 — Completed square &amp; emergence of −V_BO</span>
+    <pre>L_(φ) [φ; ℝ^(3)] = (1)/(8 π) ∫_(ℝ^(3)) | ∇ (φ − φ_(⋆)) |^(2) d V −
+(1)/(2) ∬_(ℝ^(3) × ℝ^(3)) (ρ_(c) (𝐫_(1)) ρ_(c) (𝐫_(2)))/(| 𝐫_(1) − 𝐫_(2)
+|) d V_(1)   d V_(2)</pre>
+  </div>
+
+  <p>Setting the variation <code>δ L_(φ) = 0</code> forces <code>∇ (φ − φ_(⋆)) = 𝟎</code>, so <code>φ = φ_(⋆)</code> and the first integral vanishes identically. Plugging in <code>ρ_(c) (𝐫) = ∑_(A) Z_(A) δ (𝐫 − 𝐑_(A)) − ∑_(i = 1)^(N) δ (𝐫 − 𝐫_(i))</code> and normal-ordering away the divergent bare self-energy of each point particle with itself (<code>i = j</code> and <code>A = B</code>) leaves the exact <code>N</code>-electron Coulomb operator <code>− V_(BO)</code> in <code>L</code>—including full two-electron correlation, not merely mean-field Hartree—or <code>+ V_(BO)</code> in the Hamiltonian:</p>
+
+  <div>
+    <span>Potential energy V_BO written out explicitly</span>
+    <pre>V_(BO) = − ∑_(i) ∑_(A) (Z_(A))/(| 𝐫_(i) − 𝐑_(A) |) + ∑_(i &lt; j) (1)/(|
+𝐫_(i) − 𝐫_(j) |) + ∑_(A &lt; B) (Z_(A) Z_(B))/(| 𝐑_(A) − 𝐑_(B) |) = V_(n e)
++ V_(e e) + V_(n n)</pre>
+  </div>
+</section>
+
+<section>
+  <h2>4. Why AIM Cares: Stopping at an Interatomic Surface <code>∂ Ω_(A)</code></h2>
+  <div>
+    <b>Stopping at the zero-flux interatomic surface <code>∂ Ω_(A)</code> in IQA:</b>
+    <span>Because <code>∇ φ_(⋆) = − 𝐄_(⋆)</code>, integrating <code>(1 / 8 π) | ∇ φ_(⋆) |^(2)</code> by parts carries the boundary term <code>− (1 / 8 π) ∮ φ_(⋆) (𝐄_(⋆) ⋅ 𝐧)   d S</code>. Over <code>ℝ^(3)</code>, that sphere integral at infinity vanished. Inside a finite Bader atom <code>Ω_(A)</code>, the boundary <code>∂ Ω_(A)</code> is the zero-flux interatomic surface right between bonded nuclei, where <code>φ_(⋆) 𝐄_(⋆) ⋅ 𝐧_(A)   d S ≠ 0</code> whenever the bond is polar! Keeping the 3D field local inside <code>Ω_(A)</code> before integrating across <code>∂ Ω_(A)</code> gives the local <a href="../iqa-model/">IQA</a> potential energy <code>V_(IQA) (Ω_(A)) = V_(pot) (Ω_(A)) − Δ V_(surf) (Ω_(A))</code> (derived line by line in <a href="../bg-punctured-greens/">Green&#x27;s theorem on a punctured atomic basin</a>).</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 8 <span>[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Questions and Answers</span>
+  <span><a href="../#section-questions">All Q&amp;A</a> · <a href="../#section-introduction">Introduction</a></span>
+</footer>
+<footer><hr><p><a href="../../qa-where-is-potential/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

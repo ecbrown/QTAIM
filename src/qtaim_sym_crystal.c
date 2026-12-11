@@ -817,7 +817,7 @@ qtaim_crystal *qtaim_crystal_create_rocksalt_lih(double a_bohr, int32_t nk_mp)
     return cr;
 }
 
-qtaim_crystal *qtaim_crystal_from_caveman(
+qtaim_crystal *qtaim_crystal_model_from_geometry(
     int32_t n_atoms,
     const double *atomic_Z,
     const double *atom_xyz,
@@ -835,6 +835,15 @@ qtaim_crystal *qtaim_crystal_from_caveman(
         return qtaim_crystal_create_bcc_li(cbrt(2.0 * vol), QTAIM_KGRID_AUTO);
     }
     return qtaim_crystal_create_rocksalt_lih(cbrt(4.0 * vol), QTAIM_KGRID_AUTO);
+}
+
+qtaim_crystal *qtaim_crystal_from_caveman(
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    const double *lat_vec9)
+{
+    return qtaim_crystal_model_from_geometry(n_atoms, atomic_Z, atom_xyz, lat_vec9);
 }
 
 static void qtaim_crystal_eval_point(

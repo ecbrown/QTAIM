@@ -1,11 +1,12 @@
 <title>Fast 3D/2D Prolate Neumann–Poisson Fields: Why They Were Developed, How They Work, and What They Accelerate · QTAIM</title>
-<meta name="description" content="Why cusp-exact Exponential-Type Orbital IQA required a fast 3D/2D prolate-spheroidal Neumann–Poisson field solver, how azimuthal cumulant reduction and focal Vandermonde splitting achieve 14-digit smoothness, and how it accelerates 3D basin and curved zero-flux surface integrals by over two orders of magnitude.">
+<meta name="description" content="Why finite-basis Exponential-Type Orbital IQA required a fast 3D/2D prolate-spheroidal Neumann–Poisson field solver, how azimuthal cumulant reduction and focal Vandermonde splitting achieve 14-digit smoothness, and how it accelerates 3D basin and curved zero-flux surface integrals by over two orders of magnitude." />
 <main class="article">
 <header class="art-head">
-  <div class="eyebrow">Research · Cusp-Exact Numerical Methods</div>
+  <div class="eyebrow">Research · Cusp-Adapted Numerical Methods</div>
   <h1>Fast 3D/2D prolate Neumann–Poisson fields: why they were developed, how they work, and what they accelerate</h1>
-  <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, every nucleus carries Kato's true conical density cusp and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
+  <p class="lede">When wavefunctions are expanded in pure Exponential-Type Orbitals rather than Gaussians, finite Exponential-Type Orbital expansions approximate rather than reproduce Kato's conical density cusp exactly and no Boys-function shortcut exists. Evaluating <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> in three dimensions—and verifying its punctured-basin Green's-theorem identity across curved zero-flux surfaces—requires the electrostatic potential and electric-field vector of both the electron density and dozens of correlated exchange–correlation cumulant modes at tens of thousands of basin and boundary points. This note explains why our multi-azimuthal 3D/2D prolate-spheroidal Neumann–Poisson solver was developed, how its mathematical and numerical pieces fit together, where it is used across <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, and how it improves both runtime and numerical precision.</p>
 </header>
+  <p class="audit-scope"><b>Scope correction.</b> Finite ETO expansions approximate the nuclear cusp. The calculations shown are diatomic examples; they do not establish that six-dimensional pair integration can be retired for polyatomic molecules. The HeH⁺ pair-repulsion difference in the comparison table is withdrawn pending a reproducible recheck.</p>
 
 <nav class="callout" aria-label="Sections in this research note">
   <b>Overview of this research note</b>
@@ -243,7 +244,7 @@
         <tr>
           <td>Spectral two-electron repulsion closure <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msubsup><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow><mtext>spec</mtext></msubsup><mo>−</mo><msub><mi>V</mi><mrow><mi>e</mi><mi>e</mi></mrow></msub><mo stretchy="false">|</mo></mrow></mrow></math> across fine <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math> scan</td>
           <td>HeH⁺ Singlet Full CI (<math><mn>86</mn></math> <math><mi>R</mi></math> points)</td>
-          <td class="num">≤ 2.5 × 10⁻⁵ Ha</td>
+          <td class="num">withdrawn pending a reproducible recheck</td>
         </tr>
         <tr>
           <td>Punctured-basin Green's-theorem residual <math><mrow><mo>max</mo><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow></mrow></math></td>

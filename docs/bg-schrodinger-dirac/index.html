@@ -6,15 +6,13 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/fonts/fonts.css">
-<title>Schrödinger and Dirac: What Changes in the Electron's Equation · QTAIM</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>Schrödinger and Dirac: What Changes in the Electron's Equation · AIM</title>
 <meta name="description" content="Both equations from their Lagrangian densities, spin and g = 2, density and current, the nonrelativistic limit step by step, computed hydrogen-like energies, nuclear cusps and nodes, and what changes for QTAIM boundaries." />
 <style>main.article figure.diagram-box { margin: 0; } @media (max-width: 640px) { main.article .tablewrap { padding: 8px 6px; } main.article table { font-size: 11.5px; } main.article th { font-size: 11px; overflow-wrap: anywhere; } main.article th, main.article td { padding: 5px 3px; } main.article td.num { font-size: 10.5px; } }</style>
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -36,13 +34,14 @@ ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch
 li { line-height: 1.6; }
 a { color: var(--cm); }
 code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-math { font-family: "Noto Sans Math", "STIX Two Math", math; }
 math [mathvariant="bold"] { font-weight: 700; }
 math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
 header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -50,7 +49,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
 .dual-col.dyad { border-top: 2.5px solid var(--cm); }
 .dual-col.ga { border-top: 2.5px solid var(--atom); }
@@ -60,7 +59,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .callout.warm { border-left-color: var(--atom); }
 .callout.bridge { border-left-color: var(--diff); }
 .callout b { font-family: var(--display); font-weight: 600; }
-.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .compare-card h3 { color: var(--fg); }
 .compare-card p { font-size: 14.5px; color: var(--muted); }
@@ -84,7 +83,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .article { grid-template-columns: minmax(0, 1fr); }
 .diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -93,13 +93,20 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/" aria-current="page">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../background/">← Background</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/bg-schrodinger-dirac/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../background/">← Mathematical reference</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Relativistic Quantum Mechanics</div>
@@ -1797,7 +1804,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>11. Boundary Terms and QTAIM</h2>
+  <h2>11. Boundary Terms and AIM</h2>
   <p>Bader's atom is defined by a condition on the part of the variation that integration by parts leaves on the surface, which for a uniform change of amplitude is, up to a constant factor, the flux of <math display="inline"><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>: zero flux on every patch of the atom's boundary surface (<a href="../qa-zero-flux/">why zero flux defines an open atom</a>). Over a region <math display="inline"><mi mathvariant="normal">Ω</mi></math> with outward normal <math display="inline"><mi>𝐧</mi></math>, that part is <math display="inline"><mrow><msub><mo>∮</mo><mrow><mi>∂</mi><mi mathvariant="normal">Ω</mi></mrow></msub><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><mi>δ</mi><msup><mi>ψ</mi><mo>†</mo></msup><mspace width="0.167em"></mspace><mi>𝐧</mi><mo>⋅</mo><mi>∂</mi><mi>ℒ</mi><mi>/</mi><mi>∂</mi><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><msup><mi>ψ</mi><mo>†</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mtext mathvariant="normal">c.c.</mtext><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo><mi>d</mi><mi>S</mi></mrow></math>. Compare the two, with <math display="inline"><mrow><mi>𝐀</mi><mo>=</mo><mn>0</mn></mrow></math> and one electron.</p>
   <div class="dual-eq">
     <div class="dual-col dyad"><span class="eq-label">Schrödinger surface term</span><math display="block"><mrow><mi>−</mi><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>∮</mo><mi>𝐧</mi><mo>⋅</mo><mo stretchy="false" form="prefix">(</mo><mi>δ</mi><msup><mi>ψ</mi><mo>*</mo></msup><mspace width="0.167em"></mspace><mi>∇</mi><mi>ψ</mi><mo>+</mo><mi>δ</mi><mi>ψ</mi><mspace width="0.167em"></mspace><mi>∇</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi></mrow></math></div>
@@ -1884,7 +1891,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Background</span>
+  <span>AIM · Background</span>
   <span><a href="../background/">All Background</a> · <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a></span>
 </footer>
 </main>

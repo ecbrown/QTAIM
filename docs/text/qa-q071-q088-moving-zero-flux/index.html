@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Q71 and Q88 · Can current cross a moving zero-flux surface?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Zero-Flux Surfaces</div>
+  <h1>What Does a Zero-Flux Surface Say About Particle Transport?</h1>
+  <p>In QTAIM, zero flux means that the density gradient is tangent to a spatial surface:
+    <code>∇ ρ ⋅ 𝐧 = 0</code>.
+    It does not mean that the particle current is tangent to that surface. In the exact hydrogenic
+    <code>2 p</code>, <code>m_(ℓ) = + 1</code>
+    state, the azimuthal current crosses every meridional half-plane, although each is a zero-gradient-flux surface.
+    When a boundary moves, its population changes according to current relative to the boundary&#x27;s own motion.</p>
+</header><p><a href="#text-diagrams">Jump to the text diagrams</a></p>
+
+<section>
+  <h2>1. Which Flux Does AIM Set to Zero?</h2>
+  <p>Let <code>ρ</code> be a one-electron number density and <code>𝐣</code> its number current.
+    On a chosen spatial slice, a QTAIM interatomic surface satisfies
+    <code>∇ ρ ⋅ 𝐧 = 0</code>.
+    This says that the density gradient has no normal component. The current condition
+    <code>𝐣 ⋅ 𝐧 = 0</code> is a different condition.
+    Neither one implies the other in general.</p>
+  <p>For a stationary state, continuity gives <code>∇ ⋅ 𝐣 = 0</code>.
+    The signed current through a closed surface then sums to zero, but open patches of that surface can carry
+    nonzero, compensating currents. The example below makes that distinction explicit.</p>
+</section>
+
+<section>
+  <h2>2. An Exact 2p Example</h2>
+  <p>In atomic units, a normalized hydrogenic orbital with magnetic quantum number
+    <code>m_(ℓ) = + 1</code> is</p>
+  <pre>ψ_(2 p, m_(ℓ) = + 1) (r, θ, φ) = (r e^(− r / 2) sin θ)/(8 sqrt(π)) e^(i
+φ)</pre>
+  <p>Its density has no azimuthal dependence, while its probability current is azimuthal:
+    <code>ρ = | ψ |^(2) = (r^(2) e^(− r) sin θ^(2))/(64 π)</code>,
+    <code>𝐣 = Im (ψ^(*) ∇ ψ) = (ρ)/(r sin θ) 𝐞_(φ)</code>.</p>
+  <p>A meridional half-plane <code>φ = φ_(0)</code> has oriented normal
+    <code>𝐞_(φ)</code>. Since <code>ρ</code> is independent of
+    <code>φ</code>, its density-gradient flux vanishes at every regular point on that half-plane:
+    <code>∇ ρ ⋅ 𝐞_(φ) = (1)/(r sin θ) (∂ ρ)/(∂ φ) = 0</code>.
+    The signed current through the same half-plane is not zero. With
+    <code>d S = r d r d θ</code>,
+    <pre>I_(φ 0) = ∫_(0)^(∞) d r ∫_(0)^(π) d θ r 𝐣 ⋅ 𝐞_(φ) = (1)/(64 π) ∫_(0)^(∞)
+r^(2) e^(− r) d r ∫_(0)^(π) sin θ d θ = (1)/(16 π)</pre></p>
+  <p>The result is <code>(1)/(16 π)</code> electrons per atomic unit of time, for the chosen normal orientation.
+    The flow circulates around the nodal axis. A wedge between two meridional half-planes receives this current through one
+    face and loses the same amount through the other, so its closed-boundary net remains zero. The plane is an exact test
+    of the local condition <code>∇ ρ ⋅ 𝐧 = 0</code>; it is not claimed to be
+    an atomic partition.</p>
+  <p>For this one-electron state, the Bohmian velocity is
+    <code>𝐯_(B) = 𝐣 / ρ = (1)/(r sin θ) 𝐞_(φ)</code>.
+    Away from the nodal axis, its trajectories circle the nucleus and cross each fixed meridional half-plane once per turn.
+    For many-electron states, the one-electron current is a marginal and does not by itself specify a configuration-space
+    Bohmian trajectory.</p>
+</section>
+
+<section>
+  <h2>3. When the Surface Moves</h2>
+  <p>Let <code>Ω (t)</code> be a moving region, let
+    <code>𝐧</code> point outward, and let <code>𝐯_(S)</code> denote the boundary velocity.
+    Write <code>v_(n) = 𝐯_(S) ⋅ 𝐧</code> for its outward normal speed.
+    Define the enclosed population by <code>N_(Ω) (t) = ∫_(Ω (t)) ρ d V</code>.
+    Continuity, <code>∂ ρ / ∂ t + ∇ ⋅ 𝐣 = 0</code>,
+    and Reynolds transport give the signed balance</p>
+  <pre>(d)/(d t) ∫_(Ω (t)) ρ d V = − ∮_(∂ Ω (t)) (𝐣 − ρ 𝐯_(S)) ⋅ 𝐧 d S</pre>
+  <p>With the outward-normal convention, positive relative outward flux decreases the population inside.
+    For a fixed region <code>𝐯_(S) = 0</code> and the balance reduces to
+    <code>(d N_(Ω))/(d t) = − ∮ 𝐣 ⋅ 𝐧 d S</code>.
+    For a moving density-selected surface, the relative normal flux is
+    <code>𝐣 ⋅ 𝐧 − ρ v_(n)</code>.
+    The condition <code>∇ ρ ⋅ 𝐧 = 0</code> selects the surface orientation on each time slice;
+    it does not require <code>v_(n) = 𝐯_(B) ⋅ 𝐧</code> or make the relative flux vanish.</p>
+  <p>Where <code>ρ &gt; 0</code>, a one-electron trajectory crosses the moving surface when
+    <code>𝐯_(B) ⋅ 𝐧 − v_(n) ≠ 0</code>.
+    Coincidence of trajectory and surface normal speeds is an additional condition, not a consequence of the QTAIM selector.
+    Away from nodes, trajectories are flow lines of the velocity field; one may cross a separate moving surface without
+    two trajectories crossing each other.</p>
+</section>
+
+<section>
+  <h2>4. Spatial Selectors and Causal Horizons</h2>
+  <p>A reviewed relativistic result makes the action dependence explicit. For a smooth Dirac eigenstate of the static scalar-potential Hamiltonian in the nuclear frame,
+    the component-gradient ordering of the Dirac least-squares action selects the pointwise condition
+    <code>∂_(n) Γ_(e) = 0</code>
+    on a held regular surface under arbitrary real-amplitude boundary traces. This is a result for that action representative and
+    variation class; it does not set the physical number-current flux to zero. Here <code>Γ_(e) = J_(e)^(0) = ψ^(†) ψ</code> is the electron-sector density. The reviewed derivation treats phase variation separately
+    in <a href="../research-dirac-surfaces/#component-gradient">the Dirac surface study</a>.</p>
+  <p>A spatial zero-flux surface is also distinct from a spacetime critical point. The latter requires both
+    <code>∇ ρ = 0</code> and
+    <code>∂ ρ / ∂ t = 0</code>.
+    Reviewed molecular examples are collected in the <a href="../research-spacetime-cp-tests/">spacetime critical-point study</a>.</p>
+  <p>An event horizon is a null causal boundary fixed by global spacetime structure; in an asymptotically flat spacetime it is the
+    boundary of the causal past of future null infinity. A QTAIM interatomic surface is a spatial density-gradient surface on a
+    chosen time slice. Its time history is not a causal horizon, and its defining condition does not imply one-way transport.</p>
+</section>
+<section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Zero density-gradient flux can cross with nonzero current</h3><pre>Exact hydrogenic 2p, m=+1; j circulates in +phi
+rho is independent of phi; j = rho/(r sin(theta)) e_phi
+
+       face phi0        wedge          face phi1
+       n0=-e_phi                      n1=+e_phi
+          |                            |
+          |       j in +phi ----------&gt;|
+          |                            |
+   int j.n dS = -I             int j.n dS = +I
+   grad(rho).n = 0             grad(rho).n = 0
+
+I = int_halfplane j.n dS = 1/(16*pi) electron / time
+closed wedge current: -I + I = 0
+
+Moving region; n points outward and u_n = v_S . n:
+  j.n &gt; 0: outward current tends to reduce enclosed N
+  rho*u_n &gt; 0: outward boundary motion offsets that loss
+  F_rel = j.n - rho*u_n
+  dN/dt = -integral_boundary F_rel dS</pre><figcaption>Schematic wedge, exact half-plane value. On each meridional face the azimuthal density gradient is zero, yet the oriented current is plus or minus 1/(16*pi). For a moving region positive outward current lowers N, while positive outward boundary speed contributes with the opposite sign through rho*u_n. The half-plane example is not an atomic partition.</figcaption></figure></section><footer><hr><p><a href="../../qa-q071-q088-moving-zero-flux/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

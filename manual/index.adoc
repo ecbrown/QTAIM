@@ -1,0 +1,181 @@
+= QTAIM Library Manual
+:toc:
+:toclevels: 2
+:sectnums:
+:stem: latexmath
+:icons: text
+ifndef::qtaim-version[:qtaim-version: source checkout]
+:figure-format: pdf
+
+C17 library, version {qtaim-version}
+
+== From a quantum state to a figure
+
+QTAIM analyzes the scalar field supplied by a caller. A host program chooses the state, constructs the field or wavefunction handle, and calls the C library. It can retain the state, numerical result, and the view used to show that result. Start with the state when interpreting any result in this manual.
+
+[[fig-workflow]]
+.The calling and verification sequence. The arrows identify the objects needed to reproduce a figure from a selected state.
+image::figures/library-workflow.{figure-format}[Selected state, field, library call, result and view]
+
+For a nonrelativistic electronic state, the spin-summed diagonal of the one-particle density matrix gives the electron density. For a single occupied spin-orbital it reduces to the square modulus of that orbital. For a four-component Dirac spinor, the electron-sector time component is latexmath:[J^0=\psi^\dagger\psi]. The large and small components contribute to the same scalar density. The state record must identify the Hamiltonian, method, state or ensemble, geometry, coordinate frame and units. A density specifies one-particle observables. Pair observables require the corresponding pair-density information.
+
+The spatial Clifford derivative is latexmath:[\nabla=\sum_i\mathbf e_i\partial_i] in an orthonormal Euclidean frame. For a scalar field latexmath:[f], the derivative latexmath:[\nabla f] is a vector. Its scalar product with an oriented unit normal is latexmath:[\langle(\nabla f)\mathbf n\rangle_0]. The same operation in component form is latexmath:[\sum_i(\partial_i f)n_i]. Use this equality to check that a displayed normal and a displayed flux refer to the same field and orientation.
+
+[[sec-build]]
+== Build and call the library
+
+Build out of source using a C17 compiler, CMake 3.20 or newer, and the platform's native threads. CMake detects OpenMP and system BLAS/LAPACK by default. The built-in C linear algebra supports builds without an external BLAS. The optional Wolfram targets use Wolfram Language 15 when it is available.
+
+[source,sh]
+----
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release -L quick --output-on-failure
+----
+
+[cols="1,2",options="header"]
+|===
+|Target |Use
+|`qtaim` |Shared library. In a CMake superproject, link your caller to `qtaim` with `target_link_libraries`.
+|`qtaim_static` |Static library for a caller linking QTAIM into its executable.
+|`qtaim_amalgamation` |Generates `amalgamation/QTAIM.h` and `amalgamation/QTAIM.c` under the build directory for embedding in a host.
+|===
+
+Include `QTAIM.h`. The header is the contract for pointer ownership, array dimensions, allocation responsibilities, and the meaning of each return value. Use `qtaim_version_major`, `qtaim_version_minor`, and `qtaim_version_patch` to identify the library you actually loaded. A host can select its execution backend when it creates the context and query the active backend and thread count. The `qtaim_ctx_set_custom_executor` hook allows a host to use its own worker pool.
+
+For a library-only baseline, configure a fresh build using `cmake/qtaim_c_only.cmake` with `cmake -C cmake/qtaim_c_only.cmake -S . -B build-c`. The normal build keeps the available OpenMP and BLAS libraries enabled.
+
+=== Core calling signatures
+
+The build takes these declarations from `include/QTAIM.h`.
+
+ifdef::qtaim-api-reference[]
+include::{qtaim-api-reference}[]
+endif::[]
+
+[[sec-input]]
+== Supply a wavefunction or a density
+
+`qtaim_wfn_load_file` recognizes classic WFN, Wide-WFN, and supported WFX files. Its output arguments can report the format, the orbital orthogonality error, a repaired ordering, and the load status. Use `qtaim_wfn_create_gto` for Gaussian shells or `qtaim_wfn_create_raw_prims` for a Cartesian primitive expansion supplied in memory. Each handle is destroyed with `qtaim_wfn_destroy`. Create and destroy the execution context separately with `qtaim_ctx_create` and `qtaim_ctx_destroy`.
+
+At this interface the scalar loader returns `QTAIM_ERR_UNSUPPORTED` for a WFX with explicit four-component small-component blocks. A host that supports four-component analysis must construct and verify the full scalar field, including both components, before handing off a density for analysis. Two-component WFX can carry enough information for density and kinetic properties while leaving IQA unavailable. A selected correlated root needs the matching RDM or equivalent natural orbitals and occupations. Always preserve state labels and density conventions alongside the field.
+
+`qtaim_wfn_from_geometry` is an RHF/ROHF convenience method with a built-in basis recipe. Its outputs are identified by that model. `qtaim_density_source` accepts a caller's density and analytic Cartesian derivatives for critical-point search. The callback can run on concurrent workers. It must fill the requested jet consistently, and the caller supplies the center coordinates that define the search region. This callback is a topology entry point.
+
+[[sec-example]]
+== Worked C caller
+
+The example uses a normalized, one-electron s-Gaussian orbital centered at the origin. In bohr and atomic units its value and density are
+
+[stem]
+++++
+\phi(\mathbf r)=\left(\frac{2}{\pi}\right)^{3/4}e^{-\mathbf r\cdot\mathbf r},\qquad
+\rho(\mathbf r)=\left(\frac{2}{\pi}\right)^{3/2}e^{-2\mathbf r\cdot\mathbf r}.
+++++
+
+Differentiate the exponent first. This gives latexmath:[\partial_i\rho=-4r_i\rho]. Apply the product rule once more:
+
+[stem]
+++++
+H_{ij}=\partial_j(-4r_i\rho)=-4\delta_{ij}\rho-4r_i\partial_j\rho
+      =\rho(16r_ir_j-4\delta_{ij}).
+++++
+
+The gradient vanishes at the origin and the Hessian there is latexmath:[-4\rho(\mathbf 0)I]. All three eigenvalues are negative, so the model predicts one attractor of rank 3 and signature latexmath:[-3]. The C code reports its own result and local test. The analytic calculation gives an independent check. This state is a Gaussian model of one electron.
+
+[source,c]
+----
+include::examples/critical_points.c[]
+----
+
+Enable the manual and run its reproducibility target as described in <<sec-manual-build>>. The sample keeps the returned status, flags and Euler sum. A caller should set its own policy for consuming diagnostics and for retries with a different search region or density floor.
+
+[[sec-topology]]
+== Read topology and basin results
+
+`qtaim_eval_density_batch` evaluates density and analytic Cartesian derivatives on interleaved point coordinates in bohr. Derivative orders 0, 1 and 2 request density, the gradient and the Hessian. The Hessian is row-major for each point. `qtaim_search_critical_points` also takes the density floor, box margin and refinement options. Retain those settings, the box-face density diagnostic, and the flags for truncation, failed local tests and degeneracy.
+
+The rank counts nonzero Hessian eigenvalues and the signature is the positive count minus the negative count. Attractors, bond, ring and cage critical points have signatures latexmath:[-3,-1,+1,+3] at full rank in three dimensions. Under the isolated-molecule hypotheses the index sum latexmath:[n-b+r-c] is 1. Equality is an index check. The local flag `local_test_passed` records a sampled contraction test. Whole-domain completeness and interval proof require stronger evidence.
+
+[[fig-point-types]]
+.A reading guide for the three-dimensional critical-point signatures. The symbols mark the Hessian class and are kept distinct from the colors of the drawing.
+image::figures/point-types.{figure-format}[Rank and signature of attractor, bond, ring, and cage critical points]
+
+[[fig-density-floor]]
+.PGFPlots profile of two squared Gaussian channels along a line. A density floor above the central saddle loses the connecting region in this analytic control. The plotted density and floors are dimensionless.
+image::figures/density-floor.{figure-format}[Two Gaussian peaks and two search density floors on a logarithmic axis]
+
+An attractor basin contains the points whose ascent paths converge to that attractor. On a smooth patch of an interatomic surface the ascent is tangent, giving latexmath:[\nabla f\cdot\mathbf n=0]. A bond critical point has two negative Hessian directions in its local stable plane and a positive direction along the emerging bond path. A local saddle test and the terminal attractors of its two traced branches are separate pieces of evidence.
+
+[[fig-basin-flow]]
+.A planar section of a two-center flow. Arrows mark ascent, the shaded interface marks a section of the interatomic surface, and its local orientation is supplied by the marked normal. The surface and bond-path properties can be checked in the archived three-dimensional field.
+image::figures/basin-flow.{figure-format}[Ascent paths near two attractors and their common interatomic surface]
+
+`qtaim_integrate_density_basins` integrates the discovered maxima, including nonnuclear attractors. Check `report.search`, `report.n_basins`, `report.n_unconverged_basins`, and `report.status_flags` with the return status. `QTAIM_ERR_CONVERGE` can carry diagnostic rows. The reported electron closure is
+
+[stem]
+++++
+\Delta N=\sum_A N(\Omega_A)-N_{\mathrm{state}},\qquad
+N(\Omega_A)=\int_{\Omega_A}\rho\,dV.
+++++
+
+Keep the raw residual and each basin's estimate and flag. The spatial kinetic integrals `G` and `K` and the integrated basin value latexmath:[L(\Omega)=K(\Omega)-G(\Omega)] have the meanings stated in the header. These are regional quantities for the supplied field and operator. In this manual latexmath:[\mathcal L_{\mathrm{chem}}] denotes a Lagrangian density and latexmath:[\mathcal G_{\mathrm{chem}}] its research geometric-algebra representation. Record the model and operator whenever using one of these names. Callers that request IQA where the pair density is undetermined get the unsupported status for that quantity.
+
+include::transferability.adoc[]
+
+[[sec-render]]
+== Construct and check a view
+
+Use Lengyel's point-based rigid projective geometric algebra for the spatial drawings. In latexmath:[\mathcal G_{3,0,1}] the normalized point is latexmath:[\mathbf p=x\mathbf e_1+y\mathbf e_2+z\mathbf e_3+\mathbf e_4]. The wedge latexmath:[\mathbf p\wedge\mathbf q] joins two distinct points into a line. Three independent points join to a plane. The regressive product with a plane locates the intersection of a transverse line. A tangent plane represents the local first-order geometry of a curved IAS. The stored sampled mesh or field specifies its curvature. See https://projectivegeometricalgebra.org/[Lengyel's PGA reference] and https://terathon.com/blog/dual-pga.html[his point-based join and meet conventions].
+
+[[fig-projective-primitives]]
+.Join and meet in point-based PGA. The displayed spatial objects are a local plane, lines and labeled points. Changing the camera preserves the incidences in the stored geometry.
+image::figures/projective-primitives.{figure-format}[Point-based projective join and line-plane intersection]
+
+Use the East Coast convention for the spacetime drawing. Lengyel's spacetime picture assigns square latexmath:[-1] to latexmath:[\mathbf e_0], square latexmath:[+1] to each spatial basis vector, and square zero to the projective basis vector latexmath:[\mathbf e_4]. The plot shows a selected plane with latexmath:[x] horizontal and latexmath:[ct] vertical. Label the slice and the normal convention in any moving-basin result. See https://terathon.com/blog/relativistic-inertia.html[Lengyel's spacetime basis and point representation].
+
+[[fig-moving-surface]]
+.PGFPlots section of a prescribed moving surface with equal-time cuts. This geometric model illustrates how successive surface positions appear on a spacetime diagram.
+image::figures/moving-surface.{figure-format}[Spacetime slice showing a moving interface and equal-time cuts]
+
+For a printed section, retain the origin, basis vectors, units and slice coordinate. For a screen or video, retain the same geometry and add the camera or time map. To audit a plotted point, apply the declared view to its source coordinates and compare both plotted coordinates in graph units. A full-rank coordinate chart on a selected plane recovers points in that plane. An orthogonal projection from three dimensions has a nonzero kernel, so the archived coordinates carry the displacement along the viewing direction. For a field plot, also record the field selector, value range, interpolation and contour levels. A view can be compared across media when those conventions and the state identity agree.
+
+[[fig-launch-radii]]
+.PGFPlots angular section of an analytic sphere and a cubic radius with tetrahedral symmetry. The plotted direction and formula define the curve. A numerical basin launch also needs whole-surface inward flow and a check that the core belongs to the intended basin.
+image::figures/launch-radii.{figure-format}[Angular variation of sphere and tetrahedral cubic launch radii]
+
+include::proofs.adoc[]
+
+== Archive the result
+
+Keep the host deck or driver revision, solver state selection, native checkpoint, and WFN/WFX or other field representation. Store the QTAIM library identity, source digest, settings, topology report, convergence and raw closure with the result. Use `qtaim_wfn_write_wfx3` or `qtaim_wfn_write_wide_wfn` where the native field fits that representation. Result serialization is handled by tooling alongside the C library. `schemas/qtaim-result-v1.schema.json` defines the manifest. It records units, array shape and order, and where the bytes are stored.
+
+[source,sh]
+----
+python tools/qtaim_result_io.py validate result.json
+python -m pip install -r requirements-hdf5.txt
+python tools/qtaim_result_io.py pack result.json packed.json --hdf5 arrays.h5
+python tools/qtaim_result_io.py validate packed.json
+python tools/qtaim_result_io.py unpack packed.json restored.json
+----
+
+JSON can store small arrays directly. Keep an optional HDF5 sidecar with its manifest. An independent reconstruction can validate the digest and read the same numerical values before generating a new view.
+
+[[sec-manual-build]]
+== Build and maintain this manual
+
+The AsciiDoc text and TikZ, PGFPlots and MetaPost figures are the sources. Enable the manual using CMake. This registers an example that links the library just built. The manual toolchain uses Asciidoctor, Pandoc 3, a TeX engine with the TeX Live `standalone`, `pgf` and `pgfplots` packages, and `pdftocairo` from Poppler. LuaLaTeX is preferred, followed by XeLaTeX and pdfLaTeX. Use `QTAIM_MANUAL_TEX_ENGINE` to select an engine explicitly. LuaLaTeX and XeLaTeX use STIX Two Text and Math when installed. pdfLaTeX uses the Type 1 `stix2` package when installed.
+
+[source,sh]
+----
+cmake -S . -B build-manual -DQTAIM_ENABLE_MANUAL=ON
+cmake --build build-manual --target qtaim_manual_check --parallel
+----
+
+Read `build-manual/manual/index.html` or `build-manual/manual/qtaim-manual.pdf`. The HTML edition embeds the SVGs and uses MathML. The SVGs come from the vector PDFs used for print. Use `qtaim_manual_html` or `qtaim_manual_pdf` to build one format and `qtaim_manual_check` to build the editions and run the C example.
+
+Use `qtaim_manual_latex` to obtain `qtaim-manual.tex` and its `figures/*.pdf` assets. Keep them together for a direct LaTeX build and run the selected TeX engine twice in the directory containing the source.
+
+The `qtaim_manual_context_source` target emits `qtaim-manual-context.tex` and its vector assets from the same DocBook intermediate, with a native MetaPost proof plate. When CMake finds ConTeXt, `qtaim_manual_context` builds the PDF as well. You can set `QTAIM_CONTEXT` to a private ConTeXt executable.
+
+Refresh the affected manual section, example or drawing when the documented interface, field convention, file layout or diagnostic changes. Use `include/QTAIM.h` to resolve any API ambiguity. Keep the derivation, source record and rendering parameters alongside new illustrations so readers can reconstruct the view from the numerical or analytic object.

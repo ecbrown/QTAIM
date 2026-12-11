@@ -1,5 +1,9 @@
 # Review: research-toy-lchem (a toy electron density with exact atomic surfaces)
 
+**Public edition status, 2026-12-08.** The page is withheld pending independent checks of the
+published maps and numerical outputs, or a revision limited to individually checked results.
+The review below remains the record for the claims and tested quantities within its scope.
+
 **Verdict: passed** (2026-12-05), by an independent AI reviewer agent, for `dev-site-toy-page` `cff1f07` with the
 changes of that review applied (reviews/site-toy-2026-12-05.md).
 

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Green&#x27;s theorem on a punctured atomic basin (Ω_A \ B_ε)</title></head><body><main>
+<header>
+  <div>Background · Punctured-Basin Green&#x27;s Theorem</div>
+  <h1>How Does Green&#x27;s Theorem Work on a Punctured Atomic Basin (<code>Ω_(A) ∖ B_(ε)</code>) in IQA?</h1>
+  <p>How does integrating the 3D electric field energy density <code>u_(IQA) (𝐫)   d V</code>
+    over a single Bader basin <code>Ω_(A)</code> stay finite right down to a point nucleus, supply the exact factor of <code>1</code> on intra-atomic
+    <code>V_(n e)^(A A)</code>, and sum over all basins to the exact molecular Coulomb potential energy?
+    Here is every line of calculus, with explicit volume elements <code>d V</code> and surface elements <code>d S</code>.</p>
+</header>
+
+<section>
+  <h2>1. Self-Energy-Subtracted 3D Field Energy Density &amp; Radial Finiteness at <code>𝐑_(A)</code></h2>
+  <p>With nuclear potentials <code>φ_(C)^(nuc) (𝐫) = Z_(C) / r_(C)</code>
+    (<code>𝐄_(C)^(nuc) = − ∇ φ_(C)^(nuc) = Z_(C) hat(𝐫)_(C) / r_(C)^(2)</code>),
+    electronic potential <code>φ_(e) (𝐫) = − ∫ (ρ (𝐫^(′)) / | 𝐫 − 𝐫^(′) |)   d V^(′)</code>
+    (<code>∇^(2) φ_(e) = + 4 π ρ</code>),
+    <code>φ_(tot) = ∑_(C) φ_(C)^(nuc) + φ_(e)</code>,
+    and real cumulant mode fields <code>𝐄_(ν) = − ∇ φ_(ν)</code>
+    (<code>∇^(2) φ_(ν) = − 4 π g_(ν)</code>),
+    subtracting each isolated bare point nucleus&#x27;s geometry-independent self-field density <code>| 𝐄_(C)^(nuc) |^(2)</code> before integration
+    gives a locally integrable 3D field density for the electrostatic potential energy:</p>
+
+  <div>
+    <span>IQA 3D potential energy density u_IQA(r)</span>
+    <pre>u_(IQA) (𝐫) = (1)/(8 π) [| 𝐄_(tot) (𝐫) |^(2) − ∑_(C) | 𝐄_(C)^(nuc) (𝐫)
+|^(2) + ∑_(ν) λ_(ν) | 𝐄_(ν) (𝐫) |^(2)],   V_(IQA) (Ω_(A)) = ∫_(Ω_(A))
+u_(IQA) (𝐫)   d V</pre>
+  </div>
+
+  <p>Why is <code>V_(IQA) (Ω_(A))</code> finite right down to <code>r_(A) = 0</code> with no cutoff?
+    Write <code>𝐄_(tot) = 𝐄_(A)^(nuc) + 𝐄_(reg)</code> inside <code>Ω_(A)</code>.
+    Expanding <code>| 𝐄_(A)^(nuc) + 𝐄_(reg) |^(2) − | 𝐄_(A)^(nuc) |^(2) = 2 𝐄_(A)^(nuc) ⋅ 𝐄_(reg) + | 𝐄_(reg) |^(2)</code>
+    cancels <code>Z_(A)^(2) / r_(A)^(4)</code> identically, leaving <code>O (r_(A)^(− 2))</code>,
+    and in spherical shells <code>d V = r_(A)^(2) sin θ   d r_(A)   d θ   d φ</code>
+    the shell area <code>r_(A)^(2)</code> cancels <code>r_(A)^(− 2)</code> cleanly!</p>
+</section>
+
+<section>
+  <h2>2. Puncturing <code>Ω_(A)</code> at Radius <code>r_(A) = ε → 0^(+)</code></h2>
+  <p>To apply the divergence theorem safely inside a basin <code>Ω_(A)</code> enclosing nucleus <code>𝐑_(A)</code> without differentiating across the <code>1 / r_(A)</code> cusp (if multiple point nuclei ever lie inside one basin, puncture each in the same way),
+    scoop out a tiny ball <code>B_(ε) (𝐑_(A)) = { 𝐫: r_(A) &lt; ε }</code>
+    and work on the punctured basin <code>Ω_(A, ε) = Ω_(A) ∖ B_(ε) (𝐑_(A))</code>.
+    By Leibniz&#x27;s product rule <code>∇ ⋅ (φ 𝐄) = − | 𝐄 |^(2) − φ ∇^(2) φ</code>,
+    inside <code>Ω_(A, ε)</code> (where <code>∇^(2) φ_(C)^(nuc) = 0</code> for all <code>C</code>, <code>∇^(2) φ_(tot) = + 4 π ρ</code>, and <code>∇^(2) φ_(ν) = − 4 π g_(ν)</code>):</p>
+
+  <div>
+    <span>Pointwise identity on Ω_{A,ε}</span>
+    <pre>u_(IQA) (𝐫) = − (1)/(2) ρ (𝐫) φ_(tot) (𝐫) + (1)/(2) ∑_(ν) λ_(ν) g_(ν)
+(𝐫) φ_(ν) (𝐫) − (1)/(8 π) ∇ ⋅ 𝐒_(IQA) (𝐫)</pre>
+  </div>
+
+  <p>with <code>𝐒_(IQA) = φ_(tot) 𝐄_(tot) − ∑_(C) φ_(C)^(nuc) 𝐄_(C)^(nuc) + ∑_(ν) λ_(ν) φ_(ν) 𝐄_(ν)</code>.
+    Integrating the two volume terms over <code>d V</code> as <code>ε → 0^(+)</code> gives
+    <code>(1 / 2) V_(n e)^(A A) + V_(e e)^(A A) + (1 / 2) ∑_(B ≠ A) (V_(e n)^(A B) + V_(e e)^(A B))</code>
+    (with <code>V_(e n)^(A B) = − Z_(B) ∫_(Ω_(A)) (ρ / r_(B))   d V</code>, <code>V_(n e)^(A B) = − Z_(A) ∫_(Ω_(B)) (ρ / r_(A))   d V</code>, <code>V_(e e)^(A A) = (1 / 2) ∬_(Ω_(A) × Ω_(A)) (ρ_(2) / r_(12))   d V_(1) d V_(2)</code>, and <code>V_(e e)^(A B) = ∬_(Ω_(A) × Ω_(B)) (ρ_(2) / r_(12))   d V_(1) d V_(2)</code> for <code>A ≠ B</code>).</p>
+
+  <p>Where does the other half of <code>V_(n e)^(A A)</code> (plus <code>(1 / 2) V_(n n)^(A B) + (1 / 2) V_(n e)^(A B)</code>) come from?
+    From the <b>two boundary surfaces</b> of <code>Ω_(A, ε)</code>:</p>
+  <ol>
+    <li><b>Outer zero-flux interatomic surface <code>∂ Ω_(A)</code></b> (outward normal <code>𝐧_(A)</code>, area element <code>d S</code>): gives <code>− Δ V_(surf) (Ω_(A))</code>.</li>
+    <li><b>Inner puncture sphere <code>r_(A) = ε</code></b> (area element <code>d S = ε^(2) sin θ   d θ   d φ</code>, total area <code>4 π ε^(2)</code>, outward normal from <code>Ω_(A, ε)</code> pointing <b>inward</b> toward <code>𝐑_(A)</code>: <code>𝐧_(inner) = − hat(𝐫)_(A)</code>): writing <code>φ_(tot) = φ_(A)^(nuc) + ψ_(reg)</code> with <code>ψ_(reg) = ∑_(B ≠ A) φ_(B)^(nuc) + φ_(e)</code> smooth at <code>𝐑_(A)</code>, only <code>ψ_(reg) (𝐑_(A)) (Z_(A) / ε^(2))</code> survives against <code>4 π ε^(2)</code>:</li>
+  </ol>
+
+  <div>
+    <span>Inner sphere limit on S_ε</span>
+    <pre>lim_(ε → 0^(+)) (1)/(8 π) ∮_(r_(A) = ε) 𝐒_(IQA) ⋅ hat(𝐫)_(A)   d S = +
+(1)/(2) Z_(A) ψ_(reg) (𝐑_(A)) = + (1)/(2) V_(n e)^(A A) + (1)/(2) ∑_(B ≠
+A) (V_(n n)^(A B) + V_(n e)^(A B))</pre>
+  </div>
+
+  <div>
+    <span>Adding volume + inner sphere + outer interatomic surface ∂Ω_A</span>
+    <pre>V_(IQA) (Ω_(A)) = V_(pot) (Ω_(A)) − Δ V_(surf) (Ω_(A)),   Δ V_(surf)
+(Ω_(A)) = (1)/(8 π) ∮_(∂ Ω_(A)) 𝐒_(IQA) (𝐫) ⋅ 𝐧_(A)   d S</pre>
+  </div>
+
+  <p>where <code>V_(pot) (Ω_(A)) = V_(n e)^(A A) + V_(e e)^(A A) + (1 / 2) ∑_(B ≠ A) (V_(n n)^(A B) + V_(n e)^(A B) + V_(e n)^(A B) + V_(e e)^(A B))</code>. Because <code>𝐧_(B) = − 𝐧_(A)</code> on every shared interatomic surface <code>S_(A B)</code>,
+    <code>∑_(A) Δ V_(surf) (Ω_(A)) = 0</code> and <code>∑_(A) V_(IQA) (Ω_(A)) = V_(BO)</code> identically.</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[read]</span>.</li>
+    <li>P. L. A. Popelier, <i>Theor. Chem. Acc.</i> <b>105</b>, 393 (2001) <span>[abstract]</span>; M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../#section-introduction">Introduction</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-punctured-greens/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

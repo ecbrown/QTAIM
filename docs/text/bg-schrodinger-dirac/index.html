@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Schrödinger and Dirac: What Changes in the Electron&#x27;s Equation</title></head><body><main>
+<header>
+  <div>Background · Relativistic Quantum Mechanics</div>
+  <h1>Schrödinger and Dirac: What Changes in the Electron&#x27;s Equation</h1>
+  <p>What changes when the electron of chemistry obeys Dirac&#x27;s equation instead of Schrödinger&#x27;s? The route to each equation is the same: write a Lagrangian density and apply Euler and Lagrange. Almost everything else shifts: the order of the derivatives, the number of components, spin, the density near a nucleus, the nodes, and the surface term that Bader’s zero-flux condition makes vanish.</p>
+</header>
+
+<section>
+  <h2>0. Symbols and Units</h2>
+  <p>Hartree atomic units, <code>ℏ = m_(e) = e = 1</code>. The speed of light is <code>c = 137.035999</code>, the value used by the library, and <code>α = 1 / c</code> is the fine-structure constant. The electron has charge <code>− 1</code>. In a scalar potential <code>φ</code> and a vector potential <code>𝐀</code> its potential energy is <code>V = − φ</code>, and with <code>𝐩 = − i ∇</code> the kinetic momentum is <code>𝛑 = 𝐩 + 𝐀 / c</code>. The fields are <code>𝐄 = − ∇ φ − ∂_(t) 𝐀 / c</code> and <code>𝐁 = ∇ × 𝐀</code>.</p>
+  <p><code>σ_(k)</code> are the three <code>2 × 2</code> Pauli matrices. Dirac&#x27;s four <code>4 × 4</code> matrices, in <code>2 × 2</code> blocks, are</p>
+  <div><span>Dirac matrices, standard representation</span><pre>α_(k) = (0 | σ_(k)
+σ_(k) | 0),   β = (1 | 0
+0 | − 1),</pre><pre>Σ_(k) = (σ_(k) | 0
+0 | σ_(k)),</pre><pre>α_(j) α_(k) + α_(k) α_(j) = 2 δ_(j k),</pre><pre>α_(k) β + β α_(k) = 0,   β^(2) = 1,</pre><pre>α_(j) α_(k) = δ_(j k) + i ϵ_(j k l) Σ_(l).</pre></div>
+  <p>Two letters are used once each below: <code>β</code> is only the matrix above, and <code>γ = sqrt(1 − (Z α)^(2))</code> is only the radial exponent of a hydrogen-like state with nuclear charge <code>Z</code>. The electron density of the Dirac field is written <code>Γ_(e) = J^(0) = ψ^(†) ψ</code>. A script <code>ℒ</code> is a Lagrangian per unit volume; an upright <code>L (Ω) = ∫_(Ω) ℒ   d V</code> is its integral over a region.</p>
+</section>
+
+<section>
+  <h2>1. Two Lagrangian Densities, One Euler–Lagrange Step</h2>
+  <p>A field <code>ψ</code> and its conjugate are varied independently (see <a href="../bg-calculus-of-variations/">the calculus of variations</a>). Demanding that the action <code>∫ d t ∫ d V   ℒ</code> be stationary against <code>δ ψ^(†)</code> gives</p>
+  <div><span>Euler–Lagrange for the conjugate field</span><pre>(∂ ℒ)/(∂ ψ^(†)) − ∂_(t) (∂ ℒ)/(∂ (∂_(t) ψ^(†))) − ∇ ⋅ (∂ ℒ)/(∂ (∇
+ψ^(†))) = 0.</pre></div>
+  <div>
+    <div><span>Schrödinger, one complex function</span><pre>ℒ_(S) = (i)/(2) (ψ^(*) ∂_(t) ψ − ψ   ∂_(t) ψ^(*))</pre><pre>− (1)/(2) (𝛑 ψ)^(*) ⋅ (𝛑 ψ) − V ψ^(*) ψ</pre></div>
+    <div><span>Dirac, four complex functions</span><pre>ℒ_(D) = (i)/(2) (ψ^(†) ∂_(t) ψ − ∂_(t) ψ^(†)   ψ)</pre><pre>+ (i c)/(2) (ψ^(†) 𝛂 ⋅ ∇ ψ − ∇ ψ^(†) ⋅ 𝛂 ψ)</pre><pre>− ψ^(†) (c^(2) β + V + 𝛂 ⋅ 𝐀) ψ</pre></div>
+  </div>
+  <h3>Schrödinger, with 𝐀 = 0 for Brevity</h3>
+  <ol>
+    <li><code>∂ ℒ_(S) / ∂ ψ^(*) = (i)/(2) ∂_(t) ψ − V ψ</code>.</li>
+    <li><code>∂ ℒ_(S) / ∂ (∂_(t) ψ^(*)) = − (i)/(2) ψ</code>, so the time term contributes <code>+ (i)/(2) ∂_(t) ψ</code>.</li>
+    <li><code>∂ ℒ_(S) / ∂ (∇ ψ^(*)) = − (1)/(2) ∇ ψ</code>, so the space term contributes <code>+ (1)/(2) ∇^(2) ψ</code>.</li>
+    <li>Add the three: <code>i ∂_(t) ψ = − (1)/(2) ∇^(2) ψ + V ψ</code>. With <code>𝐀</code> restored, <code>i ∂_(t) ψ = (1)/(2) 𝛑^(2) ψ + V ψ</code>.</li>
+  </ol>
+  <h3>Dirac</h3>
+  <ol>
+    <li><code>∂ ℒ_(D) / ∂ ψ^(†) = (i)/(2) ∂_(t) ψ + (i c)/(2) 𝛂 ⋅ ∇ ψ − (c^(2) β + V + 𝛂 ⋅ 𝐀) ψ</code>.</li>
+    <li><code>∂ ℒ_(D) / ∂ (∂_(t) ψ^(†)) = − (i)/(2) ψ</code>, contributing <code>+ (i)/(2) ∂_(t) ψ</code>.</li>
+    <li><code>∂ ℒ_(D) / ∂ (∇ ψ^(†)) = − (i c)/(2) 𝛂 ψ</code>, contributing <code>+ (i c)/(2) 𝛂 ⋅ ∇ ψ</code>.</li>
+    <li>Add the three:</li>
+  </ol>
+  <div><span>Dirac equation</span><pre>i ∂_(t) ψ = H_(D) ψ,   H_(D) = c   𝛂 ⋅ 𝛑 + β c^(2) + V.</pre></div>
+  <p>Dirac energies <code>E</code> contain the rest energy <code>c^(2)</code>. Chemistry&#x27;s energy is <code>ε = E − c^(2)</code>.</p>
+</section>
+
+<section>
+  <h2>2. Order of the Derivatives and the Energy–Momentum Relation</h2>
+  <p>Schrödinger&#x27;s equation is first order in time and second order in space. Dirac&#x27;s is first order in both, which is what lets time and space transform into each other under a Lorentz transformation. Set <code>V = 0</code>, <code>𝐀 = 0</code> and insert a plane wave <code>e^(i (𝐩 ⋅ 𝐫 − E t))</code>.</p>
+  <ol>
+    <li>Schrödinger: <code>E = p^(2) / 2</code>, one branch, unbounded above, with speed <code>d E / d p = p</code> that has no limit.</li>
+    <li>Dirac: <code>E   u = (c   𝛂 ⋅ 𝐩 + β c^(2)) u</code>. Square the matrix: <code>(c   𝛂 ⋅ 𝐩 + β c^(2))^(2) = c^(2) p_(j) p_(k) (1)/(2) (α_(j) α_(k) + α_(k) α_(j)) + c^(3) p_(k) (α_(k) β + β α_(k)) + β^(2) c^(4)</code>.</li>
+    <li>The anticommutation rules leave <code>E^(2) = c^(2) p^(2) + c^(4)</code>, so <code>E = ± sqrt(c^(4) + c^(2) p^(2))</code>: two branches, and a speed <code>d E / d p = c^(2) p / E</code> whose size stays below <code>c</code>.</li>
+    <li>Expand the upper branch for <code>p ≪ c</code>: <code>E = c^(2) + (p^(2))/(2) − (p^(4))/(8 c^(2)) + …</code></li>
+  </ol>
+  <figure>
+[Diagram: Energy against momentum: the two Dirac branches separated by a gap of twice c squared, with the Schrödinger parabola and its first relativistic correction]
+    <figcaption>Computed curves. The two Dirac branches are separated by <code>2 c^(2) = 37557.7</code> hartree (1.0220 MeV). The momentum axis is in units of <code>c</code>; chemistry&#x27;s valence electrons sit very close to the origin. The truncated series turns downward and is useless once <code>p</code> approaches <code>c</code>.</figcaption>
+  </figure>
+  <div><table><caption>Free-particle kinetic energy divided by c², computed; the middle row has p / c equal to Zα for Z = 79</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>p / c: 0.100</strong></p><p><strong>Dirac:</strong> 0.004988</p><p><strong>p²/2c²:</strong> 0.005000</p><p><strong>two terms:</strong> 0.004988</p><p><strong>speed / c:</strong> 0.0995</p></td></tr><tr><td><p><strong>p / c: 0.576</strong></p><p><strong>Dirac:</strong> 0.154271</p><p><strong>p²/2c²:</strong> 0.166171</p><p><strong>two terms:</strong> 0.152364</p><p><strong>speed / c:</strong> 0.4994</p></td></tr><tr><td><p><strong>p / c: 1.000</strong></p><p><strong>Dirac:</strong> 0.414214</p><p><strong>p²/2c²:</strong> 0.500000</p><p><strong>two terms:</strong> 0.375000</p><p><strong>speed / c:</strong> 0.7071</p></td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>3. One Complex Function or a Four-Component Spinor</h2>
+  <p>Schrödinger&#x27;s <code>ψ (𝐫, t)</code> is one complex number at each point, unchanged in form by a rotation of coordinates. Four anticommuting matrices cannot be realised by numbers, or by <code>2 × 2</code> matrices (there are only three anticommuting Pauli matrices), so the smallest Dirac <code>ψ</code> has four complex components:</p>
+  <div><span>Large and small two-spinors</span><pre>ψ = (χ
+η),   χ = (χ_(↑)
+χ_(↓)),   η = (η_(↑)
+η_(↓)).</pre></div>
+  <p>The two labels inside each pair are spin. The upper and lower pair are not &quot;electron and positron&quot; parts of a bound state: for a positive-energy electron in a molecule, <code>χ</code> is the large component and <code>η</code> is smaller by roughly <code>Z α / 2</code> near a nucleus of charge <code>Z</code>. Both describe the one electron. For <code>N</code> electrons the Schrödinger function with spin has <code>2^(N)</code> components and a Dirac product space has <code>4^(N)</code>.</p>
+</section>
+
+<section>
+  <h2>4. Spin: Put In by Hand, or Coming Out</h2>
+  <p>Schrödinger&#x27;s equation as written above knows nothing of spin. Pauli (1927) made <code>ψ</code> a two-spinor and added a magnetic term by hand, with a factor <code>g</code> taken from experiment:</p>
+  <div><span>Pauli equation, g inserted</span><pre>i ∂_(t) χ = [(1)/(2) 𝛑^(2) + V + (g)/(2)   (𝛔 ⋅ 𝐁)/(2 c)] χ.</pre></div>
+  <p>In Dirac&#x27;s equation nothing is added. Take time-independent fields and a stationary state, and square the operator.</p>
+  <ol>
+    <li>Write the equation as <code>(E − V) ψ = M ψ</code> with <code>M = c   𝛂 ⋅ 𝛑 + β c^(2)</code>.</li>
+    <li>Apply <code>M</code> to both sides. <code>M</code> does not commute with <code>V</code>: <code>M (V ψ) = V   M ψ − i c   𝛂 ⋅ (∇ V) ψ</code>.</li>
+    <li>Therefore <code>M^(2) ψ = M (E − V) ψ = (E − V)^(2) ψ + i c   𝛂 ⋅ (∇ V) ψ</code>.</li>
+    <li>On the other side, the cross terms of <code>M^(2)</code> cancel because <code>α_(k) β + β α_(k) = 0</code>: <code>M^(2) = c^(2) (𝛂 ⋅ 𝛑)^(2) + c^(4)</code>.</li>
+    <li>Use <code>α_(j) α_(k) = δ_(j k) + i ϵ_(j k l) Σ_(l)</code>: <code>(𝛂 ⋅ 𝛑)^(2) = 𝛑^(2) + (i)/(2) ϵ_(j k l) Σ_(l) [π_(j), π_(k)]</code>.</li>
+    <li>The kinetic momenta do not commute: <code>[π_(j), π_(k)] = − (i)/(c) (∂_(j) A_(k) − ∂_(k) A_(j))</code>, so <code>ϵ_(j k l) [π_(j), π_(k)] = − (2 i)/(c) B_(l)</code>.</li>
+    <li>Hence <code>(𝛂 ⋅ 𝛑)^(2) = 𝛑^(2) + 𝚺 ⋅ 𝐁 / c</code>.</li>
+    <li>Combine steps 3, 4 and 7, divide by <code>2 c^(2)</code>, and put <code>E = c^(2) + ε</code>:</li>
+  </ol>
+  <div><span>Squared Dirac equation, exact for static fields</span><pre>[(𝛑^(2))/(2) + V + (𝚺 ⋅ 𝐁)/(2 c) − ((ε − V)^(2))/(2 c^(2)) − (i)/(2 c)
+𝛂 ⋅ ∇ V] ψ = ε   ψ.</pre></div>
+  <ol>
+    <li>The magnetic moment of a particle of charge <code>− 1</code> and spin <code>𝐒 = 𝚺 / 2</code> costs the energy <code>g   𝐒 ⋅ 𝐁 / (2 c) = g   𝚺 ⋅ 𝐁 / (4 c)</code>.</li>
+    <li>Compare with <code>𝚺 ⋅ 𝐁 / (2 c)</code>: <code>g = 2</code>. The orbital part of <code>𝛑^(2) / 2</code> supplies <code>𝐋 ⋅ 𝐁 / (2 c)</code>, so the total is <code>(𝐋 + 2 𝐒) ⋅ 𝐁 / (2 c)</code>.</li>
+  </ol>
+  <p>The identities in steps 2 and 7 were also checked by applying both sides to random polynomial fields; they agree to rounding (relative error 2.3 × 10<sup>−16</sup>), whereas the opposite sign of the magnetic term fails (relative error 4.8 × 10<sup>−2</sup>).</p>
+  <div><b>What relativity does and does not supply</b>
+    <p><code>g = 2</code> is not by itself a proof of relativity. Lévy-Leblond (1967) linearised the nonrelativistic Schrödinger equation into a first-order four-component equation and obtained <code>g = 2</code> from minimal coupling; equivalently, writing the kinetic energy as <code>(𝛔 ⋅ 𝛑)^(2) / 2</code> instead of <code>𝛑^(2) / 2</code> does it. What Dirac&#x27;s equation adds is Lorentz covariance in first-order form, and with it come the fine-structure terms of section 6. Neither gives the small excess over 2: quantum electrodynamics does, to leading order <code>g = 2 (1 + α / 2 π) = 2.002323</code>.</p>
+  </div>
+</section>
+
+<section>
+  <h2>5. Density and Current</h2>
+  <p>Multiply each equation by the conjugate field, subtract the conjugate equation times the field, and collect a divergence.</p>
+  <div>
+    <div><span>Schrödinger</span><pre>ρ = ψ^(*) ψ</pre><pre>𝐣 = R e   [ψ^(*) 𝛑 ψ]</pre><pre>∂_(t) ρ + ∇ ⋅ 𝐣 = 0</pre></div>
+    <div><span>Dirac</span><pre>Γ_(e) = ψ^(†) ψ = χ^(†) χ + η^(†) η</pre><pre>𝐣 = c   ψ^(†) 𝛂 ψ = 2 c   R e   [χ^(†) 𝛔   η]</pre><pre>∂_(t) Γ_(e) + ∇ ⋅ 𝐣 = 0</pre></div>
+  </div>
+  <ol>
+    <li>Schrödinger: <code>∂_(t) (ψ^(*) ψ) = R e   [2 ψ^(*) ∂_(t) ψ] = I m   [ψ^(*) (𝛑^(2) ψ)]</code>, since <code>V ψ^(*) ψ</code> is real. The right side equals <code>− ∇ ⋅ R e   [ψ^(*) 𝛑 ψ]</code>.</li>
+    <li>Dirac: <code>∂_(t) (ψ^(†) ψ) = − c   (ψ^(†) 𝛂 ⋅ ∇ ψ + ∇ ψ^(†) ⋅ 𝛂 ψ) = − ∇ ⋅ (c   ψ^(†) 𝛂 ψ)</code>; the terms in <code>β c^(2)</code>, <code>V</code> and <code>𝐀</code> cancel because those matrices are Hermitian.</li>
+  </ol>
+  <p>The Schrödinger current contains a derivative; the Dirac current contains none. The Gordon decomposition (1928) shows where the derivative went.</p>
+  <ol>
+    <li>Solve the Dirac equation for the mass term: <code>ψ = β (i ∂_(t) − V − c   𝛂 ⋅ 𝛑) ψ / c^(2)</code>.</li>
+    <li>Insert this into half of <code>c   ψ^(†) α_(k) ψ</code>, and its conjugate into the other half. The terms in <code>V</code> cancel and the time derivatives combine into a total derivative.</li>
+    <li>In the remaining term use <code>α_(k) β α_(l) = − β (δ_(k l) + i ϵ_(k l m) Σ_(m))</code>. The <code>δ</code> part is a convection current; the <code>ϵ</code> part is a curl.</li>
+  </ol>
+  <div><span>Gordon decomposition</span><pre>𝐣 = R e   [ψ^(†) β   𝛑 ψ]_(⏟)_(convection) + (1)/(2) ∇ × (ψ^(†) β   𝚺
+ψ)_(⏟)_(spin) + (1)/(2 c) ∂_(t) (− i   ψ^(†) β   𝛂
+ψ)_(⏟)_(polarisation).</pre></div>
+  <p>As <code>c → ∞</code> this becomes the Schrödinger current of <code>χ</code> plus a spin magnetisation current <code>(1)/(2) ∇ × (χ^(†) 𝛔 χ)</code> that the scalar Schrödinger current lacks. (Checked numerically on a superposition of plane waves of both energy signs: relative error 7.8 × 10<sup>−16</sup>.)</p>
+  <p>Both densities are non-negative. <code>Γ_(e)</code> is not claimed to be positive everywhere: it vanishes wherever all four components do.</p>
+</section>
+
+<section>
+  <h2>6. The Nonrelativistic Limit, Step by Step</h2>
+  <p>Take a stationary state with <code>𝐀 = 0</code>. The two block rows of the Dirac equation are</p>
+  <div><span>Coupled equations</span><pre>(ε − V)   χ = c   𝛔 ⋅ 𝐩   η,   (ε − V + 2 c^(2))   η = c   𝛔 ⋅ 𝐩   χ.</pre></div>
+  <ol>
+    <li>Solve the second: <code>η = (1)/(2 c) (1 + (ε − V)/(2 c^(2)))^(− 1) 𝛔 ⋅ 𝐩   χ</code>. This is exact.</li>
+    <li>Leading order, <code>η ≈ 𝛔 ⋅ 𝐩   χ / 2 c</code>. The first equation becomes <code>(1)/(2) (𝛔 ⋅ 𝐩)^(2) χ + V χ = ε χ</code>. With <code>𝐀</code> kept, <code>(𝛔 ⋅ 𝛑)^(2) = 𝛑^(2) + 𝛔 ⋅ 𝐁 / c</code>: this is the Pauli equation with <code>g = 2</code>, and with <code>𝐁 = 0</code> Schrödinger&#x27;s.</li>
+    <li>Next order, expand the inverse: <code>η ≈ (1)/(2 c) (1 − (ε − V)/(2 c^(2))) 𝛔 ⋅ 𝐩   χ</code>, so <code>(ε − V) χ = (1)/(2) p^(2) χ − (1)/(4 c^(2))   𝛔 ⋅ 𝐩   (ε − V)   𝛔 ⋅ 𝐩   χ</code>.</li>
+    <li>Move <code>(ε − V)</code> to the right of the operators:</li>
+  </ol>
+  <div><span>Operator identity</span><pre>𝛔 ⋅ 𝐩   (ε − V)   𝛔 ⋅ 𝐩   χ = | p^(2) (ε − V) χ − (∇^(2) V) χ
+ | − i   ∇ V ⋅ 𝐩   χ − 𝛔 ⋅ (∇ V × 𝐩) χ.</pre></div>
+  <ol>
+    <li>In the first term on the right use the leading order, <code>(ε − V) χ ≈ (1)/(2) p^(2) χ</code>. Then</li>
+  </ol>
+  <div><span>Not yet Hermitian</span><pre>ε χ = [(p^(2))/(2) + V − (p^(4))/(8 c^(2)) + (∇^(2) V)/(4 c^(2)) + (i
+∇ V ⋅ 𝐩)/(4 c^(2)) + (𝛔 ⋅ (∇ V × 𝐩))/(4 c^(2))] χ.</pre></div>
+  <ol>
+    <li>The cause: <code>χ</code> alone is not normalised, because <code>∫ (χ^(†) χ + η^(†) η)   d V = 1</code>. To this order the normalised two-spinor is <code>ϕ = (1 + p^(2) / 8 c^(2)) χ</code>.</li>
+    <li>Transforming adds <code>[p^(2), V] / 8 c^(2) = − (∇^(2) V + 2   ∇ V ⋅ ∇) / 8 c^(2)</code>. It cancels the non-Hermitian term and halves the <code>∇^(2) V</code> term.</li>
+  </ol>
+  <div><span>Pauli Hamiltonian to order 1/c²</span><pre>H = (p^(2))/(2) + V − (p^(4))/(8 c^(2))_(⏟)_(mass–velocity)   + (∇^(2)
+V)/(8 c^(2))_(⏟)_(Darwin)   + (𝛔 ⋅ (∇ V × 𝐩))/(4
+c^(2))_(⏟)_(spin–orbit).</pre></div>
+  <p>For one point nucleus, <code>V = − Z / r</code>: the Darwin term is <code>π Z   δ (𝐫) / 2 c^(2)</code> and the spin–orbit term is <code>Z   𝐒 ⋅ 𝐋 / (2 c^(2) r^(3))</code>. First-order perturbation theory with Schrödinger functions gives the following, computed by quadrature.</p>
+  <div><table><caption>First-order corrections to the 1s level (hartree)</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Z: 1</strong></p><p><strong>mass–velocity:</strong> −0.000033282</p><p><strong>Darwin:</strong> 0.000026626</p><p><strong>sum:</strong> −0.000006656</p><p><strong>exact Dirac shift:</strong> −0.000006657</p></td></tr><tr><td><p><strong>Z: 26</strong></p><p><strong>mass–velocity:</strong> −15.2091</p><p><strong>Darwin:</strong> 12.1673</p><p><strong>sum:</strong> −3.0418</p><p><strong>exact Dirac shift:</strong> −3.0978</p></td></tr><tr><td><p><strong>Z: 79</strong></p><p><strong>mass–velocity:</strong> −1296.34</p><p><strong>Darwin:</strong> 1037.07</p><p><strong>sum:</strong> −259.27</p><p><strong>exact Dirac shift:</strong> −314.09</p></td></tr><tr><td><p><strong>Z: 118</strong></p><p><strong>mass–velocity:</strong> −6452.7</p><p><strong>Darwin:</strong> 5162.1</p><p><strong>sum:</strong> −1290.5</p><p><strong>exact Dirac shift:</strong> −2268.6</p></td></tr></tbody></table></div>
+  <p>These operators are singular and the series cannot be iterated variationally. Quantum chemistry instead uses regularised or exactly decoupled two-component forms (Douglas–Kroll–Hess, ZORA, X2C), obtained by transformations of which Foldy and Wouthuysen&#x27;s (1950) is the ancestor. A decoupled calculation must also transform its property operators, including the density: this is the picture change.</p>
+</section>
+
+<section>
+  <h2>7. Negative-Energy States and the No-Pair Approximation</h2>
+  <p><code>H_(D)</code> has a continuum above <code>+ c^(2)</code>, a second continuum below <code>− c^(2)</code>, and, for nuclei of ordinary charge, bound states in the gap. In quantum field theory the lower branch is reinterpreted: it is filled, and a hole in it is a positron. For chemistry three consequences follow.</p>
+  <ul>
+    <li><b>The energy has no lower bound</b> if an electron may be varied freely into the lower continuum. Schrödinger&#x27;s variational principle does not transfer unchanged: bound states are saddle points. Basis sets must tie the small component to the large one (kinetic balance, Stanton and Havriliak 1984).</li>
+    <li><b>Many electrons make it worse.</b> The bare many-electron Dirac–Coulomb operator has no normalisable bound eigenstates (Brown and Ravenhall 1951; Sucher 1980), because one electron can fall while another rises into the continuum at no cost in energy.</li>
+    <li><b>No-pair</b> repairs this: surround the electron–electron interaction by projectors onto positive-energy states, <code>H_(n p) = ∑_(i) H_(D) (i) + ∑_(i &lt; j) Λ_(+)   r_(i j)^(− 1)   Λ_(+)</code>, optionally with the Breit interaction. The electron number is then fixed, as chemistry needs, and no pairs are created. The projector depends on the potential used to define it, so the choice belongs to the model; what it omits is the business of quantum electrodynamics.</li>
+  </ul>
+  <p>The projector is not a local operation in space. Cutting a positive-energy spinor sharply at a surface produces a function that is no longer entirely positive-energy, a point that matters for any relativistic definition of an atom in a molecule.</p>
+</section>
+
+<section>
+  <h2>8. Hydrogen-Like Energies Side by Side</h2>
+  <p>For a point nucleus of infinite mass both problems are solvable:</p>
+  <div><span>Bound levels</span><pre>ε_(S) = − (Z^(2))/(2 n^(2)),</pre><pre>E_(D) = c^(2) [1 + ((Z α)/(n − | κ | + sqrt(κ^(2) − (Z α)^(2))))^(2)]^(−
+1 / 2),   | κ | = j + (1)/(2).</pre></div>
+  <p>To first order beyond Schrödinger, <code>ε_(P) = ε_(S) [1 + ((Z α)^(2))/(n^(2)) ((n)/(j + 1 / 2) − (3)/(4))]</code>. All entries below are computed, in hartree, as <code>ε = E − c^(2)</code>. They omit nuclear size, nuclear motion and quantum electrodynamics, so they are not measured ionisation energies.</p>
+  <div><table><caption>Point nucleus, infinite nuclear mass, no radiative corrections</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>ion, state: H, Z = 1, 1s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −0.500</p><p><strong>first order:</strong> −0.50000666</p><p><strong>Dirac:</strong> −0.50000666</p><p><strong>Dirac − S:</strong> −0.0013 %</p></td></tr><tr><td><p><strong>ion, state: H, Z = 1, 2s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −0.125</p><p><strong>first order:</strong> −0.12500208</p><p><strong>Dirac:</strong> −0.12500208</p><p><strong>Dirac − S:</strong> −0.0017 %</p></td></tr><tr><td><p><strong>ion, state: H, Z = 1, 2p<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −0.125</p><p><strong>first order:</strong> −0.12500208</p><p><strong>Dirac:</strong> −0.12500208</p><p><strong>Dirac − S:</strong> −0.0017 %</p></td></tr><tr><td><p><strong>ion, state: H, Z = 1, 2p<sub>3/2</sub></strong></p><p><strong>Schrödinger:</strong> −0.125</p><p><strong>first order:</strong> −0.12500042</p><p><strong>Dirac:</strong> −0.12500042</p><p><strong>Dirac − S:</strong> −0.0003 %</p></td></tr><tr><td><p><strong>ion, state: Fe, Z = 26, 1s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −338.000</p><p><strong>first order:</strong> −341.042</p><p><strong>Dirac:</strong> −341.098</p><p><strong>Dirac − S:</strong> −0.92 %</p></td></tr><tr><td><p><strong>ion, state: Fe, Z = 26, 2s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −84.500</p><p><strong>first order:</strong> −85.451</p><p><strong>Dirac:</strong> −85.469</p><p><strong>Dirac − S:</strong> −1.15 %</p></td></tr><tr><td><p><strong>ion, state: Fe, Z = 26, 2p<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −84.500</p><p><strong>first order:</strong> −85.451</p><p><strong>Dirac:</strong> −85.469</p><p><strong>Dirac − S:</strong> −1.15 %</p></td></tr><tr><td><p><strong>ion, state: Fe, Z = 26, 2p<sub>3/2</sub></strong></p><p><strong>Schrödinger:</strong> −84.500</p><p><strong>first order:</strong> −84.690</p><p><strong>Dirac:</strong> −84.691</p><p><strong>Dirac − S:</strong> −0.23 %</p></td></tr><tr><td><p><strong>ion, state: Au, Z = 79, 1s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −3120.500</p><p><strong>first order:</strong> −3379.77</p><p><strong>Dirac:</strong> −3434.59</p><p><strong>Dirac − S:</strong> −10.07 %</p></td></tr><tr><td><p><strong>ion, state: Au, Z = 79, 2s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −780.125</p><p><strong>first order:</strong> −861.15</p><p><strong>Dirac:</strong> −879.23</p><p><strong>Dirac − S:</strong> −12.70 %</p></td></tr><tr><td><p><strong>ion, state: Au, Z = 79, 2p<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −780.125</p><p><strong>first order:</strong> −861.15</p><p><strong>Dirac:</strong> −879.23</p><p><strong>Dirac − S:</strong> −12.70 %</p></td></tr><tr><td><p><strong>ion, state: Au, Z = 79, 2p<sub>3/2</sub></strong></p><p><strong>Schrödinger:</strong> −780.125</p><p><strong>first order:</strong> −796.33</p><p><strong>Dirac:</strong> −797.04</p><p><strong>Dirac − S:</strong> −2.17 %</p></td></tr><tr><td><p><strong>ion, state: Og, Z = 118, 1s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −6962.000</p><p><strong>first order:</strong> −8252.5</p><p><strong>Dirac:</strong> −9230.6</p><p><strong>Dirac − S:</strong> −32.59 %</p></td></tr><tr><td><p><strong>ion, state: Og, Z = 118, 2s<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −1740.500</p><p><strong>first order:</strong> −2143.8</p><p><strong>Dirac:</strong> −2470.1</p><p><strong>Dirac − S:</strong> −41.92 %</p></td></tr><tr><td><p><strong>ion, state: Og, Z = 118, 2p<sub>1/2</sub></strong></p><p><strong>Schrödinger:</strong> −1740.500</p><p><strong>first order:</strong> −2143.8</p><p><strong>Dirac:</strong> −2470.1</p><p><strong>Dirac − S:</strong> −41.92 %</p></td></tr><tr><td><p><strong>ion, state: Og, Z = 118, 2p<sub>3/2</sub></strong></p><p><strong>Schrödinger:</strong> −1740.500</p><p><strong>first order:</strong> −1821.2</p><p><strong>Dirac:</strong> −1829.6</p><p><strong>Dirac − S:</strong> −5.12 %</p></td></tr></tbody></table></div>
+  <ul>
+    <li>Schrödinger&#x27;s <code>2 s</code> and <code>2 p</code> levels coincide. Dirac splits <code>2 p_(3 / 2)</code> from <code>2 p_(1 / 2)</code>, and keeps <code>2 s_(1 / 2)</code> and <code>2 p_(1 / 2)</code> equal; quantum electrodynamics separates those two (the Lamb shift).</li>
+    <li>At <code>Z = 1</code> the relative shift of the ground state is −0.0013 %; at <code>Z = 79</code> it is −10.1 % and at <code>Z = 118</code>, −32.6 %.</li>
+    <li>The first-order formula misses the exact <code>1 s</code> level by 0.056 hartree at <code>Z = 26</code> and 978 hartree at <code>Z = 118</code>. Its remaining error falls as <code>c^(− 4)</code>: doubling <code>c</code> at <code>Z = 26</code> divides it by 16.3.</li>
+    <li>The orbit contracts. For <code>1 s</code> the mean radius is <code>⟨ r ⟩_(D) / ⟨ r ⟩_(S) = (2 γ + 1) / 3</code>: 0.99998 at Z = 1, 0.988 at Z = 26, 0.878 at Z = 79, 0.672 at Z = 118.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>9. At the Nucleus: Cusp, Weak Singularity, Finite Size</h2>
+  <p>With a point nucleus the Schrödinger density is finite and has Kato&#x27;s cusp: for the spherical average, <code>ρ^(′) (0) = − 2 Z ρ (0)</code>. The hydrogen-like ground state is <code>ρ_(S) = (Z^(3) / π)   e^(− 2 Z r)</code>. The Dirac radial functions behave instead as <code>r^(γ − 1)</code>, with <code>γ = sqrt(1 − (Z α)^(2)) &lt; 1</code>. For the ground state the density, averaged over the two spin orientations or taken for either one, is exactly</p>
+  <div><span>Dirac 1s, point nucleus; Γ(·) is Euler&#x27;s gamma function</span><pre>Γ_(e) (r) = ((2 Z)^(2 γ + 1))/(4 π   Γ (2 γ + 1))   r^(2 γ − 2)   e^(− 2
+Z r),</pre><pre>(Q)/(P) = − (1 − γ)/(Z α),   ∫ η^(†) η   d V = (1 − γ)/(2).</pre></div>
+  <p>Here <code>P / r</code> and <code>Q / r</code> are the radial factors of <code>χ</code> and <code>η</code>. The density diverges at the nucleus for every <code>Z &gt; 0</code>, though it stays integrable. There is no cusp value to quote, because there is no finite <code>ρ (0)</code>.</p>
+  <div><table><caption>The 1s state, computed; the density behaves as r to the power 2γ − 2, and the last column is the ratio of mean radii, Dirac to Schrödinger</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Z: 1</strong></p><p><strong>γ:</strong> 0.999973</p><p><strong>2γ − 2:</strong> −0.000053</p><p><strong>small weight:</strong> 1.33 × 10<sup>−5</sup></p><p><strong>⟨r⟩ ratio:</strong> 0.99998</p></td></tr><tr><td><p><strong>Z: 26</strong></p><p><strong>γ:</strong> 0.981836</p><p><strong>2γ − 2:</strong> −0.0363</p><p><strong>small weight:</strong> 0.0091</p><p><strong>⟨r⟩ ratio:</strong> 0.9879</p></td></tr><tr><td><p><strong>Z: 79</strong></p><p><strong>γ:</strong> 0.817104</p><p><strong>2γ − 2:</strong> −0.3658</p><p><strong>small weight:</strong> 0.0914</p><p><strong>⟨r⟩ ratio:</strong> 0.8781</p></td></tr><tr><td><p><strong>Z: 118</strong></p><p><strong>γ:</strong> 0.508457</p><p><strong>2γ − 2:</strong> −0.9831</p><p><strong>small weight:</strong> 0.2458</p><p><strong>⟨r⟩ ratio:</strong> 0.6723</p></td></tr></tbody></table></div>
+  <p>A real nucleus has a size. Replacing the point charge by a Gaussian distribution (Visscher and Dyall 1997) removes the singularity: the density becomes smooth with a finite maximum at the centre. It removes Schrödinger&#x27;s cusp too. The radial Dirac equations were solved numerically for two ions; the same solver reproduces the point-nucleus energy and density.</p>
+  <div><table><caption>Dirac 1s with a Gaussian nucleus, computed; rms radius in bohr, energies in hartree, central density in electrons per cubic bohr</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>ion, A: Au, 197</strong></p><p><strong>rms radius:</strong> 1.03 × 10<sup>−4</sup></p><p><strong>ε point:</strong> −3434.6</p><p><strong>ε Gauss:</strong> −3432.8</p><p><strong>shift:</strong> 1.79</p><p><strong>ρ(0):</strong> 9.19 × 10<sup>5</sup></p></td></tr><tr><td><p><strong>ion, A: Og, 294</strong></p><p><strong>rms radius:</strong> 1.16 × 10<sup>−4</sup></p><p><strong>ε point:</strong> −9230.6</p><p><strong>ε Gauss:</strong> −9103.3</p><p><strong>shift:</strong> 127.28</p><p><strong>ρ(0):</strong> 2.34 × 10<sup>7</sup></p></td></tr></tbody></table></div>
+  <figure>
+[Diagram: Computed 1s electron density of the hydrogen-like ion with Z = 79 on logarithmic axes: Schrödinger, Dirac with a point nucleus, and Dirac with a Gaussian nucleus]
+    <figcaption>Computed <code>1 s</code> densities for <code>Z = 79</code> on logarithmic axes. Schrödinger&#x27;s cusp is a finite value with a slope and looks flat here. The point-nucleus Dirac density is a straight line of slope <code>2 γ − 2</code> at small <code>r</code>. With the Gaussian nucleus it levels off inside the nucleus. At <code>r = 0.0001</code> bohr the point-nucleus Dirac density is 6.22 times the Schrödinger one, and at <code>r = 1 / Z</code> it is 1.06 times.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>10. Nodes</h2>
+  <p>A density is zero only where every component is zero. Count real conditions in three-dimensional space (Powell 1968 discusses relativistic electrons and nodes for chemists).</p>
+  <ul>
+    <li>A real Schrödinger orbital: one condition. It generically vanishes on surfaces.</li>
+    <li>A complex Schrödinger orbital: two conditions. It generically vanishes on lines.</li>
+    <li>A four-component Dirac orbital: eight conditions on three coordinates. Generically there is no common zero, so no exact node surfaces; symmetric or special cases can still have zeros on particular sets, and <code>Γ_(e)</code> vanishes at large distance.</li>
+  </ul>
+  <p>The hydrogen-like <code>2 s</code> state shows the mechanism. Schrödinger&#x27;s has an exact spherical node at <code>r = 2 / Z</code>. The Dirac <code>2 s_(1 / 2)</code> density is <code>(P^(2) + Q^(2)) / 4 π r^(2)</code>. The large radial function <code>P</code> and the small one <code>Q</code> each change sign once, but at different radii.</p>
+  <div><table><caption>Dirac 2s₁/₂, point nucleus, computed (radii in bohr)</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Z: 1</strong></p><p><strong>P = 0 at:</strong> 1.9999</p><p><strong>Q = 0 at:</strong> 3.9999</p><p><strong>Schr. node 2/Z:</strong> 2.0000</p><p><strong>density minimum / next maximum:</strong> 2.46 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>Z: 26</strong></p><p><strong>P = 0 at:</strong> 0.07553</p><p><strong>Q = 0 at:</strong> 0.15141</p><p><strong>Schr. node 2/Z:</strong> 0.07692</p><p><strong>density minimum / next maximum:</strong> 0.0168</p></td></tr><tr><td><p><strong>Z: 79</strong></p><p><strong>P = 0 at:</strong> 0.02085</p><p><strong>Q = 0 at:</strong> 0.04272</p><p><strong>Schr. node 2/Z:</strong> 0.02532</p><p><strong>density minimum / next maximum:</strong> 0.1723</p></td></tr><tr><td><p><strong>Z: 118</strong></p><p><strong>P = 0 at:</strong> 0.00942</p><p><strong>Q = 0 at:</strong> 0.02027</p><p><strong>Schr. node 2/Z:</strong> 0.01695</p><p><strong>density minimum / next maximum:</strong> 0.4663</p></td></tr></tbody></table></div>
+  <figure>
+[Diagram: Computed 2s radial density for Z = 79: the Schrödinger density has an exact zero, the Dirac total does not, because its large and small parts vanish at different radii]
+    <figcaption>Computed radial densities of <code>2 s</code> for <code>Z = 79</code>, logarithmic vertical axis. Where the large part vanishes the small part does not, so the total has a minimum and no node.</figcaption>
+  </figure>
+  <p>At a node of <code>χ</code> the leading small component, <code>η ≈ 𝛔 ⋅ 𝐩   χ / 2 c</code>, is set by the slope of <code>χ</code>, which is not zero there. The hole is filled to order <code>1 / c^(2)</code>. For hydrogen the minimum is 2.5 × 10<sup>−5</sup> of the neighbouring maximum; for <code>Z = 79</code> it is 0.172.</p>
+  <p>The <code>2 p_(1 / 2)</code> state shows a different change. As a spin–orbit-coupled state, even Schrödinger–Pauli theory gives it a spherical density, which vanishes only at the nucleus (and at infinity). The Dirac <code>2 p_(1 / 2)</code> large function has no node, while its small function vanishes at <code>r = 0.0669</code> bohr for <code>Z = 79</code> without making <code>Γ_(e)</code> zero there; and at the point nucleus <code>Γ_(e)</code> diverges where the Schrödinger density vanishes. (The <code>n = 2</code> radial functions used here satisfy the coupled equations numerically, and the <code>2 s</code> node returns to <code>2 / Z</code> as <code>c → ∞</code>.)</p>
+</section>
+
+<section>
+  <h2>11. Boundary Terms and AIM</h2>
+  <p>Bader&#x27;s atom is defined by a condition on the part of the variation that integration by parts leaves on the surface, which for a uniform change of amplitude is, up to a constant factor, the flux of <code>∇ ρ</code>: zero flux on every patch of the atom&#x27;s boundary surface (<a href="../qa-zero-flux/">why zero flux defines an open atom</a>). Over a region <code>Ω</code> with outward normal <code>𝐧</code>, that part is <code>∮_(∂ Ω) [δ ψ^(†)   𝐧 ⋅ ∂ ℒ / ∂ (∇ ψ^(†)) + c.c.] d S</code>. Compare the two, with <code>𝐀 = 0</code> and one electron.</p>
+  <div>
+    <div><span>Schrödinger surface term</span><pre>− (1)/(2) ∮ 𝐧 ⋅ (δ ψ^(*)   ∇ ψ + δ ψ   ∇ ψ^(*))   d S</pre></div>
+    <div><span>Dirac surface term</span><pre>− (i c)/(2) ∮ (δ ψ^(†)   𝛂 ⋅ 𝐧   ψ − ψ^(†)   𝛂 ⋅ 𝐧   δ ψ)   d S</pre></div>
+  </div>
+  <p>Now choose the two simplest variations, with real constant <code>ϵ</code>: a change of amplitude, <code>δ ψ = ϵ ψ / 2</code>, and a change of phase, <code>δ ψ = i ϵ ψ / 2</code>.</p>
+  <div><table>
+    <caption>The surface term for each variation</caption>
+    <tr><th>variation</th><th>Schrödinger</th><th>Dirac</th></tr>
+    <tr><td>phase</td><td><code>− (ϵ / 2) ∮ 𝐣 ⋅ 𝐧   d S</code></td><td><code>− (ϵ / 2) ∮ 𝐣 ⋅ 𝐧   d S</code></td></tr>
+    <tr><td>amplitude</td><td><code>− (ϵ / 4) ∮ ∇ ρ ⋅ 𝐧   d S</code></td><td><code>0</code> on every surface</td></tr>
+  </table></div>
+  <p>Both phase terms are the particle current through the surface. The difference is in the amplitude term. <code>ℒ</code> is quadratic in the field, so on a solution this term equals <code>ϵ   L (Ω)</code>.</p>
+  <ol>
+    <li>Schrödinger on shell: <code>ℒ_(S) = − (1)/(4) ∇^(2) ρ</code>, so <code>L (Ω) = − (1)/(4) ∮ ∇ ρ ⋅ 𝐧   d S</code>. With <code>G = (1)/(2) | ∇ ψ |^(2)</code> and <code>K = − (1)/(4) (ψ^(*) ∇^(2) ψ + ψ ∇^(2) ψ^(*))</code> one has <code>K − G = − (1)/(4) ∇^(2) ρ</code>.</li>
+    <li>Zero flux, <code>∇ ρ ⋅ 𝐧 = 0</code> at each point of <code>∂ Ω</code>, therefore gives <code>L (Ω) = 0</code> and <code>∫_(Ω) G   d V = ∫_(Ω) K   d V</code>: the basin has one value for <code>G</code> and <code>K</code>.</li>
+    <li>Dirac on shell: <code>ℒ_(D)</code> is the real part of <code>ψ^(†) (i ∂_(t) − H_(D)) ψ</code>, which is zero at every point. So <code>L (Ω) = 0</code> for every region, and the amplitude variation selects no surface. This is the observation of Cioslowski and Karwowski (see <a href="../commentary-cioslowski-dirac/">the Dirac boundary problem</a>).</li>
+  </ol>
+  <h3>Kinetic Densities</h3>
+  <p>Dirac&#x27;s kinetic term is first order. Its one-sided and symmetrised forms, <code>ψ^(†) c   𝛂 ⋅ 𝐩   ψ</code> and <code>t_(D) = R e   [ψ^(†) c   𝛂 ⋅ 𝐩   ψ]</code>, differ by <code>− (i)/(2) ∇ ⋅ 𝐣</code>, which vanishes in a stationary state (checked numerically, relative error 1.2 × 10<sup>−16</sup>). There is no pair of real densities separated by a Laplacian, as <code>G</code> and <code>K</code> are. One can still write <code>(1)/(2) ∑_(a) | ∇ ψ_(a) |^(2)</code> and <code>− (1)/(2) R e   [ψ^(†) ∇^(2) ψ]</code> over the four components; they differ by <code>(1)/(4) ∇^(2) Γ_(e)</code> as a matter of calculus, but neither is the kinetic density of <code>ℒ_(D)</code>.</p>
+  <p>The link back to <code>K</code> appears in the limit. Add the rest-mass part and insert <code>η ≈ 𝛔 ⋅ 𝐩   χ / 2 c</code>:</p>
+  <div><span>Leading order in 1/c</span><pre>t_(D) − 2 c^(2) η^(†) η | ≈ [(1)/(2) R e   χ^(†) (𝛔 ⋅ 𝐩)^(2) χ + (1)/(2)
+| 𝛔 ⋅ 𝐩   χ |^(2)] − (1)/(2) | 𝛔 ⋅ 𝐩   χ |^(2)
+ | = − (1)/(2) R e   [χ^(†) ∇^(2) χ],</pre></div>
+  <p>which is Schrödinger&#x27;s <code>K</code> density of the large component.</p>
+  <h3>What Zero Flux Means for Each</h3>
+  <ul>
+    <li><b>Schrödinger:</b> zero flux on every patch, <code>∇ ρ ⋅ 𝐧 = 0</code>, the condition chosen for an atom, is one under which the regional action principle closes, with <code>G</code> and <code>K</code> agreeing on the basin.</li>
+    <li><b>Four-component Dirac, current:</b> in a stationary state <code>∇ ⋅ 𝐣 = 0</code>, so <code>∮ 𝐣 ⋅ 𝐧   d S = 0</code> through every closed surface. In a closed-shell state without current, <code>𝐣 ⋅ 𝐧 = 0</code> holds pointwise on every surface. It picks out nothing.</li>
+    <li><b>Four-component Dirac, density:</b> one may define atoms by <code>∇ Γ_(e) ⋅ 𝐧 = 0</code>. This is a sound topological definition that tends to Bader&#x27;s as <code>c → ∞</code>, but the first-order Lagrangian does not derive it. <b>For a four-component electron the choice of atomic surface is still a convention.</b> Other choices have been proposed, for instance from a different scalar density, from a Lagrangian with an added divergence, or in a two-component picture whose density differs from <code>Γ_(e)</code> by the picture change (surveyed in <a href="../commentary-cioslowski-dirac/">the Dirac boundary problem</a>).</li>
+  </ul>
+  <p>The point nucleus needs care. The flux of <code>∇ Γ_(e)</code> through a small sphere of radius <code>r</code> about it behaves as <code>r^(2 γ − 1)</code>. It vanishes with <code>r</code> only while <code>γ &gt; (1)/(2)</code>, that is <code>Z &lt; 118.68</code>; at <code>Z = 118</code> the power is only 0.017. The nucleus attracts the gradient paths but, as at a Schrödinger cusp, is not an ordinary <code>(3, − 3)</code> critical point, since no gradient exists there. A finite nucleus restores a smooth maximum.</p>
+  <h3>Where This Sits in the Chemical Lagrangian</h3>
+  <p><code>ℒ_(B O)</code> has Schrödinger electrons and clamped point nuclei. The fuller <code>ℒ_(c h e m)</code> replaces the electron term by <code>ℒ_(D)</code>, restricted to positive-energy electrons, and adds quantum nuclei of finite mass and size and the Maxwell field (<a href="../lchem/">from ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a>). What zero flux of ρ does in the Schrödinger case does not carry over unchanged: for <code>ℒ_(D)</code> the amplitude term vanishes on every surface.</p>
+</section>
+
+<section>
+  <h2>12. When Does It Matter in Chemistry?</h2>
+  <p>The scale is <code>(Z α)^(2)</code>: 0.0019 for carbon, 0.036 for iron, 0.332 for gold, 0.358 for lead. Inner <code>s</code> and <code>p_(1 / 2)</code> shells contract directly. Valence <code>s</code> shells contract too, since they also penetrate to the nucleus, where the electron moves fast; <code>d</code> and <code>f</code> shells, better screened as a result, expand. Spin–orbit coupling splits <code>p</code>, <code>d</code> and <code>f</code> shells. The hydrogen-like table above is not a model of a valence electron, only of the source of these effects (Pyykkö and Desclaux 1979; Pyykkö 1988).</p>
+  <div>
+    <div><h3>The Colour of Gold</h3><p>A smaller gap between the <code>5 d</code> band and the <code>6 s p</code> states moves absorption into the visible. In a calculation of bulk gold by Romaniello and de Boeij (2005), the onset of interband transitions moved from about 3.5 eV without relativity to about 1.9 eV with it.</p></div>
+    <div><h3>Liquid Mercury</h3><p>The contracted, filled <code>6 s</code> shell of mercury bonds weakly. Calvo, Pahl, Wormit and Schwerdtfeger (2013) simulated melting and reported that relativity lowers the melting temperature of the bulk by 105 K.</p></div>
+    <div><h3>The Lead–Acid Battery</h3><p>Ahuja and co-workers (2011) computed a standard cell voltage of 2.13 V, against 2.11 V measured, and attributed 1.7–1.8 V of it to relativity, mainly through PbO₂.</p></div>
+  </div>
+  <p>These three numbers are quoted from the cited work, not computed here. For light elements, Schrödinger&#x27;s equation with perturbative fine structure is usually enough for energies and structures; spin-forbidden processes need spin–orbit coupling even when it is small, and core properties at the nucleus feel relativity early.</p>
+</section>
+
+<section>
+  <h2>13. Side by Side</h2>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>: derivatives</strong></p><p><strong>Schrödinger:</strong> time first, space second order</p><p><strong>Dirac:</strong> both first order</p></td></tr><tr><td><p><strong>: free energy</strong></p><p><strong>Schrödinger:</strong> <code>p^(2) / 2</code></p><p><strong>Dirac:</strong> <code>± sqrt(c^(4) + c^(2) p^(2))</code></p></td></tr><tr><td><p><strong>: wavefunction</strong></p><p><strong>Schrödinger:</strong> one complex function (two with Pauli spin)</p><p><strong>Dirac:</strong> four-component spinor</p></td></tr><tr><td><p><strong>: spin and <code>g</code></strong></p><p><strong>Schrödinger:</strong> added; <code>g</code> chosen</p><p><strong>Dirac:</strong> built in; <code>g = 2</code></p></td></tr><tr><td><p><strong>: density</strong></p><p><strong>Schrödinger:</strong> <code>ψ^(*) ψ</code></p><p><strong>Dirac:</strong> <code>Γ_(e) = ψ^(†) ψ</code></p></td></tr><tr><td><p><strong>: current</strong></p><p><strong>Schrödinger:</strong> <code>R e   [ψ^(*) 𝛑 ψ]</code></p><p><strong>Dirac:</strong> <code>c   ψ^(†) 𝛂 ψ</code></p></td></tr><tr><td><p><strong>: spectrum</strong></p><p><strong>Schrödinger:</strong> bounded below</p><p><strong>Dirac:</strong> two continua; no-pair model</p></td></tr><tr><td><p><strong>: point nucleus</strong></p><p><strong>Schrödinger:</strong> finite density, cusp</p><p><strong>Dirac:</strong> <code>Γ_(e) ∝ r^(2 γ − 2)</code></p></td></tr><tr><td><p><strong>: nodes of a real orbital</strong></p><p><strong>Schrödinger:</strong> surfaces</p><p><strong>Dirac:</strong> generically none</p></td></tr><tr><td><p><strong>: <code>ℒ</code> on a solution</strong></p><p><strong>Schrödinger:</strong> <code>− (1)/(4) ∇^(2) ρ</code></p><p><strong>Dirac:</strong> <code>0</code></p></td></tr><tr><td><p><strong>: amplitude surface term</strong></p><p><strong>Schrödinger:</strong> flux of <code>∇ ρ</code></p><p><strong>Dirac:</strong> none</p></td></tr><tr><td><p><strong>: atomic surface</strong></p><p><strong>Schrödinger:</strong> <code>∇ ρ ⋅ 𝐧 = 0</code>, the condition that defines it</p><p><strong>Dirac:</strong> a convention</p></td></tr></tbody></table></div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>The tag [record] means that the bibliographic record was checked by web search; the full text was not read.</p>
+  <ul>
+    <li>E. Schrödinger, <i>Ann. Phys.</i> <b>79</b>, 361 (1926) <span>[record]</span>.</li>
+    <li>P. A. M. Dirac, <i>Proc. R. Soc. Lond. A</i> <b>117</b>, 610 (1928) <span>[record]</span>.</li>
+    <li>W. Pauli, <i>Z. Phys.</i> <b>43</b>, 601 (1927) <span>[record]</span>; W. Gordon, <i>Z. Phys.</i> <b>50</b>, 630 (1928) <span>[record]</span>.</li>
+    <li>J.-M. Lévy-Leblond, <i>Commun. Math. Phys.</i> <b>6</b>, 286 (1967) <span>[record]</span>.</li>
+    <li>L. L. Foldy and S. A. Wouthuysen, <i>Phys. Rev.</i> <b>78</b>, 29 (1950) <span>[record]</span>.</li>
+    <li>G. E. Brown and D. G. Ravenhall, <i>Proc. R. Soc. Lond. A</i> <b>208</b>, 552 (1951) <span>[record]</span>; J. Sucher, <i>Phys. Rev. A</i> <b>22</b>, 348 (1980) <span>[record]</span>; R. E. Stanton and S. Havriliak, <i>J. Chem. Phys.</i> <b>81</b>, 1910 (1984) <span>[record]</span>.</li>
+    <li>T. Kato, <i>Commun. Pure Appl. Math.</i> <b>10</b>, 151 (1957) <span>[record]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span>[record]</span>.</li>
+    <li>R. E. Powell, <i>J. Chem. Educ.</i> <b>45</b>, 558 (1968), on relativistic electrons and nodes <span>[record]</span>.</li>
+    <li>J. Cioslowski and J. Karwowski, in <i>Fundamentals of Molecular Similarity</i>, eds. R. Carbó-Dorca, X. Gironés and P. G. Mezey (Kluwer, 2001) <span>[secondhand]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990) <span>[record]</span>.</li>
+    <li>P. Pyykkö and J.-P. Desclaux, <i>Acc. Chem. Res.</i> <b>12</b>, 276 (1979) <span>[record]</span>; P. Pyykkö, <i>Chem. Rev.</i> <b>88</b>, 563 (1988) <span>[record]</span>.</li>
+    <li>P. Romaniello and P. L. de Boeij, <i>J. Chem. Phys.</i> <b>122</b>, 164303 (2005) <span>[record]</span>.</li>
+    <li>F. Calvo, E. Pahl, M. Wormit and P. Schwerdtfeger, <i>Angew. Chem. Int. Ed.</i> <b>52</b>, 7583 (2013) <span>[record]</span>.</li>
+    <li>R. Ahuja, A. Blomqvist, P. Larsson, P. Pyykkö and P. Zaleski-Ejgierd, <i>Phys. Rev. Lett.</i> <b>106</b>, 018301 (2011) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background</span>
+  <span><a href="../#section-background">All Background</a> · <a href="../lchem/">From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a></span>
+</footer>
+<footer><hr><p><a href="../../bg-schrodinger-dirac/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

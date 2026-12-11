@@ -302,12 +302,22 @@ QTAIM_API qtaim_wfn *qtaim_wfn_create_raw_prims(
     int32_t *perm_repaired_out,
     int32_t *status_out);
 
-/* "Caveman" geometry-only molecular constructor (d = 0):
+/* Auto mode for molecules (d = 0).
  * Given ONLY atomic charges Z[n_atoms] and Cartesian coordinates atom_xyz[3*n_atoms] in bohr
  * (with net_charge = 0 and multiplicity = 0 selecting neutral lowest spin automatically),
  * builds a tight-nucleus Spherical-Harmonic GTO basis, evaluates analytical McMurchie-Davidson
  * 1e/2e integrals, solves RHF/ROHF SCF with direct J/K (no nao^4 storage; exact 1e for N_e = 1), and returns
  * qtaim_wfn*, or NULL if the SCF did not converge. */
+QTAIM_API qtaim_wfn *qtaim_wfn_from_geometry(
+    qtaim_ctx *ctx,
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    int32_t net_charge,
+    int32_t multiplicity,
+    double *scf_energy_out);
+
+/* Compatibility alias for qtaim_wfn_from_geometry. */
 QTAIM_API qtaim_wfn *qtaim_wfn_from_caveman(
     qtaim_ctx *ctx,
     int32_t n_atoms,
@@ -335,7 +345,7 @@ QTAIM_API int32_t qtaim_wfn_set_cumulant_modes(
 
 QTAIM_API int32_t qtaim_wfn_set_1e_exact_cumulant(qtaim_wfn *wfn);
 /* Exchange cumulant -sum_spin |gamma_spin(r1, r2)|^2 of the single determinant fixed by the occupations (and, for
- * handles from a spin-labelled .wfx or qtaim_wfn_from_caveman, the orbital spins): occupations 0 or 2 (within 1e-6), at most one
+ * handles from a spin-labelled .wfx or qtaim_wfn_from_geometry, the orbital spins): occupations 0 or 2 (within 1e-6), at most one
  * singly occupied orbital without a spin label, or spin-labelled orbitals of occupation 0 or 1. Anything else
  * (fractional occupations, several unlabelled singly occupied orbitals) returns QTAIM_ERR_UNSUPPORTED and leaves
  * the handle at QTAIM_XC_UNAVAILABLE. The orbitals must be orthonormal within each spin; this call does not test it.
@@ -865,14 +875,13 @@ typedef struct qtaim_basin_error {
 } qtaim_basin_error;
 
 /* Achieved errors of one basin integrated adaptively in angle and radius. The estimates are differences between
- * successive rules; they do not bound the error of the surface position (lateral ascent tolerance 3e-7 bohr per
- * step). The segments of a ray are sampled every 0.3 bohr to 8 bohr, then every 30 percent of r (finer near atoms
- * more than 6 bohr from the origin); between samples they are found where two other basins meet and where
- * |grad ln rho| on the ascent has a minimum along the ray. Since 1.7.1 the points on either side of every change of
- * owner are ascended at 3e-7 bohr per step before a crossing is placed between them (1.7.0 kept the owners of its
- * coarser samples there), unless the ray's list of 2048 points fills first, which takes on the order of a hundred
- * changes of owner along one ray: its crossings then stay between owners of the coarser points, and the ray is
- * counted in n_unconverged_panels with converged 0. A segment or gap that neither shows can be missed, and so can a
+ * successive rules and exclude surface-position uncertainty. The ray is sampled every 0.3 bohr to 8 bohr, then
+ * every 30 percent of r (finer near atoms more than 6 bohr from the origin). Additional ascents probe changes
+ * between foreign owners, dips in the smallest |grad ln rho| on an ascent, and transverse gradient reversals.
+ * The reversal test also uses the projection toward the nearest competing attractor off the ray. Points on either
+ * side of every change of owner are confirmed by ascent with a lateral tolerance of 3e-9 bohr per step. If the
+ * list of 2048 probes fills, some crossings can retain coarser owners and the ray is counted in
+ * n_unconverged_panels with converged 0. A segment or gap between probes can still be missed, and so can a
  * change of surfaces narrower than the meridian scan and the quadrature nodes. Further limits:
  *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
  *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
@@ -1183,7 +1192,7 @@ QTAIM_API int32_t qtaim_integrate_basins_zero_ode_flat(
     double *summary_out4);
 
 /* -------------------------------------------------------------------------
- * 9. Periodic Solids (Auto k-Selector, Caveman Solids, & Crystal Zero-Flux)
+ * 9. Periodic Solids (Automatic k-Point Selection, Built-In Models, & Crystal Zero-Flux)
  * ------------------------------------------------------------------------- */
 /* Automatic symmetry-preserving Gamma-centered k-grid selector (CONVENTIONS.md Section 5.3):
  * Given primitive lattice vectors lat_vec9[9] (row-major [a1; a2; a3] in bohr; zero row = non-periodic)
@@ -1212,11 +1221,18 @@ QTAIM_API int32_t qtaim_select_kgrid_auto(
 QTAIM_API qtaim_crystal *qtaim_crystal_create_bcc_li(double a_bohr, int32_t nk_mp);
 QTAIM_API qtaim_crystal *qtaim_crystal_create_rocksalt_lih(double a_bohr, int32_t nk_mp);
 
-/* "Caveman" crystal constructor: given n_atoms, atomic_Z, atom_xyz and primitive lattice vectors lat_vec9[9], it
+/* Built-in crystal model from geometry: given n_atoms, atomic_Z, atom_xyz and primitive lattice vectors lat_vec9[9], it
  * returns one of the two models above, BCC Li for one atom and rock-salt LiH otherwise (the atoms and the shape of the
  * cell are not used), on the automatic k grid, with a_bohr = cbrt(2 V) or cbrt(4 V) from the cell volume V, and NULL
  * where that model refuses it. A lattice of zero volume (a slab or a wire) is refused; 1.6.0 and 1.7.0 built the
  * default cell for it and for volumes up to 4 bohr^3 (one atom) or 6.75 bohr^3 (more atoms). */
+QTAIM_API qtaim_crystal *qtaim_crystal_model_from_geometry(
+    int32_t n_atoms,
+    const double *atomic_Z,
+    const double *atom_xyz,
+    const double *lat_vec9);
+
+/* Compatibility alias for qtaim_crystal_model_from_geometry. */
 QTAIM_API qtaim_crystal *qtaim_crystal_from_caveman(
     int32_t n_atoms,
     const double *atomic_Z,
@@ -1378,7 +1394,9 @@ QTAIM_API int32_t qtaim_mv44_null_conformal(
 QTAIM_API int32_t qtaim_dyadic3x3_to_witt44(const double *M9, qtaim_mv44 *B_out);
 QTAIM_API int32_t qtaim_witt44_to_dyadic3x3(const qtaim_mv44 *B_in, double *M9_out, double *trace_out);
 
-/* Faraday bivector F = E + c I_4 B & Maxwell stress sandwich -F v F / (8 pi) == 3x3 Maxwell dyadic */
+/* Faraday bivector F = E + c I_4 B and Maxwell observables from -F v F/(8 pi).
+ * T_dyadic9_out is the row-major traction stress sigma_ij. With metric (+---)
+ * and x^0 = c t, the outward field momentum flux is T_EM^ij = -sigma_ij. */
 QTAIM_API int32_t qtaim_maxwell_faraday_stress44(
     const double *E3,
     const double *B3,

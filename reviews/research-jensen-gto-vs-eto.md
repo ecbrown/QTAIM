@@ -2,9 +2,34 @@
 
 - **Page:** `site/articles/research-jensen-gto-vs-eto.html` (`slug: research-jensen-gto-vs-eto`, section: `research`)
 - **Independent Reviewer:** `f2578b93-c74f-41e4-b6d2-9d7199852fe7` (`Triple-Stack and Jensen GTO Reviewer`)
-- **Verdict:** **passed** (all Pass 1 and Pass 2 reviewer findings remediated and verified)
+- **Verdict:** **historical pass for the earlier review only; superseded for the 2026-12-07 audit alerts**
 
 ## 1. Derivations, Benchmarks, & Remediations Verified
 1. **Six-Basis Ladder & MolSSI BSE Exponents:** Verified all 230+ numerical values across Suites A–D (`H₂⁺`, `H₂`, `HeH⁺`, and four-electron Full-CI `LiH`) against `jensen_gto_vs_eto.json`, including exact MolSSI BSE tightest $s$-exponents (`aug-pcJ-2` `Li`: $4891.19\;\text{bohr}^{-2}$, `aug-pcJ-3` `H`/`He`/`Li`: $542.066$, $2540.32$, $21210.9\;\text{bohr}^{-2}$, `u-aug-pcJ-3`: $22526.2\;\text{bohr}^{-2}$), Spherical vs Cartesian overlap conditioning (`51.99` vs `11927.5` on `LiH`), and `21.5×–420×` Boys–Hermite speedups.
 2. **Kato Cusp Calculus, SVG Plots, & Literature Citations:** Corrected the radial Gaussian slope identity to $-\frac{\partial\ln\rho_G}{\partial r}\big|_{r\to 0^+} = \frac{4r\sum_\mu c_\mu\alpha_\mu}{\sum_\mu c_\mu}\to 0$, replaced CSS-variable SVG strokes with explicit hex palettes (`#b23a2c`, `#6a3fb0`, `#1f7a4d`, `#d08a2e`) and mapped Figure 2 `<polyline>`/`<rect>` coordinates onto exact benchmark points, aligned `Cart 6d,10f` table wording (`+19` AOs on `LiH`), and updated Puchalski–Komasa–Pachucki (2017, *Phys. Rev. A* **95**, 052506, `-8.07054799 Ha`).
 3. **XML & Site Guardrail Audit:** All `<math>` and `<svg>` blocks pass strict `xml.etree.ElementTree` validation (`0` errors) and all repository terminology and notation guardrails pass (`0` violations).
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The page now describes finite ETO expansions as cusp approximations, changes the ETO baseline language to a two-centre reference, gives the corrected H₂⁺ reference energy, and states that the selected ray-closure cutoff does not bound or eliminate the Gaussian tail. The H₂⁺ energy differences have been recomputed from unrounded GTO energies against the high-accuracy BO benchmark. Withdrawal placeholders remain in other table columns and were not resolved by this alert audit. The active notice is retained pending independent review; this addendum is not a pass.
+
+## 2026-12-07 evidence audit of the two active alerts (not a pass)
+
+### Cusp statement and H₂⁺ energy
+
+- The governing Kato condition is the spherical-average density cusp for the exact Coulomb eigenfunction. The page's equation now labels this as the Kato limit for the exact eigenfunction; it no longer attributes exact cusp satisfaction to a finite ETO expansion. The publisher DOI record is Kato, *Communications on Pure and Applied Mathematics* **10**, 151–177 (1957), DOI [10.1002/cpa.3160100201](https://doi.org/10.1002/cpa.3160100201). The bibliographic record was checked; this audit does not claim a new full-text re-derivation.
+- The saved ETO run is finite: `/home/ecbrown/src/rfwb/build/papers/h2p-bo-eto-2026-12-01/h2p_bo_eto.json` records `n_max = 5`, 30 Slater functions and, at R = 2 bohr, radial logarithmic slopes `−2.007506` at both protons. The HeH⁺ finite Full-CI ETO run records slopes `−3.939632` at He (Kato target `−4`) and `−1.968487` at H (target `−2`) at R = 1.463354 bohr. These data support “approximates” and do not support exact cusp satisfaction.
+- The H₂⁺ data contain two distinct energies. `reference_R2.E_total_hartree` in the saved H₂⁺ record is `−0.602634214494946` Ha, the high-accuracy fixed-nuclei BO benchmark; the finite nₘₐₓ = 5 ETO result in `eto_references.H2p_R200.E_total` in `jensen_gto_vs_eto.json` is `−0.602634141577771` Ha. Their difference is `7.292×10⁻⁸` Ha, so identifying the benchmark as the ETO run was inaccurate. The saved benchmark metadata names Tsogbayar (2008 arXiv version) and Bishop–Cheung (1978); the article now cites the Madsen–Peek table and the peer-reviewed Tsogbayar paper by DOI record.
+- I recomputed Suite A values as `(raw GTO E_total − 0.602634214494946 Ha) × 1000` mHa from the unrounded `suite_A_H2p_R200` energies. In table order these are `+389.789`, `+42.126`, `+144.445`, `+10.082`, `+8.308`, and `+8.148` mHa. The table labels them against the BO benchmark, separately from the finite-ETO IQA comparison.
+- The page now states that finite GTO curves are finite-radius diagnostics and that both GTO and ETO finite expansions fail to impose exact cusp satisfaction. “Cusp recovery” wording was narrowed to finite-radius convergence.
+
+### Outer-tail closure
+
+- The saved source `/home/ecbrown/src/rfwb/tools/research/jensen_gto_vs_eto.py` passes `ias_rho_stop=5e-6` and `1e-12` into the IAS path calculation. `lengyel_diff.Surface` stops its density-gradient trace at the selected density threshold; `hehp_bo_eto.make_ias_geom` takes the endpoint tangent, and the IQA integration continues that tangent as a straight ray. This implements a threshold-conditioned ray closure. The source does not compare the traced Gaussian surface with a converged Gaussian asymptote or establish that the actual Gaussian IAS tends to that ray.
+- The stored HeH⁺ `aug-pcJ-3` values are `E_IQA(He) = −2.844799725207698` Ha at `rho_stop=5e-6`, `−2.879904246008628` Ha at `rho_stop=1e-12`, and finite-ETO `E_IQA(He) = −2.843928615753248` Ha. Thus the ray-closed result is lower than the finite-ETO value by `0.871109` mHa, and changing the cutoff to `1e-12` lowers the Gaussian result by another `35.104521` mHa. Across bases, the raw `1e-12` differences from finite ETO span `−35.975630` to `+181.950348` mHa. These records establish cutoff sensitivity for the reported computation, not elimination or a bound on omitted tail error.
+- The article now describes the selected cutoff and straight-ray continuation, states that neither proves the Gaussian asymptote nor bounds or removes the tail error, and removes the broad “standard polyatomic Gaussian foundation” conclusion. It also removes the attribution of the numerical straight-ray implementation to Keith and Bader.
+
+### Status
+
+Both alert conditions are now explicit in the article: the H₂⁺ value is distinguished from the finite ETO energy and its differences were recalculated; finite ETO cusp accuracy is described as approximate; the outer-tail claim is presented as cutoff-dependent numerical evidence with the unproven continuation stated. Promotional wording tied to exact ETO cusps and complete tail removal has been removed. The outer-tail calculation remains a thresholded approximation, so the notice should not be cleared on the strength of this text edit alone. The site manifest and audit notices were not changed. The article's XML fragment parses under a wrapper after serializing the `meta` and `hidden` attributes as XML; tab behavior remains controlled by the existing `p.hidden` code.

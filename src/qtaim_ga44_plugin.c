@@ -292,14 +292,14 @@ int32_t qtaim_maxwell_faraday_stress44(
         }
     }
     if (T_dyadic9_out) {
-        /* 3x3 Maxwell stress dyadic T_ij = - <g_i * (-(1/(8*pi)) * F * g_j * F)>_0 */
+        /* Maxwell traction stress: sigma_ij = <g_i * F * g_j * F>_0/(8 pi). */
         for (int j = 0; j < 3; ++j) {
             qtaim_mv44 gj;
             qtaim_mv44_blade(1u << (j + 1), 1.0, &gj);
             qtaim_mv44_gp(&F, &gj, &tmp);
             qtaim_mv44_gp(&tmp, &F, &tv);
             for (int i = 0; i < 3; ++i) {
-                /* Since g_i^2 = -1, <g_i * X>_0 = -X.c[g_i], so -<g_i * (-inv_8pi * tv)>_0 = -inv_8pi * tv.c[g_i] */
+                /* Since g_i^2 = -1, <g_i * tv>_0 = -tv.c[g_i]. */
                 T_dyadic9_out[3 * i + j] = -inv_8pi * tv.c[(size_t)1 << (i + 1)];
             }
         }

@@ -1,0 +1,18 @@
+\setuppapersize[A4]
+\setuplayout[width=fit,height=fit,backspace=25mm,cutspace=25mm,topspace=19mm]
+\def\qtaimsetupstix{%
+  \definefontfamily[qtaim][rm][STIX Two Text]%
+  \definefontfamily[qtaim][mm][STIX Two Math]%
+  \definefontfamily[qtaim][tt][Latin Modern Mono][features=none]%
+  \setupbodyfont[qtaim,11pt]}
+\doifelsefontpresent{STIXTwoText-Regular.ttf}
+  {\qtaimsetupstix}
+  {\doifelsefontpresent{STIXTwoText-Regular.otf}
+     {\qtaimsetupstix}
+     {\setupbodyfont[pagella,11pt]}}
+\definecolor[qtaimInk][h=172B3B]
+\definecolor[qtaimTeal][h=0B6B67]
+\setuphead[chapter,section][color=qtaimInk]
+\setupinteractionscreen[option=fit]
+\setuptolerance[horizontal,tolerant,stretch]
+\setuptyping[highlighting][bodyfont=9pt]

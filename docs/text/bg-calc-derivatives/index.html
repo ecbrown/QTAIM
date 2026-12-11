@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Running Totals and Rates: The Derivative</title></head><body><main>
+<header>
+  <div>Background · Calculus I, Part 2 of 3</div>
+  <h1>Running Totals and Rates: The Derivative</h1>
+  <p>How fast does a running total grow, and at what distance is the radial density of hydrogen largest?</p>
+  <p>This page uses the sums, limits and integrals of <a href="../bg-calc-sums/">part 1</a>, and ordinary algebra.</p>
+  <nav><ol><li><a href="../bg-calc-sums/"><b>Part 1</b></a><br>Adding Up Slices: Counting One Electron</li><li><b>Part 2 (this page)</b><br>Running Totals and Rates: The Derivative</li><li><a href="../bg-calc-fundamental/"><b>Part 3</b></a><br>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
+</header>
+
+<section>
+  <h2>1. A Running Total</h2>
+  <p>In part 1 the radial density of the hydrogen electron was <code>P (r) = 4 r^(2) e^(− 2 r)</code>, in electrons per bohr, with the distance <code>r</code> from the proton in bohr. Now let the far end of the integral move. Define</p>
+  <div><pre>N (r) = ∫_(0)^(r) P (s)   d s,</pre></div>
+  <p>the number of electrons (here a fraction of one) within distance <code>r</code>. The letter <code>s</code> runs through the slices; <code>r</code> is where we stop. Each value below is a limit of rectangle sums.</p>
+  <div><table><thead><tr><th><code>r</code> (bohr)</th><th><code>N (r)</code></th></tr></thead><tbody><tr><td>0</td><td>0.000000</td></tr><tr><td>0.5</td><td>0.080301</td></tr><tr><td>1</td><td>0.323324</td></tr><tr><td>1.5</td><td>0.576810</td></tr><tr><td>2</td><td>0.761897</td></tr><tr><td>3</td><td>0.938031</td></tr><tr><td>4</td><td>0.986246</td></tr><tr><td>6</td><td>0.999478</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>2. How Fast Does the Total Grow?</h2>
+  <p>Step from <code>r</code> to <code>r + h</code>, where <code>h</code> is a small length. The total rises by <code>N (r + h) − N (r)</code>. Dividing by the step gives the <b>average rate of growth</b>, in electrons per bohr. At <code>r = 1</code>:</p>
+  <div><table><thead><tr><th>step <code>h</code></th><th><code>N (1 + h)</code></th><th>rise <code>N (1 + h) − N (1)</code></th><th>rise divided by <code>h</code></th></tr></thead><tbody><tr><td>1</td><td>0.7618967</td><td>0.4385731</td><td>0.438573</td></tr><tr><td>0.5</td><td>0.5768099</td><td>0.2534863</td><td>0.506973</td></tr><tr><td>0.1</td><td>0.3772863</td><td>0.0539627</td><td>0.539627</td></tr><tr><td>0.01</td><td>0.3287368</td><td>0.0054132</td><td>0.541323</td></tr><tr><td>0.001</td><td>0.3238649</td><td>0.0005413</td><td>0.541341</td></tr></tbody></table></div>
+  <p>The last column closes in on 0.541341, and that is <code>P (1)</code>. It is no accident: the rise is the area of one thin slice, about <code>P (1) × h</code>. <a href="../bg-calc-fundamental/">Part 3</a> turns this remark into a theorem. First we need to understand “the rate at a point”.</p>
+</section>
+
+<section>
+  <h2>3. The Derivative as a Limit</h2>
+  <p>Take any function <code>f</code>. The quotient <code>(f (x + h) − f (x)) / h</code> is the slope of the straight line through two points of the graph, called a <b>secant</b>. As the second point slides toward the first, the secant turns toward the <b>tangent</b>, the line that just follows the curve there.</p>
+  <div><span>The derivative</span><pre>f ′ (x) = lim_(h → 0) (f (x + h) − f (x))/(h).</pre></div>
+  <p>Here <code>lim_(h → 0)</code> means the number the quotient closes in on as <code>h</code> gets close to zero, from either side. We never put <code>h = 0</code>, which would give the meaningless 0/0. The derivative is also written <code>d f / d x</code>. A function that has a derivative is called <b>differentiable</b>.</p>
+  <p>We use three facts about limits without proof: the limit of a sum is the sum of the limits, the limit of a product is the product of the limits, and a constant factor can be taken outside. (For a reciprocal we also use that the limit of 1/g is 1 divided by the limit of g, when that limit is not zero.)</p>
+  <ol>
+    <li><div><b>A constant</b> never changes, so every quotient is 0 and its derivative is 0.</div></li>
+    <li><div><b>The function <code>x</code>:</b> the quotient is <code>(x + h − x) / h = 1</code>.</div></li>
+    <li><div><b>The square:</b> <code>((x + h)^(2) − x^(2))/(h) = (2 x h + h^(2))/(h) = 2 x + h   →   2 x</code>.</div></li>
+  </ol>
+  <p>Now the radial density at <code>r = 0.5</code>, where <code>P = 0.367879</code>:</p>
+  <div><table><thead><tr><th>step <code>h</code></th><th><code>P (0.5 + h)</code></th><th>secant slope</th></tr></thead><tbody><tr><td>1</td><td>0.448084</td><td>0.080204</td></tr><tr><td>0.5</td><td>0.541341</td><td>0.346923</td></tr><tr><td>0.1</td><td>0.433720</td><td>0.658402</td></tr><tr><td>0.01</td><td>0.375163</td><td>0.728353</td></tr><tr><td>0.001</td><td>0.368614</td><td>0.735023</td></tr></tbody></table></div>
+  <p>The slopes approach 0.735759. Section 6 will produce that number from a formula.</p>
+  <figure>
+[Diagram: Two secant lines through the radial density at r equal to one half, approaching the tangent line there]
+  <figcaption>Two secant lines from the point at 0.5 bohr, with steps of 1 and 0.5 bohr, and the tangent they approach.</figcaption></figure>
+</section>
+
+<section>
+  <h2>4. Try It: Slide the Slope</h2>
+  <p>Move the point with the first slider (or press and drag on a plot). The second slider shrinks the step <code>h</code> from 1 down to 0.001. The lower plot records the tangent slope at every distance. Watch where it crosses zero.</p>
+  <div><p>The sliders need JavaScript. The figure above and the tables on this page show the same slopes.</p></div>
+</section>
+
+<section>
+  <h2>5. Rules That Save the Work</h2>
+  <p>Taking a limit by hand every time would be slow. A few rules do it once and for all. Below, <code>u</code> and <code>v</code> are differentiable functions of <code>x</code>, and <code>Δ u = u (x + h) − u (x)</code> is the change in <code>u</code> over the step.</p>
+  <h3>A Differentiable Function Has No Jumps</h3>
+  <p>Since <code>Δ u = (Δ u / h) ⋅ h</code>, and the first factor tends to <code>u ′</code> while the second tends to 0, the change <code>Δ u</code> tends to 0.</p>
+  <h3>Sums and Constant Factors</h3>
+  <p>The change of <code>u + v</code> is <code>Δ u + Δ v</code>, and the change of <code>c u</code> is <code>c   Δ u</code>. Divide by <code>h</code> and take the limit:</p>
+  <div><pre>(u + v) ′ = u ′ + v ′,   (c u) ′ = c   u ′.</pre></div>
+  <h3>The Product Rule</h3>
+  <p>Think of <code>u   v</code> as the area of a rectangle with sides <code>u</code> and <code>v</code>. When both sides grow, the new area has two thin strips and a tiny corner.</p>
+  <figure>
+[Diagram: A rectangle with sides u and v whose sides grow, adding two strips and a small corner]
+  <figcaption>The change of a product: two strips and a corner. The picture shows growth; the algebra holds for either sign.</figcaption></figure>
+  <ol>
+    <li><div><code>(u + Δ u) (v + Δ v) − u v = v   Δ u + u   Δ v + Δ u   Δ v</code>.</div></li>
+    <li><div>Divide by <code>h</code>: <code>v   (Δ u)/(h) + u   (Δ v)/(h) + (Δ u)/(h)   Δ v</code>.</div></li>
+    <li><div>Let <code>h → 0</code>. The corner term tends to <code>u ′ ⋅ 0 = 0</code>. What remains is the rule.</div></li>
+  </ol>
+  <div><span>Product rule</span><pre>(u v) ′ = u ′   v + u   v ′.</pre></div>
+  <h3>The Power Rule</h3>
+  <p>For a whole number <code>n = 1, 2, 3, …</code> the derivative of <code>x^(n)</code> is <code>n   x^(n − 1)</code>. It is true for <code>n = 1</code> (derivative 1). Suppose it is true for some <code>n</code>. Then by the product rule</p>
+  <div><pre>(x^(n + 1)) ′ = (x^(n) ⋅ x) ′</pre>
+  <pre>= n   x^(n − 1) ⋅ x + x^(n) ⋅ 1 = (n + 1)   x^(n).</pre></div>
+  <p>That is the same rule for <code>n + 1</code>. So it climbs from 1 to 2, from 2 to 3, and so on without end. For <code>n = 2</code> it gives <code>2 x</code>, as found above.</p>
+  <h3>The Chain Rule</h3>
+  <p>Often one function is fed into another, <code>y = f (u)</code> with <code>u = g (x)</code>. If <code>u</code> changes 3 times as fast as <code>x</code>, and <code>y</code> changes 2 times as fast as <code>u</code>, then <code>y</code> changes 6 times as fast as <code>x</code>: rates multiply. Here is the argument, written so that it never divides by <code>Δ u</code>, which might be zero.</p>
+  <ol>
+    <li><div>For a change <code>k</code> in <code>u</code>, define the leftover <code>E (k) = (f (u + k) − f (u))/(k) − f ′ (u)</code> when <code>k ≠ 0</code>, and <code>E (0) = 0</code>. By the definition of <code>f ′</code>, <code>E (k) → 0</code> as <code>k → 0</code>.</div></li>
+    <li><div>Rearranged, <code>f (u + k) − f (u) = (f ′ (u) + E (k))   k</code>, and this holds for <code>k = 0</code> too.</div></li>
+    <li><div>Put <code>k = Δ u</code>, call the resulting change in <code>y</code> <code>Δ y</code>, and divide by <code>h</code>: <code>(Δ y)/(h) = (f ′ (u) + E (Δ u)) (Δ u)/(h)</code>.</div></li>
+    <li><div>As <code>h → 0</code>, <code>Δ u → 0</code>, so <code>E (Δ u) → 0</code>, and <code>Δ u / h → g ′ (x)</code>.</div></li>
+  </ol>
+  <div><span>Chain rule</span><pre>(d)/(d x) f (g (x)) = f ′ (g (x))   g ′ (x).</pre></div>
+  <h3>The Exponential</h3>
+  <p>For a power <code>a^(x)</code> with a fixed base <code>a</code>, the law of exponents gives <code>a^(x + h) − a^(x) = a^(x) (a^(h) − 1)</code>. Therefore</p>
+  <div><pre>(d)/(d x) a^(x) = a^(x) ⋅ lim_(h → 0) (a^(h) − 1)/(h).</pre></div>
+  <p>The slope of an exponential is proportional to its own height. The proportionality number is its slope at <code>x = 0</code>. We take it as given that the limit exists, and estimate it:</p>
+  <div><table><thead><tr><th><code>h</code></th><th>base 2</th><th>base <code>e</code></th><th>base 3</th></tr></thead><tbody><tr><td>0.1</td><td>0.717735</td><td>1.051709</td><td>1.161232</td></tr><tr><td>0.01</td><td>0.695555</td><td>1.005017</td><td>1.104669</td></tr><tr><td>0.001</td><td>0.693387</td><td>1.000500</td><td>1.099216</td></tr><tr><td>0.0001</td><td>0.693171</td><td>1.000050</td><td>1.098673</td></tr></tbody></table></div>
+  <p>Base 2 gives a number near 0.6931, less than 1; base 3 gives one near 1.0986, more than 1. We also take it as given that this number grows steadily with the base, so that in between there is exactly one base for which it is 1. <b>That base is what the letter <code>e</code> means</b>, <code>e = 2.718282 …</code> So</p>
+  <div><span>Exponential rule</span><pre>(d)/(d x) e^(x) = e^(x),   (d)/(d r) e^(− 2 r) = − 2   e^(− 2 r).</pre></div>
+  <p>The second formula is the chain rule with <code>u = − 2 r</code>: the outer function gives <code>e^(u)</code> and the inner one gives <code>− 2</code>.</p>
+</section>
+
+<section>
+  <h2>6. Differentiating the Radial Density</h2>
+  <p>Now every tool is ready. Write <code>P = u   v</code> with <code>u = 4 r^(2)</code> and <code>v = e^(− 2 r)</code>.</p>
+  <ol>
+    <li><div>Constant factor and power rule: <code>u ′ = 4 ⋅ 2 r = 8 r</code>.</div></li>
+    <li><div>Exponential and chain rules: <code>v ′ = − 2 e^(− 2 r)</code>.</div></li>
+    <li><div>Product rule: <code>P ′ (r) = 8 r   e^(− 2 r) + 4 r^(2)   (− 2 e^(− 2 r))</code>, which is <code>8 r   e^(− 2 r) − 8 r^(2) e^(− 2 r)</code>.</div></li>
+    <li><div>Take out the common factor <code>8 r   e^(− 2 r)</code>. The result is boxed below.</div></li>
+  </ol>
+  <div><pre>P ′ (r) = 8 r   (1 − r)   e^(− 2 r).</pre></div>
+  <p>At <code>r = 0.5</code> this is <code>8 × 0.5 × 0.5 × e^(− 1) = 2 e^(− 1) = 0.735759</code>, the number the secants of section 3 were heading for.</p>
+</section>
+
+<section>
+  <h2>7. Where the Radial Density Is Largest</h2>
+  <p>The sign of a derivative says which way the graph goes. Where <code>f ′</code> is positive over a stretch, <code>f</code> rises there; where <code>f ′</code> is negative, <code>f</code> falls. (This follows from the mean value theorem, which we quote: between two points, some tangent is parallel to the secant joining them. So if every tangent slopes upward, every secant does.)</p>
+  <p>In <code>P ′ (r) = 8 r (1 − r) e^(− 2 r)</code> the factor <code>e^(− 2 r)</code> is always positive. For <code>r &gt; 0</code> the factor <code>8 r</code> is positive. So the sign is the sign of <code>1 − r</code>:</p>
+  <div><table><thead><tr><th>distance</th><th>sign of <code>P ′</code></th><th>the curve</th></tr></thead><tbody><tr><td><code>0 &lt; r &lt; 1</code></td><td>positive</td><td>rises</td></tr><tr><td><code>r = 1</code></td><td>zero</td><td>level</td></tr><tr><td><code>r &gt; 1</code></td><td>negative</td><td>falls</td></tr></tbody></table></div>
+  <p>It rises up to 1 bohr and falls ever after, so the <b>largest value is at <code>r = 1</code> bohr</b>, where <code>P (1) = 4 e^(− 2) = 0.541341</code> electrons per bohr. This also supplies the fact used in part 1 for the tail.</p>
+  <p>Note that <code>P ′ (0) = 0</code> as well. A zero slope alone does not tell a top from a bottom: at <code>r = 0</code> the curve starts out level at its lowest value, 0. Always look at what the sign does on each side.</p>
+  <div><table><thead><tr><th><code>r</code> (bohr)</th><th><code>P (r)</code></th><th><code>P ′ (r)</code></th></tr></thead><tbody><tr><td>0</td><td>0.000000</td><td>0.000000</td></tr><tr><td>0.25</td><td>0.151633</td><td>0.909796</td></tr><tr><td>0.5</td><td>0.367879</td><td>0.735759</td></tr><tr><td>0.75</td><td>0.502043</td><td>0.334695</td></tr><tr><td>1</td><td>0.541341</td><td>0.000000</td></tr><tr><td>1.25</td><td>0.513031</td><td>−0.205212</td></tr><tr><td>1.5</td><td>0.448084</td><td>−0.298722</td></tr><tr><td>2</td><td>0.293050</td><td>−0.293050</td></tr><tr><td>3</td><td>0.089235</td><td>−0.118980</td></tr><tr><td>5</td><td>0.004540</td><td>−0.007264</td></tr></tbody></table></div>
+  <figure>
+[Diagram: The radial density above and its derivative below; the derivative crosses zero at 1 bohr where the density is largest]
+  <figcaption>Above, the radial density; below, its slope. The slope crosses zero going downward exactly under the top of the hump.</figcaption></figure>
+  <div><b>Per bohr is not per cubic bohr.</b><p>The distance of 1 bohr is the most likely <em>distance</em>. The density per unit <em>volume</em>, <code>e^(− 2 r) / π</code>, is largest right at the proton. Both are true: shells near 1 bohr are far roomier than shells near the proton.</p></div>
+  <h3>The Slope of the Slope</h3>
+  <p>The derivative of the derivative is the <b>second derivative</b> <code>f ″</code>. It tells how the graph bends: negative means bending downward, as at a hilltop. Differentiate <code>P ′ = (8 r − 8 r^(2))   e^(− 2 r)</code> by the product rule:</p>
+  <div><pre>P ″ (r) = (8 − 16 r)   e^(− 2 r) − 2   (8 r − 8 r^(2))   e^(− 2 r)</pre>
+  <pre>= 8   (1 − 4 r + 2 r^(2))   e^(− 2 r).</pre></div>
+  <p>At the top, <code>P ″ (1) = − 8 e^(− 2) = − 1.082682</code>, negative as it should be. At the start, <code>P ″ (0) = 8</code>, positive: a valley floor.</p>
+</section>
+
+<section>
+  <h2>8. Exercises</h2>
+  <p><b>Exercise 1.</b> Find the derivative of <code>x^(3)</code> directly from the limit.</p>
+  <details><summary>Answer to exercise 1</summary><div><p><code>(x + h)^(3) − x^(3) = 3 x^(2) h + 3 x h^(2) + h^(3)</code>. Dividing by <code>h</code> gives <code>3 x^(2) + 3 x h + h^(2)</code>, which tends to <code>3 x^(2)</code>, as the power rule says.</p></div></details>
+  <p><b>Exercise 2.</b> Find the derivative of <code>1 / x</code> (for <code>x ≠ 0</code>) from the limit.</p>
+  <details><summary>Answer to exercise 2</summary><div><p><code>(1)/(x + h) − (1)/(x) = (− h)/(x   (x + h))</code>. Dividing by <code>h</code> gives <code>(− 1)/(x (x + h))</code>, which tends to <code>− 1 / x^(2)</code>.</p></div></details>
+  <p><b>Exercise 3.</b> Where is <code>f (r) = r   e^(− r)</code> largest for <code>r ≥ 0</code>?</p>
+  <details><summary>Answer to exercise 3</summary><div><p><code>f ′ = e^(− r) − r   e^(− r) = (1 − r)   e^(− r)</code>, positive before 1 and negative after. So the largest value is at <code>r = 1</code> and equals <code>e^(− 1)</code>.</p></div></details>
+  <p><b>Exercise 4.</b> Differentiate the density per unit volume, <code>ρ (r) = e^(− 2 r) / π</code>. Is its slope ever zero?</p>
+  <details><summary>Answer to exercise 4</summary><div><p><code>ρ ′ (r) = − 2 e^(− 2 r) / π</code>. It is negative everywhere and never zero. For <code>r ≥ 0</code> the largest value is therefore at the end, <code>r = 0</code>, where the slope is not zero. A maximum at the edge of a range need not be level.</p></div></details>
+  <p><b>Exercise 5.</b> At which distances does the bending of <code>P</code> change, that is, where is <code>P ″ = 0</code>?</p>
+  <details><summary>Answer to exercise 5</summary><div><p>Solve <code>2 r^(2) − 4 r + 1 = 0</code>: <code>r = 1 ± sqrt(2) / 2</code>, which is 0.2929 and 1.7071 bohr. Between them the curve bends downward.</p></div></details>
+</section>
+
+<section>
+  <h2>9. What Comes Next</h2>
+  <p>Part 1 added slices; this page measured rates. The table of section 2 hinted that the rate of the running total is the density itself. <a href="../bg-calc-fundamental/">Part 3</a> proves it and uses it to count the electron exactly.</p>
+</section>
+
+<section>
+  <b>Further Reading</b>
+  <ul>
+    <li>G. Strang and E. Herman, <i>Calculus</i>, Volume 1, OpenStax, free online: <a href="https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative">section 3.1, Defining the Derivative</a>, and the sections that follow it <span>[record]</span>.</li>
+    <li>M. Boelkins and others, <a href="https://activecalculus.org/single2e/"><i>Active Calculus</i>, single variable</a>, free online <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background · Calculus I, Part 2 of 3</span>
+  <span><a href="../bg-calc-sums/">Previous: Adding Up Slices</a> · <a href="../bg-calc-fundamental/">Next: The Fundamental Theorem</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-calc-derivatives/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

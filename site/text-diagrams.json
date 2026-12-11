@@ -1,0 +1,175 @@
+{
+  "tutorial-punctured-basin": [
+    {
+      "title": "The inner normal points into the hole",
+      "lines": [
+        "D(eps,R) = Omega_A intersect B_R minus B_eps(C)",
+        "",
+        "  hole r < eps       sphere at r=eps       domain D",
+        "       C o----------------|-----------------------> rhat",
+        "                             |<---------- n_inner",
+        "                             |",
+        "",
+        "  rhat points from C into D; n_inner = -rhat",
+        "  n_inner leaves D and enters the removed ball"
+      ],
+      "caption": "Schematic cross-section. The outward normal is defined relative to the integration domain. At the inner sphere it points toward the removed nucleus, opposite the radial unit vector from C."
+    },
+    {
+      "title": "A finite-epsilon, finite-R Green ledger",
+      "lines": [
+        "Z=Q=a=1; 0 < eps < 1 < R; energy in hartree",
+        "r:  0-----eps---------1-----------------------------R",
+        "      puncture       cloud edge                outer cutoff",
+        "",
+        "Signed terms in the Green-identity ledger:",
+        "  smooth source: -3/20 +3eps^2/4 -3eps^3/4 +3eps^5/20",
+        "  inner sphere:   -3/4 -eps^2/4 +3eps^3/4 -eps^5/4",
+        "  outer sphere:   +1/(2R)",
+        "  sum:            -9/10 +eps^2/2 -eps^5/10 +1/(2R)",
+        "limit eps->0, R->inf: -9/10"
+      ],
+      "caption": "The outer entry is the signed Green-identity contribution, including the minus sign on the divergence boundary; it is not the raw outward flux of S_F. The direct punctured-volume integral omits -eps^2/2+eps^5/10 at the inner ball and -1/(2R) in the far tail."
+    },
+    {
+      "title": "Shared interatomic surfaces cancel in pairs",
+      "lines": [
+        "       basin Omega_A       shared IAS       basin Omega_B",
+        "                           same S_F",
+        "                       |--------------|",
+        "                       |              |",
+        "             n_A ----->|              |<----- n_B",
+        "                       |              |",
+        "dV_A = S_F . n_A dS/(8 pi)",
+        "dV_B = S_F . n_B dS/(8 pi)",
+        "n_B = -n_A  =>  dV_A + dV_B = 0"
+      ],
+      "caption": "At each shared surface point the vector S_F is the same and the two basin outward normals are opposite. Their signed Green boundary contributions cancel in the sum, although either contribution can be nonzero."
+    }
+  ],
+  "research-dirac-surfaces": [
+    {
+      "title": "The density selector does not set the current sign",
+      "lines": [
+        "Fixed regular surface S; specified molecule-frame scope",
+        "",
+        "  chosen least-squares selector:",
+        "      n . grad Gamma_e = 0",
+        "      Gamma_e = psi^dagger psi",
+        "      density has no normal slope",
+        "",
+        "  physical number current:",
+        "      j = c psi^dagger alpha psi",
+        "      j . n sign is not set by this rule",
+        "",
+        "  the density selector does not fix j . n"
+      ],
+      "caption": "The page derives this density-gradient condition for a smooth Dirac eigenstate of a static scalar-potential Hamiltonian, on a fixed regular surface, for one component-gradient ordering of the least-squares action and arbitrary real-amplitude boundary traces. It is not a zero-current condition or a consequence of the Dirac equation alone."
+    },
+    {
+      "title": "Different variations select different boundaries",
+      "lines": [
+        "action and allowed variation            selected condition",
+        "",
+        "first-order Dirac + real amplitude  ->  none",
+        "least squares, chosen ordering,",
+        "  + real-amplitude boundary traces  ->  n.grad Gamma_e = 0",
+        "beta-weighted amplitude or",
+        "  eliminated two-spinor action     ->  P . n = 0",
+        "",
+        "P = (grad Gamma_e + 2 s_4)/4",
+        "s_4 is the four-component spin term"
+      ],
+      "caption": "This is a map of the variation classes treated on the page, not a universal boundary law. The first-order real-amplitude variation selects no surface; the P selector includes spin and is generally not a gradient of a scalar density."
+    }
+  ],
+  "research-spacetime-cp-tests": [
+    {
+      "title": "A spatial fold is not automatically a spacetime point",
+      "lines": [
+        "Projection of a spatial critical set into (z,t); schematic",
+        "",
+        "       z",
+        "       ^                    * rho_t = 0 also",
+        "       |                  /   full-event candidate",
+        "       |                /",
+        "       |              /",
+        "       |            X   fold at t_f",
+        "       |              \\",
+        "       |                \\",
+        "       |                  \\",
+        "       +------------------------------> t",
+        "",
+        "At X: grad_rho = 0 and det(H_sp) = 0",
+        "Full 4D stationarity also requires rho_t = 0"
+      ],
+      "caption": "Schematic branch geometry, not numerical data. A fold of spatial critical points makes the spatial Hessian singular; the time derivative of the density is an independent condition. A classifier of a supplied 4D Hessian does not locate either event."
+    }
+  ],
+  "research-toy-spacetime": [
+    {
+      "title": "Hessian rank and catastrophe order answer different questions",
+      "lines": [
+        "At a full spacetime critical point: grad_(x,y,z,t) rho = 0",
+        "",
+        "H4 nonsingular  -> rank 4; classify its inertia",
+        "H4 singular     -> rank below 4; inspect higher derivatives",
+        "",
+        "Generic spatial fold with time as control:",
+        "  rho_z = 0, rho_zz = 0",
+        "  rho_zzz != 0 and rho_zt != 0",
+        "",
+        "More degeneracy needs more derivative and control tests.",
+        "Hessian rank alone does not name the unfolding."
+      ],
+      "caption": "Derivative hierarchy, schematic. The toy page gives analytic fold, umbilic, swallowtail, and rank-zero examples. A 4D Hessian rank is defined at full spacetime stationarity; catastrophe type also depends on higher derivatives and how controls unfold the degeneracy. These are model results, not molecular results."
+    }
+  ],
+  "qa-q007-h2plus-bond-point": [
+    {
+      "title": "The exact ground-state bond point persists at every finite R",
+      "lines": [
+        "Exact clamped-nuclei BO ground state; schematic, not to scale",
+        "",
+        " proton A            midpoint             proton B",
+        "    +-------------------x-------------------+",
+        "                        bcp (3,-1)",
+        "             bond path along the internuclear axis",
+        "                    midplane IAS",
+        "                 n_A ----|<---- n_B",
+        "",
+        "finite R: midpoint bond point exists",
+        "R grows:   rho_b tends to zero",
+        "R = infinity is a limit, not a finite geometry"
+      ],
+      "caption": "The page derives a midpoint (3,-1) bond critical point and bond path for the exact clamped-proton ground state at every finite separation. The density at the point fades in the dissociation limit; no finite-geometry molecular graph is assigned at R=infinity."
+    }
+  ],
+  "qa-q071-q088-moving-zero-flux": [
+    {
+      "title": "Zero density-gradient flux can cross with nonzero current",
+      "lines": [
+        "Exact hydrogenic 2p, m=+1; j circulates in +phi",
+        "rho is independent of phi; j = rho/(r sin(theta)) e_phi",
+        "",
+        "       face phi0        wedge          face phi1",
+        "       n0=-e_phi                      n1=+e_phi",
+        "          |                            |",
+        "          |       j in +phi ---------->|",
+        "          |                            |",
+        "   int j.n dS = -I             int j.n dS = +I",
+        "   grad(rho).n = 0             grad(rho).n = 0",
+        "",
+        "I = int_halfplane j.n dS = 1/(16*pi) electron / time",
+        "closed wedge current: -I + I = 0",
+        "",
+        "Moving region; n points outward and u_n = v_S . n:",
+        "  j.n > 0: outward current tends to reduce enclosed N",
+        "  rho*u_n > 0: outward boundary motion offsets that loss",
+        "  F_rel = j.n - rho*u_n",
+        "  dN/dt = -integral_boundary F_rel dS"
+      ],
+      "caption": "Schematic wedge, exact half-plane value. On each meridional face the azimuthal density gradient is zero, yet the oriented current is plus or minus 1/(16*pi). For a moving region positive outward current lowers N, while positive outward boundary speed contributes with the opposite sign through rho*u_n. The half-plane example is not an atomic partition."
+    }
+  ]
+}

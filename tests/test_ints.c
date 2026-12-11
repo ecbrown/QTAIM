@@ -251,7 +251,7 @@ static void test_scf_reference(const char *ladder_path, const char *path)
     char word[64], name[64];
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OPENMP, 4);
     int n_scf = 0;
-    printf("geometry-only RHF/ROHF against PySCF in the same basis\n");
+    printf("Auto mode RHF/ROHF against PySCF in the same basis\n");
     long mark;
     while ((mark = ftell(fh)) >= 0 && ref_word(fh, word) && strcmp(word, "scf") == 0) {
         ref_word(fh, name);
@@ -263,10 +263,16 @@ static void test_scf_reference(const char *ladder_path, const char *path)
             Z[a] = ref_num(fh);
             for (int k = 0; k < 3; ++k) X[3 * a + k] = ref_num(fh);
         }
-        qtaim_wfn *w = qtaim_wfn_from_caveman(ctx, na, Z, X, charge, mult, &e);
+        qtaim_wfn *w = qtaim_wfn_from_geometry(ctx, na, Z, X, charge, mult, &e);
         char label[96];
         snprintf(label, sizeof(label), "%s (2S+1 = %d) E = %.10f", name, mult, e);
         check(label, w ? fabs(e - e_ref) : 1.0, 1e-9);
+        if (n_scf == 0) {
+            double alias_energy = 0.0;
+            qtaim_wfn *alias = qtaim_wfn_from_caveman(ctx, na, Z, X, charge, mult, &alias_energy);
+            check("geometry constructor compatibility", w && alias ? fabs(e - alias_energy) : 1.0, 0.0);
+            qtaim_wfn_destroy(alias);
+        }
         qtaim_wfn_destroy(w);
         ++n_scf;
     }

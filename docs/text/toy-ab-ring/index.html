@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Aharonov–Bohm flux ring &amp; two-slit toy</title></head><body><main>
+<header>
+  <div>rfwb · exact toy · beside “H₂⁺ and HD⁺ in a magnetic field and AB flux” · circle S¹ in ℝ²</div>
+  <h1>The Aharonov–Bohm Flux Ring and Double-Barrier Interferometer</h1>
+  <p>An electron of charge −1 moves on a ring of radius a = 1 bohr around an excluded magnetic solenoid carrying flux Φ
+    (<b>B</b> = ∇×<b>A</b> = <b>0</b> everywhere on the ring, ∮<b>A</b>·d<b>l</b> = Φ, flux quantum Φ₀ = 2πc). Minimal coupling leaves Bader&#x27;s
+    zero-flux condition ∇ρ·<b>n</b> = 0 and covariant kinetic identity G[<b>A</b>](Ω) = K[<b>A</b>](Ω) strictly gauge-invariant (I1), yet
+    the vector potential&#x27;s holonomy drives Φ₀-periodic energies, persistent Bohmian currents, and destructive half-flux bond-point
+    annihilation at Φ = ±½Φ₀.</p>
+  <div id="result"><p>In <b>Asymmetric barriers (+δV_b sin φ)</b> at flux <b>α = Φ/Φ₀ = +0.50</b>, <b>B</b> = <b>0</b> everywhere on r = a, ground energy E₀ = <b>0.9637732</b> hartree (gap E₁ − E₀ = <b>0.009073</b>), persistent current J = <b>0.000000</b> au, with 2 zero-flux subsystems (1 (1,+1) bond point, 1 exact ρ = 0 node), holding N = <b>0.50000</b> and <b>0.50000</b>.</p><p>Across all four regimes, Byers–Yang periodicity E(Φ + Φ₀) = E(Φ) and J(Φ + Φ₀) = J(Φ) hold to <b>2.8e−15</b> hartree and <b>6.9e−15</b> au, and under the spatially varying gauge scramble χ(φ)/c = 3.7 sin φ, covariant G[<b>A′</b>](Ω) = K[<b>A′</b>](Ω) and canonical phase recovery ∂<sub>s</sub>S = j/ρ − A<sub>s</sub>/c hold to <b>2.6e−15</b> and <b>1.1e−15</b>.</p></div>
+</header>
+
+<section>
+  <h2 id="theory-h">From the Minimal-Coupling Lagrangian to Bohmian Holonomy and Zero-Flux Subsystems</h2>
+  <p>Atomic units throughout (ħ = m<sub>e</sub> = e = 1, q = −1, c = 137.035999177, Φ₀ = 2πc ≈ 861.023 au). Arc length s = aφ runs
+    from −πa to +πa around the ring.</p>
+  <div><h3>The System<small>Minimal Coupling with B = 0 on the Ring, and Byers–Yang Periodicity</small></h3>
+    <div><div id="t-a"><div>Minimal coupling on S¹ with B = 0 everywhere</div><p>With an excluded solenoid along the z axis, A_φ(a) = Φ/(2πa) has ∇×A = 0 everywhere on r = a, yet ∮A·dl = Φ = αΦ₀ (Φ₀ = 2πc). For an electron (q = −1), the symmetric minimal-coupling Lagrangian density on s = aφ is:</p><div>\mathcal{L}_{\mathrm{ring}}=\tfrac{i}{2}\bigl(\psi^*\partial_t\psi-\psi\,\partial_t\psi^*\bigr)-\tfrac{1}{2}\bigl|(-i\partial_s+A_s/c)\psi\bigr|^2-V(\phi)|\psi|^2</div><div>\hat{H}(\alpha)=\frac{1}{2a^2}\Bigl(-i\frac{\partial}{\partial\phi}+\alpha\Bigr)^{\!2}+V(\phi),\qquad j=\operatorname{Im}(\psi^*\partial_s\psi)+\frac{A_s}{c}\rho=\rho\,v_{\mathrm{Bohm}}</div><p>At α = 0.50, d_s j = 0 in a stationary state forces j(s) = J = 0.000000 au uniformly around the entire circle (max |j(φ) − J| = 1.1e−14).</p></div><div id="t-b"><div>Free ring vs double barrier, and Byers–Yang Φ₀-periodicity</div><p>On the free ring (V = 0), plane waves φ_m = (2πa)^{−1/2}e^{imφ} have parabolic energies and sawtooth persistent current (with 50:50 doublet state average J_SA = 0 at the exact α = ±½ crossings per spec/state-averaging.md):</p><div>E_m(\alpha)=\frac{(m+\alpha)^2}{2a^2},\qquad J_m(\alpha)=\frac{1}{2\pi}\frac{\partial E_m}{\partial\alpha}=\frac{m+\alpha}{2\pi a^2}</div><p>For any periodic V(φ), the single-valued gauge map ψ(φ) ↦ e^{−iφ}ψ(φ) shifts α ↦ α + 1 while preserving periodic boundary conditions ψ(φ + 2π) = ψ(φ) (Byers &amp; Yang 1961):</p><div>E(\Phi+\Phi_0)=E(\Phi),\qquad \rho(\phi;\Phi+\Phi_0)=\rho(\phi;\Phi),\qquad J(\Phi+\Phi_0)=J(\Phi)</div><p>Measured across α ∈ [−1, 1]: max |ΔE₀| = 2.8e−15 hartree, max |Δρ| = 7.8e−15, max |ΔJ| = 6.9e−15 au, max |ΔN_A| = 9.3e−15.</p></div></div></div>
+  <div><h3>The Subsystems<small>Identity (I1), Canonical Phase Recovery, and Half-Flux Node Birth</small></h3>
+    <div><div id="t-c"><div>Identity (I1) and canonical phase holonomy (bohmian-madelung.md §4.2.1)</div><p>With D_s = ∂_s + i A_s/c, Re(ψ*D_sψ) = ½∂_sρ cancels A_s identically between G[A] = ½|D_sψ|² and K[A] = −½Re(ψ*D_s²ψ):</p><div>G[A](\Omega)-K[A](\Omega)=\tfrac{1}{4}\int_{\Omega}\partial_s^2\rho\,ds=\tfrac{1}{4}\bigl[\partial_s\rho\bigr]_{\partial\Omega}=0\quad\text{when }\partial_s\rho|_{\partial\Omega}=0</div><p>Under χ(φ)/c = 3.7 sin φ (re-solved from scratch at α = 0.3), |G[A′] − K[A′]| ≤ 2.6e−15 on zero-flux basins and matches ¼Δ(∂_sρ) = -0.107425 to 7.8e−16 on [-0.8, 1.1].</p><p>Reconstructing ψ from (ρ, j) alone fails single-valuedness because ∮(j/ρ)ds = 2π(m + α) ∉ 2πℤ; restoring −A_s/c recovers quantized 2πℤ canonical phase holonomy:</p><div>\oint\frac{j}{\rho}\,ds=2\pi\times 0.300000\notin 2\pi\mathbb{Z},\qquad \partial_s S=\frac{j}{\rho}-\frac{A_s}{c}\implies \max|\psi_{\mathrm{rec}}-\psi|=1.1e−15</div></div><div id="t-d"><div>Half-flux Φ = ±½Φ₀: anti-periodic holonomy and BCP destruction</div><p>At α = ±½, setting ψ̃(φ) = e^{∓iφ/2}ψ(φ) removes A_s completely from the differential operator and puts the entire AB phase into anti-periodicity ψ̃(φ + 2π) = −ψ̃(φ):</p><div>-\frac{1}{2a^2}\tilde{\psi}&#x27;&#x27;(\phi)+V(\phi)\tilde{\psi}(\phi)=E\,\tilde{\psi}(\phi),\qquad \tilde{\psi}(\phi+2\pi)=-\tilde{\psi}(\phi)</div><p>Every real non-degenerate ground state at α = ±½ must change sign an odd number of times around S¹: in Asymmetric Barriers (+δV_b sin φ), ρ(+π/2) drops to 6.6e−28 (destroying the upper (1,+1) bond point while both atoms keep N = ½); in Two-Slit (−δV_w cos φ), the detector subsystem dies at α* = ±0.473355 and hits an exact destructive node ρ(π) = 2.0e−29 at α = ±½.</p></div></div></div>
+</section>
+
+<div>
+  <span>
+
+
+
+
+  </span>
+  Flux α = Φ/Φ₀ +0.50 Φ₀
+</div>
+
+<section>
+  <div>
+    <h2><span>2D</span>The Ring Around the Excluded Flux Tube</h2>
+    <div id="ring2d">[Diagram: Two-dimensional Aharonov-Bohm ring with excluded central flux tube, density profile, Bohmian velocity arrows, and critical points]</div>
+    <div>
+      <span>● (1,−1) attractor</span>
+      <span>■ (1,+1) zero-flux bond point (ρ &gt; 0)</span>
+      <span>□ exact node (ρ = 0)</span>
+      <span>→ Bohmian velocity v<sub>Bohm</sub> = J/ρ</span>
+    </div>
+    <p>At α = +0.50, time-reversal (or half-flux anti-periodicity) makes the net persistent current vanish (J = 0).</p>
+  </div>
+  <div>
+    <h2><span>1D</span>Unrolled Arc Coordinate s = aφ (Periodic at ±πa)</h2>
+    <div id="graph1d">[Diagram: Periodic one-dimensional molecular graph on S1: potential, density, wrapped zero-flux subsystems, attractors, bond points, and nodes]</div>
+    <div>
+      <span>● (1,−1) attractor (maximum of ρ)</span>
+      <span>■ (1,+1) zero-flux bond point (minimum, ρ &gt; 0)</span>
+      <span>□ destructive AB node (ρ = 0)</span>
+      <span>shaded: classically forbidden (V &gt; E)</span>
+    </div>
+    <p>At α = +0.50: ρ(0) = 0.36833, ρ(π) = 0.36833, barrier densities ρ(+π/2) = 6.58e−28 and ρ(−π/2) = 4.46e−2.</p>
+  </div>
+</section>
+
+<section>
+  <div>
+    <h2><span>Φ/Φ₀ Axis</span>Byers–Yang Periodicity, Persistent Current, and Half-Flux Catastrophe</h2>
+    <div id="minis"><div>[Diagram: lowest energy branches E(α)]</div><div>[Diagram: persistent current J(α)]</div><div>[Diagram: barrier &amp; π densities vs α]</div><div>[Diagram: primary subsystem population N₁(α)]</div></div>
+    <p>Every curve repeats identically with period Δα = 1 (Byers–Yang) and J(−α) = −J(α). At α = ±½, the 50:50 doublet state average gives J_SA = 0 on symmetric rings, while any breaking of half-turn T_π symmetry lifts the crossing and forces an exact nodal bond-point annihilation.</p>
+  </div>
+  <div>
+    <h2>The Terms of ℒ<sub>chem</sub> This Toy Carries</h2>
+    <div id="lchem"><ul><li><span>—</span><span><b>Coulomb with clamped nuclei: Bader 1990</b><span> · Maxwell in one dimension gives a linear potential |x|, not 1/r; the toy&#x27;s potential is imposed</span></span></li><li><span>○</span><span><b>static E along the bond</b><span> · a tangential electric field −(1/c)∂_t A_φ (Faraday EMF) drives ring transitions</span></span></li><li><span>○</span><span><b>static E across the bond</b><span> · an in-plane Stark field −E_x a cos φ corresponds to the two-slit −δV_w cos φ tilt</span></span></li><li><span>●</span><span><b>static B</b><span> · excluded magnetic flux A_φ = Φ/(2πa) in 2D space (B = 0 on the ring, ∮A·dl = Φ)</span></span></li><li><span>○</span><span><b>E(ω), the dipole approximation</b><span> · a field oscillating along the line</span></span></li><li><span>—</span><span><b>finite nuclear masses</b><span> · no nuclei to move here</span></span></li><li><span>—</span><span><b>quantum nuclei</b><span> · no nuclei to move here</span></span></li><li><span>—</span><span><b>finite nuclear size</b><span> · no nuclei here</span></span></li><li><span>○</span><span><b>Dirac electron</b><span> · 1D ring Dirac spinors carry Berry phase π alongside the AB phase</span></span></li><li><span>—</span><span><b>nuclear moments</b><span> · nuclear moments need spins</span></span></li><li><span>—</span><span><b>quantized field</b><span> · no transverse field in one dimension</span></span></li></ul></div>
+    <p>● on this page · ○ possible on a ring · — absent here, and why.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Gauge-Invariance (I1), Canonical Phase Holonomy, and Solver Cross-Checks</h2>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>check: Free ring E_m(α) = (m + α)²/(2a²) &amp; J_m(α) = (m + α)/(2πa²) vs Fourier solver</strong></p><p><strong>measured residual:</strong> 0, 1.4e−17</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Byers–Yang Φ₀-periodicity across all 4 regimes: max |ΔE₀|, max |Δρ|, max |ΔJ|, max |ΔN_A|</strong></p><p><strong>measured residual:</strong> 2.8e−15, 7.8e−15, 6.9e−15, 9.3e−15</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Odd persistent-current symmetry across all 41 α points: max |J(α) + J(−α)|</strong></p><p><strong>measured residual:</strong> 8.6e−15</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Independent 4-element periodic Chebyshev collocation vs Fourier at α = 0.25 (max |ΔE₀|, |Δρ|)</strong></p><p><strong>measured residual:</strong> 4.1e−12, 2.2e−11</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Gauge scramble χ(φ)/c = 3.7 sin φ (re-solved): |ΔE₀|, max |Δρ|, max |Δj|, max |ΔN_A|</strong></p><p><strong>measured residual:</strong> 3.1e−15, 2.1e−14, 2.5e−15, 2.7e−14</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Identity (I1) on zero-flux subsystems: max |G[A′](Ω) − K[A′](Ω)|</strong></p><p><strong>measured residual:</strong> 2.6e−15</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Identity (I1) on non-zero-flux arc [-0.8, 1.1]: |(G[A′] − K[A′]) − ¼Δ(∂_sρ)|</strong></p><p><strong>measured residual:</strong> 7.8e−16</p><p><strong>status:</strong> PASS</p></td></tr><tr><td><p><strong>check: Canonical phase recovery ∂_s S = j/ρ − A_s/c: 2πℤ holonomy residual &amp; max |ψ_rec − ψ|</strong></p><p><strong>measured residual:</strong> 7.5e−14, 1.1e−15</p><p><strong>status:</strong> PASS</p></td></tr></tbody></table></div>
+</section>
+
+<section><h2>Where Specialists Have Worked on This</h2><div id="prior"><div><b>Aharonov–Bohm interference and Bohmian trajectories.</b> Aharonov &amp; Bohm (<i>Phys. Rev.</i> 115, 485, 1959) [record] established the physical observability of electromagnetic potentials where <b>B</b> = <b>0</b> and <b>E</b> = <b>0</b>; Philippidis, Bohm &amp; Kaye (<i>Il Nuovo Cimento B</i> 71, 75, 1982) [record] and Holland (<i>The Quantum Theory of Motion</i>, 1993) [record] computed the magnetic Aharonov–Bohm trajectories and quantum potential Q<sub>Bohm</sub> around an excluded solenoid (extending the field-free two-slit trajectories of Philippidis, Dewdney &amp; Hiley, <i>Il Nuovo Cimento B</i> 52, 15, 1979 [record]).</div><div><b>Flux-quantum periodicity on rings.</b> Byers &amp; Yang (<i>Phys. Rev. Lett.</i> 7, 46, 1961) [record] proved that all thermodynamic and ground-state properties of electrons on a ring around an excluded flux tube are periodic in Φ₀ = hc/e (= 2πc in Gaussian atomic units).</div><div><b>Minimal coupling in QTAIM.</b> Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; <i>Atoms in Molecules</i>, 1990, §8.5, eqs. 8.214–8.220 [read]) showed that minimal coupling cancels <b>A</b> between G and K, keeping ∇ρ·<b>n</b> = 0 gauge-invariant while the physical current <b>j</b> = ρ<b>v</b><sub>Bohm</sub> carries the magnetic response (Keith &amp; Bader, <i>Chem. Phys. Lett.</i> 210, 223, 1993 [abstract]; Bader &amp; Keith, <i>J. Chem. Phys.</i> 99, 3683, 1993 [abstract]; Lazzeretti, <i>Prog. Nucl. Magn. Reson. Spectrosc.</i> 36, 1, 2000 [record]).</div></div></section>
+<section><h2>Caveats</h2><ul><li>The ring is a constrained 1D manifold embedded in 2D around an excluded solenoid: B = 0 everywhere on r = a, so spin Zeeman (1/2c) sigma . B vanishes identically while minimal coupling (-i d_s + A_s/c) carries the full Aharonov-Bohm holonomy. In 1D, critical points have rank 1: maxima are (1,-1) attractors and rho &gt; 0 minima are (1,+1) zero-flux bond points.</li><li>At exact 2D half-flux level crossings (alpha = +-1/2 on the free and strictly T_pi-symmetric rings), densities and currents are evaluated on the 50:50 equal-weight doublet state average 1/2 (|+&gt;&lt;+| + |-&gt;&lt;-|) per spec/state-averaging.md, giving J_SA(+-1/2) = 0 and exact Byers-Yang J-periodicity everywhere; any breaking of T_pi lifts the crossing and forces one exact topological node around S^1.</li><li>Current conservation d_s j = 0 on a 1D ring forces j(s) = J(alpha) to be spatially constant around the circle; therefore v_Bohm(s) = J / rho(s) accelerates through classically forbidden barriers where rho is small.</li></ul></section>
+<footer><div>Scene: <code>scene-ab-ring.json</code> from <code>tools/research/toys/ab_ring.py</code> (rfwb <code>f2991c4</code>). Exact 161-mode Fourier spectral solver cross-checked against 4-element periodic Chebyshev collocation, passing <code>scene.agree</code> with 0.0 bohr difference.</div></footer>
+<footer><hr><p><a href="../../toy-ab-ring/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

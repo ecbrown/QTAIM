@@ -1,0 +1,546 @@
+#!/usr/bin/env python3
+"""Strict JSON and optional HDF5 I/O for qtaim.result.v1 envelopes.
+
+The JSON envelope and inline array path use only the Python standard library.
+Install ``requirements-hdf5.txt`` to use ``pack`` or ``unpack`` for HDF5-backed
+arrays. Array values are IEEE-754 binary64 in flattened row-major order. Their
+SHA-256 covers a format tag, rank, shape, and little-endian float64 values.
+
+Commands::
+
+    python tools/qtaim_result_io.py validate result.json
+    python tools/qtaim_result_io.py pack inline.json packed.json --hdf5 arrays.h5
+    python tools/qtaim_result_io.py unpack packed.json inline.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import json
+import math
+import os
+import re
+import struct
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Iterable, Sequence
+
+
+SCHEMA_ID = "qtaim.result.v1"
+NAME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_.-]*$")
+SHA256_RE = re.compile(r"^[a-f0-9]{64}$")
+HDF5_FILE_RE = re.compile(r"^[A-Za-z0-9_.-]+\.h5$")
+HDF5_DATASET_RE = re.compile(r"^/arrays/[A-Za-z][A-Za-z0-9_.-]*$")
+RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+_CHECKSUM_TAG = b"qtaim-float64-row-major-v1\0"
+
+
+class ResultFormatError(ValueError):
+    """An input document or array does not satisfy qtaim.result.v1."""
+
+
+def _reject_constant(token: str) -> None:
+    raise ResultFormatError(f"non-JSON numeric constant {token!r} is forbidden")
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ResultFormatError(f"duplicate JSON object key {key!r}")
+        result[key] = value
+    return result
+
+
+def _check_json_tree(value: Any, path: str = "$") -> None:
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ResultFormatError(f"non-finite JSON number at {path}")
+    if isinstance(value, str):
+        if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+            raise ResultFormatError(f"unpaired surrogate at {path}")
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            _check_json_tree(item, f"{path}[{i}]")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_json_tree(key, f"{path}.<key>")
+            _check_json_tree(item, f"{path}.{key}")
+
+
+def _require_object(value: Any, where: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ResultFormatError(f"{where} must be a JSON object")
+    return value
+
+
+def _require_keys(obj: dict[str, Any], required: set[str], allowed: set[str], where: str) -> None:
+    missing = required - obj.keys()
+    extra = obj.keys() - allowed
+    if missing:
+        raise ResultFormatError(f"{where} is missing required key(s): {', '.join(sorted(missing))}")
+    if extra:
+        raise ResultFormatError(f"{where} has unsupported key(s): {', '.join(sorted(extra))}")
+
+
+def _check_name(name: Any, where: str) -> str:
+    if not isinstance(name, str) or not NAME_RE.fullmatch(name):
+        raise ResultFormatError(f"{where} must match {NAME_RE.pattern}")
+    return name
+
+
+def _check_sha256(value: Any, where: str) -> str:
+    if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+        raise ResultFormatError(f"{where} must be a lowercase SHA-256 hex digest")
+    return value
+
+
+def _shape_dims(shape: Any, where: str) -> tuple[int, ...]:
+    if not isinstance(shape, list) or not 1 <= len(shape) <= 8:
+        raise ResultFormatError(f"{where} must be a list with rank from 1 through 8")
+    dims: list[int] = []
+    for dim in shape:
+        if isinstance(dim, bool) or not isinstance(dim, int) or dim < 0 or dim > 0xFFFFFFFFFFFFFFFF:
+            raise ResultFormatError(f"{where} dimensions must be unsigned 64-bit integers")
+        dims.append(dim)
+    return tuple(dims)
+
+
+def _finite_float(value: Any, where: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ResultFormatError(f"{where} must be a JSON number")
+    try:
+        number = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ResultFormatError(f"{where} cannot be represented as float64") from exc
+    if not math.isfinite(number):
+        raise ResultFormatError(f"{where} must be finite in float64")
+    return number
+
+
+def _float64_values(values: Any, shape: Sequence[int], where: str) -> list[float]:
+    if not isinstance(values, list):
+        raise ResultFormatError(f"{where} data must be a flat JSON array")
+    expected = math.prod(shape)
+    if len(values) != expected:
+        raise ResultFormatError(f"{where} has {len(values)} values but shape requires {expected}")
+    out: list[float] = []
+    for i, value in enumerate(values):
+        out.append(_finite_float(value, f"{where}[{i}]"))
+    return out
+
+
+def array_sha256(values: Sequence[float], shape: Sequence[int]) -> str:
+    """Hash the canonical row-major binary64 representation, including shape."""
+    digest = hashlib.sha256(_CHECKSUM_TAG)
+    digest.update(struct.pack("<I", len(shape)))
+    for dim in shape:
+        digest.update(struct.pack("<Q", dim))
+    for value in values:
+        number = float(value)
+        if not math.isfinite(number):
+            raise ResultFormatError("array checksum input must be finite float64")
+        digest.update(struct.pack("<d", number))
+    return digest.hexdigest()
+
+
+def inline_array(values: Iterable[float], shape: Sequence[int], unit: str,
+                 description: str | None = None) -> dict[str, Any]:
+    """Build a validated inline float64 array descriptor."""
+    dims = _shape_dims(list(shape), "shape")
+    materialized = list(values)
+    converted = _float64_values(materialized, dims, "array")
+    if not isinstance(unit, str) or not unit:
+        raise ResultFormatError("array unit must be a nonempty string")
+    result: dict[str, Any] = {
+        "dtype": "float64",
+        "shape": list(dims),
+        "order": "row-major",
+        "unit": unit,
+        "sha256": array_sha256(converted, dims),
+        "data": converted,
+    }
+    if description is not None:
+        if not isinstance(description, str):
+            raise ResultFormatError("array description must be a string")
+        result["description"] = description
+    return result
+
+
+def _validate_quantity(name: str, quantity: Any, arrays: dict[str, Any]) -> None:
+    where = f"quantities.{name}"
+    obj = _require_object(quantity, where)
+    allowed = {"unit", "status", "value", "array", "reason", "description"}
+    status = obj.get("status")
+    if status == "available":
+        if "unit" not in obj or not isinstance(obj["unit"], str) or not obj["unit"]:
+            raise ResultFormatError(f"{where}.unit must be a nonempty string")
+        has_value, has_array = "value" in obj, "array" in obj
+        if has_value == has_array:
+            raise ResultFormatError(f"{where} must contain exactly one of value or array")
+        _require_keys(obj, {"unit", "status", "value"} if has_value else {"unit", "status", "array"},
+                      allowed, where)
+        if has_value:
+            _finite_float(obj["value"], f"{where}.value")
+        else:
+            ref = _check_name(obj["array"], f"{where}.array")
+            if ref not in arrays:
+                raise ResultFormatError(f"{where}.array references unknown array {ref!r}")
+    elif status in {"unavailable", "not_computed", "not_applicable", "indeterminate"}:
+        _require_keys(obj, {"unit", "status", "value", "reason"}, allowed, where)
+        if not isinstance(obj["unit"], str) or not obj["unit"]:
+            raise ResultFormatError(f"{where}.unit must be a nonempty string")
+        if obj["value"] is not None:
+            raise ResultFormatError(f"{where}.value must be null for status {status!r}")
+        if not isinstance(obj["reason"], str) or not obj["reason"]:
+            raise ResultFormatError(f"{where}.reason must explain the null value")
+    else:
+        raise ResultFormatError(f"{where}.status is not a supported status")
+    if "description" in obj and not isinstance(obj["description"], str):
+        raise ResultFormatError(f"{where}.description must be a string")
+
+
+def validate_document(document: Any) -> dict[str, Any]:
+    """Validate document-level and array invariants for qtaim.result.v1."""
+    _check_json_tree(document)
+    doc = _require_object(document, "result")
+    _require_keys(doc, {"schema", "provenance", "selection", "quantities", "arrays"},
+                  {"schema", "created_utc", "provenance", "selection", "quantities", "arrays", "metadata"},
+                  "result")
+    if doc["schema"] != SCHEMA_ID:
+        raise ResultFormatError(f"schema must be {SCHEMA_ID!r}")
+
+    if "created_utc" in doc:
+        if not isinstance(doc["created_utc"], str) or not RFC3339_RE.fullmatch(doc["created_utc"]):
+            raise ResultFormatError("created_utc must be an RFC 3339 date-time string")
+        try:
+            datetime.fromisoformat(doc["created_utc"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ResultFormatError("created_utc must be an RFC 3339 date-time string") from exc
+
+    prov = _require_object(doc["provenance"], "provenance")
+    _require_keys(prov, {"input_sha256", "producer"}, {"input_sha256", "input_uri", "producer"}, "provenance")
+    _check_sha256(prov["input_sha256"], "provenance.input_sha256")
+    if "input_uri" in prov and (not isinstance(prov["input_uri"], str) or not prov["input_uri"]):
+        raise ResultFormatError("provenance.input_uri must be a nonempty string")
+    producer = _require_object(prov["producer"], "provenance.producer")
+    _require_keys(producer, {"name", "version"}, {"name", "version", "source_sha256"}, "provenance.producer")
+    for key in ("name", "version"):
+        if not isinstance(producer[key], str) or not producer[key]:
+            raise ResultFormatError(f"provenance.producer.{key} must be a nonempty string")
+    if "source_sha256" in producer:
+        _check_sha256(producer["source_sha256"], "provenance.producer.source_sha256")
+
+    selection = _require_object(doc["selection"], "selection")
+    _require_keys(selection, {"field", "selector", "frame", "units"},
+                  {"field", "selector", "frame", "units"}, "selection")
+    for key in ("field", "selector"):
+        if not isinstance(selection[key], str) or not selection[key]:
+            raise ResultFormatError(f"selection.{key} must be a nonempty string")
+    frame = _require_object(selection["frame"], "selection.frame")
+    _require_keys(frame, {"id"}, {"id", "description"}, "selection.frame")
+    if not isinstance(frame["id"], str) or not frame["id"]:
+        raise ResultFormatError("selection.frame.id must be a nonempty string")
+    if "description" in frame and not isinstance(frame["description"], str):
+        raise ResultFormatError("selection.frame.description must be a string")
+    units = _require_object(selection["units"], "selection.units")
+    if not units or any(not isinstance(key, str) or not isinstance(value, str) or not value
+                        for key, value in units.items()):
+        raise ResultFormatError("selection.units must map one or more names to nonempty unit strings")
+
+    arrays = _require_object(doc["arrays"], "arrays")
+    for name, descriptor in arrays.items():
+        _check_name(name, "array name")
+        arr = _require_object(descriptor, f"arrays.{name}")
+        allowed = {"dtype", "shape", "order", "unit", "sha256", "data", "storage", "description"}
+        _require_keys(arr, {"dtype", "shape", "order", "unit", "sha256"}, allowed, f"arrays.{name}")
+        if arr["dtype"] != "float64" or arr["order"] != "row-major":
+            raise ResultFormatError(f"arrays.{name} must use float64 and row-major order")
+        dims = _shape_dims(arr["shape"], f"arrays.{name}.shape")
+        if not isinstance(arr["unit"], str) or not arr["unit"]:
+            raise ResultFormatError(f"arrays.{name}.unit must be a nonempty string")
+        expected_sha = _check_sha256(arr["sha256"], f"arrays.{name}.sha256")
+        has_data, has_storage = "data" in arr, "storage" in arr
+        if has_data == has_storage:
+            raise ResultFormatError(f"arrays.{name} must contain exactly one of data or storage")
+        if has_data:
+            values = _float64_values(arr["data"], dims, f"arrays.{name}")
+            actual_sha = array_sha256(values, dims)
+            if actual_sha != expected_sha:
+                raise ResultFormatError(f"arrays.{name}.sha256 does not match its data")
+        else:
+            storage = _require_object(arr["storage"], f"arrays.{name}.storage")
+            _require_keys(storage, {"format", "file", "dataset"}, {"format", "file", "dataset"},
+                          f"arrays.{name}.storage")
+            if storage["format"] != "hdf5":
+                raise ResultFormatError(f"arrays.{name}.storage.format must be 'hdf5'")
+            if not isinstance(storage["file"], str) or not HDF5_FILE_RE.fullmatch(storage["file"]):
+                raise ResultFormatError(f"arrays.{name}.storage.file must be a sibling .h5 filename")
+            if not isinstance(storage["dataset"], str) or not HDF5_DATASET_RE.fullmatch(storage["dataset"]):
+                raise ResultFormatError(f"arrays.{name}.storage.dataset is invalid")
+            if storage["dataset"] != f"/arrays/{name}":
+                raise ResultFormatError(f"arrays.{name}.storage.dataset must be /arrays/{name}")
+        if "description" in arr and not isinstance(arr["description"], str):
+            raise ResultFormatError(f"arrays.{name}.description must be a string")
+
+    quantities = _require_object(doc["quantities"], "quantities")
+    if not quantities:
+        raise ResultFormatError("quantities must contain at least one entry")
+    for name, quantity in quantities.items():
+        _check_name(name, "quantity name")
+        _validate_quantity(name, quantity, arrays)
+
+    if "metadata" in doc and not isinstance(doc["metadata"], dict):
+        raise ResultFormatError("metadata must be a JSON object")
+    return doc
+
+
+def read_json(path: str | os.PathLike[str]) -> dict[str, Any]:
+    """Read strict UTF-8 JSON and validate the qtaim.result.v1 envelope."""
+    try:
+        raw = Path(path).read_text(encoding="utf-8")
+        document = json.loads(raw, parse_constant=_reject_constant, object_pairs_hook=_unique_object)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise ResultFormatError(f"invalid UTF-8 JSON: {exc}") from exc
+    return validate_document(document)
+
+
+def _atomic_write_text(path: Path, text: str, overwrite: bool) -> None:
+    if path.exists() and not overwrite:
+        raise FileExistsError(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_name: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
+                                         prefix=f".{path.name}.", suffix=".tmp", delete=False) as stream:
+            temp_name = stream.name
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        if overwrite:
+            os.replace(temp_name, path)
+        else:
+            # A hard link publishes the complete file atomically and refuses to
+            # replace a path created by a concurrent writer.
+            os.link(temp_name, path)
+    finally:
+        if temp_name and os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def write_json(document: Any, path: str | os.PathLike[str], *, overwrite: bool = False) -> None:
+    """Validate and atomically write a strict RFC 8259 JSON envelope."""
+    doc = validate_document(document)
+    text = json.dumps(doc, ensure_ascii=False, allow_nan=False, sort_keys=True, indent=2) + "\n"
+    _atomic_write_text(Path(path), text, overwrite)
+
+
+def _load_h5py() -> tuple[Any, Any]:
+    try:
+        import h5py
+        import numpy as np
+    except ImportError as exc:
+        raise RuntimeError("HDF5 support needs h5py; install with: python -m pip install -r requirements-hdf5.txt") from exc
+    return h5py, np
+
+
+def _manifest_h5_path(manifest_path: Path, filename: str) -> Path:
+    if not HDF5_FILE_RE.fullmatch(filename):
+        raise ResultFormatError("HDF5 storage file must be a sibling .h5 filename")
+    return manifest_path.resolve().parent / filename
+
+
+def pack_hdf5(document: Any, manifest_path: str | os.PathLike[str], hdf5_filename: str,
+              *, overwrite: bool = False) -> dict[str, Any]:
+    """Move inline arrays to a new sibling HDF5 file and write the JSON manifest.
+
+    HDF5 sidecars are immutable once published. ``overwrite`` applies only to
+    the manifest, so callers must choose a fresh sidecar filename for each
+    packed generation.
+    """
+    doc = copy.deepcopy(validate_document(document))
+    h5py, np = _load_h5py()
+    manifest = Path(manifest_path)
+    h5_path = _manifest_h5_path(manifest, hdf5_filename)
+    if manifest.exists() and not overwrite:
+        raise FileExistsError(manifest)
+    if h5_path.exists():
+        raise FileExistsError(h5_path)
+    for name, descriptor in doc["arrays"].items():
+        if "data" not in descriptor:
+            raise ResultFormatError(f"arrays.{name} is already packed")
+
+    h5_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{h5_path.name}.", suffix=".tmp", dir=h5_path.parent)
+    os.close(fd)
+    temp_path = Path(temp_name)
+    published_identity: tuple[int, int] | None = None
+    try:
+        with h5py.File(temp_path, "w") as h5:
+            group = h5.create_group("arrays")
+            for name, descriptor in doc["arrays"].items():
+                values = _float64_values(descriptor["data"], descriptor["shape"], f"arrays.{name}")
+                dataset = group.create_dataset(name, data=np.asarray(values, dtype=np.dtype("<f8")).reshape(
+                    tuple(descriptor["shape"]), order="C"), dtype=np.dtype("<f8"))
+                dataset.attrs["unit"] = descriptor["unit"]
+                dataset.attrs["order"] = "row-major"
+                dataset.attrs["sha256"] = descriptor["sha256"]
+                descriptor["storage"] = {"format": "hdf5", "file": hdf5_filename,
+                                          "dataset": f"/arrays/{name}"}
+                del descriptor["data"]
+        # Linking a closed, fully written temporary file gives an atomic
+        # no-clobber publication on the same filesystem.
+        stat = temp_path.stat()
+        os.link(temp_path, h5_path)
+        published_identity = (stat.st_dev, stat.st_ino)
+        validate_document(doc)
+        write_json(doc, manifest, overwrite=overwrite)
+    except Exception:
+        if published_identity is not None:
+            try:
+                stat = h5_path.stat()
+            except FileNotFoundError:
+                pass
+            else:
+                if (stat.st_dev, stat.st_ino) == published_identity:
+                    h5_path.unlink()
+        raise
+    finally:
+        temp_path.unlink(missing_ok=True)
+    return doc
+
+
+def validate_hdf5(document: Any, manifest_path: str | os.PathLike[str]) -> dict[str, Any]:
+    """Validate a manifest and verify every referenced HDF5 dataset and digest."""
+    doc = validate_document(document)
+    h5py, np = _load_h5py()
+    manifest = Path(manifest_path)
+    opened: dict[Path, Any] = {}
+    try:
+        for name, descriptor in doc["arrays"].items():
+            if "storage" not in descriptor:
+                continue
+            storage = descriptor["storage"]
+            h5_path = _manifest_h5_path(manifest, storage["file"])
+            if h5_path not in opened:
+                if not h5_path.is_file():
+                    raise ResultFormatError(f"HDF5 file for arrays.{name} does not exist: {h5_path}")
+                opened[h5_path] = h5py.File(h5_path, "r")
+            h5 = opened[h5_path]
+            dataset_path = storage["dataset"]
+            current = ""
+            components = dataset_path.strip("/").split("/")
+            for index, component in enumerate(components):
+                current += f"/{component}"
+                link = h5.get(current, getlink=True)
+                if link is None:
+                    raise ResultFormatError(f"HDF5 dataset for arrays.{name} is missing: {dataset_path}")
+                if not isinstance(link, h5py.HardLink):
+                    raise ResultFormatError(f"HDF5 arrays.{name} must not use external or soft links")
+                node = h5.get(current)
+                if index < len(components) - 1 and not isinstance(node, h5py.Group):
+                    raise ResultFormatError(f"HDF5 arrays.{name} path has a non-group parent")
+            dataset = h5[dataset_path]
+            if not isinstance(dataset, h5py.Dataset):
+                raise ResultFormatError(f"HDF5 arrays.{name} path must name a dataset")
+            if dataset.external or dataset.is_virtual:
+                raise ResultFormatError(f"HDF5 arrays.{name} must store data locally")
+            if dataset.dtype.kind != "f" or dataset.dtype.itemsize != 8:
+                raise ResultFormatError(f"HDF5 arrays.{name} must be a float64 dataset")
+            if tuple(dataset.shape) != tuple(descriptor["shape"]):
+                raise ResultFormatError(f"HDF5 arrays.{name} shape does not match the manifest")
+            values = np.asarray(dataset[...], dtype=np.dtype("<f8")).reshape(-1, order="C").tolist()
+            values = _float64_values(values, descriptor["shape"], f"HDF5 arrays.{name}")
+            actual_sha = array_sha256(values, descriptor["shape"])
+            if actual_sha != descriptor["sha256"] or dataset.attrs.get("sha256") != actual_sha:
+                raise ResultFormatError(f"HDF5 arrays.{name} checksum does not match the manifest/dataset")
+            if dataset.attrs.get("unit") != descriptor["unit"] or dataset.attrs.get("order") != "row-major":
+                raise ResultFormatError(f"HDF5 arrays.{name} unit/order metadata does not match the manifest")
+    finally:
+        for h5 in opened.values():
+            h5.close()
+    return doc
+
+
+def unpack_hdf5(document: Any, manifest_path: str | os.PathLike[str]) -> dict[str, Any]:
+    """Return an inline-array copy of an HDF5-backed result manifest."""
+    doc = copy.deepcopy(validate_hdf5(document, manifest_path))
+    h5py, np = _load_h5py()
+    manifest = Path(manifest_path)
+    opened: dict[Path, Any] = {}
+    try:
+        for name, descriptor in doc["arrays"].items():
+            if "storage" not in descriptor:
+                continue
+            h5_path = _manifest_h5_path(manifest, descriptor["storage"]["file"])
+            if h5_path not in opened:
+                opened[h5_path] = h5py.File(h5_path, "r")
+            dataset = opened[h5_path][descriptor["storage"]["dataset"]]
+            values = np.asarray(dataset[...], dtype=np.dtype("<f8")).reshape(-1, order="C").tolist()
+            descriptor["data"] = _float64_values(values, descriptor["shape"], f"HDF5 arrays.{name}")
+            del descriptor["storage"]
+    finally:
+        for h5 in opened.values():
+            h5.close()
+    return validate_document(doc)
+
+
+def _cmd_validate(args: argparse.Namespace) -> int:
+    doc = read_json(args.input)
+    if any("storage" in desc for desc in doc["arrays"].values()):
+        validate_hdf5(doc, args.input)
+        print("valid qtaim.result.v1 JSON/HDF5 envelope")
+    else:
+        print("valid qtaim.result.v1 JSON envelope")
+    return 0
+
+
+def _cmd_pack(args: argparse.Namespace) -> int:
+    doc = read_json(args.input)
+    pack_hdf5(doc, args.output, args.hdf5, overwrite=args.force)
+    print(f"wrote packed manifest {args.output} and HDF5 arrays {args.hdf5}")
+    return 0
+
+
+def _cmd_unpack(args: argparse.Namespace) -> int:
+    doc = unpack_hdf5(read_json(args.input), args.input)
+    write_json(doc, args.output, overwrite=args.force)
+    print(f"wrote inline-array JSON envelope {args.output}")
+    return 0
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("validate", help="validate JSON and any referenced HDF5 arrays")
+    p.add_argument("input", type=Path)
+    p.set_defaults(func=_cmd_validate)
+    p = sub.add_parser("pack", help="move inline arrays into a sibling HDF5 file")
+    p.add_argument("input", type=Path, help="input envelope with inline arrays")
+    p.add_argument("output", type=Path, help="output HDF5-backed JSON manifest")
+    p.add_argument("--hdf5", required=True, help="sibling .h5 filename")
+    p.add_argument("--force", action="store_true", help="replace existing outputs")
+    p.set_defaults(func=_cmd_pack)
+    p = sub.add_parser("unpack", help="materialize HDF5 arrays into inline JSON")
+    p.add_argument("input", type=Path, help="input HDF5-backed manifest")
+    p.add_argument("output", type=Path, help="output inline JSON envelope")
+    p.add_argument("--force", action="store_true", help="replace an existing output")
+    p.set_defaults(func=_cmd_unpack)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except (OSError, ResultFormatError, RuntimeError) as exc:
+        parser.exit(2, f"error: {exc}\n")
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

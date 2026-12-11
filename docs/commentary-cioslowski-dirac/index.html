@@ -6,14 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/fonts/fonts.css">
-<title>The Cioslowski–Karwowski Dirac Boundary Problem and Four Complementary Resolutions · QTAIM</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>The Cioslowski–Karwowski Dirac Boundary Problem and Four Complementary Resolutions · AIM</title>
 <meta name="description" content="Collegial examination of Cioslowski and Karwowski's theorem that the standard four-component Dirac Lagrangian vanishes on shell and selects no zero-flux surface, alongside four complementary physical and algebraic resolutions across ℒchem." />
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -35,13 +33,14 @@ ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch
 li { line-height: 1.6; }
 a { color: var(--cm); }
 code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-math { font-family: "Noto Sans Math", "STIX Two Math", math; }
 math [mathvariant="bold"] { font-weight: 700; }
 math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
 header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -49,7 +48,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
 .dual-col.dyad { border-top: 2.5px solid var(--cm); }
 .dual-col.ga { border-top: 2.5px solid var(--atom); }
@@ -59,7 +58,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .callout.warm { border-left-color: var(--atom); }
 .callout.bridge { border-left-color: var(--diff); }
 .callout b { font-family: var(--display); font-weight: 600; }
-.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .compare-card h3 { color: var(--fg); }
 .compare-card p { font-size: 14.5px; color: var(--muted); }
@@ -83,7 +82,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .article { grid-template-columns: minmax(0, 1fr); }
 .diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -92,13 +92,20 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/" aria-current="page">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../research/">← Research</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/" aria-current="page">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/commentary-cioslowski-dirac/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Spacetime</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Relativistic Foundations of ℒ<sub>chem</sub></div>
@@ -174,744 +181,29 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <ol class="math-steps">
     <li><b>Pointwise vanishing on shell (Cioslowski and Karwowski 2001):</b> when <math><mi>ψ</mi></math> satisfies Dirac's equation <math><mrow><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo>=</mo><mo stretchy="false">[</mo><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo>+</mo><mo stretchy="false">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mi>φ</mi><mo stretchy="false">]</mo><mi>ψ</mi></mrow></math> and <math><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup></math> satisfies its conjugate, adding the two halves gives <math><mrow><msub><mi>ℒ</mi><mi>D</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math> at every point <math><mi>𝐫</mi></math>. Unlike <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, no real Laplacian density survives.</li>
     <li><b>Current-only Hermiticity defect:</b> across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>, the Hermiticity defect of <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> on <math><mi>ψ</mi></math> is <math><mrow><mo>−</mo><mi>i</mi><mi>c</mi><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">(</mo><mi>𝛂</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mo>−</mo><mi>i</mi><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>𝐣</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. In any stationary state, <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>, so this surface integral vanishes for <i>every</i> closed surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> and singles out none.</li>
-    <li><b>No-pair unique continuation (Bär and Strohmaier 2001):</b> in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, bound electronic states live in the positive-energy subspace <math><mrow><msub><mi>Λ</mi><mo lspace="0" rspace="0">+</mo></msub><mi>ψ</mi><mo>=</mo><mi>ψ</mi></mrow></math>. By Bär and Strohmaier's theorem for Dirac operators on connected manifolds, no nonzero positive-energy state can vanish on an open set. Cutting <math><mi>ψ</mi></math> sharply at <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> via <math><mrow><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ψ</mi></mrow></math> admixtures a small negative-energy collar measured quantitatively by <math><mrow><mn>2</mn><mo stretchy="false">‖</mo><msub><mi>P</mi><mo lspace="0" rspace="0">−</mo></msub><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ψ</mi><mo stretchy="false">‖</mo><mo>∼</mo><msqrt><msub><mi>λ</mi><mi>C</mi></msub></msqrt></mrow></math> on the Compton scale <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi><mo>≈</mo><mn>7.30</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>.</li>
+    <li><b>Unique continuation in a semibounded spectral subspace (Bär and Strohmaier 2001):</b> for a Dirac-type operator on a connected Riemannian manifold with a self-adjoint extension, an <math><msup><mi>L</mi><mn>2</mn></msup></math> section in a closed invariant subspace on which the extension is semibounded cannot vanish on a nonempty open set unless it vanishes everywhere (<a href="https://arxiv.org/abs/math-ph/0004002">primary text</a>). For the free one-particle Dirac operator this applies to its positive-energy subspace. Thus, if a nonzero positive-energy state is sharply truncated to a proper region with nonempty open exterior and the truncation is nonzero, the truncated state cannot remain entirely in the positive-energy subspace. This is qualitative: the theorem gives no magnitude or spatial profile for the negative-energy component and establishes no Compton-scale collar.</li>
   </ol>
 
   <figure class="diagram-box">
-    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 679.992 219.997" role="img" aria-label="Comparison between the second-order nonrelativistic kinetic difference, which integrates to zero over a region with a chosen zero-flux surface, and first-order Dirac current conservation alongside the Compton boundary collar" style="width:100%;height:auto;display:block;">
-<defs>
-<g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-0">
-<path d="M 8.234375 -2.84375 C 8.234375 -4.34375 7.46875 -5.046875 5.71875 -5.375 L 4.234375 -5.671875 C 2.84375 -5.9375 2.4375 -6.21875 2.4375 -6.90625 C 2.4375 -7.625 3.078125 -8.078125 4.078125 -8.078125 C 5.3125 -8.078125 6.078125 -7.546875 6.078125 -6.59375 L 7.890625 -6.59375 C 7.890625 -8.59375 6.484375 -9.640625 4.171875 -9.640625 C 1.890625 -9.640625 0.578125 -8.5625 0.578125 -6.71875 C 0.578125 -5.234375 1.328125 -4.546875 3.25 -4.171875 L 4.578125 -3.90625 C 5.875 -3.65625 6.359375 -3.375 6.359375 -2.609375 C 6.359375 -1.8125 5.625 -1.40625 4.453125 -1.40625 C 3.125 -1.40625 2.3125 -1.96875 2.3125 -2.984375 L 0.421875 -2.984375 C 0.421875 -0.953125 1.921875 0.15625 4.34375 0.15625 C 6.78125 0.15625 8.234375 -0.921875 8.234375 -2.84375 Z M 8.234375 -2.84375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-1">
-<path d="M 6.828125 -3.25 C 6.828125 -5.671875 5.609375 -7.140625 3.53125 -7.140625 C 1.515625 -7.140625 0.28125 -5.765625 0.28125 -3.421875 C 0.28125 -1.171875 1.515625 0.109375 3.5 0.109375 C 5.0625 0.109375 6.34375 -0.59375 6.75 -1.96875 L 4.953125 -1.96875 C 4.796875 -1.46875 4.21875 -1.28125 3.5625 -1.28125 C 2.703125 -1.28125 2.15625 -1.65625 2.109375 -3.03125 L 6.8125 -3.03125 Z M 4.921875 -4.234375 L 2.125 -4.234375 C 2.25 -5.21875 2.703125 -5.75 3.515625 -5.75 C 4.296875 -5.75 4.84375 -5.234375 4.921875 -4.234375 Z M 4.921875 -4.234375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-2">
-<path d="M 6.78125 -2.4375 L 5.046875 -2.4375 C 4.8125 -1.703125 4.453125 -1.359375 3.75 -1.359375 C 2.828125 -1.359375 2.265625 -2.09375 2.265625 -3.453125 C 2.265625 -4.75 2.59375 -5.671875 3.75 -5.671875 C 4.484375 -5.671875 4.84375 -5.3125 5.046875 -4.390625 L 6.78125 -4.390625 C 6.65625 -6.109375 5.515625 -7.140625 3.75 -7.140625 C 1.65625 -7.140625 0.4375 -5.84375 0.4375 -3.453125 C 0.4375 -1.140625 1.65625 0.109375 3.734375 0.109375 C 5.4375 0.109375 6.609375 -0.9375 6.78125 -2.4375 Z M 6.78125 -2.4375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-3">
-<path d="M 7.390625 -3.453125 C 7.390625 -5.84375 6.109375 -7.140625 3.90625 -7.140625 C 1.765625 -7.140625 0.453125 -5.8125 0.453125 -3.515625 C 0.453125 -1.203125 1.765625 0.109375 3.921875 0.109375 C 6.0625 0.109375 7.390625 -1.203125 7.390625 -3.453125 Z M 5.578125 -3.484375 C 5.578125 -2.171875 4.90625 -1.359375 3.921875 -1.359375 C 2.9375 -1.359375 2.28125 -2.171875 2.28125 -3.515625 C 2.28125 -4.84375 2.9375 -5.671875 3.921875 -5.671875 C 4.921875 -5.671875 5.578125 -4.859375 5.578125 -3.484375 Z M 5.578125 -3.484375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-4">
-<path d="M 7.09375 0 L 7.09375 -4.703125 C 7.09375 -6.25 6.234375 -7.140625 4.75 -7.140625 C 3.796875 -7.140625 3.15625 -6.78125 2.640625 -6 L 2.640625 -7.015625 L 0.8125 -7.015625 L 0.8125 0 L 2.640625 0 L 2.640625 -4.21875 C 2.640625 -5.046875 3.21875 -5.59375 4.109375 -5.59375 C 4.890625 -5.59375 5.28125 -5.15625 5.28125 -4.328125 L 5.28125 0 Z M 7.09375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-5">
-<path d="M 7.078125 0 L 7.078125 -9.484375 L 5.265625 -9.484375 L 5.265625 -6.109375 C 4.8125 -6.8125 4.203125 -7.140625 3.328125 -7.140625 C 1.65625 -7.140625 0.375 -5.609375 0.375 -3.5 C 0.375 -1.515625 1.46875 0.109375 3.328125 0.109375 C 4.203125 0.109375 4.8125 -0.203125 5.265625 -0.8125 L 5.265625 0 Z M 5.265625 -3.46875 C 5.265625 -2.203125 4.640625 -1.40625 3.734375 -1.40625 C 2.828125 -1.40625 2.203125 -2.203125 2.203125 -3.5 C 2.203125 -4.796875 2.828125 -5.609375 3.734375 -5.609375 C 4.65625 -5.609375 5.265625 -4.8125 5.265625 -3.46875 Z M 5.265625 -3.46875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-6">
-<path d="M 3.875 -2.6875 L 3.875 -4.453125 L 0.34375 -4.453125 L 0.34375 -2.6875 Z M 3.875 -2.6875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-7">
-<path d="M 4.8125 -5.28125 L 4.8125 -7.125 C 4.703125 -7.140625 4.640625 -7.140625 4.59375 -7.140625 C 3.75 -7.140625 3.03125 -6.59375 2.640625 -5.640625 L 2.640625 -7.015625 L 0.8125 -7.015625 L 0.8125 0 L 2.640625 0 L 2.640625 -3.734375 C 2.640625 -4.796875 3.171875 -5.328125 4.234375 -5.328125 C 4.4375 -5.328125 4.5625 -5.3125 4.8125 -5.28125 Z M 4.8125 -5.28125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-8">
-<path d="M 7.03125 0 L 7.03125 -4.703125 C 7.03125 -6.34375 6.078125 -7.140625 4.75 -7.140625 C 3.84375 -7.140625 3.203125 -6.765625 2.6875 -6 L 2.6875 -9.484375 L 0.875 -9.484375 L 0.875 0 L 2.6875 0 L 2.6875 -4.21875 C 2.6875 -5.015625 3.28125 -5.59375 4.09375 -5.59375 C 4.75 -5.59375 5.21875 -5.234375 5.21875 -4.296875 L 5.21875 0 Z M 7.03125 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-9">
-<path d="M 7.390625 -3.453125 C 7.390625 -5.84375 6.109375 -7.140625 3.90625 -7.140625 C 1.765625 -7.140625 0.453125 -5.8125 0.453125 -3.515625 C 0.453125 -1.203125 1.765625 0.109375 3.921875 0.109375 C 6.0625 0.109375 7.390625 -1.203125 7.390625 -3.453125 Z M 5.578125 -3.484375 C 5.578125 -2.171875 4.90625 -1.359375 3.921875 -1.359375 C 2.9375 -1.359375 2.28125 -2.171875 2.28125 -3.515625 C 2.28125 -4.84375 2.9375 -5.671875 3.921875 -5.671875 C 4.921875 -5.671875 5.578125 -4.859375 5.578125 -3.484375 Z M 3.515625 -8.03125 L 3.515625 -9.53125 L 1.890625 -9.53125 L 1.890625 -8.03125 Z M 6.0625 -8.03125 L 6.0625 -9.53125 L 4.421875 -9.53125 L 4.421875 -8.03125 Z M 6.0625 -8.03125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-10">
-<path d="M 2.6875 0 L 2.6875 -7.015625 L 0.875 -7.015625 L 0.875 0 Z M 2.71875 -7.859375 L 2.71875 -9.6875 L 0.890625 -9.6875 L 0.890625 -7.859375 Z M 2.71875 -7.859375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-11">
-<path d="M 7.03125 0.234375 L 7.03125 -7.015625 L 5.296875 -7.015625 L 5.296875 -5.9375 C 4.765625 -6.765625 4.15625 -7.140625 3.359375 -7.140625 C 1.6875 -7.140625 0.4375 -5.609375 0.4375 -3.4375 C 0.4375 -1.25 1.59375 0.109375 3.3125 0.109375 C 4.140625 0.109375 4.625 -0.125 5.296875 -0.8125 L 5.296875 0.234375 C 5.296875 1.078125 4.671875 1.65625 3.75 1.65625 C 3.0625 1.65625 2.609375 1.375 2.46875 0.84375 L 0.578125 0.84375 C 0.609375 1.984375 1.765625 2.828125 3.6875 2.828125 C 5.8125 2.828125 7.03125 1.890625 7.03125 0.234375 Z M 5.328125 -3.453125 C 5.328125 -2.1875 4.671875 -1.40625 3.71875 -1.40625 C 2.859375 -1.40625 2.265625 -2.1875 2.265625 -3.453125 C 2.265625 -4.78125 2.859375 -5.609375 3.75 -5.609375 C 4.65625 -5.609375 5.328125 -4.765625 5.328125 -3.453125 Z M 5.328125 -3.453125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-12">
-<path d="M 3.78125 -9.28125 L 2.515625 -9.28125 L -0.15625 0.1875 L 1.109375 0.1875 Z M 3.78125 -9.28125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-13">
-<path d="M 6.6875 -6.484375 C 6.6875 -8.265625 5.46875 -9.40625 3.53125 -9.40625 C 1.625 -9.40625 0.5 -8.28125 0.5 -6.328125 C 0.5 -6.25 0.5 -6.15625 0.515625 -6 L 2.265625 -6 L 2.265625 -6.3125 C 2.265625 -7.328125 2.75 -7.9375 3.578125 -7.9375 C 4.375 -7.9375 4.875 -7.375 4.875 -6.453125 C 4.875 -5.4375 4.546875 -5.03125 2.515625 -3.59375 C 0.96875 -2.515625 0.484375 -1.703125 0.390625 0 L 6.65625 0 L 6.65625 -1.625 L 2.75 -1.625 C 2.984375 -2.125 3.28125 -2.375 4.625 -3.359375 C 6.234375 -4.53125 6.6875 -5.234375 6.6875 -6.484375 Z M 6.6875 -6.484375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-14">
-<path d="M 3.9375 2.59375 C 2.5625 -0.078125 2.125 -1.53125 2.125 -3.4375 C 2.125 -5.34375 2.5625 -6.828125 3.9375 -9.484375 L 2.640625 -9.484375 C 1.140625 -7.234375 0.515625 -5.4375 0.515625 -3.4375 C 0.515625 -1.4375 1.140625 0.34375 2.640625 2.59375 Z M 3.9375 2.59375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-15">
-<path d="M 2.78125 -0.109375 L 2.78125 -1.890625 L 0.828125 -1.890625 L 0.828125 0 L 1.953125 0 L 1.953125 0.03125 C 1.953125 0.921875 1.59375 1.375 0.828125 1.53125 L 0.828125 2.265625 C 1.359375 2.203125 1.734375 2.046875 2.078125 1.78125 C 2.59375 1.375 2.78125 0.890625 2.78125 -0.109375 Z M 2.78125 -0.109375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-16">
-<path d="M 8.484375 0 L 5.453125 -4.84375 L 8.375 -9.484375 L 6.109375 -9.484375 L 4.375 -6.359375 L 2.703125 -9.484375 L 0.390625 -9.484375 L 3.28125 -4.765625 L 0.28125 0 L 2.546875 0 L 4.359375 -3.28125 L 6.171875 0 Z M 8.484375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-17">
-<path d="M 8.90625 -3.234375 L 7 -3.234375 C 6.890625 -2.03125 6.125 -1.484375 4.90625 -1.484375 C 3.40625 -1.484375 2.515625 -2.640625 2.515625 -4.703125 C 2.515625 -6.796875 3.4375 -7.96875 4.984375 -7.96875 C 6.03125 -7.96875 6.71875 -7.484375 7 -6.265625 L 8.859375 -6.265625 C 8.703125 -8.453125 7.046875 -9.640625 4.90625 -9.640625 C 2.234375 -9.640625 0.578125 -7.796875 0.578125 -4.734375 C 0.578125 -1.6875 2.21875 0.15625 4.859375 0.15625 C 7.21875 0.15625 8.78125 -1.0625 8.90625 -3.234375 Z M 8.90625 -3.234375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-18">
-<path d="M 3.703125 -3.4375 C 3.703125 -5.4375 3.078125 -7.234375 1.59375 -9.484375 L 0.28125 -9.484375 C 1.65625 -6.796875 2.109375 -5.34375 2.109375 -3.4375 C 2.109375 -1.53125 1.65625 -0.046875 0.28125 2.59375 L 1.59375 2.59375 C 3.078125 0.34375 3.703125 -1.4375 3.703125 -3.4375 Z M 3.703125 -3.4375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-19">
-<path d="M 7.625 -7.859375 L 7.625 -9.484375 L 0.96875 -9.484375 L 0.96875 0 L 2.90625 0 L 2.90625 -4.078125 L 7.0625 -4.078125 L 7.0625 -5.703125 L 2.90625 -5.703125 L 2.90625 -7.859375 Z M 7.625 -7.859375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-20">
-<path d="M 6.765625 -2.078125 L 6.765625 -2.171875 C 6.765625 -2.984375 6.3125 -3.578125 5.375 -3.84375 L 3.078125 -4.515625 C 2.578125 -4.65625 2.4375 -4.765625 2.4375 -5.0625 C 2.4375 -5.453125 2.859375 -5.703125 3.5 -5.703125 C 4.375 -5.703125 4.796875 -5.390625 4.8125 -4.765625 L 6.5625 -4.765625 C 6.53125 -6.234375 5.390625 -7.140625 3.515625 -7.140625 C 1.734375 -7.140625 0.625 -6.234375 0.625 -4.796875 C 0.625 -3.9375 0.859375 -3.46875 2.15625 -3.0625 L 4.328125 -2.390625 C 4.78125 -2.25 4.9375 -2.109375 4.9375 -1.90625 C 4.9375 -1.484375 4.4375 -1.3125 3.59375 -1.3125 C 2.75 -1.3125 2.3125 -1.46875 2.15625 -2.21875 L 0.375 -2.21875 C 0.421875 -0.6875 1.5625 0.109375 3.6875 0.109375 C 5.671875 0.109375 6.765625 -0.65625 6.765625 -2.078125 Z M 6.765625 -2.078125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-21">
-<path d="M 3.90625 0 L 3.90625 -1.28125 C 3.734375 -1.25 3.625 -1.234375 3.5 -1.234375 C 3.015625 -1.234375 2.90625 -1.375 2.90625 -2 L 2.90625 -5.671875 L 3.90625 -5.671875 L 3.90625 -6.875 L 2.90625 -6.875 L 2.90625 -8.765625 L 1.078125 -8.765625 L 1.078125 -6.875 L 0.1875 -6.875 L 0.1875 -5.671875 L 1.078125 -5.671875 L 1.078125 -1.515625 C 1.078125 -0.40625 1.65625 0.046875 2.859375 0.046875 C 3.265625 0.046875 3.59375 0.015625 3.90625 0 Z M 3.90625 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-22">
-<path d="M 6.78125 -2.046875 L 6.78125 -3.546875 L 5.828125 -3.546875 L 5.828125 -9.21875 L 3.671875 -9.21875 L 0.3125 -3.578125 L 0.3125 -2.046875 L 4 -2.046875 L 4 0 L 5.828125 0 L 5.828125 -2.046875 Z M 4 -3.546875 L 1.59375 -3.546875 L 4 -7.484375 Z M 4 -3.546875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-23">
-<path d="M 8.859375 -4.75 C 8.859375 -6.203125 8.453125 -7.484375 7.703125 -8.390625 C 7.0625 -9.15625 6.15625 -9.484375 4.703125 -9.484375 L 1 -9.484375 L 1 0 L 4.703125 0 C 6.15625 0 7.046875 -0.34375 7.703125 -1.109375 C 8.4375 -1.984375 8.859375 -3.28125 8.859375 -4.75 Z M 6.90625 -4.734375 C 6.90625 -2.65625 6.171875 -1.625 4.703125 -1.625 L 2.953125 -1.625 L 2.953125 -7.859375 L 4.703125 -7.859375 C 6.171875 -7.859375 6.90625 -6.828125 6.90625 -4.734375 Z M 6.90625 -4.734375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-24">
-<path d="M 6.8125 0 L 6.8125 -0.21875 C 6.484375 -0.515625 6.390625 -0.71875 6.390625 -1.078125 L 6.390625 -4.984375 C 6.390625 -6.40625 5.421875 -7.140625 3.515625 -7.140625 C 1.625 -7.140625 0.640625 -6.328125 0.515625 -4.703125 L 2.28125 -4.703125 C 2.359375 -5.4375 2.671875 -5.671875 3.5625 -5.671875 C 4.265625 -5.671875 4.609375 -5.4375 4.609375 -4.96875 C 4.609375 -4.21875 4.0625 -4.296875 3.15625 -4.140625 L 2.4375 -4.015625 C 1.046875 -3.765625 0.359375 -3.171875 0.359375 -1.890625 C 0.359375 -0.53125 1.328125 0.109375 2.5 0.109375 C 3.28125 0.109375 3.984375 -0.21875 4.625 -0.890625 C 4.625 -0.515625 4.671875 -0.203125 4.84375 0 Z M 4.609375 -3 C 4.609375 -1.953125 4.09375 -1.359375 3.171875 -1.359375 C 2.5625 -1.359375 2.1875 -1.59375 2.1875 -2.109375 C 2.1875 -2.640625 2.46875 -2.828125 3.21875 -2.984375 L 3.84375 -3.09375 C 4.328125 -3.1875 4.40625 -3.21875 4.609375 -3.3125 Z M 4.609375 -3 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-25">
-<path d="M 2.6875 0 L 2.6875 -9.484375 L 0.875 -9.484375 L 0.875 0 Z M 2.6875 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-26">
-<path d="M 9.953125 -7.015625 L 8.078125 -7.015625 L 7 -2.109375 L 5.953125 -7.015625 L 4.140625 -7.015625 L 3.0625 -2.109375 L 1.953125 -7.015625 L 0.0625 -7.015625 L 2.046875 0 L 3.90625 0 L 5.03125 -4.953125 L 6.078125 0 L 7.96875 0 Z M 9.953125 -7.015625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-27">
-<path d="M 7.125 0 L 4.5625 -4.375 L 6.953125 -7.015625 L 4.890625 -7.015625 L 2.59375 -4.296875 L 2.59375 -9.484375 L 0.765625 -9.484375 L 0.765625 0 L 2.59375 0 L 2.59375 -2.296875 L 3.3125 -3.09375 L 4.984375 0 Z M 7.125 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-28">
-<path d="M 7.234375 -2.6875 L 7.234375 -4.046875 L -0.109375 -4.046875 L -0.109375 -2.6875 Z M 7.234375 -2.6875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-0-29">
-<path d="M 9.328125 0 L 5.140625 -5.390625 L 8.921875 -9.484375 L 6.609375 -9.484375 L 2.90625 -5.3125 L 2.90625 -9.484375 L 0.96875 -9.484375 L 0.96875 0 L 2.90625 0 L 2.90625 -3.171875 L 3.890625 -4.1875 L 7 0 Z M 9.328125 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-1-0">
-<path d="M 9.46875 -7.890625 C 9.53125 -8.15625 9.484375 -8.390625 9.34375 -8.5625 C 9.15625 -8.828125 8.796875 -8.90625 8.390625 -8.90625 C 7.71875 -8.90625 6.984375 -8.703125 6.375 -8.234375 C 5.921875 -7.90625 5.515625 -7.46875 5.203125 -7.015625 C 4.796875 -6.453125 4.578125 -5.859375 4.34375 -5.234375 C 3.984375 -4.328125 3.359375 -2.984375 2.84375 -2.59375 C 2.609375 -2.40625 2.3125 -2.203125 2.09375 -2.0625 C 1.90625 -1.953125 1.53125 -1.734375 1.359375 -1.515625 C 0.921875 -1 0.65625 -0.578125 0.515625 -0.140625 L 0.734375 0.078125 C 0.921875 -0.265625 1.203125 -0.671875 1.515625 -1.046875 C 1.71875 -1.28125 2.203125 -1.5 2.5 -1.5 C 2.828125 -1.5 3.4375 -1.21875 4.15625 -0.65625 C 4.4375 -0.390625 4.625 -0.265625 5.109375 -0.078125 C 5.359375 0.03125 5.9375 0.09375 6.25 0.09375 C 6.8125 0.09375 7.234375 -0.234375 7.703125 -0.625 C 8.328125 -1.15625 8.59375 -1.890625 8.78125 -2.625 C 8.796875 -2.765625 8.890625 -3.15625 8.890625 -3.375 L 8.5625 -3.3125 C 8.546875 -3.140625 8.484375 -2.828125 8.4375 -2.59375 C 8.3125 -2.109375 8.15625 -1.8125 7.8125 -1.4375 C 7.46875 -1.09375 7.15625 -0.9375 6.734375 -0.9375 C 6.453125 -0.9375 6.171875 -1 5.921875 -1.078125 C 5.546875 -1.1875 4.8125 -1.515625 4.546875 -1.734375 C 4.546875 -1.734375 4.015625 -2.203125 2.984375 -2.203125 L 2.953125 -2.28125 C 3.203125 -2.40625 3.515625 -2.640625 3.828125 -2.921875 C 4.109375 -3.1875 4.4375 -3.5625 4.625 -3.9375 C 5 -4.546875 5.21875 -5.015625 5.4375 -5.5625 C 5.671875 -6.15625 6.046875 -7 6.296875 -7.46875 C 6.453125 -7.765625 6.609375 -7.90625 6.890625 -8.125 C 7.15625 -8.34375 7.453125 -8.46875 7.71875 -8.46875 C 7.96875 -8.46875 8.109375 -8.40625 8.234375 -8.25 C 8.3125 -8.109375 8.390625 -7.859375 8.34375 -7.671875 C 8.3125 -7.53125 8.25 -7.3125 8.3125 -7.25 C 8.390625 -7.15625 8.515625 -7.09375 8.671875 -7.09375 C 8.671875 -7.09375 9.265625 -7.109375 9.46875 -7.890625 Z M 9.46875 -7.890625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-2-0">
-<path d="M 5.671875 -1.890625 C 5.671875 -2.6875 5.296875 -3.171875 4.453125 -3.5 C 5.0625 -3.78125 5.375 -4.28125 5.375 -4.953125 C 5.375 -5.90625 4.671875 -6.625 3.40625 -6.625 L 0.71875 -6.625 L 0.71875 0 L 3.703125 0 C 4.90625 0 5.671875 -0.796875 5.671875 -1.890625 Z M 4.53125 -4.828125 C 4.53125 -4.15625 4.140625 -3.78125 3.203125 -3.78125 L 1.5625 -3.78125 L 1.5625 -5.890625 L 3.203125 -5.890625 C 4.140625 -5.890625 4.53125 -5.5 4.53125 -4.828125 Z M 4.8125 -1.875 C 4.8125 -1.25 4.421875 -0.75 3.625 -0.75 L 1.5625 -0.75 L 1.5625 -3.03125 L 3.625 -3.03125 C 4.421875 -3.03125 4.8125 -2.53125 4.8125 -1.875 Z M 4.8125 -1.875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-2-1">
-<path d="M 6.75 -3.203125 C 6.75 -5.34375 5.484375 -6.796875 3.53125 -6.796875 C 1.640625 -6.796875 0.34375 -5.34375 0.34375 -3.265625 C 0.34375 -1.1875 1.640625 0.15625 3.546875 0.15625 C 5.5 0.15625 6.75 -1.265625 6.75 -3.203125 Z M 5.90625 -3.234375 C 5.90625 -1.625 4.953125 -0.578125 3.546875 -0.578125 C 2.140625 -0.578125 1.1875 -1.625 1.1875 -3.265625 C 1.1875 -4.90625 2.140625 -6.046875 3.53125 -6.046875 C 4.96875 -6.046875 5.90625 -4.90625 5.90625 -3.234375 Z M 5.90625 -3.234375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-0">
-<path d="M 8.734375 -8 C 8.734375 -8.03125 8.71875 -8.109375 8.609375 -8.109375 C 8.578125 -8.109375 8.5625 -8.09375 8.4375 -7.96875 L 7.640625 -7.078125 C 7.53125 -7.25 7 -8.109375 5.734375 -8.109375 C 3.15625 -8.109375 0.578125 -5.5625 0.578125 -2.890625 C 0.578125 -1.0625 1.84375 0.25 3.71875 0.25 C 4.21875 0.25 4.734375 0.15625 5.15625 -0.015625 C 5.734375 -0.25 5.953125 -0.5 6.15625 -0.71875 C 6.25 -0.4375 6.5625 -0.015625 6.671875 -0.015625 C 6.734375 -0.015625 6.75 -0.0625 6.75 -0.0625 C 6.765625 -0.078125 6.890625 -0.515625 6.953125 -0.765625 L 7.171875 -1.640625 C 7.203125 -1.84375 7.265625 -2.03125 7.3125 -2.234375 C 7.4375 -2.75 7.453125 -2.765625 8.109375 -2.78125 C 8.171875 -2.78125 8.296875 -2.796875 8.296875 -3.015625 C 8.296875 -3.09375 8.234375 -3.140625 8.140625 -3.140625 C 7.875 -3.140625 7.203125 -3.109375 6.9375 -3.109375 L 5.328125 -3.140625 C 5.21875 -3.140625 5.078125 -3.140625 5.078125 -2.90625 C 5.078125 -2.78125 5.171875 -2.78125 5.421875 -2.78125 C 5.421875 -2.78125 5.765625 -2.78125 6.03125 -2.765625 C 6.34375 -2.71875 6.390625 -2.6875 6.390625 -2.546875 C 6.390625 -2.4375 6.265625 -1.921875 6.15625 -1.5 C 5.828125 -0.234375 4.328125 -0.109375 3.9375 -0.109375 C 2.828125 -0.109375 1.625 -0.765625 1.625 -2.515625 C 1.625 -2.875 1.734375 -4.765625 2.9375 -6.265625 C 3.5625 -7.046875 4.6875 -7.75 5.8125 -7.75 C 6.984375 -7.75 7.671875 -6.859375 7.671875 -5.53125 C 7.671875 -5.078125 7.640625 -5.0625 7.640625 -4.9375 C 7.640625 -4.828125 7.765625 -4.828125 7.8125 -4.828125 C 7.953125 -4.828125 7.953125 -4.859375 8.015625 -5.0625 Z M 8.734375 -8 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-1">
-<path d="M 8.296875 -2.875 C 8.296875 -3 8.203125 -3.109375 8.078125 -3.109375 L 0.875 -3.109375 C 0.75 -3.109375 0.640625 -3 0.640625 -2.875 C 0.640625 -2.75 0.75 -2.640625 0.875 -2.640625 L 8.078125 -2.640625 C 8.203125 -2.640625 8.296875 -2.75 8.296875 -2.875 Z M 8.296875 -2.875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-2">
-<path d="M 10.21875 -7.734375 C 10.21875 -7.78125 10.1875 -7.859375 10.09375 -7.859375 C 9.84375 -7.859375 9.5625 -7.8125 9.28125 -7.8125 C 8.859375 -7.8125 8.421875 -7.859375 8 -7.859375 C 7.921875 -7.859375 7.78125 -7.859375 7.78125 -7.625 C 7.78125 -7.546875 7.84375 -7.515625 7.921875 -7.5 C 8.171875 -7.46875 8.28125 -7.421875 8.28125 -7.25 C 8.28125 -7.046875 7.9375 -6.78125 7.859375 -6.734375 L 3.375 -3.28125 L 4.296875 -6.96875 C 4.40625 -7.390625 4.421875 -7.5 5.265625 -7.5 C 5.546875 -7.5 5.65625 -7.5 5.65625 -7.734375 C 5.65625 -7.828125 5.5625 -7.859375 5.5 -7.859375 L 4.03125 -7.8125 L 2.546875 -7.859375 C 2.46875 -7.859375 2.3125 -7.859375 2.3125 -7.640625 C 2.3125 -7.5 2.421875 -7.5 2.640625 -7.5 C 2.796875 -7.5 3 -7.484375 3.140625 -7.46875 C 3.328125 -7.453125 3.390625 -7.421875 3.390625 -7.296875 C 3.390625 -7.25 3.375 -7.203125 3.34375 -7.078125 L 1.8125 -0.890625 C 1.6875 -0.453125 1.671875 -0.359375 0.765625 -0.359375 C 0.5625 -0.359375 0.4375 -0.359375 0.4375 -0.140625 C 0.4375 0 0.578125 0 0.609375 0 L 2.0625 -0.03125 L 2.8125 -0.015625 C 3.0625 -0.015625 3.3125 0 3.546875 0 C 3.640625 0 3.78125 0 3.78125 -0.234375 C 3.78125 -0.359375 3.6875 -0.359375 3.46875 -0.359375 C 3.03125 -0.359375 2.71875 -0.359375 2.71875 -0.5625 C 2.71875 -0.640625 2.78125 -0.890625 2.8125 -1.0625 L 3.28125 -2.875 L 4.984375 -4.203125 L 6.328125 -1.109375 C 6.46875 -0.8125 6.46875 -0.78125 6.46875 -0.71875 C 6.46875 -0.375 5.96875 -0.359375 5.859375 -0.359375 C 5.734375 -0.359375 5.609375 -0.359375 5.609375 -0.125 C 5.609375 0 5.765625 0 5.765625 0 C 6.234375 0 6.71875 -0.03125 7.171875 -0.03125 C 7.421875 -0.03125 8.046875 0 8.296875 0 C 8.359375 0 8.515625 0 8.515625 -0.234375 C 8.515625 -0.359375 8.390625 -0.359375 8.28125 -0.359375 C 7.8125 -0.375 7.65625 -0.46875 7.484375 -0.875 L 5.859375 -4.640625 C 5.84375 -4.6875 5.796875 -4.765625 5.796875 -4.8125 C 5.796875 -4.8125 6 -4.984375 6.125 -5.078125 L 8.140625 -6.625 C 9.21875 -7.421875 9.671875 -7.46875 10.015625 -7.5 C 10.109375 -7.515625 10.21875 -7.515625 10.21875 -7.734375 Z M 10.21875 -7.734375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-3">
-<path d="M 8.296875 -3.984375 C 8.296875 -4.109375 8.203125 -4.21875 8.078125 -4.21875 L 0.875 -4.21875 C 0.75 -4.21875 0.640625 -4.109375 0.640625 -3.984375 C 0.640625 -3.859375 0.75 -3.765625 0.875 -3.765625 L 8.078125 -3.765625 C 8.203125 -3.765625 8.296875 -3.859375 8.296875 -3.984375 Z M 8.296875 -1.765625 C 8.296875 -1.890625 8.203125 -1.984375 8.078125 -1.984375 L 0.875 -1.984375 C 0.75 -1.984375 0.640625 -1.890625 0.640625 -1.765625 C 0.640625 -1.640625 0.75 -1.53125 0.875 -1.53125 L 8.078125 -1.53125 C 8.203125 -1.53125 8.296875 -1.640625 8.296875 -1.765625 Z M 8.296875 -1.765625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-4">
-<path d="M 9.03125 -7.765625 C 9.03125 -7.859375 8.953125 -7.859375 8.78125 -7.859375 L 0.796875 -7.859375 C 0.609375 -7.859375 0.546875 -7.859375 0.546875 -7.765625 C 0.546875 -7.765625 0.546875 -7.734375 0.59375 -7.625 L 4.484375 0.171875 C 4.5625 0.328125 4.59375 0.375 4.78125 0.375 C 4.984375 0.375 5 0.328125 5.078125 0.171875 L 8.96875 -7.625 C 9.03125 -7.734375 9.03125 -7.765625 9.03125 -7.765625 Z M 8.28125 -7.03125 L 5.125 -0.703125 L 1.953125 -7.03125 Z M 8.28125 -7.03125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-5">
-<path d="M 5.765625 -3.203125 C 5.765625 -4.421875 5.015625 -5.078125 4.171875 -5.078125 C 3.0625 -5.078125 1.84375 -3.9375 1.5 -2.53125 L 0.375 1.984375 C 0.34375 2.125 0.34375 2.171875 0.34375 2.171875 C 0.34375 2.34375 0.46875 2.484375 0.671875 2.484375 C 0.90625 2.484375 1.046875 2.28125 1.0625 2.25 C 1.125 2.140625 1.5 0.59375 1.8125 -0.640625 C 2.03125 -0.1875 2.40625 0.125 2.9375 0.125 C 4.296875 0.125 5.765625 -1.5 5.765625 -3.203125 Z M 4.9375 -3.703125 C 4.9375 -3.078125 4.609375 -1.78125 4.296875 -1.21875 C 3.921875 -0.5 3.375 -0.125 2.9375 -0.125 C 2.125 -0.125 1.9375 -1.046875 1.9375 -1.15625 C 1.9375 -1.203125 2 -1.421875 2.03125 -1.578125 C 2.359375 -2.859375 2.46875 -3.28125 2.71875 -3.734375 C 3.21875 -4.578125 3.796875 -4.828125 4.15625 -4.828125 C 4.578125 -4.828125 4.9375 -4.5 4.9375 -3.703125 Z M 4.9375 -3.703125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-6">
-<path d="M 2.203125 -2.875 C 2.203125 -3.203125 1.9375 -3.484375 1.59375 -3.484375 C 1.265625 -3.484375 0.984375 -3.203125 0.984375 -2.875 C 0.984375 -2.546875 1.265625 -2.265625 1.59375 -2.265625 C 1.9375 -2.265625 2.203125 -2.546875 2.203125 -2.875 Z M 2.203125 -2.875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-7">
-<path d="M 5.296875 -3.6875 C 5.296875 -4.59375 5.234375 -5.515625 4.828125 -6.375 C 4.296875 -7.46875 3.359375 -7.65625 2.875 -7.65625 C 2.1875 -7.65625 1.34375 -7.359375 0.875 -6.296875 C 0.5 -5.5 0.453125 -4.59375 0.453125 -3.6875 C 0.453125 -2.8125 0.5 -1.78125 0.96875 -0.90625 C 1.453125 0.015625 2.296875 0.25 2.859375 0.25 C 3.484375 0.25 4.359375 0.015625 4.859375 -1.078125 C 5.234375 -1.875 5.296875 -2.765625 5.296875 -3.6875 Z M 4.328125 -3.8125 C 4.328125 -2.953125 4.328125 -2.171875 4.203125 -1.4375 C 4.03125 -0.34375 3.375 0 2.859375 0 C 2.421875 0 1.734375 -0.28125 1.53125 -1.390625 C 1.40625 -2.078125 1.40625 -3.140625 1.40625 -3.8125 C 1.40625 -4.546875 1.40625 -5.3125 1.5 -5.9375 C 1.71875 -7.296875 2.578125 -7.40625 2.859375 -7.40625 C 3.25 -7.40625 4 -7.203125 4.21875 -6.0625 C 4.328125 -5.421875 4.328125 -4.546875 4.328125 -3.8125 Z M 4.328125 -3.8125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-8">
-<path d="M 10.796875 -2.875 C 10.796875 -2.9375 10.75 -3 10.6875 -3.03125 C 9.859375 -3.25 9.15625 -3.71875 8.53125 -4.25 C 8.03125 -4.703125 7.59375 -5.25 7.296875 -5.859375 C 7.25 -5.9375 7.171875 -5.984375 7.078125 -5.984375 C 6.953125 -5.984375 6.859375 -5.875 6.859375 -5.75 C 6.859375 -5.71875 6.859375 -5.6875 6.875 -5.640625 C 7.15625 -5.125 7.5 -4.640625 7.90625 -4.21875 L 0.921875 -4.21875 C 0.796875 -4.21875 0.6875 -4.109375 0.6875 -3.984375 C 0.6875 -3.859375 0.796875 -3.765625 0.921875 -3.765625 L 8.40625 -3.765625 C 8.859375 -3.390625 9.375 -3.09375 9.921875 -2.875 C 9.375 -2.65625 8.859375 -2.359375 8.40625 -1.984375 L 0.921875 -1.984375 C 0.796875 -1.984375 0.6875 -1.890625 0.6875 -1.765625 C 0.6875 -1.640625 0.796875 -1.53125 0.921875 -1.53125 L 7.90625 -1.53125 C 7.5 -1.109375 7.15625 -0.625 6.875 -0.109375 C 6.859375 -0.0625 6.859375 -0.03125 6.859375 0 C 6.859375 0.125 6.953125 0.234375 7.078125 0.234375 C 7.171875 0.234375 7.25 0.1875 7.296875 0.109375 C 7.59375 -0.5 8.03125 -1.046875 8.53125 -1.5 C 9.15625 -2.03125 9.859375 -2.5 10.6875 -2.71875 C 10.75 -2.75 10.796875 -2.8125 10.796875 -2.875 Z M 10.796875 -2.875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-9">
-<path d="M 3.8125 2.734375 C 3.8125 2.703125 3.796875 2.671875 3.765625 2.640625 C 2.578125 1.75 1.78125 -0.546875 1.78125 -2.390625 L 1.78125 -3.359375 C 1.78125 -5.203125 2.578125 -7.5 3.765625 -8.390625 C 3.796875 -8.421875 3.8125 -8.453125 3.8125 -8.484375 C 3.8125 -8.546875 3.765625 -8.609375 3.703125 -8.609375 C 3.6875 -8.609375 3.65625 -8.59375 3.640625 -8.578125 C 2.375 -7.625 1.15625 -5.328125 1.15625 -3.359375 L 1.15625 -2.390625 C 1.15625 -0.421875 2.375 1.875 3.640625 2.828125 C 3.65625 2.84375 3.6875 2.859375 3.703125 2.859375 C 3.765625 2.859375 3.8125 2.796875 3.8125 2.734375 Z M 3.8125 2.734375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-10">
-<path d="M 7.78125 -1.859375 L 7.5 -1.859375 C 7.4375 -1.5625 7.390625 -1.296875 7.296875 -1.03125 C 7.234375 -0.84375 7.203125 -0.75 6.53125 -0.75 L 5.609375 -0.75 C 5.765625 -1.390625 6.125 -1.9375 6.640625 -2.703125 C 7.171875 -3.515625 7.640625 -4.3125 7.640625 -5.21875 C 7.640625 -6.8125 6.09375 -8.109375 4.15625 -8.109375 C 2.171875 -8.109375 0.640625 -6.796875 0.640625 -5.21875 C 0.640625 -4.3125 1.109375 -3.515625 1.65625 -2.703125 C 2.15625 -1.9375 2.53125 -1.390625 2.671875 -0.75 L 1.765625 -0.75 C 1.09375 -0.75 1.0625 -0.84375 1 -1.015625 C 0.90625 -1.28125 0.84375 -1.578125 0.796875 -1.859375 L 0.5 -1.859375 L 0.890625 0 L 2.71875 0 C 2.984375 0 3.015625 0 3.015625 -0.234375 C 3.015625 -1.046875 2.65625 -2.0625 2.390625 -2.796875 C 2.15625 -3.46875 1.828125 -4.375 1.828125 -5.234375 C 1.828125 -7.078125 3.09375 -7.859375 4.140625 -7.859375 C 5.25 -7.859375 6.46875 -7.03125 6.46875 -5.234375 C 6.46875 -4.375 6.15625 -3.5 5.8125 -2.546875 C 5.640625 -2.0625 5.28125 -1.03125 5.28125 -0.234375 C 5.28125 0 5.3125 0 5.578125 0 L 7.40625 0 Z M 7.78125 -1.859375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-11">
-<path d="M 3.3125 -2.390625 L 3.3125 -3.359375 C 3.3125 -5.328125 2.109375 -7.625 0.84375 -8.578125 C 0.8125 -8.59375 0.796875 -8.609375 0.765625 -8.609375 C 0.71875 -8.609375 0.65625 -8.546875 0.65625 -8.484375 C 0.65625 -8.453125 0.671875 -8.421875 0.703125 -8.390625 C 1.890625 -7.5 2.6875 -5.203125 2.6875 -3.359375 L 2.6875 -2.390625 C 2.6875 -0.546875 1.890625 1.75 0.703125 2.640625 C 0.671875 2.671875 0.65625 2.703125 0.65625 2.734375 C 0.65625 2.796875 0.71875 2.859375 0.765625 2.859375 C 0.796875 2.859375 0.8125 2.84375 0.84375 2.828125 C 2.109375 1.875 3.3125 -0.421875 3.3125 -2.390625 Z M 3.3125 -2.390625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-12">
-<path d="M 8.375 -6.984375 C 8.421875 -7.203125 8.390625 -7.421875 8.265625 -7.578125 C 8.09375 -7.8125 7.78125 -7.875 7.421875 -7.875 C 6.828125 -7.875 6.171875 -7.703125 5.640625 -7.296875 C 5.25 -6.984375 4.875 -6.59375 4.59375 -6.203125 C 4.25 -5.703125 4.046875 -5.1875 3.84375 -4.640625 C 3.53125 -3.828125 2.984375 -2.640625 2.515625 -2.28125 C 2.3125 -2.125 2.046875 -1.9375 1.84375 -1.828125 C 1.6875 -1.71875 1.359375 -1.53125 1.203125 -1.328125 C 0.8125 -0.890625 0.59375 -0.5 0.453125 -0.125 L 0.640625 0.0625 C 0.8125 -0.234375 1.0625 -0.59375 1.328125 -0.921875 C 1.515625 -1.140625 1.9375 -1.328125 2.203125 -1.328125 C 2.5 -1.328125 3.046875 -1.078125 3.6875 -0.59375 C 3.921875 -0.34375 4.09375 -0.234375 4.515625 -0.0625 C 4.734375 0.03125 5.25 0.078125 5.53125 0.078125 C 6.03125 0.078125 6.390625 -0.203125 6.8125 -0.546875 C 7.375 -1.03125 7.59375 -1.671875 7.765625 -2.328125 C 7.78125 -2.453125 7.859375 -2.796875 7.859375 -2.984375 L 7.578125 -2.9375 C 7.5625 -2.765625 7.515625 -2.5 7.46875 -2.296875 C 7.359375 -1.859375 7.21875 -1.59375 6.90625 -1.28125 C 6.609375 -0.96875 6.34375 -0.828125 5.953125 -0.828125 C 5.703125 -0.828125 5.46875 -0.890625 5.25 -0.953125 C 4.90625 -1.046875 4.25 -1.34375 4.03125 -1.546875 C 4.03125 -1.546875 3.546875 -1.953125 2.640625 -1.953125 L 2.609375 -2.03125 C 2.828125 -2.125 3.109375 -2.328125 3.375 -2.59375 C 3.640625 -2.8125 3.921875 -3.15625 4.09375 -3.484375 C 4.421875 -4.03125 4.625 -4.4375 4.8125 -4.921875 C 5.015625 -5.4375 5.34375 -6.203125 5.5625 -6.59375 C 5.703125 -6.859375 5.84375 -6.984375 6.09375 -7.1875 C 6.34375 -7.390625 6.59375 -7.484375 6.828125 -7.484375 C 7.046875 -7.484375 7.171875 -7.4375 7.28125 -7.296875 C 7.359375 -7.171875 7.421875 -6.953125 7.390625 -6.78125 C 7.34375 -6.65625 7.296875 -6.46875 7.34375 -6.421875 C 7.421875 -6.328125 7.53125 -6.28125 7.671875 -6.28125 C 7.671875 -6.28125 8.203125 -6.296875 8.375 -6.984375 Z M 8.375 -6.984375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-13">
-<path d="M 8.296875 -2.875 C 8.296875 -3 8.203125 -3.109375 8.078125 -3.109375 L 4.703125 -3.109375 L 4.703125 -6.46875 C 4.703125 -6.59375 4.59375 -6.703125 4.46875 -6.703125 C 4.34375 -6.703125 4.25 -6.59375 4.25 -6.46875 L 4.25 -3.109375 L 0.875 -3.109375 C 0.75 -3.109375 0.640625 -3 0.640625 -2.875 C 0.640625 -2.75 0.75 -2.640625 0.875 -2.640625 L 4.25 -2.640625 L 4.25 0.71875 C 4.25 0.84375 4.34375 0.953125 4.46875 0.953125 C 4.59375 0.953125 4.703125 0.84375 4.703125 0.71875 L 4.703125 -2.640625 L 8.078125 -2.640625 C 8.203125 -2.640625 8.296875 -2.75 8.296875 -2.875 Z M 8.296875 -2.875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-14">
-<path d="M 6.296875 0.015625 C 6.296875 -0.015625 6.28125 -0.046875 6.25 -0.09375 C 6.125 -0.21875 6.0625 -0.390625 5.984375 -0.625 L 3.640625 -7.171875 C 3.390625 -7.828125 2.765625 -7.984375 2.234375 -7.984375 C 2.171875 -7.984375 2.03125 -7.984375 2.03125 -7.859375 C 2.03125 -7.765625 2.125 -7.734375 2.125 -7.734375 C 2.5 -7.671875 2.59375 -7.59375 2.875 -6.8125 L 3.984375 -3.6875 L 0.8125 -0.546875 C 0.671875 -0.40625 0.609375 -0.328125 0.609375 -0.1875 C 0.609375 0.015625 0.765625 0.15625 0.953125 0.15625 C 1.140625 0.15625 1.234375 0.015625 1.328125 -0.09375 L 4.109375 -3.359375 C 4.578125 -2.15625 5.125 -0.390625 5.3125 -0.125 C 5.5 0.125 5.609375 0.125 5.921875 0.125 L 6.171875 0.125 C 6.296875 0.109375 6.296875 0.046875 6.296875 0.015625 Z M 6.296875 0.015625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-15">
-<path d="M 5.15625 -2 L 4.875 -2 C 4.8125 -1.65625 4.734375 -1.15625 4.625 -0.984375 C 4.546875 -0.890625 3.78125 -0.890625 3.53125 -0.890625 L 1.453125 -0.890625 L 2.671875 -2.0625 C 4.46875 -3.65625 5.15625 -4.28125 5.15625 -5.421875 C 5.15625 -6.734375 4.125 -7.65625 2.71875 -7.65625 C 1.421875 -7.65625 0.578125 -6.59375 0.578125 -5.578125 C 0.578125 -4.9375 1.15625 -4.9375 1.1875 -4.9375 C 1.375 -4.9375 1.78125 -5.078125 1.78125 -5.546875 C 1.78125 -5.84375 1.578125 -6.140625 1.171875 -6.140625 C 1.078125 -6.140625 1.0625 -6.140625 1.03125 -6.125 C 1.28125 -6.875 1.90625 -7.296875 2.578125 -7.296875 C 3.625 -7.296875 4.109375 -6.375 4.109375 -5.421875 C 4.109375 -4.515625 3.546875 -3.59375 2.90625 -2.890625 L 0.703125 -0.421875 C 0.578125 -0.296875 0.578125 -0.28125 0.578125 0 L 4.84375 0 Z M 5.15625 -2 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-16">
-<path d="M 1.734375 2.640625 L 1.734375 -8.390625 C 1.734375 -8.515625 1.640625 -8.625 1.5 -8.625 C 1.375 -8.625 1.28125 -8.515625 1.28125 -8.390625 L 1.28125 2.640625 C 1.28125 2.765625 1.375 2.875 1.5 2.875 C 1.640625 2.875 1.734375 2.765625 1.734375 2.640625 Z M 3.296875 2.640625 L 3.296875 -8.390625 C 3.296875 -8.515625 3.203125 -8.625 3.078125 -8.625 C 2.9375 -8.625 2.84375 -8.515625 2.84375 -8.390625 L 2.84375 2.640625 C 2.84375 2.765625 2.9375 2.875 3.078125 2.875 C 3.203125 2.875 3.296875 2.765625 3.296875 2.640625 Z M 3.296875 2.640625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-17">
-<path d="M 8.671875 -6.125 C 8.671875 -7 7.90625 -7.859375 6.40625 -7.859375 L 2.671875 -7.859375 C 2.46875 -7.859375 2.328125 -7.859375 2.328125 -7.640625 C 2.328125 -7.5 2.4375 -7.5 2.671875 -7.5 C 2.8125 -7.5 3.03125 -7.484375 3.15625 -7.46875 C 3.34375 -7.453125 3.421875 -7.421875 3.421875 -7.296875 C 3.421875 -7.25 3.40625 -7.203125 3.375 -7.078125 L 1.828125 -0.890625 C 1.71875 -0.453125 1.6875 -0.359375 0.78125 -0.359375 C 0.59375 -0.359375 0.453125 -0.359375 0.453125 -0.140625 C 0.453125 0 0.59375 0 0.625 0 L 2.09375 -0.03125 L 2.828125 -0.015625 C 3.078125 -0.015625 3.328125 0 3.578125 0 C 3.65625 0 3.8125 0 3.8125 -0.234375 C 3.8125 -0.359375 3.703125 -0.359375 3.484375 -0.359375 C 3.0625 -0.359375 2.734375 -0.359375 2.734375 -0.5625 C 2.734375 -0.625 2.765625 -0.6875 2.765625 -0.765625 L 3.484375 -3.640625 L 5.4375 -3.640625 C 7.078125 -3.640625 8.671875 -4.828125 8.671875 -6.125 Z M 7.59375 -6.390625 C 7.59375 -5.953125 7.375 -4.953125 6.921875 -4.546875 C 6.34375 -4.03125 5.65625 -3.9375 5.15625 -3.9375 L 3.53125 -3.9375 L 4.3125 -7.0625 C 4.421875 -7.46875 4.4375 -7.5 4.9375 -7.5 L 6.03125 -7.5 C 6.984375 -7.5 7.59375 -7.1875 7.59375 -6.390625 Z M 7.59375 -6.390625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-18">
-<path d="M 8.296875 -3.90625 C 8.296875 -6.25 6.5625 -8.109375 4.46875 -8.109375 C 2.40625 -8.109375 0.640625 -6.265625 0.640625 -3.90625 C 0.640625 -1.546875 2.421875 0.25 4.46875 0.25 C 6.5625 0.25 8.296875 -1.578125 8.296875 -3.90625 Z M 7.171875 -3.90625 C 7.171875 -0.96875 5.546875 -0.015625 4.46875 -0.015625 C 3.328125 -0.015625 1.765625 -1 1.765625 -3.90625 C 1.765625 -6.859375 3.359375 -7.859375 4.46875 -7.859375 C 5.625 -7.859375 7.171875 -6.8125 7.171875 -3.90625 Z M 6.515625 -3.109375 L 6.515625 -4.765625 L 6.234375 -4.765625 L 6.234375 -4.375 L 2.703125 -4.375 L 2.703125 -4.765625 L 2.421875 -4.765625 L 2.421875 -3.109375 L 2.703125 -3.109375 L 2.703125 -3.5 L 6.234375 -3.5 L 6.234375 -3.109375 Z M 6.515625 -3.109375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-3-19">
-<path d="M 7.296875 -4.28125 C 7.296875 -4.921875 6.984375 -5.078125 6.796875 -5.078125 C 6.515625 -5.078125 6.21875 -4.78125 6.21875 -4.53125 C 6.21875 -4.375 6.296875 -4.3125 6.390625 -4.21875 C 6.515625 -4.09375 6.8125 -3.796875 6.8125 -3.25 C 6.8125 -2.5 6.203125 -1.5625 5.8125 -1.15625 C 4.796875 -0.125 4.0625 -0.125 3.640625 -0.125 L 5.546875 -7.6875 C 5.546875 -7.734375 5.578125 -7.796875 5.578125 -7.859375 C 5.578125 -7.96875 5.5 -7.984375 5.4375 -7.984375 C 5.328125 -7.984375 5.3125 -7.953125 5.265625 -7.75 L 3.359375 -0.15625 C 2.484375 -0.25 2.046875 -0.671875 2.046875 -1.4375 C 2.046875 -1.671875 2.046875 -1.96875 2.671875 -3.578125 C 2.71875 -3.71875 2.796875 -3.90625 2.796875 -4.140625 C 2.796875 -4.65625 2.421875 -5.078125 1.84375 -5.078125 C 0.765625 -5.078125 0.328125 -3.421875 0.328125 -3.3125 C 0.328125 -3.203125 0.46875 -3.203125 0.46875 -3.203125 C 0.59375 -3.203125 0.59375 -3.21875 0.65625 -3.40625 C 0.96875 -4.5 1.421875 -4.828125 1.8125 -4.828125 C 1.90625 -4.828125 2.109375 -4.828125 2.109375 -4.46875 C 2.109375 -4.15625 1.984375 -3.875 1.84375 -3.46875 C 1.28125 -2.03125 1.28125 -1.71875 1.28125 -1.53125 C 1.28125 -0.4375 2.1875 0.03125 3.28125 0.109375 C 3.203125 0.515625 3.203125 0.546875 3.03125 1.15625 C 3 1.28125 2.765625 2.203125 2.765625 2.25 C 2.765625 2.25 2.765625 2.359375 2.90625 2.359375 C 2.90625 2.359375 2.984375 2.359375 3.015625 2.3125 C 3.046875 2.28125 3.109375 2 3.15625 1.84375 L 3.59375 0.125 C 4.015625 0.125 5.03125 0.125 6.109375 -1.109375 C 6.578125 -1.640625 6.8125 -2.140625 6.953125 -2.484375 C 7.046875 -2.765625 7.296875 -3.765625 7.296875 -4.28125 Z M 7.296875 -4.28125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-0">
-<path d="M 3.8125 0 L 3.8125 -0.296875 L 3.5 -0.296875 C 2.703125 -0.296875 2.703125 -0.390625 2.703125 -0.65625 L 2.703125 -5.125 C 2.703125 -5.328125 2.671875 -5.34375 2.453125 -5.34375 C 1.9375 -4.84375 1.203125 -4.828125 0.875 -4.828125 L 0.875 -4.53125 C 1.0625 -4.53125 1.59375 -4.53125 2.046875 -4.765625 L 2.046875 -0.65625 C 2.046875 -0.390625 2.046875 -0.296875 1.234375 -0.296875 L 0.9375 -0.296875 L 0.9375 0 L 2.359375 -0.03125 Z M 3.8125 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-1">
-<path d="M 4.25 -1.3125 L 4.25 -1.609375 L 3.359375 -1.609375 L 3.359375 -5.203125 C 3.359375 -5.375 3.359375 -5.421875 3.1875 -5.421875 C 3.09375 -5.421875 3.0625 -5.421875 2.984375 -5.3125 L 0.3125 -1.609375 L 0.3125 -1.3125 L 2.671875 -1.3125 L 2.671875 -0.65625 C 2.671875 -0.390625 2.671875 -0.296875 2.03125 -0.296875 L 1.8125 -0.296875 L 1.8125 0 L 3.015625 -0.03125 L 4.234375 0 L 4.234375 -0.296875 L 4.015625 -0.296875 C 3.359375 -0.296875 3.359375 -0.390625 3.359375 -0.65625 L 3.359375 -1.3125 Z M 2.734375 -1.609375 L 0.609375 -1.609375 L 2.734375 -4.546875 Z M 2.734375 -1.609375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-2">
-<path d="M 4.0625 -1.46875 L 3.796875 -1.46875 C 3.765625 -1.28125 3.6875 -0.8125 3.578125 -0.734375 C 3.515625 -0.6875 2.890625 -0.6875 2.78125 -0.6875 L 1.296875 -0.6875 C 2.15625 -1.4375 2.4375 -1.65625 2.90625 -2.03125 C 3.515625 -2.515625 4.0625 -3.015625 4.0625 -3.78125 C 4.0625 -4.75 3.203125 -5.34375 2.1875 -5.34375 C 1.1875 -5.34375 0.5 -4.640625 0.5 -3.90625 C 0.5 -3.5 0.859375 -3.453125 0.9375 -3.453125 C 1.125 -3.453125 1.359375 -3.59375 1.359375 -3.875 C 1.359375 -4.015625 1.296875 -4.3125 0.890625 -4.3125 C 1.140625 -4.875 1.6875 -5.046875 2.0625 -5.046875 C 2.859375 -5.046875 3.28125 -4.421875 3.28125 -3.78125 C 3.28125 -3.078125 2.78125 -2.515625 2.53125 -2.234375 L 0.59375 -0.3125 C 0.5 -0.234375 0.5 -0.21875 0.5 0 L 3.828125 0 Z M 4.0625 -1.46875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-3">
-<path d="M 6.515625 -0.171875 C 6.515625 -0.296875 6.421875 -0.296875 6.296875 -0.296875 C 5.828125 -0.296875 5.8125 -0.359375 5.78125 -0.546875 L 5.078125 -5.515625 C 5.046875 -5.6875 5.03125 -5.734375 4.890625 -5.734375 C 4.734375 -5.734375 4.6875 -5.671875 4.609375 -5.546875 L 1.65625 -0.96875 C 1.375 -0.53125 1.125 -0.328125 0.640625 -0.296875 C 0.5625 -0.28125 0.453125 -0.28125 0.453125 -0.125 C 0.453125 -0.03125 0.53125 0 0.578125 0 C 0.78125 0 1.046875 -0.03125 1.265625 -0.03125 C 1.515625 -0.03125 1.84375 0 2.09375 0 C 2.125 0 2.25 0 2.25 -0.171875 C 2.25 -0.28125 2.15625 -0.296875 2.109375 -0.296875 C 2.046875 -0.296875 1.765625 -0.3125 1.765625 -0.53125 C 1.765625 -0.625 1.84375 -0.765625 1.890625 -0.84375 L 2.53125 -1.828125 L 4.828125 -1.828125 L 5.015625 -0.5 C 4.984375 -0.421875 4.9375 -0.296875 4.46875 -0.296875 C 4.375 -0.296875 4.25 -0.296875 4.25 -0.109375 C 4.25 -0.078125 4.28125 0 4.390625 0 C 4.625 0 5.1875 -0.03125 5.421875 -0.03125 L 5.890625 -0.03125 C 6.046875 -0.015625 6.21875 0 6.359375 0 C 6.46875 0 6.515625 -0.0625 6.515625 -0.171875 Z M 4.78125 -2.125 L 2.71875 -2.125 L 4.40625 -4.75 Z M 4.78125 -2.125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-4">
-<path d="M 7.1875 -3.390625 C 7.1875 -4.578125 6.375 -5.5 5.0625 -5.5 L 2.125 -5.5 C 1.96875 -5.5 1.875 -5.5 1.875 -5.3125 C 1.875 -5.203125 1.96875 -5.203125 2.140625 -5.203125 C 2.265625 -5.203125 2.296875 -5.203125 2.453125 -5.1875 C 2.609375 -5.171875 2.625 -5.15625 2.625 -5.078125 C 2.625 -5.078125 2.625 -5.015625 2.59375 -4.90625 L 1.515625 -0.625 C 1.453125 -0.359375 1.4375 -0.296875 0.8125 -0.296875 C 0.671875 -0.296875 0.578125 -0.296875 0.578125 -0.109375 C 0.578125 0 0.671875 0 0.8125 0 L 3.6875 0 C 5.46875 0 7.1875 -1.640625 7.1875 -3.390625 Z M 6.421875 -3.65625 C 6.421875 -3.46875 6.34375 -2.078125 5.53125 -1.171875 C 5.21875 -0.796875 4.53125 -0.296875 3.546875 -0.296875 L 2.453125 -0.296875 C 2.203125 -0.296875 2.1875 -0.296875 2.1875 -0.375 C 2.1875 -0.375 2.1875 -0.421875 2.21875 -0.546875 L 3.328125 -4.9375 C 3.390625 -5.1875 3.390625 -5.203125 3.734375 -5.203125 L 4.765625 -5.203125 C 5.671875 -5.203125 6.421875 -4.75 6.421875 -3.65625 Z M 6.421875 -3.65625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-5">
-<path d="M 6.78125 -5.546875 C 6.78125 -5.59375 6.765625 -5.65625 6.671875 -5.65625 C 6.625 -5.65625 6.609375 -5.640625 6.53125 -5.5625 L 5.953125 -4.9375 C 5.875 -5.03125 5.421875 -5.65625 4.4375 -5.65625 C 2.484375 -5.65625 0.5625 -3.921875 0.5625 -2.109375 C 0.5625 -0.796875 1.59375 0.15625 3.03125 0.15625 C 3.46875 0.15625 4.234375 0.078125 5.0625 -0.625 C 5.703125 -1.171875 5.875 -1.859375 5.875 -1.9375 C 5.875 -2.03125 5.78125 -2.03125 5.75 -2.03125 C 5.640625 -2.03125 5.625 -2 5.59375 -1.90625 C 5.265625 -0.796875 4.140625 -0.125 3.171875 -0.125 C 2.3125 -0.125 1.375 -0.59375 1.375 -1.859375 C 1.375 -2.09375 1.421875 -3.359375 2.34375 -4.375 C 2.90625 -5 3.75 -5.375 4.515625 -5.375 C 5.453125 -5.375 6 -4.6875 6 -3.796875 C 6 -3.5625 5.96875 -3.515625 5.96875 -3.453125 C 5.96875 -3.359375 6.078125 -3.359375 6.109375 -3.359375 C 6.25 -3.359375 6.25 -3.375 6.28125 -3.53125 Z M 6.78125 -5.546875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-6">
-<path d="M 5.8125 -2.015625 C 5.8125 -2.09375 5.734375 -2.171875 5.65625 -2.171875 L 0.609375 -2.171875 C 0.515625 -2.171875 0.453125 -2.09375 0.453125 -2.015625 C 0.453125 -1.921875 0.515625 -1.84375 0.609375 -1.84375 L 5.65625 -1.84375 C 5.734375 -1.84375 5.8125 -1.921875 5.8125 -2.015625 Z M 5.8125 -2.015625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-4-7">
-<path d="M 6.09375 -1.359375 L 5.8125 -1.359375 C 5.8125 -1.328125 5.734375 -0.953125 5.671875 -0.765625 C 5.625 -0.640625 5.59375 -0.578125 5.109375 -0.578125 L 4.421875 -0.578125 C 4.546875 -1.015625 4.78125 -1.328125 5.234375 -1.9375 C 5.625 -2.46875 5.984375 -3 5.984375 -3.65625 C 5.984375 -4.734375 4.8125 -5.65625 3.28125 -5.65625 C 1.734375 -5.65625 0.5625 -4.734375 0.5625 -3.65625 C 0.5625 -2.9375 0.953125 -2.421875 1.515625 -1.671875 C 1.75 -1.359375 2 -1 2.125 -0.578125 L 1.453125 -0.578125 C 0.96875 -0.578125 0.9375 -0.640625 0.890625 -0.71875 C 0.828125 -0.875 0.734375 -1.359375 0.734375 -1.359375 L 0.453125 -1.359375 L 0.75 0 L 2.203125 0 C 2.359375 0 2.421875 0 2.421875 -0.171875 C 2.421875 -0.75 2.125 -1.4375 1.953125 -1.828125 C 1.65625 -2.546875 1.421875 -3.0625 1.421875 -3.65625 C 1.421875 -4.796875 2.328125 -5.4375 3.28125 -5.4375 C 4.21875 -5.4375 5.125 -4.796875 5.125 -3.65625 C 5.125 -3.0625 4.890625 -2.5 4.609375 -1.875 C 4.4375 -1.46875 4.125 -0.765625 4.125 -0.1875 C 4.125 0 4.171875 0 4.359375 0 L 5.796875 0 Z M 6.09375 -1.359375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-0">
-<path d="M 2.203125 -4.828125 L 2.203125 -6.03125 L 1.015625 -6.03125 L 1.015625 -4.828125 Z M 2.203125 0.1875 L 2.203125 -1.203125 L 1 -1.203125 L 1 0 L 1.6875 0 L 1.6875 0.203125 C 1.6875 1 1.546875 1.234375 1 1.25 L 1 1.6875 C 1.8125 1.6875 2.203125 1.171875 2.203125 0.1875 Z M 2.203125 0.1875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-1">
-<path d="M 5.484375 -2.0625 L 4.515625 -2.0625 C 4.359375 -1.109375 3.859375 -0.71875 3.046875 -0.71875 C 1.984375 -0.71875 1.359375 -1.53125 1.359375 -2.953125 C 1.359375 -4.46875 1.984375 -5.3125 3.03125 -5.3125 C 3.828125 -5.3125 4.328125 -4.84375 4.453125 -4 L 5.421875 -4 C 5.296875 -5.46875 4.375 -6.203125 3.03125 -6.203125 C 1.421875 -6.203125 0.359375 -4.953125 0.359375 -2.953125 C 0.359375 -1.015625 1.390625 0.171875 3.03125 0.171875 C 4.46875 0.171875 5.375 -0.6875 5.484375 -2.0625 Z M 5.484375 -2.0625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-2">
-<path d="M 5.59375 0 L 5.59375 -4.546875 C 5.59375 -5.5625 4.859375 -6.203125 3.6875 -6.203125 C 2.84375 -6.203125 2.328125 -5.9375 1.765625 -5.203125 L 1.765625 -8.390625 L 0.8125 -8.390625 L 0.8125 0 L 1.765625 0 L 1.765625 -3.328125 C 1.765625 -4.546875 2.40625 -5.359375 3.390625 -5.359375 C 4.078125 -5.359375 4.640625 -4.96875 4.640625 -4.171875 L 4.640625 0 Z M 5.59375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-3">
-<path d="M 5.859375 -2.96875 C 5.859375 -5.046875 4.859375 -6.203125 3.125 -6.203125 C 1.4375 -6.203125 0.40625 -5.03125 0.40625 -3.015625 C 0.40625 -0.984375 1.421875 0.171875 3.140625 0.171875 C 4.828125 0.171875 5.859375 -0.984375 5.859375 -2.96875 Z M 4.859375 -2.984375 C 4.859375 -1.5625 4.203125 -0.71875 3.140625 -0.71875 C 2.0625 -0.71875 1.421875 -1.546875 1.421875 -3.015625 C 1.421875 -4.46875 2.0625 -5.3125 3.140625 -5.3125 C 4.21875 -5.3125 4.859375 -4.46875 4.859375 -2.984375 Z M 4.859375 -2.984375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-4">
-<path d="M 5.28125 -1.6875 C 5.28125 -2.59375 4.765625 -3.03125 3.578125 -3.328125 L 2.65625 -3.546875 C 1.875 -3.71875 1.546875 -3.984375 1.546875 -4.40625 C 1.546875 -4.953125 2.03125 -5.3125 2.8125 -5.3125 C 3.59375 -5.3125 4 -4.984375 4.03125 -4.34375 L 5.03125 -4.34375 C 5.03125 -5.53125 4.25 -6.203125 2.859375 -6.203125 C 1.453125 -6.203125 0.546875 -5.46875 0.546875 -4.359375 C 0.546875 -3.421875 1.03125 -2.96875 2.453125 -2.625 L 3.34375 -2.40625 C 4.015625 -2.25 4.28125 -2.046875 4.28125 -1.609375 C 4.28125 -1.046875 3.71875 -0.71875 2.875 -0.71875 C 2.015625 -0.71875 1.53125 -0.921875 1.40625 -1.84375 L 0.390625 -1.84375 C 0.4375 -0.453125 1.21875 0.171875 2.796875 0.171875 C 4.3125 0.171875 5.28125 -0.53125 5.28125 -1.6875 Z M 5.28125 -1.6875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-5">
-<path d="M 5.90625 -2.734375 C 5.90625 -3.609375 5.828125 -4.15625 5.65625 -4.609375 C 5.265625 -5.59375 4.34375 -6.203125 3.21875 -6.203125 C 1.546875 -6.203125 0.453125 -4.953125 0.453125 -2.984375 C 0.453125 -1 1.5 0.171875 3.203125 0.171875 C 4.578125 0.171875 5.53125 -0.609375 5.765625 -1.828125 L 4.8125 -1.828125 C 4.546875 -1.03125 4 -0.71875 3.234375 -0.71875 C 2.234375 -0.71875 1.484375 -1.359375 1.453125 -2.734375 Z M 4.875 -3.59375 C 4.875 -3.59375 4.875 -3.546875 4.859375 -3.515625 L 1.484375 -3.515625 C 1.5625 -4.59375 2.25 -5.3125 3.203125 -5.3125 C 4.15625 -5.3125 4.875 -4.53125 4.875 -3.59375 Z M 4.875 -3.59375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-6">
-<path d="M 5.59375 0 L 5.59375 -4.546875 C 5.59375 -5.546875 4.859375 -6.203125 3.6875 -6.203125 C 2.796875 -6.203125 2.21875 -5.859375 1.6875 -5.015625 L 1.6875 -6.03125 L 0.8125 -6.03125 L 0.8125 0 L 1.765625 0 L 1.765625 -3.328125 C 1.765625 -4.546875 2.421875 -5.359375 3.40625 -5.359375 C 4.15625 -5.359375 4.640625 -4.90625 4.640625 -4.171875 L 4.640625 0 Z M 5.59375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-7">
-<path d="M 1.734375 0 L 1.734375 -8.390625 L 0.78125 -8.390625 L 0.78125 0 Z M 1.734375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-8">
-<path d="M 6.15625 -0.015625 L 6.15625 -0.75 C 6.046875 -0.71875 6 -0.71875 5.953125 -0.71875 C 5.609375 -0.71875 5.421875 -0.890625 5.421875 -1.203125 L 5.421875 -4.546875 C 5.421875 -5.625 4.640625 -6.203125 3.15625 -6.203125 C 1.703125 -6.203125 0.8125 -5.640625 0.75 -4.25 L 1.71875 -4.25 C 1.796875 -4.984375 2.234375 -5.3125 3.125 -5.3125 C 3.984375 -5.3125 4.46875 -4.984375 4.46875 -4.421875 L 4.46875 -4.15625 C 4.46875 -3.765625 4.234375 -3.59375 3.46875 -3.5 C 2.109375 -3.328125 1.90625 -3.28125 1.546875 -3.125 C 0.84375 -2.84375 0.484375 -2.296875 0.484375 -1.5625 C 0.484375 -0.46875 1.234375 0.171875 2.46875 0.171875 C 3.234375 0.171875 3.984375 -0.15625 4.515625 -0.71875 C 4.609375 -0.25 5.03125 0.078125 5.5 0.078125 C 5.6875 0.078125 5.84375 0.0625 6.15625 -0.015625 Z M 4.46875 -2.078125 C 4.46875 -1.21875 3.59375 -0.671875 2.671875 -0.671875 C 1.921875 -0.671875 1.484375 -0.9375 1.484375 -1.59375 C 1.484375 -2.21875 1.90625 -2.5 2.9375 -2.640625 C 3.9375 -2.78125 4.15625 -2.828125 4.46875 -2.984375 Z M 4.46875 -2.078125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-5-9">
-<path d="M 3.6875 -5.1875 L 3.6875 -6.15625 C 3.53125 -6.1875 3.453125 -6.203125 3.328125 -6.203125 C 2.703125 -6.203125 2.234375 -5.828125 1.671875 -4.9375 L 1.671875 -6.03125 L 0.8125 -6.03125 L 0.8125 0 L 1.765625 0 L 1.765625 -3.125 C 1.765625 -4.484375 2.203125 -5.15625 3.6875 -5.1875 Z M 3.6875 -5.1875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-6-0">
-<path d="M 6.28125 0 L 6.28125 -4.15625 C 6.28125 -5.53125 5.515625 -6.3125 4.203125 -6.3125 C 3.359375 -6.3125 2.796875 -6 2.328125 -5.3125 L 2.328125 -6.203125 L 0.71875 -6.203125 L 0.71875 0 L 2.328125 0 L 2.328125 -3.71875 C 2.328125 -4.46875 2.859375 -4.9375 3.640625 -4.9375 C 4.328125 -4.9375 4.671875 -4.5625 4.671875 -3.828125 L 4.671875 0 Z M 6.28125 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-0">
-<path d="M 7.09375 -7.640625 C 7.09375 -7.671875 7.078125 -7.75 6.96875 -7.75 C 6.921875 -7.75 6.90625 -7.75 6.78125 -7.59375 L 6.25 -6.96875 C 5.96875 -7.484375 5.390625 -7.75 4.671875 -7.75 C 3.28125 -7.75 1.953125 -6.484375 1.953125 -5.15625 C 1.953125 -4.265625 2.546875 -3.765625 3.109375 -3.59375 L 4.28125 -3.28125 C 4.6875 -3.1875 5.296875 -3.03125 5.296875 -2.125 C 5.296875 -1.140625 4.390625 -0.09375 3.3125 -0.09375 C 2.609375 -0.09375 1.390625 -0.34375 1.390625 -1.703125 C 1.390625 -1.96875 1.4375 -2.234375 1.453125 -2.296875 C 1.46875 -2.34375 1.46875 -2.375 1.46875 -2.375 C 1.46875 -2.484375 1.390625 -2.5 1.34375 -2.5 C 1.28125 -2.5 1.265625 -2.484375 1.234375 -2.453125 C 1.1875 -2.40625 0.578125 0.09375 0.578125 0.125 C 0.578125 0.203125 0.625 0.234375 0.6875 0.234375 C 0.75 0.234375 0.765625 0.234375 0.890625 0.078125 L 1.4375 -0.546875 C 1.90625 0.09375 2.65625 0.234375 3.28125 0.234375 C 4.78125 0.234375 6.078125 -1.21875 6.078125 -2.578125 C 6.078125 -3.34375 5.703125 -3.71875 5.546875 -3.875 C 5.296875 -4.125 5.125 -4.171875 4.140625 -4.421875 L 3.40625 -4.625 C 3.109375 -4.71875 2.734375 -5.03125 2.734375 -5.625 C 2.734375 -6.515625 3.625 -7.453125 4.65625 -7.453125 C 5.578125 -7.453125 6.25 -6.96875 6.25 -5.734375 C 6.25 -5.390625 6.203125 -5.1875 6.203125 -5.125 C 6.203125 -5.125 6.203125 -5.015625 6.34375 -5.015625 C 6.453125 -5.015625 6.453125 -5.046875 6.5 -5.234375 Z M 7.09375 -7.640625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-1">
-<path d="M 8.640625 -7.421875 C 8.640625 -7.515625 8.5625 -7.515625 8.390625 -7.515625 L 0.765625 -7.515625 C 0.578125 -7.515625 0.515625 -7.515625 0.515625 -7.421875 C 0.515625 -7.421875 0.515625 -7.390625 0.578125 -7.296875 L 4.296875 0.171875 C 4.359375 0.3125 4.390625 0.359375 4.578125 0.359375 C 4.765625 0.359375 4.78125 0.3125 4.859375 0.171875 L 8.578125 -7.296875 C 8.640625 -7.390625 8.640625 -7.421875 8.640625 -7.421875 Z M 7.921875 -6.734375 L 4.90625 -0.671875 L 4.890625 -0.671875 L 1.875 -6.734375 Z M 7.921875 -6.734375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-2">
-<path d="M 5.515625 -3.0625 C 5.515625 -4.234375 4.796875 -4.859375 4 -4.859375 C 2.921875 -4.859375 1.765625 -3.765625 1.4375 -2.421875 L 0.359375 1.90625 C 0.328125 2.03125 0.328125 2.078125 0.328125 2.078125 C 0.328125 2.25 0.453125 2.375 0.640625 2.375 C 0.875 2.375 1 2.171875 1.015625 2.140625 C 1.078125 2.046875 1.4375 0.578125 1.734375 -0.609375 C 1.953125 -0.171875 2.296875 0.125 2.8125 0.125 C 4.109375 0.125 5.515625 -1.4375 5.515625 -3.0625 Z M 4.734375 -3.546875 C 4.734375 -2.9375 4.40625 -1.703125 4.109375 -1.171875 C 3.75 -0.46875 3.21875 -0.125 2.8125 -0.125 C 2.03125 -0.125 1.859375 -1 1.859375 -1.09375 C 1.859375 -1.140625 1.90625 -1.359375 1.953125 -1.5 C 2.25 -2.734375 2.359375 -3.140625 2.609375 -3.578125 C 3.078125 -4.375 3.625 -4.625 3.96875 -4.625 C 4.375 -4.625 4.734375 -4.296875 4.734375 -3.546875 Z M 4.734375 -3.546875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-3">
-<path d="M 2.109375 -2.75 C 2.109375 -3.0625 1.84375 -3.328125 1.53125 -3.328125 C 1.203125 -3.328125 0.953125 -3.0625 0.953125 -2.75 C 0.953125 -2.4375 1.203125 -2.171875 1.53125 -2.171875 C 1.84375 -2.171875 2.109375 -2.4375 2.109375 -2.75 Z M 2.109375 -2.75 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-4">
-<path d="M 7.9375 -3.8125 C 7.9375 -3.9375 7.84375 -4.03125 7.71875 -4.03125 L 0.84375 -4.03125 C 0.71875 -4.03125 0.609375 -3.9375 0.609375 -3.8125 C 0.609375 -3.703125 0.71875 -3.59375 0.84375 -3.59375 L 7.71875 -3.59375 C 7.84375 -3.59375 7.9375 -3.703125 7.9375 -3.8125 Z M 7.9375 -1.6875 C 7.9375 -1.796875 7.84375 -1.90625 7.71875 -1.90625 L 0.84375 -1.90625 C 0.71875 -1.90625 0.609375 -1.796875 0.609375 -1.6875 C 0.609375 -1.5625 0.71875 -1.46875 0.84375 -1.46875 L 7.71875 -1.46875 C 7.84375 -1.46875 7.9375 -1.5625 7.9375 -1.6875 Z M 7.9375 -1.6875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-5">
-<path d="M 5.0625 -3.515625 C 5.0625 -4.40625 5 -5.28125 4.625 -6.09375 C 4.109375 -7.15625 3.21875 -7.328125 2.75 -7.328125 C 2.09375 -7.328125 1.28125 -7.046875 0.84375 -6.015625 C 0.484375 -5.265625 0.421875 -4.40625 0.421875 -3.515625 C 0.421875 -2.6875 0.46875 -1.703125 0.921875 -0.875 C 1.390625 0.015625 2.203125 0.234375 2.734375 0.234375 C 3.328125 0.234375 4.171875 0.015625 4.65625 -1.03125 C 5 -1.796875 5.0625 -2.65625 5.0625 -3.515625 Z M 4.140625 -3.65625 C 4.140625 -2.828125 4.140625 -2.078125 4.03125 -1.375 C 3.859375 -0.328125 3.234375 0 2.734375 0 C 2.3125 0 1.65625 -0.28125 1.46875 -1.328125 C 1.34375 -1.984375 1.34375 -3 1.34375 -3.65625 C 1.34375 -4.359375 1.34375 -5.078125 1.4375 -5.671875 C 1.640625 -6.984375 2.46875 -7.078125 2.734375 -7.078125 C 3.109375 -7.078125 3.828125 -6.890625 4.03125 -5.796875 C 4.140625 -5.1875 4.140625 -4.34375 4.140625 -3.65625 Z M 4.140625 -3.65625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-6">
-<path d="M 10.328125 -2.75 C 10.328125 -2.8125 10.28125 -2.875 10.234375 -2.890625 C 9.4375 -3.109375 8.75 -3.546875 8.15625 -4.0625 C 7.671875 -4.5 7.265625 -5.015625 6.96875 -5.59375 C 6.9375 -5.671875 6.859375 -5.71875 6.78125 -5.71875 C 6.65625 -5.71875 6.5625 -5.625 6.5625 -5.5 C 6.5625 -5.46875 6.5625 -5.4375 6.578125 -5.40625 C 6.84375 -4.890625 7.171875 -4.4375 7.5625 -4.03125 L 0.875 -4.03125 C 0.765625 -4.03125 0.65625 -3.9375 0.65625 -3.8125 C 0.65625 -3.703125 0.765625 -3.59375 0.875 -3.59375 L 8.046875 -3.59375 C 8.484375 -3.25 8.96875 -2.953125 9.5 -2.75 C 8.96875 -2.546875 8.484375 -2.25 8.046875 -1.90625 L 0.875 -1.90625 C 0.765625 -1.90625 0.65625 -1.796875 0.65625 -1.6875 C 0.65625 -1.5625 0.765625 -1.46875 0.875 -1.46875 L 7.5625 -1.46875 C 7.171875 -1.0625 6.84375 -0.609375 6.578125 -0.09375 C 6.5625 -0.0625 6.5625 -0.03125 6.5625 0 C 6.5625 0.125 6.65625 0.21875 6.78125 0.21875 C 6.859375 0.21875 6.9375 0.171875 6.96875 0.09375 C 7.265625 -0.484375 7.671875 -1 8.15625 -1.4375 C 8.75 -1.953125 9.4375 -2.390625 10.234375 -2.609375 C 10.28125 -2.625 10.328125 -2.6875 10.328125 -2.75 Z M 10.328125 -2.75 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-7">
-<path d="M 6.703125 -7.9375 C 6.703125 -8.46875 6.15625 -8.859375 5.484375 -8.859375 C 4.4375 -8.859375 4.015625 -7.78125 3.828125 -6.953125 C 3.765625 -6.6875 3.65625 -5.921875 3.546875 -5.046875 C 2.359375 -4.953125 1.4375 -3.953125 1.4375 -2.734375 C 1.4375 -1.6875 2.140625 -0.796875 3.09375 -0.53125 L 2.984375 0.828125 C 2.84375 2.625 2.453125 3.125 1.828125 3.125 C 1.6875 3.125 1.359375 3.09375 1.125 2.890625 C 1.4375 2.84375 1.53125 2.59375 1.53125 2.4375 C 1.53125 2.125 1.28125 1.984375 1.078125 1.984375 C 0.859375 1.984375 0.609375 2.125 0.609375 2.453125 C 0.609375 2.984375 1.171875 3.359375 1.828125 3.359375 C 2.875 3.359375 3.40625 2.40625 3.640625 1.421875 C 3.703125 1.171875 3.8125 0.421875 3.921875 -0.4375 C 5.109375 -0.53125 6.046875 -1.53125 6.046875 -2.734375 C 6.046875 -3.796875 5.328125 -4.6875 4.375 -4.96875 L 4.484375 -6.3125 C 4.625 -8.34375 5 -8.609375 5.5 -8.609375 C 5.609375 -8.609375 5.953125 -8.59375 6.1875 -8.375 C 5.875 -8.34375 5.78125 -8.078125 5.78125 -7.9375 C 5.78125 -7.609375 6.03125 -7.46875 6.234375 -7.46875 C 6.453125 -7.46875 6.703125 -7.609375 6.703125 -7.9375 Z M 5.609375 -2.734375 C 5.609375 -1.796875 4.890625 -1.015625 3.984375 -0.890625 L 4.265625 -3.578125 L 4.34375 -4.515625 C 5.078125 -4.265625 5.609375 -3.5625 5.609375 -2.734375 Z M 3.484375 -4.59375 L 3.203125 -1.90625 L 3.125 -0.984375 C 2.390625 -1.234375 1.875 -1.921875 1.875 -2.734375 C 1.875 -3.703125 2.578125 -4.484375 3.484375 -4.59375 Z M 3.484375 -4.59375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-7-8">
-<path d="M 5.671875 -7.515625 C 5.671875 -7.515625 5.671875 -7.640625 5.53125 -7.640625 C 5.375 -7.640625 4.328125 -7.53125 4.140625 -7.515625 C 4.046875 -7.5 3.984375 -7.453125 3.984375 -7.296875 C 3.984375 -7.171875 4.078125 -7.171875 4.25 -7.171875 C 4.78125 -7.171875 4.796875 -7.09375 4.796875 -6.984375 L 4.765625 -6.765625 L 4.109375 -4.15625 C 3.90625 -4.5625 3.59375 -4.859375 3.09375 -4.859375 C 1.796875 -4.859375 0.4375 -3.25 0.4375 -1.640625 C 0.4375 -0.609375 1.046875 0.125 1.90625 0.125 C 2.125 0.125 2.671875 0.078125 3.328125 -0.703125 C 3.421875 -0.234375 3.8125 0.125 4.328125 0.125 C 4.71875 0.125 4.96875 -0.125 5.140625 -0.484375 C 5.328125 -0.875 5.484375 -1.578125 5.484375 -1.578125 C 5.484375 -1.6875 5.375 -1.6875 5.34375 -1.6875 C 5.234375 -1.6875 5.21875 -1.640625 5.1875 -1.484375 C 5 -0.765625 4.8125 -0.125 4.359375 -0.125 C 4.0625 -0.125 4.03125 -0.40625 4.03125 -0.625 C 4.03125 -0.890625 4.046875 -0.96875 4.09375 -1.15625 Z M 3.96875 -3.65625 C 3.96875 -3.59375 3.953125 -3.515625 3.9375 -3.46875 L 3.390625 -1.3125 C 3.328125 -1.109375 3.328125 -1.09375 3.171875 -0.90625 C 2.6875 -0.296875 2.234375 -0.125 1.921875 -0.125 C 1.375 -0.125 1.21875 -0.71875 1.21875 -1.15625 C 1.21875 -1.703125 1.578125 -3.0625 1.828125 -3.5625 C 2.171875 -4.21875 2.65625 -4.625 3.109375 -4.625 C 3.8125 -4.625 3.96875 -3.71875 3.96875 -3.65625 Z M 3.96875 -3.65625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-8-0">
-<path d="M 6.234375 -0.15625 C 6.234375 -0.28125 6.140625 -0.28125 6.03125 -0.28125 C 5.578125 -0.28125 5.5625 -0.34375 5.53125 -0.53125 L 4.859375 -5.28125 C 4.84375 -5.4375 4.828125 -5.5 4.671875 -5.5 C 4.53125 -5.5 4.484375 -5.421875 4.40625 -5.3125 L 1.59375 -0.921875 C 1.3125 -0.515625 1.078125 -0.3125 0.609375 -0.28125 C 0.546875 -0.265625 0.4375 -0.265625 0.4375 -0.109375 C 0.4375 -0.03125 0.515625 0 0.546875 0 C 0.75 0 1 -0.03125 1.203125 -0.03125 C 1.453125 -0.03125 1.765625 0 2 0 C 2.046875 0 2.15625 0 2.15625 -0.171875 C 2.15625 -0.265625 2.0625 -0.28125 2.03125 -0.28125 C 1.96875 -0.28125 1.6875 -0.296875 1.6875 -0.515625 C 1.6875 -0.59375 1.765625 -0.734375 1.796875 -0.796875 L 2.421875 -1.75 L 4.625 -1.75 L 4.8125 -0.484375 C 4.78125 -0.40625 4.734375 -0.28125 4.28125 -0.28125 C 4.1875 -0.28125 4.078125 -0.28125 4.078125 -0.109375 C 4.078125 -0.078125 4.09375 0 4.203125 0 C 4.421875 0 4.96875 -0.03125 5.1875 -0.03125 L 5.640625 -0.015625 C 5.78125 -0.015625 5.953125 0 6.078125 0 C 6.1875 0 6.234375 -0.0625 6.234375 -0.15625 Z M 4.578125 -2.03125 L 2.609375 -2.03125 L 4.21875 -4.546875 Z M 4.578125 -2.03125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-8-1">
-<path d="M 6.453125 -4.171875 C 6.453125 -4.75 5.859375 -5.265625 4.859375 -5.265625 L 2.046875 -5.265625 C 1.90625 -5.265625 1.796875 -5.265625 1.796875 -5.09375 C 1.796875 -4.984375 1.890625 -4.984375 2.046875 -4.984375 C 2.046875 -4.984375 2.203125 -4.984375 2.34375 -4.96875 C 2.5 -4.953125 2.515625 -4.9375 2.515625 -4.859375 C 2.515625 -4.859375 2.515625 -4.8125 2.484375 -4.6875 L 1.46875 -0.59375 C 1.390625 -0.34375 1.375 -0.28125 0.78125 -0.28125 C 0.65625 -0.28125 0.546875 -0.28125 0.546875 -0.109375 C 0.546875 0 0.640625 0 0.78125 0 L 3.765625 0 C 5.0625 0 6.046875 -0.890625 6.046875 -1.65625 C 6.046875 -2.203125 5.546875 -2.671875 4.734375 -2.75 C 5.671875 -2.921875 6.453125 -3.5 6.453125 -4.171875 Z M 5.6875 -4.171875 C 5.6875 -3.546875 4.984375 -2.84375 3.953125 -2.84375 L 2.703125 -2.84375 L 3.171875 -4.71875 C 3.234375 -4.953125 3.234375 -4.984375 3.5625 -4.984375 L 4.734375 -4.984375 C 5.515625 -4.984375 5.6875 -4.46875 5.6875 -4.171875 Z M 5.28125 -1.703125 C 5.28125 -0.9375 4.5 -0.28125 3.5625 -0.28125 L 2.328125 -0.28125 C 2.09375 -0.28125 2.078125 -0.28125 2.078125 -0.359375 C 2.078125 -0.359375 2.078125 -0.40625 2.109375 -0.515625 L 2.640625 -2.625 L 4.28125 -2.625 C 5 -2.625 5.28125 -2.15625 5.28125 -1.703125 Z M 5.28125 -1.703125 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-0">
-<path d="M 2.09375 0 L 2.09375 -1.140625 L 0.953125 -1.140625 L 0.953125 0 Z M 2.09375 -4.625 L 2.09375 -5.765625 L 0.953125 -5.765625 L 0.953125 -4.625 Z M 2.09375 -4.625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-1">
-<path d="M 5.890625 -0.015625 L 5.890625 -0.71875 C 5.78125 -0.6875 5.734375 -0.6875 5.6875 -0.6875 C 5.375 -0.6875 5.1875 -0.859375 5.1875 -1.140625 L 5.1875 -4.359375 C 5.1875 -5.375 4.4375 -5.921875 3.03125 -5.921875 C 1.625 -5.921875 0.765625 -5.390625 0.71875 -4.0625 L 1.640625 -4.0625 C 1.71875 -4.765625 2.140625 -5.078125 2.984375 -5.078125 C 3.8125 -5.078125 4.28125 -4.78125 4.28125 -4.21875 L 4.28125 -3.984375 C 4.28125 -3.59375 4.046875 -3.4375 3.328125 -3.34375 C 2.03125 -3.171875 1.828125 -3.140625 1.46875 -2.984375 C 0.796875 -2.71875 0.46875 -2.203125 0.46875 -1.5 C 0.46875 -0.453125 1.1875 0.171875 2.359375 0.171875 C 3.09375 0.171875 3.8125 -0.140625 4.3125 -0.6875 C 4.40625 -0.234375 4.8125 0.078125 5.265625 0.078125 C 5.4375 0.078125 5.59375 0.0625 5.890625 -0.015625 Z M 4.28125 -1.984375 C 4.28125 -1.171875 3.4375 -0.640625 2.546875 -0.640625 C 1.84375 -0.640625 1.421875 -0.890625 1.421875 -1.515625 C 1.421875 -2.125 1.828125 -2.390625 2.8125 -2.53125 C 3.765625 -2.65625 3.96875 -2.703125 4.28125 -2.84375 Z M 4.28125 -1.984375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-2">
-<path d="M 5.046875 -1.609375 C 5.046875 -2.46875 4.5625 -2.90625 3.421875 -3.171875 L 2.546875 -3.390625 C 1.796875 -3.5625 1.46875 -3.8125 1.46875 -4.21875 C 1.46875 -4.734375 1.953125 -5.078125 2.6875 -5.078125 C 3.4375 -5.078125 3.828125 -4.765625 3.84375 -4.15625 L 4.8125 -4.15625 C 4.8125 -5.296875 4.0625 -5.921875 2.734375 -5.921875 C 1.390625 -5.921875 0.515625 -5.234375 0.515625 -4.171875 C 0.515625 -3.265625 0.984375 -2.84375 2.34375 -2.515625 L 3.203125 -2.296875 C 3.84375 -2.140625 4.09375 -1.953125 4.09375 -1.546875 C 4.09375 -1 3.546875 -0.6875 2.75 -0.6875 C 1.921875 -0.6875 1.46875 -0.875 1.34375 -1.765625 L 0.375 -1.765625 C 0.421875 -0.421875 1.171875 0.171875 2.671875 0.171875 C 4.125 0.171875 5.046875 -0.5 5.046875 -1.609375 Z M 5.046875 -1.609375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-3">
-<path d="M 5.296875 0 L 5.296875 -5.765625 L 4.390625 -5.765625 L 4.390625 -2.578125 C 4.390625 -1.40625 3.765625 -0.640625 2.8125 -0.640625 C 2.09375 -0.640625 1.625 -1.078125 1.625 -1.765625 L 1.625 -5.765625 L 0.71875 -5.765625 L 0.71875 -1.40625 C 0.71875 -0.453125 1.4375 0.171875 2.546875 0.171875 C 3.40625 0.171875 3.9375 -0.125 4.484375 -0.890625 L 4.484375 0 Z M 5.296875 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-4">
-<path d="M 3.53125 -4.96875 L 3.53125 -5.890625 C 3.375 -5.921875 3.296875 -5.921875 3.171875 -5.921875 C 2.578125 -5.921875 2.140625 -5.578125 1.609375 -4.71875 L 1.609375 -5.765625 L 0.765625 -5.765625 L 0.765625 0 L 1.6875 0 L 1.6875 -2.984375 C 1.6875 -4.296875 2.109375 -4.9375 3.53125 -4.96875 Z M 3.53125 -4.96875 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-5">
-<path d="M 2.84375 -5.015625 L 2.84375 -5.765625 L 1.875 -5.765625 L 1.875 -6.671875 C 1.875 -7.046875 2.09375 -7.25 2.515625 -7.25 C 2.59375 -7.25 2.625 -7.25 2.84375 -7.234375 L 2.84375 -8 C 2.625 -8.046875 2.515625 -8.046875 2.328125 -8.046875 C 1.46875 -8.046875 0.96875 -7.5625 0.96875 -6.75 L 0.96875 -5.765625 L 0.203125 -5.765625 L 0.203125 -5.015625 L 0.96875 -5.015625 L 0.96875 0 L 1.875 0 L 1.875 -5.015625 Z M 2.84375 -5.015625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-6">
-<path d="M 5.25 -1.984375 L 4.328125 -1.984375 C 4.171875 -1.0625 3.703125 -0.6875 2.921875 -0.6875 C 1.90625 -0.6875 1.296875 -1.46875 1.296875 -2.828125 C 1.296875 -4.265625 1.890625 -5.078125 2.890625 -5.078125 C 3.65625 -5.078125 4.140625 -4.625 4.25 -3.828125 L 5.1875 -3.828125 C 5.078125 -5.234375 4.1875 -5.921875 2.90625 -5.921875 C 1.359375 -5.921875 0.34375 -4.734375 0.34375 -2.828125 C 0.34375 -0.96875 1.328125 0.171875 2.890625 0.171875 C 4.265625 0.171875 5.140625 -0.65625 5.25 -1.984375 Z M 5.25 -1.984375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-7">
-<path d="M 5.640625 -2.625 C 5.640625 -3.453125 5.578125 -3.984375 5.40625 -4.40625 C 5.03125 -5.359375 4.15625 -5.921875 3.078125 -5.921875 C 1.46875 -5.921875 0.4375 -4.734375 0.4375 -2.84375 C 0.4375 -0.953125 1.4375 0.171875 3.0625 0.171875 C 4.375 0.171875 5.296875 -0.578125 5.515625 -1.75 L 4.59375 -1.75 C 4.34375 -0.984375 3.828125 -0.6875 3.09375 -0.6875 C 2.140625 -0.6875 1.421875 -1.296875 1.390625 -2.625 Z M 4.65625 -3.4375 C 4.65625 -3.4375 4.65625 -3.390625 4.65625 -3.359375 L 1.421875 -3.359375 C 1.5 -4.390625 2.140625 -5.078125 3.0625 -5.078125 C 3.96875 -5.078125 4.65625 -4.328125 4.65625 -3.4375 Z M 4.65625 -3.4375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-8">
-<path d="M 5.34375 0 L 5.34375 -4.359375 C 5.34375 -5.328125 4.65625 -5.921875 3.53125 -5.921875 C 2.71875 -5.921875 2.21875 -5.671875 1.6875 -4.96875 L 1.6875 -8.015625 L 0.765625 -8.015625 L 0.765625 0 L 1.6875 0 L 1.6875 -3.171875 C 1.6875 -4.359375 2.296875 -5.125 3.25 -5.125 C 3.890625 -5.125 4.4375 -4.75 4.4375 -4 L 4.4375 0 Z M 5.34375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-9">
-<path d="M 5.609375 -2.84375 C 5.609375 -4.828125 4.65625 -5.921875 2.984375 -5.921875 C 1.375 -5.921875 0.390625 -4.8125 0.390625 -2.875 C 0.390625 -0.953125 1.359375 0.171875 3 0.171875 C 4.625 0.171875 5.609375 -0.953125 5.609375 -2.84375 Z M 4.65625 -2.84375 C 4.65625 -1.5 4.015625 -0.6875 3 -0.6875 C 1.984375 -0.6875 1.359375 -1.484375 1.359375 -2.875 C 1.359375 -4.265625 1.984375 -5.078125 3 -5.078125 C 4.03125 -5.078125 4.65625 -4.28125 4.65625 -2.84375 Z M 4.65625 -2.84375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-10">
-<path d="M 5.359375 0 L 5.359375 -4.359375 C 5.359375 -5.3125 4.640625 -5.921875 3.53125 -5.921875 C 2.671875 -5.921875 2.125 -5.59375 1.609375 -4.796875 L 1.609375 -5.765625 L 0.765625 -5.765625 L 0.765625 0 L 1.6875 0 L 1.6875 -3.171875 C 1.6875 -4.359375 2.328125 -5.125 3.25 -5.125 C 3.984375 -5.125 4.4375 -4.6875 4.4375 -4 L 4.4375 0 Z M 5.359375 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-11">
-<path d="M 7.78125 -5.765625 L 6.75 -5.765625 L 5.609375 -1.28125 L 4.484375 -5.765625 L 3.359375 -5.765625 L 2.25 -1.28125 L 1.078125 -5.765625 L 0.0625 -5.765625 L 1.734375 0 L 2.765625 0 L 3.890625 -4.515625 L 5.046875 0 L 6.09375 0 Z M 7.78125 -5.765625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-12">
-<path d="M 1.6875 0 L 1.6875 -5.765625 L 0.765625 -5.765625 L 0.765625 0 Z M 1.796875 -6.640625 L 1.796875 -7.78125 L 0.65625 -7.78125 L 0.65625 -6.640625 Z M 1.796875 -6.640625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-13">
-<path d="M 2.796875 0 L 2.796875 -0.765625 C 2.671875 -0.734375 2.53125 -0.71875 2.359375 -0.71875 C 1.953125 -0.71875 1.84375 -0.84375 1.84375 -1.25 L 1.84375 -5.015625 L 2.796875 -5.015625 L 2.796875 -5.765625 L 1.84375 -5.765625 L 1.84375 -7.34375 L 0.9375 -7.34375 L 0.9375 -5.765625 L 0.15625 -5.765625 L 0.15625 -5.015625 L 0.9375 -5.015625 L 0.9375 -0.84375 C 0.9375 -0.25 1.328125 0.078125 2.046875 0.078125 C 2.265625 0.078125 2.484375 0.0625 2.796875 0 Z M 2.796875 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-14">
-<path d="M 5.34375 -5.765625 L 4.3125 -5.765625 L 2.6875 -1.09375 L 1.140625 -5.765625 L 0.109375 -5.765625 L 2.140625 0 L 3.140625 0 Z M 5.34375 -5.765625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-15">
-<path d="M 5.265625 -5.765625 L 4.265625 -5.765625 L 2.671875 -1.28125 L 1.203125 -5.765625 L 0.21875 -5.765625 L 2.171875 0.015625 L 1.8125 0.9375 C 1.65625 1.34375 1.46875 1.5 1.078125 1.5 C 0.953125 1.5 0.796875 1.46875 0.59375 1.4375 L 0.59375 2.25 C 0.78125 2.359375 0.96875 2.390625 1.203125 2.390625 C 1.859375 2.390625 2.390625 2.03125 2.6875 1.203125 Z M 5.265625 -5.765625 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-16">
-<path d="M 1.65625 0 L 1.65625 -8.015625 L 0.75 -8.015625 L 0.75 0 Z M 1.65625 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-9-17">
-<path d="M 5.4375 0 L 5.4375 -8.015625 L 4.53125 -8.015625 L 4.53125 -5.03125 C 4.140625 -5.625 3.53125 -5.921875 2.765625 -5.921875 C 1.265625 -5.921875 0.28125 -4.78125 0.28125 -2.9375 C 0.28125 -0.984375 1.25 0.171875 2.796875 0.171875 C 3.59375 0.171875 4.140625 -0.125 4.625 -0.84375 L 4.625 0 Z M 4.53125 -2.859375 C 4.53125 -1.53125 3.890625 -0.6875 2.921875 -0.6875 C 1.90625 -0.6875 1.25 -1.546875 1.25 -2.875 C 1.25 -4.21875 1.90625 -5.078125 2.921875 -5.078125 C 3.90625 -5.078125 4.53125 -4.1875 4.53125 -2.859375 Z M 4.53125 -2.859375 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-10-0">
-<path d="M 6 0 L 6 -3.984375 C 6 -5.296875 5.28125 -6.03125 4.015625 -6.03125 C 3.21875 -6.03125 2.671875 -5.734375 2.234375 -5.078125 L 2.234375 -5.9375 L 0.6875 -5.9375 L 0.6875 0 L 2.234375 0 L 2.234375 -3.5625 C 2.234375 -4.265625 2.734375 -4.734375 3.46875 -4.734375 C 4.140625 -4.734375 4.46875 -4.359375 4.46875 -3.65625 L 4.46875 0 Z M 6 0 "/>
-</g>
-<g id="fig-commentary-cioslowski-dirac-0-glyph-10-1">
-<path d="M 2.3125 1.03125 L 2.3125 -5.9375 L 0.765625 -5.9375 L 0.765625 0.6875 C 0.765625 1.03125 0.65625 1.15625 0.3125 1.15625 C 0.21875 1.15625 0.15625 1.140625 0.046875 1.109375 L 0.046875 2.34375 C 0.359375 2.375 0.734375 2.390625 0.953125 2.390625 C 1.90625 2.390625 2.3125 2 2.3125 1.03125 Z M 2.3125 -6.65625 L 2.3125 -8.1875 L 0.765625 -8.1875 L 0.765625 -6.65625 Z M 2.3125 -6.65625 "/>
-</g>
-</g>
-<clipPath id="fig-commentary-cioslowski-dirac-0-clip-0">
-<path clip-rule="nonzero" d="M 0 0 L 679.984375 0 L 679.984375 219.992188 L 0 219.992188 Z M 0 0 "/>
-</clipPath>
-</defs>
-<g clip-path="url(#fig-commentary-cioslowski-dirac-0-clip-0)">
-<path fill-rule="nonzero" fill="#ffffff" fill-opacity="1" d="M 0 0 L 0 219.996094 L 679.992188 219.996094 L 679.992188 0 Z M 0 0 "/>
-</g>
-<path fill-rule="nonzero" fill="#f7f9fb" fill-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke="#d5dce3" stroke-opacity="1" stroke-miterlimit="4" d="M 7.999473 -16.000218 L 7.999473 -203.998876 C 7.999473 -208.416905 11.581553 -211.998985 15.999582 -211.998985 L 321.999848 -211.998985 C 326.417877 -211.998985 329.999957 -208.416905 329.999957 -203.998876 L 329.999957 -16.000218 C 329.999957 -11.582189 326.417877 -8.000109 321.999848 -8.000109 L 15.999582 -8.000109 C 11.581553 -8.000109 7.999473 -11.582189 7.999473 -16.000218 Z M 7.999473 -16.000218 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<path fill-rule="nonzero" fill="#f7f9fb" fill-opacity="1" stroke-width="1" stroke-linecap="butt" stroke-linejoin="miter" stroke="#d5dce3" stroke-opacity="1" stroke-miterlimit="4" d="M 350.00023 -16.000218 L 350.00023 -203.998876 C 350.00023 -208.416905 353.58231 -211.998985 358.000339 -211.998985 L 664.000606 -211.998985 C 668.418635 -211.998985 672.000715 -208.416905 672.000715 -203.998876 L 672.000715 -16.000218 C 672.000715 -11.582189 668.418635 -8.000109 664.000606 -8.000109 L 358.000339 -8.000109 C 353.58231 -8.000109 350.00023 -11.582189 350.00023 -16.000218 Z M 350.00023 -16.000218 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-0" x="39.622096" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-1" x="48.292971" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-2" x="55.520867" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="62.748763" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-4" x="70.691648" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-5" x="78.634534" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-6" x="86.57742" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="90.906357" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="98.849243" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-5" x="103.90617" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-1" x="111.849056" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="119.076951" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-0" x="127.747827" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-2" x="136.418702" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-8" x="143.646598" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="151.589483" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-9" x="156.64641" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-5" x="164.589296" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="172.532181" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-4" x="176.146129" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-11" x="184.089015" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-1" x="192.161899" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="199.389794" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-12" x="208.06067" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-13" x="215.288565" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-2" x="222.516461" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-14" x="233.358305" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-1-0" x="237.687395" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-2-0" x="247.697259" y="35.20952"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-2-1" x="253.721337" y="35.20952"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-15" x="261.52907" y="31.998564"/>
-</g>
-<g fill="#2459a6" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-16" x="268.756966" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-13" x="277.427841" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-17" x="284.655737" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-18" x="294.041602" y="31.998564"/>
-</g>
-<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 100.5 115 C 100.5 111.960938 98.035156 109.5 95 109.5 C 91.960938 109.5 89.5 111.960938 89.5 115 C 89.5 118.035156 91.960938 120.5 95 120.5 C 98.035156 120.5 100.5 118.035156 100.5 115 Z M 100.5 115 "/>
-<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 250.496094 115 C 250.496094 111.960938 248.035156 109.5 244.996094 109.5 C 241.960938 109.5 239.496094 111.960938 239.496094 115 C 239.496094 118.035156 241.960938 120.5 244.996094 120.5 C 248.035156 120.5 250.496094 118.035156 250.496094 115 Z M 250.496094 115 "/>
-<path fill="none" stroke-width="1.80002" stroke-linecap="butt" stroke-linejoin="miter" stroke="#18202a" stroke-opacity="1" stroke-miterlimit="4" d="M 95.000659 -115.001568 L 244.998798 -115.001568 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<path fill="none" stroke-width="2.80003" stroke-linecap="butt" stroke-linejoin="miter" stroke="#6a3fb0" stroke-opacity="1" stroke-miterlimit="4" d="M 170.001682 -46.000627 L 170.001682 -183.998603 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-0" x="33.756176" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-1" x="45.348018" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-2" x="56.847861" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-3" x="70.590174" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-0" x="83.929492" y="194.463348"/>
-</g>
-<path fill="none" stroke-width="0.46" stroke-linecap="butt" stroke-linejoin="miter" stroke="#18202a" stroke-opacity="1" stroke-miterlimit="4" d="M 0.000195639 -0.00176817 L 4.578383 -0.00176817 " transform="matrix(0.999986, 0, 0, -0.999986, 83.929492, 196.119326)"/>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-1" x="83.929492" y="202.962232"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-4" x="89.705413" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-2" x="99.284282" y="194.820343"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-5" x="104.509211" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-0" x="110.604128" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-1" x="116.998041" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-2" x="122.747963" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-3" x="129.141875" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-4" x="135.535788" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-5" x="141.28571" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-6" x="147.679623" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-4" x="157.270492" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-5" x="166.849861" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-6" x="175.497743" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-6-0" x="181.252165" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-3" x="188.279069" y="201.835248"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-3" x="199.031922" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-7" x="211.164257" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-8" x="220.111135" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-0" x="234.807934" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-9" x="243.846811" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-10" x="248.32025" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-11" x="256.623137" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-3" x="264.293532" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-2" x="276.437367" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-9" x="286.982723" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-10" x="291.456162" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-11" x="299.759049" y="198.994286"/>
-</g>
-<path fill-rule="nonzero" fill="#f7f9fb" fill-opacity="1" d="M 75.433594 67.300781 L 262.566406 67.300781 L 262.566406 55.945312 L 75.433594 55.945312 Z M 75.433594 67.300781 "/>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-0" x="75.431608" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-8-0" x="82.174516" y="66.71509"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-8-1" x="88.788691" y="66.71509"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-0" x="96.049327" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-1" x="103.177223" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-2" x="112.351089" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-3" x="117.851009" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-4" x="123.966921" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-5" x="127.904863" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-1" x="130.86382" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-6" x="136.979731" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="142.479651" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-6" x="151.642518" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-8" x="157.142438" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-9" x="163.258349" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-2" x="169.37426" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="174.87418" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-10" x="180.990091" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-11" x="190.163958" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-12" x="198.105842" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-13" x="200.547807" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-8" x="203.561763" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-1" x="212.732735" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-2" x="221.895602" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-3" x="230.167482" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-10-0" x="235.671423" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-4" x="245.448289" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-5" x="257.053121" y="63.998127"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-19" x="373.495543" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="381.438429" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="385.052377" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-20" x="390.174303" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-21" x="397.402199" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-6" x="401.731136" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="406.060074" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="414.00296" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-5" x="419.059887" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-1" x="427.002772" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="434.230668" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-22" x="442.901543" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-2" x="450.129439" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-23" x="460.971283" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="470.357148" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="473.971096" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-24" x="479.093022" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-2" x="486.320918" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-14" x="497.162762" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-17" x="501.491699" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="510.877564" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="514.491512" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-20" x="522.434398" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-25" x="529.662293" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="533.276241" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-26" x="541.089129" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-20" x="551.072985" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-27" x="558.300881" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="565.528777" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-28" x="569.142725" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-29" x="576.370621" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-24" x="585.691486" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-7" x="592.919382" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-26" x="598.301305" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-3" x="608.285161" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-26" x="616.098048" y="31.998564"/>
-</g>
-<g fill="#b8342a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-20" x="626.081904" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-27" x="633.3098" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-10" x="640.537696" y="31.998564"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-0-18" x="644.151644" y="31.998564"/>
-</g>
-<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 442.496094 115 C 442.496094 111.960938 440.03125 109.5 436.996094 109.5 C 433.957031 109.5 431.496094 111.960938 431.496094 115 C 431.496094 118.035156 433.957031 120.5 436.996094 120.5 C 440.03125 120.5 442.496094 118.035156 442.496094 115 Z M 442.496094 115 "/>
-<path fill-rule="nonzero" fill="#2459a6" fill-opacity="1" d="M 592.492188 115 C 592.492188 111.960938 590.03125 109.5 586.992188 109.5 C 583.957031 109.5 581.492188 111.960938 581.492188 115 C 581.492188 118.035156 583.957031 120.5 586.992188 120.5 C 590.03125 120.5 592.492188 118.035156 592.492188 115 Z M 592.492188 115 "/>
-<path fill-rule="nonzero" fill="#b3680d" fill-opacity="0.18" d="M 502.996094 46 L 502.996094 183.996094 L 518.996094 183.996094 L 518.996094 46 Z M 502.996094 46 "/>
-<path fill="none" stroke-width="2.20001" stroke-linecap="butt" stroke-linejoin="miter" stroke="#b8342a" stroke-opacity="1" stroke-dasharray="5.00005 3.00003" stroke-miterlimit="4" d="M 511.002426 -46.000627 L 511.002426 -183.998603 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<path fill="none" stroke-width="1.5" stroke-linecap="butt" stroke-linejoin="miter" stroke="#0d7a83" stroke-opacity="1" stroke-miterlimit="4" d="M 465.001798 -115.001568 C 465.001798 -91.802033 452.466471 -73.000995 437.001416 -73.000995 C 421.536362 -73.000995 409.001035 -91.802033 409.001035 -115.001568 C 409.001035 -138.197197 421.536362 -157.002141 437.001416 -157.002141 C 452.466471 -157.002141 465.001798 -138.197197 465.001798 -115.001568 Z M 465.001798 -115.001568 " transform="matrix(0.999986, 0, 0, -0.999986, 0.000636364, 0)"/>
-<path fill-rule="nonzero" fill="#f7f9fb" fill-opacity="1" d="M 391.5 67.359375 L 630.488281 67.359375 L 630.488281 55.140625 L 391.5 55.140625 Z M 391.5 67.359375 "/>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-1" x="391.495298" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-3" x="403.100129" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-10-1" x="408.604064" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-4" x="414.717981" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-5" x="426.322812" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-6" x="434.880688" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-7" x="448.946514" y="63.992127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-10-1" x="458.09539" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-3" x="463.597315" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-10-0" x="469.099239" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-8" x="477.654123" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-0" x="483.638036" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-4" x="494.087884" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-7-5" x="505.703715" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-9" x="514.267624" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-10" x="520.383535" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="529.557401" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-14" x="535.508315" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="540.788238" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-4" x="546.904149" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-15" x="550.842092" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-6" x="559.399967" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-16" x="564.899887" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-9" x="567.341852" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-2" x="573.457763" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="578.957683" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-17" x="585.073594" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-2" x="594.24746" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-3" x="599.74738" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-4" x="605.863291" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-5" x="609.801234" y="63.998127"/>
-</g>
-<g fill="#56626e" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-1" x="612.749191" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-6" x="618.865102" y="63.998127"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-9-7" x="624.365022" y="63.998127"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-12" x="412.251015" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-4" x="421.105894" y="201.835248"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-3" x="432.462739" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-7" x="444.595074" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-3" x="453.551451" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-6" x="459.945364" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-4" x="469.536234" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-2" x="475.286155" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-5" x="481.680068" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-7" x="488.073981" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-7" x="490.626946" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-13" x="496.376868" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-14" x="508.520702" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-5" x="515.22461" y="201.835248"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-1" x="526.077462" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-3" x="531.827384" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-7" x="538.221297" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-7" x="540.774262" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-8" x="543.327227" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-5-9" x="549.72114" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-15" x="556.747044" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-16" x="562.496966" y="198.994286"/>
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-17" x="567.073903" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-6" x="574.456803" y="201.835248"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-18" x="581.363709" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-4-7" x="590.310587" y="201.835248"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-19" x="597.523488" y="198.994286"/>
-</g>
-<g fill="#18202a" fill-opacity="1">
-<use xlink:href="#fig-commentary-cioslowski-dirac-0-glyph-3-16" x="605.147884" y="198.994286"/>
-</g>
-</svg>
-    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> (left), two spatial derivatives create a real Laplacian difference <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>, whose integral over a region vanishes when the chosen zero-flux surface condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> holds. In standard four-component Dirac theory (right), <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> leaves only divergenceless current <math><mi>𝐣</mi></math> and a narrow Compton collar of width <math><mrow><msub><mi>λ</mi><mi>C</mi></msub><mo>=</mo><mn>1</mn><mo>/</mo><mi>c</mi></mrow></math> under sharp truncation.</figcaption>
+    <svg viewBox="0 0 680 220" role="img" aria-label="Comparison between the second-order nonrelativistic kinetic difference for a chosen zero-flux surface and first-order Dirac current conservation, which selects no wall">
+      <rect x="8" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <rect x="350" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <text x="169" y="32" text-anchor="middle" fill="var(--cm)" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">Second-order Schrödinger / 2c (ℒ<tspan dy="3" font-size="72%">BO</tspan><tspan dy="-3">​</tspan>, X2C)</text>
+      <circle cx="95" cy="115" r="5.5" fill="var(--cm)"/>
+      <circle cx="245" cy="115" r="5.5" fill="var(--cm)"/>
+      <line x1="95" y1="115" x2="245" y2="115" stroke="var(--fg)" stroke-width="1.8"/>
+      <path d="M 170 46 L 170 184" stroke="var(--atom)" stroke-width="2.8"/>
+      <text x="169" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">G − K = ¼∇²ρ; chosen ∇ρ · n_A = 0 ⇒ G(Ω) = K(Ω)</text>
+      <text x="169" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">S_AB: a surface chosen with ∇ρ · n = 0</text>
+      <text x="511" y="32" text-anchor="middle" fill="var(--charge)" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">First-order 4c Dirac (Cioslowski–Karwowski)</text>
+      <circle cx="437" cy="115" r="5.5" fill="var(--cm)"/>
+      <circle cx="587" cy="115" r="5.5" fill="var(--cm)"/>
+      <path d="M 511 46 L 511 184" stroke="var(--charge)" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <ellipse cx="437" cy="115" rx="28" ry="42" fill="none" stroke="var(--diff)" stroke-width="1.5"/>
+      <text x="511" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">∇·j = 0 ⇒ ∮ j·n dS = 0 on every closed surface</text>
+      <text x="511" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">ℒ_D = 0 on shell; no wall selected</text>
+    </svg>
+    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> (left), two spatial derivatives create a real Laplacian difference <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>, whose integral over a region vanishes when the chosen zero-flux surface condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> holds. In standard four-component Dirac theory (right), the on-shell first-order matter Lagrangian vanishes, while stationary current conservation gives zero integrated current flux for every closed surface; neither statement selects a unique wall.</figcaption>
   </figure>
 
   <p>Rather than ignoring Cioslowski and Karwowski's result or asserting an unproven four-component surface law, it is much more illuminating to examine the four complementary ways relativistic quantum chemistry and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> recover well-posed atomic structure and energetics.</p>
@@ -1017,14 +309,14 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
   <ol class="math-steps">
     <li><b>Finite nuclear charge profiles replace point singularities:</b> with point nuclei, Dirac radial functions behave as <math><msubsup><mi>r</mi><mi>A</mi><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></msubsup></math> (<math><mrow><mi>γ</mi><mo>=</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>A</mi></msub><mi>α</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>), producing weak integrable singularities for every <math><mrow><msub><mi>Z</mi><mi>A</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></math> (Kutzelnigg 1989; Dyall and Fægri 2007). Restoring physical Gaussian nuclear charge distributions <math><msub><mi>n</mi><mi>s</mi></msub></math> (Visscher and Dyall 1997, rms radii <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) yields smooth <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> nuclear maxima without artificial Compton smoothing kernels.</li>
-    <li><b>Algebraic Fock factorization vs. no-pair states:</b> the unprojected fermion Clifford/CAR field algebra factors exactly over any disjoint real-space partition <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>=</mo><msub><mo>⋃</mo><mi>A</mi></msub><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>. While the positive-energy Furry vacuum/no-pair state does not factor across sharp boundaries below <math><msub><mi>λ</mi><mi>C</mi></msub></math>, atomic populations <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, domain overlap matrices <math><mrow><msub><mi>S</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, and two-component partial-trace reduced states <math><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> (Martín Pendás and Francisco 2019) remain completely well defined.</li>
+    <li><b>Algebraic Fock factorization vs. no-pair states:</b> the unprojected fermion Clifford/CAR field algebra factors exactly over any disjoint real-space partition <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>=</mo><msub><mo>⋃</mo><mi>A</mi></msub><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>. The positive-energy Furry vacuum/no-pair state generally does not factor across a sharp real-space partition, but atomic populations <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, domain overlap matrices <math><mrow><msub><mi>S</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, and two-component partial-trace reduced states <math><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> (Martín Pendás and Francisco 2019) remain completely well defined.</li>
     <li><b>Local Maxwell–Faraday energy partitioning (<a href="../iqa-model/">IQA</a>):</b> in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, electrostatic Coulomb attraction/repulsion and magnetic Breit interactions live locally in the Maxwell field density <math><mrow><mo stretchy="false">(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>, which integrates cleanly over each basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> at every <math><mi>Z</mi></math>.</li>
   </ol>
 </section>
 
 <section class="prose-sec" id="conc">
   <h2>Conclusion: How the Four Perspectives Fit Together across <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math></h2>
-  <p>Cioslowski and Karwowski did quantum chemical topology a lasting service by proving that Bader's nonrelativistic kinetic derivation cannot simply be copied verbatim onto the first-order Dirac Lagrangian. Taken together, the four perspectives above turn their theorem from a roadblock into a clear map: in two-component relativistic chemistry, second-order kinematics re-emerges, and chosen zero-flux surfaces again remove the regional boundary term, with explicit picture-change tracking; in four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock/Maxwell subsystem observables show cleanly what carries over unchanged, where <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> differ, and how small the Compton boundary collar <math><mrow><mn>2</mn><mo stretchy="false">‖</mo><msub><mi>P</mi><mo lspace="0" rspace="0">−</mo></msub><msub><mi>Θ</mi><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ψ</mi><mo stretchy="false">‖</mo></mrow></math> really is across the periodic table.</p>
+  <p>Cioslowski and Karwowski did quantum chemical topology a lasting service by proving that Bader's nonrelativistic kinetic derivation cannot simply be copied verbatim onto the first-order Dirac Lagrangian. Taken together, the four perspectives above turn their theorem from a roadblock into a clear map: in two-component relativistic chemistry, second-order kinematics re-emerges, and chosen zero-flux surfaces again remove the regional boundary term, with explicit picture-change tracking; in four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock/Maxwell subsystem observables show cleanly what carries over unchanged, where <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> differ.</p>
 
   <div class="callout bridge">
     <b>Companion research paper:</b>
@@ -1044,7 +336,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Research</span>
+  <span>AIM · Research</span>
   <span><a href="../research/">All Research</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
 </footer>
 </main>

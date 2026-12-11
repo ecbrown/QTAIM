@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
 <title>Quantum Nuclei Without Born–Oppenheimer: Exact Three-Body Atoms</title>
 <style>
 :root {
@@ -85,7 +85,8 @@ code { font-family: var(--mono); font-size: 0.92em; }
 footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
 @media (max-width: 900px) { .pair, .pair2 { grid-template-columns: 1fr; } }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -96,11 +97,18 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
 .site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/" aria-current="page">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../ladder/">← The Ladder</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/">Quaestiones</a><a href="../ladder/" aria-current="page">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/h2p-nonbo/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← Benchmarks and worked examples</a></div>
 <main>
 <header>
   <div class="eyebrow">rfwb · ℒ<sub>chem</sub> §2.4 · Exact three-body quantum nuclei · approach.md §2.1</div>
@@ -197,7 +205,7 @@ footer { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; 
 </section>
 
 <section class="panel">
-  <h2>Where QTAIM and Three-Body Specialists Have Worked on This</h2>
+  <h2>Where AIM and Three-Body Specialists Have Worked on This</h2>
   <div class="callout" id="prior"><div><b>Multi-component QTAIM and Γ.</b> Goli &amp; Shahbazian (<i>Theor. Chem. Acc.</i> 129, 235, 2011; 131, 1208, 2012; 132, 1362 &amp; 1365, 2013, secondhand as described in Shahbazian's reviews <code>arXiv:2204.09604</code> [2024, read] and <code>arXiv:2611.23159</code> [2026, read]) derived the mass-weighted density Γ = ρ₁ + Σ<sub>s≥2</sub>(m₁/m<sub>s</sub>)ρ<sub>s</sub> so that Schwinger's regional kinetic surface integral vanishes on ∇Γ·<b>n</b> = 0, recovering Γ → ρ<sub>e</sub> in the clamped limit (<code>spec/action-principle.md</code>, I2).</div><div><b>Why laboratory-frame J = 0 eigenstates have no molecular graph.</b> Mátyus, Hutter, Müller-Herold &amp; Reiher (<i>Phys. Rev. A</i> 83, 052512, 2011, abstract; <i>J. Chem. Phys.</i> 135, 204302, 2011, record) and Shahbazian (<code>arXiv:2611.23159</code> §3.4, read) noted that after removing only the overall centre of mass <b>R</b><sub>CM</sub>, an isolated J = 0 eigenstate is spherically symmetric; molecular graphs require either clamped heavy nuclei, trapping fields, or a molecule-fixed internal frame (+<b>ẑ</b><sub>b</sub> = <b>R̂</b>), here evaluated in both the midpoint and three-body CM origins.</div><div><b>Perimetric three-body precision physics.</b> James &amp; Coolidge (1937, record), Pekeris (1958, record), Schwartz (1961, record), Karr &amp; Hilico (<i>J. Phys. B</i> 39, 2095, 2006, <code>arXiv:quant-ph/0701139</code>, read), Korobov &amp; Richard (<i>Phys. Rev. A</i> 71, 022509, 2005, <code>arXiv:physics/0406140</code>, read), Frolov &amp; Wardlaw (<i>Eur. Phys. J. D</i> 63, 339, 2011, <code>arXiv:1008.3010</code>, read), and Frolov (<i>Eur. Phys. J. D</i> 72, 222, 2018, <code>arXiv:1707.04936</code> &amp; <code>arXiv:2001.10649</code>, read) established exact rational polynomial recurrences and 14–20-digit benchmarks in perimetric coordinates.</div></div>
 </section>
 

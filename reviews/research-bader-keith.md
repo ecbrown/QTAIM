@@ -82,3 +82,8 @@ Drafted by an AI agent (Claude, Anthropic). `review.status` was not changed. Rev
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The unsupported H₂⁺ response and HeH⁺ closure outputs are withdrawn; the old-surface libqtaim 1.5.0 results are separated from the reviewed 1.7.1 rows; LiH incomplete topology, unconverged hydrogen moments, and HeH⁺ charge discrepancies are scoped. This source correction does not independently re-review sections 1–4 or the remaining citations; the page remains in review.

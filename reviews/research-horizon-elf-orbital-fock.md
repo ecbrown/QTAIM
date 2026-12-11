@@ -17,3 +17,8 @@
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
 
 2026-12-05, notices only: two items were added to the page's audit notices after the horizon re-check (reviews/site-horizons-recheck-2026-12-05.md): the Li2 slab values and the B2- values are wrong or refer to an unstable solution. The page text, numbers and citations were not changed and are not re-reviewed here.
+
+
+## 2026-12-07 audit correction (source correction; not a pass)
+
+The Li₂ slab and B₂⁻ spin-surface numerical examples are withdrawn, including their population, kinetic-energy, and Hermiticity conclusions. The formal ELF identity and channel-specific algebraic statement remain scoped separately. This source correction is not a new independent pass; the page remains in review.

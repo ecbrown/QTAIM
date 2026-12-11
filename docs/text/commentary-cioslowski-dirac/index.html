@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Cioslowski–Karwowski Dirac boundary problem and four complementary resolutions</title></head><body><main>
+<header>
+  <div>Research · Relativistic Foundations of ℒ<sub>chem</sub></div>
+  <h1>The Cioslowski–Karwowski Dirac Boundary Problem and Four Complementary Resolutions</h1>
+  <p>When we step from the Born–Oppenheimer Lagrangian density <code>ℒ_(BO)</code>
+    to the full Dirac–Maxwell chemical Lagrangian density <code>ℒ_(chem)</code>, we immediately
+    meet a sharp theorem pointed out by Cioslowski and Karwowski (2001): because Dirac&#x27;s kinetic operator is first order
+    in spatial derivatives rather than second order, the symmetric four-component Dirac Lagrangian density vanishes at
+    every point on shell, and its regional boundary variation vanishes across <i>every</i> closed surface in a stationary
+    state. Far from being a minor technicality, their observation identifies a genuine structural difference between
+    Schrödinger and Dirac kinematics. Here we state the theorem carefully, note its connection to relativistic no-pair
+    localization, and examine four complementary ways <code>ℒ_(chem)</code> addresses it—separating
+    what is already established from what remains an active research frontier.</p>
+</header>
+
+<nav>
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#intro">Introduction: Cioslowski and Karwowski&#x27;s theorem and no-pair nonlocality</a></li>
+    <li><a href="#sec1">Resolution 1: Exact two-component (X2C / ZORA) folding and picture-change accounting</a></li>
+    <li><a href="#sec2">Resolution 2: Second-order squared Dirac and Dirac–Kähler Lagrangian structures</a></li>
+    <li><a href="#sec3">Resolution 3: Hestenes spacetime algebra and the osmotic Madelung connection</a></li>
+    <li><a href="#sec4">Resolution 4: Real-space Fock factorization, partial traces, and Maxwell field partitioning</a></li>
+    <li><a href="#conc">Conclusion: How the four perspectives fit together across ℒ<sub>chem</sub></a></li>
+  </ol>
+</nav>
+
+<section id="intro">
+  <h2>Introduction: Cioslowski and Karwowski&#x27;s Theorem and No-Pair Nonlocality</h2>
+  <p>In <a href="../bo-spine/">Bader&#x27;s atoms and Schwinger&#x27;s action principle</a>, Schrödinger&#x27;s kinetic energy density <code>G = (1 / 2) | ∇ Ψ |^(2)</code>
+    and Laplacian kinetic density <code>K = − (1 / 2) Re (Ψ^(*) ∇^(2) Ψ)</code>
+    differ by a real second-order divergence, <code>K − G = − (1 / 4) ∇^(2) ρ</code>.
+    Over a region its integral is a boundary term in the flux of <code>∇ ρ</code>; the zero-flux condition
+    <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code>
+    on every patch of the boundary surface, which defines the atom, makes it vanish.
+    Now compare the symmetrized four-component Dirac Lagrangian density for an electron spinor <code>ψ</code> in electromagnetic potentials <code>(φ, 𝐀)</code> with <code>𝛑 = − i ∇ + 𝐀 / c</code>:</p>
+
+  <div>
+    <span>Symmetrized four-component Dirac matter Lagrangian density ℒ<sub>D</sub>(<b>r</b>, <i>t</i>)</span>
+    <pre>ℒ_(D) = (i)/(2) [ψ^(†) (∂_(t) ψ) − (∂_(t) ψ^(†)) ψ]_(⏟)_(symmetrized
+time derivative) − { (i c)/(2) [(∇ ψ^(†)) ⋅ 𝛂 ψ − ψ^(†) 𝛂 ⋅ (∇ ψ)] +
+ψ^(†) (𝛂 ⋅ 𝐀) ψ }_(⏟)_(first-order Dirac kinetic &amp; A coupling) − ψ^(†)
+[(β − 1) c^(2) − φ] ψ_(⏟)_(rest-mass shift &amp; scalar potential)</pre>
+  </div>
+
+  <p>Applying step-by-step integration by parts over a finite region <code>Ω_(A)</code> (matching <code>𝐮 = ψ^(†) 𝛂</code> and <code>v = δ ψ</code>, alongside <code>𝐮 = 𝛂 ψ</code> and <code>v = δ ψ^(†)</code> in <code>∫_(Ω_(A)) 𝐮 ⋅ (∇ v)   d V = ∮_(∂ Ω_(A)) v (𝐮 ⋅ 𝐧_(A))   d S − ∫_(Ω_(A)) v (∇ ⋅ 𝐮)   d V</code>) exposes three immediate facts:</p>
+
+  <ol>
+    <li><b>Pointwise vanishing on shell (Cioslowski and Karwowski 2001):</b> when <code>ψ</code> satisfies Dirac&#x27;s equation <code>i ∂_(t) ψ = [c   𝛂 ⋅ 𝛑 + (β − 1) c^(2) − φ] ψ</code> and <code>ψ^(†)</code> satisfies its conjugate, adding the two halves gives <code>ℒ_(D) (𝐫, t) = 0</code> at every point <code>𝐫</code>. Unlike <code>ℒ_(BO) (𝐫) = − (1 / 4) ∇^(2) ρ (𝐫)</code>, no real Laplacian density survives.</li>
+    <li><b>Current-only Hermiticity defect:</b> across <code>∂ Ω_(A)</code>, the Hermiticity defect of <code>c   𝛂 ⋅ 𝛑</code> on <code>ψ</code> is <code>− i c ∮_(∂ Ω_(A)) ψ^(†) (𝛂 ⋅ 𝐧_(A)) ψ   d S = − i ∮_(∂ Ω_(A)) 𝐣 ⋅ 𝐧_(A)   d S</code>. In any stationary state, <code>∇ ⋅ 𝐣 = 0</code>, so this surface integral vanishes for <i>every</i> closed surface <code>∂ Ω_(A)</code> and singles out none.</li>
+    <li><b>Unique continuation in a semibounded spectral subspace (Bär and Strohmaier 2001):</b> for a Dirac-type operator on a connected Riemannian manifold with a self-adjoint extension, an <code>L^(2)</code> section in a closed invariant subspace on which the extension is semibounded cannot vanish on a nonempty open set unless it vanishes everywhere (<a href="https://arxiv.org/abs/math-ph/0004002">primary text</a>). For the free one-particle Dirac operator this applies to its positive-energy subspace. Thus, if a nonzero positive-energy state is sharply truncated to a proper region with nonempty open exterior and the truncation is nonzero, the truncated state cannot remain entirely in the positive-energy subspace. This is qualitative: the theorem gives no magnitude or spatial profile for the negative-energy component and establishes no Compton-scale collar.</li>
+  </ol>
+
+  <figure>
+    [Diagram: Comparison between the second-order nonrelativistic kinetic difference for a chosen zero-flux surface and first-order Dirac current conservation, which selects no wall]
+    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <code>ℒ_(BO)</code> (left), two spatial derivatives create a real Laplacian difference <code>G − K = (1 / 4) ∇^(2) ρ</code>, whose integral over a region vanishes when the chosen zero-flux surface condition <code>∇ ρ ⋅ 𝐧_(A) = 0</code> holds. In standard four-component Dirac theory (right), the on-shell first-order matter Lagrangian vanishes, while stationary current conservation gives zero integrated current flux for every closed surface; neither statement selects a unique wall.</figcaption>
+  </figure>
+
+  <p>Rather than ignoring Cioslowski and Karwowski&#x27;s result or asserting an unproven four-component surface law, it is much more illuminating to examine the four complementary ways relativistic quantum chemistry and <code>ℒ_(chem)</code> recover well-posed atomic structure and energetics.</p>
+</section>
+
+<section id="sec1">
+  <h2>1. Exact Two-Component (<code>X2C</code> / <code>ZORA</code>) Folding and Picture-Change Accounting</h2>
+  <p>At chemical energy scales (<code>| E − c^(2) | ≪ 2 c^(2)</code>), eliminating or decoupling the small spinor component expresses the positive-energy dynamics in terms of a two-component spinor <code>ϕ_(2c)</code> governed by a <i>second-order</i> kinetic operator. In scalar-relativistic zero-order regular approximation (<code>SR-ZORA</code>), for instance, the kinetic operator takes the divergence form <code>(1 / 2) 𝐩 ⋅ K (𝐫) 𝐩</code> with positive scalar weight <code>K (𝐫) = [1 − V (𝐫) / (2 c^(2))]^(− 1) &gt; 0</code>:</p>
+
+  <div>
+    <span>Scalar two-component kinetic difference (Anderson and Ayers 2011)</span>
+    <pre>G_(ZORA) (Ω_(A)) − K_(ZORA) (Ω_(A)) = (1)/(4) ∮_(∂ Ω_(A)) K
+(𝐫)_(⏟)_(positive relativistic mass factor)   (∇ ρ_(2c) (𝐫) ⋅ 𝐧_(A))   d
+S_(⏟)_(vanishes on ∇ ρ_(2c) · n_(A) = 0)</pre>
+  </div>
+
+  <p>As Anderson and Ayers (2011) demonstrated, because <code>K (𝐫) &gt; 0</code> everywhere, pointwise <code>∇ ρ_(2c) ⋅ 𝐧_(A) = 0</code> cancels the regional boundary term just as in <code>ℒ_(BO)</code>. Two points of disciplined bookkeeping accompany this resolution:</p>
+  <ol>
+    <li><b>Picture-change transformation:</b> near heavy nuclei, the two-component density <code>ρ_(2c) = | ϕ_(2c) |^(2)</code> differs from the four-component charge density <code>ψ^(†) ψ</code> unless the basin indicator itself is unitary-transformed via <code>U^(†) hat(Θ)_(Ω_(A)) U</code> in exact two-component (<code>X2C</code>) theory (Kellö and Sadlej 1998; Mastalerz, Lindh, and Reiher 2008; Dyall and Fægri 2007).</li>
+    <li><b>Spin–orbit couplings:</b> when full <code>𝛔 ⋅ 𝐩   K (𝐫)   𝛔 ⋅ 𝐩</code> spin–orbit terms are retained, antisymmetric spin-current boundary terms enter alongside <code>K ∇ ρ_(2c)</code> (with spin–orbit coupling, QTAIM atoms of the two-component density are used as a practical convention by Pilmé et al. 2014; the general Lagrangian framework is that of Anderson and Ayers 2018).</li>
+  </ol>
+</section>
+
+<section id="sec2">
+  <h2>2. Second-Order Squared Dirac and Dirac–Kähler Lagrangian Structures</h2>
+  <p>Why did the second-order Laplacian disappear when passing from Schrödinger to Dirac? Because Dirac factored the second-order relativistic wave operator into a first-order matrix square root. Squaring the covariant Dirac operator (the Kramers–Feynman–Gell-Mann second-order Dirac equation, or its differential-form counterpart <code>(d − δ)^(2)</code> in Kähler–Atiyah geometric calculus) restores a genuine second-order spatial derivative directly on four-component spinors. For static fields and a stationary state, with <code>E_(rel)</code> the stationary-state energy including the rest energy <code>c^(2)</code>, it reads:</p>
+
+  <div>
+    <span>Second-order Kramers–Feynman–Gell-Mann identity on stationary Dirac spinors</span>
+    <pre>[𝛑^(2)_(⏟)_(second-order kinetic operator) + (1)/(c) 𝚺 ⋅ 𝐁 − (i)/(c) 𝛂 ⋅
+𝐄_(⏟)_(Pauli–Zeeman &amp; spin–electric coupling)] ψ = ((E_(rel) + φ)^(2) −
+c^(4))/(c^(2)) ψ</pre>
+  </div>
+
+  <p>Integrating <code>| 𝛑 ψ |^(2)</code> against <code>Re (ψ^(†) 𝛑^(2) ψ)</code> over <code>Ω_(A)</code> produces the gauge-invariant four-component Laplacian difference <code>(1 / 2) ∇^(2) (ψ^(†) ψ)</code>, reducing smoothly to Bader&#x27;s <code>∇^(2) ρ</code> as <code>c → ∞</code>. Relatedly, Zapata-Escobar and Maldonado (2025, 2026) have constructed relativistic zero-flux basins from Dyall&#x27;s modified Dirac equation (metric <code>diag (1, hat(T) / 2 c^(2))</code>, yielding zero-flux surfaces of a modified scalar density) and from divergence-augmented Dirac Lagrangians. In our program we treat second-order Dirac and Dirac–Kähler variational principles with explicit candor: because the non-Hermitian spin–electric coupling <code>(− i / c) 𝛂 ⋅ 𝐄</code> requires metric pairing with <code>γ_(0)</code> (<code>overline(ψ) = ψ^(†) γ_(0)</code>) rather than bare <code>ψ^(†)</code>, whether a four-component second-order action selects <code>ψ^(†) ψ</code> or <code>| J |</code> without an added divergence remains a live research question tested numerically in <a href="../#section-ladder">The Ladder</a>.</p>
+</section>
+
+<section id="sec3">
+  <h2>3. Hestenes Spacetime Algebra and the Osmotic Madelung Connection</h2>
+  <p>Why did <code>∇ ρ</code> disappear inside the Dirac current <code>𝐣 = c ψ^(†) 𝛂 ψ</code>? Gordon&#x27;s decomposition and Hestenes&#x27;s spacetime-algebra (<code>STA</code>) polar decomposition answer this geometrically. Writing the four-spinor in <code>Cl_(1, 3)</code> wherever <code>ψ tilde(ψ) ≠ 0</code> as <code>ψ = ρ_(proper)^(1 / 2) e^(I β / 2) R</code> (with Lorentz-scalar proper density <code>ρ_(proper) = | J | = sqrt((J^(0))^(2) − | 𝐣 |^(2) / c^(2))</code>, Yvon–Takabayasi angle <code>β</code>, and Lorentz rotor <code>R</code>; Doran and Lasenby 2003, ch. 8) separates two physically distinct velocity fields that first-order <code>ℒ_(D)</code> folds together:</p>
+
+  <div>
+    <span>Conformal Madelung connection &amp; Lorentz relation between |J| and J⁰ = ψ†ψ</span>
+    <pre>A_(k)^(Mad) = − (∂_(k) ln ρ)   E_(dil)_(⏟)_(osmotic dilation slot (n ·
+u_(osm) = 0 ⇔ ∇ρ · n = 0)) + Ω_(k)_(⏟)_(convective phase &amp;
+spin-vorticity slot),   (| J |)/(ψ^(†) ψ) = sqrt(1 −
+(v_(Bohm)^(2))/(c^(2)))</pre>
+  </div>
+
+  <p>In the spatial Maurer–Cartan connection <code>A_(k)^(Mad) = 2 (∂_(k) V) tilde(V)</code> of the Madelung dilation-rotor versor <code>V</code>, the dilation bivector <code>E_(dil)</code> commutes with every spatial spin rotation, isolating the osmotic velocity <code>𝐮_(osm) = − (1 / 2) ∇ ln ρ</code> cleanly from the conserved Dirac guiding velocity <code>𝐯_(Bohm) = 𝐣 / J^(0)</code>. Zero osmotic flux <code>𝐧_(A) ⋅ 𝐮_(osm) = 0</code> is identically <code>∇ ρ ⋅ 𝐧_(A) = 0</code>—and in our interactive Dirac dimer studies from <code>Z = 1</code> to <code>Z = 92</code> we compare the basins of lab-frame <code>J^(0) = ψ^(†) ψ</code> and Lorentz-scalar <code>| J |</code> side by side (noting that in any Kramers-paired closed shell, opposite azimuthal currents cancel so <code>| J_(tot) | = ∑_(i) ψ_(i)^(†) ψ_(i)</code>).</p>
+</section>
+
+<section id="sec4">
+  <h2>4. Real-Space Fock Factorization, Partial Traces, and Maxwell Field Partitioning</h2>
+  <p>Finally, even where four-component kinetic variation selects no preferred surface on its own, open-atom physics in <code>ℒ_(chem)</code> does not collapse:</p>
+
+  <ol>
+    <li><b>Finite nuclear charge profiles replace point singularities:</b> with point nuclei, Dirac radial functions behave as <code>r_(A)^(γ − 1)</code> (<code>γ = sqrt(1 − (Z_(A) α)^(2))</code>), producing weak integrable singularities for every <code>Z_(A) &gt; 0</code> (Kutzelnigg 1989; Dyall and Fægri 2007). Restoring physical Gaussian nuclear charge distributions <code>n_(s)</code> (Visscher and Dyall 1997, rms radii <code>∼ 10^(− 4)   bohr</code>) yields smooth <code>(3, − 3)</code> nuclear maxima without artificial Compton smoothing kernels.</li>
+    <li><b>Algebraic Fock factorization vs. no-pair states:</b> the unprojected fermion Clifford/CAR field algebra factors exactly over any disjoint real-space partition <code>ℝ^(3) = ⋃_(A) Ω_(A)</code>. The positive-energy Furry vacuum/no-pair state generally does not factor across a sharp real-space partition, but atomic populations <code>N (Ω_(A)) = ∫_(Ω_(A)) ψ^(†) ψ   d V</code>, domain overlap matrices <code>S_(p q) (Ω_(A))</code>, and two-component partial-trace reduced states <code>hat(ρ)_(Ω_(A))</code> (Martín Pendás and Francisco 2019) remain completely well defined.</li>
+    <li><b>Local Maxwell–Faraday energy partitioning (<a href="../iqa-model/">IQA</a>):</b> in <code>ℒ_(chem)</code>, electrostatic Coulomb attraction/repulsion and magnetic Breit interactions live locally in the Maxwell field density <code>(𝐄^(2) − 𝐁^(2)) / (8 π)</code>, which integrates cleanly over each basin <code>Ω_(A)</code> at every <code>Z</code>.</li>
+  </ol>
+</section>
+
+<section id="conc">
+  <h2>Conclusion: How the Four Perspectives Fit Together across <code>ℒ_(chem)</code></h2>
+  <p>Cioslowski and Karwowski did quantum chemical topology a lasting service by proving that Bader&#x27;s nonrelativistic kinetic derivation cannot simply be copied verbatim onto the first-order Dirac Lagrangian. Taken together, the four perspectives above turn their theorem from a roadblock into a clear map: in two-component relativistic chemistry, second-order kinematics re-emerges, and chosen zero-flux surfaces again remove the regional boundary term, with explicit picture-change tracking; in four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock/Maxwell subsystem observables show cleanly what carries over unchanged, where <code>J^(0)</code> and <code>| J |</code> differ.</p>
+
+  <div>
+    <b>Companion research paper:</b>
+    <span>Even in second-order nonrelativistic and two-component mechanics, adding a total divergence <code>∇ ⋅ 𝐐</code> to the Lagrangian raises a parallel question—examined next in <a href="../commentary-anderson-ayers-divergence/"><b>The Anderson–Ayers ∇·Q ambiguity and four structural resolutions →</b></a>.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), DOI bibliographic record (<code>[record]</code>), or secondary report (<code>[secondhand]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>J. Cioslowski and J. Karwowski, in <i>Fundamentals of Molecular Similarity</i>, edited by R. Carbó-Dorca, X. Gironés, and P. G. Mezey (Kluwer, Dordrecht, 2001) <span>[secondhand]</span>; C. Bär and A. Strohmaier, <i>Differential Geom. Appl.</i> <b>15</b>, 175 (2001), arXiv:math-ph/0004002 <span>[read]</span>.</li>
+    <li>J. S. M. Anderson and P. W. Ayers, <i>J. Phys. Chem. A</i> <b>115</b>, 13001 (2011) <span>[abstract]</span>; J. S. M. Anderson, J. I. Rodríguez, P. W. Ayers, and A. W. Götz, <i>J. Comput. Chem.</i> <b>38</b>, 81 (2017) <span>[abstract]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Comput. Chem.</i> <b>39</b>, 1051 (2018) <span>[abstract]</span>; J. Pilmé, E. Renault, F. Bassal, M. Amaouch, G. Montavon, and N. Galland, <i>J. Chem. Theory Comput.</i> <b>10</b>, 4830 (2014) <span>[abstract]</span>.</li>
+    <li>A. Zapata-Escobar and A. F. Maldonado, <i>J. Chem. Phys.</i> (2025, 2026) and <i>J. Comput. Chem.</i> (2026) <span>[abstract]</span>; V. Kellö and A. J. Sadlej, <i>Int. J. Quantum Chem.</i> <b>68</b>, 159 (1998) <span>[record]</span>; M. Mastalerz, R. Lindh, and M. Reiher, <i>Chem. Phys. Lett.</i> <b>465</b>, 157 (2008) <span>[record]</span>.</li>
+    <li>D. Hestenes, <i>J. Math. Phys.</i> <b>8</b>, 798 (1967) <span>[record]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, 2003), chs. 8–9 <span>[read]</span>; W. Kutzelnigg, <i>Z. Phys. D</i> <b>11</b>, 15 (1989) <span>[record]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span>[record]</span>; K. G. Dyall and K. Fægri, <i>Introduction to Relativistic Quantum Chemistry</i> (Oxford University Press, 2007) <span>[record]</span>; A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span>[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Research</span>
+  <span><a href="../#section-research">All Research</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+</footer>
+<footer><hr><p><a href="../../commentary-cioslowski-dirac/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

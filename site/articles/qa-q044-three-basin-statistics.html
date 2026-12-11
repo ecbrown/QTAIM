@@ -1,0 +1,144 @@
+<title>Can One- and Two-Particle Density Matrices Fix Three-Basin Statistics? · QTAIM</title>
+<meta name="description" content="An exact three-electron mode ensemble has the same normalized one- and two-particle density matrices as another ensemble, but different basin-number distributions and a different third cumulant." />
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Reduced Density Matrices</div>
+  <h1>Can one- and two-particle density matrices fix three-basin statistics?</h1>
+  <p class="lede">No, in general. Two positive, normalized, fixed-number ensembles can have identical one- and two-particle density matrices and still give different probabilities for the joint electron counts in three disjoint regions. The example below is finite, exact, and deliberately limited to a mode model.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. Which particle order measures a basin count?</h2>
+  <p>For disjoint regions <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, <math><msub><mi>Ω</mi><mi>B</mi></msub></math>, and <math><msub><mi>Ω</mi><mi>C</mi></msub></math>, define the commuting number operators <math><mrow><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>Θ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math>, and likewise for <math><mi>B</mi></math> and <math><mi>C</mi></math>. Their joint probabilities are <math><mrow><mi>P</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>)</mo><mo>=</mo><mi>Tr</mi><mo>(</mo><mi>ρ̂</mi><msub><mi>Π</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub><mo>)</mo></mrow></math>, where <math><msub><mi>Π</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></math> projects onto those three counts.</p>
+
+  <p>Use the ordered spatial <math><mi>k</mi></math>-particle density, summed over spin:</p>
+  <div class="eq-box">
+    <span class="eq-label">Normalization and factorial moments</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ρ</mi><mi>k</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>𝐫</mi><mi>k</mi></msub><mo>)</mo>
+        <mo>=</mo><mo>⟨</mo><munder><mo>∑</mo><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>i</mi><mi>k</mi></msub><mtext> all distinct</mtext></mrow></munder>
+        <munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mi>δ</mi><mo>(</mo><msub><mi>𝐫</mi><mi>j</mi></msub><mo>−</mo><msub><mi>𝐫</mi><msub><mi>i</mi><mi>j</mi></msub></msub><mo>)</mo><mo>⟩</mo>,
+        <mspace width="1em"/>
+        <msub><mo>∫</mo><msup><mi>ℝ</mi><mrow><mn>3</mn><mi>k</mi></mrow></msup></msub>
+        <msub><mi>ρ</mi><mi>k</mi></msub><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><msub><mi>𝐫</mi><mn>1</mn></msub><mo>⋯</mo><msup><mi>d</mi><mn>3</mn></msup><msub><mi>𝐫</mi><mi>k</mi></msub>
+        <mo>=</mo><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo stretchy="false">(</mo><mi>N</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo>.
+      </mrow>
+    </math>
+  </div>
+  <p>In an orthonormal spin-orbital basis, the corresponding matrices are <math><mrow><msub><mi>γ</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo>=</mo><mi>Tr</mi><mo>(</mo><mi>ρ̂</mi><msup><msub><mi>a</mi><mi>q</mi></msub><mo>†</mo></msup><msub><mi>a</mi><mi>p</mi></msub><mo>)</mo></mrow></math> and <math><mrow><msub><mi>Γ</mi><mrow><mi>p</mi><mi>q</mi><mo>,</mo><mi>r</mi><mi>s</mi></mrow></msub><mo>=</mo><mi>Tr</mi><mo>(</mo><mi>ρ̂</mi><msup><msub><mi>a</mi><mi>r</mi></msub><mo>†</mo></msup><msup><msub><mi>a</mi><mi>s</mi></msub><mo>†</mo></msup><msub><mi>a</mi><mi>q</mi></msub><msub><mi>a</mi><mi>p</mi></msub><mo>)</mo></mrow></math>. With this ordered-pair convention, <math><mrow><msub><mo>∑</mo><mrow><mi>p</mi><mo>≠</mo><mi>q</mi></mrow></msub><msub><mi>Γ</mi><mrow><mi>p</mi><mi>q</mi><mo>,</mo><mi>p</mi><mi>q</mi></mrow></msub><mo>=</mo><mi>N</mi><mo>(</mo><mi>N</mi><mo>−</mo><mn>1</mn><mo>)</mo></mrow></math>. Thus the integrated <math><msub><mi>ρ</mi><mi>k</mi></msub></math> and the traces of the matrices use the same particle-count convention.</p>
+  <p>Thus <math><msub><mi>ρ</mi><mn>1</mn></msub></math> fixes <math><mrow><mo>⟨</mo><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>⟩</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>ρ</mi><mn>1</mn></msub><mi>d</mi><mi>𝐫</mi></mrow></math>. The pair density fixes <math><mrow><mo>⟨</mo><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>(</mo><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>⟩</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msub><mi>ρ</mi><mn>2</mn></msub><mi>d</mi><msub><mi>𝐫</mi><mn>1</mn></msub><mi>d</mi><msub><mi>𝐫</mi><mn>2</mn></msub></mrow></math>, and hence the variance. Because the regions are disjoint, the joint third moment is <math><mrow><mo>⟨</mo><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>B</mi></msub><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>C</mi></msub><mo>⟩</mo><mo>=</mo><msub><mo>∫</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>C</mi></msub></mrow></msub><msub><mi>ρ</mi><mn>3</mn></msub><mi>d</mi><msub><mi>𝐫</mi><mn>1</mn></msub><mi>d</mi><msub><mi>𝐫</mi><mn>2</mn></msub><mi>d</mi><msub><mi>𝐫</mi><mn>3</mn></msub></mrow></math>. These are different orders of information.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. Two normalized three-electron ensembles</h2>
+  <p>Take three orthogonal mode spaces <math><mi>A</mi></math>, <math><mi>B</mi></math>, and <math><mi>C</mi></math>, each with three orthonormal spin-orbitals. Restrict every electron to the same spin, so each three-electron determinant has <math><mrow><mi>S</mi><mo>=</mo><msub><mi>M</mi><mi>S</mi></msub><mo>=</mo><mn>3</mn><mo>/</mo><mn>2</mn></mrow></math>. For counts <math><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>=</mo><mn>3</mn></mrow></math>, let <math><msub><mi>σ</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></math> be the equal mixture of every normalized determinant with those regional counts. If <math><msub><mi>𝒟</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></math> is that determinant set, then <math><mrow><msub><mi>σ</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><msub><mi>D</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></mfrac><munder><mo>∑</mo><mrow><mi>Φ</mi><mo>∈</mo><msub><mi>𝒟</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></mrow></munder><mo>|</mo><mi>Φ</mi><mo>⟩⟨</mo><mi>Φ</mi><mo>|</mo></mrow></math>, where <math><mrow><msub><mi>D</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub><mo>=</mo><mi>C</mi><mo>(</mo><mn>3</mn><mo>,</mo><mi>a</mi><mo>)</mo><mi>C</mi><mo>(</mo><mn>3</mn><mo>,</mo><mi>b</mi><mo>)</mo><mi>C</mi><mo>(</mo><mn>3</mn><mo>,</mo><mi>c</mi><mo>)</mo></mrow></math>. Thus every sector state is positive with trace one.</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Count mixtures defining X and Y</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ρ</mi><mi>X</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>6</mn></mfrac>
+        <munder><mo>∑</mo><mrow><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>)</mo><mo>∈</mo><mtext>perm</mtext><mo>(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo></mrow></munder>
+        <msub><mi>σ</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub>,
+        <mspace width="1em"/>
+        <msub><mi>ρ</mi><mi>Y</mi></msub><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac><msub><mi>σ</mi><mn>111</mn></msub>
+        <mo>+</mo><mfrac><mn>1</mn><mn>9</mn></mfrac><mo>(</mo><msub><mi>σ</mi><mn>300</mn></msub><mo>+</mo><msub><mi>σ</mi><mn>030</mn></msub><mo>+</mo><msub><mi>σ</mi><mn>003</mn></msub><mo>)</mo>.
+      </mrow>
+    </math>
+  </div>
+  <p><math><msub><mi>ρ</mi><mi>X</mi></msub></math> has six count sectors, each weighted <math><mn>1</mn><mo>/</mo><mn>6</mn></math>; each sector contains nine determinants. It is therefore an equal mixture of 54 orthogonal determinants. <math><msub><mi>ρ</mi><mi>Y</mi></msub></math> assigns total weight <math><mn>2</mn><mo>/</mo><mn>3</mn></math> uniformly to 27 determinants in sector <math><mn>111</mn></math>, and weight <math><mn>1</mn><mo>/</mo><mn>9</mn></math> to each of the three determinants in sectors <math><mn>300</mn></math>, <math><mn>030</mn></math>, and <math><mn>003</mn></math>. Thus <math><mrow><mi>Tr</mi><msub><mi>ρ</mi><mi>X</mi></msub><mo>=</mo><mi>Tr</mi><msub><mi>ρ</mi><mi>Y</mi></msub><mo>=</mo><mn>1</mn></mrow></math>; both are positive, normalized, and have exactly three electrons.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>3. Their complete one- and two-particle density matrices agree</h2>
+  <p>Permutation symmetry makes the regional moments the same for every region pair. In <math><msub><mi>ρ</mi><mi>X</mi></msub></math>, the six permutations of <math><mrow><mo>(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>)</mo></mrow></math> give</p>
+  <div class="eq-box">
+    <span class="eq-label">Lower moments in both ensembles</span>
+    <math display="block">
+      <mrow>
+        <mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>⟩</mo><mo>=</mo><mo>(</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>)</mo><mfrac><mn>2</mn><mn>6</mn></mfrac><mo>=</mo><mn>1</mn>,
+        <mspace width="0.8em"/>
+        <mo>⟨</mo><msubsup><mi>N</mi><mi>A</mi><mn>2</mn></msubsup><mo>⟩</mo><mo>=</mo><mo>(</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>0</mn><mo>)</mo><mfrac><mn>2</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mn>5</mn><mn>3</mn></mfrac>,
+        <mspace width="0.8em"/>
+        <mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mo>⟩</mo><mo>=</mo><mfrac><mn>4</mn><mn>6</mn></mfrac><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac>.
+      </mrow>
+    </math>
+  </div>
+  <p>For <math><msub><mi>ρ</mi><mi>Y</mi></msub></math>, the <math><mn>111</mn></math> sector contributes weight <math><mn>2</mn><mo>/</mo><mn>3</mn></math> with each count equal to one, and the triple-occupation sectors contribute <math><mn>1</mn><mo>/</mo><mn>9</mn></math> each. Hence <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>⟩</mo><mo>=</mo><mn>2</mn><mo>/</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>/</mo><mn>9</mn><mo>=</mo><mn>1</mn></mrow></math>, <math><mrow><mo>⟨</mo><msubsup><mi>N</mi><mi>A</mi><mn>2</mn></msubsup><mo>⟩</mo><mo>=</mo><mn>2</mn><mo>/</mo><mn>3</mn><mo>+</mo><mn>9</mn><mo>/</mo><mn>9</mn><mo>=</mo><mn>5</mn><mo>/</mo><mn>3</mn></mrow></math>, and <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mo>⟩</mo><mo>=</mo><mn>2</mn><mo>/</mo><mn>3</mn></mrow></math>. The regional factorial moment is therefore <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>⟩</mo><mo>=</mo><mn>2</mn><mo>/</mo><mn>3</mn></mrow></math> in both ensembles.</p>
+
+  <p>Label the three orbitals in each region by <math><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn></mrow></math>, and write <math><msub><mi>n</mi><mi>p</mi></msub></math> for an orbital occupation. The one-particle matrix is <math><mrow><msub><mi>γ</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo>=</mo><msub><mi>δ</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo>/</mo><mn>3</mn></mrow></math>. Uniform choice inside each count sector gives</p>
+  <div class="eq-box">
+    <span class="eq-label">All one-orbital and pair-occupation entries</span>
+    <math display="block">
+      <mrow>
+        <mo>⟨</mo><msub><mi>n</mi><mi>p</mi></msub><mo>⟩</mo><mo>=</mo><mfrac><mn>1</mn><mn>3</mn></mfrac>,
+        <mspace width="1em"/>
+        <mo>⟨</mo><msub><mi>n</mi><mi>p</mi></msub><msub><mi>n</mi><mi>q</mi></msub><mo>⟩</mo><mo>=</mo><mfrac><mn>1</mn><mn>9</mn></mfrac><mspace width="0.5em"/><mtext>if p and q are distinct modes in one region</mtext>,
+        <mspace width="1em"/>
+        <mo>⟨</mo><msub><mi>n</mi><mi>p</mi></msub><msub><mi>n</mi><mi>q</mi></msub><mo>⟩</mo><mo>=</mo><mfrac><mn>2</mn><mn>27</mn></mfrac><mspace width="0.5em"/><mtext>if p and q are in different regions</mtext>.
+      </mrow>
+    </math>
+  </div>
+  <p>For example, the same-region value is <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>−</mo><mn>1</mn><mo>)</mo><mo>⟩</mo><mo>/</mo><mo>(</mo><mn>3</mn><mo>·</mo><mn>2</mn><mo>)</mo><mo>=</mo><mn>1</mn><mo>/</mo><mn>9</mn></mrow></math>, while the cross-region value is <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mo>⟩</mo><mo>/</mo><mn>9</mn><mo>=</mo><mn>2</mn><mo>/</mo><mn>27</mn></mrow></math>. Each ensemble is diagonal in the determinant basis: a one-body matrix element between different orbitals vanishes, and a two-body matrix element vanishes unless its occupied orbital pair is the same, up to antisymmetric exchange. The displayed occupation probabilities therefore give the full one- and two-particle density matrices, not just their traces. In both cases <math><mrow><mi>Tr</mi><mo>γ</mo><mo>=</mo><mn>3</mn></mrow></math>; the ordered pair density integrates to <math><mrow><mn>3</mn><mo>(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo>)</mo><mo>=</mo><mn>6</mn></mrow></math>.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>4. The number distributions and third moment differ</h2>
+  <p>For region <math><mi>A</mi></math>, the count distribution in <math><msub><mi>ρ</mi><mi>X</mi></msub></math> is uniform over <math><mi>N</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></math>. In <math><msub><mi>ρ</mi><mi>Y</mi></msub></math>, two thirds of the weight has <math><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mn>1</mn></math>, one ninth has <math><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mn>3</mn></math>, and the remaining two ninths have zero:</p>
+  <div class="eq-box">
+    <span class="eq-label">Different distributions with matching first two moments</span>
+    <math display="block">
+      <mrow>
+        <mtable columnalign="left right right right right" rowspacing="0.35em">
+          <mtr><mtd><mi>n</mi></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd><mtd><mn>3</mn></mtd></mtr>
+          <mtr><mtd><msub><mi>P</mi><mi>X</mi></msub><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mi>n</mi><mo>)</mo></mtd><mtd><mn>1</mn><mo>/</mo><mn>3</mn></mtd><mtd><mn>1</mn><mo>/</mo><mn>3</mn></mtd><mtd><mn>1</mn><mo>/</mo><mn>3</mn></mtd><mtd><mn>0</mn></mtd></mtr>
+          <mtr><mtd><msub><mi>P</mi><mi>Y</mi></msub><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>=</mo><mi>n</mi><mo>)</mo></mtd><mtd><mn>2</mn><mo>/</mo><mn>9</mn></mtd><mtd><mn>2</mn><mo>/</mo><mn>3</mn></mtd><mtd><mn>0</mn></mtd><mtd><mn>1</mn><mo>/</mo><mn>9</mn></mtd></mtr>
+        </mtable>
+      </mrow>
+    </math>
+  </div>
+  <p>Both distributions have <math><mrow><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>⟩</mo><mo>=</mo><mn>1</mn></mrow></math> and <math><mrow><mo>⟨</mo><msubsup><mi>N</mi><mi>A</mi><mn>2</mn></msubsup><mo>⟩</mo><mo>=</mo><mn>5</mn><mo>/</mo><mn>3</mn></mrow></math>, but their third moments are <math><mrow><mo>⟨</mo><msubsup><mi>N</mi><mi>A</mi><mn>3</mn></msubsup><msub><mo>⟩</mo><mi>X</mi></msub><mo>=</mo><mn>3</mn></mrow></math> and <math><mrow><mo>⟨</mo><msubsup><mi>N</mi><mi>A</mi><mn>3</mn></msubsup><msub><mo>⟩</mo><mi>Y</mi></msub><mo>=</mo><mn>11</mn><mo>/</mo><mn>3</mn></mrow></math>. Jointly, ensemble <math><mi>X</mi></math> always leaves one region empty, whereas <math><mi>Y</mi></math> has all three regions occupied in its <math><mn>111</mn></math> sector. Therefore</p>
+  <div class="eq-box">
+    <span class="eq-label">A third-order witness</span>
+    <math display="block">
+      <mrow>
+        <mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><msub><mi>N</mi><mi>C</mi></msub><msub><mo>⟩</mo><mi>X</mi></msub><mo>=</mo><mn>0</mn>,
+        <mspace width="1em"/>
+        <mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><msub><mi>N</mi><mi>C</mi></msub><msub><mo>⟩</mo><mi>Y</mi></msub><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac>.
+      </mrow>
+    </math>
+  </div>
+  <p>Let <math><msub><mi>μ</mi><mi>A</mi></msub></math> denote <math><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><mo>⟩</mo></math>, and likewise for <math><mi>B</mi></math> and <math><mi>C</mi></math>. The connected third moment follows by expanding the centered product:</p>
+  <div class="eq-box">
+    <span class="eq-label">Third cumulant</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>κ</mi><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow></msub>
+        <mo>=</mo><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><msub><mi>N</mi><mi>C</mi></msub><mo>⟩</mo>
+        <mo>−</mo><msub><mi>μ</mi><mi>A</mi></msub><mo>⟨</mo><msub><mi>N</mi><mi>B</mi></msub><msub><mi>N</mi><mi>C</mi></msub><mo>⟩</mo>
+        <mo>−</mo><msub><mi>μ</mi><mi>B</mi></msub><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>C</mi></msub><mo>⟩</mo>
+        <mo>−</mo><msub><mi>μ</mi><mi>C</mi></msub><mo>⟨</mo><msub><mi>N</mi><mi>A</mi></msub><msub><mi>N</mi><mi>B</mi></msub><mo>⟩</mo>
+        <mo>+</mo><mn>2</mn><msub><mi>μ</mi><mi>A</mi></msub><msub><mi>μ</mi><mi>B</mi></msub><msub><mi>μ</mi><mi>C</mi></msub>,
+        <mspace width="1em"/>
+        <msub><mi>κ</mi><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow></msub><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo><mn>0</mn>,
+        <mspace width="0.6em"/>
+        <msub><mi>κ</mi><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow></msub><mo>(</mo><mi>Y</mi><mo>)</mo><mo>=</mo><mfrac><mn>2</mn><mn>3</mn></mfrac>.
+      </mrow>
+    </math>
+  </div>
+  <p>The one- and two-particle density matrices match exactly; the third marginal and the count laws do not.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>5. What the counterexample establishes</h2>
+  <p>Every fraction above follows from finite sums over 54 determinants for <math><mi>X</mi></math> and 30 for <math><mi>Y</mi></math>; no fitted values or numerical solver are involved. The construction disproves a general rule that the first two density matrices determine <math><mi>P</mi><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>,</mo><msub><mi>N</mi><mi>B</mi></msub><mo>,</mo><msub><mi>N</mi><mi>C</mi></msub><mo>)</mo></math> for every positive fixed-particle-number state. It does not claim that these mode spaces are zero-flux basins of a particular molecule, or that a specified molecular ground state has this ambiguity. For a single Slater determinant, the one-particle projector fixes a one-region count law through the eigenvalues of its restriction to that region. Its full joint law uses the multivariate counting function for all region projectors together. The present counterexample uses mixtures, not a single determinant.</p>
+  <p>For a fixed partition, <math><msub><mi>ρ</mi><mi>k</mi></msub></math> supplies the <math><mi>k</mi></math>-th factorial number moment. Recovering a full count distribution generally requires moments through the maximum particle number. A lower-order closure can select one distribution, but that selection is an additional assumption.</p>
+  <p>For a separate molecular calculation of basin pair probabilities from a computed two-particle density, see <a href="../h2-bo/">H₂ and HD within Born–Oppenheimer</a>. That example is not a test of this three-electron mode construction.</p>
+</section>
+
+<footer class="art-foot">
+  <span>QTAIM · Questions and Answers</span>
+  <span><a href="../questions/">All Q&amp;A</a> · <a href="../qa-particles-in-g/">Particle-number moments</a></span>
+</footer>
+</main>

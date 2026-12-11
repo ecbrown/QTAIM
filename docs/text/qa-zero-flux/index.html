@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why does Bader&#x27;s zero-flux condition define an open quantum atom?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Regional Action</div>
+  <h1>Why Does Bader&#x27;s Zero-Flux Condition Define an Open Quantum Atom?</h1>
+  <p>Why not carve a molecule into Voronoi polyhedra, Hirshfeld weights, or surfaces where the electric field
+    satisfies <code>𝐄 ⋅ 𝐧 = 0</code>?
+    Bader showed that varying the action integral <code>S</code> with respect to
+    <code>Ψ^(*)</code> and <code>Ψ</code> inside a finite region <code>Ω_(A)</code>
+    leaves a boundary integral over the interatomic surface <code>∂ Ω_(A)</code>: vanishing net flux
+    <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code>
+    makes <code>G (Ω_(A)) = K (Ω_(A))</code>, and Bader&#x27;s topological condition
+    <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code>
+    satisfies it locally on every patch <code>d S</code> of the interatomic surface.</p>
+</header>
+
+<section>
+  <h2>1. Writing the Action <code>S [Ψ, Ψ^(*)]</code> with Explicit Complex Conjugates</h2>
+  <p>For <code>N</code> electrons moving in the clamped-nucleus Coulomb potential energy <code>V_(BO)</code>,
+    the action integral <code>S = ∫_(t_(1))^(t_(2)) L   d t</code>
+    must be a <b>real number</b> (<code>S^(*) = S</code>) even on a finite region. Writing <code>∫ d τ</code> for the integral over all <code>3 N</code> spatial coordinates and spin sums:</p>
+
+  <div>
+    <span>Real symmetric action integral S[Ψ, Ψ*]</span>
+    <pre>S [Ψ, Ψ^(*)] = ∫_(t_(1))^(t_(2)) d t ∫ d τ { (i)/(2) (Ψ^(*) (∂ Ψ)/(∂ t)
+− (∂ Ψ^(*))/(∂ t) Ψ) − (1)/(2) ∑_(k = 1)^(N) (∇_(k) Ψ^(*)) ⋅ (∇_(k) Ψ) −
+V_(BO)   Ψ^(*) Ψ }</pre>
+  </div>
+
+  <p>Check complex conjugation term by term: taking <code>(⋯)^(*)</code> flips <code>i ↦ − i</code> and swaps <code>Ψ ↔ Ψ^(*)</code>, leaving both the time bracket and <code>(∇_(k) Ψ^(*)) ⋅ (∇_(k) Ψ)</code> unchanged at every point.</p>
+</section>
+
+<section>
+  <h2>2. Leibniz&#x27;s Chain Rule: Varying Both <code>Ψ</code> and <code>Ψ^(*)</code></h2>
+  <p>Split <code>Ψ = A + i B</code> and <code>Ψ^(*) = A − i B</code> into real and imaginary parts <code>A, B</code> (keeping <code>u, v</code> free for integration by parts below). For any smooth expression <code>F (Ψ, Ψ^(*))</code>, plug and chug Leibniz&#x27;s two-variable chain rule:</p>
+
+  <div>
+    <span>Leibniz chain rule on real and imaginary parts A and B</span>
+    <pre>(∂ F)/(∂ A) = (∂ F)/(∂ Ψ) (1) + (∂ F)/(∂ Ψ^(*)) (1),   (∂ F)/(∂ B) = (∂
+F)/(∂ Ψ) (i) + (∂ F)/(∂ Ψ^(*)) (− i)</pre>
+  </div>
+
+  <p>Multiply the second equation by <code>i</code> (using <code>i ⋅ i = − 1</code> and <code>i ⋅ (− i) = + 1</code>) and add to the first:
+    <code>(1 / 2) (∂ F / ∂ A + i   ∂ F / ∂ B) = ∂ F / ∂ Ψ^(*)</code>, while subtracting gives
+    <code>(1 / 2) (∂ F / ∂ A − i   ∂ F / ∂ B) = ∂ F / ∂ Ψ</code>.
+    Therefore the full variation <code>δ F = (∂ F / ∂ A) δ A + (∂ F / ∂ B) δ B = (∂ F / ∂ Ψ) δ Ψ + (∂ F / ∂ Ψ^(*)) δ Ψ^(*)</code> varies <b>both</b> <code>Ψ^(*) ↦ Ψ^(*) + δ Ψ^(*)</code> and <code>Ψ ↦ Ψ + δ Ψ</code> together: <code>δ S (Ω_(A)) = δ_(Ψ^(*)) S (Ω_(A)) + δ_(Ψ) S (Ω_(A))</code>.</p>
+</section>
+
+<section>
+  <h2>3. Varying <code>Ψ^(*)</code> and <code>Ψ</code> Over an Atomic Basin <code>Ω_(A)</code></h2>
+  <p>Write <code>x_(j) = (𝐫_(j), σ_(j))</code> with <code>∫ d x_(j) ≡ ∑_(σ_(j)) ∫_(ℝ^(3)) d V_(j)</code>.
+    Because <code>| Ψ |^(2)</code> is symmetric across all <code>N</code> electrons and the electron density is normalized to <code>ρ (𝐫_(1)) = N ∑_(σ_(1)) ∫ | Ψ |^(2) d x_(2) ⋯ d x_(N)</code>, restrict electron 1&#x27;s 3D coordinate <code>𝐫_(1)</code> to basin <code>Ω_(A)</code> (bounded by <code>∂ Ω_(A)</code> with outward normal <code>𝐧_(A)</code> and area patch <code>d S</code>) and include the explicit factor <code>N</code> in the single-electron regional action <code>S (Ω_(A)) = ∫_(t_(1))^(t_(2)) L (Ω_(A))   d t</code> (so <code>∑_(A) S (Ω_(A)) = N   S [Ψ, Ψ^(*)]</code>). Varying <code>Ψ^(*) ↦ Ψ^(*) + δ Ψ^(*)</code> to first order gives:</p>
+
+  <div>
+    <span>Step 1 — First-order change δ_{Ψ*} S(Ω_A) before integration by parts</span>
+    <pre>δ_(Ψ^(*)) S (Ω_(A)) = N ∫_(t_(1))^(t_(2)) d t ∫_(Ω_(A)) d V_(1)
+∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N) { (i)/(2) (δ Ψ^(*)) (∂ Ψ)/(∂ t) − (i)/(2)
+((∂ δ Ψ^(*))/(∂ t)) Ψ − (1)/(2) ∑_(k = 1)^(N) (∇_(k) δ Ψ^(*)) ⋅ (∇_(k)
+Ψ) − V_(BO) (δ Ψ^(*)) Ψ }</pre>
+  </div>
+
+  <p>Now apply integration by parts (<code>∫ u   d v = [u v] − ∫ v   d u</code>) to move derivatives off <code>δ Ψ^(*)</code> (and likewise off <code>δ Ψ</code>):</p>
+  <ol>
+    <li><b>Integration by parts in time <code>t</code> — match <code>u, d v, d u, v</code>:</b>
+      set <code>u = Ψ ⟹ d u = (∂_(t) Ψ)   d t</code> and <code>d v = (∂_(t) δ Ψ^(*))   d t ⟹ v = δ Ψ^(*)</code>. Multiplying <code>[u v]_(t_(1))^(t_(2)) − ∫ v   d u</code> by <code>− i / 2</code> gives
+      <code>− (i / 2) [Ψ   δ Ψ^(*)]_(t_(1))^(t_(2)) + (i / 2) ∫ (δ Ψ^(*)) (∂_(t) Ψ)   d t</code>, adding to the untouched <code>+ (i / 2)</code> half to make <code>+ i (δ Ψ^(*)) (∂_(t) Ψ)</code> (and <code>− i (∂_(t) Ψ^(*)) (δ Ψ)</code> from <code>δ_(Ψ) S</code> with <code>u = Ψ^(*), v = δ Ψ</code>).</li>
+    <li><b>3D integration by parts in space <code>𝐫_(1) ∈ Ω_(A)</code> — match <code>𝐮, ∇_(1) v, ∇_(1) ⋅ 𝐮, v</code>:</b>
+      in <code>∫_(Ω_(A)) 𝐮 ⋅ (∇_(1) v)   d V_(1) = ∮_(∂ Ω_(A)) v (𝐮 ⋅ 𝐧_(A))   d S − ∫_(Ω_(A)) v (∇_(1) ⋅ 𝐮)   d V_(1)</code>, set <code>𝐮 = ∇_(1) Ψ ⟹ ∇_(1) ⋅ 𝐮 = ∇_(1)^(2) Ψ</code> and <code>∇_(1) v = ∇_(1) (δ Ψ^(*)) ⟹ v = δ Ψ^(*)</code>, multiplying by <code>− 1 / 2</code> to get <code>− (1 / 2) ∮_(∂ Ω_(A)) (δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A))   d S + (1 / 2) ∫_(Ω_(A)) (δ Ψ^(*)) ∇_(1)^(2) Ψ   d V_(1)</code>
+      (whereas for <code>k ≥ 2</code> integrated over all <code>ℝ^(3)</code>, the outer sphere at infinity vanishes cleanly).</li>
+  </ol>
+
+  <div>
+    <span>Step 2 — Factored Ψ*-variation: bulk Schrödinger equation + interatomic surface dS</span>
+    <pre>δ_(Ψ^(*)) S (Ω_(A)) = N ∫_(t_(1))^(t_(2)) d t ∫_(Ω_(A)) d V_(1)
+∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N)   (δ Ψ^(*)) [i (∂ Ψ)/(∂ t) + (1)/(2) ∑_(k
+= 1)^(N) ∇_(k)^(2) Ψ − V_(BO) Ψ] − (N)/(2) ∫_(t_(1))^(t_(2)) d t ∮_(∂
+Ω_(A)) d S ∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N)   (δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A))</pre>
+  </div>
+
+  <p>(for variations vanishing at <code>t_(1), t_(2)</code>; in Bader 1990 ch. 8 eq. 8.107, the regional Lagrangian is written per electron without the upfront <code>N</code>, and then multiplied by <code>N</code> when defining atomic properties). When <code>Ω_(A) = ℝ^(3)</code>, the surface integral vanishes and arbitrary <code>δ Ψ^(*)</code> forces the square bracket to vanish: <b>varying <code>Ψ^(*)</code> produces Schrödinger&#x27;s equation <code>i ∂_(t) Ψ = hat(H)_(BO) Ψ</code></b> (and varying <code>Ψ</code> produces <code>− i ∂_(t) Ψ^(*) = hat(H)_(BO) Ψ^(*)</code>).</p>
+</section>
+
+<section>
+  <h2>4. Adding Both Complex Conjugates on <code>∂ Ω_(A)</code> Gives the Net Flux of <code>∇ ρ</code>, and <code>G = K</code> Where It Vanishes</h2>
+  <p>Once <code>Ψ</code> solves Schrödinger&#x27;s equation, the volume bracket vanishes inside <code>Ω_(A)</code>, leaving <b>only the interatomic surface integral over <code>d S</code></b>. Watch what happens to complex conjugates if you integrate only one side: for a complex orbital <code>ψ = | ψ | e^(i χ)</code>,
+    <code>ψ^(*) ∇ ψ = (1 / 2) ∇ ρ + i 𝐣</code> is <b>complex</b>.
+    Now scale both <code>δ Ψ^(*) = (ε / 2) Ψ^(*)</code> and <code>δ Ψ = (ε / 2) Ψ</code> (<code>ε</code> real) and add <code>δ_(scale) L (Ω_(A)) = δ_(Ψ^(*)) L (Ω_(A)) + δ_(Ψ) L (Ω_(A))</code>:</p>
+
+  <div>
+    <span>Imaginary currents ±i j cancel between the two complex conjugates</span>
+    <pre>δ_(scale) L (Ω_(A)) = − (ε)/(4) ∮_(∂ Ω_(A)) (∇ ρ ⋅ 𝐧_(A))   d S = ε   L
+(Ω_(A)) = ε (K (Ω_(A)) − G (Ω_(A)))</pre>
+  </div>
+
+  <p>On a generic Voronoi, Hirshfeld, or electrostatic (<code>𝐄 ⋅ 𝐧 = 0</code>) boundary, the net surface flux <code>∮_(∂ Ω_(A)) (∇ ρ ⋅ 𝐧_(A))   d S</code> is nonzero, so the positive-definite gradient kinetic energy <code>G (Ω_(A))</code> and the symmetrized Schrödinger kinetic energy <code>K (Ω_(A))</code> disagree. Why <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> on every patch <code>d S</code> rather than only in the net integral? The variation above does not ask for it. Its surface term is the net flux alone, and any region with <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code> already has <code>L (Ω_(A)) = 0</code> and <code>G (Ω_(A)) = K (Ω_(A))</code>. Zero flux on every patch is a condition that defines the atom. The net condition alone does not single out a surface, since many regions satisfy it; examples are on the page on <a href="../qa-q021-boundary-laws/">other boundary laws</a>. Testing translations, dilations or other generators does not supply the patchwise condition either: each gives its own boundary term, and these boundary terms do not single out one atom (§3 of What defines a Dirac–Maxwell quantum subsystem across <code>ℒ_(chem)</code>? <span>(page currently in review)</span>).</p>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 5 &amp; 8 <span>[read]</span>.</li>
+    <li>R. F. W. Bader, <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>.</li>
+    <li>Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Questions and Answers</span>
+  <span><a href="../#section-questions">All Q&amp;A</a> · <a href="../#section-introduction">Introduction</a></span>
+</footer>
+<footer><hr><p><a href="../../qa-zero-flux/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

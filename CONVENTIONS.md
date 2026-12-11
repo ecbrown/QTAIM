@@ -26,7 +26,7 @@ Every C17 translation unit, public header, Wolfram Language 15 package, out-of-s
      1. **`DIRAC`** (`src/qtaim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` `src/prp/qtaim_dirac_bridge.F90`, invoked via `.QTAIM` under `**PROPERTIES` alongside `.WFX`);
      2. **`Dalton`** (`DALTON/aim/{QTAIM.h,QTAIM.c}` + `iso_c_binding` inside `**AIM` via `.QTAIM` / `.IQA3D` even when `.NOWFX` is active, alongside `.WFX`);
      3. **`OpenMolcas`** (`src/qtaim_util/{QTAIM.h,QTAIM.c,qtaim_molcas_bridge.F90}`, invoked in-memory from `RASSCF` `KR-SA-GASSCF` via `KRQTaim` and `RASSI` via `QTAIM` / `MOLCAS_QTAIM`, alongside `KRWFx` / `WFXExport`);
-     4. **`PySCF`** (`pyscf/lib/qtaim/{QTAIM.h,QTAIM.c}` built into `libqtaim.so` + `pyscf.qtaim` supporting raw `Mole`/`Cell` caveman calls, `SCF`, `FCI`, `CASSCF`/`KRGASSCF`, `X2C`/`4c`, and `pyscf.pbc` solids, alongside `pyscf.tools.wfx_format`).
+     4. **`PySCF`** (`pyscf/lib/qtaim/{QTAIM.h,QTAIM.c}` built into `libqtaim.so` + `pyscf.qtaim` supporting raw `Mole`/`Cell` geometry Auto-mode calls, `SCF`, `FCI`, `CASSCF`/`KRGASSCF`, `X2C`/`4c`, and `pyscf.pbc` solids, alongside `pyscf.tools.wfx_format`).
 5. **Three-Tier BLAS / LAPACK `#ifdef` Contract (`src/qtaim_linalg.c`):**
    - **Tier 1 (`QTAIM_LINALG_SYSTEM`, `-DQTAIM_USE_SYSTEM_BLAS=ON`):** Links host `OpenBLAS`, `Intel MKL`, `Apple Accelerate`, or system `BLAS`/`LAPACK`, clamping inner BLAS threads to `1` inside outer `QTAIM` parallel regions so zero oversubscription occurs.
    - **Tier 2 (`QTAIM_LINALG_FETCH`, `-DQTAIM_FETCH_LAPACK=ON`):** Optional CMake `FetchContent` build of `Reference-LAPACK` when a Fortran compiler is available (falling back cleanly to Tier 3 on pure-C toolchains such as `MSVC`).
@@ -132,9 +132,12 @@ The last row above describes the file format only: the density code is limited t
 1. **Classic AIMPAC / Gaussian `.wfn`:** Fixed-column records (`GAUSSIAN`, `CENTRE ASSIGNMENTS` `20I3`, `TYPE ASSIGNMENTS` `20I3`, `EXPONENTS` `5D14.7`, `MO` header + `5D15.8` coefficients, accepting `D`/`d`/`E`/`e` exponents).
 2. **Free-Form `Wide-WFN` (`.wwfn` or `.wfn` beginning with `WIDE WFN` or whitespace-delimited counts):** Replaces fixed `I3`/`I5` Fortran columns (which overflow to `***` past `999` nuclei or `99999` primitives) with arbitrary-width whitespace-separated integers and full IEEE-754 `ES24.16` reals, supporting Keith types `1..84` and optional trailing `END DATA` extended blocks.
 
-### 4.4 `QTAIM-WFX-3.0` Extended Tags Covering All of `ℒ_chem`
+### 4.4 `QTAIM-WFX-3.0` Extended Tags
 
-`QTAIM-WFX-3.0` is a 100% backward-compatible superset of Todd Keith's AIMAll `.wfx` format and DIRAC's `PGA-WFX-2.0` format (standard AIMAll/Multiwfn/`critic2` parsers ignore unknown `<Tag>...</Tag>` blocks cleanly):
+`QTAIM-WFX-3.0` is the common molecular wavefunction interchange format for the project. It retains the ordinary
+WFX data described by Todd Keith and supports legacy `PGA-WFX-2.0` tags where the reader implements their
+representation. The extensions below include schema proposals. Reader support and coverage by host and state
+follow the evidence in [HOST_SYNC_SPEC.md](HOST_SYNC_SPEC.md).
 
 1. **Header & Contract:** `<QTAIM Extended WFX Version>` (`QTAIM-WFX-3.0 <Producer>`, backward-compatible with `<PGA Extended WFX Version> PGA-WFX-2.0`).
 2. **Contracted Spherical / High-Shell Basis:** `<Native Spherical Shells>` (contracted `cart=0` shells with exact `m = -l..+l` coefficients) and `<Primitive Exponents Lx Ly Lz>` (explicit $(\ell_x,\ell_y,\ell_z)$ triples for $\ell \ge 5$).
@@ -159,7 +162,29 @@ The last row above describes the file format only: the density code is limited t
 
 ---
 
-## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Walls
+### 4.5 Verifying the native state across producers
+
+An exporter uses the same primitive ordering, atomic units, normalization and field semantics for every supported
+state. Keep the version and producer in the extension header. Preserve the role of each field in the supported
+state records, including the native root or ensemble, spin and symmetry, orbital order, and relaxation convention.
+Keep richer solver-specific provenance with the native checkpoint and the digest-bound `qtaim.result.v1` JSON and
+HDF5. Conformance is checked on the exported density and the reader path used for the claimed observable.
+
+The legacy scalar block can carry a projected component of a spinor state. Full four-component $J_e^0$ requires
+the supported spinor representation of that same state, including both large and small components. Select and
+validate the state-specific 1-RDM when it defines the field. Keep a transition density or response derivative
+labeled with its perturbation and state indices, and keep the matching 2-RDM for correlated pair observables.
+If the requested state's representation is unavailable or fails verification, record that export as unresolved.
+
+For a shared WFX regression, retain the native state and compare the exported field to independently reconstructed
+native values with the electron count, density convention, and pointwise errors recorded. Use the linked evidence
+to prove exact occupied-density identity for any reused export. A periodic producer whose native density depends
+on Bloch orbitals, plane waves, or an augmented basis can keep the native field or a labeled grid and bind it to
+the same result provenance. Record sampling, k-point weights and core treatment for that field.
+
+---
+
+## 5. Periodic Crystal Topology & Symmetry-Guaranteed Zero-Flux Surfaces
 
 1. **Torus Morse–Poincaré–Hopf Invariant:** On a smooth periodic density $\rho(𝐫 + 𝐑_{\mathbf{n}}) = \rho(𝐫)$ over the $d$-torus $\mathbb{T}^3 = \mathbb{R}^3 / \Lambda$, the alternating sum of non-degenerate critical points per primitive unit cell satisfies
 
@@ -176,13 +201,14 @@ $$
 
    identically at every point of $\Sigma$ prior to any numerical ODE surface tracing.
    - **Monoatomic Bravais Crystal (`BCC Li`, $Im\bar{3}m$, #229):** The $6$ square $\{100\}$ Wigner–Seitz faces (Wyckoff `6b`, $D_{4h}$) and diagonal $\{110\}$ $\sigma_d$ planes lie on perpendicular mirror planes satisfying pointwise $\nabla\rho\cdot 𝐧 = 0$ (`~10^{-18}`), whereas at the $8$ hexagonal $\{111\}$ bond midpoints (Wyckoff `8c`, site symmetry $\bar{3}m = D_{3d}$ lacking $\sigma_h$), the three in-plane $C_2'$ dyads and the inversion-antisymmetric net face integral vanish to $10^{-18}$ while off-dyad points capture genuine $\sim 4.7\times 10^{-5}\;\mathrm{a.u.}$ $D_{3d}$ trigonal zero-flux surface puckering (`L(Ω_Li) = 0`, `N(Ω_Li) = Z = 3`).
-   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux wall to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.99$, checked in the `Fm-3m` wedge mode and in explicit `C1` mode, which agree to within the quadrature error.
-3. **Automatic Symmetry-Preserving $\Gamma$-Centered $k$-Point Selector & "Caveman" Geometry-Only Mode (`QTAIM_KGRID_AUTO = 0`):**
-   - When a caller specifies only atomic charges/coordinates and optional lattice vectors (`nk_mp = 0 / QTAIM_KGRID_AUTO` or `qtaim_wfn_from_caveman` / `qtaim_crystal_from_caveman`), `QTAIM` automates basis, electronic-structure, and Brillouin-zone selection without breaking crystal symmetry:
-     1. **Periodicity Detection ($d \in \{0, 1, 2, 3\}$):** Lattice axes with $|\mathbf{a}_j| = 0$ or inter-image vacuum gap $> 12.0\;\mathrm{bohr}$ are assigned $N_j = 1$ (handling isolated molecules $d = 0$, 1D wires/polymers $d = 1$, 2D slabs/interfaces $d = 2$, and 3D bulk crystals $d = 3$ uniformly).
-     2. **Point-Group-Preserving $\Gamma$-Centered $R_k$ Mesh:** Periodic axes receive initial counts $N_j = \max(1, \lceil R_k^{\mathrm{ins}} |\mathbf{b}_j| / (2\pi) \rceil)$ ($R_k^{\mathrm{ins}} = 30.0\;\mathrm{bohr}$, $\Delta k \approx 0.21\;\mathrm{bohr}^{-1}$) rounded up to odd $\Gamma$-centered integers $2 m_j + 1$ on non-orthogonal Bravais cells (`cI, cF, hP, hR, tI, oI, oF, mC, aP`) so $\Gamma = \mathbf{0}$ is included and zero zone-boundary Nyquist shifts break space-group mirror zero-flux ($\nabla\rho\cdot\mathbf{n} = 0$ to $10^{-18}$).
-     3. **Gap-Adaptive Metallic Refinement:** If the initial Bloch band pass detects a metallic or near-zero Fermi gap ($\Delta\varepsilon_{\mathrm{gap}} \le 0.02\;\mathrm{Ha}$, e.g. `BCC Li`), `QTAIM` automatically upgrades $R_k \to R_k^{\mathrm{metal}} = 50.0\;\mathrm{bohr}$ with Fermi–Dirac smearing ($k_B T = 0.01\;\mathrm{Ha}$); gapped insulators ($\Delta\varepsilon_{\mathrm{gap}} > 0.02\;\mathrm{Ha}$, e.g. `Rock-Salt LiH`) retain the $R_k^{\mathrm{ins}} = 30.0\;\mathrm{bohr}$ mesh by Kohn's exponential nearsightedness principle.
-     4. **Caveman Molecular Default ($d = 0$):** Neutral, lowest-spin-multiplicity Spherical-Harmonic tight-nucleus Gaussian basis (`cart = 0`) solved via native analytical McMurchie–Davidson RHF/ROHF (exact 1e diagonalization for $N_e = 1$).
+   - **Heteroatomic Crystal (`Rock-Salt LiH`, $Fm\bar{3}m$):** Symmetry planes through Wyckoff `4a` (`Li`) and `4b` (`H`) constrain the zero-flux surface to meet symmetry axes orthogonally and enforce tetrahedral/octahedral angular symmetry, while the radial interatomic distance $r_{\mathrm{IAS}}(\theta,\phi)$ between `Li⁺` and `H⁻` deforms inward toward the smaller `Li⁺` core according to ionic charge transfer $q(\mathrm{Li}) \approx +0.99$, checked in the `Fm-3m` wedge mode and in explicit `C1` mode, which agree to within the quadrature error.
+3. **Automatic Symmetry-Preserving Γ-Centered k-Point Selector and Geometry Auto Mode (`QTAIM_KGRID_AUTO = 0`):**
+   - Periodic k-point selection and molecular Auto mode are separate paths. `qtaim_select_kgrid_auto` infers periodic dimensionality from a lattice and atomic coordinates; periodic crystal constructors accept `nk_mp = QTAIM_KGRID_AUTO` to request their automatic mesh.
+     1. **Periodicity Detection (`d ∈ {0, 1, 2, 3}`):** Zero-length lattice vectors are non-periodic. For a cell with atomic coordinates, a vector longer than 18 bohr is also treated as non-periodic when its length minus the atom-coordinate span along that vector exceeds 12 bohr. The remaining active directions define the k-grid dimensionality.
+     2. **Point-Group-Preserving Γ-Centered Mesh:** Periodic axes use `N_j = max(1, ceil(R_k |b_j|/(2π)))` with `R_k = 30 bohr` for the insulating mesh; non-orthogonal cells round even counts up to odd Γ-centered values. This selects a mesh; it does not establish that the supplied density has a symmetry.
+     3. **BCC Li Metallic Refinement:** The BCC Li built-in model probes the 30-bohr mesh and refines to `R_k = 50 bohr` when its band gap is at or below 0.02 Ha, with Fermi–Dirac smearing at `k_B T = 0.01 Ha`. The rock-salt LiH built-in model uses the 30-bohr mesh.
+     4. **Molecular Auto Mode (`d = 0`):** `qtaim_wfn_from_geometry` accepts nuclear charges, coordinates, net charge, and multiplicity, uses a built-in compact spherical-harmonic Gaussian basis recipe, and runs native McMurchie–Davidson RHF/ROHF. With neutral charge and zero multiplicity, it uses the parity-based default (singlet for an even electron count, doublet for an odd count); it does not compare other spin states or basis sets. It returns `NULL` if no SCF attempt converges, and it does not guarantee the global electronic minimum.
+     5. **Built-In Crystal Model from Geometry:** `qtaim_crystal_model_from_geometry` chooses the BCC Li model when `n_atoms = 1` and the rock-salt LiH model otherwise. It derives the model's cubic lattice constant from the supplied cell volume (`a = cbrt(2V)` for BCC Li, `a = cbrt(4V)` for rock-salt LiH) and requests that model constructor's automatic k mesh. Atomic identities and positions are ignored, as is cell shape beyond its volume. These are built-in test-model densities, not calculations on arbitrary crystals or predictions for lithium or lithium hydride. Zero-volume cells and model constants too small for complete lattice sums are refused without a default replacement; large rock-salt LiH cells also have known basin-population and torus-topology errors.
 
 ---
 

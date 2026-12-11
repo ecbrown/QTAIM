@@ -1,0 +1,9 @@
+[Unit]
+Description=QTAIM public Gopher socket
+
+[Socket]
+ListenStream=0.0.0.0:70
+Backlog=64
+
+[Install]
+WantedBy=sockets.target

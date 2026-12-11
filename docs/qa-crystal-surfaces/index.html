@@ -6,14 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <meta name="darkreader-lock">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="../assets/fonts/fonts.css">
-<title>Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms? · QTAIM</title>
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms? · AIM</title>
 <meta name="description" content="How the zero-flux surfaces of a crystal are bounded: faces of bond critical points, edges along ring-point lines, corners at cage points, with computed lithium and hydride cells of rock-salt LiH, a measured thin spike, and the conditions under which each statement holds." />
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
-  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
-  --body: "Inter", "Segoe UI", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -35,13 +33,14 @@ ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch
 li { line-height: 1.6; }
 a { color: var(--cm); }
 code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
-math { font-family: "Noto Sans Math", "STIX Two Math", math; }
 math [mathvariant="bold"] { font-weight: 700; }
 math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
 header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
 .eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
 .prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
 .math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
 .math-steps li { line-height: 1.65; }
 .diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
@@ -49,7 +48,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
 .eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
 .eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.dual-eq { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
 .dual-col.dyad { border-top: 2.5px solid var(--cm); }
 .dual-col.ga { border-top: 2.5px solid var(--atom); }
@@ -59,7 +58,7 @@ header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom:
 .callout.warm { border-left-color: var(--atom); }
 .callout.bridge { border-left-color: var(--diff); }
 .callout b { font-family: var(--display); font-weight: 600; }
-.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
 .compare-card h3 { color: var(--fg); }
 .compare-card p { font-size: 14.5px; color: var(--muted); }
@@ -83,7 +82,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .article { grid-template-columns: minmax(0, 1fr); }
 .diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
 </style>
-<style>.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -92,13 +92,20 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
-.site-crumb a:hover { text-decoration: underline; }</style>
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">QTAIM · ℒ<sub>chem</sub></a><div class="nav-links"><a href="../new/">New</a><a href="../introduction/">Introduction</a><a href="../iqa/">Atoms</a><a href="../ladder/">The Ladder</a><a href="../research/">Research</a><a href="../essays/">Essays</a><a href="../questions/" aria-current="page">Q&amp;A</a><a href="../background/">Background</a><a href="../library/">Library</a></div></nav>
-<div class="site-crumb"><a href="../questions/">← Questions and Answers</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../questions/" aria-current="page">Quaestiones</a><a href="../ladder/">Benchmarks</a><a href="../library/">Library</a><a href="../guide-glossary/">Glossary</a><a href="../text/qa-crystal-surfaces/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Quaestiones</a></div>
 <main class="article">
 <header class="art-head">
 <div class="eyebrow">Questions &amp; Answers · Solids</div>
@@ -1534,7 +1541,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </g>
 </svg>
 <figcaption>Figure 7. The same mirror plane for the pob-TZVP-rev2 density. The H–H surface now has six corners. The short diagonal segments through ring points are the new edges: each runs from a corner of a Li basin to a central cage point and borders three H basins.</figcaption></figure><p>The face shapes that Gatti’s review shows for LiI, square unlike faces and hexagonal anion–anion faces, are those of this density rather than of the reference one. Whether the two cell structures coincide was not checked.</p><p><strong>A short compression series.</strong> The critical points were located at six lattice constants from 3.90 to 4.21 Å (cell volume −13 % to +10 % relative to 4.084 Å), for two PBE densities whose self-consistent solutions were already available: def2-QZVP pruned at 0.15 (close to, but not, the reference basis) and pob-TZVP-rev2. The counts are the same at all six: the first keeps (n, b, r, c) = (2, 12, 12, 2) and the second (2, 12, 20, 10) per primitive cell. The positions and lengths change. Faces and edges were not retraced at these lattice constants.</p><div class="tablewrap"><table><caption>Position u of the ring point (u, u, 0) in units of a, and width of the H–H face at its middle, (1/2 − 2u)√2·a, in bohr. For pob-TZVP-rev2 also the diagonal positions (x, x, x), in units of a, of the extra cage and ring points.</caption><thead><tr><th>a (Å)</th><th>u, def2</th><th>width, def2</th><th>u, pob</th><th>width, pob</th><th>extra cage x, pob</th><th>extra ring x, pob</th></tr></thead><tbody><tr><td>3.900</td><td>0.1852</td><td>1.352</td><td>0.1718</td><td>1.631</td><td>0.1522</td><td>0.1890</td></tr><tr><td>3.960</td><td>0.1846</td><td>1.385</td><td>0.1706</td><td>1.680</td><td>0.1512</td><td>0.1877</td></tr><tr><td>4.020</td><td>0.1841</td><td>1.415</td><td>0.1696</td><td>1.728</td><td>0.1504</td><td>0.1862</td></tr><tr><td>4.084</td><td>0.1838</td><td>1.444</td><td>0.1685</td><td>1.780</td><td>0.1496</td><td>0.1844</td></tr><tr><td>4.150</td><td>0.1837</td><td>1.470</td><td>0.1674</td><td>1.833</td><td>0.1489</td><td>0.1821</td></tr><tr><td>4.210</td><td>0.1838</td><td>1.490</td><td>0.1664</td><td>1.881</td><td>0.1484</td><td>0.1798</td></tr></tbody></table></div></section><section class="prose-sec" id="s11"><h2>11. Metals: Basins Without a Nucleus</h2><p>The density need not have its maxima only at nuclei. Gatti’s review reports non-nuclear maxima in several alkali and alkaline-earth metals, lying between nuclei and behaving as pseudo-atoms, while Al, Cu and Fe have none at normal pressure; whether they occur depends strongly on the element and the interatomic distance. For metallic beryllium, experimental evidence for them was reported by Iversen and coworkers (listed as a record). Such a maximum has a basin like any other, bounded by faces, edges and corners, and it counts in n. A bond path may then run from a nucleus to the non-nuclear maximum, and two nuclei may be separated by its basin. No non-nuclear maximum was found in the LiH densities here. This page computes no metal.</p></section><section class="prose-sec" id="s12"><h2>12. Degenerate Cases</h2><p>When condition A fails, the description above need not apply. Critical points can then form whole lines or surfaces. In a linear molecule, symmetry about the axis turns an off-axis critical point into a circle of degenerate ones. A crystal has no continuous rotation axis, so its symmetry does not force this, but isolated degeneracies occur at the instant of any bifurcation, and an exactly uniform density, where every point is critical, has no basins at all. Flat regions of nearly zero slope, such as the neighbourhood of the cage points of LiH (ρ = 0.0066 e/bohr³ there, 0.0094 at the H–H bond point), are where the topology is most easily changed by small errors in a computed density.</p></section><section class="prose-sec" id="s13"><h2>13. What Is Not Shown</h2><ul><li>Conditions A and B are supported by the computed Hessians and by sampled paths, not proved for these densities.</li><li>The critical-point search is not a proof of completeness.</li><li>Edges and surface paths are numerical traces. Figures 3 and 4 are surface meshes built from rays and the cubic symmetry, coarse near the corners.</li><li>One crystal, mean-field densities, clamped nuclei. The basis comparison of section 10 shows that the number of edges and corners in this flat region is not converged across basis families.</li><li>V − E + F = 2 does not follow from conditions A and B (sections 4 and 5). No further condition that guarantees it is given here.</li></ul></section><section class="prose-sec" id="refs"><h2>References</h2><p>Tags state what was checked while preparing this page: [read] the cited passages of a retrieved copy of the text; [record] a bibliographic record only.</p><ol><li>C. Gatti, “Chemical bonding in crystals: new directions”, Z. Kristallogr. 220, 399–457 (2005) <span class="tag">[read]</span> (atomic basins in crystals, Fig. 1, Fig. 2 (LiH), Table 2, Morse relations, non-nuclear maxima).</li><li>V. Luaña, A. Costales, P. Mori-Sánchez and A. Martín Pendás, “Ions in crystals: the topology of the electron density in ionic materials. IV. The danburite (CaB₂Si₂O₈) case and the occurrence of oxide–oxide bond paths in crystals”, J. Phys. Chem. B 107, 4912 (2003) <span class="tag">[read]</span> (author manuscript; the passage on basin shapes and Euler’s relation).</li><li>A. Martín Pendás, A. Costales and V. Luaña, “Ions in crystals: the topology of the electron density in ionic materials. I. Fundamentals”, Phys. Rev. B 55, 4275 (1997) <span class="tag">[record]</span>.</li><li>S. Smale, “On gradient dynamical systems”, Ann. Math. 74, 199 (1961) <span class="tag">[record]</span>.</li><li>R. F. W. Bader, Atoms in Molecules: A Quantum Theory (Clarendon, Oxford, 1990) <span class="tag">[record]</span>; R. F. W. Bader, T. T. Nguyen-Dang and Y. Tal, “A topological theory of molecular structure”, Rep. Prog. Phys. 44, 893 (1981) <span class="tag">[record]</span>.</li><li>V. Luaña, P. Mori-Sánchez, A. Costales, M. A. Blanco and A. Martín Pendás, “Non-nuclear maxima of the electron density on alkaline metals”, J. Chem. Phys. 119, 6341 (2003) <span class="tag">[record]</span>; B. B. Iversen, F. K. Larsen, M. Souhassou and M. Takata, “Experimental evidence for the existence of non-nuclear maxima in the electron-density distribution of metallic beryllium. A comparative study of the maximum entropy method and the multipole refinement method”, Acta Cryst. B 51, 580 (1995) <span class="tag">[record]</span>.</li></ol></section>
-<footer class="art-foot"><span>QTAIM · Questions &amp; Answers · Solids</span><span><a href="../questions/">All Questions</a></span></footer>
+<footer class="art-foot"><span>AIM · Questions &amp; Answers · Solids</span><span><a href="../questions/">All Questions</a></span></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 </body>

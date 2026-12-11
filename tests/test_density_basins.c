@@ -42,6 +42,24 @@ static qtaim_wfn *load(const char *name)
     return qtaim_wfn_load_file(path, &fmt, &oerr, &rep, &st);
 }
 
+/* The independently traced LiH meridian cuts this ray twice, at 3.63970820
+ * and 3.76979665 bohr from H. Integrating the original WFN over the two H
+ * intervals gives the reference population per steradian. Both coarse
+ * radial probes adjacent to the intervening Li interval reach H. */
+static int test_lih_grazing_ray(void)
+{
+    qtaim_wfn *w = load("lih_rhf_def2tzvp.wfn");
+    CHECK(w, "LiH grazing-ray wavefunction");
+    const double theta = 0.69975, phi = 0.35;
+    double dir[3] = {sin(theta) * cos(phi), sin(theta) * sin(phi), -cos(theta)};
+    double ray[11] = {0.0};
+    int32_t rc = qtaim_ray_basin_integrals(w, 1, dir, 1e-9, 1e-8, 0, ray);
+    qtaim_wfn_destroy(w);
+    CHECK(rc == QTAIM_OK && fabs(ray[0] - 0.22470659843) < 5e-7,
+          "LiH grazing ray N = %.12g, status %d", ray[0], (int)rc);
+    return 0;
+}
+
 static int test_li2(qtaim_ctx *serial, qtaim_ctx *threaded)
 {
     qtaim_wfn *w = load("li2_rhf_def2tzvp.wfn");
@@ -225,7 +243,8 @@ int main(void)
     qtaim_ctx *serial = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
     qtaim_ctx *threaded = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, 6);
     CHECK(serial && threaded, "context");
-    int rc = test_li2(serial, threaded);
+    int rc = test_lih_grazing_ray();
+    if (rc == 0) rc = test_li2(serial, threaded);
     if (rc == 0) rc = test_h2o(threaded);
     if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.0003.wfn", 0.010062, 1.5556248);
     if (rc == 0) rc = test_pitchfork(threaded, "toy_nna_0.002.wfn", 0.025977, 1.5575830);

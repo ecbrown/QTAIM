@@ -1,10 +1,10 @@
 <title>Duffy-Paneled Elliptic Toroidal Quadrature and Runge-Free Product Interpolation in C17 · QTAIM</title>
-<meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Runge-free Jacobian–density product upsampling developed to benchmark 3D punctured-Maxwell IQA to 10–11 digits.">
+<meta name="description" content="Portable C17 + OpenMP axisymmetric elliptic ring kernels, mode-independent four-triangle τ³ Duffy cell operators, and Jacobian–density product upsampling for selected diatomic IQA bridge checks." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Singular Quadrature &amp; C17 Kernels</div>
   <h1>Duffy-paneled elliptic toroidal quadrature and Runge-free product interpolation in C17</h1>
-  <p class="lede">Proving numerically—rather than assuming algebraically—that local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux reproduce six-dimensional Coulomb and cumulant pair integrals to microhartree precision on <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> required an independent, high-precision six-dimensional axisymmetric reference kernel in portable C17. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
+  <p class="lede">Comparing local three-dimensional <a href="../iqa-model/">Interacting Quantum Atoms (IQA)</a> and its two-dimensional interatomic surface flux with six-dimensional Coulomb and cumulant pair integrals for <a href="../h2p-bo/">H₂⁺</a> and <a href="../hehp-bo/">HeH⁺</a> motivated a separate axisymmetric reference kernel in portable C17. The reported bridge residuals are internal consistency checks; they do not measure total-energy accuracy or establish error bounds for polyatomic systems. Here we document the azimuthal toroidal Legendre recurrences (<code>_bo_eto_iqa_fast.c</code>) and subtracted Gauss–Legendre ring kernels (<code>rfwb_iqa.c</code>), together with the mode-independent four-triangle <math><msup><mi>τ</mi><mn>3</mn></msup></math> Duffy cell operator and Runge-free Jacobian–density product upsampling in <code>_bo_eto_iqa_fast.c</code>.</p>
 </header>
 
 <nav class="callout" aria-label="Sections in this research paper">
@@ -13,7 +13,7 @@
     <li><a href="#sec1">Azimuthal ring Green's kernels G<sub>m</sub>(s<sub>1</sub>, z<sub>1</sub>; s<sub>2</sub>, z<sub>2</sub>) and toroidal Legendre recurrences</a></li>
     <li><a href="#sec2">Mode-independent four-triangle τ³ Duffy diagonal cell operator D<sub>m</sub></a></li>
     <li><a href="#sec3">Runge-free Jacobian–density product upsampling across compactified near-cells</a></li>
-    <li><a href="#sec4">Verified 10–11-digit H₂⁺ and microhartree Full-CI HeH⁺ Green's-theorem closure</a></li>
+    <li><a href="#sec4">Reported Green's-theorem bridge residuals and energy accuracy</a></li>
     <li><a href="#refs">References</a></li>
   </ol>
 </nav>
@@ -77,8 +77,8 @@
 </section>
 
 <section class="prose-sec" id="sec4">
-  <h2>4. Verified 10–11-digit <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and microhartree Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> Green's-theorem closure</h2>
-  <p>With this independent C17 toroidal benchmark in place, both Born–Oppenheimer Exponential-Type Orbital foundation scans (<a href="../h2p-bo/">H₂⁺</a> across 123 geometries and <a href="../hehp-bo/">HeH⁺</a> across 86 geometries at <math><mrow><mi>Δ</mi><mi>R</mi><mo>=</mo><mn>0.05</mn><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) verify the punctured-basin Green's-theorem bridge <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>V</mi><mtext>IQA</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mi>V</mi><mtext>pot</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>−</mo><mi>Δ</mi><msub><mi>V</mi><mtext>surf</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mo>≤</mo><mn>7.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math>, and <math><mrow><mn>1.90</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>6</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> at <math><msub><mi>R</mi><mi>e</mi></msub></math> (<math><mrow><mo>≤</mo><mn>6.99</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> on bounded <math><msub><mi>Ω</mi><mtext>H</mtext></msub></math>, <math><mrow><mo>≤</mo><mn>2.74</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across <math><mrow><mi>R</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>1.20</mn><mo>,</mo><mn>3.00</mn><mo stretchy="false">]</mo></mrow></math>, and <math><mrow><mo>≤</mo><mn>3.88</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across all 86 geometries) on Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math>—retiring six-dimensional pair-basin integration permanently for all subsequent polyatomic rungs of <a href="../ladder/">The Ladder</a>.</p>
+  <h2>4. Reported Green's-theorem bridge residuals and energy accuracy</h2>
+  <p>The cited Born–Oppenheimer ETO scans report punctured-basin bridge residuals of at most <math><mrow><mn>7.65</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>10</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> for <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> and <math><mrow><mn>3.88</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>5</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> across the 86-geometry Full-CI <math><msup><mtext>HeH</mtext><mo>+</mo></msup></math> scan. These values compare the 3D basin result with the 6D pair-integral expression including the interatomic surface term; they are bridge residuals, not errors in the total energies. The separate <a href="../hehp-bo/">HeH⁺ energy benchmark</a> reports a maximum difference of <math><mrow><mn>4.68</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>Ha</mtext></mrow></math> against the cited reference data. The bridge comparison supports this diatomic implementation check; it does not establish microhartree energy accuracy or justify retiring six-dimensional pair-basin integration for polyatomic systems.</p>
 </section>
 
 <section class="refs" id="refs">
@@ -93,6 +93,6 @@
 
 <footer class="art-foot">
   <span>QTAIM · Research</span>
-  <span><a href="../research/">All Research</a> · <a href="../research-neumann-poisson/">← Prolate Neumann–Poisson Fields</a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+  <span><a href="../research/">All Research</a> · ← Prolate Neumann–Poisson Fields <span>(page currently in review)</span> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
 </footer>
 </main>

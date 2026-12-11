@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Does the Table Method Help With the Integrals of AIM?</title></head><body><main>
+<header>
+  <div>Essays · Integration by Parts</div>
+  <h1>Does the Table Method Help With the Integrals of AIM?</h1>
+  <p>Several integrations by parts in a row can be laid out as a small table. Does that table help with the mathematics of the quantum theory of atoms in molecules: the equation that follows from a Lagrangian density with second derivatives, the terms such a derivation leaves on the boundary of an atom, and the radial integrals of atomic densities?</p>
+</header>
+
+<section>
+  <h2>1. The Question and a Short Answer</h2>
+  <p>Integration by parts moves a derivative from one factor of an integrand to the other and leaves a term on the boundary. The quantum theory of atoms in molecules (QTAIM) rests on it: it turns an energy into the Schrödinger equation, and it shows what is left on the surface of an atom. When two or more derivatives have to be moved, signs and boundary terms are easy to get wrong. The table method is a way of writing that bookkeeping down.</p>
+  <p>The short answer, derived below: yes, as bookkeeping. For a Lagrangian density with second derivatives, one small table for each term gives the Euler–Lagrange expression from the last rows and the boundary terms from the diagonals, with alternating signs. Adding a total derivative to a density changes the boundary terms and leaves the equation alone. In three dimensions a general second derivative needs one more integration by parts on the surface, under conditions; the Laplacian that separates the two kinetic energy densities of QTAIM does not. For a radial integral of a power times an exponential the table ends after finitely many rows. The table creates no information: it chooses no boundary condition, finds no atomic surface and does not integrate over the curved region of an atom.</p>
+  <div><b>What to bring</b><span>The product rule, integrals, partial derivatives and Gauss’s theorem, which is restated where it is used. Section 6 also uses complex numbers and their conjugates; the wave function, the density, atomic units and the surface of an atom are introduced there.</span></div>
+</section>
+
+<section>
+  <h2>2. The Table, Built From the Product Rule</h2>
+  <p>The product rule says <code>(u v) ′ = u ′ v + u v ′</code>. Integrating it from a to b and moving one term across gives integration by parts:</p>
+<div><span>One integration by parts</span><pre>∫_(a)^(b) u v ′   d x = [u v]_(a)^(b) − ∫_(a)^(b) u ′ v   d x</pre></div>
+  <p>Here <code>[f]_(a)^(b)</code> means <code>f (b) − f (a)</code>. The derivative has moved from v to u, the sign of the integral has changed, and a term at the two ends has appeared. Apply the same step to the new integral again and again, starting from the n-th derivative <code>v^((n))</code> of v. After n steps,</p>
+<div><span>n integrations by parts</span><pre>∫_(a)^(b) u   v^((n))   d x = [∑_(k = 0)^(n − 1) (− 1)^(k) u^((k)) v^((n
+− 1 − k))]_(a)^(b) + (− 1)^(n) ∫_(a)^(b) u^((n)) v   d x</pre></div>
+  <p>This holds when u and v have n continuous derivatives on the interval. One line proves it: differentiate the sum, and neighbouring terms cancel in pairs, leaving only the first and the last.</p>
+<div><span>The telescoping identity</span><pre>(d)/(d x) ∑_(k = 0)^(n − 1) (− 1)^(k) u^((k)) v^((n − 1 − k)) = u
+v^((n)) − (− 1)^(n) u^((n)) v</pre></div>
+  <p>The table method writes the terms in two columns. One factor is differentiated row by row; the other, which starts with n derivatives, loses one in each row. The signs alternate.</p>
+<div>[Diagram: The table for three integrations by parts: a sign column, a column differentiated row by row and a column integrated row by row, with diagonal products giving terms at the ends and the last row giving the remaining integral]<figcaption>Figure 1. The table for three integrations by parts. Each diagonal, with the sign of the row it starts in, is a term at the two ends. The last row, read straight across with its sign, is the integral that remains.</figcaption></div>
+  <p>Read from the figure, the table says</p>
+<div><span>Three steps</span><pre>∫_(a)^(b) u   v ‴   d x = [u v ″ − u ′ v ′ + u ″ v]_(a)^(b) − ∫_(a)^(b)
+u ‴ v   d x</pre></div>
+  <p>A table can be ended in three ways. The derivative column may reach zero, as it does for a polynomial, and then no integral remains. A row may bring back a multiple of the starting integrand, which can then be solved for: with sin x differentiated and <code>e^(x)</code> integrated, two rows give <code>∫ e^(x) sin   x   d x = (1)/(2) e^(x) (sin   x − cos   x)</code> plus a constant. Or one stops at a chosen row and keeps the integral as it stands. A variation uses the third way, since its purpose is to take every derivative off one factor.</p>
+</section>
+
+<section>
+  <h2>3. A Variation With Second Derivatives, One Table for Each Term</h2>
+  <p>A functional assigns a number to a whole function. Let J be the integral of a Lagrangian density ℒ that depends on a function y(x) and on its first two derivatives.</p>
+<div><span>A functional with second derivatives</span><pre>J [y] = ∫_(a)^(b) ℒ (x, y, y ′, y ″)   d x</pre></div>
+  <p>Change y to <code>y + ε η</code>, where η is any smooth function and ε a small number, and keep the first order in ε. That first order is the first variation δJ. With <code>p_(0) = ∂ ℒ / ∂ y</code>, <code>p_(1) = ∂ ℒ / ∂ y ′</code> and <code>p_(2) = ∂ ℒ / ∂ y ″</code>, each evaluated on y, the chain rule gives</p>
+<div><span>Before any integration by parts</span><pre>δ J = ε ∫_(a)^(b) (p_(0) η + p_(1) η ′ + p_(2) η ″)   d x</pre></div>
+  <p>The aim is to free η of its derivatives. The first term needs nothing. Each of the others gets a table of its own, with the coefficient in the column that is differentiated and the derivative of η in the other.</p>
+<div><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th><th>what the row contributes</th></tr></thead>
+<tbody>
+<tr><th colspan="4">Table for <code>p_(1) η ′</code></th></tr>
+<tr><td><code>+</code></td><td><code>p_(1)</code></td><td><code>η ′</code></td><td>diagonal, at the ends: <code>+ p_(1) η</code></td></tr>
+<tr><td><code>−</code></td><td><code>p_(1) ′</code></td><td><code>η</code></td><td>last row, under the integral: <code>− p_(1) ′ η</code></td></tr>
+<tr><th colspan="4">Table for <code>p_(2) η ″</code></th></tr>
+<tr><td><code>+</code></td><td><code>p_(2)</code></td><td><code>η ″</code></td><td>diagonal, at the ends: <code>+ p_(2) η ′</code></td></tr>
+<tr><td><code>−</code></td><td><code>p_(2) ′</code></td><td><code>η ′</code></td><td>diagonal, at the ends: <code>− p_(2) ′ η</code></td></tr>
+<tr><td><code>+</code></td><td><code>p_(2) ″</code></td><td><code>η</code></td><td>last row, under the integral: <code>+ p_(2) ″ η</code></td></tr>
+</tbody></table></div>
+  <p>Add the last rows to <code>p_(0) η</code>, and collect the diagonals:</p>
+<div><span>The first variation</span><pre>δ J = ε ∫_(a)^(b) (p_(0) − p_(1) ′ + p_(2) ″) η   d x + ε [(p_(1) −
+p_(2) ′) η + p_(2) η ′]_(a)^(b)</pre></div>
+  <p>The last rows add up to the Euler–Lagrange expression. The diagonals, sorted by the derivative of η that they multiply, give the boundary terms.</p>
+  <p>Now require <code>δ J = 0</code> for every allowed η. Take first an η with η and η′ zero at both ends, so that the boundary term drops out. If the bracket under the integral, supposed continuous, were positive at some point between the ends, a positive bump η near that point would make the integral positive; the same argument excludes negative values. So the bracket vanishes:</p>
+<div><span>Euler–Lagrange equation</span><pre>p_(0) − p_(1) ′ + p_(2) ″ = 0</pre></div>
+  <p>What is left of δJ is the boundary term. At an end where y and y′ are both free, η and η′ can take any values there, so each coefficient vanishes by itself: <code>p_(2) = 0</code> and <code>p_(1) − p_(2) ′ = 0</code>. These are the natural boundary conditions. Where y or y′ is prescribed at an end, the corresponding η or η′ is zero there, and its coefficient is not constrained.</p>
+  <h3>Any Order</h3>
+  <p>With derivatives up to order m, each coefficient <code>p_(n) = ∂ ℒ / ∂ y^((n))</code> gets a table of n + 1 rows. The last rows give the Euler–Lagrange expression, called <code>Λ [ℒ]</code> here, and the diagonals that end on <code>η^((j))</code> add up to one coefficient <code>C_(j)</code>:</p>
+<div><span>Order m</span><pre>Λ [ℒ] = ∑_(n = 0)^(m) (− 1)^(n) p_(n)^((n)),   C_(j) = ∑_(n = j + 1)^(m)
+(− 1)^(n − 1 − j) p_(n)^((n − 1 − j))</pre><pre>δ J = ε ∫_(a)^(b) Λ [ℒ]   η   d x + ε [∑_(j = 0)^(m − 1) C_(j)
+η^((j))]_(a)^(b)</pre></div>
+  <p>The highest coefficient is <code>C_(m − 1) = p_(m)</code>, and each lower one follows from the one above it, <code>C_(j) = p_(j + 1) − C_(j + 1) ′</code>. The <a href="../research-second-variation/">second-variation page</a> uses other letters: it writes <code>F</code> for the density, <code>F_(j)</code> for the derivatives written <code>p_(j)</code> here, and <code>p_(1)</code>, <code>p_(2)</code> for its end coefficients, which are <code>C_(0)</code>, <code>C_(1)</code> here. The derivation needs enough smoothness for each <code>p_(n)</code> to be differentiated n times. Where that fails at a point, the interval is split there and each side keeps its own boundary terms.</p>
+  <h3>An Example: A Bent Beam</h3>
+  <p>For small deflections y of a thin elastic beam of unit stiffness under a load q(x) per unit length, the usual model takes <code>ℒ = (1)/(2) (y ″)^(2) − q y</code>. Here <code>p_(0) = − q</code>, <code>p_(1) = 0</code> and <code>p_(2) = y ″</code>, and the tables give</p>
+<div><span>The beam</span><pre>δ J = ε ∫_(a)^(b) (y ⁗ − q) η   d x + ε [− y ‴ η + y ″ η ′]_(a)^(b)</pre></div>
+  <p>The equation is <code>y ⁗ = q</code>. At a clamped end y and y′ are prescribed, so η and η′ vanish there and nothing more follows. At a free end <code>y ″ = 0</code> and <code>y ‴ = 0</code>. At a simply supported end y is prescribed but y′ is not, and the table leaves <code>y ″ = 0</code>.</p>
+</section>
+
+<section>
+  <h2>4. Adding a Total Derivative Adds Boundary Rows</h2>
+  <p>Let F(x, y, y′) be a smooth function, and add its total derivative to the density.</p>
+<div><span>A density plus a total derivative</span><pre>tilde(ℒ) = ℒ + (d F)/(d x) = ℒ + (∂ F)/(∂ x) + (∂ F)/(∂ y) y ′ + (∂
+F)/(∂ y ′) y ″</pre></div>
+  <p>By the fundamental theorem the functional changes only by end values, <code>tilde(J) = J + [F]_(a)^(b)</code>. Its variation therefore changes by the variation of those end values and by no integral. With <code>F_(0) = ∂ F / ∂ y</code> and <code>F_(1) = ∂ F / ∂ y ′</code>,</p>
+<div><span>Added boundary terms</span><pre>δ tilde(J) = δ J + ε [F_(0) η + F_(1) η ′]_(a)^(b)</pre></div>
+  <p>The tables show the same thing row by row. The added coefficients are <code>Δ p_(0) = F_(0) ′</code>, <code>Δ p_(1) = F_(0) + F_(1) ′</code> and <code>Δ p_(2) = F_(1)</code>, where a prime means the derivative with respect to x along y. In the last rows they cancel,</p>
+<div><span>Nothing is added to the equation</span><pre>Δ p_(0) − (Δ p_(1)) ′ + (Δ p_(2)) ″ = F_(0) ′ − (F_(0) + F_(1) ′) ′ +
+F_(1) ″ = 0</pre></div>
+  <p>while the diagonals put <code>Δ p_(1) − (Δ p_(2)) ′ = F_(0)</code> in front of η and <code>Δ p_(2) = F_(1)</code> in front of η′. So two densities that differ by a total derivative have the same Euler–Lagrange equation. Their boundary terms differ in general: different natural boundary conditions at a free end and, on a part of the interval, different values and different variations. The equation does not record which density was chosen. The boundary does.</p>
+</section>
+
+<section>
+  <h2>5. In Three Dimensions</h2>
+  <p>In space, Gauss’s theorem takes the place of the fundamental theorem. Let Ω be a bounded region whose boundary ∂Ω is made of finitely many smooth pieces, <code>𝐯</code> a vector field with continuous first derivatives up to the boundary, and <code>𝐧</code> the outward unit normal. Then <code>∫_(Ω) ∇ · 𝐯   d V = ∮_(∂ Ω) 𝐯 · 𝐧   d S</code>. Applied to a product, it is integration by parts: each step takes one derivative <code>∂_(i)</code> off one factor and puts the component <code>n_(i)</code> of the normal on the boundary,</p>
+<div><span>One step in space</span><pre>∫_(Ω) u   ∂_(i) v   d V = ∮_(∂ Ω) n_(i) u v   d S − ∫_(Ω) (∂_(i) u) v
+d V</pre></div>
+  <p>Take a density <code>ℒ (𝐫, φ, ∂_(i) φ, ∂_(i) ∂_(j) φ)</code> and write <code>p = ∂ ℒ / ∂ φ</code>, <code>P_(i) = ∂ ℒ / ∂ (∂_(i) φ)</code> and <code>Q_(i j) = ∂ ℒ / ∂ (∂_(i) ∂_(j) φ)</code>, with <code>Q_(i j)</code> taken symmetric in i and j. A repeated index is summed. Under <code>φ → φ + ε η</code> the first variation of <code>J = ∫_(Ω) ℒ   d V</code> is <code>ε ∫_(Ω) (p η + P_(i) ∂_(i) η + Q_(i j) ∂_(i) ∂_(j) η)   d V</code>. The tables are those of the line, with a component of the normal attached to each diagonal.</p>
+<div><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th><th>what the row contributes</th></tr></thead>
+<tbody>
+<tr><th colspan="4">Table for <code>P_(i) ∂_(i) η</code></th></tr>
+<tr><td><code>+</code></td><td><code>P_(i)</code></td><td><code>∂_(i) η</code></td><td>diagonal, on the boundary: <code>+ n_(i) P_(i) η</code></td></tr>
+<tr><td><code>−</code></td><td><code>∂_(i) P_(i)</code></td><td><code>η</code></td><td>last row, in the volume: <code>− (∂_(i) P_(i)) η</code></td></tr>
+<tr><th colspan="4">Table for <code>Q_(i j) ∂_(i) ∂_(j) η</code></th></tr>
+<tr><td><code>+</code></td><td><code>Q_(i j)</code></td><td><code>∂_(i) ∂_(j) η</code></td><td>diagonal, on the boundary: <code>+ n_(i) Q_(i j) ∂_(j) η</code></td></tr>
+<tr><td><code>−</code></td><td><code>∂_(i) Q_(i j)</code></td><td><code>∂_(j) η</code></td><td>diagonal, on the boundary: <code>− n_(j) (∂_(i) Q_(i j)) η</code></td></tr>
+<tr><td><code>+</code></td><td><code>∂_(j) ∂_(i) Q_(i j)</code></td><td><code>η</code></td><td>last row, in the volume: <code>+ (∂_(i) ∂_(j) Q_(i j)) η</code></td></tr>
+</tbody></table></div>
+<div><span>Volume terms and boundary terms</span><pre>δ J = ε ∫_(Ω) (p − ∂_(i) P_(i) + ∂_(i) ∂_(j) Q_(i j)) η   d V</pre><pre>+ ε ∮_(∂ Ω) [(n_(i) P_(i) − n_(j) ∂_(i) Q_(i j)) η + n_(i) Q_(i j) ∂_(j)
+η]   d S</pre></div>
+  <p>This is justified when <code>P_(i)</code> has continuous first derivatives, and <code>Q_(i j)</code> and η have continuous second derivatives, up to the boundary.</p>
+  <h3>The Tangential Part Needs One More Step</h3>
+  <p>On the line the boundary terms were finished, because η and η′ at an end can be chosen independently. On a surface the corresponding quantities are not independent: <code>∂_(j) η</code> contains derivatives along the surface, and these are fixed once η is known on the surface. Split the gradient into a normal and a tangential part, <code>∂_(j) η = n_(j) ∂_(n) η + (∇_(S) η)_(j)</code>, and set <code>w_(i) = Q_(i j) n_(j)</code>, a vector <code>𝐰 = Q 𝐧</code> with tangential part <code>𝐰_(t) = 𝐰 − (𝐧 · 𝐰) 𝐧</code>. Then</p>
+<div><span>Normal and tangential parts</span><pre>n_(i) Q_(i j) ∂_(j) η = (𝐧 · 𝐰)   ∂_(n) η + 𝐰_(t) · ∇_(S) η</pre></div>
+  <p>The last term calls for an integration by parts on the surface itself. On a closed surface S that is twice continuously differentiable, Gauss’s theorem on the surface, for a field tangent to it, gives</p>
+<div><span>On a closed smooth surface</span><pre>∮_(S) 𝐰_(t) · ∇_(S) η   d S = − ∮_(S) η   ∇_(S) · 𝐰_(t)   d S</pre></div>
+  <p>where <code>∇_(S) ·</code> is the divergence taken along the surface. Now the two boundary quantities, η and its normal derivative, can be chosen independently:</p>
+<div><span>Boundary terms on a closed smooth surface</span><pre>ε ∮_(S) [(n_(i) P_(i) − n_(j) ∂_(i) Q_(i j) − ∇_(S) · 𝐰_(t))   η + (𝐧 ·
+𝐰)   ∂_(n) η]   d S</pre></div>
+  <p>In terms of the whole vector <code>𝐰</code>, <code>∇_(S) · 𝐰_(t) = ∇_(S) · 𝐰 − κ   (𝐧 · 𝐰)</code>, where <code>κ = ∇_(S) · 𝐧</code> is the sum of the two principal curvatures, equal to 2/R on a sphere of radius R. The curvature of the surface enters the boundary terms.</p>
+  <h3>Edges Leave Line Terms</h3>
+  <p>If the surface consists of smooth faces that meet along edges, take the step face by face. A face Σ has a rim, and the theorem on the surface then leaves a line integral,</p>
+<div><span>A face with a rim</span><pre>∫_(Σ) 𝐰_(t) · ∇_(S) η   d S = ∮_(∂ Σ) η   (𝐦 · 𝐰)   d s − ∫_(Σ) η
+∇_(S) · 𝐰_(t)   d S</pre></div>
+  <p>where <code>𝐦</code>, the outward conormal, is the unit vector that is tangent to the face, normal to its rim and points out of the face. Where faces 1 and 2 share an edge, the two line integrals add up to</p>
+<div><span>What an edge keeps</span><pre>∫_(edge) η   (𝐦_(1) · Q 𝐧_(1) + 𝐦_(2) · Q 𝐧_(2))   d s</pre></div>
+  <p>Where the surface is in fact smooth, <code>𝐧_(2) = 𝐧_(1)</code> and <code>𝐦_(2) = − 𝐦_(1)</code>, so the two terms cancel. At a true edge they do not cancel in general. A surface with edges therefore carries a third kind of boundary term, in η on the edges.</p>
+<div>[Diagram: Cross-section of two faces of a surface meeting along an edge, each with its own outward normal and outward conormal]<figcaption>Figure 2. A cross-section through an edge, which runs perpendicular to the page. Each of the two faces has its own outward normal <code>𝐧</code> and its own outward conormal <code>𝐦</code>.</figcaption></div>
+  <p>For an isotropic second derivative all of this falls away. If <code>Q_(i j) = g   δ_(i j)</code>, as for a term <code>g ∇^(2) φ</code> with any function g, which may depend on the fields, then <code>𝐰 = g 𝐧</code> has no tangential part: no step on the surface, no curvature term and no line term. The two integrations by parts in the volume are then Green’s second identity, valid wherever Gauss’s theorem applies:</p>
+<div><span>Green’s second identity</span><pre>∫_(Ω) g   ∇^(2) η   d V = ∮_(∂ Ω) (g ∂_(n) η − η ∂_(n) g)   d S + ∫_(Ω)
+η   ∇^(2) g   d V</pre></div>
+</section>
+
+<section>
+  <h2>6. Two Kinetic Energies and the Boundary of an Atom</h2>
+  <p>QTAIM meets exactly this case. Take one electron in atomic units, in which ħ, the electron mass and the elementary charge are all 1, with a wave function <code>ψ (𝐫)</code>, the density <code>ρ = ψ^(*) ψ</code> and a real potential energy <code>V (𝐫)</code>. The kinetic energy density can be written in two ways:</p>
+<div><span>Two kinetic energy densities</span><pre>G = (1)/(2) ∇ ψ^(*) · ∇ ψ,   K = − (1)/(4) (ψ^(*) ∇^(2) ψ + ψ ∇^(2)
+ψ^(*))</pre></div>
+  <p>The product rule gives <code>∇^(2) ρ = ψ^(*) ∇^(2) ψ + ψ ∇^(2) ψ^(*) + 2 ∇ ψ^(*) · ∇ ψ</code>, and therefore</p>
+<div><span>The two differ by a Laplacian</span><pre>K = G − (1)/(4) ∇^(2) ρ</pre></div>
+  <p>Bader states this identity for any number of electrons, with the coordinates of all electrons but one integrated out (Bader [read], eqs. 5.45–5.49).</p>
+  <h3>The Same Equation, Different Boundary Rows</h3>
+  <p>Let E be a real number, and define on a region Ω two functionals, one with each density:</p>
+<div><span>Two functionals</span><pre>J_(G) = ∫_(Ω) [G + (V − E) ρ]   d V,   J_(K) = ∫_(Ω) [K + (V − E) ρ]   d
+V</pre></div>
+  <p>Their densities differ by a divergence, the counterpart in space of the total derivative of section 4, so by Gauss’s theorem</p>
+<div><span>An added divergence</span><pre>J_(G) − J_(K) = (1)/(4) ∫_(Ω) ∇^(2) ρ   d V = (1)/(4) ∮_(∂ Ω) ∇ ρ · 𝐧
+d S</pre></div>
+  <p>Vary <code>ψ^(*)</code> by <code>δ ψ^(*) = ε η</code>, holding ψ fixed; the variation of ψ gives the complex conjugate terms, written cc. In <code>J_(G)</code> only first derivatives occur: <code>p = (V − E) ψ</code> and <code>P_(i) = (1)/(2) ∂_(i) ψ</code>. In <code>J_(K)</code> second derivatives occur: <code>p = (V − E) ψ − (1)/(4) ∇^(2) ψ</code>, no <code>P_(i)</code>, and <code>Q_(i j) = − (1)/(4) ψ   δ_(i j)</code>, the isotropic case. The tables of section 5 give</p>
+<div><span>With the density G</span><pre>δ J_(G) = ∫_(Ω) [(V − E) ψ − (1)/(2) ∇^(2) ψ]   δ ψ^(*)   d V + (1)/(2)
+∮_(∂ Ω) δ ψ^(*) ∂_(n) ψ   d S + cc</pre></div>
+<div><span>With the density K</span><pre>δ J_(K) = ∫_(Ω) [(V − E) ψ − (1)/(2) ∇^(2) ψ]   δ ψ^(*)   d V + (1)/(4)
+∮_(∂ Ω) (δ ψ^(*) ∂_(n) ψ − ψ ∂_(n) δ ψ^(*))   d S + cc</pre></div>
+  <p>The volume terms agree. Setting them to zero for arbitrary <code>δ ψ^(*)</code> inside Ω gives the Schrödinger equation <code>− (1)/(2) ∇^(2) ψ + V ψ = E ψ</code> from either density. The boundary terms differ, by exactly the variation of the added divergence:</p>
+<div><span>The extra boundary rows</span><pre>δ J_(G) − δ J_(K) = (1)/(4) ∮_(∂ Ω) ∂_(n) δ ρ   d S,   δ ρ = ψ^(*) δ ψ +
+ψ δ ψ^(*)</pre></div>
+  <p>When the wave function also depends on time, and the quantity varied is integrated over time as well, the same step in time adds terms at the two end times (Bader [read], eq. 8.102).</p>
+  <h3>What Zero Flux Settles, and What It Does Not</h3>
+  <p>An atom in QTAIM is bounded by a surface on which <code>∇ ρ · 𝐧 = 0</code> at every point, a zero-flux surface. It is made up of interatomic surfaces, each separating two neighbouring atoms, and may include portions infinitely far from the nucleus (Bader [read], pp. 28–31).</p>
+  <p><b>The value.</b> On such a region the surface integral in the added divergence vanishes, so <code>J_(G) = J_(K)</code>, and the two kinetic energies of the atom are equal, <code>K (Ω) = G (Ω)</code> (Bader [read], pp. 147–148). The converse does not follow: the net flux can vanish through a surface on which the flux is not zero point by point (Bader [read], p. 148).</p>
+  <p><b>The variation on a fixed surface.</b> Hold the surface fixed and let δψ be arbitrary, with no values prescribed on the surface. The condition <code>∂_(n) ρ = 0</code> there says nothing about <code>∂_(n) δ ρ</code>, so the extra boundary rows do not vanish in general. On a fixed zero-flux surface the two functionals have equal values and, in general, unequal variations.</p>
+  <p><b>The variation with a surface that follows the state.</b> Bader’s variation goes a step further: the region is allowed to depend on the trial function, and is required to stay bounded by a zero-flux surface of the trial density (Bader [read], pp. 155–159). Assume that such a family of regions exists near the atom and depends smoothly on ε, and let δs be the displacement of its surface along the outward normal. Every member has a vanishing integral of the Laplacian of its own density, and the steps below use nothing more than that; zero flux at every point, which defines an atom, is the stronger condition. Differentiating that integral at ε = 0, with the change of the region counted, gives</p>
+<div><span>The constraint, differentiated</span><pre>∮_(∂ Ω) ∂_(n) δ ρ   d S + ∮_(∂ Ω) ∇^(2) ρ   δ s   d S = 0</pre></div>
+  <p>A moving surface adds to the variation of a functional the integral of its density times δs over the surface. At a solution of the Schrödinger equation <code>(V − E) ρ = − K</code>, so the density of <code>J_(G)</code> there is <code>G − K = (1)/(4) ∇^(2) ρ</code>. With the volume terms gone and the constraint used,</p>
+<div><span>With the density G, on a region that stays an atom</span><pre>δ J_(G) = (1)/(2) ∮_(∂ Ω) δ ψ^(*) ∂_(n) ψ   d S + cc + (1)/(4) ∮_(∂ Ω)
+∇^(2) ρ   δ s   d S</pre><pre>= (1)/(4) ∮_(∂ Ω) (δ ψ^(*) ∂_(n) ψ − ψ ∂_(n) δ ψ^(*))   d S + cc</pre></div>
+  <p>This is <code>δ J_(K)</code>. The density of <code>J_(K)</code>, namely <code>K + (V − E) ρ</code>, vanishes at a solution, so moving its surface adds nothing. Hence at a solution, on a region kept zero-flux, the two densities give the same value and the same first variation, which is the equivalence between the two forms of functional (Bader [read], eqs. 5.93, E5.6 and E5.9–E5.10). What remains on the surface is not zero in general. Bader builds the mechanics of an atom on this surface term (Bader [read], pp. 159–161).</p>
+  <h3>Conditions</h3>
+  <ul>
+    <li>At a nucleus the density has a cusp: ∇ρ has no value there but stays bounded, while <code>∇^(2) ρ</code> grows like 1/r, which can still be integrated over a volume. Cut out a ball of radius a around the nucleus. The terms on its surface are at most a constant times <code>a^(2)</code>, and vanish as a shrinks to zero, provided δψ and its first derivatives stay bounded.</li>
+    <li>An atomic region may reach to infinity. Then the contributions of a large sphere must vanish, as they do when ψ, δψ and their derivatives fall off fast enough.</li>
+    <li>The step with a moving surface assumes a smooth family of zero-flux regions. That is an assumption about how the density behaves, which the table does not supply.</li>
+    <li>Because <code>J_(K)</code> contains second derivatives only through the Laplacian, no step on the surface is needed, and an atomic surface with edges leaves no line terms. For a density with a general second derivative, the closed-surface formula of section 5 cannot simply be applied to an atom, whose surface is in general made of several pieces and may be unbounded.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. A Second Use: Radial Integrals</h2>
+  <p>About a nucleus, densities made of exponential functions lead to integrals of a power times an exponential. Here one factor can be integrated again and again in closed form, so the table is written with its antiderivatives <code>v_(k)</code>, where <code>v_(k + 1) ′ = v_(k)</code>:</p>
+<div><span>The table with antiderivatives</span><pre>∫_(0)^(R) u   v_(0)   d r = [∑_(k = 0)^(n − 1) (− 1)^(k) u^((k)) v_(k +
+1)]_(0)^(R) + (− 1)^(n) ∫_(0)^(R) u^((n)) v_(n)   d r</pre></div>
+  <p>This is the formula of section 2 with <code>v^((n)) = v_(0)</code>. Take <code>I_(2) (R) = ∫_(0)^(R) r^(2) e^(− r)   d r</code>, differentiate <code>r^(2)</code> and integrate <code>e^(− r)</code>:</p>
+<div><table>
+<thead><tr><th>sign</th><th>differentiate</th><th>integrate</th></tr></thead>
+<tbody>
+<tr><td><code>+</code></td><td><code>r^(2)</code></td><td><code>e^(− r)</code></td></tr>
+<tr><td><code>−</code></td><td><code>2 r</code></td><td><code>− e^(− r)</code></td></tr>
+<tr><td><code>+</code></td><td><code>2</code></td><td><code>e^(− r)</code></td></tr>
+<tr><td><code>−</code></td><td><code>0</code></td><td><code>− e^(− r)</code></td></tr>
+</tbody></table></div>
+  <p>The diagonals give <code>r^(2) (− e^(− r)) − 2 r (e^(− r)) + 2 (− e^(− r))</code>, and the last row is zero. Between the limits,</p>
+<div><span>The finished table</span><pre>I_(2) (R) = 2 − (R^(2) + 2 R + 2)   e^(− R)</pre></div>
+  <p>The derivative column ends because <code>r^(2)</code> is a polynomial; for <code>r^(n)</code> it reaches zero after n + 1 differentiations. Stopping after one row instead links neighbouring powers, with <code>I_(n) (R) = ∫_(0)^(R) r^(n) e^(− r)   d r</code>:</p>
+<div><span>One row gives a recursion</span><pre>I_(n) = n   I_(n − 1) − R^(n) e^(− R),   I_(0) = 1 − e^(− R)</pre></div>
+  <h3>Hydrogen: The Two Kinetic Energies of a Ball</h3>
+  <p>The ground state of the hydrogen atom, <code>ψ = e^(− r) / sqrt(π)</code> with <code>V = − 1 / r</code> and <code>E = − (1)/(2)</code>, tests section 6 in closed form. Here <code>ρ = e^(− 2 r) / π</code>, <code>G = ρ / 2</code> and <code>K = ρ (1 / r − (1)/(2))</code>. For the ball <code>Ω_(R)</code> of radius R about the proton, the table, now with <code>e^(− 2 r)</code> in the integral column, gives the population of the ball (the number of electrons in it) and its two kinetic energies:</p>
+<div><span>A ball about the proton</span><pre>N (Ω_(R)) = 4 ∫_(0)^(R) r^(2) e^(− 2 r)   d r = 1 − (2 R^(2) + 2 R + 1)
+e^(− 2 R)</pre><pre>G (Ω_(R)) = (N (Ω_(R)))/(2),   K (Ω_(R)) = (1)/(2) + (R^(2) − R −
+(1)/(2))   e^(− 2 R)</pre><pre>K (Ω_(R)) − G (Ω_(R)) = 2 R^(2) e^(− 2 R) = − (1)/(4) ∮_(r = R) ∂_(r) ρ
+d S</pre></div>
+  <p>The two kinetic energies differ on every ball of finite radius. A sphere about the proton is crossed by ∇ρ, so it is not a zero-flux surface, and the difference is exactly its flux term. The difference tends to zero as R tends to zero and as R grows without bound: for an isolated atom the atomic region is all of space.</p>
+  <h3>Running the Table the Other Way</h3>
+  <p>Nothing forces the polynomial into the derivative column. Differentiate <code>e^(− r)</code> instead, and integrate <code>r^(2)</code>, so that <code>v_(0) = r^(2)</code>, <code>v_(1) = r^(3) / 3</code>, <code>v_(2) = r^(4) / (3 · 4)</code> and so on. Now <code>u^((k)) = (− 1)^(k) e^(− r)</code>, so every diagonal is positive, and every diagonal vanishes at r = 0:</p>
+<div><span>A series with its remainder</span><pre>I_(2) (R) = e^(− R) ∑_(k = 0)^(n − 1) (R^(k + 3))/(3 · 4 ⋯ (k + 3)) +
+∫_(0)^(R) e^(− r) v_(n) (r)   d r</pre></div>
+  <p>The last row is now the exact truncation error of a series. It is positive and no larger than <code>v_(n + 1) (R) = R^(n + 3) / (3 · 4 ⋯ (n + 3))</code>, which tends to zero. The same table, with its columns exchanged, has replaced a difference by a sum of positive terms.</p>
+</section>
+
+<section>
+  <h2>8. A Remark on Arithmetic</h2>
+  <p>The finished table for <code>I_(2)</code> is exact, but evaluating it in finite precision is another matter. For small R the integral is close to <code>R^(3) / 3</code> and is computed as the difference of two numbers close to 2, so their leading digits cancel. The upward recursion also subtracts nearly equal numbers, even when its starting value is computed accurately. Run downward, <code>I_(n − 1) = (I_(n) + R^(n) e^(− R)) / n</code>, the recursion only adds positive numbers and divides the error of its starting value by n at every step; the series of section 7 also adds only positive terms.</p>
+<div><table><caption>Relative error of <code>I_(2) (R)</code> in double precision</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>R: <code>1</code></strong></p><p><strong>closed form:</strong> <code>3.9 × 10^(− 16)</code></p><p><strong>upward recursion:</strong> <code>3.9 × 10^(− 16)</code></p><p><strong>downward recursion:</strong> <code>1.3 × 10^(− 16)</code></p><p><strong>series:</strong> <code>4.1 × 10^(− 17)</code></p></td></tr><tr><td><p><strong>R: <code>10^(− 3)</code></strong></p><p><strong>closed form:</strong> <code>3.8 × 10^(− 7)</code></p><p><strong>upward recursion:</strong> <code>7.0 × 10^(− 11)</code></p><p><strong>downward recursion:</strong> <code>1.1 × 10^(− 16)</code></p><p><strong>series:</strong> <code>2.7 × 10^(− 16)</code></p></td></tr><tr><td><p><strong>R: <code>10^(− 5)</code></strong></p><p><strong>closed form:</strong> <code>3.3 × 10^(− 1)</code></p><p><strong>upward recursion:</strong> <code>4.1 × 10^(− 6)</code></p><p><strong>downward recursion:</strong> <code>6.8 × 10^(− 17)</code></p><p><strong>series:</strong> <code>7.9 × 10^(− 17)</code></p></td></tr></tbody></table></div>
+  <p><span>Computed in IEEE binary64 (Linux-x86-64), compiled with gcc 16.2.1 using <code>-std=c17 -O2 -ffp-contract=off</code> and the glibc 2.44 mathematics library; the reference is Wolfram Language 15.0.1 at 60 digits for the same binary64 radius. The upward recursion starts from <code>I_(0)</code> computed as <code>-expm1(-R)</code>, which avoids the cancellation in <code>1 − e^(− R)</code>, and the downward recursion from <code>I_(30) = 0</code>.</span> The last digits of such errors depend on the platform and its mathematics library.</p>
+</section>
+
+<section>
+  <h2>9. What the Table Does Not Do</h2>
+  <ul>
+    <li>It adds nothing to the product rule and Gauss’s theorem. It is a layout that keeps signs and orders straight.</li>
+    <li>It chooses no boundary condition. Which boundary values are free is part of the problem; the table only shows what multiplies each of them.</li>
+    <li>In three dimensions it does not finish on its own. A general second derivative needs the step on the surface, with its conditions, and edges keep line terms.</li>
+    <li>It does not pass through a singularity or a kink. The region has to be split or cut there, and the new boundary terms kept.</li>
+    <li>As used here it stops at the first variation, which says nothing about whether a stationary function gives a minimum, a maximum or neither.</li>
+    <li>It does not find the zero-flux surface of an atom or integrate over the curved region it bounds. The surface comes from the gradient field of the density, and such integrals are in general done numerically.</li>
+    <li>When neither column simplifies, it does not finish an integral; stopping early only exchanges one integral for another.</li>
+    <li>It does not protect a finished formula from cancellation in finite precision.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>10. How the Identities and Numbers Were Checked</h2>
+  <ul>
+    <li>The identities were checked symbolically in Wolfram Language 15, with <code>tools/research/essay_table/check_identities.wls</code> in the research code: the table formula up to eighth order; the first variation of a general density with derivatives up to fourth order; the added total derivative; the two integrations by parts in space; the surface formula, for polynomial test fields, on a ball and on a half ball with its circular edge, where it fails without the line integral; the variations of the two kinetic energy functionals; the hydrogen formulas; and the radial table in both directions. The differentiated constraint of section 6 was checked by numerical quadrature on a curved zero-flux curve in the plane that moves with a parameter. These checks test the algebra; they are not independent evidence for the physics.</li>
+    <li>The errors in section 8 come from a C17 program, <code>table_digits.c</code>, and a Wolfram Language reference, <code>arithmetic.wls</code>, in the same directory. The script writes the rows into this page; no value is typed by hand.</li>
+    <li>The figures are schematic drawings.</li>
+    <li>This is an essay answering a question. It claims no new theorem.</li>
+  </ul>
+</section>
+
+<section>
+  <b>References</b>
+  <ul><li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon Press, Oxford, 1990): section 2.4.1, pp. 28–31 (atoms, interatomic surfaces and the zero-flux condition); eqs. 5.45–5.53, pp. 147–148 (the two kinetic energies); section 5.3.2 and essay E5.1, pp. 154–164 (the variation of an atom, and the double integration by parts for the functional written with ∇²); eq. 8.102, p. 377 (the time-dependent action) <span>[read]</span>.</li></ul>
+</section>
+
+<footer>
+  <span>AIM · Essays</span>
+  <span><a href="../#section-essays">All Essays</a> · <a href="../bg-calc-fundamental/">The Fundamental Theorem, With Integration by Parts</a> · <a href="../essay-variations-first/">In Praise of the Calculus of Variations</a> · <a href="../qa-zero-flux/">Why Zero Flux Defines an Atom</a> · <a href="../bg-calculus-of-variations/">Variations and the Open Region</a></span>
+</footer>
+<footer><hr><p><a href="../../essay-table-method/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,0 +1,85 @@
+\documentclass[tikz,border=3pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{11bp}{13bp}\selectfont, text=ink, line cap=round]
+\draw[mut, line width=1.2bp] (0.00bp,28.99bp) -- (0.00bp,68.51bp);
+\draw[ink, line width=2bp] (0.00bp,28.99bp) -- (-61.71bp,-19.08bp);
+\draw[ink, line width=2bp] (0.00bp,28.99bp) -- (61.71bp,-19.08bp);
+\draw[ink, line width=1.4bp, dash pattern=on 3bp off 3bp] (-61.71bp,-19.08bp) -- (61.71bp,-19.08bp);
+\draw[red, line width=1.6bp] (-61.71bp,-19.08bp) -- (-67.38bp,-68.44bp);
+\fill[red] (-67.38bp,-68.44bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (-68.52bp,-78.31bp) {\textit{a}};
+\draw[blu, line width=1.6bp] (-61.71bp,-19.08bp) -- (-97.18bp,-1.76bp);
+\fill[blu] (-97.18bp,-1.76bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (-104.27bp,1.70bp) {\textit{b}};
+\draw[teal, line width=1.3bp, -{Stealth[length=5bp]}] (-63.57bp,-26.55bp) -- (-61.98bp,-29.34bp) -- (-60.57bp,-32.12bp) -- (-59.37bp,-34.86bp) -- (-58.40bp,-37.51bp) -- (-57.66bp,-40.04bp) -- (-57.17bp,-42.41bp) -- (-56.94bp,-44.58bp) -- (-56.96bp,-46.52bp) -- (-57.25bp,-48.20bp) -- (-57.80bp,-49.59bp) -- (-58.59bp,-50.68bp) -- (-59.61bp,-51.46bp) -- (-60.86bp,-51.90bp) -- (-62.31bp,-52.00bp) -- (-63.94bp,-51.76bp) -- (-65.72bp,-51.19bp) -- (-67.64bp,-50.28bp) -- (-69.66bp,-49.07bp) -- (-71.75bp,-47.56bp) -- (-73.88bp,-45.77bp) -- (-76.02bp,-43.74bp) -- (-78.13bp,-41.49bp) -- (-80.20bp,-39.05bp);
+\draw[red, line width=1.6bp] (61.71bp,-19.08bp) -- (97.18bp,-40.81bp);
+\fill[red] (97.18bp,-40.81bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (104.27bp,-45.15bp) {\textit{c}};
+\draw[blu, line width=1.6bp] (61.71bp,-19.08bp) -- (67.38bp,-29.40bp);
+\fill[blu] (67.38bp,-29.40bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (68.52bp,-31.46bp) {\textit{d}};
+\draw[teal, line width=1.3bp, -{Stealth[length=5bp]}] (85.44bp,-6.26bp) -- (87.04bp,-6.09bp) -- (88.44bp,-6.27bp) -- (89.65bp,-6.78bp) -- (90.62bp,-7.62bp) -- (91.36bp,-8.78bp) -- (91.85bp,-10.24bp) -- (92.08bp,-11.98bp) -- (92.05bp,-13.97bp) -- (91.77bp,-16.18bp) -- (91.22bp,-18.58bp) -- (90.43bp,-21.14bp) -- (89.41bp,-23.82bp) -- (88.16bp,-26.57bp) -- (86.71bp,-29.36bp) -- (85.08bp,-32.15bp) -- (83.30bp,-34.89bp) -- (81.38bp,-37.54bp) -- (79.36bp,-40.07bp) -- (77.27bp,-42.43bp) -- (75.14bp,-44.60bp) -- (73.00bp,-46.53bp) -- (70.89bp,-48.21bp) -- (68.82bp,-49.60bp);
+\fill[ink] (0.00bp,28.99bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (13.00bp,28.99bp) {C1};
+\fill[ink] (-61.71bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (-61.71bp,-5.08bp) {C2};
+\fill[ink] (61.71bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (61.71bp,-5.08bp) {C3};
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{11bp}{13.2bp}\selectfont] at (0.00bp,110.00bp) {conrotatory: both turn the same way};
+\draw[mut, line width=1.2bp] (230.00bp,28.99bp) -- (230.00bp,68.51bp);
+\draw[ink, line width=2bp] (230.00bp,28.99bp) -- (168.29bp,-19.08bp);
+\draw[ink, line width=2bp] (230.00bp,28.99bp) -- (291.71bp,-19.08bp);
+\draw[ink, line width=1.4bp, dash pattern=on 3bp off 3bp] (168.29bp,-19.08bp) -- (291.71bp,-19.08bp);
+\draw[red, line width=1.6bp] (168.29bp,-19.08bp) -- (162.62bp,-68.44bp);
+\fill[red] (162.62bp,-68.44bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (161.48bp,-78.31bp) {\textit{a}};
+\draw[blu, line width=1.6bp] (168.29bp,-19.08bp) -- (132.82bp,-1.76bp);
+\fill[blu] (132.82bp,-1.76bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (125.73bp,1.70bp) {\textit{b}};
+\draw[teal, line width=1.3bp, -{Stealth[length=5bp]}] (166.43bp,-26.55bp) -- (168.02bp,-29.34bp) -- (169.43bp,-32.12bp) -- (170.63bp,-34.86bp) -- (171.60bp,-37.51bp) -- (172.34bp,-40.04bp) -- (172.83bp,-42.41bp) -- (173.06bp,-44.58bp) -- (173.04bp,-46.52bp) -- (172.75bp,-48.20bp) -- (172.20bp,-49.59bp) -- (171.41bp,-50.68bp) -- (170.39bp,-51.46bp) -- (169.14bp,-51.90bp) -- (167.69bp,-52.00bp) -- (166.06bp,-51.76bp) -- (164.28bp,-51.19bp) -- (162.36bp,-50.28bp) -- (160.34bp,-49.07bp) -- (158.25bp,-47.56bp) -- (156.12bp,-45.77bp) -- (153.98bp,-43.74bp) -- (151.87bp,-41.49bp) -- (149.80bp,-39.05bp);
+\draw[red, line width=1.6bp] (291.71bp,-19.08bp) -- (327.18bp,-1.76bp);
+\fill[red] (327.18bp,-1.76bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (334.27bp,1.70bp) {\textit{c}};
+\draw[blu, line width=1.6bp] (291.71bp,-19.08bp) -- (297.38bp,-68.44bp);
+\fill[blu] (297.38bp,-68.44bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (298.52bp,-78.31bp) {\textit{d}};
+\draw[teal, line width=1.3bp, -{Stealth[length=5bp]}] (298.82bp,-49.60bp) -- (300.89bp,-48.21bp) -- (303.00bp,-46.53bp) -- (305.14bp,-44.60bp) -- (307.27bp,-42.43bp) -- (309.36bp,-40.07bp) -- (311.38bp,-37.54bp) -- (313.30bp,-34.89bp) -- (315.08bp,-32.15bp) -- (316.71bp,-29.36bp) -- (318.16bp,-26.57bp) -- (319.41bp,-23.82bp) -- (320.43bp,-21.14bp) -- (321.22bp,-18.58bp) -- (321.77bp,-16.18bp) -- (322.05bp,-13.97bp) -- (322.08bp,-11.98bp) -- (321.85bp,-10.24bp) -- (321.36bp,-8.78bp) -- (320.62bp,-7.62bp) -- (319.65bp,-6.78bp) -- (318.44bp,-6.27bp) -- (317.04bp,-6.09bp) -- (315.44bp,-6.26bp);
+\fill[ink] (230.00bp,28.99bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (243.00bp,28.99bp) {C1};
+\fill[ink] (168.29bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (168.29bp,-5.08bp) {C2};
+\fill[ink] (291.71bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (291.71bp,-5.08bp) {C3};
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{11bp}{13.2bp}\selectfont] at (230.00bp,110.00bp) {disrotatory: opposite ways};
+\draw[mut, line width=1.2bp] (460.00bp,28.99bp) -- (460.00bp,68.51bp);
+\draw[ink, line width=2bp] (460.00bp,28.99bp) -- (398.29bp,-19.08bp);
+\draw[ink, line width=2bp] (460.00bp,28.99bp) -- (521.71bp,-19.08bp);
+\draw[ink, line width=1.4bp, dash pattern=on 3bp off 3bp] (398.29bp,-19.08bp) -- (521.71bp,-19.08bp);
+\draw[red, line width=1.6bp] (398.29bp,-19.08bp) -- (402.80bp,-64.54bp);
+\fill[red] (402.80bp,-64.54bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (403.71bp,-73.63bp) {\textit{a}};
+\draw[blu, line width=1.6bp] (398.29bp,-19.08bp) -- (352.64bp,-5.66bp);
+\fill[blu] (352.64bp,-5.66bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (343.50bp,-2.98bp) {\textit{b}};
+\draw[teal, line width=1.3bp, -{Stealth[length=5bp]}] (396.43bp,-26.55bp) -- (398.02bp,-29.34bp) -- (399.43bp,-32.12bp) -- (400.63bp,-34.86bp) -- (401.60bp,-37.51bp) -- (402.34bp,-40.04bp) -- (402.83bp,-42.41bp) -- (403.06bp,-44.58bp) -- (403.04bp,-46.52bp) -- (402.75bp,-48.20bp) -- (402.20bp,-49.59bp) -- (401.41bp,-50.68bp) -- (400.39bp,-51.46bp) -- (399.14bp,-51.90bp) -- (397.69bp,-52.00bp) -- (396.06bp,-51.76bp) -- (394.28bp,-51.19bp) -- (392.36bp,-50.28bp) -- (390.34bp,-49.07bp) -- (388.25bp,-47.56bp) -- (386.12bp,-45.77bp) -- (383.98bp,-43.74bp) -- (381.87bp,-41.49bp) -- (379.80bp,-39.05bp);
+\draw[red, line width=1.6bp] (521.71bp,-19.08bp) -- (542.28bp,-58.93bp);
+\fill[red] (542.28bp,-58.93bp) circle (4.5bp);
+\node[text=red, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (546.39bp,-66.91bp) {\textit{c}};
+\draw[blu, line width=1.6bp] (521.71bp,-19.08bp) -- (542.28bp,-11.27bp);
+\fill[blu] (542.28bp,-11.27bp) circle (4.5bp);
+\node[text=blu, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (546.39bp,-9.71bp) {\textit{d}};
+\fill[ink] (460.00bp,28.99bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (473.00bp,28.99bp) {C1};
+\fill[ink] (398.29bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (398.29bp,-5.08bp) {C2};
+\fill[ink] (521.71bp,-19.08bp) circle (5.5bp);
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{10bp}{12.0bp}\selectfont] at (521.71bp,-5.08bp) {C3};
+\node[text=ink, anchor=center, inner sep=1bp, font=\fontsize{11bp}{13.2bp}\selectfont] at (460.00bp,110.00bp) {one first: C2 turns, C3 waits};
+\node[text=mut, anchor=center, inner sep=1bp, font=\fontsize{9bp}{10.8bp}\selectfont] at (230.00bp,-108.00bp) {angle at C1: alpha. Turn of each terminal CH$_2$ out of the carbon plane: theta (90$^\circ$ closed ring, 0$^\circ$ flat chain).};
+
+\end{tikzpicture}
+\end{document}

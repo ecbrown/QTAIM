@@ -125,3 +125,14 @@ Checked independently (reviews/site-retitle-2026-12-05.md).
 the check suggested. Checked independently (reviews/site-pilme-2026-12-05.md) against the Crossref and Europe PMC records
 and the public abstract, which says that QTAIM was implemented for two-component calculations with spin-orbit coupling,
 not how its surfaces or boundary terms are treated.
+
+## 2026-12-07 correction: unique continuation does not give a Compton collar estimate
+
+The 2026-12-05 review item above called the generic estimate
+`2 ||P_- Θ_{Ω_A} ψ|| ~ sqrt(λ_C)` an exact consequence of Bär–Strohmaier unique continuation. That attribution was too broad and is withdrawn. The primary theorem (Bär and Strohmaier, *Semi-Bounded Restrictions of Dirac Type Operators and the Unique Continuation Property*, arXiv:math-ph/0004002, HTML version 2) is qualitative: on a connected Riemannian manifold, for a Dirac-type operator with a self-adjoint extension, a section in a closed invariant subspace on which the extension is semibounded cannot vanish on a nonempty open set unless it vanishes everywhere. For the free one-particle Dirac operator this applies to its positive-energy subspace. It implies that a nonzero sharp truncation with nonempty open exterior cannot remain wholly in that subspace, but supplies no magnitude, spatial profile, or length scale for the negative-energy component.
+
+The page now states those hypotheses, limits the positive-energy example to the free one-particle operator, and removes the generic Compton-scale leakage claim from the paragraph, figure, and conclusion. The later Furry/no-pair factorization sentence no longer assigns a `λ_C` threshold. This does not alter the first-order action result or the stationary current-flux calculation.
+
+The separate free 1D packet scaling recorded in RFwB `spec/fock-functor.md` §2.5 / `tools/horizon-recheck-2026-12-05/work/collar_norm.py` is a model-specific proposed measure; it is not used as a universal or molecular estimate here. The RFwB science handoff (`SCIENCE_HANDOFF.md`, §Dirac/no-pair localization) likewise states that unique continuation does not establish a Compton collar norm. No new full-page review or review-status promotion is recorded by this text correction; the earlier `passed` review was not repeated.
+
+The corrected article source parses as XML. This entry supersedes the quantitative-collar clause in the 2026-12-05 review record only; other portions of that review were not re-audited.

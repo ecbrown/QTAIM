@@ -13,7 +13,7 @@
 #define QTAIM_UNLISTED_RHO 1e-8  /* and counts from this density on (the tail maximum of LiF, 4e-6, holds 5e-4 e) */
 #define QTAIM_RAY_SHEET    4e-7  /* electrons per steradian that a sheet left unresolved may hold */
 #define QTAIM_RAY_FEATURE  1e-3  /* rho r^2 below which a crossing does not shape the angular integrand */
-#define QTAIM_BOUNDARY_TOL 3e-7 /* lateral error of one ascent step that places a surface crossing, bohr */
+#define QTAIM_BOUNDARY_TOL 3e-9 /* lateral error of one ascent step that places a surface crossing, bohr */
 #define QTAIM_PROBE_TOL    1.2e-4 /* the same, for the samples along a ray (owners at a change are confirmed) */
 
 static inline int qtaim_crossed_any_mirror(const qtaim_basin_field *fd, const double pt_in[3], const double cand[3])
@@ -262,6 +262,7 @@ QTAIM_INTERNAL int32_t qtaim_basin_owner(
 /* ---- capture radii ---- */
 #define QTAIM_CAPTURE_MIN   1e-5
 #define QTAIM_CAPTURE_REACH 6.0 /* bohr: attractors towards which a ball is also sampled */
+#define QTAIM_CAPTURE_TOL   3e-7 /* lateral ascent tolerance for checking a capture ball, bohr */
 
 static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, double *tmp, int32_t a, double r,
                                 const double u[3], double *scratch)
@@ -274,7 +275,7 @@ static int qtaim_capture_sample(const qtaim_basin_field *fd, const double *cap, 
     double x[3] = {c[0] + r * u[0], c[1] + r * u[1], c[2] + r * u[2]};
     /* an ascent that ends on a maximum the list lacks does not end on the ball's attractor, whoever it is given to */
     int unlisted = 0;
-    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_BOUNDARY_TOL, scratch, NULL, &unlisted);
+    int32_t owner = qtaim_basin_owner(&f, x, QTAIM_CAPTURE_TOL, scratch, NULL, &unlisted);
     return owner == a && !unlisted;
 }
 
@@ -419,6 +420,11 @@ static double qtaim_ray_density_max(const qtaim_ray_scan *s, double a, double m,
     return f > fb ? f : fb;
 }
 
+static double qtaim_ray_bracket_width(double radius)
+{
+    return 2e-8 * (1.0 + radius * radius / 16.0);
+}
+
 /* Every change of owner between neighbouring probes of the list is bisected, at QTAIM_BOUNDARY_TOL, down to the
  * width at which a crossing is placed (between two foreign owners only until a hidden sheet of our basin could hold
  * no more than QTAIM_RAY_SHEET). A coarse ascent close to a surface can end in the wrong basin, so both probes of a
@@ -442,7 +448,7 @@ static void qtaim_ray_settle(qtaim_ray_scan *s)
             qtaim_probe lo = s->p[i], hi = s->p[i + 1];
             if (lo.owner == hi.owner) continue;
             double w = hi.r - lo.r, mid = 0.5 * (lo.r + hi.r);
-            if (w <= 2e-6 * (1.0 + lo.r * lo.r / 16.0)) continue;
+            if (w <= qtaim_ray_bracket_width(lo.r)) continue;
             if (lo.owner != target && hi.owner != target &&
                 qtaim_ray_density_max(s, lo.r, mid, hi.r) * w <= QTAIM_RAY_SHEET) {
                 continue;
@@ -475,6 +481,96 @@ static void qtaim_ray_dip(qtaim_ray_scan *s, qtaim_probe a, qtaim_probe m, qtaim
         } else {
             if (right) b = x; else a = x;
         }
+    }
+}
+
+/* A ray nearly tangent to a gradient-flow surface can enter and leave a
+ * different basin between two probes. Look for a turning gradient in the
+ * meridian through a competing attractor, including when an azimuthal
+ * gradient masks its reversal in three dimensions. The sign test supplies
+ * candidate radii; ascent determines each owner. */
+static double qtaim_ray_transverse_gradient(const qtaim_ray_scan *s, double r, double transverse[3])
+{
+    double x[3], grad[3], log_rho;
+    for (int k = 0; k < 3; ++k) x[k] = s->fd->origin[k] + r * s->dir[k];
+    s->fd->log_density(s->fd->user, x, s->scratch, &log_rho, grad);
+    double along = grad[0]*s->dir[0] + grad[1]*s->dir[1] + grad[2]*s->dir[2];
+    double norm2 = 0.0, transverse2 = 0.0;
+    for (int k = 0; k < 3; ++k) {
+        transverse[k] = grad[k] - along * s->dir[k];
+        norm2 += grad[k] * grad[k];
+        transverse2 += transverse[k] * transverse[k];
+    }
+    if (transverse2 <= 64.0 * DBL_EPSILON * DBL_EPSILON * norm2) {
+        memset(transverse, 0, 3 * sizeof(double));
+    }
+    return exp(log_rho) * r * r;
+}
+
+static double qtaim_transverse_projection(const double a[3], const double b[3])
+{
+    return a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+}
+
+/* Transverse direction toward the nearest competing attractor off the ray. */
+static void qtaim_ray_meridian(const qtaim_ray_scan *s, double axis[3])
+{
+    double nearest2 = DBL_MAX;
+    memset(axis, 0, 3 * sizeof(double));
+    for (int32_t j = 0; j < s->fd->n_attr; ++j) {
+        if (j == s->fd->target) continue;
+        double v[3];
+        for (int k = 0; k < 3; ++k) v[k] = s->fd->attr_xyz[3*j+k] - s->fd->origin[k];
+        double distance2 = qtaim_transverse_projection(v, v);
+        if (distance2 >= nearest2) continue;
+        double along = qtaim_transverse_projection(v, s->dir);
+        for (int k = 0; k < 3; ++k) v[k] -= along * s->dir[k];
+        double length2 = qtaim_transverse_projection(v, v);
+        if (length2 <= 64.0 * DBL_EPSILON * DBL_EPSILON * distance2) continue;
+        nearest2 = distance2;
+        double length = sqrt(length2);
+        for (int k = 0; k < 3; ++k) axis[k] = v[k] / length;
+    }
+}
+
+static void qtaim_ray_turn_probe(qtaim_ray_scan *s, double a, double b, const double ga[3],
+                                 const double gb[3], const double meridian[3])
+{
+    if (s->overflow) return;
+    const double *axis = meridian;
+    double va = qtaim_transverse_projection(ga, axis), vb = qtaim_transverse_projection(gb, axis);
+    if (va * vb >= 0.0) {
+        axis = ga;
+        va = qtaim_transverse_projection(ga, ga);
+        if (qtaim_transverse_projection(gb, ga) >= 0.0) return;
+    }
+    while (b - a > qtaim_ray_bracket_width(a)) {
+        double m = 0.5 * (a + b), gm[3];
+        qtaim_ray_transverse_gradient(s, m, gm);
+        if (va * qtaim_transverse_projection(axis, gm) > 0.0) a = m;
+        else b = m;
+    }
+    qtaim_ray_insert(s, qtaim_ray_probe(s, 0.5 * (a + b), QTAIM_BOUNDARY_TOL));
+}
+
+static void qtaim_ray_turns(qtaim_ray_scan *s, const qtaim_probe *scan, int n)
+{
+    if (s->fd->n_attr < 2) return;
+    double ga[3], gm[3], gb[3], meridian[3];
+    qtaim_ray_meridian(s, meridian);
+    double fa = qtaim_ray_transverse_gradient(s, scan[0].r, ga);
+    for (int i = 1; i < n && !s->overflow; ++i) {
+        double a = scan[i-1].r, b = scan[i].r, m = 0.5 * (a + b);
+        double fm = qtaim_ray_transverse_gradient(s, m, gm);
+        double fb = qtaim_ray_transverse_gradient(s, b, gb);
+        if (fmax(fa, fmax(fm, fb)) * (b - a) > QTAIM_RAY_SHEET) {
+            /* Two reversals within one coarse interval can give its ends the
+             * same transverse direction. Test each half of the interval. */
+            qtaim_ray_turn_probe(s, a, m, ga, gm, meridian);
+            qtaim_ray_turn_probe(s, m, b, gm, gb, meridian);
+        }
+        fa = fb;
+        memcpy(ga, gb, sizeof(ga));
     }
 }
 
@@ -550,6 +646,7 @@ static int qtaim_ray_segments(const qtaim_basin_field *fd, const double dir[3], 
         return -1;
     }
     memcpy(scan, s->p, (size_t)n_scan * sizeof(qtaim_probe));
+    qtaim_ray_turns(s, scan, n_scan);
     for (int i = 1; i + 1 < n_scan && !s->overflow; ++i) {
         const qtaim_probe *a = &scan[i - 1], *m = &scan[i], *b = &scan[i + 1];
         if (a->owner == m->owner && b->owner == m->owner && m->g < QTAIM_RAY_DIP && m->g <= a->g && m->g < b->g) {
@@ -811,7 +908,7 @@ int32_t qtaim_basin_ray(const qtaim_basin_field *fd, const qtaim_ray_tol *t, con
 #define QTAIM_LINE_NSCAN   64
 #define QTAIM_LINE_NBREAK  24
 #define QTAIM_LINE_NPANEL  64
-#define QTAIM_BREAK_TOL    2e-4 /* placement of a change of surfaces, radians */
+#define QTAIM_BREAK_TOL    1e-6 /* placement of a change of surfaces, radians */
 #define QTAIM_THETA_END    1e-6
 
 static const double qtaim_k15x[8] = {0.991455371120812639206854697526329, 0.949107912342758524526189684047851,

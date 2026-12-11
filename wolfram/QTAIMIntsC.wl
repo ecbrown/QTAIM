@@ -22,7 +22,8 @@ qtaimCInts3C::usage = "qtaimCInts3C[spec, auxSpec, nThreads] calls qtaim_ints_3c
 qtaimCIntsDensityFit::usage = "qtaimCIntsDensityFit[spec, auxSpec, lindep, dms, nThreads] calls qtaim_df_create, qtaim_df_residual and qtaim_df_jk.";
 qtaimCIntsBoys::usage = "qtaimCIntsBoys[spec, mMax, t] calls qtaim_ints_boys.";
 qtaimCIntsProvider::usage = "qtaimCIntsProvider[spec, providerLibrary] loads an external provider and gives <|\"name\", \"S\", \"T\", \"Vnuc\", \"eri\"|> computed by it.";
-qtaimCIntsCaveman::usage = "qtaimCIntsCaveman[atomicZ, atomXYZ, charge, multiplicity] calls qtaim_wfn_from_caveman and gives its SCF energy.";
+qtaimCIntsFromGeometry::usage = "qtaimCIntsFromGeometry[atomicZ, atomXYZ] runs the geometry-only HF SCF in neutral lowest-spin Auto mode and returns its energy. qtaimCIntsFromGeometry[atomicZ, atomXYZ, netCharge, multiplicity] selects them explicitly.";
+qtaimCIntsCaveman::usage = "Compatibility alias for qtaimCIntsFromGeometry; older libraries fall back to qtaim_wfn_from_caveman.";
 
 Begin["`Private`"];
 
@@ -63,11 +64,17 @@ signatures = <|
   "provCreate" -> {"qtaim_ints_create_with_provider", {op, op, pi} -> op},
   "provName" -> {"qtaim_ints_provider_name", {op} -> pc},
   "handle1e" -> {"qtaim_ints_int1e", {op, pd, pd, pd} -> "CInt"},
-  "caveman" -> {"qtaim_wfn_from_caveman", {op, "CInt", pd, pd, "CInt", "CInt", pd} -> op}
+  "geometry" -> {"qtaim_wfn_from_geometry", {op, "CInt", pd, pd, "CInt", "CInt", pd} -> op}
 |>;
 
-qtaimCIntsLoad[path_String] := (lib = path; ClearAll[f]; f[key_] := f[key] =
-  ForeignFunctionLoad[lib, signatures[key][[1]], signatures[key][[2]]]; path);
+loadFunction[key_] := Module[{loaded, signature = signatures[key][[2]]},
+  loaded = Quiet@Check[ForeignFunctionLoad[lib, signatures[key][[1]], signature], $Failed];
+  If[key === "geometry" && (loaded === $Failed || FailureQ[loaded]),
+    loaded = Quiet@Check[ForeignFunctionLoad[lib, "qtaim_wfn_from_caveman", signature], $Failed]];
+  loaded
+];
+
+qtaimCIntsLoad[path_String] := (lib = path; ClearAll[f]; f[key_] := f[key] = loadFunction[key]; path);
 
 doubles[list_] := RawMemoryExport[N[Flatten[{list}]], "CDouble"];
 ints[list_] := RawMemoryExport[Round[Flatten[{list}]], "CInt"];
@@ -201,12 +208,18 @@ qtaimCIntsProvider[spec_, path_String, symbol_ : "qtaim_ints_provider_init"] := 
     f["provUnload"][dso];
     out], "qtaimCInts"];
 
-qtaimCIntsCaveman[z_List, xyz_List, charge_Integer, mult_Integer] := withCtx[2, Function[{c},
+qtaimCIntsFromGeometry[z_List, xyz_List] := qtaimCIntsFromGeometry[z, xyz, 0, 0];
+
+qtaimCIntsFromGeometry[z_List, xyz_List, charge_Integer, mult_Integer] := withCtx[2, Function[{c},
   Module[{e = zeros[1], w},
     e = doubles[1.*^300];
-    w = f["caveman"][c, Length[z], doubles[z], doubles[xyz], charge, mult, e];
+    w = f["geometry"][c, Length[z], doubles[z], doubles[xyz], charge, mult, e];
     If[read[e, 1][[1]] > 1.*^299, Failure["QTAIMIntsC", <|"Code" -> "scf"|>],
       f["wfnDestroy"][w]; read[e, 1][[1]]]]]];
+
+qtaimCIntsCaveman[z_List, xyz_List] := qtaimCIntsFromGeometry[z, xyz];
+qtaimCIntsCaveman[z_List, xyz_List, charge_Integer, mult_Integer] :=
+  qtaimCIntsFromGeometry[z, xyz, charge, mult];
 
 End[];
 EndPackage[];

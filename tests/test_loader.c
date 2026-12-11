@@ -157,11 +157,11 @@ static void test_open_shells(qtaim_ctx *ctx)
     int32_t st = 0;
 
     /* He triplet: two parallel spins, so E_IQA of the one atom is the Hartree-Fock energy */
-    qtaim_wfn *he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 3, &e);
+    qtaim_wfn *he = qtaim_wfn_from_geometry(ctx, 1, Z, X, 0, 3, &e);
     CHECK(he != NULL, "He triplet SCF");
     if (!he) return;
     CHECK(tier_of(he) == QTAIM_XC_HF_EXCHANGE, "He triplet tier %d", (int)tier_of(he));
-    check_total_energy(ctx, he, e, "He triplet (caveman)");
+    check_total_energy(ctx, he, e, "He triplet (Auto mode)");
     CHECK(qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
     char *text = read_all(path);
     qtaim_wfn *w = qtaim_wfn_load_wfx(path, &st);
@@ -269,7 +269,7 @@ static void test_open_shells(qtaim_ctx *ctx)
     free(c1);
     free(c2);
 
-    he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 1, &e);
+    he = qtaim_wfn_from_geometry(ctx, 1, Z, X, 0, 1, &e);
     CHECK(he && tier_of(he) == QTAIM_XC_HF_EXCHANGE, "He singlet");
     if (!he) return;
     CHECK(qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
@@ -342,7 +342,7 @@ static void test_open_shells(qtaim_ctx *ctx)
 
     /* Li doublet: one singly occupied orbital needs no spin label */
     double Zli[1] = {3.0};
-    qtaim_wfn *li = qtaim_wfn_from_caveman(ctx, 1, Zli, X, 0, 2, &e);
+    qtaim_wfn *li = qtaim_wfn_from_geometry(ctx, 1, Zli, X, 0, 2, &e);
     CHECK(li != NULL, "Li SCF");
     if (!li) return;
     CHECK(qtaim_wfn_write_wide_wfn(li, wpath) == QTAIM_OK, "write wide");
@@ -420,7 +420,7 @@ static void test_incomplete(qtaim_ctx *ctx)
     const char *path = QTAIM_BINARY_DIR "/test_loader_cas.wfx";
     double Z[1] = {2.0}, X[3] = {0.0, 0.0, 0.0}, e = 0.0;
     int32_t st = 0;
-    qtaim_wfn *he = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 3, &e);
+    qtaim_wfn *he = qtaim_wfn_from_geometry(ctx, 1, Z, X, 0, 3, &e);
     CHECK(he && qtaim_wfn_write_wfx3(he, path) == QTAIM_OK, "write");
     char *trip = read_all(path);
     if (!he || !trip) return;
@@ -538,7 +538,7 @@ static void test_incomplete(qtaim_ctx *ctx)
     CHECK(classic != NULL, "test data");
     if (classic) sweep_truncations(ctx, classic, path);
     free(classic);
-    qtaim_wfn *h = qtaim_wfn_from_caveman(ctx, 1, Z, X, 0, 1, &e);
+    qtaim_wfn *h = qtaim_wfn_from_geometry(ctx, 1, Z, X, 0, 1, &e);
     CHECK(h && qtaim_wfn_write_wide_wfn(h, path) == QTAIM_OK, "write wide");
     char *wide = read_all(path);
     if (wide) sweep_truncations(ctx, wide, path);
@@ -559,7 +559,7 @@ static void test_incomplete(qtaim_ctx *ctx)
 static void test_open_shell_molecule(qtaim_ctx *ctx)
 {
     double Z[2] = {1.0, 1.0}, X[6] = {0.0, 0.0, -1.25, 0.0, 0.0, 1.25}, e = 0.0, sum[4] = {0.0};
-    qtaim_wfn *w = qtaim_wfn_from_caveman(ctx, 2, Z, X, 0, 3, &e);
+    qtaim_wfn *w = qtaim_wfn_from_geometry(ctx, 2, Z, X, 0, 3, &e);
     qtaim_atom_result ar[2];
     CHECK(w && qtaim_integrate_basins(ctx, w, 24, 48, 40, 1, ar, NULL, sum) == QTAIM_OK, "H2 triplet");
     printf("H2 triplet: sum E_IQA = %.6f  E_SCF = %.6f  diff = %.1e  sum N - 2 = %.1e\n", sum[2], e, sum[2] - e, sum[0]);

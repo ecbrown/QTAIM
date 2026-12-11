@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Fundamental Theorem: Counting the Electron Exactly</title></head><body><main>
+<header>
+  <div>Background · Calculus I, Part 3 of 3</div>
+  <h1>The Fundamental Theorem: Counting the Electron Exactly</h1>
+  <p>How do slopes and areas undo each other, and how much of the hydrogen electron lies within a given distance of the proton?</p>
+  <p>This page uses the integral of <a href="../bg-calc-sums/">part 1</a> and the derivative rules of <a href="../bg-calc-derivatives/">part 2</a>.</p>
+  <nav><ol><li><a href="../bg-calc-sums/"><b>Part 1</b></a><br>Adding Up Slices: Counting One Electron</li><li><a href="../bg-calc-derivatives/"><b>Part 2</b></a><br>Running Totals and Rates: The Derivative</li><li><b>Part 3 (this page)</b><br>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
+</header>
+
+<section>
+  <h2>1. Two Operations</h2>
+  <p>We have two machines. The integral takes a density and returns a total: <code>N (r) = ∫_(0)^(r) P (s)   d s</code> with <code>P (s) = 4 s^(2) e^(− 2 s)</code>, the fraction of the hydrogen electron within <code>r</code> bohr of the proton. The derivative takes a function and returns its rate of change. The <b>fundamental theorem of calculus</b> says that each undoes the other.</p>
+</section>
+
+<section>
+  <h2>2. First Direction: The Slope of a Running Total</h2>
+  <p>Let <code>f</code> be continuous and <code>A (x) = ∫_(a)^(x) f (s)   d s</code>.</p>
+  <ol>
+    <li><div>Neighbouring intervals add, so for <code>h &gt; 0</code>: <code>A (x + h) − A (x) = ∫_(x)^(x + h) f (s)   d s</code>, the area of one thin slice.</div></li>
+    <li><div>A continuous function on a slice has a smallest value <code>m</code> and a largest value <code>M</code> there (quoted). Every rectangle sum lies between <code>m   h</code> and <code>M   h</code>, so the area does too.</div></li>
+    <li><div>Divide by <code>h</code>: <code>m ≤ (A (x + h) − A (x))/(h) ≤ M</code>.</div></li>
+    <li><div>As <code>h → 0</code> the slice shrinks to the point <code>x</code>. Because <code>f</code> has no jumps, both <code>m</code> and <code>M</code> close in on <code>f (x)</code>. The quotient is trapped between them.</div></li>
+    <li><div>For <code>h &lt; 0</code> the slice runs from <code>x + h</code> to <code>x</code> and has width <code>− h</code>. Its area is <code>A (x) − A (x + h)</code>. Dividing that by the width gives the same quotient, between the same kind of bounds.</div></li>
+  </ol>
+  <div><span>Fundamental theorem, first direction</span><pre>(d)/(d x) ∫_(a)^(x) f (s)   d s = f (x).</pre></div>
+  <p>So <code>N ′ (r) = P (r)</code>: the radial density is exactly the rate at which the enclosed fraction grows, as the table in part 2 suggested.</p>
+</section>
+
+<section>
+  <h2>3. Second Direction: Adding Up All the Changes</h2>
+  <p>Suppose we can find a function <code>F</code> whose derivative is <code>f</code>. Such an <code>F</code> is called an <b>antiderivative</b> of <code>f</code>.</p>
+  <ol>
+    <li><div>By the first direction, <code>A</code> also has derivative <code>f</code>. So <code>(A − F) ′ = f − f = 0</code> everywhere.</div></li>
+    <li><div>A function whose slope is zero everywhere on an interval is constant. (Again by the mean value theorem: every secant has the slope of some tangent, hence slope zero.) So <code>A (x) = F (x) + C</code>.</div></li>
+    <li><div>At <code>x = a</code> nothing has been added yet: <code>A (a) = 0</code>, so <code>C = − F (a)</code>.</div></li>
+  </ol>
+  <div><span>Fundamental theorem, second direction</span><pre>∫_(a)^(b) F ′ (x)   d x = F (b) − F (a).</pre><p>The right side is often written <code>[F (x)]_(a)^(b)</code>.</p></div>
+  <p>In words: add up all the little changes and you get the total change. You can see it in the sums. Cut the interval into slices and write the total change as the sum of the changes over the slices,</p>
+  <div><pre>F (b) − F (a) = ∑_(i = 1)^(n) Δ F_(i)</pre>
+  <pre>≈ ∑_(i = 1)^(n) F ′ (x_(i))   Δ x   →   ∫_(a)^(b) F ′ (x)   d x.</pre></div>
+  <p>An integral that would take thousands of rectangles now takes two evaluations of <code>F</code>, if we can find <code>F</code>.</p>
+</section>
+
+<section>
+  <h2>4. Integration by Parts</h2>
+  <p>Integrate the product rule <code>(u v) ′ = u ′ v + u v ′</code> from <code>a</code> to <code>b</code>. The left side is a total change, <code>[u v]_(a)^(b)</code>, by the second direction. Rearranged:</p>
+  <div><span>Integration by parts</span><pre>∫_(a)^(b) u   v ′   d x = [u   v]_(a)^(b) − ∫_(a)^(b) v   u ′   d x.</pre></div>
+  <p>It trades one integral for another. The art is to choose <code>u</code> so that <code>u ′</code> is simpler than <code>u</code>.</p>
+  <p><b>The picture.</b> Let <code>u</code> and <code>v</code> both grow as <code>x</code> runs from <code>a</code> to <code>b</code>, and plot the point <code>(u, v)</code> as it moves. Write <code>u_(1), v_(1)</code> for the starting values and <code>u_(2), v_(2)</code> for the final ones. Thin upright slices under the curve have area <code>v   d u</code>, where <code>d u = u ′   d x</code>. Thin level slices to the left of the curve have area <code>u   d v</code>, where <code>d v = v ′   d x</code>. Adding up each kind of slice gives two integrals, written for short without limits: <code>∫ v   d u</code> means <code>∫_(a)^(b) v   u ′   d x</code>, and <code>∫ u   d v</code> means <code>∫_(a)^(b) u   v ′   d x</code>.</p>
+  <figure>
+[Diagram: Integration by parts as areas: the region under a rising curve and the region to its left make up the big rectangle minus the small one]
+  <figcaption>The big rectangle from the origin to the end point is made of the small rectangle at the start, the blue region under the curve, and the sand region to its left.</figcaption></figure>
+  <div><pre>∫ u   d v + ∫ v   d u = u_(2) v_(2) − u_(1) v_(1).</pre></div>
+  <p>That is integration by parts, seen as two areas that fill the space between two rectangles.</p>
+  <div>
+  <h3>How to Choose <code>u</code> and <code>v</code></h3>
+  <p>Integration by parts leaves the choice to you. Write it as <code>∫ u   d v = u v − ∫ v   d u</code>, with <code>d u = u ′   d r</code> and <code>d v = v ′   d r</code>. In this box an integral <em>without limits</em> means an antiderivative: a function whose derivative is the thing being integrated. Two antiderivatives of the same function differ by a constant (section 3), so we write one of them and add <code>C</code>, which stands for any constant.</p>
+  <p>Take the integral of the electron, <code>∫ 4 r^(2) e^(− 2 r)   d r</code>, and try the two natural choices.</p>
+  <div>
+    <div>
+      <h3>A Good Choice</h3>
+      <p><code>u = 4 r^(2)</code> and <code>d v = e^(− 2 r)   d r</code>. Then <code>d u = 8 r   d r</code> and <code>v = − (1)/(2) e^(− 2 r)</code>.</p>
+      <pre>∫ 4 r^(2) e^(− 2 r)   d r</pre>
+      <pre>= − 2 r^(2) e^(− 2 r) + ∫ 4 r   e^(− 2 r)   d r.</pre>
+      <p>The power has dropped from <code>r^(2)</code> to <code>r</code>. Apply the rule again, with <code>u = 4 r</code> and the same <code>d v</code>, so <code>d u = 4   d r</code>:</p>
+      <pre>∫ 4 r   e^(− 2 r)   d r</pre>
+      <pre>= − 2 r   e^(− 2 r) + ∫ 2   e^(− 2 r)   d r</pre>
+      <pre>= − 2 r   e^(− 2 r) − e^(− 2 r) + C.</pre>
+      <p>The power is gone. Put the two lines together:</p>
+      <pre>∫ 4 r^(2) e^(− 2 r)   d r</pre>
+      <pre>= − e^(− 2 r)   (2 r^(2) + 2 r + 1) + C.</pre>
+    </div>
+    <div>
+      <h3>A Poor Choice</h3>
+      <p><code>u = e^(− 2 r)</code> and <code>d v = 4 r^(2)   d r</code>. Then <code>d u = − 2 e^(− 2 r)   d r</code> and <code>v = (4)/(3) r^(3)</code>.</p>
+      <pre>∫ 4 r^(2) e^(− 2 r)   d r</pre>
+      <pre>= (4)/(3) r^(3) e^(− 2 r) + ∫ (8)/(3) r^(3) e^(− 2 r)   d r.</pre>
+      <p>This equation is perfectly true. But the power has <em>risen</em> from <code>r^(2)</code> to <code>r^(3)</code>: the new integral is harder than the one we started with. Going on in the same way raises it to <code>r^(4)</code>, and so on.</p>
+    </div>
+  </div>
+  <p>The good result agrees with section 5: asking that nothing be enclosed at <code>r = 0</code> fixes <code>C = 1</code>.</p>
+  <p><b>A rule of thumb.</b> Choose as <code>u</code> a factor that gets <em>simpler</em> when differentiated, and as <code>d v</code> a factor that you can integrate and that does not get <em>worse</em> when you do. Above, <code>4 r^(2)</code> loses a power each time it is differentiated, while <code>e^(− 2 r)</code> integrates to a multiple of itself.</p>
+  <p><b>It is a guide, not a theorem.</b> It does not promise that any choice will finish the job, and a good choice may break half of it. Here is an example with the <b>natural logarithm</b> <code>ln   r</code>, defined for <code>r &gt; 0</code> as the power to which <code>e</code> must be raised to give <code>r</code>: <code>e^(ln   r) = r</code>. Taking as given that it has a derivative, differentiate both sides by the chain rule: <code>e^(ln   r)   (ln   r) ′ = 1</code>, so <code>(ln   r) ′ = 1 / r</code>. To integrate <code>ln   r</code>, take <code>u = ln   r</code> and <code>d v = d r</code>, so <code>d u = d r / r</code> and <code>v = r</code>:</p>
+  <pre>∫ ln   r   d r = r ln   r − ∫ r ⋅ (1)/(r)   d r</pre>
+  <pre>= r ln   r − r + C.</pre>
+  <p>Integrating <code>d v</code> raised the power of <code>r</code> from none to one, yet the choice works, because that new <code>r</code> cancels the <code>1 / r</code> in <code>d u</code>.</p>
+  <div>
+  <p><b>Try it.</b> Find <code>∫ r^(2) ln   r   d r</code> for <code>r &gt; 0</code>.</p>
+  <details><summary>Answer</summary><div><p>Take <code>u = ln   r</code>, which gets simpler when differentiated, and <code>d v = r^(2)   d r</code>. Then <code>d u = d r / r</code> and <code>v = r^(3) / 3</code>:</p>
+  <pre>∫ r^(2) ln   r   d r = (r^(3))/(3) ln   r − ∫ (r^(2))/(3)   d r</pre>
+  <pre>= (r^(3))/(3) ln   r − (r^(3))/(9) + C.</pre>
+  <p>Differentiating the result gives back <code>r^(2) ln   r</code>.</p></div></details>
+  </div>
+  </div>
+</section>
+
+<section>
+  <h2>5. The Electron, Exactly</h2>
+  <p>We want <code>N (R) = 4 ∫_(0)^(R) r^(2) e^(− 2 r)   d r</code>. Work up from the easiest piece.</p>
+  <h3>Step A: No Power of r</h3>
+  <p>Since the derivative of <code>− (1)/(2) e^(− 2 r)</code> is <code>e^(− 2 r)</code>,</p>
+  <div><pre>I_(0) = ∫_(0)^(R) e^(− 2 r)   d r = [− (1)/(2) e^(− 2 r)]_(0)^(R) =
+(1)/(2) − (1)/(2) e^(− 2 R).</pre></div>
+  <h3>Step B: One Power of r</h3>
+  <p>Take <code>u = r</code> and <code>v ′ = e^(− 2 r)</code>, so <code>u ′ = 1</code> and <code>v = − (1)/(2) e^(− 2 r)</code>:</p>
+  <div><pre>I_(1) = ∫_(0)^(R) r   e^(− 2 r)   d r</pre>
+  <pre>= [− (1)/(2) r   e^(− 2 r)]_(0)^(R) + (1)/(2) ∫_(0)^(R) e^(− 2 r)   d r</pre>
+  <pre>= − (1)/(2) R   e^(− 2 R) + (1)/(2) I_(0).</pre></div>
+  <h3>Step C: Two Powers of r</h3>
+  <p>Take <code>u = r^(2)</code> and the same <code>v</code>, so <code>u ′ = 2 r</code>:</p>
+  <div><pre>I_(2) = ∫_(0)^(R) r^(2) e^(− 2 r)   d r</pre>
+  <pre>= [− (1)/(2) r^(2) e^(− 2 r)]_(0)^(R) + ∫_(0)^(R) r   e^(− 2 r)   d r</pre>
+  <pre>= − (1)/(2) R^(2) e^(− 2 R) + I_(1).</pre></div>
+  <h3>Step D: Put It Together</h3>
+  <ol>
+    <li><div><code>I_(1) = − (1)/(2) R e^(− 2 R) + (1)/(4) − (1)/(4) e^(− 2 R)</code>.</div></li>
+    <li><div><code>I_(2) = (1)/(4) − e^(− 2 R) ((1)/(2) R^(2) + (1)/(2) R + (1)/(4))</code>.</div></li>
+    <li><div>Multiply by 4.</div></li>
+  </ol>
+  <div><span>Fraction of the electron within R bohr</span><pre>N (R) = 1 − e^(− 2 R)   (1 + 2 R + 2 R^(2)).</pre></div>
+  <p><b>Check by differentiating.</b> By the product rule,</p>
+  <div><pre>N ′ (R) = 2 e^(− 2 R) (1 + 2 R + 2 R^(2)) − e^(− 2 R) (2 + 4 R)</pre>
+  <pre>= 4 R^(2) e^(− 2 R) = P (R).</pre></div>
+  <p>And <code>N (0) = 1 − 1 = 0</code>. Both are as they must be.</p>
+  <figure>
+[Diagram: The shaded area under the radial density up to 2 bohr and the running total curve whose slope there equals the height of the density]
+  <figcaption>Above, the area up to 2 bohr under <code>P (r)</code>, the function being integrated, which is called the integrand. Below, that area recorded as a function of its right end. The slope below equals the height above.</figcaption></figure>
+</section>
+
+<section>
+  <h2>6. Try It: Area and Slope Together</h2>
+  <p>Move the right end <code>r</code> of the shaded area. The upper plot shows the area; the lower plot shows the same area as a height, with its tangent. The violet bar above and the violet tangent below carry the same number.</p>
+  <div><p>The slider needs JavaScript. The figure above and the table below show the same values.</p></div>
+</section>
+
+<section>
+  <h2>7. All of It Is One Electron</h2>
+  <p>As <code>R</code> grows, does <code>e^(− 2 R) (1 + 2 R + 2 R^(2))</code> really die away? A power grows while the exponential fades, so we must see who wins.</p>
+  <ol>
+    <li><div>For <code>x ≥ 0</code>, <code>e^(x) ≥ 1</code>: it equals 1 at 0, and its slope <code>e^(x) = (e^(x / 2))^(2)</code> is never negative.</div></li>
+    <li><div>A larger function has a larger integral, rectangle by rectangle. Integrating <code>e^(s) ≥ 1</code> from 0 to <code>x</code> gives <code>e^(x) − 1 ≥ x</code>, so <code>e^(x) ≥ 1 + x</code>.</div></li>
+    <li><div>Integrating again: <code>e^(x) ≥ 1 + x + (1)/(2) x^(2)</code>.</div></li>
+    <li><div>And once more: <code>e^(x) ≥ 1 + x + (1)/(2) x^(2) + (1)/(6) x^(3) ≥ (1)/(6) x^(3)</code>.</div></li>
+    <li><div>With <code>x = 2 R</code>: <code>e^(− 2 R) ≤ (6)/(8 R^(3))</code>. So <code>R^(2) e^(− 2 R) ≤ (3)/(4 R)</code>, which tends to 0. The terms with <code>R</code> and 1 are smaller still once <code>R ≥ 1</code>.</div></li>
+  </ol>
+  <div><pre>∫_(0)^(∞) 4 r^(2) e^(− 2 r)   d r = lim_(R → ∞) N (R) = 1.</pre></div>
+  <p><b>Exactly one electron.</b> The sums of part 1 were telling the truth.</p>
+  <div><table><thead><tr><th><code>R</code> (bohr)</th><th>within <code>R</code>: <code>N (R)</code></th><th>beyond <code>R</code>: <code>1 − N (R)</code></th></tr></thead><tbody><tr><td>0.5</td><td>0.0803014</td><td>0.9196986</td></tr><tr><td>1</td><td>0.3233236</td><td>0.6766764</td></tr><tr><td>2</td><td>0.7618967</td><td>0.2381033</td></tr><tr><td>3</td><td>0.9380312</td><td>0.0619688</td></tr><tr><td>4</td><td>0.9862460</td><td>0.0137540</td></tr><tr><td>5</td><td>0.9972306</td><td>0.0027694</td></tr><tr><td>6</td><td>0.9994777</td><td>0.0005223</td></tr><tr><td>10</td><td>0.9999995</td><td>0.0000005</td></tr></tbody></table></div>
+  <p>At 1 bohr, the most likely distance, only <code>1 − 5 e^(− 2) = 0.323324</code> of the electron is inside. Since <code>N</code> only rises, we can find where it reaches a given fraction by repeatedly halving an interval that contains the answer:</p>
+  <div><table><thead><tr><th>fraction inside</th><th>radius (bohr)</th></tr></thead><tbody><tr><td>one half</td><td>1.3370</td></tr><tr><td>nine tenths</td><td>2.6612</td></tr><tr><td>ninety-nine hundredths</td><td>4.2030</td></tr></tbody></table></div>
+  <p>The tail beyond 10 bohr is <code>221   e^(− 20) = 4.56 × 10^(− 7)</code>. In part 1 we proved, without this formula, that it is at most <code>9.86 × 10^(− 7)</code>.</p>
+</section>
+
+<section>
+  <h2>8. From Slices to Boxes</h2>
+  <p>Space has three directions. Cut it into small boxes with sides <code>Δ x, Δ y, Δ z</code> and volume <code>Δ V = Δ x   Δ y   Δ z</code>. Let <code>ρ</code> (the Greek letter “rho”) be the density in electrons per cubic bohr. For hydrogen, <code>ρ = e^(− 2 r) / π</code> with <code>r = sqrt(x^(2) + y^(2) + z^(2))</code>. A small box holds about <code>ρ   Δ V</code> electrons, with <code>ρ</code> taken at its centre. To count the electrons in a region of space, called <code>Ω</code> (“omega”), add over the boxes whose centres lie in it, then shrink the boxes:</p>
+  <div><span>Electrons in a region</span><pre>N (Ω) = ∫_(Ω) ρ   d V = lim ∑_(boxes in Ω) ρ   Δ V.</pre></div>
+  <figure>
+[Diagram: A slice of space cut into square boxes shaded by the electron density around a nucleus, with an oval region drawn on top]
+  <figcaption>A schematic slice through the boxes. The same idea as rectangles under a curve, with one more direction going into the page.</figcaption></figure>
+  <p>Here <code>Ω</code> is a cube of side 12 bohr centred on the proton, filled with midpoint boxes. Its limit, computed separately by a more accurate method, is 0.9998714.</p>
+  <div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>per edge: 8</strong></p><p><strong>boxes:</strong> 512</p><p><strong>side (bohr):</strong> 1.5</p><p><strong>sum of ρΔV:</strong> 0.8800221</p><p><strong>error:</strong> −0.1198493</p></td></tr><tr><td><p><strong>per edge: 16</strong></p><p><strong>boxes:</strong> 4 096</p><p><strong>side (bohr):</strong> 0.75</p><p><strong>sum of ρΔV:</strong> 0.9889492</p><p><strong>error:</strong> −0.0109222</p></td></tr><tr><td><p><strong>per edge: 32</strong></p><p><strong>boxes:</strong> 32 768</p><p><strong>side (bohr):</strong> 0.375</p><p><strong>sum of ρΔV:</strong> 0.9991167</p><p><strong>error:</strong> −0.0007547</p></td></tr><tr><td><p><strong>per edge: 64</strong></p><p><strong>boxes:</strong> 262 144</p><p><strong>side (bohr):</strong> 0.1875</p><p><strong>sum of ρΔV:</strong> 0.9998235</p><p><strong>error:</strong> −0.0000479</p></td></tr><tr><td><p><strong>per edge: 128</strong></p><p><strong>boxes:</strong> 2 097 152</p><p><strong>side (bohr):</strong> 0.09375</p><p><strong>sum of ρΔV:</strong> 0.9998685</p><p><strong>error:</strong> −0.0000029</p></td></tr></tbody></table></div>
+  <p>Some checks need no box sums. A ball of radius <code>R</code> around the proton can be cut into shells instead of boxes, and that is just <code>N (R)</code>. The cube contains the ball of radius 6 and fits inside the ball of radius 6<code>sqrt(3)</code>, so its value lies between 0.9994777 and 0.9999998. And the half of all space on one side of a flat plane through the proton holds, by symmetry, exactly half an electron.</p>
+  <div><b>Where this leads.</b><p>In the quantum theory of atoms in molecules (QTAIM), the number of electrons belonging to an atom in a molecule, its <b>atomic population</b>, is exactly such an integral, <code>N (Ω) = ∫_(Ω) ρ   d V</code>, over a particular region <code>Ω</code> around the atom’s nucleus. The theory draws the boundary of that region from the shape of <code>ρ</code> itself. Finding those regions needs derivatives in three directions, which is the next stretch of the road. Counting inside them is what you have just learned.</p></div>
+</section>
+
+<section>
+  <h2>9. Exercises</h2>
+  <p><b>Exercise 1.</b> What fraction of the electron lies farther than 2 bohr from the proton?</p>
+  <details><summary>Answer to exercise 1</summary><div><p><code>1 − N (2) = e^(− 4) (1 + 4 + 8) = 13 e^(− 4) = 0.238103</code>.</p></div></details>
+  <p><b>Exercise 2.</b> Find the fraction between 1 and 2 bohr.</p>
+  <details><summary>Answer to exercise 2</summary><div><p><code>N (2) − N (1) = 5 e^(− 2) − 13 e^(− 4) = 0.438573</code>.</p></div></details>
+  <p><b>Exercise 3.</b> Use integration by parts to find <code>∫_(0)^(1) x   e^(x)   d x</code>.</p>
+  <details><summary>Answer to exercise 3</summary><div><p>Take <code>u = x</code> and <code>v ′ = e^(x)</code>. Then <code>∫_(0)^(1) x e^(x) d x = [x e^(x)]_(0)^(1) − ∫_(0)^(1) e^(x) d x = e − (e − 1) = 1</code>.</p></div></details>
+  <p><b>Exercise 4.</b> The average distance of the electron is <code>∫_(0)^(∞) r   P (r)   d r</code>: each distance weighted by how much electron sits there. Compute it.</p>
+  <details><summary>Answer to exercise 4</summary><div><p>We need <code>4 ∫_(0)^(∞) r^(3) e^(− 2 r) d r</code>. As in section 5, parts with <code>u = r^(3)</code> gives <code>∫_(0)^(∞) r^(3) e^(− 2 r) d r = (3)/(2) ∫_(0)^(∞) r^(2) e^(− 2 r) d r</code>, because the boundary term vanishes at both ends (at the far end because integrating the inequality of section 7 once more gives <code>e^(x) ≥ x^(4) / 24</code>, so that <code>r^(3) e^(− 2 r) ≤ 3 / (2 r)</code>). By section 5, letting <code>R</code> grow in <code>I_(2)</code>, the last integral is <code>(1)/(4)</code>. So the average is <code>4 ⋅ (3)/(2) ⋅ (1)/(4) = (3)/(2)</code> bohr, larger than the most likely distance of 1 bohr because of the long tail.</p></div></details>
+  <p><b>Exercise 5.</b> What is the derivative of <code>G (x) = ∫_(0)^(x^(2)) P (s)   d s</code>?</p>
+  <details><summary>Answer to exercise 5</summary><div><p><code>G (x) = N (x^(2))</code>. By the chain rule and the first direction, <code>G ′ (x) = P (x^(2)) ⋅ 2 x</code>.</p></div></details>
+</section>
+
+<section>
+  <h2>10. Where to Go from Here</h2>
+  <p>This series is the first step of a longer route. These pages go further; they ask for more mathematics than the three parts give, notably derivatives and integrals in several variables.</p>
+  <ul>
+    <li><a href="../bg-integrating-out/">Removing a variable by integration</a>: how the electron density of a molecule comes out of integrals over many variables.</li>
+    <li><a href="../essay-variations-first/">In Praise of the Calculus of Variations</a>: what integration by parts can do when the unknown is a whole function. It lays out the route onward.</li>
+    <li><a href="../bg-calculus-of-variations/">What makes an action stationary</a>: the same move carried to the boundary of a region.</li>
+  </ul>
+</section>
+
+<section>
+  <b>Further Reading</b>
+  <ul>
+    <li>G. Strang and E. Herman, <i>Calculus</i>, Volume 1, OpenStax, free online: <a href="https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus">section 5.3, The Fundamental Theorem of Calculus</a> <span>[record]</span>.</li>
+    <li>Volume 2 of the same work: <a href="https://openstax.org/books/calculus-volume-2/pages/3-1-integration-by-parts">section 3.1, Integration by Parts</a> <span>[record]</span>.</li>
+    <li>G. Strang, <a href="https://ocw.mit.edu/courses/res-18-001-calculus-fall-2023/"><i>Calculus</i>, MIT OpenCourseWare RES.18-001</a>, free textbook <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), the source of the atomic regions of section 8 <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background · Calculus I, Part 3 of 3</span>
+  <span><a href="../bg-calc-derivatives/">Previous: Running Totals and Rates</a> · <a href="../#section-background">All Background</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-calc-fundamental/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

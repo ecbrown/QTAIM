@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Q41 · What do the second and higher variations decide?</title></head><body><main>
+<header>
+  <div>Questions and Answers · Variational Calculus</div>
+  <h1>What Do the Second and Higher Variations Decide?</h1>
+  <p>When a regular zero-flux surface stays fixed, what can the second and higher amplitude variations tell us? The answer starts by naming what moves. We derive the fixed-surface identity, distinguish straight from curved amplitude paths, and compare it with two exact examples where a cubic or quartic term is the first nonzero one.</p>
+</header>
+
+<section>
+  <h2>1. Name the Variation</h2>
+  <p>Let <code>ψ</code> be a stationary solution of the Dirac equation in a static scalar potential, and set <code>Γ_(e) (r) = J_(e)^(0) (r) = ψ^(†) ψ</code>. Consider the component-gradient representative <code>𝒜_(g)</code> of the action, on one fixed region <code>Ω</code>, under a real amplitude change <code>ψ ↦ w ψ</code>. The state, potential and surface stay fixed; only <code>w</code> changes. This is a particular Dirac action ordering and a particular variation, not a formula for every Dirac action or every moving surface.</p>
+  <p>On the eigenstate, the product rule gives the local density</p>
+  <div><span>Product rule</span><pre>a_(g) [w ψ] = c^(2) Γ_(e) | ∇ w |^(2) + c^(2) w ∇ w ⋅ ∇ Γ_(e) +
+(c^(2))/(2) w^(2) ∇^(2) Γ_(e)</pre></div>
+  <p>Integrate the last term by parts. Since <code>∇ ⋅ (w^(2) ∇ Γ_(e)) = w^(2) ∇^(2) Γ_(e) + 2 w ∇ w ⋅ ∇ Γ_(e)</code>, the boundary term is</p>
+  <div><span>Integration by parts</span><pre>(c^(2))/(2) ∫_(Ω) w^(2) ∇^(2) Γ_(e) d V = (c^(2))/(2) ∮_(∂ Ω) w^(2)
+∂_(n) Γ_(e) d S − c^(2) ∫_(Ω) w ∇ w ⋅ ∇ Γ_(e) d V</pre></div>
+  <p>The volume term cancels the cross term in the product rule. The resulting identity is exact:</p>
+  <div><span>Fixed-region identity</span><pre>𝒜_(g) [w ψ; Ω] = c^(2) ∫_(Ω) Γ_(e) | ∇ w |^(2) d V + (c^(2))/(2) ∮_(∂ Ω)
+w^(2) ∂_(n) Γ_(e) d S</pre></div>
+</section>
+
+<section>
+  <h2>2. A Straight Amplitude Path Stops at Second Order</h2>
+  <p>Take <code>w = 1 + ε f</code> on the fixed region. The first derivative at <code>ε = 0</code> is <code>c^(2) ∮_(∂ Ω) f ∂_(n) Γ_(e) d S</code>. If the values of <code>f</code> on the surface are arbitrary and the surface is regular, this vanishes for every real amplitude change exactly when <code>∂_(n) Γ_(e) = ∇ Γ_(e) ⋅ n = 0</code> pointwise. This is how the fixed-surface amplitude variation selects zero flux; the surface&#x27;s position has not been varied.</p>
+  <p>At that zero-flux surface, the surface term vanishes for every <code>w</code>. Because <code>Γ_(e) = ψ^(†) ψ ≥ 0</code>, the exact action difference is</p>
+  <div><span>Exact quadratic on a fixed zero-flux surface</span><pre>𝒜_(g) [(1 + ε f) ψ; Ω] − 𝒜_(g) [ψ; Ω] = c^(2) ε^(2) ∫_(Ω) Γ_(e) | ∇ f
+|^(2) d V</pre></div>
+  <p>The second derivative is <code>2 c^(2) ∫_(Ω) Γ_(e) | ∇ f |^(2) d V ≥ 0</code>, and every straight-path derivative of order three and above is zero. The quadratic is nonnegative, but not necessarily strict: a direction with zero weighted gradient has zero cost. This is a statement about real amplitude changes with the region fixed, before adding any separate constraint to the action.</p>
+</section>
+
+<section>
+  <h2>3. Curving the Path Can Make Its Third Derivative Nonzero</h2>
+  <p>Keep the same fixed surface and action, but choose a curved path in amplitude space, <code>w = 1 + ε f + (ε^(2))/(2) g</code>. Substitution into the exact quadratic gives</p>
+  <div><span>The path dependence is explicit</span><pre>𝒜_(g) [w ψ; Ω] − 𝒜_(g) [ψ; Ω] = c^(2) ε^(2) ∫_(Ω) Γ_(e) | ∇ f |^(2) d V
++ c^(2) ε^(3) ∫_(Ω) Γ_(e) ∇ f ⋅ ∇ g d V + (c^(2))/(4) ε^(4) ∫_(Ω) Γ_(e)
+| ∇ g |^(2) d V</pre></div>
+  <p>When <code>∫_(Ω) Γ_(e) ∇ f ⋅ ∇ g d V ≠ 0</code>, the third derivative along this path is <code>6 c^(2) ∫_(Ω) Γ_(e) ∇ f ⋅ ∇ g d V</code>. That does not contradict the straight-path result. The action is still exactly quadratic as a functional of <code>w</code>; the extra derivative comes from the path&#x27;s acceleration coupling through the second variation. It is a derivative of the chosen path, not a nonzero third functional derivative of this fixed-surface amplitude action.</p>
+</section>
+
+<section>
+  <h2>4. Moving the Surface Is a Different Variation</h2>
+  <p>The zero-flux condition above was obtained by varying the amplitude while keeping <code>Ω</code> fixed. If the surface itself moves, or follows the zero-flux surface of each trial state, then the domain, normal and area element also change. The fixed-region identity alone does not give the resulting shape derivatives or their sign. If a surface is allowed to vary freely, its admissible motions and the functional being varied must be specified; amplitude stationarity does not supply that selection rule.</p>
+  <p>A separate, independently reviewed study works through fixed and moving surfaces for a Schrödinger gradient-form action. It finds that the moving-surface second variation is a distinct problem and can have either sign. Those results should not be transferred as Dirac numbers; they illustrate why one must say whether the surface is fixed or moves. The reviewed <a href="../research-dirac-surfaces/">Dirac surface derivation</a> states the fixed-surface premises for the identity used here.</p>
+</section>
+
+<section>
+  <h2>5. Other Stationary Problems Can Begin at Third or Fourth Order</h2>
+  <p>There is no general rule that every stationary problem has a nonzero second derivative. A simple fold gives a cubic leading phase. For a particle in the linear potential <code>V = F q</code>, the momentum-space phase is <code>Φ (p; q) = p (q − q_(t)) + (p^(3))/(6 m F)</code>, where <code>q_(t) = E / F</code>. At the turning point, <code>p = 0</code> is stationary, its second derivative vanishes, and <code>Φ^(‴) = 1 / (m F) ≠ 0</code>. The cubic term resolves the fold in the stationary-phase approximation and gives the Airy form.</p>
+  <p>A quartic term can decide a symmetry-protected threshold. For H<sub>2</sub> in a two-orbital minimal basis, choose the unrestricted determinant with α and β orbitals mixed in opposite directions:</p>
+  <div><span>The specified determinant family</span><pre>φ_(α) = g cos θ + u sin θ,   φ_(β) = g cos θ − u sin θ</pre></div>
+  <p>Here <code>g</code> and <code>u</code> are the gerade and ungerade orbitals; <code>ε_(g)</code> and <code>ε_(u)</code> below are the RHF Fock orbital energies. Set <code>x = sin θ^(2)</code>. Direct evaluation of the determinant energy gives</p>
+  <div><span>Exact energy within this two-orbital ansatz</span><pre>E (x) = E_(RHF) + 2 Δ x + D x^(2)</pre><pre>Δ = (ε_(u) − ε_(g)) − J_(g u) − K_(g u),   D = (g^(2) − u^(2) | g^(2) −
+u^(2)) + 4 K_(g u) &gt; 0</pre></div>
+  <p>The Coulomb integrals are <code>J_(g u) = (g g | u u)</code> and <code>K_(g u) = (g u | g u)</code>. At the threshold <code>Δ = 0</code>, the energy is even under <code>θ ↦ − θ</code>, so the quadratic and cubic terms vanish while <code>E (θ) − E_(RHF) = D θ^(4) + O (θ^(6))</code>. This is exact within the specified determinant family, not the exact ground-state energy of H<sub>2</sub>.</p>
+  <p>These examples use different functionals and different admissible variations. They show what a cubic or quartic leading term can mean when lower derivatives vanish; they do not create higher-order response results for the fixed-surface Dirac identity.</p>
+</section>
+
+<section>
+  <h2>6. Scope</h2>
+  <p>For the fixed regular surface, the amplitude action has a positive semidefinite second variation and no intrinsic third or higher functional derivatives. Curved amplitude paths can still have higher path derivatives. A moving surface, a fold phase and a symmetry-restricted molecular energy each pose a different variational problem. Extensions through STA rotors or jet calculations likewise need an explicitly defined functional, constraints and checks at each order; none follows from this identity alone.</p>
+  <p>For the broader distinction between fixed and moving surfaces, see the <a href="../research-second-variation/">second-variation study</a>. For the precise Dirac action ordering and its first variation, see the <a href="../research-dirac-surfaces/">Dirac surface derivation</a>.</p>
+</section>
+
+<footer><span>Questions and Answers · Q41</span><span>Text CC BY 4.0.</span></footer>
+<footer><hr><p><a href="../../qa-q041-higher-variations/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>
