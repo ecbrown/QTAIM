@@ -55,13 +55,13 @@ state identification for every QC program, 4 Cholesky and basis reduction, 5 the
    atom-centered expansions (kinds 2, 3: maintainer's choice); record the rank at which critical points and molecular
    graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
    below a few-fold gain. The cartoon finds, seeds and brackets; reported numbers come from the full density.
-5. **Selector theory.** `SelectorDetermination.lean` (19 declarations, standard axioms only, reviewed by Codex) and
-   register 1.4 are in; the selector is E9 (register 2.0, on an unmerged line, uses E7 and E8; its E1, E2, E6
-   differ). Check.lean fails on 163 earlier gaps (154 unannotated declarations in 14 snapshot modules, 9 missing from
-   the ledger). Next (maintainer): merge dev-1.8.0-lean (hardened Check.lean, 14 modules), close the gaps, run
-   Check.lean, record the seven candidate headlines and their definitions under "approve all after proofs are in";
-   reconcile with register 2.0; the Schwinger-Dirac-Maxwell balance laws on a moving surface; 𝒢_chem formal.
-   (HANDOFF.md, Part 11.)
+5. **Selector theory.** `SelectorDetermination.lean` (standard axioms, Codex review applied) and register 1.4 are in;
+   the selector postulate is E9 (unmerged register 2.0 uses E7, E8; its E1, E2, E6 differ). Surface law (target
+   approved): part 1 in (`1261814`, covariance forces the gradient); next angle reduction and rigidity, no basin of
+   positive volume for divergence-free flows (2.0's AimLiouvilleFlow), the Maxwell source forcing J0, no surface
+   stationarity of the full action where E^2 > B^2, the overdetermined free boundary (HANDOFF Part 11); then the
+   combined statement for approval and a Codex review. Also: merge dev-1.8.0-lean, close the 163 checker gaps, record
+   the seven headlines; reconcile with register 2.0; 𝒢_chem formal.
 6. **Realign the site, manuals and documents** (maintainer, carte blanche): one message, plain prose (AGENTS.md).
    Glossary rules: every term in neither McQuarrie nor Bader; theirs as originally stated; our changes annotated with
    figures, molecular graphs and examples; a story. Draft `site/articles/glossary.html` (in review; 54 entries; six
