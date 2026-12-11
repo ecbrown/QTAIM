@@ -64,13 +64,14 @@ replay integrated one of the two symmetry-related basins, and the
 archive passed HDF5 validation with raw population residual
 \(+3.38\times10^{-9}\) electrons.
 
-Fresh native DFT-COSCI captures for C and N reproduce the official
-energy checks. The 15 C and 20 N selected WFX densities agree with
-their native spinor 1-RDMs within the matrix verifier's tolerance.
-The C runs produced 15 strict AIM archives, with two roots in the same
-symmetry sector demonstrating rejection of crossed root and checkpoint
-requests. These are state-identity and replay checks for the tested
-Hamiltonians and densities.
+Fresh native DFT-COSCI captures for C, N, and F reproduce the official
+energy checks. The 15 C, 20 N, and 6 F selected WFX densities agree
+with their native spinor 1-RDMs within the matrix verifier's tolerance.
+All 41 roots have strict AIM JSON/HDF5 archives. Crossed C and F roots
+in the same symmetry sector fail matrix verification. The N root 1 WFX
+also fails comparison with the F checkpoint's root 1 in the same
+symmetry sector. These are state-identity and replay checks for the
+tested Hamiltonians and densities.
 
 The configured `dipole` test passed its native DIRAC reference checks
 for BrH on 32 MPI ranks. The capture ties the executed binary, deck,
@@ -79,6 +80,12 @@ Recombining the two basin dipoles and their charge-position terms gives
 \(0.38930127\,e\,a_0\) along the bond, compared with the native DIRAC
 value of \(0.38930442\,e\,a_0\). The raw population residual was
 \(+1.58\times10^{-6}\) electrons.
+
+The Be KR-MCSCF retry recovered the selected 2C-X2C natural-spinor
+density for native root 1 in irrep 1. The energy passed the configured
+reference filter and the native gradient met its convergence tolerance.
+The AIM HDF5 archive verifies four electrons with raw residual
+\(+3.80\times10^{-8}\) electrons.
 
 Cases 002 and 003 reproduce their original artificial X₂ WFX files
 byte for byte. Their indexed graph and local certificates are available
