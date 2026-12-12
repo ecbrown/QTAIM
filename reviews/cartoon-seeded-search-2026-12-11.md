@@ -125,13 +125,15 @@ On the last commit of the code (`cef7a00`; all commits are signed, nothing was p
   127 of 127 tests, 76 of them the 38 cartoon cases from the modules and from the amalgamation.
 - Every cartoon case and the existing `test_cps_c` run clean under AddressSanitizer with leak detection and UndefinedBehaviorSanitizer.
 - The Wolfram agreement test (`wolfram/TestQTAIMCartoon.wls`: the native and the C cartoon at lmax 0 to 2, a small box, the refusals,
-  and the bridge of the seeded search against the exact search's) passes through the seat guard. The other Wolfram tests, run
+  and the bridge of the seeded search against the exact search's) passes through the seat guard on `3e893ef`; a run on `cef7a00`, which
+  differs by the initial value of the admit flags, was waiting for a license seat when this record was written. The other Wolfram tests, run
   through the seat guard on an earlier commit, pass except `stack3_wolfram_calling_c`, which fails at one check about the basin
   integrator and fails the same way on the base commit `d21cc82` (see below).
 - The manual builds with the new section and its C example runs.
 - The slow tests that call the exact search (the basins and density-basins tests, 22 with their amalgamated twins): 22 of 22 passed
-  on commit `2ca4566`; a run on `4c4d03b` (the later commits change comments, tests and the admit flags only) had 14 of 22
-  when this record was written.
+  on commit `2ca4566`; a run on the GCC tree built from the code of `4c4d03b` and the commits after it (they change comments, tests and the initial
+  value of the admit flags only) had 16 of 22 passing when this record was written and was still going (the remaining tests are the
+  heaviest: the tails of LiF and LiH, the near pitchfork).
 - A differential sweep that is part of the tests (`test_cartoon_c random 600`, the figures above): no seeded search without a
   fallback missed a point of the exact search, and every fallback gave the exact result.
 
