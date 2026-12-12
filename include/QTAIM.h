@@ -977,9 +977,9 @@ QTAIM_API int32_t qtaim_search_critical_points_flat(
  * without falling below rho_floor at the points where it is tested: the density is sampled at the start, the middle and
  * the end of each step, so a zero of the density that lies between two samples is not detected. A path follows steepest
  * ascent for at most 4000 steps of at most 0.3 bohr and, where
- * that stalls on a saddle (as along a symmetry axis into a ring point), goes on along an ascending eigenvector; a
- * maximum more than about 1200 bohr along a path is therefore not joined (in the search QTAIM_CPS_SEPARATE_REGIONS is
- * set, and qtaim_cp_regions returns QTAIM_ERR_CONVERGE). Each maximum's capture ball (at most 0.01 bohr) is shrunk on
+ * that stalls on a saddle (as along a symmetry axis into a ring point), goes on along an ascending eigenvector, at most
+ * eight times along one path; a maximum more than about 1200 bohr along a path, or beyond a ninth saddle, is therefore
+ * not joined (in the search QTAIM_CPS_SEPARATE_REGIONS is set, and qtaim_cp_regions returns QTAIM_ERR_CONVERGE). Each maximum's capture ball (at most 0.01 bohr) is shrunk on
  * 26 sample directions and checked at three interior points of the capture segment to stay at or above rho_floor; a
  * narrower below-floor feature missing those samples is a limit. Separate regions mean that no listed bond point joins
  * them: the density may fall below the floor between them, as across a zero surface, a bond point may be missing from

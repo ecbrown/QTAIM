@@ -7,7 +7,9 @@
  *     thin zero of the density, is behind it;
  *   - the rounding-level acceptance of a step, along an eigenvector (also at a density scale of 1e-300) and in the
  *     ascent, and the cosine of two gradients, which is formed from unit vectors so that gradients near the bottom of
- *     the double range keep their sign.
+ *     the double range keep their sign;
+ *   - the capture ball of a maximum whose gradient on the sphere is a few multiples of the smallest subnormal (density
+ *     scale 1e-300): the inward direction is the sign of a cosine, not of a raw dot product that rounds to zero.
  * With the midpoint check of the eigenvector step removed, the capture ball's sample and gradient checks removed, or
  * the raw dot product of two gradients restored, a case here fails.
  * SPDX-License-Identifier: MIT
@@ -102,8 +104,8 @@ static int check_eigenvector_step(void)
     CHECK(ry > 1.0 && gy[2] > 0.0, "and its density rises: %.17g, gradient %.3g", ry, gy[2]);
 
     /* the same ridge with its zero far away: the first step is taken whole */
-    ridge far = {1.0, 4e4, 0.5, 2e-5};
-    src = source_of(ridge_eval, &far);
+    ridge distant = {1.0, 4e4, 0.5, 2e-5}; /* not "far": windows.h defines that name as a macro */
+    src = source_of(ridge_eval, &distant);
     CHECK(qtaim_cps_eig_step(&src, x, 1.0, v, 8e4, 1e-3, 1e-10, lo, hi, scratch, y, &ry, gy, &ok) == QTAIM_OK && ok == 1 &&
               y[2] == 1e-3,
           "a step with no zero ahead is not shortened: %.17g", y[2]);
@@ -182,6 +184,44 @@ static int check_capture_ball(void)
     return 0;
 }
 
+/* rho = C exp(-k x . A x / 2), A = [[2, -3, 0], [-3, 5, 0], [0, 0, 1]] (positive definite), k = 7e-22: a maximum at the
+ * origin on a density that falls by 1e-21 over the ball. The floor C / 2 is met everywhere in it. At C = 1e-300 the
+ * gradient on the sphere is a few multiples of the smallest subnormal, with the inward direction in its signs; the raw
+ * dot product of such a gradient with the sample direction can round to zero. */
+typedef struct { double C, k; } gauss3;
+
+static int32_t gauss3_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3],
+                           double H[9])
+{
+    (void)scratch;
+    const gauss3 *m = (const gauss3 *)user;
+    static const double A[9] = {2.0, -3.0, 0.0, -3.0, 5.0, 0.0, 0.0, 0.0, 1.0};
+    const double Ax[3] = {2.0 * x[0] - 3.0 * x[1], -3.0 * x[0] + 5.0 * x[1], x[2]};
+    const double r = m->C * exp(-0.5 * m->k * (x[0] * Ax[0] + x[1] * Ax[1] + x[2] * Ax[2]));
+    *rho = r;
+    if (order >= 2) {
+        for (int i = 0; i < 3; ++i) {
+            g[i] = -r * (m->k * Ax[i]);
+            for (int j = 0; j < 3; ++j) H[3 * i + j] = r * (m->k * m->k * Ax[i] * Ax[j] - m->k * A[3 * i + j]);
+        }
+    }
+    return QTAIM_OK;
+}
+
+static int check_capture_ball_subnormal_gradient(void)
+{
+    static const double scale[2] = {1.0, 1e-300};
+    const double lo[3] = {-2.0, -2.0, -2.0}, hi[3] = {2.0, 2.0, 2.0}, x[3] = {0.0, 0.0, 0.0};
+    for (int s = 0; s < 2; ++s) {
+        gauss3 m = {scale[s], 7e-22};
+        qtaim_density_source src = source_of(gauss3_eval, &m);
+        double scratch[1] = {0.0}, r = 0.01;
+        CHECK(qtaim_cps_fit_ball(&src, x, 0.5 * m.C, lo, hi, &r, scratch) == QTAIM_OK && r == 0.01,
+              "scale %g: the ball of a maximum with no zero near it keeps its radius 0.01: %.17g", m.C, r);
+    }
+    return 0;
+}
+
 static int check_rounding_level(void)
 {
     /* a step that does not rise: accepted at rounding level only when the direction is confirmed and the first-order
@@ -221,8 +261,8 @@ static int check_cosine(void)
 
 int main(void)
 {
-    if (check_eigenvector_step() || check_eigenvector_step_rounding() || check_capture_ball() || check_rounding_level() ||
-        check_cosine()) {
+    if (check_eigenvector_step() || check_eigenvector_step_rounding() || check_capture_ball() ||
+        check_capture_ball_subnormal_gradient() || check_rounding_level() || check_cosine()) {
         return 1;
     }
     printf("region-report guards: eigenvector step, capture ball, rounding level and cosine\n");

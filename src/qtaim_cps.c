@@ -124,7 +124,10 @@ static int32_t qtaim_cps_jet(const qtaim_density_source *src, const double x[3],
 
 static double *qtaim_cps_scratch(const qtaim_density_source *src)
 {
-    return (double *)malloc((size_t)(src->n_scratch > 0 ? src->n_scratch : 1) * sizeof(double));
+    qtaim_int n = src->n_scratch > 0 ? src->n_scratch : 1;
+    /* a count whose byte size wraps would give the callback less storage than it declared */
+    if ((uint64_t)n > (uint64_t)(SIZE_MAX / sizeof(double))) return NULL;
+    return (double *)malloc((size_t)n * sizeof(double));
 }
 
 static int qtaim_cps_exact_flat_root(double rho, const double g[3], const double H[9])
@@ -220,13 +223,21 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
     int32_t passed = 0;
     if (rank == 3 && rho > 0.0) {
         const double rad = (box_halfwidth > 0.0) ? box_halfwidth : fmin(1e-4, 0.01 * sqrt(rho / big));
+        /* Every quantity is divided by big, the largest eigenvalue in magnitude: the inverse is then of a matrix whose
+         * eigenvalues lie between 1e-10 and 1 in magnitude, whatever the scale of the density. At a density of 1e-290
+         * the eigenvalues themselves are near the bottom of the double range and their reciprocals overflow. A bound
+         * that is not finite fails the test; fmax would discard a NaN and let it pass. */
         double inv[9], y_inf = 0.0, max_norm = 0.0;
+        int finite = 1;
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
-                inv[3 * i + j] = V[3 * i] * V[3 * j] / e[0] + V[3 * i + 1] * V[3 * j + 1] / e[1] +
-                                 V[3 * i + 2] * V[3 * j + 2] / e[2];
+                inv[3 * i + j] = V[3 * i] * V[3 * j] / (e[0] / big) + V[3 * i + 1] * V[3 * j + 1] / (e[1] / big) +
+                                 V[3 * i + 2] * V[3 * j + 2] / (e[2] / big);
             }
-            y_inf = fmax(y_inf, fabs(inv[3 * i] * g[0] + inv[3 * i + 1] * g[1] + inv[3 * i + 2] * g[2]));
+            double yi = fabs(inv[3 * i] * (g[0] / big) + inv[3 * i + 1] * (g[1] / big) +
+                             inv[3 * i + 2] * (g[2] / big));
+            finite = finite && isfinite(yi);
+            y_inf = fmax(y_inf, yi);
         }
         for (int m = 0; m < 27; ++m) {
             double pt[3] = {x[0] + (m / 9 - 1) * rad, x[1] + (m / 3 % 3 - 1) * rad, x[2] + (m % 3 - 1) * rad};
@@ -237,14 +248,15 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
                 double rsum = 0.0;
                 for (int c = 0; c < 3; ++c) {
                     double v = 0.0;
-                    for (int q = 0; q < 3; ++q) v += inv[3 * r + q] * (Hc[3 * q + c] - H[3 * q + c]);
+                    for (int q = 0; q < 3; ++q) v += inv[3 * r + q] * ((Hc[3 * q + c] - H[3 * q + c]) / big);
                     rsum += fabs(v);
                 }
+                finite = finite && isfinite(rsum);
                 max_norm = fmax(max_norm, rsum);
             }
         }
         double bound = y_inf + 1.25 * max_norm * rad;
-        if (bound < rad && 1.25 * max_norm < 1.0) {
+        if (finite && isfinite(bound) && bound < rad && 1.25 * max_norm < 1.0) {
             passed = 1;
             k_rad = bound;
         }
@@ -624,7 +636,7 @@ QTAIM_INTERNAL int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const
             if (qtaim_cps_inside(y, lo, hi)) {
                 rc = qtaim_cps_jet(src, y, 2, scratch, &ry, g, H);
                 if (rc != QTAIM_OK) return rc;
-                if (!(ry >= floor) || !(g[0] * u[0] + g[1] * u[1] + g[2] * u[2] < 0.0)) { ok = 0; break; }
+                if (!(ry >= floor) || !(qtaim_cps_cosine(g, u) < 0.0)) { ok = 0; break; }
             }
         }
         if (ok) {
@@ -696,7 +708,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
     if (rc != QTAIM_OK) return rc;
     if (!(rho >= floor)) return QTAIM_OK;
     for (int it = 0; it < QTAIM_CPS_ASCENT_STEPS; ++it) {
-        double near = 1e300;
+        double d_near = 1e300;
         for (int32_t a = 0; a < n; ++a) {
             if (!(ball[a] > 0.0)) continue;
             double d = qtaim_cps_distance(x, cp[a].xyz);
@@ -715,7 +727,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
                     return QTAIM_OK;
                 }
             }
-            if (d < near) near = d;
+            if (d < d_near) d_near = d;
         }
         double gn = qtaim_cps_norm3(g);
         if (!(gn > 0.0) || h < 1e-9) {
@@ -726,7 +738,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
             if (rc != QTAIM_OK) return rc;
             if (!(rk >= floor)) return QTAIM_OK;
             qtaim_jacobi_sym(3, H, e, V);
-            double step0 = (near < 1e300) ? fmin(1e-3, fmax(1e-8, 0.5 * near)) : 1e-3;
+            double step0 = (d_near < 1e300) ? fmin(1e-3, fmax(1e-8, 0.5 * d_near)) : 1e-3;
             for (int s = -1; s <= 1 && !up && e[2] > 0.0 && kicks < QTAIM_CPS_ASCENT_KICKS; s += 2) {
                 double v[3] = {(double)s * V[2], (double)s * V[5], (double)s * V[8]};
                 rc = qtaim_cps_eig_step(src, x, rk, v, e[2], step0, floor, lo, hi, scratch, y, &ry, gk, &up);
@@ -744,9 +756,9 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
         double dc = 1e30;
         for (int32_t a = 0; a < src->n_centers; ++a) dc = fmin(dc, qtaim_cps_distance(x, &src->center_xyz[3 * a]));
         double l = fmin(h, fmin(0.3, fmax(0.01, 0.4 * dc)));
-        if (near < 1e300) l = fmin(l, 0.5 * near);
+        if (d_near < 1e300) l = fmin(l, 0.5 * d_near);
         double m[3], y[3], gm[3], gy[3], rm = 0.0, ry = 0.0;
-        for (int i = 0; i < 3; ++i) m[i] = x[i] + 0.5 * l * g[i] / gn;
+        for (int i = 0; i < 3; ++i) m[i] = x[i] + 0.5 * l * (g[i] / gn); /* normalize first: l * g[i] can underflow */
         if (!qtaim_cps_inside(m, lo, hi)) return QTAIM_OK;
         rc = qtaim_cps_jet(src, m, 2, scratch, &rm, gm, H);
         if (rc != QTAIM_OK) return rc;
@@ -765,7 +777,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
             }
             continue;
         }
-        for (int i = 0; i < 3; ++i) y[i] = x[i] + l * gm[i] / gmn;
+        for (int i = 0; i < 3; ++i) y[i] = x[i] + l * (gm[i] / gmn);
         if (!qtaim_cps_inside(y, lo, hi)) return QTAIM_OK;
         rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
         if (rc != QTAIM_OK) return rc;

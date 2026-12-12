@@ -5,19 +5,26 @@
  * differs between a maximum and its bond point along z by less than one rounding error. The search must list the same
  * nine points and report the same flags at C = 1, 1e-150 and 1e-300, and must not report separate regions
  * (QTAIM_CPS_SEPARATE_REGIONS): at 1e-150 and below the product of two gradients, which decides whether a step still
- * rises at rounding level, underflowed, and a path to a maximum was lost. A second density, two Gaussian maxima with
- * the floor above the bond point between them, is truly separate; it is reported so at the same scales.
+ * rises at rounding level, underflowed, and a path to a maximum was lost. The same density with the exponent F scaled
+ * by k = 1e-6 is flat enough that, at C = 1e-300, its gradient is a few multiples of the smallest subnormal: the report
+ * must still be that of C = 1 (the displacement of a step is formed from the gradient divided by its length, not
+ * multiplied by the step first). A second density, two Gaussian maxima with the floor above the bond point between
+ * them, is truly separate; it is reported so at the same scales. A third, a single maximum whose Hessian varies by a
+ * factor 12 over the sampled box, fails the sampled contraction test at C = 1 and at C = 1e-290, where the reciprocals
+ * of the eigenvalues overflow if they are not scaled; and a source that declares a scratch of more doubles than the
+ * address space holds is refused with QTAIM_ERR_NOMEM before it is called.
  * SPDX-License-Identifier: MIT
  */
 #include "QTAIM.h"
 
 #include <math.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #define CHECK(c, ...) \
     do { if (!(c)) { fprintf(stderr, "FAIL: " __VA_ARGS__); fputc('\n', stderr); return 1; } } while (0)
 
-typedef struct { double C, A, b, a, eps; } quartic;
+typedef struct { double C, A, b, a, eps, k; } quartic;
 
 static int32_t quartic_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3],
                             double H[9])
@@ -26,15 +33,15 @@ static int32_t quartic_eval(void *user, const double x[3], int32_t order, double
     const quartic *m = (const quartic *)user;
     const double u = x[0] * x[0] - m->b * m->b, w = x[2] * x[2] - m->a * m->a;
     const double F = m->A * u * u + 0.5 * x[1] * x[1] + m->eps * w * w;
-    const double r = m->C * exp(-F);
+    const double r = m->C * exp(-m->k * F);
     *rho = r;
     if (order >= 2) {
         const double dF[3] = {4.0 * m->A * x[0] * u, x[1], 4.0 * m->eps * x[2] * w};
         const double d2[3] = {4.0 * m->A * (3.0 * x[0] * x[0] - m->b * m->b), 1.0,
                               4.0 * m->eps * (3.0 * x[2] * x[2] - m->a * m->a)};
         for (int i = 0; i < 3; ++i) {
-            g[i] = -r * dF[i];
-            for (int j = 0; j < 3; ++j) H[3 * i + j] = r * (dF[i] * dF[j] - (i == j ? d2[i] : 0.0));
+            g[i] = -r * (m->k * dF[i]);
+            for (int j = 0; j < 3; ++j) H[3 * i + j] = r * (m->k * (m->k * dF[i] * dF[j] - (i == j ? d2[i] : 0.0)));
         }
     }
     return QTAIM_OK;
@@ -65,6 +72,49 @@ static int32_t pair_eval(void *user, const double x[3], int32_t order, double *s
     return QTAIM_OK;
 }
 
+/* C exp(-k sum_i (x_i^2 / 2 + M x_i^4)): one maximum at the origin; along x the curvature of the exponent is
+ * k (1 + 12 M x^2), which grows by a factor 12 at x = 1e-4 when M = 1e8 */
+typedef struct { double C, k, M; } bump;
+
+static int32_t bump_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3],
+                         double H[9])
+{
+    (void)scratch;
+    const bump *m = (const bump *)user;
+    double F = 0.0, d[3], d2[3];
+    for (int i = 0; i < 3; ++i) F += m->k * (0.5 * x[i] * x[i] + m->M * x[i] * x[i] * x[i] * x[i]);
+    const double r = m->C * exp(-F);
+    *rho = r;
+    if (order >= 2) {
+        for (int i = 0; i < 3; ++i) {
+            d[i] = m->k * (x[i] + 4.0 * m->M * x[i] * x[i] * x[i]);
+            d2[i] = m->k * (1.0 + 12.0 * m->M * x[i] * x[i]);
+        }
+        for (int i = 0; i < 3; ++i) {
+            g[i] = -r * d[i];
+            for (int j = 0; j < 3; ++j) H[3 * i + j] = r * (d[i] * d[j] - (i == j ? d2[i] : 0.0));
+        }
+    }
+    return QTAIM_OK;
+}
+
+typedef struct { int calls; } counter;
+
+static int32_t counting_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3],
+                             double H[9])
+{
+    (void)scratch;
+    ++((counter *)user)->calls;
+    *rho = exp(-(x[0] * x[0] + x[1] * x[1] + x[2] * x[2]));
+    if (order >= 2) {
+        for (int i = 0; i < 3; ++i) {
+            g[i] = -2.0 * x[i] * (*rho);
+            for (int j = 0; j < 3; ++j) H[3 * i + j] = (*rho) * (4.0 * x[i] * x[j] - (i == j ? 2.0 : 0.0));
+        }
+    }
+    return QTAIM_OK;
+}
+
 static int search(qtaim_ctx *ctx, qtaim_density_jet_fn fn, void *user, int32_t n_centers, const double *centers, double floor,
                   qtaim_cp_search_report *rep, qtaim_cp *cps)
 {
@@ -73,16 +123,12 @@ static int search(qtaim_ctx *ctx, qtaim_density_jet_fn fn, void *user, int32_t n
     return qtaim_search_critical_points_source(ctx, &src, &opt, 64, cps, rep);
 }
 
-int main(void)
+/* the quartic at the given exponent factor and scales: nine points, one region, and the flags of scale 1 at every scale */
+static int check_quartic(qtaim_ctx *ctx, double k, const double *scale, int n_scales)
 {
-    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
-    CHECK(ctx != NULL, "context");
-    static const double scale[3] = {1.0, 1e-150, 1e-300};
-
-    /* one ball at every scale, and the same report at every scale */
     int32_t flags_at_one = -1;
-    for (int s = 0; s < 3; ++s) {
-        quartic m = {scale[s], 3.125e6, 2e-4, 1e-3, 4e-5};
+    for (int s = 0; s < n_scales; ++s) {
+        quartic m = {scale[s], 3.125e6, 2e-4, 1e-3, 4e-5, k};
         double centers[27];
         int n = 0;
         for (int ix = -1; ix <= 1; ++ix)
@@ -95,17 +141,31 @@ int main(void)
         qtaim_cp_search_report rep;
         qtaim_cp cps[64];
         const int rc = search(ctx, quartic_eval, &m, 9, centers, 0.5 * m.C, &rep, cps);
-        CHECK(rc == QTAIM_OK, "scale %g: status %d", m.C, rc);
+        CHECK(rc == QTAIM_OK, "k %g, scale %g: status %d", m.k, m.C, rc);
         CHECK(rep.counts_nbrc[0] == 4 && rep.counts_nbrc[1] == 4 && rep.counts_nbrc[2] == 1 && rep.counts_nbrc[3] == 0 &&
                   rep.euler == 1 && rep.n_written == 9,
-              "scale %g: %d maxima, %d bond, %d ring, %d cage points, sum %d", m.C, rep.counts_nbrc[0], rep.counts_nbrc[1],
-              rep.counts_nbrc[2], rep.counts_nbrc[3], rep.euler);
+              "k %g, scale %g: %d maxima, %d bond, %d ring, %d cage points, sum %d", m.k, m.C, rep.counts_nbrc[0],
+              rep.counts_nbrc[1], rep.counts_nbrc[2], rep.counts_nbrc[3], rep.euler);
         CHECK((rep.status_flags & QTAIM_CPS_SEPARATE_REGIONS) == 0,
-              "scale %g: a region that is one ball is reported as separate regions (flags %d)", m.C, rep.status_flags);
+              "k %g, scale %g: a region that is one ball is reported as separate regions (flags %d)", m.k, m.C,
+              rep.status_flags);
         if (s == 0) flags_at_one = rep.status_flags;
-        CHECK(rep.status_flags == flags_at_one, "scale %g: flags %d, at scale 1 they are %d", m.C, rep.status_flags,
-              flags_at_one);
+        CHECK(rep.status_flags == flags_at_one, "k %g, scale %g: flags %d, at scale 1 they are %d", m.k, m.C,
+              rep.status_flags, flags_at_one);
     }
+    return 0;
+}
+
+int main(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    CHECK(ctx != NULL, "context");
+    static const double scale[3] = {1.0, 1e-150, 1e-300};
+
+    /* one ball at every scale, and the same report at every scale: k = 1 is the density of the first review, k = 1e-6 the
+     * flat one whose gradient is subnormal at C = 1e-300 */
+    static const double flat_scale[2] = {1.0, 1e-300};
+    if (check_quartic(ctx, 1.0, scale, 3) || check_quartic(ctx, 1e-6, flat_scale, 2)) return 1;
 
     /* two maxima with the floor above the bond point between them: separate regions, at every scale */
     for (int s = 0; s < 3; ++s) {
@@ -119,7 +179,41 @@ int main(void)
               "scale %g, two maxima with no bond point above the floor: status %d, %d maxima, flags %d", m.C, rc,
               rep.counts_nbrc[0], rep.status_flags);
     }
+
+    /* a unique maximum whose Hessian grows by a factor 12 over the sampled box (1e-4 bohr): the sampled contraction test
+     * fails at every scale. At 1e-290 the eigenvalues, 1e-310, are subnormal and their reciprocals overflow: without
+     * scaling the NaNs that follow were discarded by fmax and the test passed. */
+    static const double bump_scale[2] = {1.0, 1e-290};
+    for (int s = 0; s < 2; ++s) {
+        bump m = {bump_scale[s], 1e-20, 1e8};
+        const double centers[3] = {0.0, 0.0, 0.0};
+        qtaim_density_source src = {bump_eval, &m, 0, 1, 0, 0, 0, centers, NULL, NULL, NULL};
+        qtaim_cp_search_options opt = {0.5 * m.C, 0.01, 1, 0};
+        qtaim_cp_search_report rep;
+        qtaim_cp cps[64];
+        const int rc = qtaim_search_critical_points_source(ctx, &src, &opt, 64, cps, &rep);
+        CHECK(rc == QTAIM_OK && rep.n_written == 1 && cps[0].type == QTAIM_CP_ATTRACTOR,
+              "bump at scale %g: status %d, %d points", m.C, rc, rep.n_written);
+        CHECK(cps[0].local_test_passed == 0 && rep.n_local_test_failed == 1,
+              "bump at scale %g: the sampled contraction test passed (local_test_passed %d, failed %d), though the "
+              "Hessian varies by a factor 12 over the box",
+              m.C, cps[0].local_test_passed, rep.n_local_test_failed);
+    }
+
+    /* a scratch whose byte size wraps is refused, and the source is not called */
+    {
+        counter c = {0};
+        const double centers[3] = {0.0, 0.0, 0.0};
+        const qtaim_int too_many = (qtaim_int)(SIZE_MAX / sizeof(double)) + 1;
+        qtaim_density_source src = {counting_eval, &c, too_many, 1, 0, 0, 0, centers, NULL, NULL, NULL};
+        qtaim_cp_search_report rep;
+        qtaim_cp cps[8];
+        const int rc = qtaim_search_critical_points_source(ctx, &src, NULL, 8, cps, &rep);
+        CHECK(rc == QTAIM_ERR_NOMEM && c.calls == 0,
+              "a scratch of SIZE_MAX / 8 + 1 doubles: status %d, %d calls of the source", rc, c.calls);
+    }
     qtaim_ctx_destroy(ctx);
-    printf("regions: one ball at scales 1, 1e-150 and 1e-300, two separate maxima at the same scales\n");
+    printf("regions: one ball at scales 1, 1e-150 and 1e-300 (also a flat density), two separate maxima, the sampled "
+           "contraction test at scales 1 and 1e-290, an oversized scratch refused\n");
     return 0;
 }
