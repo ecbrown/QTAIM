@@ -37,6 +37,16 @@ with the files they change. Times are wall seconds on a machine at a load of 30 
 - The toy post (`dev/toynb/ToyPost.wl`, with the maintainer's sentence once): `BuildToyPost.wls` evaluates 37 input cells,
   `VerifyToyPost.wls` replays them in a fresh kernel and reproduces the 32 saved outputs exactly, with no message.
 
+## What ran before the fifth merge, and what ran after it
+
+The full CTest, the Wolfram native and calling tests, the toy's tests, the smoke check, the toy post and the floor check above ran before
+the fifth merge of dev-1.11.0 (b5530c1, below), on a library whose `src` and `include` are those of the tip that was merged. After it
+only the tests named below ran, and these cheap checks of the toy and the manual: `git log -1 -- dev/toylc` is still ceb34c0; the
+tool test passes (62 of 62); `sha256sum -c` of `PROVENANCE.txt` gives 24 OK; `check_article` accepts the article; `qtaim_manual_check`
+passes (the overfull boxes of the PDF at the lines 312 to 330, 546 to 570 and 622 to 630 of its LaTeX source are typesetting remarks);
+and the automatic merge of `wolfram/QTAIM.wl` and `wolfram/QTAIMC.wl` adds dev's lines (243 and 91) and removes none of the
+jets lines.
+
 ## The fifth merge of dev-1.11.0 (b5530c1, 150 commits: the cartoon-seeded search, Lean, site pages, records)
 
 Three conflicts, in `src/qtaim_internal.h` and `src/qtaim_cps.c`, resolved by keeping both sides: the prototypes; the refusal of a scratch
