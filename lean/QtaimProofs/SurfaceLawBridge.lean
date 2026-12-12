@@ -11,10 +11,10 @@ import QtaimProofs.BasinBoundaryFlux
 `Invariant.fderiv_boundary_eq_zero` shows that the boundary of a region that no gradient path enters or leaves has
 zero flux at each point where it has a defining function. This module proves the converse, under stated conditions.
 
-* `exists_flow_mem_of_isLittleO` is an invariance theorem for closed sets in the manner of Nagumo and of Bony and
-  Brezis. A compact set `Z` through `x` that the flow of a Lipschitz field leaves only by `o(s)` in time `s`, from each
-  of its points near `x`, holds the orbit of `x` for a short time. The proof compares the distance from the orbit to
-  `Z` with an exponential, by the one-sided slope comparison of Mathlib.
+* `exists_flow_mem_of_isLittleO` is an invariance theorem for closed sets, of the kind known as Nagumo's. A closed
+  set `Z` through `x` that the flow of a Lipschitz field leaves only by `o(s)` in time `s`, from each of its points
+  near `x`, holds the orbit of `x` for a short time. The proof compares the distance from the orbit to `Z` with an
+  exponential, by the one-sided slope comparison of Mathlib.
 * `exists_zero_near` is the estimate that a function with a derivative bounded below along a fixed direction has a
   zero near each point, within a fixed multiple of the size of the function there.
 * `IsDefiningAt.flow_mem_frontier` is the local statement. Let `g` be a defining function at the boundary point `x`
@@ -443,5 +443,218 @@ theorem IsDefiningAt.flow_mem_frontier (h : Tame V) {Ω : Set (Fin n → ℝ)} {
   · have := hbw (-t) ⟨by linarith, by linarith [ht.1]⟩
     rw [flow_neg_field h, neg_neg] at this
     exact hZfront _ this
+
+/-! ### From the local statement to the whole orbit -/
+
+/-- Zero flux at the regular frontier points gives the tangency that `IsDefiningAt.flow_mem_frontier` asks for:
+near a regular frontier point, the same defining function is a defining function at every nearby frontier point. -/
+theorem tangent_of_flux {Ω : Set (Fin n → ℝ)} {g : (Fin n → ℝ) → ℝ} {y : Fin n → ℝ}
+    (hg : IsDefiningAt Ω g y) (hne : fderiv ℝ g y ≠ 0)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0) :
+    ∀ᶠ z in 𝓝 y, z ∈ frontier Ω → fderiv ℝ g z (V z) = 0 := by
+  obtain ⟨hC, hgy, hΩ⟩ := hg
+  have F1 : ∀ᶠ z in 𝓝 y, ContDiffAt ℝ 1 g z := hC.eventually (by simp)
+  have hcont : ContinuousAt (fderiv ℝ g) y := (hC.fderiv_right (m := 0) (by norm_num)).continuousAt
+  have F2 : ∀ᶠ z in 𝓝 y, fderiv ℝ g z ≠ 0 := hcont.eventually_ne hne
+  have F3 : ∀ᶠ z in 𝓝 y, ∀ᶠ w in 𝓝 z, (w ∈ Ω ↔ g w < 0) := hΩ.eventually_nhds
+  filter_upwards [F1, F2, F3] with z h1 h2 h3 hz
+  have hz0 : g z = 0 := eq_zero_of_mem_frontier h1.continuousAt h3 hz
+  exact flux z hz g ⟨h1, hz0, h3⟩ h2
+
+/-- The local statement for the reversed field, from the local statement for the field. -/
+theorem local_flow_neg (h : Tame V) {Ω : Set (Fin n → ℝ)} {S : Set (Fin n → ℝ)}
+    (hloc : ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω) :
+    ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow (tame_neg h) t y ∈ frontier Ω := by
+  intro y hy hyS
+  have hneg : Tendsto (fun t : ℝ => -t) (𝓝 (0 : ℝ)) (𝓝 0) := by
+    simpa using (continuous_neg (G := ℝ)).tendsto 0
+  filter_upwards [hneg.eventually (hloc y hy hyS)] with t ht
+  rwa [flow_neg_field h]
+
+/-- **Forward orbits of points of `Ω` that avoid `S` stay in `Ω`.** Let `Ω` be open and let the orbit of each frontier
+point outside `S` stay in the frontier for a short time. A point of `Ω` whose orbit never meets `S` keeps its
+forward orbit in `Ω`: at the first time the orbit left `Ω` it would stand at a frontier point outside `S`, and just
+before that time it would lie in the frontier and in `Ω` at once. -/
+theorem forward_mem (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) {S : Set (Fin n → ℝ)}
+    (hloc : ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω)
+    {x : Fin n → ℝ} (hx : x ∈ Ω) (hxS : ∀ t, flow h t x ∉ S) : ∀ t, 0 ≤ t → flow h t x ∈ Ω := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨t₁, ht₁, hnot⟩ := hcon
+  set A : Set ℝ := {t | 0 ≤ t ∧ flow h t x ∉ Ω} with hA
+  have horb : Continuous fun t : ℝ => flow h t x :=
+    (continuous_flow h).comp (continuous_id.prodMk continuous_const)
+  have hAclosed : IsClosed A := by
+    have : A = Ici 0 ∩ (fun t => flow h t x) ⁻¹' Ωᶜ := by
+      ext t
+      simp [hA]
+    rw [this]
+    exact isClosed_Ici.inter (hΩ.isClosed_compl.preimage horb)
+  have hAne : A.Nonempty := ⟨t₁, ht₁, hnot⟩
+  have hAbdd : BddBelow A := ⟨0, fun t ht => ht.1⟩
+  set t' := sInf A with ht'
+  have ht'A : t' ∈ A := hAclosed.csInf_mem hAne hAbdd
+  have ht'pos : 0 < t' := by
+    refine lt_of_le_of_ne ht'A.1 fun h0 => ?_
+    have h1 : flow h t' x ∉ Ω := ht'A.2
+    rw [← h0, flow_zero] at h1
+    exact h1 hx
+  have hbefore : ∀ t, 0 ≤ t → t < t' → flow h t x ∈ Ω := by
+    intro t ht0 htt'
+    by_contra hnot'
+    exact absurd (csInf_le hAbdd ⟨ht0, hnot'⟩) (not_le.2 htt')
+  set y := flow h t' x with hy
+  have hycl : y ∈ closure Ω := by
+    refine mem_closure_of_tendsto (f := fun t => flow h t x) (b := 𝓝[<] t') ?_ ?_
+    · exact (horb.continuousAt).tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [Ioo_mem_nhdsLT ht'pos] with t ht
+      exact hbefore t ht.1.le ht.2
+  have hyfront : y ∈ frontier Ω := ⟨hycl, fun hint => ht'A.2 (interior_subset hint)⟩
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 (hloc y hyfront (hxS t'))
+  set τ : ℝ := min (δ / 2) (t' / 2) with hτ
+  have hτpos : 0 < τ := lt_min (by positivity) (by positivity)
+  have hτδ : τ < δ := lt_of_le_of_lt (min_le_left _ _) (by linarith)
+  have hτt : τ < t' := lt_of_le_of_lt (min_le_right _ _) (by linarith)
+  have h1 : flow h (-τ) y ∈ frontier Ω := by
+    refine hball ?_
+    rw [Real.dist_eq, sub_zero, abs_neg, abs_of_pos hτpos]
+    exact hτδ
+  have h2 : flow h (-τ) y = flow h (t' - τ) x := by
+    rw [hy, flow_add, neg_add_eq_sub]
+  have h3 : flow h (t' - τ) x ∈ Ω := hbefore _ (by linarith) (by linarith)
+  rw [h2, hΩ.frontier_eq] at h1
+  exact h1.2 h3
+
+/-- **Orbits of points of `Ω` that avoid `S` stay in `Ω`, forward and backward.** -/
+theorem orbit_mem_of_local (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) {S : Set (Fin n → ℝ)}
+    (hloc : ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω)
+    {x : Fin n → ℝ} (hx : x ∈ Ω) (hxS : ∀ t, flow h t x ∉ S) (t : ℝ) : flow h t x ∈ Ω := by
+  rcases le_total 0 t with ht | ht
+  · exact forward_mem h hΩ hloc hx hxS t ht
+  · have hxS' : ∀ s, flow (tame_neg h) s x ∉ S := fun s => by
+      rw [flow_neg_field h]
+      exact hxS (-s)
+    have := forward_mem (tame_neg h) hΩ (local_flow_neg h hloc) hx hxS' (-t) (neg_nonneg.2 ht)
+    rwa [flow_neg_field h, neg_neg] at this
+
+/-- **Each flow map sends the closure of `Ω` into itself.** Let `Ω` be open, let the orbit of each frontier point outside
+`S` stay in the frontier for a short time, and let the set of points whose orbit meets `S` have volume zero. Points of
+`Ω` outside that set keep their orbits in `Ω`, and they are dense in `Ω`. -/
+theorem flow_mapsTo_closure (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) {S : Set (Fin n → ℝ)}
+    (hloc : ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω)
+    (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) (t : ℝ) :
+    MapsTo (flow h t) (closure Ω) (closure Ω) := by
+  set N : Set (Fin n → ℝ) := {x | ∃ t, flow h t x ∈ S} with hN
+  have hdense : Ω ⊆ closure (Ω \ N) := by
+    intro x₀ hx₀
+    rw [mem_closure_iff]
+    intro U hU hx₀U
+    have hpos : 0 < volume (U ∩ Ω) := (hU.inter hΩ).measure_pos volume ⟨x₀, hx₀U, hx₀⟩
+    by_contra hcon
+    have hsub : U ∩ Ω ⊆ N := by
+      intro y hy
+      by_contra hyN
+      exact hcon ⟨y, hy.1, hy.2, hyN⟩
+    have : volume (U ∩ Ω) ≤ volume N := measure_mono hsub
+    rw [hsat] at this
+    exact absurd hpos (not_lt.2 (le_of_le_of_eq this rfl))
+  have hmaps : MapsTo (flow h t) (Ω \ N) Ω := by
+    intro y hy
+    exact orbit_mem_of_local h hΩ hloc hy.1 (fun s hs => hy.2 ⟨s, hs⟩) t
+  intro x₀ hx₀
+  have hx₀' : x₀ ∈ closure (Ω \ N) := closure_minimal hdense isClosed_closure hx₀
+  exact map_mem_closure (continuous_flow_right h t) hx₀' hmaps
+
+/-- **The closure of `Ω` is invariant.** -/
+theorem invariant_closure_of_local (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) {S : Set (Fin n → ℝ)}
+    (hloc : ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω)
+    (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) : Invariant V (closure Ω) := by
+  intro γ hγ h0 t
+  have e := congrFun (Sol.eq_flow h hγ) t
+  rw [e]
+  exact flow_mapsTo_closure h hΩ hloc hsat t h0
+
+/-! ### Zero flux at the regular frontier points -/
+
+/-- **Zero flux gives the local statement at every regular frontier point.** -/
+theorem local_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)} {S : Set (Fin n → ℝ)}
+    (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0) :
+    ∀ y ∈ frontier Ω, y ∉ S → ∀ᶠ t in 𝓝 (0 : ℝ), flow h t y ∈ frontier Ω := by
+  intro y hy hyS
+  obtain ⟨g, hg, hne⟩ := hS y hy hyS
+  exact hg.flow_mem_frontier h hne (tangent_of_flux hg hne flux)
+
+/-- **The closure of a region with zero flux on its regular frontier is invariant.** Let `Ω` be open and let its frontier
+be regular off `S`, with the field tangent to the frontier at the regular points. If the set of points whose orbit
+meets `S` has volume zero, no solution enters or leaves the closure of `Ω`. -/
+theorem invariant_closure_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω)
+    {S : Set (Fin n → ℝ)} (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0)
+    (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) : Invariant V (closure Ω) :=
+  invariant_closure_of_local h hΩ (local_of_zero_flux h hS flux) hsat
+
+/-- **Pointwise zero flux on a regular boundary gives invariance** (the converse of
+`Invariant.fderiv_boundary_eq_zero`). Let `V` be a tame field and `Ω` a regular open set (`interior (closure Ω) = Ω`).
+Let its frontier be regular off a set `S`: at each other frontier point `Ω` is locally the negative set of a
+continuously differentiable function with a nonzero derivative. Let `V` have zero flux there: every such defining
+function has zero derivative along `V`. If the points whose orbits meet `S` form a null set, then no solution of
+`x' = V x` enters or leaves `Ω`. -/
+theorem invariant_of_zero_flux (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω)
+    (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
+    (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0)
+    (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) : Invariant V Ω := by
+  have hloc := local_of_zero_flux h hS flux
+  have hcl : ∀ t x, flow h t x ∈ closure Ω ↔ x ∈ closure Ω := by
+    intro t x
+    refine ⟨fun hx => ?_, fun hx => flow_mapsTo_closure h hΩ hloc hsat t hx⟩
+    have := flow_mapsTo_closure h hΩ hloc hsat (-t) hx
+    rwa [flow_neg_flow] at this
+  have key : ∀ t x, flow h t x ∈ Ω ↔ x ∈ Ω := by
+    intro t x
+    have hpre : (flowHomeomorph h t) ⁻¹' closure Ω = closure Ω := by
+      ext y
+      exact hcl t y
+    have h1 : (flowHomeomorph h t) ⁻¹' interior (closure Ω) = interior (closure Ω) := by
+      rw [Homeomorph.preimage_interior, hpre]
+    rw [hreg] at h1
+    exact Set.ext_iff.1 h1 x
+  intro γ hγ h0 t
+  have e := congrFun (Sol.eq_flow h hγ) t
+  rw [e]
+  exact (key t (γ 0)).2 h0
+
+/-- **A region with zero flux on its regular frontier is the basin up to volume zero.** With the hypotheses of
+`invariant_of_zero_flux`, a point `a` of `Ω`, and a set `P` of points (the peaks) such that every point of `P` in the
+closure of `Ω` is `a` and almost every point lies in the basin of some point of `P`, the region and the basin of `a`
+agree almost everywhere. -/
+theorem ae_eq_basin_of_zero_flux_of_cover (h : Tame V) {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω)
+    (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
+    (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0)
+    (hsat : volume {x | ∃ t, flow h t x ∈ S} = 0) {P : Set (Fin n → ℝ)} {a : Fin n → ℝ} (ha : a ∈ Ω)
+    (only : ∀ b ∈ P, b ∈ closure Ω → b = a)
+    (cover : ∀ᵐ x : Fin n → ℝ, ∃ b ∈ P, x ∈ Basins.basin V b) :
+    ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ Basins.basin V a) :=
+  Determination.ae_mem_iff_mem_basin h (invariant_of_zero_flux h hΩ hreg hS flux hsat) hΩ ha only cover
+
+/-- **A region with zero flux on its regular frontier is the basin of its peak, up to volume zero.** Let `ρ` be a
+twice continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many
+critical points at positive density, and with a tame gradient field. Let `Ω` be a regular open set around `a` whose
+frontier is regular off a set `S` of null saturation, with zero flux of the gradient of `ρ` at the regular frontier
+points, and with no peak of `ρ` other than `a` in its closure. Then `Ω` and the basin of `a` agree almost
+everywhere. -/
+theorem ae_eq_basin_of_zero_flux {ρ : (Fin n → ℝ) → ℝ} (hρ : ContDiff ℝ 2 ρ)
+    (tame : Tame (Basins.gradient ρ)) (pos : ∀ᵐ x : Fin n → ℝ, 0 < ρ x)
+    (dec : Tendsto ρ (cocompact (Fin n → ℝ)) (𝓝 0)) (count : (Basins.criticalSet ρ).Countable)
+    {Ω : Set (Fin n → ℝ)} (hΩ : IsOpen Ω) (hreg : interior (closure Ω) = Ω) {S : Set (Fin n → ℝ)}
+    (hS : ∀ x ∈ frontier Ω, x ∉ S → RegularAt Ω x)
+    (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 →
+      fderiv ℝ g x (Basins.gradient ρ x) = 0)
+    (hsat : volume {x | ∃ t, flow tame t x ∈ S} = 0) {a : Fin n → ℝ} (ha : a ∈ Ω)
+    (only : ∀ b ∈ Basins.peaks ρ, b ∈ closure Ω → b = a) :
+    ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ Basins.basin (Basins.gradient ρ) a) :=
+  ae_eq_basin_of_zero_flux_of_cover tame hΩ hreg hS flux hsat ha only (Basins.ae_basin_peak hρ pos dec count)
 
 end QtaimProofs.SurfaceLaw
