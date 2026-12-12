@@ -795,11 +795,11 @@ static int qtoy_seed(const qtoy_model *md, const qtoy_search *s, double t, int64
     }
     i -= 3 * np;
     /* centroids of every subset of three or four centres */
-    if (i < (1 << nc)) {
+    if (i < ((int64_t)1 << nc)) {
         int cnt = 0;
         double c[3] = {0.0, 0.0, 0.0};
         for (int a = 0; a < nc; ++a) {
-            if (i & (1 << a)) {
+            if (i & ((int64_t)1 << a)) {
                 ++cnt;
                 for (int k = 0; k < 3; ++k) c[k] += R[a][k];
             }
@@ -807,7 +807,7 @@ static int qtoy_seed(const qtoy_model *md, const qtoy_search *s, double t, int64
         for (int k = 0; k < 3; ++k) x[k] = cnt ? c[k] / cnt : R[0][k];
         return 1;
     }
-    i -= (1 << nc);
+    i -= ((int64_t)1 << nc);
     int n = s->n_grid;
     if (i >= (int64_t)n * n * n) return 0;
     int64_t ix[3] = {i % n, (i / n) % n, i / ((int64_t)n * n)};
