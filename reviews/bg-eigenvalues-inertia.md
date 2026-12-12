@@ -1,111 +1,53 @@
-# Independent Review: `bg-eigenvalues-inertia` ("Eigenvalues, Quadratic Forms and Sylvester's Law of Inertia")
+# Independent Review: `bg-eigenvalues-inertia` ("Eigenvalues, quadratic forms and Sylvester’s law of inertia")
 
-- **Verdict:** **changes required** (R1 to R4; the proof of Sylvester's law is complete and every checked number reproduces)
-- **Reviewer:** an AI reviewer agent (Claude) that did not write the page. This is not a human peer review.
-- **Date:** 2026-12-04
-- **Page:** `site/articles/bg-eigenvalues-inertia.html` (untracked), sha256 `9c3e8d3a61c215f4c38662d99aff05320da85ff04b0a64e4c61f16f1340304e0`
-- **Template (the Find strings are anchored to it):** `build/handoff/bg-math/bg-eigenvalues-inertia.tpl`, sha256 `690710a8847be449901f0faad79bf2149d3bda76ef90604092850c4fe702440f`
-- **Repository HEAD:** `657935b` at the start, `782f499` at the end (page hash unchanged); rfwb `6af3420`.
-- **Method:** own re-derivation; own cyclopropane code (RHF/cc-pVTZ with PySCF 2.15.1 for the orbitals, own density derivatives, Newton iteration, finite differences, pivots from leading minors); at most 4 threads. `p2.py` was read but not run.
+- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
+- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Date prepared:** 2026-12-11
+- **Page:** `site/articles/bg-eigenvalues-inertia.html`, sha256 `c6148bab024d6e4fd6d39ff86e9fd32f279704fcbcb7f9c27b391eb03a6d44f0` (the bytes to be reviewed).
+- **Starting version:** the snapshot page at commit `56981f8`, sha256 `9c3e8d3a61c215f4c38662d99aff05320da85ff04b0a64e4c61f16f1340304e0`.
+- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
 
-## Required changes
+## What the realignment changed
 
-Text is given against `build/handoff/bg-math/bg-eigenvalues-inertia.tpl`; regenerate with `render.py`.
+- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Opening: the lede begins with a neutral question and then says how the page proceeds.
+- Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
+- The opening question was already neutral. Section 9 now says that for nonrelativistic electrons ρ is the selector field, whose basins are the atoms, and section 11 that this page uses only the critical points of ρ.
+- "QTAIM" and a build path in the provenance paragraph are replaced; the molecular graph is defined in the figure caption.
+- The earlier review's required changes that need no new result are applied (below).
 
-### R1. "Preserved only by orthogonal changes" is false; "smooth invertible" is too weak
+## Earlier review (2026-12-04, `changes required`; Claude as the reviewer), on the snapshot page sha256 `9c3e8d3a61c2...`.
 
-Counterexample to the second statement of the box: H = diag(1, -1) and M with rows (cosh t, sinh t), (sinh t, cosh t) give M^T H M = H, and M is not orthogonal. Counterexample to the first: x = u^3 is smooth and invertible, yet its derivative vanishes at u = 0 and the new Hessian there is zero whatever H was.
-
-Find:
-```text
-At a critical point, a smooth invertible change of coordinates transforms the Hessian by congruence, so $(\omega,\sigma)$ is the same in all of them. Eigenvalues, trace and Laplacian are preserved only by orthogonal changes.
-```
-Replace:
-```text
-At a critical point, a change of coordinates with continuous second derivatives and an invertible matrix of first derivatives transforms the Hessian by congruence, so $(\omega,\sigma)$ is the same before and after. Orthogonal changes also preserve the eigenvalues and the trace of the Hessian; other changes in general do not.
-```
-
-### R2. The hydrogen maximum is not at the hydrogen nucleus
-
-The listed point (2.7265, 0, 1.6934) is correct, but the proton is at (2.7448, 0, 1.7212): the stated C-H length is 2.047 bohr and the maximum lies 0.033 bohr from the proton. The carbon maxima are within 3e-6 bohr of their nuclei.
-
-Find:
-```text
-('maximum at H', 'h', 3)
-```
-Replace:
-```text
-('maximum near H', 'h', 3)
-```
-
-Find:
-```text
-This is not a proof that no other critical points exist.
-```
-Replace:
-```text
-This is not a proof that no other critical points exist. The maximum belonging to a hydrogen does not sit on the proton: in this density it lies ⟦f(math.dist(D['p2']['cps']['h']['xyz'], D['p2']['H'][0]),3)⟧ bohr from it, toward the carbon.
-```
-
-### R3. The rotated frame is never defined
-
-The table caption says "rotated and skewed frames as defined above"; only the skewed one is. Its pivots (-0.17314, 0.53570, -0.48664) depend on the rotation (`p2.py`: 0.7 radian about (1, 2, 3)).
-
-Find:
-```text
-take the molecular axes, a rotated frame, and skewed axes
-```
-Replace:
-```text
-take the molecular axes, a frame turned from them by 0.7 radian about the direction (1, 2, 3), and skewed axes
-```
-
-### R4. The trace step uses an unstated fact
-
-With A = Q Lambda Q^T the argument needs Q Q^T = I, but only Q^T Q = I has been given.
-
-Find:
-```text
-and $AQ=Q\Lambda$. Therefore
-```
-Replace:
-```text
-and $AQ=Q\Lambda$. Perpendicular unit vectors are independent (dot a vanishing combination with each of them), so the $n$ columns span everything: every vector is some $Q\mathbf{y}$, and $QQ^{\mathrm{T}}Q\mathbf{y}=Q\mathbf{y}$; hence $QQ^{\mathrm{T}}=I$ as well and $A=Q\Lambda Q^{\mathrm{T}}$. Therefore
-```
-
-## What was re-derived (correct)
-
-- Taylor form of the Hessian; the counting lemma by induction, and its use for dimension.
-- The eigenvalue example; the spectral theorem by maximising on the sphere, including invariance of the orthogonal complement.
-- Congruence under linear and curved changes at a critical point, with the surviving first-derivative term elsewhere.
-- Sylvester's law: all eight steps, including the count of equations against unknowns and the use of invertibility.
-- Completing the square, the triangular map and the pivot signs.
-- Section 10: determinant, eigenvalues -1 - 2 sqrt 2, -1, -1 + 2 sqrt 2, eigenvectors, pivots -1, 3, -7/3, det = 7.
-- Exercises 1 to 5: correct.
+- R1 ("preserved only by orthogonal changes" is false; "smooth invertible" is too weak). Applied.
+- R2 (the hydrogen maximum is not at the proton). Applied: the table label reads "maximum near H" and the text says it lies a small distance from the proton, toward the carbon, without the reviewer's value.
+- R3 (the rotated frame is never defined). Applied with the parameters of the generating script (0.7 radian about the direction (1, 2, 3)).
+- R4 (the trace step needs Q Qᵀ = I). Applied.
+- Recommended and applied: the extreme value theorem remark; the molecular graph defined in the caption. Recommended and not applied: the reason after "Hence Av = λv"; the zero-pivot sentence of section 8; the curved-coordinates sentence with two numbers; the crowded label of the cyclopropane figure (TikZ source).
 
 ## Numbers
 
-Reproduced: energy -117.101111; all five critical points (positions, density, eigenvalues) to the digits shown; a random-start search found 9 points of signature -1 and one of +1 away from the nuclear maxima; matrix M; H and M^T H M; eigenvalues, pivots, traces, determinants of the three frames; det H = 0.045137 recovered from each; cylindrical coordinates at the bond point (largest difference 6.1e-8) and away from it (finite difference 0.02696, J^T H J 0.06889, second sum -0.04193); one sign change on the segment, between 0.4840 and 0.4845 bohr; finite differences in the three frames agree with M^T H M to 1.6e-6. Counts 9 - 9 + 1 = 1. The script hash recorded in `p2.json` matches `p2.py`.
+Added: the parameters 0.7 (radian) and (1, 2, 3) (R3), from the generating script. No result is changed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
-## Figures, markup, house rules
+## Open items
 
-- Whole page parses with `xml.etree.ElementTree`; no `!`, raw backtick, `mathvariant="bold"`, curly quotation or duplicate id; SVG colours are `#rrggbb` or `none`; the three inline SVGs equal the files in `site/figures/bg-eigenvalues-inertia/`. Neutral-question lede. No statement about the library.
-- The two quadratic forms in the first figure were checked: eigenvectors, zero lines and signs agree. The eigenvector arrows in the cyclopropane figure match the caption.
-- Preview build in a scratch copy: 81 pages, 0 problems. At 1000 and 500 px: no page-level overflow; the two wide tables scroll inside their wrappers at 500 px; figures legible apart from one crowded label (below).
+- The earlier record left Horn and Johnson's edition ("2nd ed., 2013") unconfirmed.
+- The numbers of section 11 come from one script and its saved output (untracked, `build/handoff/bg-math/`); the page no longer names the path.
+- The three inline figures equal the TikZ outputs in `site/figures/bg-eigenvalues-inertia/`; they are not registered in `site/figures/figures.json`, which needs no entry for the page to display them.
 
-## Citations
+## Mechanical checks, on the committed bytes
 
-Sylvester, Phil. Mag. 4, 138 (1852) confirmed against Crossref. Bader chapter 2 confirmed against the table of contents of a local text.
+- The page parses as XML inside the builder's `<article-source>` wrapper, and a preview build of the page reports no problem.
+- 0 of 3 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged).
+- The numeric tokens of the visible text equal the snapshot's, except as listed under Numbers.
+- No exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall` in the page; American spelling checked by script.
+- Space and join checks (a letter or punctuation mark touching an inline tag; punctuation running into the next word): no new join.
 
-**Open:** Horn and Johnson: Open Library lists Cambridge editions dated 2012 without an edition label; "2nd ed., 2013" is neither confirmed nor refuted.
+## Material prepared for the reviewer
 
-## Recommended, not blocking
+The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
-- Figure `eig-c3h6`: the label "C" of the lower right carbon is crossed by a bond path at both widths; move it clear in the `.tex` file.
-- Section 4, step 1: `(extreme value theorem)` to `(the extreme value theorem, here on a sphere in $n$ dimensions, used without proof)`.
-- Section 4, step 4: after `Hence $A\mathbf{v}=\lambda\mathbf{v}$` give the reason: the part of Av perpendicular to v is perpendicular to Av itself, so its length is zero.
-- Section 8: add `If $A_{11}$ and the rest of its row are zero, the pivot is simply zero.`
-- Curved coordinates: replace `the $\varphi\varphi$ entries are` and the following "and" so that it reads "the $\varphi\varphi$ entry is [first number] by finite differences and [second number] from $J^{\mathrm{T}}HJ$. The first minus the second is the second sum of section 6"; the s-phi entries differ at that point as well, which is worth saying.
-- Define "molecular graph" in the figure caption or drop the term.
-- Provenance points into `build/`, which git ignores.
-- This page depends on `bg-div-grad-curl` going live.
+- `build/handoff/bg-math/` (not tracked by Git): `p2.py`, `p2.json`, `common.py`, `figs.py`, `ms.py`, `render.py`, `bg-eigenvalues-inertia.tpl`; the TikZ sources in `site/figures/bg-eigenvalues-inertia/`.
+
+## Not verified
+
+Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
