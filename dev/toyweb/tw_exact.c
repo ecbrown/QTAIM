@@ -302,7 +302,7 @@ int tw_gatea(tw_slot *w, double *out)
     out[n++] = d.lin_du_s;
     out[n++] = v.u_max[0];
     out[n++] = v.u_max[1];
-    const double(*tables[8])[2] = {v0.obs, v.obs, d.d, d.fixed, d.shift, d.lin, d.lin_fixed, d.lin_shift};
+    double(*const tables[8])[2] = {v0.obs, v.obs, d.d, d.fixed, d.shift, d.lin, d.lin_fixed, d.lin_shift};
     for (int t = 0; t < 8; ++t)
         for (int k = 0; k < 3; ++k)
             for (int a = 0; a < 2; ++a) out[n++] = tables[t][k][a];

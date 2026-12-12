@@ -4,6 +4,25 @@
 published maps and numerical outputs, or a revision limited to individually checked results.
 The review below remains the record for the claims and tested quantities within its scope.
 
+**Realignment (2026-12-11): full review pending: Gemini, after 2026-12-12 20:48 CST.** The page now runs the toy at commit
+`ca9a063` of this repository, the toy's tip (its development commit `08fe79e`), and no longer commit `5004a72`, which the
+verdict and the lists below cover. The module and the native values were rebuilt with `dev/toyweb/build.sh` (clang 23.1.5;
+gcc 16.2.1, glibc 2.44), and are now:
+
+- the module: 309684 bytes, sha256 `7417436779307efb7c060ef2b04ce4b5949e94a2af844c9289aa20c55327fd19`
+  (before: 290487 bytes, sha256 `1dce7df84ada0dc4f4a7ab8a3e3cf96e2715b8ca4618a55450b2506afda04a9e`);
+- the native values, `toylc-native.js`: sha256 `8253a66ecd949d55d2e43fd780e8596dd854778d95f7d7cddadc9465be4d907e`
+  (before: `30fd900fbb54473cfa1c6cd6118e0b89f7ddd0b3ea98720a8b5c6e1cf5cbed6c`).
+
+The toy differs between the two commits in nine source files (`toylc_build.c`, `toylc_quadnorm.c`, `toylc_eval.c`,
+`toylc_drive.c`, `toylc_cps.c`, `toylc_nuclei.c`, `toylc_gsum.c`, `toylc.h`, `toylc_internal.h`), among them new calls of
+`malloc`, and nine numbers of one native case differ in their last digits, by at most 3.65e-15 relative.
+`dev/toyweb/check.sh` runs the page and its agreement check in headless Chrome; with
+Google Chrome 159.0.8154.58 it gives 11365 values in 46 cases, 0 outside their guard.
+The article names both commits and says that the difference awaits review. No claim of a `Reviewed` or
+`Partly reviewed` line is changed; the last sentence of the one under "The model", which named the commit the page runs,
+now names both. Until the full review, the verdict and the lists below describe the page as reviewed at `5004a72`.
+
 **Verdict: passed** (2026-12-05), by an independent AI reviewer agent, for `dev-site-toy-page` `cff1f07` with the
 changes of that review applied (reviews/site-toy-2026-12-05.md).
 

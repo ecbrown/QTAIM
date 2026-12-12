@@ -78,12 +78,12 @@ CBRT_SHA=af442893d4048c0eb485b93b5628792fb796d45ffc0f88c682041366c7da611d
 [[ $WASI_VERSION == *"+${WASI_COMMIT:0:8}-"* ]] ||
     { echo "not the wasi-libc of commit $WASI_COMMIT: check its musl version and notices again" >&2; exit 1; }
 printf '%s  %s\n' "$MUSL_SHA" dev/toyweb/musl-COPYRIGHT "$CBRT_SHA" dev/toyweb/musl-cbrt.c | sha256sum --quiet -c -
-# PROVENANCE.txt says that the source was made public on 2026-12-11 by the maintainer's decision. The first line of
+# The source was made public on 2026-12-11 by the maintainer's decision. PROVENANCE.txt, the first line of
 # toylc-wasm.js, licenses/NOTICE.txt and (printed by tw_native.c, whose hash PROVENANCE.txt lists) toylc-native.js
-# still say that it is not yet public: they belong to the page as reviewed, and are reworded when it is rebuilt and
-# reviewed again.
+# all say so.
 {
-    printf '/* The toy and its page interface compiled to WebAssembly by a build script, from source not yet public. Do not edit. */\n'
+    printf '/* The toy and its page interface compiled to WebAssembly by a build script, '
+    printf "from source made public on 2026-12-11 by the maintainer's decision. Do not edit. */\n"
     printf 'window.TOYLC_WASM = {toy: "%s", sha256: "%s", bytes: %s, stack: %s,\n' "$TOY_COMMIT" "$SHA" "$BYTES" "$STACK"
     printf ' compiler: "%s", linker: "%s", libraries: "%s",\n base64: "' "$CLANG_VERSION" "$LD_VERSION" "$WASI_VERSION"
     base64 -w0 "$BUILD/toylc.wasm"
@@ -116,8 +116,8 @@ cp dev/toyweb/musl-COPYRIGHT "$OUT/licenses/musl-COPYRIGHT.txt"
 {
     cat <<'EOF'
 The module in toylc-wasm.js contains compiled code of the toy and of its page interface (under the MIT license of the
-libqtaim project; their source is not yet public) and code linked from wasi-libc and from LLVM's compiler-rt, whose
-licenses are in the files beside this one.
+libqtaim project; their source was made public on 2026-12-11 by the maintainer's decision) and code linked from
+wasi-libc and from LLVM's compiler-rt, whose licenses are in the files beside this one.
 
 wasi-libc's math functions come from musl. The file musl-COPYRIGHT.txt is musl's COPYRIGHT file, byte for byte as the
 wasi-libc linked here carries it:

@@ -1,6 +1,6 @@
 The module in toylc-wasm.js contains compiled code of the toy and of its page interface (under the MIT license of the
-libqtaim project; their source is not yet public) and code linked from wasi-libc and from LLVM's compiler-rt, whose
-licenses are in the files beside this one.
+libqtaim project; their source was made public on 2026-12-11 by the maintainer's decision) and code linked from
+wasi-libc and from LLVM's compiler-rt, whose licenses are in the files beside this one.
 
 wasi-libc's math functions come from musl. The file musl-COPYRIGHT.txt is musl's COPYRIGHT file, byte for byte as the
 wasi-libc linked here carries it:
