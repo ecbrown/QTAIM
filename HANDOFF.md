@@ -4601,6 +4601,47 @@ The parts, in order:
 
 Then the combined statement for the maintainer's approval and an independent review.
 
+### The terms of ℒ_chem that the derivation leaves out (2026-12-11)
+
+The maintainer's reading, and the point of the whole program: the variational derivation of the atom omits the terms
+of ℒ_chem beyond the Schrödinger Lagrangian with prescribed potentials, and the field section of Bader (1990),
+chapter 8, which draws on Keith's work with Bader, puts them in only in part, with wrong results. The derivation that
+is said to give the atom works only in a setting where the field is not part of the theory. The equations below are
+from the chapter 8 rederivation (`concordance/bader-1990-ch08.md`, sections 4.7, 5.4 and 5.8, on the rederivation
+branch).
+
+1. **What is left out.** In (8.209)–(8.217) and (8.226) the potentials A and φ are given functions, the action has no
+   field term, only Ψ is varied, and the nuclei are fixed. ℒ_chem adds the field's own Lagrangian density
+   −F_μνF^μν/16π (Gaussian units), the dynamical field's coupling to the matter current, the kinetic terms of the
+   nuclei, and the Dirac form of the electron term.
+
+2. **Why it matters.** With prescribed real potentials in the Schrödinger theory the on-shell Lagrangian density is
+   still a pure divergence, (8.214), so the zero-flux argument looks self-contained. Put the omitted terms back and
+   the route closes. The Dirac matter Lagrangian density vanishes on solutions, so the matter action is stationary
+   under every deformation of every region (proved in Lean: `Bridge.lagrangian_zero_of_diracAt`,
+   `Action.regional_action_derivative_of_vanishing`). The on-shell regional action is then the field term, the
+   integral of (E² − B²)/8π over the region; where E² > B² on the surface, no surface is stationary (argued above;
+   part of the surface-law program). Varying the surface together with the fields gives T^μ_ν n_μ = 0, which is
+   overdetermined on a surface. With the full theory the action selects no surface.
+
+3. **What partial inclusion does.** Section 8.5 puts the external field into the Hamiltonian but keeps the field-free
+   virial partition of the energy, E(Ω) = −T(Ω), in (8.249). That partition assumes a potential homogeneous of degree
+   −1. In a uniform field the virial theorem gains the field's term: for hydrogen, 2T = ⟨1/r⟩ + 𝓔⟨z⟩, so the sum of
+   E(Ω) over the atoms is −T while ⟨Ĥ⟩ = −T − 9𝓔² at second order. The second equality of (8.250) fails; the research
+   code's list of verified errata records the same (rfwb `docs/concordance/ERRATA.md`, item 2). Section 8.5 points
+   for these applications to Keith and Bader (1993) and Bader and Keith (1993), J. Chem. Phys. 99, 3669 and 3683;
+   whether the same partial inclusion carries into those papers is to be checked when the maintainer supplies them.
+   The signs of the energy denominators in (8.265)–(8.268) are separate slips, not consequences of the omission.
+
+4. **How it goes with ℒ_chem.** The calculation supplies the matter and electromagnetic fields. The action gives
+   balance laws for every region, with the Maxwell stress and the Poynting flux in them (proved for boxes in Lean:
+   `Maxwell.force_balance_box`, `Maxwell.poynting_box`, `DiracStress.total_force_box`). The atoms come from the
+   selector postulate (J0 in the rest frame of the nuclei) and the determination theorem, not from the action. The
+   energy of an atom in a field carries the external field's virial term and its share of the field energy, computed
+   on the selector's basins and reported as computed.
+
+This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
+
 ## Part 12: The 1.12.0 plan
 
 Adopted by the maintainer on 2026-12-11 ("add those recommendations to 1.12") from an independent review of the
