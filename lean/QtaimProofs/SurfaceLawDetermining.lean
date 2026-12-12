@@ -67,6 +67,19 @@ theorem Determining.false_of_volume_pos {F : ℝ → EuclideanSpace ℝ (Fin n) 
   have hsub : Ω' \ Ω ⊆ {x | ¬ (x ∈ Ω ↔ x ∈ Ω')} := fun x hx hiff => hx.2 (hiff.2 hx.1)
   exact absurd (measure_mono_null hsub hae) hvol.ne'
 
+/-- **Existence on a field with one peak.** If the only peak of `f` is `a`, then the whole space is an atom of `a`
+under every boundary condition: its frontier is empty. -/
+theorem isAtom_univ {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
+    {f : (Fin n → ℝ) → ℝ} {a : Fin n → ℝ} (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b = a) :
+    IsAtom F f a Set.univ := by
+  refine ⟨⟨isOpen_univ, by simp, mem_univ a, fun b hb _ => hpeaks b hb, ?_⟩, fun x hx => ?_⟩
+  · have : SingularSet (Set.univ : Set (Fin n → ℝ)) = ∅ := by
+      ext x
+      simp [SingularSet]
+    rw [this]
+    exact measure_empty
+  · simp at hx
+
 end Conditions
 
 section Rigidity
