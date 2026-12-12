@@ -5,17 +5,17 @@
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/research-gold-solid.html`, sha256 `3ca835ac7a715e3a24525bf422f995281244301e1adbaf866435b83b63bf39e6` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f8202dafe99349d5076bd4b964fdf30db30884957bf09b10b817f80c547a553f`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the examples section ("Benchmarks and worked examples"); the eyebrow, the footer and the section link name it (`../ladder/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The lede now opens with the question; the clause "its conduction electrons leave a shallow, nearly flat density between the atoms" is removed because the page's own table gives a flatness of 0.356, which does not support "nearly flat".
 - The summary names the field analyzed: the electron density that the all-electron code writes (core from the radial Dirac equation, valence scalar-relativistic with spin-orbit coupling), not the four-component J⁰ of the selector postulate.
 - Section 5 now gives the determination argument: gradient paths do not cross the Wigner–Seitz cell surface, a region that no gradient path enters or leaves and whose closure holds one maximum is the basin of that maximum up to a set of zero volume, and the theorem's hypothesis of a continuously differentiable field excludes the nuclear cusp, so it describes the argument rather than covering this density. "proper open system" becomes "bounded by zero-flux surfaces, so an open system in Bader's sense".
-- The aria-labels of three figures (and the matching asset copies) read "face-centered" and "neighbors"; the timing key "wall" of `data.json` is renamed "elapsed"; the quotation marks round a title in the references are removed.
+- The aria-labels of three figures (and the matching asset copies) read "face-centered" and "neighbors"; the quotation marks round a title in the references are removed.
 
 ## Numbers
 

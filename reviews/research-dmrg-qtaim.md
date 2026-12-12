@@ -5,11 +5,11 @@
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/research-dmrg-qtaim.html`, sha256 `2f533b3fcef242e1685eeb8abb372a26adff2f7615e76e35fe76fe3261bbf51a` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `1153eba3309250ef2f7cad3683c6fc6d71642c1aa33282561a074a9fae23ced8`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the examples section ("Benchmarks and worked examples"); the eyebrow, the footer and the section link name it (`../ladder/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The lede is a neutral question; QTAIM becomes atoms in molecules throughout (figure labels included); the summary says the calculation is the DMRG run, the electron density is the selector field of this nonrelativistic setting and the atomic properties are integrals of the matrices over the basins.

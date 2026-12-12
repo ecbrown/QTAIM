@@ -3,13 +3,13 @@
 - **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
 - **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/bg-eigenvalues-inertia.html`, sha256 `c6148bab024d6e4fd6d39ff86e9fd32f279704fcbcb7f9c27b391eb03a6d44f0` (the bytes to be reviewed).
+- **Page:** `site/articles/bg-eigenvalues-inertia.html`, sha256 `09063c6f992a527a5051fed04e2e78ee77570392e6fde8b88ee212d28fb0882e` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `9c3e8d3a61c215f4c38662d99aff05320da85ff04b0a64e4c61f16f1340304e0`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the Mathematical reference section (`site.json` section `background`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the Mathematical reference section; the eyebrow, the footer and the section link name it (`../background/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The opening question was already neutral. Section 9 now says that for nonrelativistic electrons ρ is the selector field, whose basins are the atoms, and section 11 that this page uses only the critical points of ρ.

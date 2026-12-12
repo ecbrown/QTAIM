@@ -3,13 +3,13 @@
 - **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
 - **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `a07398fa3921c2928fe5e5645bd0560d5bb54c7bc6cfe40bb084d35de4d6bfcd` (the bytes to be reviewed).
+- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e286cc41756818627cfc09d809ba42ce5459c31af4444f6e16040905019290e4`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the Mathematical reference section (`site.json` section `background`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the Mathematical reference section; the eyebrow, the footer and the section link name it (`../background/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The opening question was already neutral. Section 7 now says that the atoms are the basins of a selector field (ρ for nonrelativistic electrons), that zero flux is a property of the boundary, and that the condition does not by itself single out atoms.

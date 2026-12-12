@@ -3,13 +3,13 @@
 - **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
 - **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/essay-bader-woodward-hoffmann.html`, sha256 `4cb38d74ed32c3dd243483fdcb95cd7f9003a8acc9579ca2ed304001e13335ed` (the bytes to be reviewed).
+- **Page:** `site/articles/essay-bader-woodward-hoffmann.html`, sha256 `3fc95e91929901f224b124c3cde84eef49f87fb81a92d38d73318841b8603ea2` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e9077206cdbfff880ec96d1958f81f6647cf9aa65f984dd975b01826a5e0bf8c`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the Essays section (`site.json` section `essays`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the Essays section; the eyebrow, the footer and the section link name it (`../essays/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The answer-first lede ("In part. ...") is replaced by a neutral question; the 2.5-year lead moves to section 1 and the conclusion stays at the end of section 2.

@@ -5,11 +5,11 @@
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/research-open-system-definitions.html`, sha256 `2cf37b070320ea0acc615a5dfa20d49fe1b795248fd06e31a22eb74aa0c9b77b` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `56d989449d5842894834afb07bfd66d0e9c5e5217a9bf3e8cae3ea745c9c2844`.
-- **Section:** the examples section ("Benchmarks and worked examples"; `site.json` section `climb`).
+- **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
 ## What the realignment changed
 
-- Section: the page moves to the examples section ("Benchmarks and worked examples"); eyebrow, footer and section links name it (`../ladder/`); the title suffix is AIM.
+- Section: the page is framed for the examples section ("Benchmarks and worked examples"); the eyebrow, the footer and the section link name it (`../ladder/`); the title suffix is AIM.
 - Opening: the lede begins with a neutral question and then says how the page proceeds.
 - Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
 - The lede asks which definitions give balance laws, additive observables and a single-valued kinetic energy and which of them choose the atoms; it names the selector postulate (J⁰ in the rest frame of the nuclei) as the general rule and Bader's atoms as the basins of the density.
