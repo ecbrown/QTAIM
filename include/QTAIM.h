@@ -908,6 +908,176 @@ QTAIM_API int32_t qtaim_find_critical_points(
     int32_t *counts_nbrc_out,
     int32_t *euler_out);
 
+/* -------------------------------------------------------------------------
+ * The cartoon of a density
+ *
+ * A sum over the centres of the density's atomic pieces (Becke's partition of unity), each expanded about its centre
+ * in real solid harmonics S_lm = r^l Y_lm up to degree lmax, with cubic-spline radial functions of t = r^2 (the log of
+ * the l = 0 function and the ratios to it for l > 0, an exponential tail beyond the last node). It is built from the
+ * density itself, from values of order 0 on shells about each centre (a Gauss-Legendre by equally spaced rule of
+ * 2 (lmax + 2)^2 points on each shell, exact for polynomials of degree 2 lmax + 3, at radii r_min q^i, q the radial
+ * ratio, out to the nearest face of the box that margin bohr beyond the centres makes or to where the density of the
+ * shell has fallen below a trillionth of the floor), and is evaluated with analytic first and second derivatives
+ * at a small fraction of the cost of the density. It is an approximation, wrong by an amount that the search estimates
+ * by sampling and does not bound. The partition and the radial nodes are chosen by the library: for a qtaim_wfn the
+ * partition uses the nuclear charges (Bragg-Slater radii) and the innermost radius r_min = 0.02 / sqrt(2 alpha) of the
+ * tightest primitive on each centre; for a density source neither is known, the centres are treated alike and
+ * r_min is 1e-3 bohr. The harmonics are real and orthonormal, without the Condon-Shortley phase.
+ * ------------------------------------------------------------------------- */
+typedef struct qtaim_cartoon qtaim_cartoon;
+
+typedef struct qtaim_cartoon_options {
+    int32_t lmax;          /* highest degree of the harmonics, 0..8; <= 0 selects 0 */
+    int32_t reserved;      /* set to 0 */
+    double  rho_floor;     /* the radial profile of a centre is not followed below this density; <= 0 selects 1e-10 */
+    double  box_margin;    /* the profile of a centre reaches the nearest face of the box this far (bohr) beyond the centres; <= 0 selects 12 */
+    double  radial_ratio;  /* ratio of consecutive radial nodes, in (1, 4]; <= 0 selects 1.46 for lmax 0, 1.33 for 1 and 2, 1.21 above */
+} qtaim_cartoon_options;
+
+/* Build the cartoon of a density source or of a wavefunction's density (NULL options select the defaults). Returns
+ * NULL with *status_out (may be NULL) QTAIM_ERR_ARG, QTAIM_ERR_NOMEM, QTAIM_ERR_RANGE (a value that is not finite, or
+ * more nodes than 4000) or the status of a failing density callback, which is called with order 0 only, concurrently
+ * and each caller with its own scratch of n_scratch doubles. The result is the same for every backend and thread
+ * count. Release it with qtaim_cartoon_destroy. */
+QTAIM_API qtaim_cartoon *qtaim_cartoon_build_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cartoon_options *options,
+    int32_t *status_out);
+
+QTAIM_API qtaim_cartoon *qtaim_cartoon_build_wfn(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cartoon_options *options,
+    int32_t *status_out);
+
+/* The cartoon and its derivatives at n_pts points (deriv_order 0, 1 or 2: rho_out[n], grad_out[3 n], hess_out[9 n]
+ * row-major; the arrays of the orders not asked for may be NULL). */
+QTAIM_API int32_t qtaim_cartoon_eval(
+    const qtaim_cartoon *cartoon,
+    qtaim_int n_pts,
+    const double *xyz,
+    int32_t deriv_order,
+    double *rho_out,
+    double *grad_out,
+    double *hess_out);
+
+/* The cartoon as a density source (for qtaim_search_critical_points_source or any other user of one); the cartoon
+ * must outlive it. */
+QTAIM_API int32_t qtaim_cartoon_as_source(const qtaim_cartoon *cartoon, qtaim_density_source *source_out);
+
+QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
+
+/* -------------------------------------------------------------------------
+ * Cartoon-seeded critical-point search (opt-in)
+ *
+ * The cartoon proposes, the density decides. The search builds the cartoon (density values of order 0 on atom-centred
+ * shells), estimates its error from the density and its gradient at points that the build did not use, searches the
+ * cartoon for critical points with the exact search's own multistart Newton (cheap: no density call), and refines each
+ * point it finds by Newton's method on the density itself. It then runs the search of qtaim_search_critical_points_source
+ * on the density over the danger zone alone, with the refined points as seeds and the sampled local test on every point
+ * it keeps. Every point returned is a critical point of the density that passed the same Newton and local test as in the
+ * exact search; none comes from the cartoon.
+ *
+ * The danger zone is the set of points where the cartoon cannot rule out a zero of grad rho: |grad rho~| <= L ||hess
+ * rho~||_F (Frobenius norm), and rho~ >= 1e-4 rho_floor. L is a length, set for each decade of rho~ at 1.5 times the
+ * largest value of |grad rho - grad rho~| / ||hess rho~||_F on the validation sample and at the refined points in that
+ * decade and the decades beside it (a decade without a sample takes the nearest one that has). A seed outside the zone
+ * does not start; the nuclei and the caller's extra seeds (and with them the refined points) always do. The 41 x 41
+ * mesh of each box face is evaluated only where rho~ >= 1e-4 rho_floor, so box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX
+ * rest on those points. Where the cartoon is poor (anisotropic tails, rho of 1e-3 and below around a molecule, at
+ * lmax 0) the zone is everything, and the saving is only that of the screens: the cartoon makes seeds cheaper where it
+ * is accurate, not where it is not.
+ *
+ * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
+ * of the cartoon has no counterpart among them (_PAIR; not checked when max_cps cuts the list), the full exact search
+ * runs and its result is returned, as exact as the one of qtaim_search_critical_points_source. The cost of that run is
+ * added to the cost of the failed attempt: a failed attempt that ran its full rounds costs about as much as the exact
+ * search itself.
+ *
+ * What the cartoon guarantees, and what it does not. If |rho - rho~| <= eps over the box, the stability theorem of
+ * persistence diagrams (Cohen-Steiner, Edelsbrunner and Harer, 2007) gives every persistence pair of rho~ whose
+ * persistence exceeds 2 eps a pair of rho whose critical values are within eps of its own. The persistence pairs of the
+ * cartoon are those of dimension 0 (a maximum, the bond point at which it joins a higher one) and dimension 2 (a ring
+ * point, the cage or the outside it joins), found by following gradient paths from each bond and ring point; bond points
+ * and ring points that only close and fill cycles (dimension 1) are counted in n_loops and not paired. eps is taken
+ * for each pair in its own window, from the lowest density up to its higher critical value plus its persistence: where
+ * the density and the cartoon are both above the window they are not compared, so the cores do not enter. A guaranteed pair is
+ * matched when both its points have a counterpart among the points found: the same type, within 0.5 bohr of the point
+ * or of the point its refinement reached, and a density within 2 eps of the cartoon's value there. eps and L are
+ * estimates from a sample, not bounds: the stability theorem and the zone argument give a guarantee only to the extent
+ * that the sample shows the true errors, and the search of the zone is a sampled multistart like every other. A pair
+ * of the density below 2 eps need not be in the cartoon: the zone search is what looks for it. Nothing here proves
+ * completeness. The result is the same for every backend and thread count.
+ * ------------------------------------------------------------------------- */
+enum qtaim_cartoon_fallback {
+    QTAIM_CARTOON_FALLBACK_NONE  = 0,
+    QTAIM_CARTOON_FALLBACK_BUILD = 1, /* the cartoon could not be built (centres closer than 1e-8 bohr) or searched */
+    QTAIM_CARTOON_FALLBACK_SUM   = 2, /* the Poincare-Hopf sum of the points found was not 1 */
+    QTAIM_CARTOON_FALLBACK_PAIR  = 3  /* a guaranteed pair of the cartoon had no counterpart among the points found */
+};
+
+typedef struct qtaim_cartoon_report {
+    int32_t used;                 /* 1: the points returned come from the seeded search; 0: from the exact search alone (no
+                                   * cartoon asked for, the cartoon could not be built, or the fallback ran) */
+    int32_t lmax;                 /* degree of the cartoon (0 when none was built) */
+    int32_t fallback;             /* 1: the full exact search ran after the cartoon was built */
+    int32_t fallback_reason;      /* enum qtaim_cartoon_fallback */
+    int32_t n_candidates;         /* critical points of the cartoon, at or above the floor, in the box */
+    int32_t n_candidates_refined; /* of them, those that Newton's method on the density took to a critical point */
+    int32_t n_pairs;              /* persistence pairs of the cartoon, dimensions 0 and 2 */
+    int32_t n_pairs_guaranteed;   /* of them, those of persistence above twice their window error: 0 unless cartoon_consistent */
+    int32_t n_pairs_matched;      /* of those, the pairs of which both points have a counterpart among the points found */
+    int32_t n_loops;              /* bond points of the cartoon that join no two components, so close a cycle (dimension 1) */
+    int32_t n_zone_found;         /* points written that are not a refined candidate: found by the search of the zone */
+    int32_t cartoon_consistent;   /* 1: the cartoon's own sum n - b + r - c is 1, nothing degenerate, every path ended on a
+                                   * point of its list, and as many bond points as ring points close cycles */
+    int64_t n_eval_build;         /* values of the density (order 0) used to build the cartoon */
+    int64_t n_eval_validation;    /* values, gradients and Hessians (order 2) used to estimate its error */
+    int64_t n_eval_refine;        /* density calls of the Newton refinement of the candidates */
+    int64_t n_eval_zone;          /* density calls of the search of the danger zone, with the local tests */
+    int64_t n_eval_fallback;      /* density calls of the full exact search, when it ran (alone or as the fallback) */
+    int64_t n_eval_total;         /* the sum of the five: every call of the density callback (the near-nuclear seeds of a
+                                   * wavefunction's exact search, at most 121 calls per atom, are not in it) */
+    int64_t n_seeds_refused;      /* seeds that the zone kept from starting */
+    int64_t n_face_points_refused;/* box-face mesh points at which the density was not evaluated */
+    double  error_rho;            /* sampled sup |rho - rho~| where either is >= 1e-4 rho_floor */
+    double  error_grad;           /* sampled sup |grad rho - grad rho~| in the same region */
+    double  error_length;         /* sampled sup |grad rho - grad rho~| / ||hess rho~||_F there, in bohr */
+    double  zone_length;          /* 1.5 times the larger of error_length and the same at the refined points: the largest
+                                   * L of the zone */
+    double  max_point_gradient;   /* the largest |grad rho~| at a refined point (the cartoon's own gradient error there) */
+    double  min_pair_persistence; /* the least persistence among the guaranteed pairs (0 if none) */
+} qtaim_cartoon_report;
+
+/* As qtaim_search_critical_points_source and qtaim_search_critical_points, with the cartoon of cartoon_options (NULL:
+ * no cartoon, the exact search alone, and cartoon_report, if given, says so and counts its density calls). The
+ * floor and the box margin of options are those of the cartoon too (those of cartoon_options are for
+ * qtaim_cartoon_build_source and _wfn alone). report and the return value are those of the search that produced the
+ * points: QTAIM_OK, QTAIM_ERR_RANGE for a list cut off at max_cps, QTAIM_ERR_CONVERGE for a Poincare-Hopf sum other
+ * than 1 (which first sends the search to the fallback), or the status of a failing callback with the report of a
+ * failed source. The points are in the order that search found them, which is not the order of the exact search. The
+ * density callback is called with order 0 (the build) and 2, concurrently, each caller with its own scratch. */
+QTAIM_API int32_t qtaim_search_critical_points_cartoon_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *options,
+    const qtaim_cartoon_options *cartoon_options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report,
+    qtaim_cartoon_report *cartoon_report);
+
+QTAIM_API int32_t qtaim_search_critical_points_cartoon(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    const qtaim_cartoon_options *cartoon_options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report,
+    qtaim_cartoon_report *cartoon_report);
+
 QTAIM_API int32_t qtaim_trace_bond_path(
     const qtaim_wfn *wfn,
     const double *bcp_xyz,

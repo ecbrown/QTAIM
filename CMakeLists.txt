@@ -125,6 +125,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_zero_ode.c"
   "src/qtaim_h2p_lchem.c"
   "src/qtaim_cps.c"
+  "src/qtaim_cartoon.c"
   "src/qtaim_inertia.c"
   "src/qtaim_state_check.c"
 )
@@ -428,6 +429,13 @@ add_test(NAME stack1_symmetric_inertia COMMAND test_inertia_c)
 qtaim_add_c_test_pair(stack1_density_basins density_basins CASES
   lih_grazing_ray li2 h2o pitchfork_0.0003 pitchfork_0.002 pitchfork_near tail_lif_631gd tail_lih_631gs tail_lih_def2tzvp
   separated_he2_8bohr separated_he2_34bohr separated_he3_far)
+
+# 11b. The cartoon of a density and the critical-point search it seeds (C17 modules and the amalgamation), one test per
+#      case: the cartoon against analytic and numerical derivatives, and the seeded search against the exact search on
+#      every wavefunction file of tests/data
+qtaim_add_c_test_pair(stack1_cartoon cartoon CASES
+  analytic derivatives ethane h2co h2o he2_8bohr he2_34bohr he2_34bohr_floor he3_far he3_far_floor li2 lif lih_631gs
+  lih_def2tzvp tetrahedrane zone_toy_0.0003 zone_toy_0.002 fallback_floor determinism args counts source)
 
 add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
 target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)

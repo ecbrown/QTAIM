@@ -450,4 +450,34 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
     double *ln_rho,
     double g[3]);
 
+/* ---- the critical-point search as the cartoon-seeded search uses it (src/qtaim_cps.c) ----
+ * admit (may be NULL) is asked about every seed before its Newton iteration and may refuse it; screen_face (may be NULL)
+ * is asked about every point of the box-face mesh and may refuse the evaluation of the density there. Both are pure
+ * functions of the point, called concurrently. The search adds to the counts: n_eval is the number of calls of the
+ * density callback, summed in seed order, so it does not depend on the backend or the thread count. */
+typedef struct qtaim_cps_ext {
+    int32_t (*admit)(void *user, const double x[3]);
+    void     *admit_user;
+    int32_t (*screen_face)(void *user, const double x[3]);
+    void     *screen_user;
+    int64_t   n_eval;
+    int64_t   n_seed_refused;
+    int64_t   n_face_refused;
+} qtaim_cps_ext;
+
+QTAIM_INTERNAL int32_t qtaim_cps_search_ext(qtaim_ctx *ctx, const qtaim_density_source *src,
+                                            const qtaim_cp_search_options *options, int32_t max_cps, qtaim_cp *cps_out,
+                                            qtaim_cp_search_report *report, qtaim_cps_ext *ext);
+/* as qtaim_cps_search_ext for a wavefunction's density, with the near-nuclear seeds of qtaim_search_critical_points */
+QTAIM_INTERNAL int32_t qtaim_cps_search_wfn_ext(qtaim_ctx *ctx, const qtaim_wfn *wfn,
+                                                const qtaim_cp_search_options *options, int32_t max_cps,
+                                                qtaim_cp *cps_out, qtaim_cp_search_report *report, qtaim_cps_ext *ext);
+/* scratch for qtaim_cps_refine_point: n_scratch doubles and a call counter; release it with free */
+QTAIM_INTERNAL double *qtaim_cps_scratch_new(const qtaim_density_source *src);
+/* Newton on the density from seed, as the search runs it. Returns 1 when it reached a point the search would list (in
+ * xyz_out), 0 when it did not, a negative status when the density callback failed; adds the calls to *n_eval. */
+QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
+                                              const double hi[3], const double seed[3], double *scratch,
+                                              double xyz_out[3], int64_t *n_eval);
+
 #endif /* QTAIM_INTERNAL_H */
