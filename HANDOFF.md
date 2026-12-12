@@ -4557,3 +4557,46 @@ What survives: L(Omega) computed and reported for each atom is a sound numerical
 when the computed surface is close to a zero-flux surface, and the library keeps it in that role (closure and
 L(Omega) reported as computed). What fails is reading the integrated value as the criterion that defines the atom; it
 checks a boundary chosen by other means, which the selector postulate and the determination theorem supply.
+
+### The surface law: statement and plan (2026-12-11)
+
+
+The maintainer asked for a universal law saying what the surface condition must be. Target approved by the maintainer
+("do that theorem"); its exact Lean wording goes to the maintainer before it is recorded. Draft headline: suppose an
+atomic boundary condition is (a) local and first order, depending at each boundary point only on a scalar density f,
+its gradient and the surface normal there; (b) covariant under rotations and reflections; and (c) determining, so
+that for every admissible state the regions it bounds are fixed up to a set of zero volume. Then the condition is
+grad f . n = 0: the boundaries are zero-flux surfaces of the gradient flow of f and the atoms are its basins. Under
+the Maxwell-source principle, f = J0. Limits stated with it: first order and a single scalar are assumptions
+(conditions using curvature or several fields are outside the theorem), and the Maxwell-source principle stays a
+postulate.
+
+The parts, in order:
+
+1. **Covariance (proved, lean/QtaimProofs/SurfaceLaw.lean).** A rule built from f and grad f alone, covariant under
+   rotations and reflections, gives a multiple of grad f with a factor depending only on f and |grad f|; its flux
+   condition is the zero-flux condition of the gradient (covariant_parallel, covariant_factor_radial,
+   flux_iff_of_parallel).
+
+2. **Angle reduction.** A covariant scalar condition F(f, grad f, n) on a unit normal n depends only on f, |grad f|
+   and the angle between n and grad f: two reflections carry any pair (grad f, n) to any other pair with the same
+   lengths and the same angle (reflect grad f onto grad f'; then reflect across the hyperplane orthogonal to the
+   difference of the images of n, which fixes grad f'). So a first-order covariant boundary condition can only
+   prescribe that angle, as a function of f and |grad f|.
+
+3. **Rigidity.** Every prescribed angle other than a right angle fails requirement (c): the level surfaces (n
+   parallel to grad f) come in a continuous family f = c, and surfaces at any other fixed angle also admit continuous
+   families, so neither fixes the region. The level-surface case is easy; the general angle is the hard step. With
+   part 2 this leaves the right angle, grad f . n = 0.
+
+4. **Conserved currents excluded.** A divergence-free flow (the current of a stationary state) preserves volume and
+   has no basin of positive volume (Egorov's theorem with volume preservation); 2.0's AimLiouvilleFlow may contain
+   it.
+
+5. **The Maxwell source forces f = J0.** For minimally coupled Dirac-Maxwell theory the field equation for the scalar
+   potential has -J0 as the electron source; the Maxwell-source principle then picks J0.
+
+6. **No surface stationarity of the full action** where E^2 > B^2, and **the overdetermined free boundary** (see "Is
+   the action stationary under variations of the J0 surface?").
+
+Then the combined statement for the maintainer's approval and an independent review.
