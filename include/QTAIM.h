@@ -1006,9 +1006,11 @@ QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
  * matched when both its points have a counterpart among the points found: the same type, within 0.5 bohr of the point
  * or of the point its refinement reached, and a density within 2 eps of the cartoon's value there. eps and L are
  * estimates from a sample, not bounds: the stability theorem and the zone argument give a guarantee only to the extent
- * that the sample shows the true errors, and the search of the zone is a sampled multistart like every other. A pair
- * of the density below 2 eps need not be in the cartoon: the zone search is what looks for it. Nothing here proves
- * completeness. The result is the same for every backend and thread count.
+ * that the sample shows the true errors, and the search of the zone is a sampled multistart like every other. The pairs
+ * are those of the critical points that the cartoon's own sampled search listed; the theorem presumes that list
+ * complete, and cartoon_consistent only says that it is not obviously incomplete. A pair of the density below 2 eps
+ * need not be in the cartoon: the zone search is what looks for it. Nothing here proves completeness. The result is the
+ * same for every backend and thread count.
  * ------------------------------------------------------------------------- */
 enum qtaim_cartoon_fallback {
     QTAIM_CARTOON_FALLBACK_NONE  = 0,

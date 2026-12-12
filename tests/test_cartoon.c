@@ -144,7 +144,9 @@ static int test_analytic(void)
     return 0;
 }
 
-/* the derivatives of the cartoon against central differences of its own values and gradients (water) */
+/* the derivatives of the cartoon against central differences of its own values and gradients (water), and its
+ * values and gradients against the density of the wavefunction: the error falls with lmax, as the density's angular
+ * structure is taken up, and the bounds are those the points of the sequence show with some margin */
 static int test_derivatives(qtaim_ctx *ctx)
 {
     qtaim_wfn *w = load("h2o_rhf_631gs.wfn");
@@ -152,10 +154,30 @@ static int test_derivatives(qtaim_ctx *ctx)
     enum { N = 150 };
     static double xyz[3 * N];
     points(N, xyz);
+    for (int i = 0; i < N; ++i) { /* the sequence is centred on the origin; the oxygen is at z = 0.2217 */
+        xyz[3 * i + 2] += 0.2217;
+    }
+    static const double bound_rho[4] = {0.3, 0.25, 0.1, 0.07};
+    static const double bound_grad[4] = {25.0, 4.0, 5.0, 3.0};
+    double rho_exact[N], grad_exact[3 * N];
+    CHECK(qtaim_eval_density_batch(ctx, w, N, xyz, 1, 0, rho_exact, grad_exact, NULL, NULL, NULL, NULL) == QTAIM_OK, "derivatives: density");
+    double previous = 1e300;
     for (int lmax = 0; lmax <= 3; ++lmax) {
         qtaim_cartoon_options o = {lmax, 0, 0.0, 0.0, 0.0};
         qtaim_cartoon *c = qtaim_cartoon_build_wfn(ctx, w, &o, NULL);
         CHECK(c, "derivatives: build at lmax %d", lmax);
+        double er = 0.0, egrad = 0.0;
+        for (int i = 0; i < N; ++i) {
+            double rc, gc[3];
+            CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 1, &rc, gc, NULL) == QTAIM_OK, "derivatives: evaluation");
+            er = fmax(er, fabs(rc - rho_exact[i]));
+            for (int k = 0; k < 3; ++k) egrad = fmax(egrad, fabs(gc[k] - grad_exact[3 * i + k]));
+        }
+        printf("water lmax %d: sup |rho - rho~| %.3e, sup |grad rho - grad rho~| %.3e\n", lmax, er, egrad);
+        CHECK(er <= bound_rho[lmax] && egrad <= bound_grad[lmax], "derivatives: lmax %d error %.3e %.3e above %.2f %.1f", lmax, er, egrad,
+              bound_rho[lmax], bound_grad[lmax]);
+        CHECK(er < previous, "derivatives: the error of the value does not fall from lmax %d", lmax);
+        previous = er;
         double eg = 0.0, eh = 0.0;
         const double h = 1e-5;
         for (int i = 0; i < N; ++i) {
