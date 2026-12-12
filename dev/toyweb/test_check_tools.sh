@@ -102,9 +102,12 @@ report_with rejects "a report whose verdict is fail" "$(printf '%s' "$GOOD" | se
 report_with rejects "a report without its count of values" "$(printf '%s' "$GOOD" | sed 's/"values":10,//')"
 report_with rejects "a report without its verdict" "$(printf '%s' "$GOOD" | sed 's/"pass":true,//')"
 report_with rejects "a report with a verdict that is not true or false" "$(printf '%s' "$GOOD" | sed 's/"pass":true/"pass":1/')"
+report_with rejects "a report with a malformed entry of the math library" "$(printf '%s' "$GOOD" | sed 's/\["log",1,160,2\]/["log",1,160]/')"
 report_with rejects "a report that is not JSON" 'not-json'
 report_with rejects "a report that stops short" "$(printf '%s' "$GOOD" | sed 's/,"smoked":3}$//')"
 report_with rejects "a report with something after it" "${GOOD}x"
+log_of "$GOOD"
+rejects "a good report whose result file cannot be written" "$REPORT_CHECK" "$LOG" "$TMP/no-such-folder/selftest.json" "$CONSOLE" "Browser 1"
 printf '127.0.0.1 - - [11/Dec/2026 18:43:21] "GET /research-toy-lchem/index.html HTTP/1.1" 200 -\n' > "$LOG"
 rejects "a log with no report" "$REPORT_CHECK" "$LOG" "$TMP/selftest.json" "$CONSOLE" "Browser 1"
 rejects "no log" "$REPORT_CHECK" "$TMP/no-such-log" "$TMP/selftest.json" "$CONSOLE" "Browser 1"

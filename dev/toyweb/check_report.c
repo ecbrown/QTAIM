@@ -580,7 +580,12 @@ int main(int argc, char **argv)
             }
 
     trim(argv[4], &browser, &browser_len);
-    if (!write_result(&j, root, argv[2], browser, browser_len)) fprintf(stderr, "   cannot write %s\n", argv[2]);
+    if (!write_result(&j, root, argv[2], browser, browser_len)) {
+        fprintf(stderr, "   cannot write %s\n", argv[2]); /* the Python stopped here too, on the failed open */
+        free(report);
+        free(j.nodes);
+        return 1;
+    }
     peak_case = decode(j.text, j.nodes[f_case].start, j.nodes[f_case].end);
 
     printf("   %.*s: %lld values in %lld cases; largest relative difference %.3g, largest absolute %.3g; %zu cases "
