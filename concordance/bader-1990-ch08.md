@@ -4,9 +4,10 @@ Groundwork for the 1.12.0 concordance with R. F. W. Bader, *Atoms in Molecules: 
 chapter 8, "The action principle for a quantum subsystem" (pp. 352–426).
 
 Status: an internal research document, not a passed site review. Every step was rederived by hand from the printed
-equations and read against the page images of the scan. One claim was also checked numerically (the sign in (8.265));
-the script is not committed. The identities behind the first variation were derived by hand and agree with the Lean
-statements cited. The independent review is pending (section 10).
+equations and read against the page images of the scan. One claim, the sign in (8.265), was also checked in exact
+arithmetic by a Wolfram Language script committed beside this document (`bader-1990-ch08-eq8265-sign.wls`). The
+identities behind the first variation were derived by hand and agree with the Lean statements cited. The review
+status is in section 10.
 
 ## 1. Summary
 
@@ -36,7 +37,7 @@ correction. The fifth and the following are additions found in the walk.
    the action (8.210) has no field term, and the nuclei sit at fixed positions **X**_α. Confirmed, with a correction:
    within the Schrödinger theory the omission is harmless (the identity (8.214) holds for any real prescribed
    potentials), so clamping is not the cause of the failure. It hides what happens when the field is dynamical
-   (section 5.4).
+   (sections 5.4 and 5.9).
 5. **In the chapter's own algebra the constraint is vacuous for the force law and reduces to zero net flux for the
    virial theorem.** For the translation generator the constraint (8.170)–(8.171) is an identity for every closed
    surface. For the scaling generator it demands only that the net flux vanish. Bader states the condition correctly
@@ -111,7 +112,8 @@ image was read.
 
 ### 2.2 Verdicts
 
-Each step is marked with one of four verdicts.
+Each step is marked with one or more of four verdicts. Many carry two, for example "holds with an added hypothesis" and
+"depends on a choice".
 
 - **Holds as stated.** The rederivation reproduces the printed equation in the setting the text states.
 - **Holds with an added hypothesis.** True, but needs a condition the text does not state. The condition is named.
@@ -730,10 +732,10 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   (8.269), α_b(Ω) = ∫_Ω dr′∫dr″α(r′, r″) (8.270). (8.266), (8.269) and (8.270) *hold as stated.* (8.265), (8.267) and
   (8.268) **do not follow as printed: the sign of the energy denominator.** With the interaction −μ·𝓔 and
   μ = −eΣr, second-order perturbation theory gives ρ⁽¹⁾ = 2Σ′_k D_{0k}ρ_{0k}/(E_k − E₀). With the printed
-  denominator the polarizability ∫α(r)dr = 2Σ′_k D_{0k}²/(E₀ − E_k) is negative. A numerical check for an electron in a
-  one-dimensional harmonic well (ħ = m = e = ω = 1, grid diagonalization, 39 excited states) gives α = +1 and a
-  first-order density that matches the finite-field derivative to 4 × 10⁻⁷ with (E_k − E₀), and α = −1 with the printed
-  form. The statement that D_{0k} is independent of the origin because the zero-order states are orthogonal *holds as
+  denominator the polarizability ∫α(r)dr = 2Σ′_k D_{0k}²/(E₀ − E_k) is negative. An exact check for an electron in a
+  one-dimensional harmonic well (ħ = m = e = ω = 1; `bader-1990-ch08-eq8265-sign.wls`, Wolfram Language) compares the
+  sum over states with the exact first-order density e ρ₀′/ω² of the displaced well. With (E_k − E₀) the two agree and
+  α = +1; with the printed form the density has the opposite sign and α = −1. The statement that D_{0k} is independent of the origin because the zero-order states are orthogonal *holds as
   stated.*
 - **(8.271)–(8.278), pp. 420–422 (PDF 434, 433, 436).** The magnetic dipole m = (1/2c)∫r×J dr (8.271), the density
   m(r) (8.272), the expansion in **B** (8.273), the magnetization density χ(r) (8.274)–(8.276) with the field-induced
@@ -757,9 +759,8 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   recipe is additive (Lean for basins: `BasinInt.hasSum_basin_integral`, `Cusps.integral_eq_sum_atoms`). The
   condition ensures that the pieces are invariant regions, so each has the properties of section 6.3. The "projection
   of the Lagrangian function operator on to the subsystem" is the same symmetrized recipe (E4) applied to ℒ.
-- **p. 424.** "[T]he idea of finding atoms within the framework of quantum mechanics is perhaps a new physical idea and
-  this is what Schwinger's principle makes possible." *Does not follow.* The principle supplies the balance laws; the atoms
-  come from the selector (section 6.2). The remark that the open systems "can assume many forms, from individual
+- **p. 424.** The closing claim that finding atoms within quantum mechanics "is what Schwinger's principle makes
+  possible" *does not follow.* The principle supplies the balance laws; the atoms come from the selector (section 6.2). The remark that the open systems "can assume many forms, from individual
   atoms to linked grouping of atoms … up to the total system" *holds* (a union of basins is again invariant;
   Lean `BasinInt.invariant_iUnion`).
 
@@ -908,7 +909,47 @@ on a choice*). It is argued here and by `OpenAtom.hasDerivAt_Gval`, not stated a
 ### 5.8 Errors in section 8.5 outside the main argument
 
 The second equality of (8.250) fails in a uniform field (hydrogen; section 4.7). The energy denominators of (8.265),
-(8.267) and (8.268) have the wrong sign (checked numerically). Section 9 lists the misprints and slips.
+(8.267) and (8.268) have the wrong sign (checked in exact arithmetic). Section 9 lists the misprints and slips, and
+section 5.9 sorts these errors by cause.
+
+### 5.9 The terms of ℒ_chem: omitted, partially included, and slips
+
+ℒ_chem is the Lagrangian density of relativistic electrons, the electromagnetic field and, where included, quantum
+nuclei; ℒ_BO is its clamped-nucleus special case. Chapter 8 is built on a nonrelativistic form of ℒ_BO. Measured
+against ℒ_chem, its treatment of the field has three kinds of defect.
+
+1. **Omitted: the terms of ℒ_chem beyond the Schrödinger Lagrangian with prescribed potentials, (8.209)–(8.217) and
+   (8.226).** The potentials **A** and φ are prescribed functions. The action (8.210) has no Maxwell term and is varied
+   only with respect to Ψ. The nuclei sit at fixed positions, so no nuclear kinetic term appears. ℒ_chem adds the
+   field's own density −F_μνF^μν/16π (Gaussian units), the coupling of the dynamical field to the matter current, the
+   kinetic terms of the nuclei and the Dirac form of the electron term. For the nonrelativistic electron the omission
+   is harmless for the on-shell identity (8.214), which holds for any real prescribed potentials (section 5.4). What it
+   hides is the dynamical field. With the field term of ℒ_chem the on-shell density is the field density (E² − B²)/8π, no surface
+   is stationary where E² > B² on it, and the free boundary is overdetermined. This is argued from the shape derivative
+   (HANDOFF Part 11); it is not yet a Lean theorem. The flux the field section lacks is the field's own. With **A** and
+   φ prescribed there is no Maxwell stress or Poynting flux across the atomic boundary and no field momentum or field
+   energy inside the atom, so the force on the electrons is balanced by nothing on the field side and the atomic energy
+   has no share of the field energy. The flux of the matter current that the section does keep, in (8.230) and (8.239),
+   is a balance law and does not select the boundary (section 6.1).
+2. **Partially included, and wrong: the external field in the energy, (8.226) and (8.238)–(8.250).** The external field is
+   included where it enters the Hamiltonian, the force and the virial: π̂ carries **A** (8.227); the electric and the
+   magnetic force enter the force law (8.238)–(8.241); the virials of the external electric force, 𝒱_φ(Ω), and of the
+   magnetic force, 𝒱_B(Ω), enter the virial theorem (8.246)–(8.248). The energy is not treated in the same way.
+   Equation (8.249) takes the total virial for the potential energy, E(Ω) = T_π(Ω) + 𝒱(Ω, **B**, φ) = −T_π(Ω), and (8.250)
+   asserts that the atomic energies sum to ⟨Ĥ⟩. For a uniform electric field, with the origin of the virial at the
+   zero of the potential, the virial of the external force is minus the external potential energy U_ext, 𝒱_φ = −U_ext.
+   So (8.249) puts −U_ext where the energy needs +U_ext, and it counts the magnetic virial, which is not an energy. For an
+   electric field alone the two differ by 2U_ext. Hydrogen in a uniform field has ⟨Ĥ⟩ = −T + 2U_ext = −T − 9𝓔² (section 4.7), and the research
+   code's list of verified errata records the same failure (rfwb `docs/concordance/ERRATA.md`, item 2). The field's own
+   energy does not appear at all. Section 8.5 points to other papers "for the application of these ideas" (p. 422): Laidig
+   and Bader 1990 (J. Chem. Phys. 93, 7213), Keith and Bader 1993 (J. Chem. Phys. 99, 3669) and Bader and Keith 1993
+   (J. Chem. Phys. 99, 3683). Whether the same partial inclusion carries into those papers is unchecked: for the two
+   1993 papers only the abstracts are local, and the 1990 paper was not read for this document.
+3. **Slips not caused by the omission: (8.265), (8.267) and (8.268).** The energy denominators have the wrong sign
+   (section 4.7; exact check in `bader-1990-ch08-eq8265-sign.wls`). They would be wrong for any Lagrangian. The misprint
+   in (8.128), the factors of N and the sign convention of e in (8.230) are of the same kind (section 9).
+
+Section 6.5 says how each should go under ℒ_chem.
 
 ## 6. How it should go
 
@@ -1063,6 +1104,38 @@ pointwise zero-flux residual.
   and `ManyBody.dirac_population_box` are for the unprojected all-electron equation under domination hypotheses, with the
   canonical tensor; the no-pair case needs a stated projector and an existing mean-field solution (H4, open).
 
+**How each omission should be repaired under ℒ_chem** (section 5.9).
+
+- *The field term in the action.* Add the field's own term, −F_μνF^μν/16π in Gaussian units, with the potentials
+  dynamical, to the minimally coupled matter term and, where the nuclei move, the nuclear terms. Varying the
+  potentials gives Maxwell's equations with the matter four-current as source (D1). The prescribed **A** and φ of
+  (8.209) become the applied part of the potentials, and the field of the molecule's own charges is dynamical. The
+  regional action on shell is then the field density integrated over the region, which selects no surface
+  (section 5.4). The action supplies the field equations and the balance laws, as before.
+- *The balance laws with the Maxwell stress.* The Lean results on boxes at rest give the form; curved and moving
+  regions are open. The momentum of the matter changes by the Lorentz force of the potentials minus the flux of the
+  matter stress (`DiracStress.matter_force_box`; with static momentum, `DiracStress.matter_static_traction`). The
+  momentum of matter and field together changes by minus the force on the external (nuclear) charge minus the flux of
+  Π^sym − T through the boundary (`DiracStress.total_force_box`, `DiracStress.total_force_box_static_charge`), with T the
+  Maxwell stress (`Maxwell.force_balance_box`, `Maxwell.static_force_box`). The traction on an interatomic surface is then
+  the matter stress plus the Maxwell stress. Bader's (8.175) and (8.241) carry the electrostatic forces in the volume
+  force density of (8.181)–(8.182) and keep only the kinetic stress on the surface. Both write the same momentum
+  balance, and which part is written as a surface flux is the choice of stress (E5).
+- *The atomic energy in a field.* The energy of a region comes from the energy balance and not from the virial
+  relation: the matter energy (`DiracStress.matter_energy_box`, `DiracStress.total_energy_canonical`,
+  `DiracStress.total_energy_symmetric`) plus the field energy (E² + B²)/8π, with the Poynting flux through the surface
+  (`Maxwell.poynting_box`), and with the energy–momentum plug-in named (E5). If the virial route is kept for the kinetic
+  part, the theorem carries the external-field virial term 𝒱_φ(Ω) with its own coefficient, the magnetic virial is not
+  counted as an energy, and the energy contains the external potential energy U_ext(Ω) itself. For the whole system
+  with Coulomb (degree −1) and uniform-field (degree +1) potentials and no magnetic field, 2T = −V_C + U_ext, so
+  E = T + V_C + U_ext = −T + 2U_ext. The term 2U_ext, and the field energy where the field is part of the system, belong
+  in E(Ω) and in the sum over atoms.
+- *The selector fixes the atoms.* In the field-dressed state the atoms are the basins of the selector field of that
+  state: J⁰ = ψ†ψ in the rest frame of the nuclei (the selector postulate, E9), and ρ in the nonrelativistic limit. The
+  displacement of an interatomic surface under the field is a property of the selector of the perturbed state, as in
+  (8.259), not of the action. The atomic dipole and polarizability follow the moving-basin split above, and additivity
+  follows from the cancellation of the displacements of a shared surface (H-part).
+
 ### 6.6 The corrected derivation in order
 
 1. State the field equations from the action, for a named representative.
@@ -1188,7 +1261,7 @@ spin–orbit states to a magnetic field.
 |---|---|
 | (8.128) and δΨ below (8.129), p. 384 (PDF 398) | exp(iEt/ħ) is printed where exp(−iEt/ħ) is meant (read at 260 dpi) |
 | (8.123), p. 383 (PDF 395) | "∫dτ∇²ρ(r)" is to be read as ∫dτ Σ_i∇_i²(Ψ*Ψ); it vanishes for the closed system |
-| (8.265), (8.267), (8.268), p. 420 (PDF 434) | the energy denominator E₀ − E_k gives a negative polarizability; it should be E_k − E₀ (numerical check, section 4.7) |
+| (8.265), (8.267), (8.268), p. 420 (PDF 434) | the energy denominator E₀ − E_k gives a negative polarizability; it should be E_k − E₀ (exact check, section 4.7) |
 | (8.141), (8.143), (8.145), (8.149), (8.228); (8.190), (8.191) | factors of N are carried inconsistently; consistent with ΔW = NδW (p. 387) |
 | (8.135), p. 386 (PDF 400) | "+ c.c." appears on the right side only |
 | (8.230), p. 411 (PDF 423) | the sign of the diamagnetic term follows the general charge of (8.228), not the electron charge of (8.226) (open items, section 8 below, item 1) |
@@ -1197,9 +1270,17 @@ spin–orbit states to a magnetic field.
 
 ## 10. Independent review
 
-The review checks every rederivation in sections 3 to 5, every attribution to Bader against the text extracts and the
-page images, and every statement about the project's results against the Lean files, `lean/annotations.txt`,
-`lean/POSTULATES.md`, `lean/GAPS.md` and HANDOFF Part 11. The review package (this document, the three chapter 8 text
-extracts, the cited project files and the review prompt) is prepared and kept ready.
+The review checks every rederivation in sections 3 to 5, every attribution to Bader against the text extracts, and every
+statement about the project's results against the Lean files, `lean/annotations.txt`, `lean/POSTULATES.md`,
+`lean/GAPS.md` and HANDOFF Part 11.
 
-independent review pending: Gemini, after 2026-12-12 20:48 CST
+Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access) reviewed this document in three rounds, as text
+only. It saw the chapter 8 and chapter 5 extracts, the registers and the cited Lean modules, but no page images, and it
+ran neither Lean nor the Wolfram Language script. Round 1, FAIL: its four blocking findings were errors in Bader's text
+that this document itself reports ((8.250), (8.265), p. 379, the constraint of (8.114)–(8.117)), misread as defects of
+the document, and none was accepted; its style note on the long closing quotation of p. 424 was applied. Rounds 2 and 3
+used a reworded prompt that put 21 specific claims to the reviewer, first with section 5.9 and the repairs of
+section 6.5 added, then on the text as committed: PASS, no finding, 21 of 21 claims correct each time. One sentence on
+the field's missing flux (HANDOFF Part 11, item 6) was added to section 5.9 after round 3; it is for the Gemini recheck.
+
+Gemini recheck: after 2026-12-12 20:48 CST
