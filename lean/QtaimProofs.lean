@@ -91,6 +91,7 @@ import QtaimProofs.OpenAtomTransport
 import QtaimProofs.JointMovingBalance
 import QtaimProofs.OpenAtomAction
 import QtaimProofs.OpenAtomSchwinger
+import QtaimProofs.OpenAtomLaplacian
 import QtaimProofs.OpenAtomOneDim
 import QtaimProofs.OpenAtomVirial
 import QtaimProofs.OpenAtomExample
