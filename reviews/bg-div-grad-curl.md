@@ -3,7 +3,7 @@
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
 - **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `2e229dada05238ca499b34d7e26b6abb15333800f0a484d7a1b6db40e59f02c3` (the bytes to be reviewed).
+- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e286cc41756818627cfc09d809ba42ce5459c31af4444f6e16040905019290e4`.
 - **Section:** the Mathematical reference section (`site.json` section `background`).
 
@@ -29,7 +29,7 @@
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
 - **Rounds:** 1. **Final verdict:** PASS (round 1).
-- **Page read by the final round:** sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`. Findings 1 and 2 were applied after this round, and the page was not read again by the reviewer.
+- **Page read by the final round:** sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`. Finding 1 was applied after this round, and the page was not read again by the reviewer.
 - **Gemini recheck:** after 2026-12-12 20:48 CST.
 - **The reviewer could not check:** A run of p1.py or of PySCF; whether the files named in the record are available outside the working folder; the bibliographic details of Bates, Ledsham and Stewart (1953), Schey, Green (1828) and Bader (1990), which the reviewer judged from memory.
 
@@ -37,17 +37,18 @@
 
 The reviewer matched the numbers of section 9 (the half-space population, G and K, the force from the volume and from the stress, the ball and virial tables and the plotted curve) to p1.json, re-derived the vector-calculus identities, the hydrogen-atom worked example and the singular-field example, and found no error; two minor findings concerned the clarity of one sentence and the provenance paragraph.
 
-- 1 [minor] The sentence on the numerical integration in spherical coordinates about proton A is terse and can be read as self-contradictory, because it does not say which proton is the center, where the polar angle starts and which half space is meant. Disposition: Applied. The sentence now says that the coordinates are centered on proton A, the proton in the half space z < 0, that the polar angle is measured from the positive z axis, and that this half space is then the set r ≤ 1 at all angles together with the points r > 1, cos θ < 1/r. It adds no number: the page gives the separation of 2.0 bohr, from which the distance of 1 from each proton to the midplane follows.
-- 2 [minor] The provenance sentence is too vague for reproducibility; it should name the output file, the script and the environment. Disposition: Applied in part. The sentence now gives the first 16 hexadecimal digits of the script's SHA-256 and the versions of NumPy and PySCF, which the provenance block of the saved output records; the reviewer proposed the same values. It does not name the paths into the working folder: a page may not point into an untracked folder, and the snapshot's sentence that did so was replaced for that reason. The record names the folder and the files.
+- 1 [minor] The sentence on the numerical integration in spherical coordinates about proton A is terse and can be read as self-contradictory, because it does not say which proton is the center, where the polar angle starts and which half space is meant. Disposition: Applied. The sentence now says that the coordinates are centered on proton A, the proton in the half space z < 0, that the polar angle is measured from the positive z axis, and that this half space is then the set r ≤ 1 at all angles together with the points r > 1, cos θ < 1/r. This was checked against the script that produced the numbers (p1.py): proton A is at z = -1, and the integration nodes have z = r cos θ − 1 with the upper limit cos θ < 1/r for r > 1. The sentence adds no number: the page gives the separation of 2.0 bohr, from which the distance of 1 from each proton to the midplane follows.
+- 2 [minor] The provenance sentence is too vague for reproducibility; it should name the output file, the script and the environment. Disposition: Rejected. The snapshot's sentence named paths into an untracked working folder, which a page may not do, and was replaced by a statement that the numbers come from the saved output of one script kept with the project's records. The identifiers that the reviewer proposed (the script's SHA-256 and the versions of NumPy and PySCF, from the provenance block of the saved output) are numbers that a realignment may not add to a page; they are in the record, and whether the Reference pages should carry them is proposed to the coordinator. The page already names PySCF 2.15.0 for the Gaussian runs. The same reasoning was applied to the provenance finding on the page on bonds.
 
 ## Numbers
 
-Added after the Wolfram AI review, round 1 (identifiers of the provenance, not results; both are in the provenance block of the saved output `p1.json`): the first 16 hexadecimal digits of the script's SHA-256, and NumPy 2.5.4; PySCF 2.15.0 is named a second time. The position of proton A is given in words ("the proton in the half space z < 0"), not as a number. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
+None added or removed. The label z < 0 of the half space is written once more in section 9 (notation, not a result). Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
 ## Open items
 
 - Green (1828) was not checked by the earlier review.
 - The numbers of section 9 come from one script and its saved output (untracked, `build/handoff/bg-math/`); the provenance block of `p1.json` records the script's SHA-256 (`0e7f759c317fd3559b2f534a51b474e8b6b538bc921967096aa9af42d53c22e7`), PySCF 2.15.0 and NumPy 2.5.4.
+- Proposal for the coordinator: the provenance paragraph of this page and of `bg-eigenvalues-inertia` could name the script's SHA-256 prefix and the program versions. A realignment may not add numbers, so neither page does; the Wolfram AI review of this page asked for it.
 - The H₂⁺ values were computed outside the library and with PySCF; the earlier review reproduced them with its own spheroidal code.
 
 ## Mechanical checks, on the committed bytes
