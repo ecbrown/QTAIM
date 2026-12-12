@@ -120,3 +120,12 @@ OpenStax Calculus Vol. 1 section 5.3 and Vol. 2 section 3.1 (titles match), MIT 
 - Replacement HTML was checked only for XML parsing, not rendered; the added MathML writes primes without the inner `<mrow>` the page uses, so look at them after applying.
 - No Firefox or Safari, no physical touch device (touch was emulated), no screen-reader or print check.
 - Contrast was judged by eye, not measured. TikZ figures were inspected as rendered, not recompiled.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-calc-fundamental.html`, sha256 `3e2da12ef95fd489638d33bc1e180d609a06d424db2acba4ecf40a646fcccb92`.
+- **Class:** content and framing (the callout "Where this leads" and the section 7 opening are rewritten).
+- **What changed:** Callout "Where this leads": AIM replaces QTAIM; a selector field determines the region of the population integral, and for the electron density the boundary of the region comes from the shape of rho itself; the derivatives needed come after the series. Section 7 retitled "The Total Is One Electron", with its rhetorical question rewritten as a statement; "The sums of part 1 were telling the truth" became "This agrees with the sums of part 1"; "You can see it in the sums" became "The sums show it"; the typographic quotation marks around rho and omega became italics; "just N(R)" became "N(R)"; American spelling (Neighboring, center, centered, centers). Section 10: the link text for the essay on the calculus of variations is now descriptive, and the bullet on the calculus-of-variations page says the action gives balance laws for every region. No equation, table value or number changed. Title suffix and footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
