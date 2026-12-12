@@ -271,3 +271,8 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
   - Round 1, finding 8 (NOTE): repeats finding 1 as an editorial preference. **Rejected.** As for finding 1.
 - The reviewer could not reproduce the orbital calculations, critical-point searches or integrals behind the restored sections 3 to 9 (the package holds no orbitals or code); it took the review of 2026-12-04 and the first Codex round, which are on record above, as established for them.
 - **What the reviewer could not check:** it cannot open links or run commands, so it did not follow links, build the page, open the drawings (elided in its package) or run the Lean proofs (it saw statement excerpts); it checks numbers only against the data in the package, which holds the page's own text and no archived calculations. The guard report supplied the mechanical checks (XML, build, links, spelling, joined words).
+
+**Change after review (2026-12-12, maintainer: the bonds of the molecular-graph figure should show up better):** the
+bond paths of the gallery of fourteen molecular graphs are drawn at 1.8 bp instead of 0.9 bp
+(`site/figures/essay-critical-points-particles/cps-gallery.tex`, rebuilt with LuaLaTeX and pdftocairo through
+`tools/build_figures.py`). No coordinate, count, label or text changed.

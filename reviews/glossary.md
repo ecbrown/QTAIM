@@ -147,3 +147,8 @@ Pages use the abbreviation MTH (the ladder table of `qa-particles-in-g`, `resear
 - **Edits and guard:** one edit (finding 2), parentheses only; no numeric token removed or added, protected blocks identical (6), XML well-formed, no exclamation mark, no backtick, no British spelling (the guard's three hits are the American "colored", "neighborhood" and "neighboring", present before the edit), no anchor id changed. The sha256 after the edit is `dc92b98ae1e628e84bbe420d457f69f723be6f0fdee7d5fc1c8fc64d8d251dd9`. Not raised by this reader and unchanged: the determination entry states the basin identification for "maximum" and then says that a peak need not be a maximum (the open point of the earlier record on the wording between the glossary and the Lean sources).
 - **Focused read** (gpt-5.4, readable text sha256 `48f19fb2c04d5aeb61dabfecf87e3f13335b376bdd5432b89cb78e437043ec10`; page source sha256 `dc92b98ae1e628e84bbe420d457f69f723be6f0fdee7d5fc1c8fc64d8d251dd9`): PASS. The item is correct; both rejections hold; no findings.
 - **Status:** passed (the last read of the current text has no blocking finding; the package of the full read held the whole page text, so the four edits of 2026-12-11 and the new entry on the decomposition were in the text that was read).
+
+**Change after review (2026-12-12, maintainer: the bonds of the molecular-graph figure should show up better):** the
+bond paths of the fourteen molecular graphs (the entry "Molecular graph") are drawn at 1.8 bp instead of 0.9 bp
+(`site/figures/essay-critical-points-particles/cps-gallery.tex`, rebuilt with LuaLaTeX and pdftocairo through
+`tools/build_figures.py`). No coordinate, count, label or text changed.
