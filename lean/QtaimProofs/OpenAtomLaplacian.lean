@@ -21,7 +21,7 @@ the boundary and the generator carried by the moving boundary, plus the density 
 the boundary (`hasDerivAt_actionK`). On a solution the field-equation term and the displacement term vanish, and no
 term in the variation of the net flux of `∇ρ` appears, for every family (`hasDerivAt_actionK_on_solution`). Compare
 `OpenAtomSchwinger`, where the density `ℒ_G` leaves a quarter of the variation of that net flux; for a stationary
-state the same comparison is `OpenAtomAction.variation_equivalent_functional` at `λ = 1`. The cases of a fixed region
+state the same comparison is `OpenAtom.variation_equivalent_functional` at `λ = 1`. The cases of a fixed region
 and of a box at rest are written out, and so is the vanishing of the first variation under a displacement of the
 region alone.
 
