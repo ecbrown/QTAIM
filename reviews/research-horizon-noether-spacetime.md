@@ -77,14 +77,14 @@ The article now defines the directed surface magnitude, distinguishes unit-norma
 
 Changes: The opening is a neutral question; it states that the balance holds for every region and does not choose the region, and that the selector postulate chooses it; it links the glossary entries for the selector postulate and the worldtube. "Watch what this 4D identity reveals" is a plain sentence that names the proposed polymomentum flux-traction matrix. The sentence that called zero flux "a choice that defines the atom here" says that the selector postulate gives the atom a boundary on which the condition holds because gradient paths do not cross it; for Dirac matter the "default chosen" is the selector postulate's J0 surface, and the spin-corrected row has the Gordon surface as its zero-flux surface. The ungrammatical opening of section 2 is replaced by a sentence that the variational rows give balance laws for every region and do not select a surface. The series label "Deep-Dive III" is now "Part III" (eyebrow and footer links), and the footer links follow the new titles. Unchanged: every number, equation, citation and the figure.
 
-- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: {'4': 1}; numeric tokens added:   none; <svg> spans: identical (1); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: identical (111); XML parse: ok; forbidden strings: none.
-- **sha256 of the realigned page:** `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e`.
+- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: {'4': 2}; numeric tokens added:   {'1': 1, '01': 3}; <svg> spans: identical (1); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: 111 -> 113; removed 4, added 6; XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page:** `b4af8c3166afd01983303d2f2cd58f200f116633c649e39a78fb781129fcdfc9`.
 - **Review package (page, diff, sources, prompt, runner), ready to run; session scratch, not durable:** `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/package/research-horizon-noether-spacetime/`.
 - **For site.json (the coordinator owns it):** Title: "Part III: Noether currents, moving spacetime worldtubes, and proposed subsystem horizons". Card unchanged.
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The status is left for the coordinator to set at merge.
+**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The page changed after this round, by the edits that followed the second read and the Codex review below; the final page has sha256 `b4af8c3166afd01983303d2f2cd58f200f116633c649e39a78fb781129fcdfc9`. The status is left for the coordinator to set at merge.
 
 The final round read the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `81123e5ad7bf13dfa138647190ea0b73fc5f6e902773e18960cf24194b68db7d`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). Both rounds ran under the first prompt.
 
@@ -121,7 +121,7 @@ Run of the final round: Run 2026-12-11T20:06:57 from Wolfram Language 15.0.1 for
 
 **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items.** The maintainer decided on 2026-12-11 that no review waits for Gemini or Codex; this read replaces the recheck that the record had set for after 2026-12-12 20:48 CST. The read had the full scope of the original review and the original prompt (version 1, without the item that lists what the package lacks under "not checked"), with a block of flagged items that the reviewer was asked to judge first.
 
-**Reads: 1. Final verdict: PASS.** The status is left for the coordinator to set at merge.
+**Reads: 1. Final verdict: PASS.** The page changed after this read, by the edits that followed the Codex review below; the final page has sha256 `b4af8c3166afd01983303d2f2cd58f200f116633c649e39a78fb781129fcdfc9`. The status is left for the coordinator to set at merge.
 
 The final read had the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e` (as `new-page.html`, with the large SVG blocks replaced by markers, sha256 `81123e5ad7bf13dfa138647190ea0b73fc5f6e902773e18960cf24194b68db7d`) and the same package as the full review (the linked pages with their MathML as plain text). The output is in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
 
@@ -145,3 +145,44 @@ What the reviewer could not check (its own list, shortened): it cannot open link
 - Any runtime checks that would require building and running the RFwB research checks, Wolfram scripts or external tooling (to reproduce the numerical residuals, the HeH⁺/H₂⁺ rechecks, or the RFwB manufactured-field experiments) — cannot be performed here because execution and external files are no...
 
 Run of the final read: Run 2026-12-11T22:01:48 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 80 s.
+
+## Full review (2026-12-11): Codex gpt-6-astra ultra
+
+**Rounds: 3. Final verdict: CHANGES REQUIRED.** The page changed after the last round, by the edits made in response to its findings; the final page has sha256 `b4af8c3166afd01983303d2f2cd58f200f116633c649e39a78fb781129fcdfc9`. The one blocking finding of round 3 is the heading text of a registered figure ("Exotic Chromophore ..."), which this realignment does not change; it is reported to the coordinator for the owner of the figure. The three other findings were applied, and the page was not read again after them. The status is left for the coordinator to set at merge.
+
+The maintainer decided on 2026-12-11 that every page whose mathematics changed gets a Codex review. Codex (model gpt-6-astra, reasoning effort ultra, read-only sandbox) read a snapshot of the full package of the page (the page and the page before the realignment, the word diff, the glossary, the register, the determination theorem, the standards, the linked pages and the assets, if any), with the original full-review prompt of the realignment (the prompt of the Gemini review) and a block that asks for an independent re-derivation of the mathematics, of the numbers against the data and of the citations. The outputs, the prompts and the snapshots are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/codex-out/`.
+
+- Round 1 read the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e` (finished 2026-12-11 22:33; prompt sha256 `f5bd551672ecd96333ee2388de2869e1c36861baa5e2430ec7eaeb1a6026ab32`).
+- Round 2 read the page with sha256 `a72583da8a8c10fb321c71d6442572169fd5f89da4c2632fe165a06626fb9898` (finished 2026-12-11 22:49; prompt sha256 `4648b42e4178f7e1b6bce89f1f29a01d2e43e9778a0634acb5667903aad6ab46`).
+- Round 3 read the page with sha256 `bd855b54708a69c6ec92caa812d29ebb0a06b0a38223d29ed2cc5e0df3c5cb2a` (finished 2026-12-11 22:59; prompt sha256 `aa4e07cb8293f4de7ab1f12322f53591b16666c0bd7dac181b682554ceda5836`).
+
+Findings and dispositions:
+
+- **Round 1: CHANGES REQUIRED.**
+  1. BLOCKING. The four-current of the phase row is defined with J^0 = c rho, while J^0 = rho elsewhere; the phase row is c psibar gamma^mu psi. *Disposition:* Applied: the phase row is Gamma_phase^mu = c J^mu = (c rho, j), with the normalized current J^mu = (rho, j/c).
+  2. BLOCKING. The phase row is assigned energy transport; energy balance comes from time translations. *Disposition:* Applied: "The phase row and population transport".
+  3. BLOCKING. The selector postulate is restated as a zero-flux criterion (a sentence written in the realignment). *Disposition:* Applied. The sentence now says that the postulate defines the atoms as ascent basins labeled by their maxima, nuclear or not, that the determination theorem fixes them under its hypotheses, and that zero normal derivative holds at regular boundary points but does not determine the basin.
+  4. BLOCKING. The numbers of the moving-surface study are quoted although the linked page withdraws its earlier numerical results. *Disposition:* Applied: the sentence now says that the figures are exploratory, that the linked page withdraws its earlier numerical results pending updated independent review, and that the closure residual quoted is the earlier reported one. The linked page was read and says so.
+  5. ADVISORY. First-order time dependence alone does not give the amplitude-row cancellation: the representative must be named. *Disposition:* Applied: "the symmetric Schroedinger Lagrangian density".
+  6. ADVISORY. The transition identities need explicit definitions and hypotheses. *Disposition:* Applied, with the sentence that introduces the list closed by a period and the paragraph of definitions placed before the list.
+  7. ADVISORY. The observer four-velocity needs its normalization and the spatial gradient its slice. *Disposition:* Applied.
+  8. ADVISORY. The heading text of a figure ("Exotic Chromophore ...") is promotional and the numbers beneath it concern a cut with nonzero transition flux. *Disposition:* Not applied: the text is inside a registered figure.
+- **Round 2: CHANGES REQUIRED.**
+  1. BLOCKING. The multicomponent identity lacks the frame restriction (diagonal Cartesian kinetic operators, a common fixed frame); a molecular frame gives reduced masses. *Disposition:* Applied, in the words of the reviewer, as on the Part IV page.
+  2. ADVISORY. The geometric contraction does not derive the variational rows; amplitude scaling is not a conservation symmetry. *Disposition:* Applied; the notation of the matrix is kept.
+  3. ADVISORY. The three criteria are not all constructed as rows of the polymomentum matrix. *Disposition:* Applied: they are "considered", and their identification with rows is "not established here".
+  4. ADVISORY. The heading text of a figure obscures what was computed. *Disposition:* Not applied: inside a registered figure.
+  5. ADVISORY. The rounded figure values do not satisfy the displayed equality (0.5114 - 0.1638 gives 0.3476). *Disposition:* Not applied: inside a registered figure; the prose gives the more precise values.
+- **Round 3: CHANGES REQUIRED.**
+  1. BLOCKING. The heading inside the registered figure ("Exotic Chromophore j_01 . n = 0 ...") violates the plain-heading rule; it should describe the planar-cut calculation. *Disposition:* Not applied: the text is inside a registered figure (it was reported in rounds 1 and 2 as well). The source of the figure is site/figures/research-horizon-noether-spacetime/research-horizon-noether-spacetime-0.tex.
+  2. ADVISORY. The Schroedinger formulas omit the inverse mass: they apply to one electron in atomic units, and "particle" is too general beside the discussion of nuclear masses. *Disposition:* Applied to both sentences, in the words of the reviewer.
+  3. ADVISORY. The rounded operands of the displayed subtraction in the figure give 0.3476, not 0.3477. *Disposition:* Not applied: inside a registered figure; the prose gives the more precise operands, whose difference rounds to 0.3477.
+  4. ADVISORY. The metric identity does not itself establish that other zero-net-flux surfaces exist ("That surface is not the only one"). *Disposition:* Applied: "The same equality holds for every region whose boundary carries zero net flux of M.grad rho".
+
+What the reviewer could not check in the last round (its own list, shortened):
+- Manufactured-field results: 1.3×10⁻³⁵, 1.8×10⁻³⁵, and 2.3×10⁻³³. The fields, scripts, precision settings, and integration outputs are absent.
+- H₂⁺ results: 0.4134 e, 0.41328 e, 6.79×10⁻¹¹, and 2.1×10⁻⁶, including their provenance at R = 2 bohr over 8–92 percent of a half-period. No states or raw results are supplied.
+- HeH⁺ results: ω₁₀ = 0.967533, z_BCP = 1.272867, transition charge 0.27304, moments 0.51144 and 0.16378, surface term 0.34535, and whole-molecule discrepancy 1.2×10⁻³. Their calculation and attribution of discrepancies to finite-basis error cannot be checked without inputs and outputs.
+- Citations: Primary texts and publisher records are absent. Bibliographic details and the historical [read] assertions cannot be independently certified offline. Earlier review statements were not used as correctness evidence.
+- Formal verification: The supplied determination theorem was inspected, but its imported Lean dependencies are absent, preventing compilation.
+- Proposals: No transition-current, total stress–energy, or metric-flux surface is supplied. No bath model is supplied from which to establish the proposed causal dynamics.
