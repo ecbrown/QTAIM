@@ -190,7 +190,8 @@ assertTrue[AllTrue[{<|specH2p, "noC" -> {{1.0}}|>, <|specH2p, "cart" -> 2|>, <|s
 assertTrue[FailureQ[qtaimCEvalDensityBatch[specH2p, {{0.0, 0.0}}, 0, 0]], "points of the wrong shape are refused"];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
-(* 3. The pair density: xc_info, set_xc_metadata, set_rhf_exchange, set_1e_exact, set_cumulant_modes, set_active_2rdm *)
+(* 3. The pair density. set_xc_metadata and xc_info are tested by setting and reading back; the other four setters by the  *)
+(* IQA integrand of QTAIM.wl for the same cumulant                                                                          *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
 ptIQA = {0.1, 0.2, 0.3};
@@ -299,9 +300,12 @@ assertTrue[bitEqual[qtaimCTraceBondPath[hPath, bcp, 1, 0.02, 400], qtaimCTraceBo
   qtaimCTraceBondPath[hPath, bcp, 1, 0.02, 5]["terminusAtom0Based"] == -1 && Length[qtaimCTraceBondPath[hPath, bcp, 1, 0.02, 5]["path"]] == 5,
   "a bond path from a handle, and one cut short at five points"];
 qtaimCDestroyWfn[hPath];
-assertTrue[failCode[qtaimCTraceBondPath[specH2p, bcp, 1, 0.0, 400]] === -1 && failCode[qtaimCTraceBondPath[specH2p, bcp, 1, 0.02, 1]] === -1 &&
-  FailureQ[qtaimCTraceBondPath[specH2p, bcp, 1, 0.02, 10^8]] && FailureQ[qtaimCTraceBondPath[specH2p, bcp, 2^31, 0.02, 400]] &&
-  FailureQ[qtaimCTraceBondPath[specH2p, bcp, 1, "x", 400]], "bond path argument refusals"];
+assertTrue[failCode[qtaimCTraceBondPath[specH2p, bcp, 1, 0.0, 400]] === -1 && failCode[qtaimCTraceBondPath[specH2p, bcp, 1, -0.02, 400]] === -1 &&
+  AllTrue[{1, 0, -5, -2^31, 10^8}, FailureQ[qtaimCTraceBondPath[specH2p, bcp, 1, 0.02, #]] &&
+    qtaimCTraceBondPath[specH2p, bcp, 1, 0.02, #][[1]] === "InvalidArgument" &] &&
+  Length[qtaimCTraceBondPath[specH2p, bcp, 1, 0.02, 2]["path"]] == 2 &&
+  FailureQ[qtaimCTraceBondPath[specH2p, bcp, 2^31, 0.02, 400]] && FailureQ[qtaimCTraceBondPath[specH2p, bcp, 1, "x", 400]],
+  "bond path argument refusals: C refuses a step that is not positive (-1); the bridge refuses fewer than two points, more than 10^7 and integers beyond int32"];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* 5. Basins: qtaim_integrate_basins_sym and _tol                                                                 *)
@@ -393,6 +397,9 @@ assertTrue[failCode[qtaimCIntegrateBasinsTol[specH2p, 10, 16, 0.0, 1.*^-5, 0]] =
 assertTrue[FailureQ[qtaimCIntegrateBasinsSym[specH2p, 10, 16, 20, 0, 1, 1, 9, $ProcessorCount]] && FailureQ[qtaimCIntegrateBasinsSym[specH2p, 2^31, 16, 20, 0]] &&
   FailureQ[qtaimCIntegrateBasinsTol[specH2p, 10, 16, "x", 1.*^-5, 0]] && FailureQ[qtaimCIntegrateBasinsTol[specH2p, 10, 16, 5.*^-5, 1.*^-5, 0, 2, 2^31]],
   "a backend that C does not know, and integers beyond int32, are refused before C"];
+assertTrue[AllTrue[{2, -1, 3}, FailureQ[qtaimCIntegrateBasinsSym[specH2p, 6, 8, 8, 0, #]] &] &&
+  AllTrue[{0, 1}, AssociationQ[qtaimCIntegrateBasinsSym[specH2p, 4, 8, 8, 0, #]] &],
+  "symMode is 0 or 1, as enum qtaim_sym_mode says; the bridge refuses other values before C"];
 
 (* handles in the calls that took a spec: a handle made from a spec, and one read back from a Wide-WFN, whose nuclei the
    bridge reads from a temporary Wide-WFN *)

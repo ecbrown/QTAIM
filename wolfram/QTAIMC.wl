@@ -63,9 +63,9 @@ qtaimCSetActive2RDM::usage = "qtaimCSetActive2RDM[handle, <|\"nInact\", \"inactI
 qtaimCSetXCMetadata::usage = "qtaimCSetXCMetadata[handle, tier, truncResidual, lambdaC] calls qtaim_wfn_set_xc_metadata and gives its status.";
 qtaimCWriteWideWfn::usage = "qtaimCWriteWideWfn[source, path] calls qtaim_wfn_write_wide_wfn and gives its status.";
 qtaimCWriteWFX3::usage = "qtaimCWriteWFX3[source, path] calls qtaim_wfn_write_wfx3 and gives its status.";
-qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path from the bond point bcpXYZ (dirSign negative: the other way) and gives the path, at most maxSteps points, and the 0-based atom where it ends (-1: none). maxSteps is at most 10^7 here, and C refuses fewer than 2.";
-qtaimCIntegrateBasinsSym::usage = "qtaimCIntegrateBasinsSym[source, nTheta, nPhi, nRad, computeIQA, symMode, unfold, backend, nThreads] calls qtaim_integrate_basins_sym and gives the status, the atoms and the sums. Since libqtaim 1.7.1 every atom is integrated and written, whatever symMode (1 maximal, 0 C1) and unfold are: both are passed on and have no effect, and nUniqueComputed is the number of atoms. nThreads defaults to $ProcessorCount.";
-qtaimCIntegrateBasinsTol::usage = "qtaimCIntegrateBasinsTol[source, nTheta, nPhi, tolN, tolL, computeIQA, backend, nThreads] calls qtaim_integrate_basins_tol and gives the status, the atoms (as qtaimCIntegrateBasinsSym) and the radial error report of each. nThreads defaults to $ProcessorCount.";
+qtaimCTraceBondPath::usage = "qtaimCTraceBondPath[source, bcpXYZ, dirSign, stepBohr, maxSteps] calls qtaim_trace_bond_path from the bond point bcpXYZ (dirSign negative: the other way) and gives the path, at most maxSteps points, and the 0-based atom where it ends (-1: none). maxSteps runs from 2, the least that C takes, to 10^7.";
+qtaimCIntegrateBasinsSym::usage = "qtaimCIntegrateBasinsSym[source, nTheta, nPhi, nRad, computeIQA, symMode, unfold, backend, nThreads] calls qtaim_integrate_basins_sym and gives the status, the atoms and the sums. Since libqtaim 1.7.1 every atom is integrated and written, whatever symMode (1 maximal, 0 C1, the only values) and unfold are: both are passed on and have no effect, and nUniqueComputed is the number of atoms. nThreads defaults to $ProcessorCount.";
+qtaimCIntegrateBasinsTol::usage = "qtaimCIntegrateBasinsTol[source, nTheta, nPhi, tolN, tolL, computeIQA, backend, nThreads] calls qtaim_integrate_basins_tol and gives the status, the atoms (as qtaimCIntegrateBasinsSym) and, for each atom, the fields of qtaim_basin_error: the radial errors of N and L, the number of points and the number of unconverged panels. nThreads defaults to $ProcessorCount.";
 
 Begin["`Private`"];
 
@@ -875,9 +875,9 @@ qtaimCTraceBondPath[source : _Association | _qtaimCWfnHandle, bcpXYZ_?vec3Q, dir
   source,
   Function[{ptr},
     Module[{pPath, pTerm, n},
-      If[!(int32Q[dirSign] && realQ[stepBohr] && -2147483648 <= maxSteps <= 10^7),
+      If[!(int32Q[dirSign] && realQ[stepBohr] && 2 <= maxSteps <= 10^7),
         Return[Failure["InvalidArgument", <|"Function" -> "qtaimCTraceBondPath"|>], Module]];
-      pPath = allocZeroDouble[3 * Max[2, maxSteps]];
+      pPath = allocZeroDouble[3 maxSteps];
       pTerm = allocZeroInt32[1];
       n = ffi["traceBondPath"][ptr, allocDouble[bcpXYZ], dirSign, N[stepBohr], maxSteps, pPath, pTerm];
       If[n < 0, Return[Failure["CBondPathError", <|"Code" -> n|>], Module]];
@@ -914,7 +914,8 @@ qtaimCIntegrateBasinsSym[source : _Association | _qtaimCWfnHandle, nTheta_Intege
   source,
   Function[{wfnPtr},
     Module[{ctx, n, pAt, pU, pDelta, pSum, rc, s},
-      If[!AllTrue[{nTheta, nPhi, nRad, computeIQA, symMode, unfold}, int32Q],
+      (* symMode is enum qtaim_sym_mode, QTAIM_SYM_C1 0 or QTAIM_SYM_MAXIMAL 1 *)
+      If[!(AllTrue[{nTheta, nPhi, nRad, computeIQA, unfold}, int32Q] && MemberQ[{0, 1}, symMode]),
         Return[Failure["InvalidArgument", <|"Function" -> "qtaimCIntegrateBasinsSym"|>], Module]];
       ctx = newCtx[backend, nThreads];
       If[FailureQ[ctx], Return[ctx, Module]];
