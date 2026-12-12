@@ -1092,13 +1092,14 @@ qtaimCSearchCriticalPoints[spec : _Association | _qtaimCWfnHandle, rhoFloor_: 0.
 ];
 
 qtaimCCartoonEval[spec_Association, lmax_Integer, pts_List, derivOrder_Integer: 2, options_Association: <||>,
-  backend_Integer: 2, nThreads_Integer: 2] := Module[{vals, result},
+  backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{vals, result},
   vals = {lmax, 0, N[Lookup[options, "rhoFloor", 0.]], N[Lookup[options, "boxMargin", 0.]], N[Lookup[options, "ratio", 0.]]};
   If[!(AllTrue[Take[vals, {3, 5}], NumericQ[#] && Element[#, Reals] &] && -2147483648 <= lmax <= 2147483647 &&
         MemberQ[{0, 1, 2}, derivOrder] && MatchQ[pts, {{_?NumericQ, _?NumericQ, _?NumericQ} ...}]),
     Return[Failure["InvalidCartoonInput", <|"lmax" -> lmax, "options" -> options, "derivOrder" -> derivOrder|>], Module]];
   result = withCWfn[spec, Function[{wfnPtr}, Module[{ctx, pOpt, pStatus, cart, status, nPts, pPts, pRho, pGrad, pHess, rc, rhoL, gradL, hessL},
-    ctx = ffi["ctxCreate"][backend, nThreads];
+    ctx = newCtx[backend, nThreads];
+    If[FailureQ[ctx], Return[ctx, Module]];
     pOpt = RawMemoryExport[{vals}, cartoonOptionsFFIType];
     pStatus = allocZeroInt32[1];
     cart = ffi["cartoonBuildWfn"][ctx, wfnPtr, pOpt, pStatus];
@@ -1125,12 +1126,13 @@ qtaimCCartoonEval[spec_Association, lmax_Integer, pts_List, derivOrder_Integer: 
 ];
 
 qtaimCSearchCriticalPointsCartoon[spec_Association, lmax_Integer: 0, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
-  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := Module[{result},
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: $ProcessorCount] := Module[{result},
   If[!(NumericQ[rhoFloor] && NumericQ[boxMargin] && 1 <= maxCPs <= 2147483647 && -2147483648 <= lmax <= 2147483647 &&
         -2147483648 <= maxRounds <= 2147483647),
     Return[Failure["InvalidCartoonSearchInput", <|"lmax" -> lmax, "maxCPs" -> maxCPs, "maxRounds" -> maxRounds|>], Module]];
   result = withCWfn[spec, Function[{wfnPtr}, Module[{ctx, pOpt, pCart, pCPs, pRep, pCRep, rc, rep, crep, nW, cps},
-    ctx = ffi["ctxCreate"][backend, nThreads];
+    ctx = newCtx[backend, nThreads];
+    If[FailureQ[ctx], Return[ctx, Module]];
     pOpt = RawMemoryExport[{{N[rhoFloor], N[boxMargin], maxRounds, 0}}, cpSearchOptionsFFIType];
     pCart = RawMemoryExport[{{lmax, 0, 0., 0., 0.}}, cartoonOptionsFFIType];
     pCPs = RawMemoryExport[ConstantArray[zeroFFIStruct[cpFFIType], maxCPs], cpFFIType];

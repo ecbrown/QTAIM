@@ -325,6 +325,15 @@ defaultThreads[f_] := Cases[DownValues[f], Verbatim[Optional][Verbatim[Pattern][
 assertTrue[defaultThreads[qtaimCIntegrateBasinsSym] === {$ProcessorCount} && defaultThreads[qtaimCIntegrateBasinsTol] === {$ProcessorCount},
   "the default thread count of the sym and tol calls is $ProcessorCount: " <>
     ToString[InputForm[{defaultThreads[qtaimCIntegrateBasinsSym], defaultThreads[qtaimCIntegrateBasinsTol], $ProcessorCount}]]];
+(* and so does every other thread argument of the bridge that has a default: the older calls and the cartoon calls
+   (the symbol is not evaluated, so that a name that has a value cannot get in the way) *)
+threadDefaultsOf[name_String] := DeleteDuplicates[Cases[ToExpression[name, InputForm, Function[s, DownValues[s], HoldAll]],
+  Verbatim[Optional][Verbatim[Pattern][s_Symbol, _], v_] /; SymbolName[s] === "nThreads" :> v, Infinity]];
+withThreadDefault = Select[Association[Map[StringReplace[#, "QTAIMC`" -> ""] -> threadDefaultsOf[#] &, Names["QTAIMC`qtaimC*"]]],
+  # =!= {} &];
+assertTrue[Length[withThreadDefault] >= 16 && AllTrue[Values[withThreadDefault], # === {$ProcessorCount} &] &&
+  KeyExistsQ[withThreadDefault, "qtaimCCartoonEval"] && KeyExistsQ[withThreadDefault, "qtaimCSearchCriticalPointsCartoon"],
+  "every thread default of the bridge is $ProcessorCount: " <> ToString[InputForm[withThreadDefault]]];
 atomKeys = {"N", "q", "dipole", "volume", "G", "K", "L", "EVirial"};
 atomDiff[a_, b_] := Max[Abs[Flatten[Lookup[a, atomKeys]] - Flatten[Lookup[b, atomKeys]]]];
 
@@ -333,24 +342,44 @@ atomDiff[a_, b_] := Max[Abs[Flatten[Lookup[a, atomKeys]] - Flatten[Lookup[b, ato
    tol_L 1e-5, qtaim_integrate_basins_tol compute. It takes minutes, for it needs 1620 rays and 2e5 points however loose
    the tolerance. *)
 adP = qtaimIntegrateAtomAdaptive[wfnP, 0, 6, 8, 5.*^-5, 3.*^-3, 400000, 0];
+cAdP = qtaimCIntegrateAtomAdaptive[specP, 0, 6, 8, 5.*^-5, 3.*^-3, 400000, 0];
 symP = qtaimCIntegrateBasinsSym[specP, 6, 8, 20, 0];
-assertTrue[AssociationQ[symP] && symP["status"] == 0 && adP["report"]["converged"] == 1 && symP["nUniqueComputed"] == 1 &&
+(* The orbital mixes s and p, so the nucleus, the one attractor that the call lists, is not a critical point of this
+   density, which has two maxima beside it. libqtaim 1.11.0 checks that a listed attractor is a maximum and does not call
+   the basin converged otherwise: converged is 0 in the adaptive call and the status is QTAIM_ERR_CONVERGE (-6), with
+   every result present, in the sym and tol calls. The native adaptive call has no such check; its values are those of C
+   all the same. *)
+assertTrue[AssociationQ[symP] && symP["status"] == -6 && cAdP["report"]["converged"] == 0 && symP["nUniqueComputed"] == 1 &&
   Length[symP["atoms"]] == 1 && atomDiff[symP["atoms"][[1]], adP] < 1.*^-11 && symP["atoms"][[1]]["atomIndex"] == 0 &&
   symP["atoms"][[1]]["nuclearCharge"] == adP["nuclearCharge"] && symP["atoms"][[1]]["center"] == adP["center"] &&
   Abs[symP["populationClosureResidual"] - (adP["N"] - 2.)] < 1.*^-11 && Abs[symP["lagrangianSum"] - adP["L"]] < 1.*^-11 &&
   Abs[symP["maxAbsL"] - Abs[adP["L"]]] < 1.*^-11,
-  "qtaim_integrate_basins_sym of one atom against qtaimIntegrateAtomAdaptive: " <> ToString[InputForm[{symP, adP}]]];
+  "qtaim_integrate_basins_sym of one atom against qtaimIntegrateAtomAdaptive: " <> ToString[InputForm[{symP, adP, cAdP["report"]}]]];
 assertTrue[Abs[symP["atoms"][[1]]["N"] - 2.] < 1.*^-3 && nanQ[symP["atoms"][[1]]["VIQA"]] && nanQ[symP["atoms"][[1]]["EIQA"]] &&
   !nanQ[0.] && !nanQ[1.5] && nanQ[symP["totalEIQA"]],
   "the two electrons of the atom; without IQA the energies V_IQA and E_IQA are NaN: " <> ToString[InputForm[symP]]];
 tolP = qtaimCIntegrateBasinsTol[specP, 6, 8, 5.*^-5, 1.*^-5, 0];
-assertTrue[AssociationQ[tolP] && tolP["status"] == 0 && atomDiff[tolP["atoms"][[1]], adP] < 1.*^-11 &&
+assertTrue[AssociationQ[tolP] && tolP["status"] == -6 && atomDiff[tolP["atoms"][[1]], adP] < 1.*^-11 &&
   tolP["atoms"][[1]]["center"] == adP["center"] && bitEqual[tolP["atoms"], symP["atoms"]] &&
   tolP["errors"][[1]]["nPoints"] == adP["report"]["nPoints"] &&
   Abs[tolP["errors"][[1]]["radialErrorN"] - adP["report"]["radialErrorN"]] < 1.*^-12 &&
   Abs[tolP["errors"][[1]]["radialErrorL"] - adP["report"]["radialErrorL"]] < 1.*^-12 &&
   tolP["errors"][[1]]["nUnconvergedPanels"] == adP["report"]["nUnconvergedPanels"],
   "qtaim_integrate_basins_tol of one atom against qtaimIntegrateAtomAdaptive: " <> ToString[InputForm[{tolP, adP["report"]}]]];
+
+(* a density whose maximum is the nucleus (the s orbital alone): the basin is converged, the status is 0, and the records
+   of the sym and tol calls hold the values of the adaptive call of C bit for bit (the records against its flat array) *)
+specS = Join[specP, <|"noC" -> {{1., 0., 0., 0.}}|>];
+cAdS = qtaimCIntegrateAtomAdaptive[specS, 0, 6, 8, 5.*^-5, 3.*^-3, 400000, 0];
+symS = qtaimCIntegrateBasinsSym[specS, 6, 8, 20, 0];
+tolS = qtaimCIntegrateBasinsTol[specS, 6, 8, 5.*^-5, 1.*^-5, 0];
+assertTrue[cAdS["report"]["converged"] == 1 && symS["status"] == 0 && tolS["status"] == 0 &&
+  bitEqual[Lookup[symS["atoms"][[1]], atomKeys], Lookup[cAdS, atomKeys]] && bitEqual[tolS["atoms"], symS["atoms"]] &&
+  Abs[symS["atoms"][[1]]["N"] - 2.] < 1.*^-3 && tolS["errors"][[1]]["nPoints"] == cAdS["report"]["nPoints"] &&
+  sameDouble[tolS["errors"][[1]]["radialErrorN"], cAdS["report"]["radialErrorN"]] &&
+  sameDouble[tolS["errors"][[1]]["radialErrorL"], cAdS["report"]["radialErrorL"]],
+  "a basin whose attractor is the nucleus is converged: status 0, the values of the adaptive call of C: " <>
+    ToString[InputForm[{symS["status"], tolS["status"], firstDiff[Lookup[symS["atoms"][[1]], atomKeys], Lookup[cAdS, atomKeys]], cAdS["report"]}]]];
 
 (* two atoms (H2+): the decoded records of the sym call equal the flat call bit for bit, atom by atom, with their
    nuclear charges and centers *)
@@ -447,7 +476,8 @@ qtaimCDestroyWfn[hAll];
 qtaimCDestroyWfn[hSpec];
 
 (* every call that makes a context refuses a backend that C does not know, with a Failure and no call of C: the older
-   calls as well as the new ones (C would take a NULL context and run serially); points that are wrong are refused first *)
+   calls, the cartoon calls and the new ones (C would take a NULL context and run serially); points that are wrong are
+   refused first *)
 badBackend = {
   qtaimCEvalDensityBatch[specH2p, ptsRT, 0, 0, 9, $ProcessorCount],
   qtaimCEvalMaxwellFieldsBatch[specH2p, ptsRT, 0, 9, $ProcessorCount],
@@ -459,8 +489,10 @@ badBackend = {
   qtaimCIntegrateDensityBasinsFlowSym[specH2p, "C1", 4, 9, $ProcessorCount],
   qtaimCIntegrateBasins[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
   qtaimCIntegrateBasinsZeroODE[specH2p, 6, 8, 8, 0, 9, $ProcessorCount],
-  qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 4.8, 8, 2, 9, $ProcessorCount]};
-assertTrue[Length[badBackend] == 11 && AllTrue[badBackend, FailureQ[#] && #[[1]] === "CContextCreationFailed" &],
+  qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 4.8, 8, 2, 9, $ProcessorCount],
+  qtaimCCartoonEval[specH2p, 0, {{0., 0., 0.5}}, 2, <||>, 9, $ProcessorCount],
+  qtaimCSearchCriticalPointsCartoon[specH2p, 0, 0., 0., 0, 64, 9, $ProcessorCount]};
+assertTrue[Length[badBackend] == 13 && AllTrue[badBackend, FailureQ[#] && #[[1]] === "CContextCreationFailed" &],
   "a backend that C refuses gives a Failure from every call that makes a context: " <>
     ToString[InputForm[Map[If[FailureQ[#], #[[1]], Head[#]] &, badBackend]]]];
 assertTrue[FailureQ[qtaimCEvalDensityBatch[specH2p, {{0.0, 0.0}}, 0, 0, 9, $ProcessorCount]] &&
