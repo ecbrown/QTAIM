@@ -1,8 +1,8 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.11.0-16-g61735a6-dirty",
- "conventions_sha256": "a1d4d3a2470e98697b26c90e87571e9865b81fe1e650bd4f279a8ea06465cb98",
+ "qtaim": "v1.11.0-40-g38b04c3-dirty",
+ "conventions_sha256": "2e209794257a593a0882dcc656a1f26380b3d37f644c8de541b8400508347241",
  "preview": false,
  "sections": [
   "calculation",
@@ -2420,7 +2420,20 @@
     "record": "reviews/essay-bader-woodward-hoffmann.md"
    },
    "problems": []
+  },
+  {
+   "slug": "first-principles",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "First Principles: Three Axioms for the Atom in a Molecule",
+   "source": "site/articles/first-principles.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/first-principles.md"
+   },
+   "problems": []
   }
  ],
- "text_pages": 89
+ "text_pages": 90
 }

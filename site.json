@@ -5,7 +5,12 @@
     "https://ecbrown.github.io/QTAIM/"
   ],
   "rfwb_default": "~/src/rfwb",
-  "shared_assets": ["bg-calc", "fonts", "home-graphs", "vendor"],
+  "shared_assets": [
+    "bg-calc",
+    "fonts",
+    "home-graphs",
+    "vendor"
+  ],
   "shared_js": [
     "scene-render.js",
     "rfwb-views.js",
@@ -1491,7 +1496,7 @@
         "record": "reviews/qa-dyadic-half.md"
       }
     },
-{
+    {
       "slug": "glossary",
       "section": "background",
       "origin": "qtaim",
@@ -3884,7 +3889,7 @@
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/first-principles.md"
       }
     }

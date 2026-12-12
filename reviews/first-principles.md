@@ -62,3 +62,17 @@ computation where it makes a numerical claim.
 | F39 | FP-18 bundles nonvacuity | Applied: `basin_meets_hypotheses` added to the evidence. |
 | F42 | FP-26 status lean overstates | Applied: status argued, with the algebraic core in Lean. |
 | F45 | the axioms are tailored | Not an error; answered in the new section 11.2 and kept as the stated limit of the page. |
+
+## Full review (2026-12-12): Wolfram AI gpt-5.4, ten rounds; published by maintainer decision
+
+Reader: the Wolfram AI (gpt-5.4, through Wolfram AI Access), given the page source, the rules, the register, the approved
+theorem names, the Lean statements, the exact-check script and output, and extracts of the cited site pages. Rounds 1 to 10
+each returned CHANGES REQUIRED. Real findings were applied each round (signature of the Beltrami check, order of the nucleus
+flux, C^3 regularity, hypotheses of the basin and index statements, the spacetime Gauss formula, the split of FP-04 into a
+Lean-checked part and an argued part, the scope of the heavy-hydride numbers, the status wording). Findings that were wrong
+were answered: the hydrogen example (exact and numerical integration agree with the page), the claim that the Maxwell stress is
+not invertible for a pure electric field (its eigenvalues are plus and minus sqrt((E^2-B^2)^2+4(E.B)^2)/8pi), and the proof
+labels of FP-41 and of the other claims (the builder labels by full theorem name). The last round left five wording findings,
+four of which were applied after it.
+The reviewer therefore did not return a clean PASS. The maintainer decided on 2026-12-12 to publish the page anyway; the page
+states this in its status paragraph. A reading by a human or a second independent reviewer is still wanted.
