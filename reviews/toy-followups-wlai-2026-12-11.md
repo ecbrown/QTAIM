@@ -4,6 +4,12 @@
 round 3 on a reading of the instruction for the ports that was stated in the prompt of that round (see "A correction to the prompt"
 below); the code was not changed to meet the findings that kept it from passing in rounds 1 and 2.
 
+**A later change.** After this review, Codex reviewed the same branch and found defects in the two C programs of part A
+(`reviews/toy-followups-codex-2026-12-11.md`). `check_article.c` was then rewritten on libexpat, in place of its hand-written XML
+reader, and `check_report.c` was rewritten. The PASS of part A is therefore the verdict on the programs of commit dc390bd and before,
+not on the programs now in `dev/toyweb`; the Wolfram AI reviewed those in the record of the Codex review. Parts B, C and D are as
+they were.
+
 The reviewer is a language model (Wolfram AI Access, `LLMSynthesize`, model `gpt-5-mini`, run through the review server of
 the project). It ran nothing: it read the text that was inlined into its prompt, and its answers are judgments of that text, not
 runs. Every finding was judged by the author against the code; the author's own test results were part of each package.
