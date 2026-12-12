@@ -52,6 +52,38 @@
   function planeColumns(plane) { return Math.round(plane.shape[1]); }
   function planeValue(plane, row, column) { return plane.values[row * planeColumns(plane) + column]; }
 
+  // Water is drawn with the oxygen above the hydrogens. The signs of a plane's axes come from the symmetry analysis
+  // and carry no meaning; where the maximum of a water plane's lower half is more than twice that of its upper half
+  // (the oxygen below the center line), v is reversed, which reverses the second axis and the order of the rows.
+  // The plane, its samples and everything drawn on it are unchanged.
+  function isWater(caseRecord) { return /^h2o\b/i.test(String((caseRecord && caseRecord.label) || "")); }
+
+  function uprightPlane(plane) {
+    const rows = planeRows(plane);
+    const columns = planeColumns(plane);
+    let below = -Infinity;
+    let above = -Infinity;
+    for (let row = 0; row < rows; row += 1) {
+      if (2 * row === rows - 1) continue;
+      for (let column = 0; column < columns; column += 1) {
+        const value = planeValue(plane, row, column);
+        if (2 * row < rows - 1) below = Math.max(below, value);
+        else above = Math.max(above, value);
+      }
+    }
+    if (!(below > 2 * above)) return plane;
+    const values = [];
+    for (let row = rows - 1; row >= 0; row -= 1) {
+      for (let column = 0; column < columns; column += 1) values.push(planeValue(plane, row, column));
+    }
+    return Object.assign({}, plane, {
+      axes: [plane.axes[0], plane.axes[1].map((component) => -component)],
+      v_range_bohr: [-plane.v_range_bohr[1], -plane.v_range_bohr[0]],
+      values,
+      v_reversed: true
+    });
+  }
+
   function interpolate(a, b, valueA, valueB, level) {
     const denominator = valueB - valueA;
     const fraction = denominator === 0 ? 0.5 : Math.max(0, Math.min(1, (level - valueA) / denominator));
@@ -683,7 +715,10 @@
     const details = [
       `Slice label: ${plane.label || `plane ${planeIndex + 1}`} (sampled reference slice).`,
       `Field: ${label}; unit: ${plane.unit || "not recorded"}.`,
-      `Archived grid: ${planeRows(plane)} rows × ${planeColumns(plane)} columns; values are shown in their recorded row-major order.`
+      plane.v_reversed
+        ? `Archived grid: ${planeRows(plane)} rows × ${planeColumns(plane)} columns; the rows are shown in reverse order, `
+          + "with the second axis reversed, so that the oxygen is on top."
+        : `Archived grid: ${planeRows(plane)} rows × ${planeColumns(plane)} columns; values are shown in their recorded row-major order.`
     ];
     appendSampleProvenance(details, plane, options);
     const ias = traceIasPlane(plane, options.ias);
@@ -782,7 +817,8 @@
     const previousLabel = state.selectedLabel;
     state.caseRecord = caseRecord || {};
     state.options = normalizedOptions(caseRecord, options);
-    const planes = state.options.planes.filter(validPlane);
+    const planes = state.options.planes.filter(validPlane)
+      .map((plane) => (isWater(caseRecord) ? uprightPlane(plane) : plane));
     state.planes = planes;
     if (!planes.length) {
       state.selectedLabel = "";

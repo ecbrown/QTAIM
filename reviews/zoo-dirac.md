@@ -195,3 +195,11 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
 - **sha256:** before this realignment `41e0c2fef3ee50ec6de8fd884cdedae563b4f280197a30b6495716089aec0c04`; after `2855d2004030086d881a54571e86d63c84ba4964cbfc06d3c51d3d9d1131e23b`.
 - Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
 - quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS, for sha256 `2855d2004030086d881a54571e86d63c84ba4964cbfc06d3c51d3d9d1131e23b`. The changes are names, spellings and the title suffix only; the agent confirmed that the diff changes no claim, number, equation, opening or framing, that names follow the standard, that the spelling is American, and that the page builds with 0 problems.
+
+**Change after review (2026-12-12, maintainer: water is drawn with the oxygen on top):** the signs of a plane's axes
+come from the symmetry analysis and carry no meaning. For water, the contour renderer (`site/assets/dirac-zoo-contours.js`)
+now reverses the second axis of a plane, and shows its rows in reverse order, when the maximum of the lower half is more
+than twice that of the upper half. That is the oxygen below the center line. The plot's note says so for those planes.
+A Node check against the archived scenes found that the eight water molecular planes flip (cases 149 to 154, 246 and
+248). Every sample keeps its value exactly and its position to 9e-16 bohr. No other molecule's plane changes. The
+archived scene files are unchanged.
