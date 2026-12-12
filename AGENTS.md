@@ -110,6 +110,7 @@ For the current Direction 1 Mori–Zwanzig/QTAIM calculation state and ordered r
   version.
 - **Numerics:** analytic derivatives, with finite differences only as checks; adaptive integration before fixed grids.
 - **Builds:** CMake defaults to `RelWithDebInfo` (optimized, with debug symbols). Configure `Debug` only to debug.
+  On Linux, build with Clang (`-DCMAKE_C_COMPILER=clang`) for its speed; GCC and icx remain tested compilers.
 - **Honest output:** report the sum of N(Ω) minus N, and each atom's L(Ω), as computed. Never force closure, smooth a
   result, or fill in a value.
 
