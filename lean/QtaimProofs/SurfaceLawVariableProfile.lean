@@ -20,7 +20,7 @@ makes the angle `ã(‖x‖)` with the radial direction at every point where the
 * `exists_flow`: a strictly increasing global solution of `ψ' = κ(ψ)` when `κ` is continuous and bounded between two
   positive numbers.
 * `triWave` and its derivatives: continuity, bounds, slope `±1` and smoothness off the creases.
-* `RadialAngle.of_limit`: the radial-angle identity passes to the limit along frontier points.
+* `inner_eq_cos_of_tendsto`: the radial-angle identity passes to the limit along points that tend to a frontier point.
 * `radialAngle_varProfile`: the radial angle of the profile region at every frontier point, the creases and the poles
   included, from the identity at the smooth points.
 -/
