@@ -634,6 +634,11 @@ int32_t qtaim_cps_search_ext(
     qtaim_cp_search_report *report,
     qtaim_cps_ext *ext)
 {
+    if (ext) { /* the three counts are results of this search: it sets them, from zero, whatever they held */
+        ext->n_eval = 0;
+        ext->n_seed_refused = 0;
+        ext->n_face_refused = 0;
+    }
     if (!src || !src->eval || src->n_scratch < 0 || src->n_centers < 1 || !src->center_xyz || src->n_extra_seeds < 0 ||
         (src->n_extra_seeds > 0 && !src->extra_seed_xyz) || src->n_mirror_planes < 0 ||
         (src->n_mirror_planes > 0 && (!src->mirror_point || !src->mirror_normals)) || max_cps < 0 ||

@@ -726,7 +726,9 @@ static void qtaim_cart_sample_worker(qtaim_int begin, qtaim_int end, int32_t tid
     (void)tid;
     const qtaim_cart_job *jb = (const qtaim_cart_job *)arg;
     const int32_t n = jb->part->n;
-    double *scratch = (double *)malloc((size_t)(jb->src->n_scratch > 0 ? jb->src->n_scratch : 1) * sizeof(double));
+    /* every scratch of the density callback in this module comes from qtaim_cps_scratch_new: n_scratch doubles and,
+     * after them, the call counter of the search, which the direct calls of the callback here leave alone */
+    double *scratch = qtaim_cps_scratch_new(jb->src);
     double *work = (double *)malloc((size_t)(2 * n) * sizeof(double));
     double *val = (double *)malloc((size_t)jb->n_ang * sizeof(double));
     for (qtaim_int k = begin; k < end; ++k) {
@@ -827,7 +829,7 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
     rho0 = (double *)calloc((size_t)n_atoms, sizeof(double));
     nr = (int32_t *)calloc((size_t)n_atoms, sizeof(int32_t));
     done = (char *)calloc((size_t)n_atoms, 1);
-    scratch0 = (double *)malloc((size_t)(src->n_scratch > 0 ? src->n_scratch : 1) * sizeof(double));
+    scratch0 = qtaim_cps_scratch_new(src);
     if (!n_max_a || !rho0 || !nr || !done || !scratch0) { rc = QTAIM_ERR_NOMEM; goto fail; }
     /* the density is not asked for beyond the search box: a sphere about a centre reaches at most to the nearest face */
     double box_lo[3], box_hi[3];
@@ -1105,7 +1107,7 @@ static void qtaim_cart_valid_worker(qtaim_int begin, qtaim_int end, int32_t tid,
 {
     (void)tid;
     qtaim_cart_valid *v = (qtaim_cart_valid *)arg;
-    double *scratch = (double *)malloc((size_t)(v->src->n_scratch > 0 ? v->src->n_scratch : 1) * sizeof(double));
+    double *scratch = qtaim_cps_scratch_new(v->src);
     for (qtaim_int i = begin; i < end; ++i) {
         if (!scratch) {
             v->status[i] = QTAIM_ERR_NOMEM;
