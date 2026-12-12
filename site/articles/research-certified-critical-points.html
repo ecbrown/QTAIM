@@ -1,10 +1,10 @@
-<title>Scope of QTAIM critical-point certificates in separate research code · QTAIM</title>
+<title>Scope of AIM critical-point certificates in separate research code · AIM</title>
 <meta name="description" content="A research-code interval search illustrated on seven stored wavefunctions. The results are separate from libqtaim’s local sampled critical-point flag and do not establish completeness for arbitrary densities."/>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Certified Topology &amp; Spacetime Critical Points</div>
-  <h1>Scope of QTAIM critical-point certificates in separate research code</h1>
-  <p class="lede">The interval-Newton results on this page come from separate research code and cover seven stored wavefunctions. They are not certificates produced by libqtaim. The library’s <code>certified</code> flag is a local sampled test with no completeness guarantee; for LiH, the library search reports three points while an independent search found four additional points.</p>
+  <h1>Scope of AIM critical-point certificates in separate research code</h1>
+  <p class="lede">What do interval-Newton certificates and the library’s <code>certified</code> flag each establish about the critical points of the electron density? The critical points and gradient paths of the selector field, here the electron density, form the molecular graph of the atoms, so a missing critical point changes the graph. The interval-Newton results on this page come from separate research code and cover seven stored wavefunctions. They are not certificates produced by libqtaim. The library’s <code>certified</code> flag is a local sampled test with no completeness guarantee; for LiH, the library search reports three points while an independent search found four additional points.</p>
 </header>
   <p class="audit-scope"><b>Scope:</b> the certificate claims apply only to the named stored densities and the separate interval code described here. They do not promote libqtaim’s local sampled flag to a proof or establish completeness for other wavefunctions.</p>
 
@@ -12,9 +12,9 @@
   <b>Overview of this research paper</b>
   <ol>
     <li><a href="#sec1">Why Poincaré–Hopf alone is not a completeness proof</a></li>
-    <li><a href="#sec2">Theorem 1: Primitive-rescaled Krawczyk contraction and whole-space ℝ³ far-field completeness</a></li>
-    <li><a href="#sec3">Certified benchmark results on seven ab initio densities and the Li₂ far-field zero</a></li>
-    <li><a href="#sec4">Theorem 2: Invariant 4×4 spacetime critical points (4, σ) in exploding H₄³⁺</a></li>
+    <li><a href="#sec2">Primitive-rescaled Krawczyk contraction and whole-space ℝ³ far-field completeness (Theorem 1)</a></li>
+    <li><a href="#sec3">Separate research-code results on seven stored densities and the Li₂ far-field zero</a></li>
+    <li><a href="#sec4">Invariant 4×4 spacetime critical points (4, σ) in exploding H₄³⁺ (Theorem 2)</a></li>
     <li><a href="#refs">References</a></li>
   </ol>
 </nav>
@@ -25,7 +25,7 @@
 </section>
 
 <section class="prose-sec" id="sec2">
-  <h2>2. Theorem 1: Primitive-rescaled Krawczyk contraction and whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> far-field completeness</h2>
+  <h2>2. Primitive-rescaled Krawczyk contraction and whole-space <math><msup><mi>ℝ</mi><mn>3</mn></msup></math> far-field completeness (Theorem 1)</h2>
   <p>Direct interval evaluation of <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐗</mi><mo stretchy="false">)</mo></mrow></math> over outer boxes fails because <math><mrow><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>∼</mo><msup><mi>e</mi><mrow><mo>−</mo><mn>2</mn><msub><mi>α</mi><mtext>min</mtext></msub><msup><mrow><mo stretchy="false">|</mo><mi>𝐫</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></msup></mrow></math> varies on the tiny length scale <math><mrow><mn>1</mn><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><msub><mi>α</mi><mtext>min</mtext></msub><mi>d</mi><mo stretchy="false">)</mo></mrow></math> at distance <math><mi>d</mi></math>, causing severe interval dependency blowup. On each search box <math><mi>𝐗</mi></math>, we factor the slowest Gaussian exponent <math><msub><mi>α</mi><mtext>min</mtext></msub></math> (centered at its nearest carrier nucleus <math><msub><mi>𝐎</mi><mi>X</mi></msub></math>) analytically out of every primitive <i>before</i> forming intervals:</p>
 
   <div class="eq-box">
@@ -87,11 +87,11 @@
     </table>
   </div>
 
-  <p>Notably, in <math><msub><mtext>Li</mtext><mn>2</mn></msub></math>, tiny <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math> symmetry-breaking <math><msub><mi>p</mi><mi>x</mi></msub></math>, <math><msub><mi>p</mi><mi>y</mi></msub></math> coefficients stored in the wavefunction file allow the outer <code>sp</code> shell to vanish simultaneously across all three occupied orbitals at <math><mrow><mn>2.7</mn><mo>×</mo><msup><mn>10</mn><mn>16</mn></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, creating a genuine <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> minimum that no seeded search could suspect and proving why far-field hypotheses must be checked rather than assumed. (Interval Krawczyk methods themselves are classical; this work establishes their whole-space QTAIM application without making priority claims beyond the literature searched.)</p>
+  <p>Notably, in <math><msub><mtext>Li</mtext><mn>2</mn></msub></math>, tiny <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>17</mn></mrow></msup></mrow></math> symmetry-breaking <math><msub><mi>p</mi><mi>x</mi></msub></math>, <math><msub><mi>p</mi><mi>y</mi></msub></math> coefficients stored in the wavefunction file allow the outer <code>sp</code> shell to vanish simultaneously across all three occupied orbitals at <math><mrow><mn>2.7</mn><mo>×</mo><msup><mn>10</mn><mn>16</mn></msup><mspace width="0.12em"/><mtext>bohr</mtext></mrow></math>, creating a genuine <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>+</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> minimum that no seeded search could suspect and proving why far-field hypotheses must be checked rather than assumed. (Interval Krawczyk methods themselves are classical; this work establishes their whole-space application to atoms in molecules without making priority claims beyond the literature searched.)</p>
 </section>
 
 <section class="prose-sec" id="sec4">
-  <h2>4. Theorem 2: Invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> spacetime critical points <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> in exploding <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math></h2>
+  <h2>4. Invariant <math><mrow><mn>4</mn><mo>×</mo><mn>4</mn></mrow></math> spacetime critical points <math><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mi>σ</mi><mo stretchy="false">)</mo></mrow></math> in exploding <math><msubsup><mtext>H</mtext><mn>4</mn><mrow><mn>3</mn><mo>+</mo></mrow></msubsup></math> (Theorem 2)</h2>
   <p>When nuclei and electrons evolve in real time <math><mrow><msup><mi>x</mi><mi>μ</mi></msup><mo>=</mo><mo stretchy="false">(</mo><mi>c</mi><mi>t</mi><mo>,</mo><mi>𝐱</mi><mo stretchy="false">)</mo></mrow></math>, instantaneous 3D spatial snapshots <math><mrow><msub><mo>∇</mo><mi>𝐱</mi></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐱</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>𝟎</mn></mrow></math> depend on time slicing and jump discontinuously across structural catastrophes. Promoting topology to four-dimensional spacetime defines a spacetime critical point of any smooth scalar field <math><mrow><mi>Φ</mi><mo stretchy="false">(</mo><msup><mi>x</mi><mi>μ</mi></msup><mo stretchy="false">)</mo></mrow></math> by vanishing of the four-gradient <math><mrow><msub><mo>∂</mo><mi>μ</mi></msub><mi>Φ</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>c</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>:</p>
 
   <div class="eq-box">
@@ -126,7 +126,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Research</span>
+  <span>AIM · Research</span>
   <span><a href="../research/">All Research</a> · <a href="../research-bader-keith/">← Zero-Flux Transport &amp; Magnetic Response</a> · <a href="../research-moving-surface-control/">Next: Moving-Surface Continuity &amp; Control →</a></span>
 </footer>
 </main>
