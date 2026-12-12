@@ -56,3 +56,21 @@ Scope: only the differences between `build/handoff/bg3/bg-integrating-out.before
 - Recommended changes applied and correct: the Fubini hypothesis, and the definition of the relative density difference (matches the author's script).
 
 **Verdict: passed.**
+
+## Realignment (2026-12-11)
+
+- **Status:** full review by the Wolfram AI done on 2026-12-11 (section "Full review (2026-12-11)" below).
+- **Page after the realignment:** `site/articles/bg-integrating-out.html`, sha256 `0d0a2e8a42921e58e8f4d29b285263fc4b41592502b670eaf3a78f046b44f01b`.
+- **Class:** content and framing (title; lede; section 8 rewritten).
+- **What changed:** Title: "the Zero-Flux Atom" became "the Atomic Population". Lede: two sentences added (a calculation supplies the electron density by integrating out variables; the population of an atom is the same integral restricted to the basin the selector field determines). Section 8 retitled "The population of an atom" and rewritten: the atom is the basin the selector field determines; a basin of rho has grad rho . n = 0 on its surface because gradient paths do not cross its boundary, and its two kinetic energies agree; a vanishing net flux is necessary for an atom but does not identify one, and the selector, not the flux, determines the atom; the action gives balance laws for every region and does not choose the region (the variational argument for the surface is no longer claimed); the closure is named and linked. No equation or number changed. Footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (no blocking finding; no finding at all).
+- **Page read by the final round:** `site/articles/bg-integrating-out.html`, sha256 `0d0a2e8a42921e58e8f4d29b285263fc4b41592502b670eaf3a78f046b44f01b`.
+- **What the reviewer saw:** a text rendering of the page with the mathematics as LaTeX, the text diff against the earlier page, this record, the glossary with its anchor ids, a script-resolved list of the page's links, the register of postulates and the rules, the Lean statements where the page cites them, and slim computed data. It saw no HTML, figures or links.
+- **What it could not check:** links (resolved by a script instead), figures, numbers that have no data in the package, books such as Bader (1990), and anything that needs running a command. It is a different model family from the other reviewers and is not infallible; every finding below was judged by the realigning agent.
+- **Findings and dispositions:**
+  - Round 1: No findings. The reviewer reported re-deriving sections 1 to 7 (Fubini and the triangle example, marginals and the expectation identity, the electron density as a marginal with the closed-shell and same-spin examples, the pair density and its sum rule, Gaussian integrating-out, the effective potential, and the elimination of the potential in the electrostatic Lagrangian) and the equations of section 8 (the atomic population, and L(Omega) = K - G = -(1/4) integral of the Laplacian of rho = -(1/4) surface integral of grad rho . n), found the section 8 statements about the selector, the determination, the action and the atomic population consistent with the register and the glossary, and traced the numbers of sections 5 and 8 to the data. Nothing to apply. The reviewer could not check include/QTAIM.h (the library description), which was not in its package, and could not recompute the basin integrals. The realignment changed no equation or number on this page, so no Gemini recheck is requested.

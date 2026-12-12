@@ -14,13 +14,13 @@
   {
    "name": "bg-calculus-of-variations-1",
    "page": "bg-calculus-of-variations",
-   "sha256": "daf6e73beebf69310516103dd61bf762e90b1d6016ce417c0b4693f8d60cf850",
+   "sha256": "db8dc771941cd787e985b4e17d2e8e98a2ba1ba8c8038701cc9e4789fde420eb",
    "original_aria": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "label": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "style": "",
    "tex": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.tex",
    "svg": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.svg",
-   "tex_sha256": "da19b2415048b4d825a322ae077b9d61d68a1bc2f2537494ddabb730bd2faadf"
+   "tex_sha256": "04bd275aa43fbdffd87d006e2b8516014af1493bba13a35f175813eae4c46e37"
   },
   {
    "name": "bg-calculus-of-variations-3",
@@ -36,9 +36,9 @@
   {
    "name": "bg-completing-square-0",
    "page": "bg-completing-square",
-   "sha256": "21043bfd91b17155828287b90f0095eb5b795fc4e7ce326b301e366e0a45d09b",
-   "original_aria": "A parabola and the same parabola recentred at its vertex",
-   "label": "A parabola and the same parabola recentred at its vertex",
+   "sha256": "bcde82cf0ac344c9bac55fd062ff7a0d176c8d84b2c78643c72ac204d0962176",
+   "original_aria": "A parabola and the same parabola recentered at its vertex",
+   "label": "A parabola and the same parabola recentered at its vertex",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-0.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-0.svg",
@@ -47,9 +47,9 @@
   {
    "name": "bg-completing-square-1",
    "page": "bg-completing-square",
-   "sha256": "bbb7196323e7e47a17cb8bee7abba9aafe2adc07a81a00255416280c46deb8ff",
-   "original_aria": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted centre",
-   "label": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted centre",
+   "sha256": "516f04f15f2688477e4f3723d6e835c7b7bfc0188af47d2666103054237f8077",
+   "original_aria": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted center",
+   "label": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted center",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-1.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-1.svg",
@@ -58,9 +58,9 @@
   {
    "name": "bg-completing-square-2",
    "page": "bg-completing-square",
-   "sha256": "7c4e0103a9495913fd42749d5fa26aa2ae70a81e86fc96ca6af64dc4b202eed6",
-   "original_aria": "Two Gaussians centred at A and B and their product, a Gaussian centred at P between them",
-   "label": "Two Gaussians centred at A and B and their product, a Gaussian centred at P between them",
+   "sha256": "1e2fe968119e5f7cdc899ccc1863228fe3b7a3d99145b617a3ffb7ddf24f0a5a",
+   "original_aria": "Two Gaussians centered at A and B and their product, a Gaussian centered at P between them",
+   "label": "Two Gaussians centered at A and B and their product, a Gaussian centered at P between them",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-2.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-2.svg",
