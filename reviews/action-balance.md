@@ -1,11 +1,12 @@
 # Review record: `action-balance` ("The action and its balance laws")
 
 - **Status:** Wolfram AI full review done on 2026-12-11 (3 rounds, final verdict PASS with no blocking finding, on the page before
-  one change of the references and one sentence; see "Full review" below). A second read of the final text, after the
-  proof-status changes of 2026-12-11, is in progress. At the maintainer's decision of 2026-12-11 no review waits for Gemini
-  or Codex. The author's own checks are not a review.
+  one change of the references and one sentence; see "Full review" below). A second read of the final text (2 rounds, PASS and a
+  focused check) was done after the proof-status changes of 2026-12-11 (see "Second read"). At the maintainer's decision of
+  2026-12-11 no review waits for Gemini or Codex. A full Codex review (gpt-6-astra, ultra, read-only) of the final text was
+  requested on 2026-12-11 and had not run when this section was written. The author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `b3a276b7858198ccb97c2116b5311a3f477116989b62629e879fe9bcd8e45ba9`
+- **Page SHA-256:** `ba62155c50da8cd8c5bad70f07dbc1b70dcff6829291f26a102bcb3c99a75331`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -44,10 +45,10 @@ beyond the lithium hydride geometry of the source caption.
 | 1 | Lagrangian density, regional Lagrangian, action; stationarity gives the field equations; Schwinger's form | glossary, Lagrangian density and action, principle of stationary action | |
 | 2 | Noether: phase gives number conservation; translations give momentum and energy balance | standard; HO "The AIM story retold" item 2 | The Lean balances are derived from the Dirac equation, not through Noether; the page does not say otherwise. |
 | 3 | Balance law with moving boundary; Reynolds transport theorem | glossary, balance law on a moving boundary | |
-| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each. The box statement is headline 1; `dirac_continuity`, `dirac_charge_balance_region` and `dirac_charge_balance_translating_box` are approved headlines 24, 43 and 44 (2026-12-11). |
+| 4 | Charge: continuity, compact region, box at rest, translating box; J0 and j defined | ann. `Open.dirac_continuity`, `dirac_charge_balance_region`, `dirac_charge_balance_box`, `dirac_charge_balance_translating_box`, `Open.density`, `Open.current` | Continuity needs differentiability; the region and box statements need once continuous differentiability. The page says each, and since the second read it also says that the matrices alpha_k and beta are Hermitian. The box statement is headline 1; `dirac_continuity`, `dirac_charge_balance_region` and `dirac_charge_balance_translating_box` are approved headlines 24, 43 and 44 (2026-12-11). |
 | 5 | Balances of energy, momentum, orbital plus spin angular momentum and spin for one classical (c-number) Dirac field of charge -1 in given potentials (canonical tensor); coupled to Maxwell's equations with prescribed external sources: the total momentum of electrons and field in a rectangular box at rest, and local conservation of the total symmetrized momentum and total energy where the external sources vanish | Lean statements (`DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`) and annotation blocks of `DiracStress.energy_balance` (39), `momentum_balance_canonical` (40), `angular_balance_canonical` (37), `spin_balance` (41), `total_force_box` (42), `closed_conservation` (38), and the module blocks | All six are approved headlines (2026-12-11). Hypotheses on the page: Hermitian alpha_k and beta that obey the Dirac multiplication table; for the local statements the spinor twice continuously differentiable, the potentials differentiable and the equation near the point (`spin_balance` needs only differentiability and the equation at the point, a weaker hypothesis); for `total_force_box` spinor and potentials twice continuously differentiable, the equation near every point of the box and Maxwell's equations with the electron and external sources. The last sentence of the bullet echoes the `not:` lines (no derivation from an action; the symmetrized tensor is not preferred). The earlier sentence that the coupled field obeys local balances of momentum, energy, spin and angular momentum was replaced: for the coupled field only `closed_conservation` is a local statement, and `total_force_box` is the box form. Boxes at rest, flat space, classical Maxwell fields. |
 | 6 | Flux form on curved or deforming regions not checked | ann. modules `OpenRegion` (not) and `BasinIntReynolds` (not) | |
-| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin` | Approved headlines 26 and 27 (2026-12-11). |
+| 7 | Transport for regions carried by a flow; rigidly translating basin | ann. `BasinInt.hasDerivAt_integral_image_flow`, `hasDerivAt_translating_basin`; Lean `BasinIntReynolds.lean` | Approved headlines 26 and 27 (2026-12-11). Since the second read the page gives the hypotheses of both: V once continuously differentiable, bounded and Lipschitz (Tame); the region measurable; theta once continuously differentiable and integrable with the derivative of theta along V integrable; the conclusion at time zero; for the translating basin, rho with once continuously differentiable gradient and velocity c. |
 | 8 | The library reports L(Ω), the closure residual, an equilibrium virial estimate | `include/QTAIM.h` (`L`, `closure_residual`, `E_virial`); glossary, closure and atomic Lagrangian; `AGENTS.md` "Honest output" | |
 | 9 | Bader's use: open system, Schwinger's principle on a region, regional theorems | `bo-spine` parts 1 and 2; `bg-calculus-of-variations` part 5; glossary, principle of stationary action | The citations are those of `bo-spine` (tagged record there); none re-read. |
 | 10 | Extending Schwinger's principle to a region is a postulate | reg. B5; `qa-q021-boundary-laws` part 4 | |
@@ -65,14 +66,14 @@ beyond the lithium hydride geometry of the source caption.
 | 22 | No general impossibility theorem is claimed | ann. `Determination` module not; HO conclusion | |
 | 23 | Shape derivative: integral of the density times the normal displacement | HO "Is the action stationary under variations of the J0 surface?"; `bg-calculus-of-variations` part 5 | Fields held at a solution. |
 | 24 | The matter action is stationary under surface variations; Lean statement and hypotheses | ann. `Action.regional_action_derivative_of_vanishing`; Lean `DiracRegionalAction.lean` | Headline 2, approved. Hypotheses on the page: psi, eta once continuously differentiable; continuous potential; the Lagrangian of psi zero on a compact K; regions measurable in K with symmetric difference of volume tending to zero. The annotation excludes "that any family of atomic regions is continuous in measure"; the Lean regions lie in a compact set, so an unbounded outer atom is not covered. The page says so and rests that case on the pointwise vanishing of the density (classical, not in Lean); the second table of part 7 lists it. |
-| 25 | Maxwell density (E^2 - B^2)/8 pi in Gaussian units | HO ("-F F/16 pi = (E^2 - B^2)/8 pi") | |
+| 25 | Maxwell Lagrangian density (E^2 - B^2)/8 pi in Gaussian units, in which E and B have the same dimensions; these are the units of the Lean statements of part 1 that involve the fields (atomic units, the magnetic field in the Gaussian convention, c written out) | HO ("-F F/16 pi = (E^2 - B^2)/8 pi"); `lean/QtaimProofs/DiracMaxwell.lean` (header: "Gaussian units, as used with atomic units elsewhere in this library"; energy density (E^2 + B^2)/8 pi, which is not the Lagrangian density) | The word "Lagrangian" was added after a reviewer read "density" as the energy density. The clause on the units was added after the second read. |
 | 26 | A surface is stationary only where E^2 - B^2 vanishes almost everywhere on it | the author's derivation: the first variation is the surface integral of f times delta n, which vanishes for every delta n only if f = 0 almost everywhere on the surface | Not in Lean; the page says so. |
 | 27 | In a molecule E^2 exceeds B^2 almost everywhere | HO (same sentence) | Marked on the page as a physical estimate. |
 | 28 | The regional value of the full action gains the volume integral of the Maxwell density | HO "The boundary in four settings" (L_chem, dyadic) | |
 | 29 | Planned Lean statement: no stationary variation where E^2 - B^2 is positive on a surface, first for star-shaped regions | HO "Is the action stationary under variations of the J0 surface?" (to prove (a)) | |
 | 30 | Free boundary: natural condition T n = 0; three or four equations for one function; overdetermined | HO (same section); planned (b) | The reading that the condition says no energy or momentum crosses the surface is a direct reading of the equation, not in HO. |
 | 31 | The selector must state six things, including that its basins cover space | reg. section S; the selector page | |
-| 32 | Standing of each named Lean statement | ann. flags; `lean/approvals.json` | By script. |
+| 32 | Standing of each named Lean statement | ann. `headline:` lines of `dev-1.11.0`; `lean/approvals.json` | By script. |
 
 ### Standing of the named Lean statements
 
@@ -110,8 +111,8 @@ labels Candidate or Supporting, and the second table of part 7 lists the claims 
    F = E + c I B, B in atomic units, density <F^2>_0/8 pi) the density is (E^2 - c^2 B^2)/8 pi; the page's (E^2 - B^2)/8 pi is
    the form with B in Gaussian units. The Lean statements of `DiracStress` use the Gaussian form with c explicit
    (`lean/QtaimProofs/DiracMaxwell.lean`: the energy density (E^2 + B^2)/8 pi, the momentum density E x B/(4 pi c), the
-   electric field -grad phi - (1/c) dA/dt). Is the sentence "On solutions the Maxwell density is (E^2 - B^2)/8 pi in Gaussian
-   units" correct as written, and is it clear that it is the Gaussian form?
+   electric field -grad phi - (1/c) dA/dt). Is the sentence "On solutions the Maxwell Lagrangian density is (E^2 - B^2)/8 pi in
+   Gaussian units, in which E and B have the same dimensions" correct, and is the clause that follows it, on the units of the Lean statements, correct and clear?
 8. Claim 24: whether the sentence on unbounded regions is accurate and sufficient, and whether the matter action is
    "stationary under variations of the J0 surface" is stated within what the Lean statement and the pointwise argument
    each support.
@@ -147,7 +148,8 @@ Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the referenc
   approval; the copies of the Lean records lag the maintainer's decisions), after round 1 misread them.
 - **Final verdict:** PASS, with no blocking finding, in round 3, on the page with SHA-256
   `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`. The page was changed afterwards, at the coordinator's
-  instruction (see "Changes after round 3"); the page of this record has SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`, and the Wolfram AI has not read it.
+  instruction (see "Changes after round 3"); the page then had SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`.
+  The second read (below) read the page after that change and after the proof-status changes of 2026-12-11.
 
 SHA-256 of the files the reviewer read. The page was read as the HTML with the inline figure collapsed to a label and as the text
 of the preview's text edition; the committed page is the file whose SHA-256 is in the column "Committed page".
@@ -201,17 +203,74 @@ chapter under that citation with the tag `[record]` (replacing the line of round
 imprint and its editors), has Zapata-Escobar and Maldonado as a new reference with the tag `[abstract]` (the initials are those
 of `LIBRARY_LIST.md`, the DOI that of `research-heavy-hydride-surfaces`), and says in part 3, in a new sentence, that the account
 is second-hand, from that abstract, and that the chapter was not read. The change touches the references and one sentence. The
-page of this record has SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`.
+page then had SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`.
 
-**Gemini recheck:** after 2026-12-12 20:48 CST. The page is new, and the Wolfram AI is a weaker reviewer than the one planned
-for this page; its verdict does not replace the Gemini review. The Gemini review reads the page after the change above.
+**Other reviewers:** none is pending. At the maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. The Wolfram
+AI is a weaker reviewer than the one first planned for this page, and its verdicts are the reviews of this record. The second read
+(below) read the page after the change above.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini
+
+- **Why:** as for the selector page: the standing of the Lean statements changed on 2026-12-11 (all 22 statements the page names
+  are approved headline statements), and the coordinator asked for a read of the final text with the Gemini review prompt
+  prepared for this page, including the Lean statements of the six `DiracStress` names, which no reviewer had seen, and the
+  question of units. The text of 653fb316 (the Cioslowski and Karwowski citation) had not been read either.
+- **Reviewer and tool:** the Wolfram AI as above, through the review server.
+- **What it was given:** round A: the Gemini prompt in the flat layout, with the new standing and two added checks (the six
+  `DiracStress` statements clause by clause, and the units); 21 files, all inlined (408,169 bytes): the page as HTML and as text,
+  this record as it stood before this section, the Lean statements with the proofs removed (now including `DiracStressMatter.lean`,
+  `DiracStressSpin.lean`, `DiracStressCoupled.lean` and `DiracMaxwell.lean`), the annotation excerpt, the approvals, the proof
+  standard and the note, all from `dev-1.11.0`, an excerpt of the library's Wolfram routine that builds the Faraday multivector
+  (`qtaimMaxwellFaradayStress44`), the register, `AGENTS.md`, `STATE.md`, an excerpt of `HANDOFF.md` Part 11 and the text of the
+  pages the prompt names. Round B: a focused read of the three paragraphs that changed after round A, as Before and After, with the
+  Lean statements and annotation blocks they cite (10 files). Personal identifiers were replaced by generic words in every file
+  sent.
+- **Rounds:** 2. A first submission of round A failed with a service error (HTTP 500) and was submitted again. Round A gave PASS
+  with four non-blocking findings. After round A the author compared the rewritten bullet on the six `DiracStress` statements and
+  the sentence on transport with the Lean signatures and added hypotheses the reviewer had not asked for (the electric and
+  magnetic fields differentiable and the Maxwell equations holding at the point, for `closed_conservation`; the Maxwell sources
+  unrestricted, for `total_force_box`; the hypotheses of the two transport statements), and one of its findings led to a clause on
+  units. Round B read these three paragraphs and gave CHANGES REQUIRED on one finding it called blocking, which was a misreading
+  (below); two other changes were made after round B, and no further round was run.
+- **Verdict:** round A, PASS, no blocking finding, on the page with SHA-256
+  `b3a276b7858198ccb97c2116b5311a3f477116989b62629e879fe9bcd8e45ba9` (commit `ba63916`). Round B, CHANGES REQUIRED, one blocking
+  finding judged wrong, applied in part. No blocking finding stands. Round A reported nothing about the hypotheses of the six
+  `DiracStress` statements, so its PASS is not evidence that the bullet is right; round B checked the bullet, and the paragraph on
+  transport, against the Lean statements and found no fault, but it checked three paragraphs only.
+
+SHA-256 of the files the reviewer read:
+
+| Round | Route | Run (elapsed) | Committed page | Page, HTML as read | Page, text as read | Record or change list as read | Prompt as read |
+|---|---|---|---|---|---|---|---|
+| A | review server (second submission) | 2026-12-11T22:20:27 (76 s) | `b3a276b7858198ccb97c2116b5311a3f477116989b62629e879fe9bcd8e45ba9` | `6782b93a8bcbd412ae01f4f57c18a7ab9e0b4d8535cb2a32234a20514d37f0fb` | `161b56449535cc6e4fbcfbcb0d82c690ee12c9f0b14dce7060d84cdb2c38854c` | `512d4a3de5ec7d179e7f1abadc1fcc5ba5a385552d6a8879fd1bda385be67f63` (record) | `9022124797882f5dc498c933318564f1bde67f260f6168ebc8b44b06f6a56283` |
+| B | review server | 2026-12-11T22:25:31 (85 s) | not committed at the time | not given | `847df6057a88d96a20fb681bbac5ce794039861427af5b105ba620f3fc5be324` | `49236baeff95f35b1d9b5fd3154be3131692938e7dbee655b83fd4996b4a3c10` (change list) | `6d45b8de0b43b31ac04e51a6d7c83716cd2c5f6b6adf2eefde5c0e63011f0c06` |
+
+| # | Round | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|---|
+| A-F1 | A | Non-blocking | "On solutions the Maxwell density is (E^2 - B^2)/8 pi in Gaussian units" is correct as the Gaussian form but ambiguous beside the library's F = E + c I B with B in atomic units, where the density reads (E^2 - c^2 B^2)/8 pi | Applied in part | The sentence is right, and the reviewer says so; the Lean header of `DiracMaxwell.lean` ("Gaussian units, as used with atomic units elsewhere in this library") shows that the units of the Lean statements are the Gaussian form. The page now adds "in which E and B have the same dimensions. These are the units of the Lean statements of part 1 that involve the fields: atomic units, with the magnetic field in the Gaussian convention and the speed of light c written out." The reviewer's replacement, which carries the library's own variables, was not used: the library's convention is an implementation detail that the page does not need. Point 7 is answered. |
+| A-F2 | A | Non-blocking | Expand "All six statements are proved in Lean. None derives its balance from an action, and none makes the symmetrized tensor preferred" to point to the annotation caveats | Rejected | The reviewer finds the clauses correct and supported. They are the `not:` lines of the annotations (`total_force_box`: "derivation from an action", "that the symmetrized tensor is preferred") and the header of `DiracStressMatter.lean` ("The tensor used is chosen, not derived"). The replacement says no more and writes "formalised". |
+| A-F3 | A | Non-blocking | "three or four equations" is unclear | Rejected | A repeat of R2-F3. It is the count of `HANDOFF.md` Part 11, and the page says that the argument is not proved in Lean. The distinction the reviewer proposes (timelike against spacelike normals) is not in the sources. |
+| A-F4 | A | Non-blocking | The Cioslowski and Karwowski sentence should say that it follows the abstract and that the chapter was not consulted | Rejected | The page says so: "The account here is second-hand, from the abstract of Zapata-Escobar and Maldonado (2025), and the chapter was not read." The reviewer could not check the bibliographic details, which came from the prior-art research (relayed) and are marked `[record]` and `[abstract]`. |
+| B-F1 | B | Blocking | The Maxwell energy density is (E^2 + B^2)/8 pi, not (E^2 - B^2)/8 pi | Rejected; the wording improved | A misreading: the page speaks of the density of the action, the Lagrangian density, which in Gaussian units is (E^2 - B^2)/8 pi; (E^2 + B^2)/8 pi is the energy density (`DiracMaxwell.lean`), a different quantity. But the word "density" alone invited the misreading, and the page now says "the Maxwell Lagrangian density". |
+| B-F2 | B | Non-blocking | The first sentence of the bullet packs the hypotheses of several statements | Rejected | It gives the hypotheses common to the four local statements (`spin_balance` needs less, which the record notes); the box statement and `closed_conservation` have their own sentences. The reviewer found no hypothesis missing. |
+| B-F3 | B | Non-blocking | Use the name Tame for the field of the transport statement | Rejected | The page spells out the three conditions. The word "tame" is introduced on the selector page, not on this one. |
+| B-F4 | B | Non-blocking | The clause on units is stylistically loose | Rejected | The clause says the same as the header of `DiracMaxwell.lean` that the reviewer quotes; its replacement drops the statement that the magnetic field is in the Gaussian convention. |
+
+Two changes followed round B: the word "Lagrangian" (B-F1 above), and "with Hermitian matrices alpha_k and beta" in the charge bullet,
+the same omission as the selector page's continuity sentence (round B of the selector page).
+
+**What it could not check:** Lean (statements with the proofs removed, annotation blocks, no build; `approvals.json` without the
+entries for headlines 19 to 64); the lithium hydride figure and its numbers; the cited works and the DOI of the 2025 paper; the
+rendering of the page.
 
 ## Findings and resolution
 
-The Wolfram AI review of 2026-12-11 and what was done with each finding are in the section above. The Gemini recheck may add findings.
+The Wolfram AI full review and the second read of 2026-12-11, and what was done with each finding, are in the sections above and below.
 
 ## Verdict
 
-Wolfram AI, 2026-12-11: PASS, no blocking finding, in round 3, on the page with SHA-256
-`490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`. The page of this record (SHA-256 above) differs from it by the
-change after round 3 and has not been read by the Wolfram AI. Gemini recheck pending: after 2026-12-12 20:48 CST.
+Wolfram AI, 2026-12-11: the full review gave PASS in round 3, with no blocking finding, on the page with SHA-256
+`490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`. The second read gave PASS in round A on the page with SHA-256
+`b3a276b7858198ccb97c2116b5311a3f477116989b62629e879fe9bcd8e45ba9`, and a focused round B found one point it called blocking, which
+was a misreading; the wording was made clearer. No blocking finding stands. The page of this record (SHA-256 above) differs from the
+page read in round B by two phrases and has not been read by the Wolfram AI in this form. Codex: requested, not yet run.

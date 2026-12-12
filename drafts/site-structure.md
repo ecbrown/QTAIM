@@ -1,6 +1,6 @@
 # Site structure for 1.11.0: a draft
 
-*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access, four rounds: CHANGES REQUIRED, no round passed; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
+*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access, four rounds: CHANGES REQUIRED, no round passed; second read of the final text: PASS, no blocking finding; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
 
 This draft proposes the section order, the section and front-page texts, and a home for every page, so that the site tells the one message of `AGENTS.md` in the order the maintainer gave: the calculation gives the fields; the action gives balance laws for every region; the selector determines the atoms; AIM is what is computed on them; then spacetime. It was checked by building the preview from a candidate `site.json` in a scratch copy of the tree (12 sections, 109 pages, 0 problems). The candidate is not committed.
 
@@ -12,7 +12,7 @@ This draft proposes the section order, the section and front-page texts, and a h
 |---|---|---|
 | Front-page hero, the three spacetime cards, the water-graph copy, the "Explore the site" heading, the footer | `site/index.template.html` | Static HTML. |
 | Heading of the start path, "From density to a regional action" | `tools/build_site.py`, `landing()` | Hard-coded. |
-| Entries of the start path | `site.json` `start`, with each page's `label` and `card` | `landing()` reads `page["label"]` directly, so every page in `start` needs a `label`. Only passed pages appear. |
+| Entries of the start path | `site.json` `start`, with each page's `label` and `card` | `landing()` reads `page["label"]` directly for each start entry it emits, so every page in `start` needs a `label` before it passes. A start entry is emitted only if the page is live and its review status is `passed`. |
 | Section grid on the front page | `site.json` `navigation`, with each section's `nav` and `card` | Order of `navigation` is the order shown. |
 | Section page | `site.json` `sections`: `eyebrow`, `title`, `lede`, `card`, `related`, `reading` groups (`id`, `title`, `text`, `pages`) | Plain text, HTML-escaped: no markup. A group may list any page; the page need not belong to the section. |
 | Group headings "Articles", "More reviewed articles", "Related reading", "Working papers in review" | `tools/build_site.py`, `build_sections()` | Hard-coded. |
@@ -816,7 +816,8 @@ For pages whose `title` or `card` in `site.json` no longer fits the message. Whe
   sentence on the start path was clarified; before round 4 the spelling paragraph was changed (finding R2-F4 is passed on).
   Round 4 is the last: the coordinator asked for it and for a stop if it did not pass.
 - **Final verdict:** round 4, CHANGES REQUIRED, with one blocking finding (R4-F1) that the author judged wrong and checked by
-  script. No round passed. The rounds of the Wolfram AI are over; the maintainer decides the structure and sees it before
+  script. No round passed. A second read of the final text, at the coordinator's request after the maintainer decided that no review
+  waits for Gemini or Codex, passed with no blocking finding (below). The maintainer decides the structure and sees it before
   `docs/` is rebuilt.
 
 SHA-256 of the files the reviewer read:
@@ -858,3 +859,33 @@ build itself (it read the code of the functions the draft names and the two buil
 table, the sections and every reference by script (part 10) was not repeated by the reviewer, and the reviewer found no
 counterexample to it; it says in round 4 that the 109 slugs having exactly one home is not verified without running a script.
 
+
+### Second read (2026-12-11): Wolfram AI, gpt-5-mini
+
+One round on the final text of this draft, through the review server (run 2026-12-11T22:14:59, 87 s), with the full package of
+16 files, all inlined: the prompt, this file as it stood (draft as read: SHA-256
+`7506c45c65a4edb8adc3129371bad0219b8c60763b05346ba5fe36c30e8d373e`; prompt as read
+`aa47f159cdf20c73487cdfbe63072c2a38f32d1b2bab657268c739750246f3c7`), the candidate `site.json` in compact form, the index of
+the present titles and cards, the lists of `site/articles` and `reviews/`, the two build outputs (the candidate built again with
+the final pages: 12 sections, 109 pages, 0 problems), the functions of the two build scripts that parts 1 and 8 name, the two
+templates, `AGENTS.md`, `STATE.md`, the text of the two new pages (as they were after the proof-status changes of 2026-12-11)
+and the openings of the nine unregistered articles. The prompt told it to write its own findings first and to read parts 10
+and 11 afterward, and not to repeat a finding that part 11 shows as rejected unless it showed why the reason was wrong.
+Personal identifiers were replaced by generic words in every file sent.
+
+**Verdict:** PASS, with no blocking finding and two non-blocking findings. It found no disagreement with the dispositions of
+part 11 and judged the rejection of R4-F1 correct.
+
+| # | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|
+| S-F1 | Non-blocking | "Only passed pages appear" leaves out that `landing()` also requires the page to be in the `live` set | Applied | The finding repeats R2-F5, which was rejected on the ground that the sentence says what matters in the public build. The code is `if slug in live and page["review"]["status"] == "passed"`, and the sentence is a statement about the code, so it should give both conditions. The earlier rejection is withdrawn. The row of part 1 now says that a start entry is emitted only if the page is live and its status is `passed`, in the author's words. |
+| S-F2 | Non-blocking | "`landing()` reads `page["label"]` directly, so every page in `start` needs a `label`" should say that the access happens only for an entry that is emitted | Applied | The row now says "for each start entry it emits" and "before it passes". The check of R4-F1 (all five entries of `start` have a label in the candidate) stands. |
+
+Since round 4 the action page says "both proved in Lean" where R3-F4 quotes "both checked in Lean" (the standing of its Lean
+statements changed on 2026-12-11); the card proposed in part 6 keeps "checked in Lean", which remains true.
+
+**What it could not check:** it did not run the build or the scripts of part 10; it saw the nine unregistered articles only
+through their first 2400 characters, so the fit of each proposed title and card is checked against the opening only, and the
+spellings of the full files are not verified; it could not verify the commit id `d21cc82` or the repository state beyond the
+inlined files. The final draft differs from the draft as read in the row of part 1 named above, in the header sentence and in
+this subsection.

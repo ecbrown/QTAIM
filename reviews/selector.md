@@ -1,10 +1,12 @@
 # Review record: `selector` ("The selector and the atoms")
 
 - **Status:** Wolfram AI full review done on 2026-12-11 (2 rounds, final verdict PASS with no blocking finding; see "Full
-  review" below). A second read of the final text, after the proof-status changes of 2026-12-11, is in progress. At the
-  maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. The author's own checks are not a review.
+  review" below). A second read of the final text (2 rounds, PASS and a focused check) was done after the proof-status changes of
+  2026-12-11 (see "Second read"). At the maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. A full Codex
+  review (gpt-6-astra, ultra, read-only) of the final text was requested on 2026-12-11 and had not run when this section was written.
+  The author's own checks are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `4acff58cea91a9262815c3dd82b355ab483e4f11f575d61d312d2ccf89fd09e3`
+- **Page SHA-256:** `abd7f593f39b07bb1391c19b449c63a02ab5bb8c1f94c7dda493104631993ffd`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -59,7 +61,7 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 10 | Postulate text | reg. E9 | "positive" of the register is replaced by "never negative" (AGENTS.md: no claim of strict positivity; the theorems assume positivity almost everywhere). |
 | 11 | Maxwell source: charge density -J0, current -j for charge -1 | reg. E9, E6, D1; glossary, J0 | |
 | 12 | Never negative; can vanish; many-electron J0 from the density matrix | glossary, J0; reg. E6 | |
-| 13 | Continuity equation | ann. `Open.dirac_continuity` | Approved headline 24 (2026-12-11). |
+| 13 | Continuity equation: d_t J0 + div j = 0 where the spinor is differentiable and obeys the Dirac equation with Hermitian alpha_k and beta in real potentials | ann. `Open.dirac_continuity` and its `assumes:` | Approved headline 24 (2026-12-11). The hypotheses are stated on the page since the second read (the Hermitian matrices were added after its change check). |
 | 14 | Frame named; uniqueness and moving nuclei not established | reg. E9 (last sentence); glossary, rest frame | |
 | 15 | The postulate motivates and does not derive; the surface law narrows the step | reg. E9 ("motivates, but does not derive"); HO plan | |
 | 16 | Six surfaces, in the coordinator's order, with one descriptive clause each | HO "Can the determination be unique?" and the positivity paragraph (null rings, sign change of psibar psi, the Gordon field not a gradient); `research-dirac-surfaces` part 8; reg. section S table | The Pauli surface clause follows the coordinator's formula; the spin term is `s` of `research-dirac-surfaces` part 1. HO marks parts of this unreviewed. |
@@ -74,8 +76,11 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 25 | Chain: `j0_eq_density`, `contDiff_j0`, `ae_basin_peak`, `j0_partition`, `j0_selector_atom_determined`, `ae_basin_max_of_morse`; `j0_atom_determined` as a supporting step | the annotation of each | The page calls all of them proved in Lean (approved headlines 31, 47, 30, 14, 17, 9 and, for the step `j0_selector_atom_determined` rests on, 22). The statement the page called `j0_allPeak_partition` is `BasinInt.j0_allPeak_partition` (`BasinBoundaryFlux.lean`), approved headline 28 with an annotation block on `dev-1.11.0`; the sentence follows its plain words and `not:` line (basins of the peaks, labeled by the peaks, measurable, pairwise disjoint, covering almost every point; a peak need not be nuclear; no basin need have positive volume). One inference is the author's: with every critical point of positive density nondegenerate, a peak (no direction of positive curvature) has a negative definite Hessian and is a maximum. |
 | 26 | One spinor field; many-electron J0 not covered | ann. `Select.DiracState`; ann. `j0_atom_determined` | The sentence that the general statements apply to a many-electron J0 if it has the stated properties is the author's reading. |
 | 27 | Surface law part 1 | ann. `covariant_parallel`, `covariant_factor_radial`, `flux_iff_of_parallel`; `lean/QtaimProofs/SurfaceLaw.lean` | Covariant = every linear isometry. The page says "Lean checks the proof; the statement awaits the maintainer's approval", as the coordinator instructed (the surface law is approved only after its independent review, from Wednesday). It does not call the statement proved. |
-| 28 | Planned parts: statement, angle reduction, rigidity, conserved currents, Maxwell source | HO "The surface law: statement and plan"; `STATE.md` item 5 | Wording follows HO. The arguments of angle reduction and rigidity are HO's, not re-derived. |
-| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | Approved headlines 48 and 49 (2026-12-11). The page says only the pointwise statement is proved. |
+| 28 | The planned statement, and the status of its later parts: angle reduction, conserved currents and the source of the potential are checked by Lean and not approved; rigidity is in progress; the full action is not checked in Lean | HO "The surface law: statement and plan"; `STATE.md` item 5; the coordinator's instruction of 2026-12-11 for the status | Wording of the planned statement follows HO. The arguments of rigidity are HO's, not re-derived. The status is the coordinator's: the three modules were merged into `dev-1.11.0` after the last successful checker run, so they are not in `lean/axioms.txt`; they carry no candidate or headline flag, so the page says "Lean checks the proof" and not "proved in Lean". |
+| 28a | Angle reduction: two pairs with the same lengths and inner product are carried one to the other by two reflections; a covariant condition on a unit normal depends only on the field value, the length of the gradient and the unoriented angle; any real inner product space; values of any type; it uses reflections and says nothing about which angle is prescribed | `SurfaceLawAngle.lean` (`SurfaceLaw.exists_isometry_of_gram_eq`, `SurfaceLaw.CovariantCondition.exists_factor_angle`); the module block of `SurfaceLawAngle` in `annotations.txt` (`assumes:`, `not:`) | Read as statements; the module was not built by the author. |
+| 28b | Conserved currents: for a once continuously differentiable, bounded, Lipschitz field with zero divergence in positive dimension the flow preserves volume and every basin has volume zero; a selector with such a flow and countably many attractors fails the covering requirement; the number current of a Dirac field with a time-independent density has zero divergence at that time, and the same conclusion holds for a selector built on it if the current is tame (assumed); the Jacobian determinant of a divergence-free flow map that starts at the identity is one (existence of the family assumed) | `SurfaceLawConserved.lean` (`measurePreserving_flow`, `volume_basin_eq_zero`, `not_partition_of_divg_eq_zero`, `divg_current_eq_zero_of_stationary`, `not_partition_of_stationary_current`) and `SurfaceLawJacobian.lean` (`jac_flow_eq_one`); module blocks of `SurfaceLawConserved` and `SurfaceLawJacobian` | The page adds that no actual flow is claimed to be tame and that a point nucleus is outside the statements, as the `not:` line says. The statement for dimension zero (false) is left out. |
+| 28c | The source of the potential: in the frame whose time index carries gamma0, for a once continuously differentiable spinor and continuous potentials, the variation of the Dirac matter action of a box with respect to the time component of the potential contributes the source -q psi-dagger psi, minus the charge density; the spinor need not obey the Dirac equation; no action for the electromagnetic field is formalized, so Gauss's law is not derived; that the selector follows the source stays a postulate | `SurfaceLawSource.lean` (`SurfaceLaw.hasDerivAt_diracAction_timeComponent`); the module block of `SurfaceLawSource` (`assumes:`, `not:`) | The sign: the page first says that the field equation has the electron charge density, -J0, as its source, and then that the action contributes -q psi-dagger psi, which for q = -1 is +J0, minus the charge density. Both are as in the sources. |
+| 29 | Limit of large c: pointwise statement only | ann. `Select.zero_flux_limit`, `zero_flux_limit_moving` | Approved headlines 48 and 49 (2026-12-11). The page says only the pointwise statement is proved. Since the second read it also states the hypothesis of the moving-point statement: locally uniform convergence of the gradient of J0, assumed and not derived, with the points tending to x. |
 | 30 | Molecular states, frame, Morse genericity, cusp | ann. `j0_atom_determined`, not; HO "Can the determination be unique?" (to prove before adopting it) | |
 | 31 | Standing of each named statement | the maintainer's decisions of 2026-12-11 as relayed by the coordinator, headlines 15 to 18 and 19 to 64 (below); ann. flags of `dev-1.11.0` and `lean/approvals.json` for the rest | The table of part 7 follows the list below. |
 | 32 | Part 4, opening: three fields from one spinor; the conventional form, which the project's {dyadic, G} notation calls the dyadic form, as Gibbs vectors and dyadics in space and, for the spinor, a column of four complex numbers with bilinears from 4x4 matrices, each a set of components in a frame; Lean checks none of it | the maintainer's request as relayed by the coordinator, 2026-12-11; `CONVENTIONS.md` section 6 ("classic 3x3 Gibbs vectors and dyadics", "{dyadic, G}") | `CONVENTIONS.md` defines the dyadic side as the Gibbs vectors and 3x3 dyadics. The page follows the maintainer's title and extends the word to the column-and-matrix description of the Dirac spinor, which is the conventional counterpart of the multivector there. The same word ("the dyadic form") is used throughout part 4; "matrix form" was removed. |
@@ -92,7 +97,7 @@ Source files are in the repository at `d21cc82`. `ann.` is `lean/annotations.txt
 | 43 | The Fierz identity \|J\|^2 = (psibar psi)^2 + (psibar i gamma_5 psi)^2; in the algebra it is psi psi~ = rho_0 e^(I beta) with rho_0 = \|J\| | B6, D5; Fierz 1937, Takabayasi 1957, as cited on `research-oneelec-surfaces` | Attribution copied, not read. |
 | 44 | J0 >= \|J\| >= \|psibar psi\| for every spinor, from (J0)^2 - \|J\|^2 = \|j\|^2/c^2 and \|J\|^2 - (psibar psi)^2 = (psibar i gamma_5 psi)^2; equalities where rho_0 > 0 only at cosh eta = 1 and at beta = 0 or pi | B5-B7, B10 (500 random spinors, 246 with psibar psi < 0), C7, C8 | |
 | 45 | J0 - \|psibar psi\| is twice the smaller of \|psi_L\|^2 and \|psi_S\|^2; each of J0 - \|J\| and \|J\| - \|psibar psi\| is no larger | D6, D7, D9 | |
-| 46 | The paragraph after the exact identity: for a state of positive energy and an electron whose speed is a small fraction epsilon of c, the small component is expected to be smaller than the large by a factor of order epsilon; where the large component is not small the three fields would agree with \|psi_L\|^2 and each other to relative order epsilon^2; as c grows the large component and the surfaces are expected to approach the nonrelativistic wave function and Bader's | standard Pauli-reduction estimate; `research-dirac-surfaces` part 5 ("expected, not shown"); reg. S5 | Not checked by Lean or by the script. The page says "The rest of this paragraph is expectation, not result" and uses "expected" and "would"; it cross-refers to part 6 (the limit of large c is not proved). The speed ratio is written epsilon so as not to collide with the unit vector v or the current speed u. |
+| 46 | The paragraph after the exact identity: for a state of positive energy and an electron whose speed is a small fraction epsilon of c, the small component is expected to be smaller than the large by a factor of order epsilon; where the large component is not small the three fields would agree with \|psi_L\|^2 and each other to relative order epsilon^2; as c grows the large component and the surfaces are expected to approach the nonrelativistic wave function and Bader's | standard Pauli-reduction estimate; `research-dirac-surfaces` part 5 ("expected, not shown"); reg. S5 | Not checked by Lean or by the script. The page says "The rest of this paragraph is expectation, not result" and uses "expected" and "would"; it cross-refers to part 6, which says that only a pointwise statement about the limit of large c is proved. The speed ratio is written epsilon so as not to collide with the unit vector v or the current speed u. |
 | 47 | The postulate takes the reading that carries the frame: the density in Maxwell's equations in the rest frame of the nuclei is J.g0 = rho_0 cosh eta, taken with the electron charge | reg. E9, E6, D1; part 3 of the page | The algebra "shows what each field keeps" and does not choose. |
 | 48 | The large-component, Gordon and Pauli fields use the large/small split or a further bilinear | `research-oneelec-surfaces` (surfaces C, Cp: the Clifford tensor component P and the Pauli spin term); `research-dirac-surfaces` | The page says only that part 4 does not treat them. |
 | 49 | In the dyadic form the same relations are Fierz identities and the frame is hidden in coordinates; in the algebra the frame is an explicit vector and only J.g0 shows it | the maintainer's request as relayed | |
@@ -153,7 +158,12 @@ comes from `dev-1.11.0` and the relayed decisions, and the Lean records copied i
 - Not approved: the first part of the surface law (`SurfaceLaw.covariant_parallel`, `covariant_factor_radial`,
   `flux_iff_of_parallel`). The page says "Lean checks the proof; the statement awaits the maintainer's approval". Approval
   follows its independent review.
-- The page no longer uses the labels Candidate or Supporting; every row of the table in part 7 but the three surface-law rows
+- Not approved, and not put forward: the later parts of the surface law that Lean checks (angle reduction, conserved currents with
+  the Jacobian of the flow, the source of the potential; nine names, in `SurfaceLawAngle.lean`, `SurfaceLawConserved.lean`,
+  `SurfaceLawJacobian.lean` and `SurfaceLawSource.lean`). The page says "Lean checks the proof" in part 6 and the table of part 7
+  reads "Lean checks the proof; the statement is not approved". The last successful checker run predates their merge, so they
+  are not in `lean/axioms.txt` (the coordinator, 2026-12-11).
+- The page no longer uses the labels Candidate or Supporting; every row of the table in part 7 but the twelve surface-law rows
   reads "Approved headline statement". Ten supporting statements, the two candidates (`Select.Selector.additivity`,
   `Select.zero_flux_limit_moving`) and the statement that had no annotation block (`j0_allPeak_partition`) changed standing
   with the decision of 2026-12-11.
@@ -198,14 +208,20 @@ comes from `dev-1.11.0` and the relayed decisions, and the Lean records copied i
     an even multivector to Hestenes and Doran and Lasenby) match what the sources say?
 14. The claim that the large-component, Gordon and Pauli fields "use the split of the spinor into a large and a small
     part, or a further bilinear of the spinor" (claim 48).
+15. Part 6, the first item (claims 28 to 28c, added at the coordinator's instruction of 2026-12-11). Compare each added sentence with
+    the Lean statement it names (`SurfaceLawAngle.lean`, `SurfaceLawConserved.lean`, `SurfaceLawJacobian.lean`,
+    `SurfaceLawSource.lean` in `sources/lean/QtaimProofs/`) and with the module blocks of `annotations.txt`: the hypotheses,
+    the conclusion, and whether "Lean checks the proof" says no more than the files show. The mathematics of the angle reduction
+    and of the rigidity paragraph should be derived independently; the rigidity paragraph is HANDOFF's argument and is marked
+    in progress.
 
 ## Not checked
 
-The development branch holds Lean modules for angle reduction, conserved currents and the source of the potential
-(`SurfaceLawAngle.lean`, `SurfaceLawConserved.lean`, `SurfaceLawJacobian.lean`, `SurfaceLawSource.lean`). They are annotated,
-are not in `lean/axioms.txt` and carry no candidate or headline flag. Part 6 still describes those parts of the surface law as
-planned, as the base of this branch did, and the page does not cite them; their wording is for the maintainer to settle
-(the surface law waits).
+The Lean modules for angle reduction, conserved currents with the Jacobian of the flow, and the source of the potential
+(`SurfaceLawAngle.lean`, `SurfaceLawConserved.lean`, `SurfaceLawJacobian.lean`, `SurfaceLawSource.lean`) are in `dev-1.11.0` and
+not in this branch. The author read the statements and their module blocks and did not build them. They carry no candidate or
+headline flag and are not in `lean/axioms.txt`, because the last successful checker run predates their merge (the coordinator).
+Part 6 says "Lean checks the proof" of them on that information, and not "proved in Lean". The rigidity part is in progress.
 
 The Lean build was not re-run (`lean/axioms.txt` of this branch does not list the `Determination` or `SurfaceLaw` statements; `STATE.md`
 and commit `1261814` record that they use the standard axioms only; on `dev-1.11.0` the file lists the three first-part surface-law statements). Bader (1990) was not read. No reference was looked
@@ -224,7 +240,8 @@ physics of the Dirac equation; no Lean statement covers part 4.
 - **Rounds:** 2. Round 1 changed one sentence of the page (finding F1), so round 2 read the changed page. A first submission of
   round 2 failed with a service error (HTTP 504) and was submitted again; the second request produced the review.
 - **Final verdict:** PASS, with no blocking finding, in round 2, on the page with SHA-256
-  `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def` (the page of this record). Round 1 also gave PASS with no blocking finding.
+  `890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def`, the page as it was then; it changed afterwards (see "Second read").
+  Round 1 also gave PASS with no blocking finding.
 
 SHA-256 of the files the reviewer read. The page was read as the HTML with the inline figure collapsed to a label (the figure is
 byte-identical to the glossary's; `FIGURE_CHECK.txt`) and as the text of the preview's text edition; the committed page is
@@ -260,13 +277,75 @@ Findings and what was done with each. The reviewer classified every finding as n
 - The figure and its numbers, and how the page renders (MathML, the table): it saw the figure collapsed to a label and the HTML
   and text as strings.
 
-**Gemini recheck:** after 2026-12-12 20:48 CST. The page is new, and the Wolfram AI is a weaker reviewer than the one planned
-for this page; its verdict does not replace the Gemini review.
+**Other reviewers:** none is pending. At the maintainer's decision of 2026-12-11 no review waits for Gemini or Codex. The Wolfram
+AI is a weaker reviewer than the one first planned for this page, and its verdicts are the reviews of this record.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini
+
+- **Why:** the first full review read the page before the maintainer's decisions of 2026-12-11 on the standing of the Lean
+  statements (headlines 15 to 64: every statement the page names is now an approved headline statement, except the first part
+  of the surface law) and before the sentences that follow from them. The coordinator asked for a second read of the final text
+  with the Gemini review prompt prepared for this page, because the maintainer decided that no review waits for Gemini or Codex.
+- **Reviewer and tool:** as in the full review: the Wolfram AI, `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini,
+  under Wolfram Language 15.0.1; both rounds went through the review server. It reads the inlined text of one package and
+  nothing else.
+- **What it was given:** round A: the Gemini prompt for this page in the flat layout of the Wolfram AI packages, with the new
+  standing and two added checks (part 5, item 5, and the changes since the first review); 22 files, all inlined (416,827 bytes
+  of the 420,000 allowed): the page as HTML and as text, this record as it stood before this section, the Lean statements with
+  the proofs removed, the annotation excerpt, the approvals, the proof standard (version 1.5) and the note of the decisions, all
+  taken from `dev-1.11.0`, the register, `AGENTS.md`, `STATE.md`, an excerpt of `HANDOFF.md` Part 11, the symbolic script and its
+  output, and the pages the prompt names. Round B: a focused read of the three paragraphs that changed after round A, as Before
+  and After, with the Lean statements and annotation blocks they cite (10 files). Personal identifiers were replaced by
+  generic words in every file sent. The prompt of round A told it to write its findings first, to compare with this record second,
+  and not to repeat a finding the record shows as rejected.
+- **Rounds:** 2. Round A gave PASS with five non-blocking findings; one was applied. After round A the author compared the
+  statements `Open.dirac_continuity` and `Select.zero_flux_limit_moving` with their Lean signatures and found the page's
+  sentences too short (the continuity sentence gave no hypotheses; the moving-point limit gave none of its own), and added
+  them; with the applied finding, these three paragraphs were read in round B, which gave CHANGES REQUIRED on one finding it
+  called blocking. The finding was right and was applied (a hypothesis of the continuity statement). That sentence changed once
+  more after round B, and no further round was run. After round B, at the coordinator's instruction, the first item of part 6 was
+  rewritten to say that Lean checks the proofs of the angle reduction, the conserved currents and the source of the potential
+  (claims 28 to 28c); no Wolfram AI round read that text. The page of this record therefore differs from the page read in round B
+  by one phrase and by that rewrite. The Codex review requested on the same day read the page before the rewrite of part 6 (see the
+  section on it, when it has run).
+- **Verdict:** round A, PASS, no blocking finding, on the page with SHA-256
+  `4acff58cea91a9262815c3dd82b355ab483e4f11f575d61d312d2ccf89fd09e3` (commit `ba63916`). Round B, CHANGES REQUIRED, one blocking
+  finding, applied. No blocking finding stands. Round A did not report the two omitted hypotheses that the author found
+  afterward, so its PASS is not evidence that the hypotheses of every named statement are given; round B checked three paragraphs
+  only.
+
+SHA-256 of the files the reviewer read:
+
+| Round | Route | Run (elapsed) | Committed page | Page, HTML as read | Page, text as read | Record or change list as read | Prompt as read |
+|---|---|---|---|---|---|---|---|
+| A | review server | 2026-12-11T22:14:59 (87 s) | `4acff58cea91a9262815c3dd82b355ab483e4f11f575d61d312d2ccf89fd09e3` | `8a3be714f0377de605e073745dfdbe2f0c345177d78a634560a9a06f33200c03` | `c48793737b1d3ac25326ddc13a145d01f89cd54362fcf6f97ecad322f5b8403f` | `dce9693814281dc0a19d53c3ce4b518b7154f32d2ba4032bd29d91dad11e5f67` (record) | `97b5af457f2659ddb92335e6591ce12c484d91a588da148f732403c63716d6fe` |
+| B | review server | 2026-12-11T22:25:31 (85 s) | not committed at the time | not given | `58994343ac646cf6bdde3b11f4eba92ef3445df86935c2955a88cf2ce9d1cf8f` | `96d0aeb61eac34f2096dcb3cc85b79ce17109b337fc61b210c76c31cff0395a0` (change list) | `01f2e3774fbfb7901af7e9ec7b3871168acf6cc55847e0972023306a93b358b0` |
+
+| # | Round | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
+|---|---|---|---|---|---|
+| A-F1 | A | Non-blocking | "It is never negative" should read "nonnegative" | Rejected | A repeat of R1-F2 and R2-F1. The sentence is accurate and says that the density can vanish; the reviewer says it does not consider the earlier rejection wrong. |
+| A-F2 | A | Non-blocking | State that the symbolic checks test the library's reference implementation and are not Lean proofs | Rejected | The paragraph says so in these words: "checked by symbolic expansion in the Wolfram Language reference of the library", "These checks verify the algebra", "Lean checks none of this part". A repeat of R2-F3 in other words. |
+| A-F3 | A | Non-blocking | "With that hypothesis every peak has a negative definite Hessian": name the hypothesis | Applied | The sentence now reads "With every critical point of positive density nondegenerate, every peak has a negative definite Hessian, so the labels are maxima of J0." |
+| A-F4 | A | Non-blocking | The extension of "dyadic form" to the column and 4x4 matrices should be worded for readers who take "dyadic" to mean 3x3 dyadics | Rejected | The sentence says exactly what the word covers there, which is what the maintainer's title requires. The reviewer's replacement says the same in more words and brings back "conventional/matrix" as a second term; "matrix form" was removed on purpose so that part 4 uses one term (claim 32). |
+| A-F5 | A | Non-blocking | Add a pointer to the Pauli-reduction argument and to part 5 of `research-dirac-surfaces` after the order estimate | Rejected | The paragraph already says "expectation, not result" and the closing paragraph says that Lean does not check it. A pointer by part number into another page is not the page's way; the page links pages, and part 3 links the page on the Dirac action. |
+| B-F1 | B | Blocking | The continuity sentence omits that alpha_k and beta are Hermitian | Applied | Right: the annotation of `Open.dirac_continuity` says "With Hermitian alpha_k and beta and real potentials", and so does the Lean statement. The page now says "with Hermitian matrices alpha_k and beta in real potentials". The same omission in the charge bullet of the action page was repaired too. |
+
+The reviewer found no fault with the other two changes of round B (the labels by peaks, and the limit of large c with the hypothesis of the
+moving-point statement).
+
+**What it could not check:** Lean (it read statements with the proofs removed and annotation blocks, did not run Lean, and saw
+`approvals.json` without the entries for headlines 16 and 19 to 64, which are being recorded); the symbolic script (it read the
+script and its output, and did not run it); the cited works; the figure and the rendering of the page. Round B saw only the three
+changed paragraphs with their Lean sources and the page text, not the record.
 
 ## Findings and resolution
 
-The Wolfram AI review of 2026-12-11 and what was done with each finding are in the section above. The Gemini recheck may add findings.
+The Wolfram AI full review and the second read of 2026-12-11, and what was done with each finding, are in the sections above and below.
 
 ## Verdict
 
-Wolfram AI, 2026-12-11: PASS, no blocking finding, on the page with the SHA-256 above. Gemini recheck pending: after 2026-12-12 20:48 CST.
+Wolfram AI, 2026-12-11: the full review gave PASS in round 2, with no blocking finding, on the page with SHA-256
+`890ff0ea760a7718d56e8f0a5c813ab66e417bebf1e151aa2be921e534d87def`. The second read gave PASS in round A on the page with SHA-256
+`4acff58cea91a9262815c3dd82b355ab483e4f11f575d61d312d2ccf89fd09e3`, and a focused round B found one blocking point, which was right
+and was applied. No blocking finding stands. The page of this record (SHA-256 above) differs from the page read in round B by one
+phrase and by the rewrite of the first item of part 6, and has not been read by the Wolfram AI in this form. Codex: requested, not yet run.
