@@ -18,7 +18,28 @@
 </section>
 
 <section>
-<h2>2. Non-Abelian K3 in Lean 4</h2>
+<h2>2. The Five Standard Model &amp; Low-Energy EFT Sectors</h2>
+
+<h3>Case 1: Static Abelian-Higgs / Ginzburg–Landau Vortex Lattice on $\mathbb{T}^3$</h3>
+<p>Static $U(1)$ Abelian-Higgs matter functional on a periodic cell $\mathbb{T}^3$ (or $\mathbb{T}^2 \times [-L,L]$) in a magnetic field $\mathbf{B} = \nabla \times \mathbf{A}$ ($\mathbf{D} = \nabla - i q \mathbf{A}$):</p>
+$$W_{\mathrm{AH}}[\Omega] = \int_\Omega \left[ \frac{1}{2}(\mathbf{D}\phi)^\dagger \cdot (\mathbf{D}\phi) + \frac{\lambda}{4}\left(|\phi|^2 - v^2\right)^2 \right] d^3r.$$
+<p>The condensate $\phi(\mathbf{r})$ is $C^\infty$ everywhere (no Kato cusps), persistent gauge currents $\mathbf{j} = \mathrm{Im}(\phi^\dagger\mathbf{D}\phi) \neq \mathbf{0}$ flow throughout the cell (showing why the phase channel cannot close pointwise while $\delta\phi = \varepsilon\phi$ cancels $\mathbf{A}$ and partitions the vortex lattice along $\nabla(|\phi|^2)\cdot\mathbf{n} = 0$), and the periodic index rule $n - b + r - c = 0$ (<code>FP-23</code>) holds on $\mathbb{T}^3$.</p>
+
+<h3>Case 2: Complex Klein–Gordon Scalars — Pionic/Kaonic Atoms ($\pi^-, K^-$)</h3>
+<p>With $\mathcal{L}_{\mathrm{KG}} = (D_\mu \phi)^\dagger (D^\mu \phi) - m^2 \phi^\dagger \phi$ ($D_\mu = \partial_\mu - i q A_\mu$), the action is already second-order covariant: $\delta\phi = \varepsilon(x)\phi$ cancels $A_\mu$ identically, leaving $\varepsilon(x)\,n_\mu \partial^\mu(\phi^\dagger\phi) = 0$ with no <code>FP-26</code> vanishing and no Pauli reduction, while $\rho_\phi = \phi^\dagger\phi \ge 0$ is both a Lorentz scalar and non-negative. <em>Caveat:</em> in a static potential $q\Phi(\mathbf{r})$ for $\phi(\mathbf{r},t) = e^{-iEt}\varphi(\mathbf{r})$, the amplitude channel selects $\varphi^\dagger\varphi \ge 0$, whereas the conserved $U(1)$ Klein–Gordon charge density is $J^0_{\mathrm{KG}} = 2(E - q\Phi)\varphi^\dagger\varphi$ (positive below $q\Phi &lt; E$, approaching $2m\,\varphi^\dagger\varphi$ as $c \to \infty$).</p>
+
+<h3>Case 3: Electroweak Higgs Doublet $H(x) \in \mathbb{C}^2$</h3>
+<p>With $\mathcal{L}_H = (D_\mu H)^\dagger (D^\mu H) - \lambda(H^\dagger H - v^2/2)^2 - \sum_f y_f J_{\mathrm{src},f}(x)\sqrt{2 H^\dagger H}$ and $D_\mu H = (\partial_\mu - i g W_\mu^a \frac{\tau^a}{2} - i g&#x27; Y B_\mu)H$, the $SU(2)_L \times U(1)_Y$ connection is Hermitian on $\mathbb{C}^2$, so $\delta H = \varepsilon(x) H$ cancels all $W_\mu^a$ and $B_\mu$ bosons in one algebraic step: $\langle \varepsilon H, D^\mu H \rangle_{\mathbb{C}^2} + \langle D^\mu H, \varepsilon H \rangle_{\mathbb{C}^2} = \varepsilon\,\partial^\mu(H^\dagger H)$. Neither the quartic potential nor Yukawa sources contain derivatives, and $\rho_H = H^\dagger H \ge 0$ is Lorentz- and gauge-invariant. <em>Caveat:</em> in empty vacuum $H^\dagger H \equiv v^2/2$ is constant, so static localized sources or a periodic domain $\mathbb{T}^3$ are needed for nondegenerate critical points.</p>
+
+<h3>Case 4: Muonic Atoms &amp; Molecules ($\mu^-$ with Finite Nuclear Charge)</h3>
+<p>Substituting $m_e \to m_\mu \approx 206.768\,m_e$ and a smooth finite nuclear charge density $\rho_{\mathrm{nuc}} \in C_c^\infty(\mathbb{R}^3)$ preserves <code>FP-01</code>–<code>FP-24</code> verbatim while physically removing Kato&#x27;s cusp ($a_\mu \approx 255\text{ fm} \sim R_{\mathrm{nuc}}$), so every nuclear peak is a $C^\infty$ $(3,-3)$ attractor on unpunctured $\mathbb{R}^3$.</p>
+
+<h3>Case 5: Low-Energy Electroweak Parity Violation ($Z^0$ Contact EFT)</h3>
+<p>Integrating out $Z^0$ adds $\mathcal{L}_{\mathrm{PV}}^{\mathrm{Dirac}} = -\frac{G_F}{2\sqrt{2}} Q_W \rho_{\mathrm{nuc}}\bar\psi_e \gamma_5 \psi_e$ (zero derivatives) or, in 2-component Pauli form, $\mathcal{L}_{\mathrm{PV}}^{\mathrm{Pauli}} = \frac{i\kappa}{2} Q_W \rho_{\mathrm{nuc}}[\psi^\dagger\boldsymbol{\sigma}\cdot\mathbf{D}\psi - (\mathbf{D}\psi)^\dagger\cdot\boldsymbol{\sigma}\psi]$. Under <code>K3</code> ($\delta\psi = \varepsilon\psi$), the Pauli boundary vector $\frac{i\kappa}{2}Q_W\rho_{\mathrm{nuc}}[\psi^\dagger\boldsymbol{\sigma}\delta\psi - \delta\psi^\dagger\boldsymbol{\sigma}\psi]$ cancels identically, leaving <code>K2</code>&#x27;s $G$ and <code>K3</code>&#x27;s $\nabla\rho\cdot\mathbf{n}=0$ unchanged while partitioning $\Delta E_{\mathrm{PV}} = \sum_A \Delta E_{\mathrm{PV}}(\Omega_A)$ additively across standard QTAIM basins.</p>
+</section>
+
+<section>
+<h2>3. Non-Abelian K3 in Lean 4</h2>
 <p>In <code>lean/QtaimProofs/NonAbelianGauge.lean</code> (proved in Lean, approved), for any complex inner product space $V$ and any Hermitian gauge connection component $A$ ($\langle Au, v\rangle_{\mathbb{C}} = \langle u, Av\rangle_{\mathbb{C}}$, representing $\mathcal{A}_\mu = g_a A_\mu^a T^a$ in any unitary representation of a compact gauge group):</p>
 <ul>
   <li><code>nonabelian_gauge_cancels</code>: $A$ cancels identically from $\langle\Phi, D_\mu\Phi\rangle_{\mathbb{C}} + \langle D_\mu\Phi, \Phi\rangle_{\mathbb{C}}$.</li>
@@ -28,7 +49,7 @@
 </section>
 
 <section>
-<h2>3. Where $\rho<sub>\mathrm{prop}</sub>$ Breaks: Chiral States and Null-Current Loci</h2>
+<h2>4. Where $\rho<sub>\mathrm{prop}</sub>$ Breaks: Chiral States and Null-Current Loci</h2>
 <p>In stationary bound molecular states with small currents, $\rho_{\mathrm{prop}} = \sqrt{\rho_S^2 + \rho_P^2}$ is positive and close to $\rho_u$ (<code>FP-29</code>). Beyond that regime, $\rho_{\mathrm{prop}}$ has two structural obstructions that $\rho_u$ does not share:</p>
 <ol>
   <li><strong>Chiral Weyl fermions:</strong> Any chiral eigenstate $\gamma_5\psi = \pm\psi$ (a massless Weyl neutrino or an electroweak fermion above symmetry breaking) satisfies $\rho_S = \bar\psi\psi = 0$ and $\rho_P = i\bar\psi\gamma_5\psi = 0$ pointwise. Its four-current $J^\mu$ is null everywhere ($J\cdot J = 0$), no Eckart frame exists, and $\rho_{\mathrm{prop}} \equiv 0$ cannot partition space, whereas $\rho_u = \psi^\dagger\psi &gt; 0$ wherever $\psi \neq 0$.</li>
@@ -37,7 +58,7 @@
 </section>
 
 <section>
-<h2>4. Molecular Graphs, Dividing IAS, and Spacetime Critical Points</h2>
+<h2>5. Molecular Graphs, Dividing IAS, and Spacetime Critical Points</h2>
 <p>Every sector above defines a molecular graph of $(3,-3)$ attractors, $(3,-1)$ bond critical points (BCPs), $(3,+1)$ ring critical points (RCPs), and dividing zero-flux interatomic surfaces (IAS) on a named slice, together with $(1+3)\text{D}$ spacetime worldtubes and spacetime critical points when evolved in time.</p>
 
 <figure>
