@@ -24,6 +24,13 @@ For the maintainer from the re-reads: the second-variation title, card and label
 dirac-surfaces label says "proof"; lagrangian and showcase titles differ from their headings; about 15 pages carry
 stale "(page currently in review)" notes. Item 3's decisions accepted and applied (`1d441fd`).
 
+CI (found 2026-12-12): the C core of v1.11.0 fails to build on Windows MSVC and clang-cl. The amalgamation carries
+the empty `near` macro of windows.h into the cartoon code, and MSVC rejects a shadowed `u` (C4456). Fixed in
+`61735a6`: MinGW reproduces the failure and now builds, and the object code on Linux is unchanged. CI confirms after
+the next push. Site since `952fb13`: sections numbered from 1 (`ce7ec2a`, published); the zoo draws water with the
+oxygen on top (`07fae05`); the molecular-graph gallery has thicker bond paths (`dadb719`). AGENTS.md now says that
+section numbers start at 1 and that the site's design is settled (targeted changes only).
+
 1. **Re-read and republish the pages in review** (54, among them the introduction, the glossary and the climb
    pages): Codex re-reads, after its quota returns on 2026-12-18 22:23, everything only the Wolfram AI read; then set
    the statuses, rebuild `docs/` and re-record the study bundle (`build_site.py --rfwb`, `import_reviewed_site.py`).
