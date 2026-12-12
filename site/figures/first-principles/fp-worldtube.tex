@@ -1,0 +1,26 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=1bp,font=\fontsize{10bp}{12bp}\selectfont,text=ink,line cap=round,line join=round]
+\fill[pur!10] (60,60) .. controls (50,110) and (75,150) .. (62,200) .. controls (55,225) and (60,245) .. (70,260) -- (250,262) .. controls (262,230) and (240,170) .. (252,120) .. controls (258,95) and (250,75) .. (245,58) -- cycle;
+\draw[pur,line width=1.4bp] (60,60) .. controls (50,110) and (75,150) .. (62,200) .. controls (55,225) and (60,245) .. (70,260);
+\draw[pur,line width=1.4bp] (245,58) .. controls (250,75) and (258,95) .. (252,120) .. controls (240,170) and (262,230) .. (250,262);
+\draw[blu,line width=1.4bp] (60,60) -- (245,58);
+\draw[blu,line width=1.4bp] (70,260) -- (250,262);
+\draw[mut,dashed,line width=0.7bp] (155,170) -- (260,275) (155,170) -- (50,275) (155,170) -- (260,65) (155,170) -- (50,65);
+\node[mut,font=\fontsize{9bp}{10bp}\selectfont,anchor=west] at (180,215) {light cone};
+\draw[-{Stealth[length=5bp]},line width=1.2bp,red] (153,58) -- (153,104); \node[red,anchor=west] at (156,92) {$u$, outward normal $-u$};
+\draw[-{Stealth[length=5bp]},line width=1.2bp,red] (160,262) -- (160,308); \node[red,anchor=west] at (163,296) {$u$, outward normal $+u$};
+\draw[-{Stealth[length=5bp]},line width=1.2bp,teal] (252,150) -- (300,150); \node[teal,anchor=south] at (284,153) {$\mathbf n$};
+\draw[-{Stealth[length=5bp]},line width=1.2bp,teal] (58,150) -- (10,150); \node[teal,anchor=south] at (24,153) {$\mathbf n$};
+\node[pur,anchor=west] at (265,200) {$\Sigma_{\rm tube}$: $\mathbf J\!\cdot\!\mathbf n$ and $\nabla\rho\!\cdot\!\mathbf n$};
+\node[blu,anchor=west] at (255,262) {$\Sigma_2$, future cap};
+\node[blu,anchor=west] at (252,56) {$\Sigma_1$, past cap};
+\node[ink] at (155,160) {worldtube $\mathcal W$};
+\draw[-{Stealth[length=5bp]},line width=0.9bp,mut] (-5,10) -- (-5,60); \node[mut,anchor=east] at (-8,55) {$t$};
+\draw[-{Stealth[length=5bp]},line width=0.9bp,mut] (-5,10) -- (45,10); \node[mut,anchor=north] at (42,8) {$x$};
+\end{tikzpicture}
+\end{document}

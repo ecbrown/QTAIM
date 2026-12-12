@@ -1,0 +1,21 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usepackage{pgfplots}\pgfplotsset{compat=1.18}\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\begin{document}
+\begin{tikzpicture}[font=\fontsize{10bp}{12bp}\selectfont, text=ink]
+\begin{axis}[width=11cm,height=6cm,xmin=-1.4,xmax=1.4,ymin=0.2,ymax=2.1,xlabel={$x$},ylabel={$\rho_\varepsilon(x)=\psi_\varepsilon(x)^2$},
+ axis lines=left, grid=both, grid style={grid!50,line width=0.3bp}, tick label style={font=\fontsize{9bp}{10bp}\selectfont},
+ legend style={at={(0.5,1.02)},anchor=south,draw=none,fill=none,font=\fontsize{9.5bp}{11bp}\selectfont,legend columns=3}, legend cell align=left]
+\addplot[red,line width=1.5bp,domain=-1.4:1.4,samples=100]{(1-0.3*x^2)^2};
+\addlegendentry{$\varepsilon=-0.3$: maximum, $\Delta\rho<0$}
+\addplot[mut,line width=1.2bp,domain=-1.4:1.4,samples=10]{1};
+\addlegendentry{$\varepsilon=0$}
+\addplot[blu,line width=1.5bp,domain=-1.4:1.4,samples=100]{(1+0.3*x^2)^2};
+\addlegendentry{$\varepsilon=+0.3$: minimum, $\Delta\rho>0$}
+\addplot[only marks,mark=*,mark size=2.6bp,amb] coordinates {(0,1)};
+\node[amb,anchor=north west,font=\fontsize{9.5bp}{11bp}\selectfont] at (axis cs:-0.8,0.5) {$\psi_\varepsilon'(0)=0$, so $G=0$ at the origin};
+\end{axis}
+\end{tikzpicture}
+\end{document}

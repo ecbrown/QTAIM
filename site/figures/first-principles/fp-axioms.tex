@@ -1,0 +1,27 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{preamble}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{18202A}\definecolor{mut}{HTML}{56626E}\definecolor{blu}{HTML}{2459A6}\definecolor{teal}{HTML}{0D7A83}
+\definecolor{red}{HTML}{B8342A}\definecolor{amb}{HTML}{B3680D}\definecolor{pur}{HTML}{6A3FB0}\definecolor{grid}{HTML}{B8C2CC}
+\definecolor{ok}{HTML}{1F7A3A}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=1bp,font=\fontsize{10bp}{12bp}\selectfont,text=ink,line cap=round,
+ ax/.style={draw=#1,line width=1.2bp,rounded corners=4bp,fill=#1!8,align=center,inner sep=6bp,text width=150bp},
+ th/.style={draw=mut,line width=0.8bp,rounded corners=3bp,fill=white,align=center,inner sep=4bp,text width=150bp,font=\fontsize{9.5bp}{11bp}\selectfont},
+ arr/.style={-{Stealth[length=5bp]},line width=0.9bp,mut}]
+\node[ax=blu] (k1) at (90,300) {\textbf{K1 \quad the law}\\ \small $\mathcal L_{\rm chem}$, gauge covariant\\ stationary action};
+\node[ax=pur] (k2) at (310,300) {\textbf{K2 \quad subsystems}\\ \small regions of a named slice;\\ every regional kinetic energy $\ge0$};
+\node[ax=teal] (k3) at (530,300) {\textbf{K3 \quad atoms}\\ \small closed under local\\ amplitude rescalings};
+\node[th] (t1) at (90,210) {balance laws for every region\\ continuity, Ehrenfest force, virial};
+\node[th] (t2) at (310,210) {$T_\alpha=G+\alpha\Delta\rho\ge0$ forces $\alpha=0$\\ the representative is $G$};
+\node[th] (t3) at (530,210) {amplitude: $\varepsilon\,\nabla\rho\cdot\mathbf n$\\ phase: $\mathbf j\cdot\mathbf n$ (allowed)};
+\node[th] (c1) at (400,120) {zero flux $\nabla\rho\cdot\mathbf n=0$\\ the covariant form is forced};
+\node[th] (c2) at (400,40) {basins partition space; one attractor each\\ index rule $n-b+r-c=1$};
+\node[th] (c3) at (150,40) {regional kinetic and virial\\ energies close without anomaly};
+\draw[arr] (k1)--(t1); \draw[arr] (k2)--(t2); \draw[arr] (k3)--(t3);
+\draw[arr] (t2.south) -- ++(0,-18) -| (c1.north west) ;
+\draw[arr] (t3.south) -- (c1.north east);
+\draw[arr] (c1)--(c2); \draw[arr] (c1.west) -| (c3.north);
+\draw[arr] (t1.south) -- (c3.north west);
+\end{tikzpicture}
+\end{document}

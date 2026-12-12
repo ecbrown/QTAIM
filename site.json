@@ -3871,6 +3871,22 @@
         "record": "reviews/essay-bader-woodward-hoffmann.md"
       },
       "label": "Bader’s 1962 symmetry rule"
+    },
+    {
+      "slug": "first-principles",
+      "section": "background",
+      "origin": "qtaim",
+      "title": "First Principles: Three Axioms for the Atom in a Molecule",
+      "source": "site/articles/first-principles.html",
+      "files": {},
+      "card": "The three axioms (the law, subsystems with nonnegative energy, atoms closed under their own deformations), the derivation of the density and the zero-flux boundary in space and spacetime with electromagnetism, with figures, Lean theorems, exact checks and an honest ledger of what is argued or open.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "in-review",
+        "record": "reviews/first-principles.md"
+      }
     }
   ],
   "data_host": {

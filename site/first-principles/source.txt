@@ -1,0 +1,923 @@
+# First Principles: three axioms for the atom in a molecule, and where they come from
+eyebrow: Reference · Foundations · status: in review
+lede: Why is an atom in a molecule the region bounded by a surface of zero flux of the density gradient, and why is that the right region in space and in spacetime, with electromagnetism present? This page starts from three axioms (the law, subsystems with nonnegative energy, atoms closed under their own deformations), derives the density, its gradient and the zero-flux boundary with full mathematics, draws the geometry, and tags every step with the exact Lean theorem, the exact symbolic check, or the honest word argued, recalled or open. It is written to be read by a person from top to bottom and searched by a program: every claim has an identifier, a status and its evidence, listed at the end and in a JSON block.
+meta: description=The three axioms of the AIM atom (the law, subsystems with nonnegative regional kinetic energy, closure under local amplitude and phase deformations), the derivation of the density and the zero-flux boundary in space and in spacetime with electromagnetism, with figures, the Lean theorems and exact checks behind each step, and an honest list of what is argued or open.
+
+!callout
+**Status of this page.** In review: no independent human review has read it yet. A blind pass over twelve of its mathematical claims by the Wolfram AI (gpt-5.4, through Wolfram AI Access; recorded in the repository) confirmed all twelve, four of them with a stated regularity hypothesis (section 12.2). Every Lean theorem below was built with the project's pinned Mathlib and uses only the standard axioms. What is not proved is said in place and collected in section 11: the three axioms themselves are axioms, not theorems.
+!end
+
+!toc
+
+## 1. How to read this page {#how-to-read}
+
+**For a person.** Sections 2 and 3 are the statement and the setting. Sections 4, 5 and 6 are the heart: one axiom each, with the mathematics worked out in full. Section 7 shows that the form of the boundary condition is forced, section 8 draws the consequences, section 9 compares the competitors, section 10 does spacetime and the geometric algebra, section 11 is the ledger and section 12 the provenance. Sections can be read alone; each states what it uses.
+
+**For a program.** Every claim has an identifier `FP-nn`, a status, a statement and its evidence, in a box with the same id as an HTML anchor. The ledger of section 11 repeats them in one table, followed by the same data as a JSON block that a program can copy (the repository also holds it as `site/first-principles/claims.json`). A Lean name is always given with its file. A proof tagged as Lean is a theorem the Lean kernel checked; the page quotes the statement from the source file at build time, so the quoted text cannot drift from the file.
+
+Table: The marks used on this page.
+| Mark | Meaning |
+| --- | --- |
+| {ok} | proved in Lean, or checked exactly by a computer algebra run that the page names |
+| {pt} | argued on the page, with the argument given, but not machine checked |
+| {no} | fails, or is not established; the page says which |
+| {rec} | a standard result recalled from the literature, not checked against a local primary text |
+
+!callout warm
+**What "axiom" means here.** The three axioms are the starting points. Each is either a law of nature (testable only by experiment), a definition, or a named choice. The page proves, on a named slice and under the standing hypotheses of section 3.3, that given them the zero-flux condition on the gradient of the density follows, and it says exactly which part of each axiom is a choice. The frame-free relativistic competitor $\rho_{\mathrm{prop}}$ is left open. It does not claim that the axioms follow from nothing.
+!end
+
+## 2. The answer in one page {#answer}
+
+!fig fp-axioms | The three axioms (top), what each gives (middle) and what follows (bottom). Every box is a section of this page.
+
+!thm K1. The law {#k1}
+Matter and electromagnetic fields obey the stationary action of $\mathcal{L}_{\mathrm{chem}}$ (standing hypotheses of section 3.3) on flat spacetime of signature $(+,-,-,-)$: Dirac matter of charge $q$ minimally coupled through the gauge-covariant derivative $D=\nabla-\tfrac{iq}{\hbar c}\mathbf{A}$, a Maxwell field sourced by the matter four-current, nuclei as stated. In space, on a named slice at rest, the same statement for the Pauli–Schrödinger reduction, with the same gauge covariance.
+!end
+
+!thm K2. Subsystems {#k2}
+A subsystem is a region $\Omega$ of a named slice. Its action and its observables are the regional integrals of local densities of the slice. The kinetic energy of every region, in every state, is nonnegative.
+!end
+
+!thm K3. Atoms {#k3}
+$\Omega$ is **closed** when the first variation of its regional action under every local real rescaling of the amplitude, $\delta\psi=\varepsilon\psi$ with $\varepsilon$ an arbitrary real function of position and zero at the end times, has no boundary term other than one that is identically zero. A local rotation of the phase of $\psi$ alone is not asked to close: its boundary term is the current crossing the boundary, which is allowed, and the boundary term of a constant phase is proportional to the net current flux, which vanishes by continuity in a stationary state. $\Omega$ is an **atom** when it is closed, open, and its closure contains exactly one attractor of the positive density $\rho=\psi^\dagger\psi$.
+!end
+
+The chain, in five sentences. K1 gives balance laws for every region, with every surface term kept. K2 says which density the kinetic energy of a region is built from: of all the kinetic densities that differ by a divergence, only the gradient form $G$ is nonnegative on every region. With $G$, K3 asks what the deformations leave at the boundary: the amplitude rescaling leaves $\varepsilon\,\nabla\rho\cdot\mathbf{n}$, the phase rotation leaves the probability current $\mathbf{j}\cdot\mathbf{n}$, which measures charge transfer and is allowed. Closure under the amplitude rescaling is $\nabla\rho\cdot\mathbf{n}=0$ at every boundary point, and a covariant boundary rule built from one scalar and its gradient is a multiple of that gradient (where the multiple vanishes the rule says nothing). A region closed in this sense and with one attractor is the basin of that attractor, so the atoms partition space, and their critical points obey $n-b+r-c=1$. These conclusions hold under the standing hypotheses of section 3.3 (tame, nondegenerate, inward at infinity), and the competitor $\rho_{\mathrm{prop}}$ of section 9 is not excluded.
+
+### 2.1 Relation to Bader (1990), chapter 8 {#bader}
+
+Chapter 8 of Bader's *Atoms in Molecules* derives the atomic theorems from Schwinger's action principle for a region and takes the atom to be a region bounded by a surface of zero flux of the density gradient. This page is the project's derivation of the same objects from stated axioms, and it supersedes chapter 8 as that derivation. The chapter remains the historical source of the atoms, and the atoms of this page are its atoms in the setting where the two overlap. The comparison, item by item:
+
+Table: What chapter 8 does and what this page does.
+| Item | Chapter 8 | This page |
+| --- | --- | --- |
+| The fields | the potentials $\mathbf{A},\varphi$ are given functions; the action has no field term; nuclei at fixed positions | K1: the fields are dynamical in $\mathcal{L}_{\mathrm{chem}}$; clamped nuclei are a standing hypothesis; the passage to the given-field case is section 4.4 |
+| The zero-flux condition | imposed: the condition "amounts to imposing the variational constraint" (p. 380); of the atomic theorems only the net-flux consequence is used | derived from the amplitude class of K3 as an equivalence (Theorem 2, section 6.4) |
+| The kinetic density | the gradient form is used; the Laplacian form is discussed as equivalent up to a divergence | K2: the gradient form is the only member of the family that is nonnegative on every region (Theorem 1) |
+| The Lagrangian of a region | the atomic Lagrangian vanishes, as for a closed system | true for the gradient form on a zero-flux region (FP-19); not available in $\mathcal{L}_{\mathrm{chem}}$, where the on-shell density is not zero (section 4.4) |
+| Continuity, force, virial, $K=G$ on an atom | derived on the zero-flux atom | hold for every region with surface terms (K1); the virial and $K=G$ close on the basins (section 8.1) |
+| Section 8.5, atoms in a field | (8.250), second equality; (8.265), (8.267), (8.268) | the second equality of (8.250) fails in a uniform field (hydrogen is a counterexample) and the energy denominators of the three sum-over-states formulas have the wrong sign; none is carried over |
+| Uniqueness | "applies uniquely" (p. 402) | not claimed; the basin is determined up to measure zero given K2, K3 and the hypotheses of section 3.3 |
+
+What is kept from chapter 8 unchanged: the atoms (basins of the density with zero-flux boundaries), the atomic virial theorem and kinetic equality on them, and the use of Schwinger's principle for a region with its surface terms. What is replaced: the imposition of the pointwise condition (derived here), the claim of uniqueness, the equations of section 8.5 listed, and the assumption that the field has no dynamics. The line-by-line re-derivation of the chapter, with a verdict on each step, is `concordance/bader-1990-ch08.md` in the repository; the claims of this table come from its sections 1 and 5.
+
+!see bo-spine | What Bader took from Schwinger's action principle; lchem | From the Born–Oppenheimer Lagrangian to the chemical Lagrangian; qa-zero-flux | What the action says about the boundary of an atom; qa-q021-boundary-laws | All the possible boundary laws; commentary-anderson-ayers-divergence | The Anderson–Ayers divergence; selector | What decides where one atom ends; glossary | Glossary
+
+!see glossary | Glossary; conventions | Authoritative conventions; qa-lean | Can everything here be proven with Lean; selector | What decides where one atom ends
+
+## 3. Setting and notation {#setting}
+
+### 3.1 Units, signature, fields {#units}
+
+Atomic units unless a formula says otherwise: $\hbar=m=e=1$, $c=1/\alpha$. In derivations that do not involve the speed of light the constants are written, so that dimensions can be checked. Spacetime has the metric $\eta=\mathrm{diag}(+1,-1,-1,-1)$, the project's convention; an author who uses $(-,+,+,+)$ must convert before comparing. A **named slice** is a spacelike hyperplane orthogonal to a chosen unit timelike vector $u$ with $u\cdot u=+1$ (the nuclear rest frame by default, $u=(1,\mathbf{0})$); the slice is part of the data of the calculation.
+
+For a wave function $\psi$ (a Pauli spinor, or the large components, or one orbital) in a vector potential $\mathbf{A}$:
+
+$$[Covariant derivative] D=\nabla-\frac{iq}{\hbar c}\mathbf{A}$$
+$$[Density, current] \rho=\psi^\dagger\psi,\qquad \mathbf{j}=\frac{\hbar}{m}\,\mathrm{Im}\,\bigl(\psi^\dagger D\psi\bigr)$$
+$$[Two kinetic densities] G=\frac{\hbar^2}{2m}\,(D\psi)^\dagger\!\cdot D\psi,\qquad K=-\frac{\hbar^2}{2m}\,\mathrm{Re}\,\bigl(\psi^\dagger D^2\psi\bigr)$$
+
+**Names of the densities.** The page uses $\rho$ for the nonrelativistic electron density and $\rho_u$ for the density of a named slice in the Dirac theory. The project's established names, from `CONVENTIONS.md` section 6, are the same objects and are kept:
+
+Table: The density symbols of the project and of this page.
+| Symbol | Meaning | Relation to this page |
+| --- | --- | --- |
+| $\rho(\mathbf{r})$ | the electron density of a nonrelativistic state | $\rho$ of this page |
+| $\Gamma_e=J_e^0=\psi_e^\dagger\psi_e\ge0$ | the electron-sector number density of a Dirac state in the rest frame of the nuclei | $\rho_u$ with $u$ the nuclear rest frame; the default selector field of the Dirac theory |
+| $\rho_u=u_\mu J^\mu/c$ | the same density on a slice with any unit timelike $u$ | generalises $\Gamma_e$ to a named slice; the registry entry "$J^0$ in space" |
+| $J^0(t,\mathbf{r})$ as a field of spacetime | the density on every slice of a foliation, with the worldtubes of its basins | the registry entry "$J^0$ in spacetime" (section 10.8) |
+| $\Gamma_{\mathrm{MC}}=\sum_s(m_e/m_s)\,\rho_s^{(1)}$ | the mass-weighted multicomponent density of a non-Born–Oppenheimer state of several species of particle (an earlier formulation, kept) | a different field from $\Gamma_e$; not assessed against the marks here (section 9) |
+| $\gamma_s^{(1)},\Gamma_{st}^{(2)},\dots$ | species- and order-labelled reduced density matrices | not selectors; $\rho$ is the diagonal of the one-particle matrix |
+| $\rho_S=\bar\psi\psi$, $\rho_{\mathrm{prop}}$ | the Lorentz scalar density and the proper density of section 10.3 | candidate fields that are not $\Gamma_e$; new on this page, not part of the earlier formulation |
+| $\Lambda=u\cdot v$ | the Lorentz factor between a slice and the Eckart frame (section 10.3) | the capital $\Lambda$ is used so that it is not confused with the density matrices $\gamma$ or $\Gamma$ |
+
+Both integrate to the same kinetic energy over all space. They differ by a divergence:
+
+$$[Kinetic identity] K-G=-\frac{\hbar^2}{4m}\,\Delta\rho .$$
+
+The identity follows from $\Delta(\psi^\dagger\psi)=2\,\mathrm{Re}(\psi^\dagger D^2\psi)+2\,(D\psi)^\dagger\!\cdot D\psi$ for a gauge-covariant $D$ (the cross terms of the $\mathbf{A}$ parts cancel in the real part). {rec} for the complex gauge-covariant form; for real orbitals it is a Lean theorem, below.
+
+!claim FP-01 | lean | The two kinetic densities differ by a Laplacian
+For real orbitals $\psi_i$ with occupations $n_i$, $G=\tfrac12\sum n_i|\nabla\psi_i|^2$, $K=-\tfrac12\sum n_i\psi_i\Delta\psi_i$ and $\rho=\sum n_i\psi_i^2$ satisfy $K-G=-\tfrac14\Delta\rho$ (with $\hbar=m=1$) at every point where the orbitals are twice differentiable.
+evidence: Lean:kineticK_sub_kineticG@lean/QtaimProofs/KineticIdentity.lean; Lean:kinetic_identity_one_orbital@lean/QtaimProofs/KineticIdentity.lean
+!end
+
+!lean lean/QtaimProofs/KineticIdentity.lean::kineticK_sub_kineticG
+
+The Wolfram AI second opinion on the same identity (claim C8 of its package) agrees and adds one hypothesis: with complex orbitals the statement needs the gauge-covariant real part, as above.
+
+### 3.2 Dyadic and geometric-algebra language {#languages}
+
+Two languages are used side by side where the second adds something. **Dyadics** (Gibbs): $\nabla\nabla\rho$ is the Hessian, $\mathbf{I}$ the unit dyadic, $\mathbf{T}:\mathbf{S}=\mathrm{tr}(\mathbf{T}^{\mathsf T}\mathbf{S})$. **Geometric algebra** (Hestenes, the space-time algebra $\mathcal{G}_{1,3}$): a Dirac spinor is an even multivector $\psi$, the current is $J=\psi\gamma_0\tilde\psi$, and the vector derivative $\nabla$ acts by the geometric product, so that $n\nabla\rho=n\cdot\nabla\rho+n\wedge\nabla\rho$ splits in grades. Section 10 uses the second. Where a formula has the same content in both it is shown in two columns.
+
+!dual Dyadic | Geometric algebra
+L: \text{normal flux of the gradient:}\quad \mathbf{n}\cdot\nabla\rho
+R: \langle n\nabla\rho\rangle_0 = n\cdot\nabla\rho,\qquad n\wedge\nabla\rho\ \text{is the tangential part}
+
+### 3.3 Standing hypotheses {#hypotheses}
+
+Stated once, used throughout, and referred to by each axiom.
+
+1. **Nuclei** are point charges $Z_A$ at fixed positions (clamped nuclei, the project's default) unless a result says otherwise; their potential is Coulomb. Away from the nuclei the amplitude is $C^2$ (or $C^3$ where the index rule is used). At a nucleus the density has Kato's cusp, $\nabla\rho\to-2Z\rho\,\hat{r}$ (recalled, {rec}), and the point is treated as a puncture: the flux through a small sphere about it vanishes with its radius.
+2. **Decay.** The amplitude and its first derivatives decay fast enough that surface terms at infinity vanish; for the index rule, $\nabla\rho$ points inward at large radius.
+3. **Tameness.** The density is a Morse function (isolated nondegenerate critical points, finitely many) for the index rule and the basin results; peaks are attracting for the nonvacuity of FP-18. Plateaus are excluded.
+4. **One-body locality.** The densities that K2 and K3 speak of are one-body fields of the slice ($\rho$, $G$, $\mathbf{j}$ and what is built from the one-particle density matrix). Two-body quantities are not asked to be regional densities of a single point.
+5. **Regions** are open with a piecewise $C^1$ boundary and are regions of a named slice; "open" in K3 means that charge may cross the boundary (the boundary is not a wall).
+6. **Time.** Stationary states unless the text says otherwise; for a time-dependent region FP-19 gives the regional action.
+
+## 4. K1: the law {#law}
+
+### 4.1 The action and its gauge covariance {#action}
+
+The action of $\mathcal{L}_{\mathrm{chem}}$ is the sum of the matter action, the Maxwell action and the coupling through $D$. For one Dirac field of charge $q$ and mass $m$ in the signature $(+,-,-,-)$:
+
+$$[Matter and field] \mathcal{L}=\bar\psi\bigl(i\hbar c\,\gamma^\mu D_\mu-mc^2\bigr)\psi-\frac{1}{16\pi}F_{\mu\nu}F^{\mu\nu},\qquad D_\mu=\partial_\mu-\frac{iq}{\hbar c}A_\mu .$$
+
+**Gauge covariance.** Let $\chi(x)$ be a real function. The transformation $\psi\to e^{i\chi}\psi$, $A_\mu\to A_\mu+\tfrac{\hbar c}{q}\partial_\mu\chi$ gives
+
+$$D_\mu(e^{i\chi}\psi)=e^{i\chi}\bigl(\partial_\mu\psi+i\,\partial_\mu\chi\,\psi-\tfrac{iq}{\hbar c}A_\mu\psi-i\,\partial_\mu\chi\,\psi\bigr)=e^{i\chi}D_\mu\psi,$$
+
+so $D\psi$ transforms like $\psi$. Consequently $\rho=\psi^\dagger\psi$, $G\propto(D\psi)^\dagger\!\cdot D\psi$ and $\mathbf{j}\propto\mathrm{Im}(\psi^\dagger D\psi)$ are gauge invariant; the phase factors cancel pairwise. The vector potential enters $\rho$ and $G$ only through $D$, and it enters $\mathbf{j}$ explicitly.
+
+!claim FP-02 | arg | Gauge invariance of the three fields
+Under $\psi\to e^{i\chi}\psi$, $\mathbf{A}\to\mathbf{A}+(\hbar c/q)\nabla\chi$ the fields $\rho$, $G$ and $\mathbf{j}$ are unchanged, and $D\psi\to e^{i\chi}D\psi$. The computation is the displayed line above.
+evidence: Ref:one-line computation on this page
+!end
+
+### 4.2 What the law gives for every region {#balance}
+
+The stationary action gives local conservation and force laws that hold for every region, because they are statements about the fields at a point. The region appears only through the surface terms of the divergence theorem. No selector, no representative, no boundary condition has been chosen yet.
+
+- **Continuity.** $\partial_\mu J^\mu=0$ for the Dirac current $J^\mu=c\,\bar\psi\gamma^\mu\psi$.
+- **The Gordon decomposition** of the current into a convection part and a spin-magnetisation part.
+- **Local force and virial.** The Ehrenfest force density and the virial density are divergences of the stress, with the Lorentz term when a field is present; integrated over any region they give the regional force and virial with surface terms.
+
+!claim FP-03 | lean | The Dirac current is conserved and satisfies Gordon's identity
+On every solution of the Dirac equation in a given potential, $\sum_\mu\partial_\mu J^\mu=0$ pointwise, and Gordon's identity holds pointwise.
+evidence: Lean:dirac_current_conserved@lean/QtaimProofs/DiracCurrent.lean; Lean:gordon_pointwise@lean/QtaimProofs/DiracGordon.lean
+!end
+
+!claim FP-04 | lean | Local Ehrenfest force and virial laws, and their regional forms
+The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a twice-differentiable solution, and integrate over a box (and, with cusps, a point-nucleus box) to the regional laws.
+evidence: Lean:local_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean; Lean:local_virial@lean/QtaimProofs/CoreLocalForce.lean; Lean:box_ehrenfest@lean/QtaimProofs/CoreLocalForce.lean; Lean:point_box_virial@lean/QtaimProofs/CuspsClass.lean
+!end
+
+K1 does not define an atom. What it fixes is the stage: the fields, their gauge covariance, and the exact balance laws on which everything below stands.
+
+### 4.3 Electromagnetism {#em}
+
+Three facts about the presence of an electromagnetic field, which the rest of the page uses.
+
+1. $\rho$ and $G$ contain $\mathbf{A}$ only through $D$, hence are gauge invariant (FP-02). The *boundary term of amplitude scaling* (section 6) is built from $\rho$ alone and has no $\mathbf{A}$ in it.
+2. The current $\mathbf{j}=\tfrac{\hbar}{m}\mathrm{Im}(\psi^\dagger D\psi)$ contains $\mathbf{A}$ explicitly. A magnetic field makes $\mathbf{j}$ nonzero in states that carry no current without it.
+3. The squared Dirac (or Pauli) equation carries a Zeeman term $\propto\boldsymbol\sigma\cdot\mathbf{B}$ with no derivative of $\psi$ in it. It changes the field equation, not the boundary terms of a variation.
+
+So electromagnetism changes the phase channel and the forces; it does not change the amplitude channel on which the atom is built. This is checked in Lean at the algebraic level (section 6.2): the amplitude boundary integrand is $\varepsilon\,\rho'$ with no $\mathbf{A}$.
+
+### 4.4 The field's own dynamics, and where this page parts from Bader's setting {#field}
+
+Three fields appear on this page and they are not the same kind. The **matter field** $\psi$ (an amplitude). The **gauge field** $A_\mu$ with its field strength $F_{\mu\nu}$, which has its own Maxwell dynamics and is sourced by the matter current. And the **selector** $\rho=\psi^\dagger\psi$, a field *built from* the matter field. K3 varies the matter field with the gauge field held at its solution and reads the atom from the selector. The question this section answers is where the gauge field's own dynamics enters, and whether that is where the page departs from Bader's setting.
+
+**Bader's setting.** Chapter 8 works in the Born–Oppenheimer regime, written $\mathcal{L}_{\mathrm{BO}}$ on the site: Schrödinger electrons, point nuclei at fixed positions, and potentials $\mathbf{A},\varphi$ that are *given functions*. The action has no term for the field, and the variation is taken only with respect to the electron amplitude. Within the Schrödinger theory this omission does no harm: the on-shell density of the Laplacian representative is $-\tfrac{\hbar^2}{4m}\sum\nabla^2(\Psi^*\Psi)$ for any real prescribed potentials, so the nonrelativistic setting has a pure-divergence density regardless of the field. Clamping the nuclei is therefore not the source of the difficulty.
+
+**The chemical Lagrangian.** In $\mathcal{L}_{\mathrm{chem}}$ the field is a dynamical variable with the term $-\tfrac{1}{16\pi}F_{\mu\nu}F^{\mu\nu}$, and the matter is Dirac. Two things change.
+
+1. **The on-shell density is no longer zero.** The symmetrised first-order Dirac density vanishes on every solution (Lean: `lagrangian_zero_of_diracAt`), so the matter action of every region is stationary under every deformation of the region. The Maxwell term does not vanish: on shell, in Gaussian units, $\mathcal{L}_{\mathrm{EM}}=-F_{\mu\nu}F^{\mu\nu}/16\pi=(E^2-B^2)/8\pi$, a gauge-invariant bulk density. So the regional action of $\Omega$ gains $\int_\Omega(E^2-B^2)/8\pi\,dV$, which is not zero where $E^2>B^2$. The statement of chapter 8 that the Lagrangian of an atom vanishes, as it does for a closed system, is a property of the given-field setting. It is not a property of $\mathcal{L}_{\mathrm{chem}}$.
+2. **Selecting the boundary by varying the boundary alone fails.** If the surface is varied together with the fields (a free-boundary problem), the natural boundary condition is the vanishing of the normal energy–momentum flux $T^\mu{}_\nu n_\mu=0$. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the condition has no solution there. Hence no surface on which the field is non-null satisfies a boundary condition obtained from the field sector; the boundary cannot be read from the action by varying the boundary. This is the reason the selector is chosen by the axioms of the matter sector (K2, K3) and not derived from the whole action. The argument is from the project's shape-derivative analysis and is not a Lean theorem.
+
+**The limit.** Let the speed of light grow at fixed charges, $c\to\infty$: the fine-structure constant $\alpha=1/c$ goes to zero and the Compton length $\lambda_C=\hbar/mc$ goes to zero. (The library's horizon selector uses exactly this scale, with $\lambda_C=0$ on $\mathcal{L}_{\mathrm{BO}}$ and $1/c$ on $\mathcal{L}_{\mathrm{chem}}$.) In this limit the transverse (radiative) part of the gauge field decouples from the electrons with corrections of order $\alpha^2$ (the Breit and Darwin terms and the spin–orbit coupling); the longitudinal part is slaved to the charge density and becomes the instantaneous Coulomb interaction, which is the potential energy already inside $\mathcal{L}_{\mathrm{BO}}$; and the first-order Dirac equation reduces to the Pauli and then the Schrödinger equation. The amplitude-channel boundary term of K3 is $\varepsilon\,\nabla\rho\cdot\mathbf{n}$ with no vector potential in it (FP-08), so it is the same expression at every order in $\alpha$; what changes with $\alpha$ is the state $\psi$ and therefore the basins, not the form of the condition.
+
+Table: Bader's setting and the chemical Lagrangian, side by side.
+| | Bader's setting ($\mathcal{L}_{\mathrm{BO}}$) | The chemical Lagrangian ($\mathcal{L}_{\mathrm{chem}}$) |
+| --- | --- | --- |
+| Gauge field | given functions; no field term | dynamical; Maxwell term in the action |
+| Matter | Schrödinger, nonrelativistic | Dirac |
+| On-shell density | the Laplacian form $0$; the gradient form $-\tfrac{\hbar^2}{4m}\Delta\rho$ | matter $0$; field $(E^2-B^2)/8\pi$ |
+| Lagrangian of an atom | $0$ on a zero-flux region | the field integral, nonzero in general |
+| Boundary from varying the surface | the net flux of $\nabla\rho$ | no solution where the field is non-null |
+| Selector | chosen: gradient form, pointwise condition | K2 and K3 on a named slice, matter channel |
+| Compton parameter $\lambda_C$ | $0$ | $\hbar/mc$ |
+
+!claim FP-32 | arg | With a dynamical field the on-shell Lagrangian of a region is not zero
+In $\mathcal{L}_{\mathrm{chem}}$ the symmetrised first-order Dirac density vanishes on every solution and the on-shell Maxwell density is $(E^2-B^2)/8\pi$. The regional action of a region therefore gains the volume integral of $(E^2-B^2)/8\pi$. In the given-field setting of chapter 8 there is no such term. The vanishing of the Dirac density is proved in Lean; the value of the Maxwell density and the conclusion for regions are argued (the project's shape-derivative analysis, unreviewed).
+evidence: Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean; Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean; Ref:concordance/bader-1990-ch08.md section 5.4
+!end
+
+!claim FP-33 | arg | A free-boundary variation of the field sector selects no atom
+If the surface is varied with the fields, the natural condition is $T^\mu{}_\nu n_\mu=0$ for the canonical energy–momentum tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the condition has no solution there. The balance laws themselves (force, Poynting, total force) are proved in Lean.
+evidence: Lean:force_balance_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:poynting_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean; Ref:concordance/bader-1990-ch08.md section 5.4
+!end
+
+!claim FP-34 | lean | Zero flux passes to the nonrelativistic limit at moving points, if the gradients converge
+If $\nabla J^0$ converges locally uniformly to the gradient of the limiting density, then zero flux passes to the limit at moving points. The convergence is a hypothesis, not a result.
+evidence: Lean:zero_flux_limit_moving@lean/QtaimProofs/Bridges.lean; Lean:decayingState_locally_uniform@lean/QtaimProofs/Bridges.lean
+!end
+
+!claim FP-35 | open | The third variation channel and the convergence of the basins as $c\to\infty$
+(a) The variation of the gauge field inside the regional action, with its boundary term (a Maxwell-stress traction), is not analysed on this page: K3 varies the matter field at fixed field. Whether it adds a condition on the field sector, and whether it ever bears on the selector, is open. (b) That the basins of $J^0$ converge to those of the nonrelativistic density as $c\to\infty$ is not proved (FP-34 assumes the convergence of the gradients).
+evidence: Ref:section 4.4
+!end
+
+!see lchem | From the Born–Oppenheimer Lagrangian to the chemical Lagrangian; bo-spine | Bader and Schwinger's action principle; research-dirac-surfaces | Does a Dirac action principle fix the zero-flux surface; research-second-variation | Is the zero-flux surface stable; qa-where-is-potential | Where Coulomb attraction and repulsion live inside the chemical Lagrangian; essay-outside-lchem | What lies outside the chemical Lagrangian; bg-schrodinger-dirac | Schrödinger and Dirac
+
+## 5. K2: subsystems, and why the kinetic density is G {#positivity}
+
+### 5.1 The problem of the representative {#representative}
+
+The regional kinetic energy of $\Omega$ is the integral of a local density. There are many: $G$, $K$, and every $T_\alpha=G+\alpha\,\Delta\rho$. They have the same field equations (the integrand differs by a divergence), the same integral over all space (the surface term vanishes at infinity), and **different integrals over a region**:
+
+$$[Regional difference] \int_\Omega\bigl(K-G\bigr)\,dV=-\frac{\hbar^2}{4m}\oint_{\partial\Omega}\nabla\rho\cdot\mathbf{n}\,dS .$$
+
+Nothing in the stationary-action principle chooses among them. This is the difficulty at the root of the open-atom definition. Bader's derivation chose by writing the action with the Lagrangian density in a particular form, and the project's register records the choice as a choice (entries E1, E2).
+
+### 5.2 A concrete case: hydrogen {#hydrogen}
+
+Take the hydrogen $1s$ state, $\psi=e^{-r}/\sqrt\pi$, $\rho=e^{-2r}/\pi$, and the region $\Omega_R=\{r>R\}$. With $\Delta\psi=(1-2/r)\psi$:
+
+$$T_G(R)=\int_{r>R}\tfrac12|\nabla\psi|^2dV=\tfrac12e^{-2R}\bigl(2R^2+2R+1\bigr),\qquad T_K(R)=\int_{r>R}-\tfrac12\psi\Delta\psi\,dV=-e^{-2R}\bigl(R^2-R-\tfrac12\bigr).$$
+
+The first is positive for all $R\ge0$. The second is **negative** for $R>(1+\sqrt3)/2\approx1.366$ bohr. Their difference is $-2R^2e^{-2R}$, which is $-\tfrac14\oint\nabla\rho\cdot\mathbf{n}\,dS$ (the normal of $\Omega_R$ is $-\hat{r}$ and $\nabla\rho\cdot\mathbf{n}=2\rho$ there), as the regional difference requires. A numerical spot check at $R=2$ bohr, by direct integration of the radial integrands: $T_G=0.119052$, $T_K=-0.027473$, and $T_K-T_G=-0.146525=-8e^{-4}=-2R^2e^{-2R}$.
+
+!fig fp-positivity | Regional kinetic energy of the hydrogen atom outside radius $R$. The gradient form $T_G$ is never negative. The Laplacian form $T_K$ is negative beyond $R^\ast\approx1.37$ bohr. The dashed line is their difference, the surface integral of $\nabla\rho\cdot\mathbf{n}$.
+
+!claim FP-05 | exact | Hydrogen 1s: the Laplacian form gives negative regional kinetic energy
+$T_G(R)=\tfrac12e^{-2R}(2R^2+2R+1)>0$ for all $R\ge0$; $T_K(R)=-e^{-2R}(R^2-R-\tfrac12)<0$ exactly for $R>(1+\sqrt3)/2$; $T_K-T_G=-2R^2e^{-2R}$.
+evidence: WL:wolfram/checks/lovelock_dyadic_identities.wls
+!end
+
+A "kinetic energy of an atom" that is negative on a region of a hydrogen atom is not a kinetic energy. That is the physical content of K2.
+
+### 5.3 The axiom and its theorem {#k2-theorem}
+
+K2 asks that the kinetic energy of every region be nonnegative. For a continuous density $T$ this is the same as asking that $T\ge0$ at every point: if $T(x)<0$ at one point then by continuity $T<0$ on a small ball, and that ball is a region of negative kinetic energy; conversely a nonnegative density has nonnegative integral over every region. So Theorem 1 below, stated pointwise, is K2 for continuous densities. (The localisation is an elementary continuity argument, not a Lean theorem.) Consider the family
+
+$$T_\alpha=G+\alpha\,\Delta\rho .$$
+
+!thm Theorem 1 (nonnegativity fixes the representative) {#thm-positivity}
+Let $E$ be a finite-dimensional real inner-product space with a nonzero vector, and let $G=\tfrac12\lVert\nabla\psi\rVert^2$, $\rho=\psi^2$ for real $\psi$. If $T_\alpha(x)\ge0$ at every point $x$ of every twice-differentiable $\psi$, then $\alpha=0$. Equivalently, if $\int_\Omega T_\alpha\ge0$ for every region $\Omega$ and every such $\psi$ then $\alpha=0$, by the localisation above.
+!end
+
+!proof
+Pick a unit direction $v$ and the test state $\psi_c(y)=1+c\,\langle v,y\rangle^2$ with $c\in\mathbb{R}$. At the origin $\psi_c=1$ and $\nabla\psi_c=0$, so $G=0$. The Laplacian of the density is $\Delta\rho=2\psi\Delta\psi+2\lVert\nabla\psi\rVert^2=2\,\Delta\psi_c(0)=4c\lVert v\rVert^2$, using $\Delta\langle v,y\rangle^2=2\lVert v\rVert^2$. Hence $T_\alpha(0)=4\alpha c\lVert v\rVert^2$. Taking $c=1$ and $c=-1$ gives $\alpha\ge0$ and $\alpha\le0$.
+!end
+
+!fig fp-critical | The test states $\psi_\varepsilon=1+\varepsilon x^2$ in one dimension. The origin is a critical point of $\psi_\varepsilon$, so $G=0$ there, while $\rho_\varepsilon''(0)=4\varepsilon$ takes both signs. Any $\alpha\ne0$ makes $T_\alpha$ negative for one sign of $\varepsilon$.
+
+!claim FP-06 | lean | Nonnegativity of the regional kinetic energy forces the gradient form (any dimension)
+For the family $T_\alpha=G+\alpha\Delta\rho$ with $G=\tfrac12\lVert\nabla\psi\rVert^2$ and $\rho=\psi^2$, if $T_\alpha\ge0$ at every point of every $C^2$ state on a finite-dimensional real inner-product space containing a nonzero vector, then $\alpha=0$. The one-variable form is `positivity_forces_gradient_representative`, with the values `family_values`.
+evidence: Lean:positivity_forces_gradient_representative_nd@lean/QtaimProofs/FirstPrinciplesND.lean; Lean:positivity_forces_gradient_representative@lean/QtaimProofs/FirstPrinciples.lean; Lean:family_values@lean/QtaimProofs/FirstPrinciples.lean; Lean:testState_lap@lean/QtaimProofs/FirstPrinciplesND.lean
+!end
+
+!lean lean/QtaimProofs/FirstPrinciplesND.lean::positivity_forces_gradient_representative_nd
+
+The Wolfram AI blind pass (claim C1) proved the same statement independently by expanding $T_\alpha=(\tfrac12+2\alpha)|\nabla\psi|^2+2\alpha\psi\Delta\psi$ and testing at a critical point with the trace of the Hessian of either sign.
+
+### 5.4 What Theorem 1 does and does not cover {#k2-scope}
+
+!callout bridge
+**Covered.** The one-parameter family of divergence shifts $\alpha\Delta\rho$, one orbital, any dimension, smooth amplitudes.
+
+**Argued, not proved (FP-07).** That the divergence shifts of a kinetic density, of the order that appears here, are exactly $\alpha\Delta\rho$: a divergence of a vector built from the state is $\nabla\cdot\mathbf{V}$; by isotropy $\mathbf{V}$ must be built from $\rho$ and its gradient, and the only odd-parity vector from the 1-jet is $\nabla\rho$ (the current $\mathbf{j}$ has divergence $-\partial_t\rho$, zero in a stationary state; spin curls have zero divergence). This reasoning uses the parity lemma of section 7.1, proved in Lean.
+
+**Open.** Many orbitals and the occupation-weighted form of the family; other jets of the same order; the relativistic version (positivity with the Dirac inner product, section 10); regions whose boundary cuts through a nucleus, where the amplitude has a cusp.
+!end
+
+!claim FP-07 | arg | The divergence shifts of the kinetic density are the multiples of the Laplacian of the density
+For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\alpha\Delta\rho$ in a stationary state. For spinors and external fields the classification is not given here.
+evidence: Ref:argument of section 5.4; the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
+!end
+
+### 5.5 Why K2 is an axiom {#k2-axiom}
+
+Nonnegativity of regional kinetic energy is a statement about nature: it makes the virial ratio $-V/T$ of an atom in a molecule a ratio of positive numbers, and it is the property that every textbook kinetic energy has. It cannot be proved from K1, because K1 is silent about regions. It is stated as an axiom so that the choice of the representative is no longer a free choice but the consequence of a physical requirement that can fail, and that a reader can dispute. The named slice, the other part of K2, remains a choice (section 10 discusses it).
+
+!see qa-virial | When Bader's virial theorem holds and how IQA extends it; essay-variations-first | The calculus of variations from Euler–Lagrange to open atoms; bg-calculus-of-variations | Calculus of variations; commentary-anderson-ayers-divergence | The Anderson–Ayers divergence; commentary-cioslowski-dirac | The Cioslowski–Karwowski observation on the Dirac Lagrangian
+
+## 6. K3: atoms are closed under their own deformations {#closure}
+
+### 6.1 The deformations {#deformations}
+
+The regional action of $\Omega$ for one particle in the gradient form is, with $\hbar=m=1$ and a scalar potential $V$,
+
+$$[Regional action] W[\Omega]=\int_{t_1}^{t_2}\!dt\int_\Omega\Bigl[\tfrac{i}{2}\bigl(\psi^\dagger\partial_t\psi-\psi\,\partial_t\psi^\dagger\bigr)-\tfrac12\,(D\psi)^\dagger\!\cdot D\psi-V\rho\Bigr]dV .$$
+
+A **local one-body deformation** replaces $\psi$ by $\psi+\delta\psi$ with $\delta\psi$ equal to zero at $t_1$ and $t_2$ and of one of two kinds, each with an arbitrary real function of position and time:
+
+- the **amplitude channel**: $\delta\psi=\varepsilon(\mathbf{r},t)\,\psi$, a local rescaling, which changes $\rho$ and keeps the phase;
+- the **phase channel**: $\delta\psi=-i\,\alpha(\mathbf{r},t)\,\psi$, a local rotation of the phase of $\psi$ with the vector potential held fixed, which changes the phase and keeps $\rho$. (A gauge transformation of the whole system rotates the phase of $\psi$ and shifts $\mathbf{A}$ together; the variation here moves $\psi$ alone, and its boundary term is the current.)
+
+Both are one-body: they act on the amplitude at one point. Together they are $\delta\psi=(\varepsilon-i\alpha)\psi$, a local complex rescaling, the Lie algebra of $\mathbb{R}^+\times U(1)$ made local.
+
+### 6.2 The boundary terms, algebraically {#boundary-terms}
+
+Integrating the variation by parts, the bulk terms are proportional to the Schrödinger equation and vanish on a solution, the time-boundary terms vanish because $\delta\psi=0$ at $t_1,t_2$, and what remains is a boundary integral of the one expression
+
+$$[The only boundary expression] \mathbf{B}=\bigl(D\psi\bigr)^\dagger\delta\psi+\delta\psi^\dagger\,D\psi,\qquad \delta W\big|_{\text{on-shell}}=-\tfrac12\int dt\oint_{\partial\Omega}\mathbf{n}\cdot\mathbf{B}\,dS .$$
+
+The integration by parts, in full, for one particle with $\hbar=m=1$ and the regional action of section 6.1:
+
+1. Replace $\psi$ by $\psi+\delta\psi$ and keep the terms linear in $\delta\psi$ and $\delta\psi^\dagger$: $\delta\mathcal{L}=\tfrac{i}{2}\bigl(\delta\psi^\dagger\dot\psi+\psi^\dagger\delta\dot\psi-\delta\psi\,\dot\psi^\dagger-\psi\,\delta\dot\psi^\dagger\bigr)-\tfrac12\bigl[(D\delta\psi)^\dagger\!\cdot D\psi+(D\psi)^\dagger\!\cdot D\delta\psi\bigr]-V\bigl(\delta\psi^\dagger\psi+\psi^\dagger\delta\psi\bigr)$.
+2. Integrate the time derivatives of $\delta\psi$ by parts in $t$. The end terms vanish because $\delta\psi=0$ at $t_1,t_2$, and the time part becomes $i\bigl(\delta\psi^\dagger\dot\psi-\delta\psi\,\dot\psi^\dagger\bigr)$.
+3. Integrate the spatial derivatives of $\delta\psi$ by parts over $\Omega$ with the gauge-covariant product rule $(D\delta\psi)^\dagger\!\cdot D\psi=\nabla\!\cdot(\delta\psi^\dagger D\psi)-\delta\psi^\dagger D^2\psi$ (the vector potential cancels in the divergence because $D^\dagger$ and $D$ carry opposite signs of $\mathbf{A}$), and the divergence theorem: this gives $-\tfrac12\oint_{\partial\Omega}\mathbf{n}\cdot\bigl[\delta\psi^\dagger D\psi+(D\psi)^\dagger\delta\psi\bigr]dS$ plus bulk terms.
+4. Collect: $\delta W=\int dt\int_\Omega\bigl\{\delta\psi^\dagger\bigl[i\dot\psi+\tfrac12D^2\psi-V\psi\bigr]+\mathrm{c.c.}\bigr\}-\tfrac12\int dt\oint_{\partial\Omega}\mathbf{n}\cdot\mathbf{B}\,dS$. The bracket is the Schrödinger equation and vanishes on shell.
+5. What remains is the boundary term, with $\mathbf{B}$ as defined next.
+
+The whole question is what $\mathbf{B}$ is for each channel. It is an algebraic fact about two complex numbers $z=\psi$ and $w=D\psi$ (one component of the gradient):
+
+!lean lean/QtaimProofs/FirstPrinciples.lean::scaling_channel
+
+!lean lean/QtaimProofs/FirstPrinciples.lean::phase_channel
+
+!lean lean/QtaimProofs/FirstPrinciples.lean::hasDerivAt_normSq
+
+So for the amplitude channel $\mathbf{B}=2\varepsilon\,\mathrm{Re}(\psi^\dagger D\psi)=\varepsilon\,\nabla\rho$: the boundary term is the gradient of the density and nothing else. For the phase channel $\mathbf{B}=-2\alpha\,\mathrm{Im}(\psi^\dagger D\psi)=-2\alpha\,\mathbf{j}$: the probability current and nothing else. The first line of the third theorem is the Leibniz step that makes the identification $2\,\mathrm{Re}(\psi^\dagger D\psi)=\nabla\rho$ (the vector potential cancels because $D^\dagger$ and $D$ carry opposite signs of $\mathbf{A}$). Putting the two into the boundary integral:
+
+$$[First variation] \delta W\big|_{\text{on-shell}}=\int_{t_1}^{t_2}\!dt\oint_{\partial\Omega}\Bigl[\alpha\,\mathbf{j}\cdot\mathbf{n}-\tfrac12\,\varepsilon\,\nabla\rho\cdot\mathbf{n}\Bigr]dS,\qquad \mathbf{j}=\mathrm{Im}\bigl(\psi^\dagger D\psi\bigr).$$
+
+!claim FP-08 | lean | The two boundary terms are the density gradient and the current
+For complex numbers $z,w$ and real $\varepsilon,a$: $\overline{\varepsilon z}\,w+\bar w\,\varepsilon z=2\varepsilon\,\mathrm{Re}(\bar zw)$ and $\overline{(-ia)z}\,w+\bar w\,(-ia)z=-2a\,\mathrm{Im}(\bar zw)$; and $\tfrac{d}{dx}|f|^2=2\,\mathrm{Re}(\bar f f')$ for a differentiable $f:\mathbb{R}\to\mathbb{C}$. Hence the amplitude boundary integrand is $\varepsilon\,\nabla\rho$ and the phase integrand is proportional to $\mathbf{j}$.
+evidence: Lean:scaling_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:phase_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:hasDerivAt_normSq@lean/QtaimProofs/FirstPrinciples.lean
+!end
+
+!claim FP-09 | arg | The first variation of the regional action of one particle
+The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).
+evidence: Ref:integration by parts on this page; Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean; Ref:Wolfram AI blind pass C3
+!end
+
+For the Laplacian representative the same computation is empty: its density vanishes on every solution, so its regional action is zero for every region, with no boundary term to impose a condition. The two facts together say why only the gradient form can define a subsystem:
+
+!lean lean/QtaimProofs/OpenAtomLaplacian.lean::lagK_on_solution
+
+!lean lean/QtaimProofs/OpenAtomRegionalAction.lean::regional_action
+
+The second theorem is the on-shell regional action of the gradient form for a region that moves and deforms in time (the image of a box): it equals $-\tfrac14\int dt\oint\nabla\rho\cdot\mathbf{n}\,dS$ exactly, and it is zero when the flux is zero (`regional_action_zero_of_zero_flux`).
+
+### 6.3 The axiom, and why only the amplitude channel is asked to close {#which-channel}
+
+The phase channel measures the current through the boundary: $\alpha\,\mathbf{j}\cdot\mathbf{n}$ is the rate at which charge crosses. K3 does **not** ask it to vanish pointwise, for two reasons.
+
+1. **The phase boundary term is a physical current.** A local phase rotation of $\psi$ alone is the matter half of a gauge transformation, and what its boundary term measures is the gauge-invariant current, which is allowed to cross: this is what makes a subsystem *open*. Forcing $\mathbf{j}\cdot\mathbf{n}=0$ at every boundary point is the condition for a comoving closed-population tube; section 10 shows that it freezes the electron count of every region and forbids chemical charge transfer.
+2. **It cannot be imposed in general.** In a stationary state carrying a current (a magnetic field, a ring current), $\nabla\cdot\mathbf{j}=0$ but $\mathbf{j}$ crosses surfaces on which $\nabla\rho\cdot\mathbf{n}=0$. Example (argued from the symmetry, not computed here): benzene in a magnetic field perpendicular to the ring. The interatomic surface between two neighbouring carbon atoms is a symmetry plane that contains the ring axis; the induced ring current runs around the ring, tangent to the ring and therefore normal to that plane, so $\mathbf{j}\cdot\mathbf{n}\ne0$ on a surface on which $\nabla\rho\cdot\mathbf{n}=0$. The net flux $\oint\mathbf{j}\cdot\mathbf{n}=\int_\Omega\nabla\cdot\mathbf{j}=0$ vanishes for every region, so the population is constant, but the pointwise flux does not.
+
+What is asked to close is the amplitude channel. A constant phase ($\alpha$ constant) has the boundary term $\alpha\oint\mathbf{j}\cdot\mathbf{n}\,dS$, which is zero for every region of a stationary state by continuity; so the global part of the phase channel is closed automatically, and the local part is left open on purpose.
+
+!callout warm
+**A correction recorded here.** Earlier drafts of the axiom asked for closure under both channels. For a real stationary state the phase channel is zero and the two statements agree; for a state with currents, which is what an electromagnetic field produces, the phase half cannot be demanded pointwise. The axiom above is the corrected form.
+!end
+
+### 6.4 The theorem {#closure-theorem}
+
+!thm Theorem 2 (closure is zero flux) {#thm-closure}
+Let $\Omega$ be open with a piecewise $C^1$ boundary, $\psi$ an on-shell state, and the density $C^1$ near $\partial\Omega$. Then $\Omega$ is closed under every local amplitude rescaling $\varepsilon(\mathbf{r},t)$ (smooth, zero at $t_1,t_2$) if and only if $\nabla\rho\cdot\mathbf{n}=0$ at every regular boundary point and every time.
+!end
+
+!proof
+By FP-09 the boundary term of the amplitude channel is $-\tfrac12\int dt\oint\varepsilon\,\nabla\rho\cdot\mathbf{n}\,dS$. If $\nabla\rho\cdot\mathbf{n}=0$ the term is zero for every $\varepsilon$. Conversely, if the term is zero for every smooth $\varepsilon$ supported near a regular boundary point and a time, the fundamental lemma of the calculus of variations, applied on the boundary patch times the time interval to the continuous integrand $\nabla\rho\cdot\mathbf{n}$ and a smooth bump $\varepsilon$, gives $\nabla\rho\cdot\mathbf{n}=0$ there. At a point-nucleus the density has a cusp: the flux of $\nabla\rho$ through a small sphere around the nucleus goes to zero with its radius (the punctured region), so isolated nuclei inside $\Omega$ add nothing (this uses Kato's cusp condition, {rec}, and smoothness of the density away from the nuclei). $\blacksquare$
+!end
+
+!claim FP-10 | lean | The pointwise step of closure: $\varepsilon d=0$ for every $\varepsilon$ exactly when $d=0$
+For a real number $d$ (the value of $\nabla\rho\cdot\mathbf{n}$ at a boundary point): $\varepsilon d=0$ for every real $\varepsilon$ if and only if $d=0$. This is the pointwise step of the fundamental lemma; the integration step is the standard lemma.
+evidence: Lean:scaling_flux_vanishes_iff@lean/QtaimProofs/FirstPrinciples.lean
+!end
+
+Three things Theorem 2 does not say, each of which the literature has used against the zero-flux condition and each of which is an explicit hypothesis here.
+
+- **A constant $\varepsilon$** gives only the net flux $\oint\nabla\rho\cdot\mathbf{n}\,dS=0$. This is weaker, and it is what the Laplacian-versus-gradient dispute (section 5) turns on. The pointwise condition needs $\varepsilon$ to be a local function: this is the content of the word *local* in K3.
+- **An unrestricted $\delta\psi$ at the boundary** gives $D\psi\cdot\mathbf{n}=0$, which is too strong: on a nodal surface $\psi=0$ and $\nabla\psi\cdot\mathbf{n}\ne0$ while $\nabla\rho\cdot\mathbf{n}=0$.
+- **A moving or deformed region** is covered in the regional action of FP-09 (`regional_action` quotes it for a moving region); a time-dependent atom is a separate statement.
+
+!claim FP-11 | lean | A nodal surface is allowed by the zero-flux condition and excluded by the stronger one
+For $\psi(x)=x$ the density $\rho=\psi^2$ has zero derivative at the origin while $\psi$ has derivative $1$.
+evidence: Lean:nodal_example@lean/QtaimProofs/FirstPrinciples.lean
+!end
+
+!fig fp-closure | Left: a disc around one centre of a model two-centre density. The gradient of the density (arrows) crosses its boundary everywhere, so the disc is not closed. Right: the basin edge. The gradient is tangent to it at every point, so the basin is closed. This is Theorem 2 drawn.
+
+### 6.5 Translations {#translations}
+
+A third class, $\delta\psi=-\boldsymbol\xi\cdot D\psi$ with $\boldsymbol\xi(\mathbf{r})$ an arbitrary vector field, moves the region instead of rescaling the amplitude. Its boundary term is the stress traction $\mathbf{n}\cdot\boldsymbol\sigma\cdot\boldsymbol\xi$ together with a term from the motion of the boundary itself. Requiring it to vanish for every $\boldsymbol\xi$ is $\mathbf{n}\cdot\boldsymbol\sigma=\mathbf{0}$: three scalar equations on a two-dimensional surface, which is overdetermined. {pt} This is why K3 is stated for the amplitude class: it is the class whose boundary condition is one scalar equation on a surface, and a surface can satisfy one such equation. That a closed region in the translation sense never exists is argued, not proved.
+
+!see qa-zero-flux | What the action says about the boundary of an atom; qa-q021-boundary-laws | All the possible boundary laws; research-second-variation | Is the zero-flux surface stable; qa-q041-higher-variations | What the second and higher variations decide; research-dirac-surfaces | Does a Dirac action principle fix the surface; h2p-ab | H₂⁺ in a magnetic field and an Aharonov–Bohm flux; research-dirac-transport | How a relativistic zero-flux surface moves in a magnetic field
+
+## 7. The form of the boundary condition is forced, within its class {#forced}
+
+K3 produced $\nabla\rho\cdot\mathbf{n}=0$ from one variation class. The next question is whether another boundary rule could do the same job. Three results say no, each within a stated class of rules: built from one scalar and its gradient, covariant, tame; they do not rule out every conceivable construction (section 9).
+
+### 7.1 Covariance: a rule built from a scalar and its gradient is a multiple of the gradient {#covariance}
+
+Suppose a boundary rule is built at each point from a scalar field value $s$ and its gradient $\mathbf{g}$ alone, and is covariant under every linear isometry $R$ of space (rotations and reflections): $V(s,R\mathbf{g})=R\,V(s,\mathbf{g})$. Two steps.
+
+1. At $\mathbf{g}=\mathbf{0}$ the point reflection $-\mathbf{1}$ fixes $\mathbf{g}$ and reverses $V$, so $V(s,\mathbf{0})=-V(s,\mathbf{0})=\mathbf{0}$. Odd-rank vectors have no 0-jet part.
+2. For any $\mathbf{w}\perp\mathbf{g}$ the reflection across $\mathbf{w}^\perp$ fixes $\mathbf{g}$ and reverses $\mathbf{w}$, so $\langle V,\mathbf{w}\rangle=0$. Hence $V$ is orthogonal to everything orthogonal to $\mathbf{g}$: it is a multiple of $\mathbf{g}$.
+
+!lean lean/QtaimProofs/SurfaceLaw.lean::covariant_parallel
+
+!lean lean/QtaimProofs/SurfaceLaw.lean::flux_iff_of_parallel
+
+!claim FP-12 | lean | A covariant boundary rule built from one scalar and its gradient is a multiple of the gradient
+If $V(s,\cdot)$ commutes with every linear isometry then $V(s,\mathbf{g})=h\,\mathbf{g}$ for some real $h$; at $\mathbf{g}=\mathbf{0}$ it is zero; and when $h\ne0$ the flux condition $\langle V,\mathbf{n}\rangle=0$ is the same condition as $\langle\mathbf{g},\mathbf{n}\rangle=0$.
+evidence: Lean:covariant_at_zero@lean/QtaimProofs/SurfaceLaw.lean; Lean:covariant_parallel@lean/QtaimProofs/SurfaceLaw.lean; Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean; Lean:zeroFlux_iff_J0@lean/QtaimProofs/SelectorUniqueness.lean
+!end
+
+Two consequences. The zero-flux condition does not depend on which constant multiple or which monotone function $f(\rho)$ with $f'\ne0$ is used, because $\nabla f(\rho)=f'(\rho)\nabla\rho$: the invariant object is the foliation of space by the gradient lines of $\rho$, and the choice of $\rho$ over $f(\rho)$ is made by the variation class (section 6), not by this section. And the same lemma, applied to a vector function of a scalar and a curvature dyadic, shows that no odd-rank vector can be built without a gradient: that is the parity step of the dyadic derivation of Part I of the research notes, now a theorem (`isotropic_vector_eq_zero`).
+
+!claim FP-13 | lean | An isotropic vector built from a scalar and a dyadic vanishes
+If a vector-valued function $V(q,F)$ of a real $q$ and a linear map $F$ is equivariant under every linear isometry ($V(q,RFR^{-1})=R\,V(q,F)$) then $V=0$: the point reflection fixes $F$ and reverses $V$.
+evidence: Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
+!end
+
+### 7.2 Only the right angle determines the atom {#angle}
+
+A covariant condition on the triple $(s,\mathbf{g},\mathbf{n})$ depends on the angle between $\mathbf{n}$ and $\mathbf{g}$ (and on $s$ and $\lvert\mathbf{g}\rvert$). The zero-flux condition is the right angle. The following theorem says that no other continuous angle fixes the region.
+
+!claim FP-14 | lean | A covariant condition reduces to an angle, and no continuous angle other than a right angle is determining
+(a) Any covariant condition on $(s,\mathbf{g},\mathbf{n})$ depends on $\mathbf{n}$ only through its angle to $\mathbf{g}$. (b) If a continuous angle $\alpha(s,\lvert\mathbf{g}\rvert)\in[0,\pi/2]$ is below a right angle at one point, then for some Gaussian density there are two admissible regions about its peak that differ in positive volume, each satisfying the angle condition. So such a condition does not determine the atom.
+evidence: Lean:CovariantCondition.exists_factor_angle@lean/QtaimProofs/SurfaceLawAngle.lean; Lean:exists_two_regions_of_angle@lean/QtaimProofs/SurfaceLawVariable.lean
+!end
+
+### 7.3 A conserved current cannot partition space {#conserved}
+
+The other natural candidate for a boundary rule is the zero flux of a conserved current, as in the closed-population tube of section 6.3. A divergence-free tame flow has no basin of positive volume, so it cannot cut space into attracting basins. (It has invariant sets and foliations; what it cannot have is a partition into basins of attractors, which is what an atom needs.)
+
+!claim FP-15 | lean | A conserved current has no basins of positive volume
+A basin of attraction of a divergence-free tame flow has zero volume, so the basins of such a flow do not partition space.
+evidence: Lean:volume_basin_eq_zero@lean/QtaimProofs/SurfaceLawConserved.lean; Lean:not_partition_of_stationary_current@lean/QtaimProofs/SurfaceLawConserved.lean
+!end
+
+### 7.4 A closed region with one attractor is a basin {#basin}
+
+Now the geometry. Let $\Omega$ be closed in the sense of Theorem 2, with a smooth boundary. At each boundary point the gradient field is tangent to $\partial\Omega$. A trajectory of the gradient flow that starts on $\partial\Omega$ therefore stays on $\partial\Omega$ (uniqueness for ordinary differential equations, which needs $\nabla\rho$ locally Lipschitz, true for a $C^2$ density; a critical point on the boundary is a rest point and stays), and a trajectory that starts inside cannot reach $\partial\Omega$ in finite time: $\Omega$ is invariant under the flow. {pt} The converse is proved: the boundary of a basin is tangent to the flow.
+
+!claim FP-16 | lean | The boundary of a basin is a zero-flux surface
+At a regular patch of the boundary of a basin of the gradient flow of a tame field, $\nabla\rho\cdot\mathbf{n}=0$, because the gradient is tangent to an invariant surface.
+evidence: Lean:Invariant.fderiv_boundary_eq_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:basin_boundary_gradient_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
+!end
+
+!claim FP-17 | arg | A region closed under amplitude rescalings is invariant under the gradient flow
+If $\nabla\rho\cdot\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.
+evidence: Ref:uniqueness for ordinary differential equations
+!end
+
+An open, flow-invariant region whose closure contains one attractor is the basin of that attractor (up to a set of measure zero), and the basins cover space (up to a set of measure zero):
+
+!claim FP-18 | lean | A region no solution crosses, with one peak in its closure, is the basin of that peak
+For a tame field, an open region that no solution enters or leaves, containing a point $a$ and no other peak in its closure, contains a point that ascends to a peak exactly when that point lies in the basin of $a$. With coverage almost everywhere, the region and the basin agree almost everywhere, and two such regions agree with each other. The basin itself meets the hypotheses when the peaks are attracting, so they are not vacuous. For $J^0$ in the project's Dirac setting see `j0_atom_determined`.
+evidence: Lean:mem_iff_mem_basin@lean/QtaimProofs/SelectorDetermination.lean; Lean:basin_meets_hypotheses@lean/QtaimProofs/SelectorDetermination.lean; Lean:ae_unique@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:atom_partition@lean/QtaimProofs/CuspsFlow.lean
+!end
+
+!fig fp-twoatoms | A model two-centre density (two Gaussians). Gradient lines ascend to the centres; the red curve is the zero-flux surface, a gradient line through the bond critical point; the teal path is the bond path. The shaded sides are the two atomic basins. This is Theorem 2 together with FP-16 to FP-18.
+
+!callout bridge
+**What "one attractor" means precisely.** The hypotheses of FP-18 are: open, invariant, the closure contains no other peak. A closed curve made of gradient lines would be a periodic orbit, and a gradient flow has none, so a bounded invariant region around a peak is bounded by gradient lines that run into saddle points, the separatrices of the flow. This is the picture above: the zero-flux surface passes through the bond critical point. The region is not a union of arbitrary trajectories; it is the basin.
+!end
+
+!see bg-gradient-flows | Gradient flows, bond paths, interatomic surfaces and basins; selector | The selector and the atoms; research-oneelec-surfaces | Which selector defines a relativistic atom; research-heavy-hydride-surfaces | Does the Dirac surface change the charges of heavy hydrides
+
+## 8. What follows {#consequences}
+
+### 8.1 Kinetic and virial closure {#closure-energies}
+
+On a zero-flux atom the regional identity of section 5.1 collapses: $\int_\Omega K\,dV=\int_\Omega G\,dV$. The two forms of the regional kinetic energy agree, and the regional action of the gradient form is zero on shell (FP-09). The regional virial theorem has no anomalous surface term for the same reason. These are the properties for which the zero-flux atom is used: the atomic kinetic energy is a single well-defined, positive number and the atomic virial ratio is a ratio of two such numbers.
+
+!claim FP-19 | lean | The regional action of the gradient form is the flux of the density gradient, and zero on a zero-flux region
+On a solution of the Schrödinger equation, the regional action of a region (the image of a box, moving and deforming in time) equals $-\tfrac14\int dt\oint\nabla\rho\cdot\mathbf{n}\,dS$; with zero pulled-back flux on every face at every time it is zero.
+evidence: Lean:regional_action@lean/QtaimProofs/OpenAtomRegionalAction.lean; Lean:regional_action_zero_of_zero_flux@lean/QtaimProofs/OpenAtomRegionalAction.lean
+!end
+
+### 8.2 The stress dyadic and its one free number {#stress}
+
+The quantum stress dyadic has more than one symmetric, divergence-free form. With $\mathbf{H}=\nabla\nabla\rho$, the symmetric divergence-free shifts that are linear in the density, isotropic and free of any length scale form a one-parameter family:
+
+$$[The Hessian family] \Delta\boldsymbol\sigma_\alpha=\alpha\,\frac{\hbar^2}{4m}\Bigl[\mathbf{H}-(\mathrm{tr}\,\mathbf{H})\,\mathbf{I}\Bigr],\qquad \nabla\cdot\Delta\boldsymbol\sigma_\alpha=\mathbf{0}.$$
+
+The divergence-free condition is elementary: a symmetric combination $a\,\nabla\nabla\rho+b\,\Delta\rho\,\mathbf{I}$ has divergence $(a+b)\nabla\Delta\rho$, so $b=-a$. The same family is the Beltrami incompatibility of a multiple of the unit dyadic: for $\boldsymbol\Phi=\varphi\,\mathbf{I}$ in $d$ dimensions,
+
+$$[Beltrami identity] \mathrm{inc}\,\boldsymbol\Phi=-(d-2)\bigl[\nabla\nabla\varphi-(\Box\varphi)\,\mathbf{I}\bigr],\qquad \nabla\cdot\mathrm{inc}\,\boldsymbol\Phi=0,$$
+
+with $\mathrm{inc}\,\boldsymbol\Phi=-\Box\boldsymbol\Phi+2\,\mathrm{sym}\nabla(\nabla\cdot\boldsymbol\Phi)-\nabla\nabla(\mathrm{tr}\,\boldsymbol\Phi)+[\Box\,\mathrm{tr}\,\boldsymbol\Phi-\nabla\cdot\nabla\cdot\boldsymbol\Phi]\mathbf{I}$.
+
+!claim FP-20 | exact | The Beltrami identity, in three Euclidean and four Lorentzian dimensions
+$\mathrm{inc}(\varphi\mathbf{I})=\Delta\varphi\,\mathbf{I}-\nabla\nabla\varphi$ for $d=3$, and $\mathrm{inc}(\varphi\eta)=-2(\nabla\nabla\varphi-\Box\varphi\,\eta)$ for $d=4$ with $\eta=\mathrm{diag}(-1,1,1,1)$; in both the divergence of $\mathrm{inc}\,\boldsymbol\Phi$ vanishes identically and the trace of $\nabla\nabla s-\Box s\,\eta$ is $-3\Box s$. The general-$d$ form was confirmed by hand by the Wolfram AI blind pass (claim C4).
+evidence: WL:wolfram/checks/lovelock_dyadic_identities.wls
+!end
+
+Two natural criteria fix the one free number $\alpha$, and they give the same value (a coincidence that is not explained, FP-21). **Virial pin.** (The trace formula that follows is checked by hand, and by the Wolfram AI blind pass, but is not a machine-checked statement about the displayed family; only its arithmetic is in Lean.) The pointwise virial trace is $-\tfrac12\,\mathrm{tr}\,\boldsymbol\sigma_\alpha=G+(\tfrac12-\alpha)\,\nabla\cdot\mathbf{F}$, with $\mathbf{F}=-\tfrac{\hbar^2}{4m}\nabla\rho$ the dilation flux and $\nabla\cdot\mathbf{F}=K-G$. Asking that the trace equal the nonnegative density $G$ (the K2 density) gives $\alpha=\tfrac12$. **Conformal pin.** Writing $\alpha=4\xi$, the coupling $\xi_d=\tfrac{d-2}{4(d-1)}$ that cancels the derivative part of the trace is $\xi_3=\tfrac18$ in three dimensions and $\xi_4=\tfrac16$ in four. So $\alpha=4\xi_3=\tfrac12$.
+
+!lean lean/QtaimProofs/FirstPrinciples.lean::yamabe_virial_agree
+
+!claim FP-21 | arg | The virial pin and the conformal pin agree
+In three dimensions the value of $\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\tfrac12$, and it equals $4\xi_3$ where $\xi_3=\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). Why the two criteria agree is not explained.
+evidence: Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean; Ref:Wolfram AI blind pass C5
+!end
+
+Every $\Delta\boldsymbol\sigma_\alpha$ is divergence free, so the regional force and torque do not depend on $\alpha$; on a zero-flux boundary what changes with $\alpha$ is only the tangential traction, by the exact surface divergence of $\mathbf{F}\,\mathbf{n}$. Bader's tensor ($\alpha=0$) and the virial-coercive one ($\alpha=\tfrac12$) therefore give the same atomic force and a different pointwise stress. {pt}
+
+### 8.3 Critical points, the four types, and the index rule {#critical}
+
+At a nondegenerate critical point of $\rho$ the type is read from the three eigenvalues of the Hessian, equivalently from its three coordinate-free invariants $I_1=\mathrm{tr}\,\mathbf{H}$, $I_2=\tfrac12[(\mathrm{tr}\,\mathbf{H})^2-\mathrm{tr}\,\mathbf{H}^2]$, $I_3=\det\mathbf{H}$.
+
+Table: The four critical points of the density, by the signs of $I_1,I_2,I_3$, with the degree of $-\nabla\rho/\lvert\nabla\rho\rvert$ on a small sphere.
+| Type | Name | Eigenvalues | $I_1$ | $I_2$ | $I_3$ | Degree |
+| --- | --- | --- | --- | --- | --- | --- |
+| $(3,-3)$ | attractor (nucleus or non-nuclear) | $---$ | $<0$ | $>0$ | $<0$ | $+1$ |
+| $(3,-1)$ | bond | $--+$ | | | $>0$ | $-1$ |
+| $(3,+1)$ | ring | $-++$ | | | $<0$ | $+1$ |
+| $(3,+3)$ | cage | $+++$ | $>0$ | $>0$ | $>0$ | $-1$ |
+
+(The two saddle types are the cases of $I_3>0$ and $I_3<0$ that are neither $(3,-3)$ nor $(3,+3)$; the degree is $-\mathrm{sgn}\,I_3(\mathbf{H})$.) **Convention.** Basins and attractors are for the ascent flow $+\nabla\rho$, whose sinks are the maxima. The index rule is stated for the field $-\nabla\rho$ because a maximum then has degree $+1$ (the field points outward). In three dimensions the degree of $+\nabla\rho$ is $(-1)^3=-1$ times that of $-\nabla\rho$, so every sign in the last column flips for the ascent field and the alternating sum becomes $-1$ for a molecule; the Lean theorem fixes the convention in its statement.
+
+!lean lean/QtaimProofs/SelectorUniqueness.lean::critical_point_attractor_iff
+
+!claim FP-22 | lean | The attractor and cage types are read from the invariants
+The three real eigenvalues of a symmetric Hessian are all negative exactly when $I_1<0$, $I_2>0$, $I_3<0$, and all positive exactly when $I_1>0$, $I_2>0$, $I_3>0$.
+evidence: Lean:critical_point_attractor_iff@lean/QtaimProofs/SelectorUniqueness.lean; Lean:critical_point_cage_iff@lean/QtaimProofs/SelectorUniqueness.lean
+!end
+
+!claim FP-23 | lean | The index rule: attractors minus bonds plus rings minus cages equals one for a molecule and zero for a crystal
+For a $C^3$ density whose gradient points inward at infinity and with nondegenerate critical points, $n_{(3,-3)}-n_{(3,-1)}+n_{(3,+1)}-n_{(3,+3)}=1$; for a periodic density on the three-torus the alternating sum is $0$. The Wolfram AI blind pass (claim C6) confirms the degrees and adds the hypothesis that point nuclei contribute the index $+1$ through Kato's cusp.
+evidence: Lean:alternating_count_of_inward@lean/QtaimProofs/TopologyPoincareHopf.lean; Lean:sum_sign_det_of_inward@lean/QtaimProofs/TopologyPoincareHopf.lean; Lean:sum_sign_det_of_periodic@lean/QtaimProofs/TopologyPoincareHopf.lean; Lean:sign_det_eq_neg_one_pow@lean/QtaimProofs/TopologyPoincareHopf.lean
+!end
+
+### 8.4 The bond path at a bond critical point {#bond-geometry}
+
+On a zero-flux surface patch with Weingarten dyadic $\mathbf{W}=-\nabla_\perp\mathbf{n}$, the mixed Hessian components satisfy $\mathbf{h}_{\perp\parallel}=\mathbf{W}\cdot\nabla\rho$ (differentiate $\nabla\rho\cdot\mathbf{n}=0$ along the surface). At a bond critical point $\nabla\rho=\mathbf{0}$, so the Hessian is block diagonal, with $\lambda_3>0$ along the bond and a $2\times2$ block $\mathbf{H}_\perp$ across it, and the surface curvature $\mathbf{W}$ there solves the Sylvester equation $\lambda_3\mathbf{W}-\mathbf{H}_\perp\mathbf{W}-\mathbf{W}\mathbf{H}_\perp=-\mathbf{T}$ for the symmetric tensor $\mathbf{T}$ of normal derivatives of $\mathbf{H}$. Its closed form, by the $2\times2$ Cayley–Hamilton theorem with $\tau=\mathrm{tr}\,\mathbf{H}_\perp$, $\delta=\det\mathbf{H}_\perp$, is
+
+$$[Closed form of the surface curvature] \mathbf{W}=-\frac{(\lambda_3^2-3\tau\lambda_3+2\tau^2+2\delta)\,\mathbf{T}+(\lambda_3-2\tau)(\mathbf{H}_\perp\mathbf{T}+\mathbf{T}\mathbf{H}_\perp)+2\,\mathbf{H}_\perp\mathbf{T}\mathbf{H}_\perp}{(\lambda_3-\tau)\,(\lambda_3^2-2\tau\lambda_3+4\delta)} .$$
+
+!claim FP-24 | exact | The closed form of the surface curvature at a bond critical point
+The displayed expression solves the Sylvester equation exactly for symmetric $2\times2$ matrices (symbolic check). A different form that circulated in the sources (denominator $(\lambda_3-2\tau)(\cdots)$ and coefficient $\lambda_3(\lambda_3-2\tau)+2\delta$) is wrong; the check fails it. The Wolfram AI blind pass (claim C9) verified the displayed form on a diagonal test case.
+evidence: WL:wolfram/checks/lovelock_dyadic_identities.wls; Ref:Wolfram AI blind pass C9
+!end
+
+!see bg-critical-points | Critical points, Poincaré–Hopf and the molecular graph; bg-eigenvalues-inertia | Eigenvalues, quadratic forms and the law of inertia; iqa-model | The interacting quantum atoms model; bg-punctured-greens | Green's theorem on a punctured basin; research-ga-multivector-stress | What the multivector chemical Lagrangian resolves beyond dyadics; qa-dyadic-half | Where the factor of one half comes from
+
+## 9. Other candidates, compared {#candidates}
+
+A selector other than $\rho$ would have to pass the same marks. The marks follow from the axioms: **M1** its boundary term is the one a deformation class produces; **M2** the regional kinetic and virial energies close without anomaly; **M3** it is a density, nonnegative; **M4** its basins partition space and are fixed by their peaks; **M5** it is open: charge may cross.
+
+**The tiers.** Count the marks a candidate meets (a mark counts when it is shown to hold or does not apply to the field; a mark that fails or is not shown does not count). A candidate that meets **all five** marks is {green}. A candidate that meets **four** is {yellow}. A candidate that meets **three or fewer** is {red}. The tier says what the code may do with the field: a green field is an admissible selector; a yellow field is provisional and may be used only with the mark it fails reported on every result; a red field is a diagnostic and is never presented as an atom definition. The last column gives the best case, the tier the candidate would have if every mark that is open were shown to hold. The registry behind the table is `site/first-principles/selectors.json`, and the page builder recomputes each tier from the marks.
+
+Table: Candidate fields against the marks, with the tier. ✓ meets, ✗ fails, – not applicable, "open" not shown.
+| Field | M1 | M2 | M3 | M4 | M5 | Met | Tier | Best case | Remark |
+| --- | :---: | :---: | :---: | :---: | :---: | :---: | --- | --- | --- |
+| $\rho=\psi^\dagger\psi$, the nonrelativistic density | {ok} FP-08 | {ok} FP-19 | {ok} | {ok} FP-18 | {ok} | 5 | {green} | {green} | meets all five |
+| $J^0$ in space: $J^0=\psi^\dagger\psi=\rho_u$ on a named slice ($\Gamma_e$ at the nuclear rest frame) | {ok} FP-26 | {ok} FP-19 | {ok} | {ok} FP-18 | {ok} | 5 | {green} | {green} | the Dirac selector, one slice at a time (section 10.8) |
+| $J^0$ in spacetime: the worldtubes swept by the basins of $J^0$ on a foliation | {ok} FP-40 | open: the moving boundary with a dynamical field, FP-43 | {ok} | {ok} | {ok} | 4 | {yellow} | {green} | provisional: the matter action alone is closed under boundary motion (FP-41), the field term is not shown to be |
+| $f(\rho)$ with $f'\ne0$ | {ok} FP-12 | {ok} | {ok} | {ok} | {ok} | 5 | {green} | {green} | the same atoms as $\rho$: the invariant is the gradient foliation of $\rho$ |
+| $\rho_S=\bar\psi\psi$ (Lorentz scalar) | {ok} second-order action | {ok} | {no} indefinite | open: inertia types of the 4D Hessian vary | {ok} | 3 | {red} | {yellow} | frame-free but not a density; M3 cannot be repaired |
+| $\rho_{\mathrm{prop}}=\sqrt{\rho_S^2+\rho_P^2}$ | open | open | {ok} | {ok} | {ok} | 3 | {red} | {green} | **the open competitor**: frame-free and positive; M1 and M2 depend on whether an action produces it |
+| $\Gamma_{\mathrm{MC}}$, the mass-weighted multicomponent density | open | open | {ok} | open | {ok} | 2 | {red} | {green} | not assessed on this page |
+| Noether current $\mathbf{J}$ | {pt} phase channel only | {no} | {no} | {no} FP-15 | {no} closed population | 1 | {red} | {red} | not an atom selector |
+| ELF | {no} | {no} | {ok} | {ok} | {ok} | 3 | {red} | {red} | pair-localization domains, not open subsystems |
+| Electrostatic potential $-\nabla\varphi_{\mathrm{es}}$ | {no} | {no} | {na} | {ok} | {no} electroneutral | 2 | {red} | {red} | screened pseudoatoms |
+| Ehrenfest force $-\nabla\cdot\boldsymbol\sigma$ | {no} | {no} | {na} | {no} | {ok} | 2 | {red} | {red} | force-attribution domains |
+
+Two readings of the table. At present the nonrelativistic density, $J^0$ on a named slice and the monotone functions of them are green, and $J^0$ in spacetime is yellow, with one open mark. The nearest red candidate, $\rho_S$, meets three, and its failure of M3 is permanent. The two red candidates whose best case is green, $\rho_{\mathrm{prop}}$ and $\Gamma_{\mathrm{MC}}$, are red because two or three marks are open, not because they fail: showing them is the work of FP-25.
+
+### 9.1 What the green selectors demand, and what they do not {#green-demand}
+
+The three green entries are not three different answers. They differ in what they give, and the question of where chemistry is read from them has three parts.
+
+1. **The partition.** $f(\rho)$ with $f'\ne0$ has the gradient $f'(\rho)\nabla\rho$, parallel to that of $\rho$ at every point, so its gradient lines are those of $\rho$ with a different speed: the same basins, the same interatomic surfaces, the same bond paths, the same atomic populations and the same integrals of any density over an atom (FP-12, FP-18). On the partition, $\rho$ and $f(\rho)$ are equivalent exactly, and no calculation can tell them apart.
+2. **What is read at the critical points.** The *values* that descriptors take do depend on $f$. The density at a bond critical point, the eigenvalues and the ellipticity of the Hessian, and the Laplacian $\nabla^2\rho$ with its shell structure are not invariant: $\nabla^2 f(\rho)=f'(\rho)\nabla^2\rho+f''(\rho)\lvert\nabla\rho\rvert^2$, and the sign of the Laplacian changes with $f$ wherever $f''\lvert\nabla\rho\rvert^2$ outweighs it. The reading field is therefore chosen for its physical content: $\rho$ is the charge density, the Laplacian of $\rho$ is tied to the kinetic densities by $K-G=-\tfrac{\hbar^2}{4m}\nabla^2\rho$ (FP-01) and, in a stationary state, to the local virial theorem (FP-04), and no other member of the family has those identities. This is why the page reads descriptors from $\rho$ itself, not why $\rho$ defines the partition. {pt}
+3. **Dirac against nonrelativistic.** $\rho_u$ (the project's $\Gamma_e$ at the nuclear rest frame) and $\rho$ coincide in the nonrelativistic limit. For heavy atoms the project's computed comparison (the page on heavy hydrides) finds that moving the interatomic surface from the $J^0$ surface to the large-component surface, or to the scalar-density surface where its single-ray check passes, changes the heavy-atom population by at most $1.3\times10^{-5}$ and $2.5\times10^{-5}$ electrons in LiH, AuH, TlH, TlH$^+$ and PbH: for charges the choices are equivalent. The one step that moves charge appreciably is the spin-corrected Gordon surface, by $-0.016$ (TlH), $+0.017$ (AuH), $+0.001$ (TlH$^+$) and $-0.028$ (PbH) electrons; that surface is a different candidate, not scored here, and it is the case where the choice of field matters in practice.
+
+**Transferability is not demanded by the axioms.** K1 to K3 say where the boundary of an atom is. They do not say that two atoms of the same element in two molecules have nearly the same properties, or that a group is transferable. That is an empirical property of the electron densities of real molecules, tested on the site (the pages on functional groups and on the terminal methyls of alkanes: below $0.1$ kcal/mol from hexane on in the chains computed there), and it holds approximately and fails in places that the pages show. The axioms make the question well posed: they fix the atom, so that a transferability measure of a group, which is a sum over its atoms (additivity holds for any partition), has a definite value that can be compared across molecules. A selector that gives a different partition (a red field, such as ELF domains) gives different groups and a different transferability, and the comparison can be run; within the green set there is nothing to compare, because the atoms are identical.
+
+!see qa-functional-group | What a functional group is and how far its properties transfer; qa-alkane-methyls | When the terminal methyls of alkanes stop interacting; research-heavy-hydride-surfaces | Does the choice of a Dirac atom's surface change the charges of heavy hydrides; research-oneelec-surfaces | Which zero-flux surface defines a relativistic atom
+
+!claim FP-36 | arg | The green selectors give one partition, and only the reading of descriptors depends on the choice among them
+$f(\rho)$ with $f'\ne0$ has the same gradient lines as $\rho$ and therefore the same basins and the same atomic integrals; the density, Hessian and Laplacian at critical points depend on $f$. The identification of gradient lines is the argument of FP-12 (the gradient of $f(\rho)$ is a nonzero multiple of that of $\rho$); the dependence of the Laplacian is the chain rule shown above.
+evidence: Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean; Ref:chain rule on this page
+!end
+
+!claim FP-37 | arg | For charges the Dirac selector $J^0$ agrees with the large-component and scalar-density surfaces to about $10^{-5}$ electrons in five heavy hydrides
+Computed in the project (the page on heavy hydrides, in review at the time of writing): the heavy-atom population changes by at most $1.3\times10^{-5}$ ($J^0$ to large-component) and $2.5\times10^{-5}$ ($J^0$ to scalar-density, the runs that pass the single-ray check) electrons in LiH, AuH, TlH, TlH$^+$ and PbH, and by $0.016$ to $0.028$ electrons to the spin-corrected Gordon surface. This page repeats these numbers from that page; it does not recompute them.
+evidence: Ref:site page research-heavy-hydride-surfaces
+!end
+
+!claim FP-38 | open | Transferability of atoms and groups is not implied by the axioms
+Whether atoms and groups defined by the green selectors transfer between molecules is an empirical question, tested on the site (qa-functional-group, qa-alkane-methyls). The axioms define the atoms; they do not predict how similar they are. A comparison of the transferability of atoms from different candidate selectors, on the same set of molecules, has not been run.
+evidence: Ref:section 9.1
+!end
+
+!claim FP-25 | open | Uniqueness of the density among all scalar fields is not proved
+Among the fields that a deformation class produces, the density is the one that is also positive; the proof that no other scalar field of any construction meets all five marks is not given. The open competitor is $\rho_{\mathrm{prop}}$.
+evidence: Ref:section 9
+!end
+
+!callout bridge
+**On "best".** The claim the page can make is conditional and precise: given the three axioms, the density and the zero-flux boundary follow, the form of the boundary condition is forced (section 7), and the choice of the representative is a consequence of a physical requirement (section 5). Whether another construction could meet the same marks is the open item FP-25. A reader who wants a different selector has to give up one of the three axioms or one of the five marks, and can see which.
+!end
+
+!see qa-electron-localization-function | The electron localization function; research-oneelec-surfaces | Which selector defines a relativistic atom; qa-q021-boundary-laws | All the possible boundary laws; research-heavy-hydride-surfaces | Does the surface change the charges of heavy hydrides
+
+## 10. Spacetime, and the geometric algebra {#spacetime}
+
+### 10.1 The worldtube {#worldtube}
+
+In spacetime an open subsystem is a **worldtube** $\mathcal{W}$: a lateral boundary $\Sigma_{\mathrm{tube}}$ that is timelike (the surface of the atom, carried through time) closed off by two spacelike caps $\Sigma_1,\Sigma_2$. A named slice with unit timelike vector $u$ cuts it in the regions $\Omega_u$. The divergence theorem in $3+1$ form, for a four-vector field $X^\mu$ and a tube whose caps are slices of $u$, reads
+
+$$[Gauss in spacetime] \int_{\mathcal{W}}\partial_\mu X^\mu\,d^4x=\int_{\Sigma_2}X^\mu u_\mu\,d\Sigma-\int_{\Sigma_1}X^\mu u_\mu\,d\Sigma+\int_{\Sigma_{\mathrm{tube}}}\mathbf{X}\cdot\mathbf{n}\;dx^0\,dS,$$
+
+where $\mathbf{n}$ is the outward spatial unit normal of the lateral boundary in the slice and $X^\mu u_\mu=X^0$ in the rest frame.
+
+!fig fp-worldtube | A worldtube. The caps are spacelike with unit timelike normal $u$ (outward normal $-u$ below, $+u$ above); the lateral boundary is timelike with spatial outward normal $\mathbf{n}$. The dashed lines are a light cone. The boundary terms of a variation live on the lateral surface.
+
+### 10.2 The first-order Dirac action has an empty amplitude channel {#first-order}
+
+The first-order action of the Dirac field, in its symmetrised form, is
+
+$$[First-order Dirac action] S_1[\mathcal{W}]=\int_{\mathcal{W}}\Bigl\{\tfrac{i\hbar c}{2}\bigl[\bar\psi\gamma^\mu D_\mu\psi-\overline{(D_\mu\psi)}\gamma^\mu\psi\bigr]-mc^2\bar\psi\psi\Bigr\}\,d^4x .$$
+
+Varying it and integrating by parts, the bulk is the Dirac equation (zero on shell) and the boundary flux four-vector is
+
+$$\mathcal{B}^\mu=\tfrac{i\hbar c}{2}\Bigl[\bar\psi\gamma^\mu\,\delta\psi-\delta\bar\psi\,\gamma^\mu\psi\Bigr].$$
+
+For $\delta\psi=(\varepsilon-\tfrac{i}{\hbar}\alpha)\psi$ one has $\delta\bar\psi=(\varepsilon+\tfrac{i}{\hbar}\alpha)\bar\psi$, so the two $\varepsilon$ terms cancel and
+
+$$\mathcal{B}^\mu=\tfrac{i\hbar c}{2}\Bigl[\bigl(\varepsilon-\tfrac{i}{\hbar}\alpha\bigr)-\bigl(\varepsilon+\tfrac{i}{\hbar}\alpha\bigr)\Bigr]\bar\psi\gamma^\mu\psi=\alpha\,J^\mu,\qquad J^\mu=c\,\bar\psi\gamma^\mu\psi .$$
+
+The amplitude channel leaves **no** boundary term in the first-order action: $\varepsilon$ cancels algebraically because the action is first order in derivatives. Within the deformation class of K3 the only condition the first-order action can impose is $J\cdot n=0$ from the phase channel (other, more general boundary variations of a spinor give other conditions, for example bag-type ones; they are not in the class).
+
+!lean lean/QtaimProofs/SelectorUniqueness.lean::dirac_amplitude_boundary_term_vanishes
+
+!claim FP-26 | arg | In the first-order Dirac action the amplitude channel leaves no boundary term
+The $\varepsilon$-term of the boundary flux of the symmetrised first-order Dirac action cancels (the displayed line). The cancellation is argued on the page for the full spinor expression; the algebraic core, $\tfrac{i}{2}(r-\bar r)=0$ for real $r$, is a Lean theorem.
+evidence: Lean:dirac_amplitude_boundary_term_vanishes@lean/QtaimProofs/SelectorUniqueness.lean; Ref:Wolfram AI blind pass C2
+!end
+
+Two consequences. **First**, K3 asked for closure under the amplitude channel, and in the first-order action that channel is empty: the action cannot select the atom, and the selection must be made at second order, where the amplitude channel carries a gradient, as in section 6. This is the register's statement that "nothing in the first-order action selects the atom" (entry E2), here derived from the form of the action. **Second**, the only condition the first-order action does impose, $J\cdot n=0$, is a **closed-population tube**. By Gauss with $\partial_\mu J^\mu=0$ it keeps $\int_{\Sigma_2}u\cdot J=\int_{\Sigma_1}u\cdot J$ for every pair of caps: the electron count of every region is frozen. It forbids charge transfer, the thing chemistry is about. In a stationary real state it degenerates to $0=0$ for every spatial region, because the spatial current is zero.
+
+!claim FP-27 | arg | The condition $J\cdot n=0$ makes a closed-population tube
+If $J\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\partial_\mu J^\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\mathbf{J}=\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux).
+evidence: Ref:Gauss with continuity; Ref:Wolfram AI blind pass C2
+!end
+
+### 10.3 Second order, and the three densities {#second-order}
+
+At second order the amplitude channel carries a gradient, and the choice of the representative returns, exactly as in space (section 5): there is a family of kinetic densities differing by a divergence, and the one with a positive inner product must be chosen. In spacetime there are three candidate densities.
+
+Table: The three densities of a Dirac state.
+| Density | Definition | Sign | Depends on a slice |
+| --- | --- | --- | --- |
+| $\rho_S$ | $\bar\psi\psi$ | indefinite ({no}) | no |
+| $\rho_u$ | $u_\mu J^\mu/c=\psi^\dagger\psi$ in the rest frame of $u$ | $\ge0$ ({ok}) | yes, through $u$ |
+| $\rho_{\mathrm{prop}}$ | $\sqrt{\rho_S^2+\rho_P^2}=\tfrac1c\sqrt{J\cdot J}$ | $\ge0$ ({ok}) | no |
+
+The three are related by two standard facts. **Fierz–Pauli–Kofink**: $J\cdot J=c^2(\rho_S^2+\rho_P^2)$ and $J\cdot J_5=0$, so $J$ is future timelike or null with magnitude $c\,\rho_{\mathrm{prop}}$, and $J=\rho_{\mathrm{prop}}\,c\,v$ with $v$ a unit timelike vector, the Eckart four-velocity of the state. **Reverse Cauchy–Schwarz** for two unit future-directed timelike vectors: $u\cdot v\ge1$ (this needs both to be unit and future directed). Where $J\cdot J=0$ the proper density is zero and $v$ is not defined, so the relation below is for $J\cdot J>0$. Then
+
+$$[Slice density against proper density] \rho_u=\Lambda\,\rho_{\mathrm{prop}},\qquad \Lambda=u\cdot v\ge1,\quad \Lambda=1\iff u=v .$$
+
+!claim FP-28 | rec | The three densities of a Dirac state and their relation
+$J\cdot J=c^2(\rho_S^2+\rho_P^2)$, $J\cdot J_5=0$ (Fierz–Pauli–Kofink); $\rho_{\mathrm{prop}}\ge0$; $J=\rho_{\mathrm{prop}}c\,v$ with $v\cdot v=1$; and $\rho_u=\Lambda\rho_{\mathrm{prop}}$ with $\Lambda=u\cdot v\ge1$ (reverse Cauchy–Schwarz). The Wolfram AI blind pass (claim C12) confirms the first three in the $(+,-,-,-)$ signature; the last is the standard property of timelike vectors.
+evidence: Ref:Fierz identities, Takabayasi, Eckart; Ref:Wolfram AI blind pass C12
+!end
+
+K2 applied on a named slice selects $\rho_u$: its integral over a region is the (positive) electron count of the region on the slice, and the kinetic density built on the slice's positive inner product is nonnegative. The indefinite $\rho_S$ is excluded by the positivity of K2. {pt} The frame-free positive density $\rho_{\mathrm{prop}}$ is not excluded; it is the open competitor FP-25.
+
+!claim FP-29 | arg | When $\rho_{\mathrm{prop}}$ and $\rho_u$ coincide
+If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\Lambda=1$ and $\rho_{\mathrm{prop}}=\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\Lambda(\mathbf{r})=u\cdot v$ measures by how much.
+evidence: Ref:FP-28 and the definition of v
+!end
+
+### 10.4 Frames {#frames}
+
+The basins of $\rho_u$ depend on $u$: this is the named slice of K2, and it is a choice. The index rule of section 8.3 holds on each slice separately; the individual counts $n_{(3,-3)},n_{(3,-1)},\dots$ may differ between frames, their alternating sum does not. In spacetime the critical points are worldlines and the catastrophes of the density (the birth or death of a pair of critical points) are events on them.
+
+An observer-free choice would use the Eckart frame $v$ of the state itself. Hypersurfaces orthogonal to a unit timelike field $v$ exist locally if and only if $v\wedge dv=0$ (Frobenius). In a molecule with a magnetic field or spin–orbit coupling the current has a spatial part with nonzero curl, so $v\wedge dv\ne0$ in general and **the Eckart slices do not exist as hypersurfaces**. A concrete case: $v^\flat=dt+y\,dx-x\,dy$ has $dv^\flat=2\,dx\wedge dy$ and $v^\flat\wedge dv^\flat=2\,dt\wedge dx\wedge dy\ne0$ (this example is from the Wolfram AI blind pass, claim C10).
+
+!claim FP-30 | rec | Slices orthogonal to a unit timelike field exist iff the field satisfies the Frobenius condition
+Hypersurfaces orthogonal to a unit timelike $v$ exist locally iff $v^\flat\wedge dv^\flat=0$. For $v^\flat=dt+y\,dx-x\,dy$ this fails. In a molecule with a current of nonzero curl in the nuclear frame, the Eckart frame of the state is therefore not hypersurface orthogonal in general.
+evidence: Ref:Frobenius theorem; Ref:Wolfram AI blind pass C10
+!end
+
+### 10.5 The Gordon current and its flux {#gordon}
+
+The Dirac current is the sum of a convection current and a spin-magnetisation current, $J^\mu=J^\mu_{\mathrm{conv}}+J^\mu_{\mathrm{mag}}$ with $J^\mu_{\mathrm{mag}}=\tfrac{\hbar}{2m}\partial_\nu(\bar\psi\sigma^{\mu\nu}\psi)$ (Gordon's identity, FP-03). The magnetisation current is the divergence of an antisymmetric tensor, so its flux through a closed **spatial** two-surface is zero identically (Stokes). Through the timelike boundary of a worldtube it is the **difference of the two cap integrals** of the antisymmetric tensor over the caps' boundary two-surfaces, not zero in general. The statement "the spin current has zero flux across any closed boundary" is true on a slice and false on a worldtube; the pointwise zero-flux condition for $J$ and for its convection part therefore differ.
+
+!claim FP-31 | arg | The flux of the spin-magnetisation current through a worldtube is a cap difference
+For $J^\mu_{\mathrm{mag}}=\partial_\nu M^{\mu\nu}$ with $M$ antisymmetric: $\oint_S J_{\mathrm{mag}}\cdot\mathbf{n}\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\oint M^{\mu\nu}d\Sigma_{\mu\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)
+evidence: Ref:Stokes' theorem; Ref:Wolfram AI blind pass C11
+!end
+
+### 10.6 Geometric algebra {#ga}
+
+In the space-time algebra a Dirac spinor is an even multivector $\psi$. The bilinears collapse to two objects:
+
+!dual Spinor (dyadic, matrices) | Space-time algebra
+L: J^\mu=c\,\bar\psi\gamma^\mu\psi,\qquad J\cdot J=c^2\bigl(\rho_S^2+\rho_P^2\bigr)
+R: J=c\,\psi\gamma_0\tilde\psi,\qquad \psi\tilde\psi=\rho\,e^{i\beta},\qquad J\cdot J=c^2\rho^2
+
+The space-time-algebra statement is one line, because $\psi\tilde\psi$ is a sum of a scalar and a pseudoscalar $i$, which commutes with every even element and anticommutes with every vector: $\tilde\psi\psi=\rho\,e^{i\beta}$ as well, and
+
+$$(J/c)^2=\psi\gamma_0(\tilde\psi\psi)\gamma_0\tilde\psi=\rho\,\psi\,\gamma_0e^{i\beta}\gamma_0\,\tilde\psi=\rho\,\psi\,e^{-i\beta}\tilde\psi=\rho\,e^{-i\beta}\psi\tilde\psi=\rho^2 .$$
+
+Here (with the factor $c$ carried as above) $\rho=\rho_{\mathrm{prop}}$ and $\beta$ is the Takabayasi angle, $\rho_S=\rho\cos\beta$, $\rho_P=\rho\sin\beta$. The matrix form of the same identity is a table of Fierz identities. {rec}
+
+What the algebra adds, and where each item bears on this page.
+
+1. **The Eckart frame from the state alone.** $\psi=\sqrt{\rho\,e^{i\beta}}\,R$ with the rotor $R\tilde R=1$ gives $v=R\gamma_0\tilde R$ (the Eckart velocity, $J=\rho\,v$) and the spin direction $R\gamma_3\tilde R$. The frame is a computable field.
+2. **The failure of the slices as one object.** The trivector $v\wedge(\nabla\wedge v)$ is the helicity density of the flow. Slices orthogonal to $v$ exist where it vanishes (FP-30). Its magnitude measures how far a given state is from having an observer-free selector, which is the open competitor of FP-25.
+3. **The Lorentz factor between two selectors.** $\Lambda=u\cdot v=\langle u\,v\rangle_0$ is a scalar field (FP-28, FP-29): the ratio of the slice density to the proper density. Where $\Lambda\approx1$ the two candidate selectors coincide.
+4. **The grade of the boundary condition.** For the unit normal $n$ of a surface, $n\nabla\rho=n\cdot\nabla\rho+n\wedge\nabla\rho$, a scalar plus a bivector. K3 sets the scalar part, the normal flux, to zero and leaves the bivector part, the tangential gradient, free. Requiring the whole geometric product $n\nabla\rho$ to vanish would force $\nabla\rho=0$ because $n$ is invertible, a result recorded in the project's notes on multivector stress. The zero-flux condition is therefore a single-grade condition, and other grades give other surfaces.
+
+!callout bridge
+**Honest limits of this section.** The identities of items 1 to 4 are the standard Hestenes space-time algebra {rec}; none is machine checked here. The claim that $\Lambda$ and the trivector are the right measures of selector difference is an argument. The project's Lean has the matrix side (`DiracCurrent`, `DiracGordon`, `DyadicClifford`); the space-time-algebra side is open.
+!end
+
+### 10.7 The positivity axiom in spacetime {#k2-spacetime}
+
+K2 on a slice is Theorem 1 applied to the slice's positive inner product $\langle\psi,\psi\rangle_u=\psi^\dagger\psi$ in the rest frame: the family $T_\alpha=G_u+\alpha\,\Delta\rho_u$ with $G_u\ge0$ and the same test states in the rest frame give $\alpha=0$ by the same proof. {pt} This is the Dirac statement that FP-06 does not yet cover in Lean; with the slice fixed it is an instance of the Euclidean theorem on the slice, and what has to be shown is that the slice kinetic density of the second-order action is of the form $\tfrac12\lVert\nabla\psi\rVert^2$ plus lower-order terms, which is the Pauli reduction of K1. The frame-free statement on all slices at once, and the relation to $\rho_{\mathrm{prop}}$, are open.
+
+!see research-dirac-transport | A relativistic zero-flux surface moving in a magnetic field; research-spacetime-cp-tests | Spacetime critical points of a moving density; essay-qtaim-in-time | AIM when the density moves; research-horizon-noether-spacetime | Noether currents and moving worldtubes; research-ga-multivector-stress | The multivector chemical Lagrangian; h2p-sta | The Dirac electron in spacetime algebra; qa-q071-q088-moving-zero-flux | Can current cross a moving surface
+
+### 10.8 The $J^0$ selector in space and in spacetime {#j0-versions}
+
+The Dirac selector has two forms that the page keeps apart. They use the same density and the same boundary condition and they differ in what is asked of the result.
+
+**$J^0$ in space.** Fix a slice (the nuclear rest frame $u=(1,\mathbf{0})$ by default, where $\rho_u=J^0=\psi^\dagger\psi$). The atoms are the basins of $J^0$ on that slice, bounded by surfaces with $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ (K3 on a slice). For a stationary state this is one partition, the object that the project's libraries compute from a Dirac state, and everything of sections 6 to 8 applies slice by slice: the representative (K2), the form of the condition, the basin, the index rule. For a time-dependent state the same construction is done at each instant, with no statement yet about how the partitions at different times are related.
+
+!claim FP-39 | arg | $J^0$ in space: the atoms are the basins of $J^0$ on a named slice
+On a named slice $\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.
+evidence: Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
+!end
+
+**$J^0$ in spacetime.** For a time-dependent state the atoms are the worldtubes $\mathcal{W}_A=\bigcup_t\{t\}\times\Omega_A(t)$ swept by the basins $\Omega_A(t)$ of $J^0(t,\cdot)$ on the slices of a foliation by $u$. Four things belong to this form and not to the space form.
+
+1. **The boundary is carried through time.** On each slice the surface is a zero-flux surface of $J^0(t,\cdot)$, so it moves: it has a normal velocity $v_n(t,\mathbf{r})$, determined by the requirement that it remain a gradient line of the field at every time. The condition on the lateral boundary of the tube is the slice condition at every $t$.
+2. **Balance for a moving region.** The population changes by $\tfrac{d}{dt}N(\Omega_A)=-\oint_{\partial\Omega_A}(\mathbf{j}\cdot\mathbf{n}-J^0v_n)\,dS$: what changes the count is the current relative to the moving surface (Reynolds transport). The site's page on moving zero-flux surfaces states the conditions under which current crosses such a surface.
+3. **The matter action has no boundary-motion term.** The first-order Dirac density vanishes on shell, so the derivative of the regional action of the matter field under any motion of the region is the integral of the linearised density and nothing from the moving boundary. For a Schrödinger state the regional action of a moving region is $-\tfrac14\int dt\oint\nabla\rho\cdot\mathbf{n}\,dS$ and zero on a zero-flux region (FP-19).
+4. **Events.** The critical points of $J^0(t,\cdot)$ on the slice are worldlines in spacetime. They are born and destroyed in pairs at times when the slice Hessian is singular (the fold catastrophe of the research notes); the alternating sum $n-b+r-c$ on each slice is unchanged by such an event and equals $1$ for a molecule at every $t$. The mixed time-space Hessian, a symmetric $4\times4$ matrix, is classified by its inertia; the number of inertia types is a finite count, proved in Lean.
+
+!claim FP-40 | arg | $J^0$ in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary
+The lateral boundary of $\mathcal{W}_A$ satisfies $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\oint(\mathbf{j}\cdot\mathbf{n}-J^0v_n)dS$. Both follow from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.
+evidence: Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
+!end
+
+!claim FP-41 | lean | The matter action of a moving region has no boundary-motion term
+For the first-order Dirac field on a solution, the symmetrised density is zero, and the derivative of the regional action under a one-parameter family of regions and a variation of the field is the regional integral of the linearised density: the motion of the boundary adds nothing. This is for the matter action with the fields held at their solution.
+evidence: Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean; Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean
+!end
+
+!claim FP-42 | lean | The inertia types of the spacetime Hessian are a finite count
+A real symmetric $4\times4$ matrix has one of finitely many inertia types, each a pair (rank, signature): there are $15$ such pairs, of which $14$ are proper, and the inertia of a Hermitian matrix is the rank and signature pair that the count lists. That slice critical points are born and die in pairs at fold events, with the alternating sum unchanged on each slice, is argued from the fold theorem of the research notes and from the index rule of section 8.3; it is not a Lean theorem for time-dependent fields.
+evidence: Lean:inertiaPair4_card@lean/QtaimProofs/SpacetimeSignatureCount.lean; Lean:properPair4_card@lean/QtaimProofs/SpacetimeSignatureCount.lean; Lean:matrixInertia_rankSignature@lean/QtaimProofs/SpacetimeSignatureCount.lean; Ref:site page research-spacetime-cp-tests
+!end
+
+!claim FP-43 | open | Closure of the moving atom when the field is dynamical (the open mark M2 of $J^0$ in spacetime)
+With a dynamical Maxwell field the regional action of a moving region gains the field density $(E^2-B^2)/8\pi$ times the normal velocity of the boundary (FP-32). That this term vanishes on the atoms of $J^0$, or is compensated, is not shown: the regional kinetic and virial identities of a moving atom are therefore not established for the Dirac field with its Maxwell field, and the entry $J^0$ in spacetime is yellow, not green. In the given-field setting, and for the matter action alone, the boundary motion adds no term (FP-41).
+evidence: Ref:FP-32; Ref:section 4.4
+!end
+
+!see essay-qtaim-in-time | What AIM looks like when the density moves; research-spacetime-cp-tests | Spacetime critical points of a moving density; research-toy-spacetime | A few-parameter model of the critical points of a moving density; qa-q071-q088-moving-zero-flux | Can current cross a moving interatomic surface; research-spacetime-basin-balances | How an atom exchanges probability and stress across a moving surface; h2p-driven | Driving the excitation in time and the flux through a moving surface
+
+## 11. The ledger: what is proved, argued, recalled, open {#ledger}
+
+Every claim of the page, with its status. The table is for a person; the JSON block under it is the same data for a program.
+
+!ledger
+
+!json
+
+### 11.1 What is not proved
+
+!callout warm
+1. **The axioms.** K1 is a law, K2 contains a law (nonnegativity) and a choice (the slice), K3 is a definition with a choice (the deformation class). They are axioms.
+2. **Uniqueness of the density among all scalar fields** (FP-25), and the open competitor $\rho_{\mathrm{prop}}$.
+3. **The positivity theorem beyond one orbital and the family $G+\alpha\Delta\rho$** (FP-06, FP-07), and its Dirac form (section 10.7).
+4. **That a closed region is invariant under the flow** (FP-17): standard, not yet in Lean.
+5. **The $N$-electron form of the boundary term** (FP-09): the structure is clear, the regularity for the integration by parts is a hypothesis.
+6. **The space-time-algebra identities of section 10.6.**
+7. **Translations:** that no region is closed under them (section 6.5).
+!end
+
+### 11.2 The strongest objections, and the answers {#objections}
+
+These came from the full-page pass of the Wolfram AI (section 12.2) and from the author. Each is answered as far as it can be.
+
+1. **"The derivation is slice-dependent and does not exclude the frame-free positive density $\rho_{\mathrm{prop}}$."** True, and the page says so (FP-25, section 9, section 10.3). Where the spatial current vanishes in the slice frame the two coincide (FP-29); where it does not, the page does not decide.
+2. **"K2 and K3 are tailored to give the answer."** The page cannot prove that axioms are natural, only show what happens without them. Without K2's positivity the regional kinetic energy of a hydrogen atom region can be negative (FP-05) and the choice of representative is free. Without K3's amplitude class, with a constant $\varepsilon$ only the net flux vanishes (a weaker condition that the Laplacian-versus-gradient dispute turns on). The deformation class is the complexified dilation and gauge algebra made local, which is the natural symmetry class of the action, but that it is *the* right class is a choice. This is why K2 and K3 are listed as axioms with named choices, not as theorems.
+3. **"Currents show the closure idea fails."** For the phase channel, yes, and the page corrected K3 accordingly (section 6.3). The remaining closure, under amplitude rescalings, does not depend on the current, because its boundary term is $\varepsilon\,\nabla\rho\cdot\mathbf{n}$ with no vector potential in it (FP-08).
+
+!see qa-lean | Can everything here be proven with Lean; conventions | Authoritative conventions; qa-coverage-lchem | How much of the chemical Lagrangian the library covers
+
+## 12. Provenance, second opinion, and how to reproduce {#provenance}
+
+### 12.1 Where the ideas come from {#sources}
+
+The variation-class argument is Bader's (1990, chapter 8) made precise: the project's concordance rederives the chapter and records where its derivation of the zero-flux condition imposes the constraint instead of deriving it. The two ways of writing the kinetic density and the regional action of the Laplacian form are in the project's Lean (`OpenAtomLaplacian`, `OpenAtomRegionalAction`). The dyadic and geometric-algebra formulation, the stress-family classification and its spacetime version were proposed in two derivations supplied by an outside AI assistant, which were scrutinised, corrected in three places (the closed form of section 8.4, the dimension of one stable manifold in the conflict catastrophe, and the integrability of the Eckart slices) and are recorded in the repository as unreviewed research. The positivity theorem (Theorem 1) is new to this page. The correction of K3 to the amplitude channel (section 6.3) arose from asking what the axiom says in a magnetic field.
+
+### 12.2 The second opinion {#second-opinion}
+
+Twelve claims from the derivation were sent, stated with their conventions and without the author's verdicts, to the Wolfram AI (model gpt-5.4 through Wolfram AI Access, without tools; the reviewer says where a check needs a computer algebra system). The record is in `reviews/first-principles-claims-wolfram-ai.md` of the repository.
+
+Table: The blind pass over twelve claims. "With" means true with a stated extra hypothesis.
+| Claim | Subject | Verdict | The reviewer's hypothesis or remark |
+| --- | --- | --- | --- |
+| C1 | Positivity fixes the representative | true | proved by testing at a critical point with the trace of the Hessian of either sign |
+| C2 | First-order Dirac: amplitude cancels | with | the integrations by parts are valid (regularity); on shell |
+| C3 | Second-order amplitude channel, $N$ electrons | with | regularity, and the deformation acts on one coordinate only |
+| C4 | Beltrami identity and zero divergence | true | proved in indices |
+| C5 | Virial pin and conformal values | true | the trace identity re-derived |
+| C6 | Index rule | with | compactification and the cusp as a punctured neighbourhood |
+| C7 | Hessian classes | true | applied the positive case to $-\mathbf{H}$ |
+| C8 | $K-G=-\tfrac14\Delta\rho$ | true | real orbitals; complex orbitals need the gauge-covariant real part |
+| C9 | Sylvester closed form | true | verified on a diagonal test case |
+| C10 | Eckart slices and Frobenius | true | gave the example $v^\flat=dt+y\,dx-x\,dy$ |
+| C11 | Gordon flux | with | smooth oriented boundaries (Stokes) |
+| C12 | Takabayasi | true | $J_5\cdot J_5=-c^2(\rho_S^2+\rho_P^2)$ also stated |
+
+A second pass by the same service read the whole page (the source text and a prompt asking for errors, overclaims and status-against-evidence mismatches; record `reviews/first-principles-page-wolfram-ai.md`). It returned 46 findings, of which this version applies the wording, hypothesis and evidence-matching ones (localisation from regions to points, the phase channel and gauge wording, the convention of the degree table, the speed-of-light factor in the algebra line, the status of the first-order Dirac claim, standing hypotheses, a softened lede). **It also reported the hydrogen example of section 5.2 as wrong (findings F1 to F3). That report is itself wrong:** the reviewer's integral drops a factor of $-2$ and its surface integral drops a factor of $2$. The exact symbolic integration (FP-05, block 4 of the script) and a direct numerical integration at $R=2$ (section 5.2) both agree with the page, and the regional-difference identity $-\tfrac14\oint\nabla\rho\cdot\mathbf{n}=-2R^2e^{-2R}$ is a third, independent confirmation. This is recorded because a second opinion is only worth having if it is checked against an exact computation when the two disagree.
+
+This is a blind pass by one model, a second opinion and not a proof. It agrees with the author's derivations and the exact checks on all twelve. Its hidden-assumption list (regularity, on-shell meaning, orientation conventions, nonvanishing current, the Morse framework, flat metric) is the list this page carries in section 11.1 and in the statements of the claims.
+
+### 12.3 Reproduce {#reproduce}
+
+From the repository root:
+
+- The Lean theorems: `cd lean && lake build QtaimProofs.FirstPrinciples QtaimProofs.FirstPrinciplesND QtaimProofs.SelectorUniqueness`, then `#print axioms` on any theorem named above; each depends only on `propext`, `Classical.choice` and `Quot.sound`.
+- The exact checks: `wolfram/run_seat_guarded_wolfram.sh /usr/local/bin/wolfram wolfram/checks/lovelock_dyadic_identities.wls .`, which prints one line per identity.
+- What each block of the exact-check script verifies:
+
+Table: The blocks of `wolfram/checks/lovelock_dyadic_identities.wls`.
+| Block | Content | Claim |
+| --- | --- | --- |
+| 1 | the closed form of the surface curvature, as circulated (fails) and corrected (passes) | FP-24 |
+| 2 | $\mathrm{inc}(\varphi\mathbf{I})=\Delta\varphi\,\mathbf{I}-\nabla\nabla\varphi$ in three dimensions | FP-20 |
+| 3 | the same in four Lorentzian dimensions, zero divergence, and the trace | FP-20 |
+| 4 | the hydrogen regional kinetic energies, their difference, and the sign change | FP-05 |
+
+- The figures: `tools/build_first_principles.py` rebuilds this page from `site/first-principles/source.txt`; the figures are the TikZ files in `site/figures/first-principles`, compiled with LuaLaTeX through `tools/build_figures.py`.
+
+### 12.4 References {#references}
+
+Marked {rec}: recalled from the literature, not checked against a local primary text.
+
+- R. F. W. Bader, *Atoms in Molecules: A Quantum Theory* (Oxford, 1990), chapter 8 (the variational derivation) and chapter 5. {rec}
+- J. Schwinger, The theory of quantized fields. I, *Phys. Rev.* **82**, 914 (1951) (the action principle for a region). {rec}
+- D. Hestenes, *Space-Time Algebra* (Gordon and Breach, 1966); C. Doran and A. Lasenby, *Geometric Algebra for Physicists* (Cambridge, 2003). {rec}
+- H. Takabayasi, Relativistic hydrodynamics of the Dirac matter, *Prog. Theor. Phys. Suppl.* **4**, 1 (1957). {rec}
+- C. G. Callan, S. Coleman and R. Jackiw, A new improved energy-momentum tensor, *Ann. Phys.* **59**, 42 (1970). {rec}
+- The Mathlib Community, *Mathlib* (Lean 4), pinned in `lean/lake-manifest.json`.
+
+## 13. Revising this page {#revising}
+
+This page is the project's statement of its foundations. It is revised by several people and several agents over time, so the rules for revision are part of the page.
+
+### 13.1 Authority {#authority}
+
+The register (`lean/POSTULATES.md`), `CONVENTIONS.md`, the other pages of the site and the comments of the code cite this page for the three axioms, the notation of section 3 and the status vocabulary of section 1. Where one of them disagrees with this page, the disagreement is a defect: it is resolved by revising one of the two with a recorded reason, never left in place. K1, K2 and K3 were approved by the maintainer as register entries on 2026-12-12 (register version 1.6, section K of `lean/POSTULATES.md`). The page itself remains in review: no independent human has read it. A change to the wording of an axiom needs the maintainer's approval again. See [the conventions](../conventions/) for the working rules of the whole project.
+
+### 13.2 Where things live {#where}
+
+Table: The files behind this page.
+| What | Where |
+| --- | --- |
+| The text, with its mathematics, claims and figures | `site/first-principles/source.txt` (edit this, never the HTML) |
+| The built article | `site/articles/first-principles.html`, written by `tools/build_first_principles.py` |
+| The ledger as data | `site/first-principles/claims.json`, written by the same tool |
+| The figures | `site/figures/first-principles/*.tex`, compiled with `tools/build_figures.py`; the two flow figures are generated by `gen_flow.py` in the same directory |
+| The Lean theorems | `lean/QtaimProofs/` (the names are in the claims) |
+| The exact checks | `wolfram/checks/lovelock_dyadic_identities.wls` |
+| The reviews and their dispositions | `reviews/first-principles*.md` |
+| The register proposal | `lean/POSTULATES_CORE_PROPOSAL.md` |
+| Working notes and the unreviewed derivations it came from | `concordance/` |
+
+Build and check: `tools/build_first_principles.py` writes the page; `tools/build_first_principles.py --check` exits nonzero if the committed HTML differs from what the source produces, which is the test for a pull request. The builder fails if a cited Lean name is not in its file, if a cited check file is missing, if a link goes to a page that is not in `site.json`, if the page is not well-formed XML, or if it contains an exclamation mark, a bold math variant or a raw backtick.
+
+### 13.3 Rules for an edit {#rules}
+
+1. **Claim identifiers are permanent.** A claim `FP-nn` is never renumbered or reused. A claim that turns out to be wrong keeps its box with the status changed and a sentence saying what replaced it. New claims take the next free number.
+2. **A status goes up only with evidence the builder can check.** `lean` needs a Lean name that exists in the named file and a statement that the named theorem proves. `exact` needs a block of the check script that runs and passes. A status goes down, without delay, when a check fails or a counterexample is found.
+3. **Say what is not proved, in place.** A step that is argued is marked `arg` and its argument is on the page; a step recalled from the literature is marked `rec`; a step nobody has established is marked `open`. Nothing is promoted by rewording.
+4. **An axiom changes only in the open.** Any change to K1, K2 or K3, or to the standing hypotheses of section 3.3, is a row in the revision history of section 13.5, carries the reason, and needs the maintainer's approval before it is treated as settled.
+5. **Disagreements are settled by computation.** When two reviewers (people or programs) disagree on a formula, run an exact computation and record both opinions and the result, as section 12.2 does for the hydrogen example. A second opinion is not a proof, and neither is the first.
+6. **Write literally.** State what a thing is, what it is not and why. Do not use metaphor or analogy as an argument. Do not name other software systems that were consulted, except the Wolfram AI review, in the text of the site.
+7. **Follow the conventions.** Units, the signature $(+,-,-,-)$, the symbols $\rho$, $G$, $K$, $\mathbf{j}$, $\mathbf{F}$ and the reserved meaning of $J^0$ are those of section 3 and `CONVENTIONS.md`. A symbol is never given a second meaning.
+8. **Link to the rest of the site.** A statement that another page proves or discusses is linked to it; the builder checks the link. A statement that the repository documents (a file under `concordance/`, `reviews/` or `lean/`) names the file.
+9. **Nothing outward without the maintainer's word.** Building the preview is free; publishing is not.
+
+### 13.4 A review checklist for a revision {#checklist}
+
+- Does every changed formula have its evidence updated, and does the evidence still prove the statement as worded?
+- Does the answer in section 2 still match what sections 4 to 7 prove, and does the lede still match section 11.1?
+- Does each new hypothesis appear in section 3.3 or in the statement of the claim that uses it?
+- Were the exact checks and the Lean build rerun, and is the change in the revision history?
+- Was a reviewer who did not write the change asked to look for the first wrong step, with the nonzero test case given?
+
+### 13.5 Revision history {#history}
+
+Table: The revisions of this page. "Agent" means a program acting for the maintainer; the record of what it checked is in `reviews/first-principles.md`.
+| Date | By | Change |
+| --- | --- | --- |
+| 2026-12-12 | agent | First version: K1 to K3, sections 1 to 12, six figures, 31 claims. |
+| 2026-12-12 | agent | K3 corrected from closure under amplitude and phase to the amplitude channel only (section 6.3). |
+| 2026-12-12 | agent | Changes from the full-page second opinion: localisation, phase-channel wording, degree convention, the factor of $c$, standing hypotheses (section 3.3), objections (section 11.2); the hydrogen example confirmed against an exact computation. |
+| 2026-12-12 | agent | Added the relation to Bader's chapter 8 (section 2.1), the field's own dynamics and the limit to Bader's setting (section 4.4, FP-32 to FP-35), the full integration by parts (section 6.2), links to the rest of the site, and this section. |
+| 2026-12-12 | agent, at the maintainer's request | Selector tiers added to section 9: all five marks Green, four Yellow, three or fewer Red; best case recorded; registry `selectors.json` checked by the builder. |
+| 2026-12-12 | agent, at the maintainer's request | The Lorentz factor is written $\Lambda$ (not $\gamma$) so that it is not confused with the density matrices; a table of the project's density symbols ($\rho$, $\Gamma_e$, $\rho_u$, $\Gamma_{\mathrm{MC}}$) added to section 3.1; the registry of selectors enters the C library (`qtaim_selector_*`). |
+| 2026-12-12 | agent, at the maintainer's request | Section 9.1: what the green selectors demand (the partition is the same for $\rho$ and $f(\rho)$, descriptors are not), the Dirac comparison from the heavy-hydride page, and that transferability is not implied by the axioms (FP-36 to FP-38). |
+| 2026-12-12 | agent, at the maintainer's request | K1 to K3 approved by the maintainer and entered in the register (version 1.6, 55 entries). A mark that does not apply to a field now counts as met in the tier rule; the tiers of the candidates are unchanged. |
+| 2026-12-12 | agent, at the maintainer's request | The registry entry for the Dirac selector split into $J^0$ in space (Green) and $J^0$ in spacetime (Yellow: one open mark, FP-43); section 10.8 and FP-39 to FP-43 added. |
