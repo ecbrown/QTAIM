@@ -333,13 +333,13 @@
   {
    "name": "research-bader-keith-0",
    "page": "research-bader-keith",
-   "sha256": "55016df032f9ed47ebbb1aa0b75cdcc3fdd60ab30ee9bef411534063c5ca54fc",
+   "sha256": "702fd6e9d1f85569af40984e8632407b5c33396837735383a81b4d3698c51461",
    "original_aria": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "label": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "style": "",
    "tex": "site/figures/research-bader-keith/research-bader-keith-0.tex",
    "svg": "site/figures/research-bader-keith/research-bader-keith-0.svg",
-   "tex_sha256": "91b6cfec4e44964d85e6eb5cd0d5d7119813e6c95b10ff06ba00684ea53e813d"
+   "tex_sha256": "ced772f252f19e8d86adcacdee08d970745eae166345fb058f6060d96871d74a"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
