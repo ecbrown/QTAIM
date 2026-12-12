@@ -592,7 +592,8 @@ if(MSVC)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qtaim_header_cxx17.bat"
       "@call \"${QTAIM_VCVARSALL}\" ${QTAIM_VCVARS_ARCH} >nul || exit /b 1\r\n"
       "@\"${QTAIM_CL_NATIVE}\" /nologo /TP /std:c++17 /W4 /WX /Zs \"%~1\"\r\n")
-    set(QTAIM_HEADER_CXX_CMD cmd /c "${CMAKE_CURRENT_BINARY_DIR}/qtaim_header_cxx17.bat")
+    file(TO_NATIVE_PATH "${CMAKE_CURRENT_BINARY_DIR}/qtaim_header_cxx17.bat" QTAIM_HEADER_CXX_BAT)
+    set(QTAIM_HEADER_CXX_CMD cmd /c "${QTAIM_HEADER_CXX_BAT}") # cmd reads forward slashes in a command as switches
   endif()
 elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|IntelLLVM")
   set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
