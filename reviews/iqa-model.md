@@ -40,7 +40,8 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
 
 - **Changes:** The lede is rewritten: the selector fixed the atoms, the potential energy of an atom is an atomic property (the last of the four steps), and its surface terms cancel between neighboring basins; it no longer says that the action moves beyond Born-Oppenheimer.
 - "QTAIM IQA" is renamed "AIM IQA" throughout, including the subscripts of V and E in the equations; the title suffix and the footer name AIM. The list of chapters is "Sections of this page"; the heading of section 2 and its opening sentence (questions) and one exclamation became statements, and the quotation marks around the term IQA were removed; the first sentence of section 3 says that the basins are those of the selector.
-- **sha256:** before this realignment `edd73b56731572254d27d5fb6e3a8d503c74d802cfa10d8171e047e5e8dc84f3`; after `5c9533f43204ad722fd3fd5211a5bc1d89984cb0f1f0d9436ef66767952da02f`.
+- **Notation (maintainer, 2026-12-11: accepted the upright integrated Lagrangian, as AGENTS.md has it):** the integrated Lagrangian L is set upright (mathvariant normal) in L_phi[phi; Omega] and in L_BO; the calligraphic script L of the densities is unchanged; no equation changed; nothing else on the page changed.
+- **sha256:** before this realignment `edd73b56731572254d27d5fb6e3a8d503c74d802cfa10d8171e047e5e8dc84f3`; after `3124c401bc36596f6e0704312010581ee529be800e4b94657a04f4dfc4f26477`.
 - Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
 - Full review: see the next section. The page's status is left for the merge.
 
@@ -64,3 +65,16 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
   - Round 2, finding 6 (NOTE): the naming (AIM for the method, the callout about IQA) follows the standard; the quotation marks are gone. **No change.** Confirms round 1's fix.
 - The reviewer could not run the library or the benchmarks; the statement that libqtaim 1.5.0 failed total-energy closure is the page's own caveat and was not checked.
 - **What the reviewer could not check:** it cannot open links or run commands, so it did not follow links, build the page, open the drawings (elided in its package) or run the Lean proofs (it saw statement excerpts); it checks numbers only against the data in the package, which holds the page's own text and no archived calculations. The guard report supplied the mechanical checks (XML, build, links, spelling, joined words).
+
+## Focused read of the edits of 2026-12-11: Wolfram AI, gpt-5.4
+
+- **Why:** On 2026-12-11 the maintainer accepted two edits before the merge: the integrated Lagrangian is set upright, as AGENTS.md has it (CONVENTIONS.md on the development branch now says "upright (roman)"), and the variations essay has a plainer title and plainer headings. One read of the Wolfram AI covered the edits of the three pages that they touch (iqa-model, conventions and essay-variations-first).
+- **Reviewer and model:** the Wolfram AI (`LLMSynthesize`, through the review server), model gpt-5.4; the run needed no fallback to gpt-5-mini.
+- **Package:** the markup differences of the three pages against the committed versions, the pages after the edit (iqa-model and conventions as markup with the drawings elided, the essay as text), the entry of the essay in site.json, the notation rule of AGENTS.md and of CONVENTIONS.md, the register and the glossary; no earlier review record and no person's name, e-mail address or path under a home directory (checked by a search before the submission).
+- **The edit of this page, as the reviewer was told:**
+  - The integrated Lagrangian L is upright (mathvariant normal) in L_phi[phi; Omega] and L_BO; the calligraphic script L is unchanged.
+- **Reads:** 1. **Final verdict:** PASS (no blocking finding). **sha256 of the page the read saw:** `3124c401bc36596f6e0704312010581ee529be800e4b94657a04f4dfc4f26477`.
+- **Findings and dispositions:**
+  - None for this page (the two NOTEs of the read concern the variations essay; see its record).
+- **What the reviewer checked and found correct:** that both changed L stand for integrated Lagrangians (the first is the volume integral of the electrostatic density, the second the integral of the Born-Oppenheimer density), that no italic L for an integrated Lagrangian remains on the page, that the calligraphic script L is unchanged, that no bold attribute was added, and that the diff shows only the two attributes.
+- **What the reviewer could not check:** it cannot open links or run commands, so it did not build the page, follow links or open the drawings (elided in its package); it could not open site.json itself and read the entry in the package instead; it checks hashes only against the file of the package.
