@@ -249,3 +249,7 @@ The reviewer's own account of what it checked in the final read (reported as giv
 - Message fit: the edits fit the site message that the action does not determine atoms, the selector postulate does, and no general impossibility theorem for the full Dirac–Maxwell action is claimed.
 
 Run of the final read: Run 2026-12-11T23:26:32 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 21 s.
+
+**Maintainer, 2026-12-11:** accepted the wording on ring-shaped maxima ("treating each attracting ring as one atom
+requires a convention beyond the stated selector postulate"). The ring case stays open; the selector postulate labels
+atoms by maxima, and the determination theorem assumes isolated critical points.
