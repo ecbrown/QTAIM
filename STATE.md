@@ -9,7 +9,8 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
 verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
 full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 library code, the
-indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law.
+indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law, a Bader (1990) concordance
+(chapter 8 under way).
 
 ## Open
 
@@ -49,14 +50,13 @@ indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the sur
    orbital contraction); points in batches so the contraction is a BLAS product; primitives as structure of arrays.
    The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose surface-model
    brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full density checks
-   that interval's ends, exact bisection resumes). Review findings 1, 4, 6.
-4. **Cholesky** (maintainer, 2026-12-11). The question: what basis-set reduction conserves the information content of
-   the topology of ρ or J0, with an Occam principle (see better starting values, below). Also: pivot the zero-ODE
-   surface fit's Cholesky solve (or QR); `dpstrf` for density fitting. First experiment (maintainer: something for
-   nothing, apples to apples): on the 13 test wavefunctions, fitted densities (pivoted Cholesky, nested ranks) and
-   atom-centered expansions (kinds 2, 3: maintainer's choice); record the rank at which critical points and molecular
-   graph match, the persistence margin (pairs above twice the sup error survive) and the cost per evaluation; drop it
-   below a few-fold gain. The cartoon finds, seeds and brackets; reported numbers come from the full density.
+   that interval's ends, exact bisection resumes). Review findings 1, 4, 6. From item 4: the critical-point search
+   grows without bound (max_cps caps only the output); axial noise points are listed as rank 3 without the degenerate
+   flag (uranyl); the default floor misses bond points below 1e-10; the bond-path tracer ends only at nuclei.
+4. **Cholesky and basis reduction.** Experiment done (`build/item4-cartoon-2026-12-11/`): atom-centered expansions
+   match the robust topology at lmax 0 for 13 of 14 systems, 13-48x cheaper per evaluation for molecules and 984x for
+   uranyl, and as seeds cut exact evaluations 100-2000x; weak on tetrahedrane, Li2 and completeness. Fitted densities
+   as specified: dropped. Library code waits for 1.12.
 5. **Selector theory.** `SelectorDetermination.lean` (standard axioms, Codex review applied) and register 1.4 are in;
    the selector postulate is E9 (unmerged register 2.0 uses E7, E8; its E1, E2, E6 differ). Surface law (target
    approved): part 1 in (`1261814`, covariance forces the gradient); next angle reduction and rigidity, no basin of
