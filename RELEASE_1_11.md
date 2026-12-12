@@ -33,7 +33,9 @@ for every region. The selector determines the atoms. AIM is computed on them.
   (`reviews/111-ray-port-wolfram-ai-2026-12-11.md`).
 - State identification. C checks compare a program's one-particle density matrix with the archived WFX
   (`qtaim_state_check_rdm`, `qtaim_state_check_spectral`, `qtaim_state_check_scf`). Wolfram verifiers read DIRAC's
-  COSCI, MP2 and CCSDG files, and they reproduce the verdicts of the earlier verifiers on all 102 archived cases.
+  COSCI, MP2 and CCSDG files, and they reproduce the verdicts of the earlier verifiers on all 102 archived cases. The SCF
+  verifier reproduces all 8 archived SCF receipts. It types the calculation as SCF, AOC or KS-PBE, so one archived
+  B3LYP case that the earlier verifier accepted is now reported as unsupported (`reviews/dirac-scf-verifier.md`).
 - The batch evaluators and the zero-flux solver report allocation failures as `QTAIM_ERR_NOMEM`.
 - The Wolfram bridge binds 13 more C functions, checks every context it creates, and uses all processors by default.
 
