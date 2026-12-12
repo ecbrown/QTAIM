@@ -760,7 +760,11 @@ QTAIM_API int32_t qtaim_eval_ao_jet(
 
 /* The density and its derivatives of order 0 to 2, and G and K, at many points (K - G = -lap rho / 4). It makes no
  * precision judgment and cannot see cancellation across orbital coefficients: a density from a .wfn or .wfx file can
- * lose every digit there with QTAIM_OK. qtaim_eval_density_jet judges the density's derivatives. */
+ * lose every digit there with QTAIM_OK. qtaim_eval_density_jet judges the density's derivatives.
+ * Returns QTAIM_OK; QTAIM_ERR_ARG, with nothing written, for a NULL wfn, n_pts below 0, NULL xyz_pts with points to
+ * evaluate, or deriv_order outside 0 to 2; QTAIM_ERR_NOMEM when a worker could not allocate its scratch, or when the
+ * n_pts bytes that record this could not be had: the outputs of the points of a worker that failed are then not
+ * written, and the others are. */
 QTAIM_API int32_t qtaim_eval_density_batch(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1041,6 +1045,10 @@ QTAIM_API int32_t qtaim_spacetime_sylvester_4d(
 /* -------------------------------------------------------------------------
  * 7. Analytical Boys-Hermite / McMurchie-Davidson 3D Punctured-Maxwell Fields
  * ------------------------------------------------------------------------- */
+/* Returns QTAIM_OK; QTAIM_ERR_ARG, with nothing written, for a NULL wfn, n_pts below 0 or NULL xyz_pts with points to
+ * evaluate; QTAIM_ERR_UNSUPPORTED when u_iqa_A_out is asked of a handle whose pair density is unavailable;
+ * QTAIM_ERR_NOMEM when a worker could not allocate its scratch, or when the n_pts bytes that record this could not be
+ * had: the outputs of the points of a worker that failed are then not written, and the others are. */
 QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

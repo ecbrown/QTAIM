@@ -87,7 +87,13 @@ qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads)
     ctx->n_threads = nt;
     ctx->custom_exec = NULL;
     ctx->custom_pool = NULL;
+    qtaim_ctx_set_scratch_allocator(ctx, NULL);
     return ctx;
+}
+
+QTAIM_INTERNAL void qtaim_ctx_set_scratch_allocator(qtaim_ctx *ctx, void *(*alloc)(size_t))
+{
+    if (ctx) ctx->scratch_alloc = alloc;
 }
 
 int32_t qtaim_ctx_set_custom_executor(qtaim_ctx *ctx, qtaim_executor_fn exec_fn, void *user_pool)
@@ -1539,6 +1545,30 @@ QTAIM_INTERNAL void qtaim_eval_density_point_buf(
     if (K_p)   *K_p   = k_kin;
 }
 
+/* The scratch of one call of a worker of a batch evaluator: n doubles from alloc (malloc where it is NULL), or NULL where
+ * they cannot be had. A worker that gets none writes nothing for its items and marks each in failed[], a byte of its own
+ * for every item, so that no two workers write one. The evaluator then returns QTAIM_ERR_NOMEM. */
+static double *qtaim_batch_scratch(void *(*alloc)(size_t), size_t n)
+{
+    if (n == 0) n = 1;
+    if (n > SIZE_MAX / sizeof(double)) return NULL;
+    return (double *)(alloc ? alloc(n * sizeof(double)) : malloc(n * sizeof(double)));
+}
+
+/* The bytes that mark the items whose worker had no scratch, or NULL where n_items bytes cannot be had. */
+static unsigned char *qtaim_batch_failed_new(qtaim_int n_items)
+{
+    if ((uint64_t)n_items > (uint64_t)SIZE_MAX) return NULL;
+    return (unsigned char *)calloc((size_t)n_items, 1);
+}
+
+static int32_t qtaim_batch_failed_status(unsigned char *failed, qtaim_int n_items)
+{
+    int32_t rc = memchr(failed, 1, (size_t)n_items) ? QTAIM_ERR_NOMEM : QTAIM_OK;
+    free(failed);
+    return rc;
+}
+
 typedef struct qtaim_dens_job {
     const qtaim_wfn *wfn;
     const double    *xyz_pts;
@@ -1551,14 +1581,20 @@ typedef struct qtaim_dens_job {
     double          *lap_out;
     double          *G_out;
     double          *K_out;
+    void          *(*alloc)(size_t);
+    unsigned char   *failed;
 } qtaim_dens_job;
 
 static void qtaim_dens_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
     (void)tid;
     qtaim_dens_job *jb = (qtaim_dens_job *)arg;
-    double *scratch = (double *)malloc((size_t)(10 * jb->wfn->nao) * sizeof(double));
-    if (!scratch) return;
+    size_t nao = jb->wfn->nao > 0 ? (size_t)jb->wfn->nao : 1u;
+    double *scratch = nao > SIZE_MAX / 10u ? NULL : qtaim_batch_scratch(jb->alloc, 10u * nao);
+    if (!scratch) {
+        memset(jb->failed + begin, 1, (size_t)(end - begin));
+        return;
+    }
     for (qtaim_int i = begin; i < end; ++i) {
         qtaim_eval_density_point_buf(
             jb->wfn, jb->xyz_pts + 3 * i, jb->req_order, scratch,
@@ -1590,13 +1626,16 @@ int32_t qtaim_eval_density_batch(
         return QTAIM_ERR_ARG;
     }
     if (n_pts == 0) return QTAIM_OK;
+    unsigned char *failed = qtaim_batch_failed_new(n_pts);
+    if (!failed) return QTAIM_ERR_NOMEM;
     qtaim_dens_job jb = {
         wfn, xyz_pts, deriv_order, need_kin,
         (need_kin && deriv_order < 2) ? 2 : deriv_order,
-        rho_out, grad_out, hess_out, lap_out, G_out, K_out
+        rho_out, grad_out, hess_out, lap_out, G_out, K_out,
+        ctx ? ctx->scratch_alloc : NULL, failed
     };
     qtaim_parallel_for(ctx, n_pts, qtaim_dens_worker, &jb);
-    return QTAIM_OK;
+    return qtaim_batch_failed_status(failed, n_pts);
 }
 
 /* -------------------------------------------------------------------------
@@ -2154,14 +2193,20 @@ typedef struct qtaim_maxwell_job {
     double          *phi_e_out;
     double          *E_e_out;
     double          *u_iqa_out;
+    void          *(*alloc)(size_t);
+    unsigned char   *failed;
 } qtaim_maxwell_job;
 
 static void qtaim_maxwell_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
     (void)tid;
     qtaim_maxwell_job *jb = (qtaim_maxwell_job *)arg;
-    double *mscratch = (double *)malloc((size_t)(4 * (1 + jb->wfn->n_xc_modes)) * sizeof(double));
-    if (!mscratch) return;
+    size_t modes = jb->wfn->n_xc_modes > 0 ? (size_t)jb->wfn->n_xc_modes : 0u;
+    double *mscratch = modes > SIZE_MAX / 4u - 1u ? NULL : qtaim_batch_scratch(jb->alloc, 4u * (1u + modes));
+    if (!mscratch) {
+        memset(jb->failed + begin, 1, (size_t)(end - begin));
+        return;
+    }
     for (qtaim_int i = begin; i < end; ++i) {
         qtaim_eval_maxwell_point(
             jb->wfn, jb->xyz_pts + 3 * i, jb->atom_A,
@@ -2192,6 +2237,8 @@ int32_t qtaim_eval_maxwell_fields_batch(
         return QTAIM_ERR_UNSUPPORTED;
     }
     if (n_pts == 0) return QTAIM_OK;
+    unsigned char *failed = qtaim_batch_failed_new(n_pts);
+    if (!failed) return QTAIM_ERR_NOMEM;
     qtaim_maxwell_job jb;
     memset(&jb, 0, sizeof(jb));
     jb.wfn = wfn;
@@ -2202,6 +2249,8 @@ int32_t qtaim_eval_maxwell_fields_batch(
     jb.phi_e_out = phi_e_out;
     jb.E_e_out = E_e_out;
     jb.u_iqa_out = u_iqa_A_out;
+    jb.alloc = ctx ? ctx->scratch_alloc : NULL;
+    jb.failed = failed;
 
     for (int s = 0; s <= 12; ++s) {
         for (int t = s; t >= 0; --t) {
@@ -2215,7 +2264,7 @@ int32_t qtaim_eval_maxwell_fields_batch(
         }
     }
     qtaim_parallel_for(ctx, n_pts, qtaim_maxwell_worker, &jb);
-    return QTAIM_OK;
+    return qtaim_batch_failed_status(failed, n_pts);
 }
 
 QTAIM_INTERNAL void qtaim_gauss_legendre(int n, double *x_out, double *w_out)

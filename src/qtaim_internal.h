@@ -71,7 +71,14 @@ struct qtaim_ctx {
     int32_t           n_threads;
     qtaim_executor_fn custom_exec;
     void             *custom_pool;
+    void           *(*scratch_alloc)(size_t); /* NULL: malloc. The workers of the batch evaluators allocate their scratch
+                                               * with it; only the tests of a failed allocation set it. */
 };
+
+/* Replaces malloc for the scratch of the workers of qtaim_eval_density_batch and qtaim_eval_maxwell_fields_batch (NULL
+ * restores it). What alloc returns is freed with free. For tests: it reaches the workers' allocation, which no
+ * wavefunction can make fail. */
+QTAIM_INTERNAL void qtaim_ctx_set_scratch_allocator(qtaim_ctx *ctx, void *(*alloc)(size_t));
 
 typedef struct qtaim_prim_term {
     double  center[3];

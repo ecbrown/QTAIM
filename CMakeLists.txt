@@ -542,6 +542,15 @@ qtaim_add_c_test_pair(stack1_basin_exact basin_exact CASES
   unequal_pair_2 unequal_pair_0.12 unequal_pair_0.044 unequal_pair_0.012
   pitchfork_2.5e-4_x3.5_tilted pitchfork_3e-5 pitchfork_3e-6 pitchfork_3e-6_x10)
 
+# 22. A worker of a batch evaluator that cannot allocate its scratch is reported (QTAIM_ERR_NOMEM), on every backend. The
+#     test replaces the context's scratch allocator, an internal function, so it links the static library and has no
+#     amalgamated twin.
+add_executable(test_batch_alloc_c tests/test_batch_alloc.c)
+target_link_libraries(test_batch_alloc_c PRIVATE qtaim_static)
+target_include_directories(test_batch_alloc_c PRIVATE src)
+qtaim_apply_c_flags(test_batch_alloc_c FALSE)
+add_test(NAME stack1_batch_alloc COMMAND test_batch_alloc_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

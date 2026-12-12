@@ -644,8 +644,14 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         }
     }
 
-    qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
-    qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    int32_t rc_fields = qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
+    if (rc_fields == QTAIM_OK) {
+        rc_fields = qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    }
+    if (rc_fields != QTAIM_OK) { /* a worker without scratch left points unwritten */
+        status = rc_fields;
+        goto cleanup_outer;
+    }
 
     double flux_ias = 0.0;
     double grad_flux_ias = 0.0;
@@ -697,8 +703,14 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         }
     }
 
-    qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
-    qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    rc_fields = qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
+    if (rc_fields == QTAIM_OK) {
+        rc_fields = qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    }
+    if (rc_fields != QTAIM_OK) {
+        status = rc_fields;
+        goto cleanup_outer;
+    }
 
     double flux_cap = 0.0;
     double grad_flux_cap = 0.0;
