@@ -82,6 +82,27 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
 
 - **Changes:** One sentence in section 1 says that the basin is the one that the selector fixes, that the proof of the determination theorem assumes a continuously differentiable field, and that the cusp at a point nucleus lies outside it (glossary links).
 - Three sentences no longer use "selector" for the zero-flux condition: the interatomic surface is a boundary of the basins that the selector, the electron density, fixes, so the gradient has zero flux through it. The title suffix names AIM.
-- **sha256:** before this realignment `9f353e539af053dd07a2599cfd7dcff68a92b572d7f02e7069a3348fb23ee4aa`; after `567d594342817bd8d4157b7554010eb46993b4eb7512f36e327d26b253f823db`.
+- **sha256:** before this realignment `9f353e539af053dd07a2599cfd7dcff68a92b572d7f02e7069a3348fb23ee4aa`; after `d938f19a9da1b80aacdd081b42061e61ff654622c8980d4acd34afe30a229263`.
 - Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
-- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `567d594342817bd8d4157b7554010eb46993b4eb7512f36e327d26b253f823db`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.
+- Full review: see the next section. The page's status is left for the merge.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Reviewer:** the Wolfram AI (`LLMSynthesize` with model gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author. It reads the inlined text of the package (the new page, the diff, the old page, the earlier record, the register, the Lean statements, the glossary and a guard report of mechanical checks), and its output is not infallible: each finding was judged and is listed below with its disposition.
+- **Rounds:** 2. **Final verdict:** PASS (no blocking finding). **sha256 of the page the final round read:** `d938f19a9da1b80aacdd081b42061e61ff654622c8980d4acd34afe30a229263`.
+- **Findings and dispositions:**
+  - Round 1, finding 1 (NOTE): the added sentence on the selector and the determination theorem is terse; it proposed tying the claim to the hypotheses of the theorem in a longer sentence. **Rejected.** The sentence names the one hypothesis that matters here (a continuously differentiable field, so the cusp is outside) and links the glossary entries that give the rest.
+  - Round 1, finding 2 (NOTE): "the gradient has zero flux" should name the field. **Applied.** Now "the density gradient has zero flux through it".
+  - Round 1, finding 3 (NOTE): the moving-basin sentence could cite the selector postulate and the hypotheses of the determination theorem. **Rejected.** The page treats the nonrelativistic density; the selector postulate concerns J0 for Dirac-Maxwell systems, and the sentence already says that a spacetime balance needs further calculations.
+  - Round 1, finding 4 (NOTE): the Blanco and others reference is correct. **No change.** Confirmed against the earlier record.
+  - Round 1, finding 5 (NOTE): nothing else differs from the old page. **No change.** Confirmed.
+  - Round 2, finding 1 (NOTE): the title suffix names AIM, as the naming standard requires. **No change.** Confirmed.
+  - Round 2, finding 2 (NOTE): the sentence defining the selector and excluding the point-nucleus cusp is accurate in strength and hypotheses; it offered a version naming the hypothesis "C1, Tame". **Rejected.** Tame is a Lean identifier; the page says "continuously differentiable", as the glossary does.
+  - Round 2, finding 3 (NOTE): the sentence on the interatomic surface as a basin boundary agrees with the glossary. **No change.** Confirmed.
+  - Round 2, finding 4 (NOTE): the reworded caption is geometrically correct. **No change.** Confirmed.
+  - Round 2, finding 5 (NOTE): the moving-basin sentence is consistent with the naming standard and the glossary. **No change.** Confirmed.
+  - Round 2, finding 6 (NOTE): the function name qtaim_eval_maxwell_fields_batch is a library identifier and keeps QTAIM. **No change.** Confirmed.
+  - Round 2, finding 7 (NOTE): no numeric token differs. **No change.** Confirmed.
+  - Round 2, finding 8 (NOTE): the one reference is the established IQA citation, verified in the earlier record. **No change.** Confirmed.
+- After round 1 the author also added, unprompted, a definition of the selector at its first use on the page (the field whose gradient flow cuts space into basins, here the electron density); round 2 read the page with it.
+- **What the reviewer could not check:** it cannot open links or run commands, so it did not follow links, build the page, open the drawings (elided in its package) or run the Lean proofs (it saw statement excerpts); it checks numbers only against the data in the package, which holds the page's own text and no archived calculations. The guard report supplied the mechanical checks (XML, build, links, spelling, joined words).
