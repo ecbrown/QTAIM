@@ -663,10 +663,10 @@ QTAIM_INTERNAL int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const
         rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
         if (rc != QTAIM_OK) return rc;
         if (!(ry >= floor)) continue;
-        /* v is a unit vector, so every term is a component of the gradient times a number of at most 1: nothing
-         * underflows that the gradient has not, unlike the product of two gradients in qtaim_cps_ascend, which
-         * qtaim_cps_cosine forms from unit vectors. */
-        int up = gy[0] * v[0] + gy[1] * v[1] + gy[2] * v[2] > 0.0;
+        /* The direction test is the cosine, as in qtaim_cps_ascend. The raw product gy . v of the unit vector v could
+         * not lose its sign before the gradient itself is in the subnormal range, since each term is a gradient
+         * component times a number of at most 1; the cosine does not depend on that. */
+        int up = qtaim_cps_cosine(gy, v) > 0.0;
         if (qtaim_cps_step_up(rho, rm, 0.125 * e2 * d * d, 1) &&
             qtaim_cps_step_up(rm, ry, 0.375 * e2 * d * d, up) &&
             qtaim_cps_step_up(rho, ry, 0.5 * e2 * d * d, up)) {

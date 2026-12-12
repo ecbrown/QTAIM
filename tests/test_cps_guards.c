@@ -123,9 +123,7 @@ static int check_eigenvector_step(void)
 
 /* A step along an ascending eigenvector whose rise is below rounding, at a density scale of 1 and of 1e-300, where the
  * gradient (2 rho0 k z along z, about 1e-23 of the density) is in the subnormal range at the second scale. The step is
- * accepted only if its direction is confirmed, and it is, by the sign of the gradient times the unit eigenvector, whose
- * terms are components of the gradient times numbers of at most 1: no product of two small numbers is formed, unlike
- * the product of two gradients in the ascent. */
+ * accepted only if its direction is confirmed, and it is, by the cosine of the gradient and the unit eigenvector. */
 static int check_eigenvector_step_rounding(void)
 {
     static const double scale[2] = {1.0, 1e-300};
