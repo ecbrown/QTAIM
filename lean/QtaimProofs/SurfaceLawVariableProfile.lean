@@ -176,4 +176,210 @@ theorem contDiffAt_triWave {N : ℕ} {ϑ : ℝ} (hs : Real.sin (N * ϑ) ≠ 0) {
 
 end TriWave
 
+/-! ### The radial angle passes to a limit -/
+
+section Limit
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- Near `x`, a defining function at `x` is a defining function at every frontier point. -/
+theorem IsDefiningAt.eventually_isDefiningAt {Ω : Set E} {g : E → ℝ} {x : E} (hg : IsDefiningAt Ω g x) :
+    ∀ᶠ z in 𝓝 x, z ∈ frontier Ω → IsDefiningAt Ω g z := by
+  filter_upwards [hg.1.eventually (by simp), hg.eventually_frontier_eq_zero, hg.2.2.eventually_nhds] with
+    z h1 h2 h3 hz
+  exact ⟨h1, h2 hz, h3⟩
+
+/-- **The radial-angle identity passes to a limit.** If a field of vectors `G` is continuous at `x`, the angle
+function `a` is continuous at `‖x‖`, and the identity `⟨G z, z⟩ = cos (a ‖z‖) ‖G z‖ ‖z‖` holds along points `z`
+tending to `x`, it holds at `x`. -/
+theorem inner_eq_cos_of_tendsto {G : E → E} {a : ℝ → ℝ} {x : E} (hG : ContinuousAt G x)
+    (ha : ContinuousAt a ‖x‖) {l : Filter ℝ} [l.NeBot] {z : ℝ → E} (hz : Tendsto z l (𝓝 x))
+    (hid : ∀ᶠ s in l, ⟪G (z s), z s⟫_ℝ = Real.cos (a ‖z s‖) * (‖G (z s)‖ * ‖z s‖)) :
+    ⟪G x, x⟫_ℝ = Real.cos (a ‖x‖) * (‖G x‖ * ‖x‖) := by
+  have hnorm : ContinuousAt (fun y : E => ‖y‖) x := continuous_norm.continuousAt
+  have h1 : ContinuousAt (fun y : E => ⟪G y, y⟫_ℝ) x := hG.inner continuousAt_id
+  have h2 : ContinuousAt (fun y : E => Real.cos (a ‖y‖) * (‖G y‖ * ‖y‖)) x :=
+    (Real.continuous_cos.continuousAt.comp (ha.comp hnorm)).mul (hG.norm.mul hnorm)
+  exact tendsto_nhds_unique_of_eventuallyEq (h1.tendsto.comp hz) (h2.tendsto.comp hz) hid
+
+/-- **Every point is on a meridian.** For a unit vector `e` and a unit vector orthogonal to it, every point `x` is
+`‖x‖ (cos ϑ e + sin ϑ w)` for some unit vector `w` orthogonal to `e`, where `ϑ` is the angle between `e` and `x`. -/
+theorem exists_unit_repr {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) (x : E) :
+    ∃ w : E, ‖w‖ = 1 ∧ ⟪e, w⟫_ℝ = 0 ∧
+      x = ‖x‖ • (Real.cos (angle e x) • e + Real.sin (angle e x) • w) := by
+  set ϑ := angle e x with hϑ
+  have hcos : Real.cos ϑ * ‖x‖ = ⟪e, x⟫_ℝ := by
+    have := cos_angle_mul_norm_mul_norm e x
+    rw [he, one_mul] at this
+    exact this
+  have hsin0 : 0 ≤ Real.sin ϑ := sin_angle_nonneg e x
+  set y := x - ⟪e, x⟫_ℝ • e with hy
+  have hey : ⟪e, y⟫_ℝ = 0 := by
+    rw [hy, inner_sub_right, real_inner_smul_right, real_inner_self_eq_norm_sq, he]
+    ring
+  have hxe : ⟪x, e⟫_ℝ = ⟪e, x⟫_ℝ := real_inner_comm e x
+  have hny : ‖y‖ = Real.sin ϑ * ‖x‖ := by
+    have e1 : ‖y‖ ^ 2 = ‖x‖ ^ 2 - ⟪e, x⟫_ℝ ^ 2 := by
+      rw [hy, norm_sub_sq_real, real_inner_smul_right, norm_smul, he, hxe, Real.norm_eq_abs, mul_one, sq_abs]
+      ring
+    have h2 : ‖y‖ ^ 2 = (Real.sin ϑ * ‖x‖) ^ 2 := by
+      rw [e1, ← hcos]
+      nlinarith [Real.sin_sq_add_cos_sq ϑ]
+    exact (pow_left_inj₀ (norm_nonneg _) (mul_nonneg hsin0 (norm_nonneg _)) two_ne_zero).1 h2
+  have hx : x = ⟪e, x⟫_ℝ • e + y := by
+    rw [hy]
+    abel
+  by_cases hy0 : y = 0
+  · obtain ⟨v, hv1, hv2⟩ := hv
+    refine ⟨v, hv1, hv2, ?_⟩
+    have h0 : ‖x‖ * Real.sin ϑ = 0 := by rw [mul_comm, ← hny, hy0, norm_zero]
+    rw [hy0, add_zero] at hx
+    calc x = ⟪e, x⟫_ℝ • e := hx
+      _ = ‖x‖ • (Real.cos ϑ • e + Real.sin ϑ • v) := by
+        rw [smul_add, smul_smul, smul_smul, h0, zero_smul, add_zero, ← hcos, mul_comm]
+  · have hyn : ‖y‖ ≠ 0 := norm_ne_zero_iff.2 hy0
+    refine ⟨‖y‖⁻¹ • y, ?_, ?_, ?_⟩
+    · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hyn]
+    · rw [real_inner_smul_right, hey, mul_zero]
+    · have h3 : ‖x‖ * Real.sin ϑ * ‖y‖⁻¹ = 1 := by
+        rw [mul_comm ‖x‖ (Real.sin ϑ), ← hny]
+        exact mul_inv_cancel₀ hyn
+      calc x = ⟪e, x⟫_ℝ • e + y := hx
+        _ = (‖x‖ * Real.cos ϑ) • e + (‖x‖ * Real.sin ϑ * ‖y‖⁻¹) • y := by
+          rw [h3, one_smul, ← hcos, mul_comm]
+        _ = ‖x‖ • (Real.cos ϑ • e + Real.sin ϑ • (‖y‖⁻¹ • y)) := by
+          rw [smul_add, smul_smul, smul_smul, smul_smul, mul_assoc]
+
+end Limit
+
+section LimitGradient
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- The gradient of a local defining function is continuous at the point. -/
+theorem IsDefiningAt.continuousAt_gradient {Ω : Set E} {g : E → ℝ} {x : E} (hg : IsDefiningAt Ω g x) :
+    ContinuousAt (gradient g) x := by
+  have h1 : ContinuousAt (fderiv ℝ g) x := (hg.1.fderiv_right (m := 0) (by norm_num)).continuousAt
+  have h2 : gradient g = fun y => (toDual ℝ E).symm (fderiv ℝ g y) := rfl
+  rw [h2]
+  exact (toDual ℝ E).symm.continuous.continuousAt.comp h1
+
+/-- If `sin ϑ = 0` then `sin (N ϑ) = 0`. -/
+theorem sin_nat_mul_eq_zero {N : ℕ} {ϑ : ℝ} (h : Real.sin ϑ = 0) : Real.sin (N * ϑ) = 0 := by
+  obtain ⟨k, hk⟩ := Real.sin_eq_zero_iff.1 h
+  rw [← hk, ← mul_assoc, show (N : ℝ) * k = ((N * k : ℤ) : ℝ) by push_cast; ring]
+  exact Real.sin_int_mul_pi _
+
+/-- **The radial-angle identity at a smooth frontier point.** At a frontier point of a profile region where the
+profile is continuously differentiable, with `(R'/R)² = tan² (a R)`, every local defining function has a gradient
+that makes the angle `a ‖x‖` with the radial direction. -/
+theorem radialIdentity_regular {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hRc : Continuous R)
+    (hpos : ∀ t, 0 < R t) {N : ℕ} {a : ℝ → ℝ}
+    (hsm : ∀ ϑ, Real.sin (N * ϑ) ≠ 0 → ContDiffAt ℝ 1 R ϑ)
+    (hslope : ∀ ϑ, Real.sin (N * ϑ) ≠ 0 → (deriv R ϑ / R ϑ) ^ 2 = Real.tan (a (R ϑ)) ^ 2)
+    (hrange : ∀ ϑ, 0 ≤ a (R ϑ) ∧ a (R ϑ) < π / 2)
+    (hx : x ∈ frontier (profile e R)) (hN : Real.sin (N * angle e x) ≠ 0) {g : E → ℝ}
+    (hg : IsDefiningAt (profile e R) g x) :
+    ⟪gradient g x, x⟫_ℝ = Real.cos (a ‖x‖) * (‖gradient g x‖ * ‖x‖) := by
+  have he0 : e ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at he
+    exact zero_ne_one he
+  rw [frontier_profile he0 hRc hpos] at hx
+  obtain ⟨hx0, hxn⟩ := hx
+  have hsin : Real.sin (angle e x) ≠ 0 := fun h => hN (sin_nat_mul_eq_zero h)
+  have hcosp : 0 < Real.cos (a (R (angle e x))) :=
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [(hrange (angle e x)).1, Real.pi_pos], (hrange _).2⟩
+  have hcosx : 1 / √(1 + Real.tan (a (R (angle e x))) ^ 2) = Real.cos (a ‖x‖) := by
+    rw [hxn, one_div, Real.inv_sqrt_one_add_tan_sq hcosp]
+  rw [profile_normal_angle he hpos hxn hx0 hsin (hsm _ hN) hg, hslope _ hN, hcosx]
+
+/-- **The radial angle of a profile region with creases.** Let the profile be smooth away from the creases, the
+angles `ϑ` with `sin (N ϑ) = 0`, with `(R'/R)² = tan² (a R)` there and `a R ∈ [0, π/2)`. Then at every frontier point,
+the creases and the poles included, the gradient of every local defining function makes the angle `a ‖x‖` with the
+radial direction: at a crease or a pole the identity is the limit of the identities at smooth frontier points on a
+meridian. -/
+theorem radialAngle_varProfile {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {R : ℝ → ℝ}
+    (hRc : Continuous R) (hpos : ∀ t, 0 < R t) {N : ℕ} (hN : 0 < N) {a : ℝ → ℝ}
+    (ha : ∀ r, 0 < r → ContinuousAt a r) (hsm : ∀ ϑ, Real.sin (N * ϑ) ≠ 0 → ContDiffAt ℝ 1 R ϑ)
+    (hslope : ∀ ϑ, Real.sin (N * ϑ) ≠ 0 → (deriv R ϑ / R ϑ) ^ 2 = Real.tan (a (R ϑ)) ^ 2)
+    (hrange : ∀ ϑ, 0 ≤ a (R ϑ) ∧ a (R ϑ) < π / 2) :
+    RadialAngle (profile e R) (fun x => a ‖x‖) := by
+  intro x₀ hx₀ g hg
+  by_cases hreg : Real.sin (N * angle e x₀) ≠ 0
+  · exact radialIdentity_regular he hRc hpos hsm hslope hrange hx₀ hreg hg
+  rw [not_not] at hreg
+  have he0 : e ≠ 0 := by
+    intro h
+    rw [h, norm_zero] at he
+    exact zero_ne_one he
+  have hx₀' := hx₀
+  rw [frontier_profile he0 hRc hpos] at hx₀'
+  obtain ⟨hx00, hxn⟩ := hx₀'
+  set ϑ₀ := angle e x₀ with hϑ₀
+  obtain ⟨v₀, hv₀, hev₀, hxrep⟩ := exists_unit_repr he hv x₀
+  have hxM : x₀ = R ϑ₀ • (Real.cos ϑ₀ • e + Real.sin ϑ₀ • v₀) := by
+    have := hxrep
+    rw [hxn] at this
+    exact this
+  obtain ⟨j, hj⟩ := Real.sin_eq_zero_iff.1 hreg
+  -- the side from which the meridian approaches the point
+  obtain ⟨σ, hσ, hroom⟩ : ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧
+      ∀ᶠ s in 𝓝[>] (0 : ℝ), 0 ≤ ϑ₀ + σ * s ∧ ϑ₀ + σ * s ≤ π := by
+    rcases (angle_le_pi e x₀).lt_or_eq with h | h
+    · refine ⟨1, Or.inl rfl, ?_⟩
+      filter_upwards [Ioo_mem_nhdsGT (sub_pos.2 h)] with s hs
+      constructor <;> nlinarith [angle_nonneg e x₀, hs.1, hs.2]
+    · refine ⟨-1, Or.inr rfl, ?_⟩
+      filter_upwards [Ioo_mem_nhdsGT Real.pi_pos] with s hs
+      constructor <;> nlinarith [angle_nonneg e x₀, hs.1, hs.2]
+  set M : ℝ → E := fun t => R t • (Real.cos t • e + Real.sin t • v₀) with hM
+  have hMc : Continuous M := by
+    refine hRc.smul ?_
+    exact (Real.continuous_cos.smul continuous_const).add (Real.continuous_sin.smul continuous_const)
+  have hMx : M ϑ₀ = x₀ := hxM.symm
+  set z : ℝ → E := fun s => M (ϑ₀ + σ * s) with hz
+  have hlim : Tendsto (fun s : ℝ => ϑ₀ + σ * s) (𝓝[>] (0 : ℝ)) (𝓝 ϑ₀) := by
+    have h0 : Tendsto (fun s : ℝ => ϑ₀ + σ * s) (𝓝 (0 : ℝ)) (𝓝 (ϑ₀ + σ * 0)) :=
+      (continuous_const.add (continuous_const.mul continuous_id)).continuousAt.tendsto
+    simpa using h0.mono_left nhdsWithin_le_nhds
+  have hzx : Tendsto z (𝓝[>] (0 : ℝ)) (𝓝 x₀) := by
+    have := (hMc.tendsto ϑ₀).comp hlim
+    rwa [hMx] at this
+  have hzf : ∀ᶠ s in 𝓝[>] (0 : ℝ), z s ∈ frontier (profile e R) := by
+    filter_upwards [hroom] with s hs
+    exact meridian_mem_frontier he hv₀ hev₀ hRc hpos hs.1 hs.2
+  have hang : ∀ᶠ s in 𝓝[>] (0 : ℝ), angle e (z s) = ϑ₀ + σ * s := by
+    filter_upwards [hroom] with s hs
+    obtain ⟨h1, -⟩ := angle_meridian he hv₀ hev₀ hs.1 hs.2
+    change angle e (R (ϑ₀ + σ * s) • _) = _
+    rw [angle_smul_right_of_pos _ _ (hpos _), h1]
+  have hsinN : ∀ᶠ s in 𝓝[>] (0 : ℝ), Real.sin (N * (ϑ₀ + σ * s)) ≠ 0 := by
+    have hNpos : (0 : ℝ) < N := Nat.cast_pos.2 hN
+    filter_upwards [Ioo_mem_nhdsGT (div_pos Real.pi_pos hNpos)] with s hs
+    have hNs : 0 < (N : ℝ) * s := mul_pos hNpos hs.1
+    have hNs2 : (N : ℝ) * s < π := by
+      have := (lt_div_iff₀ hNpos).1 hs.2
+      linarith
+    have hpos' : 0 < Real.sin (N * s) := Real.sin_pos_of_pos_of_lt_pi hNs hNs2
+    have e1 : (N : ℝ) * (ϑ₀ + σ * s) = σ * (N * s) + j * π := by
+      rw [mul_add, ← hj]
+      ring
+    rw [e1, Real.sin_add_int_mul_pi]
+    refine mul_ne_zero (zpow_ne_zero _ (by norm_num)) ?_
+    rcases hσ with h | h
+    · rw [h, one_mul]
+      exact hpos'.ne'
+    · rw [h, neg_one_mul, Real.sin_neg]
+      exact neg_ne_zero.2 hpos'.ne'
+  have hid : ∀ᶠ s in 𝓝[>] (0 : ℝ), ⟪gradient g (z s), z s⟫_ℝ =
+      Real.cos (a ‖z s‖) * (‖gradient g (z s)‖ * ‖z s‖) := by
+    filter_upwards [hzf, hzx.eventually hg.eventually_isDefiningAt, hang, hsinN] with s hzs hdef hangs hsn
+    refine radialIdentity_regular he hRc hpos hsm hslope hrange hzs ?_ (hdef hzs)
+    rw [hangs]
+    exact hsn
+  exact inner_eq_cos_of_tendsto hg.continuousAt_gradient (ha _ (norm_pos_iff.2 hx00)) hzx hid
+
+end LimitGradient
+
 end QtaimProofs.SurfaceLaw
