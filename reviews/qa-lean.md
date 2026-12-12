@@ -1,9 +1,9 @@
 # Independent Review: `qa-lean` ("Can everything here be proven with Lean?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/qa-lean.html`, sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0` (the bytes to be reviewed).
+- **Page:** `site/articles/qa-lean.html`, sha256 `5dc91fd0e2c3d65254a9b3c29e5b0a69eedc52f9700ef353f6e040a0d8599042` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `4780de121d45c77d7cc85494de236b2110cc980ebde29e2eb03f4a2a278a277f`.
 - **Section:** the Questions section ("Quaestiones") (`site.json` section `questions`).
 
@@ -28,6 +28,21 @@
 - F5 (the chain-rule step "is not part of these files"). Corrected, pointing to `CoreHessianChange.lean`.
 - F6 and F7 ("Lean accepts a proof" of statements that are not approved; card and description). The framing, the part 4 title, the card and the description now call them supporting results read for how Lean statements are written. Whether showing supporting statements at this length complies with rule 2 of `lean/STANDARD.md` is for the maintainer; the page does not claim an exception.
 - Round 1 of the same review (R1 to R6: the Poincaré–Hopf hypothesis, self-containedness, the box-versus-basin callout, an arXiv title, the axioms belonging to Lean, a file-name rule) was recorded as applied before the snapshot. Not rechecked here.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`. Finding 1 was applied after this round; the page was not read again by the reviewer.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** The Mathlib source and the web searches of part 6 (no network or checkout); a run of `lake env lean --run Check.lean --verify`; the arXiv preprint and the Physlib and Lean-project pages cited in part 6; facts about the live Mathlib tree at the pinned commit.
+
+### Round 1: PASS (page sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`)
+
+The reviewer re-derived the four results from the inlined Lean sources (the kinetic identity, rank and signature under congruence, the box flux identities and the Dirac Lagrangian on solutions), matched the 14 axiom lines and the class and state of the 14 statements to the supplied extracts, and found no blocking problem; three minor findings concerned dated searches and the build command.
+
+- 1 [minor] The sentence on the Mathlib reading and the web search of 4 December 2026 should say that the searches were not repeated. Disposition: Applied. The sentence now ends "both on 4 December 2026 and not repeated since."
+- 2 [minor] Add "see the date of the searches above" to the sentence on the weakness of a search that finds nothing. Disposition: Rejected. The date is already stated in the sentence before it, and finding 1 now says the searches were not repeated; the extra clause would only repeat it.
+- 3 [minor] After the command `lake env lean --run Check.lean --verify`, add that this review did not run it. Disposition: Rejected. The page already tells the reader to run the command in lean/. That the reviewer did not run it belongs to the record (it lists the missing fresh build as an open item), not to the page.
 
 ## Numbers
 
@@ -56,4 +71,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
