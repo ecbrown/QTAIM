@@ -14,4 +14,12 @@
 
 #define QTAIM_TEST_THREAD_COUNT_ALT (QTAIM_TEST_THREAD_COUNT > 2 ? QTAIM_TEST_THREAD_COUNT - 1 : QTAIM_TEST_THREAD_COUNT + 1)
 
+/* A callback that counts its calls runs on several threads at once, so it counts with an atomic increment of a long. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>
+#define QTAIM_TEST_COUNT(counter) ((void)_InterlockedIncrement((volatile long *)&(counter)))
+#else
+#define QTAIM_TEST_COUNT(counter) ((void)__atomic_fetch_add(&(counter), 1L, __ATOMIC_RELAXED))
+#endif
+
 #endif

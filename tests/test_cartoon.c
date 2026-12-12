@@ -428,7 +428,7 @@ typedef struct cube_model {
     double  xyz[24];
     double  alpha;
     long    calls;
-    int     count;       /* count the calls: only where the context is serial, so that no two calls overlap */
+    int     count;       /* count the calls (atomically: they run on several threads at once) */
     int     mode;        /* what fails, if anything */
     int32_t code;        /* the status of a failure */
     double  fail_xyz[3]; /* for CUBE_FAIL_AT: the point at which the order 2 call fails */
@@ -439,7 +439,7 @@ static int32_t cube_eval(void *user, const double x[3], int32_t order, double *s
 {
     cube_model *m = (cube_model *)user;
     (void)scratch;
-    if (m->count) ++m->calls;
+    if (m->count) QTAIM_TEST_COUNT(m->calls);
     if (m->mode != CUBE_OK) {
         int at_center = 0;
         for (int a = 0; a < 8; ++a) at_center |= (memcmp(x, &m->xyz[3 * a], 3 * sizeof(double)) == 0);
@@ -1000,7 +1000,7 @@ static int32_t gmix_eval(void *user, const double x[3], int32_t order, double *s
 {
     gmix_model *m = (gmix_model *)user;
     (void)scratch;
-    ++m->calls; /* a serial context only */
+    QTAIM_TEST_COUNT(m->calls);
     *rho = 0.0;
     if (order >= 2) {
         memset(g, 0, 3 * sizeof(double));
