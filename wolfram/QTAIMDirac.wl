@@ -192,7 +192,9 @@ qtaimDiracVerdict[clauses_List, strict_ : False] := Module[{st = effectiveStatus
 ];
 
 (* two reports of the same check, from the native Wolfram code and from libqtaim: equal integers, and reals within a
-   relative 1e-14 (an absolute 1e-14 for the traces, sums of terms of either sign) *)
+   relative 1e-14, with an absolute 1e-14 for the traces (sums of terms of either sign) and a quarter of the library's
+   roundoff bound for the rebuild residuals of the spectral check (the two stacks sum in different orders), as in
+   wolfram/TestQTAIMStateChecks.wls *)
 agreement[nat_, cc_] := Module[{bad = {}, keys, maxRel = 0.},
   If[!(AssociationQ[nat] && AssociationQ[cc]),
     Return[<|"ok" -> False, "reason" -> "a report is missing"|>, Module]];
@@ -201,7 +203,8 @@ agreement[nat_, cc_] := Module[{bad = {}, keys, maxRel = 0.},
     With[{b = cc[k]},
       Which[
         IntegerQ[a] || IntegerQ[b], If[a =!= b, AppendTo[bad, k]],
-        True, With[{floor = If[StringContainsQ[k, "trace"], 1.*^-14, 0.], d = Abs[a - b]},
+        True, With[{floor = Which[StringContainsQ[k, "trace"], 1.*^-14,
+            MemberQ[{"residual_max", "residual_frobenius"}, k], Lookup[cc, "residual_bound", 0.]/4, True, 0.], d = Abs[a - b]},
           maxRel = Max[maxRel, If[d == 0., 0., d/Max[Abs[b], $MinMachineNumber]]];
           If[!TrueQ[d <= floor + 1.*^-14 Abs[b]], AppendTo[bad, k]]]]]], nat];
   <|"ok" -> (bad === {}), "fields_differing" -> bad, "max_relative_difference" -> maxRel|>
@@ -479,7 +482,8 @@ parseJSONObject[s_] := If[!StringQ[s], $Failed,
 
 (* Python's "type(x) is int": a JSON integer, and not a bool *)
 isInt[x_] := IntegerQ[x];
-isNum[x_] := (IntegerQ[x] || Head[x] === Real) && realQ[N[x]];
+(* A JSON number that Wolfram reads as an integer, a rational (1e-06 has no decimal point) or a real; N makes it a real *)
+isNum[x_] := NumberQ[x] && realQ[N[x]];
 
 (* The native MP2 density in pair form. Returns <|"ok" -> True, "pair" -> P (n_mo x n_mo), "info" -> ...|>, or the
    clauses that stop the comparison. *)

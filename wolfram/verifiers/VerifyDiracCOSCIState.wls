@@ -21,7 +21,7 @@ args = Select[args, !StringStartsQ[#, "--"] &];
 If[Length[args] < 5 || !StringMatchQ[args[[4]], DigitCharacter ..] || !StringMatchQ[args[[5]], DigitCharacter ..],
   WriteString["stderr", "usage: VerifyDiracCOSCIState.wls <libqtaim> <checkpoint.h5> <wfx> <symmetry> <root> [<receipt.json>] [--controls]\n"];
   Exit[1]];
-srcDir = DirectoryName[ExpandFileName[$InputFileName], 2];
+srcDir = DirectoryName[ExpandFileName[$InputFileName], 3];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]];
