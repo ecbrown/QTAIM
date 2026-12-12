@@ -1,7 +1,7 @@
 # Independent Review: `qa-functional-group` ("What is a functional group, and why is it important to chemistry?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 3 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/qa-functional-group.html`, sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f0774c7b73aadd1dedc19b9f6fa617a3c3b257790083d65e0921e04e845caea5`.
@@ -42,8 +42,8 @@ Not checked by that round: Bader (1990) sections 1.2 and 6.4 and the [read] tag;
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-- **Rounds:** 2. **Final verdict:** PASS (round 2).
-- **Page read by the final round:** sha256 `32364afc547f8c46e7a060fb8c32dd17d971f12c0a6b41a5b4a1f2a466c58f52`. Findings 2 to 4 were applied after this round and the page was not read again by the reviewer; the final committed page therefore differs from the page read by the final round only in these three small edits.
+- **Rounds:** 3. **Final verdict:** PASS (round 3).
+- **Page read by the final round:** sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b`. The page was not changed after this round by a review finding. A spelling pass over all nine pages follows, recorded separately as spelling only.
 - **Gemini recheck:** after 2026-12-12 20:48 CST.
 - **The reviewer could not check:** Recomputation with the current default integrator (needs the library and the wavefunctions); stationarity without density fitting; the PySCF and geomeTRIC versions and any rerun; library behavior beyond the supplied header and history excerpt.
 
@@ -63,13 +63,23 @@ The reviewer re-derived the additivity, dipole and proportional-energy steps, re
 - 3 [minor] "atoms-in-molecules partition" is hyphenated, against the project's wording. Disposition: Applied. The opening question now reads "How does the analysis of atoms in molecules define a functional group, ...", which keeps the term and drops the hyphenated compound.
 - 4 [minor] "volume inside the density envelope" is less explicit than the tables. Disposition: Applied. It now reads "volume inside the ρ = 0.001 a.u. envelope", the value of the tables.
 
+### Round 3: PASS (page sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b`)
+
+This round read the page with the three small edits of round 2, including the rewritten first sentence of the lede. The reviewer re-derived the additivity step, the dipole decomposition and the proportional-energy assignment, reproduced representative table entries (the methanol CH3 group, the methylene increments, the closure table) from the supplied data, and confirmed the integrator statements from the library history and header excerpt; one minor finding repeated the point of rounds 1 and 2.
+
+- 1 [minor] "The PySCF and geomeTRIC versions were not recorded." should add an instruction to record program names and versions alongside the input files. Disposition: Rejected. Same finding as in rounds 1 and 2. The sentence states a gap that cannot be closed afterwards, because the versions cannot be inferred from another installation; advice for future practice does not belong in the page.
+
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+
 ## Numbers
 
-None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
+None added or removed. The value ρ = 0.001 a.u. of the density envelope, given in the figure and table captions, is stated once more in the additivity table of section 4 (round 2 of the Wolfram AI review). Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
 ## Open items
 
-- The round-1 changes are not yet reviewed.
+- The changes made after the Codex round 1 (listed above) were read by the Wolfram AI reviewer; they are also for the Gemini recheck.
 - The PySCF and geomeTRIC versions were not recorded; they cannot be inferred from another installation.
 - The basin results come from the ray integrator of libqtaim 1.5.0 and were not recomputed with the current default (natural flow).
 - Stationarity of the wavefunctions without density fitting was not checked.
