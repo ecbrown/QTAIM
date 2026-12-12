@@ -1,9 +1,9 @@
 # Independent Review: `qa-lean` ("Can everything here be proven with Lean?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/qa-lean.html`, sha256 `6cba89f0403d2843708c2332ee2d0789ff99c4d8cff348c096bb066f80f31d0c` (the bytes to be reviewed).
+- **Page:** `site/articles/qa-lean.html`, sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `4780de121d45c77d7cc85494de236b2110cc980ebde29e2eb03f4a2a278a277f`.
 - **Section:** the Questions section ("Quaestiones") (`site.json` section `questions`).
 
@@ -33,7 +33,7 @@
 
 - **Rounds:** 1. **Final verdict:** PASS (round 1).
 - **Page read by the final round:** sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`. Finding 1 was applied after this round; the page was not read again by the reviewer.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (2 reads); page sha256 read `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** The Mathlib source and the web searches of part 6 (no network or checkout); a run of `lake env lean --run Check.lean --verify`; the arXiv preprint and the Physlib and Lean-project pages cited in part 6; facts about the live Mathlib tree at the pinned commit.
 
 ### Round 1: PASS (page sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`)
@@ -43,6 +43,30 @@ The reviewer re-derived the four results from the inlined Lean sources (the kine
 - 1 [minor] The sentence on the Mathlib reading and the web search of 4 December 2026 should say that the searches were not repeated. Disposition: Applied. The sentence now ends "both on 4 December 2026; neither was repeated when this page was last revised." The reviewer's wording was "not repeated for the present realignment"; a claim that nothing was repeated since 4 December could not be checked, so the page states only what is known: that the realignment did not repeat them.
 - 2 [minor] Add "see the date of the searches above" to the sentence on the weakness of a search that finds nothing. Disposition: Rejected. The date is already stated in the sentence before it, and finding 1 now says the searches were not repeated; the extra clause would only repeat it.
 - 3 [minor] After the command `lake env lean --run Check.lean --verify`, add that this review did not run it. Disposition: Rejected. The page already tells the reader to run the command in lean/. That the reviewer did not run it belongs to the record (it lists the missing fresh build as an open item), not to the page.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`. The page was not changed after this read.
+- **The reviewer could not check:** A run of lake env lean --run Check.lean --verify; the Mathlib source and the web searches of part 6 (no network or checkout); Bader (1990) beyond the cited string.
+
+### Read 1: PASS (page sha256 `6cba89f0403d2843708c2332ee2d0789ff99c4d8cff348c096bb066f80f31d0c`)
+
+The reviewer matched the equations, the 14 statements, their 14 axiom lines, the toolchain pin and the Mathlib revision of the page to the supplied Lean sources and manifests; three minor findings concerned the coverage claim of the axiom listing, the preprint entry and the dated searches.
+
+- 1 [minor] "The recorded axiom listing covers every theorem of the project": the reviewer could not verify the coverage and proposed to add a note that the review did not run the build. Disposition: Applied in part. A script over the sources (tools/leancover.py of the realigning agent) finds that 136 of the 2083 theorem and lemma declarations of lean/QtaimProofs have no line in the recorded listing (modules such as SelectorDetermination, OpenAtomGraphFlux, SpacetimeSignatureCount, BKNaturalFlow and TwoCentreBoundary were extended or added after the last run of the checker), so the sentence was not true of the recorded files. It now says only that the checker writes the listing (Check.lean regenerates it) and that the lines for the 14 theorems named on the page are below; all 14 are in the listing, as the reviewer found. The note about the review is not used, because a page does not describe its reviews. The stale listing is for the maintainer: a run of the checker regenerates it.
+- 2 [minor] The reference to the preprint of Hulak, Ramos and de Queiroz should say that only its abstract was consulted. Disposition: Rejected. The sentence in the table of part 6 already says "only its abstract was consulted here, and its code was not run", and the reference entries of this page carry no tags, so a note in the entry would repeat it.
+- 3 [minor] Add "(The author records the date of those searches; this review did not re-run them.)" to the sentence on the dated searches. Disposition: Rejected. The page gives the date and says that neither search was repeated when the page was last revised. A page does not describe its own review.
+
+### Read 2: PASS (page sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`)
+
+This read had the page with the reworded sentence on the axiom listing. The reviewer found every numeric claim that the supplied files allow it to check in agreement with them (the four identities, the 14 axiom lines, the toolchain, the Mathlib revision) and found no blocking problem; four minor findings asked for parentheticals about what the review could not check.
+
+- 1 [minor] The sentence on the preprint of Hulak, Ramos and de Queiroz says that only its abstract was consulted, which the package cannot confirm; the reviewer proposed to add that the abstract is not in the sources of the review. Disposition: Rejected. A page does not describe its reviews. I checked the sentence against the arXiv entry for this read: the title, the three authors (David B. Hulak, Arthur F. Ramos, Ruy J. G. B. de Queiroz), the submission of 1 May 2026 (cs.LO) and the first sentence of the abstract, a sorry-free Lean 4 and mathlib4 formalization of Stokes' theorem for smooth singular cubes in arbitrary dimension, agree with the page.
+- 2 [minor] The reference entry of the preprint should say that only the abstract was consulted. Disposition: Rejected. The sentence in the table already says so, and the reference entries of this page carry no tags; the entry agrees with the arXiv entry (see finding 1).
+- 3 [minor] The reference to Bader (1990) cannot be confirmed from the package; the reviewer proposed to say that the citation details were not in the sources of the review. Disposition: Rejected. The book is as cited, and a page does not describe its reviews.
+- 4 [minor] The dated searches cannot be re-run; the reviewer proposed to add that they were not re-run in the review. Disposition: Rejected. The page gives the date and says that neither search was repeated when the page was last revised; it should not describe its reviews.
 
 ## Spelling pass (2026-12-11, after the full review)
 
@@ -56,6 +80,7 @@ Removed: "173" (stale count). None added. Notation (the superscript of J⁰, sub
 
 - No fresh Lean build was run (`lake env lean --run Check.lean --verify`); the 14 axiom lines were compared with `lean/axioms.txt`, and class and state with `lean/STATEMENTS.md`, by script.
 - Part 6 (Mathlib file names and the web searches) is dated 2026-12-04 and was not repeated.
+- The recorded axiom listing `lean/axioms.txt` has no line for 136 of the 2083 theorem and lemma declarations of `lean/QtaimProofs` (counted by a script of the realigning agent that matches names by their last component, outside the repository; modules such as `SelectorDetermination`, `OpenAtomGraphFlux`, `SpacetimeSignatureCount` and `BKNaturalFlow` were extended or added after the last run of the checker). The page no longer says that the listing covers every theorem. A run of `lake env lean --run Check.lean` regenerates the listing; that is for the maintainer.
 - The pointer to the determination statement (`SelectorDetermination.lean`), which is not an approved headline statement, may be dropped if the maintainer prefers that the page mention only approved statements.
 - The Lean code blocks are as at the snapshot; their match with `lean/QtaimProofs/{KineticIdentity,Inertia,BoxFlux,Dirac}.lean` is to be checked by the reviewer.
 
@@ -75,4 +100,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
