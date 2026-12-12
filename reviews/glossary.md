@@ -83,3 +83,9 @@ recorded headlines may be called proved in Lean (lean/approvals.json). The basin
 33, not yet recorded, while the uniqueness up to a set of zero volume is the recorded headline 15
 (Determination.ae_unique). The entry now says that Lean checks the proofs and that the uniqueness is an approved
 headline. No number changed.
+
+The entry on the action's value over a region labeled two statements "Proved:". The added-constant statement is the
+recorded headline 18 (Determination.exists_const_regional_value) and keeps the label. The vanishing of the first-order
+Dirac matter Lagrangian on solutions (Bridge.lagrangian_zero_of_diracAt, headline 19, with the regional zero of
+headline 23) is not recorded, so the entry now says that Lean checks its proof and that it is not yet an approved
+headline. Found by the question pages' review, 2026-12-11. No number changed.

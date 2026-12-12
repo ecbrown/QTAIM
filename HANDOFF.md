@@ -4466,7 +4466,7 @@ stationary. A displacement that changes sign can have zero first variation. The 
 displacement changes the action, not that every one does. A hypothesis on the volume does not suffice: a surface has
 zero volume. For example, E = (|x|^2 - R^2) x with B = 0 has E^2 > 0 almost everywhere, yet the field vanishes on the
 sphere |x| = R. Whether E^2 > B^2 holds on a given molecule's J0 surface, except on a set of zero area, is a property
-of that molecule's fields; it is argued for generic molecules and not proved. A criterion with no solutions selects
+of that molecule's fields, and it is not shown here. A criterion with no solutions selects
 nothing; this is not a contradiction specific to J0.
 
 Adding a divergence to the Lagrangian density changes the field equations not at all but changes the density on the
