@@ -333,7 +333,9 @@ jsonString[s_String] := "\"" <> StringJoin[Map[Function[ch,
    enters. The layout is a decimal point with at least one digit after it, and the exponent form (e-05, e+16) when the
    decimal point lies at or before the fourth place to the left of the first digit, or beyond the sixteenth place to the
    right of it. *)
-jsonReal[x_Real] := Module[{a = Abs[x], r, e10, m, ex, found = None, p, ds, n, decpt, body, sign = If[x < 0., "-", ""]},
+$maxDoubleRational = Rationalize[$MaxMachineNumber, 0];
+$minDoubleRational = Rationalize[$MinMachineNumber, 0];
+jsonReal[x_Real] := Module[{a = Abs[x], r, e10, m, ex, cand, found = None, p, ds, n, decpt, body, sign = If[x < 0., "-", ""]},
   If[!MachineNumberQ[x], Return[jsonReal[N[x]], Module]];
   If[!realQ[x], Return["null", Module]];
   If[x == 0., Return["0.0", Module]];
@@ -345,15 +347,19 @@ jsonReal[x_Real] := Module[{a = Abs[x], r, e10, m, ex, found = None, p, ds, n, d
     m = Round[r 10^(p - 1 - e10)];
     ex = e10;
     If[m >= 10^p, m = m/10; ex++];
-    (* a difference of two doubles is exact when they lie within a factor of two, so a zero difference is equality of bits *)
-    If[N[m 10^(ex - p + 1)] - a == 0., found = {m, ex}; Break[]],
+    (* A candidate outside the range of the normal doubles is not tried: beyond the largest, Wolfram's N gives a number that is no
+       machine number and whose difference from a is not known to be nonzero. A difference of two doubles is exact when they lie
+       within a factor of two, so a zero difference is equality of bits; near the smallest normal double the difference may be
+       subnormal, which Wolfram says in a message, and it is not zero. *)
+    cand = m 10^(ex - p + 1);
+    If[$minDoubleRational <= cand <= $maxDoubleRational && Quiet[N[cand] - a == 0., General::munfl], found = {m, ex}; Break[]],
     {p, 17}];
   If[found === None, found = {m, ex}];
   ds = IntegerString[found[[1]]];
   n = StringLength[ds];
   decpt = found[[2]] + 1;
   body = If[decpt <= -4 || decpt > 16,
-    StringTake[ds, 1] <> If[n > 1, "." <> StringDrop[ds, 1], ""] <> "e" <> If[found[[2]] < 0, "-", "+"] <> IntegerString[Abs[found[[2]]], 10, 2],
+    StringTake[ds, 1] <> If[n > 1, "." <> StringDrop[ds, 1], ""] <> "e" <> If[found[[2]] < 0, "-", "+"] <> If[Abs[found[[2]]] < 10, "0", ""] <> ToString[Abs[found[[2]]]],
     Which[
       decpt <= 0, "0." <> StringJoin[ConstantArray["0", -decpt]] <> ds,
       decpt >= n, ds <> StringJoin[ConstantArray["0", decpt - n]] <> ".0",

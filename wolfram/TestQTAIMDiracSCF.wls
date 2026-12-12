@@ -371,7 +371,7 @@ sci[x_] := Module[{v = N[x], q, k, m, s},
   If[m >= 10^17, k++; m = Round[q 10^(16 - k)]];
   If[m < 10^16, k--; m = Round[q 10^(16 - k)]];
   s = IntegerString[m];
-  StringJoin[If[v < 0., "-", " "], StringTake[s, 1], ".", StringTake[s, {2, 17}], "E", If[k < 0, "-", "+"], IntegerString[Abs[k], 10, 2]]];
+  StringJoin[If[v < 0., "-", " "], StringTake[s, 1], ".", StringTake[s, {2, 17}], "E", If[k < 0, "-", "+"], If[Abs[k] < 10, "0", ""] <> ToString[Abs[k]]]];
 numbers[m_] := StringRiffle[sci /@ Flatten[m], " "];
 rows[m_] := StringJoin[(StringRiffle[sci /@ #, " "] <> "\n") & /@ m];
 
