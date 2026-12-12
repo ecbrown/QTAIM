@@ -1,10 +1,9 @@
 /*
  * check_report.c -- the page's agreement report, for check.sh. The page asks the local server that serves it for
- * "selftest-report?" followed by its result as URL-encoded JSON, and the server logs the request. This finds the request
- * in the log, writes the result as JSON with the browser's name added, prints its figures and the page's own verdict,
- * and exits with 1 unless that verdict is pass and the report is whole.
- * Usage: check_report <server log> <result JSON to write> <browser console log> <browser version text>
- * SPDX-License-Identifier: MIT
+ * "selftest-report?" followed by its result as URL-encoded JSON, and the server logs the request. This finds the
+ * request in the log, writes the result as JSON with the browser's name added, prints its figures and the page's own
+ * verdict, and exits with 1 unless that verdict is pass and the report is whole. Usage: check_report <server log>
+ * <result JSON to write> <browser console log> <browser version text> SPDX-License-Identifier: MIT
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,19 +17,19 @@ typedef enum { J_NULL, J_FALSE, J_TRUE, J_NUMBER, J_STRING, J_ARRAY, J_OBJECT } 
 
 typedef struct {
     jtype type;
-    size_t start, end;         /* the text of the value: bytes start to end of the JSON text */
-    size_t first, next;        /* its first member or element, and its next sibling: indices into the pool, 0 for none */
+    size_t start, end;  /* the text of the value: bytes start to end of the JSON text */
+    size_t first, next; /* its first member or element, and its next sibling: indices into the pool, 0 for none */
     size_t key_start, key_end; /* of a member of an object: the text of its key, quotes included */
 } jnode;
 
 typedef struct {
     const char *text;
     size_t n, p;
-    jnode *nodes;              /* the pool; node 0 is unused */
+    jnode *nodes; /* the pool; node 0 is unused */
     size_t count, cap;
     const char *error;
     size_t error_at;
-    const char *missing;       /* the key of the last field asked for that was not there or was of another kind */
+    const char *missing; /* the key of the last field asked for that was not there or was of another kind */
 } json;
 
 static char *slurp(const char *path, size_t *len)
@@ -46,12 +45,21 @@ static char *slurp(const char *path, size_t *len)
         if (n < cap) break;
         cap *= 2;
         grown = realloc(buf, cap + 1);
-        if (!grown) { free(buf); buf = NULL; }
-        else buf = grown;
+        if (!grown) {
+            free(buf);
+            buf = NULL;
+        } else
+            buf = grown;
     }
-    if (buf && ferror(f)) { free(buf); buf = NULL; }
+    if (buf && ferror(f)) {
+        free(buf);
+        buf = NULL;
+    }
     fclose(f);
-    if (buf) { buf[n] = '\0'; *len = n; }
+    if (buf) {
+        buf[n] = '\0';
+        *len = n;
+    }
     return buf;
 }
 
@@ -59,7 +67,10 @@ static char *slurp(const char *path, size_t *len)
 
 static int bad(json *j, const char *what)
 {
-    if (!j->error) { j->error = what; j->error_at = j->p; }
+    if (!j->error) {
+        j->error = what;
+        j->error_at = j->p;
+    }
     return 0;
 }
 
@@ -78,13 +89,12 @@ static size_t add_node(json *j, jtype type, size_t start)
 
 static void skip_space(json *j)
 {
-    while (j->p < j->n && (j->text[j->p] == ' ' || j->text[j->p] == '\t' || j->text[j->p] == '\n' || j->text[j->p] == '\r')) ++j->p;
+    while (j->p < j->n &&
+           (j->text[j->p] == ' ' || j->text[j->p] == '\t' || j->text[j->p] == '\n' || j->text[j->p] == '\r'))
+        ++j->p;
 }
 
-static int hex_digit(char c)
-{
-    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
-}
+static int hex_digit(char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); }
 
 static unsigned long hex4(const char *p)
 {
@@ -104,7 +114,8 @@ static int scan_string(json *j)
             if (++j->p >= j->n) break;
             if (j->text[j->p] == 'u') {
                 for (size_t k = 1; k <= 4; ++k)
-                    if (j->p + k >= j->n || !hex_digit(j->text[j->p + k])) return bad(j, "a bad \\u escape in a string");
+                    if (j->p + k >= j->n || !hex_digit(j->text[j->p + k]))
+                        return bad(j, "a bad \\u escape in a string");
                 j->p += 4;
             } else if (!strchr("\"\\/bfnrt", j->text[j->p])) {
                 return bad(j, "a bad escape in a string");
@@ -155,11 +166,16 @@ static size_t parse_container(json *j, size_t depth)
         if (!child) return 0;
         j->nodes[child].key_start = key_start;
         j->nodes[child].key_end = key_end;
-        if (last) j->nodes[last].next = child;
-        else j->nodes[node].first = child;
+        if (last)
+            j->nodes[last].next = child;
+        else
+            j->nodes[node].first = child;
         last = child;
         skip_space(j);
-        if (j->p < j->n && j->text[j->p] == ',') { ++j->p; continue; }
+        if (j->p < j->n && j->text[j->p] == ',') {
+            ++j->p;
+            continue;
+        }
         if (j->p < j->n && j->text[j->p] == close) break;
         return (size_t)bad(j, "a ',' or the end of the container is missing");
     }
@@ -190,8 +206,10 @@ static size_t parse_value(json *j, size_t depth)
         node = add_node(j, J_NUMBER, start);
         if (!node) return 0;
         if (j->text[j->p] == '-') ++j->p;
-        if (j->p < j->n && j->text[j->p] == '0') ++j->p;
-        else if (!scan_digits(j)) return (size_t)bad(j, "a malformed number");
+        if (j->p < j->n && j->text[j->p] == '0')
+            ++j->p;
+        else if (!scan_digits(j))
+            return (size_t)bad(j, "a malformed number");
         if (j->p < j->n && j->text[j->p] == '.') {
             ++j->p;
             if (!scan_digits(j)) return (size_t)bad(j, "a malformed number");
@@ -216,19 +234,32 @@ static char *decode(const char *text, size_t start, size_t end)
     if (!out) return NULL;
     for (size_t i = start + 1; i + 1 < end; ++i) {
         char c = text[i];
-        if (c != '\\') { out[o++] = c; continue; }
+        if (c != '\\') {
+            out[o++] = c;
+            continue;
+        }
         c = text[++i];
         switch (c) {
-        case 'b': out[o++] = '\b'; break;
-        case 'f': out[o++] = '\f'; break;
-        case 'n': out[o++] = '\n'; break;
-        case 'r': out[o++] = '\r'; break;
-        case 't': out[o++] = '\t'; break;
+        case 'b':
+            out[o++] = '\b';
+            break;
+        case 'f':
+            out[o++] = '\f';
+            break;
+        case 'n':
+            out[o++] = '\n';
+            break;
+        case 'r':
+            out[o++] = '\r';
+            break;
+        case 't':
+            out[o++] = '\t';
+            break;
         case 'u': {
             unsigned long u = hex4(text + i + 1);
             i += 4;
-            if (u >= 0xD800 && u <= 0xDBFF && i + 6 < end && text[i + 1] == '\\' && text[i + 2] == 'u' && hex_digit(text[i + 3]) &&
-                hex_digit(text[i + 4]) && hex_digit(text[i + 5]) && hex_digit(text[i + 6])) {
+            if (u >= 0xD800 && u <= 0xDBFF && i + 6 < end && text[i + 1] == '\\' && text[i + 2] == 'u' &&
+                hex_digit(text[i + 3]) && hex_digit(text[i + 4]) && hex_digit(text[i + 5]) && hex_digit(text[i + 6])) {
                 unsigned long low = hex4(text + i + 3);
                 if (low >= 0xDC00 && low <= 0xDFFF) {
                     u = 0x10000 + ((u - 0xD800) << 10) + (low - 0xDC00);
@@ -252,7 +283,8 @@ static char *decode(const char *text, size_t start, size_t end)
             }
             break;
         }
-        default: out[o++] = c; /* a quote, a backslash or a slash */
+        default:
+            out[o++] = c; /* a quote, a backslash or a slash */
         }
     }
     out[o] = '\0';
@@ -303,7 +335,8 @@ static size_t field(json *j, size_t object, const char *key, kind want)
     return 0;
 }
 
-/* One entry of the math library table: [function, how many of the arguments differ, of how many, the largest difference]. */
+/* One entry of the math library table: [function, how many of the arguments differ, of how many, the largest
+ * difference]. */
 static int libm_entry_ok(const json *j, size_t x)
 {
     size_t e = j->nodes[x].first;
@@ -359,9 +392,13 @@ static void put_json_string(FILE *out, const char *s, size_t len)
     fputc('"', out);
     for (size_t i = 0; i < len; ++i) {
         unsigned char c = (unsigned char)s[i];
-        if (c == '"' || c == '\\') { fputc('\\', out); fputc(c, out); }
-        else if (c < 0x20) fprintf(out, "\\u%04x", c);
-        else fputc(c, out);
+        if (c == '"' || c == '\\') {
+            fputc('\\', out);
+            fputc(c, out);
+        } else if (c < 0x20)
+            fprintf(out, "\\u%04x", c);
+        else
+            fputc(c, out);
     }
     fputc('"', out);
 }
@@ -389,10 +426,7 @@ static int write_result(const json *j, size_t root, const char *path, const char
 
 /* ---- the console log: its first lines, cut to a width in characters ---- */
 
-static int is_blank(char c)
-{
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
-}
+static int is_blank(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
 
 static void print_console(const char *text, size_t len)
 {
@@ -445,7 +479,8 @@ static int find_report(const char *log, size_t n, size_t *start, size_t *len)
     for (size_t i = 0; i + klen < n; ++i) {
         size_t e;
         if (memcmp(log + i, key, klen) != 0) continue;
-        for (e = i + klen; e < n && !strchr(" \t\n\r\f\v", log[e]); ++e) {}
+        for (e = i + klen; e < n && !strchr(" \t\n\r\f\v", log[e]); ++e) {
+        }
         if (e > i + klen && e + 5 <= n && memcmp(log + e, " HTTP", 5) == 0) {
             *start = i + klen;
             *len = e - (i + klen);
@@ -498,10 +533,14 @@ int main(int argc, char **argv)
     root = j.nodes ? parse_value(&j, 0) : 0;
     if (root) {
         skip_space(&j);
-        if (j.p < j.n) { root = 0; bad(&j, "text after the report"); }
+        if (j.p < j.n) {
+            root = 0;
+            bad(&j, "text after the report");
+        }
     }
     if (!root || j.nodes[root].type != J_OBJECT) {
-        fprintf(stderr, "   the page's report is not a JSON object: %s, at byte %zu\n", j.error ? j.error : "it is not an object", j.error_at);
+        fprintf(stderr, "   the page's report is not a JSON object: %s, at byte %zu\n",
+                j.error ? j.error : "it is not an object", j.error_at);
         free(report);
         free(j.nodes);
         return 1;
@@ -511,7 +550,8 @@ int main(int argc, char **argv)
         !(f_failed = field(&j, root, "failed", K_ARRAY)) || !(f_libm = field(&j, root, "libm", K_ARRAY)) ||
         !NUM(stack_size, "stackSize") || !(m = field(&j, root, "dataAbove", K_BOOL)) || !NUM(stack_peak, "stackPeak") ||
         !(f_case = field(&j, root, "stackPeakCase", K_STRING)) || !(m = field(&j, root, "overflowTrapped", K_BOOL)) ||
-        !NUM(milliseconds, "milliseconds") || !(f_errors = field(&j, root, "errors", K_ARRAY)) || !(m = field(&j, root, "pass", K_BOOL))) {
+        !NUM(milliseconds, "milliseconds") || !(f_errors = field(&j, root, "errors", K_ARRAY)) ||
+        !(m = field(&j, root, "pass", K_BOOL))) {
         fprintf(stderr, "   the page's report lacks the field %s, or it is of the wrong kind\n", j.missing);
         free(report);
         free(j.nodes);
@@ -532,14 +572,21 @@ int main(int argc, char **argv)
         }
     for (size_t list = 0; list < 2; ++list)
         for (size_t e = j.nodes[list ? f_errors : f_failed].first; e; e = j.nodes[e].next)
-            if (j.nodes[e].type != J_STRING) { fprintf(stderr, "   the page's report has a message that is not text\n"); free(report); free(j.nodes); return 1; }
+            if (j.nodes[e].type != J_STRING) {
+                fprintf(stderr, "   the page's report has a message that is not text\n");
+                free(report);
+                free(j.nodes);
+                return 1;
+            }
 
     trim(argv[4], &browser, &browser_len);
     if (!write_result(&j, root, argv[2], browser, browser_len)) fprintf(stderr, "   cannot write %s\n", argv[2]);
     peak_case = decode(j.text, j.nodes[f_case].start, j.nodes[f_case].end);
 
-    printf("   %.*s: %lld values in %lld cases; largest relative difference %.3g, largest absolute %.3g; %zu cases outside their guard\n",
-           (int)browser_len, browser, (long long)values, (long long)cases, max_rel, max_abs, count_children(&j, f_failed));
+    printf("   %.*s: %lld values in %lld cases; largest relative difference %.3g, largest absolute %.3g; %zu cases "
+           "outside their guard\n",
+           (int)browser_len, browser, (long long)values, (long long)cases, max_rel, max_abs,
+           count_children(&j, f_failed));
     printf("   math library, functions that differ: ");
     for (size_t x = j.nodes[f_libm].first; x; x = j.nodes[x].next) {
         size_t name = j.nodes[x].first, differ = j.nodes[name].next, of = j.nodes[differ].next, ulp = j.nodes[of].next;
@@ -552,10 +599,11 @@ int main(int argc, char **argv)
         first = 0;
     }
     printf("\n");
-    printf("   stack %lld bytes, placed first: %s; largest use %lld (%s); an overflow traps: %s\n", (long long)stack_size,
-           data_above ? "True" : "False", (long long)stack_peak, peak_case ? peak_case : "", overflow_trapped ? "True" : "False");
-    printf("   the check's cases took %.1f s; controls moved: %lld; errors in the page: %zu\n", milliseconds / 1000, (long long)smoked,
-           count_children(&j, f_errors));
+    printf("   stack %lld bytes, placed first: %s; largest use %lld (%s); an overflow traps: %s\n",
+           (long long)stack_size, data_above ? "True" : "False", (long long)stack_peak, peak_case ? peak_case : "",
+           overflow_trapped ? "True" : "False");
+    printf("   the check's cases took %.1f s; controls moved: %lld; errors in the page: %zu\n", milliseconds / 1000,
+           (long long)smoked, count_children(&j, f_errors));
     for (size_t list = 0; list < 2; ++list)
         for (size_t e = j.nodes[list ? f_errors : f_failed].first; e; e = j.nodes[e].next) {
             char *text = decode(j.text, j.nodes[e].start, j.nodes[e].end);

@@ -1,12 +1,12 @@
 /*
  * check_article.c -- the toy page's article against the site's rules, for check.sh. Reads one file and checks:
- *   1. wrapped in one root element, it is well-formed XML with namespaces, as Python's ElementTree reads it: tags nest and
- *      match, attribute values are quoted and not repeated, only the five predefined entities and numeric character
+ *   1. wrapped in one root element, it is well-formed XML with namespaces, as Python's ElementTree reads it: tags nest
+ * and match, attribute values are quoted and not repeated, only the five predefined entities and numeric character
  *      references occur, every character is one that XML allows, and every namespace prefix is declared;
  *   2. it holds no exclamation mark, no "mathvariant", and no backtick outside <code>...</code>;
  *   3. every fill and stroke attribute is "#rrggbb" or "none".
- * Usage: check_article <article.html>. Exit status 0 when all of it holds; otherwise 1, with the reasons on standard error.
- * SPDX-License-Identifier: MIT
+ * Usage: check_article <article.html>. Exit status 0 when all of it holds; otherwise 1, with the reasons on standard
+ * error. SPDX-License-Identifier: MIT
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,9 +33,9 @@ typedef struct {
     size_t n, p;            /* its length, and the read position */
     const char *error;      /* the first error found, or NULL */
     size_t error_at;
-    binding *bound;         /* the namespace declarations in scope, innermost last */
+    binding *bound; /* the namespace declarations in scope, innermost last */
     size_t n_bound, cap_bound;
-    element *open;          /* the open elements, innermost last */
+    element *open; /* the open elements, innermost last */
     size_t n_open, cap_open;
 } parser;
 
@@ -67,8 +67,14 @@ static int name_char(unsigned long c)
 static unsigned long decode(const unsigned char *s, size_t p, size_t *len)
 {
     unsigned char c = s[p];
-    if (c < 0x80) { *len = 1; return c; }
-    if (c < 0xE0) { *len = 2; return ((unsigned long)(c & 0x1F) << 6) | (s[p + 1] & 0x3F); }
+    if (c < 0x80) {
+        *len = 1;
+        return c;
+    }
+    if (c < 0xE0) {
+        *len = 2;
+        return ((unsigned long)(c & 0x1F) << 6) | (s[p + 1] & 0x3F);
+    }
     if (c < 0xF0) {
         *len = 3;
         return ((unsigned long)(c & 0x0F) << 12) | ((unsigned long)(s[p + 1] & 0x3F) << 6) | (s[p + 2] & 0x3F);
@@ -84,14 +90,24 @@ static int check_characters(const unsigned char *s, size_t n, size_t *at)
     size_t i = 0;
     while (i < n) {
         unsigned char c = s[i];
-        size_t len = c < 0x80 ? 1 : c >= 0xC2 && c <= 0xDF ? 2 : c >= 0xE0 && c <= 0xEF ? 3 : c >= 0xF0 && c <= 0xF4 ? 4 : 0;
+        size_t len = c < 0x80                 ? 1
+                     : c >= 0xC2 && c <= 0xDF ? 2
+                     : c >= 0xE0 && c <= 0xEF ? 3
+                     : c >= 0xF0 && c <= 0xF4 ? 4
+                                              : 0;
         unsigned long cp;
-        if (len == 0 || i + len > n) { *at = i; return 0; }
+        if (len == 0 || i + len > n) {
+            *at = i;
+            return 0;
+        }
         for (size_t k = 1; k < len; ++k)
-            if ((s[i + k] & 0xC0) != 0x80) { *at = i; return 0; }
+            if ((s[i + k] & 0xC0) != 0x80) {
+                *at = i;
+                return 0;
+            }
         cp = decode(s, i, &len);
-        if ((len == 3 && cp < 0x800) || (len == 4 && (cp < 0x10000 || cp > 0x10FFFF)) || (cp >= 0xD800 && cp <= 0xDFFF) ||
-            !legal_char(cp)) {
+        if ((len == 3 && cp < 0x800) || (len == 4 && (cp < 0x10000 || cp > 0x10FFFF)) ||
+            (cp >= 0xD800 && cp <= 0xDFFF) || !legal_char(cp)) {
             *at = i;
             return 0;
         }
@@ -102,7 +118,10 @@ static int check_characters(const unsigned char *s, size_t n, size_t *at)
 
 static int fail(parser *ps, const char *what, size_t at)
 {
-    if (!ps->error) { ps->error = what; ps->error_at = at; }
+    if (!ps->error) {
+        ps->error = what;
+        ps->error_at = at;
+    }
     return 0;
 }
 
@@ -147,14 +166,21 @@ static int reference(parser *ps)
         unsigned long v = 0;
         int digits = 0, hex = 0;
         ++q;
-        if (q < ps->n && ps->s[q] == 'x') { hex = 1; ++q; }
+        if (q < ps->n && ps->s[q] == 'x') {
+            hex = 1;
+            ++q;
+        }
         while (q < ps->n) {
             unsigned char c = ps->s[q];
             unsigned d;
-            if (c >= '0' && c <= '9') d = c - '0';
-            else if (hex && c >= 'a' && c <= 'f') d = c - 'a' + 10;
-            else if (hex && c >= 'A' && c <= 'F') d = c - 'A' + 10;
-            else break;
+            if (c >= '0' && c <= '9')
+                d = c - '0';
+            else if (hex && c >= 'a' && c <= 'f')
+                d = c - 'a' + 10;
+            else if (hex && c >= 'A' && c <= 'F')
+                d = c - 'A' + 10;
+            else
+                break;
             v = v * (hex ? 16 : 10) + d;
             if (v > 0x10FFFF) return fail(ps, "a character reference to no character", ps->p);
             ++digits;
@@ -167,7 +193,10 @@ static int reference(parser *ps)
     }
     for (size_t k = 0; k < sizeof names / sizeof *names; ++k) {
         size_t len = strlen(names[k]);
-        if (q + len <= ps->n && memcmp(ps->s + q, names[k], len) == 0) { ps->p = q + len; return 1; }
+        if (q + len <= ps->n && memcmp(ps->s + q, names[k], len) == 0) {
+            ps->p = q + len;
+            return 1;
+        }
     }
     return fail(ps, "an '&' that starts no predefined entity or character reference", ps->p);
 }
@@ -192,7 +221,11 @@ static int same(const parser *ps, size_t a, size_t alen, const char *text)
 
 static int in_scope(const parser *ps, size_t prefix, size_t prefix_len, size_t *uri, size_t *uri_len)
 {
-    if (same(ps, prefix, prefix_len, "xml")) { *uri = 0; *uri_len = 0; return 1; }
+    if (same(ps, prefix, prefix_len, "xml")) {
+        *uri = 0;
+        *uri_len = 0;
+        return 1;
+    }
     for (size_t k = ps->n_bound; k-- > 0;) {
         const binding *b = &ps->bound[k];
         if (b->prefix_len == prefix_len && memcmp(ps->s + b->prefix, ps->s + prefix, prefix_len) == 0) {
@@ -242,9 +275,16 @@ static int start_tag(parser *ps)
         size_t spaces = skip_space(ps), a, alen, v;
         unsigned char quote;
         if (ps->p >= ps->n) return fail(ps, "the input ends inside a tag", tag_at);
-        if (ps->s[ps->p] == '>') { ++ps->p; break; }
+        if (ps->s[ps->p] == '>') {
+            ++ps->p;
+            break;
+        }
         if (ps->s[ps->p] == '/') {
-            if (ps->p + 1 < ps->n && ps->s[ps->p + 1] == '>') { ps->p += 2; empty = 1; break; }
+            if (ps->p + 1 < ps->n && ps->s[ps->p + 1] == '>') {
+                ps->p += 2;
+                empty = 1;
+                break;
+            }
             return fail(ps, "a '/' inside a tag", ps->p);
         }
         if (!spaces) return fail(ps, "no space before an attribute", ps->p);
@@ -253,13 +293,16 @@ static int start_tag(parser *ps)
         if (ps->p >= ps->n || ps->s[ps->p] != '=') return fail(ps, "an attribute without '='", ps->p);
         ++ps->p;
         skip_space(ps);
-        if (ps->p >= ps->n || (ps->s[ps->p] != '"' && ps->s[ps->p] != '\'')) return fail(ps, "an unquoted attribute value", ps->p);
+        if (ps->p >= ps->n || (ps->s[ps->p] != '"' && ps->s[ps->p] != '\''))
+            return fail(ps, "an unquoted attribute value", ps->p);
         quote = ps->s[ps->p++];
         v = ps->p;
         while (ps->p < ps->n && ps->s[ps->p] != quote) {
             if (ps->s[ps->p] == '<') return fail(ps, "a '<' in an attribute value", ps->p);
-            if (ps->s[ps->p] == '&') { if (!reference(ps)) return 0; }
-            else ++ps->p;
+            if (ps->s[ps->p] == '&') {
+                if (!reference(ps)) return 0;
+            } else
+                ++ps->p;
         }
         if (ps->p >= ps->n) return fail(ps, "an attribute value that does not end", v);
         if (n_attrs == MAX_ATTRIBUTES) return fail(ps, "too many attributes", tag_at);
@@ -268,7 +311,8 @@ static int start_tag(parser *ps)
     }
     for (size_t i = 0; i < n_attrs; ++i)
         for (size_t j = i + 1; j < n_attrs; ++j)
-            if (attrs[i].name_len == attrs[j].name_len && memcmp(ps->s + attrs[i].name, ps->s + attrs[j].name, attrs[i].name_len) == 0)
+            if (attrs[i].name_len == attrs[j].name_len &&
+                memcmp(ps->s + attrs[i].name, ps->s + attrs[j].name, attrs[i].name_len) == 0)
                 return fail(ps, "an attribute given twice", attrs[j].name);
     /* the namespace declarations of this tag come into scope first */
     for (size_t i = 0; i < n_attrs; ++i) {
@@ -281,7 +325,8 @@ static int start_tag(parser *ps)
                 return fail(ps, "a malformed namespace declaration", at->name);
             if (at->value_len == 0) return fail(ps, "a prefix declared as empty", at->name);
             if (same(ps, pre, pre_len, "xmlns")) return fail(ps, "the prefix xmlns declared", at->name);
-            if (same(ps, pre, pre_len, "xml") != (at->value_len == sizeof xml_uri - 1 && memcmp(ps->s + at->value, xml_uri, at->value_len) == 0))
+            if (same(ps, pre, pre_len, "xml") !=
+                (at->value_len == sizeof xml_uri - 1 && memcmp(ps->s + at->value, xml_uri, at->value_len) == 0))
                 return fail(ps, "the prefix xml and its namespace not kept together", at->name);
             if (at->value_len == sizeof xmlns_uri - 1 && memcmp(ps->s + at->value, xmlns_uri, at->value_len) == 0)
                 return fail(ps, "the namespace of xmlns declared", at->name);
@@ -294,15 +339,20 @@ static int start_tag(parser *ps)
     for (size_t i = 0; i < n_attrs; ++i) {
         const attribute *at = &attrs[i];
         size_t ai_uri, ai_uri_len;
-        if (same(ps, at->name, at->name_len, "xmlns") || (at->name_len > 6 && memcmp(ps->s + at->name, "xmlns:", 6) == 0)) continue;
-        if (!split_name(ps, at->name, at->name_len, &prefix_len)) return fail(ps, "a malformed attribute name", at->name);
+        if (same(ps, at->name, at->name_len, "xmlns") ||
+            (at->name_len > 6 && memcmp(ps->s + at->name, "xmlns:", 6) == 0))
+            continue;
+        if (!split_name(ps, at->name, at->name_len, &prefix_len))
+            return fail(ps, "a malformed attribute name", at->name);
         if (!prefix_len) continue;
         if (!in_scope(ps, at->name, prefix_len, &ai_uri, &ai_uri_len))
             return fail(ps, "an attribute with a prefix that is not declared", at->name);
         for (size_t j = i + 1; j < n_attrs; ++j) { /* the same name in the same namespace under two prefixes */
             const attribute *bt = &attrs[j];
             size_t bp, bj_uri, bj_uri_len;
-            if (!split_name(ps, bt->name, bt->name_len, &bp) || !bp || !in_scope(ps, bt->name, bp, &bj_uri, &bj_uri_len)) continue;
+            if (!split_name(ps, bt->name, bt->name_len, &bp) || !bp ||
+                !in_scope(ps, bt->name, bp, &bj_uri, &bj_uri_len))
+                continue;
             if (bt->name_len - bp == at->name_len - prefix_len && bj_uri_len == ai_uri_len &&
                 memcmp(ps->s + bt->name + bp, ps->s + at->name + prefix_len, bt->name_len - bp) == 0 &&
                 memcmp(ps->s + bj_uri, ps->s + ai_uri, ai_uri_len) == 0)
@@ -337,7 +387,10 @@ static int comment(parser *ps)
     size_t at = ps->p;
     for (size_t q = ps->p + 4; q + 1 < ps->n; ++q)
         if (ps->s[q] == '-' && ps->s[q + 1] == '-') {
-            if (q + 2 < ps->n && ps->s[q + 2] == '>') { ps->p = q + 3; return 1; }
+            if (q + 2 < ps->n && ps->s[q + 2] == '>') {
+                ps->p = q + 3;
+                return 1;
+            }
             return fail(ps, "'--' inside a comment", q);
         }
     return fail(ps, "a comment that does not end", at);
@@ -348,11 +401,16 @@ static int instruction(parser *ps)
     size_t at = ps->p, target, target_len;
     ps->p += 2;
     if (!read_name(ps, &target, &target_len)) return fail(ps, "a processing instruction without a target", at);
-    if (target_len == 3 && (ps->s[target] | 0x20) == 'x' && (ps->s[target + 1] | 0x20) == 'm' && (ps->s[target + 2] | 0x20) == 'l')
+    if (target_len == 3 && (ps->s[target] | 0x20) == 'x' && (ps->s[target + 1] | 0x20) == 'm' &&
+        (ps->s[target + 2] | 0x20) == 'l')
         return fail(ps, "an XML declaration inside the document", at);
-    if (!starts_with(ps, "?>") && (ps->p >= ps->n || !is_space(ps->s[ps->p]))) return fail(ps, "a malformed processing instruction", at);
+    if (!starts_with(ps, "?>") && (ps->p >= ps->n || !is_space(ps->s[ps->p])))
+        return fail(ps, "a malformed processing instruction", at);
     for (size_t q = ps->p; q + 1 < ps->n; ++q)
-        if (ps->s[q] == '?' && ps->s[q + 1] == '>') { ps->p = q + 2; return 1; }
+        if (ps->s[q] == '?' && ps->s[q + 1] == '>') {
+            ps->p = q + 2;
+            return 1;
+        }
     return fail(ps, "a processing instruction that does not end", at);
 }
 
@@ -360,7 +418,10 @@ static int cdata(parser *ps)
 {
     size_t at = ps->p;
     for (size_t q = ps->p + 9; q + 2 < ps->n; ++q)
-        if (ps->s[q] == ']' && ps->s[q + 1] == ']' && ps->s[q + 2] == '>') { ps->p = q + 3; return 1; }
+        if (ps->s[q] == ']' && ps->s[q + 1] == ']' && ps->s[q + 2] == '>') {
+            ps->p = q + 3;
+            return 1;
+        }
     return fail(ps, "a CDATA section that does not end", at);
 }
 
@@ -370,22 +431,33 @@ static int document(parser *ps)
     if (!starts_with(ps, "<") || !start_tag(ps)) return fail(ps, "no root element", 0);
     while (ps->n_open) {
         if (ps->p >= ps->n) return fail(ps, "the input ends inside an element", ps->p);
-        if (ps->s[ps->p] == '&') { if (!reference(ps)) return 0; }
-        else if (ps->s[ps->p] != '<') {
+        if (ps->s[ps->p] == '&') {
+            if (!reference(ps)) return 0;
+        } else if (ps->s[ps->p] != '<') {
             if (ps->s[ps->p] == ']' && starts_with(ps, "]]>")) return fail(ps, "']]>' in text", ps->p);
             ++ps->p;
-        } else if (starts_with(ps, "</")) { if (!end_tag(ps)) return 0; }
-        else if (starts_with(ps, "<!--")) { if (!comment(ps)) return 0; }
-        else if (starts_with(ps, "<![CDATA[")) { if (!cdata(ps)) return 0; }
-        else if (starts_with(ps, "<?")) { if (!instruction(ps)) return 0; }
-        else if (starts_with(ps, "<!")) return fail(ps, "markup that is not a comment or a CDATA section", ps->p);
-        else if (!start_tag(ps)) return 0;
+        } else if (starts_with(ps, "</")) {
+            if (!end_tag(ps)) return 0;
+        } else if (starts_with(ps, "<!--")) {
+            if (!comment(ps)) return 0;
+        } else if (starts_with(ps, "<![CDATA[")) {
+            if (!cdata(ps)) return 0;
+        } else if (starts_with(ps, "<?")) {
+            if (!instruction(ps)) return 0;
+        } else if (starts_with(ps, "<!"))
+            return fail(ps, "markup that is not a comment or a CDATA section", ps->p);
+        else if (!start_tag(ps))
+            return 0;
     }
     while (ps->p < ps->n) {
-        if (is_space(ps->s[ps->p])) ++ps->p;
-        else if (starts_with(ps, "<!--")) { if (!comment(ps)) return 0; }
-        else if (starts_with(ps, "<?")) { if (!instruction(ps)) return 0; }
-        else return fail(ps, "content after the end of the root element", ps->p);
+        if (is_space(ps->s[ps->p]))
+            ++ps->p;
+        else if (starts_with(ps, "<!--")) {
+            if (!comment(ps)) return 0;
+        } else if (starts_with(ps, "<?")) {
+            if (!instruction(ps)) return 0;
+        } else
+            return fail(ps, "content after the end of the root element", ps->p);
     }
     return 1;
 }
@@ -397,7 +469,10 @@ static void where(const unsigned char *article, size_t n, size_t at, size_t *lin
     *line = 1;
     if (at > n) at = n;
     for (size_t i = 0; i < at; ++i)
-        if (article[i] == '\n') { ++*line; last = i + 1; }
+        if (article[i] == '\n') {
+            ++*line;
+            last = i + 1;
+        }
     *column = at - last + 1;
 }
 
@@ -412,12 +487,16 @@ static size_t count_text(const unsigned char *s, size_t n, const char *text)
 {
     size_t count = 0, len = strlen(text);
     for (size_t i = 0; i + len <= n;)
-        if (memcmp(s + i, text, len) == 0) { ++count; i += len; }
-        else ++i;
+        if (memcmp(s + i, text, len) == 0) {
+            ++count;
+            i += len;
+        } else
+            ++i;
     return count;
 }
 
-/* The count of backticks left once each <code>, up to the next </code>, is taken out (the first closing tag, across lines). */
+/* The count of backticks left once each <code>, up to the next </code>, is taken out (the first closing tag, across
+ * lines). */
 static size_t backticks_outside_code(const unsigned char *s, size_t n)
 {
     size_t count = 0;
@@ -425,7 +504,10 @@ static size_t backticks_outside_code(const unsigned char *s, size_t n)
         if (has_at(s, n, i, "<code>")) {
             size_t q = i + 6;
             while (q < n && !has_at(s, n, q, "</code>")) ++q;
-            if (q < n) { i = q + 7; continue; }
+            if (q < n) {
+                i = q + 7;
+                continue;
+            }
         }
         if (s[i] == '`') ++count;
         ++i;
@@ -442,7 +524,8 @@ static int color_ok(const unsigned char *v, size_t len)
     return 1;
 }
 
-/* Appends one reason, the text and then up to len bytes of a value, to the list in buf; a list too long is cut short. */
+/* Appends one reason, the text and then up to len bytes of a value, to the list in buf; a list too long is cut short.
+ */
 static void add_reason(char *buf, size_t size, size_t *used, const char *text, const unsigned char *value, size_t len)
 {
     size_t room = *used < size ? size - *used : 0;
@@ -463,9 +546,15 @@ int main(int argc, char **argv)
     int ok;
     char reasons[4096] = "";
 
-    if (argc != 2) { fprintf(stderr, "usage: %s <article.html>\n", argv[0]); return 2; }
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s <article.html>\n", argv[0]);
+        return 2;
+    }
     f = fopen(argv[1], "rb");
-    if (!f) { fprintf(stderr, "   cannot read %s\n", argv[1]); return 1; }
+    if (!f) {
+        fprintf(stderr, "   cannot read %s\n", argv[1]);
+        return 1;
+    }
     article = malloc(cap);
     while (article) {
         size_t got = fread(article + n, 1, cap - n, f);
@@ -473,21 +562,39 @@ int main(int argc, char **argv)
         if (n < cap) break;
         cap *= 2;
         unsigned char *grown = realloc(article, cap);
-        if (!grown) { free(article); article = NULL; }
-        else article = grown;
+        if (!grown) {
+            free(article);
+            article = NULL;
+        } else
+            article = grown;
     }
-    if (ferror(f)) { fprintf(stderr, "   cannot read %s\n", argv[1]); fclose(f); free(article); return 1; }
+    if (ferror(f)) {
+        fprintf(stderr, "   cannot read %s\n", argv[1]);
+        fclose(f);
+        free(article);
+        return 1;
+    }
     fclose(f);
-    if (!article) { fprintf(stderr, "   out of memory\n"); return 1; }
+    if (!article) {
+        fprintf(stderr, "   out of memory\n");
+        return 1;
+    }
 
     if (!check_characters(article, n, &at)) {
         where(article, n, at, &line, &column);
-        fprintf(stderr, "   the article has bytes that are not UTF-8 or a character that XML does not allow, at line %zu, column %zu\n", line, column);
+        fprintf(stderr,
+                "   the article has bytes that are not UTF-8 or a character that XML does not allow, at line %zu, "
+                "column %zu\n",
+                line, column);
         free(article);
         return 1;
     }
     doc = malloc(strlen(PREFIX) + n + strlen(SUFFIX) + 1);
-    if (!doc) { fprintf(stderr, "   out of memory\n"); free(article); return 1; }
+    if (!doc) {
+        fprintf(stderr, "   out of memory\n");
+        free(article);
+        return 1;
+    }
     memcpy(doc, PREFIX, strlen(PREFIX));
     memcpy(doc + strlen(PREFIX), article, n);
     memcpy(doc + strlen(PREFIX) + n, SUFFIX, strlen(SUFFIX));
@@ -497,7 +604,8 @@ int main(int argc, char **argv)
     ok = document(&ps);
     if (!ok) {
         where(article, n, ps.error_at < strlen(PREFIX) ? 0 : ps.error_at - strlen(PREFIX), &line, &column);
-        fprintf(stderr, "   the article does not parse as XML: %s, at line %zu, column %zu\n", ps.error ? ps.error : "an error", line, column);
+        fprintf(stderr, "   the article does not parse as XML: %s, at line %zu, column %zu\n",
+                ps.error ? ps.error : "an error", line, column);
         ++problems;
     }
 
@@ -510,12 +618,21 @@ int main(int argc, char **argv)
         for (int k = 0; k < 3; ++k)
             if (counts[k]) add_reason(reasons, sizeof reasons, &used, words[k], NULL, 0);
         for (size_t i = 0; i < n;) { /* fill="..." and stroke="...", anywhere, one after another */
-            const char *key = has_at(article, n, i, "fill=\"") ? "fill=\"" : has_at(article, n, i, "stroke=\"") ? "stroke=\"" : NULL;
+            const char *key = has_at(article, n, i, "fill=\"")     ? "fill=\""
+                              : has_at(article, n, i, "stroke=\"") ? "stroke=\""
+                                                                   : NULL;
             size_t v, q;
-            if (!key) { ++i; continue; }
+            if (!key) {
+                ++i;
+                continue;
+            }
             v = i + strlen(key);
-            for (q = v; q < n && article[q] != '"'; ++q) {}
-            if (q >= n) { ++i; continue; }
+            for (q = v; q < n && article[q] != '"'; ++q) {
+            }
+            if (q >= n) {
+                ++i;
+                continue;
+            }
             if (!color_ok(article + v, q - v))
                 add_reason(reasons, sizeof reasons, &used, "a color other than #rrggbb: ", article + v, q - v);
             i = q + 1;
