@@ -1,9 +1,9 @@
 # Independent Review: `research-gold-solid` ("What is the electron-density topology of face-centered cubic gold?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/research-gold-solid.html`, sha256 `3ca835ac7a715e3a24525bf422f995281244301e1adbaf866435b83b63bf39e6` (the bytes to be reviewed).
+- **Page:** `site/articles/research-gold-solid.html`, sha256 `cd6e3c392cb178c636a27f725bf10b85af0a558d265b7b8a02e4cbc0618483ef` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f8202dafe99349d5076bd4b964fdf30db30884957bf09b10b817f80c547a553f`.
 - **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
@@ -16,6 +16,21 @@
 - The summary names the field analyzed: the electron density that the all-electron code writes (core from the radial Dirac equation, valence scalar-relativistic with spin-orbit coupling), not the four-component J⁰ of the selector postulate.
 - Section 5 now gives the determination argument: gradient paths do not cross the Wigner–Seitz cell surface, a region that no gradient path enters or leaves and whose closure holds one maximum is the basin of that maximum up to a set of zero volume, and the theorem's hypothesis of a continuously differentiable field excludes the nuclear cusp, so it describes the argument rather than covering this density. "proper open system" becomes "bounded by zero-flux surfaces, so an open system in Bader's sense".
 - The aria-labels of three figures (and the matching asset copies) read "face-centered" and "neighbors"; the quotation marks round a title in the references are removed.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `3ca835ac7a715e3a24525bf422f995281244301e1adbaf866435b83b63bf39e6`. Finding 2 was applied after this round (the word "within" was added to one sentence) and the page was not read again by the reviewer. The Elk and critic2 source files tagged [read] were not in the round-1 package; the author checked every claim that rests on them against the local source copies (Elk 10.6.11 and 11.2.3, critic2 1.2.1005) and the excerpt is saved in the package for the Gemini recheck.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** A rerun of Elk, critic2 or the analysis scripts; the raw run directories outside the supplied data.json and notes; the published SourceForge checksum against an external source; the Elk and critic2 source files tagged [read] (not supplied in this round).
+
+### Round 1: PASS (page sha256 `3ca835ac7a715e3a24525bf422f995281244301e1adbaf866435b83b63bf39e6`)
+
+The reviewer matched the critical-point counts and the Morse sum, the production bond-point values, the integration tables, the Elk provenance and charge error, the muffin-tin jump measures, the convergence-scan values and the lattice-constant and calcium citations to data.json and the supplied excerpts, and found no blocking problem; three minor findings concerned wording.
+
+- 1 [minor] The caption "Exact values: volume 114.46427 bohr³ (the primitive cell), 79 electrons, integrated Laplacian zero." could be read as calling the numerical results exact; the reviewer proposed a longer caption with "theoretical exact values" and "would contain". Disposition: Rejected. The caption names the values that the exact basin has: the one basin of a one-atom primitive cell fills the cell, holds all 79 electrons, and has zero integrated Laplacian by the zero-flux condition and periodicity, as the reviewer agrees. The table beneath it gives the numerical results in the columns "volume − Ω" and "N(Au) − 79", so no reader can take them for the exact values, and the proposed wording is longer and no clearer.
+- 2 [minor] "our reader gives the same density to a relative 3.3×10⁻⁹ in every run" is slightly imprecise: the production run gives 3.05×10⁻⁹ and the base run 3.24×10⁻⁹. Disposition: Applied in part. The figure stays. The largest per-run maximum of the relative difference in data.json is 3.28×10⁻⁹ (run gmax12), which is the 3.3×10⁻⁹ of the page; the reviewer's values belong to other runs. The sentence now says "to within", so that it reads as a bound, as the sentence before it ("at most") does. The reviewer's added figure for typical maxima was not used, because the page adds no number in a realignment.
+- 3 [minor] After the sentence that the analyzed field is not the number density J⁰ of a four-component calculation, add that the analysis treats the scalar field written by Elk (Dirac core, scalar-relativistic valence, second-variational spin-orbit coupling). Disposition: Rejected. The page already says this three times: section 1 (the field is the density the code writes, not J⁰), section 2 (relativity enters at three levels, none of them a four-component treatment of the valence electrons, with spin-orbit coupling in a second variation) and section 10 (valence electrons are not four-component). A fourth statement adds nothing.
 
 ## Numbers
 
@@ -44,4 +59,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
