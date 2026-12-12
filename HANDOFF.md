@@ -4678,6 +4678,23 @@ branch).
    whether the same partial inclusion carries into those papers is to be checked when the maintainer supplies them.
    The signs of the energy denominators in (8.265)–(8.268) are separate slips, not consequences of the omission.
 
+   The same failure appears in a molecule. The setting is H₂⁺ at R = 2 bohr with clamped nuclei, for the Dirac
+   electron (c = 137.035999084) and for its Pauli limit. The source is rfwb `tools/research/h2pd/METHODS.md`, section
+   9.3, with `data/REDUCED.txt`, on branch `work/h2p-spectroscopy` at 034bc5b; the result is parked in
+   `concordance/h2p-stark-epr.md`.
+   - The sum of E(Ω) = −T(Ω) over the two atoms shifts by +0.40046 F² along the axis and +1.50263 F² across it
+     (Pauli limit +0.40059 and +1.50269). The exact shifts are −2.53884 F² and −0.87879 F². The sign is wrong in both
+     orientations, as for hydrogen (+27/4 F² against −9/4 F²).
+   - The cause is the virial identity S = (3/2)α − (R/2) dα/dR: the field's virial, minus the virial of the force
+     that holds the nuclei, which the proviso of (8.250) excludes. With dα/dR from a sixth-order scan, the identity
+     reproduces the measured shifts to 2e-7 along the axis, and across it to 2e-8 (Dirac) and 4e-7 (Pauli).
+   - In the Pauli limit the polarizabilities, 5.07764898353 and 1.75764861793, agree with the published values to
+     4e-12. The Dirac values are 5.0776867 and 1.7575887.
+   - The direct partition E·N(Ω) gives the exact shift for any one-electron eigenstate, so it tests nothing.
+   - Relaxed nuclei were not computed.
+   - Review: the Wolfram AI read it three times ("holds with corrections"; the corrections are applied). Codex has not
+     reviewed it yet; its quota resets on 2026-12-18 at 22:23.
+
 4. **How it goes with ℒ_chem.** The calculation supplies the matter and electromagnetic fields. The action gives
    balance laws for every region, with the Maxwell stress and the Poynting flux in them (proved for boxes in Lean:
    `Maxwell.force_balance_box`, `Maxwell.poynting_box`, `DiracStress.total_force_box`). The atoms come from the

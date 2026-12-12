@@ -1,13 +1,21 @@
 # H₂⁺ in a static field: the Stark shift of the atoms' energies and the EPR constants
 
 **Status (2026-12-11).** Parked here for the concordance, to come back to. The calculation was done in the research
-code, on branch `work/h2p-spectroscopy` at commit d9cfaf8. Its write-up is `tools/research/h2pd/METHODS.md`, section 9.
+code, on branch `work/h2p-spectroscopy` at commit 034bc5b. Its write-up is `tools/research/h2pd/METHODS.md`, section 9.
 The records are in `tools/research/h2pd/data/`, with the reduction `REDUCED.txt` and the files `VIB.txt` and
-`test_epr.out`. The reviews are in `tools/research/h2pd/reviews/`. The Wolfram AI review server (gpt-5-mini) read it
-twice; both reads say it "holds with corrections", and no finding changed a number. A Codex review that rebuilds the
-solver and reruns the tests and the reduction was requested the same day; its outcome is not recorded here yet. This
-file is not part of a reviewed concordance document. Every number below is copied from METHODS.md section 9 at
-d9cfaf8. That section names the record or the section of `REDUCED.txt` each number comes from, and cites the
+`test_epr.out`. The reviews are in `tools/research/h2pd/reviews/`.
+- **Wolfram AI review server:** two reads with gpt-5-mini and a third with gpt-5.4. All say it "holds with
+  corrections", and the corrections are applied.
+- **Codex:** the review that rebuilds the solver and reruns the tests did not finish; the quota ran out (until
+  2026-12-18 22:23).
+  - Before that it had built the solver and tools and reproduced `REDUCED.txt` and `VIB.txt` byte for byte. It reran
+    eight records and four basin records exactly, and the EPR and quick tests passed.
+  - Its notes pointed to errors that are now corrected. One correction was a new computation: the across-axis
+    records repeated at a tighter eigensolver tolerance.
+  - The full rerun waits for the reset.
+
+This file is not part of a reviewed concordance document. Every number below is copied from METHODS.md section 9 at
+034bc5b. That section names the record or the section of `REDUCED.txt` each number comes from, and cites the
 literature values.
 
 ## 1. The question
@@ -69,25 +77,30 @@ seven-point scan, R = 1.7 to 2.3, at sixth order.
 | H atom, Dirac | −2.249875748 | +6.749627243 | 6.749627 | −2.249876 |
 | H₂⁺ along the axis, Dirac | −2.538843329 | +0.400463800 | 0.400463624 | −2.538843 |
 | H₂⁺ along the axis, Pauli | −2.538824492 | +0.400592076 | 0.400591896 | −2.538824 |
-| H₂⁺ across the axis, Dirac | −0.878794340 | +1.502619604 | 1.502625169 | −0.878794 |
-| H₂⁺ across the axis, Pauli | −0.878824309 | +1.502683545 | 1.502689116 | −0.878824 |
+| H₂⁺ across the axis, Dirac | −0.878794340 | +1.502625151 | 1.502625169 | −0.878794 |
+| H₂⁺ across the axis, Pauli | −0.878824309 | +1.502688674 | 1.502689116 | −0.878824 |
+
+The across-axis values of S_B come from records repeated at an eigensolver tolerance of 1e-12. At the first tolerance,
+1e-9, they were 5.6e-6 off the prediction, because T_β is not variational. The energies did not change.
 
 - **The result.**
   - The shift of the sum of the atoms' −T(Ω) has the wrong sign in both orientations, for the Dirac electron and for
     its Pauli limit.
   - Along the axis it is a small difference of two large terms: +7.616530, the field's virial, and −7.216066, the
     clamping term.
-  - The measured S_B agrees with the identity to 2e-7 along the axis and to 6e-6 across it. The field-free case of the
-    identity, E = −T_β − R dE/dR, holds to 5e-9.
-- **Relaxed nuclei.** If the internuclear distance were relaxed, the clamping term would vanish. The sum of −T would
-  then shift by +(3/2)α∥F² = +7.6165F², while the exact coefficient stays −2.5388, because relaxation changes the
-  energy only at order F⁴. This follows from the identity; it was not computed.
+  - The measured S_B agrees with the identity to 2e-7 along the axis. Across it, the agreement is 2e-8 for the Dirac
+    electron and 4e-7 for the Pauli limit. The field-free case of the identity, E = −T_β − R dE/dR, holds to 5e-9.
+- **Relaxed nuclei.** At the equilibrium distance the clamping term would vanish. The sum of −T would then shift by
+  (3/2)α∥F², with α∥ taken at that distance. R = 2 is not the equilibrium: dE_total/dR = +2.9e-4 there, and α∥ is
+  smaller at the equilibrium. So +(3/2)α∥(R = 2)F² = +7.6165F² is not the prediction. This case was not computed.
 - **The direct partition.**
   - Here E(Ω) = T_D(Ω) + V_ne(Ω) + F⟨z⟩(Ω), with T_D(Ω) the integral of (E − V)J⁰ over Ω.
   - For a one-electron eigenstate this equals E·N(Ω). Its sum is therefore E, and its Stark shift is the exact one by
     construction; that is not a finding.
-  - Each atom's energy changes at first order in F, by E(0)(N(Ω) − 1/2): −0.010686 for atom A at F = 0.0025.
-  - The first-order changes of −T(Ω) for the two atoms at that field are −0.004977 and +0.004980.
+  - Each atom's energy changes at first order in F, by E(0)(N(Ω) − 1/2). The whole change of atom A's energy at
+    F = 0.0025 is −0.010686.
+  - The changes of −T(Ω) for the two atoms at that field are −0.004977 and +0.004980, nearly opposite; their sum is
+    about +2.5e-6.
 
 ## 4. The state against published constants
 
@@ -106,7 +119,8 @@ Two checks corroborate the relativistic shift:
   the Dirac values, +0.70741 extrapolated.
 - **The vibrational average** of the shift of the scalar polarizability, for (v = 0, L = 0), is −1.5246e-4. Korobov's
   three-body calculation gives −1.52137e-4 (arXiv:physics/0009071, Table I and Eq. 13), a difference of 0.2 percent.
-  Most of the shift, −1.3133e-4, comes from the nuclei responding to the relativistic energy curve.
+  With the three-body dipole factor 1.000545 the shift is −1.5254e-4, a difference of 0.27 percent. Most of the
+  shift, −1.3133e-4, comes from the nuclei responding to the relativistic energy curve.
 
 **The g tensor**, (1 − g/2) × 10⁶ at R = 2:
 
@@ -116,9 +130,10 @@ Two checks corroborate the relativistic shift:
 | finite-field Zeeman splitting | 19.770462491 | 21.060940160 |
 | Kullie, Nogueira and Karr, arXiv:2508.04242, Table II | 19.77046253106 | 21.06094035185 |
 
-These give g∥ = 1.99996045907 and g⊥ = 1.99995787812, with g_e = 2. The vibrational average for (v = 0, N = 0) differs
-from Table IV of the same paper by 1.7e-4 relative. That is the size of the adiabatic and nonadiabatic correction,
-which the average omits. The QED corrections are not in the solver.
+These give g∥ = 1.99996045907 and g⊥ = 1.99995787812, with g_e = 2. The vibrational average for (v = 0, N = 0) of
+Table IV of the same paper differs from it by 1.7e-4 relative; that paper's N is the L used here. The difference may
+be due to the adiabatic correction, which the average omits; that is not established. The QED corrections are not in
+the solver.
 
 **Hyperfine couplings**, one proton, R = 2, point protons, MHz:
 
@@ -130,7 +145,9 @@ which the average omits. The QED corrections are not in the solver.
 Vibrational averages, for L = 1 on the Pauli curve:
 - b_F = 922.825 MHz, with the anomalous-moment and recoil factors, against 922.992 MHz (Korobov, Koelemeij, Hilico and
   Karr, arXiv:1510.05206, Tables I and II): −1.8e-4.
-- d₁ = 128.453 MHz, against 128.490 MHz (Haidar et al., arXiv:2207.01535, Table IV, times 15).
+- d₁, with the anomalous-moment factor (like for like), is 128.602 MHz, against 128.490 MHz (Haidar et al.,
+  arXiv:2207.01535, Table IV, times 15): +0.11 MHz, or +9e-4. With the recoil factor as well, the difference is
+  −0.10 MHz, or −8e-4.
 - The relativistic increment of b_F is 0.05104 MHz, against the published 0.0513 MHz (the source is cited in METHODS.md
   section 9.4).
 
@@ -140,8 +157,8 @@ Vibrational averages, for L = 1 on the Pauli curve:
   - 0.538671 of the population;
   - the same share of the spin density, to 8 digits;
   - 0.544294 of the Zeeman energy, with B along the axis.
-- The text of METHODS.md sections 9.2 and 9.4 gives 0.5441 for the Zeeman share, while its table gives 0.544294. This
-  is to be reconciled.
+- The text of METHODS.md once gave 0.5441 for the Zeeman share. The basin records give 0.544294 at c = 1/α and
+  0.544295 at c = 10⁴, so the table was right, and the text now says 0.5443.
 
 ## 5. Where it enters the concordance
 
@@ -160,7 +177,8 @@ Vibrational averages, for L = 1 on the Pauli curve:
 2. Settle where in the concordance the result goes (section 5 above). Write the text into the two documents, and have
    the added text reviewed independently.
 3. Calculations not yet done:
-   - relaxed nuclei, for which the identity predicts +7.6165F² for the sum of −T along the axis;
+   - relaxed nuclei, which needs α∥ at the equilibrium distance (R = 2 is not the equilibrium);
+   - the rest of the Codex rebuild-and-rerun review, after 2026-12-18 22:23;
    - other internuclear distances: only R = 2 and the one-center limit were tested, and the clamping term has no
      universal sign;
    - a partition test for the EPR constants like the Stark one: the atoms' shares of the g shift and of the hyperfine
@@ -182,7 +200,7 @@ The excerpts are in the research code's review package. They were not reread for
 - Korobov, Koelemeij, Hilico and Karr, arXiv:1510.05206, Tables I and II.
 - Haidar et al., arXiv:2207.01535, Table IV.
 - Korobov, Hilico and Karr, arXiv:0811.0516, Table I.
-- Nogueira, Korobov and Karr, arXiv:2204.05702, Table V.
+- Nogueira, Korobov and Karr, arXiv:2204.05702, Table IV.
 - Szmytkowski and Łukasik, arXiv:1602.00613, Eq. 3.42.
 - Shabaev et al., arXiv:physics/9706031, Eq. 2.
 - NIST, the CODATA 2022 values of the constants, read 2026-12-11.
