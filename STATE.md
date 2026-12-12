@@ -13,44 +13,21 @@ AIM 1.11.0 on 2026-12-12: annotated, signed tag `v1.11.0` at `b2e30b8` ("Build t
 state, SCF, cartoon and bridge tests. Lean: 67 headlines approved and recorded, 2678 theorems, no lapsed record,
 standard axioms only. Website: 55 pages published; 54 stay in review (the maintainer chose to publish the 55).
 
-## Focus: 1.11.1
+AIM 1.11.1 on 2026-12-12: point release (Windows build fix, DIRAC input, website, the compiler-launcher fix for the C++17
+header check). Tag `v1.11.1`, `master` and `dev-1.11.0` pushed to GitHub, Gitea and GitLab; site uploaded. Notes:
+[RELEASE_1_11.md](RELEASE_1_11.md). Quick suite 168 of 168 on Linux (gcc, clang, icx, `zig cc`) and macOS (Apple clang,
+`zig cc`); full suites at `2cec420` on Linux (gcc, clang) and macOS (four configurations).
 
-Open (maintainer, 2026-12-12): item 1 only, reader the Wolfram AI (gpt-5.4). Done so far: 34 of the 54 pages passed
-and published (site of 89 pages, `952fb13`, pushed and uploaded 2026-12-12). Still in review (20): five climb pages
-(their wording is in the research code's scene data), qa-particles-in-g, qa-h2o-lcao-zero-ode, qa-why-bonds-form
-(recomputation), lchem-ga44-showcase and lagrangian-ga44 (numbers without archive or not reproduced), basin-balances,
-open-system-definitions, neumann-poisson (timings), the five audit-notice pages, elf-orbital-fock, toy-lchem.
-For the maintainer from the re-reads: the second-variation title, card and label say "stable" unqualified; the
-dirac-surfaces label says "proof"; lagrangian and showcase titles differ from their headings; about 15 pages carry
-stale "(page currently in review)" notes. Item 3's decisions accepted and applied (`1d441fd`).
+## Focus: 1.12.0
 
-CI (found 2026-12-12): the C core of v1.11.0 fails to build on Windows MSVC and clang-cl. The amalgamation carries
-the empty `near` macro of windows.h into the cartoon code, and MSVC rejects a shadowed `u` (C4456). Fixed in
-`61735a6`: MinGW reproduces the failure and now builds, and the object code on Linux is unchanged. CI confirms after
-the next push. Site since `952fb13`: sections numbered from 1 (`ce7ec2a`, published); the zoo draws water with the
-oxygen on top (`07fae05`); the molecular-graph gallery has thicker bond paths (`dadb719`). AGENTS.md now says that
-section numbers start at 1 and that the site's design is settled (targeted changes only).
+AIM 1.11.1 was cut on 2026-12-12 (see Released). Its open backlog was moved to 1.12.0 the same day: HANDOFF.md, Part 12,
+items 14 to 18 (re-read and republish the 20 pages in review; platform runs; deferred items; item 3's decisions; the
+queue). The rest of the plan is Part 12, items 1 to 13, including native Wolfram mirrors of both critical-point search
+drivers, cartoon-guided brackets for basin integration, correlated 2-RDM chemistry, body-frame non-Born-Oppenheimer
+chemistry, open-bath states, and cavity QED and software edge cases.
 
-1. **Re-read and republish the pages in review** (54, among them the introduction, the glossary and the climb
-   pages): Codex re-reads, after its quota returns on 2026-12-18 22:23, everything only the Wolfram AI read; then set
-   the statuses, rebuild `docs/` and re-record the study bundle (`build_site.py --rfwb`, `import_reviewed_site.py`).
-2. **Platform runs:** the full suites on the NUC (Windows) and the Mac (`~/qtaim-mac`), icx and MinGW.
-3. **Deferred items** (stopped 2026-12-12; partial work on their worktree branches): the test profile, coverage map
-   and purpose review; item 4's four critical-point findings, basin review findings 1, 4, 6, perf and batching, and
-   the native Wolfram check that a listed attractor is a maximum; 𝒢_chem U9-U13 in Lean; the manual retold selector
-   first with README and CONVENTIONS section 6; the register 2.0 reconciliation (E1, E2, E6) and nine glossary terms.
-4. **Item 3's decisions:** the verdict change of case d1a8a477 (B3LYP now UNSUPPORTED), the packer half of the
-   KS-PBE staging patch (Python; the packer cannot read v3 receipts until then), a captured DIRAC PBE case, and the
-   DIRAC routes without a verifier (LUCIAREL, KR-MCSCF, KRCI-GASCIP, LUCITA, Z-vector).
-5. **Queue:** the natural-flow integrator fails on LiH (the default falls back to rays); isolate the cause of the
-   three-Gaussian toy's basin change in the ray port; a resume gradient that scales with length; a forced-stall
-   test; an all-DBL_MAX density matrix gives an infinite occupation with OK; a Windows macro gate; the README's
-   1.7.0 "Still open"; a checker warning for blocks without their own assumes; the research code's AGM clamp, the
-   flagship `findings.pdf`, the one-electron page generator, and the two unmerged research branches (gl24-nodes,
-   oneelec-scorecard).
-
-1.12.0: the plan in [HANDOFF.md, Part 12](HANDOFF.md#part-12-the-1120-plan), including native Wolfram mirrors of
-both critical-point search drivers and cartoon-guided brackets for basin integration.
+Not finished in 1.11.1: the Windows full suites (MSVC and clang-cl built, 34 and 46 tests passed, no failure, runs not
+completed; MinGW, icx and `zig cc` not run) and the 20 pages still in review.
 
 ## Decisions (2026-12-11/12)
 

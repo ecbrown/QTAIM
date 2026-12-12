@@ -12,6 +12,12 @@ way the SCF checks read DIRAC input, and the website.
 - **Compiler launchers.** The C++17 check of the header now works when the C compiler is a launcher such as `zig cc`
   (the launcher's first argument was dropped, and `zig cc` rejects `-fsyntax-only`). The check compiles to the null
   device in that case. No library code changed.
+- **Test coverage of this release.** The full suites (221 tests) passed at commit `2cec420` on Linux with gcc and clang
+  and on macOS with Apple clang (with and without OpenMP), LLVM 23 and gcc 15. At the release commit the quick suite
+  (168 tests) passed on Linux with gcc, clang, icx and `zig cc`, and on macOS with Apple clang and `zig cc`. On
+  Windows, MSVC and clang-cl build the library and the tests without errors, but the full suites were not finished
+  for this release: the runs at `2cec420` stopped or were still running, with 34 (MSVC) and 46 (clang-cl) tests
+  passed and no failure. MinGW, icx and `zig cc` were not run on Windows for this release.
 - **DIRAC input.** DIRAC reads the first seven characters of a keyword, so `.OPEN SHEL` is its open-shell directive.
   The SCF reference check, its Wolfram Language version and the packer now read it the same way. The packer also
   reads the typed Kohn–Sham PBE references.

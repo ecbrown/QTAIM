@@ -4890,3 +4890,31 @@ the statements about the code are to be checked against the repository before wo
     uncertified critical-point completeness: electrides and solvated electrons with non-nuclear attractors, cage and ring
     multicenter complexes without direct pairwise bond paths, and non-star-shaped crescent anions. Related item 3 (the weak
     cases: tetrahedrane, Li2's non-nuclear attractor, further non-nuclear attractors).
+
+The 1.11 series backlog, moved to 1.12.0 on 2026-12-12 when 1.11.1 was cut (maintainer: "move 1.11 series backlog to 1.12").
+Items 14 to 18 are the five open items that STATE.md carried under "Focus: 1.11.1".
+
+14. **Re-read and republish the 20 pages still in review.** Codex re-reads after its quota returns on 2026-12-18 22:23
+    everything only the Wolfram AI read; then set the statuses, rebuild `docs/` and re-record the study bundle
+    (`build_site.py --rfwb`, `import_reviewed_site.py`). The 20: five climb pages (their wording is in the research code's
+    scene data), qa-particles-in-g, qa-h2o-lcao-zero-ode, qa-why-bonds-form (recomputation), lchem-ga44-showcase and
+    lagrangian-ga44 (numbers without archive or not reproduced), basin-balances, open-system-definitions, neumann-poisson
+    (timings), the five audit-notice pages, elf-orbital-fock, toy-lchem. Wording points from the re-reads: the
+    second-variation title, card and label say "stable" unqualified; the dirac-surfaces label says "proof"; the lagrangian
+    and showcase titles differ from their headings; about 15 pages carry stale "(page currently in review)" notes.
+15. **Platform runs.** The full suites on the NUC (Windows: MSVC, clang-cl, MinGW, icx, and `zig cc` if wanted) at the
+    release head, which 1.11.1 shipped without; and the Mac full suite at the release head. The NUC was very slow in
+    1.11.1 (a test that takes 3 minutes on Linux had run 2 hours); find the cause before the next full run.
+16. **Deferred items** (stopped 2026-12-12; partial work on their worktree branches in `.claude/worktrees/agent-*`): the
+    test profile, coverage map and purpose review; item 4's four critical-point findings, basin review findings 1, 4, 6,
+    performance and batching, and the native Wolfram check that a listed attractor is a maximum; the chemical
+    geometric-algebra 𝒢_chem U9 to U13 in Lean; the manual retold selector first with README and CONVENTIONS section 6;
+    the register 2.0 reconciliation (E1, E2, E6) and nine glossary terms.
+17. **Item 3's decisions:** the verdict change of case d1a8a477 (B3LYP now UNSUPPORTED), the packer half of the KS-PBE
+    staging patch (Python; the packer cannot read v3 receipts until then), a captured DIRAC PBE case, and the DIRAC
+    routes without a verifier (LUCIAREL, KR-MCSCF, KRCI-GASCIP, LUCITA, Z-vector).
+18. **Queue:** the natural-flow integrator fails on LiH (the default falls back to rays); isolate the cause of the
+    three-Gaussian toy's basin change in the ray port; a resume gradient that scales with length; a forced-stall test; an
+    all-DBL_MAX density matrix gives an infinite occupation with OK; a Windows macro gate; the README's 1.7.0 "Still open";
+    a checker warning for blocks without their own assumes; the research code's AGM clamp, the flagship `findings.pdf`, the
+    one-electron page generator, and the two unmerged research branches (gl24-nodes, oneelec-scorecard).
