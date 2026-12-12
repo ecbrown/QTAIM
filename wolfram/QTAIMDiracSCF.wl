@@ -289,16 +289,18 @@ qtaimDiracSCFProbePoints[atoms_List] := Module[
   Join[pts, Table[lo + (hi - lo) Table[N[FractionalPart[1/2 + i alpha[[d]]]], {d, 3}], {i, 64}]]
 ];
 
-(* the values of the unnormalized Cartesian primitives x^lx y^ly z^lz exp(-alpha r^2) about their atoms, at the points:
-   a (points x primitives) array. A power of 0 is 1, also at 0. *)
-primitiveValues[points_List, centers_List, lmn_List, exps_List, atomCoords_List] := Quiet[
-  Transpose[Table[
-    Module[{c = atomCoords[[centers[[p]]]], d, ex = lmn[[p]]},
-      d = {points[[All, 1]] - c[[1]], points[[All, 2]] - c[[2]], points[[All, 3]] - c[[3]]};
-      (If[ex[[1]] == 0, 1., d[[1]]^ex[[1]]]) (If[ex[[2]] == 0, 1., d[[2]]^ex[[2]]]) (If[ex[[3]] == 0, 1., d[[3]]^ex[[3]]]) *
-        Exp[-(d[[1]]^2 + d[[2]]^2 + d[[3]]^2) exps[[p]]]],
-    {p, Length[exps]}]],
-  {General::munfl}];
+(* The values of the unnormalized Cartesian primitives x^lx y^ly z^lz exp(-alpha r^2) about their atoms, at the points:
+   a (points x primitives) array. A power of 0 is 1, also at 0. An exponential below exp(-150), about 1e-65, is set to 0,
+   so that the array holds machine numbers only (Wolfram would otherwise carry exp(-1000) as a number beyond the machine
+   range, which the checks refuse); the same array serves both sides of the comparison, and the terms that this drops
+   are below 1e-57 of a density that is compared to 2e-10. *)
+primitiveValues[points_List, centers_List, lmn_List, exps_List, atomCoords_List] := Transpose[Table[
+  Module[{c = atomCoords[[centers[[p]]]], d, ex = lmn[[p]], a},
+    d = {points[[All, 1]] - c[[1]], points[[All, 2]] - c[[2]], points[[All, 3]] - c[[3]]};
+    a = (d[[1]]^2 + d[[2]]^2 + d[[3]]^2) exps[[p]];
+    (If[ex[[1]] == 0, 1., d[[1]]^ex[[1]]]) (If[ex[[2]] == 0, 1., d[[2]]^ex[[2]]]) (If[ex[[3]] == 0, 1., d[[3]]^ex[[3]]]) *
+      (If[# > 150., 0., Exp[-#]] & /@ a)],
+  {p, Length[exps]}]];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* JSON in the form of Python's json.dumps(indent=2, sort_keys=True)                                            *)
