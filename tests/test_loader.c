@@ -971,13 +971,13 @@ static void sweep_truncations(qtaim_ctx *ctx, const char *text, const char *path
             w = qtaim_wfn_load_file(path, NULL, NULL, NULL, &st);
             if (!w) continue;
             ++n_loaded;
-            CHECK(fabs(qtaim_wfn_nelec(w) - ne) < 1e-6, "cut at %zu: %.8f electrons of %.8f", cut[k],
+            CHECK(fabs(qtaim_wfn_nelec(w) - ne) < 1e-6, "cut at %lld: %.8f electrons of %.8f", (long long)cut[k],
                   qtaim_wfn_nelec(w), ne);
             if (tier_of(w) != QTAIM_XC_UNAVAILABLE) {
-                CHECK(u_iqa(ctx, w, u) == QTAIM_OK, "cut at %zu: integrand", cut[k]);
+                CHECK(u_iqa(ctx, w, u) == QTAIM_OK, "cut at %lld: integrand", (long long)cut[k]);
                 for (int p = 0; p < NPT; ++p) {
-                    CHECK(fabs(u[p] - ref[p]) <= 1e-9 * (fabs(ref[p]) + 1e-3), "cut at %zu: u %.12e not %.12e",
-                          cut[k], u[p], ref[p]);
+                    CHECK(fabs(u[p] - ref[p]) <= 1e-9 * (fabs(ref[p]) + 1e-3), "cut at %lld: u %.12e not %.12e",
+                          (long long)cut[k], u[p], ref[p]);
                 }
             }
             qtaim_wfn_destroy(w);
