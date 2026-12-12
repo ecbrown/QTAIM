@@ -20,8 +20,25 @@
 
 The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
 
-- **Changes:** One paragraph at the start of section 1 says that the chemical Lagrangian is the action of the second of the four steps, that the calculation supplies the fields of its sectors, and that the selector postulate, not the action, fixes the atoms; the first use of "selector postulate" links to the glossary.
+- **Changes:** One paragraph at the start of section 1 says that the action of the second of the four steps is built from the chemical Lagrangian density, that the calculation supplies the fields of its sectors, and that the selector postulate, not the action, fixes the atoms; the first use of "selector postulate" links to the glossary.
 - Nothing else changed. The page had no QTAIM, British spelling or body question to correct.
-- **sha256:** before this realignment `a66f6fb7c5c1b7d77131e210d13fe3f0ac7d9dc2394b3b3ff65d4474e083f74f`; after `53e81dc8e1471718beb94d78697f64fa3c454fd7299eb9c397d69cf309fea0fc`.
+- **sha256:** before this realignment `a66f6fb7c5c1b7d77131e210d13fe3f0ac7d9dc2394b3b3ff65d4474e083f74f`; after `2873eac0cac0dc46ae17c2a2d16fcf5181e1ca76ff4ab08c8ea4d82ed2a45b03`.
 - Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
-- full review pending: Gemini, after 2026-12-12 20:48 CST, for sha256 `53e81dc8e1471718beb94d78697f64fa3c454fd7299eb9c397d69cf309fea0fc`. The review package is prepared (old and new page, diff, sources, prompt). The page's status is left for the merge.
+- Full review: see the next section. The page's status is left for the merge.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Reviewer:** the Wolfram AI (`LLMSynthesize` with model gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author. It reads the inlined text of the package (the new page, the diff, the old page, the earlier record, the register, the Lean statements, the glossary and a guard report of mechanical checks), and its output is not infallible: each finding was judged and is listed below with its disposition.
+- **Rounds:** 2. **Final verdict:** PASS (no blocking finding). **sha256 of the page the final round read:** `2873eac0cac0dc46ae17c2a2d16fcf5181e1ca76ff4ab08c8ea4d82ed2a45b03`.
+- **Findings and dispositions:**
+  - Round 1, finding 1 (BLOCKING): "the chemical Lagrangian density is the action of the second step" equated the density with the action, against the site's notation (the density is calligraphic, the action is its integral). **Applied.** The sentence now reads "the action of the second step is built from the chemical Lagrangian density".
+  - Round 1, finding 2 (NOTE): optional rewrite of the sentence on the calculation, the action and the selector postulate for parallel structure. **Rejected.** The sentence is already parallel; the proposal's added "Lagrangian density and its action" repeats the point of finding 1.
+  - Round 1, finding 3 (NOTE): "the sectors below" could read "the sectors listed below". **Rejected.** A matter of taste; no gain in clarity.
+  - Round 1, finding 4 (NOTE): the six references are unchanged and appear correct (high to moderate confidence). **No change.** No error found.
+  - Round 1, finding 5 (NOTE): no numeric token differs. **No change.** Agrees with the mechanical comparison.
+  - Round 1, finding 6 (NOTE): the paragraph fits the four-step message and does not say that the action defines the atoms. **No change.** Confirms the wording.
+  - Round 2, finding 1 (NOTE): "the second step" relies on the reader knowing the four steps from the linked page; it offered a rewrite. **Rejected.** The sentence names the four steps and the page that tells them, and that page links here.
+  - Round 2, finding 2 (NOTE): append "under the stated regularity and coverage hypotheses" to the statement that the selector postulate fixes the atoms. **Rejected.** The selector postulate says which partition is called the atoms; the hypotheses belong to the determination theorem, which the sentence does not invoke.
+  - Round 2, finding 3 (NOTE): the references are appropriate as given. **No change.** Confirmed.
+  - Round 2, finding 4 (NOTE): nothing else differs from the old page; no numeric token differs. **No change.** Confirmed.
+- **What the reviewer could not check:** it cannot open links or run commands, so it did not follow links, build the page, open the drawings (elided in its package) or run the Lean proofs (it saw statement excerpts); it checks numbers only against the data in the package, which holds the page's own text and no archived calculations. The guard report supplied the mechanical checks (XML, build, links, spelling, joined words).
