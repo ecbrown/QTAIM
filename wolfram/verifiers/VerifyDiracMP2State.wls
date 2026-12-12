@@ -15,8 +15,9 @@
    This script supersedes tools/dirac_mp2_state.py: the verdict under its rule is "verdict_strict" in the receipt. The
    default verdict differs in one input class. A WFX whose provenance lists no c1_column_to_native_mo (an older export)
    is refused by the Python script; here the comparison uses the native map, the clause is "unrecorded", and the verdict
-   is PASS-LIMITED when the matrices agree. The agreement of the full matrix under the native map is then the evidence
-   that the export used that map.
+   is PASS-LIMITED when the matrices agree. The agreement of the full matrix under the native map is supporting
+   evidence that the export used that map, not a proof: a density that is invariant under the permutation of its columns
+   would agree under another map as well.
    It takes one license seat; see wolfram/run_seat_guarded_wolfram.sh. *)
 
 args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine],

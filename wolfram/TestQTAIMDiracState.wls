@@ -411,7 +411,10 @@ mp2Provenance[opts_List : {}] := Module[{o = Association[opts], p},
 
 mp2WFX[name_String, opts_List : {}] := Module[{o = Association[opts], c1, m, re, im, n},
   c1 = Lookup[o, "c1", {1, 2, 3}];
-  m = mp2Expected[c1];
+  m = If[TrueQ[Lookup[o, "blocked", False]],
+    KroneckerProduct[IdentityMatrix[2], mp2Pair[[c1, c1]]/2],  (* the two spinors of every pair in two blocks, not next to each other *)
+    mp2Expected[c1]];
+  m = Lookup[o, "scale", 1.] m;
   m[[1, 1]] += Lookup[o, "shift", 0.];
   n = Length[m];
   writeText[name, If[Lookup[o, "mode", "4C"] === "2C", wfx2C, wfx4C][n, 4, "MP2_UNRELAXED", m, ConstantArray[0., {n, n}],
@@ -449,6 +452,19 @@ testMP2[] := Module[{ck, wfx, r, rn, perm, bad},
   expectVerdict["mp2 older export without the map", r, "PASS-LIMITED", "FAIL"];
   assertTrue[statusOf[r, "provenance_c1_map_equals_native"] === "unrecorded" && statusOf[r, "matrix_within_tolerance"] === "pass",
     "mp2 older export without the map: the matrix passes and the map is unrecorded"];
+
+  (* the expansion of the Kramers-pair matrix: N(2p-1, 2q-1) = N(2p, 2q) = P(p, q)/2, the two spinors of a pair next to each other.
+     P itself on both spinors has twice the trace and differs from the native matrix by its largest element, P(1, 1)/2 = 0.875; the
+     two spinors in two blocks keep the trace and differ in the matrix alone *)
+  r = QTAIMDirac`qtaimDiracVerifyMP2[ck, mp2WFX["mp2-twice.wfx", {"scale" -> 2.}]];
+  expectVerdict["mp2 the pair matrix without the factor one half", r, "FAIL", "FAIL"];
+  assertTrue[statusOf[r, "matrix_within_tolerance"] === "fail" && statusOf[r, "trace_equals_native_reference"] === "fail" &&
+      closeTo[r["numbers"]["max_abs_difference"], 0.875],
+    "mp2 without the factor one half: the matrix and the trace fail, by " <> ToString[r["numbers"]["max_abs_difference"], InputForm]];
+  r = QTAIMDirac`qtaimDiracVerifyMP2[ck, mp2WFX["mp2-blocked.wfx", {"blocked" -> True}]];
+  expectVerdict["mp2 the two spinors of a pair in two blocks", r, "FAIL", "FAIL"];
+  assertTrue[statusOf[r, "matrix_within_tolerance"] === "fail" && statusOf[r, "trace_equals_native_reference"] === "pass",
+    "mp2 the two spinors in two blocks: the matrix fails and the trace holds"];
 
   (* one element off by 1e-12 exceeds the default tolerance 1e-15; the tolerance may be raised to 1e-12 and no further *)
   bad = mp2WFX["mp2-shift.wfx", {"shift" -> 1.*^-12}];
@@ -526,7 +542,7 @@ ccsdgCheckpoint[name_String, opts_List : {}] := Module[{o = Association[opts], c
     "/result/wavefunctions/ccsdg/electron_count" -> {2.}, "/result/wavefunctions/ccsdg/electron_count_error" -> {0.},
     "/result/wavefunctions/ccsdg/hermiticity_residual" -> {0.},
     "/result/wavefunctions/ccsdg/rdm_re" -> Flatten[Re[full]], "/result/wavefunctions/ccsdg/rdm_im" -> Flatten[Im[full]],
-    "/result/wavefunctions/scf/mobasis/mo_index_C1" -> c1, "/result/wavefunctions/scf/mobasis/shell_id_C1" -> {1, 1, -2},
+    "/result/wavefunctions/scf/mobasis/mo_index_C1" -> c1, "/result/wavefunctions/scf/mobasis/shell_id_C1" -> Lookup[o, "shell", {1, 1, -2}],
     "/result/wavefunctions/scf/mobasis/occupations_C1" -> {1., 0., 0.}|>,
     KeyMap["/result/wavefunctions/ccsdg/" <> # &, flags]];
   writeH5[name, data]
@@ -580,6 +596,21 @@ testCCSDG[] := Module[{ck, wfx, r, rn, scf, expected, bad},
   expectVerdict["ccsdg permuted map", r, "PASS", "PASS"];
   r = QTAIMDirac`qtaimDiracVerifyCCSDG[ccsdgCheckpoint["ccsdg-perm2.h5", {"c1" -> {2, 1, 3}}], wfx];
   expectVerdict["ccsdg the identity WFX against a permuted native map", r, "FAIL", "FAIL"];
+
+  (* a positronic pair between the electron pairs in the C1 order: the electron pairs are those whose shell_id_C1 is not -2, wherever
+     they stand. Here C1 pair 1 is native pair 2, C1 pair 2 is the positronic native pair 3 and C1 pair 3 is native pair 1, so
+     the electron sector is native pairs 2 and 1, the matrix of the permuted map {2, 1, 3}. Taking the first two C1 pairs as the
+     electron pairs would give native pairs 2 and 3 and a different matrix. *)
+  r = QTAIMDirac`qtaimDiracVerifyCCSDG[ccsdgCheckpoint["ccsdg-mixed.h5", {"c1" -> {2, 3, 1}, "shell" -> {1, -2, 1}}],
+    ccsdgWFX["ccsdg-mixed.wfx", {"c1" -> {2, 1, 3}}]];
+  expectVerdict["ccsdg a positronic pair between the electron pairs", r, "PASS", "PASS"];
+  assertTrue[r["numbers"]["max_abs_difference"] === 0. && r["numbers"]["native_electron_pair_count"] === 2,
+    "ccsdg a positronic pair between the electron pairs: the electron sector is native pairs 2 and 1: " <> ToString[r["numbers"], InputForm]];
+  r = QTAIMDirac`qtaimDiracVerifyCCSDG[ccsdgCheckpoint["ccsdg-mixed2.h5", {"c1" -> {2, 3, 1}, "shell" -> {1, -2, 1}}],
+    ccsdgWFX["ccsdg-mixed2.wfx", {"c1" -> {2, 3, 1}}]];
+  expectVerdict["ccsdg the first two C1 pairs taken as the electron pairs", r, "FAIL", "FAIL"];
+  assertTrue[statusOf[r, "matrix_within_tolerance"] === "fail",
+    "ccsdg the first two C1 pairs taken as the electron pairs: the matrix clause fails"];
 
   (* a checkpoint that predates the export flags: the matrix is compared, the flags are unrecorded, the Python verifier refused *)
   r = QTAIMDirac`qtaimDiracVerifyCCSDG[ccsdgCheckpoint["ccsdg-old.h5", {"flags" -> False}], wfx];
