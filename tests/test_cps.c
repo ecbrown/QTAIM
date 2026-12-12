@@ -206,6 +206,15 @@ static void compare(qtaim_ctx *ctx, const qtaim_wfn *w, const ref_cp *ref, int32
             ++failures;
         }
     }
+    /* one region: every maximum and bond point in region 0, no flag */
+    int32_t region[MAXCP], n_regions = -1;
+    rc = qtaim_cp_regions(w, rep.rho_floor, rep.n_written, cps, region, &n_regions);
+    int whole = rc == QTAIM_OK && n_regions == 1 && !(rep.status_flags & QTAIM_CPS_SEPARATE_REGIONS);
+    for (int32_t j = 0; j < rep.n_written; ++j) {
+        int joined = cps[j].type == QTAIM_CP_ATTRACTOR || cps[j].type == QTAIM_CP_BOND;
+        whole = whole && region[j] == (joined ? 0 : -1);
+    }
+    check(whole, "one region joined by the bond points", name);
 }
 
 /* Bit-for-bit identity of points and report across backends and thread counts */
@@ -463,6 +472,106 @@ static void nan_checks(qtaim_ctx *ctx)
     check(qtaim_search_critical_points_source(ctx, &src, NULL, 4, cps, &rep) == QTAIM_ERR_ARG, "NaN centre", "source");
 }
 
+/* The index of the listed maximum within 0.01 bohr of (0, 0, z), or -1 */
+static int32_t maximum_at(const qtaim_cp *cps, int32_t n, double z)
+{
+    for (int32_t j = 0; j < n; ++j) {
+        if (cps[j].type == QTAIM_CP_ATTRACTOR && fabs(cps[j].xyz[0]) + fabs(cps[j].xyz[1]) + fabs(cps[j].xyz[2] - z) < 0.01)
+            return j;
+    }
+    return -1;
+}
+
+/* H2+ in aug-cc-pVQZ (PySCF, R = 2 bohr): the orbital changes sign on a closed surface 7.2 to 9.5 bohr from the midpoint,
+ * and beyond it lie maxima of 5.5e-10 on the axis. The region rho >= 1e-10 is three balls (the molecule and a cap beyond
+ * each nucleus), so the sum is 3; no bond point joins them. Above 5.5e-10 the molecule is left alone */
+static void nodal_checks(qtaim_ctx *ctx)
+{
+    const char *name = "H2+ aug-cc-pVQZ";
+    qtaim_wfn *w = load("h2p_augccpvqz.wfn");
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    int32_t region[MAXCP], n_regions = -1;
+    int32_t rc = qtaim_search_critical_points(ctx, w, NULL, MAXCP, cps, &rep);
+    int32_t need = QTAIM_CPS_PH_MISMATCH | QTAIM_CPS_BELOW_FLOOR_ZEROS | QTAIM_CPS_SEPARATE_REGIONS;
+    printf("%s rc=%d flags=%d (n,b,r,c)=(%d,%d,%d,%d) sum=%d\n", name, (int)rc, (int)rep.status_flags,
+           (int)rep.counts_nbrc[0], (int)rep.counts_nbrc[1], (int)rep.counts_nbrc[2], (int)rep.counts_nbrc[3], (int)rep.euler);
+    check(rc == QTAIM_ERR_CONVERGE && (rep.status_flags & need) == need && rep.n_written == 5 && rep.euler == 3 &&
+              rep.counts_nbrc[0] == 4 && rep.counts_nbrc[1] == 1,
+          "two maxima beyond the zero surface, sum 3, separate regions", name);
+    rc = qtaim_cp_regions(w, rep.rho_floor, rep.n_written, cps, region, &n_regions);
+    int32_t a = maximum_at(cps, rep.n_written, 0.017), b = maximum_at(cps, rep.n_written, 1.983);
+    int32_t up = maximum_at(cps, rep.n_written, 9.0328), down = maximum_at(cps, rep.n_written, -7.0328), bond = -1;
+    for (int32_t j = 0; j < rep.n_written; ++j) {
+        if (cps[j].type == QTAIM_CP_BOND) bond = j;
+    }
+    int found = rc == QTAIM_OK && n_regions == 3 && a >= 0 && b >= 0 && up >= 0 && down >= 0 && bond >= 0;
+    check(found && region[a] == region[b] && region[bond] == region[a] && region[up] != region[a] &&
+              region[down] != region[a] && region[up] != region[down],
+          "the bond point joins the nuclear maxima, no other", name);
+    /* a bond path that ends on no listed maximum is said so */
+    if (found) {
+        qtaim_cp fewer[MAXCP];
+        int32_t m = 0;
+        for (int32_t j = 0; j < rep.n_written; ++j) {
+            if (j != b) fewer[m++] = cps[j];
+        }
+        rc = qtaim_cp_regions(w, 0.0, m, fewer, region, &n_regions);
+        check(rc == QTAIM_ERR_CONVERGE && n_regions == 3, "a missing maximum", name);
+
+        /* below-floor points in cps get -1 and are not counted as regions */
+        rc = qtaim_cp_regions(w, 1e-9, rep.n_written, cps, region, &n_regions);
+        check(rc == QTAIM_OK && n_regions == 1 && region[a] == 0 && region[b] == 0 && region[bond] == 0 &&
+                  region[up] == -1 && region[down] == -1,
+              "below-floor maxima in cps", name);
+    }
+    qtaim_cp_search_options opt = {1e-9, 0.0, 0, 0};
+    rc = qtaim_search_critical_points(ctx, w, &opt, MAXCP, cps, &rep);
+    check(rc == QTAIM_OK && rep.status_flags == 0 && rep.n_written == 3 && rep.euler == 1, "floor above the caps", name);
+    rc = qtaim_cp_regions(w, 1e-9, rep.n_written, cps, region, &n_regions);
+    check(rc == QTAIM_OK && n_regions == 1, "one region above the caps", name);
+
+    qtaim_cp bad, dup[2];
+    int32_t untouched_reg[2] = {-7, -7}, untouched_n = -7;
+    bad = cps[0];
+    bad.xyz[0] = NAN;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "NaN xyz", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.xyz[1] = INFINITY;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "Inf xyz", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.rho = NAN;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "NaN rho", "qtaim_cp_regions");
+    bad = cps[0];
+    bad.xyz[0] = 1e62;
+    check(qtaim_cp_regions(w, 0.0, 1, &bad, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "1e62 xyz", "qtaim_cp_regions");
+    dup[0] = cps[0];
+    dup[1] = cps[0];
+    check(qtaim_cp_regions(w, 0.0, 2, dup, untouched_reg, &untouched_n) == QTAIM_ERR_ARG, "duplicate cps",
+          "qtaim_cp_regions");
+    dup[1].xyz[2] += 5e-5;
+    check(qtaim_cp_regions(w, 0.0, 2, dup, untouched_reg, &untouched_n) == QTAIM_ERR_ARG &&
+              untouched_reg[0] == -7 && untouched_n == -7,
+          "near-duplicate cps", "qtaim_cp_regions");
+    check(qtaim_cp_regions(w, 0.0, 0, NULL, NULL, &n_regions) == QTAIM_OK && n_regions == 0 &&
+              qtaim_cp_regions(w, 0.0, -1, cps, region, &n_regions) == QTAIM_ERR_ARG &&
+              qtaim_cp_regions(NULL, 0.0, 3, cps, region, &n_regions) == QTAIM_ERR_ARG &&
+              qtaim_cp_regions(w, 0.0, 3, NULL, region, &n_regions) == QTAIM_ERR_ARG &&
+              qtaim_cp_regions(w, 0.0, 3, cps, NULL, &n_regions) == QTAIM_ERR_ARG &&
+              qtaim_cp_regions(w, 0.0, 3, cps, region, NULL) == QTAIM_ERR_ARG &&
+              qtaim_cp_regions(w, NAN, 3, cps, region, &n_regions) == QTAIM_ERR_ARG,
+          "argument checks", "qtaim_cp_regions");
+    qtaim_wfn_destroy(w);
+
+    /* two He atoms 34 bohr apart: no bond point is found, two regions */
+    w = load("he2_34bohr_631g.wfn");
+    rc = qtaim_search_critical_points(ctx, w, NULL, MAXCP, cps, &rep);
+    check((rep.status_flags & QTAIM_CPS_SEPARATE_REGIONS) && rep.counts_nbrc[0] == 2, "separate regions", "He2 34 bohr");
+    rc = qtaim_cp_regions(w, rep.rho_floor, rep.n_written, cps, region, &n_regions);
+    check(rc == QTAIM_OK && n_regions == 2, "two regions", "He2 34 bohr");
+    qtaim_wfn_destroy(w);
+}
+
 int main(void)
 {
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
@@ -501,6 +610,7 @@ int main(void)
     weak_bond_checks(ctx);
     nan_checks(ctx);
     flat_maximum_checks(ctx);
+    nodal_checks(ctx);
 
     determinism(tet, "tetrahedrane");
     determinism(lih, "LiH");
@@ -529,11 +639,24 @@ int main(void)
               (rep.status_flags & QTAIM_CPS_BELOW_FLOOR_ZEROS) && rep.n_written == 6 && rep.euler == 2 &&
               rep.rounds == 6,
           "Poincare-Hopf mismatch status", "LiH floor 2e-7");
+    int32_t region[MAXCP], n_regions = -1;
+    /* here the floor drops the outermost bond point only: one region, with a cavity where it was, so the sum is 2 */
+    rc = qtaim_cp_regions(lih, 2e-7, rep.n_written, cps, region, &n_regions);
+    check(rc == QTAIM_OK && n_regions == 1 && !(rep.status_flags & QTAIM_CPS_SEPARATE_REGIONS), "one region with a cavity",
+          "LiH floor 2e-7");
     /* a sum of 1 is not completeness: above 1e-5 the three-point graph also gives 1 */
     opt.rho_floor = 1e-5;
     rc = qtaim_search_critical_points(ctx, lih, &opt, MAXCP, cps, &rep);
     check(rc == QTAIM_OK && rep.n_found == 3 && rep.euler == 1 && (rep.status_flags & QTAIM_CPS_BELOW_FLOOR_ZEROS),
           "floor flag", "LiH floor 1e-5");
+    rc = qtaim_search_critical_points(ctx, lih, NULL, MAXCP, cps, &rep);
+    int lih_sub = rc == QTAIM_OK && rep.n_written == 7 &&
+                  qtaim_cp_regions(lih, 1e-5, rep.n_written, cps, region, &n_regions) == QTAIM_OK && n_regions == 1;
+    for (int32_t j = 0; j < rep.n_written; ++j) {
+        int want = (cps[j].rho >= 1e-5 && (cps[j].type == QTAIM_CP_ATTRACTOR || cps[j].type == QTAIM_CP_BOND)) ? 0 : -1;
+        lih_sub = lih_sub && region[j] == want;
+    }
+    check(lih_sub, "below-floor attractors and bond points in cps", "LiH floor 1e-5");
 
     /* a p_x^2 + p_y^2 shell has a circle of maxima: degenerate zeros are flagged, not listed */
     const double Z1[1] = {1.0}, origin[3] = {0.0, 0.0, 0.0}, al1[1] = {0.8}, c1[1] = {1.0};

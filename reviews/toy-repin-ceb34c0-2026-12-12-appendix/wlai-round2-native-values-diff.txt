@@ -1,0 +1,14 @@
+# the native values file of the page as committed (built from the toy at ca9a063) against the file rebuilt at ceb34c0
+diff --git c/site/assets/research-toy-lchem/toylc-native.js w/site/assets/research-toy-lchem/toylc-native.js
+index d70c256..028b6df 100644
+--- c/site/assets/research-toy-lchem/toylc-native.js
++++ w/site/assets/research-toy-lchem/toylc-native.js
+@@ -1,6 +1,6 @@
+ /* The agreement check's values from a native build of source made public on 2026-12-11 by the maintainer's decision. Do not edit. */
+ window.TOYLC_NATIVE = {
+- info: "toy ca9a063; GCC 16.2.1 20260810; native -O2 -ffp-contract=off; glibc 2.44",
++ info: "toy ceb34c0; GCC 16.2.1 20260810; native -O2 -ffp-contract=off; glibc 2.44",
+  cases: [
+   {name: "math library: elementary functions", tol: [0, 9e-16, 0],
+    k: "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+the two files are equal but for line 3, the line that names the commit (cmp, with line 3 taken out of both)

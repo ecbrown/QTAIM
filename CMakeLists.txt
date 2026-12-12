@@ -506,6 +506,71 @@ if(UNIX)
 endif()
 add_test(NAME stack1_eigensolvers COMMAND test_eigensolvers_c)
 
+# 15. The toy density model (TOY_MODEL.md), a few-parameter test density with its scan program and the test beds of the
+#     critical-point search and of the basin integrator. It is not part of libqtaim, its header or the amalgamation, and
+#     the test links no library of the project, so it has no amalgamated twin. The test is registered here, not in toy/,
+#     so that the label loop at the end sees it.
+add_subdirectory(toy)
+add_test(NAME stack1_toy_model COMMAND test_toy_c)
+
+# 16. Basis-function jets to sixth order (qtaim_eval_ao_jet): against differences and a polynomial recursion
+qtaim_add_c_test_pair(stack1_ao_jets ao_jets)
+
+# 17. Judged density derivatives (qtaim_eval_density_jet): the batch's bits, the criterion of CONVENTIONS.md 4.6,
+#     cancellation in the orbital coefficients, and derivatives that vanish
+qtaim_add_c_test_pair(stack1_density_jet density_jet)
+
+# 18. The judged density leaves out an orbital only when its occupation is exactly zero, as the batch does
+qtaim_add_c_test_pair(stack1_density_jet_occupation density_jet_occupation)
+
+# 19. The region report (qtaim_cp_regions, QTAIM_CPS_SEPARATE_REGIONS): the steps that keep a path and a capture ball on the
+#     near side of a zero of the density (they call internal functions, so the test links the static library and has no
+#     amalgamated twin), and the report at density scales down to 1e-300
+add_executable(test_cps_guards_c tests/test_cps_guards.c)
+target_link_libraries(test_cps_guards_c PRIVATE qtaim_static)
+target_include_directories(test_cps_guards_c PRIVATE src)
+qtaim_apply_c_flags(test_cps_guards_c FALSE)
+add_test(NAME stack1_cps_guards COMMAND test_cps_guards_c)
+qtaim_add_c_test_pair(stack1_cps_regions_scale cps_regions_scale)
+
+# 20. The public header compiles as C++17. No C++ source is committed: the compiler reads the header, as it is and as the
+#     amalgamation has it, as C++17 with warnings as errors. A GNU build needs g++ beside gcc; with no C++ front end the
+#     tests are not registered.
+set(QTAIM_HEADER_CXX_CMD "")
+if(MSVC)
+  set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" /nologo /TP /std:c++17 /W4 /WX /Zs)
+elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|IntelLLVM")
+  set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+  get_filename_component(QTAIM_C_COMPILER_DIR "${CMAKE_C_COMPILER}" DIRECTORY)
+  find_program(QTAIM_GXX NAMES g++ c++ HINTS "${QTAIM_C_COMPILER_DIR}")
+  if(QTAIM_GXX)
+    set(QTAIM_HEADER_CXX_CMD "${QTAIM_GXX}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
+  endif()
+endif()
+if(QTAIM_HEADER_CXX_CMD)
+  add_test(NAME stack1_header_cxx17 COMMAND ${QTAIM_HEADER_CXX_CMD} "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h")
+  add_test(NAME stack1_header_cxx17_amalgamated COMMAND ${QTAIM_HEADER_CXX_CMD} "${QTAIM_AMALG_H}")
+else()
+  message(STATUS "No C++ front end found: the C++17 header tests are not registered")
+endif()
+
+# 21. Basin integrals of the explicit ray entries against exact and independently computed references, and listed
+#     points that are no maximum: models that reported converged while wrong. One test per case.
+qtaim_add_c_test_pair(stack1_basin_exact basin_exact CASES
+  no_maximum planar_pair_1 planar_pair_0.015625 planar_pair_8 planar_pitchfork_0.001
+  unequal_pair_2 unequal_pair_0.12 unequal_pair_0.044 unequal_pair_0.012
+  pitchfork_2.5e-4_x3.5_tilted pitchfork_3e-5 pitchfork_3e-6 pitchfork_3e-6_x10)
+
+# 22. A worker of a batch evaluator that cannot allocate its scratch is reported (QTAIM_ERR_NOMEM), on every backend. The
+#     test replaces the context's scratch allocator, an internal function, so it links the static library and has no
+#     amalgamated twin.
+add_executable(test_batch_alloc_c tests/test_batch_alloc.c)
+target_link_libraries(test_batch_alloc_c PRIVATE qtaim_static)
+target_include_directories(test_batch_alloc_c PRIVATE src)
+qtaim_apply_c_flags(test_batch_alloc_c FALSE)
+add_test(NAME stack1_batch_alloc COMMAND test_batch_alloc_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)
@@ -533,7 +598,9 @@ set(QTAIM_SLOW_TESTS stack1_basins_h2o stack1_basins_lih stack1_basins_li2 stack
     stack1_zero_ode_h2co_critic2 stack1_density_basins_li2 stack1_density_basins_h2o
     stack1_density_basins_pitchfork_0.0003 stack1_density_basins_pitchfork_0.002 stack1_density_basins_pitchfork_near
     stack1_density_basins_tail_lif_631gd
-    stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp)
+    stack1_density_basins_tail_lih_631gs stack1_density_basins_tail_lih_def2tzvp
+    stack1_basin_exact_planar_pitchfork_0.001 stack1_basin_exact_pitchfork_2.5e-4_x3.5_tilted
+    stack1_basin_exact_pitchfork_3e-5 stack1_basin_exact_pitchfork_3e-6 stack1_basin_exact_pitchfork_3e-6_x10)
 get_property(QTAIM_ALL_TESTS DIRECTORY PROPERTY TESTS)
 foreach(t IN LISTS QTAIM_ALL_TESTS)
   string(REGEX REPLACE "_amalgamated$" "" t_pair "${t}")

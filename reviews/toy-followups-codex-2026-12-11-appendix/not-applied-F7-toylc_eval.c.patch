@@ -1,0 +1,50 @@
+--- a/dev/toylc/toylc_eval.c
++++ b/dev/toylc/toylc_eval.c
+@@ -565,22 +565,22 @@
+         if (bad_full) pt->J0 = pt->dJ0 = pt->jc[0] = pt->jc[1] = pt->jc[2] = NAN;
+         else if (bad_base) pt->dJ0 = NAN;
+         if (order != 0 || bad_full || bad_base) return TOYLC_ECUSP;
+-        if (isnan(pt->J0) || isnan(pt->dJ0) || isnan(pt->rhoL) || isnan(pt->jc[0]) || isnan(pt->jc[1]) || isnan(pt->jc[2]))
++        if (!isfinite(pt->J0) || !isfinite(pt->dJ0) || !isfinite(pt->rhoL) || !isfinite(pt->jc[0]) || !isfinite(pt->jc[1]) || !isfinite(pt->jc[2]))
+             return TOYLC_EINVAL;
+         return TOYLC_OK;
+     }
+-    int bad = isnan(pt->J0) || isnan(pt->dJ0) || isnan(pt->rhoL) || isnan(pt->J0t) ||
+-              (s->n_drive == 0 && isnan(pt->GL)) || (s->n_drive > 0 && isnan(pt->source));
+-    for (int k = 0; k < 3; ++k) bad |= isnan(pt->j[k]) || isnan(pt->dj[k]) || isnan(pt->jc[k]);
++    int bad = !isfinite(pt->J0) || !isfinite(pt->dJ0) || !isfinite(pt->rhoL) || !isfinite(pt->J0t) ||
++              (s->n_drive == 0 && !isfinite(pt->GL)) || (s->n_drive > 0 && !isfinite(pt->source));
++    for (int k = 0; k < 3; ++k) bad |= !isfinite(pt->j[k]) || !isfinite(pt->dj[k]) || !isfinite(pt->jc[k]);
+     if (order >= 1) {
+-        bad |= isnan(pt->divj) || isnan(pt->source) || (s->n_drive == 0 && (isnan(pt->lapL) || isnan(pt->KL)));
+-        for (int k = 0; k < 3; ++k) bad |= isnan(pt->g[k]) || isnan(pt->dg[k]) || isnan(pt->gt[k]);
+-        for (int k = 0; k < 9; ++k) bad |= isnan(pt->Dj[k]) || isnan(pt->dDj[k]) || isnan(pt->Djc[k]);
++        bad |= !isfinite(pt->divj) || !isfinite(pt->source) || (s->n_drive == 0 && (!isfinite(pt->lapL) || !isfinite(pt->KL)));
++        for (int k = 0; k < 3; ++k) bad |= !isfinite(pt->g[k]) || !isfinite(pt->dg[k]) || !isfinite(pt->gt[k]);
++        for (int k = 0; k < 9; ++k) bad |= !isfinite(pt->Dj[k]) || !isfinite(pt->dDj[k]) || !isfinite(pt->Djc[k]);
+     }
+     if (order >= 2)
+-        for (int k = 0; k < 6; ++k) bad |= isnan(pt->H[k]) || isnan(pt->dH[k]) || isnan(pt->Ht[k]);
++        for (int k = 0; k < 6; ++k) bad |= !isfinite(pt->H[k]) || !isfinite(pt->dH[k]) || !isfinite(pt->Ht[k]);
+     if (order >= 3)
+-        for (int k = 0; k < 10; ++k) bad |= isnan(pt->T[k]) || isnan(pt->dT[k]);
++        for (int k = 0; k < 10; ++k) bad |= !isfinite(pt->T[k]) || !isfinite(pt->dT[k]);
+     return bad ? TOYLC_EINVAL : TOYLC_OK;
+ }
+ 
+@@ -609,12 +609,12 @@
+         for (int k = 0; k < tj_ncoef[order]; ++k)
+             for (int i = 0; i < 3; ++i) out->j[i][k] = out->dj[i][k] = NAN;
+         if (order != 0 || bad_full || bad_base) return TOYLC_ECUSP;
+-        return (isnan(out->J0[0]) || isnan(out->dJ0[0])) ? TOYLC_EINVAL : TOYLC_OK;
++        return (!isfinite(out->J0[0]) || !isfinite(out->dJ0[0])) ? TOYLC_EINVAL : TOYLC_OK;
+     }
+     int bad = 0;
+     for (int k = 0; k < tj_ncoef[order]; ++k) {
+-        bad |= isnan(out->J0[k]) || isnan(out->dJ0[k]);
+-        for (int i = 0; i < 3; ++i) bad |= isnan(out->j[i][k]) || isnan(out->dj[i][k]);
++        bad |= !isfinite(out->J0[k]) || !isfinite(out->dJ0[k]);
++        for (int i = 0; i < 3; ++i) bad |= !isfinite(out->j[i][k]) || !isfinite(out->dj[i][k]);
+     }
+     return bad ? TOYLC_EINVAL : TOYLC_OK;
+ }
