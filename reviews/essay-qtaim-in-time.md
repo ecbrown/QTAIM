@@ -304,3 +304,32 @@ Reviewer: the same AI reviewer agent. Page sha256 `ddb1525a8e163a9a41d3f805d6eb6
 difference cell (2 to 3 x 10^-6) and "within 4 x 10^-7" (to 5 x 10^-7) gives this page byte for byte. The values are
 those E17 expected. `pop.py` differs only as E17 required; `page.py` adds `sci_up`, which rounds the bound up. The page
 parses as XML. Media file times are those of the E16 render. **Passed.**
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** Section 3 no longer says that the zero-flux condition is "imposed" at each instant: the atoms are the basins of the gradient flow of the instantaneous density (the selector), the balance law holds for any moving region, and the selector supplies the surface that bounds this one. Section 7 is reworded in the same terms.
+- The lede says "superposition" where it said "mixture" (a statistical mixture would have no interference term).
+- AIM replaces QTAIM for the method (title, eyebrow, heading, section 7, footer); "artefact", "centre", "relabelling" and "tunnelling" are respelled; the first use of "selector" links to the glossary.
+- **sha256:** before this realignment `8e5a8f1fb0b0c2ed94ba0fc4d4fe5120487fc4cb0e8ef117f2f98274e8d889dc`; after `a8e8b220db52811f09a2de2995312cf308fb641085cb39bcd80bf4a28143578d`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- Full review: see the next section. The page's status is left for the merge.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Reviewer:** the Wolfram AI (`LLMSynthesize` with model gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author. It reads the inlined text of the package (the new page, the diff, the old page, the earlier record, the register, the Lean statements, the glossary and a guard report of mechanical checks), and its output is not infallible: each finding was judged and is listed below with its disposition.
+- **Rounds:** 1. **Final verdict:** PASS (no blocking finding). **sha256 of the page the final round read:** `a8e8b220db52811f09a2de2995312cf308fb641085cb39bcd80bf4a28143578d`.
+- **Findings and dispositions:**
+  - Round 1, finding 1 (NOTE): "equal superposition" is the right description of the state of section 2, better than "mixture"; it suggested an optional comma. **No change.** The comma is a matter of taste.
+  - Round 1, finding 2 (NOTE): the new first sentence of section 3 (the atoms are the basins of the gradient flow of the instantaneous density, so each interatomic surface obeys the zero-flux condition) is accurate and agrees with the register and the glossary; optional punctuation. **No change.** Confirms the wording.
+  - Round 1, finding 3 (NOTE): it re-derived the continuity equation and the Reynolds transport identity of section 3; optionally name the continuity equation in the sentence on the first term. **Rejected.** The continuity equation is derived in section 2, and the sentence already says "by continuity".
+  - Round 1, finding 4 (NOTE): the velocity formula H v = -grad d rho/dt and its value are consistent with the time derivatives of section 5. **No change.** Unchanged text; confirmed.
+  - Round 1, finding 5 (NOTE): section 7 fits the four steps and attributes atomhood to the selector, not the action; it suggested naming the selector postulate by file name. **Rejected.** The first use of the selector links to the glossary; a repository path in the prose would break the rule of names, not codes.
+  - Round 1, finding 6 (NOTE): the provenance sentence (PySCF and a research script, not the QTAIM C library) is correct and QTAIM names only the library; it suggested adding the PySCF version. **Rejected.** The sentence is unchanged and the version is not part of this change or of the package.
+  - Round 1, finding 7 (NOTE): the one reference (Bader 1990) is correct. **No change.** Confirmed.
+  - Round 1, finding 8 (NOTE): the caveat on the basis artifact (the sign change of g in the far tail) is clear and cautious. **No change.** Unchanged apart from American spelling; confirmed.
+  - Round 1, finding 9 (NOTE): the American spellings and the AIM naming follow the rules. **No change.** Confirmed.
+  - Round 1, finding 10 (NOTE): the sentence "The balance law below holds for any moving region, and the selector supplies the surface that bounds this one" is consistent with the register; it offered an optional elaboration. **Rejected.** The sentence is already specific; the elaboration repeats it.
+- The reviewer re-derived the state, the density, the current, the continuity equation, the Reynolds identity and the velocity formula; it could not recompute the numerical tables, which rest on the reviews already recorded above.
+- **What the reviewer could not check:** it cannot open links or run commands, so it did not follow links, build the page, open the drawings (elided in its package) or run the Lean proofs (it saw statement excerpts); it checks numbers only against the data in the package, which holds the page's own text and no archived calculations. The guard report supplied the mechanical checks (XML, build, links, spelling, joined words).
