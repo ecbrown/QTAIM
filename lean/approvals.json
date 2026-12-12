@@ -1107,6 +1107,15 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "fa8e0cb6e91ed14f39c5f102c5a023c199fbb89b6aa6b8534cee72bcb005742c": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.conditional_density_uniqueness",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: conditional theorem + 4th postulate for FP-25, marked Yellow."
     }
   }
 }

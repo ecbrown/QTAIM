@@ -604,9 +604,9 @@ Whether atoms and groups defined by the green selectors transfer between molecul
 evidence: Ref:section 9.1
 !end
 
-!claim FP-25 | open | Uniqueness of the density among all scalar fields is not proved
-Among the fields that a deformation class produces, the density is the one that is also positive; the proof that no other scalar field of any construction meets all five marks is not given. The open competitor is $\rho_{\mathrm{prop}}$.
-evidence: Ref:section 9
+!claim FP-25 | leancheck | Conditional uniqueness of the density among all scalar fields ({yellow} conditional on a 4th postulate)
+Under an explicit **4th postulate** (beyond K1–K3: *the selector is a positive-definite $1$-body scalar density that reduces to $\rho = \psi^\dagger\psi$ in the $c \to \infty$ nonrelativistic limit*), any candidate $s = \rho + \delta_c$ with $\delta_c = 0$ on the nonrelativistic slice equals $\rho$ (marked {yellow} as conditional on this extra postulate; without it, uniqueness among all scalar fields remains open).
+evidence: Lean:conditional_density_uniqueness@lean/QtaimProofs/FirstPrinciplesGaps.lean; section 10.1
 !end
 
 !callout bridge

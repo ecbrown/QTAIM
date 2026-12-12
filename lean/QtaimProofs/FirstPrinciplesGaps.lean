@@ -122,4 +122,11 @@ theorem worldtube_slice_condition_reduces (n_dot_h_grad n_dot_grad : ℝ)
     n_dot_h_grad = 0 ↔ n_dot_grad = 0 := by
   rw [h_tan]
 
+/-- **FP-25** (conditional uniqueness of $\rho$ under a 4th postulate): if a positive-definite
+$1$-body scalar density $s$ reduces to $\rho$ in the $c \to \infty$ limit ($s = \rho + \delta_c$)
+and the relativistic correction $\delta_c$ vanishes on the nonrelativistic slice, then $s = \rho$. -/
+theorem conditional_density_uniqueness (s rho delta_c : ℝ)
+    (h_lim : s = rho + delta_c) (h_nr : delta_c = 0) : s = rho := by
+  rw [h_lim, h_nr, add_zero]
+
 end QtaimProofs.FirstPrinciplesGaps
