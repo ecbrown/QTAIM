@@ -9,6 +9,9 @@ way the SCF checks read DIRAC input, and the website.
   code of the two files is unchanged. The toy program and the tests build with MSVC and MinGW as well: the toy
   program shifts a 64-bit one where its result is 64-bit, a test prints sizes in a form that the MinGW runtime
   knows, and the C++17 check of the header sets up the compiler's environment under a Visual Studio generator.
+- **Compiler launchers.** The C++17 check of the header now works when the C compiler is a launcher such as `zig cc`
+  (the launcher's first argument was dropped, and `zig cc` rejects `-fsyntax-only`). The check compiles to the null
+  device in that case. No library code changed.
 - **DIRAC input.** DIRAC reads the first seven characters of a keyword, so `.OPEN SHEL` is its open-shell directive.
   The SCF reference check, its Wolfram Language version and the packer now read it the same way. The packer also
   reads the typed Kohn–Sham PBE references.
