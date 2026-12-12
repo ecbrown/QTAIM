@@ -346,7 +346,7 @@ if(QTAIM_ENABLE_WOLFRAM)
     endforeach()
 
     # The DIRAC SCF reference verifier (wolfram/QTAIMDiracSCF.wl), one test per feature, each on fixtures that the script writes
-    foreach(qtaim_scf_case unfold typing receipt verify refusals kspbe)
+    foreach(qtaim_scf_case unfold typing receipt verify refusals wfxreader ckreader kspbe)
       add_test(
         NAME stack3_wolfram_dirac_scf_${qtaim_scf_case}
         COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
