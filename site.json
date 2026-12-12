@@ -508,11 +508,15 @@
       "edits": [
         [
           ", is the condition that defines Bader's atom, where ",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
         ],
         [
           ", dilations and Noether symmetries, then holds for atoms so defined.",
-          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
+          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
         ],
         [
           "and QTAIM IQA</title>",
@@ -644,15 +648,19 @@
       "edits": [
         [
           ", is the condition that defines Bader's curved atomic surface, where ",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface is that boundary. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface is that boundary. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
         ],
         [
           ", dilations and Noether symmetries then apply to atoms so defined.",
-          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
+          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
         ],
         [
           "making QTAIM IQA our primary regional energy partition going forward while Oviedo IQA",
           "making AIM IQA the primary regional energy partition while Oviedo IQA"
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
         ],
         [
           "and QTAIM IQA</title>",
@@ -792,7 +800,7 @@
       "edits": [
         [
           ", is the condition that defines Bader's atom; here the midplane",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. Here the midplane"
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. Here the midplane"
         ],
         [
           " satisfies it by mirror symmetry, and there ",
@@ -800,7 +808,11 @@
         ],
         [
           ". Schwinger's principle then holds for atoms so defined.",
-          ". Schwinger's principle gives balance laws for every region and does not choose the regions; for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
+          ". Schwinger's principle gives balance laws for every region and does not choose the regions; for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
         ],
         [
           "in nuclear centre of",
@@ -2039,6 +2051,14 @@
           "The zero-flux property of each atom, checked as the volume integral of ∇²ρ over the atom (not the surface flux, which is zero by construction):"
         ],
         [
+          "Schwinger's principle holds for the atom alone, with the generator averaged over the atom",
+          "Schwinger's principle holds for the atom as it does for the whole system, with the generator averaged over the atom"
+        ],
+        [
+          "For one electron in a stationary state, ∇²ρ = 4(V − E)ρ at any critical point. At the bond point",
+          "For one electron in a real stationary state, ∇²ρ = 4(V − E)ρ at any critical point where ρ &gt; 0. At the bond point"
+        ],
+        [
           "colour the",
           "color the"
         ],
@@ -2272,6 +2292,10 @@
         [
           "For one electron in a stationary state, ∇ψ = 0 wherever ∇ρ = 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ:",
           "For one electron in a real stationary state, ∇ψ = 0 wherever ∇ρ = 0 and ρ &gt; 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ with ρ &gt; 0:"
+        ],
+        [
+          "For one electron, Bader's “closed-shell” sign ∇²ρ<sub>b</sub> &gt; 0 is exactly the forbidden case.",
+          "For one electron with ρ<sub>b</sub> &gt; 0, Bader's “closed-shell” sign ∇²ρ<sub>b</sub> &gt; 0 is exactly the forbidden case."
         ],
         [
           "Tunnelling Between",
@@ -2677,7 +2701,7 @@
         ],
         [
           " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell,\n    and three distinct scalar fields compete to define an atom: the laboratory charge density J⁰ = ψ†ψ, Hestenes' Lorentz-scalar proper\n    density ρ = |J|, and the Dirac scalar density σ = ψ̄ψ.",
-          " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell, so again the action leaves the atoms to a selector. The selector postulate takes the electron number density J⁰ = ψ†ψ in the rest frame of the nuclei. Hestenes' Lorentz-scalar proper density ρ = |J| and the Dirac scalar density σ = ψ̄ψ are the two other candidate selectors."
+          " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell, so again the action leaves the atoms to a selector. The selector postulate takes the electron number density J⁰ = ψ†ψ in the rest frame of the nuclei. Hestenes' Lorentz-scalar proper density |J| and the Dirac scalar density ψ̄ψ are the two other candidate selectors."
         ],
         [
           "<section class=\"panel\"><h2>The STA gap register</h2><div class=\"callout gap\" id=\"gaps\"></div></section>",
