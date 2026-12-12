@@ -96,22 +96,22 @@ register: F1
 plain: If the density of smooth enough real orbitals has zero normal derivative on the faces of a box, the integrals of K and of G over that box are equal.
 page: qa-zero-flux
 claim: Equality of the integrals of K and G under zero flux, shown for boxes only.
-
+headline: 54
 ## QtaimProofs.integral_lap_eq_flux
 plain: The integral of the Laplacian over a box equals the sum over directions of the difference of the face integrals of the normal derivative.
-
+headline: 55
 ## QtaimProofs.integral_lap_eq_zero
 register: F1
 plain: If a function is twice continuously differentiable everywhere and its normal derivative vanishes on every face of a rectangular box, the integral of its Laplacian over the box is zero.
 assumes: Twice continuously differentiable on all of space; a box with lower corner not above the upper corner.
 not: Anything about an atomic basin: a box is not one. Nuclear cusps are excluded.
-
+headline: 56
 ## QtaimProofs.lap
 plain: The sum of the second partial derivatives.
 
 ## QtaimProofs.lap_eq_laplacian
 plain: The coordinate Laplacian equals Mathlib's Laplacian on Euclidean space.
-
+headline: 59
 ## QtaimProofs.partialD
 plain: Partial derivative along one coordinate.
 
@@ -158,7 +158,7 @@ plain: The left side of the adjoint equation at a point.
 
 ## QtaimProofs.adjointOp_diracBar
 plain: Under the stated matrix condition with real potential, charge and mass, the adjoint side evaluated on psi^dagger gamma0 is the Dirac adjoint of the Dirac side.
-
+headline: 50
 ## QtaimProofs.diracBar
 register: C1
 plain: The Dirac adjoint psi^dagger gamma0.
@@ -169,16 +169,16 @@ plain: The symmetrised first-order Dirac Lagrangian density at a point.
 
 ## QtaimProofs.diracLagrangian_eq_half
 plain: For any data, the Lagrangian equals half of (phi contracted with the Dirac side plus the adjoint side contracted with psi).
-
+headline: 51
 ## QtaimProofs.diracLagrangian_eq_zero
 plain: If both equations hold at the point, the Lagrangian is zero there.
-
+headline: 52
 ## QtaimProofs.diracLagrangian_eq_zero_of_dirac
 demote: the candidate dirac_regional_lagrangian_zero contains it for every region
-plain: At one point: if the matrices satisfy (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, the potential, charge and mass are real, and the Dirac equation holds for psi and its derivative values, then the symmetrised first-order Lagrangian with psi^dagger gamma0 is zero there.
+plain: At one point: if the matrices satisfy (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, the potential, charge and mass are real, and the Dirac equation holds for psi and its derivative values, then the symmetrized first-order Lagrangian with psi^dagger gamma0 is zero there.
 assumes: Natural units; the derivative of psi^dagger gamma0 is taken as (derivative of psi)^dagger gamma0.
 not: That solutions exist, or how an atom should be bounded relativistically.
-
+headline: 53
 ## QtaimProofs.diracOp
 register: C1
 plain: The left side of the Dirac equation at a point.
@@ -441,13 +441,13 @@ demote: it supports headline 2 and can be supporting
 plain: The rank of a real symmetric matrix is the number of its positive eigenvalues plus the number of its negative eigenvalues, counted with multiplicity.
 assumes: Real symmetric matrices; exact arithmetic.
 not: How to decide numerically whether an eigenvalue is zero.
-
+headline: 61
 ## QtaimProofs.sigNeg_eq_numNeg
 plain: Mathlib's negative index equals the number of negative eigenvalues.
-
+headline: 62
 ## QtaimProofs.sigPos_eq_numPos
 plain: Mathlib's positive index of the quadratic form equals the number of positive eigenvalues.
-
+headline: 63
 ## QtaimProofs.toQuadraticForm_diagonal
 plain: The quadratic form of a diagonal matrix is the sum of squares weighted by its diagonal.
 
@@ -455,7 +455,7 @@ plain: The quadratic form of a diagonal matrix is the sum of squares weighted by
 plain: If H is a real symmetric matrix, P is invertible and P^T H P is symmetric, then both matrices have the same number of positive eigenvalues, the same number of negative eigenvalues and the same rank.
 assumes: Real square matrices of any finite size; exact arithmetic.
 not: That a change of coordinates acts on a Hessian in this way (the chain rule); anything about floating-point thresholds or a particular density.
-
+headline: 64
 ## QtaimProofs.density
 plain: The density: the sum of occupation times orbital squared.
 
@@ -473,16 +473,16 @@ register: F1
 plain: Take finitely many real orbitals with any real occupations on a finite-dimensional real space with a scalar product. At every point where each orbital is twice continuously differentiable, K minus G equals minus one quarter of the Laplacian of the density.
 assumes: Real orbitals; no vector potential; each orbital twice continuously differentiable at the point.
 not: Complex orbitals, a magnetic field, any wave equation, any integral over an atom.
-
+headline: 57
 ## QtaimProofs.kinetic_identity_one_orbital
 plain: The same identity written out for a single orbital with occupation one.
-
+headline: 58
 ## QtaimProofs.laplacian_density
 plain: The Laplacian of the density is the occupation-weighted sum of those products.
 
 ## QtaimProofs.laplacian_sq
 plain: At such a point the Laplacian of psi squared is 2 psi times the Laplacian of psi plus 2 times the squared gradient length.
-
+headline: 60
 ## QtaimProofs.Squared.DiracMatrices
 plain: The multiplication table of alpha, beta and Sigma, stated as hypotheses.
 
@@ -760,18 +760,17 @@ headline: 1
 ## QtaimProofs.Open.dirac_charge_balance_region
 register: E6, F1, F3
 plain: The same over any compact region, with the integral of div j in place of the surface flux.
-
+headline: 43
 ## QtaimProofs.Open.dirac_continuity
 register: E6, F1, F3
 plain: With Hermitian alpha_k and beta and real potentials, d_t J0 + div j = 0 where psi is differentiable and obeys the Dirac equation.
-
+headline: 24
 ## QtaimProofs.Open.dirac_regional_lagrangian_zero
 register: F1, F3
-plain: For any set of spacetime points and any measure, if psi is differentiable and obeys the Dirac equation at every point of the set, the integral over it of the symmetrised first-order Lagrangian density is zero.
+plain: For any set of spacetime points and any measure, if psi is differentiable and obeys the Dirac equation at every point of the set, the integral over it of the symmetrized first-order Lagrangian density is zero.
 assumes: Natural units, covariant form; (gamma^mu)^dagger gamma0 = gamma0 gamma^mu; real potential, charge and mass; the field differentiable and obeying the equation on the set.
 not: It says nothing that distinguishes one region from another: it selects no atom. No existence of solutions.
-candidate: yes
-
+headline: 45
 ## QtaimProofs.Open.dt
 plain: Time derivative on spacetime.
 
@@ -809,8 +808,7 @@ plain: S3 as a named hypothesis: basins measurable, almost disjoint, covering sp
 plain: For a selector satisfying S3, the integral of an integrable quantity over space is the sum of its integrals over the atoms.
 assumes: A selector whose basins satisfy S3 at the state; finitely many attractor labels; an integrable quantity.
 not: Whether S3 holds for J0 or any quantum selector; nothing about flux through the surfaces themselves.
-candidate: yes
-
+headline: 46
 ## QtaimProofs.Select.Selector.basin
 plain: The atom i: the basin of attractor i.
 
@@ -844,7 +842,7 @@ plain: The gradient of a twice continuously differentiable function is once cont
 
 ## QtaimProofs.Select.contDiff_j0
 plain: J0 is twice continuously differentiable.
-
+headline: 47
 ## QtaimProofs.Select.contDiff_phase
 plain: A phase change keeps a field twice continuously differentiable.
 
@@ -954,7 +952,7 @@ register: E1, E2, F1
 plain: Under the S5 hypotheses, if grad J0 . n_c = 0 at x for all large c and n_c tends to n, then grad(phi^dagger phi) . n = 0 at x.
 assumes: A family of twice continuously differentiable spinors indexed by c whose large part and first derivatives converge pointwise to those of a twice continuously differentiable two-spinor phi, whose small part tends to zero and has bounded first derivatives; normals n_c converging to n.
 not: The point x is fixed and must satisfy the condition for all large c; only this direction; no convergence of surfaces or basins; the convergence hypotheses are assumed, not derived from solutions.
-
+headline: 48
 @module QtaimProofs.Bridges
 register: none
 assumes: The hypotheses written in the statement.
@@ -982,23 +980,22 @@ register: C1
 plain: With Hermitian alpha_k and beta and beta squared 1, these matrices satisfy the condition used by the Lagrangian theorems.
 
 ## QtaimProofs.Bridge.lagrangian_zero_of_diracAt
-plain: On any set of spacetime points where the atomic-unit Dirac equation holds, the integral of the symmetrised first-order Lagrangian density, written covariantly, is zero, for any measure.
+plain: On any set of spacetime points where the atomic-unit Dirac equation holds, the integral of the symmetrized first-order Lagrangian density, written covariantly, is zero, for any measure.
 register: B4, C1, F1, F3
-
+headline: 19
 ## QtaimProofs.Bridge.j0_eq_density
 plain: The J0 of a selector state is the layer-0 density of the four-component spinor made of its two parts.
-
+headline: 31
 ## QtaimProofs.Open.dirac_charge_balance_translating_box
 plain: For a once continuously differentiable Dirac field obeying the equation, the content of psi^dagger psi in a uniformly translating box changes at the flux of v psi^dagger psi - c psi^dagger alpha psi.
 register: E6, F1, F3
-
+headline: 44
 ## QtaimProofs.Select.zero_flux_limit_moving
 plain: If grad J0 converges locally uniformly to grad(phi^dagger phi), points x_c tend to x, normals n_c tend to n and grad J0(x_c) . n_c = 0 for all large c, then grad(phi^dagger phi)(x) . n = 0.
 assumes: Locally uniform convergence of grad J0, assumed and not derived; twice continuously differentiable spinors; the convergent points and normals.
 not: One direction only: not that every zero-flux surface of phi^dagger phi is a limit, no convergence of surfaces or basins, not that phi solves a wave equation or that such a family comes from solutions. No point nuclei.
 register: E1, E2, F1, S5
-candidate: yes
-
+headline: 49
 ## QtaimProofs.Select.decayingState_locally_uniform
 plain: The family with small part of order 1/c has locally uniformly convergent grad J0.
 register: S5
@@ -1488,7 +1485,7 @@ plain: A bilinear form expanded in the standard basis.
 
 ## QtaimProofs.Core.hessianMatrix_comp_of_critical
 plain: At a critical point the Hessian of f after phi is J transpose times the Hessian of f times J.
-
+headline: 32
 ## QtaimProofs.Core.critical_comp_iff
 plain: With invertible Jacobian, x is critical for f after phi exactly when phi x is critical for f.
 
@@ -2868,11 +2865,11 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 ## QtaimProofs.DiracStress.energy_balance
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t u + div S = -sum_j j_j E_j, j the number current.
-
+headline: 39
 ## QtaimProofs.DiracStress.momentum_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t g_i + sum_j d_j Pi_ij equals the Lorentz force density.
-
+headline: 40
 ## QtaimProofs.DiracStress.momentum_balance_transposed
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t (S_i / c^2) + sum_j d_j Pi_ji equals the same force density.
@@ -2917,8 +2914,7 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 
 ## QtaimProofs.DiracStress.spin_balance
 plain: On solutions at a point: d_t s_ij + sum_k d_k sigma_ijk = Pi_ij - Pi_ji.
-candidate: yes
-
+headline: 41
 ## QtaimProofs.DiracStress.energy_flux_eq
 plain: On solutions at a point: S_i / c^2 = g_i + sum_k d_k s_ik.
 
@@ -2938,7 +2934,7 @@ plain: On solutions near a point: d_t u + div (c^2 G) = -j.E, G the symmetrised 
 ## QtaimProofs.DiracStress.angular_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: orbital plus spin angular momentum of the canonical tensor is balanced by the moment of the Lorentz force.
-
+headline: 37
 ## QtaimProofs.DiracStress.angular_balance_symmetric
 register: A3, C1, E4, E6, F1
 plain: On solutions: the moment of the symmetrised momentum alone is balanced by the moment of the Lorentz force.
@@ -2994,8 +2990,8 @@ plain: Total energy with flux c^2 times total symmetrised momentum density: sour
 
 ## QtaimProofs.DiracStress.closed_conservation
 register: A3, C1, D1, E4, E6, F1
-plain: Where the external sources vanish at the point, total symmetrised momentum and total energy are locally conserved.
-
+plain: Where the external sources vanish at the point, total symmetrized momentum and total energy are locally conserved.
+headline: 38
 ## QtaimProofs.DiracStress.contDiff_Dk
 plain: Supporting: a step used in this module; the Lean statement is the content.
 
@@ -3092,10 +3088,10 @@ plain: Box at rest: d/dt of field momentum is the face flux of the Maxwell stres
 
 ## QtaimProofs.DiracStress.total_force_box
 register: A3, B2, C1, D1, E4, E5, E6, F1
-plain: For a c-number Dirac field of charge -1, with c not zero, Hermitian alpha and beta obeying the Dirac multiplication table, and twice continuously differentiable spinor and potentials, on a box at rest where the Dirac equation holds near every point and Maxwell equations hold with the electron and external sources (the external charge and current are unrestricted functions, so Maxwell equations here define them and constrain neither the potentials nor the spinor): each component of the total momentum in the box (symmetrised matter tensor plus field) changes at minus the integral of the Lorentz force on the external sources, minus the flux of (symmetrised matter flux minus Maxwell stress) through the faces.
+plain: For a c-number Dirac field of charge -1, with c not zero, Hermitian alpha and beta obeying the Dirac multiplication table, and twice continuously differentiable spinor and potentials, on a box at rest where the Dirac equation holds near every point and Maxwell equations hold with the electron and external sources (the external charge and current are unrestricted functions, so Maxwell equations here define them and constrain neither the potentials nor the spinor): each component of the total momentum in the box (symmetrized matter tensor plus field) changes at minus the integral of the Lorentz force on the external sources, minus the flux of (symmetrized matter flux minus Maxwell stress) through the faces.
 assumes: As stated. Departs from the C2 default (one c-number spinor, no projector, its own field acts on it) and from the C3 default (full classical self-field, not Dirac-Coulomb-Breit).
-not: That Maxwell equations restrict anything here (coupled_with_free_sources); that the symmetrised tensor is preferred (E5 is a default); gauge independence (D2); derivation from an action; moving or curved regions; atoms; existence of solutions.
-
+not: That Maxwell equations restrict anything here (coupled_with_free_sources); that the symmetrized tensor is preferred (E5 is a default); gauge independence (D2); derivation from an action; moving or curved regions; atoms; existence of solutions.
+headline: 42
 ## QtaimProofs.DiracStress.total_torque_box
 register: A3, C1, D1, E4, E6, F1
 plain: Open box, matter and field: d/dt of the moment of total symmetrised momentum is minus the integrated moment of force on external sources minus the face flux.
@@ -6402,7 +6398,7 @@ plain: Every point of positive density has a trajectory that ends at a critical 
 
 ## QtaimProofs.Basins.ae_basin_peak
 plain: S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
-
+headline: 30
 ## QtaimProofs.Basins.unimodal_basin
 plain: Unimodal densities (this includes radially decreasing ones, and one dimension): if a is the only critical point where ρ is positive, then every point of positive density lies in the basin of a.
 
@@ -6838,7 +6834,7 @@ plain: On a measurable region invariant under the gradient flow the Laplacian in
 
 ## QtaimProofs.BasinInt.basin_integral_laplacian
 plain: The same on a basin of the gradient flow.
-
+headline: 25
 ## QtaimProofs.BasinInt.schwartz_gradient_apply
 plain: Components of the gradient of a Schwartz function.
 
@@ -6847,7 +6843,7 @@ plain: A Schwartz function has a bounded Lipschitz C1 gradient, and gradient and
 
 ## QtaimProofs.BasinInt.schwartz_basin_integral_laplacian
 plain: For every Schwartz function and every point, the Laplacian integrates to zero over the basin of the point.
-
+headline: 29
 ## QtaimProofs.BasinInt.hasSum_basin_integral
 plain: Over countably many basins that cover space up to measure zero the integrals of an integrable function add to the whole.
 
@@ -6880,7 +6876,7 @@ plain: The integral of a fixed integrable function over the carried region is co
 
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow
 plain: Reynolds transport at time zero for any measurable set carried by the flow: the rate is the integral over the set of div(theta V).
-
+headline: 26
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow_time
 plain: The same with a time dependent integrand differentiable in the mean.
 
@@ -6898,7 +6894,7 @@ plain: Basins of a translated function are translated basins.
 
 ## QtaimProofs.BasinInt.hasDerivAt_translating_basin
 plain: Rate of change of the content of a basin of a rigidly translating density.
-
+headline: 27
 @module QtaimProofs.BasinIntState
 register: C6, E1, E4, F1, F3
 assumes: Smooth wave functions on all space, a density with bounded Lipschitz gradient, the integrability written in each statement.
@@ -9640,17 +9636,17 @@ origin: ours (written for this repository by an AI agent from Mathlib's API; not
 plain: Supporting: a trajectory of a tame field follows its flow at every later time.
 
 ## QtaimProofs.Determination.mem_iff_mem_basin
-plain: Supporting: let a field be tame (once continuously differentiable, bounded and Lipschitz on all of space), let Omega be an open region that no solution enters or leaves, a a point of Omega, and P a set of points such that every point of P in the closure of Omega equals a. Then a point whose trajectory tends to some point of P lies in Omega exactly when its trajectory tends to a.
+plain: let a field be tame (once continuously differentiable, bounded and Lipschitz on all of space), let Omega be an open region that no solution enters or leaves, a a point of Omega, and P a set of points such that every point of P in the closure of Omega equals a. Then a point whose trajectory tends to some point of P lies in Omega exactly when its trajectory tends to a.
 assumes: A tame field; an open region that no solution enters or leaves, containing a; every point of P in its closure equal to a.
 register: F1
 not: That a region bounded by a surface of zero flux is invariant; that P contains the maxima of any density; anything about points whose trajectories tend to no point of P. An independent review gave counterexamples when openness near a, invariance in both directions of time, the closure condition or coverage is dropped.
-
+headline: 36
 ## QtaimProofs.Determination.ae_mem_iff_mem_basin
-plain: Supporting: with the hypotheses of mem_iff_mem_basin, if almost every point has a trajectory tending to some point of P, the region and the basin of a agree almost everywhere.
+plain: with the hypotheses of mem_iff_mem_basin, if almost every point has a trajectory tending to some point of P, the region and the basin of a agree almost everywhere.
 assumes: As mem_iff_mem_basin, and coverage almost everywhere (register S3).
 register: F1, S3
-not: That any density meets the coverage hypothesis: ae_basin_peak gives it for a density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density, and shell_not_partition shows a state whose finitely many labelled nuclear basins do not cover space.
-
+not: That any density meets the coverage hypothesis: ae_basin_peak gives it for a density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density, and shell_not_partition shows a state whose finitely many labeled nuclear basins do not cover space.
+headline: 33
 ## QtaimProofs.Determination.ae_unique
 plain: Two regions of the kind in mem_iff_mem_basin around the same point a agree almost everywhere when almost every point has a trajectory tending to some point of P: the region is determined up to a set of measure zero.
 assumes: As ae_mem_iff_mem_basin, for both regions.
@@ -9669,11 +9665,11 @@ headline: 16
 not: That a maximum of a density is attracting (true at a nondegenerate maximum, register F6, not shown here); that every peak in the sense of the peaks set is a maximum (an independent review gave a smooth decaying density whose peak at the origin is not a local maximum and has a basin that is not open).
 
 ## QtaimProofs.Determination.j0_atom_determined
-plain: Supporting: take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E9) enters no hypothesis.
+plain: take a Dirac state whose J0 = psi^dagger psi, the electron number density, is positive almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient field. Peaks here are the critical points at positive density where no direction has positive curvature; they need not be maxima. An open region that no ascent of J0 enters or leaves, containing a, in whose closure every peak equals a, agrees almost everywhere with the basin of a. The physical reading of J0 (B2, C1, D1, E6, E9) enters no hypothesis.
 assumes: J0 of two twice continuously differentiable two-component fields, positive almost everywhere, vanishing at infinity, with countably many critical points at positive density; a tame gradient field; an open invariant region containing a, in whose closure every peak equals a.
 register: E2, F1, S2, S3
-not: That the fields solve the Dirac equation; that any molecular state meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that every peak is a maximum (a partition labelled by maxima is proved separately under Morse nondegeneracy, j0_allPeak_partition); that a region bounded by a surface of zero flux is invariant; the nuclear rest frame for moving nuclei. For general states a labelled nucleus with nonzero gradient has an empty basin and cannot satisfy these hypotheses.
-
+not: That the fields solve the Dirac equation; that any molecular state meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that every peak is a maximum (a partition labeled by maxima is proved separately under Morse nondegeneracy, j0_allPeak_partition); that a region bounded by a surface of zero flux is invariant; the nuclear rest frame for moving nuclei. For general states a labeled nucleus with nonzero gradient has an empty basin and cannot satisfy these hypotheses.
+headline: 22
 ## QtaimProofs.Determination.j0_selector_atom_determined
 plain: Under the hypotheses of j0_atom_determined, a region containing nucleus i, in whose closure every peak of J0 equals that nucleus, agrees almost everywhere with the atom that the J0 selector gives nucleus i.
 assumes: As j0_atom_determined, with the region containing nucleus i.
@@ -9685,11 +9681,11 @@ not: As j0_atom_determined; the nuclear positions serve as labels only.
 plain: Supporting: the field x -> c x_0 e_0.
 
 ## QtaimProofs.Determination.divg_linearField
-plain: Supporting: in positive dimension the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
-
+plain: in positive dimension the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
+headline: 34
 ## QtaimProofs.Determination.hasDerivAt_add_const_iff
-plain: Supporting: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
-
+plain: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
+headline: 35
 ## QtaimProofs.Determination.exists_const_regional_value
 plain: For a fixed region of finite positive volume and a Lagrangian density integrable on it, a constant can be added to the density so that its integral over the region takes any given value. In positive dimension the constant is a divergence (divg_linearField), and on the fixed region it changes no field variation (hasDerivAt_add_const_iff); variations that move the region are changed, by the constant times the change of volume.
 assumes: A region of finite positive volume; a Lagrangian density integrable on it.
@@ -9714,19 +9710,19 @@ plain: For the periodic density rho = 2 + cos x on the line, both [-pi, pi] (the
 assumes: The periodic model density 2 + cos x on the line.
 register: E1
 not: Anything in three dimensions or about a decaying molecular density; that the stronger determination conditions fail (they do not).
-
+headline: 20
 ## QtaimProofs.Determination.pointwise_flux_zero_boundary_peak
 plain: For rho = 2 + cos x, rho' vanishes at 0, at pi and at -pi, and 0 is a maximum: [0, pi] has zero flux at both ends while holding a maximum on its boundary.
 assumes: The periodic model density 2 + cos x on the line.
 register: E1
 not: Anything in three dimensions or about a decaying molecular density; a one-dimensional periodic model only.
-
+headline: 21
 ## QtaimProofs.Determination.regional_value_zero_of_vanishing
 plain: If a Lagrangian density vanishes on a set K, every region inside K has regional value zero.
 assumes: A density vanishing on K; a region inside K.
 register: B4
-not: The full Maxwell-matter action, whose Maxwell term does not vanish on solutions; the vanishing of field variations (the linearised integral and a boundary-current flux remain, see QtaimProofs.Action); that the Dirac matter Lagrangian vanishes on solutions, which is Bridge.lagrangian_zero_of_diracAt; the Dirac reading (C1) enters no hypothesis here.
-
+not: The full Maxwell-matter action, whose Maxwell term does not vanish on solutions; the vanishing of field variations (the linearized integral and a boundary-current flux remain, see QtaimProofs.Action); that the Dirac matter Lagrangian vanishes on solutions, which is Bridge.lagrangian_zero_of_diracAt; the Dirac reading (C1) enters no hypothesis here.
+headline: 23
 @module QtaimProofs.SurfaceLaw
 register: none
 assumes: A real inner product space; a rule taking a field value and a gradient to a vector.
@@ -9907,11 +9903,11 @@ plain: Supporting: the statement of basin_boundary_gradient_flux_zero for rho = 
 register: B2, C1, E1, E2, F1
 
 ## QtaimProofs.BasinInt.j0_allPeak_partition
-plain: Supporting: for the J0 of a Dirac state that is positive almost everywhere, tends to zero at infinity and has every critical point of positive density nondegenerate, the basins of its peaks, labeled by the peaks themselves, are Borel sets, are pairwise disjoint and cover almost every point.
+plain: for the J0 of a Dirac state that is positive almost everywhere, tends to zero at infinity and has every critical point of positive density nondegenerate, the basins of its peaks, labeled by the peaks themselves, are Borel sets, are pairwise disjoint and cover almost every point.
 assumes: J0 of a Dirac state; positive almost everywhere; tending to zero at infinity; nondegenerate critical points wherever the density is positive (Morse).
 not: That any molecular state meets the hypotheses; that a peak is nuclear; that a basin has positive volume; surfaces and zero flux; point nuclei.
 register: B2, C1, E2, F1, F6, S3
-
+headline: 28
 @module QtaimProofs.TwoCentreBoundary
 register: F1
 assumes: The explicit smooth two-center density twoDensity of BasinsExamples, exp(-((x0^2 - 1)^2 + x1^2 + x2^2)), and trajectories of its gradient flow as defined in BasinsFlow.
