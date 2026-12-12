@@ -280,7 +280,8 @@ static int32_t qtaim_cps_source_failure(qtaim_cp_search_report *rep, int32_t cod
     return (code < 0) ? code : QTAIM_ERR_ARG;
 }
 
-/* Largest density on a mesh over the six faces of the box */
+/* Largest density on a mesh over the six faces of the box. The main thread walks the mesh in a fixed order, one point after
+ * another, so the count of the points that the screen refused needs no reduction. */
 static int32_t qtaim_cps_box_faces(const qtaim_density_source *src, const double lo[3], const double hi[3],
                                    double *scratch, double *rho_max, qtaim_cps_ext *ext)
 {
@@ -334,6 +335,7 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
             free(filtered);
             return QTAIM_ERR_NOMEM;
         }
+        memset(ok, 1, (size_t)n); /* a slot that no worker wrote stays admitted: the filter may make the search cheaper, never lose a seed */
         jb->seeds = s->xyz;
         jb->admitted = ok;
         qtaim_parallel_for(ctx, n, qtaim_cps_admit_worker, jb);
