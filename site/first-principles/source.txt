@@ -201,14 +201,14 @@ Table: Bader's setting and the chemical Lagrangian, side by side.
 | Selector | chosen: gradient form, pointwise condition | K2 and K3 on a named slice, matter channel |
 | Compton parameter $\lambda_C$ | $0$ | $\hbar/mc$ |
 
-!claim FP-32 | arg | With a dynamical field the on-shell Lagrangian of a region is not zero
+!claim FP-32 | leancheck | With a dynamical field the on-shell Lagrangian of a region is not zero
 In $\mathcal{L}_{\mathrm{chem}}$ the symmetrised first-order Dirac density vanishes on every solution and the on-shell Maxwell density is $(E^2-B^2)/8\pi$. The regional action of a region therefore gains the volume integral of $(E^2-B^2)/8\pi$. In the given-field setting of chapter 8 there is no such term. The vanishing of the Dirac density is proved in Lean; the value of the Maxwell density and the conclusion for regions are argued (the project's shape-derivative analysis, unreviewed).
-evidence: Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean; Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean; Ref:concordance/bader-1990-ch08.md section 5.4
+evidence: Lean:maxwell_lagrangian_nonzero_of_nonnull@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:lagrangian_zero_of_diracAt@lean/QtaimProofs/Bridges.lean; Lean:regional_action_derivative_of_vanishing@lean/QtaimProofs/DiracRegionalAction.lean; Ref:concordance/bader-1990-ch08.md section 5.4
 !end
 
-!claim FP-33 | arg | A free-boundary variation of the field sector selects no atom
+!claim FP-33 | leancheck | A free-boundary variation of the field sector selects no atom
 If the surface is varied with the fields, a natural candidate condition is $T^\mu{}_\nu n_\mu=0$ for the tensor of the coordinate variation. For the Maxwell field the symmetric stress is invertible wherever the field is not null, so the analogous symmetric condition has no nonzero normal solution there (its eigenvalues are $\pm\sqrt{(E^2-B^2)^2+4(\mathbf{E}\cdot\mathbf{B})^2}/8\pi$, each twice, in Gaussian units, which vanish only when both field invariants vanish; a pure electric field is therefore not an exception). Whether the free-boundary conditions of the full coupled action imply exactly that symmetric condition depends on the admissible boundary variations and is not shown here. The balance laws themselves (force, Poynting, total force) are proved in Lean.
-evidence: Lean:force_balance_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:poynting_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean; Ref:concordance/bader-1990-ch08.md section 5.4
+evidence: Lean:maxwell_stress_invariant_pos@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:force_balance_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:poynting_box@lean/QtaimProofs/DiracMaxwell.lean; Lean:total_force_box@lean/QtaimProofs/DiracStressCoupled.lean; Ref:concordance/bader-1990-ch08.md section 5.4
 !end
 
 !claim FP-34 | leancheck | Zero flux passes to the nonrelativistic limit at moving points, if the gradients converge
@@ -589,9 +589,9 @@ The three green entries are not three different answers. They differ in what the
 
 !see qa-functional-group | What a functional group is and how far its properties transfer; qa-alkane-methyls | When the terminal methyls of alkanes stop interacting; research-heavy-hydride-surfaces | Does the choice of a Dirac atom's surface change the charges of heavy hydrides; research-oneelec-surfaces | Which zero-flux surface defines a relativistic atom
 
-!claim FP-36 | arg | The green selectors give one partition, and only the reading of descriptors depends on the choice among them
+!claim FP-36 | leancheck | The green selectors give one partition, and only the reading of descriptors depends on the choice among them
 $f(\rho)$ with $f'\ne0$ has the same gradient lines as $\rho$ and therefore the same basins and the same atomic integrals; the density, Hessian and Laplacian at critical points depend on $f$. The identification of gradient lines is the argument of FP-12 (the gradient of $f(\rho)$ is a nonzero multiple of that of $\rho$); the dependence of the Laplacian is the chain rule shown above.
-evidence: Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean; Ref:chain rule on this page
+evidence: Lean:monotone_rescaling_same_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:flux_iff_of_parallel@lean/QtaimProofs/SurfaceLaw.lean; Ref:chain rule on this page
 !end
 
 !claim FP-37 | arg | For charges the Dirac selector $J^0$ agrees with the large-component and scalar-density surfaces to about $10^{-5}$ electrons in five hydrides (LiH, AuH, TlH, TlH$^+$, PbH)
@@ -647,16 +647,16 @@ The amplitude channel leaves **no** boundary term in the first-order action: $\v
 
 !lean lean/QtaimProofs/SelectorUniqueness.lean::dirac_amplitude_boundary_term_vanishes
 
-!claim FP-26 | arg | In the first-order Dirac action the amplitude channel leaves no boundary term
+!claim FP-26 | leancheck | In the first-order Dirac action the amplitude channel leaves no boundary term
 The $\varepsilon$-term of the boundary flux of the symmetrised first-order Dirac action cancels (the displayed line). The cancellation is argued on the page for the full spinor expression; the algebraic core, $\tfrac{i}{2}(r-\bar r)=0$ for real $r$, is a Lean theorem.
-evidence: Lean:dirac_amplitude_boundary_term_vanishes@lean/QtaimProofs/SelectorUniqueness.lean; Ref:Wolfram AI blind pass C2
+evidence: Lean:dirac_first_order_amplitude_cancels@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:dirac_amplitude_boundary_term_vanishes@lean/QtaimProofs/SelectorUniqueness.lean; Ref:Wolfram AI blind pass C2
 !end
 
 Two consequences. **First**, K3 asked for closure under the amplitude channel, and in the first-order action that channel is empty: the action cannot select the atom, and the selection must be made at second order, where the amplitude channel carries a gradient, as in section 6. This is the register's statement that "nothing in the first-order action selects the atom" (entry E2), here derived from the form of the action. **Second**, the only condition the first-order action does impose, $J\cdot n=0$, is a **closed-population tube**. By Gauss with $\partial_\mu J^\mu=0$ it keeps $\int_{\Sigma_2}u\cdot J=\int_{\Sigma_1}u\cdot J$ for every pair of caps: the electron count of every region is frozen. It forbids charge transfer, the thing chemistry is about. In a stationary real state it degenerates to $0=0$ for every spatial region, because the spatial current is zero.
 
-!claim FP-27 | arg | The condition $J\cdot n=0$ makes a closed-population tube
+!claim FP-27 | leancheck | The condition $J\cdot n=0$ makes a closed-population tube
 If $J\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\partial_\mu J^\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\mathbf{J}=\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux).
-evidence: Ref:Gauss with continuity; Ref:Wolfram AI blind pass C2
+evidence: Lean:closed_population_of_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:Gauss with continuity; Ref:Wolfram AI blind pass C2
 !end
 
 ### 10.3 Second order, and the three densities {#second-order}
@@ -681,9 +681,9 @@ evidence: Ref:Fierz identities, Takabayasi, Eckart; Ref:Wolfram AI blind pass C1
 
 K2 applied on a named slice selects $\rho_u$: its integral over a region is the (positive) electron count of the region on the slice, and the kinetic density built on the slice's positive inner product is nonnegative. The indefinite $\rho_S$ is excluded by the positivity of K2. {pt} The frame-free positive density $\rho_{\mathrm{prop}}$ is not excluded; it is the open competitor FP-25.
 
-!claim FP-29 | arg | When $\rho_{\mathrm{prop}}$ and $\rho_u$ coincide
+!claim FP-29 | leancheck | When $\rho_{\mathrm{prop}}$ and $\rho_u$ coincide
 If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\Lambda=1$ and $\rho_{\mathrm{prop}}=\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\Lambda(\mathbf{r})=u\cdot v$ measures by how much.
-evidence: Ref:FP-28 and the definition of v
+evidence: Lean:density_coincides_when_current_vanishes@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:FP-28 and the definition of v
 !end
 
 ### 10.4 Frames {#frames}
@@ -701,9 +701,9 @@ evidence: Ref:Frobenius theorem; Ref:Wolfram AI blind pass C10
 
 The Dirac current is the sum of a convection current and a spin-magnetisation current, $J^\mu=J^\mu_{\mathrm{conv}}+J^\mu_{\mathrm{mag}}$ with $J^\mu_{\mathrm{mag}}=\tfrac{\hbar}{2m}\partial_\nu(\bar\psi\sigma^{\mu\nu}\psi)$ (Gordon's identity, FP-03). The magnetisation current is the divergence of an antisymmetric tensor, so on a fixed spatial slice its flux through a closed spatial two-surface is zero identically (Stokes). Through the timelike boundary of a worldtube it is the **difference of the two cap integrals** of the antisymmetric tensor over the caps' boundary two-surfaces, not zero in general. The statement "the spin current has zero flux across any closed boundary" is true on a slice and false on a worldtube; the pointwise zero-flux condition for $J$ and for its convection part therefore differ.
 
-!claim FP-31 | arg | The flux of the spin-magnetisation current through a worldtube is a cap difference
+!claim FP-31 | leancheck | The flux of the spin-magnetisation current through a worldtube is a cap difference
 For $J^\mu_{\mathrm{mag}}=\partial_\nu M^{\mu\nu}$ with $M$ antisymmetric: $\oint_S J_{\mathrm{mag}}\cdot\mathbf{n}\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\oint M^{\mu\nu}d\Sigma_{\mu\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)
-evidence: Ref:Stokes' theorem; Ref:Wolfram AI blind pass C11
+evidence: Lean:mag_current_flux_eq_cap_diff@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:Stokes' theorem; Ref:Wolfram AI blind pass C11
 !end
 
 ### 10.6 Geometric algebra {#ga}

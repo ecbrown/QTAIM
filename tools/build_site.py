@@ -429,6 +429,7 @@ def render_nav(site, active_section=None, prefix="", crumb=None, text_slug=None,
         sec = sections[sid]
         cur = ' aria-current="page"' if sec["id"] == active_section else ""
         links.append(f'<a href="{prefix}{sec["slug"]}/"{cur}>{html.escape(sec["nav"])}</a>')
+    links.append(f'<a href="{prefix}first-principles/">First Principles</a>')
     if glossary:
         links.append(f'<a href="{prefix}{glossary}/">Glossary</a>')
     if text_slug:
