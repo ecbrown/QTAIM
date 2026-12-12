@@ -14,13 +14,13 @@
   {
    "name": "bg-calculus-of-variations-1",
    "page": "bg-calculus-of-variations",
-   "sha256": "daf6e73beebf69310516103dd61bf762e90b1d6016ce417c0b4693f8d60cf850",
+   "sha256": "db8dc771941cd787e985b4e17d2e8e98a2ba1ba8c8038701cc9e4789fde420eb",
    "original_aria": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "label": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "style": "",
    "tex": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.tex",
    "svg": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.svg",
-   "tex_sha256": "da19b2415048b4d825a322ae077b9d61d68a1bc2f2537494ddabb730bd2faadf"
+   "tex_sha256": "04bd275aa43fbdffd87d006e2b8516014af1493bba13a35f175813eae4c46e37"
   },
   {
    "name": "bg-calculus-of-variations-3",
