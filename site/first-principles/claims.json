@@ -509,7 +509,7 @@
     "Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean",
     "Ref:Wolfram AI blind pass C5"
    ],
-   "statement": "In three dimensions the value of $\\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\\tfrac12$, and it equals $4\\xi_3$ where $\\xi_3=\\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). Why the two criteria agree is not explained.",
+   "statement": "In three dimensions the value of $\\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\\tfrac12$, and it equals $4\\xi_3$ where $\\xi_3=\\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). In $d$ spatial dimensions, the Beltrami shift $\\operatorname{inc}(\\rho\\mathbf{I}_d)=\\Delta\\rho\\,\\mathbf{I}_d-\\nabla\\nabla\\rho$ has trace $(d-1)\\Delta\\rho$, so canceling the $\\Delta\\rho$ virial defect requires $\\alpha_d^{\\mathrm{virial}}=1/(d-1)$, whereas the conformal coupling $\\xi_d=(d-2)/[4(d-1)]$ gives $4\\xi_d=(d-2)/(d-1)$; they coincide if and only if $d-2=1$, i.e. uniquely at $d=3$.",
    "proved_in_lean_approved": false
   },
   {

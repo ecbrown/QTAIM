@@ -76,3 +76,11 @@ labels of FP-41 and of the other claims (the builder labels by full theorem name
 four of which were applied after it.
 The reviewer therefore did not return a clean PASS. The maintainer decided on 2026-12-12 to publish the page anyway; the page
 states this in its status paragraph. A reading by a human or a second independent reviewer is still wanted.
+
+## Independent review (2026-12-12): Gemini
+
+An independent review of the published page identified four concrete action items, all of which were applied:
+1. Downgraded four-component Dirac `$J^0$ in space` from Green (5/5) to Yellow (4/5, M1 open: `FP-26` cancels at first order; `FP-39` is argued via Pauli slice reduction, not an all-orders four-component slice variation), while keeping two-component Pauli–Schrödinger `$\rho$` Green.
+2. Closed the open remark in `FP-21` by noting that $\alpha_d^{\mathrm{virial}} = 1/(d-1)$ and $4\xi_d = (d-2)/(d-1)$ coincide uniquely in $d=3$ spatial dimensions.
+3. Clarified in `FP-07` that the kinetic density functional has no explicit dependence on $(\mathbf{E},\mathbf{B})$ or spin densities beyond minimal coupling $D$, and added the non-local no-pair projection $\Lambda_+$ / normal-ordering caveat to Section 11.1.
+4. Expanded Section 12.4 with primary references (Anderson–Ayers–Rodríguez Hernández, Bader–Keith, Cioslowski–Karwowski, Tachibana, Goli–Shahbazian, Zapata-Escobar–Maldonado).

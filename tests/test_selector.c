@@ -45,15 +45,15 @@ int main(void)
         /* ids are unique and found at their own index */
         CHECK(qtaim_selector_find(s.id) == i);
     }
-    /* today the green selectors are the density, the density of a named slice and the monotone functions of the density */
-    CHECK(green == 3);
+    /* today the green selectors are the density and the monotone functions of the density */
+    CHECK(green == 2);
     int32_t i_rho = qtaim_selector_find("rho");
     int32_t i_j0 = qtaim_selector_find("J0_space");
     int32_t i_prop = qtaim_selector_find("rho_prop");
     CHECK(i_rho >= 0 && i_j0 >= 0 && i_prop >= 0);
     qtaim_selector_info s;
     CHECK(qtaim_selector_get(i_j0, &s) == QTAIM_OK);
-    CHECK(s.tier == QTAIM_TIER_GREEN && strstr(s.alias, "Gamma_e") != NULL);
+    CHECK(s.tier == QTAIM_TIER_YELLOW && s.best_case_tier == QTAIM_TIER_GREEN && strstr(s.alias, "Gamma_e") != NULL);
     int32_t i_st = qtaim_selector_find("J0_spacetime");
     CHECK(i_st >= 0);
     CHECK(qtaim_selector_get(i_st, &s) == QTAIM_OK);
