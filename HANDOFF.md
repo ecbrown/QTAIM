@@ -4779,7 +4779,64 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    "added hypothesis" and "depends on a choice"). Commit the numerical checks in Wolfram Language (the sign check of
    (8.265)). The H₂⁺ Stark and EPR experiment of 2026-12-11 is the molecular case of the hydrogen check of section 8.5.
    It is parked in `concordance/h2p-stark-epr.md`, with its results, their provenance in the research code, the state
-   of its review, and the steps to resume it.
+   of its review, and the steps to resume it. Also to consider here (added 2026-12-12 at the maintainer's request):
+   Gemini's derivation that the zero-flux condition is a uniqueness theorem of an action principle (a Lovelock-style
+   jet-bundle argument for the phase-torsor selector, applied to J⁰·n = 0 through local 1-body scaling of the 1-RDM),
+   archived with the agent's findings in `concordance/gemini-selector-zero-flux.md`. It is Gemini's text and
+   unreviewed. Findings: Lemma 4's parity step is invalid as written, Step 1's claim that no divergence term exists is
+   false in general (∇²ρ), the pointwise flux rests on local scaling (a strong hypothesis), and its J⁰ notation
+   clashes with ours. Needs a blind review (Codex after 2026-12-18, the Wolfram AI meanwhile) and a nodal-surface test
+   case before any claim. Lean status (searched 2026-12-12, source only): nothing for Gemini's derivation itself (the
+   selector action, its four lemmas, local 1-body scaling). Related and proved: `SurfaceLaw.covariant_parallel`,
+   `flux_iff_of_parallel`, `CovariantCondition.exists_factor_angle`, `SurfaceLawVariable` (no continuous angle other than
+   a right angle determines the atom), `volume_basin_eq_zero`, `not_partition_of_stationary_current`,
+   `hasDerivAt_diracAction_timeComponent`, `OpenAtom.hasDerivAt_actionK_on_solution`. If the review keeps it, start Lean
+   with the corrected parity lemma over the covariance machinery, then a 1-RDM local-scaling statement; Part I's
+   Bianchi-closure chain is a large new development and Lemma 1 needs Mathlib's Haar uniqueness. Same list recorded in
+   `concordance/gemini-selector-zero-flux.md` and the Candidate bullet of `bader-1990-ch08.md` section 6.2.
+   Second Gemini text, the coordinate-free dyadic version in seven parts (pasted 2026-12-12), scrutinised and recorded in
+   `concordance/lovelock-dyadic-selector.md`: its Part II is a classification of the 1-body variation classes (phase gives
+   J·n, real scaling gives the flux of ∇ρ, translation gives a stress traction) and not a derivation of the zero-flux
+   condition, because Q1 (no bare second-order jets) removes the Laplacian representative by definition and Q4 is the
+   conclusion; Lemma 4.2's closed form was wrong (corrected, exact check); Theorem 5's conflict catastrophe has the wrong
+   dimension for the RCP stable manifold; Lemma 1.1 needs a stronger A1. New Lean: `lean/QtaimProofs/SelectorUniqueness.lean`
+   (the parity lemma, the kinetic coefficients, the critical-point classes by I₁, I₂, I₃, the J⁰ flux equivalence, and the
+   spacetime fact that a real scaling leaves no boundary term in the first-order Dirac action). Exact check:
+   `wolfram/checks/lovelock_dyadic_identities.wls`. The page idea and follow-up work are in that file (sections 5 and 7), and
+   the spacetime version in its section 6.
+   Part VIII (the 4D Lorentzian dyadics and CCJ stress rigidity) is scrutinised in section 8 of that file (the CCJ
+   identities checked exactly in four dimensions; the Eckart-slice integrability and the representative choice flagged).
+   The page draft "First Principles" (postulates P1 to P5, a 15-step chain tagged Lean/checked/argued/recalled, the marks
+   M1 to M5 and the competitor table, the geometric-algebra section) is `concordance/first-principles.md`, status in review;
+   its new Lean is `lean/QtaimProofs/FirstPrinciples.lean` (the Leibniz step, the amplitude and phase channels, the
+   virial/Yamabe agreement).
+   Proposal, 2026-12-12: three core axioms for QTAIM in ℒ_chem (space and spacetime, with electromagnetism): (1) the law
+   (ℒ_chem, gauge covariant), (2) subsystems are regions of a named slice and the kinetic energy of every region is
+   nonnegative, (3) an atom is a region closed under its own local complexified deformations, with one attractor. New: the
+   gradient representative follows from regional positivity (`FirstPrinciples.positivity_forces_gradient_representative`,
+   Lean, standard axioms), replacing the register's "the representative is a choice" for the one-variable family; the full
+   family is open. Wording, mapping to register entries and the Lean list are in `concordance/core-axioms.md`; for the
+   maintainer's approval, nothing in `lean/POSTULATES.md` is changed. Update: the positivity step is now proved in any finite dimension for one orbital
+   (`lean/QtaimProofs/FirstPrinciplesND.lean`, `positivity_forces_gradient_representative_nd`); register wording for the
+   maintainer's line-by-line approval is `lean/POSTULATES_CORE_PROPOSAL.md` (entries K1 to K3, the mapping of existing entries,
+   the Lean behind each consequence).
+   **The First Principles page (2026-12-12, in review):** `site/articles/first-principles.html`, generated from
+   `site/first-principles/source.txt` by `tools/build_first_principles.py` (registered in `site.json`, section Reference, status
+   `in-review`; the preview build has 0 problems; nothing published). It derives the three axioms' consequences with full
+   mathematics, six TikZ figures (`site/figures/first-principles/`), the Lean statements quoted from the source files at build
+   time, 31 tagged claims (`site/first-principles/claims.json`) and a section 11 ledger. New Lean:
+   `FirstPrinciples.lean`, `FirstPrinciplesND.lean` (positivity forces the gradient kinetic density in any dimension),
+   `SelectorUniqueness.lean`; new exact checks in `wolfram/checks/lovelock_dyadic_identities.wls` (including the hydrogen regional
+   kinetic energies). Correction recorded: K3 is closure under the amplitude channel only; the phase channel measures the allowed
+   current (`lean/POSTULATES_CORE_PROPOSAL.md` updated). Records: `reviews/first-principles.md` and the Wolfram AI blind pass
+   `reviews/first-principles-claims-wolfram-ai.md`. **K1 to K3 approved by the maintainer on 2026-12-12 and entered in the register (`lean/POSTULATES.md` version 1.6, section K, 55 entries).** Open:
+   the full-page review, Codex re-read after 2026-12-18.
+   Update (later 2026-12-12): the page now has the relation to Bader's chapter 8 (section 2.1), the field's own dynamics and the
+   limit to Bader's setting (section 4.4, FP-32 to FP-35), the full integration by parts, links to the rest of the site, and section 13 on
+   revising it; `CONVENTIONS.md` section 6 item 8 and `AGENTS.md` point to it. Admissible selectors in the code: design in
+   `concordance/admissible-selectors.md`, registry data in `site/first-principles/selectors.json` (checked by the page builder); the registry
+   is now in the C library (`src/qtaim_selector.c`, `qtaim_selector_*` in `QTAIM.h`, tests `stack1_selector*` and `selector_registry_generated`);
+   the `_sel` entry points, the Dirac candidate evaluators and the Wolfram mirror remain.
 
 5. **Ports from the research code** (the delocalization and localization indices, the spinor evaluators, the
    noise-atom flag, two saved worktree patches): only what is finished, validated against Multiwfn and critic2, and

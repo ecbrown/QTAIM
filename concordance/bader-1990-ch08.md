@@ -1094,6 +1094,31 @@ Bader's atoms. Chapter 8 contains no counterpart of this step.
   `Invariant.fderiv_boundary_eq_zero`), and zero flux alone does not identify a complete basin containing one interior attractor (section 5.2). No general
   impossibility theorem for boundary selection from the full Dirac–Maxwell action is established. The frame is named; its
   uniqueness and moving nuclei are open.
+- **Candidate, not part of the argument: a Lovelock-style uniqueness theorem (Gemini; unreviewed).** A derivation
+  proposed for 1.12.0 (full text, with the findings below, in `gemini-selector-zero-flux.md`) would turn the selector
+  postulate and the zero-flux condition into uniqueness statements of an action principle. Part I: five axioms (compact
+  torsor probability, minimal derivative order, reparametrization invariance, 0-jet naturality, neutral decoupling) and a
+  four-lemma chain give a unique coupled action, ∫[L₀ + Q_χ(χ̇ − A_i ḃ^i)] dt, for the phase-torsor selector. Part II:
+  imposing 1-jet locality on H¹(Ω), gauge invariance, sesquilinearity, coercivity and parity is claimed to remove the
+  divergence ambiguity between the gradient and Laplacian kinetic densities (item 1 of section 1.1); then a variation of
+  the open-subsystem action under local multiplicative scalings of the 1-body density matrix, δψ = (ε − iα/ħ)ψ, is
+  claimed to give the pointwise condition ∇ρ·n = 0. Three guardrails: the variation class is the local 1-body scaling
+  (unrestricted δψ forces ∇ψ·n = 0, which fails on nodal surfaces; a constant ε gives only net flux), the proof lives on
+  the 1-RDM functional, and the statement is an on-shell selection of a domain, not off-shell moving-boundary dynamics.
+  *Findings of the recording agent, not a review:* (a) the parity step of Lemma 4 is invalid as written; the project's
+  own covariance result (`SurfaceLaw.covariant_parallel`, above) is the proved form of the argument and should be the
+  model; (b) the claim that no divergence term can be built from (ρ, g) is false in general, since ∇²ρ is one, and it
+  is exactly the ambiguity of section 5.1, so Step 1 does not yet remove it; (c) the pointwise flux rests on the local
+  scaling hypothesis, which is the strong hypothesis (H-net is the weak one), and the α term is trivial for real
+  states; (d) Lemma 1's use of Weil's converse is loose; (e) its J⁰ means −(ħ²/4m)∇ρ, whereas here J⁰ = ψ†ψ. Verdict
+  for now: **depends on a choice** (the variation class), and **does not follow** as stated at Step 1. It changes none
+  of the statements of this section until it is derived and independently reviewed.
+  *Second text (coordinate-free dyadic, 2026-12-12):* `lovelock-dyadic-selector.md` supersedes parts of the findings above.
+  Lemma 4 in that text is right (an O(n)-equivariant vector of a scalar and the curvature dyadic vanishes; Lean:
+  `SelectorUniqueness.isotropic_vector_eq_zero`, generalising `SurfaceLaw.covariant_at_zero`). The divergence ambiguity of
+  (b) is removed there by the axiom Q1 (no bare second-order jets), which is a choice, and the pointwise flux of (c) is the
+  amplitude-scaling channel of a classification of variation classes, not a derivation. In the first-order Dirac action the
+  amplitude channel leaves no boundary term (`dirac_amplitude_boundary_term_vanishes`), so item 5 of section 8 stands.
 
 ### 6.3 Layer 2: Bader's theorems on the basins, with the hypotheses each needs
 
@@ -1329,6 +1354,10 @@ Register entries used, by name:
 principle over basins that move with a time-dependent state; point nuclei in the variational statements; stationarity
 of the full Dirac–Maxwell regional action; the free-boundary overdetermination; the response of open-shell and
 spin–orbit states to a magnetic field.
+
+**Candidate for review:** Gemini's Lovelock-style uniqueness derivation of the selector action and the zero-flux
+condition (section 6.2, last item; `gemini-selector-zero-flux.md`). Needs a blind review of Lemma 4 and Step 1, and a
+nodal-surface test (H₂⁺ or LiH) that pointwise ∇ρ·n = 0 follows from local 1-body scaling and not from ∇ψ·n = 0.
 
 **Parked, not reviewed:** the molecular case of the failure of (8.250) and of the response of an open-shell state to a field,
 H₂⁺ in a static field, is in `concordance/h2p-stark-epr.md`. It is not part of this document.
