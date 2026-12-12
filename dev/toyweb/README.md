@@ -8,8 +8,9 @@ article, and runs the page in headless Chrome. `test_check_tools.sh` tests the p
 ## libexpat, for `check_article.c` only
 
 `check_article.c` reads the article with libexpat, the XML library that Python's ElementTree is built on, so that the two
-give the same verdict. It is a development tool. Nothing in the library build, in the site build or in the toy's own CMake
-file uses libexpat, and no CMake file refers to this folder.
+give the same verdict. It is a development tool. Nothing in the library build or in the toy's own CMake file uses libexpat,
+and no CMake file refers to this folder; the site build reaches libexpat only through Python's `xml.etree`, which needs no
+header.
 
 How the program finds libexpat:
 

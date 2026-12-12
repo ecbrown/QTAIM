@@ -7,8 +7,10 @@ below); the code was not changed to meet the findings that kept it from passing 
 **A later change.** After this review, Codex reviewed the same branch and found defects in the two C programs of part A
 (`reviews/toy-followups-codex-2026-12-11.md`). `check_article.c` was then rewritten on libexpat, in place of its hand-written XML
 reader, and `check_report.c` was rewritten. The PASS of part A is therefore the verdict on the programs of commit dc390bd and before,
-not on the programs now in `dev/toyweb`; the Wolfram AI reviewed those in the record of the Codex review. Parts B, C and D are as
-they were.
+not on the programs now in `dev/toyweb`; the Wolfram AI reviewed those in the record of the Codex review. Parts B, C and D
+describe the page as it was re-pinned to the toy at `ca9a063`. On 2026-12-12 the maintainer had Codex's three patches for the toy's
+source applied and the page re-pinned to `ceb34c0`, so that part C's assets and PROVENANCE.txt, and the toy source of part D,
+are no longer those of the page; the toy change and the re-pin were reviewed again, in `reviews/toy-repin-ceb34c0-2026-12-12.md`.
 
 The reviewer is a language model (Wolfram AI Access, `LLMSynthesize`, model `gpt-5-mini`, run through the review server of
 the project). It ran nothing: it read the text that was inlined into its prompt, and its answers are judgments of that text, not
@@ -148,7 +150,8 @@ can make the port give a wrong verdict or refuse a report that the page can writ
 an infinite relative difference, ends with status 1 under the Python too). The reviewer was asked to say how it read the
 instruction if differently. Its round-3 verdict is PASS under that reading. If the maintainer reads the instruction as bug-for-bug
 acceptance, F1 and F2 of part A stay open; the example of the verdict "false" (`evidence-extra-round3-part-A.txt`) is the reason why
-it was not followed.
+it was not followed. **Decided by the maintainer on 2026-12-12: the port keeps the same checks on the same inputs; a failed report
+is rejected.** The reading of the author stands (`reviews/toy-followups-codex-2026-12-11.md`).
 
 ## Changes made because of the review
 

@@ -50,8 +50,10 @@ The native values are those of `ca9a063`: the file differs in its third line, wh
 is 1274 bytes larger (the new tests). Three of the sha256 values in `PROVENANCE.txt` change, those of `toylc_build.c`,
 `toylc_eval.c` and `toylc.h`; all 24 check (`sha256sum -c`). The toy differs from `5004a72` in the same nine source files as
 `ca9a063` did. The article names the commit in three places, and these are the only change to it; the Realignment entry of
-`reviews/research-toy-lchem.md` is updated with the values above. Nothing else in the article says what the toy refuses or returns,
-beyond "Where the toy refuses a designation, the explorer says so", which the change narrows and does not falsify.
+`reviews/research-toy-lchem.md` is updated with the values above. Two sentences of the article speak of what the toy refuses, and
+the change makes neither false: "Where the toy refuses a designation, the explorer says so", which the change narrows; and, in the
+section on the quantum nuclei, "Only Gaussian functions; a magnetic field, a motion or Slater functions are refused", which is a
+refusal of that builder and not of the checks that the change moves.
 
 ## Checks
 

@@ -186,7 +186,7 @@ The answers are in the appendix (`wlai-round1-review.md` and so on, with the pro
    Details: `reviews/toy-repin-ceb34c0-2026-12-12.md`.
 2. **The reading of "keeping exactly what it checks"** (F9, the typing of a malformed report): decided, as quoted in F9 above.
 3. **A new dependency:** `check_article.c` needs libexpat and `expat.h`, where it needed nothing. Python's own XML reader uses the
-   same library, so a machine that runs the site builder has it, but a header may be missing (`libexpat-dev` on Debian and Ubuntu).
+   same library, so a machine that runs the site builder has it, but a header may be missing (`libexpat1-dev` on Debian and Ubuntu).
    Nothing else builds the tool: no workflow in `.github/` and no CMake file of the repository refers to `dev/toyweb`.
    Accepted by the maintainer on 2026-12-12 for this development check tool only; `check.sh` and `dev/toyweb/README.md` say how
    the tool finds the library, and the library build does not touch it.
