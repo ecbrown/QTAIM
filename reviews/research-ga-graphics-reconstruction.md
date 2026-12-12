@@ -85,3 +85,22 @@ The lede now calls the Bär-Strohmaier use a "proposed application", while the c
 - `site.json`: the working title matches the page heading and the card matches the revised claims. Both may stand with status `passed`. The manifest was not edited by this reviewer, and `docs/` has to be rebuilt.
 - sha256 of the passed HTML: `c889426bf00d6f1be8b191fb2b9758805922b1ea236ec7e2c34975baace384c1`.
 - Limits of the pass: sections 1 and 4 and the unchanged mathematics of section 2 rest on the earlier review; the Mori calculation was rerun with the same code, not independently implemented.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Earlier status:** This page had status passed before the realignment (verdict at the top of this record). Whether the realigned wording keeps that status is for the full review; the coordinator sets the status at the merge.
+- **Page:** `site/articles/research-ga-graphics-reconstruction.html`, sha256 `d5a934dad65153dcdbf6b4de78daebe83c3b87922089666e9368fb47f4640f68`. Before the realignment (commit `56981f8`): `0f61d74e1c08d99bd55f82615149ad7588c19b9db4f91db02b16a4a57c3b4b95`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (what geometric-algebra graphics, a relativistic extension, a moving-basin dynamical model and an inverse reconstruction contribute to the theory of atoms in molecules, and which of them are only proposals), then one placement sentence (the calculation supplies the fields; the atoms are the basins of a selector, the selector postulate). The four-item list of the old opening follows unchanged apart from the term below.
+  - Terms: QTAIM became AIM or `atoms in molecules` (title, description, heading, opening, contents, sections 2 and 4, table header, footer). The FFLUX sentence now reads `atomic energies and multipole moments from atoms in molecules and quantum chemical topology (QCT)` where it read `QTAIM/QCT atomic energies and multipole moments`.
+  - Madelung connection: the term `osmotic` is glossed at first use (`density-gradient (osmotic) part`) and the display label `osmotic slot => Bader grad rho . n = 0`, which stated that the slot implies the zero-flux condition, now reads `density-gradient slot; grad rho . n = 0 on a zero-flux surface`, so the condition is a property of the zero-flux surface and not an implication of the connection. The contents and display titles say `density-gradient/spin connection`.
+  - Section 4: the opening question of the section became a statement (`This section asks how much regional AIM subsystem information ... is required`).
+  - Spelling `labelled` became `labeled`. Quotation marks around two article titles in the references removed.
+- **Numbers:** None added or changed. (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - The reworded display label (a representation statement, not a derivation).
+  - The Mori-Zwanzig section and the Bar-Strohmaier reading are marked as proposals, as before; nothing in them was changed.
