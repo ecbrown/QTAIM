@@ -90,7 +90,7 @@ The unsupported H₂⁺ response and HeH⁺ closure outputs are withdrawn; the o
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Gemini recheck: not required (no mathematics added or changed). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
 - **Page:** `site/articles/research-bader-keith.html`, sha256 `8fdc5bd3c00f34982975d1ff38ca50cced190662b0383086faee8311b4ff7a5c`. Before the realignment (commit `56981f8`): `7eaebd9e2e4e90f7b6275116d0c6c8f9846b5a356976f2babdae7359027fa983`.
 - **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
 - **Changes:**
@@ -105,3 +105,20 @@ The unsupported H₂⁺ response and HeH⁺ closure outputs are withdrawn; the o
 - **For the reviewer:**
   - The new sentence in the opening (selector postulate in its nonrelativistic form; zero-flux interatomic surfaces that move with the perturbation).
   - The page's earlier record (above) lists the withdrawn numbers and the data that were unavailable; that did not change.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS. The final round read the page with sha256 `8176be466eac3c615dfd82eaab461e4aead5cbed58dd39128696cba12ed0e4f1`.
+- **Reviewer:** an AI reviewer (gpt-5-mini through Wolfram AI Access, `LLMSynthesize`, run with the maintainer's driver `pagereview.wl`), a different model family from the author's and independent of the author. Not a human review. The inlined package: the page as it stood, the page before the realignment, the changes, the record before the realignment, the register of postulates, the determination theorem, the passed glossary, the page-specific sources, and the author's prompt (the message and the writing rules).
+- **Could not check:** It cannot open links or run commands. It checks numbers only against the data inlined in the package, so numbers without data in the package (for example values from the archived runs outside this repository) were not checked; it does not see the cited sources, so citations were checked only as far as the model knows them; it does not build the Lean files or the site.
+- **Round 1** (page sha256 `1aeaf0a43db42c7e775bcbd0ee95925f4b30ccf35c3e5e666613d34d6fdc140a`; verdict CHANGES REQUIRED (one BLOCKING group A finding, applied)):
+  - Math check M1 to M12: the first-order bond-saddle shift, the surface transport equation, the frozen-basin and surface-shift terms of the population response, the Gauss-law form of the charge with the asymptotic cone fraction, the kinetic identity G - K = (1/4) times the Laplacian, the gauge-invariant current and the Dirac current were re-derived without error. **Disposition:** No change.
+  - A1 (BLOCKING): the opening gives J^0 and the frame but not the determination theorem. **Disposition:** Applied: the opening says that the gradient-flow basins are fixed up to measure zero under the stated hypotheses (the determination theorem).
+  - A2 (non-blocking): "The basins are bounded by zero-flux interatomic surfaces" is unconditional, although the page treats the open basins of the exterior and the asymptotic cone. **Disposition:** Applied: "separated by" replaces "bounded by".
+  - A3 (non-blocking): write "Atoms in molecules (AIM) are the basins" instead of "The atoms are the basins". **Disposition:** Rejected: the preceding sentence of the opening already names the quantum theory of atoms in molecules.
+  - B1, B2, C1 to C3: verified identities and the Gauss-law closure; the stationarity argument of the maintainer's note, the withdrawn closure value and the Lean statements cannot be checked here. **Disposition:** No change.
+- **Round 2** (page sha256 `8176be466eac3c615dfd82eaab461e4aead5cbed58dd39128696cba12ed0e4f1`; verdict PASS):
+  - Math check M1 to M10: all re-derived without error. **Disposition:** No change.
+  - A1 (non-blocking): the opening sentence is dense; name the register entry of the postulate and drop the colon. **Disposition:** Rejected: the writing rules ask for names and not codes, and the reviewer finds the sentence scientifically correct.
+  - B2, B3, C4 to C6: informational or not checkable here (the withdrawal notices, the library run of version 1.7.1 with its field derivative values, the Bethe-logarithm table and the Aharonov-Bohm statements). **Disposition:** No change.
+- **Gemini recheck:** not required under the maintainer's rule of 2026-12-11 (Gemini rechecks only pages with new mathematics and new pages): the realignment changed wording, names and labels, and added or changed no mathematics. The coordinator may still send the page.
