@@ -80,6 +80,8 @@ static int32_t valley_eval(void *user, const double x[3], int32_t order, double 
     return QTAIM_OK;
 }
 
+/* The scratch that the internal steps take holds n_scratch doubles of the source and one more, the count of its calls
+ * (QTAIM_CPS_NCALL in src/qtaim_cps.c): a source here has n_scratch = 0, which counts as 1, so the arrays below have 2. */
 static qtaim_density_source source_of(qtaim_density_jet_fn fn, void *user)
 {
     static const double center[3] = {0.0, 0.0, 0.0};
@@ -90,7 +92,7 @@ static qtaim_density_source source_of(qtaim_density_jet_fn fn, void *user)
 static int check_eigenvector_step(void)
 {
     const double lo[3] = {-1.0, -1.0, -1.0}, hi[3] = {1.0, 1.0, 1.0}, x[3] = {0.0, 0.0, 0.0}, v[3] = {0.0, 0.0, 1.0};
-    double scratch[1] = {0.0}, y[3], ry = 0.0, gy[3];
+    double scratch[2] = {0.0, 0.0}, y[3], ry = 0.0, gy[3];
     int ok = 0;
 
     /* a zero of width 4e-5 at z = 5e-4 lies at the midpoint of the first step of 1e-3: the step is halved until the
@@ -132,7 +134,7 @@ static int check_eigenvector_step_rounding(void)
     const double lo[3] = {-1.0, -1.0, -1.0}, hi[3] = {1.0, 1.0, 1.0}, x[3] = {0.0, 0.0, 0.0}, v[3] = {0.0, 0.6, 0.8};
     for (int s = 0; s < 2; ++s) {
         const double C = scale[s];
-        double scratch[1] = {0.0}, y[3], ry = 0.0, gy[3];
+        double scratch[2] = {0.0, 0.0}, y[3], ry = 0.0, gy[3];
         int ok = 0;
         ridge flat = {C, 1e-20, 10.0, 2e-5}; /* the zero is far away; the rise over a step is 1e-26 of the density */
         qtaim_density_source src = source_of(ridge_eval, &flat);
@@ -148,7 +150,7 @@ static int check_eigenvector_step_rounding(void)
 static int check_capture_ball(void)
 {
     const double lo[3] = {-1.0, -1.0, -1.0}, hi[3] = {1.0, 1.0, 1.0}, x[3] = {0.0, 0.0, 0.0};
-    double scratch[1] = {0.0}, r;
+    double scratch[2] = {0.0, 0.0}, r;
 
     /* a zero on the sample radius 0.5 r of the first try, 0.005: the floor test cuts the ball to 0.0025 */
     shell notch = {1.0, 0.05, 0.005, 2e-5};
@@ -215,7 +217,7 @@ static int check_capture_ball_subnormal_gradient(void)
     for (int s = 0; s < 2; ++s) {
         gauss3 m = {scale[s], 7e-22};
         qtaim_density_source src = source_of(gauss3_eval, &m);
-        double scratch[1] = {0.0}, r = 0.01;
+        double scratch[2] = {0.0, 0.0}, r = 0.01;
         CHECK(qtaim_cps_fit_ball(&src, x, 0.5 * m.C, lo, hi, &r, scratch) == QTAIM_OK && r == 0.01,
               "scale %g: the ball of a maximum with no zero near it keeps its radius 0.01: %.17g", m.C, r);
     }

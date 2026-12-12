@@ -38,8 +38,20 @@ def forbiddenWords : List String :=
    "notation", "notation3", "infix", "infixl", "infixr", "prefix", "postfix", "delab", "app_delab", "app_unexpander",
    "declare_syntax_cat", "binder_predicate"]
 
+/-- The words of a text. Every character that is not an ASCII letter, a digit, `_` or `'` separates, so that no
+character of another alphabet or bracket joins a word to its neighbour. -/
 def words (s : String) : List String :=
-  (s.map fun c => if c.isAlphanum || c == '_' || c == '\'' || c.val > 127 then c else ' ').splitOn " " |>.filter (· != "")
+  (s.map fun c => if c.isAlphanum || c == '_' || c == '\'' then c else ' ').splitOn " " |>.filter (· != "")
+
+/-- The forms of import line accepted: `import` or `public import`, one space between, one module of Mathlib or of ours,
+and nothing else. -/
+def isPlainImport (line : String) : Bool :=
+  let ok (m : String) : Bool := (m.startsWith "Mathlib." || m.startsWith "QtaimProofs.") &&
+      !(m.splitOn ".").contains "" && m.all fun c => c.isAlphanum || c == '_' || c == '.'
+  match line.splitOn " " with
+  | ["import", m] => ok m
+  | ["public", "import", m] => ok m
+  | _ => false
 
 def main (argv : List String) : IO Unit := do
   let verify := argv.contains "--verify"
@@ -66,16 +78,28 @@ def main (argv : List String) : IO Unit := do
       throw (IO.userError s!"QtaimProofs.lean does not import {m}")
   -- the sources are scanned before anything of theirs is elaborated: raw text, comments and literals included,
   -- so there is nothing to parse and nothing to confuse
+  let optSources (dir : System.FilePath) : IO (Array String) := do
+    return ((← System.FilePath.walkDir dir).filterMap fun p =>
+      if p.extension == some "lean" then some p.toString else none).qsort (· < ·)
+  let scanned := #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") ++
+    (← optSources "optional-densities")
   let mut found : Array String := #[]
-  for file in #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") do
-    for w in words (← IO.FS.readFile file) do
-      if forbiddenWords.contains w then found := found.push s!"{file}: forbidden word {w}"
+  for file in scanned do
+    let text ← IO.FS.readFile file
+    for w in words text do
+      -- a number or character literal ends without a space: `0notation`, `'a'initialize`, `'\n'initialize`
+      if forbiddenWords.any (fun f => w == f || ((w.front.isDigit || w.front == '\'') && w.endsWith f) || w.endsWith ("'" ++ f)) then
+        found := found.push s!"{file}: forbidden word {w}"
+    -- a command that begins with `#` needs no space after it: `#evalIO.println`, `#exitx`, `#guard_msgsin`
+    for piece in (text.splitOn "#").drop 1 do
+      for f in forbiddenWords do
+        if piece.startsWith f then found := found.push s!"{file}: forbidden word #{f}"
   unless found.isEmpty do throw (IO.userError ("\n".intercalate found.toList))
-  -- only Mathlib and our own modules may be imported
-  for file in #["QtaimProofs.lean"] ++ names.map (fun n => s!"QtaimProofs/{n}.lean") do
+  -- only Mathlib and our own modules may be imported, in the plain forms
+  for file in scanned do
     for line in (← IO.FS.readFile file).splitOn "\n" do
-      if line.startsWith "import " && !(line.startsWith "import Mathlib." || line.startsWith "import QtaimProofs.") then
-        throw (IO.userError s!"{file}: {line}")
+      if (words line).contains "import" && !isPlainImport line then
+        throw (IO.userError s!"{file}: not a plain import line: {line}")
   -- Mathlib must come prebuilt; a failed download is tolerated only if compiled files are already there
   try command "lake" #["exe", "cache", "get"]
   catch e =>

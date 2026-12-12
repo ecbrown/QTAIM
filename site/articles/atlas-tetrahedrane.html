@@ -1,4 +1,4 @@
-<title>An Atlas of the Molecular Graph of Tetrahedrane · QTAIM</title>
+<title>An Atlas of the Molecular Graph of Tetrahedrane · AIM</title>
 <meta name="description" content="Every critical point found in the Hartree–Fock electron density of tetrahedrane, with bond paths, interatomic surfaces, plane slices, atomic properties and a rotatable three-dimensional molecular graph."/>
 <link rel="stylesheet" href="../assets/home-graphs/viewer.css"/>
 <style>.atlas-fig { margin-left: 0; margin-right: 0; overflow-x: auto; grid-template-columns: minmax(0, 1fr); } .atlas-fig svg { max-width: 760px; min-width: 620px; } .tablewrap th, .tablewrap td { padding: 5px 8px; } .tablewrap th.num { white-space: normal; } .tablewrap th math, .tablewrap th sub { text-transform: none; }</style>
@@ -6,24 +6,24 @@
 <header class="art-head">
 <div class="eyebrow">Background · Molecular topology</div>
 <h1>An atlas of the molecular graph of tetrahedrane</h1>
-<p class="lede">Which critical points does the electron density of tetrahedrane have, where are they, and how are they joined? This page lists them one by one for one stated wavefunction, draws the graph they form, and says how far the list can be trusted.</p>
+<p class="lede">Which critical points does the electron density of tetrahedrane have, where are they, and how are they joined? This page lists them one by one for one stated wavefunction, draws the graph they form, and says how far the list can be trusted. The electron density is the nonrelativistic case of the selector field (see <a href="../glossary/#selector">selector</a> in the glossary): its maxima and their basins are the atoms, and section 6 reports the atomic properties of those basins, with the closure and L(Ω), as computed.</p>
 </header>
 <section class="prose-sec">
 <h2>1. The molecule and the level of theory</h2>
-<p>Tetrahedrane, C<sub>4</sub>H<sub>4</sub>, in tetrahedral symmetry: carbons at (a, a, a) and its three images, hydrogens further out on the same axes. The geometry was optimised at restricted Hartree–Fock level with the def2-TZVP basis (spherical functions, 148 in all) using PySCF and geomeTRIC, then set exactly to tetrahedral symmetry. The energy is −153.656264 hartree, the largest component of the nuclear gradient afterwards <math><mrow><mn>1.2</mn><mo>×</mo><msup><mn>10</mn><mn>−9</mn></msup></mrow></math> hartree per bohr, the virial ratio −V/T is 2.000200, and the closed-shell solution passes the internal stability test. The C–C distance is 2.7600 bohr and the C–H distance 2.0042 bohr.</p>
+<p>Tetrahedrane, C<sub>4</sub>H<sub>4</sub>, in tetrahedral symmetry: carbons at (a, a, a) and its three images, hydrogens further out on the same axes. The geometry was optimized at restricted Hartree–Fock level with the def2-TZVP basis (spherical functions, 148 in all) using PySCF and geomeTRIC, then set exactly to tetrahedral symmetry. The energy is −153.656264 hartree, the largest component of the nuclear gradient afterwards <math><mrow><mn>1.2</mn><mo>×</mo><msup><mn>10</mn><mn>−9</mn></msup></mrow></math> hartree per bohr, the virial ratio −V/T is 2.000200, and the closed-shell solution passes the internal stability test. The C–C distance is 2.7600 bohr and the C–H distance 2.0042 bohr.</p>
 <p>No frequency calculation was made, so nothing is claimed here about the geometry being a minimum under distortions of all symmetries.</p>
 </section>
 <section class="prose-sec">
 <h2>2. The molecular graph</h2>
 <p>The search found 8 maxima of ρ, 10 bond points, 4 ring points and 1 cage point. The Poincaré–Hopf sum for an isolated molecule is 8 − 10 + 4 − 1 = 1, as it must be. That relation is necessary for completeness and does not by itself establish it. All 8 maxima lie close to a nucleus; no other maximum was found.</p>
-<p>Six bond paths join the carbons in pairs and four join each carbon to its hydrogen: the graph of a tetrahedron with four spokes. Each of the four faces holds a ring point, and the centre holds the cage point.</p>
+<p>Six bond paths join the carbons in pairs and four join each carbon to its hydrogen: the graph of a tetrahedron with four spokes. Each of the four faces holds a ring point, and the center holds the cage point.</p>
 <figure class="qg" data-qgraph="tetrahedrane" data-label="Rotatable molecular graph of tetrahedrane" data-view="20,2" data-zoom="1.35" data-layers="points,labels">
 <img class="qg-fallback" src="../assets/home-graphs/tetrahedrane.svg" alt="Molecular graph of tetrahedrane: eight maxima, bent bond paths and the other critical points"/>
 <figcaption>Rotate by dragging or with the arrow keys. Layers: critical points (green bond, orange ring, violet cage), downhill gradient curves from the maxima, interatomic surfaces (violet between carbons, teal between carbon and hydrogen), and three plane slices with density contours. In the slice in the mirror plane x = y the blue curves are gradient paths of the full three-dimensional field and the red curves are the traces of surfaces through the saddle points; the other two planes carry contours only.</figcaption>
 </figure>
 <div class="qg-key"><span><i class="k-path"></i>bond path</span><span><i class="k-bond"></i>bond point</span><span><i class="k-ring"></i>ring point</span><span><i class="k-cage"></i>cage point</span><span><i class="k-cc"></i>C|C surface</span><span><i class="k-xh"></i>C|H surface</span></div>
 <figure class="diagram-box atlas-fig">
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 719.992 639.993" role="img" aria-label="Annotated molecular graph of tetrahedrane with all critical points labelled" style="width:100%;height:auto;display:block;background:#ffffff;border-radius:8px">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 719.992 639.993" role="img" aria-label="Annotated molecular graph of tetrahedrane with all critical points labeled" style="width:100%;height:auto;display:block;background:#ffffff;border-radius:8px">
 <defs>
 <g>
 <g id="fig-atlas-graph-glyph-0-0">
@@ -881,7 +881,7 @@
 <use xlink:href="#fig-atlas-face-glyph-6-3" x="240.769279" y="391.51158"/>
 </g>
 </svg>
-<figcaption>The plane through the nuclei of C1, C2 and C3, with the three bond paths between them and their bond points projected onto it; the bond points lie 0.0882 bohr out of the plane. The angle quoted in the drawing is the three-dimensional one. Grey contours: ρ in that plane (outermost 0.001, darker). Solid black: the three C–C bond paths, which leave the plane only slightly; dashed: the straight lines between the maxima. This plane is not a mirror plane, so no gradient paths are drawn in it.</figcaption>
+<figcaption>The plane through the nuclei of C1, C2 and C3, with the three bond paths between them and their bond points projected onto it; the bond points lie 0.0882 bohr out of the plane. The angle quoted in the drawing is the three-dimensional one. Gray contours: ρ in that plane (outermost 0.001, darker). Solid black: the three C–C bond paths, which leave the plane only slightly; dashed: the straight lines between the maxima. This plane is not a mirror plane, so no gradient paths are drawn in it.</figcaption>
 </figure>
 <div class="tablewrap"><table><caption>Angle between two bond paths at a carbon maximum, measured between the points where each path is a given distance from the maximum.</caption><thead><tr><th>pair of paths</th><th class="num">between internuclear lines</th><th class="num">at 0.1 bohr</th><th class="num">at 0.3 bohr</th><th class="num">at 0.6 bohr</th></tr></thead><tbody>
 <tr><td>C–C and C–C</td><td class="num">60.00°</td><td class="num">79.89°</td><td class="num">79.95°</td><td class="num">79.53°</td></tr>
@@ -894,7 +894,7 @@
 </section>
 <section class="prose-sec">
 <h2>5. Surfaces, rings and the cage</h2>
-<p>Each atom is bounded by the surfaces made of the gradient paths that end at its bond points. Those paths were traced downhill from each bond point in the plane of its two negative eigenvectors, until they reached another saddle point or ρ = 0.001. For a C–C bond the surface that separates the two carbons must lie in the mirror plane that exchanges them; the traced points depart from that plane by at most <math><mrow><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mn>−12</mn></msup></mrow></math> bohr.</p>
+<p>Each atom is the basin of a maximum, and the interatomic surfaces that bound it are made of the gradient paths that end at its bond points. Those paths were traced downhill from each bond point in the plane of its two negative eigenvectors, until they reached another saddle point or ρ = 0.001. For a C–C bond the surface that separates the two carbons must lie in the mirror plane that exchanges them; the traced points depart from that plane by at most <math><mrow><mn>1.1</mn><mo>×</mo><msup><mn>10</mn><mn>−12</mn></msup></mrow></math> bohr.</p>
 <figure class="diagram-box atlas-fig">
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 719.992 619.993" role="img" aria-label="Density contours and gradient paths of tetrahedrane in the mirror plane x = y" style="width:100%;height:auto;display:block;background:#ffffff;border-radius:8px">
 <defs>
@@ -1610,7 +1610,7 @@
 <use xlink:href="#fig-atlas-sigma-glyph-4-7" x="160.688883" y="175.764016"/>
 </g>
 </svg>
-<figcaption>The mirror plane x = y, which holds C1, C4 and their hydrogens. Because it is a mirror plane, the gradient of ρ lies in it, and the curves drawn are true gradient paths. Blue: paths running out of the maxima, and those spreading in this plane from the C2–C3 bond point, whose own bond path crosses the plane at right angles. Red: traces of the surfaces through the in-plane saddle points. Grey: contours of ρ. Labels give atomic units.</figcaption>
+<figcaption>The mirror plane x = y, which holds C1, C4 and their hydrogens. Because it is a mirror plane, the gradient of ρ lies in it, and the curves drawn are true gradient paths. Blue: paths running out of the maxima, and those spreading in this plane from the C2–C3 bond point, whose own bond path crosses the plane at right angles. Red: traces of the surfaces through the in-plane saddle points. Gray: contours of ρ. Labels give atomic units.</figcaption>
 </figure>
 </section>
 <section class="prose-sec">
@@ -1646,7 +1646,7 @@
 <li>The completeness of the list rests on a multistart search inside a finite box above a density floor, with a topological sum as a check. It is numerical evidence and not a proof.</li>
 <li>Gaussian functions have no cusp at a nucleus. The maxima near hydrogen sit 0.0338 bohr from the nucleus, toward the carbon; the carbon maxima <math><mrow><mn>3.4</mn><mo>×</mo><msup><mn>10</mn><mn>−6</mn></msup></mrow></math> bohr from theirs.</li>
 <li>The geometry is fixed and the nuclei are clamped: no vibration, no zero-point averaging. Tetrahedrane itself is highly strained; only substituted derivatives have been isolated, and nothing here concerns its stability.</li>
-<li>The drawn gradient curves and surfaces are decimated polylines for display. Surfaces stop at ρ = 0.001 or at a saddle point, and the triangles between neighbouring paths are interpolation.</li>
+<li>The drawn gradient curves and surfaces are decimated polylines for display. Surfaces stop at ρ = 0.001 or at a saddle point, and the triangles between neighboring paths are interpolation.</li>
 <li>A bond path is a line of maximal density linking two maxima. Its presence is a property of ρ; its interpretation as a chemical bond is a separate matter.</li>
 </ul>
 </section>

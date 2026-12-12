@@ -506,4 +506,47 @@ QTAIM_INTERNAL int32_t qtaim_cps_eig_step(
     double gy[3],
     int *ok);
 
+/* ---- the critical-point search as the cartoon-seeded search uses it (src/qtaim_cps.c) ----
+ * admit (may be NULL) is asked about every seed before its Newton iteration: it returns 0 to refuse the seed and any other
+ * value to let it start (it cannot fail), and it is not asked about the nuclei and the
+ * caller's extra seeds of the first round, which always start; screen_face (may be NULL) is asked about every point of
+ * the box-face mesh and may refuse the evaluation of the density there. Both are pure
+ * functions of the point, called concurrently. The caller zeroes the structure and then sets the members it uses: a
+ * member left at NULL or 0 does nothing. The search sets the three counts, from zero, whatever they held: n_eval is the
+ * number of calls of the density callback, summed in seed order, so it does not depend on the backend or the thread
+ * count; n_seed_refused and n_face_refused count what admit and screen_face refused. With stop_on_sum
+ * the search stops at the end of its third round if the Poincare-Hopf sum of the points found is not 1, where it would
+ * go on to its last round to look for the points that are missing (a caller that falls back to the full search
+ * anyway has no use for those rounds). */
+typedef struct qtaim_cps_ext {
+    int32_t (*admit)(void *user, const double x[3]);
+    void     *admit_user;
+    int32_t (*screen_face)(void *user, const double x[3]);
+    void     *screen_user;
+    int32_t   stop_on_sum;
+    int64_t   n_eval;
+    int64_t   n_seed_refused;
+    int64_t   n_face_refused;
+} qtaim_cps_ext;
+
+QTAIM_INTERNAL int32_t qtaim_cps_search_ext(qtaim_ctx *ctx, const qtaim_density_source *src,
+                                            const qtaim_cp_search_options *options, int32_t max_cps, qtaim_cp *cps_out,
+                                            qtaim_cp_search_report *report, qtaim_cps_ext *ext);
+/* as qtaim_cps_search_ext for a wavefunction's density, with the near-nuclear seeds of qtaim_search_critical_points */
+QTAIM_INTERNAL int32_t qtaim_cps_search_wfn_ext(qtaim_ctx *ctx, const qtaim_wfn *wfn,
+                                                const qtaim_cp_search_options *options, int32_t max_cps,
+                                                qtaim_cp *cps_out, qtaim_cp_search_report *report, qtaim_cps_ext *ext);
+/* scratch for a caller of the density callback: n_scratch doubles and, after them, the call counter that the search
+ * adds to (qtaim_cps_jet); release it with free. A direct call of the callback leaves the counter alone. */
+QTAIM_INTERNAL double *qtaim_cps_scratch_new(const qtaim_density_source *src);
+/* Newton on the density from seed, as the search runs it. Returns 1 when it reached a point the search would list (in
+ * xyz_out), 0 when it did not, and -1 when the density callback failed, with the status that it returned in
+ * *source_status (0 otherwise; the pointer may be NULL). The calls made are added to *n_eval, whatever the outcome. */
+QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
+                                              const double hi[3], const double seed[3], double *scratch,
+                                              double xyz_out[3], int64_t *n_eval, int32_t *source_status);
+/* The arguments of a density source that the searches take as given: the callback, at least one center, and the extra
+ * seeds and the mirror planes with their data, all finite. QTAIM_OK or QTAIM_ERR_ARG. */
+QTAIM_INTERNAL int32_t qtaim_cps_check_source(const qtaim_density_source *src);
+
 #endif /* QTAIM_INTERNAL_H */
