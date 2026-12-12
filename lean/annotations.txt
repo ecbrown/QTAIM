@@ -10541,3 +10541,39 @@ plain: Let a twice continuously differentiable family of maps Phi(tau, .) of coo
 assumes: A twice continuously differentiable family Phi with Phi(0, xi) = xi; a differentiable field V; the flow equation at every point; zero divergence of V at every point.
 register: F1, F5
 not: That such a family exists; that the maps are injective or onto; that the field is bounded or Lipschitz.
+
+@module QtaimProofs.SurfaceLawRegion
+register: none
+assumes: A real normed space for the definitions of defining function and regular point; coordinate space Fin n -> R, with the Euclidean inner product on gradient vectors, where a statement says so.
+not: That any region has a regular boundary point; any boundary condition at such a point; anything about volumes, flows, peaks or the angle between a normal and a field.
+upstream: Text search of Mathlib v4.36.0 for local defining functions of a region, for regular open sets and for the normal of a hypersurface found nothing. Mathlib's derivative of a function along a line, its slope lemmas and the identification of a derivative with a gradient vector (toDual) are used.
+claim: At a boundary point where a region is locally the negative set of a continuously differentiable function with nonzero derivative, the normal is fixed by the region.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API, following a scratch skeleton of the surface-law rigidity answer; nothing copied from outside the repository)
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt
+plain: Supporting: a function g is a local defining function of the region Ω at the point x when g is continuously differentiable at x, g(x) = 0, and near x the points of Ω are exactly the points where g is negative.
+
+## QtaimProofs.SurfaceLaw.RegularAt
+plain: Supporting: a point x is a regular boundary point of the region Ω when some local defining function of Ω at x has a derivative that is not zero at x.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.eventually_mem
+plain: Supporting: if the derivative at x of a defining function of Ω is negative along a direction v, then x + t v lies in Ω for all small positive t.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.eventually_notMem
+plain: Supporting: if the derivative at x of a defining function of Ω is positive along a direction v, then x + t v lies outside Ω for all small positive t.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.fderiv_eq_smul
+plain: The normal is fixed by the region: if g₀ is a defining function of Ω at x with a nonzero derivative, then the derivative at x of any defining function g of Ω at x is a nonnegative multiple of the derivative of g₀.
+assumes: Two local defining functions of the same region at the same point; the derivative of the second is not zero.
+register: none
+not: That a defining function with a nonzero derivative exists; that the multiple is positive (it is zero when the derivative of g is zero, as at a corner).
+
+## QtaimProofs.SurfaceLaw.egrad
+plain: Supporting: the coordinate gradient of a function on Fin n -> R, read as a vector of Euclidean space.
+
+## QtaimProofs.SurfaceLaw.inner_egrad
+plain: Supporting: the Euclidean inner product of the gradient vector of g at x with a displacement v is the derivative of g at x applied to v.
+
+## QtaimProofs.SurfaceLaw.egrad_eq_zero_iff
+plain: Supporting: the gradient vector of g at x is zero exactly when the derivative of g at x is zero.
