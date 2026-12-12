@@ -13,3 +13,13 @@
 ## 2. Findings & Remediation (`698e6b2`)
 
 - Converted upstairs `BO` to downstairs `ℒ_BO` in `h2p-omega.html` and `scene.py`, added full journal citations with `[read]`/`[abstract]` tags in `#prior` (`Laidig & Bader 1990`, `Bader et al. 1992`, `Ángyán et al. 1994`, `Hättig et al. 1996`, `Cioslowski & Stefanov 1996`, `Keith 2007`, `in het Panhuis et al. 2001`, `Bader 1989`), and regenerated the Gaussian scene cleanly at `698e6b2` with zero `-dirty` provenance.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0 (the calculation; the action and its balance laws; the selector and the atoms; the atomic properties). Content or framing changed: The sentence on Bader's work in external fields no longer says that "the zero-flux condition defines atoms"; it says that atoms bounded by zero-flux surfaces of ρ obey the atomic action principle in external fields. "as a lesson" became "for comparison".
+
+- Edits: 4 entries in the page's `edits` list in `site.json` (0 earlier, 4 new), applied to `tools/research/web/h2p-omega.html` of the research code (rfwb 5b9c3c4; source sha256 `e2f565ad393e4ff4ac472d6335ad62a14116dca5c0b34e5f372cb7d7773c0c15`).
+- Edits-list sha256 (compact JSON, UTF-8): `e44bd8b6d2accf60090ef696448c1892bc0ceb5bbf0eab2510eacef917bcbc7e`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: full review pending: Gemini, after 2026-12-12 20:48 CST. No reviewer has seen this realignment; no reviewer findings exist yet. The page status is unchanged.

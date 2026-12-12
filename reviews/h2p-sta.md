@@ -61,3 +61,13 @@ that source. Not independently reviewed.
 Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
 review covers the sentences this text round changed (the citations in them checked against the research code’s
 records, not the primary texts), not the page’s other statements, numbers or citations.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0 (the calculation; the action and its balance laws; the selector and the atoms; the atomic properties). Content or framing changed: The opening is now a neutral question ("Which scalar field of a Dirac electron cuts space into atoms?"). The lede no longer says that zero flux "defines Bader's atom" or that three scalar fields "compete to define an atom"; it says that Bader's atoms are the basins of ρ, that the action gives balance laws for every region and does not choose the regions, that the first-order Dirac Lagrangian vanishes on shell so the action leaves the atoms to a selector, that the selector postulate takes J⁰ = ψ†ψ in the rest frame of the nuclei, and that |J| and ψ̄ψ are the two other candidate selectors. In the section on the first-order Dirac action "labelled conventions" became "alternative selectors", and "three conventions" became "three selectors". A note under the gap register says that its entries predate the selector postulate.
+
+- Edits: 12 entries in the page's `edits` list in `site.json` (0 earlier, 12 new), applied to `tools/research/web/h2p-sta.html` of the research code (rfwb 5b9c3c4; source sha256 `2a5f1ee8647722a5561be0dfb2824c0e4453bb65455c758a568a9ee9470507d7`).
+- Edits-list sha256 (compact JSON, UTF-8): `07ff6b87eec2e492fae9564629a0fc293a3a3b4252aad0853e028982316818f7`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: full review pending: Gemini, after 2026-12-12 20:48 CST. No reviewer has seen this realignment; no reviewer findings exist yet. The page status is unchanged.

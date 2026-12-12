@@ -45,3 +45,13 @@ records, not the primary texts), not the page’s other statements, numbers or c
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle", in the research source (rfwb cf789ad).
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0 (the calculation; the action and its balance laws; the selector and the atoms; the atomic properties). Content or framing changed: Section 1 no longer says that zero flux on every patch "is the condition that defines Bader's atom" and that Schwinger's regional action principle "then holds for atoms so defined". It now says that zero flux holds on the boundary of every basin of ρ; that Bader's atom is such a basin, ρ being the nonrelativistic limit of the electron number density J⁰ = ψ†ψ that the selector postulate takes in the rest frame of the nuclei; that the action principle gives balance laws for every region and does not choose the regions; and that for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom alone.
+
+- Edits: 29 entries in the page's `edits` list in `site.json` (0 earlier, 29 new), applied to `tools/research/web/h2p-bo.html` of the research code (rfwb 5b9c3c4; source sha256 `a9e8ec8ffc7aedb4fb10dd1c49a6dde0546df629da3406bc4e6463ef65f74256`).
+- Edits-list sha256 (compact JSON, UTF-8): `761ad1efffd09a60607781146a426cdb05c29cd4be3cf54cd25f466dd748197a`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: full review pending: Gemini, after 2026-12-12 20:48 CST. No reviewer has seen this realignment; no reviewer findings exist yet. The page status is unchanged.

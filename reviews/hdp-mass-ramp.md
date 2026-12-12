@@ -51,3 +51,12 @@ The seven plotted PNGs, three CSV files, and provenance JSON staged under `site/
 - This review passes the one QTAIM article, which is built to both configured mirrors. It does not certify a separate dyadic website or a general Γ/3-RDM implementation.
 
 2026-12-04, typographic change only: the geometric algebra is now written 𝒢 (U+1D4A2) to distinguish it from the kinetic energy G; no mathematics, numbers, citations or verdicts changed.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0 (the calculation; the action and its balance laws; the selector and the atoms; the atomic properties). Content or framing changed: The paragraph on the Cartesian description now says that AIM starts from the scalar field ρ(r), here the electron density, the nonrelativistic limit of the selector J⁰ = ψ†ψ, and its gradient; that the atoms are the basins of that gradient flow, each bounded by an interatomic surface; and that the zero-flux condition on that surface is the scalar contraction. "QTAIM" became "AIM" for the method in the title, headings, captions and text ("MC-QTAIM" and the cited title keep their published names). "as requested" was removed.
+
+- Page file: `site/articles/hdp-mass-ramp.html`, sha256 `e752d5abeefcf942fd69e627a448cbccdc4274074d7d00c029abeb631588b55f`.
+- Self-checks (2026-12-11): the preview build reports 0 problems, including the XML parse of the article; the only number-like token added to the text is the superscript index of J⁰, and none changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Kept as published names: "MC-QTAIM" (the multicomponent method of Goli and Shahbazian) in the text, and the title of the cited work.
+- Review: full review pending: Gemini, after 2026-12-12 20:48 CST. No reviewer has seen this realignment; no reviewer findings exist yet. The page status is unchanged.

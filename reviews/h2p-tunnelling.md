@@ -12,3 +12,13 @@
 ## 2. Findings & Remediation (`698e6b2`)
 
 - Fixed volume-integrated Lagrangian symbol `L = \int [...] d^3r` (replacing density symbol `\mathcal{L}`), converted upstairs `BO` to downstairs `ℒ_BO`, verified bibliographic citations (`Herring, Rev. Mod. Phys. 34, 631, 1962 [record]`, `Holstein, J. Phys. Chem. 56, 832, 1952 [record]`, `Tachibana, J. Chem. Phys. 115, 3497, 2001 [abstract]`, `Barth et al. 2009 [record]`, `Andrae et al. 2011 [abstract]`, `Bredtmann et al. 2015 [abstract]`, `Bader 1990 [read]`), and rewrote all neighbour links to relative slugs.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0 (the calculation; the action and its balance laws; the selector and the atoms; the atomic properties). Content or framing changed: The section "Schwinger's variation over one atom" is now "The population balance of one atom": the action gives a population balance for any region, and the region is taken to be one atom. American spelling throughout (tunneling), AIM for QTAIM.
+
+- Edits: 28 entries in the page's `edits` list in `site.json` (2 earlier, 26 new), applied to `tools/research/web/h2p-tunnel.html` of the research code (rfwb 5b9c3c4; source sha256 `6faeebb81affc50f83cbf7946761f3cc4944f6ee0dca8346636dd267191fa7b1`).
+- Edits-list sha256 (compact JSON, UTF-8): `3035640efdf6b96bbd926795709163a96b479aa074edc36b3e90a034f0fae467`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: full review pending: Gemini, after 2026-12-12 20:48 CST. No reviewer has seen this realignment; no reviewer findings exist yet. The page status is unchanged.
