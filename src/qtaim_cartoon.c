@@ -625,6 +625,35 @@ static void qtaim_cart_eval_point(const qtaim_cartoon *c, const double xyz[3], i
     if (order >= 2 && H) memcpy(H, h0, sizeof(h0));
 }
 
+/* The l = 0 part of the cartoon, the spherical average of each centre's share: positive, whatever lmax is */
+static double qtaim_cart_eval_spherical(const qtaim_cartoon *c, const double xyz[3])
+{
+    double r0 = 0.0;
+    const double s00 = c->cf[c->ptr[0]]; /* S_00 is a constant, the first term of the first row */
+    for (int32_t A = 0; A < c->n_atoms; ++A) {
+        const double *R = &c->xyz[3 * A];
+        const double t = (xyz[0] - R[0]) * (xyz[0] - R[0]) + (xyz[1] - R[1]) * (xyz[1] - R[1]) + (xyz[2] - R[2]) * (xyz[2] - R[2]);
+        const int32_t N = c->n_node[A];
+        const double *tn = c->t + c->t_off[A];
+        const double *q0 = c->coef + 4 * (qtaim_int)c->nlm * c->t_off[A]; /* channel 0 */
+        double s0;
+        if (t >= tn[N - 1]) {
+            s0 = q0[4 * (qtaim_int)(N - 1)] - c->kappa[A] * (t - tn[N - 1]);
+        } else {
+            int32_t lo = 0, hi = N - 1;
+            while (hi - lo > 1) {
+                const int32_t mid = (lo + hi) >> 1;
+                if (tn[mid] <= t) lo = mid; else hi = mid;
+            }
+            const double dt = t - tn[lo];
+            const double *q = q0 + 4 * (qtaim_int)lo;
+            s0 = q[0] + dt * (q[1] + dt * (q[2] + dt * q[3]));
+        }
+        r0 += exp(s0) * s00;
+    }
+    return r0;
+}
+
 void qtaim_cartoon_destroy(qtaim_cartoon *c)
 {
     if (!c) return;
@@ -1106,39 +1135,79 @@ static void qtaim_cart_valid_free(qtaim_cart_valid *v)
     memset(v, 0, sizeof(*v));
 }
 
-/* One point at the geometric mean of every pair of neighbouring nodes of every centre, in each direction of the rule
- * that is shifted against the one of the build */
+/* One point at the geometric mean of every pair of neighbouring nodes of every centre, in each direction of the rule that
+ * is shifted against the one of the build, along the six coordinate half-axes, and towards and away from each of the six
+ * nearest other centres: the critical points of a molecule lie on its axes of symmetry and on the lines through its
+ * centres (a maximum behind the end atom of a chain, the bond points between), which the shifted rule does not reach */
+#define QTAIM_CART_NEIGHBOURS 6
+
 static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid *v)
 {
-    const int32_t n_ang = c->n_angular;
-    double *dir = (double *)malloc((size_t)(3 * n_ang) * sizeof(double));
+    const int32_t n_ang = c->n_angular, nat = c->n_atoms;
+    const int32_t n_pair = (nat - 1 < QTAIM_CART_NEIGHBOURS) ? nat - 1 : QTAIM_CART_NEIGHBOURS;
+    const int32_t n_dir = n_ang + 6 + 2 * n_pair;
+    static const double axes[6][3] = {{1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, -1.0}};
+    double *dir = (double *)malloc((size_t)(3 * n_dir) * sizeof(double));
     double *w = (double *)malloc((size_t)n_ang * sizeof(double));
+    int32_t *near = (int32_t *)malloc((size_t)(n_pair + 1) * sizeof(int32_t));
+    double *near_d = (double *)malloc((size_t)(n_pair + 1) * sizeof(double));
     qtaim_int n = 0;
-    for (int32_t A = 0; A < c->n_atoms; ++A) n += (qtaim_int)(c->n_node[A] - 2) * n_ang;
+    for (int32_t A = 0; A < nat; ++A) n += (qtaim_int)(c->n_node[A] - 2) * n_dir;
     v->n = n;
     v->x = (double *)malloc((size_t)(3 * n) * sizeof(double));
     v->rho = (double *)malloc((size_t)n * sizeof(double));
     v->grad = (double *)malloc((size_t)(3 * n) * sizeof(double));
     v->status = (int32_t *)malloc((size_t)n * sizeof(int32_t));
-    if (!dir || !w || !v->x || !v->rho || !v->grad || !v->status) {
+    if (!dir || !w || !near || !near_d || !v->x || !v->rho || !v->grad || !v->status) {
         free(dir);
         free(w);
+        free(near);
+        free(near_d);
         qtaim_cart_valid_free(v);
         return QTAIM_ERR_NOMEM;
     }
     qtaim_cart_angular(c->lmax, 1, dir, w);
+    memcpy(dir + 3 * n_ang, axes, sizeof(axes));
     qtaim_int k = 0;
-    for (int32_t A = 0; A < c->n_atoms; ++A) {
+    for (int32_t A = 0; A < nat; ++A) {
+        /* the nearest other centres, by distance and then by index */
+        int32_t m = 0;
+        for (int32_t B = 0; B < nat; ++B) {
+            if (B == A) continue;
+            const double d = sqrt((c->xyz[3 * B] - c->xyz[3 * A]) * (c->xyz[3 * B] - c->xyz[3 * A]) +
+                                  (c->xyz[3 * B + 1] - c->xyz[3 * A + 1]) * (c->xyz[3 * B + 1] - c->xyz[3 * A + 1]) +
+                                  (c->xyz[3 * B + 2] - c->xyz[3 * A + 2]) * (c->xyz[3 * B + 2] - c->xyz[3 * A + 2]));
+            int32_t p = (m < n_pair) ? m : n_pair - 1;
+            if (m == n_pair && d >= near_d[p]) continue;
+            while (p > 0 && near_d[p - 1] > d) {
+                near_d[p] = near_d[p - 1];
+                near[p] = near[p - 1];
+                --p;
+            }
+            near_d[p] = d;
+            near[p] = B;
+            if (m < n_pair) ++m;
+        }
+        for (int32_t q = 0; q < m; ++q) {
+            const int32_t B = near[q];
+            for (int i = 0; i < 3; ++i) {
+                const double u = (c->xyz[3 * B + i] - c->xyz[3 * A + i]) / near_d[q];
+                dir[3 * (n_ang + 6 + 2 * q) + i] = u;
+                dir[3 * (n_ang + 6 + 2 * q + 1) + i] = -u;
+            }
+        }
         const double *tn = c->t + c->t_off[A];
         for (int32_t i = 1; i + 1 < c->n_node[A]; ++i) {
             const double r = pow(tn[i] * tn[i + 1], 0.25); /* sqrt(r_i r_{i+1}) with t = r^2 */
-            for (int32_t j = 0; j < n_ang; ++j, ++k) {
+            for (int32_t j = 0; j < n_dir; ++j, ++k) {
                 for (int q = 0; q < 3; ++q) v->x[3 * k + q] = c->xyz[3 * A + q] + r * dir[3 * j + q];
             }
         }
     }
     free(dir);
     free(w);
+    free(near);
+    free(near_d);
     return QTAIM_OK;
 }
 
@@ -1162,7 +1231,11 @@ static int32_t qtaim_cart_zone_admit(void *user, const double x[3])
     const qtaim_cart_zone *z = (const qtaim_cart_zone *)user;
     double rho, g[3], H[9];
     qtaim_cart_eval_point(z->c, x, 2, &rho, g, H);
-    if (!(rho >= z->rho_cut)) return 0;
+    /* The harmonics of degree 1 and up can take the cartoon to zero or below where the density is small, so the
+     * magnitude screen looks at the larger of the cartoon and its spherical part; where the cartoon itself is not
+     * positive it says nothing about where a zero of the gradient is, and the seed runs */
+    if (!(fmax(rho, qtaim_cart_eval_spherical(z->c, x)) >= z->rho_cut)) return 0;
+    if (!(rho > 0.0)) return 1;
     double hn = 0.0;
     for (int i = 0; i < 9; ++i) hn += H[i] * H[i];
     return sqrt(g[0] * g[0] + g[1] * g[1] + g[2] * g[2]) <= z->length[qtaim_cart_bin(rho)] * sqrt(hn);
@@ -1173,7 +1246,7 @@ static int32_t qtaim_cart_zone_face(void *user, const double x[3])
     const qtaim_cart_zone *z = (const qtaim_cart_zone *)user;
     double rho;
     qtaim_cart_eval_point(z->c, x, 0, &rho, NULL, NULL);
-    return rho >= z->rho_cut;
+    return fmax(rho, qtaim_cart_eval_spherical(z->c, x)) >= z->rho_cut;
 }
 
 typedef struct qtaim_cart_errors {

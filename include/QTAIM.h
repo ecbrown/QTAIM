@@ -980,14 +980,18 @@ QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
  * exact search; none comes from the cartoon.
  *
  * The danger zone is the set of points where the cartoon cannot rule out a zero of grad rho: |grad rho~| <= L ||hess
- * rho~||_F (Frobenius norm), and rho~ >= 1e-4 rho_floor. L is a length, set for each decade of rho~ at 1.5 times the
+ * rho~||_F (Frobenius norm), and the larger of rho~ and its spherical part (the terms of degree 0) is at least
+ * 1e-4 rho_floor. Where rho~ itself is not positive (the harmonics of degree 1 and up can take it through zero where
+ * the density is small) the gradient test is not applied. L is a length, set for each decade of rho~ at 1.5 times the
  * largest value of |grad rho - grad rho~| / ||hess rho~||_F on the validation sample and at the refined points in that
- * decade and the decades beside it (a decade without a sample takes the nearest one that has). A seed outside the zone
- * does not start; the nuclei and the caller's extra seeds (and with them the refined points) always do. The 41 x 41
- * mesh of each box face is evaluated only where rho~ >= 1e-4 rho_floor, so box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX
- * rest on those points. Where the cartoon is poor (anisotropic tails, rho of 1e-3 and below around a molecule, at
- * lmax 0) the zone is everything, and the saving is only that of the screens: the cartoon makes seeds cheaper where it
- * is accurate, not where it is not.
+ * decade and the decades beside it (a decade without a sample takes the nearest one that has). The validation sample is
+ * the density and its gradient at the geometric means of neighboring radial nodes, in the directions of the angular
+ * rule shifted by half a step, along the six coordinate half-axes and towards and away from each of the six nearest
+ * other centers. A seed outside the zone does not start; the nuclei and the caller's extra seeds (and with them the
+ * refined points) always do. The 41 x 41 mesh of each box face is evaluated only where the same screen is passed, so
+ * box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX rest on those points. Where the cartoon is poor (anisotropic tails,
+ * rho of 1e-3 and below around a molecule, at lmax 0) the zone is everything, and the saving is only that of the
+ * screens: the cartoon makes seeds cheaper where it is accurate, not where it is not.
  *
  * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
  * of the cartoon has no counterpart among them (_PAIR), the full exact search runs and its result is returned, as

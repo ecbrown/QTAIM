@@ -236,9 +236,12 @@ static void print_counts(const char *name, const qtaim_cartoon_report *e, const 
            (long long)s->n_seeds_refused, (long long)s->n_face_points_refused);
 }
 
-/* The seeded search of one file. expect_reason: the fallback it must take (or QTAIM_CARTOON_FALLBACK_NONE);
- * min_zone: the least number of points that the zone search, not a candidate, must find */
-static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32_t expect_reason, int32_t min_zone)
+/* The seeded search of one file at degree lmax. expect_reason: the fallback it must take (or
+ * QTAIM_CARTOON_FALLBACK_NONE); min_zone: the least number of points that the zone search, not a candidate, must find;
+ * saving: whether it must use fewer density calls than the exact search (not asked of the degrees whose cartoons are
+ * dearer to build and sample, which save little where the density's tail is what the search spends its calls on) */
+static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32_t lmax, int32_t expect_reason, int32_t min_zone,
+                       int saving)
 {
     qtaim_wfn *w = load(file);
     CHECK(w, "%s: no wavefunction", file);
@@ -253,8 +256,9 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
           "%s: no cartoon options must be the exact search (rc %d, %d)", file, (int)rc_ex, (int)rc_ex2);
     CHECK(cex.used == 0 && cex.fallback == 0 && cex.n_eval_total > 0 && cex.n_eval_total == cex.n_eval_fallback,
           "%s: report of the exact search alone", file);
-    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    const qtaim_cartoon_options co = {lmax, 0, 0.0, 0.0, 0.0};
     const int32_t rc_sd = qtaim_search_critical_points_cartoon(ctx, w, &so, &co, MAXCP, sd, &rsd, &csd);
+    printf("lmax %d: ", (int)lmax);
     print_counts(file, &cex, &csd);
     CHECK(rc_sd == rc_ex, "%s: status %d against %d of the exact search", file, (int)rc_sd, (int)rc_ex);
     CHECK(csd.fallback_reason == expect_reason && csd.fallback == (expect_reason != QTAIM_CARTOON_FALLBACK_NONE) &&
@@ -287,10 +291,10 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
               (int)csd.n_zone_found, (int)min_zone);
         CHECK(csd.n_pairs_matched == csd.n_pairs_guaranteed, "%s: %d of %d guaranteed pairs matched", file,
               (int)csd.n_pairs_matched, (int)csd.n_pairs_guaranteed);
-        CHECK(csd.n_eval_total < cex.n_eval_total, "%s: %lld density calls, not fewer than the %lld of the exact search", file,
+        CHECK(!saving || csd.n_eval_total < cex.n_eval_total, "%s: %lld density calls, not fewer than the %lld of the exact search", file,
               (long long)csd.n_eval_total, (long long)cex.n_eval_total);
     }
-    CHECK(csd.lmax == 0 && csd.n_candidates >= 1 && csd.error_rho > 0.0 && csd.zone_length > 0.0, "%s: report of the cartoon", file);
+    CHECK(csd.lmax == lmax && csd.n_candidates >= 1 && csd.error_rho > 0.0 && csd.zone_length > 0.0, "%s: report of the cartoon", file);
     qtaim_wfn_destroy(w);
     return 0;
 }
@@ -299,7 +303,7 @@ static int search_case(qtaim_ctx *ctx, const char *file, double rho_floor, int32
  * exact search is 2, so the seeded one gives up, and says why */
 static int test_fallback_floor(qtaim_ctx *ctx)
 {
-    return search_case(ctx, "lih_rhf_631gs.wfn", 2e-7, QTAIM_CARTOON_FALLBACK_SUM, 0);
+    return search_case(ctx, "lih_rhf_631gs.wfn", 2e-7, 0, QTAIM_CARTOON_FALLBACK_SUM, 0, 0);
 }
 
 /* the same result, bit for bit, for every backend and thread count (1 against the processor count and one fewer) */
@@ -539,21 +543,27 @@ int main(int argc, char **argv)
     const int32_t none = QTAIM_CARTOON_FALLBACK_NONE, sum = QTAIM_CARTOON_FALLBACK_SUM;
     CASE("analytic", test_analytic());
     CASE("derivatives", test_derivatives(ctx));
-    CASE("ethane", search_case(ctx, "ethane_pyscf.wfn", 0.0, none, 0));
-    CASE("h2co", search_case(ctx, "h2co_pbe0_def2tzvp.wfn", 0.0, none, 0));
-    CASE("h2o", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, none, 0));
-    CASE("he2_8bohr", search_case(ctx, "he2_8bohr_631g.wfn", 0.0, none, 0));
-    CASE("he2_34bohr", search_case(ctx, "he2_34bohr_631g.wfn", 0.0, sum, 0));
-    CASE("he2_34bohr_floor", search_case(ctx, "he2_34bohr_631g.wfn", 1e-100, none, 0));
-    CASE("he3_far", search_case(ctx, "he3_far_631g.wfn", 0.0, sum, 0));
-    CASE("he3_far_floor", search_case(ctx, "he3_far_631g.wfn", 1e-100, none, 0));
-    CASE("li2", search_case(ctx, "li2_rhf_def2tzvp.wfn", 0.0, none, 0));
-    CASE("lif", search_case(ctx, "lif_rhf_631gd.wfn", 0.0, none, 0));
-    CASE("lih_631gs", search_case(ctx, "lih_rhf_631gs.wfn", 0.0, none, 0));
-    CASE("lih_def2tzvp", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, none, 0));
-    CASE("tetrahedrane", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, none, 0));
-    CASE("zone_toy_0.0003", search_case(ctx, "toy_nna_0.0003.wfn", 0.0, none, 2));
-    CASE("zone_toy_0.002", search_case(ctx, "toy_nna_0.002.wfn", 0.0, none, 2));
+    CASE("ethane", search_case(ctx, "ethane_pyscf.wfn", 0.0, 0, none, 0, 1));
+    CASE("h2co", search_case(ctx, "h2co_pbe0_def2tzvp.wfn", 0.0, 0, none, 0, 1));
+    CASE("h2o", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, 0, none, 0, 1));
+    CASE("he2_8bohr", search_case(ctx, "he2_8bohr_631g.wfn", 0.0, 0, none, 0, 1));
+    CASE("he2_34bohr", search_case(ctx, "he2_34bohr_631g.wfn", 0.0, 0, sum, 0, 0));
+    CASE("he2_34bohr_floor", search_case(ctx, "he2_34bohr_631g.wfn", 1e-100, 0, none, 0, 1));
+    CASE("he3_far", search_case(ctx, "he3_far_631g.wfn", 0.0, 0, sum, 0, 0));
+    CASE("he3_far_floor", search_case(ctx, "he3_far_631g.wfn", 1e-100, 0, none, 0, 1));
+    CASE("li2", search_case(ctx, "li2_rhf_def2tzvp.wfn", 0.0, 0, none, 0, 1));
+    CASE("lif", search_case(ctx, "lif_rhf_631gd.wfn", 0.0, 0, none, 0, 1));
+    CASE("lih_631gs", search_case(ctx, "lih_rhf_631gs.wfn", 0.0, 0, none, 0, 1));
+    CASE("lih_def2tzvp", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, 0, none, 0, 1));
+    CASE("tetrahedrane", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, 0, none, 0, 1));
+    CASE("zone_toy_0.0003", search_case(ctx, "toy_nna_0.0003.wfn", 0.0, 0, none, 2, 1));
+    CASE("zone_toy_0.002", search_case(ctx, "toy_nna_0.002.wfn", 0.0, 0, none, 2, 1));
+    /* degrees above 0: the cartoon is negative where the density is small, and the magnitude screen must not take
+     * that for a density below the floor (it did, and LiH lost its far points, the Poincare-Hopf sum staying 1) */
+    CASE("lih_631gs_lmax2", search_case(ctx, "lih_rhf_631gs.wfn", 0.0, 2, none, 0, 0));
+    CASE("lih_def2tzvp_lmax2", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, 2, none, 0, 0));
+    CASE("h2o_lmax3", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, 3, none, 0, 0));
+    CASE("tetrahedrane_lmax1", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, 1, none, 0, 0));
     CASE("fallback_floor", test_fallback_floor(ctx));
     CASE("determinism", test_determinism());
     CASE("args", test_args(ctx));
