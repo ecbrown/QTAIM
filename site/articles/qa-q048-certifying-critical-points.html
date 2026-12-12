@@ -1,22 +1,22 @@
-<title>Can a Critical-Point Search Prove It Found Every Point? · QTAIM</title>
+<title>Can a Critical-Point Search Prove It Found Every Point? · AIM</title>
 <meta name="description" content="Separate Hessian classification, a local interval proof for one critical point, and a complete search over a molecular domain, its boundary, nuclei and tail." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions and Answers · Critical Points</div>
   <h1>Can a Critical-Point Search Prove It Found Every Point?</h1>
-  <p class="lede">A fine grid can suggest where critical points lie. What extra work turns those suggestions into a proof, and what does the current library actually certify?</p>
+  <p class="lede">Can a search for the critical points of a density prove that it found every one? A fine grid can suggest where critical points lie, and a proof needs more. This page separates what the current library reports from what a proof requires.</p>
   <p><b>Short answer.</b> A Hessian classifies a point once it is known to be a critical point. A validated interval test can prove that a particular box contains exactly one critical point. To prove that every point was found, a search must account for every box in a stated domain, the domain boundary, singular neighborhoods and the region outside the finite search box.</p>
 </header>
 
 <section class="prose-sec">
   <h2>1. Three different questions</h2>
-  <p>Let ρ(r) be a smooth scalar field in three spatial dimensions. A critical point satisfies ∇ρ(r) = 0. The Hessian H(r) is the matrix of its second derivatives. Three useful statements about a computed point are different:</p>
+  <p>Let ρ(r) be a smooth scalar field in three spatial dimensions. In atoms in molecules this is the selector field that the calculation supplies: the electron density for a nonrelativistic state, and J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei for Dirac electrons (the selector postulate). Its maxima, nuclear or not, label the atoms, and its critical points and the gradient paths between them form the molecular graph. A non-nuclear maximum that a search misses is therefore an atom missing from the analysis. A critical point satisfies ∇ρ(r) = 0. The Hessian H(r) is the matrix of its second derivatives. Three useful statements about a computed point are different:</p>
   <ol>
-    <li><b>Classification.</b> The signs of the Hessian eigenvalues give the local shape at a nondegenerate critical point. QTAIM reports its rank and signature. This classification does not show that a nearby zero exists.</li>
+    <li><b>Classification.</b> The signs of the Hessian eigenvalues give the local shape at a nondegenerate critical point. The analysis reports its rank and signature. This classification does not show that a nearby zero exists.</li>
     <li><b>Local certification.</b> A verified interval calculation can show that a specified box contains one and only one zero of ∇ρ. It certifies that box, not any region the calculation did not cover.</li>
     <li><b>Completeness.</b> A global search must cover its full stated domain and prove that every part contains either no zero or one already certified. Boxes left unresolved prevent a complete count.</li>
   </ol>
-  <p>At a nondegenerate point, the Morse index is the number of negative Hessian eigenvalues. In three dimensions the four ordinary QTAIM types have rank 3 and signatures −3, −1, +1 and +3. These labels describe curvature after the point has been established; they are not existence or completeness certificates.</p>
+  <p>At a nondegenerate point, the Morse index is the number of negative Hessian eigenvalues. In three dimensions the four nondegenerate kinds, the maximum (attractor), the bond point, the ring point and the cage point, have rank 3 and signatures −3, −1, +1 and +3. These labels describe curvature after the point has been established; they are not existence or completeness certificates.</p>
 </section>
 
 <section class="prose-sec">
@@ -48,7 +48,7 @@
 
 <section class="prose-sec">
   <h2>4. Why one local proof is not a global search</h2>
-  <p>For an arbitrary smooth field, a finite set of samples cannot rule out a narrow feature between sample locations. Even a topological count can agree while points are missing. In the QTAIM count n − b + r − c, n, b, r and c count attractors, bond points, ring points and cage points. An attractor of type (3, −3) contributes +1 and a bond point of type (3, −1) contributes −1, so omitting both leaves the count unchanged. A ring point and a cage point also contribute opposite terms. The count is a consistency check under its hypotheses, not evidence that each point was found.</p>
+  <p>For an arbitrary smooth field, a finite set of samples cannot rule out a narrow feature between sample locations. Even a topological count can agree while points are missing. In the <a href="../glossary/#poincare-hopf">Poincaré–Hopf count</a> n − b + r − c, n, b, r and c count attractors, bond points, ring points and cage points. An attractor of type (3, −3) contributes +1 and a bond point of type (3, −1) contributes −1, so omitting both leaves the count unchanged. A ring point and a cage point also contribute opposite terms. The count is a consistency check under its hypotheses, not evidence that each point was found.</p>
   <p>For a proof inside a finite region, subdivide the region into boxes. Each terminal box must be excluded by a gradient enclosure, certified to contain exactly one root, or subdivided further. Certified root boxes must be reconciled so a root on a shared face is not counted twice. An unresolved box is not an empty box.</p>
   <ul>
     <li><b>Boundary.</b> Include boundary boxes in the cover and determine whether a root lies on the boundary. A proof for an open interior alone does not cover its boundary.</li>
@@ -80,7 +80,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Questions &amp; Answers</span>
+  <span>AIM · Questions &amp; Answers</span>
   <span><a href="../questions/">All Questions</a> · <a href="../bg-critical-points/">Critical Points and the Molecular Graph</a></span>
 </footer>
 </main>
