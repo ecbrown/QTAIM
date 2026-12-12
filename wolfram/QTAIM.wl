@@ -1024,7 +1024,7 @@ logDensityWL[tab_Association, x_List] := Module[{d, d2, ex, shift, e, l, v, dv, 
   d2 = tab["a"] Total[d^2];
   shift = Min[d2];
   ex = d2 - shift;
-  e = tab["w"] Exp[-Clip[ex, {0.0, 700.0}]] UnitStep[700.0 - ex];
+  e = tab["w"] Exp[-Clip[ex, {0.0, 60.0}]] UnitStep[60.0 - ex];
   l = Transpose[tab["l"]];
   v = Table[MapThread[If[#2 == 0, 1.0, #1^#2] &, {d[[k]], l[[k]]}], {k, 3}];
   dv = Table[MapThread[If[#2 == 0, 0.0, #2 If[#2 == 1, 1.0, #1^(#2 - 1)]] &, {d[[k]], l[[k]]}] -

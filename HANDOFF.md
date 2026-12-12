@@ -4240,14 +4240,14 @@ brings in 𝒢_AIM.
 ### What geometric algebra adds
 
 - **Distinct square roots of −1.** In F = E + icB the i is the pseudoscalar I; in the Dirac equation it is the
-  bivector Iσ₃ = γ₂γ₁ (Hestenes). Complex arithmetic merges them; Clifford algebra keeps them apart.
-- **The boundary condition becomes a choice of grade** (Surfaces S, A, M and C); dyadic AIM can only pose n·∇ρ.
-- **Spin–orbit torque at the surface.** The antisymmetric surface stress survives as a spin flux, an open-atom
-  spin–orbit torque that a symmetric Belinfante dyadic sets to zero.
-- **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its grade-0 part goes negative.
-- **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M bijection is lossless. It adds what
-  dyadics cannot hold and makes hidden choices explicit. The same page's split verdict records what 𝒢_chem cannot
-  rescue: an indefinite action, or an overdetermined surface.
+  bivector Iσ₃ = γ₂γ₁ (Hestenes). Complex arithmetic merges them; Clifford algebra keeps them apart. - **The boundary
+  condition becomes a choice of grade** (the J0 surface, the modulus surface, the scalar-density surface and the
+  Gordon surface; codes A, M, S, C on the research pages); dyadic AIM can only pose n·∇ρ. - **Spin–orbit torque at
+  the surface.** The antisymmetric surface stress survives as a spin flux, an open-atom spin–orbit torque that a
+  symmetric Belinfante dyadic sets to zero. - **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its
+  grade-0 part goes negative. - **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M
+  bijection is lossless. It adds what dyadics cannot hold and makes hidden choices explicit. The same page's split
+  verdict records what 𝒢_chem cannot rescue: an indefinite action, or an overdetermined surface.
 
 ### Maintainer feedback (2026-12-11)
 
@@ -4370,7 +4370,7 @@ no scalar part: ℒ → e^(2ε)ℒ, zero on shell at every order, and real-ampli
 variations do: the passed page research-dirac-surfaces finds P·n = 0 from β-weighted changes and from eliminating the
 small component (not re-derived here). In the field sector F² = E² − B² + 2I E·B: grade 0 is the bulk Lagrangian, and
 grade 4, the Pontryagin density, is a total divergence, a gauge-dependent surface term that dyadic AIM does not see.
-The selector is not forced; stated criteria single one out (C1–C7 give Surface A on the passed page
+The selector is not forced; stated criteria single one out (the criteria C1–C7 give the J0 surface on the passed page
 research-oneelec-surfaces). The partition is unique for a Morse gradient selector (A, S or M); C is not a gradient
 flow, and research-dirac-transport shows where its surfaces stop being integrable.
 
@@ -4404,12 +4404,12 @@ gradient-basin rule or select the frame. Candidate postulate (now E9): atoms are
 number density in the nuclear rest frame. Given the state, with coverage and a complete flow, that partition is
 unique up to measure zero; under the stated component-convergence assumptions the gradients converge and the
 zero-flux relations pass to the limit c → ∞, but convergence of the basin partitions is not proved. Of the candidate
-surfaces only A uses the electron number density that enters the Maxwell source: ψ̄ψ (S) and |J| (M) source nothing,
-and P·n (C) is not the gradient of a density. To prove before adopting it: uniqueness of the frame (fixed nuclei;
-moving nuclei need the relational frame), Morse genericity of J0 and its behavior at nuclear cusps, and whether
-Schwinger's action with a moving lateral surface reproduces this partition or merely tolerates it. Adopting it would
-turn the J0 default (E2, approved 2026-12-04 as a default, not a law) into a postulate with a stated reason: the
-maintainer's decision.
+surfaces only the J0 surface uses the electron number density that enters the Maxwell source: ψ̄ψ (the scalar-density
+surface) and |J| (the modulus surface) source nothing, and P·n (the Gordon surface) is not the gradient of a density.
+To prove before adopting it: uniqueness of the frame (fixed nuclei; moving nuclei need the relational frame), Morse
+genericity of J0 and its behavior at nuclear cusps, and whether Schwinger's action with a moving lateral surface
+reproduces this partition or merely tolerates it. Adopting it would turn the J0 default (E2, approved 2026-12-04 as a
+default, not a law) into a postulate with a stated reason: the maintainer's decision.
 
 ### The AIM story retold (maintainer and agent, 2026-12-11)
 
@@ -4475,3 +4475,258 @@ asked to choose the region, it accepts all surfaces or none. The selector postul
 law makes it precise. To prove in Lean, as part of the surface law: (a) with E^2 - B^2 > 0 on a surface, no variation
 of it leaves the full regional action stationary (shape derivative, first for star-shaped regions); (b) the
 free-boundary condition is overdetermined.
+
+### What the variational derivation of the atom gets right, and what the action cannot do (2026-12-11)
+
+
+The maintainer had attributed the difficulty with the variational derivation of the atomic boundary to its use of the
+clamped-nucleus Lagrangian, L_BO. The results of this part show that the difficulty is larger. In order of weight:
+
+- **The action was asked to select the region, and it cannot.** The principle of stationary action fixes the fields.
+  The value of the action over a region, and its change when the region is deformed, depend on the representative
+  Lagrangian density: adding a divergence leaves every field equation unchanged and changes both. Proved for
+  constants on a fixed region of finite positive volume (exists_const_regional_value): a suitable added constant sets
+  the regional value to any number without changing the field variations. The variational derivation obtains the
+  zero-flux condition from one representative, the form whose regional integral is -(1/4) times the flux of grad rho;
+  another valid representative gives another condition. The zero-flux condition is therefore an input of that choice,
+  not a consequence of the principle.
+
+- **Zero flux cannot serve as the definition.** A pointwise zero-flux condition is necessary on a basin boundary and
+  not sufficient: a region with zero flux at every boundary point can hold a maximum on its boundary
+  (pointwise_flux_zero_boundary_peak), and zero net flux allows many regions (netFlux_zero_not_unique), both in a
+  periodic one-dimensional model. What fixes the atom is the basin structure, invariance under the gradient flow with
+  an attractor and almost-everywhere coverage: the determination theorem (mem_iff_mem_basin, ae_unique).
+
+- **The clamped-nucleus setting hid the problem.** There the electromagnetic field is a given potential and the
+  Maxwell term never appears. With the field dynamical (L_chem) the matter part of the Lagrangian vanishes on
+  solutions (Bridge.lagrangian_zero_of_diracAt), so the matter action is stationary under every deformation of every
+  region, and the Maxwell term (E^2 - B^2)/8 pi makes the full regional action stationary under no deformation
+  wherever E^2 > B^2 on the surface (argued from the shape derivative; to be proved in Lean). Leaving the
+  clamped-nucleus setting does not repair the derivation; it shows that it never selected.
+
+- **The density was a choice that the nonrelativistic setting did not expose.** For Dirac-Maxwell one must say which
+  density defines the basins and in which frame. The selector postulate states it: the electron number density J0 in
+  the rest frame of the nuclei, a plug-in with that default, motivated by its role as the Maxwell source and not
+  derived from the action.
+
+What the derivation gets right stands. The partition itself is correct: atoms as attractors with their basins, which
+the selector framework gives exactly for the nonrelativistic density, and which the topological definition (attractor
+and basin) stated independently of the variational argument. The idea that atoms are open systems obeying balance
+laws is also correct: the regional virial and force theorems and L(Omega) as a closure check hold on the basins as
+consequences. What fails is the claim that the action principle picks the atoms. In short: the right idea, the wrong
+way. The selector postulate, with the determination theorem and the surface law (whose first part, covariance forcing
+the gradient, is proved), takes the place of the variational selection; the action keeps its role as the source of
+balance laws for every region.
+
+For the site: an essay may present this as a scientific assessment of the variational derivation in the literature,
+without the history of the field (see the orthodoxy-essay tone in the project notes).
+
+### Is integrating the Lagrangian density to obtain L(Omega) a problem? (2026-12-11)
+
+
+The maintainer asked whether the step from the Lagrangian density to the atomic Lagrangian, L(Omega) as the integral
+of the density over the region, is itself a flaw. It is not; the integral is well defined. What fails is what is
+integrated and what is concluded from it.
+
+For a stationary Schrodinger state the Lagrangian density in the form used by the variational derivation is, on
+solutions, a total divergence, -(hbar^2/4m) times the Laplacian of rho. Its integral over a region is a surface flux:
+L(Omega) = -(hbar^2/4m) times the integral of grad rho . n over the boundary. The technical points are sound: the
+cusp at a nucleus is integrable and the flux through a small sphere about it vanishes as the sphere shrinks (the
+punctured basin); the integral converges over outer basins of infinite volume because rho decays exponentially; the
+surface passes through bond critical points without harm.
+
+- **The integrand is a divergence, so L(Omega) depends only on the boundary.** That makes L(Omega) = 0 a clean
+  closure check, and it is why the value cannot select the boundary: zero net flux holds for many regions
+  (netFlux_zero_not_unique). The derivation therefore imposes the pointwise condition grad rho . n = 0, which does
+  not follow from the integral.
+
+- **The integrand depends on the representative.** Adding a divergence div K leaves the physics unchanged and adds
+  the flux of K to L(Omega), a different flux and a different zero set. The zero-flux condition comes from one
+  representative (exists_const_regional_value proves the constant case on a fixed region). The site's commentary on
+  Anderson and Ayers concerns the same divergence freedom.
+
+- **In the relativistic theory the integral carries no information.** The first-order Dirac Lagrangian vanishes
+  pointwise on solutions (Bridge.lagrangian_zero_of_diracAt), so L(Omega) = 0 for every region. A zero-flux condition
+  for J0 appears only with a particular second-order representative and under narrow conditions (a smooth eigenstate
+  in a static scalar potential, a held regular surface, real-amplitude variations).
+
+- **For time-dependent states the density on solutions is not a pure divergence,** the regional action has volume
+  terms, and the flux reading is lost.
+
+What survives: L(Omega) computed and reported for each atom is a sound numerical diagnostic, close to zero exactly
+when the computed surface is close to a zero-flux surface, and the library keeps it in that role (closure and
+L(Omega) reported as computed). What fails is reading the integrated value as the criterion that defines the atom; it
+checks a boundary chosen by other means, which the selector postulate and the determination theorem supply.
+
+### The surface law: statement and plan (2026-12-11)
+
+
+The maintainer asked for a universal law saying what the surface condition must be. Target approved by the maintainer
+("do that theorem"); its exact Lean wording goes to the maintainer before it is recorded. Draft headline: suppose an
+atomic boundary condition is (a) local and first order, depending at each boundary point only on a scalar density f,
+its gradient and the surface normal there; (b) covariant under rotations and reflections; and (c) determining, so
+that for every admissible state the regions it bounds are fixed up to a set of zero volume. Then the condition is
+grad f . n = 0: the boundaries are zero-flux surfaces of the gradient flow of f and the atoms are its basins. Under
+the Maxwell-source principle, f = J0. Limits stated with it: first order and a single scalar are assumptions
+(conditions using curvature or several fields are outside the theorem), and the Maxwell-source principle stays a
+postulate.
+
+The parts, in order:
+
+1. **Covariance (proved, lean/QtaimProofs/SurfaceLaw.lean).** A rule built from f and grad f alone, covariant under
+   rotations and reflections, gives a multiple of grad f with a factor depending only on f and |grad f|; its flux
+   condition is the zero-flux condition of the gradient (covariant_parallel, covariant_factor_radial,
+   flux_iff_of_parallel).
+
+2. **Angle reduction.** A covariant scalar condition F(f, grad f, n) on a unit normal n depends only on f, |grad f|
+   and the angle between n and grad f: two reflections carry any pair (grad f, n) to any other pair with the same
+   lengths and the same angle (reflect grad f onto grad f'; then reflect across the hyperplane orthogonal to the
+   difference of the images of n, which fixes grad f'). So a first-order covariant boundary condition can only
+   prescribe that angle, as a function of f and |grad f|.
+
+3. **Rigidity.** Every prescribed angle other than a right angle fails requirement (c): the level surfaces (n
+   parallel to grad f) come in a continuous family f = c, and surfaces at any other fixed angle also admit continuous
+   families, so neither fixes the region. The level-surface case is easy; the general angle is the hard step. With
+   part 2 this leaves the right angle, grad f . n = 0.
+
+4. **Conserved currents excluded.** A divergence-free flow (the current of a stationary state) preserves volume and
+   has no basin of positive volume (Egorov's theorem with volume preservation); 2.0's AimLiouvilleFlow may contain
+   it.
+
+5. **The Maxwell source forces f = J0.** For minimally coupled Dirac-Maxwell theory the field equation for the scalar
+   potential has -J0 as the electron source; the Maxwell-source principle then picks J0.
+
+6. **No surface stationarity of the full action** where E^2 > B^2, and **the overdetermined free boundary** (see "Is
+   the action stationary under variations of the J0 surface?").
+
+Then the combined statement for the maintainer's approval and an independent review.
+
+### The terms of ℒ_chem that the derivation leaves out (2026-12-11)
+
+The maintainer's reading, and the point of the whole program: the variational derivation of the atom omits the terms
+of ℒ_chem beyond the Schrödinger Lagrangian with prescribed potentials, and the field section of Bader (1990),
+chapter 8, which draws on Keith's work with Bader, puts them in only in part, with wrong results. The derivation that
+is said to give the atom works only in a setting where the field is not part of the theory. The equations below are
+from the chapter 8 rederivation (`concordance/bader-1990-ch08.md`, sections 4.7, 5.4 and 5.8, on the rederivation
+branch).
+
+1. **What is left out.** In (8.209)–(8.217) and (8.226) the potentials A and φ are given functions, the action has no
+   field term, only Ψ is varied, and the nuclei are fixed. ℒ_chem adds the field's own Lagrangian density
+   −F_μνF^μν/16π (Gaussian units), the dynamical field's coupling to the matter current, the kinetic terms of the
+   nuclei, and the Dirac form of the electron term.
+
+2. **Why it matters.** With prescribed real potentials in the Schrödinger theory the on-shell Lagrangian density is
+   still a pure divergence, (8.214), so the zero-flux argument looks self-contained. Put the omitted terms back and
+   the route closes. The Dirac matter Lagrangian density vanishes on solutions, so the matter action is stationary
+   under every deformation of every region (proved in Lean: `Bridge.lagrangian_zero_of_diracAt`,
+   `Action.regional_action_derivative_of_vanishing`). The on-shell regional action is then the field term, the
+   integral of (E² − B²)/8π over the region; where E² > B² on the surface, no surface is stationary (argued above;
+   part of the surface-law program). Varying the surface together with the fields gives T^μ_ν n_μ = 0, which is
+   overdetermined on a surface. With the full theory the action selects no surface.
+
+3. **What partial inclusion does.** Section 8.5 puts the external field into the Hamiltonian but keeps the field-free
+   virial partition of the energy, E(Ω) = −T(Ω), in (8.249). That partition assumes a potential homogeneous of degree
+   −1. In a uniform field the virial theorem gains the field's term: for hydrogen, 2T = ⟨1/r⟩ + 𝓔⟨z⟩, so the sum of
+   E(Ω) over the atoms is −T while ⟨Ĥ⟩ = −T − 9𝓔² at second order. The second equality of (8.250) fails; the research
+   code's list of verified errata records the same (rfwb `docs/concordance/ERRATA.md`, item 2). Section 8.5 points
+   for these applications to Keith and Bader (1993) and Bader and Keith (1993), J. Chem. Phys. 99, 3669 and 3683;
+   whether the same partial inclusion carries into those papers is to be checked when the maintainer supplies them.
+   The signs of the energy denominators in (8.265)–(8.268) are separate slips, not consequences of the omission.
+
+4. **How it goes with ℒ_chem.** The calculation supplies the matter and electromagnetic fields. The action gives
+   balance laws for every region, with the Maxwell stress and the Poynting flux in them (proved for boxes in Lean:
+   `Maxwell.force_balance_box`, `Maxwell.poynting_box`, `DiracStress.total_force_box`). The atoms come from the
+   selector postulate (J0 in the rest frame of the nuclei) and the determination theorem, not from the action. The
+   energy of an atom in a field carries the external field's virial term and its share of the field energy, computed
+   on the selector's basins and reported as computed.
+
+5. **The general case is time- and field-dependent, and there it is the selector** (maintainer's reading,
+   2026-12-11). In ℒ_chem the fields depend on time and are dynamical, and the nuclei move. The setting of the field
+   section and of the response work it draws on (prescribed potentials, stationary states, the field-free virial
+   partition) does not hold there, and its route to the atom does not extend: the action selects no surface (item 2)
+   and the energy partition fails (item 3). What carries over, as the chapter 8 rederivation (section 6.5) shows, is
+   gauge covariance, the balance laws with the Lorentz force and the Maxwell stress, and the kinematics of moving
+   regions. What defines the atom is the selector postulate at each instant, J0 in the rest frame of the nuclei, with
+   the determination theorem fixing the basins up to sets of zero volume where its hypotheses hold. The action then
+   gives the transport across the moving boundaries of these basins, current across a moving zero-flux surface
+   included. Open: the frame of the selector when the nuclei move (the glossary entry on the rest frame of the
+   nuclei), and the determination theorem for a gradient flow that depends on time, applied at each instant.
+
+6. **Which flux is missing: the field's, not the matter current's.** The field section keeps the flux of the matter
+   current through the atomic surface. The atomic momentum (8.230) carries the flux of the current J and of ρA
+   through the boundary; the force on the electrons of the atom (8.239) carries the flux of the quantum stress σ and
+   the magnetic surface terms in AJ + JA and ρAA, which the text calls the "mechanical and magnetic pressures acting
+   on the atom's surface" (8.240)–(8.241). The rederivation finds these hold for every region; in a magnetic field
+   the current crosses the zero-flux surface point by point, and these terms account for it. What is missing is the
+   flux of the electromagnetic field itself. With A and φ prescribed and no field term in the action, there is no
+   Maxwell stress across the boundary, no Poynting flux of field energy through it, and no field momentum or field
+   energy inside the atom. The force on the electrons is balanced by nothing on the field side, and the energy of the
+   atom has no share of the field energy, which is where the energy partition of (8.249)–(8.250) fails. With ℒ_chem
+   the field term supplies them: the change of the matter and field momentum of a region equals the flux of the
+   quantum stress plus the Maxwell stress, and its energy balance gains the Poynting flux (proved for boxes in Lean:
+   `DiracStress.total_force_box`, `Maxwell.force_balance_box`, `Maxwell.poynting_box`). The current flux is itself a
+   balance law: with the Laplacian representative it is the whole first variation of the action over any region. It
+   says how charge, momentum and energy cross a boundary, not which boundary is the atom's; that is the selector's
+   part.
+
+7. **The term itself.** The term of ℒ_chem that ℒ_BO lacks, and on which both failures turn, is the field's own
+   Lagrangian density (Gaussian units):
+
+   ℒ_field = −F_μνF^μν/16π = (E² − B²)/8π
+
+   In full, ℒ_chem = ψ̄(iħcγ^μD_μ − mc²)ψ − F_μνF^μν/16π + (nuclear terms), with D_μ = ∂_μ − (ie/ħc)A_μ for electrons
+   of charge −e; the nuclear terms are their kinetic terms and their coupling to A_μ. The Lagrangian of chapter 8 in a
+   field, (8.209)–(8.210) with (8.226), is (iħ/2)(Ψ*Ψ̇ − ΨΨ̇*) − Σ_i (1/2m)|π̂_iΨ|² − (V̂ − eφ)|Ψ|², with π̂ = p̂ +
+   (e/c)A, A and φ given functions, the nuclei fixed at X_α, and no field term.
+
+   On shell the Dirac matter density vanishes, so the regional action of ℒ_chem is S(Ω) = ∫dt ∫_Ω (E² − B²)/8π d³r,
+   and a displacement δn of the boundary changes it by δS = ∫dt ∮_∂Ω (E² − B²)/8π δn dS: nonzero where E² > B², so no
+   surface is stationary. ℒ_BO has no such term; its on-shell density is the nonrelativistic remainder −(ħ²/4m)∇²ρ,
+   whose integral is by Gauss's theorem the net flux ∮∇ρ·n dS, the source of the zero-flux condition. That remainder is
+   absent in the Dirac theory. The zero-flux condition therefore rests on a feature of ℒ_BO, and the term ℒ_chem adds
+   overrules it. The same term carries the field's stress and energy flux, T_ij = (1/4π)[E_iE_j + B_iB_j − ½δ_ij(E² +
+   B²)] and S = (c/4π)E×B; without them the force on the atom in a field is balanced by nothing on the field side and
+   its energy has no share of the field energy, which is why E(Ω) = −T(Ω) fails at (8.250).
+
+This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
+
+## Part 12: The 1.12.0 plan
+
+Adopted by the maintainer on 2026-12-11 ("add those recommendations to 1.12") from an independent review of the
+candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the record and its inputs are in
+`build/review-packages/plan-1.12/`, which git ignores). In order, best first; items 1, 2 and 3 can run in parallel.
+
+1. **State identification beyond DIRAC.** OpenMolcas, Dalton, LSDalton, PySCF and CP2K first, then the rest of the
+   order in STATE.md and QC_INTEGRATION_ROADMAP.md, in parallel by program. Each verifier writes a receipt and checks
+   the density against the native solver state at independent probes (the roadmap's evidence chain). Which programs
+   already have archived cases and forks decides the schedule beyond the first five.
+
+2. **Speed of the Wolfram reference.** Compile the hot loops with parallelization inside one kernel; parallel
+   subkernels would use license seats. Settle it with a benchmark that shows the speedup and unchanged results.
+
+3. **Atom-centered densities beyond the seeded search.** Surface brackets for basin integration in the bit-identical
+   form (the cartoon predicts the bisection path, the full density checks the interval's ends, exact bisection
+   resumes), and a public density-approximation interface. The exact density stays the check, and nothing claims
+   completeness. Test the weak cases: tetrahedrane, Li2's non-nuclear attractor and further non-nuclear attractors.
+
+4. **The Bader (1990) concordance.** Chapter 8 first (`concordance/bader-1990-ch08.md`), then outward to the chapter
+   5 material it relies on and to section 8.5. A master document in the repository; a manual chapter after its
+   independent review; site pages only after a passed review. Allow several verdict tags per item (many are both
+   "added hypothesis" and "depends on a choice"). Commit the numerical checks in Wolfram Language (the sign check of
+   (8.265)).
+
+5. **Ports from the research code** (the delocalization and localization indices, the spinor evaluators, the
+   noise-atom flag, two saved worktree patches): only what is finished, validated against Multiwfn and critic2, and
+   reviewed (AGENTS.md); the rest waits.
+
+6. **The remaining Python tools** (37 files, about 15,500 lines): ported to C17 or Wolfram Language as background
+   work, chosen by impact, each with a parity test.
+
+7. **The open-system integrator** (dev-1.8.0-open) and dev/integrator: only after findings F1 to F4, and F5 and F6,
+   are fixed with tests that reproduce each counterexample, and an independent recheck passes on more than the toy
+   model it pins.
+
+8. **The chemical geometric algebra beyond the surface law** (HANDOFF Part 11): moved back into 1.11.0 by the
+   maintainer on 2026-12-11 ("add it to 1.11 and get crackin"), with the Lean steps of the chapter 8 concordance that
+   were only argued; internal research until derived and reviewed.
+9. **The 72-molecule utility benchmark** stays iceboxed (maintainer).
