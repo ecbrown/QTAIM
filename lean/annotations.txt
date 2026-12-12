@@ -10984,7 +10984,7 @@ not: That these points are singular; that they are regular or not depends on the
 plain: Supporting: a region has the radial angle θ when, at every frontier point x, the gradient of every local defining function has inner product cos(θ x) ‖∇g‖ ‖x‖ with the radial vector x.
 
 ## QtaimProofs.SurfaceLaw.radialAngle_profile
-plain: A profile region whose profile R is continuously differentiable with nonzero derivative at 0 and at pi has, at every frontier point, the radial angle arctan(R' / R) at the angle of the point; at the two poles every local defining function has gradient zero.
+plain: A profile region whose profile R is continuously differentiable with nonzero derivative at 0 and at pi has, at every frontier point x, the radial angle arctan(R' / R) taken at the angle of x: every local defining function g satisfies <grad g, x> = cos(arctan(R'/R)) ‖grad g‖ ‖x‖. (At the two poles the identity holds because every local defining function has derivative zero there; that is profile_northPole_fderiv and profile_southPole_fderiv, not part of this statement.)
 assumes: A unit axis vector with a unit vector orthogonal to it (dimension at least two); a continuously differentiable positive profile with nonzero derivative at 0 and at pi.
 register: none
 not: Profiles that are not differentiable at some angle (those with creases); the case of zero derivative at an end.
@@ -11062,7 +11062,7 @@ register: none
 not: That the region is the only atom, or that any atom exists for other fields.
 
 ## QtaimProofs.SurfaceLaw.isAdmissible_preimage_toLp
-plain: Supporting: an open, regular open region of Euclidean space containing the origin, whose pulled-back singular frontier has zero (n - 1)-dimensional Hausdorff measure, pulls back to a region of coordinate space admissible for the peak 0 of any field whose only peak is 0.
+plain: Supporting: an open, regular open region of Euclidean space containing the origin, whose pulled-back singular frontier has zero (n - 1)-dimensional Hausdorff measure, pulls back to a region of coordinate space admissible for the peak 0 of any field all of whose peaks are 0.
 
 @module QtaimProofs.SurfaceLawLevel
 register: none
@@ -11164,7 +11164,7 @@ plain: Supporting: a spiral region of larger scale contains the spiral region of
 plain: Supporting: the difference of two spiral regions of different positive scales contains a nonempty open set.
 
 ## QtaimProofs.SurfaceLaw.radialAngle_egg
-plain: For a positive slope k, at every frontier point of the spiral region the gradient of every local defining function makes the angle arctan k with the radial direction (it is zero at the two points on the axis, where the surface is conical).
+plain: For a positive slope k, at every frontier point x of the spiral region, every local defining function g satisfies <grad g, x> = cos(arctan k) ‖grad g‖ ‖x‖: the gradient makes the angle arctan k with the radial direction. (At the two frontier points on the axis the identity holds because every local defining function has derivative zero there; that is profile_northPole_fderiv and profile_southPole_fderiv, not part of this statement.)
 assumes: A real Hilbert space with a unit vector e and a unit vector orthogonal to it; a positive slope and scale.
 register: none
 not: Slope zero (the ball, where the poles are regular); anything about a field.
