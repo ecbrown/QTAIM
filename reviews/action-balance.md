@@ -1,9 +1,9 @@
 # Review record: `action-balance` ("The action and its balance laws")
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. Independent review pending: Codex unavailable
-  until 2026-12-16. No independent review has run. The author's own checks below are not a review.
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
+  checks below are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `1f4e95417e865583fc94a83480f3d149a96365808382ad13952f025412a880dc`
+- **Page SHA-256:** `e83eed1b1f6ec4e147811a08c0be6606ed4f06c8aaba7e405ceb0d6970d4b576`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -62,7 +62,7 @@ beyond the lithium hydride geometry of the source caption.
 | 21 | Cioslowski and Karwowski pointed out the vanishing | `commentary-cioslowski-dirac`; `research-dirac-surfaces` part 11 | The reference is tagged second-hand there ("original not read here"). |
 | 22 | No general impossibility theorem is claimed | ann. `Determination` module not; HO conclusion | |
 | 23 | Shape derivative: integral of the density times the normal displacement | HO "Is the action stationary under variations of the J0 surface?"; `bg-calculus-of-variations` part 5 | Fields held at a solution. |
-| 24 | The matter action is stationary under surface variations; Lean statement and hypotheses | ann. `Action.regional_action_derivative_of_vanishing`; Lean `DiracRegionalAction.lean` | Headline 2, approved. Hypotheses on the page: psi, eta once continuously differentiable; continuous potential; the Lagrangian of psi zero on a compact K; regions measurable in K with symmetric difference of volume tending to zero. |
+| 24 | The matter action is stationary under surface variations; Lean statement and hypotheses | ann. `Action.regional_action_derivative_of_vanishing`; Lean `DiracRegionalAction.lean` | Headline 2, approved. Hypotheses on the page: psi, eta once continuously differentiable; continuous potential; the Lagrangian of psi zero on a compact K; regions measurable in K with symmetric difference of volume tending to zero. The annotation excludes "that any family of atomic regions is continuous in measure"; the Lean regions lie in a compact set, so an unbounded outer atom is not covered. The page says so and rests that case on the pointwise vanishing of the density (classical, not in Lean); the second table of part 7 lists it. |
 | 25 | Maxwell density (E^2 - B^2)/8 pi in Gaussian units | HO ("-F F/16 pi = (E^2 - B^2)/8 pi") | |
 | 26 | A surface is stationary only where E^2 - B^2 vanishes almost everywhere on it | the author's derivation: the first variation is the surface integral of f times delta n, which vanishes for every delta n only if f = 0 almost everywhere on the surface | Not in Lean; the page says so. |
 | 27 | In a molecule E^2 exceeds B^2 almost everywhere | HO (same sentence) | Marked on the page as a physical estimate. |
@@ -91,6 +91,9 @@ second table the three claims Lean does not check.
 6. The consistency of part 4 with `research-dirac-surfaces`, where one chosen form of the action does give a zero-flux
    condition for J0.
 7. Gaussian units against the atomic units of the rest of the page.
+8. Claim 24: whether the sentence on unbounded regions is accurate and sufficient, and whether the matter action is
+   "stationary under variations of the J0 surface" is stated within what the Lean statement and the pointwise argument
+   each support.
 
 ## Not checked
 

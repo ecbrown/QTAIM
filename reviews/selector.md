@@ -1,9 +1,9 @@
 # Review record: `selector` ("The selector and the atoms")
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. Independent review pending: Codex unavailable
-  until 2026-12-16. No independent review has run. The author's own checks below are not a review.
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
+  checks below are not a review.
 - **Page:** `site/articles/selector.html` (`slug: selector`)
-- **Page SHA-256:** `6347888ac46abe235e409827b616f4d252965fcedccc58d307d559cd1425d5ce`
+- **Page SHA-256:** `fcbf1b59db8fa5d6a77076934d13c9312174bb46713cc6e14d333d863280d050`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `atoms`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -90,6 +90,9 @@ Lean results "proved" as the glossary does for the same file.
 5. Claim 26 and the sentence on many-electron J0.
 6. "In the rule of part 1 the basins are primary": a reading of Bader's theory, not a quotation.
 7. The page has not been compared with a fresh Lean build.
+8. Part 2 says "Every colored path ends at one of the three maxima." The figure also draws the two interatomic
+   surfaces (whose paths end at bond points) and the bond paths of the molecular graph; the sentence is about the
+   colored paths only. Does the sentence match the figure?
 
 ## Not checked
 
