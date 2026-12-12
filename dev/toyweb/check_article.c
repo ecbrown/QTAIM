@@ -1,12 +1,14 @@
 /*
  * check_article.c -- the toy page's article against the site's rules, for check.sh. Reads one file and checks:
  *   1. wrapped in one root element, it is well-formed XML with namespaces, as Python's ElementTree reads it: tags nest
- * and match, attribute values are quoted and not repeated, only the five predefined entities and numeric character
- *      references occur, every character is one that XML allows, and every namespace prefix is declared;
+ *      and match, attribute values are quoted and not repeated, only the five predefined entities and numeric
+ *      character references occur, every character is one that XML allows, and every namespace prefix is declared;
  *   2. it holds no exclamation mark, no "mathvariant", and no backtick outside <code>...</code>;
  *   3. every fill and stroke attribute is "#rrggbb" or "none".
+ *
  * Usage: check_article <article.html>. Exit status 0 when all of it holds; otherwise 1, with the reasons on standard
- * error. SPDX-License-Identifier: MIT
+ * error.
+ * SPDX-License-Identifier: MIT
  */
 #include <stdio.h>
 #include <stdlib.h>

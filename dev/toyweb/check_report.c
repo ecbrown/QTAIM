@@ -2,8 +2,15 @@
  * check_report.c -- the page's agreement report, for check.sh. The page asks the local server that serves it for
  * "selftest-report?" followed by its result as URL-encoded JSON, and the server logs the request. This finds the
  * request in the log, writes the result as JSON with the browser's name added, prints its figures and the page's own
- * verdict, and exits with 1 unless that verdict is pass and the report is whole. Usage: check_report <server log>
- * <result JSON to write> <browser console log> <browser version text> SPDX-License-Identifier: MIT
+ * verdict, and exits with 1 unless that verdict is pass and the report is whole.
+ *
+ * The page writes true and false for its flags and, for each entry of the table of the math library, a name and three
+ * numbers. A report whose fields are of another kind was not written by the page, and is rejected with a message. The
+ * Python that this program replaced let some of those reports through by accident of its duck typing (a number taken as
+ * a verdict, an entry of the table never looked at when its count was 0) and stopped with a traceback on others.
+ *
+ * Usage: check_report <server log> <result JSON to write> <browser console log> <browser version text>
+ * SPDX-License-Identifier: MIT
  */
 #include <stdio.h>
 #include <stdlib.h>
