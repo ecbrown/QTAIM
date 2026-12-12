@@ -4652,6 +4652,23 @@ branch).
    included. Open: the frame of the selector when the nuclei move (the glossary entry on the rest frame of the
    nuclei), and the determination theorem for a gradient flow that depends on time, applied at each instant.
 
+6. **Which flux is missing: the field's, not the matter current's.** The field section keeps the flux of the matter
+   current through the atomic surface. The atomic momentum (8.230) carries the flux of the current J and of ρA
+   through the boundary; the force on the electrons of the atom (8.239) carries the flux of the quantum stress σ and
+   the magnetic surface terms in AJ + JA and ρAA, which the text calls the "mechanical and magnetic pressures acting
+   on the atom's surface" (8.240)–(8.241). The rederivation finds these hold for every region; in a magnetic field
+   the current crosses the zero-flux surface point by point, and these terms account for it. What is missing is the
+   flux of the electromagnetic field itself. With A and φ prescribed and no field term in the action, there is no
+   Maxwell stress across the boundary, no Poynting flux of field energy through it, and no field momentum or field
+   energy inside the atom. The force on the electrons is balanced by nothing on the field side, and the energy of the
+   atom has no share of the field energy, which is where the energy partition of (8.249)–(8.250) fails. With ℒ_chem
+   the field term supplies them: the change of the matter and field momentum of a region equals the flux of the
+   quantum stress plus the Maxwell stress, and its energy balance gains the Poynting flux (proved for boxes in Lean:
+   `DiracStress.total_force_box`, `Maxwell.force_balance_box`, `Maxwell.poynting_box`). The current flux is itself a
+   balance law: with the Laplacian representative it is the whole first variation of the action over any region. It
+   says how charge, momentum and energy cross a boundary, not which boundary is the atom's; that is the selector's
+   part.
+
 This is the thread the site's action and selector pages and the manual's selector-first retelling carry.
 
 ## Part 12: The 1.12.0 plan
