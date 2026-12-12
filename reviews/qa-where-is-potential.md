@@ -97,3 +97,6 @@ Realigned to the 1.11.0 message: the calculation supplies the fields; the action
 - **Not checked by the reviewer:** the reviewer cannot open links or run commands, so it did not run Lean or any script and did not open the cited publications; credits and reference lines were judged from the page text, the shared files and its own knowledge. The cited pages and the two Bader references were not available to it.
 - **Author checks after the read:** No page change followed from this read. No sentence of the page breaks the proof-status rule (a statement is called proved in Lean only if it is one of the 17 approved statements; none of the page's sentences claims that).
 - **Status:** `review.status` in `site.json` is not changed by this entry.
+
+Maintainer, 2026-12-12: accepted the rejection of the four blocking findings of the focused gpt-5.4 read, for the
+reasons recorded above (one rests on the reviewer's arithmetic, R⁻¹·R⁻²·R² = R⁻¹, which tends to zero).

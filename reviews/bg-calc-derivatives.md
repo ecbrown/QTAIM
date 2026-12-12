@@ -70,3 +70,12 @@ OpenStax Calculus Vol. 1 section 3.1 (title matches) and Active Calculus 2e: fet
 - Replacement HTML was checked only for XML parsing, not rendered; the added MathML writes primes without the inner `<mrow>` the page uses, so look at them after applying.
 - No Firefox or Safari, no physical touch device (touch was emulated), no screen-reader or print check.
 - Contrast was judged by eye, not measured. TikZ figures were inspected as rendered, not recompiled.
+
+## Realignment (2026-12-11)
+
+- **Status:** quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.
+- **Page after the realignment:** `site/articles/bg-calc-derivatives.html`, sha256 `247dce4454fcf9edb09b41363e072f9ebc93d86af947251e53e3ca2ef7589a3d`.
+- **Class:** mechanical (names, terms, spelling and typography only). A first version also carried two framing sentences about attractors; they were removed because the series pages are self-contained and the sentences introduced a term the page does not explain.
+- **What changed:** Title suffix and footer: AIM. Section 2 heading: "How Fast Does the Total Grow?" became "The Rate of Growth of the Total". The typographic quotation marks around the rate at a point became italics. The word "just" removed from the definition of the tangent. No claim, number or equation changed.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none. The quick check by the fresh agent reported PASS on all four points: no claim, number, equation, opening or framing changed; names follow the standard; spelling is American; the page builds with 0 problems. No finding to apply.

@@ -2,9 +2,10 @@
  * qtaim_state_check.c - An Exported State Against the Source Program's Own Data
  *
  * A WFX file names one state: a root, a symmetry and a density kind. These checks test that the matrix the loader read
- * is that state's matrix in the source program's own output, and that a deliberately wrong matrix is rejected. They
- * compare arrays only; reading the source program's files is the caller's task. Every sum runs in a fixed serial
- * order, so repeated calls agree bit for bit.
+ * is that state's matrix in the source program's own output, and that a deliberately wrong matrix is rejected; the
+ * SCF reference check does the same for the Kramers pairs of an SCF reference. They compare arrays only; reading the
+ * source program's files is the caller's task. Every sum runs in a fixed serial order, so repeated calls agree bit
+ * for bit.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -190,5 +191,205 @@ int32_t qtaim_state_check_spectral(int32_t n, int32_t n_support, const double *d
     report_out->within_bound = residual_max <= bound && residual_frobenius <= bound;
     report_out->n_negative_weights = n_negative_weights;
     report_out->negative_weight_sum = weight_sum;
+    return QTAIM_OK;
+}
+
+/* ------------------------------------------------------------------------------------------------------------- *
+ * SCF reference check
+ * ------------------------------------------------------------------------------------------------------------- */
+
+/* a * b into *out, or 0 when the product does not fit in a size_t */
+static int qtaim_sc_mul(size_t a, size_t b, size_t *out)
+{
+    if (a != 0 && b > SIZE_MAX / a) return 0;
+    *out = a * b;
+    return 1;
+}
+
+/* A Frobenius norm as scale * sqrt(ssq), as LAPACK's dnrm2 does, so that it cannot overflow before the norm does */
+typedef struct qtaim_sc_norm {
+    double scale, ssq;
+} qtaim_sc_norm;
+
+static void qtaim_sc_norm_add(qtaim_sc_norm *s, double x)
+{
+    x = fabs(x);
+    if (x == 0.0) return;
+    if (s->scale < x) {
+        s->ssq = 1.0 + s->ssq * (s->scale / x) * (s->scale / x);
+        s->scale = x;
+    } else {
+        s->ssq += (x / s->scale) * (x / s->scale);
+    }
+}
+
+static double qtaim_sc_norm_value(const qtaim_sc_norm *s)
+{
+    return s->scale * sqrt(s->ssq);
+}
+
+/* |a - b| into *delta_out, and the value of |a - b| / (atol + rtol max(|a|, |b|)). A difference that is not finite, which
+ * means that a or b is not or that the subtraction overflows, gives infinity for both and never NaN. */
+static double qtaim_sc_scaled(double a, double b, double atol, double rtol, double *delta_out)
+{
+    double delta = fabs(a - b);
+    if (!isfinite(delta)) {
+        *delta_out = INFINITY;
+        return INFINITY;
+    }
+    *delta_out = delta;
+    double limit = atol + rtol * fmax(fabs(a), fabs(b));
+    return limit > 0.0 ? delta / limit : 0.0;
+}
+
+/* One component of the SCF reference check. The spin-summed primitive 1-RDM of each side, D(p, q) = sum over the pairs k
+ * of n_k times the sum over c of Q[k][p][c] Q[k][q][c], is built one row p at a time. Each row goes into the max-abs
+ * difference of the two sides and into the three Frobenius norms (the two matrices and their difference), and then
+ * into the running densities at the probes: rho(j) gains chi[j][p] times the sum over q of D(p, q) chi[j][q]. The sums
+ * over the pairs, the primitives and the probes run in ascending order. A 1-RDM element that is not finite makes both
+ * results infinite. */
+static void qtaim_sc_scf_block(size_t n_pairs, size_t n_prim, size_t n_probes, const double *occ_w, const double *occ_n,
+                               const double *q_w, const double *q_n, const double *values, double *row_w,
+                               double *row_n, double *rho_w, double *rho_n, double *max_abs_out, double *relative_out)
+{
+    qtaim_sc_norm norm_w = {0.0, 1.0}, norm_n = {0.0, 1.0}, norm_d = {0.0, 1.0};
+    double max_abs = 0.0;
+    int not_finite = 0;
+    for (size_t p = 0; p < n_prim; ++p) {
+        for (size_t q = 0; q < n_prim; ++q) {
+            row_w[q] = 0.0;
+            row_n[q] = 0.0;
+        }
+        for (size_t k = 0; k < n_pairs; ++k) {
+            const double *pw = q_w + (k * n_prim + p) * 4, *pn = q_n + (k * n_prim + p) * 4;
+            for (size_t q = 0; q < n_prim; ++q) {
+                const double *cw = q_w + (k * n_prim + q) * 4, *cn = q_n + (k * n_prim + q) * 4;
+                row_w[q] += occ_w[k] * (pw[0] * cw[0] + pw[1] * cw[1] + pw[2] * cw[2] + pw[3] * cw[3]);
+                row_n[q] += occ_n[k] * (pn[0] * cn[0] + pn[1] * cn[1] + pn[2] * cn[2] + pn[3] * cn[3]);
+            }
+        }
+        for (size_t q = 0; q < n_prim; ++q) {
+            double d = row_w[q] - row_n[q];
+            if (!isfinite(row_w[q]) || !isfinite(row_n[q]) || !isfinite(d)) not_finite = 1;
+            if (fabs(d) > max_abs) max_abs = fabs(d);
+            qtaim_sc_norm_add(&norm_w, row_w[q]);
+            qtaim_sc_norm_add(&norm_n, row_n[q]);
+            qtaim_sc_norm_add(&norm_d, d);
+        }
+        for (size_t j = 0; j < n_probes; ++j) {
+            const double *chi = values + j * n_prim;
+            double tw = 0.0, tn = 0.0;
+            for (size_t q = 0; q < n_prim; ++q) {
+                tw += row_w[q] * chi[q];
+                tn += row_n[q] * chi[q];
+            }
+            rho_w[j] += chi[p] * tw;
+            rho_n[j] += chi[p] * tn;
+        }
+    }
+    double difference = qtaim_sc_norm_value(&norm_d);
+    double scale = fmax(1.0, fmax(qtaim_sc_norm_value(&norm_w), qtaim_sc_norm_value(&norm_n)));
+    if (not_finite || !isfinite(difference)) {
+        *max_abs_out = INFINITY;
+        *relative_out = INFINITY;
+    } else {
+        *max_abs_out = max_abs;
+        *relative_out = difference / scale;
+    }
+}
+
+int32_t qtaim_state_check_scf(int32_t n_pairs, int32_t n_large, int32_t n_small, int32_t n_probes,
+                              const double *wfx_occupations, const double *native_occupations,
+                              const double *wfx_energies, const double *native_energies, const double *wfx_large,
+                              const double *native_large, const double *wfx_small, const double *native_small,
+                              const double *large_values, const double *small_values,
+                              const qtaim_state_scf_tolerances *tolerances, qtaim_state_scf_report *report_out)
+{
+    if (!report_out) return QTAIM_ERR_ARG;
+    memset(report_out, 0, sizeof *report_out);
+    if (n_pairs < 1 || n_large < 1 || n_small < 1 || n_probes < 1 || !wfx_occupations || !native_occupations ||
+        !wfx_energies || !native_energies || !wfx_large || !native_large || !wfx_small || !native_small ||
+        !large_values || !small_values) {
+        return QTAIM_ERR_ARG;
+    }
+    qtaim_state_scf_tolerances tol = {1e-13, 1e-13, 1e-10, 1e-12, 1e-12, 2e-10, 2e-11};
+    if (tolerances) {
+        tol = *tolerances;
+        const double supplied[7] = {tol.occupation_atol, tol.occupation_rtol, tol.energy_atol, tol.energy_rtol,
+                                    tol.rdm_relative_frobenius, tol.density_atol, tol.density_rtol};
+        for (int i = 0; i < 7; ++i) {
+            if (!isfinite(supplied[i]) || !(supplied[i] > 0.0)) return QTAIM_ERR_ARG;
+        }
+    }
+
+    /* the sizes of the arrays that C reads, and of the work array, all of which must fit in a size_t of bytes */
+    const size_t np = (size_t)n_pairs, nl = (size_t)n_large, ns = (size_t)n_small, nq = (size_t)n_probes;
+    const size_t widest = nl > ns ? nl : ns;
+    size_t n_lcoef, n_scoef, n_lvalues, n_svalues, work_rows, work_probes, work_count, tmp;
+    if (!qtaim_sc_mul(np, nl, &tmp) || !qtaim_sc_mul(tmp, 4, &n_lcoef) || n_lcoef > SIZE_MAX / sizeof(double) ||
+        !qtaim_sc_mul(np, ns, &tmp) || !qtaim_sc_mul(tmp, 4, &n_scoef) || n_scoef > SIZE_MAX / sizeof(double) ||
+        !qtaim_sc_mul(nq, nl, &n_lvalues) || n_lvalues > SIZE_MAX / sizeof(double) ||
+        !qtaim_sc_mul(nq, ns, &n_svalues) || n_svalues > SIZE_MAX / sizeof(double) ||
+        !qtaim_sc_mul(widest, 2, &work_rows) || !qtaim_sc_mul(nq, 2, &work_probes) ||
+        work_rows > SIZE_MAX - work_probes || (work_count = work_rows + work_probes) > SIZE_MAX / sizeof(double)) {
+        return QTAIM_ERR_ARG;
+    }
+    if (!qtaim_sc_finite(wfx_occupations, np) || !qtaim_sc_finite(native_occupations, np) ||
+        !qtaim_sc_finite(wfx_energies, np) || !qtaim_sc_finite(native_energies, np) ||
+        !qtaim_sc_finite(wfx_large, n_lcoef) || !qtaim_sc_finite(native_large, n_lcoef) ||
+        !qtaim_sc_finite(wfx_small, n_scoef) || !qtaim_sc_finite(native_small, n_scoef) ||
+        !qtaim_sc_finite(large_values, n_lvalues) || !qtaim_sc_finite(small_values, n_svalues)) {
+        return QTAIM_ERR_ARG;
+    }
+    double *work = (double *)calloc(work_count, sizeof(double));
+    if (!work) return QTAIM_ERR_NOMEM;
+    double *row_w = work, *row_n = work + widest, *rho_w = work + work_rows, *rho_n = work + work_rows + nq;
+
+    /* the pairs: occupations, energies, and the electron count that each side's occupations add up to */
+    double occ_abs = 0.0, occ_scaled = 0.0, energy_abs = 0.0, energy_scaled = 0.0, electrons_w = 0.0, electrons_n = 0.0;
+    for (size_t k = 0; k < np; ++k) {
+        double d, s;
+        s = qtaim_sc_scaled(wfx_occupations[k], native_occupations[k], tol.occupation_atol, tol.occupation_rtol, &d);
+        if (d > occ_abs) occ_abs = d;
+        if (s > occ_scaled) occ_scaled = s;
+        s = qtaim_sc_scaled(wfx_energies[k], native_energies[k], tol.energy_atol, tol.energy_rtol, &d);
+        if (d > energy_abs) energy_abs = d;
+        if (s > energy_scaled) energy_scaled = s;
+        electrons_w += wfx_occupations[k];
+        electrons_n += native_occupations[k];
+    }
+
+    /* the 1-RDMs of the large and then the small component; the densities at the probes gain both */
+    double large_abs, large_relative, small_abs, small_relative;
+    qtaim_sc_scf_block(np, nl, nq, wfx_occupations, native_occupations, wfx_large, native_large, large_values, row_w,
+                       row_n, rho_w, rho_n, &large_abs, &large_relative);
+    qtaim_sc_scf_block(np, ns, nq, wfx_occupations, native_occupations, wfx_small, native_small, small_values, row_w,
+                       row_n, rho_w, rho_n, &small_abs, &small_relative);
+    double density_abs = 0.0, density_scaled = 0.0;
+    for (size_t j = 0; j < nq; ++j) {
+        double d, s = qtaim_sc_scaled(rho_w[j], rho_n[j], tol.density_atol, tol.density_rtol, &d);
+        if (d > density_abs) density_abs = d;
+        if (s > density_scaled) density_scaled = s;
+    }
+    free(work);
+
+    report_out->n_pairs = n_pairs;
+    report_out->n_probes = n_probes;
+    report_out->occupation_max_abs = occ_abs;
+    report_out->occupation_max_scaled = occ_scaled;
+    report_out->occupations_match = occ_scaled <= 1.0;
+    report_out->energy_max_abs = energy_abs;
+    report_out->energy_max_scaled = energy_scaled;
+    report_out->energies_match = energy_scaled <= 1.0;
+    report_out->large_max_abs = large_abs;
+    report_out->large_relative_frobenius = large_relative;
+    report_out->small_max_abs = small_abs;
+    report_out->small_relative_frobenius = small_relative;
+    report_out->rdm_match = large_relative <= tol.rdm_relative_frobenius && small_relative <= tol.rdm_relative_frobenius;
+    report_out->density_max_abs = density_abs;
+    report_out->density_max_scaled = density_scaled;
+    report_out->density_match = density_scaled <= 1.0;
+    report_out->wfx_electrons = electrons_w;
+    report_out->native_electrons = electrons_n;
     return QTAIM_OK;
 }

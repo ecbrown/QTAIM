@@ -246,3 +246,6 @@ Two findings of the Codex reviews (round 1, findings 3 and 4, repeated in round 
 - **Author checks:** `python3 tools/build_site.py --preview` reports 0 problems; the source and the figure parse; the join check finds no new missing space. Against the page as committed before this correction the comparison shows the expected differences only: the one `<svg>` block (the label), the formula and three inline expressions added for the new sentence, and the label of the algebra; no numeric token changed, and no displayed equation, table value or reference changed.
 - **Left for the maintainer from this correction:** the word 'rotors' in the title of the Pathway I item and of the schematic figure ('Pin(4,4) Mirror Rotors'): a single reflection is a versor of Pin(4,4), not a rotor (Codex round 1, finding 3, second half). It is a naming choice, and the figure title would need the same change.
 - **Status:** `review.status` in `site.json` is not changed by this entry.
+
+Maintainer, 2026-12-12: accepted the rejection of the blocking finding of the focused gpt-5.4 read, which misreads the
+sentence saying that the attractor values do not determine a solution.
