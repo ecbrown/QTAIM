@@ -12,7 +12,7 @@
    Exit status: 0 for PASS or PASS-LIMITED, 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
 
    This script supersedes tools/dirac_cosci_state.py: the verdict under its rule is "verdict_strict" in the receipt.
-   Run it through run_review_guarded.sh or wolfram/run_seat_guarded_wolfram.sh: it takes one license seat. *)
+   It takes one license seat; see wolfram/run_seat_guarded_wolfram.sh. *)
 
 args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine],
   Replace[$CommandLine, {___, "-script", _, rest___} :> {rest}]];
