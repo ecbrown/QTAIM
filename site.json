@@ -2112,7 +2112,7 @@
         ],
         [
           "[\"without Born–Oppenheimer: multicomponent\", \"M<sub>s</sub> finite\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"∇Γ·n = 0, in a body frame\", \"\"]",
-          "[\"nonrelativistic multicomponent theory without Born–Oppenheimer\", \"c → ∞; M<sub>s</sub> finite; Cartesian particle kinetic operators\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"basins of Γ, chosen as the multicomponent selector in a body frame\", \"\"]"
+          "[\"nonrelativistic multicomponent theory without Born–Oppenheimer\", \"c → ∞; M<sub>s</sub> finite; Cartesian particle kinetic operators\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"basins of Γ when Γ is taken as the selector, in a body frame\", \"\"]"
         ],
         [
           "read as a Lagrangian. So a region's Lagrangian is a flux:",
@@ -2136,7 +2136,7 @@
         ],
         [
           "∫ℒ is ℒ_chem's density integrated directly over the atom;",
-          "∫ℒ is the density of ℒ<sub>BO,F</sub> integrated directly over the atom;"
+          "∫ℒ is the density of ℒ_BO,F integrated directly over the atom;"
         ],
         [
           "The two atoms' energies sum to the ion's energy to 5e-15.",
