@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.11.0-48-gcdc7c1d-dirty",
+ "qtaim": "v1.11.0-49-g16e1bf5-dirty",
  "conventions_sha256": "2e209794257a593a0882dcc656a1f26380b3d37f644c8de541b8400508347241",
  "preview": false,
  "sections": [
@@ -2433,7 +2433,20 @@
     "record": "reviews/first-principles.md"
    },
    "problems": []
+  },
+  {
+   "slug": "std-model",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Standard Model & Low-Energy EFT Sectors for K1–K3",
+   "source": "site/articles/std-model.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/std-model.md"
+   },
+   "problems": []
   }
  ],
- "text_pages": 90
+ "text_pages": 91
 }

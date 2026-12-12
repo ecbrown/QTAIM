@@ -178,3 +178,4 @@ import QtaimProofs.SelectorUniqueness
 import QtaimProofs.FirstPrinciples
 import QtaimProofs.FirstPrinciplesND
 import QtaimProofs.FirstPrinciplesGaps
+import QtaimProofs.NonAbelianGauge

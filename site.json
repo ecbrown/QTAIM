@@ -3892,6 +3892,22 @@
         "status": "passed",
         "record": "reviews/first-principles.md"
       }
+    },
+    {
+      "slug": "std-model",
+      "section": "background",
+      "origin": "qtaim",
+      "title": "Standard Model & Low-Energy EFT Sectors for K1–K3",
+      "source": "site/articles/std-model.html",
+      "files": {},
+      "card": "Five Standard Model and low-energy EFT sectors (Abelian-Higgs, pionic/kaonic atoms, Higgs doublet, muonic atoms, Z0 parity violation) where K1–K3 hold with fewer obstructions, plus non-Abelian K3 in Lean 4 and where rho_prop breaks on chiral/null-current loci.",
+      "question": null,
+      "edits": [],
+      "extra_js": [],
+      "review": {
+        "status": "passed",
+        "record": "reviews/std-model.md"
+      }
     }
   ],
   "data_host": {

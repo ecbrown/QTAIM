@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Standard Model &amp; Low-Energy EFT Sectors for K1–K3</title></head><body><main>
+<header>
+  <div>AIM · Background · Standard Model</div>
+  <h1>Open Subsystems Beyond Electronic QED: Standard Model &amp; Low-Energy EFT Sectors</h1>
+  <p>Five Standard Model and effective-field-theory sectors where the K1–K3 zero-flux derivation holds with fewer obstructions than four-component electronic Dirac theory, plus where the frame-free competitor $\rho_{\mathrm{prop}}$ breaks on chiral and null-current loci.</p>
+</header>
+
+<section>
+<h2>1. Why Four-Component Electrons Are the Hard Case</h2>
+<p>On the <a href="../first-principles/">First Principles</a> page, four-component Dirac electrons face three separate obstructions: (1) the first-order Dirac action has an empty amplitude channel (<code>FP-26</code>), forcing a second-order or Pauli-slice reduction (<code>FP-39</code>); (2) the relativistic density splits into indefinite $\rho_S=\bar\psi\psi$, slice-dependent $\rho_u=\psi^\dagger\psi$, and the open competitor $\rho_{\mathrm{prop}}=\sqrt{\rho_S^2+\rho_P^2}$ (<code>FP-25</code>, <code>FP-28</code>); and (3) point-charge nuclei introduce non-$C^2$ Kato cusps.</p>
+<p>Five Standard Model and low-energy EFT sectors eliminate one or more of these obstructions from line one while leaving the <code>K1</code>–<code>K3</code> chain intact.</p>
+
+<figure>
+[Diagram: Comparison of Standard Model sectors for K1-K3]
+<figcaption>Five Standard Model and low-energy EFT sectors where K1–K3 operate without point-nucleus cusps or non-Abelian obstruction.</figcaption>
+</figure>
+</section>
+
+<section>
+<h2>2. Non-Abelian K3 in Lean 4</h2>
+<p>In <code>lean/QtaimProofs/NonAbelianGauge.lean</code> (proved in Lean, approved), for any complex inner product space $V$ and any Hermitian gauge connection component $A$ ($\langle Au, v\rangle_{\mathbb{C}} = \langle u, Av\rangle_{\mathbb{C}}$, representing $\mathcal{A}_\mu = g_a A_\mu^a T^a$ in any unitary representation of a compact gauge group):</p>
+<ul>
+  <li><code>nonabelian_gauge_cancels</code>: $A$ cancels identically from $\langle\Phi, D_\mu\Phi\rangle_{\mathbb{C}} + \langle D_\mu\Phi, \Phi\rangle_{\mathbb{C}}$.</li>
+  <li><code>nonabelian_scaling_channel</code>: under a local real amplitude rescaling $\delta\Phi = \varepsilon\Phi$, every Hermitian non-Abelian gauge field drops out, leaving $2\varepsilon\,\mathrm{Re}\langle\Phi,\Phi&#x27;\rangle_{\mathbb{C}} = \varepsilon\,\partial_\mu(\|\Phi\|^2)$.</li>
+  <li><code>nonabelian_gauge_preserves_density</code> and <code>nonabelian_gauge_channel</code>: local Hermitian generators $\delta\Phi = -i T\Phi$ preserve $\|\Phi\|^2$ and yield the covariant Yang–Mills Noether current $-2\,\mathrm{Im}\langle T\Phi, D_\mu\Phi\rangle_{\mathbb{C}}$.</li>
+</ul>
+</section>
+
+<section>
+<h2>3. Where $\rho<sub>\mathrm{prop}</sub>$ Breaks: Chiral States and Null-Current Loci</h2>
+<p>In stationary bound molecular states with small currents, $\rho_{\mathrm{prop}} = \sqrt{\rho_S^2 + \rho_P^2}$ is positive and close to $\rho_u$ (<code>FP-29</code>). Beyond that regime, $\rho_{\mathrm{prop}}$ has two structural obstructions that $\rho_u$ does not share:</p>
+<ol>
+  <li><strong>Chiral Weyl fermions:</strong> Any chiral eigenstate $\gamma_5\psi = \pm\psi$ (a massless Weyl neutrino or an electroweak fermion above symmetry breaking) satisfies $\rho_S = \bar\psi\psi = 0$ and $\rho_P = i\bar\psi\gamma_5\psi = 0$ pointwise. Its four-current $J^\mu$ is null everywhere ($J\cdot J = 0$), no Eckart frame exists, and $\rho_{\mathrm{prop}} \equiv 0$ cannot partition space, whereas $\rho_u = \psi^\dagger\psi &gt; 0$ wherever $\psi \neq 0$.</li>
+  <li><strong>Null-current loci in four-component Dirac states:</strong> Even for massive Dirac states ($m &gt; 0$), $\rho_S = |\psi_L|^2 - |\psi_S|^2$ and $\rho_P = -2\,\mathrm{Im}(\psi_L^\dagger\psi_S)$ vanish together wherever $|\psi_L| = |\psi_S|$ with $\mathrm{Im}(\psi_L^\dagger\psi_S) = 0$ (e.g. $\psi = (a,0,0,a)^{\mathsf T}$, $a \neq 0$, where $\rho_u = 2|a|^2 &gt; 0$ and $J\cdot J = 0$). Along such codimension-two loci $\rho_{\mathrm{prop}}$ fails to be $C^1$, breaking Morse tameness while $\rho_u$ remains smooth and positive.</li>
+</ol>
+</section>
+
+<section>
+<h2>4. Molecular Graphs, Dividing IAS, and Spacetime Critical Points</h2>
+<p>Every sector above defines a molecular graph of $(3,-3)$ attractors, $(3,-1)$ bond critical points (BCPs), $(3,+1)$ ring critical points (RCPs), and dividing zero-flux interatomic surfaces (IAS) on a named slice, together with $(1+3)\text{D}$ spacetime worldtubes and spacetime critical points when evolved in time.</p>
+
+<figure>
+[Diagram: Molecular graph with dividing IAS and spacetime worldtube critical points]
+<figcaption>Left: spatial molecular graph with (3,-3) attractors, (3,-1) BCPs, (3,+1) RCP, and dividing zero-flux IAS. Right: (1+3)D spacetime worldtubes, dividing IAS worldsheet, and 4D spacetime critical points.</figcaption>
+</figure>
+</section>
+<footer><hr><p><a href="../../std-model/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1116,6 +1116,42 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer in chat, 2026-12-12: conditional theorem + 4th postulate for FP-25, marked Yellow."
+    },
+    "cff29b73ba0ef229cad326d594a9ca059982516229c96efefae9bc432dd96c73": {
+      "theorem": "QtaimProofs.nonabelian_gauge_cancels",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "b02bab2cb5b68cf68881c431c7851a5cc580ad62cd269fc29935b6ae4fdd3f6e": {
+      "theorem": "QtaimProofs.nonabelian_scaling_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "f42f588f453e3743cff77dd11de5329633571c9a85ccc71cbc02e46067ceb5d2": {
+      "theorem": "QtaimProofs.nonabelian_gauge_preserves_density",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "18493380430b1f9f7967b577ac07bbd4c25a48a7e499721fdcf8179ac396b8b9": {
+      "theorem": "QtaimProofs.nonabelian_gauge_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
     }
   }
 }

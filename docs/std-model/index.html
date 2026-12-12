@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/" aria-current="page">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../first-principles/">First Principles</a><a href="../glossary/">Glossary</a><a href="../text/std-model/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../background/">← Reference</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">AIM · Background · Standard Model</div>
+  <h1>Open Subsystems Beyond Electronic QED: Standard Model &amp; Low-Energy EFT Sectors</h1>
+  <p class="lede">Five Standard Model and effective-field-theory sectors where the K1–K3 zero-flux derivation holds with fewer obstructions than four-component electronic Dirac theory, plus where the frame-free competitor $\rho_{\mathrm{prop}}$ breaks on chiral and null-current loci.</p>
+</header>
+
+<section class="prose-sec">
+<h2>1. Why Four-Component Electrons Are the Hard Case</h2>
+<p>On the <a href="../first-principles/">First Principles</a> page, four-component Dirac electrons face three separate obstructions: (1) the first-order Dirac action has an empty amplitude channel (<code>FP-26</code>), forcing a second-order or Pauli-slice reduction (<code>FP-39</code>); (2) the relativistic density splits into indefinite $\rho_S=\bar\psi\psi$, slice-dependent $\rho_u=\psi^\dagger\psi$, and the open competitor $\rho_{\mathrm{prop}}=\sqrt{\rho_S^2+\rho_P^2}$ (<code>FP-25</code>, <code>FP-28</code>); and (3) point-charge nuclei introduce non-$C^2$ Kato cusps.</p>
+<p>Five Standard Model and low-energy EFT sectors eliminate one or more of these obstructions from line one while leaving the <code>K1</code>–<code>K3</code> chain intact.</p>
+
+<figure>
+<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of Standard Model sectors for K1-K3">
+  <rect x="10" y="15" width="138" height="185" rx="8" fill="#f4f7f5" stroke="#2d6a4f" stroke-width="1.5"/>
+  <text x="79" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1b4332">1. Abelian-Higgs</text>
+  <text x="79" y="60" text-anchor="middle" font-size="11" fill="#333">Spin-0, U(1) on T³</text>
+  <text x="79" y="85" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ 2nd-order</text>
+  <text x="79" y="105" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ |φ|² unique</text>
+  <text x="79" y="125" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ C∞ (no cusps)</text>
+  <text x="79" y="150" text-anchor="middle" font-size="10" fill="#555">Vortex basins</text>
+  <text x="79" y="166" text-anchor="middle" font-size="10" fill="#555">n−b+r−c = 0</text>
+
+  <rect x="160" y="15" width="138" height="185" rx="8" fill="#f4f7f5" stroke="#2d6a4f" stroke-width="1.5"/>
+  <text x="229" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1b4332">2. Pionic / Kaonic</text>
+  <text x="229" y="60" text-anchor="middle" font-size="11" fill="#333">Klein–Gordon π⁻, K⁻</text>
+  <text x="229" y="85" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ 2nd-order</text>
+  <text x="229" y="105" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ φ†φ ≥ 0 scalar</text>
+  <text x="229" y="125" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Finite nucleus</text>
+  <text x="229" y="150" text-anchor="middle" font-size="10" fill="#555">No Pauli reduction</text>
+
+  <rect x="310" y="15" width="138" height="185" rx="8" fill="#f4f7f5" stroke="#2d6a4f" stroke-width="1.5"/>
+  <text x="379" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1b4332">3. Higgs Doublet</text>
+  <text x="379" y="60" text-anchor="middle" font-size="11" fill="#333">SU(2)_L × U(1)_Y</text>
+  <text x="379" y="85" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Hermitian A_μ</text>
+  <text x="379" y="105" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ H†H ≥ 0 scalar</text>
+  <text x="379" y="125" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Non-Abelian K3</text>
+  <text x="379" y="150" text-anchor="middle" font-size="10" fill="#555">Yukawa sources</text>
+
+  <rect x="460" y="15" width="138" height="185" rx="8" fill="#f4f7f5" stroke="#2d6a4f" stroke-width="1.5"/>
+  <text x="529" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1b4332">4. Muonic Atoms</text>
+  <text x="529" y="60" text-anchor="middle" font-size="11" fill="#333">μ⁻ (207 m_e)</text>
+  <text x="529" y="85" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Finite R_nuc</text>
+  <text x="529" y="105" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ C∞ peaks</text>
+  <text x="529" y="125" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Unpunctured R³</text>
+  <text x="529" y="150" text-anchor="middle" font-size="10" fill="#555">Exact FP-01..24</text>
+
+  <rect x="610" y="15" width="140" height="185" rx="8" fill="#f4f7f5" stroke="#2d6a4f" stroke-width="1.5"/>
+  <text x="680" y="40" text-anchor="middle" font-size="13" font-weight="600" fill="#1b4332">5. Z⁰ Parity Viol.</text>
+  <text x="680" y="60" text-anchor="middle" font-size="11" fill="#333">Chiral e⁻ + Z⁰ EFT</text>
+  <text x="680" y="85" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ L_PV flux = 0</text>
+  <text x="680" y="105" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ Basins unchanged</text>
+  <text x="680" y="125" text-anchor="middle" font-size="11" fill="#2d6a4f">✓ ΔE_PV additive</text>
+  <text x="680" y="150" text-anchor="middle" font-size="10" fill="#555">Enantiomer basins</text>
+</svg>
+<figcaption>Five Standard Model and low-energy EFT sectors where K1–K3 operate without point-nucleus cusps or non-Abelian obstruction.</figcaption>
+</figure>
+</section>
+
+<section class="prose-sec">
+<h2>2. Non-Abelian K3 in Lean 4</h2>
+<p>In <code>lean/QtaimProofs/NonAbelianGauge.lean</code> (proved in Lean, approved), for any complex inner product space $V$ and any Hermitian gauge connection component $A$ ($\langle Au, v\rangle_{\mathbb{C}} = \langle u, Av\rangle_{\mathbb{C}}$, representing $\mathcal{A}_\mu = g_a A_\mu^a T^a$ in any unitary representation of a compact gauge group):</p>
+<ul>
+  <li><code>nonabelian_gauge_cancels</code>: $A$ cancels identically from $\langle\Phi, D_\mu\Phi\rangle_{\mathbb{C}} + \langle D_\mu\Phi, \Phi\rangle_{\mathbb{C}}$.</li>
+  <li><code>nonabelian_scaling_channel</code>: under a local real amplitude rescaling $\delta\Phi = \varepsilon\Phi$, every Hermitian non-Abelian gauge field drops out, leaving $2\varepsilon\,\mathrm{Re}\langle\Phi,\Phi'\rangle_{\mathbb{C}} = \varepsilon\,\partial_\mu(\|\Phi\|^2)$.</li>
+  <li><code>nonabelian_gauge_preserves_density</code> and <code>nonabelian_gauge_channel</code>: local Hermitian generators $\delta\Phi = -i T\Phi$ preserve $\|\Phi\|^2$ and yield the covariant Yang–Mills Noether current $-2\,\mathrm{Im}\langle T\Phi, D_\mu\Phi\rangle_{\mathbb{C}}$.</li>
+</ul>
+</section>
+
+<section class="prose-sec">
+<h2>3. Where $\rho<sub>\mathrm{prop}</sub>$ Breaks: Chiral States and Null-Current Loci</h2>
+<p>In stationary bound molecular states with small currents, $\rho_{\mathrm{prop}} = \sqrt{\rho_S^2 + \rho_P^2}$ is positive and close to $\rho_u$ (<code>FP-29</code>). Beyond that regime, $\rho_{\mathrm{prop}}$ has two structural obstructions that $\rho_u$ does not share:</p>
+<ol>
+  <li><strong>Chiral Weyl fermions:</strong> Any chiral eigenstate $\gamma_5\psi = \pm\psi$ (a massless Weyl neutrino or an electroweak fermion above symmetry breaking) satisfies $\rho_S = \bar\psi\psi = 0$ and $\rho_P = i\bar\psi\gamma_5\psi = 0$ pointwise. Its four-current $J^\mu$ is null everywhere ($J\cdot J = 0$), no Eckart frame exists, and $\rho_{\mathrm{prop}} \equiv 0$ cannot partition space, whereas $\rho_u = \psi^\dagger\psi &gt; 0$ wherever $\psi \neq 0$.</li>
+  <li><strong>Null-current loci in four-component Dirac states:</strong> Even for massive Dirac states ($m &gt; 0$), $\rho_S = |\psi_L|^2 - |\psi_S|^2$ and $\rho_P = -2\,\mathrm{Im}(\psi_L^\dagger\psi_S)$ vanish together wherever $|\psi_L| = |\psi_S|$ with $\mathrm{Im}(\psi_L^\dagger\psi_S) = 0$ (e.g. $\psi = (a,0,0,a)^{\mathsf T}$, $a \neq 0$, where $\rho_u = 2|a|^2 &gt; 0$ and $J\cdot J = 0$). Along such codimension-two loci $\rho_{\mathrm{prop}}$ fails to be $C^1$, breaking Morse tameness while $\rho_u$ remains smooth and positive.</li>
+</ol>
+</section>
+
+<section class="prose-sec">
+<h2>4. Molecular Graphs, Dividing IAS, and Spacetime Critical Points</h2>
+<p>Every sector above defines a molecular graph of $(3,-3)$ attractors, $(3,-1)$ bond critical points (BCPs), $(3,+1)$ ring critical points (RCPs), and dividing zero-flux interatomic surfaces (IAS) on a named slice, together with $(1+3)\text{D}$ spacetime worldtubes and spacetime critical points when evolved in time.</p>
+
+<figure>
+<svg viewBox="0 0 760 280" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Molecular graph with dividing IAS and spacetime worldtube critical points">
+  <!-- Left panel: Spatial molecular graph & dividing IAS -->
+  <rect x="15" y="15" width="350" height="245" rx="8" fill="#fafafa" stroke="#ccc"/>
+  <text x="190" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Spatial Slice: Molecular Graph &amp; Dividing IAS</text>
+  <!-- Dividing IAS -->
+  <line x1="190" y1="55" x2="190" y2="240" stroke="#666" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <line x1="40" y1="150" x2="340" y2="150" stroke="#666" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <text x="200" y="72" font-size="11" fill="#555">IAS (∇ρ·n = 0)</text>
+  <!-- Bond paths -->
+  <line x1="110" y1="105" x2="270" y2="105" stroke="#1b4332" stroke-width="2"/>
+  <line x1="110" y1="105" x2="110" y2="195" stroke="#1b4332" stroke-width="2"/>
+  <line x1="270" y1="105" x2="270" y2="195" stroke="#1b4332" stroke-width="2"/>
+  <line x1="110" y1="195" x2="270" y2="195" stroke="#1b4332" stroke-width="2"/>
+  <!-- Attractors (3,-3) -->
+  <circle cx="110" cy="105" r="7" fill="#1d4ed8"/>
+  <circle cx="270" cy="105" r="7" fill="#1d4ed8"/>
+  <circle cx="110" cy="195" r="7" fill="#1d4ed8"/>
+  <circle cx="270" cy="195" r="7" fill="#1d4ed8"/>
+  <!-- BCPs (3,-1) -->
+  <rect x="185" y="100" width="10" height="10" fill="#dc2626"/>
+  <rect x="185" y="190" width="10" height="10" fill="#dc2626"/>
+  <rect x="105" y="145" width="10" height="10" fill="#dc2626"/>
+  <rect x="265" y="145" width="10" height="10" fill="#dc2626"/>
+  <!-- RCP (3,+1) -->
+  <polygon points="190,141 198,156 182,156" fill="#15803d"/>
+  <!-- Legend -->
+  <circle cx="42" cy="235" r="5" fill="#1d4ed8"/><text x="52" y="239" font-size="10" fill="#333">(3,-3) Peak</text>
+  <rect x="128" y="230" width="9" height="9" fill="#dc2626"/><text x="142" y="239" font-size="10" fill="#333">(3,-1) BCP</text>
+  <polygon points="216,230 222,240 210,240" fill="#15803d"/><text x="227" y="239" font-size="10" fill="#333">(3,+1) RCP</text>
+
+  <!-- Right panel: Spacetime worldtubes & critical points -->
+  <rect x="395" y="15" width="350" height="245" rx="8" fill="#fafafa" stroke="#ccc"/>
+  <text x="570" y="38" text-anchor="middle" font-size="13" font-weight="600" fill="#111">Spacetime: Worldtubes &amp; Critical Points</text>
+  <!-- Slices Sigma_1, Sigma_2 -->
+  <line x1="420" y1="215" x2="720" y2="215" stroke="#444" stroke-width="1.5"/>
+  <text x="725" y="219" font-size="11" fill="#444">Σ₁</text>
+  <line x1="420" y1="70" x2="720" y2="70" stroke="#444" stroke-width="1.5"/>
+  <text x="725" y="74" font-size="11" fill="#444">Σ₂</text>
+  <!-- Attractor worldlines -->
+  <path d="M 485 215 Q 495 142 505 70" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+  <path d="M 655 215 Q 645 142 635 70" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+  <!-- Dividing IAS worldsheet -->
+  <path d="M 570 215 Q 565 142 570 70" fill="none" stroke="#666" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="578" y="135" font-size="10" fill="#555">IAS worldsheet</text>
+  <!-- Spacetime critical point (4D saddle / catastrophe) -->
+  <circle cx="567" cy="142" r="6" fill="#9333ea"/>
+  <text x="580" y="153" font-size="10" fill="#6b21a8">4D CP (∇₄ρ = 0)</text>
+  <!-- Time arrow -->
+  <line x1="428" y1="205" x2="428" y2="82" stroke="#111" stroke-width="1.4"/>
+  <polygon points="428,75 424,85 432,85" fill="#111"/>
+  <text x="435" y="92" font-size="11" fill="#111">t</text>
+</svg>
+<figcaption>Left: spatial molecular graph with (3,-3) attractors, (3,-1) BCPs, (3,+1) RCP, and dividing zero-flux IAS. Right: (1+3)D spacetime worldtubes, dividing IAS worldsheet, and 4D spacetime critical points.</figcaption>
+</figure>
+</section>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>
