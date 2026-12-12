@@ -151,6 +151,7 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
   - Read 4, finding 6 (NOTE): the references and their provenance tags are consistent. **No change.** Confirmed.
 - The focus section of the prompt of reads 2 to 4 still quoted the earlier wording of two sentences (the word maximum; the sentence on the Dirac density); the findings of those reads quote the current text of the page, which the reviewer read. The focus sections were then rewritten so that they quote no wording that an edit could make stale.
 - The glossary entry on the determination of the atoms (not a page of this branch) states the theorem in terms of maxima and adds that the proofs label basins by peaks and that a peak need not be a maximum; it may be brought into line with the sentence of this page. The glossary entry on the principle of stationary action says "first-order Dirac matter Lagrangian" where the Lean definition says symmetrised first-order.
+- The page was edited again in answer to the Codex review; see the next section.
 - **What the reviewer could not check:** it cannot open links or run commands, so it did not build the page, follow links, open the drawings (elided in its package) or run the Lean proofs; it read the Lean files as text, and it checks numbers only against the data in the package.
 
 ## Full review (2026-12-11): Codex gpt-6-astra ultra

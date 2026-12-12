@@ -124,7 +124,8 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
   - Read 2, finding 1 (NOTE): "lies outside it" could be read as spatial; it proposed saying that the cusp violates the regularity so that the theorem excludes point nuclei, with the Lean name. **Rejected.** The sentence follows the glossary ("A point nucleus is therefore outside their hypotheses"), the Lean name would put a code on the page, and the sentences that follow say what the page does about the cusp.
   - Read 2, finding 2 (NOTE): the sentence on the interatomic surface is correct; it proposed adding the reason, that gradient paths are tangent to the surface and do not cross it. **Rejected.** Optional; the sentence is correct as written, and the glossary gives the reason.
   - Read 2, finding 3 (NOTE): nothing else differs from the old page, and no numeric token differs. **No change.** Confirmed.
-- The first read returned a service error (HTTP 500) at its first submission and was submitted again unchanged. After the edit that followed the first read, the second read saw the final page.
+- The first read returned a service error (HTTP 500) at its first submission and was submitted again unchanged. After the edit that followed the first read, the second read saw the page as edited.
+- The page was edited again in answer to the Codex review; see the next section.
 - **What the reviewer could not check:** it cannot open links or run commands, so it did not build the page, follow links, open the drawings (elided in its package) or run the Lean proofs; it read the Lean files as text, and it checks numbers only against the data in the package.
 
 ## Full review (2026-12-11): Codex gpt-6-astra ultra

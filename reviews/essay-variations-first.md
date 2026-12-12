@@ -283,6 +283,7 @@ The 1.11.0 realignment tells every page of the site in the same four steps: the 
   - Read 1, finding 4 (NOTE): the writing rules and the naming standard are met in the changed text. **No change.** Confirmed.
   - Read 1, finding 5 (NOTE): the displayed mathematics in the changed passages is correct (the surface term of section 9, the cart bound of section 7) and no numeric token changed. **No change.** Confirmed.
 - The reviewer read the Lean files as text (the determination theorems, the Tame hypothesis class, the coverage result) next to the page; the package named them. It found no overstatement of the determination theorem on this page.
+- The page was edited again in answer to the Codex review; see the next section.
 - **What the reviewer could not check:** it cannot open links or run commands, so it did not build the page, follow links, open the drawings (elided in its package) or run the Lean proofs; it read the Lean files as text, and it checks numbers only against the data in the package.
 
 ## Full review (2026-12-11): Codex gpt-6-astra ultra
