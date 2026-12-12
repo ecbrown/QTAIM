@@ -53,3 +53,12 @@ No required change. The links to `bg-integrating-out` and `bg-calculus-of-variat
 - Section 2: define "positive definite" (x^T A x > 0 for every nonzero x; equivalently all eigenvalues positive).
 - Section 1: show the one step from the completed square to the quadratic formula, (x + b/2a)^2 = (b^2 - 4ac)/4a^2.
 - Section 3: note the substitution giving each one-dimensional factor sqrt(2 pi / lambda_k).
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-completing-square.html`, sha256 `13c365979998fc2b502cf5e0a7e5f5eaa00a861082ce33b212831b29706b561c`.
+- **Class:** framing (the opening question and the lede are rewritten).
+- **What changed:** Opening question (h1) rewritten from "What does completing the square buy in quantum chemistry?" to "Where does completing the square enter quantum chemistry?". Lede: center; the Gaussian basis functions of a calculation; the electrostatic potential is eliminated from the action; one sentence that section 6 applies a field to a molecule and reports the properties of its atoms as computed. Section 6: AIM replaces QTAIM and the atoms are stated to be the basins of the density in the field; the closure sentence names the closure (with a glossary link) and says "as computed". American spelling (center, centered, recentered), including three registered figures whose aria-labels were British: the page's original svg elements, their three entries in site/figures/figures.json (sha256, original_aria and label only) and the three shipped svg files in site/figures/bg-completing-square/ changed in that attribute only; the tex sources and tex_sha256 values are unchanged and the build resolves the registry. No equation or number changed. Title suffix and footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to section 6; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
