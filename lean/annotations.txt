@@ -10317,14 +10317,14 @@ assumes: A real inner product space; a covariant rule; a vector w orthogonal to 
 plain: Covariance makes the rule parallel to the gradient: a rule built at each point from a field value and its gradient alone, covariant under every linear isometry of a real inner product space onto itself (in finite dimension, every rotation and reflection), gives at every point a multiple of the gradient, possibly zero or negative.
 assumes: A real inner product space; a covariant rule.
 register: none
-candidate: yes
+headline: 65
 not: That a boundary condition must be built from one scalar field and its first derivatives, or must be covariant. Anything about the size or the sign of the multiple, which may be zero.
 
 ## QtaimProofs.SurfaceLaw.covariant_factor_radial
 plain: The factor of a covariant rule depends only on the field value and the length of the gradient: at one field value, if the rule gives h g at a nonzero gradient g and h' g' at a gradient g' of the same length, then h = h'.
 assumes: A real inner product space; a covariant rule; one field value s; two gradients g and g' of equal length, g nonzero; real numbers h and h' with V(s, g) = h g and V(s, g') = h' g'.
 register: none
-candidate: yes
+headline: 66
 not: Anything about the sign or the vanishing of the factor.
 
 ## QtaimProofs.SurfaceLaw.flux_iff_of_parallel
@@ -11298,9 +11298,9 @@ assumes: A twice continuously differentiable flow map Phi solving steepest desce
 not: Global existence of steepest-descent flow maps (F5).
 
 @module QtaimProofs.AimAtomicEnergy
-register: D1, F4, S3
+register: D1, E7, F4, S3
 assumes: A finite family given as an AimBasinFamily: for each member the curved Gauss-Green functionals of AimCurvedGauss (a volume integral and a surface flux), a total integral functional that equals the sum of the members' volume integrals on every function (the covering hypothesis of register entry S3, a field of the structure), and an interatomic flux term for each member whose sum is zero (a field of the structure). The statements on the electrostatic energy also take the Gauss law div E = 4 pi (rho_nuc - J0) of register entry D1 as written, with the differentiability the statement says: differentiable at the point, or once continuously differentiable on all of space.
-not: That the volume integral or the surface flux is an integral over any set: the structure asks only for linearity, the Gauss-Green identity and the rule that a field with zero normal component on the boundary set has zero flux, and the zero functionals satisfy it; nor that a family of this kind covers space. The closure of the atomic energy is the sum of the two hypotheses, not a result about molecular densities; integrability of Coulomb or exchange-correlation densities; point-nucleus singularities. Entry E7 of the 2.0 register (atomic potential energy and atomic energy) is not in this register, so this block does not list it.
+not: That the volume integral or the surface flux is an integral over any set: the structure asks only for linearity, the Gauss-Green identity and the rule that a field with zero normal component on the boundary set has zero flux, and the zero functionals satisfy it; nor that a family of this kind covers space. The closure of the atomic energy is the sum of the two hypotheses, not a result about molecular densities; integrability of Coulomb or exchange-correlation densities; point-nucleus singularities.
 upstream: Automatic identical-type search over Mathlib only; no further text search.
 claim: In a family with the covering hypothesis and zero total interatomic flux, the atomic energies G + V of the members sum to the totals of the kinetic and potential densities, with no pairwise one-half splitting; and, under the Gauss law, a pointwise electrostatic identity, its curved Gauss-Green form in a CurvedGaussDomain, and the corresponding partition identity across a family.
 page: none
@@ -11508,9 +11508,9 @@ plain: Under the same hypotheses, u v has at t the value and derivative of Dual0
 ## QtaimProofs.Aim.Dual0D.hasDerivAt_comp
 plain: If u t = a.f with u having derivative a.df at t, and g has derivative g' a.f at a.f, then g composed with u has at t the value and derivative of Dual0D.comp g g' a.
 @module QtaimProofs.AimQuantumMetric
-register: B1, C1, F1
+register: B1, C1, E8, F1
 assumes: Finite sets of orbitals with finitely many spinor components, given at one point by their values and the values of derivative vectors D_i psi_p; a positive density J0 = sum of |psi_p alpha|^2 at the point; for the curl identity, orbitals that are twice continuously differentiable at the point.
-not: Nodal points where J0 is zero. That the derivative vectors are the derivatives of anything in the positivity statement, which treats them as arbitrary complex numbers. Many-body reduced density matrices beyond a finite orbital sum. Entry E8 of the 2.0 register (the metric and the curvature as postulated), which this register lacks, so this block does not list it.
+not: Nodal points where J0 is zero. That the derivative vectors are the derivatives of anything in the positivity statement, which treats them as arbitrary complex numbers. Many-body reduced density matrices beyond a finite orbital sum.
 upstream: Automatic identical-type search over Mathlib only; no further text search.
 claim: The real part of the conditional quantum geometric tensor of a finite set of orbitals is positive semidefinite (the metric), and for twice continuously differentiable orbitals its imaginary part (the Berry curvature) is minus the curl of A = Im(Pi) / J0.
 page: none
@@ -13155,6 +13155,7 @@ plain: A formal version of the surface law, with this repository's definitions o
 assumes: A SurfaceCondition; dimension at least two; a class of fields containing the Gaussians A exp(-sum_i x_i^2) for every positive A, on which the condition is determining.
 register: S3, F4
 not: That atoms exist; that any real boundary condition has the assumed form; covariance and two-sidedness are carried as hypotheses as in the answer, for all arguments of the condition and not only for a positive field value, a nonzero gradient and a unit normal, and are not used (surface_law_of_angle does not assume them); that the hypotheses are minimal (weaker hypotheses may suffice; that is not formalized); that a peak is a local maximum (it is a critical point at positive density with no direction of positive curvature); existence and the converse, which are separate declarations (isAtom_regularizedBasin, zeroFlux_determining); the Maxwell-source principle, which names the density.
+headline: 67
 
 ## QtaimProofs.SurfaceLaw.exists_surfaceCondition_const
 plain: For every constant angle α0 in [0, pi/2] there is a boundary condition F that satisfies SurfaceCondition with that angle (determination is a separate hypothesis of the surface law). The proof takes F s g m to be |<m, g>| = cos(α0) ‖g‖, which is covariant, two-sided, and prescribes α0.
