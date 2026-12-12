@@ -724,6 +724,7 @@ int32_t qtaim_cps_search_ext(
             counts[0] - counts[1] + counts[2] - counts[3] == 1) {
             break;
         }
+        if (ext && ext->stop_on_sum && round >= QTAIM_CPS_MIN_ROUNDS && counts[0] - counts[1] + counts[2] - counts[3] != 1) break;
     }
     if (rc == QTAIM_OK) {
         rc = qtaim_cps_box_faces(src, jb.lo, jb.hi, scratch, &rep.box_face_rho_max, ext);

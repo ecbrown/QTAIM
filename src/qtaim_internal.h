@@ -454,12 +454,16 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
  * admit (may be NULL) is asked about every seed before its Newton iteration and may refuse it; screen_face (may be NULL)
  * is asked about every point of the box-face mesh and may refuse the evaluation of the density there. Both are pure
  * functions of the point, called concurrently. The search adds to the counts: n_eval is the number of calls of the
- * density callback, summed in seed order, so it does not depend on the backend or the thread count. */
+ * density callback, summed in seed order, so it does not depend on the backend or the thread count. With stop_on_sum
+ * the search stops at the end of its third round if the Poincare-Hopf sum of the points found is not 1, where it would
+ * go on to its last round to look for the points that are missing (a caller that falls back to the full search
+ * anyway has no use for those rounds). */
 typedef struct qtaim_cps_ext {
     int32_t (*admit)(void *user, const double x[3]);
     void     *admit_user;
     int32_t (*screen_face)(void *user, const double x[3]);
     void     *screen_user;
+    int32_t   stop_on_sum;
     int64_t   n_eval;
     int64_t   n_seed_refused;
     int64_t   n_face_refused;

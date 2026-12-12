@@ -996,9 +996,8 @@ QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
  * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
  * of the cartoon has no counterpart among them (_PAIR), the full exact search runs and its result is returned, as
  * exact as the one of qtaim_search_critical_points_source (both checks look at every point found, whether or not
- * max_cps cuts the list that is returned). The cost of that run is
- * added to the cost of the failed attempt: a failed attempt that ran its full rounds costs about as much as the exact
- * search itself.
+ * max_cps cuts the list that is returned). The calls of the failed attempt stay in the count; the attempt stops at
+ * the end of its third round when the Poincare-Hopf sum is not 1, where the exact search would go on to its last.
  *
  * What the cartoon guarantees, and what it does not. If |rho - rho~| <= eps over the box, the stability theorem of
  * persistence diagrams (Cohen-Steiner, Edelsbrunner and Harer, 2007) gives every persistence pair of rho~ whose

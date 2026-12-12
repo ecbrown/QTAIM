@@ -1857,6 +1857,7 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
             ext.admit_user = zone;
             ext.screen_face = qtaim_cart_zone_face;
             ext.screen_user = zone;
+            ext.stop_on_sum = 1; /* the fallback looks for the missing points; this attempt need not */
             qtaim_cp *p = (qtaim_cp *)realloc(zcps, (size_t)(zcap + 1) * sizeof(qtaim_cp));
             if (!p) { rc = QTAIM_ERR_NOMEM; goto cleanup; }
             zcps = p;
