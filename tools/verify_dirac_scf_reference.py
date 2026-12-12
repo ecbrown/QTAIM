@@ -5,6 +5,11 @@ This optional verifier reconstructs native C1 orbitals on a common unnormalized
 primitive basis, then checks WFX Kramers-pair occupations, large/small
 primitive 1-RDMs, density probes, and phase-gauge invariance. It supports
 4C-DC, Kramers-restricted SCF references only. Supply --basis-helper explicitly.
+
+Superseded by wolfram/verifiers/VerifyDiracSCFReference.wls (package wolfram/QTAIMDiracSCF.wl), which carries the
+basis unfolding itself, so that no helper is needed, calls the SCF check of libqtaim, writes the same receipt schema, and
+also types the reference (Hartree-Fock or Kohn-Sham PBE). This script stays: its receipts are the baseline that the
+Wolfram script reproduces, and its tests still run.
 """
 
 from __future__ import annotations
