@@ -29,9 +29,21 @@ are unchanged.
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
-- **Page after the realignment:** `site/articles/bg-punctured-greens.html`, sha256 `f3b0527cac20e79b03669bb5b618ff1539ef26f33a364107c129cec5b4cb0f78`.
+- **Status:** full review by the Wolfram AI done on 2026-12-11 (section "Full review (2026-12-11)" below); Gemini recheck pending, after 2026-12-12 20:48 CST.
+- **Page after the realignment:** `site/articles/bg-punctured-greens.html`, sha256 `6576002eefa6e7a9b9ad020b51d6a4a47b515f9933b5e70c449cf3a4c81443de`.
 - **Class:** content and framing (lede; one claim added; rhetorical questions rewritten).
 - **What changed:** The h1 spells out Interacting Quantum Atoms (IQA). Lede: the neutral opening question is kept; "Here is every line of calculus" replaced; two sentences added (the identities hold for any partition of space into regions that contain the nuclei in their interiors, because the divergence theorem applies to every such region and the surface terms cancel across shared surfaces; the atoms are the partition the selector field gives; pointer to the glossary entry on Interacting Quantum Atoms). Two rhetorical questions in the derivation and one exclamation mark became statements; "Bader basin" became "atomic basin". Last paragraph: two sentences added (the identity is exact; in a computation the sum is reported as computed and is not forced to equal V_BO). No equation or number changed. Title suffix and footer: AIM.
 - **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
 - **Codex findings received:** none.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS (no blocking finding remains).
+- **Page read by the final round:** `site/articles/bg-punctured-greens.html`, sha256 `6576002eefa6e7a9b9ad020b51d6a4a47b515f9933b5e70c449cf3a4c81443de`.
+- **What the reviewer saw:** a text rendering of the page with the mathematics as LaTeX, the text diff against the earlier page, this record, the glossary with its anchor ids, a script-resolved list of the page's links, the register of postulates and the rules, the Lean statements where the page cites them, and slim computed data. It saw no HTML, figures or links.
+- **What it could not check:** links (resolved by a script instead), figures, numbers that have no data in the package, books such as Bader (1990), and anything that needs running a command. It is a different model family from the other reviewers and is not infallible; every finding below was judged by the realigning agent.
+- **Findings and dispositions:**
+  - Round 1, finding 1 (blocking): The lede says the identities hold for any partition of space into regions that contain the nuclei in their interiors, without the hypotheses the divergence theorem needs (proposed: add that the boundaries are regular enough and that the fields satisfy "the stated regularity and decay hypotheses"). Applied in part. The page now says "regions with piecewise smooth boundaries that contain the nuclei in their interiors", which is what the divergence theorem needs. The proposed reference to "the stated regularity and decay hypotheses" was not used: the page states no such hypotheses (the register's entries F1 and F4 govern the Lean theorems, not this derivation).
+  - Round 1, finding 2 (blocking): The sentence "The identity is exact." is overstated without its hypotheses. Applied as "The identity is exact for such regions."
+  - Round 2: No findings. The reviewer found the two changes correct and sufficient and found no gap in the steps of section 2 (the divergence theorem on the punctured basin, the limit on the inner sphere, the cancellation of surface terms across shared surfaces). The first submission of round 2 failed with a service error (HTTP 500, no text returned) and was run again unchanged. Nothing to apply. The page has no computed data; its derivations are the evidence.
+- **Gemini recheck:** after 2026-12-12 20:48 CST (the realignment added or changed mathematics).
