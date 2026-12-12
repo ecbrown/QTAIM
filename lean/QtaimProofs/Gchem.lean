@@ -1280,6 +1280,14 @@ theorem fock_numberOp_creation (M : Matrix κ κ K) (x : κ → K) (z : Exterior
     sub_eq_iff_eq_add'.1 h]
   abel
 
+/-- On a one-particle state `d Gamma (M)` is the matrix `M` acting on the orbital: for the overlap matrix of an
+atom, the one-electron population operator of that atom. -/
+theorem fock_numberOp_one_particle (M : Matrix κ κ K) (x : κ → K) :
+    Dyadic.fock (numberOp M) (ExteriorAlgebra.ι K x) = ExteriorAlgebra.ι K (M *ᵥ x) := by
+  have h := fock_numberOp_creation M x 1
+  rw [mul_one, fock_numberOp_vacuum, mul_zero, zero_add, mul_one] at h
+  exact h
+
 /-- The sum of the number operators of a resolution of the identity is the number operator of the identity. -/
 theorem numberOp_resolution {α : Type*} (s : Finset α) (S : α → Matrix κ κ K) (h : ∑ a ∈ s, S a = 1) :
     ∑ a ∈ s, numberOp (S a) = numberOp (1 : Matrix κ κ K) := by

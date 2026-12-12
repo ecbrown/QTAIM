@@ -9577,3 +9577,552 @@ plain: A flux condition along a nonzero multiple of the gradient holds exactly w
 assumes: A vector that is a nonzero multiple of the gradient.
 register: none
 not: The points where the factor vanishes; there the flux condition says nothing.
+
+@module QtaimProofs.Gchem
+register: none
+assumes: The diagonal quadratic form of signature (+,-,-,-,+,-,+,+) on eight real coordinates, exact real arithmetic, and the hypotheses written in each statement. The statements of the last section add a selector whose basins satisfy S3, or a field in which 2 is invertible and finitely many modes.
+not: Nothing about the C or Wolfram code or floating-point arithmetic. Nothing about the physical meaning of the algebra: no Dirac equation, Maxwell equation, boundary condition or selector is assumed or derived. No claim that the grade 4 part of a product of regional bivectors is a delocalization index, and no statement about a cohomology of the AIM layer.
+upstream: Text search of Mathlib v4.36.0 by name and by reading the Clifford and exterior algebra files (CliffordAlgebra.ι, lift, reverse, involute, evenOdd, equivExterior, prodEquiv, contractLeft; Module.Basis.ExteriorAlgebra; LinearMap.BilinForm.exteriorPower), and a text search of Mathlib for blade, Faraday, pseudoscalar and geometric algebra, which found nothing. Mathlib has the Clifford algebra, its Z/2 grading, reversion, the linear isomorphism with the exterior algebra and the graded tensor product of an orthogonal sum; it has no blade basis or sign table of a diagonal form and no spacetime-algebra identities. Physlib was not searched for this module.
+claim: The library's 256-blade algebra is Mathlib's Clifford algebra of the stated form; local Maxwell and Dirac identities in its spacetime subalgebra; first operator statements on regions and populations.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.Gchem.sig
+plain: Supporting: the signature (+1,-1,-1,-1,+1,-1,+1,+1) of the generators g_0 to g_7, in the order of the library.
+
+## QtaimProofs.Gchem.form
+plain: The diagonal quadratic form on eight real coordinates with the signature sig: the form of the library's algebra G_{4,4,0}.
+
+## QtaimProofs.Gchem.Cl
+plain: The Clifford algebra of that form: Mathlib's model of the library's algebra G_{4,4,0}.
+
+## QtaimProofs.Gchem.form_apply
+plain: Supporting: the form is the sum of sig_i x_i squared.
+
+## QtaimProofs.Gchem.gen
+plain: The generator g_i: the image of the i-th coordinate vector.
+
+## QtaimProofs.Gchem.gen_sq
+plain: Each generator squares to its sign: g_i g_i = sig_i.
+
+## QtaimProofs.Gchem.polar_gen
+plain: Supporting: the polar form of two different coordinate vectors is zero.
+
+## QtaimProofs.Gchem.gen_anticomm
+plain: Two different generators anticommute.
+
+## QtaimProofs.Gchem.blade
+plain: The blade of a set of generators: their product in ascending order of the index.
+
+## QtaimProofs.Gchem.blade_empty
+plain: Supporting: the blade of the empty set is 1.
+
+## QtaimProofs.Gchem.blade_singleton
+plain: Supporting: the blade of one generator is that generator.
+
+## QtaimProofs.Gchem.blade_insert_min
+plain: Supporting: a generator below all members of a set, multiplied on the left of the blade of the set, gives the blade of the enlarged set.
+
+## QtaimProofs.Gchem.toggle
+plain: Supporting: the set with the membership of one element switched.
+
+## QtaimProofs.Gchem.genSign
+plain: Supporting: the sign with which g_i times an ascending blade is a blade: (-1) to the number of members below i, times sig_i if i is a member.
+
+## QtaimProofs.Gchem.gen_mul_blade
+plain: Supporting: g_i times the blade of S is genSign i S times the blade of S with the membership of i switched.
+
+## QtaimProofs.Gchem.inversions
+plain: Supporting: the number of pairs (j, k) with j in a, k in b and k below j: the swaps counted by qtaim_ga44_blade_sign.
+
+## QtaimProofs.Gchem.bladeSign
+plain: The sign of the product of the blades of a and b: (-1) to the number of inversions, times the product of the signs of the common generators. This is the formula of qtaim_ga44_blade_sign and of $ga44SignTable.
+
+## QtaimProofs.Gchem.inversions_insert_min
+plain: Supporting: adding a generator below all members of a adds to the inversions the number of members of b below it.
+
+## QtaimProofs.Gchem.symmDiff_insert_min
+plain: Supporting: adding a generator not in a to a switches its membership in the symmetric difference of a and b.
+
+## QtaimProofs.Gchem.bladeSign_insert_min
+plain: Supporting: adding a generator below all members of a multiplies bladeSign by genSign of that generator and the symmetric difference of a and b.
+
+## QtaimProofs.Gchem.blade_mul
+plain: The product of the blades of a and b is bladeSign a b times the blade of their symmetric difference. This is the sign rule of the library's product, shown for Mathlib's Clifford algebra.
+assumes: The diagonal form with the library's signature; exact arithmetic.
+not: Nothing about the C or Wolfram code, which agree with this rule only as far as their tests show.
+
+## QtaimProofs.Gchem.ofMask
+plain: Supporting: the set of generators whose bit is set in a natural number (the library's bitmask).
+
+## QtaimProofs.Gchem.bladeM
+plain: The blade with a given bitmask, as indexed in qtaim_mv44: bit i stands for the generator g_i.
+
+## QtaimProofs.Gchem.ofMask_xor
+plain: Supporting: the exclusive or of two bitmasks is the symmetric difference of the two sets.
+
+## QtaimProofs.Gchem.bladeM_mul
+plain: The product of the blades with bitmasks a and b is bladeSign times the blade with bitmask a xor b: the rule of qtaim_mv44_gp on basis blades.
+not: Nothing about the C or Wolfram code, which agree with this rule only as far as their tests show.
+
+## QtaimProofs.Gchem.blade_mul_gen_of_lt
+plain: Supporting: a blade on the left of a generator below all its members gives the blade of the enlarged set, with the sign (-1) to the number of members.
+
+## QtaimProofs.Gchem.blade_reverse
+plain: Reversion maps the blade of k generators to (-1) to the power k(k-1)/2 times itself, the sign of qtaim_mv44_reverse.
+assumes: The diagonal form with the library's signature; Mathlib's reversion (the anti-automorphism fixing every generator).
+not: Nothing about the C or Wolfram code.
+
+## QtaimProofs.Gchem.gen_mul_mem_span
+plain: Supporting: multiplying an element of the span of the blades on the left by a generator stays in that span.
+
+## QtaimProofs.Gchem.span_blade
+plain: The 256 blades span the Clifford algebra.
+
+## QtaimProofs.Gchem.finrank_Cl
+plain: The Clifford algebra of the form has dimension 256 over the real numbers.
+
+## QtaimProofs.Gchem.bladeBasis
+plain: The 256 ascending blades form a basis of the Clifford algebra: the 256 coordinates of qtaim_mv44.
+not: Which coordinate of qtaim_mv44 a given program writes where; only that these 256 elements are a basis.
+
+## QtaimProofs.Gchem.bladeBasis_apply
+plain: Supporting: the basis element for S is the blade of S.
+
+## QtaimProofs.Gchem.bladeM_zero
+plain: Supporting: the blade with bitmask 0 is 1.
+
+## QtaimProofs.Gchem.bladeM_mul_eq
+plain: Supporting: the product rule for bitmask blades with the sign and the resulting bitmask given as numbers.
+
+## QtaimProofs.Gchem.gen_eq_bladeM
+plain: Supporting: the generator g_i is the blade with bitmask 2 to the i.
+
+## QtaimProofs.Gchem.I4
+plain: The pseudoscalar I = g_0 g_1 g_2 g_3 of the spacetime algebra (the blade with bitmask 15).
+
+## QtaimProofs.Gchem.e
+plain: The Pauli generator e_k = g_k g_0 of the even spacetime algebra (k = 1, 2, 3, written 0, 1, 2 here), as built in qtaim_maxwell_faraday_stress44.
+
+## QtaimProofs.Gchem.I4_sq
+plain: The pseudoscalar squares to -1.
+
+## QtaimProofs.Gchem.e_zero
+plain: Supporting: e_1 is minus the blade with bitmask 3.
+
+## QtaimProofs.Gchem.e_one
+plain: Supporting: e_2 is minus the blade with bitmask 5.
+
+## QtaimProofs.Gchem.e_two
+plain: Supporting: e_3 is minus the blade with bitmask 9.
+
+## QtaimProofs.Gchem.e_mul_eq
+plain: Supporting: the product of two Pauli generators, from their blade forms and the sign table.
+
+## QtaimProofs.Gchem.I4_mul_e_eq
+plain: Supporting: the product of the pseudoscalar and a Pauli generator, from its blade form and the sign table.
+
+## QtaimProofs.Gchem.e_mul_I4_eq
+plain: Supporting: the product of a Pauli generator and the pseudoscalar, from its blade form and the sign table.
+
+## QtaimProofs.Gchem.e_sq
+plain: Each Pauli generator squares to 1.
+
+## QtaimProofs.Gchem.e_anticomm
+plain: Two different Pauli generators anticommute.
+
+## QtaimProofs.Gchem.I4_comm_e
+plain: The pseudoscalar commutes with each Pauli generator.
+
+## QtaimProofs.Gchem.e_mul_succ
+plain: The product of one Pauli generator and the next (cyclically) is I times the third: e_1 e_2 = I e_3, e_2 e_3 = I e_1, e_3 e_1 = I e_2.
+
+## QtaimProofs.Gchem.pe
+plain: The Pauli vector a_1 e_1 + a_2 e_2 + a_3 e_3 of a real three-vector a.
+
+## QtaimProofs.Gchem.pe_apply
+plain: Supporting: the Pauli vector as the sum of its three terms.
+
+## QtaimProofs.Gchem.pe_zero
+plain: Supporting: the Pauli vector of the zero vector is zero.
+
+## QtaimProofs.Gchem.pe_add
+plain: Supporting: the Pauli vector of a sum is the sum of the Pauli vectors.
+
+## QtaimProofs.Gchem.pe_smul
+plain: Supporting: the Pauli vector of a multiple is the multiple of the Pauli vector.
+
+## QtaimProofs.Gchem.pe_neg
+plain: Supporting: the Pauli vector of the negative is the negative of the Pauli vector.
+
+## QtaimProofs.Gchem.I4_comm_pe
+plain: The pseudoscalar commutes with every Pauli vector.
+
+## QtaimProofs.Gchem.pe_mul
+plain: The Pauli product (a.e)(b.e) = (a.b) + I (a x b).e, with the dot and cross product of real three-vectors: in the even spacetime algebra the pseudoscalar I plays the role of the imaginary unit.
+
+## QtaimProofs.Gchem.faraday
+plain: The Faraday bivector F = E.e + I (B.e) as built in qtaim_maxwell_faraday_stress44, with B in the library's field units (c_au times the atomic-unit magnetic induction).
+not: That E and B solve Maxwell's equations or come from any wavefunction.
+
+## QtaimProofs.Gchem.faraday_sq
+plain: The square of the Faraday bivector is (E.E - B.B) times 1 plus 2 (E.B) times I: a part along 1 and a part along I.
+assumes: Real three-vectors E and B; exact arithmetic.
+not: That the two parts are the grade 0 and grade 4 parts (faraday_parts shows that, with the basis); any field equation, region or boundary.
+
+## QtaimProofs.Gchem.I4_anticomm_gen
+plain: The pseudoscalar anticommutes with each of g_0, g_1, g_2, g_3.
+
+## QtaimProofs.Gchem.I4_comm_faraday
+plain: The pseudoscalar commutes with the Faraday bivector.
+
+## QtaimProofs.Gchem.dualRot
+plain: The duality rotation by the angle t: F goes to cos t F + sin t I F.
+
+## QtaimProofs.Gchem.dualRot_stress
+plain: If the pseudoscalar commutes with F and anticommutes with v, the rotated F satisfies F' v F' = F v F for every angle t: the Maxwell stress F v F is invariant under duality rotation.
+assumes: Elements F and v of the algebra with I F = F I and I v = -v I; any angle.
+not: Nothing about the normalization -1/(8 pi) of the stress or about any region; the statement is about the algebraic expression F v F only.
+
+## QtaimProofs.Gchem.dualRot_sq
+plain: If the pseudoscalar commutes with F, the square of the rotated F is cos 2t F^2 plus sin 2t I F^2: the two parts of F^2 rotate into each other by twice the angle.
+not: Nothing about any region, field equation or boundary.
+
+## QtaimProofs.Gchem.pe_mul_I4_mul
+plain: Supporting: a Pauli vector times (I times y) is I times (the Pauli vector times y).
+
+## QtaimProofs.Gchem.pe_mul_I4
+plain: Supporting: a Pauli vector times I is I times the Pauli vector.
+
+## QtaimProofs.Gchem.I4_mul_I4_mul
+plain: Supporting: I times (I times y) is minus y.
+
+## QtaimProofs.Gchem.reverse_gen
+plain: Supporting: reversion fixes each generator.
+
+## QtaimProofs.Gchem.reverse_e
+plain: Supporting: reversion changes the sign of each Pauli generator.
+
+## QtaimProofs.Gchem.reverse_I4
+plain: Supporting: reversion fixes the pseudoscalar.
+
+## QtaimProofs.Gchem.reverse_pe
+plain: Supporting: reversion changes the sign of a Pauli vector.
+
+## QtaimProofs.Gchem.spinor
+plain: The even element (s + v.e) + I (w0 + w.e) of the spacetime algebra, with s and w0 real and v and w real three-vectors: the general even element, in Pauli form.
+
+## QtaimProofs.Gchem.I4_comm_para
+plain: Supporting: the pseudoscalar commutes with a number plus a Pauli vector.
+
+## QtaimProofs.Gchem.reverse_spinor
+plain: Reversion maps (s + v.e) + I (w0 + w.e) to (s - v.e) + I (w0 - w.e).
+
+## QtaimProofs.Gchem.sigmaP
+plain: Supporting: the part of psi psi~ along 1, s^2 - |v|^2 - w0^2 + |w|^2, for the element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.omegaP
+plain: Supporting: the coefficient of I in psi psi~, 2 (s w0 - v.w), for the element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.spinor_mul_reverse
+plain: For the even element psi with parameters (s, v, w0, w), psi psi~ is sigma times 1 plus omega times I, with sigma = s^2 - |v|^2 - w0^2 + |w|^2 and omega = 2 (s w0 - v.w).
+assumes: Real parameters; exact arithmetic.
+not: That psi solves the Dirac equation; which of sigma and omega is a density.
+
+## QtaimProofs.Gchem.gen_zero_mul_e
+plain: Supporting: g_0 anticommutes with each Pauli generator.
+
+## QtaimProofs.Gchem.gen_zero_mul_pe
+plain: Supporting: g_0 anticommutes with each Pauli vector.
+
+## QtaimProofs.Gchem.gen_zero_mul_I4
+plain: Supporting: g_0 anticommutes with the pseudoscalar.
+
+## QtaimProofs.Gchem.gen_zero_mul_reverse_spinor
+plain: Supporting: g_0 times the reverse of (s, v, w0, w) is the element with parameters (s, v, -w0, -w) times g_0.
+
+## QtaimProofs.Gchem.J0
+plain: The number s^2 + |v|^2 + w0^2 + |w|^2 for the even element with parameters (s, v, w0, w): the sum of the squares of its coordinates.
+
+## QtaimProofs.Gchem.Jvec
+plain: The three-vector 2 (s v + w0 w + v x w) for the even element with parameters (s, v, w0, w).
+
+## QtaimProofs.Gchem.spinor_mul_adj
+plain: The element with parameters (s, v, w0, w) times the element with parameters (s, v, -w0, -w) is J0 times 1 plus the Pauli vector of Jvec.
+
+## QtaimProofs.Gchem.vec4
+plain: The spacetime vector a g_0 + b_1 g_1 + b_2 g_2 + b_3 g_3.
+
+## QtaimProofs.Gchem.e_mul_gen_zero
+plain: Supporting: e_k g_0 is g_k.
+
+## QtaimProofs.Gchem.vec4_eq
+plain: Supporting: the spacetime vector (a, b) is (a + b.e) g_0.
+
+## QtaimProofs.Gchem.current_eq
+plain: For the even element psi with parameters (s, v, w0, w), psi g_0 psi~ is the spacetime vector with time component J0 and space part Jvec.
+assumes: Real parameters; exact arithmetic.
+not: That psi solves the Dirac equation or that this vector is the physical current of any state; no frame is selected.
+
+## QtaimProofs.Gchem.vec4_sq
+plain: A spacetime vector a g_0 + b.g squares to a^2 - |b|^2 times 1.
+
+## QtaimProofs.Gchem.cross_apply_zero
+plain: Supporting: the first component of a cross product.
+
+## QtaimProofs.Gchem.cross_apply_one
+plain: Supporting: the second component of a cross product.
+
+## QtaimProofs.Gchem.cross_apply_two
+plain: Supporting: the third component of a cross product.
+
+## QtaimProofs.Gchem.J0_sq_sub
+plain: (J0)^2 - |Jvec|^2 = sigma^2 + omega^2 for every even element: the Fierz identity of the Dirac current.
+assumes: Real parameters (s, v, w0, w).
+not: That any physical state has these parameters; nothing about the Dirac equation.
+
+## QtaimProofs.Gchem.J0_nonneg
+plain: J0 is not negative.
+
+## QtaimProofs.Gchem.J0_eq_zero_iff
+plain: J0 is zero only for the zero element: it is positive definite on the even elements.
+not: Nothing about nodes of a field; the statement is about one element at a time.
+
+## QtaimProofs.Gchem.dot_self_nonneg
+plain: Supporting: the dot product of a real three-vector with itself is not negative.
+
+## QtaimProofs.Gchem.rho_le_J0
+plain: The square root of sigma^2 + omega^2 never exceeds J0.
+not: Which of these quantities is a density; no frame, no state.
+
+## QtaimProofs.Gchem.abs_sigma_le_rho
+plain: The absolute value of sigma never exceeds the square root of sigma^2 + omega^2.
+not: Which of these quantities is a density; no frame, no state.
+
+## QtaimProofs.Gchem.sigma_pos_example
+plain: Supporting: sigma is positive for the element 1.
+
+## QtaimProofs.Gchem.sigma_neg_example
+plain: Supporting: sigma is negative for the element e_1 (parameters s = 0, v = (1,0,0)).
+
+## QtaimProofs.Gchem.null_example
+plain: The even element with parameters s = 1, v = (1,0,0), w0 = 0, w = 0 has sigma = 0, omega = 0 and J0 positive: by the Fierz identity its current is a nonzero null vector.
+not: That any atomic or molecular state has such a point; the element is a witness for the algebra only.
+
+## QtaimProofs.Gchem.psi8
+plain: The even element of qtaim_dirac_polar_mth with eight real coordinates c: the blades with bitmasks 0, 6, 10, 12, 9, 3, 5, 15 with the signs 1, -1, -1, -1, -1, -1, -1, 1.
+
+## QtaimProofs.Gchem.vpart
+plain: Supporting: the Pauli vector (c_5, c_6, c_4) in the real part of psi8.
+
+## QtaimProofs.Gchem.wpart
+plain: Supporting: the Pauli vector (c_3, -c_2, c_1) in the pseudoscalar part of psi8.
+
+## QtaimProofs.Gchem.vwpart_apply
+plain: Supporting: the components of the two Pauli vectors.
+
+## QtaimProofs.Gchem.psi8_eq
+plain: psi8 of the coordinates c is the even element with parameters (c_0, (c_5, c_6, c_4), c_7, (c_3, -c_2, c_1)).
+
+## QtaimProofs.Gchem.sigma8
+plain: Supporting: the part of psi psi~ along 1 for psi8, in its eight coordinates: c_0^2 + c_1^2 + c_2^2 + c_3^2 - c_4^2 - c_5^2 - c_6^2 - c_7^2, a quadratic form of signature (4,4).
+
+## QtaimProofs.Gchem.omega8
+plain: Supporting: the coefficient of I in psi psi~ for psi8, in its eight coordinates: 2 (c_0 c_7 - c_3 c_5 + c_2 c_6 - c_1 c_4).
+
+## QtaimProofs.Gchem.J08
+plain: Supporting: the time component of the current of psi8: the sum of the squares of the eight coordinates.
+
+## QtaimProofs.Gchem.Jvec8
+plain: Supporting: the spatial current of psi8 in its eight coordinates.
+
+## QtaimProofs.Gchem.sigma_psi8
+plain: Supporting: sigma of the parameters of psi8 is sigma8.
+
+## QtaimProofs.Gchem.omega_psi8
+plain: Supporting: omega of the parameters of psi8 is omega8.
+
+## QtaimProofs.Gchem.J0_psi8
+plain: Supporting: J0 of the parameters of psi8 is J08.
+
+## QtaimProofs.Gchem.Jvec_psi8
+plain: Supporting: Jvec of the parameters of psi8 is Jvec8.
+
+## QtaimProofs.Gchem.psi8_mul_reverse
+plain: psi8 of the coordinates c times its reverse is sigma8 times 1 plus omega8 times I, in the eight coordinates of the library's even spinor.
+not: That psi8 is a Dirac spinor of any state; the check of qtaim_dirac_polar_mth against these formulas is in wolfram/checks/GchemCore.wls.
+
+## QtaimProofs.Gchem.psi8_current
+plain: psi8 of the coordinates c, times g_0, times its reverse, is the spacetime vector with time component J08 (the sum of the squares of the eight coordinates) and space part Jvec8.
+not: That psi8 is a Dirac spinor of any state; no frame or selector.
+
+## QtaimProofs.Gchem.one_ne_zero_Cl
+plain: Supporting: 1 is not zero in the Clifford algebra.
+
+## QtaimProofs.Gchem.scalarPart
+plain: The coefficient of the blade of the empty set: the part of an element along 1, the grade 0 part.
+
+## QtaimProofs.Gchem.pseudoPart
+plain: The coefficient of the blade of g_0 g_1 g_2 g_3: the part of an element along I, the grade 4 part within the spacetime algebra.
+
+## QtaimProofs.Gchem.blade_pseudo_eq
+plain: Supporting: the blade of {0,1,2,3} is the pseudoscalar I.
+
+## QtaimProofs.Gchem.scalarPart_pseudoPart
+plain: The scalar part and the pseudoscalar part of a times 1 plus b times I are a and b: 1 and I are independent.
+
+## QtaimProofs.Gchem.psi8_parts
+plain: The scalar part of psi8 times its reverse is sigma8 and its pseudoscalar part is omega8.
+
+## QtaimProofs.Gchem.faraday_parts
+plain: The scalar part of F^2 is E.E - B.B and the pseudoscalar part is 2 E.B.
+assumes: Real three-vectors E and B.
+not: That E.E - B.B is the Lagrangian density of a Maxwell field or E.B a density of any region; no field equation, region or boundary.
+
+## QtaimProofs.Gchem.faraday_zero_E
+plain: Supporting: the Faraday bivector with B = 0 is the Pauli vector of E.
+
+## QtaimProofs.Gchem.faraday_zero_B
+plain: Supporting: the Faraday bivector with E = 0 is I times the Pauli vector of B.
+
+## QtaimProofs.Gchem.I4_anticomm_vec4
+plain: Supporting: the pseudoscalar anticommutes with every spacetime vector.
+
+## QtaimProofs.Gchem.electric_magnetic_stress
+plain: A purely electric field E and the purely magnetic field with the same vector have the same F v F for every spacetime vector v: the same Maxwell stress.
+assumes: A real three-vector; v any spacetime vector a g_0 + b.g.
+not: That such fields occur in any state; the normalization of the stress.
+
+## QtaimProofs.Gchem.electric_magnetic_square
+plain: The square of the Faraday bivector of a purely electric field E is (E.E) times 1; that of the purely magnetic field with the same vector is minus that.
+not: Any region, field equation or boundary.
+
+## QtaimProofs.Gchem.maxwell_blind_example
+plain: For E = (1,0,0), the squares of the Faraday bivectors of the purely electric and the purely magnetic field differ, while their Maxwell stresses are equal (electric_magnetic_stress): the stress does not determine the square.
+not: That such fields occur in any state.
+
+## QtaimProofs.Gchem.Is
+plain: The element g_2 g_1, the spin plane of the plan: in Hestenes's real form of the Dirac equation, right multiplication by it stands for the imaginary unit (stated in HANDOFF Part 11, not shown here).
+not: That any state uses this form of the Dirac equation; this is a definition of an element.
+
+## QtaimProofs.Gchem.Is_eq
+plain: Supporting: Is equals I e_3.
+
+## QtaimProofs.Gchem.Is_sq
+plain: The spin plane Is squares to -1.
+
+## QtaimProofs.Gchem.I4_central_even
+plain: The pseudoscalar commutes with every element of the subalgebra generated by the Pauli generators e_1, e_2, e_3 (the Pauli algebra of the even spacetime elements).
+
+## QtaimProofs.Gchem.I4_eq_prod_e
+plain: Supporting: I equals e_1 e_2 e_3.
+
+## QtaimProofs.Gchem.Is_mem_even
+plain: Supporting: Is lies in the subalgebra generated by the Pauli generators.
+
+## QtaimProofs.Gchem.Is_not_central
+plain: Is does not commute with every element of the subalgebra generated by the Pauli generators: it anticommutes with e_1.
+
+## QtaimProofs.Gchem.I4_ne_Is
+plain: I is neither Is nor minus Is: the pseudoscalar and the spin plane are two distinct square roots of -1 in the subalgebra generated by the Pauli generators, of which only the first is central there.
+not: Which of them the Dirac equation or the Maxwell duality should use; that is a statement about physical fields.
+
+## QtaimProofs.Gchem.coord_mul
+plain: In the coordinates of the blade basis, the coordinate of a product at U is the sum over pairs (S, T) with S xor T = U of bladeSign S T times the coordinates of the factors at S and T: the convolution computed by qtaim_mv44_gp and qtaimMV44GP.
+assumes: The diagonal form with the library's signature; exact arithmetic.
+not: Nothing about the C or Wolfram code; floating-point rounding.
+
+## QtaimProofs.Gchem.coord_reverse
+plain: In the coordinates of the blade basis, reversion multiplies the coordinate at S by (-1) to the power k(k-1)/2 with k the number of generators in S: the rule of qtaim_mv44_reverse.
+not: Nothing about the C or Wolfram code.
+
+## QtaimProofs.Gchem.gen_sq_mul
+plain: Supporting: g_i times (g_i times x) is sig_i times x.
+
+## QtaimProofs.Gchem.sector_overlap
+plain: The Witt bivector g_1 g_4 (the value of w_1 wedge w^1 in the library) and the dilation g_4 g_5 anticommute, and their product is not zero: the sectors of CONVENTIONS.md section 6 share the generator g_4 and are not an orthogonal sum.
+assumes: The diagonal form with the library's signature.
+not: Whether a different assignment of generators to sectors would be orthogonal; the role split of the plan is not an assignment of generators.
+
+## QtaimProofs.Gchem.idempotent_iff_indicator
+plain: A real function w on any set satisfies w * w = w exactly when each of its values is 0 or 1.
+not: Anything about measurability or about regions in space.
+
+## QtaimProofs.Gchem.partition_idempotents
+plain: If finitely many real weight functions are idempotent (w * w = w) and sum to 1, then at every point exactly one weight is 1, and two different weights have zero product: they are the indicators of disjoint sets that cover the points.
+assumes: Finitely many weights on any set.
+not: Which weights QTAIM or any other method produces; measurability; that the sets are the basins of anything.
+
+## QtaimProofs.Gchem.fuzzy_not_idempotent
+plain: A weight with a value strictly between 0 and 1 at some point is not idempotent: a fuzzy weight is not a projector.
+not: That a given method has such weights.
+
+## QtaimProofs.Gchem.atomic_integral_natural
+plain: For a selector whose basins satisfy S3, the integral over each atom commutes with every continuous linear map applied to the values, and the sum of the atomic integrals of the image is the integral of the image.
+assumes: A selector whose basins satisfy S3 at the state; finitely many attractor labels; an integrable function with values in a complete normed space; a continuous linear map to a second complete normed space.
+register: S3
+not: That the Clifford algebra carries a norm for which its multiplication operators and grade projections are continuous (Mathlib gives it none; the statement is for abstract normed spaces); whether S3 holds for J0 or any quantum selector.
+
+## QtaimProofs.Gchem.numberOp
+plain: The second-quantized one-body operator of a matrix M: B M + (tr M)/2, with B the bivector map of DyadicClifford. For the overlap matrix of an atom it is the number operator of that atom in a finite orbital basis.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Which matrix is the overlap matrix of an atom; that the finite basis is complete.
+
+## QtaimProofs.Gchem.numberOp_add
+plain: Supporting: the operator of a sum of matrices is the sum of the operators.
+
+## QtaimProofs.Gchem.numberOp_sum
+plain: Supporting: the operator of a finite sum of matrices is the sum of the operators.
+
+## QtaimProofs.Gchem.numberOp_commutator
+plain: The commutator of the operators of two matrices is the operator of the commutator of the matrices.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Anything about states or expectation values.
+
+## QtaimProofs.Gchem.numberOp_commute
+plain: The operators of two matrices that commute, commute.
+not: That overlap matrices of regions commute in a finite basis (finite_basis_noncommuting shows they need not).
+
+## QtaimProofs.Gchem.fock_wUp_one
+plain: Supporting: an annihilation generator of the Fock representation gives zero on the vacuum.
+
+## QtaimProofs.Gchem.fock_numberOp_vacuum
+plain: In the Fock representation on the exterior algebra, the operator of any matrix gives zero on the vacuum.
+not: Nothing about the physical vacuum of a field theory; the vacuum here is the empty determinant.
+
+## QtaimProofs.Gchem.fock_numberOp_creation
+plain: In the Fock representation, applying the operator of a matrix M to a determinant with an orbital x added is: the added orbital times the operator applied to the rest, plus the added orbital M x times the rest: the operator is the derivation of the exterior algebra that extends M.
+assumes: A field in which 2 is invertible; finitely many orbitals.
+not: Any inner product or expectation value; positivity.
+
+## QtaimProofs.Gchem.fock_numberOp_one_particle
+plain: On a one-particle state, the operator of M maps the orbital x to the orbital M x.
+not: Any inner product or expectation value.
+
+## QtaimProofs.Gchem.numberOp_resolution
+plain: If matrices sum to the identity, their operators sum to the operator of the identity.
+not: That the identity operator counts particles (it does, by fock_numberOp_creation with M = 1, but this statement does not say so).
+
+## QtaimProofs.Gchem.tightFrame
+plain: Supporting: three rational vectors u_k in a two-dimensional orbital space with the sum of u_k u_k^T equal to the identity.
+
+## QtaimProofs.Gchem.finite_basis_noncommuting
+plain: With the three rank-one matrices u_k u_k^T of tightFrame, which sum to the identity of a two-orbital space, the operators of the first two do not commute.
+assumes: Exact rational arithmetic; the particular matrices.
+not: That the exact basin indicators fail to commute: they commute. That a given basis set produces such overlap matrices; the example is realized by piecewise-constant orthonormal orbitals on three regions.
+
+## QtaimProofs.Gchem.formA
+plain: The form on the first block of generators g_0 to g_3 (the spacetime algebra).
+
+## QtaimProofs.Gchem.formB
+plain: The form on the second block of generators g_4 to g_7.
+
+## QtaimProofs.Gchem.splitEquiv
+plain: Supporting: the linear equivalence of the eight coordinates with the pair of the two blocks of four.
+
+## QtaimProofs.Gchem.form_split
+plain: Supporting: the form on the eight coordinates is the sum of the forms on the two blocks.
+
+## QtaimProofs.Gchem.blockSplit
+plain: The Clifford algebra of the eight coordinates is isomorphic, as an algebra, to the graded tensor product of the even-odd graded Clifford algebras of the two blocks of four generators (Mathlib's CliffordAlgebra.prodEquiv).
+not: That the library's sectors are these blocks (sector_overlap shows they are not); anything about the roles of the calculation and of AIM.
