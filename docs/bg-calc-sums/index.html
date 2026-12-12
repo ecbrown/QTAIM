@@ -105,15 +105,15 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/" aria-current="page">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/bg-calc-sums/">Text version</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/" aria-current="page">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../glossary/">Glossary</a><a href="../text/bg-calc-sums/">Text version</a></div></nav>
 <div class="site-crumb"><a href="../background/">← Reference</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Calculus I, Part 1 of 3</div>
   <h1>Adding Up Slices: Counting One Electron</h1>
   <p class="lede">How can an electron that is spread through space be counted by adding up thin slices?</p>
-  <p>This series is for a chemistry student who needs calculus for the integrals of atoms in molecules. It starts from adding numbers and needs only algebra, powers, and the idea of the graph of a function. The population of an atom in a molecule is the integral of the electron density over a region (see <span class="unlinked" title="in review">atomic population</span> in the glossary); the series builds that integral for the hydrogen atom.</p>
-  <nav aria-label="The three parts of this series"><ol class="series"><li aria-current="page"><b>Part 1 (this page)</b><br/>Adding Up Slices: Counting One Electron</li><li><a href="../bg-calc-derivatives/"><b>Part 2</b></a><br/>Running Totals and Rates: The Derivative</li><li><span class="unlinked" title="in review"><b>Part 3</b></span><br/>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
+  <p>This series is for a chemistry student who needs calculus for the integrals of atoms in molecules. It starts from adding numbers and needs only algebra, powers, and the idea of the graph of a function. The population of an atom in a molecule is the integral of the electron density over a region (see <a href="../glossary/#population">atomic population</a> in the glossary); the series builds that integral for the hydrogen atom.</p>
+  <nav aria-label="The three parts of this series"><ol class="series"><li aria-current="page"><b>Part 1 (this page)</b><br/>Adding Up Slices: Counting One Electron</li><li><a href="../bg-calc-derivatives/"><b>Part 2</b></a><br/>Running Totals and Rates: The Derivative</li><li><a href="../bg-calc-fundamental/"><b>Part 3</b></a><br/>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
 </header>
 
 <section class="prose-sec">
@@ -961,7 +961,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <p>The integral all the way out is written <math display="inline"><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mi>P</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>r</mi></mrow></math> and means <math display="inline"><mrow><msub><mrow><mi mathvariant="normal">lim</mi><mo>⁡</mo></mrow><mrow><mi>b</mi><mo>→</mo><mi>∞</mi></mrow></msub><msubsup><mo>∫</mo><mn>0</mn><mi>b</mi></msubsup><mi>P</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>r</mi></mrow></math>. The symbol <math display="inline"><mi>∞</mi></math> is not a number; it says that the cutoff is pushed out without end.</p>
   <div class="eq-box"><span class="eq-label">Two separate errors</span>
   <p>With <math display="inline"><mrow><mi>b</mi><mo>=</mo><mn>10</mn></mrow></math> and <math display="inline"><mrow><mi>n</mi><mo>=</mo><mn>40</mn></mrow></math> the midpoint sum is 1.000222. The area from 0 to 10 is 0.9999995 (part 3 derives it exactly). So the <b>slice error</b> is 0.000223, curable by thinner slices, while the <b>cutoff error</b> is only <math display="inline"><mrow><mn>4.56</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>7</mn></mrow></msup></mrow></math>, curable only by moving <math display="inline"><mi>b</mi></math> outward. Thinner slices never repair a short cutoff.</p></div>
-  <p>The evidence says <math display="inline"><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mn>4</mn><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>r</mi><mo>=</mo><mn>1</mn></mrow></math>: one electron. In <span class="unlinked" title="in review">part 3</span> we prove it with no slices at all.</p>
+  <p>The evidence says <math display="inline"><mrow><msubsup><mo>∫</mo><mn>0</mn><mi>∞</mi></msubsup><mn>4</mn><msup><mi>r</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mi>r</mi></mrow></msup><mspace width="0.167em"></mspace><mi>d</mi><mi>r</mi><mo>=</mo><mn>1</mn></mrow></math>: one electron. In <a href="../bg-calc-fundamental/">part 3</a> we prove it with no slices at all.</p>
 </section>
 
 <section class="prose-sec exercise">
@@ -980,7 +980,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
 <section class="prose-sec">
   <h2>10. What Comes Next</h2>
-  <p>We can now total a density. <a href="../bg-calc-derivatives/">Part 2</a> asks how fast that running total grows, and finds the distance where the radial density is largest. <span class="unlinked" title="in review">Part 3</span> turns the same integral into the population of a region of space.</p>
+  <p>We can now total a density. <a href="../bg-calc-derivatives/">Part 2</a> asks how fast that running total grows, and finds the distance where the radial density is largest. <a href="../bg-calc-fundamental/">Part 3</a> turns the same integral into the population of a region of space.</p>
 </section>
 
 <section class="refs">

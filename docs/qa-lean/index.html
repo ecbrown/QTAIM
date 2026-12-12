@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>Can Everything Here Be Proven with Lean? · AIM</title>
+<meta name="description" content="What a proof assistant checks, which kinds of claim about atoms in molecules it can reach, four results of the project’s Lean directory read closely, and what such results leave open." />
+<style>main.article pre.lean { margin: 0; background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.55 var(--mono); } main.article pre.lean code { background: none; padding: 0; font-size: inherit; white-space: pre; } @media (max-width: 640px) { main.article table { font-size: 12px; } main.article th, main.article td { padding: 5px 4px; overflow-wrap: anywhere; } main.article pre.lean { font-size: 11px; } }</style>
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/" aria-current="page">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../glossary/">Glossary</a><a href="../text/qa-lean/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Questions</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Questions &amp; Answers · Proof and Evidence</div>
+  <h1>Can Everything Here Be Proven with Lean?</h1>
+  <p class="lede">Which of the claims made about atoms in molecules can be settled by a proof assistant, and which cannot? Lean is a proof assistant: a programming language in which mathematical statements and their proofs are written down and checked by machine. This page sorts the claims, reads four results of the project’s Lean directory closely, and records what a machine-checked proof leaves open.</p>
+</header>
+
+<section class="prose-sec">
+  <h2>1. The Short Answer</h2>
+  <p>No. A part can: statements of pure mathematics, and deductions that start from stated hypotheses. A computed number, the correctness of a program written in C, the agreement of a theory with nature and the choice of a postulate are different kinds of claim. The first two need further formalization and proofs, which are not supplied here; the third needs experiment, and the fourth is not a mathematical deduction. Part 3 of this page sorts claims into these kinds. Part 4 reads four results of the project’s Lean directory. They are headline statements with a recorded approval, so they are proved in Lean. Under the proof standard of the project, a statement is cited on this site as proved only if it is a headline statement whose words, Lean form and definitions the maintainer has approved. The headline statements and their states are listed in <code>lean/HEADLINES.md</code>; the results here are shown for what they teach about reading Lean. No knowledge of Lean is assumed.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>2. What a Proof Assistant Checks</h2>
+  <p>In Lean every object has a type, a statement is itself a type, and a proof of the statement is a term of that type. People write proofs with the help of automation; whatever produced the proof, a small program called the kernel then checks the finished term against the rules of the logic. Mathlib is the large shared library of definitions and theorems written in Lean.</p>
+  <p>A theorem reads as: its name, then the objects it speaks about and the hypotheses it assumes, each in brackets, then a colon, the conclusion, and after the sign := the proof. Here is a complete one. The symbol Δ is the Laplacian, ∇ the gradient, ‖·‖ the length of a vector, ℝ the real numbers, E a finite-dimensional real vector space with a scalar product, and ContDiffAt ℝ 2 ψ x says that ψ is twice continuously differentiable near the point x. The notation (x : E) says that x is of type E, and E → ℝ is the type of real functions on E. A function is applied by writing its argument after it, so ψ x is the value of ψ at x; this binds more tightly than the arithmetic signs, so ψ x ^ 2 is the square of that value. The expression fun y =&gt; ψ y ^ 2 is the function that sends y to the square of ψ y.</p>
+  <pre class="lean"><code>theorem kinetic_identity_one_orbital (ψ : E → ℝ) (x : E) (hψ : ContDiffAt ℝ 2 ψ x) :
+    -(1 / 2) * (ψ x * Δ ψ x) - (1 / 2) * ‖∇ ψ x‖ ^ 2 = -(1 / 4) * Δ (fun y =&gt; ψ y ^ 2) x := by
+  rw [laplacian_sq hψ]
+  ring</code></pre>
+  <p>The two lines after := by are the proof: rewrite the Laplacian of the square with an earlier theorem, then let the algebra tactic ring finish. If a step were wrong, the file would fail to compile.</p>
+  <p>What an accepted proof guarantees is narrow and strong: the conclusion follows from the stated hypotheses, the definitions used, and the axioms the proof depends on. Three things remain for a reader to judge.</p>
+  <ul>
+    <li><b>That the statement says what is meant.</b> The kernel cannot know that a function named kineticG deserves the name. Definitions have to be read. One trap is specific: in Mathlib the derivative of a function at a point where it has none is defined to be zero, so an identity without differentiability hypotheses may be true for an empty reason.</li>
+    <li><b>The axioms.</b> Lean can list them for any theorem. Three are standard in Lean and used throughout Mathlib: propositional extensionality (propext), a choice principle (Classical.choice) and a rule for quotients (Quot.sound). An unfinished proof shows up in this list as sorryAx.</li>
+    <li><b>The checker itself</b>, and the compiler and computer that run it.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>3. Six Kinds of Claim</h2>
+  <div class="tablewrap"><table>
+    <caption>Claims that occur in a study of atoms in molecules, and what a Lean proof could do for each.</caption>
+    <thead><tr><th>Kind</th><th>Example</th><th>Can Lean prove it</th><th>What it takes, or what is needed instead</th></tr></thead>
+    <tbody>
+      <tr><td>Pure mathematics</td><td><math><mrow><mi>K</mi><mo>−</mo><mi>G</mi></mrow></math> is a multiple of the Laplacian of <math><mrow><mi>ρ</mi></mrow></math>. The numbers of positive and negative eigenvalues of a symmetric matrix survive a linear change of coordinates. Take a smooth density in three dimensions with finitely many critical points, all nondegenerate, whose gradient points inward everywhere on every sufficiently large sphere, and let <math><mi>n</mi></math>, <math><mi>b</mi></math>, <math><mi>r</mi></math> and <math><mi>c</mi></math> count its maxima, its saddles with two negative curvatures, its saddles with one negative curvature and its minima. Then <math><mrow><mi>n</mi><mo>−</mo><mi>b</mi><mo>+</mo><mi>r</mi><mo>−</mo><mi>c</mi><mo>=</mo><mn>1</mn></mrow></math>.</td><td>Yes in principle.</td><td>A proof, and the supporting theory in a library. For the first two, the statements are proved in Lean and read closely below. For the third, Mathlib has no Poincaré–Hopf theorem (part 6); the project proves a version of it for three-space under stated hypotheses, a headline statement listed in <code>lean/HEADLINES.md</code>.</td></tr>
+      <tr><td>Deduction from postulates</td><td>The first-order Dirac Lagrangian density vanishes where the Dirac equation holds. A subsystem virial theorem follows from the Schrödinger equation and a boundary condition. For a gradient field that is continuously differentiable, bounded and Lipschitz, and in which almost every point ascends to a point of a set of peaks, an open region that no gradient path enters or leaves, that contains a peak and whose closure holds no other peak is the basin of that peak up to a set of zero volume (the determination of the atoms; see the <a href="../glossary/">glossary</a>). A peak is a critical point at positive density with no positive Hessian eigenvalue.</td><td>Yes, as an implication.</td><td>The postulates and hypotheses enter as assumptions. The proof says nothing about whether they hold. The first example is proved in Lean and read closely below; the second is a headline statement listed in <code>lean/HEADLINES.md</code> and is not shown here. The third is <code>Determination.ae_mem_iff_mem_basin</code> in <code>lean/QtaimProofs/SelectorDetermination.lean</code>, proved in Lean and not shown here.</td></tr>
+      <tr><td>Computed number</td><td>The electron population of one atom in one molecule at one level of theory.</td><td>Not by the proofs here.</td><td>Output of floating-point arithmetic is not a theorem. A proof would need rigorous error bounds for the quadrature and the surfaces, checked in Lean. Without that, the evidence is convergence tests and comparison with independent programs.</td></tr>
+      <tr><td>Correctness of C code</td><td>A routine of the C library returns the critical points of the density it is given.</td><td>Not by these proofs.</td><td>A proof about real numbers is not a proof about a C program. One would need a formal meaning for the C used, floating-point behavior included, and a proof that the code meets a specification. Nothing of this kind has been done here; the code is tested.</td></tr>
+      <tr><td>Physics</td><td>A chosen wavefunction describes a real molecule well enough; a measured density agrees with it.</td><td>No.</td><td>Experiment, and judgment about approximations.</td></tr>
+      <tr><td>Postulate</td><td>The atoms are the basins of the selector field, the electron number density in the rest frame of the nuclei (the selector postulate); for the nonrelativistic electron density these are Bader’s atoms (Bader 1990; see <a href="../qa-zero-flux/">the zero-flux surface</a>).</td><td>No: a postulate is chosen.</td><td>Lean can check consequences of the postulate, and whether objects satisfying it exist. Whether it is the right notion of an atom is argued, not proved.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="prose-sec">
+  <h2>4. Four Results Read Closely</h2>
+  <p>The files are in the directory <code>lean/</code> of the repository, separate from the library. The statements below are copied from the compiled files. Proofs are omitted; they are in the files. Lean accepts each proof; whether the words and definitions say what is meant is what the review and approval are for. Every statement shown here is a headline statement with a recorded approval, so each is proved in Lean and, under the proof standard, may be cited on its own as a result. Part 7 gives the class and state of each. The headline statements, the ones that can be approved and then cited on the site, are listed in <code>lean/HEADLINES.md</code>. The results below are read for how Lean statements are written and what they assume.</p>
+  <p>Some further notation recurs in the code. A line beginning variable declares objects once for the statements that follow it. In it, Type* means any collection; the entries in square brackets list the structure assumed of it (NormedAddCommGroup and InnerProductSpace ℝ E make E a real vector space with a scalar product, FiniteDimensional gives it finite dimension, Fintype says that a set of labels is finite, and DecidableEq, a technical condition, that two labels can be told apart). Curly brackets around a declaration mark objects that Lean infers from the others. The word def begins a definition, and noncomputable says that no executable program is asked of it. Several arguments follow a function in turn: n i is the occupation with label i, and ψ i x the value of orbital i at the point x. The sign ∑ i is a sum over all labels i, ∀ means for every, ∈ means belonging to, ℕ is the natural numbers, and {i | 0 &lt; hH.eigenvalues i} is the set of labels i whose eigenvalue is positive; hH.eigenvalues names the eigenvalues of the matrix that the hypothesis hH declares symmetric. Between two corners, a ≤ b holds coordinate by coordinate. In ((q * A μ : ℝ) : ℂ) the real number q times A μ is regarded as a complex number.</p>
+
+  <h3>4.1 The Two Kinetic Energy Densities Differ by a Laplacian</h3>
+  <p>For real orbitals with occupations, in atomic units and without a vector potential:</p>
+  <div class="eq-box"><span class="eq-label">Density and the two kinetic energy densities, real orbitals, no vector potential</span><math display="block"><mrow><mi>ρ</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><msup><msub><mi>ψ</mi><mi>i</mi></msub><mn>2</mn></msup><mo>,</mo><mi>G</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><msup><mrow><mo>|</mo><mo>∇</mo><msub><mi>ψ</mi><mi>i</mi></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>,</mo><mi>K</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>n</mi><mi>i</mi></msub><msub><mi>ψ</mi><mi>i</mi></msub><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ψ</mi><mi>i</mi></msub></mrow></math></div>
+  <div class="eq-box"><span class="eq-label">Result 4.1</span><math display="block"><mrow><mi>K</mi><mo>−</mo><mi>G</mi><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math></div>
+  <pre class="lean"><code>variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+variable {ι : Type*} [Fintype ι]
+
+def density (n : ι → ℝ) (ψ : ι → E → ℝ) : E → ℝ :=
+  fun x =&gt; ∑ i, n i * ψ i x ^ 2
+
+noncomputable def kineticG (n : ι → ℝ) (ψ : ι → E → ℝ) (x : E) : ℝ :=
+  (1 / 2) * ∑ i, n i * ‖∇ (ψ i) x‖ ^ 2
+
+noncomputable def kineticK (n : ι → ℝ) (ψ : ι → E → ℝ) (x : E) : ℝ :=
+  -(1 / 2) * ∑ i, n i * (ψ i x * Δ (ψ i) x)</code></pre>
+  <pre class="lean"><code>theorem kineticK_sub_kineticG (n : ι → ℝ) (ψ : ι → E → ℝ) (x : E) (hψ : ∀ i, ContDiffAt ℝ 2 (ψ i) x) :
+    kineticK n ψ x - kineticG n ψ x = -(1 / 4) * Δ (density n ψ) x</code></pre>
+  <p>Plain reading: take any finite list of real functions on a finite-dimensional space with a scalar product, with any real occupations. At every point where all of them are twice continuously differentiable, <math><mrow><mi>K</mi><mo>−</mo><mi>G</mi></mrow></math> equals minus one quarter of the Laplacian of the density. No wave equation is assumed: the identity is calculus. It does not cover complex orbitals or a magnetic field; a headline statement of the project, listed in <code>lean/HEADLINES.md</code>, proves the identity for complex orbitals in a real vector potential.</p>
+
+  <h3>4.2 Rank and Signature of a Critical Point</h3>
+  <p>At a critical point of the density the matrix of second derivatives <math><mrow><mi>H</mi></mrow></math>, the Hessian, is classified by <math><mrow><mrow><mo>(</mo><mrow><mi>rank</mi><mo>,</mo><mi>signature</mi></mrow><mo>)</mo></mrow></mrow></math>: the number of nonzero eigenvalues and the number of positive ones minus the number of negative ones (see <a href="../bg-critical-points/">critical points</a>). Mathlib contains Sylvester’s law of inertia, both the existence of a diagonal form and the uniqueness of the numbers of positive and negative entries. The work added here connects that law to the eigenvalues of a matrix.</p>
+  <div class="eq-box"><span class="eq-label">Result 4.2, for an invertible matrix P</span><math display="block"><mrow><mi>rank</mi><mo>=</mo><msub><mi>n</mi><mo>+</mo></msub><mo>+</mo><msub><mi>n</mi><mo>−</mo></msub><mo>,</mo><msub><mi>n</mi><mo>±</mo></msub><mrow><mo>(</mo><mrow><msup><mi>P</mi><mi>T</mi></msup><mi>H</mi><mi>P</mi></mrow><mo>)</mo></mrow><mo>=</mo><msub><mi>n</mi><mo>±</mo></msub><mrow><mo>(</mo><mi>H</mi><mo>)</mo></mrow></mrow></math></div>
+  <p>In the code, Matrix m m ℝ is a square real matrix, IsHermitian means symmetric for a real matrix, Pᵀ is the transpose, IsUnit P.det says that the determinant is not zero, eigenvalues lists the eigenvalues, ncard counts the elements of a set, toQuadraticForm' is the function that sends a vector x to x·Hx, sigPos and sigNeg are Mathlib’s two indices (the largest dimensions of subspaces on which that function is positive, or negative), and ∧ means and.</p>
+  <pre class="lean"><code>variable {m : Type*} [Fintype m] [DecidableEq m]
+
+noncomputable def numPos {H : Matrix m m ℝ} (hH : H.IsHermitian) : ℕ :=
+  {i | 0 &lt; hH.eigenvalues i}.ncard
+
+noncomputable def numNeg {H : Matrix m m ℝ} (hH : H.IsHermitian) : ℕ :=
+  {i | hH.eigenvalues i &lt; 0}.ncard</code></pre>
+  <pre class="lean"><code>theorem sigPos_eq_numPos {H : Matrix m m ℝ} (hH : H.IsHermitian) :
+    sigPos H.toQuadraticForm' = numPos hH
+
+theorem sigNeg_eq_numNeg {H : Matrix m m ℝ} (hH : H.IsHermitian) :
+    sigNeg H.toQuadraticForm' = numNeg hH
+
+theorem rank_eq_numPos_add_numNeg {H : Matrix m m ℝ} (hH : H.IsHermitian) :
+    H.rank = numPos hH + numNeg hH
+
+theorem type_invariant_under_congruence {H P : Matrix m m ℝ} (hH : H.IsHermitian) (hP : IsUnit P.det)
+    (hH' : (Pᵀ * H * P).IsHermitian) :
+    numPos hH' = numPos hH ∧ numNeg hH' = numNeg hH ∧ (Pᵀ * H * P).rank = H.rank</code></pre>
+  <p>Plain reading: for a real symmetric matrix of any finite size, the two indices that Mathlib attaches to its quadratic form are the numbers of positive and negative eigenvalues; the rank is their sum; and replacing the matrix by P<sup>T</sup>HP with P invertible changes none of them. This is why the type of a critical point does not depend on the axes chosen. That a change of coordinates acts on the Hessian at a critical point in exactly this way is the chain rule; a further statement, <code>hessianMatrix_comp_of_critical</code> in <code>lean/QtaimProofs/CoreHessianChange.lean</code>, which is proved in Lean, covers it, and this page does not show it. The statement is about exact real numbers: deciding in floating-point arithmetic whether a small eigenvalue is zero is a separate matter.</p>
+
+  <h3>4.3 Zero Flux on the Faces of a Box</h3>
+  <div class="eq-box"><span class="eq-label">Result 4.3, for a rectangular box B</span><math display="block"><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn><mtext> on </mtext><mo>∂</mo><mi>B</mi><mo>⟹</mo><msub><mo>∫</mo><mi>B</mi></msub><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mi>d</mi><mi>V</mi><mo>=</mo><mn>0</mn></mrow></math></div>
+  <p>Mathlib has the divergence theorem on rectangular boxes. Applied to the gradient of a function it gives the following.</p>
+  <p>In the code, Fin (n + 1) → ℝ is a point with n + 1 real coordinates, Icc a b the box between the corners a and b, fderiv the derivative, Pi.single i 1 the unit vector along coordinate i, ∫ x in Icc a b the integral over the box, and ContDiff ℝ 2 f says that f is twice continuously differentiable. A face is itself a box with one coordinate fewer: a ∘ i.succAbove deletes coordinate i from the corner a, and i.insertNth (b i) y puts the value of b back in that place to give a point of the face. WithLp.toLp 2 and ofLp pass between a list of coordinates and the same point of Euclidean space, and Prop marks a statement.</p>
+  <pre class="lean"><code>variable {n : ℕ}
+
+noncomputable def partialD (i : Fin (n + 1)) (f : (Fin (n + 1) → ℝ) → ℝ) : (Fin (n + 1) → ℝ) → ℝ :=
+  fun x =&gt; fderiv ℝ f x (Pi.single i 1)
+
+noncomputable def lap (f : (Fin (n + 1) → ℝ) → ℝ) : (Fin (n + 1) → ℝ) → ℝ :=
+  fun x =&gt; ∑ i, partialD i (partialD i f) x
+
+def ZeroFluxOnFaces (f : (Fin (n + 1) → ℝ) → ℝ) (a b : Fin (n + 1) → ℝ) : Prop :=
+  ∀ i : Fin (n + 1), ∀ y ∈ Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+    partialD i f (i.insertNth (a i) y) = 0 ∧ partialD i f (i.insertNth (b i) y) = 0</code></pre>
+  <pre class="lean"><code>theorem integral_lap_eq_flux {f : (Fin (n + 1) → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
+    (a b : Fin (n + 1) → ℝ) (hab : a ≤ b) :
+    ∫ x in Icc a b, lap f x =
+      ∑ i : Fin (n + 1),
+        ((∫ y in Icc (a ∘ i.succAbove) (b ∘ i.succAbove), partialD i f (i.insertNth (b i) y)) -
+          ∫ y in Icc (a ∘ i.succAbove) (b ∘ i.succAbove), partialD i f (i.insertNth (a i) y))
+
+theorem integral_lap_eq_zero {f : (Fin (n + 1) → ℝ) → ℝ} (hf : ContDiff ℝ 2 f)
+    (a b : Fin (n + 1) → ℝ) (hab : a ≤ b) (hflux : ZeroFluxOnFaces f a b) :
+    ∫ x in Icc a b, lap f x = 0
+
+theorem lap_eq_laplacian {f : (Fin (n + 1) → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (x : Fin (n + 1) → ℝ) :
+    lap f x = Δ (fun y : EuclideanSpace ℝ (Fin (n + 1)) =&gt; f y.ofLp) (WithLp.toLp 2 x)
+
+theorem integral_kineticK_eq_integral_kineticG {ι : Type*} [Fintype ι] (occ : ι → ℝ)
+    (ψ : ι → EuclideanSpace ℝ (Fin (n + 1)) → ℝ) (hψ : ∀ i, ContDiff ℝ 2 (ψ i))
+    (a b : Fin (n + 1) → ℝ) (hab : a ≤ b)
+    (hflux : ZeroFluxOnFaces (fun x =&gt; density occ ψ (WithLp.toLp 2 x)) a b) :
+    ∫ x in Icc a b, kineticK occ ψ (WithLp.toLp 2 x)
+      = ∫ x in Icc a b, kineticG occ ψ (WithLp.toLp 2 x)</code></pre>
+  <p>Plain reading: for a twice continuously differentiable function, the integral of its Laplacian over a box equals the total flux of its gradient through the faces; if the normal derivative vanishes on every face, the integral is zero. The third statement checks that the Laplacian written with coordinates is Mathlib’s Laplacian, and the fourth combines this with 4.1: under zero flux on the faces, the integral of <math><mrow><mi>K</mi><mo>−</mo><mi>G</mi></mrow></math> over the box vanishes, so the integrals of K and G over the box agree. A file also contains a check that the flux hypothesis can be met by a function that is not constant, the cosine between 0 and π.</p>
+  <div class="callout warm"><b>A box is not an atomic basin</b><p>The faces of a box are flat and chosen in advance. The boundary of an atom is determined by the selector field itself, is in general curved, and in an isolated molecule generally reaches to infinity. Nothing here constructs such a region or integrates over it. The hypothesis of continuous second derivatives everywhere also excludes the cusp of an exact density at a point nucleus.</p></div>
+
+  <h3>4.4 The First-Order Dirac Lagrangian Vanishes on Solutions</h3>
+  <p>Here ħ = c = 1, the charge is q and the mass m. With <math><mrow><mover><mi>ψ</mi><mo>¯</mo></mover><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><msup><mi>γ</mi><mn>0</mn></msup></mrow></math>:</p>
+  <div class="eq-box"><span class="eq-label">The symmetrized first-order Lagrangian density, summed over <math><mi>μ</mi></math></span><math display="block"><mrow><msub><mi>ℒ</mi><mi>D</mi></msub><mo>=</mo><mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo>(</mo><mrow><mover><mi>ψ</mi><mo>¯</mo></mover><msup><mi>γ</mi><mi>μ</mi></msup><msub><mo>∂</mo><mi>μ</mi></msub><mi>ψ</mi><mo>−</mo><msub><mo>∂</mo><mi>μ</mi></msub><mover><mi>ψ</mi><mo>¯</mo></mover><msup><mi>γ</mi><mi>μ</mi></msup><mi>ψ</mi></mrow><mo>)</mo></mrow><mo>−</mo><mi>q</mi><mover><mi>ψ</mi><mo>¯</mo></mover><msup><mi>γ</mi><mi>μ</mi></msup><msub><mi>A</mi><mi>μ</mi></msub><mi>ψ</mi><mo>−</mo><mi>m</mi><mover><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi></mrow></math></div><div class="eq-box"><span class="eq-label">The field equation and its adjoint</span><math display="block"><mrow><mrow><mo>(</mo><mrow><mi>i</mi><msup><mi>γ</mi><mi>μ</mi></msup><mrow><mo>(</mo><mrow><msub><mo>∂</mo><mi>μ</mi></msub><mo>+</mo><mi>i</mi><mi>q</mi><msub><mi>A</mi><mi>μ</mi></msub></mrow><mo>)</mo></mrow><mo>−</mo><mi>m</mi></mrow><mo>)</mo></mrow><mi>ψ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>μ</mi></msub><mover><mi>ψ</mi><mo>¯</mo></mover><msup><mi>γ</mi><mi>μ</mi></msup><mo>−</mo><mi>q</mi><msub><mi>A</mi><mi>μ</mi></msub><mover><mi>ψ</mi><mo>¯</mo></mover><msup><mi>γ</mi><mi>μ</mi></msup><mo>−</mo><mi>m</mi><mover><mi>ψ</mi><mo>¯</mo></mover><mo>=</mo><mn>0</mn></mrow></math></div>
+  <p>In the code, ℂ is the complex numbers and I the imaginary unit; d labels spacetime directions and s spinor components; dψ μ stands for the value of the derivative of ψ in direction μ, and φ, dφ for a row spinor and its derivatives. The sign *ᵥ is a matrix times a column, ᵥ* a row times a matrix, ⬝ᵥ the sum of products of components without complex conjugation, • multiplication by a number, star complex conjugation and ᴴ the conjugate transpose.</p>
+  <pre class="lean"><code>variable {d s : Type*} [Fintype d] [Fintype s]
+
+def diracOp (γ : d → Matrix s s ℂ) (A : d → ℝ) (q m : ℝ) (ψ : s → ℂ) (dψ : d → s → ℂ) : s → ℂ :=
+  (∑ μ, γ μ *ᵥ (I • dψ μ - ((q * A μ : ℝ) : ℂ) • ψ)) - (m : ℂ) • ψ
+
+def adjointOp (γ : d → Matrix s s ℂ) (A : d → ℝ) (q m : ℝ) (φ : s → ℂ) (dφ : d → s → ℂ) : s → ℂ :=
+  (∑ μ, (-I • dφ μ - ((q * A μ : ℝ) : ℂ) • φ) ᵥ* γ μ) - (m : ℂ) • φ
+
+noncomputable def diracLagrangian (γ : d → Matrix s s ℂ) (A : d → ℝ) (q m : ℝ)
+    (ψ : s → ℂ) (dψ : d → s → ℂ) (φ : s → ℂ) (dφ : d → s → ℂ) : ℂ :=
+  (I / 2) * ∑ μ, (φ ⬝ᵥ (γ μ *ᵥ dψ μ) - dφ μ ⬝ᵥ (γ μ *ᵥ ψ))
+    - ∑ μ, ((q * A μ : ℝ) : ℂ) * (φ ⬝ᵥ (γ μ *ᵥ ψ))
+    - (m : ℂ) * (φ ⬝ᵥ ψ)
+
+def diracBar (γ0 : Matrix s s ℂ) (ψ : s → ℂ) : s → ℂ :=
+  star ψ ᵥ* γ0</code></pre>
+  <pre class="lean"><code>theorem diracLagrangian_eq_half (γ : d → Matrix s s ℂ) (A : d → ℝ) (q m : ℝ)
+    (ψ : s → ℂ) (dψ : d → s → ℂ) (φ : s → ℂ) (dφ : d → s → ℂ) :
+    diracLagrangian γ A q m ψ dψ φ dφ
+      = (1 / 2) * (φ ⬝ᵥ diracOp γ A q m ψ dψ + adjointOp γ A q m φ dφ ⬝ᵥ ψ)
+
+theorem diracLagrangian_eq_zero (γ : d → Matrix s s ℂ) (A : d → ℝ) (q m : ℝ)
+    (ψ : s → ℂ) (dψ : d → s → ℂ) (φ : s → ℂ) (dφ : d → s → ℂ)
+    (hψ : diracOp γ A q m ψ dψ = 0) (hφ : adjointOp γ A q m φ dφ = 0) :
+    diracLagrangian γ A q m ψ dψ φ dφ = 0
+
+theorem adjointOp_diracBar (γ0 : Matrix s s ℂ) (γ : d → Matrix s s ℂ)
+    (hγ : ∀ μ, (γ μ)ᴴ * γ0 = γ0 * γ μ) (A : d → ℝ) (q m : ℝ) (ψ : s → ℂ) (dψ : d → s → ℂ) :
+    adjointOp γ A q m (diracBar γ0 ψ) (fun μ =&gt; diracBar γ0 (dψ μ))
+      = diracBar γ0 (diracOp γ A q m ψ dψ)
+
+theorem diracLagrangian_eq_zero_of_dirac (γ0 : Matrix s s ℂ) (γ : d → Matrix s s ℂ)
+    (hγ : ∀ μ, (γ μ)ᴴ * γ0 = γ0 * γ μ) (A : d → ℝ) (q m : ℝ) (ψ : s → ℂ) (dψ : d → s → ℂ)
+    (hψ : diracOp γ A q m ψ dψ = 0) :
+    diracLagrangian γ A q m ψ dψ (diracBar γ0 ψ) (fun μ =&gt; diracBar γ0 (dψ μ)) = 0</code></pre>
+  <p>Plain reading: at one point, regard the spinor, its derivatives and the potential as given numbers. The Lagrangian density equals half the sum of the left sides of the two field equations, each contracted with the other spinor, so it is zero when both hold. If the matrices satisfy <math><mrow><msup><mrow><mo>(</mo><msup><mi>γ</mi><mi>μ</mi></msup><mo>)</mo></mrow><mo>†</mo></msup><msup><mi>γ</mi><mn>0</mn></msup><mo>=</mo><msup><mi>γ</mi><mn>0</mn></msup><msup><mi>γ</mi><mi>μ</mi></msup></mrow></math> and the potential, charge and mass are real, then with the derivative of <math><mrow><mover><mi>ψ</mi><mo>¯</mo></mover><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><msup><mi>γ</mi><mn>0</mn></msup></mrow></math> taken as <math><mrow><msup><mrow><mo>(</mo><msub><mo>∂</mo><mi>μ</mi></msub><mi>ψ</mi><mo>)</mo></mrow><mo>†</mo></msup><msup><mi>γ</mi><mn>0</mn></msup></mrow></math>, the adjoint equation follows from the equation for ψ, and the equation for ψ alone is enough. A file also checks that the condition on the matrices is met by an example in one time and one space dimension. The result is algebra: it assumes no particular representation, and it does not say that solutions exist. It also does not choose the regions: the action supplies balance laws for every region, and the selector determines the atoms. By contrast, the nonrelativistic combination in 4.1 is a Laplacian, which need not vanish at a point.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>5. What These Statements Leave Open</h2>
+  <ul>
+    <li>None of the statements shown here constructs an atomic basin, determines a basin boundary from a density, or describes bond paths or the molecular graph; other statements of the project do, such as the determination of the atoms described in the <a href="../glossary/">glossary</a>.</li>
+    <li>No existence of wavefunctions, densities or critical points, and no property of any particular molecule.</li>
+    <li>No computed number, and nothing about the C library or its Wolfram Language counterpart.</li>
+    <li>No physics: neither the Schrödinger nor the Dirac equation is shown to describe anything.</li>
+    <li>Nothing about the other pages of this site. A page is not checked by Lean because some identity on it is.</li>
+    <li>The project contains further statements, on regions, selectors of atoms, the squared Dirac equation and dyadics. The headline statements are listed in <code>lean/HEADLINES.md</code>, and the recorded statement catalog is <code>lean/STATEMENTS.md</code>; this page shows only the statements listed in part 7.</li>
+  </ul>
+</section>
+
+<section class="prose-sec">
+  <h2>6. What Mathlib Contains</h2>
+  <p>The table records a reading and a text search of the Mathlib source of release v4.36.0 (commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842), and a web search, both on 4 December 2026; neither was repeated when this page was last revised. A search that finds nothing is weaker evidence than a theorem that is found: something may exist under another name, in an unmerged branch or in a separate project.</p>
+  <div class="tablewrap"><table>
+    <caption>Mathematics that atoms in molecules uses, and its state in Mathlib.</caption>
+    <thead><tr><th>Subject</th><th>Found in Mathlib</th><th>Not found, and notes</th></tr></thead>
+    <tbody>
+      <tr><td>Sylvester’s law of inertia</td><td>Existence of a form with entries 1, 0 and −1 (<code>LinearAlgebra/QuadraticForm/Real.lean</code>) and uniqueness of the counts (<code>LinearAlgebra/QuadraticForm/Signature.lean</code>).</td><td>Nothing missing for 4.2.</td></tr>
+      <tr><td>Divergence theorem and Stokes</td><td>The divergence theorem on boxes (<code>MeasureTheory/Integral/DivergenceTheorem.lean</code>); the exterior derivative of forms on normed spaces (<code>Analysis/Calculus/DifferentialForm/Basic.lean</code>, whose list of tasks gives forms on manifolds as not yet defined); manifolds with boundary as objects.</td><td>No integration of differential forms on manifolds and no Stokes theorem on manifolds. Outside Mathlib, a 2026 preprint by Hulak, Ramos and de Queiroz (<a href="https://arxiv.org/abs/2605.01028">arXiv:2605.01028</a>) reports a Lean proof of Stokes’ theorem for smooth singular cubes; only its abstract was consulted here, and its code was not run.</td></tr>
+      <tr><td>Poincaré–Hopf theorem</td><td>The list of well-known theorems kept with Mathlib (<code>docs/1000.yaml</code>) names it without any declaration. An Euler characteristic is defined for complexes in homological algebra.</td><td>No proof of the theorem, and none in another Lean project turned up in the web search. The project proves a version for three-space under stated hypotheses (a headline statement in <code>lean/HEADLINES.md</code>). The relation among the critical points of a molecule would otherwise rest on the theorem or on Morse theory, which the search of Mathlib did not find either.</td></tr>
+      <tr><td>Calculus of variations</td><td>The fundamental lemma (<code>Analysis/Distribution/AEEqOfIntegralContDiff.lean</code>) and Lagrange multipliers (<code>Analysis/Calculus/LagrangeMultipliers.lean</code>).</td><td>No Euler–Lagrange theorem. The separate physics library <a href="https://github.com/leanprover-community/physlib">Physlib</a> states and proves one for trajectories in time with smooth data (file <code>Physlib/ClassicalMechanics/EulerLagrange.lean</code>, read at commit 5fc5dfb1; not compiled here), and its less strictly reviewed part, PhyslibAlpha, has further first-variation material for fields (file names read only). A variation that moves a region and its boundary, which the analysis of atoms in molecules needs (see <a href="../bg-calculus-of-variations/">the calculus of variations</a>), did not turn up in a text search of it.</td></tr>
+      <tr><td>Gradient flow, bond paths and basins</td><td>Existence and uniqueness for ordinary differential equations (<code>Analysis/ODE/</code>) and integral curves on manifolds (<code>Geometry/Manifold/IntegralCurve/</code>).</td><td>No stable manifold theorem, the usual route to the smoothness of interatomic surfaces. A <a href="https://lean-lang.org/eval/problems/stable_unstable_manifolds/">problem page of the Lean project</a> that poses a set-level version for maps also states that Mathlib has no framework for stable and unstable manifolds.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="prose-sec">
+  <h2>7. Status and Checking</h2>
+  <p>A statement is proposed until an independent review passes it, and approved only by the maintainer. Headline statements are the ones the site cites once they are approved, and it calls them proved in Lean; supporting statements are not cited on their own, and for them the site says only that Lean checks the proof. The class and state of each statement shown above, as recorded on 12 December 2026 in <code>lean/annotations.txt</code> (the headline marks) and <code>lean/approvals.json</code> (the approvals):</p>
+  <div class="tablewrap"><table><thead><tr><th>Statement</th><th>Class</th><th>State</th></tr></thead><tbody><tr><td><code>kineticK_sub_kineticG</code></td><td>headline</td><td>approved</td></tr><tr><td><code>sigPos_eq_numPos</code></td><td>headline</td><td>approved</td></tr><tr><td><code>sigNeg_eq_numNeg</code></td><td>headline</td><td>approved</td></tr><tr><td><code>rank_eq_numPos_add_numNeg</code></td><td>headline</td><td>approved</td></tr><tr><td><code>type_invariant_under_congruence</code></td><td>headline</td><td>approved</td></tr><tr><td><code>integral_lap_eq_flux</code></td><td>headline</td><td>approved</td></tr><tr><td><code>integral_lap_eq_zero</code></td><td>headline</td><td>approved</td></tr><tr><td><code>lap_eq_laplacian</code></td><td>headline</td><td>approved</td></tr><tr><td><code>integral_kineticK_eq_integral_kineticG</code></td><td>headline</td><td>approved</td></tr><tr><td><code>diracLagrangian_eq_half</code></td><td>headline</td><td>approved</td></tr><tr><td><code>diracLagrangian_eq_zero</code></td><td>headline</td><td>approved</td></tr><tr><td><code>adjointOp_diracBar</code></td><td>headline</td><td>approved</td></tr><tr><td><code>diracLagrangian_eq_zero_of_dirac</code></td><td>headline</td><td>approved</td></tr><tr><td><code>kinetic_identity_one_orbital</code></td><td>headline</td><td>approved</td></tr></tbody></table></div>
+  <p>The project is pinned to the toolchain <code>leanprover/lean4:v4.36.0</code> and to Mathlib release v4.36.0. With Lean’s build tool, lake, installed, the following command, run in <code>lean/</code>, fetches the compiled Mathlib, checks every module of <code>QtaimProofs/</code> (elaboration, a replay by Lean’s kernel and an audit of axioms) and compares the recorded files. The optional density certificates, which are outside the default build, have a separate build script.</p>
+  <pre class="lean"><code>lake env lean --run Check.lean --verify</code></pre>
+  <p>The recorded axiom listing is written by the checker; the lines for the 14 theorems listed in the table are below. None depends on sorryAx or on an axiom added by this project.</p>
+  <pre class="lean"><code>'QtaimProofs.kineticK_sub_kineticG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.sigPos_eq_numPos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.sigNeg_eq_numNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.rank_eq_numPos_add_numNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.type_invariant_under_congruence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.integral_lap_eq_flux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.integral_lap_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.lap_eq_laplacian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.integral_kineticK_eq_integral_kineticG' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.diracLagrangian_eq_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.diracLagrangian_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.adjointOp_diracBar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.diracLagrangian_eq_zero_of_dirac' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QtaimProofs.kinetic_identity_one_orbital' depends on axioms: [propext, Classical.choice, Quot.sound]</code></pre>
+</section>
+
+<section class="refs">
+  <h2>References</h2>
+  <ul>
+    <li>The Lean language and its documentation: <a href="https://lean-lang.org/">lean-lang.org</a>.</li>
+    <li>Mathlib, the mathematical library: <a href="https://github.com/leanprover-community/mathlib4">github.com/leanprover-community/mathlib4</a>, release v4.36.0. Mathlib file names in part 6 are relative to its directory <code>Mathlib/</code>, apart from <code>docs/1000.yaml</code>.</li>
+    <li>D. B. Hulak, A. F. Ramos, R. J. G. B. de Queiroz, Stokes’ Theorem for Smooth Singular Cubes in Lean 4: True Pullback, Bridges to mathlib4, and Chain-Level d<sup>2</sup>=0, <a href="https://arxiv.org/abs/2605.01028">arXiv:2605.01028</a> (2026).</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990).</li>
+  </ul>
+</section>
+<footer class="art-foot"><span>AIM · Questions and Answers</span><span><a href="../questions/">All Q&amp;A</a> · <a href="../glossary/">Glossary</a></span></footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

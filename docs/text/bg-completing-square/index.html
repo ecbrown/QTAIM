@@ -90,7 +90,7 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
 
 <section>
   <h2>6. The Same Field on a Molecule: H<sub>2</sub> and Its Atoms</h2>
-  <p>A molecule is not quadratic, so its density is not moved rigidly. In <span>ℒ<sub>chem</sub></span> a static external field enters through <code>− ρ_(c)   φ_(ext)</code>, with <code>ρ_(c)</code> the net charge density of nuclei and electrons, and an analysis of atoms in molecules (AIM) reads the response atom by atom, the atoms being the basins of the electron density in the field, the nonrelativistic case of the <span>selector field</span>.</p>
+  <p>A molecule is not quadratic, so its density is not moved rigidly. In <a href="../lchem/">ℒ<sub>chem</sub></a> a static external field enters through <code>− ρ_(c)   φ_(ext)</code>, with <code>ρ_(c)</code> the net charge density of nuclei and electrons, and an analysis of atoms in molecules (AIM) reads the response atom by atom, the atoms being the basins of the electron density in the field, the nonrelativistic case of the <a href="../glossary/#selector">selector field</a>.</p>
   <figure>
 [Diagram: H2 molecular graph without a field, and the density change produced by a uniform field of 0.05 atomic units along the bond]
     <figcaption>H<sub>2</sub>, restricted Hartree–Fock, def2-TZVP (Cartesian), nuclei fixed at <code>z = ± 0.7</code> bohr, field along <code>+ z</code>. Critical points, bond paths and densities from libqtaim. With a uniform field the potential is unbounded below; these are finite-basis states.</figcaption>
@@ -98,7 +98,7 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   <p>The dipole along the axis splits exactly into a charge-transfer part, <code>∑_(A) q (A)   z_(A)</code>, and an atomic polarization part, <code>∑_(A) μ_(z) (A)</code>, with <code>q (A) = Z_(A) − N (A)</code> and <code>μ_(z) (A) = − ∫_(A) (z − z_(A))   ρ   d V</code>.</p>
   <div><table><caption>libqtaim basin integrals, angular grid (48, 96), as computed. Atomic units.</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>F: 0</strong></p><p><strong>bond point z:</strong> 0.00000</p><p><strong>N(lower H):</strong> 1.00000</p><p><strong>N(upper H):</strong> 1.00000</p><p><strong>charge transfer:</strong> 0.00000</p><p><strong>atomic polarization:</strong> 0.00000</p><p><strong>sum:</strong> 0.00000</p><p><strong>PySCF dipole:</strong> 0.00000</p></td></tr><tr><td><p><strong>F: 0.02</strong></p><p><strong>bond point z:</strong> 0.02039</p><p><strong>N(lower H):</strong> 1.08478</p><p><strong>N(upper H):</strong> 0.91523</p><p><strong>charge transfer:</strong> 0.11869</p><p><strong>atomic polarization:</strong> 0.01424</p><p><strong>sum:</strong> 0.13292</p><p><strong>PySCF dipole:</strong> 0.13293</p></td></tr><tr><td><p><strong>F: 0.05</strong></p><p><strong>bond point z:</strong> 0.05095</p><p><strong>N(lower H):</strong> 1.20959</p><p><strong>N(upper H):</strong> 0.79031</p><p><strong>charge transfer:</strong> 0.29350</p><p><strong>atomic polarization:</strong> 0.03976</p><p><strong>sum:</strong> 0.33326</p><p><strong>PySCF dipole:</strong> 0.33318</p></td></tr></tbody></table></div>
   <ol>
-    <li>The <span>closure</span>, <code>∑ N (Ω) − N</code>, at <code>F = 0.05</code> is −1.0 × 10<sup>−4</sup>, and <code>L (Ω)</code> of the two atoms is 8.2 × 10<sup>−5</sup> and 1.9 × 10<sup>−6</sup>, as computed.</li>
+    <li>The <a href="../glossary/#closure">closure</a>, <code>∑ N (Ω) − N</code>, at <code>F = 0.05</code> is −1.0 × 10<sup>−4</sup>, and <code>L (Ω)</code> of the two atoms is 8.2 × 10<sup>−5</sup> and 1.9 × 10<sup>−6</sup>, as computed.</li>
     <li>For small fields <code>E (F) ≈ E (0) − μ_(0) F − (1)/(2) α F^(2)</code>, the many-electron counterpart of the oscillator result in section 5. From the SCF energies at <code>F = 0, ± 0.02</code>, the second difference gives <code>α_(z z) =</code> 6.6447; the PySCF dipole at <code>F = 0.02</code> divided by <code>F</code> gives 6.6464.</li>
   </ol>
 </section>
@@ -113,7 +113,7 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   </ol>
   <div><span>The square in the potential</span><pre>∫ ℒ_(φ)   d V = (1)/(8 π) ∫ | ∇ (φ − φ_(*)) |^(2) d V − (1)/(2) ∬ (ρ_(c)
 (𝐫)   ρ_(c) (𝐫^(′)))/(| 𝐫 − 𝐫^(′) |)   d V   d V^(′).</pre></div>
-  <p>The first term vanishes at <code>φ = φ_(*)</code> and the second is minus the Coulomb energy, with the self-interaction of point particles dropped by convention. Restricted to a basin instead of integrated over all space, the same field terms leave a surface term on its boundary. The local three-dimensional <a href="../iqa-model/">IQA</a> energy of an atom also needs the kinetic energy and, for the electron–electron terms, the pair density; the basins come from the <span>selector field</span>.</p>
+  <p>The first term vanishes at <code>φ = φ_(*)</code> and the second is minus the Coulomb energy, with the self-interaction of point particles dropped by convention. Restricted to a basin instead of integrated over all space, the same field terms leave a surface term on its boundary. The local three-dimensional <a href="../iqa-model/">IQA</a> energy of an atom also needs the kinetic energy and, for the electron–electron terms, the pair density; the basins come from the <a href="../glossary/#selector">selector field</a>.</p>
   <h3>Hubbard–Stratonovich: The Identity Read Backwards</h3>
   <ol>
     <li>For <code>a &gt; 0</code> and a number <code>n</code>, complete the square in <code>s</code>: <code>− s^(2) / (2 a) + s n = − (s − a n)^(2) / (2 a) + a n^(2) / 2</code>. Integrating gives <code>e^(a n^(2) / 2) = (2 π a)^(− 1 / 2) ∫ e^(− s^(2) / (2 a) + s n) d s</code>.</li>
@@ -154,6 +154,6 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
 
 <footer>
   <span>AIM · Background</span>
-  <span><a href="../#section-background">All Background</a> · <span>Calculus of Variations</span></span>
+  <span><a href="../#section-background">All Background</a> · <a href="../bg-calculus-of-variations/">Calculus of Variations</a></span>
 </footer>
 <footer><hr><p><a href="../../bg-completing-square/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>When does Bader&#x27;s virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Atomic Potential &amp; Total Energy</div>
+  <h1>When Does Bader&#x27;s Virial Theorem <code>E (Ω_(A)) = − T (Ω_(A))</code> Hold, and How Does IQA Extend It?</h1>
+  <p>A partition of the molecular energy <code>E = T + V</code> assigns each atom a kinetic energy <code>T^(A)</code>
+    and a potential energy <code>V^(A)</code>, and a partition requires that the atomic energies add up to <code>E</code>. Whether a given set of atomic energies does so depends on the geometry and on the model; sections 1 and 2 state the conditions. The balance of forces holds for every region of a molecule, with a surface term.
+    The <a href="../glossary/#selector">selector</a> determines the atoms (the selector postulate). In this nonrelativistic setting the selector field is the electron density <code>ρ</code>, the nonrelativistic limit of <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei, and an atom is the basin of one of its maxima, bounded by a zero-flux surface.
+    For such an atom the regional virial theorem gives, at an equilibrium geometry of an exact stationary state, an atomic energy equal to minus the kinetic energy. Bader and Beddall (1972) postulated this theorem, and Bader (1990, ch. 6) derived it.
+    Interacting Quantum Atoms (<a href="../iqa-model/">IQA</a>) gives each atom a potential energy at other bond lengths as well, within the stated nonrelativistic Born–Oppenheimer model.</p>
+</header>
+
+<section>
+  <h2>1. The Regional Virial Theorem: The Postulate of Bader and Beddall (1972) and the Derivation of Bader (1990, ch. 6)</h2>
+  <p>For an atom <code>Ω_(A)</code> the boundary, whose outward unit normal is <code>𝐧_(A)</code>, is a zero-flux surface (<code>∇ ρ ⋅ 𝐧_(A) = 0</code>), so <code>L (Ω_(A)) = 0</code> and
+    the kinetic energy <code>T^(A) = G (Ω_(A)) = K (Ω_(A))</code> is a single 3D basin integral.
+    Bader and Beddall postulated, and Bader showed from the quantum mechanical force balance inside <code>Ω_(A)</code>,
+    that such an atom of an exact stationary state obeys the <a href="../glossary/#atomic-virial">regional virial theorem</a>:</p>
+
+  <div>
+    <span>Regional virial theorem on a zero-flux atom Ω_A</span>
+    <pre>2   T (Ω_(A)) + V_(vir) (Ω_(A)) = 0   ⟹   V_(vir) (Ω_(A)) = − 2   T
+(Ω_(A)),   E_(vir) (Ω_(A)) = T (Ω_(A)) + V_(vir) (Ω_(A)) = − T (Ω_(A))</pre>
+  </div>
+
+  <p>Here <code>V_(vir) (Ω_(A))</code> is the virial of the atom: the basin virial of the Ehrenfest force plus the virial of the stress on the surface <code>∂ Ω_(A)</code>.
+    Summing over all atoms in a diatomic molecule of bond length <code>R</code> gives the molecular virial identity
+    <code>2 T + V = − R   (d E / d R)</code>, where <code>V = ⟨ V_(BO) ⟩</code> is the true molecular Coulomb potential energy.
+    Therefore:</p>
+  <ul>
+    <li><b>At an equilibrium geometry (<code>d E / d R = 0</code>), for an exact stationary state:</b>
+      <code>∑_(A) V_(vir) (Ω_(A)) = − 2 T = V</code> and
+      <code>∑_(A) E_(vir) (Ω_(A)) = − T = E</code>. The atomic energies then follow from 3D basin integrals of the one-particle density matrix and its derivatives.</li>
+    <li><b>Away from equilibrium (<code>d E / d R ≠ 0</code>):</b>
+      <code>∑_(A) V_(vir) (Ω_(A)) = V + R   (d E / d R)</code> includes the nuclear clamping virial <code>R   (d E / d R)</code>, so <code>∑_(A) (− T^(A)) = E + R   (d E / d R) ≠ E</code>.</li>
+  </ul>
+  <p>For a computed wavefunction these relations hold only to the accuracy of the wavefunction and of the integration. The library reports the <a href="../glossary/#atomic-lagrangian">atomic Lagrangian</a> <code>L (Ω_(A))</code> for each atom, and the <a href="../glossary/#closure">closure</a> of the atomic populations, as computed. It does not force either to its exact value.</p>
+</section>
+
+<section>
+  <h2>2. Five Assumptions Behind <code>E = − T</code>, and the IQA Potential Energy</h2>
+  <p>By Euler&#x27;s homogeneous-function theorem (if <code>f (λ 𝐫) = λ^(n) f (𝐫)</code>, differentiating with respect to <code>λ</code> at <code>λ = 1</code> gives <code>𝐫 ⋅ ∇ f = n f</code>),
+    <code>2 T + V = 0</code> follows in the standard derivation from five assumptions made together: (1) a stationary nuclear geometry (<code>− ∇_(A) E = 𝐅_(A) = 𝟎</code>),
+    (2) point-charge <code>r^(− 1)</code> potentials of degree <code>n = − 1</code>, under simultaneous scaling of the electronic and nuclear coordinates (modified for finite Gaussian nuclear charge distributions),
+    (3) nonrelativistic <code>p^(2) / 2</code> kinetic energy of degree <code>+ 2</code> in momentum (modified by Dirac&#x27;s <code>c 𝛂 ⋅ 𝐩 + (β − 1) c^(2)</code>, mixing degree <code>+ 1</code> and degree <code>0</code>),
+    (4) zero external electromagnetic fields, and (5) a stationary eigenstate.</p>
+
+  <div>
+    <b>Local 3D IQA (<code>V_(IQA) (Ω_(A))</code>, <code>E_(IQA) (Ω_(A)) = T^(A) + V_(IQA) (Ω_(A))</code>):</b>
+    <span>In <a href="../iqa-model/">The Interacting Quantum Atoms model</a>, integrating the self-energy-subtracted 3D electric and cumulant field energy density <code>u_(IQA) (𝐫)</code> over <code>d V</code> inside <code>Ω_(A)</code> assigns each atom a potential energy at every geometry <code>R</code> without any arbitrary <code>1 / 2</code> pair-splitting choice. In the stated nonrelativistic Born–Oppenheimer model, for an exact wavefunction, the atomic energies <code>E_(IQA) (Ω_(A))</code> add up to the molecular energy <code>E</code> at every <code>R</code>. At <code>d E / d R = 0</code> Bader&#x27;s virial atomic energies also add up to <code>E</code>. For a diatomic molecule whose only two basins are interchanged by a symmetry of the state, the two atomic energies of each partition are equal by that symmetry, so each is half of <code>E</code> and the IQA atomic energies coincide with Bader&#x27;s virial atomic energies. Extensions to external fields, quantum nuclei, real-time dynamics and relativity need their own derivations and are not results of this page. For a computed wavefunction the library reports the IQA terms as computed and does not force their sum to equal <code>E</code>.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader and P. M. Beddall, <i>J. Chem. Phys.</i> <b>56</b>, 3320 (1972) <span>[record]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 6 <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Questions and Answers</span>
+  <span><a href="../#section-questions">All Q&amp;A</a> · <span>Introduction</span></span>
+</footer>
+<footer><hr><p><a href="../../qa-virial/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What does the action say about the boundary of an atom in a molecule?</title></head><body><main>
+<header>
+  <div>Questions &amp; Answers · Regional Action</div>
+  <h1>What Does the Action Say About the Boundary of an Atom in a Molecule?</h1>
+  <p>Bader varied the action integral <code>S</code> with respect to
+    <code>Ψ^(*)</code> and <code>Ψ</code> inside a finite region <code>Ω_(A)</code>.
+    The variation gives Schrödinger&#x27;s equation in the interior and a surface integral over the boundary <code>∂ Ω_(A)</code>.
+    For a scaling variation the surface term is proportional to the net flux of <code>∇ ρ</code>, and a vanishing net flux
+    <code>∮_(∂ Ω_(A)) ∇ ρ ⋅ 𝐧_(A)   d S = 0</code>
+    makes <code>G (Ω_(A)) = K (Ω_(A))</code>.
+    Under the assumptions made below (convergent integrals, differentiation under the integral sign, Green&#x27;s identity, variations whose temporal endpoint terms vanish or cancel, and vanishing boundary terms at infinity), the derivation holds for every region with a piecewise smooth boundary, an atom or not, so the action supplies the balance laws and does not choose the regions.
+    A Voronoi polyhedron, or a region bounded by a surface on which the electric field satisfies <code>𝐄 ⋅ 𝐧 = 0</code>, is a region of this kind.
+    The calculation supplies the state, and the atoms come from the <a href="../glossary/#selector">selector</a>, a scalar field of that state whose gradient-flow basins are the atoms.
+    For the electron density <code>ρ</code> the basins are Bader&#x27;s atoms, and a basin boundary is a zero-flux surface:
+    <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code>
+    on every patch <code>d S</code>.</p>
+</header>
+
+<section>
+  <h2>1. Writing the Action <code>S [Ψ, Ψ^(*)]</code> with Explicit Complex Conjugates</h2>
+  <p>For <code>N</code> electrons moving in the clamped-nucleus Coulomb potential energy <code>V_(BO)</code>,
+    the action integral <code>S = ∫_(t_(1))^(t_(2)) L   d t</code>
+    must be a <b>real number</b> (<code>S^(*) = S</code>) even on a finite region. Writing <code>∫ d τ</code> for the integral over all <code>3 N</code> spatial coordinates and spin sums:</p>
+
+  <div>
+    <span>Real symmetric action integral S[Ψ, Ψ*]</span>
+    <pre>S [Ψ, Ψ^(*)] = ∫_(t_(1))^(t_(2)) d t ∫ d τ { (i)/(2) (Ψ^(*) (∂ Ψ)/(∂ t)
+− (∂ Ψ^(*))/(∂ t) Ψ) − (1)/(2) ∑_(k = 1)^(N) (∇_(k) Ψ^(*)) ⋅ (∇_(k) Ψ) −
+V_(BO)   Ψ^(*) Ψ }</pre>
+  </div>
+
+  <p>Check complex conjugation term by term: taking <code>(⋯)^(*)</code> flips <code>i ↦ − i</code> and swaps <code>Ψ ↔ Ψ^(*)</code>, leaving the time term (its bracket and its imaginary prefactor both change sign) and <code>(∇_(k) Ψ^(*)) ⋅ (∇_(k) Ψ)</code> unchanged at every point.</p>
+</section>
+
+<section>
+  <h2>2. Leibniz&#x27;s Chain Rule: Varying Both <code>Ψ</code> and <code>Ψ^(*)</code></h2>
+  <p>Split <code>Ψ = A + i B</code> and <code>Ψ^(*) = A − i B</code> into real and imaginary parts <code>A, B</code> (keeping <code>u, v</code> free for integration by parts below). For any smooth expression <code>F (Ψ, Ψ^(*))</code>, Leibniz&#x27;s two-variable chain rule gives:</p>
+
+  <div>
+    <span>Leibniz chain rule on real and imaginary parts A and B</span>
+    <pre>(∂ F)/(∂ A) = (∂ F)/(∂ Ψ) (1) + (∂ F)/(∂ Ψ^(*)) (1),   (∂ F)/(∂ B) = (∂
+F)/(∂ Ψ) (i) + (∂ F)/(∂ Ψ^(*)) (− i)</pre>
+  </div>
+
+  <p>Multiply the second equation by <code>i</code> (using <code>i ⋅ i = − 1</code> and <code>i ⋅ (− i) = + 1</code>) and add to the first:
+    <code>(1 / 2) (∂ F / ∂ A + i   ∂ F / ∂ B) = ∂ F / ∂ Ψ^(*)</code>, while subtracting gives
+    <code>(1 / 2) (∂ F / ∂ A − i   ∂ F / ∂ B) = ∂ F / ∂ Ψ</code>.
+    Therefore the full variation <code>δ F = (∂ F / ∂ A) δ A + (∂ F / ∂ B) δ B = (∂ F / ∂ Ψ) δ Ψ + (∂ F / ∂ Ψ^(*)) δ Ψ^(*)</code> varies <b>both</b> <code>Ψ^(*) ↦ Ψ^(*) + δ Ψ^(*)</code> and <code>Ψ ↦ Ψ + δ Ψ</code> together: <code>δ S (Ω_(A)) = δ_(Ψ^(*)) S (Ω_(A)) + δ_(Ψ) S (Ω_(A))</code>.</p>
+</section>
+
+<section>
+  <h2>3. Varying <code>Ψ^(*)</code> and <code>Ψ</code> Over a Region <code>Ω_(A)</code></h2>
+  <p>Write <code>x_(j) = (𝐫_(j), σ_(j))</code> with <code>∫ d x_(j) ≡ ∑_(σ_(j)) ∫_(ℝ^(3)) d V_(j)</code>.
+    Because <code>| Ψ |^(2)</code> is symmetric across all <code>N</code> electrons and the electron density is normalized to <code>ρ (𝐫_(1)) = N ∑_(σ_(1)) ∫ | Ψ |^(2) d x_(2) ⋯ d x_(N)</code>, restrict electron 1&#x27;s 3D coordinate <code>𝐫_(1)</code> to the region <code>Ω_(A)</code> (bounded by <code>∂ Ω_(A)</code> with outward normal <code>𝐧_(A)</code> and area patch <code>d S</code>) and include the explicit factor <code>N</code> in the single-electron regional action <code>S (Ω_(A)) = ∫_(t_(1))^(t_(2)) L (Ω_(A))   d t</code> (so <code>∑_(A) S (Ω_(A)) = N   S [Ψ, Ψ^(*)]</code> when the regions fill space without overlap). Varying <code>Ψ^(*) ↦ Ψ^(*) + δ Ψ^(*)</code> to first order gives:</p>
+
+  <div>
+    <span>Step 1 — First-order change δ_{Ψ*} S(Ω_A) before integration by parts</span>
+    <pre>δ_(Ψ^(*)) S (Ω_(A)) = N ∫_(t_(1))^(t_(2)) d t ∫_(Ω_(A)) d V_(1)
+∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N) { (i)/(2) (δ Ψ^(*)) (∂ Ψ)/(∂ t) − (i)/(2)
+((∂ δ Ψ^(*))/(∂ t)) Ψ − (1)/(2) ∑_(k = 1)^(N) (∇_(k) δ Ψ^(*)) ⋅ (∇_(k)
+Ψ) − V_(BO) (δ Ψ^(*)) Ψ }</pre>
+  </div>
+
+  <p>Now apply integration by parts (<code>∫ u   d v = [u v] − ∫ v   d u</code>) to move derivatives off <code>δ Ψ^(*)</code> (and likewise off <code>δ Ψ</code>):</p>
+  <ol>
+    <li><b>Integration by parts in time <code>t</code> — match <code>u, d v, d u, v</code>:</b>
+      set <code>u = Ψ ⟹ d u = (∂_(t) Ψ)   d t</code> and <code>d v = (∂_(t) δ Ψ^(*))   d t ⟹ v = δ Ψ^(*)</code>. Multiplying <code>[u v]_(t_(1))^(t_(2)) − ∫ v   d u</code> by <code>− i / 2</code> gives
+      <code>− (i / 2) [Ψ   δ Ψ^(*)]_(t_(1))^(t_(2)) + (i / 2) ∫ (δ Ψ^(*)) (∂_(t) Ψ)   d t</code>, adding to the untouched <code>+ (i / 2)</code> half to make <code>+ i (δ Ψ^(*)) (∂_(t) Ψ)</code> (and <code>− i (∂_(t) Ψ^(*)) (δ Ψ)</code> from <code>δ_(Ψ) S</code> with <code>u = Ψ^(*), v = δ Ψ</code>).</li>
+    <li><b>3D integration by parts in space <code>𝐫_(1) ∈ Ω_(A)</code> — match <code>𝐮, ∇_(1) v, ∇_(1) ⋅ 𝐮, v</code>:</b>
+      in <code>∫_(Ω_(A)) 𝐮 ⋅ (∇_(1) v)   d V_(1) = ∮_(∂ Ω_(A)) v (𝐮 ⋅ 𝐧_(A))   d S − ∫_(Ω_(A)) v (∇_(1) ⋅ 𝐮)   d V_(1)</code>, set <code>𝐮 = ∇_(1) Ψ ⟹ ∇_(1) ⋅ 𝐮 = ∇_(1)^(2) Ψ</code> and <code>∇_(1) v = ∇_(1) (δ Ψ^(*)) ⟹ v = δ Ψ^(*)</code>, multiplying by <code>− 1 / 2</code> to get <code>− (1 / 2) ∮_(∂ Ω_(A)) (δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A))   d S + (1 / 2) ∫_(Ω_(A)) (δ Ψ^(*)) ∇_(1)^(2) Ψ   d V_(1)</code>
+      (whereas for <code>k ≥ 2</code> integrated over all <code>ℝ^(3)</code>, the integral over the outer sphere at infinity vanishes under the assumed decay of the wavefunction).</li>
+  </ol>
+
+  <div>
+    <span>Step 2 — Factored Ψ*-variation: bulk Schrödinger equation + surface term on ∂Ω_A</span>
+    <pre>δ_(Ψ^(*)) S (Ω_(A)) = N ∫_(t_(1))^(t_(2)) d t ∫_(Ω_(A)) d V_(1)
+∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N)   (δ Ψ^(*)) [i (∂ Ψ)/(∂ t) + (1)/(2) ∑_(k
+= 1)^(N) ∇_(k)^(2) Ψ − V_(BO) Ψ] − (N)/(2) ∫_(t_(1))^(t_(2)) d t ∮_(∂
+Ω_(A)) d S ∑_(σ_(1)) ∫ d x_(2) ⋯ d x_(N)   (δ Ψ^(*)) (∇_(1) Ψ ⋅ 𝐧_(A))</pre>
+  </div>
+
+  <p>(for variations vanishing at <code>t_(1), t_(2)</code>; in Bader 1990 ch. 8 eq. 8.107, the regional Lagrangian is written per electron without the prefactor <code>N</code>, and then multiplied by <code>N</code> when defining atomic properties). When <code>Ω_(A) = ℝ^(3)</code>, the surface integral vanishes and stationarity under arbitrary <code>δ Ψ^(*)</code> forces the square bracket to vanish: <b>varying <code>Ψ^(*)</code> produces Schrödinger&#x27;s equation <code>i ∂_(t) Ψ = hat(H)_(BO) Ψ</code></b> (and varying <code>Ψ</code> produces <code>− i ∂_(t) Ψ^(*) = hat(H)_(BO) Ψ^(*)</code>).</p>
+</section>
+
+<section>
+  <h2>4. Adding Both Complex Conjugates on <code>∂ Ω_(A)</code> Gives the Net Flux of <code>∇ ρ</code>, and <code>G = K</code> Where It Vanishes</h2>
+  <p>Once <code>Ψ</code> solves Schrödinger&#x27;s equation, the volume bracket vanishes inside <code>Ω_(A)</code>, leaving <b>only the surface integral over <code>d S</code></b>. The surface term of one variation alone can be complex: for a one-electron orbital <code>ψ = | ψ | e^(i χ)</code>,
+    <code>ψ^(*) ∇ ψ = (1 / 2) ∇ ρ + i 𝐣</code>.
+    Here <code>ρ</code> and <code>𝐣</code> are the density and the probability current density of this orbital, in atomic units. Scale both variations, <code>δ Ψ^(*) = (ε / 2) Ψ^(*)</code> and <code>δ Ψ = (ε / 2) Ψ</code> (<code>ε</code> real; their temporal endpoint terms cancel in the sum), and add <code>δ_(scale) L (Ω_(A)) = δ_(Ψ^(*)) L (Ω_(A)) + δ_(Ψ) L (Ω_(A))</code>:</p>
+
+  <div>
+    <span>Imaginary currents ±i j cancel between the two complex conjugates</span>
+    <pre>δ_(scale) L (Ω_(A)) = − (ε)/(4) ∮_(∂ Ω_(A)) (∇ ρ ⋅ 𝐧_(A))   d S = ε   L
+(Ω_(A)) = ε (K (Ω_(A)) − G (Ω_(A)))</pre>
+  </div>
+
+  <p>On a Voronoi polyhedron, or on a region bounded by a surface where <code>𝐄 ⋅ 𝐧 = 0</code>, the net surface flux <code>∮_(∂ Ω_(A)) (∇ ρ ⋅ 𝐧_(A))   d S</code> need not vanish, so the positive-definite gradient kinetic energy <code>G (Ω_(A))</code> and the symmetrized Schrödinger kinetic energy <code>K (Ω_(A))</code> can differ. Where the net flux vanishes, <code>L (Ω_(A)) = 0</code> and <code>G (Ω_(A)) = K (Ω_(A))</code>. For the scaling variation the surface term is proportional to the net flux alone. It does not ask for <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> on every patch <code>d S</code>.</p>
+</section>
+
+<section>
+  <h2>5. The Action Does Not Choose the Region</h2>
+  <p>Nothing in the derivation depends on which region <code>Ω_(A)</code> is. The surface term of the scaling variation, proportional to the net flux of <code>∇ ρ</code>, belongs to every region with a piecewise smooth boundary, whether or not the region is an atom. Zero net flux does not single out an atom: in a periodic model density on a line, regions with zero net flux exist both with and without a maximum, and further examples are on the page on <a href="../qa-q021-boundary-laws/">other boundary laws</a>. Zero flux on every patch is a stronger condition, and the variation does not ask for it either.</p>
+
+  <p>The other tests of the action do not choose a region. On a fixed region of finite positive volume, with an integrable Lagrangian density, adding a suitable constant to the density sets the regional value of the action to any number without changing its field variations, and in positive dimension that constant is a divergence. For the action the time interval is also fixed and of positive length. The argument is for a fixed region; it does not cover basins of infinite volume or variations that move the region. Testing translations or dilations gives each its own boundary term, and these tested examples do not single out one atom (see the page on Dirac–Maxwell quantum subsystems across <code>ℒ_(chem)</code> <span>(page currently in review)</span>).</p>
+
+  <p>The Dirac action is no more selective. The first-order Dirac matter Lagrangian vanishes on its solutions, so its regional action is zero for every region and does not change when the surface moves. The full Dirac–Maxwell action adds the electromagnetic field term. Whether it selects a region is not settled here, and no general impossibility theorem for it is claimed. The glossary entries <a href="../glossary/#stationary-action">Principle of stationary action</a> and <a href="../glossary/#determination">Determination of the atoms</a> state these points with their limits.</p>
+
+  <div>
+    <b>Where the atoms come from.</b>
+    <span>The <a href="../glossary/#selector">selector postulate</a> of this project takes the electron number density <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei as the selector; it is a postulate, not a derived result. In the nonrelativistic limit this field is the electron density <code>ρ</code>, and the basins of its gradient flow are Bader&#x27;s atoms. A basin boundary is made of gradient paths, which do not cross it, so <code>∇ ρ (𝐫) ⋅ 𝐧_(A) = 0</code> holds on every patch of it: the zero-flux condition is a property of the basins, not a separate rule. Conversely, an open region that no gradient path enters or leaves, that contains one maximum, and whose closure holds no other maximum, is the basin of that maximum except on a set of zero volume (<a href="../glossary/#determination">the determination theorem</a>, which holds under stated hypotheses; a point nucleus, with its density cusp, lies outside them). For such a region with a piecewise smooth boundary no gradient path crosses the boundary, so <code>∇ ρ</code> is tangent to it on each smooth patch (the zero-flux condition) and the net flux vanishes; by section 4 <code>L (Ω_(A)) = 0</code> and <code>G (Ω_(A)) = K (Ω_(A))</code>. For a computed wavefunction these hold only to the accuracy of the surface and of the integration: the library reports <code>L (Ω_(A))</code> for each atom and the closure of the atomic populations as computed, and forces neither to zero.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 5 &amp; 8 <span>[read]</span>.</li>
+    <li>R. F. W. Bader, <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>.</li>
+    <li>Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Questions and Answers</span>
+  <span><a href="../#section-questions">All Q&amp;A</a> · <span>Introduction</span></span>
+</footer>
+<footer><hr><p><a href="../../qa-zero-flux/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

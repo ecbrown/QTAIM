@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Five AIM observables in 𝒢chem: what one polar rank-2 tensor does not encode</title></head><body><main>
+<header>
+  <div>Research · Beyond-Dyadic Observables</div>
+  <h1>Five AIM Observables in 𝒢chem: What One Polar Rank-2 Tensor Does Not Encode</h1>
+  <p>Which atomic properties can one polar rank-2 tensor not encode? The calculation supplies the fields, and the atoms are the basins of a selector: the <a href="../glossary/#selector">selector postulate</a> takes the electron number density <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei. This page concerns the atomic properties computed on those basins and how a 3×3 tensor or the proposed algebra <code>𝒢_(chem)</code> represents them. Representation theory shows that one polar rank-2 tensor cannot encode a pseudoscalar or a double-cover phase. That limited statement does not imply that ordinary scalar, vector, or phase observables require geometric algebra. This page compares selected representations and labels algebraic identities and uncomputed examples directly.</p>
+</header>
+
+<nav>
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Scope of a representation limit for one polar rank-2 tensor (<code>ℝ^(3) ⊗ ℝ^(3)</code>)</a></li>
+    <li><a href="#sec2">Candidate subsystem observables and their data status</a></li>
+    <li><a href="#sec3">Illustrative constructions and limits of the examples</a></li>
+    <li><a href="#sec4">Blade-mask representation and the source layout</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section id="sec1">
+  <h2>1. Scope of a Representation Limit for One Polar Rank-2 Tensor (<code>ℝ^(3) ⊗ ℝ^(3)</code>)</h2>
+  <p>Under the full three-dimensional orthogonal group <code>O (3) = SO (3) × { + I, − I }</code> (rotations plus spatial inversion <code>P: 𝐫 ↦ − 𝐫</code>; <code>P</code> has determinant <code>− 1</code>, so it is not a rotation, and it commutes with every rotation), every <code>3 × 3</code> Cartesian dyadic <code>M_(i j)</code> built from polar spatial vectors or derivatives (<code>∂_(i) ∂_(j) ρ</code>, Bader&#x27;s stress <code>σ_(i j)</code>, or Maxwell&#x27;s stress <code>T_(i j)^(Max)</code>) is an element of the 9-dimensional representation <code>ℝ^(3) ⊗ ℝ^(3)</code> of <code>O (3)</code>, which decomposes into exactly three irreducible representations (Hestenes 1966; Doran and Lasenby 2003):</p>
+
+  <div>
+    <span>Irreducible O(3) content of a 3×3 spatial dyadic vs the 256-blade fiber 𝒢_{4,4,0}</span>
+    <pre>ℝ^(3) ⊗ ℝ^(3) ≅ 𝟏^(+) ⊕ 𝟑^(+) ⊕ 𝟓^(+)   (9 parity-even, single-valued,
+origin-fixed components)</pre>
+  </div>
+
+  <p>Inspecting the quantum numbers of <code>𝟏^(+) ⊕ 𝟑^(+) ⊕ 𝟓^(+)</code> exposes examples of quantities not reconstructed from this single tensor alone; this does not imply that scalar, vector, or phase data require geometric algebra. This single tensor cannot supply those additional components:</p>
+  <ul>
+    <li><b>Parity of a polar dyadic (<code>P = + 1</code> only):</b> Because <code>(− 1) (− 1) = + 1</code>, <code>ℝ^(3) ⊗ ℝ^(3)</code> contains <i>zero</i> parity-odd pseudoscalar (<code>𝟏^(−)</code>) slot. Every scalar invariant of a <code>3 × 3</code> polar/Maxwell dyadic (<code>Tr   M</code>, <code>Tr   M^(2)</code>, <code>det M</code>) is strictly invariant under mirror reflection; an independently supplied pseudoscalar can still carry handedness.</li>
+    <li><b>Spin covering map:</b> Under the <code>2: 1</code> covering map <code>Spin (3) ↠ SO (3)</code>, rotor <code>R</code> and <code>− R</code> act on any dyadic via <code>R B_(M) tilde(R) = (− R) B_(M) (− tilde(R))</code>, so the induced dyadic action is insensitive to the rotor&#x27;s sign. Molecular conical-intersection transport requires a separately specified electronic eigenstate and transport prescription (Berry 1984; Herzberg and Longuet-Higgins 1963).</li>
+    <li><b>Relativistic spinor bilinears:</b> Spatial dyadics carry no <code>γ_(0)</code> timelike generator or <code>I_(4)</code> spacetime pseudoscalar, so they cannot distinguish opposite pseudoscalar bilinears when <code>J^(0)</code> and <code>overline(ψ) ψ</code> match.</li>
+    <li><b>Origin dependence of multipole moments:</b> Under an origin shift, the dipole changes by minus the basin charge times the displacement. Ordinary multipole tensors support this transformation without conformal null vectors.</li>
+    <li><b>Fermionic and bosonic degrees of freedom:</b> Single-particle spatial indices carry no <code>𝔬𝔰𝔭 (2 M_(F) | 2 M_(B))</code> Grassmann/Weyl structure for non-adiabatic nuclear or cavity-photon entanglement.</li>
+  </ul>
+</section>
+
+<section id="sec2">
+  <h2>2. Candidate Subsystem Observables and Their Data Status</h2>
+  <p>The listed quantities are examples of selected representations. Only the narrow statement about a single polar rank-2 tensor is established here: it has no pseudoscalar slot and is insensitive to a double-cover sign. This does not show that the other scalar, vector, or phase quantities require geometric algebra, nor that every listed quantity is implemented in <code>libqtaim</code>:</p>
+
+  <ol>
+    <li><b>Basin Integral of the Electromagnetic Pseudoscalar <code>Π_(EM) (Ω_(A))</code> (Grade 4 of <code>F^(2) / 8 π</code>):</b> While the <code>3 × 3</code> Maxwell stress dyadic <code>T_(i j)^(Max)</code> only retains <code>(𝐄 ⋅ 𝐁)^(2)</code> inside <code>Tr [(T^(Max))^(2)]</code>, the full Faraday square <code>F^(2) / (8 π) = ℒ_(EM) + I_(4) Π_(EM)</code> preserves the signed pseudoscalar density <code>Π_(EM) (𝐫) = (𝐄 ⋅ c 𝐁_(au)) / (4 π)</code>. This field pseudoscalar changes sign under spatial inversion. It differs from the optical chirality of Lipkin (1964) and of Tang and Cohen (2010), and no basin decomposition of optical rotation or circular dichroism is established here.</li>
+    <li><b>Relativistic MTH Pseudoscalar Charge <code>Ω_(ps) (Ω_(A))</code> &amp; Yvon–Takabayasi Angle <code>β (𝐫)</code> (Grade 4 of <code>ψ tilde(ψ)</code>):</b> From <code>ψ tilde(ψ) = σ + I_(4) ω = ρ_(0) e^(I_(4) β)</code> (<code>qtaim_dirac_polar_mth</code>; Takabayasi 1957; Hestenes 1966), each basin acquires <code>Ω_(ps) (Ω_(A)) = ∫_(Ω_(A)) ω (𝐫)   d^(3) 𝐫</code> and the relativistic excess <code>Δ_(rel) (Ω_(A)) = ∫_(Ω_(A)) (Γ_(e) − ρ_(0))   d^(3) 𝐫 ≥ 0</code> (here <code>Γ_(e) = J^(0) = ψ^(†) ψ</code>, and <code>ρ_(0)^(2) = σ^(2) + ω^(2)</code> is the invariant square of the Dirac current, which does not exceed <code>(J^(0))^(2)</code>, so <code>Γ_(e) ≥ ρ_(0)</code> at every point). These proposed basin integrals characterize the supplied spinor&#x27;s bilinears. Their identification with helicity or with parity-violating observables, for which Quack, Stohner, and Willeke (2008) is the background, is not established here. The angle is defined where the polar amplitude is nonzero.</li>
+    <li><b>Double-Cover Rotor Endpoint Sign <code>h (𝒞) ∈ { + 1, − 1 }</code>:</b> Tracking the continuous even rotor <code>R (s) ∈ Spin^(+) (1, 3) ⊂ 𝒢_(4, 4, 0)^(+)</code> along a prescribed closed loop <code>𝒞</code>, the endpoint sign <code>h (𝒞) = sgn ⟨ R (1) tilde(R) (0) ⟩_(0)</code> records whether the lifted path returns to its initial rotor or its negative, while every quadratic density and <code>3 × 3</code> dyadic returns to its initial value. A molecular Berry holonomy requires a specified Hamiltonian, eigenstate, and transport prescription.</li>
+    <li><b>Conformal ion encoding of charge and dipole <code>D_(A) ∈ 𝒢_(1, 4, 0) ⊂ 𝒢_(4, 4, 0)</code>:</b> Packing net basin charge <code>Q (Ω_(A))</code> and raw dipole <code>𝐝_(raw) (Ω_(A))</code> into <code>D_(A) = 𝐝_(raw) (Ω_(A)) + Q (Ω_(A)) e_(o)</code> (<code>qtaim_covariant_dipole44</code>) yields an exact conformal invariant <code>D_(A)^(2) = − | 𝐝_(raw) (Ω_(A)) |^(2)</code> preserved under <code>D_(A) ↦ T_(− 𝐘_(0)) D_(A) tilde(T)_(− 𝐘_(0))</code> (including the <code>[𝐝_(raw) ⋅ 𝐘_(0) − (1)/(2) Q | 𝐘_(0) |^(2)] e_(∞)</code> null slot). The conserved norm belongs to the complete lift initialized at the reference origin; rebuilding a lift with a zero infinity component at each new origin does not preserve it.</li>
+    <li><b>Fermion–Boson <code>𝔬𝔰𝔭 (2 M_(F) | 2 M_(B))</code> Vibronic &amp; Polaritonic Basin Cumulants:</b> The bosonic occupations are supplied fixture inputs. The source of the demonstration plugin (<code>tests/demo_sector_plugin.c</code>) types the occupations 1.0 and 0.05 of its two bosonic modes; the zeros for the clamped system are stipulated. No vibronic state or cavity-photon-dressed basin population was computed.</li>
+  </ol>
+</section>
+
+<section id="sec3">
+  <p><b>Limits:</b> the conformal squared norm is the negative squared dipole, not a new invariant. The vibronic pair populations are test-fixture inputs only; no vibronic state was computed.</p>
+  <h2>Illustrative Constructions and Limits of the Examples</h2>
+  <p>The rows below are illustrative constructions, not evidence that every listed quantity is unavailable to ordinary tensors. The test-fixture inputs do not establish a computed vibronic state. They give examples of selected states <code>(𝒮_(+), 𝒮_(−))</code>; the entries of Rows 1–4 follow from the listed inputs, and the vibronic entries are supplied fixture values. In Rows 1–3 and 5, the <code>3 × 3</code> dyadic difference <code>‖ M (𝒮_(+)) − M (𝒮_(−)) ‖_(∞)</code> is literally <code>0.00×10⁰</code> (and in Row 4, naive 3D <code>| 𝐝 |^(2)</code> drifts by <code>0.533431</code> under an origin shift). The charge, dipole and origin shift of Row 4 are listed inputs: this page cites no calculation of <code>B_(2)^(−)</code> for them, and they are not the inputs of the regression test (<code>tests/test_ga44.c</code>). The two occupation fixtures of Row 5 are stipulated to have the same electronic density. The pseudoscalar and rotor examples distinguish the selected inputs. The conformal example preserves its norm under the origin shift. The final example lists supplied bosonic occupations.</p>
+
+  <div>
+    <table><caption>Selected examples: a single polar rank-2 tensor omits pseudoscalar and double-cover data</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Priority Observable: 1. Pontryagin EM pseudoscalar <code>Π_(EM)</code></strong></p><p><strong>State Pair (𝒮+,𝒮−):</strong> Parity pair <code>(± 𝐄, + 𝐁)</code>, <code>𝐄 = (0.42, − 0.31, 0.55)</code>, <code>𝐁 = (− 0.18, 0.27, 0.39)</code> (<code>c_au = 1</code>)</p><p><strong>3×3 Dyadic Signal:</strong> <code>‖ Δ T^(Max) ‖ = 0.00</code> (no signal)</p><p><strong>𝒢chem Invariant on 𝒮+:</strong> +0.004392676429</p><p><strong>𝒢chem Invariant on 𝒮−:</strong> −0.004392676429</p></td></tr><tr><td><p><strong>Priority Observable: 2. MTH chiral pseudoscalar <code>ω</code></strong></p><p><strong>State Pair (𝒮+,𝒮−):</strong> <code>ψ_(±) = 1.20   e^(± I_(4) π / 6)</code> (<code>Γ_(e) = 1.44</code>, <code>σ = 0.72</code> identical)</p><p><strong>3×3 Dyadic Signal:</strong> <code>‖ Δ H ‖ = 0.00</code> (no signal)</p><p><strong>𝒢chem Invariant on 𝒮+:</strong> +1.24707658</p><p><strong>𝒢chem Invariant on 𝒮−:</strong> −1.24707658</p></td></tr><tr><td><p><strong>Priority Observable: 3. <code>Spin^(+) (1, 3)</code> holonomy <code>h (𝒞)</code></strong></p><p><strong>State Pair (𝒮+,𝒮−):</strong> Prescribed spatial rotation, <code>φ = 0</code> versus <code>φ = 2 π</code>; no molecular Berry transport was computed.</p><p><strong>3×3 Dyadic Signal:</strong> <code>‖ Δ M ‖ = 0.00</code> (no signal)</p><p><strong>𝒢chem Invariant on 𝒮+:</strong> +1.0</p><p><strong>𝒢chem Invariant on 𝒮−:</strong> −1.0</p></td></tr><tr><td><p><strong>Priority Observable: 4. Conformal ion norm <code>D_(A)^(2)</code></strong></p><p><strong>State Pair (𝒮+,𝒮−):</strong> <code>B_(2)^(−)</code> (<code>Q = − 0.5</code>, <code>𝐝_(raw) = (0, 0, − 0.7675)</code>), origin <code>𝟎</code> vs <code>𝐘_(0) = (0.25, − 0.40, 1.535)</code></p><p><strong>3×3 Dyadic Signal:</strong> drifts by 0.533431</p><p><strong>𝒢chem Invariant on 𝒮+:</strong> −0.589056250000</p><p><strong>𝒢chem Invariant on 𝒮−:</strong> −0.589056250000</p></td></tr><tr><td><p><strong>Priority Observable: 5. Bosonic occupation fixtures</strong></p><p><strong>State Pair (𝒮+,𝒮−):</strong> Clamped <code>H_(2)^(+)</code> vs <code>libqtaim_demo_plugin.so</code> (<code>M_(B) = 2</code>)</p><p><strong>3×3 Dyadic Signal:</strong> <code>‖ Δ H_(e) ‖ = 0.00</code> (no signal)</p><p><strong>𝒢chem Invariant on 𝒮+:</strong> <code>n_(B) = { 0, 0 }</code></p><p><strong>𝒢chem Invariant on 𝒮−:</strong> <code>n_(B) = { 1.0, 0.05 }</code></p></td></tr></tbody></table>
+  </div>
+</section>
+
+<section id="sec4">
+  <h2>4. Blade-Mask Representation and the Source Layout</h2>
+  <p>This section describes the page’s geometric-algebra representation choice and compile-time source layout; it does not claim that ordinary scalar, vector, or phase observables require this representation. The listed objects occupy selected linear subspaces of the multivector coefficient array: 6 spacetime bivector components for Faraday <code>F</code>, 8 even <code>𝒢_(1, 3, 0)^(+)</code> components for a four-component Dirac spinor, and 5 conformal Grade-1 components for <code>D_(A)</code>. A <code>3 × 3</code> Hessian or Bader stress dyadic is represented through Witt bivectors; the dimension of the Witt-bivector representation must be distinguished from its support in the stored basis. The supplied implementation skips zero coefficients in runtime products; a compiled specialization with dyadic arithmetic cost is not established here. The vibronic pair values in this article are test-fixture inputs only; no vibronic state was computed.</p>
+</section>
+
+<section id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>T. Takabayasi, <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span>[record]</span>; D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span>[read]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003) <span>[read]</span>.</li>
+    <li>G. Herzberg and H. C. Longuet-Higgins, <i>Discuss. Faraday Soc.</i> <b>35</b>, 77–82 (1963) <span>[record]</span>; M. V. Berry, <i>Proc. R. Soc. Lond. A</i> <b>392</b>, 45–57 (1984) <span>[read]</span>.</li>
+    <li>D. M. Lipkin, <i>J. Math. Phys.</i> <b>5</b>, 696–700 (1964) <span>[record]</span>; Y. Tang and A. E. Cohen, <i>Phys. Rev. Lett.</i> <b>104</b>, 163901 (2010) <span>[abstract]</span>.</li>
+    <li>M. Quack, J. Stohner, and M. Willeke, <i>Annu. Rev. Phys. Chem.</i> <b>59</b>, 741–769 (2008) <span>[abstract]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span>[read]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Research</span>
+  <span><a href="../#section-research">All Research</a> · <span>← Multivector Lagrangian in 𝒢<sub>chem</sub></span> · <span>Next: Ab Initio Full-ℒ<sub>chem</sub> Showcase →</span></span>
+</footer>
+<footer><hr><p><a href="../../research-beyond-dyadics-ga44/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

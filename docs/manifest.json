@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.10.0-841-gcca5283-dirty",
+ "qtaim": "v1.11.0-12-g9ca6732-dirty",
  "conventions_sha256": "a1d4d3a2470e98697b26c90e87571e9865b81fe1e650bd4f279a8ea06465cb98",
  "preview": false,
  "sections": [
@@ -90,6 +90,32 @@
    "problems": []
   },
   {
+   "slug": "bo-spine",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "What did Bader take from Schwinger's action principle, and what does it give an atom?",
+   "source": "site/articles/bo-spine.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bo-spine.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "lchem",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "From ℒ_BO to ℒ_chem: organizing what gets added step by step",
+   "source": "site/articles/lchem.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/lchem.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "iqa-model",
    "section": "properties",
    "origin": "qtaim",
@@ -101,6 +127,33 @@
     "record": "reviews/iqa-model.md"
    },
    "problems": []
+  },
+  {
+   "slug": "h2-bo",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂ and HD within Born–Oppenheimer, in Full-CI Exponential-Type Orbitals",
+   "source": "tools/research/web/h2-bo.html",
+   "files": {
+    "scene-h2-bo.json": {
+     "from": "build/papers/h2-bo-eto-2026-12-02/scene-h2-bo.json",
+     "sha256": "d36e24026280e1a7031788450231fcc227b02cd5883e193679ffa31eeed879fc",
+     "bytes": 4547279,
+     "agreement": "passed (agreement-h2-bo.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2-bo.md"
+   },
+   "problems": [],
+   "review_record_sha256": "c01bd60783212196dade51781e11b78d8e02588232a14027034565dedc4e7037",
+   "archive_files": {
+    "index.html": "402343013fea9196f0da3950a939431114aeec4cb4c7b1c0e21ac7ea5d6af433",
+    "scene-h2-bo.js": "49a9a7fdefc4d2474c0b92ef431c05fd5813e32341fee1f8400edb0187e64240",
+    "scene-h2-bo.json": "d36e24026280e1a7031788450231fcc227b02cd5883e193679ffa31eeed879fc"
+   }
   },
   {
    "slug": "h3p-bo",
@@ -124,10 +177,62 @@
    "problems": [],
    "review_record_sha256": "af343992ee4e1a9ccf5b0d1c79972f4cac678cec8b13f05b7f62366e83e494ce",
    "archive_files": {
-    "index.html": "36589e845fdaae2c762948227777e264e897f37f0072b34ffc457881dcb9b8bd",
+    "index.html": "e6759f35eac24c0b02f41f0f875d6223fd75350d72c345a4aedfc49240c765bc",
     "scene-h3p.js": "4d745430f97406a50316500917185b284ac988caa57a7d37a1c475374c2cdd0a",
     "scene-h3p.json": "a849b18b838b8ecb5b9c59a1d432ed6b0da4d05b9a01225a5e2a89c100300859"
    }
+  },
+  {
+   "slug": "qa-where-is-potential",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Where do Coulomb attraction and repulsion live inside ℒ_chem?",
+   "source": "site/articles/qa-where-is-potential.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-where-is-potential.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-zero-flux",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What does the action say about the boundary of an atom in a molecule?",
+   "source": "site/articles/qa-zero-flux.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-zero-flux.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-virial",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "When does Bader's virial theorem E(Ω_A) = −T(Ω_A) hold, and how does IQA extend it?",
+   "source": "site/articles/qa-virial.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-virial.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-rhf-dissociation",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What does the correlated pair cumulant ρ_xc contribute to the atoms of a stretched covalent bond?",
+   "source": "site/articles/qa-rhf-dissociation.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-rhf-dissociation.md"
+   },
+   "problems": []
   },
   {
    "slug": "qa-alkane-methyls",
@@ -143,6 +248,19 @@
    "problems": []
   },
   {
+   "slug": "qa-electron-localization-function",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "What is the Electron Localization Function, and how is it useful?",
+   "source": "site/articles/qa-electron-localization-function.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-electron-localization-function.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "qa-dyadic-half",
    "section": "questions",
    "origin": "qtaim",
@@ -152,6 +270,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-dyadic-half.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "glossary",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Glossary",
+   "source": "site/articles/glossary.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/glossary.md"
    },
    "problems": []
   },
@@ -234,6 +365,19 @@
    "problems": []
   },
   {
+   "slug": "qa-q007-h2plus-bond-point",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "H₂⁺: Is There a Bond Point at Infinite Separation?",
+   "source": "site/articles/qa-q007-h2plus-bond-point.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-q007-h2plus-bond-point.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "qa-q021-boundary-laws",
    "section": "questions",
    "origin": "qtaim",
@@ -243,6 +387,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-q021-boundary-laws.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "qa-crystal-surfaces",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Do Interatomic Surfaces in a Crystal Ever End, or Do They Squeeze Between Atoms?",
+   "source": "site/articles/qa-crystal-surfaces.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-crystal-surfaces.md"
    },
    "problems": []
   },
@@ -269,6 +426,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-heating-molecules.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "bg-rdm-cumulant",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Units, reduced density matrices (ρ, ρ₂, ρ_xc), and cumulant modes",
+   "source": "site/articles/bg-rdm-cumulant.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-rdm-cumulant.md"
    },
    "problems": []
   },
@@ -338,6 +508,19 @@
    "problems": []
   },
   {
+   "slug": "bg-calculus-of-variations",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "Calculus of variations: Euler–Lagrange, the action, and the open region",
+   "source": "site/articles/bg-calculus-of-variations.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-calculus-of-variations.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "bg-schrodinger-dirac",
    "section": "background",
    "origin": "qtaim",
@@ -390,6 +573,71 @@
    "problems": []
   },
   {
+   "slug": "bg-calc-fundamental",
+   "section": "background",
+   "origin": "qtaim",
+   "title": "The Fundamental Theorem: Counting the Electron Exactly",
+   "source": "site/articles/bg-calc-fundamental.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/bg-calc-fundamental.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-bader-keith",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Analytical zero-flux surface transport, asymptotic outer-cone closure, and magnetic response: from CSGT to four-component Dirac–Maxwell Theory",
+   "source": "site/articles/research-bader-keith.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-bader-keith.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-certified-critical-points",
+   "section": "properties",
+   "origin": "qtaim",
+   "title": "Scope of AIM critical-point certificates in separate research code",
+   "source": "site/articles/research-certified-critical-points.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-certified-critical-points.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-moving-surface-control",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Moving zero-flux surface continuity and a laser-control model",
+   "source": "site/articles/research-moving-surface-control.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-moving-surface-control.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-ga-graphics-reconstruction",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Geometric-algebra graphics, relativistic AIM questions, a proposed open-atom Mori–Zwanzig model, and inverse AIM reconstruction",
+   "source": "site/articles/research-ga-graphics-reconstruction.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-ga-graphics-reconstruction.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "research-duffy-toroidal",
    "section": "properties",
    "origin": "qtaim",
@@ -399,6 +647,19 @@
    "review": {
     "status": "passed",
     "record": "reviews/research-duffy-toroidal.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-beyond-dyadics-ga44",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "Five AIM observables in 𝒢chem: what one polar rank-2 tensor does not encode",
+   "source": "site/articles/research-beyond-dyadics-ga44.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-beyond-dyadics-ga44.md"
    },
    "problems": []
   },
@@ -438,6 +699,58 @@
    "review": {
     "status": "passed",
     "record": "reviews/commentary-anderson-ayers-divergence.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "commentary-cioslowski-dirac",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "The Cioslowski–Karwowski observation on the Dirac Lagrangian and what it leaves open for atoms in molecules",
+   "source": "site/articles/commentary-cioslowski-dirac.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/commentary-cioslowski-dirac.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-spacetime-cp-tests",
+   "section": "research",
+   "origin": "qtaim",
+   "title": "Which spacetime critical points does a moving electron density have in cases that can be checked?",
+   "source": "site/articles/research-spacetime-cp-tests.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-spacetime-cp-tests.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-dirac-surfaces",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "Does a Dirac action principle fix the zero-flux surface of an atom?",
+   "source": "site/articles/research-dirac-surfaces.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-dirac-surfaces.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-second-variation",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "Is the zero-flux surface of an atom a stable stationary choice?",
+   "source": "site/articles/research-second-variation.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-second-variation.md"
    },
    "problems": []
   },
@@ -494,6 +807,19 @@
    "problems": []
   },
   {
+   "slug": "essay-variations-first",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "The Calculus of Variations, from Euler–Lagrange to Open Atoms",
+   "source": "site/articles/essay-variations-first.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-variations-first.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "essay-qtaim-in-time",
    "section": "essays",
    "origin": "qtaim",
@@ -518,6 +844,53 @@
     "record": "reviews/essay-critical-points-particles.md"
    },
    "problems": []
+  },
+  {
+   "slug": "essay-table-method",
+   "section": "essays",
+   "origin": "qtaim",
+   "title": "Does the Table Method Help With the Integrals of AIM?",
+   "source": "site/articles/essay-table-method.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/essay-table-method.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "h2p-r",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "H₂⁺ across R: Exponential-Type vs Gaussian Orbitals",
+   "source": "tools/research/web/h2p-rscan.html",
+   "files": {
+    "scene-r-sto.json": {
+     "from": "build/papers/rscan-h2p-sto-2026-11-30/scene-r.json",
+     "sha256": "67b9cf6632e9bf50914325fc7344a1373a6943f930e06126a0e8b7ef96b8488a",
+     "bytes": 10368506,
+     "agreement": "passed (agreement-r.json)",
+     "hosted": "beside the page"
+    },
+    "scene-r-gauss.json": {
+     "from": "build/papers/rscan-h2p-2026-11-30/scene-r.json",
+     "sha256": "f06b3d9688c5d77e1aeb83aed7de2f4fdd760a61796c4f714e6939a3e123b388",
+     "bytes": 7226248,
+     "agreement": "passed (agreement-r.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/h2p-r.md"
+   },
+   "problems": [],
+   "review_record_sha256": "ba75cc421230f9c2b04b2fa75b71156633fb97f42b9667a700e83e1f1731d123",
+   "archive_files": {
+    "index.html": "ec2817c32cbf39bbae0f9f37b9e2b131bdacad8506e0734e012446864624c521",
+    "scene-r-gauss.json": "f06b3d9688c5d77e1aeb83aed7de2f4fdd760a61796c4f714e6939a3e123b388",
+    "scene-r-sto.json": "67b9cf6632e9bf50914325fc7344a1373a6943f930e06126a0e8b7ef96b8488a"
+   }
   },
   {
    "slug": "h2p-omega",
@@ -548,7 +921,7 @@
    "problems": [],
    "review_record_sha256": "2bf85b0a5dd2389b3de04ebfc2555cba89f5521b96842df6a90a1f7fd0057e74",
    "archive_files": {
-    "index.html": "1ebdd980edfdd481da6940483288c1e5909f35f5fc86c00f49c01e4e6878a5f5",
+    "index.html": "8e316aa42b9177525904d0e62f044f32144e4b1c30cb2f23f8f0dcee23d4ba28",
     "scene-omega-gauss.json": "8f8f5502f00c95b27ed9751d27a07d241ae16bce879e81ec7818ecc71005e69f",
     "scene-omega-sto.json": "7a8c354f6b677cab9ab6529f9ed8718c398d8375738a60496ec90f572902c544"
    }
@@ -575,7 +948,7 @@
    "problems": [],
    "review_record_sha256": "83fdcf384497514b572510fdf9c984b97a70120aca390f5689e3851135eb7b11",
    "archive_files": {
-    "index.html": "f668d5bc193a61aa4343a44e7c5831247982948000d7130e62aad89bbd13c19e",
+    "index.html": "f1a9306e54c92324373d43a25a3ca34130daddd33b9251a470e63c86445b8478",
     "scene-ab.json": "8a8d9db91cfa5b44ee468cdc5bdaba69712329f4a512065d172f85bb6eed9539"
    }
   },
@@ -601,7 +974,7 @@
    "problems": [],
    "review_record_sha256": "8c8cdd50e75952c6b78839753d126a702605a32fabc617ff23c6208ca19eb887",
    "archive_files": {
-    "index.html": "79d6409bd62d7fbce8a90329fe84d47b5a3e02efe7bba26c406e310fbccc4a08",
+    "index.html": "208314c67191455833cef4c30a4eb1a01845358a596f2b76fee678467477029a",
     "scene-transition.js": "0aa212b2d3e92774932515ec86f4768fc2c1486d68b18dda6cbf94a68f96dce0",
     "scene-transition.json": "1e6c3b875d7e7523302fe29def4a8888a913b0bca7036783ffc45b5babab308e"
    }
@@ -628,7 +1001,7 @@
    "problems": [],
    "review_record_sha256": "8d1e8e4e698957205c08349beb2a2e9dae1b38f11b57058d458c6035d5f1a39d",
    "archive_files": {
-    "index.html": "91f7a7cbff20afa342a021b6dd9f3a6601e3443a83bbdeffa1a807da2694b350",
+    "index.html": "63fea3a734d0ba80cacfa5293b33c76280237e512bc757764feb86393618a9eb",
     "scene-vib.js": "85f985c08ed1de2960d1062044c95f71c7e44d1d730e796f6974c264aecbc34d",
     "scene-vib.json": "da70f63501b3dcdd6f1bdb26a6f30800810b49de8805625d65d4e0bdf88ca78f"
    }
@@ -655,10 +1028,23 @@
    "problems": [],
    "review_record_sha256": "1993f8ea8dcfff2dabede627c8e63855ecfc7d81bd50bdbed5e9ce692e523db4",
    "archive_files": {
-    "index.html": "92410a74ed1ae02410ed6c4bb8a4114b9d032d852e8cf07361eda199de076201",
+    "index.html": "6d9a457bd765fda916eb7605743a26e2391b09603cc194f1718715b506fde6c0",
     "scene-nonbo.js": "95cea1b0f418eba645dee21277bef99ec1f2ca607e20955a97f6fffaa26fab0c",
     "scene-nonbo.json": "4df01d97eaca0bc122f9fb6c24f7cc9c868758f10d99afd5fbe561f48e7f6f31"
    }
+  },
+  {
+   "slug": "hdp-ground-state",
+   "section": "climb",
+   "origin": "qtaim",
+   "title": "Can two all-particle methods agree on HD⁺?",
+   "source": "site/articles/hdp-ground-state.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/hdp-ground-state.md"
+   },
+   "problems": []
   },
   {
    "slug": "hdp-mass-ramp",
@@ -695,7 +1081,7 @@
    "problems": [],
    "review_record_sha256": "d3e66537c73f41ae1b5a78f7c448d081e1a5a7d1e7d9c1d427e4eb5a848ca4a4",
    "archive_files": {
-    "index.html": "33babe952ec030eaeaf64bc9791165aa2e3702b776a64318ade46be1890c623f",
+    "index.html": "5294b3915646fbc1667f56e3de0ac375b635bd6e84138aeda32a3f4e648f57b9",
     "scene-driven.json": "3ef398a406114bf115567f2cef07e46372b774b1b6a111b46ac088655025c82c"
    }
   },
@@ -721,7 +1107,7 @@
    "problems": [],
    "review_record_sha256": "a5861a4bec6b509119af78e26cc734e6db8b77a6edfc48023e5ef52943b8e305",
    "archive_files": {
-    "index.html": "ed50f04adec5b47c749c64dcdfa3e9e2e3ab652d3d6397f57cb4fd8ef1a87591",
+    "index.html": "4b7458c20902121e24769377f0abb4555f9f6db9f0115f2df4d63ebcb028a172",
     "scene-localize.js": "ca90c36c1c10d49ef680ea0e263aea6b005cd951e4f86044638f920f62622765",
     "scene-localize.json": "e47778748e964db654fcffffcc447760afac39bbcf1f0e245cd01ffd2b22d485"
    }
@@ -748,9 +1134,36 @@
    "problems": [],
    "review_record_sha256": "3ab80712419ee65163b79ec05ea5ca417ece1eb2062d527465b25f16442fc611",
    "archive_files": {
-    "index.html": "5fd6293048638e4e51b3a828b88e3208dc857724fa7ca3f331d8ecadc63ac654",
+    "index.html": "147ef2923ef64b15b1ed095db6cc1ba83817834ae7c9fc85c214ec294990cf25",
     "scene-tetra.js": "9b8680bc5e3a76c1048a2f9566d89bc2c7734538804e4a5831750704b24d9789",
     "scene-tetra.json": "92f85b4f009ac84e227b66c7faa625bf38e3440e87e438de6db02fdc4474fa20"
+   }
+  },
+  {
+   "slug": "toy-barrier-box",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The barrier box",
+   "source": "tools/research/web/toy-barrier-box.html",
+   "files": {
+    "scene-barrier-box.json": {
+     "from": "build/papers/toys-2026-11-30/scene-barrier-box.json",
+     "sha256": "8b14583c47741097bd5f486ece310b14095bd258388807e7e64b42c052abda49",
+     "bytes": 277930,
+     "agreement": "passed (agreement-barrier-box.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-barrier-box.md"
+   },
+   "problems": [],
+   "review_record_sha256": "5e5fea3e7c6a8d086071a60d06b221fb588d4c2e4ea0b761fa2c2b27104937ad",
+   "archive_files": {
+    "index.html": "5c715a68249d538d1e8f156e16876bd2524d40b481ecdee3cd563a7d13158ad7",
+    "scene-barrier-box.js": "152d6beb4f1cc82c750c80299577045c9a910c0e4575bee254ead3f9bb583b19",
+    "scene-barrier-box.json": "8b14583c47741097bd5f486ece310b14095bd258388807e7e64b42c052abda49"
    }
   },
   {
@@ -775,7 +1188,7 @@
    "problems": [],
    "review_record_sha256": "b524b2dcc26313e513497d2b044ba7eb12c9913eb180a4c0ebc88a8b84f6510b",
    "archive_files": {
-    "index.html": "0d72170792dc887d55371ce93d22d6ea95136b3fb613879e5b874d4682325db1",
+    "index.html": "c5fa029414f5c487e8d5e42f10d55ab5c4ae9edddca5a1e62c2d71d05e530ce1",
     "scene-harmonic.js": "1224b6dde47c0b58431b471595d277121d08e6cdce23ac3634e8b29888b31fdf",
     "scene-harmonic.json": "1318c979fe57cf2af46cdf9aaecddcd8b37a79317275adbfed2e072bfceda715"
    }
@@ -802,7 +1215,7 @@
    "problems": [],
    "review_record_sha256": "b0e1d93e9e3287b42ab918c1e5acc4a0fc25d4795f8537f7975f549f7fa27615",
    "archive_files": {
-    "index.html": "925ae440ebd5d0db5a1163430fd8c1966d63a62b09fd1de90cbbfc5c834461a0",
+    "index.html": "d660f346557fe6cff83824b0c72dd97805f87f961babcdc95e69ddc868e1fe38",
     "scene-double-delta.js": "cba62d1cf583dafa432b845b5c5b98b57c397aafb7fc6f935e45ea54a7f6cad0",
     "scene-double-delta.json": "fb15c335a5dbaa09c5a20fdf0d71423aef956121d4e9c8c50296b5f24b8dbcde"
    }
@@ -829,9 +1242,36 @@
    "problems": [],
    "review_record_sha256": "fc1394598264e5a0c81575a47596d243d2fa931e11892cf2fa07092f4a5b866a",
    "archive_files": {
-    "index.html": "c03998751c9936fa6f994a9a0465b2607ce0d00029bb724d929385cfc701fe62",
+    "index.html": "6082a3f5c14439043616d29c26a7bf91fd672cb68ca1f2a6be21c4d1abbba987",
     "scene-morse.js": "0b92a3f12a8887dbc36ad026b9a5b5fa3482262d55a00a18c82ef463985b71d3",
     "scene-morse.json": "c580ca5864dccea472311c26458661ca1d4eb88e10218e51d81fb4d671482366"
+   }
+  },
+  {
+   "slug": "toy-free-electron",
+   "section": "climb",
+   "origin": "rfwb",
+   "title": "The free electron",
+   "source": "tools/research/web/toy-free-electron.html",
+   "files": {
+    "scene-free-electron.json": {
+     "from": "build/papers/toys-2026-11-30/scene-free-electron.json",
+     "sha256": "a201af9528040cb0df6da7f1e95235a296cadcdcca10385bd56a26e6c45a0250",
+     "bytes": 65663,
+     "agreement": "passed (agreement-free-electron.json)",
+     "hosted": "beside the page"
+    }
+   },
+   "review": {
+    "status": "passed",
+    "record": "reviews/toy-free-electron.md"
+   },
+   "problems": [],
+   "review_record_sha256": "70e9721e9d28493c17eabba4311115ebe482dbccbcbac4d218379958284f98ab",
+   "archive_files": {
+    "index.html": "cb92b2d6ad222dca7d669d99df38af1c3d56b26b046a6b9803abf3b3b7013a3a",
+    "scene-free-electron.js": "768506025fc44446cfc30c2dbd90b391295d3afdc2d41c10f69c5b5f85ad8165",
+    "scene-free-electron.json": "a201af9528040cb0df6da7f1e95235a296cadcdcca10385bd56a26e6c45a0250"
    }
   },
   {
@@ -856,7 +1296,7 @@
    "problems": [],
    "review_record_sha256": "70ac09d77f457d5b6cf335a092ecd945c8583219877eb79df574a6ee3dd44da1",
    "archive_files": {
-    "index.html": "549ea5f0c358abc930fbcf99c6c0234d0e9b29cb453b9fedb7719e2267b799c9",
+    "index.html": "4f1b1a5b78b44ccd2e02537bd2c9fb71282bc68199c456b8de0ca7f28f3e7060",
     "scene-ab-ring.js": "1dbccc27cf56f0bd0fbc182d15530ec8c1b2ba1441740825b7a4cf6382e87f98",
     "scene-ab-ring.json": "65ad5ecfc822d9e2d3a3d2083ec60bcd23d3e9131fcd467867acdb6e7a4db049"
    }
@@ -1865,6 +2305,32 @@
    }
   },
   {
+   "slug": "action-balance",
+   "section": "action",
+   "origin": "qtaim",
+   "title": "What does the principle of stationary action give for a region of a molecule, and what does it leave open?",
+   "source": "site/articles/action-balance.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/action-balance.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "selector",
+   "section": "atoms",
+   "origin": "qtaim",
+   "title": "What decides where one atom in a molecule ends and the next begins?",
+   "source": "site/articles/selector.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/selector.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "qa-functional-group",
    "section": "climb",
    "origin": "qtaim",
@@ -1874,6 +2340,32 @@
    "review": {
     "status": "passed",
     "record": "reviews/qa-functional-group.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-dmrg-qtaim",
+   "section": "climb",
+   "origin": "qtaim",
+   "title": "What is the connection of DMRG methods to atoms in molecules?",
+   "source": "site/articles/research-dmrg-qtaim.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-dmrg-qtaim.md"
+   },
+   "problems": []
+  },
+  {
+   "slug": "research-gold-solid",
+   "section": "climb",
+   "origin": "qtaim",
+   "title": "What is the electron-density topology of face-centered cubic gold?",
+   "source": "site/articles/research-gold-solid.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/research-gold-solid.md"
    },
    "problems": []
   },
@@ -1904,6 +2396,19 @@
    "problems": []
   },
   {
+   "slug": "qa-lean",
+   "section": "questions",
+   "origin": "qtaim",
+   "title": "Can everything here be proven with Lean?",
+   "source": "site/articles/qa-lean.html",
+   "files": {},
+   "review": {
+    "status": "passed",
+    "record": "reviews/qa-lean.md"
+   },
+   "problems": []
+  },
+  {
    "slug": "essay-bader-woodward-hoffmann",
    "section": "essays",
    "origin": "qtaim",
@@ -1917,5 +2422,5 @@
    "problems": []
   }
  ],
- "text_pages": 55
+ "text_pages": 89
 }

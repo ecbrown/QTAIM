@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>The Cioslowski–Karwowski Observation on the Dirac Lagrangian and What It Leaves Open for Atoms in Molecules · AIM</title>
+<meta name="description" content="Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell, what Zapata-Escobar and Maldonado (2025) attribute to Cioslowski and Karwowski for the Dirac Hamiltonian, what the selector postulate supplies in its place, and four related physical and algebraic treatments across ℒchem." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/" aria-current="page">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../glossary/">Glossary</a><a href="../text/commentary-cioslowski-dirac/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../action/">← The action and its balance laws</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Relativistic Foundations of ℒ<sub>chem</sub></div>
+  <h1>The Cioslowski–Karwowski Observation on the Dirac Lagrangian and What It Leaves Open for Atoms in Molecules</h1>
+  <p class="lede">What follows for atoms in molecules when the first-order Dirac Lagrangian vanishes on shell? Zapata-Escobar and Maldonado (2025) report in their abstract that Cioslowski and Karwowski (2001) showed that, for the Dirac Hamiltonian, the total Lagrangian density is zero at every point, so that no partition into basins follows from it. The chapter itself was not read for this page. This page derives the corresponding statement for the symmetric four-component Dirac Lagrangian density: because Dirac's kinetic operator is first order in spatial derivatives rather than second order, the density vanishes at every point on shell, and its regional boundary variation vanishes across <i>every</i> closed surface in a stationary state. This is a structural difference between Schrödinger and Dirac kinematics. The first-order Dirac matter action takes the value zero on every region on which <math><mi>ψ</mi></math> is a differentiable solution of Dirac's equation, so it does not choose among regions, while the balance laws it implies hold for every region. The <a href="../glossary/#selector">selector postulate</a> chooses them: with its default selector, the atoms are the basins of the electron number density <math><mrow><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> in the rest frame of the nuclei, which for the nonrelativistic density are Bader's atoms. This page states the observation for the step from the Born–Oppenheimer Lagrangian density <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> to the Dirac–Maxwell chemical Lagrangian density <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, notes its connection to relativistic no-pair localization, and examines four related treatments, separating what is established from what remains open.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#intro">Introduction: The Cioslowski–Karwowski observation and no-pair nonlocality</a></li>
+    <li><a href="#sec1">Two-component folding (exact two-component and zeroth-order regular approximation) and picture-change accounting</a></li>
+    <li><a href="#sec2">Second-order squared Dirac and Dirac–Kähler Lagrangian structures</a></li>
+    <li><a href="#sec3">Hestenes spacetime algebra and the osmotic Madelung connection</a></li>
+    <li><a href="#sec4">Real-space Fock factorization, partial traces, and Maxwell field partitioning</a></li>
+    <li><a href="#conc">Conclusion: How the four treatments relate to the selector postulate</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="intro">
+  <h2>Introduction: The Cioslowski–Karwowski Observation and No-Pair Nonlocality</h2>
+  <p>In <a href="../bo-spine/">Bader's atoms and Schwinger's action principle</a>, Schrödinger's kinetic energy density <math><mrow><mi>G</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><mo>∇</mo><mi>Ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math>
+    and Laplacian kinetic density <math><mrow><mi>K</mi><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>Ψ</mi><mo lspace="0" rspace="0">*</mo></msup><msup><mo>∇</mo><mn>2</mn></msup><mi>Ψ</mi><mo stretchy="false">)</mo></mrow></math>
+    differ by a real second-order divergence, <math><mrow><mi>K</mi><mo>−</mo><mi>G</mi><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>.
+    Over a region its integral is a boundary term in the flux of <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math>; the zero-flux condition
+    <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>
+    on every patch of the boundary surface, which holds on the boundary of every basin of the gradient flow of <math><mi>ρ</mi></math>, makes it vanish.
+    Now compare the symmetrized four-component Dirac Lagrangian density for an electron spinor <math><mi>ψ</mi></math> in electromagnetic potentials <math><mrow><mo stretchy="false">(</mo><mi>φ</mi><mo>,</mo><mi>𝐀</mi><mo stretchy="false">)</mo></mrow></math> with <math><mrow><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mo>∇</mo><mo>+</mo><mi>𝐀</mi><mo>/</mo><mi>c</mi></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Symmetrized four-component Dirac matter Lagrangian density ℒ<sub>D</sub>(<b>r</b>, <i>t</i>)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>ℒ</mi><mi>D</mi></msub>
+        <mo>=</mo>
+        <munder>
+          <munder>
+            <mrow><mfrac><mi>i</mi><mn>2</mn></mfrac><mrow><mo stretchy="false">[</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo stretchy="false">)</mo><mo>−</mo><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">)</mo><mi>ψ</mi><mo stretchy="false">]</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>symmetrized time derivative</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow><mrow><mo>{</mo><mfrac><mrow><mi>i</mi><mi>c</mi></mrow><mn>2</mn></mfrac><mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mo>∇</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">)</mo><mo>⋅</mo><mi>𝛂</mi><mi>ψ</mi><mo>−</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>𝛂</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mo>+</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">(</mo><mi>𝛂</mi><mo>⋅</mo><mi>𝐀</mi><mo stretchy="false">)</mo><mi>ψ</mi><mo>}</mo></mrow></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>first-order Dirac kinetic &amp; A coupling</mtext>
+        </munder>
+        <mo>−</mo>
+        <munder>
+          <munder>
+            <mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mrow><mo stretchy="false">[</mo><mo stretchy="false">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mi>φ</mi><mo stretchy="false">]</mo></mrow><mi>ψ</mi></mrow>
+            <mo stretchy="true">&#x23DF;</mo>
+          </munder>
+          <mtext>rest-mass shift &amp; scalar potential</mtext>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Applying step-by-step integration by parts over a finite region <math><msub><mi>Ω</mi><mi>A</mi></msub></math> (matching <math><mrow><mi>𝐮</mi><mo>=</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>𝛂</mi></mrow></math> and <math><mrow><mi>v</mi><mo>=</mo><mi>δ</mi><mi>ψ</mi></mrow></math>, alongside <math><mrow><mi>𝐮</mi><mo>=</mo><mi>𝛂</mi><mi>ψ</mi></mrow></math> and <math><mrow><mi>v</mi><mo>=</mo><mi>δ</mi><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup></mrow></math> in <math><mrow><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>𝐮</mi><mo>⋅</mo><mo stretchy="false">(</mo><mo>∇</mo><mi>v</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>v</mi><mo stretchy="false">(</mo><mi>𝐮</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>−</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>v</mi><mo stretchy="false">(</mo><mo>∇</mo><mo>⋅</mo><mi>𝐮</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>) exposes three immediate facts:</p>
+
+  <ol class="math-steps">
+    <li><b>Pointwise vanishing on shell (attributed to Cioslowski and Karwowski 2001):</b> when <math><mi>ψ</mi></math> satisfies Dirac's equation <math><mrow><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo>=</mo><mo stretchy="false">[</mo><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo>+</mo><mo stretchy="false">(</mo><mi>β</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mi>φ</mi><mo stretchy="false">]</mo><mi>ψ</mi></mrow></math> and <math><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup></math> satisfies its conjugate, adding the two halves gives <math><mrow><msub><mi>ℒ</mi><mi>D</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math> at every point <math><mi>𝐫</mi></math>. Unlike <math><mrow><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math>, no real Laplacian density survives.</li>
+    <li><b>Current-only Hermiticity defect:</b> across <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>, the Hermiticity defect of <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> on <math><mi>ψ</mi></math> is <math><mrow><mo>−</mo><mi>i</mi><mi>c</mi><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mo stretchy="false">(</mo><mi>𝛂</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mo>−</mo><mi>i</mi><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mi>𝐣</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math>. In any stationary state, <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mn>0</mn></mrow></math>, so this surface integral vanishes for <i>every</i> closed surface <math><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math> and singles out none.</li>
+    <li><b>Unique continuation in a semibounded spectral subspace (Bär and Strohmaier 2001):</b> for a Dirac-type operator on a connected Riemannian manifold with a self-adjoint extension, an <math><msup><mi>L</mi><mn>2</mn></msup></math> section in a closed invariant subspace on which the extension is semibounded cannot vanish on a nonempty open set unless it vanishes everywhere (<a href="https://arxiv.org/abs/math-ph/0004002">primary text</a>). For the free one-particle Dirac operator this applies to its positive-energy subspace. Thus, if a nonzero positive-energy state is sharply truncated to a proper region with nonempty open exterior and the truncation is nonzero, the truncated state cannot remain entirely in the positive-energy subspace. This is qualitative: the theorem gives no magnitude or spatial profile for the negative-energy component and establishes no Compton-scale collar.</li>
+  </ol>
+
+  <figure class="diagram-box">
+    <svg viewBox="0 0 680 220" role="img" aria-label="Comparison between the second-order nonrelativistic kinetic difference for a zero-flux surface and first-order Dirac current conservation, which selects no surface">
+      <rect x="8" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <rect x="350" y="8" width="322" height="204" rx="8" fill="var(--inset)" stroke="var(--rule)"/>
+      <text x="169" y="32" text-anchor="middle" fill="var(--cm)" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">Second-order Schrödinger and two-component (ℒ<tspan dy="3" font-size="72%">BO</tspan><tspan dy="-3">​</tspan>)</text>
+      <circle cx="95" cy="115" r="5.5" fill="var(--cm)"/>
+      <circle cx="245" cy="115" r="5.5" fill="var(--cm)"/>
+      <line x1="95" y1="115" x2="245" y2="115" stroke="var(--fg)" stroke-width="1.8"/>
+      <path d="M 170 46 L 170 184" stroke="var(--atom)" stroke-width="2.8"/>
+      <text x="169" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">G − K = ¼∇²ρ; ∇ρ · n_A = 0 ⇒ G(Ω) = K(Ω)</text>
+      <text x="169" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">S_AB: a zero-flux surface, ∇ρ · n = 0</text>
+      <text x="511" y="32" text-anchor="middle" fill="var(--charge)" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600">First-order Dirac (Cioslowski–Karwowski)</text>
+      <circle cx="437" cy="115" r="5.5" fill="var(--cm)"/>
+      <circle cx="587" cy="115" r="5.5" fill="var(--cm)"/>
+      <path d="M 511 46 L 511 184" stroke="var(--charge)" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <ellipse cx="437" cy="115" rx="28" ry="42" fill="none" stroke="var(--diff)" stroke-width="1.5"/>
+      <text x="511" y="64" text-anchor="middle" fill="var(--muted)" font-family="Inter, sans-serif" font-size="11">∇·j = 0 ⇒ ∮ j·n dS = 0 on every closed surface</text>
+      <text x="511" y="199" text-anchor="middle" fill="var(--fg)" font-family="Inter, sans-serif" font-size="11.5">ℒ_D = 0 on shell; no surface selected</text>
+    </svg>
+    <figcaption><b>Why first-order kinematics differs from second-order kinematics:</b> in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math> (left), two spatial derivatives create a real Laplacian difference <math><mrow><mi>G</mi><mo>−</mo><mi>K</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math>, whose integral over a region vanishes when the zero-flux condition <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> holds. In standard four-component Dirac theory (right), the on-shell first-order matter Lagrangian vanishes, while stationary current conservation gives zero integrated current flux for every closed surface; neither statement selects a unique surface.</figcaption>
+  </figure>
+
+  <p>The observation does not prevent atoms from being defined in relativistic chemistry: the selector postulate defines them, and no four-component surface law is derived here from the first-order action. Four related treatments show how relativistic quantum chemistry and <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> recover atomic structure and energetics.</p>
+</section>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Two-Component Folding (Exact Two-Component, <code>X2C</code>, and Zeroth-Order Regular Approximation, <code>ZORA</code>) and Picture-Change Accounting</h2>
+  <p>At chemical energy scales (<math><mrow><mrow><mo stretchy="false">|</mo><mi>E</mi><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">|</mo></mrow><mo>≪</mo><mn>2</mn><msup><mi>c</mi><mn>2</mn></msup></mrow></math>), eliminating or decoupling the small spinor component expresses the positive-energy dynamics in terms of a two-component spinor <math><msub><mi>ϕ</mi><mtext>2c</mtext></msub></math> governed by a <i>second-order</i> kinetic operator. In scalar-relativistic zero-order regular approximation (<code>SR-ZORA</code>), for instance, the kinetic operator takes the divergence form <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mi>𝐩</mi><mo>⋅</mo><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mi>𝐩</mi></mrow></math> with positive scalar weight <math><mrow><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>V</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>2</mn><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo>&gt;</mo><mn>0</mn></mrow></math>:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Scalar two-component kinetic difference (Anderson and Ayers 2011)</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>G</mi><mtext>ZORA</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>−</mo>
+        <msub><mi>K</mi><mtext>ZORA</mtext></msub><mrow><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow>
+        <mo>=</mo>
+        <mfrac><mn>1</mn><mn>4</mn></mfrac>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub>
+        <munder>
+          <munder><mrow><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>positive relativistic mass factor</mtext>
+        </munder>
+        <mspace width="0.15em"/>
+        <munder>
+          <munder><mrow><mrow><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>ρ</mi><mtext>2c</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mrow><mtext>vanishes on ∇</mtext><msub><mi>ρ</mi><mtext>2c</mtext></msub><mtext> · </mtext><msub><mi>n</mi><mtext>A</mtext></msub><mtext> = 0</mtext></mrow>
+        </munder>
+      </mrow>
+    </math>
+  </div>
+
+  <p>As Anderson and Ayers (2011) demonstrated, because <math><mrow><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow></math> everywhere, pointwise <math><mrow><mo>∇</mo><msub><mi>ρ</mi><mtext>2c</mtext></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math> cancels the regional boundary term just as in <math><msub><mi>ℒ</mi><mtext>BO</mtext></msub></math>. Two points of bookkeeping accompany this treatment:</p>
+  <ol class="math-steps">
+    <li><b>Picture-change transformation:</b> near heavy nuclei, the two-component density <math><mrow><msub><mi>ρ</mi><mtext>2c</mtext></msub><mo>=</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>ϕ</mi><mtext>2c</mtext></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> differs from the four-component charge density <math><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> unless the basin indicator itself is unitary-transformed via <math><mrow><msup><mi>U</mi><mo lspace="0" rspace="0">†</mo></msup><msub><mover><mi>Θ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>U</mi></mrow></math> in exact two-component (<code>X2C</code>) theory (Kellö and Sadlej 1998; Mastalerz, Lindh, and Reiher 2008; Dyall and Fægri 2007).</li>
+    <li><b>Spin–orbit couplings:</b> when full <math><mrow><mi>𝛔</mi><mo>⋅</mo><mi>𝐩</mi><mspace width="0.1em"/><mi>K</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>𝛔</mi><mo>⋅</mo><mi>𝐩</mi></mrow></math> spin–orbit terms are retained, antisymmetric spin-current boundary terms enter alongside <math><mrow><mi>K</mi><mo>∇</mo><msub><mi>ρ</mi><mtext>2c</mtext></msub></mrow></math> (with spin–orbit coupling, QTAIM atoms of the two-component density are used as a practical convention by Pilmé et al. 2014; the general Lagrangian framework is that of Anderson and Ayers 2018).</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Second-Order Squared Dirac and Dirac–Kähler Lagrangian Structures</h2>
+  <p>The second-order Laplacian disappears in passing from Schrödinger to Dirac because Dirac factored the second-order relativistic wave operator into a first-order matrix square root. Squaring the covariant Dirac operator (the Kramers–Feynman–Gell-Mann second-order Dirac equation, or its differential-form counterpart <math><mrow><msup><mrow><mo stretchy="false">(</mo><mi>d</mi><mo>−</mo><mi>δ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></math> in Kähler–Atiyah geometric calculus) restores a genuine second-order spatial derivative directly on four-component spinors. For static fields and a stationary state, with <math><msub><mi>E</mi><mtext>rel</mtext></msub></math> the stationary-state energy including the rest energy <math><msup><mi>c</mi><mn>2</mn></msup></math>, <math><mrow><mi>𝐄</mi><mo>=</mo><mo>−</mo><mo>∇</mo><mi>φ</mi></mrow></math>, <math><mrow><mi>𝐁</mi><mo>=</mo><mo>∇</mo><mo>×</mo><mi>𝐀</mi></mrow></math> and <math><mi>𝚺</mi></math> the four-component spin matrix <math><mrow><mtext>diag</mtext><mo stretchy="false">(</mo><mi>𝛔</mi><mo>,</mo><mi>𝛔</mi><mo stretchy="false">)</mo></mrow></math>, it reads:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Second-order Kramers–Feynman–Gell-Mann identity on stationary Dirac spinors</span>
+    <math display="block">
+      <mrow>
+        <mrow><mo>[</mo>
+          <munder>
+            <munder><msup><mi>𝛑</mi><mn>2</mn></msup><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>second-order kinetic operator</mtext>
+          </munder>
+          <mo>+</mo>
+          <munder>
+            <munder><mrow><mfrac><mn>1</mn><mi>c</mi></mfrac><mi>𝚺</mi><mo>⋅</mo><mi>𝐁</mi><mo>−</mo><mfrac><mi>i</mi><mi>c</mi></mfrac><mi>𝛂</mi><mo>⋅</mo><mi>𝐄</mi></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+            <mtext>Pauli–Zeeman &amp; spin–electric coupling</mtext>
+          </munder>
+        <mo>]</mo></mrow>
+        <mi>ψ</mi>
+        <mo>=</mo>
+        <mfrac><mrow><msup><mrow><mo stretchy="false">(</mo><msub><mi>E</mi><mtext>rel</mtext></msub><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mi>c</mi><mn>4</mn></msup></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac>
+        <mi>ψ</mi>
+      </mrow>
+    </math>
+  </div>
+
+  <p>The identity follows from the stationary Dirac equation <math><mrow><mi>M</mi><mi>ψ</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>E</mi><mtext>rel</mtext></msub><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo><mi>ψ</mi></mrow></math>, where <math><mrow><mi>M</mi><mo>=</mo><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo>+</mo><mi>β</mi><msup><mi>c</mi><mn>2</mn></msup></mrow></math>. Applying <math><mi>M</mi></math> to both sides gives <math><mrow><msup><mi>M</mi><mn>2</mn></msup><mi>ψ</mi><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>E</mi><mtext>rel</mtext></msub><mo>+</mo><mi>φ</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mi>ψ</mi><mo>+</mo><mi>i</mi><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝐄</mi><mspace width="0.1em"/><mi>ψ</mi></mrow></math>, because the commutator of <math><mrow><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi></mrow></math> with <math><mi>φ</mi></math> is <math><mrow><mo>−</mo><mi>i</mi><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mo>∇</mo><mi>φ</mi><mo>=</mo><mi>i</mi><mi>c</mi><mspace width="0.1em"/><mi>𝛂</mi><mo>⋅</mo><mi>𝐄</mi></mrow></math>. On the other hand, <math><mrow><msup><mi>M</mi><mn>2</mn></msup><mo>=</mo><msup><mi>c</mi><mn>2</mn></msup><msup><mrow><mo stretchy="false">(</mo><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>c</mi><mn>4</mn></msup></mrow></math>, because <math><mi>𝛂</mi></math> anticommutes with <math><mi>β</mi></math>, and <math><mrow><msup><mrow><mo stretchy="false">(</mo><mi>𝛂</mi><mo>⋅</mo><mi>𝛑</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>=</mo><msup><mi>𝛑</mi><mn>2</mn></msup><mo>+</mo><mi>i</mi><mi>𝚺</mi><mo>⋅</mo><mo stretchy="false">(</mo><mi>𝛑</mi><mo>×</mo><mi>𝛑</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mi>𝛑</mi><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mi>c</mi></mfrac><mi>𝚺</mi><mo>⋅</mo><mi>𝐁</mi></mrow></math>, because <math><mrow><msub><mi>α</mi><mi>i</mi></msub><msub><mi>α</mi><mi>j</mi></msub><mo>=</mo><msub><mi>δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>+</mo><mi>i</mi><msub><mi>ε</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub><msub><mi>Σ</mi><mi>k</mi></msub></mrow></math> and <math><mrow><mi>𝛑</mi><mo>×</mo><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mi>𝐁</mi><mo>/</mo><mi>c</mi></mrow></math>. Equating the two forms of <math><mrow><msup><mi>M</mi><mn>2</mn></msup><mi>ψ</mi></mrow></math> and dividing by <math><msup><mi>c</mi><mn>2</mn></msup></math> gives the identity.</p>
+
+  <p>Let <math><mrow><mi>𝐃</mi><mo>=</mo><mo>∇</mo><mo>+</mo><mi>i</mi><mi>𝐀</mi><mo>/</mo><mi>c</mi></mrow></math>, so that <math><mrow><mi>𝛑</mi><mo>=</mo><mo>−</mo><mi>i</mi><mi>𝐃</mi></mrow></math> and <math><mrow><msup><mi>𝛑</mi><mn>2</mn></msup><mo>=</mo><mo>−</mo><msup><mi>𝐃</mi><mn>2</mn></msup></mrow></math>. Then <math><mrow><mo>∇</mo><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>𝐃</mi><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math>, and a second derivative gives <math><mrow><msup><mo>∇</mo><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><msup><mrow><mo stretchy="false">|</mo><mi>𝐃</mi><mi>ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>2</mn><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><msup><mi>𝐃</mi><mn>2</mn></msup><mi>ψ</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><msup><mrow><mo stretchy="false">|</mo><mi>𝛑</mi><mi>ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>2</mn><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><msup><mi>𝛑</mi><mn>2</mn></msup><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math>, with sums over the four components. For the kinetic densities <math><mrow><msub><mi>G</mi><mi>D</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><msup><mrow><mo stretchy="false">|</mo><mi>𝛑</mi><mi>ψ</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> and <math><mrow><msub><mi>K</mi><mi>D</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mtext>Re</mtext><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><msup><mi>𝛑</mi><mn>2</mn></msup><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math> this is <math><mrow><msub><mi>G</mi><mi>D</mi></msub><mo>−</mo><msub><mi>K</mi><mi>D</mi></msub><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo></mrow></math>, the counterpart of <math><mrow><mi>K</mi><mo>−</mo><mi>G</mi><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> in the introduction: a gauge-invariant four-component Laplacian difference, whose integral over <math><msub><mi>Ω</mi><mi>A</mi></msub></math> is the flux <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><mo>∇</mo><mo stretchy="false">(</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi></mrow></math> and which reduces to Bader's <math><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msup><mo>∇</mo><mn>2</mn></msup><mi>ρ</mi></mrow></math> as <math><mrow><mi>c</mi><mo>→</mo><mi>∞</mi></mrow></math>. Relatedly, Zapata-Escobar and Maldonado (2025, 2026; abstracts only) report relativistic basins from a modified Dirac Hamiltonian, which differs from the Dirac Hamiltonian in a block-diagonal metric matrix and has a total Lagrangian density that does not vanish, and from a new Dirac-based Lagrangian density that yields a zero-flux condition. Second-order Dirac and Dirac–Kähler variational principles need care: because the non-Hermitian spin–electric coupling <math><mrow><mo stretchy="false">(</mo><mo>−</mo><mi>i</mi><mo>/</mo><mi>c</mi><mo stretchy="false">)</mo><mi>𝛂</mi><mo>⋅</mo><mi>𝐄</mi></mrow></math> requires metric pairing with <math><msub><mi>γ</mi><mn>0</mn></msub></math> (<math><mrow><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mo>=</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><msub><mi>γ</mi><mn>0</mn></msub></mrow></math>) rather than bare <math><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup></math>, whether a four-component second-order action selects <math><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> or <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> without an added divergence is examined for particular actions in the <a href="../research-dirac-surfaces/">Dirac surface derivation</a>.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Hestenes Spacetime Algebra and the Osmotic Madelung Connection</h2>
+  <p>The gradient <math><mrow><mo>∇</mo><mi>ρ</mi></mrow></math> does not appear explicitly in the Dirac current <math><mrow><mi>𝐣</mi><mo>=</mo><mi>c</mi><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>𝛂</mi><mi>ψ</mi></mrow></math>; Gordon's decomposition and Hestenes's spacetime-algebra (<code>STA</code>) polar decomposition show why, geometrically. Writing the four-spinor in <math><msub><mi>Cl</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn></mrow></msub></math> wherever <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>≠</mo><mn>0</mn></mrow></math> as <math><mrow><mi>ψ</mi><mo>=</mo><msubsup><mi>ρ</mi><mtext>proper</mtext><mrow><mn>1</mn><mo>/</mo><mn>2</mn></mrow></msubsup><msup><mi>e</mi><mrow><mi>I</mi><mi>β</mi><mo>/</mo><mn>2</mn></mrow></msup><mi>R</mi></mrow></math> (with Lorentz-scalar proper density <math><mrow><msub><mi>ρ</mi><mtext>proper</mtext></msub><mo>=</mo><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo><mo>=</mo><msqrt><mrow><msup><mrow><mo stretchy="false">(</mo><msup><mi>J</mi><mn>0</mn></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><mi>𝐣</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>/</mo><msup><mi>c</mi><mn>2</mn></msup></mrow></msqrt></mrow></math>, Yvon–Takabayasi angle <math><mi>β</mi></math>, and Lorentz rotor <math><mi>R</mi></math>; Doran and Lasenby 2003, ch. 8) separates two physically distinct velocity fields that first-order <math><msub><mi>ℒ</mi><mi>D</mi></msub></math> folds together:</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Conformal Madelung connection &amp; Lorentz relation between |J| and J⁰ = ψ†ψ</span>
+    <math display="block">
+      <mrow>
+        <msubsup><mi>A</mi><mi>k</mi><mtext>Mad</mtext></msubsup>
+        <mo>=</mo>
+        <munder>
+          <munder><mrow><mo>−</mo><mrow><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>k</mi></msub><mo>ln</mo><mi>ρ</mi><mo stretchy="false">)</mo></mrow><mspace width="0.1em"/><msub><mi>E</mi><mtext>dil</mtext></msub></mrow><mo stretchy="true">&#x23DF;</mo></munder>
+          <mrow><mtext>osmotic dilation slot (n · </mtext><msub><mi>u</mi><mtext>osm</mtext></msub><mtext> = 0 ⇔ ∇ρ · n = 0)</mtext></mrow>
+        </munder>
+        <mo>+</mo>
+        <munder>
+          <munder><msub><mi>Ω</mi><mi>k</mi></msub><mo stretchy="true">&#x23DF;</mo></munder>
+          <mtext>convective phase &amp; spin-vorticity slot</mtext>
+        </munder>
+        <mo>,</mo><mspace width="1.0em"/>
+        <mfrac><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></mfrac>
+        <mo>=</mo>
+        <msqrt><mrow><mn>1</mn><mo>−</mo><mfrac><msubsup><mi>v</mi><mtext>Bohm</mtext><mn>2</mn></msubsup><msup><mi>c</mi><mn>2</mn></msup></mfrac></mrow></msqrt>
+      </mrow>
+    </math>
+  </div>
+
+  <p>In the spatial Maurer–Cartan connection <math><mrow><msubsup><mi>A</mi><mi>k</mi><mtext>Mad</mtext></msubsup><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>k</mi></msub><mi>V</mi><mo stretchy="false">)</mo><mover accent="true"><mi>V</mi><mo>˜</mo></mover></mrow></math> of the Madelung dilation-rotor versor <math><mi>V</mi></math>, the dilation bivector <math><msub><mi>E</mi><mtext>dil</mtext></msub></math> commutes with every spatial spin rotation, isolating the osmotic velocity <math><mrow><msub><mi>𝐮</mi><mtext>osm</mtext></msub><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>2</mn><mo stretchy="false">)</mo><mo>∇</mo><mo>ln</mo><mi>ρ</mi></mrow></math> from the conserved Dirac guiding velocity <math><mrow><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub><mo>=</mo><mi>𝐣</mi><mo>/</mo><msup><mi>J</mi><mn>0</mn></msup></mrow></math>. Zero osmotic flux <math><mrow><msub><mi>𝐧</mi><mi>A</mi></msub><mo>⋅</mo><msub><mi>𝐮</mi><mtext>osm</mtext></msub><mo>=</mo><mn>0</mn></mrow></math> is identically <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo>=</mo><mn>0</mn></mrow></math>. With <math><mi>ρ</mi></math> the nuclear-frame number density <math><mrow><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math>, this is the zero-flux condition of the J<sup>0</sup> surface; with <math><mi>ρ</mi></math> the Lorentz-scalar <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math>, it is the zero-flux condition of the modulus surface. The two fields differ where the total current does not vanish. In a closed shell of Kramers pairs, with no magnetic field, time reversal gives each orbital a partner with the same <math><mrow><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi></mrow></math> and, at every point, the opposite current density. The total current then vanishes at every point, so <math><mrow><mrow><mo stretchy="false">|</mo><msub><mi>J</mi><mtext>tot</mtext></msub><mo stretchy="false">|</mo></mrow><mo>=</mo><msubsup><mi>J</mi><mtext>tot</mtext><mn>0</mn></msubsup><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msubsup><mi>ψ</mi><mi>i</mi><mo lspace="0" rspace="0">†</mo></msubsup><msub><mi>ψ</mi><mi>i</mi></msub></mrow></math>, and the two fields and their surfaces coincide. One electron in a state of definite <math><mrow><msub><mi>m</mi><mi>j</mi></msub><mo>=</mo><mo>+</mo><mn>1</mn><mo>/</mo><mn>2</mn></mrow></math> has a current, and the two fields differ off the bond axis. A study of one-electron Dirac dimers from hydrogen (<math><mrow><mi>Z</mi><mo>=</mo><mn>1</mn></mrow></math>) to uranium (<math><mrow><mi>Z</mi><mo>=</mo><mn>92</mn></mrow></math>), <span class="unlinked" title="in review">The Dirac electron in spacetime algebra</span>, puts <math><msup><mi>J</mi><mn>0</mn></msup></math>, <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> and <math><mrow><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi></mrow></math> side by side. By symmetry the midplane is the interatomic surface of all three fields, and the fields differ in <math><msup><mi>R</mi><mo>*</mo></msup></math>, the internuclear distance at which the Laplacian of each field at the midpoint changes sign.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Real-Space Fock Factorization, Partial Traces, and Maxwell Field Partitioning</h2>
+  <p>Even where four-component kinetic variation selects no preferred surface on its own, open-atom physics in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math> is well defined once the selector gives the regions:</p>
+
+  <ol class="math-steps">
+    <li><b>Finite nuclear charge profiles replace point singularities:</b> with point nuclei, Dirac radial functions behave as <math><msubsup><mi>r</mi><mi>A</mi><mrow><mi>γ</mi><mo>−</mo><mn>1</mn></mrow></msubsup></math> (<math><mrow><mi>γ</mi><mo>=</mo><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mrow><mo stretchy="false">(</mo><msub><mi>Z</mi><mi>A</mi></msub><mi>α</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow></math>), producing weak integrable singularities for every <math><mrow><msub><mi>Z</mi><mi>A</mi></msub><mo>&gt;</mo><mn>0</mn></mrow></math> (Kutzelnigg 1989; Dyall and Fægri 2007). Restoring physical Gaussian nuclear charge distributions <math><msub><mi>n</mi><mi>s</mi></msub></math> (Visscher and Dyall 1997, rms radii <math><mrow><mo>∼</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>4</mn></mrow></msup><mspace width="0.1em"/><mtext>bohr</mtext></mrow></math>) yields smooth <math><mrow><mo stretchy="false">(</mo><mn>3</mn><mo>,</mo><mo>−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> nuclear maxima without artificial Compton smoothing kernels.</li>
+    <li><b>Algebraic Fock factorization vs. no-pair states:</b> the unprojected fermion Clifford/CAR field algebra factors exactly over any disjoint real-space partition <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>=</mo><msub><mo>⋃</mo><mi>A</mi></msub><msub><mi>Ω</mi><mi>A</mi></msub></mrow></math>. The positive-energy Furry vacuum/no-pair state generally does not factor across a sharp real-space partition, but atomic populations <math><mrow><mi>N</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><msup><mi>ψ</mi><mo lspace="0" rspace="0">†</mo></msup><mi>ψ</mi><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math>, domain overlap matrices <math><mrow><msub><mi>S</mi><mrow><mi>p</mi><mi>q</mi></mrow></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math>, and two-component partial-trace reduced states <math><msub><mover><mi>ρ</mi><mo lspace="0" rspace="0">^</mo></mover><msub><mi>Ω</mi><mi>A</mi></msub></msub></math> (Martín Pendás and Francisco 2019) remain completely well defined.</li>
+    <li><b>Local Maxwell–Faraday energy partitioning (<a href="../iqa-model/">IQA</a>):</b> in <math><msub><mi>ℒ</mi><mtext>chem</mtext></msub></math>, electrostatic Coulomb attraction/repulsion and magnetic Breit interactions live locally in the Maxwell field density <math><mrow><mo stretchy="false">(</mo><msup><mi>𝐄</mi><mn>2</mn></msup><mo>−</mo><msup><mi>𝐁</mi><mn>2</mn></msup><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>, which integrates cleanly over each basin <math><msub><mi>Ω</mi><mi>A</mi></msub></math> at every <math><mi>Z</mi></math>.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="conc">
+  <h2>Conclusion: How the Four Treatments Relate to the Selector Postulate</h2>
+  <p>Zapata-Escobar and Maldonado (2025) report that Cioslowski and Karwowski showed the total Lagrangian density of the Dirac Hamiltonian to be zero at every point. As shown above, Bader's nonrelativistic kinetic derivation then cannot be copied onto the first-order Dirac Lagrangian: the action gives balance laws for every region and does not choose the regions, and the selector postulate chooses them. The four treatments above show what follows. In two-component relativistic chemistry, second-order kinematics returns, and zero flux of the two-component density again removes the regional boundary term, with explicit picture-change tracking. In four-component Dirac–Maxwell theory, squared-Dirac operators, spacetime-algebra osmotic geometry, and Fock and Maxwell subsystem observables show what carries over unchanged and where <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mo stretchy="false">|</mo><mi>J</mi><mo stretchy="false">|</mo></mrow></math> differ.</p>
+
+  <div class="callout bridge">
+    <b>Companion research paper:</b>
+    <span>Even in second-order nonrelativistic and two-component mechanics, adding a total divergence <math><mrow><mo>∇</mo><mo>⋅</mo><mi>𝐐</mi></mrow></math> to the Lagrangian raises a parallel question—examined next in <a href="../commentary-anderson-ayers-divergence/"><b>The Anderson–Ayers ∇·Q ambiguity and what it leaves open for atoms in molecules →</b></a>.</span>
+  </div>
+</section>
+
+<section class="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), DOI bibliographic record (<code>[record]</code>), or secondary report (<code>[secondhand]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>J. Cioslowski and J. Karwowski, Quantum-mechanical theory of atoms in molecules: a relativistic formulation, in <i>Fundamentals of Molecular Similarity</i>, edited by R. Carbó-Dorca, X. Gironés, and P. G. Mezey (Kluwer Academic/Plenum, New York, 2001), pp. 101–112, doi:10.1007/978-1-4757-3273-3_7 <span class="tag">[secondhand]</span>: the publisher's abstract of the chapter does not mention the Dirac Lagrangian, and the result is taken from the abstract of Zapata-Escobar and Maldonado (2025), listed below; C. Bär and A. Strohmaier, <i>Differential Geom. Appl.</i> <b>15</b>, 175 (2001), arXiv:math-ph/0004002 <span class="tag">[read]</span>.</li>
+    <li>J. S. M. Anderson and P. W. Ayers, <i>J. Phys. Chem. A</i> <b>115</b>, 13001 (2011) <span class="tag">[abstract]</span>; J. S. M. Anderson, J. I. Rodríguez, P. W. Ayers, and A. W. Götz, <i>J. Comput. Chem.</i> <b>38</b>, 81 (2017) <span class="tag">[abstract]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Comput. Chem.</i> <b>39</b>, 1051 (2018) <span class="tag">[abstract]</span>; J. Pilmé, E. Renault, F. Bassal, M. Amaouch, G. Montavon, and N. Galland, <i>J. Chem. Theory Comput.</i> <b>10</b>, 4830 (2014) <span class="tag">[abstract]</span>.</li>
+    <li>A. D. Zapata-Escobar and A. F. Maldonado, <i>J. Chem. Phys.</i> <b>163</b>, 024310 (2025), doi:10.1063/5.0268552; <i>J. Chem. Phys.</i> <b>164</b>, 024114 (2026), doi:10.1063/5.0312045; <i>J. Comput. Chem.</i> <b>47</b>, e70538 (2026), doi:10.1002/jcc.70538 <span class="tag">[abstract]</span>; V. Kellö and A. J. Sadlej, <i>Int. J. Quantum Chem.</i> <b>68</b>, 159 (1998) <span class="tag">[record]</span>; M. Mastalerz, R. Lindh, and M. Reiher, <i>Chem. Phys. Lett.</i> <b>465</b>, 157 (2008) <span class="tag">[record]</span>.</li>
+    <li>D. Hestenes, <i>J. Math. Phys.</i> <b>8</b>, 798 (1967) <span class="tag">[record]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, 2003), chs. 8–9 <span class="tag">[read]</span>; W. Kutzelnigg, Generalization of Kato's cusp conditions to the relativistic case, in <i>Aspects of Many-Body Effects in Molecules and Extended Systems</i>, Lecture Notes in Chemistry (Springer, Berlin, 1989), pp. 353–366, doi:10.1007/978-3-642-61330-2_19 <span class="tag">[record]</span>; L. Visscher and K. G. Dyall, <i>At. Data Nucl. Data Tables</i> <b>67</b>, 207 (1997) <span class="tag">[record]</span>; K. G. Dyall and K. Fægri, <i>Introduction to Relativistic Quantum Chemistry</i> (Oxford University Press, 2007) <span class="tag">[record]</span>; A. Martín Pendás and E. Francisco, <i>J. Chem. Theory Comput.</i> <b>15</b>, 1079 (2019) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>AIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../lchem/">← From ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a> · <a href="../commentary-anderson-ayers-divergence/">Next: The Anderson–Ayers ∇·Q Ambiguity →</a></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

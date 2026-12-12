@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From ℒ_BO to ℒ_chem: organizing what gets added step by step</title></head><body><main>
+<header>
+  <div>Introduction · From Schrödinger–Coulomb to Dirac–Maxwell AIM</div>
+  <h1>From <code>ℒ_(BO)</code> to <code>ℒ_(chem)</code>: Organizing What Gets Added Step by Step</h1>
+  <p>Which terms does a chemical calculation add to the clamped-nucleus Schrödinger model, and what does each addition change for the atoms in molecules? <a href="../bo-spine/">Bader&#x27;s atoms and Schwinger&#x27;s action principle</a> told the argument in four steps for the Born–Oppenheimer regime <code>ℒ_(BO)</code>, with clamped point nuclei, nonrelativistic electrons, and zero external fields: a calculation supplies the fields, the action gives balance laws that hold for every region, a selector fixes the atoms, and the atomic properties are integrals over them. Many puzzles in quantum chemistry are resolved only when the physical terms that Born–Oppenheimer leaves out are restored, at the price of richer boundary and field bookkeeping. This page organizes and sorts the chemical Lagrangian density <code>ℒ_(chem)</code> and tells the same four steps for <b>Dirac–Maxwell AIM</b>: the atoms in molecules of relativistic electrons, quantum nuclei and the electromagnetic field.</p>
+</header>
+
+<div>
+  <b>The four steps for ℒ<sub>chem</sub>:</b>
+  <ol>
+    <li><b>The calculation supplies the fields.</b> A quantum-chemistry program computes a state and the fields derived from it: for Dirac electrons the electron number density <code>J^(0) = ψ^(†) ψ</code> and the current, for quantum nuclei the density of each species, and the electromagnetic field <code>(φ, 𝐀, 𝐄, 𝐁)</code>. The program knows nothing about atoms in molecules, and the analysis takes its fields as given.</li>
+    <li><b>The action gives balance laws that hold for every region and does not choose the regions.</b> Varying <code>ℒ_(chem)</code> gives the field equations and, through Noether&#x27;s theorem, balance laws for charge, momentum and energy on any region. The tested regional-value and flux criteria do not determine atoms (see the <a href="../glossary/#stationary-action">principle of stationary action</a> entry of the glossary). With the fields fixed on a neighborhood of the region, the first variation of the regional action under a smooth normal displacement of its boundary is the time integral of the surface integral of the Lagrangian density times the displacement. The symmetrized first-order Lagrangian density of a minimally coupled Dirac field vanishes on solutions (proved in Lean). By that formula the regional action of the Dirac term is then stationary under every variation of the surface; this step is an argument for fields held at their solution, not a theorem proved in Lean. For the Dirac term together with the Maxwell term, the on-shell density is <code>(𝐄^(2) − 𝐁^(2)) / (8 π)</code>. If <code>𝐄^(2) &gt; 𝐁^(2)</code> on a candidate surface throughout the time interval, a smooth outward displacement can change the regional action, so that surface is not stationary. This applies to a basin boundary of <code>J^(0)</code> if it satisfies that condition. This conditional argument holds with the fields fixed at their solution; it is not proved in Lean and does not exclude every candidate surface. The Schrödinger-type terms of the quantum nuclei in ℒ<sub>chem</sub> are not covered, since their densities on shell need not vanish. No general impossibility theorem for boundary selection by the full action is claimed.</li>
+    <li><b>The selector fixes the atoms.</b> The selector postulate takes the electron number density <code>J^(0) = ψ^(†) ψ</code> in the rest frame of the nuclei. Its charge is the electron source in Maxwell&#x27;s equations, which motivates the choice; the choice is a postulate, not a result derived from the action. The atoms are the basins of the gradient flow of <code>J^(0)</code>, labeled by its maxima, nuclear or not. Under the hypotheses given in the <a href="../glossary/#determination">glossary</a> the basins are fixed up to a set of zero volume (the determination theorem). The same rule applied to the nonrelativistic electron density <code>ρ</code> in the place of <code>J^(0)</code> gives Bader&#x27;s atoms; that the basins converge as <code>c → ∞</code> is not proved. For a calculation with several kinds of particle, the mass-weighted density <code>Γ_(MC)</code> is a candidate selector.</li>
+    <li><b>The atomic properties are integrals over the atoms.</b> The sum of the populations minus the number of electrons measures the closure of the populations. For the nonrelativistic density, the atomic Lagrangian <code>L (Ω)</code>, the difference between the two regional kinetic energies, is zero on an exact zero-flux basin, so it measures the numerical error of the partition and the integration; the integral of the full chemical Lagrangian density over a basin need not vanish. These quantities are reported as computed and are never forced to zero.</li>
+  </ol>
+</div>
+
+<nav>
+  <b>Sections of this page</b>
+  <ol>
+    <li><a href="#ch1">Anchor: calligraphic density ℒ<sub>BO</sub>(r, t) vs. space-integrated L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV</a></li>
+    <li><a href="#ch2">The full chemical Lagrangian density ℒ<sub>chem</sub>(r, t) with every piece named</a></li>
+    <li><a href="#ch3">Sorted stepwise additions to ℒ<sub>BO</sub>: fields, quantum nuclei, and Dirac relativity</a></li>
+    <li><a href="#ch4">How the matter and electromagnetic axes form a regime grid</a></li>
+  </ol>
+</nav>
+
+<section id="ch1">
+  <h2>1. Anchor: Calligraphic Density <code>ℒ_(BO) (𝐫, t)</code> vs. Space-Integrated <code>L_(BO)</code></h2>
+  <p>First, keep the two Lagrangian symbols strictly organized throughout the site: calligraphic <code>ℒ (𝐫, t)</code> always denotes a <b>3D spatial Lagrangian density</b> (energy per unit volume, <code>Ha ⋅ bohr^(− 3)</code>), whereas upright <code>L</code> always denotes a <b>volume-integrated Lagrangian</b> (energy, <code>Ha</code>), integrated either over all <code>ℝ^(3)</code> or over a single atomic basin <code>Ω_(A)</code> (and <code>BO</code> sits downstairs as a subscript—<code>ℒ_(BO), L_(BO), V_(BO), hat(H)_(BO), E_(BO)</code>—and BO stays in the subscript when another label is present, as in <code>V_(n e, BO)</code>):</p>
+
+  <div>
+    <span>Bookkeeping rule — calligraphic 3D density ℒ(<b>r</b>, <i>t</i>) vs. volume-integrated L</span>
+    <pre>S = ∫_(t_(1))^(t_(2)) L (t)_(⏟)_(space-integrated (Ha))   d t =
+∫_(t_(1))^(t_(2)) d t ∫_(ℝ^(3)) ℒ (𝐫, t)_(⏟)_(3D density (Ha / bohr³))
+d V,   L (Ω_(A))_(⏟)_(basin integral (Ha)) = ∫_(Ω_(A)) ℒ (𝐫, t)   d V</pre>
+  </div>
+
+  <p>In the Born–Oppenheimer starting regime (<code>c → ∞</code>, <code>M_(s) → ∞</code>, <code>𝐀 = 𝟎</code>, clamped point nuclei with microscopic net charge density <code>ρ_(c) (𝐫) = ∑_(A) Z_(A) δ (𝐫 − 𝐑_(A)) − ψ^(†) ψ</code>), the 3D density <code>ℒ_(BO) (𝐫, t)</code> keeps the electrostatic scalar potential <code>φ (𝐫)</code> in plain sight, and integrating over <code>ℝ^(3)</code> to eliminate <code>φ</code> leads to the <code>N</code>-electron integrated Lagrangian <code>L_(BO)</code> from the previous page. The elimination is schematic: for a classical charge density it gives the Coulomb interaction of that density with its self-interaction, whereas the exact <code>N</code>-electron Coulomb term uses the pair density and leaves out the self-energies of the point nuclei:</p>
+
+  <div>
+    <span>Rung 0 — 3D density ℒ<sub>BO</sub>(<b>r</b>, <i>t</i>) and its volume integral L<sub>BO</sub> = ∫ ℒ<sub>BO</sub> dV</span>
+    <pre>ℒ_(BO) (𝐫, t) = (i)/(2) (ψ^(†) ∂_(t) ψ − (∂_(t) ψ^(†)) ψ)_(⏟)_(3D
+time-phase density) − (1)/(2) | ∇ ψ |^(2)_(⏟)_(3D kinetic density G(r))
+− ρ_(c) (𝐫)   φ (𝐫) + (1)/(8 π) | ∇ φ (𝐫) |^(2)_(⏟)_(local electrostatic
+density ℒ_φ(r))</pre>
+    <pre>L_(BO) = ∫_(ℝ^(3)) ℒ_(BO)   d V   overset(eliminate φ, ⟶)   ∫ d τ {
+(i)/(2) (Ψ^(*) ∂_(t) Ψ − (∂_(t) Ψ^(*)) Ψ)_(⏟)_(electronic time phase) −
+(1)/(2) ∑_(k = 1)^(N) | ∇_(k) Ψ |^(2)_(⏟)_(integrated kinetic G) −
+V_(BO) | Ψ |^(2)_(⏟)_(eliminated Coulomb V_(BO)) }</pre>
+  </div>
+
+  <p>For a many-electron Schrödinger state, the one-particle kinetic-energy densities satisfy <code>K (𝐫) − G (𝐫) = − (1 / 4) ∇^(2) ρ (𝐫)</code>, so that Bader&#x27;s atomic Lagrangian is <code>L (Ω_(A)) = − (1 / 4) ∫_(Ω_(A)) ∇^(2) ρ (𝐫)   d V</code>. This kinetic difference is distinct from the full local density displayed above, which also keeps the electrostatic-field and nuclear-source terms. Meanwhile, keeping <code>ℒ_(φ) (𝐫)</code> local inside <code>Ω_(A)</code> before crossing <code>∂ Ω_(A)</code> gives regional electrostatic terms with a surface term; with the nuclear self-fields subtracted and the electron–electron contribution evaluated from the pair density, they give the local three-dimensional IQA of <a href="../iqa-model/">The Interacting Quantum Atoms model</a>.</p>
+</section>
+
+<section id="ch2">
+  <h2>2. The Full Chemical Lagrangian Density <code>ℒ_(chem) (𝐫, t)</code> with Every Piece Named</h2>
+  <p>In Hartree atomic units (<code>ℏ = m_(e) = e = 4 π ε_(0) = 1</code>, speed of light <code>c = 1 / α ≈ 137.036</code>, Gaussian electromagnetic factors), here is the local Lagrangian density of a Dirac–Maxwell model with nonrelativistic quantum nuclei, in Coulomb gauge (<code>∇ ⋅ 𝐀 = 0</code>), with <code>𝐄 = − ∇ φ − (1 / c) ∂_(t) 𝐀</code> and <code>𝐁 = ∇ × 𝐀</code>:</p>
+
+  <div>
+    <span>The chemical Lagrangian density ℒ<sub>chem</sub>(<b>r</b>, <i>t</i>) — ledger of Dirac–Maxwell AIM</span>
+    <pre>ℒ_(chem) = ψ^(†) (i ∂_(t) + φ) ψ_(⏟)_(electron phase &amp; φ coupling) −
+ψ^(†) [c   𝛂 ⋅ (− i ∇ + 𝐀 / c) + (β − 1) c^(2)] ψ_(⏟)_(Dirac kinetic &amp;
+magnetic A coupling) + ∑_(s) { χ_(s)^(†) (i ∂_(t) − Z_(s)
+overline(φ)_(s)) χ_(s) − (1)/(2 M_(s)) | (− i ∇ − Z_(s) overline(𝐀)_(s)
+/ c) χ_(s) |^(2) }_(⏟)_(finite-mass, finite-size quantum nuclei) +
+(1)/(8 π) (𝐄^(2) − 𝐁^(2))_(⏟)_(Maxwell field)</pre>
+  </div>
+
+  <p>(with positive-energy electron projection <code>Λ_(+) ψ = ψ</code>, smeared finite-nucleus potentials <code>overline(φ)_(s) (𝐑) = ∫ n_(s) (𝐫 − 𝐑) φ (𝐫)   d V</code>, and nuclear magnetic dipole <code>𝛍_(s)</code> and electric quadrupole <code>𝐐_(s)</code> couplings when nuclear spin structure is active; see <a href="../essay-outside-lchem/">What lies outside ℒ<sub>chem</sub>?</a> for the exact physical boundary of this ledger).</p>
+</section>
+
+<section id="ch3">
+  <h2>3. Sorted Stepwise Additions to <code>ℒ_(BO)</code>: What Changes at Each Rung</h2>
+  <p>Rather than switching everything on at once, we add terms to <code>ℒ_(BO)</code> one controlled step at a time along three sorted tracks. Each track changes what the calculation supplies and what the balance laws of a region contain; the regions themselves come from the selector, the third of the four steps above:</p>
+
+  <h3>Track A — Electromagnetic Fields &amp; Light Added to Clamped Nuclei</h3>
+  <ol>
+    <li><b>Local internal scalar potential <code>φ (𝐫)</code> before elimination (<a href="../iqa-model/">IQA</a>):</b> keep <code>(8 π)^(− 1) | ∇ φ |^(2) − ρ_(c) φ</code> local inside <code>Ω_(A)</code> to obtain regional electrostatic terms and their surface terms; with the nuclear self-fields subtracted and the electron–electron contribution evaluated from the pair density, they give local 3D IQA energies <code>V_(IQA) (Ω_(A))</code> and the interatomic Maxwell surface fluxes <code>Δ V_(surf) (Ω_(A))</code> on <span><code>H_(2)^(+)</code></span> and <span><code>HeH^(+)</code></span>.</li>
+    <li><b>Static external electric field <code>𝐅 = (F_(x), 0, F_(z))</code>:</b> adds <code>+ ρ (𝐫)   φ_(ext) (𝐫)</code> for electrons of charge <code>− 1</code>; splits molecular polarizability into interatomic charge transfer and intra-atomic dipole polarization while tracking the displaced zero-flux surface <code>∂ Ω_(A) (𝐅)</code>.</li>
+    <li><b>Static magnetic field <code>𝐁</code> &amp; Aharonov–Bohm vector potential <code>𝐀 (𝐫)</code>:</b> replaces <code>− i ∇</code> by gauge-covariant <code>𝛑 = − i ∇ + 𝐀 / c</code> and adds <code>− 𝐁^(2) / (8 π)</code>; the covariant kinetic-energy densities satisfy <code>K [𝐀] − G [𝐀] = − (1)/(4) ∇^(2) ρ</code>, so their basin integrals agree where <code>∇ ρ ⋅ 𝐧_(A) = 0</code> on the boundary. These statements are gauge invariant, and they permit a nonzero current through parts of the boundary while persistent ring currents circulate.</li>
+    <li><b>Oscillating light <code>ω</code>, laser pulses <code>F (t)</code>, &amp; cavity modes <code>ω_(c)</code>:</b> activates real-time <code>i ∂_(t) Ψ</code>; the basin boundaries <code>∂ Ω_(A) (t)</code> of the selector move with surface velocity <code>𝐮_(S)</code>, and the balance law of the moving region is Reynolds continuity <code>dot(N)_(A) = − ∮_(∂ Ω_(A) (t)) (𝐣 − ρ 𝐮_(S)) ⋅ 𝐧_(A)   d S</code>.</li>
+  </ol>
+
+  <h3>Track B — Nuclear Motion &amp; Nuclear Structure Added to <code>ℒ_(BO)</code></h3>
+  <ol>
+    <li><b>Adiabatic vibration &amp; rotation on <code>E_(BO) (R)</code>:</b> averages atomic observables over ro-vibrational eigenstates of <code>H_(2)^(+)</code>, <code>HD^(+)</code>, and <code>D_(2)^(+)</code>—introducing the first zero-point isotope shifts while keeping electronic symmetry intact.</li>
+    <li><b>Full quantum nuclei without Born–Oppenheimer (<code>1 / (2 M_(s)) &gt; 0</code>):</b> restores the nuclear kinetic operator in <code>ℒ_(chem)</code>, here with nonrelativistic electrons; the regional kinetic-energy difference <code>K_(s) (Ω) − G_(s) (Ω)</code> of each species <code>s</code> is <code>− (4 m_(s))^(− 1) ∮ ∇ ρ_(s) ⋅ 𝐧_(A)   d S</code>, and it enters the boundary term of Schwinger&#x27;s regional variation. Summed over all species, the electrons included, on a common region, these differences give <code>− (1)/(4) ∮ ∇ Γ_(MC) ⋅ 𝐧_(A)   d S</code>, with <code>Γ_(MC) = ∑_(s) (m_(e) / m_(s)) ρ_(s)</code>, where <code>m_(s)</code> is the mass of species <code>s</code>, <code>M_(s)</code> for a nucleus (derived; the common region and frame are choices). Taking <code>Γ_(MC)</code> as the selector field gives Goli and Shahbazian&#x27;s mass-weighted law, zero flux <code>∇ Γ_(MC) ⋅ 𝐧_(A) = 0</code> on the boundaries of its basins; under it the two atoms of <code>HD^(+)</code>, and of <code>MuH^(+)</code>, need not be equal. <code>Γ_(MC)</code> is a candidate selector for a calculation with several kinds of particle.</li>
+    <li><b>Finite nuclear charge profiles <code>n_(s)</code> &amp; nuclear moments (<code>𝛍_(s), 𝐐_(s)</code>):</b> replaces the singular <code>δ</code>-function nuclear charge, and with it the cusp of the electron density at the nucleus, by smooth nuclear maxima, ordinarily <code>(3, − 3)</code>, with finite contact curvature and finite nuclear self-energy, and partitions hyperfine, quadrupole, and NMR couplings by atom.</li>
+  </ol>
+
+  <h3>Track C — Relativistic Dirac Electrons &amp; Picture-Change Bookkeeping Added to <code>ℒ_(BO)</code></h3>
+  <ol>
+    <li><b>Order-<code>c^(− 2)</code> Breit–Pauli &amp; two-component (<code>ZORA</code> / <code>X2C</code>) reductions:</b> adds scalar mass–velocity, Darwin, spin–orbit, Gaunt magnetic-current, and retardation terms. The zero-order regular approximation keeps a second-order kinetic operator (in its scalar form, zero flux of the two-component density again cancels the regional boundary term; Anderson and Ayers 2011); Breit–Pauli, with its mass–velocity term in <code>p^(4)</code>, and <code>X2C</code> do not. Atomic operators need the matching picture-change transformation <code>U^(†) hat(Θ)_(Ω_(A)) U</code>.</li>
+    <li><b>Full four-component Dirac–Maxwell AIM (<code>c   𝛂 ⋅ 𝛑 + (β − 1) c^(2)</code>):</b> replaces second-order <code>− ∇^(2) / 2</code> by Dirac&#x27;s first-order relativistic operator across <code>Z = 1 … 92</code> (from <code>H_(2)^(+)</code> to <code>AuH</code>, <code>Au_(2)</code>, and uranocene), paired with the Maxwell field <code>(𝐄^(2) − 𝐁^(2)) / (8 π)</code>. Because the symmetrized first-order Dirac Lagrangian density vanishes pointwise on shell (Cioslowski and Karwowski 2001), it does not derive an atomic surface. For a four-component electron the selector postulate supplies the surface: the basin boundaries of <code>J^(0)</code> in the rest frame of the nuclei. Modified-Dirac Lagrangians and Hestenes&#x27;s spacetime-algebra spinor decomposition are examined as other routes to an atomic surface (see <a href="../commentary-cioslowski-dirac/">The Cioslowski–Karwowski Dirac boundary problem</a>).</li>
+  </ol>
+</section>
+
+<section id="ch4">
+  <h2>4. How the Matter and Electromagnetic Axes Form a Regime Grid</h2>
+  <figure>
+    [Diagram: Two-dimensional regime grid with the matter terms of the chemical Lagrangian along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner]
+    <figcaption><b>The two axes of <code>ℒ_(chem)</code>:</b> matter kinematics and structure climb vertically above clamped-nucleus <code>ℒ_(BO)</code>, while electromagnetic regimes step horizontally from pure internal electrostatics <code>φ</code> to static fields, laser pulses, and quantized cavity modes.</figcaption>
+  </figure>
+
+  <div>
+    <b>Next in reading order:</b>
+    <span>Before stepping out of the bottom-left <code>ℒ_(BO)</code> square, we finish its energy bookkeeping completely in <a href="../iqa-model/"><b>The Interacting Quantum Atoms model →</b></a>, and test it across <code>Δ R = 0.05   bohr</code> scans of <span><b>H₂⁺</b></span> and <span><b>HeH⁺</b></span> in Exponential-Type Orbitals in <a href="../#section-ladder"><b>The Ladder →</b></a>.</span>
+  </div>
+</section>
+
+<section>
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation. A work marked <code>[secondhand]</code> is cited through another source, and its primary text was not checked directly.</p>
+  <ul>
+    <li>P. A. M. Dirac, <i>Proc. R. Soc. London A</i> <b>123</b>, 714 (1929) <span>[record]</span>; J. Schwinger, <i>Phys. Rev.</i> <b>82</b>, 914 (1951) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), ch. 8 <span>[read]</span>; <i>Phys. Rev. B</i> <b>49</b>, 13348 (1994) <span>[abstract]</span>.</li>
+    <li>M. in het Panhuis, P. L. A. Popelier, R. W. Munn, and J. G. Ángyán, <i>J. Chem. Phys.</i> <b>114</b>, 7951 (2001) <span>[read]</span>; M. Goli and Sh. Shahbazian, <i>Theor. Chem. Acc.</i> <b>129</b>, 235 (2011) <span>[secondhand]</span>; Sh. Shahbazian, <i>Chem. Eur. J.</i> <b>24</b>, 5401 (2018) <span>[read]</span>.</li>
+    <li>J. Cioslowski and J. Karwowski, in <i>Fundamentals of Molecular Similarity</i> (Kluwer, 2001) <span>[secondhand]</span>; J. S. M. Anderson and P. W. Ayers, <i>J. Phys. Chem. A</i> <b>115</b>, 13001 (2011) <span>[abstract]</span>; D. Hestenes, <i>J. Math. Phys.</i> <b>8</b>, 798 (1967) <span>[record]</span>; K. G. Dyall and K. Fægri, <i>Introduction to Relativistic Quantum Chemistry</i> (Oxford University Press, 2007) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Introduction</span>
+  <span><a href="../bo-spine/">← Bader&#x27;s Atoms and Schwinger</a> · <a href="../iqa-model/">Next: Interacting Quantum Atoms →</a></span>
+</footer>
+<footer><hr><p><a href="../../lchem/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

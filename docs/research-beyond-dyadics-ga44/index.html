@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>Five AIM Observables in 𝒢chem: What One Polar Rank-2 Tensor Does Not Encode · AIM</title>
+<meta name="description" content="A scoped comparison of selected AIM observables and their representations in 3×3 tensors and 𝒢chem, with the conformal identity and uncomputed vibronic example stated explicitly."/>
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/" aria-current="page">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../glossary/">Glossary</a><a href="../text/research-beyond-dyadics-ga44/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../action/">← The action and its balance laws</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Beyond-Dyadic Observables</div>
+  <h1>Five AIM Observables in 𝒢chem: What One Polar Rank-2 Tensor Does Not Encode</h1>
+  <p class="lede">Which atomic properties can one polar rank-2 tensor not encode? The calculation supplies the fields, and the atoms are the basins of a selector: the <a href="../glossary/#selector">selector postulate</a> takes the electron number density <math><mrow><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></mrow></math> in the rest frame of the nuclei. This page concerns the atomic properties computed on those basins and how a 3×3 tensor or the proposed algebra <math><msub><mi>𝒢</mi><mtext>chem</mtext></msub></math> represents them. Representation theory shows that one polar rank-2 tensor cannot encode a pseudoscalar or a double-cover phase. That limited statement does not imply that ordinary scalar, vector, or phase observables require geometric algebra. This page compares selected representations and labels algebraic identities and uncomputed examples directly.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Scope of a representation limit for one polar rank-2 tensor (<math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math>)</a></li>
+    <li><a href="#sec2">Candidate subsystem observables and their data status</a></li>
+    <li><a href="#sec3">Illustrative constructions and limits of the examples</a></li>
+    <li><a href="#sec4">Blade-mask representation and the source layout</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Scope of a Representation Limit for One Polar Rank-2 Tensor (<math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math>)</h2>
+  <p>Under the full three-dimensional orthogonal group <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">{</mo><mo>+</mo><mi>I</mi><mo>,</mo><mo>−</mo><mi>I</mi><mo stretchy="false">}</mo></mrow></math> (rotations plus spatial inversion <math><mrow><mi>P</mi><mo>:</mo><mi>𝐫</mi><mo>↦</mo><mo>−</mo><mi>𝐫</mi></mrow></math>; <math><mi>P</mi></math> has determinant <math><mrow><mo>−</mo><mn>1</mn></mrow></math>, so it is not a rotation, and it commutes with every rotation), every <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Cartesian dyadic <math><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math> built from polar spatial vectors or derivatives (<math><mrow><msub><mo>∂</mo><mi>i</mi></msub><msub><mo>∂</mo><mi>j</mi></msub><mi>ρ</mi></mrow></math>, Bader's stress <math><msub><mi>σ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></math>, or Maxwell's stress <math><msubsup><mi>T</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>Max</mtext></msubsup></math>) is an element of the 9-dimensional representation <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math> of <math><mrow><mi>O</mi><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>, which decomposes into exactly three irreducible representations (Hestenes 1966; Doran and Lasenby 2003):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Irreducible O(3) content of a 3×3 spatial dyadic vs the 256-blade fiber 𝒢_{4,4,0}</span>
+    <math display="block">
+      <mrow>
+        <msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup>
+        <mo>≅</mo>
+        <msup><mn>𝟏</mn><mo>+</mo></msup>
+        <mo>⊕</mo>
+        <msup><mn>𝟑</mn><mo>+</mo></msup>
+        <mo>⊕</mo>
+        <msup><mn>𝟓</mn><mo>+</mo></msup>
+        <mspace width="0.7em"/><mo stretchy="false">(</mo><mn>9</mn><mtext> parity-even, single-valued, origin-fixed components</mtext><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Inspecting the quantum numbers of <math><mrow><msup><mn>𝟏</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟑</mn><mo>+</mo></msup><mo>⊕</mo><msup><mn>𝟓</mn><mo>+</mo></msup></mrow></math> exposes examples of quantities not reconstructed from this single tensor alone; this does not imply that scalar, vector, or phase data require geometric algebra. This single tensor cannot supply those additional components:</p>
+  <ul>
+    <li><b>Parity of a polar dyadic (<math><mrow><mi>P</mi><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math> only):</b> Because <math><mrow><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mo>+</mo><mn>1</mn></mrow></math>, <math><mrow><msup><mi>ℝ</mi><mn>3</mn></msup><mo>⊗</mo><msup><mi>ℝ</mi><mn>3</mn></msup></mrow></math> contains <i>zero</i> parity-odd pseudoscalar (<math><msup><mn>𝟏</mn><mo>−</mo></msup></math>) slot. Every scalar invariant of a <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> polar/Maxwell dyadic (<math><mrow><mtext>Tr</mtext><mspace width="0.1em"/><mi>M</mi></mrow></math>, <math><mrow><mtext>Tr</mtext><mspace width="0.1em"/><msup><mi>M</mi><mn>2</mn></msup></mrow></math>, <math><mrow><mo>det</mo><mi>M</mi></mrow></math>) is strictly invariant under mirror reflection; an independently supplied pseudoscalar can still carry handedness.</li>
+    <li><b>Spin covering map:</b> Under the <math><mrow><mn>2</mn><mo>:</mo><mn>1</mn></mrow></math> covering map <math><mrow><mtext>Spin</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo><mo>↠</mo><mtext>SO</mtext><mo stretchy="false">(</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math>, rotor <math><mi>R</mi></math> and <math><mrow><mo>−</mo><mi>R</mi></mrow></math> act on any dyadic via <math><mrow><mi>R</mi><msub><mi>B</mi><mi>M</mi></msub><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mi>R</mi><mo stretchy="false">)</mo><msub><mi>B</mi><mi>M</mi></msub><mo stretchy="false">(</mo><mo>−</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">)</mo></mrow></math>, so the induced dyadic action is insensitive to the rotor's sign. Molecular conical-intersection transport requires a separately specified electronic eigenstate and transport prescription (Berry 1984; Herzberg and Longuet-Higgins 1963).</li>
+    <li><b>Relativistic spinor bilinears:</b> Spatial dyadics carry no <math><msub><mi>γ</mi><mn>0</mn></msub></math> timelike generator or <math><msub><mi>I</mi><mn>4</mn></msub></math> spacetime pseudoscalar, so they cannot distinguish opposite pseudoscalar bilinears when <math><msup><mi>J</mi><mn>0</mn></msup></math> and <math><mrow><mover accent="true"><mi>ψ</mi><mo>¯</mo></mover><mi>ψ</mi></mrow></math> match.</li>
+    <li><b>Origin dependence of multipole moments:</b> Under an origin shift, the dipole changes by minus the basin charge times the displacement. Ordinary multipole tensors support this transformation without conformal null vectors.</li>
+    <li><b>Fermionic and bosonic degrees of freedom:</b> Single-particle spatial indices carry no <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> Grassmann/Weyl structure for non-adiabatic nuclear or cavity-photon entanglement.</li>
+  </ul>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Candidate Subsystem Observables and Their Data Status</h2>
+  <p>The listed quantities are examples of selected representations. Only the narrow statement about a single polar rank-2 tensor is established here: it has no pseudoscalar slot and is insensitive to a double-cover sign. This does not show that the other scalar, vector, or phase quantities require geometric algebra, nor that every listed quantity is implemented in <code>libqtaim</code>:</p>
+
+  <ol class="math-steps">
+    <li><b>Basin Integral of the Electromagnetic Pseudoscalar <math><mrow><msub><mi>Π</mi><mtext>EM</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> (Grade 4 of <math><mrow><msup><mi>F</mi><mn>2</mn></msup><mo>/</mo><mn>8</mn><mi>π</mi></mrow></math>):</b> While the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Maxwell stress dyadic <math><msubsup><mi>T</mi><mrow><mi>i</mi><mi>j</mi></mrow><mtext>Max</mtext></msubsup></math> only retains <math><msup><mrow><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math> inside <math><mrow><mtext>Tr</mtext><mo stretchy="false">[</mo><msup><mrow><mo stretchy="false">(</mo><msup><mi>T</mi><mtext>Max</mtext></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo></mrow></math>, the full Faraday square <math><mrow><msup><mi>F</mi><mn>2</mn></msup><mo>/</mo><mo stretchy="false">(</mo><mn>8</mn><mi>π</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ℒ</mi><mtext>EM</mtext></msub><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><msub><mi>Π</mi><mtext>EM</mtext></msub></mrow></math> preserves the signed pseudoscalar density <math><mrow><msub><mi>Π</mi><mtext>EM</mtext></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mi>𝐄</mi><mo>⋅</mo><mi>c</mi><msub><mi>𝐁</mi><mtext>au</mtext></msub><mo stretchy="false">)</mo><mo>/</mo><mo stretchy="false">(</mo><mn>4</mn><mi>π</mi><mo stretchy="false">)</mo></mrow></math>. This field pseudoscalar changes sign under spatial inversion. It differs from the optical chirality of Lipkin (1964) and of Tang and Cohen (2010), and no basin decomposition of optical rotation or circular dichroism is established here.</li>
+    <li><b>Relativistic MTH Pseudoscalar Charge <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> &amp; Yvon–Takabayasi Angle <math><mrow><mi>β</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> (Grade 4 of <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover></mrow></math>):</b> From <math><mrow><mi>ψ</mi><mover accent="true"><mi>ψ</mi><mo>˜</mo></mover><mo>=</mo><mi>σ</mi><mo>+</mo><msub><mi>I</mi><mn>4</mn></msub><mi>ω</mi><mo>=</mo><msub><mi>ρ</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msub><mi>I</mi><mn>4</mn></msub><mi>β</mi></mrow></msup></mrow></math> (<code>qtaim_dirac_polar_mth</code>; Takabayasi 1957; Hestenes 1966), each basin acquires <math><mrow><msub><mi>Ω</mi><mtext>ps</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mi>ω</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi></mrow></math> and the relativistic excess <math><mrow><msub><mi>Δ</mi><mtext>rel</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><msub><mi>Ω</mi><mi>A</mi></msub></msub><mo stretchy="false">(</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>−</mo><msub><mi>ρ</mi><mn>0</mn></msub><mo stretchy="false">)</mo><mspace width="0.1em"/><msup><mi>d</mi><mn>3</mn></msup><mi>𝐫</mi><mo>≥</mo><mn>0</mn></mrow></math> (here <math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></mrow></math>, and <math><mrow><msubsup><mi>ρ</mi><mn>0</mn><mn>2</mn></msubsup><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup></mrow></math> is the invariant square of the Dirac current, which does not exceed <math><msup><mrow><mo stretchy="false">(</mo><msup><mi>J</mi><mn>0</mn></msup><mo stretchy="false">)</mo></mrow><mn>2</mn></msup></math>, so <math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>≥</mo><msub><mi>ρ</mi><mn>0</mn></msub></mrow></math> at every point). These proposed basin integrals characterize the supplied spinor's bilinears. Their identification with helicity or with parity-violating observables, for which Quack, Stohner, and Willeke (2008) is the background, is not established here. The angle is defined where the polar amplitude is nonzero.</li>
+    <li><b>Double-Cover Rotor Endpoint Sign <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">{</mo><mo>+</mo><mn>1</mn><mo>,</mo><mo>−</mo><mn>1</mn><mo stretchy="false">}</mo></mrow></math>:</b> Tracking the continuous even rotor <math><mrow><mi>R</mi><mo stretchy="false">(</mo><mi>s</mi><mo stretchy="false">)</mo><mo>∈</mo><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>⊂</mo><msubsup><mi>𝒢</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></mrow></math> along a prescribed closed loop <math><mi>𝒞</mi></math>, the endpoint sign <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo><mo>=</mo><mtext>sgn</mtext><msub><mrow><mo>⟨</mo><mi>R</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo><mover accent="true"><mi>R</mi><mo>˜</mo></mover><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>⟩</mo></mrow><mn>0</mn></msub></mrow></math> records whether the lifted path returns to its initial rotor or its negative, while every quadratic density and <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic returns to its initial value. A molecular Berry holonomy requires a specified Hamiltonian, eigenstate, and transport prescription.</li>
+    <li><b>Conformal ion encoding of charge and dipole <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>∈</mo><msub><mi>𝒢</mi><mrow><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub><mo>⊂</mo><msub><mi>𝒢</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow></msub></mrow></math>:</b> Packing net basin charge <math><mrow><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> and raw dipole <math><mrow><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo></mrow></math> into <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>=</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>Q</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><msub><mi>e</mi><mi>o</mi></msub></mrow></math> (<code>qtaim_covariant_dipole44</code>) yields an exact conformal invariant <math><mrow><msubsup><mi>D</mi><mi>A</mi><mn>2</mn></msubsup><mo>=</mo><mo>−</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></mrow></math> preserved under <math><mrow><msub><mi>D</mi><mi>A</mi></msub><mo>↦</mo><msub><mi>T</mi><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub><msub><mi>D</mi><mi>A</mi></msub><msub><mover accent="true"><mi>T</mi><mo>˜</mo></mover><mrow><mo>−</mo><msub><mi>𝐘</mi><mn>0</mn></msub></mrow></msub></mrow></math> (including the <math><mrow><mo stretchy="false">[</mo><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo>⋅</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>Q</mi><msup><mrow><mo stretchy="false">|</mo><msub><mi>𝐘</mi><mn>0</mn></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="false">]</mo><msub><mi>e</mi><mi>∞</mi></msub></mrow></math> null slot). The conserved norm belongs to the complete lift initialized at the reference origin; rebuilding a lift with a zero infinity component at each new origin does not preserve it.</li>
+    <li><b>Fermion–Boson <math><mrow><mi>𝔬𝔰𝔭</mi><mo stretchy="false">(</mo><mn>2</mn><msub><mi>M</mi><mi>F</mi></msub><mo stretchy="false">|</mo><mn>2</mn><msub><mi>M</mi><mi>B</mi></msub><mo stretchy="false">)</mo></mrow></math> Vibronic &amp; Polaritonic Basin Cumulants:</b> The bosonic occupations are supplied fixture inputs. The source of the demonstration plugin (<code>tests/demo_sector_plugin.c</code>) types the occupations 1.0 and 0.05 of its two bosonic modes; the zeros for the clamped system are stipulated. No vibronic state or cavity-photon-dressed basin population was computed.</li>
+  </ol>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <p><b>Limits:</b> the conformal squared norm is the negative squared dipole, not a new invariant. The vibronic pair populations are test-fixture inputs only; no vibronic state was computed.</p>
+  <h2>Illustrative Constructions and Limits of the Examples</h2>
+  <p>The rows below are illustrative constructions, not evidence that every listed quantity is unavailable to ordinary tensors. The test-fixture inputs do not establish a computed vibronic state. They give examples of selected states <math><mrow><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo>,</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math>; the entries of Rows 1–4 follow from the listed inputs, and the vibronic entries are supplied fixture values. In Rows 1–3 and 5, the <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> dyadic difference <math><msub><mrow><mo stretchy="false">‖</mo><mi>M</mi><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo stretchy="false">)</mo><mo>−</mo><mi>M</mi><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo><mo stretchy="false">‖</mo></mrow><mi>∞</mi></msub></math> is literally <code>0.00×10⁰</code> (and in Row 4, naive 3D <math><msup><mrow><mo stretchy="false">|</mo><mi>𝐝</mi><mo stretchy="false">|</mo></mrow><mn>2</mn></msup></math> drifts by <code>0.533431</code> under an origin shift). The charge, dipole and origin shift of Row 4 are listed inputs: this page cites no calculation of <math><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup></math> for them, and they are not the inputs of the regression test (<code>tests/test_ga44.c</code>). The two occupation fixtures of Row 5 are stipulated to have the same electronic density. The pseudoscalar and rotor examples distinguish the selected inputs. The conformal example preserves its norm under the origin shift. The final example lists supplied bosonic occupations.</p>
+
+  <div class="tablewrap">
+    <table>
+      <caption>Selected examples: a single polar rank-2 tensor omits pseudoscalar and double-cover data</caption>
+      <thead>
+        <tr>
+          <th>Priority Observable</th>
+          <th>State Pair <math><mrow><mo stretchy="false">(</mo><msub><mi>𝒮</mi><mo>+</mo></msub><mo>,</mo><msub><mi>𝒮</mi><mo>−</mo></msub><mo stretchy="false">)</mo></mrow></math></th>
+          <th class="num"><math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Dyadic Signal</th>
+          <th class="num"><math><msub><mi>𝒢</mi><mtext>chem</mtext></msub></math> Invariant on <math><msub><mi>𝒮</mi><mo>+</mo></msub></math></th>
+          <th class="num"><math><msub><mi>𝒢</mi><mtext>chem</mtext></msub></math> Invariant on <math><msub><mi>𝒮</mi><mo>−</mo></msub></math></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1. Pontryagin EM pseudoscalar <math><msub><mi>Π</mi><mtext>EM</mtext></msub></math></td>
+          <td>Parity pair <math><mrow><mo stretchy="false">(</mo><mo>±</mo><mi>𝐄</mi><mo>,</mo><mo>+</mo><mi>𝐁</mi><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>𝐄</mi><mo>=</mo><mo stretchy="false">(</mo><mn>0.42</mn><mo>,</mo><mo>−</mo><mn>0.31</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false">)</mo></mrow></math>, <math><mrow><mi>𝐁</mi><mo>=</mo><mo stretchy="false">(</mo><mo>−</mo><mn>0.18</mn><mo>,</mo><mn>0.27</mn><mo>,</mo><mn>0.39</mn><mo stretchy="false">)</mo></mrow></math> (<code>c_au = 1</code>)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><msup><mi>T</mi><mtext>Max</mtext></msup><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (no signal)</td>
+          <td class="num">+0.004392676429</td>
+          <td class="num">−0.004392676429</td>
+        </tr>
+        <tr>
+          <td>2. MTH chiral pseudoscalar <math><mi>ω</mi></math></td>
+          <td><math><mrow><msub><mi>ψ</mi><mo>±</mo></msub><mo>=</mo><mn>1.20</mn><mspace width="0.1em"/><msup><mi>e</mi><mrow><mo>±</mo><msub><mi>I</mi><mn>4</mn></msub><mi>π</mi><mo>/</mo><mn>6</mn></mrow></msup></mrow></math> (<math><mrow><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><mn>1.44</mn></mrow></math>, <math><mrow><mi>σ</mi><mo>=</mo><mn>0.72</mn></mrow></math> identical)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><mi>H</mi><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (no signal)</td>
+          <td class="num">+1.24707658</td>
+          <td class="num">−1.24707658</td>
+        </tr>
+        <tr>
+          <td>3. <math><mrow><msup><mtext>Spin</mtext><mo>+</mo></msup><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math> holonomy <math><mrow><mi>h</mi><mo stretchy="false">(</mo><mi>𝒞</mi><mo stretchy="false">)</mo></mrow></math></td>
+          <td>Prescribed spatial rotation, <math><mrow><mi>φ</mi><mo>=</mo><mn>0</mn></mrow></math> versus <math><mrow><mi>φ</mi><mo>=</mo><mn>2</mn><mi>π</mi></mrow></math>; no molecular Berry transport was computed.</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><mi>M</mi><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (no signal)</td>
+          <td class="num">+1.0</td>
+          <td class="num">−1.0</td>
+        </tr>
+        <tr>
+          <td>4. Conformal ion norm <math><msubsup><mi>D</mi><mi>A</mi><mn>2</mn></msubsup></math></td>
+          <td><math><msubsup><mtext>B</mtext><mn>2</mn><mo>−</mo></msubsup></math> (<math><mrow><mi>Q</mi><mo>=</mo><mo>−</mo><mn>0.5</mn></mrow></math>, <math><mrow><msub><mi>𝐝</mi><mtext>raw</mtext></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>−</mo><mn>0.7675</mn><mo stretchy="false">)</mo></mrow></math>), origin <math><mn>𝟎</mn></math> vs <math><mrow><msub><mi>𝐘</mi><mn>0</mn></msub><mo>=</mo><mo stretchy="false">(</mo><mn>0.25</mn><mo>,</mo><mo>−</mo><mn>0.40</mn><mo>,</mo><mn>1.535</mn><mo stretchy="false">)</mo></mrow></math></td>
+          <td class="num">drifts by 0.533431</td>
+          <td class="num">−0.589056250000</td>
+          <td class="num">−0.589056250000</td>
+        </tr>
+        <tr>
+          <td>5. Bosonic occupation fixtures</td>
+          <td>Clamped <math><msubsup><mtext>H</mtext><mn>2</mn><mo>+</mo></msubsup></math> vs <code>libqtaim_demo_plugin.so</code> (<math><mrow><msub><mi>M</mi><mi>B</mi></msub><mo>=</mo><mn>2</mn></mrow></math>)</td>
+          <td class="num"><math><mrow><mrow><mo stretchy="false">‖</mo><mi>Δ</mi><msub><mi>H</mi><mi>e</mi></msub><mo stretchy="false">‖</mo></mrow><mo>=</mo><mn>0.00</mn></mrow></math> (no signal)</td>
+          <td class="num"><math><mrow><msub><mi>n</mi><mi>B</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="false">}</mo></mrow></math></td>
+          <td class="num"><math><mrow><msub><mi>n</mi><mi>B</mi></msub><mo>=</mo><mo stretchy="false">{</mo><mn>1.0</mn><mo>,</mo><mn>0.05</mn><mo stretchy="false">}</mo></mrow></math></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Blade-Mask Representation and the Source Layout</h2>
+  <p>This section describes the page’s geometric-algebra representation choice and compile-time source layout; it does not claim that ordinary scalar, vector, or phase observables require this representation. The listed objects occupy selected linear subspaces of the multivector coefficient array: 6 spacetime bivector components for Faraday <math><mi>F</mi></math>, 8 even <math><msubsup><mi>𝒢</mi><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><mo>+</mo></msubsup></math> components for a four-component Dirac spinor, and 5 conformal Grade-1 components for <math><msub><mi>D</mi><mi>A</mi></msub></math>. A <math><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></math> Hessian or Bader stress dyadic is represented through Witt bivectors; the dimension of the Witt-bivector representation must be distinguished from its support in the stored basis. The supplied implementation skips zero coefficients in runtime products; a compiled specialization with dyadic arithmetic cost is not established here. The vibronic pair values in this article are test-fixture inputs only; no vibronic state was computed.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>T. Takabayasi, <i>Prog. Theor. Phys. Suppl.</i> <b>4</b>, 1–80 (1957) <span class="tag">[record]</span>; D. Hestenes, <i>Space-Time Algebra</i> (Gordon and Breach, New York, 1966; 2nd ed., Birkhäuser, 2015) <span class="tag">[read]</span>; C. Doran and A. Lasenby, <i>Geometric Algebra for Physicists</i> (Cambridge University Press, Cambridge, 2003) <span class="tag">[read]</span>.</li>
+    <li>G. Herzberg and H. C. Longuet-Higgins, <i>Discuss. Faraday Soc.</i> <b>35</b>, 77–82 (1963) <span class="tag">[record]</span>; M. V. Berry, <i>Proc. R. Soc. Lond. A</i> <b>392</b>, 45–57 (1984) <span class="tag">[read]</span>.</li>
+    <li>D. M. Lipkin, <i>J. Math. Phys.</i> <b>5</b>, 696–700 (1964) <span class="tag">[record]</span>; Y. Tang and A. E. Cohen, <i>Phys. Rev. Lett.</i> <b>104</b>, 163901 (2010) <span class="tag">[abstract]</span>.</li>
+    <li>M. Quack, J. Stohner, and M. Willeke, <i>Annu. Rev. Phys. Chem.</i> <b>59</b>, 741–769 (2008) <span class="tag">[abstract]</span>; R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon / Oxford University Press, Oxford, 1990) <span class="tag">[read]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>AIM · Research</span>
+  <span><a href="../research/">All Research</a> · <span class="unlinked" title="in review">← Multivector Lagrangian in 𝒢<sub>chem</sub></span> · <span class="unlinked" title="in review">Next: Ab Initio Full-ℒ<sub>chem</sub> Showcase →</span></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

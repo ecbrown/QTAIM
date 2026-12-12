@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<title>Moving Zero-Flux Surface Continuity and Two-Channel H₂⁺ Control: Scope and Limits · AIM</title>
+<meta name="description" content="Moving-boundary continuity identities, a fixed-R electronic calculation of an interatomic surface, and a separate two-channel nuclear control model for H₂⁺, with their limits distinguished." />
+<style>:root {
+  --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --surface: #161d24; --fg: #e3e9ef; --muted: #98a3ae; --rule: #2a333c; --chip: #1f2830; --inset: #121920;
+  --atom: #b291ef; --cm: #78a8ef; --charge: #ef7a6e; --target: #e9a24a; --diff: #47bcc5; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 20px max(16px, env(safe-area-inset-left, 0px)) 64px max(16px, env(safe-area-inset-right, 0px)); }
+main.article { max-width: 920px; margin: 0 auto; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.14; }
+h2 { font-size: 21px; padding-top: 6px; }
+h3 { font-size: 17px; line-height: 1.32; }
+p { margin: 0; max-width: 72ch; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 72ch; }
+li { line-height: 1.6; }
+a { color: var(--cm); }
+code { font-family: var(--mono); font-size: 0.91em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+math [mathvariant="bold"] { font-weight: 700; }
+math munder mtext { font-family: var(--body); font-size: 0.78em; color: var(--muted); }
+header.art-head { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 18px; color: var(--muted); line-height: 1.55; max-width: 66ch; }
+.prose-sec { display: grid; gap: 14px; }
+.punctured-tutorial pre { margin: 0; padding: 14px 18px; background: var(--inset); border: 1px solid var(--rule);
+  border-radius: 10px; font: 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: break-word; }
+.math-steps { background: var(--inset); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px 12px 36px; display: grid; gap: 10px; max-width: 78ch; }
+.math-steps li { line-height: 1.65; }
+.diagram-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; display: grid; gap: 8px; }
+.diagram-box svg { width: 100%; max-width: 700px; height: auto; display: block; margin: 0 auto; }
+.diagram-box figcaption { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+.eq-box { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 18px; overflow-x: auto; display: grid; gap: 6px; }
+.eq-box .eq-label { font: 500 11.5px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dual-eq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.dual-col { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 13px 16px; overflow-x: auto; display: grid; gap: 6px; align-content: start; }
+.dual-col.dyad { border-top: 2.5px solid var(--cm); }
+.dual-col.ga { border-top: 2.5px solid var(--atom); }
+.dual-col .eq-label { font: 600 11px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.callout { border-left: 3px solid var(--cm); background: var(--surface); border-radius: 8px; padding: 12px 16px; display: grid; gap: 6px; font-size: 15px; }
+.callout ol, .callout ul { gap: 4px; }
+.callout.warm { border-left-color: var(--atom); }
+.callout.bridge { border-left-color: var(--diff); }
+.callout b { font-family: var(--display); font-weight: 600; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.compare-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.compare-card h3 { color: var(--fg); }
+.compare-card p { font-size: 14.5px; color: var(--muted); }
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+caption { font-family: var(--display); font-size: 13px; color: var(--muted); text-align: left; padding-bottom: 6px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: var(--display); font-weight: 600; font-size: 13px; color: var(--muted); }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.refs { border-top: 1px solid var(--rule); padding-top: 16px; font-size: 13.5px; color: var(--muted); display: grid; gap: 8px; }
+.refs ul { font-size: 13.5px; gap: 6px; }
+.tag { font: 500 11px var(--mono); background: var(--chip); color: var(--muted); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* math inside uppercased labels must keep its own case */
+.eq-label math, .eyebrow math, .eq-label sub, .eyebrow sub { text-transform: none; }
+
+/* wide media must shrink with the column */
+.article > *, .prose-sec, .prose-sec > *, .diagram-box { min-width: 0; max-width: 100%; }
+.article { grid-template-columns: minmax(0, 1fr); }
+.diagram-box video, .diagram-box img { display: block; width: 100%; max-width: 100%; height: auto; }
+</style>
+<style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/" aria-current="page">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../glossary/">Glossary</a><a href="../text/research-moving-surface-control/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Spacetime</a></div>
+<main class="article">
+<header class="art-head">
+  <div class="eyebrow">Research · Real-Time Open Quantum Subsystems &amp; Control</div>
+  <h1>Moving Zero-Flux Surface Continuity and Two-Channel H₂⁺ Control: Scope and Limits</h1>
+  <p class="lede">What does the population balance of an atom with a moving interatomic surface contain, and what do two models of H₂⁺ show about control? The calculation supplies the density. The atoms are the basins of the selector. The <a href="../glossary/#selector">selector postulate</a> takes the electron number density <math><mrow><msup><mi>J</mi><mn>0</mn></msup><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></mrow></math> in the rest frame of the nuclei. For a clamped-nuclei electronic density its basins are Bader's zero-flux atoms. The balance law holds for any region whose boundary moves regularly. For a smooth time-dependent density and a moving region, Reynolds's transport theorem together with the local continuity equation gives a population balance containing both the probability current and the surface velocity. This page records that identity, the zero-flux kinetic surface relation, and an algebraic transition-dipole decomposition. It distinguishes a clamped-nuclei electronic calculation with a density-defined moving interatomic surface from a separate nuclear wavepacket model on two BO potential curves built from fixed-R electronic states. Their prior numerical results remain withdrawn from this article pending an updated independent review; neither model by itself establishes a causal link between Bader-basin transfer and dissociation.</p>
+</header>
+
+<nav class="callout" aria-label="Sections in this research paper">
+  <b>Overview of this research paper</b>
+  <ol>
+    <li><a href="#sec1">Moving-boundary Reynolds continuity and the zero-flux kinetic identity</a></li>
+    <li><a href="#sec2">Fixed-R electronic calculation of a moving interatomic surface</a></li>
+    <li><a href="#sec3">Transition-dipole decomposition and the fixed basin projector</a></li>
+    <li><a href="#sec4">Status of the optimal-control claims</a></li>
+    <li><a href="#refs">References</a></li>
+  </ol>
+</nav>
+
+<section class="prose-sec" id="sec1">
+  <h2>1. Moving-Boundary Reynolds Continuity and the Zero-Flux Kinetic Identity</h2>
+  <p>Applying Reynolds's moving-domain transport theorem to <math><mrow><msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mo>∫</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mspace width="0.1em"/><mi>d</mi><mi>V</mi></mrow></math> and substituting the Schrödinger continuity balance <math><mrow><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo>+</mo><mo>∇</mo><mo>⋅</mo><mi>𝐣</mi><mo>=</mo><mo>−</mo><mn>2</mn><mspace width="0.1em"/><mtext>Im</mtext><mo stretchy="false">[</mo><msup><mi>ψ</mi><mo lspace="0" rspace="0">*</mo></msup><mo stretchy="false">(</mo><mover><mi>H</mi><mo lspace="0" rspace="0">^</mo></mover><mi>ψ</mi><mo>−</mo><mi>i</mi><msub><mo>∂</mo><mi>t</mi></msub><mi>ψ</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></math> separates physical probability current <math><mrow><mi>𝐣</mi><mo>=</mo><mi>ρ</mi><msub><mi>𝐯</mi><mtext>Bohm</mtext></msub></mrow></math> from the normal velocity <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo>=</mo><msub><mi>𝐮</mi><mi>S</mi></msub><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub></mrow></math> of the moving zero-flux surface (Bader 1990, eqs. 8.202, 8.223):</p>
+
+  <div class="eq-box">
+    <span class="eq-label">Moving-domain population balance with local continuity residual</span>
+    <math display="block">
+      <mrow>
+        <mfrac><mrow><mi>d</mi><msub><mi>N</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac>
+        <mo>=</mo>
+        <mo>−</mo>
+        <msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub>
+        <mrow><mo stretchy="false">[</mo><mi>𝐣</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>𝐮</mi><mi>S</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.12em"/><mi>d</mi><mi>S</mi>
+        <mo>+</mo>
+        <msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>A</mi></mrow><mtext>basis</mtext></msubsup><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>Here <math><msubsup><mi>R</mi><mrow><mtext>cont</mtext><mo>,</mo><mi>A</mi></mrow><mtext>basis</mtext></msubsup></math> is the basin integral of the local continuity source shown above. It vanishes for an exact solution of the local Schrödinger equation; an approximate finite-basis evolution can leave a nonzero raw residual, which must be evaluated from that state and its evolution. For a smooth, regular axisymmetric zero-flux surface, its normal velocity can be found along a surface branch by solving the Melnikov transport ODE <math><mrow><mrow><mo stretchy="false">‖</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">‖</mo></mrow><mspace width="0.1em"/><msub><mo>∂</mo><mi>l</mi></msub><msub><mi>u</mi><mi>n</mi></msub><mo>+</mo><msub><mi>H</mi><mrow><mi>n</mi><mi>n</mi></mrow></msub><msub><mi>u</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo stretchy="false">)</mo></mrow></math>, where <math><mi>l</mi></math> is arc length along the surface branch, measured from the bond critical point in the direction of decreasing density, <math><msub><mo>∂</mo><mi>n</mi></msub></math> is the derivative along the unit normal <math><mi>𝐧</mi></math> of the surface (reversing <math><mi>𝐧</mi></math> changes the sign of both sides), and <math><msub><mi>H</mi><mrow><mi>n</mi><mi>n</mi></mrow></msub></math> is the normal-normal component of the density Hessian, with the bond-saddle condition <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><msub><mo>∂</mo><mn>3</mn></msub><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo stretchy="false">)</mo><mo>/</mo><msub><mi>λ</mi><mn>3</mn></msub></mrow></math> for the stated axial geometry, where <math><msub><mo>∂</mo><mn>3</mn></msub></math> is the derivative along the axis and <math><msub><mi>λ</mi><mn>3</mn></msub></math> is the positive Hessian eigenvalue along the axis at the bond critical point. The equation follows from keeping <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mo>=</mo><mn>0</mn></mrow></math> on the moved surface. A surface point that moves with velocity <math><mrow><msub><mi>u</mi><mi>n</mi></msub><mi>𝐧</mi></mrow></math> changes <math><mrow><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi></mrow></math> at the rate <math><mrow><msub><mo>∂</mo><mi>n</mi></msub><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>t</mi></msub><mi>ρ</mi><mo stretchy="false">)</mo><mo>+</mo><msub><mi>H</mi><mrow><mi>n</mi><mi>n</mi></mrow></msub><msub><mi>u</mi><mi>n</mi></msub><mo>−</mo><mo stretchy="false">(</mo><msub><mo>∇</mo><mi>S</mi></msub><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo>∇</mo><mi>ρ</mi></mrow></math>, because the normal turns at the rate <math><mrow><mo>−</mo><msub><mo>∇</mo><mi>S</mi></msub><msub><mi>u</mi><mi>n</mi></msub></mrow></math> (<math><msub><mo>∇</mo><mi>S</mi></msub></math> is the gradient along the surface), and along the branch <math><mrow><mo stretchy="false">(</mo><msub><mo>∇</mo><mi>S</mi></msub><msub><mi>u</mi><mi>n</mi></msub><mo stretchy="false">)</mo><mo>⋅</mo><mo>∇</mo><mi>ρ</mi><mo>=</mo><mo>−</mo><mrow><mo stretchy="false">‖</mo><mo>∇</mo><mi>ρ</mi><mo stretchy="false">‖</mo></mrow><mspace width="0.1em"/><msub><mo>∂</mo><mi>l</mi></msub><msub><mi>u</mi><mi>n</mi></msub></mrow></math>. At the bond critical point <math><mrow><mo>∇</mo><mi>ρ</mi><mo>=</mo><mn>0</mn></mrow></math> and the normal is the axial direction, so the equation reduces to the bond-saddle condition, which is also the axial velocity of the critical point itself, obtained from <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><msub><mi>𝐫</mi><mi>c</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>. At regular zero-flux points, <math><mrow><mo>∇</mo><mi>ρ</mi><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow></math>, so the integrated identity <math><mrow><mi>K</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>−</mo><mi>G</mi><mo stretchy="false">(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mo>−</mo><mo stretchy="false">(</mo><mn>1</mn><mo>/</mo><mn>4</mn><mo stretchy="false">)</mo><msub><mo>∮</mo><mrow><mo>∂</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo>∇</mo><mi>ρ</mi><mo>⋅</mo><msub><mi>𝐧</mi><mi>A</mi></msub><mspace width="0.1em"/><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> follows. These are identities under the stated regularity conditions, not a numerical report of surface tracking or closure.</p>
+</section>
+
+<section class="prose-sec" id="sec2">
+  <h2>2. Fixed-R Electronic Calculation of a Moving Interatomic Surface</h2>
+  <p>The separate RFwB research prototype <code>driven_h2p.py</code> holds the H₂⁺ nuclei at a selected fixed internuclear distance and propagates a finite-basis electronic state. It evaluates the instantaneous density-defined interatomic surface, electronic probability current, and surface velocity during the drive; it has no nuclear wavepacket or dissociation channel. Its source and generated <code>h2p_driven.json</code> record are in the RFwB research tree, outside this site's article and data package. The earlier numerical claims are not reproduced here and remain withdrawn pending an updated independent review. This clamped-nuclei calculation is distinct from the two-channel nuclear wavepacket model in sections 3 and 4. The Reynolds population balance in section 1 is a general transport identity under its smoothness and continuity assumptions, not evidence that any particular calculation satisfies it.</p>
+</section>
+
+<section class="prose-sec" id="sec3">
+  <h2>3. Transition-Dipole Decomposition and the Fixed Basin Projector</h2>
+  <p>At each fixed R, with the field-free electronic states chosen real, partitioning the field-free electronic transition density <math><mrow><msub><mi>ρ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ψ</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ψ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> over the field-free ground-state basins gives an algebraic dipole decomposition (compare Bader, Bayles, and Heard 2000; Vargas-Rodríguez et al. 2026). For symmetric clamped-nuclei H₂⁺, the reference boundary is the plane <math><mrow><mi>z</mi><mo>=</mo><mi>R</mi><mo>/</mo><mn>2</mn></mrow></math>. The resulting <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> is used as the fixed-R matrix element of the left-basin projector in a separate two-channel nuclear wavepacket model. Although that reference plane changes with R, this projector is not recomputed from the driven electronic density and does not supply the physical current or normal velocity of the instantaneous moving interatomic surface in section 2.</p>
+
+  <div class="eq-box">
+  <span class="eq-label">Fixed-R dipole split and two-channel left-basin projector</span>
+    <math display="block">
+      <mrow>
+        <msub><mi>μ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+        <mo>=</mo>
+        <munder><mo>∑</mo><mi>A</mi></munder><mrow><mo stretchy="false">[</mo><msub><mi>z</mi><mi>A</mi></msub><msubsup><mi>q</mi><mi>A</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><msubsup><mi>μ</mi><mi>A</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow>
+        <mo>=</mo>
+        <mo>−</mo><mi>R</mi><mspace width="0.12em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>+</mo><mn>2</mn><msubsup><mi>μ</mi><mi>L</mi><mtext>tr</mtext></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+        <mo>,</mo><mspace width="1.0em"/>
+        <msub><mi>N</mi><mi>L</mi></msub><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>∫</mo><mi>d</mi><mi>R</mi><mrow><mo stretchy="false">(</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>χ</mi><mi>g</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="false">|</mo><msub><mi>χ</mi><mi>u</mi></msub><mo stretchy="false">|</mo></mrow><mn>2</mn></msup><mo stretchy="false">)</mo></mrow><mo>−</mo><mn>2</mn><mo>∫</mo><mi>d</mi><mi>R</mi><mspace width="0.15em"/><mtext>Re</mtext><mrow><mo stretchy="false">[</mo><msubsup><mi>χ</mi><mi>g</mi><mo lspace="0" rspace="0">*</mo></msubsup><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><msub><mi>χ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>R</mi><mo>,</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><mspace width="0.1em"/><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo>
+      </mrow>
+    </math>
+  </div>
+
+  <p>The first term in <math><msub><mi>N</mi><mi>L</mi></msub></math> retains the norm of the nuclear packet still on the grid; it reduces to <math><mn>1</mn><mo>/</mo><mn>2</mn></math> only when that packet is normalized. The expression separates the transition dipole into inter-basin and intra-atomic terms for the stated origin and basin partition. Neither this algebra nor a fixed-R projector shows that a dynamically moving interatomic surface controls a dissociation outcome.</p>
+</section>
+
+<section class="prose-sec" id="sec4">
+  <h2>4. Status of the Optimal-Control Claims</h2>
+  <p>The RFwB control prototype propagates nuclear wavepackets on only the σ<sub>g</sub> and σ<sub>u</sub> BO surfaces. Its dynamics stage accumulates left and right separated-channel probability at an absorber; its shaped stage instead optimizes a final-time expectation of the left-basin projector over a large-R region. These are distinct outcome definitions. The model has no electronic ionization channel or nonadiabatic derivative couplings. Its charge-transfer-only and intra-atomic-only cases change the dipole coupling in the Hamiltonian; they are coupling ablations, not interventions on the moving interatomic surface or a causal test that basin transfer drives total dissociation. The source and generated control records are in the separate RFwB research tree, not packaged with this article. The earlier numerical yields and causal conclusion remain withdrawn from this page pending independent review.</p>
+</section>
+
+<section class="refs" id="refs">
+  <b>References</b>
+  <p>Provenance tags indicate whether the primary text (<code>[read]</code>), publisher abstract (<code>[abstract]</code>), or DOI bibliographic record (<code>[record]</code>) was checked directly during preparation.</p>
+  <ul>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Clarendon, Oxford, 1990), §8.3.2, §8.5, eqs. 8.202 and 8.223 <span class="tag">[read]</span>; R. F. W. Bader, D. Bayles, and G. L. Heard, <i>J. Chem. Phys.</i> <b>112</b>, 10095 (2000) <span class="tag">[abstract]</span>.</li>
+    <li>J. Jornet-Somoza and I. Lebedeva, <i>J. Chem. Theory Comput.</i> <b>15</b>, 3743 (2019) <span class="tag">[read]</span>; F. Vismarra et al., <i>Nat. Chem.</i> <b>16</b>, 2017 (2024) <span class="tag">[read]</span>; I. Vargas-Rodríguez et al., <i>J. Phys. Chem. A</i> <b>130</b>, 5367 (2026) <span class="tag">[abstract]</span>.</li>
+    <li>T. Bredtmann, D. J. Diestler, S.-D. Li, J. Manz, J. F. Pérez-Torres, W.-J. Tian, Y.-B. Wu, Y. Yang, and H.-J. Zhai, <i>Phys. Chem. Chem. Phys.</i> <b>17</b>, 29421 (2015) <span class="tag">[abstract]</span>.</li>
+    <li>I. Serban, J. Werschnik, and E. K. U. Gross, <i>Phys. Rev. A</i> <b>71</b>, 053810 (2005) <span class="tag">[read]</span>; M. F. Kling et al., <i>Science</i> <b>312</b>, 246 (2006) <span class="tag">[abstract]</span>.</li>
+  </ul>
+</section>
+
+<footer class="art-foot">
+  <span>AIM · Research</span>
+  <span><a href="../research/">All Research</a> · <a href="../research-certified-critical-points/">← Certified Critical-Point Theorems</a> · <a href="../research-ga-graphics-reconstruction/">Next: GA Graphics &amp; Reconstruction →</a></span>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>
