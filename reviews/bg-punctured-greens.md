@@ -26,3 +26,12 @@ Multiplying by the radial volume measure gives a finite puncture-ball integral. 
 description now says that the basin integral converges, and the derivation calls the field
 density locally integrable. The finite inner Green term and the signed interatomic correction
 are unchanged.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-punctured-greens.html`, sha256 `1d1cfeccdad55a7bf4c2050922b4d2a7c3c8ebd62a21a34a9ab961abf7f06345`.
+- **Class:** content and framing (lede; one claim added; rhetorical questions rewritten).
+- **What changed:** The h1 spells out Interacting Quantum Atoms (IQA). Lede: the neutral opening question is kept; "Here is every line of calculus" replaced; two sentences added (the identities hold for any partition of space into regions that contain the nuclei in their interiors, because the divergence theorem applies to every such region and the surface terms cancel across shared surfaces; the atoms are the partition the selector field gives; pointer to the glossary entry on Interacting Quantum Atoms). Two rhetorical questions in the derivation and one exclamation mark became statements; "Bader basin" became "atomic basin". Last paragraph: two sentences added (the identity is exact for exact basins; for computed basins the sum is reported as computed and is not forced to equal V_BO). No equation or number changed. Title suffix and footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed or added; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
