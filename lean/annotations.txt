@@ -493,7 +493,7 @@ headline: 57
 ## QtaimProofs.kinetic_identity_one_orbital
 plain: The same identity written out for a single orbital with occupation one.
 assumes: A real-valued function psi on a finite-dimensional real inner product space, twice continuously differentiable at the point x (that is, on a neighborhood of x).
-not: Several orbitals or other occupations (see kineticK_sub_kineticG); complex orbitals, a vector potential or magnetic field, spin, or any wave equation; any integral over an atom or other region.
+not: Several orbitals or other occupations (see kineticK_sub_kineticG); complex orbitals, a vector potential or magnetic field, spin, or any wave equation; that the integrals of K and G over an arbitrary region are equal (that needs the integral of the Laplacian of the density over the region to vanish, as it does for a box with zero flux in integral_kineticK_eq_integral_kineticG and, under its hypotheses, for a basin in basin_integral_laplacian).
 headline: 58
 ## QtaimProofs.laplacian_density
 plain: The Laplacian of the density is the occupation-weighted sum of those products.
@@ -501,7 +501,7 @@ plain: The Laplacian of the density is the occupation-weighted sum of those prod
 ## QtaimProofs.laplacian_sq
 plain: At such a point the Laplacian of psi squared is 2 psi times the Laplacian of psi plus 2 times the squared gradient length.
 assumes: A real-valued function psi on a finite-dimensional real inner product space, twice continuously differentiable at the point x (that is, on a neighborhood of x).
-not: Complex-valued functions (this is the real case); several orbitals or occupations; any wave equation; any integral over a region; the sign or size of either side.
+not: Complex-valued functions (this is the real case); several orbitals or occupations; any wave equation; a value for the integral of either side over a region; the sign or size of either side.
 headline: 60
 ## QtaimProofs.Squared.DiracMatrices
 plain: The multiplication table of alpha, beta and Sigma, stated as hypotheses.
@@ -2900,13 +2900,13 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t u + div S = -sum_j j_j E_j, j the number current.
 assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta, with no other relation among them; psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
-not: That the energy of the matter is conserved (the right side, minus the number current dotted into the electric field of the given potentials, need not vanish); that u is the total energy density (it includes rest energy and leaves out potential energy); that this canonical energy flux is preferred over the symmetrized one (see energy_balance_symmetric); the energy of the electromagnetic field; any integral or regional form; existence of solutions; point nuclei; many electrons.
+not: That the energy of the matter is conserved (the right side, minus the number current dotted into the electric field of the given potentials, need not vanish); that u is the total energy density (it includes rest energy and leaves out potential energy); that this canonical energy flux is preferred over the symmetrized one (see energy_balance_symmetric); the energy of the electromagnetic field; a time derivative of the energy content of a region, or a boundary-flux balance (the box form is matter_energy_box); existence of solutions; point nuclei; many electrons.
 headline: 39
 ## QtaimProofs.DiracStress.momentum_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t g_i + sum_j d_j Pi_ij equals the Lorentz force density.
 assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta, with no other relation among them; psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
-not: That the momentum of the matter is conserved (the right side is the Lorentz force density of the given potentials on the electron's charge density and current); that the momentum of the electromagnetic field is included; that the canonical momentum flux is symmetric or preferred over the symmetrized one; any integral or regional form; existence of solutions; point nuclei; many electrons.
+not: That the momentum of the matter is conserved (the right side is the Lorentz force density of the given potentials on the electron's charge density and current); that the momentum of the electromagnetic field is included; that the canonical momentum flux is symmetric or preferred over the symmetrized one; a time derivative of the momentum content of a region, or a boundary-flux balance (the box form is matter_force_box); existence of solutions; point nuclei; many electrons.
 headline: 40
 ## QtaimProofs.DiracStress.momentum_balance_transposed
 register: A3, C1, E4, E6, F1
@@ -2953,7 +2953,7 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 ## QtaimProofs.DiracStress.spin_balance
 plain: On solutions at a point: d_t s_ij + sum_k d_k sigma_ijk = Pi_ij - Pi_ji.
 assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi, with no regularity assumed of the potentials; c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi differentiable at p; the Dirac equation at p itself, not on a neighborhood.
-not: That spin is conserved (the right side, the antisymmetric part of the canonical momentum flux, need not vanish); that the canonical momentum flux is symmetric; any integral or regional form; the spin of the electromagnetic field; existence of solutions; point nuclei; many electrons.
+not: That spin is conserved (the right side, the antisymmetric part of the canonical momentum flux, need not vanish); that the canonical momentum flux is symmetric; a time derivative of the spin content of a region, or a boundary-flux balance; the spin of the electromagnetic field; existence of solutions; point nuclei; many electrons.
 headline: 41
 ## QtaimProofs.DiracStress.energy_flux_eq
 plain: On solutions at a point: S_i / c^2 = g_i + sum_k d_k s_ik.
@@ -2975,7 +2975,7 @@ plain: On solutions near a point: d_t u + div (c^2 G) = -j.E, G the symmetrised 
 register: A3, C1, E4, E6, F1
 plain: On solutions: orbital plus spin angular momentum of the canonical tensor is balanced by the moment of the Lorentz force.
 assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
-not: That the orbital part or the spin part alone is balanced by the moment of the force (each has an exchange term, the antisymmetric part of the canonical momentum flux, which cancels only in the sum: see spin_balance); that angular momentum of the electromagnetic field or of the sources is included; independence of the origin (moments are taken about the coordinate origin); that angular momentum is conserved (the right side is the moment of the Lorentz force of the given potentials); existence of solutions; point nuclei; many electrons.
+not: That the orbital part, or the spin part, is balanced by the moment of the force alone (each has an exchange term, the antisymmetric part of the canonical momentum flux, which cancels only in the sum: see spin_balance); that angular momentum of the electromagnetic field or of the sources is included; independence of the origin (moments are taken about the coordinate origin); that angular momentum is conserved (the right side is the moment of the Lorentz force of the given potentials); existence of solutions; point nuclei; many electrons.
 headline: 37
 ## QtaimProofs.DiracStress.angular_balance_symmetric
 register: A3, C1, E4, E6, F1
@@ -3034,7 +3034,7 @@ plain: Total energy with flux c^2 times total symmetrised momentum density: sour
 register: A3, C1, D1, E4, E6, F1
 plain: Where the external sources vanish at the point, total symmetrized momentum and total energy are locally conserved.
 assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units and no projector onto positive-energy states, moving in potentials A_k and phi whose electromagnetic fields are sourced by the field itself and by external sources (a classical self-field, not a Dirac-Coulomb-Breit interaction); c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi twice continuously differentiable near p, and the potentials A_k and phi and the electric and magnetic fields built from them differentiable at p; the Dirac equation on a neighborhood of p; Maxwell's equations (Gaussian units) at p, sourced by the electron's charge density -psi^dagger psi and current -c psi^dagger alpha psi plus external charge and current densities, which are otherwise unrestricted functions; the external charge density and every component of the external current density equal zero at p.
-not: That the whole molecule is a closed system (the external sources, for example nuclei, are prescribed rather than dynamical, and the statement holds only at a point where their values vanish); any integral or regional form (the box form of the momentum balance is total_force_box); that the symmetrized tensor is preferred (it is a default; the canonical tensor has its own balance laws: energy_balance, momentum_balance_canonical); existence of solutions; point nuclei; many electrons.
+not: That the whole molecule is a closed system (the external sources, for example nuclei, are prescribed rather than dynamical, and the statement holds only at a point where their values vanish); a time derivative of the momentum or energy content of a region, or a boundary-flux balance (the box form of the momentum balance is total_force_box); that the symmetrized tensor is preferred (it is a default; the canonical tensor has its own balance laws: energy_balance, momentum_balance_canonical); existence of solutions; point nuclei; many electrons.
 headline: 38
 ## QtaimProofs.DiracStress.contDiff_Dk
 plain: Supporting: a step used in this module; the Lean statement is the content.
