@@ -577,7 +577,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
     "title": "What does the principle of stationary action give for a region of a molecule, and what does it leave open?",
     "source": "site/articles/action-balance.html",
     "files": {},
-    "card": "Balance laws that hold for every region, Bader’s use of the action, two results checked in Lean, the argument that the regional action is stationary under every surface or none, and the free boundary.",
+    "card": "Balance laws that hold for every region, Bader’s use of the action, two results checked in Lean, the argument about the stationarity of the regional action under a change of surface, and the free boundary.",
     "question": null,
     "edits": [],
     "extra_js": [],
