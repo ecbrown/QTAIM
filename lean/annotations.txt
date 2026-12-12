@@ -5775,6 +5775,196 @@ plain: The net flux of the trial density over one member of the family at one ti
 ## QtaimProofs.OpenAtom.surfTerm_eq_current_net_flux
 plain: The surface term is minus the flux of the generator current, minus the generator carried by the moving boundary, minus a quarter of the first variation of the net flux.
 
+@module QtaimProofs.OpenAtomLaplacian
+register: B4, B5, C6, E1, F1, F3, F4
+assumes: One particle, atomic units, real multiplicative potential, no vector potential, psi = u + i v smooth on all of spacetime, regions that are images of boxes under a given smooth family, integrals written on the box with the Jacobian determinant as weight.
+not: Integrals equal those over the image set only where the map is injective with non-negative Jacobian determinant (shown for a fixed region). The names generator and generator current label formulas; nothing shows they belong to an operator. No atom or basin is constructed and no region is built from the density. The converse, that a vanishing first variation for every variation implies the field equations, is not shown. Point nuclei excluded; one particle only; no condition at the end times or on the boundary; no existence of a family satisfying a boundary condition.
+upstream: Mathlib v4.36.0 supplies the calculus, measure theory, determinants, change of variables and box divergence theorem used; the checker's identical-type search applies. No further text search for this statement was made.
+claim: Time-dependent first variation of the action of the Laplacian representative over moving regions: the field equations plus a current-flux term, with no term in the net flux of the gradient of the density.
+page: research-open-system-definitions
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.OpenAtom.lagK
+plain: The Laplacian representative of the Schroedinger Lagrangian density: v times the time derivative of u, minus u times the time derivative of v, plus a half of (u times the Laplacian of u plus v times the Laplacian of v), minus W times (u squared plus v squared).
+
+## QtaimProofs.OpenAtom.resU
+plain: The residual of the real part of the Schroedinger equation: the Laplacian of u, minus twice the time derivative of v, minus twice W times u.
+
+## QtaimProofs.OpenAtom.resV
+plain: The residual of the imaginary part of the Schroedinger equation: the Laplacian of v, plus twice the time derivative of u, minus twice W times v.
+
+## QtaimProofs.OpenAtom.lagKLin
+plain: The term of the Laplacian representative that is linear in the variation, given by a formula; lagK_expand shows that it is the coefficient of s in the representative of the varied pair.
+
+## QtaimProofs.OpenAtom.halfCurT
+plain: Component k of the generator current, a half of (alpha times the k-th derivative of u, minus u times that of alpha, plus beta times that of v, minus v times that of beta), as a field on spacetime.
+
+## QtaimProofs.OpenAtom.lagK_eq_lagDens_add
+plain: The Laplacian representative is the gradient representative of the Lagrangian density plus a quarter of the spatial Laplacian of the density.
+
+## QtaimProofs.OpenAtom.lagK_eq_residuals
+plain: The Laplacian representative is a half of (u times the first residual plus v times the second).
+
+## QtaimProofs.OpenAtom.schrAt_iff_residuals
+plain: The Schroedinger equation holds at a point exactly when both residuals vanish there.
+
+## QtaimProofs.OpenAtom.lagK_on_solution
+plain: The Laplacian representative vanishes at every point where the Schroedinger equation holds.
+
+## QtaimProofs.OpenAtom.dx_add'
+plain: Space derivative of a sum.
+
+## QtaimProofs.OpenAtom.dx_sub'
+plain: Space derivative of a difference.
+
+## QtaimProofs.OpenAtom.dx_mul'
+plain: Space derivative of a product.
+
+## QtaimProofs.OpenAtom.dx_const_mul'
+plain: Space derivative of a constant multiple.
+
+## QtaimProofs.OpenAtom.dx_neg'
+plain: Space derivative of a negative.
+
+## QtaimProofs.OpenAtom.dt_genDens
+plain: Time derivative of the generator density.
+
+## QtaimProofs.OpenAtom.lapx_add_mul
+plain: The spatial Laplacian of f plus s times g is that of f plus s times that of g.
+
+## QtaimProofs.OpenAtom.lagK_expand
+plain: The Laplacian representative of the varied pair (u + s alpha, v + s beta) is the representative of (u, v), plus s times the linear term, plus s squared times the representative of (alpha, beta).
+
+## QtaimProofs.OpenAtom.dx_halfCurT
+plain: The k-th derivative of the k-th component of the generator current.
+
+## QtaimProofs.OpenAtom.sum_dx_halfCurT
+plain: The spatial divergence of the generator current is a half of (alpha times the Laplacian of u, minus u times that of alpha, plus beta times that of v, minus v times that of beta).
+
+## QtaimProofs.OpenAtom.lagKLin_eq_divergence
+plain: At every point, for twice continuously differentiable fields and with no equation assumed, the linear term of the Laplacian representative is alpha times the first residual plus beta times the second, plus the time derivative of v alpha minus u beta, minus the spatial divergence of the generator current.
+assumes: u, v, alpha, beta twice continuously differentiable on spacetime; W arbitrary.
+not: No equation is assumed, so no statement that the residuals vanish. Pointwise only; no region, no integral, no boundary.
+
+## QtaimProofs.OpenAtom.contDiff_lapx
+plain: The spatial Laplacian of a three times continuously differentiable field is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_lagK
+plain: The Laplacian representative is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_lagKLin
+plain: The linear term of the Laplacian representative is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_resU
+plain: The first residual is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_resV
+plain: The second residual is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.contDiff_halfCurT
+plain: Each component of the generator current is once continuously differentiable.
+
+## QtaimProofs.OpenAtom.halfCur_slc
+plain: The generator current of the time slices is the slice of the spacetime current.
+
+## QtaimProofs.OpenAtom.boxFlux_zero
+plain: The flux of the zero field through the faces of a box is zero.
+
+## QtaimProofs.OpenAtom.LregK
+plain: The regional Lagrangian of the Laplacian representative of the trial function over one member of the family of regions at one time, written on the box.
+
+## QtaimProofs.OpenAtom.actionK
+plain: The integral of that regional Lagrangian between two times.
+
+## QtaimProofs.OpenAtom.bulkK
+plain: The field equations contracted with the variation, integrated over the unvaried region at one time, written on the box: alpha times the first residual plus beta times the second.
+
+## QtaimProofs.OpenAtom.currentFlux
+plain: Minus the pulled-back flux of the generator current through the faces, minus the pulled-back flux of the generator carried by the moving boundary, for the unvaried region at one time.
+
+## QtaimProofs.OpenAtom.displacementK
+plain: The pulled-back flux through the faces of the Laplacian representative at the unvaried region times the velocity of the boundary in the variation parameter.
+
+## QtaimProofs.OpenAtom.hasDerivAt_LregK
+plain: At one time, for any smooth fields and any smooth family of images of a box, with no equation assumed, the first variation of the regional Lagrangian of the Laplacian representative is the rate of change of the content of the generator v alpha minus u beta, plus the field-equation term, plus the current-flux term, plus the displacement term.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; a <= b.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. No equation is assumed. No atom; no condition on the family.
+
+## QtaimProofs.OpenAtom.contDiff_jacTime
+plain: The Jacobian determinant of the map of the box at time t in the member s of the family is once continuously differentiable as a function of s, t and the label.
+
+## QtaimProofs.OpenAtom.hasDerivAt_timeIntegral
+plain: If a function of the variation parameter, time and label is once continuously differentiable, and at every time in an interval the derivative at zero of its integral over the box is the rate of change of the content of a field over the moving region plus a number S of that time, then the derivative at zero of its integral over the interval is the change of that content between the two times plus the integral of S.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK
+plain: Let W be once, and u, v and the trial variation (alpha, beta) three times, continuously differentiable on spacetime, and Theta a family of maps of a box, twice continuously differentiable in the variation parameter, time and label. No equation is assumed. The action of the Laplacian representative of the trial function (u + s alpha, v + s beta) over the images of the box under the member s of the family, between two times, written on the box with the Jacobian determinant as weight, is differentiable at s = 0. Its derivative is the change between the two times of the content of v alpha minus u beta in the unvaried region, plus the time integral of the sum of three terms: the field equations contracted with the variation and integrated over the region; minus the pulled-back flux of the generator current and minus that of the generator carried by the moving boundary; and the pulled-back flux of the Laplacian representative carried by the displacement of the boundary.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. No equation is assumed, and the converse, that a vanishing first variation for every variation gives the equations, is not shown. Generator is a name for the formula. No atom; the family is not built from the density and is not required to be a zero-flux surface; no condition at the end times or on the boundary; no point nuclei; one particle.
+
+## QtaimProofs.OpenAtom.bulkK_eq_zero
+plain: Where the Schroedinger equation holds on the unvaried region at one time, the field-equation term vanishes.
+
+## QtaimProofs.OpenAtom.displacementK_eq_zero
+plain: Where the Schroedinger equation holds on the unvaried region at one time, the displacement term vanishes.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_on_solution
+plain: If, in addition, the Schroedinger equation holds at the points of the unvaried region between the two times, the derivative at s = 0 of the action of the Laplacian representative is the change between the two times of the content of v alpha minus u beta, plus the time integral of minus the pulled-back flux of the generator current and minus the pulled-back flux of the generator carried by the moving boundary. No term in the variation of the net flux of the gradient of the density appears, and no condition is placed on the family of regions.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2; the Schroedinger equation at the points of the unvaried region between the two times.
+not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. The equation is assumed on the unvaried region only, not on the varied ones. Does not say that the current flux vanishes for any region, and does not select a region. Generator is a name for the formula. The converse is not shown. No atom; no point nuclei; one particle.
+
+## QtaimProofs.OpenAtom.regional_action_lagK_zero
+plain: On a solution the action of the Laplacian representative over a smooth image of a box that moves with time, between any two times, is zero.
+
+## QtaimProofs.OpenAtom.fixedFamily
+plain: The family of regions that depends neither on the variation parameter nor on time: the image of the box under a fixed map.
+
+## QtaimProofs.OpenAtom.contDiff_fixedFamily
+plain: It is twice continuously differentiable when the map is.
+
+## QtaimProofs.OpenAtom.vel_of_snd
+plain: A map that depends only on the label has velocity zero.
+
+## QtaimProofs.OpenAtom.pullFlux_zero
+plain: The pulled-back flux of the zero vector is zero.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed
+plain: For the image of a box under a fixed map, with no equation assumed, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box, plus the time integral of the field-equation term minus the pulled-back flux of the generator current through the faces.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed_on_solution
+plain: For the image of a box under a fixed map, on a solution, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box minus the time integral of the pulled-back flux of the generator current through the faces.
+
+## QtaimProofs.OpenAtom.actionK_fixed_image
+plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, the regional action of the Laplacian representative of the varied pair is the integral over the image set.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_region_on_solution
+plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, on a solution, the derivative at s = 0 of the integral over the image set and over the interval of the Laplacian representative of the varied pair is the change of the integral of the generator over the image set minus the time integral of the pulled-back flux of the generator current through the faces of the box.
+not: The flux is pulled back to the faces of the box; no surface measure or normal is defined and no identification with a surface integral over the boundary of the image set is made. The image set is not an atom. The equation is assumed on the unvaried region only. The converse is not shown.
+
+## QtaimProofs.OpenAtom.jac_id_eq_one
+plain: The Jacobian determinant of the identity map is one.
+
+## QtaimProofs.OpenAtom.pullFlux_id_eq
+plain: The pulled-back flux of a vector field through the face i for the identity map is its i-th component.
+
+## QtaimProofs.OpenAtom.actionK_box
+plain: The action of the Laplacian representative of the varied pair over a box at rest is the integral over the interval and the box.
+
+## QtaimProofs.OpenAtom.hasDerivAt_actionK_box_on_solution
+plain: For a box at rest, on a solution, the derivative at s = 0 of the integral over the interval and the box of the Laplacian representative of the varied pair is the change between the two times of the integral of v alpha minus u beta over the box, minus the time integral of the outward flux through the six faces of the generator current.
+assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; box a <= b; t1 <= t2; the Schroedinger equation at the points of the box between the two times.
+not: The box does not move and is not an atom. The equation is assumed on the unvaried state only. The converse is not shown. One particle; no point nuclei.
+
+## QtaimProofs.OpenAtom.halfCur_zero_variation
+plain: The generator current of a zero variation is zero.
+
+## QtaimProofs.OpenAtom.actionK_displacement_stationary
+plain: With the state held at a solution and only the family of regions varied, that is with alpha = beta = 0, the action of the Laplacian representative has derivative zero at s = 0, whatever the smooth family of images of a box.
+assumes: W once, u, v three times continuously differentiable on spacetime; family of regions twice continuously differentiable; box a <= b; t1 <= t2; the Schroedinger equation at the points of the unvaried region between the two times.
+not: Only the derivative at s = 0, with the equation assumed on the unvaried region; nothing about second variations or about the action of the gradient representative. It does not say that any region is preferred; every family has derivative zero. No atom.
+
+## QtaimProofs.OpenAtom.surfTerm_eq_currentFlux_sub_net_flux
+plain: The surface term of the variation of the action of the gradient representative is the current-flux term minus a quarter of the first variation of the net flux of the gradient of the density, which the Laplacian representative lacks.
+
 @module QtaimProofs.OpenAtomOneDim
 register: B4, B5, C6, E1, F1, F3
 assumes: One space dimension, intervals with continuously differentiable end points, smooth fields.
