@@ -332,6 +332,16 @@ if(QTAIM_ENABLE_WOLFRAM)
     set_tests_properties(stack3_wolfram_state_checks PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
 
     add_test(
+      NAME stack3_wolfram_files_handles
+      COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+              "${WOLFRAM_CLI}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMCallingCFiles.wls"
+              "${CMAKE_CURRENT_SOURCE_DIR}"
+              "$<TARGET_FILE:qtaim>"
+    )
+    set_tests_properties(stack3_wolfram_files_handles PROPERTIES TIMEOUT 3600 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+
+    add_test(
       NAME stack3_evaluated_notebook_replay
       COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
               "${WOLFRAM_CLI}"
