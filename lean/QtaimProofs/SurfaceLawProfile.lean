@@ -47,7 +47,7 @@ theorem hasFDerivAt_norm_ne {x : E} (hx : x ≠ 0) :
   rw [e1, Real.sqrt_sq hn.le] at h2
   convert h2 using 1
   ext v
-  simp only [ContinuousLinearMap.smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul]
+  simp only [smul_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul]
   push_cast
   field_simp
 
@@ -90,7 +90,7 @@ theorem hasFDerivAt_angle {e x : E} (he : ‖e‖ = 1) (hx : x ≠ 0) (hs : Real
     rw [hux, this, Real.sqrt_sq hsin_pos.le]
   rw [hsq, ← hcos]
   ext v
-  simp only [ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply, ContinuousLinearMap.sub_apply,
+  simp only [smul_apply, add_apply, sub_apply,
     innerSL_apply_apply, smul_eq_mul]
   field_simp
   ring
@@ -138,7 +138,7 @@ theorem hasGradientAt_angle {e x : E} (he : ‖e‖ = 1) (hx : x ≠ 0) (hs : Re
   rw [hasGradientAt_iff_hasFDerivAt]
   convert hasFDerivAt_angle he hx hs using 1
   ext v
-  simp only [toDual_apply_apply, ContinuousLinearMap.smul_apply, ContinuousLinearMap.sub_apply,
+  simp only [toDual_apply_apply, smul_apply, sub_apply,
     innerSL_apply_apply, smul_eq_mul, real_inner_smul_left, inner_sub_left]
 
 /-- The gradient of the angle is orthogonal to the radial direction: the angle does not change along a ray. -/
@@ -228,12 +228,12 @@ theorem isClosed_profile_hull {e : E} (he : e ≠ 0) {R : ℝ → ℝ} (hR : Con
     IsClosed {y : E | y = 0 ∨ ‖y‖ ≤ R (angle e y)} := by
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
   intro x hx
-  simp only [mem_compl_iff, mem_setOf_eq, not_or, not_le] at hx
+  simp only [mem_compl_iff, mem_ofPred_eq, not_or, not_le] at hx
   obtain ⟨hx0, hx1⟩ := hx
   have hc : ContinuousAt (fun y : E => R (angle e y) - ‖y‖) x :=
     (continuousAt_profile_radius he hR hx0).sub continuous_norm.continuousAt
   filter_upwards [hc.eventually (gt_mem_nhds (sub_neg.2 hx1)), isOpen_ne.mem_nhds hx0] with y hy hy0
-  simp only [mem_compl_iff, mem_setOf_eq, not_or, not_le]
+  simp only [mem_compl_iff, mem_ofPred_eq, not_or, not_le]
   exact ⟨hy0, sub_neg.1 hy⟩
 
 theorem closure_profile_subset {e : E} (he : e ≠ 0) {R : ℝ → ℝ} (hR : Continuous R) :
@@ -330,7 +330,7 @@ theorem hasGradientAt_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} 
   convert h2.sub h1 using 1
   · rfl
   · ext v
-    simp only [map_sub, map_smul, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    simp only [map_sub, map_smul, sub_apply, smul_apply,
       toDual_apply_apply, innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul]
     push_cast
     ring

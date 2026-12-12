@@ -32,7 +32,7 @@ theorem hasGradientAt_normSq_sub (ρ : ℝ) (x : E) :
     (hasStrictFDerivAt_norm_sq x).hasFDerivAt
   convert h1.sub_const (ρ ^ 2) using 1
   ext y
-  simp only [InnerProductSpace.toDual_apply_apply, real_inner_smul_left, ContinuousLinearMap.smul_apply,
+  simp only [InnerProductSpace.toDual_apply_apply, real_inner_smul_left, smul_apply,
     innerSL_apply_apply, nsmul_eq_mul]
   push_cast
   ring
@@ -138,7 +138,7 @@ theorem isAdmissible_ball {A a ρ : ℝ} (hA : 0 < A) (ha : 0 < a) (hρ : 0 < ρ
   · rw [closure_ball _ hρ.ne', interior_closedBall _ hρ.ne']
   · have : SingularSet (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) = ∅ := by
       ext x
-      simp only [SingularSet, mem_setOf_eq, mem_empty_iff_false, iff_false, not_and, not_not]
+      simp only [SingularSet, mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and, not_not]
       exact fun hx => regularAt_ball hρ hx
     rw [this]
     exact measure_empty
