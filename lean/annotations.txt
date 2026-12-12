@@ -9625,3 +9625,60 @@ plain: Angle reduction: a covariant condition F(s, g, n) on a unit normal n is a
 assumes: A covariant condition on a real inner product space; the normal has length 1.
 register: none
 not: That the angle is oriented; that any particular angle is prescribed (the rigidity step); the value at a zero gradient beyond the convention that the angle with a zero vector is a right angle.
+
+@module QtaimProofs.SurfaceLawSource
+register: B4, C1, F1
+assumes: Natural units; the first-order Dirac action of a box with continuous real potentials and a once continuously differentiable spinor field; the matrix at the named index equal to gamma0, which squares to the identity; the hypotheses written in each statement.
+not: That the atoms are the basins of this source density: that the selector follows the Maxwell source is the selector postulate (E9), which is not proved and enters no hypothesis here. Any action for the electromagnetic field: none is formalized, so Gauss's law itself is not derived; that the stationarity of the full action with respect to the time component equates the divergence of E over 4 pi with q psi-dagger psi is the Maxwell equation with the Dirac current as source (D1, E6), taken as stated there. That the spinor solves the Dirac equation (none is assumed). Second quantization, gauge fixing, and the sign of the charge (q is any real number; C1 sets minus one for the electron).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for the Dirac adjoint, minimal coupling and Lagrangian densities found nothing. Mathlib's Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec and Complex.conj_mul' are used for the algebra. No search of Physlib was made for this module.
+claim: In the frame whose time index carries gamma0, the variation of the Dirac matter action with respect to the time component of the potential has the source minus q times psi-dagger psi, proportional to the density.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.diracBar_dotProduct_self
+plain: If the matrix gamma0 squares to the identity, then psi-bar gamma0 psi = psi-dagger psi for every spinor: the Dirac adjoint psi-dagger gamma0 contracted with gamma0 psi is the conjugate transpose of psi contracted with psi.
+assumes: A square complex matrix gamma0 with gamma0 gamma0 = 1; any spinor.
+register: C1
+not: That gamma0 is Hermitian or satisfies the rest of the Dirac algebra; anything about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq
+plain: Supporting: psi-dagger psi is the real number that is the sum of the squared moduli of the components of psi.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_nonneg
+plain: The density psi-dagger psi of a spinor is a real number that is not negative: its imaginary part is zero and its real part is at least zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: That the density is positive: it is zero at a node, where the whole spinor vanishes. Nothing about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq_zero_iff
+plain: The density psi-dagger psi of a spinor is zero exactly when the spinor is zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: Anything about a field: the statement is about the value of one spinor.
+
+## QtaimProofs.SurfaceLaw.diracCurrent_time_eq
+plain: If the index i0 carries gamma0 (the matrix at i0 equals gamma0, which squares to the identity), the component i0 of the Dirac current of a spinor field is the density: psi-bar gamma^0 psi = psi-dagger psi = the sum of the squared moduli of the components, at every point.
+assumes: The matrix at i0 equal to gamma0; gamma0 gamma0 = 1; any spinor field (no differentiability).
+register: B2, C1
+not: That the field solves the Dirac equation or that the current is conserved; which index is time (it is the one that carries gamma0, a choice of frame); the other components of the current.
+
+## QtaimProofs.SurfaceLaw.continuous_diracCurrent
+plain: Supporting: each component of the Dirac current of a continuous spinor field is continuous.
+
+## QtaimProofs.SurfaceLaw.lag_potential_shift
+plain: Supporting: replacing the potential A_mu by A_mu + eps dA_mu changes the first-order Dirac Lagrangian density at each point by minus eps q times the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.diracAction_potential_shift
+plain: Supporting: the first-order Dirac action of a box with the potential A_mu + eps dA_mu is its value at A_mu minus eps q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_potential
+plain: At every eps, the derivative of the first-order Dirac action of a box along the potential A_mu + eps dA_mu is minus q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+assumes: Continuous real potentials A_mu and dA_mu; a once continuously differentiable spinor field; a box.
+register: B4, C1, F1
+not: That the spinor solves the Dirac equation (none is used); that the variation has compact support (none is needed, because the action is affine in the potential); any action for the electromagnetic field.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_timeComponent
+plain: Let the index i0 carry gamma0 (the matrix at i0 equals gamma0, which squares to the identity) and vary only the potential component A_i0, by eps chi. At every eps the derivative of the first-order Dirac action of a box is the integral over the box of chi times minus q psi-dagger psi: the source that this action contributes for the time component of the potential is minus q psi-dagger psi, proportional to the density.
+assumes: Continuous real potentials and a continuous variation chi; a once continuously differentiable spinor field; the matrix at i0 equal to gamma0; gamma0 gamma0 = 1.
+register: B4, C1, F1
+not: As for the module: no electromagnetic action, so no Gauss law; no Dirac equation; no atom. That a selector must follow this source is the selector postulate (E9), not proved.

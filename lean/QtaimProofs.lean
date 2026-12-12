@@ -142,3 +142,4 @@ import QtaimProofs.HeadlineVirial
 import QtaimProofs.SelectorDetermination
 import QtaimProofs.SurfaceLaw
 import QtaimProofs.SurfaceLawAngle
+import QtaimProofs.SurfaceLawSource
