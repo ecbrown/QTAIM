@@ -191,6 +191,9 @@ static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], doub
     }
 }
 
+/* Each call of the worker has a scratch of its own, so its counter counts the calls of this worker's seeds and no others. The
+ * calls of the main thread (the seeds from the graph of the points, the box faces) are counted by the main scratch of
+ * qtaim_cps_search_ext, which no worker uses, and are added to the total once, when the search ends. */
 static void qtaim_cps_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
     (void)tid;

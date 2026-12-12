@@ -1045,7 +1045,9 @@ enum qtaim_cartoon_fallback {
 
 typedef struct qtaim_cartoon_report {
     int32_t used;                 /* 1: the points returned come from the seeded search; 0: from the exact search alone (no
-                                   * cartoon asked for, the cartoon could not be built, or the fallback ran) */
+                                   * cartoon asked for, the cartoon could not be built, or the fallback ran, in which case
+                                   * the points of the failed attempt are discarded, whether or not they equal the exact
+                                   * search's: fallback_reason says which check failed) */
     int32_t lmax;                 /* degree of the cartoon (0 when none was built) */
     int32_t fallback;             /* 1: the full exact search ran as the fallback, for the reason in fallback_reason */
     int32_t fallback_reason;      /* enum qtaim_cartoon_fallback */

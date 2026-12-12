@@ -799,7 +799,9 @@ qtaimCSearchCriticalPointsCartoon[spec_Association, lmax_Integer: 0, rhoFloor_: 
     rep = Flatten[RawMemoryRead[pRep]];
     crep = Flatten[RawMemoryRead[pCRep]];
     nW = Round[rep[[3]]];
-    (* -3 (a list cut off at maxCPs) and -6 (a Poincare-Hopf sum other than 1) still fill the outputs *)
+    (* The statuses that carry a result are those of the search: 0, -3 (a list cut off at maxCPs) and -6 (a Poincare-Hopf sum
+       other than 1), after a fallback as well; with them the outputs are filled. The others (an argument, an allocation, a
+       failing density callback) leave the outputs without a result. *)
     If[MemberQ[{0, -3, -6}, rc],
       cps = Table[With[{b = Flatten[RawMemoryRead[pCPs, i - 1]]},
         <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]], "laplacian" -> b[[9]],
