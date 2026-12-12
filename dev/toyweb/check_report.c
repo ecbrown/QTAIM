@@ -5,9 +5,11 @@
  * verdict, and exits with 1 unless that verdict is pass and the report is whole.
  *
  * The page writes true and false for its flags and, for each entry of the table of the math library, a name and three
- * numbers. A report whose fields are of another kind was not written by the page, and is rejected with a message. The
- * Python that this program replaced let some of those reports through by accident of its duck typing (a number taken as
- * a verdict, an entry of the table never looked at when its count was 0) and stopped with a traceback on others.
+ * numbers. Its other numbers are numbers too, except that JSON has no infinity: a run in which a relative difference is
+ * infinite (a scale of 0 and values that differ) writes null for it. A report with a null, or with a field of another
+ * kind, is rejected with a message, as the Python that this program replaced rejected the null (with a traceback). That
+ * Python let some other reports through by accident of its duck typing (a number taken as a verdict, an entry of the
+ * table never looked at when its count was 0); this program does not.
  *
  * Usage: check_report <server log> <result JSON to write> <browser console log> <browser version text>
  * SPDX-License-Identifier: MIT
