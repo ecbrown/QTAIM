@@ -560,7 +560,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
     "title": "What decides where one atom in a molecule ends and the next begins?",
     "source": "site/articles/selector.html",
     "files": {},
-    "card": "The rule that atoms are the basins of a selector field, the selector postulate, what Lean proves about it and what it does not, and Bader’s atoms as the nonrelativistic case.",
+    "card": "The rule that atoms are the basins of a selector field, the selector postulate, the candidate fields compared in dyadic and geometric-algebra form, what Lean proves about it and what it does not, and Bader’s atoms as the nonrelativistic case.",
     "question": null,
     "edits": [],
     "extra_js": [],
