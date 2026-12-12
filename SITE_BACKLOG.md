@@ -743,6 +743,7 @@ sent to the toy job and reviewer.
 
 ## 2026-12-05 ~17:18: toy web page new head 8f9ae81 (stands alone). Earlier commit 0437862's message mentions the
 Community post. Asked maintainer: publish only the page files as a new commit (dev toy sources stay private until 1.8.0).
+[2026-12-11: the toy source was made public by the maintainer's decision; it is in dev/toylc.]
 
 ## 2026-12-05 ~17:20: maintainer "default": 1.8.0 release criteria; five-page corrections publish after review;
 toy page publishes as page only (dev-site-toy-page being prepared). "approve gate b lean statement": census approved,
@@ -1038,7 +1039,7 @@ record), review, push to its public copies. START when the horizon re-check publ
 
 ## 2026-12-05: maintainer: Dirac walls page review moved to agy (Gemini 4 Carbon High): copy ~/.cache/qtaim-180/agy-dirac (page, check scripts, prior-art files, abstracts). Claude reviewer told to stop it. Checks rerun locally in agy-dirac/rerun (rfwb worktree at 9350669). Publication was approved once it passes.
 
-## 2026-12-05: maintainer: research reviews go to agy. Running: solver, Lean, toy commits (~/.cache/qtaim-180/agy-research/*/report.md), theory and Dirac page. Claude 1.8.0 reviewer keeps release items only. Notebook final: dev-1.8.0-nb 0f5309c, build/notebooks/QTAIM_ToyLChem.nb. Ask: toy page says C source not yet public while the notebook publishes Wolfram source for the same model.
+## 2026-12-05: maintainer: research reviews go to agy. Running: solver, Lean, toy commits (~/.cache/qtaim-180/agy-research/*/report.md), theory and Dirac page. Claude 1.8.0 reviewer keeps release items only. Notebook final: dev-1.8.0-nb 0f5309c, build/notebooks/QTAIM_ToyLChem.nb. Ask: toy page says C source not yet public while the notebook publishes Wolfram source for the same model. [2026-12-11: the C source was made public by the maintainer's decision; it is in dev/toylc, and the toy page and the draft post say where.]
 
 ## 2026-12-05: Claude release reviewer stopped (scratch kept in ~/.cache/qtaim-180/review). agy reviewing noise ff787a3, regions 9a207ae, integrator a5ff82f (~/.cache/qtaim-180/agy-release/*/report.md); main reruns tests. Retire the toy builder when its slow tests end; main reads the logs. Upcoming coding (DIRAC fix after 1.7.1, library port, Wolfram versions): agy with accept-edits, main builds and tests; no change to agy permissions.
 

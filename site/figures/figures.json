@@ -14,13 +14,13 @@
   {
    "name": "bg-calculus-of-variations-1",
    "page": "bg-calculus-of-variations",
-   "sha256": "daf6e73beebf69310516103dd61bf762e90b1d6016ce417c0b4693f8d60cf850",
+   "sha256": "db8dc771941cd787e985b4e17d2e8e98a2ba1ba8c8038701cc9e4789fde420eb",
    "original_aria": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "label": "A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action",
    "style": "",
    "tex": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.tex",
    "svg": "site/figures/bg-calculus-of-variations/bg-calculus-of-variations-1.svg",
-   "tex_sha256": "da19b2415048b4d825a322ae077b9d61d68a1bc2f2537494ddabb730bd2faadf"
+   "tex_sha256": "04bd275aa43fbdffd87d006e2b8516014af1493bba13a35f175813eae4c46e37"
   },
   {
    "name": "bg-calculus-of-variations-3",
@@ -36,9 +36,9 @@
   {
    "name": "bg-completing-square-0",
    "page": "bg-completing-square",
-   "sha256": "21043bfd91b17155828287b90f0095eb5b795fc4e7ce326b301e366e0a45d09b",
-   "original_aria": "A parabola and the same parabola recentred at its vertex",
-   "label": "A parabola and the same parabola recentred at its vertex",
+   "sha256": "bcde82cf0ac344c9bac55fd062ff7a0d176c8d84b2c78643c72ac204d0962176",
+   "original_aria": "A parabola and the same parabola recentered at its vertex",
+   "label": "A parabola and the same parabola recentered at its vertex",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-0.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-0.svg",
@@ -47,9 +47,9 @@
   {
    "name": "bg-completing-square-1",
    "page": "bg-completing-square",
-   "sha256": "bbb7196323e7e47a17cb8bee7abba9aafe2adc07a81a00255416280c46deb8ff",
-   "original_aria": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted centre",
-   "label": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted centre",
+   "sha256": "516f04f15f2688477e4f3723d6e835c7b7bfc0188af47d2666103054237f8077",
+   "original_aria": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted center",
+   "label": "Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted center",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-1.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-1.svg",
@@ -58,9 +58,9 @@
   {
    "name": "bg-completing-square-2",
    "page": "bg-completing-square",
-   "sha256": "7c4e0103a9495913fd42749d5fa26aa2ae70a81e86fc96ca6af64dc4b202eed6",
-   "original_aria": "Two Gaussians centred at A and B and their product, a Gaussian centred at P between them",
-   "label": "Two Gaussians centred at A and B and their product, a Gaussian centred at P between them",
+   "sha256": "1e2fe968119e5f7cdc899ccc1863228fe3b7a3d99145b617a3ffb7ddf24f0a5a",
+   "original_aria": "Two Gaussians centered at A and B and their product, a Gaussian centered at P between them",
+   "label": "Two Gaussians centered at A and B and their product, a Gaussian centered at P between them",
    "style": "",
    "tex": "site/figures/bg-completing-square/bg-completing-square-2.tex",
    "svg": "site/figures/bg-completing-square/bg-completing-square-2.svg",
@@ -201,13 +201,13 @@
   {
    "name": "essay-variations-first-2",
    "page": "essay-variations-first",
-   "sha256": "09ab951c828e34884ecb2fba0c291d76e260cee43aa7c7d88dbc0b88eae460bd",
-   "original_aria": "Steps from Calc I up to Dirac-Maxwell QTAIM",
-   "label": "Steps from Calc I up to Dirac-Maxwell QTAIM",
+   "sha256": "5b2f3685c7b9604f84176884a34a24566d435ad60c1c4b378439bdc3be35877e",
+   "original_aria": "Steps from Calc I up to Dirac-Maxwell AIM",
+   "label": "Steps from Calc I up to Dirac-Maxwell AIM",
    "style": "",
    "tex": "site/figures/essay-variations-first/essay-variations-first-2.tex",
    "svg": "site/figures/essay-variations-first/essay-variations-first-2.svg",
-   "tex_sha256": "4243d9363db9225c63f6ca93b25a68acb3236faf7212f55a011d1912d49b7f3d"
+   "tex_sha256": "a62cf1044c9b4f1dd1f162f6872b04d5f10abd3e44d9bb5d3a578f22c11e4508"
   },
   {
    "name": "essay-variations-first-brach",
@@ -256,13 +256,13 @@
   {
    "name": "lchem-0",
    "page": "lchem",
-   "sha256": "da3f2ba2c7dc923441e45a2cb3062cc629078a48fc09b5454f05dc22278c25fa",
+   "sha256": "111702c6af12d94b905702736bc72b4621183bb24e5032f2e9d50ddc3fbaff33",
    "original_aria": "Two-dimensional regime grid with matter terms of L_chem along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "label": "Two-dimensional regime grid with the matter terms of the chemical Lagrangian along the vertical axis and electromagnetic field regimes along the horizontal axis, highlighting the Born-Oppenheimer starting corner",
    "style": "",
    "tex": "site/figures/lchem/lchem-0.tex",
    "svg": "site/figures/lchem/lchem-0.svg",
-   "tex_sha256": "833c66cea9e28b8b4fe6326be8fc4ff7e18b9cf51dfd566b7897218a32412fc1"
+   "tex_sha256": "a7ac93b3794e70fc713ab7c32e8bc8c42b161ba3ac9a13dd50800dc76e0317de"
   },
   {
    "name": "qa-alkane-methyls-0",
@@ -322,24 +322,24 @@
   {
    "name": "qa-h2o-lcao-zero-ode-2",
    "page": "qa-h2o-lcao-zero-ode",
-   "sha256": "2fa442e8d9c5d39c5ef8df41d17775f50ff189cbc27a81443e55d32771a93dac",
+   "sha256": "30d0d2e19783c08d2203d50f7d9c7a363ed0800ac1a47cce803c060a86e5b864",
    "original_aria": "Mirror planes and the surface-flux solver are trajectory-free; the general basin integrator traces trajectories",
    "label": "Mirror planes and the surface-flux solver are trajectory-free; the general basin integrator traces trajectories",
    "style": "",
    "tex": "site/figures/qa-h2o-lcao-zero-ode/qa-h2o-lcao-zero-ode-2.tex",
    "svg": "site/figures/qa-h2o-lcao-zero-ode/qa-h2o-lcao-zero-ode-2.svg",
-   "tex_sha256": "9fede4b4e3bcadd4e6e1d0eb91faf7feb4b7df9d9379265085a86255d984eb93"
+   "tex_sha256": "7d8b09e87bce04cdfcb9acef669a27d48e49ca2fee5b214e7a7fa764f0fef546"
   },
   {
    "name": "research-bader-keith-0",
    "page": "research-bader-keith",
-   "sha256": "c4a1113d90f439908f1bf35da316604ac50d5dba0ee0577109e81b60209b86a6",
+   "sha256": "f1b596bd27dd2b5af0799fa3e94574f96b0bba3deec7697eb0bd40574cba7449",
    "original_aria": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "label": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "style": "",
    "tex": "site/figures/research-bader-keith/research-bader-keith-0.tex",
    "svg": "site/figures/research-bader-keith/research-bader-keith-0.svg",
-   "tex_sha256": "734471b489c318f8c5963cf09c65ff3111d36f15be4e8eaeac3a6c5a18f6ff85"
+   "tex_sha256": "456a879fe3446dbf6d2efd9e722b58f4bf66653de0186f282c5438ecd9553b15"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
@@ -355,35 +355,35 @@
   {
    "name": "research-jensen-gto-vs-eto-0",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "0841f7fb00644cec7b967feb54099e6e6f736460d80e3492bc6433e05949561c",
+   "sha256": "16b65570f52b2eec16cc3abe1d100c681f89e171a451dc21a51ce19612fd604a",
    "original_aria": "Radial logarithmic derivative of electron density near H nucleus in H2 across log10 r from 10^-4 to 0.12 bohr",
    "label": "Radial logarithmic derivative of the electron density near a hydrogen nucleus in the hydrogen molecule, against distance on a logarithmic axis from one ten-thousandth to 0.12 bohr",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.svg",
-   "tex_sha256": "a68dad4785f5867eb423b89cdf421d5b4052242dc29f840807ef1302d5e21f2b"
+   "tex_sha256": "2345e13fea092d442e01f5f859a8a2ca1d9bc27fa7dee8998822f622682ae617"
   },
   {
    "name": "research-jensen-gto-vs-eto-1",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "b118d76bd60da6339c3b7da1baf4867613fe05cf1b368a8a3d06cc91795445d6",
+   "sha256": "0cb9cf9eaa73e672b8ecd40fa85c98d41bd690e6723890732214d048a9c1d189",
    "original_aria": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "label": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.svg",
-   "tex_sha256": "6626ea4fa299b923b55fb296ce955a6bdd910070d71b504b847d7671320bbf61"
+   "tex_sha256": "005d4776eaeedcaec181f0e6c628e4f22c07205cf812457e788bc1c17457bdf7"
   },
   {
    "name": "research-neumann-poisson-0",
    "page": "research-neumann-poisson",
-   "sha256": "158afd0a65e5d3be01856c7aa89ab6b353bef3c6e9bbcc6d3a0933f452f500d3",
+   "sha256": "ffc8ba68abb2a3fc078555bd315f0384548927476fd408233d1e836db747e7ea",
    "original_aria": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "label": "Comparison of 6D pairwise toroidal integration and separable 3D/2D/1D Neumann-Poisson field pipeline",
    "style": "",
    "tex": "site/figures/research-neumann-poisson/research-neumann-poisson-0.tex",
    "svg": "site/figures/research-neumann-poisson/research-neumann-poisson-0.svg",
-   "tex_sha256": "231c63c8a1f199f5298e2abe11eab483647cb50127cef57cfade3d6baa167929"
+   "tex_sha256": "3a20da3361d28638c667313aa3837f89e07c71c35e191c1f0dfc2a0e80734052"
   },
   {
    "name": "research-dirac-surfaces-pi",
@@ -476,9 +476,9 @@
   {
    "name": "research-heavy-hydride-surfaces-cseries",
    "page": "research-heavy-hydride-surfaces",
-   "sha256": "cb9cee06dbdd7e2568bbd1a201fcd75cabf60c0cba1ef180c68519917f012f21",
-   "original_aria": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
-   "label": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "sha256": "905e8cde65201111cd99f3c9a4f26e364b42722d5d45dfd712527073d647f621",
+   "original_aria": "Log-log plot of the magnitude of the axial interatomic-surface shift from the J0 surface to the Gordon surface against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "label": "Log-log plot of the magnitude of the axial interatomic-surface shift from the J0 surface to the Gordon surface against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
    "style": "",
    "tex": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.tex",
    "svg": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.svg",

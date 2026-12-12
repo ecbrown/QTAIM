@@ -21,3 +21,13 @@
 - Stripped full `<!doctype html><html><head>...<body>` wrapper so `h3p-ecg.html` splits cleanly as a fragment.
 - Removed all `Oviedo` / `Pendás IQA` / `Proper IQA` / `QTAIM IQA` comparison labels from both `h3p-ecg.html` and `scene-h3p.json`, presenting local 3D punctured-Maxwell energy simply as **`IQA`** ($E_{\mathrm{IQA}}^A$).
 - Converted upstairs `BO` to downstairs `ℒ_BO`, removed prose `!`, fixed Popelier citation to *Theor. Chem. Acc.* **105**, 393 (2001) `[abstract]`, and updated neighbour links to `../h2p-bo/`, `../hehp-bo/`, and `../h4-explode/`.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0. This round changed names, terms and spelling only: American spelling (centre, colour, labelled, neighbour, tunnelling), and "atoms in molecules" (AIM) for "QTAIM" where it named the method. No claim, number, equation, opening or framing changed.
+
+- Edits: 19 entries in the page's `edits` list in `site.json` (2 earlier, 17 new), applied to `tools/research/web/h3p-ecg.html` of the research code (rfwb 5b9c3c4; source sha256 `901ef492a399d3fb38cd5a6c90e37ef7905f12bbf93f9f13a6f1f9457c56041c`).
+- Edits-list sha256 (compact JSON, UTF-8): `2bfcfb346cb72e93895fdfc00ffb43e8dedbdd3c6c29d542c098c15225f79417`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.

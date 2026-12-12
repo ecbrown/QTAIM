@@ -231,3 +231,14 @@ these "self-consistent" constructors, against the audit notice.
 
 2026-12-05: references to the spine page follow its new title, "Bader's atoms and Schwinger's action principle".
 Checked independently (reviews/site-retitle-2026-12-05.md).
+
+## Realignment (2026-12-11)
+
+**Quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.** The realignment of this page is mechanical (names, terms and spellings only; no claim, number, equation, opening or framing changed), so it gets a quick check and not a full review. The agent was given only the old page, the new page, the word diff, the Writing and The site sections of AGENTS.md, the glossary and the standards table, and it confirmed four things: the diff changes no claim, number, equation, opening or framing; names follow the standard; spelling is American; the build log ends with 0 problems and the page parses as XML. The status is left for the coordinator to set at merge.
+
+Changes: "QTAIM" became "AIM" in the title, the h1, two sentences of the text and the footer ("libqtaim" is the library and stays); British spellings became American (analyzed, canceling, centered, neighboring, neighbors, optimized, unsymmetrized). Fifteen hunks in all; the opening, every number, equation, table, figure and citation are unchanged.
+
+- **Author's self-checks:** the page parses as XML; the preview build reports 0 problems; comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   none; <svg> spans: identical (3); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (2); <math> spans: identical (7); XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page (the copy the agent checked):** `9675c861083aa8bfbe4b765a946c76267c2d85479add2a238cdaa4c7a497c5e3`.
+- **Generator:** the earlier record names the research-code generator (page.py, figs.py in build/handoff/lih-solid). The page now differs from its output; the next regeneration would undo these edits unless they are made there too.
+- **For site.json:** none; the title and the card agree with the page.

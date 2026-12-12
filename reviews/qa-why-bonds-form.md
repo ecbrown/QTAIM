@@ -1,246 +1,257 @@
-# Independent Review: `qa-why-bonds-form` ("Why Do Chemical Bonds Form?")
+# Independent Review: `qa-why-bonds-form` ("Why do chemical bonds form?")
 
-**Verdict: changes required** (2026-12-04). The derivations are correct and nearly every number reproduces. Required:
-a neutral-question lede (R1), one false sentence on the virial residual (R2), one grid value quoted as a minimum (R3),
-a reference inconsistency behind the integral-identity numbers (R4), library results from a superseded release with a
-graph statement that 1.7.0 does not reproduce (R5, R7), one claim false for two table rows (R6), and last-digit errors
-of the Berlin quadrature (R11). R8 to R10 are wording; R10 is required.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access: a full review, a second read of the numbers and citations and a follow-up read after the Codex review) and Codex (gpt-6-astra, ultra: a full review), models of different families from the page's author (Claude); not a human review. Gemini has not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Full review (2026-12-11): Codex gpt-6-astra ultra: CHANGES REQUIRED (1 review); a second Codex review could not run (quota, until 2026-12-18 22:23 CST); follow-up read by the Wolfram AI after the Codex review: FAIL. Maintainer, 2026-12-11: accepted recomputation. Findings 1 and 2 of the Codex review (the Berlin-partition cells and the quadrature check against the separated-atom reference) and R4 and R11 of the earlier review are closed by the recomputation of 2026-12-12, section "Recomputation of 2026-12-12" below. R3, R5 and R7 of the earlier review change numbers and stay open. The page stays in review: a read of the recomputed numbers by the Wolfram AI is recorded in the last section, and neither Codex nor Gemini has read them.
+- **Date prepared:** 2026-12-11; recomputation of the Berlin partition and the quadrature check 2026-12-12 (Maintainer, 2026-12-11: accepted recomputation)
+- **Page:** `site/articles/qa-why-bonds-form.html`, sha256 `266b6855f0a8cc2ed67949ce3d2d45fdb81c06394006cf86668c0fcb4bebc332` (the bytes to be reviewed; the page as committed after the recomputation of 2026-12-12. The sha256 of the page before it is `0069f224362c569294bac1506bc5e21fe82ca707a677c7308bb6fdd6f55cfad8`, which the follow-up read of the Wolfram AI read).
+- **Starting version:** the snapshot page at commit `56981f8`, sha256 `59c64f6f0f09cfdb220c5655ed1b9ef0c1b9cd382808744b2f23746322a20e21`.
+- **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
-| File | sha256 reviewed |
-|---|---|
-| `site/articles/qa-why-bonds-form.html` | `59c64f6f0f09cfdb220c5655ed1b9ef0c1b9cd382808744b2f23746322a20e21` |
-| `build/handoff/entries/qa-why-bonds-form.json` | `6a6df08e05039dd34101b713179b5f405c96d2aac06a6eb4ead9bf2cc2a377e4` |
-| `build/handoff/bonds-fg-2026-12-04/bonds.py` | `e2fc85a72de41e295e1817dec40e3269f633e9faba7bd6831a136ac16e2be543` |
-| `build/handoff/bonds-fg-2026-12-04/maps.py` | `8a0456be93882cd0a35f6a7fdaae2879355049501e3a32726f1218551c26d4d7` |
-| `build/handoff/bonds-fg-2026-12-04/page1.py` | `51c3cb89587676885b7c3fcd2e68869f87fb780bde42a72f637f1a9beb9091ac` |
-| `build/handoff/bonds-fg-2026-12-04/text1.py` | `7ba6098d8fbfc2d915808be370bdca4ba9eeaea404efa79513039b35f846d22b` |
-| `build/handoff/bonds-fg-2026-12-04/common.py` | `60cbcd8f729906b791c8c9042c1553eefd201261ef3ecf2290951c365f00a344` |
-| `site/assets/qa-why-bonds-form/h2p-fix.png` | `89599cf3eafa73e5ddfb1d4dc1eb94dbdad2752f66989fb5b546f042399b09b0` |
-| `site/assets/qa-why-bonds-form/h2p-opt.png` | `59085fdec05c5f101fb40d7648a40e01f5771018678729f54ada1491a7a629c2` |
-| `site/assets/qa-why-bonds-form/h2p-big.png` | `c0108b60e7a1750eed38f9fc88c284f7541be3212ebe860a11be2d3f7cb99428` |
-| `site/assets/qa-why-bonds-form/h2-fix.png` | `57842d485da79dfaa126f442cfad7892fab536ce5b8e4652acdd979e1699af9c` |
-| `site/assets/qa-why-bonds-form/h2-opt.png` | `61ae535157be3545c19916fb067abf8f3548ce47844fcaf4f7e05e01aaf9c5e1` |
-| `site/assets/qa-why-bonds-form/h2-big.png` | `0467e7e6a4a3af310ae5465e66dac04a4308cc66c027089cc5cdb8fb54bba458` |
+## What the realignment changed
 
-## 1. What was checked and agrees
+- Section: the page is framed for the examples section ("Benchmarks and worked examples"); the eyebrow, the footer and the section link name it (`../ladder/`); the title suffix is AIM.
+- Opening: the lede begins with a neutral question and then says how the page proceeds.
+- Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
+- The lede answered itself; it is now a neutral question. Section 1 and 9 headings are plainer; the quoted question is unquoted.
+- Section 8 begins from the selector: the electron density of these nonrelativistic clamped-nucleus models is the selector field, so the atoms are Bader's atoms; the integrated Lagrangian "vanishes for an exact basin; the table reports it as computed".
+- Section 8's table caption says the numbers come from the ray integrator of libqtaim 1.5.0 and were not recomputed with the current default (natural flow), and qualifies the graph statement as the result of that release's critical-point search.
+- Section 2 names ℒ_chem as a research target.
+- After the follow-up read: the sentence on the H₂ scaling relation reads "a coordinate-scaling relation holds for trial functions with fixed configuration coefficients; the full configuration-interaction calculation reoptimizes those coefficients at each ζ and R".
 
-| Item | How | Result |
+## Earlier review (2026-12-04, `changes required`; Claude as the reviewer), on the snapshot page sha256 `59c64f6f0f09...`.
+
+- R1 (answer-first lede). Applied: a neutral question.
+- R2 (the virial-residual sentence is false). Applied in words, without the earlier record's numbers.
+- R3 ("ΔT reaches its minimum −0.0635 near 4.25" is a grid value; the minimum is −0.0636 at 4.34; "3.67" should read 3.66). The text now says "on the grid of separations used"; the corrected values need a number change: OPEN.
+- R4 (the integral-identity numbers use an inconsistent reference atom: −0.17334 should read −0.17329 and −0.21170 should read −0.21161). OPEN (number change).
+- R5 (library results come from a superseded release; the L(H) and ΣN − N values change when the files are rerun). OPEN. The page states the release and the integrator and that the values were not recomputed.
+- R6 ("forming the bond raises the kinetic energy of each atom" is false for two rows). Applied.
+- R7 (the graph statement does not hold for the large-basis cases under a later release, which finds far-tail points of negligible density). The statement is qualified to the 1.5.0 search; the table of extra points is not added. OPEN (new numbers).
+- R7a, R8, R9, R10 (maxima near the nuclei; frozen and optimized 1s forces; Feynman's proposal; units of the first moment). Applied without new numbers.
+- R11 (Berlin partition: last-digit errors of the point-wise quadrature; the table values change). OPEN (number change).
+
+## Recomputation of 2026-12-12 (Maintainer, 2026-12-11: accepted recomputation)
+
+Findings 1 and 2 of the Codex review said that eight printed values of Berlin's table differ from an independent integration in the last digit, and that the integral-identity numbers use a separated-atom reference that does not obey T = -E; R11 and R4 of the earlier review (2026-12-04) said the same. The maintainer accepted a recomputation on 2026-12-11. Both items were recomputed here without using Codex's values, which were compared with the result afterwards. The environment is the study's original one (PySCF 2.15.0, source tree at commit `2c17a48c1`, NumPy 2.5.4, SciPy 1.18.1, Python 3.14.10; libqtaim 1.5.0 as in the study); the wavefunctions are those of `bonds.py` (the models, the exponents and the minimum positions R_e of `bonds.json`) recomputed by PySCF; the anchors below show that the recomputed densities reproduce the saved forces, and the left sides of the quadrature check reproduce the saved energies.
+
+### Berlin's partition of the force
+
+- Cause. The cells of `maps.json` (key `berlin`) were sums of w rho f over the points of a Becke grid of the molecule (PySCF level 8, no pruning, 240 400 points), with the sign of f taken point by point. The split into the binding and the antibinding region is a discontinuity of the integrand across the surface f = 0, and f is singular at the nuclei, through which that surface passes. The grid resolves neither: at level 9 (581 600 points) the cells move again, by up to 6e-4 in the electron counts and 1e-5 in the integrals (see `berlin_check.log`). The sum of the two integrals does not depend on the split, and it was right (|bind + anti - 1/R^2 + F_hf| was at most 1e-10 for the saved cells), so the force balance did not show the error.
+- Method (`berlin_check.py`). rho and f are symmetric under z -> -z, so each integral is twice its half-space value. In the half space z > 0 the only singular point is the nucleus B. In polar coordinates about B (r, c = cos theta, phi) one has dV = r^2 dr dc dphi, r_B = r, r_A^2 = r^2 + 4a^2 + 4 a r c (a = R/2) and f r^2 = (1/2) [(2a + r c) r^2 / r_A^3 - c], which is smooth at r = 0. The surface f = 0 is the root c_b(r) of (2a + r c) r^2 / r_A^3 = c in (0, 1) (the function is positive at 0 and negative at 1; the test of a single sign change on 401 points of c passed at every radius). The half space is c >= -1 for r <= a and c >= -a/r for r > a. The integrals over c on [c_min, c_b] and [c_b, 1] and over r on composite intervals (breaks at 0, 0.002, 0.005, ..., a, ..., 50 bohr) are Gauss-Legendre. Four orders ((24,32), (32,48), (48,64) and (64,96) points per interval) agree to 2e-15, so the quadrature is exhausted. The density is rho = sum dm_pq AO_p AO_q of the PySCF model (`moldens`, `atomdens` of `maps_lib.py`; the atoms are the free hydrogen atoms of the same basis, half of their sum for H2+).
+- Anchors that do not depend on the split: bind + anti - 1/R^2 equals minus the Hellmann-Feynman force `fhf` of `bonds.json` (analytic integrals `int1e_iprinv`) to 2.6e-10 at most (8e-15 except for the large basis of H2, whose density integrates to 1.9999999992), and the density integrates to the number of electrons to 7.8e-10 at most.
+- A second density evaluator: libqtaim 1.5.0 reads the exported wavefunction (`wfn/*.wfn`, written with 8 or 9 significant digits) and gives the same cells with the same quadrature to 1.7e-8 at most.
+
+Cells, saved value of `maps.json` / recomputed value (hartree per bohr; electrons for the counts), molecule and superposed atoms:
+
+| model | binding, molecule | antibinding, molecule | electrons in binding region, molecule | binding, atoms | antibinding, atoms | electrons in binding region, atoms |
+|---|---|---|---|---|---|---|
+| H2+, 1s orbitals, zeta = 1 | 0.294268 / 0.294293 | -0.188681 / -0.188707 | 0.647194 / 0.646919 | 0.303007 / 0.303039 | -0.232672 / -0.232704 | 0.584094 / 0.583781 |
+| H2+, 1s orbitals, zeta(R) optimized | 0.451914 / 0.451954 | -0.289045 / -0.289084 | 0.647245 / 0.647160 | 0.324622 / 0.324648 | -0.229577 / -0.229603 | 0.595154 / 0.595166 |
+| H2+, large basis | 0.491774 / 0.491807 | -0.243345 / -0.243378 | 0.723536 / 0.723544 | 0.322904 / 0.322929 | -0.227713 / -0.227738 | 0.595193 / 0.595250 |
+| H2, 1s orbitals, zeta = 1 | 0.688348 / 0.688386 | -0.388427 / -0.388465 | 1.289769 / 1.290137 | 0.688502 / 0.688548 | -0.455683 / -0.455728 | 1.203028 / 1.203407 |
+| H2, 1s orbitals, zeta(R) optimized | 0.972692 / 0.972748 | -0.548164 / -0.548219 | 1.294869 / 1.294662 | 0.720600 / 0.720640 | -0.454276 / -0.454317 | 1.209882 / 1.209684 |
+| H2, large basis | 1.017418 / 1.017468 | -0.515387 / -0.515437 | 1.345582 / 1.344987 | 0.720577 / 0.720614 | -0.450437 / -0.450475 | 1.210584 / 1.210155 |
+
+Printed cells that change (the page prints four decimals, three for the electron counts): H2+, 1s orbitals, zeta(R) optimized, binding region: 0.4519 -> 0.4520; H2+, 1s orbitals, zeta(R) optimized, antibinding region: -0.2890 -> -0.2891; H2+, large basis, antibinding region: -0.2433 -> -0.2434; H2, 1s orbitals, zeta = 1, binding region: 0.6883 -> 0.6884; H2, 1s orbitals, zeta = 1, antibinding region: -0.3884 -> -0.3885; H2, large basis, binding region: 1.0174 -> 1.0175; H2, large basis, electrons in binding region, molecule: 1.346 -> 1.345; H2, large basis, electrons in binding region, atoms: 1.211 -> 1.210. Every other printed cell of the table (the first three decimals of all cells, 1/R^2, the net attractions of the molecule and of the atoms, and the other electron counts) is the same before and after, to the printed digits. The eight values are those that the Codex review listed: its values are confirmed, in the cells it named and in no others. Which digits were right: the first three decimals of every cell, and the fourth of every cell except those eight; the electron counts were right to the second decimal.
+
+### The integral identity and its reference atom (`scan_check_par.py`, `scan_check_par.json`, `scan_check_par.log`)
+
+The identity R_e dE(R_e) - L dE(L) = integral from R_e to L of dT dR (dE = E - E_atoms, dT = T - T_atoms, L = 20 bohr) follows from the virial theorem of the model, T = -E - R dE/dR, and holds when the separated atoms obey T_atoms = -E_atoms. The computed hydrogen atom of these models has T + E = 2.4149e-6 hartree (its 16 even-tempered Gaussians are not closed under scaling), so with the computed T_atoms the integral is the left side less n (T + E)(L - R_e), n the number of atoms. Gauss-Legendre in ln R, 60 points as in `maps.py`, then 120, 240 and 480 (the points are evaluated in parallel; at each point the exponent is optimized to 1e-7, the energy is stationary in it and T is not, so the values of T carry noise of that order, and the integrals differ between the orders by 7e-8 for H2+ and 3e-7 for H2); the left side is reproduced exactly and the saved quadrature to 2e-8.
+
+| | H2+ | H2 |
 |---|---|---|
-| Hellmann-Feynman steps and force formula, Berlin f and force, coordinate scaling, virial relations, integral forms, power-law signs, density split, scaled-family energy | by hand | correct |
-| Energy table, 6 rows, all columns | own code: exact Slater 1s formulas for H2+, a different 22-Gaussian 1s for H2, PySCF 2.15.0 for aug-cc-pVTZ, own minimisation | agrees to the printed digits (H2+ optimised E: -0.58651 with exact 1s against -0.58650 with the page's 16 Gaussians) |
-| Force table | own five-point slopes and own prolate-spheroidal quadrature of the field | agrees within 1e-4 |
-| Four corners, two paths, interference table | exact Slater formulas | agrees |
-| Sign changes of Delta T, Delta V; H2 minimum of Delta T | own root finding | 2.702, 3.664, 1.840, 2.380; -0.12992 at 2.903. "3.67" should read 3.66 (see R3) |
-| N(H), G(H), T/2, first moments | own quadrature over the half space z > 0 | agree |
-| Basins, bond-point density and Laplacian, forces at the nucleus | libqtaim 1.7.0 built from tag v1.7.0, on the page's wfn files | N, G, rho, Laplacian, moments, forces agree |
-| Exponent curve (below 1 at long range, united-atom limits) | own minimisation down to R = 0.1 | agrees |
-| Bader 1990, section 7.5 | local copy | the H2 sequence of part 4 and the Feynman proposal are there; section 6.3 concerns atomic energies |
-| Citations (Feynman, Slater, Berlin, Ruedenberg 1962, Feinberg and Ruedenberg, Schmidt et al., Nordholm and Bacskay, Levine and Head-Gordon) | Crossref records; abstracts of the 2014 and 2020 articles | volume, page and year correct; the two summaries in part 7 match the abstracts. Hellmann's book has no record checked here |
-| Page mechanics | `xml.etree.ElementTree`; preview build of a tree copy; Chromium at 1000 and 500 px | parses; no "!", backtick or `mathvariant`; SVG colours are `#rrggbb` or `none`; headings are title-cased by the build; no page overflow; five wide tables scroll at 500 px |
+| R_e (bohr) | 2.0032870412 | 1.4304235394 |
+| left side R_e dE(R_e) - L dE(L); saved | -0.17329195; -0.17329195 | -0.21161437; -0.21161437 |
+| quadrature with the computed T_atoms: 60 points (saved), 120, 240, 480 points | -0.17333546 (-0.17333546), -0.17333539, -0.17333539, -0.17333543 | -0.21170394 (-0.21170392), -0.21170408, -0.21170419, -0.21170412 |
+| quadrature with the reference -E_atoms: 60, 120, 240, 480 points | -0.17329200, -0.17329193, -0.17329193, -0.17329197 | -0.21161425, -0.21161439, -0.21161450, -0.21161443 |
+| n (T + E)(L - R_e) and the difference of the 480-point quadrature with the computed reference from the left side | 4.3461e-05; -4.3474e-05 | 8.9688e-05; -8.9748e-05 |
+| the same with the reference -E_atoms, difference from the left side | -1.35e-08 | -6.02e-08 |
 
-## 2. Required changes (generators in `build/handoff/bonds-fg-2026-12-04/`; then rerun)
+Which digits were right: the page printed -0.17329 (left side) and -0.17334 (quadrature) for H2+, and -0.21161 and -0.21170 for H2. All four are right to the printed digits as computed: the second of each pair is the quadrature with the kinetic energy of the computed atom. The values that the Codex review gave as corrected, -0.17329 and -0.21161, are the quadrature with the reference -E_atoms (-0.1732920 and -0.2116144 at 480 points), and are right for that reference. The page now prints all three numbers of each system with the definitions, and the size of the difference, which the computed T + E of the atom accounts for (4.346e-5 against 4.347e-5 for H2+, 8.969e-5 against 8.975e-5 for H2). The second identity (R^2 dE against the integral of R dV; not printed on the page) behaves the same way: left side 0.3471189 and 0.3026982; quadrature with the computed V_atoms 0.3475971 and 0.3036604, with the reference 2 E_atoms 0.3471189 and 0.3026993 (H2+ and H2, 480 points).
 
-Each "Old" string occurs exactly once in the named file. The generators were not run after editing.
+### Changes of the page
 
-### R1 (`text1.py`)
+- The table of Berlin's partition: the eight values above; the caption gives the method and the two anchors.
+- Section 7: the sentence that gave the left side and the quadrature now gives three numbers per system and the reason and size of the difference; no number of it other than those listed under Numbers is new.
+- The paragraph "Computation" (end of section 9) gives the date of the recomputation and the agreement of the two density evaluators.
 
-The lede states the answer and asks nothing; openings are neutral questions.
+### Files (untracked, in `build/handoff/bonds-2026-12-11/`; sha256)
 
-Old:
+The directory name carries the date on which the work began (2026-12-11); the runs are dated 2026-12-12.
 
-````
-<p class="lede">A bond forms because the molecule has a lower energy than the separated atoms, and the nuclei are pulled together until the force on them vanishes. Two exact theorems describe that state: the force on a nucleus is the classical electric force of the nuclei and of the electron density (Hellmann and Feynman), and the kinetic and potential energies are fixed by the energy curve and its slope (the virial theorem in the form Slater gave it). A third line of work, developed by Klaus Ruedenberg, asks how the variation principle arrives at the lower energy, and finds in H₂⁺ and H₂ that sharing an electron between atoms lowers its kinetic energy and thereby lets the orbitals contract. These answer different questions. This page derives the two theorems, computes everything for H₂⁺ and H₂, and states what each argument can and cannot decide.</p>
-````
+- `berlin_check.py` `c65d16e17e753b5c0b145bb2e6980f25f7b640b81695e0a73dee400e22b9dd23`, `berlin_check.log` `83beab0013e1716c60f171d796129ff20bb0a64b4e942d905a7b980e99825240`, `berlin_check.json` `8b2f2a425ea9408fa29d195e6f60fa1ade917006c2edd2a96f85d20ac9c10712`.
+- `scan_check_par.py` `315b3cb5df59e8ca94b925cc8dae4ea2b93f916b394e05ff4189c450e07aaa7e`, `scan_check_par.log` `0b1c18dc1f43a600a6cbb88d9fc737a1c31ea1e60c1cd5a32fe23015c39471cd`, `scan_check_par.json` `c4006e26af25e3de3a9c4f39766d89299959b3ee6976033340be8decdf74a449`.
+- `scan_check.py` `90d2eb1b7ce6acf6449d7e02763a8a3841dc3f7ce48b135f78186e34437cde29` (serial first version; stopped for its speed after the H2+ part, whose partial output `scan_check_serial_partial.log` `09d3071dd9b9ce36b69e7b3c8e0f060cf3c5639e05b989c0fe3f7ae453923c55` agrees with the parallel one to 4e-8).
+- Unchanged copies of the study's `bonds.py`, `common.py`, `maps_lib.py`, `maps.py`, `bonds.json` `e0a42d75ea0072b54222ac743e6740a40b1042cdfe5a403410aab90a3757ec82`, `maps.json` `21e8b4e4443cf3feabe3149f0e9b47bd4e04815da155039292720b6a16b7556e` and of the exported wavefunctions `wfn/h2p-*.wfn`, `wfn/h2-*.wfn`; the original directory `build/handoff/bonds-fg-2026-12-04/` is untouched.
 
-New:
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-````
-<p class="lede">A molecule exists where its energy has a minimum below that of the separated atoms, and there the force on every nucleus vanishes. The Hellmann–Feynman theorem and the virial theorem in the form Slater gave it hold exactly for that state, and Klaus Ruedenberg’s analysis asks how the variation principle arrives at the lower energy. What does each of the three decide about why a bond forms, and what do they give for H₂⁺ and H₂?</p>
-````
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (2 reads); page sha256 read `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`. The findings and their dispositions are in the section below.
+- **The reviewer could not check:** Execution of the generators, PySCF or libqtaim; the bibliographic details of Hellmann's 1937 book; the behavior of later library releases (the page states that its values were not recomputed); the open items R3, R4, R5, R7 and R11 of the earlier review of 2026-12-04, which change numbers and which the reviewer did not take up.
 
-### R2 (`text1.py`)
+### Round 1: PASS (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
 
-False as written. Residual over R = 0.8 to 20: H2+ from -0.0102 to +0.0001; H2 from -0.0210 to -0.0008; two free atoms -0.0010. At the minima -0.0009 and -0.0040. The generator should compute the quoted values from bonds.json rather than type them.
+The reviewer re-derived the Hellmann-Feynman step, the Berlin partition, the coordinate-scaling and virial relations and the Ruedenberg decomposition by hand, matched every printed number of the main tables and the integral-identity pairs to bonds.json and maps.json, and checked the attributions to Bader against the supplied excerpts of sections 6.3 and 7.5 and the library history excerpt; two minor findings concerned provenance and one citation.
 
-Old:
+- 1 [minor] The computation sentence should point to the generators and outputs in build/handoff/bonds-fg-2026-12-04/ (bonds.json, maps.json) and to the exported wavefunction files in that folder. Disposition: Rejected. The folder is an untracked working directory that no reader of the site can open, and a page links to no private place. The sentence already gives what the rules ask of a page: the programs and their versions (PySCF 2.15, libqtaim 1.5.0) and the method. The location of the working files is stated in the record, under Open items and Material. Whether the data of this page are published with it is for the maintainer to decide.
+- 2 [minor] The reference to Hellmann's book (Deuticke, Leipzig, 1937) carries only the tag [record]; the package has no scan or bibliographic proof, so the page should add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] already says that the page rests on the bibliographic record of the book and not on a reading of it. What the reviewer's package lacked is a fact about the review, not about the page, and a page does not describe its review package. The bibliographic check of this reference is left to the Gemini recheck.
 
-````
-is small and nearly constant for the large basis (the same residual is present in the free atom), and is large when the exponent is frozen.
-````
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
 
-New:
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`. The page was not changed after this read.
+- **Status:** (Superseded by the recomputation of 2026-12-12, section below: R4, R11 and findings 1 and 2 are closed; R3, R5 and R7 stay open.) the page stays in review for its numbers whatever the verdict: R3, R4, R5, R7 and R11 of the earlier review change numbers and are open, and so are findings 1 and 2 of the Codex review (the Berlin-partition cells and the quadrature check against the separated-atom reference), which also change numbers.
+- **The reviewer could not check:** The references tagged [record] against the papers and books themselves; a rerun of the generators, PySCF or libqtaim. The open items R3, R4, R5, R7 and R11 of the earlier review change numbers and are not touched by this read.
 
-````
-is small for the large basis at these minima (the free hydrogen atom in that basis already leaves −0.0005, and the residual changes with R, reaching −0.010 in H₂⁺ and −0.021 in H₂ at R = 0.8 bohr), and is large when the exponent is frozen.
-````
+### Read 1: FAIL (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
 
-### R6 (`text1.py`)
+The reviewer checked the minima table, the Berlin partition, the interference decomposition, the atomic table, the force-on-nucleus table and the virial-integral numbers against bonds.json and maps.json and found them correct, and it found the Bader sections 6.3 and 7.5 and the library history supported by the excerpts; but it called two cells of the force table wrong, on the strength of a misreading of the data.
 
-False for two of the six rows: G(H) = 0.191 against 0.25 (H2+, zeta = 1) and 0.408 against 0.5 (H2).
+- 1 [blocking] The cell "0.1393" of the force table (row H₂⁺, 1.4, column "−dE/dR, ζ(R)") should read 0.0553, from the field d of the row of curves h2p-opt at R = 1.4. Disposition: Rejected. The reviewer read the field dE of that row, the energy relative to the separated atoms (−0.055338 hartree), in place of the field d, the slope dE/dR (−0.139298 hartree per bohr). The cell is −d of the row, 0.1393. bonds.py line 56 defines dE as an energy and d as the slope, and page1.py lines 110 to 112 build the table from −d and fhf. The other cells that the reviewer checked agree.
+- 2 [blocking] The cell "0.0107" of the force table (row H₂, 1.4, column "−dE/dR, ζ(R)") should read 0.1478, from the field d of the row of curves h2-opt at R = 1.4. Disposition: Rejected. The same misreading: −0.147778 is dE of that row, an energy, while d is −0.010718, so −d = 0.0107, the cell of the page.
 
-Old:
+### Read 2: PASS (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
 
-````
-Forming the bond raises the kinetic energy of each atom at equilibrium and leaves the population of each atom unchanged by symmetry; what changes is how the density is arranged inside the basin.
-````
+This read had the guide to the fields of bonds.json. The reviewer checked every number of the page against bonds.json, maps.json, the logs and the scripts and found them consistent, found the Bader sections 6.3 and 7.5 and the library history supported by the excerpts, and raised one minor finding on a reference tagged [record].
 
-New:
+- 1 [minor] "H. Hellmann, Einführung in die Quantenchemie (Deuticke, Leipzig, 1937) [record]." cannot be confirmed from the package; the reviewer proposed to leave the line as it is or to add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] says that the page rests on the bibliographic record, and the added parenthetical would describe the review package, not the page. The entry is the standard citation of the book (Franz Deuticke, Leipzig and Vienna, 1937).
 
-````
-With the scaled and the large basis, each atom has a higher kinetic energy at equilibrium than in the separated system (with frozen orbitals it is lower); the population of each atom is unchanged by symmetry, and what changes is how the density is arranged inside the basin.
-````
+## Full review (2026-12-11): Codex gpt-6-astra ultra
 
-### R7a (`text1.py`)
+- **Why:** the maintainer asked on 2026-12-11 for a full Codex review of every new or changed page. Codex (gpt-6-astra, reasoning effort ultra, sandbox read-only) was given a scratch copy of the review package: the old and the new page, the difference, the record, the rules, the glossary, the earlier reviews, the data, the excerpts of the local primary texts and the text of the drawings. It could compute from the files and, as far as it could, look citations up.
+- **Reviews:** 1. **Final verdict:** CHANGES REQUIRED (review 1).
+- **Page read by the final review:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`. The findings were applied or answered as listed, so the committed page differs from the bytes this review read. A second Codex review could not run (see below); the follow-up read by the Wolfram AI read the committed bytes.
+- **Second review:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date.
+- **Status:** (Superseded by the recomputation of 2026-12-12, section below: R4, R11 and findings 1 and 2 are closed; R3, R5 and R7 stay open.) the page stays in review for its numbers whatever the verdict: R3, R4, R5, R7 and R11 of the earlier review change numbers and are open, and so are findings 1 and 2 of the Codex review (the Berlin-partition cells and the quadrature check against the separated-atom reference), which also change numbers.
+- **The reviewer could not check:** Complete reruns of the molecular calculations and of the libqtaim integrations (the saved quadrature was corrected algebraically by Codex, not rerun at every geometry); continuous large-basis extrema and roots between grid points; the original full texts of Hellmann, Slater, Berlin, Ruedenberg 1962 and Feinberg-Ruedenberg 1971; the authenticity of the Bader OCR; the execution history of the stated PySCF version; the six density-map PNGs; the destination pages; the global completeness of the critical-point searches.
 
-The maxima of a Gaussian density need not sit on the nuclei; own search along the axis.
+### Review 1: CHANGES REQUIRED (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
 
-Old:
+The principal exact-state derivations are correct, and all numerical table entries reproduce the saved outputs. Independent integration nevertheless finds incorrect Berlin-partition values, while the integral comparison uses an inconsistent atomic reference. Several statements also extend exact-state or basin-symmetry conclusions beyond their hypotheses.
 
-````
-In both molecules the density has two maxima at the nuclei and one bond critical point between them;
-````
+- 1 [blocking] Berlin's partition of the force at each model's minimum: seven cells (for example 0.4519 against 0.4520 and 1.346 / 1.211 against 1.345 / 1.210) reproduce insufficiently converged quadrature in maps.json; Codex integrated the exported wavefunctions independently and keeps 0.9727. Disposition: not applied. A correction of printed numbers is outside a realignment, and I did not verify the integration. The page stays in review for its numbers. The values Codex gives are an open item of the record: H2+ optimized 0.4520 and -0.2891; H2+ large basis antibinding -0.2434; H2 frozen 0.6884 and -0.3885; H2 large basis binding 1.0175 and electrons 1.345 / 1.210.
+- 2 [blocking] 'the quadrature of delta T gives -0.17334; for H2 they are -0.21161 and -0.21170': the identity assumes the separated reference obeys T = -E, which the computed Gaussian atom does not (T + E = 2.4149e-6 per hydrogen atom); with the reference corrected the quadrature gives -0.17329 and -0.21161. Disposition: applied in part. I checked the residual in bonds.json (2.4149e-6 for H2+, 4.8298e-6 for H2) and the integration limit in maps.py (20 bohr): 2.4149e-6 x 18.0 = 4.3e-5 and 4.8298e-6 x 18.6 = 9.0e-5, which agree with the differences of the printed pairs at their precision. The page now says that the two values of each pair differ slightly because the computed kinetic energy of the separated atom is not exactly the negative of its energy. The numbers are unchanged; the corrected quadrature values are an open item of the record.
+- 3 [blocking] Section 5: the expression E(zeta, R) = zeta^2 tau(s) + zeta nu(s) describes the symmetric H2+ trial orbital; it does not describe the optimized H2 full-CI energy. Disposition: applied. The scaling expression is now stated for H2+ and the label reads 'Energy of the scaled H2+ family'; for H2 the page says that a coordinate-scaling relation holds for trial functions with fixed configuration coefficients and that the full configuration-interaction calculation reoptimizes those coefficients at each zeta and R (reworded after the follow-up read); the closing sentence names the stationarity in zeta and in the configuration coefficients.
+- 4 [blocking] Section 8: 'For symmetry-equivalent atoms G = T/2' and 'the population of each atom is unchanged by symmetry' assume that the nuclear basins exhaust space; the exported densities have nonnuclear maxima in their tails. Disposition: applied in part. The hypothesis is stated and the populations are called equal by symmetry. I checked the tails of the exported wavefunctions: the H2+ large-basis density has a nonnuclear maximum on each side, at about 8.35 bohr from the center with negative Hessian eigenvalues in all three directions; for H2 the stationary points on the axis (about 8.8 and 9.6 bohr) are not resolved in the transverse directions. The text therefore names the nonnuclear basin for H2+ only; the caption says that the exported large-basis densities contain additional stationary points in their Gaussian tails.
+- 5 [blocking] Section 8: 'the molecular virial theorem divides equally' needs a state that satisfies the molecular virial relation; the frozen-exponent calculations violate it. Disposition: applied. The hypothesis is stated (an exact eigenstate or a state stationary under scaling), the atomic virial energy is stated under these hypotheses, and 'exact curves above' became 'as illustrated by the large-basis curves above'.
+- 6 [blocking] Section 9: 'with quantum nuclei there is no curve E(R)'; quantum nuclear motion can be treated on the Born-Oppenheimer curve. Disposition: applied. Rewritten as suggested, and the first statement now reads that the clamped-nucleus model is energetically bound where E(R) has a minimum below the separated atoms.
+- 7 [blocking] Section 6: 'a lower energy than any function that does not' is an unrestricted variational claim; the itemization 'promotion, quasi-classical interaction and interference' was not verified against the original. Disposition: applied. The opening now says that Ruedenberg's analysis uses the variation principle to compare electron-sharing wavefunctions with specified localized atomic reference states, for normalized real orbitals. The itemization is replaced by 'separates the contributions more finely' rather than by Codex's suggested wording, which I could not check either.
+- 8 [minor] Section 7: the second integral identity also needs the boundary term of R^2 delta E to vanish; 'averaged over all separations' should read integrated. Disposition: applied. The boundary term is stated and 'integrated' replaces 'averaged'.
+- 9 [minor] Four wording items: the basis attached to moving nuclei, the right side called the electric field, the average of the forces, and contraction in the molecule. Disposition: applied. All four are reworded as suggested.
+- 10 [minor] Section 8 and the computation paragraph omit parts of the project message and the electronic states. Disposition: applied. The message is given in the section 8 opening, and the computation paragraph says that each calculation gives the lowest electronic state of its model, the lowest singlet for H2 (bonds.py takes the lowest eigenvalue of the one-electron problem for H2+ and the lowest full-CI root for H2).
+- 11 [minor] The literature summaries carry only the tag record; Codex asks for the tag abstract on three references and two attributing sentences. Disposition: not applied. The tags state what the author checked while preparing the page; changing a tag would claim a check the author did not make. Codex's own check is in this record, and the maintainer may upgrade the tags from it.
+- 12 [minor] Remaining notation and writing violations: italic L, a rhetorical question, a slogan, and the order of the model alternatives (best first). Disposition: applied in part. The upright L, the rhetorical question and the slogan are changed. The order of the models is not changed: the tables and the figure legends run from the frozen exponent to the large basis, which is the progression of the argument, and a reordering moves existing values in eight tables and several legends. The maintainer decides.
 
-New:
+## Follow-up read after the Codex review (2026-12-11): Wolfram AI, gpt-5.4, focused on what changed since Codex read the page
 
-````
-In both molecules the density has a maximum at or close to each nucleus (0.027 and 0.029 bohr inside the protons in the large-basis H₂⁺ and H₂, less than 0.0005 bohr in the 1s models) and one bond critical point between them;
-````
+- **Why:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date. The Wolfram AI was given the text of the page now, the difference from the version that Codex read, the text of Codex's review, this record, the rules and the data of the earlier second read, and was asked to check that each Codex finding was resolved correctly and to review the changed text as new text. It reads inlined text only and runs nothing. The model is gpt-5.4, as the coordinator directed on 2026-12-11; a first submission to gpt-5-mini was superseded when that instruction arrived and is not recorded. The package held no personal name, e-mail address or path under the home directory (placeholders replace them in the scripts and logs).
+- **Reads:** 3. **Final verdict:** FAIL (read 3).
+- **Page read by the final read:** sha256 `0069f224362c569294bac1506bc5e21fe82ca707a677c7308bb6fdd6f55cfad8`. No edit of the page followed this read.
+- **Status:** (Superseded by the recomputation of 2026-12-12, section below: R4, R11 and findings 1 and 2 are closed; R3, R5 and R7 stay open.) the page stays in review for its numbers whatever the verdict: R3, R4, R5, R7 and R11 of the earlier review change numbers and are open, and so are findings 1 and 2 of the Codex review (the Berlin-partition cells and the quadrature check against the separated-atom reference), which also change numbers.
+- **The reviewer could not check:** Codex's corrected Berlin-partition numbers (they need an independent integration of the wavefunctions); the six density-map images; the contents of the linked pages; any claim that needs a PySCF or libqtaim rerun.
 
-### R8 (`text1.py`)
+### Read 1: FAIL (page sha256 `9aed239eab29633e574cd2638a166c4ac0131fa73ed1c4c5f4e84aab6f8a6e91`)
 
-The optimised model misses by more (-0.0863, -0.0642) than the frozen one (-0.0553, -0.0595).
+Reviewer's summary: most Codex findings were addressed correctly in the changed text and the revised qualifications in sections 5, 6, 8 and 9 are sound; the single blocking finding is a markup point and the record itself keeps the page in review for its open number issues. The reviewer judged Codex findings 2 to 10 resolved, the reasons for findings 1 and 11 sound and finding 12 not resolved, only because of the markup point.
 
-Old:
+- 1 [blocking] '<mi mathvariant="normal">L</mi>' is called a violation of the rule on mathvariant; the proposed fix is '<mtext>L</mtext>'. Disposition: not applied. Reviewer error. The repository forbids the attribute value bold only; the upright integrated Lagrangian L is required by the notation rule of RULES.md and Codex asked for it (finding 12 of its review); the other pages of the site use mathvariant normal for upright letters, and mtext is not a substitute for an identifier. In the read of the DMRG page the same reviewer retracts the same finding in the same sentence.
 
-````
-With frozen 1s orbitals at their own energy minimum the electrostatic force is still far from zero: that density is not good enough for the theorem, although its energy curve has a minimum there.
-````
+### Read 2: FAIL (page sha256 `9aed239eab29633e574cd2638a166c4ac0131fa73ed1c4c5f4e84aab6f8a6e91`)
 
-New:
+Reviewer's summary (the prompt now said that mathvariant normal is correct): most Codex findings were resolved correctly in the changed text and the new qualifications about stationarity, basin exhaustiveness and the selector message are sound; one changed sentence still overstates what is supported for H2, and the page still holds the open number issues that the record itself says keep it in review. The reviewer judged Codex findings 4 to 10 resolved, the reasons for findings 11 and 12 sound, and findings 1 to 3 not resolved (1 and 2 because their numbers are open by rule; 3 because of the H2 sentence). It confirmed that the upright integrated Lagrangian is allowed.
 
-````
-With 1s orbitals, frozen or optimised, the electrostatic force at the model’s own energy minimum is still far from zero: those densities are not good enough for the theorem, although the energy curves have minima there.
-````
+- 1 [blocking] 'For H2 the scaling law applies at fixed configuration coefficients, which are also optimized in the full configuration interaction calculation.' does not describe the calculation correctly, because bonds.py reruns the H2 calculation at each geometry with a fresh reference and a fresh full-CI solution. Disposition: applied. The reviewer's objection is partly a misreading (the scaling relation concerns the family of trial functions, not the procedure), but the sentence was terse. It now reads: a coordinate-scaling relation holds for trial functions with fixed configuration coefficients; the full configuration-interaction calculation reoptimizes those coefficients at each zeta and R.
+- 2 [blocking] Berlin's partition table: the page prints 0.4519, -0.2890, 0.6883, -0.3884 and 1.346 / 1.211, where the record lists the unresolved Codex values 0.4520, -0.2891, 0.6884, -0.3885 and 1.345 / 1.210; the reviewer proposes to replace the cells. Disposition: not applied. This is the open item of the record (Codex finding 1), which the page's status states: a realignment changes no number, I did not verify the values, and the page stays in review for them. The prompt told the reviewer that open items are not findings.
+- 3 [blocking] 'R_e delta E minus its tail value is -0.17329 and the quadrature of delta T gives -0.17334; for H2 they are -0.21161 and -0.21170': the reviewer proposes to replace the quadrature values by -0.17329 and -0.21161 with a changed definition of the reference. Disposition: not applied. The same open item (Codex finding 2): the numbers are as saved, the page now says why the two values of each pair differ slightly, and the corrected values are in the record for the maintainer.
 
-### R9 (`text1.py`)
+### Read 3: FAIL (page sha256 `0069f224362c569294bac1506bc5e21fe82ca707a677c7308bb6fdd6f55cfad8`)
 
-A proposal in 1939, as Bader (7.5.2) also words it.
+Reviewer's summary: most changed passages correctly resolve the non-numeric Codex findings, and the qualifications about stationarity, basin exhaustiveness, selector framing and nonadiabatic treatment are sound; the single blocking finding concerns an unsupported strength claim in a sentence about the large-basis virial residual. The reviewer judged Codex findings 2 to 10 resolved and the reasons for findings 1, 11 and 12 sound, and accepted the new H2 scaling sentence.
 
-Old:
+- 1 [blocking] 'The virial residual vanishes when the orbital exponent is optimized, is small for the large basis at these minima (the free atom in that basis already has a residual, and the residual changes with R), and is large when the exponent is frozen.': 'small' is not supported (the H2 residual is -0.0040 against E = -1.17264); the reviewer proposes 'is nonzero'. Disposition: not applied. The sentence is outside the diff (it was changed in an earlier phase, when 'nearly constant' was removed) and so outside the scope of this read. It is also supported: 'small' is relative to the two other cases of the same sentence, the residual is listed in the table of the minima, and it is two orders of magnitude below the frozen-exponent residual. The sentence was not changed so that the bytes of this read are the committed ones.
 
-````
-and Feynman’s paper explained that same long-range force as each nucleus being drawn toward its own distorted electron cloud.
-````
+## Read of the recomputed numbers (2026-12-12): Wolfram AI, gpt-5.4
 
-New:
+- **Why:** The maintainer accepted the recomputation of the Berlin-partition cells and of the quadrature check on 2026-12-11 (section "Recomputation of 2026-12-12"). No review had read the recomputed numbers: Codex is unavailable until 2026-12-18 22:23 CST and Gemini has not read this version. The Wolfram AI (gpt-5.4 through the review server; no fall back to gpt-5-mini was needed) was given the page text, the difference from the page before this work, this record, the rules, the Codex review, and the recomputation's scripts, logs and JSON files, and was asked to check every changed number against them, the cause and the method, and that no text still calls a number invalid. It reads inlined text only and runs nothing.
+- **Reads:** 5. **Final verdict:** PASS (read 5).
+- **Page read by the final read:** sha256 `266b6855f0a8cc2ed67949ce3d2d45fdb81c06394006cf86668c0fcb4bebc332`. No edit of the page followed this read; the sha256 is that of the committed bytes.
+- **Status:** the page stays in review. R3, R5 and R7 of the earlier review change numbers and stay open by decision (they were not part of the recomputation); a read that fails on them says nothing about the recomputed numbers.
+- **The reviewer could not check:** A rerun of PySCF, libqtaim or the scripts; the open items R3, R5 and R7; the density-map images; link destinations; the browser rendering.
 
-````
-and Feynman’s paper proposed that the same long-range force is each nucleus being drawn toward its own distorted electron cloud.
-````
+### Read 1: FAIL (page sha256 `3c0c1b37f3980ad8684747dc4793252b8374126f00c21017d98a6511cd6bc88c`)
 
-### R10 (`page1.py`)
+Reviewer's summary: the recomputed Berlin-partition numbers and the new section 7 explanation are well documented in the inlined data, and the changed numbers on the page match the recomputation and the record; the page still cannot pass, the reviewer says, because the record keeps earlier number issues open, and one changed numerical claim overstates its support. The reviewer verified the eight changed cells, the unchanged cells, the net attractions, the caption claims (10^-14, 3x10^-10, 10^-9), the quadrature numbers of section 7, the shift n (T + E)(L - R_e), the agreement of the two density evaluators (2x10^-8), the cause and the method, and that no text still calls a number invalid.
 
-Sign and units undefined; the values are -integral of (z-Z) rho, as in the header.
+- 1 [blocking] "R3, R5 and R7 of the earlier review change numbers and stay open." (a sentence of the record, not of the page): the reviewer says that a page with open number issues cannot pass. Disposition: Not applied. The prompt said that an item the record keeps open is not a finding unless the page misdescribes it. R3, R5 and R7 are kept open by decision: the maintainer accepted the recomputation of the Berlin cells and of the quadrature check only. The page stays in review for them, as the Status line says. The reviewer's own list of what it checked contains no error of the recomputed numbers.
+- 2 [blocking] "The computed atom has T + E = 2.4×10−6 hartree": the rounded value does not give the products that follow; the data give 2.4149×10−6. Disposition: Applied. The rounded value gives 4.3×10^-5 for H2+ but 8.9×10^-5 for H2, not the 9.0×10^-5 that the page prints; the products of the exact value are 2.4149e-6 x 17.9967 = 4.346e-5 and 2 x 2.4149e-6 x 18.5696 = 8.969e-5. The page now gives T + E = 2.4149×10^-6 hartree, and the record lists it under Numbers.
 
-Old:
+### Read 2: PASS (page sha256 `d5a6cec48325c31d4ff4242cfb154a7f23575ea049127e4ed6432c4c86b9a4ac`)
 
-````
-'atomic first moment, z of the right atom'
-````
+Reviewer's summary (the prompt now said that R3, R5 and R7 are open by decision and are not findings): the changed numbers match the recomputed values and their rounding, the new explanatory text is correct and its provenance claims are listed in the record, and there is no blocking problem in the recomputation. The reviewer verified the eight changed cells, the unchanged cells, the net attractions, the caption claims, the section 7 numbers and the products n (T + E)(L - R_e) (4.346e-5 and 8.969e-5), the agreement of the two density evaluators, the method and the cause, and the absence of stale text.
 
-New:
+- 1 [minor] "for H2 the three numbers are -0.21161, -0.21170 and -0.21161": numerically correct but in a different order from the clause for H2+ (quadrature with the computed atom, then with the value -E), which makes it ambiguous. Disposition: Applied. The sentence now says, for H2, that the left side is -0.21161 and that the quadratures are -0.21170 with the computed atom and -0.21161 with the value -E. The page was read again (read 3).
 
-````
-'atomic first moment −∫(z − Z) ρ dτ of the right atom, atomic units'
-````
+### Read 3: PASS (page sha256 `ac6f169cb4f24b7d1246bed3519173755f4fa1b525d20442f3772c41f760a935`)
 
-### R4 (`maps.py`)
+Reviewer's summary: the eight changed Berlin cells, the added claims of the caption and of section 7 and the provenance sentence of section 9 match the supplied data and rounding, and the record lists them under Numbers; no blocking problem within the scope of the recomputation.
 
-The reference atom (16 Gaussians at zeta = 1) has T = 0.5000015 but -E = 0.4999991; the difference 2.4e-6 per atom, times 18 bohr, is the whole mismatch the page prints. Use the virial value of the reference atom.
+- 1 [minor] "(Gauss-Legendre in ln R, with 60 to 480 points, which agree to the digits given)": correct for the printed values, but for H2 with the computed atomic reference the 60-, 120-, 240- and 480-point values differ in the sixth decimal before rounding to the printed number. Disposition: Applied. The parenthesis now reads "all of which round to the values printed here". The page was read again (read 4).
 
-Old:
+### Read 4: PASS (page sha256 `a6076d9d600b57e454d4c40466fe7b900f8d09eb582c11e116c9c6023cf2fab2`)
 
-````
-return s['T']-B['atom'][k]['T']
-````
+Reviewer's summary: the changed numbers are consistent with the recomputation files and the record within the scope of the recomputation; the changed methodological claims re-derive from the scripts and logs; no blocking mismatch between page, data and record.
 
-New:
+- 1 [minor] "the Berlin integrals with the density that libqtaim 1.5.0 reads from the exported wavefunction agree with those of the PySCF density to 2x10^-8": correct, but looser than the source (the maximum disagreement is 1.7x10^-8, over the Berlin cells computed with the same quadrature). Disposition: Not applied. The sentence compares the Berlin integrals of the two densities, which is what the maximum 1.7x10^-8 is the largest difference of (all six models, all cells and electron counts, same quadrature); the reviewer calls it not false. No further edit was made after this read, so that the sha256 above is that of the committed bytes.
 
-````
-return s['T']+B['atom'][k]['E']
-````
+### Read 5: PASS (page sha256 `266b6855f0a8cc2ed67949ce3d2d45fdb81c06394006cf86668c0fcb4bebc332`)
 
-### R3 (`page1.py`, `text1.py`): the minimum of Delta T in H2+
+Reviewer's summary (read after the date of the recomputation in the paragraph Computation was corrected to 2026-12-12, the day on which the runs were made): the recomputed Berlin cells, the section 7 quadrature explanation and the added provenance claims match the recomputation logs and JSON files and the Numbers section of the record; the methodological text is supported by the scripts and logs.
 
-"Delta T reaches its minimum -0.0635 hartree near R = 4.25 bohr" is the lowest point of the plotting grid (spacing
-0.25 bohr). The minimum is **-0.0636 at R = 4.34**. Replace `ext(rows,k)` by a bounded minimisation of
-`solve(R, sys, 'big')['T'] - atom T`, and compute the sign changes by root finding instead of linear interpolation
-(expected: 2.70, 3.66, 1.84, 2.38; minima -0.0636 at 4.34 and -0.1299 at 2.90).
+- 1 [minor] "the binding plus the antibinding integral, less 1/R^2, equals minus the force of the PySCF column in Section 8 to 3x10^-10": accurate (the largest difference is 2.58e-10). Disposition: No change needed; the reviewer proposes none.
+- 2 [minor] "agree with those of the PySCF density to 2x10^-8": a rounded upper bound of the largest discrepancy, 1.67e-8. Disposition: No change needed; the reviewer proposes none.
 
-### R4, expected values
+## Spelling pass (2026-12-11, after the full review)
 
-After the change in `maps.py`, rerun it. Expected: H2+ left side -0.17329, quadrature -0.17329; H2 -0.21161 and
--0.21161 (check: own run with the exact Slater atom gives -0.173297 and -0.173297). Rows `intV` use their own reference
-and are not printed.
+Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 8 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
 
-### R5 (`common.py`, `maps.py`, `page1.py`, `text1.py`): rerun the library results with 1.7.0
+## Numbers
 
-The page cites libqtaim 1.5.0; the release is 1.7.0, which fixes faults of earlier releases in the critical-point search
-and the loader.
+Changed by the recomputation of 2026-12-12 (old -> new, as printed): in Berlin's table H2+, 1s orbitals, zeta(R) optimized, binding region: 0.4519 -> 0.4520; H2+, 1s orbitals, zeta(R) optimized, antibinding region: -0.2890 -> -0.2891; H2+, large basis, antibinding region: -0.2433 -> -0.2434; H2, 1s orbitals, zeta = 1, binding region: 0.6883 -> 0.6884; H2, 1s orbitals, zeta = 1, antibinding region: -0.3884 -> -0.3885; H2, large basis, binding region: 1.0174 -> 1.0175; H2, large basis, electrons in binding region, molecule: 1.346 -> 1.345; H2, large basis, electrons in binding region, atoms: 1.211 -> 1.210. In section 7 nothing changes in the numbers already printed (-0.17329, -0.17334, -0.21161, -0.21170).
 
-- `common.py`: load `libqtaim.so.1.7.0`. In `maps.py`, pass `None` as the last argument of
-  `qtaim_eval_maxwell_fields_batch` (`u.ctypes.data` makes 1.7.0 return -8 for the three H2 files, whose occupations are
-  fractional, and leaves the output arrays unset; the script stores `rc` and does not test it). Assert `r == 0`.
-- Replace "1.5.0" by the version the script reads, in the table caption (`page1.py`) and the computation note
-  (`text1.py`).
-- Table values that change (basins 48 x 96 x 100, as the script): L(H) = 1.2e-9, 4.4e-8, -1.0e-7, -4.3e-8, -8.2e-8,
-  -3.7e-8; sum N(Omega) - N = -1.1e-7, -4.4e-8, -5.1e-7, 4.1e-9, 1.1e-7, -8.5e-8 (rows in table order). All other
-  entries of the two libqtaim tables are unchanged. `qtaim_integrate_basins` returned 0 for all six.
+Added: section 7: "at 20 bohr", "60 to 480" points, -0.17329 and -0.21161 a second time (the quadrature with the reference -E), 2.4149x10^-6 hartree (T + E of the atom), sixteen (Gaussians), 4.3x10^-5 and 9.0x10^-5 (the difference); the table caption: 10^-14, 3x10^-10, 10^-9 (quadrature, anchor and electron count); the paragraph "Computation": 2026-12-12 and 2x10^-8 (the second density evaluator). Removed: none. Every value is in the section "Recomputation of 2026-12-12" and its files. Notation (the superscript of J^0, subscripts, section numbers) is not counted as a number.
 
-### R7 (`page1.py`, caption of the libqtaim table): the graph statement
+## Open items
 
-"Every case has two (3,-3) points, one (3,-1) point, no ring or cage, and one bond path" does not hold under 1.7.0.
-On the same files:
+- R3, R5 and R7 (table of extra points) of the earlier review change numbers and are still open (they were not part of the recomputation of 2026-12-12); the page cannot pass review until they are applied or the maintainer accepts the differences. R4 and R11 are closed by the recomputation (section above).
+- The numbers come from `build/handoff/bonds-fg-2026-12-04/` (untracked), computed with PySCF 2.15 and libqtaim 1.5.0; the Berlin integrals and the quadratures were recomputed in `build/handoff/bonds-2026-12-11/` (untracked). Whether to publish `bonds.json` and `maps.json` with the page is for the maintainer to decide.
+- CLOSED by the recomputation of 2026-12-12: the Wolfram AI reviewer matched the printed integral-identity pairs (−0.17329 and −0.17334 for H₂⁺, −0.21161 and −0.21170 for H₂) to the scan values in `maps.json`, but it did not take up R4, which concerns the reference atom of the second value of each pair. R4 was open then; it is closed now.
+- CLOSED by the recomputation of 2026-12-12 (all eight values confirmed). Codex review, finding 1 (numbers; not applied; not verified by the realigning agent): the Berlin partition of the force at each model's minimum. Codex's independent integration of the exported wavefunctions gives, against the page: H₂⁺ optimized exponent, binding region 0.4520 (page 0.4519) and antibinding region −0.2891 (−0.2890); H₂⁺ large basis, antibinding region −0.2434 (−0.2433); H₂ frozen exponent, binding region 0.6884 (0.6883) and antibinding region −0.3885 (−0.3884); H₂ large basis, binding region 1.0175 (1.0174) and electrons in the binding region, molecule / atoms, 1.345 / 1.210 (1.346 / 1.211). The value 0.9727 for the optimized H₂ binding region stays. The conflicting fields are `maps.json: berlin.*.mol.{bind,anti,Nbind}` and `berlin.h2-big.atoms.Nbind`.
+- CLOSED by the recomputation of 2026-12-12 (both numbers confirmed as the quadrature with the reference -E_atoms; the page prints both references). Codex review, finding 2 (numbers; not applied): with the separated-atom reference corrected (T + E = 2.4149e-6 per hydrogen atom in `bonds.json: atom.*`) the quadrature of ΔT gives −0.17329 for H₂⁺ and −0.21161 for H₂; the page prints −0.17334 and −0.21170 as saved. The realigning agent checked the residual and the integration limit (20 bohr in `maps.py`): 2.4149e-6 × 18.0 = 4.3e-5 and 4.8298e-6 × 18.6 = 9.0e-5, which agree with the differences of the printed pairs at their precision. The page now says that the computed kinetic energy of the separated atom is not exactly the negative of its energy; the numbers are unchanged.
+- Codex review, finding 12: the models run from the frozen exponent to the large basis in all tables and legends; best-first order would move values in eight tables and several legends. The maintainer decides.
+- Codex review, finding 11: the tags record, not abstract, are kept because they state what the author checked; Codex's check of the abstracts is in the Codex section and can support a change of tag.
 
-| file | (3,-3), (3,-1), (3,+1), (3,+3) | additional points, all on the axis |
-|---|---|---|
-| the four 1s models | 2, 1, 0, 0 | none |
-| H2+ large | 4, 1, 0, 0 | maxima at z = +-8.35, rho = 6.4e-10 |
-| H2 large | 2, 1, 2, 2 | cages at +-8.79, rho = 1.8e-10; rings at +-9.64, rho = 3.1e-10 |
+## Mechanical checks, on the committed bytes
 
-Gradient and eigenvalues of these points were rechecked with the library's density evaluation. They belong to the tail
-of the Gaussian basis; for H2+ the counts give n - b + r - c = 3, so that list is also incomplete. New caption
-sentence (counts from the script, not typed):
+- Recomputation of 2026-12-12, preview build with the three recomputed pages registered temporarily in `site.json` (restored afterwards, not committed): `python3 tools/build_site.py --preview --rfwb <research code>` reports 101 pages built, 0 problems; the page parses as XML under the build wrapper, and has no exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall`, and no British spelling candidate (the checks of the earlier phase, rerun on the committed bytes).
+- The page parses as XML inside the builder's `<article-source>` wrapper, and a preview build of the page reports no problem.
+- 1 of 19 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged; the recomputation changed no drawing).
+- The numeric tokens of the visible text equal the snapshot's, except as listed under Numbers.
+- No exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall` in the page; American spelling checked by script.
+- Space and join checks (a letter or punctuation mark touching an inline tag; punctuation running into the next word): no new join.
 
-```
-The four 1s densities have two (3,−3) points and one (3,−1) point. The large-basis densities have in addition points of density below 1 × 10⁻⁹ about 8 to 10 bohr from the midpoint, artefacts of the tail of the Gaussian basis (two further maxima in H₂⁺, where the list found is incomplete; two ring and two cage points in H₂). Every case has one bond path between the nuclear maxima.
-```
+## Material prepared for the reviewer
 
-The statement under the H2 maps ("two atoms joined by one bond path") remains true of the part of the graph shown.
+The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
-### R11 (`maps.py`): the Berlin partition
+- `build/handoff/bonds-fg-2026-12-04/` (not tracked by Git): `bonds.py`, `bonds.json`, `bonds.log`, `maps.py`, `maps.json`, `maps.log`, `maps_lib.py`, `page1.py`, `page1_lib.py`, `text1.py`, `common.py`, `htm.py`, and `wfn/` with the exported wavefunctions; the six heat-map PNGs are in `site/assets/qa-why-bonds-form/`.
+- Excerpts of Bader (1990), sections 6.3 and 7.5 (from the maintainer's local scan), and of the library history (release 1.5.0 and the integrators), in the package of the Wolfram AI review.
 
-The point-wise split `f > 0` on an atom-centred grid is not converged in the last printed digit. With a
-prolate-spheroidal quadrature whose intervals end on f = 0 (stable to 1e-6 under refinement), on the page's own
-wavefunctions:
+- The recomputation of 2026-12-12: `build/handoff/bonds-2026-12-11/` (untracked; the files and hashes are listed in the section "Recomputation of 2026-12-12").
+- The packages and the raw outputs of the reads of 2026-12-12 (`pN/review.md`, `pN.run.log`; the page text, the difference, the record as read, the data files and the prompt of each read) and the tools that built them are in `build/handoff/recompute-2026-12-12-reviews/qa-why-bonds-form/` and `.../tools/` (untracked).
 
-| row | binding | antibinding | net, molecule | electrons, molecule / atoms | net, atoms |
-|---|---|---|---|---|---|
-| H2+ zeta = 1 | 0.2943 | -0.1887 | -0.0553 | 0.647 / 0.584 | -0.0906 |
-| H2+ optimised | **0.4520** | **-0.2891** | -0.0863 | 0.647 / 0.595 | -0.1541 |
-| H2+ large | 0.4918 | **-0.2434** | -0.0017 | 0.724 / 0.595 (check 3rd digit: 0.7235) | -0.1549 |
-| H2 zeta = 1 | **0.6884** | **-0.3885** | -0.0595 | 1.290 / 1.203 | -0.1266 |
-| H2 optimised | **0.9728** | -0.5482 | -0.0642 | 1.295 / 1.210 | -0.2224 |
-| H2 large | **1.0175** | -0.5154 | -0.0052 (-0.00525) | **1.345 / 1.210** | -0.2371 |
+## Not verified
 
-Integrate each region up to its boundary and print what the generator gets.
-
-## 3. Optional
-
-- Entry title: "Why Do Chemical Bonds Form?" (the cards use Title Case).
-- Part 9, fourth item, covers H2, for which the page shows no comparison at one separation. At R = 1.430 bohr, frozen
-  orbitals give Delta T = -0.168, Delta V = +0.059, optimised ones +0.148 and -0.296 (own values); the generator could
-  add this sentence.
-- At 500 px the 900-unit figures are scaled to about half and their labels are hard to read; two stacked panels or
-  larger type would help.
-- The lede now removed said the page "computes everything for H2+ and H2"; parts 5 and 6 treat H2+ only.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Codex read the package with its tools and could compute from the files; what it could not check is listed in its section. Gemini has not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.

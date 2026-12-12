@@ -55,6 +55,20 @@ extern "C" {
 #define QTAIM_MAX_ANGULAR_MOMENTUM  6                       /* s, p, d, f, g, h, i */
 #define QTAIM_KEITH_MAX_WFX_TYPE    84
 
+/* Jets of the basis functions (qtaim_eval_ao_jet, Section 5): the highest derivative order, the number of components
+ * of a jet to order d, and the component of d^lx/dx^lx d^ly/dy^ly d^lz/dz^lz. Arguments are evaluated more than
+ * once. */
+#define QTAIM_AO_JET_MAX_ORDER      6
+#define QTAIM_AO_JET_NCOMP(d)       (((d) + 1) * ((d) + 2) * ((d) + 3) / 6)
+#define QTAIM_AO_JET_INDEX(lx, ly, lz)                                                                   \
+    (((lx) + (ly) + (lz)) * ((lx) + (ly) + (lz) + 1) * ((lx) + (ly) + (lz) + 2) / 6 +                   \
+     ((ly) + (lz)) * ((ly) + (lz) + 1) / 2 + (lz))
+
+/* The precision judgment of qtaim_eval_density_jet (CONVENTIONS.md Section 4.6): the length an order that vanishes as a
+ * whole is judged over, and the bound below which no derivative is imprecise */
+#define QTAIM_DENSITY_JET_LENGTH    1e-3                    /* bohr */
+#define QTAIM_DENSITY_JET_FLOOR     1e-250
+
 /* Execution backends (CONVENTIONS.md Section 1) */
 enum qtaim_exec_backend {
     QTAIM_EXEC_SERIAL   = 0,
@@ -98,7 +112,9 @@ enum qtaim_status {
     QTAIM_ERR_IO        = -4,
     QTAIM_ERR_PARSE     = -5,
     QTAIM_ERR_CONVERGE  = -6,
-    QTAIM_ERR_UNSUPPORTED = -8  /* the data cannot be represented, or do not determine the requested quantity */
+    QTAIM_ERR_UNSUPPORTED = -8, /* the data cannot be represented, or do not determine the requested quantity */
+    QTAIM_ERR_PRECISION = -9    /* a derivative may have lost more than half its digits, by its rounding bound
+                                   (qtaim_eval_density_jet); every output is written */
 };
 
 /* Critical-point signatures (3, s) */
@@ -112,7 +128,12 @@ enum qtaim_cp_type {
 
 typedef int64_t qtaim_int;
 
-/* Optional caller-provided parallel executor hook for host QC packages */
+/* Optional caller-provided parallel executor hook for host QC packages. The library calls a custom executor
+ * (qtaim_ctx_set_custom_executor) from the thread that called it, as exec_fn(n_items, n_threads, body, arg, user_pool),
+ * with n_items >= 2 and 2 <= n_threads <= n_items. The executor calls body(begin, end, tid, arg) for ranges that are
+ * disjoint, lie within [0, n_items) and together cover every item once, on as many threads as it likes, and returns
+ * after every call of body has returned. The kernels write the result of an item only in the call whose range holds it
+ * and do not use tid; the library does not check the ranges. */
 typedef void (*qtaim_range_fn)(qtaim_int begin, qtaim_int end, int32_t tid, void *arg);
 typedef void (*qtaim_executor_fn)(qtaim_int n_items, int32_t n_threads, qtaim_range_fn body, void *arg, void *user_pool);
 
@@ -728,12 +749,27 @@ QTAIM_API int32_t qtaim_ints_eri_shells(
 /* -------------------------------------------------------------------------
  * 5. Analytic Density, Gradient, Hessian, Kinetic (G, K), & Lagrangian Jets
  * ------------------------------------------------------------------------- */
+/* Every basis function and its derivatives at one point, to order deriv_order = 0 .. QTAIM_AO_JET_MAX_ORDER:
+ * ao_out[comp * nao + mu] for comp < QTAIM_AO_JET_NCOMP(deriv_order), nao = qtaim_wfn_nao(wfn). Components are ordered
+ * by total order, then by the power of d/dx descending, then of d/dy descending (value; x, y, z; xx, xy, xz, yy, yz,
+ * zz; xxx, xxy, xxz, ...): component (lx, ly, lz) is QTAIM_AO_JET_INDEX(lx, ly, lz) (CONVENTIONS.md Section 4.5).
+ * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for (the same bits under
+ * the floating-point model of Section 4.6). Orders 3 to 6 are new in 1.11.0. This function makes no precision
+ * judgment: QTAIM_OK says nothing about how many digits survive where terms cancel (qtaim_eval_density_jet judges the
+ * density's derivatives). QTAIM_ERR_ARG, with nothing written, for a NULL pointer or deriv_order outside the range. */
 QTAIM_API int32_t qtaim_eval_ao_jet(
     const qtaim_wfn *wfn,
     const double *xyz,
     int32_t deriv_order,
     double *ao_out);
 
+/* The density and its derivatives of order 0 to 2, and G and K, at many points (K - G = -lap rho / 4). It makes no
+ * precision judgment and cannot see cancellation across orbital coefficients: a density from a .wfn or .wfx file can
+ * lose every digit there with QTAIM_OK. qtaim_eval_density_jet judges the density's derivatives.
+ * Returns QTAIM_OK; QTAIM_ERR_ARG, with nothing written, for a NULL wfn, n_pts below 0, NULL xyz_pts with points to
+ * evaluate, or deriv_order outside 0 to 2; QTAIM_ERR_NOMEM when a worker could not allocate its scratch, or when the
+ * n_pts bytes that record this could not be had: the outputs of the points of a worker that failed are then not
+ * written, and the others are. */
 QTAIM_API int32_t qtaim_eval_density_batch(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -747,6 +783,36 @@ QTAIM_API int32_t qtaim_eval_density_batch(
     double *lap_out,
     double *G_out,
     double *K_out);
+
+/* The density rho = sum_i n_i |psi_i|^2, with <EDF> core densities, and its derivatives at one point, to order
+ * deriv_order = 0 .. QTAIM_AO_JET_MAX_ORDER, judged by a bound of their rounding error (CONVENTIONS.md Section 4.6):
+ * rho_out[comp] for comp < QTAIM_AO_JET_NCOMP(deriv_order), in the order of QTAIM_AO_JET_INDEX. Orders 0 to 2 are the
+ * bits of qtaim_eval_density_batch; as there, orbitals of occupation exactly 0 are left out, of rho_out and of
+ * bound_out alike. The identity of bits, with the batch and between the orders asked, needs floating point evaluated
+ * expression by expression (CONVENTIONS.md Section 4.6): compile the library or its amalgamation with
+ * -ffp-contract=off, not as gnu17 with -march=native, which contracts across statements. Under icx the sources set
+ * precise floating point themselves.
+ *   bound_out (nullable, same size) bounds each |computed - exact|, to first order in DBL_EPSILON / 2, from the basis
+ *     functions through the orbital contraction and the product rule. The stored weights, exponents and coefficients are
+ *     taken as exact; underflow is not included. Section 4.6 gives the condition under which the underflow of one
+ *     basis-function term stays below the floor; the contraction and the product rule can magnify it beyond.
+ *   estimate_out (nullable, same size) is the same with less charged to each term. It is NOT a bound: errors exceed it.
+ *   imprecise_out (nullable) has bit n set when order n is imprecise: some derivative of order n or its bound is not
+ *     finite, or some bound is above both sqrt(DBL_EPSILON) times the size of order n and QTAIM_DENSITY_JET_FLOOR. The
+ *     size of an order is the Frobenius norm of all its derivatives at the point. An order that vanishes as a whole, its
+ *     size not above the same norm of its bounds (as at a critical point, an inversion center or a node), is judged also
+ *     against T_m QTAIM_DENSITY_JET_LENGTH^(m - n) for the higher orders m that keep their digits, T_m their sizes.
+ * Returns QTAIM_OK, or QTAIM_ERR_PRECISION with every output written when some order up to deriv_order is imprecise;
+ * QTAIM_ERR_ARG, with nothing written, for a NULL wfn, xyz or rho_out, deriv_order outside the range or a coordinate
+ * that is not finite; QTAIM_ERR_NOMEM. */
+QTAIM_API int32_t qtaim_eval_density_jet(
+    const qtaim_wfn *wfn,
+    const double *xyz,
+    int32_t deriv_order,
+    double *rho_out,
+    double *bound_out,
+    double *estimate_out,
+    int32_t *imprecise_out);
 
 /* -------------------------------------------------------------------------
  * 6. Critical Points, Bond Paths, & 4D Sylvester Inertia
@@ -776,9 +842,18 @@ QTAIM_API int32_t qtaim_certify_cp_flat(
  * A sampled multistart Newton search (seeds from the geometry, from the points already found, and from a
  * deterministic low-discrepancy sequence in a box about the nuclei), refined in rounds. It carries no completeness
  * guarantee: points can be missed. The Poincare-Hopf sum n - b + r - c of the points found is reported as computed.
- * A sum other than 1 means points are missing (or lie below rho_floor, outside the box, or are degenerate); a sum of
- * 1 does not show that none are missing. The local_test_passed member of qtaim_cp is a contraction test sampled at
- * 27 points of a small box, not an interval proof. The result is the same for every backend and thread count.
+ * When the superlevel set rho >= rho_floor is compact (the density is below rho_floor outside a box), with every
+ * critical point in it listed and none degenerate, the sum is the Euler characteristic of the region rho >= rho_floor,
+ * which is 1 when that region is a ball, as for most molecules. A density with zero surfaces,
+ * as one orbital that a diffuse basis makes change sign far out (H2+ in aug-cc-pVQZ: two maxima of 5.5e-10 beyond a
+ * closed zero surface), splits the region, and the sum is then that of its parts: QTAIM_CPS_SEPARATE_REGIONS says that
+ * no listed bond point joins all the listed maxima (each path is followed for at most 4000 steps of at most 0.3 bohr,
+ * so a maximum more than about 1200 bohr along a path is not joined, and a path from a bond point that leaves the
+ * search box or reaches no listed maximum joins nothing), and qtaim_cp_regions numbers the regions. So a sum other
+ * than 1 means points are missing (or lie outside the box or are degenerate), the superlevel set is not compact, or
+ * rho >= rho_floor is not a ball; a sum of 1 does not show that none are missing. The local_test_passed member of
+ * qtaim_cp is a contraction test sampled at 27 points of a small box, not an interval proof. The result is the same
+ * for every backend and thread count.
  * ------------------------------------------------------------------------- */
 enum qtaim_cp_search_flag {
     QTAIM_CPS_PH_MISMATCH        = 1,  /* n - b + r - c != 1 */
@@ -788,7 +863,9 @@ enum qtaim_cp_search_flag {
     QTAIM_CPS_STILL_FINDING      = 16, /* the last round still added points */
     QTAIM_CPS_BELOW_FLOOR_ZEROS  = 32, /* zeros of grad rho below rho_floor were reached and discarded */
     QTAIM_CPS_DENSITY_AT_BOX     = 64, /* rho >= rho_floor on a face of the box: points may lie outside it */
-    QTAIM_CPS_SOURCE_FAILED      = 128 /* the density callback failed: nothing else in the report is a result */
+    QTAIM_CPS_SOURCE_FAILED      = 128, /* the density callback failed: nothing else in the report is a result */
+    QTAIM_CPS_SEPARATE_REGIONS   = 256  /* no listed bond point joins all the listed maxima into one region, as far as
+                                         * the paths from them reach listed maxima inside the box */
 };
 
 typedef struct qtaim_cp_search_options {
@@ -895,10 +972,40 @@ QTAIM_API int32_t qtaim_search_critical_points_flat(
     double *cps_out14,
     double *report_out20);
 
+/* The regions of rho >= rho_floor as the listed bond points show them: two maxima at or above the floor share a region
+ * when both rising paths from a listed bond point at or above the floor end on them, directly or through other maxima,
+ * without falling below rho_floor at the points where it is tested: the density is sampled at the start, the middle and
+ * the end of each step, so a zero of the density that lies between two samples is not detected. A path follows steepest
+ * ascent for at most 4000 steps of at most 0.3 bohr and, where
+ * that stalls on a saddle (as along a symmetry axis into a ring point), goes on along an ascending eigenvector, at most
+ * eight times along one path; a maximum more than about 1200 bohr along a path, or beyond a ninth saddle, is therefore
+ * not joined (in the search QTAIM_CPS_SEPARATE_REGIONS is set, and qtaim_cp_regions returns QTAIM_ERR_CONVERGE). Each maximum's capture ball (at most 0.01 bohr) is shrunk on
+ * 26 sample directions and checked at three interior points of the capture segment to stay at or above rho_floor; a
+ * narrower below-floor feature missing those samples is a limit. Separate regions mean that no listed bond point joins
+ * them: the density may fall below the floor between them, as across a zero surface, a bond point may be missing from
+ * the list, or a path may not reach its maximum.
+ *   cps[n_cps]: critical points of this density as the search lists them (xyz, rho and type are read; coordinates must
+ *     be finite, within 1e6 bohr of the origin, and at least 1e-4 bohr apart, and rho must be finite);
+ *   region_out[n_cps]: for a maximum at or above the floor its region, numbered from 0 in the order of the first maximum
+ *     of each; for a bond point at or above the floor whose paths both end on such maxima, their region; else -1;
+ *   n_regions_out: the number of regions.
+ * rho_floor <= 0 selects 1e-10; give the floor of the search. Returns QTAIM_OK; QTAIM_ERR_CONVERGE, with every output
+ * written, when a path from a bond point at or above the floor ends on no listed maximum, so that regions may be counted
+ * apart; or, with nothing written, QTAIM_ERR_ARG (NULL pointers, n_cps < 0, non-finite rho_floor or cps xyz/rho, a
+ * coordinate beyond 1e6 bohr, or two cps closer than 1e-4 bohr), QTAIM_ERR_NOMEM (allocation failure), or
+ * QTAIM_ERR_RANGE (a density or derivative evaluation is not finite). */
+QTAIM_API int32_t qtaim_cp_regions(
+    const qtaim_wfn *wfn,
+    double rho_floor,
+    int32_t n_cps,
+    const qtaim_cp *cps,
+    int32_t *region_out,
+    int32_t *n_regions_out);
+
 /* The search above with default options. Returns the number of points stored (<= max_cps), or a negative status;
  * counts_nbrc_out and euler_out cover all points found. It does not signal a Poincare-Hopf mismatch or truncation
  * through its return value, and discards every other report flag (density at the box, failed local tests, degenerate
- * zeros, still finding): check *euler_out, or call qtaim_search_critical_points. This search costs one to two orders of
+ * zeros, still finding, separate regions): check *euler_out, or call qtaim_search_critical_points. This search costs one to two orders of
  * magnitude more CPU time than that of libqtaim 1.6.0. */
 QTAIM_API int32_t qtaim_find_critical_points(
     qtaim_ctx *ctx,
@@ -907,6 +1014,205 @@ QTAIM_API int32_t qtaim_find_critical_points(
     qtaim_cp *cps_out,
     int32_t *counts_nbrc_out,
     int32_t *euler_out);
+
+/* -------------------------------------------------------------------------
+ * The cartoon of a density
+ *
+ * A sum over the centers of the density's atomic pieces (Becke's partition of unity), each expanded about its center
+ * in real solid harmonics S_lm = r^l Y_lm up to degree lmax, with cubic-spline radial functions of t = r^2 (the log of
+ * the l = 0 function and the ratios to it for l > 0). Beyond the last node the log of the l = 0 function goes on
+ * linearly, with the slope that the spline has there, and the ratios stay at their last values: the cartoon is
+ * continuous at the join, but its gradient and Hessian are not in general. It is built from the density itself, from
+ * values of order 0 on shells about each center (a Gauss-Legendre by equally spaced rule of 2 (lmax + 2)^2 points on
+ * each shell, exact for polynomials of degree 2 lmax + 3, at radii r_min q^i, q the radial ratio; the last radius is
+ * no farther than the nearest face of the box that margin bohr beyond the centers makes, and the shells end where the
+ * density of the shell has fallen below a trillionth of the floor), and is evaluated with analytic first and second
+ * derivatives. Its cost does not depend on the size of the density's own basis, so it is a small fraction of the cost of
+ * the density for a wavefunction of ordinary size, and it need not be one for a density that is cheap itself. It is an
+ * approximation, wrong by an amount that the search estimates by sampling and does not bound. The construction splines
+ * the log of the l = 0 function and the ratios to it, so it needs the density to be positive at every center: a
+ * density that is zero or not positive at a center, and a box that does not reach twice the innermost radius of a
+ * center, are refused with QTAIM_ERR_RANGE. The partition and the radial nodes are chosen by the library: for a
+ * qtaim_wfn the partition uses the nuclear charges (Bragg-Slater radii) and the innermost radius
+ * r_min = 0.02 / sqrt(2 alpha) of the tightest primitive on each center; for a density source neither is known, the
+ * centers are treated alike and r_min is 1e-3 bohr. The harmonics are real and orthonormal, without the Condon-Shortley
+ * phase.
+ * ------------------------------------------------------------------------- */
+typedef struct qtaim_cartoon qtaim_cartoon;
+
+typedef struct qtaim_cartoon_options {
+    int32_t lmax;          /* highest degree of the harmonics, 0..8; <= 0 selects 0 */
+    int32_t reserved;      /* set to 0 */
+    double  rho_floor;     /* the radial profile of a center is not followed below this density; <= 0 selects 1e-10 */
+    double  box_margin;    /* the profile of a center reaches the nearest face of the box this far (bohr) beyond the centers; <= 0 selects 12 */
+    double  radial_ratio;  /* ratio of consecutive radial nodes, in (1, 4]; <= 0 selects 1.46 for lmax 0, 1.33 for 1 and 2, 1.21 above */
+} qtaim_cartoon_options;
+
+/* Build the cartoon of a density source or of a wavefunction's density (NULL options select the defaults). Returns
+ * NULL with *status_out (may be NULL) QTAIM_ERR_ARG (a source that the exact search would refuse, or options out of
+ * range), QTAIM_ERR_NOMEM, QTAIM_ERR_RANGE (a value of the density that is not finite, a density that is not positive at
+ * a center, a box too small for a shell, or more nodes than 4000), or the status of a failing density callback (a
+ * positive status as QTAIM_ERR_ARG, as the search gives it). The callback is called with order 0 only, concurrently,
+ * each caller with its own scratch of n_scratch doubles. The result is the same for every backend and thread count.
+ * Release it with qtaim_cartoon_destroy. */
+QTAIM_API qtaim_cartoon *qtaim_cartoon_build_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cartoon_options *options,
+    int32_t *status_out);
+
+QTAIM_API qtaim_cartoon *qtaim_cartoon_build_wfn(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cartoon_options *options,
+    int32_t *status_out);
+
+/* The cartoon and its derivatives at n_pts points (deriv_order 0, 1 or 2: rho_out[n], grad_out[3 n], hess_out[9 n]
+ * row-major; the arrays of the orders not asked for may be NULL). QTAIM_ERR_ARG for arguments out of range and for a
+ * coordinate that is not finite; QTAIM_ERR_RANGE when a value is not finite (a point so far out that its squared
+ * distance overflows), the outputs from that point on then being undefined. */
+QTAIM_API int32_t qtaim_cartoon_eval(
+    const qtaim_cartoon *cartoon,
+    qtaim_int n_pts,
+    const double *xyz,
+    int32_t deriv_order,
+    double *rho_out,
+    double *grad_out,
+    double *hess_out);
+
+/* The cartoon as a density source (for qtaim_search_critical_points_source or any other user of one); the cartoon
+ * must outlive it. */
+QTAIM_API int32_t qtaim_cartoon_as_source(const qtaim_cartoon *cartoon, qtaim_density_source *source_out);
+
+QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
+
+/* -------------------------------------------------------------------------
+ * Cartoon-seeded critical-point search (opt-in)
+ *
+ * The search builds the cartoon (density values of order 0 on atom-centered shells), estimates its error from the
+ * density and its gradient at points that the build did not use, searches the cartoon for critical points with the
+ * exact search's own multistart Newton (cheap: no density call), and refines each point it finds by Newton's method on
+ * the density itself. It then runs the search of qtaim_search_critical_points_source on the density over the danger
+ * zone alone, with the refined points as seeds. Every point it returns was reached by Newton's method on the density
+ * and went through the sampled local test of the exact search, whose result it carries in local_test_passed: a point
+ * that fails the test is listed and flagged, as in the exact search. No point comes from the cartoon.
+ *
+ * The danger zone is the set of points where the cartoon cannot rule out a zero of grad rho: |grad rho~| <= L ||hess
+ * rho~||_F (Frobenius norm), and the larger of rho~ and its spherical part (the terms of degree 0) is at least
+ * 1e-4 rho_floor. Where rho~ itself is not positive (the harmonics of degree 1 and up can take it through zero where
+ * the density is small) the gradient test is not applied. L is a length, set for each decade of rho~ at 1.5 times the
+ * largest value of |grad rho - grad rho~| / ||hess rho~||_F on the validation sample and at the refined points in that
+ * decade and the decades beside it (a decade without a sample takes the nearest one that has). The validation sample is
+ * the density and its gradient at the geometric means of neighboring radial nodes, in the directions of the angular
+ * rule shifted by half a step, along the six coordinate half-axes and towards and away from each of the six nearest
+ * other centers. A seed outside the zone does not start; the nuclei and the caller's extra seeds (and with them the
+ * refined points) always do. The 41 x 41 mesh of each box face is evaluated only where the same screen is passed, so
+ * box_face_rho_max and QTAIM_CPS_DENSITY_AT_BOX rest on those points. Where the sample shows the cartoon to be poor,
+ * the zone grows, and the saving is then only that of the screens. Where the sample does not reach, the zone cannot
+ * grow: a feature of the density that no center expands (a narrow bump away from every center) is carried only by
+ * the harmonics of the centers, and the sample may not see it. List every center of the density (for a wavefunction
+ * the nuclei are the centers). tests/test_cartoon.c has a density with such a bump: the seeded search finds it only
+ * when the center of the bump is listed.
+ *
+ * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
+ * of the cartoon has no counterpart among them (_PAIR), the full exact search runs and its result is returned, bit
+ * for bit that of qtaim_search_critical_points_source (both checks look at every point found, whether or not max_cps
+ * cuts the list that is returned). The calls of the failed attempt stay in the count. The attempt stops at the end of
+ * its third round when its sum is not 1, where the exact search would go on to its last; when the pair check fails
+ * the attempt has run to its end, and the fallback costs the exact search plus the whole attempt, which has come to
+ * as many calls as the exact search itself (in the sweep of random models, case random of tests/test_cartoon.c, the
+ * worst seeded search took about twice the calls of the exact one), and has no bound. So the cost of a seeded search
+ * is not at most that of the exact one; the report gives the calls of each phase.
+ *
+ * What the cartoon guarantees, and what it does not. If |rho - rho~| <= eps over the box, the stability theorem of
+ * persistence diagrams (Cohen-Steiner, Edelsbrunner and Harer, 2007) gives every persistence pair of rho~ whose
+ * persistence exceeds 2 eps a pair of rho whose critical values are within eps of its own. The persistence pairs of the
+ * cartoon are those of dimension 0 (a maximum, the bond point at which it joins a higher one) and dimension 2 (a ring
+ * point, the cage or the outside it joins), found by following gradient paths from each bond and ring point; bond points
+ * and ring points that only close and fill cycles (dimension 1) are counted in n_loops and not paired. eps is taken
+ * for each pair in its own window, from the lowest density up to its higher critical value plus its persistence: where
+ * the density and the cartoon are both above the window they are not compared, so the cores do not enter. A guaranteed
+ * pair is matched when both its points have a counterpart among the points found: the same type, a density within
+ * 2 eps of the cartoon's value there, and a position within 0.5 bohr of the point or of the point its refinement
+ * reached. The theorem controls critical values and not positions; the position is a further condition of this
+ * library, which a pair whose points the refinement carried farther away fails, and the search then falls back (safe,
+ * and costly). eps and L are estimates from a sample, not bounds: the stability theorem and the zone argument give a
+ * guarantee only to the extent that the sample shows the true errors, and the search of the zone is a sampled
+ * multistart like every other. The pairs are those of the critical points that the cartoon's own sampled search
+ * listed; the theorem presumes that list complete, and cartoon_consistent only says that it is not obviously
+ * incomplete. A pair of the density below 2 eps need not be in the cartoon: the zone search is what looks for it.
+ * Nothing here proves completeness. The result is the same for every backend and thread count.
+ * ------------------------------------------------------------------------- */
+enum qtaim_cartoon_fallback {
+    QTAIM_CARTOON_FALLBACK_NONE  = 0,
+    QTAIM_CARTOON_FALLBACK_BUILD = 1, /* the cartoon could not be built (centers closer than 1e-8 bohr, a density that is not positive at a center, a box too small) or its own search failed */
+    QTAIM_CARTOON_FALLBACK_SUM   = 2, /* the Poincare-Hopf sum of the points found was not 1 */
+    QTAIM_CARTOON_FALLBACK_PAIR  = 3  /* a guaranteed pair of the cartoon had no counterpart among the points found */
+};
+
+typedef struct qtaim_cartoon_report {
+    int32_t used;                 /* 1: the points returned come from the seeded search; 0: from the exact search alone (no
+                                   * cartoon asked for, the cartoon could not be built, or the fallback ran, in which case
+                                   * the points of the failed attempt are discarded, whether or not they equal the exact
+                                   * search's: fallback_reason says which check failed) */
+    int32_t lmax;                 /* degree of the cartoon (0 when none was built) */
+    int32_t fallback;             /* 1: the full exact search ran as the fallback, for the reason in fallback_reason */
+    int32_t fallback_reason;      /* enum qtaim_cartoon_fallback */
+    int32_t n_candidates;         /* critical points of the cartoon, at or above the floor, in the box */
+    int32_t n_candidates_refined; /* of them, those that Newton's method on the density took to a critical point */
+    int32_t n_pairs;              /* persistence pairs of the cartoon, dimensions 0 and 2 */
+    int32_t n_pairs_guaranteed;   /* of them, those of persistence above twice their window error: 0 unless cartoon_consistent */
+    int32_t n_pairs_matched;      /* of those, the pairs of which both points have a counterpart among the points found */
+    int32_t n_loops;              /* bond points of the cartoon that join no two components, so close a cycle (dimension 1) */
+    int32_t n_zone_found;         /* points found that are not a refined candidate: the search of the zone found them */
+    int32_t cartoon_consistent;   /* 1: the cartoon's own sum n - b + r - c is 1, nothing degenerate, every path ended on a
+                                   * point of its list, and as many bond points as ring points close cycles */
+    int64_t n_eval_build;         /* values of the density (order 0) used to build the cartoon */
+    int64_t n_eval_validation;    /* values, gradients and Hessians (order 2) used to estimate its error */
+    int64_t n_eval_refine;        /* density calls of the Newton refinement of the candidates */
+    int64_t n_eval_zone;          /* density calls of the search of the danger zone, with the local tests */
+    int64_t n_eval_fallback;      /* density calls of the full exact search, when it ran (alone or as the fallback) */
+    int64_t n_eval_total;         /* the sum of the five: every call of the density callback that was made, one that failed
+                                   * included (the near-nuclear seeds of a wavefunction's exact search, at most 121 calls
+                                   * per atom, are not in it) */
+    int64_t n_seeds_refused;      /* seeds that the zone kept from starting */
+    int64_t n_face_points_refused;/* box-face mesh points at which the density was not evaluated */
+    double  error_rho;            /* sampled sup |rho - rho~| where either is >= 1e-4 rho_floor */
+    double  error_grad;           /* sampled sup |grad rho - grad rho~| in the same region */
+    double  error_length;         /* sampled sup |grad rho - grad rho~| / ||hess rho~||_F there, in bohr */
+    double  zone_length;          /* 1.5 times the larger of error_length and the same at the refined points: the largest
+                                   * L of the zone */
+    double  max_point_gradient;   /* the largest |grad rho~| at a refined point (the cartoon's own gradient error there) */
+    double  min_pair_persistence; /* the least persistence among the guaranteed pairs (0 if none) */
+} qtaim_cartoon_report;
+
+/* As qtaim_search_critical_points_source and qtaim_search_critical_points, with the cartoon of cartoon_options (NULL:
+ * no cartoon, the exact search alone, and cartoon_report, if given, says so and counts its density calls). The
+ * floor and the box margin of options are those of the cartoon too (those of cartoon_options are for
+ * qtaim_cartoon_build_source and _wfn alone). report and the return value are those of the search that produced the
+ * points: QTAIM_OK, QTAIM_ERR_RANGE for a list cut off at max_cps, QTAIM_ERR_CONVERGE for a Poincare-Hopf sum other
+ * than 1 (which first sends the search to the fallback), or the status of a failing callback with the report of a
+ * failed source. The points are in the order that search found them, which is not the order of the exact search. The
+ * density callback is called with order 0 (the build) and 2, concurrently, each caller with its own scratch. */
+QTAIM_API int32_t qtaim_search_critical_points_cartoon_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *source,
+    const qtaim_cp_search_options *options,
+    const qtaim_cartoon_options *cartoon_options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report,
+    qtaim_cartoon_report *cartoon_report);
+
+QTAIM_API int32_t qtaim_search_critical_points_cartoon(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    const qtaim_cartoon_options *cartoon_options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report,
+    qtaim_cartoon_report *cartoon_report);
 
 QTAIM_API int32_t qtaim_trace_bond_path(
     const qtaim_wfn *wfn,
@@ -943,6 +1249,10 @@ QTAIM_API int32_t qtaim_spacetime_sylvester_4d(
 /* -------------------------------------------------------------------------
  * 7. Analytical Boys-Hermite / McMurchie-Davidson 3D Punctured-Maxwell Fields
  * ------------------------------------------------------------------------- */
+/* Returns QTAIM_OK; QTAIM_ERR_ARG, with nothing written, for a NULL wfn, n_pts below 0 or NULL xyz_pts with points to
+ * evaluate; QTAIM_ERR_UNSUPPORTED when u_iqa_A_out is asked of a handle whose pair density is unavailable;
+ * QTAIM_ERR_NOMEM when a worker could not allocate its scratch, or when the n_pts bytes that record this could not be
+ * had: the outputs of the points of a worker that failed are then not written, and the others are. */
 QTAIM_API int32_t qtaim_eval_maxwell_fields_batch(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1030,16 +1340,13 @@ typedef struct qtaim_basin_error {
  * list of 2048 probes fills, some crossings can retain coarser owners and the ray is counted in
  * n_unconverged_panels with converged 0. A segment or gap between probes can still be missed, and so can a
  * change of surfaces narrower than the meridian scan and the quadrature nodes. Further limits:
- *  - converged does not cover radial panels accepted at the bisection limit; they are counted in
- *    n_unconverged_panels only. Changes of surfaces beyond 24 on one meridian are dropped without a flag.
- *  - L = K - G and the volume have no angular error estimate. On H2O the angular error of L(O) at tol_N 5e-5 was
- *    fifteen times the radial estimate, and volumes converge more slowly than populations.
+ *  - Radial panels accepted at the bisection limit are counted in n_unconverged_panels; converged = 1 then still says
+ *    that the summed radial estimates meet tol_N (with compute_iqa tol_E) and, for int (K - G), 20 times
+ *    min(tol_N, 1e-5) hartree (20 tol_L in qtaim_integrate_basins_tol). The angular rule holds its own estimate for
+ *    L = K - G to the same bound. The volume has no error control and converges more slowly than the population.
  *  - A single ray near tangency to an interatomic surface has been seen wrong by up to 4e-4 electron per steradian.
  *  - A missing attractor is detected only where a sampled ascent ends on it, on a maximum of density 1e-8 or more
- *    over 0.5 bohr from every listed one. A listed point that is no maximum is not reliably detected. Where ascents
- *    from its capture ball go to another listed point, every basin of the call gets converged = 0; a point that only
- *    misses its maximum (0.3 bohr in a test) is accepted with converged = 1. Listed beside the maxima, a point in the
- *    vacuum gets no electrons.
+ *    that is no listed attractor. A listed point is checked to be a maximum (below).
  *  - An incomplete attractor list can cost about ten times the complete one before it reports converged = 0, and a
  *    very extended system (a chain of 290 bohr) can run out of ray probes and report converged = 0. */
 typedef struct qtaim_basin_report {
@@ -1051,33 +1358,30 @@ typedef struct qtaim_basin_report {
     int64_t n_rays;
     int64_t n_points;
     int32_t n_unconverged_panels; /* includes rays with more than 16 segments and rays left unresolved */
-    int32_t converged;            /* 1: angular estimates met tol_N (and tol_E) within max_rays, no ray was left
-                                   * unresolved (an ascent ending on a maximum of density 1e-8 or more that is not a
-                                   * listed attractor, more than 16 segments, or probes exhausted), and every capture
-                                   * ball was verified (below) */
+    int32_t converged;            /* 1: the angular and radial estimates met tol_N, the bound on int (K - G) above (and
+                                   * tol_E) within max_rays, no ray was left unresolved (an ascent that could not be
+                                   * followed to a listed attractor or that ended on a maximum of density 1e-8 or more
+                                   * that is not listed, more than 16 segments, more than 24 changes of surfaces on a
+                                   * meridian, or probes exhausted), and every listed attractor and capture ball was
+                                   * verified (below) */
 } qtaim_basin_report;
 
 /* An ascent that comes within a capture radius of a maximum, 0.12 of the distance to the nearest other one within
- * 0.008 to 0.04 bohr, is taken to be in its basin. Each such ball is checked by ascents from sample points on its
- * sphere and reduced where one of them belongs elsewhere (a saddle inside the ball, as just after a pitchfork);
- * report.converged is 0 for every basin of the call when any ball cannot be verified, as happens at a counterpoise
- * ghost atom or a proton inside the density of a heavy neighbour; the check does not establish that every listed point
- * is a maximum. qtaim_integrate_density_basins_ray also keeps each radius below a tenth of the distance to the nearest
- * listed saddle or minimum.
+ * 0.008 to 0.04 bohr, is taken to be in its basin. Each listed attractor must be a maximum: Newton iteration from it
+ * has to reach a point of negative definite Hessian of ln rho within half the radius, and two entries must not reach
+ * the same one. Each ball is checked by ascents from sample points on its sphere (among them along the principal axes
+ * of the maximum, where critical points born from it lie) and reduced where one of them belongs elsewhere (a saddle
+ * inside the ball, as just after a pitchfork). report.converged is 0 for every basin of the call when any entry or
+ * ball cannot be verified, as happens at a counterpoise ghost atom or a proton inside the density of a heavy
+ * neighbor. qtaim_integrate_density_basins_ray also keeps each radius below a tenth of the distance to the nearest
+ * listed saddle or minimum. The checks are sampled, not a proof.
  *
- * This much reduces, and does not remove, a basin reported converged while too large. Measured on variants of a
- * three-Gaussian model with a small central basin:
- *  - the check is sampled and can miss a saddle where it knows none: saddles 0.036 bohr from the maximum, off every
- *    sample direction and with the other maxima beyond 6 bohr: qtaim_integrate_atom_adaptive and the explicit ray
- *    entry points gave 0.010067 against 0.009175 electron, converged, estimate 5.6e-6; the ray all-basin call gave
- *    0.009188;
- *  - very near a bifurcation, saddles 0.0036 bohr from the maximum: the ray single-basin entry gave 0.003389
- *    against 0.003178 (7 percent), converged;
- *  - saddles 0.0011 bohr from the maximum: the ray single- and all-basin entries gave
- *    0.002296 against 0.001005 (2.3 times), converged, and the same at ten times the length scale (saddles 0.011 bohr,
- *    0.002323, attractor basin). The cause of the last two is not established; the capture radius is inside the saddle
- *    distance there.
- * Maxima that are not in the list, and nuclei closer than 0.3 bohr, are not helped by the check.
+ * An ascent that the unit-speed rule cannot finish (beside a nearly degenerate pair of critical points, where the
+ * density is almost flat along one axis) is carried on by exponential steps of the linearized gradient field, whose
+ * lateral tolerance is 3e-7 bohr at the finest.
+ *
+ * Where two nuclei of positive charge, or two listed attractors, are closer than 1 bohr, the lengths built into the
+ * integrator (capture radii, probe steps, ascent steps) are taken in units of that distance.
  *
  * Legacy ray cubature: every segment of every ray from the nucleus that ascends to it. With compute_iqa ownership is followed
  * to 1e4 bohr and a ray still inside there runs to infinity; without it a ray still inside ends once it has left
@@ -1126,7 +1430,16 @@ QTAIM_API int32_t qtaim_integrate_attractor_basin(
     qtaim_atom_result *atom_out,
     qtaim_basin_report *report_out /* may be NULL */);
 
-/* Compatibility entry point for the previous steepest-ascent ray cubature on one listed maximum. */
+/* The previous steepest-ascent ray cubature on one listed maximum, as qtaim_integrate_atom_adaptive without IQA, for
+ * the basin of attractor target in a list of the maxima of the density given by the caller (from a critical-point
+ * search): attractor_xyz[3 n_attractors]. The maxima need not belong to nuclei. The list must hold them all: an
+ * ascent that reaches none is assigned to the nearest one; when it ends on a maximum of density 1e-8 or more that is
+ * not listed, the report has converged = 0. This includes maxima in the tail of a Gaussian basis, which the
+ * one-attractor-per-nucleus entry points give to the nearest atom. Maxima of lower density are not reported. A listed
+ * point that is no maximum gives converged = 0 for every basin. The attractors must be finite, within 1e6 bohr of the
+ * origin and 1e-4 bohr apart. An attractor within 0.3 bohr of a nucleus whose basin holds that nucleus counts as that
+ * atom's (its rays start on the nucleus and atom_out carries its charge); otherwise atom_out->nuclear_charge is 0 and
+ * the rays start on the attractor. atom_out->atom_index is target. */
 QTAIM_API int32_t qtaim_integrate_attractor_basin_ray(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -1428,7 +1741,8 @@ typedef struct qtaim_zero_ode_ias_result {
  * density at the 25 points of the segment that the bond point is sought on has two minima or more, the pair is
  * refused before any saddle is chosen (25 points can miss a narrow maximum; the bond path then decides). Where the
  * search for a bond saddle runs and finds none, as for the para carbons of benzene, the status is QTAIM_ERR_CONVERGE
- * (-6) instead (1.7.0 answered those from the ring point). 1.7.0 gave Li2 the mirror disk with QTAIM_OK. */
+ * (-6) instead (1.7.0 answered those from the ring point). A density or field evaluation that cannot allocate its
+ * scratch gives QTAIM_ERR_NOMEM. 1.7.0 gave Li2 the mirror disk with QTAIM_OK. */
 QTAIM_API int32_t qtaim_ias_gauss_maxwell_zero_ode(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,

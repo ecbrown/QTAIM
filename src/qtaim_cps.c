@@ -2,8 +2,10 @@
  * qtaim_cps.c — Critical-Point Search for the Molecular Electron Density
  *
  * A sampled multistart Newton search for the zeros of grad rho. It is not an exhaustive or interval method: it
- * reports the points it reached, and the Poincare-Hopf sum of those points as computed. A sum of 1 is necessary for
- * a complete set of non-degenerate points of a molecular density, never sufficient (missed points can cancel).
+ * reports the points it reached, and the Poincare-Hopf sum of those points as computed. When the superlevel set
+ * rho >= floor is compact, the sum of a complete set of non-degenerate points in it is its Euler characteristic, 1 when
+ * that region is a ball; a sum of 1 never shows completeness (missed points can cancel). The regions the listed bond
+ * points join are found by rising paths from each (qtaim_cp_regions).
  *
  * The search sees the density only through a qtaim_density_source (rho, gradient and Hessian by callback, plus the
  * centres it seeds from), so any real density can use it; the qtaim_wfn entry points are one such source.
@@ -30,6 +32,9 @@
 #define QTAIM_CPS_CLUSTER_CUT   9.0
 #define QTAIM_CPS_NEIGHBOURS    8
 #define QTAIM_CPS_FRAME_RADIUS  12     /* extent of the extra centroid rays, bohr */
+#define QTAIM_CPS_ASCENT_STEPS  4000   /* steepest-ascent steps before a path from a bond point counts as lost */
+#define QTAIM_CPS_ASCENT_BALL   0.01   /* bohr, at most: the ball about a listed maximum where such a path ends */
+#define QTAIM_CPS_ASCENT_KICKS  8      /* saddles a path may leave along an ascending direction */
 
 enum qtaim_cps_state {
     QTAIM_CPS_SKIPPED = 0,     /* seed below the density floor */
@@ -52,6 +57,7 @@ typedef struct qtaim_cps_hit {
     int32_t state;
     int32_t code;
     int32_t from_source;
+    int64_t n_eval;
 } qtaim_cps_hit;
 
 typedef struct qtaim_cps_job {
@@ -60,6 +66,9 @@ typedef struct qtaim_cps_job {
     qtaim_cps_hit              *hits;
     double                      rho_floor;
     double                      lo[3], hi[3];
+    qtaim_cps_ext              *ext;
+    char                       *admitted;
+    qtaim_int                   n_exempt; /* the first seeds of a run that the admit function is not asked about */
 } qtaim_cps_job;
 
 typedef struct qtaim_cps_list {
@@ -103,9 +112,15 @@ QTAIM_INTERNAL int qtaim_newton_step3(const double H[9], const double g[3], doub
     return 1;
 }
 
+/* The scratch of a caller holds n_scratch doubles of the source and, after them, a count of its calls. Only calls through
+ * qtaim_cps_jet are counted there; where the callback is called directly (the build and the validation of the cartoon,
+ * which are not searches) the worker that calls it counts its own calls. */
+#define QTAIM_CPS_NCALL(src) ((size_t)((src)->n_scratch > 0 ? (src)->n_scratch : 1))
+
 static int32_t qtaim_cps_jet(const qtaim_density_source *src, const double x[3], int32_t order, double *scratch,
                              double *rho, double g[3], double H[9])
 {
+    scratch[QTAIM_CPS_NCALL(src)] += 1.0;
     int32_t rc = src->eval(src->user, x, order, scratch, rho, g, H);
     if (rc != QTAIM_OK) return rc;
     /* a value that is not a number is a failure of the source, not a low density */
@@ -119,8 +134,14 @@ static int32_t qtaim_cps_jet(const qtaim_density_source *src, const double x[3],
 
 static double *qtaim_cps_scratch(const qtaim_density_source *src)
 {
-    return (double *)malloc((size_t)(src->n_scratch > 0 ? src->n_scratch : 1) * sizeof(double));
+    qtaim_int n = src->n_scratch > 0 ? src->n_scratch : 1;
+    /* a count whose byte size would wrap gives the callback less storage than it declared; the double after the n_scratch of
+     * the callback counts its calls (QTAIM_CPS_NCALL), so that n + 1 doubles are asked for */
+    if ((uint64_t)n >= (uint64_t)(SIZE_MAX / sizeof(double))) return NULL;
+    return (double *)calloc((size_t)n + 1, sizeof(double));
 }
+
+QTAIM_INTERNAL double *qtaim_cps_scratch_new(const qtaim_density_source *src) { return qtaim_cps_scratch(src); }
 
 static int qtaim_cps_exact_flat_root(double rho, const double g[3], const double H[9])
 {
@@ -179,6 +200,9 @@ static void qtaim_cps_newton(const qtaim_cps_job *jb, const double seed[3], doub
     }
 }
 
+/* Each call of the worker has a scratch of its own, so its counter counts the calls of this worker's seeds and no others. The
+ * calls of the main thread (the seeds from the graph of the points, the box faces) are counted by the main scratch of
+ * qtaim_cps_search_ext, which no worker uses, and are added to the total once, when the search ends. */
 static void qtaim_cps_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
     (void)tid;
@@ -186,7 +210,9 @@ static void qtaim_cps_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *
     double *scratch = qtaim_cps_scratch(jb->src);
     for (qtaim_int i = begin; i < end; ++i) {
         if (!scratch) { jb->hits[i].state = QTAIM_CPS_FAILED; jb->hits[i].code = QTAIM_ERR_NOMEM; continue; }
+        const double before = scratch[QTAIM_CPS_NCALL(jb->src)];
         qtaim_cps_newton(jb, &jb->seeds[3 * i], scratch, &jb->hits[i]);
+        jb->hits[i].n_eval = (int64_t)(scratch[QTAIM_CPS_NCALL(jb->src)] - before);
     }
     free(scratch);
 }
@@ -215,13 +241,21 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
     int32_t passed = 0;
     if (rank == 3 && rho > 0.0) {
         const double rad = (box_halfwidth > 0.0) ? box_halfwidth : fmin(1e-4, 0.01 * sqrt(rho / big));
+        /* Every quantity is divided by big, the largest eigenvalue in magnitude: the inverse is then of a matrix whose
+         * eigenvalues lie between 1e-10 and 1 in magnitude, whatever the scale of the density. At a density of 1e-290
+         * the eigenvalues themselves are near the bottom of the double range and their reciprocals overflow. A bound
+         * that is not finite fails the test; fmax would discard a NaN and let it pass. */
         double inv[9], y_inf = 0.0, max_norm = 0.0;
+        int finite = 1;
         for (int i = 0; i < 3; ++i) {
             for (int j = 0; j < 3; ++j) {
-                inv[3 * i + j] = V[3 * i] * V[3 * j] / e[0] + V[3 * i + 1] * V[3 * j + 1] / e[1] +
-                                 V[3 * i + 2] * V[3 * j + 2] / e[2];
+                inv[3 * i + j] = V[3 * i] * V[3 * j] / (e[0] / big) + V[3 * i + 1] * V[3 * j + 1] / (e[1] / big) +
+                                 V[3 * i + 2] * V[3 * j + 2] / (e[2] / big);
             }
-            y_inf = fmax(y_inf, fabs(inv[3 * i] * g[0] + inv[3 * i + 1] * g[1] + inv[3 * i + 2] * g[2]));
+            double yi = fabs(inv[3 * i] * (g[0] / big) + inv[3 * i + 1] * (g[1] / big) +
+                             inv[3 * i + 2] * (g[2] / big));
+            finite = finite && isfinite(yi);
+            y_inf = fmax(y_inf, yi);
         }
         for (int m = 0; m < 27; ++m) {
             double pt[3] = {x[0] + (m / 9 - 1) * rad, x[1] + (m / 3 % 3 - 1) * rad, x[2] + (m % 3 - 1) * rad};
@@ -232,14 +266,15 @@ static int32_t qtaim_cps_describe(const qtaim_density_source *src, const double 
                 double rsum = 0.0;
                 for (int c = 0; c < 3; ++c) {
                     double v = 0.0;
-                    for (int q = 0; q < 3; ++q) v += inv[3 * r + q] * (Hc[3 * q + c] - H[3 * q + c]);
+                    for (int q = 0; q < 3; ++q) v += inv[3 * r + q] * ((Hc[3 * q + c] - H[3 * q + c]) / big);
                     rsum += fabs(v);
                 }
+                finite = finite && isfinite(rsum);
                 max_norm = fmax(max_norm, rsum);
             }
         }
         double bound = y_inf + 1.25 * max_norm * rad;
-        if (bound < rad && 1.25 * max_norm < 1.0) {
+        if (finite && isfinite(bound) && bound < rad && 1.25 * max_norm < 1.0) {
             passed = 1;
             k_rad = bound;
         }
@@ -263,9 +298,10 @@ static int32_t qtaim_cps_source_failure(qtaim_cp_search_report *rep, int32_t cod
     return (code < 0) ? code : QTAIM_ERR_ARG;
 }
 
-/* Largest density on a mesh over the six faces of the box */
+/* Largest density on a mesh over the six faces of the box. The main thread walks the mesh in a fixed order, one point after
+ * another, so the count of the points that the screen refused needs no reduction. */
 static int32_t qtaim_cps_box_faces(const qtaim_density_source *src, const double lo[3], const double hi[3],
-                                   double *scratch, double *rho_max)
+                                   double *scratch, double *rho_max, qtaim_cps_ext *ext)
 {
     enum { N = 41 };
     *rho_max = 0.0;
@@ -277,6 +313,10 @@ static int32_t qtaim_cps_box_faces(const qtaim_density_source *src, const double
                 x[axis] = side ? hi[axis] : lo[axis];
                 x[u] = lo[u] + (hi[u] - lo[u]) * (i / N) / (N - 1);
                 x[v] = lo[v] + (hi[v] - lo[v]) * (i % N) / (N - 1);
+                if (ext && ext->screen_face && !ext->screen_face(ext->screen_user, x)) {
+                    ++ext->n_face_refused;
+                    continue;
+                }
                 int32_t rc = qtaim_cps_jet(src, x, 0, scratch, &rho, NULL, NULL);
                 if (rc != QTAIM_OK) return rc;
                 *rho_max = fmax(*rho_max, rho);
@@ -286,19 +326,69 @@ static int32_t qtaim_cps_box_faces(const qtaim_density_source *src, const double
     return QTAIM_OK;
 }
 
+static void qtaim_cps_admit_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
+{
+    (void)tid;
+    const qtaim_cps_job *jb = (const qtaim_cps_job *)arg;
+    for (qtaim_int i = begin; i < end; ++i) {
+        jb->admitted[i] = (char)(i < jb->n_exempt || jb->ext->admit(jb->ext->admit_user, &jb->seeds[3 * i]) != 0);
+    }
+}
+
 /* Refine every seed and append the new points in seed order */
 static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_seeds *s, qtaim_cps_list *list,
                              double *scratch, qtaim_cp_search_report *rep)
 {
     if (s->oom) return QTAIM_ERR_NOMEM;
     if (s->n == 0) return QTAIM_OK;
-    qtaim_cps_hit *hits = (qtaim_cps_hit *)calloc((size_t)s->n, sizeof(qtaim_cps_hit));
-    if (!hits) return QTAIM_ERR_NOMEM;
-    jb->seeds = s->xyz;
+    const double *seeds = s->xyz;
+    qtaim_int n = s->n;
+    double *filtered = NULL;
+    if (jb->ext && jb->ext->admit) {
+        /* the seeds that the caller refuses never start; the others keep their order */
+        char *ok = (char *)malloc((size_t)n);
+        filtered = (double *)malloc((size_t)(3 * n) * sizeof(double));
+        if (!ok || !filtered) {
+            free(ok);
+            free(filtered);
+            return QTAIM_ERR_NOMEM;
+        }
+        memset(ok, 1, (size_t)n); /* a slot that no worker wrote stays admitted: the filter may make the search cheaper, never lose a seed */
+        jb->seeds = s->xyz;
+        jb->admitted = ok;
+        qtaim_parallel_for(ctx, n, qtaim_cps_admit_worker, jb);
+        qtaim_int m = 0;
+        for (qtaim_int i = 0; i < n; ++i) {
+            if (!ok[i]) {
+                ++jb->ext->n_seed_refused;
+                continue;
+            }
+            memcpy(&filtered[3 * m], &s->xyz[3 * i], 3 * sizeof(double));
+            ++m;
+        }
+        free(ok);
+        jb->admitted = NULL;
+        seeds = filtered;
+        n = m;
+        if (n == 0) {
+            free(filtered);
+            return QTAIM_OK;
+        }
+    }
+    qtaim_cps_hit *hits = (qtaim_cps_hit *)calloc((size_t)n, sizeof(qtaim_cps_hit));
+    if (!hits) {
+        free(filtered);
+        return QTAIM_ERR_NOMEM;
+    }
+    jb->seeds = seeds;
     jb->hits = hits;
-    qtaim_parallel_for(ctx, s->n, qtaim_cps_worker, jb);
+    qtaim_parallel_for(ctx, n, qtaim_cps_worker, jb);
+    /* every worker has finished, so every call that was made is counted, whether or not a record before it failed */
+    if (jb->ext) {
+        for (qtaim_int i = 0; i < n; ++i) jb->ext->n_eval += hits[i].n_eval;
+    }
     int32_t rc = QTAIM_OK;
-    for (qtaim_int i = 0; i < s->n && rc == QTAIM_OK; ++i) {
+    for (qtaim_int i = 0; i < n && rc == QTAIM_OK; ++i) {
         const qtaim_cps_hit *h = &hits[i];
         if (h->state == QTAIM_CPS_FAILED) {
             rc = h->code;
@@ -336,6 +426,7 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
         if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(rep, rc);
     }
     free(hits);
+    free(filtered);
     return rc;
 }
 
@@ -539,6 +630,315 @@ static int32_t qtaim_cps_graph_seeds(const qtaim_density_source *src, const qtai
     return QTAIM_OK;
 }
 
+static double qtaim_cps_norm3(const double v[3])
+{
+    return hypot(v[0], hypot(v[1], v[2]));
+}
+
+static double qtaim_cps_distance(const double a[3], const double b[3])
+{
+    double d[3] = {a[0] - b[0], a[1] - b[1], a[2] - b[2]};
+    return qtaim_cps_norm3(d);
+}
+
+/* distance from listed point a to the nearest other one */
+static double qtaim_cps_gap(const qtaim_cp *cp, int32_t n, int32_t a)
+{
+    double best = 1e300;
+    for (int32_t b = 0; b < n; ++b) {
+        if (b != a) best = fmin(best, qtaim_cps_distance(cp[a].xyz, cp[b].xyz));
+    }
+    return best;
+}
+
+static int qtaim_cps_inside(const double x[3], const double lo[3], const double hi[3])
+{
+    return x[0] >= lo[0] && x[0] <= hi[0] && x[1] >= lo[1] && x[1] <= hi[1] && x[2] >= lo[2] && x[2] <= hi[2];
+}
+
+/* Cosine of the angle between a and b, 0 when either is the zero vector. Each vector is divided by its length before
+ * the products are formed: the gradient of a density near the bottom of the double range (1e-150 and below) has
+ * components whose product underflows to zero, and the sign of that product would then be lost. */
+QTAIM_INTERNAL double qtaim_cps_cosine(const double a[3], const double b[3])
+{
+    double na = qtaim_cps_norm3(a), nb = qtaim_cps_norm3(b);
+    if (!(na > 0.0) || !(nb > 0.0)) return 0.0;
+    return (a[0] / na) * (b[0] / nb) + (a[1] / na) * (b[1] / nb) + (a[2] / na) * (b[2] / nb);
+}
+
+/* 1 when r1 > r0, or when r1 does not fall below r0 by more than 4 DBL_EPSILON |r0|, the first-order rise dr is at
+ * most 8 DBL_EPSILON |r0|, and up != 0 confirms the gradient at the new point still points along the step. */
+QTAIM_INTERNAL int qtaim_cps_step_up(double r0, double r1, double dr, int up)
+{
+    if (r1 > r0) return 1;
+    double tol = 4.0 * DBL_EPSILON * fabs(r0);
+    return up && r1 >= r0 - tol && dr <= 2.0 * tol;
+}
+
+/* Shrinks *r_io around maximum x_a so that all in-box sample points at 0.5 r and r along the 26 cube directions stay
+ * at or above floor, with inward gradient on the sphere. Sets *r_io = 0 when x_a itself is below floor or no radius
+ * down to 1e-9 bohr passes. */
+QTAIM_INTERNAL int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const double x_a[3], double floor,
+                                          const double lo[3], const double hi[3], double *r_io, double *scratch)
+{
+    double rho = 0.0, g[3], H[9];
+    if (!qtaim_cps_inside(x_a, lo, hi)) {
+        *r_io = 0.0;
+        return QTAIM_OK;
+    }
+    int32_t rc = qtaim_cps_jet(src, x_a, 0, scratch, &rho, NULL, NULL);
+    if (rc != QTAIM_OK) return rc;
+    if (!(rho >= floor)) {
+        *r_io = 0.0;
+        return QTAIM_OK;
+    }
+    for (double r = *r_io; r >= 1e-9; r *= 0.5) {
+        int ok = 1;
+        for (int m = 0; m < 27 && ok; ++m) {
+            int ix = m / 9 - 1, iy = m / 3 % 3 - 1, iz = m % 3 - 1;
+            if (!ix && !iy && !iz) continue;
+            double inv = 1.0 / sqrt((double)(ix * ix + iy * iy + iz * iz));
+            double u[3] = {(double)ix * inv, (double)iy * inv, (double)iz * inv};
+            double yh[3] = {x_a[0] + 0.5 * r * u[0], x_a[1] + 0.5 * r * u[1], x_a[2] + 0.5 * r * u[2]};
+            double y[3] = {x_a[0] + r * u[0], x_a[1] + r * u[1], x_a[2] + r * u[2]};
+            double rh = 0.0, ry = 0.0;
+            if (qtaim_cps_inside(yh, lo, hi)) {
+                rc = qtaim_cps_jet(src, yh, 0, scratch, &rh, NULL, NULL);
+                if (rc != QTAIM_OK) return rc;
+                if (!(rh >= floor)) { ok = 0; break; }
+            }
+            if (qtaim_cps_inside(y, lo, hi)) {
+                rc = qtaim_cps_jet(src, y, 2, scratch, &ry, g, H);
+                if (rc != QTAIM_OK) return rc;
+                if (!(ry >= floor) || !(qtaim_cps_cosine(g, u) < 0.0)) { ok = 0; break; }
+            }
+        }
+        if (ok) {
+            *r_io = r;
+            return QTAIM_OK;
+        }
+    }
+    *r_io = 0.0;
+    return QTAIM_OK;
+}
+
+/* Steps from critical point x (density rho >= floor) along unit eigenvector v of eigenvalue e2 > 0, halving step d
+ * from step0 down to 1e-9 until both midpoint and endpoint lie inside [lo, hi] with density >= floor and rise from
+ * rho. Sets *ok = 1 and writes y, *ry_out and gy on success, else *ok = 0. Returns QTAIM_OK or the source error. */
+QTAIM_INTERNAL int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const double x[3], double rho,
+                                          const double v[3], double e2, double step0, double floor,
+                                          const double lo[3], const double hi[3], double *scratch, double y[3],
+                                          double *ry_out, double gy[3], int *ok)
+{
+    double H[9];
+    *ok = 0;
+    if (!(e2 > 0.0) || !(rho >= floor) || !qtaim_cps_inside(x, lo, hi)) return QTAIM_OK;
+    for (double d = step0; d >= 1e-9; d *= 0.5) {
+        double ym[3] = {x[0] + 0.5 * d * v[0], x[1] + 0.5 * d * v[1], x[2] + 0.5 * d * v[2]};
+        y[0] = x[0] + d * v[0];
+        y[1] = x[1] + d * v[1];
+        y[2] = x[2] + d * v[2];
+        if (!qtaim_cps_inside(ym, lo, hi) || !qtaim_cps_inside(y, lo, hi)) continue;
+        double rm = 0.0, ry = 0.0;
+        int32_t rc = qtaim_cps_jet(src, ym, 0, scratch, &rm, NULL, NULL);
+        if (rc != QTAIM_OK) return rc;
+        /* The floor tests overlap the rise tests below: a point that rises from rho >= floor is at or above the floor,
+         * and the tests differ only by the rounding-level tolerance of qtaim_cps_step_up. They are kept because they
+         * say what the step is for. */
+        if (!(rm >= floor)) continue;
+        rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
+        if (rc != QTAIM_OK) return rc;
+        if (!(ry >= floor)) continue;
+        /* The direction test is the cosine, as in qtaim_cps_ascend. The raw product gy . v of the unit vector v could
+         * not lose its sign before the gradient itself is in the subnormal range, since each term is a gradient
+         * component times a number of at most 1; the cosine does not depend on that. */
+        int up = qtaim_cps_cosine(gy, v) > 0.0;
+        if (qtaim_cps_step_up(rho, rm, 0.125 * e2 * d * d, 1) &&
+            qtaim_cps_step_up(rm, ry, 0.375 * e2 * d * d, up) &&
+            qtaim_cps_step_up(rho, ry, 0.5 * e2 * d * d, up)) {
+            *ry_out = ry;
+            *ok = 1;
+            return QTAIM_OK;
+        }
+    }
+    return QTAIM_OK;
+}
+
+/* A rising path from x0 to a listed maximum: *end receives the point whose ball (ball[a] > 0, the maxima at or above
+ * the floor) it comes into without crossing below floor, or -1 when x0 is below floor, leaves the box, stalls where
+ * rho has no way up above floor, or runs out of steps. Midpoint steps along grad rho / |grad rho|, halved until
+ * midpoint and endpoint stay at or above floor, rho rises (or does not fall beyond a few ulp at rounding level) and
+ * the direction turns little over the step. A path that stalls on a saddle, as along a symmetry axis from a bond point
+ * into a ring point, leaves it along an ascending eigenvector. Returns QTAIM_OK or the density's error. */
+static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, int32_t n, const qtaim_cp *cp,
+                                const double *ball, const double lo[3], const double hi[3], const double x0[3],
+                                double *scratch, int32_t *end)
+{
+    double x[3] = {x0[0], x0[1], x0[2]}, rho = 0.0, g[3] = {0.0}, H[9], h = 0.02;
+    int kicks = 0;
+    *end = -1;
+    if (!qtaim_cps_inside(x, lo, hi)) return QTAIM_OK;
+    int32_t rc = qtaim_cps_jet(src, x, 2, scratch, &rho, g, H);
+    if (rc != QTAIM_OK) return rc;
+    if (!(rho >= floor)) return QTAIM_OK;
+    for (int it = 0; it < QTAIM_CPS_ASCENT_STEPS; ++it) {
+        double d_near = 1e300;
+        for (int32_t a = 0; a < n; ++a) {
+            if (!(ball[a] > 0.0)) continue;
+            double d = qtaim_cps_distance(x, cp[a].xyz);
+            if (d <= ball[a]) {
+                int joined = 1;
+                for (int k = 1; k <= 3 && joined; ++k) {
+                    double t = 0.25 * (double)k, rm = 0.0;
+                    double p[3] = {x[0] + t * (cp[a].xyz[0] - x[0]), x[1] + t * (cp[a].xyz[1] - x[1]),
+                                   x[2] + t * (cp[a].xyz[2] - x[2])};
+                    rc = qtaim_cps_jet(src, p, 0, scratch, &rm, NULL, NULL);
+                    if (rc != QTAIM_OK) return rc;
+                    joined = rm >= floor;
+                }
+                if (joined) {
+                    *end = a;
+                    return QTAIM_OK;
+                }
+            }
+            if (d < d_near) d_near = d;
+        }
+        double gn = qtaim_cps_norm3(g);
+        if (!(gn > 0.0) || h < 1e-9) {
+            /* stalled: leave along the eigenvector of the largest eigenvalue, if rho rises above floor that way */
+            double rk = 0.0, ry = 0.0, gk[3], e[3], V[9], y[3];
+            int up = 0;
+            rc = qtaim_cps_jet(src, x, 2, scratch, &rk, g, H);
+            if (rc != QTAIM_OK) return rc;
+            if (!(rk >= floor)) return QTAIM_OK;
+            qtaim_jacobi_sym(3, H, e, V);
+            double step0 = (d_near < 1e300) ? fmin(1e-3, fmax(1e-8, 0.5 * d_near)) : 1e-3;
+            for (int s = -1; s <= 1 && !up && e[2] > 0.0 && kicks < QTAIM_CPS_ASCENT_KICKS; s += 2) {
+                double v[3] = {(double)s * V[2], (double)s * V[5], (double)s * V[8]};
+                rc = qtaim_cps_eig_step(src, x, rk, v, e[2], step0, floor, lo, hi, scratch, y, &ry, gk, &up);
+                if (rc != QTAIM_OK) return rc;
+            }
+            if (!up) return QTAIM_OK;
+            ++kicks;
+            memcpy(x, y, sizeof(x));
+            memcpy(g, gk, sizeof(g));
+            rho = ry;
+            h = 0.02;
+            continue;
+        }
+        /* short next to a center, as in the Newton search, and no longer than half the way to the nearest maximum */
+        double dc = 1e30;
+        for (int32_t a = 0; a < src->n_centers; ++a) dc = fmin(dc, qtaim_cps_distance(x, &src->center_xyz[3 * a]));
+        double l = fmin(h, fmin(0.3, fmax(0.01, 0.4 * dc)));
+        if (d_near < 1e300) l = fmin(l, 0.5 * d_near);
+        double m[3], y[3], gm[3], gy[3], rm = 0.0, ry = 0.0;
+        for (int i = 0; i < 3; ++i) m[i] = x[i] + 0.5 * l * (g[i] / gn); /* normalize first: l * g[i] can underflow */
+        if (!qtaim_cps_inside(m, lo, hi)) return QTAIM_OK;
+        rc = qtaim_cps_jet(src, m, 2, scratch, &rm, gm, H);
+        if (rc != QTAIM_OK) return rc;
+        if (!(rm >= floor)) {
+            h = 0.5 * l;
+            continue;
+        }
+        double gmn = qtaim_cps_norm3(gm);
+        if (!(gmn > 0.0)) {
+            if (qtaim_cps_step_up(rho, rm, 0.25 * l * gn, 1)) {
+                memcpy(x, m, sizeof(x));
+                memcpy(g, gm, sizeof(g));
+                rho = rm;
+            } else {
+                h = 0.5 * l;
+            }
+            continue;
+        }
+        for (int i = 0; i < 3; ++i) y[i] = x[i] + l * (gm[i] / gmn);
+        if (!qtaim_cps_inside(y, lo, hi)) return QTAIM_OK;
+        rc = qtaim_cps_jet(src, y, 2, scratch, &ry, gy, H);
+        if (rc != QTAIM_OK) return rc;
+        double turn2 = 0.0;
+        for (int i = 0; i < 3; ++i) turn2 += (gm[i] / gmn - g[i] / gn) * (gm[i] / gmn - g[i] / gn);
+        int up = qtaim_cps_cosine(gy, gm) > 0.0;
+        if (!(ry >= floor) || !qtaim_cps_step_up(rho, ry, l * gmn, up) || turn2 > 0.04) {
+            h = 0.5 * l;
+            continue;
+        }
+        memcpy(x, y, sizeof(x));
+        memcpy(g, gy, sizeof(g));
+        rho = ry;
+        h = (turn2 < 0.0025) ? 2.0 * l : l;
+    }
+    return QTAIM_OK;
+}
+
+static int32_t qtaim_cps_root(int32_t *parent, int32_t a)
+{
+    while (parent[a] != a) a = parent[a] = parent[parent[a]];
+    return a;
+}
+
+/* Regions as qtaim_cp_regions describes them, for n listed points; ball[n] and work[3 n] are workspace. *n_open counts
+ * the paths from bond points at or above the floor that end on no listed maximum. Returns QTAIM_OK or the density's
+ * error. */
+static int32_t qtaim_cps_regions(const qtaim_density_source *src, double floor, int32_t n, const qtaim_cp *cp,
+                                 const double lo[3], const double hi[3], double *scratch, double *ball, int32_t *work,
+                                 int32_t *region, int32_t *n_regions, int32_t *n_open)
+{
+    int32_t *parent = work, *id = work + n, *bond_end = work + 2 * (qtaim_int)n;
+    *n_regions = 0;
+    *n_open = 0;
+    for (int32_t a = 0; a < n; ++a) {
+        parent[a] = a;
+        id[a] = bond_end[a] = region[a] = -1;
+        ball[a] = 0.0;
+        if (cp[a].type == QTAIM_CP_ATTRACTOR && cp[a].rho >= floor) {
+            double r = fmin(QTAIM_CPS_ASCENT_BALL, 0.25 * qtaim_cps_gap(cp, n, a));
+            int32_t rc = qtaim_cps_fit_ball(src, cp[a].xyz, floor, lo, hi, &r, scratch);
+            if (rc != QTAIM_OK) return rc;
+            ball[a] = r;
+        }
+    }
+    for (int32_t b = 0; b < n; ++b) {
+        if (cp[b].type != QTAIM_CP_BOND || !(cp[b].rho >= floor)) continue;
+        if (!qtaim_cps_inside(cp[b].xyz, lo, hi)) {
+            *n_open += 2;
+            continue;
+        }
+        double rho = 0.0, g[3], H[9], e[3], V[9];
+        int32_t rc = qtaim_cps_jet(src, cp[b].xyz, 2, scratch, &rho, g, H);
+        if (rc != QTAIM_OK) return rc;
+        qtaim_jacobi_sym(3, H, e, V);
+        /* the two paths leave along the eigenvector of the positive eigenvalue, the largest */
+        double step = fmin(1e-3, 0.1 * qtaim_cps_gap(cp, n, b));
+        int32_t ends[2] = {-1, -1};
+        for (int s = 0; s < 2; ++s) {
+            double sg = s ? -1.0 : 1.0, v[3] = {sg * V[2], sg * V[5], sg * V[8]};
+            double x0[3], r0 = 0.0, g0[3];
+            int ok = 0;
+            rc = qtaim_cps_eig_step(src, cp[b].xyz, rho, v, e[2], step, floor, lo, hi, scratch, x0, &r0, g0, &ok);
+            if (rc != QTAIM_OK) return rc;
+            if (ok) {
+                rc = qtaim_cps_ascend(src, floor, n, cp, ball, lo, hi, x0, scratch, &ends[s]);
+                if (rc != QTAIM_OK) return rc;
+            }
+            if (ends[s] < 0) ++*n_open;
+        }
+        if (ends[0] >= 0 && ends[1] >= 0) {
+            parent[qtaim_cps_root(parent, ends[0])] = qtaim_cps_root(parent, ends[1]);
+            bond_end[b] = ends[0];
+        }
+    }
+    for (int32_t a = 0; a < n; ++a) {
+        if (cp[a].type != QTAIM_CP_ATTRACTOR || !(cp[a].rho >= floor)) continue;
+        int32_t r = qtaim_cps_root(parent, a);
+        if (id[r] < 0) id[r] = (*n_regions)++;
+        region[a] = id[r];
+    }
+    for (int32_t b = 0; b < n; ++b) {
+        if (bond_end[b] >= 0) region[b] = region[bond_end[b]];
+    }
+    return QTAIM_OK;
+}
+
 static double qtaim_cps_halton(qtaim_int i, int base)
 {
     double f = 1.0, r = 0.0;
@@ -562,18 +962,11 @@ static void qtaim_cps_count(const qtaim_cps_list *list, int32_t counts[4], int32
     }
 }
 
-int32_t qtaim_search_critical_points_source(
-    qtaim_ctx *ctx,
-    const qtaim_density_source *src,
-    const qtaim_cp_search_options *options,
-    int32_t max_cps,
-    qtaim_cp *cps_out,
-    qtaim_cp_search_report *report)
+int32_t qtaim_cps_check_source(const qtaim_density_source *src)
 {
     if (!src || !src->eval || src->n_scratch < 0 || src->n_centers < 1 || !src->center_xyz || src->n_extra_seeds < 0 ||
         (src->n_extra_seeds > 0 && !src->extra_seed_xyz) || src->n_mirror_planes < 0 ||
-        (src->n_mirror_planes > 0 && (!src->mirror_point || !src->mirror_normals)) || max_cps < 0 ||
-        (max_cps > 0 && !cps_out) || !report) {
+        (src->n_mirror_planes > 0 && (!src->mirror_point || !src->mirror_normals))) {
         return QTAIM_ERR_ARG;
     }
     for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_centers; ++i) {
@@ -584,6 +977,26 @@ int32_t qtaim_search_critical_points_source(
     }
     for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_mirror_planes; ++i) {
         if (!isfinite(src->mirror_normals[i]) || !isfinite(src->mirror_point[i % 3])) return QTAIM_ERR_ARG;
+    }
+    return QTAIM_OK;
+}
+
+int32_t qtaim_cps_search_ext(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *src,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report,
+    qtaim_cps_ext *ext)
+{
+    if (ext) { /* the three counts are results of this search: it sets them, from zero, whatever they held */
+        ext->n_eval = 0;
+        ext->n_seed_refused = 0;
+        ext->n_face_refused = 0;
+    }
+    if (max_cps < 0 || (max_cps > 0 && !cps_out) || !report || qtaim_cps_check_source(src) != QTAIM_OK) {
+        return QTAIM_ERR_ARG;
     }
     qtaim_cp_search_report rep;
     memset(&rep, 0, sizeof(rep));
@@ -596,6 +1009,7 @@ int32_t qtaim_search_critical_points_source(
     qtaim_cps_job jb;
     memset(&jb, 0, sizeof(jb));
     jb.src = src;
+    jb.ext = ext;
     jb.rho_floor = rep.rho_floor;
     for (int i = 0; i < 3; ++i) {
         double lo = src->center_xyz[i], hi = src->center_xyz[i];
@@ -612,7 +1026,10 @@ int32_t qtaim_search_critical_points_source(
     qtaim_cps_list list = {NULL, 0, 0};
     qtaim_cps_seeds s = {NULL, 0, 0, 0};
     qtaim_cps_geometry_seeds(src, &s);
+    /* the nuclei and the caller's own seeds name places: the admit function is not asked about them */
+    jb.n_exempt = (qtaim_int)src->n_centers + (qtaim_int)src->n_extra_seeds;
     int32_t rc = qtaim_cps_run(ctx, &jb, &s, &list, scratch, &rep);
+    jb.n_exempt = 0;
 
     int32_t first_new = 0, quiet = 0, n_deg = 0, n_failed = 0, counts[4];
     /* Reserve the last rounds for checking new points found from the geometry frame. */
@@ -656,11 +1073,28 @@ int32_t qtaim_search_critical_points_source(
             counts[0] - counts[1] + counts[2] - counts[3] == 1) {
             break;
         }
+        if (ext && ext->stop_on_sum && round >= QTAIM_CPS_MIN_ROUNDS && counts[0] - counts[1] + counts[2] - counts[3] != 1) break;
     }
     if (rc == QTAIM_OK) {
-        rc = qtaim_cps_box_faces(src, jb.lo, jb.hi, scratch, &rep.box_face_rho_max);
+        rc = qtaim_cps_box_faces(src, jb.lo, jb.hi, scratch, &rep.box_face_rho_max, ext);
         if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(&rep, rc);
     }
+    int32_t n_regions = 0;
+    qtaim_cps_count(&list, counts, &n_deg, &n_failed);
+    if (rc == QTAIM_OK && counts[0] > 1) {
+        double *ball = (double *)malloc((size_t)list.n * sizeof(double));
+        int32_t *work = (int32_t *)malloc(4u * (size_t)list.n * sizeof(int32_t)), n_open = 0;
+        if (!ball || !work) {
+            rc = QTAIM_ERR_NOMEM;
+        } else {
+            rc = qtaim_cps_regions(src, rep.rho_floor, list.n, list.cp, jb.lo, jb.hi, scratch, ball, work,
+                                   work + 3 * (qtaim_int)list.n, &n_regions, &n_open);
+            if (rc != QTAIM_OK) rc = qtaim_cps_source_failure(&rep, rc);
+        }
+        free(ball);
+        free(work);
+    }
+    if (ext) ext->n_eval += (int64_t)scratch[QTAIM_CPS_NCALL(src)];
     free(s.xyz);
     free(scratch);
     if (rc != QTAIM_OK) {
@@ -689,10 +1123,22 @@ int32_t qtaim_search_critical_points_source(
     if (rep.n_new_last_round > 0) rep.status_flags |= QTAIM_CPS_STILL_FINDING;
     if (rep.n_below_floor > 0) rep.status_flags |= QTAIM_CPS_BELOW_FLOOR_ZEROS;
     if (rep.box_face_rho_max >= rep.rho_floor) rep.status_flags |= QTAIM_CPS_DENSITY_AT_BOX;
+    if (n_regions > 1) rep.status_flags |= QTAIM_CPS_SEPARATE_REGIONS;
     memcpy(report, &rep, sizeof(rep));
     if (rep.status_flags & QTAIM_CPS_TRUNCATED) return QTAIM_ERR_RANGE;
     if (rep.status_flags & QTAIM_CPS_PH_MISMATCH) return QTAIM_ERR_CONVERGE;
     return QTAIM_OK;
+}
+
+int32_t qtaim_search_critical_points_source(
+    qtaim_ctx *ctx,
+    const qtaim_density_source *src,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report)
+{
+    return qtaim_cps_search_ext(ctx, src, options, max_cps, cps_out, report, NULL);
 }
 
 /* The qtaim_wfn density as a source */
@@ -757,13 +1203,14 @@ int32_t qtaim_certify_cp_flat(
     return rc;
 }
 
-int32_t qtaim_search_critical_points(
+int32_t qtaim_cps_search_wfn_ext(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
     const qtaim_cp_search_options *options,
     int32_t max_cps,
     qtaim_cp *cps_out,
-    qtaim_cp_search_report *report)
+    qtaim_cp_search_report *report,
+    qtaim_cps_ext *ext)
 {
     if (!wfn || wfn->n_atoms < 1) return QTAIM_ERR_ARG;
     double *att = (double *)malloc((size_t)(3 * wfn->n_atoms) * sizeof(double));
@@ -787,10 +1234,21 @@ int32_t qtaim_search_critical_points(
     src.n_mirror_planes = wfn->n_mirror_planes;
     src.mirror_point = wfn->mirror_cbar;
     src.mirror_normals = &wfn->mirror_normals[0][0];
-    int32_t rc = qtaim_search_critical_points_source(ctx, &src, options, max_cps, cps_out, report);
+    int32_t rc = qtaim_cps_search_ext(ctx, &src, options, max_cps, cps_out, report, ext);
     free(att);
     free(cap);
     return rc;
+}
+
+int32_t qtaim_search_critical_points(
+    qtaim_ctx *ctx,
+    const qtaim_wfn *wfn,
+    const qtaim_cp_search_options *options,
+    int32_t max_cps,
+    qtaim_cp *cps_out,
+    qtaim_cp_search_report *report)
+{
+    return qtaim_cps_search_wfn_ext(ctx, wfn, options, max_cps, cps_out, report, NULL);
 }
 
 int32_t qtaim_search_critical_points_flat(
@@ -830,6 +1288,63 @@ int32_t qtaim_search_critical_points_flat(
     return rc;
 }
 
+int32_t qtaim_cp_regions(
+    const qtaim_wfn *wfn,
+    double rho_floor,
+    int32_t n_cps,
+    const qtaim_cp *cps,
+    int32_t *region_out,
+    int32_t *n_regions_out)
+{
+    if (!wfn || wfn->n_atoms < 1 || n_cps < 0 || (n_cps > 0 && (!cps || !region_out)) || !n_regions_out ||
+        !isfinite(rho_floor)) {
+        return QTAIM_ERR_ARG;
+    }
+    for (int32_t a = 0; a < n_cps; ++a) {
+        if (!qtaim_coords_ok(cps[a].xyz, 3) || !isfinite(cps[a].rho)) {
+            return QTAIM_ERR_ARG;
+        }
+        for (int32_t b = 0; b < a; ++b) {
+            double dx = cps[a].xyz[0] - cps[b].xyz[0];
+            double dy = cps[a].xyz[1] - cps[b].xyz[1];
+            double dz = cps[a].xyz[2] - cps[b].xyz[2];
+            if (!(dx * dx + dy * dy + dz * dz >= QTAIM_CPS_MERGE_DIST * QTAIM_CPS_MERGE_DIST)) {
+                return QTAIM_ERR_ARG;
+            }
+        }
+    }
+    if (n_cps == 0) {
+        *n_regions_out = 0;
+        return QTAIM_OK;
+    }
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = qtaim_cps_wfn_eval;
+    src.user = (void *)wfn; /* the callback only reads it */
+    src.n_scratch = 10 * (qtaim_int)wfn->nao;
+    src.n_centers = wfn->n_atoms;
+    src.center_xyz = wfn->atom_xyz;
+    double *scratch = qtaim_cps_scratch(&src);
+    double *ball = (double *)malloc((size_t)n_cps * sizeof(double));
+    int32_t *work = (int32_t *)malloc(4u * (size_t)n_cps * sizeof(int32_t));
+    int32_t rc = (scratch && ball && work) ? QTAIM_OK : QTAIM_ERR_NOMEM;
+    int32_t n_regions = 0, n_open = 0;
+    if (rc == QTAIM_OK) {
+        const double lo[3] = {-1e300, -1e300, -1e300}, hi[3] = {1e300, 1e300, 1e300};
+        rc = qtaim_cps_regions(&src, (rho_floor > 0.0) ? rho_floor : QTAIM_CPS_RHO_FLOOR, n_cps, cps, lo, hi, scratch,
+                               ball, work, work + 3 * (qtaim_int)n_cps, &n_regions, &n_open);
+    }
+    if (rc == QTAIM_OK) {
+        memcpy(region_out, work + 3 * (qtaim_int)n_cps, (size_t)n_cps * sizeof(int32_t));
+        *n_regions_out = n_regions;
+        if (n_open > 0) rc = QTAIM_ERR_CONVERGE;
+    }
+    free(scratch);
+    free(ball);
+    free(work);
+    return rc;
+}
+
 int32_t qtaim_find_critical_points(
     qtaim_ctx *ctx,
     const qtaim_wfn *wfn,
@@ -846,4 +1361,32 @@ int32_t qtaim_find_critical_points(
     if (counts_nbrc_out) memcpy(counts_nbrc_out, rep.counts_nbrc, 4 * sizeof(int32_t));
     if (euler_out) *euler_out = rep.euler;
     return rep.n_written;
+}
+
+/* Newton on the density from one seed, as the search runs it, for the cartoon-seeded search */
+QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
+                                              const double hi[3], const double seed[3], double *scratch,
+                                              double xyz_out[3], int64_t *n_eval, int32_t *source_status)
+{
+    if (source_status) *source_status = 0;
+    qtaim_cps_job jb;
+    qtaim_cps_hit hit;
+    memset(&jb, 0, sizeof(jb));
+    memset(&hit, 0, sizeof(hit));
+    jb.src = src;
+    jb.rho_floor = rho_floor;
+    memcpy(jb.lo, lo, sizeof(jb.lo));
+    memcpy(jb.hi, hi, sizeof(jb.hi));
+    const double before = scratch[QTAIM_CPS_NCALL(src)];
+    qtaim_cps_newton(&jb, seed, scratch, &hit);
+    if (n_eval) *n_eval += (int64_t)(scratch[QTAIM_CPS_NCALL(src)] - before);
+    if (hit.state == QTAIM_CPS_FAILED) { /* the only failure in this routine is that of the density callback */
+        if (source_status) *source_status = hit.code;
+        return -1;
+    }
+    if (hit.state == QTAIM_CPS_CONVERGED || hit.state == QTAIM_CPS_FLAT_ROOT) {
+        memcpy(xyz_out, hit.xyz, 3 * sizeof(double));
+        return 1;
+    }
+    return 0;
 }

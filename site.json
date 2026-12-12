@@ -505,7 +505,136 @@
       },
       "card": "Use an optimized two-centre exponential basis for the one-electron reference.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          ", is the condition that defines Bader's atom, where ",
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
+        ],
+        [
+          ", dilations and Noether symmetries, then holds for atoms so defined.",
+          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "preserving Kato's spherical nuclear cusp slope",
+          "approximating Kato's spherical nuclear cusp condition"
+        ],
+        [
+          "Vertical markers show the variational equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (where <math><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></math> and all three\n    partitions coincide) and the classical-to-tunnelling crossing <math><msup><mi>R</mi><mo>*</mo></msup></math> (where <math><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></math>).</p>",
+          "Vertical markers show the computed variational equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (where <math><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≈</mo><mn>0</mn></math> and all three\n    partitions coincide) and the classical turning estimate <math><msup><mi>R</mi><mo>*</mo></msup></math> (where the potential at the bond point equals the energy). The finite ETO expansion need not place the zero of the bond-point Laplacian <math><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>b</mi></msub></math> at the same distance.</p>"
+        ],
+        [
+          "<span class=\"num\">dE/dR = 0</span>",
+          "<span class=\"num\">dE/dR ≈ 0</span>"
+        ],
+        [
+          "and QTAIM IQA</title>",
+          "and AIM IQA</title>"
+        ],
+        [
+          "and QTAIM IQA</h1>",
+          "and AIM IQA</h1>"
+        ],
+        [
+          "Francisco), and QTAIM IQA",
+          "Francisco), and AIM IQA"
+        ],
+        [
+          "3D QTAIM IQA",
+          "3D AIM IQA"
+        ],
+        [
+          "· QTAIM IQA,",
+          "· AIM IQA,"
+        ],
+        [
+          "integrals; QTAIM IQA",
+          "integrals; AIM IQA"
+        ],
+        [
+          "<msub><mi>V</mi><mtext>QTAIM",
+          "<msub><mi>V</mi><mtext>AIM"
+        ],
+        [
+          "<msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msub><mi>E</mi><mtext>QTAIM",
+          "<msub><mi>E</mi><mtext>vir</mtext></msub><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>)</mo><mo>−</mo><msub><mi>E</mi><mtext>AIM"
+        ],
+        [
+          "revolved QTAIM view\"></div>",
+          "revolved AIM view\"></div>"
+        ],
+        [
+          "QTAIM IQA,",
+          "AIM IQA,"
+        ],
+        [
+          "QTAIM IQA</b>",
+          "AIM IQA</b>"
+        ],
+        [
+          "<b>E<sub>QTAIM",
+          "<b>E<sub>AIM"
+        ],
+        [
+          "forbidden tunnelling bridge\")}).`;",
+          "forbidden tunneling bridge\")}).`;"
+        ],
+        [
+          "[\"QTAIM IQA potential",
+          "[\"AIM IQA potential"
+        ],
+        [
+          "V_QTAIM(Ω_A)\",",
+          "V_AIM(Ω_A)\","
+        ],
+        [
+          "− V_QTAIM\",",
+          "− V_AIM\","
+        ],
+        [
+          "[\"QTAIM IQA",
+          "[\"AIM IQA"
+        ],
+        [
+          "E_QTAIM(Ω_A)\",",
+          "E_AIM(Ω_A)\","
+        ],
+        [
+          "− E_QTAIM\",",
+          "− E_AIM\","
+        ],
+        [
+          "and QTAIM IQA",
+          "and AIM IQA"
+        ],
+        [
+          "class=\"num\">E<sub>QTAIM",
+          "class=\"num\">E<sub>AIM"
+        ],
+        [
+          "energy: QTAIM",
+          "energy: AIM"
+        ],
+        [
+          "\"E_QTAIM",
+          "\"E_AIM"
+        ],
+        [
+          "\"V_QTAIM",
+          "\"V_AIM"
+        ],
+        [
+          "`<th>V<sub>QTAIM",
+          "`<th>V<sub>AIM"
+        ],
+        [
+          "`<th>V<sub>AIM</sub></th><th>V<sub>vir</sub></th><th>E<sub>QTAIM",
+          "`<th>V<sub>AIM</sub></th><th>V<sub>vir</sub></th><th>E<sub>AIM"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -524,7 +653,164 @@
       },
       "card": "Use a two-centre exponential orbital calculation for two electrons with clamped nuclei.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          ", is the condition that defines Bader's curved atomic surface, where ",
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface is that boundary. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
+        ],
+        [
+          ", dilations and Noether symmetries then apply to atoms so defined.",
+          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
+        ],
+        [
+          "making QTAIM IQA our primary regional energy partition going forward while Oviedo IQA",
+          "making AIM IQA the primary regional energy partition while Oviedo IQA"
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "by exact singlet Full Configuration Interaction (Full CI)\n    in prolate-spheroidal Exponential-Type Orbitals (",
+          "by singlet Full Configuration Interaction (Full CI)\n    in a finite basis of prolate-spheroidal Exponential-Type Orbitals ("
+        ],
+        [
+          "preserving Kato's spherical nuclear cusp slopes",
+          "approximating Kato's spherical nuclear cusp slopes"
+        ],
+        [
+          "showing why local 3D QTAIM IQA improves upon Oviedo IQA's symmetric ",
+          "showing how local 3D QTAIM IQA differs from Oviedo IQA's symmetric "
+        ],
+        [
+          "raw closure <span class=\"num\">|N<sub>He</sub> + N<sub>H</sub> − 2| = ${sci(res.raw_N_closure)}</span> and regional Hermiticity <span class=\"num\">|L(Ω<sub>A</sub>)| = ${sci(res.max_abs_L_basin)} Ha</span>.",
+          "raw closure <span class=\"num\">N<sub>He</sub> + N<sub>H</sub> − 2 = ${sci(res.raw_N_closure)}</span> and the largest regional Hermiticity residual <span class=\"num\">max<sub>A</sub> |L(Ω<sub>A</sub>)| = ${sci(res.max_abs_L_basin)} Ha</span>."
+        ],
+        [
+          "splits <math><msub><mi>E</mi><mtext>int</mtext></msub><mo>(</mo><mtext>He</mtext><mo>,</mo><mtext>H</mtext><mo>)</mo></math> equally (<math><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>) between basins;",
+          "assigns <math><msub><mi>E</mi><mtext>int</mtext></msub><mo>(</mo><mtext>He</mtext><mo>,</mo><mtext>H</mtext><mo>)</mo></math> equally (<math><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>) to the two nuclear labels. When each nucleus lies in its own basin, these are shares of the two basins."
+        ],
+        [
+          "supplies complementary intra- and inter-basin pair insight.</p>",
+          "supplies complementary intra- and inter-basin pair insight. In the mononuclear regime the proton basin is empty, and the tabulated Oviedo quantities keep a separate proton label, so their difference from the AIM basin integrals is not the flux through an interatomic surface.</p>"
+        ],
+        [
+          "and QTAIM IQA</title>",
+          "and AIM IQA</title>"
+        ],
+        [
+          "and QTAIM IQA</h1>",
+          "and AIM IQA</h1>"
+        ],
+        [
+          "3D QTAIM IQA",
+          "3D AIM IQA"
+        ],
+        [
+          "use QTAIM IQA",
+          "use AIM IQA"
+        ],
+        [
+          "Why QTAIM IQA",
+          "Why AIM IQA"
+        ],
+        [
+          "<msub><mi>V</mi><mtext>QTAIM",
+          "<msub><mi>V</mi><mtext>AIM"
+        ],
+        [
+          "basins.\n        QTAIM IQA",
+          "basins.\n        AIM IQA"
+        ],
+        [
+          "revolved QTAIM view\"></div>",
+          "revolved AIM view\"></div>"
+        ],
+        [
+          "Basins</span>Side-by-side QTAIM IQA,",
+          "Basins</span>Side-by-side AIM IQA,"
+        ],
+        [
+          "QTAIM IQA,",
+          "AIM IQA,"
+        ],
+        [
+          "QTAIM IQA:</b>",
+          "AIM IQA:</b>"
+        ],
+        [
+          "<b>E<sub>QTAIM</sub>(He)",
+          "<b>E<sub>AIM</sub>(He)"
+        ],
+        [
+          "<b>E<sub>QTAIM",
+          "<b>E<sub>AIM"
+        ],
+        [
+          "class=\"num\">V<sub>QTAIM",
+          "class=\"num\">V<sub>AIM"
+        ],
+        [
+          "class=\"num\">E<sub>QTAIM",
+          "class=\"num\">E<sub>AIM"
+        ],
+        [
+          "E<sub>QTAIM</sub>(H)</span>",
+          "E<sub>AIM</sub>(H)</span>"
+        ],
+        [
+          "[\"QTAIM IQA potential",
+          "[\"AIM IQA potential"
+        ],
+        [
+          "V_QTAIM(Ω_A)\",",
+          "V_AIM(Ω_A)\","
+        ],
+        [
+          "V_QTAIM\",",
+          "V_AIM\","
+        ],
+        [
+          "[\"QTAIM IQA",
+          "[\"AIM IQA"
+        ],
+        [
+          "E_QTAIM(Ω_A)\",",
+          "E_AIM(Ω_A)\","
+        ],
+        [
+          "while QTAIM IQA",
+          "while AIM IQA"
+        ],
+        [
+          "both QTAIM IQA",
+          "both AIM IQA"
+        ],
+        [
+          "V.mini(\"He basin: QTAIM",
+          "V.mini(\"He basin: AIM"
+        ],
+        [
+          "{ name: \"E_QTAIM\", colour: \"var(--atom)\",",
+          "{ name: \"E_AIM\", colour: \"var(--atom)\","
+        ],
+        [
+          "basin: QTAIM",
+          "basin: AIM"
+        ],
+        [
+          "\"E_QTAIM",
+          "\"E_AIM"
+        ],
+        [
+          "`<th>E<sub>QTAIM",
+          "`<th>E<sub>AIM"
+        ],
+        [
+          "`<th>E<sub>AIM</sub>(He)</th><th>E<sub>Oviedo</sub>(He)</th><th>E<sub>QTAIM",
+          "`<th>E<sub>AIM</sub>(He)</th><th>E<sub>Oviedo</sub>(He)</th><th>E<sub>AIM"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -543,7 +829,64 @@
       },
       "card": "Compare two-electron exponential-orbital models on the Born–Oppenheimer surface.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          ", is the condition that defines Bader's atom; here the midplane",
+          ", holds at every smooth point of the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. Here the midplane"
+        ],
+        [
+          " satisfies it by mirror symmetry, and there ",
+          " separates the two nuclear basins and has zero flux by mirror symmetry, so for each atom "
+        ],
+        [
+          ". Schwinger's principle then holds for atoms so defined.",
+          ". Schwinger's principle gives balance laws for every region and does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
+        ],
+        [
+          "the surface term of a region is, up to a constant factor, the net flux of ",
+          "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "reproducing Kato's spherical nuclear cusp slope",
+          "approximating Kato's spherical nuclear cusp slope"
+        ],
+        [
+          "raw closure <span class=\"num\">|N<sub>A</sub> + N<sub>B</sub> − 2| = ${sci(res.raw_N_closure)}</span>",
+          "raw closure <span class=\"num\">N<sub>A</sub> + N<sub>B</sub> − 2 = ${sci(res.raw_N_closure)}</span>"
+        ],
+        [
+          "in Löwdin–Shull natural orbitals (",
+          "in real orthonormal Löwdin–Shull natural orbitals ("
+        ],
+        [
+          "</math>,\n        giving <math><msub><mi>P</mi><mn>0</mn></msub>",
+          "</math>,\n        where S<sub>αβ</sub>(Ω) is the integral of χ<sub>α</sub>χ<sub>β</sub> over Ω, giving <math><msub><mi>P</mi><mn>0</mn></msub>"
+        ],
+        [
+          "in nuclear centre of",
+          "in nuclear center of"
+        ],
+        [
+          "and nuclear centre of",
+          "and nuclear center of"
+        ],
+        [
+          "revolved QTAIM view\"></div>",
+          "revolved AIM view\"></div>"
+        ],
+        [
+          "`nuclear centre of",
+          "`nuclear center of"
+        ],
+        [
+          "the nuclear centre of",
+          "the nuclear center of"
+        ],
+        [
+          "nuclear centre of",
+          "nuclear center of"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -570,6 +913,74 @@
         [
           "across curved polyatomic interatomic walls.",
           "across curved polyatomic interatomic surfaces."
+        ],
+        [
+          "Gaussians (labelled) ·",
+          "Gaussians (labeled) ·"
+        ],
+        [
+          "three-centre two-electron",
+          "three-center two-electron"
+        ],
+        [
+          "(labelled",
+          "(labeled"
+        ],
+        [
+          "class=\"dim\">2D plane</span>Molecular-plane QTAIM map (z",
+          "class=\"dim\">2D plane</span>Molecular-plane AIM map (z"
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM and",
+          "class=\"panel\"><h2>Where AIM and"
+        ],
+        [
+          "Neighbouring pages</h2><div",
+          "Neighboring pages</h2><div"
+        ],
+        [
+          "Labelled Gaussian",
+          "Labeled Gaussian"
+        ],
+        [
+          "\"Molecular-plane QTAIM contours,",
+          "\"Molecular-plane AIM contours,"
+        ],
+        [
+          "plane</span>Molecular-plane QTAIM map",
+          "plane</span>Molecular-plane AIM map"
+        ],
+        [
+          "coloured bond",
+          "colored bond"
+        ],
+        [
+          "paths coloured by",
+          "paths colored by"
+        ],
+        [
+          "centre indices:",
+          "center indices:"
+        ],
+        [
+          "centre two-electron",
+          "center two-electron"
+        ],
+        [
+          "centre bonds",
+          "center bonds"
+        ],
+        [
+          "over QTAIM basins,",
+          "over AIM basins,"
+        ],
+        [
+          "developed multicentre spherical-harmonic",
+          "developed multicenter spherical-harmonic"
+        ],
+        [
+          "centre tetrahedral",
+          "center tetrahedral"
         ]
       ],
       "extra_js": [],
@@ -1557,10 +1968,10 @@
       "slug": "essay-variations-first",
       "section": "essays",
       "origin": "qtaim",
-      "title": "In Praise of the Calculus of Variations: One Move, Many Equations",
+      "title": "The Calculus of Variations, from Euler–Lagrange to Open Atoms",
       "source": "site/articles/essay-variations-first.html",
       "files": {},
-      "card": "A tribute and tutorial: Euler–Lagrange, the brachistochrone, mechanics, Noether, Pontryagin, Bellman, fields and open atoms, step by step, with exercises.",
+      "card": "A tutorial: Euler–Lagrange, the brachistochrone, mechanics, Noether, Pontryagin, Bellman, fields and open atoms, step by step, with exercises.",
       "question": null,
       "edits": [],
       "extra_js": [],
@@ -1630,7 +2041,24 @@
       },
       "card": "Compare finite Exponential-Type Orbital and aug-cc-pV5Z Gaussian expansions across bond lengths and weak axial fields. Examine near-nucleus slopes, attractor locations, and turning surfaces.",
       "question": "What happens when two isolated atoms become atoms in a molecule?",
-      "edits": [],
+      "edits": [
+        [
+          "<h2>Points not covered, and the lesson of the two bases</h2>",
+          "<h2>Points not covered, and what the two bases show</h2>"
+        ],
+        [
+          "See the lesson below.",
+          "See the comparison below."
+        ],
+        [
+          "<b>The lesson of the two bases.</b>",
+          "<b>What the two bases show.</b>"
+        ],
+        [
+          "path, coloured by",
+          "path, colored by"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1649,7 +2077,176 @@
       },
       "card": "Follow atomic charge and other basin observables as a field parallel to the bond changes.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "\"a labelled convention until derived\"",
+          "\"∇J<sup>0</sup>·n = 0, with J<sup>0</sup> = ψ<sup>†</sup>ψ in the nuclear rest frame (the selector postulate)\""
+        ],
+        [
+          "An atom Ω is a region bounded by zero flux in ∇ρ. Its Lagrangian vanishes, so G(Ω) = K(Ω), and it obeys the atomic virial and force theorems:",
+          "An atom Ω is a basin of ρ, the nonrelativistic limit of the selector J<sup>0</sup> (the selector postulate), so it is bounded by zero flux in ∇ρ. Its Lagrangian vanishes, so G(Ω) = K(Ω), and it obeys the atomic virial and force theorems:"
+        ],
+        [
+          "The variational derivation gives the net condition ∮∇ρ·n dS = 0; zero flux at every point is Bader's further requirement:",
+          "The action gives balance laws for every region, with a surface term in each. The difference G(Ω) − K(Ω) of the two kinetic-energy integrals is proportional to the net flux ∮∇ρ·n dS, which vanishes for an atom; other boundary terms remain in the regional balance laws. Zero net flux alone does not fix the atoms: they are the basins of ρ, with zero flux on each regular patch of their boundaries. For a fixed basin of a real stationary state, when the spatial variation terms vanish, the principle has the endpoint form:"
+        ],
+        [
+          "Zero flux on every patch is the condition that defines the atoms, and the atomic action principle then holds for atoms so defined, gauge-invariantly (§8.5, eqs. 8.214, 8.217, 8.220). These are this regime's own atoms:",
+          "The atoms of this regime are the basins of ρ(F), and Bader's constrained atomic action principle applies to them gauge-invariantly, with its boundary-current terms retained (§8.5, eqs. 8.214, 8.217, 8.220). Zero flux on each regular patch is the property of their boundaries:"
+        ],
+        [
+          "Bader's atom condition, as the volume integral of ∇²ρ over each atom (not the surface flux, which is zero by construction):",
+          "The volume integral of ∇²ρ over each atom checks the net gradient flux through its surface:"
+        ],
+        [
+          "Schwinger's principle holds for the atom alone, with the generator averaged over the atom",
+          "Schwinger's principle relates a variation of the atom's action to the generator averaged over the atom and to boundary terms"
+        ],
+        [
+          "For one electron in a stationary state, ∇²ρ = 4(V − E)ρ at any critical point. At the bond point",
+          "For one electron in a real stationary state, ∇²ρ = 4(V − E)ρ at any critical point where ρ &gt; 0. At the bond point"
+        ],
+        [
+          "\"0 at every point: no surface selected\"",
+          "\"not established here for the projected interacting theory\""
+        ],
+        [
+          "[\"without Born–Oppenheimer: multicomponent\", \"M<sub>s</sub> finite\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"∇Γ·n = 0, in a body frame\", \"\"]",
+          "[\"nonrelativistic multicomponent theory without Born–Oppenheimer\", \"c → ∞; M<sub>s</sub> finite; Cartesian particle kinetic operators\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"basins of Γ when Γ is taken as the selector, in a body frame\", \"\"]"
+        ],
+        [
+          "read as a Lagrangian. So a region's Lagrangian is a flux:",
+          "read as a Lagrangian. For a regular region, with vanishing flux at infinity and around any excised singularities, the divergence theorem makes a region's Lagrangian a flux:"
+        ],
+        [
+          "So these are Bader's atoms at each field, to the quadrature's accuracy, and they add up to the ion.",
+          "The density-flow construction identifies the basins. These integrals test their net gradient flux and population closure."
+        ],
+        [
+          "H_{b}\\,\\delta\\mathbf r_{b} = -\\nabla\\rho^{(1)}(\\mathbf r_{b})",
+          "H_{b}\\,\\delta\\mathbf r_{b} = -F\\,\\nabla\\rho^{(1)}(\\mathbf r_{b})"
+        ],
+        [
+          "ℒ<sub>chem</sub> itself, integrated over each atom, two ways: directly from its density",
+          "The clamped-nucleus Lagrangian ℒ<sub>BO,F</sub> in the applied field, integrated over each atom, two ways: directly from its density"
+        ],
+        [
+          "<th>ℒ<sub>chem</sub> over Ω</th>",
+          "<th>ℒ<sub>BO,F</sub> over Ω</th>"
+        ],
+        [
+          "∫ℒ is ℒ_chem's density integrated directly over the atom;",
+          "∫ℒ is the density of ℒ_BO,F integrated directly over the atom;"
+        ],
+        [
+          "The two atoms' energies sum to the ion's energy to 5e-15.",
+          "The two atoms' energies sum to the ion's energy within the integration error."
+        ],
+        [
+          "At F = 0 each is <span class=\"num\">${sci(zero.lagrangian_direct[0], 1)}</span>, zero by symmetry.",
+          "At F = 0 the left atom's value is <span class=\"num\">${sci(zero.lagrangian_direct[0], 1)}</span>."
+        ],
+        [
+          "The virial and force theorems have their own residuals, not computed here.",
+          "The virial theorem has its own residual, not computed here. The force residual is reported with the interatomic-surface maps."
+        ],
+        [
+          "The theorem is exact for an exact eigenfunction, so the gap measures this basis's residual.",
+          "The theorem is exact for an exact eigenfunction; the gap includes wavefunction and numerical integration errors."
+        ],
+        [
+          "The boundary term\n      and the total level off at about 1e-6 e/au, a residual from beyond the traced surface (ρ &lt; 1e-12) that does\n      not shrink with F: <span id=\"residual\"></span>.",
+          "The boundary term\n      and the total have fitted constant terms of about 1e-6 e/au. These are extrapolated offsets, and the fit does not establish their cause: <span id=\"residual\"></span>."
+        ],
+        [
+          "the boundary term to within ${(1e6",
+          "while the fitted boundary-term offset is ${(1e6"
+        ],
+        [
+          "is not used: it needs the virial theorem, which a clamped ion in a field does not satisfy.",
+          "is not used: the field and the forces required to clamp the nuclei add terms to the Coulomb virial relation."
+        ],
+        [
+          "for a neutral molecule (Q = 0), a point at infinity, the direction of its dipole.",
+          "for a neutral molecule (Q = 0) with a nonzero dipole, a point at infinity in the direction of its dipole."
+        ],
+        [
+          "Varying it gives Poisson's equation, and putting the solution back turns",
+          "Varying it gives Poisson's equation. For the isolated Coulomb field, with vanishing boundary terms and self-energies consistently excluded, putting the solution back turns"
+        ],
+        [
+          "The interatomic surface, face on: zero flux, and still busy",
+          "The interatomic surface, face on: density, stress, and motion"
+        ],
+        [
+          "colour the",
+          "color the"
+        ],
+        [
+          "path, coloured by",
+          "path, colored by"
+        ],
+        [
+          "basin, coloured by",
+          "basin, colored by"
+        ],
+        [
+          "only the centre of",
+          "only the center of"
+        ],
+        [
+          "style=\"border-color:var(--charge)\"></i>centre of",
+          "style=\"border-color:var(--charge)\"></i>center of"
+        ],
+        [
+          "style=\"border-color:var(--cm)\"></i>centre of",
+          "style=\"border-color:var(--cm)\"></i>center of"
+        ],
+        [
+          "point: the centre of",
+          "point: the center of"
+        ],
+        [
+          "from the centre of",
+          "from the center of"
+        ],
+        [
+          "au. HD⁺'s centre of",
+          "au. HD⁺'s center of"
+        ],
+        [
+          "ion's centre of",
+          "ion's center of"
+        ],
+        [
+          "HD⁺'s centre of",
+          "HD⁺'s center of"
+        ],
+        [
+          "1), its centre of",
+          "1), its center of"
+        ],
+        [
+          "about its centre of",
+          "about its center of"
+        ],
+        [
+          "its centre of",
+          "its center of"
+        ],
+        [
+          "about the centre of",
+          "about the center of"
+        ],
+        [
+          "(the centre of",
+          "(the center of"
+        ],
+        [
+          "centre of",
+          "center of"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1669,7 +2266,24 @@
       },
       "card": "Light below the first excitation: the atoms' response at frequency ω, in two bases.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "showed that the zero-flux condition defines atoms in external fields.",
+          "showed that atoms bounded by zero-flux surfaces of ρ obey the atomic action principle in external fields."
+        ],
+        [
+          "Shown beside the exponential results as a lesson; every claim",
+          "Shown beside the exponential results for comparison; every claim"
+        ],
+        [
+          "path, coloured by",
+          "path, colored by"
+        ],
+        [
+          "<h2>Where QTAIM specialists",
+          "<h2>Where AIM specialists"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1687,7 +2301,44 @@
       },
       "card": "Explore minimal-coupling models with stated field orientation.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "centre solver",
+          "center solver"
+        ],
+        [
+          "centre Aharonov–Bohm",
+          "center Aharonov–Bohm"
+        ],
+        [
+          "HD⁺'s\n    centre of",
+          "HD⁺'s\n    center of"
+        ],
+        [
+          "ion's centre of",
+          "ion's center of"
+        ],
+        [
+          "bond, coloured by",
+          "bond, colored by"
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM and",
+          "class=\"panel\"><h2>Where AIM and"
+        ],
+        [
+          "Neighbouring pages</h2><div",
+          "Neighboring pages</h2><div"
+        ],
+        [
+          "QTAIM in",
+          "AIM in"
+        ],
+        [
+          "Tunnelling Between",
+          "Tunneling Between"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1706,7 +2357,24 @@
       },
       "card": "The first excitation's transition moment, split by Bader's atoms into charge transfer and the atoms' own dipoles.",
       "question": "Which atoms carry the transition moment, and how can one see it?",
-      "edits": [],
+      "edits": [
+        [
+          "class=\"panel\"><h2>Where QTAIM specialists",
+          "class=\"panel\"><h2>Where AIM specialists"
+        ],
+        [
+          "square-root colour scale",
+          "square-root color scale"
+        ],
+        [
+          "QTAIM partitions",
+          "AIM partitions"
+        ],
+        [
+          "over QTAIM basins",
+          "over AIM basins"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1732,6 +2400,134 @@
         [
           "ctx.fillText(`N_R ${(1 - p.N_L).toFixed(4)}`, X(r.R / 2) + 10, 18);",
           "ctx.fillText(\"N\", X(r.R / 2) + 10, 18); ctx.font = \"9px \" + css(\"--mono\"); ctx.fillText(\"R\", X(r.R / 2) + 17, 21); ctx.font = \"12px \" + css(\"--mono\"); ctx.fillText((1 - p.N_L).toFixed(4), X(r.R / 2) + 28, 18);"
+        ],
+        [
+          "fill(\"t-b\", \"Schwinger's variation over one atom\", [",
+          "fill(\"t-b\", \"The population balance of one atom\", ["
+        ],
+        [
+          "Bader varied the action over a single atom Ω. With the atom's boundary held fixed, its electron count changes only by the current through that boundary. This is Bader 1990, eq. 8.202, whose surface-velocity term vanishes for a fixed surface:",
+          "The action gives a population balance for any region Ω; take Ω to be one atom. With the boundary held fixed, the electron count of the region changes only by the current through that boundary. This is Bader 1990, eq. 8.202, whose surface-velocity term vanishes for a fixed surface:"
+        ],
+        [
+          "For one electron in a stationary state, ∇ψ = 0 wherever ∇ρ = 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ:",
+          "For one electron in a real stationary state, ∇ψ = 0 wherever ∇ρ = 0 and ρ &gt; 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ with ρ &gt; 0:"
+        ],
+        [
+          "For one electron, Bader's “closed-shell” sign ∇²ρ<sub>b</sub> &gt; 0 is exactly the forbidden case.",
+          "For one electron with ρ<sub>b</sub> &gt; 0, Bader's “closed-shell” sign ∇²ρ<sub>b</sub> &gt; 0 is exactly the forbidden case."
+        ],
+        [
+          "Written with the localized state ψ<sub>L</sub> = (ψ<sub>g</sub> − ψ<sub>u</sub>)/√2 the identity reads",
+          "For exact eigenstates, written with the localized state ψ<sub>L</sub> = (ψ<sub>g</sub> − ψ<sub>u</sub>)/√2, the identity reads"
+        ],
+        [
+          "Here it holds at every R, with Bader's atomic transition charge in place of ½.",
+          "For exact states it holds at every R, with Bader's atomic transition charge in place of ½; the finite-basis states keep the residual shown above."
+        ],
+        [
+          "the isotope asymmetry beats tunnelling and HD⁺'s electron settles on the deuteron.",
+          "the isotope asymmetry exceeds the splitting, and the ground state of HD⁺ favors the deuteron."
+        ],
+        [
+          "\"in one dimension every subsystem boundary is classically forbidden: ρ″ = 4(V − E)ρ, so subsystems are born only when the middle turns forbidden\"",
+          "\"in one dimension, for a real stationary state, every subsystem boundary at a positive, nondegenerate minimum of the density is classically forbidden: ρ″ = 4(V − E)ρ there, so subsystems are born only when the middle turns forbidden\""
+        ],
+        [
+          "Bader (1990, §8.3.2 and §8.5, eq. 8.202, p. 402 [read])",
+          "Bader (1990, §8.4.5, eq. 8.202, p. 402 [read])"
+        ],
+        [
+          "Tunnelling Between",
+          "Tunneling Between"
+        ],
+        [
+          "· tunnelling between",
+          "· tunneling between"
+        ],
+        [
+          "<h1>Tunnelling between",
+          "<h1>Tunneling between"
+        ],
+        [
+          "class=\"lede\">Can tunnelling",
+          "class=\"lede\">Can tunneling"
+        ],
+        [
+          "electron tunnelling",
+          "electron tunneling"
+        ],
+        [
+          "of the tunnelling state in",
+          "of the tunneling state in"
+        ],
+        [
+          "the neighbouring pages</h2><div",
+          "the neighboring pages</h2><div"
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM specialists",
+          "class=\"panel\"><h2>Where AIM specialists"
+        ],
+        [
+          "surface. Tunnelling",
+          "surface. Tunneling"
+        ],
+        [
+          "this is tunnelling",
+          "this is tunneling"
+        ],
+        [
+          "not tunnelling",
+          "not tunneling"
+        ],
+        [
+          "<b>tunnelling",
+          "<b>tunneling"
+        ],
+        [
+          "into tunnelling",
+          "into tunneling"
+        ],
+        [
+          "yet tunnelling",
+          "yet tunneling"
+        ],
+        [
+          "Tunnelling between",
+          "Tunneling between"
+        ],
+        [
+          "the tunnelling state's",
+          "the tunneling state's"
+        ],
+        [
+          "the tunnelling state",
+          "the tunneling state"
+        ],
+        [
+          "the neighbourhood of",
+          "the neighborhood of"
+        ],
+        [
+          "the tunnelling period\",",
+          "the tunneling period\","
+        ],
+        [
+          "The grey dashed",
+          "The gray dashed"
+        ],
+        [
+          "the tunnelling splitting\"],",
+          "the tunneling splitting\"],"
+        ],
+        [
+          "pole: tunnelling seen",
+          "pole: tunneling seen"
+        ],
+        [
+          "this tunnelling with",
+          "this tunneling with"
         ]
       ],
       "extra_js": [],
@@ -1755,6 +2551,18 @@
         [
           "(Eric's policy)",
           "(the multi-start policy)"
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM specialists",
+          "class=\"panel\"><h2>Where AIM specialists"
+        ],
+        [
+          "multicomponent QTAIM",
+          "multicomponent AIM"
+        ],
+        [
+          "of QTAIM properties",
+          "of AIM properties"
         ]
       ],
       "extra_js": [],
@@ -1775,7 +2583,28 @@
       },
       "card": "Compare midpoint electron densities with centre-of-mass mass-weighted fields from a three-body calculation.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "<h2>Where QTAIM and",
+          "<h2>Where AIM and"
+        ],
+        [
+          "three-body centre of",
+          "three-body center of"
+        ],
+        [
+          "path coloured by",
+          "path colored by"
+        ],
+        [
+          "`<div><b>Multi-component QTAIM and",
+          "`<div><b>Multi-component AIM and"
+        ],
+        [
+          "overall centre of",
+          "overall center of"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1859,6 +2688,34 @@
         [
           "sweeping wall flux",
           "sweeping surface flux"
+        ],
+        [
+          "(tunnelling",
+          "(tunneling"
+        ],
+        [
+          "aria-pressed=\"false\">free tunnelling",
+          "aria-pressed=\"false\">free tunneling"
+        ],
+        [
+          "Neighbouring pages</h2><div",
+          "Neighboring pages</h2><div"
+        ],
+        [
+          "(free tunnelling",
+          "(free tunneling"
+        ],
+        [
+          "half-period tunnelling closure",
+          "half-period tunneling closure"
+        ],
+        [
+          "ground-state QTAIM domains;",
+          "ground-state AIM domains;"
+        ],
+        [
+          "Tunnelling between",
+          "Tunneling between"
         ]
       ],
       "extra_js": [],
@@ -1878,7 +2735,80 @@
       },
       "card": "The capstone: which part of the Bader split an optimal laser pulse steers through as H₂⁺ breaks.",
       "question": "Can an optimal laser pulse act through a Bader quantity, so that subsystems matter beyond transferability?",
-      "edits": [],
+      "edits": [
+        [
+          "colour pulse</h2>",
+          "color pulse</h2>"
+        ],
+        [
+          "best two-colour pulse, and the",
+          "best two-color pulse, and the"
+        ],
+        [
+          "two-colour pulse's window,",
+          "two-color pulse's window,"
+        ],
+        [
+          "two-colour pulse, scaled",
+          "two-color pulse, scaled"
+        ],
+        [
+          "two-colour pulse's fluence\"",
+          "two-color pulse's fluence\""
+        ],
+        [
+          "colour pulse\"}",
+          "color pulse\"}"
+        ],
+        [
+          "colour pulse's\";",
+          "color pulse's\";"
+        ],
+        [
+          ".concat([{ name: \"2-colour\", colour:",
+          ".concat([{ name: \"2-color\", colour:"
+        ],
+        [
+          "\"2-colour",
+          "\"2-color"
+        ],
+        [
+          "two-colour pulse it",
+          "two-color pulse it"
+        ],
+        [
+          "a centred finite",
+          "a centered finite"
+        ],
+        [
+          "two-colour pulse counted",
+          "two-color pulse counted"
+        ],
+        [
+          "two-colour pulse, by",
+          "two-color pulse, by"
+        ],
+        [
+          "colour family:",
+          "color family:"
+        ],
+        [
+          "colour pulse,",
+          "color pulse,"
+        ],
+        [
+          "colour →",
+          "color →"
+        ],
+        [
+          "colour ω/2ω",
+          "color ω/2ω"
+        ],
+        [
+          "QTAIM subsystem",
+          "AIM subsystem"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1896,7 +2826,108 @@
       },
       "card": "Compare four- and two-component descriptions in a sequence of one-electron dimers.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "<p class=\"lede\">In Schrödinger mechanics the Lagrangian on shell",
+          "<p class=\"lede\">Which scalar field of a Dirac electron cuts space into atoms? In Schrödinger mechanics the Lagrangian on shell"
+        ],
+        [
+          "Zero flux\n    on every patch, ∇ρ·<b>n</b> = 0, is the condition that defines Bader's atom, and Schwinger's regional variation then holds for atoms so defined.",
+          "Bader's atoms are the basins of ρ, and their boundaries have zero flux at every smooth point, ∇ρ·<b>n</b> = 0, so their Lagrangian vanishes. The action gives balance laws for every region; it does not choose the regions."
+        ],
+        [
+          " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell,\n    and three distinct scalar fields compete to define an atom: the laboratory charge density J⁰ = ψ†ψ, Hestenes' Lorentz-scalar proper\n    density ρ = |J|, and the Dirac scalar density σ = ψ̄ψ.",
+          " For a four-component Dirac electron the standard first-order Lagrangian vanishes at every point on shell, so again the action leaves the atoms to a selector. The selector postulate takes the electron number density J⁰ = ψ†ψ in the rest frame of the nuclei. Hestenes' Lorentz-scalar proper density |J| and the Dirac scalar density ψ̄ψ are the two other candidate selectors."
+        ],
+        [
+          "<section class=\"panel\"><h2>The STA gap register</h2><div class=\"callout gap\" id=\"gaps\"></div></section>",
+          "<section class=\"panel\"><h2>The STA gap register</h2><p class=\"note\">The entries were written before the selector postulate, which takes J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei. Where an entry calls the zero-flux basins of the three fields conventions until a regional principle is derived, read the three as candidate selectors, with ψ<sup>†</sup>ψ the one the postulate takes.</p><div class=\"callout gap\" id=\"gaps\"></div></section>"
+        ],
+        [
+          ", and zero flux on every patch is chosen to define the atom; the standard 4c Lagrangian leaves no such term, and zero-flux basins of ψ†ψ, |J|, and ψ̄ψ are <b>labelled conventions</b>.",
+          ". The atoms are the basins of ρ, whose boundaries have zero flux on every patch. The standard 4c Lagrangian leaves no such term, so the action does not choose among ψ†ψ, |J|, and ψ̄ψ. The selector postulate takes ψ†ψ in the rest frame of the nuclei; |J| and ψ̄ψ are <b>alternative selectors</b>, each with its own zero-flux basins."
+        ],
+        [
+          "Where the three conventions part company geometrically",
+          "Where the three selectors part company geometrically"
+        ],
+        [
+          "dS=-\\frac{i}{c}\\oint_{\\partial\\Omega}\\mathbf{j}",
+          "dS=-i\\oint_{\\partial\\Omega}\\mathbf{j}"
+        ],
+        [
+          "Varying over a finite region Ω leaves only the Hermiticity defect of the first-order kinetic operator c<b>α</b>·<b>p</b>:",
+          "For a uniform change of amplitude, varying over a finite region Ω leaves only the Hermiticity defect of the first-order kinetic operator c<b>α</b>·<b>p</b>:"
+        ],
+        [
+          "Cylindrical symmetry forces <b>j = 0</b> along the bond axis so |J| = ψ†ψ on s = 0,",
+          "In the computed σ<sub>1/2g</sub> state <b>j = 0</b> along the bond axis, so |J| = ψ†ψ on s = 0,"
+        ],
+        [
+          "vanish on the axis (s = 0), so <b>j</b> = <b>0</b> and |J| = ψ†ψ along s = 0",
+          "vanish on the axis (s = 0); together with the phase structure of this state, <b>j</b> = <b>0</b> and |J| = ψ†ψ along s = 0"
+        ],
+        [
+          "across the midplane t = 1, βP = +1 parity forces ω = β = 0 so |J| = ψ̄ψ on t = 1:",
+          "across the midplane t = 1, βP = +1 parity forces ω = 0, so |J| = |ψ̄ψ| on t = 1, and β = 0 and |J| = ψ̄ψ wherever ψ̄ψ &gt; 0:"
+        ],
+        [
+          "\\text{on midplane }(t=1):\\;|J|=\\bar{\\psi}\\psi`",
+          "\\text{on midplane }(t=1):\\;|J|=|\\bar{\\psi}\\psi|=\\bar{\\psi}\\psi\\ \\text{where }\\bar{\\psi}\\psi>0`"
+        ],
+        [
+          "replaces the Coulomb pole inside the nucleus by a smooth harmonic bowl, turning the weak singularity into a genuine smooth (3,−3) maximum.",
+          "replaces the Coulomb pole inside the nucleus by a smooth harmonic bowl, removing the Coulomb singularity. The calculation verifies inward gradient flux on the excluded sphere but does not certify critical points inside it."
+        ],
+        [
+          "With a point nucleus, all three Dirac densities diverge at the nucleus for every Z &gt; 0:",
+          "With a point nucleus, all three Dirac densities diverge at the nucleus for every subcritical Z shown here:"
+        ],
+        [
+          "<button type=\"button\" id=\"d-charge\" aria-pressed=\"false\">ψ†ψ charge</button>",
+          "<button type=\"button\" id=\"d-charge\" aria-pressed=\"false\">ψ†ψ number</button>"
+        ],
+        [
+          "<small>laboratory charge</small>",
+          "<small>laboratory number density</small>"
+        ],
+        [
+          "atomic theorems followed in Anderson, Rodríguez, Ayers &amp; Götz (2017, abstract)",
+          "applications to atomic properties followed in Anderson, Rodríguez, Ayers &amp; Götz (2017, abstract)"
+        ],
+        [
+          "closed surface, not just a zero-flux interatomic surface.",
+          "closed surface, not just a zero-flux interatomic surface. Other variations of the field leave boundary terms of their own."
+        ],
+        [
+          "No second-order G − K divergence then remains, and with it no boundary term for a zero-flux condition to remove (<code>spec/action-principle.md</code>, I3).",
+          "No second-order G − K divergence remains to supply a density-gradient flux criterion (<code>spec/action-principle.md</code>, I3). Field variations still have boundary terms."
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM specialists",
+          "class=\"panel\"><h2>Where AIM specialists"
+        ],
+        [
+          "Neighbouring pages</h2><div",
+          "Neighboring pages</h2><div"
+        ],
+        [
+          "centre Slater",
+          "center Slater"
+        ],
+        [
+          "centre 1s₁/₂",
+          "center 1s₁/₂"
+        ],
+        [
+          "relativistic QTAIM",
+          "relativistic AIM"
+        ],
+        [
+          "Tunnelling Between",
+          "Tunneling Between"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1915,7 +2946,116 @@
       },
       "card": "Follow critical points in a tetrahedral one-electron model along its prescribed expansion.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "Kosher ℒ<sub>chem</sub> throughout: real charges,",
+          "The calculation uses ℒ<sub>chem</sub> as stated, with real charges,"
+        ],
+        [
+          "Centre Topology",
+          "Center Topology"
+        ],
+        [
+          "centre topology",
+          "center topology"
+        ],
+        [
+          "why T_d fixes the centre's critical-point",
+          "why T_d fixes the center's critical-point"
+        ],
+        [
+          "Lengyel centre quadric",
+          "Lengyel center quadric"
+        ],
+        [
+          "and centre worldline</h2>",
+          "and center worldline</h2>"
+        ],
+        [
+          "(where the centre flips",
+          "(where the center flips"
+        ],
+        [
+          "class=\"panel\"><h2>Where QTAIM specialists",
+          "class=\"panel\"><h2>Where AIM specialists"
+        ],
+        [
+          "Neighbouring pages</h2><div",
+          "Neighboring pages</h2><div"
+        ],
+        [
+          "the centre flips",
+          "the center flips"
+        ],
+        [
+          "from the centre",
+          "from the center"
+        ],
+        [
+          "fixes the centre",
+          "fixes the center"
+        ],
+        [
+          "tetrahedron's centre <b>r</b>",
+          "tetrahedron's center <b>r</b>"
+        ],
+        [
+          "the centre is",
+          "the center is"
+        ],
+        [
+          "frozen, labelled",
+          "frozen, labeled"
+        ],
+        [
+          "rest-state centre <b>${(stCps[0]",
+          "rest-state center <b>${(stCps[0]"
+        ],
+        [
+          "Lengyel centre Hessian",
+          "Lengyel center Hessian"
+        ],
+        [
+          "bohr: centre is",
+          "bohr: center is"
+        ],
+        [
+          "the centre",
+          "the center"
+        ],
+        [
+          "along centre worldline\",",
+          "along center worldline\","
+        ],
+        [
+          "compact centre a",
+          "compact center a"
+        ],
+        [
+          "centre (centre",
+          "center (centre"
+        ],
+        [
+          "centre Hessian",
+          "center Hessian"
+        ],
+        [
+          "in QTAIM",
+          "in AIM"
+        ],
+        [
+          "multicomponent QTAIM",
+          "multicomponent AIM"
+        ],
+        [
+          "centre D₃h",
+          "center D₃h"
+        ],
+        [
+          "Tunnelling Between",
+          "Tunneling Between"
+        ]
+      ],
       "extra_js": [],
       "review": {
         "status": "passed",
@@ -1941,6 +3081,26 @@
         [
           "It answers Eric's question of the simplest system with subsystems.",
           "It answers the question of the simplest system with subsystems."
+        ],
+        [
+          "<h1>The barrier box: subsystems born, and killed by a field</h1>",
+          "<h1>The barrier box: subsystems born, and removed by a field</h1>"
+        ],
+        [
+          "Born at V₀*, killed at F*</h2>",
+          "Born at V₀*, removed at F*</h2>"
+        ],
+        [
+          "mean tunnelling",
+          "mean tunneling"
+        ],
+        [
+          "the centre",
+          "the center"
+        ],
+        [
+          "in QTAIM",
+          "in AIM"
         ]
       ],
       "review": {
@@ -1963,7 +3123,24 @@
       ],
       "card": "The rigid-atom reference, and a double well whose charge-transfer pole sits at the tunnelling splitting.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "the tunnelling splitting,",
+          "the tunneling splitting,"
+        ],
+        [
+          "\"The centre obeys",
+          "\"The center obeys"
+        ],
+        [
+          "at the tunnelling splitting Δ",
+          "at the tunneling splitting Δ"
+        ],
+        [
+          "the tunnelling splitting",
+          "the tunneling splitting"
+        ]
+      ],
       "review": {
         "status": "passed",
         "record": "reviews/toy-harmonic.md"
@@ -1981,7 +3158,16 @@
       "extra_js": [],
       "card": "Use a one-dimensional cusp reference for a dissociation model.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "centre Dirac-delta",
+          "center Dirac-delta"
+        ],
+        [
+          "[record]); QTAIM oscillator-strength",
+          "[record]); AIM oscillator-strength"
+        ]
+      ],
       "review": {
         "status": "passed",
         "record": "reviews/toy-double-delta.md"
@@ -2000,7 +3186,12 @@
       "extra_js": [],
       "card": "Check the rovibrational model against analytic bound-state energies.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "rovibrational QTAIM averaging",
+          "rovibrational AIM averaging"
+        ]
+      ],
       "review": {
         "status": "passed",
         "record": "reviews/toy-morse.md"
@@ -2019,7 +3210,16 @@
       "extra_js": [],
       "card": "The reference: uniform density, zero flux everywhere, no subsystem.",
       "question": "Every comparison needs a reference.",
-      "edits": [],
+      "edits": [
+        [
+          "Zero flux, the condition that defines Bader's atoms, picks out nothing here: a uniform density has no atoms.",
+          "Bader's atoms are the basins of the density's gradient flow. A uniform density has no gradient, so it has no basins and no atoms, and zero flux picks out nothing."
+        ],
+        [
+          "`Between neighbouring maxima",
+          "`Between neighboring maxima"
+        ]
+      ],
       "review": {
         "status": "passed",
         "record": "reviews/toy-free-electron.md"
@@ -2039,7 +3239,12 @@
       ],
       "card": "An electron on a ring around an excluded solenoid across four regimes: free parabolas, persistent currents, gauge-scramble invariance, canonical phase recovery, and half-flux node birth.",
       "question": null,
-      "edits": [],
+      "edits": [
+        [
+          "in QTAIM",
+          "in AIM"
+        ]
+      ],
       "review": {
         "status": "passed",
         "record": "reviews/toy-ab-ring.md"

@@ -65,3 +65,27 @@ exclamation marks, XML parsing, unique identifiers, SVG colors.
 The argon energy and program version beyond the recorded scripts and output (PySCF was not available to the
 reviewer); regeneration of the Li2, gallery and H2+ calculations, which rest on their source pages' reviews; passage-
 level attribution to the three books, which were not available; a fresh Lean build.
+
+## Change after review (2026-12-11)
+
+The caption of the Li2 gallery figure said "the molecule has three basins". Its source, Gradient Flows: Bond Paths,
+reports 3 attractors and 2 bond points among the points found and says that a grid search is not a proof that nothing
+was missed. The caption now says that the three attractors found give three basins and that the search does not prove
+that nothing was missed. Found by the Codex review of the selector page; no number changed.
+
+The entry "Punctured basin" said that the inner spherical boundary contributes a flux "until the limit ε → 0 is shown
+to remove it", while the article it summarizes, Punctured Basins and Green's Identities, finds a nonzero limit. The
+entry now says that the inner boundary is retained until its flux limit has been evaluated, and that the limit need not
+vanish (wording from the Codex review of that article, 2026-12-11). No number changed.
+
+The entry "Determination of the atoms" said "as proved in Lean" for the whole statement. For 1.11.0 only the 17
+recorded headlines may be called proved in Lean (lean/approvals.json). The basin identification it states is headline
+33, not yet recorded, while the uniqueness up to a set of zero volume is the recorded headline 15
+(Determination.ae_unique). The entry now says that Lean checks the proofs and that the uniqueness is an approved
+headline. No number changed.
+
+The entry on the action's value over a region labeled two statements "Proved:". The added-constant statement is the
+recorded headline 18 (Determination.exists_const_regional_value) and keeps the label. The vanishing of the first-order
+Dirac matter Lagrangian on solutions (Bridge.lagrangian_zero_of_diracAt, headline 19, with the regional zero of
+headline 23) is not recorded, so the entry now says that Lean checks its proof and that it is not yet an approved
+headline. Found by the question pages' review, 2026-12-11. No number changed.
