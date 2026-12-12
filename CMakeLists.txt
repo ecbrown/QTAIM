@@ -345,6 +345,20 @@ if(QTAIM_ENABLE_WOLFRAM)
       set_tests_properties(stack3_wolfram_dirac_state_${qtaim_dirac_case} PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
     endforeach()
 
+    # The DIRAC SCF reference verifier (wolfram/QTAIMDiracSCF.wl), one test per feature, each on fixtures that the script writes
+    foreach(qtaim_scf_case unfold typing receipt verify refusals kspbe)
+      add_test(
+        NAME stack3_wolfram_dirac_scf_${qtaim_scf_case}
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+                "${WOLFRAM_CLI}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMDiracSCF.wls"
+                "${CMAKE_CURRENT_SOURCE_DIR}"
+                "$<TARGET_FILE:qtaim>"
+                "${qtaim_scf_case}"
+      )
+      set_tests_properties(stack3_wolfram_dirac_scf_${qtaim_scf_case} PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    endforeach()
+
     add_test(
       NAME stack3_evaluated_notebook_replay
       COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"

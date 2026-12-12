@@ -9,7 +9,10 @@ primitive 1-RDMs, density probes, and phase-gauge invariance. It supports
 Superseded by wolfram/verifiers/VerifyDiracSCFReference.wls (package wolfram/QTAIMDiracSCF.wl), which carries the
 basis unfolding itself, so that no helper is needed, calls the SCF check of libqtaim, writes the same receipt schema, and
 also types the reference (Hartree-Fock or Kohn-Sham PBE). This script stays: its receipts are the baseline that the
-Wolfram script reproduces, and its tests still run.
+Wolfram script reproduces, and its tests still run. The Wolfram script differs in three ways: it uses fixed probe points
+and phases where this tool draws random ones, it refuses an input whose .DFT directive names a functional other than PBE
+(this tool accepted one as a generic reference), and its Kohn-Sham PBE receipts (schema v3) are read by the packer only
+after the packer half of the staging patch is applied.
 """
 
 from __future__ import annotations

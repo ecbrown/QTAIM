@@ -51,6 +51,10 @@ the verdict under the rule of the earlier Python tools. A clause for a record th
 in the form that those tools read is marked as not recorded or limited; when the matrices agree and every other clause
 holds, the verdict is PASS-LIMITED, which is not PASS: a script exits with status 0 for PASS only. Only six named
 clauses about the provenance and labeling of the files can be limited; the clauses that compare the matrices never are.
+A native SCF reference has its own script, `wolfram/verifiers/VerifyDiracSCFReference.wls` (package
+`wolfram/QTAIMDiracSCF.wl`): it unfolds the checkpoint's contracted basis onto the primitives of the WFX, runs
+`qtaim_state_check_scf` and its Wolfram version at fixed probe points, types the reference as Hartree-Fock-type or Kohn-Sham
+PBE, and writes the receipt of the earlier Python tool.
 
 ## From molecular density to the chemical action
 
