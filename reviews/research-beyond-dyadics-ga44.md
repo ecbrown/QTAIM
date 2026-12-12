@@ -18,7 +18,7 @@ The representation claim is limited to what one polar rank-2 tensor alone encode
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Gemini recheck: after 2026-12-12 20:48 CST (new or corrected mathematics). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items: PASS (section "Full review (2026-12-11)" below). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
 - **Page:** `site/articles/research-beyond-dyadics-ga44.html`, sha256 `dc0751472eddbb008471ca05559a99cb85549fa52d700b075694d595d0dcd686`. Before the realignment (commit `56981f8`): `d18360c80b66ea8d2fe0fc9426333fd3d92840c35821b5c02bb5fc73c07b03f4`.
 - **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
 - **Changes:**
@@ -53,4 +53,10 @@ The representation claim is limited to what one polar rank-2 tensor alone encode
   - B1 to B3: correct, pre-existing, informational. **Disposition:** No change.
   - C4 to C8: regression outputs (zero dyadic differences, plugin values, runtime parity) cannot be rerun here; the reviewer suggested tagging the table cells "fixture output". **Disposition:** Rejected: pre-existing text; the page already states that these are historical or typed fixture values (section on the limits of the examples).
 - The gemini recheck is requested because round 2 added one mathematical clause (the justification of Gamma_e >= rho_0, which rests on the Fierz identity); the computation is in the review package under computations/fierz_check.py.
-- **Gemini recheck:** after 2026-12-12 20:48 CST (the page has new or corrected mathematics).
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items.** Rounds: 1. Final verdict: PASS. Page sha256 read in the final round: `f77c7f86168b16ca11e83a34c2dd5e8f9555ebc15ce40fdf2031a66e71044bf8`. Done under the maintainer's decision of 2026-12-11 that no review waits for Gemini or Codex; it replaces the planned Gemini recheck. The reviewer received the page text, the changes, the register, the Lean files, the glossary and the evidence files named in each item; it cannot run commands or open links.
+  - Round 1 (page sha256 `f77c7f86168b16ca11e83a34c2dd5e8f9555ebc15ce40fdf2031a66e71044bf8`; verdict PASS):
+    - F1 (the reason for the sign of the relativistic excess): CONFIRMED. For a Dirac spinor rho_0^2 = sigma^2 + omega^2 = J_mu J^mu = (J^0)^2 - |j|^2 (the Fierz identity), so rho_0 <= J^0 = Gamma_e at every point without a further hypothesis.
+    - F2 (the fixture row): CONFIRMED. psi psi~ = a^2 (cos 2 theta + sin 2 theta I_4) with a = 1.20 and theta = +-pi/6 gives Gamma_e = 1.44, sigma = 0.72 and omega = +-1.44 sin(pi/3) = +-1.24707658.
+    - B1 (write the chain J_mu J^mu = (J^0)^2 - |j|^2 and the case of equality): the sentence is correct as written, as the reviewer says. **Disposition:** Not applied.
+    - B2 (state j = 0 in the fixture row): informational. **Disposition:** Not applied: the row is a typed fixture, and the polar factorization already gives the equality.
+    - C1: the primary texts of Takabayasi and Hestenes were not opened. **Disposition:** No change.
