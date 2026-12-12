@@ -483,9 +483,13 @@ QTAIM_INTERNAL int32_t qtaim_cps_search_wfn_ext(qtaim_ctx *ctx, const qtaim_wfn 
  * adds to (qtaim_cps_jet); release it with free. A direct call of the callback leaves the counter alone. */
 QTAIM_INTERNAL double *qtaim_cps_scratch_new(const qtaim_density_source *src);
 /* Newton on the density from seed, as the search runs it. Returns 1 when it reached a point the search would list (in
- * xyz_out), 0 when it did not, a negative status when the density callback failed; adds the calls to *n_eval. */
+ * xyz_out), 0 when it did not, and -1 when the density callback failed, with the status that it returned in
+ * *source_status (0 otherwise; the pointer may be NULL). The calls made are added to *n_eval, whatever the outcome. */
 QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
                                               const double hi[3], const double seed[3], double *scratch,
-                                              double xyz_out[3], int64_t *n_eval);
+                                              double xyz_out[3], int64_t *n_eval, int32_t *source_status);
+/* The arguments of a density source that the searches take as given: the callback, at least one center, and the extra
+ * seeds and the mirror planes with their data, all finite. QTAIM_OK or QTAIM_ERR_ARG. */
+QTAIM_INTERNAL int32_t qtaim_cps_check_source(const qtaim_density_source *src);
 
 #endif /* QTAIM_INTERNAL_H */

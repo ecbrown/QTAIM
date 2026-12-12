@@ -358,10 +358,13 @@ static int32_t qtaim_cps_run(qtaim_ctx *ctx, qtaim_cps_job *jb, const qtaim_cps_
     jb->seeds = seeds;
     jb->hits = hits;
     qtaim_parallel_for(ctx, n, qtaim_cps_worker, jb);
+    /* every worker has finished, so every call that was made is counted, whether or not a record before it failed */
+    if (jb->ext) {
+        for (qtaim_int i = 0; i < n; ++i) jb->ext->n_eval += hits[i].n_eval;
+    }
     int32_t rc = QTAIM_OK;
     for (qtaim_int i = 0; i < n && rc == QTAIM_OK; ++i) {
         const qtaim_cps_hit *h = &hits[i];
-        if (jb->ext) jb->ext->n_eval += h->n_eval;
         if (h->state == QTAIM_CPS_FAILED) {
             rc = h->code;
             if (rc != QTAIM_ERR_NOMEM || h->from_source) rc = qtaim_cps_source_failure(rep, rc);
@@ -625,6 +628,25 @@ static void qtaim_cps_count(const qtaim_cps_list *list, int32_t counts[4], int32
     }
 }
 
+int32_t qtaim_cps_check_source(const qtaim_density_source *src)
+{
+    if (!src || !src->eval || src->n_scratch < 0 || src->n_centers < 1 || !src->center_xyz || src->n_extra_seeds < 0 ||
+        (src->n_extra_seeds > 0 && !src->extra_seed_xyz) || src->n_mirror_planes < 0 ||
+        (src->n_mirror_planes > 0 && (!src->mirror_point || !src->mirror_normals))) {
+        return QTAIM_ERR_ARG;
+    }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_centers; ++i) {
+        if (!isfinite(src->center_xyz[i])) return QTAIM_ERR_ARG;
+    }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_extra_seeds; ++i) {
+        if (!isfinite(src->extra_seed_xyz[i])) return QTAIM_ERR_ARG;
+    }
+    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_mirror_planes; ++i) {
+        if (!isfinite(src->mirror_normals[i]) || !isfinite(src->mirror_point[i % 3])) return QTAIM_ERR_ARG;
+    }
+    return QTAIM_OK;
+}
+
 int32_t qtaim_cps_search_ext(
     qtaim_ctx *ctx,
     const qtaim_density_source *src,
@@ -639,20 +661,8 @@ int32_t qtaim_cps_search_ext(
         ext->n_seed_refused = 0;
         ext->n_face_refused = 0;
     }
-    if (!src || !src->eval || src->n_scratch < 0 || src->n_centers < 1 || !src->center_xyz || src->n_extra_seeds < 0 ||
-        (src->n_extra_seeds > 0 && !src->extra_seed_xyz) || src->n_mirror_planes < 0 ||
-        (src->n_mirror_planes > 0 && (!src->mirror_point || !src->mirror_normals)) || max_cps < 0 ||
-        (max_cps > 0 && !cps_out) || !report) {
+    if (max_cps < 0 || (max_cps > 0 && !cps_out) || !report || qtaim_cps_check_source(src) != QTAIM_OK) {
         return QTAIM_ERR_ARG;
-    }
-    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_centers; ++i) {
-        if (!isfinite(src->center_xyz[i])) return QTAIM_ERR_ARG;
-    }
-    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_extra_seeds; ++i) {
-        if (!isfinite(src->extra_seed_xyz[i])) return QTAIM_ERR_ARG;
-    }
-    for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_mirror_planes; ++i) {
-        if (!isfinite(src->mirror_normals[i]) || !isfinite(src->mirror_point[i % 3])) return QTAIM_ERR_ARG;
     }
     qtaim_cp_search_report rep;
     memset(&rep, 0, sizeof(rep));
@@ -949,8 +959,9 @@ int32_t qtaim_find_critical_points(
 /* Newton on the density from one seed, as the search runs it, for the cartoon-seeded search */
 QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, double rho_floor, const double lo[3],
                                               const double hi[3], const double seed[3], double *scratch,
-                                              double xyz_out[3], int64_t *n_eval)
+                                              double xyz_out[3], int64_t *n_eval, int32_t *source_status)
 {
+    if (source_status) *source_status = 0;
     qtaim_cps_job jb;
     qtaim_cps_hit hit;
     memset(&jb, 0, sizeof(jb));
@@ -962,7 +973,10 @@ QTAIM_INTERNAL int32_t qtaim_cps_refine_point(const qtaim_density_source *src, d
     const double before = scratch[QTAIM_CPS_NCALL(src)];
     qtaim_cps_newton(&jb, seed, scratch, &hit);
     if (n_eval) *n_eval += (int64_t)(scratch[QTAIM_CPS_NCALL(src)] - before);
-    if (hit.state == QTAIM_CPS_FAILED) return (hit.code < 0) ? hit.code : QTAIM_ERR_ARG;
+    if (hit.state == QTAIM_CPS_FAILED) { /* the only failure in this routine is that of the density callback */
+        if (source_status) *source_status = hit.code;
+        return -1;
+    }
     if (hit.state == QTAIM_CPS_CONVERGED || hit.state == QTAIM_CPS_FLAT_ROOT) {
         memcpy(xyz_out, hit.xyz, 3 * sizeof(double));
         return 1;

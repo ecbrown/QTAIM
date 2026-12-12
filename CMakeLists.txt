@@ -446,7 +446,8 @@ qtaim_add_c_test_pair(stack1_density_basins density_basins CASES
 qtaim_add_c_test_pair(stack1_cartoon cartoon CASES
   analytic derivatives ethane h2co h2o he2_8bohr he2_34bohr he2_34bohr_floor he3_far he3_far_floor li2 lif lih_631gs
   lih_def2tzvp tetrahedrane zone_toy_0.0003 zone_toy_0.002 lih_631gs_lmax2 lih_def2tzvp_lmax2 h2o_lmax3
-  tetrahedrane_lmax1 fallback_floor determinism args counts source)
+  tetrahedrane_lmax1 he3_far_floor_lmax1 fallback_floor determinism args counts source failures invalid_source nodal box
+  huge bragg local_flag hidden_bump pair_fallback tail random)
 
 add_executable(test_basin_flow_symmetry_c tests/test_basin_flow_symmetry.c)
 target_link_libraries(test_basin_flow_symmetry_c PRIVATE qtaim)

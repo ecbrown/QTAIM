@@ -1,16 +1,17 @@
 /*
  * qtaim_cartoon.c - The cartoon of a density, and the critical-point search it seeds
  *
- * The cartoon rho~ of a density rho is a sum over the centres A of the density's Becke-partitioned atomic pieces,
- * each expanded about its centre in real solid harmonics up to lmax:
+ * The cartoon rho~ of a density rho is a sum over the centers A of the density's Becke-partitioned atomic pieces,
+ * each expanded about its center in real solid harmonics up to lmax:
  *
  *     rho~(x) = sum_A sum_{l <= lmax} sum_m  g_{A,lm}(t) S_lm(x - R_A),     t = |x - R_A|^2,
  *
  * with S_lm = r^l Y_lm the orthonormal real solid harmonics. The radial functions are cubic splines in t on nodes
  * r_i = r_min q^i (and t = 0): g_{A,00} as exp of a spline of its logarithm, g_{A,lm} as a spline of the ratio
- * g_{A,lm} / g_{A,00}, with an exponential tail beyond the last node. Everything is built from values of rho (order 0)
- * on atom-centred grids (a product Gauss-Legendre by trapezoid rule on each sphere), and evaluated, with its first and
- * second derivatives, in closed form. The cartoon is cheap and smooth, and wrong by an amount that the search
+ * g_{A,lm} / g_{A,00}, with an exponential tail beyond the last node (the cartoon is continuous there; its gradient and
+ * Hessian are not in general, for the ratios stay at their last values). Everything is built from values of rho
+ * (order 0) on atom-centered grids (a product Gauss-Legendre by trapezoid rule on each sphere), and evaluated, with its
+ * first and second derivatives, in closed form. The cartoon is cheap, and wrong by an amount that the search
  * estimates by sampling; no reported result ever comes from it. The search uses it only to propose starting points
  * (Newton on the exact density decides every point) and to say where the exact search can be skipped.
  *
@@ -30,7 +31,7 @@
 #define QTAIM_CART_F_MIN       1e-290 /* the profile is not followed below this spherical average */
 #define QTAIM_CART_STOP_BELOW  1e-12 /* ... nor below this multiple of the density floor */
 #define QTAIM_CART_RMIN_SOURCE 1e-3  /* innermost radius, bohr, when the exponents of the basis are not known */
-#define QTAIM_CART_RMIN_PER_SQRT_ALPHA 0.02 /* innermost radius = this / sqrt(2 alpha_max) of the centre's primitives */
+#define QTAIM_CART_RMIN_PER_SQRT_ALPHA 0.02 /* innermost radius = this / sqrt(2 alpha_max) of the center's primitives */
 #define QTAIM_CART_KAPPA_MIN   1e-3
 #define QTAIM_CART_RC_PER_L    0.01  /* below this radius per l, g_lm is not f_lm / r^l but its value at the first node past it */
 #define QTAIM_CART_RHO_FLOOR   1e-10
@@ -292,7 +293,7 @@ static int32_t qtaim_cart_angular(int32_t lmax, int shifted, double *dir, double
 /* ------------------------------------------------------------------------------------------------------------ *
  * Becke's partition of unity, with size adjustment from the Bragg-Slater radii (Becke, J. Chem. Phys. 88, 2547,    *
  * 1988; Slater, J. Chem. Phys. 41, 3199, 1964, with Becke's 0.35 Angstrom for hydrogen; the table is the one of    *
- * PySCF, pyscf/data/radii.py, indexed by the nuclear charge, 0 for a centre without one). Only the ratios matter.  *
+ * PySCF, pyscf/data/radii.py, indexed by the nuclear charge, 0 for a center without one). Only the ratios matter.  *
  * Any partition of unity gives a valid cartoon; this one makes the pieces look like atoms.                          *
  * ------------------------------------------------------------------------------------------------------------ */
 
@@ -315,14 +316,16 @@ static const double qtaim_cart_bragg[131] = {
 typedef struct qtaim_cart_partition {
     int32_t       n;
     const double *xyz;
-    double       *rab; /* [n n] distances between the centres */
+    double       *rab; /* [n n] distances between the centers */
     double       *aab; /* [n n] size-adjustment parameter of the pair, antisymmetric */
 } qtaim_cart_partition;
 
 static double qtaim_cart_bragg_radius(double z)
 {
     if (!(z >= 0.0) || z > 130.5) return 1.75;
-    return qtaim_cart_bragg[(int)lround(z)];
+    const long k = lround(z); /* 130.5 rounds to 131, one past the end of the table */
+    if (k < 0 || k >= (long)(sizeof(qtaim_cart_bragg) / sizeof(qtaim_cart_bragg[0]))) return 1.75;
+    return qtaim_cart_bragg[k];
 }
 
 static int32_t qtaim_cart_partition_init(qtaim_cart_partition *p, int32_t n, const double *xyz, const double *Z)
@@ -342,7 +345,7 @@ static int32_t qtaim_cart_partition_init(qtaim_cart_partition *p, int32_t n, con
             const double dx = xyz[3 * b] - xyz[3 * a], dy = xyz[3 * b + 1] - xyz[3 * a + 1];
             const double dz = xyz[3 * b + 2] - xyz[3 * a + 2];
             const double r = sqrt(dx * dx + dy * dy + dz * dz);
-            if (!(r > 1e-8)) { /* the weights divide by the distance between centres */
+            if (!(r > 1e-8)) { /* the weights divide by the distance between centers */
                 free(p->rab);
                 free(p->aab);
                 p->rab = p->aab = NULL;
@@ -372,7 +375,7 @@ static void qtaim_cart_partition_free(qtaim_cart_partition *p)
 
 static inline double qtaim_cart_becke_f(double x) { return 1.5 * x - 0.5 * x * x * x; }
 
-/* The weight of centre a at x; work holds 2 n doubles */
+/* The weight of center a at x; work holds 2 n doubles */
 static double qtaim_cart_weight(const qtaim_cart_partition *p, const double x[3], int32_t a, double *work)
 {
     const int32_t n = p->n;
@@ -623,7 +626,7 @@ static void qtaim_cart_eval_point(const qtaim_cartoon *c, const double xyz[3], i
     if (order >= 2 && H) memcpy(H, h0, sizeof(h0));
 }
 
-/* The l = 0 part of the cartoon, the spherical average of each centre's share: positive, whatever lmax is */
+/* The l = 0 part of the cartoon, the spherical average of each center's share: positive, whatever lmax is */
 static double qtaim_cart_eval_spherical(const qtaim_cartoon *c, const double xyz[3])
 {
     double r0 = 0.0;
@@ -679,6 +682,11 @@ int32_t qtaim_cartoon_eval(const qtaim_cartoon *c, qtaim_int n_pts, const double
         if (!qtaim_all_finite(xyz + 3 * i, 3)) return QTAIM_ERR_ARG;
         qtaim_cart_eval_point(c, xyz + 3 * i, deriv_order, rho_out + i, deriv_order >= 1 ? grad_out + 3 * i : NULL,
                               deriv_order >= 2 ? hess_out + 9 * i : NULL);
+        /* a point so far out that its squared distance overflows has values that are not numbers */
+        if (!isfinite(rho_out[i]) || (deriv_order >= 1 && !qtaim_all_finite(grad_out + 3 * i, 3)) ||
+            (deriv_order >= 2 && !qtaim_all_finite(hess_out + 9 * i, 9))) {
+            return QTAIM_ERR_RANGE;
+        }
     }
     return QTAIM_OK;
 }
@@ -705,7 +713,7 @@ int32_t qtaim_cartoon_as_source(const qtaim_cartoon *c, qtaim_density_source *so
 }
 
 /* ------------------------------------------------------------------------------------------------------------ *
- * Build: sample rho (order 0) on atom-centred shells, project on the harmonics, fit the splines                    *
+ * Build: sample rho (order 0) on atom-centered shells, project on the harmonics, fit the splines                    *
  * ------------------------------------------------------------------------------------------------------------ */
 
 typedef struct qtaim_cart_job {
@@ -718,7 +726,9 @@ typedef struct qtaim_cart_job {
     const int32_t *item_atom;      /* work list of this batch */
     const int32_t *item_node;
     double        *f;              /* [n_atoms n_max nlm] */
-    int32_t       *status;         /* per item */
+    int32_t       *status;         /* per item: the status of the density callback (0 for none) */
+    int64_t       *calls;          /* per item: the calls of the callback that were made */
+    char          *oom;            /* per item: 1 when the worker could not allocate (not a failure of the callback) */
 } qtaim_cart_job;
 
 static void qtaim_cart_sample_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
@@ -732,8 +742,11 @@ static void qtaim_cart_sample_worker(qtaim_int begin, qtaim_int end, int32_t tid
     double *work = (double *)malloc((size_t)(2 * n) * sizeof(double));
     double *val = (double *)malloc((size_t)jb->n_ang * sizeof(double));
     for (qtaim_int k = begin; k < end; ++k) {
+        jb->calls[k] = 0;
+        jb->oom[k] = 0;
         if (!scratch || !work || !val) {
             jb->status[k] = QTAIM_ERR_NOMEM;
+            jb->oom[k] = 1; /* the library's own failure, whatever status a callback may return */
             continue;
         }
         const int32_t A = jb->item_atom[k], i = jb->item_node[k];
@@ -743,6 +756,7 @@ static void qtaim_cart_sample_worker(qtaim_int begin, qtaim_int end, int32_t tid
             const double x[3] = {jb->xyz[3 * A] + rad * jb->dir[3 * j], jb->xyz[3 * A + 1] + rad * jb->dir[3 * j + 1],
                                  jb->xyz[3 * A + 2] + rad * jb->dir[3 * j + 2]};
             double rho = 0.0;
+            ++jb->calls[k];
             st = jb->src->eval(jb->src->user, x, 0, scratch, &rho, NULL, NULL);
             if (st == QTAIM_OK && !isfinite(rho)) st = QTAIM_ERR_RANGE;
             if (st == QTAIM_OK) val[j] = qtaim_cart_weight(jb->part, x, A, work) * rho;
@@ -788,7 +802,9 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
     qtaim_cart_partition part = {0, NULL, NULL, NULL};
     double *dir = NULL, *wang = NULL, *Y = NULL, *r = NULL, *f = NULL, *rho0 = NULL, *scratch0 = NULL;
     int32_t *nr = NULL, *item_atom = NULL, *item_node = NULL, *istat = NULL, *n_max_a = NULL;
-    char *done = NULL;
+    double *ratio_a = NULL, *rmax_a = NULL;
+    int64_t *icalls = NULL;
+    char *done = NULL, *ioom = NULL;
     int32_t rc = QTAIM_OK;
     if (!c) { *status = QTAIM_ERR_NOMEM; return NULL; }
     rc = qtaim_cart_tables(c, lmax);
@@ -823,15 +839,17 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
         }
     }
 
-    /* radii of the nodes: r_i = r_min q^i up to the farthest corner of the search box (and a tail beyond) */
+    /* radii of the nodes of each center: r_i = r_min q^i, the last one on the nearest face of the search box at most */
     const double lq = log(sp->ratio);
     n_max_a = (int32_t *)calloc((size_t)n_atoms, sizeof(int32_t));
+    ratio_a = (double *)calloc((size_t)n_atoms, sizeof(double));
+    rmax_a = (double *)calloc((size_t)n_atoms, sizeof(double));
     rho0 = (double *)calloc((size_t)n_atoms, sizeof(double));
     nr = (int32_t *)calloc((size_t)n_atoms, sizeof(int32_t));
     done = (char *)calloc((size_t)n_atoms, 1);
     scratch0 = qtaim_cps_scratch_new(src);
-    if (!n_max_a || !rho0 || !nr || !done || !scratch0) { rc = QTAIM_ERR_NOMEM; goto fail; }
-    /* the density is not asked for beyond the search box: a sphere about a centre reaches at most to the nearest face */
+    if (!n_max_a || !ratio_a || !rmax_a || !rho0 || !nr || !done || !scratch0) { rc = QTAIM_ERR_NOMEM; goto fail; }
+    /* the density is not asked for beyond the search box: a sphere about a center reaches at most to the nearest face */
     double box_lo[3], box_hi[3];
     for (int i = 0; i < 3; ++i) {
         double lo = c->xyz[i], hi = c->xyz[i];
@@ -847,10 +865,17 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
         double rmax = 1e300;
         for (int i = 0; i < 3; ++i) rmax = fmin(rmax, fmin(c->xyz[3 * A + i] - box_lo[i], box_hi[i] - c->xyz[3 * A + i]));
         const double rmin = sp->r_min ? sp->r_min[A] : QTAIM_CART_RMIN_SOURCE;
-        double nn = ceil(log(rmax / rmin) / lq) + 1.0;
-        if (!(nn >= (double)QTAIM_CART_MIN_RNODES)) nn = (double)QTAIM_CART_MIN_RNODES;
+        /* a box that does not reach twice the innermost radius holds no shells to speak of */
+        if (!(rmax >= 2.0 * rmin)) { rc = QTAIM_ERR_RANGE; goto fail; }
+        double q = sp->ratio, nn = ceil(log(rmax / rmin) / lq) + 1.0;
+        if (!(nn >= (double)QTAIM_CART_MIN_RNODES)) { /* a small box: the least number of shells, at a finer ratio */
+            nn = (double)QTAIM_CART_MIN_RNODES;
+            q = pow(rmax / rmin, 1.0 / (nn - 1.0));
+        }
         if (nn > (double)QTAIM_CART_MAX_RNODES) { rc = QTAIM_ERR_RANGE; goto fail; }
         n_max_a[A] = (int32_t)nn;
+        ratio_a[A] = q;
+        rmax_a[A] = rmax;
         if (n_max_a[A] > n_max) n_max = n_max_a[A];
     }
     r = (double *)malloc((size_t)n_atoms * (size_t)n_max * sizeof(double));
@@ -858,25 +883,32 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
     item_atom = (int32_t *)malloc((size_t)n_atoms * QTAIM_CART_BATCH * sizeof(int32_t));
     item_node = (int32_t *)malloc((size_t)n_atoms * QTAIM_CART_BATCH * sizeof(int32_t));
     istat = (int32_t *)malloc((size_t)n_atoms * QTAIM_CART_BATCH * sizeof(int32_t));
-    if (!r || !f || !item_atom || !item_node || !istat) { rc = QTAIM_ERR_NOMEM; goto fail; }
+    icalls = (int64_t *)malloc((size_t)n_atoms * QTAIM_CART_BATCH * sizeof(int64_t));
+    ioom = (char *)malloc((size_t)n_atoms * QTAIM_CART_BATCH);
+    if (!r || !f || !item_atom || !item_node || !istat || !icalls || !ioom) { rc = QTAIM_ERR_NOMEM; goto fail; }
     for (int32_t A = 0; A < n_atoms; ++A) {
         const double rmin = sp->r_min ? sp->r_min[A] : QTAIM_CART_RMIN_SOURCE;
-        for (int32_t i = 0; i < n_max; ++i) r[(qtaim_int)A * n_max + i] = rmin * pow(sp->ratio, (double)i);
+        for (int32_t i = 0; i < n_max; ++i) r[(qtaim_int)A * n_max + i] = rmin * pow(ratio_a[A], (double)i);
+        double *last = &r[(qtaim_int)A * n_max + n_max_a[A] - 1];
+        *last = fmin(*last, rmax_a[A]); /* the last shell lies on the face of the box at most, never beyond it */
     }
 
-    /* the value of rho at each centre */
+    /* the value of rho at each center */
     for (int32_t A = 0; A < n_atoms; ++A) {
         int32_t st = src->eval(src->user, &c->xyz[3 * A], 0, scratch0, &rho0[A], NULL, NULL);
         if (st == QTAIM_OK && !isfinite(rho0[A])) st = QTAIM_ERR_RANGE;
         ++*n_eval;
         if (st != QTAIM_OK) { *src_status = st; rc = (st > 0) ? QTAIM_ERR_ARG : st; goto fail; }
+        /* the logarithm of the spherical part is splined, and the ratios of the other parts to it: a density that is
+         * not positive at a center, a node of it, is not a cartoon that this construction can hold */
+        if (!(rho0[A] > 0.0)) { rc = QTAIM_ERR_RANGE; goto fail; }
     }
 
     qtaim_cart_job jb;
     memset(&jb, 0, sizeof(jb));
     jb.src = src; jb.part = &part; jb.nlm = nlm; jb.n_ang = n_ang; jb.n_max = n_max;
     jb.dir = dir; jb.wang = wang; jb.Y = Y; jb.r = r; jb.xyz = c->xyz;
-    jb.item_atom = item_atom; jb.item_node = item_node; jb.f = f; jb.status = istat;
+    jb.item_atom = item_atom; jb.item_node = item_node; jb.f = f; jb.status = istat; jb.calls = icalls; jb.oom = ioom;
     const double f_stop = fmax(QTAIM_CART_F_MIN, sp->rho_floor * QTAIM_CART_STOP_BELOW);
     for (int32_t first = 0; first < n_max; first += QTAIM_CART_BATCH) {
         qtaim_int ni = 0;
@@ -890,12 +922,13 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
         }
         if (ni == 0) break;
         qtaim_parallel_for(ctx, ni, qtaim_cart_sample_worker, &jb);
-        *n_eval += ni * n_ang;
+        /* every call that was made, whether or not an item failed (the workers have all finished) */
+        for (qtaim_int k = 0; k < ni; ++k) *n_eval += icalls[k];
         for (qtaim_int k = 0; k < ni; ++k) {
+            if (ioom[k]) { rc = QTAIM_ERR_NOMEM; goto fail; }
             if (istat[k] != QTAIM_OK) {
-                rc = istat[k];
-                if (rc != QTAIM_ERR_NOMEM) *src_status = rc;
-                if (rc > 0) rc = QTAIM_ERR_ARG;
+                *src_status = istat[k];
+                rc = (istat[k] > 0) ? QTAIM_ERR_ARG : istat[k];
                 goto fail;
             }
         }
@@ -962,8 +995,8 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
             }
             if (first_valid < 0) first_valid = nr[A] - 1;
             for (int32_t i = 0; i < first_valid; ++i) gl[i] = gl[first_valid];
-            y[0] = gl[0] / g00[0];
             for (int32_t i = 0; i < nr[A]; ++i) y[i + 1] = gl[i] / g00[i + 1];
+            y[0] = y[1]; /* the ratio at the center is that at the first node: the density at the center is not divided by */
             free(gl);
             rc = qtaim_cart_spline(N, tn, y, cf + 4 * (qtaim_int)lm * N);
             if (rc != QTAIM_OK) { free(y); free(g00); goto fail; }
@@ -974,6 +1007,7 @@ static qtaim_cartoon *qtaim_cart_build(qtaim_ctx *ctx, const qtaim_density_sourc
     qtaim_cart_partition_free(&part);
     free(dir); free(wang); free(Y); free(r); free(f); free(rho0); free(scratch0);
     free(nr); free(item_atom); free(item_node); free(istat); free(n_max_a); free(done);
+    free(icalls); free(ioom); free(ratio_a); free(rmax_a);
     return c;
 
 fail:
@@ -981,6 +1015,7 @@ fail:
     qtaim_cart_partition_free(&part);
     free(dir); free(wang); free(Y); free(r); free(f); free(rho0); free(scratch0);
     free(nr); free(item_atom); free(item_node); free(istat); free(n_max_a); free(done);
+    free(icalls); free(ioom); free(ratio_a); free(rmax_a);
     qtaim_cartoon_destroy(c);
     return NULL;
 }
@@ -1003,7 +1038,9 @@ static int32_t qtaim_cart_spec_from_options(const qtaim_cartoon_options *o, qtai
 
 static int32_t qtaim_cart_check_source(const qtaim_density_source *src)
 {
-    if (!src || !src->eval || src->n_scratch < 0 || src->n_centers < 1 || !src->center_xyz) return QTAIM_ERR_ARG;
+    /* the arguments of the exact search, and a bound on the coordinates of the centers */
+    const int32_t rc = qtaim_cps_check_source(src);
+    if (rc != QTAIM_OK) return rc;
     for (qtaim_int i = 0; i < 3 * (qtaim_int)src->n_centers; ++i) {
         if (!(fabs(src->center_xyz[i]) <= QTAIM_COORD_MAX)) return QTAIM_ERR_ARG;
     }
@@ -1033,7 +1070,7 @@ static int32_t qtaim_cart_wfn_eval(void *user, const double xyz[3], int32_t deri
     return QTAIM_OK;
 }
 
-/* the innermost radius of a centre from the tightest primitive on it */
+/* the innermost radius of a center from the tightest primitive on it */
 static void qtaim_cart_wfn_rmin(const qtaim_wfn *wfn, double *r_min)
 {
     for (int32_t A = 0; A < wfn->n_atoms; ++A) {
@@ -1100,6 +1137,7 @@ typedef struct qtaim_cart_valid {
     double   *rho;  /* exact density */
     double   *grad; /* [3 n] exact gradient */
     int32_t  *status;
+    char     *oom;  /* 1 where the worker could not allocate: that point's density was not asked for */
     const qtaim_density_source *src;
 } qtaim_cart_valid;
 
@@ -1109,8 +1147,10 @@ static void qtaim_cart_valid_worker(qtaim_int begin, qtaim_int end, int32_t tid,
     qtaim_cart_valid *v = (qtaim_cart_valid *)arg;
     double *scratch = qtaim_cps_scratch_new(v->src);
     for (qtaim_int i = begin; i < end; ++i) {
+        v->oom[i] = 0;
         if (!scratch) {
             v->status[i] = QTAIM_ERR_NOMEM;
+            v->oom[i] = 1;
             continue;
         }
         double H[9];
@@ -1130,19 +1170,20 @@ static void qtaim_cart_valid_free(qtaim_cart_valid *v)
     free(v->rho);
     free(v->grad);
     free(v->status);
+    free(v->oom);
     memset(v, 0, sizeof(*v));
 }
 
-/* One point at the geometric mean of every pair of neighbouring nodes of every centre, in each direction of the rule that
+/* One point at the geometric mean of every pair of neighboring nodes of every center, in each direction of the rule that
  * is shifted against the one of the build, along the six coordinate half-axes, and towards and away from each of the six
- * nearest other centres: the critical points of a molecule lie on its axes of symmetry and on the lines through its
- * centres (a maximum behind the end atom of a chain, the bond points between), which the shifted rule does not reach */
-#define QTAIM_CART_NEIGHBOURS 6
+ * nearest other centers: the critical points of a molecule lie on its axes of symmetry and on the lines through its
+ * centers (a maximum behind the end atom of a chain, the bond points between), which the shifted rule does not reach */
+#define QTAIM_CART_NEIGHBORS 6
 
 static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid *v)
 {
     const int32_t n_ang = c->n_angular, nat = c->n_atoms;
-    const int32_t n_pair = (nat - 1 < QTAIM_CART_NEIGHBOURS) ? nat - 1 : QTAIM_CART_NEIGHBOURS;
+    const int32_t n_pair = (nat - 1 < QTAIM_CART_NEIGHBORS) ? nat - 1 : QTAIM_CART_NEIGHBORS;
     const int32_t n_dir = n_ang + 6 + 2 * n_pair;
     static const double axes[6][3] = {{1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, -1.0}};
     double *dir = (double *)malloc((size_t)(3 * n_dir) * sizeof(double));
@@ -1156,7 +1197,8 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
     v->rho = (double *)malloc((size_t)n * sizeof(double));
     v->grad = (double *)malloc((size_t)(3 * n) * sizeof(double));
     v->status = (int32_t *)malloc((size_t)n * sizeof(int32_t));
-    if (!dir || !w || !near || !near_d || !v->x || !v->rho || !v->grad || !v->status) {
+    v->oom = (char *)calloc((size_t)n + 1, 1);
+    if (!dir || !w || !near || !near_d || !v->x || !v->rho || !v->grad || !v->status || !v->oom) {
         free(dir);
         free(w);
         free(near);
@@ -1168,7 +1210,7 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
     memcpy(dir + 3 * n_ang, axes, sizeof(axes));
     qtaim_int k = 0;
     for (int32_t A = 0; A < nat; ++A) {
-        /* the nearest other centres, by distance and then by index */
+        /* the nearest other centers, by distance and then by index */
         int32_t m = 0;
         for (int32_t B = 0; B < nat; ++B) {
             if (B == A) continue;
@@ -1279,7 +1321,7 @@ static void qtaim_cart_error_stats(const qtaim_cartoon *c, const qtaim_cart_vali
     }
 }
 
-/* The length by decade for the zone: the neighbouring decades count, and a decade without sample takes the
+/* The length by decade for the zone: the neighboring decades count, and a decade without sample takes the
  * nearest one that has one */
 static void qtaim_cart_zone_lengths(const double *by_bin, double factor, double *length)
 {
@@ -1325,7 +1367,7 @@ typedef struct qtaim_cart_graph {
 
 /* The steepest ascent (sgn = +1) or descent (sgn = -1) of the cartoon from x0 + d0 dir, in steps of at most hmax,
  * shortened near the stop points. It returns the index of the stop point within whose radius it comes, -2 when it goes
- * farther than rfar from every centre or (for the descent) below rho_stop, and -1 when it stalls or runs out of steps */
+ * farther than rfar from every center or (for the descent) below rho_stop, and -1 when it stalls or runs out of steps */
 static int32_t qtaim_cart_trace(const qtaim_cartoon *c, const double x0[3], const double dir[3], double sgn, double d0,
                                 int32_t nstop, const double *stop_xyz, const double *stop_rad, double hmax,
                                 int32_t max_steps, double rfar, double rho_stop)
@@ -1553,9 +1595,12 @@ typedef struct qtaim_cart_refine_job {
     const double               *lo, *hi;
     const double               *seed;  /* [3 n] */
     double                     *xyz;   /* [3 n] refined */
-    int32_t                    *state; /* 1 converged, 0 not, < 0 failure */
+    int32_t                    *state; /* 1 converged, 0 not, -1 the density callback failed, QTAIM_CART_REFINE_OOM */
     int64_t                    *n_eval;
+    int32_t                    *src_status; /* the status that the callback returned, where it failed */
 } qtaim_cart_refine_job;
+
+#define QTAIM_CART_REFINE_OOM (-2) /* the worker could not allocate: the library's own failure */
 
 static void qtaim_cart_refine_worker(qtaim_int begin, qtaim_int end, int32_t tid, void *arg)
 {
@@ -1564,12 +1609,13 @@ static void qtaim_cart_refine_worker(qtaim_int begin, qtaim_int end, int32_t tid
     double *scratch = qtaim_cps_scratch_new(jb->src);
     for (qtaim_int i = begin; i < end; ++i) {
         jb->n_eval[i] = 0;
+        jb->src_status[i] = 0;
         if (!scratch) {
-            jb->state[i] = QTAIM_ERR_NOMEM;
+            jb->state[i] = QTAIM_CART_REFINE_OOM;
             continue;
         }
         jb->state[i] = qtaim_cps_refine_point(jb->src, jb->rho_floor, jb->lo, jb->hi, &jb->seed[3 * i], scratch,
-                                              &jb->xyz[3 * i], &jb->n_eval[i]);
+                                              &jb->xyz[3 * i], &jb->n_eval[i], &jb->src_status[i]);
     }
     free(scratch);
 }
@@ -1724,7 +1770,7 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
     val.src = src;
     qtaim_cp *cand = NULL, *zcps = NULL;
     double *seed = NULL, *ref = NULL, *extra = NULL, *s_exact = NULL, *s_cart = NULL, *vcart = NULL, *geps = NULL;
-    int32_t *rst = NULL, *gflag = NULL;
+    int32_t *rst = NULL, *rsrc = NULL, *gflag = NULL;
     int64_t *rev = NULL;
     qtaim_cart_zone *zone = NULL;
     qtaim_cart_graph gr;
@@ -1741,10 +1787,14 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
     rc = qtaim_cart_valid_points(c, &val);
     if (rc != QTAIM_OK) goto cleanup;
     qtaim_parallel_for(ctx, val.n, qtaim_cart_valid_worker, &val);
-    crep.n_eval_validation = val.n;
+    for (qtaim_int i = 0; i < val.n; ++i) crep.n_eval_validation += val.oom[i] ? 0 : 1; /* the calls that were made */
     for (qtaim_int i = 0; i < val.n; ++i) {
+        if (val.oom[i]) {
+            rc = QTAIM_ERR_NOMEM;
+            goto cleanup;
+        }
         if (val.status[i] != QTAIM_OK) {
-            rc = (val.status[i] == QTAIM_ERR_NOMEM) ? val.status[i] : qtaim_cart_source_failure(report, val.status[i]);
+            rc = qtaim_cart_source_failure(report, val.status[i]);
             goto cleanup;
         }
     }
@@ -1772,7 +1822,8 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
         break;
     }
     if (rc == QTAIM_ERR_NOMEM) goto cleanup;
-    if (!(rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE || rc == QTAIM_ERR_RANGE)) {
+    /* a cartoon that gives a value that is not finite has failed to be a cartoon: that is no result of its search */
+    if ((crp.status_flags & QTAIM_CPS_SOURCE_FAILED) || !(rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE || rc == QTAIM_ERR_RANGE)) {
         crep.fallback = 1;
         crep.fallback_reason = QTAIM_CARTOON_FALLBACK_BUILD;
         rc = QTAIM_OK;
@@ -1786,18 +1837,24 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
     ref = (double *)malloc((size_t)(3 * (n_cand + 1)) * sizeof(double));
     rst = (int32_t *)malloc((size_t)(n_cand + 1) * sizeof(int32_t));
     rev = (int64_t *)malloc((size_t)(n_cand + 1) * sizeof(int64_t));
-    if (!seed || !ref || !rst || !rev) { rc = QTAIM_ERR_NOMEM; goto cleanup; }
+    rsrc = (int32_t *)malloc((size_t)(n_cand + 1) * sizeof(int32_t));
+    if (!seed || !ref || !rst || !rev || !rsrc) { rc = QTAIM_ERR_NOMEM; goto cleanup; }
     for (int32_t k = 0; k < n_cand; ++k) memcpy(&seed[3 * k], cand[k].xyz, 3 * sizeof(double));
     {
         qtaim_cart_refine_job rj;
         rj.src = src; rj.rho_floor = rho_floor; rj.lo = box_lo; rj.hi = box_hi; rj.seed = seed; rj.xyz = ref;
-        rj.state = rst; rj.n_eval = rev;
+        rj.state = rst; rj.n_eval = rev; rj.src_status = rsrc;
         qtaim_parallel_for(ctx, n_cand, qtaim_cart_refine_worker, &rj);
     }
+    /* every call that was made, whether or not a candidate before it failed (the workers have all finished) */
+    for (int32_t k = 0; k < n_cand; ++k) crep.n_eval_refine += rev[k];
     for (int32_t k = 0; k < n_cand; ++k) {
-        crep.n_eval_refine += rev[k];
+        if (rst[k] == QTAIM_CART_REFINE_OOM) {
+            rc = QTAIM_ERR_NOMEM;
+            goto cleanup;
+        }
         if (rst[k] < 0) {
-            rc = (rst[k] == QTAIM_ERR_NOMEM) ? rst[k] : qtaim_cart_source_failure(report, rst[k]);
+            rc = qtaim_cart_source_failure(report, rsrc[k]);
             goto cleanup;
         }
         if (rst[k] == 1) ++n_ref;
@@ -1943,7 +2000,7 @@ cleanup:
 finish:
     crep.n_eval_total = crep.n_eval_build + crep.n_eval_validation + crep.n_eval_refine + crep.n_eval_zone + crep.n_eval_fallback;
     {
-        void *bufs[] = {cand, zcps, seed, ref, extra, s_exact, s_cart, vcart, geps, rst, gflag, rev, zone, err};
+        void *bufs[] = {cand, zcps, seed, ref, extra, s_exact, s_cart, vcart, geps, rst, rsrc, gflag, rev, zone, err};
         qtaim_cart_search_free(bufs, (int)(sizeof(bufs) / sizeof(bufs[0])));
     }
     qtaim_cart_valid_free(&val);

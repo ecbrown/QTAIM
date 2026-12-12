@@ -26,6 +26,14 @@
 
 #define MAXCP 128
 
+/* the running maximum of a difference, which must be a number: fmax would drop one that is not */
+#define ACCUM(var, expr, what)                                  \
+    do {                                                        \
+        const double acc_ = (expr);                             \
+        CHECK(isfinite(acc_), "%s is not a number", (what));    \
+        if (acc_ > (var)) (var) = acc_;                         \
+    } while (0)
+
 #define CHECK(cond, ...)                      \
     do {                                      \
         if (!(cond)) {                        \
@@ -126,9 +134,9 @@ static int test_analytic(void)
             double rho, g[3], H[9], rc, gc[3], Hc[9];
             quad_eval((void *)&QUAD, &xyz[3 * i], 2, NULL, &rho, g, H);
             CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 2, &rc, gc, Hc) == QTAIM_OK, "analytic: evaluation");
-            e0 = fmax(e0, fabs(rho - rc));
-            for (int k = 0; k < 3; ++k) e1 = fmax(e1, fabs(g[k] - gc[k]));
-            for (int k = 0; k < 9; ++k) e2 = fmax(e2, fabs(H[k] - Hc[k]));
+            ACCUM(e0, fabs(rho - rc), "analytic: the error of the value");
+            for (int k = 0; k < 3; ++k) ACCUM(e1, fabs(g[k] - gc[k]), "analytic: the error of the gradient");
+            for (int k = 0; k < 9; ++k) ACCUM(e2, fabs(H[k] - Hc[k]), "analytic: the error of the Hessian");
         }
         printf("analytic lmax %d: sup |rho err| %.2e, |grad err| %.2e, |hess err| %.2e\n", lmax, e0, e1, e2);
         if (lmax >= 2) {
@@ -154,7 +162,7 @@ static int test_derivatives(qtaim_ctx *ctx)
     enum { N = 150 };
     static double xyz[3 * N];
     points(N, xyz);
-    for (int i = 0; i < N; ++i) { /* the sequence is centred on the origin; the oxygen is at z = 0.2217 */
+    for (int i = 0; i < N; ++i) { /* the sequence is centered on the origin; the oxygen is at z = 0.2217 */
         xyz[3 * i + 2] += 0.2217;
     }
     static const double bound_rho[4] = {0.3, 0.25, 0.1, 0.07};
@@ -170,8 +178,8 @@ static int test_derivatives(qtaim_ctx *ctx)
         for (int i = 0; i < N; ++i) {
             double rc, gc[3];
             CHECK(qtaim_cartoon_eval(c, 1, &xyz[3 * i], 1, &rc, gc, NULL) == QTAIM_OK, "derivatives: evaluation");
-            er = fmax(er, fabs(rc - rho_exact[i]));
-            for (int k = 0; k < 3; ++k) egrad = fmax(egrad, fabs(gc[k] - grad_exact[3 * i + k]));
+            ACCUM(er, fabs(rc - rho_exact[i]), "derivatives: the error of the value");
+            for (int k = 0; k < 3; ++k) ACCUM(egrad, fabs(gc[k] - grad_exact[3 * i + k]), "derivatives: the error of the gradient");
         }
         printf("water lmax %d: sup |rho - rho~| %.3e, sup |grad rho - grad rho~| %.3e\n", lmax, er, egrad);
         CHECK(er <= bound_rho[lmax] && egrad <= bound_grad[lmax], "derivatives: lmax %d error %.3e %.3e above %.2f %.1f", lmax, er, egrad,
@@ -190,8 +198,11 @@ static int test_derivatives(qtaim_ctx *ctx)
                 double rp, rm, gp[3], gm[3];
                 qtaim_cartoon_eval(c, 1, xp, 1, &rp, gp, NULL);
                 qtaim_cartoon_eval(c, 1, xm, 1, &rm, gm, NULL);
-                eg = fmax(eg, fabs((rp - rm) / (2 * h) - g[k]) / fmax(1e-3, fabs(g[k])));
-                for (int j = 0; j < 3; ++j) eh = fmax(eh, fabs((gp[j] - gm[j]) / (2 * h) - H[3 * j + k]) / fmax(1e-3, fabs(H[3 * j + k])));
+                ACCUM(eg, fabs((rp - rm) / (2 * h) - g[k]) / fmax(1e-3, fabs(g[k])), "derivatives: the difference of the gradient");
+                for (int j = 0; j < 3; ++j) {
+                    ACCUM(eh, fabs((gp[j] - gm[j]) / (2 * h) - H[3 * j + k]) / fmax(1e-3, fabs(H[3 * j + k])),
+                          "derivatives: the difference of the Hessian");
+                }
             }
         }
         printf("derivatives lmax %d: relative difference from central differences: gradient %.1e, Hessian %.1e\n", lmax, eg, eh);
@@ -334,7 +345,7 @@ static int test_determinism(void)
     }
     /* the cartoon itself */
     qtaim_cartoon *c[3];
-    static double v[3][4 * 40];
+    static double v[3][40], g[3][3 * 40], H[3][9 * 40];
     double x[3 * 40];
     points(40, x);
     for (int k = 0; k < 3; ++k) {
@@ -342,12 +353,13 @@ static int test_determinism(void)
         c[k] = qtaim_cartoon_build_wfn(ctx, w, &co, NULL);
         qtaim_ctx_destroy(ctx);
         CHECK(c[k], "determinism: build");
-        double g[3 * 40], H[9 * 40];
-        qtaim_cartoon_eval(c[k], 40, x, 2, v[k], g, H);
+        CHECK(qtaim_cartoon_eval(c[k], 40, x, 2, v[k], g[k], H[k]) == QTAIM_OK, "determinism: evaluation");
         qtaim_cartoon_destroy(c[k]);
     }
-    CHECK(memcmp(v[0], v[1], 40 * sizeof(double)) == 0 && memcmp(v[0], v[2], 40 * sizeof(double)) == 0,
-          "determinism: the cartoon depends on the thread count");
+    for (int k = 1; k < 3; ++k) {
+        CHECK(memcmp(v[0], v[k], sizeof(v[0])) == 0 && memcmp(g[0], g[k], sizeof(g[0])) == 0 && memcmp(H[0], H[k], sizeof(H[0])) == 0,
+              "determinism: the values, gradients or Hessians of the cartoon depend on the thread count (%d)", (int)threads[k]);
+    }
     qtaim_wfn_destroy(w);
     return 0;
 }
@@ -402,11 +414,16 @@ static int test_args(qtaim_ctx *ctx)
  * gives, in the seeded search, in the fallback and in the exact search alone.                                        *
  * ---------------------------------------------------------------------------------------------------------------- */
 
+enum { CUBE_OK = 0, CUBE_FAIL_ALL, CUBE_FAIL_SHELLS, CUBE_FAIL_ORDER2, CUBE_FAIL_AT, CUBE_NAN_ORDER0 };
+
 typedef struct cube_model {
-    double xyz[24];
-    double alpha;
-    long   calls;
-    int    fail;
+    double  xyz[24];
+    double  alpha;
+    long    calls;
+    int     count;       /* count the calls: only where the context is serial, so that no two calls overlap */
+    int     mode;        /* what fails, if anything */
+    int32_t code;        /* the status of a failure */
+    double  fail_xyz[3]; /* for CUBE_FAIL_AT: the point at which the order 2 call fails */
 } cube_model;
 
 static int32_t cube_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double grad[3],
@@ -414,8 +431,19 @@ static int32_t cube_eval(void *user, const double x[3], int32_t order, double *s
 {
     cube_model *m = (cube_model *)user;
     (void)scratch;
-    ++m->calls;
-    if (m->fail) return QTAIM_ERR_RANGE;
+    if (m->count) ++m->calls;
+    if (m->mode != CUBE_OK) {
+        int at_center = 0;
+        for (int a = 0; a < 8; ++a) at_center |= (memcmp(x, &m->xyz[3 * a], 3 * sizeof(double)) == 0);
+        if (m->mode == CUBE_FAIL_ALL) return m->code;
+        if (m->mode == CUBE_FAIL_SHELLS && order == 0 && !at_center) return m->code;
+        if (m->mode == CUBE_FAIL_ORDER2 && order == 2) return m->code;
+        if (m->mode == CUBE_FAIL_AT && order == 2 && memcmp(x, m->fail_xyz, 3 * sizeof(double)) == 0) return m->code;
+        if (m->mode == CUBE_NAN_ORDER0 && order == 0 && !at_center) {
+            *rho = NAN;
+            return QTAIM_OK;
+        }
+    }
     *rho = 0.0;
     if (order >= 2) {
         memset(grad, 0, 3 * sizeof(double));
@@ -448,6 +476,7 @@ static void cube_setup(cube_model *m, qtaim_density_source *src)
         m->xyz[3 * i + 2] = (i & 1) ? 1.3 : -1.3;
     }
     m->alpha = 0.6;
+    m->code = QTAIM_ERR_RANGE;
     memset(src, 0, sizeof(*src));
     src->eval = cube_eval;
     src->user = m;
@@ -461,6 +490,7 @@ static int test_counts(void)
     cube_model m;
     qtaim_density_source src;
     cube_setup(&m, &src);
+    m.count = 1;
     static qtaim_cp ex[MAXCP], sd[MAXCP];
     qtaim_cp_search_report rex, rsd;
     qtaim_cartoon_report cex, csd;
@@ -487,7 +517,7 @@ static int test_counts(void)
     CHECK(csd.n_eval_total == m.calls && csd.n_eval_fallback > 0 && csd.n_eval_zone > 0,
           "counts: high floor: counted %lld, callback called %ld", (long long)csd.n_eval_total, m.calls);
     /* a callback that fails: the status, and the flag of a failed source, as the exact search gives them */
-    m.fail = 1;
+    m.mode = CUBE_FAIL_ALL;
     rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
     CHECK(rc == QTAIM_ERR_RANGE && rsd.status_flags == QTAIM_CPS_SOURCE_FAILED && rsd.source_status == QTAIM_ERR_RANGE &&
               rsd.n_written == 0,
@@ -545,6 +575,636 @@ static int test_source(qtaim_ctx *ctx)
     CHECK(rc == QTAIM_ERR_RANGE && (rfew.status_flags & QTAIM_CPS_TRUNCATED) && rfew.n_written == 5 && rfew.n_found == 27 &&
               rfew.euler == 1,
           "source: truncation: rc %d written %d found %d", (int)rc, (int)rfew.n_written, (int)rfew.n_found);
+    for (int i = 0; i < 5; ++i) {
+        int in_exact = 0, repeated = 0;
+        for (int j = 0; j < rex.n_written; ++j) in_exact += same_point(&few[i], &ex[j]);
+        for (int j = 0; j < i; ++j) repeated += same_point(&few[i], &few[j]);
+        CHECK(in_exact == 1 && repeated == 0, "source: truncation: point %d is %d times in the exact inventory, %d times before", i,
+              in_exact, repeated);
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * Failures of the density callback: the status and the flag that the exact search gives, and the count of calls      *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* the search of the cube with a callback that fails in one way, on a serial context: the status of the search is the
+ * callback's (QTAIM_ERR_ARG for a positive one), the report says that the source failed and with which status, and the
+ * calls counted are the calls made, whichever phase failed and whatever the callback returned (a callback may return
+ * QTAIM_ERR_NOMEM: that is its status, not an allocation of the library) */
+static int failure_case(qtaim_ctx *ctx, cube_model *m, const qtaim_density_source *src, const char *label, int mode,
+                        int32_t code, const qtaim_cartoon_options *co)
+{
+    static qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    qtaim_cartoon_report crep;
+    memset(&rep, 0, sizeof(rep));
+    memset(&crep, 0, sizeof(crep));
+    m->mode = mode;
+    m->code = code;
+    m->calls = 0;
+    const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, src, NULL, co, MAXCP, cps, &rep, &crep);
+    m->mode = 0;
+    const int32_t want = (code < 0) ? code : QTAIM_ERR_ARG;
+    CHECK(rc == want, "failures: %s, status %d: returned %d, not %d", label, (int)code, (int)rc, (int)want);
+    CHECK((rep.status_flags & QTAIM_CPS_SOURCE_FAILED) && rep.source_status == code && rep.n_written == 0,
+          "failures: %s, status %d: flags %d, source status %d, %d points", label, (int)code, (int)rep.status_flags,
+          (int)rep.source_status, (int)rep.n_written);
+    CHECK(crep.n_eval_total == m->calls, "failures: %s, status %d: counted %lld calls, the callback made %ld", label, (int)code,
+          (long long)crep.n_eval_total, m->calls);
+    CHECK(crep.used == 0, "failures: %s: the report says that the cartoon was used", label);
+    return 0;
+}
+
+static int test_failures(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    cube_model m;
+    qtaim_density_source src;
+    cube_setup(&m, &src);
+    m.count = 1;
+    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    /* the first point of the cartoon's own critical points: the refinement of the first candidate fails there */
+    {
+        int32_t st = 0;
+        qtaim_cartoon *cart = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+        CHECK(cart && st == QTAIM_OK, "failures: cartoon");
+        qtaim_density_source csrc;
+        CHECK(qtaim_cartoon_as_source(cart, &csrc) == QTAIM_OK, "failures: as a source");
+        qtaim_cp cps[MAXCP];
+        qtaim_cp_search_report rep;
+        CHECK(qtaim_search_critical_points_source(ctx, &csrc, NULL, MAXCP, cps, &rep) == QTAIM_OK && rep.n_written >= 2,
+              "failures: critical points of the cartoon");
+        memcpy(m.fail_xyz, cps[0].xyz, sizeof(m.fail_xyz));
+        qtaim_cartoon_destroy(cart);
+    }
+    static const int32_t codes[3] = {QTAIM_ERR_RANGE, QTAIM_ERR_NOMEM, 7};
+    for (int k = 0; k < 3; ++k) {
+        /* every call fails: in the exact search alone (the callback is first called in its first round of seeds) */
+        if (failure_case(ctx, &m, &src, "exact search", CUBE_FAIL_ALL, codes[k], NULL) != 0) return 1;
+        /* the shells of the build fail (the centers do not) */
+        if (failure_case(ctx, &m, &src, "build", CUBE_FAIL_SHELLS, codes[k], &co) != 0) return 1;
+        /* the gradient and the Hessian fail everywhere, which the validation is the first to ask for */
+        if (failure_case(ctx, &m, &src, "validation", CUBE_FAIL_ORDER2, codes[k], &co) != 0) return 1;
+        /* the refinement of the first candidate fails */
+        if (failure_case(ctx, &m, &src, "refinement", CUBE_FAIL_AT, codes[k], &co) != 0) return 1;
+    }
+    /* a callback that gives a value that is not a number fails the build as it fails the exact search */
+    m.mode = CUBE_NAN_ORDER0;
+    m.calls = 0;
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    qtaim_cartoon_report crep;
+    CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_RANGE &&
+              (rep.status_flags & QTAIM_CPS_SOURCE_FAILED) && rep.source_status == QTAIM_ERR_RANGE && crep.n_eval_total == m.calls,
+          "failures: a value that is not a number: flags %d, counted %lld, called %ld", (int)rep.status_flags, (long long)crep.n_eval_total,
+          m.calls);
+    qtaim_ctx_destroy(ctx);
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * Arguments of the source that the exact search refuses, and that the cartoon must refuse as well                    *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+static int test_invalid_source(qtaim_ctx *ctx)
+{
+    qtaim_cp cps[MAXCP];
+    qtaim_cp_search_report rep;
+    qtaim_cartoon_report crep;
+    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    for (int k = 0; k < 5; ++k) {
+        cube_model m;
+        qtaim_density_source src;
+        cube_setup(&m, &src);
+        const double normal[3] = {0.0, 0.0, 1.0};
+        switch (k) {
+        case 0: src.n_extra_seeds = -1; break;
+        case 1: src.n_extra_seeds = 1; src.extra_seed_xyz = NULL; break;
+        case 2: src.n_mirror_planes = 1; src.mirror_point = NULL; src.mirror_normals = normal; break;
+        case 3: src.n_mirror_planes = -1; break;
+        default: m.xyz[5] = NAN; break;
+        }
+        int32_t st = 0;
+        CHECK(qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, cps, &rep) == QTAIM_ERR_ARG, "invalid source %d: exact search", k);
+        CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
+              "invalid source %d: no cartoon options", k);
+        CHECK(qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, cps, &rep, &crep) == QTAIM_ERR_ARG,
+              "invalid source %d: seeded search", k);
+        CHECK(qtaim_cartoon_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_ARG, "invalid source %d: build", k);
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * Densities that the construction cannot or should not hold                                                         *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* rho = x^2 exp(-r^2): zero on the plane x = 0, so at a center placed on it */
+static int32_t node_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    (void)user;
+    (void)scratch;
+    const double E = exp(-(x[0] * x[0] + x[1] * x[1] + x[2] * x[2])), f = x[0] * x[0];
+    *rho = f * E;
+    if (order < 2) return QTAIM_OK;
+    const double fi[3] = {2.0 * x[0], 0.0, 0.0};
+    for (int i = 0; i < 3; ++i) {
+        const double Ei = -2.0 * x[i] * E;
+        g[i] = fi[i] * E + f * Ei;
+        for (int j = 0; j < 3; ++j) {
+            const double fij = (i == 0 && j == 0) ? 2.0 : 0.0, Ej = -2.0 * x[j] * E;
+            const double Eij = (4.0 * x[i] * x[j] - (i == j ? 2.0 : 0.0)) * E;
+            H[3 * i + j] = fij * E + fi[i] * Ej + fi[j] * Ei + f * Eij;
+        }
+    }
+    return QTAIM_OK;
+}
+
+/* the density at the center is zero: no cartoon is built (a ratio to it is meaningless), and the search says so and
+ * gives the result of the exact search */
+static int test_nodal(qtaim_ctx *ctx)
+{
+    const double ctr[3] = {0.0, 0.0, 0.0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = node_eval;
+    src.n_centers = 1;
+    src.center_xyz = ctr;
+    int32_t st = 0;
+    for (int lmax = 0; lmax <= 2; lmax += 2) {
+        const qtaim_cartoon_options co = {lmax, 0, 0.0, 0.0, 0.0};
+        CHECK(qtaim_cartoon_build_source(ctx, &src, &co, &st) == NULL && st == QTAIM_ERR_RANGE, "nodal: lmax %d: build status %d", lmax,
+              (int)st);
+        static qtaim_cp ex[MAXCP], sd[MAXCP];
+        qtaim_cp_search_report rex, rsd;
+        qtaim_cartoon_report csd;
+        const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, ex, &rex);
+        const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+        CHECK(rc_sd == rc_ex && csd.fallback == 1 && csd.fallback_reason == QTAIM_CARTOON_FALLBACK_BUILD && csd.used == 0 &&
+                  memcmp(&rex, &rsd, sizeof(rex)) == 0 && memcmp(ex, sd, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0,
+              "nodal: lmax %d: the search did not fall back to the exact one (status %d, %d, reason %d)", lmax, (int)rc_sd, (int)rc_ex,
+              (int)csd.fallback_reason);
+    }
+    return 0;
+}
+
+/* a callback that notes the farthest coordinate it is asked about */
+typedef struct reach_model {
+    double seen;
+} reach_model;
+
+static int32_t reach_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    reach_model *m = (reach_model *)user;
+    (void)scratch;
+    for (int i = 0; i < 3; ++i) m->seen = fmax(m->seen, fabs(x[i]));
+    const double a = 0.001, r2 = x[0] * x[0] + x[1] * x[1] + x[2] * x[2], E = exp(-a * r2);
+    *rho = E;
+    if (order < 2) return QTAIM_OK;
+    for (int i = 0; i < 3; ++i) {
+        g[i] = -2.0 * a * x[i] * E;
+        for (int j = 0; j < 3; ++j) H[3 * i + j] = (4.0 * a * a * x[i] * x[j] - (i == j ? 2.0 * a : 0.0)) * E;
+    }
+    return QTAIM_OK;
+}
+
+/* the build asks for the density at no point farther from the center than the nearest face of the search box, and
+ * builds in a box that holds only a few shells, and refuses a box smaller than its innermost shell */
+static int test_box(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    const double ctr[3] = {0.0, 0.0, 0.0};
+    reach_model m;
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = reach_eval;
+    src.user = &m;
+    src.n_centers = 1;
+    src.center_xyz = ctr;
+    static const double margin[3] = {0.0, 0.01, 0.001};
+    for (int k = 0; k < 3; ++k) {
+        for (int lmax = 0; lmax <= 4; lmax += 4) {
+            m.seen = 0.0;
+            const qtaim_cartoon_options co = {lmax, 0, 0.0, margin[k], 0.0};
+            int32_t st = 0;
+            qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+            const double box = (k == 0) ? 12.0 : margin[k];
+            if (k < 2) {
+                CHECK(c && st == QTAIM_OK, "box: margin %g, lmax %d: status %d", box, lmax, (int)st);
+                CHECK(m.seen <= box, "box: margin %g, lmax %d: the density was asked for at %.17g, beyond the box", box, lmax, m.seen);
+                double rho, g[3], H[9];
+                const double p[3] = {0.5 * box, 0.1 * box, -0.2 * box};
+                CHECK(qtaim_cartoon_eval(c, 1, p, 2, &rho, g, H) == QTAIM_OK && rho > 0.0 && isfinite(g[0]) && isfinite(H[0]),
+                      "box: margin %g, lmax %d: evaluation", box, lmax);
+            } else {
+                CHECK(c == NULL && st == QTAIM_ERR_RANGE, "box: margin %g is smaller than the innermost shell: status %d", box, (int)st);
+            }
+            qtaim_cartoon_destroy(c);
+        }
+    }
+    qtaim_ctx_destroy(ctx);
+    return 0;
+}
+
+/* a point so far out that its square overflows has no values: the evaluation says so, instead of giving numbers that
+ * are not numbers with the status of success */
+static int test_huge(qtaim_ctx *ctx)
+{
+    const double ctr[3] = {0.0, 0.0, 0.0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = quad_eval;
+    src.user = (void *)&QUAD;
+    src.n_centers = 1;
+    src.center_xyz = ctr;
+    const qtaim_cartoon_options co = {1, 0, 0.0, 0.0, 0.0};
+    int32_t st = 0;
+    qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+    CHECK(c && st == QTAIM_OK, "huge: build");
+    double rho, g[3], H[9];
+    const double far_pt[3] = {1e200, 0.0, 0.0}, mid[3] = {1e100, 1.0, 0.0};
+    CHECK(qtaim_cartoon_eval(c, 1, far_pt, 2, &rho, g, H) == QTAIM_ERR_RANGE, "huge: a point at 1e200 bohr");
+    CHECK(qtaim_cartoon_eval(c, 1, mid, 2, &rho, g, H) == QTAIM_OK && isfinite(rho) && isfinite(H[0]) && isfinite(g[0]),
+          "huge: a point at 1e100 bohr");
+    qtaim_cartoon_destroy(c);
+    return 0;
+}
+
+/* a charge of 130.5, which the constructor of a wavefunction takes, rounds to an index one past the table of radii */
+static int test_bragg(qtaim_ctx *ctx)
+{
+    static const double charges[4] = {130.5, 131.0, 200.0, 1e300};
+    for (int k = 0; k < 4; ++k) {
+        const double z[2] = {charges[k], 1.0}, xyz[6] = {0.0, 0.0, 0.0, 2.0, 0.0, 0.0}, alpha[2] = {1.0, 1.0}, occ[1] = {1.0},
+                     coeff[2] = {1.0, 0.0};
+        const int32_t centers[2] = {0, 1}, types[2] = {1, 1};
+        int32_t st = 0;
+        qtaim_wfn *w = qtaim_wfn_create_raw_prims(2, z, xyz, 2, centers, types, NULL, alpha, 1, occ, coeff, NULL, 0, NULL, NULL, &st);
+        if (!w) continue; /* a constructor that refuses the charge is not what is tested */
+        qtaim_cartoon *c = qtaim_cartoon_build_wfn(ctx, w, NULL, &st);
+        CHECK(c && st == QTAIM_OK, "bragg: charge %g: status %d", charges[k], (int)st);
+        qtaim_cartoon_destroy(c);
+        qtaim_wfn_destroy(w);
+    }
+    return 0;
+}
+
+/* a point that fails the sampled local test is listed with its flag, as in the exact search, and the report says so */
+static int32_t flat_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    (void)user;
+    (void)scratch;
+    const double a = 1e-6, b = 1e8, z = x[2], z2 = z * z;
+    *rho = exp(-x[0] * x[0] - x[1] * x[1] - a * z2 - b * z2 * z2);
+    if (order < 2) return QTAIM_OK;
+    const double d[3] = {-2.0 * x[0], -2.0 * x[1], -2.0 * a * z - 4.0 * b * z * z2};
+    const double dd[3] = {-2.0, -2.0, -2.0 * a - 12.0 * b * z2};
+    for (int i = 0; i < 3; ++i) {
+        g[i] = d[i] * (*rho);
+        for (int j = 0; j < 3; ++j) H[3 * i + j] = (d[i] * d[j] + (i == j ? dd[i] : 0.0)) * (*rho);
+    }
+    return QTAIM_OK;
+}
+
+static int test_local_flag(qtaim_ctx *ctx)
+{
+    const double ctr[3] = {0.0, 0.0, 0.0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = flat_eval;
+    src.n_centers = 1;
+    src.center_xyz = ctr;
+    static qtaim_cp ex[MAXCP], sd[MAXCP];
+    qtaim_cp_search_report rex, rsd;
+    qtaim_cartoon_report csd;
+    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, NULL, MAXCP, ex, &rex);
+    const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    CHECK(rc_ex == QTAIM_OK && rex.n_written == 1 && ex[0].local_test_passed == 0 && rex.n_local_test_failed == 1 &&
+              (rex.status_flags & QTAIM_CPS_LOCAL_TEST_FAILED),
+          "local flag: the exact search lists one point that fails the local test: %d points, flags %d", (int)rex.n_written,
+          (int)rex.status_flags);
+    CHECK(rc_sd == rc_ex && rsd.n_written == 1 && sd[0].local_test_passed == 0 && rsd.n_local_test_failed == 1 &&
+              rsd.status_flags == rex.status_flags && same_inventory(ex, rex.n_written, sd, rsd.n_written),
+          "local flag: the seeded search lists it with the same flag (status %d, flags %d)", (int)rc_sd, (int)rsd.status_flags);
+    return 0;
+}
+
+/* a density with a narrow bump that no center is near: the cartoon, which expands about the centers, does not see it, and
+ * its sampled error may not either. With the bump's center listed, the seeded search finds what the exact search finds;
+ * with only the one center the outcome is printed, not asserted: a feature that no center expands is outside what the
+ * cartoon represents, and the report cannot be relied on to say that (the manual says to list every center). */
+typedef struct bump_model {
+    double c[3], beta, amp;
+} bump_model;
+
+static int32_t bump_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    const bump_model *m = (const bump_model *)user;
+    (void)scratch;
+    *rho = 0.0;
+    if (order >= 2) {
+        memset(g, 0, 3 * sizeof(double));
+        memset(H, 0, 9 * sizeof(double));
+    }
+    for (int a = 0; a < 2; ++a) {
+        const double b = a ? m->beta : 1.0, amp = a ? m->amp : 1.0;
+        double d[3], r2 = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d[i] = x[i] - (a ? m->c[i] : 0.0);
+            r2 += d[i] * d[i];
+        }
+        const double v = amp * exp(-b * r2);
+        *rho += v;
+        if (order < 2) continue;
+        for (int i = 0; i < 3; ++i) {
+            g[i] += -2.0 * b * d[i] * v;
+            for (int j = 0; j < 3; ++j) H[3 * i + j] += (4.0 * b * b * d[i] * d[j] - (i == j ? 2.0 * b : 0.0)) * v;
+        }
+    }
+    return QTAIM_OK;
+}
+
+static int test_hidden_bump(qtaim_ctx *ctx)
+{
+    bump_model m = {{1.0, 0.6, 0.4}, 10.0, 1.0};
+    const double one[3] = {0.0, 0.0, 0.0}, two[6] = {0.0, 0.0, 0.0, 1.0, 0.6, 0.4};
+    static qtaim_cp ex[MAXCP], sd[MAXCP];
+    qtaim_cp_search_report rex, rsd;
+    qtaim_cartoon_report csd;
+    const qtaim_cp_search_options so = {0.0, 6.0, 0, 0};
+    const qtaim_cartoon_options co = {0, 0, 0.0, 0.0, 0.0};
+    for (int n = 1; n <= 2; ++n) {
+        qtaim_density_source src;
+        memset(&src, 0, sizeof(src));
+        src.eval = bump_eval;
+        src.user = &m;
+        src.n_centers = n;
+        src.center_xyz = (n == 1) ? one : two;
+        const int32_t rc_ex = qtaim_search_critical_points_source(ctx, &src, &so, MAXCP, ex, &rex);
+        const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, &so, &co, MAXCP, sd, &rsd, &csd);
+        CHECK(rc_ex == QTAIM_OK && rex.n_written == 3 && rex.euler == 1, "bump: %d center(s): the exact search finds %d points", n,
+              (int)rex.n_written);
+        printf("bump, %d center(s): exact search %d points; seeded %d points, used %d, fallback %d, consistent %d\n", n, (int)rex.n_written,
+               (int)rsd.n_written, (int)csd.used, (int)csd.fallback, (int)csd.cartoon_consistent);
+        if (n == 2) {
+            CHECK(rc_sd == rc_ex && same_inventory(ex, rex.n_written, sd, rsd.n_written),
+                  "bump: with both centers the seeded search lists other points (status %d, %d points)", (int)rc_sd, (int)rsd.n_written);
+        }
+    }
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * A fallback because a guaranteed pair of the cartoon has no counterpart among the points found                      *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* three anisotropic Gaussians (one of a family of random models: at lmax 1 the cartoon has a bond point and a maximum
+ * that it holds with persistence 1.57, more than twice its sampled error 0.22, and one of them is not where the
+ * refinement goes); the density is a sum of w exp(-sum_i a_i (x_i - c_i)^2) */
+typedef struct gmix_model {
+    double c[3][3], a[3][3], w[3];
+    long   calls;
+} gmix_model;
+
+static int32_t gmix_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    gmix_model *m = (gmix_model *)user;
+    (void)scratch;
+    ++m->calls; /* a serial context only */
+    *rho = 0.0;
+    if (order >= 2) {
+        memset(g, 0, 3 * sizeof(double));
+        memset(H, 0, 9 * sizeof(double));
+    }
+    for (int k = 0; k < 3; ++k) {
+        double d[3], e = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d[i] = x[i] - m->c[k][i];
+            e += m->a[k][i] * d[i] * d[i];
+        }
+        const double T = m->w[k] * exp(-e);
+        *rho += T;
+        if (order < 2) continue;
+        for (int i = 0; i < 3; ++i) {
+            g[i] += -2.0 * m->a[k][i] * d[i] * T;
+            for (int j = 0; j < 3; ++j) H[3 * i + j] += (4.0 * m->a[k][i] * m->a[k][j] * d[i] * d[j] - (i == j ? 2.0 * m->a[k][i] : 0.0)) * T;
+        }
+    }
+    return QTAIM_OK;
+}
+
+static int test_pair_fallback(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    gmix_model m = {{{1.3931065429661438, -0.51296911178116655, -1.5914975191579446},
+                     {-2.0694232198524034, -1.2932280279678918, 1.8110963992997386},
+                     {-1.1034515057795578, 1.946708162767917, 1.8429102174542464}},
+                    {{0.76972497147646757, 0.76972497147646757, 0.76972497147646757},
+                     {1.0246151034355953, 0.75318356504958928, 1.3813572407388546},
+                     {2.1834944894924329, 2.1834944894924329, 2.1834944894924329}},
+                    {1.5857906581145698, 1.8602652842085512, 0.32986381381519958},
+                    0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = gmix_eval;
+    src.user = &m;
+    src.n_centers = 3;
+    src.center_xyz = &m.c[0][0];
+    static qtaim_cp ex[MAXCP], sd[MAXCP];
+    qtaim_cp_search_report rex, rsd;
+    qtaim_cartoon_report cex, csd;
+    const qtaim_cartoon_options co = {1, 0, 0.0, 0.0, 0.0};
+    m.calls = 0;
+    const int32_t rc_ex = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, MAXCP, ex, &rex, &cex);
+    CHECK(rc_ex == QTAIM_OK && rex.euler == 1 && cex.n_eval_total == m.calls, "pair fallback: the exact search: status %d, sum %d",
+          (int)rc_ex, (int)rex.euler);
+    m.calls = 0;
+    const int32_t rc_sd = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, MAXCP, sd, &rsd, &csd);
+    printf("pair fallback model: density calls: exact search %lld; seeded %lld (build %lld, validation %lld, refinement %lld, zone %lld, "
+           "fallback %lld); pairs %d guaranteed %d matched %d\n",
+           (long long)cex.n_eval_total, (long long)csd.n_eval_total, (long long)csd.n_eval_build, (long long)csd.n_eval_validation,
+           (long long)csd.n_eval_refine, (long long)csd.n_eval_zone, (long long)csd.n_eval_fallback, (int)csd.n_pairs,
+           (int)csd.n_pairs_guaranteed, (int)csd.n_pairs_matched);
+    CHECK(csd.fallback == 1 && csd.fallback_reason == QTAIM_CARTOON_FALLBACK_PAIR && csd.used == 0 &&
+              csd.n_pairs_guaranteed > csd.n_pairs_matched,
+          "pair fallback: fallback %d, reason %d, pairs %d guaranteed %d matched %d (the model no longer falls back for this reason)",
+          (int)csd.fallback, (int)csd.fallback_reason, (int)csd.n_pairs, (int)csd.n_pairs_guaranteed, (int)csd.n_pairs_matched);
+    CHECK(rc_sd == rc_ex && memcmp(&rex, &rsd, sizeof(rex)) == 0 && memcmp(ex, sd, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0,
+          "pair fallback: the result is not the exact search's");
+    CHECK(csd.n_eval_total == m.calls && csd.n_eval_fallback == cex.n_eval_total && csd.n_eval_zone > 0,
+          "pair fallback: counted %lld, called %ld, fallback %lld against %lld", (long long)csd.n_eval_total, m.calls,
+          (long long)csd.n_eval_fallback, (long long)cex.n_eval_total);
+    qtaim_ctx_destroy(ctx);
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * Random models: sums of anisotropic Gaussians, the seeded search against the exact search                           *
+ *                                                                                                                    *
+ * For each model the exact search (default rounds), and the seeded search at lmax 0 and 1. A seeded search that does  *
+ * not fall back must list every point that the exact search lists; one that falls back must give the exact search's   *
+ * result, bit for bit. The counts of density calls and of fallbacks are printed: `test_cartoon_c random 600` runs the *
+ * sweep that the manual quotes (the default is a short one).                                                         *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+#define RMAXK 8
+
+typedef struct rmodel {
+    int    K;
+    double c[RMAXK][3], a[RMAXK][3], w[RMAXK];
+} rmodel;
+
+static int32_t rmodel_eval(void *user, const double x[3], int32_t order, double *scratch, double *rho, double g[3], double H[9])
+{
+    const rmodel *m = (const rmodel *)user;
+    (void)scratch;
+    *rho = 0.0;
+    if (order >= 2) {
+        memset(g, 0, 3 * sizeof(double));
+        memset(H, 0, 9 * sizeof(double));
+    }
+    for (int k = 0; k < m->K; ++k) {
+        double d[3], e = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d[i] = x[i] - m->c[k][i];
+            e += m->a[k][i] * d[i] * d[i];
+        }
+        const double T = m->w[k] * exp(-e);
+        *rho += T;
+        if (order < 2) continue;
+        for (int i = 0; i < 3; ++i) {
+            g[i] += -2.0 * m->a[k][i] * d[i] * T;
+            for (int j = 0; j < 3; ++j) H[3 * i + j] += (4.0 * m->a[k][i] * m->a[k][j] * d[i] * d[j] - (i == j ? 2.0 * m->a[k][i] : 0.0)) * T;
+        }
+    }
+    return QTAIM_OK;
+}
+
+static double rnd01(unsigned long long *s)
+{
+    *s ^= *s >> 12;
+    *s ^= *s << 25;
+    *s ^= *s >> 27;
+    return (double)((*s * 2685821657736338717ULL) >> 11) / 9007199254740992.0;
+}
+
+/* every point of a in b */
+static int included(const qtaim_cp *a, int32_t na, const qtaim_cp *b, int32_t nb)
+{
+    for (int32_t i = 0; i < na; ++i) {
+        int found = 0;
+        for (int32_t j = 0; j < nb && !found; ++j) found = same_point(&a[i], &b[j]);
+        if (!found) return 0;
+    }
+    return 1;
+}
+
+static int test_random(qtaim_ctx *ctx, int n_models)
+{
+    static qtaim_cp ex[512], sd[512];
+    long silent = 0, fb_differs = 0, n_fb[2][4] = {{0, 0, 0, 0}, {0, 0, 0, 0}}, n_run = 0;
+    double calls_exact = 0.0, calls_seed[2] = {0.0, 0.0}, worst[2] = {0.0, 0.0};
+    for (int cs = 0; cs < n_models; ++cs) {
+        unsigned long long st = (5000ULL + (unsigned long long)cs) * 0x9E3779B97F4A7C15ULL + 88172645463325252ULL;
+        for (int k = 0; k < 5; ++k) (void)rnd01(&st);
+        rmodel m;
+        memset(&m, 0, sizeof(m));
+        m.K = 2 + (int)(rnd01(&st) * 7.0);
+        if (m.K > RMAXK) m.K = RMAXK;
+        const double box = 1.5 + 2.5 * rnd01(&st);
+        for (int k = 0; k < m.K; ++k) {
+            for (int i = 0; i < 3; ++i) m.c[k][i] = (2.0 * rnd01(&st) - 1.0) * box;
+            const double iso = 0.4 + 2.2 * rnd01(&st), aniso = rnd01(&st) < 0.5 ? 0.0 : 0.8;
+            for (int i = 0; i < 3; ++i) m.a[k][i] = iso * (1.0 + aniso * (2.0 * rnd01(&st) - 1.0));
+            m.w[k] = 0.3 + 1.7 * rnd01(&st);
+        }
+        qtaim_density_source src;
+        memset(&src, 0, sizeof(src));
+        src.eval = rmodel_eval;
+        src.user = &m;
+        src.n_centers = m.K;
+        double ctr[3 * RMAXK];
+        for (int k = 0; k < m.K; ++k) memcpy(&ctr[3 * k], m.c[k], 3 * sizeof(double));
+        src.center_xyz = ctr;
+        qtaim_cp_search_report rex;
+        qtaim_cartoon_report cex;
+        const int32_t rc_ex = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, NULL, 512, ex, &rex, &cex);
+        if (rc_ex != QTAIM_OK && rc_ex != QTAIM_ERR_CONVERGE) continue;
+        ++n_run;
+        calls_exact += (double)cex.n_eval_total;
+        for (int k = 0; k < 2; ++k) {
+            const qtaim_cartoon_options co = {k, 0, 0.0, 0.0, 0.0};
+            qtaim_cp_search_report rsd;
+            qtaim_cartoon_report csd;
+            const int32_t rc = qtaim_search_critical_points_cartoon_source(ctx, &src, NULL, &co, 512, sd, &rsd, &csd);
+            CHECK(rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE, "random: model %d, lmax %d: status %d", cs, k, (int)rc);
+            calls_seed[k] += (double)csd.n_eval_total;
+            const double ratio = (double)csd.n_eval_total / (double)cex.n_eval_total;
+            if (ratio > worst[k]) worst[k] = ratio;
+            if (csd.fallback) {
+                ++n_fb[k][csd.fallback_reason];
+                if (!(rc == rc_ex && memcmp(&rex, &rsd, sizeof(rex)) == 0 && memcmp(ex, sd, sizeof(qtaim_cp) * (size_t)rex.n_written) == 0)) {
+                    ++fb_differs;
+                }
+            } else if (!included(ex, rex.n_written, sd, rsd.n_written)) {
+                ++silent;
+                printf("random: model %d, lmax %d: the seeded search lacks points of the exact search without a fallback\n", cs, k);
+            }
+        }
+    }
+    printf("random models: %ld searched; exact search %.0f density calls\n", n_run, calls_exact);
+    for (int k = 0; k < 2; ++k) {
+        printf("  lmax %d: seeded %.0f calls (%.2fx fewer in all), the worst search %.2fx the exact one's; fallbacks %ld (sum %ld, pair %ld, build %ld)\n",
+               k, calls_seed[k], calls_exact / (calls_seed[k] > 0.0 ? calls_seed[k] : 1.0), worst[k], n_fb[k][1] + n_fb[k][2] + n_fb[k][3],
+               n_fb[k][2], n_fb[k][3], n_fb[k][1]);
+    }
+    CHECK(silent == 0, "random: %ld seeded searches without a fallback lack points of the exact search", silent);
+    CHECK(fb_differs == 0, "random: %ld fallbacks differ from the exact search", fb_differs);
+    return 0;
+}
+
+/* ---------------------------------------------------------------------------------------------------------------- *
+ * The join of the exponential tail                                                                                  *
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* The last radial node of a density that does not fall below the stopping level lies on the face of the box, at
+ * `margin` from the single center. The cartoon is continuous there; at lmax 0 its gradient is as well (the slope of the
+ * log of the l = 0 function is carried on); with harmonics above 0 the ratios stay at their last values beyond the
+ * node, so their slopes jump, and the gradient with them (documented, so not asserted here). */
+static int test_tail(void)
+{
+    qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_SERIAL, 1);
+    const double ctr[3] = {0.0, 0.0, 0.0};
+    qtaim_density_source src;
+    memset(&src, 0, sizeof(src));
+    src.eval = quad_eval;
+    src.user = (void *)&QUAD;
+    src.n_centers = 1;
+    src.center_xyz = ctr;
+    const double margin = 1.0, u[3] = {0.6, -0.48, 0.64}; /* a unit vector */
+    for (int lmax = 0; lmax <= 2; ++lmax) {
+        const qtaim_cartoon_options co = {lmax, 0, 0.0, margin, 0.0};
+        int32_t st = 0;
+        qtaim_cartoon *c = qtaim_cartoon_build_source(ctx, &src, &co, &st);
+        CHECK(c && st == QTAIM_OK, "tail: lmax %d: build, status %d", lmax, (int)st);
+        double xl[3], xr[3], rl, rr, gl[3], gr[3], H[9];
+        for (int i = 0; i < 3; ++i) {
+            xl[i] = (margin - 1e-7) * u[i];
+            xr[i] = (margin + 1e-7) * u[i];
+        }
+        CHECK(qtaim_cartoon_eval(c, 1, xl, 2, &rl, gl, H) == QTAIM_OK && qtaim_cartoon_eval(c, 1, xr, 2, &rr, gr, H) == QTAIM_OK,
+              "tail: lmax %d: evaluation", lmax);
+        const double gn = sqrt(gl[0] * gl[0] + gl[1] * gl[1] + gl[2] * gl[2]);
+        const double dg = sqrt((gl[0] - gr[0]) * (gl[0] - gr[0]) + (gl[1] - gr[1]) * (gl[1] - gr[1]) + (gl[2] - gr[2]) * (gl[2] - gr[2]));
+        printf("tail, lmax %d: value %.9g to %.9g, gradient jump %.2e of %.3e\n", lmax, rl, rr, dg, gn);
+        CHECK(rl > 0.0 && fabs(rr - rl) <= 1e-6 * rl, "tail: lmax %d: the value jumps from %.12g to %.12g", lmax, rl, rr);
+        if (lmax == 0) CHECK(dg <= 1e-5 * gn, "tail: lmax 0: the gradient jumps by %.3e of %.3e", dg, gn);
+        qtaim_cartoon_destroy(c);
+    }
+    qtaim_ctx_destroy(ctx);
     return 0;
 }
 
@@ -552,6 +1212,7 @@ int main(int argc, char **argv)
 {
     (void)setvbuf(stdout, NULL, _IOLBF, BUFSIZ);
     const char *only = argc > 1 ? argv[1] : NULL;
+    const int n_random = (argc > 2 && atoi(argv[2]) > 0) ? atoi(argv[2]) : 30; /* models of the case `random` */
     qtaim_ctx *ctx = qtaim_ctx_create(QTAIM_EXEC_OSTHREAD, QTAIM_TEST_THREAD_COUNT);
     CHECK(ctx, "context");
     int rc = 0, ran = 0;
@@ -586,11 +1247,23 @@ int main(int argc, char **argv)
     CASE("lih_def2tzvp_lmax2", search_case(ctx, "lih_rhf_def2tzvp.wfn", 0.0, 2, none, 0, 0));
     CASE("h2o_lmax3", search_case(ctx, "h2o_rhf_631gs.wfn", 0.0, 3, none, 0, 0));
     CASE("tetrahedrane_lmax1", search_case(ctx, "tetrahedrane_rhf_def2tzvp.wfx", 0.0, 1, none, 0, 0));
+    CASE("he3_far_floor_lmax1", search_case(ctx, "he3_far_631g.wfn", 1e-100, 1, none, 0, 0));
     CASE("fallback_floor", test_fallback_floor(ctx));
     CASE("determinism", test_determinism());
     CASE("args", test_args(ctx));
     CASE("counts", test_counts());
     CASE("source", test_source(ctx));
+    CASE("failures", test_failures());
+    CASE("invalid_source", test_invalid_source(ctx));
+    CASE("nodal", test_nodal(ctx));
+    CASE("box", test_box());
+    CASE("huge", test_huge(ctx));
+    CASE("bragg", test_bragg(ctx));
+    CASE("local_flag", test_local_flag(ctx));
+    CASE("hidden_bump", test_hidden_bump(ctx));
+    CASE("pair_fallback", test_pair_fallback());
+    CASE("tail", test_tail());
+    CASE("random", test_random(ctx, n_random));
 #undef CASE
     qtaim_ctx_destroy(ctx);
     CHECK(ran > 0, "no case named %s", only);
