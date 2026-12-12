@@ -1,10 +1,10 @@
 # Site structure for 1.11.0: a draft
 
-*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Full review pending: Gemini, after 2026-12-12 20:48 CST. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
+*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review pending: Gemini, after 2026-12-12 20:48 CST. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
 
 This draft proposes the section order, the section and front-page texts, and a home for every page, so that the site tells the one message of `AGENTS.md` in the order the maintainer gave: the calculation gives the fields; the action gives balance laws for every region; the selector determines the atoms; AIM is what is computed on them; then spacetime. It was checked by building the preview from a candidate `site.json` in a scratch copy of the tree (12 sections, 109 pages, 0 problems). The candidate is not committed.
 
-**Counts.** `site.json` at `dev-1.11.0` (`d21cc82`) registers 98 pages, not 99; every slug is unique. Nine articles in `site/articles` are unregistered and come in under the examples section `climb`, as the maintainer decided. The two new pages bring the total to 109.
+**Counts.** `site.json` at `dev-1.11.0` (`d21cc82`) registers 98 pages, not 99; every slug is unique. Nine articles in `site/articles` are unregistered and come in as the maintainer decided on 2026-12-11: five under the examples section `climb`, two in Reference (`bg-div-grad-curl`, `bg-eigenvalues-inertia`), one in Questions (`qa-lean`) and one in Essays (`essay-bader-woodward-hoffmann`). The two new pages bring the total to 109.
 
 ## 1. Where the texts live
 
@@ -24,6 +24,8 @@ This draft proposes the section order, the section and front-page texts, and a h
 
 Pages and sections both write `<slug>/index.html`, so a section slug must differ from every page slug. The new pages `selector` and `action-balance` rule out section slugs of those names; the proposal uses `atoms` and `action`. A script checked all 12 section slugs against all 109 page slugs.
 
+**Decided by the maintainer, 2026-12-11.** All twelve sections are kept for 1.11, with no folding and no change of ids. "Quaestiones" becomes "Questions", in the title and in the navigation label.
+
 The ids and slugs of the surviving sections are unchanged (`research`, `climb` with slug `ladder`, `zoo`, `library`, `background`, `questions`, `essays`, `new`), so the links `../research/`, `../ladder/`, `../library/` and `../questions/` keep working, and no change to `build_site.py` is needed for `sid == "library"` or `"climb"`.
 
 | Order | id | slug | nav | title | Change |
@@ -33,17 +35,17 @@ The ids and slugs of the surviving sections are unchanged (`research`, `climb` w
 | 3 | `atoms` | `atoms` | Selector and atoms | The selector and the atoms | new |
 | 4 | `properties` | `properties` | Atomic properties | The atoms and their properties | new |
 | 5 | `research` | `research` | Spacetime | Spacetime | text rewritten; is step 5 |
-| 6 | `climb` | `ladder` | Examples | Worked examples and benchmarks | renamed; takes the nine pages |
+| 6 | `climb` | `ladder` | Examples | Worked examples and benchmarks | renamed; takes five of the nine pages |
 | 7 | `zoo` | `zoo` | Zoo | Zoo | kept |
 | 8 | `library` | `library` | Library | Library | kept |
-| 9 | `background` | `background` | Reference | Reference | renamed Reference; takes the glossary |
-| 10 | `questions` | `questions` | Questions | Questions | kept; "Quaestiones" becomes "Questions" |
-| 11 | `essays` | `essays` | Essays | Essays | kept |
+| 9 | `background` | `background` | Reference | Reference | renamed Reference; takes the glossary and two of the nine pages |
+| 10 | `questions` | `questions` | Questions | Questions | kept; "Quaestiones" becomes "Questions" (decided); takes `qa-lean` |
+| 11 | `essays` | `essays` | Essays | Essays | kept; takes `essay-bader-woodward-hoffmann` |
 | 12 | `new` | `new` | What’s New | What’s New in AIM | kept; rewrite at the release |
 
 Retired: `introduction` ("Foundations": `bo-spine`, `lchem`) and `iqa` (`iqa-model`, `tutorial-punctured-basin`). Their pages move as the table in part 5 shows.
 
-Five steps follow the argument; the others are not steps. The reasons for the homes of the pages are: a research or working page goes to the step its argument belongs to; the genre sections keep their genres (tutorials and the glossary in Reference, question-and-answer pages in Questions, essays in Essays, examples in Examples) and reading groups bring them into the steps where a reader needs them.
+Five steps follow the argument; the others are not steps. The reasons for the homes of the pages are: a research or working page goes to the step its argument belongs to; the genre sections keep their genres (tutorials and the glossary in Reference, question-and-answer pages in Questions, essays in Essays, examples in Examples) and reading groups bring them into the steps where a reader needs them. The maintainer's placement of four of the nine unregistered articles follows the same rule.
 
 ## 3. Front page
 
@@ -247,7 +249,7 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
 | nav | Examples |
 | eyebrow | Molecules, periodic cells and model densities |
 | title | Worked examples and benchmarks |
-| lede | Each example states which density and Hamiltonian it uses. The calculations run from fixed-nucleus molecules through finite nuclear mass and quantum nuclei to time-dependent models, and controls with known answers test the integration. Further examples apply the atoms to functional groups, the chemical bond, correlated wavefunctions, a heavy-metal solid and the comparison of definitions of an open subsystem. Two tutorials give the vector calculus and linear algebra that the examples use. |
+| lede | Each example states which density and Hamiltonian it uses. The calculations run from fixed-nucleus molecules through finite nuclear mass and quantum nuclei to time-dependent models, and controls with known answers test the integration. Further examples apply the atoms to functional groups, the chemical bond, correlated wavefunctions, a heavy-metal solid and the comparison of definitions of an open subsystem. |
 | card | Reproducible examples that compare topology, basin integrals, field response and the effects of quantum nuclei, with controls of known answer. |
 | related | `atoms`, `properties`, `research`, `library`, `background` |
 
@@ -275,19 +277,15 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
    - `toy-barrier-box`
    - `toy-double-delta`
    - `toy-morse`
-6. **Bonds, functional groups and reactions** (`bonds-and-groups`) The atoms give a functional group a precise region, the union of its basins, and give the chemical bond a definite meaning through the bond path and the forces on the nuclei.
+6. **Functional groups and the chemical bond** (`bonds-and-groups`) The atoms give a functional group a precise region, the union of its basins, and give the chemical bond a definite meaning through the bond path and the forces on the nuclei.
    - `qa-functional-group`
    - `qa-why-bonds-form`
-   - `essay-bader-woodward-hoffmann`
 7. **Correlated wavefunctions and a heavy solid** (`correlated-and-solid`) A tensor-network wavefunction and an all-electron calculation of a heavy metal are each carried to the atoms and their critical points.
    - `research-dmrg-qtaim`
    - `research-gold-solid`
 8. **Definitions of an open subsystem compared** (`definitions-compared`) Candidate definitions are derived and computed side by side in lithium hydride, HeH⁺ and water, and one exploratory example is retained.
    - `research-open-system-definitions`
    - `research-lchem-ga44-showcase`
-9. **Mathematics used by the examples** (`tools`) Vector calculus for fluxes and basins, and linear algebra for the rank and signature of critical points.
-   - `bg-div-grad-curl`
-   - `bg-eigenvalues-inertia`
 
 ### 7. Zoo
 
@@ -333,7 +331,7 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
 | nav | Reference |
 | eyebrow | Glossary, mathematics and conventions |
 | title | Reference |
-| lede | The glossary defines the terms of the site in the order of the argument. The mathematical pages develop the calculus, density matrices, gradient flows and variational methods that the argument uses, beginning with first-year calculus. The conventions and the wavefunction standard fix the contracts of the library. |
+| lede | The glossary defines the terms of the site in the order of the argument. The mathematical pages develop the calculus, vector calculus, linear algebra, density matrices, gradient flows and variational methods that the argument uses, beginning with first-year calculus. The conventions and the wavefunction standard fix the contracts of the library. |
 | card | The glossary, the mathematics behind the argument, and the conventions of the library. |
 | related | `calculation`, `action`, `atoms`, `library` |
 
@@ -345,7 +343,7 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
    - `bg-calc-sums`
    - `bg-calc-derivatives`
    - `bg-calc-fundamental`
-3. **Mathematical methods** (`methods`) The gradient flow, the critical points, the variational calculus and the integrals that the argument rests on.
+3. **Mathematical methods** (`methods`) The gradient flow, the critical points, the variational calculus, the integrals, and the vector calculus and linear algebra that the argument rests on.
    - `bg-gradient-flows`
    - `bg-critical-points`
    - `bg-calculus-of-variations`
@@ -354,8 +352,8 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
    - `bg-punctured-greens`
    - `bg-rdm-cumulant`
    - `bg-schrodinger-dirac`
-   - `bg-div-grad-curl` *
-   - `bg-eigenvalues-inertia` *
+   - `bg-div-grad-curl`
+   - `bg-eigenvalues-inertia`
 4. **Conventions and inputs** (`contracts`)
    - `conventions` *
    - `wfx-standard` *
@@ -379,7 +377,7 @@ Reading groups, in order. A page marked with an asterisk has another home sectio
    - `qa-q021-boundary-laws`
    - `qa-zero-flux`
    - `qa-crystal-surfaces`
-   - `qa-lean` *
+   - `qa-lean`
 2. **What the action gives** (`what-the-action-gives`) Where the potential energy lives in the Lagrangian, what the virial theorem needs, and what the second and higher variations decide.
    - `qa-where-is-potential`
    - `qa-virial`
@@ -433,7 +431,7 @@ The `new` section needs the release notes, which are the maintainer's to write. 
 
 ## 5. Page table
 
-One home section per page. Counts by home: `calculation` 1, `action` 11, `atoms` 5, `properties` 7, `research` 9, `climb` 36, `zoo` 1, `library` 2, `background` 12, `questions` 19, `essays` 6, `new` 0; total 109.
+One home section per page. Counts by home: `calculation` 1, `action` 11, `atoms` 5, `properties` 7, `research` 9, `climb` 32, `zoo` 1, `library` 2, `background` 14, `questions` 20, `essays` 7, `new` 0; total 109.
 
 | Page | Status | Was | Home | Also featured in |
 |---|---|---|---|---|
@@ -497,11 +495,7 @@ One home section per page. Counts by home: `calculation` 1, `action` 11, `atoms`
 | `research-toy-lchem` | in-review | `research` | `climb` | `properties` |
 | `research-lih-rocksalt` | passed | `research` | `climb` |  |
 | `research-lchem-ga44-showcase` | in-review | `research` | `climb` |  |
-| `bg-div-grad-curl` | to register | unregistered | `climb` | `background` |
-| `bg-eigenvalues-inertia` | to register | unregistered | `climb` | `background` |
-| `essay-bader-woodward-hoffmann` | to register | unregistered | `climb` |  |
 | `qa-functional-group` | to register | unregistered | `climb` |  |
-| `qa-lean` | to register | unregistered | `climb` | `atoms`, `questions` |
 | `qa-why-bonds-form` | to register | unregistered | `climb` |  |
 | `research-dmrg-qtaim` | to register | unregistered | `climb` |  |
 | `research-gold-solid` | to register | unregistered | `climb` |  |
@@ -521,6 +515,8 @@ One home section per page. Counts by home: `calculation` 1, `action` 11, `atoms`
 | `bg-calc-sums` | passed | `background` | `background` |  |
 | `bg-calc-derivatives` | passed | `background` | `background` |  |
 | `bg-calc-fundamental` | passed | `background` | `background` |  |
+| `bg-div-grad-curl` | to register | unregistered | `background` |  |
+| `bg-eigenvalues-inertia` | to register | unregistered | `background` |  |
 | `qa-where-is-potential` | passed | `questions` | `questions` | `action` |
 | `qa-zero-flux` | passed | `questions` | `questions` | `action` |
 | `qa-virial` | passed | `questions` | `questions` | `action`, `properties` |
@@ -540,18 +536,20 @@ One home section per page. Counts by home: `calculation` 1, `action` 11, `atoms`
 | `qa-crystal-surfaces` | passed | `questions` | `questions` | `properties` |
 | `qa-coverage-lchem` | passed | `questions` | `questions` | `action`, `library`, `background` |
 | `qa-heating-molecules` | passed | `questions` | `questions` | `properties` |
+| `qa-lean` | to register | unregistered | `questions` | `atoms` |
 | `essay-simplest-first` | passed | `essays` | `essays` |  |
 | `essay-outside-lchem` | passed | `essays` | `essays` | `action` |
 | `essay-variations-first` | passed | `essays` | `essays` | `action` |
 | `essay-qtaim-in-time` | passed | `essays` | `essays` | `research` |
 | `essay-critical-points-particles` | passed | `essays` | `essays` | `research` |
 | `essay-table-method` | passed | `essays` | `essays` | `action` |
+| `essay-bader-woodward-hoffmann` | to register | unregistered | `essays` |  |
 
-Ten pages are not featured in any reading group and appear under "More reviewed articles" in their home section, as before: `essay-simplest-first`, `h2p-driven`, `h2p-laser`, `h2p-omega`, `h2p-r`, `h2p-transition`, `h2p-tunnelling`, `toy-ab-ring`, `toy-free-electron`, `toy-harmonic`.
+Pages that no reading group features appear in their home section as before: under "More reviewed articles" where the section has reading groups (`h2p-driven`, `h2p-laser`, `h2p-omega`, `h2p-r`, `h2p-transition`, `h2p-tunnelling`, `toy-ab-ring`, `toy-free-electron`, `toy-harmonic`), and under "Articles" where it has none (`essay-bader-woodward-hoffmann`, `essay-simplest-first`).
 
 ## 6. Entries to register
 
-The two new pages and the nine unregistered articles, in the form of the existing entries. Status `in-review` until a review record says passed. Five of the nine have a record in `reviews/` (verdict "changes required": `bg-div-grad-curl`, `bg-eigenvalues-inertia`, `qa-lean`, `qa-why-bonds-form`, `research-open-system-definitions`); four have none (`essay-bader-woodward-hoffmann`, `qa-functional-group`, `research-dmrg-qtaim`, `research-gold-solid`).
+The two new pages and the nine unregistered articles, in the form of the existing entries, with the sections the maintainer decided on 2026-12-11 (two in `background`, one in `questions`, one in `essays`, five in `climb`). Status `in-review` until a review record says passed. Five of the nine have a record in `reviews/` (verdict "changes required": `bg-div-grad-curl`, `bg-eigenvalues-inertia`, `qa-lean`, `qa-why-bonds-form`, `research-open-system-definitions`); four have none (`essay-bader-woodward-hoffmann`, `qa-functional-group`, `research-dmrg-qtaim`, `research-gold-solid`).
 
 ```json
 [
@@ -591,7 +589,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
   },
   {
     "slug": "bg-div-grad-curl",
-    "section": "climb",
+    "section": "background",
     "origin": "qtaim",
     "title": "Gradient, divergence, curl and the theorems of Gauss, Green and Stokes",
     "source": "site/articles/bg-div-grad-curl.html",
@@ -608,7 +606,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
   },
   {
     "slug": "bg-eigenvalues-inertia",
-    "section": "climb",
+    "section": "background",
     "origin": "qtaim",
     "title": "Eigenvalues, quadratic forms and Sylvester’s law of inertia",
     "source": "site/articles/bg-eigenvalues-inertia.html",
@@ -625,7 +623,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
   },
   {
     "slug": "essay-bader-woodward-hoffmann",
-    "section": "climb",
+    "section": "essays",
     "origin": "qtaim",
     "title": "Did Richard Bader’s 1962 symmetry rule anticipate the Woodward–Hoffmann rules?",
     "source": "site/articles/essay-bader-woodward-hoffmann.html",
@@ -659,7 +657,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
   },
   {
     "slug": "qa-lean",
-    "section": "climb",
+    "section": "questions",
     "origin": "qtaim",
     "title": "Can everything here be proven with Lean?",
     "source": "site/articles/qa-lean.html",
@@ -771,17 +769,22 @@ For pages whose `title` or `card` in `site.json` no longer fits the message. Whe
 2. `tools/build_site.py`, `landing()`: the start heading.
 3. `tools/build_text_site.py`, `_reading_paths()`: drop the rule that puts `research` first and the priority of its group ids, so that the text edition follows the section order; keep the `whats-new` anchor on the section id `new`.
 4. Retired sections. Add redirect stubs in `main()` for `introduction/` (to `calculation/`) and `iqa/` (to `properties/`), as for `commentary/` and `climb/`. Eleven local articles link `../introduction/`; a link to a section that no longer exists is turned into an "in review" span by `check_rel_page()`. Retarget them: `bg-punctured-greens`, `bg-rdm-cumulant`, `bo-spine`, `essay-outside-lchem`, `qa-alkane-methyls`, `qa-functional-group`, `qa-rhf-dissociation`, `qa-virial`, `qa-where-is-potential`, `qa-why-bonds-form`, `qa-zero-flux`. No article links `../iqa/`. The 22 pages carried verbatim from `site/reviewed-web.zip` get their navigation replaced at build time and have no section links in their bodies (checked by script), so they need no change.
-5. `site.json`: `navigation`, `start`, `sections`, the `section` field of 29 pages (the table of part 5 shows each change), the eleven entries of part 6, and the `label` of `bg-schrodinger-dirac` and `atlas-tetrahedrane`.
+5. `site.json`: `navigation`, `start`, `sections`, the `section` field of 27 pages (the table of part 5 shows each change), the eleven entries of part 6, and the `label` of `bg-schrodinger-dirac` and `atlas-tetrahedrane`.
 6. The manual, README and `CONVENTIONS.md` §6 name the old sections in places; the realignment of those documents is separate.
 
-## 9. Open decisions for the maintainer
+## 9. Decisions
 
-1. **Zoo, Library and What's New.** They stay as sections here, so the navigation has 12 entries and wraps to two lines. Alternatives: fold the Zoo into Examples (a group of `climb`), and fold Library into Reference. Either changes ids and needs redirect stubs.
-2. **The nine pages.** They come in under Examples as decided. Their fit differs: `bg-div-grad-curl` and `bg-eigenvalues-inertia` are tutorials (Reference), `qa-lean` is a question page, and `essay-bader-woodward-hoffmann` is an essay. Reading groups already bring the first three to where a reader of the story looks (Reference, the selector step and Questions), so moving any of them later changes only its `section` field. The essay has no group elsewhere, because Essays lists its pages as Articles.
-3. **"Quaestiones".** The present title and nav label are Latin. The draft uses "Questions".
-4. **Home of a page.** The draft keeps genre sections and moves only research pages by topic. The alternative is to move every page to the step it serves; reading groups already give that order.
-5. **Start path.** `action-balance` and `selector` are in review, so the public front page shows three of the five entries until they pass.
-6. **What's New.** It needs the 1.11.0 notes.
+**Decided by the maintainer, 2026-12-11.**
+
+1. All twelve sections stay for 1.11: no folding of the Zoo or the Library, no change of ids. The navigation has 12 entries and wraps to two lines.
+2. The nine unregistered articles: `bg-div-grad-curl` and `bg-eigenvalues-inertia` go to Reference (`background`), `qa-lean` to Questions and `essay-bader-woodward-hoffmann` to Essays. The other five (`qa-functional-group`, `qa-why-bonds-form`, `research-dmrg-qtaim`, `research-gold-solid`, `research-open-system-definitions`) stay in Examples (`climb`).
+3. "Quaestiones" becomes "Questions", in the title and in the navigation label.
+
+**Still open.**
+
+1. **Home of a page.** The draft keeps genre sections and moves only research pages by topic; the maintainer's placement of four of the nine follows the same rule. The alternative is to move every page to the step it serves; reading groups already give that order.
+2. **Start path.** `action-balance` and `selector` are in review, so the public front page shows three of the five entries until they pass.
+3. **What's New.** It needs the 1.11.0 notes.
 
 ## 10. Checks run
 
