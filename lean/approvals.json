@@ -1062,6 +1062,51 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "57ab99835345b51523815e0263a51e5b3f995afd79953dc09fb006838ca6e21f": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.divergence_shift_vanishes_on_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "018a753293de8f418f816e06621229651d30dcf7147b2af6bb9fe068afb00cd2": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.on_shell_variation_reduces_to_boundary",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "5b3b788c7be25d46290676bae65faabdf6b199f3b3a0e2766262ff850df73aec": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.closed_region_invariant_under_flow",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b9df3f25fc9fd6e4c08d21e960c834eefd9a1c1449c01502fc89a4019c30cfe1": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.slice_density_nonneg",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "f8979e2bbb336445528d11510256945fdfa586a520318c5e29994ddfc7917288": {
+      "theorem": "QtaimProofs.FirstPrinciplesGaps.worldtube_slice_condition_reduces",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
     }
   }
 }

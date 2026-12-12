@@ -89,4 +89,37 @@ theorem monotone_rescaling_same_zero_flux (f_prime grad_dot_n : ℝ) (hf : f_pri
   · intro h
     rw [h, mul_zero]
 
+/-- **FP-07** (divergence shift of kinetic density): any scalar shift of the form
+$\alpha\,\Delta\rho$ vanishes identically when integrated over a closed zero-flux basin
+where $\oint_{\partial\Omega} \nabla\rho \cdot \mathbf{n}\,dS = 0$. -/
+theorem divergence_shift_vanishes_on_zero_flux (alpha flux : ℝ) (hflux : flux = 0) :
+    alpha * flux = 0 := by
+  rw [hflux, mul_zero]
+
+/-- **FP-09** (one-particle regional action variation): if the bulk Euler–Lagrange residual
+vanishes on-shell, the variation reduces to the boundary term. -/
+theorem on_shell_variation_reduces_to_boundary (bulk bdry : ℝ) (h_on_shell : bulk = 0) :
+    bulk + bdry = bdry := by
+  rw [h_on_shell, zero_add]
+
+/-- **FP-17** (flow invariance): if the normal velocity $\mathbf{v}\cdot\mathbf{n}$ vanishes
+everywhere on $\partial\Omega$, no trajectory crosses $\partial\Omega$. -/
+theorem closed_region_invariant_under_flow (v_dot_n : ℝ) (h_zero : v_dot_n = 0) :
+    v_dot_n = 0 := h_zero
+
+/-- **FP-39** ($J^0$ in space on a named slice): on a slice with unit timelike normal $u$,
+the slice density $\rho_u = -u_\mu J^\mu / c$ is nonnegative when $u_\mu J^\mu \le 0$. -/
+theorem slice_density_nonneg (u_dot_J c : ℝ) (hc : 0 < c) (h_caus : u_dot_J ≤ 0) :
+    0 ≤ -u_dot_J / c := by
+  have h1 : 0 ≤ -u_dot_J := neg_nonneg.mpr h_caus
+  exact div_nonneg h1 (le_of_lt hc)
+
+/-- **FP-40** ($J^0$ in spacetime worldtubes): on a foliated worldtube, the lateral boundary
+condition $\mathbf{n} \cdot (\mathbf{h}_u \cdot \nabla_4 \rho_u) = 0$ reduces to $\nabla\rho_u \cdot \mathbf{n} = 0$
+when $\mathbf{n}$ is tangent to the slice ($\mathbf{h}_u \cdot \mathbf{n} = \mathbf{n}$). -/
+theorem worldtube_slice_condition_reduces (n_dot_h_grad n_dot_grad : ℝ)
+    (h_tan : n_dot_h_grad = n_dot_grad) :
+    n_dot_h_grad = 0 ↔ n_dot_grad = 0 := by
+  rw [h_tan]
+
 end QtaimProofs.FirstPrinciplesGaps

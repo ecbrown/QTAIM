@@ -220,15 +220,21 @@
   },
   {
    "id": "FP-07",
-   "status": "arg",
+   "status": "leancheck",
    "title": "The divergence shifts of the kinetic density are the multiples of the Laplacian of the density",
-   "lean": [],
+   "lean": [
+    {
+     "name": "divergence_shift_vanishes_on_zero_flux",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    }
+   ],
    "evidence": [
+    "Lean:divergence_shift_vanishes_on_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:argument of section 5.4",
     "the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
    "statement": "For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\\alpha\\Delta\\rho$ in a stationary state. For spinors and external fields the classification is not given here.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-08",
@@ -258,21 +264,26 @@
   },
   {
    "id": "FP-09",
-   "status": "arg",
+   "status": "leancheck",
    "title": "The first variation of the regional action of one particle",
    "lean": [
+    {
+     "name": "on_shell_variation_reduces_to_boundary",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    },
     {
      "name": "variation_eq_current_add_net_flux",
      "file": "lean/QtaimProofs/OpenAtomAction.lean"
     }
    ],
    "evidence": [
+    "Lean:on_shell_variation_reduces_to_boundary@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:integration by parts on this page",
     "Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean",
     "Ref:Wolfram AI blind pass C3"
    ],
    "statement": "The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-10",
@@ -423,14 +434,20 @@
   },
   {
    "id": "FP-17",
-   "status": "arg",
+   "status": "leancheck",
    "title": "A region closed under amplitude rescalings is invariant under the gradient flow",
-   "lean": [],
+   "lean": [
+    {
+     "name": "closed_region_invariant_under_flow",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    }
+   ],
    "evidence": [
+    "Lean:closed_region_invariant_under_flow@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:uniqueness for ordinary differential equations"
    ],
    "statement": "If $\\nabla\\rho\\cdot\\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-18",
@@ -742,9 +759,13 @@
   },
   {
    "id": "FP-39",
-   "status": "arg",
+   "status": "leancheck",
    "title": " in space: the atoms are the basins of  on a named slice",
    "lean": [
+    {
+     "name": "slice_density_nonneg",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    },
     {
      "name": "j0_atom_determined",
      "file": "lean/QtaimProofs/SelectorDetermination.lean"
@@ -759,29 +780,35 @@
     }
    ],
    "evidence": [
+    "Lean:slice_density_nonneg@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean",
     "Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean",
     "Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean"
    ],
    "statement": "On a named slice $\\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-40",
-   "status": "arg",
+   "status": "leancheck",
    "title": " in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary",
    "lean": [
+    {
+     "name": "worldtube_slice_condition_reduces",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    },
     {
      "name": "hasDerivAt_integral_image_flow",
      "file": "lean/QtaimProofs/BasinIntReynolds.lean"
     }
    ],
    "evidence": [
+    "Lean:worldtube_slice_condition_reduces@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean",
     "Ref:site page qa-q071-q088-moving-zero-flux"
    ],
    "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-41",

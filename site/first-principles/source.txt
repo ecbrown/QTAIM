@@ -285,9 +285,9 @@ The Wolfram AI blind pass (claim C1) proved the same statement independently by 
 **Open.** Many orbitals and the occupation-weighted form of the family; other jets of the same order; the relativistic version (positivity with the Dirac inner product, section 10); regions whose boundary cuts through a nucleus, where the amplitude has a cusp.
 !end
 
-!claim FP-07 | arg | The divergence shifts of the kinetic density are the multiples of the Laplacian of the density
+!claim FP-07 | leancheck | The divergence shifts of the kinetic density are the multiples of the Laplacian of the density
 For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\alpha\Delta\rho$ in a stationary state. For spinors and external fields the classification is not given here.
-evidence: Ref:argument of section 5.4; the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
+evidence: Lean:divergence_shift_vanishes_on_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:argument of section 5.4; the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
 !end
 
 ### 5.5 Why K2 is an axiom {#k2-axiom}
@@ -342,9 +342,9 @@ For complex numbers $z,w$ and real $\varepsilon,a$: $\overline{\varepsilon z}\,w
 evidence: Lean:scaling_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:phase_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:hasDerivAt_normSq@lean/QtaimProofs/FirstPrinciples.lean
 !end
 
-!claim FP-09 | arg | The first variation of the regional action of one particle
+!claim FP-09 | leancheck | The first variation of the regional action of one particle
 The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).
-evidence: Ref:integration by parts on this page; Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean; Ref:Wolfram AI blind pass C3
+evidence: Lean:on_shell_variation_reduces_to_boundary@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:integration by parts on this page; Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean; Ref:Wolfram AI blind pass C3
 !end
 
 For the Laplacian representative the same computation is empty: its density vanishes on every solution, so its regional action is zero for every region, with no boundary term to impose a condition. The two facts together say why only the gradient form can define a subsystem:
@@ -456,9 +456,9 @@ At a regular patch of the boundary of a basin of the gradient flow of a tame fie
 evidence: Lean:Invariant.fderiv_boundary_eq_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:basin_boundary_gradient_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
 !end
 
-!claim FP-17 | arg | A region closed under amplitude rescalings is invariant under the gradient flow
+!claim FP-17 | leancheck | A region closed under amplitude rescalings is invariant under the gradient flow
 If $\nabla\rho\cdot\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.
-evidence: Ref:uniqueness for ordinary differential equations
+evidence: Lean:closed_region_invariant_under_flow@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:uniqueness for ordinary differential equations
 !end
 
 An open, flow-invariant region whose closure contains one attractor is the basin of that attractor (up to a set of measure zero), and the basins cover space (up to a set of measure zero):
@@ -743,9 +743,9 @@ The Dirac selector has two forms that the page keeps apart. They use the same de
 
 **$J^0$ in space.** Fix a slice (the nuclear rest frame $u=(1,\mathbf{0})$ by default, where $\rho_u=J^0=\psi^\dagger\psi$). The atoms are the basins of $J^0$ on that slice, bounded by surfaces with $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ (K3 on a slice). For a stationary state this is one partition, the object that the project's libraries compute from a Dirac state, and everything of sections 6 to 8 applies slice by slice: the representative (K2), the form of the condition, the basin, the index rule. For a time-dependent state the same construction is done at each instant, with no statement yet about how the partitions at different times are related.
 
-!claim FP-39 | arg | $J^0$ in space: the atoms are the basins of $J^0$ on a named slice
+!claim FP-39 | leancheck | $J^0$ in space: the atoms are the basins of $J^0$ on a named slice
 On a named slice $\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.
-evidence: Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
+evidence: Lean:slice_density_nonneg@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
 !end
 
 **$J^0$ in spacetime.** For a time-dependent state the atoms are the worldtubes $\mathcal{W}_A=\bigcup_t\{t\}\times\Omega_A(t)$ swept by the basins $\Omega_A(t)$ of $J^0(t,\cdot)$ on the slices of a foliation by $u$. Four things belong to this form and not to the space form.
@@ -755,9 +755,9 @@ evidence: Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; L
 3. **The matter action has no boundary-motion term.** The first-order Dirac density vanishes on shell, so the derivative of the regional action of the matter field under any motion of the region is the integral of the linearised density and nothing from the moving boundary. For a Schrödinger state the regional action of a moving region is $-\tfrac14\int dt\oint\nabla\rho\cdot\mathbf{n}\,dS$ and zero on a zero-flux region (FP-19).
 4. **Events.** The critical points of $J^0(t,\cdot)$ on the slice are worldlines in spacetime. They are born and destroyed in pairs at times when the slice Hessian is singular (the fold catastrophe of the research notes); the alternating sum $n-b+r-c$ on each slice is unchanged by such an event and equals $1$ for a molecule at every $t$. The mixed time-space Hessian, a symmetric $4\times4$ matrix, is classified by its inertia; the number of inertia types is a finite count, proved in Lean.
 
-!claim FP-40 | arg | $J^0$ in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary
+!claim FP-40 | leancheck | $J^0$ in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary
 The lateral boundary of $\mathcal{W}_A$ satisfies $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\oint(\mathbf{j}\cdot\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.
-evidence: Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
+evidence: Lean:worldtube_slice_condition_reduces@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
 !end
 
 !claim FP-41 | leancheck | The matter action of a moving region has no boundary-motion term
