@@ -1,10 +1,10 @@
-<title>Calculus of Variations: Euler–Lagrange, Action, and the Zero-Flux Atom · QTAIM</title>
-<meta name="description" content="The first variation, the Euler-Lagrange equation, the action and Lagrangian density, Schrodinger's equation, natural boundary conditions, and the variation of an open region, step by step." />
+<title>Calculus of Variations: Euler–Lagrange, the Action, and the Open Region · AIM</title>
+<meta name="description" content="The first variation, the Euler–Lagrange equation, the action and Lagrangian density, Schrödinger's equation, natural boundary conditions, and the variation of an open region, step by step. The action gives balance laws for every region and does not choose the region." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Variations and Action</div>
   <h1>What makes an action stationary, and what happens at a boundary?</h1>
-  <p class="lede">Ordinary calculus finds the point where a function stops changing to first order. The calculus of variations does the same for a whole path or field. The terms left at the boundary are where an atom in a molecule enters.</p>
+  <p class="lede">Ordinary calculus finds the point where a function stops changing to first order. The calculus of variations does the same for a whole path or field. The terms left at the boundary of a region are fluxes of conserved currents through it. They give <a href="../glossary/#balance-law">balance laws</a> that hold for every region, and they do not say which regions to take. In the analysis of atoms in molecules (AIM) the regions are the atoms, and a <a href="../glossary/#selector">selector field</a> determines them.</p>
   <p><b>Prerequisites.</b> Partial derivatives and the chain rule, integration by parts, multiple integrals, Gauss's theorem, complex numbers, and the stationary Schrödinger equation. Section 5 also uses Hermitian operators.</p>
 </header>
 
@@ -59,7 +59,7 @@
 </svg>
     <figcaption>Left: the stationary path (red) and four varied paths. Right: the action. Numerical <math display="inline"><mrow><msub><mi>S</mi><mo>*</mo></msub><mo>=</mo></mrow></math> 0.321046 (exact 0.321046); at <math display="inline"><mrow><mi>ϵ</mi><mo>=</mo><mn>0.4</mn></mrow></math> numerical 0.675830, formula 0.675830. Here stationary is a minimum because the time interval is shorter than <math display="inline"><mi>π</mi></math>; for long intervals it need not be.</figcaption>
   </figure>
-  <p>A stationary solution need not be a minimum: it can be a maximum or a saddle. Nor need it have the symmetry of the problem: a symmetric functional can have solutions that break the symmetry, in sets that the symmetry operations map into one another, and a solution found inside a symmetric trial family may have lower neighbours outside it. The Euler–Lagrange equation alone decides none of this.</p>
+  <p>A stationary solution need not be a minimum: it can be a maximum or a saddle. Nor need it have the symmetry of the problem: a symmetric functional can have solutions that break the symmetry, in sets that the symmetry operations map into one another, and a solution found inside a symmetric trial family may have lower neighbors outside it. The Euler–Lagrange equation alone decides none of this.</p>
 </section>
 
 <section class="prose-sec">
@@ -93,8 +93,8 @@
 </section>
 
 <section class="prose-sec">
-  <h2>5. An open region: Schwinger's principle and Bader's atom</h2>
-  <p>Schwinger's principle does not demand <math display="inline"><mrow><mi>δ</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> under all variations. It equates <math display="inline"><mrow><mi>δ</mi><mi>S</mi></mrow></math> to the values of generators of infinitesimal transformations on the boundary of the space-time region. Bader's question was for which regions <math display="inline"><mi mathvariant="normal">Ω</mi></math> of real space the principle keeps that form (Bader 1990, chs. 5 and 8; Bader 1994). The steps below treat one electron in a stationary state of energy <math display="inline"><mi>E</mi></math>, with real parameter <math display="inline"><mi>ϵ</mi></math>.</p>
+  <h2>5. An open region: Schwinger's principle</h2>
+  <p>Schwinger's principle does not demand <math display="inline"><mrow><mi>δ</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math> under all variations. It equates <math display="inline"><mrow><mi>δ</mi><mi>S</mi></mrow></math> to the values of generators of infinitesimal transformations on the boundary of the space-time region (Schwinger 1951). Bader's question was for which regions <math display="inline"><mi mathvariant="normal">Ω</mi></math> of real space the principle keeps that form (Bader 1990, chs. 5 and 8; Bader 1994). The steps below treat one electron in a stationary state of energy <math display="inline"><mi>E</mi></math>, with real parameter <math display="inline"><mi>ϵ</mi></math>.</p>
   <figure class="diagram-box">
 <svg viewBox="0 0 700 300" role="img" aria-label="A bounded region with outward normal, a deformed boundary, and the two surface contributions to the variation of its action">
 <rect x="0" y="0" width="700" height="300" rx="8" fill="#ffffff"/>
@@ -124,11 +124,15 @@
     <li>For a transformation generated by a Hermitian <math display="inline"><mover><mi>A</mi><mo accent="true">̂</mo></mover></math>, <math display="inline"><mrow><mi>δ</mi><mi>ψ</mi><mo>=</mo><mi>i</mi><mi>ϵ</mi><mspace width="0.167em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>ψ</mi></mrow></math>, the complex-conjugate group of step 7 is <math display="inline"><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mo>∮</mo><mo stretchy="false" form="prefix">(</mo><msup><mi>ψ</mi><mo>*</mo></msup><mi>∇</mi><mi>δ</mi><mi>ψ</mi><mo>−</mo><mi>δ</mi><mi>ψ</mi><mspace width="0.167em"></mspace><mi>∇</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi><mo>=</mo><mi>−</mi><mstyle displaystyle="false"><mfrac><mi>ϵ</mi><mn>2</mn></mfrac></mstyle><mo>∮</mo><msub><mi>𝐉</mi><mi>A</mi></msub><mo>⋅</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi></mrow></math>, with <math display="inline"><mrow><msub><mi>𝐉</mi><mi>A</mi></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mrow><mn>2</mn><mi>i</mi></mrow></mfrac></mstyle><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">[</mo><msup><mi>ψ</mi><mo>*</mo></msup><mi>∇</mi><mo stretchy="false" form="prefix">(</mo><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>ψ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>∇</mi><msup><mi>ψ</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mover><mi>A</mi><mo accent="true">̂</mo></mover><mi>ψ</mi><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">]</mo></mrow></math>.</li>
   </ol>
   <div class="eq-box"><span class="eq-label">Variation of a constrained open region: only generator currents cross the boundary surface</span><math display="block"><mrow><mi>δ</mi><mi>L</mi><mo stretchy="false" form="prefix">[</mo><mi>ψ</mi><mo>,</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>−</mi><mfrac><mi>ϵ</mi><mn>2</mn></mfrac><msub><mo>∮</mo><mrow><mi>∂</mi><mi mathvariant="normal">Ω</mi></mrow></msub><msub><mi>𝐉</mi><mi>A</mi></msub><mo>⋅</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi><mo>+</mo><mtext mathvariant="normal">complex conjugate</mtext><mi>.</mi></mrow></math></div>
-  <p>What remains is a flux of the generator current through the boundary surface. The terms from the motion of the surface have been absorbed by the constraint. The sufficient condition adopted for an atom is the local one, imposed on each trial density:</p>
+  <p>What remains is a flux of the generator current through the boundary surface. The terms from the motion of the surface have been absorbed by the constraint. A sufficient condition for the constraint is the local one, which Bader adopts for an atom, imposed on each trial density:</p>
   <div class="eq-box"><span class="eq-label">Zero-flux boundary condition</span><math display="block"><mrow><mi>∇</mi><mi>ρ</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐫</mi><mo stretchy="false" form="postfix">)</mo><mo>⋅</mo><mi>𝐧</mi><mo stretchy="false" form="prefix">(</mo><mi>𝐫</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for every point of </mtext><mspace width="0.333em"></mspace></mrow><mi>∂</mi><mi mathvariant="normal">Ω</mi><mi>.</mi></mrow></math></div>
   <div class="callout warm">
     <b>What kind of condition this is</b>
-    <span>It is a constraint on which regions are allowed, not a natural boundary condition of this variation, in which the boundary surface moves with the trial function. Step 4 uses only the integrated statement <math display="inline"><mrow><mo>∮</mo><mi>∇</mi><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math>. Surfaces other than interatomic ones can satisfy that integral by cancellation; the pointwise condition is the additional requirement that selects surfaces made of gradient paths. See <a href="../commentary-anderson-ayers-divergence/">the commentary on boundary choice</a> and <a href="../qa-zero-flux/">why zero flux</a>. The many-electron and time-dependent forms are in <a href="../bo-spine/">Bader's atoms and Schwinger's action principle</a>.</span>
+    <span>It is a constraint on which regions are allowed, not a natural boundary condition of this variation, in which the boundary surface moves with the trial function. Step 4 uses only the integrated statement <math display="inline"><mrow><mo>∮</mo><mi>∇</mi><mi>ρ</mi><mo>⋅</mo><mi>𝐧</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>S</mi><mo>=</mo><mn>0</mn></mrow></math>. Surfaces other than interatomic ones can satisfy that integral by cancellation; the pointwise condition is the additional requirement that restricts the surfaces to those made of gradient paths. See <a href="../commentary-anderson-ayers-divergence/">the commentary on boundary choice</a> and <a href="../qa-zero-flux/">why zero flux</a>. The many-electron and time-dependent forms are in <a href="../bo-spine/">Bader's atoms and Schwinger's action principle</a>.</span>
+  </div>
+  <div class="callout bridge">
+    <b>In this project.</b>
+    <span>The action gives balance laws for every region; it does not choose the regions. On a fixed region of finite positive volume, with an integrable Lagrangian density, adding a constant <math display="inline"><mi>c</mi></math> to <math display="inline"><mi>ℒ</mi></math> leaves every derivative in the Euler–Lagrange equation of section 3 unchanged, so the field equations are the same, while the regional value L(Ω) changes by the constant times the volume of the region, so a suitable constant sets it to any number. In positive dimension a constant is a divergence. The argument does not cover basins of infinite volume or variations that move the region. The first-order Dirac matter Lagrangian vanishes on its solutions, so every region gives zero. The regions come from the selector instead. The selector postulate takes the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei; under the hypotheses stated in the glossary, the basins of its gradient flow are fixed up to measure zero by the determination theorem; no trajectory crosses their boundaries; and for the nonrelativistic electron density they are Bader's atoms. No general impossibility theorem for the full Dirac–Maxwell action is claimed. See <a href="../glossary/#stationary-action">principle of stationary action</a> and <a href="../glossary/#determination">determination of the atoms</a> in the glossary.</span>
   </div>
 </section>
 
@@ -202,13 +206,13 @@
     <tbody>
       <tr><td>below the plane through the bond point</td><td class="num">−0.043593</td><td class="num">0.043594</td></tr>
 <tr><td>below a net-zero plane, c = −0.0006</td><td class="num">1.6 × 10<sup>−14</sup></td><td class="num">0.0391</td></tr><tr><td>below a net-zero plane, c = 1.1002</td><td class="num">−8.5 × 10<sup>−16</sup></td><td class="num">0.0560</td></tr><tr><td>below a net-zero plane, c = 2.9379</td><td class="num">−2.5 × 10<sup>−15</sup></td><td class="num">0.0275</td></tr>
-      <tr><td>zero-flux Li atom, angular grid (48, 96)</td><td class="num">3.0 × 10<sup>−5</sup></td><td class="num">not computed</td></tr>
-      <tr><td>zero-flux Li atom, angular grid (144, 288)</td><td class="num">2.9 × 10<sup>−5</sup></td><td class="num">not computed</td></tr>
+      <tr><td>Li atom (basin of ρ), angular grid (48, 96)</td><td class="num">3.0 × 10<sup>−5</sup></td><td class="num">not computed</td></tr>
+      <tr><td>Li atom (basin of ρ), angular grid (144, 288)</td><td class="num">2.9 × 10<sup>−5</sup></td><td class="num">not computed</td></tr>
     </tbody>
   </table></div>
   <p>On an exact zero-flux surface that integrand vanishes by definition.</p>
   <div class="tablewrap"><table>
-    <caption>The two zero-flux atoms from the libqtaim basin integrator on four angular grids (polar, azimuthal counts), as computed.</caption>
+    <caption>The two atoms of LiH, the basins of ρ, from the libqtaim basin integrator on four angular grids (polar, azimuthal counts), as computed.</caption>
     <thead><tr><th>Grid</th><th class="num">N(Li)</th><th class="num">N(H)</th><th class="num">sum minus 4</th><th class="num">L(Li)</th><th class="num">L(H)</th></tr></thead>
     <tbody>
 <tr><td>(48, 96)</td><td class="num">2.10249</td><td class="num">1.90332</td><td class="num">5.8 × 10<sup>−3</sup></td><td class="num">3.0 × 10<sup>−5</sup></td><td class="num">−1.5 × 10<sup>−3</sup></td></tr><tr><td>(72, 144)</td><td class="num">2.10249</td><td class="num">1.89533</td><td class="num">−2.2 × 10<sup>−3</sup></td><td class="num">2.9 × 10<sup>−5</sup></td><td class="num">4.8 × 10<sup>−4</sup></td></tr><tr><td>(96, 192)</td><td class="num">2.10249</td><td class="num">1.89749</td><td class="num">−2.0 × 10<sup>−5</sup></td><td class="num">2.9 × 10<sup>−5</sup></td><td class="num">1.5 × 10<sup>−5</sup></td></tr><tr><td>(144, 288)</td><td class="num">2.10249</td><td class="num">1.90003</td><td class="num">2.5 × 10<sup>−3</sup></td><td class="num">2.9 × 10<sup>−5</sup></td><td class="num">−6.5 × 10<sup>−4</sup></td></tr>
@@ -217,7 +221,7 @@
   <ol class="math-steps">
     <li>N(Li) agrees on all four grids to five decimals. Agreement between angular grids measures consistency, not accuracy: L(Li) stays near 3 × 10<sup>−5</sup> on every grid, a residual that angular refinement does not remove. N(H) does not settle as the angular grid is refined: it ranges from 1.8953 to 1.9033, and the sum rule and L(H) move with it. That spread is the quadrature uncertainty of the hydrogen basin here, and no grid is singled out. The radial rule of this integrator is adaptive, so only the two angular counts are varied.</li>
     <li>The planar surface integral through the bond point is −0.04359327, and −0.04359327 with twice the radial points.</li>
-    <li>A vanishing net flux therefore does not by itself identify an atom. The zero-flux surface makes the integrand vanish at every point.</li>
+    <li>A vanishing net flux therefore does not identify an atom. On the basin boundary of ρ the integrand vanishes at every point, because gradient paths do not cross it; the selector, not the net flux, determines the atom.</li>
   </ol>
 </section>
 
@@ -245,7 +249,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Background</span>
+  <span>AIM · Background</span>
   <span><a href="../background/">All Background</a> · <a href="../bg-integrating-out/">Removing a Variable</a></span>
 </footer>
 </main>
