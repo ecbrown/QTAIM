@@ -85,7 +85,7 @@ Remaining proof/data gaps: the finite-basis force-route residual is unresolved; 
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Gemini recheck: after 2026-12-12 20:48 CST (new or corrected mathematics). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
 - **Page:** `site/articles/research-horizon-ehrenfest-stress.html`, sha256 `777439bacf39337c722abcaa6b3b231e8fa54fb172ec467bef658160ae005191`. Before the realignment (commit `56981f8`): `d11e2f005dad6379cf9d1bc4ac510c2cb12ccc9802735b553770d0e6490be90c`.
 - **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
 - **Changes:**

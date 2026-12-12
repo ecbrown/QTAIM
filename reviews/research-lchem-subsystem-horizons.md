@@ -138,7 +138,7 @@ Remaining blockers for a scientific pass are the undefined regularization kernel
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Gemini recheck: after 2026-12-12 20:48 CST (new or corrected mathematics). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
 - **Page:** `site/articles/research-lchem-subsystem-horizons.html`, sha256 `6cce1b66e708be3261df399bed53f57164fd3633d579706dae2ef0106e096a72` at the end of the realignment and the second round of corrections (the page after the Wolfram AI review has the sha256 given in the Full review section). Before the realignment (commit `56981f8`): `ecabf7b0daacefb7bc7e61dd336a07a686e3beecac4d0a0972d287ec17f5afaf`.
 - **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
 - **Changes:**
