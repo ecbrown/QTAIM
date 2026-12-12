@@ -1,9 +1,9 @@
 # Independent Review: `qa-functional-group` ("What is a functional group, and why is it important to chemistry?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 3 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 3 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/qa-functional-group.html`, sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b` (the bytes to be reviewed).
+- **Page:** `site/articles/qa-functional-group.html`, sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f0774c7b73aadd1dedc19b9f6fa617a3c3b257790083d65e0921e04e845caea5`.
 - **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
@@ -44,7 +44,7 @@ Not checked by that round: Bader (1990) sections 1.2 and 6.4 and the [read] tag;
 
 - **Rounds:** 3. **Final verdict:** PASS (round 3).
 - **Page read by the final round:** sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b`. The page was not changed after this round by a review finding. A spelling pass over all nine pages follows, recorded separately as spelling only.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (2 reads); page sha256 read `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** Recomputation with the current default integrator (needs the library and the wavefunctions); stationarity without density fitting; the PySCF and geomeTRIC versions and any rerun; library behavior beyond the supplied header and history excerpt.
 
 ### Round 1: PASS (page sha256 `74e4eec80b024a842e198f97b2f15d953daf687976a710d122b957bc7ac0bcb4`)
@@ -69,6 +69,34 @@ This round read the page with the three small edits of round 2, including the re
 
 - 1 [minor] "The PySCF and geomeTRIC versions were not recorded." should add an instruction to record program names and versions alongside the input files. Disposition: Rejected. Same finding as in rounds 1 and 2. The sentence states a gap that cannot be closed later, because the versions cannot be inferred from another installation; advice for future practice does not belong in the page.
 
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c`. The page was not changed after this read.
+- **The reviewer could not check:** The entries tagged [record] against the papers themselves, and the IUPAC entry against the Gold Book page (the author checked bibliographic records and search results, which are not inlined); a rerun of libqtaim or PySCF.
+
+### Read 1: PASS (page sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b`)
+
+The reviewer reproduced representative rows of the group tables (the methyl groups of acetaldehyde and methanol, the methylene rows), the methylene increments, the closure table and the methanol refinement from the supplied data, and found the integrator statements and the two Bader sections supported by the excerpts; eight minor findings concerned the entries tagged [record], the attribution to Mezey and to Riess and Münch, and the wording of the IUPAC definition.
+
+- 1 [minor] The paragraph that attributes the holographic theorem to Mezey and a treatment of bounded systems to Riess and Münch rests on entries tagged [record] with no supporting excerpt; the reviewer proposed to hedge the whole paragraph. Disposition: Applied in part. I read the bibliographic records of both papers for this purpose. Mezey's paper is "The holographic electron density theorem and quantum similarity measures", Mol. Phys. 96, 169–178 (1999); its abstract opens by asking how much information about the complete molecule is present in a part of the molecule, which is the subject of the theorem, so the statement of the theorem stays. The Riess and Münch paper is "The theorem of Hohenberg and Kohn for subdomains of a quantum system", Theor. Chim. Acta 58, 295–300 (1981). The page said that they "treated bounded quantum systems", which the title does not say; the sentence now says that they extended the theorem of Hohenberg and Kohn to subdomains of a quantum system. The reviewer's hedged replacement is not used, because it would turn a theorem into an interpretation.
+- 2 [minor] "J. Am. Chem. Soc. 109, 985 and 1001 (1987)" gives two page numbers; perhaps two items. Disposition: Rejected. It is two papers, and the entry names both by their first pages: part 1 (pages 985–1001) and part 2 (pages 1001–1012) of "Theoretical analysis of hydrocarbon properties" by Wiberg, Bader and Lau, J. Am. Chem. Soc. 109(4), February 1987 (Crossref).
+- 3 [minor] Bader et al., J. Chem. Phys. 87, 1142 (1987): no excerpt, cannot confirm. Disposition: Rejected. The entry is correct: R. F. W. Bader, A. Larouche, C. Gatti, M. T. Carroll, P. J. MacDougall and K. B. Wiberg, "Properties of atoms in molecules: Dipole moments and transferability of properties", J. Chem. Phys. 87, 1142–1152 (1987) (Crossref). The tag [record] says that the page rests on the record, and no sentence depends on a reading of the paper.
+- 4 [minor] Riess and Münch, Theor. Chim. Acta 58, 295 (1981): cannot confirm the details or the attribution. Disposition: Applied in part. See finding 1. The entry is correct (pages 295–300).
+- 5 [minor] Mezey, Mol. Phys. 96, 169 (1999): cannot confirm the attribution of the holographic theorem. Disposition: Rejected. See finding 1. The entry is correct (volume 96, issue 2, pages 169–178), and the name of the theorem is the title of the paper.
+- 6 [minor] The IUPAC Gold Book entry F02555 cannot be fetched from the package, so its wording cannot be checked. Disposition: Applied. The entry defines a functional group as an atom, or a group of atoms, that has similar chemical properties whenever it occurs in different compounds; its source is PAC 66, 1077 (1994). The Gold Book site refused my fetch, and I read the entry through search results. The page had put its own wording under the IUPAC attribution: "linked atoms", the three examples and "recognizably the same way in many molecules". The attributed sentence now follows the entry, and the page's own meaning of a group (a set of linked atoms, such as a hydroxyl, a carbonyl or a methyl) is a separate sentence.
+- 7 [minor] "The PySCF and geomeTRIC versions were not recorded." is correct as stated; the reviewer says that no fix is required. Disposition: Not applied. Nothing to apply.
+- 8 [minor] The methanol convergence numbers match the data; the reviewer says that no fix is required. Disposition: Not applied. Nothing to apply.
+
+### Read 2: PASS (page sha256 `d93a73728715191eecfcead543a215afaa62b06910b7fc56ff97c96f421ed51c`)
+
+This read had the page with the IUPAC sentence and the Riess and Münch sentence reworded. The reviewer again recomputed the group tables, the methylene increments and the closure table from the data and found them correct, accepted that the Riess and Münch sentence matches the title of the paper, and raised three minor findings that repeat the earlier point about the entries tagged [record].
+
+- 1 [minor] The entries tagged [record] (Wiberg, Bader and Lau; Bader and others; Riess and Münch; Mezey) have no excerpt in the package; the reviewer proposed to append "[record — bibliographic record only; supporting excerpt not supplied in data/sources/]" to each. Disposition: Rejected. The tag [record] says that the page rests on the bibliographic record; the proposed text would describe the review package, not the page. The bibliographic details of these entries were checked against public bibliographic records in the first read.
+- 2 [minor] The IUPAC entry has no excerpt in data/sources/, so its wording cannot be checked. Disposition: Rejected. The sentence now follows the entry: an atom, or a group of atoms, that has similar chemical properties whenever it occurs in different compounds. I read the entry through search results, because the Gold Book site refused my fetch, so I have no verbatim excerpt to supply; the tag stays [record].
+- 3 [minor] The Riess and Münch sentence matches the title of the paper, but no excerpt supports it. Disposition: Rejected. The sentence says only what the title of the paper says (the theorem of Hohenberg and Kohn for subdomains of a quantum system), and the tag [record] says that nothing more is claimed.
+
 ## Spelling pass (2026-12-11, after the full review)
 
 Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 10 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
@@ -79,7 +107,7 @@ None added or removed. The value ρ = 0.001 a.u. of the density envelope, given 
 
 ## Open items
 
-- The changes made after the Codex round 1 (listed above) were read by the Wolfram AI reviewer; they are also for the Gemini recheck.
+- The changes made after the Codex round 1 (listed above) were read by the Wolfram AI reviewer; they are also for the second read.
 - The PySCF and geomeTRIC versions were not recorded; they cannot be inferred from another installation.
 - The basin results come from the ray integrator of libqtaim 1.5.0 and were not recomputed with the current default (natural flow).
 - Stationarity of the wavefunctions without density fitting was not checked.
@@ -100,4 +128,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
