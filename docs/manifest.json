@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.11.0-57-g8667cc8-dirty",
+ "qtaim": "v1.11.0-58-g331a25b-dirty",
  "conventions_sha256": "2e209794257a593a0882dcc656a1f26380b3d37f644c8de541b8400508347241",
  "preview": false,
  "sections": [
@@ -2445,10 +2445,7 @@
     "status": "passed",
     "record": "reviews/std-model.md"
    },
-   "problems": [
-    "'DMN' remains: …OnPZgZaPMf/BR0YHMzFZNJ39aNN0uWHpsF3HDT2AaC7+9/6zBMl1n1qInCEDDMNbAw2UE0wmpeFWRhXmmbaZ8AqRoTpGI5jUkMK8OQo+7axaCPn6X969nDQ/…",
-    "'LLM' remains: …Wqt0eUskBd06Ov+VGvSy6HRkqcp9zEFCXHFIkqH+yFQyuH7nt436GjR1YL67LLM1q94/RHnNQjhnae8m4OXsddzynHm4RUXu19GSeVBe2CwOYE0KemdXRoHU…"
-   ]
+   "problems": []
   }
  ],
  "text_pages": 91

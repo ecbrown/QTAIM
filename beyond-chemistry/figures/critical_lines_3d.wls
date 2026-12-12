@@ -1,5 +1,5 @@
 (* 3D view of the Abelian-Higgs vortex lattice: the critical points of the cross section become critical lines.
-   Same model and critical-point search as abrikosov_graph.wls (kept in step by hand).  Writes site/figures/std-model/critical-lines-3d.png. *)
+   Same model and critical-point search as abrikosov_graph.wls (kept in step by hand).  Writes site/assets/std-model/critical-lines-3d.png. *)
 (* Abrikosov vortex lattice of an Abelian-Higgs condensate: the molecular graph of rho = |phi|^2.
    Lowest-Landau-level solution, magnetic length 1, one flux quantum per cell of area 2 Pi,
    triangular lattice.  rho has 2 maxima (attractors), 3 saddles (bond critical points) and
@@ -66,5 +66,5 @@ view[vp_] := Graphics3D[scene, ViewPoint -> vp, Boxed -> False, Axes -> False, L
 g = GraphicsRow[{view[{1.6, -2.6, 1.3}], view[{-0.6, -3.0, 2.4}]}, ImageSize -> 1040, Spacings -> 10];
 SetDirectory[DirectoryName[$InputFileName]];
 dir = FileNameJoin[{ParentDirectory[ParentDirectory[Directory[]]], "site", "figures", "std-model"}];
-Export[FileNameJoin[{dir, "critical-lines-3d.png"}], g, ImageResolution -> 110];
+Export[FileNameJoin[{ParentDirectory[dir], "..", "assets", "std-model", "critical-lines-3d.png"} // Identity], g, ImageResolution -> 110];
 Print["wrote critical-lines-3d.png"];
