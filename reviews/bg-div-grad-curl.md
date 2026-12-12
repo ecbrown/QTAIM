@@ -1,9 +1,9 @@
 # Independent Review: `bg-div-grad-curl` ("Gradient, divergence, curl and the theorems of Gauss, Green and Stokes")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2` (the bytes to be reviewed).
+- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `2e229dada05238ca499b34d7e26b6abb15333800f0a484d7a1b6db40e59f02c3` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e286cc41756818627cfc09d809ba42ce5459c31af4444f6e16040905019290e4`.
 - **Section:** the Mathematical reference section (`site.json` section `background`).
 
@@ -26,14 +26,28 @@
 - R6 (the spheroidal table shows unconverged last digits). Applied in words; no new number.
 - Recommended and applied: the Schey clause removed; "cusp" explained; the electronic energy stated without the proton repulsion. Not applied: the kink of L at a = 2 in a caption (adds a number); no-wrap of exponents; Green (1828) was not checked.
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`. Findings 1 and 2 were applied after this round, and the page was not read again by the reviewer.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** A run of p1.py or of PySCF; whether the files named in the record are available outside the working folder; the bibliographic details of Bates, Ledsham and Stewart (1953), Schey, Green (1828) and Bader (1990), which the reviewer judged from memory.
+
+### Round 1: PASS (page sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`)
+
+The reviewer matched the numbers of section 9 (the half-space population, G and K, the force from the volume and from the stress, the ball and virial tables and the plotted curve) to p1.json, re-derived the vector-calculus identities, the hydrogen-atom worked example and the singular-field example, and found no error; two minor findings concerned the clarity of one sentence and the provenance paragraph.
+
+- 1 [minor] The sentence on the numerical integration in spherical coordinates about proton A is terse and can be read as self-contradictory, because it does not say which proton is the center, where the polar angle starts and which half space is meant. Disposition: Applied. The sentence now says that the coordinates are centered on proton A, the proton in the half space z < 0, that the polar angle is measured from the positive z axis, and that this half space is then the set r ≤ 1 at all angles together with the points r > 1, cos θ < 1/r. It adds no number: the page gives the separation of 2.0 bohr, from which the distance of 1 from each proton to the midplane follows.
+- 2 [minor] The provenance sentence is too vague for reproducibility; it should name the output file, the script and the environment. Disposition: Applied in part. The sentence now gives the first 16 hexadecimal digits of the script's SHA-256 and the versions of NumPy and PySCF, which the provenance block of the saved output records; the reviewer proposed the same values. It does not name the paths into the working folder: a page may not point into an untracked folder, and the snapshot's sentence that did so was replaced for that reason. The record names the folder and the files.
+
 ## Numbers
 
-None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
+Added after the Wolfram AI review, round 1 (identifiers of the provenance, not results; both are in the provenance block of the saved output `p1.json`): the first 16 hexadecimal digits of the script's SHA-256, and NumPy 2.5.4; PySCF 2.15.0 is named a second time. The position of proton A is given in words ("the proton in the half space z < 0"), not as a number. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
 ## Open items
 
 - Green (1828) was not checked by the earlier review.
-- The numbers of section 9 come from one script and its saved output (untracked, `build/handoff/bg-math/`).
+- The numbers of section 9 come from one script and its saved output (untracked, `build/handoff/bg-math/`); the provenance block of `p1.json` records the script's SHA-256 (`0e7f759c317fd3559b2f534a51b474e8b6b538bc921967096aa9af42d53c22e7`), PySCF 2.15.0 and NumPy 2.5.4.
 - The H₂⁺ values were computed outside the library and with PySCF; the earlier review reproduced them with its own spheroidal code.
 
 ## Mechanical checks, on the committed bytes
@@ -52,4 +66,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
