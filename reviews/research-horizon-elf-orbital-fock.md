@@ -60,3 +60,10 @@ The reviewer's own account of what it checked in the final round (reported as gi
 - Message fit: The page adheres to the site's message: it treats ELF/LOL/Laplacian as orbital indicators only, asserts that the selector postulate (J^0 in the nuclear rest frame, ρ in the nonrelativistic limit) defines atoms, and reports that channel-specific zero-flux surfaces satisfy kinet...
 
 Run of the final round: Run 2026-12-11T19:42:20 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 75 s.
+
+## Cross-page sweep (2026-12-12), item 6: the Clifford cell of the Fock-subspace channel
+
+- **Finding carried over:** the hub's second Codex round (`reviews/research-lchem-subsystem-horizons.md`, round 2, finding B1) showed that the cell of row 6 "ρ_O = ⟨Ψ̃ B_O Ψ⟩₀ with B_O = Σ O_pq f_p† f_q" does not depend on the occupations: by reversion the scalar part of Ψ̃ B Ψ vanishes for a bivector B, and the scalar-plus-bivector definition does not restore the dependence. The hub's cell was corrected on 2026-12-11. Section 2 of this page carried the same cell and the same zero-flux expression, and had not been corrected.
+- **Changed in the page (section 2, the two-column display):** the second column now reads ρ_O(r) = φ†(r) A φ(r) with A = (γO + Oγ)/2, and the zero-flux condition ⟨n∇ρ_O⟩₀ = 0, as in row 6 of the hub; the implication G_O − K_O = ¼∇²ρ_O is unchanged. The column label "osp(2M_F | 2M_B) Witt Expectation" no longer describes the cell and is now "Scalar Part of the Normal Gradient". A short paragraph after the display defines φ(r) (the orbital vector) and O (a constant Hermitian matrix) and states that the scalar part ⟨n∇ρ_O⟩₀ is n·∇ρ_O. The first column, the lead-in (which already restricts O to an operator whose symmetrized product with γ is positive semidefinite), the figure and every number are unchanged.
+- **Other pages:** no other page carries the expectation ⟨Ψ̃ B_O Ψ⟩₀ or the sum Σ O_pq f_p† f_q (searched in `site/articles`, `site/figures`, `site/shared` and `site.json`).
+- **Review:** these edits are read by a focused pass (a section below, when it exists). The status in `site.json` is not changed.
