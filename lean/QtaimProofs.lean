@@ -144,3 +144,6 @@ import QtaimProofs.SurfaceLaw
 import QtaimProofs.SurfaceLawAngle
 import QtaimProofs.SurfaceLawSource
 import QtaimProofs.SurfaceLawConserved
+import QtaimProofs.AimCurvedGauss
+import QtaimProofs.AimLiouvilleFlow
+import QtaimProofs.SurfaceLawJacobian

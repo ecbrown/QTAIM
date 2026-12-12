@@ -9760,3 +9760,141 @@ plain: Let a selector in three-space have, at a state, a flow equal to the curre
 assumes: A once continuously differentiable Dirac field; the Dirac equation at every point of the time; zero time derivative of the density there; a tame current; countably many attractors.
 register: C1, E6, F1, F5, S3
 not: That the current of any actual stationary state is tame or satisfies the hypotheses; that the density of an actual stationary state is shown to have zero time derivative here (it is the hypothesis); that any selector uses a current.
+
+@module QtaimProofs.AimCurvedGauss
+register: E1, F1, F4
+assumes: A structure (CurvedGaussDomain, or CurvedGaussCoord in Cartesian coordinates) that supplies a boundary set, a normal field, a linear functional on real functions called the volume integral, and a functional on vector fields called the surface flux, with zero flux for a field whose component along the normal vanishes on the boundary set, and with the Gauss-Green identity: the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4). Twice continuously differentiable fields and orbitals where a statement says so.
+not: That the two functionals are integrals over any region, or that a region bounded by a zero-flux surface exists: nothing in the structure ties them to a set (the zero functionals satisfy it). Curved Gauss-Green on sets of finite perimeter, or stable manifolds, are not constructed from Mathlib; the Gauss-Green identity is the explicit hypothesis.
+upstream: Automatic identical-type search over Mathlib only; no text search was made for this module.
+claim: In a structure with the curved Gauss-Green hypothesis (F4) and the zero-flux condition (E1) at its boundary set, the assumed volume-integral functional takes the value zero on the Laplacian of the density and equal values on the kinetic energy densities K and G.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.vecDiv
+plain: The coordinate-free divergence of a vector field on a finite-dimensional real inner product space: the sum, over the standard orthonormal basis, of the inner product of the derivative of the field along each basis vector with that vector.
+
+## QtaimProofs.Aim.CurvedGaussDomain
+plain: A structure of data and assumptions, not a region: a boundary set, a normal field, a linear functional on real functions (called the volume integral) and a functional on vector fields (called the surface flux), such that the flux is zero for a field whose component along the normal vanishes on the boundary set, and the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4).
+
+## QtaimProofs.Aim.AimSurface
+plain: The zero-flux condition (E1) of a scalar field for such a structure: the gradient of the field is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.volInt_zero
+plain: Supporting: the volume-integral functional of such a structure takes the value zero on the zero function.
+
+## QtaimProofs.Aim.volInt_sub
+plain: Supporting: the volume-integral functional of such a structure is additive under subtraction.
+
+## QtaimProofs.Aim.volInt_congr
+plain: Supporting: the volume-integral functional of such a structure takes equal values on pointwise equal functions.
+
+## QtaimProofs.Aim.contDiff_gradient_of_two
+plain: Supporting: the gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.vecDiv_grad_eq_laplacian
+plain: Supporting: the divergence of the gradient of a twice continuously differentiable scalar field is its Laplacian (Mathlib's).
+
+## QtaimProofs.Aim.aim_laplacian_vanishes_of_net_flux
+plain: Supporting: if the surface flux of the gradient of a twice continuously differentiable scalar field is zero in such a structure, its volume-integral functional takes the value zero on the Laplacian of the field.
+
+## QtaimProofs.Aim.aim_laplacian_vanishes
+plain: In such a structure, for a twice continuously differentiable scalar field whose gradient is orthogonal to the normal at every point of the boundary set, the volume-integral functional takes the value zero on the Laplacian of the field.
+assumes: A structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region, or that a region bounded by a zero-flux surface exists or is fixed by the field; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.contDiff_density
+plain: Supporting: the density of finitely many twice continuously differentiable real orbitals with real occupations is twice continuously differentiable.
+
+## QtaimProofs.Aim.aim_kinetic_K_eq_G
+plain: In such a structure, for finitely many twice continuously differentiable real orbitals whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form K and the gradient form G of the kinetic energy density.
+assumes: A structure with its assumed functionals and Gauss-Green identity; finitely many twice continuously differentiable real orbitals; zero flux of their density at the boundary set.
+not: Complex orbitals or point nuclei (cusps); that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_lagrangian_zero
+plain: Under the hypotheses of aim_kinetic_K_eq_G, the volume-integral functional takes the value zero on G minus K.
+assumes: As aim_kinetic_K_eq_G.
+not: As aim_kinetic_K_eq_G; that the atomic Lagrangian of any actual region is zero.
+
+## QtaimProofs.Aim.coordDiv
+plain: The Cartesian divergence of a vector field on coordinate space: the sum of the partial derivatives of its components along their own coordinates.
+
+## QtaimProofs.Aim.coordGrad
+plain: The Cartesian gradient of a scalar field on coordinate space: the vector of its partial derivatives.
+
+## QtaimProofs.Aim.CurvedGaussCoord
+plain: As CurvedGaussDomain, in Cartesian coordinates: a boundary set, a normal field, an assumed volume-integral functional and an assumed surface-flux functional with the zero-flux property and the curved Gauss-Green identity (F4); not a region.
+
+## QtaimProofs.Aim.AimSurfaceCoord
+plain: The zero-flux condition (E1) of a scalar field in Cartesian coordinates for such a structure: the Cartesian gradient is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.coordDiv_grad_eq_lap
+plain: Supporting: the Cartesian divergence of the Cartesian gradient of a scalar field is its coordinate Laplacian.
+
+## QtaimProofs.Aim.contDiff_coordGrad
+plain: Supporting: the Cartesian gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.aim_complex_lap_vanishes
+plain: In a Cartesian structure of this kind, for a twice continuously differentiable scalar field with zero flux at the boundary set, the volume-integral functional takes the value zero on its coordinate Laplacian.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_kinetic_K_eq_G
+plain: In a Cartesian structure of this kind, for twice continuously differentiable complex orbitals in a differentiable real vector potential, whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form and the gradient form of the kinetic energy density.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; twice continuously differentiable complex orbitals; a differentiable real vector potential; zero flux of the density at the boundary set.
+not: Point nuclei or spinors; that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_lagrangian_zero
+plain: Under the hypotheses of aim_complex_kinetic_K_eq_G, the volume-integral functional takes the value zero on the gradient form minus the Laplacian form of the kinetic energy density.
+
+@module QtaimProofs.AimLiouvilleFlow
+register: F1, F5
+assumes: A function of one real variable whose derivative at a point is the function times a number, or a twice continuously differentiable flow map that follows a differentiable field; as each statement says.
+not: Does not construct global solutions of the gradient flow ODE or stable manifolds from Mathlib (F5). The statement about steepest descent for a curve and a function (liouville_steepest_descent_log_jac) assumes no relation between them and a flow.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. HasDerivAt.log is used.
+claim: The logarithm of the Jacobian determinant of a twice continuously differentiable flow map that follows a differentiable field V changes at the rate div V along the flow; for steepest descent V = -grad rho the rate is minus the Laplacian of rho.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.log_jacobian_hasDerivAt
+plain: If a function J of a real variable has derivative J(tau) d at tau and J(tau) > 0, then ln J has derivative d at tau.
+
+## QtaimProofs.Aim.steepest_descent_div_grad
+plain: The coordinate-free divergence of the negative gradient of a twice continuously differentiable scalar field rho is minus its Laplacian.
+
+## QtaimProofs.Aim.liouville_steepest_descent_log_jac
+plain: Let rho be twice continuously differentiable, x a curve and J a function such that the derivative of J at tau is J(tau) times the divergence of -grad rho at x(tau), and J(tau) > 0. Then the derivative of ln J at tau is minus the Laplacian of rho at x(tau). No relation of x or J to a flow is assumed.
+assumes: A twice continuously differentiable scalar field rho; any curve x and any function J with the stated derivative at tau and J(tau) > 0.
+not: That x follows steepest descent or that J is a Jacobian determinant (the flow-map statements assume that); the existence of flows (F5).
+
+## QtaimProofs.Aim.eulerian_constant_jac_log_deriv
+plain: Supporting: the derivative of the constant function ln 1 is 0.
+
+## QtaimProofs.Aim.flow_jac_hasDerivAt_liouville
+plain: Let Phi be a twice continuously differentiable flow map and V a differentiable field with the velocity of Phi equal to V of Phi. Then the derivative in tau of the Jacobian determinant of Phi(tau, .) at xi is the divergence of V at Phi(tau, xi) times that determinant.
+assumes: A twice continuously differentiable flow map Phi of coordinate space; a differentiable field V; the flow equation at every point.
+not: That such a flow map exists (F5); that the determinant is positive.
+
+## QtaimProofs.Aim.flow_log_jac_hasDerivAt
+plain: Under the hypotheses of flow_jac_hasDerivAt_liouville, where the Jacobian determinant of Phi(tau, .) at xi is positive, the derivative in tau of its logarithm is the divergence of V at Phi(tau, xi).
+assumes: As flow_jac_hasDerivAt_liouville, and a positive determinant at the point.
+not: Anything where the determinant is not positive.
+
+## QtaimProofs.Aim.flow_log_jac_steepest_descent
+plain: For a twice continuously differentiable flow map that follows steepest descent in Cartesian coordinates, the derivative in tau of the logarithm of the Jacobian determinant of Phi(tau, .) at xi is minus the Laplacian of rho at Phi(tau, xi), where the determinant is positive.
+assumes: A twice continuously differentiable flow map Phi solving steepest descent for a twice continuously differentiable rho; a positive Jacobian determinant at (tau, xi).
+not: Global existence of steepest-descent flow maps (F5).
+
+@module QtaimProofs.SurfaceLawJacobian
+register: F1, F5
+assumes: A twice continuously differentiable family of maps of coordinate space that starts at the identity and follows a differentiable field of zero divergence.
+not: That such a family exists for a given field (F5): it is a hypothesis. Nothing about injectivity or surjectivity of the maps, so nothing about volumes of images; nothing about tameness of the field. Preservation of volume for tame fields is shown in SurfaceLawConserved, from the integral form of Liouville's theorem; this module is not used there.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. Uses Aim.flow_jac_hasDerivAt_liouville (brought unchanged from the 2.0 line), Mathlib's is_const_of_deriv_eq_zero and the determinant of the identity map.
+claim: The Jacobian determinant of a divergence-free flow map that starts at the identity is one.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and Aim.flow_jac_hasDerivAt_liouville; nothing copied)
+
+## QtaimProofs.SurfaceLaw.jac_flow_eq_one
+plain: Let a twice continuously differentiable family of maps Phi(tau, .) of coordinate space start at the identity and follow a differentiable field V with zero divergence (the velocity of Phi is V of Phi). Then the Jacobian determinant of every Phi(tau, .) is 1 at every point: Liouville's theorem in differential form.
+assumes: A twice continuously differentiable family Phi with Phi(0, xi) = xi; a differentiable field V; the flow equation at every point; zero divergence of V at every point.
+register: F1, F5
+not: That such a family exists; that the maps are injective or onto; that the field is bounded or Lipschitz.
