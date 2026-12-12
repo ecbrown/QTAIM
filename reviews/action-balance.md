@@ -3,7 +3,7 @@
 - **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. No independent review has run. The author's own
   checks below are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `e83eed1b1f6ec4e147811a08c0be6606ed4f06c8aaba7e405ceb0d6970d4b576`
+- **Page SHA-256:** `41d7bf556813140374758d567b9e1ea249ae19167228a016af82ca9b67b42cd8`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -55,7 +55,7 @@ beyond the lithium hydride geometry of the source caption.
 | 14 | Lithium hydride: three planes of zero net flux; caption | `bg-calculus-of-variations` part 6 and `reviews/bg-calculus-of-variations.md` (net-zero heights reproduce) | The page gives no height. "Flux through each is zero in total and not at individual points": the source's gross-flux column and sentence. |
 | 15 | What the use of the action gets right; the route that does not select | HO "What the variational derivation of the atom gets right, and what the action cannot do" | |
 | 16 | L(Ω) is well defined and a diagnostic; near zero is necessary, not sufficient | HO "Is integrating the Lagrangian density to obtain L(Omega) a problem?"; the figure | |
-| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | Candidate (the last). |
+| 17 | A constant is a divergence; no field variation changes; regional value any t | ann. `divg_linearField`, `hasDerivAt_add_const_iff`, `exists_const_regional_value` | The last is approved headline 18 (2026-12-11) and the page calls it proved in Lean; the other two are supporting. |
 | 18 | Limits: finite positive volume; moving regions changed by c times the change of volume; coordinate-dependent divergence | ann. `exists_const_regional_value`, not | |
 | 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Lean is for the symmetrized form. |
 | 20 | The one-sided form vanishes at once; the forms differ by a divergence that vanishes by continuity | HO "The boundary in four settings" | Classical, not in Lean. |
@@ -74,10 +74,14 @@ beyond the lithium hydride geometry of the source caption.
 
 ### Standing of the named Lean statements
 
-By script: approved headline statements `Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing`
-(2), `OpenAtom.Line.net_flux_does_not_select` (7); candidates `Determination.exists_const_regional_value` and
-`Open.dirac_regional_lagrangian_zero`; the rest supporting. The page lists each with its file in part 7, and lists in a
-second table the three claims Lean does not check.
+Approved headline statements: `Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing` (2),
+`OpenAtom.Line.net_flux_does_not_select` (7) and, on 2026-12-11 as relayed by the coordinator,
+`Determination.exists_const_regional_value` (18). The page calls them proved in Lean. The candidate is
+`Open.dirac_regional_lagrangian_zero`; the rest are supporting, and the page does not cite them as proved on their own.
+The approval of 2026-12-11 is being recorded in `lean/annotations.txt` and `lean/approvals.json` on `dev-1.11.0` and is
+not yet in this branch, so the Lean records copied into the review package predate it; check part 7's table against
+the updated files after the merge. The page lists each statement with its file in part 7, and lists in a second table
+the claims Lean does not check.
 
 ## Points for the reviewer to press
 
