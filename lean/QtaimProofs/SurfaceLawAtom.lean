@@ -6,14 +6,15 @@ import QtaimProofs.BasinsPartition
 # The surface law, part 3: atoms of a field under a boundary condition, and what determining means
 
 A boundary condition is a relation `F s g n` between a field value `s`, a gradient vector `g` and a unit normal `n`
-of Euclidean space `EuclideanSpace ℝ (Fin n)`. A *region admissible for a peak* `a` of a field `f` on coordinate space
-`Fin n → ℝ` is an open region that is the interior of its closure (no slits or punctures), contains `a`, has no other
-peak of `f` in its closure, and whose frontier is regular (a continuously differentiable hypersurface with nonzero
-derivative) off a set of zero `(n - 1)`-dimensional Hausdorff measure (zero area). An *atom* of `(f, a)` under `F` is an
-admissible region such that, at every frontier point, for every local defining function of the region with a nonzero
-gradient there, if `f` has a nonzero gradient there then `F` holds for the value of `f`, the gradient of `f` and the
-unit outward normal. The point `a` is marked; that it is a peak is imposed where a statement needs it (`Determining`
-quantifies over peaks).
+of Euclidean space `EuclideanSpace ℝ (Fin n)`. A *region admissible for a marked point* `a` of a field `f` on coordinate
+space `Fin n → ℝ` is a region that is the interior of its closure (no slits or punctures, so it is open), contains `a`,
+has no peak of `f` other than `a` in its closure, and whose frontier is regular (a continuously differentiable
+hypersurface with nonzero derivative) off a set of zero `(n - 1)`-dimensional Hausdorff measure (zero area). A *peak* is
+a critical point of `f` at positive density with no direction of positive curvature (`QtaimProofs.Basins.peaks`); a
+degenerate one need not be a local maximum. An *atom* of `(f, a)` under `F` is an admissible region such that, at every
+frontier point, for every local defining function of the region with a nonzero gradient there, if `f` has a nonzero
+gradient there then `F` holds for the value of `f`, the gradient of `f` and the unit outward normal. The point `a` is
+marked; that it is a peak is imposed where a statement needs it (`Determining` quantifies over peaks).
 
 A condition is *determining* on a class of fields when, for every field of the class and every peak, any two atoms
 agree up to a set of volume zero. This is the uniqueness clause of the surface law. The existence of an atom is a
@@ -93,18 +94,18 @@ theorem IsAtom.of_twoSidedAngle {F : ℝ → EuclideanSpace ℝ (Fin n) → Eucl
   field_simp
 
 /-- **Admissible regions from Euclidean space.** Let `Ω` be a regular open subset of Euclidean space that contains
-the origin, let every peak of `f` be the origin, and let the singular frontier of the region pulled back to coordinate
-space have zero `(n - 1)`-dimensional Hausdorff measure. Then the pulled-back region is admissible for the point `0`
-of `f`. -/
+the origin, let every peak of `f` in the closure of the pulled-back region be the origin, and let the singular frontier
+of the region pulled back to coordinate space have zero `(n - 1)`-dimensional Hausdorff measure. Then the pulled-back
+region is admissible for the point `0` of `f`. -/
 theorem isAdmissible_preimage_toLp {Ω : Set (EuclideanSpace ℝ (Fin n))}
     (hreg : interior (closure Ω) = Ω) (h0 : (0 : EuclideanSpace ℝ (Fin n)) ∈ Ω) {f : (Fin n → ℝ) → ℝ}
-    (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b = 0)
+    (hpeaks : ∀ b ∈ QtaimProofs.Basins.peaks f, b ∈ closure (WithLp.toLp 2 ⁻¹' Ω : Set (Fin n → ℝ)) → b = 0)
     (hsing : Measure.hausdorffMeasure ((n : ℝ) - 1)
       (SingularSet (WithLp.toLp 2 ⁻¹' Ω : Set (Fin n → ℝ))) = 0) :
     IsAdmissible f 0 (WithLp.toLp 2 ⁻¹' Ω : Set (Fin n → ℝ)) := by
   set T : (Fin n → ℝ) ≃ₜ EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm.toHomeomorph with hT
   have hTe : (T : (Fin n → ℝ) → EuclideanSpace ℝ (Fin n)) = WithLp.toLp 2 := rfl
-  refine ⟨?_, ?_, fun b hb _ => hpeaks b hb, hsing⟩
+  refine ⟨?_, ?_, hpeaks, hsing⟩
   · have := T.preimage_interior (closure Ω)
     have h2 := T.preimage_closure Ω
     show interior (closure (T ⁻¹' Ω)) = T ⁻¹' Ω

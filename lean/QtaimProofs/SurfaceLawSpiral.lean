@@ -180,7 +180,7 @@ theorem isAdmissible_egg (hn : 2 ≤ n) {e : EuclideanSpace ℝ (Fin n)} (he : �
     exact zero_ne_one he
   set T : (Fin n → ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin n) := (EuclideanSpace.equiv (Fin n) ℝ).symm with hT
   refine isAdmissible_preimage_toLp (interior_closure_egg he0 k hr) (zero_mem_egg e k hr)
-    (fun b hb => by simpa [gauss_peaks hA ha] using hb) ?_
+    (fun b hb _ => by simpa [gauss_peaks hA ha] using hb) ?_
   have hsub : SingularSet (WithLp.toLp 2 ⁻¹' egg e k r₀ : Set (Fin n → ℝ)) ⊆
       {T.symm ((r₀ * Real.exp (k * 0)) • e), T.symm ((-(r₀ * Real.exp (k * π))) • e)} := by
     intro x hx

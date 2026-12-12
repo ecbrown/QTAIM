@@ -395,7 +395,7 @@ theorem profile_region {m : ℕ} (hm : 1 ≤ m) {A : ℝ} (hA : 0 < A) {α : ℝ
     radialAngle_varProfile he hv hRc hpos hN (fun r hr => continuousAt_gaussAngle hA hα hr) hsm hslope hrg'
   refine ⟨isAdmissible_preimage_toLp (interior_closure_profile he0 hRc hpos) (zero_mem_profile e hpos) ?_
     (hausdorffMeasure_singularSet_profile hm hRc hpos hN hsm), ?_⟩
-  · intro b hb
+  · intro b hb _
     rw [gauss_peaks hA one_pos] at hb
     exact hb
   · refine twoSidedAngle_of_radialAngle hrad (gauss_egrad_radial hA one_pos) ?_

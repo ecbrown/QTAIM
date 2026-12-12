@@ -134,7 +134,7 @@ theorem isAdmissible_ball {A a ρ : ℝ} (hA : 0 < A) (ha : 0 < a) (hρ : 0 < ρ
     IsAdmissible (gauss A a) 0
       (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) := by
   refine isAdmissible_preimage_toLp ?_ (by simpa using hρ)
-    (fun b hb => by simpa [gauss_peaks hA ha] using hb) ?_
+    (fun b hb _ => by simpa [gauss_peaks hA ha] using hb) ?_
   · rw [closure_ball _ hρ.ne', interior_closedBall _ hρ.ne']
   · have : SingularSet (WithLp.toLp 2 ⁻¹' Metric.ball (0 : EuclideanSpace ℝ (Fin n)) ρ : Set (Fin n → ℝ)) = ∅ := by
       ext x

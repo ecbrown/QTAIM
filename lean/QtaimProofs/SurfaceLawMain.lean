@@ -53,7 +53,8 @@ Gaussians `A exp (-‖x‖²)`: on every field of the class, at every peak, any 
 Then:
 * the condition is the right angle: for a positive field value, a nonzero gradient and a unit normal, `F` holds exactly
   when the normal is orthogonal to the gradient; and
-* under it, every atom of a tame density is the basin of its peak of the gradient flow, up to a set of volume zero. -/
+* under it, every atom of a tame density is the basin of its marked point under the gradient flow, up to a set of
+  volume zero. -/
 theorem surface_law_of_angle (hn : 2 ≤ n)
     {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop} {α : ℝ → ℝ → ℝ}
     (hF : AngleCondition F α) {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : ∀ A : ℝ, 0 < A → gauss A 1 ∈ 𝒜)
@@ -68,8 +69,9 @@ local and first order (a relation of those three), covariant under rotations and
 one angle `α` that depends continuously on the field value and the length of the gradient, in dimension at least two.
 Let it be determining on a class `𝒜` of fields that contains the Gaussians `A exp (-‖x‖²)`. Then the condition is the
 right angle: for a positive field value, a nonzero gradient and a unit normal, `F` holds exactly when the normal is
-orthogonal to the gradient; and under it every atom of a tame density is the basin of its peak, up to a set of volume
-zero. The answer asks for every Gaussian `A exp (-a ‖x‖²)`; the proof uses `a = 1` only. -/
+orthogonal to the gradient; and under it every atom of a tame density is the basin of its marked point, up to a set
+of volume zero. The answer asks that the class contain the Gaussians of every width `a`; this statement asks only for
+the width `a = 1`, a weaker hypothesis on the class. -/
 theorem surface_law (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {α : ℝ → ℝ → ℝ} (hF : SurfaceCondition F α) {𝒜 : Set ((Fin n → ℝ) → ℝ)}
     (hG : ∀ A : ℝ, 0 < A → gauss A 1 ∈ 𝒜) (hdet : Determining F 𝒜) :

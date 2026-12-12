@@ -467,7 +467,8 @@ theorem angle_meridian {e v : E} (he : ‖e‖ = 1) (hv : ‖v‖ = 1) (hev : �
     real_inner_self_eq_norm_sq, he]
   simp [Real.arccos_cos hs0 hsπ]
 
-/-- The meridian points `R s (cos s e + sin s v)`, for `s` in `[0, π]`, lie on the frontier of the profile region. -/
+/-- For a continuous positive profile and orthogonal unit vectors `e` and `v`, the meridian points
+`R s (cos s e + sin s v)`, for `s` in `[0, π]`, lie on the frontier of the profile region about `e`. -/
 theorem meridian_mem_frontier {e v : E} (he : ‖e‖ = 1) (hv : ‖v‖ = 1) (hev : ⟪e, v⟫_ℝ = 0) {R : ℝ → ℝ}
     (hR : Continuous R) (hpos : ∀ t, 0 < R t) {s : ℝ} (hs0 : 0 ≤ s) (hsπ : s ≤ π) :
     R s • (Real.cos s • e + Real.sin s • v) ∈ frontier (profile e R) := by
@@ -555,7 +556,7 @@ theorem profile_southPole_fderiv {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖
     filter_upwards [hmem] with s hs
     exact meridian_mem_frontier he hv1 hv2 hR hpos (by linarith [hs.2]) (by linarith [hs.1])
 
-/-- **The frontier points on the axis are the two poles.** -/
+/-- **A frontier point on the axis is one of the two poles** `R 0 • e` and `(-R π) • e`. -/
 theorem frontier_profile_axis {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hR : Continuous R) (hpos : ∀ t, 0 < R t)
     (hx : x ∈ frontier (profile e R)) (hsin : Real.sin (angle e x) = 0) :
     x = R 0 • e ∨ x = (-R π) • e := by
