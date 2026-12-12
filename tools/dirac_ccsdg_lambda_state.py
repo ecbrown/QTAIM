@@ -2,8 +2,10 @@
 """Independently verify a selected DIRAC CCSDG Lambda WFX 1-RDM against HDF5.
 
 Superseded by wolfram/verifiers/VerifyDiracCCSDGLambdaState.wls (package wolfram/QTAIMDirac.wl), which reads the same
-checkpoint and WFX, makes the same acceptance test (its "verdict_strict" is this script's verdict), also reads the
-newer WFX export and the older checkpoint layout, calls the state check of libqtaim and writes a receipt.
+checkpoint and WFX, calls the state check of libqtaim and writes a receipt. The "verdict_strict" of its receipt is this
+script's verdict. Its default verdict also reads what this script refuses (the older checkpoint layout, the newer WFX
+export, a model tag other than 4C-DHF, a density_basis text that differs only in white space) and gives PASS-LIMITED
+when the matrices agree.
 """
 
 from __future__ import annotations

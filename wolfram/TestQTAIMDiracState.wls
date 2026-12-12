@@ -156,6 +156,17 @@ testReaders[] := Module[{v, block},
   assertTrue[v === {1., -0.25, 0.75, 3., 400., -0.}, "D and E exponents, integers and negative zero read as machine reals: " <> ToString[v, InputForm]];
   assertTrue[QTAIMDirac`qtaimDiracReals["1.0 NaN"] === $Failed && QTAIMDirac`qtaimDiracReals["1.0 x"] === $Failed,
     "a token that is not a number is refused"];
+  assertTrue[AllTrue[{"1/2", "Pi", "2*3", "1.0 Infinity", "0x10", "1.0 (2.0)", "1.0E", "1.0 + 2", "1,0"},
+      QTAIMDirac`qtaimDiracReals[#] === $Failed &],
+    "text with a character that a decimal number does not have, or a token that is not a number, is refused"];
+  assertTrue[AllTrue[{"1e-12", "1E-12", "+5", ".5", "5.", "2.5E-3", "0.001", " 7 ", "1e4"},
+      NumberQ[QTAIMDirac`qtaimDiracParseNumber[#]] &] &&
+      Abs[QTAIMDirac`qtaimDiracParseNumber["1e-12"] - 1.*^-12] <= 1.*^-27 && QTAIMDirac`qtaimDiracParseNumber["2.5E-3"] === 0.0025 &&
+      QTAIMDirac`qtaimDiracParseNumber["1e4"] === 10000. && QTAIMDirac`qtaimDiracParseNumber["-3"] === -3.,
+    "a decimal number on a command line is read as a machine real"];
+  assertTrue[AllTrue[{"", "abc", "1e", "e5", "1;Quit[]", "Quit[]", "1/2", "1 2", "--1", "1e-0.5", "1e99999", "0x10", "1.0.0", "Pi", "1*^5"},
+      QTAIMDirac`qtaimDiracParseNumber[#] === $Failed &],
+    "a string that is not a decimal number, or that would be evaluated, is refused without evaluation"];
   assertTrue[QTAIMDirac`qtaimDiracSection["<A> x </A>", "A"] === " x " && MissingQ[QTAIMDirac`qtaimDiracSection["<A> x </A><A> y </A>", "A"]] &&
       MissingQ[QTAIMDirac`qtaimDiracSection["</A> x <A>", "A"]] && QTAIMDirac`qtaimDiracSection["<A></A>", "A"] === "",
     "a section must occur exactly once, opened before it is closed"];
@@ -167,15 +178,21 @@ testReaders[] := Module[{v, block},
       !QTAIMDirac`qtaimDiracKRDMBlock[StringReplace[wfx4C[2, 1, "K", {{1, 0}, {0, 0}}, {{0, 0}, {0, 0}}], "2\n<Real Part>" -> "3\n<Real Part>"]]["ok"],
     "a block that is missing, or whose size is not its dimension squared, is refused"];
   assertTrue[QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "pass", "in_strict" -> True, "strict_as" -> "fail"|>}, False] === "PASS" &&
-      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "unrecorded", "in_strict" -> True, "strict_as" -> "fail"|>}, False] === "PASS-LIMITED" &&
-      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "unrecorded", "in_strict" -> True, "strict_as" -> "fail"|>}, True] === "FAIL" &&
-      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "limit", "in_strict" -> True, "strict_as" -> "unsupported"|>}, True] === "UNSUPPORTED" &&
+      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "native_export_flags", "status" -> "unrecorded", "in_strict" -> True, "strict_as" -> "fail"|>}, False] === "PASS-LIMITED" &&
+      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "native_export_flags", "status" -> "unrecorded", "in_strict" -> True, "strict_as" -> "fail"|>}, True] === "FAIL" &&
+      QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "wfx_basis_order", "status" -> "limit", "in_strict" -> True, "strict_as" -> "unsupported"|>}, True] === "UNSUPPORTED" &&
       QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "fail", "in_strict" -> False, "strict_as" -> "fail"|>}, True] === "PASS" &&
       QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "unsupported", "in_strict" -> True, "strict_as" -> "fail"|>,
         <|"name" -> "b", "status" -> "fail", "in_strict" -> True, "strict_as" -> "fail"|>}, False] === "UNSUPPORTED" &&
       QTAIMDirac`qtaimDiracVerdict[{<|"name" -> "a", "status" -> "not-run", "in_strict" -> True, "strict_as" -> "fail"|>,
         <|"name" -> "b", "status" -> "unsupported", "in_strict" -> True, "strict_as" -> "fail"|>}, False] === "NOT-RUN",
     "the verdict rule: not-run, unsupported, fail, pass-limited, pass; strict maps limit and unrecorded, and ignores clauses the Python verifier did not test"];
+  (* a clause that compares the matrices cannot be limited: with that status it fails, in both rules *)
+  assertTrue[AllTrue[{"matrix_within_tolerance", "wfx_hermitian", "native_hermitian", "trace_equals_native_reference", "scf_reference_is_rejected",
+      "native_wolfram_agrees_with_c", "provenance_density_trace"},
+      Function[name, AllTrue[{"limit", "unrecorded"}, Function[st, AllTrue[{True, False},
+        QTAIMDirac`qtaimDiracVerdict[{<|"name" -> name, "status" -> st, "in_strict" -> True, "strict_as" -> "unsupported"|>}, #] === "FAIL" &]]]]],
+    "a clause outside the six provenance clauses with the status limit or unrecorded gives FAIL, not PASS-LIMITED"];
 ];
 
 (* ------------------------------------------------------------------------------------------------------------ *)

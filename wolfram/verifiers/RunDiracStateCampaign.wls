@@ -6,7 +6,10 @@
    The manifest is a JSON file, schema "qtaim.state-case-manifest.v1": {"cases": [...], "controls": [...]}.
    A case has "case", "route" (COSCI, MP2 or CCSDG), "job" (a unique name), "checkpoint" and "wfx" (paths; the
    checkpoint may be null for a state whose native file was not kept), "symmetry" and "root" for COSCI, and
-   optionally "baseline": {"verdict", "max_abs_difference"}, the result of an earlier verifier, to be compared.
+   optionally "baseline": {"verdict", "max_abs_difference"}, the result of an earlier verifier, to be compared;
+   "tier" ("recorded" when a receipt or a manifest names the checkpoint of the WFX, "inferred" when only the directory
+   they share does; it goes into the receipt as binding.checkpoint_binding); and, for a COSCI case, "replay": {"density",
+   "evidence"} (paths of the AIM replay's density.json record) so that the optional spectral check runs.
    A control is either {"kind": "cosci-crossed", "job", "controls": [{"symmetry", "root", "status", "delta"}]},
    the other states of the case's checkpoint, or {"kind": "mp2-wrong-checkpoint" or "ccsdg-wrong-checkpoint",
    "job", "checkpoint", "wfx", "baseline": {"status", "delta"}}, a WFX paired with the checkpoint of another state.

@@ -9,9 +9,12 @@
    --controls it also feeds every other state of the checkpoint to the check as a deliberately wrong source; each
    must be rejected.
 
-   Exit status: 0 for PASS or PASS-LIMITED, 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
+   Exit status: 0 for PASS, 3 for PASS-LIMITED (the matrices agree; a record is absent or in another readable form, and
+   the output names it), 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
 
    This script supersedes tools/dirac_cosci_state.py: the verdict under its rule is "verdict_strict" in the receipt.
+   The default verdict also tests the provenance block of the WFX, which the Python module does not read: a WFX without
+   the block gives PASS-LIMITED, and one whose block names another state gives FAIL.
    It takes one license seat; see wolfram/run_seat_guarded_wolfram.sh. *)
 
 args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine],
@@ -30,7 +33,7 @@ loadInfo = QTAIMC`qtaimCLoadLibrary[args[[1]]];
 If[!(AssociationQ[loadInfo] && loadInfo["status"] === "loaded"),
   WriteString["stderr", "cannot load libqtaim: " <> ToString[loadInfo] <> "\n"]; Exit[1]];
 
-receipt = QTAIMDirac`qtaimDiracVerifyCOSCI[args[[2]], args[[3]], ToExpression[args[[4]]], ToExpression[args[[5]]],
+receipt = QTAIMDirac`qtaimDiracVerifyCOSCI[args[[2]], args[[3]], FromDigits[args[[4]]], FromDigits[args[[5]]],
   "Controls" -> MemberQ[flags, "--controls"], "VerifierScript" -> ExpandFileName[$InputFileName]];
 If[Length[args] >= 6, QTAIMDirac`qtaimDiracWriteReceipt[args[[6]], receipt]];
 Print["COSCI symmetry ", args[[4]], " root ", args[[5]], ": ", receipt["verdict"], " (strict ", receipt["verdict_strict"], ")"];
@@ -38,4 +41,4 @@ Print["  max abs difference ", Lookup[receipt["numbers"], "max_abs_difference", 
 Scan[If[#["status"] =!= "pass", Print["  clause ", #["name"], ": ", #["status"], " ", #["detail"]]] &, receipt["clauses"]];
 If[KeyExistsQ[receipt, "controls"],
   Print["  controls: ", receipt["controls"]["rejected"], " of ", receipt["controls"]["count"], " rejected"]];
-Exit[If[MemberQ[{"PASS", "PASS-LIMITED"}, receipt["verdict"]], 0, 2]];
+Exit[Switch[receipt["verdict"], "PASS", 0, "PASS-LIMITED", 3, _, 2]];
