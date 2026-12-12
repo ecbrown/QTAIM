@@ -20,7 +20,7 @@
 </nav>
 <section class="prose-sec" id="geometry">
   <h2>1. Orient the surfaces</h2>
-  <p>Take a spatial basin Ω<sub>A</sub> with a piecewise smooth boundary and fixed point nuclei strictly inside their respective basins. The basin is the one that the selector fixes (see the <a href="../glossary/#selector">selector</a> and <a href="../glossary/#determination">determination</a> entries of the glossary); the proof of the determination theorem assumes a continuously differentiable field, so the cusp at a point nucleus lies outside it, and this page takes the basin as given. Use atomic units with Coulomb potential Z<sub>C</sub>/r<sub>C</sub>. Clip the basin at a large sphere B<sub>R</sub> and remove disjoint balls of radius ε about the nuclei inside it. Choose ε small enough that the balls miss the basin boundary and the clipping sphere.</p>
+  <p>Take a spatial basin Ω<sub>A</sub> with a piecewise smooth boundary and fixed point nuclei strictly inside their respective basins. The basin is the one that the selector fixes: the selector is the field whose gradient flow cuts space into basins, here the electron density (see the <a href="../glossary/#selector">selector</a> and <a href="../glossary/#determination">determination</a> entries of the glossary). The proof of the determination theorem assumes a continuously differentiable field, so the cusp at a point nucleus lies outside it, and this page takes the basin as given. Use atomic units with Coulomb potential Z<sub>C</sub>/r<sub>C</sub>. Clip the basin at a large sphere B<sub>R</sub> and remove disjoint balls of radius ε about the nuclei inside it. Choose ε small enough that the balls miss the basin boundary and the clipping sphere.</p>
   <div class="eq-box">
     <math display="block" aria-label="D epsilon R equals basin Omega A intersect ball B R, minus the union of the small balls. On each inner sphere the outward normal equals minus r hat.">
       <mrow><msub><mi>D</mi><mrow><mi>ε</mi><mo>,</mo><mi>R</mi></mrow></msub><mo>=</mo><mo>(</mo><msub><mi>Ω</mi><mi>A</mi></msub><mo>∩</mo><msub><mi>B</mi><mi>R</mi></msub><mo>)</mo><mo>∖</mo><munder><mo>⋃</mo><mi>C</mi></munder><msub><mi>B</mi><mi>ε</mi></msub><mo>(</mo><msub><mi>𝐑</mi><mi>C</mi></msub><mo>)</mo><mo>,</mo><mspace width="1em"/><msub><mi>𝐧</mi><mtext>inner</mtext></msub><mo>=</mo><mo>−</mo><msub><mover><mi>𝐫</mi><mo>^</mo></mover><mi>C</mi></msub></mrow>
@@ -79,7 +79,7 @@ V_field(Ω_A) = V_pot(Ω_A) − ΔV_surf(Ω_A).</pre>
   <p>Two adjacent basins share the same field and surface, with opposite normals. Their interatomic contributions sum to zero even when each is nonzero.</p>
   <figure class="diagram-box">
     <img src="../assets/bg-punctured-greens/geometry/shared-ias-opposite-flux.png" width="950" alt="Two adjacent basins share a surface. Their outward normals are opposite at the same point. The same boundary vector therefore has equal and opposite projections." loading="lazy" />
-    <figcaption>The interatomic surface is a basin boundary of the density, so the gradient has zero flux through it. Cancellation of the Green boundary term follows from the shared geometry and its opposite orientations.</figcaption>
+    <figcaption>The interatomic surface is a basin boundary of the density, so the density gradient has zero flux through it. Cancellation of the Green boundary term follows from the shared geometry and its opposite orientations.</figcaption>
   </figure>
 </section>
 <section class="prose-sec" id="cloud">
