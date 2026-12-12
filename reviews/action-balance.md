@@ -1,9 +1,10 @@
 # Review record: `action-balance` ("The action and its balance laws")
 
-- **Status:** Wolfram AI full review done on 2026-12-11 (3 rounds, final verdict PASS with no blocking finding; see "Full
-  review" below). Gemini recheck: after 2026-12-12 20:48 CST. The author's own checks are not a review.
+- **Status:** Wolfram AI full review done on 2026-12-11 (3 rounds, final verdict PASS with no blocking finding, on the page before
+  one change of the references and one sentence; see "Full review" below). Gemini recheck: after 2026-12-12 20:48 CST. The
+  author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`
+- **Page SHA-256:** `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -59,7 +60,7 @@ beyond the lithium hydride geometry of the source caption.
 | 18 | Limits: finite positive volume; moving regions changed by c times the change of volume; coordinate-dependent divergence | ann. `exists_const_regional_value`, not | |
 | 19 | The symmetrized first-order Dirac Lagrangian vanishes on solutions; every region inside has value zero | ann. `Bridge.lagrangian_zero_of_diracAt`, `Open.dirac_regional_lagrangian_zero`, `regional_value_zero_of_vanishing` | Lean is for the symmetrized form. |
 | 20 | The one-sided form vanishes at once; the forms differ by a divergence that vanishes by continuity | HO "The boundary in four settings" | Classical, not in Lean. |
-| 21 | Cioslowski and Karwowski pointed out the vanishing | `commentary-cioslowski-dirac`; `research-dirac-surfaces` part 11 | The reference is tagged second-hand there ("original not read here"). |
+| 21 | Cioslowski and Karwowski pointed out the vanishing; the account here is second-hand, from the abstract of Zapata-Escobar and Maldonado (2025); the chapter was not read | `commentary-cioslowski-dirac`; `research-dirac-surfaces` part 11 ("original not read here"); the coordinator's message of 2026-12-11, which gives the settled chapter citation and names the abstract as the source of the account | The chapter citation (title, Springer US 2001, pp. 101-112, DOI 10.1007/978-1-4757-3273-3_7) is marked `[record]` and the paper of Zapata-Escobar and Maldonado `[abstract]`. The author did not see that abstract; the attribution is the coordinator's, from the prior-art research. |
 | 22 | No general impossibility theorem is claimed | ann. `Determination` module not; HO conclusion | |
 | 23 | Shape derivative: integral of the density times the normal displacement | HO "Is the action stationary under variations of the J0 surface?"; `bg-calculus-of-variations` part 5 | Fields held at a solution. |
 | 24 | The matter action is stationary under surface variations; Lean statement and hypotheses | ann. `Action.regional_action_derivative_of_vanishing`; Lean `DiracRegionalAction.lean` | Headline 2, approved. Hypotheses on the page: psi, eta once continuously differentiable; continuous potential; the Lagrangian of psi zero on a compact K; regions measurable in K with symmetric difference of volume tending to zero. The annotation excludes "that any family of atomic regions is continuous in measure"; the Lean regions lie in a compact set, so an unbounded outer atom is not covered. The page says so and rests that case on the pointwise vanishing of the density (classical, not in Lean); the second table of part 7 lists it. |
@@ -111,11 +112,14 @@ table read in rounds 2 and 3 is the final one.
    field coupled to Maxwell's equations obeys local balances; for the coupled field the page cites only `total_force_box` (the
    only box form named) and `closed_conservation`. Do the names support every clause? No reviewer has seen the Lean statements
    of these six (`lean/QtaimProofs/DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`).
+10. The attribution of the vanishing of the first-order Dirac Lagrangian to Cioslowski and Karwowski (2001), with the account
+    marked second-hand from the abstract of Zapata-Escobar and Maldonado (2025) (claim 21). The author did not see that abstract;
+    the attribution was relayed. Does the sentence stay within what `research-dirac-surfaces` records of that paper?
 
 ## Not checked
 
 The Lean build was not re-run. Bader (1990), Srebrenik and Bader (1975), Bader, Nguyen-Dang and Tal (1981),
-Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the reference lines copy those of `bo-spine`, the commentary page and the glossary; the page range (pp. 101-112) and the "secondhand" tag of the Cioslowski and Karwowski chapter come from the commentary page and from research pages that cite the chapter. No reference was looked up on the network.
+Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the reference lines copy those of `bo-spine`, the commentary page and the glossary. The Cioslowski and Karwowski chapter is cited as the prior-art research settled it (relayed by the coordinator, 2026-12-11) and is marked `[record]`; the author read neither the chapter nor the abstract of Zapata-Escobar and Maldonado (2025), whose DOI is that of `research-heavy-hydride-surfaces`. No reference was looked up on the network.
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access
 
@@ -130,7 +134,8 @@ Cioslowski and Karwowski (2001) and Schwinger (1951) were not read; the referenc
   again. The prompt of rounds 2 and 3 gained a note on how to read the Lean flags (a "candidate: yes" flag does not contradict an
   approval; the copies of the Lean records lag the maintainer's decisions), after round 1 misread them.
 - **Final verdict:** PASS, with no blocking finding, in round 3, on the page with SHA-256
-  `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c` (the page of this record).
+  `490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`. The page was changed afterwards, at the coordinator's
+  instruction (see "Changes after round 3"); the page of this record has SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`, and the Wolfram AI has not read it.
 
 SHA-256 of the files the reviewer read. The page was read as the HTML with the inline figure collapsed to a label and as the text
 of the preview's text edition; the committed page is the file whose SHA-256 is in the column "Committed page".
@@ -153,14 +158,14 @@ Findings and what was done with each.
 | R2-F1 | 2 | Non-blocking | The matter-action sentence still lacks the compact-set hypothesis | Rejected | The reviewer's quotation leaves out the opening words "With the fields held at a solution", which the page has had since the edit after round 1. The sentence is the pointwise argument; the Lean hypotheses and the unbounded-region caveat follow in the same paragraph. |
 | R2-F2 | 2 | Non-blocking | The Maxwell density is in Gaussian units while the page uses atomic units | Rejected | The sentence names its units: it says "in Gaussian units". The question stays in the points for the Gemini recheck (point 7). |
 | R2-F3 | 2 | Non-blocking | The count "three or four equations" is terse | Rejected | It is the count of `HANDOFF.md` Part 11, and the page says the argument is argued and not proved in Lean. The reviewer found no error. |
-| R2-F4 | 2 | Non-blocking | The Cioslowski and Karwowski attribution should state its second-hand provenance | Applied in part | The reference now carries the tag "secondhand", as on the commentary page. The sentence "pointed out" is unchanged: it is how the commentary page and the glossary state it. |
+| R2-F4 | 2 | Non-blocking | The Cioslowski and Karwowski attribution should state its second-hand provenance | Applied in part | The reference now carries the tag "secondhand", as on the commentary page. The sentence "pointed out" is unchanged: it is how the commentary page and the glossary state it. Superseded after round 3: see "Changes after round 3". |
 | R2-F5 | 2 | Non-blocking | The compact-set qualifier appears after the unqualified claim | Rejected | A repeat of R2-F1. |
-| R2-F6 | 2 | Non-blocking | The Cioslowski and Karwowski reference has no page numbers | Applied | "pp. 101-112" added, as three research pages that cite the chapter give it ("secondhand" or "record" there). Those pages name the publisher as Kluwer Academic / Plenum, New York; the reference line keeps "Kluwer, Dordrecht", copied from the commentary page; one other research page gives only "p. 101". Not verified by the author. |
+| R2-F6 | 2 | Non-blocking | The Cioslowski and Karwowski reference has no page numbers | Applied | "pp. 101-112" added, as three research pages that cite the chapter give it ("secondhand" or "record" there). Those pages name the publisher as Kluwer Academic / Plenum, New York; the reference line keeps "Kluwer, Dordrecht", copied from the commentary page; one other research page gives only "p. 101". Not verified by the author. Superseded after round 3: see "Changes after round 3". |
 | R3-F1 | 3 | Non-blocking | "The Dirac matter density vanishes at every point of a solution, so the shape derivative is zero" omits the Lean hypotheses | Rejected | A repeat of R2-F1: the sentence is the pointwise argument. |
 | R3-F2 | 3 | Non-blocking | Gaussian units | Rejected | A repeat of R2-F2. |
 | R3-F3 | 3 | Non-blocking | "A surface can then be stationary only where E^2 - B^2 vanishes ..." omits that it is derived here and not proved in Lean | Rejected | The next sentences of the page already say it is derived here and is not proved in Lean, as the reviewer notes. |
 | R3-F4 | 3 | Non-blocking | "... so it selects none" should repeat the compact-set hypothesis | Rejected | The next two sentences give it. Moving the caveat before the conclusion was considered and not done, so that the final page is the page read in round 3. |
-| R3-F5 | 3 | Non-blocking | The sentence on Cioslowski and Karwowski should say that it follows a secondary report | Rejected | The reference list now carries the tag; see R2-F4. |
+| R3-F5 | 3 | Non-blocking | The sentence on Cioslowski and Karwowski should say that it follows a secondary report | Rejected | The reference list now carries the tag; see R2-F4. Superseded after round 3: the sentence now says that the account is second-hand (see "Changes after round 3"). |
 
 **What it could not check:**
 
@@ -175,8 +180,19 @@ Findings and what was done with each.
   Karwowski 2001): it compared the page only with the pages in the package.
 - How the page renders (the table, the figure) and the page's HTML as a document.
 
+**Changes after round 3** (not read by the Wolfram AI). The coordinator gave the settled citation of the Cioslowski and Karwowski
+chapter on 2026-12-11, from the prior-art research: J. Cioslowski and J. Karwowski, Quantum-Mechanical Theory of Atoms in
+Molecules: A Relativistic Formulation, in Fundamentals of Molecular Similarity (Springer US, 2001), pp. 101-112, DOI
+10.1007/978-1-4757-3273-3_7, to be marked `[record]` because the chapter text was not read, with the second-hand account of its
+result taken from the abstract of A. D. Zapata-Escobar and A. F. Maldonado, J. Chem. Phys. 163, 024310 (2025). The page now has the
+chapter under that citation with the tag `[record]` (replacing the line of round 2 with its tag "secondhand", its Kluwer
+imprint and its editors), has Zapata-Escobar and Maldonado as a new reference with the tag `[abstract]` (the initials are those
+of `LIBRARY_LIST.md`, the DOI that of `research-heavy-hydride-surfaces`), and says in part 3, in a new sentence, that the account
+is second-hand, from that abstract, and that the chapter was not read. The change touches the references and one sentence. The
+page of this record has SHA-256 `653fb31623d2051cf48aafdadcb2e92302399e897155bff71c2e5ae6f767f228`.
+
 **Gemini recheck:** after 2026-12-12 20:48 CST. The page is new, and the Wolfram AI is a weaker reviewer than the one planned
-for this page; its verdict does not replace the Gemini review.
+for this page; its verdict does not replace the Gemini review. The Gemini review reads the page after the change above.
 
 ## Findings and resolution
 
@@ -184,4 +200,6 @@ The Wolfram AI review of 2026-12-11 and what was done with each finding are in t
 
 ## Verdict
 
-Wolfram AI, 2026-12-11: PASS, no blocking finding, on the page with the SHA-256 above. Gemini recheck pending: after 2026-12-12 20:48 CST.
+Wolfram AI, 2026-12-11: PASS, no blocking finding, in round 3, on the page with SHA-256
+`490632f27ae962f24c993e78b2b29c82f186e1013c0a7c54e160b4941ae3758c`. The page of this record (SHA-256 above) differs from it by the
+change after round 3 and has not been read by the Wolfram AI. Gemini recheck pending: after 2026-12-12 20:48 CST.

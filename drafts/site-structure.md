@@ -1,6 +1,6 @@
 # Site structure for 1.11.0: a draft
 
-*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access: CHANGES REQUIRED, no round passed; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
+*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access, four rounds: CHANGES REQUIRED, no round passed; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
 
 This draft proposes the section order, the section and front-page texts, and a home for every page, so that the site tells the one message of `AGENTS.md` in the order the maintainer gave: the calculation gives the fields; the action gives balance laws for every region; the selector determines the atoms; AIM is what is computed on them; then spacetime. It was checked by building the preview from a candidate `site.json` in a scratch copy of the tree (12 sections, 109 pages, 0 problems). The candidate is not committed.
 
@@ -743,7 +743,7 @@ The two new pages and the nine unregistered articles, in the form of the existin
 ]
 ```
 
-Spelling. The nine articles contain British spellings (for example `centred` six times in `research-gold-solid`, `neighbourhood` three times and `colour` in `qa-functional-group`, `localised` and `minimising` in `qa-why-bonds-form`, `analysed` in four pages). This is a finding about those pages, not a proposal. The titles above and the text of this draft are American, and no page is changed here. Sweeping the pages is outside this draft; the standing note asks for the maintainer's word before a sweep.
+Spelling. The nine articles contain British spellings (for example `centred` six times in `research-gold-solid`, `neighbourhood` three times and `colour` in `qa-functional-group`, `localised` and `minimising` in `qa-why-bonds-form`, `analysed` in four pages). This is a finding about those pages, not a proposal of this draft. `AGENTS.md` requires American English, so the spellings are to be fixed before the pages are registered, and the finding has been passed to the agent that owns the nine pages. The titles above and the text of this draft are American, and no page is changed here.
 
 ## 7. Proposed titles and cards
 
@@ -796,23 +796,28 @@ For pages whose `title` or `card` in `site.json` no longer fits the message. Whe
 
 - **Reviewer and tool:** the Wolfram AI: `LLMSynthesize` through Wolfram AI Access with model gpt-5-mini, under Wolfram Language
   15.0.1 (for Linux x86 (64-bit), July 2, 2026), run by `build/review-packages/wlai/pagereview.wl` under the seat guard (round 1)
-  and through the review server of the same directory (rounds 2 and 3). It reads the inlined text of one package and nothing
+  and through the review server of the same directory (rounds 2 to 4). It reads the inlined text of one package and nothing
   else: it cannot run commands, open links or build the site.
 - **What it was given:** the prompt; the draft (this file as it stood); the author's checks (part 10); the candidate
   `site.json` in compact form (navigation, start, the sections with their reading groups, one line per page); the index of
   the present titles and cards; the lists of the files of `site/articles` and `reviews/`; the two build outputs; the
   functions of `tools/build_site.py` and `tools/build_text_site.py` that parts 1 and 8 name; the two templates; `AGENTS.md`; and
-  `STATE.md`. The maintainer's name, user name, e-mail address, host names and home directories were replaced by generic words
-  in every file sent. It did not have the bodies of the articles, so it could not compare a proposed title or card with its
-  page, or count spellings.
-- **Rounds:** 3. In round 1 the first attempt failed, and the driver fell back to a reduced package (prompt, draft and checks
+  `STATE.md`. Round 4 also had the text of the two new pages and the first 2400 characters of each of the nine unregistered
+  articles, and its prompt carried notes from the author: the items of part 8 are proposals for the maintainer and not claims
+  about the code; the start heading is proposed; which eight sections survive; the eyebrow "AIM 1.10.0" is present text; the
+  British spellings of the nine articles are a finding about those pages, passed to the agent that owns them. The maintainer's
+  name, user name, e-mail address, host names and home directories were replaced by generic words in every file sent. In
+  rounds 1 to 3 it did not have the bodies of the articles, so it could not compare a proposed title or card with its page, or
+  count spellings.
+- **Rounds:** 4. In round 1 the first attempt failed, and the driver fell back to a reduced package (prompt, draft and checks
   only): round 1 is therefore not a full review, and its output lists the files of the full package although the reviewer
-  received three. The first attempt of round 2 failed with a rate-limit error (HTTP 429) and returned no text; it was submitted again to the
-  review server. Round 2 and round 3 read the full package. After round 2 the draft was clarified (the sources of findings F1 to F4 are named below); after round 3
-  the sentence on the start path was clarified and this part was added, and the draft was not reviewed again, because three
-  rounds are the limit.
-- **Final verdict:** round 3, CHANGES REQUIRED, with one blocking finding (R3-F1) that the author judged a misreading of a
-  proposal as a statement about the code; the sentence was clarified. No round gave PASS.
+  received three. The first attempt of round 2 failed with a rate-limit error (HTTP 429) and returned no text; it was submitted
+  again to the review server. Rounds 2, 3 and 4 read the full package. After round 2 the draft was clarified; after round 3 the
+  sentence on the start path was clarified; before round 4 the spelling paragraph was changed (finding R2-F4 is passed on).
+  Round 4 is the last: the coordinator asked for it and for a stop if it did not pass.
+- **Final verdict:** round 4, CHANGES REQUIRED, with one blocking finding (R4-F1) that the author judged wrong and checked by
+  script. No round passed. The rounds of the Wolfram AI are over; the maintainer decides the structure and sees it before
+  `docs/` is rebuilt.
 
 SHA-256 of the files the reviewer read:
 
@@ -821,9 +826,12 @@ SHA-256 of the files the reviewer read:
 | 1 | seat-guarded `pagereview.wl`; reduced package after a failed first attempt | 2026-12-11T20:30:44 (143 s) | `6fa7f3f3ddfd224b3296ad7547cc1d44f03c701f9042a654debd9a6617fda2ab` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `ace8c294281cea94c891f75d22bedea12e74a25a0db05577f2c7012a10cf7018` |
 | 2 | review server; full package | 2026-12-11T20:52:25 (76 s) | `6fa7f3f3ddfd224b3296ad7547cc1d44f03c701f9042a654debd9a6617fda2ab` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `c5448e4050ae2f53b35bf56f4f634304eda5910a6217c131fa4762fb2c9ea830` |
 | 3 | review server; full package | 2026-12-11T20:59:01 (85 s) | `6afc39402d3cb73cc42cda742e858f97cb4fca1a5692eeacca39370a86eba7d7` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `0854cf5b5e199000cb3201ed883bbd0b97e77a8dbefff82d8e2f975fd1fd0d58` |
+| 4 | review server; full package, with the author's notes in the prompt | 2026-12-11T21:15:53 (89 s) | `f4dbc00930a4be0868e457e4a34c9f5f42adbae0a84b6994ccd3f93da685cbee` | `3413ff07b20ed1187cbf43ae972afb7e7fdf21254fb074f98cca71073d5d8520` | `cd194a54a79b27670a8a35570b103e157966b1fff2ac63d069c6b9fd1d361aa8` |
 
-The draft as read in rounds 1 and 2 is the committed draft of the commit `334bee5`; the draft as read in round 3 is the file
-after the clarifications that followed round 2. The file of this part has a later SHA-256 again.
+The draft as read in rounds 1 and 2 is the committed draft of the commit `334bee5`. The draft as read in round 3 is the generated
+draft after the clarifications that followed round 2, with the header sentence "Full review pending: Gemini". The draft as read
+in round 4 is the generated draft without this part and without any review sentence in the header. The file of this part has a
+later SHA-256 again.
 
 | # | Round | Severity (reviewer) | Finding (the reviewer's words, shortened) | Disposition | Reason |
 |---|---|---|---|---|---|
@@ -833,16 +841,20 @@ after the clarifications that followed round 2. The file of this part has a late
 | R2-F1 | 2 | Blocking | The row on the fallback link conflates two mechanisms | Applied | The row now names `rebare()` (artifact links fall back to `../ladder/#in-review`) and `check_rel_page()` (a relative link to a page that is neither live nor a section becomes an "in review" span). Part 8, item 4 had already described `check_rel_page()` correctly, so the proposal does not change. |
 | R2-F2 | 2 | Blocking | The text edition orders `research` groups by the code's priority, which contradicts the order listed in part 5 | Rejected | Part 8, item 3 proposes dropping that rule so that the text edition follows the section order; the row now says so. |
 | R2-F3 | 2 | Blocking | The draft claims that `main()` already writes stubs for `introduction/` and `iqa/` | Rejected | Part 8, item 4 says "Add redirect stubs": a proposal. `main()` writes the stubs for `commentary/` and `climb/` (lines 1201 to 1215 of `build_site.py`). The text now says "proposed; neither stub exists today". |
-| R2-F4 | 2 | Blocking | The British spellings of nine articles breach the writing rules and the draft postpones a sweep | Rejected | The draft's own text is American. The finding concerns pages outside this draft, which the draft does not change; the standing note asks for the maintainer's word before a sweep. The paragraph now says "a finding about those pages, not a proposal". |
+| R2-F4 | 2 | Blocking | The British spellings of nine articles breach the writing rules and the draft postpones a sweep | Passed on | The draft's own text is American. The finding concerns pages outside this draft. The coordinator decided that it is not a decision for the maintainer: `AGENTS.md` requires American English, and the agent that owns the nine pages is to fix the spellings before the pages are registered. The finding has been passed to that agent. The paragraph of part 6 now says so; the earlier sentence that the standing note asks for the maintainer's word is gone. |
 | R2-F5 | 2 | Non-blocking | `landing()` also requires the page to be in the `live` set | Rejected | "Only passed pages appear" says what matters in the public build. |
-| R3-F1 | 3 | Blocking | Part 3 says the heading in `landing()` is "Start here", but the code has "From density to a regional action" | Rejected, text clarified | "Start here" is the proposed heading (part 8, item 2); the table of part 1 gives the present one. The sentence now says "proposed ... today the code has ...". Not reviewed again. |
+| R3-F1 | 3 | Blocking | Part 3 says the heading in `landing()` is "Start here", but the code has "From density to a regional action" | Rejected, text clarified | "Start here" is the proposed heading (part 8, item 2); the table of part 1 gives the present one. The sentence now says "proposed ... today the code has ...". |
 | R3-F2 | 3 | Non-blocking | The ids-and-slugs parenthesis is ambiguous | Rejected | It names each surviving section and gives the slug where it differs (`climb` with slug `ladder`). The reviewer's quotation also omits `new`. |
-| R3-F3 | 3 | Non-blocking | The card of the selector page promises a comparison the reviewer cannot confirm in the page | Rejected | A limit of the package, which lacked the page. Part 4 of the selector page is "The selector in dyadic and geometric-algebra form", and the card was written to say so. |
-| R3-F4 | 3 | Non-blocking | The card of the action page says "two results checked in Lean", which the reviewer cannot confirm | Rejected | A limit of the package. The page's part 3 is "Two Results About the Value of the Action on a Region" and says "Two statements, both checked in Lean". |
-| R3-F5 | 3 | Non-blocking | The counts of British spellings cannot be confirmed | Rejected | They are the author's counts. The author counted again by script after round 3: `centred` six times in `research-gold-solid` (and once each in two other articles); `neighbourhood` three times and `colour` once in `qa-functional-group`; `localised` twice and `minimising` once in `qa-why-bonds-form`; `analysed` once in each of four articles. They agree with the draft. |
+| R3-F3 | 3 | Non-blocking | The card of the selector page promises a comparison the reviewer cannot confirm in the page | Rejected | A limit of the package, which lacked the page. Part 4 of the selector page is "The selector in dyadic and geometric-algebra form", and the card was written to say so. Round 4 had the page and raised nothing. |
+| R3-F4 | 3 | Non-blocking | The card of the action page says "two results checked in Lean", which the reviewer cannot confirm | Rejected | A limit of the package. The page's part 3 is "Two Results About the Value of the Action on a Region" and says "Two statements, both checked in Lean". Round 4 had the page and raised nothing. |
+| R3-F5 | 3 | Non-blocking | The counts of British spellings cannot be confirmed | Rejected | They are the author's counts. The author counted again by script after the round: `centred` six times in `research-gold-solid` (and once each in two other articles); `neighbourhood` three times and `colour` once in `qa-functional-group`; `localised` twice and `minimising` once in `qa-why-bonds-form`; `analysed` once in each of four articles. They agree with the draft. |
+| R4-F1 | 4 | Blocking | "`landing()` reads `page["label"]` directly, so every page in `start` needs a `label`": the build would fail for the start entries that lack a label | Rejected | The sentence is accurate and the candidate supplies the labels. The author checked the candidate by script: all five entries of `start` have a label, and the two that have none in the present `site.json` (`bg-schrodinger-dirac`, `atlas-tetrahedrane`) get one in the candidate, which part 8, item 5 lists; the preview build from the candidate ran `landing()` and gave 0 problems. |
+| R4-F2 | 4 | Non-blocking | Say precisely where in `site/index.template.html` the hero and the lede are replaced | Rejected | Part 1 says the front-page text is the static text of that template and part 8, item 1 names it; the draft gives the new text. The reviewer found no error. |
+| R4-F3 | 4 | Non-blocking | The spelling paragraph is a finding, not a proposal; the openings of the nine articles show British forms (`recognisably` in `qa-functional-group`) | Noted, no change | The reviewer agrees with the draft's treatment. The form `recognisably` is not in the draft's list of examples, which says "for example"; the agent that fixes the pages should scan every article. |
 
-**What it could not check:** the bodies of the articles (so the fit of each proposed title and card to its page, and the
-spelling counts); the full `site.json` (it read the compact form); and the build itself (it read the code of the functions the
-draft names and the two build outputs). The author's own check of the page table, the sections and every reference by script
-(part 10) was not repeated by the reviewer, and the reviewer did not find a counterexample to it.
+**What it could not check:** the whole text of each of the nine articles (round 4 had their openings only), so the fit of each
+proposed title and card to its page is checked only against the opening; the full `site.json` (it read the compact form); and the
+build itself (it read the code of the functions the draft names and the two build outputs). The author's own check of the page
+table, the sections and every reference by script (part 10) was not repeated by the reviewer, and the reviewer found no
+counterexample to it; it says in round 4 that the 109 slugs having exactly one home is not verified without running a script.
 
