@@ -18,7 +18,7 @@
   comment sentence that round 4 asked to reword.
 - **Author:** an AI agent (Claude), 2026-12-12, branch `worktree-agent-a29f3f00b0c5b1d2c`, from `dev-1.11.0`.
 - **Review package:** `build/review-packages/state-verifiers-wl/` (Git ignores it): the sources, the three Python
-  verifiers as `.txt`, the baseline's classification rule and messages, the result tables of the run and `differences.md`.
+  verifiers as `.txt`, the baseline's classification rule and messages, the result tables of the run and `differences.md` (committed as `dirac-state-verifiers-differences.md` in this directory).
   The four review outputs are `build/review-packages/state-verifiers-wl-review-1.md` to `-4.md`.
 - **Data:** the archived DIRAC cases of the baseline `build/state-baseline-2026-12-11/` (132 cases), turned into the manifest
   `build/state-wl-2026-12-12/manifest.json` (SHA-256 `acebf80348dd53bbc4ff0fd547b5af19c4890d2da7c77def7b97f94c2d921b7f`; 119
@@ -89,7 +89,7 @@ exit 0, 14 of 14 rejected), MP2 on the case whose older export lists no map (PAS
   classification under the strict rule equals the baseline's in all 198. Under the default rule 27 CCSDG controls that the
   Python verifier refused before it compared anything are rejected on the matrix.
 - Why 13 verdicts differ between the default and the strict rule, and what each limited clause leaves unverified, is in
-  `differences.md` of the package (reproduced in the final report of the item).
+  `dirac-state-verifiers-differences.md` in this directory.
 
 ### Other checks on the tree
 

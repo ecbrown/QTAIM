@@ -15,7 +15,7 @@
  * contracted shells into unnormalized Cartesian primitives), the typing of the reference (Hartree-Fock-type SCF,
  * average of configuration, or Kohn-Sham PBE) and the receipt. It runs the clauses of tools/verify_dirac_scf_reference.py,
  * with the typed Kohn-Sham PBE logic of the staging patch that was never applied to that tool, in that tool's order; the
- * parity table of the review package (parity.md) lists each place where its behavior differs: the classes, the fixed
+ * parity table (reviews/dirac-scf-verifier-parity.md) lists each place where its behavior differs: the classes, the fixed
  * probes and phases, the stricter readers of tags and numbers, and the refusal of NaN coefficients. A refusal names the
  * first clause that fails, as the Python tool does, and gives a verdict by the rule of QTAIMDirac.wl:
  * NOT-RUN (a file is missing or is not UTF-8 text), UNSUPPORTED (the Hamiltonian, picture, layout or functional is outside the verifier),

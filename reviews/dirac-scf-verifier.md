@@ -5,19 +5,22 @@
   is a page whose `review.status` becomes `passed`. Codex did not read this work (its quota ends 2026-12-18 22:23). The author's
   own checks are not a review.
 - **Files and SHA-256:**
-  - `wolfram/QTAIMDiracSCF.wl`: `13e4cf8dbe328f8a2032d468829631a89a5955371c1af211b3ef3bf45bdef194`
+  - `wolfram/QTAIMDiracSCF.wl`: `5b26a71cf81864e18927faef3512a984b14896642909c06c43fffa833acb6818`
   - `wolfram/verifiers/VerifyDiracSCFReference.wls`: `df63948157030b2d2fcc0152ba81dc15ff5d2d9ad89086e5b6088e631e9c6369`
   - `wolfram/verifiers/RunDiracSCFCampaign.wls`: `48ee753122694865e0d30585537ce64169bab58c16fdeeca46b190440e600851`
   - `wolfram/TestQTAIMDiracSCF.wls`: `4f4e23da193f4e02f727c06c8d44c82d945af1c22628df388cc5f386ef0ceec5`
 
   Each receipt of the run records the SHA-256 of `VerifyDiracSCFReference.wls`, `QTAIMDiracSCF.wl` and `QTAIMDirac.wl` (the
-  digests above, and `89596a3b823accbb0393cbdff72b6dc4074151358d092682e1b39240a55fc2c8` for the last). The package of round 4
-  holds exactly these files.
+  digests above, and `89596a3b823accbb0393cbdff72b6dc4074151358d092682e1b39240a55fc2c8` for the last); the 13 receipts of the
+  campaign and the one of the command-line run carry them. The package of round 4 held these files except `QTAIMDiracSCF.wl`
+  (`13e4cf8dbe328f8a2032d468829631a89a5955371c1af211b3ef3bf45bdef194`), whose header sentence about the clause table was changed
+  afterwards to name the committed file `dirac-scf-verifier-parity.md`; no code changed.
 - **Author:** an AI agent (Claude), 2026-12-12, from `dev-1.11.0`; the verifier was written on branch
   `worktree-agent-af2b4f10cb8ad9f8a` and merged by fast-forward into `worktree-agent-a29f3f00b0c5b1d2c`.
 - **Review package:** `build/review-packages/scf-verifier-wl/` (Git ignores it): the sources, the Python tool and its staged form
   with the typed Kohn-Sham PBE logic, the clause table `parity.md`, the result tables of the run, the receipts of both tools for
-  two cases, and `differences.md`. The four review outputs are `build/review-packages/scf-verifier-wl-review-1.md` to `-4.md`.
+  two cases, and `differences.md`. The clause table and the account are committed in this directory as
+  `dirac-scf-verifier-parity.md` and `dirac-scf-verifier-differences.md`. The four review outputs are `build/review-packages/scf-verifier-wl-review-1.md` to `-4.md`.
 - **Data:** the eight archived DIRAC SCF references and nine captured analysis cases of `build/state-baseline-2026-12-11/`, in the
   manifest `build/state-wl-2026-12-12/manifest.json`; receipts and tables in `build/state-wl-2026-12-12/scf/`.
 
