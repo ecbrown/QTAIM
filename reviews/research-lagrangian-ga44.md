@@ -32,3 +32,22 @@ The conventional Born–Oppenheimer identity in the article is stated separately
 - `ctest --test-dir build -R '^stack2_wolfram_native$' --output-on-failure`: passed.
 - `ctest --test-dir build -R '^stack1_c17_algorithms_and_crystals$' --output-on-failure`: failed later in the suite at `H2+ Zero-ODE IAS mirror=0 it=5 cos=2.58e-06 Q=0.500000 N=0.500000`. The executable's GA44 fixture block precedes this failure, but the full C test is not a pass.
 - The Wolfram/C parity and closure checks remain implementation checks. No independent evidence in those tests validates the proposed regional action or basin-integrated Maxwell IQA.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Page:** `site/articles/research-lagrangian-ga44.html`, sha256 `8d5d479bb1368397ca54834aa322b858ada6e903d9154461778cb3c120302fd0`. Before the realignment (commit `56981f8`): `41e4fafa53d587f716f71f6f18780025069dcd438aa28b90839935e03c09cc7d`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (what the geometric-algebra operations of the library compute, and what they leave to the action and to the selector), then two sentences: the GA44 plugin acts on fields supplied by a calculation, derives no balance law for a region and chooses no region; in this project the regions come from a selector (the selector postulate). The scope sentences of the old opening follow, with `QTAIM regional laws` now `regional laws of atoms in molecules`.
+  - Section 3: the `proposed relativistic basin selector` is now `the J0 surface of the selector postulate` (the site's standard name for that surface). The sentence that the plugin does not select or integrate it, and that no first-order action is shown to select it, is unchanged.
+  - Section 4: the boundary identity is described as holding after the interatomic surface has been selected, `here by the selector postulate for the electron density in its nonrelativistic form`; it is still not a regional action variation.
+  - Terms: QTAIM became AIM or `of atoms in molecules` (title, heading, description, contents, section 4 heading and equation label, text, and the figure text `Regional QTAIM action` which is now `A regional action`). `QTAIM_HORIZON_AUTO` is a code identifier and stays.
+  - References: quotation marks around eight article titles removed.
+  - Two missing spaces before inline mathematics (introduced and corrected in the same session) are fixed.
+- **Numbers:** One added index: the 0 of J0 in the new surface name. (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - Whether `the J0 surface of the selector postulate` should be `the boundary of the J0 basins`: the Codex review of the hub page (see its record) asked for the second wording, because zero flux alone does not determine an atom.
+  - The title and card in `site.json` still say `Schwinger-Bader open atoms` and no longer match the page title (see the coordinator's list).
