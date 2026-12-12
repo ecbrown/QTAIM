@@ -51,8 +51,11 @@ manifest = Import[args[[2]], "RawJSON"];
 If[!AssociationQ[manifest] || Lookup[manifest, "schema", ""] =!= "qtaim.state-case-manifest.v1",
   WriteString["stderr", "the manifest is not qtaim.state-case-manifest.v1\n"]; Exit[1]];
 If[!DirectoryQ[outDir], CreateDirectory[outDir, CreateIntermediateDirectories -> True]];
-script = ExpandFileName[$InputFileName];
-fmt[x_] := Which[x === Null || MissingQ[x], "", NumberQ[x], ToString[x, InputForm], True, ToString[x]];
+(* the receipts name the verifier script, not this runner, which holds none of the verification: with this record a receipt from
+   the runner and one from the script differ in no field that depends on how the package was called *)
+script = FileNameJoin[{srcDir, "wolfram", "verifiers", "VerifyDiracSCFReference.wls"}];
+(* a number as plain text that Python and a spreadsheet read: the exponent with e, a rational as a real *)
+fmt[x_] := Which[x === Null || MissingQ[x], "", IntegerQ[x], ToString[x], NumberQ[x], StringReplace[ToString[N[x], InputForm], "*^" -> "e"], True, ToString[x]];
 tsv[path_String, header_List, rows_List] := Export[path, Prepend[rows, header], "TSV"];
 
 (* the fields in which two receipts differ: {kind, path, wolfram, baseline[, difference]} *)
