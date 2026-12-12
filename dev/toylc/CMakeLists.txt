@@ -29,7 +29,7 @@ add_executable(toylc_gatea tool/toylc_gatea.c)
 target_link_libraries(toylc_gatea PRIVATE toylc toylc_ref)
 
 enable_testing()
-foreach(name core gatea efield jets delta bfield drive nuclei dials gsum)
+foreach(name core gatea efield jets delta bfield drive nuclei dials gsum guards)
   add_executable(test_${name} test/test_${name}.c)
   target_link_libraries(test_${name} PRIVATE toylc toylc_ref)
   add_test(NAME toylc_${name} COMMAND test_${name})

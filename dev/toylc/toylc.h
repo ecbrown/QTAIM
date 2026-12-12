@@ -31,7 +31,7 @@
 
 enum toylc_status {
     TOYLC_OK = 0,
-    TOYLC_EINVAL = -1, /* parameters or computed normalisations/potentials out of range or non-finite */
+    TOYLC_EINVAL = -1, /* parameters, computed normalisations/potentials or results out of range or non-finite */
     TOYLC_ENORM = -2,  /* no closed-form normalisation: the state is usable with N = 1 until toylc_set_norm */
     TOYLC_ECUSP = -3,  /* derivatives requested exactly on a point-nucleus cusp */
     TOYLC_ENOREF = -4, /* no exact reference for this state (toylc_flow_map) */

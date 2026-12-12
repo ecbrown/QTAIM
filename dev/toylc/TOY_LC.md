@@ -68,11 +68,13 @@ order and accuracy at orders >= 2 is not guaranteed beyond a few tens of bohr fr
 recentres each atom, so the toy is only used near the origin; see Static magnetic field below). A built state is read
 only; evaluation uses the stack only. Orders 1 and 3 agree bit for bit on the quantities both return.
 
-Stack, measured on a painted pthread stack (gcc -O2): evaluation and the critical-point search need up to 64 KB for
-static states and 200 KB for driven ones, `toylc_flow_map` 155 KB, `toylc_qfield_build` 143 KB. `toylc_build_delta`
-and the quadrature keep their working states on the heap (`TOYLC_ENOMEM`) and need 66 KB (333 KB before; 465 KB in
-WebAssembly). A thread with 512 KB (a macOS secondary thread) holds every call; a WebAssembly module must size its stack
-for the driven evaluation.
+The working states in `toylc_build_delta` and the quadrature are heap allocated and freed before return
+(`TOYLC_ENOMEM` on allocation failure). Construction also uses a local `toylc_state` to preserve the caller's state
+on error. GCC 16.2.1 with `-O2 -ffp-contract=off -fstack-usage` reports a 92,080-byte frame for `toylc_build` alone,
+before its callees. Thus the earlier 66 KB peak reported for `toylc_build_delta` predates this state-preservation change
+and is no longer applicable. Size a thread's stack for caller-owned states and the full call chain. The page's
+WebAssembly build configures a 1 MiB stack in `dev/toyweb/build.sh`; a complete peak measurement must be repeated
+when the call chain or compiler changes.
 
 `toylc_eval_jet(state, r, order, &jets)` gives all derivatives of J0, dJ0, j and dj to order 4, 5 or 6 (or lower) in
 the component order of `qtaim_eval_ao_jet` (by total order, x exponent descending, then y). Order K needs `psi_L` to

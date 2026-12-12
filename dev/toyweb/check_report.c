@@ -14,6 +14,8 @@
  * two members of one name, so does this program. Nothing is made up: a field that cannot be read, an allocation or a
  * write that fails, and a console log that cannot be read all end the check with 1.
  *
+ * Maintainer, 2026-12-12: the port keeps the same checks on the same inputs; a failed report is rejected.
+ *
  * Usage: check_report <server log> <result JSON to write> <browser console log> <browser version text>
  * SPDX-License-Identifier: MIT
  */

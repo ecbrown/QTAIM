@@ -1,25 +1,25 @@
 The WebAssembly module in toylc-wasm.js and the native values in toylc-native.js
 
-Built on 2026-12-12 (UTC) from the C source of the toy, at commit ca9a063, and of its page interface.
+Built on 2026-12-12 (UTC) from the C source of the toy, at commit ceb34c0, and of its page interface.
 The source of the toy and of its page interface was made public on 2026-12-11 by the maintainer's decision.
 WebAssembly: clang version 23.1.5; LLD 23.1.5; wasi-libc 1:0+659+2e6fb9d8-2 wasi-compiler-rt 23.1.5-1; flags --target=wasm32-wasip1 -std=c17 -O2 -ffp-contract=off;
   linker: -nostartfiles -Wl,--no-entry -Wl,--stack-first -Wl,-z,stack-size=1048576 -Wl,--export=__stack_pointer -Wl,--export=__data_end -Wl,--export=__heap_base -Wl,--strip-all
-  module: 309684 bytes, sha256 7417436779307efb7c060ef2b04ce4b5949e94a2af844c9289aa20c55327fd19; it imports nothing
+  module: 310958 bytes, sha256 f6686abe32fb1f83500420b0208693e31f86320ae6b0e265563625642764dd4a; it imports nothing
 Native values: gcc (GCC) 16.2.1 20260810; glibc 2.44; -std=c17 -O2 -ffp-contract=off
   the same values built with clang version 23.1.5: 0 differing lines
-  toylc-native.js sha256 8253a66ecd949d55d2e43fd780e8596dd854778d95f7d7cddadc9465be4d907e
+  toylc-native.js sha256 279cc1bd8d2ae6d8b23d3db42ac97fe0d8d83a401b3aca8e1333f0c0f79a866d
 
 Sources (made public on 2026-12-11 by the maintainer's decision), sha256:
-8cb7167dd2154bba1f3a331587de48b496293c83e819968319f36bef55bc7c19  dev/toylc/toylc_build.c
+6ce5a5e90e6c48688c9e28c06878c310c611f70483a62888ac0fbb53e51ed47f  dev/toylc/toylc_build.c
 df6fdf6530844d7f73a8b5090f3fc4884c1ec78bad2ed4bf3236334ecb6aa871  dev/toylc/toylc_norm.c
 0b8b546422a676e037b1f8fa954367fd3468db43c100d8bd0fdfbfbb5b6817ab  dev/toylc/toylc_quadnorm.c
-d83e6fde5ef7ad4f8fdcfbb5cc68fa9f3b327a9fc3e51a0ad5467217726100ad  dev/toylc/toylc_eval.c
+468e50e6ae673bd56c57422edea81a95f7286aacb53ef12d447e379395b941fd  dev/toylc/toylc_eval.c
 fea68ba2b84f71e2cd0ed43fa31591bbd492d0c3e56314231bfeb5ae8a84def3  dev/toylc/toylc_drive.c
 f7750a386790652d7191e00b731f68d3def1088cca2fea6685cbc5d47a18308b  dev/toylc/toylc_cps.c
 2749b9a61b2a5159478f83c81a2ea4b09edba0486ac1ca0903c158d64023033a  dev/toylc/toylc_nuclei.c
 7e89742887333f0586d906c3953f4b51cab378b31d97d08c21df6472d06b25a8  dev/toylc/toylc_gsum.c
 ef5032ca0d097fa5ad623fddae79b1721084543c33d826c68b19b3a137325ca9  dev/toylc/ref/toylc_ref_gatea.c
-041956f496728a9e05272e4156983425b565ec2a1b117b241bbcad0f8bbfc1e1  dev/toylc/toylc.h
+8b70752595c2fed77f0062a4c125d711c4a3bea829a6c7339df316c867d01192  dev/toylc/toylc.h
 4df0cf53ee2309e153960654059992cff8b28540db85f5b9abbda8325d909aaa  dev/toylc/toylc_internal.h
 0748fa0fb92fecb2af729eecc6c3405cd16d6d61641856e5cb3d380989380143  dev/toylc/toylc_jet.h
 393859719c14e4d3694b67fb3916f346d89128bdda7bed45c8cd0e98e40e532f  dev/toylc/toylc_jet_tables.h
