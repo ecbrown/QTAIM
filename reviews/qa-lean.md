@@ -1,664 +1,148 @@
-# Independent Review: `qa-lean` ("Can Everything Here Be Proven with Lean?"), Round 2
+# Independent Review: `qa-lean` ("Can everything here be proven with Lean?")
 
-**Verdict: changes required** (2026-12-04, re-review). R1 to R6 of round 1 are all applied. The page is now out of date
-against `lean/`, and part 4 presents 14 supporting statements in a way `lean/STANDARD.md` 1.1, rule 2, does not
-allow. Not to be marked `passed`.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access: a full review, a second read of the numbers and citations and a follow-up read after the Codex review) and Codex (gpt-6-astra, ultra: a full review), models of different families from the page's author (Claude); not a human review. Gemini has not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Full review (2026-12-11): Codex gpt-6-astra ultra: CHANGES REQUIRED (1 review); a second Codex review could not run (quota, until 2026-12-18 22:23 CST); follow-up read by the Wolfram AI after the Codex review: PASS.
+- **Date prepared:** 2026-12-11
+- **Page:** `site/articles/qa-lean.html`, sha256 `bb158070ca45ce97fcc6363742e8672c4cc3d8684f7444ed25f044ccd7ad5aaf` (the bytes to be reviewed).
+- **Starting version:** the snapshot page at commit `56981f8`, sha256 `4780de121d45c77d7cc85494de236b2110cc980ebde29e2eb03f4a2a278a277f`.
+- **Section:** the Questions section ("Quaestiones") (`site.json` section `questions`).
 
-| File | sha256 reviewed |
-|---|---|
-| `site/articles/qa-lean.html` | `4780de121d45c77d7cc85494de236b2110cc980ebde29e2eb03f4a2a278a277f` |
-| `build/handoff/qa-lean/page.tpl` | `93f74fd55db344cb82b8547a8bd8d0348b0f485bb1238bec9649de0bc1e3c9f2` |
-| `build/handoff/qa-lean/page.py` | `ef0c96fae375215ebb4c79e4311c7f4a14ee929b26889e3959ad7fc5c8a38c9f` |
-| `build/handoff/entries/qa-lean.json` | `47b4b85554c25fd07027bd6d4290b74100e265492bbb164039dd5105bc37e058` |
-| `lean/approvals.json` | `30ff5d4158c55f39fed7cbf273bcfaf4bcb8036c8fa2526920c2f74d45c16132` |
-| `lean/ledger.json` | `56938d11e4062c518486fbdde298b0d34e102cb9fa98a47067626cf95851b538` |
-| `lean/axioms.txt` | `630a1432185660813372c921f4b75c91f9107241cb69d3fc40e4f859df1f1117` |
+## What the realignment changed
 
-## 1. Findings
+- Section: the page is framed for the Questions section ("Quaestiones"); the eyebrow, the footer and the section link name it (`../questions/`); the title suffix is AIM.
+- Opening: the lede begins with a neutral question and then says how the page proceeds.
+- Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
+- The page is brought up to the current `lean/` tree. The state of the 14 statements shown is now as `lean/STATEMENTS.md` records it: all are supporting statements, proposed; the table of part 7 says so; the count of 173 theorems is removed.
+- Part 4 is retitled "Four Results Read Closely" and says that supporting statements are not cited as results under the proof standard; the headline statements and their states are pointed to in `lean/HEADLINES.md`. The page states no approval itself.
+- The row on Poincaré–Hopf says the project proves a version for three-space under stated hypotheses (a headline statement in `lean/HEADLINES.md`) while Mathlib has none; the chain rule for the Hessian is pointed to in `lean/QtaimProofs/CoreHessianChange.lean`.
+- The row "Definition" becomes "Postulate": the atoms are the basins of the selector field (the selector postulate); the determination of the atoms is named as a deduction for which Lean accepts a proof in `lean/QtaimProofs/SelectorDetermination.lean`; it is not among the approved headline statements, and the page does not cite it as a result.
+- Section 4.4 says that the vanishing of the Dirac Lagrangian on solutions does not choose regions: the action supplies balance laws for every region and the selector determines the atoms.
+- Part 6 is retitled "What Mathlib Contains"; the footer is new.
+- After the follow-up read, for the proof-status rule of 2026-12-11 ("proved in Lean" only for the statements recorded in `lean/approvals.json`; every other statement is cited as one that Lean checks): "the project has Lean proofs of supporting statements" now reads "Lean checks proofs of supporting statements", and "the project proves it in a further supporting statement" now reads "a further supporting statement that Lean checks ... covers it". The sentences on the headline statements (the Poincaré–Hopf version, the identity for complex orbitals in a real vector potential and the subsystem virial theorem) are unchanged: they refer to headlines 6, 8 and 11, which the rule lists as recorded.
 
-| No. | Page says | Current state (ledger, `HEADLINES.md`, sources) |
-|---|---|---|
-| F1 | part 1: "none has been approved yet" | False. `Open.dirac_charge_balance_box` is approved; its ledger hash `3d3fc49e...924f` equals the key in `approvals.json`; toolchain and Mathlib revision match. |
-| F2 | part 7 table: five of the 14 shown statements are "headline" | False. All 14 are now supporting (`headline: null`). The generator, run today to scratch, prints "supporting" for all 14. |
-| F3 | part 7: "all 173 theorems" | The ledger and `axioms.txt` now have 1962. |
-| F4 | part 5: further statements "on regions, selectors of atoms, the squared Dirac equation and dyadics ... are likewise proposed" | One headline is approved; the project now has 126 modules and many more groups. |
-| F5 | 4.2: the chain-rule step "is not part of these files" | False for the project: `CoreHessianChange.lean` (`hessianMatrix_comp_of_critical`, `criticalType_comp`). |
-| F6 | parts 1, 3, 4: "Lean accepts a proof/each proof" of statements that are not approved, with their code in part 4 | Under the standard "proved" means a statement checked by Lean; only approved headlines may be cited on the site as proved, and supporting statements never on their own. "Under review" labels do not change that all 14 shown are supporting. |
-| F7 | entry `card` and the page's `description`: "statements checked by Lean and proposed for approval" | Same as F2 and F6. |
+## Earlier review (2026-12-04, two rounds, `changes required`; Claude as the reviewer), on the snapshot page sha256 `4780de121d45...`.
 
-Checked and still right: the only change a fresh run of `page.py` makes to the page is F2 and F3, so every Lean block is
-still verbatim from the sources; the ledger marks exactly one declaration `citable`; the Mathlib revision is unchanged,
-so the Mathlib searches of part 6 were not repeated; part 3's rows on C code, physics and definitions remain true.
+- F1 ("none has been approved yet" is false). Corrected: the page no longer says it; it points to `lean/HEADLINES.md`.
+- F2 (five of the 14 shown are "headline"). Corrected: all 14 are supporting in `lean/STATEMENTS.md`.
+- F3 ("all 173 theorems"). Count removed.
+- F4 (further statements "proposed"). Sentence rewritten to point to `lean/HEADLINES.md` and `lean/STATEMENTS.md`.
+- F5 (the chain-rule step "is not part of these files"). Corrected, pointing to `CoreHessianChange.lean`.
+- F6 and F7 ("Lean accepts a proof" of statements that are not approved; card and description). The framing, the part 4 title, the card and the description now call them supporting results read for how Lean statements are written. Whether showing supporting statements at this length complies with rule 2 of `lean/STANDARD.md` is for the maintainer; the page does not claim an exception.
+- Round 1 of the same review (R1 to R6: the Poincaré–Hopf hypothesis, self-containedness, the box-versus-basin callout, an arXiv title, the axioms belonging to Lean, a file-name rule) was recorded as applied before the snapshot. Not rechecked here.
 
-## 2. Required: restrict the page to the approved statement
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-This is the change that satisfies the standard. The alternative in section 4 needs the maintainer's explicit exception
-to rule 2; no agent can grant it. Each "Old" string occurs exactly once in the named file. With all applied (to scratch
-copies) the generator runs, the page parses under `xml.etree.ElementTree`, has no `!` or backtick, and renders at 1000
-and 500 px with no horizontal overflow of the page (the three code blocks scroll at 500 px). The small example of L3
-was compiled against the pinned Mathlib. The code of the new part 4 is cut from `lean/QtaimProofs/OpenRegion.lean` by
-the generator.
-
-Entry card, `build/handoff/entries/qa-lean.json`. Replace the value of `card` by:
-
-```
-What a proof assistant checks, which kinds of claim about atoms in molecules it can reach, one approved statement on the particle number of a Dirac field in a box, and what it leaves open.
-```
-
-### L1 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-content="What a proof assistant checks, which kinds of claim about atoms in molecules it can reach, a few statements about QTAIM that Lean accepts and that are proposed for approval, and what they leave open."
-````
-
-New:
-
-````
-content="What a proof assistant checks, which kinds of claim about atoms in molecules it can reach, one approved statement on the particle number of a Dirac field in a box, and what it leaves open."
-````
-
-### L2 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-Part 4 shows a few statements of the quantum theory of atoms in molecules (QTAIM) for which Lean accepts a proof. They are under review: under the proof standard of the project, a statement is presented here as proved only after its words, its Lean form and its definitions have been approved, and none has been approved yet. No knowledge of Lean is assumed.
-````
-
-New:
-
-````
-Under the proof standard of the project, a statement is presented here as proved only after its words, its Lean form and its definitions have been approved. One statement used in the quantum theory of atoms in molecules (QTAIM) has been approved so far: a balance of the particle number of a Dirac field in a rectangular box. Part 4 shows it. No knowledge of Lean is assumed.
-````
-
-### L3 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<p>A theorem reads as: its name, then the objects it speaks about and the hypotheses it assumes, each in brackets, then a colon, the conclusion, and after the sign := the proof. Here is a complete one. The symbol Δ is the Laplacian, ∇ the gradient, ‖·‖ the length of a vector, ℝ the real numbers, E a finite-dimensional real vector space with a scalar product, and ContDiffAt ℝ 2 ψ x says that ψ is twice continuously differentiable near the point x. The notation (x : E) says that x is of type E, and E → ℝ is the type of real functions on E. A function is applied by writing its argument after it, so ψ x is the value of ψ at x; this binds more tightly than the arithmetic signs, so ψ x ^ 2 is the square of that value. The expression fun y =&gt; ψ y ^ 2 is the function that sends y to the square of ψ y.</p>
-  @@toy@@
-  <p>The two lines after := by are the proof: rewrite the Laplacian of the square with an earlier theorem, then let the algebra tactic ring finish. If a step were wrong, the file would fail to compile.</p>
-````
-
-New:
-
-````
-<p>A theorem reads as: its name, then the objects it speaks about and the hypotheses it assumes, each in brackets, then a colon, the conclusion, and after the sign := the proof. Here is a small one, written for this explanation; it is not one of the project’s statements. The symbol ℝ means the real numbers, and the notation (x y : ℝ) says that x and y are two of them.</p>
-  <pre class="lean"><code>theorem sum_of_squares_nonneg (x y : ℝ) : 0 ≤ x ^ 2 + y ^ 2 := by
-  have hx : 0 ≤ x ^ 2 := sq_nonneg x
-  exact add_nonneg hx (sq_nonneg y)</code></pre>
-  <p>The two lines after := by are the proof: record that the square of x is not negative, by an earlier theorem, then add the same fact for y. A function is applied by writing its argument after it, so sq_nonneg x is the earlier theorem applied to x. If a step were wrong, the file would fail to compile.</p>
-````
-
-### L4 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<tr><td>Pure mathematics</td><td>@@m_kg@@ is a multiple of the Laplacian of @@m_rho@@. The numbers of positive and negative eigenvalues of a symmetric matrix survive a linear change of coordinates. Take a smooth density in three dimensions with finitely many critical points, all nondegenerate, whose gradient points inward everywhere on every sufficiently large sphere, and let <math><mi>n</mi></math>, <math><mi>b</mi></math>, <math><mi>r</mi></math> and <math><mi>c</mi></math> count its maxima, its saddles with two negative curvatures, its saddles with one negative curvature and its minima. Then @@m_ph@@.</td><td>Yes in principle.</td><td>A proof, and the supporting theory in a library. For the first two Lean accepts a proof, shown below and not yet approved; for the third the supporting theorem was not found in Mathlib (part 6).</td></tr>
-      <tr><td>Deduction from postulates</td><td>The first-order Dirac Lagrangian density vanishes where the Dirac equation holds. A subsystem virial theorem follows from the Schrödinger equation and a boundary condition.</td><td>Yes, as an implication.</td><td>The postulates enter as hypotheses. The proof says nothing about whether they hold. For the first example Lean accepts a proof, shown below and not yet approved; the second has none here.</td></tr>
-      <tr><td>Computed number</td><td>The electron population of one atom in one molecule at one level of theory.</td><td>Not by the proofs here.</td><td>Output of floating-point arithmetic is not a theorem. A proof would need rigorous error bounds for the quadrature and the surfaces, checked in Lean. Without that, the evidence is convergence tests and comparison with independent programs.</td></tr>
-      <tr><td>Correctness of C code</td><td>A routine of the C library returns the critical points of the density it is given.</td><td>Not by these proofs.</td><td>A proof about real numbers is not a proof about a C program. One would need a formal meaning for the C used, floating-point behaviour included, and a proof that the code meets a specification. Nothing of this kind has been done here; the code is tested.</td></tr>
-````
-
-New:
-
-````
-<tr><td>Pure mathematics</td><td>@@m_kg@@ is a multiple of the Laplacian of @@m_rho@@. The numbers of positive and negative eigenvalues of a symmetric matrix survive a linear change of coordinates. Take a smooth density in three dimensions with finitely many critical points, all nondegenerate, whose gradient points inward everywhere on every sufficiently large sphere, and let <math><mi>n</mi></math>, <math><mi>b</mi></math>, <math><mi>r</mi></math> and <math><mi>c</mi></math> count its maxima, its saddles with two negative curvatures, its saddles with one negative curvature and its minima. Then @@m_ph@@.</td><td>Yes in principle.</td><td>A proof, and the supporting theory in a library. None of the three is presented here as proved. For the third the supporting theorem was not found in Mathlib (part 6).</td></tr>
-      <tr><td>Deduction from postulates</td><td>The particle number of a Dirac field in a box changes by the flux through its faces. A subsystem virial theorem follows from the Schrödinger equation and a boundary condition.</td><td>Yes, as an implication.</td><td>The postulates enter as hypotheses. The proof says nothing about whether they hold. The first example is the approved statement of part 4; the second is not presented here as proved.</td></tr>
-      <tr><td>Computed number</td><td>The electron population of one atom in one molecule at one level of theory.</td><td>Not by the statement shown here.</td><td>Output of floating-point arithmetic is not a theorem. A proof would need rigorous error bounds for the quadrature and the surfaces, checked in Lean. Without that, the evidence is convergence tests and comparison with independent programs.</td></tr>
-      <tr><td>Correctness of C code</td><td>A routine of the C library returns the critical points of the density it is given.</td><td>Not by a proof about real numbers.</td><td>A proof about real numbers is not a proof about a C program. One would need a formal meaning for the C used, floating-point behaviour included, and a proof that the code meets a specification. Nothing of this kind has been done here; the code is tested.</td></tr>
-````
-
-### L5 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<section class="prose-sec">
-  <h2>4. Statements Under Review</h2>
-  <p>The files are in the directory <code>lean/</code> of the repository, separate from the library. The statements below are copied from the compiled files by the script that writes this page. Proofs are omitted; they are in the files. Lean accepts each proof; whether the words and definitions say what is meant is what the review and approval are for. The state of each is listed in part 7. Only some are headline statements, the ones that can be approved and then cited on the site. The others are supporting statements: they can pass review, but are not approved or cited on their own.</p>
-  <p>Some further notation recurs in the code. A line beginning variable declares objects once for the statements that follow it. In it, Type* means any collection; the entries in square brackets list the structure assumed of it (NormedAddCommGroup and InnerProductSpace ℝ E make E a real vector space with a scalar product, FiniteDimensional gives it finite dimension, Fintype says that a set of labels is finite, and DecidableEq, a technical condition, that two labels can be told apart). Curly brackets around a declaration mark objects that Lean infers from the others. The word def begins a definition, and noncomputable says that no executable program is asked of it. Several arguments follow a function in turn: n i is the occupation with label i, and ψ i x the value of orbital i at the point x. The sign ∑ i is a sum over all labels i, ∀ means for every, ∈ means belonging to, ℕ is the natural numbers, and {i | 0 &lt; hH.eigenvalues i} is the set of labels i whose eigenvalue is positive; hH.eigenvalues names the eigenvalues of the matrix that the hypothesis hH declares symmetric. Between two corners, a ≤ b holds coordinate by coordinate. In ((q * A μ : ℝ) : ℂ) the real number q times A μ is regarded as a complex number.</p>
-
-  <h3>4.1 The Two Kinetic Energy Densities Differ by a Laplacian</h3>
-  <p>For real orbitals with occupations, in atomic units and without a vector potential:</p>
-  @@eq_density@@
-  @@eq_kg@@
-  @@a_defs@@
-  @@a_thm@@
-  <p>Plain reading: take any finite list of real functions on a finite-dimensional space with a scalar product, with any real occupations. At every point where all of them are twice continuously differentiable, @@m_kg@@ equals minus one quarter of the Laplacian of the density. No wave equation is assumed: the identity is calculus. It does not cover complex orbitals or a magnetic field.</p>
-
-  <h3>4.2 Rank and Signature of a Critical Point</h3>
-  <p>At a critical point of the density the matrix of second derivatives @@m_H@@, the Hessian, is classified by @@m_type@@: the number of nonzero eigenvalues and the number of positive ones minus the number of negative ones (see <a href="../bg-critical-points/">critical points</a>). Mathlib contains Sylvester’s law of inertia, both the existence of a diagonal form and the uniqueness of the numbers of positive and negative entries. The work added here connects that law to the eigenvalues of a matrix.</p>
-  @@eq_rank@@
-  <p>In the code, Matrix m m ℝ is a square real matrix, IsHermitian means symmetric for a real matrix, Pᵀ is the transpose, IsUnit P.det says that the determinant is not zero, eigenvalues lists the eigenvalues, ncard counts the elements of a set, toQuadraticForm' is the function that sends a vector x to x·Hx, sigPos and sigNeg are Mathlib’s two indices (the largest dimensions of subspaces on which that function is positive, or negative), and ∧ means and.</p>
-  @@b_defs@@
-  @@b_thm@@
-  <p>Plain reading: for a real symmetric matrix of any finite size, the two indices that Mathlib attaches to its quadratic form are the numbers of positive and negative eigenvalues; the rank is their sum; and replacing the matrix by P<sup>T</sup>HP with P invertible changes none of them. This is why the type of a critical point does not depend on the axes chosen. That a change of coordinates acts on the Hessian at a critical point in exactly this way is the chain rule, which is not part of these files. The statement is about exact real numbers: deciding in floating-point arithmetic whether a small eigenvalue is zero is a separate matter.</p>
-
-  <h3>4.3 Zero Flux on the Faces of a Box</h3>
-  @@eq_box@@
-  <p>Mathlib has the divergence theorem on rectangular boxes. Applied to the gradient of a function it gives the following.</p>
-  <p>In the code, Fin (n + 1) → ℝ is a point with n + 1 real coordinates, Icc a b the box between the corners a and b, fderiv the derivative, Pi.single i 1 the unit vector along coordinate i, ∫ x in Icc a b the integral over the box, and ContDiff ℝ 2 f says that f is twice continuously differentiable. A face is itself a box with one coordinate fewer: a ∘ i.succAbove deletes coordinate i from the corner a, and i.insertNth (b i) y puts the value of b back in that place to give a point of the face. WithLp.toLp 2 and ofLp pass between a list of coordinates and the same point of Euclidean space, and Prop marks a statement.</p>
-  @@c_defs@@
-  @@c_thm@@
-  <p>Plain reading: for a twice continuously differentiable function, the integral of its Laplacian over a box equals the total flux of its gradient through the faces; if the normal derivative vanishes on every face, the integral is zero. The third statement checks that the Laplacian written with coordinates is Mathlib’s Laplacian, and the fourth combines this with 4.1: under zero flux on the faces, the integral of @@m_kg@@ over the box vanishes, so the integrals of K and G over the box agree. A file also contains a check that the flux hypothesis can be met by a function that is not constant, the cosine between 0 and π.</p>
-  <div class="callout warm"><b>A box is not an atomic basin</b><p>The faces of a box are flat and chosen in advance. The boundary of an atom in QTAIM is determined by the density itself, is in general curved, and in an isolated molecule generally reaches to infinity. Nothing here constructs such a region or integrates over it. The hypothesis of continuous second derivatives everywhere also excludes the cusp of an exact density at a point nucleus.</p></div>
-
-  <h3>4.4 The First-Order Dirac Lagrangian Vanishes on Solutions</h3>
-  <p>Here ħ = c = 1, the charge is q and the mass m. With @@m_bar@@:</p>
-  @@eq_dirac@@
-  <p>In the code, ℂ is the complex numbers and I the imaginary unit; d labels spacetime directions and s spinor components; dψ μ stands for the value of the derivative of ψ in direction μ, and φ, dφ for a row spinor and its derivatives. The sign *ᵥ is a matrix times a column, ᵥ* a row times a matrix, ⬝ᵥ the sum of products of components without complex conjugation, • multiplication by a number, star complex conjugation and ᴴ the conjugate transpose.</p>
-  @@d_defs@@
-  @@d_thm@@
-  <p>Plain reading: at one point, regard the spinor, its derivatives and the potential as given numbers. The Lagrangian density equals half the sum of the left sides of the two field equations, each contracted with the other spinor, so it is zero when both hold. If the matrices satisfy @@m_cond@@ and the potential, charge and mass are real, the adjoint equation follows from the equation for ψ, and the equation for ψ alone is enough. A file also checks that the condition on the matrices is met by an example in one time and one space dimension. The result is algebra: it assumes no particular representation, and it does not say that solutions exist. It also does not decide how an atom should be bounded in a relativistic theory. By contrast, the nonrelativistic combination in 4.1 is a Laplacian, which need not vanish at a point.</p>
-</section>
-````
-
-New:
-
-````
-<section class="prose-sec">
-  <h2>4. The Approved Statement</h2>
-  <p>The files are in the directory <code>lean/</code> of the repository, separate from the library. The code below is copied from a source file by the script that writes this page; the proof is omitted. The statement was approved on 4 December 2026. Its approved words are: for a once continuously differentiable Dirac field obeying the equation in a box at time t, the integral of ψ<sup>†</sup>ψ over the box changes at minus the outward flux of c ψ<sup>†</sup>αψ.</p>
-
-  <h3>4.1 The Balance in a Box</h3>
-  <p>The field ψ has finitely many complex components and depends on the time t and on a point x of a space of any finite dimension, here written with n + 1 coordinates. The matrices α<sub>k</sub> and β are constant, φ and A<sub>k</sub> are real potentials, c is a real number, and the equation is that of a particle of charge −1 in atomic units:</p>
-  @@eq_dirac@@
-  @@eq_box@@
-  <p>Here B is a rectangular box at rest and <b>n</b> the outward unit normal on its faces.</p>
-
-  <h3>4.2 The Statement in Lean</h3>
-  <p>A line beginning variable declares objects once for the statements that follow it; the files declare these in this order. Type* means any collection, Fintype says that a set of labels is finite, and DecidableEq, a technical condition, that two labels can be told apart. Curly brackets around a declaration mark objects that Lean infers from the others. ℕ is the natural numbers, ℝ the real and ℂ the complex numbers, and I the imaginary unit. Fin (n + 1) → ℝ is a point of space and ℝ × (Fin (n + 1) → ℝ) a pair of a time and a point. NormedAddCommGroup F and NormedSpace ℝ F say that F is a real vector space with a length. The word def begins a definition, noncomputable says that no executable program is asked of it, and Prop marks a statement. fderiv ℝ f p is the derivative of f at p, applied to the direction written after it; (1, 0) is the direction of time and (0, Pi.single i 1) that of coordinate i. A matrix times a column is *ᵥ, ⬝ᵥ is the sum of products of components, star is complex conjugation, so star (ψ p) ⬝ᵥ ψ p is ψ<sup>†</sup>ψ, .re takes the real part, ᴴ is the conjugate transpose, • multiplication by a number, and (A k p : ℂ) the real number A k p regarded as complex. The sum ∑ k runs over all coordinates.</p>
-  @@defs@@
-  <p>In the theorem, Icc a b is the box between the corners a and b, with a ≤ b coordinate by coordinate, and ∈ means belonging to. ContDiff ℝ 1 ψ says that ψ is once continuously differentiable, on all of spacetime, and ∀ means for every. boxFlux adds, for each coordinate, the integral over the face at b minus the integral over the face at a: a ∘ i.succAbove deletes coordinate i from the corner a, and i.insertNth (b i) y puts the value of b back in that place. HasDerivAt f d t says that the function f has the derivative d at t, and fun τ =&gt; introduces a function of τ.</p>
-  @@thm@@
-  <p>Plain reading: take Hermitian matrices α<sub>k</sub> and β, real potentials, and a field ψ that is once continuously differentiable. If ψ obeys the equation at every point of the box at the time t, then the integral of ψ<sup>†</sup>ψ over the box is differentiable at t, and its derivative is minus the sum of the fluxes of c ψ<sup>†</sup>αψ through the faces. No relation among the matrices beyond Hermiticity is used, and no regularity of the potentials is assumed.</p>
-  <div class="callout warm"><b>A box is not an atomic basin</b><p>The faces of a box are flat and chosen in advance. The boundary of an atom in QTAIM is determined by the density itself, is in general curved, and in an isolated molecule generally reaches to infinity. The statement says nothing about such a region. The hypothesis of a continuously differentiable field everywhere also excludes the singular behaviour of a Dirac field at a point nucleus.</p></div>
-</section>
-````
-
-### L6 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<section class="prose-sec">
-  <h2>5. What These Statements Leave Open</h2>
-  <ul>
-    <li>No statement about atomic basins, zero-flux surfaces of a density, bond paths or the molecular graph.</li>
-    <li>No existence of wavefunctions, densities or critical points, and no property of any particular molecule.</li>
-    <li>No computed number, and nothing about the C library or its Wolfram Language counterpart.</li>
-    <li>No physics: neither the Schrödinger nor the Dirac equation is shown to describe anything.</li>
-    <li>Nothing about the other pages of this site. A page is not checked by Lean because some identity on it is.</li>
-    <li>The project contains further statements, on regions, selectors of atoms, the squared Dirac equation and dyadics, listed in <code>lean/HEADLINES.md</code>; they are likewise proposed, and this page does not present them.</li>
-  </ul>
-</section>
-````
-
-New:
-
-````
-<section class="prose-sec">
-  <h2>5. What the Statement Leaves Open</h2>
-  <ul>
-    <li>Curved or moving regions, atomic basins, zero-flux surfaces of a density, bond paths and the molecular graph.</li>
-    <li>Point nuclei, and the existence of solutions of the equation.</li>
-    <li>Any computed number, and anything about the C library or its Wolfram Language counterpart.</li>
-    <li>Physics: the Dirac equation is assumed, not shown to describe anything.</li>
-    <li>The other pages of this site. A page is not checked by Lean because some identity on it is.</li>
-    <li>The other statements of the project. Those proposed for approval are listed in <code>lean/HEADLINES.md</code>; this page does not present them as proved.</li>
-  </ul>
-</section>
-````
-
-### L7 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<td>Nothing missing for 4.2.</td>
-````
-
-New:
-
-````
-<td>Both parts of the law were found.</td>
-````
-
-### L8 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-No proof of the theorem, and none in another Lean project turned up in the web search. The relation among the critical points of a molecule would rest on it or on Morse theory, which the search of Mathlib did not find either.
-````
-
-New:
-
-````
-No proof of the theorem, and none in another Lean project turned up in the web search. The usual routes to the relation among the critical points of a molecule are this theorem and Morse theory, which the search of Mathlib did not find either.
-````
-
-### L9 (`build/handoff/qa-lean/page.tpl`)
-
-Old:
-
-````
-<p>A statement is proposed until an independent review passes it, and approved only by the maintainer; headline statements are those the site would cite once approved. The states of the statements shown above, as recorded when this page was written:</p>
-  <div class="tablewrap"><table><thead><tr><th>Statement</th><th>Class</th><th>State</th></tr></thead><tbody>@@status_rows@@</tbody></table></div>
-  <p>The project is pinned to the toolchain <code>@@toolchain@@</code> and to Mathlib release v4.36.0. With Lean’s build tool, lake, installed, the following command, run in <code>lean/</code>, fetches the compiled Mathlib, checks every module (elaboration, a replay by Lean’s kernel and an audit of axioms) and compares the recorded files.</p>
-  <pre class="lean"><code>lake env lean --run Check.lean --verify</code></pre>
-  <p>The recorded axiom listing covers all @@n_theorems@@ theorems of the project; the lines for the @@n_axioms@@ theorems named on this page are below. None depends on sorryAx or on an axiom added by this project.</p>
-  @@axioms@@
-````
-
-New:
-
-````
-<p>A statement is proposed until an independent review passes it, and approved only by the maintainer. Only an approved headline statement, one of the few the site is meant to cite, is presented here as proved. When this page was written the project listed @@n_headline@@ headline statements, of which one was approved and the others were proposed:</p>
-  <div class="tablewrap"><table><thead><tr><th>Statement</th><th>Class</th><th>State</th></tr></thead><tbody>@@status_rows@@</tbody></table></div>
-  <p>The approval is recorded against a hash of the statement and the definitions it uses; if either changes, it lapses. The project is pinned to the toolchain <code>@@toolchain@@</code> and to Mathlib release v4.36.0. With Lean’s build tool, lake, installed, the following command, run in <code>lean/</code>, fetches the compiled Mathlib, checks every module (elaboration, a replay by Lean’s kernel and an audit of axioms) and compares the recorded files.</p>
-  <pre class="lean"><code>lake env lean --run Check.lean --verify</code></pre>
-  <p>The recorded line for the axioms used by the approved statement is below. It does not depend on sorryAx or on an axiom added by this project.</p>
-  @@axioms@@
-````
-
-### G1 (`build/handoff/qa-lean/page.py`)
-
-Old:
-
-````
-eq_box = eq("Result 4.3, for a rectangular box B",
-    nab, rho, mo("⋅"), mi("𝐧"), mo("="), mn("0"), "<mtext>\u00a0on\u00a0</mtext>", mo("∂"), mi("B"), mo("⟹"),
-    sub(mo("∫"), mi("B")), lap, rho, mi("d"), mi("V"), mo("="), mn("0"))
-gam = sup(mi("γ"), mi("μ"))
-dmu = sub(mo("∂"), mi("μ"))
-Amu = sub(mi("A"), mi("μ"))
-bar = '<mover><mi>ψ</mi><mo>¯</mo></mover>'
-eq_dirac = (eq("The symmetrised first-order Lagrangian density, summed over <math><mi>μ</mi></math>",
-    sub(mi("ℒ"), mi("D")), mo("="), frac(mi("i"), mn("2")),
-    par(row(bar, gam, dmu, psi, mo("−"), dmu, bar, gam, psi)), mo("−"),
-    mi("q"), bar, gam, Amu, psi, mo("−"), mi("m"), bar, psi)
-  + eq("The field equation and its adjoint",
-    par(row(mi("i"), gam, par(row(dmu, mo("+"), mi("i"), mi("q"), Amu)), mo("−"), mi("m"))), psi, mo("="), mn("0"), mo(","),
-    mo("−"), mi("i"), dmu, bar, gam, mo("−"), mi("q"), Amu, bar, gam, mo("−"), mi("m"), bar, mo("="), mn("0")))
-````
-
-New:
-
-````
-eq_dirac = eq("The field equation", mi("i"), sub(mo("∂"), mi("t")), psi, mo("="),
-    "<mrow><mo>[</mo><munder><mo>∑</mo><mi>k</mi></munder><msub><mi>α</mi><mi>k</mi></msub><mrow><mo>(</mo><mo>−</mo><mi>i</mi><mi>c</mi><msub><mo>∂</mo><mi>k</mi></msub><mo>+</mo><msub><mi>A</mi><mi>k</mi></msub><mo>)</mo></mrow><mo>+</mo><mi>β</mi><msup><mi>c</mi><mn>2</mn></msup><mo>−</mo><mi>φ</mi><mo>]</mo></mrow>", psi)
-eq_box = eq("The balance",
-    "<mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><msub><mo>∫</mo><mi>B</mi></msub><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi><mi>d</mi><mi>V</mi><mo>=</mo><mo>−</mo><msub><mo>∮</mo><mrow><mo>∂</mo><mi>B</mi></mrow></msub><mi>c</mi><msup><mi>ψ</mi><mo>†</mo></msup><mi>𝛂</mi><mi>ψ</mi><mo>⋅</mo><mi>𝐧</mi><mi>d</mi><mi>S</mi>")
-````
-
-### G2 (`build/handoff/qa-lean/page.py`)
-
-Old:
-
-````
-SHOWN = ["kineticK_sub_kineticG", "sigPos_eq_numPos", "sigNeg_eq_numNeg", "rank_eq_numPos_add_numNeg",
-         "type_invariant_under_congruence", "integral_lap_eq_flux", "integral_lap_eq_zero", "lap_eq_laplacian",
-         "integral_kineticK_eq_integral_kineticG", "diracLagrangian_eq_half", "diracLagrangian_eq_zero",
-         "adjointOp_diracBar", "diracLagrangian_eq_zero_of_dirac", "kinetic_identity_one_orbital"]
-recorded = open(os.path.join(L, "axioms.txt"), encoding="utf-8").read()
-# one entry may run over several lines
-entries = {m.group(1): " ".join(m.group(0).split()) for m in re.finditer(r"'([^\n]+?)' depends on axioms: \[[^\]]*\]", recorded)}
-axioms = "\n".join(entries["QtaimProofs." + n] for n in SHOWN)
-ledger = json.load(open(os.path.join(L, "ledger.json"), encoding="utf-8"))
-decls = {d["name"]: d for d in ledger["declarations"]}
-
-
-def status(n):
-    d = decls["QtaimProofs." + n]
-    kind = "headline" if d["headline"] is not None else "supporting"
-    return f"<tr><td><code>{n}</code></td><td>{kind}</td><td>{d['approvalState']}</td></tr>"
-
-
-assert not any(decls["QtaimProofs." + n]["approvalState"] == "approved" for n in SHOWN), "reword the page: something is approved"
-status_rows = "".join(status(n) for n in SHOWN)
-n_theorems = str(sum(1 for d in ledger["declarations"] if d["kind"] == "theorem"))
-manifest = open(os.path.join(L, "lake-manifest.json"), encoding="utf-8").read()
-commit = re.search(r'"rev": "([0-9a-f]{40})",\s*"name": "mathlib"', manifest) or re.search(r'"name": "mathlib",[^}]*?"rev": "([0-9a-f]{40})"', manifest)
-assert commit, "no Mathlib revision in the manifest"
-commit = commit.group(1)
-assert commit.startswith("fc4f59e5"), commit
-toolchain = open(os.path.join(L, "lean-toolchain"), encoding="utf-8").read().strip()
-n_axioms = len(SHOWN)
-assert all(ln.endswith("[propext, Classical.choice, Quot.sound]") for ln in axioms.splitlines())
-````
-
-New:
-
-````
-SHOWN = ["Open.dirac_charge_balance_box"]
-recorded = open(os.path.join(L, "axioms.txt"), encoding="utf-8").read()
-# one entry may run over several lines
-entries = {m.group(1): " ".join(m.group(0).split()) for m in re.finditer(r"'([^\n]+?)' depends on axioms: \[[^\]]*\]", recorded)}
-axioms = "\n".join(entries["QtaimProofs." + n] for n in SHOWN)
-ledger = json.load(open(os.path.join(L, "ledger.json"), encoding="utf-8"))
-decls = {d["name"]: d for d in ledger["declarations"]}
-
-
-def status(n):
-    d = decls["QtaimProofs." + n]
-    return f"<tr><td><code>{n}</code></td><td>headline</td><td>{d['approvalState']}</td></tr>"
-
-
-assert all(decls["QtaimProofs." + n]["citable"] for n in SHOWN), "reword the page: a shown statement is not citable"
-assert sum(1 for d in ledger["declarations"] if d["citable"]) == 1, "reword the page: the approved set changed"
-status_rows = "".join(status(n) for n in SHOWN)
-n_headline = str(sum(1 for d in ledger["declarations"] if d["headline"] is not None))
-manifest = open(os.path.join(L, "lake-manifest.json"), encoding="utf-8").read()
-commit = re.search(r'"rev": "([0-9a-f]{40})",\s*"name": "mathlib"', manifest) or re.search(r'"name": "mathlib",[^}]*?"rev": "([0-9a-f]{40})"', manifest)
-assert commit, "no Mathlib revision in the manifest"
-commit = commit.group(1)
-assert commit.startswith("fc4f59e5"), commit
-toolchain = open(os.path.join(L, "lean-toolchain"), encoding="utf-8").read().strip()
-assert all(ln.endswith("[propext, Classical.choice, Quot.sound]") for ln in axioms.splitlines())
-````
-
-### G3 (`build/handoff/qa-lean/page.py`)
-
-Old:
-
-````
-blocks = {
- "toy": code(decl("KineticIdentity", "kinetic_identity_one_orbital", whole=True)),
- "a_defs": code(variables("KineticIdentity"), decl("KineticIdentity", "density", True),
-                decl("KineticIdentity", "kineticG", True), decl("KineticIdentity", "kineticK", True)),
- "a_thm": code(decl("KineticIdentity", "kineticK_sub_kineticG")),
- "b_defs": code(variables("Inertia"), decl("Inertia", "numPos", True), decl("Inertia", "numNeg", True)),
- "b_thm": code(decl("Inertia", "sigPos_eq_numPos"), decl("Inertia", "sigNeg_eq_numNeg"),
-               decl("Inertia", "rank_eq_numPos_add_numNeg"), decl("Inertia", "type_invariant_under_congruence")),
- "c_defs": code(variables("BoxFlux"), decl("BoxFlux", "partialD", True), decl("BoxFlux", "lap", True),
-                "def ZeroFluxOnFaces" + src("BoxFlux").split("def ZeroFluxOnFaces")[1].split("\n\n")[0]),
- "c_thm": code(decl("BoxFlux", "integral_lap_eq_flux"), decl("BoxFlux", "integral_lap_eq_zero"),
-               decl("BoxFlux", "lap_eq_laplacian"), decl("BoxFlux", "integral_kineticK_eq_integral_kineticG")),
- "d_defs": code(variables("Dirac"), decl("Dirac", "diracOp", True), decl("Dirac", "adjointOp", True),
-                decl("Dirac", "diracLagrangian", True), decl("Dirac", "diracBar", True)),
- "d_thm": code(decl("Dirac", "diracLagrangian_eq_half"), decl("Dirac", "diracLagrangian_eq_zero"),
-               decl("Dirac", "adjointOp_diracBar"), decl("Dirac", "diracLagrangian_eq_zero_of_dirac")),
- "axioms": code(axioms),
- "n_axioms": str(n_axioms), "status_rows": status_rows, "n_theorems": n_theorems, "commit": commit, "toolchain": toolchain,
- "eq_density": eq_density, "eq_kg": eq_kg, "eq_rank": eq_rank, "eq_box": eq_box, "eq_dirac": eq_dirac,
- "m_rho": M(rho), "m_kg": M(mi("K"), mo("−"), mi("G")), "m_H": M(mi("H")),
- "m_type": M(par(row(mi("rank"), mo(","), mi("signature")))),
- "m_ph": M(mi("n"), mo("−"), mi("b"), mo("+"), mi("r"), mo("−"), mi("c"), mo("="), mn("1")),
- "m_bar": M(bar, mo("="), sup(psi, mo("†")), sup(mi("γ"), mn("0"))),
- "m_cond": M(sup(par(gam), mo("†")), sup(mi("γ"), mn("0")), mo("="), sup(mi("γ"), mn("0")), gam),
-}
-````
-
-New:
-
-````
-blocks = {
- "defs": code("variable {n : ℕ}", decl("OpenRegion", "dt", True), decl("OpenRegion", "dx", True),
-              decl("OpenRegion", "boxFlux", True), "variable {s : Type*} [Fintype s]",
-              decl("OpenRegion", "density", True), decl("OpenRegion", "current", True),
-              decl("OpenRegion", "DiracAt", True), "variable [DecidableEq s]"),
- "thm": code(decl("OpenRegion", "dirac_charge_balance_box")),
- "axioms": code(axioms),
- "status_rows": status_rows, "n_headline": n_headline, "commit": commit, "toolchain": toolchain,
- "eq_box": eq_box, "eq_dirac": eq_dirac,
- "m_rho": M(rho), "m_kg": M(mi("K"), mo("−"), mi("G")),
- "m_ph": M(mi("n"), mo("−"), mi("b"), mo("+"), mi("r"), mo("−"), mi("c"), mo("="), mn("1")),
-}
-````
-
-## 3. Build and axioms
-
-VERIFY_PLACEHOLDER
-
-## 4. Only if the maintainer grants an exception to rule 2
-
-Keeping the present part 4 then still needs the following in `page.tpl`, and a rerun of `page.py` (which corrects F2 and
-F3 by itself). Without the exception these do not make the page passable.
-
-### E1 (part 1)
-
-Old:
-
-```
-and none has been approved yet.
-```
-
-New:
-
-```
-and so far one statement has been approved, a balance of the particle number of a Dirac field in a box, which this page does not show.
-```
-
-### E2 (part 4, intro)
-
-Old:
-
-```
-Only some are headline statements, the ones that can be approved and then cited on the site. The others are supporting statements: they can pass review, but are not approved or cited on their own.
-```
-
-New:
-
-```
-Headline statements are the ones that can be approved and then cited on the site; none of the statements shown below is one. They are supporting statements, which are not approved or cited on their own.
-```
-
-### E3 (4.2)
-
-Old:
-
-```
-That a change of coordinates acts on the Hessian at a critical point in exactly this way is the chain rule, which is not part of these files.
-```
-
-New:
-
-```
-That a change of coordinates acts on the Hessian at a critical point in exactly this way is the chain rule; the project has statements on that step too, which this page does not show.
-```
-
-### E4 (4.3 callout)
-
-Old:
-
-```
-Nothing here constructs such a region or integrates over it.
-```
-
-New:
-
-```
-None of the statements shown here constructs such a region or integrates over it.
-```
-
-### E5 (part 5, last item)
-
-Old:
-
-```
-The project contains further statements, on regions, selectors of atoms, the squared Dirac equation and dyadics, listed in <code>lean/HEADLINES.md</code>; they are likewise proposed, and this page does not present them.
-```
-
-New:
-
-```
-The project contains many further statements. Its headline statements are listed in <code>lean/HEADLINES.md</code>; one is approved and the others are proposed, and this page presents none of them.
-```
-
-## 5. Notes for the Maintainer
-
-- `lean/` is still untracked, so a reader cannot obtain the files the page names.
-- The proposal's open questions on the approved statement (an E6 tag outside the hash, its departure from C2) do not
-  change the page's text; the register tags are not shown.
-- `lean/CiteCheck.lean` (a proposal, not wired in) would only list this page as "read by hand": it carries no
-  `data-lean-proved` mark. If the mark is adopted, put `data-lean-proved="QtaimProofs.Open.dirac_charge_balance_box"`
-  on the heading section of part 4.
-- The line in `AGENTS.md` and `CONVENTIONS.md` allowing Lean in `lean/` only is still open in `SITE_BACKLOG.md`.
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`. Finding 1 was applied after this round; the page was not read again by the reviewer.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (2 reads); page sha256 read `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`. The findings and their dispositions are in the section below.
+- **The reviewer could not check:** The Mathlib source and the web searches of part 6 (no network or checkout); a run of `lake env lean --run Check.lean --verify`; the arXiv preprint and the Physlib and Lean-project pages cited in part 6; facts about the live Mathlib tree at the pinned commit.
 
----
+### Round 1: PASS (page sha256 `4ed4e6731abf1c4a5ab0418ebca27c7a518b368f3bbb381435c5f79e7ab9fce0`)
 
-# Round 1 (superseded, kept as record)
+The reviewer re-derived the four results from the inlined Lean sources (the kinetic identity, rank and signature under congruence, the box flux identities and the Dirac Lagrangian on solutions), matched the 14 axiom lines and the class and state of the 14 statements to the supplied extracts, and found no blocking problem; three minor findings concerned dated searches and the build command.
 
+- 1 [minor] The sentence on the Mathlib reading and the web search of 4 December 2026 should say that the searches were not repeated. Disposition: Applied. The sentence now ends "both on 4 December 2026; neither was repeated when this page was last revised." The reviewer's wording was "not repeated for the present realignment"; a claim that nothing was repeated since 4 December could not be checked, so the page states only what is known: that the realignment did not repeat them.
+- 2 [minor] Add "see the date of the searches above" to the sentence on the weakness of a search that finds nothing. Disposition: Rejected. The date is already stated in the sentence before it, and finding 1 now says the searches were not repeated; the extra clause would only repeat it.
+- 3 [minor] After the command `lake env lean --run Check.lean --verify`, add that this review did not run it. Disposition: Rejected. The page already tells the reader to run the command in lean/. That the reviewer did not run it belongs to the record (it lists the missing fresh build as an open item), not to the page.
 
-**Verdict: changes required** (2026-12-04). The proofs pass: they build, depend only on the three standard axioms, and their statements say what the page's plain readings say. The page needs the six changes R1–R6 in section 1. No change to any `.lean` file is required.
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
 
-- **Page:** `site/articles/qa-lean.html` (unpublished, not in `site.json`); generator `build/handoff/qa-lean/page.py` and `page.tpl`.
-- **Method:** read every `.lean` file, the generator and the template; searched the pinned Mathlib source; fetched the cited web sources (summaries from a fetch tool; the arXiv title and authors also from the arXiv API). Neither the page nor the proofs were edited.
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`. The page was not changed after this read.
+- **The reviewer could not check:** A run of lake env lean --run Check.lean --verify; the Mathlib source and the web searches of part 6 (no network or checkout); Bader (1990) beyond the cited string.
 
-## 1. Required changes (exact text, in `build/handoff/qa-lean/page.tpl`; then rerun `page.py`)
+### Read 1: PASS (page sha256 `6cba89f0403d2843708c2332ee2d0789ff99c4d8cff348c096bb066f80f31d0c`)
 
-### R1. Poincaré–Hopf row (part 3): hypothesis missing, symbols undefined
+The reviewer matched the equations, the 14 statements, their 14 axiom lines, the toolchain pin and the Mathlib revision of the page to the supplied Lean sources and manifests; three minor findings concerned the coverage claim of the axiom listing, the preprint entry and the dated searches.
 
-As "pure mathematics" the claim is false without a condition at large distance, and `n`, `b`, `r`, `c` are never defined on the page. (`bg-critical-points` states the outward-decay condition.)
+- 1 [minor] "The recorded axiom listing covers every theorem of the project": the reviewer could not verify the coverage and proposed to add a note that the review did not run the build. Disposition: Applied in part. A script over the sources (tools/leancover.py of the realigning agent) finds that 136 of the 2083 theorem and lemma declarations of lean/QtaimProofs have no line in the recorded listing (modules such as SelectorDetermination, OpenAtomGraphFlux, SpacetimeSignatureCount, BKNaturalFlow and TwoCentreBoundary were extended or added after the last run of the checker), so the sentence was not true of the recorded files. It now says only that the checker writes the listing (Check.lean regenerates it) and that the lines for the 14 theorems named on the page are below; all 14 are in the listing, as the reviewer found. The note about the review is not used, because a page does not describe its reviews. The stale listing is for the maintainer: a run of the checker regenerates it.
+- 2 [minor] The reference to the preprint of Hulak, Ramos and de Queiroz should say that only its abstract was consulted. Disposition: Rejected. The sentence in the table of part 6 already says "only its abstract was consulted here, and its code was not run", and the reference entries of this page carry no tags, so a note in the entry would repeat it.
+- 3 [minor] Add "(The author records the date of those searches; this review did not re-run them.)" to the sentence on the dated searches. Disposition: Rejected. The page gives the date and says that neither search was repeated when the page was last revised. A page does not describe its own review.
 
-Old:
+### Read 2: PASS (page sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`)
 
-```
-For an isolated molecule whose critical points are all nondegenerate, their numbers by type satisfy @@m_ph@@.
-```
+This read had the page with the reworded sentence on the axiom listing. The reviewer found every numeric claim that the supplied files allow it to check in agreement with them (the four identities, the 14 axiom lines, the toolchain, the Mathlib revision) and found no blocking problem; four minor findings asked for parentheticals about what the review could not check.
 
-New:
+- 1 [minor] The sentence on the preprint of Hulak, Ramos and de Queiroz says that only its abstract was consulted, which the package cannot confirm; the reviewer proposed to add that the abstract is not in the sources of the review. Disposition: Rejected. A page does not describe its reviews. I checked the sentence against the arXiv entry for this read: the title, the three authors (David B. Hulak, Arthur F. Ramos, Ruy J. G. B. de Queiroz), the submission of 1 May 2026 (cs.LO) and the first sentence of the abstract, a sorry-free Lean 4 and mathlib4 formalization of Stokes' theorem for smooth singular cubes in arbitrary dimension, agree with the page.
+- 2 [minor] The reference entry of the preprint should say that only the abstract was consulted. Disposition: Rejected. The sentence in the table already says so, and the reference entries of this page carry no tags; the entry agrees with the arXiv entry (see finding 1).
+- 3 [minor] The reference to Bader (1990) cannot be confirmed from the package; the reviewer proposed to say that the citation details were not in the sources of the review. Disposition: Rejected. The book is as cited, and a page does not describe its reviews.
+- 4 [minor] The dated searches cannot be re-run; the reviewer proposed to add that they were not re-run in the review. Disposition: Rejected. The page gives the date and says that neither search was repeated when the page was last revised; it should not describe its reviews.
 
-```
-Take a smooth density in three dimensions with finitely many critical points, all nondegenerate, whose gradient points inward everywhere on every sufficiently large sphere, and let <math><mi>n</mi></math>, <math><mi>b</mi></math>, <math><mi>r</mi></math> and <math><mi>c</mi></math> count its maxima, its saddles with two negative curvatures, its saddles with one negative curvature and its minima. Then @@m_ph@@.
-```
+## Full review (2026-12-11): Codex gpt-6-astra ultra
 
-### R2. Self-containedness (parts 2 and 4): much of the Lean shown is never explained
+- **Why:** the maintainer asked on 2026-12-11 for a full Codex review of every new or changed page. Codex (gpt-6-astra, reasoning effort ultra, sandbox read-only) was given a scratch copy of the review package: the old and the new page, the difference, the record, the rules, the glossary, the earlier reviews, the data, the excerpts of the local primary texts and the text of the drawings. It could compute from the files and, as far as it could, look citations up.
+- **Reviews:** 1. **Final verdict:** CHANGES REQUIRED (review 1).
+- **Page read by the final review:** sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`. The findings were applied or answered as listed, so the committed page differs from the bytes this review read. A second Codex review could not run (see below); the follow-up read by the Wolfram AI read the committed bytes.
+- **Second review:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date.
+- **The reviewer could not check:** Fresh Lean elaboration, kernel replay, axiom generation or approval-hash regeneration (Lean unavailable); Physlib at commit 5fc5dfb1 (pinned-source requests failed); the full passage of Bader's 1990 book; the preprint's proof implementation; the history of the author's searches and whether they were repeated.
 
-Part 1 says "No knowledge of Lean is assumed", but `(x : T)`, `E → ℝ`, application by juxtaposition (`ψ x`, `ψ i x`) and `fun x =>` appear from the first block in part 2, and `variable`, `Type*`, the square and curly brackets, `Fintype`, `DecidableEq`, `def`, `noncomputable`, `∀`, `∈`, `ℕ`, set braces, `hH.eigenvalues`, `a ≤ b` for corners and the cast `(… : ℝ) : ℂ` are not explained. Two insertions.
+### Review 1: CHANGES REQUIRED (page sha256 `c188750607d8375da2b7149e75c5788cc2a7f02c545692a1709c4b1e1d6f8204`)
 
-R2a, part 2. Old:
+The four displayed mathematical derivations, copied Lean statements, status table and recorded axiom entries check out. However, the basin-determination claim omits essential hypotheses, and the presentation of standalone supporting results still violates the project's proof standard. Several statements also overstate Lean's limitations or the coverage of the supplied records.
 
-```
-twice continuously differentiable at the point x.</p>
-```
+- 1 [blocking] Part 3: 'an open region that no gradient path enters or leaves and that holds one maximum in its closure is the basin of that maximum up to a set of zero volume' is false (a half space of a Gaussian is invariant and its closure holds the maximum, whose basin is all of space); the Lean statement needs the peak inside the region and almost-everywhere ascent to peaks. Disposition: applied. The statement now has its hypotheses: a continuously differentiable, bounded, globally Lipschitz gradient field; ascent from almost every point to a member of a specified set of peaks; an open invariant region that contains a peak and whose closure contains no other peak; and the definition of a peak as a critical point at positive density with no positive Hessian eigenvalue.
+- 2 [blocking] Parts 2 to 4: the page shows supporting statements and says that Lean accepts each proof; rule 2 of lean/STANDARD.md forbids citing supporting statements on the site on their own and allows only approved headline statements as proved. Fix: delete the standalone demonstrations and the matching table and axiom excerpt. Disposition: not applied. Open decision for the maintainer, who approves what the site shows as proved. Deleting parts 2 and 4 redesigns the page; a realignment does not. The page states the proof standard in part 1, says the results are supporting statements shown for what they teach about reading Lean, and cites no supporting statement as proved. The conflict with rule 2 is listed in the open items of the record.
+- 3 [blocking] Part 1: a computed number, the correctness of a C program, the agreement of a theory with nature and the choice of a postulate are different kinds of claim that a Lean proof does not settle; this excludes numerical certification and program verification in principle. Disposition: applied. Rewritten: the first two need further formalization and proofs, which are not supplied here; the third needs experiment; the fourth is not a mathematical deduction.
+- 4 [blocking] Part 5: 'every statement in lean/STATEMENTS.md'; the supplied catalog lacks all sixteen theorem declarations of SelectorDetermination.lean. Disposition: applied. Now: the headline statements are listed in lean/HEADLINES.md and the recorded statement catalog is lean/STATEMENTS.md; this page does not present them. The missing entries of the catalog and of lean/axioms.txt (136 of 2083 declarations by my count) are an open item for the maintainer.
+- 5 [minor] Part 3: 'the second has none here' is ambiguous; the project records an approved subsystem virial theorem. Disposition: applied. Now: the second is a headline statement listed in lean/HEADLINES.md and is not shown here.
+- 6 [minor] Part 7: 'checks every module' omits that the optional density certificates are outside the default build. Disposition: applied. Now: checks every module of QtaimProofs/; the optional density certificates have a separate build script.
+- 7 [minor] Part 5: 'None of the statements shown here concerns atomic basins, zero-flux surfaces of a density, bond paths or the molecular graph' contradicts part 4.3, which is about zero gradient flux through box faces. Disposition: applied. Now: none of the statements shown here constructs an atomic basin, determines a basin boundary from a density, or describes bond paths or the molecular graph.
+- 8 [minor] Part 7: 'the 14 theorems named on this page' while part 4.2 names one more. Disposition: applied. Now: the 14 theorems listed in the table.
+- 9 [minor] The eyebrow, footer and link place the page in Questions and Answers, whereas the package RULES.md said Benchmarks and worked examples. Disposition: not applied. The section is the maintainer's decision of 2026-12-11; the line of the package RULES.md that put every page in Benchmarks and worked examples was wrong for this page and is corrected for the second review.
 
-New:
+## Follow-up read after the Codex review (2026-12-11): Wolfram AI, gpt-5.4, focused on what changed since Codex read the page
 
-```
-twice continuously differentiable at the point x. The notation (x : E) says that x is of type E, and E → ℝ is the type of real functions on E. A function is applied by writing its argument after it, so ψ x is the value of ψ at x; this binds more tightly than the arithmetic signs, so ψ x ^ 2 is the square of that value. The expression fun y =&gt; ψ y ^ 2 is the function that sends y to the square of ψ y.</p>
-```
+- **Why:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date. The Wolfram AI was given the text of the page now, the difference from the version that Codex read, the text of Codex's review, this record, the rules and the data of the earlier second read, and was asked to check that each Codex finding was resolved correctly and to review the changed text as new text. It reads inlined text only and runs nothing. The model is gpt-5.4, as the coordinator directed on 2026-12-11; a first submission to gpt-5-mini was superseded when that instruction arrived and is not recorded. The package held no personal name, e-mail address or path under the home directory (placeholders replace them in the scripts and logs).
+- **Reads:** 2. **Final verdict:** PASS (read 2).
+- **Page read by the final read:** sha256 `bb158070ca45ce97fcc6363742e8672c4cc3d8684f7444ed25f044ccd7ad5aaf`. No edit of the page followed this read.
+- **The reviewer could not check:** A fresh run of the Lean checker; the live contents of lean/HEADLINES.md and lean/STATEMENTS.md beyond the supplied excerpts; the external links and web-search claims of part 6; the XML parsing of the fragment.
 
-R2b, part 4. Old:
+### Read 1: PASS (page sha256 `eb873b17aeff420fbe902191537e55f22e46c1b57d2d35e7107061028d56582f`)
 
-```
-Proofs are omitted; they are in the files.</p>
-```
+Reviewer's summary: the changes were checked against the Codex findings, the diff, the inlined Lean sources and the rules; the applied fixes are present and correct, and the two Codex findings left unapplied are recorded accurately as an open decision or as resting on a sound reason. The reviewer compared the new determination sentence with SelectorDetermination.lean and POSTULATES.md, the 14 axiom lines with the inlined listing, and judged Codex findings 1, 3 to 8 resolved and the reasons for findings 2 and 9 sound.
 
-New:
+- No finding.
 
-```
-Proofs are omitted; they are in the files.</p>
-  <p>Some further notation recurs in the code. A line beginning variable declares objects once for the statements that follow it. In it, Type* means any collection; the entries in square brackets list the structure assumed of it (NormedAddCommGroup and InnerProductSpace ℝ E make E a real vector space with a scalar product, FiniteDimensional gives it finite dimension, Fintype says that a set of labels is finite, and DecidableEq, a technical condition, that two labels can be told apart). Curly brackets around a declaration mark objects that Lean infers from the others. The word def begins a definition, and noncomputable says that no executable program is asked of it. Several arguments follow a function in turn: n i is the occupation with label i, and ψ i x the value of orbital i at the point x. The sign ∑ i is a sum over all labels i, ∀ means for every, ∈ means belonging to, ℕ is the natural numbers, and {i | 0 &lt; hH.eigenvalues i} is the set of labels i whose eigenvalue is positive; hH.eigenvalues names the eigenvalues of the matrix that the hypothesis hH declares symmetric. Between two corners, a ≤ b holds coordinate by coordinate. In ((q * A μ : ℝ) : ℂ) the real number q times A μ is regarded as a complex number.</p>
-```
+### Read 2: PASS (page sha256 `bb158070ca45ce97fcc6363742e8672c4cc3d8684f7444ed25f044ccd7ad5aaf`)
 
-### R3. Callout in 4.3: atomic boundaries are not always curved
+Reviewer's summary: the changed passages were checked against the Codex findings, the record, the inlined Lean sources and the rules; the applied Codex fixes are present and correct, the two unapplied Codex findings have sound reasons as recorded, and no new blocking problem was found. The reviewer judged Codex findings 1 and 3 to 8 resolved and the reasons for findings 2 and 9 sound, and read the two sentences that were changed for the proof-status rule (Lean checks proofs of supporting statements) as correct.
 
-Interatomic surfaces fixed by a mirror plane are flat (any homonuclear diatomic; `CONVENTIONS.md` also lists the crystal cases).
+- 1 [minor] 'The recorded axiom listing is written by the checker; the lines for the 14 theorems listed in the table are below.': the table has no caption, so the reviewer proposes 'the 14 theorems in the part 7 table'. Disposition: not applied. The sentence stands in part 7 directly below the table it names, so the reference is clear; the proposal is a matter of taste.
 
-Old:
+## Spelling pass (2026-12-11, after the full review)
 
-```
-The boundary of an atom in QTAIM is curved, is determined by the density itself and generally reaches to infinity.
-```
+Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 3 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
 
-New:
+## Numbers
 
-```
-The boundary of an atom in QTAIM is determined by the density itself, is in general curved, and in an isolated molecule generally reaches to infinity.
-```
+Removed: "173" (stale count). None added. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
-### R4. Reference: the arXiv title is truncated
+## Open items
 
-The arXiv record (API, v1) gives a longer title. Authors and number are correct.
+- No fresh Lean build was run (`lake env lean --run Check.lean --verify`); the 14 axiom lines were compared with `lean/axioms.txt`, and class and state with `lean/STATEMENTS.md`, by script.
+- Part 6 (Mathlib file names and the web searches) is dated 2026-12-04 and was not repeated.
+- The recorded axiom listing `lean/axioms.txt` has no line for 136 of the 2083 theorem and lemma declarations of `lean/QtaimProofs` (counted by a script of the realigning agent that matches names by their last component, outside the repository; modules such as `SelectorDetermination`, `OpenAtomGraphFlux`, `SpacetimeSignatureCount` and `BKNaturalFlow` were extended or added after the last run of the checker). The page no longer says that the listing covers every theorem. A run of `lake env lean --run Check.lean` regenerates the listing; that is for the maintainer.
+- The pointer to the determination statement (`SelectorDetermination.lean`), which is not an approved headline statement, may be dropped if the maintainer prefers that the page mention only approved statements.
+- The Lean code blocks are as at the snapshot; their match with `lean/QtaimProofs/{KineticIdentity,Inertia,BoxFlux,Dirac}.lean` is to be checked by the reviewer.
+- Codex review, finding 2 (open decision for the maintainer): parts 2 to 4 show supporting statements and say that Lean accepts each proof, whereas rule 2 of `lean/STANDARD.md` allows only approved headline statements to be cited on the site as proved. The page states the standard in part 1 and cites no supporting statement as proved, but the demonstrations could be removed, or the maintainer may record an exception.
+- Codex review, finding 4: `lean/STATEMENTS.md` lacks the sixteen theorem declarations of `SelectorDetermination.lean`, and `lean/axioms.txt` lacks 136 of 2083 declarations (see above); the page no longer claims to present every statement of the catalog.
+- Lean status as of the main checkout on 2026-12-11 (after the page was realigned and read): `lean/approvals.json` there records 17 statements, headlines 1 to 15, 17 and 18, which include three determination headlines (`Determination.ae_unique`, `Determination.j0_selector_atom_determined` and `Determination.exists_const_regional_value`, headlines 15, 17 and 18); headline 16 (`Determination.basin_meets_hypotheses`) is not recorded. The statement of `SelectorDetermination.lean` that this page reads (`ae_mem_iff_mem_basin`) is not among the 17, so the page's sentence that it is not an approved headline statement is still true. The three statements that the page says the project proves (the subsystem virial theorem, the identity for complex orbitals in a real vector potential and the Poincaré–Hopf version, headlines 6, 8 and 11) are recorded. The worktree of this branch holds the older `lean/` files (14 approved statements, headlines 1 to 14), and the readers of this page saw those files, so their verdicts do not cover the three new approvals. The maintainer may want the page to cite headlines 15, 17 and 18 as proved in Lean once their words are checked against the page's determination example.
 
-Old:
+## Mechanical checks, on the committed bytes
 
-```
-Stokes’ Theorem for Smooth Singular Cubes in Lean 4, <a
-```
+- The page parses as XML inside the builder's `<article-source>` wrapper, and a preview build of the page reports no problem.
+- 0 of 0 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged).
+- The numeric tokens of the visible text equal the snapshot's, except as listed under Numbers.
+- No exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall` in the page; American spelling checked by script.
+- Space and join checks (a letter or punctuation mark touching an inline tag; punctuation running into the next word): no new join.
 
-New:
+## Material prepared for the reviewer
 
-```
-Stokes’ Theorem for Smooth Singular Cubes in Lean 4: True Pullback, Bridges to mathlib4, and Chain-Level d<sup>2</sup>=0, <a
-```
+The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
-### R5. Part 2: the three axioms belong to Lean, not to Mathlib
+- `lean/` of this checkout: `STANDARD.md`, `README.md`, `HEADLINES.md`, `STATEMENTS.md`, `POSTULATES.md`, `approvals.json`, `axioms.txt`, the toolchain pin, and the modules `KineticIdentity`, `Inertia`, `BoxFlux`, `Dirac`, `CoreComplexKinetic`, `CoreHessianChange`, `TopologyPoincareHopf`, `SelectorDetermination`. Mathlib's source for the pinned release is read from `lean/.lake/packages/mathlib` (not tracked).
 
-`propext`, `Classical.choice` and `Quot.sound` are declared in Lean's core.
+## Not verified
 
-Old:
-
-```
-Three are standard in Mathlib:
-```
-
-New:
-
-```
-Three are standard in Lean and used throughout Mathlib:
-```
-
-### R6. References: file-name rule contradicts the Physlib path
-
-Old:
-
-```
-File names in part 6 are relative to its directory <code>Mathlib/</code>, apart from <code>docs/1000.yaml</code>.
-```
-
-New:
-
-```
-Mathlib file names in part 6 are relative to its directory <code>Mathlib/</code>, apart from <code>docs/1000.yaml</code>.
-```
-
-## 2. Build and axioms
-
-| check | result |
-|---|---|
-| toolchain | Lean 4.36.0, as pinned; Mathlib checkout HEAD equals the manifest revision `fc4f59e5…` |
-| `LEAN_NUM_THREADS=2 nice -n 10 lake build` | success, 5976 jobs, replayed from existing outputs in about 1.5 s; nothing in Mathlib compiled |
-| each of the four proof files re-elaborated with `lake env lean` | exit 0, no messages |
-| `AxiomsCheck.lean` re-run | identical to `axioms.txt`; all 22 named theorems list exactly `propext`, `Classical.choice`, `Quot.sound` |
-| search for `sorry`, `admit`, `axiom`, `native_decide`; also `unsafe`, `implemented_by`, `extern`, `opaque`, `set_option`, `macro`, `syntax`, `elab` | no hits in the project's sources |
-
-The three `example`s are not in the axiom list; they elaborate without warning and the source search covers them. No separate replay of the compiled environment by an external checker was run.
-
-## 3. Statements
-
-- **K − G.** `G = ½Σn|∇ψ|²`, `K = −½Σn ψΔψ`, `K − G = −¼Δρ`: signs and factors agree with `CONVENTIONS.md` (`π = −i∇` without a vector potential). `ContDiffAt ℝ 2` for every orbital excludes the junk-value case of `fderiv` and `Δ`. No hidden strengthening; occupations are arbitrary reals. The name `kinetic_identity_one_orbital` and the quoted two-line proof match.
-- **Signature.** Mathlib's `sigPos` is the maximal dimension of a positive-definite subspace and `sigNeg Q = sigPos (−Q)`, as the page says. `sigPos_eq_numPos`, `sigNeg_eq_numNeg` and `rank_eq_numPos_add_numNeg` are correctly named and not trivialised by `numPos`/`numNeg`. The congruence is `PᵀHP` with `det P` a unit. The hypothesis `hH'` is redundant (it follows from `hH`) but harmless.
-- **Box.** The flux formula has the outward sign (face `b` minus face `a`). `ZeroFluxOnFaces` is a condition on the density, not on each orbital. `a ≤ b` admits degenerate boxes, harmlessly. `lap_eq_laplacian` ties the coordinate Laplacian to Mathlib's. The cosine example shows the hypothesis is satisfiable by a non-constant function. Global `C²` is stated on the page, cusps included.
-- **Dirac.** `(iγ^μ(∂_μ + iqA_μ) − m)ψ`, the adjoint equation and the symmetrised density have consistent signs, and, reading `A_μ` as the lower-index `(φ, −𝐀)` of the `(+,−,−,−)` metric, with `q = −1` agree with `π = −i∇ + 𝐀/c` in natural units. The Lean statements themselves contract only `γ^μ` with `A_μ`, so no metric signature enters them. `∂ψ̄` is taken as `(∂ψ)†γ⁰`, that is, constant `γ⁰`. No Clifford relations are assumed. The matrix condition is met by the 1+1 example (rechecked by hand), so it is not vacuous.
-
-## 4. Mathlib claims, citations, house rules, wiring
-
-- **Cited Mathlib paths** all exist. Sylvester existence and uniqueness are where stated. The `DifferentialForm/Basic.lean` TODO says forms on manifolds are not defined yet. `docs/1000.yaml` lists Poincaré–Hopf (and Stokes) with no declaration. Text searches found no Euler–Lagrange theorem, no stable-manifold theorem, no Morse theory (the hits are Morse–Sard remarks and Morse polynomials) and no integration of forms on manifolds (one remark about future use). Two web searches found no Lean proof of Poincaré–Hopf; this is weak negative evidence, as the page says.
-- **Web sources:** arXiv:2605.01028 (title, authors, abstract); Physlib `EulerLagrange.lean`, read from `master` through the fetch summary (time trajectories, smooth data, no `sorry`); commit `5fc5dfb1` exists and was `HEAD` that day; the lean-lang.org problem page (maps, set-level, states the missing framework). Bader 1990 was not re-read.
-- **Replacements:** each Old text of section 1 occurs exactly once in `page.tpl`; with all six applied (in memory, output redirected) the generator's checks and XML parse succeed.
-- **Page mechanics:** parses under `xml.etree.ElementTree`; no `!`, raw backtick, `mathvariant` or `<svg>`; the three internal links point to existing articles; the generator run with its output redirected reproduces the page byte for byte; every Lean block is verbatim from `lean/` (the command block in part 7 is prose).
-- **`lean/README.md`:** its theorem table, stated assumptions and limits agree with the files; its search command, as run here, gives no output.
-- **Wiring:** no reference to Lean or Lake in the library build, sources, headers, Wolfram files, tests or tools. `lean/.gitignore` excludes `.lake`.
-
-## 5. Optional, and notes for the maintainer
-
-- 4.3 plain reading: "the integrals of @@m_kg@@ vanish" would read better as "the integral of @@m_kg@@ over the box vanishes", with "so the integrals of K and G over the box agree" kept.
-- 4.4 plain reading: "half the sum of the two field equations" is more exactly "half the sum of the left sides of the two field equations".
-- Part 2: `ContDiffAt ℝ 2 ψ x` means twice continuously differentiable on a neighbourhood of `x`; "near the point x" is more exact than "at the point x".
-- The header comment of `BoxFlux.lean` also calls a basin boundary "curved"; adjust when the file is next edited.
-- Part 7 could say that `lake` is Lean's build tool.
-- `lean/` is untracked: a reader cannot obtain it until it is committed and pushed, and the page gives no link to it. Add one at publication.
-- The line in `AGENTS.md` and `CONVENTIONS.md` allowing Lean in `lean/` only is still open in `SITE_BACKLOG.md`.
-- The entry `build/handoff/entries/qa-lean.json` (`awaiting_review`) is not yet in `site.json`. Do not mark the page `passed` until R1–R6 are made and confirmed.
-
-## 6. Note of 2026-12-04, later: the proof standard
-
-`lean/STANDARD.md` 1.1 was adopted after the page was written. It allows only **approved headline** statements to be cited on the site as proved, and supporting statements never on their own. At this review none is approved, while part 4 of the page prints supporting statements as proved (for example `sigPos_eq_numPos` and `lap_eq_laplacian`). R1–R6 are therefore not sufficient for `passed`: the page also needs the maintainer's approvals and a restriction to approved headlines, or an explicit exception. The "22 named theorems" of part 7 also refers to the project before the newer modules (see `reviews/lean-proofs-2026-12-04.md`).
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Codex read the package with its tools and could compute from the files; what it could not check is listed in its section. Gemini has not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.

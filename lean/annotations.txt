@@ -94,11 +94,15 @@ plain: The coordinate Laplacian of a twice continuously differentiable function 
 ## QtaimProofs.integral_kineticK_eq_integral_kineticG
 register: F1
 plain: If the density of smooth enough real orbitals has zero normal derivative on the faces of a box, the integrals of K and of G over that box are equal.
+assumes: Finitely many real orbitals with any real occupations on n + 1 coordinates (at least one), each twice continuously differentiable on all of space; a rectangular box with a <= b in every coordinate; the normal derivative of the density (the occupation-weighted sum of squares) vanishes at every point of both faces of the box in every coordinate direction.
+not: That K and G agree at each point (only their integrals over the box agree); that a box is an atomic basin (nothing here constructs a basin); nuclear cusps (the orbitals are twice continuously differentiable); complex orbitals, a magnetic field, spin or any wave equation; that the zero-flux condition holds for any given density.
 page: qa-zero-flux
 claim: Equality of the integrals of K and G under zero flux, shown for boxes only.
 headline: 54
 ## QtaimProofs.integral_lap_eq_flux
 plain: The integral of the Laplacian over a box equals the sum over directions of the difference of the face integrals of the normal derivative.
+assumes: A real function f of n + 1 coordinates (at least one), twice continuously differentiable on all of space; a rectangular box with a <= b in every coordinate. No condition on f at the faces.
+not: That any flux vanishes (the zero-flux case is integral_lap_eq_zero in the same module); that a box is an atomic basin, or that the formula holds for a curved region; nuclear cusps (f is twice continuously differentiable); anything specific to a density, an orbital or a differential equation.
 headline: 55
 ## QtaimProofs.integral_lap_eq_zero
 register: F1
@@ -111,6 +115,8 @@ plain: The sum of the second partial derivatives.
 
 ## QtaimProofs.lap_eq_laplacian
 plain: The coordinate Laplacian equals Mathlib's Laplacian on Euclidean space.
+assumes: A real function f of n + 1 coordinates (at least one), twice continuously differentiable on all of space, and any point x.
+not: Anything for a function that is not twice continuously differentiable; anything specific to densities, orbitals or atoms: the statement only identifies two definitions of the same operator.
 headline: 59
 ## QtaimProofs.partialD
 plain: Partial derivative along one coordinate.
@@ -158,6 +164,8 @@ plain: The left side of the adjoint equation at a point.
 
 ## QtaimProofs.adjointOp_diracBar
 plain: Under the stated matrix condition with real potential, charge and mass, the adjoint side evaluated on psi^dagger gamma0 is the Dirac adjoint of the Dirac side.
+assumes: Algebra at one point in natural units; for every direction mu, (gamma^mu)^dagger gamma0 = gamma0 gamma^mu, with no other relation among the matrices; real potential values, charge and mass; the spinor and its derivative values are arbitrary data, and the adjoint row is psi^dagger gamma0 with derivative values (d psi)^dagger gamma0.
+not: Any equation of motion: neither the Dirac equation nor the adjoint equation is assumed or shown to hold; that the spinor, the row spinor or the derivative values come from a field or a solution; complex potential, charge or mass; which sets of matrices satisfy the matrix condition.
 headline: 50
 ## QtaimProofs.diracBar
 register: C1
@@ -169,9 +177,13 @@ plain: The symmetrised first-order Dirac Lagrangian density at a point.
 
 ## QtaimProofs.diracLagrangian_eq_half
 plain: For any data, the Lagrangian equals half of (phi contracted with the Dirac side plus the adjoint side contracted with psi).
+assumes: None beyond the definitions: algebra at one point in natural units, with arbitrary matrices, real potential values, charge and mass, an arbitrary spinor, an arbitrary row spinor and arbitrary derivative values for both; no relation among the matrices.
+not: That the Lagrangian vanishes (it does when both equations hold: diracLagrangian_eq_zero); that the row spinor is the Dirac adjoint of the spinor, or that the derivative values are derivatives of any field; that the data come from a solution.
 headline: 51
 ## QtaimProofs.diracLagrangian_eq_zero
 plain: If both equations hold at the point, the Lagrangian is zero there.
+assumes: Algebra at one point in natural units; the Dirac equation holds for the spinor and its derivative values, and the adjoint equation holds for the row spinor and its derivative values; otherwise arbitrary matrices, real potential values, charge and mass, with no relation among the matrices.
+not: That either equation alone makes the Lagrangian vanish (the one-equation form takes the row spinor to be psi^dagger gamma0 and its derivative values to be (d psi)^dagger gamma0, and needs the matrix condition: diracLagrangian_eq_zero_of_dirac); that the row spinor is the Dirac adjoint of the spinor; existence of solutions on a neighborhood, selection of a region, or vanishing of the Maxwell part of the action.
 headline: 52
 ## QtaimProofs.diracLagrangian_eq_zero_of_dirac
 demote: the candidate dirac_regional_lagrangian_zero contains it for every region
@@ -444,9 +456,13 @@ not: How to decide numerically whether an eigenvalue is zero.
 headline: 61
 ## QtaimProofs.sigNeg_eq_numNeg
 plain: Mathlib's negative index equals the number of negative eigenvalues.
+assumes: A real symmetric matrix of any finite size; exact arithmetic.
+not: How to decide numerically whether an eigenvalue is negative; the positive index or the rank (sigPos_eq_numPos and rank_eq_numPos_add_numNeg are separate statements); that the number of negative eigenvalues is unchanged when the matrix H is replaced by P^T H P for an invertible P (that is type_invariant_under_congruence); that the matrix is the Hessian of any particular density.
 headline: 62
 ## QtaimProofs.sigPos_eq_numPos
 plain: Mathlib's positive index of the quadratic form equals the number of positive eigenvalues.
+assumes: A real symmetric matrix of any finite size; exact arithmetic.
+not: How to decide numerically whether an eigenvalue is positive; the negative index or the rank (sigNeg_eq_numNeg and rank_eq_numPos_add_numNeg are separate statements); that the number of positive eigenvalues is unchanged when the matrix H is replaced by P^T H P for an invertible P (that is type_invariant_under_congruence); that the matrix is the Hessian of any particular density.
 headline: 63
 ## QtaimProofs.toQuadraticForm_diagonal
 plain: The quadratic form of a diagonal matrix is the sum of squares weighted by its diagonal.
@@ -476,12 +492,16 @@ not: Complex orbitals, a magnetic field, any wave equation, any integral over an
 headline: 57
 ## QtaimProofs.kinetic_identity_one_orbital
 plain: The same identity written out for a single orbital with occupation one.
+assumes: A real-valued function psi on a finite-dimensional real inner product space, twice continuously differentiable at the point x (that is, on a neighborhood of x).
+not: Several orbitals or other occupations (see kineticK_sub_kineticG); complex orbitals, a vector potential or magnetic field, spin, or any wave equation; that the integrals of K and G over an arbitrary region are equal (that needs the integral of the Laplacian of the density over the region to vanish, as it does for a box with zero flux in integral_kineticK_eq_integral_kineticG and, under its hypotheses, for a basin in basin_integral_laplacian).
 headline: 58
 ## QtaimProofs.laplacian_density
 plain: The Laplacian of the density is the occupation-weighted sum of those products.
 
 ## QtaimProofs.laplacian_sq
 plain: At such a point the Laplacian of psi squared is 2 psi times the Laplacian of psi plus 2 times the squared gradient length.
+assumes: A real-valued function psi on a finite-dimensional real inner product space, twice continuously differentiable at the point x (that is, on a neighborhood of x).
+not: Complex-valued functions (this is the real case); several orbitals or occupations; any wave equation; a value for the integral of either side over a region; the sign or size of either side.
 headline: 60
 ## QtaimProofs.Squared.DiracMatrices
 plain: The multiplication table of alpha, beta and Sigma, stated as hypotheses.
@@ -760,10 +780,14 @@ headline: 1
 ## QtaimProofs.Open.dirac_charge_balance_region
 register: E6, F1, F3
 plain: The same over any compact region, with the integral of div j in place of the surface flux.
+assumes: Hermitian alpha_k and beta; real potentials; psi once continuously differentiable on spacetime; a compact set of space at rest, in any number (at least one) of space dimensions; the Dirac equation (atomic units, electron charge -1) at time t at every point of the set.
+not: A surface (flux) form (that is dirac_charge_balance_box, for boxes); regions that move or deform; regions that are not compact, such as most atomic basins; point nuclei; existence of solutions; the equation at times other than t.
 headline: 43
 ## QtaimProofs.Open.dirac_continuity
 register: E6, F1, F3
 plain: With Hermitian alpha_k and beta and real potentials, d_t J0 + div j = 0 where psi is differentiable and obeys the Dirac equation.
+assumes: Hermitian alpha_k and beta, with no other relation among them; real potentials, with no regularity assumed of them; psi differentiable at the point; the Dirac equation (atomic units, electron charge -1) at that point; any number (at least one) of space dimensions and any finite number of spinor components.
+not: Existence of solutions; a time derivative of the content of a region, or a boundary-flux balance (the box and region statements are separate); anything at points where psi is not differentiable; conservation of energy, momentum or angular momentum (their balances are separate statements).
 headline: 24
 ## QtaimProofs.Open.dirac_regional_lagrangian_zero
 register: F1, F3
@@ -842,6 +866,8 @@ plain: The gradient of a twice continuously differentiable function is once cont
 
 ## QtaimProofs.Select.contDiff_j0
 plain: J0 is twice continuously differentiable.
+assumes: None beyond the definitions: any state of the J0 selector, that is, two twice continuously differentiable two-component fields (large and small) on three-space with labeled nuclear positions.
+not: That the fields solve the Dirac equation or any equation; that J0 is positive, decays at infinity or has finitely many or nondegenerate critical points; point nuclei; anything about basins or atoms.
 headline: 47
 ## QtaimProofs.Select.contDiff_phase
 plain: A phase change keeps a field twice continuously differentiable.
@@ -981,13 +1007,19 @@ plain: With Hermitian alpha_k and beta and beta squared 1, these matrices satisf
 
 ## QtaimProofs.Bridge.lagrangian_zero_of_diracAt
 plain: On any set of spacetime points where the atomic-unit Dirac equation holds, the integral of the symmetrized first-order Lagrangian density, written covariantly, is zero, for any measure.
+assumes: Hermitian alpha_k and beta with beta squared equal to one; real potentials; any set of spacetime points (no measurability assumed) and any measure; psi differentiable at every point of the set; the Dirac equation (atomic units, electron charge -1) at every point of the set; any number (at least one) of space dimensions.
+not: That any region is singled out (the set and the measure are arbitrary, so this selects no atom); that the Maxwell part of the action vanishes, or that variations of the field leave the regional integral unchanged; existence of solutions; point nuclei.
 register: B4, C1, F1, F3
 headline: 19
 ## QtaimProofs.Bridge.j0_eq_density
 plain: The J0 of a selector state is the layer-0 density of the four-component spinor made of its two parts.
+assumes: None beyond the definitions: any state of the J0 selector (two twice continuously differentiable two-component fields on three-space, called large and small, with labeled nuclear positions), any time t and any point x.
+not: That the four-component spinor solves the Dirac equation or any equation; that it changes with time (the field built from the state is the same at every t); that the nuclear positions of the state play a part; anything about basins or atoms.
 headline: 31
 ## QtaimProofs.Open.dirac_charge_balance_translating_box
 plain: For a once continuously differentiable Dirac field obeying the equation, the content of psi^dagger psi in a uniformly translating box changes at the flux of v psi^dagger psi - c psi^dagger alpha psi.
+assumes: Hermitian alpha_k and beta; real potentials; psi once continuously differentiable on spacetime; a rectangular box with a <= b in every coordinate, translating at a constant velocity v (any vector); the Dirac equation (atomic units, electron charge -1) at time t at every point of the translated box.
+not: Curved regions, or regions that deform or rotate; atomic basins; point nuclei; existence of solutions; any relation of v to the field (v is a prescribed constant).
 register: E6, F1, F3
 headline: 44
 ## QtaimProofs.Select.zero_flux_limit_moving
@@ -1485,6 +1517,8 @@ plain: A bilinear form expanded in the standard basis.
 
 ## QtaimProofs.Core.hessianMatrix_comp_of_critical
 plain: At a critical point the Hessian of f after phi is J transpose times the Hessian of f times J.
+assumes: A real function f and a map phi on d coordinates, with f twice continuously differentiable near phi(x) and phi twice continuously differentiable near x; the derivative of f vanishes at phi(x), a critical point that may be degenerate; no condition on the Jacobian matrix.
+not: That the formula holds where the derivative of f does not vanish (a term with the second derivative of phi then appears); that the two Hessian matrices have the same numbers of positive and negative eigenvalues (that needs an invertible Jacobian matrix: see criticalType_comp); anything specific to densities, atoms or a particular change of coordinates.
 headline: 32
 ## QtaimProofs.Core.critical_comp_iff
 plain: With invertible Jacobian, x is critical for f after phi exactly when phi x is critical for f.
@@ -2865,10 +2899,14 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 ## QtaimProofs.DiracStress.energy_balance
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t u + div S = -sum_j j_j E_j, j the number current.
+assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta, with no other relation among them; psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
+not: That the energy of the matter is conserved (the right side, minus the number current dotted into the electric field of the given potentials, need not vanish); that u is the total energy density (it includes rest energy and leaves out potential energy); that this canonical energy flux is preferred over the symmetrized one (see energy_balance_symmetric); the energy of the electromagnetic field; a time derivative of the energy content of a region, or a boundary-flux balance (the box form is matter_energy_box); existence of solutions; point nuclei; many electrons.
 headline: 39
 ## QtaimProofs.DiracStress.momentum_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: d_t g_i + sum_j d_j Pi_ij equals the Lorentz force density.
+assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta, with no other relation among them; psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
+not: That the momentum of the matter is conserved (the right side is the Lorentz force density of the given potentials on the electron's charge density and current); that the momentum of the electromagnetic field is included; that the canonical momentum flux is symmetric or preferred over the symmetrized one; a time derivative of the momentum content of a region, or a boundary-flux balance (the box form is matter_force_box); existence of solutions; point nuclei; many electrons.
 headline: 40
 ## QtaimProofs.DiracStress.momentum_balance_transposed
 register: A3, C1, E4, E6, F1
@@ -2914,6 +2952,8 @@ plain: Supporting: a step used in this module; the Lean statement is the content
 
 ## QtaimProofs.DiracStress.spin_balance
 plain: On solutions at a point: d_t s_ij + sum_k d_k sigma_ijk = Pi_ij - Pi_ji.
+assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi, with no regularity assumed of the potentials; c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi differentiable at p; the Dirac equation at p itself, not on a neighborhood.
+not: That spin is conserved (the right side, the antisymmetric part of the canonical momentum flux, need not vanish); that the canonical momentum flux is symmetric; a time derivative of the spin content of a region, or a boundary-flux balance; the spin of the electromagnetic field; existence of solutions; point nuclei; many electrons.
 headline: 41
 ## QtaimProofs.DiracStress.energy_flux_eq
 plain: On solutions at a point: S_i / c^2 = g_i + sum_k d_k s_ik.
@@ -2934,6 +2974,8 @@ plain: On solutions near a point: d_t u + div (c^2 G) = -j.E, G the symmetrised 
 ## QtaimProofs.DiracStress.angular_balance_canonical
 register: A3, C1, E4, E6, F1
 plain: On solutions: orbital plus spin angular momentum of the canonical tensor is balanced by the moment of the Lorentz force.
+assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units, in given real potentials A_k and phi (no Maxwell equation is assumed); c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi twice continuously differentiable near p and A_k and phi differentiable at p; the Dirac equation on a neighborhood of p.
+not: That the orbital part, or the spin part, is balanced by the moment of the force alone (each has an exchange term, the antisymmetric part of the canonical momentum flux, which cancels only in the sum: see spin_balance); that angular momentum of the electromagnetic field or of the sources is included; independence of the origin (moments are taken about the coordinate origin); that angular momentum is conserved (the right side is the moment of the Lorentz force of the given potentials); existence of solutions; point nuclei; many electrons.
 headline: 37
 ## QtaimProofs.DiracStress.angular_balance_symmetric
 register: A3, C1, E4, E6, F1
@@ -2991,6 +3033,8 @@ plain: Total energy with flux c^2 times total symmetrised momentum density: sour
 ## QtaimProofs.DiracStress.closed_conservation
 register: A3, C1, D1, E4, E6, F1
 plain: Where the external sources vanish at the point, total symmetrized momentum and total energy are locally conserved.
+assumes: Three space dimensions; a point p of spacetime; one c-number Dirac field psi with electron charge -1 in atomic units and no projector onto positive-energy states, moving in potentials A_k and phi whose electromagnetic fields are sourced by the field itself and by external sources (a classical self-field, not a Dirac-Coulomb-Breit interaction); c not zero; Hermitian alpha_k and beta obeying the Dirac multiplication table (each squares to one, beta anticommutes with each alpha_k, and alpha_j alpha_k = i S_l = -alpha_k alpha_j for j, k, l cyclic, for some matrices S_l); psi twice continuously differentiable near p, and the potentials A_k and phi and the electric and magnetic fields built from them differentiable at p; the Dirac equation on a neighborhood of p; Maxwell's equations (Gaussian units) at p, sourced by the electron's charge density -psi^dagger psi and current -c psi^dagger alpha psi plus external charge and current densities, which are otherwise unrestricted functions; the external charge density and every component of the external current density equal zero at p.
+not: That the whole molecule is a closed system (the external sources, for example nuclei, are prescribed rather than dynamical, and the statement holds only at a point where their values vanish); a time derivative of the momentum or energy content of a region, or a boundary-flux balance (the box form of the momentum balance is total_force_box); that the symmetrized tensor is preferred (it is a default; the canonical tensor has its own balance laws: energy_balance, momentum_balance_canonical); existence of solutions; point nuclei; many electrons.
 headline: 38
 ## QtaimProofs.DiracStress.contDiff_Dk
 plain: Supporting: a step used in this module; the Lean statement is the content.
@@ -5773,10 +5817,10 @@ plain: The surface term is minus the flux of the generator current, minus the ge
 
 @module QtaimProofs.OpenAtomLaplacian
 register: B4, B5, C6, E1, F1, F3, F4
-assumes: One particle, atomic units, real multiplicative potential, no vector potential, psi = u + i v smooth on all of spacetime, regions that are images of boxes under a given smooth family, integrals written on the box with the Jacobian determinant as weight.
+assumes: One particle, atomic units, real multiplicative potential W, no vector potential, psi = u + i v and the trial variation (alpha, beta) continuously differentiable on all of spacetime to the order that each statement says (W once, the fields up to three times), regions that are images of boxes under a given twice continuously differentiable family, integrals written on the box with the Jacobian determinant as weight.
 not: Integrals equal those over the image set only where the map is injective with non-negative Jacobian determinant (shown for a fixed region). The names generator and generator current label formulas; nothing shows they belong to an operator. No atom or basin is constructed and no region is built from the density. The converse, that a vanishing first variation for every variation implies the field equations, is not shown. Point nuclei excluded; one particle only; no condition at the end times or on the boundary; no existence of a family satisfying a boundary condition.
 upstream: Mathlib v4.36.0 supplies the calculus, measure theory, determinants, change of variables and box divergence theorem used; the checker's identical-type search applies. No further text search for this statement was made.
-claim: Time-dependent first variation of the action of the Laplacian representative over moving regions: the field equations plus a current-flux term, with no term in the net flux of the gradient of the density.
+claim: Time-dependent first variation of the action of the Laplacian representative over moving regions: the change of the content of the generator between the two times, plus the field equations contracted with the variation, plus a current-flux term, plus a term for the density carried by the displacement of the boundary; on a solution the field-equation and displacement terms vanish, and no term in the net flux of the gradient of the density appears.
 page: research-open-system-definitions
 origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
 
@@ -5797,6 +5841,7 @@ plain: Component k of the generator current, a half of (alpha times the k-th der
 
 ## QtaimProofs.OpenAtom.lagK_eq_lagDens_add
 plain: The Laplacian representative is the gradient representative of the Lagrangian density plus a quarter of the spatial Laplacian of the density.
+assumes: W any real function; u and v twice continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.lagK_eq_residuals
 plain: The Laplacian representative is a half of (u times the first residual plus v times the second).
@@ -5809,33 +5854,42 @@ plain: The Laplacian representative vanishes at every point where the Schroeding
 
 ## QtaimProofs.OpenAtom.dx_add'
 plain: Space derivative of a sum.
+assumes: Real fields f and g on spacetime, differentiable at the point p.
 
 ## QtaimProofs.OpenAtom.dx_sub'
 plain: Space derivative of a difference.
+assumes: Real fields f and g on spacetime, differentiable at the point p.
 
 ## QtaimProofs.OpenAtom.dx_mul'
 plain: Space derivative of a product.
+assumes: Real fields f and g on spacetime, differentiable at the point p.
 
 ## QtaimProofs.OpenAtom.dx_const_mul'
 plain: Space derivative of a constant multiple.
+assumes: A real field f on spacetime, differentiable at the point p; a real constant c.
 
 ## QtaimProofs.OpenAtom.dx_neg'
 plain: Space derivative of a negative.
 
 ## QtaimProofs.OpenAtom.dt_genDens
 plain: Time derivative of the generator density.
+assumes: Real fields u, v, alpha and beta on spacetime, differentiable at the point p.
 
 ## QtaimProofs.OpenAtom.lapx_add_mul
 plain: The spatial Laplacian of f plus s times g is that of f plus s times that of g.
+assumes: Real fields f and g on spacetime, twice continuously differentiable; a real number s.
 
 ## QtaimProofs.OpenAtom.lagK_expand
 plain: The Laplacian representative of the varied pair (u + s alpha, v + s beta) is the representative of (u, v), plus s times the linear term, plus s squared times the representative of (alpha, beta).
+assumes: W any real function; u, v, alpha and beta twice continuously differentiable on spacetime; a real number s.
 
 ## QtaimProofs.OpenAtom.dx_halfCurT
 plain: The k-th derivative of the k-th component of the generator current.
+assumes: u, v, alpha and beta twice continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.sum_dx_halfCurT
 plain: The spatial divergence of the generator current is a half of (alpha times the Laplacian of u, minus u times that of alpha, plus beta times that of v, minus v times that of beta).
+assumes: u, v, alpha and beta twice continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.lagKLin_eq_divergence
 plain: At every point, for twice continuously differentiable fields and with no equation assumed, the linear term of the Laplacian representative is alpha times the first residual plus beta times the second, plus the time derivative of v alpha minus u beta, minus the spatial divergence of the generator current.
@@ -5847,21 +5901,27 @@ plain: The spatial Laplacian of a three times continuously differentiable field 
 
 ## QtaimProofs.OpenAtom.contDiff_lagK
 plain: The Laplacian representative is once continuously differentiable.
+assumes: W once, u and v three times continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.contDiff_lagKLin
 plain: The linear term of the Laplacian representative is once continuously differentiable.
+assumes: W once, u, v, alpha and beta three times continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.contDiff_resU
 plain: The first residual is once continuously differentiable.
+assumes: W once, u and v three times continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.contDiff_resV
 plain: The second residual is once continuously differentiable.
+assumes: W once, u and v three times continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.contDiff_halfCurT
 plain: Each component of the generator current is once continuously differentiable.
+assumes: u, v, alpha and beta twice continuously differentiable on spacetime.
 
 ## QtaimProofs.OpenAtom.halfCur_slc
 plain: The generator current of the time slices is the slice of the spacetime current.
+assumes: u, v, alpha and beta differentiable on all of spacetime.
 
 ## QtaimProofs.OpenAtom.boxFlux_zero
 plain: The flux of the zero field through the faces of a box is zero.
@@ -5888,9 +5948,11 @@ not: Integrals are written on the box; they equal integrals over the image set o
 
 ## QtaimProofs.OpenAtom.contDiff_jacTime
 plain: The Jacobian determinant of the map of the box at time t in the member s of the family is once continuously differentiable as a function of s, t and the label.
+assumes: The family of regions twice continuously differentiable.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_timeIntegral
 plain: If a function of the variation parameter, time and label is once continuously differentiable, and at every time in an interval the derivative at zero of its integral over the box is the rate of change of the content of a field over the moving region plus a number S of that time, then the derivative at zero of its integral over the interval is the change of that content between the two times plus the integral of S.
+assumes: The family of regions twice, and the generator density g and the integrand H once, continuously differentiable; t1 <= t2; at every time of the interval the derivative hypothesis written in the statement.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK
 plain: Let W be once, and u, v and the trial variation (alpha, beta) three times, continuously differentiable on spacetime, and Theta a family of maps of a box, twice continuously differentiable in the variation parameter, time and label. No equation is assumed. The action of the Laplacian representative of the trial function (u + s alpha, v + s beta) over the images of the box under the member s of the family, between two times, written on the box with the Jacobian determinant as weight, is differentiable at s = 0. Its derivative is the change between the two times of the content of v alpha minus u beta in the unvaried region, plus the time integral of the sum of three terms: the field equations contracted with the variation and integrated over the region; minus the pulled-back flux of the generator current and minus that of the generator carried by the moving boundary; and the pulled-back flux of the Laplacian representative carried by the displacement of the boundary.
@@ -5902,6 +5964,7 @@ plain: Where the Schroedinger equation holds on the unvaried region at one time,
 
 ## QtaimProofs.OpenAtom.displacementK_eq_zero
 plain: Where the Schroedinger equation holds on the unvaried region at one time, the displacement term vanishes.
+assumes: Box a <= b; the Schroedinger equation at the points of the unvaried region at the time t.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK_on_solution
 plain: If, in addition, the Schroedinger equation holds at the points of the unvaried region between the two times, the derivative at s = 0 of the action of the Laplacian representative is the change between the two times of the content of v alpha minus u beta, plus the time integral of minus the pulled-back flux of the generator current and minus the pulled-back flux of the generator carried by the moving boundary. No term in the variation of the net flux of the gradient of the density appears, and no condition is placed on the family of regions.
@@ -5909,7 +5972,8 @@ assumes: W once, u, v, alpha, beta three times continuously differentiable on sp
 not: Integrals are written on the box; they equal integrals over the image set only under injectivity and a non-negative Jacobian. The equation is assumed on the unvaried region only, not on the varied ones. Does not say that the current flux vanishes for any region, and does not select a region. Generator is a name for the formula. The converse is not shown. No atom; no point nuclei; one particle.
 
 ## QtaimProofs.OpenAtom.regional_action_lagK_zero
-plain: On a solution the action of the Laplacian representative over a smooth image of a box that moves with time, between any two times, is zero.
+plain: On a solution the action of the Laplacian representative along any map Psi of time and box labels, written on the box with the Jacobian determinant as weight, is zero between any two times. Psi need not be smooth; the integral is an integral over an image set only where Psi is injective on the box with non-negative Jacobian determinant, which is not assumed here.
+assumes: The Schroedinger equation at the points (t, Psi(t, xi)) for t in the interval and xi in the box; no regularity of the map Psi, of W, U or V is assumed.
 
 ## QtaimProofs.OpenAtom.fixedFamily
 plain: The family of regions that depends neither on the variation parameter nor on time: the image of the box under a fixed map.
@@ -5919,21 +5983,26 @@ plain: It is twice continuously differentiable when the map is.
 
 ## QtaimProofs.OpenAtom.vel_of_snd
 plain: A map that depends only on the label has velocity zero.
+assumes: A differentiable map Phi of the coordinate space.
 
 ## QtaimProofs.OpenAtom.pullFlux_zero
 plain: The pulled-back flux of the zero vector is zero.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed
 plain: For the image of a box under a fixed map, with no equation assumed, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box, plus the time integral of the field-equation term minus the pulled-back flux of the generator current through the faces.
+assumes: W once, u, v, alpha and beta three times continuously differentiable on spacetime; the map Phi twice continuously differentiable; box a <= b; t1 <= t2.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK_fixed_on_solution
 plain: For the image of a box under a fixed map, on a solution, the first variation of the action of the Laplacian representative is the change between the two times of the Jacobian-weighted integral of the generator over the box minus the time integral of the pulled-back flux of the generator current through the faces.
+assumes: W once, u, v, alpha and beta three times continuously differentiable on spacetime; the map Phi twice continuously differentiable; box a <= b; t1 <= t2; the Schroedinger equation at the points (t, Phi(xi)) for t between the two times and xi in the box.
 
 ## QtaimProofs.OpenAtom.actionK_fixed_image
 plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, the regional action of the Laplacian representative of the varied pair is the integral over the image set.
+assumes: A differentiable map Phi that is injective on the box [a, b] with non-negative Jacobian determinant there; W, u, v, alpha and beta any real functions on spacetime.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK_region_on_solution
 plain: Where the fixed map is injective on the box with non-negative Jacobian determinant, on a solution, the derivative at s = 0 of the integral over the image set and over the interval of the Laplacian representative of the varied pair is the change of the integral of the generator over the image set minus the time integral of the pulled-back flux of the generator current through the faces of the box.
+assumes: W once, u, v, alpha and beta three times continuously differentiable on spacetime; the map Phi twice continuously differentiable and injective on the box [a, b] with non-negative Jacobian determinant there; a <= b; t1 <= t2; the Schroedinger equation at the points (t, Phi(xi)) for t between the two times and xi in the box.
 not: The flux is pulled back to the faces of the box; no surface measure or normal is defined and no identification with a surface integral over the boundary of the image set is made. The image set is not an atom. The equation is assumed on the unvaried region only. The converse is not shown.
 
 ## QtaimProofs.OpenAtom.jac_id_eq_one
@@ -5946,7 +6015,7 @@ plain: The pulled-back flux of a vector field through the face i for the identit
 plain: The action of the Laplacian representative of the varied pair over a box at rest is the integral over the interval and the box.
 
 ## QtaimProofs.OpenAtom.hasDerivAt_actionK_box_on_solution
-plain: For a box at rest, on a solution, the derivative at s = 0 of the integral over the interval and the box of the Laplacian representative of the varied pair is the change between the two times of the integral of v alpha minus u beta over the box, minus the time integral of the outward flux through the six faces of the generator current.
+plain: For a box at rest, on a solution, the derivative at s = 0 of the integral over the interval and the box of the Laplacian representative of the varied pair is the change between the two times of the integral of v alpha minus u beta over the box, minus the time integral of the outward flux of the generator current through the faces of the box (the six faces when the space is three-dimensional).
 assumes: W once, u, v, alpha, beta three times continuously differentiable on spacetime; box a <= b; t1 <= t2; the Schroedinger equation at the points of the box between the two times.
 not: The box does not move and is not an atom. The equation is assumed on the unvaried state only. The converse is not shown. One particle; no point nuclei.
 
@@ -5959,7 +6028,8 @@ assumes: W once, u, v three times continuously differentiable on spacetime; fami
 not: Only the derivative at s = 0, with the equation assumed on the unvaried region; nothing about second variations or about the action of the gradient representative. It does not say that any region is preferred; every family has derivative zero. No atom.
 
 ## QtaimProofs.OpenAtom.surfTerm_eq_currentFlux_sub_net_flux
-plain: The surface term of the variation of the action of the gradient representative is the current-flux term minus a quarter of the first variation of the net flux of the gradient of the density, which the Laplacian representative lacks.
+plain: The surface term of the variation of the action of the gradient representative is the current-flux term minus a quarter of the first variation of the net flux of the gradient of the density. (Compare hasDerivAt_actionK_on_solution: for the Laplacian representative the surface term is the current-flux term alone.)
+assumes: u, v, alpha and beta three times continuously differentiable on spacetime; the family of regions twice continuously differentiable; box a <= b.
 
 @module QtaimProofs.OpenAtomOneDim
 register: B4, B5, C6, E1, F1, F3
@@ -6397,7 +6467,9 @@ assumes: Conditional: assumes that almost every point has a trajectory of the gr
 plain: Every point of positive density has a trajectory that ends at a critical point of at least that density.
 
 ## QtaimProofs.Basins.ae_basin_peak
-plain: S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
+plain: The covering part of S3 for a gradient flow. Let ρ be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points where it is positive. Then almost every point lies in the basin of a peak.
+assumes: rho twice continuously differentiable on all of space, positive almost everywhere, tending to zero at infinity, with countably many critical points at which it is positive; any dimension.
+not: That a peak is a maximum (a peak is a critical point of positive density at which no direction has positive curvature, so degenerate points that are not maxima are allowed); that the basins are measurable or disjoint (measurableSet_basin and basin_disjoint are separate statements, and basinPartition_of_peaks combines them with this one for distinct labeled points that include every peak); that there are finitely many peaks or that each peak has a basin of positive volume; that any molecular density meets the hypotheses (point nuclei); basin boundaries or zero flux.
 headline: 30
 ## QtaimProofs.Basins.unimodal_basin
 plain: Unimodal densities (this includes radially decreasing ones, and one dimension): if a is the only critical point where ρ is positive, then every point of positive density lies in the basin of a.
@@ -6833,7 +6905,9 @@ plain: It is the Cartesian Laplacian for a C2 function.
 plain: On a measurable region invariant under the gradient flow the Laplacian integrates to zero under the stated integrability.
 
 ## QtaimProofs.BasinInt.basin_integral_laplacian
-plain: The same on a basin of the gradient flow.
+plain: If the gradient of rho is once continuously differentiable, bounded and Lipschitz, and the Laplacian of rho and the norm of the gradient divided by one plus the norm of x are integrable over the basin of a point under the gradient flow, then the Laplacian of rho integrates to zero over that basin.
+assumes: The gradient of rho, Lean's coordinate gradient (zero where rho is not differentiable; rho itself is not assumed differentiable), is once continuously differentiable, bounded and Lipschitz on all of space; the norm of the gradient divided by one plus the norm of x, and the Laplacian of rho (the divergence of that gradient), are integrable over the basin of the point a under the gradient flow; any dimension and any point a.
+not: That any given density meets these hypotheses (nuclear cusps are excluded); that the basin is nonempty, bounded or has a regular boundary; a flux through a boundary surface (no surface is constructed or used); that rho is positive, decays at infinity or has finitely many critical points.
 headline: 25
 ## QtaimProofs.BasinInt.schwartz_gradient_apply
 plain: Components of the gradient of a Schwartz function.
@@ -6843,6 +6917,8 @@ plain: A Schwartz function has a bounded Lipschitz C1 gradient, and gradient and
 
 ## QtaimProofs.BasinInt.schwartz_basin_integral_laplacian
 plain: For every Schwartz function and every point, the Laplacian integrates to zero over the basin of the point.
+assumes: rho is a Schwartz function on n-dimensional space (smooth, with every derivative decaying faster than any power of the distance); any point a. Nothing else.
+not: That rho is a density (it need not be positive or normalized); that a molecular density is a Schwartz function (nuclear cusps are excluded); that the basin of a is nonempty or has a regular boundary; a flux through a boundary surface (none is used); that the basins cover space.
 headline: 29
 ## QtaimProofs.BasinInt.hasSum_basin_integral
 plain: Over countably many basins that cover space up to measure zero the integrals of an integrable function add to the whole.
@@ -6876,6 +6952,8 @@ plain: The integral of a fixed integrable function over the carried region is co
 
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow
 plain: Reynolds transport at time zero for any measurable set carried by the flow: the rate is the integral over the set of div(theta V).
+assumes: A field V that does not depend on time and is once continuously differentiable, bounded and Lipschitz on all of space; Omega any measurable set; theta a fixed function of position, once continuously differentiable and integrable over all of space, with its derivative along V also integrable over all of space.
+not: A general transport law for fields or integrands that depend on time (the supporting statement hasDerivAt_integral_image_flow_time treats time-dependent integrands under its own hypotheses); a boundary term: the result is a volume integral and no surface or regularity of the boundary of Omega is used; that Omega is a basin or an atom; unbounded or singular fields, such as the gradient of a density with nuclear cusps.
 headline: 26
 ## QtaimProofs.BasinInt.hasDerivAt_integral_image_flow_time
 plain: The same with a time dependent integrand differentiable in the mean.
@@ -6894,6 +6972,8 @@ plain: Basins of a translated function are translated basins.
 
 ## QtaimProofs.BasinInt.hasDerivAt_translating_basin
 plain: Rate of change of the content of a basin of a rigidly translating density.
+assumes: The gradient of rho, Lean's coordinate gradient (zero where rho is not differentiable; rho itself is not assumed differentiable), is once continuously differentiable on all of space; theta is a fixed function of position, once continuously differentiable and integrable over all of space, with its derivative along the constant vector c also integrable; any point a and any vector c; the density rho(x - t c) and the point a + t c translate rigidly at the constant velocity c.
+not: That theta moves with the density (it is a fixed function of position, so the content is not the population of the moving density); a general transport law for a density that deforms, rotates or moves at a changing velocity; that the basin is nonempty, bounded or has a regular boundary, or that a flux through its boundary is involved (no surface is used); that rho is a molecular density.
 headline: 27
 @module QtaimProofs.BasinIntState
 register: C6, E1, E4, F1, F3
@@ -9682,9 +9762,13 @@ plain: Supporting: the field x -> c x_0 e_0.
 
 ## QtaimProofs.Determination.divg_linearField
 plain: in positive dimension the divergence of x -> c x_0 e_0 is the constant c, so a constant is a divergence.
+assumes: None beyond the definitions: n + 1 coordinates for any n (at least one), any real constant c and any point x.
+not: That this field is built from the fields of any physical system (for nonzero c it depends on the coordinates and is not a decaying current); that any region or action is selected.
 headline: 34
 ## QtaimProofs.Determination.hasDerivAt_add_const_iff
-plain: a constant added to a function of a variation parameter changes no derivative, so on a fixed region a constant added to the Lagrangian density changes no field variation.
+plain: a constant added to a function of a variation parameter changes no derivative at zero.
+assumes: None beyond the definitions: any real function A of one real parameter and any real numbers d and C; the derivative is taken at the parameter value 0.
+not: That the statement speaks of a Lagrangian, a region or an action: it concerns a real function A of one real parameter, and reading A as the action on a fixed region needs a region of finite volume and an integrable density; that adding a constant to a density leaves variations that move the region unchanged (the added term may then depend on the parameter, and this statement need not apply).
 headline: 35
 ## QtaimProofs.Determination.exists_const_regional_value
 plain: For a fixed region of finite positive volume and a Lagrangian density integrable on it, a constant can be added to the density so that its integral over the region takes any given value. In positive dimension the constant is a divergence (divg_linearField), and on the fixed region it changes no field variation (hasDerivAt_add_const_iff); variations that move the region are changed, by the constant times the change of volume.
@@ -9728,38 +9812,40 @@ register: none
 assumes: A real inner product space; a rule taking a field value and a gradient to a vector.
 not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements.
 upstream: Mathlib's reflections across subspaces (Submodule.reflection, reflection_sub) and orthogonal complements; nothing else.
-claim: A rule built at each point from one scalar field and its gradient, covariant under rotations and reflections, gives a multiple of the gradient; its flux condition is the zero-flux condition of the gradient.
+claim: A rule built at each point from one scalar field and its gradient, covariant under every linear isometry of the space onto itself (in finite dimension, every rotation and reflection), gives a multiple of the gradient; wherever that multiple is not zero, its flux condition is the zero-flux condition of the gradient.
 page: none
 origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
 
 ## QtaimProofs.SurfaceLaw.Covariant
-plain: Supporting: a rule V(s, g), from a field value s and a gradient g to a vector, is covariant when every linear isometry R (rotation or reflection) satisfies V(s, R g) = R V(s, g).
+plain: Supporting: a rule V(s, g), from a field value s and a gradient g to a vector, is covariant when V(s, R g) = R V(s, g) for every field value s, every gradient g and every linear isometry R of the space onto itself (in finite dimension, every rotation and reflection).
 
 ## QtaimProofs.SurfaceLaw.covariant_at_zero
 plain: Supporting: at a zero gradient a covariant rule gives the zero vector.
+assumes: A real inner product space; a covariant rule.
 
 ## QtaimProofs.SurfaceLaw.covariant_inner_eq_zero
 plain: Supporting: a covariant rule's vector is orthogonal to every vector orthogonal to the gradient.
+assumes: A real inner product space; a covariant rule; a vector w orthogonal to the gradient g.
 
 ## QtaimProofs.SurfaceLaw.covariant_parallel
-plain: Covariance forces the gradient: a rule built at each point from a field value and its gradient alone, covariant under every rotation and reflection of a real inner product space, gives at every point a multiple of the gradient.
+plain: Covariance makes the rule parallel to the gradient: a rule built at each point from a field value and its gradient alone, covariant under every linear isometry of a real inner product space onto itself (in finite dimension, every rotation and reflection), gives at every point a multiple of the gradient, possibly zero or negative.
 assumes: A real inner product space; a covariant rule.
 register: none
 candidate: yes
-not: That a boundary condition must be built from one scalar field and its first derivatives, or must be covariant: those are the requirements of the surface law, stated there.
+not: That a boundary condition must be built from one scalar field and its first derivatives, or must be covariant. Anything about the size or the sign of the multiple, which may be zero.
 
 ## QtaimProofs.SurfaceLaw.covariant_factor_radial
-plain: The factor of a covariant rule depends only on the field value and the length of the gradient: two gradients of equal length, the first nonzero, get the same factor.
-assumes: A covariant rule; two gradients of equal length, the first nonzero.
+plain: The factor of a covariant rule depends only on the field value and the length of the gradient: at one field value, if the rule gives h g at a nonzero gradient g and h' g' at a gradient g' of the same length, then h = h'.
+assumes: A real inner product space; a covariant rule; one field value s; two gradients g and g' of equal length, g nonzero; real numbers h and h' with V(s, g) = h g and V(s, g') = h' g'.
 register: none
 candidate: yes
 not: Anything about the sign or the vanishing of the factor.
 
 ## QtaimProofs.SurfaceLaw.flux_iff_of_parallel
 plain: A flux condition along a nonzero multiple of the gradient holds exactly where the gradient has zero flux: if v = h g with h nonzero, then v . n = 0 if and only if g . n = 0.
-assumes: A vector that is a nonzero multiple of the gradient.
+assumes: A real inner product space; a vector that is a nonzero multiple of the gradient.
 register: none
-not: The points where the factor vanishes; there the flux condition says nothing.
+not: Anything for the case h = 0, that is, at the points where the factor vanishes.
 
 @module QtaimProofs.BKChartCrossing
 register: none
@@ -10410,20 +10496,21 @@ plain: Supporting: for every inertia pair (n_plus, n_minus), Coord4 n_plus n_min
 @module QtaimProofs.SurfaceLawAngle
 register: none
 assumes: A real inner product space of any dimension; a condition of a field value and two vectors of the space that is covariant under every linear isometry of the space, rotations and reflections alike.
-not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements. Reflections are used: with rotations alone the angle would be oriented, and the statements fail in dimensions 1 and 2. Nothing is said about which angle a condition prescribes (the rigidity step of the surface law).
+not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements. Reflections are used. (Remark, not shown here: with rotations alone the angle would be oriented, and the statements would fail in dimensions 1 and 2.) Nothing is said about which angle a condition prescribes (the rigidity step of the surface law).
 upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Gram matrices and isometries. Mathlib has reflections across subspaces (Submodule.reflection, reflection_sub, reflection_mem_subspace_eq_self), the extension of a linear isometry from a subspace of a finite-dimensional space (LinearIsometry.extend in PiL2) and the generation of the orthogonal group by reflections (LinearIsometryEquiv.reflections_generate in Projection/FiniteDimensional); no statement that linear isometries carry any pair of vectors to any other pair with the same lengths and inner product was found. The proof here is two reflections.
-claim: A covariant first-order boundary condition depends only on the field value, the length of the gradient and the angle between the normal and the gradient.
+claim: A covariant first-order boundary condition depends only on the field value, the lengths of the gradient and of the normal and their inner product; for a unit normal, it depends only on the field value, the length of the gradient and the unoriented angle between the normal and the gradient.
 page: none
 origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
 
 ## QtaimProofs.SurfaceLaw.exists_isometry_of_gram_eq
-plain: Two pairs of vectors in a real inner product space with the same lengths and the same inner product are carried one to the other by a linear isometry of the space, a composition of two reflections.
+plain: Two pairs of vectors in a real inner product space with the same lengths and the same inner product are carried one to the other by a linear isometry of the space onto itself: one isometry takes the first vector of the first pair to the first vector of the second pair and the second vector to the second vector.
 assumes: A real inner product space; equal lengths of the first vectors, equal lengths of the second vectors, equal inner products of the two pairs.
 register: none
 not: That the isometry is a rotation: it may reverse orientation. Nothing about three or more vectors.
 
 ## QtaimProofs.SurfaceLaw.CovariantCondition
-plain: Supporting: a condition F(s, g, n) on a field value s, a gradient g and a normal n is covariant when every linear isometry R (rotation or reflection) satisfies F(s, R g, R n) = F(s, g, n).
+plain: Supporting: a condition F(s, g, n) on a field value s, a gradient g and a normal n is covariant when F(s, R g, R n) = F(s, g, n) for every field value s, all vectors g and n and every linear isometry R of the space onto itself (in finite dimension, every rotation and reflection).
+assumes: A real inner product space; any function F of a field value and two vectors of the space, with values in any type.
 
 ## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_gram_eq
 plain: A covariant condition takes the same value at two pairs (g, n) and (g', n') that have the same lengths and the same inner product, at the same field value.
@@ -10435,19 +10522,21 @@ not: Which condition is meant, or what value it prescribes; anything for conditi
 plain: A covariant condition F(s, g, n) is a function of the field value s, the length of g, the length of n and the inner product of g and n: some function G satisfies F(s, g, n) = G(s, |g|, |n|, g . n) for every s, g and n.
 assumes: A covariant condition on a real inner product space.
 register: none
-not: Any regularity of G (it is built by choice, and its values off the attained lengths and inner products are arbitrary); which condition is meant.
+not: Any regularity of G, or any particular value of G at lengths and inner products that do not occur: the statement only asserts that some G exists; which condition is meant.
 
 ## QtaimProofs.SurfaceLaw.covariantCondition_of_factor
 plain: Every function G(s, |g|, |n|, g . n) of the field value, the two lengths and the inner product is a covariant condition.
-assumes: Any function G of four real numbers.
+assumes: A real inner product space; any function G of four real numbers, with values in any type.
 register: none
 not: Nothing beyond the statement; with exists_factor it says the covariant conditions are exactly the functions of these four numbers.
 
 ## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_inner_eq
 plain: Supporting: for a fixed gradient, a covariant condition takes the same value at two normals of the same length that have the same inner product with the gradient.
+assumes: A real inner product space; a covariant condition; one field value s and one gradient g; two normals n and n' of equal length with equal inner products with g.
 
 ## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_angle_eq
 plain: Supporting: a covariant condition takes the same value at two pairs (g, n) and (g', n') with the same lengths and the same unoriented angle between g and n, at the same field value.
+assumes: A real inner product space; a covariant condition; one field value s; two pairs (g, n) and (g', n') with equal lengths of g and g', equal lengths of n and n', and equal unoriented angles between g and n and between g' and n'.
 
 ## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle
 plain: Angle reduction: a covariant condition F(s, g, n) on a unit normal n is a function of the field value, the length of the gradient and the unoriented angle between the normal and the gradient.
@@ -10457,7 +10546,7 @@ not: That the angle is oriented; that any particular angle is prescribed (the ri
 
 @module QtaimProofs.SurfaceLawSource
 register: B4, C1, F1
-assumes: Natural units; the first-order Dirac action of a box with continuous real potentials and a once continuously differentiable spinor field; the matrix at the named index equal to gamma0, which squares to the identity; the hypotheses written in each statement.
+assumes: Natural units; where a statement concerns the action of a box, continuous real potentials and a once continuously differentiable spinor field; where a statement says so, the matrix gamma0 squares to the identity and the matrix at a named index equals gamma0; the hypotheses written in each statement.
 not: That the atoms are the basins of this source density: that the selector follows the Maxwell source is the selector postulate (E9), which is not proved and enters no hypothesis here. Any action for the electromagnetic field: none is formalized, so Gauss's law itself is not derived; that the stationarity of the full action with respect to the time component equates the divergence of E over 4 pi with q psi-dagger psi is the Maxwell equation with the Dirac current as source (D1, E6), taken as stated there. That the spinor solves the Dirac equation (none is assumed). Second quantization, gauge fixing, and the sign of the charge (q is any real number; C1 sets minus one for the electron).
 upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for the Dirac adjoint, minimal coupling and Lagrangian densities found nothing. Mathlib's Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec and Complex.conj_mul' are used for the algebra. No search of Physlib was made for this module.
 claim: In the frame whose time index carries gamma0, the variation of the Dirac matter action with respect to the time component of the potential has the source minus q times psi-dagger psi, proportional to the density.
@@ -10472,6 +10561,7 @@ not: That gamma0 is Hermitian or satisfies the rest of the Dirac algebra; anythi
 
 ## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq
 plain: Supporting: psi-dagger psi is the real number that is the sum of the squared moduli of the components of psi.
+assumes: Any spinor, a finite family of complex components.
 
 ## QtaimProofs.SurfaceLaw.star_dotProduct_self_nonneg
 plain: The density psi-dagger psi of a spinor is a real number that is not negative: its imaginary part is zero and its real part is at least zero.
@@ -10486,19 +10576,22 @@ register: none
 not: Anything about a field: the statement is about the value of one spinor.
 
 ## QtaimProofs.SurfaceLaw.diracCurrent_time_eq
-plain: If the index i0 carries gamma0 (the matrix at i0 equals gamma0, which squares to the identity), the component i0 of the Dirac current of a spinor field is the density: psi-bar gamma^0 psi = psi-dagger psi = the sum of the squared moduli of the components, at every point.
+plain: If the index i0 carries gamma0 (the matrix at i0 equals gamma0, which squares to the identity), the component i0 of the Dirac current of a spinor field is, at every point, the sum of the squared moduli of the components of the spinor, a real number viewed as a complex number. (By star_dotProduct_self_eq this sum is psi-dagger psi, so the component is psi-bar gamma^0 psi = psi-dagger psi, the density.)
 assumes: The matrix at i0 equal to gamma0; gamma0 gamma0 = 1; any spinor field (no differentiability).
 register: B2, C1
 not: That the field solves the Dirac equation or that the current is conserved; which index is time (it is the one that carries gamma0, a choice of frame); the other components of the current.
 
 ## QtaimProofs.SurfaceLaw.continuous_diracCurrent
 plain: Supporting: each component of the Dirac current of a continuous spinor field is continuous.
+assumes: A continuous spinor field with finitely many complex components; any complex matrices gamma0 and gamma^mu.
 
 ## QtaimProofs.SurfaceLaw.lag_potential_shift
 plain: Supporting: replacing the potential A_mu by A_mu + eps dA_mu changes the first-order Dirac Lagrangian density at each point by minus eps q times the sum over mu of dA_mu psi-bar gamma^mu psi.
+assumes: Natural units; any real potentials A and dA and any spinor field with finitely many complex components; any complex matrices gamma0 and gamma^mu; real numbers q, m and eps; any point x.
 
 ## QtaimProofs.SurfaceLaw.diracAction_potential_shift
 plain: Supporting: the first-order Dirac action of a box with the potential A_mu + eps dA_mu is its value at A_mu minus eps q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+assumes: Natural units; continuous real potentials A and dA; a once continuously differentiable spinor field with finitely many complex components; any complex matrices gamma0 and gamma^mu; real numbers q, m and eps; a box [a, b].
 
 ## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_potential
 plain: At every eps, the derivative of the first-order Dirac action of a box along the potential A_mu + eps dA_mu is minus q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
@@ -10514,27 +10607,30 @@ not: As for the module: no electromagnetic action, so no Gauss law; no Dirac equ
 
 @module QtaimProofs.SurfaceLawConserved
 register: F1, F5, S3
-assumes: Space of positive dimension where a statement says so; a field once continuously differentiable, bounded and Lipschitz on all of space (Tame), with zero divergence; for the stationary current, the Dirac equation in atomic units at every point of one time, a density with zero time derivative there, and a tame current.
-not: That any actual flow is tame: bounded Lipschitz fields exclude point nuclei and unbounded currents (F1, F5); that the current of any actual stationary state is tame or meets the hypotheses; that a selector must be a gradient flow (the other parts of the surface law). The measure-preserving statement for a complete flow that is not tame is a hypothesis (volume_basin_eq_zero_of_measurePreserving), not derived. In dimension zero the statement is false (volume_basin_ne_zero_of_dim_zero).
+assumes: Space of positive dimension where a statement says so; a field once continuously differentiable, bounded and Lipschitz on all of space (Tame), with zero divergence; for the stationary current, a once continuously differentiable field with Hermitian matrices alpha and beta that satisfies the Dirac equation in atomic units (with any real constant c in place of the speed of light, and any real potentials) at every point of one time, a density with zero time derivative there, and a tame current.
+not: That any actual flow is tame (remark, not shown here: tameness excludes point nuclei and unbounded currents, F1, F5); that the current of any actual stationary state is tame or meets the hypotheses; that a selector must be a gradient flow (the other parts of the surface law). The measure-preserving statement for a complete flow that is not tame is a hypothesis (volume_basin_eq_zero_of_measurePreserving), not derived. In dimension zero the statements about basins are false (volume_basin_ne_zero_of_dim_zero); the statements about integrals and volume preservation have no dimension hypothesis.
 upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Egorov's theorem, Liouville and volume-preserving flows. Mathlib has Egorov's theorem (MeasureTheory.tendstoUniformlyOn_of_ae_tendsto); it is not used, because the sets of points that stay in a ball from a given time on increase to the set of points that converge, and continuity of a measure from below for arbitrary sets (Monotone.measure_iUnion) finishes the argument. Also used from Mathlib: measure-preserving maps (MeasurePreserving.measure_preimage), the measure of closed thickenings (tendsto_measure_cthickening_of_isClosed) and is_const_of_deriv_eq_zero. Mathlib has Liouville's theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for approximation of real numbers (Liouville numbers); none concerns flows or volume, and no statement that a divergence-free flow preserves volume was found. This repository supplies its integral form (BasinInt.hasDerivAt_integral_comp_flow), from which preservation follows here.
-claim: A divergence-free tame flow preserves volume, so no point has a basin of positive volume, and a selector with such a flow and countably many attractors has atoms of volume zero that cannot cover space.
+claim: A divergence-free tame flow preserves volume, so in positive dimension no point has a basin of positive volume, and a selector in three-space with such a flow and countably many attractors has atoms of volume zero that cannot cover space.
 page: none
 origin: ours (written for this repository by an AI agent from Mathlib's API and this repository's BasinInt modules; nothing copied)
 
 ## QtaimProofs.SurfaceLaw.measure_setOf_tendsto_eq_zero
-plain: Let a sequence of maps each preserve a measure, let a point carry no mass, and let some closed ball about it have finite measure. Then the set of points whose images under the maps converge to that point has measure zero.
-assumes: A metric space with a measure for which open sets are measurable; each map measure preserving; the point of mass zero; a closed ball of finite measure about it.
+plain: Let a sequence of maps each preserve a measure, let a point carry no mass, and let some closed ball of positive radius about it have finite measure. Then the set of points whose images under the maps converge to that point has measure zero.
+assumes: A metric space with a measure for which open sets are measurable; each map measure preserving; the point of mass zero; a closed ball of positive radius and finite measure about it.
 register: none
 not: Nothing about flows or fields; no measurability of the set of convergent points is assumed or needed. Egorov's theorem is not used.
 
 ## QtaimProofs.SurfaceLaw.integral_comp_flow_eq_of_divg_eq_zero
 plain: Supporting: for a tame field with zero divergence, the integral of any integrable function composed with the flow does not depend on the time (Liouville's theorem in integral form).
+assumes: A tame field with zero divergence at every point on real space of any finite dimension; an integrable real-valued function; any real time.
 
 ## QtaimProofs.SurfaceLaw.volume_preimage_flow_le
 plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has volume at most that of the set.
+assumes: A tame field with zero divergence at every point on real space of any finite dimension; a measurable set; any real time.
 
 ## QtaimProofs.SurfaceLaw.volume_preimage_flow_eq
 plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has the same volume as the set.
+assumes: A tame field with zero divergence at every point on real space of any finite dimension; a measurable set; any real time.
 
 ## QtaimProofs.SurfaceLaw.measurePreserving_flow
 plain: The flow of a tame field with zero divergence preserves volume at every time: Lebesgue measure is carried to itself by each map of the flow.
@@ -10556,6 +10652,7 @@ not: That any actual current is tame; dimension zero, where the statement is fal
 
 ## QtaimProofs.SurfaceLaw.not_ae_exists_mem_basin
 plain: Supporting: for a tame field with zero divergence in positive dimension, it is not true that almost every point lies in the basin of one of countably many points.
+assumes: A tame field with zero divergence at every point on real space of positive finite dimension; countably many target points.
 
 ## QtaimProofs.SurfaceLaw.volume_selector_basin_eq_zero
 plain: For a selector in three-space whose flow at a state is tame and has zero divergence, every atom at that state (the basin of the attractor with any index) has volume zero.
@@ -10565,12 +10662,13 @@ not: That any actual selector has a divergence-free flow; which field a selector
 
 ## QtaimProofs.SurfaceLaw.not_ae_exists_mem_selector_basin
 plain: Supporting: for a selector in three-space whose flow at a state is tame and has zero divergence and whose attractors are countably many, it is not true that almost every point lies in an atom.
+assumes: A selector in three-space with countably many attractors; a state at which its flow is tame and has zero divergence at every point.
 
 ## QtaimProofs.SurfaceLaw.not_partition_of_divg_eq_zero
-plain: A selector in three-space whose flow at a state is tame and has zero divergence, with countably many attractors, does not satisfy the partition requirement of the selector structure (property S3) at that state: the covering clause fails, because the atoms, the basins of the attractors, have volume zero.
+plain: A selector in three-space whose flow at a state is tame and has zero divergence, with countably many attractors, does not satisfy the partition requirement of the selector structure (property S3) at that state. (The covering clause fails by not_ae_exists_mem_selector_basin, because the atoms have volume zero, volume_selector_basin_eq_zero.)
 assumes: A selector in three-space; countably many attractors; the flow at the state is tame and divergence-free.
 register: F1, F5, S3
-not: That any actual selector has a divergence-free flow; which field a selector should use; that the other clauses of the partition requirement hold or fail (only the covering clause is shown to fail).
+not: That any actual selector has a divergence-free flow; which field a selector should use; that the other clauses of the partition requirement hold or fail (this statement does not say which clause fails; not_ae_exists_mem_selector_basin shows that the covering clause does).
 
 ## QtaimProofs.SurfaceLaw.volume_basin_ne_zero_of_dim_zero
 plain: In dimension zero there is a tame field with zero divergence whose basin of the single point has positive volume: the hypothesis of positive dimension in volume_basin_eq_zero cannot be dropped.
@@ -10579,14 +10677,14 @@ register: none
 not: Anything in positive dimension.
 
 ## QtaimProofs.SurfaceLaw.divg_current_eq_zero_of_stationary
-plain: For a once continuously differentiable Dirac field that satisfies the Dirac equation in atomic units at every point of one time, and whose density psi-dagger psi has zero time derivative there, the divergence of the current c psi-dagger alpha psi is zero at that time.
-assumes: Hermitian matrices alpha and beta; the Dirac equation at every point of the time; a time-independent density at that time.
+plain: For a once continuously differentiable Dirac field, with Hermitian matrices alpha and beta, that satisfies the Dirac equation in atomic units (with any real constant c in place of the speed of light, and any real potentials) at every point of one time, and whose density psi-dagger psi has zero time derivative there, the divergence of the current c psi-dagger alpha psi is zero at that time.
+assumes: A once continuously differentiable field psi with finitely many components; Hermitian matrices alpha and beta; a real constant c and real potentials; the Dirac equation at every point of the time; zero time derivative of the density at every point of that time.
 register: C1, E6, F1
 not: That the field is a stationary state of a Hamiltonian (only the vanishing of the time derivative of the density at the time is used); that the current is bounded or Lipschitz.
 
 ## QtaimProofs.SurfaceLaw.not_partition_of_stationary_current
-plain: Let a selector in three-space have, at a state, a flow equal to the current of a Dirac field at one time, where the field solves the Dirac equation at every point of that time and its density has zero time derivative there (as for a stationary state), let that flow be tame, and let the attractors be countably many. Then the selector does not satisfy the partition requirement at that state: the covering clause fails. Equivalently, such a tame current is not the flow of a selector with countably many attractors whose atoms partition space.
-assumes: A once continuously differentiable Dirac field; the Dirac equation at every point of the time; zero time derivative of the density there; a tame current; countably many attractors.
+plain: Let a selector in three-space have, at a state, a flow equal to the current of a Dirac field at one time, where the field solves the Dirac equation at every point of that time and its density has zero time derivative there (as for a stationary state), let that flow be tame, and let the attractors be countably many. Then the selector does not satisfy the partition requirement at that state (the covering clause fails, by not_ae_exists_mem_selector_basin). Equivalently, such a tame current is not the flow of a selector with countably many attractors whose atoms partition space.
+assumes: A selector in three-space with countably many attractors; a once continuously differentiable field psi with finitely many components; Hermitian matrices alpha and beta; a real constant c and real potentials; the Dirac equation and zero time derivative of the density at every point of one time; the flow of the selector at the state equals the current at that time and is tame.
 register: C1, E6, F1, F5, S3
 not: That the current of any actual stationary state is tame or satisfies the hypotheses; that the density of an actual stationary state is shown to have zero time derivative here (it is the hypothesis); that any selector uses a current.
 
@@ -10733,7 +10831,7 @@ register: none
 assumes: The diagonal quadratic form of signature (+,-,-,-,+,-,+,+) on eight real coordinates, exact real arithmetic, and the hypotheses written in each statement. The statements of the last section add a selector whose basins satisfy S3, or a field in which 2 is invertible and finitely many modes.
 not: Nothing about the C or Wolfram code or floating-point arithmetic. Nothing about the physical meaning of the algebra: no Dirac equation, Maxwell equation, boundary condition or selector is assumed or derived. No claim that the grade 4 part of a product of regional bivectors is a delocalization index, and no statement about a cohomology of the AIM layer.
 upstream: Text search of Mathlib v4.36.0 by name and by reading the Clifford and exterior algebra files (CliffordAlgebra.ι, lift, reverse, involute, evenOdd, equivExterior, prodEquiv, contractLeft; Module.Basis.ExteriorAlgebra; LinearMap.BilinForm.exteriorPower), and a text search of Mathlib for blade, Faraday, pseudoscalar and geometric algebra, which found nothing. Mathlib has the Clifford algebra, its Z/2 grading, reversion, the linear isomorphism with the exterior algebra and the graded tensor product of an orthogonal sum; it has no blade basis or sign table of a diagonal form and no spacetime-algebra identities. Physlib was not searched for this module.
-claim: The library's 256-blade algebra is Mathlib's Clifford algebra of the stated form; local Maxwell and Dirac identities in its spacetime subalgebra; first operator statements on regions and populations.
+claim: Mathlib's Clifford algebra of the stated form has a basis of 256 blades with the sign table and the reversion sign that the library's algebra is written to implement; local Maxwell and Dirac identities in its spacetime subalgebra; first statements on weights, atomic integrals and number operators, which stand for regions and populations.
 page: none
 origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
 
@@ -10909,11 +11007,11 @@ plain: Supporting: the Pauli vector of the negative is the negative of the Pauli
 plain: The pseudoscalar commutes with every Pauli vector.
 
 ## QtaimProofs.Gchem.pe_mul
-plain: The Pauli product (a.e)(b.e) = (a.b) + I (a x b).e, with the dot and cross product of real three-vectors: in the even spacetime algebra the pseudoscalar I plays the role of the imaginary unit.
+plain: The Pauli product (a.e)(b.e) = (a.b) + I (a x b).e, with the dot and cross product of real three-vectors. (By I4_sq and I4_comm_pe, I squares to -1 and commutes with Pauli vectors, so it plays the role of the imaginary unit.)
 
 ## QtaimProofs.Gchem.faraday
-plain: The Faraday bivector F = E.e + I (B.e) as built in qtaim_maxwell_faraday_stress44, with B in the library's field units (c_au times the atomic-unit magnetic induction).
-not: That E and B solve Maxwell's equations or come from any wavefunction.
+plain: The Faraday bivector F = E.e + I (B.e) of two real three-vectors E and B.
+not: That E and B solve Maxwell's equations or come from any wavefunction; which units E and B are in (the library's function qtaim_maxwell_faraday_stress44 takes B in units of c_au times the atomic-unit magnetic induction); anything about the C or Wolfram code.
 
 ## QtaimProofs.Gchem.faraday_sq
 plain: The square of the Faraday bivector is (E.E - B.B) times 1 plus 2 (E.B) times I: a part along 1 and a part along I.
@@ -10935,7 +11033,7 @@ assumes: Elements F and v of the algebra with I F = F I and I v = -v I; any angl
 not: Nothing about the normalization -1/(8 pi) of the stress or about any region; the statement is about the algebraic expression F v F only.
 
 ## QtaimProofs.Gchem.dualRot_sq
-plain: If the pseudoscalar commutes with F, the square of the rotated F is cos 2t F^2 plus sin 2t I F^2: the two parts of F^2 rotate into each other by twice the angle.
+plain: If the pseudoscalar commutes with F, the square of the rotated F is cos 2t F^2 plus sin 2t I F^2. For F^2 = a + b I, as for a Faraday bivector (faraday_sq), the pair (a, b) turns by twice the angle.
 not: Nothing about any region, field equation or boundary.
 
 ## QtaimProofs.Gchem.pe_mul_I4_mul
@@ -10960,7 +11058,7 @@ plain: Supporting: reversion fixes the pseudoscalar.
 plain: Supporting: reversion changes the sign of a Pauli vector.
 
 ## QtaimProofs.Gchem.spinor
-plain: The even element (s + v.e) + I (w0 + w.e) of the spacetime algebra, with s and w0 real and v and w real three-vectors: the general even element, in Pauli form.
+plain: The element (s + v.e) + I (w0 + w.e) of the spacetime algebra, with s and w0 real and v and w real three-vectors: an even element in Pauli form. (That every even element has this form is classical and is not shown here.)
 
 ## QtaimProofs.Gchem.I4_comm_para
 plain: Supporting: the pseudoscalar commutes with a number plus a Pauli vector.
@@ -11027,7 +11125,7 @@ plain: Supporting: the second component of a cross product.
 plain: Supporting: the third component of a cross product.
 
 ## QtaimProofs.Gchem.J0_sq_sub
-plain: (J0)^2 - |Jvec|^2 = sigma^2 + omega^2 for every even element: the Fierz identity of the Dirac current.
+plain: (J0)^2 - |Jvec|^2 = sigma^2 + omega^2 for all real parameters (s, v, w0, w) of an even element: the Fierz identity of the Dirac current.
 assumes: Real parameters (s, v, w0, w).
 not: That any physical state has these parameters; nothing about the Dirac equation.
 
@@ -11035,7 +11133,7 @@ not: That any physical state has these parameters; nothing about the Dirac equat
 plain: J0 is not negative.
 
 ## QtaimProofs.Gchem.J0_eq_zero_iff
-plain: J0 is zero only for the zero element: it is positive definite on the even elements.
+plain: J0 is zero exactly when s, v, w0 and w are all zero. With J0_nonneg, J0 is positive definite in the parameters of the even element.
 not: Nothing about nodes of a field; the statement is about one element at a time.
 
 ## QtaimProofs.Gchem.dot_self_nonneg
@@ -11056,7 +11154,7 @@ plain: Supporting: sigma is positive for the element 1.
 plain: Supporting: sigma is negative for the element e_1 (parameters s = 0, v = (1,0,0)).
 
 ## QtaimProofs.Gchem.null_example
-plain: The even element with parameters s = 1, v = (1,0,0), w0 = 0, w = 0 has sigma = 0, omega = 0 and J0 positive: by the Fierz identity its current is a nonzero null vector.
+plain: The even element with parameters s = 1, v = (1,0,0), w0 = 0, w = 0 has sigma = 0, omega = 0 and J0 positive. With the Fierz identity (J0_sq_sub) and current_eq its current is then a nonzero null vector; that consequence is not part of this statement.
 not: That any atomic or molecular state has such a point; the element is a witness for the algebra only.
 
 ## QtaimProofs.Gchem.psi8
@@ -11148,7 +11246,7 @@ plain: The square of the Faraday bivector of a purely electric field E is (E.E) 
 not: Any region, field equation or boundary.
 
 ## QtaimProofs.Gchem.maxwell_blind_example
-plain: For E = (1,0,0), the squares of the Faraday bivectors of the purely electric and the purely magnetic field differ, while their Maxwell stresses are equal (electric_magnetic_stress): the stress does not determine the square.
+plain: For E = (1,0,0), the squares of the Faraday bivectors of the purely electric and the purely magnetic field differ. Their Maxwell stresses are equal by electric_magnetic_stress, a separate statement, so the stress does not determine the square.
 not: That such fields occur in any state.
 
 ## QtaimProofs.Gchem.Is
@@ -11162,7 +11260,7 @@ plain: Supporting: Is equals I e_3.
 plain: The spin plane Is squares to -1.
 
 ## QtaimProofs.Gchem.I4_central_even
-plain: The pseudoscalar commutes with every element of the subalgebra generated by the Pauli generators e_1, e_2, e_3 (the Pauli algebra of the even spacetime elements).
+plain: The pseudoscalar commutes with every element of the subalgebra generated by the Pauli generators e_1, e_2, e_3. (That subalgebra is the Pauli algebra of the even spacetime elements; this identification is classical and is not shown here.)
 
 ## QtaimProofs.Gchem.I4_eq_prod_e
 plain: Supporting: I equals e_1 e_2 e_3.
@@ -11171,10 +11269,10 @@ plain: Supporting: I equals e_1 e_2 e_3.
 plain: Supporting: Is lies in the subalgebra generated by the Pauli generators.
 
 ## QtaimProofs.Gchem.Is_not_central
-plain: Is does not commute with every element of the subalgebra generated by the Pauli generators: it anticommutes with e_1.
+plain: Is does not commute with every element of the subalgebra generated by the Pauli generators. (The proof uses e_1, which Is anticommutes with.)
 
 ## QtaimProofs.Gchem.I4_ne_Is
-plain: I is neither Is nor minus Is: the pseudoscalar and the spin plane are two distinct square roots of -1 in the subalgebra generated by the Pauli generators, of which only the first is central there.
+plain: I is neither Is nor minus Is. (By I4_sq and Is_sq both square to -1; by I4_central_even and Is_not_central, I commutes with every element of the subalgebra generated by the Pauli generators and Is does not.)
 not: Which of them the Dirac equation or the Maxwell duality should use; that is a statement about physical fields.
 
 ## QtaimProofs.Gchem.coord_mul
@@ -11190,7 +11288,7 @@ not: Nothing about the C or Wolfram code.
 plain: Supporting: g_i times (g_i times x) is sig_i times x.
 
 ## QtaimProofs.Gchem.sector_overlap
-plain: The Witt bivector g_1 g_4 (the value of w_1 wedge w^1 in the library) and the dilation g_4 g_5 anticommute, and their product is not zero: the sectors of CONVENTIONS.md section 6 share the generator g_4 and are not an orthogonal sum.
+plain: The products g_1 g_4 and g_4 g_5 of generators anticommute, and their product is not zero. In CONVENTIONS.md section 6 these are the Witt bivector w_1 wedge w^1 and the dilation, so those two sectors share the generator g_4 and are not an orthogonal sum; that identification is the convention's and is not shown here.
 assumes: The diagonal form with the library's signature.
 not: Whether a different assignment of generators to sectors would be orthogonal; the role split of the plan is not an assignment of generators.
 
@@ -11214,7 +11312,7 @@ register: S3
 not: That the Clifford algebra carries a norm for which its multiplication operators and grade projections are continuous (Mathlib gives it none; the statement is for abstract normed spaces); whether S3 holds for J0 or any quantum selector.
 
 ## QtaimProofs.Gchem.numberOp
-plain: The second-quantized one-body operator of a matrix M: B M + (tr M)/2, with B the bivector map of DyadicClifford. For the overlap matrix of an atom it is the number operator of that atom in a finite orbital basis.
+plain: The second-quantized one-body operator of a matrix M: B M + (tr M)/2, with B the bivector map of DyadicClifford. (When M is the overlap matrix of an atom in a finite orbital basis, this is the intended number operator of that atom; that reading is not proved here.)
 assumes: A field in which 2 is invertible; finitely many orbitals.
 not: Which matrix is the overlap matrix of an atom; that the finite basis is complete.
 
@@ -11245,7 +11343,7 @@ plain: In the Fock representation on the exterior algebra, the operator of any m
 not: Nothing about the physical vacuum of a field theory; the vacuum here is the empty determinant.
 
 ## QtaimProofs.Gchem.fock_numberOp_creation
-plain: In the Fock representation, applying the operator of a matrix M to a determinant with an orbital x added is: the added orbital times the operator applied to the rest, plus the added orbital M x times the rest: the operator is the derivation of the exterior algebra that extends M.
+plain: In the Fock representation, for every element z of the exterior algebra, applying the operator of a matrix M to the product of an orbital x and z gives the orbital x times the operator applied to z, plus the orbital M x times z. With the value zero on the vacuum (fock_numberOp_vacuum), this fixes the operator on every determinant, so it is the derivation of the exterior algebra that extends M; that last conclusion is not formalized here.
 assumes: A field in which 2 is invertible; finitely many orbitals.
 not: Any inner product or expectation value; positivity.
 
@@ -11258,12 +11356,12 @@ plain: If matrices sum to the identity, their operators sum to the operator of t
 not: That the identity operator counts particles (it does, by fock_numberOp_creation with M = 1, but this statement does not say so).
 
 ## QtaimProofs.Gchem.tightFrame
-plain: Supporting: three rational vectors u_k in a two-dimensional orbital space with the sum of u_k u_k^T equal to the identity.
+plain: Supporting: three rational vectors u_k in a two-dimensional orbital space: (1/3, 2/3), (2/3, 1/3) and (2/3, -2/3). That the sum of u_k u_k^T is the identity is the first conclusion of finite_basis_noncommuting.
 
 ## QtaimProofs.Gchem.finite_basis_noncommuting
 plain: With the three rank-one matrices u_k u_k^T of tightFrame, which sum to the identity of a two-orbital space, the operators of the first two do not commute.
 assumes: Exact rational arithmetic; the particular matrices.
-not: That the exact basin indicators fail to commute: they commute. That a given basis set produces such overlap matrices; the example is realized by piecewise-constant orthonormal orbitals on three regions.
+not: That the exact basin indicators fail to commute (classically they commute; not shown here). That a given basis set produces such overlap matrices (the example can be realized by piecewise-constant orthonormal orbitals on three regions; not shown here).
 
 ## QtaimProofs.Gchem.formA
 plain: The form on the first block of generators g_0 to g_3 (the spacetime algebra).
@@ -11297,7 +11395,7 @@ plain: For spatial vectors, the two orders of the product add up to minus twice 
 plain: A spatial vector squares to minus the dot product with itself, svec a svec a = -(a.a); a unit spatial vector squares to -1.
 
 ## QtaimProofs.Gchem.scalarPart_svec_mul
-plain: The scalar part (grade 0) of svec a times svec b is minus the dot product a.b. With a the unit normal n of a surface and b the gradient of a field, the pointwise zero-flux condition is the vanishing of the grade 0 part of n b; the rest of n b is a bivector.
+plain: The scalar part (grade 0) of svec a times svec b is minus the dot product a.b. With a the unit normal n of a surface and b the gradient of a field, the pointwise zero-flux condition is the vanishing of the grade 0 part of n b. (That the rest of n b is a bivector, the grade 2 part, is classical and not shown here.)
 assumes: Real three-vectors.
 not: That the bivector part must vanish pointwise. Its integral over a closed surface vanishes for b = grad f because the curl of a gradient is zero, which is not shown here. No surface, no field, no boundary condition is constructed.
 

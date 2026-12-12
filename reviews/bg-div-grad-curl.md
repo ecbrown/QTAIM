@@ -1,166 +1,123 @@
-# Independent Review: `bg-div-grad-curl` ("Gradient, Divergence, Curl and the Theorems of Gauss, Green and Stokes")
+# Independent Review: `bg-div-grad-curl` ("Gradient, divergence, curl and the theorems of Gauss, Green and Stokes")
 
-- **Verdict:** **changes required** (R1 to R6; the mathematics of the derivations and every checked number reproduce)
-- **Reviewer:** an AI reviewer agent (Claude) that did not write the page. This is not a human peer review.
-- **Date:** 2026-12-04
-- **Page:** `site/articles/bg-div-grad-curl.html` (untracked), sha256 `b9cf70907865cd73f27be07679a05c6515ea843d03231465e40aae547939766c`
-- **Template (the Find strings are anchored to it):** `build/handoff/bg-math/bg-div-grad-curl.tpl`, sha256 `03ddcbc8b0c0aee965bd2e063a3d70a86d0fa1cd0cbb6bfa8d2276492f13fc2c`
-- **Repository HEAD:** `657935b` at the start, `782f499` at the end (page hash unchanged); rfwb `6af3420`.
-- **Method:** own re-derivation; own H2+ code (spheroidal Rayleigh-Ritz, Laguerre times even Legendre, sizes 14x9 to 20x12, quadrature in spheroidal coordinates, not the author's quadrature about proton A); Gaussian-basis rows with PySCF 2.15.1 and own quadrature; at most 4 threads. `p1.py` was read but not run.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access: a full review, a second read of the numbers and citations and a follow-up read after the Codex review) and Codex (gpt-6-astra, ultra: a full review), models of different families from the page's author (Claude); not a human review. Gemini has not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Full review (2026-12-11): Codex gpt-6-astra ultra: CHANGES REQUIRED (1 review); a second Codex review could not run (quota, until 2026-12-18 22:23 CST); follow-up read by the Wolfram AI after the Codex review: PASS.
+- **Date prepared:** 2026-12-11
+- **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `a91bd417c434b1e8d20227b5bcb6c1bec06ae31dc5b7ad59eb1c0e84b48d5c72` (the bytes to be reviewed).
+- **Starting version:** the snapshot page at commit `56981f8`, sha256 `e286cc41756818627cfc09d809ba42ce5459c31af4444f6e16040905019290e4`.
+- **Section:** the Mathematical reference section (`site.json` section `background`).
 
-## Required changes
+## What the realignment changed
 
-The page is generated, so the text below is given against `build/handoff/bg-math/bg-div-grad-curl.tpl`; regenerate with `render.py`.
+- Section: the page is framed for the Mathematical reference section; the eyebrow, the footer and the section link name it (`../background/`); the title suffix is AIM.
+- Opening: the lede begins with a neutral question and then says how the page proceeds.
+- Wording: atoms in molecules (AIM) for the method, QTAIM only for the library or Bader's theory by its published name; American English; names for postulates, theorems and requirements; no quotation marks; no surface or boundary called a wall.
+- The opening question was already neutral. Section 7 gives the project's message: the calculation supplies the fields, the action supplies balance laws for every region and does not select the atoms, the selector postulate chooses the electron number density in the rest frame of the nuclei, the determination theorem fixes its basins, and for the nonrelativistic density these are Bader's atoms; zero flux is a property of the boundary of an atom (after the Codex review).
+- The ball figure's legend read "signed wall integral" in the inline copy; the page now carries the recompiled `dgc-ball.svg` (same data), whose legend reads "signed surface integral". The other two inline figures equal their files.
+- A path in the provenance paragraph, one pair of straight quotation marks, "QTAIM" and British spellings are removed.
 
-### R1. Zero flux does not define an atom
+## Earlier review (2026-12-04, `changes required`; Claude as the reviewer), on a page whose sha256 differs from the snapshot's.
 
-Section 7 says an atom is a region with zero flux on its boundary. The condition is necessary only: two neighbouring atoms taken together have such a boundary too (Bader 1990, section 2.4.1, says so of any linked group of atoms), and the line x = 2 in `bg-gradient-flows`, exercise 4, has zero flux without separating basins. The cone and half space of section 8 are a different case: their walls pass through the nucleus, where the gradient of the exact density is undefined, and Bader's section 2.4.1 excludes such surfaces. Section 8 must say so.
+- R1 (zero flux does not define an atom; the cone and half space pass through the nucleus). Applied.
+- R2 (Stokes: the orientation convention and smoothness). Applied.
+- R3 (Gauss: hypotheses; unbounded regions). Applied.
+- R4 (atomic units: the size of the charge and Coulomb's constant). Applied.
+- R5 (Hermiticity needs the flux through a large sphere to vanish). Applied.
+- R6 (the spheroidal table shows unconverged last digits). Applied in words; no new number.
+- Recommended and applied: the Schey clause removed; "cusp" explained; the electronic energy stated without the proton repulsion. Not applied: the kink of L at a = 2 in a caption (adds a number); no-wrap of exponents; Green (1828) was not checked.
 
-Find:
-```text
-In it an atom is a region $\Omega$ of space on whose boundary $\nabla\rho\cdot\mathbf{n}=0$ at every point. Such a boundary is called a zero-flux surface. By Gauss's theorem the region has
-```
-Replace:
-```text
-In it the boundary of an atom, a region $\Omega$ of space, satisfies $\nabla\rho\cdot\mathbf{n}=0$ at every point. Such a boundary is called a zero-flux surface. The condition is necessary but does not by itself single out atoms: many regions that are not atoms satisfy it too. By Gauss's theorem any region with such a boundary has
-```
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-Find:
-```text
-A cone with its apex at the nucleus, or the half space $z>0$, is one: $\nabla\rho$ is radial and lies in the wall.
-```
-Replace:
-```text
-On the wall of a cone with its apex at the nucleus, or of the half space $z>0$, $\nabla\rho$ is radial and lies in the wall, so the flux vanishes at every point except the nucleus itself, where $\nabla\rho$ is undefined. These regions are not atoms: the surfaces that bound atoms do not pass through a nucleus.
-```
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`. Finding 1 was applied after this round, and the page was not read again by the reviewer.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (1 read); page sha256 read `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`. The findings and their dispositions are in the section below.
+- **The reviewer could not check:** A run of p1.py or of PySCF; whether the files named in the record are available outside the working folder; the bibliographic details of Bates, Ledsham and Stewart (1953), Schey, Green (1828) and Bader (1990), which the reviewer judged from memory.
 
-### R2. Stokes's theorem is stated without its orientation convention
+### Round 1: PASS (page sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`)
 
-The sign of the line integral depends on the direction of travel. The proof uses the upward normal and, through Green's theorem, the counterclockwise direction, but neither the pairing nor the smoothness needed (g_xy appears) is stated.
+The reviewer matched the numbers of section 9 (the half-space population, G and K, the force from the volume and from the stress, the ball and virial tables and the plotted curve) to p1.json, re-derived the vector-calculus identities, the hydrogen-atom worked example and the singular-field example, and found no error; two minor findings concerned the clarity of one sentence and the provenance paragraph.
 
-Find:
-```text
-<div class="eq-box"><span class="eq-label">Stokes's theorem</span>$$\oint_{\partial S}\mathbf{F}\cdot d\mathbf{r}=\int_S(\nabla\times\mathbf{F})\cdot\mathbf{n}\,dS .$$</div>
-```
-Replace:
-```text
-<div class="eq-box"><span class="eq-label">Stokes's theorem</span>$$\oint_{\partial S}\mathbf{F}\cdot d\mathbf{r}=\int_S(\nabla\times\mathbf{F})\cdot\mathbf{n}\,dS .$$</div>
-  <p>The normal $\mathbf{n}$ and the direction of travel along $\partial S$ are paired by the right-hand rule: with $\mathbf{n}$ pointing up, the boundary is run counterclockwise as seen from above. The field needs continuous first derivatives and $g$ continuous second derivatives. Surfaces glued from such pieces, with the pairing kept consistent across each shared edge, obey the same formula.</p>
-```
+- 1 [minor] The sentence on the numerical integration in spherical coordinates about proton A is terse and can be read as self-contradictory, because it does not say which proton is the center, where the polar angle starts and which half space is meant. Disposition: Applied. The sentence now says that the coordinates are centered on proton A, the proton in the half space z < 0, that the polar angle is measured from the positive z axis, and that this half space is then the set r ≤ 1 at all angles together with the points r > 1, cos θ < 1/r. This was checked against the script that produced the numbers (p1.py): proton A is at z = -1, and the integration nodes have z = r cos θ − 1 with the upper limit cos θ < 1/r for r > 1. The sentence adds no number: the page gives the separation of 2.0 bohr, from which the distance of 1 from each proton to the midplane follows.
+- 2 [minor] The provenance sentence is too vague for reproducibility; it should name the output file, the script and the environment. Disposition: Rejected. The snapshot's sentence named paths into an untracked working folder, which a page may not do, and was replaced by a statement that the numbers come from the saved output of one script kept with the project's records. The identifiers that the reviewer proposed (the script's SHA-256 and the versions of NumPy and PySCF, from the provenance block of the saved output) are numbers that a realignment may not add to a page; they are in the record, and whether the Reference pages should carry them is proposed to the coordinator. The page already names PySCF 2.15.0 for the Gaussian runs. The same reasoning was applied to the provenance finding on the page on bonds.
 
-### R3. Gauss's theorem: hypothesis missing, and "all regions on this page are of this kind" is not so
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
 
-Section 9 and the half-space examples are unbounded, and section 4 itself uses a singular field.
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`. The page was not changed after this read.
+- **The reviewer could not check:** A run of p1.py or of PySCF; the references against the books and papers themselves (Schey, Green, Bader, Bates, Ledsham and Stewart), which are tagged [record].
 
-Find:
-```text
-Adding the three results proves Gauss's theorem for a box, with the divergence $\nabla\cdot\mathbf{F}$ as integrand:
-```
-Replace:
-```text
-Adding the three results proves Gauss's theorem for a box and a field with continuous first derivatives on it and on its faces, with the divergence $\nabla\cdot\mathbf{F}$ as integrand:
-```
+### Read 1: PASS (page sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`)
 
-Find:
-```text
-All regions on this page are of this kind.
-```
-Replace:
-```text
-The bounded regions on this page are of this kind, once any point where the field is singular has been cut out. For an unbounded region, such as a half space, apply the theorem inside a large ball and let its radius grow: no term from far away remains when the flux through the distant cap tends to zero, as it does for the rapidly decaying functions used here.
-```
+The reviewer checked every number of section 9 against p1.json (the spheroidal-expansion table, the ball and virial table, the Gaussian-basis table) and recomputed the hydrogen worked example, including L(1) = 2/e² = 0.270671; one minor finding repeated the provenance point of the full review.
 
-### R4. Atomic units
+- 1 [minor] The provenance sentence "All numbers in section 9 and the curves of its figures are read from the saved output of one calculation script, kept with the project’s records." is too vague; the reviewer proposed to name p1.json and p1.py. Disposition: Rejected. Same finding as in the full review. The snapshot's sentence named a path into an untracked working folder, which a page may not do, and it was replaced by this statement; the files are named in the record, with their provenance block (script, SHA-256, PySCF and NumPy versions), and the reviewer has confirmed that block in p1.json. Whether the Reference pages should carry those identifiers is proposed to the coordinator in the record.
 
-The electron's charge is negative; its magnitude is 1. V = -1/r also needs Coulomb's constant set to 1 (`CONVENTIONS.md` section 3).
+## Full review (2026-12-11): Codex gpt-6-astra ultra
 
-Find:
-```text
-in which the electron mass, its charge and Planck's constant divided by $2\pi$ equal 1
-```
-Replace:
-```text
-in which the electron mass, the size of its charge, Planck's constant divided by $2\pi$ and Coulomb's constant equal 1
-```
+- **Why:** the maintainer asked on 2026-12-11 for a full Codex review of every new or changed page. Codex (gpt-6-astra, reasoning effort ultra, sandbox read-only) was given a scratch copy of the review package: the old and the new page, the difference, the record, the rules, the glossary, the earlier reviews, the data, the excerpts of the local primary texts and the text of the drawings. It could compute from the files and, as far as it could, look citations up.
+- **Reviews:** 1. **Final verdict:** CHANGES REQUIRED (review 1).
+- **Page read by the final review:** sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`. The findings were applied or answered as listed, so the committed page differs from the bytes this review read. A second Codex review could not run (see below); the follow-up read by the Wolfram AI read the committed bytes.
+- **Second review:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date.
+- **The reviewer could not check:** The full source contents of Bader's chapters, Schey, Bates and Green (all tagged record); a full computational reproduction (PySCF unavailable); the convergence of every plotted point; the destination pages of the internal links; a browser rendering of the outlined drawings.
 
-### R5. Hermiticity: decay alone is not enough
+### Review 1: CHANGES REQUIRED (page sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`)
 
-The surface of a large sphere grows as r squared, so the integrand has to fall faster than that.
+All 48 numerical table cells match the supplied data and independent arithmetic; no numerical transcription error was found. The regional virial derivation is correct, but the force label, probability-current explanation, and several mathematical qualifications need correction. Citation metadata was verified, with limits on access to the underlying texts.
 
-Find:
-```text
-for normalisable functions that decay with their gradients, the right side vanishes
-```
-Replace:
-```text
-for normalisable functions that, together with their gradients, fall off fast enough that the flux through a large sphere tends to zero, the right side vanishes
-```
+- 1 [blocking] Force table: 'force on the half density, volume integral of rho dV/dz' reverses the physical meaning; the force of the potential is minus that integral. Disposition: applied. The label is 'minus the force of the potential on the half density, the volume integral of rho dV/dz'. Both entries are unchanged.
+- 2 [blocking] 'On a region it need not: an open atom exchanges probability through its boundary at the rate set by this current'; openness does not imply a nonzero current, and the real stationary states used have none. Disposition: applied. Rewritten as suggested: Hermiticity on a region depends on the boundary conditions; probability current can cross the boundary of an open atom, vanishes for the real stationary states used below, and is distinct from the density-gradient flux.
+- 3 [blocking] 'For continuous f ... one variable at a time, in any order'; continuity does not justify Fubini on the unbounded regions used. Disposition: applied. Now: if f is absolutely integrable over the region, its volume integral can be evaluated one variable at a time, in any order (Fubini's theorem, used without proof).
+- 4 [blocking] Gradient statements need a nonzero gradient and a regular level surface; the gradient of r fails at the origin; 'any curve C'. Disposition: applied. The qualifications were added, with 'away from the origin' in the exercise answer and 'piecewise smooth curve C in the domain of f'.
+- 5 [minor] L in the approximate-wavefunction tables and plot is evaluated as minus the flux over 4, which equals the integral of the Lagrangian only when the Schrödinger equation holds. Disposition: applied. A sentence gives that interpretation.
+- 6 [minor] The computational state is never named. Disposition: applied. The page now names the electron density of the clamped-nuclei, nonrelativistic electronic ground state, and the hydrogen ground state.
+- 7 [minor] 'In it the atoms are the basins of a selector field' merges the selector terminology with the Bader attribution and omits the distinction between balance laws and selection. Disposition: applied. Replaced by the paragraph with the project message.
+- 8 [minor] The eyebrow and the footer place the page in Mathematical reference, whereas the package RULES.md said Benchmarks and worked examples. Disposition: not applied. The section is the maintainer's decision of 2026-12-11; the line of the package RULES.md that put every page in Benchmarks and worked examples was wrong for this page and is corrected for the second review.
+- 9 [minor] 'All numbers in section 9 ... are read from the saved output of one calculation script' names no identifiable artifact. Disposition: applied. The sentence names p1.json and p1.py and says that the provenance block of the output records the script hash and the software versions (checked in p1.json). The file names are not links, because the artifacts are not published.
 
-### R6. The spheroidal table shows unconverged figures without saying so
+## Follow-up read after the Codex review (2026-12-11): Wolfram AI, gpt-5.4, focused on what changed since Codex read the page
 
-The energy is converged, the local integrals are not to the same degree. In the page's basis the force is 0.0131776762 from the volume integral and 0.0131776743 from the stress; the difference is the whole midpoint-origin residual (res_A - res_mid = -(R/2)(F_vol - F_stress)). The reviewer's code reproduces the page's values at 15x10, and with larger sums (20x12) the volume force goes to 0.0131776743, the midpoint volume term from 0.6020582551 to 0.6020582571, the midpoint residual to 2.7e-11, and the volume integral on the ball a = 1 from -0.6710141843 to -0.6710141898. The values on the page are honest "as computed"; the reader needs to be told their accuracy. No new number is needed.
+- **Why:** A second Codex review could not run: Codex's quota ended on 2026-12-11, and its runs answer that it is available again on 2026-12-18 at 22:23 CST. The maintainer's rule is that no review waits for Codex, so the Wolfram AI made the follow-up read below in its place. Codex has not read the changed page, and no retry was made before that date. The Wolfram AI was given the text of the page now, the difference from the version that Codex read, the text of Codex's review, this record, the rules and the data of the earlier second read, and was asked to check that each Codex finding was resolved correctly and to review the changed text as new text. It reads inlined text only and runs nothing. The model is gpt-5.4, as the coordinator directed on 2026-12-11; a first submission to gpt-5-mini was superseded when that instruction arrived and is not recorded. The package held no personal name, e-mail address or path under the home directory (placeholders replace them in the scripts and logs).
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `a91bd417c434b1e8d20227b5bcb6c1bec06ae31dc5b7ad59eb1c0e84b48d5c72`. No edit of the page followed this read.
+- **The reviewer could not check:** The XML parsing and the build behavior; the existence of the internal link targets; Codex's bibliographic web checks of Green, Bader, Schey and Bates et al.
 
-Find:
-```text
-It is converged: the electronic energy
-```
-Replace:
-```text
-Its energy is converged: the electronic energy
-```
+### Read 1: PASS (page sha256 `a91bd417c434b1e8d20227b5bcb6c1bec06ae31dc5b7ad59eb1c0e84b48d5c72`)
 
-Find:
-```text
-The two origins give different volume and surface terms, and both close the identity.
-```
-Replace:
-```text
-The two origins give different volume and surface terms, and both close the identity, to the accuracy of the expansion. The energy is converged far more tightly than these local integrals: the force from the volume integral and from the stress still differ near the ninth decimal, which accounts for the larger of the two residuals. The last two figures of the volume integral for the force, of the volume term about the midpoint and of the volume integrals of $\nabla^2\rho$ on the balls should not be taken as converged.
-```
+Reviewer's summary: each Codex finding was checked against the record, the diff, the page and the data; all are resolved or rejected for a sound reason, and no new blocking issue was found. The reviewer judged Codex findings 1 to 7 and 9 resolved and the reason for not applying finding 8 sound, and rechecked the force label against p1.py, the energy, the residual and the hydrogen example (0.270671 hartree).
 
-## What was re-derived (all correct, apart from the points above)
+- 1 [minor] 'The provenance block of the output records the script hash and the software versions.' says output where p1.json is meant; the reviewer proposes naming p1.json. Disposition: not applied. The sentence before it names p1.json as the output of p1.py, and the statement is true as it stands (checked in p1.json). The page was not changed, so that the bytes of this read are the committed ones.
 
-- Section 1: mean-value-theorem chain rule and equality of mixed derivatives. Section 2: steepest ascent, level surfaces, line integral of a gradient.
-- Sections 3 to 6: surface element, box and graph-region Gauss, the field r-hat/r^2 (divergence zero, flux 4 pi), both Green identities, Green's theorem signs, the graph proof of Stokes line by line, curl grad = 0, div curl = 0, the angle field.
-- Section 7: Green's second identity applied to the kinetic operator; K - G = -(1/4) flux of grad rho; K = integral of (E - V) rho for real V; stress divergence, force balance sign, trace, regional virial identity, behaviour under a change of origin.
-- Section 8: Schrodinger equation, Laplacian, both sides of Gauss with the punctured nucleus, L(1) = 2/e^2 = 0.270671, every term of the virial balance on the ball and the half space.
-- Exercises 1 to 6: correct.
+## Spelling pass (2026-12-11, after the full review)
+
+Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 3 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched. The three figures of the page are outlines: each was recompiled from its TeX source (`site/figures/bg-div-grad-curl/dgc-*.tex`) and reproduces the committed SVG byte for byte, and the TeX text has no British spelling.
 
 ## Numbers
 
-| Item | Page | Reviewer |
-|---|---|---|
-| Electronic energy, R = 2 | -1.102634214495 | -1.10263421449478 (16x10) |
-| N, G, K on the half space | 0.5000000000, 0.3010291286 | 0.5000000000, 0.3010291286 |
-| Force, stress on the midplane | 0.0131776743 | 0.0131776743 |
-| Force, volume integral | 0.0131776762 | 0.0131776762 at 15x10; 0.0131776743 at 20x12 (R6) |
-| L(Omega), balls 0.5, 1, 1.5 | 0.11601907, 0.16775355, 0.14838148 | 0.11601906, 0.16775355, 0.14838148 (16x10) |
-| cc-pVDZ, cc-pVQZ, aug-cc-pV5Z: E | -1.10026467, -1.10252058, -1.10262227 | same |
-| force residual | -1.9e-2, -5.1e-3, 7.7e-5 | -1.90e-2, -5.07e-3, 7.71e-5 |
-| virial residual, midpoint | -3.6e-3, -1.4e-3, -4.6e-4 | -3.58e-3, -1.44e-3, -4.63e-4 |
-| virial residual, origin A | 1.5e-2, 3.6e-3, -5.4e-4 | 1.54e-2, 3.63e-3, -5.40e-4 |
+None added or removed. The label z < 0 of the half space is written once more in section 9 (notation, not a result). The file names p1.json and p1.py are named in section 9 (labels, not numbers). Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
-The script hash recorded in `p1.json` matches `p1.py`.
+## Open items
 
-Also reproduced: the pointwise Schrodinger residual 7.5e-7 (7.53e-7 with the same test points; 3.6e-7 to 8.6e-7 with others) and the ball virial residuals -2.6e-9, -1.5e-9, -1.8e-9.
+- Green (1828) was not checked by the earlier review.
+- The numbers of section 9 come from one script and its saved output (untracked, `build/handoff/bg-math/`); the provenance block of `p1.json` records the script's SHA-256 (`0e7f759c317fd3559b2f534a51b474e8b6b538bc921967096aa9af42d53c22e7`), PySCF 2.15.0 and NumPy 2.5.4.
+- Proposal for the coordinator: the provenance paragraph of this page and of `bg-eigenvalues-inertia` could name the script's SHA-256 prefix and the program versions. A realignment may not add numbers, so neither page does; the Wolfram AI review of this page asked for it.
+- The H₂⁺ values were computed outside the library and with PySCF; the earlier review reproduced them with its own spheroidal code.
+- Codex review, finding 9: the page now names `p1.json` and `p1.py` and says that the output's provenance block records the script hash and the software versions (checked in `p1.json`); the file names are not links, because the artifacts are not published.
 
-## Figures, markup, house rules
+## Mechanical checks, on the committed bytes
 
-- Whole page parses with `xml.etree.ElementTree`; no `!`, raw backtick, `mathvariant="bold"`, curly quotation or duplicate id; SVG colours are `#rrggbb` or `none`; the three inline SVGs equal the files in `site/figures/bg-div-grad-curl/`. Script capital L (U+2112) for the Lagrangian density and upright L for its integral. The lede is a neutral question. No statement about the library.
-- Preview build in a scratch copy with the three entries added: 81 pages, 0 problems (the build title-cases "The Hydrogen Atom"). Headless chromium at 1000 and 500 px: no page-level horizontal overflow; the Gaussian table scrolls inside its wrapper at 500 px. All three figures are legible at both widths.
+- The page parses as XML inside the builder's `<article-source>` wrapper, and a preview build of the page reports no problem.
+- 1 of 3 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged).
+- The numeric tokens of the visible text equal the snapshot's, except as listed under Numbers.
+- No exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall` in the page; American spelling checked by script.
+- Space and join checks (a letter or punctuation mark touching an inline tag; punctuation running into the next word): no new join.
 
-## Citations
+## Material prepared for the reviewer
 
-Bates, Ledsham and Stewart 246, 215 (1953) confirmed against OpenAlex; Schey 4th ed. (Norton, 2005) against Open Library; Bader chapters 5 and 6 against the table of contents of a local text of the book.
+The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
-**Open:** Green (1828) was not checked.
+- `build/handoff/bg-math/` (not tracked by Git): `p1.py`, `p1.json`, `common.py`, `figs.py`, `ms.py`, `render.py`, `bg-div-grad-curl.tpl`; the TikZ sources in `site/figures/bg-div-grad-curl/`.
 
-## Recommended, not blocking
+## Not verified
 
-- `Hydrogen states with a phase $e^{i\varphi}$ are a physical case of the warning at the end of section 6; Schey treats the geometry of such fields.`: the second clause attributes content to a book checked only as a record. Replace the sentence with `Hydrogen states with a phase $e^{i\varphi}$ are a physical case of the warning at the end of section 6.`
-- `so the cusp at the nucleus does no harm.` Replace with `so the sharp tip (cusp) of the density at the nucleus does no harm.`
-- Say once in section 9 that the electronic energy leaves out the repulsion of the two protons.
-- The curve of L against a has a kink at a = 2, where the sphere passes through proton B; add that to the caption.
-- At 500 px entries such as -5.6 x 10^-16 break over three lines; wrap the output of `sci` in `<span style="white-space:nowrap">`.
-- Provenance points into `build/`, which git ignores; a reader cannot reach `p1.py` or `p1.json`.
-- Pages `bg-eigenvalues-inertia` and `bg-gradient-flows` name this one as a prerequisite, so it has to go live first or with them.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Codex read the package with its tools and could compute from the files; what it could not check is listed in its section. Gemini has not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.

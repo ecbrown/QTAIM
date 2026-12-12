@@ -30,3 +30,13 @@
 - All seven Part-A blocking findings (`A1` JSON key bindings for `from_energy_conservation`, `classical_from_rest`, `DIRAC`, and Gates `b/f/g`, `A2` real isotropic Lengyel collar quadric sign and hemisphere cap motor invariance, `A3` `TAIL_RHO_FLOOR` basis-tail quarantine eliminating the spurious `t = 276`/`284` tail artifact, `A4` exact one-sided `rho_vertex_branches` eliminating grid-node `NaN`/wrong-branch jumps, `A5` relative `1e-8 * max_eig` eigenvalue classification and accurate 3-scenario $\chi = 1$ `ℝ³` topology statement, `A6` clean `3062a56` provenance with zero `-dirty` strings, and `A7` citation source tags) were verified resolved on `rfwb` `3062a56`.
 
 - **Post-Remediation Audit (`rfwb 698e6b2`):** Updated `L241` to `L_{\mathrm{BO}} = \int [...] - V|\psi|^2 [...] - 6/a`, removed `!` in prose (`L248`), standardized `[read]`/`[secondhand]`/`[abstract]` tags in `#prior`, and updated `#links` to relative site slugs.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0. This round changed names, terms and spelling only: American spelling (centre, colour, labelled, neighbour, tunnelling), and "atoms in molecules" (AIM) for "QTAIM" where it named the method, and a plain-prose rewording of one heading or sentence. No claim, number, equation, opening or framing changed.
+
+- Edits: 27 entries in the page's `edits` list in `site.json` (0 earlier, 27 new), applied to `tools/research/web/h4-explode.html` of the research code (rfwb 5b9c3c4; source sha256 `f1cb312330ea8db24af65d05b3daa4a229c6c300ba6f4c57067eb956abf3b016`).
+- Edits-list sha256 (compact JSON, UTF-8): `160d0a19e98b3d223b6e0154f51ce555c5263816761b8ec5fc7821ff4efe8fd4`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS. A first run on an earlier edit list failed on spelling in text that the edits had not yet reached; the corrected list passed. The British spellings that remain come from the scene data.

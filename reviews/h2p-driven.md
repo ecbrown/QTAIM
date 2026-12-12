@@ -24,3 +24,13 @@
   - All 5 Part-A and 6 Part-B review items resolved; headless sweep across all 149 interactive DOM states (`R = 2.0, 6.0`, strobes `0..13`, driven `0..23`, tunnelling `0..35`, play/pause, 3D toggles) produced `0` exceptions, `0` `undefined`/`NaN`, `0` `-0.00`, `0` `DMN`, and `0` `Eric`.
 
 - **Post-Remediation Audit (`rfwb 698e6b2`):** Converted upstairs `BO` to downstairs `ℒ_BO`, changed volume-integrated Lagrangian symbol `\mathcal{L} = \int` to `L = \int` (`L324`), and updated `#links` to relative site slugs.
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0. This round changed names, terms and spelling only: American spelling (centre, colour, labelled, neighbour, tunnelling), and "atoms in molecules" (AIM) for "QTAIM" where it named the method. No claim, number, equation, opening or framing changed.
+
+- Edits: 15 entries in the page's `edits` list in `site.json` (8 earlier, 7 new), applied to `tools/research/web/h2p-driven.html` of the research code (rfwb 5b9c3c4; source sha256 `cac694ae0b08e484799c0a8c89d8fd4023edd11e6e2c4924040122b039a5412f`).
+- Edits-list sha256 (compact JSON, UTF-8): `691e013449b30f07313de3ab8be05a4a471730ae9a18c59ce6507279d5e0f68a`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.

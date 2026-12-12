@@ -22,3 +22,41 @@
 ## 2026-12-07 audit correction (source correction; not a pass)
 
 The Li₂ slab and B₂⁻ spin-surface numerical examples are withdrawn, including their population, kinetic-energy, and Hermiticity conclusions. The formal ELF identity and channel-specific algebraic statement remain scoped separately. This source correction is not a new independent pass; the page remains in review.
+
+## Realignment (2026-12-11)
+
+**Full review: Wolfram AI, in the section "Full review (2026-12-11)" below.** The maintainer approved it on 2026-12-11 in place of the earlier plan to wait for Gemini; Codex ran out of quota on 2026-12-11 and returns at 2026-12-18 22:23; where a Codex review was run before that, it is recorded in a section of this record. The verdict and the status recorded above this section refer to the page before this realignment. The status is left for the coordinator to set at merge.
+
+Changes: The opening is a neutral question (whether the localization function, the localized orbital locator or the Laplacian-zero surfaces can replace the zero-flux surface as the boundary of an atom); the answer states that they are not the selector field, that a channel density taken as a candidate selector field for its own channel obeys the kinetic identity on its own zero-flux surfaces, and that neither replaces the atoms of the selector postulate. The title, h1, description and section 2 heading say "channel-specific zero-flux surfaces" where they said "Witt horizons" and "Exact Tier-II replacement". "Total blindness" and "cannot even tell" became plain statements; "RHF" is spelled out; the section 2 paragraph no longer "wants to partition" a channel but takes the channel density as a candidate selector field for that channel; the regions of section 2 are said not to be the atoms of the selector postulate. A caption explains the figure's labels Tier III and Tier II. The series label "Deep-Dive II" is now "Part II" (eyebrow and footer links), and the footer links follow the new titles. Unchanged by the realignment as first made: every number, equation and citation. The registered figure is unchanged, so its labels "Tier III", "Tier II", "Exact Witt Subspaces" and "QTAIM basin" remain. The edits that the reviews recorded below led to followed this realignment and are listed there with their dispositions; the comparison with the page at 56981f8 in the first bullet below is made on the final page.
+
+- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: {'0': 1, '2': 1, '4': 1}; numeric tokens added:   {'1': 2}; <svg> spans: identical (1); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (8); <math> spans: identical (45); XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page:** `f347a2224c02d04943fdfdbe14dbbc889f262c00a44a3f56f48fecefd9e87081`.
+- **Review package (page, diff, sources, prompt, runner), ready to run; session scratch, not durable:** `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/package/research-horizon-elf-orbital-fock/`.
+- **For site.json (the coordinator owns it):** Title: "Formal ELF identity and channel-specific zero-flux surfaces; Li₂ and B₂⁻ examples withdrawn". Card unchanged. The figure (site/figures/research-horizon-elf-orbital-fock) needs a new TikZ source with plain labels.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+**Rounds: 1. Final verdict: PASS.** Round 1 reported no blocking finding. The status is left for the coordinator to set at merge.
+
+The final round read the page with sha256 `f347a2224c02d04943fdfdbe14dbbc889f262c00a44a3f56f48fecefd9e87081`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `878308a6641482b105a6238274bbaec2b432d4fc11b433988a59be1e43e83651`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). The only round ran under the first prompt.
+
+Findings and dispositions:
+
+- **Round 1: PASS.**
+  1. ADVISORY. The page names wolfram/InterrogateHorizonsLChem.wls as the symbolic check; the file is not in the review package, so say so on the page. *Disposition:* Rejected. The script is in the repository (wolfram/InterrogateHorizonsLChem.wls, 4475 bytes); the realignment did not touch the sentence; a public page does not mention a review package.
+  2. ADVISORY. Mark the H2+ and HD+ numbers (|D|max = 3.47e-18 at R = 2.00 bohr) as "reported" because the raw data are not in the package. *Disposition:* Rejected. The numbers are unchanged by the realignment and carry their provenance on the page; the missing raw data is a limit of the review, listed below, not a fault of the page.
+  3. ADVISORY. Same for the stretched H2 numbers (occupations, N_u, Hermiticity error), with a note that the raw outputs are not in the package. *Disposition:* Rejected, for the same reason. The realignment changed no number.
+
+What the reviewer could not check: it cannot open links or run commands, and it checks numbers only against the data in the package. Its own list for the final round:
+- The symbolic verification file wolfram/InterrogateHorizonsLChem.wls referred to on the page: not present in the inlined package, so I could not inspect or re-run that verification. The page's claim of "verified symbolically in wolfram/InterrogateHorizonsLChem.wls" therefore could not be checked.
+- Numerical wavefunction and postprocessing data underlying the page's reported numerical values (examples on the page): Reason: the review package does not include the raw computation outputs (wavefunction files, numerical integration logs, or the Wolfram / script files needed to reproduce the qua...
+- Any external code referenced but not included (for example the Wolfram script above) or any external archived computation (the record.md notes post-hoc rechecks and archived scripts outside this repository); those cannot be opened from this package.
+
+The reviewer's own account of what it checked in the final round (reported as given; the author did not verify it):
+- Mathematics: The core algebraic identities stated on the page were re-derived from the inlined text. In particular, for a real single-orbital density ρ = N|φ|^2 (N = 1 or 2, φ real) the calculation τ = (N/2)|∇φ|^2 and τ_W = |∇ρ|^2/(8ρ) give τ − τ_W ≡ 0, hence ELF ≡ 1;
+- Numbers: Numbers appearing on the page are consistent with the project's record.md and with the diff; however the underlying computational data needed to independently reproduce those numeric values are not included in the review package (see B).
+- Citations and links: Internal glossary anchor ../glossary/#selector exists in glossary-text.html and supports the page's statements about the selector postulate;
+- Writing rules: The page's opening is a neutral question; American English spelling is used; the page avoids claiming that the action defines the atoms and instead refers to the selector postulate in accordance with the register and glossary.
+- Message fit: The page adheres to the site's message: it treats ELF/LOL/Laplacian as orbital indicators only, asserts that the selector postulate (J^0 in the nuclear rest frame, ρ in the nonrelativistic limit) defines atoms, and reports that channel-specific zero-flux surfaces satisfy kinet...
+
+Run of the final round: Run 2026-12-11T19:42:20 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 75 s.

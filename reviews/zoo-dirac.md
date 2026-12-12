@@ -185,3 +185,13 @@ the errors by a factor of four at those nodes. The producer's finest
 step was `0.000625 bohr` with maximum relative error `1.39e-6` at the
 sampled checkpoints. The property input JSON SHA-256 is
 `ae7ab00f4124d00b736ee3d4237fb7ff1a24630a607bfff65c7b44190344ee7c`.
+
+## Realignment (2026-12-11)
+
+The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
+
+- **Changes:** "catalogue" became "catalog" (the meta description and four sentences), "source-labelled" became "source-labeled", and "archived QTAIM bond paths" became "archived AIM bond paths".
+- Not changed: the page script (`dirac-zoo.js`) still shows "catalogue" and "unlabelled" in a few messages, and the pinned data files carry the same spelling; they are outside the page source. "Stock QTAIM" (the library) keeps its name.
+- **sha256:** before this realignment `41e0c2fef3ee50ec6de8fd884cdedae563b4f280197a30b6495716089aec0c04`; after `2855d2004030086d881a54571e86d63c84ba4964cbfc06d3c51d3d9d1131e23b`.
+- Self-checks before submission: the preview build reports 0 problems; no pinned drawing was edited; American spelling (an en_US and en_GB dictionary comparison and a stem search); no "wall"; no quotation; no numeric token differs between the old and the new text.
+- quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS, for sha256 `2855d2004030086d881a54571e86d63c84ba4964cbfc06d3c51d3d9d1131e23b`. The changes are names, spellings and the title suffix only; the agent confirmed that the diff changes no claim, number, equation, opening or framing, that names follow the standard, that the spelling is American, and that the page builds with 0 problems.

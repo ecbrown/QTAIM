@@ -28,28 +28,33 @@ Each link carries one status: **proved** (a Lean theorem, named, under the hypot
 2. **What the derivation leaves out** (section 4). The setting of chapter 8 keeps the electron's phase and kinetic terms
    in the nonrelativistic limit and the Coulomb interaction in eliminated form. It prescribes the potentials. It drops
    the field's own term, Maxwell's equations with the matter current as source, the nuclear kinetic terms and every
-   spin term. The field section keeps the external field in the force and the virial but not in the energy, and
-   carries no flux of the field. *Argued, from the printed equations. The works that section cites are unchecked.*
+   explicit spin term. The field section keeps the external field in the Hamiltonian, the force and the virial, but defines
+   the atomic energy by the total virial, which does not give the potential energy of the external field, and it carries no
+   flux of the field. *Argued, from the printed equations. The works that section cites are unchecked.*
 3. **Put back, the terms give balance laws for every region** (section 5.2): charge; momentum, with the quantum stress
    and the Maxwell stress; energy, with the Poynting flux; the virial. *Proved in Lean for solutions of the coupled
    equations on boxes at rest (hypotheses in section 5.2). For moving and curved regions, argued for Dirac–Maxwell; for the
    nonrelativistic Laplacian representative the moving-region variation is proved (section 5.4).*
-4. **The regional action selects no region** (sections 5.3 and 5.4). Its first variation is the flux of the boundary
-   current through the lateral boundary. The first-order Dirac density vanishes on shell; the field density
-   (E² − B²)/8π does not. A surface is stationary under every displacement only if E² = B² at each of its points. For the
-   Maxwell stress alone the free-boundary condition has no solution where the field is not null. *The Dirac part is
-   proved on boxes. The rest is argued.*
+4. **The regional action selects no region in the cases examined** (sections 5.3 and 5.4). Its first variation is the flux
+   of the boundary current through the lateral boundary. The first-order Dirac density vanishes on shell; the field density
+   (E² − B²)/8π does not. A surface is stationary under every displacement only if the complete on-shell density vanishes
+   on it: for the field term alone, or where the nuclear terms vanish on the surface, only if E² = B² at each of its points.
+   For the symmetric Maxwell stress alone the free-boundary condition has no solution where the field is not null. No
+   general impossibility theorem for the full action is claimed. *The Dirac part is proved on boxes. The rest is argued.*
 5. **A constant known exactly** (section 6). For hydrogen in a uniform field 𝓔 the atomic energy of the field section
    sums to −1/2 + (27/4)𝓔², and the energy is −1/2 − (9/4)𝓔² through second order. *Derived; checked in exact
    arithmetic.*
 6. **The selector** (section 7). A first-order boundary rule that is covariant and built from one scalar field has the
-   zero-flux condition of the gradient of that field as its flux condition, and a covariant scalar condition on the normal
-   can only prescribe the angle to the gradient (both proved). That only the right angle determines the atom is argued. A
-   conserved current cannot define atoms (proved for tame fields). The scalar is the source of Gauss's law in the rest
-   frame of the nuclei, J⁰ = ψ†ψ. That choice is the selector postulate: motivated, not derived. The determination
-   theorem fixes the basins up to sets of zero volume (proved, under stated hypotheses).
-7. **The limit c → ∞** (section 8). J⁰ tends to the electron density ρ, and its basins to Bader's atoms where the
-   critical points stay nondegenerate. *Expected, not shown.*
+   zero-flux condition of the gradient of that field as its flux condition wherever its scalar multiplier is nonzero, and a
+   covariant scalar condition on the normal depends only on the field, the size of its gradient and the angle to the
+   gradient (both proved). That only the right angle determines the atom is argued, under the restrictions of section 7.2.
+   The current of a stationary state is divergence free, and a divergence-free tame flow has no basin of positive volume,
+   so it cannot define atoms (proved). The scalar is the source of Gauss's law in the rest frame of the nuclei,
+   J⁰ = ψ†ψ. That choice is the selector postulate: motivated, not derived. The determination theorem fixes the basins up
+   to sets of zero volume (proved, under stated hypotheses).
+7. **The limit c → ∞** (section 8). For states whose momenta stay bounded as c grows, J⁰ tends to the electron density ρ.
+   That the basins tend to Bader's atoms needs more than convergence of the gradients and nondegenerate limiting critical
+   points (section 8). *Expected under stronger hypotheses, not shown.*
 8. **The sources** (section 9). In Schwinger's *The Theory of Quantized Fields II* the electromagnetic field has its
    own Lagrange term, and the stress tensor of the coupled system is derived from the action principle. Part *III*
    treats the Maxwell field with a prescribed current. Chapter 8 cites the first paper of the series, which is not
@@ -84,14 +89,14 @@ Each link carries one status: **proved** (a Lean theorem, named, under the hypot
 
 | Source | Form | Page map |
 |---|---|---|
-| Bader (1990) | scan, 446 pages | as in section 2.1 of the chapter 8 document; equations are cited "(8.xxx), p. N" |
+| Bader (1990) | scan, 446 pages; its title page is dated 1994 and its imprint page is absent, so page checks refer to this scan | as in section 2.1 of the chapter 8 document; equations are cited "(8.xxx), p. N" |
 | Greiner and Reinhardt, *Field Quantization* (Springer, 1996) | scan, no text layer | printed page = PDF page − 15 |
 | Bogoliubov and Shirkov, *Introduction to the Theory of Quantized Fields*, 3rd ed. (Wiley, 1980) | scan, no text layer | printed page = PDF page − 17 |
 | Schwinger, *The Theory of Quantized Fields II* | typescript, no date on the pages read | printed page = PDF page − 4 |
 | Schwinger, *The Theory of Quantized Fields III* | typescript, no date on the pages read | printed page = PDF page − 2 |
 
 The files are in `/home/ecbrown/src/rfwb/bibliography/` and were read only. For the two books the equations on Greiner and
-Reinhardt pp. 42, 118, 147, 148 and 151 and on Bogoliubov and Shirkov pp. 18, 48, 69 and 78 were read on the page image;
+Reinhardt pp. 42, 117, 118, 147, 148 and 151 and on Bogoliubov and Shirkov pp. 18, 48, 69 and 78 were read on the page image;
 the other pages were read on OCR text of the scan, which I checked against the structure of each section. For the two
 typescripts the text layer is poor, so every page cited was read on the page image.
 
@@ -114,7 +119,7 @@ Both scripts are Wolfram Language 15, exact, and print PASS or FAIL for each lin
   statements cited. For many electrons the density and current come from a one-particle density matrix with a stated
   positive-energy projector (register C2, E6), which is outside the proofs cited.
 - χ_s, the field of nuclear species s: nonrelativistic, charge Z_s e, mass M_s, spin neglected, a finite charge profile
-  n_s (register C4, C5). Spin and the nuclear magnetic and quadrupole moments add terms of the same kind (site page
+  w_s, fixed and normalized to 1 (register C4, C5); the density of its centers is n_s = |χ_s|². Spin and the nuclear magnetic and quadrupole moments add terms of the same kind (site page
   `lchem`).
 - A_μ, the electromagnetic potential, a dynamical field.
 
@@ -126,7 +131,9 @@ Both scripts are Wolfram Language 15, exact, and print PASS or FAIL for each lin
     ℒ_n  = Σ_s { χ_s† (iħ ∂_t − Z_s e φ̄_s) χ_s − (ħ²/2M_s) | (∇ − i (Z_s e/ħc) Ā_s) χ_s |² }
     ℒ_EM = −(1/16π) F_μν F^μν = (E² − B²)/8π
 
-Here φ̄_s and Ā_s are the potentials averaged over the nuclear charge profile n_s (register C5). In three-vector form
+Here φ̄_s = w_s ∗ φ and Ā_s = w_s ∗ **A** are the potentials averaged over the nuclear charge profile w_s (register C5). The time
+derivative of χ_s in ℒ_n is symmetrized as the electron's is: χ_s†iħ∂_tχ_s stands for (iħ/2)(χ_s†∂_tχ_s − ∂_tχ_s†χ_s), which
+differs from the one-sided form by the imaginary term (iħ/2)∂_t n_s and makes ℒ_n real. In three-vector form
 the electron term is
 
     ℒ_e = ψ†(iħ∂_t + eφ)ψ − ψ†[ cα·π + β m c² ]ψ,       π = −iħ∇ + (e/c)A,
@@ -153,12 +160,13 @@ Varying ψ̄, χ_s* and A_ν gives
 
     Dirac:    (iħcγ^μD_μ − mc²) ψ = 0     ⇔     iħ∂_tψ = [ cα·π + βmc² − eφ ] ψ
     nuclei:   iħ∂_tχ_s = [ (−iħ∇ − (Z_s e/c)Ā_s)²/2M_s + Z_s e φ̄_s ] χ_s
-    Maxwell:  ∂_μ F^{μν} = (4π/c) J^ν,      J^ν = −e c ψ̄γ^νψ + Σ_s Z_s e (c n_s, j_s),
+    Maxwell:  ∂_μ F^{μν} = (4π/c) J^ν,      J^ν = −e c ψ̄γ^νψ + Σ_s Z_s e (c w_s∗n_s, w_s∗j_s),
 
-with n_s = |χ_s|² and **j**_s = (ħ/M_s) Im[χ_s†(∇ − i(Z_s e/ħc)Ā_s)χ_s], smeared by n_s. In the rest frame of the nuclei the
+with n_s = |χ_s|² and **j**_s = (ħ/M_s) Im[χ_s†(∇ − i(Z_s e/ħc)Ā_s)χ_s], smeared by the fixed profile w_s: the nuclear sources are
+ρ_n = Σ_s Z_s e (w_s∗n_s) and **J**_n = Σ_s Z_s e (w_s∗**j**_s). In the rest frame of the nuclei the
 ν = 0 component of the Maxwell equation is Gauss's law,
 
-    ∇·E = 4π ρ_tot,       ρ_tot = −e ψ†ψ + Σ_s Z_s e n_s,
+    ∇·E = 4π ρ_tot,       ρ_tot = −e ψ†ψ + Σ_s Z_s e (w_s∗n_s),
 
 whose electron part is −e J⁰ with J⁰ = ψ̄γ⁰ψ = ψ†ψ. Section 7.3 uses this.
 
@@ -169,20 +177,20 @@ Greiner and Reinhardt use rationalized Lorentz–Heaviside units with c = 1 ("in
 
 | Item | Greiner and Reinhardt (1996) | Bogoliubov and Shirkov (1980) | Here |
 |---|---|---|---|
-| Dirac Lagrangian | (5.3), p. 118, and the symmetrized (5.28), p. 120: ℒ = ψ̄(iγ^μ∂_μ − m)ψ | (7.27), p. 69: ℒ = (i/2)(ψ̄γ^n∂_nψ − ∂_nψ̄γ^nψ) − mψ̄ψ | ℒ_e |
+| Dirac Lagrangian | (5.3), p. 117, and the symmetrized (5.28), p. 120: ℒ = ψ̄(iγ^μ∂_μ − m)ψ | (7.27), p. 69: ℒ = (i/2)(ψ̄γ^n∂_nψ − ∂_nψ̄γ^nψ) − mψ̄ψ | ℒ_e |
 | Vanishes on shell | p. 118: ℒ = 0 for solutions; "what matters is not the numerical value of the action but rather its response to variations" | p. 69: "reduces to zero if the functions ψ and ψ̄ occurring in it satisfy the field equations" | Lean `Bridge.lagrangian_zero_of_diracAt` |
 | Maxwell Lagrangian | (6.27), p. 146: ℒ = −¼F_μνF^{μν} − j_μA^μ; (6.8a), p. 142: F_μνF^{μν} = −2(E² − B²) | (5.13), p. 48: ℒ = −¼H_klH^{kl}, with the tensor H_kl of (5.1), p. 45 | ℒ_EM = −F²/16π |
 | Minimal coupling | Exercise 6.2, (1) and (3), p. 151: ℒ = ψ̄(iγ^μ∂_μ − m)ψ − ¼F_μνF^{μν} − eψ̄γ^μψA_μ; D_μ = ∂_μ + ieA_μ | (8.11), p. 78: D_n = ∂_n − ieA_n; (8.15): ℒ_int = eψ̄γ^nψA_n; total Lagrangian (8.16), p. 79 | D_μ with q in place of e |
 | Canonical tensor | (2.59), p. 43; Dirac (5.14), p. 119; coupled system, Exercise 6.2, (4) to (5c), p. 151 | (2.9) and (2.10), p. 19; Dirac (7.28), p. 70 | section 3.5 |
-| Symmetrized (Belinfante) tensor | Example 2.1, pp. 47 to 49; field, (6.39) and (6.40), p. 147 | not given: pp. 20 and 48 treat only integral quantities | section 3.5 |
-| Energy density, Poynting vector | (6.41) and (6.42), p. 148 | not given | section 3.5 |
+| Symmetrized (Belinfante) tensor | Example 2.1, pp. 47 to 49; field, (6.39) and (6.40), p. 147 | not given: p. 20 says that only integral quantities matter; p. 48 gives the tensor and the densities of the Lagrangian (5.12), not of the gauge-invariant (5.13), and leaves the difference aside | section 3.5 |
+| Energy density, Poynting vector | (6.41) and (6.42), p. 148 | (5.14), p. 48: T⁰⁰ and T^{0α} of the Lagrangian (5.12), not the customary expressions in E and B; no Poynting vector in the pages read | section 3.5 |
 
 The two books put the charge into the covariant derivative with opposite signs. This document follows Greiner and
 Reinhardt, with the charge q of the field quantum in place of e.
 
 Conversion to Gaussian units: multiply the potentials and fields by √(4π) and divide the charges, with the charge densities
 and currents, by √(4π). The product qA is unchanged, so the minimal coupling is unchanged, and −¼F² becomes −F²/16π. The identity F_μνF^{μν} = −2(E² − B²) holds in
-every system of units, so ℒ_EM = (E² − B²)/8π. Restoring ħ and c in the Dirac term gives ℒ_e of section 3.2. *Argued;
+the Lorentz–Heaviside and in the Gaussian normalizations used here, so ℒ_EM = (E² − B²)/8π. Restoring ħ and c in the Dirac term gives ℒ_e of section 3.2. *Argued;
 the identity is checked in `lchem-to-selector-identities.wls`.*
 
 ### 3.5 The energy–momentum tensor of the coupled system and the field's stress
@@ -206,7 +214,7 @@ gives the gauge-invariant, symmetric
 with energy density T⁰⁰ = ½(E² + B²) and momentum density **p** = **E**×**B** ((6.41) and (6.42), p. 148, without the source
 terms). The page calls the apparent violation of gauge invariance for a prescribed source "no reason for concern" because
 the system is open, and says that "gauge invariance is restored if the source is included in the system" (p. 148). The
-symmetrized matter tensor with covariant derivatives is not written in the pages read; the Lean module `DiracStress`
+symmetrized matter tensor with covariant derivatives is not written in the pages read; the Lean namespace `DiracStress`
 states it (`Π^sym` below).
 
 The spatial part of this tensor is minus the Maxwell stress:
@@ -225,15 +233,18 @@ so that ∂_t g_i − ∂_j T_ij = −(ρ**E** + **J**×**B**/c)_i (`Maxwell.mom
 
 Bogoliubov and Shirkov, p. 20, say that they are interested only in integral dynamic quantities such as P, and that the
 local structure of the tensor, "not even unique" in their presentation, matters only in a theory that includes gravity.
-On p. 48 the local tensor of the gauge-invariant Lagrangian (5.13) is said to "fall outside the framework of this
-presentation". Section 9 returns to this.
+On p. 48 they write the energy–momentum tensor and the densities (5.14) of the Lagrangian (5.12), which differs from the
+gauge-invariant (5.13) by a gauge-fixing term that drops out, integrated over space-time, when the Lorentz condition holds. They
+note that its local quantities do not agree with the usual gauge-invariant expressions, that the differences are divergences
+which, with the field equations and the Lorentz condition, contribute nothing to the dynamic characteristics, and that "this
+question falls outside the framework of this presentation". Section 9 returns to this.
 
 ### 3.6 Limits
 
 **Clamped nuclei.** Let M_s → ∞ with the nuclear fields localized at fixed positions **R**_s. The terms ℒ_n are replaced
 by a prescribed source,
 
-    ℒ_ext = −ρ_n φ + (1/c) J_n·A,       ρ_n = Σ_s Z_s e n_s(r − R_s),   J_n = 0 for nuclei at rest.
+    ℒ_ext = −ρ_n φ + (1/c) J_n·A,       ρ_n = Σ_s Z_s e w_s(r − R_s),   J_n = 0 for nuclei at rest.
 
 This is the clamped model (register C6). It is not the term-by-term limit of ℒ_n as M_s → ∞: on shell ℒ_n tends to zero with
 1/M_s (section 5.3), and ℒ_ext does not vanish.
@@ -242,8 +253,10 @@ This is the clamped model (register C6). It is not the term-by-term limit of ℒ
 instantaneous charge density, and "this instantaneous Coulomb potential obviously no longer plays the role of a dynamical
 degree of freedom of the theory" (Greiner and Reinhardt, p. 145, eq. (6.26)). The longitudinal part of the field energy
 then gives the Coulomb interaction of the charges, ½∫∫ j₀j₀′/(4π|x − x′|) in Lorentz–Heaviside units (7.129a), p. 201.
-So the term −V̂Ψ*Ψ of chapter 8, (8.100), p. 376, is the field's own term and the coupling with the longitudinal field
-eliminated. The local form and the eliminated form of the electrostatic density differ by a divergence. With
+So, for the c-number charge distribution of one electron field, the term −V̂Ψ*Ψ of chapter 8, (8.100), p. 376, is the field's
+own term and the coupling with the longitudinal field eliminated. For many electrons the pair operator Σ_{i<j}e²/|r_i − r_j| of
+(8.226), p. 410, needs a stated prescription (the pair density, with the self-interaction removed), which the c-number
+elimination does not supply and this document does not state. The local form and the eliminated form of the electrostatic density differ by a divergence. With
 ∇²φ = −4πρ_c,
 
     (1/8π)|∇φ|² − ρ_c φ = −½ ρ_c φ + (1/8π) ∇·(φ∇φ),
@@ -252,7 +265,7 @@ so their integrals over a region differ by (1/8π)∮φ∇φ·**n** dS. *Derived
 divergence freedom appears for the matter terms (sections 4 and 5.4), and the site's local three-dimensional
 interacting-quantum-atoms energy keeps the local form.
 
-**c → ∞, A → 0, φ slaved.** The result is ℒ_BO, the clamped-nucleus Lagrangian of the site pages and of `CONVENTIONS.md`
+**c → ∞, A → 0, φ slaved.** The result, for the c-number description, is ℒ_BO, the clamped-nucleus Lagrangian of the site pages and of `CONVENTIONS.md`
 (principle 7, section 2).
 
 ## 4. What the derivation leaves out, term by term
@@ -268,13 +281,13 @@ response, (8.219) to (8.278), pp. 408 to 422.
 |---|---|---|---|
 | Electron phase term ψ†iħ∂_tψ | kept, as (iħ/2)(Ψ*Ψ̇ − Ψ̇*Ψ), (8.100), p. 376 | kept, (8.210), p. 404 | nothing to restore |
 | Electron kinetic term cα·π, first order | replaced by its nonrelativistic limit, the second-order density −(ħ²/2m)Σ∇_iΨ*·∇_iΨ, (8.100); on shell it is the divergence −(ħ²/4m)Σ∇²(Ψ*Ψ), (8.104) and (8.105), p. 378: a representative | kept with π̂ = p̂ + (e/c)**A**, (8.208) and (8.227); the on-shell value (8.214), p. 405 | first-order Dirac density, which vanishes on shell (section 5.3) |
-| Rest energy βmc², spin, and its reductions (Zeeman, spin–orbit, Darwin, mass–velocity) | dropped: a spin-free Ψ, no spin term in (8.100) | dropped: none in (8.226), p. 410; the magnetic statement of p. 422 assumes a real zero-order state | the Dirac term (section 3.2) |
+| Rest energy βmc², explicit spin couplings, and their reductions (spin Zeeman, spin–orbit, Darwin, mass–velocity) | dropped: no spin-dependent term in (8.100); Ψ keeps its spin coordinates, which are summed (p. 378) | dropped: none in (8.226), p. 410; the magnetic statement of p. 422 assumes a real zero-order state | the Dirac term (section 3.2) |
 | Coupling of the electron current to A_μ | absent (no field) | prescribed: the terms in **A** and φ of (8.209), p. 404; **A** and φ are given functions, not varied | the coupling in ℒ_e, with A_μ dynamical (section 5.1) |
 | Electron–electron interaction through the field | kept only as the instantaneous Coulomb potential in V̂, (8.100); transverse exchange (Gaunt, Breit) and retardation dropped | the same: Σ_{i<j}e²/\|r_i − r_j\| in (8.226) | the field term and the coupling (section 3.6) |
 | Electron–nucleus interaction | in V̂ | in V̂ with fixed nuclear positions **X**_α, (8.226) | the coupling to the nuclear charge density (section 3.3) |
 | Nuclear kinetic and phase terms ℒ_n | dropped: clamped nuclei | dropped. The nuclear repulsion and Σ_α Z_α eφ(**X**_α) stay as constants in (8.226); (8.250), p. 416, assumes "no external mechanical forces act on the nuclei" | ℒ_n (section 3.2) |
-| Nuclear charge profile, spin, moments | dropped: point nuclei | dropped: point nuclei, (8.226) | register C5 |
-| The field's own term −F²/16π | dropped: (8.100) has no field term; the Coulomb field appears only eliminated, inside V̂ | dropped: the action (8.210) has no field term and only Ψ is varied, (8.218), p. 406 | ℒ_EM (section 5) |
+| Nuclear charge profile, spin, moments | dropped: point nuclei | dropped: point nuclei, (8.226) | the finite profile w_s of section 3.1 (register entry C5) |
+| The field's own term −F²/16π | dropped: (8.100) has no field term; the Coulomb field appears only eliminated, inside V̂ | dropped: the action (8.210) has no field term; the potentials are not varied, but Ψ, Ψ* and the constrained boundary of the subsystem are, (8.218), p. 407 | ℒ_EM (section 5) |
 | Maxwell's equations with the matter current as source; the field's momentum, energy, stress and Poynting flux | absent | absent from the force, the virial and the energy, (8.238) to (8.250): the forces are those on the electrons; no Maxwell stress crosses the atomic boundary and no field momentum or energy lies inside the atom | the balance laws of section 5.2 |
 | Radiative terms, positive-energy projector | outside ℒ_chem as written (register D3, D4, C2) | the same | not put back; see section 10 |
 
@@ -285,8 +298,8 @@ response, (8.219) to (8.278), pp. 408 to 422.
    first-order Dirac density is zero on shell, not a divergence, and the field's own term, which is absent here, is what
    remains on shell with the field dynamical (section 5.3).
 2. Section 8.5 treats the external field as prescribed in the force and the virial, where the potentials enter the
-   operators: (8.238) to (8.248). It does not carry the field into the energy: (8.249) takes the virial for the potential
-   energy, and (8.250) asserts that the atomic energies add to ⟨Ĥ⟩. Section 6 shows that the second fails on hydrogen.
+   operators: (8.238) to (8.248). It does not give the energy of the external field: (8.249) takes the total virial, which includes the virial of
+   the external force, for the potential energy, and (8.250) asserts that the atomic energies add to ⟨Ĥ⟩. Section 6 shows that the second fails on hydrogen.
 3. The flux that section 8.5 keeps is the flux of the matter current: the current **J** and ρ**A** in (8.230), the stress σ and
    the terms in **A****J** + **J****A** and ρ**AA** in (8.239). These hold for every region, and the chapter 8 document
    (section 5.9) records the point that this flux is a balance law and does not select the boundary. The flux the section
@@ -298,7 +311,7 @@ response, (8.219) to (8.278), pp. 408 to 422.
 
 ### 4.2 The works that section 8.5 cites
 
-Section 8.5.4 ends with the sentence "The reader is referred to recent work (Laidig and Bader 1990; Keith and Bader 1993;
+Section 8.5.4 states "The reader is referred to recent work (Laidig and Bader 1990; Keith and Bader 1993;
 Bader and Keith 1993) for the application of these ideas" (p. 422, PDF 436). The references are J. Chem. Phys. 93, 7213
 (1990), 99, 3669 (1993) and 99, 3683 (1993). None is local. The site page on H₂⁺ in a field (`h2p-ab`) records the second
 from a bibliographic record as a mapping of induced current topologies, and the third from an abstract as a partition of
@@ -315,7 +328,7 @@ section puts the omitted terms in only in part, is checked here against the book
   (Greiner and Reinhardt, Exercise 6.2, (2a) and (2b), p. 151). Proved for the Dirac part: `Bridge.diracOp_of_diracAt` (the
   atomic-unit Dirac equation at a point gives the covariant equation with charge −1), and for the variational
   structure `Action.linearised_eq`, `Action.linearised_eq_divergence`, `Action.eq_zero_of_test_pairing` and
-  `Action.diracAction_derivative_test` (on a box, the linearised Lagrangian is the two equations contracted with the
+  `Action.diracAction_derivative_test` (on a box, the linearized Lagrangian is the two equations contracted with the
   variation plus the divergence of the boundary current; for a compactly supported test variation the boundary
   current drops out). The fixed-box statements that the action is exactly quadratic along an affine trial variation are in
   `DiracActionVariations.lean` (`Action.diracActionPath_expansion` and the following).
@@ -345,16 +358,17 @@ region form proved for the coupled equations.
 
 | Law | Local form | Proved in Lean | Other regions |
 |---|---|---|---|
-| Charge | ∂_t n + ∇·**j** = 0, n = ψ†ψ, **j** = cψ†**α**ψ | `Maxwell.electron_source_continuity`, `Maxwell.source_continuity`; the content of a uniformly translating box changes at the flux of v n − **j**: `Open.dirac_charge_balance_translating_box` | argued: the transport theorem for smooth moving images of boxes is proved (`OpenAtom.total_derivative_at_time`); its composition with the Dirac–Maxwell local laws is not written in Lean |
+| Charge | ∂_t n + ∇·**j** = 0, n = ψ†ψ, **j** = cψ†**α**ψ | `Maxwell.electron_source_continuity`, `Maxwell.source_continuity`; the content of a uniformly translating box changes at the flux of v n − **j**: `Open.dirac_charge_balance_translating_box` | argued: the transport theorem for smooth moving images of boxes is proved (`OpenAtom.total_derivative_at_time`; integrals on the box with the signed Jacobian as weight, section 5.4); its composition with the Dirac–Maxwell local laws is not written in Lean |
 | Momentum, matter | ∂_t g_m,i + ∂_j Π_ij = f_i, f the force density of the potentials on the electron field | `DiracStress.matter_force_box`, `matter_static_traction`, `matter_force_box_symmetric`; the canonical and symmetrized momenta differ by half the face flux of the spin density: `DiracStress.box_momentum_difference` | argued |
 | Momentum, field | ∂_t g_i − ∂_j T_ij = −f_i, f the force density on all sources | `Maxwell.momentum_balance`, `Maxwell.force_balance_box`, `Maxwell.static_force_box` | argued |
-| Momentum, matter and field | ∂_t(g_m + g)_i + ∂_j(Π^sym − T)_ij = −f^ext_i | `DiracStress.total_momentum_symmetric`, `total_force_box`, `total_force_box_static_charge` (a prescribed static nuclear charge), `coupled_with_free_sources` | argued |
+| Momentum, matter and field | ∂_t(g_m + g)_i + ∂_j(Π^sym − T)_ij = −f^ext_i | `DiracStress.total_momentum_symmetric`, `total_force_box`, `total_force_box_static_charge` (a prescribed static nuclear charge) | argued |
 | Energy | ∂_t(u_m + u) + ∇·(**S**_m + **S**) = −**J**_ext·**E** | `DiracStress.total_energy_canonical`, `total_energy_symmetric`, `matter_energy_box`; `Maxwell.poynting_theorem`, `Maxwell.poynting_box` | argued |
-| Virial | d/dt of ∫**x**·(total momentum) = ∫[−**x**·f^ext + u_m − c²ψ†βψ + u] − ∮x_i(Π^sym − T)_ij n_j | `DiracStress.matter_virial_box`, `total_virial_box` | argued |
+| Virial | d/dt of ∫**x**·(total momentum) = ∫[−**x**·f^ext + u_m − m c²ψ†βψ + u] − ∮x_i(Π^sym − T)_ij n_j | `DiracStress.matter_virial_box`, `total_virial_box` | argued |
 | Angular momentum | moment of the momentum law, with the orbital and spin fluxes | `DiracStress.matter_torque_box_canonical`, `matter_torque_box_symmetric`, `total_torque_box` | argued |
 
 Here Π^sym is the symmetrized matter stress, T the Maxwell stress, and f^ext the Lorentz force density of the external
-(clamped nuclear) charge. In words, for a box at rest the momentum of matter and field together changes at minus the force
+(clamped nuclear) charge. With free external sources the coupled equations restrict nothing
+(`DiracStress.coupled_with_free_sources`, which is an existence statement and no balance law). In words, for a box at rest the momentum of matter and field together changes at minus the force
 on the external charges minus the flux of Π^sym − T through the faces.
 
 **Moving boundaries.** For a region Ω(t) whose boundary has normal velocity v_n each region form gains the convective flux of
@@ -381,20 +395,20 @@ flux through its boundary.
 
 ### 5.3 The regional action under variations
 
-For a region 𝒲 = Ω(t) × [t₁, t₂] the regional action is S[𝒲] = ∫_𝒲 ℒ_chem d⁴x. Three variations matter. The statuses in the
+For a region 𝒲 = Ω(t) × [t₁, t₂] the regional action is S[𝒲] = ∫_{t₁}^{t₂}dt ∫_{Ω(t)} ℒ_chem d³x, that is c⁻¹∫_𝒲 ℒ_chem d⁴x with x⁰ = ct. Three variations matter. The statuses in the
 table are those of this document; the text follows.
 
 | Variation | Result | Status |
 |---|---|---|
-| The fields, at a fixed region | end-point generators plus the flux of a boundary current through the lateral boundary. Dirac part: (i/2)(ψ̄γ^μη − η̄γ^μψ)n_μ. Field part: −(1/4π)F^{μν}δA_ν n_μ | Dirac part proved on boxes: `Action.regional_action_identity_box`. Field part argued |
+| The fields, at a fixed region | end-point generators plus the flux of a boundary current through the lateral boundary. Dirac part: (iħc/2)(ψ̄γ^μη − η̄γ^μψ)n_μ. Field part: −(1/4π)F^{μν}δA_ν n_μ | Dirac part proved on boxes: `Action.regional_action_identity_box`. Field part argued |
 | The region, at fixed fields on shell | ∮ ℒ_shell δn dS, the shape derivative. Matter: 0 for the first-order Dirac density. Field: (E² − B²)/8π | Dirac part proved: `Bridge.lagrangian_zero_of_diracAt`, `Action.regional_action_derivative_of_vanishing`. The rest argued |
 | The region and the fields together | the natural boundary condition T^μ_ν n_μ = 0 | argued |
 
 **Fields varied at a fixed region.** For ψ a solution and η a variation, the derivative of the regional Dirac action along
 ψ + εη over a family of regions that is continuous in measure and has a box at ε = 0 is the flux of the boundary current
-(i/2)(ψ̄γ^μη − η̄γ^μψ) through the faces: `Action.regional_action_identity_box`. For η a symmetry generator the boundary
-current is the Noether current (`Action.boundaryCurrent_generator`), and the identity is the balance law of section 5.2 for
-that symmetry. The nonrelativistic Laplacian representative has the same structure over moving and deforming regions
+(iħc/2)(ψ̄γ^μη − η̄γ^μψ) through the faces: `Action.regional_action_identity_box`. For η = −iχ with χ = Gψ for a generator G (the phase
+generator is G = 1), the boundary current is ½(ψ̄γ^μχ + χ̄γ^μψ) (`Action.boundaryCurrent_generator`, for any χ); that for a symmetry
+generator the identity is the balance law of section 5.2 is argued, not proved. The nonrelativistic Laplacian representative has the same structure over moving and deforming regions
 (section 5.4: `OpenAtom.hasDerivAt_actionK_on_solution`). Schwinger's principle has the same form: the action is stationary "with respect to variations of the dynamical
 variables in the interior of the region defined by σ₁ and σ₂", and the surface terms give the generators there (Schwinger II,
 p. 7). The field part of the boundary current is the flux of F^{μν}δA_ν. *Argued.*
@@ -414,18 +428,20 @@ proved on paper there and counted as argued here (section 2.2).* On shell:
   deformation of every region, so it selects none.
 - The field density is ℒ_EM = (E² − B²)/8π, gauge invariant and a bulk density.
 - The nuclear density. For dynamical nonrelativistic nuclei ℒ_n on shell is −(ħ²/4M_s)∇²n_s in the gradient form of the kinetic
-  term, because Re[χ*D²χ] + |Dχ|² = ½∇²|χ|² for a real potential (checked in exact arithmetic); it is the same divergence as
+  term, because Re[χ*D²χ] + |Dχ|² = ½∇²|χ|² for a real potential (checked in exact arithmetic; ℒ_n is real with the symmetrized time derivative of section 3.2); it is the same divergence as
   Bader's electron density (chapter 8 document, fact T1), and it vanishes for the Laplacian form. For nonrelativistic
   electrons with the same gradient form, the sum over all species is the flux of the mass-weighted density Γ_MC of the site
   page `lchem`; for the Dirac electron the electron term is zero. For clamped nuclei the nuclear part is
-  −ρ_nφ + **J**_n·**A**/c, supported on the nuclei, and it is zero on a surface that misses them. *Argued.*
+  −ρ_nφ + **J**_n·**A**/c, supported on the nuclear charge distributions, and it is zero on a surface that misses their support. *Argued.*
 
-The shape derivative of the field term is the surface integral of (E² − B²)/8π times the displacement. It is nonzero for every
+The shape derivative of the complete on-shell density is the surface integral of that density times the displacement; the Dirac
+part is zero, and the field term is (E² − B²)/8π. The nuclear terms, where they do not vanish on the surface, add to it. The field
+term alone is nonzero for every
 displacement of one sign that is supported where E² > B². A displacement that changes sign can leave it unchanged. Stationarity
-needs the derivative to vanish for every displacement, and that requires E² = B² at every point of the surface (for a
-star-shaped surface, the consultation's Corollary of Proposition 8.1). So no surface on which E² > B² at some point is
-stationary. In a molecule without a strong magnetic field the set where E² = B² is small, and no closed surface about a
-nucleus lies in it. *Argued; not a Lean theorem.*
+needs the derivative to vanish for every displacement, and that requires E² = B² at every point of the surface where the
+nuclear terms vanish (for a star-shaped surface, the consultation's Corollary of Proposition 8.1). So no such surface on which
+E² > B² at some point is stationary. In a molecule without a strong magnetic field the set where E² = B² is expected to be
+small, and no closed surface about a nucleus is expected to lie in it; this is not computed here. *Argued; not a Lean theorem.*
 
 **The region and the fields varied together.** If the surface is an unknown, varied with the fields, the natural boundary
 condition is the vanishing of the normal energy–momentum flux, T^μ_ν n_μ = 0. The tensor is the one whose Noether form appears
@@ -440,12 +456,18 @@ pp. 14 and 15). Two statements from the consultation, section 8, argued and not 
   that is not proved. The consultation also notes that the natural boundary condition of the first-order Dirac action under
   free variation of ψ on the surface is ψ̄γ·**n** = 0, which forces ψ = 0 there (unreviewed).
 
+Both statements concern the symmetric stress. The condition that follows from the coordinate variation involves the canonical
+tensor, whose normal flux differs from that of the symmetric tensor by a Belinfante term, and independent variations of the fields
+and of the shape on the boundary give conditions on the field momenta and on ℒ itself. That the free-boundary conditions of the
+full action imply the symmetric condition is not shown: it depends on the admissible boundary variations, which would have to be
+specified. The obstruction is therefore argued only for the symmetric stress.
+
 ### 5.4 What the action does and does not do
 
 The action supplies the field equations, the generators, and through Noether's theorem the balance laws of section 5.2, for
 every region (for the nonrelativistic Laplacian representative the moving-region form is proved:
-`OpenAtom.hasDerivAt_actionK_on_solution`, the fifth result below). It supplies no condition on the region. Five results fix
-this in Lean:
+`OpenAtom.hasDerivAt_actionK_on_solution`, the fifth result below). In the cases examined it supplies no condition on the region;
+five results fix this in Lean for the matter representatives, and the argued shape derivative of section 5.3 adds the full action:
 
 - On a fixed region of finite positive volume a constant added to the Lagrangian density sets the regional value to any given
   number. In positive dimension the constant is a divergence, and it changes no field variation on the fixed region. Variations
@@ -455,10 +477,12 @@ this in Lean:
   The first-order Dirac density vanishes (`Bridge.lagrangian_zero_of_diracAt`), so every region has the regional value zero.
 - On a periodic line model, zero net flux holds for regions that contain no peak and zero flux at both ends holds for a region with a
   peak on its boundary: `Determination.netFlux_zero_not_unique`, `Determination.pointwise_flux_zero_boundary_peak`.
-- For the gradient representative of the Schrödinger density the first variation over any family of regions is the current
-  flux plus a quarter of the variation of the net flux, and the zero-flux requirement enters only through a constraint on the
-  family: `OpenAtom.variation_eq_current_add_net_flux`, `OpenAtom.variation_is_current_iff`
-  (chapter 8 document, sections 5.2 and 5.3).
+- For the stationary functional G(Ω) = ∫_Ω[½|∇ψ|² + (V − E)|ψ|²] of the gradient representative of the Schrödinger density (G is
+  minus the stationary regional Lagrangian, and is not the kinetic energy density) the first variation over any family of
+  regions is the current flux plus a quarter of the variation of the net flux, and the zero-flux requirement enters only through a
+  constraint on the family: `OpenAtom.variation_eq_current_add_net_flux`, `OpenAtom.variation_is_current_iff` (chapter 8
+  document, sections 5.2 and 5.3). For the time-dependent action the surface term has minus a quarter:
+  `OpenAtom.surfTerm_eq_current_net_flux`.
 - For the Laplacian representative of the Schrödinger density the time-dependent first variation is proved over any moving
   and deforming image of a box. On a solution it is the change of the content of the generator between the two times, minus the
   time integral of the flux of the generator current, minus the generator carried by the moving boundary. No term in the net
@@ -466,14 +490,16 @@ this in Lean:
   generator for every region and selects none. `OpenAtom.hasDerivAt_actionK_on_solution`, with `OpenAtom.lagK_eq_residuals`
   (ℒ_K = ½(uR_u + vR_v), zero where the Schrödinger equation holds) and `OpenAtom.actionK_displacement_stationary` (a
   displacement of the region alone has derivative zero). One particle, no vector potential. *Not shown:* the converse, many
-  electrons, a vector potential, and basins that move with the state (module `OpenAtomLaplacian`).
+  electrons, a vector potential, and basins that move with the state (module `OpenAtomLaplacian`). The integrals are written on
+  the box with the signed Jacobian as weight; they equal integrals over the image set when the map is injective with a
+  nonnegative Jacobian.
 
 Schwinger's own formalism says that a divergence in the Lagrange function changes only the generators on the end surfaces:
 "any part of δℒ(x), possessing the form of a divergence, contributes only to the generation of unitary transformations on σ₁
 and σ₂" (Schwinger II, p. 6). That is a statement about the whole space between the two surfaces. When the principle is
 applied to a region that has a lateral boundary, as chapter 8 does, the same divergence changes the regional value and the
 boundary terms. Greiner and Reinhardt make the corresponding remark for the Dirac density (Exercise 5.1, p. 121: the two
-forms of the density differ by a four-divergence and "only lead to a surface term in the action integral").
+forms of the density differ by a four-divergence and "only leads to a surface term in the action integral").
 
 ## 6. Hydrogen in a uniform field: the energy partition of section 8.5 fails on an exact constant
 
@@ -511,8 +537,8 @@ to the normalization constant, which is set to zero. Then
 
     E₂ = ⟨ψ₀|z|ψ₁⟩ = −⟨z²(1 + r/2)⟩ = −(1 + 5/4) = −9/4,
 
-with ⟨z²⟩ = ⟨r²⟩/3 = 1 and ⟨r z²⟩ = ⟨r³⟩/3 = 5/2 for the 1s state (⟨rⁿ⟩ = (n + 2)!/2^{n+1}). The induced dipole is
-⟨z⟩ = 2𝓔⟨ψ₀|z|ψ₁⟩ = −(9/2)𝓔, so with ⟨z⟩ = −α𝓔
+with ⟨z²⟩ = ⟨r²⟩/3 = 1 and ⟨r z²⟩ = ⟨r³⟩/3 = 5/2 for the 1s state (⟨rⁿ⟩ = (n + 2)!/2^{n+1}). The induced displacement of the electron is
+⟨z⟩ = 2𝓔⟨ψ₀|z|ψ₁⟩ = −(9/2)𝓔 (the dipole is p_z = −⟨z⟩), so with ⟨z⟩ = −α𝓔
 
     α = 9/2,        E = −1/2 − (α/2)𝓔² = −1/2 − (9/4)𝓔².
 
@@ -521,8 +547,8 @@ F₂ = r²[21 + 45u² + 6r²u² + r(2 + 30u²)]/48 with u = cos θ, fixed by the
 to zero); the solvability of the second-order equation is what gives E₂ = −9/4.
 
 **The source.** No local text I could search states the value 9/2: Bader (1990) chapter 8, Helgaker, Jørgensen and Olsen
-(2000), Dyall and Faegri (2007) and Matta and Boyd (2007) were searched on their text layers, and Greiner and Reinhardt and
-Bogoliubov and Shirkov do not treat the problem. The value is textbook-standard; I give the derivation and claim no
+(2000), Dyall and Faegri (2007) and Matta and Boyd (2007) were searched on their text layers; Greiner and Reinhardt and
+Bogoliubov and Shirkov have no text layer and were not searched for it. The value is textbook-standard; I give the derivation and claim no
 citation tag.
 
 ### 6.4 The kinetic energy and the partition
@@ -553,19 +579,20 @@ term of the energy balance, and the field's own energy would enter as well if th
 system (section 5.2). Here the field is applied from outside, so only V_F enters.
 
 *Derived in exact arithmetic and checked line by line in `lchem-to-selector-hydrogen-stark.wls`, which solves the polynomial
-ansatz for F₁ and F₂ by matching coefficients, verifies both equations in Cartesian coordinates, and prints PASS for the
+ansatz for F₁ and F₂ by matching coefficients, verifies both equations in Cartesian coordinates at exact rational points (a spot check; the coefficient matching gives the
+identities in general), divides expectation values by the norm of the perturbed state, and prints PASS for the
 energy and the polarizability, the virial relation, T, the partition and its ratio −3 to the exact Stark term, and the
 difference −9𝓔².* The statement is about hydrogen. It applies to (8.249) and (8.250) as printed and shows that they cannot
-hold for an arbitrary degree of the external potential. A separate calculation of H₂⁺ from the Dirac solver is planned;
-this document gives no numbers for it.
+hold for an arbitrary degree of the external potential. The molecular case, H₂⁺ with the Dirac solver, is parked in
+`concordance/h2p-stark-epr.md`, not reviewed; this document gives no numbers for it.
 
 ## 7. Forward to the selector
 
 ### 7.1 The gap
 
 Section 5 gives the field equations and the balance laws for every region and no condition on the region. The proved
-obstructions are in section 5.4. The atom needs more than the action: it needs a rule that fixes the regions, and the rule
-must come from outside the action. The structure approved for this is the layered design of `lean/POSTULATES.md`, section S:
+obstructions are in section 5.4. The atom needs more than the action: it needs a rule that fixes the regions, and for the cases
+examined the rule must come from outside the action (a general impossibility theorem for the full action is not claimed). The structure approved for this is the layered design of `lean/POSTULATES.md`, section S:
 layer 0 is a statement about an arbitrary region, with every surface term kept (section 5); layer 1 is a selector, a flow
 built from the state whose basins are the atoms; layer 2 is an instance of a selector.
 
@@ -591,7 +618,10 @@ Parts 1 and 2 explain the *form* of the zero-flux condition. They do not choose 
 HANDOFF Part 11, record two cautions about the statement itself: read literally ("the regions it bounds are fixed") clause (c) is false even for the right angle,
 and on a compact C¹ surface that avoids the critical points of f no angle in (0, π/2], the right angle included, can hold at
 every point. Zero-flux atoms need critical points, edges or unbounded boundaries; the bond critical points on an
-interatomic surface are the first of these.
+interatomic surface are the first of these. The rigidity result of part 3 is stated for two-sided conditions with one continuously
+varying angle, for a class of fields that contains the positive Gaussians, and for regions that contain the peak, have no other peak
+in their closure and have a boundary of class C¹ off a set of zero area; its converse, that the right angle determines the atom,
+rests on the coverage of the determination theorem. The unrestricted classification of local covariant conditions stays open.
 
 ### 7.3 Which scalar: the Maxwell source
 
@@ -623,8 +653,8 @@ sources as separate.
 
 ### 7.4 The determination theorem
 
-Given a selector field the region is determined. In Lean (module `SelectorDetermination`, with the register entries F1, S3 and, for
-J⁰, E2, S2):
+Given a selector field the region is determined. In Lean (module `SelectorDetermination`; register entries: tame fields (F1), coverage by basins (S3) and, for J⁰, the selector
+default (E2) and its regularity (S2)):
 
 - `Determination.mem_iff_mem_basin`: let the field be tame (once continuously differentiable, bounded and Lipschitz on all of
   space), let Ω be an open region that no solution of the gradient flow enters or leaves, a a point of Ω, and P a set of points
@@ -637,8 +667,10 @@ J⁰, E2, S2):
 - For J⁰: `Determination.j0_atom_determined` and `Determination.j0_selector_atom_determined`, for a state whose J⁰ is positive
   almost everywhere, vanishes at infinity and has countably many critical points at positive density, with a tame gradient
   field.
-- Coverage: `Basins.ae_basin_peak`, `Basins.ae_basin_max_of_morse`, `Basins.j0_partition`, `BasinInt.j0_allPeak_partition`;
-  with point singularities `Cusps.atom_partition`.
+- Coverage, in separate regimes: `Basins.ae_basin_peak` (general peaks), `Basins.ae_basin_max_of_morse` (Morse maxima),
+  `Basins.j0_partition` and `BasinInt.j0_allPeak_partition` (J⁰, with every peak, nuclear or not, as a label); with point
+  singularities `Cusps.atom_partition`, which uses a weighted gradient field. The Laplacian theorem of section 7.5 needs
+  integrability of the weighted gradient and of the Laplacian.
 - Zero flux at a regular boundary point is a consequence, not a separate rule: `BasinInt.Invariant.fderiv_boundary_eq_zero`,
   `BasinInt.basin_boundary_gradient_flux_zero`, `BasinInt.j0_basin_boundary_flux_zero`.
 
@@ -663,8 +695,9 @@ With the basins of J⁰ as the regions, the balance laws of section 5.2 are stat
 
 - **Populations.** dN/dt = −∮(**j**·**n** − n v_n) dS (section 5.2), with v_n the normal velocity of the zero-flux surface of
   the selector at that time; for a surface F = 0 it is u_n = −∂_tF/|∇F| (HANDOFF Part 6, "The spacetime Jacobian and moving
-  flux"). Proved for a rigidly translating basin (`BasinInt.hasDerivAt_translating_basin`) and a translating box
-  (`Open.dirac_charge_balance_translating_box`); open for the basin of a general time-dependent state.
+  flux"). Proved for a translating box (`Open.dirac_charge_balance_translating_box`). For a rigidly translating basin only a transport
+  identity for a fixed integrand is proved (`BasinInt.hasDerivAt_translating_basin`: a volume integral at one time, with no current
+  or surface term); the surface form for a basin, and the balance for the basin of a general time-dependent state, are open.
 - **Force and traction.** For a basin that contains external (nuclear) charge, the momentum of matter and field inside it
   changes at minus the force on that charge minus the flux of Π^sym − T through the boundary. The traction on an interatomic
   surface is the quantum stress plus the Maxwell stress. Proved on boxes; argued on a basin; the surface form on a curved
@@ -672,18 +705,27 @@ With the basins of J⁰ as the regions, the balance laws of section 5.2 are stat
 - **Energy.** The energy of an atom is the matter energy plus the field energy (E² + B²)/8π inside it, with the Poynting flux
   through the boundary: argued, from the proved box laws. This is where the energy partition of section 8.5 is replaced
   (section 6).
-- **The virial theorem and L(Ω).** −2K(Ω) = V_b + V_s + V_p + (ħ²/4m)∫_Ω∇²ρ holds for every region, and the last term vanishes
-  for a basin: the chapter 8 document, section 6.3. L(Ω) = 0 for a basin as a volume integral: `BasinInt.basin_integral_laplacian`.
+- **The virial theorem and L(Ω).** In the nonrelativistic setting −2K(Ω) = V_b + V_s + V_p + (ħ²/4m)∫_Ω∇²ρ holds for every
+  region, and the last term vanishes for a basin of ρ: the chapter 8 document, section 6.3. L(Ω) = 0 for a basin of ρ as a volume
+  integral: `BasinInt.basin_integral_laplacian`, under its integrability hypotheses. For Dirac–Maxwell atoms the virial is the coupled
+  virial of section 5.2 (`DiracStress.total_virial_box`, on boxes); no claim is made that the full regional action of a basin of J⁰
+  vanishes, because the electromagnetic density remains.
 - **Additivity.** Atomic properties add over a partition of space: `BasinInt.hasSum_basin_integral`, `Cusps.integral_eq_sum_atoms`.
 - **The response to a field.** The atom is the basin of the selector of the field-dressed state, and the displacement of an
   interatomic surface is a property of that selector, not of the action: the chapter 8 document, section 6.5.
 
 ## 8. The limit c → ∞
 
-Write ψ = (φ_L, η_S) in large and small components. For a positive-energy state η_S ≈ (σ·π/2mc)φ_L, so J⁰ = |φ_L|² + |η_S|²
-= |φ_L|²[1 + O(c⁻²)] and J⁰ tends to the density ρ = |φ_L|² of the nonrelativistic state, normalized to the same number of
-electrons. If ∇J⁰ converges to ∇ρ locally uniformly, zero flux passes to the limit at moving points, and where the critical
-points of ρ stay nondegenerate the ascent basins of J⁰ should tend to those of ρ, which are Bader's atoms.
+Write ψ = (φ_L, η_S) in large and small components. For a state whose momenta stay bounded as c grows (the nonrelativistic
+scaling; a free state with momentum of the order of mc has a ratio of small to large components that does not shrink),
+η_S ≈ (σ·π/2mc)φ_L, so J⁰ = |φ_L|² + |σ·πφ_L|²/(4m²c²) + … and J⁰ tends to the density ρ = |φ_L|² of the nonrelativistic
+state, normalized to the same number of electrons (the relative form |φ_L|²[1 + O(c⁻²)] fails at the nodes of φ_L). If ∇J⁰
+converges to ∇ρ locally uniformly, zero flux passes to the limit at moving points. Convergence of the basins needs more:
+convergence of the gradients does not control the Hessians, and a perturbation such as ρ_ε = e^{−r²}[1 + ε³cos(x/ε²)] has
+gradients that converge uniformly to those of the Gaussian, whose maximum is nondegenerate, while extra maxima appear and the
+central basin is a slab of width of the order of ε². The ascent basins of J⁰ should tend to those of ρ, which are Bader's atoms,
+under stronger hypotheses (convergence of the Hessians, control of the global flow, a stated correspondence of attractors); that is
+not shown.
 
 What is proved (modules `SelectorJ0` and `Bridges`, register S5):
 
@@ -711,8 +753,9 @@ The pages and equations are in sections 3.4 and 3.5. Besides the Lagrangian and 
   its response to variations" (section 5.3).
 - p. 145 and pp. 200 and 201: in the Coulomb gauge the scalar potential is the instantaneous Coulomb potential, not a dynamical
   degree of freedom, and the longitudinal part of the field energy is the Coulomb interaction of the charges (section 3.6).
-- p. 147, eq. (6.34), and p. 148: with the source prescribed, energy and momentum are not conserved ("this violation of energy
-  and momentum conservation is just a consequence of the ansatz which treats j_μ(x, t) as a given function", p. 147), and "in a
+- p. 147, eq. (6.34), and p. 148: with the source prescribed, ∂_μΘ^{μν} = (∂^νj_σ)A^σ, so energy and momentum are not conserved
+  where the source depends on time or position ("this violation of energy and momentum conservation is just a consequence of the
+  ansatz which treats j_μ(x, t) as a given function", p. 147), and "in a
   complete theory the current will be caused by other fields, which also have to be treated as dynamical variables". The same
   remark applies to the prescribed potentials of (8.209).
 - p. 152, eq. (10): the total tensor of the coupled Dirac and Maxwell fields is conserved, canonical or symmetrized.
@@ -724,8 +767,11 @@ The pages and equations are in sections 3.4 and 3.5. Besides the Lagrangian and 
 - Noether's theorem for an arbitrary region: (2.7), p. 18; the tensor (2.9) and the four-vector (2.10), p. 19; the ambiguity by an
   antisymmetric divergence, "this ambiguity does not, however, affect the value of the conserved integrals", p. 19. The
   integral invariants are unaffected; a regional integral is not.
-- The local tensor is outside their framework: p. 20 and p. 48 (section 3.5). A text search of the OCR for Poynting, Belinfante and
-  stress tensor finds nothing. B&S supply no symmetrized tensor, no Maxwell stress and no Poynting vector.
+- The local structure of the tensor is outside their framework: p. 20, and p. 48 on the divergence terms that separate the
+  tensor of (5.12) from the usual gauge-invariant expressions (section 3.5). A text search of the OCR for Poynting,
+  Belinfante and stress tensor finds nothing, which does not establish absence from the whole book. In the pages read B&S give no
+  symmetrized tensor, no Maxwell stress and no Poynting vector; the energy–momentum density they give, (5.14), p. 48, is that of the
+  Lagrangian (5.12), not the customary expression in E and B.
 - For interacting quantized fields the dynamical variables are built from the generalized Hamiltonian, because "we do not have at
   our disposal exact solutions of the equations for the interacting fields, which make the total action of the system as a whole
   an extremum" (p. 417). This document works with c-number fields, as do the Lean statements cited.
@@ -739,11 +785,12 @@ with the footnote "Part I, Phys. Rev. 82, 914 (1951)"). The questions and the an
 
 - p. 36: "The postulate of general gauge invariance motivates the introduction of the electromagnetic field."
 - p. 37, eq. (43): "The addition of the electromagnetic field Lagrange function" is
-  ℒ_emf = ½{J_μ, A_μ} − ¼{F_μν, ∂_μA_ν − ∂_νA_μ} + ¼F_μν² + J̄_μA_μ, with J_μ the current of the charged fields and J̄_μ an
+  ℒ_emf = ½{j_μ, A_μ} − ¼{F_μν, ∂_μA_ν − ∂_νA_μ} + ¼F_μν² + J_μA_μ, with j_μ the current of the charged fields and J_μ an
   external current. The field's own part is the first-order form −¼{F_μν, ∂_μA_ν − ∂_νA_μ} + ¼F_μν², which becomes −¼F_μνF_μν once
-  F_μν = ∂_μA_ν − ∂_νA_μ (eq. (46)) is used. (Reading of the page image; the symbol J̄ is an overbarred J.)
+  F_μν = ∂_μA_ν − ∂_νA_μ (eq. (46)) is used. (Reading of the page image: the charged-field current is a lowercase j and the external current a capital J, whose top stroke is
+  the one of the capital J of the angular momentum tensor on p. 17.)
 - p. 38: "One obtains the following field equations on varying F_μν and A_ν in the complete Lagrange function", (46) and (47):
-  F_μν = ∂_μA_ν − ∂_νA_μ and ∂_νF_μν = J_μ + k_μ + J̄_μ.
+  F_μν = ∂_μA_ν − ∂_νA_μ and ∂_νF_μν = j_μ + k_μ + J_μ.
 - p. 40: "the electromagnetic field and charged fields are not kinematically independent. This is evidently an aspect of the gauge
   invariance that links the two types of fields."
 
@@ -756,8 +803,8 @@ with the footnote "Part I, Phys. Rev. 82, 914 (1951)"). The questions and the an
   δW₁₂ = ∫(dx)[δℒ + (∂_μδx_ν)T_μν]. The tensor (20) carries the canonical terms, spin terms and a divergence term.
 - p. 17: for plane space-like surfaces the displacements are translations and rotations, and the associated operators are the
   energy-momentum vector P_ν = ∫dσ_μ T_μν and the angular momentum tensor.
-- p. 39, eq. (49): "The tensor T_μν is now obtained as" T_μν = … + ½{F_μλ, F_νλ} − ½{J_μ, A_ν} − J̄_μA_ν, "where … stands for (20), but with
-  ℒ the complete Lagrange function". Eq. (50): the divergence ∂_μT_μν = ½(χB∂_νξ + ∂_νξ Bχ) + A_μ∂_νJ̄_μ, which is nonzero only
+- p. 39, eq. (49): "The tensor T_μν is now obtained as" T_μν = … + ½{F_μλ, F_νλ} − ½{j_μ, A_ν} − J_μA_ν, "where … stands for (20), but with
+  ℒ the complete Lagrange function". Eq. (50): the divergence ∂_μT_μν = ½(χB∂_νξ + ∂_νξ Bχ) + A_μ∂_νJ_μ, which is nonzero only
   through the gradients of the prescribed sources.
 
 So in this paper the field's own Lagrange term and the stress tensor of the coupled charged-field and electromagnetic system are part
@@ -770,14 +817,16 @@ is not part of this formalism, and the extension to it is chapter 8's (register 
 - p. 4: "We shall approach the general problem of coupled fields through the simpler situation presented by a single field which is
   externally perturbed. In this paper we illustrate the treatment of a Bose-Einstein system by discussing the Maxwell field with a
   prescribed electric current. A succeeding paper will be devoted to the Dirac field."
-- p. 10: "We shall now discuss the Maxwell field under the influence of a prescribed current distribution." The field equation is
-  ∂_νF_μν = J_μ (p. 12).
-- pp. 4 and 17: the energy-momentum vector enters as the generator of translations of the space-like surface, eq. (1), and its
-  eigenvalues are found for the photon field, eq. (29); for a static current the energy of the field-current system comes from the
-  vacuum amplitude (p. 18).
+- p. 10: "We shall now discuss the Maxwell field under the influence of a prescribed current distribution J_μ(x)." The field
+  equation is ∂_νF_μν = J_μ (p. 12).
+- pp. 4 and 17: the energy-momentum vector P_μ generates the translation of the space-like surface (p. 4, in the display
+  δ_ε(γ′σ₁|γ″σ₂) = i(γ′σ₁|P_μδε_μ|γ″σ₂), which has no number); eq. (1) gives the finite translation, (γ′σ₁|γ″σ₂) = δ(γ′, γ″)
+  exp(iP′_μX_μ), and with it (ς′σ₁|ς″σ₂) = Σ_γ′ (ς′|γ′) exp(iP′_μX_μ)(γ′|ς″); its eigenvalues are found for the photon field,
+  eq. (29); for a static current the energy of the field-current system comes from the vacuum amplitude (p. 18).
 
-In the pages read, III does not write the stress tensor of the field or of a coupled system. It treats the electromagnetic field with
-the current prescribed, which is the setting of (8.209).
+In the pages read, III does not write the stress tensor of the field or of a coupled system. It treats a dynamical electromagnetic
+field driven by a prescribed current. Bader's (8.209) is a different external-source setting: the potentials, not the current, are
+prescribed, and the matter state is dynamical.
 
 ### 9.5 What the sources show about the formalism chapter 8 builds on
 
@@ -786,7 +835,8 @@ the current prescribed, which is the setting of (8.209).
    treatment of the electromagnetic field with a prescribed current, as a step to coupled fields.
 2. **Chapter 8 applies the principle to a matter field with prescribed potentials.** Its regional action (8.110) and (8.111), pp. 379 to
    380, and (8.209) and (8.210), p. 404, contain the Schrödinger density only. Its only stress tensor is that of the Schrödinger field,
-   (8.176), p. 396. The field's own term and stress of the formalism it cites are not carried into the regional action.
+   (8.176), p. 396. The field term and the coupled stress displayed in Schwinger II are absent from these regional equations; whether they occur in
+   Schwinger I, the paper Bader cites, is unchecked.
 3. **Chapter 8 says that its development "follows closely that given by Schwinger (1951)"** (p. 369, PDF 381), and ends by quoting
    Schwinger (1951) on "a general theory of quantum field dynamics" (p. 424). The references are Schwinger, Phys. Rev. 82, 914
    (1951), and Yourgrau and Mandelstam (1968), cited on pp. 422 and 424 for the history of the action principle and for its
@@ -803,8 +853,10 @@ the current prescribed, which is the setting of (8.209).
 ### 10.1 What the four sources changed
 
 1. Section 3 now cites its forms to primary pages: the Dirac and Maxwell densities with minimal coupling, the canonical tensor of
-   the coupled system, its Belinfante form, the Maxwell stress and the Poynting vector (Greiner and Reinhardt; Bogoliubov and Shirkov
-   give the densities and the canonical tensor and none of the rest).
+   the coupled system (Greiner and Reinhardt, Exercise 6.2), the Belinfante construction (Example 2.1) and its result for the field,
+   the energy density and the momentum density ((6.39) to (6.42)). The spatial Maxwell stress is derived here from (6.40), and the
+   symmetrized matter tensor of the coupled system is not printed in the pages read. Bogoliubov and Shirkov give the densities, the
+   canonical tensor and, on p. 48, the tensor of the Lagrangian (5.12), and none of the rest.
 2. The statement that the Dirac density vanishes on shell, and that this has no consequence for the equations of motion, is now
    in two textbooks (Greiner and Reinhardt, p. 118; Bogoliubov and Shirkov, p. 69), beside the Lean theorem.
 3. Schwinger's formalism in II contains the field's own term and the stress tensor of the coupled system. They are absent from
@@ -822,8 +874,9 @@ the current prescribed, which is the setting of (8.209).
 3. **The surface law.** Parts 1, 2 and 4, and the matter side of part 5, are proved in Lean. Part 3 (rigidity) is argued, in HANDOFF
    Part 11 and the consultation; next in Lean are the two counterexamples, the bridge lemma (pointwise zero flux implies invariance,
    not yet in the repository) and the combined statement, for the maintainer's approval. The choice of f in part 5 is a postulate.
-4. **The shape derivative and the free boundary in Lean.** The statements of section 5.3 about E² = B² on the surface, the
-   invertibility of the Maxwell stress where the field is not null, and the necessary condition det τ = 0 are argued. The
+4. **The shape derivative and the free boundary in Lean.** The statements of section 5.3 about E² = B² on the surface (where the
+   nuclear terms vanish), the invertibility of the symmetric Maxwell stress where the field is not null, and the necessary condition
+   det τ = 0 are argued; that the free-boundary conditions of the full action imply the symmetric condition is not shown. The
    star-shaped formula (Proposition 8.1) is proved on paper in the consultation, and the identities of Proposition 8.2 are
    checked in its scratch Lean file, which is not in the repository and is not reviewed. For the total Dirac–Maxwell stress no
    pointwise obstruction is known.
@@ -842,8 +895,8 @@ the current prescribed, which is the setting of (8.209).
    is not available for interacting quantized fields.
 10. **The energy of an atom in a field.** Section 7.5 states the energy balance on boxes. An atomic energy computed from it, on the
     basins of the selector, is reported as computed and not forced to add to anything.
-11. **H₂⁺.** A separate agent will repeat the test of section 6 for H₂⁺ from the Dirac solver. It is planned; this document gives
-    no numbers for it.
+11. **H₂⁺.** The molecular case of the hydrogen check of section 6, H₂⁺ in a static field with the Dirac solver, is parked in
+    `concordance/h2p-stark-epr.md`. It is not reviewed and is not part of this document, which gives no numbers for it.
 12. **Approval.** The Lean statements named here are proved. Their approval as headline statements is the maintainer's to record;
     section 7.4 cites the record as it stands.
 
@@ -872,8 +925,64 @@ while `lean/approvals.json` records the approval of 15, 17 and 18 (a bookkeeping
 coordinator); the other concerns the printed sign in (8.265), which the chapter 8 document already reports. Round 4 was a
 focused read of the sentences added since round 3 (section 5.4, fifth result; sections 7.2 to 7.4 and 10.2, after the merge
 of the newer dev-1.11.0, with the new module `SurfaceLawJacobian` in the row for part 4) and of the attributions to the
-primary sources against the author's transcriptions. It put nine claims: PASS, 9 of 9 correct, no finding. No second reader
-has compared the transcriptions with the scans; section 2.3 says which pages the author read on the page image and which on
-OCR text.
+primary sources against the author's transcriptions. It put nine claims: PASS, 9 of 9 correct, no finding. Section 2.3 says
+which pages the author read on the page image and which on OCR text; the transcription check below is the second reading.
 
-Wolfram AI focused second read (2026-12-11): PASS, 9 of 9 claims correct, no finding.
+Transcription check (2026-12-11): Wolfram AI, gpt-5.4, page images. The model read 51 page images of the four sources and of
+Bader (the pages whose transcription I hold; 60 were prepared), 118 items, each against my transcription of the page: 85
+matched, 31 were reported as mismatches, 2 were not on the pages given. gpt-5-mini took the image but the service refused it
+for the token rate limit that the other reviews on the server had used up, so gpt-5.4 read the pages. Twelve items that I had
+altered on purpose (a sign, an equation number, a year, a word) served as controls: gpt-5.4 found 8 of the 11 valid ones,
+gpt-5.2 found all 11 but also reported many of the other items, and gpt-4.1 found about 8 with many further reports. A match
+from the model is therefore weak evidence, and a mismatch is a pointer. I opened the page images for the reports that claimed
+a different symbol, sign, factor, index, number, word or equation number in something that the document states (28 pages in
+all); the reports that only concerned typing or abbreviation (hats, tildes, arguments, indices written for one particle,
+limits of integrals, a quotation that stops before the end of the sentence), or equations that the document does not use,
+were not opened. Three reports were real and are corrected here: equation (5.3) of Greiner and Reinhardt is printed on p.
+117, not on p. 118; on p. 4 of Schwinger III the number (1) belongs to the finite translation, and the infinitesimal relation
+above it has no number; and p. 48 of Bogoliubov and Shirkov writes the energy-momentum tensor of the Lagrangian (5.12), not
+of the gauge-invariant (5.13), and says that "this question falls outside the framework of this presentation". The other
+reports were misreadings by the model of printed or handwritten symbols, which I settled on the page image (for example the
+sign of the source term in (2c), p. 151, the indices of (46) and (47), p. 38, and the order of χ and ξ in (20), p. 14, all of
+which the pages print as I transcribed them), or differences of typing. No verdict of this document changed. After the
+corrections the changed items were read again (19 jobs, 60 items), with the same kind of remaining reports.
+
+Codex review (2026-12-11): Codex (gpt-6-astra, reasoning effort ultra, read-only) read a scratch copy of the package: the
+document and its companion, the scans and page images, my transcriptions and the transcription-check output, the Lean library
+with its annotations and registers, HANDOFF Part 11, the consultation, and the Wolfram scripts with their output. It
+re-derived the verdicts, checked the attributions against the pages and the Lean citations against the source. Verdict:
+CHANGES REQUIRED, 28 blocking findings and 4 non-blocking. I checked each against its evidence, on the page image where it
+concerned a page (Bogoliubov and Shirkov p. 48, Schwinger II pp. 17 and 37 to 39, Bader pp. 406 and 407 and the title page),
+in the annotations and the Lean statements where it concerned a citation, and by my own derivation where it concerned the
+mathematics, and I applied all of them, as the replacement text or in narrower words. What changed: the claims about the full
+action are limited to the cases examined and carry the complete on-shell density, including the nuclear terms; the nuclear
+Lagrangian has a symmetrized time derivative, and the charge profile is separated from the density of the nuclear centers;
+the identification of the Coulomb term of chapter 8 is limited to the c-number elimination; the free-boundary obstruction is
+stated for the symmetric stress only; the surface-law and limit statements carry their restrictions, and a perturbation
+example shows that convergence of the gradients does not give convergence of the basins (checked only qualitatively); the
+Lean citations for the translating basin, the momentum row, the Noether connection and the signed-Jacobian integrals are
+narrowed; the virial bullet of section 7.5 is limited to the nonrelativistic setting; the units are restored (m c² in the
+virial, ħc in the boundary current, the action as a time integral); Schwinger II writes j for the charged-field current and J
+for the external one; the energy-momentum density (5.14) of Bogoliubov and Shirkov is acknowledged; (8.218) is on p. 407; and
+the scan of Bader is the 1994 printing. Codex has not read the revised text: its quota is exhausted until
+2026-12-18 22:23, so a second pass cannot run before then. The Wolfram AI read it (next paragraph).
+
+Focused read of the revised text (2026-12-11): Wolfram AI, gpt-5.4, text only, the first reader of the text that the transcription check and the
+Codex review changed. One request of 11 claims, with the changes since the second read shown word by word: the nuclear terms (the symmetrized time
+derivative, the profile w_s and the density of the centers n_s, the on-shell value), the narrowed claims about the full action and the free boundary
+(including the eigenvalues of the Maxwell stress in Gaussian units), the Lean citations that the Codex review corrected (the variations of the action,
+the balance-law table, the five results of section 5.4, the basins and the surface law), the attributions after correction, the limit c → ∞ with its
+example, the sign of the hydrogen displacement, and the other changes. It had this document, the changes, my transcription of the passages of the four
+sources brought to the page images where the document was corrected (Greiner and Reinhardt p. 117, Bogoliubov and Shirkov p. 48, Schwinger II pp. 37 to
+39, Schwinger III p. 4, Bader's title page and p. 407), the statements (up to `:=`, no proofs) of 49 Lean theorems, the annotations of the cited names,
+`POSTULATES.md`, `GAPS.md`, HANDOFF Parts 11 and 6, the consultation, and the two Wolfram Language checks with their output. Result: 11 of 11 claims
+correct, no finding, VERDICT: PASS. It did not notice a defect that I found while preparing the package and that a separate blind reading of the Lean
+statement confirmed (the model, asked without the document's wording, said that `Action.boundaryCurrent_generator` covers a family of variations
+η = −iχ and not only the phase generator): section 5.3 called η = −iχ "the phase generator", and now says that the statement holds for any χ, with the
+phase generator as χ = ψ. I also found that the paragraph that narrows the free-boundary statements stood between the two statements it concerns, and
+moved it after them. The blind rounds on the Lean statements and on the printed equations of Bader are described in the chapter 8 document, section 10.
+The limits are those given there: the model's recall of subtle errors is weak, it compared the document with my transcriptions and not with the scans,
+and it saw Lean statements and annotations, not the Lean sources. The two changes made after the read (the wording about η = −iχ and the move of the paragraph) are small and have not been
+read by anyone but me.
+
+Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (32 findings), applied; Wolfram AI focused read of the revised text (gpt-5.4, text only) PASS, no finding; Codex has not read the revised text (quota until 2026-12-18 22:23).

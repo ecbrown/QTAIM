@@ -1,10 +1,10 @@
-<title>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector? · QTAIM</title>
+<title>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector? · AIM</title>
 <meta name="description" content="A technical note, every step shown: the factor 1/2 in the map from a 3 by 3 dyadic to a bivector, which conventions fix it, and what no factor can repair." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions and Answers · Geometric Algebra</div>
   <h1>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</h1>
-  <p class="lede">Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
+  <p class="lede">A 3 × 3 matrix M is carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half. The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
 </header>
 
 <section class="prose-sec">
@@ -84,11 +84,11 @@
   <tr><td>product of the two bivectors of section 6: largest coefficient of a product of four unit vectors</td><td class="num">0.25</td></tr>
   <tr><td>the same product: largest of all other coefficients</td><td class="num">0</td></tr>
   </tbody></table>
-  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. Machine-checked versions in Lean are being written under the project’s proof standard and have not been approved, so they are not cited here as proof.</p>
+  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. The Lean module DyadicClifford states the identities of sections 2, 3 and 4 and the three results of section 6 (the square and product of bivectors, the matrix units with their factor one half, and the blind spot of the recovery) as exact algebra over any field in which 2 is invertible, and Lean checks the proofs. None of these statements has been approved under the project’s proof standard, so none is cited here as proof.</p>
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Questions and Answers</span>
+  <span>AIM · Questions and Answers</span>
   <span>Particles in 𝒢<sub>chem</sub> <span>(page currently in review)</span> · Beyond Dyadics <span>(page currently in review)</span></span>
 </footer>
 </main>
