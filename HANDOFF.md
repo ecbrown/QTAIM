@@ -4857,3 +4857,36 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    maintainer on 2026-12-11 ("add it to 1.11 and get crackin"), with the Lean steps of the chapter 8 concordance that
    were only argued; internal research until derived and reviewed.
 9. **The 72-molecule utility benchmark** stays iceboxed (maintainer).
+
+Added 2026-12-12 at the maintainer's request (wording from an outside assistant's review of the First Principles page;
+the statements about the code are to be checked against the repository before work starts):
+
+10. **Correlated 2-RDM chemistry: off-equilibrium barriers, covalency delta(A,B), and dispersion.** The First Principles
+    page restricts K2 and K3 to one-body slice densities (rho, G, j), and its Theorem 1 (the positivity theorem that pins the
+    kinetic density to the gradient form) is proved only for a single real orbital (FP-06, section 11.1 of the page).
+    Working chemistry lives away from equilibrium (transition states, steric compression, post-transition-state
+    bifurcations), where the nuclear Hellmann-Feynman forces F_A are not zero and Bader's virial shortcut
+    E(Omega_A) = -T(Omega_A) no longer holds, so two-body Interacting Quantum Atoms (IQA) and the delocalization index
+    delta(A,B) are required. Work: extend Theorem 1 to natural-orbital one-body density matrices,
+    rho(r) = sum_i n_i |phi_i(r)|^2 (this is also the open many-orbital step recorded on the page), and implement the exact
+    delta(A,B) and surface-closed IQA in libqtaim. Maintainer's note: the single highest-value chemical upgrade remaining.
+    Related item 5 (ports of the delocalization and localization indices from the research code).
+11. **Intrinsic body-frame non-Born-Oppenheimer chemistry (L_chem^MC).** For an isolated unclamped molecule (H2+,
+    tunneling malonaldehyde, proton-coupled electron transfer) the exact laboratory-frame density is translationally
+    invariant: a constant with no critical points. The multicomponent condition grad(Gamma_MC) . n = 0 is currently derived
+    only when the heavy nuclei are clamped or trapped in laboratory coordinates (Table 8.1 of the Bader concordance to be
+    checked). Open: the intrinsic body-frame variational reduction, and the practical question of when a delocalized proton
+    gets its own basin versus a coupled rho_e, rho_p (NEO-type) description. On the First Principles page Gamma_MC is a Red
+    diagnostic with best case Green, because its marks are open, not because it fails.
+12. **Wet, warm, open-bath chemistry (T > 0, solvation, electrochemistry).** Bench chemistry is a mixed thermal or
+    grand-canonical state rho = sum_w p_w |Psi_w><Psi_w| at constant temperature and electrode chemical potential, in a
+    fluctuating solvent, not a zero-temperature pure eigenstate in vacuum. Work: state K1 to K3 directly on the
+    Schwinger-Keldysh or von Neumann density-matrix action, so that K2 and K3 hold for ensemble and open-bath one-body
+    density matrices. This closes the gap between gas-phase quantum mechanics and solution and electrochemical
+    thermodynamics. Related item 7 (the open-system integrator).
+13. **Dynamical cavity QED and topological edge cases in the software.** Polaritonic cavity chemistry (L_chem^PF) sits on
+    the Yellow moving-boundary Maxwell anomaly of FP-43 on the First Principles page, where (E^2 - B^2)/8 pi is not zero.
+    Separately, real chemical species still meet algorithmic refusals (QTAIM_ERR_UNSUPPORTED, QTAIM_ERR_CONVERGE) or
+    uncertified critical-point completeness: electrides and solvated electrons with non-nuclear attractors, cage and ring
+    multicenter complexes without direct pairwise bond paths, and non-star-shaped crescent anions. Related item 3 (the weak
+    cases: tetrahedrane, Li2's non-nuclear attractor, further non-nuclear attractors).
