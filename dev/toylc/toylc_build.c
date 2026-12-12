@@ -60,12 +60,14 @@ static int32_t build_drive(const toylc_params *p, toylc_state *s)
             return TOYLC_EINVAL;
         if (q.kind != TOYLC_DRIVE_ROTATE && isfinite(q.width) && (!(q.width * q.width > 0.0) || !isfinite(q.width * q.width)))
             return TOYLC_EINVAL;
+        /* S acts in a strain only, and u in the other modes: the norm of a field that does not act is no reason to
+         * refuse (its entries must be finite in every mode) */
         double u = norm3(q.u), sn = 0.0;
         for (int k = 0; k < 6; ++k) {
             if (!isfinite(q.S[k])) return TOYLC_EINVAL;
-            sn = hypot(sn, (k < 3 ? 1.0 : 1.41421356237309504880) * q.S[k]);
+            if (q.kind == TOYLC_DRIVE_STRAIN) sn = hypot(sn, (k < 3 ? 1.0 : 1.41421356237309504880) * q.S[k]);
         }
-        if (!isfinite(u) || !isfinite(sn)) return TOYLC_EINVAL;
+        if ((q.kind != TOYLC_DRIVE_STRAIN && !isfinite(u)) || !isfinite(sn)) return TOYLC_EINVAL;
         if (q.kind == TOYLC_DRIVE_SHIFT && !(fabs(q.amp) * u * 0.8577638849607068 / q.width < 0.9)) return TOYLC_EINVAL;
         if (q.kind == TOYLC_DRIVE_STRAIN && !(fabs(q.amp) * sn * (isfinite(q.width) ? 1.2130613194252668 : 1.0) < 0.9))
             return TOYLC_EINVAL;
@@ -272,13 +274,14 @@ int32_t toylc_build(const toylc_params *p, toylc_state *s)
     if (!finite3(p->E) || !isfinite(p->e_polar) || !isfinite(p->e_transfer)) return TOYLC_EINVAL;
     if (!finite3(p->b) || !finite3(p->b_origin) || !isfinite(p->b_dia)) return TOYLC_EINVAL;
     if (!isfinite(p->nl2) || !isfinite(p->nl3) || !isfinite(p->mo_spin) || !isfinite(p->mo_phase)) return TOYLC_EINVAL;
-    if (!(p->vp_smooth >= 0.0) || !isfinite(p->vp_smooth) || !isfinite(p->vp_smooth * p->vp_smooth) ||
-        !isfinite(p->gaunt) || !isfinite(p->breit) || !isfinite(p->etf) || !finite3(p->rot) || !finite3(p->rot_origin))
+    /* vp_smooth is squared where a vector potential acts (add_source checks it there), and a smoothing length where
+     * a Slater function has one (checked below) */
+    if (!(p->vp_smooth >= 0.0) || !isfinite(p->vp_smooth) || !isfinite(p->gaunt) || !isfinite(p->breit) ||
+        !isfinite(p->etf) || !finite3(p->rot) || !finite3(p->rot_origin))
         return TOYLC_EINVAL;
     for (int n = 0; n < 2; ++n) {
         if (p->n_rad[n] > TOYLC_MAX_RADIAL || !finite3(p->X[n]) || !(p->smooth[n] >= 0.0) || !isfinite(p->smooth[n]) ||
-            !isfinite(p->smooth[n] * p->smooth[n]) || !isfinite(p->w_re[n]) || !isfinite(p->w_im[n]) ||
-            !isfinite(p->hf_eps[n]))
+            !isfinite(p->w_re[n]) || !isfinite(p->w_im[n]) || !isfinite(p->hf_eps[n]))
             return TOYLC_EINVAL;
         if (!isfinite(p->quad[n]) || !finite3(p->quad_axis[n]) || !isfinite(p->dip[n]) || !finite3(p->dip_moment[n]))
             return TOYLC_EINVAL;
@@ -292,6 +295,7 @@ int32_t toylc_build(const toylc_params *p, toylc_state *s)
             if ((q->kind != TOYLC_GAUSS && q->kind != TOYLC_SLATER) || !(q->expo > 0.0) || !isfinite(q->expo) ||
                 !isfinite(q->coef))
                 return TOYLC_EINVAL;
+            if (q->kind == TOYLC_SLATER && !isfinite(p->smooth[n] * p->smooth[n])) return TOYLC_EINVAL;
         }
     }
     toylc_state out;
