@@ -10541,3 +10541,306 @@ plain: Let a twice continuously differentiable family of maps Phi(tau, .) of coo
 assumes: A twice continuously differentiable family Phi with Phi(0, xi) = xi; a differentiable field V; the flow equation at every point; zero divergence of V at every point.
 register: F1, F5
 not: That such a family exists; that the maps are injective or onto; that the field is bounded or Lipschitz.
+
+@module QtaimProofs.SurfaceLawRegion
+register: none
+assumes: A real normed space for the definitions of defining function and regular point; coordinate space Fin n -> R, with the Euclidean inner product on gradient vectors, where a statement says so.
+not: That any region has a regular boundary point; any boundary condition at such a point; anything about volumes, flows, peaks or the angle between a normal and a field.
+upstream: Text search of Mathlib v4.36.0 for local defining functions of a region, for regular open sets and for the normal of a hypersurface found nothing. Mathlib's derivative of a function along a line, its slope lemmas and the identification of a derivative with a gradient vector (toDual) are used.
+claim: At a boundary point where a region is locally the negative set of a continuously differentiable function with nonzero derivative, the normal is fixed by the region.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API, following a scratch skeleton of the surface-law rigidity answer; nothing copied from outside the repository)
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt
+plain: Supporting: a function g is a local defining function of the region Ω at the point x when g is continuously differentiable at x, g(x) = 0, and near x the points of Ω are exactly the points where g is negative.
+
+## QtaimProofs.SurfaceLaw.RegularAt
+plain: Supporting: a point x is a regular boundary point of the region Ω when some local defining function of Ω at x has a derivative that is not zero at x.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.eventually_mem
+plain: Supporting: if the derivative at x of a defining function of Ω is negative along a direction v, then x + t v lies in Ω for all small positive t.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.eventually_notMem
+plain: Supporting: if the derivative at x of a defining function of Ω is positive along a direction v, then x + t v lies outside Ω for all small positive t.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.fderiv_eq_smul
+plain: The normal is fixed by the region: if g₀ is a defining function of Ω at x with a nonzero derivative, then the derivative at x of any defining function g of Ω at x is a nonnegative multiple of the derivative of g₀.
+assumes: Two local defining functions of the same region at the same point; the derivative of the second is not zero.
+register: none
+not: That a defining function with a nonzero derivative exists; that the multiple is positive (it is zero when the derivative of g is zero, as at a corner).
+
+## QtaimProofs.SurfaceLaw.egrad
+plain: Supporting: the coordinate gradient of a function on Fin n -> R, read as a vector of Euclidean space.
+
+## QtaimProofs.SurfaceLaw.inner_egrad
+plain: Supporting: the Euclidean inner product of the gradient vector of g at x with a displacement v is the derivative of g at x applied to v.
+
+## QtaimProofs.SurfaceLaw.egrad_eq_zero_iff
+plain: Supporting: the gradient vector of g at x is zero exactly when the derivative of g at x is zero.
+
+
+@module QtaimProofs.SurfaceLawSaturation
+register: none
+assumes: A once continuously differentiable, bounded, Lipschitz field on Fin n -> R (Tame) where a statement names it; Hausdorff measure of the stated dimension for the supremum metric of Fin n -> R, which is Mathlib's metric on that type.
+not: That the boundary of any region is regular off a set of zero area; anything about invariance of regions, basins or atoms; the Euclidean metric (not used and not stated); fields that are not tame.
+upstream: Text search of Mathlib v4.36.0 for products of a Hausdorff-null set with an interval and for the flow of a field carrying a Hausdorff-null set to a null set found nothing: the only product statement is hausdorffMeasure_prod_real, the identification of H^2 on R x R with volume. Used from Mathlib: the Hausdorff measure of a set as a supremum over covers (hausdorffMeasure_apply), the volume of a set of Fin n -> R bounded by the n-th power of its diameter (Real.volume_pi_le_diam_pow), sums of positive tolerances (ENNReal.exists_pos_sum_of_countable) and null singletons (nullSingletonClass_hausdorff). From this repository: the Lipschitz and time bounds of the flow in BasinIntFlow.
+claim: The points whose orbit under a tame flow meets a set of zero (n - 1)-dimensional Hausdorff measure form a set of volume zero.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API, following the covering argument of Lemma 3 in the surface-law rigidity answer; nothing copied)
+
+## QtaimProofs.SurfaceLaw.exists_cover_of_hausdorffMeasure_eq_zero
+plain: A set S of zero d-dimensional Hausdorff measure with d > 0 has, for every r > 0 and every e > 0, a countable cover by sets of diameter at most r for which the sum of the d-th powers of the diameters is less than e.
+assumes: d > 0; a metric space with its Borel sets; S has Hausdorff measure zero of dimension d.
+register: none
+not: Anything for d = 0, where a nonempty set has Hausdorff measure at least one; no converse is stated.
+
+## QtaimProofs.SurfaceLaw.ediam_flow_piece_le
+plain: Let V be a tame field with Lipschitz constant K and norm bound M. The points of the form flow of y at time s, with s in [a, a + rho] and y in a set U of diameter at most rho, form a set of diameter at most (exp(K T) + M) rho, when a and a + rho have absolute value at most T.
+assumes: A tame field on Fin (k + 1) -> R with a Lipschitz constant K and a bound M of its norm; rho at least 0; U of diameter at most rho; the absolute values of a and a + rho at most T.
+register: none
+not: That K and M are the best constants; nothing about volumes.
+
+## QtaimProofs.SurfaceLaw.exists_volume_saturation_le
+plain: For a tame field on Fin (k + 1) -> R and a time bound m there is a constant c > 0 such that: whenever a set S is covered by sets U i of diameter at most rho i, with 0 < rho i at most 1, the set of points whose orbit meets S at a time of absolute value at most m has volume at most c times the sum of the k-th powers of the rho i.
+assumes: A tame field; the cover and the radii as stated. The constant c depends on the field and on m, not on S, the cover or the radii.
+register: none
+not: That such covers exist; anything about sets S of positive Hausdorff measure.
+
+## QtaimProofs.SurfaceLaw.volume_saturation_eq_zero_of_pos
+plain: Let V be a tame field on Fin (k + 1) -> R with k > 0 and let S have zero k-dimensional Hausdorff measure. Then the set of points whose orbit meets S has volume zero.
+assumes: A tame field; k > 0; Hausdorff measure zero of dimension k for S, for the supremum metric.
+register: none
+not: Anything for k = 0 (see volume_saturation_eq_zero); measurability of S is neither assumed nor needed; nothing about invariance of regions.
+
+## QtaimProofs.SurfaceLaw.volume_saturation_eq_zero
+plain: Let V be a tame field on Fin n -> R with n at least 1 and let S have zero (n - 1)-dimensional Hausdorff measure. Then the set of points whose orbit meets S has volume zero. For n = 1 the hypothesis says that S is empty.
+assumes: A tame field; n at least 1; Hausdorff measure zero of dimension n - 1 for S, for the supremum metric.
+register: none
+not: That the singular boundary set of any region has zero area; measurability of S is neither assumed nor needed; nothing about regions, basins or atoms.
+
+## QtaimProofs.SurfaceLaw.volume_saturation_eq_zero_of_countable
+plain: Let V be a tame field on Fin n -> R with n at least 2 and let S be countable. Then the set of points whose orbit meets S has volume zero.
+assumes: A tame field; n at least 2; S countable.
+register: none
+not: Dimension one, which the statement excludes (n at least 2).
+
+## QtaimProofs.SurfaceLaw.setOf_flow_mem_eq_iUnion_image
+plain: Supporting: for a tame field, the set of points whose orbit meets S equals the union, over all times t, of the images of S under the flow map at time t.
+
+
+@module QtaimProofs.SurfaceLawGauss
+register: none
+assumes: Coordinate space Fin n -> R with its supremum norm; the Gaussian with a coefficient A and an exponent a, positive where a statement says so; the Euclidean norm and the Euclidean gradient vector (QtaimProofs.SurfaceLaw.egrad) where a statement says so.
+not: Anything about regions, boundaries, flows of other fields or the angle between a normal and the gradient; that any molecular density is a Gaussian or is tame; the nuclear cusp (a Gaussian has none).
+upstream: Text search of Mathlib v4.36.0 for Gaussian functions found the Gaussian integral, its Fourier transform and Poisson summation (Analysis/SpecialFunctions/Gaussian) and no gradient, critical-set, Hessian or Lipschitz statement for the Gaussian on coordinate space. Mathlib's derivative rules for sums, powers, the exponential and scalar multiples, its mean-value bound for the norm of a derivative and its filter of complements of compact sets are used.
+claim: The Gaussian on coordinate space is smooth and positive, vanishes at infinity, has the origin as its only critical point and only peak, has a tame gradient field, and has a gradient vector that is a negative multiple of the position vector.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.gauss
+plain: Supporting: the Gaussian with coefficient A and exponent a on coordinate space Fin n -> R, the function that sends x to A exp(-(a (x_1^2 + ... + x_n^2))).
+
+## QtaimProofs.SurfaceLaw.gauss_pos
+plain: Supporting: the Gaussian with a positive coefficient is positive at every point.
+
+## QtaimProofs.SurfaceLaw.gauss_contDiff
+plain: The Gaussian is smooth: for every coefficient A, every exponent a and every order m (a natural number, infinity, or the analytic order), it is continuously differentiable of order m on coordinate space.
+assumes: Any real A and a; any smoothness order m.
+register: none
+not: Anything about the values of the Gaussian or its derivatives; positivity needs A > 0 (gauss_pos), decay needs a > 0 (gauss_tendsto_cocompact).
+
+## QtaimProofs.SurfaceLaw.gauss_sumSq_hasFDerivAt
+plain: Supporting: the sum of the squares of the coordinates has, at x, the derivative that sends v to the sum of 2 x_i v_i.
+
+## QtaimProofs.SurfaceLaw.gauss_hasFDerivAt
+plain: Supporting: the derivative of the Gaussian at x is the map that sends v to -a gauss(x) times the sum of 2 x_i v_i.
+
+## QtaimProofs.SurfaceLaw.gauss_fderiv_apply
+plain: Supporting: the derivative of the Gaussian at x along v is -2 a gauss(x) times the sum of x_i v_i.
+
+## QtaimProofs.SurfaceLaw.gauss_gradient_apply
+plain: Supporting: the k-th coordinate of the coordinate gradient of the Gaussian at x is -2 a gauss(x) x_k.
+
+## QtaimProofs.SurfaceLaw.gauss_gradient
+plain: The coordinate gradient of the Gaussian at x is the multiple -2 a gauss(x) of the position vector x.
+assumes: Any real A and a.
+register: none
+not: That the multiple is not zero (that needs A > 0 and a > 0); anything about the Hessian or the flow.
+
+## QtaimProofs.SurfaceLaw.gauss_egrad
+plain: The Euclidean gradient vector of the Gaussian at x is the multiple -2 a gauss(x) of the position vector x, read as a vector of Euclidean space.
+assumes: Any real A and a.
+register: none
+not: That the multiple is not zero (that needs A > 0 and a > 0).
+
+## QtaimProofs.SurfaceLaw.gauss_eq_norm
+plain: The Gaussian is a function of the Euclidean norm: gauss(x) equals A exp(-(a r^2)), where r is the norm of the vector of Euclidean space with the coordinates of x.
+assumes: Any real A and a.
+register: none
+not: Anything about derivatives or critical points.
+
+## QtaimProofs.SurfaceLaw.gauss_norm_sq_le_sum_sq
+plain: Supporting: the square of the supremum norm of a coordinate vector is at most the sum of the squares of its coordinates.
+
+## QtaimProofs.SurfaceLaw.gauss_tendsto_cocompact
+plain: For a positive exponent a and any coefficient A, the Gaussian tends to 0 at infinity: along the filter of complements of compact sets of coordinate space.
+assumes: a > 0; the coefficient A may be any real number.
+register: none
+not: Any rate of decay beyond the bound used in the proof; anything about the gradient.
+
+## QtaimProofs.SurfaceLaw.gauss_criticalSet
+plain: For A > 0 and a > 0, the set of critical points of the Gaussian at which it is positive (QtaimProofs.Basins.criticalSet) is the origin alone.
+assumes: A > 0 and a > 0.
+register: none
+not: That the origin is a maximum (see gauss_peaks); anything about other fields.
+
+## QtaimProofs.SurfaceLaw.gauss_criticalSet_countable
+plain: Supporting: for A > 0 and a > 0, the set of critical points of the Gaussian at which it is positive is countable.
+
+## QtaimProofs.SurfaceLaw.gauss_hessian_mulVec
+plain: The coordinate Hessian of the Gaussian at the origin sends every vector v to -2 a A times v.
+assumes: Any real A and a.
+register: none
+not: The Hessian at any other point.
+
+## QtaimProofs.SurfaceLaw.gauss_zero_mem_peaks
+plain: For A > 0 and a > 0, the origin is a peak of the Gaussian in the sense of QtaimProofs.Basins.peaks: a critical point at which the Gaussian is positive and no direction has positive curvature.
+assumes: A > 0 and a > 0.
+register: none
+not: That the Hessian is nondegenerate as a separate statement, though gauss_hessian_mulVec shows it is -2 a A times the identity.
+
+## QtaimProofs.SurfaceLaw.gauss_peaks
+plain: For A > 0 and a > 0, the origin is the only peak of the Gaussian in the sense of QtaimProofs.Basins.peaks.
+assumes: A > 0 and a > 0.
+register: none
+not: Anything about the basin of the origin.
+
+## QtaimProofs.SurfaceLaw.gauss_mul_exp_neg_le_one
+plain: Supporting: for every real u, u exp(-u) is at most 1.
+
+## QtaimProofs.SurfaceLaw.gauss_abs_mul_abs_le
+plain: Supporting: for any two coordinates of a vector, the product of their absolute values is at most the sum of the squares of all its coordinates.
+
+## QtaimProofs.SurfaceLaw.gauss_field_bound
+plain: Supporting: for A > 0 and a > 0, the largest coordinate in absolute value of the gradient of the Gaussian is at most A (a + 1) at every point.
+
+## QtaimProofs.SurfaceLaw.gauss_field_hasFDerivAt
+plain: Supporting: the gradient field of the Gaussian has, at x, a derivative equal to -2 a gauss(x) times the identity plus the rank-one map that sends v to -2a times the derivative of the Gaussian along v, times x.
+
+## QtaimProofs.SurfaceLaw.gauss_field_fderiv_apply
+plain: Supporting: the derivative of the gradient field of the Gaussian at x, applied to v, is -2 a gauss(x) v plus -2a times the derivative of the Gaussian at x along v, times x.
+
+## QtaimProofs.SurfaceLaw.gauss_field_fderiv_bound
+plain: Supporting: for A > 0 and a > 0, the derivative of the gradient field of the Gaussian at x sends v to a vector whose largest coordinate in absolute value is at most 2 a A (1 + 2 n) times that of v.
+
+## QtaimProofs.SurfaceLaw.gauss_tame
+plain: For A > 0 and a > 0, the gradient field of the Gaussian on coordinate space is tame (QtaimProofs.BasinInt.Tame): once continuously differentiable, bounded, and Lipschitz on all of space.
+assumes: A > 0 and a > 0; the supremum norm on coordinate space.
+register: none
+not: That any other field is tame; the Lipschitz constant 2 a A (1 + 2 n) is a bound, not the best constant.
+
+## QtaimProofs.SurfaceLaw.gauss_egrad_radial
+plain: For A > 0 and a > 0, the Euclidean gradient vector of the Gaussian at every point x is a negative multiple of the position vector of x.
+assumes: A > 0 and a > 0.
+register: none
+not: That the multiple is determined at the origin (there both sides are the zero vector, whatever the multiple).
+
+## QtaimProofs.SurfaceLaw.gauss_egrad_ne_zero
+plain: For A > 0 and a > 0, the Euclidean gradient vector of the Gaussian is not zero at any point other than the origin.
+assumes: A > 0 and a > 0; the point is not the origin.
+register: none
+not: Anything about the origin, where the gradient vanishes.
+
+## QtaimProofs.SurfaceLaw.gauss_norm_egrad
+plain: For A > 0 and a > 0, the Euclidean length of the gradient vector of the Gaussian at x is 2 a gauss(x) times the Euclidean norm of x.
+assumes: A > 0 and a > 0.
+register: none
+not: Anything about the direction of the gradient beyond its length.
+
+## QtaimProofs.SurfaceLaw.gauss_norm_toLp_single
+plain: Supporting: the Euclidean norm of a coordinate vector with a single nonzero entry r is the absolute value of r.
+
+## QtaimProofs.SurfaceLaw.gauss_exists_values
+plain: In positive dimension, for every a > 0, every value s > 0 and every length gamma > 0, some coefficient A > 0 gives a Gaussian that takes the value s at a point of Euclidean norm gamma / (2 a s), where the Euclidean length of its gradient vector is gamma.
+assumes: Dimension at least 1; a, s and gamma positive.
+register: none
+not: That the point is unique (the proof picks one on a coordinate axis); anything about two-center fields.
+
+@module QtaimProofs.SurfaceLawBridge
+register: F1
+assumes: A tame field on coordinate space Fin n -> R (once continuously differentiable, bounded and Lipschitz); defining functions that are continuously differentiable (no second derivative); the hypotheses written in each statement.
+not: That any region has the regularity assumed; that the singular set of a region is small beyond the null saturation that a statement assumes (for a set of zero area, that its saturation by the flow is null is the unproved Lemma 3 of the surface-law rigidity answer); that regions with zero flux exist around a given point or density; anything about the angle between a normal and a field.
+upstream: Text search of Mathlib v4.36.0 for invariance of closed sets under flows (Nagumo, Bony, Brezis), for flow-invariant sets and for tangent cones as used in such theorems found nothing: Mathlib's tangent cones serve the uniqueness of derivatives, and its ODE files have Gronwall estimates, uniqueness and existence for Lipschitz fields. The distance-function argument is written here from Mathlib's one-sided slope comparison (image_le_of_liminf_slope_right_lt_deriv_boundary), infDist, the intermediate value theorem and the mean value inequality, and from this repository's flow of a tame field. Nagumo's invariance theorem for closed sets (Nagumo 1942; Brezis 1970; Bony 1969) is cited from memory and was not checked against the sources.
+claim: Under stated conditions, pointwise zero flux through the regular frontier of a regular open region makes the region invariant under a tame flow, and then it agrees almost everywhere with the basin of its peak.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API, following a scratch outline of the surface-law rigidity answer; nothing copied from outside the repository)
+
+## QtaimProofs.SurfaceLaw.eventually_exp_le
+plain: Supporting: for every real number L and all sufficiently small positive sigma, exp(L sigma) is at most 1 + (L + 1) sigma.
+
+## QtaimProofs.SurfaceLaw.exists_flow_mem_of_isLittleO
+plain: A closed set that the flow of a tame field leaves only to higher order holds the orbit of one of its points for a short time. Let Z be closed and x a point of Z, and let r be positive. Suppose that from every point z of Z within r of x, the point reached after time s has distance at most epsilon s from Z, for every epsilon above zero and all small s above zero. Then for some T above zero the point reached from x at each time t in [0, T] lies in Z.
+assumes: A tame field; a closed set Z through x; the estimate of leaving Z to higher order at the points of Z within r of x.
+register: F1
+not: That the estimate holds for any particular set (the statements after this one derive it for the zero set of a function that the field is tangent to); negative times, which come from applying the statement to the reversed field.
+
+## QtaimProofs.SurfaceLaw.exists_zero_near
+plain: Supporting: let g be differentiable on the ball of radius R about x, with derivative above 1/2 along a fixed direction u at every point of the ball. If y satisfies dist(y, x) + 2 |u| |g(y)| < R, then g has a zero z with dist(z, y) at most 2 |u| |g(y)|.
+
+## QtaimProofs.SurfaceLaw.infDist_flow_le
+plain: Supporting: let g be differentiable on the ball of radius R about x with derivative above 1/2 along a fixed direction u there, and let a tame field V have g'(V w) = 0 at the zero points w of g in the ball. Put Z = the points w with dist(w, x) at most rho and g(w) = 0, where rho is positive and 2 rho < R. From a zero z of g within rho/2 of x, the flow of V reaches in small time s a point at distance at most epsilon s from Z, for each epsilon above zero.
+
+## QtaimProofs.SurfaceLaw.eq_zero_of_mem_frontier
+plain: Supporting: if a function is continuous at a point of the frontier of a set and, near the point, is negative exactly on the set, then the function is zero at the point.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.mem_frontier
+plain: Supporting: a point at which a region has a local defining function with a nonzero derivative lies in the frontier of the region.
+
+## QtaimProofs.SurfaceLaw.IsDefiningAt.flow_mem_frontier
+plain: Local invariance of a regular piece of a frontier. Let g be a local defining function of the region at x with a nonzero derivative, and let a tame field V satisfy g'(V z) = 0 at the frontier points z near x. Then the orbit of x stays in the frontier of the region at all times of small absolute value.
+assumes: A tame field; a defining function that is continuously differentiable at x (no second derivative is used); the tangency g'(V z) = 0 at the frontier points near x.
+register: F1
+not: That the orbit stays in the frontier for all time (the global statements add that the region is open and regular and that the saturation of the singular set is null); that a defining function exists at a given frontier point; any bound on the length of the time interval.
+
+## QtaimProofs.SurfaceLaw.tangent_of_flux
+plain: Supporting: if g is a defining function of Omega at y with a nonzero derivative, and every defining function with a nonzero derivative at a frontier point has zero derivative along V there, then g has zero derivative along V at the frontier points near y.
+
+## QtaimProofs.SurfaceLaw.local_flow_neg
+plain: Supporting: if the orbit of each frontier point outside S stays in the frontier for a short time under the flow of a tame field, the same holds under the flow of the reversed field.
+
+## QtaimProofs.SurfaceLaw.forward_mem
+plain: Supporting: let Omega be open and let the orbit of each frontier point outside S stay in the frontier for a short time. A point of Omega whose orbit never meets S keeps its forward orbit in Omega.
+
+## QtaimProofs.SurfaceLaw.orbit_mem_of_local
+plain: Supporting: under the hypotheses of forward_mem, a point of Omega whose orbit never meets S keeps its whole orbit, forward and backward, in Omega.
+
+## QtaimProofs.SurfaceLaw.flow_mapsTo_closure
+plain: Supporting: under the hypotheses of forward_mem, if the set of points whose orbit meets S has volume zero, every flow map sends the closure of Omega into the closure of Omega.
+
+## QtaimProofs.SurfaceLaw.invariant_closure_of_local
+plain: Supporting: under the hypotheses of forward_mem, if the set of points whose orbit meets S has volume zero, no solution enters or leaves the closure of Omega.
+
+## QtaimProofs.SurfaceLaw.local_of_zero_flux
+plain: Supporting: let the frontier of Omega be regular off S, with zero derivative along V of every defining function with a nonzero derivative at every frontier point. Then the orbit of each frontier point outside S stays in the frontier for a short time.
+
+## QtaimProofs.SurfaceLaw.invariant_closure_of_zero_flux
+plain: Supporting: let V be a tame field and Omega an open set whose frontier is regular off S, with zero flux of V through every defining function with a nonzero derivative at the frontier points. If the points whose orbit meets S form a null set, no solution of x' = V x enters or leaves the closure of Omega.
+register: E1, F1
+
+## QtaimProofs.SurfaceLaw.invariant_of_zero_flux
+plain: Pointwise zero flux on a regular frontier makes a region invariant. Let V be a tame field and Omega a regular open set (the interior of its closure is Omega) whose frontier is regular off a set S: at each other frontier point Omega is locally the negative set of a continuously differentiable function with a nonzero derivative. Let every such defining function have zero derivative along V at every frontier point where its derivative is nonzero, and let the set of points whose orbit meets S have volume zero. Then no solution of x' = V x enters or leaves Omega. Under these conditions it is the converse of Invariant.fderiv_boundary_eq_zero.
+assumes: A tame field; a regular open region; a frontier regular off S with zero flux at its regular points; the null saturation of S, that is, a null set of points whose orbit meets S.
+register: E1, F1
+not: That a region with these properties exists around a point of a given density; that S is small in any other sense (that a set of zero area has a null saturation is not shown here); that the defining functions are twice differentiable (one derivative is enough); anything about the angle between the normal and the field.
+
+## QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux_of_cover
+plain: Supporting: with the hypotheses of invariant_of_zero_flux, a point a of Omega, and a set P of points such that every point of P in the closure of Omega is a and almost every point has a trajectory tending to some point of P, the region Omega and the basin of a agree almost everywhere.
+assumes: As invariant_of_zero_flux, and coverage almost everywhere (register S3).
+register: E1, F1, S3
+not: That any density meets the coverage hypothesis (ae_basin_peak gives it under stated conditions).
+
+## QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux
+plain: A region with zero flux on its regular frontier is the basin of its peak, up to volume zero. Let rho be twice continuously differentiable, positive almost everywhere, vanishing at infinity, with countably many critical points at positive density and with a tame gradient field. Let Omega be a regular open set containing a, whose frontier is regular off a set S, with zero flux of the gradient of rho through every defining function with a nonzero derivative at the frontier points, with the points whose orbit meets S forming a null set, and with no peak of rho other than a in its closure. Then Omega and the basin of a under the gradient of rho agree almost everywhere.
+assumes: A twice continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many critical points at positive density and a tame gradient; a regular open region containing a with zero flux on its frontier regular off S; null saturation of S; no peak other than a in its closure.
+register: E1, F1, S3
+not: That any molecular density meets the hypotheses (point nuclei give cusps that a tame field excludes, F1); that a region with zero flux exists around a given peak (regularity of basin boundaries, F4, is not shown); that a set S of zero area has a null saturation; the nuclear rest frame for moving nuclei.

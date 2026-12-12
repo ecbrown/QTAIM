@@ -147,3 +147,11 @@ import QtaimProofs.SurfaceLawConserved
 import QtaimProofs.AimCurvedGauss
 import QtaimProofs.AimLiouvilleFlow
 import QtaimProofs.SurfaceLawJacobian
+import QtaimProofs.SurfaceLawRegion
+import QtaimProofs.SurfaceLawProfile
+import QtaimProofs.SurfaceLawTransfer
+import QtaimProofs.SurfaceLawSaturation
+import QtaimProofs.SurfaceLawGauss
+import QtaimProofs.SurfaceLawBridge
+import QtaimProofs.SurfaceLawAtom
+import QtaimProofs.SurfaceLawLevel
