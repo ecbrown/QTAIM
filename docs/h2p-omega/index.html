@@ -111,7 +111,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .play:focus-visible { outline: 2px solid var(--cm); outline-offset: 2px; }
 </style>
 <style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
-.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -120,7 +120,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
 .site-crumb a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
@@ -132,8 +132,8 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/h2p-omega/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../ladder/">← Benchmarks and worked examples</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/h2p-omega/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
   <div class="eyebrow">ℒ<sub>BO</sub> plus a field at frequency ω · dynamic dipole response</div>
@@ -185,7 +185,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
     <div id="graph2d"></div>
     <div class="legend">
       <span><b class="disc" style="background:var(--atom)"></b><b class="disc" style="background:var(--cm)"></b>nuclei, each its atom's (3,−3) attractor</span>
-      <span><i style="border-color:var(--atom);border-top-width:5px"></i><i style="border-color:var(--cm);border-top-width:5px"></i>bond path, coloured by basin</span>
+      <span><i style="border-color:var(--atom);border-top-width:5px"></i><i style="border-color:var(--cm);border-top-width:5px"></i>bond path, colored by basin</span>
       <span style="color:var(--charge)">■ (3,−1) bond critical point</span><span>⬚ without the field</span>
     </div>
     <p class="note" id="graph-note"></p>
@@ -343,8 +343,8 @@ function drawChecks() {
 function drawPrior() {
   document.getElementById("prior").innerHTML =
     `<div><b>The split into charge transfer and atomic polarization</b> is Laidig and Bader's (<i>J. Chem. Phys.</i> 93, 7213, 1990 [abstract]), for atomic polarizabilities in static fields. Bader, Keith, Gough and Laidig (<i>Mol. Phys.</i> 75, 1167, 1992 [abstract]) and Ángyán, Jansen, Loos, Hättig and Heß (<i>Chem. Phys. Lett.</i> 219, 267, 1994 [abstract]) continued it, and Hättig, Jansen, Heß and Ángyán (<i>Can. J. Chem.</i> 74, 976, 1996 [abstract]) took distributed polarizabilities to frequency-dependent fields.</div>` +
-    `<div><b>The surface term</b> is where approaches differ. Cioslowski and Stefanov (<i>J. Chem. Phys.</i> 105, 8741, 1996 [abstract]) gave the analytic perturbation theory of atomic zero-flux surfaces. Keith (in Matta &amp; Boyd 2007, §3.6 [read]) obtained surface terms by finite differences of the field, and in het Panhuis, Popelier, Munn and Ángyán (<i>J. Chem. Phys.</i> 114, 9951, 2001 [read]) used unperturbed basins alone. Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; 1990, §8.5 [read]) showed that the zero-flux condition defines atoms in external fields.</div>` +
-    `<div><b>What this page adds:</b> every term is evaluated analytically at each ω, including the surface's normal displacement through the first-order transport ODE (T1). The electron flux through the oscillating surface follows directly, and the ω = 0 limit reproduces exact finite-field differences on the <a href="../h2p-field/">static-field page</a>.</div>`;
+    `<div><b>The surface term</b> is where approaches differ. Cioslowski and Stefanov (<i>J. Chem. Phys.</i> 105, 8741, 1996 [abstract]) gave the analytic perturbation theory of atomic zero-flux surfaces. Keith (in Matta &amp; Boyd 2007, §3.6 [read]) obtained surface terms by finite differences of the field, and in het Panhuis, Popelier, Munn and Ángyán (<i>J. Chem. Phys.</i> 114, 9951, 2001 [read]) used unperturbed basins alone. Bader (<i>J. Chem. Phys.</i> 91, 6989, 1989 [abstract]; 1990, §8.5 [read]) showed that atoms bounded by zero-flux surfaces of ρ obey the atomic action principle in external fields.</div>` +
+    `<div><b>What this page adds:</b> every term is evaluated analytically at each ω, including the surface's normal displacement through the first-order transport ODE (T1). The electron flux through the oscillating surface follows directly, and the ω = 0 limit reproduces exact finite-field differences on the <span class="unlinked" title="in review">static-field page</span>.</div>`;
 }
 
 function render() {
@@ -375,7 +375,7 @@ function useBasis(b) {
     (b === "gauss" ? " — the teaching contrast: Gaussians have no Kato cusp, so no conclusion here rests on them" : "");
   drawChecks(); drawPrior();
   document.getElementById("caveats").innerHTML = S.caveats.map(c => `<li>${c}</li>`).join("") +
-    (b === "gauss" ? "<li>Gaussian basis: no nuclear cusp, and spurious far-tail maxima at long range (R page). Shown beside the exponential results as a lesson; every claim rests on the exponential basis.</li>" : "");
+    (b === "gauss" ? "<li>Gaussian basis: no nuclear cusp, and spurious far-tail maxima at long range (R page). Shown beside the exponential results for comparison; every claim rests on the exponential basis.</li>" : "");
   document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-omega-${b}.json</code> from <code>${S.provenance.computation}</code> (rfwb ${S.provenance.rfwb}), the molecular graph from <code>${S.provenance.static_scene}</code>; drawn by <code>rfwb-views.js</code>. Level: ${S.provenance.level}. Theory: R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford, 1990).</div>`;
   render();
 }

@@ -112,7 +112,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 #graph svg, #graph2 svg { width: 100%; height: auto; display: block; }
 </style>
 <style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
-.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -121,7 +121,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
 .site-crumb a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
@@ -133,8 +133,8 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/toy-harmonic/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../ladder/">← Benchmarks and worked examples</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/toy-harmonic/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
   <div class="eyebrow">rfwb · exact toy · beside “H₂⁺ and HD⁺ at frequency ω” · one dimension</div>
@@ -142,18 +142,18 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
   <p class="lede">A field oscillating at ω drives a harmonic oscillator, and its density moves rigidly: one subsystem, no
     charge transfer, every bit of the response the atom's own polarization. Put two such wells side by side and the
     density splits into two subsystems. The light then moves the particle between them, and that charge transfer
-    resonates at the tunnelling splitting, far below the wells' own frequency: the one-dimensional picture of H₂⁺'s
+    resonates at the tunneling splitting, far below the wells' own frequency: the one-dimensional picture of H₂⁺'s
     charge-resonance transition. Exact: closed forms, parabolic-cylinder functions and spectral elements.</p>
-  <div class="result" id="result"><p>One well: the density moves rigidly and α(ω) = 1/(ω₀² − ω²) exactly; there is no charge transfer because there is one subsystem. Two wells: at ω = 0 the charge transfer is <b>183.907</b> of α = 186.582. It resonates at the tunnelling splitting <b>Δ = 0.042172</b>, 26.9 times below the wells' own frequency.</p></div>
+  <div class="result" id="result"><p>One well: the density moves rigidly and α(ω) = 1/(ω₀² − ω²) exactly; there is no charge transfer because there is one subsystem. Two wells: at ω = 0 the charge transfer is <b>183.907</b> of α = 186.582. It resonates at the tunneling splitting <b>Δ = 0.042172</b>, 26.9 times below the wells' own frequency.</p></div>
 </header>
 
 <section class="panel theory" aria-labelledby="theory-h">
   <h2 id="theory-h">From the Lagrangian to the Subsystems at Frequency ω</h2>
   <p class="note">Lagrangian first. ħ = m = 1; the field adds +F cos(ωt) x to the potential energy.</p>
   <div class="tier"><h3>One Well: The Rigid-Atom Reference<small>the System Is One Subsystem</small></h3>
-    <div class="pair"><div class="col" id="t-a"><div class="ch">The driven oscillator moves rigidly</div><p>The particle's Lagrangian density in the well, with the oscillating field:</p><div class="eq raw">\mathcal{L}=\tfrac{i}{2}(\psi^*\dot\psi-\psi\dot\psi^*)-\tfrac12|\psi'|^2-\bigl(\tfrac12\omega_0^2x^2+F\cos\omega t\,x\bigr)|\psi|^2</div><p>The centre obeys Newton's equation, ẍ_c = −ω₀²x_c − F cos ωt. In the steady state the ground state is carried along unchanged, exactly, at every order in F:</p><div class="eq raw">x_c(t)=-\frac{F\cos\omega t}{\omega_0^2-\omega^2},\qquad \rho(x,t)=\rho_0\bigl(x-x_c(t)\bigr),\qquad \alpha(\omega)=\frac{1}{\omega_0^2-\omega^2}</div></div><div class="col" id="t-b"><div class="ch">No charge transfer</div><p>The density has one maximum and no boundary, so there is one subsystem: the system itself. Its whole response is its own polarization. It is the rigid-atom reference that real atoms are measured against.</p><p>Checked by spectral elements against the closed form: at ω = 0.6, α = 1.5625000000 against 1.5625000000, and ρ₁ differs from the rigid shift ρ₀′/(ω₀² − ω²) by at most 2.8e−12.</p></div></div></div>
+    <div class="pair"><div class="col" id="t-a"><div class="ch">The driven oscillator moves rigidly</div><p>The particle's Lagrangian density in the well, with the oscillating field:</p><div class="eq raw">\mathcal{L}=\tfrac{i}{2}(\psi^*\dot\psi-\psi\dot\psi^*)-\tfrac12|\psi'|^2-\bigl(\tfrac12\omega_0^2x^2+F\cos\omega t\,x\bigr)|\psi|^2</div><p>The center obeys Newton's equation, ẍ_c = −ω₀²x_c − F cos ωt. In the steady state the ground state is carried along unchanged, exactly, at every order in F:</p><div class="eq raw">x_c(t)=-\frac{F\cos\omega t}{\omega_0^2-\omega^2},\qquad \rho(x,t)=\rho_0\bigl(x-x_c(t)\bigr),\qquad \alpha(\omega)=\frac{1}{\omega_0^2-\omega^2}</div></div><div class="col" id="t-b"><div class="ch">No charge transfer</div><p>The density has one maximum and no boundary, so there is one subsystem: the system itself. Its whole response is its own polarization. It is the rigid-atom reference that real atoms are measured against.</p><p>Checked by spectral elements against the closed form: at ω = 0.6, α = 1.5625000000 against 1.5625000000, and ρ₁ differs from the rigid shift ρ₀′/(ω₀² − ω²) by at most 2.8e−12.</p></div></div></div>
   <div class="tier"><h3>Two Wells: Subsystems, and Their Charge Transfer<small>the Boundary at x = 0</small></h3>
-    <div class="pair"><div class="col" id="t-c"><div class="ch">Two wells</div><p>V(x) = ½ω₀²(|x| − a)², with a = 2, has two wells. Its exact states are parabolic-cylinder functions D<sub>ν</sub>(√(2ω₀)(|x| − a)), even ones with ψ′(0) = 0 and odd ones with ψ(0) = 0, at E = ω₀(ν + ½):</p><div class="eq raw">E_0=0.4757094207\ (\text{even}),\qquad E_1=0.5178816973\ (\text{odd}),\qquad \Delta=E_1-E_0=0.04217228</div><p>The ground state's density has attractors at x = ±1.95549 and a boundary at 0. There the particle is classically forbidden, V(0) − E₀ = 1.524291, and ρ″(0) = 4(V − E)ρ = 0.172382.</p></div><div class="col" id="t-d"><div class="ch">At ω = 0.03374: the subsystems' swing</div><p>The first-order density at ω is ρ₁ = 2ψ₀(ψ₊ + ψ₋), with (H₀ − E₀ ∓ ω)ψ<sub>±</sub> = −½(x − ⟨x⟩)ψ₀, solved by spectral elements. The left subsystem's population swings by its basin term and its boundary term:</p><div class="eq raw">\frac{dN_L}{dF}(\omega)=\int_{-\infty}^{0}\rho_1\,dx+\rho_0(0)\frac{dx_b}{dF}=128.9443+1.7697=130.7140</div><div class="eq raw">\alpha(\omega)=\underbrace{511.2196}_{\text{charge transfer}}+\underbrace{6.1464}_{\text{own polarization}}=517.3660</div><p>Two poles: the charge transfer resonates at the tunnelling splitting Δ = 0.042172 (transition dipole -1.9808), and each well's own polarization near its frequency, at 1.1358 (dipole 0.5413).</p></div></div></div>
+    <div class="pair"><div class="col" id="t-c"><div class="ch">Two wells</div><p>V(x) = ½ω₀²(|x| − a)², with a = 2, has two wells. Its exact states are parabolic-cylinder functions D<sub>ν</sub>(√(2ω₀)(|x| − a)), even ones with ψ′(0) = 0 and odd ones with ψ(0) = 0, at E = ω₀(ν + ½):</p><div class="eq raw">E_0=0.4757094207\ (\text{even}),\qquad E_1=0.5178816973\ (\text{odd}),\qquad \Delta=E_1-E_0=0.04217228</div><p>The ground state's density has attractors at x = ±1.95549 and a boundary at 0. There the particle is classically forbidden, V(0) − E₀ = 1.524291, and ρ″(0) = 4(V − E)ρ = 0.172382.</p></div><div class="col" id="t-d"><div class="ch">At ω = 0.03374: the subsystems' swing</div><p>The first-order density at ω is ρ₁ = 2ψ₀(ψ₊ + ψ₋), with (H₀ − E₀ ∓ ω)ψ<sub>±</sub> = −½(x − ⟨x⟩)ψ₀, solved by spectral elements. The left subsystem's population swings by its basin term and its boundary term:</p><div class="eq raw">\frac{dN_L}{dF}(\omega)=\int_{-\infty}^{0}\rho_1\,dx+\rho_0(0)\frac{dx_b}{dF}=128.9443+1.7697=130.7140</div><div class="eq raw">\alpha(\omega)=\underbrace{511.2196}_{\text{charge transfer}}+\underbrace{6.1464}_{\text{own polarization}}=517.3660</div><p>Two poles: the charge transfer resonates at the tunneling splitting Δ = 0.042172 (transition dipole -1.9808), and each well's own polarization near its frequency, at 1.1358 (dipole 0.5413).</p></div></div></div>
 </section>
 
 <div class="controls"><label for="w-slider">Frequency ω <input type="range" id="w-slider" min="0" max="17" step="1" value="4"><output id="w-out">0.03374</output></label></div>
@@ -189,7 +189,7 @@ function theory() {
   T.fill("t-a", "The driven oscillator moves rigidly", [
     "The particle's Lagrangian density in the well, with the oscillating field:",
     M(String.raw`\mathcal{L}=\tfrac{i}{2}(\psi^*\dot\psi-\psi\dot\psi^*)-\tfrac12|\psi'|^2-\bigl(\tfrac12\omega_0^2x^2+F\cos\omega t\,x\bigr)|\psi|^2`),
-    "The centre obeys Newton's equation, ẍ_c = −ω₀²x_c − F cos ωt. In the steady state the ground state is carried along unchanged, exactly, at every order in F:",
+    "The center obeys Newton's equation, ẍ_c = −ω₀²x_c − F cos ωt. In the steady state the ground state is carried along unchanged, exactly, at every order in F:",
     M(String.raw`x_c(t)=-\frac{F\cos\omega t}{\omega_0^2-\omega^2},\qquad \rho(x,t)=\rho_0\bigl(x-x_c(t)\bigr),\qquad \alpha(\omega)=\frac{1}{\omega_0^2-\omega^2}`),
   ]);
   T.fill("t-b", "No charge transfer", [
@@ -205,7 +205,7 @@ function theory() {
     "The first-order density at ω is ρ₁ = 2ψ₀(ψ₊ + ψ₋), with (H₀ − E₀ ∓ ω)ψ<sub>±</sub> = −½(x − ⟨x⟩)ψ₀, solved by spectral elements. The left subsystem's population swings by its basin term and its boundary term:",
     M(String.raw`\frac{dN_L}{dF}(\omega)=\int_{-\infty}^{0}\rho_1\,dx+\rho_0(0)\frac{dx_b}{dF}=${f4(r.basin_term)}+${f4(r.boundary_term)}=${f4(r.dN_left_dF)}`),
     M(String.raw`\alpha(\omega)=\underbrace{${f4(r.charge_transfer)}}_{\text{charge transfer}}+\underbrace{${f4(r.atomic_polarization)}}_{\text{own polarization}}=${f4(r.alpha)}`),
-    `Two poles: the charge transfer resonates at the tunnelling splitting Δ = ${p[0].excitation.toFixed(6)} (transition dipole ${f4(p[0].transition_dipole)}), and each well's own polarization near its frequency, at ${p[1].excitation.toFixed(4)} (dipole ${f4(p[1].transition_dipole)}).`,
+    `Two poles: the charge transfer resonates at the tunneling splitting Δ = ${p[0].excitation.toFixed(6)} (transition dipole ${f4(p[0].transition_dipole)}), and each well's own polarization near its frequency, at ${p[1].excitation.toFixed(4)} (dipole ${f4(p[1].transition_dipole)}).`,
   ]);
 }
 
@@ -241,7 +241,7 @@ function minis() {
   sl.addEventListener("input", () => { iW = +sl.value; out(); theory(); graph(); minis(); });
   out();
   const r0 = D.response[0];
-  document.getElementById("result").innerHTML = `<p>One well: the density moves rigidly and α(ω) = 1/(ω₀² − ω²) exactly; there is no charge transfer because there is one subsystem. Two wells: at ω = 0 the charge transfer is <b>${r0.charge_transfer.toFixed(3)}</b> of α = ${r0.alpha.toFixed(3)}. It resonates at the tunnelling splitting <b>Δ = ${D.tunnelling_splitting.toFixed(6)}</b>, ${(D.poles[1].excitation / D.tunnelling_splitting).toFixed(1)} times below the wells' own frequency.</p>`;
+  document.getElementById("result").innerHTML = `<p>One well: the density moves rigidly and α(ω) = 1/(ω₀² − ω²) exactly; there is no charge transfer because there is one subsystem. Two wells: at ω = 0 the charge transfer is <b>${r0.charge_transfer.toFixed(3)}</b> of α = ${r0.alpha.toFixed(3)}. It resonates at the tunneling splitting <b>Δ = ${D.tunnelling_splitting.toFixed(6)}</b>, ${(D.poles[1].excitation / D.tunnelling_splitting).toFixed(1)} times below the wells' own frequency.</p>`;
   theory(); graph(); minis();
   T.lchem(document.getElementById("lchem"), { e_omega: { state: "here", why: "a field oscillating along the line, dipole approximation, first order" } });
   const lv = D.levels_exact, ls = D.levels_spectral, mxa = Math.max(...D.response.map(r => Math.abs(r.alpha - r.alpha_sum_over_states)));

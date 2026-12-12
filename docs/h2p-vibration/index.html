@@ -106,7 +106,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 #graph2d svg, #pot svg { width: 100%; height: auto; display: block; }
 </style>
 <style>:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
-.site-nav { max-width: 1120px; margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
   border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
 .site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
@@ -115,7 +115,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 .site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
 .site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
 .site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
-.site-crumb { max-width: 1120px; margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
 .site-crumb a { color: var(--cm); text-decoration: none; }
 .site-crumb a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
@@ -127,8 +127,8 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/h2p-vibration/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../ladder/">← Benchmarks and worked examples</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/" aria-current="page">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/h2p-vibration/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../ladder/">← Worked examples and benchmarks</a></div>
 <main>
 <header>
   <div class="eyebrow">rfwb · ℒ<sub>chem</sub> with moving nuclei, adiabatic first cut · approach.md §2.1, milestone 1</div>
@@ -179,7 +179,7 @@ h3.sub { font: 600 15.5px var(--display); margin: 6px 0 0; }
 </section>
 
 <section class="panel"><h2>Checks</h2><div class="tablewrap"><table id="checks"><tbody><tr><th>check</th><th>value</th></tr><tr><td>largest exponent gradient over the 111 distances (each optimized afresh)</td><td class="num">7.7e-8</td></tr><tr><td>distances where the optimizer's own success flag was false (small gradient, flat optimum)</td><td class="num">26</td></tr><tr><td>exponents from three starts at each R, lowest energy kept (the multi-start policy); wins by start</td><td class="num">default 42, scan 2, static 67</td></tr><tr><td>largest energy spread between the starts' optima (hartree)</td><td class="num">1.4e-7</td></tr><tr><td>zero-point width ratio ΔR(H₂⁺)/ΔR(D₂⁺), against the harmonic (μ<sub>D₂⁺</sub>/μ<sub>H₂⁺</sub>)<sup>1/4</sup></td><td class="num">1.19614 vs 1.18906</td></tr></tbody></table></div><p class="note" id="checks-note">The width ratio departs from the harmonic value by the well's anharmonicity. The DVR grid (1294 points, 0.5 to 6 bohr) is checked against exact levels on the <a href="../toy-morse/">Morse oscillator page</a>, which found the first grid's edge at 0.9 bohr cutting into the inner wall. The spline through the 111 distances is not yet convergence-tested; that is open.</p></section>
-<section class="panel"><h2>Where AIM Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>Rovibrational averaging and multicomponent QTAIM.</b> Gharabaghi &amp; Shahbazian (<i>J. Chem. Phys.</i> 146, 154106, 2017 [abstract]) studied rovibrational averaging of QTAIM properties across nuclear wavefunctions. Including the nuclei directly inside the variational action without Born–Oppenheimer leads to Goli &amp; Shahbazian's multicomponent density Γ (2011–2013 [secondhand]; Shahbazian 2024 [read], 2026 [read]), solved in the molecule-fixed frame on the <a href="../h2p-nonbo/">non-Born–Oppenheimer page</a>.</div></div></section>
+<section class="panel"><h2>Where AIM Specialists Have Worked on This</h2><div class="callout" id="prior"><div><b>Rovibrational averaging and multicomponent AIM.</b> Gharabaghi &amp; Shahbazian (<i>J. Chem. Phys.</i> 146, 154106, 2017 [abstract]) studied rovibrational averaging of AIM properties across nuclear wavefunctions. Including the nuclei directly inside the variational action without Born–Oppenheimer leads to Goli &amp; Shahbazian's multicomponent density Γ (2011–2013 [secondhand]; Shahbazian 2024 [read], 2026 [read]), solved in the molecule-fixed frame on the <a href="../h2p-nonbo/">non-Born–Oppenheimer page</a>.</div></div></section>
 <section class="panel"><h2>Caveats</h2><ul class="note" id="caveats" style="margin:0;padding-left:18px;display:grid;gap:5px"><li>Adiabatic first cut: the electron is the clamped-nuclei ground state at each R, with no diagonal Born–Oppenheimer correction and no nonadiabatic coupling. So HD+'s two atoms stay equal here. Their asymmetry, and D's 29.84 cm⁻¹ stronger hold at dissociation, need the exact three-body states (approach.md §2.1).</li><li>The graph drawn for a state sits at ⟨R⟩ and carries the averages ⟨ρ_b⟩ and ⟨∇²ρ_b⟩. No single density has these as a critical point. They are what the vibrating molecule's bond point shows on average.</li><li>Rotation enters only as the centrifugal term J(J+1)/(2μR²), at J = 0 and 10.</li></ul></section>
 <footer id="footer"><div>Scene: <code>scene-vib.json</code> from <code>tools/research/vib_h2p.py</code> (rfwb c0c6e32); sto, n_max = 6, exponents optimized at each R (start interpolated from the R scan). Level: clamped-nuclei potential and atoms along R; nuclear motion by sinc DVR; adiabatic averages.</div></footer>
 </main>
@@ -309,7 +309,7 @@ function render() {
       `<tr><td>largest energy spread between the starts' optima (hartree)</td><td class="num">${Math.max(...P.map(p => p.start_energy_spread)).toExponential(1)}</td></tr>` : "") +
     `<tr><td>zero-point width ratio ΔR(H₂⁺)/ΔR(D₂⁺), against the harmonic (μ<sub>D₂⁺</sub>/μ<sub>H₂⁺</sub>)<sup>1/4</sup></td><td class="num">${(w("H2+") / w("D2+")).toFixed(5)} vs ${((mu["D2+"] / mu["H2+"]) ** 0.25).toFixed(5)}</td></tr>`;
   document.getElementById("checks-note").innerHTML = `The width ratio departs from the harmonic value by the well's anharmonicity. The DVR grid (${S.dvr ? S.dvr.points : "?"} points, ${S.dvr ? S.dvr.rmin : "?"} to ${S.dvr ? S.dvr.rmax : "?"} bohr) is checked against exact levels on the <a href="../toy-morse/">Morse oscillator page</a>, which found the first grid's edge at 0.9 bohr cutting into the inner wall. The spline through the ${S.tables.points.length} distances is not yet convergence-tested; that is open.`;
-  document.getElementById("prior").innerHTML = `<div><b>Rovibrational averaging and multicomponent QTAIM.</b> Gharabaghi &amp; Shahbazian (<i>J. Chem. Phys.</i> 146, 154106, 2017 [abstract]) studied rovibrational averaging of QTAIM properties across nuclear wavefunctions. Including the nuclei directly inside the variational action without Born–Oppenheimer leads to Goli &amp; Shahbazian's multicomponent density Γ (2011–2013 [secondhand]; Shahbazian 2024 [read], 2026 [read]), solved in the molecule-fixed frame on the <a href="../h2p-nonbo/">non-Born–Oppenheimer page</a>.</div>`;
+  document.getElementById("prior").innerHTML = `<div><b>Rovibrational averaging and multicomponent AIM.</b> Gharabaghi &amp; Shahbazian (<i>J. Chem. Phys.</i> 146, 154106, 2017 [abstract]) studied rovibrational averaging of AIM properties across nuclear wavefunctions. Including the nuclei directly inside the variational action without Born–Oppenheimer leads to Goli &amp; Shahbazian's multicomponent density Γ (2011–2013 [secondhand]; Shahbazian 2024 [read], 2026 [read]), solved in the molecule-fixed frame on the <a href="../h2p-nonbo/">non-Born–Oppenheimer page</a>.</div>`;
   document.getElementById("caveats").innerHTML = S.caveats.map(c => `<li>${c}</li>`).join("");
   document.getElementById("footer").innerHTML = `<div>Scene: <code>scene-vib.json</code> from <code>${S.provenance.computation}</code> (rfwb ${S.provenance.rfwb}); ${S.provenance.basis}. Level: ${S.provenance.level}.</div>`;
   render();

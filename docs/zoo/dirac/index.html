@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../../assets/fonts/fonts.css?v=b932d427ce37">
 <title>DIRAC Program Examples in the AIM Zoo</title>
-<meta name="description" content="A numbered catalogue of DIRAC wavefunctions, AIM molecular graphs, basin results, and HDF5 records." />
+<meta name="description" content="A numbered catalog of DIRAC wavefunctions, AIM molecular graphs, basin results, and HDF5 records." />
 <style>
 .controls { display: grid; grid-template-columns: auto minmax(130px, 1fr) auto minmax(130px, 0.7fr); align-items: center; gap: 8px 12px; }
 .controls input, .controls select { min-width: 0; border: 1px solid var(--rule); border-radius: 7px; padding: 8px 10px; color: var(--fg); background: var(--surface); font: inherit; }
@@ -133,7 +133,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../../">AIM</a><div class="nav-links"><a href="../../introduction/">Foundations</a><a href="../../research/">Spacetime</a><a href="../../ladder/">Benchmarks</a><a href="../../zoo/" aria-current="page">Zoo</a><a href="../../library/">Library</a><a href="../../new/">What’s New</a><a href="../../questions/">Quaestiones</a><a href="../../glossary/">Glossary</a><a href="../../text/zoo/dirac/">Text version</a></div></nav>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../../">AIM</a><div class="nav-links"><a href="../../calculation/">Calculation</a><a href="../../action/">Action</a><a href="../../atoms/">Selector and atoms</a><a href="../../properties/">Atomic properties</a><a href="../../research/">Spacetime</a><a href="../../ladder/">Examples</a><a href="../../zoo/" aria-current="page">Zoo</a><a href="../../library/">Library</a><a href="../../background/">Reference</a><a href="../../questions/">Questions</a><a href="../../essays/">Essays</a><a href="../../new/">What’s New</a><a href="../../text/zoo/dirac/">Text version</a></div></nav>
 <div class="site-crumb"><a href="../../zoo/">← Zoo</a></div>
 <main class="article">
 <header class="art-head">
@@ -164,12 +164,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 <section class="prose-sec" id="case-detail" aria-labelledby="case-title">
   <h2 id="case-title">Select a Case</h2>
   <p id="case-summary">The selected calculation and its current evidence will appear here.</p>
-  <p id="case-warning" class="callout">Candidate critical-point searches and raw integrals are reported as computed. The catalogue does not impose population closure or turn a search warning into a complete graph.</p>
+  <p id="case-warning" class="callout">Candidate critical-point searches and raw integrals are reported as computed. The catalog does not impose population closure or turn a search warning into a complete graph.</p>
   <div id="scene-stage" class="scene-stage">
   <div id="scene-stack" class="scene-stack">
   <figure>
     <canvas id="molecular-graph" tabindex="0" role="img" aria-label="Rotatable three-dimensional DIRAC Zoo molecular scene" aria-describedby="scene-help graph-caption scene-readout">Your browser cannot display the rotatable molecular scene. Use the case record and archive links below.</canvas>
-    <figcaption id="graph-caption">The scene draws recorded coordinates, archived QTAIM bond paths, separately sampled density-ascent traces, critical points, scalar samples, and computed IAS mesh patches. The coordinate triad and scale bar show orientation and length in bohr.</figcaption>
+    <figcaption id="graph-caption">The scene draws recorded coordinates, archived AIM bond paths, separately sampled density-ascent traces, critical points, scalar samples, and computed IAS mesh patches. The coordinate triad and scale bar show orientation and length in bohr.</figcaption>
     <p id="scene-help" class="scene-help">Drag to rotate; Shift-drag or turn on Pan mode to move the view. On touch screens, one finger rotates and two fingers pan and zoom. Focus the scene and use arrow keys to rotate, Shift+arrow or W/A/S/D to pan, plus or minus to zoom, and 0 to reset.</p>
   </figure>
   <div class="scene-controls" aria-label="Three-dimensional scene controls">
@@ -194,7 +194,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
         <input id="scene-plane-offset" type="range" min="-1" max="1" step="0.01" value="0" />
         <output id="scene-plane-position" for="scene-plane-offset">z = 0.00 bohr</output>
       </div>
-      <p class="scene-help">This adjustable plane marks a position in space; the catalogue has no density grid to slice or report here. It is not a zero-flux interatomic surface.</p>
+      <p class="scene-help">This adjustable plane marks a position in space; the catalog has no density grid to slice or report here. It is not a zero-flux interatomic surface.</p>
     </fieldset>
     <fieldset>
       <legend>Recorded geometry-reflection planes</legend>
@@ -222,7 +222,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   </div>
   <div id="dirac-zoo-contours" aria-label="Archived scalar-plane contours and topology"></div>
   </div>
-  <p id="scene-status" class="scene-status" role="status" aria-live="polite">Select a catalogue case to inspect its available geometry.</p>
+  <p id="scene-status" class="scene-status" role="status" aria-live="polite">Select a catalog case to inspect its available geometry.</p>
   <p id="scene-readout" class="scene-status" aria-live="polite">Point at a critical point or select one in the scene to read archived values.</p>
   <ul class="scene-legend" aria-label="Scene legend">
     <li><span class="scene-key atom-h" aria-hidden="true">H</span><span>H center</span></li>
@@ -232,7 +232,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
     <li><span class="scene-key atom-f" aria-hidden="true">F</span><span>F center</span></li>
     <li><span class="scene-key atom-s" aria-hidden="true">S</span><span>S center</span></li>
     <li><span class="scene-key atom-cl" aria-hidden="true">Cl</span><span>Cl center</span></li>
-    <li><span class="scene-key atom-other" aria-hidden="true">·</span><span>Other element or source-labelled center</span></li>
+    <li><span class="scene-key atom-other" aria-hidden="true">·</span><span>Other element or source-labeled center</span></li>
     <li><span class="scene-key bond-path" aria-hidden="true"></span><span>Archived bond-path halves; arrows point from each BCP outward along the stored steepest-ascent trajectory</span></li>
     <li><span class="scene-key ascent-trace" aria-hidden="true"></span><span>Supplemental sampled off-axis density-ascent traces; arrows run from seed to attractor</span></li>
     <li><span class="scene-key geometry-edge" aria-hidden="true"></span><span>Geometry-only connectivity would be dashed; none is inferred or drawn</span></li>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gradient, divergence, curl and the theorems of Gauss, Green and Stokes</title></head><body><main>
+<header>
+  <div>Reference · Vector calculus</div>
+  <h1>Gradient, Divergence, Curl and the Theorems of Gauss, Green and Stokes</h1>
+  <p>What do the three derivatives of vector calculus measure, and what do their integral theorems say about an atom inside a molecule?</p>
+  <p><b>Prerequisites.</b> A first calculus course: derivatives, the chain and product rules, the mean value theorem, definite integrals, the fundamental theorem of calculus and integration by parts, and complex numbers with their conjugates. Everything about several variables is introduced here. Sections 7 to 9 also use the stationary Schrödinger equation for one particle in a potential.</p>
+</header>
+
+<section>
+  <h2>1. Several Variables</h2>
+  <p>A function <code>f (x, y, z)</code> assigns a number to each point <code>𝒓 = (x, y, z)</code>. The electron density <code>ρ (𝒓) ≥ 0</code> is one. The partial derivative <code>∂ f / ∂ x</code>, also written <code>∂_(x) f</code>, is the ordinary derivative in <code>x</code> with <code>y</code> and <code>z</code> held fixed. For <code>f = x^(2) y + z</code> we get <code>∂_(x) f = 2 x y</code>, <code>∂_(y) f = x^(2)</code> and <code>∂_(z) f = 1</code>.</p>
+  <p><b>Chain rule along a curve.</b> Let the point move, <code>𝒓 (t)</code>. In two variables, with continuous partial derivatives:</p>
+  <ol>
+    <li>Split the change into one step in <code>x</code> and one in <code>y</code>: <pre>f (x + a, y + b) − f (x, y) | = [f (x + a, y + b) − f (x, y + b)]
+ | + [f (x, y + b) − f (x, y)].</pre></li>
+    <li>The mean value theorem applies to each bracket: it equals <code>a   ∂_(x) f (x + θ a, y + b) + b   ∂_(y) f (x, y + ϕ b)</code> for some <code>θ, ϕ</code> between 0 and 1.</li>
+    <li>Put <code>a = x (t + h) − x (t)</code>, <code>b = y (t + h) − y (t)</code>, divide by <code>h</code> and let <code>h → 0</code>. Continuity of the partial derivatives gives <code>(d f)/(d t) = ∂_(x) f   dot(x) + ∂_(y) f   dot(y)</code>. A third variable adds a third bracket.</li>
+  </ol>
+  <p><b>Mixed derivatives commute</b> when the second derivatives are continuous. Let <code>Δ = f (a, b) − f (a, 0) − f (0, b) + f (0, 0)</code>. Viewing <code>Δ</code> as the change in <code>x</code> of <code>g (x) = f (x, b) − f (x, 0)</code> and using the mean value theorem twice gives <code>Δ = a b   ∂_(y) ∂_(x) f</code> at some point of the rectangle. Doing the two directions in the other order gives <code>Δ = a b   ∂_(x) ∂_(y) f</code> at some other point. Divide by <code>a b</code> and shrink the rectangle to the origin.</p>
+</section>
+
+<section>
+  <h2>2. The Gradient</h2>
+  <p>Collect the three partial derivatives into a vector, the gradient:</p>
+  <div><pre>∇ f = (∂_(x) f,   ∂_(y) f,   ∂_(z) f).</pre></div>
+  <p>The chain rule becomes <code>d f / d t = ∇ f ⋅ dot(𝒓)</code>, with the dot product <code>𝒂 ⋅ 𝒃 = a_(x) b_(x) + a_(y) b_(y) + a_(z) b_(z)</code>, which equals <code>| 𝒂 | | 𝒃 | cos ϑ</code> with <code>ϑ</code> the angle between the vectors (a standard fact, used without proof). For a straight line <code>𝒓_(0) + t 𝒖</code> with <code>| 𝒖 | = 1</code> the rate of change is <code>∇ f ⋅ 𝒖 = | ∇ f | cos ϑ</code>. Hence the following; the first two statements apply where the gradient is nonzero and the level surface is regular:</p>
+  <ol>
+    <li><code>∇ f</code> points in the direction of fastest increase (<code>ϑ = 0</code>), and its length is that rate.</li>
+    <li>On a curve lying in a level surface <code>f = c</code> we have <code>d f / d t = 0</code>, so <code>∇ f</code> is perpendicular to the level surface.</li>
+    <li>Integrating the chain rule over <code>t</code> with the fundamental theorem gives, for any piecewise smooth curve <code>C</code> in the domain of <code>f</code> from <code>𝒑</code> to <code>𝒒</code>, <pre>∫_(C) ∇ f ⋅ d 𝒓 = ∫_(t_(0))^(t_(1)) (d f)/(d t)   d t = f (𝒒) − f (𝒑).</pre> Around a closed curve the integral is zero.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>3. Volume and Surface Integrals</h2>
+  <p>A volume integral <code>∫_(Ω) f   d V</code> is the limit of sums of <code>f</code> times small volumes. If <code>f</code> is absolutely integrable over the region, its volume integral can be evaluated one variable at a time, in any order (Fubini&#x27;s theorem, used without proof). On a box, <code>∫_(Ω) f   d V = ∫   ∫   ∫ f   d x   d y   d z</code>.</p>
+  <p>A surface is described by <code>𝒓 (u, v)</code>. A small parameter rectangle maps nearly to a parallelogram with sides <code>∂_(u) 𝒓   d u</code> and <code>∂_(v) 𝒓   d v</code>. The <b>cross product</b> is <pre>𝒂 × 𝒃 = (a_(y) b_(z) − a_(z) b_(y),     a_(z) b_(x) − a_(x) b_(z),
+a_(x) b_(y) − a_(y) b_(x)).</pre> It is perpendicular to both factors and its length is the area of the parallelogram they span (used without proof). So with the unit normal <code>𝒏</code></p>
+  <div><pre>𝒏   d S = ±   ∂_(u) 𝒓 × ∂_(v) 𝒓   d u   d v.</pre></div>
+  <p>The sign is chosen so that <code>𝒏</code> points out of the region. The <b>flux</b> of a vector field <code>𝑭</code> through the surface is <code>∫ 𝑭 ⋅ 𝒏   d S</code>, the rate at which a fluid of velocity <code>𝑭</code> would carry volume across it. A circle on the symbol, <code>∮</code>, marks a closed surface or curve.</p>
+  <p><b>Spherical coordinates.</b> With <code>x = r sin θ cos φ</code>, <code>y = r sin θ sin φ</code>, <code>z = r cos θ</code>, the three coordinate steps are mutually perpendicular with lengths <code>d r</code>, <code>r   d θ</code> and <code>r sin θ   d φ</code>. So <code>d V = r^(2) sin θ   d r   d θ   d φ</code>, and on a sphere <code>d S = r^(2) sin θ   d θ   d φ</code> with <code>𝒏 = hat(𝒓)</code>.</p>
+</section>
+
+<section>
+  <h2>4. Divergence and Gauss&#x27;s Theorem</h2>
+  <p>Take the box <code>[x_(0), x_(1)] × [y_(0), y_(1)] × [z_(0), z_(1)]</code> and look at the two faces perpendicular to <code>x</code>. Their outward normals are <code>± hat(𝒙)</code>.</p>
+  <ol>
+    <li>Their total flux is <code>∫   ∫ [F_(x) (x_(1), y, z) − F_(x) (x_(0), y, z)]   d y   d z</code>.</li>
+    <li>By the fundamental theorem the bracket is <code>∫_(x_(0))^(x_(1)) ∂_(x) F_(x)   d x</code>.</li>
+    <li>So the flux through these two faces is <code>∫_(Ω) ∂_(x) F_(x)   d V</code>. The other two pairs of faces give <code>∫ ∂_(y) F_(y)   d V</code> and <code>∫ ∂_(z) F_(z)   d V</code>.</li>
+  </ol>
+  <p>Adding the three results proves Gauss&#x27;s theorem for a box and a field with continuous first derivatives on it and on its faces, with the divergence <code>∇ ⋅ 𝑭</code> as integrand:</p>
+  <div><span>Gauss&#x27;s divergence theorem</span><pre>∫_(Ω) ∇ ⋅ 𝑭   d V = ∮_(∂ Ω) 𝑭 ⋅ 𝒏   d S,   ∇ ⋅ 𝑭 = ∂_(x) F_(x) + ∂_(y)
+F_(y) + ∂_(z) F_(z).</pre></div>
+  <p>Divided by the volume of a shrinking box, it shows that <code>∇ ⋅ 𝑭</code> is the outward flux per unit volume.</p>
+  <p><b>Curved boundaries.</b> Let <code>Ω</code> lie between two graphs, <code>g (x, y) ≤ z ≤ h (x, y)</code>, over a plane region <code>A</code>. On the top, <code>𝒓 = (x, y, h)</code> gives <code>∂_(x) 𝒓 × ∂_(y) 𝒓 = (− ∂_(x) h, − ∂_(y) h, 1)</code>, so <code>n_(z)   d S = d x   d y</code>. On the bottom <code>n_(z)   d S = − d x   d y</code>, and on a vertical side face <code>n_(z) = 0</code>. Therefore <code>∮ F_(z) n_(z)   d S = ∫_(A) [F_(z) (x, y, h) − F_(z) (x, y, g)]   d x   d y = ∫_(Ω) ∂_(z) F_(z)   d V</code>. A region that can be cut into pieces of this kind in each of the three directions obeys the theorem, because the pieces add and the fluxes through every shared cut cancel: the two outward normals there are opposite. The bounded regions on this page are of this kind, once any point where the field is singular has been cut out. For an unbounded region, such as a half space, apply the theorem inside a large ball and let its radius grow: no term from far away remains when the flux through the distant cap tends to zero, as it does for the rapidly decaying functions used here.</p>
+  <figure>
+[Diagram: Two adjacent boxes whose fluxes through the shared face cancel, and a general region with its outward normal]
+    <figcaption>Gluing two regions: the flux through the shared face appears twice with opposite normals.</figcaption>
+  </figure>
+  <p><b>A singular point.</b> For <code>𝑭 = hat(𝒓) / r^(2)</code> one has <code>F_(x) = x / r^(3)</code> and <code>∂_(x) F_(x) = 1 / r^(3) − 3 x^(2) / r^(5)</code>. The three terms add to <code>3 / r^(3) − 3 r^(2) / r^(5) = 0</code>. Yet the flux through a sphere of any radius <code>a</code> is <code>(1 / a^(2)) (4 π a^(2)) = 4 π</code>. The theorem is not violated: <code>𝑭</code> is undefined at the origin. On the region with a small ball of radius <code>ε</code> removed, the outer flux <code>4 π</code> and the inner flux <code>− 4 π</code> add to zero. Removing such a ball is called puncturing.</p>
+</section>
+
+<section>
+  <h2>5. The Laplacian and Green&#x27;s Identities</h2>
+  <p>The divergence of a gradient is the Laplacian, <code>∇^(2) f = ∂_(x)^(2) f + ∂_(y)^(2) f + ∂_(z)^(2) f</code>. Gauss&#x27;s theorem with <code>𝑭 = ∇ f</code> reads <code>∫_(Ω) ∇^(2) f   d V = ∮ ∇ f ⋅ 𝒏   d S</code>.</p>
+  <ol>
+    <li>The product rule gives <code>∇ ⋅ (f   ∇ g) = ∇ f ⋅ ∇ g + f   ∇^(2) g</code>.</li>
+    <li>Integrate and apply Gauss (Green&#x27;s first identity): <code>∫_(Ω) (∇ f ⋅ ∇ g + f   ∇^(2) g)   d V = ∮ f   ∇ g ⋅ 𝒏   d S</code>.</li>
+    <li>Exchange <code>f</code> and <code>g</code> and subtract (Green&#x27;s second identity): <code>∫_(Ω) (f   ∇^(2) g − g   ∇^(2) f)   d V = ∮ (f   ∇ g − g   ∇ f) ⋅ 𝒏   d S</code>.</li>
+  </ol>
+  <p>These are integration by parts in three dimensions.</p>
+</section>
+
+<section>
+  <h2>6. Curl, Green&#x27;s Theorem and Stokes&#x27;s Theorem</h2>
+  <p>The circulation of <code>𝑭</code> around a closed curve is <code>∮ 𝑭 ⋅ d 𝒓</code>. In the plane, go counterclockwise around the rectangle <code>[x_(0), x_(1)] × [y_(0), y_(1)]</code> with <code>𝑭 = (P, Q)</code>:</p>
+  <ol>
+    <li>Right and left sides: <code>∫ [Q (x_(1), y) − Q (x_(0), y)]   d y = ∫   ∫ ∂_(x) Q   d x   d y</code>.</li>
+    <li>Bottom and top sides: <code>∫ [P (x, y_(0)) − P (x, y_(1))]   d x = − ∫   ∫ ∂_(y) P   d x   d y</code>.</li>
+    <li>Add. This is Green&#x27;s theorem: <code>∮ (P   d x + Q   d y) = ∫   ∫ (∂_(x) Q − ∂_(y) P)   d x   d y</code>.</li>
+  </ol>
+  <p>For a region bounded by graphs the same two steps work with variable limits, and glued regions add because each shared edge is run twice in opposite directions.</p>
+  <p>The <b>curl</b> collects the three such combinations:</p>
+  <div><pre>∇ × 𝑭 = (∂_(y) F_(z) − ∂_(z) F_(y),     ∂_(z) F_(x) − ∂_(x) F_(z),
+∂_(x) F_(y) − ∂_(y) F_(x)).</pre></div>
+  <p><b>Stokes&#x27;s theorem</b> for a surface <code>z = g (x, y)</code> over a plane region <code>A</code>. Write <code>𝑭 = (P, Q, R)</code> and let <code>g_(x), g_(y)</code> be the slopes.</p>
+  <ol>
+    <li>On the boundary curve <code>d z = g_(x)   d x + g_(y)   d y</code>, so <code>∮ 𝑭 ⋅ d 𝒓 = ∮ [(P + R g_(x))   d x + (Q + R g_(y))   d y]</code>, with <code>P, Q, R</code> taken at <code>z = g</code>.</li>
+    <li>By Green&#x27;s theorem this is <code>∫_(A) [∂_(x) (Q + R g_(y)) − ∂_(y) (P + R g_(x))]   d x   d y</code>.</li>
+    <li>The chain rule gives <code>∂_(x) (Q + R g_(y)) = Q_(x) + Q_(z) g_(x) + (R_(x) + R_(z) g_(x)) g_(y) + R g_(x y)</code> and <code>∂_(y) (P + R g_(x)) = P_(y) + P_(z) g_(y) + (R_(y) + R_(z) g_(y)) g_(x) + R g_(x y)</code>.</li>
+    <li>Subtract. The terms with <code>R_(z)</code> and <code>g_(x y)</code> cancel, leaving <code>− (R_(y) − Q_(z)) g_(x) − (P_(z) − R_(x)) g_(y) + (Q_(x) − P_(y))</code>, which is <code>(∇ × 𝑭) ⋅ (− g_(x), − g_(y), 1)</code>.</li>
+    <li>Since <code>𝒏   d S = (− g_(x), − g_(y), 1)   d x   d y</code>, the result follows.</li>
+  </ol>
+  <div><span>Stokes&#x27;s theorem</span><pre>∮_(∂ S) 𝑭 ⋅ d 𝒓 = ∫_(S) (∇ × 𝑭) ⋅ 𝒏   d S.</pre></div>
+  <p>The normal <code>𝒏</code> and the direction of travel along the boundary are paired by the right-hand rule: with the normal pointing up, the boundary is run counterclockwise as seen from above. The field needs continuous first derivatives, and the function whose graph is the surface needs continuous second derivatives. Surfaces glued from such pieces, with the pairing kept consistent across each shared edge, obey the same formula.</p>
+  <p>Two identities follow from equal mixed derivatives: <code>∇ × ∇ f = 0</code> and <code>∇ ⋅ (∇ × 𝑭) = 0</code>. So the gradient field <code>∇ ρ</code> has no circulation wherever <code>ρ</code> is smooth.</p>
+  <p><b>A warning about holes.</b> The angle <code>φ</code> around the <code>z</code> axis has <code>∇ φ = (− y, x, 0) / (x^(2) + y^(2))</code>. Its curl is zero away from the axis, yet its circulation around the unit circle is <code>2 π</code>. Stokes&#x27;s theorem is not violated: every surface spanning the circle meets the axis, where the field is undefined.</p>
+</section>
+
+<section>
+  <h2>7. What the Theorems Say About Open Atoms</h2>
+  <h3>Zero Flux</h3>
+  <p>The analysis of atoms in molecules (Bader 1990) studies the electron density <code>ρ (𝒓)</code>, the number of electrons per unit volume. The calculation supplies the fields. The action supplies balance laws for every region and does not select the atoms. The selector postulate of this project chooses the electron number density in the rest frame of the nuclei, and the determination theorem fixes its basins under its stated hypotheses. For the nonrelativistic electron density ρ these are Bader’s atoms, and atomic properties are reported as computed on them. The boundary of an atom, a region <code>Ω</code> of space, satisfies <code>∇ ρ ⋅ 𝒏 = 0</code> at its regular points. Such a boundary is called a zero-flux surface. The condition is necessary but does not by itself single out atoms: many regions that are not atoms satisfy it too. By Gauss&#x27;s theorem any region with such a boundary has</p>
+  <div><pre>∫_(Ω) ∇^(2) ρ   d V = ∮_(∂ Ω) ∇ ρ ⋅ 𝒏   d S = 0.</pre></div>
+  <p>The converse fails: positive and negative contributions can cancel in the surface integral although the integrand is not zero everywhere. The condition at every point is the stronger one.</p>
+  <h3>The Surface Term of an Open Atom</h3>
+  <p>We use atomic units, in which the electron mass, the size of its charge, Planck&#x27;s constant divided by <code>2 π</code> and Coulomb&#x27;s constant equal 1; energies are then in hartree and lengths in bohr. The kinetic energy operator of one electron is <code>hat(T) = − (1)/(2) ∇^(2)</code>. Green&#x27;s second identity with <code>f = ψ^(*)</code> and <code>g = ψ</code>, multiplied by <code>− (1)/(2)</code>, gives</p>
+  <div><pre>∫_(Ω) [ψ^(*) (hat(T) ψ) − (hat(T) ψ)^(*) ψ]   d V = − (1)/(2) ∮_(∂ Ω)
+(ψ^(*) ∇ ψ − ψ ∇ ψ^(*)) ⋅ 𝒏   d S.</pre></div>
+  <p>An operator <code>hat(A)</code> is called <b>Hermitian</b> if <code>∫ f^(*) (hat(A) g)   d V = ∫ (hat(A) f)^(*) g   d V</code> for all admitted functions. On all space, for normalizable functions that, together with their gradients, fall off fast enough that the flux through a large sphere tends to zero, the right side vanishes (shown here for <code>f = g</code>; the same steps work for two functions) and <code>hat(T)</code> is Hermitian. On a region, Hermiticity additionally depends on the boundary conditions of the admitted functions. Probability current can cross the boundary of an open atom, although it vanishes for the real stationary states used below; it is distinct from the density-gradient flux. Next, for one electron define two kinetic energy densities integrated over <code>Ω</code>:</p>
+  <div><pre>K (Ω) = − (1)/(4) ∫_(Ω) (ψ^(*) ∇^(2) ψ + ψ ∇^(2) ψ^(*))   d V,   G (Ω) =
+(1)/(2) ∫_(Ω) ∇ ψ^(*) ⋅ ∇ ψ   d V.</pre></div>
+  <ol>
+    <li>With <code>ρ = ψ^(*) ψ</code> the product rule gives <code>∇^(2) ρ = ψ^(*) ∇^(2) ψ + ψ ∇^(2) ψ^(*) + 2   ∇ ψ^(*) ⋅ ∇ ψ</code>.</li>
+    <li>Integrate and multiply by <code>− (1)/(4)</code>: <code>− (1)/(4) ∫ ∇^(2) ρ   d V = K (Ω) − G (Ω)</code>.</li>
+    <li>Define the Lagrangian density <code>ℒ = − (1)/(2) ∇ ψ^(*) ⋅ ∇ ψ − (V − E)   ψ^(*) ψ</code> and its integral <code>L (Ω) = ∫_(Ω) ℒ   d V</code>.</li>
+    <li>If <code>− (1)/(2) ∇^(2) ψ + V ψ = E ψ</code>, then <code>K = ∫_(Ω) (E − V)   ρ   d V</code>. Hence <code>L (Ω) = K (Ω) − G (Ω)</code>.</li>
+  </ol>
+  <div><span>Net Lagrangian of a region</span><pre>L (Ω) = K (Ω) − G (Ω) = − (1)/(4) ∮_(∂ Ω) ∇ ρ ⋅ 𝒏   d S.</pre></div>
+  <p>On a zero-flux region <code>L (Ω) = 0</code> and the two kinetic energies agree, so the kinetic energy of the atom is unambiguous.</p>
+  <h3>The Virial Theorem on a Zero-Flux Region</h3>
+  <p>Take one electron in a real stationary state, <code>− (1)/(2) ∇^(2) ψ + V ψ = E ψ</code>, and define the symmetric array <code>σ_(i j) = (1)/(2) (ψ   ∂_(i) ∂_(j) ψ − ∂_(i) ψ   ∂_(j) ψ)</code>, called the stress tensor. Repeated indices are summed over <code>x, y, z</code>.</p>
+  <ol>
+    <li>Differentiate. Two terms cancel: <code>∂_(j) σ_(i j) = (1)/(2) (ψ   ∂_(i) ∇^(2) ψ − ∂_(i) ψ   ∇^(2) ψ)</code>.</li>
+    <li>Insert <code>∇^(2) ψ = 2 (V − E) ψ</code>. The terms with <code>(V − E)   ψ   ∂_(i) ψ</code> cancel, leaving the force balance <code>∂_(j) σ_(i j) = ρ   ∂_(i) V</code>.</li>
+    <li>Integrate once with Gauss: <code>∫_(Ω) ρ   ∂_(i) V   d V = ∮ σ_(i j) n_(j)   d S</code>. The electron density feels a force from the potential that boundary traction balances.</li>
+    <li>Now multiply by <code>x_(i)</code> first. The product rule gives <code>∂_(j) (x_(i) σ_(i j)) = σ_(i i) + x_(i)   ∂_(j) σ_(i j)</code>.</li>
+    <li>The trace is <code>σ_(i i) = (1)/(2) (ψ ∇^(2) ψ − | ∇ ψ |^(2))</code>. Since <code>ψ ∇^(2) ψ = (1)/(2) ∇^(2) ρ − | ∇ ψ |^(2)</code>, this is <code>σ_(i i) = (1)/(4) ∇^(2) ρ − | ∇ ψ |^(2)</code>.</li>
+    <li>Integrate step 4 with Gauss and use <code>∫ | ∇ ψ |^(2)   d V = 2 G</code>.</li>
+  </ol>
+  <div><span>Regional virial identity</span><pre>2 G (Ω) = ∫_(Ω) ρ   𝒓 ⋅ ∇ V   d V − ∮ x_(i) σ_(i j) n_(j)   d S +
+(1)/(4) ∮ ∇ ρ ⋅ 𝒏   d S.</pre></div>
+  <p>The first two terms on the right, with a minus sign, are the virial <code>𝒱 (Ω)</code> of the region. The last term vanishes on a zero-flux region, leaving <code>2 G (Ω) + 𝒱 (Ω) = 0</code>. Moving the origin changes the volume term and the surface term, but by equal amounts, because of the force balance of step 3.</p>
+</section>
+
+<section>
+  <h2>8. Worked Example by Hand: The Hydrogen Atom</h2>
+  <p>Take <code>ψ = e^(− r) / sqrt(π)</code> and <code>V = − 1 / r</code>, one electron around a proton, the hydrogen ground state. For a function of <code>r</code> alone, <code>∇^(2) f = ∇ ⋅ (f^(′) hat(𝒓)) = f^(″) + f^(′)   ∇ ⋅ hat(𝒓) = f^(″) + 2 f^(′) / r</code>. So <code>− (1)/(2) ∇^(2) ψ = − (1)/(2) (1 − 2 / r)   ψ</code>, and <code>− (1)/(2) ∇^(2) ψ + V ψ = − (1)/(2) ψ</code>: the Schrödinger equation holds with <code>E = − (1)/(2)</code>. The density is <code>ρ = e^(− 2 r) / π</code>.</p>
+  <ol>
+    <li>Gradient: <code>∇ ρ = − (2)/(π) e^(− 2 r)   hat(𝒓)</code>.</li>
+    <li>Flux out of the ball of radius <code>a</code>: <code>− (2)/(π) e^(− 2 a) ⋅ 4 π a^(2) = − 8 a^(2) e^(− 2 a)</code>.</li>
+    <li>Laplacian for <code>r &gt; 0</code>, by the radial formula above: <code>∇^(2) ρ = (4)/(π) (1 − (1)/(r)) e^(− 2 r)</code>.</li>
+    <li>Volume integral over <code>ε &lt; r &lt; a</code>: <code>16 ∫_(ε)^(a) (r^(2) − r) e^(− 2 r)   d r</code>. Since <code>(d)/(d r) (r^(2) e^(− 2 r)) = (2 r − 2 r^(2)) e^(− 2 r)</code>, it equals <code>− 8   [r^(2) e^(− 2 r)]_(ε)^(a)</code>.</li>
+    <li>As <code>ε → 0</code> this tends to <code>− 8 a^(2) e^(− 2 a)</code>, the flux of step 2. The flux through the small inner sphere is of order <code>ε^(2)</code>, so the sharp tip (cusp) of the density at the nucleus does no harm.</li>
+    <li>Net Lagrangian of the ball: <code>L = 2 a^(2) e^(− 2 a)</code>. At <code>a = 1</code> it is 0.270671 hartree. A ball is not a zero-flux region.</li>
+    <li>On the boundary of a cone with its apex at the nucleus, or of the half space <code>z &gt; 0</code>, <code>∇ ρ</code> is radial and tangent to the boundary, so the flux vanishes at every point except the nucleus itself, where the gradient of the exact density is undefined. These regions are not atoms: the surfaces that bound atoms do not pass through a nucleus.</li>
+  </ol>
+  <p><b>The virial identity on the ball</b>, origin at the nucleus.</p>
+  <ol>
+    <li>Integrating by parts twice, <code>∫_(0)^(a) r^(2) e^(− 2 r)   d r = (1)/(4) [1 − (1 + 2 a + 2 a^(2)) e^(− 2 a)]</code>.</li>
+    <li><code>| ∇ ψ |^(2) = ρ</code>, so <code>2 G = ∫ ρ   d V = 4 ∫_(0)^(a) r^(2) e^(− 2 r)   d r = 1 − (1 + 2 a + 2 a^(2)) e^(− 2 a)</code>.</li>
+    <li><code>𝒓 ⋅ ∇ V = 1 / r</code>, so <code>∫ ρ   𝒓 ⋅ ∇ V   d V = 4 ∫_(0)^(a) r e^(− 2 r)   d r = 1 − (1 + 2 a) e^(− 2 a)</code>.</li>
+    <li>On the sphere <code>n_(j) = x_(j) / r</code>, and <code>x_(i) σ_(i j) n_(j) = r   σ_(r r)</code> with <code>σ_(r r) = (1)/(2) (ψ ψ^(″) − ψ^(′) ^(2)) = 0</code> for an exponential.</li>
+    <li>The flux term is <code>(1)/(4) (− 8 a^(2) e^(− 2 a)) = − 2 a^(2) e^(− 2 a)</code>.</li>
+    <li>Step 3 plus step 5 equals step 2. Without step 5 the balance would miss by exactly <code>L</code>.</li>
+  </ol>
+  <p>For the half space, each term is half of its whole-space value: <code>2 G = (1)/(2)</code> and <code>∫ ρ   𝒓 ⋅ ∇ V   d V = (1)/(2)</code>, with no flux term and no surface virial.</p>
+</section>
+
+<section>
+  <h2>9. A Computed Example: The Hydrogen Molecular Ion</h2>
+  <p>H<sub>2</sub><sup>+</sup> has one electron and two protons, here fixed 2.0 bohr apart on the <code>z</code> axis. The field analyzed is the electron density of the clamped-nuclei, nonrelativistic electronic ground state. By symmetry <code>∂_(z) ρ = 0</code> on the plane <code>z = 0</code>, so the half space <code>z &lt; 0</code> is a zero-flux region known exactly, with no surface search. Two kinds of approximate wave function are used, both of the form of a sum of fixed functions with coefficients chosen to make the energy as low as possible. In the first the functions are products of exponentials and polynomials in the coordinates <code>ξ = (r_(A) + r_(B)) / R</code> and <code>η = (r_(A) − r_(B)) / R</code>, where <code>r_(A)</code> and <code>r_(B)</code> are the distances to the two protons; there are 15 polynomials in <code>ξ</code> and 10 in <code>η</code>. Its energy is converged: the electronic energy, without the repulsion of the two protons, −1.102634214495 hartree changes by only 7.3 × 10<sup>−14</sup> from a smaller sum, and the largest value of <code>| − (1)/(2) ∇^(2) ψ + V ψ − E ψ |</code> at random test points, divided by the largest <code>ψ</code> at those points, is 7.5 × 10<sup>−7</sup>. It is called the spheroidal expansion below. In the second the functions are Gaussians <code>e^(− α r^(2))</code> times polynomials, centered on the protons. The standard sets of such functions used here are known by the names in the last table; each set is called a basis, and the program is PySCF 2.15.0. Integrals were computed numerically in spherical coordinates about proton A, the proton in the half space <code>z &lt; 0</code>, with the polar angle <code>θ</code> measured from the positive <code>z</code> axis; that half space is then the set <code>r ≤ 1</code> at all angles together with the points <code>r &gt; 1</code>, <code>cos θ &lt; 1 / r</code>.</p>
+  <figure>
+[Diagram: Meridian plane of the H2 plus ion: density contours, gradient lines running into the two protons, the bond path, the zero flux midplane and a ball about one proton]
+    <figcaption>A plane containing both protons, density of the spheroidal expansion: contours of ρ, curves that follow <code>∇ ρ</code> uphill, the segment of the axis joining the protons with the point midway where <code>∇ ρ = 0</code> (the bond path and bond point), the zero-flux midplane, and a ball of radius 1.5 bohr about proton A.</figcaption>
+  </figure>
+  <p><b>Spheroidal expansion, atomic units, as computed.</b></p><div><table><thead><tr><th>Quantity on the half space</th><th>Value</th></tr></thead><tbody><tr><td>electrons N</td><td>0.5000000000</td></tr><tr><td>G (hartree)</td><td>0.3010291286</td></tr><tr><td>K (hartree)</td><td>0.3010291286</td></tr><tr><td>K − G (hartree)</td><td>−2.1 × 10<sup>−15</sup></td></tr><tr><td>minus the force of the potential on the half density, the volume integral of ρ ∂<sub>z</sub>V</td><td>0.0131776762</td></tr><tr><td>the same from the stress on the midplane</td><td>0.0131776743</td></tr><tr><td>origin at the midpoint: volume term</td><td>0.6020582551</td></tr><tr><td>origin at the midpoint: surface term</td><td>0.0000000000</td></tr><tr><td>origin at proton A: volume term</td><td>0.6152359314</td></tr><tr><td>origin at proton A: surface term</td><td>0.0131776743</td></tr><tr><td>2G − volume + surface, midpoint origin</td><td>2.0 × 10<sup>−9</sup></td></tr><tr><td>2G − volume + surface, origin at A</td><td>−9.9 × 10<sup>−13</sup></td></tr></tbody></table></div>
+  <p>N comes out as one half. K − G vanishes, as zero flux requires. For the approximate functions in this section, the tabulated and plotted L denotes K − G obtained from the density flux; its reading as the integral of the Lagrangian is exact when the Schrödinger equation holds. The two origins give different volume and surface terms, and both close the identity, to the accuracy of the expansion. The energy is converged far more tightly than these local integrals: the force from the volume integral and from the stress still differ near the ninth decimal, which accounts for the larger of the two residuals. The last two figures of the volume integral for the force, of the volume term about the midpoint and of the volume integrals of ∇²ρ on the balls should not be taken as converged. Next, balls about proton A, which are not zero-flux regions.</p>
+  <p><b>Gauss’s theorem and the regional virial identity on balls, spheroidal expansion.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Radius a: 0.5</strong></p><p><strong>Volume integral of ∇²ρ:</strong> −0.4640762604</p><p><strong>minus boundary flux:</strong> 5.0 × 10<sup>−16</sup></p><p><strong>L(Ω):</strong> 0.11601907</p><p><strong>Virial residual with flux term:</strong> −2.6 × 10<sup>−9</sup></p></td></tr><tr><td><p><strong>Radius a: 1.0</strong></p><p><strong>Volume integral of ∇²ρ:</strong> −0.6710141843</p><p><strong>minus boundary flux:</strong> −2.6 × 10<sup>−15</sup></p><p><strong>L(Ω):</strong> 0.16775355</p><p><strong>Virial residual with flux term:</strong> −1.5 × 10<sup>−9</sup></p></td></tr><tr><td><p><strong>Radius a: 1.5</strong></p><p><strong>Volume integral of ∇²ρ:</strong> −0.5935259044</p><p><strong>minus boundary flux:</strong> −2.5 × 10<sup>−14</sup></p><p><strong>L(Ω):</strong> 0.14838148</p><p><strong>Virial residual with flux term:</strong> −1.8 × 10<sup>−9</sup></p></td></tr></tbody></table></div>
+  <p>The volume integral uses second derivatives inside the ball and the flux uses first derivatives on the sphere, so their agreement is a numerical test of the theorem, with the cusp of the expansion at the center included. The virial residual keeps the flux term; omitting it would leave an error equal to L(Ω). The second derivatives of ψ that enter the stress on the sphere were taken as fourth-order central differences of the analytic gradient.</p>
+  <figure>
+[Diagram: Net Lagrangian of a ball about one proton of the H2 plus ion as a function of its radius, with the integral of the absolute surface integrand]
+    <figcaption>L(Ω) for balls about proton A. The dashed curve integrates the absolute value of the surface integrand; where the two separate, parts of the sphere carry flux of opposite sign.</figcaption>
+  </figure>
+  <h3>What a Finite Basis Keeps and Loses</h3>
+  <p><b>The same integrals with Gaussian bases, hartree and atomic units.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Gaussian basis: cc-pvdz</strong></p><p><strong>Functions:</strong> 10</p><p><strong>E electronic:</strong> −1.10026467</p><p><strong>K − G, half space:</strong> −5.6 × 10<sup>−16</sup></p><p><strong>Gauss difference, ball a = 1:</strong> −1.7 × 10<sup>−15</sup></p><p><strong>Force balance residual:</strong> −1.9 × 10<sup>−2</sup></p><p><strong>Virial residual, midpoint origin:</strong> −3.6 × 10<sup>−3</sup></p><p><strong>Virial residual, origin at A:</strong> 1.5 × 10<sup>−2</sup></p></td></tr><tr><td><p><strong>Gaussian basis: cc-pvqz</strong></p><p><strong>Functions:</strong> 60</p><p><strong>E electronic:</strong> −1.10252058</p><p><strong>K − G, half space:</strong> −1.2 × 10<sup>−15</sup></p><p><strong>Gauss difference, ball a = 1:</strong> −3.7 × 10<sup>−15</sup></p><p><strong>Force balance residual:</strong> −5.1 × 10<sup>−3</sup></p><p><strong>Virial residual, midpoint origin:</strong> −1.4 × 10<sup>−3</sup></p><p><strong>Virial residual, origin at A:</strong> 3.6 × 10<sup>−3</sup></p></td></tr><tr><td><p><strong>Gaussian basis: aug-cc-pv5z</strong></p><p><strong>Functions:</strong> 160</p><p><strong>E electronic:</strong> −1.10262227</p><p><strong>K − G, half space:</strong> −3.3 × 10<sup>−16</sup></p><p><strong>Gauss difference, ball a = 1:</strong> −7.4 × 10<sup>−15</sup></p><p><strong>Force balance residual:</strong> 7.7 × 10<sup>−5</sup></p><p><strong>Virial residual, midpoint origin:</strong> −4.6 × 10<sup>−4</sup></p><p><strong>Virial residual, origin at A:</strong> −5.4 × 10<sup>−4</sup></p></td></tr></tbody></table></div>
+  <p>Gauss&#x27;s theorem and K − G = 0 hold to rounding error in every basis: they are properties of any smooth symmetric function. The force balance and the virial identity do not, because they use the Schrödinger equation at each point, which a finite basis satisfies only in an averaged sense. In these bases the residuals are far larger than those of the spheroidal expansion in the first table and are smallest in the largest basis. A regional virial theorem therefore says something about the quality of a wave function that zero flux alone does not.</p>
+</section>
+
+<section>
+  <h2>10. Exercises</h2>
+  <ol>
+    <li>Compute <code>∇ r</code>, <code>∇ ⋅ 𝒓</code> and <code>∇^(2) r^(2)</code>.
+      <details><summary>Answer</summary><p><code>∇ r = hat(𝒓)</code> away from the origin; <code>∇ ⋅ 𝒓 = 3</code>; <code>∇^(2) r^(2) = ∇ ⋅ (2 𝒓) = 6</code>.</p></details></li>
+    <li>Use Gauss&#x27;s theorem on <code>𝑭 = 𝒓</code> to get the volume of a ball from the area of its sphere.
+      <details><summary>Answer</summary><p><code>3 W = ∮ 𝒓 ⋅ hat(𝒓)   d S = a ⋅ 4 π a^(2)</code>, so the volume is <code>4 π a^(3) / 3</code>.</p></details></li>
+    <li>Check Green&#x27;s theorem for <code>P = − y</code>, <code>Q = x</code> on the unit disk.
+      <details><summary>Answer</summary><p>On <code>(cos t, sin t)</code> the line integral is <code>∫_(0)^(2 π) (sin^(2) t + cos^(2) t)   d t = 2 π</code>. The area integral is <code>∫   ∫ 2   d x   d y = 2 π</code>.</p></details></li>
+    <li>For hydrogen, at which radius is <code>L</code> of the ball largest, and what is its limit as <code>a → ∞</code>?
+      <details><summary>Answer</summary><p><code>(d)/(d a)   2 a^(2) e^(− 2 a) = 4 a (1 − a) e^(− 2 a)</code>, so <code>a = 1</code>. The limit is zero.</p></details></li>
+    <li>For a hydrogen ball, evaluate <code>L = K − G</code> by computing <code>K</code> from <code>− (1)/(2) ∇^(2) ψ = (E − V) ψ</code>.
+      <details><summary>Answer</summary><p><code>K = ∫ (E − V) ρ   d V = − (1)/(2) N + 4 ∫_(0)^(a) r e^(− 2 r)   d r</code> with <code>N = 2 G</code>. So <code>K − G = [1 − (1 + 2 a) e^(− 2 a)] − [1 − (1 + 2 a + 2 a^(2)) e^(− 2 a)] = 2 a^(2) e^(− 2 a)</code>.</p></details></li>
+    <li>Why is the surface virial of the H<sub>2</sub><sup>+</sup> midplane zero when the origin is the midpoint, but not when it is at proton A?
+      <details><summary>Answer</summary><p>There <code>n = hat(𝒛)</code> and the integrand is <code>x σ_(x z) + y σ_(y z) + z σ_(z z)</code>. Both <code>σ_(x z)</code> and <code>σ_(y z)</code> vanish by reflection symmetry. With the midpoint origin <code>z = 0</code> on the plane; with the origin at A the plane sits at <code>z = R / 2</code> and the term is <code>(R / 2) ∮ σ_(z z)   d S</code>.</p></details></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Provenance</h2>
+  <p>The numerical results in section 9 and the figure data come from p1.json, produced by p1.py. The provenance block of the output records the script hash and the software versions.</p>
+</section>
+
+<section>
+  <h2>Further Reading</h2>
+  <p>Nothing above depends on these.</p>
+  <ul>
+    <li><a href="../bg-punctured-greens/">Green&#x27;s theorem on a punctured atomic basin</a>: the small-ball construction applied to interaction energies.</li>
+    <li><span>The calculus of variations</span>: the boundary terms of a varied region, and flat surfaces with zero net flux in a molecule.</li>
+    <li><span>Why zero flux</span>: the reason for the boundary condition.</li>
+    <li><span>The virial theorem for atoms in molecules</span>: from the identity of section 7 to statements about energies.</li>
+    <li>Hydrogen states with a phase <code>e^(i φ)</code> are a physical case of the warning at the end of section 6.</li>
+  </ul>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>H. M. Schey, <i>Div, Grad, Curl, and All That</i>, 4th ed. (Norton, 2005) <span>[record]</span>.</li>
+    <li>G. Green, <i>An Essay on the Application of Mathematical Analysis to the Theories of Electricity and Magnetism</i> (Nottingham, 1828) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 5 and 6 <span>[record]</span>.</li>
+    <li>D. R. Bates, K. Ledsham and A. L. Stewart, <i>Phil. Trans. R. Soc. Lond. A</i> <b>246</b>, 215 (1953) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Reference</span>
+  <span><a href="../#section-background">Mathematical reference</a> · <a href="../bg-eigenvalues-inertia/">Next: Eigenvalues and Inertia</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-div-grad-curl/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

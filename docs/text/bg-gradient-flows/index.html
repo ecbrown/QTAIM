@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gradient Flows: Bond Paths, Interatomic Surfaces and Basins</title></head><body><main>
+<header>
+  <div>Background · Gradient Dynamical Systems</div>
+  <h1>Gradient Flows: Bond Paths, Interatomic Surfaces and Basins</h1>
+  <p>How can a smooth function by itself cut space into pieces, and can such a piece in a molecule hold no nucleus? The pieces are the basins of the function&#x27;s gradient flow. In the analysis of atoms in molecules (AIM) the function is a selector field, and its basins are the atoms. This page works out the mathematics for a general smooth function and then for the electron density of the lithium dimer. The <span>glossary</span> states the rule that takes the basins of a selector field as the atoms.</p>
+  <p><b>Prerequisites.</b> A first calculus course, <a href="../bg-div-grad-curl/">gradient, divergence, curl</a> (gradient, chain rule, Gauss&#x27;s theorem) and <a href="../bg-eigenvalues-inertia/">eigenvalues and inertia</a> (Hessian, spectral theorem, rank and signature).</p>
+</header>
+
+<section>
+  <h2>1. Following a Vector Field</h2>
+  <p>Give every point a velocity <code>𝑭 (𝒓)</code> and ask for the curves <code>𝒓 (s)</code> that move with it:</p>
+  <div><pre>(d 𝒓)/(d s) = 𝑭 (𝒓),   𝒓 (0) = 𝒓_(0).</pre></div>
+  <p>Such a curve is a <b>trajectory</b>. The parameter <code>s</code> need not be physical time. One variable already shows the pattern. Solve <code>d x / d s = x − x^(3)</code> with <code>0 &lt; x_(0) &lt; 1</code>:</p>
+  <ol>
+    <li>Separate: <code>∫ (d x)/(x (1 − x^(2))) = ∫ d s</code>.</li>
+    <li>Partial fractions: <code>(1)/(x (1 − x^(2))) = (1)/(x) + (x)/(1 − x^(2))</code>.</li>
+    <li>Integrate: <code>ln x − (1)/(2) ln (1 − x^(2)) = s + c</code>, so <code>(x^(2))/(1 − x^(2)) = (x_(0)^(2))/(1 − x_(0)^(2))   e^(2 s)</code>.</li>
+    <li>Solve for <code>x</code>: <code>x (s) = x_(0) / sqrt(x_(0)^(2) + (1 − x_(0)^(2))   e^(− 2 s))</code>. It tends to 1 as <code>s → ∞</code> and to 0 as <code>s → − ∞</code>, reaching neither.</li>
+  </ol>
+  <p><b>Existence and uniqueness</b> (used without proof; see Perko). If <code>𝑭</code> has continuous first derivatives, exactly one trajectory passes through each point, defined on some interval of <code>s</code>, and it depends continuously on the starting point. So two trajectories are either identical up to a shift of <code>s</code> or never meet.</p>
+</section>
+
+<section>
+  <h2>2. Gradient Systems</h2>
+  <p>Now let <code>𝑭 = ∇ f</code>, with <code>f</code> twice continuously differentiable.</p>
+  <ol>
+    <li>Along a trajectory the chain rule gives <pre>(d f)/(d s) = ∇ f ⋅ (d 𝒓)/(d s) = | ∇ f |^(2) ≥ 0.</pre></li>
+    <li>At a critical point the velocity is zero, and the point is a trajectory by itself. Elsewhere <code>f</code> strictly increases.</li>
+    <li>Hence no trajectory is a closed loop: returning to its start would return <code>f</code> to its old value.</li>
+    <li>The velocity is perpendicular to the level surface of <code>f</code> through the point.</li>
+    <li>Replacing <code>∇ f</code> by <code>∇ f / | ∇ f |</code> off the critical points changes only the speed, not the curves. Computers use this unit-speed form.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>3. Where a Trajectory Ends</h2>
+  <p>Consider a trajectory that stays in a bounded region for all <code>s ≥ 0</code>. A <b>limit point</b> <code>𝒑</code> is a point it comes arbitrarily close to again and again as <code>s → ∞</code>. There is at least one, because a bounded sequence of points has a convergent subsequence (the Bolzano–Weierstrass theorem, used without proof), and the positions of the trajectory at successive integer values of <code>s</code> form such a sequence.</p>
+  <ol>
+    <li><code>f (𝒓 (s))</code> increases and is bounded, so it tends to a finite limit.</li>
+    <li>Suppose <code>∇ f (𝒑) ≠ 0</code>. In a ball of radius <code>2 d</code> about <code>𝒑</code> we then have <code>c ≤ | ∇ f | ≤ C</code> for some <code>c &gt; 0</code>, if <code>d</code> is small.</li>
+    <li>Each time the trajectory comes within <code>d</code> of <code>𝒑</code> it needs a parameter interval of at least <code>d / C</code> to leave the larger ball. (If after some visit it never leaves, <code>f</code> rises at a rate of at least <code>c^(2)</code> forever, which contradicts step 1 at once.)</li>
+    <li>During that interval <code>f</code> rises by at least <code>c^(2) d / C</code>.</li>
+    <li>Infinitely many such visits would make <code>f</code> grow without bound, contradicting step 1. So every limit point is critical.</li>
+    <li>Suppose critical points are isolated and <code>𝒑</code> is a limit point. If the trajectory did not converge to <code>𝒑</code>, it would cross a thin spherical shell about <code>𝒑</code>, free of critical points, infinitely often, and so have a limit point inside the closed shell. That contradicts step 5.</li>
+  </ol>
+  <div><span>Fate of a bounded gradient trajectory</span><p>With isolated critical points, a bounded trajectory of ∇f tends to exactly one critical point, uphill as s → ∞.</p></div>
+  <p>The same holds backward in <code>s</code>, going downhill. A trajectory of <code>∇ ρ</code> can also run backward out to infinity, where ρ tends to zero.</p>
+</section>
+
+<section>
+  <h2>4. Near a Critical Point</h2>
+  <p>From here on let <code>f</code> have continuous third derivatives near <code>𝒑</code>. Put <code>𝒓 = 𝒑 + 𝜹</code>. Taylor&#x27;s theorem gives <code>∇ f = H 𝜹 +</code> terms of order <code>| 𝜹 |^(2)</code>. Keeping the first term and writing <code>𝜹 = ∑_(i) y_(i) 𝒗_(i)</code> in the orthonormal eigenvectors of <code>H</code> separates the equations:</p>
+  <div><pre>(d y_(i))/(d s) = λ_(i) y_(i)   ⇒   y_(i) (s) = y_(i) (0)   e^(λ_(i) s).</pre></div>
+  <p>Directions with <code>λ_(i) &lt; 0</code> are drawn in; directions with <code>λ_(i) &gt; 0</code> are pushed out.</p>
+  <p><b>A nondegenerate maximum attracts every nearby point.</b> Here all <code>λ_(i) ≤ − μ &lt; 0</code>. Then <pre>(d)/(d s) (1)/(2) | 𝜹 |^(2) = 𝜹 ⋅ ∇ f = 𝜹^(T) H 𝜹 + O (| 𝜹 |^(3)) ≤ (− μ
++ C | 𝜹 |)   | 𝜹 |^(2).</pre> Inside the ball <code>| 𝜹 | &lt; μ / 2 C</code> the right side is at most <code>− (μ)/(2) | 𝜹 |^(2)</code>. So the trajectory stays inside and <code>| 𝜹 |^(2) ≤ | 𝜹 (0) |^(2) e^(− μ s)</code>. No linear approximation was made.</p>
+</section>
+
+<section>
+  <h2>5. Stable and Unstable Manifolds</h2>
+  <p>For a critical point <code>𝒑</code>, its <b>stable set</b> consists of all points whose trajectory tends to <code>𝒑</code> as <code>s → ∞</code>. Its <b>unstable set</b> consists of those that tend to <code>𝒑</code> as <code>s → − ∞</code>.</p>
+  <p><b>Stable manifold theorem</b> (quoted, not proved here; see Perko). At a nondegenerate critical point the local stable and unstable sets are differentiable manifolds near <code>𝒑</code>; depending on their dimensions they are points, curves, surfaces or open regions. The stable one has dimension <code>n_(−)</code> and is tangent to the eigenvectors with <code>λ &lt; 0</code>; the unstable one has dimension <code>n_(+)</code> and is tangent to those with <code>λ &gt; 0</code>. Followed along the flow, they extend globally.</p>
+  <div><table><thead><tr><th>(ω, σ)</th><th>Stable set of the point under ∇ρ</th><th>Unstable set</th></tr></thead><tbody><tr><td>(3, −3)</td><td>an open region of space</td><td>the point only</td></tr><tr><td>(3, −1)</td><td>a surface (dimension 2)</td><td>a curve (dimension 1)</td></tr><tr><td>(3, +1)</td><td>a curve</td><td>a surface</td></tr><tr><td>(3, +3)</td><td>the point only</td><td>an open region</td></tr></tbody></table></div>
+</section>
+
+<section>
+  <h2>6. Basins and Separatrices</h2>
+  <p>The <b>attractors</b> considered here are the nondegenerate maxima <code>𝒑</code> of <code>f</code>. The <b>basin</b> of an attractor is its stable set. By section 3 two basins cannot overlap, since a trajectory has one limit. A basin is open: a point in it reaches the small ball of section 4 after a finite <code>s</code>, and by continuous dependence so do its neighbors. The sets that divide one basin from another, made of trajectories that end elsewhere, are the basin boundaries; in the theory of dynamical systems they are called <b>separatrices</b>.</p>
+  <p><b>A separatrix surface carries no flux.</b> The stable surface of a <code>(3, − 1)</code> point is made of whole trajectories. At each of its points the velocity <code>∇ f</code> is therefore tangent to it: <code>∇ f ⋅ 𝒏 = 0</code>. Gauss&#x27;s theorem then gives <code>∫_(Ω) ∇^(2) f   d V = 0</code> for a basin bounded by such surfaces. For a basin that reaches to infinity, cut it off by a large sphere; the identity holds in the limit if the flux through that cap tends to zero, as it does for a density and gradient that decay exponentially. The zero-flux condition holds on a basin boundary because trajectories do not cross it: it is a property of the basins, not a separate rule that selects them.</p>
+</section>
+
+<section>
+  <h2>7. The Selector Field and the Atoms</h2>
+  <p>In the analysis of atoms in molecules (AIM) the function <code>f</code> is a <b>selector field</b>: its gradient flow determines the atoms. The selector postulate takes the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei as this field (see <span>selector</span> in the glossary). Its nonrelativistic limit is the electron density <code>f = ρ ≥ 0</code>, the number of electrons per unit volume around fixed nuclei, and the basins of <code>ρ</code> are the atoms of Bader&#x27;s quantum theory of atoms in molecules (Bader 1990). The definitions below are written for <code>ρ</code>.</p>
+  <div><span>Definitions</span>
+    <p><b>Basin:</b> the stable set of an attractor of ∇ρ.</p>
+    <p><b>Bond path:</b> the unstable set of a (3, −1) point, its two uphill trajectories together with the point, when they end at two different attractors; the point is then called a bond critical point. Bader reserves the name bond path for a molecule at an energy minimum in a bound state and calls the same line an atomic interaction line otherwise; this page uses the one name for both.</p>
+    <p><b>Interatomic surface:</b> the stable set of a bond critical point. It is also called the zero-flux surface or the basin boundary.</p>
+    <p><b>Molecular graph:</b> the bond paths taken together, with the attractors at their ends.</p>
+    <p><b>Atom:</b> an attractor together with its basin; the attractor is ordinarily a nucleus.</p>
+  </div>
+  <p>Nothing in these definitions requires a nucleus. An attractor away from every nucleus is a <b>non-nuclear attractor</b>; its basin is a region of the same mathematical kind. The midpoint attractor in the example below has a basin that contains no nucleus. In a smooth approximate density, a maximum can also lie slightly beside a nucleus that its basin contains. For nuclei idealized as points, the true density has a sharp tip at a nucleus, where <code>∇ ρ</code> is not defined; nearby uphill trajectories still end there, at a finite value of <code>s</code>, and the tip is counted as an attractor. The approximate density computed below is smooth there. The names are definitions about the field <code>∇ ρ</code>; a bond path is not by itself a statement about energies.</p>
+  <div><b>In this project.</b> The atom is the basin that the selector field determines. The determination theorem states what the field fixes. Take a function whose gradient field is continuously differentiable, bounded and Lipschitz on all of space, and whose trajectories from almost every point end at a maximum. An open region that no trajectory enters or leaves, which contains a maximum <i>a</i> and no other maximum in its closure, then coincides with the basin of <i>a</i> except on a set of zero volume. The general determination theorem permits any set of limiting points; the statement above uses the maxima and assumes that almost every trajectory ends there. The theorem for J<sup>0</sup> uses peaks, critical points at positive density with no direction of positive curvature; a peak need not be a maximum. The proofs assume a continuously differentiable gradient field, which a point nucleus does not give, because the density has a cusp there. A point nucleus is therefore outside their hypotheses, a regularity assumption recorded in the <span>register of postulates</span>; the density computed below is smooth. See <span>determination of the atoms</span> in the glossary.</div>
+</section>
+
+<section>
+  <h2>8. Worked Example by Hand</h2>
+  <p>Take <code>f (x, y) = − ((x^(6))/(6) − (5 x^(4))/(4) + 2 x^(2)) − (y^(2))/(2)</code>. In the plane, a bond point is a saddle, its stable and unstable sets are both curves, and basins are areas.</p>
+  <ol>
+    <li><code>∂_(x) f = − x (x^(2) − 1) (x^(2) − 4)</code> and <code>∂_(y) f = − y</code>. Critical points: <code>(0, 0)</code>, <code>(± 1, 0)</code>, <code>(± 2, 0)</code>.</li>
+    <li>The Hessian is diagonal with <code>H_(y y) = − 1</code> and <code>H_(x x) = − (5 x^(4) − 15 x^(2) + 4)</code>, equal to −4 at 0, 6 at ±1 and −24 at ±2.</li>
+    <li>So <code>x = 0</code> and <code>x = ± 2</code> are maxima, and <code>x = ± 1</code> are saddles. The values are <code>f = 0</code>, <code>− (11)/(12)</code> and <code>(4)/(3)</code> at <code>x = 0, 1, 2</code>.</li>
+    <li><code>y</code> obeys <code>y (s) = y_(0) e^(− s)</code>.</li>
+    <li>On the line <code>x = 1</code> the velocity has <code>d x / d s = 0</code>, so the line is invariant, and on it <code>(1, y) → (1, 0)</code>. It is the stable set of the saddle: a separatrix, with <code>∇ f ⋅ hat(𝒙) = 0</code> on it.</li>
+    <li>On the axis <code>y = 0</code> the two trajectories leaving <code>(1, 0)</code> run to <code>x = 0</code> and to <code>x = 2</code>. Together they are a bond path.</li>
+    <li>For the <code>x</code> motion, partial fractions give <code>(1)/(x (x^(2) − 1) (x^(2) − 4)) = (1 / 4)/(x) − (x / 3)/(x^(2) − 1) + (x / 12)/(x^(2) − 4)</code>.</li>
+    <li>Integrating <code>d x / [x (x^(2) − 1) (x^(2) − 4)] = − d s</code> and multiplying by 24: <pre>(x^(6)   | x^(2) − 4 |)/((x^(2) − 1)^(4)) = C   e^(− 24 s).</pre> For <code>| x_(0) | &lt; 1</code> the left side must tend to zero while <code>x</code> cannot cross ±1, so <code>x → 0</code>.</li>
+    <li>The basin of the middle maximum is the strip <code>− 1 &lt; x &lt; 1</code>. The molecular graph is a chain of three attractors and two bond paths. No bond path joins <code>x = − 2</code> to <code>x = 2</code>.</li>
+  </ol>
+  <figure>
+[Diagram: Gradient trajectories of a two variable function with three maxima: two saddle points, bond paths along the axis, separating lines at x equal to minus one and one, and a middle basin]
+    <figcaption>Trajectories of the model, computed numerically; arrows point uphill. If the outer maxima are read as nuclei, the middle one is a non-nuclear attractor.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>9. A Computed Example: The Lithium Dimer</h2>
+  <p>Li<sub>2</sub> is a molecule of two lithium nuclei, here 5.051 bohr apart (lengths in bohr, about 0.529 Å). Its density comes from a standard approximate calculation of the electrons (restricted Hartree–Fock, program PySCF 2.15.0), in which the density is built from one-electron wave functions, each a sum of fixed Gaussian functions. A particular set of these is called a basis set and is known by a name, here def2-TZVP. All that matters for this page is that the result is a smooth function with computable derivatives. It is unchanged by rotation about the internuclear axis, so one half plane bounded by the axis describes all of space. Critical points were found by Newton&#x27;s method, solving <code>H 𝒔 = − ∇ ρ</code> for a step <code>𝒔</code> and repeating; trajectories were followed in the unit-speed form by a standard numerical method (fourth-order Runge–Kutta).</p>
+  <p><b>Critical points of the lithium dimer density, atomic units. The Li nuclei are at z = ±2.5255.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Point: midpoint: non-nuclear attractor</strong></p><p><strong>z (bohr):</strong> 0.00000</p><p><strong>ρ:</strong> 0.012208</p><p><strong>λ across the axis (twice):</strong> −0.003412</p><p><strong>λ along the axis:</strong> −0.002442</p><p><strong>(ω, σ):</strong> (3, −3)</p></td></tr><tr><td><p><strong>Point: bond point (and its mirror at −z)</strong></p><p><strong>z (bohr):</strong> 0.66430</p><p><strong>ρ:</strong> 0.011857</p><p><strong>λ across the axis (twice):</strong> −0.004032</p><p><strong>λ along the axis:</strong> 0.009905</p><p><strong>(ω, σ):</strong> (3, −1)</p></td></tr><tr><td><p><strong>Point: maximum at Li (and its mirror)</strong></p><p><strong>z (bohr):</strong> 2.52551</p><p><strong>ρ:</strong> 13.529175</p><p><strong>λ across the axis (twice):</strong> −12194.1</p><p><strong>λ along the axis:</strong> −12194.1</p><p><strong>(ω, σ):</strong> (3, −3)</p></td></tr></tbody></table></div>
+  <figure>
+[Diagram: Density of the lithium dimer along the axis near the midpoint: a maximum at the center between two minima, beyond which it climbs toward the nuclei]
+    <figcaption>ρ along the axis. The middle maximum is shallow: it exceeds the density at the neighboring bond points by only 0.000351.</figcaption>
+  </figure>
+  <p>Counting both halves of the axis, there are 3 attractors and 2 bond points among the points found. Newton iterations from 1116 starting points on a grid of spacing 0.4 bohr, covering 0 to 12 bohr from the axis and 0 to 14 bohr along it, converged only to the midpoint and the bond point; the sharp maximum at Li was located from a start at the nucleus. A grid search is not a proof that nothing was missed. The two uphill trajectories from the bond point at positive z were followed: one ends at the Li maximum at positive z, the other at the midpoint. The molecular graph is Li, bond point, non-nuclear attractor, bond point, Li.</p>
+  <h3>The Interatomic Surfaces</h3>
+  <p>Each interatomic surface is obtained by starting just beside the bond point along an eigenvector with λ &lt; 0 and following ∇ρ downhill, then rotating the curve about the axis. The trace ends where ρ falls to 2.0 × 10<sup>−4</sup>. The tabulated surface used a step of 0.005 bohr and a start 1 × 10<sup>−4</sup> bohr from the bond point; the coarser settings are 0.02 and 1 × 10<sup>−3</sup> bohr. As a test that it separates basins, two points were placed 0.02 bohr on either side of it and followed uphill.</p>
+  <p><b>The interatomic surface at positive z, with side tests at the nearest integration points to the tabulated distances.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Distance from axis (bohr): 0.5</strong></p><p><strong>Surface height z (bohr):</strong> 0.70873</p><p><strong>Change with coarser settings:</strong> 4.2 × 10<sup>−6</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr><tr><td><p><strong>Distance from axis (bohr): 1.0</strong></p><p><strong>Surface height z (bohr):</strong> 0.84281</p><p><strong>Change with coarser settings:</strong> −1.8 × 10<sup>−7</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr><tr><td><p><strong>Distance from axis (bohr): 2.0</strong></p><p><strong>Surface height z (bohr):</strong> 1.34520</p><p><strong>Change with coarser settings:</strong> −7.3 × 10<sup>−8</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr><tr><td><p><strong>Distance from axis (bohr): 3.0</strong></p><p><strong>Surface height z (bohr):</strong> 1.86499</p><p><strong>Change with coarser settings:</strong> −4.2 × 10<sup>−6</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr><tr><td><p><strong>Distance from axis (bohr): 4.0</strong></p><p><strong>Surface height z (bohr):</strong> 2.28123</p><p><strong>Change with coarser settings:</strong> −3.6 × 10<sup>−7</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr><tr><td><p><strong>Distance from axis (bohr): 5.0</strong></p><p><strong>Surface height z (bohr):</strong> 2.68075</p><p><strong>Change with coarser settings:</strong> 1.7 × 10<sup>−7</sup></p><p><strong>Side farther from the midplane ends at:</strong> Li (+z)</p><p><strong>Side nearer the midplane ends at:</strong> midpoint attractor</p></td></tr></tbody></table></div>
+  <figure>
+[Diagram: Meridian plane of the lithium dimer density: gradient trajectories colored by the attractor they reach, two interatomic surfaces, and the molecular graph with a non-nuclear attractor between the lithium nuclei]
+    <figcaption>Meridian plane: density contours, trajectories colored by the attractor they reach (arrows uphill), the two interatomic surfaces, and the molecular graph. The internuclear axis is horizontal.</figcaption>
+  </figure>
+  <p>The middle basin contains no nucleus and widens away from the axis. No electron population of any basin is quoted here: that needs a basin integration, which this page does not perform.</p>
+  <h3>Dependence on the Basis Set</h3>
+  <p>The same geometry in 6 bases. Only the axis was scanned for this comparison, from the midpoint to 25 bohr.</p>
+  <p><b>The midpoint attractor and the axial critical points of Li₂ in several basis sets, from the lowest energy to the highest.</b></p><div><table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Basis: cc-pVQZ</strong></p><p><strong>Energy (hartree):</strong> −14.871481</p><p><strong>λ across, midpoint:</strong> −0.004336</p><p><strong>λ along, midpoint:</strong> −0.005068</p><p><strong>Bond point z:</strong> 0.759</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> 21.81 (2.7 × 10<sup>−15</sup>); 23.07 (7.5 × 10<sup>−14</sup>)</p></td></tr><tr><td><p><strong>Basis: aug-cc-pVTZ</strong></p><p><strong>Energy (hartree):</strong> −14.871395</p><p><strong>λ across, midpoint:</strong> −0.004107</p><p><strong>λ along, midpoint:</strong> −0.005109</p><p><strong>Bond point z:</strong> 0.756</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> none found</p></td></tr><tr><td><p><strong>Basis: cc-pVTZ</strong></p><p><strong>Energy (hartree):</strong> −14.871338</p><p><strong>λ across, midpoint:</strong> −0.004047</p><p><strong>λ along, midpoint:</strong> −0.005201</p><p><strong>Bond point z:</strong> 0.757</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> 18.43 (3.0 × 10<sup>−12</sup>); 19.55 (7.3 × 10<sup>−12</sup>)</p></td></tr><tr><td><p><strong>Basis: def2-TZVP</strong></p><p><strong>Energy (hartree):</strong> −14.870523</p><p><strong>λ across, midpoint:</strong> −0.003412</p><p><strong>λ along, midpoint:</strong> −0.002442</p><p><strong>Bond point z:</strong> 0.664</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> none found</p></td></tr><tr><td><p><strong>Basis: cc-pVDZ</strong></p><p><strong>Energy (hartree):</strong> −14.869498</p><p><strong>λ across, midpoint:</strong> −0.003555</p><p><strong>λ along, midpoint:</strong> −0.005082</p><p><strong>Bond point z:</strong> 0.744</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> none found</p></td></tr><tr><td><p><strong>Basis: STO-3G</strong></p><p><strong>Energy (hartree):</strong> −14.638725</p><p><strong>λ across, midpoint:</strong> −0.006477</p><p><strong>λ along, midpoint:</strong> −0.003038</p><p><strong>Bond point z:</strong> 0.732</p><p><strong>Further axial critical points beyond Li (z; ρ):</strong> none found</p></td></tr></tbody></table></div>
+  <p>All of them have a maximum of ρ at the midpoint, since all three eigenvalues there are negative, while the position of the bond points differs by basis. In 2 of the bases there is also a pair of critical points far out on the axis, at densities no larger than about 7.3 × 10<sup>−12</sup>: one more attractor and one more bond point at each end. They are critical points of those basis-set densities, found with analytic derivatives, and the extra attractors too lie away from any nucleus; nothing here suggests that the exact density has them. The topology reported is always that of a particular density.</p>
+</section>
+
+<section>
+  <h2>10. Exercises</h2>
+  <ol>
+    <li>Sketch the trajectories of <code>∇ f</code> for <code>f = − (x^(2) + 4 y^(2)) / 2</code>. What curves are they?
+      <details><summary>Answer</summary><p><code>x = x_(0) e^(− s)</code>, <code>y = y_(0) e^(− 4 s)</code>, so <code>y = y_(0) (x / x_(0))^(4)</code>: quartic curves into the origin, all but those on the <code>y</code> axis tangent to the <code>x</code> axis.</p></details></li>
+    <li>For <code>f = (x^(2) − y^(2)) / 2</code> give the stable and unstable sets of the origin and the other trajectories.
+      <details><summary>Answer</summary><p>Stable: the <code>y</code> axis. Unstable: the <code>x</code> axis. Elsewhere <code>x = x_(0) e^(s)</code>, <code>y = y_(0) e^(− s)</code>, so <code>x y</code> is constant: hyperbolas.</p></details></li>
+    <li>Why can a gradient field have no closed orbit, for example a circle that a trajectory goes around forever?
+      <details><summary>Answer</summary><p>On a closed orbit <code>f</code> would return to its value although <code>d f / d s &gt; 0</code> along it.</p></details></li>
+    <li>In the model of section 8, what is the flux of <code>∇ f</code> through the line <code>x = 2</code>?
+      <details><summary>Answer</summary><p><code>∂_(x) f = 0</code> there too, so zero: <code>x = 2</code> is also invariant. It does not separate basins, since points on both sides go to <code>(2, 0)</code>. Zero flux alone does not select a separatrix.</p></details></li>
+    <li>In the model of section 8 replace <code>− y^(2) / 2</code> by <code>+ y^(2) / 2</code>. What are the types of the five critical points, and which are attractors?
+      <details><summary>Answer</summary><p><code>H_(y y)</code> becomes <code>+ 1</code>. The points <code>x = 0, ± 2</code> turn into saddles and <code>x = ± 1</code> into minima. There is no attractor: every trajectory off the axis <code>y = 0</code> runs to large <code>| y |</code>.</p></details></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Provenance</h2>
+  <p>All numbers and data figures of section 9 come from <code>build/handoff/bg-math/p3.json</code>, written by <code>p3.py</code> in the same folder. No basin was integrated, so no population is given.</p>
+</section>
+
+<section>
+  <h2>Further Reading</h2>
+  <p>Nothing above depends on these.</p>
+  <ul>
+    <li><a href="../bg-critical-points/">Critical points and the molecular graph</a>: a relation between the numbers of critical points of the four types.</li>
+    <li>Non-nuclear attractors in small lithium and sodium clusters were studied by Gatti, Fantucci and Pacchioni and by Cao, Gatti, MacDougall and Bader (references below).</li>
+    <li><span>The calculus of variations</span>: the action and the balance laws it gives for every region. The action does not choose the regions; the selector field does.</li>
+  </ul>
+</section>
+
+<section>
+  <b>References</b>
+  <ul>
+    <li>L. Perko, <i>Differential Equations and Dynamical Systems</i>, 3rd ed. (Springer, 2001) <span>[record]</span>.</li>
+    <li>R. F. W. Bader, <i>Atoms in Molecules: A Quantum Theory</i> (Oxford University Press, 1990), chs. 2 and 3 <span>[record]</span>.</li>
+    <li>C. Gatti, P. Fantucci and G. Pacchioni, <i>Theor. Chim. Acta</i> <b>72</b>, 433 (1987) <span>[record]</span>.</li>
+    <li>W. L. Cao, C. Gatti, P. J. MacDougall and R. F. W. Bader, <i>Chem. Phys. Lett.</i> <b>141</b>, 380 (1987) <span>[record]</span>.</li>
+  </ul>
+</section>
+
+<footer>
+  <span>AIM · Background</span>
+  <span><a href="../#section-background">All Background</a></span>
+</footer>
+<footer><hr><p><a href="../../bg-gradient-flows/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

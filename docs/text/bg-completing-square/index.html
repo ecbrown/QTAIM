@@ -2,14 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Completing the square: quadratic forms, Gaussian integrals, the product theorem, and the field-dressed oscillator</title></head><body><main>
 <header>
   <div>Background · Quadratic Forms and Gaussians</div>
-  <h1>What Does Completing the Square Buy in Quantum Chemistry?</h1>
-  <p>A linear term added to a quadratic one does not change its shape. It moves the centre and lowers the value there. That one rewriting evaluates Gaussian integrals, multiplies Gaussian basis functions, solves an oscillator in a field, and eliminates the electrostatic potential.</p>
+  <h1>Where Does Completing the Square Enter Quantum Chemistry?</h1>
+  <p>A nonzero linear term added to a quadratic of positive curvature does not change its shape. It moves the center and lowers the minimum. That one rewriting evaluates Gaussian integrals, multiplies the Gaussian basis functions of a calculation, solves an oscillator in a field, and eliminates the electrostatic potential from the action. Section 6 applies a field to a molecule and reports the properties of its atoms as computed.</p>
 </header>
 
 <section>
   <h2>1. One Variable</h2>
   <figure>
-[Diagram: A parabola and the same parabola recentred at its vertex]
+[Diagram: A parabola and the same parabola recentered at its vertex]
     <figcaption>Adding <code>2 x</code> to <code>x^(2)</code> moves the parabola so that its vertex is at <code>(− 1, − 1)</code>.</figcaption>
   </figure>
   <ol>
@@ -31,8 +31,8 @@
   <div><span>Completed square, A symmetric positive definite</span><pre>(1)/(2) x^(𝖳) A x − b^(𝖳) x = (1)/(2) (x − A^(− 1) b)^(𝖳) A   (x − A^(−
 1) b) − (1)/(2) b^(𝖳) A^(− 1) b.</pre></div>
   <figure>
-[Diagram: Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted centre]
-    <figcaption><code>A</code> has rows (2, 1) and (1, 2), and <code>b = (1, 0)</code>. The ellipses keep their shape and axes; the centre moves to <code>A^(− 1) b</code>.</figcaption>
+[Diagram: Elliptical contours of a two-variable quadratic form without and with a linear term: same shape, shifted center]
+    <figcaption><code>A</code> has rows (2, 1) and (1, 2), and <code>b = (1, 0)</code>. The ellipses keep their shape and axes; the center moves to <code>A^(− 1) b</code>.</figcaption>
   </figure>
   <h3>One Block at a Time</h3>
   <ol>
@@ -66,10 +66,10 @@
 e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(− α | 𝐫 − 𝐀 |^(2)) e^(− β | 𝐫 − 𝐁 |^(2)) d V = ((π)/(α + β))^(3
 / 2) e^(− μ | 𝐀 − 𝐁 |^(2)).</pre></div>
   <figure>
-[Diagram: Two Gaussians centred at A and B and their product, a Gaussian centred at P between them]
-    <figcaption>One dimension, <code>α = 1</code> at <code>A = − 1</code> and <code>β = 0.5</code> at <code>B = 1.5</code>. The product is centred at <code>P =</code> −0.1667 with prefactor 0.1245. Pointwise difference between the two sides: at most 5.6 × 10<sup>−17</sup>. One-dimensional overlap by grid sum 0.1801976555, by formula 0.1801976555.</figcaption>
+[Diagram: Two Gaussians centered at A and B and their product, a Gaussian centered at P between them]
+    <figcaption>One dimension, <code>α = 1</code> at <code>A = − 1</code> and <code>β = 0.5</code> at <code>B = 1.5</code>. The product is centered at <code>P =</code> −0.1667 with prefactor 0.1245. Largest pointwise difference between the two sides on the sampled grid: 5.6 × 10<sup>−17</sup>. One-dimensional overlap by grid sum 0.1801976555, by formula 0.1801976555.</figcaption>
   </figure>
-  <p>This is why Gaussian basis functions are used (Boys 1950): a product on two centres becomes a function on one centre, so overlap, kinetic and Coulomb integrals reduce to closed forms and the one-variable Boys function. The price is the shape at a point nucleus, where a finite sum of Gaussians has no cusp; see Gaussian and exponential bases <span>(page currently in review)</span>.</p>
+  <p>This is why Gaussian basis functions are used (Boys 1950): a product on two centers becomes a function on one center, so overlap, kinetic and Coulomb integrals reduce to closed forms and the one-variable Boys function. The price is the shape at a point nucleus, where a finite sum of Gaussians has no cusp; see Gaussian and exponential bases <span>(page currently in review)</span>.</p>
 </section>
 
 <section>
@@ -79,7 +79,7 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   <ol>
     <li>Complete the square: <code>(1)/(2) ω^(2) x^(2) + F x = (1)/(2) ω^(2) (x + F / ω^(2))^(2) − F^(2) / (2 ω^(2))</code>.</li>
     <li>Shift <code>u = x + F / ω^(2)</code>. The kinetic term is unchanged, since <code>d / d x = d / d u</code>.</li>
-    <li>The spectrum is the free one, lowered: <code>E_(n) = ω   (n + (1)/(2)) − F^(2) / (2 ω^(2))</code>, with <code>ψ_(n) (x) = ϕ_(n) (x + F / ω^(2))</code>.</li>
+    <li>The spectrum is that of the oscillator without the field, lowered: <code>E_(n) = ω   (n + (1)/(2)) − F^(2) / (2 ω^(2))</code>, with <code>ψ_(n) (x) = ϕ_(n) (x + F / ω^(2))</code>.</li>
     <li>The mean position is <code>⟨ x ⟩ = − F / ω^(2)</code>, so the dipole <code>− ⟨ x ⟩ = F / ω^(2)</code> and the polarizability is <code>1 / ω^(2)</code>.</li>
   </ol>
   <figure>
@@ -90,7 +90,7 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
 
 <section>
   <h2>6. The Same Field on a Molecule: H<sub>2</sub> and Its Atoms</h2>
-  <p>A molecule is not quadratic, so its density is not moved rigidly. In <a href="../lchem/">ℒ<sub>chem</sub></a> a static external field enters through <code>− ρ_(c)   φ_(ext)</code>, with <code>ρ_(c)</code> the net charge density of nuclei and electrons, and QTAIM reads the response atom by atom.</p>
+  <p>A molecule is not quadratic, so its density is not moved rigidly. In <span>ℒ<sub>chem</sub></span> a static external field enters through <code>− ρ_(c)   φ_(ext)</code>, with <code>ρ_(c)</code> the net charge density of nuclei and electrons, and an analysis of atoms in molecules (AIM) reads the response atom by atom, the atoms being the basins of the electron density in the field, the nonrelativistic case of the <span>selector field</span>.</p>
   <figure>
 [Diagram: H2 molecular graph without a field, and the density change produced by a uniform field of 0.05 atomic units along the bond]
     <figcaption>H<sub>2</sub>, restricted Hartree–Fock, def2-TZVP (Cartesian), nuclei fixed at <code>z = ± 0.7</code> bohr, field along <code>+ z</code>. Critical points, bond paths and densities from libqtaim. With a uniform field the potential is unbounded below; these are finite-basis states.</figcaption>
@@ -98,14 +98,14 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   <p>The dipole along the axis splits exactly into a charge-transfer part, <code>∑_(A) q (A)   z_(A)</code>, and an atomic polarization part, <code>∑_(A) μ_(z) (A)</code>, with <code>q (A) = Z_(A) − N (A)</code> and <code>μ_(z) (A) = − ∫_(A) (z − z_(A))   ρ   d V</code>.</p>
   <div><table><caption>libqtaim basin integrals, angular grid (48, 96), as computed. Atomic units.</caption><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>F: 0</strong></p><p><strong>bond point z:</strong> 0.00000</p><p><strong>N(lower H):</strong> 1.00000</p><p><strong>N(upper H):</strong> 1.00000</p><p><strong>charge transfer:</strong> 0.00000</p><p><strong>atomic polarization:</strong> 0.00000</p><p><strong>sum:</strong> 0.00000</p><p><strong>PySCF dipole:</strong> 0.00000</p></td></tr><tr><td><p><strong>F: 0.02</strong></p><p><strong>bond point z:</strong> 0.02039</p><p><strong>N(lower H):</strong> 1.08478</p><p><strong>N(upper H):</strong> 0.91523</p><p><strong>charge transfer:</strong> 0.11869</p><p><strong>atomic polarization:</strong> 0.01424</p><p><strong>sum:</strong> 0.13292</p><p><strong>PySCF dipole:</strong> 0.13293</p></td></tr><tr><td><p><strong>F: 0.05</strong></p><p><strong>bond point z:</strong> 0.05095</p><p><strong>N(lower H):</strong> 1.20959</p><p><strong>N(upper H):</strong> 0.79031</p><p><strong>charge transfer:</strong> 0.29350</p><p><strong>atomic polarization:</strong> 0.03976</p><p><strong>sum:</strong> 0.33326</p><p><strong>PySCF dipole:</strong> 0.33318</p></td></tr></tbody></table></div>
   <ol>
-    <li><code>∑ N (Ω) − N</code> at <code>F = 0.05</code>: −1.0 × 10<sup>−4</sup>. <code>L (Ω)</code> of the two atoms: 8.2 × 10<sup>−5</sup> and 1.9 × 10<sup>−6</sup>.</li>
-    <li>For small fields <code>E (F) ≈ E (0) − μ_(0) F − (1)/(2) α F^(2)</code>, the many-electron counterpart of the oscillator result in section 5. From the SCF energies at <code>F = 0, ± 0.02</code>, the second difference gives <code>α_(z z) =</code> 6.6447; the dipole at <code>F = 0.02</code> divided by <code>F</code> gives 6.6464.</li>
+    <li>The <span>closure</span>, <code>∑ N (Ω) − N</code>, at <code>F = 0.05</code> is −1.0 × 10<sup>−4</sup>, and <code>L (Ω)</code> of the two atoms is 8.2 × 10<sup>−5</sup> and 1.9 × 10<sup>−6</sup>, as computed.</li>
+    <li>For small fields <code>E (F) ≈ E (0) − μ_(0) F − (1)/(2) α F^(2)</code>, the many-electron counterpart of the oscillator result in section 5. From the SCF energies at <code>F = 0, ± 0.02</code>, the second difference gives <code>α_(z z) =</code> 6.6447; the PySCF dipole at <code>F = 0.02</code> divided by <code>F</code> gives 6.6464.</li>
   </ol>
 </section>
 
 <section>
   <h2>7. Eliminating φ: The Square in ℒ<sub>chem</sub></h2>
-  <p>The electrostatic part of ℒ<sub>BO</sub> is <code>ℒ_(φ) = − ρ_(c)   φ + | ∇ φ |^(2) / (8 π)</code>, with <code>ρ_(c)</code> the microscopic net charge density. Define <code>φ_(*) (𝐫) = ∫ ρ_(c) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V^(′)</code>, so that <code>∇^(2) φ_(*) = − 4 π ρ_(c)</code>.</p>
+  <p>The electrostatic part of ℒ<sub>BO</sub> is <code>ℒ_(φ) = − ρ_(c)   φ + | ∇ φ |^(2) / (8 π)</code>, with <code>ρ_(c)</code> the microscopic net charge density. Define <code>φ_(*) (𝐫) = ∫ ρ_(c) (𝐫^(′)) / | 𝐫 − 𝐫^(′) |   d V^(′)</code>, so that <code>∇^(2) φ_(*) = − 4 π ρ_(c)</code>. Here <code>φ</code> and <code>φ_(*)</code> fall off at large distance, as the potential of localized charges does, so that the surface terms of the integrations by parts below vanish; an applied external potential is kept separate, as in section 6. First take smooth localized charge densities and potentials for which the displayed integrals converge. For point particles, regularize the charge distributions, establish the identity with that regulator, and remove the corresponding self-energy contributions consistently before taking the point-particle limit.</p>
   <ol>
     <li>Expand the square: <code>(1)/(8 π) ∫ | ∇ (φ − φ_(*)) |^(2) = (1)/(8 π) ∫ | ∇ φ |^(2) − (1)/(4 π) ∫ ∇ φ ⋅ ∇ φ_(*) + (1)/(8 π) ∫ | ∇ φ_(*) |^(2)</code>.</li>
     <li>Integrate the cross term by parts: <code>− (1)/(4 π) ∫ ∇ φ ⋅ ∇ φ_(*) = (1)/(4 π) ∫ φ   ∇^(2) φ_(*) = − ∫ ρ_(c)   φ</code>.</li>
@@ -113,12 +113,12 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   </ol>
   <div><span>The square in the potential</span><pre>∫ ℒ_(φ)   d V = (1)/(8 π) ∫ | ∇ (φ − φ_(*)) |^(2) d V − (1)/(2) ∬ (ρ_(c)
 (𝐫)   ρ_(c) (𝐫^(′)))/(| 𝐫 − 𝐫^(′) |)   d V   d V^(′).</pre></div>
-  <p>The first term vanishes at <code>φ = φ_(*)</code> and the second is minus the Coulomb energy, with the self-interaction of point particles dropped by convention. Kept local instead of integrated over all space, the same field terms are where the local three-dimensional <a href="../iqa-model/">IQA</a> energy of an atom comes from.</p>
+  <p>The first term vanishes at <code>φ = φ_(*)</code> and the second is minus the Coulomb energy, with the self-interaction of point particles dropped by convention. Restricted to a basin instead of integrated over all space, the same field terms leave a surface term on its boundary. The local three-dimensional <a href="../iqa-model/">IQA</a> energy of an atom also needs the kinetic energy and, for the electron–electron terms, the pair density; the basins come from the <span>selector field</span>.</p>
   <h3>Hubbard–Stratonovich: The Identity Read Backwards</h3>
   <ol>
     <li>For <code>a &gt; 0</code> and a number <code>n</code>, complete the square in <code>s</code>: <code>− s^(2) / (2 a) + s n = − (s − a n)^(2) / (2 a) + a n^(2) / 2</code>. Integrating gives <code>e^(a n^(2) / 2) = (2 π a)^(− 1 / 2) ∫ e^(− s^(2) / (2 a) + s n) d s</code>.</li>
     <li>Replace <code>n</code> by <code>i n</code>: <code>e^(− a n^(2) / 2) = (2 π a)^(− 1 / 2) ∫ e^(− s^(2) / (2 a) + i s n) d s</code>.</li>
-    <li>A repulsive interaction has the weight <code>e^(− V)</code> in imaginary time, so its auxiliary field couples with an imaginary factor. This matches the line above: the field-theory weight built from <code>ℒ_(φ)</code> converges only on an imaginary contour for <code>φ</code>. In real time, stationary elimination, as in the first steps of this section, gives the result directly.</li>
+    <li>For the positive density-square term represented above, the imaginary-time weight has a Gaussian representation with the imaginary coupling <code>i s n</code>, as in step 2. With the electrostatic conventions used here, the imaginary-time weight of the field is <code>exp (∫ ℒ_(φ) d τ d V)</code>. Its quadratic part, continued analytically as <code>∇ φ ⋅ ∇ φ</code> without complex conjugation, converges for <code>φ = i χ</code> with real <code>χ</code> and not for real <code>φ</code>. In real time, stationary elimination, as in the first steps of this section, gives the result directly.</li>
   </ol>
   <h3>A Displaced Photon Mode</h3>
   <ol>
@@ -134,10 +134,10 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
   <ol>
     <li>Complete the square in <code>3 x^(2) − 12 x + 7</code>.
       <details><summary>Answer</summary><p><code>3 (x − 2)^(2) − 5</code>.</p></details></li>
-    <li>Where is the product of two Gaussians of equal exponent centred?
+    <li>Where is the product of two Gaussians of equal exponent centered?
       <details><summary>Answer</summary><p>At the midpoint, <code>P = (A + B) / 2</code>, with <code>μ = α / 2</code>.</p></details></li>
-    <li>Evaluate <code>∫ e^(− x^(2) + 4 x) d x</code>.
-      <details><summary>Answer</summary><p><code>− (x − 2)^(2) + 4</code>, so the integral is <code>sqrt(π)   e^(4)</code>.</p></details></li>
+    <li>Evaluate <code>∫_(− ∞)^(∞) e^(− x^(2) + 4 x) d x</code>.
+      <details><summary>Answer</summary><p>The exponent becomes <code>− (x − 2)^(2) + 4</code>, so the integral is <code>sqrt(π)   e^(4)</code>.</p></details></li>
     <li>For the oscillator, find the work done by switching the field on slowly in the ground state.
       <details><summary>Answer</summary><p>It equals the energy change, <code>− F^(2) / (2 ω^(2))</code>.</p></details></li>
   </ol>
@@ -154,6 +154,6 @@ e^(− p | 𝐫 − 𝐏 |^(2)),   μ = (α β)/(α + β),</pre><pre>S = ∫ e^(
 
 <footer>
   <span>AIM · Background</span>
-  <span><a href="../#section-background">All Background</a> · <a href="../bg-calculus-of-variations/">Calculus of Variations</a></span>
+  <span><a href="../#section-background">All Background</a> · <span>Calculus of Variations</span></span>
 </footer>
 <footer><hr><p><a href="../../bg-completing-square/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

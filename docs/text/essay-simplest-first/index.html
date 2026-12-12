@@ -9,7 +9,8 @@
 </header>
 
 <section>
-  <h2>1. Eliminating Basis-Set Artefacts Before Interpreting Topology</h2>
+  <h2>1. Eliminating Basis-Set Artifacts Before Interpreting Topology</h2>
+  <p>The reasons follow the four steps described on <span>Bader&#x27;s atoms and Schwinger&#x27;s action principle</span>. A calculation supplies the fields, and a finite basis can distort them. The action gives balance laws that hold for every region, so a residual of a balance law in a basin measures the calculation and not the atom. The <span>selector</span> fixes the atoms from the field: the atoms are the basins of its gradient flow, so a field that loses a maximum loses an atom. The atomic properties are integrals over the basins, and their closure is reported as computed. An exact benchmark separates these four, because there the fields, and with them the balance laws and the basins, can be computed to machine precision.</p>
   <p>Consider how easily a finite Gaussian basis can mislead a topological analysis if not checked against an exact benchmark:
     at a point nucleus, Gaussian orbitals have zero radial slope rather than Kato&#x27;s <code>− 2 Z_(A)</code> logarithmic density cusp;
     far behind a proton in a static electric field, an oscillating Gaussian orbital tail can cross zero (or reverse <code>∇ ρ</code>) around <code>ρ ∼ 10^(− 12)   au</code>;
@@ -17,7 +18,7 @@
 
   <p>Starting on <code>H_(2)^(+)</code> and <code>HD^(+)</code> in true exponential (Slater and perimetric Sturmian) bases removes every one of those ambiguities:</p>
   <ul>
-    <li><b>One electron on two nuclei (<code>H_(2)^(+), HD^(+)</code>):</b> isolates each physical term of ℒ<sub>chem</sub> one at a time—static and dynamic polarizability, moving zero-flux surface Reynolds transport, exact three-body quantum nuclei without Born–Oppenheimer, and two-centre four-component Dirac spinors on one-electron dimers up to <code>Z = 92</code>—without conflating one-body field effects with approximate electron correlation.</li>
+    <li><b>One electron on two nuclei (<code>H_(2)^(+), HD^(+)</code>):</b> isolates each physical term of ℒ<sub>chem</sub> one at a time—static and dynamic polarizability, moving zero-flux surface Reynolds transport, exact three-body quantum nuclei without Born–Oppenheimer, and two-center four-component Dirac spinors on one-electron dimers up to <code>Z = 92</code>—without conflating one-body field effects with approximate electron correlation.</li>
     <li><b>One electron on four protons (<code>H_(4)^(3 +)</code>):</b> introduces non-abelian tetrahedral symmetry (<code>T_(d)</code>), all four three-dimensional critical-point types—attractors, bonds, rings, and cages—and four-dimensional spacetime saddles in a breathing Coulomb explosion.</li>
     <li><b>Two electrons and the light-element ladder (<code>H_(2), HD, HeH^(+), H_(3)^(+), LiH, Li_(2)</code>):</b> switches on exact electron–electron correlation (linear <code>r_(12)</code> cusps in Kołos–Wolniewicz bases on diatomics and explicitly correlated Gaussians on <code>H_(3)^(+)</code>), local 3D IQA across every bond length, and the topological sensitivity of the lightest bonds—where low-level Gaussian sets on polar <code>HeH^(+)</code> can lose the proton&#x27;s <code>(3, − 3)</code> peak, and diffuse <code>2 s</code> shells in <code>LiH</code> and <code>Li_(2)</code> sit near non-nuclear attractor (NNA) bifurcations, before settling into the structural smoothness of heavier organic chemistry right where Born–Oppenheimer approximations also become smooth.</li>
   </ul>

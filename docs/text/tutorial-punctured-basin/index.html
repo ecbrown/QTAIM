@@ -3,7 +3,7 @@
 <header>
   <div>Foundations · Regional potential energy</div>
   <h1>What Does a Puncture Contribute to an Atomic Basin?</h1>
-  <p>Cut a small sphere around a point nucleus and apply Green’s identity to the region outside it. As that sphere shrinks, its contribution to the surface integral approaches a finite energy. Follow the normal, derive the term, then check the calculation against a charge cloud with an exact answer.</p>
+  <p>Cut a small sphere around a point nucleus and apply Green’s identity to the region outside it. After the nuclear self-field is subtracted, the contribution of that sphere to the surface integral approaches a finite energy as the sphere shrinks. Follow the normal, derive the term, then check the calculation against a charge cloud with an exact answer.</p>
 </header><p><a href="#text-diagrams">Jump to the text diagrams</a></p>
 <nav>
   <h2>On This Page</h2>
@@ -19,7 +19,7 @@
 </nav>
 <section id="geometry">
   <h2>1. Orient the Surfaces</h2>
-  <p>Take a spatial basin Ω<sub>A</sub> with a piecewise smooth boundary and fixed point nuclei strictly inside their respective basins. Use atomic units with Coulomb potential Z<sub>C</sub>/r<sub>C</sub>. Clip the basin at a large sphere B<sub>R</sub> and remove disjoint balls of radius ε about the nuclei inside it. Choose ε small enough that the balls miss the basin boundary and the clipping sphere.</p>
+  <p>Take a spatial basin Ω<sub>A</sub> with a piecewise smooth boundary and fixed point nuclei strictly inside their respective basins. The basin is the one that the selector fixes: the selector is the field whose gradient flow cuts space into basins, here the electron density (see the <span>selector</span> and <span>determination</span> entries of the glossary). The proof of the determination theorem assumes a gradient field that is continuously differentiable, bounded and Lipschitz on all of space, so the cusp of the density at a point nucleus lies outside it, and this page takes the basin as given. Use atomic units with Coulomb potential Z<sub>C</sub>/r<sub>C</sub>. Clip the basin at a large sphere B<sub>R</sub> and remove disjoint balls of radius ε about the nuclei inside it. Choose ε small enough that the balls miss the basin boundary and the clipping sphere.</p>
   <div>
     <pre>D_(ε, R) = (Ω_(A) ∩ B_(R)) ∖ ⋃_(C) B_(ε) (𝐑_(C)),   𝐧_(inner) = −
 hat(𝐫)_(C)</pre>
@@ -28,7 +28,7 @@ hat(𝐫)_(C)</pre>
     [Image: Cross-section of two basins. The normal on the puncture points from the integration domain into the hole toward its nuclear center. The radial vector points oppositely, from the nucleus into the domain.]
     <figcaption>The outward normal leaves the integration domain. On the inner spherical boundary that direction is toward the nucleus. On the interatomic surface it is toward the neighboring basin.</figcaption>
   </figure>
-  <p>The boundary has three pieces. The interatomic surface is selected by the density-gradient condition ∇ρ · n = 0. The cut at R bounds the numerical domain. The artificial inner sphere at ε makes the classical divergence theorem applicable off the nuclear point. Each surface has its own normal and must appear in the integration by parts.</p>
+  <p>The boundary has three pieces. The interatomic surface is a boundary of the basins that the selector, here the electron density, fixes, so ∇ρ · n = 0 holds on it. The cut at R bounds the numerical domain. The artificial inner sphere at ε makes the classical divergence theorem applicable off the nuclear point. Each surface has its own normal and must appear in the integration by parts.</p>
 </section>
 <section id="subtraction">
   <h2>2. Remove the Nuclear Self-Field Before Integrating</h2>
@@ -77,7 +77,7 @@ V_field(Ω_A) = V_pot(Ω_A) − ΔV_surf(Ω_A).</pre>
   <p>Two adjacent basins share the same field and surface, with opposite normals. Their interatomic contributions sum to zero even when each is nonzero.</p>
   <figure>
     [Image: Two adjacent basins share a surface. Their outward normals are opposite at the same point. The same boundary vector therefore has equal and opposite projections.]
-    <figcaption>Density-gradient zero flux selects the interatomic surface. Cancellation of the Green boundary term follows from the shared geometry and its opposite orientations.</figcaption>
+    <figcaption>The interatomic surface is a basin boundary of the density, so the density gradient has zero flux through it. Cancellation of the Green boundary term follows from the shared geometry and its opposite orientations.</figcaption>
   </figure>
 </section>
 <section id="cloud">
@@ -138,7 +138,7 @@ U(ε,R) = −9/10 + ε²/2 − ε⁵/10 + 1/(2R).</pre>
   </figure>
   <p>The C function <code>qtaim_eval_maxwell_fields_batch</code> evaluates the local field expression. The basin routine integrates that field by ray cubature. Its current <code>dV_surf</code> field is initialized to zero, so an independent interatomic surface calculation is required for a measured field-to-IQA correction.</p>
   <h3>From a Fixed Volume to a Moving Basin</h3>
-  <p>A moving-basin calculation tracks the current and the motion of each boundary piece. For a conserved density, the outward transport across a moving surface is the normal current minus the density times the outward normal speed. The static QTAIM selector ∇ρ · n = 0 supplies a geometric boundary condition. Extending the static calculation above to a spacetime balance would require independent calculations of the physical current and boundary velocity.</p>
+  <p>A moving-basin calculation tracks the current and the motion of each boundary piece. For a conserved density, the outward transport across a moving surface is the normal current minus the density times the outward normal speed. The selector, here the electron density, fixes the basin boundary at each instant, and its zero-flux condition ∇ρ · n = 0 holds on that boundary. Extending the static calculation above to a spacetime balance would require independent calculations of the physical current and boundary velocity.</p>
 </section>
 <section>
   <h2>Further Reading</h2>

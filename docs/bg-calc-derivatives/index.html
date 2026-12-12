@@ -105,15 +105,15 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/bg-calc-derivatives/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../background/">← Mathematical reference</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/" aria-current="page">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/bg-calc-derivatives/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../background/">← Reference</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Calculus I, Part 2 of 3</div>
   <h1>Running Totals and Rates: The Derivative</h1>
   <p class="lede">How fast does a running total grow, and at what distance is the radial density of hydrogen largest?</p>
   <p>This page uses the sums, limits and integrals of <a href="../bg-calc-sums/">part 1</a>, and ordinary algebra.</p>
-  <nav aria-label="The three parts of this series"><ol class="series"><li><a href="../bg-calc-sums/"><b>Part 1</b></a><br/>Adding Up Slices: Counting One Electron</li><li aria-current="page"><b>Part 2 (this page)</b><br/>Running Totals and Rates: The Derivative</li><li><a href="../bg-calc-fundamental/"><b>Part 3</b></a><br/>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
+  <nav aria-label="The three parts of this series"><ol class="series"><li><a href="../bg-calc-sums/"><b>Part 1</b></a><br/>Adding Up Slices: Counting One Electron</li><li aria-current="page"><b>Part 2 (this page)</b><br/>Running Totals and Rates: The Derivative</li><li><span class="unlinked" title="in review"><b>Part 3</b></span><br/>The Fundamental Theorem: Counting the Electron Exactly</li></ol></nav>
 </header>
 
 <section class="prose-sec">
@@ -125,15 +125,15 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </section>
 
 <section class="prose-sec">
-  <h2>2. How Fast Does the Total Grow?</h2>
+  <h2>2. The Rate of Growth of the Total</h2>
   <p>Step from <math display="inline"><mi>r</mi></math> to <math display="inline"><mrow><mi>r</mi><mo>+</mo><mi>h</mi></mrow></math>, where <math display="inline"><mi>h</mi></math> is a small length. The total rises by <math display="inline"><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo></mrow></math>. Dividing by the step gives the <b>average rate of growth</b>, in electrons per bohr. At <math display="inline"><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow></math>:</p>
   <div class="tablewrap"><table><thead><tr><th class="num">step <math display="inline"><mi>h</mi></math></th><th class="num"><math display="inline"><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo></mrow></math></th><th class="num">rise <math display="inline"><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></math></th><th class="num">rise divided by <math display="inline"><mi>h</mi></math></th></tr></thead><tbody><tr><td class="num">1</td><td class="num">0.7618967</td><td class="num">0.4385731</td><td class="num">0.438573</td></tr><tr><td class="num">0.5</td><td class="num">0.5768099</td><td class="num">0.2534863</td><td class="num">0.506973</td></tr><tr><td class="num">0.1</td><td class="num">0.3772863</td><td class="num">0.0539627</td><td class="num">0.539627</td></tr><tr><td class="num">0.01</td><td class="num">0.3287368</td><td class="num">0.0054132</td><td class="num">0.541323</td></tr><tr><td class="num">0.001</td><td class="num">0.3238649</td><td class="num">0.0005413</td><td class="num">0.541341</td></tr></tbody></table></div>
-  <p>The last column closes in on 0.541341, and that is <math display="inline"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></math>. It is no accident: the rise is the area of one thin slice, about <math display="inline"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mi>h</mi></mrow></math>. <a href="../bg-calc-fundamental/">Part 3</a> turns this remark into a theorem. First we need to understand “the rate at a point”.</p>
+  <p>The last column closes in on 0.541341, and that is <math display="inline"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow></math>. It is no accident: the rise is the area of one thin slice, about <math display="inline"><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>×</mo><mi>h</mi></mrow></math>. <span class="unlinked" title="in review">Part 3</span> turns this remark into a theorem. First we need the <em>rate at a point</em>.</p>
 </section>
 
 <section class="prose-sec">
   <h2>3. The Derivative as a Limit</h2>
-  <p>Take any function <math display="inline"><mi>f</mi></math>. The quotient <math display="inline"><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>/</mi><mi>h</mi></mrow></math> is the slope of the straight line through two points of the graph, called a <b>secant</b>. As the second point slides toward the first, the secant turns toward the <b>tangent</b>, the line that just follows the curve there.</p>
+  <p>Take any function <math display="inline"><mi>f</mi></math>. The quotient <math display="inline"><mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>/</mi><mi>h</mi></mrow></math> is the slope of the straight line through two points of the graph, called a <b>secant</b>. As the second point slides toward the first, the secant turns toward the <b>tangent</b>, the line that follows the curve there.</p>
   <div class="eq-box"><span class="eq-label">The derivative</span><math display="block"><mrow><mrow><mi>f</mi><mo>′</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mi mathvariant="normal">lim</mi><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>+</mo><mi>h</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>f</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><mi>h</mi></mfrac><mi>.</mi></mrow></math></div>
   <p>Here <math display="inline"><msub><mrow><mi mathvariant="normal">lim</mi><mo>⁡</mo></mrow><mrow><mi>h</mi><mo>→</mo><mn>0</mn></mrow></msub></math> means the number the quotient closes in on as <math display="inline"><mi>h</mi></math> gets close to zero, from either side. We never put <math display="inline"><mrow><mi>h</mi><mo>=</mo><mn>0</mn></mrow></math>, which would give the meaningless 0/0. The derivative is also written <math display="inline"><mrow><mi>d</mi><mi>f</mi><mi>/</mi><mi>d</mi><mi>x</mi></mrow></math>. A function that has a derivative is called <b>differentiable</b>.</p>
   <p>We use three facts about limits without proof: the limit of a sum is the sum of the limits, the limit of a product is the product of the limits, and a constant factor can be taken outside. (For a reciprocal we also use that the limit of 1/g is 1 divided by the limit of g, when that limit is not zero.)</p>
@@ -1045,7 +1045,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
 <section class="prose-sec">
   <h2>9. What Comes Next</h2>
-  <p>Part 1 added slices; this page measured rates. The table of section 2 hinted that the rate of the running total is the density itself. <a href="../bg-calc-fundamental/">Part 3</a> proves it and uses it to count the electron exactly.</p>
+  <p>Part 1 added slices; this page measured rates. The table of section 2 hinted that the rate of the running total is the density itself. <span class="unlinked" title="in review">Part 3</span> proves it and uses it to count the electron exactly.</p>
 </section>
 
 <section class="refs">
@@ -1058,7 +1058,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 
 <footer class="art-foot">
   <span>AIM · Background · Calculus I, Part 2 of 3</span>
-  <span><a href="../bg-calc-sums/">Previous: Adding Up Slices</a> · <a href="../bg-calc-fundamental/">Next: The Fundamental Theorem</a></span>
+  <span><a href="../bg-calc-sums/">Previous: Adding Up Slices</a> · <span class="unlinked" title="in review">Next: The Fundamental Theorem</span></span>
 </footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>

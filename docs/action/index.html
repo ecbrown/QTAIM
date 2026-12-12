@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>The Action and Its Balance Laws · AIM</title>
+<meta name="description" content="Balance laws for every region, the variation of an open region, and what the action leaves undecided.">
+<link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
+<style>
+:root {
+  --bg: #f3f2ed; --surface: #fffefa; --fg: #18232a; --muted: #59666d; --rule: #d8d9d4; --chip: #ecece6; --inset: #f8f8f4;
+  --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #9a5b12; --diff: #0d7a83; --accent: #9f4f37;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --reading-width: 48rem;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10161b; --surface: #171f25; --fg: #e5ebed; --muted: #9aa7ad; --rule: #2b363c; --chip: #202a30; --inset: #131a20;
+  --atom: #b291ef; --cm: #80aef0; --charge: #ef7a6e; --target: #e8ad62; --diff: #57c0c4; --accent: #e29a7d; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10161b; --surface: #171f25; --fg: #e5ebed; --muted: #9aa7ad; --rule: #2b363c; --chip: #202a30; --inset: #131a20;
+  --atom: #b291ef; --cm: #80aef0; --charge: #ef7a6e; --target: #e8ad62; --diff: #57c0c4; --accent: #e29a7d; color-scheme: dark }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.65 var(--body);
+  padding: 18px max(18px, env(safe-area-inset-left, 0px)) 68px max(18px, env(safe-area-inset-right, 0px)); }
+main { width: 100%; max-width: var(--reading-width); min-width: 0; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 52px); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; letter-spacing: -0.025em; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6.3vw, 66px); line-height: 0.99; letter-spacing: -0.055em; }
+h2 { font-size: clamp(21px, 2.2vw, 25px); line-height: 1.18; }
+h3 { font-size: clamp(17px, 1.8vw, 19px); line-height: 1.3; }
+p { margin: 0; max-width: 72ch; }
+a { color: var(--cm); text-underline-offset: 0.16em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid var(--target); outline-offset: 4px; border-radius: 3px; }
+.eyebrow { font: 600 11px/1.3 var(--mono); letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent); }
+.lede { max-width: 72ch; font-size: clamp(17px, 2vw, 21px); line-height: 1.5; color: var(--muted); }
+header.sec-head { display: grid; gap: 15px; padding: clamp(20px, 4vw, 38px) 0 26px; border-bottom: 1px solid var(--rule); }
+.section-body { display: grid; gap: clamp(28px, 4.5vw, 48px); min-width: 0; }
+.section-body > * { min-width: 0; }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px;
+  min-width: 0; padding-top: 22px; border-top: 1px solid var(--rule); }
+.group > h2, .group > summary { color: var(--fg); }
+.group > p { color: var(--muted); font-size: 14.5px; line-height: 1.62; }
+.cards { min-width: 0; list-style: none; margin: 0; padding: 0; display: grid; }
+.card { min-width: 0; display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.card:first-child { padding-top: 0; border-top: 0; }
+.card-top { min-width: 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 14px; }
+.card h3 { min-width: 0; flex: 1 1 28ch; }
+.card h3 a { color: var(--fg); text-decoration: none; }
+.card h3 a:hover { color: var(--cm); text-decoration: underline; }
+.card p { max-width: 76ch; color: var(--muted); font-size: 14px; line-height: 1.58; }
+.card.pending h3 { color: var(--muted); }
+.badge { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 22px; padding: 2px 8px; border: 1px solid var(--rule); border-radius: 999px;
+  background: var(--chip); color: var(--muted); font: 500 10px/1.3 var(--mono); letter-spacing: 0.04em; white-space: nowrap; }
+.card.live .badge { color: var(--diff); border-color: color-mix(in srgb, var(--diff) 42%, var(--rule)); background: color-mix(in srgb, var(--diff) 9%, var(--surface)); }
+.card.pending .badge { color: var(--target); border-color: color-mix(in srgb, var(--target) 42%, var(--rule)); background: color-mix(in srgb, var(--target) 9%, var(--surface)); }
+.badge.preview, .badge[data-status="preview"] { color: var(--target); border-color: color-mix(in srgb, var(--target) 52%, var(--rule)); background: color-mix(in srgb, var(--target) 12%, var(--surface)); }
+.related-links { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.related-links li { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.related-links a { font-weight: 550; }
+details.group > summary { position: relative; display: block; cursor: pointer; list-style: none; font: 600 clamp(19px, 2vw, 23px)/1.22 var(--display); letter-spacing: -0.025em; }
+details.group > summary::-webkit-details-marker { display: none; }
+details.group > summary::after { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; margin: 12px 0 0; border: 1px solid var(--rule); border-radius: 50%; color: var(--muted); font: 400 18px/1 var(--body); }
+details.group[open] > summary::after { content: "−"; }
+details.group[open] > .cards { margin-top: 14px; }
+.section-body > .group:first-child:not(#in-review) { padding: clamp(20px, 3vw, 32px); border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 14px; background: var(--surface); }
+.section-body > .group:first-child:not(#in-review) > .cards .card:first-child h3 { font-size: clamp(19px, 2.2vw, 23px); }
+.section-body > #in-review { padding: 20px 22px; border: 1px solid color-mix(in srgb, var(--target) 38%, var(--rule)); border-left: 4px solid var(--target); border-radius: 12px; background: color-mix(in srgb, var(--target) 5%, var(--surface)); }
+.section-body svg, .section-body img, .section-body video, .section-body canvas { display: block; width: auto; max-width: 100%; height: auto; }
+.section-body figure { min-width: 0; max-width: 100%; margin: 0; }
+.section-body figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.section-body table { max-width: 100%; border-collapse: collapse; }
+.section-body .table-wrap, .section-body .graph-wrap, .section-body .map-wrap, .section-body pre { max-width: 100%; overflow-x: auto; }
+.section-body th, .section-body td { padding: 8px 10px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.section-body th { color: var(--muted); font: 600 11px/1.4 var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.section-body pre, .section-body code { font-family: var(--mono); }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-top: 15px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) {
+  body { padding-top: 10px; }
+  main { gap: 30px; }
+  header.sec-head { gap: 12px; padding: 22px 0 20px; }
+  .section-body { gap: 26px; }
+  .group { gap: 12px; padding-top: 18px; }
+  .section-body > .group:first-child:not(#in-review) { padding: 20px 16px; }
+  .section-body > #in-review { padding: 18px 16px; }
+  .card-top { align-items: flex-start; }
+  .card h3 { flex-basis: 20ch; }
+  .section-body th, .section-body td { padding: 7px 8px; }
+}
+:root { --body: Georgia, "Noto Serif", "Times New Roman", serif; --display: var(--body); }
+.site-nav { max-width: var(--reading-width, 1120px); margin: 0 auto 22px auto; padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--rule); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px 16px; font-family: var(--display); font-size: 13.5px; }
+.site-nav .nav-brand { font-weight: 600; color: var(--fg); text-decoration: none; letter-spacing: -0.01em; }
+.site-nav .nav-brand:hover { text-decoration: underline; }
+.site-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.site-nav .nav-links a { color: var(--muted); text-decoration: none; padding: 4px 9px; border-radius: 999px; font-weight: 500; }
+.site-nav .nav-links a:hover { color: var(--fg); background: var(--inset); }
+.site-nav .nav-links a[aria-current="page"] { color: var(--fg); background: var(--chip); font-weight: 600; }
+.site-crumb { max-width: var(--reading-width, 1120px); margin: -12px auto 18px auto; padding: 0 4px; font: 500 12.5px var(--mono); color: var(--muted); }
+.site-crumb a { color: var(--cm); text-decoration: none; }
+.site-crumb a:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  main .panel, main .pair, main .pair2, main .col { grid-template-columns: minmax(0, 1fr); }
+  main .col p:has(> math) { overflow-x: auto; }
+  .controls label, .slider-wrap { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+  .slider-wrap input[type="range"] { min-width: 0; }
+}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/" aria-current="page">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/">Text edition</a></div></nav>
+<main class="section-page">
+<header class="sec-head">
+  <div class="eyebrow">Step 2 · Balance laws</div>
+  <h1>The Action and Its Balance Laws</h1>
+  <p class="lede">The principle of stationary action gives the field equations and, through Noether’s theorem, balance laws for charge, momentum and energy that hold for every region of space. The laws count what crosses a boundary and do not say where the boundary lies. The pages here derive the laws, show what Bader took from the action and what it cannot supply, and collect the proofs that bear on it.</p>
+</header>
+
+<div class="section-body">
+<section class="group" id="balance-laws"><h2>Balance Laws for Every Region</h2><p>Each balance law holds at a point and, integrated, for any region with its surface terms. Start with the page on the action and its balance laws.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../research-ga-multivector-stress/">Canonical Traction and Spin Flux</a></h3></div><p>Compare the chosen canonical and symmetrized stress representations in specified models and geometries.</p></li></ul></section>
+
+<section class="group" id="what-the-action-leaves-open"><h2>What the Action Leaves Open</h2><p>The first-order Dirac Lagrangian vanishes on solutions, a divergence can be added to any density without changing the equations, and in the models tried the second variation takes both signs. The first two facts leave the choice of region open.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../commentary-anderson-ayers-divergence/">The Anderson–Ayers ∇·Q Ambiguity and What It Leaves Open for Atoms in Molecules</a></h3></div><p>What an added ∇·Q leaves open for atoms in molecules: gauge covariance and Ehrenfest/Noether stress balance as narrowing assumptions, the least-flux form 𝒥[S] = 0 of the local zero-flux condition, which the selector postulate supplies, explicit u<sub>λ</sub> bridges, and Fock partial-trace invariance.</p></li><li class="card live"><div class="card-top"><h3><a href="../qa-q041-higher-variations/">What Do the Second and Higher Variations Decide?</a></h3></div><p>Derive the fixed-surface quadratic and compare it with stationary examples that require third or fourth order.</p></li></ul></section>
+
+<section class="group" id="chemical-lagrangian"><h2>The Chemical Lagrangian</h2><p>ℒchem collects the terms of a chemical model. The research target is a balance of every term on a common state and basin.</p><ul class="cards"><li class="card live"><div class="card-top"><h3><a href="../qa-coverage-lchem/">Model Coverage</a></h3></div><p>Find the code and research status of individual terms of the chemical Lagrangian.</p></li><li class="card live"><div class="card-top"><h3><a href="../essay-outside-lchem/">What Lies Outside the Chemical Lagrangian — And the Path Back</a></h3></div><p>Where ℒ<sub>chem</sub> draws its boundary—radiative QED, pair creation, internal nuclear excitations, parity-violating weak interactions—and how each reconnects.</p></li></ul></section>
+
+<section class="group"><h2>Related Reading</h2><ul class="related-links"><li><a href="../calculation/">The calculation</a></li><li><a href="../atoms/">The selector and the atoms</a></li><li><a href="../background/">Reference</a></li><li><a href="../essays/">Essays</a></li></ul></section>
+</div>
+
+<footer>
+  <div>Quantum Theory of Atoms in Molecules: Beyond the Born-Oppenheimer Approximation</div>
+  <div>Text and figures: CC BY 4.0 · Code: MIT</div>
+</footer>
+</main>
+<p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
+</body>
+</html>

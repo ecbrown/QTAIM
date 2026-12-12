@@ -30,12 +30,12 @@
   <ol>
     <li><a href="#paired-result">The measured boundary-sweep comparison</a></li>
     <li><a href="#reproduce">Reproduce the frozen pilot</a></li>
-    <li><a href="#model">Two ions, one matched protocol</a></li>
-    <li><a href="#surface">From an axial point to a moving region</a></li>
+    <li><a href="#model">The two ions and the matched protocol</a></li>
+    <li><a href="#surface">The moving surface and its balance law</a></li>
     <li><a href="#results">Paired charge and energy ledgers</a></li>
     <li><a href="#momentum">Canonical axial momentum and operator check</a></li>
     <li><a href="#scope">What this pilot establishes</a></li>
-    <li><a href="#flagship-followup">flagship-followup</a></li>
+    <li><a href="#flagship-followup">Planned follow-up</a></li>
     <li><a href="#refs">Prior art and sources</a></li>
   </ol>
 </nav>
@@ -51,7 +51,7 @@ python replay_flagship_cut.py</code></pre>
 </section>
 
 <section id="model">
-  <h2>Two Ions, One Matched Protocol</h2>
+  <h2>The Two Ions and the Matched Protocol</h2>
   <p>H₂⁺ and HD⁺ are propagated as separate isotopologue calculations. Each has its own quantum state and moving surface, evaluated with the same finite-model protocol. The state includes one four-component Dirac electron, nonrelativistic directed motion in the internuclear separation, and one reciprocal transverse quantized mode.</p>
   <div>
     <table>
@@ -67,19 +67,19 @@ python replay_flagship_cut.py</code></pre>
     </table>
   </div>
   <p>The positive-energy standing-wave box occupation is an internal finite-basis diagnostic. The regional energy is the clamped electronic contribution and includes the static nuclear Coulomb potential.</p>
-  <p>The spatial partition uses the relativistic electron marginal <code>Γ_(e) = ψ^(†) ψ</code>. The standard MC-QTAIM field <code>Γ_(MC)</code> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
+  <p>The spatial partition uses the relativistic electron marginal <code>Γ_(e) = ∑_(i, k) ψ_(i k)^(†) ψ_(i k)</code>, the electron number density used by the <span>selector postulate</span>, evaluated here in the directed molecular frame of the model. Here <code>i</code> labels the nuclear radial sites and <code>k</code> the occupation levels of the mode (the archive’s note writes this index <code>n</code>), and the nuclear quadrature weights are absorbed into the amplitudes <code>ψ_(i k)</code>. The standard MC-QTAIM field <code>Γ_(MC)</code> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
 </section>
 
 <section id="surface">
-  <h2>From an Axial Point to a Moving Region</h2>
-  <p>At each time, the pilot selects the instantaneous top surface from the electron-marginal zero-flux condition <code>∇ Γ_(e) · n = 0</code>. For each ion, the axial intersection is one point at a given time. Following that point through time gives the zero-dimensional trace shown in the comparison view. In a meridional plane, the surface is a two-dimensional curve. Rotating that axisymmetric curve about the internuclear axis gives the corresponding three-dimensional surface interpretation.</p>
+  <h2>The Moving Surface and Its Balance Law</h2>
+  <p>At each time, the pilot takes the instantaneous top surface from the zero-flux condition of the electron marginal, the selector field, <code>∇ Γ_(e) · n = 0</code>. For each ion, the axial intersection is one point at a given time. Following that zero-dimensional intersection through time gives the trace shown in the comparison view. In a two-dimensional meridional plane, the surface appears as a curve. Rotating that curve about the internuclear axis gives the corresponding surface in three-dimensional space.</p>
   <figure>
     <a href="../../assets/flagship-h2p-hdp/isotope-comparison.pdf">[Image: Axial and off-axis displacement on the seven-site moving surfaces, then positive-energy box occupation in a five-site basis comparison]</a>
     <figcaption><b>Surface displacement and basis sensitivity.</b> The upper panels follow the axial intersection and three off-axis points from time 45 to 45.5 on the seven-site moving surfaces. The lower panel compares two and six positive-energy box states at fixed four bound spinors and five nuclear sites.</figcaption>
   </figure>
   <figure>
     <a href="../../assets/flagship-h2p-hdp/surface-motion-views.pdf">[Image: Three views of the archived moving patch: its axial intersection through time, its two-dimensional meridional slice, and its three-dimensional axisymmetric interpretation]</a>
-    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the surface position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed surface speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived surface at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
+    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the surface position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and swept strip marked. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived surface at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
   </figure>
   <p>For a density <code>f</code>, current <code>F</code>, and local source <code>s</code>, the signed moving-domain ledger is</p>
   <div>
@@ -87,6 +87,7 @@ python replay_flagship_cut.py</code></pre>
 d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
   </div>
   <p>Here <code>n</code> is the outward normal and <code>v_(n)</code> is the signed outward normal speed of the top. The boundary sweep is therefore subtracted from outward current in the relative flux, <code>F · n − f v_(n)</code>. The archive preserves both caps, ordinary top flux, signed top sweep, fixed floor flux, and fixed cylinder flux before a local equation source is included.</p>
+  <p>The ledger holds for any region whose boundary moves regularly, so it does not choose the region. Here the electron-marginal zero-flux construction supplies the moving top, while the fixed floor and cylinder complete the bounded integration patch. Because the nuclear separation is a quantum coordinate and the choice of frame for moving nuclei is not settled, the construction is stated in the directed frame of the model. This bounded patch is not claimed to be an atom under the <span>determination theorem</span>.</p>
 </section>
 
 <section id="results">
@@ -111,9 +112,9 @@ d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
 ∂_(z)</pre>
     <pre>[p_(z), H_(spatial)] ψ = − i ∂_(z) (V ψ) + i V ∂_(z) ψ = − i (∂_(z) V) ψ</pre>
   </div>
-  <p>The commutator contributes the force density <code>− Γ_(e) ∂_(z) V</code>. The remaining source difference is</p>
+  <p>The identities above apply channel by channel, with <code>ψ = ψ_(i k)</code> and <code>V = V_(i)</code>, the clamped nuclear potential at radial site <code>i</code>. Summing the channel commutators gives the force density <code>− ∑_(i, k) (ψ_(i k)^(†) ψ_(i k)) ∂_(z) V_(i)</code>. Writing <code>D_(i k)</code> for the spatial-minus-spectral operator difference in each channel, the remaining source difference is</p>
   <div>
-    <pre>− Im [(p_(z) ψ)^(†) D + ψ^(†) p_(z) D]</pre>
+    <pre>− Im ∑_(i, k) [(p_(z) ψ_(i k))^(†) D_(i k) + ψ_(i k)^(†) p_(z) D_(i k)]</pre>
   </div>
   <p>The HD⁺ magnitude bound is a quadrature-sampled Cauchy–Schwarz bound of 5.55 × 10<sup>−7</sup> atomic units. Its signed correction is smaller because the contributions cancel across the region.</p>
 </section>
@@ -125,7 +126,7 @@ d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
 </section>
 
 <section id="flagship-followup">
-  <h2>Flagship-Followup</h2>
+  <h2>Planned Follow-Up</h2>
   <p>The follow-up will extend the nuclear domain toward asymptotic separations, add rotations and recoil, resolve outgoing continuum and surviving fragment channels, and compare those channels with independent yield estimators. It must also extend the transverse-mode model to converged modes and longitudinal fields, evaluate the full moving action and stress on the same state and patch, and report convergence bounds for the electronic basis, spatial operator, surface quadrature, and time propagation.</p>
   <p>The planned scope is recorded in the <a href="../../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">archive’s flagship-followup note</a>.</p>
 </section>
@@ -136,12 +137,12 @@ d t = ∫_(t_(0))^(t_(1)) ∫_(Ω (t)) s d V d t</pre>
     <li><a href="https://arxiv.org/abs/2204.09604">The conceptual and mathematical foundations of the MC-QTAIM</a> describes the mass-weighted species density.</li>
     <li><a href="https://pubmed.ncbi.nlm.nih.gov/40626476/">Relativistic definitions of atoms in molecules with the modified Dirac equation</a> develops a relativistic basin definition.</li>
     <li><a href="../hdp-mass-ramp/">The fixed-R H₂⁺/HD⁺ finite-mass comparison</a> supplies related isotope context for a conditional electron-density study. It is a different model and observable.</li>
-    <li><a href="../research-dirac-surfaces/">The stationary Dirac surface derivation</a> covers a separate fixed-surface variation and its stated domain.</li>
+    <li><span>The stationary Dirac surface derivation</span> covers a separate fixed-surface variation and its stated domain.</li>
   </ul>
   <p>The local archive is the numerical source for this page: the paired states, operator and link records, moving-surface reports, signed balance terms, replay verification, and per-file hashes are packaged together. The archive report and independent review record document the frozen quantities and their limits.</p>
 </section>
 
-<footer><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <a href="../research-dirac-surfaces/">Stationary Dirac surfaces</a></span></footer>
+<footer><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <span>Stationary Dirac surfaces</span></span></footer>
 <section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Follow the same surface from an axial point to a moving region</h3><pre>Axial intersection at r = 0, each initial z subtracted
 
 atomic time           45.0 ------------------- 45.5

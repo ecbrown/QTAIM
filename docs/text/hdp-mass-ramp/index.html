@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mass changes the HD⁺ AIM basin without changing the clamped electronic Hamiltonian</title></head><body><main>
 <header>
-  <div>The Ladder · Isotope mass and QTAIM</div>
+  <div>The Ladder · Isotope mass and AIM</div>
   <h1>Mass Changes the AIM Basin without Changing the Clamped-Nucleus Electronic Hamiltonian</h1>
-  <p>If H₂⁺ and HD⁺ have the same fixed-nuclei electronic problem at the same bond length, why does the deuterium side gain a different QTAIM population when nuclear motion is resolved?</p>
+  <p>If H₂⁺ and HD⁺ have the same fixed-nuclei electronic problem at the same bond length, why does the deuterium side gain a different AIM population when nuclear motion is resolved?</p>
 </header>
 
 <nav>
@@ -40,7 +40,7 @@ r − R_(A) |</pre>
   </div>
   <p>The numerical population split separates two effects relative to the Born–Oppenheimer midpoint: the changed density at the fixed plane contributes <code>+ 2.969483375 × 10^(− 4) e</code>; motion of the zero-flux surface contributes <code>+ 3.846830172 × 10^(− 4) e</code>. Direct basin integration minus the sum of those two contributions is <code>− 1.888 × 10^(− 7) e</code>. We report that residual as computed and do not force population closure.</p>
   <figure>
-    [Image: Cumulative finite-mass QTAIM observables for H₂⁺ and HD⁺ from the Born–Oppenheimer endpoint to physical nuclear masses]
+    [Image: Cumulative finite-mass AIM observables for H₂⁺ and HD⁺ from the Born–Oppenheimer endpoint to physical nuclear masses]
     <figcaption>As the nuclear kinetic energy is turned on, H₂⁺ remains symmetric while HD⁺ develops a basin population difference and a moving bond critical point. The plotted points are samples along one mass interpolation.</figcaption>
   </figure>
   <figure>
@@ -64,8 +64,8 @@ r − R_(A) |</pre>
     <figcaption>Each sample is checked against a basis with four more radial and two more angular functions. The maximum absolute changes across 22 comparisons are <code>7.476 × 10^(− 8) e</code> for the population difference, <code>2.208 × 10^(− 8) bohr</code> for the BCP coordinate, and <code>1.828 × 10^(− 6) e bohr⁻³</code> for its density. These are finite basis-difference diagnostics, not rigorous error bounds.</figcaption>
   </figure>
   <figure>
-    [Image: Fixed-R DBOC-only control showing energy shifts with zero frozen-orbital density and QTAIM response]
-    <figcaption>The frozen-orbital DBOC control changes a scalar energy while the density and its QTAIM partition remain unchanged. The finite-mass density response above comes from the full three-body state.</figcaption>
+    [Image: Fixed-R DBOC-only control showing energy shifts with zero frozen-orbital density and AIM response]
+    <figcaption>The frozen-orbital DBOC control changes a scalar energy while the density and its AIM partition remain unchanged. The finite-mass density response above comes from the full three-body state.</figcaption>
   </figure>
   <p>H₂⁺ stays symmetric: its right-minus-left population is at roundoff and its BCP remains on the midpoint. This control shows that turning on finite nuclear mass alone need not break a symmetry that the full system still has. HD⁺ differs because inversion through the midpoint exchanges two distinct isotope masses and does not preserve its kinetic operator.</p>
   <p>The fixed-R slice marginal used to normalize the conditional electron density changes by less than <code>4 × 10^(− 15)</code> when the quadrature order increases from 32 to 64 at the endpoint. This checks the normalization factor&#x27;s quadrature, not the integral of the already-normalized conditional density.</p>
@@ -73,7 +73,7 @@ r − R_(A) |</pre>
 
 <section id="dyadic">
   <h2>3. The Cartesian Dyadic Description</h2>
-  <p>In Cartesian vector notation, QTAIM starts from the scalar field <code>ρ (r)</code>, its gradient <code>g = ∇ ρ</code>, and the unit normal <code>hat(n)</code> to an interatomic surface. The zero-flux condition is the scalar contraction</p>
+  <p>In Cartesian vector notation, AIM starts from the scalar field <code>ρ (r)</code>, here the electron density, the nonrelativistic limit of the selector J<sup>0</sup> = ψ<sup>†</sup>ψ, with its gradient <code>g = ∇ ρ</code>. The atoms are the basins of that gradient flow, each bounded by an interatomic surface with unit normal <code>hat(n)</code>. The zero-flux condition on that surface is the scalar contraction</p>
   <div>
     <pre>∇ ρ · hat(n) = 0   (r ∈ Σ_(H D))</pre>
   </div>
@@ -81,7 +81,7 @@ r − R_(A) |</pre>
   <div>
     <pre>(I − hat(n) ⊗ hat(n)) ∇ ρ = ∇ ρ</pre>
   </div>
-  <p>The gradient is tangent to the zero-flux surface. The isotope response changes both the field <code>ρ</code> and the surface <code>Σ_(H D)</code>. For a basin <code>Ω_(D)</code>, the population remains the ordinary volume integral <code>N_(D) = ∫_(Ω_(D)) ρ (r) d^(3) r</code>. The numerical split above distinguishes density change at the original plane from the population carried by the moving boundary. This is the direct way to see how a symmetry change moves QTAIM basins.</p>
+  <p>The gradient is tangent to the zero-flux surface. The isotope response changes both the field <code>ρ</code> and the surface <code>Σ_(H D)</code>. For a basin <code>Ω_(D)</code>, the population remains the ordinary volume integral <code>N_(D) = ∫_(Ω_(D)) ρ (r) d^(3) r</code>. The numerical split above distinguishes density change at the original plane from the population carried by the moving boundary. This is the direct way to see how a symmetry change moves AIM basins.</p>
 </section>
 
 <section id="ga">
@@ -90,7 +90,7 @@ r − R_(A) |</pre>
   <div>
     <pre>(∇ ρ) hat(n) = (∇ ρ · hat(n)) + (∇ ρ ∧ hat(n))</pre>
   </div>
-  <p>On the QTAIM surface the scalar part is zero, exactly the dyadic zero-flux condition. The bivector part retains the orientation of the tangent density gradient relative to the surface normal. An oriented area element may also be written <code>d A = I hat(n) dA</code>, where <code>I</code> is the Euclidean pseudoscalar. This makes rotations of the body frame and surface orientation explicit, while the scalar density, population integral, and computed numbers remain unchanged.</p>
+  <p>On the interatomic surface the scalar part is zero, exactly the dyadic zero-flux condition. The bivector part retains the orientation of the tangent density gradient relative to the surface normal. An oriented area element may also be written <code>d A = I hat(n) dA</code>, where <code>I</code> is the Euclidean pseudoscalar. This makes rotations of the body frame and surface orientation explicit, while the scalar density, population integral, and computed numbers remain unchanged.</p>
   <p>For this fixed-axis isotope comparison, the dyadic form is the shorter route to the numerical response tensor components and plane-versus-surface population split. The <code>𝒢_(chem)</code> form is a compact route to coordinate-free orientation and frame changes. Neither notation supplies a second physical model: both describe the same conditional density and the same moving surface. Their connection matters as the analysis moves from electron-only <code>ρ</code> to the multicomponent field <code>Γ</code>.</p>
 </section>
 
@@ -104,7 +104,7 @@ r − R_(A) |</pre>
   <p>For H₂⁺, the nuclear contribution instead contains the two proton marginals weighted by <code>m_(e) / M_(p)</code>. These species densities are distinct one-particle marginals of the full three-particle reduced density matrix and must be expressed in one common center-of-mass frame. The electron conditional density used here is not a substitute for the electron marginal in <code>Γ_(MC)</code>. The next implementation step is to expose the electron–proton–proton 3-RDM for H₂⁺ and the electron–hydrogen–deuteron 3-RDM for HD⁺, derive and validate their one-particle contractions, and report both the 3D <code>Γ</code>-basin topology and the joint internal-coordinate 3-RDM topology. Proton exchange and spin-statistics sectors must be explicit for H₂⁺; H and D remain distinguishable.</p>
   <p>The separate fixed-R DBOC-only control changes the energy by <code>2.591385616 × 10^(− 4) Ha</code> for H₂⁺ and <code>1.943860865 × 10^(− 4) Ha</code> for HD⁺ while a frozen BO electronic orbital leaves <code>ρ</code>, the basin populations, BCP, and IAS unchanged. The full three-body state already contains the finite-mass coupling; the DBOC scalar is not added again.</p>
   <p>Raw volume-integrated <code>L (Ω)</code> values are retained in the research output but are not interpreted here. Electron–nuclear cusps prevent the current generic Hessian volume quadrature from agreeing with the independent IAS surface-flux residual. A cusp-aware integration is still needed before claiming a physical <code>L_(BO) + L_(mass)</code> result.</p>
-  <p>The next external-field comparison is fixed to the molecular body frame, as requested: longitudinal and transverse static fields will be measured against the same field-free state. The field-dressed density, critical points, and moving zero-flux surface must be computed for each case. A field changes the Hamiltonian; isotope mass here changes the nuclear kinetic structure of the state. These are distinct response paths.</p>
+  <p>The next external-field comparison is fixed to the molecular body frame: longitudinal and transverse static fields will be measured against the same field-free state. The field-dressed density, critical points, and moving zero-flux surface must be computed for each case. A field changes the Hamiltonian; isotope mass here changes the nuclear kinetic structure of the state. These are distinct response paths.</p>
   <p>A separate <a href="../flagship-h2p-hdp/">H₂⁺/HD⁺ Dirac–mode pilot</a> uses four-component Dirac electrons, one reciprocal transverse quantized mode, and a nonrelativistic directed quantum nuclear separation. It records short-window charge, clamped electronic energy, and clamped canonical axial momentum on the same patch. It does not implement the multicomponent Γ/RDM program above or establish asymptotic fragment yields or the complete three-sector action.</p>
   <p><b>Computed files:</b> <a href="../../assets/hdp-mass-ramp/mass_ramp.csv">sampled basin and critical-point data</a>, <a href="../../assets/hdp-mass-ramp/mass_ramp_increments.csv">stepwise changes</a>, <a href="../../assets/hdp-mass-ramp/basis_convergence.csv">basis comparison data</a>, and <a href="../../assets/hdp-mass-ramp/provenance.json">run and source-hash provenance</a>. Full meridian density arrays remain in the research output rather than being copied to the website.</p>
 </section>
@@ -122,6 +122,6 @@ r − R_(A) |</pre>
 
 <footer>
   <span>AIM · The Ladder</span>
-  <span><a href="../#section-ladder">The Ladder</a> · <a href="../h2p-nonbo/">Full non-BO H₂⁺ and HD⁺ study</a> · <a href="../lchem/">ℒ<sub>BO</sub> to ℒ<sub>chem</sub></a></span>
+  <span><a href="../#section-ladder">The Ladder</a> · <a href="../h2p-nonbo/">Full non-BO H₂⁺ and HD⁺ study</a> · <span>ℒ<sub>BO</sub> to ℒ<sub>chem</sub></span></span>
 </footer>
 <footer><hr><p><a href="../../hdp-mass-ramp/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What does AIM look like when the electron density moves?</title></head><body><main>
 <header>
-  <div>Essays · QTAIM in Time</div>
+  <div>Essays · AIM in Time</div>
   <h1>What Does AIM Look Like When the Electron Density Moves?</h1>
-  <p>QTAIM is usually run once, on one wavefunction at one geometry. The smallest molecule already gives it a film: put the electron of H₂⁺ in an equal mixture of its two lowest states and the density swings from proton to proton. The surface moves, population flows through it, and near the ends of each swing critical points are born and die.</p>
+  <p>AIM is usually run once, on one wavefunction at one geometry. The smallest molecule already gives it a film: put the electron of H₂⁺ in an equal superposition of its two lowest states and the density swings from proton to proton. The surface moves, population flows through it, and near the ends of each swing critical points are born and die.</p>
 </header>
 
 <section>
@@ -23,7 +23,7 @@
 
 <section>
   <h2>3. An Atom with a Moving Surface</h2>
-  <p>At every instant the zero-flux condition ∇ρ·𝐧 = 0 is imposed on the instantaneous density. Take Ω(t) as the region on the upper side (the side the density moves to when cos ωt &gt; 0) of the surface of the saddle nearest the midplane. Its population changes for two reasons.</p>
+  <p>At every instant the atoms are the basins of the gradient flow of the instantaneous density, which is the <span>selector</span> here, so each interatomic surface obeys the zero-flux condition ∇ρ·𝐧 = 0 for the density of that instant. Take Ω(t) as the region on the upper side (the side the density moves to when cos ωt &gt; 0) of the surface of the saddle nearest the midplane. The balance law below holds for any moving region, and the selector supplies the surface that bounds this one. Its population changes for two reasons.</p>
   <div><span>Reynolds transport for the region</span><pre>(d N)/(d t) = ∫_(Ω) (∂ ρ)/(∂ t) d V + ∮_(∂ Ω) ρ v_(n) d S</pre></div>
   <p>The first term is, by continuity, minus the current flux through the surface; the second is the sweep of the surface itself, at normal speed v<sub>n</sub> outward. The volume term is computed from ∂ρ/∂t and, as a second route, from the flux of the current; the sweep is obtained by subtracting the volume term from a numerical dN/dt.</p>
   <table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>t (au): 0.527</strong></p><p><strong>cos ωt:</strong> +0.974</p><p><strong>dN/dt:</strong> −0.025899</p><p><strong>∫∂ρ/∂t:</strong> −0.024941</p><p><strong>surface sweep:</strong> −0.000957</p><p><strong>−flux of 𝐣:</strong> −0.024873</p><p><strong>difference:</strong> 7 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>t (au): 1.880</strong></p><p><strong>cos ωt:</strong> +0.684</p><p><strong>dN/dt:</strong> −0.147008</p><p><strong>∫∂ρ/∂t:</strong> −0.114831</p><p><strong>surface sweep:</strong> −0.032177</p><p><strong>−flux of 𝐣:</strong> −0.114828</p><p><strong>difference:</strong> 3 × 10<sup>−6</sup></p></td></tr><tr><td><p><strong>t (au): 3.686</strong></p><p><strong>cos ωt:</strong> −0.033</p><p><strong>dN/dt:</strong> −0.231699</p><p><strong>∫∂ρ/∂t:</strong> −0.182632</p><p><strong>surface sweep:</strong> −0.049067</p><p><strong>−flux of 𝐣:</strong> −0.182329</p><p><strong>difference:</strong> 3 × 10<sup>−4</sup></p></td></tr><tr><td><p><strong>t (au): 6.092</strong></p><p><strong>cos ωt:</strong> −0.882</p><p><strong>dN/dt:</strong> −0.073143</p><p><strong>∫∂ρ/∂t:</strong> −0.060813</p><p><strong>surface sweep:</strong> −0.012330</p><p><strong>−flux of 𝐣:</strong> −0.060997</p><p><strong>difference:</strong> 2 × 10<sup>−4</sup></p></td></tr><tr><td><p><strong>t (au): 7.747</strong></p><p><strong>cos ωt:</strong> −0.974</p><p><strong>dN/dt:</strong> +0.025904</p><p><strong>∫∂ρ/∂t:</strong> +0.024941</p><p><strong>surface sweep:</strong> +0.000963</p><p><strong>−flux of 𝐣:</strong> +0.024873</p><p><strong>difference:</strong> 7 × 10<sup>−5</sup></p></td></tr><tr><td><p><strong>t (au): 10.906</strong></p><p><strong>cos ωt:</strong> +0.033</p><p><strong>dN/dt:</strong> +0.231699</p><p><strong>∫∂ρ/∂t:</strong> +0.182632</p><p><strong>surface sweep:</strong> +0.049067</p><p><strong>−flux of 𝐣:</strong> +0.182329</p><p><strong>difference:</strong> 3 × 10<sup>−4</sup></p></td></tr></tbody></table>
@@ -65,8 +65,8 @@
   <p><b>Births and deaths are something else.</b> In this basis the instants of section 4, where a pair of spatial critical points appears or vanishes, are those where the spatial Hessian H becomes singular; in the exact solution the destruction takes place at a proton’s cusp, where H does not exist. The velocity formula then breaks down. At those instants ∂ρ/∂t is not zero in general, so they are not spacetime critical points. Two different events deserve two names: a stationary point of the density in spacetime, and a change in the spatial graph.</p>
   <ul>
     <li>These are aug-cc-pVQZ values. In the exact solution the maxima at the protons are cusps, where no matrix of second derivatives exists.</li>
-    <li>The list in steps 2 and 3 assumes that u vanishes only on the midplane with ∂u/∂z not zero there, and that g does not vanish and falls steadily away from the axis; step 2 also rests on the search for spatial critical points. In the aug-cc-pVQZ basis g changes sign in the far tail, beyond about 7 bohr from the centre (at 9.5 bohr in the midplane), where |g| is of order 10<sup>−5</sup> or less. On the midplane circle where this happens g = u = 0, so ρ = 0 at all times: an artefact set of spacetime critical points that the list leaves out.</li>
-    <li>The invariance is a statement about relabelling coordinates for this one function. The probability density is not a Lorentz scalar, so it is not a statement that every moving observer finds the same points.</li>
+    <li>The list in steps 2 and 3 assumes that u vanishes only on the midplane with ∂u/∂z not zero there, and that g does not vanish and falls steadily away from the axis; step 2 also rests on the search for spatial critical points. In the aug-cc-pVQZ basis g changes sign in the far tail, beyond about 7 bohr from the center (at 9.5 bohr in the midplane), where |g| is of order 10<sup>−5</sup> or less. On the midplane circle where this happens g = u = 0, so ρ = 0 at all times: an artifact set of spacetime critical points that the list leaves out.</li>
+    <li>The invariance is a statement about relabeling coordinates for this one function. The probability density is not a Lorentz scalar, so it is not a statement that every moving observer finds the same points.</li>
   </ul>
 </section>
 
@@ -84,7 +84,7 @@
 
 <section>
   <h2>7. What It Says About AIM, and What Comes Next</h2>
-  <p>Nothing new is needed to apply the zero-flux condition at each instant. What time adds is bookkeeping: an atom is a region whose boundary surface moves, its population changes through current and through that motion, and its identity can pass through events in which maxima that belong to no nucleus appear. Related studies on this site treat the same molecule <a href="../h2p-driven/">driven in time</a>, <a href="../h2p-tunnelling/">tunnelling</a>, <a href="../h2p-vibration/">vibrating</a> and <a href="../h2p-laser/">steered by a laser</a>.</p>
+  <p>Nothing new is needed to apply the selector at each instant: the atoms are the basins of the density at that instant. What time adds is bookkeeping: an atom is a region whose boundary surface moves, its population follows the balance law through the current and through that motion, and its identity can pass through events in which maxima that belong to no nucleus appear. Related studies on this site treat the same molecule <a href="../h2p-driven/">driven in time</a>, <span>tunneling</span>, <a href="../h2p-vibration/">vibrating</a> and <a href="../h2p-laser/">steered by a laser</a>.</p>
 </section>
 
 <section>

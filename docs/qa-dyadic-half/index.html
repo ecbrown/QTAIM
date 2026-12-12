@@ -104,13 +104,13 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/" aria-current="page">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/qa-dyadic-half/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../questions/">← Quaestiones</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/" aria-current="page">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/qa-dyadic-half/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Questions</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions and Answers · Geometric Algebra</div>
   <h1>Where Does the Factor of One Half Come From When a Dyadic Becomes a Bivector?</h1>
-  <p class="lede">Why is a 3 × 3 matrix M carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half, and would another factor do? The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
+  <p class="lede">A 3 × 3 matrix M is carried into the geometric algebra 𝒢<sub>chem</sub> with a factor of one half. The half is fixed by two conventions: how the basis vectors anticommute, and how the commutator is defined. This note derives it line by line.</p>
 </header>
 
 <section class="prose-sec">
@@ -190,7 +190,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <tr><td>product of the two bivectors of section 6: largest coefficient of a product of four unit vectors</td><td class="num">0.25</td></tr>
   <tr><td>the same product: largest of all other coefficients</td><td class="num">0</td></tr>
   </tbody></table>
-  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. Machine-checked versions in Lean are being written under the project’s proof standard and have not been approved, so they are not cited here as proof.</p>
+  <p>The check tests the program against the formulas for particular inputs. It proves nothing in general; the derivations above are the argument. The Lean module DyadicClifford states the identities of sections 2, 3 and 4 and the three results of section 6 (the square and product of bivectors, the matrix units with their factor one half, and the blind spot of the recovery) as exact algebra over any field in which 2 is invertible, and Lean checks the proofs. None of these statements has been approved under the project’s proof standard, so none is cited here as proof.</p>
 </section>
 
 <footer class="art-foot">

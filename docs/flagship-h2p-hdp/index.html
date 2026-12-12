@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='5' fill='%236a3fb0'/%3E%3Ccircle cx='21' cy='16' r='5' fill='%232459a6'/%3E%3Cline x1='16' y1='4' x2='16' y2='28' stroke='%23d08a2e' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=b932d427ce37">
 <title>A Moving AIM Surface in H₂⁺ and HD⁺ · AIM</title>
-<meta name="description" content="A reproducibility-first paired H₂⁺/HD⁺ Dirac–radial pilot reports charge, clamped electronic energy, and canonical axial-momentum balances on a moving electron-marginal patch." />
+<meta name="description" content="A paired H₂⁺/HD⁺ Dirac–radial pilot reports charge, clamped electronic energy, and canonical axial-momentum balances on a moving electron-marginal patch." />
 <style>:root {
   --bg: #f2f5f7; --surface: #ffffff; --fg: #18202a; --muted: #56626e; --rule: #d5dce3; --chip: #e7ecf1; --inset: #f7f9fb;
   --atom: #6a3fb0; --cm: #2459a6; --charge: #b8342a; --target: #b3680d; --diff: #0d7a83;
@@ -104,8 +104,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/" aria-current="page">What’s New</a><a href="../questions/">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/flagship-h2p-hdp/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../new/">← What’s New in AIM</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/" aria-current="page">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/flagship-h2p-hdp/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../research/">← Spacetime</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Flagship pilot · AIM studies 1.9.0 · December 2026</div>
@@ -137,12 +137,12 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <ol>
     <li><a href="#paired-result">The measured boundary-sweep comparison</a></li>
     <li><a href="#reproduce">Reproduce the frozen pilot</a></li>
-    <li><a href="#model">Two ions, one matched protocol</a></li>
-    <li><a href="#surface">From an axial point to a moving region</a></li>
+    <li><a href="#model">The two ions and the matched protocol</a></li>
+    <li><a href="#surface">The moving surface and its balance law</a></li>
     <li><a href="#results">Paired charge and energy ledgers</a></li>
     <li><a href="#momentum">Canonical axial momentum and operator check</a></li>
     <li><a href="#scope">What this pilot establishes</a></li>
-    <li><a href="#flagship-followup">flagship-followup</a></li>
+    <li><a href="#flagship-followup">Planned follow-up</a></li>
     <li><a href="#refs">Prior art and sources</a></li>
   </ol>
 </nav>
@@ -158,7 +158,7 @@ python replay_flagship_cut.py</code></pre>
 </section>
 
 <section class="prose-sec" id="model">
-  <h2>Two Ions, One Matched Protocol</h2>
+  <h2>The Two Ions and the Matched Protocol</h2>
   <p>H₂⁺ and HD⁺ are propagated as separate isotopologue calculations. Each has its own quantum state and moving surface, evaluated with the same finite-model protocol. The state includes one four-component Dirac electron, nonrelativistic directed motion in the internuclear separation, and one reciprocal transverse quantized mode.</p>
   <div class="tablewrap">
     <table>
@@ -174,19 +174,19 @@ python replay_flagship_cut.py</code></pre>
     </table>
   </div>
   <p>The positive-energy standing-wave box occupation is an internal finite-basis diagnostic. The regional energy is the clamped electronic contribution and includes the static nuclear Coulomb potential.</p>
-  <p>The spatial partition uses the relativistic electron marginal <math display="inline"><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><msup><mi>ψ</mi><mo>†</mo></msup><mi>ψ</mi></math>. The standard MC-QTAIM field <math display="inline"><msub><mi>Γ</mi><mtext>MC</mtext></msub></math> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
+  <p>The spatial partition uses the relativistic electron marginal <math display="inline"><msub><mi>Γ</mi><mi>e</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>k</mi></mrow></munder><msubsup><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow><mo>†</mo></msubsup><msub><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></math>, the electron number density used by the <span class="unlinked" title="in review">selector postulate</span>, evaluated here in the directed molecular frame of the model. Here <math display="inline"><mi>i</mi></math> labels the nuclear radial sites and <math display="inline"><mi>k</mi></math> the occupation levels of the mode (the archive’s note writes this index <math display="inline"><mi>n</mi></math>), and the nuclear quadrature weights are absorbed into the amplitudes <math display="inline"><msub><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></math>. The standard MC-QTAIM field <math display="inline"><msub><mi>Γ</mi><mtext>MC</mtext></msub></math> uses a mass-weighted sum of the one-particle densities of all quantum species.</p>
 </section>
 
 <section class="prose-sec" id="surface">
-  <h2>From an Axial Point to a Moving Region</h2>
-  <p>At each time, the pilot selects the instantaneous top surface from the electron-marginal zero-flux condition <math display="inline"><mo>∇</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>·</mo><mi>n</mi><mo>=</mo><mn>0</mn></math>. For each ion, the axial intersection is one point at a given time. Following that point through time gives the zero-dimensional trace shown in the comparison view. In a meridional plane, the surface is a two-dimensional curve. Rotating that axisymmetric curve about the internuclear axis gives the corresponding three-dimensional surface interpretation.</p>
+  <h2>The Moving Surface and Its Balance Law</h2>
+  <p>At each time, the pilot takes the instantaneous top surface from the zero-flux condition of the electron marginal, the selector field, <math display="inline"><mo>∇</mo><msub><mi>Γ</mi><mi>e</mi></msub><mo>·</mo><mi>n</mi><mo>=</mo><mn>0</mn></math>. For each ion, the axial intersection is one point at a given time. Following that zero-dimensional intersection through time gives the trace shown in the comparison view. In a two-dimensional meridional plane, the surface appears as a curve. Rotating that curve about the internuclear axis gives the corresponding surface in three-dimensional space.</p>
   <figure class="diagram-box">
     <a href="../assets/flagship-h2p-hdp/isotope-comparison.pdf"><img src="../assets/flagship-h2p-hdp/isotope-comparison.png" alt="Axial and off-axis displacement on the seven-site moving surfaces, then positive-energy box occupation in a five-site basis comparison" /></a>
     <figcaption><b>Surface displacement and basis sensitivity.</b> The upper panels follow the axial intersection and three off-axis points from time 45 to 45.5 on the seven-site moving surfaces. The lower panel compares two and six positive-energy box states at fixed four bound spinors and five nuclear sites.</figcaption>
   </figure>
   <figure class="diagram-box">
     <a href="../assets/flagship-h2p-hdp/surface-motion-views.pdf"><img src="../assets/flagship-h2p-hdp/surface-motion-views.png" alt="Three views of the archived moving patch: its axial intersection through time, its two-dimensional meridional slice, and its three-dimensional axisymmetric interpretation" /></a>
-    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the surface position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and signed surface speed distinguished. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived surface at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
+    <figcaption><b>One moving patch in three views.</b> The zero-dimensional axial intersection traces the surface position through time. The two-dimensional meridional slice shows the bounded integration region, with its outward normal and swept strip marked. Rotating that slice about the molecular axis gives the three-dimensional axisymmetric patch. The two time caps use the same archived surface at the initial and final times. The moving top contributes ordinary current and the separate sweep. The floor and cylinder remain fixed.</figcaption>
   </figure>
   <p>For a density <math display="inline"><mi>f</mi></math>, current <math display="inline"><mi>F</mi></math>, and local source <math display="inline"><mi>s</mi></math>, the signed moving-domain ledger is</p>
   <div class="eq-box">
@@ -201,6 +201,7 @@ python replay_flagship_cut.py</code></pre>
     </mrow></math>
   </div>
   <p>Here <math display="inline"><mi>n</mi></math> is the outward normal and <math display="inline"><msub><mi>v</mi><mi>n</mi></msub></math> is the signed outward normal speed of the top. The boundary sweep is therefore subtracted from outward current in the relative flux, <math display="inline"><mi>F</mi><mo>·</mo><mi>n</mi><mo>−</mo><mi>f</mi><msub><mi>v</mi><mi>n</mi></msub></math>. The archive preserves both caps, ordinary top flux, signed top sweep, fixed floor flux, and fixed cylinder flux before a local equation source is included.</p>
+  <p>The ledger holds for any region whose boundary moves regularly, so it does not choose the region. Here the electron-marginal zero-flux construction supplies the moving top, while the fixed floor and cylinder complete the bounded integration patch. Because the nuclear separation is a quantum coordinate and the choice of frame for moving nuclei is not settled, the construction is stated in the directed frame of the model. This bounded patch is not claimed to be an atom under the <span class="unlinked" title="in review">determination theorem</span>.</p>
 </section>
 
 <section class="prose-sec" id="results">
@@ -253,12 +254,12 @@ python replay_flagship_cut.py</code></pre>
       <mo>=</mo><mo>−</mo><mi>i</mi><mo stretchy="false">(</mo><msub><mo>∂</mo><mi>z</mi></msub><mi>V</mi><mo stretchy="false">)</mo><mi>ψ</mi>
     </mrow></math>
   </div>
-  <p>The commutator contributes the force density <math display="inline"><mo>−</mo><msub><mi>Γ</mi><mi>e</mi></msub><msub><mo>∂</mo><mi>z</mi></msub><mi>V</mi></math>. The remaining source difference is</p>
+  <p>The identities above apply channel by channel, with <math display="inline"><mi>ψ</mi><mo>=</mo><msub><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></math> and <math display="inline"><mi>V</mi><mo>=</mo><msub><mi>V</mi><mi>i</mi></msub></math>, the clamped nuclear potential at radial site <math display="inline"><mi>i</mi></math>. Summing the channel commutators gives the force density <math display="inline"><mo>−</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>k</mi></mrow></munder><mo stretchy="false">(</mo><msubsup><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow><mo>†</mo></msubsup><msub><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false">)</mo><msub><mo>∂</mo><mi>z</mi></msub><msub><mi>V</mi><mi>i</mi></msub></math>. Writing <math display="inline"><msub><mi>D</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></math> for the spatial-minus-spectral operator difference in each channel, the remaining source difference is</p>
   <div class="eq-box">
     <math display="block"><mrow>
-      <mo>−</mo><mtext>Im</mtext><mo>[</mo>
-      <msup><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mi>z</mi></msub><mi>ψ</mi><mo stretchy="false">)</mo></mrow><mo>†</mo></msup><mi>D</mi>
-      <mo>+</mo><msup><mi>ψ</mi><mo>†</mo></msup><msub><mi>p</mi><mi>z</mi></msub><mi>D</mi><mo>]</mo>
+      <mo>−</mo><mtext>Im</mtext><munder><mo>∑</mo><mrow><mi>i</mi><mo>,</mo><mi>k</mi></mrow></munder><mo>[</mo>
+      <msup><mrow><mo stretchy="false">(</mo><msub><mi>p</mi><mi>z</mi></msub><msub><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mo>†</mo></msup><msub><mi>D</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub>
+      <mo>+</mo><msubsup><mi>ψ</mi><mrow><mi>i</mi><mi>k</mi></mrow><mo>†</mo></msubsup><msub><mi>p</mi><mi>z</mi></msub><msub><mi>D</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>]</mo>
     </mrow></math>
   </div>
   <p>The HD⁺ magnitude bound is a quadrature-sampled Cauchy–Schwarz bound of 5.55 × 10<sup>−7</sup> atomic units. Its signed correction is smaller because the contributions cancel across the region.</p>
@@ -271,7 +272,7 @@ python replay_flagship_cut.py</code></pre>
 </section>
 
 <section class="prose-sec" id="flagship-followup">
-  <h2>Flagship-Followup</h2>
+  <h2>Planned Follow-Up</h2>
   <p>The follow-up will extend the nuclear domain toward asymptotic separations, add rotations and recoil, resolve outgoing continuum and surviving fragment channels, and compare those channels with independent yield estimators. It must also extend the transverse-mode model to converged modes and longitudinal fields, evaluate the full moving action and stress on the same state and patch, and report convergence bounds for the electronic basis, spatial operator, surface quadrature, and time propagation.</p>
   <p>The planned scope is recorded in the <a href="../assets/flagship-h2p-hdp/aim-flagship-pilot-h2plus-hdplus.tar.gz">archive’s flagship-followup note</a>.</p>
 </section>
@@ -282,12 +283,12 @@ python replay_flagship_cut.py</code></pre>
     <li><a href="https://arxiv.org/abs/2204.09604">The conceptual and mathematical foundations of the MC-QTAIM</a> describes the mass-weighted species density.</li>
     <li><a href="https://pubmed.ncbi.nlm.nih.gov/40626476/">Relativistic definitions of atoms in molecules with the modified Dirac equation</a> develops a relativistic basin definition.</li>
     <li><a href="../hdp-mass-ramp/">The fixed-R H₂⁺/HD⁺ finite-mass comparison</a> supplies related isotope context for a conditional electron-density study. It is a different model and observable.</li>
-    <li><a href="../research-dirac-surfaces/">The stationary Dirac surface derivation</a> covers a separate fixed-surface variation and its stated domain.</li>
+    <li><span class="unlinked" title="in review">The stationary Dirac surface derivation</span> covers a separate fixed-surface variation and its stated domain.</li>
   </ul>
   <p>The local archive is the numerical source for this page: the paired states, operator and link records, moving-surface reports, signed balance terms, replay verification, and per-file hashes are packaged together. The archive report and independent review record document the frozen quantities and their limits.</p>
 </section>
 
-<footer class="art-foot"><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <a href="../research-dirac-surfaces/">Stationary Dirac surfaces</a></span></footer>
+<footer class="art-foot"><span>AIM studies 1.9.0 · Flagship pilot</span><span><a href="../hdp-mass-ramp/">← H₂⁺/HD⁺ finite mass</a> · <span class="unlinked" title="in review">Stationary Dirac surfaces</span></span></footer>
 </main>
 <p class="contribute" style="max-width:1060px;margin:28px auto 0;padding:14px 0;border-top:1px solid var(--rule);font-size:13.5px;color:var(--muted)">Comments, questions or contributions? Please open an <a href="https://github.com/ecbrown/QTAIM/issues">issue</a> or a <a href="https://github.com/ecbrown/QTAIM/pulls">pull request</a> on GitHub.</p>
 </body>

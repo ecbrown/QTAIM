@@ -104,8 +104,8 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 }</style>
 </head>
 <body>
-<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../introduction/">Foundations</a><a href="../research/">Spacetime</a><a href="../ladder/">Benchmarks</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../new/">What’s New</a><a href="../questions/" aria-current="page">Quaestiones</a><a href="../glossary/">Glossary</a><a href="../text/qa-q044-three-basin-statistics/">Text version</a></div></nav>
-<div class="site-crumb"><a href="../questions/">← Quaestiones</a></div>
+<nav class="site-nav" aria-label="Site sections"><a class="nav-brand" href="../">AIM</a><div class="nav-links"><a href="../calculation/">Calculation</a><a href="../action/">Action</a><a href="../atoms/">Selector and atoms</a><a href="../properties/">Atomic properties</a><a href="../research/">Spacetime</a><a href="../ladder/">Examples</a><a href="../zoo/">Zoo</a><a href="../library/">Library</a><a href="../background/">Reference</a><a href="../questions/" aria-current="page">Questions</a><a href="../essays/">Essays</a><a href="../new/">What’s New</a><a href="../text/qa-q044-three-basin-statistics/">Text version</a></div></nav>
+<div class="site-crumb"><a href="../questions/">← Questions</a></div>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Questions &amp; Answers · Reduced Density Matrices</div>
@@ -114,7 +114,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
 </header>
 
 <section class="prose-sec">
-  <h2>1. Which Particle Order Measures a Basin Count?</h2>
+  <h2>1. The Particle Order That Measures a Basin Count</h2>
   <p>For disjoint regions <math><msub><mi>Ω</mi><mi>A</mi></msub></math>, <math><msub><mi>Ω</mi><mi>B</mi></msub></math>, and <math><msub><mi>Ω</mi><mi>C</mi></msub></math>, define the commuting number operators <math><mrow><msub><mover accent="true"><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>Θ</mi><mi>A</mi></msub><mo>(</mo><msub><mi>𝐫</mi><mi>i</mi></msub><mo>)</mo></mrow></math>, and likewise for <math><mi>B</mi></math> and <math><mi>C</mi></math>. Their joint probabilities are <math><mrow><mi>P</mi><mo>(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>)</mo><mo>=</mo><mi>Tr</mi><mo>(</mo><mi>ρ̂</mi><msub><mi>Π</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub><mo>)</mo></mrow></math>, where <math><msub><mi>Π</mi><mrow><mi>a</mi><mi>b</mi><mi>c</mi></mrow></msub></math> projects onto those three counts.</p>
 
   <p>Use the ordered spatial <math><mi>k</mi></math>-particle density, summed over spin:</p>
@@ -240,7 +240,7 @@ footer.art-foot { border-top: 1px solid var(--rule); padding-top: 14px; font-siz
   <h2>5. What the Counterexample Establishes</h2>
   <p>Every fraction above follows from finite sums over 54 determinants for <math><mi>X</mi></math> and 30 for <math><mi>Y</mi></math>; no fitted values or numerical solver are involved. The construction disproves a general rule that the first two density matrices determine <math><mi>P</mi><mo>(</mo><msub><mi>N</mi><mi>A</mi></msub><mo>,</mo><msub><mi>N</mi><mi>B</mi></msub><mo>,</mo><msub><mi>N</mi><mi>C</mi></msub><mo>)</mo></math> for every positive fixed-particle-number state. It does not claim that these mode spaces are zero-flux basins of a particular molecule, or that a specified molecular ground state has this ambiguity. For a single Slater determinant, the one-particle projector fixes a one-region count law through the eigenvalues of its restriction to that region. Its full joint law uses the multivariate counting function for all region projectors together. The present counterexample uses mixtures, not a single determinant.</p>
   <p>For a fixed partition, <math><msub><mi>ρ</mi><mi>k</mi></msub></math> supplies the <math><mi>k</mi></math>-th factorial number moment. Recovering a full count distribution generally requires moments through the maximum particle number. A lower-order closure can select one distribution, but that selection is an additional assumption.</p>
-  <p>For a separate molecular calculation of basin pair probabilities from a computed two-particle density, see <a href="../h2-bo/">H₂ and HD within Born–Oppenheimer</a>. That example is not a test of this three-electron mode construction.</p>
+  <p>For a separate molecular calculation of basin pair probabilities from a computed two-particle density, see <span class="unlinked" title="in review">H₂ and HD within Born–Oppenheimer</span>. That example is not a test of this three-electron mode construction.</p>
 </section>
 
 <footer class="art-foot">

@@ -1,21 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Q71 and Q88 · Can current cross a moving zero-flux surface?</title></head><body><main>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Can current cross a moving interatomic surface?</title></head><body><main>
 <header>
   <div>Questions &amp; Answers · Zero-Flux Surfaces</div>
   <h1>What Does a Zero-Flux Surface Say About Particle Transport?</h1>
-  <p>In QTAIM, zero flux means that the density gradient is tangent to a spatial surface:
+  <p>Is the particle current tangent to a surface on which the density gradient is tangent? In the theory of atoms in molecules, zero flux means that the density gradient is tangent to a spatial surface:
     <code>∇ ρ ⋅ 𝐧 = 0</code>.
     It does not mean that the particle current is tangent to that surface. In the exact hydrogenic
     <code>2 p</code>, <code>m_(ℓ) = + 1</code>
     state, the azimuthal current crosses every meridional half-plane, although each is a zero-gradient-flux surface.
-    When a boundary moves, its population changes according to current relative to the boundary&#x27;s own motion.</p>
+    When a boundary moves, its population changes according to the current relative to the boundary&#x27;s own motion.</p>
 </header><p><a href="#text-diagrams">Jump to the text diagrams</a></p>
 
 <section>
-  <h2>1. Which Flux Does AIM Set to Zero?</h2>
-  <p>Let <code>ρ</code> be a one-electron number density and <code>𝐣</code> its number current.
-    On a chosen spatial slice, a QTAIM interatomic surface satisfies
-    <code>∇ ρ ⋅ 𝐧 = 0</code>.
+  <h2>1. The Flux That Is Set to Zero</h2>
+  <p>Let <code>ρ</code> be a one-electron number density and <code>𝐣</code> its number current; the calculation supplies both.
+    In atoms in molecules the density is the selector field: the basins of its gradient flow are the atoms,
+    and an interatomic surface is the boundary between two basins. For Dirac electrons the selector postulate takes
+    <code>J^(0) = ψ^(†) ψ</code>
+    in the rest frame of the nuclei, and <code>ρ</code> is its nonrelativistic case.
+    On a chosen spatial slice, an interatomic surface satisfies
+    <code>∇ ρ ⋅ 𝐧 = 0</code>,
+    because gradient paths do not cross a basin boundary.
     This says that the density gradient has no normal component. The current condition
     <code>𝐣 ⋅ 𝐧 = 0</code> is a different condition.
     Neither one implies the other in general.</p>
@@ -48,7 +53,7 @@ r^(2) e^(− r) d r ∫_(0)^(π) sin θ d θ = (1)/(16 π)</pre></p>
     an atomic partition.</p>
   <p>For this one-electron state, the Bohmian velocity is
     <code>𝐯_(B) = 𝐣 / ρ = (1)/(r sin θ) 𝐞_(φ)</code>.
-    Away from the nodal axis, its trajectories circle the nucleus and cross each fixed meridional half-plane once per turn.
+    Away from the nodal axis, its trajectories circle that axis at fixed cylindrical radius and height and cross each fixed meridional half-plane once per turn.
     For many-electron states, the one-electron current is a marginal and does not by itself specify a configuration-space
     Bohmian trajectory.</p>
 </section>
@@ -62,34 +67,40 @@ r^(2) e^(− r) d r ∫_(0)^(π) sin θ d θ = (1)/(16 π)</pre></p>
     Continuity, <code>∂ ρ / ∂ t + ∇ ⋅ 𝐣 = 0</code>,
     and Reynolds transport give the signed balance</p>
   <pre>(d)/(d t) ∫_(Ω (t)) ρ d V = − ∮_(∂ Ω (t)) (𝐣 − ρ 𝐯_(S)) ⋅ 𝐧 d S</pre>
-  <p>With the outward-normal convention, positive relative outward flux decreases the population inside.
+  <p>This balance holds for every moving region, whether or not it is an atom: it follows from continuity and does not choose the region.
+    With the outward-normal convention, positive relative outward flux decreases the population inside.
     For a fixed region <code>𝐯_(S) = 0</code> and the balance reduces to
     <code>(d N_(Ω))/(d t) = − ∮ 𝐣 ⋅ 𝐧 d S</code>.
     For a moving density-selected surface, the relative normal flux is
     <code>𝐣 ⋅ 𝐧 − ρ v_(n)</code>.
-    The condition <code>∇ ρ ⋅ 𝐧 = 0</code> selects the surface orientation on each time slice;
+    The condition <code>∇ ρ ⋅ 𝐧 = 0</code> constrains the surface orientation on each time slice;
     it does not require <code>v_(n) = 𝐯_(B) ⋅ 𝐧</code> or make the relative flux vanish.</p>
   <p>Where <code>ρ &gt; 0</code>, a one-electron trajectory crosses the moving surface when
     <code>𝐯_(B) ⋅ 𝐧 − v_(n) ≠ 0</code>.
-    Coincidence of trajectory and surface normal speeds is an additional condition, not a consequence of the QTAIM selector.
+    Coincidence of trajectory and surface normal speeds is an additional condition, not a consequence of the selector.
     Away from nodes, trajectories are flow lines of the velocity field; one may cross a separate moving surface without
     two trajectories crossing each other.</p>
 </section>
 
 <section>
   <h2>4. Spatial Selectors and Causal Horizons</h2>
-  <p>A reviewed relativistic result makes the action dependence explicit. For a smooth Dirac eigenstate of the static scalar-potential Hamiltonian in the nuclear frame,
-    the component-gradient ordering of the Dirac least-squares action selects the pointwise condition
+  <p>A reviewed relativistic result shows what the action does and does not fix. For a smooth Dirac eigenstate of the static scalar-potential Hamiltonian in the nuclear frame,
+    the component-gradient ordering of the Dirac least-squares action has the pointwise condition
     <code>∂_(n) Γ_(e) = 0</code>
-    on a held regular surface under arbitrary real-amplitude boundary traces. This is a result for that action representative and
-    variation class; it does not set the physical number-current flux to zero. Here <code>Γ_(e) = J_(e)^(0) = ψ^(†) ψ</code> is the electron-sector density. The reviewed derivation treats phase variation separately
-    in <a href="../research-dirac-surfaces/#component-gradient">the Dirac surface study</a>.</p>
+    as its natural boundary condition on a held regular surface under arbitrary real-amplitude boundary traces. This is a result for that action representative and
+    variation class. It does not set the physical number-current flux to zero, and it does not choose the atoms: every surface made of gradient lines of
+    <code>Γ_(e)</code> satisfies it. For a fixed field that satisfies the Dirac equation, the symmetrized first-order matter density vanishes at every point, so the regional value is zero for every region and varying the region alone selects no surface. This does not remove the boundary terms of field variations. It is proved in Lean that the regional integral of this density vanishes wherever the atomic-unit Dirac equation holds (<code>Bridge.lagrangian_zero_of_diracAt</code>). The theorem on the absence of a displacement term (<code>Action.regional_action_derivative_of_vanishing</code>), proved in Lean, assumes continuously differentiable fields and field variation, continuous potentials, a linear field variation, and measurable regions in a common compact set that vary continuously in measure; if the unvaried density vanishes on that set, the derivative of the regional action is the integral of the linearized density over the unvaried region, and the motion of the region contributes no additional term. For the full Dirac–Maxwell action, with the fields held fixed at a solution, the remaining density is the Maxwell field density <code>(E^(2) − B^(2)) / (8 π)</code> in Gaussian units. Where <code>E^(2) &gt; B^(2)</code> everywhere on a regular closed surface, an outward displacement everywhere gives a positive first variation of the regional action, so that surface is not stationary under unrestricted normal displacements; displacements that change sign can leave the first variation at zero. This shape-derivative result is derived in the project&#x27;s notes and is not yet proved in Lean.
+    Here <code>Γ_(e) = J_(e)^(0) = ψ^(†) ψ</code> is the electron-sector density.
+    The atoms come from the selector postulate, which takes the basins of the gradient flow of this density in the rest frame of the nuclei;
+    the determination theorem fixes those basins up to a set of zero volume under stated hypotheses (see
+    <span>determination of the atoms</span> in the glossary). The reviewed derivation treats phase variation separately
+    in <span>the Dirac surface study</span>.</p>
   <p>A spatial zero-flux surface is also distinct from a spacetime critical point. The latter requires both
     <code>∇ ρ = 0</code> and
     <code>∂ ρ / ∂ t = 0</code>.
-    Reviewed molecular examples are collected in the <a href="../research-spacetime-cp-tests/">spacetime critical-point study</a>.</p>
+    Reviewed molecular examples are collected in the <span>spacetime critical-point study</span>.</p>
   <p>An event horizon is a null causal boundary fixed by global spacetime structure; in an asymptotically flat spacetime it is the
-    boundary of the causal past of future null infinity. A QTAIM interatomic surface is a spatial density-gradient surface on a
+    boundary of the causal past of future null infinity. An interatomic surface is a spatial density-gradient surface on a
     chosen time slice. Its time history is not a causal horizon, and its defining condition does not imply one-way transport.</p>
 </section>
 <section id="text-diagrams"><h2>Text diagrams</h2><figure><h3>Zero density-gradient flux can cross with nonzero current</h3><pre>Exact hydrogenic 2p, m=+1; j circulates in +phi
