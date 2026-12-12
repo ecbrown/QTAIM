@@ -4732,7 +4732,9 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    5 material it relies on and to section 8.5. A master document in the repository; a manual chapter after its
    independent review; site pages only after a passed review. Allow several verdict tags per item (many are both
    "added hypothesis" and "depends on a choice"). Commit the numerical checks in Wolfram Language (the sign check of
-   (8.265)).
+   (8.265)). The H₂⁺ Stark and EPR experiment of 2026-12-11 is the molecular case of the hydrogen check of section 8.5.
+   It is parked in `concordance/h2p-stark-epr.md`, with its results, their provenance in the research code, the state
+   of its review, and the steps to resume it.
 
 5. **Ports from the research code** (the delocalization and localization indices, the spinor evaluators, the
    noise-atom flag, two saved worktree patches): only what is finished, validated against Multiwfn and critic2, and
