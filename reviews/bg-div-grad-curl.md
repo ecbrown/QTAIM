@@ -1,7 +1,7 @@
 # Independent Review: `bg-div-grad-curl` ("Gradient, divergence, curl and the theorems of Gauss, Green and Stokes")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/bg-div-grad-curl.html`, sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e286cc41756818627cfc09d809ba42ce5459c31af4444f6e16040905019290e4`.
@@ -30,7 +30,7 @@
 
 - **Rounds:** 1. **Final verdict:** PASS (round 1).
 - **Page read by the final round:** sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`. Finding 1 was applied after this round, and the page was not read again by the reviewer.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (1 read); page sha256 read `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** A run of p1.py or of PySCF; whether the files named in the record are available outside the working folder; the bibliographic details of Bates, Ledsham and Stewart (1953), Schey, Green (1828) and Bader (1990), which the reviewer judged from memory.
 
 ### Round 1: PASS (page sha256 `3fdfa8ff658c891afca51163b8b169f2e52d1f667270ba20eb82d08cfff3e1d2`)
@@ -39,6 +39,19 @@ The reviewer matched the numbers of section 9 (the half-space population, G and 
 
 - 1 [minor] The sentence on the numerical integration in spherical coordinates about proton A is terse and can be read as self-contradictory, because it does not say which proton is the center, where the polar angle starts and which half space is meant. Disposition: Applied. The sentence now says that the coordinates are centered on proton A, the proton in the half space z < 0, that the polar angle is measured from the positive z axis, and that this half space is then the set r ≤ 1 at all angles together with the points r > 1, cos θ < 1/r. This was checked against the script that produced the numbers (p1.py): proton A is at z = -1, and the integration nodes have z = r cos θ − 1 with the upper limit cos θ < 1/r for r > 1. The sentence adds no number: the page gives the separation of 2.0 bohr, from which the distance of 1 from each proton to the midplane follows.
 - 2 [minor] The provenance sentence is too vague for reproducibility; it should name the output file, the script and the environment. Disposition: Rejected. The snapshot's sentence named paths into an untracked working folder, which a page may not do, and was replaced by a statement that the numbers come from the saved output of one script kept with the project's records. The identifiers that the reviewer proposed (the script's SHA-256 and the versions of NumPy and PySCF, from the provenance block of the saved output) are numbers that a realignment may not add to a page; they are in the record, and whether the Reference pages should carry them is proposed to the coordinator. The page already names PySCF 2.15.0 for the Gaussian runs. The same reasoning was applied to the provenance finding on the page on bonds.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`. The page was not changed after this read.
+- **The reviewer could not check:** A run of p1.py or of PySCF; the references against the books and papers themselves (Schey, Green, Bader, Bates, Ledsham and Stewart), which are tagged [record].
+
+### Read 1: PASS (page sha256 `d08778b8e6453be5d4019bb8ae8e25fb0c71e421dbdbeda507fc24b208965efb`)
+
+The reviewer checked every number of section 9 against p1.json (the spheroidal-expansion table, the ball and virial table, the Gaussian-basis table) and recomputed the hydrogen worked example, including L(1) = 2/e² = 0.270671; one minor finding repeated the provenance point of the full review.
+
+- 1 [minor] The provenance sentence "All numbers in section 9 and the curves of its figures are read from the saved output of one calculation script, kept with the project’s records." is too vague; the reviewer proposed to name p1.json and p1.py. Disposition: Rejected. Same finding as in the full review. The snapshot's sentence named a path into an untracked working folder, which a page may not do, and it was replaced by this statement; the files are named in the record, with their provenance block (script, SHA-256, PySCF and NumPy versions), and the reviewer has confirmed that block in p1.json. Whether the Reference pages should carry those identifiers is proposed to the coordinator in the record.
 
 ## Spelling pass (2026-12-11, after the full review)
 
@@ -71,4 +84,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
