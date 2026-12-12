@@ -18,7 +18,7 @@ The H₂O₂, CASSCF/isotope, frozen-cation, cavity, water-surface, and periodic
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Status:** full review done on 2026-12-11 by the Wolfram AI (section "Full review (2026-12-11)" below); Gemini recheck: not required (no mathematics added or changed). The realignment was made by Claude (Sonnet 5.5); the reviewer is an AI of a different family, not a human. The page status in `site.json` is left for the coordinator to set at the merge.
 - **Page:** `site/articles/research-lchem-ga44-showcase.html`, sha256 `a9acba368becb2c27c6bd35b08f07a1c3c3d38720541f560bebe6e355edcb516`. Before the realignment (commit `56981f8`): `6f71c5ca5b8327d796be26040419c6d691c9d83557d2d1835c9e0685dd7f8ec2`.
 - **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
 - **Changes:**
@@ -30,3 +30,21 @@ The H₂O₂, CASSCF/isotope, frozen-cation, cavity, water-surface, and periodic
 - **Independent review before the pause:** none was run for this page.
 - **For the reviewer:**
   - The description of the retained calculation in the opening (check against section 3).
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS. The final round read the page with sha256 `e6637e6031c45bde9f9357f89cee716ae2987487574f9b3eb0b37bd5c0e2e3da`.
+- **Reviewer:** an AI reviewer (gpt-5-mini through Wolfram AI Access, `LLMSynthesize`, run with the maintainer's driver `pagereview.wl`), a different model family from the author's and independent of the author. Not a human review. The inlined package: the page as it stood, the page before the realignment, the changes, the record before the realignment, the register of postulates, the determination theorem, the passed glossary, the page-specific sources, and the author's prompt (the message and the writing rules).
+- **Could not check:** It cannot open links or run commands. It checks numbers only against the data inlined in the package, so numbers without data in the package (for example values from the archived runs outside this repository) were not checked; it does not see the cited sources, so citations were checked only as far as the model knows them; it does not build the Lean files or the site.
+- **Round 1** (page sha256 `a9acba368becb2c27c6bd35b08f07a1c3c3d38720541f560bebe6e355edcb516`; verdict PASS):
+  - Math check M1 to M15: the double-cover sandwich (the sign of the rotor cancels), the Euler characteristic of the 3-torus, the Faraday bivector and Maxwell Lagrangian, the polar factorization, the conformal dipole, the determination theorem and the vanishing first-order Lagrangian were re-derived without error. The H3 numbers (the Hessian difference 0.00, the holonomy -1.000000000000000, the Full-CI energy) were marked not checkable: the package has no Full-CI output. **Disposition:** No change: the numbers are unchanged by the realignment and are the page's own archived values; the limitation is stated.
+  - A1 (non-blocking): the opening names the selector postulate but not its field and frame. **Disposition:** Applied, as on the beyond-dyadics page: the opening now says that the selector postulate takes the electron number density J^0 = psi^dagger psi in the rest frame of the nuclei.
+  - A2 (non-blocking): the notation of the sandwich "R B R~ = (-R) B (-R~)" is unclear. **Disposition:** Rejected: the formula is pre-existing and unchanged by the realignment, it is correct (the reviewer's own check M1 re-derives it), and the proposed replacement is the same formula.
+  - B1, B2, C1 to C5: informational: pre-existing cautious statements; the Full-CI output, the Hessian and overlap data, the record numbers, the provenance tags and the stationarity argument cannot be checked from the package. **Disposition:** No change.
+- **Round 2** (page sha256 `e6637e6031c45bde9f9357f89cee716ae2987487574f9b3eb0b37bd5c0e2e3da`; verdict PASS):
+  - Math check M1 to M14: all re-derived or marked not checkable for the same Full-CI numbers; the new opening sentence matches the register and the machine-checked statement of the density. **Disposition:** No change.
+  - A1 (non-blocking): "the atoms come from a selector" is informal; it could be read as a derivation rather than a postulate. **Disposition:** Rejected: the sentence says that the selector postulate takes the field, which marks it as a postulate; "come from" is plain wording and asserts no derivation.
+  - A2 (non-blocking): the opening should start a new paragraph after the question. **Disposition:** Rejected: the opening is one neutral question followed by declarative sentences, as the writing rules ask.
+  - B1 to B3, C1 to C5: informational; the same limits as in round 1. **Disposition:** No change.
+- The first attempt of each of the two rounds returned a service time-out (504 Gateway Time-out, no review text) and was repeated unchanged; the rounds above are the repeated runs.
+- **Gemini recheck:** not required under the maintainer's rule of 2026-12-11 (Gemini rechecks only pages with new mathematics and new pages): the realignment changed wording, names and labels, and added or changed no mathematics. The coordinator may still send the page.
