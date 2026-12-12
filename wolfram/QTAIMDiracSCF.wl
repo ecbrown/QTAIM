@@ -218,7 +218,7 @@ unfoldCore[group_Association, atomCoords_List] := Module[
 
 refusal[message_String] := <|"refused" -> True, "message" -> message|>;
 
-qtaimDiracSCFInputFunctional[lines_List] := Module[{directives, index, rest, tokens, functional = "", f},
+qtaimDiracSCFInputFunctional[lines_List] := Module[{directives, index, rest, tokens, functional = ""},
   directives = Flatten[Position[lines, l_String /; StringStartsQ[l, RegularExpression["(?i)\\s*\\.DFT(\\s|\\z)"]], {1}, Heads -> False]];
   If[directives === {}, Return[Null, Module]];
   If[Length[directives] =!= 1, Return[refusal["multiple .DFT directives are unsupported"], Module]];
@@ -397,9 +397,9 @@ oneIntOrRefuse[text_String, tag_String] := With[{v = intsOrRefuse[sectionOrRefus
   If[Length[v] =!= 1, refuse["fail", "wfx_container", "WFX <" <> tag <> "> must contain one integer"], First[v]]];
 
 parseWFX[text_String] := Module[
-  {ham, mode, nAtoms, nElectrons, atomicNumbers, charges, coords, netCharge, nL, pL, nS, pS, section, recs, ids = {}, energies = {},
+  {ham, mode, nAtoms, nElectrons, atomicNumbers, charges, coords, netCharge, nL, pL, nS, pS, section, ids = {}, energies = {},
    occupations = {}, shells = {}, large = {}, small = {}, ensembleRows, ensemble, weight, energy, rdmSection, rdmBlocks, folded,
-   po, pc, pairText, head, lq, sq, ln, sn, posL, posS, ham0},
+   po, pc, pairText, head, lq, sq, posL, posS},
   ham = StringSplit[sectionOrRefuse[text, "Relativistic Hamiltonian"]];
   If[ham === {} || ToUpperCase[First[ham]] =!= "4C-DC",
     refuse["unsupported", "wfx_hamiltonian", "unsupported Hamiltonian/picture '" <> If[ham === {}, "empty", First[ham]] <> "'; requires native 4C-DC"]];
@@ -541,8 +541,11 @@ checkCapture[path_, checkpointHash_String, wfxHash_String, nativeOutput_] := Mod
 (* The checkpoint                                                                                               *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
-h5Names[file_String] := h5Names[file] = Quiet[Check[Import[file, {"HDF5", "Datasets"}], {}]];
-h5Has[file_String, name_String] := MemberQ[h5Names[file], name] || MemberQ[h5Names[file], StringDrop[name, 1]];
+(* the dataset names of a file, kept until the next verification starts (the names carry a leading slash or not) *)
+$h5NameCache = <||>;
+h5Names[file_String] := (
+  If[!KeyExistsQ[$h5NameCache, file], $h5NameCache[file] = Quiet[Check[Import[file, {"HDF5", "Datasets"}], {}]]];
+  $h5NameCache[file]);
 h5HasGroup[file_String, prefix_String] := AnyTrue[h5Names[file], StringStartsQ[#, prefix <> "/"] || StringStartsQ[#, StringDrop[prefix, 1] <> "/"] &];
 
 h5Read[file_String, name_String] := QTAIMDirac`qtaimDiracHDF5[file, name];
@@ -610,13 +613,14 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
    clauses = {}, result, add},
   add[name_String, detail_ : Null] := AppendTo[clauses, cl[name, "pass", detail]];
   QTAIMDirac`qtaimDiracClearCache[];
+  $h5NameCache = <||>;
   result = Catch[
     Module[
       {missing, ckHash, wfxHash, w, inputLines, moleculeLines, embeddedInput, embeddedMolecule, functional, method = Null, nativeOutputCheck = Null,
        nFsym, nMo, nPo, maxopr, largePath, smallPath, lg, sg, nAoL, nAoS, raw, denom, nComp, cAll, occ, eig, shellId, moMap, electronMask, nPairs,
-       geometry, charges, aligned, primL, primS, nativeL, nativeS, h5Energy, qNativeL, qNativeS, occNative, eigNative, probes, chiL, chiS, report,
-       phaseReport, phases, wRotL, wRotS, native, sums, fractional, deck, aoc, refKind, occupationMode, datasets, identity, sourcesRec, captureInfo,
-       checks, schema, verifierSchema, claimScope, receipt, ag, elCount, nProbe, geometryCheck, expectedElectrons, exponentChecks, orbmom, angular},
+       geometry, charges, aligned, primL, primS, h5Energy, qNativeL, qNativeS, occNative, eigNative, probes, chiL, chiS, report,
+       phaseReport, phases, wRotL, wRotS, native, fractional, deck, aoc, refKind, occupationMode, datasets, identity, sourcesRec, captureInfo,
+       checks, schema, verifierSchema, claimScope, receipt, ag, elCount, nProbe, geometryCheck, expectedElectrons, orbmom},
       (* the inputs *)
       missing = Select[Join[{checkpoint, wfx, input, molecule}, If[capturePath =!= None, {capturePath}, {}], If[nativeOutputPath =!= None, {nativeOutputPath}, {}]],
         !FileExistsQ[#] &];
