@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Independently compare a selected DIRAC MP2 WFX 1-RDM with native HDF5."""
+"""Independently compare a selected DIRAC MP2 WFX 1-RDM with native HDF5.
+
+Superseded by wolfram/verifiers/VerifyDiracMP2State.wls (package wolfram/QTAIMDirac.wl), which reads the same
+checkpoint and WFX, calls the state check of libqtaim and writes a receipt. The "verdict_strict" of its receipt is this
+script's verdict. Its default verdict differs for a WFX whose provenance lists no c1_column_to_native_mo (an older
+export): this script refuses it, and the Wolfram script gives PASS-LIMITED when the matrices agree.
+"""
 
 from __future__ import annotations
 

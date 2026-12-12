@@ -253,7 +253,7 @@ qtaim_add_c_test_pair(stack1_basis basis)
 qtaim_add_c_test_pair(stack1_integrals_h2p integrals_h2p)
 qtaim_add_c_test_pair(stack1_wfn_formats wfn_formats LOCK wfn_formats_scratch)
 qtaim_add_c_test_pair(stack1_auto_scf auto_scf)
-qtaim_add_c_test_pair(stack1_state_checks state_checks LOCK state_checks_scratch CASES accessor rdm spectral)
+qtaim_add_c_test_pair(stack1_state_checks state_checks LOCK state_checks_scratch CASES accessor rdm spectral scf scf_gauge scf_ties scf_input)
 qtaim_add_c_test_pair(stack1_crystals crystals)
 qtaim_add_c_test_pair(stack1_ga44 ga44 PLUGIN)
 qtaim_add_c_test_pair(stack1_h2p_lchem h2p_lchem)
@@ -331,6 +331,34 @@ if(QTAIM_ENABLE_WOLFRAM)
               "$<TARGET_FILE:qtaim>"
     )
     set_tests_properties(stack3_wolfram_state_checks PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+
+    # The DIRAC state verifiers (wolfram/QTAIMDirac.wl), one test per route, each on fixtures that the script writes
+    foreach(qtaim_dirac_case cosci mp2 ccsdg)
+      add_test(
+        NAME stack3_wolfram_dirac_state_${qtaim_dirac_case}
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+                "${WOLFRAM_CLI}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMDiracState.wls"
+                "${CMAKE_CURRENT_SOURCE_DIR}"
+                "$<TARGET_FILE:qtaim>"
+                "${qtaim_dirac_case}"
+      )
+      set_tests_properties(stack3_wolfram_dirac_state_${qtaim_dirac_case} PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    endforeach()
+
+    # The DIRAC SCF reference verifier (wolfram/QTAIMDiracSCF.wl), one test per feature, each on fixtures that the script writes
+    foreach(qtaim_scf_case unfold typing receipt verify refusals wfxreader ckreader kspbe)
+      add_test(
+        NAME stack3_wolfram_dirac_scf_${qtaim_scf_case}
+        COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/run_seat_guarded_wolfram.sh"
+                "${WOLFRAM_CLI}"
+                "${CMAKE_CURRENT_SOURCE_DIR}/wolfram/TestQTAIMDiracSCF.wls"
+                "${CMAKE_CURRENT_SOURCE_DIR}"
+                "$<TARGET_FILE:qtaim>"
+                "${qtaim_scf_case}"
+      )
+      set_tests_properties(stack3_wolfram_dirac_scf_${qtaim_scf_case} PROPERTIES TIMEOUT 1800 RESOURCE_GROUPS "wolfram_seats:1" RESOURCE_LOCK "wolfram_ffi")
+    endforeach()
 
     add_test(
       NAME stack3_wolfram_cartoon

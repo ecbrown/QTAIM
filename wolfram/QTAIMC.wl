@@ -19,6 +19,7 @@ qtaimCWFX4CDensityGetRDM::usage = "qtaimCWFX4CDensityGetRDM[path, stateOrdinal, 
 qtaimCStateCheckRDM::usage = "qtaimCStateCheckRDM[nSpinors, wfxRe, wfxIm, nativeForm, nativeRe, nativeIm, controlRe, controlIm, tolerance] calls qtaim_state_check_rdm in libqtaim with the arguments of qtaimStateCheckRDM (matrices as rank-2 arrays or flat row-major lists; None for a null pointer) and returns the fields of qtaim_state_rdm_report as an Association in the C order. The wrapper checks only what C cannot see, the sizes of the arrays; every other invalid input is passed on, and C refuses it with a Failure tagged CStateCheckRDMError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
 qtaimCStateCheckSpectral::usage = "qtaimCStateCheckSpectral[n, nSupport, dRe, dIm, vRe, vIm, occupations, occupationBound, nWeights, weights] calls qtaim_state_check_spectral in libqtaim with the arguments of qtaimStateCheckSpectral (weights may be None, which is a null pointer) and returns the fields of qtaim_state_spectral_report as an Association in the C order. The wrapper checks only the sizes of the arrays; C refuses every other invalid input, with a Failure tagged CStateCheckSpectralError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
 qtaimCCartoonEval::usage = "qtaimCCartoonEval[spec, lmax, pts, derivOrder, options, backend, nThreads] builds the cartoon of the density of a spec with qtaim_cartoon_build_wfn in libqtaim (lmax 0..8; options is an Association with the optional keys \"rhoFloor\", \"boxMargin\" and \"ratio\", each 0 for the default of qtaim_cartoon_options), evaluates it with qtaim_cartoon_eval at the points pts and releases it. The result is a list of Associations with the keys rho, grad and hess (order 0, 1 or 2), as qtaimCartoonEval gives them. A build that C refuses gives a Failure tagged CCartoonBuildError that carries the status code.";
+qtaimCStateCheckSCF::usage = "qtaimCStateCheckSCF[nPairs, nLarge, nSmall, nProbes, wfxOccupations, nativeOccupations, wfxEnergies, nativeEnergies, wfxLarge, nativeLarge, wfxSmall, nativeSmall, largeValues, smallValues, tolerances] calls qtaim_state_check_scf in libqtaim with the arguments of qtaimStateCheckSCF (arrays as nested arrays or flat row-major lists; tolerances None for a null pointer, a list of the seven values, or an Association with their keys) and returns the fields of qtaim_state_scf_report as an Association in the C order. The wrapper checks only what C cannot see, the sizes of the arrays and the form of tolerances; every other invalid input is passed on, and C refuses it with a Failure tagged CStateCheckSCFError that carries the status code. Indeterminate and +-Infinity entries are passed as NaN and +-Inf, so that the C check refuses them.";
 qtaimCVersion::usage = "qtaimCVersion[] calls qtaim_version_{major,minor,patch} in libqtaim.";
 qtaimCLinalgTier::usage = "qtaimCLinalgTier[] calls qtaim_linalg_tier in libqtaim.";
 qtaimCShellNComp::usage = "qtaimCShellNComp[l, cart] calls qtaim_shell_ncomp in libqtaim.";
@@ -120,6 +121,16 @@ stateRDMReportFFIType = Join[ConstantArray["CInt", 4], ConstantArray["CDouble", 
 stateSpectralReportFFIType = Join[ConstantArray["CInt", 4], ConstantArray["CDouble", 7]];
 ptrStateRDMReportType = "RawPointer"::[stateRDMReportFFIType];
 ptrStateSpectralReportType = "RawPointer"::[stateSpectralReportFFIType];
+(* qtaim_state_scf_report: six int32 (24 bytes, so that the doubles that follow are aligned) and twelve doubles *)
+stateSCFReportFFIType = Join[ConstantArray["CInt", 6], ConstantArray["CDouble", 12]];
+ptrStateSCFReportType = "RawPointer"::[stateSCFReportFFIType];
+stateSCFReportKeys = {"n_pairs", "n_probes", "occupations_match", "energies_match", "rdm_match", "density_match",
+  "occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs",
+  "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled",
+  "wfx_electrons", "native_electrons"};
+(* qtaim_state_scf_tolerances: seven doubles *)
+stateSCFToleranceKeys = {"occupation_atol", "occupation_rtol", "energy_atol", "energy_rtol", "rdm_relative_frobenius",
+  "density_atol", "density_rtol"};
 stateRDMReportKeys = {"n_spinors", "matches", "control_supplied", "control_rejected", "max_abs_difference",
   "control_max_abs_difference", "wfx_hermiticity", "native_hermiticity", "wfx_trace_re", "wfx_trace_im",
   "native_trace_re", "native_trace_im"};
@@ -178,6 +189,14 @@ $ffiSigs = <|
   "cartoonDestroy" -> {"qtaim_cartoon_destroy", {"OpaqueRawPointer"} -> "Void"},
   "searchCartoonWfn" -> {"qtaim_search_critical_points_cartoon", {"OpaqueRawPointer", "OpaqueRawPointer", ptrCPSearchOptionsType,
       ptrCartoonOptionsType, "CInt", ptrCPType, ptrCPSearchReportType, ptrCartoonReportType} -> "CInt"},
+  (* the tolerances may be null: a pointer to the seven doubles, or OpaqueRawPointer[0] *)
+  "stateCheckSCF" -> {"qtaim_state_check_scf", {
+      "CInt", "CInt", "CInt", "CInt",
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType,
+      ptrDoubleType, ptrDoubleType, ptrDoubleType, ptrDoubleType,
+      ptrDoubleType, ptrDoubleType,
+      "OpaqueRawPointer", ptrStateSCFReportType
+    } -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   (* A slot that the header allows to be NULL is declared "OpaqueRawPointer", as in the state-check bindings: it takes
      OpaqueRawPointer[0] or any typed pointer. That is the one intended approximation of a type here: ref_mo_C, a
@@ -316,6 +335,25 @@ stateRealList[a_, r_Integer, c_Integer] := Module[{flat},
 ];
 
 stateRealVector[a_, k_Integer] := If[ArrayQ[a, 1] && Length[a] === k && AllTrue[a, stateRealEntryQ], a, $Failed];
+
+(* The entries of an array with the given dimensions, from the nested array or from the flat row-major list, in
+   row-major order; $Failed if the size is wrong or an entry is not real *)
+stateRealArray[a_, dims_List] := Module[{flat},
+  flat = Which[
+    ArrayQ[a, Length[dims]] && Dimensions[a] === dims, Flatten[a],
+    ArrayQ[a, 1] && Length[a] === Times @@ dims, a,
+    True, $Failed
+  ];
+  If[flat =!= $Failed && AllTrue[flat, stateRealEntryQ], flat, $Failed]
+];
+
+(* The tolerances of the SCF check: None (a null pointer), the seven values as a list, or an Association with their
+   keys. The values are not judged here, C refuses a zero, a negative or a non-finite one. *)
+stateSCFToleranceList[None] := None;
+stateSCFToleranceList[t_List] /; Length[t] === 7 := If[AllTrue[t, stateRealEntryQ], t, $Failed];
+stateSCFToleranceList[t_Association] := If[Sort[Keys[t]] === Sort[stateSCFToleranceKeys],
+  stateSCFToleranceList[Lookup[t, stateSCFToleranceKeys]], $Failed];
+stateSCFToleranceList[_] := $Failed;
 
 (* A C double array from a flat list; an empty list becomes one zero, which C never reads *)
 allocDoubleIEEE[flat_List] := Module[{special, plain, p, q},
@@ -619,6 +657,39 @@ qtaimCStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, oc
   If[rc != 0, Return[Failure["CStateCheckSpectralError", <|"Code" -> rc|>], Module]];
   AssociationThread[stateSpectralReportKeys, Flatten[RawMemoryRead[pReport]]]
 ];
+
+qtaimCStateCheckSCF[nPairs_, nLarge_, nSmall_, nProbes_, wfxOccupations_, nativeOccupations_, wfxEnergies_,
+    nativeEnergies_, wfxLarge_, nativeLarge_, wfxSmall_, nativeSmall_, largeValues_, smallValues_, tolerances_] :=
+  Module[
+    {fn = "qtaimCStateCheckSCF", tol, arrays, stateFn, pointers, pTolerances, pReport, rc},
+    If[!StringQ[$ffiLibPath], Return[Failure["NoLibraryLoaded", <||>], Module]];
+    If[!AllTrue[{nPairs, nLarge, nSmall, nProbes}, IntegerQ[#] && 1 <= # <= 2147483647 &],
+      Return[stateCheckBadInput[fn, "nPairs, nLarge, nSmall and nProbes must be integers from 1 to 2147483647"],
+        Module]];
+    tol = stateSCFToleranceList[tolerances];
+    If[tol === $Failed,
+      Return[stateCheckBadInput[fn, "tolerances must be None, a list of seven reals, or an Association with the keys " <>
+        "of qtaim_state_scf_tolerances"], Module]];
+    arrays = {stateRealVector[wfxOccupations, nPairs], stateRealVector[nativeOccupations, nPairs],
+      stateRealVector[wfxEnergies, nPairs], stateRealVector[nativeEnergies, nPairs],
+      stateRealArray[wfxLarge, {nPairs, nLarge, 4}], stateRealArray[nativeLarge, {nPairs, nLarge, 4}],
+      stateRealArray[wfxSmall, {nPairs, nSmall, 4}], stateRealArray[nativeSmall, {nPairs, nSmall, 4}],
+      stateRealArray[largeValues, {nProbes, nLarge}], stateRealArray[smallValues, {nProbes, nSmall}]};
+    If[MemberQ[arrays, $Failed],
+      Return[stateCheckBadInput[fn,
+        "each array must have the size its arguments imply, with machine reals (or Indeterminate or +-Infinity) as entries"],
+        Module]];
+    stateFn = Quiet@Check[ffi["stateCheckSCF"], $Failed];
+    If[stateFn === $Failed || FailureQ[stateFn],
+      Return[Failure["CStateCheckUnavailable", <|"Library" -> $ffiLibPath|>], Module]];
+    pointers = allocDoubleIEEE /@ arrays;
+    (* no tolerances is a null pointer: C then uses the published bounds *)
+    pTolerances = If[tol === None, OpaqueRawPointer[0], allocDoubleIEEE[tol]];
+    pReport = RawMemoryExport[{zeroFFIStruct[stateSCFReportFFIType]}, stateSCFReportFFIType];
+    rc = stateFn[nPairs, nLarge, nSmall, nProbes, Sequence @@ pointers, pTolerances, pReport];
+    If[rc != 0, Return[Failure["CStateCheckSCFError", <|"Code" -> rc|>], Module]];
+    AssociationThread[stateSCFReportKeys, Flatten[RawMemoryRead[pReport]]]
+  ];
 
 qtaimCBoysBatch[mMax_Integer, tList_List] := Module[{nPts, pT, pOut, rc, flat},
   nPts = Length[tList];

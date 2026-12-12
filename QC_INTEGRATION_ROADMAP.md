@@ -42,6 +42,20 @@ Keep the official Git history so later upstream changes can be merged and checke
 These are qualification targets. Each solver and state class earns coverage when its native-state and AIM evidence
 passes these checks.
 
+The state checks of libqtaim take arrays, so a verifier for a program reads that program's files and calls the same
+checks. For DIRAC the verifiers are Wolfram Language scripts in `wolfram/verifiers`, on the readers in
+`wolfram/QTAIMDirac.wl`. Each one reads a checkpoint and the exported WFX, rebuilds the native matrix in the WFX
+spinor order, runs libqtaim's check and its native Wolfram version, and writes a receipt: the clauses by name with
+their status, the verdict, the SHA-256 of both files, and the version and SHA-256 of libqtaim. The receipt also gives
+the verdict under the rule of the earlier Python tools. A clause for a record that an older or newer file does not carry
+in the form that those tools read is marked as not recorded or limited; when the matrices agree and every other clause
+holds, the verdict is PASS-LIMITED, which is not PASS: a script exits with status 0 for PASS only. Only six named
+clauses about the provenance and labeling of the files can be limited; the clauses that compare the matrices never are.
+A native SCF reference has its own script, `wolfram/verifiers/VerifyDiracSCFReference.wls` (package
+`wolfram/QTAIMDiracSCF.wl`): it unfolds the checkpoint's contracted basis onto the primitives of the WFX, runs
+`qtaim_state_check_scf` and its Wolfram version at fixed probe points, types the reference as Hartree-Fock-type or Kohn-Sham
+PBE, and writes the receipt of the earlier Python tool.
+
 ## From molecular density to the chemical action
 
 Use the fixed-nucleus Born–Oppenheimer problem as a reference. Track the electronic state and correlation model,

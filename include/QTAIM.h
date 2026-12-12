@@ -558,6 +558,84 @@ QTAIM_API int32_t qtaim_state_check_spectral(
     const double *weights, /* nullable when n_weights is 0 */
     qtaim_state_spectral_report *report_out);
 
+/* Tolerances of the SCF reference check. A scaled comparison of two numbers a and b has the value
+ * |a - b| / (atol + rtol max(|a|, |b|)) and passes when the maximum of its values is <= 1. The fifth tolerance bounds
+ * a relative Frobenius difference directly. The numbers in brackets are the published bounds, which a NULL pointer
+ * selects; a tolerance that is supplied must be finite and positive. */
+typedef struct qtaim_state_scf_tolerances {
+    double occupation_atol, occupation_rtol; /* pair occupations (1e-13, 1e-13) */
+    double energy_atol, energy_rtol;         /* pair energies (1e-10, 1e-12) */
+    double rdm_relative_frobenius;           /* primitive 1-RDMs, large and small component each (1e-12) */
+    double density_atol, density_rtol;       /* density at the probe points (2e-10, 2e-11) */
+} qtaim_state_scf_tolerances;
+
+/* Every difference is the WFX side minus the native side, and the report gives its absolute value. A "_scaled" field is
+ * the maximum of the scaled differences described at qtaim_state_scf_tolerances. */
+typedef struct qtaim_state_scf_report {
+    int32_t n_pairs;
+    int32_t n_probes;
+    int32_t occupations_match;  /* occupation_max_scaled <= 1 */
+    int32_t energies_match;     /* energy_max_scaled <= 1 */
+    int32_t rdm_match;          /* large_relative_frobenius and small_relative_frobenius <= rdm_relative_frobenius */
+    int32_t density_match;      /* density_max_scaled <= 1 */
+    double  occupation_max_abs, occupation_max_scaled; /* over the pairs k: |WFX n_k - native n_k| */
+    double  energy_max_abs, energy_max_scaled;         /* over the pairs k: |WFX energy - native energy| */
+    double  large_max_abs;                             /* max over p, q of |D_WFX(p, q) - D_native(p, q)|, large */
+    double  large_relative_frobenius;                  /* ||D_WFX - D_native||_F / max(1, ||D_WFX||_F, ||D_native||_F) */
+    double  small_max_abs;                             /* the same two numbers for the small component */
+    double  small_relative_frobenius;
+    double  density_max_abs, density_max_scaled;       /* over the probes j: |rho_WFX(j) - rho_native(j)| */
+    double  wfx_electrons, native_electrons;           /* the sums of the WFX and of the native pair occupations */
+} qtaim_state_scf_report;
+
+/* SCF reference check, for a Kramers-restricted four-component SCF reference exported as Kramers pairs: compares the
+ * pair occupations, the pair energies, the spin-summed primitive 1-RDMs and the density at fixed probe points of the
+ * WFX with those of the source program's own orbitals.
+ *
+ * n_large and n_small are the numbers of primitives of the large and the small component, one shared primitive basis
+ * for both sides. The caller has already unfolded the source program's contracted orbitals onto the WFX primitives, so
+ * that wfx_large and native_large (and wfx_small and native_small) have the same shape [n_pairs][n_prim][4] and refer
+ * to the same primitives in the same order; large_values and small_values are the primitives themselves, evaluated at
+ * the probe points, [n_probes][n_prim] (the caller fixes the points). This function does no unfolding and reads no
+ * files. All arrays are row-major; the four numbers of a primitive are the quaternion components Q0 to Q3 of one pair.
+ * The pairs are the electronic Kramers pairs, in the same order on both sides. Occupations are in electrons (2 for a
+ * filled pair), so that they sum to the electron count.
+ *
+ * For each side and for each component the primitive 1-RDM is D(p, q) = sum over the pairs k of n_k times the sum over
+ * c = 0..3 of Q[k][p][c] Q[k][q][c], with n_k the occupation of that side's pair k. It does not change when the
+ * quaternion components of a pair are rotated by a phase, (Q0, Q1) and (Q2, Q3) each as a plane rotation by that
+ * phase, so the arbitrary phase of each pair cannot make a correct export fail. The density at probe j is
+ * rho(j) = sum over p, q of chi_L[j][p] D_L(p, q) chi_L[j][q] plus the same sum for the small component.
+ *
+ * tolerances is nullable: NULL selects the published bounds named in qtaim_state_scf_tolerances, which are, for the
+ * occupations 1e-13 absolute and 1e-13 relative, for the energies 1e-10 absolute and 1e-12 relative, for the
+ * primitive 1-RDM relative Frobenius difference 1e-12, and for the density 2e-10 absolute and 2e-11 relative. Each
+ * scaled difference is |a - b| / (atol + rtol max(|a|, |b|)) and passes when its maximum is <= 1, with the comparison
+ * done on the doubles themselves.
+ *
+ * Every sum runs in a fixed serial order (pairs, then primitives, then probes, each in ascending index), so repeated
+ * calls agree bit for bit. Memory beyond the inputs is O(n_large + n_small + n_probes): the 1-RDMs are built one row at
+ * a time. The function returns QTAIM_OK for valid input, whatever the verdicts, which are in the report; a null
+ * pointer, a count below 1, a size that overflows, a non-finite input or an invalid tolerance gives QTAIM_ERR_ARG, and
+ * a failed allocation QTAIM_ERR_NOMEM. */
+QTAIM_API int32_t qtaim_state_check_scf(
+    int32_t n_pairs,
+    int32_t n_large,
+    int32_t n_small,
+    int32_t n_probes,
+    const double *wfx_occupations,    /* [n_pairs] */
+    const double *native_occupations, /* [n_pairs] */
+    const double *wfx_energies,       /* [n_pairs] */
+    const double *native_energies,    /* [n_pairs] */
+    const double *wfx_large,          /* [n_pairs][n_large][4] */
+    const double *native_large,       /* [n_pairs][n_large][4] */
+    const double *wfx_small,          /* [n_pairs][n_small][4] */
+    const double *native_small,       /* [n_pairs][n_small][4] */
+    const double *large_values,       /* [n_probes][n_large] */
+    const double *small_values,       /* [n_probes][n_small] */
+    const qtaim_state_scf_tolerances *tolerances, /* nullable: the published bounds */
+    qtaim_state_scf_report *report_out);
+
 /* Export free-form Wide-WFN (no Fortran *** column overflow) and QTAIM-WFX-3.0 */
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);

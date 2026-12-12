@@ -20,7 +20,14 @@
    Sign[a - b] for every verdict.
 
    The selected-state accessor is tested on four-component WFX fixtures against the matrix this script parses from
-   the same text. *)
+   the same text.
+
+   qtaimStateCheckSCF mirrors qtaim_state_check_scf in the same way, with matrix products where C builds each 1-RDM one
+   row at a time. It is compared with C on the fixture of tests/test_state_checks.c, case scf (its hand-computed
+   numbers, each of the four verdicts failing alone, a Kramers phase rotation of the pairs that must not matter and a
+   rotation per primitive that must, exact ties), and on random data in both array forms: identical sides, sides
+   rotated by random phases, and sides perturbed in one input. The differences of two nearly equal sums, which the
+   two stacks add in different orders, get absolute floors; every count and verdict must agree exactly. *)
 
 args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine],
   Replace[$CommandLine, {___, "-script", _, rest___} :> {rest}]];
@@ -71,15 +78,19 @@ maxRelDiff = <||>;
 nCompared = 0;
 (* The relative difference of a residual is taken against the larger of its value and the unit roundoff scale
    n eps max(1, max|D|) = residual_bound/100: a residual of 1e-16 in one stack and 0 in the other is not a large
-   relative difference but the roundoff of two routes. *)
-trackField[f_, a_, b_, cc_] := Module[{d = Abs[a - b], scale},
-  scale = If[MemberQ[{"residual_max", "residual_frobenius"}, f], cc["residual_bound"]/100., $MinMachineNumber];
+   relative difference but the roundoff of two routes. The same goes for a field that has its own floor (the SCF
+   check's differences of two nearly equal sums): the relative difference is taken against the larger of its value and
+   that floor. *)
+trackField[f_, a_, b_, cc_, floors_Association: <||>] := Module[{d = Abs[a - b], scale},
+  scale = Which[MemberQ[{"residual_max", "residual_frobenius"}, f], cc["residual_bound"]/100.,
+    KeyExistsQ[floors, f], floors[f], True, $MinMachineNumber];
   maxAbsDiff[f] = Max[Lookup[maxAbsDiff, f, 0.], d];
   maxRelDiff[f] = Max[Lookup[maxRelDiff, f, 0.], If[d == 0., 0., d/Max[Abs[b], scale]]]
 ];
 
-(* Both reports: the same keys in the order of the C struct, equal integers, and real fields within the tolerance *)
-agree[label_String, nat_, cc_, intFields_List, realFields_List] := (
+(* Both reports: the same keys in the order of the C struct, equal integers, and real fields within the tolerance.
+   floors, if given, replaces the absolute floor of the fields that it names. *)
+agree[label_String, nat_, cc_, intFields_List, realFields_List, floors_Association: <||>] := (
   assertTrue[AssociationQ[nat] && AssociationQ[cc],
     label <> ": both sides must give a report: " <> ToString[InputForm[{nat, cc}]]];
   assertTrue[Keys[nat] === Join[intFields, realFields] && Keys[cc] === Keys[nat],
@@ -91,8 +102,8 @@ agree[label_String, nat_, cc_, intFields_List, realFields_List] := (
   Do[
     assertTrue[Head[nat[f]] === Real && Head[cc[f]] === Real,
       label <> ": " <> f <> " must be a real on both sides: " <> ToString[InputForm[{nat[f], cc[f]}]]];
-    trackField[f, nat[f], cc[f], cc];
-    assertTrue[Abs[nat[f] - cc[f]] <= absoluteFloor[f, cc] + relativeTolerance Abs[cc[f]],
+    trackField[f, nat[f], cc[f], cc, floors];
+    assertTrue[Abs[nat[f] - cc[f]] <= Lookup[floors, f, absoluteFloor[f, cc]] + relativeTolerance Abs[cc[f]],
       label <> ": " <> f <> ", native " <> ToString[InputForm[nat[f]]] <> ", C " <> ToString[InputForm[cc[f]]]],
     {f, realFields}];
   nCompared++;
@@ -632,6 +643,272 @@ Do[
 cleanupTempFiles[];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
+(* 7. The SCF reference check                                                                                     *)
+(* ------------------------------------------------------------------------------------------------------------ *)
+
+scfIntFields = {"n_pairs", "n_probes", "occupations_match", "energies_match", "rdm_match", "density_match"};
+scfRealFields = {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs",
+  "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled",
+  "wfx_electrons", "native_electrons"};
+scfPublished = {1.*^-13, 1.*^-13, 1.*^-10, 1.*^-12, 1.*^-12, 2.*^-10, 2.*^-11};
+scfToleranceKeys = {"occupation_atol", "occupation_rtol", "energy_atol", "energy_rtol", "rdm_relative_frobenius",
+  "density_atol", "density_rtol"};
+
+(* A side is an Association with "occ", "en", "large" and "small" (the coefficients, {pairs, primitives, 4}); the
+   primitives at the probes are an Association with "large" and "small", {probes, primitives}. *)
+scfSideDims[w_Association, chi_Association] := {Length[w["occ"]], Dimensions[w["large"]][[2]], Dimensions[w["small"]][[2]],
+  Length[chi["large"]]};
+scfCall[f_, w_Association, n_Association, chi_Association, tol_] := f @@ Join[scfSideDims[w, chi],
+  {w["occ"], n["occ"], w["en"], n["en"], w["large"], n["large"], w["small"], n["small"], chi["large"], chi["small"], tol}];
+
+(* The two stacks on the same input, which must agree on every field. The arrays go in as rank-3 and rank-2 arrays or,
+   with flat -> True, as flat row-major lists. The roundoff of the differences of two nearly equal sums (the 1-RDMs
+   from the product of matrices here, and from loops in C; the density in two orders) gets an absolute floor, as the
+   traces and the rebuild residuals do above. *)
+scfFloors[tol_] := Module[{densityAtol = Which[tol === None, scfPublished[[6]], AssociationQ[tol], tol["density_atol"],
+    True, tol[[6]]]},
+  <|"large_max_abs" -> 1.*^-14, "small_max_abs" -> 1.*^-14, "large_relative_frobenius" -> 1.*^-14,
+    "small_relative_frobenius" -> 1.*^-14, "density_max_abs" -> 1.*^-12, "density_max_scaled" -> 1.*^-12/densityAtol|>];
+scfBoth[label_String, w_Association, n_Association, chi_Association, tol_, flat_: False] := Module[
+  {nat, cc, f = If[flat, Flatten, Identity], ws, ns, chis},
+  {ws, ns} = Map[Association["occ" -> #["occ"], "en" -> #["en"], "large" -> f[#["large"]], "small" -> f[#["small"]]] &, {w, n}];
+  chis = <|"large" -> f[chi["large"]], "small" -> f[chi["small"]]|>;
+  nat = qtaimStateCheckSCF @@ Join[scfSideDims[w, chi], {ws["occ"], ns["occ"], ws["en"], ns["en"], ws["large"], ns["large"],
+    ws["small"], ns["small"], chis["large"], chis["small"], tol}];
+  cc = qtaimCStateCheckSCF @@ Join[scfSideDims[w, chi], {ws["occ"], ns["occ"], ws["en"], ns["en"], ws["large"], ns["large"],
+    ws["small"], ns["small"], chis["large"], chis["small"], tol}];
+  agree[label, nat, cc, scfIntFields, scfRealFields, scfFloors[tol]];
+  cc
+];
+
+(* the Kramers phase of the verifier's regression: (Q0, Q1) and (Q2, Q3) of every primitive of pair k rotate by phases[k] *)
+scfRotate[q_List, phases_List] := MapThread[
+  Function[{pair, phi}, With[{c = Cos[phi], s = Sin[phi]},
+    Map[{c #[[1]] - s #[[2]], s #[[1]] + c #[[2]], c #[[3]] + s #[[4]], -s #[[3]] + c #[[4]]} &, pair]]], {q, phases}];
+scfRotatePhases[w_Association, phases_List] := Join[w, <|"large" -> scfRotate[w["large"], phases],
+  "small" -> scfRotate[w["small"], phases]|>];
+
+(* The fixture of tests/test_state_checks.c, case scf: four pairs, three large and two small primitives, four probes *)
+cScfBase = <|
+  "occ" -> {2., 1., 1., 0.},
+  "en" -> {-1.5, -0.25, 0.75, 1.25},
+  "large" -> {{{0.6, 0.3, -0.2, 0.1}, {0.2, -0.4, 0.5, 0.3}, {0., 0., 0., 0.}},
+    {{-0.1, 0.7, 0.2, -0.3}, {0.4, 0.1, -0.6, 0.2}, {0., 0., 0., 0.}},
+    {{0., 0., 0., 0.}, {0., 0., 0., 0.}, {0.1, 0., 0., 0.}},
+    {{0., 0., 0., 0.}, {0., 0., 0., 0.}, {0., 0., 0., 0.}}},
+  "small" -> {{{0.05, -0.02, 0.03, 0.01}, {0., 0.04, -0.01, 0.02}},
+    {{0.02, 0., 0.01, -0.03}, {-0.04, 0.01, 0., 0.05}},
+    {{0., 0., 0., 0.}, {0., 0., 0., 0.}},
+    {{0., 0., 0., 0.}, {0., 0., 0., 0.}}}|>;
+cScfChi = <|
+  "large" -> {{1., 0.5, 0.}, {0.2, -0.3, 0.}, {-0.7, 0.9, 0.}, {0., 0., 1.*^4}},
+  "small" -> {{0.1, 0.2}, {0., 0.}, {-0.3, 0.1}, {0., 0.}}|>;
+
+r = scfBoth["identical sides", cScfBase, cScfBase, cScfChi, None];
+assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+    r["n_pairs"] == 4 && r["n_probes"] == 4 && r["wfx_electrons"] == 4. && r["native_electrons"] == 4. &&
+    AllTrue[r /@ {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs",
+      "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"},
+      # == 0. &],
+  "identical sides: every difference is zero and every verdict a match: " <> ToString[InputForm[r]]];
+
+(* hand-computed, as in the C test: 0.01 more WFX occupation in pair 0 changes each 1-RDM by 0.01 times the Gram matrix of
+   that pair, and the largest change of a density is 0.00771026 *)
+Do[
+  r = scfBoth["occupation of pair 0 " <> If[sign > 0, "plus", "minus"] <> " 0.01",
+    Append[cScfBase, "occ" -> {2. + sign 0.01, 1., 1., 0.}], cScfBase, cScfChi, None];
+  assertTrue[Abs[r["large_max_abs"] - 0.0054] < 1.*^-13 && Abs[r["small_max_abs"] - 3.9*^-5] < 1.*^-14 &&
+      Abs[r["density_max_abs"] - 0.00771026] < 1.*^-12 && Abs[r["occupation_max_abs"] - 0.01] < 1.*^-15 &&
+      r["occupations_match"] == 0 && r["rdm_match"] == 0 && r["density_match"] == 0 && r["energies_match"] == 1 &&
+      Abs[r["wfx_electrons"] - (4. + sign 0.01)] < 1.*^-14,
+    "hand-computed differences for " <> ToString[sign] <> ": " <> ToString[InputForm[r]]],
+  {sign, {1, -1}}];
+
+(* each of the four verdicts fails on its own *)
+r = scfBoth["occupation of the empty pair", Append[cScfBase, "occ" -> {2., 1., 1., 1.*^-9}], cScfBase, cScfChi, None];
+assertTrue[r["occupations_match"] == 0 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+    r["occupation_max_scaled"] > 1.*^3, "only the occupations fail: " <> ToString[InputForm[r]]];
+r = scfBoth["energy of pair 0", Append[cScfBase, "en" -> {-1.5 + 1.*^-9, -0.25, 0.75, 1.25}], cScfBase, cScfChi, None];
+assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 0 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+    5. < r["energy_max_scaled"] < 20., "only the energies fail: " <> ToString[InputForm[r]]];
+r = scfBoth["coefficient of pair 0", Append[cScfBase, "large" -> ReplacePart[cScfBase["large"], {1, 1, 1} -> 0.6 + 1.*^-11]],
+  cScfBase, cScfChi, None];
+assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 0 && r["density_match"] == 1 &&
+    r["large_relative_frobenius"] > 1.*^-12 && r["small_relative_frobenius"] == 0. && r["density_max_scaled"] < 1.,
+  "only the 1-RDM fails: " <> ToString[InputForm[r]]];
+r = scfBoth["coefficient of pair 2", Append[cScfBase, "large" -> ReplacePart[cScfBase["large"], {3, 3, 1} -> 0.1 + 5.*^-12]],
+  cScfBase, cScfChi, None];
+assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 0 &&
+    r["large_relative_frobenius"] < 1.*^-12 && r["density_max_scaled"] > 2., "only the density fails: " <> ToString[InputForm[r]]];
+
+(* a Kramers phase rotation of the WFX pairs must not matter; a rotation that differs between the primitives of a pair must *)
+Module[{phases = {0.35, 1.25, 2.15, 3.05}, rotated, slipped},
+  rotated = scfRotatePhases[cScfBase, phases];
+  assertTrue[Max[Abs[rotated["large"] - cScfBase["large"]]] > 0.1, "the rotation changes the coefficients"];
+  r = scfBoth["phase-rotated pairs", rotated, cScfBase, cScfChi, None];
+  assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+      r["large_max_abs"] < 1.*^-14 && r["small_max_abs"] < 1.*^-15 && r["large_relative_frobenius"] < 1.*^-14,
+    "a phase rotation must not matter: " <> ToString[InputForm[r]]];
+  slipped = Append[cScfBase, "large" -> MapThread[
+    Function[{pair, phi}, MapIndexed[With[{c = Cos[phi + 0.5 (#2[[1]] - 1)], s = Sin[phi + 0.5 (#2[[1]] - 1)]},
+      {c #1[[1]] - s #1[[2]], s #1[[1]] + c #1[[2]], c #1[[3]] + s #1[[4]], -s #1[[3]] + c #1[[4]]}] &, pair]],
+    {cScfBase["large"], phases}]];
+  r = scfBoth["a phase that depends on the primitive", slipped, cScfBase, cScfChi, None];
+  assertTrue[r["rdm_match"] == 0 && r["large_relative_frobenius"] > 1.*^-3,
+    "a phase that depends on the primitive must fail: " <> ToString[InputForm[r]]];
+];
+
+(* the tolerances: None is the published list, the list and the Association give the same report, and a tolerance
+   governs its own verdict *)
+Module[{w = Append[cScfBase, "large" -> ReplacePart[cScfBase["large"], {1, 1, 1} -> 0.6 + 1.*^-11]], r1, r2, r3, r4, nat, loose},
+  r1 = scfBoth["tolerances None", w, cScfBase, cScfChi, None];
+  r2 = scfBoth["tolerances, the published list", w, cScfBase, cScfChi, scfPublished];
+  r3 = scfBoth["tolerances, the published Association", w, cScfBase, cScfChi, AssociationThread[scfToleranceKeys, scfPublished]];
+  assertTrue[r1 === r2 && r1 === r3 && r1["rdm_match"] == 0, "None, the list and the Association are the published bounds"];
+  nat = Function[t, scfCall[qtaimStateCheckSCF, w, cScfBase, cScfChi, t]];
+  assertTrue[nat[None] === nat[scfPublished] && nat[None] === nat[AssociationThread[scfToleranceKeys, scfPublished]],
+    "the native check: None, the list and the Association agree"];
+  loose = scfPublished; loose[[5]] = 1.*^-9;
+  r4 = scfBoth["a looser 1-RDM bound", w, cScfBase, cScfChi, loose];
+  assertTrue[r4["rdm_match"] == 1 && r4["large_relative_frobenius"] == r1["large_relative_frobenius"],
+    "a looser 1-RDM bound accepts the same difference"];
+  loose = scfPublished; loose[[6]] = 1.*^-12; loose[[7]] = 1.*^-13;
+  r4 = scfBoth["a tighter density bound", w, cScfBase, cScfChi, loose];
+  assertTrue[r4["density_match"] == 0 && r4["rdm_match"] == 0 && r4["occupations_match"] == 1,
+    "a tighter density bound rejects it"];
+];
+
+(* Exact ties: every number is a binary fraction, so each limit and each ratio carries no rounding. A difference on
+   its tolerance passes, as C does with <=, and Sign[a - b] does here. *)
+scfTiny[occW_, occN_, enW_, enN_, qW_, qN_, chi_, tol_] := Module[{zero = {{{0., 0., 0., 0.}}}, side},
+  side = Function[{occ, en, q}, <|"occ" -> {occ}, "en" -> {en}, "large" -> {{{q, 0., 0., 0.}}}, "small" -> zero|>];
+  scfBoth["tiny", side[occW, enW, qW], side[occN, enN, qN], <|"large" -> {{chi}}, "small" -> {{0.}}|>, tol]
+];
+Module[{t},
+  t = scfPublished; t[[1]] = 0.25; t[[2]] = 0.5;
+  r = scfTiny[0.5, 0., 0., 0., 0., 0., 0., t];
+  assertTrue[r["occupation_max_abs"] == 0.5 && r["occupation_max_scaled"] == 1. && r["occupations_match"] == 1,
+    "an occupation difference on its tolerance passes: " <> ToString[InputForm[r]]];
+  r = scfTiny[0.5 (1. + 1.*^-12), 0., 0., 0., 0., 0., 0., t];
+  assertTrue[r["occupation_max_scaled"] > 1. && r["occupations_match"] == 0, "just beyond its tolerance it fails"];
+  t = scfPublished; t[[3]] = 0.25; t[[4]] = 0.5;
+  r = scfTiny[1., 1., 0.5, 0., 0., 0., 0., t];
+  assertTrue[r["energy_max_scaled"] == 1. && r["energies_match"] == 1, "an energy difference on its tolerance passes"];
+  r = scfTiny[1., 1., 0.5 (1. + 1.*^-12), 0., 0., 0., 0., t];
+  assertTrue[r["energy_max_scaled"] > 1. && r["energies_match"] == 0, "an energy difference just beyond its tolerance fails"];
+  t = scfPublished; t[[5]] = 0.25;
+  r = scfTiny[1., 1., 0., 0., 0.5, 0., 0., t];
+  assertTrue[r["large_relative_frobenius"] == 0.25 && r["large_max_abs"] == 0.25 && r["rdm_match"] == 1,
+    "a relative Frobenius difference on its bound passes: " <> ToString[InputForm[r]]];
+  t[[5]] = 0.25 (1. - 1.*^-12);
+  r = scfTiny[1., 1., 0., 0., 0.5, 0., 0., t];
+  assertTrue[r["rdm_match"] == 0, "a relative Frobenius difference just beyond its bound fails"];
+  t = scfPublished; t[[5]] = 1.; t[[6]] = 0.125; t[[7]] = 0.5;
+  r = scfTiny[1., 1., 0., 0., 0.5, 0., 1., t];
+  assertTrue[r["density_max_abs"] == 0.25 && r["density_max_scaled"] == 1. && r["density_match"] == 1 && r["rdm_match"] == 1,
+    "a density difference on its tolerance passes: " <> ToString[InputForm[r]]];
+  t[[6]] = 0.125 (1. - 1.*^-12);
+  r = scfTiny[1., 1., 0., 0., 0.5, 0., 1., t];
+  assertTrue[r["density_max_scaled"] > 1. && r["density_match"] == 0 && r["rdm_match"] == 1,
+    "a density difference just beyond its tolerance fails"];
+];
+
+(* Random data: every size, both array forms; the pairs identical, rotated by random phases, and perturbed in each
+   input in turn. The two stacks must agree on every field, and the verdicts follow the perturbation. *)
+SeedRandom[20261212];
+randomSide[nP_, nL_, nS_] := <|"occ" -> RandomReal[{0.1, 2.}, nP], "en" -> RandomReal[{-5., 1.}, nP],
+  "large" -> RandomReal[{-1., 1.}, {nP, nL, 4}], "small" -> RandomReal[{-0.2, 0.2}, {nP, nS, 4}]|>;
+randomChi[nQ_, nL_, nS_] := <|"large" -> RandomReal[{-1., 1.}, {nQ, nL}], "small" -> RandomReal[{-1., 1.}, {nQ, nS}]|>;
+Do[
+  Module[{nP = dims[[1]], nL = dims[[2]], nS = dims[[3]], nQ = dims[[4]], label, flat, nat, chi, phases, w, r, pos, bigL},
+    label = "pairs " <> ToString[nP] <> ", large " <> ToString[nL] <> ", small " <> ToString[nS] <> ", probes " <> ToString[nQ];
+    flat = OddQ[nP + nL + nQ];
+    nat = randomSide[nP, nL, nS];
+    chi = randomChi[nQ, nL, nS];
+    r = scfBoth[label <> ", identical", nat, nat, chi, None, flat];
+    assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+        r["large_max_abs"] == 0. && r["density_max_abs"] == 0. && r["wfx_electrons"] == r["native_electrons"],
+      label <> ": identical sides: " <> ToString[InputForm[r]]];
+    (* a random Kramers phase for each pair *)
+    phases = RandomReal[{-Pi, Pi}, nP];
+    w = scfRotatePhases[nat, phases];
+    r = scfBoth[label <> ", phase-rotated", w, nat, chi, None, flat];
+    assertTrue[r["occupations_match"] == 1 && r["energies_match"] == 1 && r["rdm_match"] == 1 && r["density_match"] == 1 &&
+        r["large_max_abs"] < 1.*^-13 && r["small_max_abs"] < 1.*^-13,
+      label <> ": a phase rotation must not matter: " <> ToString[InputForm[r]]];
+    (* one coefficient of the large component moved by 1e-4 *)
+    pos = {RandomInteger[{1, nP}], RandomInteger[{1, nL}], RandomInteger[{1, 4}]};
+    bigL = ReplacePart[nat["large"], pos -> nat["large"][[Sequence @@ pos]] + 1.*^-4];
+    r = scfBoth[label <> ", perturbed coefficient", Append[nat, "large" -> bigL], nat, chi, None, flat];
+    assertTrue[r["rdm_match"] == 0 && r["occupations_match"] == 1 && r["energies_match"] == 1 && r["large_max_abs"] > 1.*^-9,
+      label <> ": a perturbed coefficient must fail the 1-RDM: " <> ToString[InputForm[r]]];
+    (* one occupation and one energy moved by 1e-9 *)
+    pos = RandomInteger[{1, nP}];
+    r = scfBoth[label <> ", perturbed occupation", Append[nat, "occ" -> ReplacePart[nat["occ"], pos -> nat["occ"][[pos]] + 1.*^-9]],
+      nat, chi, None, flat];
+    assertTrue[r["occupations_match"] == 0 && Abs[r["occupation_max_abs"] - 1.*^-9] < 1.*^-15 &&
+        Abs[r["wfx_electrons"] - r["native_electrons"] - 1.*^-9] < 1.*^-13,
+      label <> ": a perturbed occupation must fail the occupations: " <> ToString[InputForm[r]]];
+    r = scfBoth[label <> ", perturbed energy", Append[nat, "en" -> ReplacePart[nat["en"], pos -> nat["en"][[pos]] - 1.*^-9]],
+      nat, chi, None, flat];
+    assertTrue[r["energies_match"] == 0 && r["occupations_match"] == 1 && r["rdm_match"] == 1,
+      label <> ": a perturbed energy must fail the energies: " <> ToString[InputForm[r]]];
+    (* random, unrelated sides: every number is large, and the 1-RDM, the density and the occupations all fail *)
+    r = scfBoth[label <> ", unrelated", randomSide[nP, nL, nS], nat, chi, None, flat];
+    assertTrue[r["occupations_match"] == 0 && r["energies_match"] == 0 && r["rdm_match"] == 0 && r["density_match"] == 0 &&
+        r["large_max_abs"] > 1.*^-6,
+      label <> ": unrelated sides: " <> ToString[InputForm[r]]]
+  ],
+  {dims, Join[{{1, 1, 1, 1}, {2, 3, 2, 4}, {4, 3, 2, 4}}, Table[{RandomInteger[{1, 5}], RandomInteger[{1, 7}], RandomInteger[{1, 4}],
+    RandomInteger[{1, 6}]}, {12}]]}];
+
+(* invalid input: C refuses what it can judge with the status code -1, and the native check gives a Failure *)
+Module[{sideNaN, badCases, nat, cc, dims = {4, 3, 2, 4}, base = Join[{4, 3, 2, 4}, {cScfBase["occ"], cScfBase["occ"], cScfBase["en"],
+    cScfBase["en"], cScfBase["large"], cScfBase["large"], cScfBase["small"], cScfBase["small"], cScfChi["large"], cScfChi["small"], None}]},
+  (* each array in turn gets Indeterminate and Infinity in its first element *)
+  badCases = Flatten[Table[
+    Module[{args = base, first},
+      args[[4 + k]] = ReplacePart[args[[4 + k]], Table[1, Length[Dimensions[args[[4 + k]]]]] -> bad];
+      {"array " <> ToString[k] <> " with " <> ToString[bad], args}],
+    {k, 10}, {bad, {Indeterminate, Infinity, -Infinity}}], 1];
+  Do[
+    nat = qtaimStateCheckSCF @@ case[[2]];
+    cc = qtaimCStateCheckSCF @@ case[[2]];
+    assertTrue[FailureQ[nat], "native, " <> case[[1]] <> ": must be a Failure, got " <> ToString[InputForm[nat]]];
+    assertTrue[FailureQ[cc] && cc[[1]] === "CStateCheckSCFError" && cc[[2]]["Code"] === -1,
+      "C, " <> case[[1]] <> ": must be refused by C with code -1, got " <> ToString[InputForm[cc]]],
+    {case, badCases}];
+  (* tolerances that C refuses: zero, negative, not finite *)
+  Do[
+    Module[{args = base, t},
+      t = scfPublished; t[[field]] = bad;
+      args[[15]] = t;
+      nat = qtaimStateCheckSCF @@ args;
+      cc = qtaimCStateCheckSCF @@ args;
+      assertTrue[FailureQ[nat], "native, tolerance " <> ToString[field] <> " = " <> ToString[bad] <> ": a Failure"];
+      assertTrue[FailureQ[cc] && cc[[1]] === "CStateCheckSCFError" && cc[[2]]["Code"] === -1,
+        "C, tolerance " <> ToString[field] <> " = " <> ToString[bad] <> ": code -1, got " <> ToString[InputForm[cc]]]],
+    {field, 7}, {bad, {0., -1.*^-12, Indeterminate, Infinity}}];
+  (* forms and sizes that C cannot see: the wrapper refuses them before the call *)
+  badCases = {
+    {"a count of zero", ReplacePart[base, 1 -> 0]},
+    {"a symbolic count", ReplacePart[base, 2 -> symbolicCount]},
+    {"occupations one short", ReplacePart[base, 5 -> Most[cScfBase["occ"]]]},
+    {"coefficients of the wrong shape", ReplacePart[base, 9 -> cScfBase["large"][[All, 1 ;; 2]]]},
+    {"probe values of the wrong shape", ReplacePart[base, 13 -> cScfChi["large"][[1 ;; 3]]]},
+    {"a symbolic entry", ReplacePart[base, 14 -> ReplacePart[cScfChi["small"], {1, 1} -> symbolicEntry]]},
+    {"tolerances of the wrong length", ReplacePart[base, 15 -> Most[scfPublished]]},
+    {"tolerances with a wrong key", ReplacePart[base, 15 -> AssociationThread[Append[Most[scfToleranceKeys], "other"], scfPublished]]},
+    {"a symbolic tolerance", ReplacePart[base, 15 -> ReplacePart[scfPublished, 3 -> symbolicTolerance]]}};
+  Do[
+    nat = qtaimStateCheckSCF @@ case[[2]];
+    cc = qtaimCStateCheckSCF @@ case[[2]];
+    assertTrue[FailureQ[nat] && nat[[1]] === "InvalidStateCheckInput", "native, " <> case[[1]] <> ": " <> ToString[InputForm[nat]]];
+    assertTrue[FailureQ[cc] && cc[[1]] === "InvalidCStateCheckInput", "wrapper, " <> case[[1]] <> ": " <> ToString[InputForm[cc]]],
+    {case, badCases}];
+];
+
+(* ------------------------------------------------------------------------------------------------------------ *)
 (* Summary                                                                                                        *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
@@ -640,6 +917,6 @@ WriteString["stdout", "Largest native-versus-C difference per field over ", ToSt
 Do[
   WriteString["stdout", "  ", StringPadRight[f, 28], StringPadLeft[sci[Lookup[maxAbsDiff, f, 0.]], 10], "  ",
     StringPadLeft[sci[Lookup[maxRelDiff, f, 0.]], 10], "\n"],
-  {f, Join[rdmRealFields, spectralRealFields]}];
+  {f, Join[rdmRealFields, spectralRealFields, scfRealFields]}];
 WriteString["stdout", "PASS: native Wolfram state checks agree with libqtaim through the FFI (", ToString[nCompared], " reports; verdicts exact, numbers to 1e-14 relative plus the stated floors)\n"];
 Exit[0];
