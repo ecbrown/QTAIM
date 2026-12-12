@@ -4,8 +4,9 @@
 and were fixed (F1 to F6, F8, F11, F12, F14). One was partly accepted (F9). Three concern the toy's source in `dev/toylc`, which
 this work does not change, and were not applied (F7, F10, F13).
 
-**A second round of Codex did not run.** The quota of Codex ran out; a run now ends with exit code 75 and the message "try again at
-2026-12-18 22:23". The maintainer's rule is that no review waits. The Wolfram AI (Wolfram AI Access, model `gpt-5.4`, through the
+**A second round of Codex did not run.** The coordinator reported that the quota of Codex ran out after the run of round 1, that a
+run now ends with exit code 75, and that it can be tried again from 2026-12-18 22:23 (the author did not try). The maintainer's
+rule is that no review waits. The Wolfram AI (Wolfram AI Access, model `gpt-5.4`, through the
 review server of the project) reviewed the changes in its place, in three rounds. Its verdict each time was **PASS**, with no
 finding. It is a reading of the text; it ran nothing. What it means, and what it does not, is at the end of this record.
 
@@ -171,6 +172,7 @@ The answers are in the appendix (`wlai-round1-review.md` and so on, with the pro
    way, Codex the other. The code follows the author's reading.
 3. **A new dependency:** `check_article.c` needs libexpat and `expat.h`, where it needed nothing. Python's own XML reader uses the
    same library, so a machine that runs the site builder has it, but a header may be missing (`libexpat-dev` on Debian and Ubuntu).
+   Nothing else builds the tool: no workflow in `.github/` and no CMake file of the repository refers to `dev/toyweb`.
 4. **A second round of Codex** on the fixed files, once its quota is back (after 2026-12-18 22:23), if the maintainer wants it.
 
 ## What the reviews cannot show
