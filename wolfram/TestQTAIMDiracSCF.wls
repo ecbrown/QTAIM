@@ -539,7 +539,7 @@ If[testCase === "verify",
     assertTrue[Sort[Keys[rec["verifier"]]] === {"basename", "schema", "sha256"} && rec["verifier"]["schema"] === "qtaim.dirac-scf-native-wfx-verifier.v1" &&
       StringStartsQ[rec["verifier"]["basename"], "VerifyDiracSCFReference.wls+QTAIMDiracSCF.wl+QTAIMDirac.wl"], "the verifier record names the script and the packages"];
     assertTrue[rec["verifier"]["sha256"] === IntegerString[Hash[ByteArray[Join @@ (Normal[ReadByteArray[#]] & /@ {FileNameJoin[{srcDir, "wolfram", "verifiers", "VerifyDiracSCFReference.wls"}],
-        FileNameJoin[{srcDir, "wolfram", "QTAIMDiracSCF.wl"}], FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]}]], "SHA256"], 16, 64],
+        FileNameJoin[{srcDir, "wolfram", "QTAIMDiracSCF.wl"}], FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]})], "SHA256"], 16, 64],
       "the verifier digest is that of the three files concatenated in the order named"];
     assertTrue[rec["sources"]["basis_helper"]["sha256"] === QTAIMDirac`qtaimDiracDigest[FileNameJoin[{srcDir, "wolfram", "QTAIMDiracSCF.wl"}]] &&
       FileNameTake[rec["sources"]["basis_helper"]["path"]] === "QTAIMDiracSCF.wl", "the basis helper is the package"];
@@ -607,7 +607,7 @@ If[testCase === "verify",
   (* an open-shell reference: one half-filled pair of a hydrogen-like atom, the deck declares .OPEN SHELL *)
   Module[{fx, r, ns},
     fx = makeFixture[<|"deck" -> Append[defaultDeck, ".OPEN SHELL"], "Z" -> 1., "occC1" -> 0.5,
-      "wfx" -> <|"electrons" -> 1, "Z" -> 1., "atomicNumber" -> 1, "pairOccupation" -> 1., "ensembleEnergy" -> -2.875|>}];
+      "wfx" -> <|"electrons" -> 1, "Z" -> 1., "atomicNumber" -> 1, "pairOccupation" -> 1., "ensembleEnergy" -> -2.875|>|>];
     r = runPlain[fx];
     assertTrue[r["verdict"] === "PASS", "an open-shell reference passes: " <> ToString[Lookup[r, {"verdict", "message"}]]];
     ns = r["receipt"]["identity"]["native_scf"];
