@@ -5,10 +5,10 @@
   is a page whose `review.status` becomes `passed`. Codex did not read this work (its quota ends 2026-12-18 22:23). The author's
   own checks are not a review.
 - **Files and SHA-256:**
-  - `wolfram/QTAIMDiracSCF.wl`: `5b26a71cf81864e18927faef3512a984b14896642909c06c43fffa833acb6818`
+  - `wolfram/QTAIMDiracSCF.wl`: `9edb53078000c22db514d466069f66ba3f795ec79b8d6fa7cdea515666e48e03`
   - `wolfram/verifiers/VerifyDiracSCFReference.wls`: `df63948157030b2d2fcc0152ba81dc15ff5d2d9ad89086e5b6088e631e9c6369`
   - `wolfram/verifiers/RunDiracSCFCampaign.wls`: `48ee753122694865e0d30585537ce64169bab58c16fdeeca46b190440e600851`
-  - `wolfram/TestQTAIMDiracSCF.wls`: `4f4e23da193f4e02f727c06c8d44c82d945af1c22628df388cc5f386ef0ceec5`
+  - `wolfram/TestQTAIMDiracSCF.wls`: `a7f8c84944ce48eb7f385182dbaf286950bcd616e3df3c12b83e2930c20777a4`
 
   Each receipt of the run records the SHA-256 of `VerifyDiracSCFReference.wls`, `QTAIMDiracSCF.wl` and `QTAIMDirac.wl` (the
   digests above, and `89596a3b823accbb0393cbdff72b6dc4074151358d092682e1b39240a55fc2c8` for the last); the 13 receipts of the
@@ -72,9 +72,26 @@ not comparable (the probe points and the phases are fixed here and random there)
 difference is 9.1e-13 (the largest elementwise difference of the small-component 1-RDM of O2, one unit of roundoff at its largest
 entry); the roundoff row is SCF.BrH, large-component 1-RDM, 2.18e-11 here and 1.46e-11 in the Python receipt, a difference of 7.3e-12
 for entries up to 8.0e4, where one unit of roundoff is 1.46e-11 (relative Frobenius difference below 1e-16). The 17 cases took 19.6
-seconds. With the receipt-identity check of the packer alone, 12 of the 13 PASS receipts are accepted; case 2ba2be52 is refused for
-the Wolfram receipt and for the Python receipt alike ("integer SCF reference has inconsistent native occupations"), because its
-deck says `.OPEN SHEL` and both tools type it as an integer reference while its occupations are fractional.
+seconds. The receipt-identity check of the packer (`tools/pack_dirac_wfx_aim.py`, after the packer half of the staging patch)
+accepts all 13 PASS receipts. Before the change of the next section it refused case 2ba2be52, for the Wolfram and the Python receipt
+alike ("integer SCF reference has inconsistent native occupations").
+
+## After the review: decisions of the maintainer and two changes (2026-12-12)
+
+- **Maintainer, 2026-12-12: accepted** the verdict change of case d1a8a477 (`.DFT` and B3LYP): UNSUPPORTED, where the unpatched Python
+  tool accepted it as a generic SCF reference.
+- **Maintainer, 2026-12-12: accepted** that the packer half of the Kohn-Sham PBE staging patch be applied to the Python packer
+  (`tools/pack_dirac_wfx_aim.py`, `tools/qtaim_result_io.py`, `tools/test_pack_dirac_wfx_aim_scf_reference.py`). The packer reads
+  the typed receipts of schema v3. The packer tests (18 for the SCF reference) and the 9 tests of the Python verifiers pass.
+- **The cause of the refusal of 2ba2be52 was not in the packer.** Its deck says `.OPEN SHEL`. DIRAC compares the first seven characters
+  of a keyword (`src/dirac/dirrdn.F`, the table entry `.OPEN S`), so that the directive is the open-shell directive, and the native
+  occupations are fractional (2/3 of three pairs), but both verifiers and the packer looked for the exact text `.OPEN SHELL`: they
+  typed the reference as an integer one, and the packer then refused the fractional occupations. The three places now test for
+  `.OPEN S` (`tools/verify_dirac_scf_reference.py`, `wolfram/QTAIMDiracSCF.wl`, `tools/pack_dirac_wfx_aim.py`), with a fixture in
+  `verify` (the Wolfram verifier) and in the packer tests. The case is now `SCF_AOC_REFERENCE` with the occupation mode
+  `average_of_configuration`, in the Wolfram receipt and in the receipt of the changed Python tool, which replaces the baseline
+  receipt of that case in the comparison (`build/state-wl-2026-12-12/python-2ba2be52.receipt.json`); the other twelve receipts are
+  unchanged. This typing change came after round 4 of the review and was not reviewed.
 
 ## Review (Wolfram AI, gpt-5.4, through Wolfram AI Access, 2026-12-12)
 
@@ -97,8 +114,8 @@ found no new blocking defect there).
 
 - The typed Kohn-Sham PBE logic has run on synthetic fixtures only: no archived case is a PBE reference, and no real DIRAC output has
   met the parser of the native output. It is unvalidated until a real case is captured, which needs a DIRAC run.
-- The packer half of the staging patch (`tools/pack_dirac_wfx_aim.py`, `tools/qtaim_result_io.py`) is not applied; the packer reads
-  receipts of schema v1 and v2 only, so typed receipts (v3) are not read.
+- A typed receipt written by the Wolfram verifier has not been read by the packer: its tests use receipts of the Python staged tool,
+  and the receipt of the synthetic fixture of `kspbe` cannot be packed because its source files are gone.
 - The rows of `parity.md` that no test makes: the command-line messages (run by hand), the basis-helper loader (no Wolfram
   counterpart), the phase-gauge refusal (no input can reach it: a rotation of the pairs leaves the 1-RDM unchanged) and the
   internal shape asserts (unreachable).

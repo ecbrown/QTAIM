@@ -74,11 +74,13 @@ result also lacks the native-output provenance.
 
 Limits: no archived case is a Kohn-Sham PBE reference, so the parser of the native output and the receipts of schema v3 are
 exercised only by synthetic fixtures; no real DIRAC output has met them. The headers of `QTAIMDiracSCF.wl` and
-`VerifyDiracSCFReference.wls` say so, and the typed Kohn-Sham PBE support is unvalidated until a real case is captured. The packer (`tools/pack_dirac_wfx_aim.py`) accepts
-only schema v1 and v2; it reads the typed receipts only after the packer half of the staging patch is applied, which has not
-been done. With the receipt identity check of the packer alone, 12 of the 13 PASS receipts are accepted; case 2ba2be52 is
-refused for the Wolfram receipt and for the Python receipt alike ("integer SCF reference has inconsistent native occupations"),
-because its deck says `.OPEN SHEL` and both tools type it as an integer reference while its occupations are fractional.
+`VerifyDiracSCFReference.wls` say so, and the typed Kohn-Sham PBE support is unvalidated until a real case is captured. The packer (`tools/pack_dirac_wfx_aim.py`) accepted
+only schema v1 and v2 when this account was read by the review; the packer half of the staging patch has been applied since, and the
+packer reads the typed receipts. Case 2ba2be52 was refused by the packer, for the Wolfram and for the Python receipt alike
+("integer SCF reference has inconsistent native occupations"), because its deck says `.OPEN SHEL`, which DIRAC reads as `.OPEN SHELL`
+(it compares seven characters of a keyword), and both tools typed it as an integer reference while its occupations are fractional.
+Both tools and the packer now read the seven characters; the case is `SCF_AOC_REFERENCE`, and all 13 receipts pass the packer's check
+(see the record, last section).
 
 ## 5a. Where the verifier was weaker than the Python tool, and what was done
 
