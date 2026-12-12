@@ -1,9 +1,9 @@
 # Independent Review: `qa-functional-group` ("What is a functional group, and why is it important to chemistry?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/qa-functional-group.html`, sha256 `74e4eec80b024a842e198f97b2f15d953daf687976a710d122b957bc7ac0bcb4` (the bytes to be reviewed).
+- **Page:** `site/articles/qa-functional-group.html`, sha256 `29b54cddb91bc79f4ec2ae5c74166088949c65011dc0115aac7888e1259b075b` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `f0774c7b73aadd1dedc19b9f6fa617a3c3b257790083d65e0921e04e845caea5`.
 - **Section:** the examples section ("Benchmarks and worked examples") (`site.json` section `climb`).
 
@@ -40,6 +40,29 @@
 
 Not checked by that round: Bader (1990) sections 1.2 and 6.4 and the [read] tag; full texts of Riess–Münch, Mezey and Wiberg part 1; fresh electronic-structure calculations and basin integrations; final-state stationarity; the PySCF and geomeTRIC versions; the green interatomic-surface traces and the library's first-crossing implementation (the library was not supplied).
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS (round 2).
+- **Page read by the final round:** sha256 `32364afc547f8c46e7a060fb8c32dd17d971f12c0a6b41a5b4a1f2a466c58f52`. Findings 2 to 4 were applied after this round and the page was not read again by the reviewer; the final committed page therefore differs from the page read by the final round only in these three small edits.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** Recomputation with the current default integrator (needs the library and the wavefunctions); stationarity without density fitting; the PySCF and geomeTRIC versions and any rerun; library behavior beyond the supplied header and history excerpt.
+
+### Round 1: PASS (page sha256 `74e4eec80b024a842e198f97b2f15d953daf687976a710d122b957bc7ac0bcb4`)
+
+The reviewer re-derived the additivity and dipole formulas and the proportional energy assignment, reproduced the group tables from the supplied basin results, and found the citations correct; two minor findings remained.
+
+- 1 [minor] "The library's default whole-molecule integrator is now the Biegler–König natural-flow integrator, and the values here were not recomputed with it." has no provenance in the package. Disposition: Applied. The sentence now names the function (`qtaim_integrate_density_basins`) and says that later releases integrate every in-basin segment of each ray; the package for the next round carries the public header's comment on the default integrator and the commit history that separates 1.5.0 (first segment only) from the later all-segments integration. The suggested wording "(claim: libqtaim changelog or source)" was not used.
+- 2 [minor] "The PySCF and geomeTRIC versions were not recorded." should add an instruction on recording versions. Disposition: Rejected. An instruction for future practice does not belong in the page. The gap is stated on the page and cannot be closed after the fact (the versions are not to be inferred from another installation).
+
+### Round 2: PASS (page sha256 `32364afc547f8c46e7a060fb8c32dd17d971f12c0a6b41a5b4a1f2a466c58f52`)
+
+The reviewer re-derived the additivity, dipole and proportional-energy steps, reproduced the group tables, the methylene increments, the closure table and the methanol refinement from the supplied data, confirmed the integrator statements from the history and header excerpt and the Bader attributions from the section excerpts; four minor findings remained.
+
+- 1 [minor] "The PySCF and geomeTRIC versions were not recorded." should add that versions should be recorded for reproducibility. Disposition: Rejected. Same finding as in round 1: advice for future practice does not belong in the page, and the gap is stated and cannot be closed after the fact.
+- 2 [minor] The charge formula q(g) = sum Z - integral over g of rho has an ambiguous summation index. Disposition: Applied. The sum now runs explicitly over the atoms of the group.
+- 3 [minor] "atoms-in-molecules partition" is hyphenated, against the project's wording. Disposition: Applied. The opening question now reads "How does the analysis of atoms in molecules define a functional group, ...", which keeps the term and drops the hyphenated compound.
+- 4 [minor] "volume inside the density envelope" is less explicit than the tables. Disposition: Applied. It now reads "volume inside the ρ = 0.001 a.u. envelope", the value of the tables.
+
 ## Numbers
 
 None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
@@ -67,4 +90,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
