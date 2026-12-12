@@ -71,7 +71,7 @@ with its flag.
 | 5 | must-fix | A callback's own `QTAIM_ERR_NOMEM` or positive status lost its provenance | Accepted. Allocation failures of the workers are flagged apart from the callback's status in the build, the validation and the refinement. A failed source of the cartoon's own search falls back with reason BUILD. Test `failures`. |
 | 6 | must-fix | The last radial shell lay beyond the nearest face of the box | Accepted. The last shell lies on the face at most; a box with fewer than six shells at the ratio takes a finer ratio; a box of less than twice the innermost radius is refused. Test `box`. |
 | 7 | must-fix | The threaded source test counted calls without synchronization | Accepted. Only a serial context counts. |
-| 8 | must-fix | No Wolfram reference and bridge for the seeded search | Partly accepted. `qtaimCSearchCriticalPointsCartoon` bridges the search and is tested against the exact search's bridge. No native mirror of the search driver: the exact search has none either (its usage text says so), and the cartoon, the new numerical object, has its native reference. The maintainer may rule otherwise. |
+| 8 | must-fix | No Wolfram reference and bridge for the seeded search | Partly accepted. `qtaimCSearchCriticalPointsCartoon` bridges the search and is tested against the exact search's bridge. No native mirror of the search driver: the exact search has none either (its usage text says so), and the cartoon, the new numerical object, has its native reference. Disposition (maintainer, 2026-12-12): bridge only in 1.11.0; native mirrors of both search drivers, the exact and the seeded, are in the 1.12.0 plan (`HANDOFF.md`, Part 12, item 2). |
 | 9 | must-fix | The native builder lacked the limit of 4000 nodes | Accepted, with the box and center checks of the C code. |
 | 10 | must-fix | The header promised that every point passes the local test | Accepted. The header says that a failing point is listed and flagged. Test `local_flag`. |
 | 11 | advisory | The tail join is not differentiable | Documented, not changed: the cartoon is continuous at the join, its gradient and Hessian are not. Test `tail`. |
@@ -116,6 +116,25 @@ items. SHA-256 of the files it read: `src/qtaim_cartoon.c` c68d5e8d, `src/qtaim_
 `wolfram/TestQTAIMCartoon.wls` 55de495a, `include/QTAIM-cartoon-block.h` 2bbbaeba (the copy of the new block of `include/QTAIM.h`
 that the package carried), the first eight hexadecimal digits of each.
 
+## Decisions of the maintainer (2026-12-12)
+
+1. Bridge only in 1.11.0. No native Wolfram mirror of the seeded search driver is needed now; native mirrors of both search
+   drivers, the exact and the seeded, are in the 1.12.0 plan (`HANDOFF.md`, Part 12, item 2). This is the disposition of Codex's
+   finding 8 above.
+2. The search stays opt-in, as approved. The figures in the header and the manual stand: modest savings on molecules (1.03 to
+   1.75 times fewer density calls), up to 58 times for separated atoms at a low floor, a fallback that costs up to twice the
+   exact search, and the limit that a feature which no center expands may be missed.
+
+## The rebase onto dev-1.11.0
+
+After the review the branch was rebased onto `dev-1.11.0` (`bf0246e`). Nothing conflicted: since the base of the branch, `d21cc82`,
+`dev-1.11.0` has changed none of `src/qtaim_cps.c`, `src/qtaim_internal.h`, `include/QTAIM.h`, `CMakeLists.txt`, `tests/` and the
+manual; it has changed `src/QTAIM.c` (the log-density kernel), two lines of `wolfram/QTAIM.wl`, the Wolfram calling test, and
+added Wolfram checks. The commit ids in this record are those before the rebase. The ids after it: `2ca4566` is `5456748`,
+`5c1cd65` is `a23b3c4`, `4c4d03b` is `05c546c`, `fce8175` is `faeb625`, `3e893ef` is `47464a6`, `cef7a00` is `015e510`, and the first
+commit of the branch, `d5e3796`, is `58e1b47`. The branch as it was before the rebase is kept as the local branch
+`agent-a96bfc88e15828d5c-before-rebase`.
+
 ## Checks that closed the work
 
 On the last commit of the code (`cef7a00`; all commits are signed, nothing was pushed; this record is committed after it):
@@ -140,8 +159,9 @@ On the last commit of the code (`cef7a00`; all commits are signed, nothing was p
 ## Not checked
 
 Codex's second round. MSVC, macOS, Apple clang, icx and MinGW builds. The notebook replay of the Triple-Stack notebook. A native
-mirror of the search driver in the Wolfram package (see finding 8). The Wolfram test `stack3_wolfram_calling_c` fails at one check
-that is about the basin integrator, not about the cartoon, and fails the same way on the base commit `d21cc82`: the commit `df3d9dc`,
-on the base, makes the default basin path refuse a converged claim where the flow and its ray fallback disagree (`test_density_basins_c
-pitchfork_0.0003` gives rc=-6, converged=0, flags=48 on the base and on the branch), the C tests accept either outcome, and the
-Wolfram check was not updated.
+mirror of the search drivers in the Wolfram package (deferred to 1.12.0 by the maintainer; see finding 8). The Wolfram test
+`stack3_wolfram_calling_c` failed on the base commit `d21cc82` at one check about the basin integrator, not about the cartoon: the
+commit `df3d9dc`, on the base, makes the default basin path refuse a converged claim where the flow and its ray fallback disagree
+(`test_density_basins_c pitchfork_0.0003` gave rc=-6, converged=0, flags=48 on the base and on the branch) and the Wolfram check
+had not been updated. `dev-1.11.0` fixed that check in `e18ba65` (it accepts status 0 or -6); the rebased branch has the fix, and the
+test was not run again here.
