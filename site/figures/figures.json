@@ -333,13 +333,13 @@
   {
    "name": "research-bader-keith-0",
    "page": "research-bader-keith",
-   "sha256": "702fd6e9d1f85569af40984e8632407b5c33396837735383a81b4d3698c51461",
+   "sha256": "f1b596bd27dd2b5af0799fa3e94574f96b0bba3deec7697eb0bd40574cba7449",
    "original_aria": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "label": "Operator bridge between Keith and Bader's nonrelativistic CSGT continuous gauge transformation and four-component Dirac Restricted Magnetic Balance negative-energy coupling",
    "style": "",
    "tex": "site/figures/research-bader-keith/research-bader-keith-0.tex",
    "svg": "site/figures/research-bader-keith/research-bader-keith-0.svg",
-   "tex_sha256": "ced772f252f19e8d86adcacdee08d970745eae166345fb058f6060d96871d74a"
+   "tex_sha256": "456a879fe3446dbf6d2efd9e722b58f4bf66653de0186f282c5438ecd9553b15"
   },
   {
    "name": "research-horizon-elf-orbital-fock-0",
@@ -355,24 +355,24 @@
   {
    "name": "research-jensen-gto-vs-eto-0",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "0841f7fb00644cec7b967feb54099e6e6f736460d80e3492bc6433e05949561c",
+   "sha256": "16b65570f52b2eec16cc3abe1d100c681f89e171a451dc21a51ce19612fd604a",
    "original_aria": "Radial logarithmic derivative of electron density near H nucleus in H2 across log10 r from 10^-4 to 0.12 bohr",
    "label": "Radial logarithmic derivative of the electron density near a hydrogen nucleus in the hydrogen molecule, against distance on a logarithmic axis from one ten-thousandth to 0.12 bohr",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-0.svg",
-   "tex_sha256": "a68dad4785f5867eb423b89cdf421d5b4052242dc29f840807ef1302d5e21f2b"
+   "tex_sha256": "2345e13fea092d442e01f5f859a8a2ca1d9bc27fa7dee8998822f622682ae617"
   },
   {
    "name": "research-jensen-gto-vs-eto-1",
    "page": "research-jensen-gto-vs-eto",
-   "sha256": "9024df0950acb81a21a0d7869c37aa3c849402fd085723e0aacf880da9070101",
+   "sha256": "0cb9cf9eaa73e672b8ecd40fa85c98d41bd690e6723890732214d048a9c1d189",
    "original_aria": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "label": "Log-log Pareto trade-off between wall-clock speedup vs ETO and absolute IQA energy error on Full-CI H2",
    "style": "",
    "tex": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.tex",
    "svg": "site/figures/research-jensen-gto-vs-eto/research-jensen-gto-vs-eto-1.svg",
-   "tex_sha256": "2d00e6d92f564edb9d323bafdaa3604208ba3e212446dc2f7e0f95ee42ea251d"
+   "tex_sha256": "005d4776eaeedcaec181f0e6c628e4f22c07205cf812457e788bc1c17457bdf7"
   },
   {
    "name": "research-neumann-poisson-0",
