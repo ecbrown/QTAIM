@@ -155,3 +155,4 @@ import QtaimProofs.SurfaceLawGauss
 import QtaimProofs.SurfaceLawBridge
 import QtaimProofs.SurfaceLawAtom
 import QtaimProofs.SurfaceLawLevel
+import QtaimProofs.SurfaceLawSpiral
