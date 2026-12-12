@@ -18,7 +18,7 @@
  * parity table of the review package (parity.md) lists each place where its behavior differs: the classes, the fixed
  * probes and phases, the stricter readers of tags and numbers, and the refusal of NaN coefficients. A refusal names the
  * first clause that fails, as the Python tool does, and gives a verdict by the rule of QTAIMDirac.wl:
- * NOT-RUN (a file is missing), UNSUPPORTED (the Hamiltonian, picture, layout or functional is outside the verifier),
+ * NOT-RUN (a file is missing or is not UTF-8 text), UNSUPPORTED (the Hamiltonian, picture, layout or functional is outside the verifier),
  * FAIL (a native or a WFX value differs), PASS.
  *
  * Validation of the typed Kohn-Sham PBE logic: the parser of the native output and the receipts of schema v3 have run on synthetic
@@ -528,7 +528,8 @@ checkCapture[path_, checkpointHash_String, wfxHash_String, nativeOutput_] := Mod
   {data, h5Hashes = {}, wfxHashes = {}, artifacts = <||>, outputs, lineage, after, records, outputHashes, outName, outHash, prov, files,
    nativeOutputRecord = Null, row},
   If[path === None, Return[Null, Module]];
-  data = With[{t = readUTF8[path]}, If[StringQ[t], Quiet[Check[ImportString[t, "RawJSON"], $Failed]], $Failed]];
+  (* the bytes must be valid UTF-8, as Python's read_text needs; the JSON is then imported from the file, which keeps non-ASCII text *)
+  data = If[StringQ[readUTF8[path]], Quiet[Check[Import[path, "RawJSON"], $Failed]], $Failed];
   If[!AssociationQ[data], refuse["fail", "capture_binding", "cannot read capture result " <> ToString[path]]];
   outputs = Lookup[data, "output_artifacts_sha256", <||>];
   If[AssociationQ[outputs],
