@@ -52,7 +52,7 @@
     "Lean:gordon_pointwise@lean/QtaimProofs/DiracGordon.lean"
    ],
    "statement": "On every solution of the Dirac equation in a given potential, $\\sum_\\mu\\partial_\\mu J^\\mu=0$ pointwise, and Gordon's identity holds pointwise.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-04",
@@ -83,7 +83,7 @@
     "Lean:point_box_virial@lean/QtaimProofs/CuspsClass.lean"
    ],
    "statement": "The local Ehrenfest and virial identities of the nonrelativistic theory hold at every point of a $C^3$ solution, and integrate over a box (and, with cusps, a point-nucleus box) to the corresponding box laws.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-32",
@@ -153,7 +153,7 @@
     "Lean:decayingState_locally_uniform@lean/QtaimProofs/Bridges.lean"
    ],
    "statement": "If $\\nabla J^0$ converges locally uniformly to the gradient of the limiting density, then zero flux passes to the limit at moving points. The convergence is a hypothesis, not a result.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-35",
@@ -206,7 +206,7 @@
     "Lean:testState_lap@lean/QtaimProofs/FirstPrinciplesND.lean"
    ],
    "statement": "For the family $T_\\alpha=G+\\alpha\\Delta\\rho$ with $G=\\tfrac12\\lVert\\nabla\\psi\\rVert^2$ and $\\rho=\\psi^2$, if $T_\\alpha\\ge0$ at every point of every $C^2$ state on a finite-dimensional real inner-product space containing a nonzero vector, then $\\alpha=0$. The one-variable form is `positivity_forces_gradient_representative`, with the values `family_values`.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-07",
@@ -244,7 +244,7 @@
     "Lean:hasDerivAt_normSq@lean/QtaimProofs/FirstPrinciples.lean"
    ],
    "statement": "For complex numbers $z,w$ and real $\\varepsilon,a$: $\\overline{\\varepsilon z}\\,w+\\bar w\\,\\varepsilon z=2\\varepsilon\\,\\mathrm{Re}(\\bar zw)$ and $\\overline{(-ia)z}\\,w+\\bar w\\,(-ia)z=-2a\\,\\mathrm{Im}(\\bar zw)$; and $\\tfrac{d}{dx}|f|^2=2\\,\\mathrm{Re}(\\bar f f')$ for a differentiable $f:\\mathbb{R}\\to\\mathbb{C}$. Hence the amplitude boundary integrand is $\\varepsilon\\,\\nabla\\rho$ and the phase integrand is proportional to $\\mathbf{j}$.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-09",
@@ -278,7 +278,7 @@
     "Lean:scaling_flux_vanishes_iff@lean/QtaimProofs/FirstPrinciples.lean"
    ],
    "statement": "For a real number $d$ (the value of $\\nabla\\rho\\cdot\\mathbf{n}$ at a boundary point): $\\varepsilon d=0$ for every real $\\varepsilon$ if and only if $d=0$. This is the pointwise step of the fundamental lemma; the integration step is the standard lemma.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-11",
@@ -294,7 +294,7 @@
     "Lean:nodal_example@lean/QtaimProofs/FirstPrinciples.lean"
    ],
    "statement": "For $\\psi(x)=x$ the density $\\rho=\\psi^2$ has zero derivative at the origin while $\\psi$ has derivative $1$.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-12",
@@ -325,7 +325,7 @@
     "Lean:zeroFlux_iff_J0@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
    "statement": "If $V(s,\\cdot)$ commutes with every linear isometry then for each $s$ and $\\mathbf{g}$ there is a real $h$ with $V(s,\\mathbf{g})=h\\,\\mathbf{g}$; at $\\mathbf{g}=\\mathbf{0}$ it is zero; and when $h\\ne0$ the flux condition $\\langle V,\\mathbf{n}\\rangle=0$ is the same condition as $\\langle\\mathbf{g},\\mathbf{n}\\rangle=0$.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-13",
@@ -341,7 +341,7 @@
     "Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
    "statement": "If a vector-valued function $V(q,F)$ of a real $q$ and a linear map $F$ is equivariant under every linear isometry ($V(q,RFR^{-1})=R\\,V(q,F)$) then $V=0$: the point reflection fixes $F$ and reverses $V$.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-14",
@@ -362,7 +362,7 @@
     "Lean:exists_two_regions_of_angle@lean/QtaimProofs/SurfaceLawVariable.lean"
    ],
    "statement": "(a) Any covariant condition on $(s,\\mathbf{g},\\mathbf{n})$ depends on $\\mathbf{n}$ only through its angle to $\\mathbf{g}$. (b) If a continuous angle $\\alpha(s,\\lvert\\mathbf{g}\\rvert)\\in[0,\\pi/2]$ is below a right angle at one point, then for some Gaussian density there are two admissible regions about its peak that differ in positive volume, each satisfying the angle condition. So such a condition does not determine the atom.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-15",
@@ -383,7 +383,7 @@
     "Lean:not_partition_of_stationary_current@lean/QtaimProofs/SurfaceLawConserved.lean"
    ],
    "statement": "A basin of attraction of a divergence-free tame flow has zero volume, so the basins of such a flow do not partition space.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-16",
@@ -409,7 +409,7 @@
     "Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean"
    ],
    "statement": "At a regular patch of the boundary of a basin of the gradient flow of a tame field, $\\nabla\\rho\\cdot\\mathbf{n}=0$, because the gradient is tangent to an invariant surface.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-17",
@@ -461,7 +461,7 @@
     "Lean:atom_partition@lean/QtaimProofs/CuspsFlow.lean"
    ],
    "statement": "For a tame field, an open region that no solution enters or leaves, containing a point $a$ and no other peak in its closure, contains a point that ascends to a peak exactly when that point lies in the basin of $a$. With coverage almost everywhere, the region and the basin agree almost everywhere, and two such regions agree with each other. The basin itself meets the hypotheses when the peaks are attracting, so they are not vacuous. For $J^0$ in the project's Dirac setting, `j0_atom_determined` proves determination almost everywhere under its stated hypotheses; the partition theorem `j0_partition` is for the case where the peaks lie at distinct labelled nuclei, and the wider case is argued.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-19",
@@ -482,7 +482,7 @@
     "Lean:regional_action_zero_of_zero_flux@lean/QtaimProofs/OpenAtomRegionalAction.lean"
    ],
    "statement": "On a solution of the Schrödinger equation, the regional action of a region (the image of a box, moving and deforming in time) equals $-\\tfrac14\\int dt\\oint\\nabla\\rho\\cdot\\mathbf{n}\\,dS$; with zero pulled-back flux on every face at every time it is zero.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-20",
@@ -531,7 +531,7 @@
     "Lean:critical_point_cage_iff@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
    "statement": "The three real eigenvalues of a symmetric Hessian are all negative exactly when $I_1<0$, $I_2>0$, $I_3<0$, and all positive exactly when $I_1>0$, $I_2>0$, $I_3>0$.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-23",
@@ -562,7 +562,7 @@
     "Lean:sign_det_eq_neg_one_pow@lean/QtaimProofs/TopologyPoincareHopf.lean"
    ],
    "statement": "For a $C^3$ density whose gradient points inward at infinity and with nondegenerate critical points, $n_{(3,-3)}-n_{(3,-1)}+n_{(3,+1)}-n_{(3,+3)}=1$; for a periodic density on the three-torus the alternating sum is $0$. The Wolfram AI blind pass (claim C6) confirms the degrees and adds the hypothesis that point nuclei contribute the index $+1$ through Kato's cusp.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-24",
@@ -791,7 +791,7 @@
     "Ref:site page research-spacetime-cp-tests"
    ],
    "statement": "A real symmetric $4\\times4$ matrix has one of finitely many inertia types, each a pair (rank, signature): there are $15$ such pairs, of which $14$ are proper, and the inertia of a Hermitian matrix is the rank and signature pair that the count lists. That slice critical points are born and die in pairs at fold events, with the alternating sum unchanged on each slice, is argued from the fold theorem of the research notes and from the index rule of section 8.3; it is not a Lean theorem for time-dependent fields.",
-   "proved_in_lean_approved": false
+   "proved_in_lean_approved": true
   },
   {
    "id": "FP-43",

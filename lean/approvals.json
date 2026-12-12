@@ -603,6 +603,402 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer, 2026-12-12: \"approve the lean\", after the session presented surface_law with the definitions it rests on (SurfaceCondition, Determining, IsAtom, IsAdmissible, TameDensity, peaks, basin) and its differences from the consultation's answer (peaks rather than strict maxima, width-one Gaussians, one-directional existence). Reviewed by the Wolfram AI (gpt-5.4) and by Codex in two rounds; Codex's exhaustive pass did not finish (quota). Recorded on the maintainer's instruction by the AI agent session."
+    },
+    "8a9d7d302fb2ad63bec57ade1aad13850f7ecaacad37a4e4d1b241ca19ae4e19": {
+      "theorem": "QtaimProofs.dirac_current_conserved",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9a888b3115f2d18382fca02b937d863b16b58aca19f17f11131d7f96d5e29ca0": {
+      "theorem": "QtaimProofs.Gordon.gordon_pointwise",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "298f7c9a86de784d8027c4ad7d5b9a2b566057eb1c43abc2332a5d438d0b5e98": {
+      "theorem": "QtaimProofs.Core.local_ehrenfest",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "1b815bba1d22372c91c41a4ad60bd6b9964ce72c14a353d9fc5299b4f07931ac": {
+      "theorem": "QtaimProofs.Core.local_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "280768fadffdabd4203ad3a6a47e508e78bf34a1879cc3f7a21d66d123169e40": {
+      "theorem": "QtaimProofs.Core.box_ehrenfest",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "641d7f1c56aae47d66ec55f5b3771f6c4592997fd40156e6d5f4fc431ea1fb16": {
+      "theorem": "QtaimProofs.Cusps.point_box_virial",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "4edb1d0d250b3cf23ccbba28a9a2640b12fdbe1e1355b556f2388d10120182fe": {
+      "theorem": "QtaimProofs.Maxwell.force_balance_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "2dbcd3ffb0ca876c7e2242de8551a0bb02565634483fc49a652cfa3b3a0a2a5b": {
+      "theorem": "QtaimProofs.Maxwell.poynting_box",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b5337f127e1c45d84e8a9d52ccafc30df2e59153dc31bf1b88e77bdd4ff9022e": {
+      "theorem": "QtaimProofs.Bridge.zero_flux_limit_moving",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "c0dedf125e8e0a65ed408930aa3a378277fb42327b6807c7772e71c1f5d56808": {
+      "theorem": "QtaimProofs.Bridge.decayingState_locally_uniform",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7cef01ed046b6eaa917706e81e0610b7be2faa0be3243cb3d606b70dee037e40": {
+      "theorem": "QtaimProofs.FirstPrinciples.positivity_forces_gradient_representative_nd",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e0e96bad40cfda88e349816cd7defc69529b0640ef0b4ba569dbf1065c495187": {
+      "theorem": "QtaimProofs.FirstPrinciples.positivity_forces_gradient_representative",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "fbd2218efbf8651963437aeeb892a9254303f0990efa66d0881e45923fcd7a9c": {
+      "theorem": "QtaimProofs.FirstPrinciples.family_values",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0cd6300bcdb13ef4f0e2de3244184bf6f68a6d05375aa5f120f2a5ca64922f2d": {
+      "theorem": "QtaimProofs.FirstPrinciples.testState_lap",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e520d492fab2fdfa3e2d17c3e9865451e4b277a6be4d51d2400b8e97bd3397f2": {
+      "theorem": "QtaimProofs.FirstPrinciples.scaling_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ef9bf94925b833fcbf7a76a30f32a30b99477aadaac59c3e05412bb631902849": {
+      "theorem": "QtaimProofs.FirstPrinciples.phase_channel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7659392c7b2d0776a9cafe6e1415857e6549a5f682005098ccc104f252e2cc1e": {
+      "theorem": "QtaimProofs.FirstPrinciples.hasDerivAt_normSq",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "df6002001f1b935fc30622bd3db4b5027a9316f2938d9bc623badce8a9d6518d": {
+      "theorem": "QtaimProofs.FirstPrinciples.scaling_flux_vanishes_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9602a6505fe9720ee1946633791a4d47af4db74390324cf87df9026757b38cda": {
+      "theorem": "QtaimProofs.FirstPrinciples.nodal_example",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b5675d8b6ebc5bfcab58a6e48278566d785648e7fc3999fb4330fbcd94c9b34e": {
+      "theorem": "QtaimProofs.SurfaceLaw.covariant_at_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "3ef25dcf8ef0a9c127a8d31a6e76346913926bdc7c29909372b63f84391415fa": {
+      "theorem": "QtaimProofs.SurfaceLaw.flux_iff_of_parallel",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b0b7cf1f1b52183a530fd08c2c8ece804ad684f2d9ac8b1d48506cc4c2d522c1": {
+      "theorem": "QtaimProofs.SelectorUniqueness.zeroFlux_iff_J0",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "1e5dd56b3397772b07189d67e5f7da923ccb341e99badcff3a2ee3b12169d226": {
+      "theorem": "QtaimProofs.SelectorUniqueness.isotropic_vector_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "af8c9134f2e5093e0f5a71fec4a2c5f6c73251429171b5e0b2ae310e3615729b": {
+      "theorem": "QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "35ad019d64f9ffd21083450dee8b888c1bf562205445b4a2319370b1022fa5e7": {
+      "theorem": "QtaimProofs.SurfaceLaw.exists_two_regions_of_angle",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0f7f9f4e6abd1fefcfc536ead728a8445bdc656ec4e4291745825db466179651": {
+      "theorem": "QtaimProofs.SurfaceLaw.volume_basin_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "9ae5dfe2a712e4d58688106b8a4b1d29ac64b10947e4220ed73f528b2c39ee22": {
+      "theorem": "QtaimProofs.SurfaceLaw.not_partition_of_stationary_current",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "5e13411fcd18bc19b6d2307f64c610b6c39a28eedd8abf3aebc0abc0c90078ad": {
+      "theorem": "QtaimProofs.BasinInt.Invariant.fderiv_boundary_eq_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "e310b598ecf28b1c5c50d2ff2c93d1f729d19e5b35f98835ce0bc8a1f4ef3236": {
+      "theorem": "QtaimProofs.BasinInt.basin_boundary_gradient_flux_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "0efe2ad3d1c32e6097050c8edabdfacf7de4b3775121d18e5f9312635672f54b": {
+      "theorem": "QtaimProofs.BasinInt.j0_basin_boundary_flux_zero",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "036482c4d8c9f50ca87c10e692b9ca40194244fbef45a5ed1c9c70ca73359ae8": {
+      "theorem": "QtaimProofs.Cusps.atom_partition",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ad5bef1e54e66d45114c93f8a47750a539a0075001c962f7e5f74f1df4750a1d": {
+      "theorem": "QtaimProofs.OpenAtom.regional_action",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "c3a95720577108f4c43538e367c3052c57ac508ce6fac315d15de41661bd4bdc": {
+      "theorem": "QtaimProofs.OpenAtom.regional_action_zero_of_zero_flux",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "278168a8839fdfac72b726a45a31e4954aae2eb8b11427d97d1d783ddce68653": {
+      "theorem": "QtaimProofs.FirstPrinciples.yamabe_virial_agree",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "a0ecbcbacb6be773bcfb4b89a3476b3e6a9c673de8eb99595e7f3944ae33bc16": {
+      "theorem": "QtaimProofs.SelectorUniqueness.critical_point_attractor_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "335c8119dc7267b1e83fc10d79270c051b03e7fd7d7d278b1503a705aa2277e1": {
+      "theorem": "QtaimProofs.SelectorUniqueness.critical_point_cage_iff",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ad1fc77cc498bee5df5335e58fa28d99cbd002991d44147c51095944dce09e28": {
+      "theorem": "QtaimProofs.Topo.alternating_count_of_inward",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "7ad43f09fd629acfaad585e81668f1377efba18578b526cf31e8408bccbfcd9e": {
+      "theorem": "QtaimProofs.Topo.sum_sign_det_of_inward",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "ee7d93821597e4296c7550589d200389861cd864a8ce1da92b18b7e7c5d5ec23": {
+      "theorem": "QtaimProofs.Topo.sum_sign_det_of_periodic",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "b179cc97c6df8f6bda8bc912e8980eee0bc867d8a0c96e760816550e22b8bed1": {
+      "theorem": "QtaimProofs.Topo.sign_det_eq_neg_one_pow",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "6f64afc3b482529354631c9c1ece098f68c9ecf72d5b50ff9f7846dd1968a53c": {
+      "theorem": "QtaimProofs.SelectorUniqueness.dirac_amplitude_boundary_term_vanishes",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "70c6b106e4038a30bd6371203e525bea92a0fac8c2c06331e82c062ac2affbb1": {
+      "theorem": "QtaimProofs.SpacetimeSignature.inertiaPair4_card",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "44e923617f71ee9d17e92538fc41e367b03d27d8a21c7160936760c21918f52e": {
+      "theorem": "QtaimProofs.SpacetimeSignature.properPair4_card",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
+    },
+    "8014bf268e491d4e87c78317534e9ab8f1caf0e371473e09574141202e73ca3a": {
+      "theorem": "QtaimProofs.SpacetimeSignature.matrixInertia_rankSignature",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve lean. i have checked them with Gemini Carbon 4\"."
     }
   }
 }
