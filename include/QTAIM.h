@@ -833,9 +833,18 @@ QTAIM_API int32_t qtaim_certify_cp_flat(
  * A sampled multistart Newton search (seeds from the geometry, from the points already found, and from a
  * deterministic low-discrepancy sequence in a box about the nuclei), refined in rounds. It carries no completeness
  * guarantee: points can be missed. The Poincare-Hopf sum n - b + r - c of the points found is reported as computed.
- * A sum other than 1 means points are missing (or lie below rho_floor, outside the box, or are degenerate); a sum of
- * 1 does not show that none are missing. The local_test_passed member of qtaim_cp is a contraction test sampled at
- * 27 points of a small box, not an interval proof. The result is the same for every backend and thread count.
+ * When the superlevel set rho >= rho_floor is compact (the density is below rho_floor outside a box), with every
+ * critical point in it listed and none degenerate, the sum is the Euler characteristic of the region rho >= rho_floor,
+ * which is 1 when that region is a ball, as for most molecules. A density with zero surfaces,
+ * as one orbital that a diffuse basis makes change sign far out (H2+ in aug-cc-pVQZ: two maxima of 5.5e-10 beyond a
+ * closed zero surface), splits the region, and the sum is then that of its parts: QTAIM_CPS_SEPARATE_REGIONS says that
+ * no listed bond point joins all the listed maxima (each path is followed for at most 4000 steps of at most 0.3 bohr,
+ * so a maximum more than about 1200 bohr along a path is not joined, and a path from a bond point that leaves the
+ * search box or reaches no listed maximum joins nothing), and qtaim_cp_regions numbers the regions. So a sum other
+ * than 1 means points are missing (or lie outside the box or are degenerate), the superlevel set is not compact, or
+ * rho >= rho_floor is not a ball; a sum of 1 does not show that none are missing. The local_test_passed member of
+ * qtaim_cp is a contraction test sampled at 27 points of a small box, not an interval proof. The result is the same
+ * for every backend and thread count.
  * ------------------------------------------------------------------------- */
 enum qtaim_cp_search_flag {
     QTAIM_CPS_PH_MISMATCH        = 1,  /* n - b + r - c != 1 */
@@ -845,7 +854,9 @@ enum qtaim_cp_search_flag {
     QTAIM_CPS_STILL_FINDING      = 16, /* the last round still added points */
     QTAIM_CPS_BELOW_FLOOR_ZEROS  = 32, /* zeros of grad rho below rho_floor were reached and discarded */
     QTAIM_CPS_DENSITY_AT_BOX     = 64, /* rho >= rho_floor on a face of the box: points may lie outside it */
-    QTAIM_CPS_SOURCE_FAILED      = 128 /* the density callback failed: nothing else in the report is a result */
+    QTAIM_CPS_SOURCE_FAILED      = 128, /* the density callback failed: nothing else in the report is a result */
+    QTAIM_CPS_SEPARATE_REGIONS   = 256  /* no listed bond point joins all the listed maxima into one region, as far as
+                                         * the paths from them reach listed maxima inside the box */
 };
 
 typedef struct qtaim_cp_search_options {
@@ -952,10 +963,40 @@ QTAIM_API int32_t qtaim_search_critical_points_flat(
     double *cps_out14,
     double *report_out20);
 
+/* The regions of rho >= rho_floor as the listed bond points show them: two maxima at or above the floor share a region
+ * when both rising paths from a listed bond point at or above the floor end on them, directly or through other maxima,
+ * without falling below rho_floor at the points where it is tested: the density is sampled at the start, the middle and
+ * the end of each step, so a zero of the density that lies between two samples is not detected. A path follows steepest
+ * ascent for at most 4000 steps of at most 0.3 bohr and, where
+ * that stalls on a saddle (as along a symmetry axis into a ring point), goes on along an ascending eigenvector; a
+ * maximum more than about 1200 bohr along a path is therefore not joined (in the search QTAIM_CPS_SEPARATE_REGIONS is
+ * set, and qtaim_cp_regions returns QTAIM_ERR_CONVERGE). Each maximum's capture ball (at most 0.01 bohr) is shrunk on
+ * 26 sample directions and checked at three interior points of the capture segment to stay at or above rho_floor; a
+ * narrower below-floor feature missing those samples is a limit. Separate regions mean that no listed bond point joins
+ * them: the density may fall below the floor between them, as across a zero surface, a bond point may be missing from
+ * the list, or a path may not reach its maximum.
+ *   cps[n_cps]: critical points of this density as the search lists them (xyz, rho and type are read; coordinates must
+ *     be finite, within 1e6 bohr of the origin, and at least 1e-4 bohr apart, and rho must be finite);
+ *   region_out[n_cps]: for a maximum at or above the floor its region, numbered from 0 in the order of the first maximum
+ *     of each; for a bond point at or above the floor whose paths both end on such maxima, their region; else -1;
+ *   n_regions_out: the number of regions.
+ * rho_floor <= 0 selects 1e-10; give the floor of the search. Returns QTAIM_OK; QTAIM_ERR_CONVERGE, with every output
+ * written, when a path from a bond point at or above the floor ends on no listed maximum, so that regions may be counted
+ * apart; or, with nothing written, QTAIM_ERR_ARG (NULL pointers, n_cps < 0, non-finite rho_floor or cps xyz/rho, a
+ * coordinate beyond 1e6 bohr, or two cps closer than 1e-4 bohr), QTAIM_ERR_NOMEM (allocation failure), or
+ * QTAIM_ERR_RANGE (a density or derivative evaluation is not finite). */
+QTAIM_API int32_t qtaim_cp_regions(
+    const qtaim_wfn *wfn,
+    double rho_floor,
+    int32_t n_cps,
+    const qtaim_cp *cps,
+    int32_t *region_out,
+    int32_t *n_regions_out);
+
 /* The search above with default options. Returns the number of points stored (<= max_cps), or a negative status;
  * counts_nbrc_out and euler_out cover all points found. It does not signal a Poincare-Hopf mismatch or truncation
  * through its return value, and discards every other report flag (density at the box, failed local tests, degenerate
- * zeros, still finding): check *euler_out, or call qtaim_search_critical_points. This search costs one to two orders of
+ * zeros, still finding, separate regions): check *euler_out, or call qtaim_search_critical_points. This search costs one to two orders of
  * magnitude more CPU time than that of libqtaim 1.6.0. */
 QTAIM_API int32_t qtaim_find_critical_points(
     qtaim_ctx *ctx,
