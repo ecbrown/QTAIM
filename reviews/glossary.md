@@ -72,3 +72,8 @@ The caption of the Li2 gallery figure said "the molecule has three basins". Its 
 reports 3 attractors and 2 bond points among the points found and says that a grid search is not a proof that nothing
 was missed. The caption now says that the three attractors found give three basins and that the search does not prove
 that nothing was missed. Found by the Codex review of the selector page; no number changed.
+
+The entry "Punctured basin" said that the inner spherical boundary contributes a flux "until the limit ε → 0 is shown
+to remove it", while the article it summarizes, Punctured Basins and Green's Identities, finds a nonzero limit. The
+entry now says that the inner boundary is retained until its flux limit has been evaluated, and that the limit need not
+vanish (wording from the Codex review of that article, 2026-12-11). No number changed.
