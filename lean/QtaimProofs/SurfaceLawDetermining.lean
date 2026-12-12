@@ -20,6 +20,14 @@ This module proves the two halves of the surface law.
   positive field agrees up to volume zero with the basin of its peak. The proof is the bridge lemma of
   `SurfaceLawBridge`, with the saturation lemma of `SurfaceLawSaturation` supplying the null saturation of the
   singular frontier.
+* **The right angle satisfies the hypotheses** (`zeroFlux_surfaceCondition`, `zeroFlux_determining`,
+  `gauss_tameDensity`): the surface law is not vacuous.
+* **Existence, beside the law.** The whole space is an atom of a field with one peak (`isAtom_univ`); the regularized
+  basin of a peak is an atom of the right angle when its frontier is regular off a set of zero area
+  (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not shown here.
+* **The combined statement for a constant angle** (`surface_law_constant`), under the hypotheses the proofs use
+  (`AngleCondition`: one prescribed angle, continuous, in `[0, π / 2]`). `SurfaceCondition` adds covariance and
+  two-sidedness, as the answer lists them; they follow from the prescription and are not used.
 -/
 
 open MeasureTheory Filter Set
@@ -31,16 +39,23 @@ section Conditions
 
 variable {n : ℕ}
 
-/-- The hypotheses of the surface law on a boundary condition `F`: it is local and first order (a relation of a
-field value, a gradient vector and a normal), covariant, two-sided, and prescribes one angle `α` that varies
-continuously with the field value and the length of the gradient and lies in `[0, π / 2]`. -/
-structure SurfaceCondition (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
+/-- The hypotheses of the surface law that the proofs use. The boundary condition `F` is a relation of a field value, a
+gradient vector and a normal (local, first order, one scalar field). It prescribes one angle `α`, with values in
+`[0, π / 2]`, that varies continuously with the field value and the length of the gradient. -/
+structure AngleCondition (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
     (α : ℝ → ℝ → ℝ) : Prop where
-  covariant : CovariantCondition F
-  twoSided : ∀ (s : ℝ) (g m : EuclideanSpace ℝ (Fin n)), F s g (-m) ↔ F s g m
   angle : PrescribesAngle F α
   range : ∀ s γ : ℝ, 0 < s → 0 < γ → 0 ≤ α s γ ∧ α s γ ≤ π / 2
   continuous : ContinuousOn (fun p : ℝ × ℝ => α p.1 p.2) (Ioi 0 ×ˢ Ioi 0)
+
+/-- The hypotheses of the surface law as the answer recommends them: an `AngleCondition` that is also covariant under
+every linear isometry (rotation or reflection) and two-sided. Covariance and two-sidedness follow from the prescription
+of the angle for a positive field value, a nonzero gradient and a unit normal (`PrescribesAngle.covariant_of_unit`,
+`PrescribesAngle.twoSided_of_unit`); no proof here uses them. -/
+structure SurfaceCondition (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
+    (α : ℝ → ℝ → ℝ) : Prop extends AngleCondition F α where
+  covariant : CovariantCondition F
+  twoSided : ∀ (s : ℝ) (g m : EuclideanSpace ℝ (Fin n)), F s g (-m) ↔ F s g m
 
 /-- A condition that prescribes an angle does not distinguish a unit normal from its opposite: the covariance and
 two-sidedness fields of `SurfaceCondition` are consequences of the angle on the domain that the angle constrains. -/
@@ -134,20 +149,19 @@ theorem pos_of_egrad_ne_zero {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f
   have hmin : IsLocalMin f x := Filter.Eventually.of_forall fun y => by rw [hz]; exact hnn y
   exact hx ((egrad_eq_zero_iff f x).2 hmin.fderiv_eq_zero)
 
-/-- **A zero-flux atom is the basin.** Let the condition `F` hold for a unit normal exactly when the normal is
-orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be a twice
-continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many critical
-points at positive density and a tame gradient field. Then every atom of a peak `a` of `f` under `F` agrees with the
-basin of `a` up to a set of volume zero. -/
-theorem isAtom_ae_eq_basin (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
+/-- **A zero-flux atom is the basin, given coverage.** Let the condition `F` hold for a unit normal exactly when the
+normal is orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be
+nonnegative with a tame gradient field, and let almost every point ascend to a peak of `f`. Then every atom of a peak
+`a` of `f` under `F` agrees with the basin of `a` up to a set of volume zero. -/
+theorem isAtom_ae_eq_basin_of_cover (hn : 1 ≤ n)
+    {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
-    {f : (Fin n → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
-    (pos : ∀ᵐ x : Fin n → ℝ, 0 < f x) (dec : Tendsto f (cocompact (Fin n → ℝ)) (𝓝 0))
-    (count : (QtaimProofs.Basins.criticalSet f).Countable) {a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)}
-    (hΩ : IsAtom F f a Ω) :
+    {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f x)
+    (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
+    (cover : ∀ᵐ x : Fin n → ℝ, ∃ b ∈ QtaimProofs.Basins.peaks f, x ∈ QtaimProofs.Basins.basin
+      (QtaimProofs.Basins.gradient f) b)
+    {a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)} (hΩ : IsAtom F f a Ω) :
     ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a) := by
-  -- the density is nonnegative, and positive where its gradient is not zero
-  have hnn : ∀ x, 0 ≤ f x := nonneg_of_ae_pos hf.continuous pos
   have hfpos : ∀ x, egrad f x ≠ 0 → 0 < f x := fun x hx => pos_of_egrad_ne_zero hnn hx
   have flux : ∀ x ∈ frontier Ω, ∀ g : (Fin n → ℝ) → ℝ, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 →
       fderiv ℝ g x (QtaimProofs.Basins.gradient f x) = 0 := by
@@ -170,10 +184,25 @@ theorem isAtom_ae_eq_basin (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n
         · exact h
       rw [real_inner_comm] at this
       exact this
-  exact QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux hf tame pos dec count hΩ.isOpen hΩ.regularOpen
+  exact QtaimProofs.SurfaceLaw.ae_eq_basin_of_zero_flux_of_cover tame hΩ.isOpen hΩ.regularOpen
     (S := SingularSet Ω) (fun x hx hxS => by
       by_contra hreg
-      exact hxS ⟨hx, hreg⟩) flux (volume_saturation_eq_zero tame hn hΩ.singularNull) hΩ.mem hΩ.onlyPeak
+      exact hxS ⟨hx, hreg⟩) flux (volume_saturation_eq_zero tame hn hΩ.singularNull) hΩ.mem hΩ.onlyPeak cover
+
+/-- **A zero-flux atom is the basin.** Let the condition `F` hold for a unit normal exactly when the normal is
+orthogonal to the gradient (the right angle), for a positive field value and a nonzero gradient. Let `f` be a twice
+continuously differentiable density, positive almost everywhere, vanishing at infinity, with countably many critical
+points at positive density and a tame gradient field. Then every atom of a peak `a` of `f` under `F` agrees with the
+basin of `a` up to a set of volume zero. -/
+theorem isAtom_ae_eq_basin (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
+    (hF : ∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0))
+    {f : (Fin n → ℝ) → ℝ} (hf : ContDiff ℝ 2 f) (tame : QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f))
+    (pos : ∀ᵐ x : Fin n → ℝ, 0 < f x) (dec : Tendsto f (cocompact (Fin n → ℝ)) (𝓝 0))
+    (count : (QtaimProofs.Basins.criticalSet f).Countable) {a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)}
+    (hΩ : IsAtom F f a Ω) :
+    ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a) :=
+  isAtom_ae_eq_basin_of_cover hn hF (nonneg_of_ae_pos hf.continuous pos) tame
+    (QtaimProofs.Basins.ae_basin_peak hf pos dec count) hΩ
 
 end Determination
 
@@ -200,14 +229,14 @@ theorem gauss_tameDensity {A a : ℝ} (hA : 0 < A) (ha : 0 < a) : TameDensity (g
 /-- **The right angle is a surface condition**: it is covariant, two-sided, and prescribes the constant angle
 `π / 2`. -/
 theorem zeroFlux_surfaceCondition : SurfaceCondition (zeroFlux n) (fun _ _ => π / 2) := by
-  refine ⟨?_, ?_, ?_, fun _ _ _ _ => ⟨by positivity, le_rfl⟩, continuousOn_const⟩
+  refine ⟨⟨?_, fun _ _ _ _ => ⟨by positivity, le_rfl⟩, continuousOn_const⟩, ?_, ?_⟩
+  · intro s hs g m hg hm
+    simp only [zeroFlux, Real.cos_pi_div_two, zero_mul, abs_eq_zero]
+    rw [real_inner_comm]
   · intro R s g m
     simp only [zeroFlux, R.inner_map_map]
   · intro s g m
     simp only [zeroFlux, inner_neg_right, neg_eq_zero]
-  · intro s hs g m hg hm
-    simp only [zeroFlux, Real.cos_pi_div_two, zero_mul, abs_eq_zero]
-    rw [real_inner_comm]
 
 /-- **The right angle is determining on the tame densities** (at the peaks of each), in dimension at least one: any
 two atoms agree with the basin of the peak, hence with each other. -/
@@ -224,7 +253,7 @@ theorem zeroFlux_determining (hn : 1 ≤ n) : Determining (zeroFlux n) {f | Tame
 value and a nonzero gradient it holds for a unit normal exactly when the normal is orthogonal to the gradient, and every
 atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero. -/
 theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    {α : ℝ → ℝ → ℝ} (hF : SurfaceCondition F α) (hα : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = π / 2) :
+    {α : ℝ → ℝ → ℝ} (hF : AngleCondition F α) (hα : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = π / 2) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) := by
@@ -243,7 +272,7 @@ Let it be determining on a class of fields that contains the Gaussians. Then it 
 positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and
 every atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero. -/
 theorem surface_law_constant (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
-    {α : ℝ → ℝ → ℝ} (hF : SurfaceCondition F α) {α₀ : ℝ} (hconst : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = α₀)
+    {α : ℝ → ℝ → ℝ} (hF : AngleCondition F α) {α₀ : ℝ} (hconst : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = α₀)
     {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : ∀ A a : ℝ, 0 < A → 0 < a → gauss A a ∈ 𝒜) (hdet : Determining F 𝒜) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →

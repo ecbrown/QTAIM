@@ -10864,19 +10864,19 @@ origin: ours (written for this repository by an AI agent from Mathlib's API, fol
 plain: Supporting: at a nonzero point x the norm has derivative the inner product with x, divided by the norm of x.
 
 ## QtaimProofs.SurfaceLaw.hasFDerivAt_angle
-plain: Supporting: off the axis through the unit vector e, the angle between e and a variable vector is differentiable, with the derivative written in the statement.
+plain: Supporting: at a nonzero point x that is not on the line through the unit vector e (the angle between e and x is neither 0 nor pi), the angle between e and a variable vector is differentiable, with the derivative written in the statement.
 
 ## QtaimProofs.SurfaceLaw.contDiffAt_angle
 plain: Supporting: the angle with a unit vector e is smooth of every order at a nonzero point whose angle with e is neither 0 nor pi.
 
 ## QtaimProofs.SurfaceLaw.hasGradientAt_angle
-plain: Supporting: off the axis, the gradient of the angle with the unit vector e is -(sin ϑ ‖x‖)^(-1) (e - (cos ϑ / ‖x‖) x), where ϑ is the angle between e and x.
+plain: Supporting: at a nonzero point x not on the line through the unit vector e, the gradient of the angle with e is -(sin ϑ ‖x‖)^(-1) (e - (cos ϑ / ‖x‖) x), where ϑ is the angle between e and x.
 
 ## QtaimProofs.SurfaceLaw.inner_gradient_angle_self
-plain: Supporting: off the axis, the gradient of the angle with e is orthogonal to the radial vector x.
+plain: Supporting: at a nonzero point x not on the line through e, the gradient of the angle with e is orthogonal to the radial vector x.
 
 ## QtaimProofs.SurfaceLaw.norm_gradient_angle
-plain: Supporting: off the axis, the gradient of the angle with e has length 1 / ‖x‖.
+plain: Supporting: at a nonzero point x not on the line through e, the gradient of the angle with e has length 1 / ‖x‖.
 
 ## QtaimProofs.SurfaceLaw.profile
 plain: Supporting: the region inside the surface of revolution r = R(ϑ) about the axis through e: the points whose distance from the origin is less than R of the angle between e and the point.
@@ -10918,25 +10918,25 @@ not: Anything about the smoothness of the frontier.
 plain: Supporting: at a nonzero frontier point off the axis, where the profile is continuously differentiable at the angle of the point, the function ‖y‖^2 - R(angle e y)^2 is a local defining function of the profile region.
 
 ## QtaimProofs.SurfaceLaw.hasGradientAt_profile_sq
-plain: Supporting: the gradient of ‖y‖^2 - R(angle e y)^2 at a nonzero point off the axis, where the profile is continuously differentiable, is 2 x - 2 R R' times the gradient of the angle.
+plain: Supporting: the gradient of ‖y‖^2 - R(angle e y)^2 at a nonzero point not on the line through e, where the profile is continuously differentiable, is 2 x - 2 R R' times the gradient of the angle.
 
 ## QtaimProofs.SurfaceLaw.inner_gradient_profile_sq
-plain: Supporting: the gradient of ‖y‖^2 - R(angle e y)^2 off the axis has inner product 2 ‖x‖^2 with the radial vector x.
+plain: Supporting: the gradient of ‖y‖^2 - R(angle e y)^2 at a nonzero point not on the line through e has inner product 2 ‖x‖^2 with the radial vector x.
 
 ## QtaimProofs.SurfaceLaw.norm_gradient_profile_sq_sq
-plain: Supporting: the squared length of the gradient of ‖y‖^2 - R(angle e y)^2 off the axis is 4 ‖x‖^2 + 4 R^2 R'^2 / ‖x‖^2.
+plain: Supporting: the squared length of the gradient of ‖y‖^2 - R(angle e y)^2 at a nonzero point not on the line through e is 4 ‖x‖^2 + 4 R^2 R'^2 / ‖x‖^2.
 
 ## QtaimProofs.SurfaceLaw.fderiv_profile_sq_ne_zero
-plain: Supporting: the derivative of ‖y‖^2 - R(angle e y)^2 at a nonzero point off the axis is not zero.
+plain: Supporting: the derivative of ‖y‖^2 - R(angle e y)^2 at a nonzero point not on the line through e is not zero.
 
 ## QtaimProofs.SurfaceLaw.regularAt_profile
-plain: A frontier point of a profile region that is off the axis, where the profile is continuously differentiable at the angle of the point, is a regular boundary point.
+plain: A frontier point of a profile region that is not on the line through the axis vector, where the profile is continuously differentiable at the angle of the point, is a regular boundary point.
 assumes: A unit axis vector; a positive profile; a frontier point off the axis; the profile is continuously differentiable at its angle.
 register: none
 not: Points on the axis (the poles), where the surface may be conical; points where the profile is not differentiable.
 
 ## QtaimProofs.SurfaceLaw.profile_normal_angle
-plain: At a frontier point x of a profile region that is off the axis, where the profile R is continuously differentiable at the angle of x, every local defining function g of the region has a gradient whose inner product with x is (1 / sqrt(1 + (R' / R)^2)) ‖∇g‖ ‖x‖: the normal makes with the radial direction the angle whose tangent is R' / R, and points out of the region.
+plain: At a frontier point x of a profile region that is not on the line through the axis vector, where the profile R is continuously differentiable at the angle of x, every local defining function g of the region has a gradient whose inner product with x is (1 / sqrt(1 + (R' / R)^2)) ‖∇g‖ ‖x‖: the normal makes with the radial direction an angle whose cosine is 1 / sqrt(1 + (R' / R)^2), on the side of increasing distance from the origin (the inner product is not negative).
 assumes: A unit axis vector in a real Hilbert space; a positive profile; a frontier point off the axis; the profile is continuously differentiable at its angle; the defining function is continuously differentiable at the point.
 register: none
 not: Points on the axis, creases, or any statement about a field; the case of a gradient of zero length is included and satisfies the identity trivially.
@@ -11212,7 +11212,7 @@ page: none
 origin: ours (written for this repository by an AI agent from the recommended statement of the surface-law rigidity answer; nothing copied from outside the repository)
 
 ## QtaimProofs.SurfaceLaw.SurfaceCondition
-plain: Supporting: the hypotheses of the surface law on a boundary condition F with angle function α: F is a relation of a field value, a gradient vector and a normal (local, first order, one scalar field), it is covariant under every linear isometry, it is two-sided, and it prescribes the continuous angle α with values in [0, pi/2]. For a positive field value, a nonzero gradient and a unit normal, the covariance and two-sidedness follow from the prescription (PrescribesAngle.covariant_of_unit, PrescribesAngle.twoSided_of_unit), so they are not used separately in the proofs.
+plain: Supporting: the hypotheses of the surface law as the answer lists them. The boundary condition F is a relation of a field value, a gradient vector and a normal (local, first order, one scalar field); it prescribes the continuous angle α with values in [0, pi/2] (the fields of AngleCondition); and it is covariant under every linear isometry and two-sided. The structure records covariance and two-sidedness as separate fields, as the answer does. On the domain where the prescription constrains F (positive field value, nonzero gradient, unit normal) they follow from it (PrescribesAngle.covariant_of_unit, PrescribesAngle.twoSided_of_unit); outside that domain they constrain F further. No proof here uses them: every theorem takes AngleCondition.
 
 ## QtaimProofs.SurfaceLaw.PrescribesAngle.twoSided_of_unit
 plain: Supporting: a condition that prescribes an angle does not distinguish a unit normal from its opposite, for a positive field value and a nonzero gradient.
@@ -11260,14 +11260,14 @@ register: S3, F4
 not: That atoms exist; that a field outside the class has the property.
 
 ## QtaimProofs.SurfaceLaw.surface_law_of_rigid
-plain: The surface law, given rigidity: if a surface condition prescribes the right angle (its angle function is pi/2 at positive arguments), then for a positive field value and a nonzero gradient it holds for a unit normal exactly when the normal is orthogonal to the gradient, and every atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero.
-assumes: A surface condition whose angle function is pi/2 at positive arguments; dimension at least one.
+plain: The surface law, given rigidity: if a boundary condition prescribes a continuous angle that is the right angle at every positive field value and gradient length, then for a positive field value and a nonzero gradient it holds for a unit normal exactly when the normal is orthogonal to the gradient, and every atom of a tame density agrees with the basin of its peak up to a set of volume zero.
+assumes: An AngleCondition whose angle function is pi/2 at positive arguments; dimension at least one.
 register: S3, F4
 not: That rigidity holds without the determining hypothesis (that is the next statements).
 
 ## QtaimProofs.SurfaceLaw.surface_law_constant
-plain: The surface law for a constant angle: let a boundary condition be local and first order, covariant and two-sided, and prescribe an angle that does not depend on the field value or the gradient, in dimension at least two, and let it be determining on a class of fields that contains all the Gaussians. Then it is the right angle: it holds for a positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient, and every atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero.
-assumes: A surface condition with a constant angle function at positive arguments; dimension at least two; a class of fields containing all Gaussians on which the condition is determining.
+plain: The surface law for a constant angle: let a boundary condition prescribe a continuous angle that is constant at positive arguments, in dimension at least two, and let it be determining on a class of fields that contains all the Gaussians. Then it is the right angle: it holds for a positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its peak up to a set of volume zero.
+assumes: An AngleCondition with a constant angle function at positive arguments; dimension at least two; a class of fields containing all Gaussians on which the condition is determining.
 register: S3, F4
 not: A continuously varying angle (a separate statement); that atoms exist; that any real boundary condition has the assumed form (local, first order, one scalar field); the Maxwell-source principle, which names the density.
 
@@ -11291,3 +11291,12 @@ plain: Existence given a regular frontier: for a tame density whose peaks have a
 assumes: A tame density; an attracting neighborhood of each peak; the stated smallness of the singular frontier of the regularized basin; the condition is the right angle for a positive field value and a nonzero gradient.
 register: S3, F4
 not: That the frontier of a basin has the stated regularity for any density (that regularity of basin boundaries is the open item F4); that a field with several peaks has such a region for each peak.
+
+## QtaimProofs.SurfaceLaw.AngleCondition
+plain: Supporting: the hypotheses of the surface law that the proofs use: the boundary condition F prescribes one angle function α (PrescribesAngle), with values in [0, pi/2], that is continuous in the field value and the length of the gradient at positive arguments.
+
+## QtaimProofs.SurfaceLaw.isAtom_ae_eq_basin_of_cover
+plain: Where the boundary condition is the right angle for a positive field value and a nonzero gradient, and a nonnegative field has a tame gradient and has almost every point ascending to a peak, every atom of a peak agrees, up to a set of volume zero, with the basin of the peak.
+assumes: A nonnegative field with a tame gradient field (once continuously differentiable, bounded and Lipschitz); coverage: almost every point lies in the basin of some peak; an atom of the peak.
+register: S3, F4
+not: That coverage holds for any field (isAtom_ae_eq_basin gets it from the density hypotheses); that an atom exists.
