@@ -406,9 +406,18 @@ Section 6 now says that the symmetry-projected mode and the first-exit rule belo
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Status:** full review by the Wolfram AI done on 2026-12-11 (section "Full review (2026-12-11)" below).
 - **Page after the realignment:** `site/articles/atlas-tetrahedrane.html`, sha256 `d54ef5ad8cf36f7bff7aba2cc450bba4cdabf53bf8dea47c32e2556266b75fd6`.
 - **Class:** content and framing (one sentence added to the lede; one sentence of section 5 rewritten).
 - **What changed:** Lede: one sentence added (the electron density is the nonrelativistic case of the selector field, its maxima and their basins are the atoms, and section 6 reports the atomic properties of those basins, with the closure and L(Omega), as computed; pointer to the glossary). Section 5, first sentence: "Each atom is the basin of a maximum, and the interatomic surfaces that bound it are made of the gradient paths that end at its bond points." American spelling (optimized, center, Gray, neighboring) and "labeled" in the aria-label of the annotated graph (an svg attribute, the only change inside a figure). No table value, number or equation changed. Title: AIM.
 - **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to section 6; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
 - **Codex findings received:** none.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (no blocking finding; no finding at all).
+- **Page read by the final round:** `site/articles/atlas-tetrahedrane.html`, sha256 `d54ef5ad8cf36f7bff7aba2cc450bba4cdabf53bf8dea47c32e2556266b75fd6`.
+- **What the reviewer saw:** a text rendering of the page with the mathematics as LaTeX, the text diff against the earlier page, this record, the glossary with its anchor ids, a script-resolved list of the page's links, the register of postulates and the rules, the Lean statements where the page cites them, and slim computed data. It saw no HTML, figures or links.
+- **What it could not check:** links (resolved by a script instead), figures, numbers that have no data in the package, books such as Bader (1990), and anything that needs running a command. It is a different model family from the other reviewers and is not infallible; every finding below was judged by the realigning agent.
+- **Findings and dispositions:**
+  - Round 1: No findings. The reviewer reported re-deriving the Poincare-Hopf count of section 2, the ellipticity definition of section 3 and the closure and L values of section 6, checked the counts and Hessian eigenvalues against the critical-point and basin data, and found the new lede sentence and the section 5 sentence consistent with the register and the glossary. Nothing to apply. The reviewer could not check the bond-path angle and bond-path length tables of section 4 (the data file they come from, tetrahedrane.topo.json, is 2 MB and was not in its package), the figures and the interactive viewer, or anything that needs running libqtaim or PySCF. The realignment changed no equation, table or number on this page, so no Gemini recheck is requested.
