@@ -83,6 +83,12 @@ not yet in this branch, so the Lean records copied into the review package preda
 the updated files after the merge. The page lists each statement with its file in part 7, and lists in a second table
 the claims Lean does not check.
 
+The six `DiracStress` statements the page names in part 1 (`momentum_balance_canonical`, `energy_balance`, `spin_balance`,
+`angular_balance_canonical`, `total_force_box`, `closed_conservation`) are not in `lean/approvals.json` and carry no headline flag.
+`spin_balance` has the annotation flag `candidate: yes` and the page gives it the standing Candidate; the other five are
+supporting. The table of part 7 changed in this respect after round 1 (the namespace row was replaced by these six rows); the
+table read in rounds 2 and 3 is the final one.
+
 ## Points for the reviewer to press
 
 1. Fairness of part 2 toward Bader: each step against the cited pages, and the sentence "The idea was right, and the
@@ -94,10 +100,17 @@ the claims Lean does not check.
 5. Claim 14: the phrase "none is an interatomic surface" and the gross-flux reading.
 6. The consistency of part 4 with `research-dirac-surfaces`, where one chosen form of the action does give a zero-flux
    condition for J0.
-7. Gaussian units against the atomic units of the rest of the page.
+7. Gaussian units against the atomic units of the rest of the page. In the library's convention (`qtaimMaxwellFaradayStress44`:
+   F = E + c I B, B in atomic units, density <F^2>_0/8 pi) the density is (E^2 - c^2 B^2)/8 pi; the page's (E^2 - B^2)/8 pi is
+   the form with B in Gaussian units. Is the sentence clear that it is the Gaussian form?
 8. Claim 24: whether the sentence on unbounded regions is accurate and sufficient, and whether the matter action is
    "stationary under variations of the J0 surface" is stated within what the Lean statement and the pointwise argument
    each support.
+9. Part 1, the bullet on momentum and energy. The four local names (`momentum_balance_canonical`, `energy_balance`, `spin_balance`,
+   `angular_balance_canonical`) sit in the modules for the Dirac field in given potentials, yet the sentence also says that the
+   field coupled to Maxwell's equations obeys local balances; for the coupled field the page cites only `total_force_box` (the
+   only box form named) and `closed_conservation`. Do the names support every clause? No reviewer has seen the Lean statements
+   of these six (`lean/QtaimProofs/DiracStressMatter.lean`, `DiracStressSpin.lean`, `DiracStressCoupled.lean`).
 
 ## Not checked
 
@@ -138,11 +151,11 @@ Findings and what was done with each.
 | R1-F4 | 1 | Non-blocking | "The matter action is stationary when any surface is varied" is stated without its hypotheses | Applied in part | The sentence now begins "With the fields held at a solution". It is the pointwise argument, not the Lean statement, whose hypotheses follow in the paragraph; the reviewer's replacement would have narrowed it to the Lean statement. |
 | R1-F5 | 1 | Non-blocking | Annotate each cited Lean item with the `not:` caveats of its annotation | Rejected | Each bullet states its hypotheses; the next paragraph states the main exclusion; the second table of part 7 lists what Lean does not check. Copying the annotation lines beside every citation would duplicate part 7. |
 | R2-F1 | 2 | Non-blocking | The matter-action sentence still lacks the compact-set hypothesis | Rejected | The reviewer's quotation leaves out the opening words "With the fields held at a solution", which the page has had since the edit after round 1. The sentence is the pointwise argument; the Lean hypotheses and the unbounded-region caveat follow in the same paragraph. |
-| R2-F2 | 2 | Non-blocking | The Maxwell density is in Gaussian units while the page uses atomic units | Rejected | The sentence names its units. The Gaussian form of the field equations is the one atomic units use (no 4 pi epsilon_0), so the density (E^2 - B^2)/8 pi holds in both. The units question stays in the points for the Gemini recheck (point 7). |
+| R2-F2 | 2 | Non-blocking | The Maxwell density is in Gaussian units while the page uses atomic units | Rejected | The sentence names its units: it says "in Gaussian units". The question stays in the points for the Gemini recheck (point 7). |
 | R2-F3 | 2 | Non-blocking | The count "three or four equations" is terse | Rejected | It is the count of `HANDOFF.md` Part 11, and the page says the argument is argued and not proved in Lean. The reviewer found no error. |
 | R2-F4 | 2 | Non-blocking | The Cioslowski and Karwowski attribution should state its second-hand provenance | Applied in part | The reference now carries the tag "secondhand", as on the commentary page. The sentence "pointed out" is unchanged: it is how the commentary page and the glossary state it. |
 | R2-F5 | 2 | Non-blocking | The compact-set qualifier appears after the unqualified claim | Rejected | A repeat of R2-F1. |
-| R2-F6 | 2 | Non-blocking | The Cioslowski and Karwowski reference has no page numbers | Applied | "pp. 101-112" added, as the research pages that cite the chapter give it ("secondhand" or "record" there). Not verified by the author. |
+| R2-F6 | 2 | Non-blocking | The Cioslowski and Karwowski reference has no page numbers | Applied | "pp. 101-112" added, as three research pages that cite the chapter give it ("secondhand" or "record" there). Those pages name the publisher as Kluwer Academic / Plenum, New York; the reference line keeps "Kluwer, Dordrecht", copied from the commentary page; one other research page gives only "p. 101". Not verified by the author. |
 | R3-F1 | 3 | Non-blocking | "The Dirac matter density vanishes at every point of a solution, so the shape derivative is zero" omits the Lean hypotheses | Rejected | A repeat of R2-F1: the sentence is the pointwise argument. |
 | R3-F2 | 3 | Non-blocking | Gaussian units | Rejected | A repeat of R2-F2. |
 | R3-F3 | 3 | Non-blocking | "A surface can then be stationary only where E^2 - B^2 vanishes ..." omits that it is derived here and not proved in Lean | Rejected | The next sentences of the page already say it is derived here and is not proved in Lean, as the reviewer notes. |
@@ -153,6 +166,9 @@ Findings and what was done with each.
 
 - Lean: it read statements with the proofs removed and an excerpt of the annotations; it did not run Lean, did not see the live
   approvals, and did not see the whole of `annotations.txt`.
+- The Lean statements of the six `DiracStress` names the page cites: the `DiracStress` Lean files were not in the package, so it read
+  only their annotation blocks (rounds 2 and 3; in round 1 the page named only the namespace). The file `lean-statements.txt` has
+  the same SHA-256 in all three rounds.
 - The lithium hydride figure and the numbers of the pages it cites: it saw the figure collapsed to a label, and could not
   recompute the curve.
 - The cited works (Bader 1990, Srebrenik and Bader 1975, Bader, Nguyen-Dang and Tal 1981, Schwinger 1951, Cioslowski and

@@ -1,6 +1,6 @@
 # Site structure for 1.11.0: a draft
 
-*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
+*Draft of 2026-12-11 for item 6 of [STATE.md](../STATE.md). Written by the agent that wrote the selector and action pages. Updated the same day for the maintainer's decisions on the sections, the nine pages and the naming (parts 2, 5, 6 and 9). Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access: CHANGES REQUIRED, no round passed; see part 11. Nothing here has been applied: `site.json`, `tools/`, `site/` and `docs/` are unchanged.*
 
 This draft proposes the section order, the section and front-page texts, and a home for every page, so that the site tells the one message of `AGENTS.md` in the order the maintainer gave: the calculation gives the fields; the action gives balance laws for every region; the selector determines the atoms; AIM is what is computed on them; then spacetime. It was checked by building the preview from a candidate `site.json` in a scratch copy of the tree (12 sections, 109 pages, 0 problems). The candidate is not committed.
 
