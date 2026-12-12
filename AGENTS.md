@@ -20,6 +20,8 @@ The 1.11.0 series reels in the exploratory work. Every agent follows these rules
   processors: `QTAIM_TEST_THREAD_COUNT` (or `n_threads` 0) in C, `$ProcessorCount` in the Wolfram Language and in
   its calls into C. The only exception is a dedicated single-thread check on a small system, such as an atom or a
   diatomic.
+  Test serially: one job at a time on each machine, and the tests of a suite one at a time (`ctest -j1`), so that each
+  test has the whole machine and its time can be compared across compilers.
 
 ## Picking up work
 
