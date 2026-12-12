@@ -182,3 +182,10 @@ The floor is supported as a repair, not merely a way to pass one case, for the r
 VERDICT: PASS
 NOT CHECKED: I could not compile or run the code myself, so I could not independently verify execution, ABI alignment of “`(double *)(v + 1)`” on all target platforms, or produce additional toggle logs beyond the supplied `results-*.txt`.
 ```
+
+## Maintainer's decision (2026-12-12)
+
+The maintainer accepted the port's number changes ("accept all changes"): the H2O oxygen population by 3.5e-8 and its
+L(Omega) from -5.4e-7 to +1.7e-8 hartree; the H2+ aug-cc-pVQZ tail basins by 1e-16 in N; and the three-Gaussian toy
+(toy_nna_0.0003.wfn), central basin 0.010062825 to 0.01005146 and each outer atom +5.9e-6. The toy change is most
+likely from the port's stronger capture-ball checks; its cause was not isolated, and isolating it remains open.
