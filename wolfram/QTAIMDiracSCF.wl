@@ -13,9 +13,11 @@
  * The package contains the pieces that the numerical check does not: the WFX reader, the checkpoint reader, the port
  * of DIRAC's basis helper (the HERMIT Cartesian order, the Cartesian-to-spherical matrices and the unfolding of
  * contracted shells into unnormalized Cartesian primitives), the typing of the reference (Hartree-Fock-type SCF,
- * average of configuration, or Kohn-Sham PBE) and the receipt. It follows tools/verify_dirac_scf_reference.py clause
- * by clause, and the typed Kohn-Sham PBE logic of the staging patch that was never applied to that tool. A refusal
- * names the first clause that fails, as the Python tool does, and gives a verdict by the rule of QTAIMDirac.wl:
+ * average of configuration, or Kohn-Sham PBE) and the receipt. It runs the clauses of tools/verify_dirac_scf_reference.py,
+ * with the typed Kohn-Sham PBE logic of the staging patch that was never applied to that tool, in that tool's order; the
+ * parity table of the review package (parity.md) lists each place where its behavior differs: the classes, the fixed
+ * probes and phases, the stricter readers of tags and numbers, and the refusal of NaN coefficients. A refusal names the
+ * first clause that fails, as the Python tool does, and gives a verdict by the rule of QTAIMDirac.wl:
  * NOT-RUN (a file is missing), UNSUPPORTED (the Hamiltonian, picture, layout or functional is outside the verifier),
  * FAIL (a native or a WFX value differs), PASS.
  *
@@ -85,8 +87,10 @@ cl[name_String, status_String, detail_ : Null] :=
 refuse[status_String, name_String, message_String, numbers_Association : <||>] :=
   Throw[<|"refusal" -> True, "status" -> status, "name" -> name, "message" -> message, "numbers" -> numbers|>, "scfRefusal"];
 
-(* Python's str.splitlines for text with \n, \r\n or \r line ends *)
-splitLines[text_String] := Module[{parts = StringSplit[text, RegularExpression["\\r\\n|\\n|\\r"], All]},
+(* Python's str.splitlines: the separators are \n, \r\n, \r, \v, \f, \x1c, \x1d, \x1e, \x85, \u2028 and \u2029, and a separator at the end of
+   the text does not start another line *)
+splitLines[text_String] := Module[{parts = StringSplit[text,
+    RegularExpression["\\r\\n|[\\n\\r\\x{0B}\\x{0C}\\x{1C}\\x{1D}\\x{1E}\\x{85}\\x{2028}\\x{2029}]"], All]},
   If[parts =!= {} && Last[parts] === "", Most[parts], parts]];
 
 trimRight[s_String] := StringReplace[s, RegularExpression["\\s+\\z"] -> ""];
@@ -524,7 +528,7 @@ checkCapture[path_, checkpointHash_String, wfxHash_String, nativeOutput_] := Mod
   {data, h5Hashes = {}, wfxHashes = {}, artifacts = <||>, outputs, lineage, after, records, outputHashes, outName, outHash, prov, files,
    nativeOutputRecord = Null, row},
   If[path === None, Return[Null, Module]];
-  data = Quiet[Check[Import[path, "RawJSON"], $Failed]];
+  data = With[{t = readUTF8[path]}, If[StringQ[t], Quiet[Check[ImportString[t, "RawJSON"], $Failed]], $Failed]];
   If[!AssociationQ[data], refuse["fail", "capture_binding", "cannot read capture result " <> ToString[path]]];
   outputs = Lookup[data, "output_artifacts_sha256", <||>];
   If[AssociationQ[outputs],
@@ -582,8 +586,17 @@ h5HasGroup[file_String, prefix_String] := AnyTrue[h5Names[file], StringStartsQ[#
 h5Read[file_String, name_String] := QTAIMDirac`qtaimDiracHDF5[file, name];
 h5First[x_] := If[ListQ[x], If[Length[Flatten[x]] >= 1, First[Flatten[x]], Missing["Empty"]], x];
 
-(* rows of a string dataset *)
-h5Rows[x_] := Which[MissingQ[x], x, StringQ[x], {x}, ListQ[x] && AllTrue[Flatten[x], StringQ], Flatten[x], True, Missing["NotText"]];
+h5Has[file_String, name_String] := MemberQ[h5Names[file], name] || MemberQ[h5Names[file], StringDrop[name, 1]];
+
+(* The rows of an embedded text dataset, as Python's _h5_text_rows has them: the dataset must be one-dimensional (a single string,
+   a table of strings or a ragged list is refused), and one that exists but that the HDF5 import cannot read, which is what bytes
+   that are not valid UTF-8 do to it, is refused. Elements that are not text are written as text and then fail to match. *)
+h5Rows[file_String, name_String] := Module[{x = h5Read[file, name]},
+  Which[
+    MissingQ[x],
+      refuse["unsupported", "embedded_input", "embedded input " <> name <> If[h5Has[file, name], " is not valid UTF-8 text", " is missing"]],
+    ListQ[x] && AllTrue[x, !ListQ[#] &], If[AllTrue[x, StringQ], x, ToString /@ x],
+    True, refuse["unsupported", "embedded_input", "embedded input " <> name <> " must be a vector"]]];
 
 aoGroup[file_String, group_String] := Module[{get = Function[n, h5Read[file, group <> "/" <> n]], r},
   r = <|"n_ao" -> h5First[get["n_ao"]], "n_shells" -> h5First[get["n_shells"]], "orbmom" -> Flatten[{get["orbmom"]}],
@@ -610,11 +623,25 @@ verifierFiles[script_] := Join[If[StringQ[script], {script}, {}], {$packagePath,
 
 (* The bytes of a file, read through a stream of its own. The script that is running holds a text stream on its own file,
    and ReadByteArray of a file name would reuse that stream and refuse it. *)
-fileBytes[path_String] := Module[{stream = OpenRead[path, BinaryFormat -> True], bytes},
+fileByteArray[path_String] := Module[{stream = Quiet[OpenRead[path, BinaryFormat -> True]], bytes},
   If[Head[stream] =!= InputStream, Return[$Failed, Module]];
   bytes = ReadByteArray[stream];
   Close[stream];
-  If[Head[bytes] === ByteArray, Normal[bytes], If[bytes === EndOfFile, {}, $Failed]]];
+  Which[Head[bytes] === ByteArray, bytes, bytes === EndOfFile, ByteArray[{}], True, $Failed]];
+fileBytes[path_String] := With[{b = fileByteArray[path]}, If[ByteArrayQ[b], Normal[b], $Failed]];
+
+(* The text of a file as Python's Path.read_text(encoding="utf-8") reads it, or $Failed. The bytes must be valid UTF-8: Wolfram's
+   decoder turns a bad byte into the character of that code (a lone FF into U+00FF), and the encoding of the text then differs from
+   the bytes, while a valid U+FFFD encodes to the bytes it came from. A lone surrogate, which Wolfram decodes and Python refuses, is
+   refused here. A line end of \r\n or \r becomes \n, as universal newlines do. *)
+surrogateQ[text_String] := With[{c = ToCharacterCode[text]}, Total[UnitStep[c - 55296] UnitStep[57343 - c]] > 0];
+readUTF8[path_String] := Module[{bytes = fileByteArray[path], text},
+  If[!ByteArrayQ[bytes], Return[$Failed, Module]];
+  text = Quiet[ByteArrayToString[bytes, "UTF-8"]];
+  If[!StringQ[text] || StringToByteArray[text, "UTF-8"] =!= bytes || surrogateQ[text], Return[$Failed, Module]];
+  StringReplace[text, {"\r\n" -> "\n", "\r" -> "\n"}]];
+
+textOrRefuse[path_String, message_String] := With[{t = readUTF8[path]}, If[StringQ[t], t, refuse["not-run", "input_files_readable", message]]];
 
 verifierRecord[schema_String, script_] := Module[{files = verifierFiles[script], contents},
   contents = fileBytes /@ files;
@@ -680,7 +707,7 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
     Module[
       {missing, ckHash, wfxHash, w, inputLines, moleculeLines, embeddedInput, embeddedMolecule, functional, method = Null, nativeOutputCheck = Null,
        nFsym, nMo, nPo, maxopr, largePath, smallPath, lg, sg, nAoL, nAoS, raw, denom, nComp, cAll, occ, eig, shellId, moMap, electronMask, nPairs,
-       geometry, charges, aligned, primL, primS, h5Energy, qNativeL, qNativeS, occNative, eigNative, probes, chiL, chiS, report,
+       geometry, geomRaw, chargesRaw, charges, aligned, primL, primS, h5Energy, qNativeL, qNativeS, occNative, eigNative, probes, chiL, chiS, report,
        phaseReport, phases, wRotL, wRotS, native, fractional, deck, aoc, refKind, occupationMode, datasets, identity, sourcesRec, captureInfo,
        checks, schema, verifierSchema, claimScope, receipt, ag, elCount, nProbe, geometryCheck, expectedElectrons, orbmom},
       (* the inputs *)
@@ -697,7 +724,7 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       add["input_files_present"]; add["source_digests"];
 
       (* the WFX container: the Hamiltonian is the first refusal, as in the Python tool *)
-      w = parseWFX[ReadString[wfx]];
+      w = parseWFX[textOrRefuse[wfx, "cannot read UTF-8 WFX " <> ExpandFileName[wfx]]];
       add["wfx_container", <|"pairs" -> Length[w["pair_ids"]], "large_primitives" -> Length[w["prim_l"]["centers"]], "small_primitives" -> Length[w["prim_s"]["centers"]]|>];
 
       (* the checkpoint *)
@@ -708,13 +735,13 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       With[{x2c = h5First[h5Read[checkpoint, "/result/x2c_pct/active"]]},
         If[!MissingQ[x2c] && x2c === 1, refuse["unsupported", "checkpoint_no_x2c", "unsupported X2C picture-change data"]]];
       If[h5HasGroup[checkpoint, "/result/wavefunctions/scf/x2c_mobasis"], refuse["unsupported", "checkpoint_no_x2c", "unsupported X2C picture-change MO basis"]];
-      embeddedInput = h5Rows[h5Read[checkpoint, "/input/dirac_inp"]];
-      embeddedMolecule = h5Rows[h5Read[checkpoint, "/input/molecule_inp"]];
-      If[MissingQ[embeddedInput] || MissingQ[embeddedMolecule],
+      If[!h5Has[checkpoint, "/input/dirac_inp"] || !h5Has[checkpoint, "/input/molecule_inp"],
         refuse["unsupported", "embedded_input", "checkpoint lacks embedded DIRAC input and molecule"]];
-      inputLines = splitLines[ReadString[input]];
-      moleculeLines = splitLines[ReadString[molecule]];
+      inputLines = splitLines[textOrRefuse[input, "cannot read input or molecule source"]];
+      moleculeLines = splitLines[textOrRefuse[molecule, "cannot read input or molecule source"]];
+      embeddedInput = h5Rows[checkpoint, "/input/dirac_inp"];
       If[trimRight /@ embeddedInput =!= trimRight /@ inputLines, refuse["fail", "embedded_input", "supplied input does not match embedded checkpoint input"]];
+      embeddedMolecule = h5Rows[checkpoint, "/input/molecule_inp"];
       If[trimRight /@ embeddedMolecule =!= trimRight /@ moleculeLines, refuse["fail", "embedded_input", "supplied molecule does not match embedded checkpoint molecule"]];
       add["embedded_input_and_molecule_match"];
 
@@ -726,17 +753,22 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       If[functional =!= Null && nativeOutputPath === None,
         refuse["unsupported", "reference_type", "explicit DFT input requires --ks-pbe-native-output; generic SCF identity is unsupported"]];
       If[functional === "PBE",
-        nativeOutputCheck = qtaimDiracSCFParseOutput[ReadString[nativeOutputPath]];
+        nativeOutputCheck = qtaimDiracSCFParseOutput[textOrRefuse[nativeOutputPath, "cannot read UTF-8 native DIRAC output " <> ExpandFileName[nativeOutputPath]]];
         If[AssociationQ[nativeOutputCheck] && TrueQ[nativeOutputCheck["refused"]], refuse["fail", "reference_type", nativeOutputCheck["message"]]];
         method = <|"source_program" -> "DIRAC_KS_DFT", "family" -> "KOHN_SHAM_DFT", "functional" -> "PBE", "exchange_component" -> "PBEx",
           "exchange_weight" -> 1., "correlation_component" -> "PBEC", "correlation_weight" -> 1.|>];
       add["reference_type", If[method === Null, "SCF", "KS-PBE"]];
 
-      (* the native orbitals *)
+      (* the native orbitals: the datasets of the MO basis first, then the symmetry count, as the Python tool tests them. A dataset
+         that is in the file and that the import cannot read holds a NaN or an infinity, which Python reads and does not refuse
+         in the coefficients; it is refused here. *)
+      Scan[Function[key,
+        If[MissingQ[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/" <> key]],
+          refuse["unsupported", "native_mobasis", If[h5Has[checkpoint, "/result/wavefunctions/scf/mobasis/" <> key],
+            "native SCF mobasis dataset " <> key <> " cannot be read", "native SCF mobasis lacks " <> key]]]],
+        {"n_mo", "n_po", "n_fsym", "orbitals_C1", "occupations_C1", "eigenvalues_C1", "shell_id_C1", "mo_index_C1"}];
       nFsym = h5First[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/n_fsym"]];
       If[MissingQ[nFsym] || !IntegerQ[nFsym] || nFsym <= 0, refuse["unsupported", "native_mobasis", "native SCF symmetry count is invalid"]];
-      Scan[If[MissingQ[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/" <> #]], refuse["unsupported", "native_mobasis", "native SCF mobasis lacks " <> #]] &,
-        {"n_mo", "n_po", "n_fsym", "orbitals_C1", "occupations_C1", "eigenvalues_C1", "shell_id_C1", "mo_index_C1"}];
       nMo = Total[Take[Flatten[{h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/n_mo"]}], nFsym]];
       nPo = Total[Take[Flatten[{h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/n_po"]}], nFsym]];
       maxopr = With[{m = h5First[h5Read[checkpoint, "/result/symmetry/maxopr"]]}, If[MissingQ[m], 0, m]];
@@ -754,11 +786,12 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       If[nComp =!= 4, refuse["unsupported", "native_orbitals", "unsupported native C1 component count " <> ToString[nComp] <> "; expected quaternion 4"]];
       (* the coefficients are stored with the AO index fastest, then the MO, then the quaternion component *)
       cAll = ArrayReshape[raw, {4, nMo, nAoL + nAoS}];
-      occ = Flatten[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/occupations_C1"]];
-      eig = Flatten[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/eigenvalues_C1"]];
-      shellId = Flatten[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/shell_id_C1"]];
-      moMap = Flatten[h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/mo_index_C1"]];
-      If[!AllTrue[{occ, eig, shellId, moMap}, Length[#] === nMo &], refuse["unsupported", "native_orbitals", "native C1 occupation/energy/map lengths disagree"]];
+      occ = h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/occupations_C1"];
+      eig = h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/eigenvalues_C1"];
+      shellId = h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/shell_id_C1"];
+      moMap = h5Read[checkpoint, "/result/wavefunctions/scf/mobasis/mo_index_C1"];
+      (* the shapes, as Python compares them: a table of one row holds nMo numbers and is not a vector of nMo *)
+      If[!AllTrue[{occ, eig, shellId, moMap}, Dimensions[#] === {nMo} &], refuse["unsupported", "native_orbitals", "native C1 occupation/energy/map lengths disagree"]];
       If[!(AllTrue[occ, realQ] && AllTrue[eig, realQ] && Min[occ] >= -1.*^-12 && Max[occ] <= 1. + 1.*^-12),
         refuse["fail", "native_orbitals", "native SCF occupations or eigenvalues are invalid"]];
       If[!(VectorQ[moMap, IntegerQ] && Min[moMap] >= 1 && Max[moMap] <= nMo && Length[DeleteDuplicates[moMap]] === nMo),
@@ -771,8 +804,13 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
         orbmom = pair[[1]]["orbmom"];
         If[Min[orbmom] < 1 || Max[orbmom] > 7, refuse["unsupported", "native_basis_groups", "unsupported " <> pair[[2]] <> " basis angular momentum"]],
         {pair, {{lg, "large"}, {sg, "small"}}}];
-      geometry = Partition[Flatten[h5Read[checkpoint, "/input/molecule/geometry"]], 3]/$bohrAngstrom;
-      charges = Flatten[h5Read[checkpoint, "/input/molecule/nuc_charge"]];
+      geomRaw = h5Read[checkpoint, "/input/molecule/geometry"];
+      chargesRaw = h5Read[checkpoint, "/input/molecule/nuc_charge"];
+      If[MissingQ[geomRaw] || MissingQ[chargesRaw],
+        refuse["unsupported", "native_geometry", "checkpoint lacks " <> If[MissingQ[geomRaw], "/input/molecule/geometry", "/input/molecule/nuc_charge"]]];
+      If[Mod[Length[Flatten[{geomRaw}]], 3] =!= 0, refuse["fail", "native_geometry", "checkpoint molecule geometry length is not a multiple of 3"]];
+      geometry = Partition[Flatten[{geomRaw}], 3]/$bohrAngstrom;
+      charges = Flatten[{chargesRaw}];
       If[Length[geometry] =!= Length[charges], refuse["fail", "native_geometry", "checkpoint molecule geometry and charges disagree"]];
       aligned = qtaimDiracSCFAlignGeometry[geometry, Partition[lg["center"], 3]];
       If[aligned === $Failed, refuse["unsupported", "native_geometry", "unsupported geometry/basis-center alignment"]];
