@@ -53,7 +53,7 @@ left near the bifurcation is finding 4); with 10 points across the strip as well
 or a pair, with the difference in `qti_error`) and refine or report unresolved; add a large-displacement case with a
 reference to the tests.
 
-    cd /home/ecbrown/.cache/qtaim-180/review/item6/mine && ./judge p:gatea-gauss 20 1000000
+    cd ~/.cache/qtaim-180/review/item6/mine && ./judge p:gatea-gauss 20 1000000
 
 ### 2. A perturbation that breaks the axis is accepted
 
@@ -134,7 +134,7 @@ beyond reading it; the refused topologies; anything of the toy after adc80b4.
 
 ## Reproducing
 
-`/home/ecbrown/.cache/qtaim-180/review/item6/`: `src/` (export), `build/integrator`, `build/fma`
+`~/.cache/qtaim-180/review/item6/`: `src/` (export), `build/integrator`, `build/fma`
 (`-DQTI_FP_CONTRACT=fast -DCMAKE_C_FLAGS=-march=native`), `patched/` and `trip/` (my copies), `mine/` (`judge.c`,
 `third6.c`, `nonaxial.c`, `nonaxial_es.c`, `trans.c`; logs `case*.log`, `est*.log`, `pre_*.log`, `fma*.log`,
 `trans*.log`, `nonaxial*.log`), `gatea_run.log`, `gatea_fma.log`, `gatea_extra.log`, `test_qti.log`.

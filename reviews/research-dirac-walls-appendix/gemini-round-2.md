@@ -12,7 +12,7 @@ I cannot run the Wolfram Language or C17 scripts (shell execution is prohibited 
 - **ASSUMPTIONS:**
   - Hartree atomic units ($\hbar = m_e = |e| = 1$), energy $E = \mathcal{E} - c^2$ from rest energy, real scalar potential $V$, standing region hypothesis $E + 2c^2 - V > 0$ ([research-dirac-walls.html]), Dirac–Pauli matrices $\beta = \mathrm{diag}(I_2, -I_2)$, $\alpha_k = \begin{pmatrix}0 & \sigma_k \\ \sigma_k & 0\end{pmatrix}$, $\Sigma_k = \mathrm{diag}(\sigma_k, \sigma_k)$, $\bar{\psi} = \psi^\dagger\beta$, $\sigma^{0k} = i\alpha_k$ (unstated on the page; required for [research-dirac-walls.html]), and $\varepsilon_{123} = +1$.
   - Variations $\delta^k F = \left.\frac{d^k}{d\lambda^k}F(\lambda)\right|_{\lambda=0}$, outward unit normal $\mathbf{n}$ on $\partial\Omega$, and first-order outward normal wall speed $h_1$.
-  - Tool constraint: `read_file` is the only file-reading tool available in this environment, requires an absolute path inside `/home/ecbrown/.cache/qtaim-180/agy-dirac2/in/`, and returns `path is a directory, not a file` on `checks` without enumerating directory entries.
+  - Tool constraint: `read_file` is the only file-reading tool available in this environment, requires an absolute path inside `~/.cache/qtaim-180/agy-dirac2/in/`, and returns `path is a directory, not a file` on `checks` without enumerating directory entries.
 
 - **PLAN:**
   1. Audit every finding from [earlier-review.md] against the revised [research-dirac-walls.html] by independent derivation (including the exact leading asymptotic radius of the inner $2p_{1/2}$ zero-flux sphere).

@@ -110,7 +110,7 @@ Replace `The chemical Lagrangian, written ℒ<sub>chem</sub>, stands for the equ
 ## Au4 paragraph
 
 - Identical to the paragraph in `before-tribute.html`.
-- Checked against `/home/ecbrown/src/au4-scratch`: PBE (`dft/au4_x2c_au4.h5`) has 8 spacings below 1e-10 hartree among 24 valence levels, including the active pair. Average-of-configuration runs: final gradients 7.96e-8 (`x2c_serial`), 7.09e-8 (`x2c`), 7.32e-8 (`fix_scf`); no valence spacing below 1e-6. SA-GASSCF converged after 0 macro iterations. Geometry (six edges 2.7500 A), basis, `.X2C .NOAMFI`, 312 closed plus 4 electrons in 8 spinors match the inputs.
+- Checked against `~/src/au4-scratch`: PBE (`dft/au4_x2c_au4.h5`) has 8 spacings below 1e-10 hartree among 24 valence levels, including the active pair. Average-of-configuration runs: final gradients 7.96e-8 (`x2c_serial`), 7.09e-8 (`x2c`), 7.32e-8 (`fix_scf`); no valence spacing below 1e-6. SA-GASSCF converged after 0 macro iterations. Geometry (six edges 2.7500 A), basis, `.X2C .NOAMFI`, 312 closed plus 4 electrons in 8 spinors match the inputs.
 - **Newer run `fix_scf`** (overlap selection `.OVLSEL .NODYNSEL`, started from the PBE checkpoint): converged in 50 iterations to the same energy (-76115.896914468 hartree, within about 1e-9) with the same splitting; `queue3.log` records "SYMMETRY CHECK FAILED: CI not started". The paragraph remains accurate (apart from E1), including "not reproduced with another code" and leaving stability open. The cause of the symmetry loss (solution or implementation) is not established, and the paragraph does not claim one.
 - Optional addition after "...without moving them. Both steps reported convergence.": `A later rerun from the same density-functional orbitals with overlap selection reached the same energy and the same splitting.`
 - `IAS_CONTROL_HANDOFF.md` still lists that rerun as the next step; it should be updated by its owner.
@@ -170,7 +170,7 @@ The labels are not all supported:
 
 ## 3. Au₄ case study
 
-Checked against `IAS_CONTROL_HANDOFF.md` ("Au4 SA-GASSCF X2C is NOT usable") and the DIRAC files in `/home/ecbrown/src/au4-scratch`.
+Checked against `IAS_CONTROL_HANDOFF.md` ("Au4 SA-GASSCF X2C is NOT usable") and the DIRAC files in `~/src/au4-scratch`.
 - PBE (`dft/au4_x2c_au4.h5`): valence doublets degenerate to below 1e-10 hartree, including the active pair. Confirmed.
 - The average-of-configuration SCF read its start orbitals from the PBE checkpoint (`x2c_serial/au4_serial_scf.out`) and converged after 46 iterations (gradient 7.96e-8); the restart in `x2c/` reports 7.09e-8.
 - `x2c/au4_cas44_x2c_au4.h5`, SCF eigenvalues: no near-exact valence doublet (smallest spacing 2.35e-4 hartree, which is the active pair); 2.33e-4 in the MCSCF set. Confirmed.

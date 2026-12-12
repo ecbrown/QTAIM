@@ -245,3 +245,20 @@ The reviewer's own account of what it checked in the final read (reported as giv
 - Message fit: The edited text fits the site message: the selector postulate remains with J0 in the nuclear rest frame; the action is not said to determine atoms; proposals stay marked as proposals;
 
 Run of the final read: Run 2026-12-11T23:26:32 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 21 s.
+
+## Cross-page sweep (2026-12-12), item 1: the HD⁺ basin populations
+
+- **Checked, no change:** the fixed-R finite-mass populations N_e(Ω_D) = 0.500340 and N_e(Ω_H) = 0.499658, and the raw closure −2.0×10⁻⁶, are verified against `site/assets/hdp-mass-ramp/mass_ramp.csv` (sha256 prefix 372059462e2b73ee), the rows for HD⁺ at λ = 1.0. N = 36: N_right = 0.5003397263576397, N_H = 0.4996582837926859, raw_closure_e = −1.98985×10⁻⁶. N = 40: 0.5003397198476903 and 0.4996582903027785. The rounded values are those of the page. The value 0.5003419467 that an earlier reader found in the recheck's `hdp.json` (`tools/horizon-recheck-2026-12-05/work/hdp.json` of the rfwb tree, commit 5b9c3c4) is the first-order estimate in the mass perturbation, a different approximation; it prints as 0.500342.
+- **Status:** the earlier finding that these two populations had no data in the package is settled by the file above. The status in `site.json` is not changed.
+
+## Focused read of the sweep commits (2026-12-12)
+
+- **Reader:** Wolfram AI, gpt-5.4 through Wolfram AI Access (LLMSynthesize, review server, Wolfram Language 15.0.1), 2026-12-12; one package for each group of sweeps. Packages and reports: `build/review-packages/sweep-2026-12-12/` (git-ignored; folders `round1` to `round4`, `reports`). No package carried a personal name, an e-mail address, a home path, the approvals file or `STATE.md` (scan: 0 hits). Codex was not called (quota until 2026-12-18 22:23).
+- **Scope:** the change of each sweep in its context (word-level difference of the page text), the passages of the whole site on the same subject (coverage lists), and the rule the change must meet. This is not a full read of the page: the earlier reads in this record stand for the text that these changes did not touch. A round counts as read only for the text of its package.
+- **Commits read:** none (the page text was not changed by sweep 1).
+- **Rounds and findings:**
+  - **Package P1 (sweep 1, one round, run 01:10): PASS, no blocking finding.** The page text was not changed. The reader confirmed the HD⁺ populations 0.500340 and 0.499658 against the mass-ramp table (λ = 1, N = 36 and N = 40) and that 0.5003419467 is the first-order estimate of `hdp.json`.
+- **Final state:** The page text was not changed by sweep 1, so there is no change of this page to read; the status in `site.json` is not changed here.
+- **sha256 of the page after the last commit read:** `abcc2af04e50ea60cc43f65677d1877c8dab9a642061e99a02d452df33a0a27b`.
+- **sha256 of the prompt of each round:** P1: `734bb04c3d6845fb051751af05df158fcfc6e5eca46889d45ba714f57dd344cc`.
+- **Could not check:** The reader could not run code, open links or read files that the package did not inline. The reader could not open the research checkout; the files that carry the values were inlined, and their sha256 prefixes are in the entry above.

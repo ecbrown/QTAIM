@@ -11,7 +11,7 @@
 
 ## 2. Findings & Remediation (`698e6b2`)
 
-- Stripped duplicate `<meta>` tags in `h2p-localize.html`, replaced unverified placeholders with verified citations (`Kling et al., Science 312, 246, 2006 [abstract]`, `Kosloff et al., Chem. Phys. 139, 201, 1989 [record]`, `Rabitz et al., Science 288, 824, 2000 [record]`, `Serban, Werschnik & Gross, Phys. Rev. A 71, 053810, 2005 [read]`), cleaned `#footer` worker count text, and rebuilt `scene-localize.json` cleanly at `698e6b2` without `(Eric: a fluence sweep)` or `6e28657-dirty`.
+- Stripped duplicate `<meta>` tags in `h2p-localize.html`, replaced unverified placeholders with verified citations (`Kling et al., Science 312, 246, 2006 [abstract]`, `Kosloff et al., Chem. Phys. 139, 201, 1989 [record]`, `Rabitz et al., Science 288, 824, 2000 [record]`, `Serban, Werschnik & Gross, Phys. Rev. A 71, 053810, 2005 [read]`), cleaned `#footer` worker count text, and rebuilt `scene-localize.json` cleanly at `698e6b2` without `(the maintainer: a fluence sweep)` or `6e28657-dirty`.
 
 ## Realignment (2026-12-11)
 

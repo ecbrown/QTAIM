@@ -19,7 +19,7 @@ No release blocking finding reproduced in the changed code.
 - The diffuse Slater comparison stayed covered at the tested radii and targets: the worst true-error/estimate ratio was about **0.50**. At radius 650 the default response was unresolved; the looser targets and radius 750 returned `QTI_OK` with errors below their estimates.
 - The custom adversarial probe passed under AddressSanitizer and UndefinedBehaviorSanitizer with leak detection disabled. LeakSanitizer itself exited because it does not work under this runner’s ptrace setup.
 
-Relevant checks are in [qti_response.c](/home/ecbrown/.claude/jobs/734d3d4a/tmp/int-codex/dev/integrator/qti_response.c:119), [qti_toy.c](/home/ecbrown/.claude/jobs/734d3d4a/tmp/int-codex/dev/integrator/gatea/qti_toy.c:209), and [qti_util.c](/home/ecbrown/.claude/jobs/734d3d4a/tmp/int-codex/dev/integrator/qti_util.c:140).
+Relevant checks are in [qti_response.c](dev/integrator/qti_response.c:119), [qti_toy.c](dev/integrator/gatea/qti_toy.c:209), and [qti_util.c](dev/integrator/qti_util.c:140).
 
 One make warning appeared while the two `-j2` builds ran concurrently: `jobserver mkfifo ... File exists`. Both builds completed; there were no compiler warnings or test failures.
 

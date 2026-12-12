@@ -22,7 +22,7 @@ and its balance check cannot see a wrong surface.
 | 6 | medium | no error estimate and no status; every cap and the depth limit are silent |
 | 7 | low | the exact reference shares its quadrature with the methods; the file does not compile as strict C17 |
 
-Paths below are under `/home/ecbrown/.cache/qtaim-180/review/item2/mine/`. `hp2d_probe.c` is a copy of the prototype with
+Paths below are under `~/.cache/qtaim-180/review/item2/mine/`. `hp2d_probe.c` is a copy of the prototype with
 counters, a switch for exact crossings (all roots of the quintic ray condition on each Hermite piece) and a switch
 that moves the traced curve; `exact.c` computes the region integral and the flux of grad f in `__float128` with its own
 quadrature.
@@ -114,7 +114,7 @@ commit's toy take under 0.2 s each.
 
 ## Commands
 
-    cd /home/ecbrown/.cache/qtaim-180/review/item2      # src/ is `git archive 0a46166 dev/hp`
+    cd ~/.cache/qtaim-180/review/item2      # src/ is `git archive 0a46166 dev/hp`
     cd mine
     gcc -O2 ../src/dev/hp/hp2d.c -o hp2d_gcc -lm && timeout 600 ./hp2d_gcc
     gcc -O2 -std=gnu17 exact.c -o exact -lquadmath -lm && ./exact 16 [A k B]

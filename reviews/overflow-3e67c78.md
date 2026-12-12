@@ -191,7 +191,7 @@ bf5aa9a did not build). Wolfram tests were read, not run.
   `reviews/macos-1.7.0.md` and the CMake and script changes (not run on macOS here). The MSVC sentence is unverified
   (see above); a Windows build of the final commit should be recorded before the tag.
 - The full test suite was not run by this reviewer.
-- **Not reviewed:** uncommitted changes in `/home/ecbrown/src/QTAIM-161` (`README.md`, `include/QTAIM.h`,
+- **Not reviewed:** uncommitted changes in `~/src/QTAIM-161` (`README.md`, `include/QTAIM.h`,
   `src/QTAIM.c`, `src/qtaim_basin.c`, `src/qtaim_internal.h`, `tests/test_density_basins.c`, two Wolfram files and two
   new data files).
 

@@ -299,7 +299,7 @@ the whole block. Keys not named stay as they are.
 
 ## Probes
 
-`/run/media/ecbrown/ssd4t/ecbrown/lean-review2/scratch/P1.lean` (entries 13, 14) and `P2.lean` (entries 3, 6), compiled
+`lean-review2/scratch/P1.lean` (entries 13, 14) and `P2.lean` (entries 3, 6), compiled
 with `../run.sh` against a copy of the built `.olean` files, two Lean threads, `nice -n 15`. The final logs show no
 error; every `#print axioms` lists only `propext`, `Classical.choice`, `Quot.sound`. They are evidence for this review
 only: not part of the library and not through `Check.lean`.

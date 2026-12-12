@@ -12,7 +12,7 @@ I cannot run the Wolfram Language or C17 check scripts (shell execution is prohi
 - **ASSUMPTIONS:**
   - Hartree atomic units ($\hbar = m_e = |e| = 1$), energy $E = \mathcal{E} - c^2$ measured from the rest energy, real scalar potential $V$, standing region hypothesis $E + 2c^2 - V > 0$ ([research-dirac-walls.html]), Dirac–Pauli matrices $\beta = \mathrm{diag}(I_2, -I_2)$, $\alpha_k = \begin{pmatrix}0 & \sigma_k \\ \sigma_k & 0\end{pmatrix}$, $\Sigma_k = \mathrm{diag}(\sigma_k, \sigma_k)$, $\bar{\psi} = \psi^\dagger\beta$, $\sigma^{0k} = i\alpha_k$ ([line 120]), and $\varepsilon_{123} = +1$.
   - Variational derivatives $\delta^k F = \left.\frac{d^k}{d\lambda^k}F(\lambda)\right|_{\lambda=0}$, outward unit normal $\mathbf{n}$ on $\partial\Omega$, and outward first-order normal wall speed $h_1$.
-  - Tool constraint: `read_file` is the only file-reading tool available in this session; it requires paths inside `/home/ecbrown/.cache/qtaim-180/agy-dirac3/in/` and cannot enumerate directory entries inside `checks/` without shell commands.
+  - Tool constraint: `read_file` is the only file-reading tool available in this session; it requires paths inside `~/.cache/qtaim-180/agy-dirac3/in/` and cannot enumerate directory entries inside `checks/` without shell commands.
 
 - **PLAN:**
   1. Re-derive each of the seven defects from [earlier-review.md] and check whether the built page states each truthfully (`PASS`/`FAIL` per item).

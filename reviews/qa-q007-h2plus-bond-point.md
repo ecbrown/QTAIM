@@ -338,7 +338,7 @@ Bibliographic records were checked by web search or Crossref; no text was read f
 - The page parses with `xml.etree.ElementTree`. No `!`, no backticks, no `mathvariant="bold"`, no `var(` or `rgb(`;
   SVG paints are `#rrggbb` or `none`; 133 ids, none duplicated, no dangling fragment reference; each figure has an
   `aria-label`. Calligraphic ℒ_BO is used.
-- The forbidden strings configured in the `CONVENTIONS.md` JSON block (`claude.ai`, `Eric`, `DMN`, `Proper IQA`) are absent from the page. The curly-quoted phrases are the
+- The forbidden strings configured in the `CONVENTIONS.md` JSON block (`claude.ai`, the maintainer's first name, `DMN`, `Proper IQA`) are absent from the page. The curly-quoted phrases are the
   page's own wording of the question, not quotations of a person. The opening is a neutral question. The site was not
   built for this review.
 - Links: `bg-critical-points`, `h2p-tunnelling`, `h2p-r`, `hdp-mass-ramp`, `h2p-nonbo`, `qa-rhf-dissociation` are slugs

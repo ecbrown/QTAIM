@@ -1,6 +1,6 @@
 # Adjudication of the Gemini review of research-dirac-walls.html
 
-Date 2026-12-05. Page, review, prior files and checks read in `/home/ecbrown/.cache/qtaim-180/agy-dirac/`. Nothing edited
+Date 2026-12-05. Page, review, prior files and checks read in `~/.cache/qtaim-180/agy-dirac/`. Nothing edited
 but this file. Numerical checks: plain Python (float64, closed-form Dirac-Coulomb radial functions copied from
 `in/checks/tools/research/dirac_second/hydrogen.wl`, c = 137.035999084), script appended at the end, one core-pinned
 run. No Wolfram run, no network, no git.
@@ -352,8 +352,8 @@ for Z in (1,80):
 
 # Round 2
 
-Date 2026-12-05. Corrected page `/home/ecbrown/.cache/qtaim-180/agy-dirac2/in/research-dirac-walls.html`, re-review
-`/home/ecbrown/.cache/qtaim-180/agy-dirac2/report.md`. No new numerical run was needed: each item is settled by a short
+Date 2026-12-05. Corrected page `~/.cache/qtaim-180/agy-dirac2/in/research-dirac-walls.html`, re-review
+`~/.cache/qtaim-180/agy-dirac2/report.md`. No new numerical run was needed: each item is settled by a short
 derivation or by the page's own check files (read, not rerun). None of the seven changes a number on the page.
 
 | # | defect | verdict |
@@ -538,8 +538,8 @@ has the merit that its density goes to Schrödinger–Pauli’s for every positi
 
 # Round 3
 
-Date 2026-12-05. Built page `/home/ecbrown/.cache/qtaim-180/agy-dirac3/in/research-dirac-walls.html`, review
-`/home/ecbrown/.cache/qtaim-180/agy-dirac3/report.md`. Derivations only; no new numerical run. Verdicts are strict in
+Date 2026-12-05. Built page `~/.cache/qtaim-180/agy-dirac3/in/research-dirac-walls.html`, review
+`~/.cache/qtaim-180/agy-dirac3/report.md`. Derivations only; no new numerical run. Verdicts are strict in
 both directions: "wording" means the page was already true under its own definitions.
 
 | item | verdict |
@@ -700,7 +700,7 @@ new:
 
 # Final read
 
-Date 2026-12-05. Built page `/home/ecbrown/.cache/qtaim-180/agy-dirac4/research-dirac-walls.built.html`, read whole,
+Date 2026-12-05. Built page `~/.cache/qtaim-180/agy-dirac4/research-dirac-walls.built.html`, read whole,
 section 8 first and cell by cell.
 
 ## Verdict: SOUND, with three small labelling and rounding corrections below

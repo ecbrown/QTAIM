@@ -28,7 +28,7 @@ a gate A number. Findings 1 and 2 bear on what the gate can claim; the rest are 
 | 7 | low | the swept part of M at u_s = 0 has 9 good digits; the table prints 16 |
 | 8 | low (rule) | the tests' quadrature and the reference share one Gauss-Legendre routine |
 
-Paths below are under `/home/ecbrown/.cache/qtaim-180/review/item1/`.
+Paths below are under `~/.cache/qtaim-180/review/item1/`.
 
 ### 1. What the presets leave untested
 
@@ -157,7 +157,7 @@ consistent at a lower load (0.36 to 6.3 us).
 
 ## Commands
 
-    cd /home/ecbrown/.cache/qtaim-180/review/item1
+    cd ~/.cache/qtaim-180/review/item1
     cmake -S src/dev/toylc -B build && cmake --build build -j 2 && ctest --test-dir build
     cd mine
     gcc -O2 -std=gnu17 -fcx-limited-range -I ../src/dev/toylc/ref third.c compare.c \
@@ -220,7 +220,7 @@ where the perturbed surface exists: Newton from the linear guess overshoots. Saf
 The static-field, magnetic and drive dials and the higher jets (the jets are the subject of a separate item); the
 quadrature normalisation; clang, Windows, macOS.
 
-Paths: `/home/ecbrown/.cache/qtaim-180/review/item1b/` (`src/` is `git archive adc80b4 dev/toylc include`; `mine/`
+Paths: `~/.cache/qtaim-180/review/item1b/` (`src/` is `git archive adc80b4 dev/toylc include`; `mine/`
 holds `compare`, `toycmp`, `refuse`, `probe2`, `probe3`, `fr2new`, `fr2old`, `fr4`, `q599old`, `q599new`).
 
 ## Re-check at b30cb62 (the refusal of Gaussians far apart)
@@ -242,6 +242,6 @@ Read: the change to `gauss_maximum` and its new tests. Verdict: **PASS**.
 * At `4 alpha d^2` = 4e4 the midplane density underflows quad precision too; I did not compare there beyond their own
   one-centre test.
 
-Reproducing: `/home/ecbrown/.cache/qtaim-180/review/item8/mine/` (`refdump.c`, `toydump.c`, `farcmp.c`, `farshift.c`,
+Reproducing: `~/.cache/qtaim-180/review/item8/mine/` (`refdump.c`, `toydump.c`, `farcmp.c`, `farshift.c`,
 `far.c`; logs `fr4_new.log`, `far.log`, `farcmp.log`, `farshift.log`) with the earlier `fr2.c` and `fr4.c` of
 `item1b/mine`.
