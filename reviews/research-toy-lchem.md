@@ -54,7 +54,7 @@ Changes: "QTAIM" became "AIM" in the title, the eyebrow, the h1, the heading "AI
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The status is left for the coordinator to set at merge.
+**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The page changed after this round, by the edits that followed the Codex review below; the final page has sha256 `b900a25499af88e38aa22b3b8ff533656c748aaab20e6b6f8654d299ff286a64`. The status is left for the coordinator to set at merge.
 
 The final round read the page with sha256 `4fa2ff20877ac8c6c1cdecb27e3b12409f5656b89f5d54063ede8eddd6d12757`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `8fc3e36af588ba07370902fb47f32540146b56395e267755d1b84919d45e1b58`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 1 (the first prompt; item 7, that what the package lacks is a limit of the review and not a finding against the page, was added for later runs). Both rounds ran under the first prompt.
 
@@ -88,3 +88,53 @@ The reviewer's own account of what it checked in the final round (reported as gi
 - Message fit: The page fits the stated Message: it treats the calculation as supplying fields, it does not claim that an action defines the atoms, it states the selector postulate (J0 in the nuclear rest frame) and cites the determination theorem, and it reports closure and L(Ω) as computed.
 
 Run of the final round: Run 2026-12-11T22:03:05 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 76 s.
+
+## Full review (2026-12-11): Codex gpt-6-astra ultra
+
+**Rounds: 3. Final verdict: CHANGES REQUIRED.** The page changed after the last round, by the edits made in response to its findings; the final page has sha256 `b900a25499af88e38aa22b3b8ff533656c748aaab20e6b6f8654d299ff286a64`. Of the three blocking findings of round 3, one was applied to the page; the other two concern the pinned scripts of the page and the registered figure (the label of the moving-surface statistic of page-sections.js, and the spelling and terminology of the accessible text and of the strings of page-core.js, page-sections.js and page-explorer.js). They are reported to the coordinator for the owner of the toy. The page was not read again after the edits. The status is left for the coordinator to set at merge.
+
+The maintainer decided on 2026-12-11 that every page whose mathematics changed gets a Codex review. Codex (model gpt-6-astra, reasoning effort ultra, read-only sandbox) read a snapshot of the full package of the page (the page and the page before the realignment, the word diff, the glossary, the register, the determination theorem, the standards, the linked pages and the assets, if any), with the original full-review prompt of the realignment (the prompt of the Gemini review) and a block that asks for an independent re-derivation of the mathematics, of the numbers against the data and of the citations. The outputs, the prompts and the snapshots are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/codex-out/`.
+
+- Round 1 read the page with sha256 `4fa2ff20877ac8c6c1cdecb27e3b12409f5656b89f5d54063ede8eddd6d12757` (finished 2026-12-11 22:32; prompt sha256 `2d3e6857d37850eda7809f9b3c33c60acb3d0592478d59f8c84aff8f3cbc49ab`).
+- Round 2 read the page with sha256 `39b711c0720fe2bd0b32757b159875e2f1341c53420d7234a9031bef024fe6e0` (finished 2026-12-11 22:51; prompt sha256 `c6f1e355e9996fac82d0abf6b9c802e44f772479d7efd39285f9c7dd06ec5f7b`).
+- Round 3 read the page with sha256 `0d1b4475507dea173106bbfffb0c1ce8734bdb5ddb440feec124bd73f7fef9f9` (finished 2026-12-11 23:02; prompt sha256 `ddeaef241eefad54479f31850abae4b5b296a2521abac79d0ba2bc0af761b246`).
+
+Findings and dispositions:
+
+- **Round 1: CHANGES REQUIRED.**
+  1. BLOCKING. An atom is not restricted to a nucleus: it is an attractor with its basin, at a nucleus or elsewhere. *Disposition:* Applied.
+  2. BLOCKING. The Hessian classification of critical points needs an existing, nondegenerate Hessian. *Disposition:* Applied.
+  3. BLOCKING. Decay alone does not give the Poincare-Hopf relation; it needs a smooth density with finitely many nondegenerate critical points inside an enclosing sphere with inward gradient. *Disposition:* Applied.
+  4. BLOCKING. The quantum-nuclei description confuses an input Gaussian weight with the resulting nuclear distribution; the joint density is the product of the weight and the unnormalized clamped electronic density, normalized once (the reviewer reproduced the module's joint normalization 3.0046616493887868 against the clamped norm 2.997258055528148 at the mean separation). *Disposition:* Applied, in the words of the reviewer (two sentences).
+  5. BLOCKING. The spin convention of the contact energy is inconsistent: the displayed epsilon is the negative of the contact-energy expectation with the electron spin parallel to the proton moment. *Disposition:* Applied, in the words of the reviewer. The page's own interactive table labels the second quantity "aligned spins (moments opposed)", which agrees.
+  6. BLOCKING. The swept-region contribution is signed (volume added minus volume removed). *Disposition:* Applied.
+  7. ADVISORY. The multicomponent field is preserved by averaging the full joint density with its proton-exchanged copy, not by symmetrizing only the nuclear weight. *Disposition:* Applied, keeping the page's statement that the distribution of R is not symmetrized.
+  8. ADVISORY. The Gaussian basin integrals contain exponential boundary terms as well as error functions. *Disposition:* Applied.
+  9. ADVISORY. British spellings in the strings of the page scripts (normalisation, coloured, centre). *Disposition:* Not applied. The scripts are pinned by hash in PROVENANCE.txt; this is the list the realignment record already gives.
+  10. ADVISORY. Some labels remain outside the prescribed terminology ("dividing surface"). *Disposition:* Applied to the one sentence in the HTML. The strings of the scripts and the accessibility text of the registered figure are left.
+  11. ADVISORY. The accessible description of the registered figure claims a coordinate that is not drawn. *Disposition:* Not applied: the figure is registered by hash.
+- **Round 2: CHANGES REQUIRED.**
+  1. BLOCKING. Both current plots of the page script draw no streamlines at zero magnetic field although the spin part of the current is nonzero there (a defect of assets/page-sections.js). *Disposition:* Not applied. The script is pinned by hash in PROVENANCE.txt and is not part of this realignment; the defect is reported to the coordinator for the owner of the toy.
+  2. BLOCKING. The explorer labels two nuclear points of the finite-c Slater pair "maximum (cusp)" with J0 = NaN and counts them (a defect of assets/page-explorer.js). *Disposition:* Not applied, for the same reason; reported.
+  3. ADVISORY. The moving-surface diagnostic of the script is a sampled estimate with normals from the drawn curve (0.17578 against 0.17654). *Disposition:* Not applied: generated text of a pinned script; reported.
+  4. ADVISORY. American spelling in the accessibility text and the generated content (centre, normalisation, coloured, Polarisation). *Disposition:* Not applied: the occurrences are in the pinned scripts and in the registered figure; the HTML text has none.
+  5. ADVISORY. A comma joins two sentences in the revised paragraph on the exchange of the protons. *Disposition:* Applied (an error of the author's replacement of round 1).
+- **Round 3: CHANGES REQUIRED.**
+  1. BLOCKING. The counting statement of the density floor lacks the hypotheses of compactness of the region above the floor and of a regular value (a smooth positive integrable density without critical points and with contractible superlevel sets gives an alternating count of zero, not one). *Disposition:* Applied, in the words of the reviewer.
+  2. BLOCKING. The moving-surface statistic of the script is labeled as the largest normal-gradient residual of the carried surface, but its normals are estimated from the drawn curve (0.17578 at t = 0.4 against 0.17654 from the analytic normal). *Disposition:* Not applied: the text is generated by a script that is pinned by hash in PROVENANCE.txt. Reported; the reviewer's replacement of the label is "largest sampled |n.grad J0| / |grad J0|, with n estimated from the drawn curve".
+  3. BLOCKING. American spelling and terminology remain inconsistent in the accessible description of the registered figure ("two-centre", "dividing surface") and in rendered strings of page-core.js, page-sections.js and page-explorer.js ("centre x", "Polarisation coefficient", "normalisation", "centre of mass", "coloured by basin", "dividing surface"). *Disposition:* Not applied: the registered figure and the pinned scripts are not changed by this realignment. Reported with the reviewer's list of replacements.
+  4. ADVISORY. The statement that for the two test states the arguments above show there are no other critical points exceeds the argument printed above it (the Gaussian argument excludes off-axis points only). *Disposition:* Applied, in the words of the reviewer. The banner of the section now says that two of its sentences were corrected afterwards.
+  5. ADVISORY. The finite-speed Slater statement should name the two-center state: an isolated Slater function has a direction-independent limit at its nucleus. *Disposition:* Applied, in the words of the reviewer.
+
+What the reviewer could not check in the last round (its own list, shortened):
+- Numbers whose primary supporting material is absent: CODATA constants against their publications; historical review dates and results; private commit identities; compiler/build-history claims; the claimed identity of the density floor with the library default.
+- Remaining generated numbers: every explorer configuration, derivative-error table, basin-map count, isosurface, timing result and slider position was not independently recomputed. Native/WebAssembly agreement establishes implementation parity, not independent numerical correctness.
+- Citations: the primary Bader and Goli–Shahbazian texts are absent. Their substantive support could not be verified from full texts; the existing provenance tags appropriately limit their status.
+- Links and interface: the research and ladder indexes are absent from this package. Browser rendering, interactive controls and cross-browser behavior were not exercised.
+
+What the reviewer reports as checked in the last round (reported as given; the author did not verify it):
+- Mathematics: independently re-derived the density/current formulas, Gaussian and Slater surfaces, moment integrals, contact-energy sign and prefactor, signed swept-region identity, electric-field shift, transport identity, harmonic widths and proton-exchange statement; qualifications are identified above.
+- Numbers: all 471 digit-containing tokens match the old page; independent calculations agree with both states’ populations, moments and tiny changes, the electric-field result, moving crossings, magnetic-current samples and selected quantum densities; all 11,365 native/WebAssembly comparisons pass.
+- Citations: all sixteen local anchors resolve; supplied asset targets exist; the linked spacetime page supports its description as an earlier moving-density test bed.
+- Writing rules: XML-fragment parsing passes; no prohibited exclamation marks, backticks, bold MathML variants or AI names were found; remaining spelling and terminology defects are listed above.
+- Message fit: the nuclear-rest-frame selector and non-nuclear attractors agree with the glossary and register; no action-based atom-selection claim appears; the toy’s physical limitations remain explicit.
