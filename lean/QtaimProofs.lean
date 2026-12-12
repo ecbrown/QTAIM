@@ -147,3 +147,4 @@ import QtaimProofs.SurfaceLawConserved
 import QtaimProofs.AimCurvedGauss
 import QtaimProofs.AimLiouvilleFlow
 import QtaimProofs.SurfaceLawJacobian
+import QtaimProofs.Gchem
