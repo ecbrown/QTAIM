@@ -4,7 +4,7 @@
 <header class="art-head">
   <div class="eyebrow">Essays · Scope &amp; Boundaries</div>
   <h1>What lies outside the chemical Lagrangian — and what is the path back?</h1>
-  <p class="lede">Which physical phenomena live inside ℒ<sub>chem</sub>, and which higher-energy or weaker effects sit deliberately outside it, each with a controlled route back when precision spectroscopy demands it?</p>
+  <p class="lede">Which physical phenomena live inside ℒ<sub>chem</sub>, and which higher-energy or weaker effects sit deliberately outside it, each with a controlled route back when precision spectroscopy demands it? And, looking the other way, does the principle that selects atoms in molecules reach the sectors of the Standard Model that the chemical Lagrangian leaves out?</p>
 </header>
 
 <section class="prose-sec">
@@ -34,6 +34,79 @@
       </tbody>
     </table>
   </div>
+</section>
+
+<section class="prose-sec">
+  <h2>3. The same question for the whole Standard Model</h2>
+  <p>The principle works in the second-order matter sectors considered here, where the fields carry a Hermitian gauge connection and admit a nonnegative density for the amplitude test: the Higgs doublet, charged spin-0 particles, and the two-component (Pauli) form of electrons and muons. In those sectors the gauge potentials cancel from the amplitude channel, whatever the gauge group, and the boundary condition is the same zero-flux condition as for atoms. It does not work, at least not in the same form, for first-order fermion actions, for the gauge fields themselves, for charges that are not gauge singlets, or for confined quarks. Each failure is specific and says something about what an atom needs.</p>
+  <p>Sections 3 to 9 were added after this page was first reviewed and are now under review. The algebraic identities are checked in Lean. The field-theory statements are argued from the standard Lagrangian and are marked as such. The derivation is recorded in <code>concordance/lsm-regional-action.md</code> in the repository.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>4. The test, in three lines</h2>
+  <p>The <a href="../first-principles/">First Principles</a> page reduces the definition of an atom in a molecule to three axioms. K1: the fields obey a local law, and for every region the action gives balance laws with every surface term kept. K2: a region carries a nonnegative kinetic energy, which fixes the kinetic density to the gradient form. K3: an atom is a region whose regional action is closed under every local real rescaling of the field amplitude, δψ = εψ with ε an arbitrary real function, while the phase may still carry current across the boundary. For one-particle matter the closure condition is <math display="inline"><mrow><mo>∇</mo><mi>ρ</mi><mo>·</mo><mi mathvariant="bold">n</mi><mo>=</mo><mn>0</mn></mrow></math> on the boundary.</p>
+  <p>The test applied to any sector of the Standard Model is therefore concrete: write the regional action, vary the matter field by a local amplitude rescaling, and ask what is left on the boundary.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>5. Where the same principle derives an open subsystem</h2>
+  <h3>5.1 Any matter multiplet with a Hermitian connection</h3>
+  <p>Let Φ be a multiplet in a unitary representation of SU(3)<sub>c</sub> × SU(2)<sub>L</sub> × U(1)<sub>Y</sub>. The connection acting on it is a sum of gluon, weak and hypercharge potentials contracted with Hermitian generators, so it is Hermitian. In a second-order kinetic term, the amplitude variation δΦ = εΦ gives the boundary integrand ε ∂<sub>μ</sub>(Φ†Φ), because the connection cancels from the combination ⟨Φ, D<sub>μ</sub>Φ⟩ + ⟨D<sub>μ</sub>Φ, Φ⟩. Lean checks this for any complex inner-product space and any Hermitian connection component (<code>nonabelian_gauge_cancels</code> and <code>nonabelian_scaling_channel</code>, approved). A local gauge rotation leaves Φ†Φ unchanged, and the corresponding channel term has the stated algebraic form (<code>nonabelian_gauge_preserves_density</code> and <code>nonabelian_gauge_channel</code>). This is the non-Abelian version of the step that removes the vector potential from the amplitude channel in the electron case.</p>
+  <h3>5.2 The Higgs doublet</h3>
+  <p>The Higgs sector is second order, its potential and Yukawa couplings have no derivatives of H and so add no boundary term, and ρ<sub>H</sub> = H†H is nonnegative, a Lorentz scalar, and gauge invariant. Applying K2 on a named slice to the family of kinetic densities that differ by a multiple of the Laplacian of ρ<sub>H</sub> forces the multiple to zero, by the same argument as for electrons. K3 then gives <math display="inline"><mrow><mo>∇</mo><mo>(</mo><msup><mi>H</mi><mo>†</mo></msup><mi>H</mi><mo>)</mo><mo>·</mo><mi mathvariant="bold">n</mi><mo>=</mo><mn>0</mn></mrow></math> on a fixed boundary in a stationary state. The vacuum value H†H = v²/2 is constant, so the density has no critical points in empty space; atoms of the Higgs field need localized sources or a periodic cell. This is argued, not proved in Lean.</p>
+  <h3>5.3 Charged spin-0 matter</h3>
+  <p>Pions, kaons and charged spin-0 nuclei in a Klein–Gordon description have the same structure as the Higgs doublet with an Abelian connection. There is no empty channel and no competition between several candidate densities, because φ†φ is a nonnegative Lorentz scalar. For a minimally coupled complex Klein–Gordon field in a time-independent scalar potential, with stationary form φ(x, t) = e<sup>−iEt</sup>φ(x) and no spatial vector potential, the conserved charge density is proportional to 2(E − qΦ)φ†φ, which differs from φ†φ by a position-dependent factor; the amplitude channel selects the surfaces of φ†φ, and the two agree up to a constant only in the nonrelativistic limit.</p>
+  <h3>5.4 The weak force at chemical energies</h3>
+  <p>Integrating out the Z boson leaves a contact term between the electron and the nucleus. In the two-component form its boundary vector under δψ = εψ is proportional to ⟨ψ, σψ⟩ − ⟨σψ, ψ⟩, which is zero for Hermitian σ (<code>pauli_pv_amplitude_cancels</code>). The parity-violating contact term therefore does not change the zero-flux surfaces selected in the two-component amplitude channel. Any atomic decomposition of the resulting energy shift would be taken over the same atoms, but that additivity is argued here, not derived.</p>
+</section>
+
+<section class="prose-sec">
+  <h2>6. Where it does not, and why</h2>
+  <ol>
+    <li><b>First-order fermion actions.</b> For the Hermitian-symmetrized first-order action ½[ψ̄ iγ<sup>μ</sup>D<sub>μ</sub>ψ − (D<sub>μ</sub>ψ̄) iγ<sup>μ</sup>ψ] the amplitude variation cancels identically, so no boundary condition results. This is the first-order Dirac amplitude-cancellation statement on the <a href="../first-principles/">First Principles</a> page. The quark and lepton fields of the Standard Model have a first-order kinetic action of this form: it is written for chiral fields before electroweak symmetry breaking and for massive Dirac fields after it. The electron case is reached through the two-component reduction at chemical energies, which is argued and not derived at all orders in 1/c; the four-component density ψ†ψ on a slice is Yellow on that page for this reason.</li>
+    <li><b>The gauge fields.</b> The on-shell gauge-field Lagrangian ½(E² − B²) is not zero, and the stress tensor of a non-null field is invertible, so a free-boundary variation of the field sector selects no region (the corresponding First Principles results on the Maxwell sector). The gauge fields are the field in which atoms sit, not a source of atoms. This holds for the gluons and the weak bosons as well as the photon. Locally the topological term is a total derivative, so in the regional variation it contributes only a boundary-form term; no claim is made here about its global effects in topologically nontrivial sectors.</li>
+    <li><b>Charges that are not gauge singlets.</b> Color and weak-isospin currents obey a covariant continuity equation, not an ordinary gauge-invariant one, so a regional non-singlet charge is representation dependent and is not a gauge-invariant observable. A regional population is gauge invariant only when it is built from a gauge-singlet current. In the Standard Model this excludes color and weak-isospin populations. At chemical energies, after electroweak symmetry breaking, electric charge is the relevant gauge-invariant Standard Model gauge charge for chemistry; conserved global singlet currents such as baryon and lepton number exist in the perturbative theory but play no role at chemical energies. In the chemical effective theory the electron sector also carries the conserved density J<sup>0</sup> = ψ†ψ, so the electron population of an atom is meaningful there.</li>
+    <li><b>Confinement.</b> Below the QCD scale, quarks cannot cross the boundary of a hadron. In bag-model descriptions of confinement, a free-boundary variation yields the bag condition, which makes the quark current across the boundary zero. In QCD itself, confinement means that quarks do not appear as open flux across a hadron boundary, but that statement is not derived here from the Standard Model Lagrangian alone. This reverses the openness required of an atom (mark M5): the principle describes closed hadrons, not open subsystems.</li>
+  </ol>
+</section>
+
+<section class="prose-sec">
+  <h2>7. Standing of each sector</h2>
+  <table>
+    <thead><tr><th>Sector</th><th>Order</th><th>Amplitude channel gives a surface</th><th>Nonnegative density</th><th>Open to charge transfer</th><th>Standing</th></tr></thead>
+    <tbody>
+      <tr><td>Higgs doublet, with sources or a periodic cell, static slice</td><td>2</td><td>✓</td><td>✓</td><td>✓ (gauge current)</td><td>Green, argued</td></tr>
+      <tr><td>Charged spin-0 particles (Klein–Gordon)</td><td>2</td><td>✓</td><td>✓</td><td>✓</td><td>Green, argued</td></tr>
+      <tr><td>Electrons and muons, two-component form</td><td>2</td><td>✓ (Lean, First Principles)</td><td>✓</td><td>✓</td><td>Green</td></tr>
+      <tr><td>Electroweak contact term in chiral molecules</td><td>0 or 1</td><td>✓ (term drops out)</td><td>✓</td><td>✓</td><td>Green, additive energy argued</td></tr>
+      <tr><td>Quarks and leptons, first-order action</td><td>1</td><td>✗ (empty)</td><td>✓ for ψ†ψ</td><td>✗ at first order</td><td>Fails the amplitude test</td></tr>
+      <tr><td>Gauge fields and topological term</td><td>2</td><td>✗</td><td>✗</td><td>n/a</td><td>Field sector</td></tr>
+      <tr><td>Confined hadrons</td><td>1</td><td>bag condition</td><td>✓</td><td>✗ (closed)</td><td>Closed, not an atom</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="prose-sec">
+  <h2>8. What the excluded sectors say about atoms in molecules</h2>
+  <ol>
+    <li><b>The selection is a second-order property.</b> The surfaces come from sectors with an amplitude channel. For electrons the channel is present in the Pauli form and empty in the symmetrized first-order Dirac form. An all-orders four-component derivation is the main open point of the principle, and the Standard Model shows that it is the generic case rather than an exception.</li>
+    <li><b>The gauge group does not matter for the surface.</b> The amplitude channel does not see the connection, so the same boundary condition appears for any compact gauge group. What the gauge group changes is which populations can be defined.</li>
+    <li><b>Only a gauge-invariant population built from a gauge-singlet current can serve as an atomic population in this framework.</b> In chemistry the relevant effective population is the electron-number population; together with the nuclear charge it determines the net electric charge of an atom. This is why atomic charges are meaningful and a color charge of a region is not.</li>
+    <li><b>The proper density is not a generally valid selector across the Standard Model.</b> For a four-component state of definite chirality, γ<sub>5</sub>ψ = ±ψ, both ρ<sub>S</sub> = ψ̄ψ and ρ<sub>P</sub> = iψ̄γ<sub>5</sub>ψ vanish, because ψ̄γ<sub>5</sub>ψ = ±ψ̄ψ and ψ̄ψ = 0 for such a state. The proper density √(ρ<sub>S</sub>² + ρ<sub>P</sub>²) is then zero everywhere, while ψ†ψ stays positive (<code>chiral_proper_density_vanishes</code>). Inside the chemical Lagrangian the proper density also fails to be differentiable on loci where the scalar and pseudoscalar densities vanish together. The slice density does not have either problem. On the First Principles page this appears as the conditional proper-density result.</li>
+    <li><b>Openness is a precondition.</b> An atom must exchange charge with its neighbors. Confined color charge does not, and the principle then describes closed objects. The definition of an atom presupposes an unconfined conserved charge.</li>
+  </ol>
+</section>
+
+<section class="prose-sec">
+  <h2>9. What this section does not show</h2>
+  <ul>
+    <li>It does not derive the chemical Lagrangian from the Standard Model Lagrangian by a matching calculation. The chemical Lagrangian rests on the scale ratios checked in section 2 above.</li>
+    <li>It does not claim that a no-pair projector or a cutoff at the Compton wavelength smooths the density. Finite nuclear charge removes the nuclear cusp.</li>
+    <li>It does not derive a zero-flux surface from the first-order four-component Dirac action.</li>
+    <li>The sector results for the Higgs field, spin-0 matter, the gauge fields and confinement are argued from the standard Lagrangians. Only the inner-product-space identities and the chiral density result are checked in Lean.</li>
+    <li>The derivation was supplied by an outside assistant and has not been reviewed independently.</li>
+  </ul>
+  <p>See also the <a href="../std-model/">test cases and molecular graphs</a> for the sectors above, the <a href="../first-principles/">First Principles</a> page for the axioms and the Lean statements, and the <a href="../lchem/">chemical Lagrangian roadmap</a>.</p>
 </section>
 
 <section class="refs">

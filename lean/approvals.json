@@ -1152,6 +1152,24 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
       "note": "Maintainer in chat, 2026-12-12: Standard Model / non-Abelian K3 Lean theorems."
+    },
+    "cf45214df4994d6b9c3d267fa3154d061df64aea203a5d4421591b0b719dee1b": {
+      "theorem": "QtaimProofs.pauli_pv_amplitude_cancels",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve theorems here and also any in item 3 imports\"."
+    },
+    "57faa3b6d3a6961e508629c28a823cfdebac26e7d541898b46857c9ce4c78d65": {
+      "theorem": "QtaimProofs.chiral_proper_density_vanishes",
+      "state": "approved",
+      "by": "maintainer (Eric Brown)",
+      "date": "2026-12-12",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "note": "Maintainer in chat, 2026-12-12: \"approve theorems here and also any in item 3 imports\"."
     }
   }
 }

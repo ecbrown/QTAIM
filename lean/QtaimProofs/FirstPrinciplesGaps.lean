@@ -1,5 +1,6 @@
 import Mathlib.Basic.Real.Basic
 import Mathlib.Basic.Complex.Basic
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic
 
 namespace QtaimProofs.FirstPrinciplesGaps
@@ -128,5 +129,79 @@ and the relativistic correction $\delta_c$ vanishes on the nonrelativistic slice
 theorem conditional_density_uniqueness (s rho delta_c : ℝ)
     (h_lim : s = rho + delta_c) (h_nr : delta_c = 0) : s = rho := by
   rw [h_lim, h_nr, add_zero]
+
+/-- **FP-02** (gauge invariance of the covariant derivative, one component).
+With `ψ' = e^{iχ} ψ`, `∂ψ' = e^{iχ}(∂ψ + i ∂χ ψ)` and `a' = a + ∂χ`, the covariant derivative
+`Dψ = ∂ψ - i a ψ` transforms by the phase alone: `Dψ' = e^{iχ} Dψ`. -/
+theorem covariant_derivative_gauge_covariant (chi dchi a : ℝ) (psi dpsi : ℂ) :
+    (Complex.exp (↑chi * Complex.I) * (dpsi + Complex.I * ↑dchi * psi)
+        - Complex.I * ↑(a + dchi) * (Complex.exp (↑chi * Complex.I) * psi))
+      = Complex.exp (↑chi * Complex.I) * (dpsi - Complex.I * ↑a * psi) := by
+  push_cast
+  ring
+
+/-- **FP-02** (the density and the current are gauge invariant): with `Dψ' = e^{iχ} Dψ`,
+both `|Dψ'|²` and `ψ'^* Dψ'` equal the unprimed quantities, so `G`, `ρ` and `j` do not change. -/
+theorem gauge_invariance_gradient_and_current (chi : ℝ) (psi Dpsi : ℂ) :
+    Complex.normSq (Complex.exp (↑chi * Complex.I) * Dpsi) = Complex.normSq Dpsi ∧
+    (starRingEnd ℂ) (Complex.exp (↑chi * Complex.I) * psi) * (Complex.exp (↑chi * Complex.I) * Dpsi)
+      = (starRingEnd ℂ) psi * Dpsi := by
+  have hu : (starRingEnd ℂ) (Complex.exp (↑chi * Complex.I)) * Complex.exp (↑chi * Complex.I) = 1 := by
+    rw [← Complex.exp_conj, ← Complex.exp_add]
+    simp [map_mul, Complex.conj_ofReal, Complex.conj_I]
+  refine ⟨?_, ?_⟩
+  · rw [map_mul, Complex.normSq_eq_norm_sq, Complex.norm_exp_ofReal_mul_I, one_pow, one_mul]
+  · calc (starRingEnd ℂ) (Complex.exp (↑chi * Complex.I) * psi) * (Complex.exp (↑chi * Complex.I) * Dpsi)
+        = ((starRingEnd ℂ) (Complex.exp (↑chi * Complex.I)) * Complex.exp (↑chi * Complex.I))
+            * ((starRingEnd ℂ) psi * Dpsi) := by rw [map_mul]; ring
+      _ = (starRingEnd ℂ) psi * Dpsi := by rw [hu, one_mul]
+
+/-! ### Bookkeeping lemmas
+
+The lemmas `closed_region_invariant_under_flow`, `on_shell_variation_reduces_to_boundary`,
+`divergence_shift_vanishes_on_zero_flux`, `closed_population_of_zero_flux`,
+`mag_current_flux_eq_cap_diff`, `conditional_density_uniqueness`, `slice_density_nonneg` and
+`density_coincides_when_current_vanishes` restate their hypotheses as their conclusions or are
+one-line arithmetic. They are **not** proofs of the claims FP-07, FP-09, FP-17, FP-25, FP-27,
+FP-31 and FP-39 and the page does not cite them. Real statements follow below. -/
+
+/-- Minkowski product with signature `(-,+,+,+)` on `ℝ⁴ = Fin 4 → ℝ`. -/
+def mink (x y : Fin 4 → ℝ) : ℝ := -(x 0 * y 0) + ∑ i : Fin 3, x i.succ * y i.succ
+
+/-- **FP-40** (the slice projector does not change the flux through a tangent normal).
+For `h_u = I + u u` and a normal `n` with `n · u = 0`, `n · (h_u · g) = n · g`. -/
+theorem slice_projection_preserves_tangent_flux (u n g : Fin 4 → ℝ)
+    (hn : mink n u = 0) :
+    mink n (g + mink u g • u) = mink n g := by
+  generalize mink u g = c
+  have hsum : ∑ i : Fin 3, n i.succ * (c * u i.succ) = c * ∑ i : Fin 3, n i.succ * u i.succ := by
+    rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _; ring
+  unfold mink at hn ⊢
+  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib, hsum]
+  have hu' : ∑ i : Fin 3, n i.succ * u i.succ = n 0 * u 0 := by linarith
+  rw [hu']
+  ring
+
+/-- **FP-39** (reverse Cauchy–Schwarz, the step behind `ρ_u ≥ 0`). If `u = (u₀, 𝐮)` is a future
+unit timelike vector (`u₀² = 1 + ‖𝐮‖²`, `u₀ > 0`) and `J = (J₀, 𝐉)` is future causal
+(`‖𝐉‖ ≤ J₀`), then `-u·J = u₀ J₀ - 𝐮·𝐉 ≥ 0`, so the slice density `ρ_u = -u·J / c` is nonnegative. -/
+theorem slice_density_nonneg_of_future_causal (u0 J0 : ℝ) (u J : EuclideanSpace ℝ (Fin 3))
+    (hu : u0 ^ 2 = 1 + ‖u‖ ^ 2) (hu0 : 0 < u0) (hJ : ‖J‖ ≤ J0) :
+    0 ≤ u0 * J0 - inner ℝ u J := by
+  have h1 : ‖u‖ ≤ u0 := by
+    by_contra h
+    push Not at h
+    nlinarith [norm_nonneg u]
+  have h2 : inner ℝ u J ≤ ‖u‖ * ‖J‖ := real_inner_le_norm u J
+  have h3 : ‖u‖ * ‖J‖ ≤ u0 * J0 := mul_le_mul h1 hJ (norm_nonneg J) hu0.le
+  linarith
+
+/-- **FP-29** (when the proper density and the slice density coincide). If the spatial current
+vanishes in the frame `u` and the time component is nonnegative, then
+`√(J₀² - ‖𝐉‖²) = J₀`. -/
+theorem proper_density_eq_slice_density (J0 : ℝ) (Jv : EuclideanSpace ℝ (Fin 3))
+    (h0 : 0 ≤ J0) (hv : Jv = 0) :
+    Real.sqrt (J0 ^ 2 - ‖Jv‖ ^ 2) = J0 := by
+  rw [hv]; simp [Real.sqrt_sq h0]
 
 end QtaimProofs.FirstPrinciplesGaps

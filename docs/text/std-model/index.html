@@ -2,68 +2,104 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Standard Model &amp; Low-Energy EFT Sectors for K1–K3</title></head><body><main>
 <header>
   <div>AIM · Background · Standard Model</div>
-  <h1>Open Subsystems Beyond Electronic QED: Standard Model &amp; Low-Energy EFT Sectors</h1>
-  <p>Five Standard Model and effective-field-theory sectors where the K1–K3 zero-flux derivation holds with fewer obstructions than four-component electronic Dirac theory, plus where the frame-free competitor $\rho_{\mathrm{prop}}$ breaks on chiral and null-current loci.</p>
+  <h1>Standard Model Test Cases for the Atom Principle: Molecular Graphs, Spacetime Critical Points, and the Geometric Algebra Form</h1>
+  <p>Five Standard Model and low-energy sectors where the closure principle of the <a href="../first-principles/">First Principles</a> page applies with fewer obstructions than for four-component electrons, one computed molecular graph, the spacetime picture, the Hestenes spacetime-algebra form of the Dirac and Maxwell facts used, and the checks that were run.</p>
 </header>
 
-<section>
-<h2>1. Why Four-Component Electrons Are the Hard Case</h2>
-<p>On the <a href="../first-principles/">First Principles</a> page, four-component Dirac electrons face three separate obstructions: (1) the first-order Dirac action has an empty amplitude channel (<code>FP-26</code>), forcing a second-order or Pauli-slice reduction (<code>FP-39</code>); (2) the relativistic density splits into indefinite $\rho_S=\bar\psi\psi$, slice-dependent $\rho_u=\psi^\dagger\psi$, and the open competitor $\rho_{\mathrm{prop}}=\sqrt{\rho_S^2+\rho_P^2}$ (<code>FP-25</code>, <code>FP-28</code>); and (3) point-charge nuclei introduce non-$C^2$ Kato cusps.</p>
-<p>Five Standard Model and low-energy EFT sectors eliminate one or more of these obstructions from line one while leaving the <code>K1</code>–<code>K3</code> chain intact.</p>
+<nav><ol>
+<li><a href="#hard">Why four-component electrons are the hard case</a></li>
+<li><a href="#sectors">The five sectors</a></li>
+<li><a href="#graphs">Molecular graph analogues</a></li>
+<li><a href="#spacetime">Spacetime critical points and worldsheets</a></li>
+<li><a href="#ga">Geometric algebra form (Hestenes)</a></li>
+<li><a href="#lean">Non-Abelian closure in Lean</a></li>
+<li><a href="#prop">Where the proper density fails</a></li>
+<li><a href="#checks">Checks that were run</a></li>
+</ol></nav>
 
+<section id="hard">
+<h2>1. Why Four-Component Electrons Are the Hard Case</h2>
+<p>Four-component Dirac electrons have three obstructions on the First Principles page: the first-order Dirac action has an empty amplitude channel (FP-26), which forces a second-order or Pauli-slice reduction (FP-39); the relativistic density splits into the indefinite scalar density ρ<sub>S</sub> = ψ̄ψ, the slice-dependent density ρ<sub>u</sub> = ψ†ψ, and the open competitor ρ<sub>prop</sub> = √(ρ<sub>S</sub>² + ρ<sub>P</sub>²) (FP-25, FP-28); and point-charge nuclei give non-C² Kato cusps. The five sectors below remove at least one of these from the start and leave the K1 to K3 chain intact.</p>
 <figure>
 [Diagram: Comparison of Standard Model sectors for K1-K3]
 <figcaption>Five Standard Model and low-energy EFT sectors where K1–K3 operate without point-nucleus cusps or non-Abelian obstruction.</figcaption>
 </figure>
 </section>
 
-<section>
-<h2>2. The Five Standard Model &amp; Low-Energy EFT Sectors</h2>
+<section id="sectors">
+<h2>2. The Five Sectors</h2>
 
-<h3>Case 1: Static Abelian-Higgs / Ginzburg–Landau Vortex Lattice on $\mathbb{T}^3$</h3>
-<p>Static $U(1)$ Abelian-Higgs matter functional on a periodic cell $\mathbb{T}^3$ (or $\mathbb{T}^2 \times [-L,L]$) in a magnetic field $\mathbf{B} = \nabla \times \mathbf{A}$ ($\mathbf{D} = \nabla - i q \mathbf{A}$):</p>
-$$W_{\mathrm{AH}}[\Omega] = \int_\Omega \left[ \frac{1}{2}(\mathbf{D}\phi)^\dagger \cdot (\mathbf{D}\phi) + \frac{\lambda}{4}\left(|\phi|^2 - v^2\right)^2 \right] d^3r.$$
-<p>The condensate $\phi(\mathbf{r})$ is $C^\infty$ everywhere (no Kato cusps), persistent gauge currents $\mathbf{j} = \mathrm{Im}(\phi^\dagger\mathbf{D}\phi) \neq \mathbf{0}$ flow throughout the cell (showing why the phase channel cannot close pointwise while $\delta\phi = \varepsilon\phi$ cancels $\mathbf{A}$ and partitions the vortex lattice along $\nabla(|\phi|^2)\cdot\mathbf{n} = 0$), and the periodic index rule $n - b + r - c = 0$ (<code>FP-23</code>) holds on $\mathbb{T}^3$.</p>
+<h3>Case 1: Abelian-Higgs Vortex Lattice on a Periodic Cell</h3>
+<p>The static matter functional on a periodic cell in a magnetic field B = ∇ × A, with D = ∇ − iqA, is</p>
+<pre>W_(AH) [Ω] = ∫_(Ω) [(1)/(2) (𝑫 φ)^(†) · (𝑫 φ) + (λ)/(4) (| φ |^(2) −
+v^(2))^(2)] d^(3) r.</pre>
+<p>The condensate φ is smooth everywhere, so there are no cusps. Persistent currents j = Im(φ†Dφ) flow through the cell, which shows why the phase channel cannot be closed pointwise while the amplitude variation δφ = εφ cancels A and divides the lattice along ∇(|φ|²)·n = 0. The periodic index rule n − b + r − c = 0 of FP-23 applies on the torus.</p>
 
-<h3>Case 2: Complex Klein–Gordon Scalars — Pionic/Kaonic Atoms ($\pi^-, K^-$)</h3>
-<p>With $\mathcal{L}_{\mathrm{KG}} = (D_\mu \phi)^\dagger (D^\mu \phi) - m^2 \phi^\dagger \phi$ ($D_\mu = \partial_\mu - i q A_\mu$), the action is already second-order covariant: $\delta\phi = \varepsilon(x)\phi$ cancels $A_\mu$ identically, leaving $\varepsilon(x)\,n_\mu \partial^\mu(\phi^\dagger\phi) = 0$ with no <code>FP-26</code> vanishing and no Pauli reduction, while $\rho_\phi = \phi^\dagger\phi \ge 0$ is both a Lorentz scalar and non-negative. <em>Caveat:</em> in a static potential $q\Phi(\mathbf{r})$ for $\phi(\mathbf{r},t) = e^{-iEt}\varphi(\mathbf{r})$, the amplitude channel selects $\varphi^\dagger\varphi \ge 0$, whereas the conserved $U(1)$ Klein–Gordon charge density is $J^0_{\mathrm{KG}} = 2(E - q\Phi)\varphi^\dagger\varphi$ (positive below $q\Phi &lt; E$, approaching $2m\,\varphi^\dagger\varphi$ as $c \to \infty$).</p>
+<h3>Case 2: Charged Spin-0 Particles (Pions, Kaons)</h3>
+<p>With ℒ<sub>KG</sub> = (D<sub>μ</sub>φ)†(D<sup>μ</sup>φ) − m²φ†φ the action is second order, δφ = εφ removes A<sub>μ</sub>, and the boundary integrand is ε n<sub>μ</sub>∂<sup>μ</sup>(φ†φ). There is no empty channel and no competing density, since φ†φ is a nonnegative Lorentz scalar. For φ(r, t) = e<sup>−iEt</sup>φ(r) in a time-independent scalar potential qΦ with no vector potential, the conserved charge density is proportional to 2(E − qΦ)φ†φ, which differs from φ†φ by a position-dependent factor; the two agree up to a constant only in the nonrelativistic limit.</p>
 
-<h3>Case 3: Electroweak Higgs Doublet $H(x) \in \mathbb{C}^2$</h3>
-<p>With $\mathcal{L}_H = (D_\mu H)^\dagger (D^\mu H) - \lambda(H^\dagger H - v^2/2)^2 - \sum_f y_f J_{\mathrm{src},f}(x)\sqrt{2 H^\dagger H}$ and $D_\mu H = (\partial_\mu - i g W_\mu^a \frac{\tau^a}{2} - i g&#x27; Y B_\mu)H$, the $SU(2)_L \times U(1)_Y$ connection is Hermitian on $\mathbb{C}^2$, so $\delta H = \varepsilon(x) H$ cancels all $W_\mu^a$ and $B_\mu$ bosons in one algebraic step: $\langle \varepsilon H, D^\mu H \rangle_{\mathbb{C}^2} + \langle D^\mu H, \varepsilon H \rangle_{\mathbb{C}^2} = \varepsilon\,\partial^\mu(H^\dagger H)$. Neither the quartic potential nor Yukawa sources contain derivatives, and $\rho_H = H^\dagger H \ge 0$ is Lorentz- and gauge-invariant. <em>Caveat:</em> in empty vacuum $H^\dagger H \equiv v^2/2$ is constant, so static localized sources or a periodic domain $\mathbb{T}^3$ are needed for nondegenerate critical points.</p>
+<h3>Case 3: The Electroweak Higgs Doublet</h3>
+<p>With ℒ<sub>H</sub> = (D<sub>μ</sub>H)†(D<sup>μ</sup>H) − λ(H†H − v²/2)² + Yukawa sources, the connection is Hermitian on ℂ², so δH = εH removes all W and B potentials in one step. The potential and the Yukawa terms have no derivatives of H and add no boundary term. H†H ≥ 0 is a Lorentz and gauge scalar. In empty vacuum H†H = v²/2 is constant, so critical points require localized sources or a periodic cell.</p>
 
-<h3>Case 4: Muonic Atoms &amp; Molecules ($\mu^-$ with Finite Nuclear Charge)</h3>
-<p>Substituting $m_e \to m_\mu \approx 206.768\,m_e$ and a smooth finite nuclear charge density $\rho_{\mathrm{nuc}} \in C_c^\infty(\mathbb{R}^3)$ preserves <code>FP-01</code>–<code>FP-24</code> verbatim while physically removing Kato&#x27;s cusp ($a_\mu \approx 255\text{ fm} \sim R_{\mathrm{nuc}}$), so every nuclear peak is a $C^\infty$ $(3,-3)$ attractor on unpunctured $\mathbb{R}^3$.</p>
+<h3>Case 4: Muonic Atoms and Molecules</h3>
+<p>Replacing m<sub>e</sub> by m<sub>μ</sub> ≈ 206.768 m<sub>e</sub> and a point nucleus by a smooth finite charge density leaves the derivation unchanged and removes the cusp physically: the muonic Bohr radius (about 255 fm for hydrogen-like ions of unit charge) is comparable to nuclear radii, so every nuclear peak is a smooth attractor on unpunctured space.</p>
 
-<h3>Case 5: Low-Energy Electroweak Parity Violation ($Z^0$ Contact EFT)</h3>
-<p>Integrating out $Z^0$ adds $\mathcal{L}_{\mathrm{PV}}^{\mathrm{Dirac}} = -\frac{G_F}{2\sqrt{2}} Q_W \rho_{\mathrm{nuc}}\bar\psi_e \gamma_5 \psi_e$ (zero derivatives) or, in 2-component Pauli form, $\mathcal{L}_{\mathrm{PV}}^{\mathrm{Pauli}} = \frac{i\kappa}{2} Q_W \rho_{\mathrm{nuc}}[\psi^\dagger\boldsymbol{\sigma}\cdot\mathbf{D}\psi - (\mathbf{D}\psi)^\dagger\cdot\boldsymbol{\sigma}\psi]$. Under <code>K3</code> ($\delta\psi = \varepsilon\psi$), the Pauli boundary vector $\frac{i\kappa}{2}Q_W\rho_{\mathrm{nuc}}[\psi^\dagger\boldsymbol{\sigma}\delta\psi - \delta\psi^\dagger\boldsymbol{\sigma}\psi]$ cancels identically, leaving <code>K2</code>&#x27;s $G$ and <code>K3</code>&#x27;s $\nabla\rho\cdot\mathbf{n}=0$ unchanged while partitioning $\Delta E_{\mathrm{PV}} = \sum_A \Delta E_{\mathrm{PV}}(\Omega_A)$ additively across standard QTAIM basins.</p>
+<h3>Case 5: Parity Violation from Z Exchange</h3>
+<p>At chemical energies, Z exchange adds a contact term between the electron and the nucleus. In two-component form its boundary vector under δψ = εψ is proportional to ⟨ψ, σψ⟩ − ⟨σψ, ψ⟩, which is zero. The zero-flux surfaces are therefore unchanged, and an atomic decomposition of the parity-violating energy difference would be taken over the same atoms (argued, not derived).</p>
 </section>
 
-<section>
-<h2>3. Non-Abelian K3 in Lean 4</h2>
-<p>In <code>lean/QtaimProofs/NonAbelianGauge.lean</code> (proved in Lean, approved), for any complex inner product space $V$ and any Hermitian gauge connection component $A$ ($\langle Au, v\rangle_{\mathbb{C}} = \langle u, Av\rangle_{\mathbb{C}}$, representing $\mathcal{A}_\mu = g_a A_\mu^a T^a$ in any unitary representation of a compact gauge group):</p>
-<ul>
-  <li><code>nonabelian_gauge_cancels</code>: $A$ cancels identically from $\langle\Phi, D_\mu\Phi\rangle_{\mathbb{C}} + \langle D_\mu\Phi, \Phi\rangle_{\mathbb{C}}$.</li>
-  <li><code>nonabelian_scaling_channel</code>: under a local real amplitude rescaling $\delta\Phi = \varepsilon\Phi$, every Hermitian non-Abelian gauge field drops out, leaving $2\varepsilon\,\mathrm{Re}\langle\Phi,\Phi&#x27;\rangle_{\mathbb{C}} = \varepsilon\,\partial_\mu(\|\Phi\|^2)$.</li>
-  <li><code>nonabelian_gauge_preserves_density</code> and <code>nonabelian_gauge_channel</code>: local Hermitian generators $\delta\Phi = -i T\Phi$ preserve $\|\Phi\|^2$ and yield the covariant Yang–Mills Noether current $-2\,\mathrm{Im}\langle T\Phi, D_\mu\Phi\rangle_{\mathbb{C}}$.</li>
-</ul>
+<section id="graphs">
+<h2>3. Molecular Graph Analogues</h2>
+<p>For each sector one can ask for the graph that the atom principle produces: attractors of the density, bond critical points between them, ring and cage points, and the dividing surfaces. Only the first case is computed here. The others are stated as what the same construction gives, and are marked as such.</p>
+<figure>
+[Diagram: Molecular graph of an Abelian-Higgs vortex lattice]
+<figcaption><b>Computed.</b> Molecular graph of the density |φ|² of a triangular Abrikosov lattice (lowest Landau level, one flux quantum per cell), shown for 2 × 2 cells. Blue disks are density maxima (attractors), red squares are saddle points (bond critical points), the dark green lines are the bond paths between attractors, green triangles are the vortex cores where φ = 0 (minima), and the dashed lines are the dividing lines, the descending separatrices of the saddles, which pass through the cores. Brightness is the density, white low. The attractors and bond paths form a honeycomb graph, the same graph as graphene, with a vortex core at the center of every hexagon. Per cell there are 2 maxima, 3 saddles and 1 minimum, so 2 − 3 + 1 = 0, the Euler characteristic of the torus, which is the two-dimensional periodic index rule. Source: <code>beyond-chemistry/figures/abrikosov_graph.wls</code> (Wolfram Language). The lattice is the leading-order solution near the upper critical field, a model of the density and not a solution of the full nonlinear equations.</figcaption>
+</figure>
+<p>In three dimensions the lattice is invariant along the vortex lines, so its critical points are lines and not points; a three-dimensional Morse graph needs a perturbation that breaks that invariance. The picture above is therefore a cross section.</p>
+<table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Sector: Vortex lattice (Case 1)</strong></p><p><strong>Attractors:</strong> maxima of |φ|², honeycomb</p><p><strong>Bond critical points:</strong> saddles between neighboring maxima</p><p><strong>Ring or cage points:</strong> vortex cores (minima)</p><p><strong>Dividing surfaces:</strong> separatrices through the cores</p><p><strong>Status:</strong> computed (cross section)</p></td></tr><tr><td><p><strong>Sector: Muonic molecules (Case 4)</strong></p><p><strong>Attractors:</strong> smooth maxima at the nuclei</p><p><strong>Bond critical points:</strong> one per bond, as for electrons</p><p><strong>Ring or cage points:</strong> as for electrons</p><p><strong>Dividing surfaces:</strong> zero-flux surfaces of ρ<sub>μ</sub></p><p><strong>Status:</strong> same construction, not computed here; scale smaller by m<sub>e</sub>/m<sub>μ</sub></p></td></tr><tr><td><p><strong>Sector: Spin-0 atoms (Case 2)</strong></p><p><strong>Attractors:</strong> maxima of φ†φ</p><p><strong>Bond critical points:</strong> saddles</p><p><strong>Ring or cage points:</strong> as above</p><p><strong>Dividing surfaces:</strong> zero-flux surfaces of φ†φ</p><p><strong>Status:</strong> same construction, not computed here</p></td></tr><tr><td><p><strong>Sector: Higgs doublet (Case 3)</strong></p><p><strong>Attractors:</strong> maxima of H†H at sources</p><p><strong>Bond critical points:</strong> saddles between sources</p><p><strong>Ring or cage points:</strong> as above</p><p><strong>Dividing surfaces:</strong> zero-flux surfaces of H†H</p><p><strong>Status:</strong> same construction; needs sources</p></td></tr><tr><td><p><strong>Sector: Parity violation (Case 5)</strong></p><p><strong>Attractors:</strong> the molecular graph of the chiral molecule is unchanged; only the energy assigned to each atom shifts</p><p><strong>Bond critical points:</strong> argued</p></td></tr></tbody></table>
 </section>
 
-<section>
-<h2>4. Where $\rho<sub>\mathrm{prop}</sub>$ Breaks: Chiral States and Null-Current Loci</h2>
-<p>In stationary bound molecular states with small currents, $\rho_{\mathrm{prop}} = \sqrt{\rho_S^2 + \rho_P^2}$ is positive and close to $\rho_u$ (<code>FP-29</code>). Beyond that regime, $\rho_{\mathrm{prop}}$ has two structural obstructions that $\rho_u$ does not share:</p>
-<ol>
-  <li><strong>Chiral Weyl fermions:</strong> Any chiral eigenstate $\gamma_5\psi = \pm\psi$ (a massless Weyl neutrino or an electroweak fermion above symmetry breaking) satisfies $\rho_S = \bar\psi\psi = 0$ and $\rho_P = i\bar\psi\gamma_5\psi = 0$ pointwise. Its four-current $J^\mu$ is null everywhere ($J\cdot J = 0$), no Eckart frame exists, and $\rho_{\mathrm{prop}} \equiv 0$ cannot partition space, whereas $\rho_u = \psi^\dagger\psi &gt; 0$ wherever $\psi \neq 0$.</li>
-  <li><strong>Null-current loci in four-component Dirac states:</strong> Even for massive Dirac states ($m &gt; 0$), $\rho_S = |\psi_L|^2 - |\psi_S|^2$ and $\rho_P = -2\,\mathrm{Im}(\psi_L^\dagger\psi_S)$ vanish together wherever $|\psi_L| = |\psi_S|$ with $\mathrm{Im}(\psi_L^\dagger\psi_S) = 0$ (e.g. $\psi = (a,0,0,a)^{\mathsf T}$, $a \neq 0$, where $\rho_u = 2|a|^2 &gt; 0$ and $J\cdot J = 0$). Along such codimension-two loci $\rho_{\mathrm{prop}}$ fails to be $C^1$, breaking Morse tameness while $\rho_u$ remains smooth and positive.</li>
-</ol>
-</section>
-
-<section>
-<h2>5. Molecular Graphs, Dividing IAS, and Spacetime Critical Points</h2>
-<p>Every sector above defines a molecular graph of $(3,-3)$ attractors, $(3,-1)$ bond critical points (BCPs), $(3,+1)$ ring critical points (RCPs), and dividing zero-flux interatomic surfaces (IAS) on a named slice, together with $(1+3)\text{D}$ spacetime worldtubes and spacetime critical points when evolved in time.</p>
-
+<section id="spacetime">
+<h2>4. Spacetime Critical Points and Worldsheets</h2>
+<p>On a foliation the basins of a slice density sweep out worldtubes, the dividing surfaces sweep out worldsheets, and a critical point of the density as a function of position and time is a point where the four-gradient vanishes. A bond critical point that moves is a curve in spacetime, and a bond that forms or breaks is a spacetime critical point of the density where two such curves meet or end. The figure is schematic.</p>
 <figure>
 [Diagram: Molecular graph with dividing IAS and spacetime worldtube critical points]
 <figcaption>Left: spatial molecular graph with (3,-3) attractors, (3,-1) BCPs, (3,+1) RCP, and dividing zero-flux IAS. Right: (1+3)D spacetime worldtubes, dividing IAS worldsheet, and 4D spacetime critical points.</figcaption>
 </figure>
 </section>
+
+<section id="ga">
+<h2>5. Geometric Algebra Form (Hestenes)</h2>
+<p>In the spacetime algebra, vectors γ<sub>μ</sub> satisfy γ<sub>0</sub>² = 1 and γ<sub>k</sub>² = −1, the pseudoscalar is i = γ<sub>0</sub>γ<sub>1</sub>γ<sub>2</sub>γ<sub>3</sub> with i² = −1, and σ<sub>k</sub> = γ<sub>k</sub>γ<sub>0</sub>. A Dirac spinor is an even multivector ψ (eight real components). The facts used on this page take a short form there. They are standard (Hestenes; Doran and Lasenby), and the algebra below was checked by hand and numerically in a matrix representation (section 8).</p>
+<ul>
+<li><b>Densities.</b> ψψ̃ = ρ e<sup>iβ</sup>, a scalar plus a pseudoscalar, with ρ<sub>S</sub> = ρ cos β and ρ<sub>P</sub> = ρ sin β (up to the sign convention of β). So ρ = ρ<sub>prop</sub> and β is the Takabayasi angle.</li>
+<li><b>Current and Eckart velocity.</b> The current is the vector J = ψγ<sub>0</sub>ψ̃. When ρ ≠ 0, ψ = (ρe<sup>iβ</sup>)<sup>1/2</sup> R with R R̃ = 1 a rotor, and J = ρ v with v = Rγ<sub>0</sub>R̃. Since i anticommutes with vectors and commutes with even multivectors, J² = ψγ<sub>0</sub>(ψ̃ψ)γ<sub>0</sub>ψ̃ = ρ², which is the Fierz identity J·J = ρ<sub>S</sub>² + ρ<sub>P</sub>².</li>
+<li><b>Slice density.</b> For a unit timelike u, ρ<sub>u</sub> = u·J = ρ u·v = Λρ<sub>prop</sub>, with Λ = u·v ≥ 1, as on the First Principles page.</li>
+<li><b>Chirality.</b> The matrix γ<sub>5</sub> acts on ψ as right multiplication by σ<sub>3</sub> up to sign. Then γ<sub>5</sub> sends ψψ̃ to −ψψ̃, because σ̃<sub>3</sub> = −σ<sub>3</sub> and σ<sub>3</sub>² = 1, which matches ρ<sub>S</sub> → −ρ<sub>S</sub> and ρ<sub>P</sub> → −ρ<sub>P</sub>. For a chiral state ψσ<sub>3</sub> = ±ψ the same step gives ψψ̃ = −ψψ̃, so ψψ̃ = 0: ρ<sub>S</sub> = ρ<sub>P</sub> = 0. Moreover ψ̃ψ = ψψ̃ (both are scalar plus pseudoscalar with the same parts), so J² = ψγ<sub>0</sub>(ψ̃ψ)γ<sub>0</sub>ψ̃ = 0: the current is null. A chiral ψ is a non-invertible multivector, so no rotor decomposition exists, there is no Eckart velocity, and ρ<sub>prop</sub> ≡ 0 while ρ<sub>u</sub> = u·J stays positive. This is the geometric-algebra form of the Lean result <code>chiral_proper_density_vanishes</code> in the next section.</li>
+<li><b>Maxwell field.</b> The field is a bivector F, and F² = (E² − B²) + 2i E·B is a scalar plus a pseudoscalar. The stress tensor is T(a) = −F a F/(8π) up to sign convention. Applying it twice and using that a vector anticommutes with i gives T(T(a)) = (F² a F²)/(8π)² = (α² + β²) a/(8π)², where F² = α + iβ. So the eigenvalues are ±√((E² − B²)² + 4(E·B)²)/(8π), each twice, the stress tensor is invertible exactly when F² ≠ 0, and for a null field (F² = 0) it is nilpotent. This is the statement of FP-33 in one line.</li>
+</ul>
+</section>
+
+<section id="lean">
+<h2>6. Non-Abelian Closure in Lean</h2>
+<p>In <code>lean/QtaimProofs/NonAbelianGauge.lean</code>, for any complex inner-product space and any Hermitian connection component A (⟨Au, v⟩ = ⟨u, Av⟩, which covers any unitary representation of a compact gauge group): <code>nonabelian_gauge_cancels</code> shows A cancels from ⟨Φ, DΦ⟩ + ⟨DΦ, Φ⟩; <code>nonabelian_scaling_channel</code> shows that under δΦ = εΦ the remainder is 2ε Re⟨Φ, Φ′⟩ = ε ∂(‖Φ‖²); <code>nonabelian_gauge_preserves_density</code> and <code>nonabelian_gauge_channel</code> give the gauge-rotation counterparts; <code>pauli_pv_amplitude_cancels</code> is the parity-violation boundary term; and <code>chiral_proper_density_vanishes</code> shows, for γ<sub>5</sub> Hermitian anticommuting with γ<sub>0</sub> and γ<sub>5</sub>ψ = ±ψ, that ⟨ψ, γ<sub>0</sub>ψ⟩ = 0 and i⟨ψ, γ<sub>0</sub>γ<sub>5</sub>ψ⟩ = 0 while ‖ψ‖² &gt; 0 for ψ ≠ 0. These are checked by Lean&#x27;s kernel and approved; the field-theory statements around them are argued.</p>
+</section>
+
+<section id="prop">
+<h2>7. Where the Proper Density Fails</h2>
+<p>In stationary bound molecular states with small currents, ρ<sub>prop</sub> is positive and close to ρ<sub>u</sub> (FP-29). Two structural obstructions separate it from ρ<sub>u</sub>.</p>
+<ol>
+<li><b>Chiral states.</b> As in section 5, ψσ<sub>3</sub> = ±ψ gives ρ<sub>S</sub> = ρ<sub>P</sub> = 0 and J·J = 0, so ρ<sub>prop</sub> is zero everywhere, while ρ<sub>u</sub> = ψ†ψ stays positive wherever ψ ≠ 0.</li>
+<li><b>Null-current loci in massive states.</b> ρ<sub>S</sub> = |ψ<sub>L</sub>|² − |ψ<sub>S</sub>|² and ρ<sub>P</sub> = −2 Im(ψ<sub>L</sub>†ψ<sub>S</sub>) vanish together where |ψ<sub>L</sub>| = |ψ<sub>S</sub>| and Im(ψ<sub>L</sub>†ψ<sub>S</sub>) = 0, for example ψ = (a, 0, 0, a)ᵀ, where ρ<sub>u</sub> = 2|a|² &gt; 0 and J·J = 0. Without time-reversal symmetry this set generically has codimension two in three dimensions, and ρ<sub>prop</sub> fails to be C¹ on it, which breaks the Morse hypothesis used for the molecular graph, while ρ<sub>u</sub> stays smooth and positive.</li>
+</ol>
+</section>
+
+<section id="checks">
+<h2>8. Checks That Were Run</h2>
+<table><thead><tr><th scope="col">Records</th></tr></thead><tbody><tr><td><p><strong>Statement: Fierz identities J·J = ρ<sub>S</sub>² + ρ<sub>P</sub>², J·J<sub>5</sub> = 0</strong></p><p><strong>Check:</strong> random spinor, explicit Dirac matrices, signature (+,−,−,−)</p><p><strong>Result:</strong> agree to 10<sup>−15</sup></p></td></tr><tr><td><p><strong>Statement: For γ<sub>5</sub>ψ = ±ψ: ρ<sub>S</sub> = ρ<sub>P</sub> = 0, J·J = 0, ψ†ψ &gt; 0</strong></p><p><strong>Check:</strong> same, projected onto both chiralities</p><p><strong>Result:</strong> agree to 10<sup>−15</sup></p></td></tr><tr><td><p><strong>Statement: γ<sub>5</sub> Hermitian and anticommuting with γ<sub>0</sub></strong></p><p><strong>Check:</strong> same</p><p><strong>Result:</strong> true</p></td></tr><tr><td><p><strong>Statement: Spacetime algebra: ψψ̃ is scalar plus pseudoscalar, ψ̃ψ = ψψ̃, J = ψγ<sub>0</sub>ψ̃ is a vector with J² = ρ², and for ψσ<sub>3</sub> = ±ψ both ψψ̃ = 0 and J² = 0</strong></p><p><strong>Check:</strong> random even multivectors in a 4 × 4 matrix representation, reversion applied by grade</p><p><strong>Result:</strong> agree to 10<sup>−15</sup></p></td></tr><tr><td><p><strong>Statement: F² = (E² − B²) + 2i E·B for the field bivector</strong></p><p><strong>Check:</strong> random fields, same representation</p><p><strong>Result:</strong> agree</p></td></tr><tr><td><p><strong>Statement: Maxwell stress eigenvalues ±√((E²−B²)²+4(E·B)²)/(8π)</strong></p><p><strong>Check:</strong> random fields, matrix T<sup>μ</sup><sub>ν</sub></p><p><strong>Result:</strong> agree; a pure electric field gives a nonzero value</p></td></tr><tr><td><p><strong>Statement: Vortex lattice: 2 maxima, 3 saddles, 1 minimum per cell</strong></p><p><strong>Check:</strong> Newton search for zeros of ∇|φ|² on 2 × 2 cells, Hessian classification</p><p><strong>Result:</strong> 8, 12, 4 found</p></td></tr><tr><td><p><strong>Statement: The Lean theorems in section 6</strong></p><p><strong>Check:</strong> <code>lake build QtaimProofs</code>, and <code>Check.lean --verify</code></p><p><strong>Result:</strong> no sorry, no errors</p></td></tr></tbody></table>
+<p>The checks are in <code>beyond-chemistry/checks/spinor_identities.wls</code> (Wolfram Language) and can be rerun. Not checked here: the geometric-algebra identities were verified numerically in a matrix representation and by hand, and are not formalized in Lean; the muonic, spin-0 and Higgs graphs are not computed; and the field-theory statements about each sector are argued. The code is in <code>beyond-chemistry/</code>, which is kept separate from the library.</p>
+<p>See also the <a href="../essay-outside-lchem/">essay on what lies outside the chemical Lagrangian</a>, which sets these sectors in the context of the Standard Model, and the <a href="../first-principles/">First Principles</a> page for the axioms.</p>
+</section>
+
+<footer><span>AIM · Background · Standard Model</span></footer>
 <footer><hr><p><a href="../../std-model/">Visual original</a> · <a href="../">Text directory</a></p></footer></main></body></html>

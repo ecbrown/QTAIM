@@ -1,7 +1,7 @@
 {
  "site": "https://ericcbrown.com/QTAIM/",
  "rfwb": "5b9c3c4",
- "qtaim": "v1.11.0-53-gc6d2284-dirty",
+ "qtaim": "v1.11.0-55-ga1d6225-dirty",
  "conventions_sha256": "2e209794257a593a0882dcc656a1f26380b3d37f644c8de541b8400508347241",
  "preview": false,
  "sections": [
@@ -797,7 +797,7 @@
    "slug": "essay-outside-lchem",
    "section": "essays",
    "origin": "qtaim",
-   "title": "What lies outside the chemical Lagrangian — and the path back",
+   "title": "What lies outside the chemical Lagrangian — the path back, and the Standard Model",
    "source": "site/articles/essay-outside-lchem.html",
    "files": {},
    "review": {

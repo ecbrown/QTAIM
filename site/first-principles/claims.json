@@ -24,10 +24,26 @@
   },
   {
    "id": "FP-02",
-   "status": "arg",
+   "status": "leancheck",
    "title": "Gauge invariance of the three fields",
-   "lean": [],
+   "lean": [
+    {
+     "name": "covariant_derivative_gauge_covariant",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    },
+    {
+     "name": "gauge_invariance_gradient_and_current",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    },
+    {
+     "name": "gauge_invariance_normSq",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+    }
+   ],
    "evidence": [
+    "Lean:covariant_derivative_gauge_covariant@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:gauge_invariance_gradient_and_current@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:gauge_invariance_normSq@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:one-line computation on this page"
    ],
    "statement": "Under $\\psi\\to e^{i\\chi}\\psi$, $\\mathbf{A}\\to\\mathbf{A}+(\\hbar c/q)\\nabla\\chi$ the fields $\\rho$, $G$ and $\\mathbf{j}$ are unchanged, and $D\\psi\\to e^{i\\chi}D\\psi$. The computation is the displayed line above.",
@@ -220,21 +236,15 @@
   },
   {
    "id": "FP-07",
-   "status": "leancheck",
+   "status": "arg",
    "title": "The divergence shifts of the kinetic density are the multiples of the Laplacian of the density",
-   "lean": [
-    {
-     "name": "divergence_shift_vanishes_on_zero_flux",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
-    }
-   ],
+   "lean": [],
    "evidence": [
-    "Lean:divergence_shift_vanishes_on_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:argument of section 5.4",
     "the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean"
    ],
    "statement": "For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\\alpha\\Delta\\rho$ in a stationary state. For spinors and external fields the classification is not given here.",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-08",
@@ -264,26 +274,21 @@
   },
   {
    "id": "FP-09",
-   "status": "leancheck",
+   "status": "arg",
    "title": "The first variation of the regional action of one particle",
    "lean": [
-    {
-     "name": "on_shell_variation_reduces_to_boundary",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
-    },
     {
      "name": "variation_eq_current_add_net_flux",
      "file": "lean/QtaimProofs/OpenAtomAction.lean"
     }
    ],
    "evidence": [
-    "Lean:on_shell_variation_reduces_to_boundary@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:integration by parts on this page",
     "Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean",
     "Ref:Wolfram AI blind pass C3"
    ],
    "statement": "The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-10",
@@ -434,20 +439,14 @@
   },
   {
    "id": "FP-17",
-   "status": "leancheck",
+   "status": "arg",
    "title": "A region closed under amplitude rescalings is invariant under the gradient flow",
-   "lean": [
-    {
-     "name": "closed_region_invariant_under_flow",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
-    }
-   ],
+   "lean": [],
    "evidence": [
-    "Lean:closed_region_invariant_under_flow@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:uniqueness for ordinary differential equations"
    ],
    "statement": "If $\\nabla\\rho\\cdot\\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-18",
@@ -524,16 +523,21 @@
   },
   {
    "id": "FP-21",
-   "status": "arg",
+   "status": "leancheck",
    "title": "The virial pin and the conformal pin agree",
    "lean": [
     {
      "name": "yamabe_virial_agree",
      "file": "lean/QtaimProofs/FirstPrinciples.lean"
+    },
+    {
+     "name": "yamabe_virial_agree_iff_dim3",
+     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
     }
    ],
    "evidence": [
     "Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean",
+    "Lean:yamabe_virial_agree_iff_dim3@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:Wolfram AI blind pass C5"
    ],
    "statement": "In three dimensions the value of $\\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\\tfrac12$, and it equals $4\\xi_3$ where $\\xi_3=\\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). In $d$ spatial dimensions, the Beltrami shift $\\operatorname{inc}(\\rho\\mathbf{I}_d)=\\Delta\\rho\\,\\mathbf{I}_d-\\nabla\\nabla\\rho$ has trace $(d-1)\\Delta\\rho$, so canceling the $\\Delta\\rho$ virial defect requires $\\alpha_d^{\\mathrm{virial}}=1/(d-1)$, whereas the conformal coupling $\\xi_d=(d-2)/[4(d-1)]$ gives $4\\xi_d=(d-2)/(d-1)$; they coincide if and only if $d-2=1$, i.e. uniquely at $d=3$.",
@@ -649,20 +653,20 @@
   },
   {
    "id": "FP-25",
-   "status": "leancheck",
+   "status": "arg",
    "title": "Conditional uniqueness of the density among all scalar fields ({yellow} conditional on a 4th postulate)",
    "lean": [
     {
-     "name": "conditional_density_uniqueness",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
+     "name": "chiral_proper_density_vanishes",
+     "file": "lean/QtaimProofs/NonAbelianGauge.lean"
     }
    ],
    "evidence": [
-    "Lean:conditional_density_uniqueness@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:chiral_proper_density_vanishes@lean/QtaimProofs/NonAbelianGauge.lean",
     "section 10.1"
    ],
-   "statement": "Under an explicit **4th postulate** (beyond K1–K3: *the selector is a positive-definite $1$-body scalar density that reduces to $\\rho = \\psi^\\dagger\\psi$ in the $c \\to \\infty$ nonrelativistic limit*), any candidate $s = \\rho + \\delta_c$ with $\\delta_c = 0$ on the nonrelativistic slice equals $\\rho$ (marked {yellow} as conditional on this extra postulate; without it, uniqueness among all scalar fields remains open).",
-   "proved_in_lean_approved": true
+   "statement": "Under an explicit **4th postulate** (beyond K1–K3: *the selector is a positive-definite $1$-body scalar density that reduces to $\\rho = \\psi^\\dagger\\psi$ in the $c \\to \\infty$ nonrelativistic limit*), any candidate $s = \\rho + \\delta_c$ with $\\delta_c = 0$ on the nonrelativistic slice equals $\\rho$ (marked {yellow} as conditional on this extra postulate; without it, uniqueness among all scalar fields remains open). The competitor $\\rho_{\\mathrm{prop}}$ is not excluded by K1 to K3, but it does not satisfy the postulate across the Standard Model: for a chiral state $\\gamma_5\\psi=\\pm\\psi$ both $\\rho_S$ and $\\rho_P$ vanish, so $\\rho_{\\mathrm{prop}}=0$ everywhere while $\\psi^\\dagger\\psi>0$ (Lean: `chiral_proper_density_vanishes`, for a Hermitian $\\gamma_5$ anticommuting with $\\gamma_0$). This is a failure of $\\rho_{\\mathrm{prop}}$, not a proof of uniqueness; the conditional status of this claim is unchanged.",
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-26",
@@ -688,21 +692,15 @@
   },
   {
    "id": "FP-27",
-   "status": "leancheck",
+   "status": "arg",
    "title": "The condition  makes a closed-population tube",
-   "lean": [
-    {
-     "name": "closed_population_of_zero_flux",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
-    }
-   ],
+   "lean": [],
    "evidence": [
-    "Lean:closed_population_of_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:Gauss with continuity",
     "Ref:Wolfram AI blind pass C2"
    ],
    "statement": "If $J\\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\\partial_\\mu J^\\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\\mathbf{J}=\\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux).",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-28",
@@ -722,16 +720,16 @@
    "title": "When  and  coincide",
    "lean": [
     {
-     "name": "density_coincides_when_current_vanishes",
+     "name": "proper_density_eq_slice_density",
      "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
     }
    ],
    "evidence": [
-    "Lean:density_coincides_when_current_vanishes@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:proper_density_eq_slice_density@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:FP-28 and the definition of v"
    ],
    "statement": "If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\\Lambda=1$ and $\\rho_{\\mathrm{prop}}=\\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\\Lambda(\\mathbf{r})=u\\cdot v$ measures by how much.",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-30",
@@ -747,21 +745,15 @@
   },
   {
    "id": "FP-31",
-   "status": "leancheck",
+   "status": "arg",
    "title": "The flux of the spin-magnetisation current through a worldtube is a cap difference",
-   "lean": [
-    {
-     "name": "mag_current_flux_eq_cap_diff",
-     "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
-    }
-   ],
+   "lean": [],
    "evidence": [
-    "Lean:mag_current_flux_eq_cap_diff@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Ref:Stokes' theorem",
     "Ref:Wolfram AI blind pass C11"
    ],
    "statement": "For $J^\\mu_{\\mathrm{mag}}=\\partial_\\nu M^{\\mu\\nu}$ with $M$ antisymmetric: $\\oint_S J_{\\mathrm{mag}}\\cdot\\mathbf{n}\\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\\oint M^{\\mu\\nu}d\\Sigma_{\\mu\\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-39",
@@ -769,7 +761,7 @@
    "title": " in space: the atoms are the basins of  on a named slice",
    "lean": [
     {
-     "name": "slice_density_nonneg",
+     "name": "slice_density_nonneg_of_future_causal",
      "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
     },
     {
@@ -786,13 +778,13 @@
     }
    ],
    "evidence": [
-    "Lean:slice_density_nonneg@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:slice_density_nonneg_of_future_causal@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean",
     "Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean",
     "Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean"
    ],
    "statement": "On a named slice $\\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-40",
@@ -800,7 +792,7 @@
    "title": " in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary",
    "lean": [
     {
-     "name": "worldtube_slice_condition_reduces",
+     "name": "slice_projection_preserves_tangent_flux",
      "file": "lean/QtaimProofs/FirstPrinciplesGaps.lean"
     },
     {
@@ -809,12 +801,12 @@
     }
    ],
    "evidence": [
-    "Lean:worldtube_slice_condition_reduces@lean/QtaimProofs/FirstPrinciplesGaps.lean",
+    "Lean:slice_projection_preserves_tangent_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean",
     "Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean",
     "Ref:site page qa-q071-q088-moving-zero-flux"
    ],
    "statement": "The lateral boundary of $\\mathcal{W}_A$ satisfies $\\mathbf{n}\\cdot(\\mathbf{h}_u\\cdot\\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\\oint(\\mathbf{j}\\cdot\\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.",
-   "proved_in_lean_approved": true
+   "proved_in_lean_approved": false
   },
   {
    "id": "FP-41",

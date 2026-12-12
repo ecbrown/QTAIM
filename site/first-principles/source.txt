@@ -140,9 +140,9 @@ $$D_\mu(e^{i\chi}\psi)=e^{i\chi}\bigl(\partial_\mu\psi+i\,\partial_\mu\chi\,\psi
 
 so $D\psi$ transforms like $\psi$. Consequently $\rho=\psi^\dagger\psi$, $G\propto(D\psi)^\dagger\!\cdot D\psi$ and $\mathbf{j}\propto\mathrm{Im}(\psi^\dagger D\psi)$ are gauge invariant; the phase factors cancel pairwise. The vector potential does not enter $\rho$; it enters $G$ through $D$, and it enters $\mathbf{j}$ explicitly.
 
-!claim FP-02 | arg | Gauge invariance of the three fields
+!claim FP-02 | leancheck | Gauge invariance of the three fields
 Under $\psi\to e^{i\chi}\psi$, $\mathbf{A}\to\mathbf{A}+(\hbar c/q)\nabla\chi$ the fields $\rho$, $G$ and $\mathbf{j}$ are unchanged, and $D\psi\to e^{i\chi}D\psi$. The computation is the displayed line above.
-evidence: Ref:one-line computation on this page
+evidence: Lean:covariant_derivative_gauge_covariant@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:gauge_invariance_gradient_and_current@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:gauge_invariance_normSq@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:one-line computation on this page
 !end
 
 ### 4.2 What the law gives for every region {#balance}
@@ -285,9 +285,9 @@ The Wolfram AI blind pass (claim C1) proved the same statement independently by 
 **Open.** Many orbitals and the occupation-weighted form of the family; other jets of the same order; the relativistic version (positivity with the Dirac inner product, section 10); regions whose boundary cuts through a nucleus, where the amplitude has a cusp.
 !end
 
-!claim FP-07 | leancheck | The divergence shifts of the kinetic density are the multiples of the Laplacian of the density
+!claim FP-07 | arg | The divergence shifts of the kinetic density are the multiples of the Laplacian of the density
 For a single scalar amplitude (one real orbital), any local, isotropic, real divergence shift of the kinetic density, of second order in the amplitude, is $\alpha\Delta\rho$ in a stationary state. For spinors and external fields the classification is not given here.
-evidence: Lean:divergence_shift_vanishes_on_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:argument of section 5.4; the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
+evidence: Ref:argument of section 5.4; the parity step is Lean:isotropic_vector_eq_zero@lean/QtaimProofs/SelectorUniqueness.lean
 !end
 
 ### 5.5 Why K2 is an axiom {#k2-axiom}
@@ -342,9 +342,9 @@ For complex numbers $z,w$ and real $\varepsilon,a$: $\overline{\varepsilon z}\,w
 evidence: Lean:scaling_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:phase_channel@lean/QtaimProofs/FirstPrinciples.lean; Lean:hasDerivAt_normSq@lean/QtaimProofs/FirstPrinciples.lean
 !end
 
-!claim FP-09 | leancheck | The first variation of the regional action of one particle
+!claim FP-09 | arg | The first variation of the regional action of one particle
 The displayed first variation follows from the integration by parts above, with the identification of FP-08 and the on-shell vanishing of the bulk terms. The integration by parts is shown; the vanishing of the bulk is the Schrödinger equation. Extension to $N$ electrons: the deformation acts on one coordinate, the Hamiltonian of the other $N-1$ electrons and the pair interaction commute with it, and the boundary term has the same form with $\rho$ the one-electron density (the Wolfram AI blind pass, claim C3, confirms the structure and names the hypothesis: regularity for the integrations by parts).
-evidence: Lean:on_shell_variation_reduces_to_boundary@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:integration by parts on this page; Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean; Ref:Wolfram AI blind pass C3
+evidence: Ref:integration by parts on this page; Lean:variation_eq_current_add_net_flux@lean/QtaimProofs/OpenAtomAction.lean; Ref:Wolfram AI blind pass C3
 !end
 
 For the Laplacian representative the same computation is empty: its density vanishes on every solution, so its regional action is zero for every region, with no boundary term to impose a condition. The two facts together say why only the gradient form can define a subsystem:
@@ -456,9 +456,9 @@ At a regular patch of the boundary of a basin of the gradient flow of a tame fie
 evidence: Lean:Invariant.fderiv_boundary_eq_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:basin_boundary_gradient_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
 !end
 
-!claim FP-17 | leancheck | A region closed under amplitude rescalings is invariant under the gradient flow
+!claim FP-17 | arg | A region closed under amplitude rescalings is invariant under the gradient flow
 If $\nabla\rho\cdot\mathbf{n}=0$ on a smooth boundary then the gradient flow is tangent to the boundary, so by uniqueness of solutions the region is invariant under the flow. The converse is FP-16. The step is standard and is not yet a Lean theorem.
-evidence: Lean:closed_region_invariant_under_flow@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:uniqueness for ordinary differential equations
+evidence: Ref:uniqueness for ordinary differential equations
 !end
 
 An open, flow-invariant region whose closure contains one attractor is the basin of that attractor (up to a set of measure zero), and the basins cover space (up to a set of measure zero):
@@ -508,9 +508,9 @@ Two natural criteria fix the one free number $\alpha$, and they give the same va
 
 !lean lean/QtaimProofs/FirstPrinciples.lean::yamabe_virial_agree
 
-!claim FP-21 | arg | The virial pin and the conformal pin agree
+!claim FP-21 | leancheck | The virial pin and the conformal pin agree
 In three dimensions the value of $\alpha$ for which the pointwise virial trace is the nonnegative kinetic density $G$ is $\tfrac12$, and it equals $4\xi_3$ where $\xi_3=\tfrac18$ is the three-dimensional conformal coupling. The arithmetic is a Lean theorem (`yamabe_virial_agree`) and the trace identity was confirmed by hand by the Wolfram AI blind pass (claim C5). In $d$ spatial dimensions, the Beltrami shift $\operatorname{inc}(\rho\mathbf{I}_d)=\Delta\rho\,\mathbf{I}_d-\nabla\nabla\rho$ has trace $(d-1)\Delta\rho$, so canceling the $\Delta\rho$ virial defect requires $\alpha_d^{\mathrm{virial}}=1/(d-1)$, whereas the conformal coupling $\xi_d=(d-2)/[4(d-1)]$ gives $4\xi_d=(d-2)/(d-1)$; they coincide if and only if $d-2=1$, i.e. uniquely at $d=3$.
-evidence: Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean; Ref:Wolfram AI blind pass C5
+evidence: Lean:yamabe_virial_agree@lean/QtaimProofs/FirstPrinciples.lean; Lean:yamabe_virial_agree_iff_dim3@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:Wolfram AI blind pass C5
 !end
 
 Every $\Delta\boldsymbol\sigma_\alpha$ is divergence free, so the regional force and torque do not depend on $\alpha$; on a zero-flux boundary what changes with $\alpha$ is only the tangential traction, by the exact surface divergence of $\mathbf{F}\,\mathbf{n}$. Bader's tensor ($\alpha=0$) and the virial-coercive one ($\alpha=\tfrac12$) therefore give the same atomic force and a different pointwise stress. {pt}
@@ -604,9 +604,9 @@ Whether atoms and groups defined by the green selectors transfer between molecul
 evidence: Ref:section 9.1
 !end
 
-!claim FP-25 | leancheck | Conditional uniqueness of the density among all scalar fields ({yellow} conditional on a 4th postulate)
-Under an explicit **4th postulate** (beyond K1–K3: *the selector is a positive-definite $1$-body scalar density that reduces to $\rho = \psi^\dagger\psi$ in the $c \to \infty$ nonrelativistic limit*), any candidate $s = \rho + \delta_c$ with $\delta_c = 0$ on the nonrelativistic slice equals $\rho$ (marked {yellow} as conditional on this extra postulate; without it, uniqueness among all scalar fields remains open).
-evidence: Lean:conditional_density_uniqueness@lean/QtaimProofs/FirstPrinciplesGaps.lean; section 10.1
+!claim FP-25 | arg | Conditional uniqueness of the density among all scalar fields ({yellow} conditional on a 4th postulate)
+Under an explicit **4th postulate** (beyond K1–K3: *the selector is a positive-definite $1$-body scalar density that reduces to $\rho = \psi^\dagger\psi$ in the $c \to \infty$ nonrelativistic limit*), any candidate $s = \rho + \delta_c$ with $\delta_c = 0$ on the nonrelativistic slice equals $\rho$ (marked {yellow} as conditional on this extra postulate; without it, uniqueness among all scalar fields remains open). The competitor $\rho_{\mathrm{prop}}$ is not excluded by K1 to K3, but it does not satisfy the postulate across the Standard Model: for a chiral state $\gamma_5\psi=\pm\psi$ both $\rho_S$ and $\rho_P$ vanish, so $\rho_{\mathrm{prop}}=0$ everywhere while $\psi^\dagger\psi>0$ (Lean: `chiral_proper_density_vanishes`, for a Hermitian $\gamma_5$ anticommuting with $\gamma_0$). This is a failure of $\rho_{\mathrm{prop}}$, not a proof of uniqueness; the conditional status of this claim is unchanged.
+evidence: Lean:chiral_proper_density_vanishes@lean/QtaimProofs/NonAbelianGauge.lean; section 10.1
 !end
 
 !callout bridge
@@ -654,9 +654,9 @@ evidence: Lean:dirac_first_order_amplitude_cancels@lean/QtaimProofs/FirstPrincip
 
 Two consequences. **First**, K3 asked for closure under the amplitude channel, and in the first-order action that channel is empty: the action cannot select the atom, and the selection must be made at second order, where the amplitude channel carries a gradient, as in section 6. This is the register's statement that "nothing in the first-order action selects the atom" (entry E2), here derived from the form of the action. **Second**, the only condition the first-order action does impose, $J\cdot n=0$, is a **closed-population tube**. By Gauss with $\partial_\mu J^\mu=0$ it keeps $\int_{\Sigma_2}u\cdot J=\int_{\Sigma_1}u\cdot J$ for every pair of caps: the electron count of every region is frozen. It forbids charge transfer, the thing chemistry is about. In a stationary real state it degenerates to $0=0$ for every spatial region, because the spatial current is zero.
 
-!claim FP-27 | leancheck | The condition $J\cdot n=0$ makes a closed-population tube
+!claim FP-27 | arg | The condition $J\cdot n=0$ makes a closed-population tube
 If $J\cdot n=0$ on the timelike boundary of a worldtube, Gauss with $\partial_\mu J^\mu=0$ gives equal electron counts on the two caps, for every pair of caps. In a stationary real state $\mathbf{J}=\mathbf{0}$ and the condition is empty. Hence it is not the condition that selects the atom (the Wolfram AI blind pass, claim C2, checks the algebra of the boundary flux).
-evidence: Lean:closed_population_of_zero_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:Gauss with continuity; Ref:Wolfram AI blind pass C2
+evidence: Ref:Gauss with continuity; Ref:Wolfram AI blind pass C2
 !end
 
 ### 10.3 Second order, and the three densities {#second-order}
@@ -683,7 +683,7 @@ K2 applied on a named slice selects $\rho_u$: its integral over a region is the 
 
 !claim FP-29 | leancheck | When $\rho_{\mathrm{prop}}$ and $\rho_u$ coincide
 If the spatial part of the current vanishes in the frame $u$ (a real, time-reversal-even state, with no magnetic field and no current), then $v=u$, $\Lambda=1$ and $\rho_{\mathrm{prop}}=\rho_u$ at every point. The competitor differs from the slice density only where currents flow, and the quantity $\Lambda(\mathbf{r})=u\cdot v$ measures by how much.
-evidence: Lean:density_coincides_when_current_vanishes@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:FP-28 and the definition of v
+evidence: Lean:proper_density_eq_slice_density@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:FP-28 and the definition of v
 !end
 
 ### 10.4 Frames {#frames}
@@ -701,9 +701,9 @@ evidence: Ref:Frobenius theorem; Ref:Wolfram AI blind pass C10
 
 The Dirac current is the sum of a convection current and a spin-magnetisation current, $J^\mu=J^\mu_{\mathrm{conv}}+J^\mu_{\mathrm{mag}}$ with $J^\mu_{\mathrm{mag}}=\tfrac{\hbar}{2m}\partial_\nu(\bar\psi\sigma^{\mu\nu}\psi)$ (Gordon's identity, FP-03). The magnetisation current is the divergence of an antisymmetric tensor, so on a fixed spatial slice its flux through a closed spatial two-surface is zero identically (Stokes). Through the timelike boundary of a worldtube it is the **difference of the two cap integrals** of the antisymmetric tensor over the caps' boundary two-surfaces, not zero in general. The statement "the spin current has zero flux across any closed boundary" is true on a slice and false on a worldtube; the pointwise zero-flux condition for $J$ and for its convection part therefore differ.
 
-!claim FP-31 | leancheck | The flux of the spin-magnetisation current through a worldtube is a cap difference
+!claim FP-31 | arg | The flux of the spin-magnetisation current through a worldtube is a cap difference
 For $J^\mu_{\mathrm{mag}}=\partial_\nu M^{\mu\nu}$ with $M$ antisymmetric: $\oint_S J_{\mathrm{mag}}\cdot\mathbf{n}\,dS=0$ for every closed spatial two-surface $S$; and the flux through the lateral boundary of a tube equals the difference of $\oint M^{\mu\nu}d\Sigma_{\mu\nu}$ over the two caps' boundaries, which vanishes in general only if $M$ does. (The Wolfram AI blind pass, claim C11, derives both statements and names the hypothesis: Stokes holds for oriented, smooth boundaries.)
-evidence: Lean:mag_current_flux_eq_cap_diff@lean/QtaimProofs/FirstPrinciplesGaps.lean; Ref:Stokes' theorem; Ref:Wolfram AI blind pass C11
+evidence: Ref:Stokes' theorem; Ref:Wolfram AI blind pass C11
 !end
 
 ### 10.6 Geometric algebra {#ga}
@@ -745,7 +745,7 @@ The Dirac selector has two forms that the page keeps apart. They use the same de
 
 !claim FP-39 | leancheck | $J^0$ in space: the atoms are the basins of $J^0$ on a named slice
 On a named slice $\Omega$ is an atom of $J^0$ when it is closed under local amplitude rescalings on the slice and its closure contains exactly one attractor of $J^0$; closure is $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every boundary point, and the basin results of section 7 apply to the field $J^0$ on the slice. The step from the second-order Dirac action to the slice functional (the Pauli reduction of section 10.7) is argued, and the slice results of section 7 are proved in Lean for any tame field.
-evidence: Lean:slice_density_nonneg@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
+evidence: Lean:slice_density_nonneg_of_future_causal@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:j0_atom_determined@lean/QtaimProofs/SelectorDetermination.lean; Lean:j0_partition@lean/QtaimProofs/BasinsPartition.lean; Lean:j0_basin_boundary_flux_zero@lean/QtaimProofs/BasinBoundaryFlux.lean
 !end
 
 **$J^0$ in spacetime.** For a time-dependent state the atoms are the worldtubes $\mathcal{W}_A=\bigcup_t\{t\}\times\Omega_A(t)$ swept by the basins $\Omega_A(t)$ of $J^0(t,\cdot)$ on the slices of a foliation by $u$. Four things belong to this form and not to the space form.
@@ -757,7 +757,7 @@ evidence: Lean:slice_density_nonneg@lean/QtaimProofs/FirstPrinciplesGaps.lean; L
 
 !claim FP-40 | leancheck | $J^0$ in spacetime: the atoms are the worldtubes of the slice basins, with the slice condition on the timelike boundary
 The lateral boundary of $\mathcal{W}_A$ satisfies $\mathbf{n}\cdot(\mathbf{h}_u\cdot\nabla J^0)=0$ at every time; the population obeys $dN/dt=-\oint(\mathbf{j}\cdot\mathbf{n}-J^0v_n)dS$. Both are argued from K3 on each slice and the Reynolds transport theorem; the transport theorem for a region carried by a time-independent flow is proved in Lean, and its use for a boundary moving with the flow of $J^0$ is not.
-evidence: Lean:worldtube_slice_condition_reduces@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
+evidence: Lean:slice_projection_preserves_tangent_flux@lean/QtaimProofs/FirstPrinciplesGaps.lean; Lean:hasDerivAt_integral_image_flow@lean/QtaimProofs/BasinIntReynolds.lean; Ref:site page qa-q071-q088-moving-zero-flux
 !end
 
 !claim FP-41 | leancheck | The matter action of a moving region has no boundary-motion term
