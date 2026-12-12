@@ -128,6 +128,7 @@ set(QTAIM_MODULE_RELPATHS
   "src/qtaim_cartoon.c"
   "src/qtaim_inertia.c"
   "src/qtaim_state_check.c"
+  "src/qtaim_selector.c"
 )
 
 # 1. Shared library (linked by external QC codes AND loaded by WL15 ForeignFunctionLoad)
@@ -254,6 +255,9 @@ qtaim_add_c_test_pair(stack1_integrals_h2p integrals_h2p)
 qtaim_add_c_test_pair(stack1_wfn_formats wfn_formats LOCK wfn_formats_scratch)
 qtaim_add_c_test_pair(stack1_auto_scf auto_scf)
 qtaim_add_c_test_pair(stack1_state_checks state_checks LOCK state_checks_scratch CASES accessor rdm spectral scf scf_gauge scf_ties scf_input)
+qtaim_add_c_test_pair(stack1_selector selector)
+add_test(NAME selector_registry_generated COMMAND python3 ${CMAKE_CURRENT_SOURCE_DIR}/tools/gen_selector_registry.py --check)
+set_tests_properties(selector_registry_generated PROPERTIES LABELS quick)
 qtaim_add_c_test_pair(stack1_crystals crystals)
 qtaim_add_c_test_pair(stack1_ga44 ga44 PLUGIN)
 qtaim_add_c_test_pair(stack1_h2p_lchem h2p_lchem)

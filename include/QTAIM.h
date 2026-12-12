@@ -636,6 +636,40 @@ QTAIM_API int32_t qtaim_state_check_scf(
     const qtaim_state_scf_tolerances *tolerances, /* nullable: the published bounds */
     qtaim_state_scf_report *report_out);
 
+/* ---- The registry of candidate selector fields (First Principles page, section 9) -----------------------------------
+ * A selector is the scalar field whose gradient flow defines the atoms. A candidate is scored by five marks:
+ * M1 its boundary term is the one a deformation class of the axioms produces; M2 the regional kinetic and virial
+ * energies close without anomaly; M3 it is nonnegative; M4 its basins partition space and are fixed by their peaks;
+ * M5 charge may cross its boundary. A mark counts when it is shown to hold or does not apply to the field;
+ * an open or failed mark does not count. Five marks: green (an admissible
+ * selector); four: yellow (provisional: use it only with the failed mark reported on every result); three or fewer: red
+ * (a diagnostic, never an atom definition). best_case_tier is the tier if every open mark were shown. The data is
+ * site/first-principles/selectors.json and the table is generated from it; the functions evaluate no field. All
+ * strings are static and owned by the library. */
+enum { QTAIM_MARK_NO = 0, QTAIM_MARK_YES = 1, QTAIM_MARK_NA = 2, QTAIM_MARK_OPEN = 3 };
+enum { QTAIM_TIER_RED = 0, QTAIM_TIER_YELLOW = 1, QTAIM_TIER_GREEN = 2 };
+
+typedef struct qtaim_selector_info {
+    const char *id;           /* short identifier, for example "rho" or "rho_u" */
+    const char *alias;        /* the project's other name for the field, or "" */
+    const char *field;        /* the field in words and symbols */
+    const char *slice;        /* the slice it needs: "none", "named u" or "body frame" */
+    int32_t     marks[5];     /* M1..M5: QTAIM_MARK_NO, _YES, _NA or _OPEN */
+    int32_t     marks_met;    /* the number of marks equal to QTAIM_MARK_YES or QTAIM_MARK_NA */
+    int32_t     tier;         /* QTAIM_TIER_GREEN, _YELLOW or _RED, from marks_met */
+    int32_t     best_case_tier; /* the tier if every open mark were shown to hold */
+    const char *verdict;      /* "admissible", "provisional", "diagnostic" or "open" */
+    const char *note;         /* a remark, or "" */
+} qtaim_selector_info;
+
+QTAIM_API int32_t qtaim_selector_count(void);
+/* Copy entry `index` (0 .. count-1) into *out. QTAIM_OK, or QTAIM_ERR_ARG for a null pointer or a bad index. */
+QTAIM_API int32_t qtaim_selector_get(int32_t index, qtaim_selector_info *out);
+/* The index of the entry with this id, or -1 if there is none. */
+QTAIM_API int32_t qtaim_selector_find(const char *id);
+/* The tier that five marks give under the rule above (a pure function of the marks), or QTAIM_ERR_ARG for null. */
+QTAIM_API int32_t qtaim_selector_tier_of_marks(const int32_t marks[5]);
+
 /* Export free-form Wide-WFN (no Fortran *** column overflow) and QTAIM-WFX-3.0 */
 QTAIM_API int32_t qtaim_wfn_write_wide_wfn(const qtaim_wfn *wfn, const char *path);
 QTAIM_API int32_t qtaim_wfn_write_wfx3(const qtaim_wfn *wfn, const char *path);
