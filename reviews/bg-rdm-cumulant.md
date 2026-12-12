@@ -33,9 +33,19 @@ records, not the primary texts), not the page’s other statements, numbers or c
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Status:** full review by the Wolfram AI done on 2026-12-11 (section "Full review (2026-12-11)" below); Gemini recheck pending, after 2026-12-12 20:48 CST.
 - **Page after the realignment:** `site/articles/bg-rdm-cumulant.html`, sha256 `199ba4a7c9549e0c9f9f7422ead9c2f452927302f9a6f0d2d54258bf9e633381`.
 - **Class:** content and framing (lede rewritten; one claim added in section 3).
 - **What changed:** Lede: the sentence that made zero flux of the density gradient define the atom is replaced by the statements that a quantum-chemistry calculation supplies the state, that the fields (density, pair density, exchange-correlation cumulant) are reductions of it, that the fields do not choose the atoms, that the selector field determines them, and that the atomic properties of section 3 are integrals of the reduced fields over the atoms. Section 1 heading: "bridge" replaced by "the Hamiltonian from the Lagrangian". Section 3: the basins of two atoms; one added sentence that the sum rule holds for any partition of space into regions and that the atoms are the partition the selector field gives (checked by hand: with the total N fixed, the sum over B of Cov(N_A, N_B) is zero, which gives the sum rule for any partition). No equation or number changed. Title suffix and footer: AIM.
 - **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to section 3; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
 - **Codex findings received:** none.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (no blocking finding; no finding at all).
+- **Page read by the final round:** `site/articles/bg-rdm-cumulant.html`, sha256 `199ba4a7c9549e0c9f9f7422ead9c2f452927302f9a6f0d2d54258bf9e633381`.
+- **What the reviewer saw:** a text rendering of the page with the mathematics as LaTeX, the text diff against the earlier page, this record, the glossary with its anchor ids, a script-resolved list of the page's links, the register of postulates and the rules, the Lean statements where the page cites them, and slim computed data. It saw no HTML, figures or links.
+- **What it could not check:** links (resolved by a script instead), figures, numbers that have no data in the package, books such as Bader (1990), and anything that needs running a command. It is a different model family from the other reviewers and is not infallible; every finding below was judged by the realigning agent.
+- **Findings and dispositions:**
+  - Round 1: No findings. The reviewer reported re-deriving the Born-Oppenheimer Hamiltonian, the spinless one-particle reduced density matrix and the kinetic densities g and k with k - g = -(1/4) laplacian rho, the spectral factorization of rho_xc with its Poisson fields, the localization and delocalization indices as variance and covariance of the region populations, and the sum rule lambda_cum(A) + (1/2) sum over B not equal to A of delta_cum(A,B) = N_A. Nothing to apply. The page has no computed data; its derivations are the evidence.
+- **Gemini recheck:** after 2026-12-12 20:48 CST (the realignment added or changed mathematics).
