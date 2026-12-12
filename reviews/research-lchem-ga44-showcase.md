@@ -15,3 +15,18 @@
 ## 2026-12-07 audit correction (source correction; not a pass)
 
 The H₂O₂, CASSCF/isotope, frozen-cation, cavity, water-surface, and periodic material claims are withdrawn or scoped as model-density examples; the conformal norm is identified with minus the squared dipole, and the remaining H₃ loop is labeled as one fixed-basis calculation. This correction does not independently validate the retained calculation; the page remains in review.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST. The realignment was made by Claude (Sonnet 5.5) and has had no independent review. The page status in `site.json` is left for the coordinator to set at the merge.
+- **Page:** `site/articles/research-lchem-ga44-showcase.html`, sha256 `a9acba368becb2c27c6bd35b08f07a1c3c3d38720541f560bebe6e355edcb516`. Before the realignment (commit `56981f8`): `6f71c5ca5b8327d796be26040419c6d691c9d83557d2d1835c9e0685dd7f8ec2`.
+- **Class:** framing, because the opening is rewritten as one neutral question that places the page in the argument (the calculation supplies the fields; the action gives balance laws for every region; a selector, the selector postulate, chooses the atoms; the atomic properties follow). It is therefore not eligible for the quick diff check.
+- **Changes:**
+  - Opening: one neutral question (which exploratory examples of atoms in molecules across the chemical Lagrangian remain after review), then one sentence: the calculation supplies the fields and the atoms come from a selector (the selector postulate). The retained calculation is described as `the holonomy of the even rotor around a closed loop of nuclear geometries`, which is what section 3 computes. The withdrawal sentences are unchanged.
+  - Terms: QTAIM became AIM (title, description, heading, opening, footer).
+  - Contents entries for sections 2, 4 and 5 now match the headings. They had announced withdrawn results as if they were sections of results (`Four-component Dirac-Coulomb chirality without external probes ...`, `Withdrawn CASSCF and model results ...`).
+- **Numbers:** Five digits `2` of formula subscripts in two contents labels are gone (the new labels are the headings' plain text); no value changed. (Method: the numeric tokens of the visible text, including formulas and figure text, of the base page and the new page were compared.)
+- **Self-checks:** Preview build (`python3 tools/build_site.py --preview`) reports 0 problems; the source parses as XML (the build checks it and its list of forbidden terms). No raw backtick or mathvariant added, no exclamation mark added, every contents anchor resolves, and every link into the glossary (`#selector`, `#determination`) resolves. American spelling: none of the usual British forms left (`labelled`, `centre`, `towards`, `normalisation`). The visible text was read word by word against the base commit.
+- **Independent review before the pause:** none was run for this page.
+- **For the reviewer:**
+  - The description of the retained calculation in the opening (check against section 3).
