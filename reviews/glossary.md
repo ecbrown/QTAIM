@@ -65,3 +65,10 @@ exclamation marks, XML parsing, unique identifiers, SVG colors.
 The argon energy and program version beyond the recorded scripts and output (PySCF was not available to the
 reviewer); regeneration of the Li2, gallery and H2+ calculations, which rest on their source pages' reviews; passage-
 level attribution to the three books, which were not available; a fresh Lean build.
+
+## Change after review (2026-12-11)
+
+The caption of the Li2 gallery figure said "the molecule has three basins". Its source, Gradient Flows: Bond Paths,
+reports 3 attractors and 2 bond points among the points found and says that a grid search is not a proof that nothing
+was missed. The caption now says that the three attractors found give three basins and that the search does not prove
+that nothing was missed. Found by the Codex review of the selector page; no number changed.
