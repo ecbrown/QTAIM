@@ -284,7 +284,7 @@ with
 
 ## First pass: what was checked
 
-My scripts and logs: `/run/media/ecbrown/ssd4t/ecbrown/scratch/lih/review-scripts/cs/`. They use the LiH page's
+My scripts and logs: `scratch/lih/review-scripts/cs/`. They use the LiH page's
 density evaluator (reviewed with that page) and nothing of this page's tracing or counting code: own Newton search,
 batched adaptive DOP853 with no forced step acceptance, own incidence construction.
 

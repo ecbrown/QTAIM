@@ -12,7 +12,7 @@ Updated 8 December 2026. Page: `site/articles/research-spacetime-basin-balances.
 
 ## Pinned RFwB artifacts
 
-The numerical sources and outputs are in the RFwB worktree `/home/ecbrown/src/rfwb-spacetime-basin-balance` (branch `work/spacetime-basin-balance`, based at `d2fd1bb`). The hashes below identify the current working-tree files; they are not a released or independently reviewed dataset.
+The numerical sources and outputs are in the RFwB worktree `~/src/rfwb-spacetime-basin-balance` (branch `work/spacetime-basin-balance`, based at `d2fd1bb`). The hashes below identify the current working-tree files; they are not a released or independently reviewed dataset.
 
 | Path relative to RFwB checkout | SHA-256 |
 |---|---|

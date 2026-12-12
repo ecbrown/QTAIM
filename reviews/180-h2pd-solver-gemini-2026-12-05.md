@@ -25,7 +25,7 @@ The step-1/2 follow-ups answering [earlier-review.md] (including the `c = infini
 - **ASSUMPTIONS:**
   - Hartree atomic units ($\hbar = m_e = |e| = 4\pi\varepsilon_0 = 1$, electron charge $-1$), $\boldsymbol{\pi} = -i\nabla + \mathbf{A}$ with $\mathbf{A} = \frac{1}{2}\mathbf{B}\times(\mathbf{x}-\mathbf{x}_G)$, electronic energy $E$ measured from $+c^2$, nuclei at $(0,0,\mp R/2)$.
   - Time reversal on two-spinors uses $T\phi = -i\sigma_y\phi^*$ (`T^2 = -I`), mapping sector $+j$ (`m_u = j-1/2, m_d = j+1/2`) without Condon–Shortley sign to sector $-j$ as `(u', d') = (-d^*, u^*)`.
-  - Tool constraint note: `read_file` in this harness rejects non-absolute paths at the schema layer (`path is not absolute`), so every read was restricted strictly to files inside the working directory `/home/ecbrown/.cache/qtaim-180/agy-research/solver/in/`; no external files or shell commands were used.
+  - Tool constraint note: `read_file` in this harness rejects non-absolute paths at the schema layer (`path is not absolute`), so every read was restricted strictly to files inside the working directory `~/.cache/qtaim-180/agy-research/solver/in/`; no external files or shell commands were used.
 
 - **PLAN:**
   1. Verify all follow-up changes against findings 1–7 and the `c = infinity` follow-up in [earlier-review.md].

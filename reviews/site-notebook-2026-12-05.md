@@ -52,7 +52,7 @@ Recommended, not required:
   cell identifiers; both ctest tests pass (replay in a fresh kernel; 80 comparisons with the C toy and its exact
   reference).
 - Addendum: `cdb0578` plus the working-tree `ToyPost.wl` plus change 1 and the recommended sentence builds; both
-  ctest tests pass; the saved notebook contains the link once and no "ecbrown".
+  ctest tests pass; the saved notebook contains the link once and no account name.
 - Outputs read against the text: constants, symmetry, critical points and Poincare-Hopf (the two long outputs, Out[7]
   and Out[23], read in full for the addendum), the symbolic identities, roots and residuals, traced paths, basins
   (11328 of 11328 beyond the margin in both states), exact integrals against quadrature, closure, the tiny change and

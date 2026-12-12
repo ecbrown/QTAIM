@@ -3,7 +3,7 @@
 - **Date:** 6 December 2026
 - **Page:** `site/articles/research-heavy-hydride-surfaces.html` (`sha256: 686403c257a640d4036903ede3ce6bf18e967fe77ff5c32f7a3d34e31e28530e`)
 - **Figure source:** `site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.tex` (`sha256: dcf914f90ac698ea83ed779fad34730cc0ff7eb7c3c050ecc1a6dd5f07534cc6`)
-- **Generator:** `/home/ecbrown/.cache/qtaim-180/hydride-page/page.py` (byte-for-byte deterministic across repeated executions)
+- **Generator:** `~/.cache/qtaim-180/hydride-page/page.py` (byte-for-byte deterministic across repeated executions)
 - **Status:** **passed**
 
 ---

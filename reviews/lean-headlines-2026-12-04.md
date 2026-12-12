@@ -444,7 +444,7 @@ others must declare it too, under "a theorem that departs from a default must sa
 
 ## Scratch files
 
-In `/run/media/ecbrown/ssd4t/ecbrown/lean-review/scratch/`, compiled with `run.sh` against a copy of the library's
+In `lean-review/scratch/`, compiled with `run.sh` against a copy of the library's
 built `.olean` files (`../work/`), two Lean threads, `nice -n 15`; Mathlib was not compiled.
 
 | File | Content | Result |

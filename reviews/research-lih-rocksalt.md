@@ -43,7 +43,7 @@ Compared `page.py`, `figs.py`, the page text and the plane figure's TikZ source 
   Carlo and quantum chemistry").
 - Self-containedness: the method, basis pruning, reference density and tables are stated on the page; scripts and
   wavefunctions are unpublished, and the page now says so.
-- Reviewer scripts: `/run/media/ecbrown/ssd4t/ecbrown/scratch/lih/review-scripts/`; texts read:
+- Reviewer scripts: `scratch/lih/review-scripts/`; texts read:
   `.../scratch/lih/lit-review/`. The critic2 outputs are in `review-scripts/out/`.
 
 The sections below are the record of the first pass. Their "required" items are now resolved.
@@ -54,7 +54,7 @@ The sections below are the record of the first pass. Their "required" items are 
 
 C. Gatti, "Chemical bonding in crystals: new directions", Z. Kristallogr. 220, 399–457 (2005), Fig. 2 and the adjoining
 text, shows bond paths joining the hydride ions of crystalline LiH in addition to the Li–H paths. I read that passage
-(copy: `/run/media/ecbrown/ssd4t/ecbrown/scratch/lih/lit-review/gatti2005.txt`). The page presents its H–H paths with
+(copy: `scratch/lih/lit-review/gatti2005.txt`). The page presents its H–H paths with
 no reference to this.
 
 In section 5, replace
@@ -144,7 +144,7 @@ with
 
 My evaluator contracts the saved full-mesh density matrices with PySCF 2.15.0 `pbc_eval_gto`; it uses none of
 `density.py`, `blochao.c`, natural orbitals or time-reversal reduction. Scripts and outputs:
-`/run/media/ecbrown/ssd4t/ecbrown/scratch/lih/review-scripts/`.
+`scratch/lih/review-scripts/`.
 
 | Item | Result |
 |---|---|

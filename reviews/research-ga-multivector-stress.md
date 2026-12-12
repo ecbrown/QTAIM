@@ -2,8 +2,8 @@
 
 - **Date:** 6 December 2026
 - **Page:** `site/articles/research-ga-multivector-stress.html` (`70,523` bytes, `sha256: de68fe9a4909e53461be3f1d5ba78f315da4550fab29bae52bddfd48f29bd3e0`)
-- **Verification suite:** `/home/ecbrown/.cache/qtaim-180/ga-multivector-stress-page/check_multivector_stress.wls` (`results/multivector_stress.json`: **`62 / 62` checks passed, `0` failed, `0` Wolfram kernel messages**, CODATA 2018 `c = 137.035999084` a.u.)
-- **Generator:** `/home/ecbrown/.cache/qtaim-180/ga-multivector-stress-page/page.py` (`html_helpers.py`, `svg_diagrams.py`, `page_sections_a.py`, `page_sections_b.py` — byte-for-byte deterministic across repeated executions)
+- **Verification suite:** `~/.cache/qtaim-180/ga-multivector-stress-page/check_multivector_stress.wls` (`results/multivector_stress.json`: **`62 / 62` checks passed, `0` failed, `0` Wolfram kernel messages**, CODATA 2018 `c = 137.035999084` a.u.)
+- **Generator:** `~/.cache/qtaim-180/ga-multivector-stress-page/page.py` (`html_helpers.py`, `svg_diagrams.py`, `page_sections_a.py`, `page_sections_b.py` — byte-for-byte deterministic across repeated executions)
 - **Status:** **passed**
 
 ---

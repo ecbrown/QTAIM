@@ -133,7 +133,7 @@ crystal evaluator beyond its thresholds; the refusal of four-component files; ti
 
 ## Reproducing
 
-Everything is under `/home/ecbrown/.cache/qtaim-180/review/item4/` (`src/` export, `build/`, `mine/`, `*.log`). The probes
+Everything is under `~/.cache/qtaim-180/review/item4/` (`src/` export, `build/`, `mine/`, `*.log`). The probes
 include their `dev/jets/rounding_loss.c` and are built like it, for example
 
     cc -std=gnu17 -O2 -ffp-contract=off -DQTAIM_FORCE_INTERNAL_MATHLIB=1 -Ibuild/lib/amalgamation -Isrc/dev/toylc \

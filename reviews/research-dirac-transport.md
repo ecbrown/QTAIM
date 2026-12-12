@@ -2,7 +2,7 @@
 
 **Current state: PASS (`265/265` Wolfram Language 15 checks across four suites: `49/49` `transport`, `51/51` `gauge`, `73/73` `tied_zero`, `92/92` `h2p_mag`; `8/8` C17 B-spline magnetic runs; `0` AST study literals; `5/5` uniform-column HTML tables; two-run SHA-256 idempotency `03486046831d9d12818ac461b3aacacfeeee199f751e90da9fc8dd684ce522b4`). All findings from Pass A and Pass B below are fixed and re-verified.**
 
-Date: 2026-12-06. Reviewed: standalone article build (`page.py`, `svg_fig.py`, `html_helpers.py`, `out/site/articles/research-dirac-transport.html`) against `/home/ecbrown/src/rfwb-dirac-transport/tools/research/dirac_transport/` on `work/dirac-transport` at signed commit `d2fd1bb` (`scripts_modified: false` across all four `.json` result files; `scripts modified: 0` in `h2p_mag_walls.provenance`).
+Date: 2026-12-06. Reviewed: standalone article build (`page.py`, `svg_fig.py`, `html_helpers.py`, `out/site/articles/research-dirac-transport.html`) against `~/src/rfwb-dirac-transport/tools/research/dirac_transport/` on `work/dirac-transport` at signed commit `d2fd1bb` (`scripts_modified: false` across all four `.json` result files; `scripts modified: 0` in `h2p_mag_walls.provenance`).
 
 ## Verdicts
 

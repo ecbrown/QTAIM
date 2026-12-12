@@ -66,4 +66,4 @@ maintainer's decision.
 Time-dependent states; more than one particle numerically; the Dirac row beyond the cancellation of w; what Bader's own
 text takes as generator (no primary text was read here, so none is quoted).
 
-    cd /home/ecbrown/.cache/qtaim-180/review/item7 && python3 -I virial.py
+    cd ~/.cache/qtaim-180/review/item7 && python3 -I virial.py
