@@ -577,6 +577,23 @@ qtaim_add_c_test_pair(stack1_cps_regions_scale cps_regions_scale)
 set(QTAIM_HEADER_CXX_CMD "")
 if(MSVC)
   set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" /nologo /TP /std:c++17 /W4 /WX /Zs)
+  # cl finds its own headers only in the environment that MSBuild sets up for a build, which a test does not have. Under
+  # a Visual Studio generator the test sets that environment up first, with the vcvarsall of the instance in use.
+  if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" AND CMAKE_GENERATOR MATCHES "^Visual Studio" AND CMAKE_GENERATOR_INSTANCE)
+    if(CMAKE_VS_PLATFORM_NAME STREQUAL "Win32")
+      set(QTAIM_VCVARS_ARCH x86)
+    elseif(CMAKE_VS_PLATFORM_NAME STREQUAL "ARM64")
+      set(QTAIM_VCVARS_ARCH arm64)
+    else()
+      set(QTAIM_VCVARS_ARCH x64)
+    endif()
+    file(TO_NATIVE_PATH "${CMAKE_GENERATOR_INSTANCE}/VC/Auxiliary/Build/vcvarsall.bat" QTAIM_VCVARSALL)
+    file(TO_NATIVE_PATH "${CMAKE_C_COMPILER}" QTAIM_CL_NATIVE)
+    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/qtaim_header_cxx17.bat"
+      "@call \"${QTAIM_VCVARSALL}\" ${QTAIM_VCVARS_ARCH} >nul || exit /b 1\r\n"
+      "@\"${QTAIM_CL_NATIVE}\" /nologo /TP /std:c++17 /W4 /WX /Zs \"%~1\"\r\n")
+    set(QTAIM_HEADER_CXX_CMD cmd /c "${CMAKE_CURRENT_BINARY_DIR}/qtaim_header_cxx17.bat")
+  endif()
 elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|IntelLLVM")
   set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
 elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
