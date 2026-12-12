@@ -32,7 +32,8 @@ int main(int argc, char **argv)
     libc = glibc;
 #endif
     if (!times) {
-        printf("/* The agreement check's values from a native build of source not yet public. Do not edit. */\n");
+        printf("/* The agreement check's values from a native build of source made public on 2026-12-11 by the "
+               "maintainer's decision. Do not edit. */\n");
         printf("window.TOYLC_NATIVE = {\n info: \"%s; %s\",\n cases: [\n", tw_build_info(), libc);
     }
     for (int i = 0; i < tw_check_count(); ++i) {

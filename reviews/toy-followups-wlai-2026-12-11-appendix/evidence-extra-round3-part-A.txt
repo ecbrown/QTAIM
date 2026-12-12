@@ -1,0 +1,17 @@
+A report that the page cannot write: its verdict is the string "false", one case failed, and the stack overflow did not trap.
+In the log the report is URL-encoded, as the page encodes it; decoded it reads:
+
+{"pass":"false","cases":2,"values":10,"failed":["a case failed"],"maxRel":1e-15,"maxAbs":0,"stackSize":1048576,"stackPeak":400000,"stackPeakCase":"a case","dataAbove":true,"overflowTrapped":false,"libm":[["log",1,160,2]],"milliseconds":1500,"errors":[],"smoked":3}
+
+--- the original Python block (check.sh at 4a17292), standard output and exit status:
+   Browser 1: 10 values in 2 cases; largest relative difference 1e-15, largest absolute 0; 1 cases outside their guard
+   math library, functions that differ: log 1/160 (2 ulp)
+   stack 1048576 bytes, placed first: True; largest use 400000 (a case); an overflow traps: False
+   the check's cases took 1.5 s; controls moved: 3; errors in the page: 0
+     a case failed
+PASS
+exit status 0
+
+--- check_report (this port), standard output and standard error, and exit status:
+   the page's report lacks the field pass, or it is of the wrong kind
+exit status 1

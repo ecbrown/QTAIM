@@ -1,0 +1,144 @@
+TEST RESULTS of the working tree under review: the files of this package (commit dc390bd plus the changes of this package).
+Run by the author. Each section says what was run. The reviewer ran nothing.
+
+== 1. builds: gcc and clang, -std=c17 -O2 -Wall -Wextra -Wpedantic -Wshadow -Werror -Werror=vla ==
+gcc: check_article.c builds with no warning (libexpat 2.11.0)
+gcc: check_report.c builds with no warning
+clang: check_article.c builds with no warning (libexpat 2.11.0)
+clang: check_report.c builds with no warning
+AddressSanitizer and UndefinedBehaviorSanitizer builds of both: used in every run below that says so.
+
+== 2. clang-format (LLVM style, 4 spaces, 120 columns): both programs are stable under it ==
+check_article: stable under clang-format
+check_report: stable under clang-format
+
+== 3. test_check_tools.sh (the tool test), whole output ==
+the programs compile without a warning, at the project's flags
+   ok    check_article, cc
+   ok    check_report, cc
+   ok    check_article, clang
+   ok    check_report, clang
+check_article: the page's article, and copies of it with one fault added after its last element
+   ok    the article as it is
+   ok    an element left open
+   ok    an end tag with no start tag
+   ok    an entity that XML does not define
+   ok    an ampersand alone
+   ok    an attribute given twice
+   ok    an attribute value without quotes
+   ok    a namespace prefix that is not declared
+   ok    an exclamation mark
+   ok    mathvariant
+   ok    a backtick outside code
+   ok    a color that is not #rrggbb or none
+   ok    a color of three digits
+   ok    a backtick inside code
+   ok    the colors #rrggbb and none
+   ok    a namespace prefix that is declared
+   ok    one namespace written two ways, for one attribute twice
+   ok    the default namespace bound to the XML namespace
+   ok    the prefix xml bound to its namespace, written with a character reference
+   ok    a processing instruction whose target has a colon
+   ok    an element with 257 attributes
+   ok    a byte that is not UTF-8
+check_report: the page's report as the local server logs it
+   ok    a report that passes
+   ok    its result is written with the browser added
+   ok    a report without the count of controls moved
+   ok    a report whose verdict is fail
+   ok    a report without its count of values
+   ok    a report without its verdict
+   ok    a report with a verdict that is not true or false
+   ok    a report with a malformed entry of the math library
+   ok    a report that is not JSON
+   ok    a report that stops short
+   ok    a report with something after it
+   ok    a verdict given twice, the last one fail
+   ok    a verdict given twice, the last one pass
+   ok    a verdict whose name has a NUL after pass
+   ok    a NUL byte and more text after the report
+   ok    a count of controls moved that is null
+   ok    a count of controls moved that is a string
+   ok    a count of values written with 70 zeros before its exponent
+   ok    its whole number is read, not its first 63 characters
+   ok    a relative difference of 1e20, which is no count
+   ok    it is printed as it is
+   ok    a failing report whose relative difference is null
+   ok    it prints that difference as infinite
+   ok    it saves the report with its null
+   ok    a report that passes with a relative difference that is null
+   ok    a report whose count of values is null
+   ok    a good report whose result file cannot be opened
+   ok    a good report whose result of 4097 bytes cannot be written in full
+   ok    a good report with no console log to read
+   ok    a log with no report
+   ok    no log
+last_cpus.sh: the last two processors that may be used
+   ok    from 0-3: 2,3
+   ok    from 0: 0
+   ok    from 1,3: 1,3
+   ok    from 0,2-3: 2,3
+   ok    from 0-1,3: 1,3
+every case went the way it should
+
+== 4. check_article against the original Python: differential test (sanitizer build) ==
+Inputs: the 85 articles of the site and variants; 62 named faults; 1950 random edits of the article; 60 cases that Codex saved.
+corpus: 85 files; original rejects 72
+verdicts the same: 2157; different: 0
+
+== 5. check_report against the original Python: differential test (sanitizer build) ==
+Inputs: the page's report and variants of it, damaged by 1500 seeded random edits of its text and of the log line, wrong kinds of every field.
+verdicts, figures and files the same: 1517; different: 37; files equal as JSON but not as text: 10
+The reports on which the program is stricter than the original, by what the program says:
+     32 has a malformed entry for the math library
+      2 lacks the field pass, or it has it of the wrong kind
+      1 lacks the field stackPeakCase, or it has it of the w
+      1 lacks the field dataAbove, or it has it of the wrong
+      1 lacks the field cases, or it has it of the wrong kin
+(The 'equal as JSON but not as text' files differ in the spelling of a number only: the original rewrites 1E60 as 1e+60, the program keeps the page's text.)
+
+== 6. the cases of the Codex review (F3 to F6, F9), on the report check of dc390bd and on the one under review ==
+a verdict given twice, the last one fail                       old exit 0, new exit 1
+a verdict whose name has a NUL after pass                      old exit 0, new exit 1
+a NUL byte and more text after the report                      old exit 0, new exit 1
+controls moved: null                                           old exit 0, new exit 1
+controls moved: a string                                       old exit 0, new exit 1
+values: 1.(70 zeros)e4 (prints as ...)                         old exit 0, new exit 0
+   old prints: 1 values in
+   new prints: 10000 values in
+relative difference 1e20                                       old exit 1, new exit 0
+relative difference null, verdict fail                         old exit 1, new exit 1
+   old saved the result: 1
+a result of more than 4096 bytes written to /dev/full          old exit 1, new exit 1
+a console log that does not exist                              old exit 0, new exit 1
+result size with 3720 x's: 4097 bytes
+old: exit 0, last line: PASS
+new: exit 1, last line:    cannot write /dev/full
+
+== 7. F5: each allocation of the report check failing in turn, every realloc moving its block, AddressSanitizer and UndefinedBehaviorSanitizer ==
+(alloc_harness.c includes the checker's source and replaces malloc, calloc, realloc and free; each run must end with status 1, with no PASS, no leak and no sanitizer report)
+-- dc390bd, on a report that reaches every allocation site:
+unfailed run: status 0, 172 allocations, last line: PASS
+each of the allocations 1 to 172 failing in turn: 148 runs went wrongly
+-- under review, on the same report:
+unfailed run: status 0, 10 allocations, last line: PASS
+each of the allocations 1 to 10 failing in turn: 0 runs went wrongly
+-- under review, on the report of a real run of the page:
+unfailed run: status 0, 15 allocations, last line: PASS
+each of the allocations 1 to 15 failing in turn: 0 runs went wrongly
+
+== 8. check.sh smoke, in headless Google Chrome (the page's own checks, with every control moved), at the working tree ==
+   logs and results of this run: build/toyweb-check.dwDbM1
+1. a fresh build against the committed assets
+   module 309684 bytes, sha256 7417436779307efb7c060ef2b04ce4b5949e94a2af844c9289aa20c55327fd19; native compilers differ in 0 lines
+2. the article
+   parses as XML; no exclamation marks, mathvariant or stray backticks; fill and stroke colors #rrggbb or none
+3. the page in headless Chrome (selftest&smoke)
+   preview: 10 section(s), 98 page(s) built, 18 awaiting review; rfwb 5b9c3c4; 0 problem(s)
+   the page took 218 s on two processors
+   Google Chrome 159.0.8154.58: 11365 values in 46 cases; largest relative difference 4.54e-16, largest absolute 1.84e-11; 0 cases outside their guard
+   math library, functions that differ: sin 5/160 (1 ulp), cos 4/160 (1 ulp), log1p 1/160 (1 ulp), atanh 32/160 (1 ulp), erfc 23/160 (1 ulp), cbrt 87/160 (3 ulp), acos 10/160 (1 ulp), atan2 35/160 (1 ulp), log10 42/160 (1 ulp)
+   stack 1048576 bytes, placed first: True; largest use 285616 (moving density: continuity, charge, flow map); an overflow traps: True
+   the check's cases took 15.4 s; controls moved: 213; errors in the page: 0
+PASS
+exit 0
