@@ -18,11 +18,12 @@ the axis `ℝ e`. The spiral regions and the balls of the rigidity statement are
 * The region is open, contains the origin and is regular open (`interior (closure Ω) = Ω`); its frontier is
   `{x ≠ 0 | ‖x‖ = R (ϑ x)}`.
 * Off the axis the angle `ϑ` is smooth with gradient orthogonal to `x` and of length `1/‖x‖`.
-* At a frontier point off the axis where `R` is continuously differentiable, the region has a regular boundary point
-  with defining function `‖x‖² - R(ϑ x)²`, and every defining function has a gradient that makes with the radial
-  direction the angle whose tangent is `|R'|/R`.
-* At the pole of the surface on the axis, where `R` has a nonzero derivative, every defining function has a zero
-  derivative (the boundary is conical there).
+* In a complete real inner product space, a nonzero off-axis point satisfying `‖x‖ = R (angle e x)`, where `R` is
+  continuously differentiable at its polar angle, is a regular boundary point, with defining function
+  `‖y‖² - R(ϑ y)²`. Every local defining function satisfies the radial inner-product identity; when its gradient is
+  nonzero, its angle with the radial direction has tangent `|R'|/R`.
+* If an orthogonal unit direction exists, then at a pole of the surface on the axis, where `R` has a nonzero one-sided
+  derivative, every local defining function has derivative zero (the boundary is conical there).
 -/
 
 open InnerProductGeometry InnerProductSpace Filter Set
@@ -223,7 +224,8 @@ theorem isOpen_profile {e : E} (he : e ≠ 0) {R : ℝ → ℝ} (hR : Continuous
     filter_upwards [hc.eventually (lt_mem_nhds hpos')] with y hy
     exact sub_pos.1 hy
 
-/-- The closure of the region lies in the origin together with the points that are not outside the surface. -/
+/-- The origin together with the points satisfying `‖y‖ ≤ R (angle e y)` form a closed set, when `e ≠ 0` and `R` is
+continuous. -/
 theorem isClosed_profile_hull {e : E} (he : e ≠ 0) {R : ℝ → ℝ} (hR : Continuous R) :
     IsClosed {y : E | y = 0 ∨ ‖y‖ ≤ R (angle e y)} := by
   rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
@@ -309,7 +311,8 @@ theorem isDefiningAt_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (
   · change ‖y‖ < R (angle e y) ↔ ‖y‖ ^ 2 - R (angle e y) ^ 2 < 0
     rw [sub_neg, sq_lt_sq₀ (norm_nonneg y) (hpos _).le]
 
-/-- The gradient of the defining function `‖y‖² - R(ϑ y)²` of a profile region at a frontier point off the axis. -/
+/-- At a nonzero point `x` off the unit axis, where `R` is continuously differentiable at `angle e x`, the function
+`‖y‖² - R (angle e y)²` has gradient `2 • x - (2 * R (angle e x) * deriv R (angle e x)) • gradient (angle e ·) x`. -/
 theorem hasGradientAt_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hx0 : x ≠ 0)
     (hsin : Real.sin (angle e x) ≠ 0) (hRc : ContDiffAt ℝ 1 R (angle e x)) :
     HasGradientAt (fun y : E => ‖y‖ ^ 2 - R (angle e y) ^ 2)
@@ -335,8 +338,8 @@ theorem hasGradientAt_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} 
     push_cast
     ring
 
-/-- The defining function `‖y‖² - R(ϑ y)²` has a nonzero derivative at a frontier point off the axis: its gradient
-pairs with the radial direction to give `2 ‖x‖²`. -/
+/-- At a nonzero point `x` off the unit axis, where `R` is continuously differentiable at the polar angle, the
+gradient of `‖y‖² - R (angle e y)²` pairs with `x` to give `2 ‖x‖²`. -/
 theorem inner_gradient_profile_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hx0 : x ≠ 0)
     (hsin : Real.sin (angle e x) ≠ 0) (hRc : ContDiffAt ℝ 1 R (angle e x)) :
     ⟪gradient (fun y : E => ‖y‖ ^ 2 - R (angle e y) ^ 2) x, x⟫_ℝ = 2 * ‖x‖ ^ 2 := by
@@ -356,7 +359,8 @@ theorem norm_gradient_profile_sq_sq {e x : E} (he : ‖e‖ = 1) {R : ℝ → �
   field_simp
   ring
 
-/-- The defining function `‖y‖² - R(ϑ y)²` has a nonzero derivative at a frontier point off the axis. -/
+/-- At a nonzero point off the unit axis, where `R` is continuously differentiable at the polar angle, the function
+`‖y‖² - R (angle e y)²` has a nonzero derivative. -/
 theorem fderiv_profile_sq_ne_zero {e x : E} (he : ‖e‖ = 1) {R : ℝ → ℝ} (hx0 : x ≠ 0)
     (hsin : Real.sin (angle e x) ≠ 0) (hRc : ContDiffAt ℝ 1 R (angle e x)) :
     fderiv ℝ (fun y : E => ‖y‖ ^ 2 - R (angle e y) ^ 2) x ≠ 0 := by
@@ -413,8 +417,8 @@ section Poles
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- A linear functional that vanishes along the cone `κ e + r v`, for every unit vector `v` orthogonal to the unit
-vector `e`, is zero (there being such a `v`, and `κ`, `r` nonzero). -/
+/-- A continuous linear functional that vanishes along the cone `κ e + r v`, for every unit vector `v` orthogonal to
+the unit vector `e`, is zero (there being such a `v`, and `κ`, `r` nonzero). -/
 theorem eq_zero_of_conical {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) (ℓ : E →L[ℝ] ℝ)
     {κ r : ℝ} (hκ : κ ≠ 0) (hr : r ≠ 0)
     (h : ∀ v : E, ‖v‖ = 1 → ⟪e, v⟫_ℝ = 0 → ℓ (κ • e + r • v) = 0) : ℓ = 0 := by
@@ -485,9 +489,10 @@ theorem meridian_mem_frontier {e v : E} (he : ‖e‖ = 1) (hv : ‖v‖ = 1) (h
     exact (hpos s).ne' this
   · rw [angle_smul_right_of_pos _ _ (hpos s), ha, norm_smul, hn, mul_one, Real.norm_of_nonneg (hpos s).le]
 
-/-- **A conical point of the boundary.** Let `x` be a point of a region such that, for every unit vector `v`
-orthogonal to `e`, a curve through `x` runs in the frontier from the right with velocity `κ e + r v`, where `κ` and
-`r` are nonzero. Then every local defining function of the region at `x` has derivative zero there. -/
+/-- **A conical point of the boundary.** Let `x` be a point such that, for every unit vector `v` orthogonal to the unit
+vector `e`, a curve through `x` runs locally in the frontier from the right with velocity `κ e + r v`, where `κ` and
+`r` are nonzero. Assume that an orthogonal unit direction exists. Then every local defining function of the region at
+`x` has derivative zero there. -/
 theorem IsDefiningAt.fderiv_eq_zero_of_meridians {e x : E} {Ω : Set E} (he : ‖e‖ = 1)
     (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {κ r : ℝ} (hκ : κ ≠ 0) (hr : r ≠ 0)
     (hcurve : ∀ v : E, ‖v‖ = 1 → ⟪e, v⟫_ℝ = 0 → ∃ c : ℝ → E, c 0 = x ∧
@@ -497,7 +502,7 @@ theorem IsDefiningAt.fderiv_eq_zero_of_meridians {e x : E} {Ω : Set E} (he : �
   obtain ⟨c, hc0, hc, hfr⟩ := hcurve v hv1 hv2
   exact hg.fderiv_curve_eq_zero hc0 hc hfr
 
-/-- The unit vector at angle `s` from `e` in the plane of `e` and `v` has derivative `v` at angle `0`. -/
+/-- For arbitrary vectors `e` and `v`, the curve `s ↦ cos s • e + sin s • v` has derivative `v` at `s = 0`. -/
 theorem hasDerivAt_meridian_zero (e v : E) :
     HasDerivAt (fun s : ℝ => Real.cos s • e + Real.sin s • v) v 0 := by
   have h1 : HasDerivAt (fun s : ℝ => Real.cos s • e) (-Real.sin 0 • e) 0 := (Real.hasDerivAt_cos 0).smul_const e
@@ -505,7 +510,7 @@ theorem hasDerivAt_meridian_zero (e v : E) :
   convert h1.add h2 using 1
   simp
 
-/-- The same at angle `π`, where the derivative is `-v`. -/
+/-- For arbitrary vectors `e` and `v`, the curve `s ↦ cos s • e + sin s • v` has derivative `-v` at `s = π`. -/
 theorem hasDerivAt_meridian_pi (e v : E) :
     HasDerivAt (fun s : ℝ => Real.cos s • e + Real.sin s • v) (-v) π := by
   have h1 : HasDerivAt (fun s : ℝ => Real.cos s • e) (-Real.sin π • e) π := (Real.hasDerivAt_cos π).smul_const e
@@ -592,16 +597,18 @@ section RadialAngle
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- The gradient of every local defining function of the region `Ω` at each frontier point `x` makes the angle `θ x`
-with the radial direction `x`: its inner product with `x` is `cos (θ x) ‖∇g‖ ‖x‖`. -/
+/-- Every local defining function `g` of `Ω` at each frontier point `x` satisfies the radial identity
+`⟪gradient g x, x⟫ = cos (θ x) * (‖gradient g x‖ * ‖x‖)`. The definition permits any real `θ x` and zero gradients; it
+does not assert that `θ x` is the unoriented angle. -/
 def RadialAngle (Ω : Set E) (θ : E → ℝ) : Prop :=
   ∀ x ∈ frontier Ω, ∀ g : E → ℝ, IsDefiningAt Ω g x →
     ⟪gradient g x, x⟫_ℝ = Real.cos (θ x) * (‖gradient g x‖ * ‖x‖)
 
-/-- **Every profile region has a radial angle on its whole frontier.** Let the profile be continuously
-differentiable, with nonzero derivative at the two ends of `[0, π]` (the surface is conical where it meets the axis).
-The gradient of every defining function makes with the radial direction the angle `arctan (R'/R)`, evaluated at the
-polar angle of the point; at the two poles every defining function has gradient zero. -/
+/-- **The radial identity holds on the whole frontier of a profile region.** Let the profile be continuously
+differentiable, positive everywhere, and have nonzero derivatives at both ends of `[0, π]`, with a unit axis and an
+orthogonal unit direction in a complete real inner product space. Every local defining function satisfies the radial
+inner-product identity with cosine `cos (arctan (R'/R))`, evaluated at the polar angle of the point. For a nonzero
+gradient the unoriented angle is `|arctan (R'/R)|`; at the two poles every defining function has gradient zero. -/
 theorem radialAngle_profile {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {R : ℝ → ℝ}
     (hR : ContDiff ℝ 1 R) (hpos : ∀ t, 0 < R t) (h0 : deriv R 0 ≠ 0) (hπ : deriv R π ≠ 0) :
     RadialAngle (profile e R) (fun x => Real.arctan (deriv R (angle e x) / R (angle e x))) := by

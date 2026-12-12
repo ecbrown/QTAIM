@@ -7,9 +7,10 @@ For a unit vector `e`, a slope `k ≥ 0` and a scale `r₀ > 0`, the spiral regi
 `egg e k r₀ = {x | ‖x‖ < r₀ exp (k ϑ(x))}`, with `ϑ(x)` the angle between `e` and `x`: the inside of the surface of
 revolution of a logarithmic spiral. It is the profile region of `R(ϑ) = r₀ exp (k ϑ)`.
 
-For `k > 0` the gradient of every local defining function makes with the radial direction the angle `arctan k`
-(`radialAngle_egg`), the surface is conical at its two points on the axis, and every other frontier point is regular
-(`regularAt_egg`). So for every radially decreasing field (every Gaussian), the region satisfies the two-sided angle
+In a real Hilbert space with a unit vector orthogonal to the unit axis `e`, for `k > 0` every local defining function
+`g` satisfies `⟪gradient g x, x⟫ = cos (arctan k) * (‖gradient g x‖ * ‖x‖)` on the frontier (`radialAngle_egg`); this
+gives the angle `arctan k` where the gradient is nonzero. The surface is conical at its two points on the axis, where
+every defining function has gradient zero, and every other frontier point is regular (`regularAt_egg`). So for every radially decreasing field (every Gaussian), the region satisfies the two-sided angle
 condition with the constant angle `arctan k` (`twoSidedAngle_egg`) and the outward condition with the angle
 `π - arctan k` (`outwardAngle_egg`). Two scales `r₀ < r₁` give regions that differ in positive volume. So no constant
 angle in `[0, π / 2)` determines the atom of a Gaussian in dimension at least two
@@ -115,10 +116,10 @@ section EggCompleteSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
-/-- **The spiral region has a constant radial angle.** For `k > 0` the gradient of every local defining function of
-the spiral region, at every frontier point, makes the angle `arctan k` with the radial direction; at the two points
-of the frontier on the axis, where the boundary is conical, every defining function has gradient zero. A unit vector
-orthogonal to the axis (dimension at least two) is needed there. -/
+/-- **The spiral region satisfies the constant radial-angle identity.** For `k > 0`, at every frontier point `x`,
+every local defining function `g` satisfies `⟪gradient g x, x⟫ = cos (arctan k) * (‖gradient g x‖ * ‖x‖)`. This gives
+the angle `arctan k` where the gradient is nonzero. At the two poles every defining function has gradient zero. A unit
+vector orthogonal to the unit axis is assumed. -/
 theorem radialAngle_egg {e : E} (he : ‖e‖ = 1) (hv : ∃ v : E, ‖v‖ = 1 ∧ ⟪e, v⟫_ℝ = 0) {k r₀ : ℝ} (hk : 0 < k)
     (hr : 0 < r₀) : RadialAngle (egg e k r₀) (fun _ => Real.arctan k) := by
   have h := radialAngle_profile he hv (contDiff_egg_radius k r₀) (egg_pos k hr)

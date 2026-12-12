@@ -13,21 +13,23 @@ positive field value and a nonzero gradient it holds for a unit normal exactly w
 
 This module proves the two halves of the surface law.
 
-* **Rigidity** (`angle_eq_pi_div_two_of_const`). A condition that prescribes a constant angle and is determining on a
-  class of fields that contains the Gaussians prescribes the right angle. The proof is the counterexample of
-  `SurfaceLawLevel` and `SurfaceLawSpiral`.
-* **Determination** (`isAtom_ae_eq_basin`). Where the condition implies the right angle (zero flux), every atom of a
-  tame positive field agrees up to volume zero with the basin of its marked point. The proof is the bridge lemma of
+* **Rigidity** (`angle_eq_pi_div_two_of_const`). In dimension at least two, a condition that prescribes a constant
+  angle in `[0, π / 2]` and is determining on a class containing `gauss 1 1` prescribes the right angle. The proof is
+  the counterexample of `SurfaceLawLevel` and `SurfaceLawSpiral`.
+* **Determination** (`isAtom_ae_eq_basin`). In dimension at least one, where the condition implies zero flux at
+  positive field values, nonzero gradients and unit normals, every atom of a tame density agrees up to volume zero
+  with the basin of its marked point. The proof is the bridge lemma of
   `SurfaceLawBridge`, with the saturation lemma of `SurfaceLawSaturation` supplying the null saturation of the
   singular frontier.
 * **The right angle satisfies the hypotheses** (`zeroFlux_surfaceCondition`, `zeroFlux_determining`,
   `gauss_tameDensity`): the surface law is not vacuous.
-* **Existence, beside the law.** The whole space is an atom of a field with one peak (`isAtom_univ`); the regularized
-  basin of a peak is an atom of the right angle when every peak has an attracting neighborhood and its frontier is
-  regular off a set of zero area (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not
-  shown here.
+* **Existence, beside the law.** The whole space is an atom of a field with one peak (`isAtom_univ`). For a
+  nonnegative field with a tame gradient, the regularized basin of a peak is an atom of the right angle when every peak
+  has an attracting neighborhood and the singular frontier of the regularized basin has zero `(n - 1)`-dimensional
+  Hausdorff measure (`isAtom_regularizedBasin`). Whether the frontier of a basin has that regularity is not shown
+  here.
 * **The combined statement for a constant angle** (`surface_law_constant`): a prescription of a constant angle in
-  `[0, π / 2]`, and the Gaussian `exp (-‖x‖²)` in the class. For a continuous angle function, with the hypotheses the
+  `[0, π / 2]`, and the Gaussian `exp (-Σᵢ xᵢ²)` in the class. For a continuous angle function, with the hypotheses the
   proofs use (`AngleCondition`: one prescribed angle, continuous, in `[0, π / 2]`), see `SurfaceLawMain`.
   `SurfaceCondition` adds covariance and two-sidedness, as the answer lists them; they follow from the prescription
   and are not used.
@@ -43,8 +45,8 @@ section Conditions
 variable {n : ℕ}
 
 /-- The hypotheses of the surface law that the proofs use. The boundary condition `F` is a relation of a field value, a
-gradient vector and a normal (local, first order, one scalar field). It prescribes one angle `α`, with values in
-`[0, π / 2]`, that varies continuously with the field value and the length of the gradient. -/
+gradient vector and a normal (local, first order, one scalar field). It prescribes one angle function `α` whose
+restriction to positive field values and positive gradient lengths is continuous and takes values in `[0, π / 2]`. -/
 structure AngleCondition (F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop)
     (α : ℝ → ℝ → ℝ) : Prop where
   angle : PrescribesAngle F α
@@ -75,7 +77,8 @@ theorem PrescribesAngle.covariant_of_unit {F : ℝ → EuclideanSpace ℝ (Fin n
   have hRg : R g ≠ 0 := fun h => hg (R.map_eq_zero_iff.1 h)
   rw [hF s hs (R g) (R m) hRg (by rw [R.norm_map, hm]), hF s hs g m hg hm, R.inner_map_map, R.norm_map]
 
-/-- Two atoms whose symmetric difference has positive volume contradict the uniqueness clause. -/
+/-- If `F` is determining on a class containing `f`, then two atoms of the same peak `a` of `f` with
+`0 < volume (Ω' \ Ω)` contradict determination. -/
 theorem Determining.false_of_volume_pos {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hdet : Determining F 𝒜) {f : (Fin n → ℝ) → ℝ} (hf : f ∈ 𝒜) {a : Fin n → ℝ}
     (ha : a ∈ QtaimProofs.Basins.peaks f) {Ω Ω' : Set (Fin n → ℝ)} (h : IsAtom F f a Ω) (h' : IsAtom F f a Ω')
@@ -105,7 +108,7 @@ section Rigidity
 variable {n : ℕ}
 
 /-- **Rigidity for a constant angle.** Let a boundary condition prescribe a constant angle `α₀` in `[0, π / 2]`, in
-dimension at least two, and be determining on a class of fields that contains the one Gaussian `exp (-‖x‖²)`. Then
+dimension at least two, and be determining on a class of fields that contains the one Gaussian `exp (-Σᵢ xᵢ²)`. Then
 `α₀ = π / 2`: the condition is the right angle. Any smaller angle has two atoms of that Gaussian that differ in positive
 volume. -/
 theorem angle_eq_pi_div_two_of_const (hn : 2 ≤ n)
@@ -145,7 +148,7 @@ theorem nonneg_of_ae_pos {f : (Fin n → ℝ) → ℝ} (hf : Continuous f) (pos 
   have hnull : volume {x : Fin n → ℝ | ¬ 0 < f x} = 0 := ae_iff.1 pos
   exact absurd (measure_mono_null (fun x hx => not_lt.2 (le_of_lt hx)) hnull) hpos'.ne'
 
-/-- Where a nonnegative differentiable function has a nonzero gradient it is positive: a zero would be a minimum. -/
+/-- Where a nonnegative function has a nonzero `egrad`, it is positive: a zero would be a minimum. -/
 theorem pos_of_egrad_ne_zero {f : (Fin n → ℝ) → ℝ} (hnn : ∀ x, 0 ≤ f x) {x : Fin n → ℝ} (hx : egrad f x ≠ 0) :
     0 < f x := by
   by_contra hle
@@ -215,7 +218,8 @@ section Consistency
 
 variable {n : ℕ}
 
-/-- The right-angle (zero-flux) condition: the unit normal is orthogonal to the gradient. -/
+/-- The zero-flux predicate: `g` is orthogonal to `m`, independently of the scalar argument. For unit normals this
+is the right-angle condition. -/
 def zeroFlux (n : ℕ) : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop :=
   fun _ g m => ⟪g, m⟫_ℝ = 0
 
@@ -226,7 +230,7 @@ def TameDensity (f : (Fin n → ℝ) → ℝ) : Prop :=
   ContDiff ℝ 2 f ∧ (∀ᵐ x : Fin n → ℝ, 0 < f x) ∧ Tendsto f (cocompact (Fin n → ℝ)) (𝓝 0) ∧
     (QtaimProofs.Basins.criticalSet f).Countable ∧ QtaimProofs.BasinInt.Tame (QtaimProofs.Basins.gradient f)
 
-/-- **The Gaussians are tame densities.** -/
+/-- **The Gaussians are tame densities**: for `A > 0` and `a > 0`, `gauss A a` is a tame density. -/
 theorem gauss_tameDensity {A a : ℝ} (hA : 0 < A) (ha : 0 < a) : TameDensity (gauss (n := n) A a) :=
   ⟨gauss_contDiff A a, Filter.Eventually.of_forall (gauss_pos hA), gauss_tendsto_cocompact A ha,
     gauss_criticalSet_countable hA ha, gauss_tame hA ha⟩
@@ -268,10 +272,10 @@ theorem zeroFlux_determining (hn : 1 ≤ n) : Determining (zeroFlux n) {f | Tame
     isAtom_ae_eq_basin hn hF hf2 tame pos dec count hΩ'] with x h1 h2
   exact h1.trans h2.symm
 
-/-- **The surface law, given rigidity.** If a boundary condition prescribes an angle function that is a right angle at
-every positive field value and gradient length, then for a positive field value and a nonzero gradient it holds for a
-unit normal exactly when the normal is orthogonal to the gradient, and every atom of a tame density agrees with the
-basin of its peak up to a set of volume zero. -/
+/-- **The surface law, given rigidity, in dimension at least one.** If a boundary condition prescribes an angle
+function that equals `π / 2` at every positive field value and positive gradient length, then, for a positive field
+value, a nonzero gradient and a unit normal, it holds exactly when the normal is orthogonal to the gradient. Every atom
+of any tame density agrees with the basin of its marked point up to a set of volume zero. -/
 theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {α : ℝ → ℝ → ℝ} (hF : PrescribesAngle F α) (hα : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = π / 2) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
@@ -287,7 +291,7 @@ theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin
   exact isAtom_ae_eq_basin hn (fun s hs g m hg hm h => (h1 s hs g m hg hm).1 h) hf2 tame pos dec count hΩ
 
 /-- **The surface law for a constant angle.** Let a boundary condition prescribe a constant angle `α₀` in `[0, π / 2]`,
-in dimension at least two. Let it be determining on a class of fields that contains the one Gaussian `exp (-‖x‖²)`.
+in dimension at least two. Let it be determining on a class of fields that contains the one Gaussian `exp (-Σᵢ xᵢ²)`.
 Then `α₀ = π / 2`, and the condition is the right angle: it holds for a positive field value, a nonzero gradient and a
 unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the
 basin of its point up to a set of volume zero. -/
