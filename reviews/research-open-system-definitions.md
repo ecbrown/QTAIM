@@ -32,9 +32,9 @@
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
 - **Rounds:** 2. **Final verdict:** PASS (round 2).
-- **Page read by the final round:** sha256 `bd9c7aba5757b4610db69eb15a5525b283919aad338984e0bad704686d236e4e`. Findings 4 and 5 were applied after this round and are read in round 2.
+- **Page read by the final round:** sha256 `bd9c7aba5757b4610db69eb15a5525b283919aad338984e0bad704686d236e4e`. Finding 2 was applied after this round (one sentence added to a table caption); the page was not read again by the reviewer.
 - **Gemini recheck:** after 2026-12-12 20:48 CST.
-- **The reviewer could not check:** The half-space example, the tail maximum and the E saddle distance of the prose (no source in the package of this round); the aggregate agreement of the two Hirshfeld expressions; the citations, none of which was read.
+- **The reviewer could not check:** A rerun of the scripts, libqtaim or PySCF; the citations, none of which was read in full (the page says so); the size of the no-pair edge term, which the page does not compute.
 
 ### Round 1: FAIL (page sha256 `2cf37b070320ea0acc615a5dfa20d49fe1b795248fd06e31a22eb74aa0c9b77b`)
 
