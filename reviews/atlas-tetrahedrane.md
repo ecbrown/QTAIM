@@ -403,3 +403,12 @@ New:
 ## Edit for libqtaim 1.7.1, 2026-12-05 (reviewed)
 
 Section 6 now says that the symmetry-projected mode and the first-exit rule belong to libqtaim 1.5.0. No number on the page changed. This edit was reviewed independently on 2026-12-05 against the 1.7.1 sources and a build of the library (reviews/site-171-2026-12-05.md) and passed with that review's changes. The review covers the edited statements, not the page's numbers or citations.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/atlas-tetrahedrane.html`, sha256 `d54ef5ad8cf36f7bff7aba2cc450bba4cdabf53bf8dea47c32e2556266b75fd6`.
+- **Class:** content and framing (one sentence added to the lede; one sentence of section 5 rewritten).
+- **What changed:** Lede: one sentence added (the electron density is the nonrelativistic case of the selector field, its maxima and their basins are the atoms, and section 6 reports the atomic properties of those basins, with the closure and L(Omega), as computed; pointer to the glossary). Section 5, first sentence: "Each atom is the basin of a maximum, and the interatomic surfaces that bound it are made of the gradient paths that end at its bond points." American spelling (optimized, center, Gray, neighboring) and "labeled" in the aria-label of the annotated graph (an svg attribute, the only change inside a figure). No table value, number or equation changed. Title: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to section 6; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
