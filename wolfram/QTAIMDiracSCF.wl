@@ -93,7 +93,10 @@ splitLines[text_String] := Module[{parts = StringSplit[text,
     RegularExpression["\\r\\n|[\\n\\r\\x{0B}\\x{0C}\\x{1C}\\x{1D}\\x{1E}\\x{85}\\x{2028}\\x{2029}]"], All]},
   If[parts =!= {} && Last[parts] === "", Most[parts], parts]];
 
-trimRight[s_String] := StringReplace[s, RegularExpression["\\s+\\z"] -> ""];
+(* Python's str.rstrip() without an argument removes the characters whose str.isspace() is true: more than \s, namely \x1c to \x1f,
+   \x85, \xa0, \u1680, \u2000 to \u200a, \u2028, \u2029, \u202f, \u205f and \u3000 as well as the ASCII white space *)
+trimRight[s_String] := StringReplace[s, RegularExpression[
+  "[\\t\\n\\x{0B}\\x{0C}\\r\\x{1C}-\\x{1F} \\x{85}\\x{A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}]+\\z"] -> ""];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* The basis helper: HERMIT order, Cartesian-to-spherical matrices, unfolding                                   *)

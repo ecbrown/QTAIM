@@ -905,6 +905,14 @@ If[testCase === "ckreader",
       runPlain[makeFixture[<|"inputText" -> StringJoin[Riffle[defaultDeck, FromCharacterCode /@ {{12}, {11}, {133}, {8232}}]] <> "\r\n"|>]]];
     expectPass["the lines of the molecule end in \\x1c, \\x1d, \\x1e, \\u2029 and \\r",
       runPlain[makeFixture[<|"moleculeText" -> StringJoin[Riffle[defaultMolecule, FromCharacterCode /@ {{28}, {29}, {30}, {8233}, {13}}]] <> "\r\n"|>]]];
+    (* str.rstrip removes more than ASCII white space: \x1f, \xa0 and \u3000 at the end of a supplied line are not a difference *)
+    expectPass["the lines of the input end in \\x1f, \\xa0 and \\u3000, which rstrip removes",
+      runPlain[makeFixture[<|"inputText" -> StringRiffle[(# <> FromCharacterCode[{31, 160, 12288}]) & /@ defaultDeck, "\n"] <> "\n"|>]]];
+    expectPass["the lines of the molecule end in \\x1f and \\u2003, which rstrip removes",
+      runPlain[makeFixture[<|"moleculeText" -> StringRiffle[(# <> FromCharacterCode[{31, 8195}]) & /@ defaultMolecule, "\n"] <> "\n"|>]]];
+    (* a character that rstrip does not remove is a difference *)
+    refuseCk["supplied input with a trailing x", <|"inputText" -> StringRiffle[(# <> "x") & /@ defaultDeck, "\n"] <> "\n"|>, "FAIL", "embedded_input",
+      "supplied input does not match embedded checkpoint input"];
     (* the native output of a typed reference: UTF-8 *)
     f = makeFixture[<|"deck" -> pbeDeck, "output" -> " * Kohn-Sham calculation using the xc functional: PBE\n   PBEx : 1.0\n   PBEC : 1.0\n Total energy : -2.875\n",
       "outputBytes" -> badFirstByte[" * Kohn-Sham"]|>];
