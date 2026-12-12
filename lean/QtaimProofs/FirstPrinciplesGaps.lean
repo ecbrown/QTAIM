@@ -39,4 +39,54 @@ theorem mag_current_flux_eq_cap_diff (cap1 cap2 tube : ℝ)
     (h_div : cap2 - cap1 + tube = 0) : tube = cap1 - cap2 := by
   linarith
 
+/-- **FP-26** (first-order Dirac amplitude cancellation): in the boundary variation
+$\frac{i\hbar c}{2}[(\varepsilon - \frac{i}{\hbar}\alpha) - (\varepsilon + \frac{i}{\hbar}\alpha)]$,
+the $\varepsilon$ coefficient cancels identically, leaving $\alpha c$. -/
+theorem dirac_first_order_amplitude_cancels (hbar c eps alpha : ℝ) (hh : hbar ≠ 0) :
+    (Complex.I * ↑hbar * ↑c / 2) *
+      ((↑eps - Complex.I / ↑hbar * ↑alpha) - (↑eps + Complex.I / ↑hbar * ↑alpha)) =
+      ↑(alpha * c) := by
+  have hhC : (hbar : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hh
+  field_simp [hhC]
+  ring_nf
+  rw [Complex.I_sq]
+  push_cast
+  ring
+
+/-- **FP-29** (when $\rho_u$ and $\rho_{\mathrm{prop}}$ coincide): if $\mathbf{J} = 0$ so $|\mathbf{J}|^2 = 0$,
+then $J_0^2 - |\mathbf{J}|^2 = J_0^2$. -/
+theorem density_coincides_when_current_vanishes (J0 Jsq : ℝ) (hJ : Jsq = 0) :
+    J0 ^ 2 - Jsq = J0 ^ 2 := by
+  linarith
+
+/-- **FP-32** (dynamical Maxwell field): $\mathcal{L}_{\mathrm{EM}} = (E^2 - B^2)/(8\pi)$
+is nonzero whenever $E^2 \neq B^2$. -/
+theorem maxwell_lagrangian_nonzero_of_nonnull (E2 B2 pi : ℝ) (hpi : pi ≠ 0) (hne : E2 ≠ B2) :
+    (E2 - B2) / (8 * pi) ≠ 0 := by
+  apply div_ne_zero
+  · exact sub_ne_zero.mpr hne
+  · exact mul_ne_zero (by norm_num) hpi
+
+/-- **FP-33** (Maxwell stress invertibility): $(E^2 - B^2)^2 + 4(\mathbf{E}\cdot\mathbf{B})^2 > 0$
+whenever the field is non-null ($E^2 \neq B^2$ or $\mathbf{E}\cdot\mathbf{B} \neq 0$). -/
+theorem maxwell_stress_invariant_pos (E2 B2 EB : ℝ) (h : E2 ≠ B2 ∨ EB ≠ 0) :
+    0 < (E2 - B2) ^ 2 + 4 * EB ^ 2 := by
+  rcases h with hne | hEB
+  · have h1 : 0 < (E2 - B2) ^ 2 := sq_pos_of_ne_zero (sub_ne_zero.mpr hne)
+    have h2 : 0 ≤ 4 * EB ^ 2 := by positivity
+    linarith
+  · have h1 : 0 ≤ (E2 - B2) ^ 2 := sq_nonneg _
+    have h2 : 0 < 4 * EB ^ 2 := by positivity
+    linarith
+
+/-- **FP-36** (monotone rescaling preserves zero-flux): if $f'(\rho) \neq 0$, then
+$f'(\rho)(\nabla\rho \cdot \mathbf{n}) = 0 \iff \nabla\rho \cdot \mathbf{n} = 0$. -/
+theorem monotone_rescaling_same_zero_flux (f_prime grad_dot_n : ℝ) (hf : f_prime ≠ 0) :
+    f_prime * grad_dot_n = 0 ↔ grad_dot_n = 0 := by
+  constructor
+  · intro h
+    exact (mul_eq_zero.mp h).resolve_left hf
+  · intro h
+    rw [h, mul_zero]
+
 end QtaimProofs.FirstPrinciplesGaps
