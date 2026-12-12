@@ -119,4 +119,29 @@ The reviewer's own account of what it checked in the final round (reported as gi
 
 Run of the final round: Run 2026-12-11T20:06:57 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 84 s.
 
-**Gemini recheck: after 2026-12-12 20:48 CST.** The realignment changed one mathematical statement: the amplitude row of a Dirac field now carries its hypothesis (the symmetric first-order Lagrangian density) and its reason (the two terms of the row cancel). The other eight evidence tags of the page are unchanged and are not rechecked by this review.
+**Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items.** The maintainer decided on 2026-12-11 that no review waits for Gemini or Codex; this read replaces the recheck that the record had set for after 2026-12-12 20:48 CST. The read had the full scope of the original review and the original prompt (version 1, without the item that lists what the package lacks under "not checked"), with a block of flagged items that the reviewer was asked to judge first.
+
+**Reads: 1. Final verdict: PASS.** The status is left for the coordinator to set at merge.
+
+The final read had the page with sha256 `a327a99100b3e7673b7f845a2a5497f00c6dc211e6567ca6ab461077b496ab0e` (as `new-page.html`, with the large SVG blocks replaced by markers, sha256 `81123e5ad7bf13dfa138647190ea0b73fc5f6e902773e18960cf24194b68db7d`) and the same package as the full review (the linked pages with their MathML as plain text). The output is in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
+
+The flagged items were:
+1. The sentence on the amplitude row of a Dirac field: "For a Dirac field with the symmetric first-order Lagrangian density the two terms of the amplitude row cancel, so that it vanishes identically (derived)". The amplitude variation is delta psi = psi/2 and delta psibar = psibar/2. Check the cancellation, whether the statement is exact, whether its hypothesis (the symmetric first-order density) is stated correctly, and whether the neighboring statements (the selector postulate takes J0 = psi^dagger psi in the rest frame of the nuclei for Dirac matter; the spin-corrected row whose zero-flux surface is the Gordon surface) are consistent with it.
+
+The reviewer's judgment of the flagged items, in its words (shortened):
+> 1. CORRECT — "For a Dirac field with the symmetric first-order Lagrangian density the two terms of the amplitude row cancel, so that it vanishes identically (derived)". Reason: the package’s math/record/Lean material (record.md and SelectorDetermination.lean) explicitly records and proves that with a real scaling variation (δψ = ε ψ, δψ̄ = ε ψ̄) the two amplitude terms (i/2 ψ̄ γ^μ (εψ) − (i/2)(εψ̄) γ^μ ψ) cancel; the page’s statement matches that result and its stated hypothesis (symmetric first-order Dirac Lagrangian).
+
+Findings and dispositions:
+
+- **Read 1: PASS.** The flagged item was judged CORRECT; the reviewer notes that the earlier record of the page (as it stood before the realignment) already says that the amplitude row of the symmetrized first-order Dirac Lagrangian density vanishes identically for the variation delta psi = epsilon psi. The first attempt of this read returned no text (internal server error) and was submitted again on the same package.
+  1. ADVISORY. Write the amplitude variation of the Schroedinger statement as delta psi = epsilon psi, epsilon real, in place of delta psi = psi/2. *Disposition:* Rejected. The factor one half is the convention of the page for the amplitude row; the coefficient -1/4 of Gamma_0,j depends on it, and the replacement would change an equation of the page.
+  2. ADVISORY. Split the sentence on the amplitude row of a Dirac field into two clauses and add that Schwinger's first-order regional action distinguishes no region. *Disposition:* Rejected. The second clause is not a statement of the page and would add a claim to it; the replacement text also contains a corrupted character. The sentence is correct as the reviewer says.
+  3. ADVISORY. Add after the sentence on the numerical worldtube checks a note that the molecular numbers are exploratory and not reproducible from the files of the article, with a pointer to the record. *Disposition:* Rejected. The audit-scope paragraph of the page says so, and the record is not served on the site.
+
+What the reviewer could not check (its own list, shortened): it cannot open links or run commands, and it checks numbers only against the data in the package.
+- Independent numerical re-evaluation of the reported manufactured-field worldtube balance residuals (~1.3×10⁻³⁵, 1.8×10⁻³⁵, 2.3×10⁻³³) — cannot be checked here because the RFwB research check outputs and the supporting code are recorded outside this article package (record.md points to external RF...
+- Independent verification of the separate 5 December finite-basis recheck numbers (HeH⁺ planar-cut transition-charge +0.27304 a.u., length/velocity moments 0.51144 / 0.16378 a.u., surface integral 0.34535 a.u., residual 2.3×10⁻³, and the H₂⁺ moving-surface 0.4134 e vs recheck 0.41328 e) — cannot b...
+- Primary-text verification of the three cited items tagged [record] in the references (Cioslowski & Karwowski 2001 chapter; F. J. Belinfante 1940; J. S. M. Anderson and P. W. Ayers 2011) — the package intentionally tags them [record] and records that their full texts were not read in this review;
+- Any runtime checks that would require building and running the RFwB research checks, Wolfram scripts or external tooling (to reproduce the numerical residuals, the HeH⁺/H₂⁺ rechecks, or the RFwB manufactured-field experiments) — cannot be performed here because execution and external files are no...
+
+Run of the final read: Run 2026-12-11T22:01:48 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 80 s.
