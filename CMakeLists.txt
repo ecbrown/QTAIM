@@ -503,6 +503,38 @@ qtaim_add_c_test_pair(stack1_density_jet density_jet)
 # 18. The judged density leaves out an orbital only when its occupation is exactly zero, as the batch does
 qtaim_add_c_test_pair(stack1_density_jet_occupation density_jet_occupation)
 
+# 19. The region report (qtaim_cp_regions, QTAIM_CPS_SEPARATE_REGIONS): the steps that keep a path and a capture ball on the
+#     near side of a zero of the density (they call internal functions, so the test links the static library and has no
+#     amalgamated twin), and the report at density scales down to 1e-300
+add_executable(test_cps_guards_c tests/test_cps_guards.c)
+target_link_libraries(test_cps_guards_c PRIVATE qtaim_static)
+target_include_directories(test_cps_guards_c PRIVATE src)
+qtaim_apply_c_flags(test_cps_guards_c FALSE)
+add_test(NAME stack1_cps_guards COMMAND test_cps_guards_c)
+qtaim_add_c_test_pair(stack1_cps_regions_scale cps_regions_scale)
+
+# 20. The public header compiles as C++17. No C++ source is committed: the compiler reads the header, as it is and as the
+#     amalgamation has it, as C++17 with warnings as errors. A GNU build needs g++ beside gcc; with no C++ front end the
+#     tests are not registered.
+set(QTAIM_HEADER_CXX_CMD "")
+if(MSVC)
+  set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" /nologo /TP /std:c++17 /W4 /WX /Zs)
+elseif(CMAKE_C_COMPILER_ID MATCHES "Clang|IntelLLVM")
+  set(QTAIM_HEADER_CXX_CMD "${CMAKE_C_COMPILER}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
+elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU")
+  get_filename_component(QTAIM_C_COMPILER_DIR "${CMAKE_C_COMPILER}" DIRECTORY)
+  find_program(QTAIM_GXX NAMES g++ c++ HINTS "${QTAIM_C_COMPILER_DIR}")
+  if(QTAIM_GXX)
+    set(QTAIM_HEADER_CXX_CMD "${QTAIM_GXX}" -x c++ -std=c++17 -fsyntax-only -Wall -Wextra -Wpedantic -Werror)
+  endif()
+endif()
+if(QTAIM_HEADER_CXX_CMD)
+  add_test(NAME stack1_header_cxx17 COMMAND ${QTAIM_HEADER_CXX_CMD} "${CMAKE_CURRENT_SOURCE_DIR}/include/QTAIM.h")
+  add_test(NAME stack1_header_cxx17_amalgamated COMMAND ${QTAIM_HEADER_CXX_CMD} "${QTAIM_AMALG_H}")
+else()
+  message(STATUS "No C++ front end found: the C++17 header tests are not registered")
+endif()
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

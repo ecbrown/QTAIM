@@ -457,4 +457,31 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
     double *ln_rho,
     double g[3]);
 
+/* Steps of the region report (src/qtaim_cps.c) that tests/test_cps_guards.c calls with synthetic densities. */
+QTAIM_INTERNAL double  qtaim_cps_cosine(const double a[3], const double b[3]);
+QTAIM_INTERNAL int     qtaim_cps_step_up(double r0, double r1, double dr, int up);
+QTAIM_INTERNAL int32_t qtaim_cps_fit_ball(
+    const qtaim_density_source *src,
+    const double x_a[3],
+    double floor,
+    const double lo[3],
+    const double hi[3],
+    double *r_io,
+    double *scratch);
+QTAIM_INTERNAL int32_t qtaim_cps_eig_step(
+    const qtaim_density_source *src,
+    const double x[3],
+    double rho,
+    const double v[3],
+    double e2,
+    double step0,
+    double floor,
+    const double lo[3],
+    const double hi[3],
+    double *scratch,
+    double y[3],
+    double *ry_out,
+    double gy[3],
+    int *ok);
+
 #endif /* QTAIM_INTERNAL_H */

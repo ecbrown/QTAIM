@@ -570,9 +570,19 @@ static int qtaim_cps_inside(const double x[3], const double lo[3], const double 
     return x[0] >= lo[0] && x[0] <= hi[0] && x[1] >= lo[1] && x[1] <= hi[1] && x[2] >= lo[2] && x[2] <= hi[2];
 }
 
+/* Cosine of the angle between a and b, 0 when either is the zero vector. Each vector is divided by its length before
+ * the products are formed: the gradient of a density near the bottom of the double range (1e-150 and below) has
+ * components whose product underflows to zero, and the sign of that product would then be lost. */
+QTAIM_INTERNAL double qtaim_cps_cosine(const double a[3], const double b[3])
+{
+    double na = qtaim_cps_norm3(a), nb = qtaim_cps_norm3(b);
+    if (!(na > 0.0) || !(nb > 0.0)) return 0.0;
+    return (a[0] / na) * (b[0] / nb) + (a[1] / na) * (b[1] / nb) + (a[2] / na) * (b[2] / nb);
+}
+
 /* 1 when r1 > r0, or when r1 does not fall below r0 by more than 4 DBL_EPSILON |r0|, the first-order rise dr is at
  * most 8 DBL_EPSILON |r0|, and up != 0 confirms the gradient at the new point still points along the step. */
-static int qtaim_cps_step_up(double r0, double r1, double dr, int up)
+QTAIM_INTERNAL int qtaim_cps_step_up(double r0, double r1, double dr, int up)
 {
     if (r1 > r0) return 1;
     double tol = 4.0 * DBL_EPSILON * fabs(r0);
@@ -582,8 +592,8 @@ static int qtaim_cps_step_up(double r0, double r1, double dr, int up)
 /* Shrinks *r_io around maximum x_a so that all in-box sample points at 0.5 r and r along the 26 cube directions stay
  * at or above floor, with inward gradient on the sphere. Sets *r_io = 0 when x_a itself is below floor or no radius
  * down to 1e-9 bohr passes. */
-static int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const double x_a[3], double floor,
-                                  const double lo[3], const double hi[3], double *r_io, double *scratch)
+QTAIM_INTERNAL int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const double x_a[3], double floor,
+                                          const double lo[3], const double hi[3], double *r_io, double *scratch)
 {
     double rho = 0.0, g[3], H[9];
     if (!qtaim_cps_inside(x_a, lo, hi)) {
@@ -629,9 +639,10 @@ static int32_t qtaim_cps_fit_ball(const qtaim_density_source *src, const double 
 /* Steps from critical point x (density rho >= floor) along unit eigenvector v of eigenvalue e2 > 0, halving step d
  * from step0 down to 1e-9 until both midpoint and endpoint lie inside [lo, hi] with density >= floor and rise from
  * rho. Sets *ok = 1 and writes y, *ry_out and gy on success, else *ok = 0. Returns QTAIM_OK or the source error. */
-static int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const double x[3], double rho, const double v[3],
-                                  double e2, double step0, double floor, const double lo[3], const double hi[3],
-                                  double *scratch, double y[3], double *ry_out, double gy[3], int *ok)
+QTAIM_INTERNAL int32_t qtaim_cps_eig_step(const qtaim_density_source *src, const double x[3], double rho,
+                                          const double v[3], double e2, double step0, double floor,
+                                          const double lo[3], const double hi[3], double *scratch, double y[3],
+                                          double *ry_out, double gy[3], int *ok)
 {
     double H[9];
     *ok = 0;
@@ -723,7 +734,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
             h = 0.02;
             continue;
         }
-        /* short next to a centre, as in the Newton search, and no longer than half the way to the nearest maximum */
+        /* short next to a center, as in the Newton search, and no longer than half the way to the nearest maximum */
         double dc = 1e30;
         for (int32_t a = 0; a < src->n_centers; ++a) dc = fmin(dc, qtaim_cps_distance(x, &src->center_xyz[3 * a]));
         double l = fmin(h, fmin(0.3, fmax(0.01, 0.4 * dc)));
@@ -754,7 +765,7 @@ static int32_t qtaim_cps_ascend(const qtaim_density_source *src, double floor, i
         if (rc != QTAIM_OK) return rc;
         double turn2 = 0.0;
         for (int i = 0; i < 3; ++i) turn2 += (gm[i] / gmn - g[i] / gn) * (gm[i] / gmn - g[i] / gn);
-        int up = gy[0] * gm[0] + gy[1] * gm[1] + gy[2] * gm[2] > 0.0;
+        int up = qtaim_cps_cosine(gy, gm) > 0.0;
         if (!(ry >= floor) || !qtaim_cps_step_up(rho, ry, l * gmn, up) || turn2 > 0.04) {
             h = 0.5 * l;
             continue;
