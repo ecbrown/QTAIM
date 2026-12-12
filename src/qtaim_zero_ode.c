@@ -75,6 +75,7 @@ typedef struct qtaim_ias_col_ws {
     double         *rho_buf; /* [n_col] */
     double         *grd_buf; /* [3 * n_col] */
     double         *hes_buf; /* [9 * n_col] */
+    int32_t         status;  /* the status of the density evaluator where it failed (QTAIM_ERR_NOMEM), else QTAIM_OK */
 } qtaim_ias_col_ws;
 
 static int qtaim_ias_eval_res_jac(
@@ -109,10 +110,12 @@ static int qtaim_ias_eval_res_jac(
     }
 
     int32_t d_ord = want_jac ? 2 : 1;
-    if (qtaim_eval_density_batch(
-            ctx, wfn, (qtaim_int)n_col, ws->P_buf, d_ord, 0,
-            ws->rho_buf, ws->grd_buf, want_jac ? ws->hes_buf : NULL,
-            NULL, NULL, NULL) != QTAIM_OK) {
+    int32_t rc_dens = qtaim_eval_density_batch(
+        ctx, wfn, (qtaim_int)n_col, ws->P_buf, d_ord, 0,
+        ws->rho_buf, ws->grd_buf, want_jac ? ws->hes_buf : NULL,
+        NULL, NULL, NULL);
+    if (rc_dens != QTAIM_OK) {
+        ws->status = rc_dens; /* the caller tells a failed evaluation from a step that left the polar cone */
         return 0;
     }
 
@@ -258,9 +261,8 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         seg_pts[3 * i + 1] = R_c[1] + t * v_co[1];
         seg_pts[3 * i + 2] = R_c[2] + t * v_co[2];
     }
-    if (qtaim_eval_density_batch(ctx, wfn, 25, seg_pts, 0, 0, seg_rho, NULL, NULL, NULL, NULL, NULL) != QTAIM_OK) {
-        return QTAIM_ERR_CONVERGE;
-    }
+    int32_t rc_seg = qtaim_eval_density_batch(ctx, wfn, 25, seg_pts, 0, 0, seg_rho, NULL, NULL, NULL, NULL, NULL);
+    if (rc_seg != QTAIM_OK) return rc_seg;
     /* A density maximum between the pair, such as the non-nuclear maximum midway in Li2 or a third atom on the
      * segment, leaves no single surface between the two atoms: each of them meets that maximum instead, at a saddle
      * of its own, and which of those saddles the smallest sample below would pick can be decided by rounding. The
@@ -484,7 +486,7 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
 
         double lam = 1e-3;
         if (!qtaim_ias_eval_res_jac(ctx, wfn, &ws, c_vec, 1, f_vec, J_mat, &rms_cos)) {
-            status = QTAIM_ERR_CONVERGE;
+            status = (ws.status != QTAIM_OK) ? ws.status : QTAIM_ERR_CONVERGE;
         } else {
             double cost = 0.0;
             for (int32_t r = 0; r < n_rows; ++r) cost += 0.5 * f_vec[r] * f_vec[r];
@@ -514,13 +516,22 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
                 if (sqrt(dc_norm) < 1e-10) break;
 
                 double rms_try = 0.0;
-                if (qtaim_ias_eval_res_jac(ctx, wfn, &ws, c_try, 0, f_try, NULL, &rms_try)) {
+                const int try_ok = qtaim_ias_eval_res_jac(ctx, wfn, &ws, c_try, 0, f_try, NULL, &rms_try);
+                if (ws.status != QTAIM_OK) {
+                    status = ws.status; /* the evaluator failed: that is no rejected step */
+                    break;
+                }
+                if (try_ok) {
                     double cost_try = 0.0;
                     for (int32_t r = 0; r < n_rows; ++r) cost_try += 0.5 * f_try[r] * f_try[r];
                     if (cost_try < cost) {
                         memcpy(c_vec, c_try, (size_t)n_par * sizeof(double));
                         lam = (lam * 0.35 > 1e-8) ? (lam * 0.35) : 1e-8;
-                        qtaim_ias_eval_res_jac(ctx, wfn, &ws, c_vec, 1, f_vec, J_mat, &rms_cos);
+                        if (!qtaim_ias_eval_res_jac(ctx, wfn, &ws, c_vec, 1, f_vec, J_mat, &rms_cos)) {
+                            /* the point was accepted, so the evaluation can only have failed in the evaluator */
+                            status = (ws.status != QTAIM_OK) ? ws.status : QTAIM_ERR_CONVERGE;
+                            break;
+                        }
                         if (fabs(cost - cost_try) < 1e-13 * (1.0 + cost)) {
                             cost = cost_try;
                             break;
@@ -644,8 +655,14 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         }
     }
 
-    qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
-    qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    int32_t rc_fields = qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
+    if (rc_fields == QTAIM_OK) {
+        rc_fields = qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    }
+    if (rc_fields != QTAIM_OK) { /* a worker without scratch left points unwritten */
+        status = rc_fields;
+        goto cleanup_outer;
+    }
 
     double flux_ias = 0.0;
     double grad_flux_ias = 0.0;
@@ -697,8 +714,14 @@ int32_t qtaim_ias_gauss_maxwell_zero_ode(
         }
     }
 
-    qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
-    qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    rc_fields = qtaim_eval_maxwell_fields_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, -1, NULL, Eq, NULL, NULL, NULL);
+    if (rc_fields == QTAIM_OK) {
+        rc_fields = qtaim_eval_density_batch(ctx, wfn, (qtaim_int)nq_tot, Pq, 1, 0, Rq, Gq, NULL, NULL, NULL, NULL);
+    }
+    if (rc_fields != QTAIM_OK) {
+        status = rc_fields;
+        goto cleanup_outer;
+    }
 
     double flux_cap = 0.0;
     double grad_flux_cap = 0.0;

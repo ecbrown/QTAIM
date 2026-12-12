@@ -33,14 +33,18 @@ function compare(out, n, ref) {
 function* run(out) {
   const ref = window.TOYLC_NATIVE, ex = Q.instantiate(), size = ex.__stack_pointer.value;
   const result = { pass: false, cases: ref.cases.length, values: 0, failed: [], maxRel: 0, maxAbs: 0, stackSize: size, stackPeak: 0, stackPeakCase: "", dataAbove: ex.__data_end.value > size, overflowTrapped: false, libm: [], milliseconds: 0, errors: [] };
-  const rows = [], stack = new Uint8Array(ex.memory.buffer, 0, size);
+  /* the stack is the first `size` bytes of the module's memory (build.sh links it with --stack-first, and the check below
+   * that the static data lie above it tests this); the view is made anew where it is used, because the toy
+   * allocates and the memory can grow in a case, which detaches the buffer and leaves an older view empty */
+  const rows = [], stackView = () => new Uint8Array(ex.memory.buffer, 0, size);
   const note = Q.status(out, "Running " + ref.cases.length + " cases.");
   if (ex.w_check_count() !== ref.cases.length) result.failed.push("the module and the recorded values list different cases");
   const t0 = performance.now();
   for (let i = 0; i < Math.min(ref.cases.length, ex.w_check_count()); i++) {
     const c = ref.cases[i], name = Q.str(ex.w_check_name(i), ex);
-    stack.fill(0xa5);
+    stackView().fill(0xa5);
     const s0 = performance.now(), n = ex.w_check_run(i) / 3, ms = performance.now() - s0;
+    const stack = stackView();
     let low = 0;
     while (low < size && stack[low] === 0xa5) low++;
     const used = size - low;
@@ -78,7 +82,7 @@ function* run(out) {
 }
 
 function provenance() {
-  const w = window.TOYLC_WASM, rows = [["toy", "commit " + w.toy + " of its C source, which is not yet public"], ["module", w.bytes + " bytes, sha256 " + w.sha256 + ", no imports"], ["WebAssembly compiler", w.compiler + "; " + w.linker], ["libraries linked", w.libraries], ["native values", window.TOYLC_NATIVE.info]];
+  const w = window.TOYLC_WASM, rows = [["toy", "commit " + w.toy + " of its C source, made public on 2026-12-11 by the maintainer's decision"], ["module", w.bytes + " bytes, sha256 " + w.sha256 + ", no imports"], ["WebAssembly compiler", w.compiler + "; " + w.linker], ["libraries linked", w.libraries], ["native values", window.TOYLC_NATIVE.info]];
   const out = Q.el("div");
   host.appendChild(out);
   Q.table(out, "Provenance", ["Item", "Value"], rows, []);

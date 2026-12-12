@@ -505,6 +505,7 @@ the zero-flux Q&A, with drafted fixes.)
 (Release 1.8.0 once the integrator as proven at gate A, the derivatives and the noise-atom flag pass review and the Mac,
 Windows and Wolfram runs, without waiting for the research gates. Publish the five-page corrections after review. Show
 the gate B Lean statement. Toy page: publish the page only, one new commit; toy source stays private until 1.8.0.)
+[2026-12-11: the toy source was made public by the maintainer's decision; it is in dev/toylc.]
 > approve gate b lean statement
 (Approval of Certify.Tetra.census; the statement text was shown in chat right after this message.)
 > ok i saw it approve.
@@ -522,6 +523,7 @@ GitHub copy; update the Keith page sections and the coverage Q&A.)
 and add a region-reporting function; no 1.7.2. Add the explanation and workaround to the 1.7.1 notes.)
 > default
 (Download musl's COPYRIGHT for the toy page; keep the private file names, checksums and commit numbers in its provenance.)
+[2026-12-11: those sources, with their file names, were made public by the maintainer's decision; PROVENANCE.txt says so.]
 > default
 (Add the icx behaviour to the 1.7.1 notes; publish the table essay, second-variation page and zero-flux text fixes once
 each passes review.)
@@ -603,6 +605,7 @@ library visit; publish the JCTC 10, 4830 author fix after review.)
 the fork's public copies; start after 1.7.1 closes.)
 > default
 (The notebook publishing Wolfram source while the toy page says the C source is not yet public is intended.)
+[2026-12-11: the C source was made public by the maintainer's decision (dev/toylc); the toy page and the draft post now say where it is.]
 > default
 (Move the noise-flag, region and integrator reviews to agy; retire the toy builder after its tests; upcoming coding to agy.)
 > default

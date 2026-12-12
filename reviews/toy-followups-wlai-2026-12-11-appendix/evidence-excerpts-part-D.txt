@@ -1,0 +1,61 @@
+Excerpts from the toy's sources at commit ca9a063, with their line numbers in the file. Each is quoted by an answer in previous-review-and-dispositions.md.
+
+----- E1 norm3 is a hypot, not a sum of squares: dev/toylc/toylc_build.c, lines 45 to 45 (unchanged lines of the file at ca9a063, shown for context) -----
+static double norm3(const double *v) { return hypot(hypot(v[0], v[1]), v[2]); }
+
+----- E1b the quadrupole axis test (finding F2): dev/toylc/toylc_build.c, lines 286 to 289 (unchanged lines of the file at ca9a063, shown for context) -----
+        if (p->quad[n] != 0.0) {
+            double qlen = norm3(p->quad_axis[n]);
+            if (!(qlen > 0.0) || !isfinite(qlen)) return TOYLC_EINVAL;
+        }
+
+----- E2a the drive-width guard (finding F1): dev/toylc/toylc_build.c, lines 57 to 62 (unchanged lines of the file at ca9a063, shown for context) -----
+        toylc_drive q = p->drive[m];
+        if (q.kind < TOYLC_DRIVE_SHIFT || q.kind > TOYLC_DRIVE_ROTATE || !finite3(q.center) || !finite3(q.u) ||
+            !isfinite(q.amp) || !isfinite(q.omega) || !isfinite(q.phase) || !(q.width > 0.0))
+            return TOYLC_EINVAL;
+        if (q.kind != TOYLC_DRIVE_ROTATE && isfinite(q.width) && (!(q.width * q.width > 0.0) || !isfinite(q.width * q.width)))
+            return TOYLC_EINVAL;
+
+----- E2b where the drive squares its width and divides by the square (finding F1): dev/toylc/toylc_drive.c, lines 32 to 46 (unchanged lines of the file at ca9a063, shown for context) -----
+    if (q->kind != TOYLC_DRIVE_ROTATE && isfinite(q->width)) {
+        tj r2, r2t, e;
+        tj_zero(&r2, n);
+        tj_zero(&r2t, n);
+        for (int i = 0; i < 3; ++i) {
+            tj_mla(&r2, 1.0, &d[i], &d[i], n);
+            tj_mla(&r2t, 2.0, &d[i], &dt[i], n);
+        }
+        double w2 = q->width * q->width;
+        tj_zero(&e, n);
+        tj_axpy(&e, -1.0 / w2, &r2, n);
+        tj_expj(&g, &e, n);
+        tj_zero(&gt, n);
+        tj_mla(&gt, -1.0 / w2, &g, &r2t, n);
+    } else {
+
+----- E3a the source-length guard (finding F4): dev/toylc/toylc_build.c, lines 122 to 126 (unchanged lines of the file at ca9a063, shown for context) -----
+static int32_t add_source(toylc_state *s, int32_t kind, const double X[3], const double v[3], double scale, double s0)
+{
+    if (scale == 0.0 || !nonzero3(v)) return TOYLC_OK;
+    if (!isfinite(scale) || !(s0 > 0.0) || !(s0 * s0 > 0.0) || !isfinite(s0 * s0) || s->n_src >= TOYLC_MAX_SOURCE)
+        return TOYLC_EINVAL;
+
+----- E3b where a source uses the square of its smoothing length (finding F4): dev/toylc/toylc_eval.c, lines 180 to 184 (unchanged lines of the file at ca9a063, shown for context) -----
+    tj_zero(&s2, n);
+    for (int i = 0; i < 3; ++i) tj_mla(&s2, 1.0, &d[i], &d[i], n);
+    s2.c[0] += q->s0 * q->s0;
+    tj_powr(&w, &s2, -0.5, n);
+    tj_powr(&w3, &s2, -1.5, n);
+
+----- E4 toylc_build_delta, the allocation of the working states (finding F3): dev/toylc/toylc_build.c, lines 612 to 621 (unchanged lines of the file at ca9a063, shown for context) -----
+
+/* The working builds are large states: on the heap, so that a thread of 512 KB or a WebAssembly stack holds the rest */
+int32_t toylc_build_delta(const toylc_params *full, const toylc_params *base, toylc_state *s)
+{
+    toylc_state *work = malloc(3 * sizeof *work);
+    if (!work) return TOYLC_ENOMEM;
+    int32_t st = build_delta(full, base, &work[0], &work[1], &work[2], s);
+    free(work);
+    return st;
+}

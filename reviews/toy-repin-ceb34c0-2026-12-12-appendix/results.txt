@@ -1,0 +1,92 @@
+TEST RESULTS of the change ceb34c0 of dev/toylc and of the re-pin of the page (the working tree under review).
+Run by the author. Each section says what was run. The reviewer ran nothing.
+
+== 1. the toy's own tests, cmake at -DCMAKE_C_FLAGS='-Wpedantic -Werror', Release, gcc 16.2.1, on the committed tree ==
+warnings in the build: 0
+ 1/12 Test #12: toylc_far ........................   Passed    0.04 sec
+ 2/12 Test #11: toylc_guards .....................   Passed    0.05 sec
+ 3/12 Test  #4: toylc_jets .......................   Passed    0.11 sec
+ 4/12 Test #10: toylc_gsum .......................   Passed    0.75 sec
+ 5/12 Test  #3: toylc_efield .....................   Passed   15.26 sec
+ 6/12 Test  #6: toylc_bfield .....................   Passed   95.31 sec
+ 7/12 Test  #2: toylc_gatea ......................   Passed  111.05 sec
+ 8/12 Test  #8: toylc_nuclei .....................   Passed  132.86 sec
+ 9/12 Test  #1: toylc_core .......................   Passed  303.45 sec
+10/12 Test  #7: toylc_drive ......................   Passed  323.04 sec
+11/12 Test  #9: toylc_dials ......................   Passed  447.37 sec
+12/12 Test  #5: toylc_delta ......................   Passed  613.40 sec
+100% tests passed out of 12
+Total Test time (real) = 613.40 sec
+(the other 11 tests are those of before; toylc_guards is the new one)
+
+== 2. test_guards.c of ceb34c0, built against the toy as it was at ca9a063 and as it is at ceb34c0 ==
+== at ca9a063 (before the changes), with test_guards.c of ceb34c0:
+== the drive: a field that the mode does not use is not refused for its size
+  FAIL a rotation: the strain tensor S (unused) with an entry DBL_MAX is accepted
+  ok   a rotation: an entry of S that is NaN is refused
+  FAIL a strain: the direction u (unused) with entries DBL_MAX is accepted
+  ok   a strain: an entry of u that is infinite is refused
+  ok   a shift: the direction u (used) with entries DBL_MAX is refused
+  ok   a strain: the tensor S (used) with an entry DBL_MAX is refused
+== a smoothing length is refused where it is squared, and not where it is not
+  FAIL Gaussians: a smoothing length of 1e200 (unused; its square overflows) is accepted
+  ok   Gaussians: a smoothing length that is NaN is refused
+  ok   Slaters: a smoothing length of 0.2 is accepted
+  ok   Slaters: a smoothing length of 1e200 (used squared; its square overflows) is refused
+  FAIL no vector potential acts: vp_smooth of 1e200 (unused; its square overflows) is accepted
+  ok   a hyperfine vector potential acts: vp_smooth of 1e200 is refused
+  ok   no vector potential acts: a vp_smooth that is infinite is refused
+== a result that overflows is an error, not a number
+  ok   a one-centre Gaussian state: the jets of order 6 are returned and all finite
+  (exponent 1e70: build 0, toylc_eval_jet 0, 22 entries not finite)
+  ok   exponent 1e70: the state is built
+  FAIL exponent 1e70: the jets of order 6, of which entries overflow, are TOYLC_EINVAL
+test_guards: 16 checks, 5 failures
+== at ceb34c0:
+== the drive: a field that the mode does not use is not refused for its size
+  ok   a rotation: the strain tensor S (unused) with an entry DBL_MAX is accepted
+  ok   a rotation: an entry of S that is NaN is refused
+  ok   a strain: the direction u (unused) with entries DBL_MAX is accepted
+  ok   a strain: an entry of u that is infinite is refused
+  ok   a shift: the direction u (used) with entries DBL_MAX is refused
+  ok   a strain: the tensor S (used) with an entry DBL_MAX is refused
+== a smoothing length is refused where it is squared, and not where it is not
+  ok   Gaussians: a smoothing length of 1e200 (unused; its square overflows) is accepted
+  ok   Gaussians: a smoothing length that is NaN is refused
+  ok   Slaters: a smoothing length of 0.2 is accepted
+  ok   Slaters: a smoothing length of 1e200 (used squared; its square overflows) is refused
+  ok   no vector potential acts: vp_smooth of 1e200 (unused; its square overflows) is accepted
+  ok   a hyperfine vector potential acts: vp_smooth of 1e200 is refused
+  ok   no vector potential acts: a vp_smooth that is infinite is refused
+== a result that overflows is an error, not a number
+  ok   a one-centre Gaussian state: the jets of order 6 are returned and all finite
+  (exponent 1e70: build 0, toylc_eval_jet -1, 22 entries not finite)
+  ok   exponent 1e70: the state is built
+  ok   exponent 1e70: the jets of order 6, of which entries overflow, are TOYLC_EINVAL
+test_guards: 16 checks, 0 failures
+
+== 3. the stack frame of toylc_build, gcc 16.2.1 -O2 -ffp-contract=off -fstack-usage, at ceb34c0 (bytes, static) ==
+toylc_build.c:264:9:toylc_build	92080	static
+
+== 4. dev/toyweb/build.sh at ceb34c0 (last line; the path of the output folder is cut) ==
+module 310958 bytes, sha256 f6686abe32fb1f83500420b0208693e31f86320ae6b0e265563625642764dd4a; native compilers differ in 0 lines
+sha256sum -c of the 24 lines of PROVENANCE.txt, from the repository root: 24 OK, 0 not OK
+the module and the native values were built again by check.sh (section 6) and equal the assets under review byte for byte
+
+== 5. test_check_tools.sh (the tool test): 62 cases, last line: every case went the way it should ==
+
+== 6. check.sh smoke, in headless Google Chrome (the page's own checks, with every control moved), on the re-pinned page ==
+   logs and results of this run: build/toyweb-check.e1eJE0
+1. a fresh build against the committed assets
+   module 310958 bytes, sha256 f6686abe32fb1f83500420b0208693e31f86320ae6b0e265563625642764dd4a; native compilers differ in 0 lines
+2. the article
+   parses as XML; no exclamation marks, mathvariant or stray backticks; fill and stroke colors #rrggbb or none
+3. the page in headless Chrome (selftest&smoke)
+   preview: 10 section(s), 98 page(s) built, 18 awaiting review; rfwb 5b9c3c4; 0 problem(s)
+   the page took 219 s on two processors
+   Google Chrome 159.0.8154.58: 11365 values in 46 cases; largest relative difference 4.54e-16, largest absolute 1.84e-11; 0 cases outside their guard
+   math library, functions that differ: sin 5/160 (1 ulp), cos 4/160 (1 ulp), log1p 1/160 (1 ulp), atanh 32/160 (1 ulp), erfc 23/160 (1 ulp), cbrt 87/160 (3 ulp), acos 10/160 (1 ulp), atan2 35/160 (1 ulp), log10 42/160 (1 ulp)
+   stack 1048576 bytes, placed first: True; largest use 285616 (moving density: continuity, charge, flow map); an overflow traps: True
+   the check's cases took 15.6 s; controls moved: 213; errors in the page: 0
+PASS
+exit 0
