@@ -1,0 +1,59 @@
+# AIM 1.11.0
+
+This release determines the atoms by a selector and checks the results the website relies on in Lean. The library,
+the website and the documents now give one account. The calculation gives the fields. The action gives balance laws
+for every region. The selector determines the atoms. AIM is computed on them.
+
+## The selector and the proofs
+
+- The atoms are the basins of the gradient of the electron number density J⁰ = ψ†ψ, taken in the rest frame of the
+  nuclei (the selector postulate, register entry E9). The determination theorem states when an invariant region
+  with one maximum agrees with that maximum's basin up to a set of zero volume.
+- A formal surface law. Take a local, first-order boundary condition that determines the atoms on a class of fields
+  containing the Gaussians. That condition is the zero-flux condition. A region that meets it agrees with the basin of
+  its marked point up to a set of zero volume. The existence of atoms for general basins remains open.
+- Sixty-seven headline statements are proved in Lean using only the three standard axioms, and the maintainer has
+  approved them; `lean/HEADLINES.md` lists them. Each approval is recorded against a hash of the statement and its
+  plain words. That hash now also covers the field order of every structure the statement uses.
+- The register of postulates is at version 1.5. It adds the atomic potential energy and atomic energy (E7) and the
+  conditional quantum metric with its Berry curvature (E8).
+
+## Library
+
+- Density jets to order 6 (`qtaim_eval_density_jet`; `qtaim_eval_ao_jet` now takes orders 0 to 6). The status
+  `QTAIM_ERR_PRECISION` names an order that cannot be computed precisely.
+- Separate regions of the critical-point search (`QTAIM_CPS_SEPARATE_REGIONS`, `qtaim_cp_regions`).
+- An opt-in cartoon-seeded critical-point search (`qtaim_search_critical_points_cartoon`). Atom-centered expansions
+  propose the seeds. Newton's method on the exact density refines every point. When a guarantee fails, the exact
+  search takes over. On molecules it uses 1.03 to 1.75 times fewer density evaluations, and up to 58 times fewer for
+  well-separated atoms at a low floor (`reviews/cartoon-seeded-search-2026-12-11.md`).
+- The ray integrator carries ascents past nearly degenerate critical points, and it requires each listed attractor
+  to be a maximum. As a result three outputs change slightly: the oxygen of water by 3.5e-8 in N; the tail basins of
+  H2+ by 1e-16; and the central basin of a three-Gaussian model by 1.1e-5
+  (`reviews/111-ray-port-wolfram-ai-2026-12-11.md`).
+- State identification. C checks compare a program's one-particle density matrix with the archived WFX
+  (`qtaim_state_check_rdm`, `qtaim_state_check_spectral`, `qtaim_state_check_scf`). Wolfram verifiers read DIRAC's
+  COSCI, MP2 and CCSDG files, and they reproduce the verdicts of the earlier verifiers on all 102 archived cases.
+- The batch evaluators and the zero-flux solver report allocation failures as `QTAIM_ERR_NOMEM`.
+- The Wolfram bridge binds 13 more C functions, checks every context it creates, and uses all processors by default.
+
+## The website
+
+Every page was realigned to the account above and reviewed again. New pages treat the selector, and the action
+with its balance laws, and the glossary was extended. A page calls a statement "proved in Lean" only when the
+statement is an approved headline. The published site holds the pages whose review passed; the rest stay in review.
+
+## Limits and development
+
+- Some of this release's text has been read only by the Wolfram AI reviewer. Codex reads it again in 1.11.1, as do
+  the Windows and macOS test runs.
+- The natural-flow basin integrator does not converge on LiH. The default entry falls back to the ray cubature,
+  which converges.
+- Five items move to 1.11.1:
+  - the test-suite review;
+  - the remaining critical-point findings;
+  - further geometric-algebra statements in Lean;
+  - the manual retold selector first;
+  - the reconciliation with register 2.0.
+
+  The 1.12.0 plan is in Part 12 of `HANDOFF.md`.

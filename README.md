@@ -27,8 +27,9 @@ basins. The release adds explicit flow and ray entry points, adaptive
 beta-core quadrature, and a diagnostic flag when the default uses the
 ray fallback. Earlier ray calculations also benefit from confirmed
 crossing brackets and sparse spinor-density evaluation. The
-[1.10.0 release notes](RELEASE_1_10.md) describe the API, numerical
-limits, and the work continuing in 1.11.
+[1.11.0 release notes](RELEASE_1_11.md) describe the API, numerical
+limits, and the work continuing in 1.11.1 and 1.12; the
+[1.10.0 release notes](RELEASE_1_10.md) remain for the earlier release.
 
 ## 1.9.0 flagship cut
 
