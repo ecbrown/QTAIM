@@ -583,7 +583,8 @@ If[testCase === "verify",
     assertTrue[AssociationQ[rec["qtaim_wolfram"]] && rec["qtaim_wolfram"]["native_wolfram_agrees_with_c"]["ok"] === True &&
       (!useC || (rec["qtaim_wolfram"]["library"]["loaded"] === True && StringLength[rec["qtaim_wolfram"]["library"]["sha256"]] === 64)),
       "the native Wolfram check agrees with libqtaim"];
-    assertTrue[Sort[Keys[rec["qtaim_wolfram"]["verifier_files"]]] === {"QTAIMDirac.wl", "QTAIMDiracSCF.wl", "VerifyDiracSCFReference.wls"}, "the files that made the receipt"];
+    assertTrue[Sort[Keys[rec["qtaim_wolfram"]["verifier_files"]]] === Sort[{"QTAIMDirac.wl", "QTAIMDiracSCF.wl", "VerifyDiracSCFReference.wls"}],
+      "the files that made the receipt: " <> ToString[Keys[rec["qtaim_wolfram"]["verifier_files"]], InputForm]];
 
     (* the JSON text: sorted keys, two-space indent, reals that read back to the same double *)
     json = QTAIMDiracSCF`qtaimDiracSCFReceiptJSON[rec];
@@ -649,7 +650,7 @@ If[testCase === "refusals",
       "WFX electron count disagrees with nuclear charge and net charge"];
     expectRefusal["occupation out of range", runPlain[makeFixture[<|"wfx" -> <|"pairOccupation" -> 2.5|>|>]], "FAIL", "wfx_pairs",
       "WFX Kramers pair 1 has invalid ordinal or occupation"];
-    expectRefusal["container kind", runPlain[makeFixture[<|"wfxTextEdit" -> StringReplace[#, "CI_UNRELAXED" -> "ZVEC_RELAXED"] &|>]], "FAIL", "wfx_container",
+    expectRefusal["container kind", runPlain[makeFixture[<|"wfxTextEdit" -> (StringReplace[#, "CI_UNRELAXED" -> "ZVEC_RELAXED"] &)|>]], "FAIL", "wfx_container",
       "SCF WFX container must be ordinal 1 / CI_UNRELAXED"];
     expectRefusal["a correlated state", runPlain[makeFixture[<|"wfx" -> <|"extra" -> "<COSCI TRDM Density Provenance>\nstate_root 1\n</COSCI TRDM Density Provenance>\n"|>|>]],
       "FAIL", "wfx_container", "WFX contains a selected correlated spinor state, not a plain SCF reference"];
