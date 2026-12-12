@@ -38,6 +38,7 @@ several gigabytes and may be a symbolic link to another disk.
 | `annotations.txt` | Hand-written words, claims and register entries |
 | `approvals.json` | Approvals, keyed by hash; only the maintainer's decisions |
 | `GAPS.md` | What is missing, and findings |
+| `JET_MAPPING.md` | Mapping between the regional statements in the density and the polymomentum rows, each line marked proved, derived or proposed (hand-written; sections 3, 5 and 8 reviewed on the 1.8.0 line, where the lines V1 to V3 were reviewed separately) |
 | `Check.lean`, `report/Report.lean`, `CiteCheck.lean` | The checker and generator |
 | `optional-densities/` | Large certificate trees (H3+, LiH) outside the default build and the check |
 
@@ -60,13 +61,15 @@ Sources are flat in `QtaimProofs/` (the checker does not accept subdirectories);
 | `Core*` | `K - G` with complex orbitals and a vector potential; local force and virial and box forms; cut and punctured boxes; the hydrogen cusp; Hessian under changes of coordinates; radial cusp condition |
 | `DiracGauge`, `DiracGordon`, `DiracMaxwell`, `DiracSquaredTime`, `DiracRegionalAction`, `DiracTotalDivergence`, `DiracLorentzTensors`, `DiracCovariantCurrents` | Gauge covariance, Gordon decomposition, Maxwell balances on boxes, time-dependent squared equation, regional action identity, total divergences, covariant boundary currents |
 | `DiracStress*` | Momentum, spin, torque and virial balances of the coupled Dirac and Maxwell fields |
-| `Basins*` | Basins of gradient flows; when they cover space (property S3), and counterexamples |
-| `Certify*` | Krawczyk and inertia tests; a kernel-run certificate checker for sums of Gaussians |
+| `DiracBoundary` | What the first-order form of a regional variation asks of a region for a Dirac field, with added divergences, covariant currents and nuclear-frame densities |
+| `JetRows` | Polymomentum rows of the Schroedinger and first-order Dirac densities set beside the regional statements; see `JET_MAPPING.md` |
+| `Basins*` | Basins of gradient flows; when they cover space (property S3), and counterexamples; balls into which a flow points; basins under isometries |
+| `Certify*` | Krawczyk and inertia tests; a kernel-run certificate checker for sums of Gaussians, one with a wider exponential, and the boxes of a certificate for the Gaussian sum of the 1.8.0 toy |
 | `Topology*` | Counting of critical points by type (`n - b + r - c`), symmetry, paths along a line |
 | `Indices*` | Atomic overlap matrices, population statistics, delocalization indices, reduced density matrices |
 | `Integrals*` | Boys function and Gaussian integrals in the forms the C code sums, with truncation bounds |
 | `OpenAtom*` | Moving and deforming images of boxes: transport, variation of the action, virial |
-| `BasinInt*` | Integral identities on regions invariant under a bounded Lipschitz gradient flow (basins), in volume form |
+| `BasinInt*` | Integral identities on regions invariant under a bounded Lipschitz gradient flow (basins), in volume form; transport and responses of regions carried by a flow, with face-integral forms on boxes |
 | `Cusps*` | Point and finite nuclei: classes of singular densities, box identities, atoms at cusps, smoothness for smeared potentials |
 | `ManyBody*` | Many electrons: restricted dynamics, balances on configuration space, projector of a finite matrix, truncated field models |
 | `Densities*` | Gaussian-basis densities: analyticity, positivity, inward gradient, counterexamples, a certificate checker, and the complete topology of one rounded H2/STO-3G density |

@@ -139,6 +139,109 @@ for (int b = 0; b < QTAIM_GA44_DIM; ++b)
     if (fabs(BC.c[b] - BC_ref.c[b]) > 1e-14) return 1;
 ```
 
+## Lean track of 1.8.0: spheres, symmetry, responses (2026-12-05)
+
+Supporting statements, not reviewed on this line: `BasinsSphere`, `BasinsSymmetry`, `BasinIntResponse`. What the plan's
+boxes still lack:
+
+| Plan box | Proved here | Still missing |
+| --- | --- | --- |
+| Spheres about maxima | A Euclidean ball on which a C1 flow, resting at the center, points strictly inward everywhere else is kept and lies in the basin of the center; the flow need not be a gradient | That a given density has such a ball, and how large; point nuclei and cusps (the field is C1 everywhere; `Cusps.dominant_cusp_attracts` is a different statement at a cusp); evaluating the inward condition for a computed density |
+| Symmetry projection | Basins and basin integrals under isometries `x -> A x + c` the flow commutes with; fixed points are neither left nor reached; one explicit density with a fixed plane through the interior of two basins | Reduction of an integral to a fundamental domain or to one atom per orbit as a stated sum; that a wavefunction or density has a symmetry; anything about the surfaces between atoms |
+| Responses and moving regions | Over a region carried by a parameter-independent flow, the derivative is a fixed-region part plus a boundary-shift part (volume form); face-integral forms on boxes and smooth images of boxes | That basins of a perturbed density are carried by such a flow (only rigid translation, `BasinInt.hasDerivAt_translating_basin`); a surface form on other regions, in particular basins (needs Gauss on curved boundaries: the first row of the table under "Core QTAIM"; `OpenAtomGraphFlux` gives the flux through a vertical graph slab); carrying fields that depend on the parameter; second and higher orders; a pointwise criterion for the derivative in the mean, which is assumed |
+
+Overlap with modules already on dev, kept (nothing was merged). `Basins.inward_ball_subset_basin` is, for a gradient flow of a twice continuously differentiable density and a radius R not zero,
+a case of `BKCoreBasin.signedCore_subset_basin` (core: the ball; chart: |x - a|^2 - R^2; its hypotheses follow from the inward condition: the chart is inward at the boundary, and the center is the only
+stationary point of the ball). That reduction is argued here, not proved in Lean. The new statement takes any once continuously differentiable flow, gradient or not, and the inward condition on the whole
+punctured ball. `BasinBoundaryFlux.isOpen_basin_of_attracting_neighborhood` is related and not repeated: it gives that the whole basin of a tame flow is open when an open neighborhood of the attractor lies in
+it, while `Basins.mem_interior_basin_of_inward` gives only that the center is an interior point. That the two maxima of `Basins.fixed_plane_not_boundary` are interior points of their own basins also follows
+from `Basins.twoDensity_attractor_basin` of `TwoCentreBoundary` (each basin is an open half space); that module also gives the stable set of the saddle and the common frontier, which this one does not.
+
+## Schwinger's principle and the atom of a Dirac electron (2026-12-05)
+
+Supporting statements, not reviewed on this line: `DiracBoundary`, beside `DiracRegionalAction`, `DiracTotalDivergence`,
+`DiracCovariantCurrents` and `HeadlineLorentz`. Here "the first-order form" is the integral over the unvaried region of
+the linearized first-order Lagrangian (on a box, the flux of its boundary current), and it stays that when a density is
+added. Asking it of a region is a choice (B5), and so is holding it there. For the first-order action alone it asks
+nothing of any family of regions (headline 2), so nothing there distinguishes one region from another. With an added
+density it holds exactly when the integral of that density over the varied regions is stationary
+(`first_order_form_iff`): a condition on the family of regions through one net number, which depends on the density
+chosen, also through terms that vanish on the solution (`value_on_solution_does_not_fix_condition`). Had the linear
+part of the sum been asked instead, a density that vanishes on the solution would ask nothing of any region (argued;
+headline 2 is proved for the first-order Lagrangian only).
+
+Other statements there concern values and currents, not that condition: zero net flux of the gradient of J0 through
+boxes does not give zero flux at every point of their faces (`density_net_flux_zero_not_pointwise`); no bilinear,
+parity-even covariant current with constant matrices and at most one derivative has, on all free solutions, a
+divergence equal to a non-zero multiple of the Laplacian of J0 (`no_covariant_divergence_is_frame_laplacian`); the
+squared action paired with psi^dagger has the value -(1/4) laplacian J0 on eigenstates, but the equation it gives by the
+standard variation (not proved) holds for them only where E or psi vanishes (`psi_dagger_squared_value`,
+`psi_dagger_equation_iff`). The claim table, with the lines that are only derived on paper (time reversal, a Gordon
+companion current that vanishes on solutions and, with the first-order form held, still imposes a condition no region
+of positive volume meets, the Maxwell field), is in `JET_MAPPING.md`, section 5.
+
+| Priority | Still missing | Effort |
+| --- | --- | --- |
+| 1 | A classification of the currents that vanish, or are conserved, on solutions but not off them, and of the sets of trial variations for which some surface satisfies the condition | M |
+| 2 | The Gordon companion example in Lean: its divergence at first order for the variation by x3 alpha3 (derived in the mapping) | S |
+| 3 | The other reading of the first-order form for an added density that vanishes on the solution, the linear part of the sum: that it then asks nothing of any region (argued from headline 2) | S |
+| 2 | The dynamical Maxwell field: its Lagrangian does not vanish on solutions, so a moving region keeps a field boundary term; no Lean statement (the volume form of that term follows from `BasinInt.hasDerivAt_response_carried`, argued) | M |
+| 2 | Many electrons and a no-pair projector; point nuclei; states of finite norm | L |
+| 3 | The Euler-Lagrange equation of the action paired with psi^dagger, derived in Lean; the family L†L + c S†S as representatives (only its Laplacians are compared) | S |
+
+## Polymomentum rows beside Schroedinger, Bader and Dirac (2026-12-05)
+
+Supporting statements, not reviewed on this line: `JetRows`. The line-by-line mapping, with what is only derived on paper
+and what is proposed, is `JET_MAPPING.md`.
+
+| Priority | Still missing | Effort |
+| --- | --- | --- |
+| 1 | Many electrons: the rows on configuration space integrated over the other particles, as one statement (tools: `ManyBody.DomC1.D_marg`, `ManyBody.DomC1.integral_D_removed`) | S |
+| 1 | The restriction of the added total derivatives by global phase and rotation invariance | S |
+| 2 | The Dirac balance of a moving region (joining the coordinates of `dirac_current_conserved` to `OpenAtom.balance_moving_image`) | S |
+| 2 | The dilation (virial) row and its weight | S |
+| 2 | The nuclear-frame Dirac row of a variation by gamma0 psi and the identity tying it to the gradient of J0 and a spin term (derived in the mapping, not in Lean) | S |
+| 2 | The speed of a zero-flux wall at a bond critical point and along a separatrix, which needs differentiable dependence of stable manifolds on the density | M |
+| 2 | Every line on atomic basins in place of smooth images of boxes (register F4) | L |
+
+Overlap kept. `Jet.basin_two_half_space` and `Jet.basin_two_eq` repeat `Basins.twoDensity_attractor_basin` of `TwoCentreBoundary` for `twoDensity`.
+The first two conjuncts of `Jet.zero_flux_wall_speed_is_not_level_set_speed` (the basin of the translated maximum is a half space and its frontier a plane) are translates of `twoDensity_attractor_basin` and
+`twoDensity_attractor_frontier`, and the first-axis component of the gradient in its third is the translate of `twoDensity_plane_zero_flux`; the vanishing time derivative and the nonvanishing gradient off the axis are not in that module.
+`Jet.phase_balance_moving_image` is `OpenAtom.balance_moving_image` for the Schroedinger density and its probability current; its proof applies that theorem.
+
+## Certificate for the toy's Gaussian sum (2026-12-05)
+
+Supporting statements, not reviewed on this line: `CertifyWide`, `CertifyTetra`, for the preset `tetra` of the toy of the
+1.8.0 line (`dev/toylc`, branch `dev-1.8.0-toy`, `TOY_LC.md`, commit b30cb62): four spherical Gaussians with dyadic
+data.
+
+- `TOY_LC.md` expects this preset to be certified by `Certify.Certificate.sound`. The box test of that checker rejects
+  the small boxes centered on the first two maxima (kernel: `CertifyTetra`, `narrow_exp_rejects`): `Certify.Iv.exp`
+  gives [0, 1] below exp(-8), and the Gaussian of the fourth center has exponent about -8.4 and -8.03 there. Boxes
+  of half width 0.06 about those maxima, with centers moved toward that center (by 0.06 and 0.005) so that their
+  midpoints stay above exp(-8), pass the same box tests (kernel, in a scratch file kept with the generator in the
+  research code, not in this tree; preconditioner the inverse Hessian at the midpoint rounded to three digits). A
+  certificate under that checker for the whole preset, its tree included, was neither found nor ruled out: it was not
+  attempted. `CertifyWide` uses the enclosure of `DensitiesEnclosure` instead; nothing existing changed.
+- In the default build: eleven critical points, exactly one in each of eleven boxes of side at most 1/100000 about the
+  listed points, nondegenerate, of the listed types (`eleven_critical_points`), and what an accepted subdivision tree
+  adds (`census_of_tree`).
+- Not on this line: the tree itself and its script. On the 1.8.0 line (branch `dev-1.8.0-lean`, `optional-tetra/`) they
+  were built and replayed on 2026-12-05 with the three standard axioms, and an accepted tree gave that there are no
+  other critical points (`Certify.Tetra.census`, a headline of that optional build, approved there). On this line no
+  tree is built or checked, so the completeness of the critical set is not proved here. Whether the optional build comes
+  onto this line is the maintainer's decision.
+- The census is that of the exact data. The independent review of the 1.8.0 line finds numerically that lowering the
+  third exponent by 0.6% already gives nine critical points.
+
+| Priority | Still missing | Effort |
+| --- | --- | --- |
+| 1 | Completeness inside the default build. It can be moved there as it is, at a cost: the check pays the tree's kernel time (about 9 minutes on one thread) three times, and the about 700 generated declarations (179 pieces and 178 joins, a definition and a theorem each) would each need an annotation. A much cheaper enclosure (exact integer arithmetic was only prototyped, without soundness proofs) would lower it. On the 1.8.0 line the maintainer chose to keep the tree optional | S, or M with a new enclosure |
+| 1 | The line where three basins meet at ring point 9 (listed point 9), the thin third sector at listed point 10, and which maxima each bond point joins: needs stable manifolds or validated integration | L |
+| 2 | Poincare-Hopf and the basin partition for this sum (inward gradient at infinity and a bridge to `DensitiesComplete`); the counts 4 - 5 + 2 - 0 = 1 are only arithmetic here | S |
+| 2 | Values of the function at the critical points, and that no isometry keeps the sum | S |
+| - | That the C code of the toy evaluates this function and that its Newton search found these points: tests, not theorems (register G2) | |
+
 ## Kept duplicates
 
 Several results are proved more than once under different namespaces and definitions; none was merged, so that no
