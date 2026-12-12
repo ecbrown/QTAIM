@@ -5,8 +5,9 @@
  *     gradient on the sphere points outward, as it does beyond a zero surface;
  *   - a step from a critical point along an ascending eigenvector is shortened until the midpoint, which lies in a
  *     thin zero of the density, is behind it;
- *   - the rounding-level acceptance of a step, and the cosine of two gradients, which is formed from unit vectors so
- *     that gradients near the bottom of the double range keep their sign.
+ *   - the rounding-level acceptance of a step, along an eigenvector (also at a density scale of 1e-300) and in the
+ *     ascent, and the cosine of two gradients, which is formed from unit vectors so that gradients near the bottom of
+ *     the double range keep their sign.
  * With the midpoint check of the eigenvector step removed, the capture ball's sample and gradient checks removed, or
  * the raw dot product of two gradients restored, a case here fails.
  * SPDX-License-Identifier: MIT
@@ -120,6 +121,30 @@ static int check_eigenvector_step(void)
     return 0;
 }
 
+/* A step along an ascending eigenvector whose rise is below rounding, at a density scale of 1 and of 1e-300, where the
+ * gradient (2 rho0 k z along z, about 1e-23 of the density) is in the subnormal range at the second scale. The step is
+ * accepted only if its direction is confirmed, and it is, by the sign of the gradient times the unit eigenvector, whose
+ * terms are components of the gradient times numbers of at most 1: no product of two small numbers is formed, unlike
+ * the product of two gradients in the ascent. */
+static int check_eigenvector_step_rounding(void)
+{
+    static const double scale[2] = {1.0, 1e-300};
+    const double lo[3] = {-1.0, -1.0, -1.0}, hi[3] = {1.0, 1.0, 1.0}, x[3] = {0.0, 0.0, 0.0}, v[3] = {0.0, 0.6, 0.8};
+    for (int s = 0; s < 2; ++s) {
+        const double C = scale[s];
+        double scratch[1] = {0.0}, y[3], ry = 0.0, gy[3];
+        int ok = 0;
+        ridge flat = {C, 1e-20, 10.0, 2e-5}; /* the zero is far away; the rise over a step is 1e-26 of the density */
+        qtaim_density_source src = source_of(ridge_eval, &flat);
+        CHECK(qtaim_cps_eig_step(&src, x, C, v, 1e-10 * C, 1e-3, 1e-10 * C, lo, hi, scratch, y, &ry, gy, &ok) == QTAIM_OK &&
+                  ok == 1,
+              "scale %g: a step with a rounding-level rise and a confirmed direction is accepted", C);
+        CHECK(y[1] == 6e-4 && y[2] == 8e-4 && ry == C && gy[2] > 0.0,
+              "scale %g: the first step is taken whole: y = (%g, %g), rho %.17g, gradient %.3g", C, y[1], y[2], ry, gy[2]);
+    }
+    return 0;
+}
+
 static int check_capture_ball(void)
 {
     const double lo[3] = {-1.0, -1.0, -1.0}, hi[3] = {1.0, 1.0, 1.0}, x[3] = {0.0, 0.0, 0.0};
@@ -198,7 +223,10 @@ static int check_cosine(void)
 
 int main(void)
 {
-    if (check_eigenvector_step() || check_capture_ball() || check_rounding_level() || check_cosine()) return 1;
+    if (check_eigenvector_step() || check_eigenvector_step_rounding() || check_capture_ball() || check_rounding_level() ||
+        check_cosine()) {
+        return 1;
+    }
     printf("region-report guards: eigenvector step, capture ball, rounding level and cosine\n");
     return 0;
 }
