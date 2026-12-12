@@ -19,7 +19,7 @@
 
 The 1.11.0 realignment tells every page of the site in the same four steps: the calculation supplies the fields; the action gives balance laws that hold for every region and does not choose the regions; the selector postulate (the electron number density J0 in the rest frame of the nuclei) fixes the atoms; the atomic properties, closure and L(Omega) among them, are reported as computed. This section records what changed on this page after the verdict above. That verdict applies to the earlier text.
 
-- **Changes:** A paragraph at the start of section 1 relates the argument to the four steps (the calculation, the balance laws of a region, the selector, the atomic properties) and says that an exact benchmark separates them; the first use of "selector" links to the glossary.
+- **Changes:** A paragraph at the start of section 1 relates the argument to the four steps (the calculation, the balance laws of a region, the selector, the atomic properties) and says that an exact benchmark separates them; the first use of "selector" links to the glossary, and the sentence on the selector says that the atoms are the basins of its gradient flow, so that a field that loses a maximum loses an atom.
 - The meta description names AIM instead of QTAIM; "artefacts" and "two-centre" are respelled.
 - No claim of the essay, no number and no citation was removed or changed.
 - **sha256:** before this realignment `f727e0a0e7a6b62352a0f7de15c59a9a8a0aedcf18551f4642834082c53c259b`; after `75b9aec46428a96032dd334518bdb12ad13580cc8332c7acdba5b000b7cf5449`.
