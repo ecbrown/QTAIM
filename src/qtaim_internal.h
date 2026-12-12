@@ -76,8 +76,8 @@ struct qtaim_ctx {
 };
 
 /* Replaces malloc for the scratch of the workers of qtaim_eval_density_batch and qtaim_eval_maxwell_fields_batch (NULL
- * restores it). What alloc returns is freed with free. For tests: it reaches the workers' allocation, which no
- * wavefunction can make fail. */
+ * restores it). What alloc returns is freed with free, so it must be NULL or a block from malloc or calloc. For tests:
+ * it reaches the workers' allocation, which no wavefunction can make fail. Not part of the public interface. */
 QTAIM_INTERNAL void qtaim_ctx_set_scratch_allocator(qtaim_ctx *ctx, void *(*alloc)(size_t));
 
 typedef struct qtaim_prim_term {

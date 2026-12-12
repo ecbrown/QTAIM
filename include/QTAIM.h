@@ -128,7 +128,12 @@ enum qtaim_cp_type {
 
 typedef int64_t qtaim_int;
 
-/* Optional caller-provided parallel executor hook for host QC packages */
+/* Optional caller-provided parallel executor hook for host QC packages. The library calls a custom executor
+ * (qtaim_ctx_set_custom_executor) from the thread that called it, as exec_fn(n_items, n_threads, body, arg, user_pool),
+ * with n_items >= 2 and 2 <= n_threads <= n_items. The executor calls body(begin, end, tid, arg) for ranges that are
+ * disjoint, lie within [0, n_items) and together cover every item once, on as many threads as it likes, and returns
+ * after every call of body has returned. The kernels write the result of an item only in the call whose range holds it
+ * and do not use tid; the library does not check the ranges. */
 typedef void (*qtaim_range_fn)(qtaim_int begin, qtaim_int end, int32_t tid, void *arg);
 typedef void (*qtaim_executor_fn)(qtaim_int n_items, int32_t n_threads, qtaim_range_fn body, void *arg, void *user_pool);
 
