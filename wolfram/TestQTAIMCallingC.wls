@@ -300,7 +300,7 @@ Do[
   pts = {{0.23, -0.31, 0.64}, {-0.41, 0.19, 1.12}};
 
   dWL = qtaimEvalDensityBatch[wfnWL, pts, 2, 1];
-  dC  = qtaimCEvalDensityBatch[spec, pts, 2, 1, 2, 2];
+  dC  = qtaimCEvalDensityBatch[spec, pts, 2, 1, 2, $ProcessorCount];
   Do[
     assertTrue[Max[Abs[N[dWL[[i, k]]] - dC[[i, k]]]] < 1.*^-12,
       "Density jet mismatch cart=" <> ToString[cartMode] <> " key=" <> k],
@@ -308,7 +308,7 @@ Do[
   ];
 
   mWL = qtaimEvalMaxwellFieldsBatch[wfnWL, pts, 0];
-  mC  = qtaimCEvalMaxwellFieldsBatch[spec, pts, 0, 2, 2];
+  mC  = qtaimCEvalMaxwellFieldsBatch[spec, pts, 0, 2, $ProcessorCount];
   Do[
     assertTrue[Max[Abs[N[mWL[[i, k]]] - mC[[i, k]]]] < 1.*^-11,
       "Maxwell field mismatch cart=" <> ToString[cartMode] <> " key=" <> k],
@@ -517,7 +517,7 @@ specTri = <|"atomicZ" -> {1.0, 1.0, 1.0}, "atomXYZ" -> {{0.0, 0.0, -1.5}, {0.0, 
   "shells" -> Table[<|"atom" -> k, "l" -> 0, "exponents" -> {1.0}, "coeffs" -> {1.0}|>, {k, 3}], "cart" -> 1,
   "coeffsAreNorm" -> 1, "noOcc" -> {1.0, 1.0, 1.0}, "noC" -> IdentityMatrix[3] * 1.0|>;
 iasTriWL = qtaimIASGaussMaxwellZeroODE[qtaimCreateGTOWfn[specTri], 0, 1, 4.8, 8, 2];
-iasTriC = qtaimCIASGaussMaxwellZeroODE[specTri, 0, 1, 4.8, 8, 2, 2, 4];
+iasTriC = qtaimCIASGaussMaxwellZeroODE[specTri, 0, 1, 4.8, 8, 2, 2, $ProcessorCount];
 assertTrue[FailureQ[iasTriWL] && First[iasTriWL] === "MaximumBetweenPair" && FailureQ[iasTriC] &&
     iasTriC[[2]]["Code"] == -8,
   "WL15 <-> C17 zero-ODE surface refused with a maximum between the pair: " <> ToString[InputForm[{iasTriWL, iasTriC}]]];
@@ -525,7 +525,7 @@ assertTrue[FailureQ[iasTriWL] && First[iasTriWL] === "MaximumBetweenPair" && Fai
    its further seeds and refuses because its bond path ends at the central maximum; the native solver has no further
    seeds and stops at the maximum the smallest sample leads to. Both fail; neither returns a surface *)
 iasNNAWL = qtaimIASGaussMaxwellZeroODE[wfnNNA, 0, 1, 4.8, 8, 2];
-iasNNAC = qtaimCIASGaussMaxwellZeroODE[specNNA, 0, 1, 4.8, 8, 2, 2, 4];
+iasNNAC = qtaimCIASGaussMaxwellZeroODE[specNNA, 0, 1, 4.8, 8, 2, 2, $ProcessorCount];
 assertTrue[FailureQ[iasNNAWL] && FailureQ[iasNNAC] && iasNNAC[[2]]["Code"] == -8,
   "WL15 / C17 zero-ODE surface refused between close saddles: " <> ToString[InputForm[{iasNNAWL[[1]], iasNNAC}]]];
 
@@ -548,7 +548,7 @@ basinDiff[a_, b_] := {a["report"]["nRays"] - b["report"]["nRays"], a["report"]["
   a["N"] - b["N"], a["G"] - b["G"], Max[Abs[a["dipole"] - b["dipole"]]],
   a["report"]["angularErrorN"] - b["report"]["angularErrorN"]};
 adWL = qtaimIntegrateAtomAdaptive[qtaimCreateGTOWfn[specP], 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0];
-adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0, 2, 4];
+adC = qtaimCIntegrateAtomAdaptive[specP, 0, 24, 48, 1.*^-9, 1.*^-3, 6000, 0, 2, $ProcessorCount];
 adDiff = basinDiff[adWL, adC];
 WriteString["stdout", "one-atom cubature: " <> ToString[InputForm[{adC["report"], adDiff}]] <> "\n"];
 assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
@@ -557,7 +557,7 @@ assertTrue[adDiff[[1 ;; 2]] === {0, 0} && Max[Abs[adDiff]] < 1.*^-11,
 (* The native basin routine remains legacy ray cubature. Compare it with the explicit C17 ray entry point;
    the C17 default now uses Biegler–König and is tested independently below. *)
 abWL = qtaimIntegrateAttractorBasin[qtaimCreateGTOWfn[specP], {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0];
-abC = qtaimCIntegrateAttractorBasinRay[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, 4];
+abC = qtaimCIntegrateAttractorBasinRay[specP, {{0.0, 0.0, 0.0}}, 0, 24, 48, 2.*^-2, 0, 2, $ProcessorCount];
 abDiff = basinDiff[abWL, abC];
 assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
   "WL15 native <-> C17 explicit-ray attractor basin parity: " <> ToString[InputForm[abDiff]]];
@@ -567,7 +567,7 @@ assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-11,
 If[Environment["QTAIM_SLOW_PARITY"] === "1",
   attH2p = {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}};
   abWL = qtaimIntegrateAttractorBasin[wfnH2p, attH2p, 1, 24, 48, 1.*^-3, 0];
-  abC = qtaimCIntegrateAttractorBasinRay[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, 4];
+  abC = qtaimCIntegrateAttractorBasinRay[specH2p, attH2p, 1, 24, 48, 1.*^-3, 0, 2, $ProcessorCount];
   abDiff = basinDiff[abWL, abC];
   WriteString["stdout", "H2+ attractor basin: " <> ToString[InputForm[{abC["N"], abC["report"], abDiff}]] <> "\n"];
   assertTrue[abDiff[[1 ;; 2]] === {0, 0} && Max[Abs[abDiff]] < 1.*^-10 && Abs[abC["N"] - 0.5] < 2.*^-3,
@@ -576,7 +576,7 @@ If[Environment["QTAIM_SLOW_PARITY"] === "1",
 
 (* max_rays 0 asks for the initial angular mesh only (QTAIM.h), on which BK does not converge for this H2+ and the
    default wrapper falls back; the BK populations need the refinement budget of the wrapper default. *)
-dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 400000, 4, 2, 4];
+dbC = qtaimCIntegrateDensityBasins[specH2p, 24, 48, 1.*^-3, 400000, 4, 2, $ProcessorCount];
 assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2 && Length[dbC["basins"]] == 2 &&
   BitAnd[dbC["flags"], 32] == 0 && Abs[dbC["closureResidual"]] < 2.*^-3 &&
   And @@ (Function[{b}, b["report"]["converged"] == 1 && b["report"]["nRays"] > 0 &&
@@ -587,7 +587,7 @@ assertTrue[dbC["status"] == 0 && dbC["nAttractors"] == 2 && dbC["nNuclear"] == 2
 
 (* As for dbC: max_rays 0 is the initial mesh only, on which BK does not converge and the default falls back. *)
 abBK = qtaimCIntegrateAttractorBasin[specH2p, {{0.0, 0.0, 0.0}, {0.0, 0.0, rDist}}, 1,
-  24, 48, 1.*^-3, 400000, 2, 4];
+  24, 48, 1.*^-3, 400000, 2, $ProcessorCount];
 assertTrue[!FailureQ[abBK] && Abs[abBK["N"] - 0.5] < 2.*^-3 && abBK["report"]["converged"] == 1 &&
   abBK["report"]["nRays"] > 0 && abBK["report"]["nPoints"] == 0 &&
   abBK["report"]["radialErrorN"] >= 0 && abBK["report"]["angularErrorN"] >= 0,
@@ -597,7 +597,7 @@ assertTrue[!FailureQ[abBK] && Abs[abBK["N"] - 0.5] < 2.*^-3 && abBK["report"]["c
    reports that basin unconverged (status -6, QTAIM_ERR_CONVERGE, flag 16) instead of choosing between them. Either
    outcome passes, provided success means the central basin converged and a refusal flags it unconverged, as in
    tests/test_density_basins.c; the populations are reported as computed in both cases. *)
-dbNNA = qtaimCIntegrateDensityBasins[specNNA, 24, 48, 5.*^-5, 400000, 4, 2, 4];
+dbNNA = qtaimCIntegrateDensityBasins[specNNA, 24, 48, 5.*^-5, 400000, 4, 2, $ProcessorCount];
 assertTrue[MemberQ[{0, -6}, dbNNA["status"]] && dbNNA["nAttractors"] == 3 && Length[dbNNA["basins"]] == 3 &&
   BitAnd[dbNNA["flags"], 32] != 0 &&
   (dbNNA["status"] == 0) === (dbNNA["basins"][[3]]["report"]["converged"] == 1 && BitAnd[dbNNA["flags"], 16] == 0) &&
@@ -605,8 +605,8 @@ assertTrue[MemberQ[{0, -6}, dbNNA["status"]] && dbNNA["nAttractors"] == 3 && Len
   "C17 Biegler–König default reports its legacy ray fallback and flags a central basin where flow and rays disagree: " <>
     ToString[InputForm[KeyDrop[dbNNA, "basins"]]]];
 
-basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
-basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, 4];
+basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, $ProcessorCount];
+basOST = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 2, $ProcessorCount];
 
 assertTrue[basOMP === basOST, "Bit-for-bit identity OpenMP == Native OSThreads via WL15 FFI"];
 assertTrue[Abs[basOST["populationClosureResidual"]] < 1.*^-4,
@@ -614,7 +614,7 @@ assertTrue[Abs[basOST["populationClosureResidual"]] < 1.*^-4,
 (* The whole-molecule call takes no tolerance and converges each atomic energy to 3*^-3 hartree only: its H2+ total is
    5.0*^-4 hartree from the exact value (9*^-8 in 1.6.0). The energy gate therefore asks the adaptive call for
    tol_E 3*^-4. *)
-eAtoms = Table[qtaimCIntegrateAtomAdaptive[specH2p, a, 10, 16, 5.*^-5, 3.*^-4, 400000, 1, 2, 4], {a, 0, 1}];
+eAtoms = Table[qtaimCIntegrateAtomAdaptive[specH2p, a, 10, 16, 5.*^-5, 3.*^-4, 400000, 1, 2, $ProcessorCount], {a, 0, 1}];
 eTotal = Total[Map[#["EIQA"] &, eAtoms]];
 assertTrue[And @@ Map[#["report"]["converged"] == 1 &, eAtoms] && Abs[eTotal - (-0.4919650417507121)] < 5.*^-5,
   "C17 H2+ 3D IQA closure via WL15 FFI: " <> ToString[InputForm[eTotal]]];
@@ -688,7 +688,7 @@ assertTrue[Abs[erfWL["phi"] - erfC["phi"]] < 1.*^-14 && Abs[erfWL["eRad"] - erfC
 (* 6. Cross-Stack WL15 <-> C17 v1.4.0 Zero-ODE IAS + Gauss-Maxwell & 3D Lyapunov DAG Parity *)
 (* 1.7.1 never takes the mirror disk: both stacks find the H2+ surface by collocation (counts bounded as below) *)
 iasH2pWL = qtaimIASGaussMaxwellZeroODE[wfnH2p, 0, 1, 5.2, 8, 2];
-iasH2pC  = qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 5.2, 8, 2, 2, 4];
+iasH2pC  = qtaimCIASGaussMaxwellZeroODE[specH2p, 0, 1, 5.2, 8, 2, 2, $ProcessorCount];
 iasH2pDiff = {
   Max[Abs[iasH2pWL["bcpXYZ"] - iasH2pC["bcpXYZ"]]],
   Abs[iasH2pWL["QNet"] - iasH2pC["QNet"]],
@@ -726,7 +726,7 @@ specPol = <|
 |>;
 wfnPol = qtaimCreateGTOWfn[specPol];
 iasPolWL = qtaimIASGaussMaxwellZeroODE[wfnPol, 1, 0, 4.6, 8, 2];
-iasPolC  = qtaimCIASGaussMaxwellZeroODE[specPol, 1, 0, 4.6, 8, 2, 2, 4];
+iasPolC  = qtaimCIASGaussMaxwellZeroODE[specPol, 1, 0, 4.6, 8, 2, 2, $ProcessorCount];
 (* The iteration stops when the cost no longer falls by 1*^-13, which is at rounding level: fused multiply-add moves that
    step (5 iterations natively, 8 in C17 built by Apple clang on arm64) while the surface and what follows from it
    agree. The counts are therefore bounded, not equated. *)
@@ -747,7 +747,7 @@ assertTrue[
     ToString[InputForm[{iasPolWL["nIters"], iasPolC["nIters"], iasPolDiff}]]
 ];
 
-dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 10, 16, 20, 1, 1, 4];
+dagOMP = qtaimCIntegrateBasinsZeroODE[specH2p, 10, 16, 20, 1, 1, $ProcessorCount];
 assertTrue[dagOMP === basOMP, "Compatibility basin entry returns the basin integrator's results via WL15 FFI"];
 
 (* 7. Cross-Stack WL15 <-> C17 H2+/HD+ summit parity: results and diagnostics, Indeterminate matched exactly *)

@@ -8,8 +8,10 @@ WLS_SCRIPT="$2"
 shift 2
 
 for attempt in 1 2 3 4 5; do
-  # counted with wc: BSD pgrep has no -c (pgrep exits 1 when nothing matches)
-  while [ "$(( $({ pgrep -x WolframKernel || true; } | wc -l) ))" -ge 4 ]; do
+  # Count only kernels that hold a license seat: the -sandbox helper kernels that LLMSynthesize starts run on the
+  # Player license and take no seat. ps -eo args= works on Linux, macOS and the BSDs; counted with wc, since grep
+  # exits 1 when nothing matches.
+  while [ "$(( $({ ps -eo args= | grep -E '^[^ ]*WolframKernel( |$)' | grep -v -- '-sandbox' || true; } | wc -l) ))" -ge 4 ]; do
     sleep 1
   done
   set +e
