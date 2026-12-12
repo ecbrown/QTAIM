@@ -31,7 +31,7 @@ Mathlib's `CliffordAlgebra` of the diagonal form. The library's 256 blades are t
 the symmetric difference with the sign table of `qtaim_ga44_blade_sign` and `$ga44SignTable` (`blade_mul`,
 `bladeM_mul`); reversion has the sign (−1)^{k(k−1)/2} (`blade_reverse`); and in the coordinates of the basis the product
 and the reversion are the convolution and the sign that `qtaim_mv44_gp` and `qtaim_mv44_reverse` compute (`coord_mul`,
-`coord_reverse`). This closes the gap "the specific 256-blade product shown to be this Clifford algebra" of
+`coord_reverse`). This addresses the gap "the specific 256-blade product shown to be this Clifford algebra" of
 `lean/GAPS.md`; it says nothing about the C or Wolfram code beyond fixing the rule they are tested against.
 **Wolfram:** the sign table equals the product of independent real 16 × 16 matrices for all 65536 pairs of blades, and
 `qtaimMV44Reverse` equals the reversed ordered product (Section A of the check).
@@ -67,7 +67,7 @@ state is 𝒢_0, and the Fock generators acting on it belong to its AIM analysis
   ψg_0ψ̃ is the spacetime vector with time component J⁰ = s²+|v|²+w_0²+|w|² and space part 2(sv+w_0w+v×w) (`current_eq`);
   (J⁰)² − |J|² = σ² + ω² (`J0_sq_sub`, the Fierz identity); hence √(σ²+ω²) ≤ J⁰ (`rho_le_J0`) and |σ| ≤ √(σ²+ω²)
   (`abs_sigma_le_rho`). J⁰ is the sum of squares of the eight coordinates (`J0_psi8`) and vanishes only at ψ = 0
-  (`J0_eq_zero_iff`); σ is a quadratic form of signature (4,4) (`sigma8`; `sigma_pos_example`, `sigma_neg_example`); and an
+  (`J0_eq_zero_iff`); σ takes both signs (`sigma_pos_example`, `sigma_neg_example`) and is a quadratic form with four positive and four negative coefficients (`sigma8`); and an
   element with σ = ω = 0 < J⁰ exists, with a nonzero null current (`null_example`). So ψ̄ψ = σ is not a density, ψ†ψ = J⁰ is positive
   definite, and ρ = |ψψ̃| lies between them; this is the maintainer's request to keep ψ̄ψ and ψ†ψ straight, stated as theorems. The
   eight-coordinate forms are those of `qtaim_dirac_polar_mth` (`psi8_eq`, `psi8_mul_reverse`, `psi8_current`). **Wolfram:** the same
@@ -109,7 +109,7 @@ strength of hypothesis:
   have zero product (`idempotent_iff_indicator`, `partition_idempotents`). A weight strictly between 0 and 1 anywhere is not idempotent
   (`fuzzy_not_idempotent`): fuzzy partitions of unity such as Hirshfeld's are not resolutions of the identity into projectors. This is the
   precise statement of "basins are projectors; fuzzy atoms are not".
-- **One construction for every calculation.** For a selector whose basins satisfy S3, the integral over the atom i commutes with every
+- **One construction for every calculation.** For a selector whose basins cover space up to measure zero (S3), the integral over the atom i commutes with every
   continuous linear map L of the values, and Σ_i L(∫_{Ω_i}f) = ∫ L(f) (`atomic_integral_natural`). Grade projections, reversion and
   multiplication by a fixed multivector are such maps, so a linear identity between local multivector fields holds atom by atom. This is what
   "one 𝒢_AIM serves every 𝒢_0" means, and it fails for what is not linear in the coefficients: the integral of a product is not the product of
@@ -120,11 +120,11 @@ strength of hypothesis:
   on one-particle states, and satisfies dΓ(M)(x∧z) = x∧dΓ(M)z + (Mx)∧z, so it is the derivation of the exterior algebra that extends M
   (`fock_numberOp_vacuum`, `fock_numberOp_one_particle`, `fock_numberOp_creation`). The bridge between dyadics and bivectors proved in
   `DyadicClifford` is therefore second quantization. With S_A the overlap matrices of a resolution of the identity, Σ_A dΓ(S_A) = dΓ(1)
-  (`numberOp_resolution`), and dΓ(S_A), dΓ(S_B) commute when S_AS_B = S_BS_A (`numberOp_commute`). **A finding:** in a finite orbital
+  (`numberOp_resolution`), and dΓ(S_A), dΓ(S_B) commute exactly when S_AS_B = S_BS_A (`numberOp_commute_iff`). **A finding:** in a finite orbital
   basis the overlap matrices of three regions need not commute, and then neither do the number operators: three rank-one positive
   matrices u_ku_k^T with Σ_k u_ku_k^T = 1 in a two-orbital space have noncommuting dΓ (`finite_basis_noncommuting`). The exact basin
-  indicators commute; the finite-basis operators are compressions of them. So "the number operators of atoms commute" is a statement
-  about the complete space, and counting statistics from a truncated basis depend on an ordering convention. **Wolfram:** the same
+  indicators commute; the finite-basis operators are compressions of them. So "the number operators of atoms commute" holds for the exact indicators and fails
+  for their compressions to a finite basis. **Wolfram:** the same
   noncommutation in the library's three-mode embedding.
 
 - **(d) Atoms are multivectors.** For a multivector density M(x) (F², ψψ̃, the stress F v F, the dipole D = d + Qe_o) the atomic value M_A = ∫_{Ω_A}M is a multivector, and by
@@ -139,7 +139,7 @@ Clifford algebra is the graded tensor product of the algebras of the blocks (`bl
 `CliffordAlgebra.prodEquiv` for the blocks g_0 … g_3 and g_4 … g_7), so ⊞ on generators is ⊠ on algebras. **Finding
 (already recorded in `lean/GAPS.md`, proved here), against the reading of `CONVENTIONS.md` section 6.1:** the sectors listed there are not an orthogonal sum. The Witt bivector
 w_1∧w^1 = g_1g_4 and the dilation D_vir = g_4g_5 share the generator g_4; they anticommute and their product is nonzero
-(`sector_overlap`; **Wolfram:** the same in the library's algebra). So no assignment of generators separates 𝒢_0 from 𝒢_AIM, and the
+(`sector_overlap`; **Wolfram:** the same in the library's algebra). So this assignment of generators does not separate 𝒢_0 from 𝒢_AIM, and the
 role split of the maintainer is the right reading: a state lives in a module, an operator acts on it, and both are elements of one
 algebra. 𝒢_0 ⊞ 𝒢_AIM then means: the calculation, together with the operators and maps of section 2.3 acting on it.
 
@@ -147,10 +147,10 @@ algebra. 𝒢_0 ⊞ 𝒢_AIM then means: the calculation, together with the oper
 
 | # | Statement | Status |
 | --- | --- | --- |
-| U1 | The library's algebra is Mathlib's Clifford algebra; its product, reversion and coordinates are the library's | **Lean** (§2.1) |
+| U1 | The library's algebra is Mathlib's Clifford algebra; its product, reversion and coordinates are given by the formulas the library implements | **Lean** (§2.1) |
 | U2 | An orthogonal sum of generator blocks is a graded tensor product; the library's sectors are not an orthogonal sum | **Lean** (§2.4) |
 | U3 | Maxwell sector: F² splits into the Lagrangian and Pontryagin parts, which rotate under duality while the stress does not | **Lean** (§2.2) |
-| U4 | Dirac sector: J⁰ ≥ ρ ≥ \|ψ̄ψ\| and the Fierz identity; J⁰ is positive definite and ψ̄ψ has signature (4,4) | **Lean** (§2.2) |
+| U4 | Dirac sector: J⁰ ≥ ρ ≥ \|ψ̄ψ\| and the Fierz identity; J⁰ is positive definite; ψ̄ψ takes both signs (its signature (4,4) is read off the coefficients of `sigma8`) | **Lean** (§2.2) |
 | U5 | The pseudoscalar and the spin plane are distinct square roots of −1; only the first is central | **Lean** (§2.2) |
 | U6 | Idempotent weights are indicators; fuzzy weights are not projectors | **Lean** (§2.3) |
 | U7 | Atomic integration is linear and natural in the coefficient space, additive over atoms | **Lean** (§2.3) |
@@ -196,12 +196,11 @@ cover with total differential D = δ + (−1)^p∇.
 
 **Clarification: the cover must be by closed cells, and the cell complex is the better object.** The open basins of a Morse selector are disjoint, so the Čech nerve of
 that open cover has no simplices above dimension 0. The nerve of the closed basins is a simplicial complex that forgets the incidence numbers (two closed basins that meet only
-at a point already span an edge); the cell complex of the ascending manifolds, which is dual to the Morse–Smale complex, keeps them. The next definition uses the cell complex.
+at a point already span an edge); the cell complex of the sets W(p) defined below keeps them. The next definition uses the cell complex.
 
 **Proposed definition (assumption: Morse–Smale).** Let f be a Morse function on M = ℝ³ whose gradient flow is Morse–Smale, whose gradient points inward at infinity (F7), with finitely
 many critical points; this is **assumed**, and fails at nuclear cusps (the density is not smooth there), at degenerate critical points and where stable and
-unstable manifolds do not meet transversally. For each critical point p of index λ(p) (number of negative Hessian eigenvalues) the ascending manifold W(p) is a cell of dimension
-λ(p): basins for the nuclear maxima (λ=3), interatomic surfaces for the bond points (λ=2), ring lines (λ=1), cage points (λ=0). The cells decompose M. Let 𝒦(f) be this cell complex,
+unstable manifolds do not meet transversally. For each critical point p let W(p) be the set of points whose ascent ẋ = ∇f tends to p; it is a cell of dimension λ(p), the number of negative Hessian eigenvalues at p: basins for the nuclear maxima (λ=3), interatomic surfaces for the bond points (λ=2), ring lines (λ=1), cage points (λ=0). The cells decompose M. Let 𝒦(f) be this cell complex,
 C_•(𝒦) its chain complex with ∂ the boundary of cells, and C^•(𝒦;𝒢) = Hom(C_•, ℝ) ⊗ 𝒢 its 𝒢-valued cochains. Then 𝒢_AIM[f] := (C^•(𝒦;𝒢), δ), together with the integration map
 ∫: ω ↦ (σ ↦ ∫_σω) from forms of rapid decay to cochains.
 
@@ -210,7 +209,7 @@ C_•(𝒦) its chain complex with ∂ the boundary of cells, and C^•(𝒦;�
 1. (**classical**, Stokes) ∫ is a cochain map: ∫dω = δ∫ω. A flux through an interatomic surface is a 2-cochain; the balance law of an atom, dN_A/dt = −Σ_BF_{AB}, is the 3-cochain statement; F_{AB} = −F_{BA}
    because the surface appears in ∂Ω_A and ∂Ω_B with opposite orientations; Σ_AN_A is conserved because the augmentation ε: C^3 → ℝ (sum over atoms) vanishes on the image of δ. Additivity is ε.
 2. (**classical**, Morse theory) The homology of (C_•, ∂) is the locally finite (Borel–Moore) homology of ℝ³, which is ℝ in degree 3 and 0 otherwise. Its Euler characteristic, Σ(−1)^dim of the cells, is −n+b−r+c = −1, that is
-   n − b + r − c = 1, the critical-point rule of Principle 5. Stated with the sign: the rule is minus the compactly supported Euler characteristic χ_c(ℝ³) = −1, because the cells have dimensions 3, 2, 1, 0.
+   n − b + r − c = 1, the critical-point rule of `CONVENTIONS.md` section 2, Principle 5 (unforced physical honesty). Stated with the sign: the rule is minus the compactly supported Euler characteristic χ_c(ℝ³) = −1, because the cells have dimensions 3, 2, 1, 0.
 3. (**classical**) For a bounded atom, a compact manifold with boundary, the atomic property is a class in the relative cohomology H³(Ω_A, ∂Ω_A) ≅ ℝ, one for each atom (unbounded basins need a decay condition in place of compactness). The sum of
    these groups is C³, which is a group of *cochains*, not the cohomology of the complex.
 4. Representatives. Adding the divergence of a current K to ℒ changes the regional integral of atom A by the flux of K through ∂Ω_A. Independence of the representative for every atom means
@@ -228,7 +227,7 @@ points), a loop is born and filled (ring and cage points), and it is stable: the
 give a theorem for the project's critical-point search: a critical point whose persistence exceeds twice the error of the density cannot appear or vanish under that error. Persistence theory is absent from Mathlib, so this is
 **open** to formalize.
 
-**Open, in order of cost:** (i) the abstract complex in Lean (N4); (ii) Stokes on curved cells with corners, for flows with the stated hypotheses (F4, F5); (iii) nuclear cusps, where the density is not smooth and the cells need a punctured
+**Open, in order of cost:** (i) the abstract complex in Lean (N4); (ii) Stokes on curved cells with corners, for flows with the stated hypotheses (regularity of basin boundaries and gradient-flow facts, F4 and F5); (iii) nuclear cusps, where the density is not smooth and the cells need a punctured
 treatment; (iv) the time-dependent complex for moving surfaces, whose differential would carry the term J⁰v_n; (v) the 𝒢-valued coefficients: the claim that every grade part of an atomic multivector integral is the atomic integral of that
 grade part is `atomic_integral_natural`, for a norm on 𝒢 that Mathlib does not supply.
 
@@ -248,14 +247,14 @@ grade part is `atomic_integral_natural`, for a norm on 𝒢 that Mathlib does no
 Candidates for headline statements, best first; the agent has not marked any. Each would need the maintainer's reading of the statement and of the definitions it rests on.
 
 1. **The Dirac positivity chain** (`J0_sq_sub`, `rho_le_J0`, `abs_sigma_le_rho`, `J0_eq_zero_iff`, with `sigma8` and `null_example`): J⁰ ≥ ρ ≥ |ψ̄ψ|, J⁰ positive definite, ψ̄ψ indefinite with signature (4,4), and a null
-   current with positive J⁰. It answers a request already on record, is a statement about the algebra alone, and bears on the choice of J⁰ as the selector field (E6, E9). Strength: elementary algebra, short; it is content that a dyadic or
+   current with positive J⁰. It answers a request already on record, is a statement about the algebra alone, and bears on the choice of J⁰ as the selector field (the current-pair plug-in, E6, and the selector postulate, E9). Strength: elementary algebra, short; it is content that a dyadic or
    ψ̄ψ-based treatment does not state. Spine: relativistic Dirac–Maxwell.
 2. **The Maxwell duality theorem** (`faraday_sq`, `faraday_parts`, `dualRot_stress`, `dualRot_sq`, `electric_magnetic_stress`, `maxwell_blind_example`, `pontryagin_blind_example`): the Maxwell stress is invariant under the duality rotation while the Lagrangian and Pontryagin
    densities rotate; a purely electric and a purely magnetic field of the same vector have the same stress and opposite Lagrangian. The precise form of "dyadics are blind to grade 4". Spine: multivector.
 3. **The library's algebra is Mathlib's Clifford algebra** (`blade_mul`, `blade_reverse`, `bladeBasis`, `coord_mul`): a statement about the specification that every other result rests on. A foundation more than a result; it would be supporting or a
    single headline for the multivector spine.
 4. **Idempotent weights are indicators** (`partition_idempotents`, `fuzzy_not_idempotent`) with **the finite-basis noncommutation** (`finite_basis_noncommuting`) and the derivation property (`fock_numberOp_creation`): what separates QTAIM's
-   atoms from fuzzy atoms at the operator level, and what a finite basis does to it. Spine: AIM operators.
+   atoms from fuzzy atoms at the operator level, and what compression to a finite basis does to the operators. Spine: AIM operators.
 5. **Atomic integration is natural in the coefficient space** (`atomic_integral_natural`): the precise form of "one 𝒢_AIM for every 𝒢_0". Short, and it rests on `Selector.additivity`; supporting rather than headline.
 6. **Two distinct square roots of −1** (`I4_ne_Is`) and **the sector overlap** (`sector_overlap`): findings; supporting.
 
@@ -271,8 +270,8 @@ Candidates for headline statements, best first; the agent has not marked any. Ea
 
 ## 9. What was checked
 
-- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 131 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
-  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, finds an annotation, all required fields and valid register entries for each of the 173 declarations of the module (a script that compares the
+- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 132 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
+  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, finds an annotation, all required fields and valid register entries for each of the 174 declarations of the module (a script that compares the
   annotation file with the source agrees). The full `lake env lean --run Check.lean` was not run: it rewrites the generated files, which are left for the coordinator, and it fetches Mathlib's cache.
 - **Wolfram:** `wolfram/checks/GchemCore.wls`, run on 2026-12-11 through `wolfram/run_seat_guarded_wolfram.sh` with Wolfram Language 15.0.1 (the job waited 27 minutes for a free seat; 93 s of computation), printed 43 groups "PASS", no "FAIL", and "ALL PASS".
   They cover: the sign table against independent real 16 × 16 matrices for all 65536 pairs, the generators' signature, reversion for all 256 blades, the Pauli relations and product, the Faraday bivector of `qtaimMaxwellFaradayStress44` and its

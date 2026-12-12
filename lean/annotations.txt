@@ -10083,6 +10083,10 @@ not: Anything about states or expectation values.
 plain: The operators of two matrices that commute, commute.
 not: That overlap matrices of regions commute in a finite basis (finite_basis_noncommuting shows they need not).
 
+## QtaimProofs.Gchem.numberOp_commute_iff
+plain: The second-quantized operators of two matrices commute exactly when the two matrices commute.
+not: That the overlap matrices of regions commute in a finite basis (finite_basis_noncommuting shows they need not).
+
 ## QtaimProofs.Gchem.fock_wUp_one
 plain: Supporting: an annihilation generator of the Fock representation gives zero on the vacuum.
 
@@ -10158,6 +10162,7 @@ plain: The second partial derivative d_i d_j rho at x of a real function on thre
 ## QtaimProofs.Gchem.hessE_symm
 plain: Supporting: at a point where rho is twice continuously differentiable, the mixed second derivatives agree, d_i d_j rho = d_j d_i rho.
 assumes: Twice continuous differentiability at the point.
+register: F1
 not: Anything at a point where rho is not twice differentiable, such as a nuclear cusp.
 
 ## QtaimProofs.Gchem.gradGrad
@@ -10166,6 +10171,7 @@ plain: The geometric derivative of the gradient at x: the sum over i and j of (d
 ## QtaimProofs.Gchem.gradGrad_eq
 plain: At a point where rho is twice continuously differentiable, grad grad rho is minus the Laplacian of rho times 1: it has no bivector part, because the mixed second derivatives agree.
 assumes: rho twice continuously differentiable at the point; the spatial generators square to -1 (West Coast signature).
+register: F1
 not: Anything at a nuclear cusp. The integral statement, that the flux of the bivector part through a closed surface vanishes, needs the fundamental theorem of geometric calculus, which is not proved here.
 
 ## QtaimProofs.Gchem.pontryagin_blind_example

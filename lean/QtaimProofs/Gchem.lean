@@ -8,7 +8,7 @@ generator order and sign conventions of `src/qtaim_ga44_plugin.c` and `wolfram/Q
 selectors and the Fock representation of `DyadicClifford`. Nothing here is a statement about that code, about
 floating-point arithmetic, or about the physical meaning of the algebra.
 
-The reference algebra. The ascending products of generators (the blades, labelled by finite sets of generators or
+The reference algebra. The ascending products of generators (the blades, labeled by finite sets of generators or
 by the bitmasks of the library) form a basis of 256 elements. The product of two blades is a signed blade with the
 sign table of `qtaim_ga44_blade_sign`; reversion multiplies a blade of `k` generators by `(-1)^(k(k-1)/2)`; in the
 coordinates of the basis the product is the convolution that `qtaim_mv44_gp` computes.
@@ -1380,6 +1380,20 @@ theorem numberOp_commute (A C : Matrix κ κ K) (h : A * C = C * A) : Commute (n
   have h0 : numberOp (0 : Matrix κ κ K) = 0 := by simp [numberOp]
   rw [h0] at this
   exact sub_eq_zero.1 this
+
+/-- **The operators of two matrices commute exactly when the matrices do.** -/
+theorem numberOp_commute_iff (A C : Matrix κ κ K) :
+    Commute (numberOp A) (numberOp C) ↔ A * C = C * A := by
+  refine ⟨fun hc => ?_, numberOp_commute A C⟩
+  have h1 := numberOp_commutator A C
+  rw [hc.eq, sub_self] at h1
+  have htr : (A * C - C * A).trace = 0 := by rw [Matrix.trace_sub, Matrix.trace_mul_comm A C, sub_self]
+  have h2 : Dyadic.bivector (A * C - C * A) = Dyadic.bivector (0 : Matrix κ κ K) := by
+    unfold numberOp at h1
+    rw [htr, mul_zero, map_zero, add_zero] at h1
+    rw [map_zero]
+    exact h1.symm
+  exact sub_eq_zero.1 (Dyadic.bivector_injective h2)
 
 theorem fock_wUp_one (j : κ) : Dyadic.fock (Dyadic.wUp (K := K) j) 1 = 0 := by
   unfold Dyadic.wUp
