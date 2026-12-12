@@ -40,3 +40,45 @@
 
 ## 2. Final Re-Verification Sign-Off
 - Independent re-audit of all `.wl`/`.wls` modules, Python generators, `results/multivector_stress.json`, and `site/articles/research-ga-multivector-stress.html` confirmed **zero remaining defects** across mathematical identities, 30+-digit numerical parity, strict `xml.etree.ElementTree` XML/MathML (`256` `<math>` blocks, `2` `<svg>` blocks, exact child arity, `0` bare `<mi>𝒢</mi>`), `tools/build_site.py` compatibility, bibliographic provenance tags, and terminology guardrails (`0` `"wall"` occurrences).
+
+
+---
+
+## Realignment (2026-12-11)
+
+- **Scope:** the page is realigned to the 1.11.0 message (the calculation supplies the fields; the action gives balance laws for every region and does not choose the regions; the selector postulate takes J⁰ in the rest frame of the nuclei; the atomic properties are reported as computed). Every lettered surface type is named, the surfaces are listed best first with the meaning of "best" stated, and the page now says that a grade of nM must still be chosen by the selector.
+- **Classification:** content and framing (the page gains a definitions paragraph, a sentence on the two splits of the algebra, a closing paragraph after the no-go callout, and a caption sentence; the figure labels change; the opening's verb "rescuing" becomes "repairing").
+- **Baseline:** `sha256: 68f72ec83d355dd5e16cc40d5be2dafcb9668805606b967e5136294e925f11c9` (the page at commit 56981f8).
+- **New page:** `site/articles/research-ga-multivector-stress.html`, `sha256: e73f603a77bac164e7004a96b1c973e5879f9e9fe6114d05a5e6bb2d90615797`.
+- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet. A Codex review was started and ended without a verdict when the account's usage limit was reached (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; a comparison of the numeric tokens of the visible text, SVG text included, with code-like names masked, finds none removed and two added (the subscript 0 of 𝒢₀ and "Grade-1" in added sentences); the join check for words glued to inline tags or to following words found 0 joins; the permuted table of section 2 was compared cell by cell with the old table, so that the qualifier "(eq.)" (equatorial root of the modulus surface) stays with the modulus-surface value; no `Surface [A-Z]`, `Win`, `QTAIM` or "centre" remains. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here.
+
+### Codes and their names
+
+| Old code | New name | What the old code denoted on this page | Symbol subscript kept |
+|---|---|---|---|
+| Surface A | the J⁰ surface | zero flux of ∇J⁰, J⁰ = u_mol·J/c (Grade-1 nuclear-frame density slope); also the equatorial plane z = 0 of the one-center state and the half-basin it bounds | A (z_A, r_A, Ω_A) |
+| Surface M | the modulus surface | zero flux of ∇\|ψψ̃\| = ∇\|J\|/c (Grade 0 ⊕ 4 invariant slope) | M |
+| Surface S | the scalar-density surface | zero flux of ∇Ω_S, Ω_S = ψ̄ψ (Grade-0 scalar slope) | S |
+| Surface C | the Gordon surface | zero flux of the Gordon polarization P (Grade-2 Gordon flux) | C |
+
+Order on the page, best first: the J⁰ surface, the modulus surface, the scalar-density surface, the Gordon surface. "Best" means fewest defects found on the page (core sign inversion, null ring, Frobenius twist), and the one-electron surfaces page ranks the same surfaces by the criteria they meet.
+
+### Other changes
+
+- "Win 1" to "Win 3" become "Result 1" to "Result 3"; "blunt" and "sharp" are dropped; "rescue" becomes "repair" and "cure" becomes "remove".
+- "QTAIM" becomes "AIM" (title suffix, footer, "Throughout this project", "AIM stability", "AIM domains"). "centre" becomes "center" throughout, SVG labels and description included.
+- The table in section 2 lists its columns best first (modulus surface before scalar-density surface); the qualifier "(eq.)" stays with the modulus-surface value, which is the equatorial root and equals the scalar-density root (the one-electron surfaces page writes Zr_S = Zr_M,eq); the enumeration of the four surfaces in section 2 runs best first.- Figure 1 labels "Surface C (0.115254)" and "A (0.123441) / S (0.123442)" become "z_C 0.115254" and "z_A 0.123441 / z_S 0.123442", defined in the caption.
+- The half-basin and equatorial-plane uses of "Surface A" become "the half-basin bounded by the J⁰ surface" and "the equatorial plane of its exact J⁰ surface".
+
+### Added text, for the reviewer to check
+
+1. A sentence that the page splits the algebra by generators (the Fock algebra filed under 𝒢_AIM) whereas the glossary splits by role, and that the combination in the glossary's sense is a research proposal.
+2. A paragraph defining the four names, the best-first criterion and the subscripts.
+3. A closing paragraph after the no-go callout: a grade of nM must still be chosen, the selector does the choosing, the selector postulate takes J⁰, and the other surfaces are candidates.
+4. The Figure 1 caption names z_A, z_S and z_C.
+
+### Open items
+
+- The out-of-repository generator `page.py` (`/home/ecbrown/.cache/qtaim-180/ga-multivector-stress-page/`) still emits the old codes; the committed HTML is now the source.
+- `site.json` carries this page's title and card; neither disagrees with the realigned text.

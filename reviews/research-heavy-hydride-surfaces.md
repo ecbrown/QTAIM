@@ -55,3 +55,61 @@ All five uncontracted `dyall.v2z` wavefunctions (`lih_v2z`, `auh_v2z`, `tlh_v2z`
   - Four-component `DIRAC` wavefunctions (`DIRAC.wfx` files) and previously executed C17 `walls` / `cpnet` / Wolfram `results/*.json` runs were audited from their recorded outputs rather than recomputed from SCF/GASSCF scratch (except `pbh_min.libj0_J0.json`, integrated from `runs/pbh_min/DIRAC.wfx`).
   - Unexecuted optional/extended checks (`dyall.v3z` `libj0`, `c`-series, and `cpnet`; `TlH+` and `PbH` `dyall.v3z`; `P2` spin-free and optional `LDA` runs; post-edit reruns of `validation.json`; `c`-series and Surface S `R1` integrals) are disclosed explicitly in `Failed predictions and unfinished checks` and `What this does not show`.
   - Zapata-Escobar and Maldonado (`2025`, `2026`) are cited from public abstract records (`[record]`) only, as stated on the page.
+
+
+---
+
+## Realignment (2026-12-11)
+
+- **Scope:** the page is realigned to the 1.11.0 message. Every surface type and every protocol identifier that collides with a register identifier (S1 to S5, C1 to C4, E1 to E3) is named; the surfaces are listed best first with the meaning of "best" stated; the statements that a surface comes from an action choice are corrected to say that the action supplies balance laws for every region, does not choose the atoms, and that the selector postulate takes J⁰.
+- **Classification:** content and framing (the opening's list of fields changes order and wording; the first summary bullet is rewritten; the table of candidate surfaces is rebuilt; two sentences about the action are corrected; the paragraph on the steps between surfaces gains two sentences on the relation of the Pauli and Gordon surfaces; the footer wording is amended).
+- **Baseline:** `sha256: 87bf852f409baeed23e923d285133f63a245cb1a5ee518c1dfed75587af599a8` (the page at commit 56981f8; the hash recorded in the header of this file is that of an earlier build of the page).
+- **New page:** `site/articles/research-heavy-hydride-surfaces.html`, `sha256: 51d5ddf14aa017f533cc976293b82905a2a9cb9e4b1ce121fca5a1d618b4f133`. The figure manifest entry `research-heavy-hydride-surfaces-cseries` in `site/figures/figures.json` carries the new SHA-256 of the page's placeholder `<svg>` element (`905e8cde65201111cd99f3c9a4f26e364b42722d5d45dfd712527073d647f621`) and the new label; the committed SVG's `aria-label` is the new label. The TikZ source is unchanged.
+- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems with the amended figure manifest; the numeric tokens of the visible text, with code-like names masked, show none removed or changed and added only numerals of the new text (the "(1)" of N_A(1) in a caption, "section 1" and the exponents and coefficient 2 of M = c²/(E + 2c² − V) in the new sentences, and the date 2026-12-11 in the footer); the join check found 0 genuine joins (its one flag is the file name `predictions.txt`); every permuted or rebuilt table was compared cell by cell with the old table; no `Surface [A-Z]` (other than the title word) or "polarisation" remains; `.QTAIM` (the DIRAC keyword) is kept.
+
+### Codes and their names
+
+| Old code | New name | What the old code denoted | Symbol subscript kept |
+|---|---|---|---|
+| Surface A (project default) | the J⁰ surface | zero flux of ∇J⁰, J⁰ = ρ_L + ρ_S = Γ_e (the electron number density, the field of the selector postulate) | A |
+| Surface S | the scalar-density surface | zero flux of ∇(ψ̄ψ), ψ̄ψ = ρ_L − ρ_S (the Lorentz-scalar candidate) | S |
+| Surface B | the large-component surface | zero flux of ∇ρ_L | B |
+| Surface C | the Gordon surface | zero flux of the Gordon polarization P, evaluated from the bilinear −c Im(φ†σχ) | C |
+| Surface C′ (diagnostic) | the Pauli surface | zero flux of (½∇ρ_L + s)·n, the unweighted large-component eliminated flow | C′ |
+| Surface Cf (diagnostic) | the derivative-form Gordon surface | zero flux of ¼(∇J⁰ + 2 s_full)·n | Cf |
+| Surface X, Surface Y | surface X, surface Y | generic placeholders of the step Δ(X→Y) | X, Y |
+| S1, S2, S3, S4, S5 | the shift-ratio prediction, the Gordon-distance prediction, the c-scaling prediction, the single-ray check, the closure prediction (all for the scalar-density surface) | preregistered items of the fifth addendum | code kept in parentheses |
+| C1, C2, C3, C4 | the critical-point count, bond-point, nodal-scan and no-extra-points predictions | preregistered items of the sixth addendum | code kept in parentheses |
+| E1, E2, E3 | the TlH spin-step expectation, the small-shift expectation, the Gordon-identity residual expectation | secondary expectations | code kept in parentheses |
+| O1, O2, O3, O4 | the spin-step ratio, total-shift, derivative-form-agreement and closure predictions for PbH | first open-shell addendum | code kept in parentheses |
+| T1, T2, T3 | the spin-step difference, the derivative-form caution, the closure prediction for TlH⁺ | second open-shell addendum | code kept in parentheses |
+| Q1, Q2, Q3, Q4 | own-surface closure, sign, c-scaling and large-component flux on the J⁰ surface | fourth addendum | code kept in parentheses |
+| P1, V6, V7, V8 | the scaled-c prediction, the library population gate, the derivative-identity gate, the bare-nucleus-shells gate | named where first listed in the table of predictions | code kept in parentheses |
+
+The identifiers P2, P3 and V1 to V5 keep their descriptions in the page's table and text. A sentence in the "Marks" paragraph says that such identifiers are items of the study's `predictions.txt` and not entries of the register of postulates.
+
+Order on the page, best first: the J⁰ surface, the scalar-density surface, the large-component surface, the Gordon surface, then the two diagnostics (the Pauli surface and the derivative-form Gordon surface). The table caption says that the J⁰ surface is the project default under the selector postulate, that the next three follow the order of the one-electron surfaces page (criteria met, most first), and that the diagnostics come last. The steps A→B→C′→C and Cf→C form a chain, not a list of alternatives, and keep their order (stated in the page).
+
+### Other changes
+
+- "Origin" column of the candidate table: "least-squares action ..." and similar become "the field of the selector postulate; the Dirac surfaces page relates it to ..."; the first summary bullet and the last section say that such a relation to an action does not choose atoms.
+- "treating Surface C as an action selector on a held surface in a many-electron determinant remains a convention" becomes "the Gordon surface cannot be tied to that action for a many-electron determinant: it enters here as a candidate selector, a convention rather than a theorem".
+- "QTAIM" becomes "AIM" (title suffix, "nonrelativistic AIM"); "polarisation", "towards", "artefact", "summarised", "diagonalised" take American spellings; "Crucially", "stand out", "plainly", "honest" are dropped.
+- The electron number density is written J⁰ throughout (math and text), as in the glossary; it was J₀ on this page.
+- The opening: "the probability density, the large-component density, the Lorentz-scalar density" becomes "the electron number density, the Lorentz-scalar density, the large-component density"; the page description follows.
+- Footer: "independently reviewed on 2026-12-06" becomes "independently reviewed on 2026-12-06; realigned on 2026-12-11". The wording stays true whether or not the new review has passed; the review status is in this record. The coordinator may replace it with the date of the new review.
+- The Pauli and Gordon surfaces (coordinator's note of 2026-12-11): the paragraph that defines the steps between surfaces now ends with two sentences. For one electron of one energy the Gordon polarization is the Pauli flow multiplied by the positive weight M(E, V) = c²/(E + 2c² − V), which changes the speed along the flow and not its paths, so the two surfaces coincide (the Dirac surfaces page, which derives the relation; the one-electron surfaces page, section 1; study `SPEC.md`, item P3). In a determinant the spinors have different energies, the weights M(E_n, V) differ from spinor to spinor, and the Gordon polarization is in general not a positive multiple of the Pauli flow: the two fields differ in direction, and the step C′ → C is the shift between their surfaces, together with the basis error. The relation therefore does not hold in this study, and the page's existing phrase "carrying orbital-energy weights and basis error" for that step is now explained. The page's existing sentences are unchanged: nonlocal exchange drops out of the imaginary part that defines P (a statement about the derivative form of P), and the weights M(E_n, V) "have no unique local form under Hartree–Fock exchange" (a statement about the eliminated action).
+
+### Added text, for the reviewer to check
+
+1. The first summary bullet (action and selector statements, the six surfaces and their order).
+2. The "Marks" sentence on identifiers; the table caption on symbols and order; the sentence on the chain of steps.
+3. The last sentence of the first bullet of "What this does not show": the action does not choose among the surfaces, and the selector postulate takes the J⁰ surface.
+4. The two sentences on the Pauli and Gordon surfaces at the end of the paragraph on the steps between surfaces (see "Other changes"). Please check the weight M(E, V) against the Dirac surfaces page and the claim that the weights differ between spinors against the page's own statement that the eliminated action "weights each spinor by M(E_n, V)".
+
+### Open items
+
+- The out-of-repository generator (`/home/ecbrown/.cache/qtaim-180/hydride-page/page.py`) still emits the old codes; the committed HTML is now the source.
+- Gordon surface before Pauli surface here, Pauli before Gordon on the one-electron page: the one-electron scorecard ties them (for one electron of one energy they coincide) and keeps its own row order; here the Pauli surface is a diagnostic and comes last.
+- `site.json` title and card are consistent with the realigned text.

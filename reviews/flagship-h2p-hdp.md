@@ -59,3 +59,30 @@ Maxwell check is mode-specific. The claims are limited to the directed
 nuclear coordinate, one retained mode, and short patch. Box occupation
 is a finite-basis diagnostic. Asymptotic channels and the complete moving
 action are assigned to flagship-followup.
+
+
+---
+
+## Realignment (2026-12-11)
+
+- **Scope:** the page is realigned to the 1.11.0 message. It names the field of the partition (the relativistic electron marginal Γe = ψ†ψ, the electron number density J⁰ of the selector postulate, in the directed molecular frame of the model) and says that the ledger is a balance law for any region whose boundary moves regularly, so that the selector field and not the balance law gives the region. It does not claim that the moving patch is an atom in the sense of the determination theorem, because the nuclear separation is a quantum coordinate and the choice of frame for moving nuclei is not settled.
+- **Classification:** content and framing (one added paragraph, two changed sentences, three changed section headings).
+- **Baseline:** `sha256: 538c2516dbccc574e456445d0a62a8b02ed7b1ac29ce9fce178b46ab48a73572` (the page at commit 56981f8).
+- **New page:** `site/articles/flagship-h2p-hdp.html`, `sha256: ddcbb189aa71f768f59c84d35437bd08a92ee918552e7b0d03d5a9f18332a7ff`.
+- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text are identical before and after (123 each); the join check found 0 joins. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here.
+
+### Codes and their names
+
+The page uses no lettered surface or postulate code, so no code is renamed.
+
+### Changes
+
+- "At each time, the pilot selects the instantaneous top surface from the electron-marginal zero-flux condition" becomes "takes the instantaneous top surface from the zero-flux condition of the electron marginal, the selector field".
+- "The spatial partition uses the relativistic electron marginal Γe = ψ†ψ" gains ", the electron number density J⁰ of the selector postulate, taken in the directed molecular frame of the model".
+- A paragraph after the ledger: the ledger holds for any region whose boundary moves regularly, so it does not choose the region; the selector field does; the patch is the region this selector gives in the directed frame of the model, and the page does not claim that it is an atom in the sense of the determination theorem.
+- Headings and the section list: "Two ions, one matched protocol" becomes "The two ions and the matched protocol"; "From an axial point to a moving region" becomes "The moving surface and its balance law"; "flagship-followup" becomes "Planned follow-up" (the anchors are unchanged).
+
+### Open items
+
+- `site.json` carries this page's card, which speaks of a "reproducibility-first paired pilot"; the phrase is a slogan under the writing rules. The author proposes a replacement in the report to the coordinator.

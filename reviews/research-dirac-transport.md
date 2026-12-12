@@ -23,3 +23,44 @@ Date: 2026-12-06. Reviewed: standalone article build (`page.py`, `svg_fig.py`, `
 1. `tools/research/dirac_transport/run.sh` on signed commit `d2fd1bb`: exit `0`; `transport` `49/49` (`worst rel 1.6678468823e-20`), `gauge` `51/51` (`worst rel 8.61498972739e-37`), `tied_zero` `73/73` (`worst rel 2.43890584486e-14`), `h2p_mag` `92/92` (`worst rel 0.000400793386101`); `scripts_modified: false` and `scripts modified: 0`; `0` Wolfram kernel messages across all four `.log` files.
 2. Two consecutive runs of `python3 -W error page.py`: exit `0`, `0` warnings, identical `77,652`-character (`79,553`-byte UTF-8) output (`sha256=03486046831d9d12818ac461b3aacacfeeee199f751e90da9fc8dd684ce522b4`).
 3. XML/MathML/SVG/editorial audit: `179` standalone-valid `<math>` blocks, `1` standalone-valid `#rrggbb`-only `<svg>` block (`0` `var(--...)`, `0` ASCII `_`/`^`, visually inspected at 200 DPI via `rsvg-convert` with zero overlapping labels), `5/5` uniform-column `<table>` elements, `0` bare `<mi>𝒢</mi>`, `0` upstairs `BO`, zero occurrences of the forbidden boundary noun in visible text, `100%` bidirectional author-year citations (`8` author-year entries), and `0` forbidden vocabulary tokens.
+
+
+---
+
+## Realignment (2026-12-11)
+
+- **Scope:** the page is realigned to the 1.11.0 message. Every lettered surface type is named and listed best first. The four action–surface pairings are described as test cases that do not choose the atom: the action supplies balance laws for every region, and the selector postulate takes J⁰.
+- **Classification:** content and framing (a definitions paragraph before the summary, a remark after the three-level hierarchy, and a sentence that the first three sections use no action).
+- **Baseline:** `sha256: 909acedf1dcdaf281c6c6ba010fbfcf80107576ba6ddc7d9926a06bb6cd93a07` (the page at commit 56981f8).
+- **New page:** `site/articles/research-dirac-transport.html`, `sha256: e96740506e2dd5d98b38117f4eb1e48024edbd768581186d0938843d5fb600fd`.
+- **Review:** full review pending: Gemini, after 2026-12-12 20:48 CST. Reviewer: none yet (Codex is unavailable until 2026-12-16). The status in `site.json` is for the coordinator to set at merge.
+- **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text, with code-like names masked, are identical before and after (1113 each); the join check found 0 joins; every permuted table was compared with the old table by label and data (the multisets of label-and-data rows agree after renaming); no `Surface [A-Z]` (other than "Relativistic Surface Transport" and "Curved-Surface Normal Tilt"), `QTAIM` or "centre" remains. The page has no Pauli surface, so the coordinator's note on the Pauli and Gordon surfaces needs no change here.
+
+### Codes and their names
+
+| Old code | New name | What the old code denoted on this page | Symbol subscript kept |
+|---|---|---|---|
+| Surface A | the J⁰ surface | zero flux of ∇J⁰ (nuclear-frame number density) | A (r_A) |
+| Surface M | the modulus surface | zero flux of ∇\|J\| (modulus of the number four-current) | M |
+| Surface S | the scalar-density surface | zero flux of ∇(ψ̄ψ) | S (r_S) |
+| Surface C | the Gordon surface | zero flux of the Gordon polarization P(A), a flow with curl | C (r_C) |
+
+Order on the page, best first, in the order of the one-electron surfaces page (criteria met, most first); on this page the first three are gradient selectors and the Gordon surface is not.
+
+### Other changes
+
+- The four action–surface pairings are listed best first by surface: A_g on the J⁰ surface, L_D on the J⁰ surface, L_2 on the scalar-density surface, −S_E on the Gordon surface (fixed and self-consistent E(λ)). The 20 rows of the verification table follow that order; the rows of the gauge-origin table and of the susceptibility table run J⁰, modulus, scalar-density, Gordon.
+- The cell labels "A", "S", "M", "C" of the susceptibility table become the surface names.
+- "the off-shell Gordon surface residual" becomes "the off-shell surface residual of the Gordon identity", so that "Gordon surface" keeps one meaning.
+- "QTAIM" becomes "AIM" (title suffix, footer, the hierarchy and the stability sentences). "centre" becomes "center". "cleanly" is dropped.
+
+### Added text, for the reviewer to check
+
+1. A paragraph before the summary: the action supplies balance laws for every region and does not choose among the surfaces; the selector postulate takes J⁰; the four names; the best-first order; the first three sections concern the zero-flux surface of any selector flow and use no action, and the fourth section pairs actions with surfaces as test cases.
+2. A paragraph after the three-level hierarchy: a pairing joins an action with the zero-flux surface that each trial state carries as its boundary; the four pairings are test cases, and the action does not choose the atom.
+3. In section 4, the radii r_A, r_S and r_C are said to be those of the J⁰, scalar-density and Gordon surfaces. In section 2, "such as Surface C (P(A))" becomes "such as the Gordon polarization (P(A)), whose zero-flux surface is the Gordon surface".
+
+### Open items
+
+- `site.json` gives this page the title "How does a relativistic zero-flux surface move, twist, and respond to a magnetic field?", which already differed from the page's heading ("How do relativistic zero-flux surfaces transport under tilted magnetic fields and non-gradient spin selectors?"); its card speaks of "convective-current geometry", which the page does not treat. Proposals are in the author's report to the coordinator.
+- The out-of-repository generator (`/home/ecbrown/.cache/qtaim-180/dirac-transport-page/page.py`) still emits the old codes; the committed HTML is now the source.
