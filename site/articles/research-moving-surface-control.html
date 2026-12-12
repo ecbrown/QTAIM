@@ -1,17 +1,17 @@
-<title>Moving Zero-Flux Surface Continuity and Two-Channel H₂⁺ Control: Scope and Limits · QTAIM</title>
-<meta name="description" content="Moving-boundary continuity identities, a fixed-R electronic IAS calculation, and a separate two-channel nuclear control model for H₂⁺, with their limits distinguished." />
+<title>Moving Zero-Flux Surface Continuity and Two-Channel H₂⁺ Control: Scope and Limits · AIM</title>
+<meta name="description" content="Moving-boundary continuity identities, a fixed-R electronic calculation of an interatomic surface, and a separate two-channel nuclear control model for H₂⁺, with their limits distinguished." />
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Research · Real-Time Open Quantum Subsystems &amp; Control</div>
   <h1>Moving zero-flux surface continuity and two-channel H₂⁺ control: scope and limits</h1>
-  <p class="lede">For a smooth time-dependent density and a moving region, Reynolds's transport theorem gives a population balance containing both the probability current and the surface velocity. This page records that identity, the zero-flux kinetic surface relation, and an algebraic transition-dipole decomposition. It distinguishes a clamped-nuclei electronic calculation with a density-defined moving IAS from a separate nuclear wavepacket model on two BO potential curves built from fixed-R electronic states. Their prior numerical results remain withdrawn from this article pending an updated independent review; neither model by itself establishes a causal link between Bader-basin transfer and dissociation.</p>
+  <p class="lede">What does the population balance of an atom with a moving interatomic surface contain, and what do two models of H₂⁺ show about control? The calculation supplies the density. The atoms are the basins of the selector (the <a href="../glossary/#selector">selector postulate</a>), which for a clamped-nuclei electronic density are Bader's zero-flux atoms, and the balance law holds for any region whose boundary moves regularly. For a smooth time-dependent density and a moving region, Reynolds's transport theorem gives a population balance containing both the probability current and the surface velocity. This page records that identity, the zero-flux kinetic surface relation, and an algebraic transition-dipole decomposition. It distinguishes a clamped-nuclei electronic calculation with a density-defined moving interatomic surface from a separate nuclear wavepacket model on two BO potential curves built from fixed-R electronic states. Their prior numerical results remain withdrawn from this article pending an updated independent review; neither model by itself establishes a causal link between Bader-basin transfer and dissociation.</p>
 </header>
 
 <nav class="callout" aria-label="Sections in this research paper">
   <b>Overview of this research paper</b>
   <ol>
     <li><a href="#sec1">Moving-boundary Reynolds continuity and the zero-flux kinetic identity</a></li>
-    <li><a href="#sec2">Fixed-R electronic calculation of a moving IAS</a></li>
+    <li><a href="#sec2">Fixed-R electronic calculation of a moving interatomic surface</a></li>
     <li><a href="#sec3">Transition-dipole decomposition and the fixed basin projector</a></li>
     <li><a href="#sec4">Status of the optimal-control claims</a></li>
     <li><a href="#refs">References</a></li>
@@ -42,13 +42,13 @@
 </section>
 
 <section class="prose-sec" id="sec2">
-  <h2>2. Fixed-R electronic calculation of a moving IAS</h2>
-  <p>The separate RFwB research prototype <code>driven_h2p.py</code> holds the H₂⁺ nuclei at a selected fixed internuclear distance and propagates a finite-basis electronic state. It evaluates the instantaneous density-defined QTAIM IAS, electronic probability current, and surface velocity during the drive; it has no nuclear wavepacket or dissociation channel. Its source and generated <code>h2p_driven.json</code> record are in the RFwB research tree, outside this QTAIM site's article and data package. The earlier numerical claims are not reproduced here and remain withdrawn pending an updated independent review. This clamped-nuclei calculation is distinct from the two-channel nuclear wavepacket model in sections 3 and 4. The Reynolds population balance in section 1 is a general transport identity under its smoothness and continuity assumptions, not evidence that any particular calculation satisfies it.</p>
+  <h2>2. Fixed-R electronic calculation of a moving interatomic surface</h2>
+  <p>The separate RFwB research prototype <code>driven_h2p.py</code> holds the H₂⁺ nuclei at a selected fixed internuclear distance and propagates a finite-basis electronic state. It evaluates the instantaneous density-defined interatomic surface, electronic probability current, and surface velocity during the drive; it has no nuclear wavepacket or dissociation channel. Its source and generated <code>h2p_driven.json</code> record are in the RFwB research tree, outside this site's article and data package. The earlier numerical claims are not reproduced here and remain withdrawn pending an updated independent review. This clamped-nuclei calculation is distinct from the two-channel nuclear wavepacket model in sections 3 and 4. The Reynolds population balance in section 1 is a general transport identity under its smoothness and continuity assumptions, not evidence that any particular calculation satisfies it.</p>
 </section>
 
 <section class="prose-sec" id="sec3">
   <h2>3. Transition-dipole decomposition and the fixed basin projector</h2>
-  <p>At each fixed R, partitioning the field-free electronic transition density <math><mrow><msub><mi>ρ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ψ</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ψ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> over the field-free ground-state basins gives an algebraic dipole decomposition (compare Bader, Bayles, and Heard 2000; Vargas-Rodríguez et al. 2026). For symmetric clamped-nuclei H₂⁺, the reference boundary is the plane <math><mrow><mi>z</mi><mo>=</mo><mi>R</mi><mo>/</mo><mn>2</mn></mrow></math>. The resulting <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> is used as the fixed-R matrix element of the left-basin projector in a separate two-channel nuclear wavepacket model. Although that reference plane changes with R, this projector is not recomputed from the driven electronic density and does not supply the physical current or normal velocity of the instantaneous moving IAS in section 2.</p>
+  <p>At each fixed R, partitioning the field-free electronic transition density <math><mrow><msub><mi>ρ</mi><mrow><mi>g</mi><mi>u</mi></mrow></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>ψ</mi><mi>g</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo><msub><mi>ψ</mi><mi>u</mi></msub><mo stretchy="false">(</mo><mi>𝐫</mi><mo stretchy="false">)</mo></mrow></math> over the field-free ground-state basins gives an algebraic dipole decomposition (compare Bader, Bayles, and Heard 2000; Vargas-Rodríguez et al. 2026). For symmetric clamped-nuclei H₂⁺, the reference boundary is the plane <math><mrow><mi>z</mi><mo>=</mo><mi>R</mi><mo>/</mo><mn>2</mn></mrow></math>. The resulting <math><mrow><msup><mi>q</mi><mtext>tr</mtext></msup><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo></mrow></math> is used as the fixed-R matrix element of the left-basin projector in a separate two-channel nuclear wavepacket model. Although that reference plane changes with R, this projector is not recomputed from the driven electronic density and does not supply the physical current or normal velocity of the instantaneous moving interatomic surface in section 2.</p>
 
   <div class="eq-box">
   <span class="eq-label">Fixed-R dipole split and two-channel left-basin projector</span>
@@ -65,12 +65,12 @@
     </math>
   </div>
 
-  <p>The first term in <math><msub><mi>N</mi><mi>L</mi></msub></math> retains the norm of the nuclear packet still on the grid; it reduces to <math><mn>1</mn><mo>/</mo><mn>2</mn></math> only when that packet is normalized. The expression separates the transition dipole into inter-basin and intra-atomic terms for the stated origin and basin partition. Neither this algebra nor a fixed-R projector shows that a dynamically moving IAS controls a dissociation outcome.</p>
+  <p>The first term in <math><msub><mi>N</mi><mi>L</mi></msub></math> retains the norm of the nuclear packet still on the grid; it reduces to <math><mn>1</mn><mo>/</mo><mn>2</mn></math> only when that packet is normalized. The expression separates the transition dipole into inter-basin and intra-atomic terms for the stated origin and basin partition. Neither this algebra nor a fixed-R projector shows that a dynamically moving interatomic surface controls a dissociation outcome.</p>
 </section>
 
 <section class="prose-sec" id="sec4">
   <h2>4. Status of the optimal-control claims</h2>
-  <p>The RFwB control prototype propagates nuclear wavepackets on only the σ<sub>g</sub> and σ<sub>u</sub> BO surfaces. Its dynamics stage accumulates left and right separated-channel probability at an absorber; its shaped stage instead optimizes a final-time expectation of the left-basin projector over a large-R region. These are distinct outcome definitions. The model has no electronic ionization channel or nonadiabatic derivative couplings. Its charge-transfer-only and intra-atomic-only cases change the dipole coupling in the Hamiltonian; they are coupling ablations, not interventions on the moving IAS or a causal test that basin transfer drives total dissociation. The source and generated control records are in the separate RFwB research tree, not packaged with this QTAIM article. The earlier numerical yields and causal conclusion remain withdrawn from this page pending independent review.</p>
+  <p>The RFwB control prototype propagates nuclear wavepackets on only the σ<sub>g</sub> and σ<sub>u</sub> BO surfaces. Its dynamics stage accumulates left and right separated-channel probability at an absorber; its shaped stage instead optimizes a final-time expectation of the left-basin projector over a large-R region. These are distinct outcome definitions. The model has no electronic ionization channel or nonadiabatic derivative couplings. Its charge-transfer-only and intra-atomic-only cases change the dipole coupling in the Hamiltonian; they are coupling ablations, not interventions on the moving interatomic surface or a causal test that basin transfer drives total dissociation. The source and generated control records are in the separate RFwB research tree, not packaged with this article. The earlier numerical yields and causal conclusion remain withdrawn from this page pending independent review.</p>
 </section>
 
 <section class="refs" id="refs">
@@ -85,7 +85,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Research</span>
+  <span>AIM · Research</span>
   <span><a href="../research/">All Research</a> · <a href="../research-certified-critical-points/">← Certified Critical-Point Theorems</a> · <a href="../research-ga-graphics-reconstruction/">Next: GA Graphics &amp; Reconstruction →</a></span>
 </footer>
 </main>
