@@ -211,6 +211,16 @@ class ScfReferenceIdentityTests(unittest.TestCase):
             packed = rio.pack_hdf5(document, manifest, "scf.h5")
             rio.validate_hdf5(packed, manifest)
 
+    def test_abbreviated_open_shell_directive_is_the_open_shell_directive(self) -> None:
+        # DIRAC compares the first seven characters of a keyword (dirrdn.F), so that ".OPEN SHEL" declares an open shell
+        self.input.write_text("**WAVE FUNCTIONS\n.HF\n.OPEN SHEL\n", encoding="utf-8")
+        self.write_receipt("SCF_AOC_REFERENCE")  # the receipt records the digest of the input
+        self.assertEqual(self.pack()["metadata"]["state_identity"]["reference_kind"], "SCF_AOC_REFERENCE")
+        self.input.write_text("**WAVE FUNCTIONS\n.HF\n.OPEN\n", encoding="utf-8")
+        self.write_receipt("SCF_AOC_REFERENCE")
+        with self.assertRaisesRegex(ValueError, "lacks the DIRAC .OPEN SHELL declaration"):
+            self.pack()
+
     def test_default_generic_archive_does_not_gain_state_identity(self) -> None:
         document = packer.make_result(self.replay)
         self.assertNotIn("state_identity", document["metadata"])

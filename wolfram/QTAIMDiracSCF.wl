@@ -888,7 +888,9 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       (* the identity of the native reference *)
       fractional = Select[occNative, # > 1.*^-10 && # < 2. - 1.*^-10 &];
       deck = ToUpperCase[StringRiffle[embeddedInput, "\n"]];
-      aoc = fractional =!= {} && StringContainsQ[deck, ".OPEN SHELL"];
+      (* DIRAC compares the first seven characters of a keyword (src/dirac/dirrdn.F, the table with '.OPEN S'), so that
+         ".OPEN SHEL" is the open-shell directive as well *)
+      aoc = fractional =!= {} && StringContainsQ[deck, ".OPEN S"];
       refKind = If[method =!= Null, If[aoc, "KS_PBE_AOC_REFERENCE", "KS_PBE_REFERENCE"], If[aoc, "SCF_AOC_REFERENCE", "SCF_REFERENCE"]];
       occupationMode = If[aoc, "average_of_configuration", "closed_or_integer_occupation"];
       datasets = <|"orbitals_C1_sha256" -> sha256Bytes[raw, "Real64"], "occupations_C1_sha256" -> sha256Bytes[occ, "Real64"],

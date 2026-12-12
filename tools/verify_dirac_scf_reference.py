@@ -11,8 +11,8 @@ basis unfolding itself, so that no helper is needed, calls the SCF check of libq
 also types the reference (Hartree-Fock or Kohn-Sham PBE). This script stays: its receipts are the baseline that the
 Wolfram script reproduces, and its tests still run. The Wolfram script differs in three ways: it uses fixed probe points
 and phases where this tool draws random ones, it refuses an input whose .DFT directive names a functional other than PBE
-(this tool accepted one as a generic reference), and its Kohn-Sham PBE receipts (schema v3) are read by the packer only
-after the packer half of the staging patch is applied.
+(this tool accepted one as a generic reference), and its Kohn-Sham PBE receipts (schema v3) are read by the packer
+(tools/pack_dirac_wfx_aim.py, which has the packer half of the staging patch).
 """
 
 from __future__ import annotations
@@ -495,7 +495,9 @@ def verify(checkpoint: Path, wfx_path: Path, input_path: Path, molecule_path: Pa
 
         fractional = occ_native[(occ_native > 1.0e-10) & (occ_native < 2.0 - 1.0e-10)]
         deck = "\n".join(_h5_text_rows(h5["input/dirac_inp"])).upper()
-        aoc = bool(fractional.size and ".OPEN SHELL" in deck)
+        # DIRAC compares the first seven characters of a keyword (src/dirac/dirrdn.F, the table with '.OPEN S'), so that
+        # ".OPEN SHEL" is the open-shell directive as well
+        aoc = bool(fractional.size and ".OPEN S" in deck)
         ref_kind = "SCF_AOC_REFERENCE" if aoc else "SCF_REFERENCE"
         occupation_mode = "average_of_configuration" if aoc else "closed_or_integer_occupation"
         datasets = {

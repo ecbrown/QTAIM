@@ -702,6 +702,13 @@ If[testCase === "verify",
     ns = r["receipt"]["identity"]["native_scf"];
     assertTrue[r["receipt"]["identity"]["reference_kind"] === "SCF_AOC_REFERENCE" && ns["occupation_mode"] === "average_of_configuration" &&
       ns["fractional_pair_occupations"] === {1.} && r["receipt"]["identity"]["occupation_mode"] === "average_of_configuration", "average of configuration"]];
+  (* DIRAC reads the first seven characters of a keyword (dirrdn.F: '.OPEN S'), so ".OPEN SHEL", as in the deck of case 2ba2be52, is the
+     open-shell directive as well *)
+  Module[{r},
+    r = runPlain[makeFixture[<|"deck" -> Append[defaultDeck, ".OPEN SHEL"], "Z" -> 1., "occC1" -> 0.5,
+      "wfx" -> <|"electrons" -> 1, "Z" -> 1., "atomicNumber" -> 1, "pairOccupation" -> 1., "ensembleEnergy" -> -2.875|>|>]];
+    assertTrue[r["verdict"] === "PASS" && r["receipt"]["identity"]["reference_kind"] === "SCF_AOC_REFERENCE" &&
+      r["receipt"]["identity"]["occupation_mode"] === "average_of_configuration", "the abbreviated directive .OPEN SHEL is an open-shell reference"]];
   cleanup[];
   Print["PASS: verify"];
   Exit[0]];

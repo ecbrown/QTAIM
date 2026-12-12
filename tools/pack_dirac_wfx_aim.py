@@ -800,7 +800,8 @@ def _strict_scf_reference_identity(receipt_path: Path, metadata: dict[str, Any],
             input_text = input_path.read_text(encoding="utf-8").upper()
         except (OSError, UnicodeError) as exc:
             raise ValueError("cannot read the source input for the AOC identity check") from exc
-        if ".OPEN SHELL" not in input_text:
+        # DIRAC compares the first seven characters of a keyword (src/dirac/dirrdn.F, the table with '.OPEN S')
+        if ".OPEN S" not in input_text:
             raise ValueError("AOC reference input lacks the DIRAC .OPEN SHELL declaration")
     elif occupation_mode != "closed_or_integer_occupation" or fractional:
         raise ValueError("integer SCF reference has inconsistent native occupations")
