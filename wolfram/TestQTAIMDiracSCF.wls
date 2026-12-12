@@ -8,6 +8,7 @@
                solid harmonics written out by hand and against their closed form, the unfolding of contracted shells
                into primitives (Cartesian and spherical), and the alignment of the geometry with the shell centers;
      typing    the .DFT directive and the native Kohn-Sham output, read from synthetic text;
+     receipt   the writer of the receipt JSON against the text that Python's json.dumps gives: key order, escapes, doubles;
      verify    a small SCF reference written by the test (one atom, one Kramers pair): the verdict, the receipt in the
                schema of the Python verifier key for key, its identity fields, the SHA-256 of the four native datasets,
                the checks, the JSON text, and an open-shell case;
@@ -240,6 +241,121 @@ If[testCase === "typing",
     assertTrue[msg[good <> " Total energy : -3.0\n"] === "native output must contain exactly one total energy", "two energies"]];
   cleanup[];
   Print["PASS: typing"];
+  Exit[0]];
+
+(* ------------------------------------------------------------------------------------------------------------ *)
+(* Case receipt                                                                                                 *)
+(* ------------------------------------------------------------------------------------------------------------ *)
+
+(* The writer of the receipt gives the text that Python's json.dumps(obj, indent=2, sort_keys=True) gives for the same
+   object. The expected text below was written by json.dumps; the object holds keys that differ in length and share
+   prefixes, empty lists and associations, nested lists, strings with every kind of escape, and doubles of every
+   layout of Python's repr: the exponent form on either side, a final ".0", the shortest digits of sums and quotients,
+   and the largest and smallest normal doubles. *)
+
+If[testCase === "receipt",
+  Module[{zValues, text, obj, expected, json, back, firstDifference},
+    firstDifference[a_String, b_String] := Module[{la = StringSplit[a, "\n", All], lb = StringSplit[b, "\n", All], n, i},
+      n = Max[Length[la], Length[lb]];
+      la = PadRight[la, n, "<none>"]; lb = PadRight[lb, n, "<none>"];
+      i = FirstPosition[MapThread[#1 === #2 &, {la, lb}], False, {0}, {1}];
+      If[i === {0}, "no line differs", "line " <> ToString[First[i]] <> ": " <> ToString[la[[First[i]]], InputForm] <> " against " <> ToString[lb[[First[i]]], InputForm]]];
+    zValues = {0.1, 100., 1.*^-13, 1.5*^-7, 1.*^22, 1.*^16, 1.*^15, N[123456789123456789/10^9], 0.1 + 0.2, -2.875, 2.^-23, 1.*^300, 1.*^-300,
+      12345.678, 0.0001, 0.00001, 1., 0.5, 2., 1.*^-12, 9.5367431640625*^-7, 5.*^-5, 123456., 1234567890123456., 4.35, 2.675,
+      $MaxMachineNumber, $MinMachineNumber, 0.3, 1.*^21, 9007199254740994., 0.001, N[12345678901234567/10^21]};
+    text = StringJoin["q\" b\\s t\t n\n r\r bell", FromCharacterCode[7], " del", FromCharacterCode[127], " e", FromCharacterCode[233], " snow",
+      FromCharacterCode[9731], " grin", FromCharacterCode[128512], " bs", FromCharacterCode[8], " ff", FromCharacterCode[12]];
+    obj = <|"z" -> zValues, "m" -> {<|"q" -> 1.5, "p" -> {True, Null}|>}, "container" -> <|"k" -> 3|>, "claim_scope" -> <|"k" -> 2|>, "checks" -> <|"k" -> 1|>,
+      "b" -> "plain", "ab" -> -7, "aa" -> <|"y" -> Null, "x" -> True, "w" -> False, "v" -> {}, "u" -> <||>|>, "_u" -> {{1, 2}, {3}, {}},
+      "a" -> text, "Z" -> 10^20, "B" -> 3|>;
+    expected = StringRiffle[{
+      "{",
+      "  \"B\": 3,",
+      "  \"Z\": 100000000000000000000,",
+      "  \"_u\": [",
+      "    [",
+      "      1,",
+      "      2",
+      "    ],",
+      "    [",
+      "      3",
+      "    ],",
+      "    []",
+      "  ],",
+      "  \"a\": \"q\\\" b\\\\s t\\t n\\n r\\r bell\\u0007 del\\u007f e\\u00e9 snow\\u2603 grin\\ud83d\\ude00 bs\\b ff\\f\",",
+      "  \"aa\": {",
+      "    \"u\": {},",
+      "    \"v\": [],",
+      "    \"w\": false,",
+      "    \"x\": true,",
+      "    \"y\": null",
+      "  },",
+      "  \"ab\": -7,",
+      "  \"b\": \"plain\",",
+      "  \"checks\": {",
+      "    \"k\": 1",
+      "  },",
+      "  \"claim_scope\": {",
+      "    \"k\": 2",
+      "  },",
+      "  \"container\": {",
+      "    \"k\": 3",
+      "  },",
+      "  \"m\": [",
+      "    {",
+      "      \"p\": [",
+      "        true,",
+      "        null",
+      "      ],",
+      "      \"q\": 1.5",
+      "    }",
+      "  ],",
+      "  \"z\": [",
+      "    0.1,",
+      "    100.0,",
+      "    1e-13,",
+      "    1.5e-07,",
+      "    1e+22,",
+      "    1e+16,",
+      "    1000000000000000.0,",
+      "    123456789.12345679,",
+      "    0.30000000000000004,",
+      "    -2.875,",
+      "    1.1920928955078125e-07,",
+      "    1e+300,",
+      "    1e-300,",
+      "    12345.678,",
+      "    0.0001,",
+      "    1e-05,",
+      "    1.0,",
+      "    0.5,",
+      "    2.0,",
+      "    1e-12,",
+      "    9.5367431640625e-07,",
+      "    5e-05,",
+      "    123456.0,",
+      "    1234567890123456.0,",
+      "    4.35,",
+      "    2.675,",
+      "    1.7976931348623157e+308,",
+      "    2.2250738585072014e-308,",
+      "    0.3,",
+      "    1e+21,",
+      "    9007199254740994.0,",
+      "    0.001,",
+      "    1.2345678901234568e-05",
+      "  ]",
+      "}"
+    }, "\n"];
+    json = QTAIMDiracSCF`qtaimDiracSCFReceiptJSON[obj];
+    assertTrue[json === expected, "the JSON text differs from the text of json.dumps at " <> firstDifference[json, expected]];
+    (* the doubles read back to the same doubles *)
+    back = ImportString[json, "RawJSON"];
+    assertTrue[AssociationQ[back] && Length[back["z"]] === Length[zValues] && AllTrue[Transpose[{back["z"], zValues}], Abs[N[#[[1]]] - #[[2]]] == 0. &],
+      "the doubles read back exactly"];
+    assertTrue[back["a"] === text, "the string with every escape reads back"]];
+  cleanup[];
+  Print["PASS: receipt"];
   Exit[0]];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
@@ -482,7 +598,7 @@ If[testCase === "verify",
     assertTrue[Max[Abs[N[back["checks"]["native_to_wfx_pair_eigenvalues"]["rtol"]] - 1.*^-12]] == 0. &&
       N[back["identity"]["native_scf"]["energy_hartree"]] - rec["identity"]["native_scf"]["energy_hartree"] == 0., "doubles read back exactly"];
     Module[{path = FileNameJoin[{fixtureDir, "receipt.json"}]},
-      assertTrue[QTAIMDiracSCF`qtaimDiracSCFWriteReceipt[path, rec] === path && StringEndsQ[Import[path, "Text"], "}\n"] || StringEndsQ[Import[path, "Text"], "}"], "the receipt is written"]];
+      assertTrue[QTAIMDiracSCF`qtaimDiracSCFWriteReceipt[path, rec] === path && StringEndsQ[StringTrim[Import[path, "Text"], "\n"], "}"], "the receipt is written"]];
 
     (* the receipt without a capture result: the field is null, nothing else changes *)
     Module[{noCapture = runVerify[fx]},
@@ -654,7 +770,6 @@ If[testCase === "kspbe",
     Module[{f = makeFixture[<|"deck" -> pbeDeck, "output" -> goodOutput|>]},
       expectRefusal["no capture result for a typed reference", runVerify[f, "NativeOutput" -> f["output"]], "FAIL", "capture_binding",
         "KS-PBE verification requires a fresh capture result"]];
-    {fx, r} = run[<||>, goodOutput];
     expectRefusal["B3LYP with an output", runVerify[makeFixture[<|"deck" -> Join[defaultDeck, {".DFT", " B3LYP"}], "output" -> goodOutput|>],
       "CaptureResult" -> FileNameJoin[{fixtureDir, "f" <> ToString[fixtureCount], "result.json"}], "NativeOutput" -> FileNameJoin[{fixtureDir, "f" <> ToString[fixtureCount], "dirac.out"}]],
       "UNSUPPORTED", "reference_type", "unsupported DIRAC DFT functional 'B3LYP'; only PBE is supported"]];

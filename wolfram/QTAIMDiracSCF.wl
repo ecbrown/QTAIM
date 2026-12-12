@@ -311,13 +311,48 @@ jsonString[s_String] := "\"" <> StringJoin[Map[Function[ch,
     Which[
       ch === "\"", "\\\"", ch === "\\", "\\\\", ch === "\n", "\\n", ch === "\r", "\\r", ch === "\t", "\\t",
       ch === "\b", "\\b", ch === "\f", "\\f",
-      code < 32 || code > 127, "\\u" <> IntegerString[code, 16, 4],
+      code > 65535, With[{c = code - 65536},
+        "\\u" <> IntegerString[55296 + Quotient[c, 1024], 16, 4] <> "\\u" <> IntegerString[56320 + Mod[c, 1024], 16, 4]],
+      code < 32 || code > 126, "\\u" <> IntegerString[code, 16, 4],
       True, ch]]], Characters[s]]] <> "\"";
 
-(* the shortest text that reads back to the same double, from Wolfram's own JSON writer *)
-jsonReal[x_Real] := If[realQ[x], StringReplace[ExportString[{x}, "RawJSON"], {"[" -> "", "]" -> "", Whitespace -> ""}], "null"];
+(* Python's repr of a double, which is what json.dumps writes: the fewest significant digits that read back to the same
+   double, in Python's layout. The digits come from exact arithmetic on the binary value, so no formatting of Wolfram's
+   enters. The layout is a decimal point with at least one digit after it, and the exponent form (e-05, e+16) when the
+   decimal point lies at or before the fourth place to the left of the first digit, or beyond the sixteenth place to the
+   right of it. *)
+jsonReal[x_Real] := Module[{a = Abs[x], r, e10, m, ex, found = None, p, ds, n, decpt, body, sign = If[x < 0., "-", ""]},
+  If[!MachineNumberQ[x], Return[jsonReal[N[x]], Module]];
+  If[!realQ[x], Return["null", Module]];
+  If[x == 0., Return["0.0", Module]];
+  r = Rationalize[a, 0];
+  e10 = Floor[Log10[N[r, 30]]];
+  While[10^e10 > r, e10--];
+  While[10^(e10 + 1) <= r, e10++];
+  Do[
+    m = Round[r 10^(p - 1 - e10)];
+    ex = e10;
+    If[m >= 10^p, m = m/10; ex++];
+    (* a difference of two doubles is exact when they lie within a factor of two, so a zero difference is equality of bits *)
+    If[N[m 10^(ex - p + 1)] - a == 0., found = {m, ex}; Break[]],
+    {p, 17}];
+  If[found === None, found = {m, ex}];
+  ds = IntegerString[found[[1]]];
+  n = StringLength[ds];
+  decpt = found[[2]] + 1;
+  body = If[decpt <= -4 || decpt > 16,
+    StringTake[ds, 1] <> If[n > 1, "." <> StringDrop[ds, 1], ""] <> "e" <> If[found[[2]] < 0, "-", "+"] <> IntegerString[Abs[found[[2]]], 10, 2],
+    Which[
+      decpt <= 0, "0." <> StringJoin[ConstantArray["0", -decpt]] <> ds,
+      decpt >= n, ds <> StringJoin[ConstantArray["0", decpt - n]] <> ".0",
+      True, StringTake[ds, decpt] <> "." <> StringDrop[ds, decpt]]];
+  sign <> body];
 
-pySortedKeys[a_Association] := SortBy[Keys[a], ToCharacterCode];
+(* Python sorts keys by code point, a key before every longer key that begins with it; Wolfram's own order of lists puts the
+   shorter first, so the codes are padded with -1 to one length *)
+pySortedKeys[a_Association] := Module[{keys = ToString /@ Keys[a], n},
+  n = Max[Append[StringLength /@ keys, 1]];
+  Keys[a][[Ordering[PadRight[ToCharacterCode[#], n, -1] & /@ keys]]]];
 
 jsonValue[x_, indent_Integer] := Module[{pad = StringJoin[ConstantArray["  ", indent + 1]], padEnd = StringJoin[ConstantArray["  ", indent]]},
   Which[
