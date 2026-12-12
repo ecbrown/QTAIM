@@ -625,6 +625,15 @@ target_include_directories(test_batch_alloc_c PRIVATE src)
 qtaim_apply_c_flags(test_batch_alloc_c FALSE)
 add_test(NAME stack1_batch_alloc COMMAND test_batch_alloc_c)
 
+# 23. The workers of the OS-thread backend: a context starts them once and every loop reuses them; a loop nested in a
+#     loop of the same context runs on the calling thread, and a loop from a second host thread on threads of its own.
+#     The test calls the internal qtaim_parallel_for, so it links the static library and has no amalgamated twin.
+add_executable(test_pool_c tests/test_pool.c)
+target_link_libraries(test_pool_c PRIVATE qtaim_static)
+target_include_directories(test_pool_c PRIVATE src)
+qtaim_apply_c_flags(test_pool_c FALSE)
+add_test(NAME stack1_pool COMMAND test_pool_c)
+
 # 9. Optional external integral provider (never linked into libqtaim; see cmake/qtaim_libcint_provider.cmake)
 option(QTAIM_ENABLE_LIBCINT_PROVIDER "Build the libcint integral provider plugin" OFF)
 if(QTAIM_ENABLE_LIBCINT_PROVIDER)

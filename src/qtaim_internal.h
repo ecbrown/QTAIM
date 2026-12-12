@@ -66,11 +66,14 @@
 #define QTAIM_MAX_LPAIR 13
 #define QTAIM_NTUV_MAX  680
 
+struct qtaim_pool;
+
 struct qtaim_ctx {
     int32_t           backend;
     int32_t           n_threads;
     qtaim_executor_fn custom_exec;
     void             *custom_pool;
+    struct qtaim_pool *pool;               /* the workers of the OS-thread backend, started with the context; or NULL */
     void           *(*scratch_alloc)(size_t); /* NULL: malloc. The workers of the batch evaluators allocate their scratch
                                                * with it; only the tests of a failed allocation set it. */
 };

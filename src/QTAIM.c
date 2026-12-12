@@ -65,6 +65,11 @@ static int32_t qtaim_available_processors(void)
     return 4;
 }
 
+/* The workers of the OS-thread backend (below): started with a context and stopped with it */
+struct qtaim_pool;
+static struct qtaim_pool *qtaim_pool_create(int32_t n_workers);
+static void qtaim_pool_destroy(struct qtaim_pool *pool);
+
 qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads)
 {
     if (backend < QTAIM_EXEC_SERIAL || backend > QTAIM_EXEC_CUSTOM) {
@@ -87,6 +92,7 @@ qtaim_ctx *qtaim_ctx_create(int32_t backend, int32_t n_threads)
     ctx->n_threads = nt;
     ctx->custom_exec = NULL;
     ctx->custom_pool = NULL;
+    ctx->pool = (backend == QTAIM_EXEC_OSTHREAD && nt > 1) ? qtaim_pool_create(nt - 1) : NULL;
     qtaim_ctx_set_scratch_allocator(ctx, NULL);
     return ctx;
 }
@@ -119,6 +125,7 @@ int32_t qtaim_ctx_num_threads(const qtaim_ctx *ctx)
 
 void qtaim_ctx_destroy(qtaim_ctx *ctx)
 {
+    if (ctx) qtaim_pool_destroy(ctx->pool);
     free(ctx);
 }
 
@@ -200,6 +207,241 @@ static void *qtaim_posix_worker(void *p)
 }
 #endif
 
+/* The workers of the OS-thread backend. A context starts n_threads - 1 of them once and keeps them until it is
+ * destroyed: a parallel loop wakes them, works on the queue itself as thread 0, and waits until all have finished it.
+ * A loop asked for while the pool is busy runs on the calling thread when that thread is inside the pool's own loop
+ * (a nested loop, which OpenMP also runs on one thread), and on threads of its own otherwise (another thread of the
+ * host). */
+typedef struct qtaim_pool_arg {
+    struct qtaim_pool *pool;
+    int32_t            tid;
+} qtaim_pool_arg;
+
+typedef struct qtaim_pool {
+#if defined(_WIN32)
+    CRITICAL_SECTION   lock;
+    CONDITION_VARIABLE start, done;
+    HANDLE            *threads;
+    unsigned          *ids;
+    DWORD              owner;
+#else
+    pthread_mutex_t    lock;
+    pthread_cond_t     start, done;
+    pthread_t         *threads;
+    pthread_t          owner;
+#endif
+    qtaim_pool_arg    *args;
+    int32_t            n_workers; /* started */
+    int32_t            running;   /* workers still in the current loop */
+    int32_t            busy;      /* a loop is in progress */
+    int32_t            shutdown;
+    unsigned long      loop;      /* the loops dispatched so far */
+    qtaim_osqueue     *q;
+} qtaim_pool;
+
+static void qtaim_pool_lock(qtaim_pool *pool)
+{
+#if defined(_WIN32)
+    EnterCriticalSection(&pool->lock);
+#else
+    pthread_mutex_lock(&pool->lock);
+#endif
+}
+
+static void qtaim_pool_unlock(qtaim_pool *pool)
+{
+#if defined(_WIN32)
+    LeaveCriticalSection(&pool->lock);
+#else
+    pthread_mutex_unlock(&pool->lock);
+#endif
+}
+
+#if defined(_WIN32)
+static unsigned __stdcall qtaim_pool_worker(void *p)
+#else
+static void *qtaim_pool_worker(void *p)
+#endif
+{
+    qtaim_pool_arg *a = (qtaim_pool_arg *)p;
+    qtaim_pool *pool = a->pool;
+    unsigned long seen = 0;
+    qtaim_pool_lock(pool);
+    for (;;) {
+        while (!pool->shutdown && pool->loop == seen) {
+#if defined(_WIN32)
+            SleepConditionVariableCS(&pool->start, &pool->lock, INFINITE);
+#else
+            pthread_cond_wait(&pool->start, &pool->lock);
+#endif
+        }
+        if (pool->shutdown) break;
+        seen = pool->loop;
+        qtaim_osqueue *q = pool->q;
+        qtaim_pool_unlock(pool);
+        if (a->tid < q->nt) qtaim_osqueue_run(q, a->tid); /* the threads of a loop with fewer items than workers rest */
+        qtaim_pool_lock(pool);
+        if (--pool->running == 0) {
+#if defined(_WIN32)
+            WakeConditionVariable(&pool->done);
+#else
+            pthread_cond_signal(&pool->done);
+#endif
+        }
+    }
+    qtaim_pool_unlock(pool);
+#if defined(_WIN32)
+    return 0;
+#else
+    return NULL;
+#endif
+}
+
+static void qtaim_pool_destroy(qtaim_pool *pool)
+{
+    if (!pool) return;
+    qtaim_pool_lock(pool);
+    pool->shutdown = 1;
+#if defined(_WIN32)
+    WakeAllConditionVariable(&pool->start);
+#else
+    pthread_cond_broadcast(&pool->start);
+#endif
+    qtaim_pool_unlock(pool);
+    for (int32_t t = 0; t < pool->n_workers; ++t) {
+#if defined(_WIN32)
+        WaitForSingleObject(pool->threads[t], INFINITE);
+        CloseHandle(pool->threads[t]);
+#else
+        pthread_join(pool->threads[t], NULL);
+#endif
+    }
+#if defined(_WIN32)
+    DeleteCriticalSection(&pool->lock);
+    free(pool->ids);
+#else
+    pthread_cond_destroy(&pool->done);
+    pthread_cond_destroy(&pool->start);
+    pthread_mutex_destroy(&pool->lock);
+#endif
+    free(pool->threads);
+    free(pool->args);
+    free(pool);
+}
+
+/* NULL when no worker could be started: the context then starts its threads for every loop, as before 1.11.1 */
+static qtaim_pool *qtaim_pool_create(int32_t n_workers)
+{
+    qtaim_pool *pool = (qtaim_pool *)calloc(1, sizeof(qtaim_pool));
+    if (!pool) return NULL;
+    pool->args = (qtaim_pool_arg *)calloc((size_t)n_workers, sizeof(qtaim_pool_arg));
+#if defined(_WIN32)
+    pool->threads = (HANDLE *)calloc((size_t)n_workers, sizeof(HANDLE));
+    pool->ids = (unsigned *)calloc((size_t)n_workers, sizeof(unsigned));
+    if (!pool->args || !pool->threads || !pool->ids) {
+        free(pool->ids);
+#else
+    pool->threads = (pthread_t *)calloc((size_t)n_workers, sizeof(pthread_t));
+    if (!pool->args || !pool->threads) {
+#endif
+        free(pool->threads);
+        free(pool->args);
+        free(pool);
+        return NULL;
+    }
+#if defined(_WIN32)
+    InitializeCriticalSection(&pool->lock);
+    InitializeConditionVariable(&pool->start);
+    InitializeConditionVariable(&pool->done);
+#else
+    if (pthread_mutex_init(&pool->lock, NULL) != 0) {
+        free(pool->threads);
+        free(pool->args);
+        free(pool);
+        return NULL;
+    }
+    pthread_cond_init(&pool->start, NULL);
+    pthread_cond_init(&pool->done, NULL);
+#endif
+    for (int32_t t = 0; t < n_workers; ++t) {
+        qtaim_pool_arg *a = &pool->args[pool->n_workers];
+        a->pool = pool;
+        a->tid = pool->n_workers + 1;
+#if defined(_WIN32)
+        uintptr_t h = _beginthreadex(NULL, 0, qtaim_pool_worker, a, 0, &pool->ids[pool->n_workers]);
+        if (h == 0) break;
+        pool->threads[pool->n_workers++] = (HANDLE)h;
+#else
+        if (pthread_create(&pool->threads[pool->n_workers], NULL, qtaim_pool_worker, a) != 0) break;
+        ++pool->n_workers;
+#endif
+    }
+    if (pool->n_workers == 0) {
+        qtaim_pool_destroy(pool);
+        return NULL;
+    }
+    return pool;
+}
+
+/* With the lock held and the pool busy: is the calling thread inside the pool's own loop? */
+static int qtaim_pool_inside(const qtaim_pool *pool)
+{
+#if defined(_WIN32)
+    const DWORD self = GetCurrentThreadId();
+    if (self == pool->owner) return 1;
+    for (int32_t t = 0; t < pool->n_workers; ++t) {
+        if ((DWORD)pool->ids[t] == self) return 1;
+    }
+#else
+    const pthread_t self = pthread_self();
+    if (pthread_equal(self, pool->owner)) return 1;
+    for (int32_t t = 0; t < pool->n_workers; ++t) {
+        if (pthread_equal(pool->threads[t], self)) return 1;
+    }
+#endif
+    return 0;
+}
+
+/* Runs one loop on the pool: 0 when done, 1 when the loop is nested (the caller runs it alone), 2 when the pool serves
+ * another thread (the caller starts threads of its own) */
+static int qtaim_pool_run(qtaim_pool *pool, qtaim_osqueue *q)
+{
+    qtaim_pool_lock(pool);
+    if (pool->busy) {
+        const int inside = qtaim_pool_inside(pool);
+        qtaim_pool_unlock(pool);
+        return inside ? 1 : 2;
+    }
+    pool->busy = 1;
+#if defined(_WIN32)
+    pool->owner = GetCurrentThreadId();
+#else
+    pool->owner = pthread_self();
+#endif
+    pool->q = q;
+    pool->running = pool->n_workers;
+    ++pool->loop;
+#if defined(_WIN32)
+    WakeAllConditionVariable(&pool->start);
+#else
+    pthread_cond_broadcast(&pool->start);
+#endif
+    qtaim_pool_unlock(pool);
+    qtaim_osqueue_run(q, 0);
+    qtaim_pool_lock(pool);
+    while (pool->running > 0) {
+#if defined(_WIN32)
+        SleepConditionVariableCS(&pool->done, &pool->lock, INFINITE);
+#else
+        pthread_cond_wait(&pool->done, &pool->lock);
+#endif
+    }
+    pool->busy = 0;
+    pool->q = NULL;
+    qtaim_pool_unlock(pool);
+    return 0;
+}
+
 QTAIM_INTERNAL void qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, qtaim_range_fn fn, void *arg)
 {
     if (n_items <= 0) {
@@ -251,6 +493,24 @@ QTAIM_INTERNAL void qtaim_parallel_for(const qtaim_ctx *ctx, qtaim_int n_items, 
         q.nt = nt;
         q.fn = fn;
         q.arg = arg;
+        if (ctx && ctx->pool) {
+#if defined(_WIN32)
+            InitializeCriticalSection(&q.lock);
+            const int r = qtaim_pool_run(ctx->pool, &q);
+            DeleteCriticalSection(&q.lock);
+#else
+            int r = 2;
+            if (pthread_mutex_init(&q.lock, NULL) == 0) {
+                r = qtaim_pool_run(ctx->pool, &q);
+                pthread_mutex_destroy(&q.lock);
+            }
+#endif
+            if (r == 0) return;
+            if (r == 1) { /* nested in the pool's own loop: on this thread, as OpenMP runs a nested region */
+                fn(0, n_items, 0, arg);
+                return;
+            }
+        }
         qtaim_ostask *tasks = (qtaim_ostask *)calloc((size_t)nt, sizeof(qtaim_ostask));
         if (!tasks) {
             fn(0, n_items, 0, arg);
