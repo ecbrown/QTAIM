@@ -512,11 +512,23 @@
         ],
         [
           ", dilations and Noether symmetries, then holds for atoms so defined.",
-          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
+          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
         ],
         [
           "the surface term of a region is, up to a constant factor, the net flux of ",
           "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "preserving Kato's spherical nuclear cusp slope",
+          "approximating Kato's spherical nuclear cusp condition"
+        ],
+        [
+          "Vertical markers show the variational equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (where <math><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>=</mo><mn>0</mn></math> and all three\n    partitions coincide) and the classical-to-tunnelling crossing <math><msup><mi>R</mi><mo>*</mo></msup></math> (where <math><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn></math>).</p>",
+          "Vertical markers show the computed variational equilibrium <math><msub><mi>R</mi><mi>e</mi></msub></math> (where <math><mi>d</mi><mi>E</mi><mo>/</mo><mi>d</mi><mi>R</mi><mo>≈</mo><mn>0</mn></math> and all three\n    partitions coincide) and the classical turning estimate <math><msup><mi>R</mi><mo>*</mo></msup></math> (where the potential at the bond point equals the energy). The finite ETO expansion need not place the zero of the bond-point Laplacian <math><msup><mo>∇</mo><mn>2</mn></msup><msub><mi>ρ</mi><mi>b</mi></msub></math> at the same distance.</p>"
+        ],
+        [
+          "<span class=\"num\">dE/dR = 0</span>",
+          "<span class=\"num\">dE/dR ≈ 0</span>"
         ],
         [
           "and QTAIM IQA</title>",
@@ -557,10 +569,6 @@
         [
           "QTAIM IQA,",
           "AIM IQA,"
-        ],
-        [
-          "tunnelling crossing",
-          "tunneling crossing"
         ],
         [
           "QTAIM IQA</b>",
@@ -652,7 +660,7 @@
         ],
         [
           ", dilations and Noether symmetries then apply to atoms so defined.",
-          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
+          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
         ],
         [
           "making QTAIM IQA our primary regional energy partition going forward while Oviedo IQA",
@@ -661,6 +669,30 @@
         [
           "the surface term of a region is, up to a constant factor, the net flux of ",
           "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "by exact singlet Full Configuration Interaction (Full CI)\n    in prolate-spheroidal Exponential-Type Orbitals (",
+          "by singlet Full Configuration Interaction (Full CI)\n    in a finite basis of prolate-spheroidal Exponential-Type Orbitals ("
+        ],
+        [
+          "preserving Kato's spherical nuclear cusp slopes",
+          "approximating Kato's spherical nuclear cusp slopes"
+        ],
+        [
+          "showing why local 3D QTAIM IQA improves upon Oviedo IQA's symmetric ",
+          "showing how local 3D QTAIM IQA differs from Oviedo IQA's symmetric "
+        ],
+        [
+          "raw closure <span class=\"num\">|N<sub>He</sub> + N<sub>H</sub> − 2| = ${sci(res.raw_N_closure)}</span> and regional Hermiticity <span class=\"num\">|L(Ω<sub>A</sub>)| = ${sci(res.max_abs_L_basin)} Ha</span>.",
+          "raw closure <span class=\"num\">N<sub>He</sub> + N<sub>H</sub> − 2 = ${sci(res.raw_N_closure)}</span> and the largest regional Hermiticity residual <span class=\"num\">max<sub>A</sub> |L(Ω<sub>A</sub>)| = ${sci(res.max_abs_L_basin)} Ha</span>."
+        ],
+        [
+          "splits <math><msub><mi>E</mi><mtext>int</mtext></msub><mo>(</mo><mtext>He</mtext><mo>,</mo><mtext>H</mtext><mo>)</mo></math> equally (<math><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>) between basins;",
+          "assigns <math><msub><mi>E</mi><mtext>int</mtext></msub><mo>(</mo><mtext>He</mtext><mo>,</mo><mtext>H</mtext><mo>)</mo></math> equally (<math><mn>1</mn><mo>/</mo><mn>2</mn><mo>:</mo><mn>1</mn><mo>/</mo><mn>2</mn></math>) to the two nuclear labels. When each nucleus lies in its own basin, these are shares of the two basins."
+        ],
+        [
+          "supplies complementary intra- and inter-basin pair insight.</p>",
+          "supplies complementary intra- and inter-basin pair insight. In the mononuclear regime the proton basin is empty, and the tabulated Oviedo quantities keep a separate proton label, so their difference from the AIM basin integrals is not the flux through an interatomic surface.</p>"
         ],
         [
           "and QTAIM IQA</title>",
@@ -687,8 +719,8 @@
           "<msub><mi>V</mi><mtext>AIM"
         ],
         [
-          "basins;\n        QTAIM IQA",
-          "basins;\n        AIM IQA"
+          "basins.\n        QTAIM IQA",
+          "basins.\n        AIM IQA"
         ],
         [
           "revolved QTAIM view\"></div>",
@@ -804,15 +836,31 @@
         ],
         [
           " satisfies it by mirror symmetry, and there ",
-          " is the basin boundary by mirror symmetry, so for each atom "
+          " separates the two nuclear basins and has zero flux by mirror symmetry, so for each atom "
         ],
         [
           ". Schwinger's principle then holds for atoms so defined.",
-          ". Schwinger's principle gives balance laws for every region and does not choose the regions; for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so the surface term vanishes and the principle holds for the atom as it does for the whole system."
+          ". Schwinger's principle gives balance laws for every region and does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes, so for a uniform change of amplitude the surface term vanishes, as it does for the whole system. Bader's atomic variational principle also varies the state: the atomic boundary changes with each trial state and stays a zero-flux surface of the trial density. The current and stress surface terms of the regional balance laws remain."
         ],
         [
           "the surface term of a region is, up to a constant factor, the net flux of ",
           "the surface term of a region is, for this Lagrangian and up to a constant factor, the net flux of "
+        ],
+        [
+          "reproducing Kato's spherical nuclear cusp slope",
+          "approximating Kato's spherical nuclear cusp slope"
+        ],
+        [
+          "raw closure <span class=\"num\">|N<sub>A</sub> + N<sub>B</sub> − 2| = ${sci(res.raw_N_closure)}</span>",
+          "raw closure <span class=\"num\">N<sub>A</sub> + N<sub>B</sub> − 2 = ${sci(res.raw_N_closure)}</span>"
+        ],
+        [
+          "in Löwdin–Shull natural orbitals (",
+          "in real orthonormal Löwdin–Shull natural orbitals ("
+        ],
+        [
+          "</math>,\n        giving <math><msub><mi>P</mi><mn>0</mn></msub>",
+          "</math>,\n        where S<sub>αβ</sub>(Ω) is the integral of χ<sub>α</sub>χ<sub>β</sub> over Ω, giving <math><msub><mi>P</mi><mn>0</mn></msub>"
         ],
         [
           "in nuclear centre of",
@@ -2040,23 +2088,95 @@
         ],
         [
           "The variational derivation gives the net condition ∮∇ρ·n dS = 0; zero flux at every point is Bader's further requirement:",
-          "The action gives balance laws for every region, with a surface term in each. The kinetic surface term is proportional to the net flux ∮∇ρ·n dS, which vanishes for an atom. Zero net flux alone does not fix the atoms: they are the basins of ρ, with zero flux at every point of their boundaries:"
+          "The action gives balance laws for every region, with a surface term in each. The difference G(Ω) − K(Ω) of the two kinetic-energy integrals is proportional to the net flux ∮∇ρ·n dS, which vanishes for an atom; other boundary terms remain in the regional balance laws. Zero net flux alone does not fix the atoms: they are the basins of ρ, with zero flux on each regular patch of their boundaries. For a fixed basin of a real stationary state, when the spatial variation terms vanish, the principle has the endpoint form:"
         ],
         [
           "Zero flux on every patch is the condition that defines the atoms, and the atomic action principle then holds for atoms so defined, gauge-invariantly (§8.5, eqs. 8.214, 8.217, 8.220). These are this regime's own atoms:",
-          "The atoms of this regime are the basins of ρ(F), and the atomic action principle holds for them gauge-invariantly (§8.5, eqs. 8.214, 8.217, 8.220). Zero flux on every patch is the property of their boundaries:"
+          "The atoms of this regime are the basins of ρ(F), and Bader's constrained atomic action principle applies to them gauge-invariantly, with its boundary-current terms retained (§8.5, eqs. 8.214, 8.217, 8.220). Zero flux on each regular patch is the property of their boundaries:"
         ],
         [
           "Bader's atom condition, as the volume integral of ∇²ρ over each atom (not the surface flux, which is zero by construction):",
-          "The zero-flux property of each atom, checked as the volume integral of ∇²ρ over the atom (not the surface flux, which is zero by construction):"
+          "The volume integral of ∇²ρ over each atom checks the net gradient flux through its surface:"
         ],
         [
           "Schwinger's principle holds for the atom alone, with the generator averaged over the atom",
-          "Schwinger's principle holds for the atom as it does for the whole system, with the generator averaged over the atom"
+          "Schwinger's principle relates a variation of the atom's action to the generator averaged over the atom and to boundary terms"
         ],
         [
           "For one electron in a stationary state, ∇²ρ = 4(V − E)ρ at any critical point. At the bond point",
           "For one electron in a real stationary state, ∇²ρ = 4(V − E)ρ at any critical point where ρ &gt; 0. At the bond point"
+        ],
+        [
+          "\"0 at every point: no surface selected\"",
+          "\"not established here for the projected interacting theory\""
+        ],
+        [
+          "[\"without Born–Oppenheimer: multicomponent\", \"M<sub>s</sub> finite\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"∇Γ·n = 0, in a body frame\", \"\"]",
+          "[\"nonrelativistic multicomponent theory without Born–Oppenheimer\", \"c → ∞; M<sub>s</sub> finite; Cartesian particle kinetic operators\", \"−¼∇²Γ, Γ = Σ<sub>s</sub>(m<sub>e</sub>/m<sub>s</sub>)ρ<sub>s</sub>\", \"basins of Γ, chosen as the multicomponent selector in a body frame\", \"\"]"
+        ],
+        [
+          "read as a Lagrangian. So a region's Lagrangian is a flux:",
+          "read as a Lagrangian. For a regular region, with vanishing flux at infinity and around any excised singularities, the divergence theorem makes a region's Lagrangian a flux:"
+        ],
+        [
+          "So these are Bader's atoms at each field, to the quadrature's accuracy, and they add up to the ion.",
+          "The density-flow construction identifies the basins. These integrals test their net gradient flux and population closure."
+        ],
+        [
+          "H_{b}\\,\\delta\\mathbf r_{b} = -\\nabla\\rho^{(1)}(\\mathbf r_{b})",
+          "H_{b}\\,\\delta\\mathbf r_{b} = -F\\,\\nabla\\rho^{(1)}(\\mathbf r_{b})"
+        ],
+        [
+          "ℒ<sub>chem</sub> itself, integrated over each atom, two ways: directly from its density",
+          "The clamped-nucleus Lagrangian ℒ<sub>BO,F</sub> in the applied field, integrated over each atom, two ways: directly from its density"
+        ],
+        [
+          "<th>ℒ<sub>chem</sub> over Ω</th>",
+          "<th>ℒ<sub>BO,F</sub> over Ω</th>"
+        ],
+        [
+          "∫ℒ is ℒ_chem's density integrated directly over the atom;",
+          "∫ℒ is the density of ℒ<sub>BO,F</sub> integrated directly over the atom;"
+        ],
+        [
+          "The two atoms' energies sum to the ion's energy to 5e-15.",
+          "The two atoms' energies sum to the ion's energy within the integration error."
+        ],
+        [
+          "At F = 0 each is <span class=\"num\">${sci(zero.lagrangian_direct[0], 1)}</span>, zero by symmetry.",
+          "At F = 0 the left atom's value is <span class=\"num\">${sci(zero.lagrangian_direct[0], 1)}</span>."
+        ],
+        [
+          "The virial and force theorems have their own residuals, not computed here.",
+          "The virial theorem has its own residual, not computed here. The force residual is reported with the interatomic-surface maps."
+        ],
+        [
+          "The theorem is exact for an exact eigenfunction, so the gap measures this basis's residual.",
+          "The theorem is exact for an exact eigenfunction; the gap includes wavefunction and numerical integration errors."
+        ],
+        [
+          "The boundary term\n      and the total level off at about 1e-6 e/au, a residual from beyond the traced surface (ρ &lt; 1e-12) that does\n      not shrink with F: <span id=\"residual\"></span>.",
+          "The boundary term\n      and the total have fitted constant terms of about 1e-6 e/au. These are extrapolated offsets, and the fit does not establish their cause: <span id=\"residual\"></span>."
+        ],
+        [
+          "the boundary term to within ${(1e6",
+          "while the fitted boundary-term offset is ${(1e6"
+        ],
+        [
+          "is not used: it needs the virial theorem, which a clamped ion in a field does not satisfy.",
+          "is not used: the field and the forces required to clamp the nuclei add terms to the Coulomb virial relation."
+        ],
+        [
+          "for a neutral molecule (Q = 0), a point at infinity, the direction of its dipole.",
+          "for a neutral molecule (Q = 0) with a nonzero dipole, a point at infinity in the direction of its dipole."
+        ],
+        [
+          "Varying it gives Poisson's equation, and putting the solution back turns",
+          "Varying it gives Poisson's equation. For the isolated Coulomb field, with vanishing boundary terms and self-energies consistently excluded, putting the solution back turns"
+        ],
+        [
+          "The interatomic surface, face on: zero flux, and still busy",
+          "The interatomic surface, face on: density, stress, and motion"
         ],
         [
           "colour the",
@@ -2298,6 +2418,26 @@
           "For one electron with ρ<sub>b</sub> &gt; 0, Bader's “closed-shell” sign ∇²ρ<sub>b</sub> &gt; 0 is exactly the forbidden case."
         ],
         [
+          "Written with the localized state ψ<sub>L</sub> = (ψ<sub>g</sub> − ψ<sub>u</sub>)/√2 the identity reads",
+          "For exact eigenstates, written with the localized state ψ<sub>L</sub> = (ψ<sub>g</sub> − ψ<sub>u</sub>)/√2, the identity reads"
+        ],
+        [
+          "Here it holds at every R, with Bader's atomic transition charge in place of ½.",
+          "For exact states it holds at every R, with Bader's atomic transition charge in place of ½; the finite-basis states keep the residual shown above."
+        ],
+        [
+          "the isotope asymmetry beats tunnelling and HD⁺'s electron settles on the deuteron.",
+          "the isotope asymmetry exceeds the splitting, and the ground state of HD⁺ favors the deuteron."
+        ],
+        [
+          "\"in one dimension every subsystem boundary is classically forbidden: ρ″ = 4(V − E)ρ, so subsystems are born only when the middle turns forbidden\"",
+          "\"in one dimension, for a real stationary state, every subsystem boundary at a positive, nondegenerate minimum of the density is classically forbidden: ρ″ = 4(V − E)ρ there, so subsystems are born only when the middle turns forbidden\""
+        ],
+        [
+          "Bader (1990, §8.3.2 and §8.5, eq. 8.202, p. 402 [read])",
+          "Bader (1990, §8.4.5, eq. 8.202, p. 402 [read])"
+        ],
+        [
           "Tunnelling Between",
           "Tunneling Between"
         ],
@@ -2372,10 +2512,6 @@
         [
           "the tunnelling period\",",
           "the tunneling period\","
-        ],
-        [
-          "beats tunnelling and",
-          "beats tunneling and"
         ],
         [
           "The grey dashed",
@@ -2697,11 +2833,11 @@
         ],
         [
           "Zero flux\n    on every patch, ∇ρ·<b>n</b> = 0, is the condition that defines Bader's atom, and Schwinger's regional variation then holds for atoms so defined.",
-          "Bader's atoms are the basins of ρ, and their boundaries have zero flux, ∇ρ·<b>n</b> = 0, so their Lagrangian vanishes. The action gives balance laws for every region; it does not choose the regions."
+          "Bader's atoms are the basins of ρ, and their boundaries have zero flux at every smooth point, ∇ρ·<b>n</b> = 0, so their Lagrangian vanishes. The action gives balance laws for every region; it does not choose the regions."
         ],
         [
           " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell,\n    and three distinct scalar fields compete to define an atom: the laboratory charge density J⁰ = ψ†ψ, Hestenes' Lorentz-scalar proper\n    density ρ = |J|, and the Dirac scalar density σ = ψ̄ψ.",
-          " For a four-component Dirac electron the symmetric Lagrangian vanishes at every point on shell, so again the action leaves the atoms to a selector. The selector postulate takes the electron number density J⁰ = ψ†ψ in the rest frame of the nuclei. Hestenes' Lorentz-scalar proper density |J| and the Dirac scalar density ψ̄ψ are the two other candidate selectors."
+          " For a four-component Dirac electron the standard first-order Lagrangian vanishes at every point on shell, so again the action leaves the atoms to a selector. The selector postulate takes the electron number density J⁰ = ψ†ψ in the rest frame of the nuclei. Hestenes' Lorentz-scalar proper density |J| and the Dirac scalar density ψ̄ψ are the two other candidate selectors."
         ],
         [
           "<section class=\"panel\"><h2>The STA gap register</h2><div class=\"callout gap\" id=\"gaps\"></div></section>",
@@ -2709,7 +2845,7 @@
         ],
         [
           ", and zero flux on every patch is chosen to define the atom; the standard 4c Lagrangian leaves no such term, and zero-flux basins of ψ†ψ, |J|, and ψ̄ψ are <b>labelled conventions</b>.",
-          ". The atoms are the basins of ρ, whose boundaries have zero flux on every patch. The standard 4c Lagrangian leaves no such term, so the action does not choose among ψ†ψ, |J|, and ψ̄ψ. The selector postulate takes ψ†ψ in the rest frame of the nuclei; the zero-flux basins of |J| and ψ̄ψ are <b>alternative selectors</b>."
+          ". The atoms are the basins of ρ, whose boundaries have zero flux on every patch. The standard 4c Lagrangian leaves no such term, so the action does not choose among ψ†ψ, |J|, and ψ̄ψ. The selector postulate takes ψ†ψ in the rest frame of the nuclei; |J| and ψ̄ψ are <b>alternative selectors</b>, each with its own zero-flux basins."
         ],
         [
           "Where the three conventions part company geometrically",
@@ -2718,6 +2854,54 @@
         [
           "dS=-\\frac{i}{c}\\oint_{\\partial\\Omega}\\mathbf{j}",
           "dS=-i\\oint_{\\partial\\Omega}\\mathbf{j}"
+        ],
+        [
+          "Varying over a finite region Ω leaves only the Hermiticity defect of the first-order kinetic operator c<b>α</b>·<b>p</b>:",
+          "For a uniform change of amplitude, varying over a finite region Ω leaves only the Hermiticity defect of the first-order kinetic operator c<b>α</b>·<b>p</b>:"
+        ],
+        [
+          "Cylindrical symmetry forces <b>j = 0</b> along the bond axis so |J| = ψ†ψ on s = 0,",
+          "In the computed σ<sub>1/2g</sub> state <b>j = 0</b> along the bond axis, so |J| = ψ†ψ on s = 0,"
+        ],
+        [
+          "vanish on the axis (s = 0), so <b>j</b> = <b>0</b> and |J| = ψ†ψ along s = 0",
+          "vanish on the axis (s = 0); together with the phase structure of this state, <b>j</b> = <b>0</b> and |J| = ψ†ψ along s = 0"
+        ],
+        [
+          "across the midplane t = 1, βP = +1 parity forces ω = β = 0 so |J| = ψ̄ψ on t = 1:",
+          "across the midplane t = 1, βP = +1 parity forces ω = 0, so |J| = |ψ̄ψ| on t = 1, and β = 0 and |J| = ψ̄ψ wherever ψ̄ψ &gt; 0:"
+        ],
+        [
+          "\\text{on midplane }(t=1):\\;|J|=\\bar{\\psi}\\psi`",
+          "\\text{on midplane }(t=1):\\;|J|=|\\bar{\\psi}\\psi|=\\bar{\\psi}\\psi\\ \\text{where }\\bar{\\psi}\\psi>0`"
+        ],
+        [
+          "replaces the Coulomb pole inside the nucleus by a smooth harmonic bowl, turning the weak singularity into a genuine smooth (3,−3) maximum.",
+          "replaces the Coulomb pole inside the nucleus by a smooth harmonic bowl, removing the Coulomb singularity. The calculation verifies inward gradient flux on the excluded sphere but does not certify critical points inside it."
+        ],
+        [
+          "With a point nucleus, all three Dirac densities diverge at the nucleus for every Z &gt; 0:",
+          "With a point nucleus, all three Dirac densities diverge at the nucleus for every subcritical Z shown here:"
+        ],
+        [
+          "<button type=\"button\" id=\"d-charge\" aria-pressed=\"false\">ψ†ψ charge</button>",
+          "<button type=\"button\" id=\"d-charge\" aria-pressed=\"false\">ψ†ψ number</button>"
+        ],
+        [
+          "<small>laboratory charge</small>",
+          "<small>laboratory number density</small>"
+        ],
+        [
+          "atomic theorems followed in Anderson, Rodríguez, Ayers &amp; Götz (2017, abstract)",
+          "applications to atomic properties followed in Anderson, Rodríguez, Ayers &amp; Götz (2017, abstract)"
+        ],
+        [
+          "closed surface, not just a zero-flux interatomic surface.",
+          "closed surface, not just a zero-flux interatomic surface. Other variations of the field leave boundary terms of their own."
+        ],
+        [
+          "No second-order G − K divergence then remains, and with it no boundary term for a zero-flux condition to remove (<code>spec/action-principle.md</code>, I3).",
+          "No second-order G − K divergence remains to supply a density-gradient flux criterion (<code>spec/action-principle.md</code>, I3). Field variations still have boundary terms."
         ],
         [
           "class=\"panel\"><h2>Where QTAIM specialists",
