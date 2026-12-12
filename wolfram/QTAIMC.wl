@@ -28,6 +28,7 @@ qtaimCBoysBatch::usage = "qtaimCBoysBatch[mMax, tList] calls qtaim_boys_batch in
 qtaimCMDInt1e::usage = "qtaimCMDInt1e[spec] evaluates analytical McMurchie-Davidson S, T, and V_nuc matrices via libqtaim.";
 qtaimCEvalDensityBatch::usage = "qtaimCEvalDensityBatch[spec, pts, derivOrder, needKin, backend, nThreads] evaluates rho, grad, hess, lap, G, K, and L via libqtaim.";
 qtaimCSearchCriticalPoints::usage = "qtaimCSearchCriticalPoints[spec, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_flat in libqtaim: a sampled critical-point search with its Poincare-Hopf sum as computed (no Wolfram-native mirror).";
+qtaimCSearchCriticalPointsCartoon::usage = "qtaimCSearchCriticalPointsCartoon[spec, lmax, rhoFloor, boxMargin, maxRounds, maxCPs, backend, nThreads] calls qtaim_search_critical_points_cartoon in libqtaim: the critical-point search seeded by the cartoon of the density (qtaimCartoonBuild is the native cartoon; the search driver has no native mirror, as the exact search has none). It returns the status of the search, its points as qtaimCSearchCriticalPoints gives them, the search report and the report of the cartoon (whether it was used, the fallback and its reason, the pairs, the counts of density calls of each phase, the sampled errors).";
 qtaimCCertifyCriticalPoint::usage = "qtaimCCertifyCriticalPoint[spec, seedXYZ, halfWidth] calls qtaim_certify_cp_flat in libqtaim.";
 qtaimCSymmetricInertia::usage = "qtaimCSymmetricInertia[a, err, tol] calls qtaim_symmetric_inertia in libqtaim.";
 qtaimCSpacetimeSylvester4D::usage = "qtaimCSpacetimeSylvester4D[hess4x4, eigTol] calls qtaim_spacetime_sylvester_4d in libqtaim.";
@@ -78,6 +79,17 @@ basinFlowResultFFIType = {
   "CDouble", "CDouble", "Integer64", "Integer64", "CInt"};
 cartoonOptionsFFIType = {"CInt", "CInt", "CDouble", "CDouble", "CDouble"};
 ptrCartoonOptionsType = "RawPointer"::[cartoonOptionsFFIType];
+(* qtaim_cartoon_report: twelve int32, eight int64, six doubles; qtaim_cp: ten doubles, then four int32 (the last is the union) *)
+cartoonReportFFIType = Join[ConstantArray["CInt", 12], ConstantArray["Integer64", 8], ConstantArray["CDouble", 6]];
+cpFFIType = {{"CDouble", "CDouble", "CDouble"}, "CDouble", "CDouble", {"CDouble", "CDouble", "CDouble"}, "CDouble", "CDouble",
+  "CInt", "CInt", "CInt", "CInt"};
+ptrCartoonReportType = "RawPointer"::[cartoonReportFFIType];
+ptrCPType = "RawPointer"::[cpFFIType];
+ptrCPSearchReportType = "RawPointer"::[cpSearchReportFFIType];
+cartoonReportKeys = {"used", "lmax", "fallback", "fallbackReason", "nCandidates", "nCandidatesRefined", "nPairs",
+  "nPairsGuaranteed", "nPairsMatched", "nLoops", "nZoneFound", "cartoonConsistent", "nEvalBuild", "nEvalValidation",
+  "nEvalRefine", "nEvalZone", "nEvalFallback", "nEvalTotal", "nSeedsRefused", "nFacePointsRefused", "errorRho",
+  "errorGrad", "errorLength", "zoneLength", "maxPointGradient", "minPairPersistence"};
 ptrCPSearchOptionsType = "RawPointer"::[cpSearchOptionsFFIType];
 ptrFlowOptionsType = "RawPointer"::[flowOptionsFFIType];
 ptrDensityBasinsReportType = "RawPointer"::[densityBasinsReportFFIType];
@@ -136,6 +148,8 @@ $ffiSigs = <|
   "cartoonBuildWfn" -> {"qtaim_cartoon_build_wfn", {"OpaqueRawPointer", "OpaqueRawPointer", ptrCartoonOptionsType, ptrInt32Type} -> "OpaqueRawPointer"},
   "cartoonEval"   -> {"qtaim_cartoon_eval", {"OpaqueRawPointer", "Integer64", ptrDoubleType, "CInt", ptrDoubleType, ptrDoubleType, ptrDoubleType} -> "CInt"},
   "cartoonDestroy" -> {"qtaim_cartoon_destroy", {"OpaqueRawPointer"} -> "Void"},
+  "searchCartoonWfn" -> {"qtaim_search_critical_points_cartoon", {"OpaqueRawPointer", "OpaqueRawPointer", ptrCPSearchOptionsType,
+      ptrCartoonOptionsType, "CInt", ptrCPType, ptrCPSearchReportType, ptrCartoonReportType} -> "CInt"},
   "boysBatch"     -> {"qtaim_boys_batch", {"CInt", "Integer64", ptrDoubleType, ptrDoubleType} -> "CInt"},
   "wfnCreate"     -> {"qtaim_wfn_create_gto", {
       "CInt", ptrDoubleType, ptrDoubleType,
@@ -764,6 +778,41 @@ qtaimCCartoonEval[spec_Association, lmax_Integer, pts_List, derivOrder_Integer: 
     If[rc != 0, Return[Failure["CCartoonEvalError", <|"Code" -> rc|>], Module]];
     Table[<|"rho" -> rhoL[[i]], "grad" -> If[derivOrder >= 1, gradL[[i]], Missing["NotComputed"]],
       "hess" -> If[derivOrder >= 2, hessL[[i]], Missing["NotComputed"]]|>, {i, nPts}]
+  ]]];
+  result
+];
+
+qtaimCSearchCriticalPointsCartoon[spec_Association, lmax_Integer: 0, rhoFloor_: 0., boxMargin_: 0., maxRounds_Integer: 0,
+  maxCPs_Integer: 256, backend_Integer: 2, nThreads_Integer: 3] := Module[{result},
+  If[!(NumericQ[rhoFloor] && NumericQ[boxMargin] && 1 <= maxCPs <= 2147483647 && -2147483648 <= lmax <= 2147483647 &&
+        -2147483648 <= maxRounds <= 2147483647),
+    Return[Failure["InvalidCartoonSearchInput", <|"lmax" -> lmax, "maxCPs" -> maxCPs, "maxRounds" -> maxRounds|>], Module]];
+  result = withCWfn[spec, Function[{wfnPtr}, Module[{ctx, pOpt, pCart, pCPs, pRep, pCRep, rc, rep, crep, nW, cps},
+    ctx = ffi["ctxCreate"][backend, nThreads];
+    pOpt = RawMemoryExport[{{N[rhoFloor], N[boxMargin], maxRounds, 0}}, cpSearchOptionsFFIType];
+    pCart = RawMemoryExport[{{lmax, 0, 0., 0., 0.}}, cartoonOptionsFFIType];
+    pCPs = RawMemoryExport[ConstantArray[zeroFFIStruct[cpFFIType], maxCPs], cpFFIType];
+    pRep = RawMemoryExport[{zeroFFIStruct[cpSearchReportFFIType]}, cpSearchReportFFIType];
+    pCRep = RawMemoryExport[{zeroFFIStruct[cartoonReportFFIType]}, cartoonReportFFIType];
+    rc = ffi["searchCartoonWfn"][ctx, wfnPtr, pOpt, pCart, maxCPs, pCPs, pRep, pCRep];
+    rep = Flatten[RawMemoryRead[pRep]];
+    crep = Flatten[RawMemoryRead[pCRep]];
+    nW = Round[rep[[3]]];
+    (* -3 (a list cut off at maxCPs) and -6 (a Poincare-Hopf sum other than 1) still fill the outputs *)
+    If[MemberQ[{0, -3, -6}, rc],
+      cps = Table[With[{b = Flatten[RawMemoryRead[pCPs, i - 1]]},
+        <|"xyz" -> b[[1 ;; 3]], "rho" -> b[[4]], "gradNorm" -> b[[5]], "hessEig" -> b[[6 ;; 8]], "laplacian" -> b[[9]],
+          "krawczykRadius" -> b[[10]], "rank" -> Round[b[[11]]], "signature" -> Round[b[[12]]], "type" -> Round[b[[13]]],
+          "localTestPassed" -> Round[b[[14]]]|>], {i, nW}],
+      cps = {}];
+    ffi["ctxDestroy"][ctx];
+    If[!MemberQ[{0, -3, -6}, rc], Return[Failure["CCartoonSearchError", <|"Code" -> rc, "report" -> rep, "cartoon" -> crep|>], Module]];
+    <|"status" -> rc,
+      "search" -> <|"flags" -> Round[rep[[1]]], "nFound" -> Round[rep[[2]]], "nWritten" -> nW, "counts" -> Round[rep[[4 ;; 7]]],
+        "poincareHopf" -> Round[rep[[8]]], "nDegenerate" -> Round[rep[[9]]], "nLocalTestFailed" -> Round[rep[[10]]],
+        "rounds" -> Round[rep[[11]]], "sourceStatus" -> Round[rep[[13]]]|>,
+      "cartoon" -> AssociationThread[cartoonReportKeys, crep],
+      "criticalPoints" -> cps|>
   ]]];
   result
 ];

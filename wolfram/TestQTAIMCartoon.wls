@@ -6,15 +6,23 @@
    spline as the solution of the linear system of its own conditions, the density from the native evaluator of
    qtaimEvalDensityBatch. libqtaim builds and evaluates the same cartoon in C, with the harmonics as sparse tables,
    the splines by the tridiagonal system of the slopes and the density from its own code. The test compares the two,
-   from the density of a water-like model (three centres, s and p Cartesian shells, five occupied natural orbitals)
+   from the density of a water-like model (three centers, s and p Cartesian shells, five occupied natural orbitals)
    at lmax 0, 1 and 2: the value, the gradient and the Hessian at 25 points, each to a relative tolerance of 1e-9 of
    the largest entry in its row (the splines are solved in two ways and the density in two, and the tail of the
    profile is an exponential extrapolation; the differences seen are 5e-15, 9e-13 and 3e-11). The largest differences
    are printed at the end.
 
    Checks of the native cartoon alone: the harmonics are orthonormal on the angular rule of the build (to rounding)
-   and equal the known forms of l = 1 and 2; a cartoon of a one-centre density with angular content up to l = 2
+   and equal the known forms of l = 1 and 2; a cartoon of a one-center density with angular content up to l = 2
    reproduces it, with lmax 2, to the accuracy of the radial splines, and with lmax 0 does not.
+
+   The nodes follow the C rules on both sides: the last shell on the face of the box at most, a finer ratio where the
+   box holds fewer than six shells at the given one, a Failure for a box that does not reach twice the innermost
+   radius, for a density that is not positive at a center, and for more than 4000 nodes.
+
+   The cartoon-seeded search is called through the bridge (qtaimCSearchCriticalPointsCartoon; the search has no native
+   mirror, as the exact search has none): it lists the points of the exact search through the bridge, its report adds
+   up, and a floor that cuts the bond point of H2 sends it back to the exact search, whose points it returns.
 
    Invalid input gives a Failure on both sides: lmax 9, a ratio outside (1, 4], a non-positive floor or margin. *)
 
@@ -77,21 +85,21 @@ assertTrue[Abs[sp[[1, 4]] - sp[[2, 4]]]/(1. + Abs[sp[[2, 4]]]) < 1.*^-8 &&
     Abs[sp[[-3, 4]] - sp[[-2, 4]]]/(1. + Abs[sp[[-2, 4]]]) < 1.*^-8, "not-a-knot: the third derivative is continuous at the second and last but one nodes"];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
-(* 3. A one-centre density with angular content up to l = 2, evaluated by the native cartoon                       *)
+(* 3. A one-center density with angular content up to l = 2, evaluated by the native cartoon                       *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
-(* p_x, p_y, p_z and s Cartesian shells, natural orbitals mixing them: the density has l <= 2 at one centre *)
-oneCentre = <|"atomicZ" -> {6.}, "atomXYZ" -> {{0., 0., 0.}},
+(* p_x, p_y, p_z and s Cartesian shells, natural orbitals mixing them: the density has l <= 2 at one center *)
+oneCenter = <|"atomicZ" -> {6.}, "atomXYZ" -> {{0., 0., 0.}},
   "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {0.9}, "coeffs" -> {1.}|>,
     <|"atom" -> 1, "l" -> 1, "exponents" -> {0.9}, "coeffs" -> {1.}|>},
   "cart" -> 1, "coeffsAreNorm" -> 1, "noOcc" -> {1., 0.7, 0.5},
   "noC" -> {{0.9, 0.2, 0.1, 0.3}, {0.1, 0.5, -0.4, 0.2}, {0.2, -0.3, 0.1, 0.6}}|>;
-oneWfn = qtaimCreateGTOWfn[oneCentre];
+oneWfn = qtaimCreateGTOWfn[oneCenter];
 checkPts = Table[With[{r = 0.2 + 0.35 k, u = Sin[1.7 k], ph = 2.3 k}, {r Sqrt[1 - u^2] Cos[ph], r Sqrt[1 - u^2] Sin[ph], r u}], {k, 10}];
 exactOne = qtaimEvalDensityBatch[oneWfn, checkPts, 0, 0][[All, "rho"]];
-errs = Table[Max[Abs[exactOne - qtaimCartoonEval[qtaimCartoonBuild[oneCentre, lmax], checkPts, 0][[All, "rho"]]]], {lmax, 0, 2}];
+errs = Table[Max[Abs[exactOne - qtaimCartoonEval[qtaimCartoonBuild[oneCenter, lmax], checkPts, 0][[All, "rho"]]]], {lmax, 0, 2}];
 assertTrue[errs[[3]] < 1.*^-3 Max[exactOne] && errs[[1]] > 1.*^-2 Max[exactOne],
-  "one centre: lmax 2 reproduces a density of degree 2, lmax 0 does not: " <> ToString[errs]];
+  "one center: lmax 2 reproduces a density of degree 2, lmax 0 does not: " <> ToString[errs]];
 
 (* ------------------------------------------------------------------------------------------------------------ *)
 (* 4. The native cartoon against C, from a water-like density                                                      *)
@@ -112,7 +120,7 @@ water = <|"atomicZ" -> {8., 1., 1.},
     {0.12, -0.55, 0., 0., 0.76, -0.27, -0.27},
     {0., 0., 1., 0., 0., 0., 0.}}|>;
 
-(* 25 points: near each centre, between them, and out to 7 bohr *)
+(* 25 points: near each center, between them, and out to 7 bohr *)
 waterPts = Join[
   {{0., 0., 0.2217}, {0., 0.3, 0.1}, {0., 0., 1.5}, {0.2, 0.1, -0.3}, {0., 1.4309, -0.8865}, {0., 1.0, -0.6},
    {0., -1.1, -0.7}, {0.5, 0.6, -0.4}, {0., 0., -0.9}, {1.0, 0., 0.5}, {0., 2.5, -0.9}, {-0.6, -2.0, 0.3},
@@ -149,8 +157,72 @@ natR = qtaimCartoonEval[qtaimCartoonBuild[water, 0, 1.*^-10, 12., 1.8], Take[wat
 ccR = qtaimCCartoonEval[water, 0, Take[waterPts, 6], 2, <|"ratio" -> 1.8|>];
 assertTrue[Max[Abs[Flatten[natR[[All, "rho"]] - ccR[[All, "rho"]]]]] < 1.*^-9 Max[ccR[[All, "rho"]]], "radial ratio 1.8: native against C"];
 
+(* a small box: fewer than six shells at the ratio, so a finer ratio, the last shell on the face; both sides alike *)
+natS = qtaimCartoonEval[qtaimCartoonBuild[water, 0, 1.*^-10, 0.03], Take[waterPts, 10], 2];
+ccS = qtaimCCartoonEval[water, 0, Take[waterPts, 10], 2, <|"boxMargin" -> 0.03|>];
+assertTrue[ListQ[natS] && ListQ[ccS] && Max[Abs[Flatten[natS[[All, "rho"]] - ccS[[All, "rho"]]]]] < 1.*^-9 Max[ccS[[All, "rho"]]] &&
+    Max[Abs[Flatten[natS[[All, "grad"]] - ccS[[All, "grad"]]]]] < 1.*^-9 Max[Abs[Flatten[ccS[[All, "grad"]]]]],
+  "a box margin of 0.03 bohr: native against C"];
+(* the box of 12 bohr: no shell of the native cartoon lies beyond the face *)
+bigC = qtaimCartoonBuild[water, 0];
+assertTrue[Max[Last /@ (#["t"] & /@ bigC["atoms"])] <= 12.^2 (1 + 1.*^-12), "no shell of the native cartoon lies beyond the face of the box"];
+
+(* a box that does not reach twice the innermost radius, a ratio that needs more than 4000 nodes, and a density that
+   is zero at the center: a Failure on both sides *)
+assertTrue[FailureQ[qtaimCartoonBuild[water, 0, 1.*^-10, 0.001]] && FailureQ[qtaimCCartoonEval[water, 0, Take[waterPts, 3], 2, <|"boxMargin" -> 0.001|>]],
+  "a box margin of 0.001 bohr: Failure on both sides"];
+assertTrue[FailureQ[qtaimCartoonBuild[water, 0, 1.*^-10, 12., 1.000000001]] &&
+    FailureQ[qtaimCCartoonEval[water, 0, Take[waterPts, 3], 2, <|"ratio" -> 1.000000001|>]],
+  "a ratio that needs more than 4000 nodes: Failure on both sides"];
+pOnly = <|"atomicZ" -> {6.}, "atomXYZ" -> {{0., 0., 0.}},
+  "shells" -> {<|"atom" -> 1, "l" -> 1, "exponents" -> {1.}, "coeffs" -> {1.}|>}, "cart" -> 1, "coeffsAreNorm" -> 1,
+  "noOcc" -> {2.}, "noC" -> {{1., 0., 0.}}|>;
+assertTrue[FailureQ[qtaimCartoonBuild[pOnly, 0]] && FailureQ[qtaimCCartoonEval[pOnly, 0, {{1., 0., 0.}}, 2]],
+  "a density that is zero at its center: Failure on both sides"];
+
 (* ------------------------------------------------------------------------------------------------------------ *)
-(* 5. Invalid input is a Failure on both sides                                                                    *)
+(* 5. The seeded search through the bridge                                                                        *)
+(* ------------------------------------------------------------------------------------------------------------ *)
+
+exactS = qtaimCSearchCriticalPoints[water, 0., 0., 0, 64, 2, 2];
+seededS = qtaimCSearchCriticalPointsCartoon[water, 0, 0., 0., 0, 64, 2, 2];
+assertTrue[AssociationQ[exactS] && AssociationQ[seededS], "both searches return an Association"];
+sameCPs[a_List, b_List] := Length[a] == Length[b] &&
+  And @@ (Function[{p}, Count[b, q_ /; q["type"] == p["type"] && Max[Abs[q["xyz"] - p["xyz"]]] < 1.*^-4] == 1] /@ a);
+cr = seededS["cartoon"];
+assertTrue[seededS["status"] === exactS["status"] && sameCPs[seededS["criticalPoints"], exactS["criticalPoints"]] &&
+    seededS["search"]["poincareHopf"] === exactS["poincareHopf"] && cr["lmax"] == 0 && cr["used"] == 1 && cr["fallback"] == 0 &&
+    cr["nEvalTotal"] == cr["nEvalBuild"] + cr["nEvalValidation"] + cr["nEvalRefine"] + cr["nEvalZone"] + cr["nEvalFallback"] &&
+    cr["nEvalBuild"] > 0 && cr["nCandidates"] >= 5 && cr["errorRho"] > 0.,
+  "the seeded search through the bridge lists the points of the exact search: " <> ToString[InputForm[{seededS["status"], cr}]]];
+
+(* a floor above the bond point and below the nuclei of H2: the Poincare-Hopf sum is not 1, the search falls back to the exact
+   one, and returns its points (the water-like model above is a made-up density with one maximum, no bond point) *)
+h2 = <|"atomicZ" -> {1., 1.}, "atomXYZ" -> {{0., 0., -0.7}, {0., 0., 0.7}},
+  "shells" -> {<|"atom" -> 1, "l" -> 0, "exponents" -> {3.425251, 0.6239137, 0.1688554}, "coeffs" -> {0.154329, 0.535328, 0.444635}|>,
+    <|"atom" -> 2, "l" -> 0, "exponents" -> {3.425251, 0.6239137, 0.1688554}, "coeffs" -> {0.154329, 0.535328, 0.444635}|>},
+  "cart" -> 1, "coeffsAreNorm" -> 1, "noOcc" -> {2.}, "noC" -> {{0.55, 0.55}}|>;
+exactH = qtaimCSearchCriticalPoints[h2, 0., 0., 0, 64, 2, 2];
+seededH = qtaimCSearchCriticalPointsCartoon[h2, 0, 0., 0., 0, 64, 2, 2];
+assertTrue[exactH["status"] === 0 && seededH["status"] === 0 && sameCPs[seededH["criticalPoints"], exactH["criticalPoints"]] &&
+    Length[exactH["criticalPoints"]] == 3, "H2: the seeded search lists the two nuclei and the bond point of the exact search: " <>
+    ToString[InputForm[{exactH["status"], seededH["status"], Length[exactH["criticalPoints"]]}]]];
+bcpMax = Max[#["rho"] & /@ Select[exactH["criticalPoints"], #["type"] == 2 &]];
+attMin = Min[#["rho"] & /@ Select[exactH["criticalPoints"], #["type"] == 1 &]];
+assertTrue[0. < bcpMax < attMin, "H2 has a bond point of lower density than its nuclei: " <> ToString[{bcpMax, attMin}]];
+flo = 1.05 bcpMax;
+assertTrue[flo < attMin, "a floor between the bond point and the nuclei exists: " <> ToString[{flo, attMin}]];
+exactF = qtaimCSearchCriticalPoints[h2, flo, 0., 0, 64, 2, 2];
+seededF = qtaimCSearchCriticalPointsCartoon[h2, 0, flo, 0., 0, 64, 2, 2];
+crF = seededF["cartoon"];
+assertTrue[exactF["status"] === -6 && seededF["status"] === -6 && crF["fallback"] == 1 && crF["fallbackReason"] == 2 && crF["used"] == 0 &&
+    sameCPs[seededF["criticalPoints"], exactF["criticalPoints"]] && crF["nEvalFallback"] > 0 &&
+    crF["nEvalTotal"] == crF["nEvalBuild"] + crF["nEvalValidation"] + crF["nEvalRefine"] + crF["nEvalZone"] + crF["nEvalFallback"],
+  "a floor that cuts the bond point sends the search back to the exact one: " <> ToString[InputForm[{seededF["status"], crF}]]];
+assertTrue[FailureQ[qtaimCSearchCriticalPointsCartoon[water, 9, 0., 0., 0, 64, 2, 2]], "lmax 9: Failure from the search through the bridge"];
+
+(* ------------------------------------------------------------------------------------------------------------ *)
+(* 6. Invalid input is a Failure on both sides                                                                    *)
 (* ------------------------------------------------------------------------------------------------------------ *)
 
 assertTrue[FailureQ[qtaimCartoonBuild[water, 9]] && FailureQ[qtaimCCartoonEval[water, 9, waterPts, 2]],

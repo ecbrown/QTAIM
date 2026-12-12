@@ -24,7 +24,7 @@ qtaimEvalAOJet::usage = "qtaimEvalAOJet[wfn, xyz, derivOrder] evaluates AO value
 qtaimEvalDensityBatch::usage = "qtaimEvalDensityBatch[wfn, pts, derivOrder, needKin] evaluates rho, grad, hess, lap, G, K, and L density at 3D points pts.";
 qtaimCertifyCriticalPoint::usage = "qtaimCertifyCriticalPoint[wfn, seedXYZ, halfWidth] refines a critical point by Newton-Raphson and applies a contraction test sampled at 27 points of a box of half width halfWidth; \"localTestPassed\" is not a proof (\"certified\" is its deprecated key) and \"status\" is -6 without convergence.";
 qtaimTraceBondPath::usage = "qtaimTraceBondPath[wfn, bcpXYZ, dirSign, stepBohr, maxSteps] traces a steepest-ascent bond path from a (3,-1) saddle.";
-qtaimCartoonBuild::usage = "qtaimCartoonBuild[spec, lmax, rhoFloor, boxMargin, ratio] builds the cartoon of the density of a spec (as qtaimCreateGTOWfn takes it): an atom-centered expansion in real orthonormal solid harmonics up to degree lmax (0..8) with not-a-knot cubic splines in t = r^2, Becke's partition with the Bragg-Slater size adjustment, nodes r_min q^i, built from the density's values on Gauss-Legendre by equally spaced shells. It mirrors qtaim_cartoon_build_wfn, in machine precision, with the harmonics from the recurrence for r^l P_l^m / sin^m by symbolic polynomials, and each spline as the solution of its own linear system, independently of the C code. rhoFloor (1*^-10), boxMargin (12.) and ratio (Automatic: 1.46, 1.33 or 1.21 by lmax) are those of qtaim_cartoon_options. Invalid input gives a Failure.";
+qtaimCartoonBuild::usage = "qtaimCartoonBuild[spec, lmax, rhoFloor, boxMargin, ratio] builds the cartoon of the density of a spec (as qtaimCreateGTOWfn takes it): an atom-centered expansion in real orthonormal solid harmonics up to degree lmax (0..8) with not-a-knot cubic splines in t = r^2, Becke's partition with the Bragg-Slater size adjustment, nodes r_min q^i, built from the density's values on Gauss-Legendre by equally spaced shells. It mirrors qtaim_cartoon_build_wfn, in machine precision, with the harmonics from the recurrence for r^l P_l^m / sin^m by symbolic polynomials, and each spline as the solution of its own linear system, independently of the C code. rhoFloor (1*^-10), boxMargin (12.) and ratio (Automatic: 1.46, 1.33 or 1.21 by lmax) are those of qtaim_cartoon_options. Invalid input gives a Failure, as does a density that is not positive at a center, a box that does not reach twice the innermost radius of a center, and a ratio that needs more than 4000 nodes.";
 qtaimCartoonEval::usage = "qtaimCartoonEval[cartoon, pts, derivOrder] evaluates a cartoon of qtaimCartoonBuild and its gradient (derivOrder 1) and Hessian (2) at the points pts as a list of Associations with the keys rho, grad and hess, as qtaim_cartoon_eval does.";
 qtaimSymmetricInertia::usage = "qtaimSymmetricInertia[a, err, tol] gives the inertia of a symmetric matrix after an equilibrating congruence, with undetermined eigenvalues counted separately; err bounds each entry, or None.";
 qtaimSpacetimeSylvester4D::usage = "qtaimSpacetimeSylvester4D[hess4x4, eigTol] gives rank and signature of a 4x4 symmetric spacetime Hessian from its decided eigenvalues; status is -6 if any is undetermined.";
@@ -3568,7 +3568,7 @@ qtaimStateCheckSpectral[n_, nSupport_, dRe_, dIm_, vRe_, vIm_, occupations_, occ
    qtaimCartoonBuild and qtaimCartoonEval mirror qtaim_cartoon_build_wfn and qtaim_cartoon_eval of include/QTAIM.h:
    rho~(x) = Sum_A Sum_{l <= lmax, m} g_{A,lm}(t) S_lm(x - R_A), t = |x - R_A|^2, with the real orthonormal solid
    harmonics S_lm = r^l Y_lm and cubic splines (not-a-knot) in t on nodes 0, r_min q^i, built from the density's
-   values on a Gauss-Legendre by equally spaced rule about each centre, weighted by Becke's partition of unity.
+   values on a Gauss-Legendre by equally spaced rule about each center, weighted by Becke's partition of unity.
    The code is a second derivation, not a translation: the solid harmonics come from the recurrence for r^l P_l^m /
    sin^m by symbolic polynomials and their derivatives by D; each spline is the solution of the linear system of the
    piecewise cubic's own conditions (values, first and second derivatives continuous, third continuous at the second
@@ -3594,11 +3594,11 @@ qtaimCartoonBragg = {
   1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75,
   1.75};
 
-qtaimCartoonBraggRadius[z_] := If[z >= 0 && z <= 130.5, qtaimCartoonBragg[[Round[z] + 1]], 1.75];
+qtaimCartoonBraggRadius[z_] := If[z >= 0 && z <= 130.5, With[{k = Floor[z + 1/2]}, If[k <= 130, qtaimCartoonBragg[[k + 1]], 1.75]], 1.75];
 
 qtaimCartoonBeckeF[x_] := 1.5 x - 0.5 x^3;
 
-(* the weights of every centre at the point x: Becke's cell functions with the size adjustment, normalized *)
+(* the weights of every center at the point x: Becke's cell functions with the size adjustment, normalized *)
 qtaimCartoonPartition[centers_List, zs_List, x_List] := Module[{n = Length[centers], dist, P, rad, chi, u, a, mu, nu, s},
   If[n == 1, Return[{1.}, Module]];
   dist = Norm[x - #] & /@ centers;
@@ -3689,7 +3689,8 @@ qtaimCartoonDefaultRatio[lmax_Integer] := Which[lmax == 0, 1.46, lmax <= 2, 1.33
    those of the search; ratio is the ratio of consecutive radial nodes (Automatic: by lmax). *)
 qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMargin_: 12., ratio_: Automatic] := Module[
   {wfn, centers, zs, nAtoms, q, lo, hi, nlm, dirs, wts, ylm, harm, fstop, atoms, terms, amax, rmin, rmax, nn, radii,
-   fs, nr, rho0, pts, rho, w, vals, f, f00, t, g00, spl, kappa, dxl, chan, l, rcl, gl, firstValid, ys, rA, i, lm},
+   fs, nr, rho0, pts, rho, w, vals, f, f00, t, g00, spl, kappa, dxl, chan, l, rcl, gl, firstValid, ys, rA, i, lm,
+   nodes, bad, qA, nnA, yt},
   If[!(IntegerQ[lmax] && 0 <= lmax <= 8), Return[Failure["InvalidCartoonOptions", <|"lmax" -> lmax|>], Module]];
   q = If[ratio === Automatic, qtaimCartoonDefaultRatio[lmax], N[ratio]];
   If[!(NumericQ[q] && 1. < q <= 4. && NumericQ[rhoFloor] && rhoFloor > 0 && NumericQ[boxMargin] && boxMargin > 0),
@@ -3707,13 +3708,28 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
   ylm = Table[harm[[lm, 1]][Sequence @@ dirs[[j]]], {j, Length[dirs]}, {lm, nlm}];
   fstop = Max[1.*^-290, rhoFloor 1.*^-12];
   terms = Flatten[wfn["aoTerms"], 1];
-  atoms = Table[
+  nodes = Table[
     amax = Max[Append[Cases[terms, term_Association /; Max[Abs[term["center"] - centers[[rA]]]] < 1.*^-8 :> term["alpha"]], 0.]];
     rmin = If[amax > 0., 0.02/Sqrt[2. amax], 1.*^-3];
     rmax = Min[Table[Min[centers[[rA, k]] - lo[[k]], hi[[k]] - centers[[rA, k]]], {k, 3}]];
-    nn = Max[6, Ceiling[Log[rmax/rmin]/Log[q]] + 1];
-    radii = rmin q^Range[0, nn - 1];
     rho0 = qtaimEvalDensityBatch[wfn, {centers[[rA]]}, 0, 0][[1, "rho"]];
+    Which[
+      !(rmax >= 2 rmin), Failure["CartoonBoxTooSmall", <|"atom" -> rA, "rmax" -> rmax, "rmin" -> rmin|>],
+      !(rho0 > 0.), Failure["CartoonNonPositiveCenterDensity", <|"atom" -> rA, "rho" -> rho0|>],
+      True,
+      qA = q; nnA = Ceiling[Log[rmax/rmin]/Log[q]] + 1;
+      If[nnA < 6, nnA = 6; qA = (rmax/rmin)^(1./5.)];
+      If[nnA > 4000, Failure["CartoonTooManyNodes", <|"atom" -> rA, "nodes" -> nnA|>],
+        <|"rmin" -> rmin, "rmax" -> rmax, "nn" -> nnA, "q" -> qA, "rho0" -> rho0|>]],
+    {rA, nAtoms}];
+  bad = SelectFirst[nodes, FailureQ, None];
+  If[bad =!= None, Return[bad, Module]];
+  atoms = Table[
+    rmin = nodes[[rA, "rmin"]]; rmax = nodes[[rA, "rmax"]]; nn = nodes[[rA, "nn"]]; qA = nodes[[rA, "q"]];
+    rho0 = nodes[[rA, "rho0"]];
+    (* the last shell lies on the face of the box at most, never beyond it *)
+    radii = rmin qA^Range[0, nn - 1];
+    radii[[-1]] = Min[radii[[-1]], rmax];
     fs = {};
     nr = nn;
     Do[
@@ -3740,7 +3756,8 @@ qtaimCartoonBuild[spec_Association, lmax_Integer: 0, rhoFloor_: 1.*^-10, boxMarg
         gl = Table[fs[[i, lm]]/radii[[i]]^l, {i, nr}];
         firstValid = FirstPosition[radii[[1 ;; nr]], _?(# >= rcl &), {nr}][[1]];
         gl = Table[If[i < firstValid, gl[[firstValid]], gl[[i]]], {i, nr}];
-        ys = Join[{gl[[1]]/g00[[1]]}, gl/g00[[2 ;;]]];
+        yt = gl/g00[[2 ;;]];
+        ys = Join[{yt[[1]]}, yt];
         qtaimCartoonSpline[t, ys]],
       {lm, nlm}];
     <|"t" -> t, "coef" -> chan, "kappa" -> kappa, "center" -> centers[[rA]], "nodes" -> nr|>,
