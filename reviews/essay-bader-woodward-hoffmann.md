@@ -1,7 +1,7 @@
 # Independent Review: `essay-bader-woodward-hoffmann` ("Did Richard Bader’s 1962 symmetry rule anticipate the Woodward–Hoffmann rules?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/essay-bader-woodward-hoffmann.html`, sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e9077206cdbfff880ec96d1958f81f6647cf9aa65f984dd975b01826a5e0bf8c`.
@@ -46,7 +46,7 @@ Not checked by that round: the section 7.3 account of Bader (1990) and the recol
 
 - **Rounds:** 2. **Final verdict:** PASS (round 2).
 - **Page read by the final round:** sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (1 read); page sha256 read `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** The PySCF and FCI calculations were not rerun (numbers were recomputed from the saved h4.json only); the site build and the XML parse were not run by the reviewer; full texts of the cited papers other than the two Bader excerpts (metadata and abstracts only).
 
 ### Round 1: FAIL (page sha256 `3fc95e91929901f224b124c3cde84eef49f87fb81a92d38d73318841b8603ea2`)
@@ -63,6 +63,20 @@ With the two excerpts of the local texts in the package, the reviewer found the 
 
 - 1 [minor] The raw FCI artifacts (run logs, CI vectors, wavefunction files) are not in the bundle, so the calculation cannot be rerun independently. Disposition: Not applied. The page does not claim to supply them. The saved output `h4.json` and the scripts are in the package; the CI vectors and run logs were not kept (the record already says that the energies behind the curvature estimate are not in the saved output). Nothing to change on the page.
 
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`. The page was not changed after this read.
+- **The reviewer could not check:** The months and the abstract named in the dispositions, which the author checked against public bibliographic records that are not inlined; the other references tagged [record] or [abstract], none of which was inlined; the raw FCI artifacts, which were not kept.
+
+### Read 1: PASS (page sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`)
+
+The reviewer checked the numbers of the H4 case cell by cell against h4.json and h4.py (the singlet gaps, the symmetry characters, the couplings, the curvature and its step, the single-term estimate, the 4.96 eV and 2.13 eV statements) and found the two Bader items tagged [read] supported by the supplied excerpts; two minor findings concerned the month of one citation and the abstract of another.
+
+- 1 [minor] "March 1960" for Bader, Mol. Phys. 3, 137 [record] cannot be verified from the package; the reviewer proposed to drop the month. Disposition: Rejected. The month is the print date of the issue in the bibliographic record: Mol. Phys. 3(2), 137–151, published 1960-03 (Crossref, which I read for this purpose). I checked the other dated entries of the table the same way: June 1962 (Can. J. Chem. 40(6), 1164–1175), January 1965 (J. Am. Chem. Soc. 87(2), 395–397) and May 1965 (87(9), 2045–2046 and 2046–2048). The date of 30 November 1964 carries the tag [secondhand] on the page.
+- 2 [minor] The sentence that the abstract of Bader's 1962 paper "states the method and the prediction of reaction-coordinate symmetry" cannot be checked, because the abstract is not in the package. Disposition: Rejected. The page says that it rests on the abstract, as its tag [abstract] states. I checked the sentence against the public abstract record (OpenAlex): the abstract says that second-order perturbation theory determines how the electron density changes in a nuclear vibration, and that this predicts the symmetry of the reaction coordinate in unimolecular and bimolecular reactions.
+
 ## Spelling pass (2026-12-11, after the full review)
 
 Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 7 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
@@ -74,7 +88,7 @@ No result is changed. The word "January" is removed; "1962", "1965" and the othe
 ## Open items
 
 - The changes that follow the Codex round-1 findings were not reviewed by Codex; the Wolfram AI read the page with them applied (round 2: PASS).
-- The [read] tags on Bader (1990) section 7.3 and Bader's 2011 autobiography were checked by the realigning agent against the maintainer's local copies; the package carries the two excerpts, so the Gemini recheck can repeat the check.
+- The [read] tags on Bader (1990) section 7.3 and Bader's 2011 autobiography were checked by the realigning agent against the maintainer's local copies; the package carries the two excerpts, so the second read can repeat the check.
 - The FCI numbers rest on PySCF 2.15.0 scripts and output kept outside the repository (`build/handoff/essay-bwh/`); the energies behind the curvature estimate are not in the saved output.
 
 ## Mechanical checks, on the committed bytes
@@ -94,4 +108,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
