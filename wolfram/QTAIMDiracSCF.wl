@@ -603,14 +603,21 @@ scfCheck[useC_, nP_, nL_, nS_, nProbe_, wOcc_, nOcc_, wEn_, nEn_, wL_, nLg_, wS_
   <|"native" -> nat, "c" -> cc, "report" -> If[useC && AssociationQ[cc], cc, nat]|>];
 
 (* The native Wolfram report and libqtaim's: equal integers (the verdicts and the counts) and reals within 1e-10 of
-   each other, absolutely and relatively. The two stacks sum in different orders, so quantities that are roundoff of
-   a sum (the rebuild differences, 1e-15 and below) agree in size, not in digits. *)
+   each other, absolutely and relatively. The two stacks sum in different orders, so the rebuild differences, which are
+   roundoff of sums, agree in size and not in digits. The largest entries of a primitive 1-RDM and the density at a probe
+   reach 1e5 in the archived cases, where one unit of roundoff is 1e-11, so for the three differences that are taken from
+   such sums the absolute bound is 1e-8. The scaled density difference is that difference over the tolerance at the
+   probe, 2e-10 + 2e-11 rho; the two stacks form the difference of the two densities in different ways, and its roundoff
+   is a few millionths of the tolerance, so for this field the absolute bound is 1e-3. A verdict, which is an integer, has
+   to agree exactly, and the other fields are held to 1e-10. *)
+$agreementFloor = <|"large_max_abs" -> 1.*^-8, "small_max_abs" -> 1.*^-8, "density_max_abs" -> 1.*^-8, "density_max_scaled" -> 1.*^-3|>;
 reportAgreement[nat_, cc_] := Module[{bad = {}},
-  If[!(AssociationQ[nat] && AssociationQ[cc] && Keys[nat] === Keys[cc]), Return[<|"ok" -> False, "reason" -> "a report is missing or the keys differ"|>, Module]];
+  If[!(AssociationQ[nat] && AssociationQ[cc] && Sort[Keys[nat]] === Sort[Keys[cc]]),
+    Return[<|"ok" -> False, "fields_differing" -> {}, "reason" -> "a report is missing or the keys differ"|>, Module]];
   KeyValueMap[Function[{k, a},
     With[{b = cc[k]},
       If[IntegerQ[a] || IntegerQ[b], If[a =!= b, AppendTo[bad, k]],
-        If[!TrueQ[Abs[a - b] <= 1.*^-10 + 1.*^-10 Abs[b]], AppendTo[bad, k]]]]], nat];
+        If[!TrueQ[Abs[a - b] <= Lookup[$agreementFloor, k, 1.*^-10] + 1.*^-10 Abs[b]], AppendTo[bad, k]]]]], nat];
   <|"ok" -> (bad === {}), "fields_differing" -> bad|>];
 
 (* the fixed Kramers phases and the rotation of the pair coefficients, as phase_rotate_quaternion_pairs *)
@@ -776,7 +783,8 @@ qtaimDiracSCFVerify[checkpoint_String, wfx_String, input_String, molecule_String
       report = native["report"];
       If[!AssociationQ[report], refuse["fail", "state_check_ran", "the SCF check returned " <> ToString[report, InputForm]]];
       ag = reportAgreement[native["native"], native["c"]];
-      If[useC && !TrueQ[ag["ok"]], refuse["fail", "native_wolfram_agrees_with_c", "the native Wolfram check and libqtaim disagree in " <> ToString[ag["fields_differing"]]]];
+      If[useC && !TrueQ[ag["ok"]], refuse["fail", "native_wolfram_agrees_with_c", "the native Wolfram check and libqtaim disagree: " <>
+        If[KeyExistsQ[ag, "reason"], ag["reason"], ToString[ag["fields_differing"]]]]];
       If[report["occupations_match"] =!= 1, refuse["fail", "pair_occupations", "WFX pair occupations differ from native SCF occupations", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
       If[report["energies_match"] =!= 1, refuse["fail", "pair_eigenvalues", "WFX pair eigenvalues differ from native SCF eigenvalues", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
       If[report["rdm_match"] =!= 1, refuse["fail", "primitive_1rdm", "WFX large/small primitive 1-RDMs differ from the native checkpoint", KeyTake[report, {"occupation_max_abs", "occupation_max_scaled", "energy_max_abs", "energy_max_scaled", "large_max_abs", "large_relative_frobenius", "small_max_abs", "small_relative_frobenius", "density_max_abs", "density_max_scaled"}]]];
