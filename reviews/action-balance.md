@@ -8,9 +8,9 @@
   review (2026-12-11): Codex gpt-6-astra ultra"); A third Codex round could not run, because the Codex quota ended (until
   2026-12-18 22:23, as the coordinator reported); a focused read of the changed text by the Wolfram AI with gpt-5.4 took its place
   (round A CHANGES REQUIRED, one blocking finding, rejected, and one non-blocking finding, applied; round B on the final text PASS, no
-  finding; see "Focused read of the final text"). Codex has not read the final text. The author's own checks are not a review.
+  finding; round C on one sentence group reworded afterwards PASS, no finding; see "Focused read of the final text"). Codex has not read the final text. The author's own checks are not a review.
 - **Page:** `site/articles/action-balance.html` (`slug: action-balance`)
-- **Page SHA-256:** `863174ad7eb89b94385704674ce4b48fa1f7ab4df8a1c685f666a29840613b43`
+- **Page SHA-256:** `d2f06386c4c65cca9cf2603a0060b48d13b1619417289a55697b7bb6c4619bea`
 - **Author:** an AI agent (Claude), 2026-12-11, branch `worktree-agent-a867caa2c346111bc`, from `dev-1.11.0` at `d21cc82`.
 - **Registration:** the page is not in `site.json` yet. The entry (section `action`, status `in-review`) is in
   `drafts/site-structure.md`, part 6. The status is set at merge.
@@ -92,7 +92,16 @@ to the rule of 1.11.0" below. At the last check (2026-12-11 23:26, commit `58350
 17 entries. This branch does not contain those commits, so the standing below comes from `dev-1.11.0`, and the Lean records copied into
 the review packages are those of `dev-1.11.0`.
 A later commit of `dev-1.11.0` (`f94391b`, 2026-12-11 22:57) corrects annotation blocks of other modules and leaves the blocks of
-headlines 1 to 64 byte for byte unchanged, so the standing below is unchanged by it.
+headlines 1 to 64 byte for byte unchanged, so the standing below is unchanged by it. A later commit (`de5dc9e`, 2026-12-11 23:36)
+merges the `assumes:` and `not:` lines of 29 headlines that lacked them and corrects some plain words. Of the statements the page names
+it changes `Open.dirac_continuity`, `Open.dirac_charge_balance_region`, `Open.dirac_charge_balance_translating_box`, five of the six
+`DiracStress` statements (not `total_force_box`), `BasinInt.hasDerivAt_integral_image_flow`, `BasinInt.hasDerivAt_translating_basin`,
+`Bridge.lagrangian_zero_of_diracAt`, `Determination.divg_linearField` and `Determination.hasDerivAt_add_const_iff`. The author compared
+the sentences of the page with the new lines. The hypotheses stated for the stress statements are at least as strong as those of each
+(for the energy and momentum balances the page also assumes the Dirac multiplication table, which they do not need). One sentence
+changed: the corrected plain words of `hasDerivAt_add_const_iff` say that the statement is about a real function of one parameter and
+that its reading as the action of a fixed region needs a region of finite volume and an integrable density, so the page now says that
+(read in round C below).
 
 Of the 22 statements the page names, four are recorded in `lean/approvals.json` and the page calls them proved in Lean:
 `Open.dirac_charge_balance_box` (1), `Action.regional_action_derivative_of_vanishing` (2),
@@ -422,7 +431,16 @@ The page of this record is the final page.
   `add67bf3ba0a91bc390d918c8d011b13a64d9423cf490f0deb9c88ea31cd199f`, of the passage of the notes
   `b6b26e680805b8ef0ead8fff66561f1b2d4d7d6d147e58f5340df5d7a7c0bc26`, of the list of recorded statements
   `3b37cf120e7f4011697b3f353f837fac07d4b0372c2b77e127c5834b4926514a`. The page of this record has the SHA-256 at the head of the
-  record; round B read its text edition.
+  record; round B read its text edition except for one sentence group (the constant added to a Lagrangian density), which was
+  reworded afterwards and read in round C.
+- **Round C, gpt-5.4:** run 23:43:12 (6 s), PASS, no finding, with an answer to each of four checks (the sentence against the plain words,
+  the assumptions and the "not" line of `Determination.hasDerivAt_add_const_iff`; the derivation of the reading as the action of a fixed
+  region; the proof-status rule; consistency with the rest of the paragraph). The text of the paragraph is the only change since round B.
+  SHA-256 of the output `618576430531e394bb7316332602ef2222634f7614ae2e75911abb80dde52773`; of the text of the page as read (the final
+  page) `d6853a49151949e5fad413673d630d23b7b6d8132a2225fb7fd5ccd85627802f`, of the change
+  `02d37828e81f7cdc037edc039232ef8a167204d9c316c8adfafb1e82ddefd805`, of the prompt
+  `c1c5ea3d20b45f4d77e8aa9d3723d20f66884c05641c4d15ece131dc90d420be`, of the annotation excerpt
+  `0e0ba365c3302be7779662c0518d666d51372c9955a09c43a9e268ee71eabd0c`.
 
 | # | Round, model | Finding (the reviewer's words, shortened) | Disposition | Reason |
 |---|---|---|---|---|
@@ -452,7 +470,10 @@ not run (quota, until 2026-12-18 22:23). The Wolfram AI with gpt-5.4, 2026-12-11
 (the sentence on free field values), which was not an error and was rejected, and one non-blocking finding (the phrase "argued for
 generic molecules"), applied; a gpt-5-mini read of the same changes, made before the change of model, gave PASS with five
 non-blocking suggestions, one applied. Round B, on the final page after the change to the proof-status rule of 1.11.0 (text SHA-256
-`40e32d95417bdecdc5dd8f1d1f3b363b4ed267992349c23e069f128740ed8611`), gave PASS with no finding.
+`40e32d95417bdecdc5dd8f1d1f3b363b4ed267992349c23e069f128740ed8611`), gave PASS with no finding. One sentence group (the constant added
+to a Lagrangian density) was reworded afterwards, to follow the corrected annotation block of `Determination.hasDerivAt_add_const_iff`
+on `dev-1.11.0`; round C read it with the final page (text SHA-256 `d6853a49151949e5fad413673d630d23b7b6d8132a2225fb7fd5ccd85627802f`)
+and gave PASS with no finding.
 
 Overall: Codex gave CHANGES REQUIRED twice and its findings were applied; Codex has not read the final text. The Wolfram AI read the
 final text and gave PASS. That is weaker evidence than a Codex pass: the Wolfram AI passes of earlier texts preceded errors that Codex

@@ -162,7 +162,12 @@ headlines 1 to 64 byte for byte unchanged. Of the names the page cites, it chang
 `SurfaceLawAngle`, `SurfaceLawConserved` and `SurfaceLawSource`. The page agrees with the corrected blocks: it says "where h is
 not zero", "for a nonzero gradient", that the isometry is built from at most two reflections, and, for the two statements on
 the partition requirement, only that the requirement fails, with the volume of the atoms as the reason. The Codex reviews below
-read the records before that commit.
+read the records before that commit. A later commit (`de5dc9e`, 2026-12-11 23:36) merges the `assumes:` and `not:` lines of 29
+headlines that lacked them and corrects some plain words. Of the statements the page names it changes `BasinInt.basin_integral_laplacian`,
+`BasinInt.schwartz_basin_integral_laplacian`, `Basins.ae_basin_peak`, `Bridge.j0_eq_density`, `Select.contDiff_j0` and
+`Open.dirac_continuity`. The author compared the sentences of the page with the new lines and found them within the statements (the
+Laplacian integral on a basin and on a basin of a Schwartz density, the covering part of the requirement of part 1, the field J0 of a
+state without any equation, and the continuity equation at a point); no reviewer has done so.
 
 - Recorded in `lean/approvals.json`, called proved in Lean on the page (5 names): `Basins.ae_basin_max_of_morse` (9),
   `Basins.shell_not_covered` (10), `Basins.j0_partition` (14), `Determination.ae_unique` (15) and
