@@ -990,8 +990,9 @@ QTAIM_API void qtaim_cartoon_destroy(qtaim_cartoon *cartoon);
  * is accurate, not where it is not.
  *
  * Checks. If the Poincare-Hopf sum of the points found is not 1 (QTAIM_CARTOON_FALLBACK_SUM), or a guaranteed pair
- * of the cartoon has no counterpart among them (_PAIR; not checked when max_cps cuts the list), the full exact search
- * runs and its result is returned, as exact as the one of qtaim_search_critical_points_source. The cost of that run is
+ * of the cartoon has no counterpart among them (_PAIR), the full exact search runs and its result is returned, as
+ * exact as the one of qtaim_search_critical_points_source (both checks look at every point found, whether or not
+ * max_cps cuts the list that is returned). The cost of that run is
  * added to the cost of the failed attempt: a failed attempt that ran its full rounds costs about as much as the exact
  * search itself.
  *
@@ -1031,7 +1032,7 @@ typedef struct qtaim_cartoon_report {
     int32_t n_pairs_guaranteed;   /* of them, those of persistence above twice their window error: 0 unless cartoon_consistent */
     int32_t n_pairs_matched;      /* of those, the pairs of which both points have a counterpart among the points found */
     int32_t n_loops;              /* bond points of the cartoon that join no two components, so close a cycle (dimension 1) */
-    int32_t n_zone_found;         /* points written that are not a refined candidate: found by the search of the zone */
+    int32_t n_zone_found;         /* points found that are not a refined candidate: the search of the zone found them */
     int32_t cartoon_consistent;   /* 1: the cartoon's own sum n - b + r - c is 1, nothing degenerate, every path ended on a
                                    * point of its list, and as many bond points as ring points close cycles */
     int64_t n_eval_build;         /* values of the density (order 0) used to build the cartoon */

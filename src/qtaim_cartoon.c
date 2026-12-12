@@ -1620,6 +1620,7 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
     free(r_min);
     if (!c) {
         crep.n_eval_build = n_eval_build;
+        crep.n_eval_total = n_eval_build;
         if (src_status != 0) {
             if (crep_out) *crep_out = crep;
             return qtaim_cart_source_failure(report, src_status);
@@ -1699,6 +1700,7 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
         if (rc == QTAIM_ERR_RANGE && crp.n_found > cap) { cap = crp.n_found + 16; continue; }
         break;
     }
+    if (rc == QTAIM_ERR_NOMEM) goto cleanup;
     if (!(rc == QTAIM_OK || rc == QTAIM_ERR_CONVERGE || rc == QTAIM_ERR_RANGE)) {
         crep.fallback = 1;
         crep.fallback_reason = QTAIM_CARTOON_FALLBACK_BUILD;
@@ -1787,8 +1789,8 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
             zcps = p;
             rc = qtaim_cps_search_ext(ctx, &zsrc, options, zcap, zcps, &zrep, &ext);
             crep.n_eval_zone += ext.n_eval;
-            crep.n_seeds_refused = ext.n_seed_refused;
-            crep.n_face_points_refused = ext.n_face_refused;
+            crep.n_seeds_refused += ext.n_seed_refused;
+            crep.n_face_points_refused += ext.n_face_refused;
             if (rc == QTAIM_ERR_RANGE && zrep.n_found > zcap) { zcap = zrep.n_found + 16; continue; }
             break;
         }
@@ -1839,11 +1841,11 @@ static int32_t qtaim_cart_search(qtaim_ctx *ctx, const qtaim_density_source *sou
         crep.min_pair_persistence = minp;
     }
 
-    /* 9. the checks. With the points cut off at max_cps the pairs cannot be matched against every point found */
+    /* 9. the checks, on every point found (the list is cut off at max_cps only afterwards) */
     if (zrep.euler != 1) {
         crep.fallback = 1;
         crep.fallback_reason = QTAIM_CARTOON_FALLBACK_SUM;
-    } else if (zrep.n_written == zrep.n_found && crep.n_pairs_matched < crep.n_pairs_guaranteed) {
+    } else if (crep.n_pairs_matched < crep.n_pairs_guaranteed) {
         crep.fallback = 1;
         crep.fallback_reason = QTAIM_CARTOON_FALLBACK_PAIR;
     }
