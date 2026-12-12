@@ -49,12 +49,16 @@ import QtaimProofs.BasinBoundaryFlux
 import QtaimProofs.BasinsExamples
 import QtaimProofs.TwoCentreBoundary
 import QtaimProofs.BasinsCounterexamples
+import QtaimProofs.BasinsSphere
+import QtaimProofs.BasinsSymmetry
 import QtaimProofs.CertifyInterval
 import QtaimProofs.CertifyKrawczyk
 import QtaimProofs.CertifyInertia
 import QtaimProofs.CertifyGaussian
 import QtaimProofs.CertifyChecker
 import QtaimProofs.CertifyTwoGaussian
+import QtaimProofs.CertifyWide
+import QtaimProofs.CertifyTetra
 import QtaimProofs.TopologyDegree
 import QtaimProofs.TopologyPoincareHopf
 import QtaimProofs.SpacetimeCriticalConstraints
@@ -102,6 +106,9 @@ import QtaimProofs.BasinIntTransport
 import QtaimProofs.BasinIntZeroFlux
 import QtaimProofs.BasinIntReynolds
 import QtaimProofs.BasinIntState
+import QtaimProofs.BasinIntResponse
+import QtaimProofs.DiracBoundary
+import QtaimProofs.JetRows
 import QtaimProofs.BasinIntExamples
 import QtaimProofs.CuspsWeak
 import QtaimProofs.CuspsClass
@@ -147,5 +154,10 @@ import QtaimProofs.SurfaceLawSource
 import QtaimProofs.SurfaceLawConserved
 import QtaimProofs.AimCurvedGauss
 import QtaimProofs.AimLiouvilleFlow
+import QtaimProofs.AimSurfaceTransport
+import QtaimProofs.AimRelativisticSurface
+import QtaimProofs.AimAtomicEnergy
+import QtaimProofs.AimQuantumMetric
+import QtaimProofs.AimLengyelRGA
 import QtaimProofs.SurfaceLawJacobian
 import QtaimProofs.Gchem
