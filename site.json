@@ -508,11 +508,11 @@
       "edits": [
         [
           ", is the condition that defines Bader's atom, where ",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin: ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. On that boundary "
+          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
         ],
         [
           ", dilations and Noether symmetries, then holds for atoms so defined.",
-          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom alone."
+          ", dilations and Noether symmetries, gives balance laws for every region. It does not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
         ],
         [
           "and QTAIM IQA</title>",
@@ -644,11 +644,15 @@
       "edits": [
         [
           ", is the condition that defines Bader's curved atomic surface, where ",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface is that boundary: ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. On that surface "
+          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin, and its curved atomic surface is that boundary. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. For such a basin, "
         ],
         [
           ", dilations and Noether symmetries then apply to atoms so defined.",
-          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom alone."
+          ", dilations and Noether symmetries give balance laws for every region. They do not choose the regions. For an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
+        ],
+        [
+          "making QTAIM IQA our primary regional energy partition going forward while Oviedo IQA",
+          "making AIM IQA the primary regional energy partition while Oviedo IQA"
         ],
         [
           "and QTAIM IQA</title>",
@@ -677,10 +681,6 @@
         [
           "basins;\n        QTAIM IQA",
           "basins;\n        AIM IQA"
-        ],
-        [
-          "making QTAIM IQA",
-          "making AIM IQA"
         ],
         [
           "revolved QTAIM view\"></div>",
@@ -792,15 +792,15 @@
       "edits": [
         [
           ", is the condition that defines Bader's atom; here the midplane",
-          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum, and Bader's atom is such a basin: ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. Here the midplane"
+          ", holds on the boundary of every basin of ρ, the set of points whose gradient paths end at one maximum. Bader's atom is such a basin. The field ρ is the nonrelativistic limit of the electron number density J<sup>0</sup> = ψ<sup>†</sup>ψ, which the selector postulate takes in the rest frame of the nuclei. Here the midplane"
         ],
         [
           " satisfies it by mirror symmetry, and there ",
-          " is the basin boundary by mirror symmetry, and there "
+          " is the basin boundary by mirror symmetry, so for each atom "
         ],
         [
           ". Schwinger's principle then holds for atoms so defined.",
-          ". Schwinger's principle gives balance laws for every region and does not choose the regions; for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom alone."
+          ". Schwinger's principle gives balance laws for every region and does not choose the regions; for an atom, whose boundary has zero flux, the net flux of ∇ρ vanishes and the principle holds for the atom as it does for the whole system."
         ],
         [
           "in nuclear centre of",
@@ -2270,6 +2270,10 @@
           "The action gives a population balance for any region Ω; take Ω to be one atom. With the boundary held fixed, the electron count of the region changes only by the current through that boundary. This is Bader 1990, eq. 8.202, whose surface-velocity term vanishes for a fixed surface:"
         ],
         [
+          "For one electron in a stationary state, ∇ψ = 0 wherever ∇ρ = 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ:",
+          "For one electron in a real stationary state, ∇ψ = 0 wherever ∇ρ = 0 and ρ &gt; 0, and Schrödinger's equation turns ∇²ψ into 2(V − E)ψ. So at every critical point of ρ with ρ &gt; 0:"
+        ],
+        [
           "Tunnelling Between",
           "Tunneling Between"
         ],
@@ -2680,12 +2684,16 @@
           "<section class=\"panel\"><h2>The STA gap register</h2><p class=\"note\">The entries were written before the selector postulate, which takes J<sup>0</sup> = ψ<sup>†</sup>ψ in the rest frame of the nuclei. Where an entry calls the zero-flux basins of the three fields conventions until a regional principle is derived, read the three as candidate selectors, with ψ<sup>†</sup>ψ the one the postulate takes.</p><div class=\"callout gap\" id=\"gaps\"></div></section>"
         ],
         [
-          "and zero flux on every patch is chosen to define the atom; the standard 4c Lagrangian leaves no such term, and zero-flux basins of ψ†ψ, |J|, and ψ̄ψ are <b>labelled conventions</b>.",
-          "and the atoms are the basins of ρ, whose boundaries have zero flux on every patch; the standard 4c Lagrangian leaves no such term, so the action does not choose among ψ†ψ, |J|, and ψ̄ψ. The selector postulate takes ψ†ψ in the rest frame of the nuclei; the zero-flux basins of |J| and ψ̄ψ are <b>alternative selectors</b>."
+          ", and zero flux on every patch is chosen to define the atom; the standard 4c Lagrangian leaves no such term, and zero-flux basins of ψ†ψ, |J|, and ψ̄ψ are <b>labelled conventions</b>.",
+          ". The atoms are the basins of ρ, whose boundaries have zero flux on every patch. The standard 4c Lagrangian leaves no such term, so the action does not choose among ψ†ψ, |J|, and ψ̄ψ. The selector postulate takes ψ†ψ in the rest frame of the nuclei; the zero-flux basins of |J| and ψ̄ψ are <b>alternative selectors</b>."
         ],
         [
           "Where the three conventions part company geometrically",
           "Where the three selectors part company geometrically"
+        ],
+        [
+          "dS=-\\frac{i}{c}\\oint_{\\partial\\Omega}\\mathbf{j}",
+          "dS=-i\\oint_{\\partial\\Omega}\\mathbf{j}"
         ],
         [
           "class=\"panel\"><h2>Where QTAIM specialists",
