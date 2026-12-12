@@ -91,7 +91,7 @@ Each link carries one status: **proved** (a Lean theorem, named, under the hypot
 | Schwinger, *The Theory of Quantized Fields III* | typescript, no date on the pages read | printed page = PDF page − 2 |
 
 The files are in `/home/ecbrown/src/rfwb/bibliography/` and were read only. For the two books the equations on Greiner and
-Reinhardt pp. 42, 118, 147, 148 and 151 and on Bogoliubov and Shirkov pp. 18, 48, 69 and 78 were read on the page image;
+Reinhardt pp. 42, 117, 118, 147, 148 and 151 and on Bogoliubov and Shirkov pp. 18, 48, 69 and 78 were read on the page image;
 the other pages were read on OCR text of the scan, which I checked against the structure of each section. For the two
 typescripts the text layer is poor, so every page cited was read on the page image.
 
@@ -169,12 +169,12 @@ Greiner and Reinhardt use rationalized Lorentz–Heaviside units with c = 1 ("in
 
 | Item | Greiner and Reinhardt (1996) | Bogoliubov and Shirkov (1980) | Here |
 |---|---|---|---|
-| Dirac Lagrangian | (5.3), p. 118, and the symmetrized (5.28), p. 120: ℒ = ψ̄(iγ^μ∂_μ − m)ψ | (7.27), p. 69: ℒ = (i/2)(ψ̄γ^n∂_nψ − ∂_nψ̄γ^nψ) − mψ̄ψ | ℒ_e |
+| Dirac Lagrangian | (5.3), p. 117, and the symmetrized (5.28), p. 120: ℒ = ψ̄(iγ^μ∂_μ − m)ψ | (7.27), p. 69: ℒ = (i/2)(ψ̄γ^n∂_nψ − ∂_nψ̄γ^nψ) − mψ̄ψ | ℒ_e |
 | Vanishes on shell | p. 118: ℒ = 0 for solutions; "what matters is not the numerical value of the action but rather its response to variations" | p. 69: "reduces to zero if the functions ψ and ψ̄ occurring in it satisfy the field equations" | Lean `Bridge.lagrangian_zero_of_diracAt` |
 | Maxwell Lagrangian | (6.27), p. 146: ℒ = −¼F_μνF^{μν} − j_μA^μ; (6.8a), p. 142: F_μνF^{μν} = −2(E² − B²) | (5.13), p. 48: ℒ = −¼H_klH^{kl}, with the tensor H_kl of (5.1), p. 45 | ℒ_EM = −F²/16π |
 | Minimal coupling | Exercise 6.2, (1) and (3), p. 151: ℒ = ψ̄(iγ^μ∂_μ − m)ψ − ¼F_μνF^{μν} − eψ̄γ^μψA_μ; D_μ = ∂_μ + ieA_μ | (8.11), p. 78: D_n = ∂_n − ieA_n; (8.15): ℒ_int = eψ̄γ^nψA_n; total Lagrangian (8.16), p. 79 | D_μ with q in place of e |
 | Canonical tensor | (2.59), p. 43; Dirac (5.14), p. 119; coupled system, Exercise 6.2, (4) to (5c), p. 151 | (2.9) and (2.10), p. 19; Dirac (7.28), p. 70 | section 3.5 |
-| Symmetrized (Belinfante) tensor | Example 2.1, pp. 47 to 49; field, (6.39) and (6.40), p. 147 | not given: pp. 20 and 48 treat only integral quantities | section 3.5 |
+| Symmetrized (Belinfante) tensor | Example 2.1, pp. 47 to 49; field, (6.39) and (6.40), p. 147 | not given: p. 20 says that only integral quantities matter; p. 48 writes the tensor of the Lagrangian (5.12), not of the gauge-invariant (5.13), and leaves the difference aside | section 3.5 |
 | Energy density, Poynting vector | (6.41) and (6.42), p. 148 | not given | section 3.5 |
 
 The two books put the charge into the covariant derivative with opposite signs. This document follows Greiner and
@@ -225,8 +225,9 @@ so that ∂_t g_i − ∂_j T_ij = −(ρ**E** + **J**×**B**/c)_i (`Maxwell.mom
 
 Bogoliubov and Shirkov, p. 20, say that they are interested only in integral dynamic quantities such as P, and that the
 local structure of the tensor, "not even unique" in their presentation, matters only in a theory that includes gravity.
-On p. 48 the local tensor of the gauge-invariant Lagrangian (5.13) is said to "fall outside the framework of this
-presentation". Section 9 returns to this.
+On p. 48 they write the energy–momentum tensor of the Lagrangian (5.12), which differs from the gauge-invariant (5.13) by a
+divergence; they note that its local quantities do not agree with the usual gauge-invariant expressions, that the differences are
+divergences, and that "this question falls outside the framework of this presentation". Section 9 returns to this.
 
 ### 3.6 Limits
 
@@ -556,8 +557,8 @@ system (section 5.2). Here the field is applied from outside, so only V_F enters
 ansatz for F₁ and F₂ by matching coefficients, verifies both equations in Cartesian coordinates, and prints PASS for the
 energy and the polarizability, the virial relation, T, the partition and its ratio −3 to the exact Stark term, and the
 difference −9𝓔².* The statement is about hydrogen. It applies to (8.249) and (8.250) as printed and shows that they cannot
-hold for an arbitrary degree of the external potential. A separate calculation of H₂⁺ from the Dirac solver is planned;
-this document gives no numbers for it.
+hold for an arbitrary degree of the external potential. The molecular case, H₂⁺ with the Dirac solver, is parked in
+`concordance/h2p-stark-epr.md`, not reviewed; this document gives no numbers for it.
 
 ## 7. Forward to the selector
 
@@ -724,7 +725,8 @@ The pages and equations are in sections 3.4 and 3.5. Besides the Lagrangian and 
 - Noether's theorem for an arbitrary region: (2.7), p. 18; the tensor (2.9) and the four-vector (2.10), p. 19; the ambiguity by an
   antisymmetric divergence, "this ambiguity does not, however, affect the value of the conserved integrals", p. 19. The
   integral invariants are unaffected; a regional integral is not.
-- The local tensor is outside their framework: p. 20 and p. 48 (section 3.5). A text search of the OCR for Poynting, Belinfante and
+- The local structure of the tensor is outside their framework: p. 20, and p. 48 on the divergence terms that separate the tensor of
+  (5.12) from the usual gauge-invariant expressions (section 3.5). A text search of the OCR for Poynting, Belinfante and
   stress tensor finds nothing. B&S supply no symmetrized tensor, no Maxwell stress and no Poynting vector.
 - For interacting quantized fields the dynamical variables are built from the generalized Hamiltonian, because "we do not have at
   our disposal exact solutions of the equations for the interacting fields, which make the total action of the system as a whole
@@ -770,11 +772,13 @@ is not part of this formalism, and the extension to it is chapter 8's (register 
 - p. 4: "We shall approach the general problem of coupled fields through the simpler situation presented by a single field which is
   externally perturbed. In this paper we illustrate the treatment of a Bose-Einstein system by discussing the Maxwell field with a
   prescribed electric current. A succeeding paper will be devoted to the Dirac field."
-- p. 10: "We shall now discuss the Maxwell field under the influence of a prescribed current distribution." The field equation is
+- p. 10: "We shall now discuss the Maxwell field under the influence of a prescribed current distribution J_μ(x)." The field equation is
   ∂_νF_μν = J_μ (p. 12).
-- pp. 4 and 17: the energy-momentum vector enters as the generator of translations of the space-like surface, eq. (1), and its
-  eigenvalues are found for the photon field, eq. (29); for a static current the energy of the field-current system comes from the
-  vacuum amplitude (p. 18).
+- pp. 4 and 17: the energy-momentum vector P_μ generates the translation of the space-like surface (p. 4, in the display
+  δ_ε(γ′σ₁|γ″σ₂) = i(γ′σ₁|P_μδε_μ|γ″σ₂), which has no number); eq. (1) gives the finite translation,
+  (γ′σ₁|γ″σ₂) = δ(γ′, γ″) exp(iP′_μX_μ), and with it (ς′σ₁|ς″σ₂) = Σ_γ′ (ς′|γ′) exp(iP′_μX_μ)(γ′|ς″); its eigenvalues are
+  found for the photon field, eq. (29); for a static current the energy of the field-current system comes from the vacuum
+  amplitude (p. 18).
 
 In the pages read, III does not write the stress tensor of the field or of a coupled system. It treats the electromagnetic field with
 the current prescribed, which is the setting of (8.209).
@@ -842,8 +846,8 @@ the current prescribed, which is the setting of (8.209).
    is not available for interacting quantized fields.
 10. **The energy of an atom in a field.** Section 7.5 states the energy balance on boxes. An atomic energy computed from it, on the
     basins of the selector, is reported as computed and not forced to add to anything.
-11. **H₂⁺.** A separate agent will repeat the test of section 6 for H₂⁺ from the Dirac solver. It is planned; this document gives
-    no numbers for it.
+11. **H₂⁺.** The molecular case of the hydrogen check of section 6, H₂⁺ in a static field with the Dirac solver, is parked in
+    `concordance/h2p-stark-epr.md`. It is not reviewed and is not part of this document, which gives no numbers for it.
 12. **Approval.** The Lean statements named here are proved. Their approval as headline statements is the maintainer's to record;
     section 7.4 cites the record as it stands.
 
@@ -872,8 +876,26 @@ while `lean/approvals.json` records the approval of 15, 17 and 18 (a bookkeeping
 coordinator); the other concerns the printed sign in (8.265), which the chapter 8 document already reports. Round 4 was a
 focused read of the sentences added since round 3 (section 5.4, fifth result; sections 7.2 to 7.4 and 10.2, after the merge
 of the newer dev-1.11.0, with the new module `SurfaceLawJacobian` in the row for part 4) and of the attributions to the
-primary sources against the author's transcriptions. It put nine claims: PASS, 9 of 9 correct, no finding. No second reader
-has compared the transcriptions with the scans; section 2.3 says which pages the author read on the page image and which on
-OCR text.
+primary sources against the author's transcriptions. It put nine claims: PASS, 9 of 9 correct, no finding. Section 2.3 says
+which pages the author read on the page image and which on OCR text; the transcription check below is the second reading.
+
+Transcription check (2026-12-11): Wolfram AI, gpt-5.4, page images. The model read 51 page images of the four sources and of
+Bader (the pages whose transcription I hold; 60 were prepared), 118 items, each against my transcription of the page: 85
+matched, 31 were reported as mismatches, 2 were not on the pages given. gpt-5-mini took the image but the service refused it
+for the token rate limit that the other reviews on the server had used up, so gpt-5.4 read the pages. Twelve items that I had
+altered on purpose (a sign, an equation number, a year, a word) served as controls: gpt-5.4 found 8 of the 11 valid ones,
+gpt-5.2 found all 11 but also reported many of the other items, and gpt-4.1 found about 8 with many further reports. A match
+from the model is therefore weak evidence, and a mismatch is a pointer. I opened the page images for the reports that claimed
+a different symbol, sign, factor, index, number, word or equation number in something that the document states (28 pages in
+all); the reports that only concerned typing or abbreviation (hats, tildes, arguments, indices written for one particle,
+limits of integrals, a quotation that stops before the end of the sentence), or equations that the document does not use,
+were not opened. Three reports were real and are corrected here: equation (5.3) of Greiner and Reinhardt is printed on p.
+117, not on p. 118; on p. 4 of Schwinger III the number (1) belongs to the finite translation, and the infinitesimal relation
+above it has no number; and p. 48 of Bogoliubov and Shirkov writes the energy-momentum tensor of the Lagrangian (5.12), not
+of the gauge-invariant (5.13), and says that "this question falls outside the framework of this presentation". The other
+reports were misreadings by the model of printed or handwritten symbols, which I settled on the page image (for example the
+sign of the source term in (2c), p. 151, the indices of (46) and (47), p. 38, and the order of χ and ξ in (20), p. 14, all of
+which the pages print as I transcribed them), or differences of typing. No verdict of this document changed. After the
+corrections the changed items were read again (19 jobs, 60 items), with the same kind of remaining reports.
 
 Wolfram AI focused second read (2026-12-11): PASS, 9 of 9 claims correct, no finding.

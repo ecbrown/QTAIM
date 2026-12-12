@@ -149,7 +149,8 @@ is N times this value,
 
     L(Ω) = −(ħ²/4m) ∫_Ω ∇²ρ dr = −(ħ²/4m) ∮ ∇ρ·n dS,
 
-which is also Bader's (5.88a) (p. 158, PDF 170). Following the project, calligraphic ℒ denotes a Lagrangian density
+whose volume form is the left side of Bader's (5.88a), L(φ, Ω) = −(ħ²/4m)∫_{Ω(φ)}∇²ρ′_φ dτ, which he sets to zero as the
+variational constraint (p. 158, PDF 170); the second equality is the divergence theorem. Following the project, calligraphic ℒ denotes a Lagrangian density
 and upright L an integrated regional Lagrangian. In rederivations "atomic units" means ħ = m = 1. K and G are the two
 kinetic energy densities of (5.46)–(5.49) (p. 147, PDF 157), with K − G = −(ħ²/4m)∇²ρ. The register is
 `lean/POSTULATES.md`; its entries are named with the code in parentheses. Lean names are given from the namespace
@@ -332,7 +333,7 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   δA = A − A′ = (i/ħ)[F, A]; δ|a⟩ = |a′⟩ − |a⟩ = −(i/ħ)F|a⟩. *Holds as stated*, to first order in ε. The sign
   convention δA = A − A′ is the opposite of δ|a⟩ = |a′⟩ − |a⟩; the book uses it consistently.
 - **(8.39)–(8.42), p. 361 (PDF 373).** Change of a transformation function under generators acting on its two bases:
-  δ⟨α|β⟩ = (i/ħ)⟨α|F_α − F_β|β⟩. *Holds as stated*, from (8.37)–(8.38).
+  δ⟨α|γ⟩ = (i/ħ)⟨α|F_α − F_γ|γ⟩ (8.41). *Holds as stated*, from (8.37)–(8.38).
 - **(8.43)–(8.54), pp. 362–364 (PDF 376, 375, 378).** Hamilton's principle; variation with end-point terms (8.46)–(8.48);
   Euler equation (8.49)–(8.50); Hamiltonian by Legendre transform (8.51)–(8.52); H = T + V (8.53). *Holds as stated.*
   Added hypothesis for (8.53): T a homogeneous quadratic function of the velocities and V independent of them.
@@ -348,10 +349,10 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 
 ### 4.2 Section 8.2: the quantum action principle (pp. 368–376)
 
-- **(8.71)–(8.77), pp. 369–370 (PDF 381, 384).** The transformation function is a matrix element of U (8.71); δU
-  changes it (8.72); δW₁₂ = −iħU₁₂δU₁₂⁻¹ is Hermitian (8.73), because unitarity gives UδU† = −δU U†; hence
-  δ⟨α₂t₂|β₁t₁⟩ = (i/ħ)⟨…|δW₁₂|…⟩ (8.74); the multiplicative law gives δW₁₃ = δW₁₂ + δW₂₃ (8.75)–(8.76). *Holds as
-  stated.* **(8.77)**, W₁₂ = ∫ℒ[t]dt, "the basic assumption made by Schwinger" (p. 370): *depends on a choice (the form
+- **(8.71)–(8.77), pp. 369–370 (PDF 381, 384).** The transformation function is a matrix element of U₁₂⁻¹ = U₁₂†
+  (8.71); δU₁₂⁻¹ changes it (8.72); δW₁₂ = −iħU₁₂δU₁₂⁻¹ (unnumbered, p. 370) is Hermitian, because unitarity gives
+  δU U† = −U δU†, and gives δU₁₂⁻¹ = (i/ħ)U₁₂⁻¹δW₁₂ (8.73); hence δ⟨α₂t₂|β₁t₁⟩ = (i/ħ)⟨…|δW₁₂|…⟩ (8.74); the
+  multiplicative law gives (8.75) and the additive law δW₁₃ = δW₁₂ + δW₂₃ (8.76). *Holds as stated.* **(8.77)**, W₁₂ = ∫ℒ[t]dt, "the basic assumption made by Schwinger" (p. 370): *depends on a choice (the form
   of the action; register entries B4, the action principle, and B5, Schwinger's form for a region).* The additive law
   (8.76) leads to an integral over time of a Hermitian operator; that this operator is a local function of the fields
   and their first derivatives is assumed.
@@ -446,7 +447,7 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 
 - **Conditions 1 and 2, p. 380 (PDF 394).** The variation is taken for a trial function Φ = Ψ + δΨ such that (1) Φ and
   its first and second derivatives vanish at infinity, and (2) there is a region Ω(Φ, t) "bounded by a zero-flux
-  surface in ∇ρ_Φ" (8.114), with ρ_Φ = N∫dτ′Φ*Φ (8.115), "continuously deformable into the region Ω(Ψ, t)". *Holds
+  surface in ∇ρ_Φ" (8.114), with ρ_Φ = N∫dτ′Φ*Φ (8.115), "continuously deformable into the region Ω(t) = Ω(Ψ, t)". *Holds
   with an added hypothesis (H-family)* and *depends on a choice (the form of the variation).* Condition (1) restricts
   the trial class (H-decay). Condition (2) asks that every admissible trial density have a zero-flux surface
   connected to that of the state. That is a hypothesis about the trial class, not a consequence of the principle: near
@@ -493,7 +494,8 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 
 ### 4.5 Sections 8.3.5 and 8.3.6: the atomic principle and examples of generators (pp. 384–393)
 
-- **p. 385 (PDF 397).** "The Lagrangian integral vanishes" at the point of variation and "there is no loss in generality
+- **p. 385 (PDF 397).** "the Lagrangian integral vanishes when Schrödinger's equation is satisfied" (shown in (8.108)), which
+  is the case at the point of variation, and "there is no loss in generality
   to simply set the Lagrangian integral at the two time end-points equal to zero". *Holds with an added hypothesis:*
   H-net at the end-point times. For a region whose net flux is not zero, ℒ⁰[Ψ, Ω, t]δt does not vanish.
 - **(8.133), p. 385 (PDF 397).** On shell, the variation of the atomic action is the second and fourth groups of
@@ -502,7 +504,7 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   `OpenAtom.surfTerm_eq_current_net_flux` (the surface term contains minus a quarter of the variation of the net flux).
 - **(8.134)–(8.135), pp. 385–386 (PDF 397, 400).** The variation of the Laplacian integral including its surface,
   δ_Ψ{(ħ²/4mN)∫_Ω∇²ρ dr} = (ħ²/4mN)∫_Ω δ_Ψ{∇²ρ} dr + (ħ²/4mN)∮∇²ρ δ_ΨS dS (8.134); under the constraint (8.117) the shift
-  term is replaced, −(ħ²/4mN)∮∇²ρ δ_ΨS dS = (ħ²/4m)∮∫dτ′{(∇Ψ*)δΨ + Ψ*∇(δΨ)}·n dS (8.135). *Holds with an added
+  term is replaced, −(ħ²/4mN)∮∇²ρ δ_ΨS dS = (ħ²/4m)∮∫dτ′{(∇Ψ*)δΨ + Ψ*δ∇Ψ}·n dS (8.135). *Holds with an added
   hypothesis (H-family).* Rederived: ∫_Ω δ_Ψ∇²ρ dr = N∮∫dτ′{(∇Ψ*)δΨ + Ψ*∇δΨ}·n dS, and (8.117) says the volume and
   shift contributions cancel. The remark that "the imposition of the constraint does not affect the Euler–Lagrange
   equations" (p. 386) *holds*: the term added is a surface term. This is the step at which the representative enters. The
@@ -554,17 +556,17 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   added hypothesis (H-family),* from (8.141) and (8.145).
 - **(8.150)–(8.154), pp. 391–392 (PDF 403, 406).** U = e^{−iF/ħ}; for F = ε·p, r′ = UrU⁻¹ = r − ε (8.152); the
   parametrized form (8.153)–(8.154). *Holds as stated.* Rederived: UrU⁻¹ = r − (i/ħ)[ε·p, r] = r − ε.
-- **(8.155)–(8.158), p. 392 (PDF 406).** The virial operator 𝒱 = ½(r·p + p·r) = r·p − (3i/2)ħ; U(ε) = e^{(i/ħ)ε r·p};
-  r(ε) = r e^ε. *Holds as stated.* The remark that using r·p instead of 𝒱 "is permissible, since the difference … is
+- **(8.155)–(8.158), p. 392 (PDF 406).** The virial operator 𝒱 = ½(r·p + p·r) = r·p − (3i/2)ħ; U(ε) = e^{(i/ħ)ε𝒱} (8.156);
+  ∂_εr(ε) = r(ε) (8.157), r(ε) = r e^ε = rζ (8.158). *Holds as stated.* The remark that using r·p instead of 𝒱 "is permissible, since the difference … is
   simply the constant term" *holds with an added hypothesis (H-net):* the constant is a real multiple of Ψ and changes
   the norm, which changes ℒ[Ψ, Ω] by 3ε times ℒ⁰[Ψ, Ω], zero only when the net flux vanishes. It does not change the
   commutator average.
-- **(8.159)–(8.162), p. 393 (PDF 405).** U(ε)Ψ(r, r′, t) = ζ^{3/2}Ψ(ζr, r′, t), ζ = e^ε. *Holds as stated.* Rederived:
+- **(8.159)–(8.162), p. 393 (PDF 405).** U(ε)Ψ(r, τ′) = ζ^{3/2}Ψ(ζr, τ′) (8.159), with ζ = e^ε (p. 392). *Holds as stated.* Rederived:
   with X = ζ^{3/2}Ψ(ζr), (r·∇ + 3/2)X = ∂_εX, and (ħ/i)∂_εX = (r·p − 3iħ/2)X = 𝒱X.
 
 ### 4.6 Section 8.4: force, virial and the summary of the atomic principle (pp. 393–403)
 
-- **(8.163)–(8.165), pp. 393–394 (PDF 405, 408).** Ψ_ε = (1 − (i/ħ)ε·p̂)Ψ = Ψ(r − ε, r′, t) (8.163); the atomic principle for
+- **(8.163)–(8.165), pp. 393–394 (PDF 405, 408).** Ψ_ε(r, τ′, t) = (1 − (i/ħ)ε·p̂)Ψ(r, τ′, t) = Ψ(r − ε, τ′, t) (8.163); the atomic principle for
   F̂ = ε·p̂, ε·∇_εℒ[Ψ_ε, Ω]|₀ = ½ε·{(i/ħ)⟨[Ĥ, p̂]⟩_Ω + c.c.} (8.165). *Holds as stated* for a state translated together
   with its region, for every region (see (8.170)–(8.171)).
 - **(8.166)–(8.169), pp. 394–395 (PDF 408, 407).** The explicit variation, with the surface shift δS = ε·n; the dyadic
@@ -625,8 +627,10 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   (ħ²/4m)∇²ρ (8.201). *Holds as stated.* (8.200) *holds with an added hypothesis (H-net):* in general
   ∫_Ω Tr σ = −K(Ω) − G(Ω). The sentence after (8.201), "an atomic volume for which the integral of ∇²ρ(r) vanishes",
   states the right condition.
-- **(8.202), p. 402 (PDF 416).** dN(Ω)/dt = −∮dS{½(J·n + c.c.) − (∂S/∂t)ρ}. *Holds as stated, for every region* (T5 with
-  F̂ = 1). In variational form F̂ = εN̂ is a phase change, which leaves ρ and ℒ unchanged, so the constraint holds
+- **(8.202), p. 402 (PDF 416).** dN(Ω)/dt = −∮dS{(J·n + c.c.) − (∂S/∂t)ρ} as printed, without the factor ½
+  before (J·n + c.c.) that (8.141) has. *Holds with a correction:* with the ½, as (8.141) with F̂ = 1 gives it, the equation
+  holds for every region (T5); for the real current J of (8.140) the printed form counts the flux twice (read on the page
+  image). In variational form F̂ = εN̂ is a phase change, which leaves ρ and ℒ unchanged, so the constraint holds
   trivially. Lean: `OpenAtom.total_derivative_at_time`; `Open.dirac_charge_balance_translating_box` (Dirac).
 - **Summary, section 8.4.5, pp. 402–403 (PDF 416, 415).** "It has been shown that this principle, which is a variational
   principle, applies uniquely to a connected region of real space bounded by a surface of zero flux in ∇ρ(r). Thus, the
@@ -669,7 +673,7 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   on (they are in any case implied by the principle of stationary action, eqn (8.79))" (p. 407).
 - **(8.219)–(8.221), p. 408 (PDF 422).** The current in the field j_B = j − (e/mc)ρ′**A** (8.220) enters the surface
   term; for δΨ = −(i/ħ)F̂Ψ, ΔW = F(Ω, t₂) − F(Ω, t₁) − ∫dt∮dS{(∂S/∂t)ρ_F − [J_F^d·n + ½(J_F·n + c.c.)]} (8.221), with the
-  diamagnetic part J_F^d = −(e/mc)ρ_F**A** (8.222). *Holds with an added hypothesis (H-family, H-real).* Rederived: the
+  diamagnetic part J_F^d = −(e/mc)ρ_F**A** (8.222, at the top of p. 409). *Holds with an added hypothesis (H-family, H-real).* Rederived: the
   kinetic part of (ĤΨ)*(F̂Ψ) − Ψ*Ĥ(F̂Ψ) with Ĥ ∋ π̂²/2m is the divergence of (ħ/2mi)[Ψ*∇(F̂Ψ) − (∇Ψ*)F̂Ψ] − (e/mc)**A**Ψ*F̂Ψ.
   The paramagnetic and diamagnetic parts are separately gauge dependent; their sum is gauge invariant.
 - **(8.223)–(8.224), p. 409 (PDF 421).** The Heisenberg-type balance in the field, and ΔW = ∫dt½{(i/ħ)⟨[Ĥ, F̂]⟩_Ω + c.c.}.
@@ -694,7 +698,8 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   general-charge sign. For electrons, π̂ = p̂ + (e/c)**A** and the diamagnetic term reads +(e/mc)ρ**A**; I read the
   sign in (8.230) as the general-charge convention of (8.228) and did not settle whether it is an oversight.
 - **(8.231)–(8.238), pp. 411–412 (PDF 423, 426).** (i/ħ)[Ĥ, π̂] = (i/ħ)[V̂ − eφ, p̂] + (i/2mħ)[π̂², π̂] (8.231); the first
-  commutator −∇V̂ + e∇φ (8.232); the second, −(e/2mc){π̂×**B** − **B**×π̂} (8.233), from [π̂_x, π̂_y] = −iħ(e/c)B_z (8.234)–(8.237);
+  commutator −∇V̂ + e∇φ (8.232); the second, −(e/2mc){π̂×**B** − **B**×π̂} (8.233), evaluated in (8.234)–(8.237) from [π̂_y², π̂_x] = iħ(e/c){π̂_yB_z + B_zπ̂_y} (8.235)
+  and [π̂_z², π̂_x] = −iħ(e/c){π̂_zB_y + B_yπ̂_z} (8.236), which sum to [π̂², π̂_x] = −iħ(e/c){(**B**×π̂)_x − (π̂×**B**)_x} (8.237);
   the force on the electrons in Ω, F(Ω, **B**, φ, t) = ⟨−∇V̂⟩_Ω + ⟨e∇φ⟩_Ω − (e/4mc){⟨π̂×**B** − **B**×π̂⟩_Ω + c.c.} (8.238).
   *Holds as stated* (the Lorentz force of the electron convention). Rederived: (i/ħ)[f, p̂] = −∇f; and
   [π̂_y, π̂_x] = iħ(e/c)B_z for π̂ = p̂ + (e/c)**A**.
@@ -772,7 +777,7 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
 - **pp. 422–424 and (8.279)–(8.280) (PDF 436, 435, 438).** Dirac's transformation function, Feynman's sum over paths
   ⟨q₂t₂|q₁t₁⟩ = (1/N)Σ exp{(i/ħ)∫L dt}δq(t) (8.279), and Schwinger's principle restated (8.280). *Holds as stated* at
   the level of the formal path integral (the measure and the normalization are formal), and (8.280) is (8.78).
-- **(8.281)–(8.286), pp. 424–425 (PDF 438, 437).** W₁₃ = W₁₂ + W₂₃ (8.281); the partition {Ω_i(t)} "afforded by the zero-flux
+- **(8.281)–(8.286), pp. 424–425 (PDF 438, 437).** δW₁₃ = δW₁₂ + δW₂₃ (8.281); the partition {Ω_i(t)} "afforded by the zero-flux
   boundary condition" (8.282) "ensures the spatially additive property of the action" (8.283) and of its variation
   (8.284), with W[Ω] = ∫ℒ[Ω(t)]dt (8.285), and the decomposition (8.286) of the transformation function into a sum
   over atoms. (8.281) *holds as stated.* (8.283)–(8.286) *hold with an added hypothesis:* H-part. The zero-flux
@@ -781,9 +786,10 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   condition ensures that the pieces are invariant regions, so each has the properties of section 6.3. The "projection
   of the Lagrangian function operator on to the subsystem" is the same symmetrized recipe (E4) applied to ℒ.
 - **p. 424.** The closing claim that finding atoms within quantum mechanics "is what Schwinger's principle makes
-  possible" *does not follow.* The principle supplies the balance laws; the atoms come from the selector (section 6.2). The remark that the open systems "can assume many forms, from individual
-  atoms to linked grouping of atoms … up to the total system" *holds* (a union of basins is again invariant;
-  Lean `BasinInt.invariant_iUnion`).
+  possible" *does not follow.* The principle supplies the balance laws; the atoms come from the selector (section 6.2).
+- **p. 425.** The remark that the open systems satisfying (8.282) "can assume many forms, from individual atoms to linked
+  grouping of atoms … up to the total system" *holds* (a union of basins is again invariant; Lean
+  `BasinInt.invariant_iUnion`).
 
 ## 5. Where the argument goes off the rails
 
@@ -1280,6 +1286,9 @@ principle over basins that move with a time-dependent state; point nuclei in the
 of the full Dirac–Maxwell regional action; the free-boundary overdetermination; the response of open-shell and
 spin–orbit states to a magnetic field.
 
+**Parked, not reviewed:** the molecular case of the failure of (8.250) and of the response of an open-shell state to a field,
+H₂⁺ in a static field, is in `concordance/h2p-stark-epr.md`. It is not part of this document.
+
 **Not settled in this document:**
 
 1. The sign convention for the charge in (8.230), p. 411: general charge, as in (8.228), or the electron charge of
@@ -1288,8 +1297,9 @@ spin–orbit states to a magnetic field.
    (`wolfram/checks/bader1990_ch08_dyadic_terms.wls`: 23 PASS and 6 FAIL as printed, with all four negative controls
    rejected; reproduced in a rerun through the seat guard for this document, 4 s). The six failures are the slips of section 9
    and not defects of the argument; the check was typed from the page images.
-3. Equation-to-page assignments for equations that straddle a page break were taken from the text extracts, and
-   checked against the page image only where the equation matters to the argument.
+3. Equation-to-page assignments for equations that straddle a page break were taken from the text extracts. The
+   transcription check of section 10 compared the walk with the page images; the one wrong page it found, a remark of
+   p. 425 that was cited as p. 424, is corrected.
 4. The free-displacement statement for the gradient representative of a particular density (that ∇²ρ does not vanish on
    its zero-flux surface) is argued. The time-dependent first variation for the Laplacian representative is proved for one
    particle without a vector potential (`OpenAtom.hasDerivAt_actionK_on_solution`). Not shown: the converse, many
@@ -1307,6 +1317,7 @@ spin–orbit states to a magnetic field.
 | (8.123), p. 383 (PDF 395) | "∫dτ∇²ρ(r)" is to be read as ∫dτ Σ_i∇_i²(Ψ*Ψ); it vanishes for the closed system |
 | (8.265), (8.267), (8.268), p. 420 (PDF 434) | the energy denominator E₀ − E_k gives a negative polarizability; it should be E_k − E₀ (exact check, section 4.7) |
 | (8.141), (8.143), (8.145), (8.149), (8.228) | factors of N are carried inconsistently; consistent with ΔW = NδW (p. 387) |
+| (8.202), p. 402 (PDF 416) | the factor ½ before (J·n + c.c.) is missing: (8.141) with F̂ = 1 (T5) gives −∮dS{½(J·n + c.c.) − (∂S/∂t)ρ}; for the real current of (8.140) the printed form counts the flux twice (read on the page image) |
 | (8.187), p. 399 (PDF 411) | the last term is printed −(ħ²/2m)∇Ψ*·∇Ψ; differentiating (8.100) along Ψ(ζr) gives −(ħ²/m)∇Ψ*·∇Ψ, because the gradient of the scaled coordinate contributes a second factor. A genuine slip: (8.188) follows only from the corrected form |
 | (8.171), p. 395 (PDF 407); (8.189), (8.190), p. 399 (PDF 411); (8.191), (8.192), p. 400 (PDF 414) | N bookkeeping. (8.171) carries N where (8.169) does not, so it needs the factor 1/N before it is added to (8.169), as the sum (8.172) requires. The first term of (8.189) lacks N. (8.190) is N∂_εℒ, as (8.191) is, and its first term is then −m∫r·∂J/∂t without 1/N. (8.192) lacks N on 𝒱_b. Checked against the page images |
 | the line before (8.186), p. 398 (PDF 412) | (1 + (i/ħ)εr·p̂)Ψ = ζ^{3/2}Ψ(ζr) holds only without the factor ζ^{3/2}: the operator gives Ψ(ζr) to first order. The dropped constant changes ℒ by 3ε times ℒ⁰ (the remark after (8.158), section 4.5) |
@@ -1323,8 +1334,8 @@ statement about the project's results against the Lean files, `lean/annotations.
 
 Review note: the Wolfram AI (gpt-5-mini through Wolfram AI Access, on the review server) reviewed this document in four
 rounds, as text only. It saw the chapter 8 and chapter 5 extracts, the registers, the cited Lean modules and, in the later
-rounds, the author's transcription of the page images of pp. 395 and 398 to 400. It never saw a page image, and it ran
-neither Lean nor the Wolfram Language scripts. Round 1, FAIL: its four blocking findings were errors in Bader's text that
+rounds, the author's transcription of the page images of pp. 395 and 398 to 400. In these rounds it saw no page image (the
+transcription check below did), and it ran neither Lean nor the Wolfram Language scripts. Round 1, FAIL: its four blocking findings were errors in Bader's text that
 this document itself reports ((8.250), (8.265), p. 379, the constraint of (8.114)–(8.117)), misread as defects of the
 document, and none was accepted; its style note on the long closing quotation of p. 424 was applied. Rounds 2 and 3 used a
 reworded prompt that put 21 specific claims to the reviewer, first with section 5.9 and the repairs of section 6.5 added,
@@ -1339,5 +1350,27 @@ Round 5 was a focused read of the sentence about the field's missing flux (secti
 from the Lean and Wolfram results, and of the attributions to Bader against the author's transcription of pp. 411, 413, 415
 and 416. It put ten claims: PASS, 10 of 10 correct, no finding. After that read the paragraph at the top (two scripts, not
 one) and section 4.7 (a pointer to the exact check of the companion document) were corrected; neither changes a claim.
+
+Transcription check (2026-12-11): Wolfram AI, gpt-5.4, page images. The model read 81 page images of the chapter (printed pp.
+352 to 426 and seven pages of chapter 5), 284 items of the walk, of the table of slips and of the full-page readings, each
+against my transcription of the page: 205 matched, 71 were reported as mismatches, 8 were not on the pages given. gpt-5-mini
+took the image but the service refused it for the token rate limit that the other reviews on the server had used up, so
+gpt-5.4 read the pages. Twelve items that I had altered on purpose (a sign, an equation number, a year, a word) served as
+controls: gpt-5.4 found 8 of the 11 valid ones, gpt-5.2 found all 11 but also reported many of the other items, and gpt-4.1
+found about 8 with many further reports. A match from the model is therefore weak evidence, and a mismatch is a pointer. I
+opened the page images for the reports that claimed a different symbol, sign, factor, index, number, word or equation number
+in something that the document states (28 pages in all); the reports that only concerned typing or abbreviation (hats,
+tildes, arguments, indices written for one particle, limits of integrals, a quotation that stops before the end of the
+sentence), or equations that the document does not use, were not opened. Fourteen reports were real and are corrected here:
+(8.202) is printed without the factor ½ before (J·n + c.c.), the one correction that changes a verdict (it held "as stated"
+before and is now a slip in section 9); the transformation (8.156) is U(ε) = e^{(i/ħ)ε𝒱} and not the same with r·p; (8.71) to
+(8.73) concern U₁₂⁻¹, and the definition of δW₁₂ has no number; (8.281) has δ on each term; the remark on the forms of open
+systems is on p. 425 and was cited as p. 424; (8.234) to (8.237) evaluate [π̂², π̂_x] by the commutators (8.235) and (8.236)
+and not from [π̂_x, π̂_y]; the second basis of (8.41) is γ; (8.135) prints Ψ*δ∇Ψ; one quotation on p. 380 and one on p. 385
+were not verbatim; (8.159) and (8.163) use τ′ and have no t in (8.159); (8.222) is at the top of p. 409; and (5.88a) is the
+trial-density form L(φ, Ω) set to zero, not the surface integral. The other reports were misreadings by the model, which I
+settled on the page image (for example τ′ read as r′ in the line before (8.186), E_e read as E_c in (8.250), and the factors
+N of (8.187) to (8.192), which p. 399 prints as section 9 states), or differences of typing. After the corrections
+the changed items were read again (19 jobs, 60 items), with the same kind of remaining reports.
 
 Wolfram AI focused second read (2026-12-11): PASS, 10 of 10 claims correct, no finding.
