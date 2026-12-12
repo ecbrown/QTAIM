@@ -11297,6 +11297,253 @@ plain: For a twice continuously differentiable flow map that follows steepest de
 assumes: A twice continuously differentiable flow map Phi solving steepest descent for a twice continuously differentiable rho; a positive Jacobian determinant at (tau, xi).
 not: Global existence of steepest-descent flow maps (F5).
 
+@module QtaimProofs.AimAtomicEnergy
+register: D1, F4, S3
+assumes: A finite family given as an AimBasinFamily: for each member the curved Gauss-Green functionals of AimCurvedGauss (a volume integral and a surface flux), a total integral functional that equals the sum of the members' volume integrals on every function (the covering hypothesis of register entry S3, a field of the structure), and an interatomic flux term for each member whose sum is zero (a field of the structure). The statements on the electrostatic energy also take the Gauss law div E = 4 pi (rho_nuc - J0) of register entry D1 as written, with the differentiability the statement says: differentiable at the point, or once continuously differentiable on all of space.
+not: That the volume integral or the surface flux is an integral over any set: the structure asks only for linearity, the Gauss-Green identity and the rule that a field with zero normal component on the boundary set has zero flux, and the zero functionals satisfy it; nor that a family of this kind covers space. The closure of the atomic energy is the sum of the two hypotheses, not a result about molecular densities; integrability of Coulomb or exchange-correlation densities; point-nucleus singularities. Entry E7 of the 2.0 register (atomic potential energy and atomic energy) is not in this register, so this block does not list it.
+upstream: Automatic identical-type search over Mathlib only; no further text search.
+claim: In a family with the covering hypothesis and zero total interatomic flux, the atomic energies G + V of the members sum to the totals of the kinetic and potential densities, with no pairwise one-half splitting; and, under the Gauss law, a pointwise electrostatic identity, its curved Gauss-Green form in a CurvedGaussDomain, and the corresponding partition identity across a family.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rewritten against the statements on this line; no approval of the 2.0 line carries over.
+## QtaimProofs.Aim.AimBasinFamily
+plain: A finite family of members, each a CurvedGaussDomain (the curved Gauss-Green functionals), together with a total integral functional equal to the sum of the members' volume integrals on every function (the covering hypothesis) and an interatomic flux term for each member whose sum is zero. Both conditions are fields of the structure.
+## QtaimProofs.Aim.atomicKineticG
+plain: The kinetic energy G of member i: the volume integral functional of its CurvedGaussDomain applied to a given local kinetic energy density.
+## QtaimProofs.Aim.atomicPotentialV
+plain: The potential energy V of member i: the volume integral functional of its CurvedGaussDomain applied to a given local potential energy density, plus the interatomic flux term of the member.
+## QtaimProofs.Aim.atomicEnergyE
+plain: The atomic energy of member i: G plus V.
+## QtaimProofs.Aim.kinetic_additivity_s3
+plain: For a family as above, the kinetic energies G of the members sum to the total integral of the local kinetic energy density.
+## QtaimProofs.Aim.potential_additivity_e7
+plain: For a family as above, the potential energies V of the members sum to the total integral of the local potential energy density, because the interatomic flux terms sum to zero.
+## QtaimProofs.Aim.energy_additivity_e7
+plain: For a family as above, the atomic energies G + V of the members sum to the total integral of the local kinetic energy density plus the total integral of the local potential energy density.
+assumes: A family with the covering hypothesis and the zero total of the interatomic flux terms, which are what the sum rests on.
+not: That the flux terms are surface integrals of anything, that the functionals are integrals over regions, or any statement about molecular densities: the sum follows from the two hypotheses by algebra.
+## QtaimProofs.Aim.electrostaticFieldDensity
+plain: The electrostatic field energy density |E|^2 / (8 pi) of a vector field E.
+## QtaimProofs.Aim.vecDiv_smul
+plain: The product rule div (phi E) = grad phi . E + phi div E for a scalar function phi and a vector field E differentiable at the point.
+## QtaimProofs.Aim.electrostatic_pointwise_identity
+plain: At a point where phi and E are differentiable, E = -grad phi there and div E = 4 pi (rho_nuc - J0) there, the field energy density |E|^2 / (8 pi) plus (1 / (8 pi)) div (phi E) equals (1/2) (rho_nuc - J0) phi.
+## QtaimProofs.Aim.electrostatic_gauss_green
+plain: In a curved Gauss-Green structure (CurvedGaussDomain), for a once continuously differentiable potential phi and field E with E = -grad phi and div E = 4 pi (rho_nuc - J0) at every point, the volume integral of |E|^2 / (8 pi) plus (1 / (8 pi)) times the surface flux of phi E equals the volume integral of (1/2) (rho_nuc - J0) phi, the integral and the flux being the structure's functionals.
+assumes: A CurvedGaussDomain, whose Gauss-Green identity is its hypothesis; phi and E once continuously differentiable; the Gauss law of register entry D1 as written, with rho_nuc and J0 given functions.
+not: That the functionals are integrals over any region (see AimCurvedGauss); point-nucleus singularities (the fields are continuously differentiable); that rho_nuc and J0 are the densities of any molecule.
+## QtaimProofs.Aim.electrostatic_energy_partition
+plain: For a family as above and fields as in the previous statement, the sum over the members of the volume integral of |E|^2 / (8 pi), plus (1 / (8 pi)) times the sum of the surface fluxes of phi E, equals the total integral of (1/2) (rho_nuc - J0) phi; only the covering field of the family is used, not the interatomic flux terms.
+@module QtaimProofs.AimRelativisticSurface
+register: E2, F1, F4
+assumes: Regions with the curved Gauss-Green functionals of AimCurvedGauss (CurvedGaussDomain, or CurvedGaussCoord in three coordinates). For the flux statements on J0: the boundary condition that the normal derivative of the density J0 vanishes at every point of the boundary set (AimSurface, the zero-flux condition of the default selector, register entry E2), taken as a hypothesis. For the curl statements: a field with twice continuously differentiable components, and no boundary condition.
+not: That a region bounded by a zero-flux surface of J0 exists for any Dirac state; the Gordon decomposition (see DiracGordon); that the diffusive flux has any meaning beyond its definition here (the number D is given). Register entries C1 and E6 (the current pair), which the module's header comment names, are not listed because no statement here uses them.
+upstream: Automatic identical-type search over Mathlib only; no further text search.
+claim: Two independent results. On a boundary where the normal derivative of J0 vanishes, the normal flux density -D grad J0 . n vanishes and so does the surface flux of -D grad J0. For every three-component field M with twice continuously differentiable components, div (curl M) = 0 at every point; therefore, in a Cartesian structure with the Gauss-Green identity, the surface flux of curl M is zero, with no boundary condition.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rewritten against the statements on this line; no approval of the 2.0 line carries over.
+## QtaimProofs.Aim.osmoticFluxDensity
+plain: The normal flux density -D (grad J0 . n) at a point, for a given number D, a function J0 and a normal field n.
+## QtaimProofs.Aim.aim_osmotic_flux_zero
+plain: At every point of the boundary set of a region whose boundary satisfies grad J0 . n = 0 (AimSurface), the normal flux density -D (grad J0 . n) is zero.
+assumes: The boundary condition grad J0 . n = 0 at every point of the boundary set, as the hypothesis.
+not: That such a boundary exists for a given state; any diffusion law (D is a given number); more than the substitution of the hypothesis into the definition.
+## QtaimProofs.Aim.aim_osmotic_surfFlux_zero
+plain: In a curved Gauss-Green structure whose boundary set satisfies grad J0 . n = 0, the surface flux of the field -D grad J0 is zero.
+assumes: The boundary condition, and the rule of the structure that a field whose normal component vanishes on the boundary set has zero surface flux (a field of the structure).
+not: That the surface flux is an integral over any surface (see AimCurvedGauss).
+## QtaimProofs.Aim.curl3
+plain: The curl of a three-component field M, written with the partial derivatives pd of Core: (d_1 M_2 - d_2 M_1, d_2 M_0 - d_0 M_2, d_0 M_1 - d_1 M_0).
+## QtaimProofs.Aim.div3
+plain: The divergence of a three-component field V, the sum of the partial derivatives of its components.
+## QtaimProofs.Aim.contDiff_curl3
+plain: The curl of a three-component field with twice continuously differentiable components is once continuously differentiable.
+## QtaimProofs.Aim.div3_curl3_eq_zero
+plain: For a three-component field M with twice continuously differentiable components, div (curl M) = 0 at every point.
+## QtaimProofs.Aim.aim_magnetization_curl_closed_flux_zero
+plain: In a Cartesian curved Gauss-Green structure in three coordinates (CurvedGaussCoord 2, whose points are triples of real numbers), for every field M with twice continuously differentiable components the surface flux of curl M is zero.
+assumes: A CurvedGaussCoord 2, whose Gauss-Green identity is its hypothesis, and twice continuously differentiable M.
+not: That the region is a basin or is bounded by a zero-flux surface (the statement uses no boundary condition); that curl M . n vanishes at the points of the boundary; that M is a magnetization of any Dirac state; that the functionals are integrals over any region.
+@module QtaimProofs.AimSurfaceTransport
+register: F1
+assumes: A real inner product space; curves twice continuously differentiable at the point where a statement says so; a leading vector N0 that is not zero where a statement says so.
+not: That a perturbed surface exists (no implicit-function argument is made); anything about a density, a flow or a region: the statements are identities for curves of vectors.
+upstream: Automatic identical-type search over Mathlib only; no further text search.
+claim: Identities for the first two derivatives at 0 of a unit-vector curve (n . n' = 0 and n . n'' = -|n'|^2 with n'' halved as written), the tangential decomposition of a vector, and the first two orders of a condition F . n = 0 along curves.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rewritten against the statements on this line; no approval of the 2.0 line carries over.
+## QtaimProofs.Aim.tangentialProj
+plain: The component of V orthogonal to n: V minus (V . n) n.
+## QtaimProofs.Aim.tangentialProj_orthogonal
+plain: If n has norm 1, tangentialProj n V is orthogonal to n.
+## QtaimProofs.Aim.tangential_decomposition
+plain: For any n and V, V is the sum of tangentialProj n V and (V . n) n.
+## QtaimProofs.Aim.pythagoras_tangential
+plain: For a unit vector n, |V|^2 = |tangentialProj n V|^2 + (V . n)^2.
+## QtaimProofs.Aim.zero_flux_poly_expansion
+plain: The product (F0 + lam F1 + lam^2 F2) . (n0 + lam n1 + lam^2 n2) written as a polynomial in lam with coefficients up to lam^4.
+## QtaimProofs.Aim.zero_flux_perturbation_expansion
+plain: If the coefficients of lam^0, lam^1 and lam^2 of that product vanish (F0 . n0 = 0, F0 . n1 + F1 . n0 = 0 and F0 . n2 + F1 . n1 + F2 . n0 = 0), then F0 . n0 = 0, F1 . n0 = -F0 . n1 and F2 . n0 = -(F1 . n1 + F0 . n2).
+## QtaimProofs.Aim.zero_flux_first_order_tangential
+plain: If F0 . (r0^-1 tangentialProj n0 N1) + F1 . n0 = 0, then F1 . n0 = -r0^-1 (F0 . tangentialProj n0 N1).
+## QtaimProofs.Aim.normalCurve
+plain: The curve N0 + lam N1 + lam^2 N2.
+## QtaimProofs.Aim.unitNormal
+plain: The curve |N(lam)|^-1 times N(lam), for N = normalCurve N0 N1 N2.
+## QtaimProofs.Aim.hasDerivAt_normalCurve
+plain: The derivative of normalCurve N0 N1 N2 at lam is N1 + 2 lam N2.
+## QtaimProofs.Aim.hasDerivAt_inner_self_unit
+plain: If a curve n has derivative n' at t, then s -> n(s) . n(s) has derivative 2 n(t) . n' at t.
+## QtaimProofs.Aim.normal_perturbation_first_order
+plain: If |n(s)| = 1 for s near 0 and n is differentiable at 0, then n(0) . n'(0) = 0.
+## QtaimProofs.Aim.normal_perturbation_second_order
+plain: If |n(s)| = 1 for s near 0 and n is twice continuously differentiable at 0, then n(0) . ((1/2) n''(0)) = -(1/2) |n'(0)|^2.
+## QtaimProofs.Aim.unitNormal_deriv_at_zero
+plain: If N0 is not zero, the derivative of unitNormal N0 N1 N2 at 0 is |N0|^-1 tangentialProj (|N0|^-1 N0) N1.
+## QtaimProofs.Aim.unit_normal_expansion_identities
+plain: If N0 is not zero, n = unitNormal N0 N1 N2 satisfies n(0) . n'(0) = 0 and n(0) . ((1/2) n''(0)) = -(1/2) |n'(0)|^2.
+assumes: A real inner product space and N0 not zero.
+not: Anything away from the point 0, and anything about a surface, a density or a flow.
+## QtaimProofs.Aim.zero_flux_curve_transport
+plain: If F and n are twice continuously differentiable at 0 and F(s) . n(s) = 0 for s near 0, then F(0) . n(0) = 0, F'(0) . n(0) = -F(0) . n'(0) and F''(0) . n(0) = -(2 F'(0) . n'(0) + F(0) . n''(0)), where F'' and n'' are the derivatives of the derivatives of F and n.
+assumes: Curves F and n in a real inner product space, twice continuously differentiable at 0, with F . n = 0 in a neighborhood of 0.
+not: That a perturbed surface exists for any density, or that F and n are a flux and a normal of anything: the statement is about two curves of vectors.
+@module QtaimProofs.AimLengyelRGA
+register: A1
+assumes: Exact real arithmetic; homogeneous three-dimensional coordinates written as the structures Point4, Line6 and Plane4; the split quadratic form of signature (4, 4) on R^8 and its Clifford algebra in Mathlib; pairs of real numbers as dual numbers.
+not: Floating-point rounding, and any C or Wolfram code (nothing here is checked against code). That the structures are the algebra G_{3,0,1}: only the listed identities are stated, namely incidence and the Plucker condition for the join and meet formulas in coordinates, relations among eight generators in the Clifford algebra of the split form, and the sum, product and chain rules of dual numbers.
+upstream: Automatic identical-type search over Mathlib only; no further text search.
+claim: Join and meet formulas of Lengyel's point-based three-dimensional geometric algebra, in coordinates, with incidence and the Plucker condition; generator relations in the Clifford algebra of the split form of signature (4, 4); and the sum, product and chain rules for dual numbers.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rewritten against the statements on this line; no approval of the 2.0 line carries over.
+## QtaimProofs.Aim.vec3Dot
+plain: The Euclidean dot product of two three-component vectors.
+## QtaimProofs.Aim.vec3Cross
+plain: The cross product of two three-component vectors.
+## QtaimProofs.Aim.Point4
+plain: A homogeneous point: three coordinates and a weight.
+## QtaimProofs.Aim.Line6
+plain: A line in Plucker coordinates: a direction vector v and a moment vector m.
+## QtaimProofs.Aim.Plane4
+plain: A plane in homogeneous coordinates: a normal vector n and an offset nw.
+## QtaimProofs.Aim.negLine6
+plain: The line with direction and moment negated.
+## QtaimProofs.Aim.join_pp
+plain: The line through two homogeneous points p and q, in Plucker coordinates: direction w_p q - w_q p and moment p x q, with the coordinates of p and q.
+## QtaimProofs.Aim.join_pp_antisymm
+plain: join_pp q p is the negation of join_pp p q.
+## QtaimProofs.Aim.join_pp_plucker
+plain: For all homogeneous points p and q, the line join_pp p q satisfies the Plucker condition v . m = 0.
+assumes: Exact real arithmetic.
+not: Floating-point rounding; that p and q are distinct (for equal points the line is zero).
+## QtaimProofs.Aim.join_lp
+plain: The plane, in homogeneous coordinates, that a formula in coordinates assigns to a line and a point; the incidence statements below say when it passes through them.
+## QtaimProofs.Aim.join_lp_incidence_p
+plain: The point p lies on the plane join_lp (join_pp p q) r: f.n . p.xyz + f.nw p.w = 0.
+## QtaimProofs.Aim.join_lp_incidence_q
+plain: The point q lies on the plane join_lp (join_pp p q) r: f.n . q.xyz + f.nw q.w = 0.
+## QtaimProofs.Aim.join_lp_incidence_r
+plain: The point r lies on the plane join_lp (join_pp p q) r: f.n . r.xyz + f.nw r.w = 0.
+## QtaimProofs.Aim.meet_lp
+plain: The point, in homogeneous coordinates, that a formula in coordinates assigns to a line and a plane; the incidence statements below say when it lies on both.
+## QtaimProofs.Aim.meet_lp_on_plane
+plain: If the line l satisfies the Plucker condition l.v . l.m = 0 (a hypothesis the proof does not use), the point meet_lp l f lies on the plane f: f.n . out.xyz + f.nw out.w = 0.
+## QtaimProofs.Aim.meet_lp_on_line
+plain: Whenever the line l satisfies the Plucker condition l.v . l.m = 0, the point out = meet_lp l f satisfies l.v x out.xyz + out.w l.m = 0, the incidence of a point with the line.
+assumes: Exact real arithmetic and the Plucker condition l.v . l.m = 0.
+not: Which points are at infinity or zero (out.w = 0 or out = 0 is not classified).
+## QtaimProofs.Aim.cl44Bilin
+plain: The bilinear form on R^8 with signs (+, -, -, -, +, -, +, +) in the eight coordinates, the split form of signature (4, 4).
+## QtaimProofs.Aim.cl44Form
+plain: The quadratic form of cl44Bilin on R^8.
+## QtaimProofs.Aim.cl44Form_apply
+plain: The value of the quadratic form at a is a_0^2 - a_1^2 - a_2^2 - a_3^2 + a_4^2 - a_5^2 + a_6^2 + a_7^2.
+## QtaimProofs.Aim.polar_cl44Form
+plain: The polar form of cl44Form at (a, b) is B(a, b) + B(b, a) for the bilinear form B of cl44Bilin.
+## QtaimProofs.Aim.gVec
+plain: The basis vector g_i of R^8 as an element of the Clifford algebra of cl44Form.
+## QtaimProofs.Aim.gVec_sq_0
+plain: g_0 g_0 = 1.
+## QtaimProofs.Aim.gVec_sq_spatial
+plain: g_k g_k = -1 for k = 1, 2, 3.
+## QtaimProofs.Aim.gVec_sq_4
+plain: g_4 g_4 = 1.
+## QtaimProofs.Aim.gVec_sq_5
+plain: g_5 g_5 = -1.
+## QtaimProofs.Aim.gVec_anticomm
+plain: For i different from j, g_i g_j + g_j g_i = 0.
+## QtaimProofs.Aim.eSpatial
+plain: The product e_k = g_k g_0 for k = 1, 2, 3.
+## QtaimProofs.Aim.eSpatial_sq
+plain: e_k e_k = 1 for k = 1, 2, 3.
+## QtaimProofs.Aim.eSpatial_anticomm
+plain: For j different from k, e_j e_k + e_k e_j = 0.
+## QtaimProofs.Aim.eNull
+plain: The element e_o = (g_4 + g_5) / 2.
+## QtaimProofs.Aim.eNull_sq
+plain: e_o e_o = 0.
+## QtaimProofs.Aim.eNull_g0_sq
+plain: (e_o g_0)(e_o g_0) = 0.
+## QtaimProofs.Aim.Dual0D
+plain: A dual number: a pair (f, df) standing for f + eps df with eps squared zero.
+## QtaimProofs.Aim.Dual0D.eps
+plain: The dual unit eps = (0, 1).
+## QtaimProofs.Aim.Dual0D.add
+plain: Addition of dual numbers, componentwise.
+## QtaimProofs.Aim.Dual0D.mul
+plain: Multiplication of dual numbers: (a.f b.f, a.f b.df + a.df b.f).
+## QtaimProofs.Aim.Dual0D.comp
+plain: The composition of a pair of functions (g, g') with a dual number a: (g a.f, g' a.f a.df).
+## QtaimProofs.Aim.Dual0D.eps_sq
+plain: eps times eps is (0, 0).
+## QtaimProofs.Aim.Dual0D.mul_comm
+plain: Multiplication of dual numbers is commutative.
+## QtaimProofs.Aim.Dual0D.mul_assoc
+plain: Multiplication of dual numbers is associative.
+## QtaimProofs.Aim.Dual0D.left_distrib
+plain: Multiplication of dual numbers distributes over addition from the left.
+## QtaimProofs.Aim.Dual0D.hasDerivAt_add
+plain: If u t = a.f with u having derivative a.df at t, and v t = b.f with v having derivative b.df at t, then u + v has at t the value and derivative of Dual0D.add a b.
+## QtaimProofs.Aim.Dual0D.hasDerivAt_mul
+plain: Under the same hypotheses, u v has at t the value and derivative of Dual0D.mul a b.
+## QtaimProofs.Aim.Dual0D.hasDerivAt_comp
+plain: If u t = a.f with u having derivative a.df at t, and g has derivative g' a.f at a.f, then g composed with u has at t the value and derivative of Dual0D.comp g g' a.
+@module QtaimProofs.AimQuantumMetric
+register: B1, C1, F1
+assumes: Finite sets of orbitals with finitely many spinor components, given at one point by their values and the values of derivative vectors D_i psi_p; a positive density J0 = sum of |psi_p alpha|^2 at the point; for the curl identity, orbitals that are twice continuously differentiable at the point.
+not: Nodal points where J0 is zero. That the derivative vectors are the derivatives of anything in the positivity statement, which treats them as arbitrary complex numbers. Many-body reduced density matrices beyond a finite orbital sum. Entry E8 of the 2.0 register (the metric and the curvature as postulated), which this register lacks, so this block does not list it.
+upstream: Automatic identical-type search over Mathlib only; no further text search.
+claim: The real part of the conditional quantum geometric tensor of a finite set of orbitals is positive semidefinite (the metric), and for twice continuously differentiable orbitals its imaginary part (the Berry curvature) is minus the curl of A = Im(Pi) / J0.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rewritten against the statements on this line; no approval of the 2.0 line carries over.
+## QtaimProofs.Aim.spinorInner
+plain: The complex inner product of two spinors: the sum over components of conj(u) w.
+## QtaimProofs.Aim.spinorJ0
+plain: The density J0 of a finite set of orbitals: the sum of |psi_p alpha|^2 over orbitals and components.
+## QtaimProofs.Aim.spinorPi
+plain: The contraction Pi = the sum over orbitals of the inner product of psi_p with a given derivative vector D psi_p.
+## QtaimProofs.Aim.spinorK
+plain: The contraction K = the sum over orbitals of the inner product of two given derivative vectors D_1 psi_p and D_2 psi_p.
+## QtaimProofs.Aim.quantumGeometricTensor
+plain: The tensor Q_ij = K_ij / J0 - conj(Pi_i) Pi_j / J0^2 for given values and derivative vectors; the statements below assume J0 > 0.
+## QtaimProofs.Aim.quantumMetricForm
+plain: The quadratic form g(v, v) = Re (sum over i, j of v_i Q_ij v_j) for a real vector v.
+## QtaimProofs.Aim.berryCurvature
+plain: The Berry curvature Omega_ij = -2 Im Q_ij, minus twice the imaginary part of the tensor Q_ij.
+## QtaimProofs.Aim.spinorInner_conj_symm
+plain: The inner product of w and u is the complex conjugate of the inner product of u and w.
+## QtaimProofs.Aim.spinorJ0_nonneg
+plain: The density J0 of a finite set of orbitals is not negative.
+## QtaimProofs.Aim.quantumMetric_nonneg
+plain: If J0 > 0 and v is any real vector, then g(v, v) >= 0, for any values of the derivative vectors.
+assumes: J0 > 0 at the point; the derivative vectors are arbitrary complex numbers, not derivatives of any function.
+not: Nodal points where J0 = 0; any relation between the derivative vectors and the orbitals.
+## QtaimProofs.Aim.berry_curvature_eq_neg_curl_alg
+plain: If Pi_i = (1/2) dJ0_i + i J0 A_i and the same for j, J0 is not zero, and 2 Im K_ij = dJ0_i A_j + J0 dA_ij - dJ0_j A_i - J0 dA_ji, then -2 Im (K_ij / J0 - conj(Pi_i) Pi_j / J0^2) = -(dA_ij - dA_ji).
+## QtaimProofs.Aim.berry_curvature_eq_neg_curl
+plain: For orbitals twice continuously differentiable at x with J0(x) > 0, with D_i psi_p = partial_i psi_p and A_i = Im(Pi_i) / J0, the Berry curvature at x is Omega_ij = -2 Im Q_ij = -(partial_i A_j - partial_j A_i).
+assumes: Orbitals twice continuously differentiable at x and J0(x) > 0.
+not: Nodal sets where J0 = 0; singular Dirac spinors at point nuclei.
+
 @module QtaimProofs.SurfaceLawJacobian
 register: F1, F5
 assumes: A twice continuously differentiable family of maps of coordinate space that starts at the identity and follows a differentiable field of zero divergence.

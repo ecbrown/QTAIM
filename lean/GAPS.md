@@ -242,6 +242,28 @@ data.
 | 2 | Values of the function at the critical points, and that no isometry keeps the sum | S |
 | - | That the C code of the toy evaluates this function and that its Newton search found these points: tests, not theorems (register G2) | |
 
+## Supporting proofs brought from the 2.0 line (2026-12-11)
+
+Supporting statements, no approval carried over: `AimSurfaceTransport`, `AimRelativisticSurface`, `AimAtomicEnergy`,
+`AimQuantumMetric`, `AimLengyelRGA`, beside `AimCurvedGauss` and `AimLiouvilleFlow`. Every region statement among them
+rests on a structure that assumes the Gauss-Green identity and ties its two functionals to no region.
+
+- `AimAtomicEnergy`: the sum of the atomic energies G + V over a family follows by algebra from two fields of the
+  structure, the covering of the total integral by the members' integrals and the zero total of the interatomic flux
+  terms. It states no energy of any molecule. The register of this line has no entry for atomic energy (entry E7 of the
+  2.0 register is not here), so the module's block lists none.
+- `AimQuantumMetric`: the quantum metric of a finite orbital set is nonnegative for any values of the derivative
+  vectors, and the Berry curvature is the negative curl of the vector A = Im(Pi) / J0 for twice continuously
+  differentiable orbitals. The register of this line has no entry for the metric (entry E8 of the 2.0 register is not
+  here), so the module's block lists none.
+- `AimSurfaceTransport`, `AimLengyelRGA`, `AimRelativisticSurface`: identities for curves of vectors, incidence
+  formulas of a point-based geometric algebra in coordinates, and the surface flux of a curl; none ties its words to a
+  basin or a density.
+- Overlap kept. In `AimLengyelRGA`, `cl44Form`, `gVec`, `eSpatial` and the relations `gVec_sq_0`, `gVec_sq_spatial`, `gVec_sq_4`, `gVec_sq_5`, `gVec_anticomm`, `eSpatial_sq` and `eSpatial_anticomm` repeat `Gchem.form`,
+  `Gchem.gen`, `Gchem.e`, `Gchem.gen_sq`, `Gchem.gen_anticomm`, `Gchem.e_sq` and `Gchem.e_anticomm`: the same signature (+, -, -, -, +, -, +, +) in the same order of generators, and `e k = g_(k+1) g_0` in both. The two
+  forms are separate definitions, and no equality between them is stated. The join and meet formulas, `eNull` (`(g_4 + g_5) / 2`) with its two relations, and `Dual0D` have no counterpart in `Gchem`. `DyadicClifford` has null vectors
+  too, but as the Witt basis `w i` and `wUp j` of a split form on pairs of vectors, not as a vector of this diagonal form (searched by name and for the expression).
+
 ## Kept duplicates
 
 Several results are proved more than once under different namespaces and definitions; none was merged, so that no

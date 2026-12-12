@@ -154,5 +154,10 @@ import QtaimProofs.SurfaceLawSource
 import QtaimProofs.SurfaceLawConserved
 import QtaimProofs.AimCurvedGauss
 import QtaimProofs.AimLiouvilleFlow
+import QtaimProofs.AimSurfaceTransport
+import QtaimProofs.AimRelativisticSurface
+import QtaimProofs.AimAtomicEnergy
+import QtaimProofs.AimQuantumMetric
+import QtaimProofs.AimLengyelRGA
 import QtaimProofs.SurfaceLawJacobian
 import QtaimProofs.Gchem

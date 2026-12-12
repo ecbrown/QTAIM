@@ -73,6 +73,7 @@ Sources are flat in `QtaimProofs/` (the checker does not accept subdirectories);
 | `Cusps*` | Point and finite nuclei: classes of singular densities, box identities, atoms at cusps, smoothness for smeared potentials |
 | `ManyBody*` | Many electrons: restricted dynamics, balances on configuration space, projector of a finite matrix, truncated field models |
 | `Densities*` | Gaussian-basis densities: analyticity, positivity, inward gradient, counterexamples, a certificate checker, and the complete topology of one rounded H2/STO-3G density |
+| `Aim*` | Regions with an assumed curved Gauss-Green identity (`AimCurvedGauss`), Liouville's theorem for the Jacobian of a flow (`AimLiouvilleFlow`), zero-flux transport identities for curves of vectors (`AimSurfaceTransport`), the zero-flux condition on a boundary and the curl of a field (`AimRelativisticSurface`), atomic energies in a family of regions (`AimAtomicEnergy`), the quantum metric and Berry curvature of finite orbital sets (`AimQuantumMetric`), join and meet formulas of a point-based geometric algebra (`AimLengyelRGA`); all seven come from the 2.0 line, and no approval of that line carries over |
 | `Headline*` | Forms found by the headline review (weaker hypotheses, combined statements), Maxwell with external sources given in advance, and the rounded H2 model end to end; originals unchanged |
 
 ## Optional certificates
