@@ -43,7 +43,7 @@ Date: 2026-12-06. Reviewed: standalone capstone page build (`check_scorecard.wls
 - **Scope:** the page is realigned to the 1.11.0 message. Every surface type and every selector requirement (S1 to S6) is named; the surfaces are listed best first with the meaning of "best" stated; the action–surface pairings are said not to choose the atom, and "selects Surface C" is corrected to "gives the Gordon surface". Where the page gives the Pauli and Gordon surfaces as separate rows or results, it now says whether they coincide there (coordinator's note of 2026-12-11).
 - **Classification:** content and framing (a definitions paragraph and table, a paragraph on the Pauli and Gordon surfaces, a note under the scorecard, a remark after the three-level comparison; the opening loses "cleanly", "capstone" is dropped, and several statements are reworded).
 - **Baseline:** `sha256: 10c3264ab69f434d6b5c93b01a7e64726a8a9a0d195911d5787cda55598ba8df` (the page at commit 56981f8).
-- **New page:** `site/articles/research-oneelec-surfaces.html`, `sha256: dbba70ca598e4c9fb95eaa15cdac45f68b43fb81ea45751c5fc9b389ddd3088e`.
+- **New page:** `site/articles/research-oneelec-surfaces.html`, `sha256: 9b5433973309d2968bf528944c39ce719cc9c4208e772967af47fba7f95b3f50`.
 - **Review:** the full reviews of this realignment are recorded in the sections "Full review (2026-12-11)" that follow it, when there are any. The status in `site.json` is for the coordinator to set at merge.
 - **Author's checks (not independent):** the page parses under `xml.etree.ElementTree`; `python3 tools/build_site.py --preview` reports 0 problems; the numeric tokens of the visible text, with code-like names masked, show none removed or changed, and added only numerals of the new text (the conditions "= 0", the fractions ½ and ¼ and "2 s_full" of the definitions table; the section numbers 1, 2, 3, 5, 7 and 9; the exponents and the coefficient 2 of M = c²/(E + 2c² − V); the factor 2M; the orbital labels 1s₁/₂ and 2p₃/₂; "M > 0"; the indices of γ⁵ = iγ⁰γ¹γ²γ³ and I₄ = g₀g₁g₂g₃); the join check found 0 genuine joins (its one flag is the file name `check_scorecard.wls`); every permuted table was compared cell by cell with the old table, so that qualifiers such as "(ring)" and "(axial)" stay with their cells; no `Surface [A-Z]` (other than the title word), `Selector S[1-6]`, `QTAIM`, "centre", "magnetisation" or "polarisation" remains. A second comparison, on the text nodes with all tags removed (so that numerals inside MathML are included), gives the same result.
 
@@ -191,3 +191,15 @@ The relation P = M V_Cp with M = c²/(E + 2c² − V) > 0 is derived in section 
 - **Round f3:** PASS, with no finding. The reader found each of the fifteen dispositions right, among them the number corrections (10⁵c₀ against `100000 * cCodata` and the 1e5 keys; the five residuals 6.9 × 10⁻⁴¹ against the data, 6.91 to 6.94 × 10⁻⁴¹; z₀ = −0.002121 bohr), the modulus row, the energy-mixing and witness wording, the Gauss balance, J₅, the rotor domain, the repeller and the index, the boost defect and the protocol identifiers, and the author's reasons for not changing the scored C5 entry of the large-component surface and for not correcting the trial spinor.
 - **What the reader could not check:** reruns of the scorecard script, the C17 solver and the sign script; the six linked pages that were not inlined (the build's link check finds all targets and anchors; its preview reports 0 problems); the page hash.
 - **Open:** the tilted-field witness (the three printed tilted-field numbers need a corrected trial spinor and a rerun; the Pauli field was never computed there) and the scoring of the relational large-component form (a decision on the scorecard); both are for the coordinator.
+
+---
+
+## Number corrections (2026-12-11)
+
+Three corrections change a printed number. They make the page agree with its own data, the coordinator approved them, and they are in a commit of their own:
+
+- the label of the spinless-limit calculation, 10³c₀, becomes 10⁵c₀ in three places (the section-3 sentence, the caption and the last column heading of the transport table): the run used `100000 * cCodata` (the C7 block of `check_scorecard.wls`), and the keys of `scorecard.json` read 10^5 and 1e5; the six printed residuals are those of that run;
+- z₀ = −0.002122 bohr (section 8) becomes −0.002121: the source value is −0.00212146863862039, and the prediction table of the page prints −0.002121;
+- five transport residuals printed as 7.0 × 10⁻⁴¹ become 6.9 × 10⁻⁴¹, as the data give them (6.9386, 6.9386, 6.9148, 6.9269 and 6.9269 × 10⁻⁴¹ in `scorecard.json`, C6 transport, `rel_diff`); the sixth, 7.8 × 10⁻⁴¹ (7.766 × 10⁻⁴¹), was right.
+
+No measured value changed. These are the only numerals of the page that the Codex round changed.
