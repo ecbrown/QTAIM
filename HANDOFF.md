@@ -4600,3 +4600,44 @@ The parts, in order:
    the action stationary under variations of the J0 surface?").
 
 Then the combined statement for the maintainer's approval and an independent review.
+
+## Part 12: The 1.12.0 plan
+
+Adopted by the maintainer on 2026-12-11 ("add those recommendations to 1.12") from an independent review of the
+candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the record and its inputs are in
+`build/review-packages/plan-1.12/`, which git ignores). In order, best first; items 1, 2 and 3 can run in parallel.
+
+1. **State identification beyond DIRAC.** OpenMolcas, Dalton, LSDalton, PySCF and CP2K first, then the rest of the
+   order in STATE.md and QC_INTEGRATION_ROADMAP.md, in parallel by program. Each verifier writes a receipt and checks
+   the density against the native solver state at independent probes (the roadmap's evidence chain). Which programs
+   already have archived cases and forks decides the schedule beyond the first five.
+
+2. **Speed of the Wolfram reference.** Compile the hot loops with parallelization inside one kernel; parallel
+   subkernels would use license seats. Settle it with a benchmark that shows the speedup and unchanged results.
+
+3. **Atom-centered densities beyond the seeded search.** Surface brackets for basin integration in the bit-identical
+   form (the cartoon predicts the bisection path, the full density checks the interval's ends, exact bisection
+   resumes), and a public density-approximation interface. The exact density stays the check, and nothing claims
+   completeness. Test the weak cases: tetrahedrane, Li2's non-nuclear attractor and further non-nuclear attractors.
+
+4. **The Bader (1990) concordance.** Chapter 8 first (`concordance/bader-1990-ch08.md`), then outward to the chapter
+   5 material it relies on and to section 8.5. A master document in the repository; a manual chapter after its
+   independent review; site pages only after a passed review. Allow several verdict tags per item (many are both
+   "added hypothesis" and "depends on a choice"). Commit the numerical checks in Wolfram Language (the sign check of
+   (8.265)).
+
+5. **Ports from the research code** (the delocalization and localization indices, the spinor evaluators, the
+   noise-atom flag, two saved worktree patches): only what is finished, validated against Multiwfn and critic2, and
+   reviewed (AGENTS.md); the rest waits.
+
+6. **The remaining Python tools** (37 files, about 15,500 lines): ported to C17 or Wolfram Language as background
+   work, chosen by impact, each with a parity test.
+
+7. **The open-system integrator** (dev-1.8.0-open) and dev/integrator: only after findings F1 to F4, and F5 and F6,
+   are fixed with tests that reproduce each counterexample, and an independent recheck passes on more than the toy
+   model it pins.
+
+8. **The chemical geometric algebra beyond the surface law** (HANDOFF Part 11): later, after the surface-law program,
+   and internal research until derived and reviewed.
+
+9. **The 72-molecule utility benchmark** stays iceboxed (maintainer).

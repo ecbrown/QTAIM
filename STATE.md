@@ -8,9 +8,8 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 
 1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
 verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
-full suites, NUC and Mac, docs, tag and push on a go. To 1.12: QC programs after DIRAC, item 4 beyond the seeded
-search, the indices, spinor and noise-atom ports, worktree patches, 𝒢_chem beyond the surface law, a Bader (1990)
-concordance (chapter 8 under way).
+full suites, NUC and Mac, docs, tag and push on a go. 1.12.0: the plan in [HANDOFF.md, Part
+12](HANDOFF.md#part-12-the-1120-plan) (adopted 2026-12-11).
 
 ## Open
 
