@@ -4240,14 +4240,14 @@ brings in 𝒢_AIM.
 ### What geometric algebra adds
 
 - **Distinct square roots of −1.** In F = E + icB the i is the pseudoscalar I; in the Dirac equation it is the
-  bivector Iσ₃ = γ₂γ₁ (Hestenes). Complex arithmetic merges them; Clifford algebra keeps them apart.
-- **The boundary condition becomes a choice of grade** (Surfaces S, A, M and C); dyadic AIM can only pose n·∇ρ.
-- **Spin–orbit torque at the surface.** The antisymmetric surface stress survives as a spin flux, an open-atom
-  spin–orbit torque that a symmetric Belinfante dyadic sets to zero.
-- **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its grade-0 part goes negative.
-- **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M bijection is lossless. It adds what
-  dyadics cannot hold and makes hidden choices explicit. The same page's split verdict records what 𝒢_chem cannot
-  rescue: an indefinite action, or an overdetermined surface.
+  bivector Iσ₃ = γ₂γ₁ (Hestenes). Complex arithmetic merges them; Clifford algebra keeps them apart. - **The boundary
+  condition becomes a choice of grade** (the J0 surface, the modulus surface, the scalar-density surface and the
+  Gordon surface; codes A, M, S, C on the research pages); dyadic AIM can only pose n·∇ρ. - **Spin–orbit torque at
+  the surface.** The antisymmetric surface stress survives as a spin flux, an open-atom spin–orbit torque that a
+  symmetric Belinfante dyadic sets to zero. - **Positivity.** |ψψ̃| stays ≥ 0 inside Klein horizons, where its
+  grade-0 part goes negative. - **The limit.** For what a dyadic represents correctly, 𝒢 adds nothing; the B_M
+  bijection is lossless. It adds what dyadics cannot hold and makes hidden choices explicit. The same page's split
+  verdict records what 𝒢_chem cannot rescue: an indefinite action, or an overdetermined surface.
 
 ### Maintainer feedback (2026-12-11)
 
@@ -4370,7 +4370,7 @@ no scalar part: ℒ → e^(2ε)ℒ, zero on shell at every order, and real-ampli
 variations do: the passed page research-dirac-surfaces finds P·n = 0 from β-weighted changes and from eliminating the
 small component (not re-derived here). In the field sector F² = E² − B² + 2I E·B: grade 0 is the bulk Lagrangian, and
 grade 4, the Pontryagin density, is a total divergence, a gauge-dependent surface term that dyadic AIM does not see.
-The selector is not forced; stated criteria single one out (C1–C7 give Surface A on the passed page
+The selector is not forced; stated criteria single one out (the criteria C1–C7 give the J0 surface on the passed page
 research-oneelec-surfaces). The partition is unique for a Morse gradient selector (A, S or M); C is not a gradient
 flow, and research-dirac-transport shows where its surfaces stop being integrable.
 
@@ -4404,12 +4404,12 @@ gradient-basin rule or select the frame. Candidate postulate (now E9): atoms are
 number density in the nuclear rest frame. Given the state, with coverage and a complete flow, that partition is
 unique up to measure zero; under the stated component-convergence assumptions the gradients converge and the
 zero-flux relations pass to the limit c → ∞, but convergence of the basin partitions is not proved. Of the candidate
-surfaces only A uses the electron number density that enters the Maxwell source: ψ̄ψ (S) and |J| (M) source nothing,
-and P·n (C) is not the gradient of a density. To prove before adopting it: uniqueness of the frame (fixed nuclei;
-moving nuclei need the relational frame), Morse genericity of J0 and its behavior at nuclear cusps, and whether
-Schwinger's action with a moving lateral surface reproduces this partition or merely tolerates it. Adopting it would
-turn the J0 default (E2, approved 2026-12-04 as a default, not a law) into a postulate with a stated reason: the
-maintainer's decision.
+surfaces only the J0 surface uses the electron number density that enters the Maxwell source: ψ̄ψ (the scalar-density
+surface) and |J| (the modulus surface) source nothing, and P·n (the Gordon surface) is not the gradient of a density.
+To prove before adopting it: uniqueness of the frame (fixed nuclei; moving nuclei need the relational frame), Morse
+genericity of J0 and its behavior at nuclear cusps, and whether Schwinger's action with a moving lateral surface
+reproduces this partition or merely tolerates it. Adopting it would turn the J0 default (E2, approved 2026-12-04 as a
+default, not a law) into a postulate with a stated reason: the maintainer's decision.
 
 ### The AIM story retold (maintainer and agent, 2026-12-11)
 
