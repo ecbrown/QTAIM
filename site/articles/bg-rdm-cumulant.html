@@ -1,17 +1,18 @@
-<title>Units, Reduced Density Matrices (ρ, ρ₂, ρ_xc), and Cumulant Modes · QTAIM</title>
+<title>Units, Reduced Density Matrices (ρ, ρ₂, ρ_xc), and Cumulant Modes · AIM</title>
 <meta name="description" content="Reference derivations connecting the N-electron Hamiltonian H = T + V to spinless 1- and 2-particle reduced density matrices, with explicit complex conjugation, cumulant modes, and population covariance."/>
 <main class="article">
 <header class="art-head">
   <div class="eyebrow">Background · Quantum Chemistry Foundations</div>
   <h1>How do reduced density matrices (<math><mi>ρ</mi><mo>,</mo><msub><mi>ρ</mi><mn>2</mn></msub><mo>,</mo><msub><mi>ρ</mi><mtext>xc</mtext></msub></math>) and cumulant modes compress <math><mrow><mn>3</mn><mi>N</mi></mrow></math> coordinates to 3D?</h1>
   <p class="lede">How does an <math><mi>N</mi></math>-electron wavefunction <math><mi>Ψ</mi></math> in <math><mrow><mn>3</mn><mi>N</mi></mrow></math> coordinates reduce to 3D and 6D real-space integrals?
-    While ℒ<sub>chem</sub> governs the action, and an atom is the open subsystem defined by zero flux of the density gradient across its boundary surfaces, chemists evaluate stationary
+    A quantum-chemistry calculation supplies the state, and the fields of an analysis of atoms in molecules (AIM) are reductions of it: the electron density, the pair density and the exchange–correlation cumulant. Chemists evaluate stationary
     energies through the Born–Oppenheimer Hamiltonian <math><mrow><msub><mover><mi>H</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>=</mo><mover><mi>T</mi><mo>^</mo></mover><mo>+</mo><msub><mover><mi>V</mi><mo>^</mo></mover><mtext>BO</mtext></msub></mrow></math>,
-    whose one- and two-electron terms depend strictly on <math><msub><mi>γ</mi><mn>1</mn></msub></math> and <math><msub><mi>ρ</mi><mn>2</mn></msub></math>.</p>
+    whose one- and two-electron terms depend strictly on <math><msub><mi>γ</mi><mn>1</mn></msub></math> and <math><msub><mi>ρ</mi><mn>2</mn></msub></math>.
+    These fields do not choose the atoms. The <a href="../glossary/#selector">selector field</a> determines them, and the atomic properties of section 3 are integrals of the reduced fields over the atoms.</p>
 </header>
 
 <section class="prose-sec">
-  <h2>1. Gaussian atomic units and the Lagrangian–Hamiltonian bridge</h2>
+  <h2>1. Gaussian atomic units, and the Hamiltonian from the Lagrangian</h2>
   <p>Throughout this site we work in Hartree atomic units (<math><mrow><mi>ℏ</mi><mo>=</mo><msub><mi>m</mi><mi>e</mi></msub><mo>=</mo><mi>e</mi><mo>=</mo><mn>4</mn><mi>π</mi><msub><mi>ε</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow></math>, speed of light <math><mrow><mi>c</mi><mo>=</mo><mn>1</mn><mo>/</mo><mi>α</mi><mo>≈</mo><mn>137.036</mn></mrow></math>), with electromagnetic fields in Gaussian normalization so <math><mi>𝐄</mi></math> and <math><mi>𝐁</mi></math> share the same unit and electrostatic field energy density reads <math><mrow><msup><mrow><mo>|</mo><mi>𝐄</mi><mo>|</mo></mrow><mn>2</mn></msup><mo>/</mo><mo>(</mo><mn>8</mn><mi>π</mi><mo>)</mo></mrow></math>.
     From the space-integrated Born–Oppenheimer Lagrangian <math><mrow><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>∫</mo><msub><mi>ℒ</mi><mtext>BO</mtext></msub><mspace width="0.1em"/><mi>d</mi><mi>V</mi><mo>=</mo><mo>∫</mo><mi>d</mi><mi>τ</mi><mspace width="0.1em"/><mo>(</mo><mi>i</mi><mo>/</mo><mn>2</mn><mo>)</mo><mo>(</mo><msup><mi>Ψ</mi><mo>*</mo></msup><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>−</mo><mo>(</mo><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mi>Ψ</mi><mo>)</mo><mo>−</mo><mo>⟨</mo><mi>Ψ</mi><mo>|</mo><mover><mi>T</mi><mo>^</mo></mover><mo>+</mo><msub><mover><mi>V</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>|</mo><mi>Ψ</mi><mo>⟩</mo></mrow></math>,
     Legendre transformation (<math><mrow><mi>H</mi><mo>=</mo><mo>∫</mo><mi>d</mi><mi>τ</mi><mspace width="0.1em"/><mo>(</mo><msub><mi>Π</mi><mi>Ψ</mi></msub><msub><mo>∂</mo><mi>t</mi></msub><mi>Ψ</mi><mo>+</mo><msub><mi>Π</mi><msup><mi>Ψ</mi><mo>*</mo></msup></msub><msub><mo>∂</mo><mi>t</mi></msub><msup><mi>Ψ</mi><mo>*</mo></msup><mo>)</mo><mo>−</mo><msub><mi>L</mi><mtext>BO</mtext></msub><mo>=</mo><mo>⟨</mo><mi>Ψ</mi><mo>|</mo><msub><mover><mi>H</mi><mo>^</mo></mover><mtext>BO</mtext></msub><mo>|</mo><mi>Ψ</mi><mo>⟩</mo></mrow></math>) immediately gives the familiar electronic Hamiltonian:</p>
@@ -83,11 +84,11 @@
   </div>
 
   <p>(Note: if modes are formed from complex orbitals via <math><mrow><msub><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo><mo>=</mo><msubsup><mi>ψ</mi><mi>i</mi><mo>*</mo></msubsup><mo>(</mo><mi>𝐫</mi><mo>)</mo><msub><mi>ψ</mi><mi>j</mi></msub><mo>(</mo><mi>𝐫</mi><mo>)</mo></mrow></math>, where <math><mrow><msub><mi>f</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>=</mo><msubsup><mi>f</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup></mrow></math>, each mode field contracts with its own complex conjugate <math><mrow><msubsup><mi>𝐄</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup><mo>⋅</mo><msub><mi>𝐄</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mrow><mo>|</mo><msub><mi>𝐄</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>|</mo></mrow><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow></math>.)
-    Integrating <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> over basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> and <math><msub><mi>Ω</mi><mi>B</mi></msub></math> defines the cumulant localization index
+    Integrating <math><msub><mi>ρ</mi><mtext>xc</mtext></msub></math> over the basins <math><msub><mi>Ω</mi><mi>A</mi></msub></math> and <math><msub><mi>Ω</mi><mi>B</mi></msub></math> of two atoms defines the cumulant localization index
     <math><mrow><msub><mi>λ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>)</mo><mo>=</mo><mo>−</mo><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>A</mi></msub></mrow></msub><msub><mi>ρ</mi><mtext>xc</mtext></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><msub><mi>N</mi><mi>A</mi></msub><mo>−</mo><mtext>Var</mtext><mo>(</mo><msub><mover><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>)</mo></mrow></math>
     and delocalization index (for <math><mrow><mi>A</mi><mo>≠</mo><mi>B</mi></mrow></math>)
     <math><mrow><msub><mi>δ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><mo>−</mo><mn>2</mn><msub><mo>∬</mo><mrow><msub><mi>Ω</mi><mi>A</mi></msub><mo>×</mo><msub><mi>Ω</mi><mi>B</mi></msub></mrow></msub><msub><mi>ρ</mi><mtext>xc</mtext></msub><mspace width="0.1em"/><mi>d</mi><msub><mi>V</mi><mn>1</mn></msub><mi>d</mi><msub><mi>V</mi><mn>2</mn></msub><mo>=</mo><mo>−</mo><mn>2</mn><mspace width="0.1em"/><mtext>Cov</mtext><mo>(</mo><msub><mover><mi>N</mi><mo>^</mo></mover><mi>A</mi></msub><mo>,</mo><msub><mover><mi>N</mi><mo>^</mo></mover><mi>B</mi></msub><mo>)</mo></mrow></math>,
-    summing identically to <math><mrow><msub><mi>λ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><msub><mi>δ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msub><mi>N</mi><mi>A</mi></msub></mrow></math>.</p>
+    summing identically to <math><mrow><msub><mi>λ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>)</mo><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mo>∑</mo><mrow><mi>B</mi><mo>≠</mo><mi>A</mi></mrow></msub><msub><mi>δ</mi><mtext>cum</mtext></msub><mo>(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>)</mo><mo>=</mo><msub><mi>N</mi><mi>A</mi></msub></mrow></math>. The sum rule holds for any partition of space into regions; the atoms are the partition that the selector field gives.</p>
 </section>
 
 <section class="refs">
@@ -100,7 +101,7 @@
 </section>
 
 <footer class="art-foot">
-  <span>QTAIM · Background</span>
+  <span>AIM · Background</span>
   <span><a href="../background/">All Background</a> · <a href="../introduction/">Introduction</a></span>
 </footer>
 </main>

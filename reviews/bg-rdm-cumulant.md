@@ -30,3 +30,12 @@ stated as the condition that defines an atom as an open subsystem. The banner it
 Reviewed independently on 2026-12-05 (reviews/site-zeroflux2-2026-12-05.md): passed with the changes named there. The
 review covers the sentences this text round changed (the citations in them checked against the research code’s
 records, not the primary texts), not the page’s other statements, numbers or citations.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-rdm-cumulant.html`, sha256 `199ba4a7c9549e0c9f9f7422ead9c2f452927302f9a6f0d2d54258bf9e633381`.
+- **Class:** content and framing (lede rewritten; one claim added in section 3).
+- **What changed:** Lede: the sentence that made zero flux of the density gradient define the atom is replaced by the statements that a quantum-chemistry calculation supplies the state, that the fields (density, pair density, exchange-correlation cumulant) are reductions of it, that the fields do not choose the atoms, that the selector field determines them, and that the atomic properties of section 3 are integrals of the reduced fields over the atoms. Section 1 heading: "bridge" replaced by "the Hamiltonian from the Lagrangian". Section 3: the basins of two atoms; one added sentence that the sum rule holds for any partition of space into regions and that the atoms are the partition the selector field gives (checked by hand: with the total N fixed, the sum over B of Cov(N_A, N_B) is zero, which gives the sum rule for any partition). No equation or number changed. Title suffix and footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to section 3; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
