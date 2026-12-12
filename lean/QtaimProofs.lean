@@ -91,6 +91,7 @@ import QtaimProofs.OpenAtomTransport
 import QtaimProofs.JointMovingBalance
 import QtaimProofs.OpenAtomAction
 import QtaimProofs.OpenAtomSchwinger
+import QtaimProofs.OpenAtomLaplacian
 import QtaimProofs.OpenAtomOneDim
 import QtaimProofs.OpenAtomVirial
 import QtaimProofs.OpenAtomExample
@@ -157,3 +158,5 @@ import QtaimProofs.SurfaceLawAtom
 import QtaimProofs.SurfaceLawLevel
 import QtaimProofs.SurfaceLawSpiral
 import QtaimProofs.SurfaceLawDetermining
+
+import QtaimProofs.Gchem

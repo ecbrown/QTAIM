@@ -235,8 +235,8 @@ def registerIds (text : String) : List String :=
     | _ => none
 
 def minHeadlines : Nat := 10
--- STANDARD.md 1.4: 10 to 40 headline statements
-def maxHeadlines : Nat := 40
+-- STANDARD.md 1.5: 10 to 80 headline statements
+def maxHeadlines : Nat := 80
 
 structure Entry where
   name : Name
