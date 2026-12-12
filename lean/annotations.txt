@@ -9682,3 +9682,81 @@ plain: Let the index i0 carry gamma0 (the matrix at i0 equals gamma0, which squa
 assumes: Continuous real potentials and a continuous variation chi; a once continuously differentiable spinor field; the matrix at i0 equal to gamma0; gamma0 gamma0 = 1.
 register: B4, C1, F1
 not: As for the module: no electromagnetic action, so no Gauss law; no Dirac equation; no atom. That a selector must follow this source is the selector postulate (E9), not proved.
+
+@module QtaimProofs.SurfaceLawConserved
+register: F1, F5, S3
+assumes: Space of positive dimension where a statement says so; a field once continuously differentiable, bounded and Lipschitz on all of space (Tame), with zero divergence; for the stationary current, the Dirac equation in atomic units at every point of one time, a density with zero time derivative there, and a tame current.
+not: That any actual flow is tame: bounded Lipschitz fields exclude point nuclei and unbounded currents (F1, F5); that the current of any actual stationary state is tame or meets the hypotheses; that a selector must be a gradient flow (the other parts of the surface law). The measure-preserving statement for a complete flow that is not tame is a hypothesis (volume_basin_eq_zero_of_measurePreserving), not derived. In dimension zero the statement is false (volume_basin_ne_zero_of_dim_zero).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Egorov's theorem, Liouville and volume-preserving flows. Mathlib has Egorov's theorem (MeasureTheory.tendstoUniformlyOn_of_ae_tendsto); it is not used, because the sets of points that stay in a ball from a given time on increase to the set of points that converge, and continuity of a measure from below for arbitrary sets (Monotone.measure_iUnion) finishes the argument. Also used from Mathlib: measure-preserving maps (MeasurePreserving.measure_preimage), the measure of closed thickenings (tendsto_measure_cthickening_of_isClosed) and is_const_of_deriv_eq_zero. Mathlib has Liouville's theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for approximation of real numbers (Liouville numbers); none concerns flows or volume, and no statement that a divergence-free flow preserves volume was found. This repository supplies its integral form (BasinInt.hasDerivAt_integral_comp_flow), from which preservation follows here.
+claim: A divergence-free tame flow preserves volume, so no point has a basin of positive volume, and a selector with such a flow and countably many attractors has atoms of volume zero that cannot cover space.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and this repository's BasinInt modules; nothing copied)
+
+## QtaimProofs.SurfaceLaw.measure_setOf_tendsto_eq_zero
+plain: Let a sequence of maps each preserve a measure, let a point carry no mass, and let some closed ball about it have finite measure. Then the set of points whose images under the maps converge to that point has measure zero.
+assumes: A metric space with a measure for which open sets are measurable; each map measure preserving; the point of mass zero; a closed ball of finite measure about it.
+register: none
+not: Nothing about flows or fields; no measurability of the set of convergent points is assumed or needed. Egorov's theorem is not used.
+
+## QtaimProofs.SurfaceLaw.integral_comp_flow_eq_of_divg_eq_zero
+plain: Supporting: for a tame field with zero divergence, the integral of any integrable function composed with the flow does not depend on the time (Liouville's theorem in integral form).
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_le
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has volume at most that of the set.
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_eq
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has the same volume as the set.
+
+## QtaimProofs.SurfaceLaw.measurePreserving_flow
+plain: The flow of a tame field with zero divergence preserves volume at every time: Lebesgue measure is carried to itself by each map of the flow.
+assumes: A field once continuously differentiable, bounded and Lipschitz on all of space, with zero divergence at every point.
+register: F1, F5
+not: That the flow of an actual current is tame. Tameness gives the flow for all times; no derivative of the flow in its starting point is used.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero_of_measurePreserving
+plain: Let a field be once continuously differentiable on space of positive dimension, and let a family of maps take each point along the solution from it for non-negative times and preserve volume. Then the basin of every point has volume zero.
+assumes: A once continuously differentiable field; positive dimension; maps that follow the solutions for non-negative times; volume preserved by each map at non-negative times.
+register: F1
+not: That the preservation holds: it is a hypothesis here (volume_basin_eq_zero derives it from zero divergence for tame fields). Nothing about which field a selector uses.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero
+plain: For a tame field (once continuously differentiable, bounded, Lipschitz) with zero divergence on space of positive dimension, the basin of every point has volume zero: a conserved flow has no attractor with a basin of positive volume.
+assumes: A tame field with zero divergence at every point; positive dimension.
+register: F1, F5
+not: That any actual current is tame; dimension zero, where the statement is false. The consequences for selectors are volume_selector_basin_eq_zero and not_partition_of_divg_eq_zero.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_basin
+plain: Supporting: for a tame field with zero divergence in positive dimension, it is not true that almost every point lies in the basin of one of countably many points.
+
+## QtaimProofs.SurfaceLaw.volume_selector_basin_eq_zero
+plain: For a selector in three-space whose flow at a state is tame and has zero divergence, every atom at that state (the basin of the attractor with any index) has volume zero.
+assumes: A selector in three-space; a tame flow at the state with zero divergence at every point; any index set.
+register: F1, F5
+not: That any actual selector has a divergence-free flow; which field a selector should use; the gradient of a density is not divergence-free in general, and nothing is said about it.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_selector_basin
+plain: Supporting: for a selector in three-space whose flow at a state is tame and has zero divergence and whose attractors are countably many, it is not true that almost every point lies in an atom.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_divg_eq_zero
+plain: A selector in three-space whose flow at a state is tame and has zero divergence, with countably many attractors, does not satisfy the partition requirement of the selector structure (property S3) at that state: the covering clause fails, because the atoms, the basins of the attractors, have volume zero.
+assumes: A selector in three-space; countably many attractors; the flow at the state is tame and divergence-free.
+register: F1, F5, S3
+not: That any actual selector has a divergence-free flow; which field a selector should use; that the other clauses of the partition requirement hold or fail (only the covering clause is shown to fail).
+
+## QtaimProofs.SurfaceLaw.volume_basin_ne_zero_of_dim_zero
+plain: In dimension zero there is a tame field with zero divergence whose basin of the single point has positive volume: the hypothesis of positive dimension in volume_basin_eq_zero cannot be dropped.
+assumes: Dimension zero, where space is one point.
+register: none
+not: Anything in positive dimension.
+
+## QtaimProofs.SurfaceLaw.divg_current_eq_zero_of_stationary
+plain: For a once continuously differentiable Dirac field that satisfies the Dirac equation in atomic units at every point of one time, and whose density psi-dagger psi has zero time derivative there, the divergence of the current c psi-dagger alpha psi is zero at that time.
+assumes: Hermitian matrices alpha and beta; the Dirac equation at every point of the time; a time-independent density at that time.
+register: C1, E6, F1
+not: That the field is a stationary state of a Hamiltonian (only the vanishing of the time derivative of the density at the time is used); that the current is bounded or Lipschitz.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_stationary_current
+plain: Let a selector in three-space have, at a state, a flow equal to the current of a Dirac field at one time, where the field solves the Dirac equation at every point of that time and its density has zero time derivative there (as for a stationary state), let that flow be tame, and let the attractors be countably many. Then the selector does not satisfy the partition requirement at that state: the covering clause fails. Equivalently, such a tame current is not the flow of a selector with countably many attractors whose atoms partition space.
+assumes: A once continuously differentiable Dirac field; the Dirac equation at every point of the time; zero time derivative of the density there; a tame current; countably many attractors.
+register: C1, E6, F1, F5, S3
+not: That the current of any actual stationary state is tame or satisfies the hypotheses; that the density of an actual stationary state is shown to have zero time derivative here (it is the hypothesis); that any selector uses a current.
