@@ -93,3 +93,12 @@ All links fetched 2026-12-04, HTTP 200, free to read: OpenStax Calculus Vol. 1 s
 - Replacement HTML was checked only for XML parsing, not rendered; the added MathML writes primes without the inner `<mrow>` the page uses, so look at them after applying.
 - No Firefox or Safari, no physical touch device (touch was emulated), no screen-reader or print check.
 - Contrast was judged by eye, not measured. TikZ figures were inspected as rendered, not recompiled.
+
+## Realignment (2026-12-11)
+
+- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Page after the realignment:** `site/articles/bg-calc-sums.html`, sha256 `1155b4a0afcbfbd84c035ae72ffd9a39478339f2c9c6c195d21a0cb84cc231a6`.
+- **Class:** content and framing (introductory paragraph; one sentence added to section 10; wording of several sentences).
+- **What changed:** Introductory paragraph: the audience sentence made plain and one sentence added (the population of an atom in a molecule is the integral of the electron density over a region, which the series builds for the hydrogen atom; pointer to the glossary entry on atomic population). Typographic quotation marks became italics; "Why the shape?" and "Our question for this page" became statements; "The area has nowhere to hide", "certainly" and "a special gift" replaced by plain wording; section 7 retitled "The Error of a Sum"; "pretence" and "Neighbouring" became American spellings; one sentence added to section 10 (part 3 turns the same integral into the population of a region of space). No equation, table value or number changed. Title suffix and footer: AIM.
+- **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to part 3; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
+- **Codex findings received:** none.
