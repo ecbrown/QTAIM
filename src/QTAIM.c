@@ -2099,7 +2099,10 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(const qtaim_wfn *wfn, const int32_t
     }
     for (int32_t k = 0; k < n_group; ++k) {
         double ex = gauss[k] - shift;
-        gauss[k] = ex > 700.0 ? 0.0 : exp(-ex);
+        /* A term below e^-60 (9e-27) of the nearest primitive's factor is dropped: with polynomial factors and
+         * coefficients of ordinary size it lies below the last bit of the sum. On the 13 test wavefunctions every basin
+         * result (rc, flags, N, G, K, L) is unchanged bit for bit (A/B against the e^-700 cut, 2026-12-11). */
+        gauss[k] = ex > 60.0 ? 0.0 : exp(-ex);
     }
     for (int32_t mu = 0; mu < nao; ++mu) {
         /* The sums stay in registers: stores to the AO block might alias gauss[], so the compiler would reload them. */
