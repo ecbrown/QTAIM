@@ -1,9 +1,9 @@
 # Independent Review: `essay-bader-woodward-hoffmann` ("Did Richard Bader’s 1962 symmetry rule anticipate the Woodward–Hoffmann rules?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
-- **Page:** `site/articles/essay-bader-woodward-hoffmann.html`, sha256 `3fc95e91929901f224b124c3cde84eef49f87fb81a92d38d73318841b8603ea2` (the bytes to be reviewed).
+- **Page:** `site/articles/essay-bader-woodward-hoffmann.html`, sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `e9077206cdbfff880ec96d1958f81f6647cf9aa65f984dd975b01826a5e0bf8c`.
 - **Section:** the Essays section (`site.json` section `essays`).
 
@@ -42,20 +42,41 @@
 
 Not checked by that round: the section 7.3 account of Bader (1990) and the recollections of Bader's 2011 autobiography (the texts were not supplied; the [read] tags rest on the realigning agents' reading); full primary texts of several 1960 to 1979 papers (metadata and abstracts were verified); the FCI vectors and transition densities (PySCF was not available); the energies underlying the finite-difference curvature (not retained in h4.json); continuous state tracking along the cut.
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS (round 2).
+- **Page read by the final round:** sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** The PySCF and FCI calculations were not rerun (numbers were recomputed from the saved h4.json only); the site build and the XML parse were not run by the reviewer; full texts of the cited papers other than the two Bader excerpts (metadata and abstracts only).
+
+### Round 1: FAIL (page sha256 `3fc95e91929901f224b124c3cde84eef49f87fb81a92d38d73318841b8603ea2`)
+
+The reviewer found the mathematics and the recomputable numbers correct; its two blocking findings concern the [read] tags, which it could not check because the texts were not in the package, and one minor finding concerns a unit spelling.
+
+- 1 [blocking] Bader (1990), section 7.3, is tagged [read] but the text is not supplied, so the tag cannot be verified. Disposition: Rejected. The realigning agent checked the page's summary of section 7.3 against the maintainer's local scan of the book (end of section 7.3, printed pages 287 and 288): it approximates the vibrationally induced relaxation of the density by the transition density of the lowest excited state of the appropriate symmetry, takes the displacement with the smallest energy increase, and cites the unimolecular dissociations and transition-state complexes. The tag stays; the excerpt is supplied in the next round.
+- 2 [blocking] Bader (2011), the autobiography, is tagged [read] but the text is not supplied, so the tag cannot be verified. Disposition: Rejected. Checked against the maintainer's local copy (page 12433): the 1962 paper is called chemistry's first symmetry rule, presents an orbital correlation diagram from reactants through the transition state to products, an allowed reaction generating a new low-lying excited state by the noncrossing rule, the forbidden case lacking it, and the model was likened to a second-order Jahn-Teller effect. The tag stays; the excerpt is supplied in the next round.
+- 3 [minor] "ångström" is not American spelling. Disposition: Applied. Changed to "angstrom" in the text and in the label of the energy figure.
+
+### Round 2: PASS (page sha256 `fe50c23b1b60928d6c3f225dfcfe20ccb843f3ac0fe6212378597e31eba3f169`)
+
+With the two excerpts of the local texts in the package, the reviewer found the mathematics, the recomputed numbers and the two Bader attributions correct; one minor provenance remark remained.
+
+- 1 [minor] The raw FCI artifacts (run logs, CI vectors, wavefunction files) are not in the bundle, so the calculation cannot be rerun independently. Disposition: Not applied. The page does not claim to supply them. The saved output `h4.json` and the scripts are in the package; the CI vectors and run logs were not kept (the record already says that the energies behind the curvature estimate are not in the saved output). Nothing to change on the page.
+
 ## Numbers
 
 No result is changed. The word "January" is removed; "1962", "1965" and the other dates are unchanged. Two numerals are added only as notation: "singlet 1" is repeated in a new sentence, and the subscript 0n labels the transition density. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
 
 ## Open items
 
-- The round-1 changes are not yet reviewed.
-- The [read] tags on Bader (1990) section 7.3 and Bader's 2011 autobiography rest on a reading the reviewer cannot repeat unless the texts are supplied.
+- The changes that follow the Codex round-1 findings were not reviewed by Codex; the Wolfram AI read the page with them applied (round 2: PASS).
+- The [read] tags on Bader (1990) section 7.3 and Bader's 2011 autobiography were checked by the realigning agent against the maintainer's local copies; the package carries the two excerpts, so the Gemini recheck can repeat the check.
 - The FCI numbers rest on PySCF 2.15.0 scripts and output kept outside the repository (`build/handoff/essay-bwh/`); the energies behind the curvature estimate are not in the saved output.
 
 ## Mechanical checks, on the committed bytes
 
 - The page parses as XML inside the builder's `<article-source>` wrapper, and a preview build of the page reports no problem.
-- 3 of 5 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged).
+- 4 of 5 inline drawings differ from the snapshot's (labels, wording or spelling; the plotted data are unchanged).
 - The numeric tokens of the visible text equal the snapshot's, except as listed under Numbers.
 - No exclamation mark, backtick, `mathvariant="bold"`, comment, local path, quotation mark or `wall` in the page; American spelling checked by script.
 - Space and join checks (a letter or punctuation mark touching an inline tag; punctuation running into the next word): no new join.
@@ -65,7 +86,8 @@ No result is changed. The word "January" is removed; "1962", "1965" and the othe
 The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
 - `build/handoff/essay-bwh/` (not tracked by Git): `h4.py`, `h4_ag.py`, `h4.json`, `page.py`.
+- Excerpts, in the review package, of the maintainer's local copies of Bader (1990), end of section 7.3 (printed pages 287 and 288), and Bader (2011), page 12433.
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
