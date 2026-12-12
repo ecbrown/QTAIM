@@ -9,9 +9,15 @@
    provenance record against the checkpoint, and writes a receipt. The default tolerance is 1e-15 and may be set up
    to 1e-12.
 
-   Exit status: 0 for PASS or PASS-LIMITED, 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
+   Exit status: 0 for PASS, 3 for PASS-LIMITED (the matrices agree; a record is absent or in another readable form, and
+   the output names it), 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
 
-   This script supersedes tools/dirac_mp2_state.py: the verdict under its rule is "verdict_strict" in the receipt.
+   This script supersedes tools/dirac_mp2_state.py: the verdict under its rule is "verdict_strict" in the receipt. The
+   default verdict differs in one input class. A WFX whose provenance lists no c1_column_to_native_mo (an older export)
+   is refused by the Python script; here the comparison uses the native map, the clause is "unrecorded", and the verdict
+   is PASS-LIMITED when the matrices agree. The agreement of the full matrix under the native map is supporting
+   evidence that the export used that map, not a proof: a density that is invariant under the permutation of its columns
+   would agree under another map as well.
    It takes one license seat; see wolfram/run_seat_guarded_wolfram.sh. *)
 
 args = If[Length[$ScriptCommandLine] >= 2, Rest[$ScriptCommandLine],
@@ -21,12 +27,14 @@ args = Select[args, !StringStartsQ[#, "--"] &];
 If[Length[args] < 3,
   WriteString["stderr", "usage: VerifyDiracMP2State.wls <libqtaim> <checkpoint.h5> <wfx> [<receipt.json>] [--tolerance=<x>]\n"];
   Exit[1]];
-tolerance = With[{t = Select[flags, StringStartsQ[#, "--tolerance="] &]},
-  If[t === {}, 1.*^-15, ToExpression[StringReplace[First[t], "--tolerance=" -> ""]]]];
 srcDir = DirectoryName[ExpandFileName[$InputFileName], 3];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]];
+tolerance = With[{t = Select[flags, StringStartsQ[#, "--tolerance="] &]},
+  If[t === {}, 1.*^-15, QTAIMDirac`qtaimDiracParseNumber[StringReplace[First[t], "--tolerance=" -> ""]]]];
+If[!(NumberQ[tolerance] && tolerance > 0),
+  WriteString["stderr", "the tolerance must be a positive decimal number such as 1e-12\n"]; Exit[1]];
 
 loadInfo = QTAIMC`qtaimCLoadLibrary[args[[1]]];
 If[!(AssociationQ[loadInfo] && loadInfo["status"] === "loaded"),
@@ -39,4 +47,4 @@ If[Length[args] >= 4, QTAIMDirac`qtaimDiracWriteReceipt[args[[4]], receipt]];
 Print["MP2: ", receipt["verdict"], " (strict ", receipt["verdict_strict"], ")"];
 Print["  max abs difference ", Lookup[receipt["numbers"], "max_abs_difference", "n/a"]];
 Scan[If[#["status"] =!= "pass", Print["  clause ", #["name"], ": ", #["status"], " ", #["detail"]]] &, receipt["clauses"]];
-Exit[If[MemberQ[{"PASS", "PASS-LIMITED"}, receipt["verdict"]], 0, 2]];
+Exit[Switch[receipt["verdict"], "PASS", 0, "PASS-LIMITED", 3, _, 2]];

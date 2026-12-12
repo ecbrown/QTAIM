@@ -16,6 +16,18 @@
  * verifiers in tools/ (dirac_cosci_state.py, dirac_mp2_state.py, dirac_ccsdg_lambda_state.py): there "limit" and
  * "unrecorded" clauses count as the refusal that each Python verifier made, and clauses it never tested are ignored.
  *
+ * PASS-LIMITED is not PASS. The matrices agree and every clause that was evaluated holds; what is missing is a record
+ * of how a file was produced or labeled, or the record is in a form that the Python verifier did not read: the
+ * provenance of a COSCI WFX (wfx_provenance_names_requested_state), the column map of an MP2 or CCSDG WFX
+ * (provenance_c1_map_equals_native), the export flags of a CCSDG checkpoint that predates them (native_export_flags),
+ * the model tag and the basis order of a newer CCSDG WFX (wfx_model_is_4c_dhf, wfx_basis_order), and the white space of
+ * the density_basis text (native_density_basis_text). These six clauses are the only ones that may be "limit" or
+ * "unrecorded": any other clause with such a status counts as "fail", so the clauses that compare the matrices, their
+ * Hermiticity and trace, the electron count, the convergence and the rejection of the SCF reference are always decided,
+ * and a matrix that differs cannot give PASS-LIMITED. What a PASS-LIMITED receipt does not show is the producer's own
+ * statement of the pairing; the evidence for it is the agreement of the matrices. A gate that needs every clause must test
+ * for the verdict "PASS" exactly: the scripts in wolfram/verifiers exit with status 0 for PASS only and 3 for PASS-LIMITED.
+ *
  * The scripts in wolfram/verifiers/ load QTAIM.wl, QTAIMC.wl and then this file.
  *
  * SPDX-License-Identifier: MIT
@@ -28,7 +40,8 @@ qtaimDiracLibrary::usage = "qtaimDiracLibrary[] gives the identity of the libqta
 qtaimDiracClearCache::usage = "qtaimDiracClearCache[] empties the HDF5 datasets that the readers keep between calls. Call it between cases.";
 qtaimDiracHDF5::usage = "qtaimDiracHDF5[file, dataset] reads one dataset of an HDF5 file as Import gives it, or Missing[\"NoDataset\", dataset]. The result is kept until qtaimDiracClearCache[].";
 qtaimDiracSection::usage = "qtaimDiracSection[text, tag] gives the text between <tag> and </tag> when both occur exactly once, in that order, and Missing otherwise.";
-qtaimDiracReals::usage = "qtaimDiracReals[string] reads the whitespace-separated numbers of a WFX block, with D or E exponents, as a packed list of machine reals, or $Failed when a token is not a finite number.";
+qtaimDiracReals::usage = "qtaimDiracReals[string] reads the whitespace-separated numbers of a WFX block, with D or E exponents, as a packed list of machine reals, or $Failed when the text holds any character that a decimal number does not or a token that is not a finite number.";
+qtaimDiracParseNumber::usage = "qtaimDiracParseNumber[string] reads a decimal number such as 1e-12, 2.5E-3 or 0.001 as a machine real and gives $Failed for anything else. The string is evaluated only after it has matched the pattern of a decimal number with an exponent of at most four digits.";
 qtaimDiracKRDMBlock::usage = "qtaimDiracKRDMBlock[text] reads the single <KRDM Block> of the <Kramers State Specific Spinor 1-RDMs> section of a WFX text: an Association with \"ok\" -> True, \"ordinal\", \"kind\", \"dimension\", \"re\" and \"im\" (n x n arrays), or \"ok\" -> False and a \"reason\".";
 qtaimDiracVerdict::usage = "qtaimDiracVerdict[clauses, strict] gives the verdict that the clauses imply under the rule in the header of QTAIMDirac.wl.";
 qtaimDiracWriteReceipt::usage = "qtaimDiracWriteReceipt[path, receipt] writes a receipt as JSON, keys in the order of the receipt, creating the directory if needed, and returns the path. NaN and infinite numbers are written as strings, a Missing as null.";
@@ -119,8 +132,18 @@ wfxInteger[text_String, tag_String] := Module[{s = qtaimDiracSection[text, tag],
 
 whiteQ[s_String] := StringMatchQ[s, RegularExpression["\\s*"]];
 
+(* a decimal number given on a command line: digits, an optional point and an optional exponent of at most four digits;
+   the string is evaluated only after it has matched this pattern *)
+qtaimDiracParseNumber[s_String] := Module[{t = StringTrim[s], v},
+  If[!StringMatchQ[t, RegularExpression["[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]{1,4})?"]], Return[$Failed, Module]];
+  v = Quiet[Check[N[ToExpression[StringReplace[t, RegularExpression["[eE]"] -> "*^"]]], $Failed]];
+  If[NumberQ[v] && realQ[v], v, $Failed]
+];
+
 qtaimDiracReals[s_String] := Module[{t, r},
   t = StringReplace[s, RegularExpression["(?<=[0-9.])[DdEe](?=[+-]?[0-9])"] -> "E"];
+  (* only the characters of a decimal number reach the table reader: no letter but an exponent mark, no operator *)
+  If[StringContainsQ[t, RegularExpression["[^0-9E+.\\s-]"]], Return[$Failed, Module]];
   r = Quiet[Check[Flatten[ImportString[t, "Table"]], $Failed]];
   If[!ListQ[r] || !AllTrue[r, NumberQ], Return[$Failed, Module]];
   r = Developer`ToPackedArray[N[r]];
@@ -175,9 +198,15 @@ wfxKeyValues[s_] := If[!StringQ[s], <||>,
 cl[name_String, status_String, class_String, detail_ : Null, strictAs_String : "fail", inStrict_ : True] :=
   <|"name" -> name, "status" -> status, "class" -> class, "detail" -> detail, "in_strict" -> inStrict, "strict_as" -> strictAs|>;
 
+(* the only clauses that may be "limit" or "unrecorded": records of how a file was produced or labeled. Any other clause
+   with one of these statuses counts as a failure, so that the clauses that compare the matrices cannot be limited. *)
+$limitable = {"wfx_provenance_names_requested_state", "provenance_c1_map_equals_native", "native_density_basis_text",
+  "native_export_flags", "wfx_model_is_4c_dhf", "wfx_basis_order"};
+
 effectiveStatus[c_Association, strict_] := Module[{s = c["status"]},
   Which[
     strict && !TrueQ[c["in_strict"]], "ignored",
+    MemberQ[{"limit", "unrecorded"}, s] && !MemberQ[$limitable, c["name"]], "fail",
     strict && MemberQ[{"limit", "unrecorded"}, s], c["strict_as"],
     True, s]
 ];

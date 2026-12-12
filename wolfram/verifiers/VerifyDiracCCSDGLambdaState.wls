@@ -11,9 +11,12 @@
 
    Both WFX export forms are read: the older four-component form (Model 4C-DHF, a two-line provenance) and the newer
    form with a JSON provenance (Model CCSDG, also for X2C, spin-free and Levy-Leblond files). Checkpoints that
-   predate the lambda_export flags are read too, and the receipt records that the flags are absent.
+   predate the lambda_export flags are read too, and the receipt records that the flags are absent. The Python script
+   refuses each of these. Here each is a clause of status "limit" or "unrecorded": the verdict is PASS-LIMITED when the
+   matrices agree and every other clause holds, and "verdict_strict" is the Python script's verdict (UNSUPPORTED).
 
-   Exit status: 0 for PASS or PASS-LIMITED, 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
+   Exit status: 0 for PASS, 3 for PASS-LIMITED (the matrices agree; a record is absent or in another readable form, and
+   the output names it), 2 for FAIL, UNSUPPORTED or NOT-RUN, 1 for a usage error.
 
    This script supersedes tools/dirac_ccsdg_lambda_state.py: the verdict under its rule is "verdict_strict" in the
    receipt. It takes one license seat; see wolfram/run_seat_guarded_wolfram.sh. *)
@@ -25,12 +28,14 @@ args = Select[args, !StringStartsQ[#, "--"] &];
 If[Length[args] < 3,
   WriteString["stderr", "usage: VerifyDiracCCSDGLambdaState.wls <libqtaim> <checkpoint.h5> <wfx> [<receipt.json>] [--tolerance=<x>]\n"];
   Exit[1]];
-tolerance = With[{t = Select[flags, StringStartsQ[#, "--tolerance="] &]},
-  If[t === {}, 1.*^-12, ToExpression[StringReplace[First[t], "--tolerance=" -> ""]]]];
 srcDir = DirectoryName[ExpandFileName[$InputFileName], 3];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIM.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMC.wl"}]];
 Get[FileNameJoin[{srcDir, "wolfram", "QTAIMDirac.wl"}]];
+tolerance = With[{t = Select[flags, StringStartsQ[#, "--tolerance="] &]},
+  If[t === {}, 1.*^-12, QTAIMDirac`qtaimDiracParseNumber[StringReplace[First[t], "--tolerance=" -> ""]]]];
+If[!(NumberQ[tolerance] && tolerance > 0),
+  WriteString["stderr", "the tolerance must be a positive decimal number such as 1e-12\n"]; Exit[1]];
 
 loadInfo = QTAIMC`qtaimCLoadLibrary[args[[1]]];
 If[!(AssociationQ[loadInfo] && loadInfo["status"] === "loaded"),
@@ -43,4 +48,4 @@ If[Length[args] >= 4, QTAIMDirac`qtaimDiracWriteReceipt[args[[4]], receipt]];
 Print["CCSDG Lambda: ", receipt["verdict"], " (strict ", receipt["verdict_strict"], ")"];
 Print["  max abs difference ", Lookup[receipt["numbers"], "max_abs_difference", "n/a"]];
 Scan[If[#["status"] =!= "pass", Print["  clause ", #["name"], ": ", #["status"], " ", #["detail"]]] &, receipt["clauses"]];
-Exit[If[MemberQ[{"PASS", "PASS-LIMITED"}, receipt["verdict"]], 0, 2]];
+Exit[Switch[receipt["verdict"], "PASS", 0, "PASS-LIMITED", 3, _, 2]];
