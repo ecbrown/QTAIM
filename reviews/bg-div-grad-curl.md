@@ -42,7 +42,7 @@ The reviewer matched the numbers of section 9 (the half-space population, G and 
 
 ## Spelling pass (2026-12-11, after the full review)
 
-Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched. The three figures of the page are outlines: each was recompiled from its TeX source (`site/figures/bg-div-grad-curl/dgc-*.tex`) and reproduces the committed SVG byte for byte, and the TeX text has no British spelling.
+Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 3 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched. The three figures of the page are outlines: each was recompiled from its TeX source (`site/figures/bg-div-grad-curl/dgc-*.tex`) and reproduces the committed SVG byte for byte, and the TeX text has no British spelling.
 
 ## Numbers
 
