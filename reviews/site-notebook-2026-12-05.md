@@ -21,10 +21,10 @@ The first pass's required magnetic-field spin conditions are in `cdb0578`, as gi
 
 ## The added link line
 
-"An interactive web page on the same toy model is published at https://ericcbrown.com/QTAIM/research-toy-lchem/."
+"An interactive web page on the same toy model is published at https://<site address>/QTAIM/research-toy-lchem/." (The host name of the site is written <site address> in this record; it is the address in `site.json`.)
 PASS. It is accurate: the page runs the C toy of the same model, which the notebook's tests compare against. The
 address was checked on this machine only: its web server (name resolved to 127.0.0.1) answers 200 with the bytes of
-`docs/research-toy-lchem/index.html` on master `ecdf295`, and `site.local.json` gives `https://ericcbrown.com/QTAIM/`
+`docs/research-toy-lchem/index.html` on master `ecdf295`, and `site.local.json` gives `https://<site address>/QTAIM/`
 as the site address. Not checked from outside.
 
 Recommended, not required:
