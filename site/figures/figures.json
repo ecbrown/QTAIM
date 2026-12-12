@@ -476,9 +476,9 @@
   {
    "name": "research-heavy-hydride-surfaces-cseries",
    "page": "research-heavy-hydride-surfaces",
-   "sha256": "cb9cee06dbdd7e2568bbd1a201fcd75cabf60c0cba1ef180c68519917f012f21",
-   "original_aria": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
-   "label": "Log-log plot of the magnitude of the Surface A to Surface C axial interatomic-surface shift against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "sha256": "905e8cde65201111cd99f3c9a4f26e364b42722d5d45dfd712527073d647f621",
+   "original_aria": "Log-log plot of the magnitude of the axial interatomic-surface shift from the J0 surface to the Gordon surface against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
+   "label": "Log-log plot of the magnitude of the axial interatomic-surface shift from the J0 surface to the Gordon surface against the speed of light c for TlH and LiH at k = 1, 2, 4 and 8 times physical c, with dashed inverse-square reference lines",
    "style": "",
    "tex": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.tex",
    "svg": "site/figures/research-heavy-hydride-surfaces/research-heavy-hydride-surfaces-cseries.svg",
