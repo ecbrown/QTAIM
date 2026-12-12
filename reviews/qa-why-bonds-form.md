@@ -1,7 +1,7 @@
 # Independent Review: `qa-why-bonds-form` ("Why do chemical bonds form?")
 
-- **Reviewer:** none yet. This record was prepared by the AI agent (Claude) that realigned the page; preparing it is not a review.
-- **Status:** in-review; full review pending: Gemini, after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 1 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/qa-why-bonds-form.html`, sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `59c64f6f0f09cfdb220c5655ed1b9ef0c1b9cd382808744b2f23746322a20e21`.
@@ -29,6 +29,20 @@
 - R7a, R8, R9, R10 (maxima near the nuclei; frozen and optimized 1s forces; Feynman's proposal; units of the first moment). Applied without new numbers.
 - R11 (Berlin partition: last-digit errors of the point-wise quadrature; the table values change). OPEN (number change).
 
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (round 1).
+- **Page read by the final round:** sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`.
+- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **The reviewer could not check:** Execution of the generators, PySCF or libqtaim; the bibliographic details of Hellmann's 1937 book; the behavior of later library releases (the page states that its values were not recomputed); the open items R3, R4, R5, R7 and R11 of the earlier review of 2026-12-04, which change numbers and which the reviewer did not take up.
+
+### Round 1: PASS (page sha256 `e43a848784a62c0086ee6a336e34af2fe738cbe78e2aa1b4672eed2548065d9f`)
+
+The reviewer re-derived the Hellmann-Feynman step, the Berlin partition, the coordinate-scaling and virial relations and the Ruedenberg decomposition by hand, matched every printed number of the main tables and the integral-identity pairs to bonds.json and maps.json, and checked the attributions to Bader against the supplied excerpts of sections 6.3 and 7.5 and the library history excerpt; two minor findings concerned provenance and one citation.
+
+- 1 [minor] The computation sentence should point to the generators and outputs in build/handoff/bonds-fg-2026-12-04/ (bonds.json, maps.json) and to the exported wavefunction files in that folder. Disposition: Rejected. The folder is an untracked working directory that no reader of the site can open, and a page links to no private place. The sentence already gives what the rules ask of a page: the programs and their versions (PySCF 2.15, libqtaim 1.5.0) and the method. The location of the working files is stated in the record, under Open items and Material. Whether the data of this page are published with it is for the maintainer to decide.
+- 2 [minor] The reference to Hellmann's book (Deuticke, Leipzig, 1937) carries only the tag [record]; the package has no scan or bibliographic proof, so the page should add "(bibliographic details not supplied in the page bundle)". Disposition: Rejected. The tag [record] already says that the page rests on the bibliographic record of the book and not on a reading of it. What the reviewer's package lacked is a fact about the review, not about the page, and a page does not describe its review package. The bibliographic check of this reference is left to the Gemini recheck.
+
 ## Numbers
 
 None added or removed. Notation (the superscript of J⁰, subscripts, section numbers) is not counted as a number.
@@ -36,7 +50,8 @@ None added or removed. Notation (the superscript of J⁰, subscripts, section nu
 ## Open items
 
 - R3, R4, R5, R7 (table of extra points) and R11 of the earlier review change numbers and were not applied under the rule that a realignment changes none; the page cannot pass review until they are applied or the maintainer accepts the differences.
-- The numbers come from `build/handoff/bonds-fg-2026-12-04/` (untracked), computed with PySCF 2.15 and libqtaim 1.5.0.
+- The numbers come from `build/handoff/bonds-fg-2026-12-04/` (untracked), computed with PySCF 2.15 and libqtaim 1.5.0. Whether to publish `bonds.json` and `maps.json` with the page is for the maintainer to decide.
+- The Wolfram AI reviewer matched the printed integral-identity pairs (−0.17329 and −0.17334 for H₂⁺, −0.21161 and −0.21170 for H₂) to the scan values in `maps.json`, but it did not take up R4, which concerns the reference atom of the second value of each pair. R4 stays open.
 
 ## Mechanical checks, on the committed bytes
 
@@ -51,7 +66,8 @@ None added or removed. Notation (the superscript of J⁰, subscripts, section nu
 The old page, the new page, their difference, the earlier records and outputs, the rules, the glossary, the prompt and the sources below, in one folder per page (kept by the realigning agent; the data are not in the repository).
 
 - `build/handoff/bonds-fg-2026-12-04/` (not tracked by Git): `bonds.py`, `bonds.json`, `bonds.log`, `maps.py`, `maps.json`, `maps.log`, `maps_lib.py`, `page1.py`, `page1_lib.py`, `text1.py`, `common.py`, `htm.py`, and `wfn/` with the exported wavefunctions; the six heat-map PNGs are in `site/assets/qa-why-bonds-form/`.
+- Excerpts of Bader (1990), sections 6.3 and 7.5 (from the maintainer's local scan), and of the library history (release 1.5.0 and the integrators), in the package of the Wolfram AI review.
 
 ## Not verified
 
-Nothing in this record has been checked by an independent reviewer. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
