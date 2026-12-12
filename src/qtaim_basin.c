@@ -1090,8 +1090,8 @@ static double qtaim_ray_step(const qtaim_basin_field *fd, const double dir[3], d
         const double *c = k < fd->n_attr ? &fd->attr_xyz[3 * k] : &fd->center_xyz[3 * (k - fd->n_attr)];
         double far2 = 0.0, near2 = 0.0;
         for (int q = 0; q < 3; ++q) {
-            double u = c[q] - fd->origin[q], v = u - r * dir[q];
-            far2 += u * u;
+            double du = c[q] - fd->origin[q], v = du - r * dir[q];
+            far2 += du * du;
             near2 += v * v;
         }
         if (far2 > 36.0) {

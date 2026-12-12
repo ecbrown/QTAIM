@@ -1188,8 +1188,8 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
     static const double axes[6][3] = {{1.0, 0.0, 0.0}, {-1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, 1.0}, {0.0, 0.0, -1.0}};
     double *dir = (double *)malloc((size_t)(3 * n_dir) * sizeof(double));
     double *w = (double *)malloc((size_t)n_ang * sizeof(double));
-    int32_t *near = (int32_t *)malloc((size_t)(n_pair + 1) * sizeof(int32_t));
-    double *near_d = (double *)malloc((size_t)(n_pair + 1) * sizeof(double));
+    int32_t *nbr = (int32_t *)malloc((size_t)(n_pair + 1) * sizeof(int32_t)); /* not "near": a windows.h macro */
+    double *nbr_d = (double *)malloc((size_t)(n_pair + 1) * sizeof(double));
     qtaim_int n = 0;
     for (int32_t A = 0; A < nat; ++A) n += (qtaim_int)(c->n_node[A] - 2) * n_dir;
     v->n = n;
@@ -1198,11 +1198,11 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
     v->grad = (double *)malloc((size_t)(3 * n) * sizeof(double));
     v->status = (int32_t *)malloc((size_t)n * sizeof(int32_t));
     v->oom = (char *)calloc((size_t)n + 1, 1);
-    if (!dir || !w || !near || !near_d || !v->x || !v->rho || !v->grad || !v->status || !v->oom) {
+    if (!dir || !w || !nbr || !nbr_d || !v->x || !v->rho || !v->grad || !v->status || !v->oom) {
         free(dir);
         free(w);
-        free(near);
-        free(near_d);
+        free(nbr);
+        free(nbr_d);
         qtaim_cart_valid_free(v);
         return QTAIM_ERR_NOMEM;
     }
@@ -1218,20 +1218,20 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
                                   (c->xyz[3 * B + 1] - c->xyz[3 * A + 1]) * (c->xyz[3 * B + 1] - c->xyz[3 * A + 1]) +
                                   (c->xyz[3 * B + 2] - c->xyz[3 * A + 2]) * (c->xyz[3 * B + 2] - c->xyz[3 * A + 2]));
             int32_t p = (m < n_pair) ? m : n_pair - 1;
-            if (m == n_pair && d >= near_d[p]) continue;
-            while (p > 0 && near_d[p - 1] > d) {
-                near_d[p] = near_d[p - 1];
-                near[p] = near[p - 1];
+            if (m == n_pair && d >= nbr_d[p]) continue;
+            while (p > 0 && nbr_d[p - 1] > d) {
+                nbr_d[p] = nbr_d[p - 1];
+                nbr[p] = nbr[p - 1];
                 --p;
             }
-            near_d[p] = d;
-            near[p] = B;
+            nbr_d[p] = d;
+            nbr[p] = B;
             if (m < n_pair) ++m;
         }
         for (int32_t q = 0; q < m; ++q) {
-            const int32_t B = near[q];
+            const int32_t B = nbr[q];
             for (int i = 0; i < 3; ++i) {
-                const double u = (c->xyz[3 * B + i] - c->xyz[3 * A + i]) / near_d[q];
+                const double u = (c->xyz[3 * B + i] - c->xyz[3 * A + i]) / nbr_d[q];
                 dir[3 * (n_ang + 6 + 2 * q) + i] = u;
                 dir[3 * (n_ang + 6 + 2 * q + 1) + i] = -u;
             }
@@ -1246,8 +1246,8 @@ static int32_t qtaim_cart_valid_points(const qtaim_cartoon *c, qtaim_cart_valid 
     }
     free(dir);
     free(w);
-    free(near);
-    free(near_d);
+    free(nbr);
+    free(nbr_d);
     return QTAIM_OK;
 }
 
@@ -1327,12 +1327,12 @@ static void qtaim_cart_zone_lengths(const double *by_bin, double factor, double 
 {
     for (int b = 0; b < QTAIM_CART_NBIN; ++b) {
         double m = 0.0;
-        int near = -1;
-        for (int d = 0; d < QTAIM_CART_NBIN && near < 0; ++d) {
-            if (b - d >= 0 && by_bin[b - d] > 0.0) near = b - d;
-            else if (b + d < QTAIM_CART_NBIN && by_bin[b + d] > 0.0) near = b + d;
+        int b_near = -1;
+        for (int d = 0; d < QTAIM_CART_NBIN && b_near < 0; ++d) {
+            if (b - d >= 0 && by_bin[b - d] > 0.0) b_near = b - d;
+            else if (b + d < QTAIM_CART_NBIN && by_bin[b + d] > 0.0) b_near = b + d;
         }
-        if (near >= 0) m = by_bin[near];
+        if (b_near >= 0) m = by_bin[b_near];
         for (int d = -1; d <= 1; ++d) {
             if (b + d >= 0 && b + d < QTAIM_CART_NBIN) m = fmax(m, by_bin[b + d]);
         }
@@ -1382,13 +1382,13 @@ static int32_t qtaim_cart_trace(const qtaim_cartoon *c, const double x0[3], cons
             if (dd < stop_rad[j]) return j;
             dmin = fmin(dmin, dd);
         }
-        double near = 1e300;
+        double d_near = 1e300;
         for (int32_t a = 0; a < c->n_atoms; ++a) {
             const double dd = sqrt((x[0] - c->xyz[3 * a]) * (x[0] - c->xyz[3 * a]) + (x[1] - c->xyz[3 * a + 1]) * (x[1] - c->xyz[3 * a + 1]) +
                                    (x[2] - c->xyz[3 * a + 2]) * (x[2] - c->xyz[3 * a + 2]));
-            near = fmin(near, dd);
+            d_near = fmin(d_near, dd);
         }
-        if (near > rfar) return -2;
+        if (d_near > rfar) return -2;
         double h = hmax;
         if (nstop > 0) h = fmin(h, 0.1 * dmin);
         h = fmax(h, 1e-7);
