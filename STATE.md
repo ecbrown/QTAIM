@@ -6,10 +6,10 @@ Live status: read it first, update it last, keep it under 100 lines; earlier han
 
 ## Focus
 
-1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law included; the DIRAC state
-verifiers (rest of HANDOFF Part 1); the manual retold selector first; the whole site realigned; then version bump,
-full suites, NUC and Mac, docs, tag and push on a go. 1.12.0: the plan in [HANDOFF.md, Part
-12](HANDOFF.md#part-12-the-1120-plan) (adopted 2026-12-11).
+1.11.0 (maintainer, 2026-12-11): numerics; selector theory with Lean proofs, surface law and 𝒢_chem beyond it
+included (maintainer, 2026-12-11); the DIRAC state verifiers (rest of HANDOFF Part 1); the manual retold selector
+first; the whole site realigned; then version bump, full suites, NUC and Mac, docs, tag and push on a go. 1.12.0: the
+plan in [HANDOFF.md, Part 12](HANDOFF.md#part-12-the-1120-plan) (adopted 2026-12-11).
 
 ## Open
 

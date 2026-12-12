@@ -4637,7 +4637,7 @@ candidate plan by the Wolfram AI (LLMSynthesize through Wolfram AI Access; the r
    are fixed with tests that reproduce each counterexample, and an independent recheck passes on more than the toy
    model it pins.
 
-8. **The chemical geometric algebra beyond the surface law** (HANDOFF Part 11): later, after the surface-law program,
-   and internal research until derived and reviewed.
-
+8. **The chemical geometric algebra beyond the surface law** (HANDOFF Part 11): moved back into 1.11.0 by the
+   maintainer on 2026-12-11 ("add it to 1.11 and get crackin"), with the Lean steps of the chapter 8 concordance that
+   were only argued; internal research until derived and reviewed.
 9. **The 72-molecule utility benchmark** stays iceboxed (maintainer).
