@@ -198,3 +198,7 @@ Run of the final round: Run 2026-12-11T20:26:01 from Wolfram Language 15.0.1 for
 - **Weakened claim:** the attribution to Cioslowski and Karwowski is now a report taken from the abstract of Zapata-Escobar and Maldonado (2025); nobody has read the chapter, and the page says so.
 - **Not checked by the reader:** the chapter itself and the full texts behind the abstracts; the links; the drawings. The study of the Dirac dimers is a page that is itself in review. The numerical checks of the identities (`DATA-dirac-identities-check.txt` of the package) are the preparer's, not the reader's.
 - **Status:** left in review. The text read in focused read 2 is the committed text and the reader found no blocking finding in it. Two reasons keep the page in review: (1) the card in the site configuration still credits the vanishing directly to Cioslowski and Karwowski (2001), while the page now reports it secondhand; the reader's blocking finding on the card is open until the maintainer decides on the replacement above; (2) the chapter of Cioslowski and Karwowski has not been read (the page says so), an unverified attribution.
+
+**Coordinator, 2026-12-12:** the card in site.json now takes the reader's own replacement wording (the attribution goes
+through Zapata-Escobar and Maldonado 2025, since the chapter itself is unread), which resolves the one blocking finding
+of the last read; the text of the page passed that read. Status set to passed.

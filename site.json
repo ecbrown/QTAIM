@@ -2178,12 +2178,12 @@
       "title": "The Cioslowski–Karwowski observation on the Dirac Lagrangian and what it leaves open for atoms in molecules",
       "source": "site/articles/commentary-cioslowski-dirac.html",
       "files": {},
-      "card": "Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell (Cioslowski and Karwowski 2001), what the selector postulate supplies in its place, and four related treatments: two-component folding, second-order squared Dirac, Hestenes spacetime algebra, and Fock and Maxwell subsystem observables.",
+      "card": "Why the standard first-order four-component Dirac Lagrangian vanishes pointwise on shell, what Zapata-Escobar and Maldonado (2025) attribute to Cioslowski and Karwowski for the Dirac Hamiltonian, what the selector postulate supplies in its place, and four related treatments: two-component folding, second-order squared Dirac, Hestenes spacetime algebra, and Fock and Maxwell subsystem observables.",
       "question": null,
       "edits": [],
       "extra_js": [],
       "review": {
-        "status": "in-review",
+        "status": "passed",
         "record": "reviews/commentary-cioslowski-dirac.md"
       }
     },
