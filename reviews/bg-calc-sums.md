@@ -96,9 +96,18 @@ All links fetched 2026-12-04, HTTP 200, free to read: OpenStax Calculus Vol. 1 s
 
 ## Realignment (2026-12-11)
 
-- **Status:** full review pending: Gemini, after 2026-12-12 20:48 CST (not independently reviewed since the realignment).
+- **Status:** full review by the Wolfram AI done on 2026-12-11 (section "Full review (2026-12-11)" below).
 - **Page after the realignment:** `site/articles/bg-calc-sums.html`, sha256 `1155b4a0afcbfbd84c035ae72ffd9a39478339f2c9c6c195d21a0cb84cc231a6`.
 - **Class:** content and framing (introductory paragraph; one sentence added to section 10; wording of several sentences).
 - **What changed:** Introductory paragraph: the audience sentence made plain and one sentence added (the population of an atom in a molecule is the integral of the electron density over a region, which the series builds for the hydrogen atom; pointer to the glossary entry on atomic population). Typographic quotation marks became italics; "Why the shape?" and "Our question for this page" became statements; "The area has nowhere to hide", "certainly" and "a special gift" replaced by plain wording; section 7 retitled "The Error of a Sum"; "pretence" and "Neighbouring" became American spellings; one sentence added to section 10 (part 3 turns the same integral into the population of a region of space). No equation, table value or number changed. Title suffix and footer: AIM.
 - **Self-checks:** The preview build reports 0 problems. A guard script compared the page with its earlier text: svg, script and style blocks and every math block are identical except as listed under What changed; no number was removed and none was added except the reference to part 3; the page parses as XML; there is no exclamation mark, backtick, bold MathML attribute or quotation mark in the visible text; spelling is American; every ../slug/ link resolves to a page registered in site.json and every glossary anchor exists. These checks are the realigning agent's own and are not an independent review.
 - **Codex findings received:** none.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS (no blocking finding; no finding at all).
+- **Page read by the final round:** `site/articles/bg-calc-sums.html`, sha256 `1155b4a0afcbfbd84c035ae72ffd9a39478339f2c9c6c195d21a0cb84cc231a6`.
+- **What the reviewer saw:** a text rendering of the page with the mathematics as LaTeX, the text diff against the earlier page, this record, the glossary with its anchor ids, a script-resolved list of the page's links, the register of postulates and the rules, the Lean statements where the page cites them, and slim computed data. It saw no HTML, figures or links.
+- **What it could not check:** links (resolved by a script instead), figures, numbers that have no data in the package, books such as Bader (1990), and anything that needs running a command. It is a different model family from the other reviewers and is not infallible; every finding below was judged by the realigning agent.
+- **Findings and dispositions:**
+  - Round 1: No findings. The reviewer reported re-deriving sections 1 to 8 (the radial density, the left, midpoint and right sums and the summation notation, R_n - L_n = (P(b) - P(a)) times the width, the trapping bounds and their gap, the definition of the integral and its three rules, the error orders, and the tail bound with q = 1.21 e^(-2) and the geometric sum), and tracing the tables and quoted values to the data. Nothing to apply. The reviewer could not open the external links (OpenStax, Active Calculus, MIT OpenCourseWare, NIST), the figures, or the interactive sliders. The realignment changed no equation, table value or number on this page, so no Gemini recheck is requested.
