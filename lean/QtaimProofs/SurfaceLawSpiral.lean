@@ -167,8 +167,9 @@ theorem outwardAngle_egg {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1)
   outwardAngle_of_radialAngle (radialAngle_egg he hv hk hr) hf fun _ _ _ => by
     rw [Real.cos_pi_sub]
 
-/-- **The spiral region, pulled back to coordinate space, is admissible for the peak of a Gaussian**: its frontier is
-regular off the two points on the axis. -/
+/-- **The spiral region, pulled back to coordinate space, is admissible for the peak of a Gaussian.** The proof shows
+that its frontier is regular off two points on the axis (`regularAt_egg`, `frontier_profile_axis`), so that the singular
+frontier has zero `(n - 1)`-dimensional Hausdorff measure. -/
 theorem isAdmissible_egg (hn : 2 ≤ n) {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1) {A a k r₀ : ℝ}
     (hA : 0 < A) (ha : 0 < a) (hr : 0 < r₀) :
     IsAdmissible (gauss A a) 0 (WithLp.toLp 2 ⁻¹' egg e k r₀ : Set (Fin n → ℝ)) := by
@@ -218,8 +219,8 @@ theorem volume_diff_egg_pos {e : EuclideanSpace ℝ (Fin n)} (he : ‖e‖ = 1) 
 
 /-- **A constant angle other than a right angle does not determine the atom.** For every Gaussian and every angle
 `α₀` in `[0, π / 2)`, in dimension at least two, there are two bounded admissible regions for its peak that satisfy
-the two-sided angle condition with the constant angle `α₀` and differ in positive volume. The angle zero is the case of
-level surfaces; for a positive angle the regions are the spirals `‖x‖ < r₀ exp (tan α₀ ϑ)`. -/
+the two-sided angle condition with the constant angle `α₀` and differ in positive volume. The proof takes balls for the
+angle zero and, for a positive angle, the spirals `‖x‖ < r₀ exp (tan α₀ ϑ)`. -/
 theorem constant_angle_not_determining (hn : 2 ≤ n) {A a α₀ : ℝ} (hA : 0 < A) (ha : 0 < a) (h0 : 0 ≤ α₀)
     (h1 : α₀ < π / 2) :
     ∃ Ω Ω' : Set (Fin n → ℝ), IsAdmissible (gauss A a) 0 Ω ∧ IsAdmissible (gauss A a) 0 Ω' ∧

@@ -54,8 +54,8 @@ theorem isDefiningAt_ball {ρ : ℝ} {x : E} (hx : ‖x‖ = ρ) :
     rw [not_lt] at hge
     nlinarith [norm_nonneg y]
 
-/-- **A ball has the angle zero.** On the sphere, the gradient of every local defining function of the ball is along
-the radius and points out of the ball. -/
+/-- **A ball has the angle zero.** On the sphere, the gradient of every local defining function of the ball is zero
+or points straight out along the radius: it is a nonnegative multiple of the radial vector. -/
 theorem radialAngle_ball {ρ : ℝ} (hρ : 0 < ρ) : RadialAngle (Metric.ball (0 : E) ρ) (fun _ => 0) := by
   intro x hx g hg
   have hxρ : ‖x‖ = ρ := by
@@ -190,9 +190,10 @@ theorem volume_diff_ball_pos (hn : 1 ≤ n) {ρ₁ ρ₂ : ℝ} (h₁ : 0 < ρ�
       linarith
   exact lt_of_lt_of_le (hU.measure_pos volume hne) (measure_mono hsub)
 
-/-- **Level surfaces do not determine the atom.** For every Gaussian field, two balls about its peak are admissible
-regions that satisfy the two-sided angle condition with angle zero (their boundaries are level surfaces of the field),
-and they differ in positive volume. The dimension is at least one. -/
+/-- **Level surfaces do not determine the atom.** For every Gaussian field there are two bounded regions, admissible
+for its peak, that satisfy the two-sided angle condition with angle zero (the normal is parallel to the gradient) and
+differ in positive volume. The dimension is at least one. The proof takes the balls of radius 1 and 2 about the peak,
+whose boundaries are level surfaces of the field. -/
 theorem level_surface_not_determining {A a : ℝ} (hA : 0 < A) (ha : 0 < a) (hn : 1 ≤ n) :
     ∃ Ω Ω' : Set (Fin n → ℝ), IsAdmissible (gauss A a) 0 Ω ∧ IsAdmissible (gauss A a) 0 Ω' ∧
       Bornology.IsBounded Ω ∧ Bornology.IsBounded Ω' ∧

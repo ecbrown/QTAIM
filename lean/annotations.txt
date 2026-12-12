@@ -11230,7 +11230,7 @@ plain: Supporting: the frontier points of a region that are not regular boundary
 plain: Supporting: a region admissible for the peak a of the field f is open, is the interior of its closure, contains a, has no other peak of f in its closure (peaks in the sense of this repository: critical points at positive density with no direction of positive curvature, which include every maximum with a negative definite Hessian and may include degenerate points), and has a singular frontier of zero (n - 1)-dimensional Hausdorff measure.
 
 ## QtaimProofs.SurfaceLaw.IsAtom
-plain: Supporting: an atom of the peak a of the field f under the boundary condition F is an admissible region at each frontier point of which F holds for the value and gradient of f and the unit outward normal of every local defining function with nonzero gradient, wherever the gradient of f is not zero.
+plain: Supporting: an atom of the peak a of the field f under the boundary condition F is an admissible region such that, at every frontier point, for every local defining function g of the region with nonzero gradient there, if the gradient of f there is not zero then F holds for the value of f, the gradient of f and the unit outward normal of g.
 
 ## QtaimProofs.SurfaceLaw.Determining
 plain: A boundary condition is determining on a class of fields when, for every field of the class and every peak of it, any two atoms of that peak under the condition agree up to a set of volume zero (the uniqueness clause of the surface law).
@@ -11296,7 +11296,7 @@ plain: Supporting: the point of the first coordinate axis at coordinate r has Eu
 plain: Supporting: two concentric Euclidean balls of different positive radii, pulled back to coordinate space, differ in positive volume.
 
 ## QtaimProofs.SurfaceLaw.level_surface_not_determining
-plain: For every Gaussian field there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with angle zero (their frontiers are level surfaces) and differ in positive volume.
+plain: For every Gaussian field there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with angle zero (the normal is parallel to the gradient) and differ in positive volume. The proof takes the balls of radius 1 and 2 about the peak, whose boundaries are level surfaces of the field.
 assumes: A Gaussian A exp(-a ‖x‖^2) with A and a positive; dimension at least one.
 register: none
 not: That these regions are atoms for any particular boundary condition (that needs the condition to prescribe angle zero); anything about angles other than zero.
@@ -11363,7 +11363,7 @@ not: That the two points on the axis are singular (they are, for a positive slop
 
 ## QtaimProofs.SurfaceLaw.twoSidedAngle_egg
 plain: For a positive slope k, the spiral region pulled back to coordinate space satisfies the two-sided angle condition with the constant angle arctan k for every field whose Euclidean gradient is a negative multiple of the radial vector.
-assumes: A unit vector e of Euclidean space with a unit vector orthogonal to it; a positive slope and scale; a radially decreasing field.
+assumes: A unit vector e of Euclidean space with a unit vector orthogonal to it (for a unit vector e, such a vector exists exactly when the dimension is at least two); a positive slope and scale; a radially decreasing field.
 register: none
 not: That the region is admissible (isAdmissible_egg) or an atom.
 
@@ -11374,7 +11374,7 @@ register: none
 not: That an acute outward angle is attainable on a radially decreasing field (it is not; a separate statement of the rigidity answer).
 
 ## QtaimProofs.SurfaceLaw.isAdmissible_egg
-plain: The spiral region pulled back to coordinate space, of positive scale and any slope, is admissible for the peak 0 of a Gaussian in dimension at least two: its singular frontier lies in the two points on the axis.
+plain: The spiral region pulled back to coordinate space, of positive scale and any slope, is admissible for the peak 0 of a Gaussian in dimension at least two. The proof shows that its frontier is regular off two points on the axis, so that the singular frontier has zero (n - 1)-dimensional Hausdorff measure.
 assumes: A unit vector e of Euclidean space; a Gaussian A exp(-a ‖x‖^2) with A and a positive; dimension at least two; positive scale.
 register: none
 not: That the region is an atom under any boundary condition.
@@ -11383,7 +11383,7 @@ not: That the region is an atom under any boundary condition.
 plain: Supporting: two spiral regions of different positive scales, pulled back to coordinate space, differ in positive volume.
 
 ## QtaimProofs.SurfaceLaw.constant_angle_not_determining
-plain: For every Gaussian and every constant angle α0 in [0, pi/2), in dimension at least two, there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with the constant angle α0 and differ in positive volume. The angle zero gives balls; a positive angle gives the spiral regions ‖x‖ < r0 exp(tan(α0) ϑ).
+plain: For every Gaussian and every constant angle α0 in [0, pi/2), in dimension at least two, there are two bounded regions admissible for its peak that satisfy the two-sided angle condition with the constant angle α0 and differ in positive volume. The proof takes balls for the angle zero and, for a positive angle, the spiral regions ‖x‖ < r0 exp(tan(α0) ϑ).
 assumes: A Gaussian A exp(-a ‖x‖^2) with A and a positive; dimension at least two; 0 <= α0 < pi/2.
 register: none
 not: An angle that depends on the field value or the gradient; that these regions are atoms (they are for any boundary condition that prescribes the constant angle, by IsAtom.of_twoSidedAngle); regions with smooth closed frontier (for which no angle in (0, pi/2] is attainable).
@@ -11398,7 +11398,7 @@ page: none
 origin: ours (written for this repository by an AI agent from the recommended statement of the surface-law rigidity answer; nothing copied from outside the repository)
 
 ## QtaimProofs.SurfaceLaw.SurfaceCondition
-plain: Supporting: the hypotheses of the surface law as the answer lists them. The boundary condition F is a relation of a field value, a gradient vector and a normal (local, first order, one scalar field); it prescribes the continuous angle α with values in [0, pi/2] (the fields of AngleCondition); and it is covariant under every linear isometry and two-sided. The structure records covariance and two-sidedness as separate fields, as the answer does. On the domain where the prescription constrains F (positive field value, nonzero gradient, unit normal) they follow from it (PrescribesAngle.covariant_of_unit, PrescribesAngle.twoSided_of_unit); outside that domain they constrain F further. No proof here uses them: every theorem takes AngleCondition.
+plain: Supporting: the hypotheses of the surface law as the answer lists them. The boundary condition F is a relation of a field value, a gradient vector and a normal (local, first order, one scalar field); it prescribes the continuous angle α with values in [0, pi/2] (the fields of AngleCondition); and it is covariant under every linear isometry and two-sided. The structure records covariance and two-sidedness as separate fields, as the answer does. On the domain where the prescription constrains F (positive field value, nonzero gradient, unit normal) they follow from it (PrescribesAngle.covariant_of_unit, PrescribesAngle.twoSided_of_unit); outside that domain they constrain F further. No proof here uses them: the proofs use only the fields of AngleCondition (surface_law_of_angle assumes an AngleCondition and nothing more).
 
 ## QtaimProofs.SurfaceLaw.PrescribesAngle.twoSided_of_unit
 plain: Supporting: a condition that prescribes an angle does not distinguish a unit normal from its opposite, for a positive field value and a nonzero gradient.
@@ -11420,7 +11420,7 @@ plain: Supporting: a boundary condition that prescribes the angle function α pr
 
 ## QtaimProofs.SurfaceLaw.isAtom_ae_eq_basin
 plain: Where the boundary condition is the right angle for a positive field value and a nonzero gradient, every atom of a peak of a tame density agrees, up to a set of volume zero, with the basin of the peak of the gradient flow.
-assumes: A twice continuously differentiable density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density and a tame gradient (once continuously differentiable, bounded and Lipschitz); a region that is an atom, in particular a regular open region with a continuously differentiable frontier off a set of zero (n - 1)-dimensional Hausdorff measure.
+assumes: (The twice continuous differentiability, positivity, decay and countability of critical points serve to give coverage, almost every point ascending to a peak; isAtom_ae_eq_basin_of_cover takes coverage directly.) A twice continuously differentiable density positive almost everywhere, vanishing at infinity, with countably many critical points at positive density and a tame gradient (once continuously differentiable, bounded and Lipschitz); a region that is an atom, in particular a regular open region with a continuously differentiable frontier off a set of zero (n - 1)-dimensional Hausdorff measure.
 register: S3, F4
 not: That an atom exists; that the density is the electron density of any state; regions whose frontier is regular only in a weaker sense than a continuously differentiable surface with nonzero derivative.
 
@@ -11443,7 +11443,7 @@ not: That the right-angle condition is determining (that is zeroFlux_determining
 plain: The right-angle condition is determining on the class of tame densities, in dimension at least one: for every tame density and every peak, any two atoms agree up to a set of volume zero. (That each atom agrees with the basin of the peak is isAtom_ae_eq_basin, which this statement uses.)
 assumes: Dimension at least one; the class of tame densities.
 register: S3, F4
-not: That atoms exist; that a field outside the class has the property.
+not: That atoms exist; that a field outside the class has the property; that other conditions are determining (the rigidity theorems, surface_law and its parts, need dimension at least two).
 
 ## QtaimProofs.SurfaceLaw.surface_law_of_rigid
 plain: The surface law, given rigidity: if a boundary condition prescribes an angle function that is a right angle at every positive field value and gradient length, then for a positive field value and a nonzero gradient it holds for a unit normal exactly when the normal is orthogonal to the gradient, and every atom of a tame density agrees with the basin of its peak up to a set of volume zero.
@@ -11480,6 +11480,7 @@ not: That the frontier of a basin has the stated regularity for any density (tha
 
 ## QtaimProofs.SurfaceLaw.AngleCondition
 plain: Supporting: the hypotheses of the surface law that the proofs use: the boundary condition F prescribes one angle function α (PrescribesAngle), with values in [0, pi/2], that is continuous in the field value and the length of the gradient at positive arguments.
+not: That continuity is necessary (the answer gives a one-point counterexample for a discontinuous angle; it is not formalized here); that any real boundary condition has the assumed form.
 
 ## QtaimProofs.SurfaceLaw.isAtom_ae_eq_basin_of_cover
 plain: Where the boundary condition is the right angle for a positive field value and a nonzero gradient, and a nonnegative field has a tame gradient and has almost every point ascending to a peak, every atom of a peak agrees, up to a set of volume zero, with the basin of the peak.
@@ -12301,7 +12302,7 @@ register: S3, F4
 not: That atoms exist; that any real boundary condition has the assumed form; the Maxwell-source principle, which names the density.
 
 ## QtaimProofs.SurfaceLaw.surface_law
-plain: The surface law as the answer states it: let a boundary condition be local and first order, covariant under rotations and reflections, two-sided, and prescribe one continuous angle function with values in [0, pi/2], in dimension at least two, and let it be determining on a class of fields that contains the Gaussians A exp(-‖x‖^2). Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its peak up to a set of volume zero. The answer asks for every Gaussian A exp(-a ‖x‖^2); the proof uses a = 1, so the hypothesis is the weaker one.
+plain: The surface law as the answer states it: let a boundary condition be local and first order, covariant under rotations and reflections, two-sided, and prescribe one continuous angle function with values in [0, pi/2], in dimension at least two, and let it be determining on a class of fields that contains the Gaussians A exp(-‖x‖^2). Then it is the right angle: for a positive field value, a nonzero gradient and a unit normal it holds exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its peak up to a set of volume zero. The answer asks that the class contain the Gaussians A exp(-a ‖x‖^2) of every width a; this statement asks only for the width a = 1 (every amplitude A), which is a weaker hypothesis on the class.
 assumes: A SurfaceCondition; dimension at least two; a class of fields containing the Gaussians A exp(-‖x‖^2) for every positive A, on which the condition is determining.
 register: S3, F4
 not: That atoms exist; that any real boundary condition has the assumed form; covariance and two-sidedness are carried as hypotheses as in the answer and are not used (surface_law_of_angle does not assume them); the Maxwell-source principle, which names the density.
