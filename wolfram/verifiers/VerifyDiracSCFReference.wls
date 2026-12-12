@@ -21,6 +21,9 @@
 
    Exit status: 0 for a verified reference, 2 for a refusal (FAIL, UNSUPPORTED or NOT-RUN), 1 for a usage error.
 
+   The Kohn-Sham PBE typing and its receipt (schema v3) have run on synthetic fixtures only: no archived case is a PBE
+   reference and no real DIRAC output has met the parser of the native output.
+
    This script supersedes tools/verify_dirac_scf_reference.py. It takes one license seat; see
    wolfram/run_seat_guarded_wolfram.sh. *)
 

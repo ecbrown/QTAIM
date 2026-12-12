@@ -19,6 +19,9 @@
  * NOT-RUN (a file is missing), UNSUPPORTED (the Hamiltonian, picture, layout or functional is outside the verifier),
  * FAIL (a native or a WFX value differs), PASS.
  *
+ * Validation of the typed Kohn-Sham PBE logic: the parser of the native output and the receipts of schema v3 have run on synthetic
+ * fixtures only. No archived case is a Kohn-Sham PBE reference, and no real DIRAC output has met the parser.
+ *
  * Differences from the Python tool, all deliberate:
  *   - The probe points are fixed. The four offsets at each atom, and the three points about the midpoint of atoms 1
  *     and 2, are those of the Python tool; its 64 uniform random points are replaced by the first 64 points of a
@@ -642,6 +645,10 @@ gramScale[occupations_List, q_List] := Max[Total[MapThread[#1 Total[#2^2, {2}] &
    - The absolute difference of the densities at the probes carries no scale in the report, so it is not compared; the
      scaled difference, which divides it by the tolerance at the probe (2e-10 + 2e-11 rho), is: its roundoff is a few
      millionths of the tolerance, and the stacks may differ by a thousandth of it.
+   - The four verdicts (occupations_match, energies_match, rdm_match, density_match) are integers in each report and must be
+     equal. A floor on a real field therefore cannot hide a disagreement about a verdict: if the two stacks decided a
+     tolerance differently, an integer would differ and the agreement clause would fail. The reals are the numbers behind the
+     verdicts, and the floors only say how far two sums in a different order may differ.
    floors holds the floors of the first kind, by field. *)
 $agreementFloor = <|"density_max_scaled" -> 1.*^-3|>;
 $agreementSkipped = {"density_max_abs"};
