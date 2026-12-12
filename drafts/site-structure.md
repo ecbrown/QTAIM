@@ -887,5 +887,6 @@ statements changed on 2026-12-11); the card proposed in part 6 keeps "checked in
 **What it could not check:** it did not run the build or the scripts of part 10; it saw the nine unregistered articles only
 through their first 2400 characters, so the fit of each proposed title and card is checked against the opening only, and the
 spellings of the full files are not verified; it could not verify the commit id `d21cc82` or the repository state beyond the
-inlined files. The final draft differs from the draft as read in the row of part 1 named above, in the header sentence and in
-this subsection.
+inlined files. The final draft differs from the draft as read in the row of part 1 named above, in the card of the action page in part 6 (the
+phrase "stationary under every surface or none" became "the stationarity of the regional action under a change of surface"), in the
+header sentence and in this subsection.
