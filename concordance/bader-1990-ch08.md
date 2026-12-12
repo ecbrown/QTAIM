@@ -710,11 +710,12 @@ atom except through the generators of (8.33)–(8.38) and the classical analogy 
   charge e; "the charge must be replaced by −e" for electrons (p. 410).
 - **(8.229)–(8.230), p. 411 (PDF 423).** m(i/ħ)[Ĥ, r̂] = π̂ (8.229); the atomic average of the momentum π(Ω) =
   m∫_Ω r ∂ρ/∂t dr + ½m∮dS{J_r·n + c.c. − (e/mc)ρ_r**A**·n} (8.230). (8.229) *holds as stated* (rederived:
-  m(i/ħ)[π̂²/2m, r̂] = π̂). (8.230) *holds as stated for every region* with the diamagnetic term of (8.228) in its
-  general-charge sign. For electrons, π̂ = p̂ + (e/c)**A** and the diamagnetic term reads +(e/mc)ρ**A**; I read the
-  sign in (8.230) as the general-charge convention of (8.228) and did not settle whether it is an oversight. A second point:
-  (8.221) and (8.222) as printed give −2(e/mc)ρ_r**A**·n inside the braces for F̂ = m r̂, and (8.230) has half of that, so the ½
-  or the term is misplaced (section 9; not settled).
+  m(i/ħ)[π̂²/2m, r̂] = π̂). (8.230) *holds for every region apart from its diamagnetic term, which has two open points.* The sign:
+  for electrons, π̂ = p̂ + (e/c)**A** and the diamagnetic term reads +(e/mc)ρ**A**; I read the sign printed in (8.230) as
+  the general-charge convention of (8.228) and did not settle whether it is an oversight. The factor: (8.221) to (8.223) and
+  (8.228) as printed, with the charge e of (8.228), give −2(e/mc)ρ_r**A**·n inside the braces for F̂ = m r̂, and (8.230) has half of
+  that. The two agree if the cc of (8.230) is read as acting on the whole bracket, J_r·n − (e/mc)ρ_r**A**·n; the page prints the cc
+  before the diamagnetic term. Not settled (section 9).
 - **(8.231)–(8.238), pp. 411–412 (PDF 423, 426).** (i/ħ)[Ĥ, π̂] = (i/ħ)[V̂ − eφ, p̂] + (i/2mħ)[π̂², π̂] (8.231); the first
   commutator −∇V̂ + e∇φ (8.232); the second, −(e/2mc){π̂×**B** − **B**×π̂} (8.233), evaluated in (8.234)–(8.237) from [π̂_y²,
   π̂_x] = iħ(e/c){π̂_yB_z + B_zπ̂_y} (8.235) and [π̂_z², π̂_x] = −iħ(e/c){π̂_zB_y + B_yπ̂_z} (8.236), which sum to [π̂²,
@@ -1362,7 +1363,7 @@ H₂⁺ in a static field, is in `concordance/h2p-stark-epr.md`. It is not part 
 | (8.265), (8.267), (8.268), p. 420 (PDF 434) | the energy denominator E₀ − E_k gives a negative polarizability; it should be E_k − E₀ (exact check, section 4.7) |
 | (8.141), (8.143), (8.145), (8.149), (8.228) | factors of N are carried inconsistently; consistent with ΔW = NδW (p. 387) |
 | (8.149), p. 391 (PDF 403) | the factor is 1/(2N) where (8.141) and (8.145) give 1/N: δℒ = N⁻¹{dF/dt − ∮dS[(∂S/∂t)ρ_F − ½(J_F·n + c.c.)]}; the extra ½ remains for N = 1 (read on the page image) |
-| (8.161), p. 393 (PDF 405) | (3/2)ζ^{1/2}Ψ should be (3/2)ζ^{3/2}Ψ, because dζ/dε = ζ; the difference vanishes at ε = 0, where the result is used (read on the page image) |
+| (8.161), p. 393 (PDF 405) | (3/2)ζ^{1/2}Ψ should be (3/2)ζ^{3/2}Ψ, because dζ/dε = ζ for the ζ = e^ε of (8.158) (for ζ = 1 + ε, which p. 398 writes for the first-order statement, the exponent would be right, but (8.159) to (8.160) are exact in ε); the difference vanishes at ε = 0, where the result is used (read on the page image) |
 | (8.182), p. 397 (PDF 409) | the sign of the pair-force term: with F̂_{e1e2} as in (8.181) (repulsive, positive) and Γ⁽²⁾ the positive pair density of (E1.3), averaging ΣF̂_{e1ej} gives +2∫dr₂F̂_{e1e2}Γ⁽²⁾, and (8.182) prints −2 (read on the page image) |
 | (8.184), p. 398 (PDF 412) | the sign: (8.147) with F̂ = ε·p̂ and (8.174) give ε·∇_εℰ = −(ε·F/N)/⟨ψ,ψ⟩_Ω, and (8.184) prints the positive form (read on the page image) |
 | (8.275), p. 421 (PDF 433) | the second product Ψ⁽⁰⁾*∇Ψ⁽¹⁾ should be Ψ⁽⁰⁾∇Ψ⁽¹⁾*, as in (8.276): for a real Ψ⁽⁰⁾ and an imaginary Ψ⁽¹⁾ the printed form gives a sum of gradient products where the current needs the difference (read on the page image) |
@@ -1371,7 +1372,7 @@ H₂⁺ in a static field, is in `concordance/h2p-stark-epr.md`. It is not part 
 | (8.171), p. 395 (PDF 407); (8.189), (8.190), p. 399 (PDF 411); (8.191), (8.192), p. 400 (PDF 414) | N bookkeeping. (8.171) carries N where (8.169) does not, so it needs the factor 1/N before it is added to (8.169) for the integrands to combine into the printed stress of (8.172); the unscaled sum differs from (8.172) by the identically divergence-free term (1 − 1/N)(ħ²/4m)(δ_klΔρ − ∂_k∂_lρ), whose flux through a closed surface vanishes, so the integrated equation is unaffected. The first term of (8.189) lacks N. (8.190) is N∂_εℒ, as (8.191) is, and its first term is then −m∫r·∂J/∂t without 1/N. (8.192) lacks N on 𝒱_b. Checked against the page images |
 | the line before (8.186), p. 398 (PDF 412) | (1 + (i/ħ)εr·p̂)Ψ = ζ^{3/2}Ψ(ζr) holds only without the factor ζ^{3/2}: the operator gives Ψ(ζr) to first order. The dropped constant changes ℒ by 3ε times ℒ⁰ (the remark after (8.158), section 4.5) |
 | (8.135), p. 386 (PDF 400) | "+ c.c." appears on the right side only |
-| (8.230), p. 411 (PDF 423) | the sign of the diamagnetic term follows the general charge of (8.228), not the electron charge of (8.226) (open items, section 8 above, item 1); and the term is halved: (8.221) and (8.222) as printed give −2(e/mc)ρ_r**A**·n inside the braces for F̂ = m r̂, where (8.230) prints −(e/mc)ρ_r**A**·n inside ½m{…} (not settled whether the ½ or the term is misplaced) |
+| (8.230), p. 411 (PDF 423) | the sign of the diamagnetic term follows the general charge of (8.228), not the electron charge of (8.226) (open items, section 8 above, item 1); and the term is halved: (8.221) and (8.222) as printed give −2(e/mc)ρ_r**A**·n inside the braces for F̂ = m r̂, where (8.230) prints −(e/mc)ρ_r**A**·n inside ½m{…} (not settled: the ½ or the term may be misplaced, or the cc may be meant to act on the whole bracket, which the typesetting does not show) |
 | p. 376 and the caption of Fig. 8.2, p. 389 | "no contributions from the intervening times", "or from the time-like surface": see (8.137) and (8.142) |
 | (8.250), p. 416 (PDF 430) | the second equality fails in a uniform field (section 4.7) |
 
@@ -1441,7 +1442,35 @@ their hypotheses; the failure of (8.171) is a pointwise bookkeeping slip with no
 citations are narrowed (translating basin, punctured box, stationary current, signed-Jacobian integrals) and the register
 cells follow the declarations; three attributions are corrected ((8.247), (8.279), (8.286)); and the charge source is written
 ρ_ch, J_ch. The findings on style were applied in part: the order of section 9, the list of section 8 and the title were not
-changed. The revised text has not been reviewed again: Codex's quota is exhausted until 2026-12-18 22:23, so a second pass
-cannot run before then.
+changed. Codex has not read the revised text: its quota is exhausted until 2026-12-18 22:23, so a second pass cannot run before then.
+The Wolfram AI read it (next paragraph).
 
-Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (34 findings), applied, not reviewed again (quota until 2026-12-18 22:23).
+Focused read of the revised text (2026-12-11): Wolfram AI, gpt-5.4, text only, the first reader of the text that the transcription check and the
+Codex review changed. Two requests, each with the changes since the second read shown word by word. The first (12 claims) took the seven printed
+errors of sections 4.5 to 4.7 and 9 ((8.202), (8.149), (8.161), (8.182), (8.184), (8.275), (8.230)), their listing in sections 9 and 10, the changed
+verdicts of (8.90) to (8.95), pp. 380 to 381 and (8.169) to (8.172), and the other changes of sections 4.1 to 4.8; it had my readings of the printed
+equations on pp. 374, 375, 380, 381, 388, 390 to 394, 396 to 398, 402, 407 to 409 and 421 (a new file), the earlier transcriptions of pp. 395, 398 to 400, 411, 413, 415
+and 416, the consultation, and the dyadic check with its output. The second (12 claims) took the narrowed claims about the full action and the free
+boundary (sections 1.1, 5.4, 5.6, 5.9, 6.2, 6.4, 6.5), the Lean citations that the Codex review corrected, and the register cells of the changed rows
+of section 7; it had the statements (up to `:=`, no proofs) of 49 Lean theorems, the annotations of the cited names, `POSTULATES.md`, `GAPS.md`,
+HANDOFF Part 11 and the consultation. Result: 12 of 12 claims correct and no finding in the first, 12 of 12 and no finding in the second, VERDICT:
+PASS in both. A third request gave the model twelve derivations from the transcribed equations without the document's conclusions (three of them
+controls whose printed equation is right) and six readings of Lean statements. It derived the corrections of (8.202), (8.149), (8.161), (8.182),
+(8.184) and the factor of the diamagnetic term of (8.230) from the transcribed printed forms, found the three controls consistent, and read the Lean
+statements as this document does (the plus and the minus quarter, the translating basin without a surface term, the existence statement, the
+punctured box, the hypotheses of the two surface-law results). It missed the conjugation of (8.275): its own algebra for the first-order current was
+wrong, and I rederived by hand that for a real Ψ⁽⁰⁾ and an imaginary Ψ⁽¹⁾ the printed combination is a gradient where the current needs the
+difference. It could not show from the transcription that the difference in the unscaled (8.171) is divergence free, which the first request did. A
+fourth request gave it the page images of twelve pages and asked for the printed equations behind the seven items and the equations that they are
+compared with, without my transcription and without hints: its readings of (8.149) (prefactor 1/(2N)), (8.161) (exponent 1/2), (8.182) (−2), (8.184) (positive), (8.202) (no factor ½), (8.275), (8.276) and (8.221) to (8.223)
+agree with mine; it read (8.229) with [Ĥ, r̂²] and dropped the r of the first term of (8.230), and on p. 411 I confirmed that my transcription is right.
+The limits are those of the earlier rounds. The model's recall of subtle errors is weak (8 of 11 planted changes in the control experiment of the
+transcription check, and the miss in (8.275) above); it checked the transcriptions only for agreement with the document, not against the scans; it saw
+Lean statements and annotations, not the Lean sources; and the blind readings of the page images test my transcription, but the model's own misreadings
+show that they are not a second reading of the full pages. After the read I changed three places, which no reader has seen: the row of (8.161) in
+section 9 says that the exponent would be right for ζ = 1 + ε (p. 398), but (8.159) and (8.160) are exact in ε with ζ = e^ε; the item of (8.230) in
+section 4.7 no longer says "holds as stated" next to an open point, and records that the difference of the factor disappears if the cc is read as
+acting on the whole bracket (p. 410 prints (8.228) with the diamagnetic term outside the ½, as (8.221); p. 411 prints the cc before the diamagnetic
+term); and the row of (8.230) in section 9 says so.
+
+Latest reviews (2026-12-11): Wolfram AI second read PASS; Codex CHANGES REQUIRED (34 findings), applied; Wolfram AI focused read of the revised text (gpt-5.4, text only, with a blind round and a blind reading of the page images) PASS, no finding; Codex has not read the revised text (quota until 2026-12-18 22:23).
