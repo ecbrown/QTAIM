@@ -26,3 +26,13 @@
   - Verified all Part-A blocking findings (`A1` `res_fh` virial inclusion & $M = 50000$ $N = 68$ convergence, `A2` Tsogbayar 2009 sole-author citation, `Mu2+..MuT+` internal convergence ladder labelling, and `[read]`/`[abstract]`/`[record]` tags, and `A3` basin closure bounds, 3-curve fixed-midplane vs full Bader $\mathrm{HD}^+$ plot, and $\Gamma$ recoil-filament panel-quadrature `L(\Omega_A)` explanation) plus Part-B items (`B2`, `B4`) are resolved on `4571c1c`, with zero `undefined`/`NaN` in Node DOM checks.
 
 - **Post-Remediation Audit (`rfwb 698e6b2`):** Moved `\tfrac{i}{2}(\Psi^*\dot\Psi - \Psi\dot\Psi^*)` outside `\sum_{a=1}^{3}` in `h2p-nonbo.html` (`L335`, matching `spec/chemical-lagrangian.md` §2.4) and updated `#links` to relative site slugs (`../lchem/`, `../h2p-vibration/`, `../h2p-bo/`, `../h2p-field/`).
+
+## Realignment (2026-12-11)
+
+The page was realigned to the four-step message of release 1.11.0. This round changed names, terms and spelling only: American spelling (centre, colour, labelled, neighbour, tunnelling), and "atoms in molecules" (AIM) for "QTAIM" where it named the method. No claim, number, equation, opening or framing changed.
+
+- Edits: 5 entries in the page's `edits` list in `site.json` (0 earlier, 5 new), applied to `tools/research/web/h2p-nonbo.html` of the research code (rfwb 5b9c3c4; source sha256 `3649e478fcd6ef73fa1e7dddd457b555938e0f37d555f0245b7fa8a66856a1f6`).
+- Edits-list sha256 (compact JSON, UTF-8): `1d413175eb08089f9353c96a65836be6e828cc6e332ba53b094d9c085ca7c44f`.
+- Self-checks (2026-12-11): the preview build from the research source reports 0 problems; the page ran in jsdom before and after without a script error; no number in the rendered text changed; the join check (word or punctuation run into a following word or tag) found 0 new joins.
+- Text that the edits cannot reach: strings that the page loads at run time from its scene data file(s) and from the shared scripts (`rfwb-views.js`, `toy-views.js`). Where those strings carry British spelling or "QTAIM", they are reported to the coordinator; the page text itself has none.
+- Review: quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS.
