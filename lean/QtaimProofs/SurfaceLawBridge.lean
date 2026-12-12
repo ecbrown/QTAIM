@@ -20,7 +20,7 @@ zero flux at each point where it has a defining function. This module proves the
 * `IsDefiningAt.flow_mem_frontier` is the local statement. Let `g` be a defining function at the boundary point `x`
   with a derivative that is not zero, and let the field be tangent to the level set of `g` (zero derivative of `g`
   along the field at nearby frontier points). Then the orbit of `x` stays in the frontier of `Ω` for a short time,
-  in both directions. Only continuous differentiability of `g` is used: no second derivative, no existence theorem
+  in both directions. Only continuous differentiability of `g` is used: no second derivative, no Peano existence theorem
   for solutions of a differential equation with a merely continuous right side.
 * `invariant_of_zero_flux` is the global statement. For a tame field, a regular open region whose frontier is regular
   off a set `S` of null saturation, and zero flux at the regular frontier points, the region is invariant.
@@ -446,8 +446,9 @@ theorem IsDefiningAt.flow_mem_frontier (h : Tame V) {Ω : Set (Fin n → ℝ)} {
 
 /-! ### From the local statement to the whole orbit -/
 
-/-- Zero flux at the regular frontier points gives the tangency that `IsDefiningAt.flow_mem_frontier` asks for:
-near a regular frontier point, the same defining function is a defining function at every nearby frontier point. -/
+/-- Zero flux at the regular frontier points gives the tangency that `IsDefiningAt.flow_mem_frontier` asks for: the
+derivative of the defining function `g` along `V` is zero at every frontier point near `y`. (The same `g` is a defining
+function with a nonzero derivative at each such point, so the flux hypothesis applies to it there.) -/
 theorem tangent_of_flux {Ω : Set (Fin n → ℝ)} {g : (Fin n → ℝ) → ℝ} {y : Fin n → ℝ}
     (hg : IsDefiningAt Ω g y) (hne : fderiv ℝ g y ≠ 0)
     (flux : ∀ x ∈ frontier Ω, ∀ g, IsDefiningAt Ω g x → fderiv ℝ g x ≠ 0 → fderiv ℝ g x (V x) = 0) :

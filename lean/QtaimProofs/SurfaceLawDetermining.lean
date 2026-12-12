@@ -241,6 +241,20 @@ theorem zeroFlux_surfaceCondition : SurfaceCondition (zeroFlux n) (fun _ _ => π
   · intro s g m
     simp only [zeroFlux, inner_neg_right, neg_eq_zero]
 
+/-- **Every constant angle in `[0, π / 2]` is prescribed by a surface condition.** The condition `|⟨m, g⟩| = cos α₀ ‖g‖`
+is covariant and two-sided, and prescribes the constant angle `α₀`. So the hypotheses of the surface law on the
+boundary condition are satisfied by conditions other than the right angle, and the rigidity statements are about a
+nonempty class. -/
+theorem exists_surfaceCondition_const {α₀ : ℝ} (h0 : 0 ≤ α₀) (h1 : α₀ ≤ π / 2) :
+    ∃ F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop,
+      SurfaceCondition F (fun _ _ => α₀) := by
+  refine ⟨fun _ g m => |⟪m, g⟫_ℝ| = Real.cos α₀ * ‖g‖,
+    ⟨⟨fun s hs g m hg hm => Iff.rfl, fun _ _ _ _ => ⟨h0, h1⟩, continuousOn_const⟩, ?_, ?_⟩⟩
+  · intro R s g m
+    simp only [R.inner_map_map, R.norm_map]
+  · intro s g m
+    simp only [inner_neg_left, abs_neg]
+
 /-- **The right angle is determining on the tame densities** (at the peaks of each), in dimension at least one: any
 two atoms agree with the basin of the peak, hence with each other. -/
 theorem zeroFlux_determining (hn : 1 ≤ n) : Determining (zeroFlux n) {f | TameDensity f} := by
