@@ -14,7 +14,7 @@ SYSROOT=${WASI_SYSROOT:-/usr/share/wasi-sysroot}
 CLANG=${CLANG:-clang}
 CC_NATIVE=${CC_NATIVE:-gcc}
 # the shadow stack: placed first in memory and growing down, so that an overflow leaves the memory and traps. The
-# largest use measured is the designated perturbation's (about 465 kB, see check.sh)
+# largest use measured is 285616 bytes, in the case "moving density: continuity, charge, flow map" (see check.sh)
 STACK=1048576
 
 TOY=(dev/toylc/toylc_build.c dev/toylc/toylc_norm.c dev/toylc/toylc_quadnorm.c dev/toylc/toylc_eval.c

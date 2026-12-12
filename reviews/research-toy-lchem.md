@@ -18,10 +18,22 @@ The toy differs between the two commits in nine source files (`toylc_build.c`, `
 `toylc_drive.c`, `toylc_cps.c`, `toylc_nuclei.c`, `toylc_gsum.c`, `toylc.h`, `toylc_internal.h`), among them new calls of
 `malloc`, and nine numbers of one native case differ in their last digits, by at most 3.65e-15 relative.
 `dev/toyweb/check.sh` runs the page and its agreement check in headless Chrome; with
-Google Chrome 159.0.8154.58 it gives 11365 values in 46 cases, 0 outside their guard.
-The article names both commits and says that the difference awaits review. No claim of a `Reviewed` or
-`Partly reviewed` line is changed; the last sentence of the one under "The model", which named the commit the page runs,
-now names both. Until the full review, the verdict and the lists below describe the page as reviewed at `5004a72`.
+Google Chrome 159.0.8154.58 it gives 11365 values in 46 cases, 0 outside their guard. In `page-check.js`, the page's
+own code, which was not reviewed line by line, the agreement check now makes its view of the stack anew in each case
+(the toy allocates, so the memory can grow and detach an older view), and the provenance row says that the source was
+made public.
+
+The article changed in four places and nowhere else: (1) the note at the top, "A test page", which named the commit the
+page runs, now says that the reviews covered the toy up to `5004a72`, that the page runs `ca9a063`, names the nine
+files and the new calls of `malloc`, and says that the difference awaits review; (2) the last sentence of the Partly
+reviewed paragraph under "The model" says the same; (3) the last item of the list under "What this toy is, and what it
+is not", which said that the source is not yet public, now says that it was made public on 2026-12-11, where it is, and
+that the commit numbers other than `ca9a063` belong to development history that is not yet public (the review line of
+that section says that its text was reviewed on 2026-12-05, so that item is text that was not reviewed); (4) under "This browser
+against a native build", the sentence on the source of the module says that it was made public and in which folders it
+is (the review line there, about the check of 2026-12-05, describes the module of that date and is unchanged). No claim
+of a `Reviewed` or `Partly reviewed` line is changed. Until the full review, the verdict and the lists below describe
+the page as reviewed at `5004a72`.
 
 **Verdict: passed** (2026-12-05), by an independent AI reviewer agent, for `dev-site-toy-page` `cff1f07` with the
 changes of that review applied (reviews/site-toy-2026-12-05.md).
