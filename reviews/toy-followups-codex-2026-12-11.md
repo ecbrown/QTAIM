@@ -1,8 +1,17 @@
 # The follow-ups to the toy page, second review: Codex, and the Wolfram AI on its fixes, 2026-12-11
 
 **Verdict of Codex: CHANGES REQUIRED, with 14 findings** (8 HIGH, 4 MEDIUM, 2 LOW). Ten were real defects of the checking tools
-and were fixed (F1 to F6, F8, F11, F12, F14). One was partly accepted (F9). Three concern the toy's source in `dev/toylc`, which
-this work does not change, and were not applied (F7, F10, F13).
+and were fixed (F1 to F6, F8, F11, F12, F14). One was partly accepted (F9). Three concern the toy's source in `dev/toylc`
+(F7, F10, F13); they were not applied at first, and the maintainer decided on 2026-12-12 to apply them (see below, and
+`reviews/toy-repin-ceb34c0-2026-12-12.md`).
+
+**Decisions of the maintainer, 2026-12-12**, after the report of this review:
+
+1. Codex's three patches for the toy (F7, F10, F13) are applied, as commit `ceb34c0` of `dev/toylc`; the page, the article and
+   the records are re-pinned to it.
+2. F9: **Maintainer, 2026-12-12: the port keeps the same checks on the same inputs; a failed report is rejected.**
+3. libexpat is accepted for the development check tool `check_article.c` only; `check.sh` and `dev/toyweb/README.md` say how the
+   tool finds it. It does not touch the library build.
 
 **A second round of Codex did not run.** The coordinator reported that the quota of Codex ran out after the run of round 1, that a
 run now ends with exit code 75, and that it can be tried again from 2026-12-18 22:23 (the author did not try). The maintainer's
@@ -41,13 +50,13 @@ The author's text on each finding, as it went to the reviewer of the fixes, is `
 | F4 | HIGH | a number was cut at 63 characters; the bound of a count was applied to the differences | Real. Fixed. |
 | F5 | HIGH | a failed allocation was replaced by a made-up value, and the check passed | Real. Fixed, and tested by failing each allocation in turn. |
 | F6 | HIGH | a failed write of the result file could still give PASS (only the close was looked at) | Real. Fixed. |
-| F7 | HIGH | `dev/toylc/toylc_eval.c`: the new guards test `isnan`, and a result that is infinite is let through | Not applied: the toy's source. Patch saved. |
+| F7 | HIGH | `dev/toylc/toylc_eval.c`: the new guards test `isnan`, and a result that is infinite is let through | The toy's source. Applied on 2026-12-12 as `ceb34c0`, on the maintainer's decision. |
 | F8 | HIGH | two runs of `check.sh` at the same time share one folder and can read each other's report | Real, and older than the follow-ups. Fixed. |
-| F9 | MEDIUM | the port is stricter than the Python on a malformed report; a failing report with `"maxRel": null` was not saved | Partly accepted: the null report is saved, read as infinity and printed; the typing stays strict. For the maintainer. |
-| F10 | MEDIUM | `dev/toylc/toylc_build.c`: some new range checks refuse finite parameters of a quantity that the model does not use | Not applied: the toy's source. Patch saved. |
+| F9 | MEDIUM | the port is stricter than the Python on a malformed report; a failing report with `"maxRel": null` was not saved | Partly accepted: the null report is saved, read as infinity and printed; the typing stays strict; the maintainer confirmed it on 2026-12-12. |
+| F10 | MEDIUM | `dev/toylc/toylc_build.c`: some new range checks refuse finite parameters of a quantity that the model does not use | The toy's source. Applied on 2026-12-12 as `ceb34c0`. |
 | F11 | MEDIUM | `timeout 1800` does not bound a browser that ignores the signal; the browser's version was asked for without a limit | Real, and older than the follow-ups. Fixed. |
 | F12 | MEDIUM | the test of `last_cpus.sh` was gated on a `taskset` that succeeds when one of the four processors is allowed | Real. Fixed. |
-| F13 | LOW | `dev/toylc/TOY_LC.md`: the figure for the stack of the construction (66 KB) is stale; GCC reports 92096 bytes for `toylc_build` alone | Not applied: the toy's documentation. Patch saved. |
+| F13 | LOW | `dev/toylc/TOY_LC.md`: the figure for the stack of the construction (66 KB) is stale; GCC reports 92096 bytes for `toylc_build` alone | The toy's documentation. Applied on 2026-12-12 as `ceb34c0`. |
 | F14 | LOW | the claim that every fill and stroke is `#rrggbb` or `none` is wider than the check, which looks for the spellings `fill="..."` and `stroke="..."` | Real. The header and the message say "so spelled". |
 
 Codex also checked, and found sound: the stack view of `page-check.js` (it ran the agreement generator under Node: 46 cases,
@@ -60,10 +69,15 @@ other platforms, LeakSanitizer (the host forbids it), the scientific content, or
 
 ### The three findings that concern the toy
 
-`dev/toylc` is not changed by this work. Its last commit and its clean state are embedded in the module, in the article and in the
-records of the re-pin; a change there is a new re-pin, a new build and a new review of the page. Codex's three patches are in the
-appendix (`not-applied-F7-toylc_eval.c.patch`, `not-applied-F10-toylc_build.c.patch`, `not-applied-F13-TOY_LC.md.patch`); each
-applies to the files of ca9a063. They are for the maintainer to decide on, and they have not been reviewed by anyone but Codex.
+When this record was first written, `dev/toylc` was not changed by this work: its last commit and its clean state are embedded in
+the module, in the article and in the records of the re-pin, so that a change there is a new re-pin, a new build and a new review of
+the page. Codex's three patches were kept in the appendix (`not-applied-F7-toylc_eval.c.patch`, `not-applied-F10-toylc_build.c.patch`,
+`not-applied-F13-TOY_LC.md.patch`; the file names say "not applied" as they did when written), and each applied to the files of
+`ca9a063`.
+
+**On 2026-12-12 the maintainer decided to apply them.** They are commit `ceb34c0` of `dev/toylc`, with a test of their own, and the
+page, the article and the records are re-pinned to it. What was done, the checks and the review by the Wolfram AI are in
+`reviews/toy-repin-ceb34c0-2026-12-12.md`.
 
 ### F9, and the instruction for the port
 
@@ -74,7 +88,8 @@ it as bug-for-bug acceptance of what the Python accepted, which is the reading t
 test findings. Example: given `"pass":"false"` and a failed case, the original Python prints PASS and ends with 0, because the
 string "false" is true in Python; the port rejects the report. The author did not follow Codex on this. The Wolfram AI, asked in
 round 1 how it read the instruction, read it as the author does; the prompt had stated the author's reading, which weakens that
-agreement. The page writes only `true` and `false` for its flags. **The reading is the maintainer's to confirm.**
+agreement. The page writes only `true` and `false` for its flags. **Maintainer, 2026-12-12: the port keeps the same checks on
+the same inputs; a failed report is rejected.** The reading of the author stands; the line is in the header of `check_report.c`.
 
 What was accepted from F9 is the part about the failing run that writes `null`: the page writes `"maxRel": null` when a scale is 0
 and the values differ, since `JSON.stringify(Infinity)` is `null`. The program now saves that report before it looks at the
@@ -163,16 +178,18 @@ The answers are in the appendix (`wlai-round1-review.md` and so on, with the pro
   the earlier review by the Wolfram AI had passed the programs in which Codex, which ran them, found seven HIGH defects. The fixes
   were tested by running them (above); the review is a second reading of the result.
 
-## For the maintainer
+## For the maintainer, and what the maintainer decided on 2026-12-12
 
-1. **F7, F10 and F13** (the toy's source): decide whether to apply Codex's patches. They need a new commit in `dev/toylc`, a rebuild
-   of the page with `dev/toyweb/build.sh`, a new `PROVENANCE.txt`, the new commit in the two sentences of the article and in the
-   record of the page, and a new review of the page, which is already pending ("full review pending: Gemini, after 2026-12-12 20:48").
-2. **The reading of "keeping exactly what it checks"** (F9, the typing of a malformed report). The author and the Wolfram AI read it one
-   way, Codex the other. The code follows the author's reading.
+1. **F7, F10 and F13** (the toy's source): applied on 2026-12-12 as `ceb34c0`, with the rebuild of the page, a new
+   `PROVENANCE.txt`, the new commit in the three places of the article that name it and in the record of the page, as the
+   maintainer decided. The page stays under the pending full review ("full review pending: Gemini, after 2026-12-12 20:48 CST").
+   Details: `reviews/toy-repin-ceb34c0-2026-12-12.md`.
+2. **The reading of "keeping exactly what it checks"** (F9, the typing of a malformed report): decided, as quoted in F9 above.
 3. **A new dependency:** `check_article.c` needs libexpat and `expat.h`, where it needed nothing. Python's own XML reader uses the
    same library, so a machine that runs the site builder has it, but a header may be missing (`libexpat-dev` on Debian and Ubuntu).
    Nothing else builds the tool: no workflow in `.github/` and no CMake file of the repository refers to `dev/toyweb`.
+   Accepted by the maintainer on 2026-12-12 for this development check tool only; `check.sh` and `dev/toyweb/README.md` say how
+   the tool finds the library, and the library build does not touch it.
 4. **A second round of Codex** on the fixed files, once its quota is back (after 2026-12-18 22:23), if the maintainer wants it.
 
 ## What the reviews cannot show
