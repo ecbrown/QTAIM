@@ -15,3 +15,32 @@
 ## 2026-12-07 audit correction (source correction; not a pass)
 
 The article now labels the 4D critical-event, diamagnetic-ring, subnuclear-saddle, and automatic Compton-horizon material as uncomputed or proposed; the deuteron/triton saddle claim is withdrawn. This source correction does not independently validate the remaining theory; the page remains in review.
+
+## Realignment (2026-12-11)
+
+Realigned to the 1.11.0 message: the calculation supplies the fields; the action gives balance laws for every region and does not choose the regions; the selector determines the atoms (the selector postulate); the atomic properties, closure and L(Ω) among them, are reported as computed.
+
+- **Page:** `site/articles/qa-particles-in-g.html`, sha256 `5159af2bf9d77e6c840acc8de6cc815ecaae199c492531d67761b2074cbb50ce`. Before realignment, at dev-1.11.0 `56981f8`: `c62ddcf86df0776fa7d4882e58797ab126729788cb27d65381a4f8508044caa3`.
+- **Changed:** The opening question no longer asks whether QTAIM really only begins at H₂⁺; it asks at which system AIM begins. The lede says that the atoms are the basins of the gradient flow of the electron density, the nonrelativistic case of the selector. Section 2, Rung 6: the sentence that Schwinger's regional variation gives G = K = T globally without selecting a finite dividing surface is replaced by the statement that the net flux of ∇ρ through a distant sphere vanishes, so the surface term is zero and G = K = T, and that the gradient flow has one basin, so no finite interatomic surface exists. Headings of sections 2 and 3 are statements. Light up, Notice, exact same and genuine removed; the essay link names its subject; the footer label names the new subject of the zero-flux page; AIM for QTAIM.
+- **Not changed:** The ladder table, every symbol, equation and number, and the references.
+- **Author checks:** `python3 tools/build_site.py --preview` reports 0 problems; the source parses as XML. Against the base, the numeric tokens, the MathML blocks, and the `<svg>`, `<script>`, `<style>` and `<table>` blocks were compared: no number, equation or reference changed; two inline expressions added; one table header changed (QTAIM to AIM). No `wall`, exclamation mark, British spelling, rhetorical question other than the opening, or `QTAIM` for the method remains in the prose.
+- **Independent review:** full review done by the Wolfram AI, see the entry below. The page is in review in site.json and stays there.
+- **Status:** `review.status` in `site.json` is not changed by this entry.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 2. **Final verdict:** PASS, no blocking finding (round 2). **sha256 of the page the final round read:** `5159af2bf9d77e6c840acc8de6cc815ecaae199c492531d67761b2074cbb50ce`.
+- **Reviewer's inputs:** Final round (round 2): the prompt; the page as readable text and as HTML; the page before realignment as readable text and as HTML; the diff, raw and readable; the record before and after the Realignment entry; and 11 shared files: AGENTS.md, the glossary (readable text), the surface naming, the HANDOFF Part 11 notes, the Lean files POSTULATES.md, STANDARD.md, SelectorDetermination.lean, and the readable text of the pages bg-punctured-greens, conventions, iqa-model, research-lagrangian-ga44. Earlier rounds read the same files. The outputs of every round are kept with the review package.
+- **Round 1** (page sha256 `6ec6d4c2e219dc91e3fbab83873e7231028253f7eee297f512e8f30d7aa5a663`): PASS.
+  1. The abbreviation MTH in the ladder table (Even MTH spinor) is not defined on the page. Minor. **Disposition:** Rejected: the abbreviation is the project's own and is not changed by the realignment; the proposed expansion is a guess and no expansion is given in the package. Left for the glossary, where every term outside McQuarrie and Bader belongs.
+  2. The lede should write the selector postulate and the electron number density J0. Minor. **Disposition:** Rejected: it conflates the selector, which is the field, with the selector postulate, which fixes the field; the lede names the selector and the nonrelativistic case, and links to the glossary entry.
+  3. The word later in The later 4D spacetime and non-Born–Oppenheimer sections is ambiguous. Minor. **Disposition:** Applied: the sentence now says the sections below.
+- **Round 2** (page sha256 `5159af2bf9d77e6c840acc8de6cc815ecaae199c492531d67761b2074cbb50ce`): PASS.
+  1. The lede should write the selector postulate (repeat of round 1). Minor. **Disposition:** Rejected for the reason given in round 1.
+  2. The table entry Kato cusp −2μ_red at r = 0 should be written as the differential relation. Minor. **Disposition:** Rejected: the entry is unchanged by the realignment and is the usual shorthand for the cusp condition.
+  3. The statement λ_C,e = 1/c should name the units. Minor. **Disposition:** Rejected: unchanged by the realignment; the site works in atomic units throughout.
+  4. The inertia (4, σ) = (4, n+ − n−) is nonstandard. Minor. **Disposition:** Rejected: unchanged by the realignment; (rank, signature) is the form of the critical-point labels, as in the glossary entry Critical point, rank and signature.
+  5. The conformal dipole shift, the bond-critical-point Witt Hessian and the regular-field IQA term of the Rung 7 row are not defined on the page. Minor. **Disposition:** Rejected: the row is unchanged by the realignment; the Witt-dyadic map and the dipole shift are described on the page research-lagrangian-ga44, which this page links.
+- **Not checked by the reviewer:** The reviewer reads only the text inlined into its prompt. It cannot open links or run commands, so it did not run the Lean proofs, the C library or any script, and it did not open the cited publications; it checks numbers only against data in the package, and the package holds no wavefunction or run data. Citations were taken as the page states them. The ladder table (masses, g-factors, magnetic moments and the statements about quadrupoles) was read, not recomputed.
+- **Gemini recheck:** after 2026-12-12 20:48 CST. The realignment changed a mathematical statement of section 2 (the surface term of the regional variation for the hydrogen atom and the single basin); no equation or number was changed.
+- **Status:** `review.status` in `site.json` is not changed by this entry.

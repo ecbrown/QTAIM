@@ -120,3 +120,26 @@ Independently in a small Clifford product written for this review (six generator
 - Lean: the page cites no Lean statement as proved and says the machine-checked versions are unapproved. Correct.
 - The unpatched generator, output redirected, reproduces the page byte for byte, and the file parses as XML; neutral opening question; no quotation, `!`, backtick or `mathvariant`; both footer links point to existing articles.
 - Optional: wrap the two tables in `<div class="tablewrap">` as other pages do.
+
+## Realignment (2026-12-11)
+
+Realigned to the 1.11.0 message: the calculation supplies the fields; the action gives balance laws for every region and does not choose the regions; the selector determines the atoms (the selector postulate); the atomic properties, closure and L(Ω) among them, are reported as computed.
+
+- **Page:** `site/articles/qa-dyadic-half.html`, sha256 `b67f7346977cf0260270bc07bd95a4cd691993c52972f82308969096f418dfb0`. Before realignment, at dev-1.11.0 `56981f8`: `918e4a6eba399da40afddf59cc0a488a7200fff49339d411e559eaff6a14691f`.
+- **Changed:** The lede's opening question (why a 3 × 3 matrix is carried into 𝒢chem with a factor of one half, and would another factor do) is now a statement; the opening question of the page (the heading) is unchanged. AIM for QTAIM in the title and footer.
+- **Not changed:** Every equation, step, number and the table of numerical checks.
+- **Author checks:** `python3 tools/build_site.py --preview` reports 0 problems; the source parses as XML. Against the base, the numeric tokens, the MathML blocks, and the `<svg>`, `<script>`, `<style>` and `<table>` blocks were compared: numeric tokens, all MathML blocks and both tables are identical. No `wall`, exclamation mark, British spelling, rhetorical question other than the opening, or `QTAIM` for the method remains in the prose.
+- **Independent review:** full review done by the Wolfram AI, see the entry below. A quick diff check by a fresh Claude Sonnet 5.5 agent (low effort, 2026-12-11) returned FAIL on one point: removing the lede's question counts as a change of the opening, so the page is treated as a framing change. No claim, number or equation changed.
+- **Status:** `review.status` in `site.json` is not changed by this entry.
+
+## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
+
+- **Rounds:** 1. **Final verdict:** PASS, no blocking finding (round 1). **sha256 of the page the final round read:** `b67f7346977cf0260270bc07bd95a4cd691993c52972f82308969096f418dfb0`.
+- **Reviewer's inputs:** Final round (round 1): the prompt; the page as readable text and as HTML; the page before realignment as readable text and as HTML; the diff, raw and readable; the record before and after the Realignment entry; and 11 shared files: AGENTS.md, the glossary (readable text), the surface naming, the HANDOFF Part 11 notes, the Lean files POSTULATES.md, STANDARD.md, SelectorDetermination.lean, and the readable text of the pages bg-punctured-greens, conventions, iqa-model, research-lagrangian-ga44. The outputs of every round are kept with the review package.
+- **Round 1** (page sha256 `b67f7346977cf0260270bc07bd95a4cd691993c52972f82308969096f418dfb0`): PASS.
+  1. The first row of the table of section 7 (first rule of section 1) has no provenance pointer to the raw test output. Minor. **Disposition:** Rejected: the paragraph above the table states the provenance (the C routines of libqtaim 1.5.0 in double precision); the realignment changed no number; the data file named in the proposal does not exist.
+  2. The commutator row of the table has no provenance pointer. Minor. **Disposition:** Rejected for the same reason.
+  3. The rows of the table mix residuals and coefficient sizes without a type marker. Minor. **Disposition:** Rejected: the paragraph above the table says that the first five rows are largest absolute differences and the last four are sizes of coefficients.
+- **Not checked by the reviewer:** The reviewer reads only the text inlined into its prompt. It cannot open links or run commands, so it did not run the Lean proofs, the C library or any script, and it did not open the cited publications; it checks numbers only against data in the package, and the package holds no wavefunction or run data. Citations were taken as the page states them. The numerical table of section 7 comes from libqtaim 1.5.0 runs whose output is not in the package; the reviewer re-derived the algebra and checked the table for internal consistency only.
+- **Gemini recheck:** not required, because the realignment added or changed no mathematics: the second question of the lede became a statement and the abbreviation changed; no claim, equation or number was changed.
+- **Status:** `review.status` in `site.json` is not changed by this entry.
