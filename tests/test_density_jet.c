@@ -2,7 +2,7 @@
  * test_density_jet.c -- qtaim_eval_density_jet: statuses; the same bits for every order and output asked for, and for
  * orders 0 to 2 the bits of qtaim_eval_density_batch; orders 3 to 6 against differences; the imprecision mask as
  * CONVENTIONS.md 4.6 defines it, recomputed here; a cancellation in the orbital coefficients, flagged, its errors within
- * the bound against a closed form; orders that vanish as a whole (a critical point, an inversion centre, a node) and
+ * the bound against a closed form; orders that vanish as a whole (a critical point, an inversion center, a node) and
  * symmetry zeros, not flagged; core densities, far points and points that are not finite.
  * SPDX-License-Identifier: MIT
  */
@@ -133,7 +133,7 @@ static qtaim_wfn *load(const char *name)
     return qtaim_wfn_load_file(path, &fmt, &ortho, &perm, &st);
 }
 
-/* two centres with contracted shells s to f and three orbitals */
+/* two centers with contracted shells s to f and three orbitals */
 static qtaim_wfn *shells(int32_t cart)
 {
     const double Z[2] = {8.0, 1.0}, xyz[6] = {0.1, -0.2, 0.3, 1.2, 0.8, -0.7};
@@ -144,7 +144,7 @@ static qtaim_wfn *shells(int32_t cart)
     return qtaim_wfn_create_gto(2, Z, xyz, 4, at, l, np, ex, cf, cart, 0, 3, occ, C);
 }
 
-/* raw primitives (s, p, d) on two centres, with a core density */
+/* raw primitives (s, p, d) on two centers, with a core density */
 static qtaim_wfn *raw_with_core(void)
 {
     const double Z[2] = {6.0, 1.0}, xyz[6] = {0.0, 0.0, 0.0, 0.9, 0.5, -0.3};

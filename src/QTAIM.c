@@ -1604,7 +1604,7 @@ int32_t qtaim_eval_density_batch(
  * ------------------------------------------------------------------------- */
 
 #define QTAIM_JET_UNIT_ROUNDOFF   (0.5 * DBL_EPSILON)
-#define QTAIM_JET_EXPONENT_CUT    2000.0 /* a |r - centre|^2 beyond which a term is below the double range */
+#define QTAIM_JET_EXPONENT_CUT    2000.0 /* a |r - center|^2 beyond which a term is below the double range */
 #define QTAIM_JET_NCOMP_MAX       QTAIM_AO_JET_NCOMP(QTAIM_AO_JET_MAX_ORDER)
 
 /* the sums of qtaim_monom_jetn with the exponential set aside and every term taken in absolute value */
@@ -1627,7 +1627,7 @@ static void qtaim_monom_absn(int k, double a, double x, int order, double *out)
     }
 }
 
-/* One term at xyz: its 1D factors f to order, the same in absolute value b, and a |r - centre|^2. Returns 0, setting
+/* One term at xyz: its 1D factors f to order, the same in absolute value b, and a |r - center|^2. Returns 0, setting
  * only ar2, where the term is below the double range and so adds nothing. */
 static int qtaim_jet_term(const double *center, const int32_t *k, double a, const double *xyz, int order,
                           double f[3][QTAIM_AO_JET_MAX_ORDER + 1], double b[3][QTAIM_AO_JET_MAX_ORDER + 1], double *ar2)

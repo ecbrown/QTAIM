@@ -179,7 +179,7 @@ static int check_primitives(void)
         for (int mu = 0; mu < NRAW; ++mu) {
             long double v = 1.0L;
             for (int i = 0; i < 3; ++i) v *= poly_derivative(lxyz[3 * mu + i], ex[mu], d[i], 0);
-            double n = (double)((long double)a[mu] / v); /* the normalisation, from the value */
+            double n = (double)((long double)a[mu] / v); /* the normalization, from the value */
             if (p == 0) N[mu] = n;
             else norm_spread = fmax(norm_spread, fabs(n / N[mu] - 1.0));
             for (int order = 1; order <= 6; ++order) {
@@ -199,7 +199,7 @@ static int check_primitives(void)
             }
         }
     }
-    CHECK(norm_spread < 1e-13, "primitive normalisations differ between points: %.2e", norm_spread);
+    CHECK(norm_spread < 1e-13, "primitive normalizations differ between points: %.2e", norm_spread);
     CHECK(worst < 1e-11, "primitives against the polynomial recursion: %.2e", worst);
     printf("ok: every power to total 8, orders 1 to 6, against the polynomial recursion: %.1e\n", worst);
     free(a);

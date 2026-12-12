@@ -127,6 +127,66 @@ Keep the raw residual and each basin's estimate and flag. The spatial kinetic in
 
 include::transferability.adoc[]
 
+[[sec-jets]]
+== Derivatives to sixth order at one point
+
+`qtaim_eval_density_batch` gives the density and its derivatives of orders 0 to 2 at many points and judges nothing. Two other functions give derivatives to order 6 at one point. `qtaim_eval_ao_jet` returns every basis function and its derivatives. `qtaim_eval_density_jet` returns the density and its derivatives with a bound of their rounding error and a judgment of the orders that keep their digits.
+
+=== Basis-function jets
+
+`qtaim_eval_ao_jet` takes the order `deriv_order` from 0 to `QTAIM_AO_JET_MAX_ORDER`, which is 6, and writes the jet to `ao_out`. A jet of order latexmath:[d] has latexmath:[N_d=(d+1)(d+2)(d+3)/6] components, the value of `QTAIM_AO_JET_NCOMP(d)`. The output is `ao_out[comp * nao + mu]` for `comp` below latexmath:[N_d], where `nao` comes from `qtaim_wfn_nao`. The components run by total order, then by the power of latexmath:[\partial/\partial x] falling, then by the power of latexmath:[\partial/\partial y] falling: the value; x, y, z; xx, xy, xz, yy, yz, zz; xxx, xxy, and so on. The macro `QTAIM_AO_JET_INDEX(lx, ly, lz)` gives the component of latexmath:[\partial_x^{l_x}\partial_y^{l_y}\partial_z^{l_z}]:
+
+[stem]
+++++
+\mathrm{index}(l_x,l_y,l_z)=\frac{n(n+1)(n+2)}{6}+\frac{(l_y+l_z)(l_y+l_z+1)}{2}+l_z,\qquad n=l_x+l_y+l_z.
+++++
+
+The components of orders 0 to 2 are computed as for order 2 whatever order is asked, so they do not depend on it. Orders 3 to 6, new in 1.11.0, apply Leibniz's rule to each Cartesian factor latexmath:[x^k e^{-\alpha x^2}] with the derivatives of the exponential, latexmath:[g_0=e^{-\alpha x^2}], latexmath:[g_1=-2\alpha x\,g_0] and latexmath:[g_{m+1}=-2\alpha\,(x\,g_m+m\,g_{m-1})]. The function judges no precision: `QTAIM_OK` does not say how many digits survive where terms cancel. A null pointer or an order outside 0 to 6 returns `QTAIM_ERR_ARG` and writes nothing.
+
+=== The density and a bound of its error
+
+`qtaim_eval_density_jet` evaluates, at the point `xyz` of the handle `wfn`, the density latexmath:[\rho=\sum_i n_i|\psi_i|^2] with any `<EDF>` core densities and its derivatives to `deriv_order`, in the component order above. Orbitals of occupation exactly zero are left out, and orders 0 to 2 are the bits of `qtaim_eval_density_batch`. The function serves molecular and two-component handles. Periodic handles have none.
+
+The derivatives of the density follow from those of the orbitals by the product rule,
+
+[stem]
+++++
+\partial^{\mathbf a}\rho=\sum_i n_i\sum_{\mathbf b\le\mathbf a}\binom{\mathbf a}{\mathbf b}\,\partial^{\mathbf b}\psi_i\,\partial^{\mathbf a-\mathbf b}\psi_i,
+++++
+
+which loses digits where terms cancel: among the orbital coefficients, at a critical point, at a node. `bound_out`, when not null, holds for each component a bound of latexmath:[|\text{computed}-\text{exact}|] to first order in latexmath:[u=\mathrm{DBL\_EPSILON}/2]. It charges the basis functions, the orbital contraction and the product rule, and CONVENTIONS.md, Section 4.6, gives it term by term. `estimate_out`, also optional, charges less to each term. It is not a bound, and errors exceed it.
+
+`imprecise_out`, when not null, receives a mask with bit latexmath:[n] set when order latexmath:[n] is imprecise. The size latexmath:[T_n] of an order is the Frobenius norm of the tensor of its derivatives at the point. Order latexmath:[n] is imprecise when some derivative of the order or its bound is not finite, or when some bound latexmath:[E_a] of the order exceeds
+
+[stem]
+++++
+\max\left(\sqrt{\mathrm{DBL\_EPSILON}}\,J_n,\;10^{-250}\right),
+++++
+
+where the second number is `QTAIM_DENSITY_JET_FLOOR` and latexmath:[J_n] is the size judged against. It equals latexmath:[T_n] except for an order that vanishes as a whole, whose size is not above the size of its own bounds, as at a critical point, an inversion center or a node. That order is judged against latexmath:[T_m\ell^{\,m-n}] of the higher orders latexmath:[m] that keep their digits, with latexmath:[\ell=10^{-3}] bohr, `QTAIM_DENSITY_JET_LENGTH`. The exact zeros there are not imprecise. An order that is resolvably not zero is judged against itself, so the gradient beside a critical point can be imprecise.
+
+The return value is `QTAIM_OK`, or `QTAIM_ERR_PRECISION` (-9) with every output written when some order up to `deriv_order` is imprecise. `QTAIM_ERR_ARG`, with nothing written, means a null `wfn`, `xyz` or `rho_out`, an order outside 0 to 6, or a coordinate that is not finite. `QTAIM_ERR_NOMEM` reports a failed allocation.
+
+=== Floating point and the limits of the bound
+
+The identities of bits, between this function and the batch and between the orders asked, need floating-point operations evaluated expression by expression. Compile the library or its amalgamation with `-ffp-contract=off`. A build that contracts across statements, such as GCC in its gnu17 mode with `-march=native`, can give values that depend on the order asked. Under icx the library's sources set precise floating point themselves.
+
+The bound takes the stored weights, exponents, coefficients, occupations, centers and coordinates as exact, and it does not include underflow. A term whose exponential underflows is wrong by less than latexmath:[10^{-250}] under the condition stated in CONVENTIONS.md, Section 4.6, and the contraction and the product rule can magnify that error beyond the floor. The bound is conservative, so it can mark an order whose digits are kept. `qtaim_eval_density_batch` cannot see cancellation among orbital coefficients: a density from a `.wfn` or `.wfx` file can lose every digit there and still return `QTAIM_OK`.
+
+The program below evaluates the density of the worked example, the one-electron s-Gaussian latexmath:[\rho=(2/\pi)^{3/2}e^{-2\mathbf r\cdot\mathbf r}], to order 4 at one point. It compares every component with the closed form built from
+
+[stem]
+++++
+\frac{d^n}{dx^n}e^{-2x^2}=(-\sqrt2)^n H_n(\sqrt2\,x)\,e^{-2x^2},
+++++
+
+where latexmath:[H_n] is the Hermite polynomial. It passes when the return value is `QTAIM_OK`, the mask is zero and every component lies within its bound.
+
+[source,c]
+----
+include::examples/density_jet.c[]
+----
+
 [[sec-render]]
 == Construct and check a view
 
@@ -176,7 +236,7 @@ cmake -S . -B build-manual -DQTAIM_ENABLE_MANUAL=ON
 cmake --build build-manual --target qtaim_manual_check --parallel
 ----
 
-Read `build-manual/manual/index.html` or `build-manual/manual/qtaim-manual.pdf`. The HTML edition embeds the SVGs and uses MathML. The SVGs come from the vector PDFs used for print. Use `qtaim_manual_html` or `qtaim_manual_pdf` to build one format and `qtaim_manual_check` to build the editions and run the C example.
+Read `build-manual/manual/index.html` or `build-manual/manual/qtaim-manual.pdf`. The HTML edition embeds the SVGs and uses MathML. The SVGs come from the vector PDFs used for print. Use `qtaim_manual_html` or `qtaim_manual_pdf` to build one format and `qtaim_manual_check` to build the editions and run the two C examples.
 
 Use `qtaim_manual_latex` to obtain `qtaim-manual.tex` and its `figures/*.pdf` assets. Keep them together for a direct LaTeX build and run the selected TeX engine twice in the directory containing the source.
 

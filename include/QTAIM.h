@@ -64,7 +64,7 @@ extern "C" {
     (((lx) + (ly) + (lz)) * ((lx) + (ly) + (lz) + 1) * ((lx) + (ly) + (lz) + 2) / 6 +                   \
      ((ly) + (lz)) * ((ly) + (lz) + 1) / 2 + (lz))
 
-/* The precision judgement of qtaim_eval_density_jet (CONVENTIONS.md Section 4.6): the length an order that vanishes as a
+/* The precision judgment of qtaim_eval_density_jet (CONVENTIONS.md Section 4.6): the length an order that vanishes as a
  * whole is judged over, and the bound below which no derivative is imprecise */
 #define QTAIM_DENSITY_JET_LENGTH    1e-3                    /* bohr */
 #define QTAIM_DENSITY_JET_FLOOR     1e-250
@@ -749,8 +749,8 @@ QTAIM_API int32_t qtaim_ints_eri_shells(
  * by total order, then by the power of d/dx descending, then of d/dy descending (value; x, y, z; xx, xy, xz, yy, yz,
  * zz; xxx, xxy, xxz, ...): component (lx, ly, lz) is QTAIM_AO_JET_INDEX(lx, ly, lz) (CONVENTIONS.md Section 4.5).
  * The components of orders 0 to 2 are computed as for deriv_order 2 whatever the order asked for (the same bits under
- * the floating-point model of Section 4.6). Orders 3 to 6 are new in 1.8.0. This function makes no precision
- * judgement: QTAIM_OK says nothing about how many digits survive where terms cancel (qtaim_eval_density_jet judges the
+ * the floating-point model of Section 4.6). Orders 3 to 6 are new in 1.11.0. This function makes no precision
+ * judgment: QTAIM_OK says nothing about how many digits survive where terms cancel (qtaim_eval_density_jet judges the
  * density's derivatives). QTAIM_ERR_ARG, with nothing written, for a NULL pointer or deriv_order outside the range. */
 QTAIM_API int32_t qtaim_eval_ao_jet(
     const qtaim_wfn *wfn,
@@ -759,7 +759,7 @@ QTAIM_API int32_t qtaim_eval_ao_jet(
     double *ao_out);
 
 /* The density and its derivatives of order 0 to 2, and G and K, at many points (K - G = -lap rho / 4). It makes no
- * precision judgement and cannot see cancellation across orbital coefficients: a density from a .wfn or .wfx file can
+ * precision judgment and cannot see cancellation across orbital coefficients: a density from a .wfn or .wfx file can
  * lose every digit there with QTAIM_OK. qtaim_eval_density_jet judges the density's derivatives. */
 QTAIM_API int32_t qtaim_eval_density_batch(
     qtaim_ctx *ctx,
@@ -791,7 +791,7 @@ QTAIM_API int32_t qtaim_eval_density_batch(
  *   imprecise_out (nullable) has bit n set when order n is imprecise: some derivative of order n or its bound is not
  *     finite, or some bound is above both sqrt(DBL_EPSILON) times the size of order n and QTAIM_DENSITY_JET_FLOOR. The
  *     size of an order is the Frobenius norm of all its derivatives at the point. An order that vanishes as a whole, its
- *     size not above the same norm of its bounds (as at a critical point, an inversion centre or a node), is judged also
+ *     size not above the same norm of its bounds (as at a critical point, an inversion center or a node), is judged also
  *     against T_m QTAIM_DENSITY_JET_LENGTH^(m - n) for the higher orders m that keep their digits, T_m their sizes.
  * Returns QTAIM_OK, or QTAIM_ERR_PRECISION with every output written when some order up to deriv_order is imprecise;
  * QTAIM_ERR_ARG, with nothing written, for a NULL wfn, xyz or rho_out, deriv_order outside the range or a coordinate

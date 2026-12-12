@@ -66,6 +66,7 @@ add_custom_command(
 
 set(_docbook "${_out}/qtaim-manual.xml")
 set(_example "${_manual}/examples/critical_points.c")
+set(_example_jet "${_manual}/examples/density_jet.c")
 set(_manual_sources "${_manual}/index.adoc" "${_manual}/proofs.adoc" "${_manual}/transferability.adoc")
 add_custom_command(
   OUTPUT "${_docbook}"
@@ -75,7 +76,7 @@ add_custom_command(
   COMMAND "${Python3_EXECUTABLE}" "${_manual}/check_equations.py" "${_docbook}.unchecked"
           ${_manual_sources}
   COMMAND "${CMAKE_COMMAND}" -E rename "${_docbook}.unchecked" "${_docbook}"
-  DEPENDS ${_manual_sources} "${_example}"
+  DEPENDS ${_manual_sources} "${_example}" "${_example_jet}"
           "${_api}" "${_version_record}" "${QTAIM_ASCIIDOCTOR}"
           "${_manual}/check_equations.py" "${Python3_EXECUTABLE}"
   COMMENT "Converting the AsciiDoc manual to DocBook"
@@ -167,8 +168,12 @@ endif()
 add_executable(qtaim_manual_example EXCLUDE_FROM_ALL "${_example}")
 target_link_libraries(qtaim_manual_example PRIVATE qtaim)
 qtaim_apply_c_flags(qtaim_manual_example FALSE)
+add_executable(qtaim_manual_example_jet EXCLUDE_FROM_ALL "${_example_jet}")
+target_link_libraries(qtaim_manual_example_jet PRIVATE qtaim)
+qtaim_apply_c_flags(qtaim_manual_example_jet FALSE)
 add_custom_target(qtaim_manual_check
   COMMAND "$<TARGET_FILE:qtaim_manual_example>"
-  DEPENDS qtaim_manual qtaim_manual_example
-  COMMENT "Checking the C caller documented in the manual"
+  COMMAND "$<TARGET_FILE:qtaim_manual_example_jet>"
+  DEPENDS qtaim_manual qtaim_manual_example qtaim_manual_example_jet
+  COMMENT "Checking the C callers documented in the manual"
   VERBATIM)
