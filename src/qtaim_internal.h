@@ -451,8 +451,9 @@ QTAIM_INTERNAL int32_t qtaim_eval_logdensity(
     double g[3]);
 
 /* ---- the critical-point search as the cartoon-seeded search uses it (src/qtaim_cps.c) ----
- * admit (may be NULL) is asked about every seed before its Newton iteration and may refuse it; screen_face (may be NULL)
- * is asked about every point of the box-face mesh and may refuse the evaluation of the density there. Both are pure
+ * admit (may be NULL) is asked about every seed before its Newton iteration and may refuse it, except the nuclei and the
+ * caller's extra seeds of the first round, which always start; screen_face (may be NULL) is asked about every point of
+ * the box-face mesh and may refuse the evaluation of the density there. Both are pure
  * functions of the point, called concurrently. The search adds to the counts: n_eval is the number of calls of the
  * density callback, summed in seed order, so it does not depend on the backend or the thread count. With stop_on_sum
  * the search stops at the end of its third round if the Poincare-Hopf sum of the points found is not 1, where it would
