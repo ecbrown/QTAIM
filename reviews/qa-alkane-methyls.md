@@ -164,3 +164,14 @@ If edits 1–5 are applied and nothing else changes, re-review is a diff check o
 ## 9. Final diff check
 
 Page sha256 `495eaea08fdd6373c8f1caa62f6efc65f0892d60366bbb53c6ad0ea0c33a4327`; `v2/page.py` `f4c3fe86…`. Against `page.py.r2` and `page.r2.html`, the only changes are the five edits of section 8.4. `page.py`, run to a scratch path, reproduces the page byte for byte; the `.npz` files, `an.py` and `me2*.py` match the section 8 hashes. The computed values are 0.0007 au (dipole), 0.14 au and 0.07 au (volume) and −0.0021 e (hexane sum), as expected. The page parses as XML with no `!`, backticks or `mathvariant`. **Verdict: passed.** Registration in `site.json` is a separate step; the items listed under "Not independently recomputed" in section 3 remain so.
+
+## Realignment (2026-12-11)
+
+Realigned to the 1.11.0 message: the calculation supplies the fields; the action gives balance laws for every region and does not choose the regions; the selector determines the atoms (the selector postulate); the atomic properties, closure and L(Ω) among them, are reported as computed.
+
+- **Page:** `site/articles/qa-alkane-methyls.html`, sha256 `522d63492f2b4ad9e52d16420b4ae834ee7ca6133a9e4cf26c7f8cc533b8db9c`. Before realignment, at dev-1.11.0 `56981f8`: `495eaea08fdd6373c8f1caa62f6efc65f0892d60366bbb53c6ad0ea0c33a4327`.
+- **Changed:** QTAIM became AIM in the title, the opening question and the footer (the QTAIM C library keeps its name); idealised (twice), neighbouring and neighbour became idealized, neighboring and neighbor. Nothing else.
+- **Not changed:** Every claim, number, table, figure and reference.
+- **Author checks:** `python3 tools/build_site.py --preview` reports 0 problems; the source parses as XML. Against the base, the numeric tokens, the MathML blocks, and the `<svg>`, `<script>`, `<style>` and `<table>` blocks were compared: numeric tokens, both MathML blocks, the one `<svg>` block and all five tables are identical. No `wall`, exclamation mark, British spelling, rhetorical question other than the opening, or `QTAIM` for the method remains in the prose.
+- **Independent review:** quick diff check: fresh Claude Sonnet 5.5 agent, low effort, 2026-12-11, PASS
+- **Status:** `review.status` in `site.json` is not changed by this entry.

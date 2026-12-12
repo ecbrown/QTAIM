@@ -322,13 +322,13 @@
   {
    "name": "qa-h2o-lcao-zero-ode-2",
    "page": "qa-h2o-lcao-zero-ode",
-   "sha256": "2fa442e8d9c5d39c5ef8df41d17775f50ff189cbc27a81443e55d32771a93dac",
+   "sha256": "30d0d2e19783c08d2203d50f7d9c7a363ed0800ac1a47cce803c060a86e5b864",
    "original_aria": "Mirror planes and the surface-flux solver are trajectory-free; the general basin integrator traces trajectories",
    "label": "Mirror planes and the surface-flux solver are trajectory-free; the general basin integrator traces trajectories",
    "style": "",
    "tex": "site/figures/qa-h2o-lcao-zero-ode/qa-h2o-lcao-zero-ode-2.tex",
    "svg": "site/figures/qa-h2o-lcao-zero-ode/qa-h2o-lcao-zero-ode-2.svg",
-   "tex_sha256": "9fede4b4e3bcadd4e6e1d0eb91faf7feb4b7df9d9379265085a86255d984eb93"
+   "tex_sha256": "7d8b09e87bce04cdfcb9acef669a27d48e49ca2fee5b214e7a7fa764f0fef546"
   },
   {
    "name": "research-bader-keith-0",
