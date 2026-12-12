@@ -40,15 +40,15 @@ The Wolfram code line by line; the cited works beyond what is named above; Bader
 
 Changes: The opening is a neutral question; it states that the action does not choose the regions, that the selector postulate chooses the atoms, and that zero flux is a property of the basins. The summary and the Decision box add the page's own result of section 7, that the gradient form and the Laplacian form differ by a divergence, so whether a surface is stationary depends on the representative of the Lagrangian and the action does not choose the surface. "gate A" is described as the model-density test (gate A). The note on the Dirac second variation points to the Dirac surface derivation. British spellings corrected; "In QTAIM" became "In the theory of atoms in molecules"; the footer says that the realignment awaits independent review. Unchanged: every number, equation, table and citation, and the four registered figures.
 
-- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   {'4': 1, '5': 1, '2026': 1, '-12': 1, '-11': 1}; <svg> spans: identical (4); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: identical (313); XML parse: ok; forbidden strings: none.
-- **sha256 of the realigned page:** `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7`.
+- **Author's self-checks (not a review):** the page parses as XML; the preview build reports 0 problems; a word diff against the page at 56981f8; a scan for British spellings and forbidden strings. Comparison with the page at 56981f8: numeric tokens removed: none; numeric tokens added:   none; <svg> spans: identical (4); <script> spans: identical (0); <style> spans: identical (0); <code> spans: identical (3); <math> spans: 313 -> 313; removed 3, added 3; XML parse: ok; forbidden strings: none.
+- **sha256 of the realigned page:** `8d50f32bc3a7a7294b2dfc2807dac3f62aa2d45beb7460c046f51210816446f0`.
 - **Review package (page, diff, sources, prompt, runner), ready to run; session scratch, not durable:** `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/package/research-second-variation/`.
 - **For site.json (the coordinator owns it):** None: the title and the card agree with the realigned text.
 - **Generator:** The page comes from the research code (rfwb, study tools/research/second_variation). The page now differs from the study output; the next regeneration would undo these edits unless they are made there too.
 
 ## Full review (2026-12-11): Wolfram AI, gpt-5-mini through Wolfram AI Access (LLMSynthesize)
 
-**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The status is left for the coordinator to set at merge.
+**Rounds: 2. Final verdict: PASS.** Round 2 reported no blocking finding. The page changed after this round, by the edits that followed the second read and the Codex review below; the final page has sha256 `8d50f32bc3a7a7294b2dfc2807dac3f62aa2d45beb7460c046f51210816446f0`. The status is left for the coordinator to set at merge.
 
 The final round read the page with sha256 `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7`: its text with the large SVG blocks replaced by markers (as `new-page.html`, sha256 `c01fe2d17f65c9721620c8a8b3daf93d52a435d010eb8d2738e09faaa63f78a3`), the word diff against the page at 56981f8, the site rules, the glossary, the register of postulates, the determination theorem, the standards table, the page's earlier review record and the text of the pages it links to. The review outputs are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`. The final round used prompt version 2 (the first prompt plus item 7: what the package lacks is a limit of the review, listed under what could not be checked, and not a finding against the page; the linked pages are given with their MathML flattened to text). Round 1 ran under the first prompt and round 2 under version 2; both passed.
 
@@ -79,7 +79,7 @@ Run of the final round: Run 2026-12-11T20:39:58 from Wolfram Language 15.0.1 for
 
 **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on the flagged items.** The maintainer decided on 2026-12-11 that no review waits for Gemini or Codex; this read replaces the recheck that the record had set for after 2026-12-12 20:48 CST. The read had the full scope of the original review and the original prompt (version 1, without the item that lists what the package lacks under "not checked"), with a block of flagged items that the reviewer was asked to judge first.
 
-**Reads: 1. Final verdict: PASS.** The status is left for the coordinator to set at merge.
+**Reads: 1. Final verdict: PASS.** The page changed after this read, by the edits that followed the Codex review below; the final page has sha256 `8d50f32bc3a7a7294b2dfc2807dac3f62aa2d45beb7460c046f51210816446f0`. The status is left for the coordinator to set at merge.
 
 The final read had the page with sha256 `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7` (as `new-page.html`, with the large SVG blocks replaced by markers, sha256 `c01fe2d17f65c9721620c8a8b3daf93d52a435d010eb8d2738e09faaa63f78a3`) and the same package as the full review (the linked pages with their MathML as plain text). The output is in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/wlai-out/`.
 
@@ -103,3 +103,53 @@ What the reviewer could not check (its own list, shortened): it cannot open link
 - Any statement that would require running external code or downloading outputs (for example, comparing partial sums at high order, reproducing the series inversion numerics, or the "computed to X digits" claims) could not be checked here because I cannot run Wolfram or the C17 programs from this r...
 
 Run of the final read: Run 2026-12-11T22:00:28 from Wolfram Language 15.0.1 for Linux x86 (64-bit) (July 2, 2026); elapsed 83 s.
+
+## Full review (2026-12-11): Codex gpt-6-astra ultra
+
+**Rounds: 3. Final verdict: CHANGES REQUIRED.** The page changed after the last round, by the edits made in response to its findings; the final page has sha256 `8d50f32bc3a7a7294b2dfc2807dac3f62aa2d45beb7460c046f51210816446f0`. Findings of the last round that were applied are listed below; the page was not read again after them. The status is left for the coordinator to set at merge.
+
+The maintainer decided on 2026-12-11 that every page whose mathematics changed gets a Codex review. Codex (model gpt-6-astra, reasoning effort ultra, read-only sandbox) read a snapshot of the full package of the page (the page and the page before the realignment, the word diff, the glossary, the register, the determination theorem, the standards, the linked pages and the assets, if any), with the original full-review prompt of the realignment (the prompt of the Gemini review) and a block that asks for an independent re-derivation of the mathematics, of the numbers against the data and of the citations. The outputs, the prompts and the snapshots are in session scratch, not durable: `/tmp/claude-1000/s/320624983926/scratchpad/a94f0d57bf5cb4bcf/codex-out/`.
+
+- Round 1 read the page with sha256 `e67c8d58db4c3998aedff0c2cbcdf6631553a2025ad4c5230bd68257bc4de3c7` (finished 2026-12-11 22:34; prompt sha256 `ab9079ee21c469b6b2228efc69088c5bedcc9e86c512cc368d1c7d51528539b9`).
+- Round 2 read the page with sha256 `f1147efb2e7cbd3074d25bfe1a8d8fb62656c617fbbdad7d2ea8f7be36ee8ba8` (finished 2026-12-11 22:52; prompt sha256 `2c9f0f86f3e578178df304322c2d9decf891ac23dcfb9257414e63ae1e3040c9`).
+- Round 3 read the page with sha256 `fa39b557c8674679d240e87b0a7fe4636477fb9592bfc4abd123bee1ffcb34de` (finished 2026-12-11 23:04; prompt sha256 `f26df19f96b98aaff9fd3daae2be8a4968fb480b615d1f00f4d5e1fcfc1c2fc8`).
+
+Findings and dispositions:
+
+- **Round 1: CHANGES REQUIRED.**
+  1. BLOCKING. Local nondegeneracy of the bond point does not establish global regularity of the response (the sentence "What is stable", the list item "Stable as a solution" and the table cell). *Disposition:* Applied in all three places. The sentence that follows ("Calling ... the surface's stability is a reading, proposed") now refers to the local continuation.
+  2. BLOCKING. A quadratic action ends at the second order only along a field family linear in the coupling, with the operator fixed (four places). *Disposition:* Applied in all four.
+  3. BLOCKING. Convergence near the merging point is misstated ("no number suffices"). *Disposition:* Applied.
+  4. BLOCKING. The opening makes the single bond point on an interatomic surface universal. *Disposition:* Applied: a non-degenerate bond point is locally a maximum within the surface and a minimum across it, for the surfaces considered.
+  5. BLOCKING. The heading "No functional of the surface alone" exceeds what is proved (and a table cell). *Disposition:* Applied.
+  6. ADVISORY. The second-order term is confused with its coefficient. *Disposition:* Applied.
+  7. ADVISORY. One table row omits the representative (gradient form). *Disposition:* Applied.
+  8. ADVISORY. The Stark summability statement needs its field-domain qualification and the hydrogen resonance. *Disposition:* Applied, with the clause of Herbst and Simon kept as the page had it; the replacement of the reviewer was fitted to the sentence.
+  9. BLOCKING. Rhetorical questions remain outside the opening (two body sentences, two headings). *Disposition:* Applied in all four.
+  10. BLOCKING. The realignment added numbers, "(sections 4 and 5)" and the date of the realignment in the footer. *Disposition:* Applied: both removed.
+  11. ADVISORY. The framing leaves the selector's field, frame and the qualified determination implicit. *Disposition:* Applied, in the words of the reviewer.
+- **Round 2: CHANGES REQUIRED.**
+  1. BLOCKING. The atomic-response calculations omit that the reference density is normalized at every coupling (without it the sign of the Gaussian population derivative differs). *Disposition:* Applied, in the words of the reviewer.
+  2. BLOCKING. Two family-level flux conditions use the fixed boundary instead of the moving boundary. *Disposition:* Applied to both occurrences; the later formulas at the unperturbed surface keep their domains.
+  3. BLOCKING. The summaries say that the gradient form is not stationary under free motion of the boundary (and that the Laplacian form does not see the boundary); the gradient form is stationary where the Laplacian of the density vanishes on the boundary, and the Laplacian form vanishes for every region on a solution. *Disposition:* Applied to the introductory text and to section 7.
+  4. BLOCKING. The stationarity table drops the hypothesis that the real state is nonzero on the boundary (the harmonic-oscillator function x exp(-r^2/2) is a counterexample). *Disposition:* Applied.
+  5. ADVISORY. The net-flux exception omits the complex conjugate and the real part. *Disposition:* Applied.
+  6. ADVISORY. One conclusion loses the local and global qualifications. *Disposition:* Applied, in the words of the reviewer.
+  7. ADVISORY. Two headings keep informal phrasing ("The sign: none"; "It diverges but still means something."). *Disposition:* Applied.
+  8. ADVISORY. The coefficient ratio 0.741687 should be identified as a limit. *Disposition:* Applied; the number is unchanged.
+- **Round 3: CHANGES REQUIRED.**
+  1. BLOCKING. The net-flux argument omits a nondegeneracy condition: when the density Laplacian vanishes identically on the surface the second-order constraint can restrict the admissible first-order displacements further (the reviewer gave a counterexample with a nondegenerate bond point, in which every admissible continuation has the same second variation). *Disposition:* Applied, in the words of the reviewer: the first-order displacement "obeys the first-order integral constraint"; the cross term lets the second variation take any value only if the density Laplacian is not identically zero on the surface and the net-flux constraint has a smooth local continuation; the cell of the summary table now reads "the field family need not fix the second variation".
+  2. BLOCKING. The polynomial degree and the loss of finite termination are stated unconditionally (leading coefficients can vanish; a Rayleigh quotient over the same region makes the Laplacian-form regional action zero; a non-polynomial functional can restrict to a polynomial along a family). *Disposition:* Applied: "at most third order", "at most fourth", and "can remove finite termination".
+  3. ADVISORY. The general offset formula needs a convention for its first two orders (negative derivative orders appear). *Disposition:* Applied: "omitting any term with a negative derivative order".
+  4. ADVISORY. The opening presupposes stationarity and keeps figurative prose ("climbs", "the endless ones"). *Disposition:* Applied, in the words of the reviewer.
+  5. ADVISORY. The termination summary omits the condition of a field family linear in the coupling, and "no end of the road" is figurative. *Disposition:* Applied, in the words of the reviewer.
+
+What the reviewer could not check in the last round (its own list, shortened):
+- Section 3’s natural-condition test values −1.063128228 and −0.19461898: the trial change and displaced-plane position are insufficiently specified.
+- Section 4’s nonradial moving-surface contributions, three tracking values, and model motion-comparison differences: explicit motion functions and sampling locations are absent.
+- Section 5’s second-order field correction 0.174528 and resulting −0.0141465589042: the second-order field is unspecified.
+- Reported transport-agreement errors, tiny symmetry residuals, reference-comparison residuals, reference-roundoff-floor entries, and section 13’s check counts and maximum errors: no originating run artifacts are supplied.
+- The hyperfine “exact change” columns at their full printed precision: the supplied coupling is rounded. Their consistency with the independently computed derivatives was checked.
+- Section 10’s three finite-coupling oscillator remainders: the couplings and relaxation procedure are unspecified. The leading quartic term and limiting sextic coefficient were independently derived.
+- No assets/ directory is supplied. The cited source commits, implementation independence, historical runs, and historical literature searches could not be audited.
+- All four supplied SVGs contain only text labels; the actual diagrams and plotted curves could not be inspected.
