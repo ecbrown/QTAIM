@@ -76,6 +76,15 @@ state is 𝒢_0, and the Fock generators acting on it belong to its AIM analysis
   I ≠ ±I_s (`I4_ne_Is`). The i of Maxwell duality and the i of the Dirac equation (in Hestenes's form, right
   multiplication by I_s) are two different elements, and complex arithmetic merges them.
 
+- **The surface condition as a grade.** For spatial vectors a, b the two orders of the product add up to −2a·b and the scalar part of ab is −a·b (`svec_mul_add_swap`,
+  `scalarPart_svec_mul`). With a = n the unit normal and b = ∇ρ, the pointwise zero-flux condition is the vanishing of the grade 0 part of n∇ρ; the rest of n∇ρ is the bivector
+  n∧∇ρ, which carries no pointwise condition. For a twice continuously differentiable ρ the geometric derivative of the gradient is the Laplacian with no bivector part,
+  ∇∇ρ = −(Σ_i ∂_i²ρ) in this signature, because mixed second derivatives agree (`hessE_symm`, `gradGrad_eq`); that the flux of the bivector part through a closed surface vanishes then
+  needs the fundamental theorem of geometric calculus (N1), not yet in Lean.
+  A unit normal is invertible (`svec_sq`: n² = −1), so demanding every grade of nM to vanish would demand M = 0 (`mul_eq_zero_of_unit`). The condition therefore has to select one grade,
+  and which grade is the choice of representative of ℒ that the surface law and the selector postulate settle. This is the Lean form of the sentence of HANDOFF Part 11, "the zero-flux
+  surface removes that ∇ρ-type boundary term through one grade".
+
 **Open for 𝒢_0:** the spin–orbit torque at a surface (the asymmetric canonical stress with its spin flux) needs the stress balance
 of the Dirac–Maxwell fields stated in 𝒢 (`DiracStress*` has the dyadic form); the many-body fields of a Fock state need the
 state expectation values of section 4.
@@ -147,7 +156,7 @@ algebra. 𝒢_0 ⊞ 𝒢_AIM then means: the calculation, together with the oper
 | U8 | dΓ is second quantization; atomic number operators commute exactly when the compressed overlaps do; they need not in a finite basis | **Lean** (§2.3) |
 | U9 | A determinant is a blade; the one-body projector, ρ and J⁰ depend only on the blade up to sign; ρ(x) = ‖e(x) ⌟ Ψ‖² for the evaluation vector e(x) and the blade Ψ | **provable now** (§6, N2) |
 | U10 | The population of an atom in a determinant is Tr(P S_A) for the blade's projector P | **provable now** (N3) |
-| U11 | The fundamental theorem of geometric calculus on a box, ∫∇M = ∮nM, with the grade split nM = n·M + n∧M and ∇∇ρ = ∇²ρ; then the balance laws of every region are grade parts of one identity | **provable now** (N1) |
+| U11 | The fundamental theorem of geometric calculus on a box, ∫∇M = ∮nM, with the grade split nM = n·M + n∧M; then the balance laws of every region are grade parts of one identity. The pointwise part, ∇∇ρ = −Δρ with no bivector part, and the scalar part ⟨n b⟩₀ = −n·b are **Lean** (`gradGrad_eq`, `scalarPart_svec_mul`) | integral form **provable now** (N1) |
 | U12 | The finite cell complex: ∂² = 0, antisymmetric fluxes, additivity as the augmentation, the Euler relation | **provable now** in the abstract (N4), **open** for the Morse–Smale complex of a density |
 | U13 | Grade decomposition of B_AB_C: grade 2 is ½B_{[A,C]}, grade 0 is ¼tr(AC) | **Wolfram** for three modes; **provable now** for any number of modes (N5) |
 | U14 | The integration map from forms to cochains is a cochain map (Stokes), for the cells of a Morse–Smale selector | **open** |
@@ -226,7 +235,7 @@ grade part is `atomic_integral_natural`, for a norm on 𝒢 that Mathlib does no
 
 | Id | Statement | Needs | Size |
 | --- | --- | --- | --- |
-| N1 | Fundamental theorem of geometric calculus on a box; nM = n·M + n∧M; ∇∇ρ = ∇²ρ for C² ρ | Mathlib's box divergence theorem; a norm on the coefficient space from the blade basis; symmetry of second derivatives | M |
+| N1 | Fundamental theorem of geometric calculus on a box, ∫∇M = ∮nM, and with it the closed-surface statement ∮ n∧∇ρ = 0 (the pointwise ∇∇ρ = −Δρ is done) | Mathlib's box divergence theorem; a norm on the coefficient space from the blade basis | M |
 | N2 | The blade of an orthonormal frame determines the projector; ρ(x) = ‖e(x) ⌟ Ψ‖² | `LinearMap.BilinForm.exteriorPower`, `contractLeft` | M |
 | N3 | ⟨Ψ, dΓ(S)Ψ⟩ = Tr(PS) for a determinant | N2, the derivation property of `fock_numberOp_creation`, Cauchy–Binet or Laplace expansion | M |
 | N4 | The finite cell complex: ∂² = 0 implies antisymmetric fluxes and conservation; the Euler characteristic equals the alternating sum of the Betti numbers | Mathlib's homological algebra or plain linear algebra | S |
@@ -261,8 +270,9 @@ Candidates for headline statements, best first; the agent has not marked any. Ea
 
 ## 9. What was checked
 
-- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 122 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
-  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, finds an annotation, all required fields and valid register entries for each of its 161 declarations. The full `lake env lean --run Check.lean` was not run: it
+- **Lean:** `lake build QtaimProofs.Gchem` succeeds; `leanchecker` accepts the module; `#print axioms` of all 128 theorems gives exactly `propext`, `Classical.choice`, `Quot.sound`; the forbidden-word scan of the checker is clean; the report generator of
+  `lean/Check.lean`, run on this module with `DyadicClifford` and `Selector` in a scratch copy, found an annotation, all required fields and valid register entries for each of the 161 declarations
+  it had then (seven declarations were added afterwards and are covered by a script that compares the annotation file with the source). The full `lake env lean --run Check.lean` was not run: it
   rewrites the generated files, which are left for the coordinator.
 - **Wolfram:** `wolfram/checks/GchemCore.wls` is written; its status is given at the end of this section.
 - **Not checked:** anything about the C code or about floating-point arithmetic; the classical statements of sections 4 and 5; the physical reading of any statement.

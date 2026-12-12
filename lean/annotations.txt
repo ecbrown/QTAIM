@@ -10151,3 +10151,19 @@ not: That the bivector part must vanish pointwise. Its integral over a closed su
 plain: If n n = -1 and n M = 0 then M = 0: demanding that every grade of n M vanish is demanding M = 0.
 assumes: An element n of the algebra with n n = -1 (a unit spatial vector, by svec_sq).
 not: Which grades of n M a boundary condition should require to vanish; the statement is about the algebra only.
+
+## QtaimProofs.Gchem.hessE
+plain: The second partial derivative d_i d_j rho at x of a real function on three-space, from Mathlib's iterated Frechet derivative.
+
+## QtaimProofs.Gchem.hessE_symm
+plain: Supporting: at a point where rho is twice continuously differentiable, the mixed second derivatives agree, d_i d_j rho = d_j d_i rho.
+assumes: Twice continuous differentiability at the point.
+not: Anything at a point where rho is not twice differentiable, such as a nuclear cusp.
+
+## QtaimProofs.Gchem.gradGrad
+plain: The geometric derivative of the gradient at x: the sum over i and j of (d_i d_j rho) g_i g_j.
+
+## QtaimProofs.Gchem.gradGrad_eq
+plain: At a point where rho is twice continuously differentiable, grad grad rho is minus the Laplacian of rho times 1: it has no bivector part, because the mixed second derivatives agree.
+assumes: rho twice continuously differentiable at the point; the spatial generators square to -1 (West Coast signature).
+not: Anything at a nuclear cusp. The integral statement, that the flux of the bivector part through a closed surface vanishes, needs the fundamental theorem of geometric calculus, which is not proved here.

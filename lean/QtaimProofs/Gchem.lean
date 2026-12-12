@@ -39,6 +39,7 @@ import Mathlib.Tactic.Module
 import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.CharP.Invertible
 import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import QtaimProofs.DyadicClifford
 import QtaimProofs.Selector
@@ -1204,6 +1205,39 @@ theorem mul_eq_zero_of_unit {n M : Cl} (hn : n * n = -1) (h : n * M = 0) : M = 0
   have h2 : n * (n * M) = 0 := by rw [h, mul_zero]
   rw [← mul_assoc, hn] at h2
   simpa using h2
+
+/-- The second partial derivative `d_i d_j rho` at `x`. -/
+noncomputable def hessE (ρ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
+  fderiv ℝ (fderiv ℝ ρ) x (Pi.single i 1) (Pi.single j 1)
+
+theorem hessE_symm {ρ : (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ} (hρ : ContDiffAt ℝ 2 ρ x) (i j : Fin 3) :
+    hessE ρ x i j = hessE ρ x j i :=
+  (hρ.isSymmSndFDerivAt (by simp)) _ _
+
+/-- The geometric derivative of the gradient at `x`, `grad grad rho = sum_ij (d_i d_j rho) g_i g_j`. -/
+noncomputable def gradGrad (ρ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Cl :=
+  ∑ i : Fin 3, ∑ j : Fin 3, hessE ρ x i j • (gen ⟨i.1 + 1, by omega⟩ * gen ⟨j.1 + 1, by omega⟩)
+
+/-- **`grad grad rho` is the Laplacian**: for a twice continuously differentiable field the geometric derivative
+of its gradient has no bivector part, because mixed second derivatives agree. In the West Coast signature the
+three spatial generators square to `-1`, so the result is minus the Laplacian times 1. -/
+theorem gradGrad_eq {ρ : (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ} (hρ : ContDiffAt ℝ 2 ρ x) :
+    gradGrad ρ x = (-(hessE ρ x 0 0 + hessE ρ x 1 1 + hessE ρ x 2 2)) • (1 : Cl) := by
+  have s1 : gen 1 * gen 1 = -1 := by rw [gen_sq]; simp [sig]
+  have s2 : gen 2 * gen 2 = -1 := by rw [gen_sq]; simp [sig]
+  have s3 : gen 3 * gen 3 = -1 := by rw [gen_sq]; simp [sig]
+  have a21 : gen 2 * gen 1 = -(gen 1 * gen 2) := gen_anticomm (by decide)
+  have a31 : gen 3 * gen 1 = -(gen 1 * gen 3) := gen_anticomm (by decide)
+  have a32 : gen 3 * gen 2 = -(gen 2 * gen 3) := gen_anticomm (by decide)
+  have h10 := hessE_symm hρ 1 0
+  have h20 := hessE_symm hρ 2 0
+  have h21 := hessE_symm hρ 2 1
+  have e1 : (⟨0 + 1, by omega⟩ : Fin 8) = 1 := rfl
+  have e2 : (⟨1 + 1, by omega⟩ : Fin 8) = 2 := rfl
+  have e3 : (⟨2 + 1, by omega⟩ : Fin 8) = 3 := rfl
+  simp only [gradGrad, Fin.sum_univ_three, Fin.val_zero, Fin.val_one, Fin.val_two, e1, e2, e3, s1, s2, s3, a21,
+    a31, a32, h10, h20, h21, smul_neg]
+  module
 
 /-! The AIM layer: operators on the calculation. -/
 

@@ -25,6 +25,12 @@ zero = ConstantArray[0, 256];
 g[i_Integer] := mv[2^i];
 one = mv[0];
 sigList = {1, -1, -1, -1, 1, -1, 1, 1};
+(* the tables of the reference algebra are private to the package context *)
+privateValue[name_String] := ToExpression["QTAIM`Private`" <> name];
+ga44SignTable = privateValue["$ga44SignTable"];
+staEvenMasks = privateValue["$staEvenMasks"];
+staEvenSigns = privateValue["$staEvenSigns"];
+report["the library's signature $ga44Sig is {1,-1,-1,-1,1,-1,1,1}", privateValue["$ga44Sig"] === sigList];
 (* all entries of a list of polynomials vanish *)
 vanishes[a_List] := AllTrue[Expand[a], # === 0 &];
 eq[a_List, b_List] := vanishes[a - b];
@@ -52,14 +58,14 @@ bmr = Table[bladeMatRev[m], {m, 0, 255}];
 tableOk = True;
 Do[
   prodM = bm[[a + 1]] . bm[[b + 1]];
-  s = $ga44SignTable[[a + 1, b + 1]];
+  s = ga44SignTable[[a + 1, b + 1]];
   If[prodM =!= s bm[[BitXor[a, b] + 1]], tableOk = False],
   {a, 0, 255}, {b, 0, 255}];
 report["sign table: blade(a).blade(b) = sign(a,b) blade(a xor b) for all 65536 pairs, against matrices", tableOk];
 gpOk = True;
 Do[
   r = gp[mv[a], mv[b]];
-  If[r =!= qtaimMV44Blade[BitXor[a, b], $ga44SignTable[[a + 1, b + 1]]], gpOk = False],
+  If[r =!= qtaimMV44Blade[BitXor[a, b], ga44SignTable[[a + 1, b + 1]]], gpOk = False],
   {a, 0, 255}, {b, 0, 255}];
 report["qtaimMV44GP of two blades is the table entry on the xor blade (65536 pairs)", gpOk];
 report["reversion: reversed ordered product = qtaimMV44Reverse sign, for all 256 blades",
@@ -115,7 +121,7 @@ report["pure electric and pure magnetic field of the same vector: same F v F, op
 (* ---------------------------------------------------------------------------------------------------------
    D. The Dirac bilinears of the eight-coordinate spinor of qtaimDiracPolarMTH. *)
 cv = Table[Symbol["c" <> ToString[i]], {i, 1, 8}];
-psi = Total[Table[$staEvenSigns[[a]] cv[[a]] mv[$staEvenMasks[[a]]], {a, 1, 8}]];
+psi = Total[Table[staEvenSigns[[a]] cv[[a]] mv[staEvenMasks[[a]]], {a, 1, 8}]];
 sigma8 = cv[[1]]^2 + cv[[2]]^2 + cv[[3]]^2 + cv[[4]]^2 - cv[[5]]^2 - cv[[6]]^2 - cv[[7]]^2 - cv[[8]]^2;
 omega8 = 2 (cv[[1]] cv[[8]] - cv[[4]] cv[[6]] + cv[[3]] cv[[7]] - cv[[2]] cv[[5]]);
 j08 = Total[cv^2];
@@ -123,7 +129,7 @@ jvec8 = {2 (cv[[1]] cv[[6]] + cv[[4]] cv[[8]] + cv[[2]] cv[[7]] + cv[[3]] cv[[5]
   2 (cv[[1]] cv[[7]] - cv[[3]] cv[[8]] + cv[[4]] cv[[5]] - cv[[2]] cv[[6]]),
   2 (cv[[1]] cv[[5]] + cv[[2]] cv[[8]] - cv[[3]] cv[[6]] - cv[[4]] cv[[7]])};
 report["even spinor masks and signs: {0,6,10,12,9,3,5,15}, {1,-1,-1,-1,-1,-1,-1,1}",
-  $staEvenMasks === {0, 6, 10, 12, 9, 3, 5, 15} && $staEvenSigns === {1, -1, -1, -1, -1, -1, -1, 1}];
+  staEvenMasks === {0, 6, 10, 12, 9, 3, 5, 15} && staEvenSigns === {1, -1, -1, -1, -1, -1, -1, 1}];
 report["psi psi~ = sigma8 + omega8 I4", eq[gp[psi, rev[psi]], sigma8 one + omega8 I4]];
 report["psi~ psi = sigma8 + omega8 I4", eq[gp[rev[psi], psi], sigma8 one + omega8 I4]];
 curr = gp[gp[psi, g[0]], rev[psi]];
@@ -165,6 +171,10 @@ sv[v_List] := Total[Table[v[[k]] g[k], {k, 3}]];
 report["spatial vectors: (a.g)(b.g) + (b.g)(a.g) = -2 a.b, and the scalar part of (a.g)(b.g) is -a.b",
   eq[gp[sv[av], sv[bv]] + gp[sv[bv], sv[av]], -2 (av . bv) one] && Expand[gp[sv[av], sv[bv]][[1]] + av . bv] === 0];
 report["a spatial vector squares to -a.a",  eq[gp[sv[av], sv[av]], -(av . av) one]];
+hs = {{h11, h12, h13}, {h12, h22, h23}, {h13, h23, h33}};
+gradgrad = Total[Flatten[Table[hs[[i, j]] gp[g[i], g[j]], {i, 3}, {j, 3}], 1]];
+report["grad grad rho for a symmetric Hessian is -(Laplacian), with no bivector part",
+  eq[gradgrad, -Tr[hs] one]];
 mx = Table[Symbol["m" <> ToString[i]], {i, 0, 255}];
 report["unit spatial vector n = g_1: n (n M) = -M for a generic multivector M", gp[g[1], gp[g[1], mx]] == -mx];
 
