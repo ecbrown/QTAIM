@@ -9472,7 +9472,7 @@ not: Which field is the right one to use: that is the selector (E2, E9). Equalit
 plain: Supporting: two basins of a tame field with different limits are disjoint.
 
 ## QtaimProofs.Determination.basin_meets_hypotheses
-plain: For a tame field whose points of P are attracting (each has an open neighbourhood inside its basin), the basin of a point a of P is open, no solution enters or leaves it, it contains a, and no other point of P lies in its closure: the basin itself meets the hypotheses of mem_iff_mem_basin, which are therefore not vacuous.
+plain: For a tame field whose points of P are attracting (each has an open neighborhood inside its basin), the basin of a point a of P is open, no solution enters or leaves it, it contains a, and no other point of P lies in its closure: the basin itself meets the hypotheses of mem_iff_mem_basin, which are therefore not vacuous.
 assumes: A tame field; every point of P attracting.
 register: F1, F6
 headline: 16
@@ -10220,3 +10220,324 @@ plain: Supporting: if p + q <= 4, the rank of diagonalHessian4 p q is p + q.
 
 ## QtaimProofs.SpacetimeSignature.every_inertiaPair4_has_diagonalRepresentative
 plain: Supporting: for every inertia pair (n_plus, n_minus), Coord4 n_plus n_minus has exactly 4 elements, and diagonalHessian4 n_plus n_minus has exactly n_plus positive and exactly n_minus negative eigenvalues.
+
+@module QtaimProofs.SurfaceLawAngle
+register: none
+assumes: A real inner product space of any dimension; a condition of a field value and two vectors of the space that is covariant under every linear isometry of the space, rotations and reflections alike.
+not: That any boundary condition used in chemistry has this form; conditions of second order (curvature, the Hessian) or built from several fields are outside these statements. Reflections are used: with rotations alone the angle would be oriented, and the statements fail in dimensions 1 and 2. Nothing is said about which angle a condition prescribes (the rigidity step of the surface law).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Gram matrices and isometries. Mathlib has reflections across subspaces (Submodule.reflection, reflection_sub, reflection_mem_subspace_eq_self), the extension of a linear isometry from a subspace of a finite-dimensional space (LinearIsometry.extend in PiL2) and the generation of the orthogonal group by reflections (LinearIsometryEquiv.reflections_generate in Projection/FiniteDimensional); no statement that linear isometries carry any pair of vectors to any other pair with the same lengths and inner product was found. The proof here is two reflections.
+claim: A covariant first-order boundary condition depends only on the field value, the length of the gradient and the angle between the normal and the gradient.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.exists_isometry_of_gram_eq
+plain: Two pairs of vectors in a real inner product space with the same lengths and the same inner product are carried one to the other by a linear isometry of the space, a composition of two reflections.
+assumes: A real inner product space; equal lengths of the first vectors, equal lengths of the second vectors, equal inner products of the two pairs.
+register: none
+not: That the isometry is a rotation: it may reverse orientation. Nothing about three or more vectors.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition
+plain: Supporting: a condition F(s, g, n) on a field value s, a gradient g and a normal n is covariant when every linear isometry R (rotation or reflection) satisfies F(s, R g, R n) = F(s, g, n).
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_gram_eq
+plain: A covariant condition takes the same value at two pairs (g, n) and (g', n') that have the same lengths and the same inner product, at the same field value.
+assumes: A covariant condition; equal lengths and equal inner products.
+register: none
+not: Which condition is meant, or what value it prescribes; anything for conditions that are covariant under rotations only.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor
+plain: A covariant condition F(s, g, n) is a function of the field value s, the length of g, the length of n and the inner product of g and n: some function G satisfies F(s, g, n) = G(s, |g|, |n|, g . n) for every s, g and n.
+assumes: A covariant condition on a real inner product space.
+register: none
+not: Any regularity of G (it is built by choice, and its values off the attained lengths and inner products are arbitrary); which condition is meant.
+
+## QtaimProofs.SurfaceLaw.covariantCondition_of_factor
+plain: Every function G(s, |g|, |n|, g . n) of the field value, the two lengths and the inner product is a covariant condition.
+assumes: Any function G of four real numbers.
+register: none
+not: Nothing beyond the statement; with exists_factor it says the covariant conditions are exactly the functions of these four numbers.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_inner_eq
+plain: Supporting: for a fixed gradient, a covariant condition takes the same value at two normals of the same length that have the same inner product with the gradient.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.eq_of_angle_eq
+plain: Supporting: a covariant condition takes the same value at two pairs (g, n) and (g', n') with the same lengths and the same unoriented angle between g and n, at the same field value.
+
+## QtaimProofs.SurfaceLaw.CovariantCondition.exists_factor_angle
+plain: Angle reduction: a covariant condition F(s, g, n) on a unit normal n is a function of the field value, the length of the gradient and the unoriented angle between the normal and the gradient.
+assumes: A covariant condition on a real inner product space; the normal has length 1.
+register: none
+not: That the angle is oriented; that any particular angle is prescribed (the rigidity step); the value at a zero gradient beyond the convention that the angle with a zero vector is a right angle.
+
+@module QtaimProofs.SurfaceLawSource
+register: B4, C1, F1
+assumes: Natural units; the first-order Dirac action of a box with continuous real potentials and a once continuously differentiable spinor field; the matrix at the named index equal to gamma0, which squares to the identity; the hypotheses written in each statement.
+not: That the atoms are the basins of this source density: that the selector follows the Maxwell source is the selector postulate (E9), which is not proved and enters no hypothesis here. Any action for the electromagnetic field: none is formalized, so Gauss's law itself is not derived; that the stationarity of the full action with respect to the time component equates the divergence of E over 4 pi with q psi-dagger psi is the Maxwell equation with the Dirac current as source (D1, E6), taken as stated there. That the spinor solves the Dirac equation (none is assumed). Second quantization, gauge fixing, and the sign of the charge (q is any real number; C1 sets minus one for the electron).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for the Dirac adjoint, minimal coupling and Lagrangian densities found nothing. Mathlib's Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec and Complex.conj_mul' are used for the algebra. No search of Physlib was made for this module.
+claim: In the frame whose time index carries gamma0, the variation of the Dirac matter action with respect to the time component of the potential has the source minus q times psi-dagger psi, proportional to the density.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API; nothing copied)
+
+## QtaimProofs.SurfaceLaw.diracBar_dotProduct_self
+plain: If the matrix gamma0 squares to the identity, then psi-bar gamma0 psi = psi-dagger psi for every spinor: the Dirac adjoint psi-dagger gamma0 contracted with gamma0 psi is the conjugate transpose of psi contracted with psi.
+assumes: A square complex matrix gamma0 with gamma0 gamma0 = 1; any spinor.
+register: C1
+not: That gamma0 is Hermitian or satisfies the rest of the Dirac algebra; anything about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq
+plain: Supporting: psi-dagger psi is the real number that is the sum of the squared moduli of the components of psi.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_nonneg
+plain: The density psi-dagger psi of a spinor is a real number that is not negative: its imaginary part is zero and its real part is at least zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: That the density is positive: it is zero at a node, where the whole spinor vanishes. Nothing about a field or an equation.
+
+## QtaimProofs.SurfaceLaw.star_dotProduct_self_eq_zero_iff
+plain: The density psi-dagger psi of a spinor is zero exactly when the spinor is zero.
+assumes: Any spinor, a finite family of complex components.
+register: none
+not: Anything about a field: the statement is about the value of one spinor.
+
+## QtaimProofs.SurfaceLaw.diracCurrent_time_eq
+plain: If the index i0 carries gamma0 (the matrix at i0 equals gamma0, which squares to the identity), the component i0 of the Dirac current of a spinor field is the density: psi-bar gamma^0 psi = psi-dagger psi = the sum of the squared moduli of the components, at every point.
+assumes: The matrix at i0 equal to gamma0; gamma0 gamma0 = 1; any spinor field (no differentiability).
+register: B2, C1
+not: That the field solves the Dirac equation or that the current is conserved; which index is time (it is the one that carries gamma0, a choice of frame); the other components of the current.
+
+## QtaimProofs.SurfaceLaw.continuous_diracCurrent
+plain: Supporting: each component of the Dirac current of a continuous spinor field is continuous.
+
+## QtaimProofs.SurfaceLaw.lag_potential_shift
+plain: Supporting: replacing the potential A_mu by A_mu + eps dA_mu changes the first-order Dirac Lagrangian density at each point by minus eps q times the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.diracAction_potential_shift
+plain: Supporting: the first-order Dirac action of a box with the potential A_mu + eps dA_mu is its value at A_mu minus eps q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_potential
+plain: At every eps, the derivative of the first-order Dirac action of a box along the potential A_mu + eps dA_mu is minus q times the integral over the box of the sum over mu of dA_mu psi-bar gamma^mu psi.
+assumes: Continuous real potentials A_mu and dA_mu; a once continuously differentiable spinor field; a box.
+register: B4, C1, F1
+not: That the spinor solves the Dirac equation (none is used); that the variation has compact support (none is needed, because the action is affine in the potential); any action for the electromagnetic field.
+
+## QtaimProofs.SurfaceLaw.hasDerivAt_diracAction_timeComponent
+plain: Let the index i0 carry gamma0 (the matrix at i0 equals gamma0, which squares to the identity) and vary only the potential component A_i0, by eps chi. At every eps the derivative of the first-order Dirac action of a box is the integral over the box of chi times minus q psi-dagger psi: the source that this action contributes for the time component of the potential is minus q psi-dagger psi, proportional to the density.
+assumes: Continuous real potentials and a continuous variation chi; a once continuously differentiable spinor field; the matrix at i0 equal to gamma0; gamma0 gamma0 = 1.
+register: B4, C1, F1
+not: As for the module: no electromagnetic action, so no Gauss law; no Dirac equation; no atom. That a selector must follow this source is the selector postulate (E9), not proved.
+
+@module QtaimProofs.SurfaceLawConserved
+register: F1, F5, S3
+assumes: Space of positive dimension where a statement says so; a field once continuously differentiable, bounded and Lipschitz on all of space (Tame), with zero divergence; for the stationary current, the Dirac equation in atomic units at every point of one time, a density with zero time derivative there, and a tame current.
+not: That any actual flow is tame: bounded Lipschitz fields exclude point nuclei and unbounded currents (F1, F5); that the current of any actual stationary state is tame or meets the hypotheses; that a selector must be a gradient flow (the other parts of the surface law). The measure-preserving statement for a complete flow that is not tame is a hypothesis (volume_basin_eq_zero_of_measurePreserving), not derived. In dimension zero the statement is false (volume_basin_ne_zero_of_dim_zero).
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Egorov's theorem, Liouville and volume-preserving flows. Mathlib has Egorov's theorem (MeasureTheory.tendstoUniformlyOn_of_ae_tendsto); it is not used, because the sets of points that stay in a ball from a given time on increase to the set of points that converge, and continuity of a measure from below for arbitrary sets (Monotone.measure_iUnion) finishes the argument. Also used from Mathlib: measure-preserving maps (MeasurePreserving.measure_preimage), the measure of closed thickenings (tendsto_measure_cthickening_of_isClosed) and is_const_of_deriv_eq_zero. Mathlib has Liouville's theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for approximation of real numbers (Liouville numbers); none concerns flows or volume, and no statement that a divergence-free flow preserves volume was found. This repository supplies its integral form (BasinInt.hasDerivAt_integral_comp_flow), from which preservation follows here.
+claim: A divergence-free tame flow preserves volume, so no point has a basin of positive volume, and a selector with such a flow and countably many attractors has atoms of volume zero that cannot cover space.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and this repository's BasinInt modules; nothing copied)
+
+## QtaimProofs.SurfaceLaw.measure_setOf_tendsto_eq_zero
+plain: Let a sequence of maps each preserve a measure, let a point carry no mass, and let some closed ball about it have finite measure. Then the set of points whose images under the maps converge to that point has measure zero.
+assumes: A metric space with a measure for which open sets are measurable; each map measure preserving; the point of mass zero; a closed ball of finite measure about it.
+register: none
+not: Nothing about flows or fields; no measurability of the set of convergent points is assumed or needed. Egorov's theorem is not used.
+
+## QtaimProofs.SurfaceLaw.integral_comp_flow_eq_of_divg_eq_zero
+plain: Supporting: for a tame field with zero divergence, the integral of any integrable function composed with the flow does not depend on the time (Liouville's theorem in integral form).
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_le
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has volume at most that of the set.
+
+## QtaimProofs.SurfaceLaw.volume_preimage_flow_eq
+plain: Supporting: for a tame field with zero divergence, the preimage under the flow at any time of a measurable set has the same volume as the set.
+
+## QtaimProofs.SurfaceLaw.measurePreserving_flow
+plain: The flow of a tame field with zero divergence preserves volume at every time: Lebesgue measure is carried to itself by each map of the flow.
+assumes: A field once continuously differentiable, bounded and Lipschitz on all of space, with zero divergence at every point.
+register: F1, F5
+not: That the flow of an actual current is tame. Tameness gives the flow for all times; no derivative of the flow in its starting point is used.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero_of_measurePreserving
+plain: Let a field be once continuously differentiable on space of positive dimension, and let a family of maps take each point along the solution from it for non-negative times and preserve volume. Then the basin of every point has volume zero.
+assumes: A once continuously differentiable field; positive dimension; maps that follow the solutions for non-negative times; volume preserved by each map at non-negative times.
+register: F1
+not: That the preservation holds: it is a hypothesis here (volume_basin_eq_zero derives it from zero divergence for tame fields). Nothing about which field a selector uses.
+
+## QtaimProofs.SurfaceLaw.volume_basin_eq_zero
+plain: For a tame field (once continuously differentiable, bounded, Lipschitz) with zero divergence on space of positive dimension, the basin of every point has volume zero: a conserved flow has no attractor with a basin of positive volume.
+assumes: A tame field with zero divergence at every point; positive dimension.
+register: F1, F5
+not: That any actual current is tame; dimension zero, where the statement is false. The consequences for selectors are volume_selector_basin_eq_zero and not_partition_of_divg_eq_zero.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_basin
+plain: Supporting: for a tame field with zero divergence in positive dimension, it is not true that almost every point lies in the basin of one of countably many points.
+
+## QtaimProofs.SurfaceLaw.volume_selector_basin_eq_zero
+plain: For a selector in three-space whose flow at a state is tame and has zero divergence, every atom at that state (the basin of the attractor with any index) has volume zero.
+assumes: A selector in three-space; a tame flow at the state with zero divergence at every point; any index set.
+register: F1, F5
+not: That any actual selector has a divergence-free flow; which field a selector should use; the gradient of a density is not divergence-free in general, and nothing is said about it.
+
+## QtaimProofs.SurfaceLaw.not_ae_exists_mem_selector_basin
+plain: Supporting: for a selector in three-space whose flow at a state is tame and has zero divergence and whose attractors are countably many, it is not true that almost every point lies in an atom.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_divg_eq_zero
+plain: A selector in three-space whose flow at a state is tame and has zero divergence, with countably many attractors, does not satisfy the partition requirement of the selector structure (property S3) at that state: the covering clause fails, because the atoms, the basins of the attractors, have volume zero.
+assumes: A selector in three-space; countably many attractors; the flow at the state is tame and divergence-free.
+register: F1, F5, S3
+not: That any actual selector has a divergence-free flow; which field a selector should use; that the other clauses of the partition requirement hold or fail (only the covering clause is shown to fail).
+
+## QtaimProofs.SurfaceLaw.volume_basin_ne_zero_of_dim_zero
+plain: In dimension zero there is a tame field with zero divergence whose basin of the single point has positive volume: the hypothesis of positive dimension in volume_basin_eq_zero cannot be dropped.
+assumes: Dimension zero, where space is one point.
+register: none
+not: Anything in positive dimension.
+
+## QtaimProofs.SurfaceLaw.divg_current_eq_zero_of_stationary
+plain: For a once continuously differentiable Dirac field that satisfies the Dirac equation in atomic units at every point of one time, and whose density psi-dagger psi has zero time derivative there, the divergence of the current c psi-dagger alpha psi is zero at that time.
+assumes: Hermitian matrices alpha and beta; the Dirac equation at every point of the time; a time-independent density at that time.
+register: C1, E6, F1
+not: That the field is a stationary state of a Hamiltonian (only the vanishing of the time derivative of the density at the time is used); that the current is bounded or Lipschitz.
+
+## QtaimProofs.SurfaceLaw.not_partition_of_stationary_current
+plain: Let a selector in three-space have, at a state, a flow equal to the current of a Dirac field at one time, where the field solves the Dirac equation at every point of that time and its density has zero time derivative there (as for a stationary state), let that flow be tame, and let the attractors be countably many. Then the selector does not satisfy the partition requirement at that state: the covering clause fails. Equivalently, such a tame current is not the flow of a selector with countably many attractors whose atoms partition space.
+assumes: A once continuously differentiable Dirac field; the Dirac equation at every point of the time; zero time derivative of the density there; a tame current; countably many attractors.
+register: C1, E6, F1, F5, S3
+not: That the current of any actual stationary state is tame or satisfies the hypotheses; that the density of an actual stationary state is shown to have zero time derivative here (it is the hypothesis); that any selector uses a current.
+
+@module QtaimProofs.AimCurvedGauss
+register: E1, F1, F4
+assumes: A structure (CurvedGaussDomain, or CurvedGaussCoord in Cartesian coordinates) that supplies a boundary set, a normal field, a linear functional on real functions called the volume integral, and a functional on vector fields called the surface flux, with zero flux for a field whose component along the normal vanishes on the boundary set, and with the Gauss-Green identity: the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4). Twice continuously differentiable fields and orbitals where a statement says so.
+not: That the two functionals are integrals over any region, or that a region bounded by a zero-flux surface exists: nothing in the structure ties them to a set (the zero functionals satisfy it). Curved Gauss-Green on sets of finite perimeter, or stable manifolds, are not constructed from Mathlib; the Gauss-Green identity is the explicit hypothesis.
+upstream: Automatic identical-type search over Mathlib only; no text search was made for this module.
+claim: In a structure with the curved Gauss-Green hypothesis (F4) and the zero-flux condition (E1) at its boundary set, the assumed volume-integral functional takes the value zero on the Laplacian of the density and equal values on the kinetic energy densities K and G.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.vecDiv
+plain: The coordinate-free divergence of a vector field on a finite-dimensional real inner product space: the sum, over the standard orthonormal basis, of the inner product of the derivative of the field along each basis vector with that vector.
+
+## QtaimProofs.Aim.CurvedGaussDomain
+plain: A structure of data and assumptions, not a region: a boundary set, a normal field, a linear functional on real functions (called the volume integral) and a functional on vector fields (called the surface flux), such that the flux is zero for a field whose component along the normal vanishes on the boundary set, and the volume integral of the divergence of a once continuously differentiable field equals its surface flux (the curved Gauss-Green hypothesis, F4).
+
+## QtaimProofs.Aim.AimSurface
+plain: The zero-flux condition (E1) of a scalar field for such a structure: the gradient of the field is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.volInt_zero
+plain: Supporting: the volume-integral functional of such a structure takes the value zero on the zero function.
+
+## QtaimProofs.Aim.volInt_sub
+plain: Supporting: the volume-integral functional of such a structure is additive under subtraction.
+
+## QtaimProofs.Aim.volInt_congr
+plain: Supporting: the volume-integral functional of such a structure takes equal values on pointwise equal functions.
+
+## QtaimProofs.Aim.contDiff_gradient_of_two
+plain: Supporting: the gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.vecDiv_grad_eq_laplacian
+plain: Supporting: the divergence of the gradient of a twice continuously differentiable scalar field is its Laplacian (Mathlib's).
+
+## QtaimProofs.Aim.aim_laplacian_vanishes_of_net_flux
+plain: Supporting: if the surface flux of the gradient of a twice continuously differentiable scalar field is zero in such a structure, its volume-integral functional takes the value zero on the Laplacian of the field.
+
+## QtaimProofs.Aim.aim_laplacian_vanishes
+plain: In such a structure, for a twice continuously differentiable scalar field whose gradient is orthogonal to the normal at every point of the boundary set, the volume-integral functional takes the value zero on the Laplacian of the field.
+assumes: A structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region, or that a region bounded by a zero-flux surface exists or is fixed by the field; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.contDiff_density
+plain: Supporting: the density of finitely many twice continuously differentiable real orbitals with real occupations is twice continuously differentiable.
+
+## QtaimProofs.Aim.aim_kinetic_K_eq_G
+plain: In such a structure, for finitely many twice continuously differentiable real orbitals whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form K and the gradient form G of the kinetic energy density.
+assumes: A structure with its assumed functionals and Gauss-Green identity; finitely many twice continuously differentiable real orbitals; zero flux of their density at the boundary set.
+not: Complex orbitals or point nuclei (cusps); that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_lagrangian_zero
+plain: Under the hypotheses of aim_kinetic_K_eq_G, the volume-integral functional takes the value zero on G minus K.
+assumes: As aim_kinetic_K_eq_G.
+not: As aim_kinetic_K_eq_G; that the atomic Lagrangian of any actual region is zero.
+
+## QtaimProofs.Aim.coordDiv
+plain: The Cartesian divergence of a vector field on coordinate space: the sum of the partial derivatives of its components along their own coordinates.
+
+## QtaimProofs.Aim.coordGrad
+plain: The Cartesian gradient of a scalar field on coordinate space: the vector of its partial derivatives.
+
+## QtaimProofs.Aim.CurvedGaussCoord
+plain: As CurvedGaussDomain, in Cartesian coordinates: a boundary set, a normal field, an assumed volume-integral functional and an assumed surface-flux functional with the zero-flux property and the curved Gauss-Green identity (F4); not a region.
+
+## QtaimProofs.Aim.AimSurfaceCoord
+plain: The zero-flux condition (E1) of a scalar field in Cartesian coordinates for such a structure: the Cartesian gradient is orthogonal to the normal at every point of the boundary set.
+
+## QtaimProofs.Aim.coordDiv_grad_eq_lap
+plain: Supporting: the Cartesian divergence of the Cartesian gradient of a scalar field is its coordinate Laplacian.
+
+## QtaimProofs.Aim.contDiff_coordGrad
+plain: Supporting: the Cartesian gradient of a twice continuously differentiable scalar field is once continuously differentiable.
+
+## QtaimProofs.Aim.aim_complex_lap_vanishes
+plain: In a Cartesian structure of this kind, for a twice continuously differentiable scalar field with zero flux at the boundary set, the volume-integral functional takes the value zero on its coordinate Laplacian.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; a twice continuously differentiable field; zero flux at every point of the boundary set.
+not: That the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_kinetic_K_eq_G
+plain: In a Cartesian structure of this kind, for twice continuously differentiable complex orbitals in a differentiable real vector potential, whose density has zero flux at the boundary set, the volume-integral functional takes equal values on the Laplacian form and the gradient form of the kinetic energy density.
+assumes: A Cartesian structure with its assumed functionals and Gauss-Green identity; twice continuously differentiable complex orbitals; a differentiable real vector potential; zero flux of the density at the boundary set.
+not: Point nuclei or spinors; that the functional is an integral over a region; the Gauss-Green identity is assumed, not derived.
+
+## QtaimProofs.Aim.aim_complex_lagrangian_zero
+plain: Under the hypotheses of aim_complex_kinetic_K_eq_G, the volume-integral functional takes the value zero on the gradient form minus the Laplacian form of the kinetic energy density.
+
+@module QtaimProofs.AimLiouvilleFlow
+register: F1, F5
+assumes: A function of one real variable whose derivative at a point is the function times a number, or a twice continuously differentiable flow map that follows a differentiable field; as each statement says.
+not: Does not construct global solutions of the gradient flow ODE or stable manifolds from Mathlib (F5). The statement about steepest descent for a curve and a function (liouville_steepest_descent_log_jac) assumes no relation between them and a flow.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. HasDerivAt.log is used.
+claim: The logarithm of the Jacobian determinant of a twice continuously differentiable flow map that follows a differentiable field V changes at the rate div V along the flow; for steepest descent V = -grad rho the rate is minus the Laplacian of rho.
+page: none
+origin: ours (written for this repository from Mathlib's API; nothing copied). Source brought unchanged into 1.11.0 from the 2.0 line (dev-2.0.0-lean, commit 69be60c), annotations rechecked against the statements on this line; no approval of the 2.0 line carries over.
+
+## QtaimProofs.Aim.log_jacobian_hasDerivAt
+plain: If a function J of a real variable has derivative J(tau) d at tau and J(tau) > 0, then ln J has derivative d at tau.
+
+## QtaimProofs.Aim.steepest_descent_div_grad
+plain: The coordinate-free divergence of the negative gradient of a twice continuously differentiable scalar field rho is minus its Laplacian.
+
+## QtaimProofs.Aim.liouville_steepest_descent_log_jac
+plain: Let rho be twice continuously differentiable, x a curve and J a function such that the derivative of J at tau is J(tau) times the divergence of -grad rho at x(tau), and J(tau) > 0. Then the derivative of ln J at tau is minus the Laplacian of rho at x(tau). No relation of x or J to a flow is assumed.
+assumes: A twice continuously differentiable scalar field rho; any curve x and any function J with the stated derivative at tau and J(tau) > 0.
+not: That x follows steepest descent or that J is a Jacobian determinant (the flow-map statements assume that); the existence of flows (F5).
+
+## QtaimProofs.Aim.eulerian_constant_jac_log_deriv
+plain: Supporting: the derivative of the constant function ln 1 is 0.
+
+## QtaimProofs.Aim.flow_jac_hasDerivAt_liouville
+plain: Let Phi be a twice continuously differentiable flow map and V a differentiable field with the velocity of Phi equal to V of Phi. Then the derivative in tau of the Jacobian determinant of Phi(tau, .) at xi is the divergence of V at Phi(tau, xi) times that determinant.
+assumes: A twice continuously differentiable flow map Phi of coordinate space; a differentiable field V; the flow equation at every point.
+not: That such a flow map exists (F5); that the determinant is positive.
+
+## QtaimProofs.Aim.flow_log_jac_hasDerivAt
+plain: Under the hypotheses of flow_jac_hasDerivAt_liouville, where the Jacobian determinant of Phi(tau, .) at xi is positive, the derivative in tau of its logarithm is the divergence of V at Phi(tau, xi).
+assumes: As flow_jac_hasDerivAt_liouville, and a positive determinant at the point.
+not: Anything where the determinant is not positive.
+
+## QtaimProofs.Aim.flow_log_jac_steepest_descent
+plain: For a twice continuously differentiable flow map that follows steepest descent in Cartesian coordinates, the derivative in tau of the logarithm of the Jacobian determinant of Phi(tau, .) at xi is minus the Laplacian of rho at Phi(tau, xi), where the determinant is positive.
+assumes: A twice continuously differentiable flow map Phi solving steepest descent for a twice continuously differentiable rho; a positive Jacobian determinant at (tau, xi).
+not: Global existence of steepest-descent flow maps (F5).
+
+@module QtaimProofs.SurfaceLawJacobian
+register: F1, F5
+assumes: A twice continuously differentiable family of maps of coordinate space that starts at the identity and follows a differentiable field of zero divergence.
+not: That such a family exists for a given field (F5): it is a hypothesis. Nothing about injectivity or surjectivity of the maps, so nothing about volumes of images; nothing about tameness of the field. Preservation of volume for tame fields is shown in SurfaceLawConserved, from the integral form of Liouville's theorem; this module is not used there.
+upstream: Automatic identical-type search over Mathlib; text search of Mathlib v4.36.0 for Liouville found theorems for entire and harmonic functions, for elementary antiderivatives in differential fields and for Liouville numbers; none concerns flows. Uses Aim.flow_jac_hasDerivAt_liouville (brought unchanged from the 2.0 line), Mathlib's is_const_of_deriv_eq_zero and the determinant of the identity map.
+claim: The Jacobian determinant of a divergence-free flow map that starts at the identity is one.
+page: none
+origin: ours (written for this repository by an AI agent from Mathlib's API and Aim.flow_jac_hasDerivAt_liouville; nothing copied)
+
+## QtaimProofs.SurfaceLaw.jac_flow_eq_one
+plain: Let a twice continuously differentiable family of maps Phi(tau, .) of coordinate space start at the identity and follow a differentiable field V with zero divergence (the velocity of Phi is V of Phi). Then the Jacobian determinant of every Phi(tau, .) is 1 at every point: Liouville's theorem in differential form.
+assumes: A twice continuously differentiable family Phi with Phi(0, xi) = xi; a differentiable field V; the flow equation at every point; zero divergence of V at every point.
+register: F1, F5
+not: That such a family exists; that the maps are injective or onto; that the field is bounded or Lipschitz.
