@@ -11224,8 +11224,8 @@ plain: Supporting: a condition that prescribes an angle is unchanged by every li
 plain: Supporting: if a boundary condition is determining on a class containing a field f, two atoms of a peak of f cannot differ by a set of positive volume.
 
 ## QtaimProofs.SurfaceLaw.angle_eq_pi_div_two_of_const
-plain: Rigidity for a constant angle: if a boundary condition prescribes a constant angle α0 in [0, pi/2], in dimension at least two, and is determining on a class of fields that contains all the Gaussians, then α0 = pi/2, the right angle.
-assumes: Dimension at least two; a condition that prescribes a constant angle α0 in [0, pi/2]; a class of fields containing every Gaussian A exp(-a ‖x‖^2) with A and a positive, on which the condition is determining.
+plain: Rigidity for a constant angle: if a boundary condition prescribes a constant angle α0 in [0, pi/2], in dimension at least two, and is determining on a class of fields that contains the Gaussian exp(-‖x‖^2), then α0 = pi/2, the right angle.
+assumes: Dimension at least two; a condition that prescribes a constant angle α0 in [0, pi/2]; a class of fields that contains the one Gaussian exp(-‖x‖^2) and on which the condition is determining.
 register: none
 not: An angle that varies with the field value or the gradient; that the right angle is determining (that is isAtom_ae_eq_basin and zeroFlux_determining).
 
@@ -11266,8 +11266,8 @@ register: S3, F4
 not: That rigidity holds without the determining hypothesis (that is the next statements).
 
 ## QtaimProofs.SurfaceLaw.surface_law_constant
-plain: The surface law for a constant angle: let a boundary condition prescribe a continuous angle that is constant at positive arguments, in dimension at least two, and let it be determining on a class of fields that contains all the Gaussians. Then it is the right angle: it holds for a positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its peak up to a set of volume zero.
-assumes: An AngleCondition with a constant angle function at positive arguments; dimension at least two; a class of fields containing all Gaussians on which the condition is determining.
+plain: The surface law for a constant angle: let a boundary condition prescribe a continuous angle that is constant at positive arguments, in dimension at least two, and let it be determining on a class of fields that contains the Gaussian exp(-‖x‖^2). Then it is the right angle: it holds for a positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and every atom of a tame density agrees with the basin of its peak up to a set of volume zero.
+assumes: An AngleCondition with a constant angle function at positive arguments; dimension at least two; a class of fields containing the one Gaussian exp(-‖x‖^2) on which the condition is determining.
 register: S3, F4
 not: A continuously varying angle (a separate statement); that atoms exist; that any real boundary condition has the assumed form (local, first order, one scalar field); the Maxwell-source principle, which names the density.
 

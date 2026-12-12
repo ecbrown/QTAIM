@@ -102,18 +102,19 @@ section Rigidity
 variable {n : ℕ}
 
 /-- **Rigidity for a constant angle.** Let a boundary condition prescribe a constant angle `α₀` in `[0, π / 2]`, in
-dimension at least two, and be determining on a class of fields that contains the Gaussians. Then `α₀ = π / 2`: the
-condition is the right angle. Any smaller angle has two atoms of one Gaussian that differ in positive volume. -/
+dimension at least two, and be determining on a class of fields that contains the one Gaussian `exp (-‖x‖²)`. Then
+`α₀ = π / 2`: the condition is the right angle. Any smaller angle has two atoms of that Gaussian that differ in positive
+volume. -/
 theorem angle_eq_pi_div_two_of_const (hn : 2 ≤ n)
     {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop} {α₀ : ℝ}
     (hF : PrescribesAngle F (fun _ _ => α₀)) (h0 : 0 ≤ α₀) (h1 : α₀ ≤ π / 2)
-    {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : ∀ A a : ℝ, 0 < A → 0 < a → gauss A a ∈ 𝒜) (hdet : Determining F 𝒜) :
+    {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : gauss (1 : ℝ) 1 ∈ 𝒜) (hdet : Determining F 𝒜) :
     α₀ = π / 2 := by
   by_contra hne
   have hlt : α₀ < π / 2 := lt_of_le_of_ne h1 hne
   obtain ⟨Ω, Ω', hΩ, hΩ', -, -, hang, hang', hvol⟩ :=
     constant_angle_not_determining (n := n) hn (A := 1) (a := 1) one_pos one_pos h0 hlt
-  exact hdet.false_of_volume_pos (hG 1 1 one_pos one_pos) (gauss_zero_mem_peaks one_pos one_pos)
+  exact hdet.false_of_volume_pos hG (gauss_zero_mem_peaks one_pos one_pos)
     (IsAtom.of_twoSidedAngle hF (fun x => gauss_pos one_pos x) hΩ hang)
     (IsAtom.of_twoSidedAngle hF (fun x => gauss_pos one_pos x) hΩ' hang') hvol
 
@@ -266,14 +267,14 @@ theorem surface_law_of_rigid (hn : 1 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin
   obtain ⟨hf2, pos, dec, count, tame⟩ := hf
   exact isAtom_ae_eq_basin hn h1 hf2 tame pos dec count hΩ
 
-/-- **The surface law for a constant angle.** Let a boundary condition be local and first order, covariant and
-two-sided, and prescribe an angle that does not depend on the field value or the gradient, in dimension at least two.
-Let it be determining on a class of fields that contains the Gaussians. Then it is the right angle: it holds for a
-positive field value, a nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and
-every atom of a peak of a tame density agrees with the basin of the peak up to a set of volume zero. -/
+/-- **The surface law for a constant angle.** Let a boundary condition be local and first order and prescribe an angle
+that does not depend on the field value or the gradient, in dimension at least two. Let it be determining on a class of
+fields that contains the one Gaussian `exp (-‖x‖²)`. Then it is the right angle: it holds for a positive field value, a
+nonzero gradient and a unit normal exactly when the normal is orthogonal to the gradient; and every atom of a peak of
+a tame density agrees with the basin of the peak up to a set of volume zero. -/
 theorem surface_law_constant (hn : 2 ≤ n) {F : ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → Prop}
     {α : ℝ → ℝ → ℝ} (hF : AngleCondition F α) {α₀ : ℝ} (hconst : ∀ s γ : ℝ, 0 < s → 0 < γ → α s γ = α₀)
-    {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : ∀ A a : ℝ, 0 < A → 0 < a → gauss A a ∈ 𝒜) (hdet : Determining F 𝒜) :
+    {𝒜 : Set ((Fin n → ℝ) → ℝ)} (hG : gauss (1 : ℝ) 1 ∈ 𝒜) (hdet : Determining F 𝒜) :
     (∀ s : ℝ, 0 < s → ∀ g m : EuclideanSpace ℝ (Fin n), g ≠ 0 → ‖m‖ = 1 → (F s g m ↔ ⟪g, m⟫_ℝ = 0)) ∧
     (∀ f : (Fin n → ℝ) → ℝ, TameDensity f → ∀ (a : Fin n → ℝ) (Ω : Set (Fin n → ℝ)), IsAtom F f a Ω →
       ∀ᵐ x : Fin n → ℝ, (x ∈ Ω ↔ x ∈ QtaimProofs.Basins.basin (QtaimProofs.Basins.gradient f) a)) := by
