@@ -333,3 +333,15 @@ record for Bader's 1990 book (the query was rate-limited).
 Title Case headings; the fragment parses with `xml.etree.ElementTree` inside a wrapper element. Preview with the entry
 added to a scratch copy of `site.json`: 0 problems. Rendered at 1000 and 500 px and viewed; figures and tables are
 legible at both widths (items in recommendation 7).
+
+## Realignment (2026-12-11)
+
+- **Page:** `site/articles/qa-crystal-surfaces.html`, sha256 `50bd563d85ccd360a52ab61b78fbd19f385f6d1ef0ecac1c281137dce5dbedac`. Before this realignment (commit 56981f8): `0a6434a7c8ac4d82f6d3788bde3461c35b6094b56a82eb580560ee114743304d`.
+- **Verdict:** independent review pending: Codex unavailable until 2026-12-16. The verdict above holds for the text before the realignment only.
+- **Reviewer:** none yet. Every `codex exec` run (model gpt-6-astra, ultra reasoning effort) stopped at once with "You've hit your usage limit" and returned no finding; the limit applies to the whole account until 2026-12-16 10:35 PM. A substitute reviewer is the maintainer's decision. A review package (old page, new page, diff, sources and the review prompt) is prepared in the author's scratch folder so that the review can start at once.
+- **What changed:** The lede opens with a neutral question (where does an interatomic surface between two atoms in a crystal stop?). Section 2 starts from the calculation, the gradient flow and the selector (J0 for Dirac electrons; Bader's atoms for the nonrelativistic density used here). The page-local conditions A, B and C are named nondegeneracy, transversality and distinct ends, with the letter in parentheses at the definition. American spelling (neighborhood, neighboring, neighbors, centers, color, gray, labeled); the link text names the AIM partition page; title and footer read AIM.
+- **Numbers:** compared token by token with commit 56981f8. Added: the superscript 0 of J0 (one token). Removed: none. SVG blocks identical (4); no table changed. Everything else, including every value from a computation, is unchanged.
+- **Data:** site/assets/qa-crystal-surfaces/data.json holds the numbers of this page; none changed, and the file was not recomputed.
+- **Checks made by the author, not an independent review:** the file parses with `xml.etree.ElementTree` inside the builder's wrapper, with no bold `mathvariant`, exclamation mark or backtick; the preview build reports 0 problems; spelling, the word "wall" and the use of "QTAIM" were scanned. Claims about the register, the Lean files and the notes were compared with lean/POSTULATES.md, lean/QtaimProofs/SelectorDetermination.lean, lean/QtaimProofs/Bridges.lean and HANDOFF.md Part 11: Selector postulate (E9) and the nonrelativistic case.
+- **Not done:** no independent re-derivation of the mathematics, no independent check of the numbers or citations, and no independent check of the writing rules, for the realigned text. The unchanged text keeps the earlier verdict above.
+- **Status:** left to the coordinator, who owns site.json. Until a full review passes with the data available, this realigned text has no independent verdict.

@@ -949,3 +949,15 @@ why atomic properties of the average differ from average atomic properties, and 
 ### Round 1, 6. After the Changes
 
 A short recheck of the regenerated tables (R2, R3), the new section 7 paragraph and the reference list is enough. Then `review.status` may become `passed`.
+
+## Realignment (2026-12-11)
+
+- **Page:** `site/articles/qa-heating-molecules.html`, sha256 `93a385fa72146bcc7d26a1b5f1e7212e5cc4bb19f08f30f7506f85c82e22fe5f`. Before this realignment (commit 56981f8): `87a2e8643939c4b4c530cc1d2ed0e765e686e2857c5b9ab5bffda173205cde64`.
+- **Verdict:** independent review pending: Codex unavailable until 2026-12-16. The verdict above holds for the text before the realignment only.
+- **Reviewer:** none yet. Every `codex exec` run (model gpt-6-astra, ultra reasoning effort) stopped at once with "You've hit your usage limit" and returned no finding; the limit applies to the whole account until 2026-12-16 10:35 PM. A substitute reviewer is the maintainer's decision. A review package (old page, new page, diff, sources and the review prompt) is prepared in the author's scratch folder so that the review can start at once.
+- **What changed:** The lede opens with a neutral question (what happens to a molecule's atoms, bond points and atomic properties when it is heated?). The first short answer and section 2 name the calculation, the weights and the gradient flow of the analyzed density as the source of the atoms. Four question headings are plain headings. 'QTAIM' is replaced (including 'a multicomponent QTAIM', now described without the acronym). The 'walls' of a box are 'sides'. American spelling (analyzes, center, centered, labeled, percent, gray), including two aria-label attributes in SVG figures. Title and footer read AIM.
+- **Numbers:** compared token by token with commit 56981f8. Added and removed: none. SVG blocks differ only in two aria-label attributes (the words 'per cent' and 'centre'); two table captions changed (the word 'QTAIM' removed). Everything else, including every value from a computation, is unchanged.
+- **Data:** The numbers come from research code whose data are not in the repository (the page says so in its section 14); the check made here is that no number changed.
+- **Checks made by the author, not an independent review:** the file parses with `xml.etree.ElementTree` inside the builder's wrapper, with no bold `mathvariant`, exclamation mark or backtick; the preview build reports 0 problems; spelling, the word "wall" and the use of "QTAIM" were scanned. Claims about the register, the Lean files and the notes were compared with lean/POSTULATES.md, lean/QtaimProofs/SelectorDetermination.lean, lean/QtaimProofs/Bridges.lean and HANDOFF.md Part 11: Selector postulate (E9) and the nonrelativistic case.
+- **Not done:** no independent re-derivation of the mathematics, no independent check of the numbers or citations, and no independent check of the writing rules, for the realigned text. The unchanged text keeps the earlier verdict above.
+- **Status:** left to the coordinator, who owns site.json. Until a full review passes with the data available, this realigned text has no independent verdict.
