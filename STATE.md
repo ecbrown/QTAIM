@@ -14,22 +14,20 @@ concordance (chapter 8 under way).
 
 ## Open
 
-0. **Close the cleanup.** Landed: the snapshot merge, the Wolfram patch, docs, three Wolfram faults fixed. Branch
-   evaluation done: 11 branches with nothing to merge deleted, 18 worktrees removed (all in
-   `~/src/.backup/QTAIM-refs-2026-12-11/unmerged-branches-2026-12-11.bundle` and `.../QTAIM-worktrees-2026-12-11/`).
-   Merge order for the rest: dev-1.8.0-jets (exact-zero occupations; status -9 clash); qtaim (roadmap taken; its
-   Python tool to be ported, no exception); dev-1.8.0-regions; dev-1.8.0-open (codes -10..-14; needs dev/toylc;
-   publishing the dev/ sources is the maintainer's call); fix171-basin (regression test, ray port); fix171-wl (13
-   bridge bindings); dev-1.8.0-lean, then 2.0's Aim* modules (re-ask approvals); extracts (worker allocation
-   failures, toy sources, bg-* trio, CITATION.cff, dev/toyweb); after ports fix172-noise-atom and indices (real
-   lambda, delta); later the spinor evaluators and two saved worktree patches. Then remove `build/merge-item0`.
-   CITATION.cff in (`bbd173d`, name only). Push held until 1.11.0 is ready (maintainer).
+0. **Close the cleanup.** Landed: snapshot merge, Wolfram patch, docs; 11 branches deleted, 18 worktrees removed
+   (backups in `~/src/.backup/QTAIM-{refs,worktrees}-2026-12-11/`); roadmap; CITATION.cff (`bbd173d`). On
+   `merge-item0` (`build/merge-item0`, not yet on dev): jets (public API approved 2026-12-11; manual, version notes,
+   spelling next), toy, dev/toylc, dev/toyweb, dev/toynb (draft; the maintainer's own-check sentence pending). Next
+   there: the regions fixes (R1-1, R1-3, R1-7; Gemini recheck), the fix171-basin ray port; toyweb follow-ups on their
+   own branch. To 1.12 (maintainer): dev-1.8.0-open (Codex F1-F6), dev/integrator. Later: fix171-wl (13 bindings);
+   dev-1.8.0-lean, then 2.0's Aim* modules (re-ask approvals); extracts; after ports fix172-noise-atom and indices;
+   spinor evaluators; two saved patches. Push held until 1.11.0 is ready.
 1. **Optimize the tests** (in progress). Done (`9c83c50`..`3b491ed`): RelWithDebInfo, every processor, surgical
-   splits (each also from the amalgamation), one serial check per kernel, a coverage build and change-based
-   selection. GCC, all pass: 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the
-   conventions test; a coverage map from the whole suite; review each test's purpose (removing one needs an OK).
-   Compilers: Clang 23 1201 s, icx 1247 (needs `-fp-model=precise`); MSVC and MinGW pass; Mac GCC 15 passes, clang
-   after `-ffp-contract=off`. Open: the new loop on Mac and icx; Accelerate.
+   splits (each also from the amalgamation), one serial check per kernel, a coverage build, change-based selection;
+   GCC 1359 s before, 1162 s now; the three largest (65%) wait on item 2. Next: profile the conventions test; a
+   whole-suite coverage map; review each test's purpose (removal needs an OK). Clang 23 1201 s, icx 1247
+   (`-fp-model=precise`); MSVC, MinGW pass; Mac GCC 15 passes, clang after `-ffp-contract=off`. Open: the new loop on
+   Mac and icx; Accelerate.
 3. **State identification for every QC program** (plan approved 2026-12-11). Programs, in order: DIRAC, OpenMolcas,
    Dalton, LSDalton, PySCF, CP2K, COLUMBUS, Elk, Psi4, ORCA, NWChem, GAMESS (US), Quantum ESPRESSO, ABINIT, CRYSTAL,
    ADF/AMS, Q-Chem, Molpro, ReSpect, ChronusQ (from the roadmap), BAGEL, FHI-aims, Octopus, GPAW, VASP (commercial
@@ -43,16 +41,14 @@ concordance (chapter 8 under way).
 
 ## Queue (in order)
 
-2. **Basin integration.** The default path refuses where its flow and ray fallback disagree (`df3d9dc`). Approved:
-   port fix171-basin's ray rewrite; screening at e^-60 with the Wolfram reference (bit-for-bit check running). In:
-   load balancing (`59ad3ba`), product cutoff (`fc28f7b`), the kernel restructure (`109a80a`, bit for bit). Next:
-   screening at e^-60 with the Wolfram reference changed to match; a `perf annotate` of both kernels (exp, pow, the
-   orbital contraction); points in batches so the contraction is a BLAS product; primitives as structure of arrays.
-   The lever: the surface bisection, 58% of the time; loosening it needs an OK. The maintainer chose surface-model
-   brackets (kind 5): first the bit-identical form (the cartoon predicts the bisection path, the full density checks
-   that interval's ends, exact bisection resumes). Review findings 1, 4, 6. From item 4: the critical-point search
-   grows without bound (max_cps caps only the output); axial noise points are listed as rank 3 without the degenerate
-   flag (uranyl); the default floor misses bond points below 1e-10; the bond-path tracer ends only at nuclei.
+2. **Basin integration.** The default path refuses where its flow and ray fallback disagree (`df3d9dc`; its Wolfram
+   assertion fixed after). In: load balancing (`59ad3ba`), product cutoff (`fc28f7b`), kernel restructure (`109a80a`,
+   bit for bit). Approved: screening at e^-60 with the Wolfram reference (A/B running); the fix171-basin ray port
+   (merge agent). Next: `perf annotate` of both kernels; points in batches; primitives as structure of arrays. The
+   lever is the surface bisection, 58% of the time (loosening needs an OK): surface-model brackets, bit-identical
+   form first. Review findings 1, 4, 6. From item 4: the critical-point search grows without bound (max_cps caps only
+   the output); axial noise points listed as rank 3 without the degenerate flag (uranyl); the default floor misses
+   bond points below 1e-10; the bond-path tracer ends only at nuclei.
 4. **Cholesky and basis reduction.** Experiment done (`build/item4-cartoon-2026-12-11/`): atom-centered expansions
    keep the robust topology at lmax 0 (13 of 14 systems), 13-48x cheaper (uranyl 984x); as seeds they cut exact
    evaluations 100-2000x. Fitted densities dropped. In 1.11.0 (maintainer): an opt-in cartoon-seeded critical-point
@@ -64,16 +60,13 @@ concordance (chapter 8 under way).
    stationarity of the full action where E^2 > B^2, the overdetermined free boundary (HANDOFF Part 11); then the
    combined statement for approval and a Codex review. Also: merge dev-1.8.0-lean, close the 163 checker gaps, record
    the seven headlines; reconcile with register 2.0; 𝒢_chem formal.
-6. **Realign the site, manuals and documents** (maintainer, carte blanche; the whole site in 1.11.0; one exemplary
-   AIM exposition replicated): one message, plain prose (AGENTS.md). Glossary rules: every term in neither McQuarrie
-   nor Bader; theirs as originally stated; our changes annotated with figures, molecular graphs and examples; a
-   story. Draft `site/articles/glossary.html` (in review; 54 entries; six computed figures; the old page stays live
-   until it passes). Snapshot page `bg-gradient-flows`, source of three figures, registered in review; nine other
-   snapshot articles are unregistered (compare site/articles with site.json). Next: terms from the 2.0 glossary
-   (Poynting flux, Fubini-Study metric, Berry curvature, worldsheet, shape operator, Dirac traction, cumulant modes,
-   convective current, kinetic momentum), the full term audit, the reviews (Codex reviews the glossary, maintainer's
-   choice); then the site, the manual, README, CONVENTIONS §6, the Lean headlines and the 30-odd top-level plan
-   files.
+6. **Realign the site, manuals and documents** (maintainer, carte blanche; the whole site in 1.11.0): one message,
+   plain prose (AGENTS.md); one naming standard for the surface types (HANDOFF Part 11). Glossary passed and live
+   (`5bf792d`). Ten agents realign the pages in worktrees (the restored critical-points essay, nine new ladder pages,
+   new selector and action pages, a structure draft); site.json titles and cards are set at merge and shown to the
+   maintainer before docs are rebuilt. Then the manual retold selector first, README, CONVENTIONS §6, the Lean
+   headlines, the top-level plan files. Glossary terms to add from 2.0: Poynting flux, Fubini-Study metric, Berry
+   curvature, worldsheet, shape operator, Dirac traction, cumulant modes, convective current, kinetic momentum.
 - Where H₂⁺/HD⁺ stands on the ladder to full `L_chem`; docs, site and code in sync.
 - Better starting values, never final numbers (maintainer): coarse sampling seeds the fine integration
   (`schemas/natural-geometry-v1.md`); later a library of transferable atoms (`manual/transferability.adoc`).
@@ -91,9 +84,16 @@ concordance (chapter 8 under way).
 
 ## Running processes
 
-- Two background agents of this session (the Wolfram half of item 3; the branch evaluation); no other process.
+- Background agents of this session: ten site agents, the merge agent, the toyweb follow-ups, the cartoon-seeded
+  search, the chapter 8 rederivation; the screening A/B; the Wolfram calling test on a clean tree (`build/wlfix-wt`,
+  `build/wlfix-b`; remove both after).
 
 ## Decisions (2026-12-11)
 
+- Reviews: Codex is out for the account until 2026-12-16 22:35 CST (ten agents at once used it up); agy's Gemini
+  resets 2026-12-12 20:48 CST. Maintainer's split: Gemini (agy, gemini-4-carbon-high) for pages, documents and the
+  regions recheck from Saturday night; Codex for the other code from Wednesday night; a page changed only
+  mechanically gets a fresh Sonnet low-effort quick check. At most two at a time. Packages are in the session
+  scratchpad (tmpfs): copy them to `build/review-packages/` before a reboot.
 - Tests are surgical: one feature or case each, built against libqtaim and the amalgamation.
 - `TMPDIR` for ecbrown is `/run/media/ecbrown/ssd4t/ecbrown/tmp` (private, NOCOW).
