@@ -67,11 +67,11 @@ The reviewer re-derived the additivity, dipole and proportional-energy steps, re
 
 This round read the page with the three small edits of round 2, including the rewritten first sentence of the lede. The reviewer re-derived the additivity step, the dipole decomposition and the proportional-energy assignment, reproduced representative table entries (the methanol CH3 group, the methylene increments, the closure table) from the supplied data, and confirmed the integrator statements from the library history and header excerpt; one minor finding repeated the point of rounds 1 and 2.
 
-- 1 [minor] "The PySCF and geomeTRIC versions were not recorded." should add an instruction to record program names and versions alongside the input files. Disposition: Rejected. Same finding as in rounds 1 and 2. The sentence states a gap that cannot be closed afterwards, because the versions cannot be inferred from another installation; advice for future practice does not belong in the page.
+- 1 [minor] "The PySCF and geomeTRIC versions were not recorded." should add an instruction to record program names and versions alongside the input files. Disposition: Rejected. Same finding as in rounds 1 and 2. The sentence states a gap that cannot be closed later, because the versions cannot be inferred from another installation; advice for future practice does not belong in the page.
 
 ## Spelling pass (2026-12-11, after the full review)
 
-Spelling only, and no change: the page, its figure sources and its assets were scanned for British spellings (the -our, -re, -ise and -yse, doubled-l and other British forms, and every word that the British aspell dictionaries accept and the American one does not). None was found, so this pass did not change the page. No quotation or title of a cited work was touched.
+Spelling only, and no change. The page, its figure sources and its assets were scanned by script for British forms by pattern, not by word list: -ise, -isation, -isable and -isably, -yse, -our, -re, doubled l as in the past tense of label and model, -wards, ae and oe, and a list of other British words; the British and American aspell dictionaries were compared as well. The snapshot of this page had 10 distinct British forms, all converted by the realignment; the scan of the text of the committed page finds none (every hit is an American word such as the plural of coefficient). No quotation or title of a cited work was touched.
 
 ## Numbers
 
