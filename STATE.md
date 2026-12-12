@@ -56,6 +56,17 @@ plan in [HANDOFF.md, Part 12](HANDOFF.md#part-12-the-1120-plan).
 5. Before any push: scrub names and home paths from the review records (54 files; the site merge agent does it).
 6. Tag and push, and upload staged data (`tools/upload.py --go`), only on the maintainer's go.
 
+## Maintainer, 2026-12-12 (low on credits)
+
+- Stopped and deferred to 1.11.1: item 1 (test profile, coverage map, purpose review, Mac/icx), item 2 (item 4's
+  four critical-point findings, basin findings 1/4/6, perf, batching, the native attractor check), G_chem U9-U13, the
+  manual retold selector first with README and CONVENTIONS section 6, register 2.0 reconciliation and the nine
+  glossary terms. Their partial work stays on their worktree branches.
+- The site table is accepted as proposed; the site merge agent applies it in site.json.
+- Release on green (the maintainer's go): once item 3 is merged, the table applied and the final validation green,
+  rebuild docs/ and re-record the study bundle, scrub the review records, then tag v1.11.0 (annotated, signed, as
+  v1.10.0 on master), push, and upload the staged data. The NUC and Mac runs are deferred to 1.11.1.
+
 ## Decisions (2026-12-11/12)
 
 - Reviews: Codex is out until 2026-12-18 22:23; then it re-reads what only the Wolfram AI read (accepted). Wolfram AI
