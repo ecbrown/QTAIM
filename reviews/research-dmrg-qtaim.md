@@ -1,7 +1,7 @@
 # Independent Review: `research-dmrg-qtaim` ("What is the connection of DMRG methods to atoms in molecules?")
 
 - **Reviewer:** the Wolfram AI (gpt-5-mini through Wolfram AI Access), a model of a different family from the page's author (Claude); not a human review. Codex and Gemini have not reviewed this version. This record was prepared by the agent that realigned the page.
-- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Gemini recheck: after 2026-12-12 20:48 CST. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
+- **Status:** in-review. Wolfram AI full review (2026-12-11): 2 round(s), final verdict PASS. Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers: PASS. Codex, the first choice, was unavailable: its usage limit ends 2026-12-16 22:35 CST.
 - **Date prepared:** 2026-12-11
 - **Page:** `site/articles/research-dmrg-qtaim.html`, sha256 `477a132a26c27c7670615f8b9a7e5eb37392d507b78f0de6e910c1238ffffdf7` (the bytes to be reviewed).
 - **Starting version:** the snapshot page at commit `56981f8`, sha256 `1153eba3309250ef2f7cad3683c6fc6d71642c1aa33282561a074a9fae23ced8`.
@@ -20,7 +20,7 @@
 
 - **Rounds:** 2. **Final verdict:** PASS (round 2).
 - **Page read by the final round:** sha256 `477a132a26c27c7670615f8b9a7e5eb37392d507b78f0de6e910c1238ffffdf7`. The page was not changed after this round; its sha256 is the one this round read.
-- **Gemini recheck:** after 2026-12-12 20:48 CST.
+- **Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers:** PASS (1 read); page sha256 read `477a132a26c27c7670615f8b9a7e5eb37392d507b78f0de6e910c1238ffffdf7`. The findings and their dispositions are in the section below.
 - **The reviewer could not check:** A rerun of the DMRG calculations (block2), PySCF or libqtaim; the citations marked [abstract] or [record] against their primary texts; the libqtaim runtime beyond the supplied logs.
 
 ### Round 1: FAIL (page sha256 `2f533b3fcef242e1685eeb8abb372a26adff2f7615e76e35fe76fe3261bbf51a`)
@@ -39,6 +39,21 @@ The reviewer traced the numbers of the small-molecule tables, the H8 tables and 
 
 - 1 [minor] The paragraph of section 5 on the square of the compressed operator is still ambiguous; the reviewer proposed a longer replacement that names the compressed operator O_A. Disposition: Rejected. The sentences are correct and say what differs: the square has the self term tr[D S(A) S(A)] where the exact count has tr[D S(A)], and the page uses the second. The proposed text would call the compressed-operator count "the second form above", which is the form that the page does not use, so it would reverse the page's meaning; it also adds a new operator symbol for one use.
 - 2 [minor] The tag statement in the references should be replaced by a longer statement about the degree of checking. Disposition: Rejected. The statement on the page is the page's own provenance statement: it says what each tag means and that no primary text was read in full. The replacement says the same in more words. Checking the citations is the task of the Gemini recheck.
+
+## Second read (2026-12-11): Wolfram AI, gpt-5-mini, focused on citations and numbers
+
+- **Why:** the second read of these pages was planned for Gemini, after 2026-12-12 20:48 CST. On 2026-12-11 the maintainer decided that no review waits for Gemini or Codex, so the Wolfram AI made it. It was asked to check only the numbers and the citations, with the data files, the excerpts of the local primary texts that the author read, the text of the drawings and the record inlined.
+- **Reads:** 1. **Final verdict:** PASS (read 1).
+- **Page read by the final read:** sha256 `477a132a26c27c7670615f8b9a7e5eb37392d507b78f0de6e910c1238ffffdf7`. The page was not changed after this read.
+- **The reviewer could not check:** The references against their primary texts and abstracts (the page tags them [abstract] or [record]); a rerun of block2, PySCF or libqtaim; behavior of the library beyond the supplied files.
+
+### Read 1: PASS (page sha256 `477a132a26c27c7670615f8b9a7e5eb37392d507b78f0de6e910c1238ffffdf7`)
+
+The reviewer traced every number of the tables, captions and figure labels (the library against own integration for LiH and H2, the H8 basin tables, the H2 and LiH dissociation tables, the bond-dimension convergence tables, the figure numbers) to data.json, lib_small.json and cps.json and found them consistent and correctly rounded; three minor findings concerned the statement on the library, the tag statement and the missing titles in some references.
+
+- 1 [minor] "libqtaim 1.5.0 does not export these matrices" cannot be verified beyond the supplied files; the reviewer proposed "libqtaim 1.5.0 (as used here) does not export these matrices". Disposition: Rejected. The sentence is about the release, and it is accurate: for this read I searched the public header of release 1.5.0 (commit 6db4612), and the word overlap occurs there only in a comment on the primitive overlap that checks the orthonormality of the orbitals; no function returns atomic overlap matrices. The proposed parenthetical would say the same in more words.
+- 2 [minor] The tag statement in the references should be followed by a sentence saying that claims that rely on the full text are supported only by a [read] tag with an excerpt. Disposition: Rejected. The statement is the page's own statement of provenance, and it already says that no primary text was read in full; the added sentence repeats it.
+- 3 [minor] Some reference entries give no title (for example Barcza and others, Phys. Rev. A 83, 012508). Disposition: Rejected. Every entry gives its authors and its journal, volume, page and year, or its arXiv identifier, which identify the paper; the page names the papers it uses in its text. Adding titles to a reference list is outside a realignment.
 
 ## Spelling pass (2026-12-11, after the full review)
 
@@ -72,4 +87,4 @@ The old page, the new page, their difference, the earlier records and outputs, t
 
 ## Not verified
 
-The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so citations, numbers outside the package and every statement about files not inlined remain for the Gemini recheck. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
+The Wolfram AI reviewer worked from the inlined text only (no web, no programs, no Lean, no PySCF), so statements about files not inlined, sources that were not supplied and the citation details that it could not confirm remain unverified, in the full review and in the second read. Gemini and Codex have not reviewed this version. The statements above about what was applied are the realigning agent's own, to be checked against the page and the diff.
