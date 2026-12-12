@@ -15,6 +15,9 @@ standard axioms only. Website: 55 pages published; 54 stay in review (the mainta
 
 ## Focus: 1.11.1
 
+Open (maintainer, 2026-12-12): item 1 only. Reader: the Wolfram AI (gpt-5.4), now; two agents re-read 29 and 25
+pages. Item 3's decisions accepted (the B3LYP verdict; the packer half of the KS-PBE patch, being applied).
+
 1. **Re-read and republish the pages in review** (54, among them the introduction, the glossary and the climb
    pages): Codex re-reads, after its quota returns on 2026-12-18 22:23, everything only the Wolfram AI read; then set
    the statuses, rebuild `docs/` and re-record the study bundle (`build_site.py --rfwb`, `import_reviewed_site.py`).
