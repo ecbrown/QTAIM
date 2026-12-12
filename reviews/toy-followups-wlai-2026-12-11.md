@@ -40,6 +40,9 @@ toy's own 11 tests at `-Wpedantic -Werror`, the compiler runs of `dev/toyweb`, a
   short enough to arrive.
 - Part A, round 1, first submission: HTTP 500 after 80 s, no text. The package was submitted again, unchanged; the answers below are
   those of the second submission.
+- What the service was sent: the files named above and nothing else. The test results of part A and of parts B and C (and the
+  first combined package) quoted lines of the output of `check.sh` that held absolute paths of the machine that ran it, with its
+  user account name; the other files held none. The paths are not in the appendix.
 - Each answer that came took 65 to 84 s. The raw answers, the prompts and the author's answers to the findings are in
   `reviews/toy-followups-wlai-2026-12-11-appendix/`.
 
@@ -59,9 +62,12 @@ Round 1 (answers to all three were given in `dispositions-round1-part-A.md`).
 
 - **F1 [HIGH]** `check_report.c`, `field()`: "(want == K_BOOL && (t == J_TRUE || t == J_FALSE))" rejects a number where a flag is read, as
   the Python's duck typing did not. *Not a defect; no change.* The page writes `pass`, `dataAbove` and `overflowTrapped` as booleans
-  (`page-check.js`), so no report that the page can write is refused. The proposed change would accept a report that the page did not
-  write: run on a report with `"pass": "false"`, one failed case and a stack overflow that did not trap, the original Python block
-  prints PASS and ends with status 0, and the port rejects it (`evidence-extra-round3-part-A.txt`).
+  (`page-check.js`), so no report that passes is refused. One report that the page can write is not a clean case: a failing run in
+  which a scale is 0 and the values differ makes `compare()` give an infinite relative difference, and `JSON.stringify` writes `null`
+  for it (`"maxRel": null`); the original Python stopped on that with a traceback and the port stops with a message, both with status
+  1, so no verdict differs (both were run on such a report). The proposed change would accept a report that the page did not write:
+  run on a report with `"pass": "false"`, one failed case and a stack overflow that did not trap, the original Python block prints PASS
+  and ends with status 0, and the port rejects it (`evidence-extra-round3-part-A.txt`).
 - **F2 [MEDIUM]** `check_report.c`, `libm_entry_ok`: an entry of the table of the math library must be a name and three numbers; the
   Python accepted more. *Not a defect; one test case added.* The Python formats an entry only when its second item is not 0, with
   `%d`, so that a numeric string there raised an error (the review's claim that it accepted such strings is not borne out); what it
@@ -132,7 +138,8 @@ shell, keeping exactly what it checks, so no Python remains committed under dev/
 rested on reading it as a duty to accept every input that the Python accepted, by accident of its duck typing. The prompt of round 3
 said so, quoted the instruction, and gave the author's reading: the same checks of the same inputs as the tool is used on, and the
 same lines printed, without a duty to accept a malformed input only because the Python did; a stricter handling is a defect only if it
-can make the port give a wrong verdict or refuse a report that the page can write. The reviewer was asked to say how it read the
+can make the port give a wrong verdict or refuse a report that the page can write (the exception, a failing run that writes `null` for
+an infinite relative difference, ends with status 1 under the Python too). The reviewer was asked to say how it read the
 instruction if differently. Its round-3 verdict is PASS under that reading. If the maintainer reads the instruction as bug-for-bug
 acceptance, F1 and F2 of part A stay open; the example of the verdict "false" (`evidence-extra-round3-part-A.txt`) is the reason why
 it was not followed.
@@ -144,14 +151,20 @@ it was not followed.
 - 5c74e42: `check_report.c` ends with 1 when it cannot write its result file; two cases added to the tool test (a malformed entry of
   the math library; a result file that cannot be written).
 - e8e8d5b: the headers of `check_article.c` and `check_report.c` (comments only).
+- 80c1694: the header of `check_report.c` says that a failing run can write `null` for an infinite relative difference (comment
+  only); found after the last round, when the claim "the page cannot write a report of another kind" was checked.
 
-After them, and after the last round: the tool test (39 cases) goes the way it should; the differential tests give the same results as
-before the changes; `check.sh smoke` with Google Chrome 159.0.8154.58 passes (a fresh build equal to the committed assets;
-11365 values in 46 cases, 0 outside their guard; 213 controls moved; 0 errors in the page).
+`dispositions-round1-part-D.md` in the appendix is as it was sent to the reviewer, except that three spellings of "center" were made
+American. After the changes, run again at commit 80c1694 with fresh AddressSanitizer and UndefinedBehaviorSanitizer builds: the tool
+test (39 cases) goes the way it should; the differential test of the article check gives the same verdict as the original Python in all
+2097 cases; that of the report check gives the same lines, verdict and file in 1517 of 1554 reports, and the other 37 are rejected by
+the port as before; no sanitizer report. `check.sh smoke` with Google Chrome 159.0.8154.58 passes at e8e8d5b, before the comment
+change of 80c1694 (a fresh build equal to the committed assets; 11365 values in 46 cases, 0 outside their guard; 213 controls moved;
+0 errors in the page).
 
 ## What the review cannot show
 
 It ran no code and saw only inlined text: not the generated assets, not the whole of `dev/toylc` (the diff only), not other browsers,
 not other platforms and not other compilers than the ones reported. A language model's reading of 100 kB of C is not a proof of its
-absence of defects, and its verdict has weight only with its findings and the author's judgments of them, which are above. It does not
-replace the review by Codex that the maintainer scheduled.
+absence of defects, and its verdict has weight only with its findings and the author's judgments of them, which are above. The
+maintainer decided on 2026-12-11 that the checks of this item are made with the Wolfram AI instead of waiting for Codex.
