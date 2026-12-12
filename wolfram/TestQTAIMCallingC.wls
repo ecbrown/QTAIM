@@ -593,12 +593,16 @@ assertTrue[!FailureQ[abBK] && Abs[abBK["N"] - 0.5] < 2.*^-3 && abBK["report"]["c
   abBK["report"]["radialErrorN"] >= 0 && abBK["report"]["angularErrorN"] >= 0,
   "C17 single-basin default exposes Biegler–König population and estimates: " <> ToString[InputForm[abBK]]];
 
+(* After the pitchfork the flow and its ray fallback can disagree on the small central basin. The default path then
+   reports that basin unconverged (status -6, QTAIM_ERR_CONVERGE, flag 16) instead of choosing between them. Either
+   outcome passes, provided success means the central basin converged and a refusal flags it unconverged, as in
+   tests/test_density_basins.c; the populations are reported as computed in both cases. *)
 dbNNA = qtaimCIntegrateDensityBasins[specNNA, 24, 48, 5.*^-5, 400000, 4, 2, 4];
-assertTrue[dbNNA["status"] == 0 && dbNNA["nAttractors"] == 3 && Length[dbNNA["basins"]] == 3 &&
-  BitAnd[dbNNA["flags"], 32] != 0 && Abs[dbNNA["basins"][[3]]["N"] - 0.010062] < 5.*^-5 &&
-  Abs[dbNNA["sumN"] - 1.55562484] < 1.*^-4 &&
-  And @@ (Function[{b}, b["report"]["converged"] == 1] /@ dbNNA["basins"]),
-  "C17 Biegler–König default reports its successful legacy ray fallback: " <>
+assertTrue[MemberQ[{0, -6}, dbNNA["status"]] && dbNNA["nAttractors"] == 3 && Length[dbNNA["basins"]] == 3 &&
+  BitAnd[dbNNA["flags"], 32] != 0 &&
+  (dbNNA["status"] == 0) === (dbNNA["basins"][[3]]["report"]["converged"] == 1 && BitAnd[dbNNA["flags"], 16] == 0) &&
+  Abs[dbNNA["basins"][[3]]["N"] - 0.010062] < 5.*^-5 && Abs[dbNNA["sumN"] - 1.55562484] < 1.*^-4,
+  "C17 Biegler–König default reports its legacy ray fallback and flags a central basin where flow and rays disagree: " <>
     ToString[InputForm[KeyDrop[dbNNA, "basins"]]]];
 
 basOMP = qtaimCIntegrateBasins[specH2p, 10, 16, 20, 1, 1, 4];
